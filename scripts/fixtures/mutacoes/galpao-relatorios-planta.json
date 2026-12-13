@@ -1,0 +1,1172 @@
+{
+ "origem": "13/12 — 📊 Relatórios do WMS: o mapa na planta do galpão (o dono, com o print do mapa de calor em fileiras: \"Aqui me da um mapinha igual da planta pra ficar.facil tb d entender.\")",
+ "_nota": "as peças puras (lib/checkout/painel/relatorio-planta-galpao, o `pintaPlanta` do 🔥 e do 📦 e a página montada) rodam com scripts/teste-galpao-relatorio-planta.js; a tela rodando (o desenho que vai pra dentro do relatório aberto, o toque, o tamanho, o zoom, a pinça, planta | ruas), com scripts/teste-galpao-relatorios-tela.js",
+ "testes": [
+  "scripts/teste-galpao-relatorio-planta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o desenho sem a moldura passa (estoura mais adiante, sem dizer o que foi)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    if (!m) throw new Error('relatorio-planta: o desenho da planta veio sem a moldura do galpão');\n",
+   "para": ""
+  },
+  {
+   "nome": "g2 a moldura com a largura e a altura trocadas",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "moldura: [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])]",
+   "para": "moldura: [Number(m[1]), Number(m[2]), Number(m[4]), Number(m[3])]"
+  },
+  {
+   "nome": "g3 o botão de prédio com o atributo da rua passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (predio !== (attr === 'predio') || predio !== /-/.test(cod)",
+   "para": "if (predio !== /-/.test(cod)"
+  },
+  {
+   "nome": "g4 o prédio sem número (só a letra) passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "predio !== (attr === 'predio') || predio !== /-/.test(cod) || predio === Boolean(todos)",
+   "para": "predio !== (attr === 'predio') || predio === Boolean(todos)"
+  },
+  {
+   "nome": "g5 o prédio com \":todos\" e a rua sem ele passam",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": " || predio === Boolean(todos)) throw new Error",
+   "para": ") throw new Error"
+  },
+  {
+   "nome": "g6 o prédio repetido no desenho passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (visto[cod]) throw new Error('relatorio-planta: ' + cod + ' está duas vezes no desenho');\n",
+   "para": ""
+  },
+  {
+   "nome": "g7 os prédios vão pra lista das ruas (e as ruas, pra dos prédios)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "(predio ? g.predios : g.ruas).push(",
+   "para": "(predio ? g.ruas : g.predios).push("
+  },
+  {
+   "nome": "g8 o x e o y do retângulo trocados",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "push([cod, Number(x), Number(y), Number(w), Number(a)]);",
+   "para": "push([cod, Number(y), Number(x), Number(w), Number(a)]);"
+  },
+  {
+   "nome": "g9 a largura e a altura do retângulo trocadas",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "push([cod, Number(x), Number(y), Number(w), Number(a)]);",
+   "para": "push([cod, Number(x), Number(y), Number(a), Number(w)]);"
+  },
+  {
+   "nome": "g10 o desenho sem prédio nenhum passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    if (!g.predios.length) throw new Error('relatorio-planta: o desenho da planta veio sem nenhum prédio');\n",
+   "para": ""
+  },
+  {
+   "nome": "g11 o botão que não deu pra ler some calado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    if ((h.match(/<button\\b/g) || []).length !== g.predios.length + g.ruas.length) throw new Error('relatorio-planta: o desenho tem botão que não deu pra ler (o gerador mudou o formato?)');\n",
+   "para": ""
+  },
+  {
+   "nome": "g12 a moldura sem largura passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!(g.moldura[2] > 0) || !(g.moldura[3] > 0)) throw",
+   "para": "if (!(g.moldura[3] > 0)) throw"
+  },
+  {
+   "nome": "g13 a moldura sem altura passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!(g.moldura[2] > 0) || !(g.moldura[3] > 0)) throw",
+   "para": "if (!(g.moldura[2] > 0)) throw"
+  },
+  {
+   "nome": "f1 o fundo do desenho que não dá pra ler vai pra tela",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    geometria(h);   /* (o desenho que não dá pra ler estoura aqui também) */\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 os botões do desenho ficam no fundo (dois botões por prédio)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var sem = h.replace(RX_BOTAO, '').replace(",
+   "para": "var sem = h.replace("
+  },
+  {
+   "nome": "f3 o desenho sem o nome que a tela procura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": ".replace('<div class=\"pl-desenho\"', '<div class=\"pl-desenho\" id=\"plantaDesenho\"');",
+   "para": ";"
+  },
+  {
+   "nome": "f4 a camada dos botões FORA do desenho (não encolhe com ele)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return sem.slice(0, fim) + CAMADA + sem.slice(fim);",
+   "para": "return sem + CAMADA;"
+  },
+  {
+   "nome": "f5 o desenho que não abre com o <div> dele passa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (fim < 0 || sem.indexOf('id=\"plantaDesenho\"') < 0) throw",
+   "para": "if (fim < 0) throw"
+  },
+  {
+   "nome": "e1 o quadro sem largura ganha escala (zero)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!(largura > 0) || !(mw > 0) || !(mh > 0)) return null;",
+   "para": "if (!(mw > 0) || !(mh > 0)) return null;"
+  },
+  {
+   "nome": "e2 a moldura sem largura ganha escala",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!(largura > 0) || !(mw > 0) || !(mh > 0)) return null;",
+   "para": "if (!(largura > 0) || !(mh > 0)) return null;"
+  },
+  {
+   "nome": "e3 a moldura sem altura ganha escala",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!(largura > 0) || !(mw > 0) || !(mh > 0)) return null;",
+   "para": "if (!(largura > 0) || !(mw > 0)) return null;"
+  },
+  {
+   "nome": "e4 o \"inteira\" sem o máximo (a tela enorme estica o desenho)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var caber = Math.min(ZOOM_MAX, largura / mw, alturaMax",
+   "para": "var caber = Math.min(largura / mw, alturaMax"
+  },
+  {
+   "nome": "e5 o teto de altura não vale",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "alturaMax > 0 ? alturaMax / mh : ZOOM_MAX);",
+   "para": "ZOOM_MAX);"
+  },
+  {
+   "nome": "e6 o teto de altura zero (sem teto) zera o desenho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "alturaMax > 0 ? alturaMax / mh : ZOOM_MAX);",
+   "para": "alturaMax >= 0 ? alturaMax / mh : ZOOM_MAX);"
+  },
+  {
+   "nome": "e7 o teto de altura negativo vale",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "alturaMax > 0 ? alturaMax / mh : ZOOM_MAX);",
+   "para": "alturaMax ? alturaMax / mh : ZOOM_MAX);"
+  },
+  {
+   "nome": "e8 o zoom menor que o galpão inteiro vale",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "? Math.max(caber, Math.min(ZOOM_MAX, zoom)) : caber;",
+   "para": "? Math.min(ZOOM_MAX, zoom) : caber;"
+  },
+  {
+   "nome": "e9 o zoom além do máximo vale",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "? Math.max(caber, Math.min(ZOOM_MAX, zoom)) : caber;",
+   "para": "? Math.max(caber, zoom) : caber;"
+  },
+  {
+   "nome": "e10 o zoom lembrado em texto vale como número",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var k = typeof zoom === 'number' && isFinite(zoom) ?",
+   "para": "var k = isFinite(zoom) ?"
+  },
+  {
+   "nome": "e11 o zoom que não é número de verdade (NaN, infinito) vale",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var k = typeof zoom === 'number' && isFinite(zoom) ?",
+   "para": "var k = typeof zoom === 'number' ?"
+  },
+  {
+   "nome": "e12 a largura e a altura do quadro trocadas",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "largura: Math.round(mw * k), altura: Math.round(mh * k) };",
+   "para": "largura: Math.round(mh * k), altura: Math.round(mw * k) };"
+  },
+  {
+   "nome": "e13 o quadro sem arredondar (meio pixel)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "largura: Math.round(mw * k), altura: Math.round(mh * k) };",
+   "para": "largura: mw * k, altura: mh * k };"
+  },
+  {
+   "nome": "e14 o recorte pro lado errado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": ") translate(' + (-geo.moldura[0]) + 'px,'",
+   "para": ") translate(' + (geo.moldura[0]) + 'px,'"
+  },
+  {
+   "nome": "e15 o recorte com o x e o y trocados",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "(-geo.moldura[0]) + 'px,' + (-geo.moldura[1]) + 'px)'",
+   "para": "(-geo.moldura[1]) + 'px,' + (-geo.moldura[0]) + 'px)'"
+  },
+  {
+   "nome": "l1 a letra arredonda pra baixo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "Math.min(LETRA_MAX, Math.round(14 * k)));",
+   "para": "Math.min(LETRA_MAX, Math.floor(14 * k)));"
+  },
+  {
+   "nome": "l2 a letra sem teto (cresce com o zoom sem parar)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return Math.max(LETRA_BASE, Math.min(LETRA_MAX, Math.round(14 * k)));",
+   "para": "return Math.max(LETRA_BASE, Math.round(14 * k));"
+  },
+  {
+   "nome": "l3 a letra sem piso (encolhe com o desenho: não se lê)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return Math.max(LETRA_BASE, Math.min(LETRA_MAX, Math.round(14 * k)));",
+   "para": "return Math.min(LETRA_MAX, Math.round(14 * k));"
+  },
+  {
+   "nome": "l4 a vírgula larga como um algarismo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "t += x[i] === ',' || x[i] === '.' ? LARGURA_PONTO : LARGURA_LETRA;",
+   "para": "t += x[i] === '.' ? LARGURA_PONTO : LARGURA_LETRA;"
+  },
+  {
+   "nome": "l5 o ponto largo como um algarismo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "t += x[i] === ',' || x[i] === '.' ? LARGURA_PONTO : LARGURA_LETRA;",
+   "para": "t += x[i] === ',' ? LARGURA_PONTO : LARGURA_LETRA;"
+  },
+  {
+   "nome": "l6 as linhas que cabem ficam negativas",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "linhas: Math.max(0, Math.floor((h * k - FOLGA) / (fs * ALTURA_LINHA))),",
+   "para": "linhas: Math.floor((h * k - FOLGA) / (fs * ALTURA_LINHA)),"
+  },
+  {
+   "nome": "l7 a largura que cabe fica negativa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "largura: Math.max(0, (w * k - FOLGA) / fs) };",
+   "para": "largura: (w * k - FOLGA) / fs };"
+  },
+  {
+   "nome": "l8 sem a folga da borda (a letra encosta e vaza)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "largura: Math.max(0, (w * k - FOLGA) / fs) };",
+   "para": "largura: Math.max(0, (w * k) / fs) };"
+  },
+  {
+   "nome": "l9 as linhas sem a folga da borda",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "Math.floor((h * k - FOLGA) / (fs * ALTURA_LINHA))",
+   "para": "Math.floor((h * k) / (fs * ALTURA_LINHA))"
+  },
+  {
+   "nome": "l10 as 2 linhas sem valor (o número do prédio solto no mapa de calor)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (v && c.linhas >= 2 && c.largura >=",
+   "para": "if (c.linhas >= 2 && c.largura >="
+  },
+  {
+   "nome": "l11 o número do prédio e o valor numa linha só de altura",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (v && c.linhas >= 2 && c.largura >=",
+   "para": "if (v && c.linhas >= 1 && c.largura >="
+  },
+  {
+   "nome": "l12 as 2 linhas sem olhar a largura do número do prédio",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "c.largura >= Math.max(largura(n), largura(v))) return",
+   "para": "c.largura >= largura(v)) return"
+  },
+  {
+   "nome": "l13 as 2 linhas sem olhar a largura do valor",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "c.largura >= Math.max(largura(n), largura(v))) return",
+   "para": "c.largura >= largura(n)) return"
+  },
+  {
+   "nome": "l14 sem valor o número do prédio aparece sempre (não só no mapa de marcar)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var so = v || (numeroSozinho ? n : '');",
+   "para": "var so = v || n;"
+  },
+  {
+   "nome": "l15 o valor que não cabe na letra do mapa nem tenta a menor",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    if (c.linhas < 1 || c.largura < largura(so)) { fs = LETRA_MIN; c = cabe(w, h, k, fs); }\n",
+   "para": ""
+  },
+  {
+   "nome": "l16 a altura que só dá a linha na letra menor não tenta ela",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c.linhas < 1 || c.largura < largura(so)) { fs = LETRA_MIN;",
+   "para": "if (c.largura < largura(so)) { fs = LETRA_MIN;"
+  },
+  {
+   "nome": "l17 o valor que não cabe nem na menor sai escrito (vaza / corta)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "    if (c.linhas < 1 || c.largura < largura(so)) return { num: '', valor: '', fs: letra(k) };\n",
+   "para": ""
+  },
+  {
+   "nome": "l18 a altura que não dá uma linha escreve assim mesmo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c.linhas < 1 || c.largura < largura(so)) return { num: '', valor: '', fs: letra(k) };",
+   "para": "if (c.largura < largura(so)) return { num: '', valor: '', fs: letra(k) };"
+  },
+  {
+   "nome": "l19 a largura que não dá escreve assim mesmo",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (c.linhas < 1 || c.largura < largura(so)) return { num: '', valor: '', fs: letra(k) };",
+   "para": "if (c.linhas < 1) return { num: '', valor: '', fs: letra(k) };"
+  },
+  {
+   "nome": "l20 o quadrinho sem nada escrito fica com a letra menor",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return { num: '', valor: '', fs: letra(k) };",
+   "para": "return { num: '', valor: '', fs: fs };"
+  },
+  {
+   "nome": "l21 o valor sai no lugar do número do prédio",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return v ? { num: '', valor: v, fs: fs } : { num: n, valor: '', fs: fs };",
+   "para": "return v ? { num: v, valor: '', fs: fs } : { num: n, valor: '', fs: fs };"
+  },
+  {
+   "nome": "l22 a letra com o tamanho fixo (encolhe junto com o desenho)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return 'font-size:calc(' + fs + 'px / var(--k))';",
+   "para": "return 'font-size:' + fs + 'px';"
+  },
+  {
+   "nome": "b1 os botões sem a escala",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!geo || !(k > 0)) return '';",
+   "para": "if (!geo) return '';"
+  },
+  {
+   "nome": "b2 o prédio que saiu da planta responde ao toque",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "class=\"pl fora\" disabled aria-label",
+   "para": "class=\"pl fora\" aria-label"
+  },
+  {
+   "nome": "b3 o prédio \"meio marcado\" sai marcado",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "aP + '=\"' + esc(cod) + '\" aria-pressed=\"' + (d.marcado === true) + '\" aria-label",
+   "para": "aP + '=\"' + esc(cod) + '\" aria-pressed=\"' + Boolean(d.marcado) + '\" aria-label"
+  },
+  {
+   "nome": "b4 o tom abaixo de 1 vira classe",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return t >= 1 && t <= 5 ? t : 0; }",
+   "para": "return t <= 5 ? t : 0; }"
+  },
+  {
+   "nome": "b5 o tom acima de 5 vira classe",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return t >= 1 && t <= 5 ? t : 0; }",
+   "para": "return t >= 1 ? t : 0; }"
+  },
+  {
+   "nome": "b6 o tom quebrado vira classe",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var t = d ? Math.floor(Number(d.tom)) : 0;",
+   "para": "var t = d ? Number(d.tom) : 0;"
+  },
+  {
+   "nome": "b7 o valor na letra menor sai na letra do mapa (vaza)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "        (e.fs !== fs ? ';' + naTela(e.fs) : '') + '\">'",
+   "para": "        '\">'"
+  },
+  {
+   "nome": "b8 o número do prédio sozinho em qualquer mapa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "d.valor, o.numeroSozinho === true), t = d.titulo || cod;",
+   "para": "d.valor, true), t = d.titulo || cod;"
+  },
+  {
+   "nome": "b9 o número do prédio sozinho com qualquer coisa que não é \"sim\"",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "d.valor, o.numeroSozinho === true), t = d.titulo || cod;",
+   "para": "d.valor, Boolean(o.numeroSozinho)), t = d.titulo || cod;"
+  },
+  {
+   "nome": "b10 o título do prédio sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "'\" aria-label=\"' + esc(t) + '\" title=\"' + esc(t) + '\" style=\"' + caixa(p[1], p[2], p[3], p[4]) +",
+   "para": "'\" aria-label=\"' + esc(t) + '\" title=\"' + t + '\" style=\"' + caixa(p[1], p[2], p[3], p[4]) +"
+  },
+  {
+   "nome": "b11 a rua que saiu da planta ganha botão",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (!d) return;   /* (a rua que saiu da planta: sem botão — os prédios dela já saem riscados) */\n",
+   "para": ""
+  },
+  {
+   "nome": "b12 a faixa baixa da rua não cresce (a letra não cabe)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var w = Math.max(r[3], wMin), a = Math.max(r[4], hMin), t =",
+   "para": "var w = Math.max(r[3], wMin), a = r[4], t ="
+  },
+  {
+   "nome": "b13 a faixa estreita da rua não cresce pros lados",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var w = Math.max(r[3], wMin), a = Math.max(r[4], hMin), t =",
+   "para": "var w = r[3], a = Math.max(r[4], hMin), t ="
+  },
+  {
+   "nome": "b14 a rua que cresceu sai do lugar (pra baixo)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "caixa(r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a)",
+   "para": "caixa(r[1] - (w - r[3]) / 2, r[2], w, a)"
+  },
+  {
+   "nome": "b15 a rua que cresceu sai do lugar (pro lado)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "caixa(r[1] - (w - r[3]) / 2, r[2] - (a - r[4]) / 2, w, a)",
+   "para": "caixa(r[1], r[2] - (a - r[4]) / 2, w, a)"
+  },
+  {
+   "nome": "b16 o lugar da letra da rua sem contar a escala",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var wMin = (fs * 0.8 + 4) / k, hMin = (fs + 2) / k;",
+   "para": "var wMin = (fs * 0.8 + 4), hMin = (fs + 2);"
+  },
+  {
+   "nome": "b17 a rua \"em parte\" sai como solta",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "aria-pressed=\"' + (d.marcado === 'mixed' ? 'mixed' : d.marcado === true) + '\" aria-label=\"' + esc(t)",
+   "para": "aria-pressed=\"' + (d.marcado === true) + '\" aria-label=\"' + esc(t)"
+  },
+  {
+   "nome": "b18 a rua marcada com qualquer coisa",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "aria-pressed=\"' + (d.marcado === 'mixed' ? 'mixed' : d.marcado === true) + '\" aria-label=\"' + esc(t)",
+   "para": "aria-pressed=\"' + (d.marcado === 'mixed' ? 'mixed' : Boolean(d.marcado)) + '\" aria-label=\"' + esc(t)"
+  },
+  {
+   "nome": "b19 o botão da rua sem o valor que o relatório pediu",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      h += '<button type=\"button\" class=\"pl-rua\" ' + aR + '=\"' + esc(typeof o.valorRua === 'function' ? o.valorRua(rua) : rua) + '\"",
+   "para": "      h += '<button type=\"button\" class=\"pl-rua\" ' + aR + '=\"' + esc(rua) + '\""
+  },
+  {
+   "nome": "b20 a classe do mapa sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "var h = '<div class=\"pl-camada' + (o.classe ? ' ' + esc(o.classe) : '') + '\" style=",
+   "para": "var h = '<div class=\"pl-camada' + (o.classe ? ' ' + o.classe : '') + '\" style="
+  },
+  {
+   "nome": "b21 o prédio que saiu da planta ganha o toque",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (!d) {\n        h += '<button type=\"button\" class=\"pl fora\"",
+   "para": "      if (!d && !cod) {\n        h += '<button type=\"button\" class=\"pl fora\""
+  },
+  {
+   "nome": "b22 o número curto do prédio é o código inteiro",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "escrito(p[3], p[4], k, cod.split('-')[1] || cod, d.valor,",
+   "para": "escrito(p[3], p[4], k, cod, d.valor,"
+  },
+  {
+   "nome": "x1 a rua nova não entra na fila",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      if (!temRua[r.rua]) f.ruas.push(r.rua);\n",
+   "para": ""
+  },
+  {
+   "nome": "x2 a fila traz os prédios que JÁ estão no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "if (!tem[p.codigo]) f.predios.push(p.codigo); });",
+   "para": "if (tem[p.codigo]) f.predios.push(p.codigo); });"
+  },
+  {
+   "nome": "x3 a fila vazia aparece (só o título)",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "return bs ? '<div class=\"pl-novos'",
+   "para": "return true ? '<div class=\"pl-novos'"
+  },
+  {
+   "nome": "x4 o valor do prédio novo não aparece",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "'\"><b>' + esc(cod) + '</b>' + (d.valor ? '<small>' + esc(d.valor) + '</small>' : '') + '</button>';",
+   "para": "'\"><b>' + esc(cod) + '</b></button>';"
+  },
+  {
+   "nome": "x5 a fila do mapa de marcar sem a classe dele",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "'<div class=\"pl-novos' + (o.classe ? ' ' + esc(o.classe) : '') + '\"><span>",
+   "para": "'<div class=\"pl-novos\"><span>"
+  },
+  {
+   "nome": "x6 a rua nova \"em parte\" sai como solta",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "aria-pressed=\"' + (d.marcado === 'mixed' ? 'mixed' : d.marcado === true) + '\" title=\"' + esc(d.titulo || ('Rua ' + rua))",
+   "para": "aria-pressed=\"' + (d.marcado === true) + '\" title=\"' + esc(d.titulo || ('Rua ' + rua))"
+  },
+  {
+   "nome": "x7 o prédio novo sem o tom",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "class=\"pl-novo q' + tomDe(d) + '\" '",
+   "para": "class=\"pl-novo q0\" '"
+  },
+  {
+   "nome": "x8 o botão da rua nova sem o valor que o relatório pediu",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "class=\"pl-novo\" ' + aR + '=\"' + esc(typeof o.valorRua === 'function' ? o.valorRua(rua) : rua) + '\"",
+   "para": "class=\"pl-novo\" ' + aR + '=\"' + esc(rua) + '\""
+  },
+  {
+   "nome": "m1 qualquer coisa lembrada vira \"ruas\"",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "function modoDe(v) { return v === 'ruas' ? 'ruas' : 'planta'; }",
+   "para": "function modoDe(v) { return v ? 'ruas' : 'planta'; }"
+  },
+  {
+   "nome": "m2 sem escolha abre nas fileiras",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "function modoDe(v) { return v === 'ruas' ? 'ruas' : 'planta'; }",
+   "para": "function modoDe(v) { return v === 'planta' ? 'planta' : 'ruas'; }"
+  },
+  {
+   "nome": "m3 a tecla acesa é a outra",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "aria-pressed=\"' + (x[0] === m) + '\" title=\"' + esc(x[3])",
+   "para": "aria-pressed=\"' + (x[0] !== m) + '\" title=\"' + esc(x[3])"
+  },
+  {
+   "nome": "s1 sem relatório o 🔥 pinta assim mesmo (estoura)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "  function pintaPlanta(ruas, rel) {\n    if (!rel) return null;\n",
+   "para": "  function pintaPlanta(ruas, rel) {\n"
+  },
+  {
+   "nome": "s2 o prédio que não está na planta ganha tom",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "        if (!tem[codigo]) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "s3 por unidades o desenho mostra as vezes",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "var s = rel.porPredio[codigo] || NADA_SAIU, v = s[m];\n        return { tom:",
+   "para": "var s = rel.porPredio[codigo] || NADA_SAIU, v = s.vezes;\n        return { tom:"
+  },
+  {
+   "nome": "s4 o desenho sem tom",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return { tom: tomDe(v, rel.max), valor: v ? curto(v) : '', titulo: tituloPredio(codigo, s),",
+   "para": "return { tom: 0, valor: v ? curto(v) : '', titulo: tituloPredio(codigo, s),"
+  },
+  {
+   "nome": "s5 o prédio que não saiu mostra \"0\"",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "valor: v ? curto(v) : '', titulo: tituloPredio(codigo, s),",
+   "para": "valor: curto(v), titulo: tituloPredio(codigo, s),"
+  },
+  {
+   "nome": "s6 o número comprido inteiro no quadrinho",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "valor: v ? curto(v) : '', titulo: tituloPredio(codigo, s),",
+   "para": "valor: v ? String(v) : '', titulo: tituloPredio(codigo, s),"
+  },
+  {
+   "nome": "s7 o prédio filtrado não fica marcado no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "titulo: tituloPredio(codigo, s), marcado: f.predio === codigo };",
+   "para": "titulo: tituloPredio(codigo, s), marcado: false };"
+  },
+  {
+   "nome": "s8 a rua filtrada não fica marcada no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "titulo: tituloRua(rua, rel.porRua[rua] || NADA_SAIU), marcado: f.rua === rua } : null;",
+   "para": "titulo: tituloRua(rua, rel.porRua[rua] || NADA_SAIU), marcado: false } : null;"
+  },
+  {
+   "nome": "s9 a rua que não está na planta ganha botão",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "rua: function (rua) { return temRua[rua] ? {",
+   "para": "rua: function (rua) { return true ? {"
+  },
+  {
+   "nome": "s10 o toque do prédio do desenho é outro (não filtra)",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return { atributoPredio: 'data-filtro-predio', atributoRua: 'data-filtro-rua',\n      predio: function (codigo) {",
+   "para": "return { atributoPredio: 'data-predio', atributoRua: 'data-filtro-rua',\n      predio: function (codigo) {"
+  },
+  {
+   "nome": "s11 o toque da rua do desenho é outro",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "return { atributoPredio: 'data-filtro-predio', atributoRua: 'data-filtro-rua',\n      predio: function (codigo) {",
+   "para": "return { atributoPredio: 'data-filtro-predio', atributoRua: 'data-rua',\n      predio: function (codigo) {"
+  },
+  {
+   "nome": "s12 o título do prédio sem as unidades",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "function quantoSaiu(s) { return s.vezes ? saidasTexto(s.vezes) + ' · ' + unTexto(s.unidades) : 'nenhuma saída no período'; }",
+   "para": "function quantoSaiu(s) { return s.vezes ? saidasTexto(s.vezes) : 'nenhuma saída no período'; }"
+  },
+  {
+   "nome": "s13 o título da rua com o nome do prédio",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "function tituloRua(rua, s) { return 'Rua ' + rua + ': ' + quantoSaiu(s); }",
+   "para": "function tituloRua(rua, s) { return rua + ': ' + quantoSaiu(s); }"
+  },
+  {
+   "nome": "r1 todo prédio sai marcado no desenho",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "marcado: marcado[codigo] === 1 } : null;",
+   "para": "marcado: true } : null;"
+  },
+  {
+   "nome": "r2 o título não diz que está marcado",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": " + (marcado[codigo] ? ' · marcado' : ''), marcado:",
+   "para": ", marcado:"
+  },
+  {
+   "nome": "r3 a rua que não está na planta estoura",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "        var l = daRua[rua];\n        if (!l) return null;\n",
+   "para": "        var l = daRua[rua];\n"
+  },
+  {
+   "nome": "r4 a rua sem nada marcado sai \"em parte\"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "marcado: !m ? false : m === l.length ? true : 'mixed' };",
+   "para": "marcado: m === l.length ? true : 'mixed' };"
+  },
+  {
+   "nome": "r5 a rua em parte sai inteira",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "marcado: !m ? false : m === l.length ? true : 'mixed' };",
+   "para": "marcado: !m ? false : true };"
+  },
+  {
+   "nome": "r6 o toque na rua do desenho sem o \":todos\" (não marca a rua)",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "valorRua: function (rua) { return rua + ':todos'; },",
+   "para": "valorRua: function (rua) { return rua; },"
+  },
+  {
+   "nome": "r7 o mapa de marcar sem a classe dele (o marcado não fica cheio)",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return { classe: 'marca', numeroSozinho: true, atributoPredio: 'data-predio',",
+   "para": "return { classe: '', numeroSozinho: true, atributoPredio: 'data-predio',"
+  },
+  {
+   "nome": "r8 o mapa de marcar sem o número do prédio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return { classe: 'marca', numeroSozinho: true, atributoPredio: 'data-predio',",
+   "para": "return { classe: 'marca', numeroSozinho: false, atributoPredio: 'data-predio',"
+  },
+  {
+   "nome": "r9 \"1 posições\"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "milhar(p.posicoes) + (p.posicoes === 1 ? ' posição' : ' posições') + (marcado[codigo]",
+   "para": "milhar(p.posicoes) + ' posições' + (marcado[codigo]"
+  },
+  {
+   "nome": "r10 \"1 de 1 prédios marcados\" na rua do desenho",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return { titulo: 'Rua ' + rua + ': ' + m + ' de ' + l.length + (l.length === 1 ? ' prédio marcado' : ' prédios marcados'), marcado:",
+   "para": "return { titulo: 'Rua ' + rua + ': ' + m + ' de ' + l.length + ' prédios marcados', marcado:"
+  },
+  {
+   "nome": "j1 o desenho vai pra página com os botões dele (dois botões por prédio)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.js",
+   "de": "_planta = { fundo: P.fundo(desenho), geo:",
+   "para": "_planta = { fundo: desenho.replace('<div class=\"pl-desenho\"', '<div class=\"pl-desenho\" id=\"plantaDesenho\"').replace(/<\\/div>\\n$/, P.CAMADA + '</div>\\n'), geo:",
+   "testes": [
+    "scripts/teste-galpao-relatorio-planta.js",
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "j2 os retângulos não vão pro script",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.js",
+   "de": "['/*{{PLANTA_GEO}}*/null', _planta.geo]]",
+   "para": "['/*{{PLANTA_GEO}}*/null', 'null']]",
+   "testes": [
+    "scripts/teste-galpao-relatorio-planta.js",
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h1 o desenho e as fileiras do 📦 juntos",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('mapa').innerHTML = temPlanta && !naPl ? M.html(ruas, sel || []) : '';",
+   "para": "$('mapa').innerHTML = temPlanta ? M.html(ruas, sel || []) : '';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h2 as teclas \"planta | ruas\" do 📦 sem a planta",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('modo').innerHTML = temPlanta ? PL.modosHtml(modoMapa) : '';",
+   "para": "$('modo').innerHTML = PL.modosHtml(modoMapa);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h3 no 📦 o desenho aparece nas fileiras também",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "porPlanta('ePlanta', temPlanta && naPl ? REL.pintaPlanta(ruas, sel || []) : null);",
+   "para": "porPlanta('ePlanta', temPlanta ? REL.pintaPlanta(ruas, sel || []) : null);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h4 o 📦 leva o desenho embora sem estar aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'estoque') porPlanta('ePlanta',",
+   "para": "  porPlanta('ePlanta',",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h5 o desenho e as fileiras do 🔥 juntos",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('sCalor').innerHTML = sRel && !naPl ? SAI.calorHtml(ruas, sRel) : '';",
+   "para": "$('sCalor').innerHTML = sRel ? SAI.calorHtml(ruas, sRel) : '';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h6 as teclas \"planta | ruas\" do 🔥 sem o relatório",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('sModo').innerHTML = sRel ? PL.modosHtml(modoMapa) : '';",
+   "para": "$('sModo').innerHTML = PL.modosHtml(modoMapa);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h7 no 🔥 o desenho aparece nas fileiras também",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "porPlanta('sPlanta', sRel && naPl ? SAI.pintaPlanta(ruas, sRel) : null);",
+   "para": "porPlanta('sPlanta', sRel ? SAI.pintaPlanta(ruas, sRel) : null);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h8 o 🔥 leva o desenho embora sem estar aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'saidas') porPlanta('sPlanta',",
+   "para": "  porPlanta('sPlanta',",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h9 \"a entrada da rua é do lado do 01\" na planta",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('sLegendaRuas').hidden = naPl;",
+   "para": "$('sLegendaRuas').hidden = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h10 sem o que pintar o desenho fica na tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!pinta) { plCasa = null; plPinta = null; caixa.hidden = true; return; }",
+   "para": "  if (!pinta) { plCasa = null; plPinta = null; return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11 sem o que pintar o desenho continua \"pintável\" (o zoom redesenha o de antes)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!pinta) { plCasa = null; plPinta = null; caixa.hidden = true; return; }",
+   "para": "  if (!pinta) { plCasa = null; caixa.hidden = true; return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h12 o desenho é posto de novo a cada desenho (perde a rolagem do zoom)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (caixa.parentNode !== alvo) alvo.appendChild(caixa);",
+   "para": "  alvo.appendChild(caixa);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h13 o desenho não vai pra dentro do relatório",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (caixa.parentNode !== alvo) alvo.appendChild(caixa);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h14 o desenho entra e continua escondido",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  plCasa = casa; plPinta = pinta; caixa.hidden = false;",
+   "para": "  plCasa = casa; plPinta = pinta;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h15 o desenho entra e não é desenhado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  plCasa = casa; plPinta = pinta; caixa.hidden = false;\n  ajustarPlanta();",
+   "para": "  plCasa = casa; plPinta = pinta; caixa.hidden = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h16 o teto de altura do desenho não vale",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "Math.max(260, Math.round((window.innerHeight || 0) * 0.7)));",
+   "para": "0);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h17 a janela baixinha espreme o desenho",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "Math.max(260, Math.round((window.innerHeight || 0) * 0.7)));",
+   "para": "Math.round((window.innerHeight || 0) * 0.7));",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h18 o desenho na janela inteira (sem os 70%)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "Math.max(260, Math.round((window.innerHeight || 0) * 0.7)));",
+   "para": "Math.max(260, Math.round((window.innerHeight || 0))));",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h19 a escala não vai pro desenho (a letra fica do tamanho errado)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  d.style.setProperty('--k', String(e.k)); d.style.transform",
+   "para": "  d.style.transform",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h20 o desenho não encolhe",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "d.style.transform = PL.transformacao(GEO, e.k);\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h21 o quadro sem a largura do desenho",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  q.style.width = e.largura + 'px'; q.style.height",
+   "para": "  q.style.height",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h22 o quadro sem a altura do desenho",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "q.style.height = e.altura + 'px';\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h23 no meio da pinça os botões são trocados (solta o gesto)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (leve !== true && !(plFeito &&",
+   "para": "  if (!(plFeito &&",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h50 a janela que muda sem mudar o desenho troca os botões (o toque debaixo do dedo se perde)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (leve !== true && !(plFeito && plFeito.k === e.k && plFeito.pinta === plPinta)) {",
+   "para": "if (leve !== true) {",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h51 o relatório que desenhou de novo na mesma escala fica com os botões de antes",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "!(plFeito && plFeito.k === e.k && plFeito.pinta === plPinta)) {",
+   "para": "!(plFeito && plFeito.k === e.k)) {",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h52 a escala que mudou fica com os botões de antes",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "!(plFeito && plFeito.k === e.k && plFeito.pinta === plPinta)) {",
+   "para": "!(plFeito && plFeito.pinta === plPinta)) {",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h53 os botões feitos não ficam anotados (são trocados a cada mudança da janela)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    plFeito = { k: e.k, pinta: plPinta };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h24 os botões não são desenhados",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    $('plantaBotoes').innerHTML = PL.botoesHtml(GEO, e.k, plPinta);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h25 a fila do que falta no desenho não aparece",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    $('plantaExtras').innerHTML = PL.extrasHtml(GEO, ruas, plPinta);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h26 o − nunca para",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('plMenos').disabled = e.k <= e.caber + 0.001;",
+   "para": "$('plMenos').disabled = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h27 o + nunca para",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('plMais').disabled = e.k >= PL.ZOOM_MAX - 0.001;",
+   "para": "$('plMais').disabled = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h28 o ⤢ sempre aceso",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('plInteira').setAttribute('aria-pressed', String(zoomPl === null));",
+   "para": "$('plInteira').setAttribute('aria-pressed', 'true');",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h29 o zoom não fica lembrado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  guardarZoom(); ajustarPlanta();\n}",
+   "para": "  ajustarPlanta();\n}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h30 o zoom \"inteira\" lembrado como \"null\"",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "localStorage.setItem(GUARDA_Z, zoomPl === null ? 'inteira' : String(zoomPl));",
+   "para": "localStorage.setItem(GUARDA_Z, String(zoomPl));",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h31 o + sem o desenho na tela estoura",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  const e = ajustarPlanta(true);\n  if (!e) return;\n  const z =",
+   "para": "  const e = ajustarPlanta(true);\n  const z =",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h32 o ⤢ dá mais um passo de zoom",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "const z = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);",
+   "para": "const z = M.passoZoom(e.k, e.caber, qual);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h33 o \"inteira\" do passo fica como texto no zoom",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  zoomPl = typeof z === 'number' ? z : null;\n  guardarZoom(); ajustarPlanta();",
+   "para": "  zoomPl = z;\n  guardarZoom(); ajustarPlanta();",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h34 a pinça não muda o zoom",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "por: (z) => { zoomPl = typeof z === 'number' ? z : null; return escalaPinca(); },",
+   "para": "por: (z) => escalaPinca(),",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h35 a pinça não guarda o zoom",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "guardar: () => { guardarZoom(); ajustarPlanta(); } });",
+   "para": "guardar: () => { ajustarPlanta(); } });",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h36 a pinça não refaz os botões quando os dedos saem",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "guardar: () => { guardarZoom(); ajustarPlanta(); } });",
+   "para": "guardar: () => { guardarZoom(); } });",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h37 a janela muda de tamanho e o desenho fica",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "window.addEventListener('resize', () => { ajustarPlanta(); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h38 o \"Marcar prédios soltos\" abre e o desenho fica sem tamanho",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('mapaBox').addEventListener('toggle', () => { ajustarPlanta(); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h39 o modo lembrado não é lido (sempre a planta)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "try { modoMapa = PL.modoDe(localStorage.getItem(GUARDA_M)); const z =",
+   "para": "try { const z =",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h40 o zoom lembrado não é lido",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "zoomPl = typeof z === 'number' ? z : null; } catch (e) { /* sem o armazenamento: a planta, inteira */ }",
+   "para": "} catch (e) { /* sem o armazenamento: a planta, inteira */ }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h41 o \"inteira\" lembrado fica como texto no zoom",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "zoomPl = typeof z === 'number' ? z : null; } catch (e) { /* sem o armazenamento: a planta, inteira */ }",
+   "para": "zoomPl = z; } catch (e) { /* sem o armazenamento: a planta, inteira */ }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h42 \"planta | ruas\" não fica lembrado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar();",
+   "para": "if (d.mapa) { modoMapa = PL.modoDe(d.mapa); desenhar();",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h43 \"planta | ruas\" não redesenha o 📦",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenharSaidas(); return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h44 \"planta | ruas\" não redesenha o 🔥",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }",
+   "para": "catch (e) { /* segue sem lembrar */ } desenhar(); return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h45 o toque no prédio do desenho não marca",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.predio && ['cel', 'pl', 'pl-novo'].some(",
+   "para": "if (d.predio && ['cel', 'pl-novo'].some(",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h46 o toque no prédio que falta no desenho não marca",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.predio && ['cel', 'pl', 'pl-novo'].some(",
+   "para": "if (d.predio && ['cel', 'pl'].some(",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h47 voltar pro 📦 não traz o desenho de volta",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h48 o + e o − com o nome trocado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao.slice(3)); return; }",
+   "para": "if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao === 'pl-mais' ? 'menos' : d.acao === 'pl-menos' ? 'mais' : 'inteira'); return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h49 fora de uso o desenho é desenhado assim mesmo (tudo riscado, escondido)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!plPinta) return null;",
+   "para": "  if (false) return null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  }
+ ]
+}

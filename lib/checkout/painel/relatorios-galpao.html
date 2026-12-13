@@ -27,6 +27,11 @@
   De onde vem: GET <prefixo>/galpao-relatorios-saidas?dias=N (lib/checkout/rotas-galpao-relatorios › lib/galpao-saidas); as contas
   são de lib/checkout/painel/relatorio-saidas-galpao. O que faltou (a outra empresa que não carregou, o histórico que não foi lido
   até o começo do período) é dito.
+  🗺️ O MAPA NA PLANTA (13/12) — o dono, com o print do mapa de calor em fileiras: "Aqui me da um mapinha igual da planta pra
+  ficar.facil tb d entender." O mapa do 🔥 e o de marcar prédios do 📦 abrem desenhados como a PLANTA do galpão (o desenho dos 🏷️
+  Endereços e do 📍 Mapeamento, inteiro na largura do quadro: o mapinha), com um botão por prédio e por rua — o mesmo tom, o mesmo
+  número e o mesmo toque. "🗺️ planta | ☰ ruas" troca pelo mapa em fileiras de antes (a escolha fica no aparelho); o − + ⤢ e a pinça
+  aumentam. As peças são de lib/checkout/painel/relatorio-planta-galpao; quem pinta é cada relatório (`pintaPlanta`).
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -129,6 +134,44 @@
   .cl-legenda{display:flex;align-items:center;gap:2px 4px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--calmo)}
   .cl-legenda span{white-space:nowrap}
   .cl-legenda i{flex:none;width:16px;min-width:0;height:10px;padding:0;border-radius:3px}
+  /* 🗺️ O MAPA NA PLANTA (13/12 — "me da um mapinha igual da planta"): o desenho do galpão (planta-galpao.html) inteiro na largura do
+     quadro, como FUNDO, e por cima um botão por prédio e por rua (relatorio-planta-galpao › botoesHtml), com a letra no tamanho da
+     TELA: --k é a escala do desenho (a tela põe) e tudo que é letra, borda e canto vai dividido por ela. UM desenho só na página —
+     ele vai pra dentro do relatório aberto. As letras do próprio desenho não se leem nesse tamanho: escondidas (quem escreve é o botão) */
+  .cl-linha{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .rl-modo{display:inline-flex;gap:4px;margin-left:auto} .rl-modo:empty{display:none}
+  .rl-modo button{padding:4px 9px;font-size:12.5px;white-space:nowrap}
+  .rl-modo button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  @media (max-width:359px){ .rl-modo{gap:3px} .rl-modo button{padding:4px 5px;font-size:12px} }   /* (o celular de 320: cabe na linha do "contar") */
+  .pl-caixa{margin-top:8px} .pl-moldura{position:relative}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}
+  .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0;--k:1}
+  .pl-desenho [data-rotulo]>span{visibility:hidden}
+  .pl-camada button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;line-height:1.1;white-space:nowrap;border:calc(1px / var(--k)) solid transparent;border-radius:calc(3px / var(--k))}
+  .pl-camada .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:rgba(27,36,57,.55);color:#9aa6c4}
+  .pl-camada .pl b{font-size:.85em;font-weight:500;opacity:.72} .pl-camada .pl small{font-size:1em;font-weight:700}   /* (o número do prédio, apagado; o valor, forte) */
+  .pl-camada .pl.q1{background:rgba(255,128,48,.3);color:var(--texto)} .pl-camada .pl.q2{background:rgba(255,128,48,.48);color:var(--texto)} .pl-camada .pl.q3{background:rgba(255,128,48,.66);color:#fff}
+  .pl-camada .pl.q4{background:rgba(255,128,48,.84);color:#1a1406} .pl-camada .pl.q5{background:#ff8030;color:#1a1406}
+  .pl-camada .pl:focus-visible{border-color:#fff;outline:none}
+  @media (hover:hover){ .pl-camada .pl:hover,.pl-camada .pl-rua:hover{border-color:#fff} }   /* (só onde há mouse: no toque o "em cima" gruda e parece marcado) */
+  .pl-camada .pl[aria-pressed="true"]{z-index:3;border-color:#fff;box-shadow:0 0 0 calc(2px / var(--k)) #fff}
+  .pl-camada.marca .pl[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);box-shadow:none;color:#1a1406}
+  .pl-camada .pl.fora{cursor:default;background:repeating-linear-gradient(135deg,rgba(141,154,184,.35) 0 calc(2px / var(--k)),transparent calc(2px / var(--k)) calc(5px / var(--k)))}
+  .pl-camada .pl-rua{z-index:4;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:800;background:#0f1528;border-color:#3ddc84;color:#3ddc84}
+  .pl-camada .pl-rua:focus-visible{border-color:#fff;outline:none}
+  .pl-camada .pl-rua[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pl-camada .pl-rua[aria-pressed="mixed"]{border-style:dashed;border-color:var(--girassol);color:var(--girassol)}
+  .pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}
+  .pl-zoom button{width:26px;height:24px;padding:0;font-size:14px;line-height:1;font-weight:700;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pl-novos{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:var(--calmo)} #plantaExtras:empty{display:none}
+  .pl-novos button{display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;font-size:12px}
+  .pl-novos button.q1{background:rgba(255,128,48,.3)} .pl-novos button.q2{background:rgba(255,128,48,.48)} .pl-novos button.q3{background:rgba(255,128,48,.66)}
+  .pl-novos button.q4{background:rgba(255,128,48,.84);color:#1a1406} .pl-novos button.q5{background:#ff8030;color:#1a1406}
+  .pl-novos button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+  .pl-novos.marca button[aria-pressed="true"]{outline:0;background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pl-novos button[aria-pressed="mixed"]{border-style:dashed;border-color:var(--girassol);color:var(--girassol)}
   /* as barrinhas por dia (a altura é o quanto saiu no dia; o dia parado fica no chão). O dia que o relatório não leu inteiro
      NÃO é "parado": apagado (.p — o que se sabe dele) ou riscado de alto a baixo (.n — não se sabe de nada) */
   .cl-dias{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:8px;border-bottom:1px solid var(--linha)}
@@ -252,7 +295,7 @@
     <section class="carta sel" aria-label="O que entra no relatório">
       <div class="tit"><h2>📦 Estoque de…</h2><small>marque o que entra</small></div>
       <div class="rl-atalhos" id="atalhos"></div>
-      <details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="mapa" id="mapa"></div></details>
+      <details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="cl-linha"><div class="rl-modo" id="modo" role="group" aria-label="Como ver o mapa"></div></div><div id="ePlanta"></div><div class="mapa" id="mapa"></div></details>
       <button type="button" class="rl-pe" id="pe" data-acao="ver" title="Fechar o mapa e ver o resultado" hidden><span id="peTexto"></span><b>ver ▸</b></button>
     </section>
 
@@ -273,9 +316,10 @@
     <section class="carta sel" aria-label="De onde sai">
       <div class="tit"><h2>🔥 De onde sai</h2><small>toque numa rua ou num prédio pra ver só o dali</small></div>
       <div class="cl-teclas" id="sPeriodos"></div>
-      <div class="cl-teclas" id="sMetricas"></div>
+      <div class="cl-linha"><div class="cl-teclas" id="sMetricas"></div><div class="rl-modo" id="sModo" role="group" aria-label="Como ver o mapa"></div></div>
+      <div id="sPlanta"></div>
       <div class="cl-mapa" id="sCalor"></div>
-      <div class="cl-legenda" id="sLegenda" hidden><span>sai menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span>sai mais</span><span>· a entrada da rua é do lado do 01</span></div>
+      <div class="cl-legenda" id="sLegenda" hidden><span>sai menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span>sai mais</span><span id="sLegendaRuas">· a entrada da rua é do lado do 01</span></div>
       <button type="button" class="rl-pe sempre" id="sPe" data-acao="s-ver" title="Ver o resultado" hidden><span id="sPeTexto"></span><b>ver ▸</b></button>
     </section>
 
@@ -321,6 +365,14 @@
       <div class="rl-nota" id="cComo"></div>
     </section>
   </div>
+  <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
+  <div class="pl-caixa" id="plantaCaixa" hidden>
+    <div class="pl-moldura">
+      <div class="pl-rolagem" id="plantaRolagem"><div class="pl-quadro" id="planta">{{PLANTA}}</div></div>
+      <div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="plMais" data-acao="pl-mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="plMenos" data-acao="pl-menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="plInteira" data-acao="pl-inteira" aria-label="Ver o galpão inteiro" title="Ver o galpão inteiro" aria-pressed="true">⤢</button></div>
+    </div>
+    <div id="plantaExtras"></div>
+  </div>
 </div>
 <script>
 /*{{MAPA_JS}}*/
@@ -338,9 +390,13 @@
 /*{{RELATORIO_CAMINHO_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_PLANTA_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta;
+const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
@@ -415,7 +471,11 @@ async function carregar(){
 function desenhar(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
   $('atalhos').innerHTML = temPlanta ? REL.atalhosHtml(ruas, sel || []) : '';
-  $('mapa').innerHTML = temPlanta ? M.html(ruas, sel || []) : '';
+  /* o mapa de marcar prédios: desenhado como a planta do galpão, ou as ruas em fileiras (o de antes) — um dos dois */
+  const naPl = modoMapa === 'planta';
+  $('modo').innerHTML = temPlanta ? PL.modosHtml(modoMapa) : '';
+  $('mapa').innerHTML = temPlanta && !naPl ? M.html(ruas, sel || []) : '';
+  if (aberto === 'estoque') porPlanta('ePlanta', temPlanta && naPl ? REL.pintaPlanta(ruas, sel || []) : null);
   relAgora = temPlanta && indice ? REL.montar(ruas, indice, sel || [], { casa: CASA }) : null;
   $('titulo').textContent = '📦 Estoque' + (temPlanta && sel ? ' de: ' + REL.tituloDaSelecao(ruas, sel) : '');
   $('contadoAte').textContent = relAgora && lidoEm ? 'lido às ' + lidoEm.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
@@ -462,6 +522,8 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'atualizar') { carregar(); return; }
   if (d.acao === 'planilha') { baixarPlanilha(); return; }
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); return; }
+  if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao.slice(3)); return; }
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período têm o mesmo nome nos dois relatórios de saída: vale o que está aberto) */
   if (aberto === 'caminho' ? tocarCaminho(d) : tocarSaidas(d)) return;
@@ -469,7 +531,7 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'tudo') { const todos = todosOsPredios(); marcar(sel.length === todos.length ? [] : todos); return; }
   if (d.acao === 'limpar') { marcar([]); return; }
   if (d.grupo) { const [rua, lado] = d.grupo.split(':'); marcar(M.marcarGrupo(sel, M.grupo(ruas, rua, lado))); return; }
-  if (d.predio && bt.classList.contains('cel')) { marcar(M.alternar(sel, d.predio)); return; }
+  if (d.predio && ['cel', 'pl', 'pl-novo'].some((c) => bt.classList.contains(c))) { marcar(M.alternar(sel, d.predio)); return; }   /* (o prédio do mapa em fileiras, o da planta e o que ainda está fora do desenho) */
   if (d.quebra) { quebra = d.quebra; ordem = REL.ORDEM_PADRAO[quebra] || null; lembrar(); desenhar(); return; }
   if (d.ordem) { ordem = REL.proximaOrdem(quebraNaTela, (quebra === quebraNaTela ? ordem : null) || REL.ORDEM_PADRAO[quebraNaTela] || null, d.ordem); quebra = quebraNaTela; lembrar(); desenhar(); }
 });
@@ -479,6 +541,61 @@ $('ordenar').addEventListener('change', (ev) => {
   ordem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : (REL.ORDEM_PADRAO[quebra] || null);
   lembrar(); desenhar();
 });
+/* ═══════════════════════════════════ 🗺️ O MAPA NA PLANTA DO GALPÃO (13/12) ═══════════════════════════════════ */
+const GUARDA_M = 'galpao_relatorio_mapa';          /* como ver o mapa: 'planta' | 'ruas' — vale pros relatórios todos, lembrado neste aparelho */
+const GUARDA_Z = 'galpao_relatorio_planta_zoom';   /* o zoom do mapinha (o dos 🏷️ Endereços e do 📍 Mapeamento é outro: lá a planta é grande) */
+/* zoomPl: null = o galpão inteiro na largura do quadro | o número escolhido no + / na pinça; plCasa: em que relatório o desenho está;
+   plPinta: como pintar os botões dele (o `pintaPlanta` do relatório); plFeito: com que escala e que `pinta` os botões da tela foram feitos */
+let modoMapa = 'planta', zoomPl = null, plCasa = null, plPinta = null, plFeito = null;
+try { modoMapa = PL.modoDe(localStorage.getItem(GUARDA_M)); const z = M.lerZoom(localStorage.getItem(GUARDA_Z)); zoomPl = typeof z === 'number' ? z : null; } catch (e) { /* sem o armazenamento: a planta, inteira */ }
+/* o desenho (um só na página) vai pra dentro do relatório ABERTO — `casa`: o id do lugar dele lá — pintado pelo `pinta` dele; sem
+   `pinta` (o relatório não tem o que mostrar, ou a pessoa escolheu as fileiras), some. Só o relatório aberto chama (quem desenha
+   sem estar aberto não mexe no desenho: ele não passeia — mudar de lugar perde a rolagem de lado do zoom) */
+function porPlanta(casa, pinta){
+  const caixa = $('plantaCaixa');
+  if (!pinta) { plCasa = null; plPinta = null; caixa.hidden = true; return; }
+  const alvo = $(casa);
+  if (caixa.parentNode !== alvo) alvo.appendChild(caixa);
+  plCasa = casa; plPinta = pinta; caixa.hidden = false;
+  ajustarPlanta();
+}
+/* põe o desenho no tamanho do quadro onde ele está e refaz os botões (o que CABE escrito depende do tamanho) → a escala | null (o
+   quadro fora da tela: nada a fazer). `leve`: só o tamanho — no meio da pinça os botões ficam (trocar o botão que está debaixo do
+   dedo solta o gesto); são refeitos quando os dedos saem.
+   Os botões só são refeitos quando mudou o que eles mostram: a escala, ou quem pinta (cada desenho do relatório traz um `pinta`
+   novo). A janela que muda de tamanho SEM mudar o desenho — no celular, a barra do endereço que some ao rolar — não troca nada:
+   trocar o botão que está debaixo do dedo perde o toque */
+function ajustarPlanta(leve){
+  if (!plPinta) return null;   /* (o desenho não está em uso — as fileiras, o relatório sem o que mostrar: a janela mudar de tamanho não desenha nada) */
+  const e = PL.escala($('plantaRolagem').clientWidth, GEO, zoomPl, Math.max(260, Math.round((window.innerHeight || 0) * 0.7)));
+  if (!e) return null;
+  const d = $('plantaDesenho'), q = $('planta');
+  d.style.setProperty('--k', String(e.k)); d.style.transform = PL.transformacao(GEO, e.k);
+  q.style.width = e.largura + 'px'; q.style.height = e.altura + 'px';
+  if (leve !== true && !(plFeito && plFeito.k === e.k && plFeito.pinta === plPinta)) {
+    $('plantaBotoes').innerHTML = PL.botoesHtml(GEO, e.k, plPinta);
+    $('plantaExtras').innerHTML = PL.extrasHtml(GEO, ruas, plPinta);
+    plFeito = { k: e.k, pinta: plPinta };
+  }
+  $('plMenos').disabled = e.k <= e.caber + 0.001; $('plMais').disabled = e.k >= PL.ZOOM_MAX - 0.001;
+  $('plInteira').setAttribute('aria-pressed', String(zoomPl === null));
+  return e;
+}
+function guardarZoom(){ try { localStorage.setItem(GUARDA_Z, zoomPl === null ? 'inteira' : String(zoomPl)); } catch (e) { /* segue sem lembrar */ } }
+/* o − e o + (os passos do mapa dos Endereços: chegando na largura do quadro, volta a ser "inteira") e o ⤢ */
+function zoomPlanta(qual){
+  const e = ajustarPlanta(true);
+  if (!e) return;
+  const z = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);
+  zoomPl = typeof z === 'number' ? z : null;
+  guardarZoom(); ajustarPlanta();
+}
+/* a pinça dos dedos no celular (a peça é a do mapa dos Endereços — mapa-galpao › ligarPinca) */
+const escalaPinca = () => { const e = ajustarPlanta(true); return e ? { k: e.k, caber: e.caber, ex: 1 } : null; };
+M.ligarPinca($('plantaRolagem'), { escala: escalaPinca, por: (z) => { zoomPl = typeof z === 'number' ? z : null; return escalaPinca(); }, guardar: () => { guardarZoom(); ajustarPlanta(); } });
+/* o quadro mudou de tamanho (a janela, o celular deitado) ou apareceu (o "Marcar prédios soltos" aberto): o desenho acompanha */
+window.addEventListener('resize', () => { ajustarPlanta(); });
+$('mapaBox').addEventListener('toggle', () => { ajustarPlanta(); });
 /* ═══════════════════════════════════ 🔥 O QUE MAIS SAI (10b) ═══════════════════════════════════ */
 const GUARDA_S = 'galpao_relatorio_saidas';   /* o período, a métrica, a quebra e a ordem — lembrados neste aparelho */
 const GUARDA_R = 'galpao_relatorio_aberto';   /* qual relatório estava aberto */
@@ -521,8 +638,12 @@ function desenharSaidas(){
   $('sPeriodos').innerHTML = SAI.periodosHtml(sDias);
   $('sMetricas').innerHTML = SAI.metricasHtml(sMetrica);
   sRel = temPlanta && sResp ? SAI.montar(ruas, sResp, { casa: CASA, metrica: sMetrica, filtro: sFiltro }) : null;
-  $('sCalor').innerHTML = sRel ? SAI.calorHtml(ruas, sRel) : '';
-  $('sLegenda').hidden = !sRel;
+  /* o mapa de calor: desenhado como a planta do galpão, ou as ruas em fileiras (o de antes) — um dos dois */
+  const naPl = modoMapa === 'planta';
+  $('sModo').innerHTML = sRel ? PL.modosHtml(modoMapa) : '';
+  $('sCalor').innerHTML = sRel && !naPl ? SAI.calorHtml(ruas, sRel) : '';
+  if (aberto === 'saidas') porPlanta('sPlanta', sRel && naPl ? SAI.pintaPlanta(ruas, sRel) : null);
+  $('sLegenda').hidden = !sRel; $('sLegendaRuas').hidden = naPl;   /* ("a entrada da rua é do lado do 01" é das fileiras: na planta as setas dizem) */
   const so = sRel ? SAI.filtroTexto(sRel.filtro) : '';
   $('sTitulo').textContent = '🔥 O que mais saiu' + (sResp ? ' — ' + SAI.periodoTexto(sResp) : '') + (so ? ' · só ' + so : '');
   $('sLido').textContent = sRel && sLido ? 'lido às ' + sLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
@@ -703,6 +824,7 @@ function abrir(qual, semLembrar){
   $('relSaidas').hidden = aberto !== 'saidas';
   $('relCaminho').hidden = aberto !== 'caminho';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
+  if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
   if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
 }
