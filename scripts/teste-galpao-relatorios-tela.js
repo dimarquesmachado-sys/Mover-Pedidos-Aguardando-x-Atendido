@@ -31,6 +31,11 @@
         olham as FILEIRAS (a caixa de brinquedo deles "lembra" ruas);
      C5 (13/12) 🚶 O CAMINHO NA PLANTA rodando: as setas de uma rua pra outra (as mesmas passagens do quadro), o toque na rua, num prédio dela
         e no número da seta; quem; "planta | quadro"; o desenho indo pro 🔥 e voltando; não carregou; ninguém separou; a rua fora do desenho;
+     C6 (13/12, 10d) o 4º relatório — 🧊 PARADO E ESPAÇO — rodando (com o relógio da tela parado: a conta é em dias até hoje): a aba (as saídas
+        pedidas DUAS vezes: desde o começo e os últimos 30 dias), o prazo (o que o registro não alcança, apagado), o que o mapa pinta, o filtro
+        pelo toque (uma rua, um prédio), as quebras e a ordem, a planilha, o pé, o 🔄 (lê o estoque e a planta de novo); o registro curto → não
+        se sabe o que está parado; não carregou (uma das duas respostas basta) → nenhum número e o Tentar de novo; a resposta atrasada; sem a
+        planta, sem o estoque; o que o aparelho lembra; o desenho da planta;
      D  a ligação de verdade (lib/checkout/rotas-operacao): as três empresas — a Girassol e a GOOD (o galpão dividido) com a tela
         delas, a AMB (WMS desligado) com "desligado"; o menu do WMS (o 📊 só pro admin: o ícone na barra, o nome no celular), a
         tela de entrar quando a sessão cai e a versão do WMS com os arquivos novos na conta. */
@@ -59,8 +64,10 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arquivo), 'utf8');
     assert.ok(!telaHtml.includes(marcador) && telaHtml.split(codigo).length === 2, arquivo + ': a peça entra INTEIRA, uma vez (o mesmo arquivo que os testes carregam)');
   }
-  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js', 'relatorio-planta-galpao.js'],
-    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele), o do caminho usa as dos dois — e o mapa na planta não usa nenhuma (entra por último)');
+  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js', 'relatorio-planta-galpao.js', 'relatorio-parado-galpao.js'],
+    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele), o do caminho usa as dos dois, o mapa na planta não usa nenhuma — e o do parado usa a do inventário, a do estoque e a das saídas (entra depois delas)');
+  { const ordem = T.PECAS.map((q) => telaHtml.indexOf('raiz.' + { 'mapa-galpao.js': 'MapaGalpao', 'inventario-galpao.js': 'InventarioGalpao', 'relatorio-estoque-galpao.js': 'RelatorioEstoque', 'relatorio-saidas-galpao.js': 'RelatorioSaidas', 'relatorio-caminho-galpao.js': 'RelatorioCaminho', 'relatorio-planta-galpao.js': 'RelatorioPlanta', 'relatorio-parado-galpao.js': 'RelatorioParado' }[q[1]] + ' = api;'));
+    assert.ok(ordem.every((x, k) => x > 0 && (k === 0 || x > ordem[k - 1])), 'na página as peças entram nessa ordem (cada uma depois das que ela usa): ' + ordem); }
   assert.ok(telaHtml.includes('const CASA = {"id":"girassol","nome":"Girassol"};'), 'de quem é a tela');
   assert.ok(T.renderizar(marca, {}).includes('const CASA = null;') && T.renderizar(marca).includes('const CASA = null;') && T.renderizar(marca, { casa: { id: 'x' } }).includes('const CASA = null;'), 'sem a empresa (galpão de uma só): null');
   assert.ok(T.renderizar(marca, { casa: { id: 'a</script><b>', nome: 'N' } }).includes('const CASA = {"id":"a\\u003c/script>\\u003cb>","nome":"N"};'), 'o que vai pro script não fecha o script');
@@ -68,7 +75,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   assert.throws(() => T.renderizar({ LOGO: 'x', PREFIXO: '/g' }), /relatorios-galpao: a marca da empresa não tem NOME/);
   assert.throws(() => T.renderizar(null), /relatorios-galpao: a marca da empresa não tem LOGO, PREFIXO, NOME/);
   const scripts = [...telaHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.strictEqual(scripts.length, 7, 'as seis peças e o script da tela');
+  assert.strictEqual(scripts.length, 8, 'as sete peças e o script da tela');
   assert.ok(!telaHtml.includes('\ufeff'), 'nenhum caractere invisível no arquivo (o BOM da planilha é escrito como \\ufeff no script)');
   /* o PÉ da tela estreita: logo depois do mapa, dentro do quadro de marcar (é irmão dele: o estilo só mostra com o mapa ABERTO), escondido
      até a tela ter o que dizer; gruda na beira de baixo; só até 1099 px (acima disso o resultado já está ao lado) */
@@ -82,7 +89,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(telaHtml.includes('<section class="carta res" id="resultado" '), 'o resultado tem nome (o pé leva até ele)');
     /* (13/12, 10b) OS RELATÓRIOS: as abas no alto, um quadro por relatório (o 2º escondido de saída); no 2º, as teclas, o mapa de calor,
        a legenda e o pé DENTRO do quadro de marcar (ele gruda na beira de baixo enquanto se rola o mapa), e o resultado com nome */
-    assert.ok(/<div id="aviso"[^>]*><\/div>\s*<div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"><\/div>\s*<div class="rel" id="relEstoque">/.test(telaHtml) && (telaHtml.match(/<div class="rel" id="rel/g) || []).length === 3, 'as abas e o quadro do 📦 Estoque');
+    assert.ok(/<div id="aviso"[^>]*><\/div>\s*<div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"><\/div>\s*<div class="rel" id="relEstoque">/.test(telaHtml) && (telaHtml.match(/<div class="rel" id="rel/g) || []).length === 4, 'as abas e o quadro do 📦 Estoque (quatro relatórios)');
     const sai = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relSaidas" hidden>'), telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'));
     assert.ok(sai.length > 500 && /^<div class="rel" id="relSaidas" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="sPeriodos"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="sMetricas"><\/div><div class="rl-modo" id="sModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="sPlanta"><\/div>\s*<div class="cl-mapa" id="sCalor"><\/div>\s*<div class="cl-legenda" id="sLegenda" hidden>/.test(sai) &&
       /<button type="button" class="rl-pe sempre" id="sPe" data-acao="s-ver" title="Ver o resultado" hidden><span id="sPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="sResultado"/.test(sai), 'o 2º relatório: escondido de saída; o pé no quadro do mapa');
@@ -91,13 +98,27 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual((sai.match(/<i class="cl-p q(\d)"><\/i>/g) || []).map((x) => x.replace(/\D/g, '')), ['1', '2', '3', '4', '5'], 'a legenda: os cinco tons, do que sai menos pro que sai mais');
     /* (13/12, 10c) O 3º RELATÓRIO: escondido de saída; as teclas do período e de quem, o mapa das passagens, a legenda e o pé no quadro de
        marcar; o resultado com nome, o aviso dele, a frase e a explicação do que é uma viagem */
-    const cam = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'), telaHtml.indexOf('<!-- 🗺️ a planta do galpão'));
+    const cam = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'), telaHtml.indexOf('<div class="rel" id="relParado" hidden>'));
     assert.ok(cam.length > 500 && /^<div class="rel" id="relCaminho" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="cPeriodos"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="cPessoas"><\/div><div class="rl-modo" id="cModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="cPlanta"><\/div>\s*<div id="cMatriz"><\/div>\s*<div class="cl-legenda" id="cLegenda" hidden><span id="cLegendaTexto">a linha é de onde saiu · a coluna, pra onde foi<\/span>/.test(cam) &&
       /<button type="button" class="rl-pe sempre" id="cPe" data-acao="c-ver" title="Ver o resultado" hidden><span id="cPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="cResultado"/.test(cam), 'o 3º relatório: escondido de saída; o pé no quadro do mapa');
     for (const id of ['cTitulo', 'cLido', 'cLimpar', 'cAtualizar', 'cAviso', 'cNumeros', 'cNotas', 'cFrase', 'cQuebras', 'cOrdenar', 'cPlanilha', 'cTabela', 'cQuantas', 'cComo']) assert.strictEqual(cam.split('id="' + id + '"').length, 2, 'o 3º relatório tem o ' + id + ', uma vez');
     assert.ok(/id="cLimpar" data-acao="c-limpar"[^>]* hidden>/.test(cam) && /id="cPlanilha" data-acao="c-planilha"[^>]* disabled>/.test(cam) && cam.includes('a linha é de onde saiu · a coluna, pra onde foi'));
     assert.deepStrictEqual((cam.match(/<i class="cl-p q(\d)"><\/i>/g) || []).map((x) => x.replace(/\D/g, '')), ['1', '2', '3', '4', '5'], 'a legenda do 3º: os cinco tons');
     assert.ok(/<span class="cl-escala"><span>menos<\/span>(<i class="cl-p q\d"><\/i>){5}<span>mais vezes<\/span><\/span>/.test(cam) && css.includes('.cl-escala{display:inline-flex;align-items:center;gap:4px}'), 'a escala dos tons é uma peça só (não quebra no meio)');
+    /* (13/12, 10d) O 4º RELATÓRIO: escondido de saída; as teclas do prazo, o que o mapa pinta e "planta | ruas" (na mesma linha), o lugar do
+       desenho ANTES das fileiras, a legenda e o pé no quadro de marcar; o resultado com nome, o aviso dele e a explicação da cobertura */
+    const par = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relParado" hidden>'), telaHtml.indexOf('<!-- 🗺️ a planta do galpão'));
+    assert.ok(cam.length > 500 && cam.indexOf('id="p') < 0 && par.length > 500 && /^<div class="rel" id="relParado" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="pLimiares"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="pPintas"><\/div><div class="rl-modo" id="pModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="pPlanta"><\/div>\s*<div class="cl-mapa" id="pCalor"><\/div>\s*<div class="cl-legenda" id="pLegenda" hidden><span>menos<\/span>/.test(par) &&
+      /<button type="button" class="rl-pe sempre" id="pPe" data-acao="p-ver" title="Ver o resultado" hidden><span id="pPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="pResultado"/.test(par) && /<\/section>\s*<\/div>\s*$/.test(par), 'o 4º relatório: escondido de saída; o pé no quadro do mapa');
+    for (const id of ['pLimiares', 'pPintas', 'pModo', 'pPlanta', 'pCalor', 'pLegenda', 'pLegendaTexto', 'pPe', 'pPeTexto', 'pResultado', 'pTitulo', 'pLido', 'pLimpar', 'pAtualizar', 'pAviso', 'pNumeros', 'pNotas', 'pQuebras', 'pOrdenar', 'pPlanilha', 'pTabela', 'pQuantas', 'pComo']) assert.strictEqual(telaHtml.split('id="' + id + '"').length, 2, 'o 4º relatório tem o ' + id + ', uma vez na página');
+    assert.ok(/id="pLimpar" data-acao="p-limpar" aria-label="Tirar o filtro" [^>]* hidden>✕<span class="so-largo"> galpão todo<\/span><\/button>/.test(par) && /id="pPlanilha" data-acao="p-planilha"[^>]* disabled>/.test(par) && /id="pAtualizar" data-acao="p-atualizar" aria-label="Atualizar" title="Ler de novo o estoque contado e as saídas">/.test(par) &&
+      /<div id="pAviso" class="msg erro" role="status" aria-live="polite"><\/div>/.test(par));
+    assert.deepStrictEqual((par.match(/<i class="cl-p q(\d)"><\/i>/g) || []).map((x) => x.replace(/\D/g, '')), ['1', '2', '3', '4', '5'], 'a legenda do 4º: os cinco tons');
+    /* o estilo do 4º: o aviso vazio some, a lista de ordenar só na tela estreita (como nos outros), o "mostrando N de M" discreto; na cobertura o
+       que está acabando em destaque; no parado, a última saída de quem nunca saiu apagada */
+    assert.ok(css.includes('#sAviso:empty,#cAviso:empty,#pAviso:empty{display:none} #sAviso,#cAviso,#pAviso{margin:0 0 8px} #sAviso button,#cAviso button,#pAviso button{margin-left:8px;') && css.includes('#quantas,#sQuantas,#pQuantas{font-size:12px;') && css.includes('#quantas:empty,#sQuantas:empty,#pQuantas:empty{display:none}') &&
+      css.includes('.rl-tab[data-quebra="cobertura"] tr[data-acabando] td:last-child{color:var(--pedido);font-weight:700}') && css.includes('.rl-tab[data-quebra="parados"] tr[data-nunca] td.qd{color:var(--calmo)}') &&
+      css.includes('.rl-dias{font-size:12.5px;color:var(--calmo);white-space:nowrap;margin-left:2px}'), 'o "dias sem sair" depois das teclas do prazo, discreto e sem quebrar no meio');
     /* (13/12) 🗺️ O MAPA NA PLANTA: UM desenho só na página — escondido de saída, fora dos relatórios (vai pra dentro do que abrir) —, no quadro que
        rola e recorta, com o − + ⤢ por cima dele e, embaixo, a fila do que ainda está fora do desenho; o lugar dele no 📦 (dentro do "Marcar
        prédios soltos") e no 🔥, sempre ANTES das fileiras; e as teclas "planta | ruas" (no 🔥 na linha do "contar": sem gastar outra) */
@@ -105,7 +126,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(/^<!-- 🗺️ a planta do galpão[^>]*-->\s*<div class="pl-caixa" id="plantaCaixa" hidden>\s*<div class="pl-moldura">\s*<div class="pl-rolagem" id="plantaRolagem"><div class="pl-quadro" id="planta"><!-- lib\/checkout\/painel\/planta-galpao\.html/.test(pl) &&
       /<div class="pl-botoes" id="plantaBotoes"><\/div><\/div>\n<\/div><\/div>\s*<div class="pl-zoom" role="group" aria-label="Zoom da planta">/.test(pl) && /<\/button><\/div>\s*<\/div>\s*<div id="plantaExtras"><\/div>\s*<\/div>\s*<\/div>\s*$/.test(pl), 'o desenho: escondido de saída, o quadro, o zoom por cima e a fila embaixo');
     for (const id of ['plantaCaixa', 'plantaRolagem', 'planta', 'plantaDesenho', 'plantaBotoes', 'plantaExtras', 'plMais', 'plMenos', 'plInteira']) assert.strictEqual(pl.split('id="' + id + '"').length, 2, 'o desenho tem o ' + id + ', uma vez');
-    assert.ok(telaHtml.indexOf('<!-- 🗺️ a planta do galpão') > telaHtml.indexOf('id="cComo"') && !/id="planta/.test(telaHtml.slice(0, telaHtml.indexOf('<!-- 🗺️ a planta do galpão'))), 'fora dos três relatórios (nenhum deles nasce com o desenho dentro)');
+    assert.ok(telaHtml.indexOf('<!-- 🗺️ a planta do galpão') > telaHtml.indexOf('id="pComo"') && telaHtml.indexOf('id="pComo"') > telaHtml.indexOf('id="cComo"') && !/id="planta/.test(telaHtml.slice(0, telaHtml.indexOf('<!-- 🗺️ a planta do galpão'))), 'fora dos quatro relatórios (nenhum deles nasce com o desenho dentro)');
     assert.ok(pl.includes('<button type="button" id="plMais" data-acao="pl-mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="plMenos" data-acao="pl-menos" aria-label="Diminuir a planta" title="Diminuir">−</button>' +
       '<button type="button" id="plInteira" data-acao="pl-inteira" aria-label="Ver o galpão inteiro" title="Ver o galpão inteiro" aria-pressed="true">⤢</button></div>'), 'o + em cima, o − embaixo dele e o ⤢ (aceso: abre inteira)');
     assert.ok(telaHtml.includes('<details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="cl-linha"><div class="rl-modo" id="modo" role="group" aria-label="Como ver o mapa"></div></div><div id="ePlanta"></div><div class="mapa" id="mapa"></div></details>'), 'no 📦: dentro do "Marcar prédios soltos"');
@@ -138,7 +159,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(css.includes('.mz-l{display:grid;grid-template-columns:24px repeat(var(--n),minmax(0,1fr));gap:2px;') && css.includes('.mz-l>.cl-p{min-width:0;max-width:none;padding:0;') && css.includes('.mz-0{background:var(--carta2);opacity:.5}') &&
       /\.mz-x\{background:repeating-linear-gradient\(/.test(css), 'a matriz encolhe com a tela (a casa não tem largura mínima)');
     assert.ok(css.includes('.rl-tab tr[data-volta] td.onde::after,.rl-tab[data-quebra="caminhos"] tr[data-volta] td.nome::after{content:" · vai e volta";'), 'a viagem que voltou a uma rua: dito na célula do caminho');
-    assert.ok(css.includes('#ordenar,#sOrdenar,#cOrdenar{display:none;') && /@media \(max-width:760px\)\{\s*#ordenar,#sOrdenar,#cOrdenar\{display:block\}/.test(css) && css.includes('#sAviso:empty,#cAviso:empty{display:none}'));
+    assert.ok(css.includes('#ordenar,#sOrdenar,#cOrdenar,#pOrdenar{display:none;') && /@media \(max-width:760px\)\{\s*#ordenar,#sOrdenar,#cOrdenar,#pOrdenar\{display:block\}/.test(css));
     /* os tons do mapa: cada um mais forte que o de antes; os dois mais fortes com a letra escura (o claro em cima do laranja cheio não se lê) */
     const tons = [1, 2, 3, 4].map((q) => Number((new RegExp('\\.cl-p\\.q' + q + '\\{background:rgba\\(255,128,48,(\\.\\d+)\\)').exec(css) || [])[1]));
     assert.ok(tons.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tons[k - 1])) && /\.cl-p\.q5\{background:#ff8030;color:#1a1406\}/.test(css) && /\.cl-p\.q4\{background:rgba\(255,128,48,\.\d+\);color:#1a1406\}/.test(css), 'os tons: ' + tons);
@@ -214,6 +235,8 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const poucas = dias !== null && dias <= 7;
     return { ok: true, dias, desde: dias ? '2026-12-07T03:00:00.000Z' : null, ate: '2026-12-13T19:30:00.000Z', completo: true, lido_desde: null, pausa_min: 30, viagens: poucas ? VIAGENS_30.slice(0, 2) : VIAGENS_30, ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } };
   }
+  /* (13/12, 10d) o relógio da tela parado numa hora (`op.agora`, em ms): o 🧊 conta os dias até HOJE — o teste não pode depender do dia em que roda */
+  const relogio = (ms) => class extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } };
   function abrir(o) {
     const op = o || {};
     const els = {}, pedidos = [], baixadas = [], guardado = { v: op.guardado === undefined ? null : op.guardado };
@@ -246,7 +269,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       addEventListener: (tp, f) => { ouvJanela[tp] = f; }, innerHeight: op.alturaJanela === undefined ? 780 : op.alturaJanela,
       URL: { createObjectURL: (b) => { blobs.push(b); return 'blob:' + blobs.length; }, revokeObjectURL() {} },
       Blob: function (partes, opc) { this.texto = partes.join(''); this.tipo = opc && opc.type; },
-      setTimeout: (f) => { f(); }, console, JSON, Date, String, Array, Object, Error, Number, Math, Promise, encodeURIComponent,
+      setTimeout: (f) => { f(); }, console, JSON, Date: op.agora === undefined ? Date : relogio(op.agora), String, Array, Object, Error, Number, Math, Promise, encodeURIComponent,
       fetch: async (u, opc) => {
         pedidos.push([u, (opc && opc.method) || 'GET', opc && opc.credentials, opc && opc.cache]);
         const c = await (u === marca.PREFIXO + '/enderecos-planta' ? respostas.planta() : u === marca.PREFIXO + '/localizacao-tudo' ? respostas.tudo() : u === marca.PREFIXO + '/logout' ? respostas.logout()
@@ -266,6 +289,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       plModo: (id) => (/data-mapa="([a-z]+)" aria-pressed="true"/.exec(el(id).innerHTML) || [])[1],
       mudarOrdemS: async (valor) => { el('sOrdenar').ouv.change({ target: { value: valor } }); await folga(); },
       mudarOrdemC: async (valor) => { el('cOrdenar').ouv.change({ target: { value: valor } }); await folga(); },
+      pNumeros: () => [...el('pNumeros').innerHTML.matchAll(/<small>([^<]*)<\/small><b>([^<]*)<\/b>/g)].map((m) => m[1] + ': ' + m[2]),
+      pLinhas: () => (el('pTabela').innerHTML.match(/<tr[ >]/g) || []).length - 1,
+      pPrimeira: () => (/<tbody><tr[^>]*><td[^>]*>([^<]*)/.exec(el('pTabela').innerHTML) || [])[1],
+      pAba: () => (/data-quebra="([a-zA-Z]+)" aria-selected="true"/.exec(el('pQuebras').innerHTML) || [])[1],
+      mudarOrdemP: async (valor) => { el('pOrdenar').ouv.change({ target: { value: valor } }); await folga(); },
       cNumeros: () => [...el('cNumeros').innerHTML.matchAll(/<small>([^<]*)<\/small><b>([^<]*)<\/b>/g)].map((m) => m[1] + ': ' + m[2]),
       cLinhas: () => (el('cTabela').innerHTML.match(/<tr[ >]/g) || []).length - 1,
       cPrimeira: () => (/<tbody><tr[^>]*><td[^>]*>([^<]*)/.exec(el('cTabela').innerHTML) || [])[1],
@@ -465,7 +493,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   { /* abre no 📦 Estoque: o 2º relatório nem é pedido; a aba dele abre, pede os 30 dias e desenha */
     const t = abrir(); await folga();
     assert.deepStrictEqual([t.relAberto(), t.el('relEstoque').hidden, t.el('relSaidas').hidden, pedS(t), t.outros], ['estoque', false, true, [], {}], 'abre no 📦 Estoque (e abrir não é "lembrar": nada gravado)');
-    assert.strictEqual(t.el('relatorios').innerHTML, '<button type="button" role="tab" data-rel="estoque" aria-selected="true">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="false">🔥 O que mais sai</button><button type="button" role="tab" data-rel="caminho" aria-selected="false">🚶 O caminho</button>');
+    assert.strictEqual(t.el('relatorios').innerHTML, '<button type="button" role="tab" data-rel="estoque" aria-selected="true">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="false">🔥 O que mais sai</button><button type="button" role="tab" data-rel="caminho" aria-selected="false">🚶 O caminho</button><button type="button" role="tab" data-rel="parado" aria-selected="false">🧊 Parado e espaço</button>');
     await t.toque({ rel: 'saidas' });
     assert.deepStrictEqual([t.relAberto(), t.el('relEstoque').hidden, t.el('relSaidas').hidden, pedS(t), t.pedidos[t.pedidos.length - 1].slice(1), t.outros.galpao_relatorio_aberto],
       ['saidas', true, false, ['?dias=30'], ['GET', 'same-origin', 'no-store'], 'saidas'], 'a aba abre o relatório, pede os 30 dias (com a sessão) e fica lembrada');
@@ -1109,6 +1137,285 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [VIAGENS_30[1], { quem: 'Ana', lista: 'L7', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:05:00.000Z', bipes: 2, unidades: 2, paradas: [['A-01', 1, 1], ['ZZ-01', 1, 1]] }] }) }); await folga();
     assert.deepStrictEqual([nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [1, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela'], 'A → ZZ não dá pra desenhar: dito');
   }
+  /* ═══ C6 — 🧊 PARADO E ESPAÇO rodando (13/12, 10d) ═══ (o relógio da tela parado em 20/12 ao meio-dia de Brasília — o registro das saídas,
+     desde 05/12, tem 15 dias —; o aparelho "lembra" as fileiras, como nos testes de antes do mapa na planta) */
+  const AGORA_P = Date.parse('2026-12-20T15:00:00.000Z'), DA_GOOD = { empresa: 'good', empresa_nome: 'GOOD' };
+  const prodP = (sku, custo, locais, extra) => Object.assign({ sku, nome: 'Nome ' + sku, custo, locais: locais.map(([endereco, qtd]) => ({ endereco, qtd, contado_em: '2026-12-06T12:00:00.000Z' })) }, extra);
+  /* o KJ-1 (espalhado em 3; saiu ontem), o GD-9 (sem custo; nunca saiu), o LX-2 (saiu há 12 dias), o GO-1 e o KJ-1 da GOOD, o DF-1 (na área de
+     defeito), o FP-7 (num prédio fora da planta; nunca saiu) e o AC-3 (espalhado; acabando) */
+  const PRODUTOS_P = [prodP('KJ-1', 10, [['D-01-01-01', 50], ['D-03-01-01', 20], ['A-01-01-01', 5]]), prodP('GD-9', 0, [['A-01-02-01', 100]]), prodP('LX-2', 3, [['B-03-01-01', 8]]), prodP('GO-1', 7, [['C-01-01-01', 40]], DA_GOOD),
+    prodP('KJ-1', 2, [['C-01-02-01', 9]], DA_GOOD), prodP('DF-1', 9, [['J-13-01-01', 6]]), prodP('FP-7', 5, [['ZZ-99-01-01', 4]]), prodP('AC-3', 1, [['D-01-02-01', 6], ['D-01-03-01', 3], ['D-05-01-01', 1]])];
+  const SAIDAS_P = [SAIU('KJ-1', 'D-01-01-01', 4, 30, '2026-12-19T12:00:00.000Z'), SAIU('KJ-1', 'D-03-01-01', 1, 5, '2026-12-11T12:00:00.000Z'), SAIU('LX-2', 'B-03-01-01', 1, 2, '2026-12-08T12:00:00.000Z'),
+    SAIU('KJ-1', 'C-01-02-01', 2, 6, '2026-12-17T12:00:00.000Z', DA_GOOD), SAIU('AC-3', 'D-01-02-01', 9, 45, '2026-12-19T12:00:00.000Z')];
+  const saidasP = (u, extra) => { const dias = Number((/[?&]dias=(\d+)/.exec(u) || [])[1]) || null;
+    return Object.assign({ ok: true, dias, desde: dias ? '2026-11-21T03:00:00.000Z' : null, ate: '2026-12-20T15:00:00.000Z', completo: true, lido_desde: null, saidas: SAIDAS_P, por_dia: [], listas: 0, sem_lista: 0, ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } }, extra); };
+  const abrirP = (o) => abrir(Object.assign({ busca: '?r=parado', agora: AGORA_P, tudo: () => ({ ok: true, produtos: PRODUTOS_P, vizinha: { id: 'good', nome: 'GOOD' } }), saidas: (u) => saidasP(u) }, o));
+  const lemP = (t) => { try { return JSON.parse(t.outros.galpao_relatorio_parado) || {}; } catch (e) { return {}; } };
+  const pedTudo = (t) => t.pedidos.filter((p) => p[0] === marca.PREFIXO + '/localizacao-tudo').length;
+  /* o quadrinho de um prédio no mapa em fileiras → [apertado, o título, o número] */
+  const calorP = (t, cod) => (new RegExp('data-parado-predio="' + cod + '" aria-pressed="(true|false)" title="([^"]*)"><b>\\d+</b><small>([^<]*)</small>').exec(t.el('pCalor').innerHTML) || []).slice(1);
+  const prazoP = (t) => [(/data-parado-dias="(\d+)" aria-pressed="true"/.exec(t.el('pLimiares').innerHTML) || [])[1], (t.el('pLimiares').innerHTML.match(/ disabled /g) || []).length];
+  const abasP = (t) => (t.el('pQuebras').innerHTML.match(/data-quebra="([a-zA-Z]+)"/g) || []).map((x) => x.slice(13, -1));
+  const TIT_P = '🧊 Parado e espaço — sem saída há 15 dias ou mais';
+  { /* ABRE pelo ?r=parado: pede a planta e o estoque (uma vez) e as saídas DUAS vezes — desde o começo e os últimos 30 dias —; o relatório inteiro */
+    const t = abrirP(); await folga();
+    assert.deepStrictEqual([t.relAberto(), t.el('relParado').hidden, t.el('relCaminho').hidden, t.el('relSaidas').hidden, t.el('relEstoque').hidden, pedS(t), pedC(t), pedPlanta(t), pedTudo(t), t.outros],
+      ['parado', false, true, true, true, ['', '?dias=30'], [], 1, 1, {}], '?r=parado abre direto nele: as saídas de sempre e as da janela — e a planta e o estoque uma vez só');
+    assert.deepStrictEqual(t.pedidos.filter((x) => x[0].indexOf(URL_S) === 0).map((x) => x.slice(1)), [['GET', 'same-origin', 'no-store'], ['GET', 'same-origin', 'no-store']], 'com a sessão, sem cache');
+    /* o prazo de saída é 30 dias — o registro só tem 15: vale o de 15 (aceso), e os que ele não alcança ficam apagados */
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.pNumeros(), prazoP(t), t.doS('pDias'), t.pAba(), abasP(t), t.pLinhas(), t.pPrimeira(), t.el('pPlanilha').disabled, t.el('pLimpar').hidden, t.el('pAviso').textContent, t.el('pLegenda').hidden, t.el('pLegendaTexto').textContent],
+      [TIT_P, ['🧊 Parados: 3 produtos', 'Peças paradas: 144', '💰 Custo parado: R$ 300', '🧩 Espalhados: 2', '⏳ Acabando: 1', '🟩 Posições livres: 855 de 865'], ['15', 3], 30, 'parados', ['parados', 'espalhados', 'cobertura', 'livresRua', 'livresPredio', 'livres'], 3, 'Nome GO-1',
+        false, true, '', false, 'mais peças paradas']);
+    assert.deepStrictEqual([t.el('pPeTexto').innerHTML, t.el('pPe').hidden, t.el('pLido').textContent, t.el('pQuantas').textContent, t.el('pOrdenar').hidden, t.el('pComo').textContent, t.el('pAtualizar').disabled],
+      ['<span>o galpão todo</span><span>3 parados</span><span>855 posições livres</span>', false, 'lido às 12:00', '', false, '⏳ A cobertura é o estoque dividido pelo que saiu por dia de 05/12 até hoje (16 dias). 🧩 Espalhado é o produto em 3 posições ou mais.', false]);
+    assert.ok(t.el('pNotas').innerHTML.includes('<b>📅 O registro das saídas</b> — começa em 05/12 (15 dias até hoje).') && t.el('pNotas').innerHTML.includes('<b>🛠️ Área de defeito</b> — fica fora deste relatório: 6 un. em 1 posição') && !/Faltou|ilegíve/.test(t.el('pNotas').innerHTML));
+    assert.ok(/<option value="">o parado há mais tempo primeiro<\/option>/.test(t.el('pOrdenar').innerHTML) && (t.el('pTabela').innerHTML.match(/<tr data-nunca="1">/g) || []).length === 3);
+    /* o mapa (em fileiras): as peças paradas de cada prédio; "planta | ruas"; o que o mapa pinta */
+    assert.deepStrictEqual([calorP(t, 'A-01'), calorP(t, 'D-01'), calorP(t, 'J-13'), (t.el('pCalor').innerHTML.match(/class="cl-p q\d" data-parado-predio="/g) || []).length, t.plCasa(), t.el('plantaCaixa').hidden, t.plModo('pModo'), /data-parado-pinta="parado" aria-pressed="true"/.test(t.el('pPintas').innerHTML)],
+      [['false', 'A-01: 100 un. paradas · 8 de 10 posições livres', '100'], ['false', 'D-01: nada parado · 2 de 5 posições livres', ''], ['false', 'J-13: área de defeito — fora deste relatório', ''], todos.length, null, true, 'ruas', true]);
+    /* O PRAZO: outro prazo é conta em cima do que já veio (não pede nada ao servidor) e fica lembrado; o que não é prazo não muda nada; o que o
+       registro não alcança fica guardado como o pedido — a tela mostra o maior que ele alcança */
+    await t.toque({ paradoDias: '7' });
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.pNumeros().slice(0, 3), prazoP(t), t.pLinhas(), t.el('pPeTexto').innerHTML, lemP(t), pedS(t).length],
+      ['🧊 Parado e espaço — sem saída há 7 dias ou mais', ['🧊 Parados: 4 produtos', 'Peças paradas: 152', '💰 Custo parado: R$ 324'], ['7', 3], 4, '<span>o galpão todo</span><span>4 parados</span><span>855 posições livres</span>', { dias: 7, pinta: 'parado', quebra: null, ordem: null }, 2]);
+    await t.toque({ paradoDias: '8' }); await t.toque({ paradoDias: '' }); await t.toque({ paradoDias: 'x' });
+    assert.deepStrictEqual([t.doS('pDias'), prazoP(t), lemP(t).dias], [7, ['7', 3], 7], 'o que não é um dos prazos não muda nada');
+    await t.toque({ paradoDias: '90' });
+    assert.deepStrictEqual([t.doS('pDias'), prazoP(t), t.el('pTitulo').textContent, lemP(t).dias], [90, ['15', 3], TIT_P, 90]);
+    await t.toque({ paradoDias: '15' });
+    /* O QUE O MAPA PINTA: as posições livres no lugar das peças paradas (os números de cima não mudam); lembrado */
+    await t.toque({ paradoPinta: 'livres' });
+    assert.deepStrictEqual([calorP(t, 'A-01'), calorP(t, 'D-01')[2], calorP(t, 'J-13')[2], t.el('pLegendaTexto').textContent, /data-parado-pinta="livres" aria-pressed="true"/.test(t.el('pPintas').innerHTML), t.pNumeros()[0], lemP(t), t.doS('pPinta')],
+      [['false', 'A-01: 100 un. paradas · 8 de 10 posições livres', '8'], '2', '', 'mais posições livres', true, '🧊 Parados: 3 produtos', { dias: 15, pinta: 'livres', quebra: null, ordem: null }, 'livres']);
+    await t.toque({ paradoPinta: 'outra' });
+    assert.deepStrictEqual([t.doS('pPinta'), calorP(t, 'A-01')[2], t.el('pLegendaTexto').textContent, lemP(t).pinta], ['parado', '100', 'mais peças paradas', 'parado'], 'o que não é uma das duas: as peças paradas');
+    /* O FILTRO, pelo toque no mapa: uma rua (só o dali — o parado, o espaço), um prédio; de novo no mesmo, volta; um no lugar do outro; o ✕ */
+    await t.toque({ paradoRua: 'D' });
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.pNumeros(), abasP(t), t.el('pTabela').innerHTML, t.el('pPlanilha').disabled, t.el('pOrdenar').hidden, t.el('pLimpar').hidden, t.doS('pFiltro'), /data-parado-rua="D" aria-pressed="true"/.test(t.el('pCalor').innerHTML), t.el('pPeTexto').innerHTML],
+      [TIT_P + ' · só Rua D', ['🧊 Parados: 0 produtos', 'Peças paradas: 0', '💰 Custo parado: —', '🧩 Espalhados: 2', '⏳ Acabando: 1', '🟩 Posições livres: 134 de 139'], ['parados', 'espalhados', 'cobertura', 'livresPredio', 'livres'],
+        '<div class="msg">Nenhum produto com estoque está sem saída há 15 dias ou mais aqui.</div>', true, true, false, { rua: 'D' }, true, '<span>Rua D</span><span>0 parados</span><span>134 posições livres</span>']);
+    await t.toque({ paradoRua: 'D' });
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.doS('pFiltro'), t.pNumeros()[0], t.el('pLimpar').hidden], [TIT_P, null, '🧊 Parados: 3 produtos', true], 'de novo na mesma rua: volta o galpão todo');
+    await t.toque({ paradoPredio: 'A-01' }, ['cl-p']);
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.pNumeros()[0], t.pNumeros()[5], abasP(t), t.pLinhas(), t.pPrimeira(), calorP(t, 'A-01')[0], t.doS('pFiltro'), t.marcados().length],
+      [TIT_P + ' · só prédio A-01', '🧊 Parados: 1 produto', '🟩 Posições livres: 8 de 10', ['parados', 'espalhados', 'cobertura', 'livres'], 1, 'Nome GD-9', 'true', { predio: 'A-01' }, todos.length], '(o prédio do 🧊 não mexe no que está marcado no 📦)');
+    await t.toque({ paradoRua: 'A' });
+    assert.deepStrictEqual([t.doS('pFiltro'), t.el('pTitulo').textContent], [{ rua: 'A' }, TIT_P + ' · só Rua A'], 'a rua no lugar do prédio');
+    await t.toque({ paradoPredio: 'A-01' }); await t.toque({ paradoPredio: 'A-01' });
+    assert.deepStrictEqual([t.doS('pFiltro'), t.el('pLimpar').hidden], [null, true], 'de novo no mesmo prédio: volta');
+    await t.toque({ paradoPredio: 'B-03' }); await t.toque({ acao: 'p-limpar' });
+    assert.deepStrictEqual([t.doS('pFiltro'), t.el('pTitulo').textContent, t.el('pLimpar').hidden, pedS(t).length, Object.keys(lemP(t))], [null, TIT_P, true, 2, ['dias', 'pinta', 'quebra', 'ordem']], 'o ✕ tira o filtro — sem pedir nada ao servidor; o filtro não fica lembrado (é de cada olhada)');
+    /* AS QUEBRAS e A ORDEM: a cobertura (o que acaba antes primeiro — o que acaba em 7 dias, marcado); o título da coluna ordena (o número pelo
+       maior; de novo, inverte); a lista da tela estreita; lembradas — e não mexem nas dos outros relatórios */
+    await t.toque({ quebra: 'cobertura' });
+    assert.deepStrictEqual([t.pAba(), t.pLinhas(), t.pPrimeira(), lemP(t), (t.el('pTabela').innerHTML.match(/<tr data-acabando="1">/g) || []).length, /<option value="">o que acaba antes primeiro<\/option>/.test(t.el('pOrdenar').innerHTML)],
+      ['cobertura', 4, 'Nome AC-3', { dias: 15, pinta: 'parado', quebra: 'cobertura', ordem: null }, 1, true]);
+    await t.toque({ ordem: 'aoTodo' });
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem'), lemP(t).ordem, /<th class="num" aria-sort="descending"><button type="button" data-ordem="aoTodo">/.test(t.el('pTabela').innerHTML)], ['Nome KJ-1', { coluna: 'aoTodo', sentido: 'desc' }, { coluna: 'aoTodo', sentido: 'desc' }, true]);
+    await t.toque({ ordem: 'aoTodo' });
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem')], ['Nome LX-2', { coluna: 'aoTodo', sentido: 'asc' }]);
+    await t.toque({ ordem: 'nome' });
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem')], ['Nome AC-3', { coluna: 'nome', sentido: 'asc' }], 'o texto começa pelo A');
+    await t.toque({ ordem: 'nada' });
+    assert.deepStrictEqual(t.doS('pOrdem'), { coluna: 'nome', sentido: 'asc' }, 'a coluna que a tabela não tem não muda a ordem');
+    await t.mudarOrdemP('cobre:desc');
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem'), (t.el('pOrdenar').innerHTML.match(/<option value="cobre:desc" selected>Dá pra — maior primeiro<\/option>/g) || []).length, (t.el('pOrdenar').innerHTML.match(/ selected>/g) || []).length], ['Nome LX-2', { coluna: 'cobre', sentido: 'desc' }, 1, 1]);
+    await t.mudarOrdemP('saiu:asc');
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem')], ['Nome LX-2', { coluna: 'saiu', sentido: 'asc' }]);
+    await t.mudarOrdemP('saiu:outra');
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem')], ['Nome AC-3', { coluna: 'saiu', sentido: 'desc' }], 'o sentido que não é "asc" é do maior pro menor');
+    await t.mudarOrdemP('');
+    assert.deepStrictEqual([t.pPrimeira(), t.doS('pOrdem'), lemP(t)], ['Nome AC-3', null, { dias: 15, pinta: 'parado', quebra: 'cobertura', ordem: null }]);
+    /* com uma rua filtrada "livre por rua" não existe: a tabela cai na 1ª quebra (sem a ordem da outra) — e volta quando o filtro sai */
+    await t.toque({ quebra: 'livresRua' }); await t.toque({ ordem: 'rua' }); await t.toque({ ordem: 'rua' });
+    assert.deepStrictEqual([t.pAba(), t.pLinhas(), t.pPrimeira(), t.doS('pOrdem')], ['livresRua', ruas.length, 'Rua N', { coluna: 'rua', sentido: 'desc' }]);
+    await t.toque({ paradoRua: 'A' });
+    assert.deepStrictEqual([t.pAba(), t.pPrimeira(), /aria-sort/.test(t.el('pTabela').innerHTML), t.doS('pQuebra'), /<option value="">o parado há mais tempo primeiro<\/option>/.test(t.el('pOrdenar').innerHTML), / selected>/.test(t.el('pOrdenar').innerHTML)], ['parados', 'Nome GD-9', false, 'livresRua', true, false]);
+    /* …e ordenar ali é ordenar a quebra que está NA TELA (ela passa a ser a escolhida) */
+    await t.toque({ ordem: 'unidades' });
+    assert.deepStrictEqual([t.doS('pQuebra'), t.doS('pOrdem'), t.pAba()], ['parados', { coluna: 'unidades', sentido: 'desc' }, 'parados']);
+    await t.toque({ quebra: 'livresRua' }); await t.toque({ paradoRua: 'A' });
+    assert.deepStrictEqual([t.pAba(), t.doS('pOrdem'), t.pPrimeira(), /aria-sort/.test(t.el('pTabela').innerHTML)], ['livresRua', null, 'Rua A', false], 'trocar a quebra não carrega a ordem da de antes');
+    await t.toque({ paradoRua: 'A' }); await t.mudarOrdemP('livres:asc');
+    assert.deepStrictEqual([t.doS('pQuebra'), t.doS('pOrdem')], ['parados', { coluna: 'livres', sentido: 'asc' }], '(a lista da tela estreita também vale pra quebra que está na tela)');
+    await t.toque({ acao: 'p-limpar' });
+    assert.deepStrictEqual([t.doS('sOrdem'), t.doS('sQuebra'), t.doS('cOrdem'), t.doS('cQuebra'), t.doS('ordem'), t.abaAcesa()], [null, null, null, null, null, 'ruas'], 'as quebras e a ordem dos outros relatórios não mudaram');
+    /* A PLANILHA: o que está aberto, com todas as linhas, o BOM e o nome (com o prazo, o filtro e o dia) */
+    await t.toque({ quebra: 'parados' }); await t.toque({ acao: 'p-planilha' });
+    assert.deepStrictEqual([t.baixadas.length, t.baixadas[0].nome, t.blobs[0].tipo, t.blobs[0].texto],
+      [1, 'parado-15-dias-2026-12-20.csv', 'text/csv;charset=utf-8', '﻿SKU;Produto;Empresa;Unidades;Posições;Custo parado (R$);Dias sem sair;Nunca saiu (no registro);Última saída;Contado em;Onde\r\nGO-1;Nome GO-1;GOOD;40;1;280;15;sim;;06/12/26 09:00;C-01-01-01 (40)\r\n' +
+        'FP-7;Nome FP-7;Girassol;4;1;20;15;sim;;06/12/26 09:00;ZZ-99-01-01 (4)\r\nGD-9;Nome GD-9;Girassol;100;1;;15;sim;;06/12/26 09:00;A-01-02-01 (100)\r\n']);
+    await t.toque({ paradoRua: 'D' }); await t.toque({ quebra: 'livres' });
+    assert.deepStrictEqual([t.pLinhas(), t.el('pQuantas').textContent, t.pPrimeira()], [134, '', 'D-01-04-01']);
+    await t.toque({ acao: 'p-planilha' });
+    assert.deepStrictEqual([t.baixadas[1].nome, t.blobs[1].texto.split('\r\n').length, t.blobs[1].texto.split('\r\n').slice(0, 2)], ['posicoes-livres-rua-d-2026-12-20.csv', 136, ['﻿Posição;Prédio;Rua;Nível;Tipo', 'D-01-04-01;D-01;D;4;porta-palete']]);
+    /* a tabela comprida mostra as primeiras 200 e diz — a planilha leva todas, na ordem da tela */
+    await t.toque({ acao: 'p-limpar' }); await t.toque({ ordem: 'endereco' }); await t.toque({ ordem: 'endereco' });
+    assert.deepStrictEqual([t.pLinhas(), t.el('pQuantas').textContent, t.pPrimeira()], [200, 'mostrando 200 de 855 — a ⬇️ Planilha traz todas', 'N-06-06-01']);
+    await t.toque({ acao: 'p-planilha' });
+    assert.deepStrictEqual([t.baixadas[2].nome, t.blobs[2].texto.split('\r\n').length, t.blobs[2].texto.split('\r\n')[1]], ['posicoes-livres-2026-12-20.csv', 857, 'N-06-06-01;N-06;N;6;estante']);
+    /* a quebra sem linha: a planilha não baixa nada */
+    await t.toque({ quebra: 'parados' }); await t.toque({ paradoRua: 'D' }); await t.toque({ acao: 'p-planilha' });
+    assert.strictEqual(t.baixadas.length, 3);
+    await t.toque({ acao: 'p-limpar' });
+    /* O PÉ da tela estreita leva pro resultado (sem o scrollIntoView do navegador, não quebra) */
+    await t.toque({ acao: 'p-ver' });
+    { const idas = []; t.el('pResultado').scrollIntoView = function (o) { idas.push([this.id, JSON.parse(JSON.stringify(o))]); };
+      await t.toque({ paradoRua: 'D' }); await t.toque({ acao: 'p-ver' });
+      assert.deepStrictEqual([idas, t.doS('pFiltro')], [[['pResultado', { block: 'start', behavior: 'smooth' }]], { rua: 'D' }], 'o pé leva pro resultado, sem mexer no filtro'); }
+    /* O 🔄: lê de novo as saídas (as duas) E o estoque contado e a planta — o relatório é conta em cima dos três; o filtro e o prazo ficam */
+    t.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS_P.concat([prodP('NV-1', 4, [['D-07-01-01', 30]])]) });
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([pedS(t), pedPlanta(t), pedTudo(t), t.doS('pFiltro'), t.pNumeros()[0], t.pNumeros()[1], t.pNumeros()[5], prazoP(t)], [['', '?dias=30', '', '?dias=30'], 2, 2, { rua: 'D' }, '🧊 Parados: 1 produto', 'Peças paradas: 30', '🟩 Posições livres: 133 de 139', ['15', 3]]);
+    /* os toques do 🧊 não são do 📦 nem do 🔥: o período do 🔥 (data-dias) não é com ele */
+    await t.toque({ dias: '7' });
+    assert.deepStrictEqual([t.doS('sDias'), pedS(t).length, t.doS('pDias')], [30, 4, 15]);
+  }
+  { /* AS ABAS: abrir o 🧊 pelo toque lê as saídas dele (o 🔥 não foi lido); ir e voltar não pede de novo; o último aberto fica lembrado */
+    const t = abrirP({ busca: '' }); await folga();
+    assert.deepStrictEqual([t.relAberto(), pedS(t), t.el('relParado').hidden, t.el('pNumeros').innerHTML], ['estoque', [], true, '']);
+    await t.toque({ rel: 'parado' });
+    assert.deepStrictEqual([t.relAberto(), pedS(t), t.el('relParado').hidden, t.el('relEstoque').hidden, t.pNumeros()[0], t.outros.galpao_relatorio_aberto, pedPlanta(t)], ['parado', ['', '?dias=30'], false, true, '🧊 Parados: 3 produtos', 'parado', 1]);
+    await t.toque({ rel: 'saidas' });
+    assert.deepStrictEqual([t.relAberto(), pedS(t), t.el('relParado').hidden, t.el('relSaidas').hidden], ['saidas', ['', '?dias=30', '?dias=30'], true, false]);
+    await t.toque({ rel: 'parado' }); await t.toque({ rel: 'caminho' }); await t.toque({ rel: 'parado' });
+    assert.deepStrictEqual([t.relAberto(), pedS(t).length, t.pNumeros()[0], t.el('relCaminho').hidden], ['parado', 3, '🧊 Parados: 3 produtos', true], 'voltar pra ele não pede de novo');
+    /* o que o aparelho LEMBRA: o relatório aberto, o prazo, o que o mapa pinta, a quebra e a ordem */
+    const t2 = abrirP({ busca: '', outros: { galpao_relatorio_aberto: 'parado', galpao_relatorio_parado: JSON.stringify({ dias: 7, pinta: 'livres', quebra: 'cobertura', ordem: { coluna: 'saiu', sentido: 'asc' } }) } }); await folga();
+    assert.deepStrictEqual([t2.relAberto(), prazoP(t2), t2.doS('pPinta'), t2.pAba(), t2.pPrimeira(), t2.doS('pOrdem'), calorP(t2, 'A-01')[2], t2.el('pLegendaTexto').textContent],
+      ['parado', ['7', 3], 'livres', 'cobertura', 'Nome LX-2', { coluna: 'saiu', sentido: 'asc' }, '8', 'mais posições livres']);
+    const t3 = abrirP({ outros: { galpao_relatorio_parado: JSON.stringify({ dias: 15, ordem: { coluna: 'valor' } }) } }); await folga();
+    assert.deepStrictEqual([t3.doS('pDias'), t3.doS('pPinta'), t3.doS('pQuebra'), t3.doS('pOrdem')], [15, 'parado', null, { coluna: 'valor', sentido: 'desc' }]);
+    /* o lembrado que não dá pra ler (ou de outra versão) não quebra: vale o de sempre */
+    for (const lixo of ['{"dias":8,"pinta":"x","quebra":"nada","ordem":{"coluna":5}}', '{"dias":"7","quebra":7,"ordem":"valor"}', 'lixo', '"texto"', '7', 'null']) {
+      const t4 = abrirP({ outros: { galpao_relatorio_parado: lixo } }); await folga();
+      assert.deepStrictEqual([t4.doS('pDias'), t4.doS('pPinta'), t4.doS('pQuebra'), t4.doS('pOrdem'), t4.pNumeros()[0], t4.pAba()], [30, 'parado', null, null, '🧊 Parados: 3 produtos', 'parados'], lixo);
+    }
+    /* a quebra lembrada que o relatório de agora não tem (o parado, com o registro ainda curto): a 1ª que ele tem */
+    const t5 = abrirP({ agora: Date.parse('2026-12-09T15:00:00.000Z'), outros: { galpao_relatorio_parado: JSON.stringify({ dias: 30, pinta: 'parado', quebra: 'parados', ordem: { coluna: 'valor', sentido: 'desc' } }) } }); await folga();
+    assert.deepStrictEqual([t5.pAba(), t5.doS('pQuebra'), /aria-sort/.test(t5.el('pTabela').innerHTML), t5.pPrimeira()], ['espalhados', 'parados', false, 'Nome AC-3']);
+    /* sem o armazenamento do navegador, segue (a escolha vale enquanto a tela está aberta) */
+    const t6 = abrirP({ semArmazenamento: true }); await folga();
+    await t6.toque({ paradoDias: '7' }); await t6.toque({ paradoPinta: 'livres' }); await t6.toque({ quebra: 'espalhados' }); await t6.toque({ ordem: 'aoTodo' });
+    assert.deepStrictEqual([t6.relAberto(), prazoP(t6), t6.doS('pPinta'), t6.pAba(), t6.pPrimeira(), t6.pNumeros()[0]], ['parado', ['7', 3], 'livres', 'espalhados', 'Nome KJ-1', '🧊 Parados: 4 produtos']);
+  }
+  { /* O REGISTRO CURTO (hoje é 09/12: 4 dias): NÃO SE SABE o que está parado — "—" e o porquê, nenhum prazo aceso, sem a aba; o resto continua */
+    const t = abrirP({ agora: Date.parse('2026-12-09T15:00:00.000Z') }); await folga();
+    assert.deepStrictEqual([t.el('pTitulo').textContent, t.pNumeros(), prazoP(t), abasP(t), t.pAba(), t.pLinhas(), t.el('pPeTexto').innerHTML, /<div class="rl-n nao-sei"><small>🧊 Parados<\/small><b>—<\/b><i>o registro das saídas só tem 4 dias<\/i>/.test(t.el('pNumeros').innerHTML)],
+      ['🧊 Parado e espaço', ['🧊 Parados: —', '🧩 Espalhados: 2', '⏳ Acabando: 1', '🟩 Posições livres: 855 de 865'], [undefined, 5], ['espalhados', 'cobertura', 'livresRua', 'livresPredio', 'livres'], 'espalhados', 2, '<span>o galpão todo</span><span>parados: —</span><span>855 posições livres</span>', true]);
+    assert.deepStrictEqual([calorP(t, 'A-01'), t.el('pLegenda').hidden, t.el('pLegendaTexto').textContent, /data-parado-pinta="parado" aria-pressed="false" disabled/.test(t.el('pPintas').innerHTML), t.doS('pPinta')],
+      [['false', 'A-01: 8 de 10 posições livres', '8'], false, 'mais posições livres', true, 'parado'], 'o mapa não diz "nada parado" do que não se sabe: pinta o livre (a escolha guardada fica)');
+    await t.toque({ paradoRua: 'D' });
+    assert.strictEqual(t.el('pTitulo').textContent, '🧊 Parado e espaço · só Rua D');
+    await t.toque({ quebra: 'parados' });
+    assert.deepStrictEqual([t.pAba(), t.doS('pQuebra')], ['espalhados', 'parados'], '(a aba que o relatório não tem não abre)');
+    /* o histórico lido só em parte: o registro vale de onde a leitura alcança — e o que faltou é dito */
+    const t2 = abrirP({ saidas: (u) => saidasP(u, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z', ignoradas: 2, vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } }) }); await folga();
+    assert.deepStrictEqual([t2.el('pTitulo').textContent, prazoP(t2), t2.pNumeros()[0]], ['🧊 Parado e espaço — sem saída há 7 dias ou mais', ['7', 4], '🧊 Parados: 4 produtos']);
+    assert.ok(t2.el('pNotas').innerHTML.includes('começa em 12/12 (8 dias até hoje)') && t2.el('pNotas').innerHTML.includes('<b>⚠️ Faltou a GOOD</b>') && t2.el('pNotas').innerHTML.includes('<b>⚠️ 2 saídas ilegíveis</b>'), t2.el('pNotas').innerHTML);
+  }
+  { /* NÃO CARREGOU: nenhum número (não se sabe), o motivo e o Tentar de novo — no quadro dele (o aviso do alto é do estoque) */
+    const t = abrirP({ saidas: () => ({ _st: 500, ok: false, erro: 'não consegui ler o histórico do galpão' }) }); await folga();
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pAviso').filhos.map((b) => [b.tag, b.dataset.acao, b.textContent]), t.el('pNumeros').innerHTML, t.el('pCalor').innerHTML, t.el('pTabela').innerHTML, t.el('pLimiares').innerHTML, t.el('pPintas').innerHTML, t.el('pModo').innerHTML, t.el('pQuebras').innerHTML,
+      t.el('pNotas').innerHTML, t.el('pComo').textContent, t.el('pPlanilha').disabled, t.el('pPe').hidden, t.el('pLegenda').hidden, t.el('pOrdenar').hidden, t.el('pAtualizar').disabled, t.el('pLido').textContent, t.el('pTitulo').textContent, t.el('aviso').textContent],
+    ['⚠️ Não carregou: não consegui ler o histórico do galpão', [['button', 'p-atualizar', 'Tentar de novo']], '', '', '', '', '', '', '', '', '', true, true, true, true, false, '', '🧊 Parado e espaço', '']);
+    t.respostas.saidas = (u) => saidasP(u);
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pAviso').filhos.length, t.pNumeros()[0], pedPlanta(t)], ['', 0, '🧊 Parados: 3 produtos', 2], 'tentou de novo: carregou (e leu o estoque e a planta de novo)');
+    /* depois de ter carregado, a leitura que falha TIRA os números (podem ter mudado) — basta UMA das duas respostas faltar */
+    t.respostas.saidas = (u) => (/dias=/.test(u) ? new Error('rede') : saidasP(u));
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pNumeros').innerHTML, t.el('pTabela').innerHTML, t.el('pCalor').innerHTML, t.doS('pTudo'), t.doS('pJanela'), t.el('pLido').textContent], ['⚠️ Não carregou: sem resposta do servidor (a internet caiu?) — tente de novo', '', '', '', null, null, '']);
+    t.respostas.saidas = (u) => (/dias=/.test(u) ? saidasP(u) : { _st: 502, ok: false });
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pNumeros').innerHTML], ['⚠️ Não carregou: HTTP 502', '']);
+    /* a resposta "ok" SEM a lista das saídas não é "não saiu nada" (tudo viraria parado) — em qualquer das duas */
+    for (const resp of [{ ok: true }, { ok: true, saidas: null }, { ok: true, saidas: { 0: SAIDAS_P[0] } }]) {
+      for (const qual of [true, false]) {
+        t.respostas.saidas = (u) => (/dias=/.test(u) === qual ? resp : saidasP(u));
+        await t.toque({ acao: 'p-atualizar' });
+        assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pNumeros').innerHTML, t.el('pTabela').innerHTML], ['⚠️ Não carregou: o servidor respondeu sem as saídas', '', ''], JSON.stringify(resp) + qual);
+      }
+    }
+    /* não saiu nada (a rota leu): É zero saída — tudo o que tem estoque está parado desde o começo do registro; a cobertura diz que nada saiu */
+    t.respostas.saidas = (u) => saidasP(u, { saidas: [] });
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.pNumeros()[0], t.pLinhas()], ['', '🧊 Parados: 7 produtos', 7]);
+    await t.toque({ quebra: 'cobertura' });
+    assert.deepStrictEqual([t.el('pTabela').innerHTML, t.el('pPlanilha').disabled, t.el('pOrdenar').hidden], ['<div class="msg">Nada do que está aqui saiu pela separação de 05/12 pra cá.</div>', true, true]);
+    /* a sessão que caiu: avisa e abre a tela de entrar */
+    t.respostas.saidas = () => ({ _st: 401, ok: false, erro: 'precisa estar logado' });
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([/^⚠️ Não carregou: a sessão caiu/.test(t.el('pAviso').textContent), t.recarregou() >= 1], [true, true]);
+  }
+  { /* A RESPOSTA ATRASADA: o 🔄 no meio de uma leitura — a resposta (e a falha) da leitura de antes não entram; enquanto lê, diz que está lendo */
+    const fila = [];
+    const t = abrirP({ saidas: (u) => new Promise((ok) => { fila.push([u.slice(URL_S.length), ok]); }) }); await folga();
+    assert.deepStrictEqual([fila.map((f) => f[0]), t.el('pTabela').innerHTML, t.el('pAtualizar').disabled, t.el('pNumeros').innerHTML, t.el('pAviso').textContent], [['', '?dias=30'], '<div class="msg">carregando o estoque e as saídas…</div>', true, '', '']);
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual(fila.map((f) => f[0]), ['', '?dias=30', '', '?dias=30']);
+    fila[0][1](saidasP('', { saidas: [] })); fila[1][1](saidasP('?dias=30', { saidas: [] })); await folga();
+    assert.deepStrictEqual([t.el('pNumeros').innerHTML, t.el('pTabela').innerHTML, t.el('pAtualizar').disabled, t.doS('pTudo')], ['', '<div class="msg">carregando o estoque e as saídas…</div>', true, null], 'a resposta da leitura de antes não entra');
+    fila[2][1](saidasP('')); fila[3][1](saidasP('?dias=30')); await folga();
+    assert.deepStrictEqual([t.pNumeros()[0], t.el('pAtualizar').disabled, t.el('pAviso').textContent], ['🧊 Parados: 3 produtos', false, '']);
+    await t.toque({ acao: 'p-atualizar' }); await t.toque({ acao: 'p-atualizar' });
+    fila[4][1](new Error('rede')); fila[5][1](saidasP('?dias=30')); await folga();
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pAtualizar').disabled, t.pNumeros()[0]], ['', true, '🧊 Parados: 3 produtos'], 'a FALHA da leitura de antes também não entra (os números de antes ficam até a nova chegar)');
+    fila[6][1](saidasP('')); fila[7][1](saidasP('?dias=30')); await folga();
+    assert.deepStrictEqual([t.el('pAviso').textContent, t.el('pAtualizar').disabled, t.pNumeros()[0]], ['', false, '🧊 Parados: 3 produtos']);
+  }
+  { /* SEM A PLANTA ou SEM O ESTOQUE CONTADO o relatório não se monta: o quadro diz qual falta (o porquê está no aviso do alto); o 🔄 dele pede de novo */
+    const t = abrirP({ planta: () => ({ _st: 500, ok: false, erro: 'planta' }) }); await folga();
+    assert.deepStrictEqual([t.relAberto(), pedS(t), pedPlanta(t), t.el('pNumeros').innerHTML, t.el('pCalor').innerHTML, t.el('pLimiares').innerHTML, t.el('pTabela').innerHTML, t.el('aviso').textContent, t.el('pAviso').textContent],
+      ['parado', ['', '?dias=30'], 1, '', '', '', '<div class="msg">Sem a planta do galpão não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>', '⚠️ Não carregou a planta do galpão: planta', '']);
+    t.respostas.planta = () => ({ ok: true, ruas });
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.pNumeros()[0], pedS(t).length, calorP(t, 'A-01')[2]], ['🧊 Parados: 3 produtos', 2, '100'], 'a planta chegou (pelo 🔄 do alto): o relatório se monta com as saídas que já tinha');
+    const t2 = abrirP({ tudo: () => ({ _st: 500, ok: false, erro: 'não consegui ler a contagem' }) }); await folga();
+    assert.deepStrictEqual([t2.el('pNumeros').innerHTML, t2.el('pTabela').innerHTML, t2.el('aviso').textContent, t2.el('pAviso').textContent],
+      ['', '<div class="msg">Sem o estoque contado não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>', '⚠️ Não carregou o estoque contado: não consegui ler a contagem', '']);
+    t2.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS_P });
+    await t2.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t2.pNumeros()[0], pedS(t2).length, pedTudo(t2), t2.el('aviso').textContent], ['🧊 Parados: 3 produtos', 4, 2, ''], 'o 🔄 DELE também recupera: pede o estoque e a planta de novo');
+    /* o estoque que não veio quando a tela abriu (no 📦): abrir o 🧊 pela aba pede ele de novo, junto com as saídas */
+    const t5 = abrirP({ busca: '', tudo: () => ({ _st: 500, ok: false, erro: 'fora' }) }); await folga();
+    t5.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS_P });
+    await t5.toque({ rel: 'parado' });
+    assert.deepStrictEqual([pedTudo(t5), pedS(t5), t5.pNumeros()[0], t5.el('aviso').textContent], [2, ['', '?dias=30'], '🧊 Parados: 3 produtos', '']);
+    /* a planta sem prédio nenhum: dito (não é "tudo livre") */
+    const t3 = abrirP({ planta: () => ({ ok: true, ruas: [] }) }); await folga();
+    assert.deepStrictEqual([t3.el('pNumeros').innerHTML, t3.el('pTabela').innerHTML], ['', '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>']);
+    /* a planta que mudou no meio: o prédio filtrado que saiu dela deixa de estar filtrado */
+    const t4 = abrirP(); await folga();
+    await t4.toque({ paradoPredio: 'N-06' });
+    assert.deepStrictEqual(t4.doS('pFiltro'), { predio: 'N-06' });
+    t4.respostas.planta = () => ({ ok: true, ruas: ruas.filter((r) => r.rua !== 'N') });
+    await t4.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t4.doS('pFiltro'), t4.el('pTitulo').textContent, t4.el('pLimpar').hidden], [null, TIT_P, true]);
+  }
+  { /* 🗺️ NA PLANTA (o aparelho não lembra nada do mapa): o desenho do galpão vem pra dentro do 🧊, um botão por prédio e por rua com o mesmo toque
+       das fileiras; "planta | ruas"; o desenho indo pro 🔥 e voltando; não carregou → o desenho sai junto */
+    const t = abrirP({ mapa: null }); await folga();
+    assert.deepStrictEqual([t.plCasa(), t.el('plantaCaixa').hidden, t.el('pCalor').innerHTML, t.plModo('pModo'), nPl(t, /data-parado-predio="/g), nPl(t, /data-parado-rua="/g), nPl(t, /class="pl q5" data-parado-predio="A-01" aria-pressed="false"/g), nPl(t, /class="pl q4" data-parado-predio="C-01"/g), nPl(t, /class="pl q0" data-parado-predio="D-01"/g)],
+      ['pPlanta', false, '', 'planta', todos.length, ruas.length, 1, 1, 1]);
+    await t.toque({ paradoPredio: 'A-01' }, ['pl']);
+    assert.deepStrictEqual([t.doS('pFiltro'), nPl(t, /data-parado-predio="A-01" aria-pressed="true"/g), t.marcados().length, t.el('pTitulo').textContent], [{ predio: 'A-01' }, 1, todos.length, TIT_P + ' · só prédio A-01']);
+    await t.toque({ paradoRua: 'D' }, ['pl-rua']);
+    assert.deepStrictEqual([t.doS('pFiltro'), nPl(t, /data-parado-rua="D" aria-pressed="true"/g), nPl(t, /data-parado-predio="A-01" aria-pressed="true"/g)], [{ rua: 'D' }, 1, 0]);
+    await t.toque({ paradoPinta: 'livres' });
+    assert.deepStrictEqual([nPl(t, /class="pl q5" data-parado-predio="A-02"/g), nPl(t, /class="pl q5" data-parado-predio="A-01"/g), t.plCasa()], [1, 1, 'pPlanta']);
+    await t.toque({ mapa: 'ruas' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, calorP(t, 'A-01')[2], t.plModo('pModo'), t.outros.galpao_relatorio_mapa], [true, '8', 'ruas', 'ruas'], 'as fileiras: o desenho escondido');
+    await t.toque({ mapa: 'planta' });
+    assert.deepStrictEqual([t.plCasa(), t.el('pCalor').innerHTML, t.plModo('pModo')], ['pPlanta', '', 'planta']);
+    await t.toque({ rel: 'saidas' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /data-parado-predio="/g)], ['sPlanta', 0], 'o desenho é um só: foi pro 🔥');
+    await t.toque({ rel: 'parado' });
+    assert.deepStrictEqual([t.plCasa(), nPl(t, /data-parado-predio="/g), nPl(t, /data-parado-rua="D" aria-pressed="true"/g)], ['pPlanta', todos.length, 1], '…e voltou, com o filtro que estava');
+    t.respostas.saidas = () => new Error('rede');
+    await t.toque({ acao: 'p-atualizar' });
+    assert.deepStrictEqual([t.el('plantaCaixa').hidden, t.el('pModo').innerHTML, t.el('pLegenda').hidden], [true, '', true], 'não carregou: o desenho sai junto com os números');
+  }
   /* ═══ D — a ligação de verdade ═══ */
   { process.env.GALPAO_CARRINHOS_FILE = path.join(tmp, 'carrinhos.json'); process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'enderecos.json');
     const { criar: criarOp, PECAS } = require('../lib/checkout/rotas-operacao');
@@ -1129,8 +1436,8 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       x = await op(emp, 'GET', '/galpao-relatorios', 'chefe');
       assert.ok(x.st === 200 && x.html.includes("const MOD = '" + pref[emp] + "';") && x.html.includes('<span aria-current="page">📊 Relatórios</span>'), emp + ': a tela, com a marca dela — HTTP ' + x.st);
       assert.ok(new RegExp('const CASA = \\{"id":"' + id + '","nome":"[^"]+"\\};').test(x.html), emp + ': o galpão é dividido — a tela sabe de quem é');
-      assert.ok(x.html.includes('<div class="rel" id="relSaidas" hidden>') && x.html.includes('<div class="rel" id="relCaminho" hidden>') && x.html.includes('raiz.RelatorioSaidas = api;') && x.html.includes('raiz.RelatorioCaminho = api;'),
-        emp + ': a tela de verdade leva os três relatórios e as peças deles');
+      assert.ok(x.html.includes('<div class="rel" id="relSaidas" hidden>') && x.html.includes('<div class="rel" id="relCaminho" hidden>') && x.html.includes('<div class="rel" id="relParado" hidden>') && x.html.includes('raiz.RelatorioSaidas = api;') && x.html.includes('raiz.RelatorioCaminho = api;') && x.html.includes('raiz.RelatorioParado = api;'),
+        emp + ': a tela de verdade leva os quatro relatórios e as peças deles');
       assert.deepStrictEqual([(await op(emp, 'GET', '/galpao-relatorios', 'ana')).st, (await op(emp, 'GET', '/galpao-relatorios', '')).st], [403, 401], emp + ': só o admin');
     }
     /* a AMB (o WMS desligado na ficha): a página de desligado */
@@ -1147,11 +1454,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-relatorios'], '📊 Relatórios', 'a sessão que caiu abre a tela de entrar dela');
     /* a versão do WMS: os arquivos novos entram na conta (mexeu num deles, a versão muda) */
     const arquivos = require('../lib/galpao-versao').arquivos().map((a) => String(a.arquivo || a).split(path.sep).join('/'));
-    for (const a of ['lib/checkout/painel/relatorios-galpao.html', 'lib/checkout/painel/relatorios-galpao.js', 'lib/checkout/painel/relatorio-estoque-galpao.js', 'lib/checkout/painel/relatorio-saidas-galpao.js', 'lib/checkout/painel/relatorio-caminho-galpao.js', 'lib/checkout/rotas-galpao-relatorios.js']) {
+    for (const a of ['lib/checkout/painel/relatorios-galpao.html', 'lib/checkout/painel/relatorios-galpao.js', 'lib/checkout/painel/relatorio-estoque-galpao.js', 'lib/checkout/painel/relatorio-saidas-galpao.js', 'lib/checkout/painel/relatorio-caminho-galpao.js', 'lib/checkout/painel/relatorio-planta-galpao.js', 'lib/checkout/painel/relatorio-parado-galpao.js', 'lib/checkout/rotas-galpao-relatorios.js']) {
       assert.ok(arquivos.some((q) => q.endsWith(a)), a + ' fora da conta da versão do WMS');
     }
     V._limpar(); }
 
   _fim = true;
-  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho) e 🚶 o caminho desenhado nela (as setas, o toque, planta | quadro); a ligação nas três empresas, o menu, a tela de entrar e a versão');
+  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho) e 🚶 o caminho desenhado nela (as setas, o toque, planta | quadro); o 4º (🧊 parado e espaço): as duas leituras das saídas, o prazo, o que o mapa pinta, o filtro, a ordem, a planilha, o registro curto, as falhas e a resposta atrasada; a ligação nas três empresas, o menu, a tela de entrar e a versão');
 })().catch((er) => { console.error(er); process.exit(1); });

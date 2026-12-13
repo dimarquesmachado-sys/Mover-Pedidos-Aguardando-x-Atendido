@@ -1131,8 +1131,8 @@
   {
    "nome": "e1 a classe não ordena (não é campo de texto)",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "endereco: 1, classe: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
-   "para": "endereco: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
+   "de": "endereco: 1, classe: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1, predio: 1, tipo: 1 };",
+   "para": "endereco: 1, ultima: 1, chave: 1, caminho: 1, inicio: 1, predio: 1, tipo: 1 };",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -1158,8 +1158,8 @@
   {
    "nome": "e4 a coluna da classe começa pelo Z",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "var COL_TEXTO = { nome: 1, sku: 1, emp: 1, cls: 1 };",
-   "para": "var COL_TEXTO = { nome: 1, sku: 1, emp: 1 };",
+   "de": "var COL_TEXTO = { nome: 1, sku: 1, emp: 1, cls: 1, txt: 1 };",
+   "para": "var COL_TEXTO = { nome: 1, sku: 1, emp: 1, txt: 1 };",
    "testes": [
     "scripts/teste-galpao-relatorio-saidas.js"
    ]
@@ -1529,8 +1529,8 @@
   {
    "nome": "p37 a lista de ordenar do 🔥 aparece na tela larga também",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  #ordenar,#sOrdenar,#cOrdenar{display:none;",
-   "para": "  #ordenar,#cOrdenar{display:none;",
+   "de": "  #ordenar,#sOrdenar,#cOrdenar,#pOrdenar{display:none;",
+   "para": "  #ordenar,#cOrdenar,#pOrdenar{display:none;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

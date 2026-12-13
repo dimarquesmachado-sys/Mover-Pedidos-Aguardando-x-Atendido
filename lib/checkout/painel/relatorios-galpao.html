@@ -35,6 +35,9 @@
   (13/12) O 🚶 CAMINHO NA PLANTA: no 3º relatório o desenho leva as SETAS de uma rua pra outra — as 12 passagens mais feitas (mais
   grossa e mais forte = mais vezes; o número no meio da seta é o botão dela), ou todas as de uma rua, quando se toca nela (ou num
   prédio dela). "🗺️ planta | ▦ quadro" troca pelo quadro das passagens de antes.
+  (13/12, 10d) 🧊 PARADO E ESPAÇO, o 4º relatório: o produto com estoque e sem saída há N dias (com o custo parado), o espalhado em 3
+  posições ou mais, a cobertura (pra quantos dias o estoque dá) e as posições livres — as contas são de
+  lib/checkout/painel/relatorio-parado-galpao; o mapa pinta as peças paradas ou as posições livres de cada prédio.
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -119,6 +122,7 @@
   /* 🔥 o que mais sai — as teclas do período e da métrica (numa linha; quebra se não couber) */
   .cl-teclas{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
   .cl-teclas+.cl-teclas{margin-top:6px}
+  .rl-dias{font-size:12.5px;color:var(--calmo);white-space:nowrap;margin-left:2px}   /* (13/12, 10d: "7 15 30 60 90 dias sem sair") */
   .cl-teclas button{padding:5px 9px;font-size:13px}
   .cl-teclas button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   /* o MAPA DE CALOR: uma faixa por rua — a letra e os prédios dos dois lados (o ímpar em cima, o par embaixo); o tom diz o quanto sai */
@@ -201,7 +205,7 @@
   .rl-tab td.onde{color:var(--calmo);font-size:12.5px} .rl-tab th.onde button{text-align:left}
   /* (o produto que sai do fundo da rua — o que mais anda pra buscar: dito na célula de onde ele sai) */
   .rl-tab tr[data-fundo] td.onde::after{content:" · fundo da rua";color:var(--pedido);white-space:nowrap}
-  #sAviso:empty,#cAviso:empty{display:none} #sAviso,#cAviso{margin:0 0 8px} #sAviso button,#cAviso button{margin-left:8px;padding:3px 10px;font-size:13px}
+  #sAviso:empty,#cAviso:empty,#pAviso:empty{display:none} #sAviso,#cAviso,#pAviso{margin:0 0 8px} #sAviso button,#cAviso button,#pAviso button{margin-left:8px;padding:3px 10px;font-size:13px}
   /* 🚶 o caminho — o MAPA DAS PASSAGENS: a matriz das ruas (a linha é de onde a pessoa saiu, a coluna pra onde foi); a casa leva
      quantas vezes, no tom do quanto (os mesmos tons do mapa de calor). A rua com ela mesma não existe (riscada); a passagem que
      ninguém fez é uma casa apagada */
@@ -217,6 +221,9 @@
   .mz-x{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--campo-borda) 3px 4px);opacity:.6}
   /* (a viagem — ou o caminho — que voltou a uma rua em que já tinha passado: dito na célula do caminho) */
   .rl-tab tr[data-volta] td.onde::after,.rl-tab[data-quebra="caminhos"] tr[data-volta] td.nome::after{content:" · vai e volta";color:var(--pedido);white-space:nowrap}
+  /* (13/12, 10d) o parado e o espaço: o que está acabando em destaque; o que nunca saiu, apagado na coluna da última saída */
+  .rl-tab[data-quebra="cobertura"] tr[data-acabando] td:last-child{color:var(--pedido);font-weight:700}
+  .rl-tab[data-quebra="parados"] tr[data-nunca] td.qd{color:var(--calmo)}
   /* os números do alto: um quadrinho por número, do tamanho do que dizem */
   .rl-ns{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
   .rl-n{display:flex;flex-direction:column;min-width:0;padding:6px 9px;border:1px solid var(--linha);border-radius:9px;background:var(--carta2)}
@@ -239,8 +246,8 @@
   .rl-barra [role="tab"][aria-selected="true"] small{color:#4a3a10}
   .rl-barra .fim{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
   .rl-barra .fim button{flex:none;padding:5px 10px;font-size:13px;white-space:nowrap}
-  #ordenar,#sOrdenar,#cOrdenar{display:none;flex:1 1 auto;min-width:0;max-width:100%;padding:5px 6px;font-size:13px;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
-  #quantas,#sQuantas{font-size:12px;color:var(--calmo);margin-top:6px} #quantas:empty,#sQuantas:empty{display:none}
+  #ordenar,#sOrdenar,#cOrdenar,#pOrdenar{display:none;flex:1 1 auto;min-width:0;max-width:100%;padding:5px 6px;font-size:13px;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
+  #quantas,#sQuantas,#pQuantas{font-size:12px;color:var(--calmo);margin-top:6px} #quantas:empty,#sQuantas:empty,#pQuantas:empty{display:none}
   .rl-rola{overflow-x:auto}
   .rl-tab{width:100%;border-collapse:collapse;font-size:13.5px}
   .rl-tab th{padding:0;text-align:left;border-bottom:1px solid var(--campo-borda);white-space:nowrap}
@@ -257,7 +264,7 @@
   /* a tela estreita: a tabela vira uma linha por item, como o quadrinho da rua no 🗺️ Mapa — o nome em cima e os números embaixo, um
      ao lado do outro, cada um dizendo o que é ("17 un.", "⚖️ 18 kg": data-p na frente, data-u atrás); o que não se sabe nem aparece */
   @media (max-width:760px){
-    #ordenar,#sOrdenar,#cOrdenar{display:block}
+    #ordenar,#sOrdenar,#cOrdenar,#pOrdenar{display:block}
     .rl-tab thead{display:none}
     .rl-tab,.rl-tab tbody{display:block}
     .rl-tab tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 0;border-top:1px solid #3b4868}
@@ -381,6 +388,31 @@
       <div class="rl-nota" id="cComo"></div>
     </section>
   </div>
+  <div class="rel" id="relParado" hidden>
+    <section class="carta sel" aria-label="Onde está parado e onde tem espaço">
+      <div class="tit"><h2>🧊 Onde</h2><small>toque numa rua ou num prédio pra ver só o dali</small></div>
+      <div class="cl-teclas" id="pLimiares"></div>
+      <div class="cl-linha"><div class="cl-teclas" id="pPintas"></div><div class="rl-modo" id="pModo" role="group" aria-label="Como ver o mapa"></div></div>
+      <div id="pPlanta"></div>
+      <div class="cl-mapa" id="pCalor"></div>
+      <div class="cl-legenda" id="pLegenda" hidden><span>menos</span><i class="cl-p q1"></i><i class="cl-p q2"></i><i class="cl-p q3"></i><i class="cl-p q4"></i><i class="cl-p q5"></i><span id="pLegendaTexto">mais</span></div>
+      <button type="button" class="rl-pe sempre" id="pPe" data-acao="p-ver" title="Ver o resultado" hidden><span id="pPeTexto"></span><b>ver ▸</b></button>
+    </section>
+
+    <section class="carta res" id="pResultado" aria-label="O parado e o espaço">
+      <div class="tit"><h2 id="pTitulo">🧊 Parado e espaço</h2><small id="pLido" class="so-largo"></small><span class="fim"><button type="button" id="pLimpar" data-acao="p-limpar" aria-label="Tirar o filtro" title="Tirar o filtro: ver o galpão todo" hidden>✕<span class="so-largo"> galpão todo</span></button><button type="button" id="pAtualizar" data-acao="p-atualizar" aria-label="Atualizar" title="Ler de novo o estoque contado e as saídas">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div id="pAviso" class="msg erro" role="status" aria-live="polite"></div>
+      <div class="rl-ns" id="pNumeros"></div>
+      <div class="rl-notas" id="pNotas"></div>
+      <div class="rl-barra">
+        <div role="tablist" id="pQuebras" aria-label="O que ver"></div>
+        <span class="fim"><select id="pOrdenar" aria-label="Ordenar por"></select><button type="button" id="pPlanilha" data-acao="p-planilha" title="Baixar a planilha (.csv) do que está aberto — com todas as linhas" disabled>⬇️ Planilha</button></span>
+      </div>
+      <div class="rl-rola" id="pTabela"></div>
+      <div id="pQuantas"></div>
+      <div class="rl-nota" id="pComo"></div>
+    </section>
+  </div>
   <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
   <div class="pl-caixa" id="plantaCaixa" hidden>
     <div class="pl-moldura">
@@ -409,9 +441,12 @@
 /*{{RELATORIO_PLANTA_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_PARADO_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado;
 const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
@@ -483,6 +518,7 @@ async function carregar(){
   desenhar();
   desenharSaidas();   /* (o mapa de calor é desenhado em cima da planta) */
   desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */
+  desenharParado();    /* (o parado e o espaço são contas em cima do estoque contado e da planta) */
 }
 function desenhar(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
@@ -538,11 +574,11 @@ document.addEventListener('click', (ev) => {
   if (d.acao === 'atualizar') { carregar(); return; }
   if (d.acao === 'planilha') { baixarPlanilha(); return; }
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-  if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); return; }
+  if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }
   if (d.acao === 'pl-mais' || d.acao === 'pl-menos' || d.acao === 'pl-inteira') { zoomPlanta(d.acao.slice(3)); return; }
   if (d.rel) { abrir(d.rel); return; }
-  /* (as teclas do período têm o mesmo nome nos dois relatórios de saída: vale o que está aberto) */
-  if (aberto === 'caminho' ? tocarCaminho(d) : tocarSaidas(d)) return;
+  /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
+  if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
   if (!ruas || !sel) return;
   if (d.acao === 'tudo') { const todos = todosOsPredios(); marcar(sel.length === todos.length ? [] : todos); return; }
   if (d.acao === 'limpar') { marcar([]); return; }
@@ -837,17 +873,126 @@ $('cOrdenar').addEventListener('change', (ev) => {
   cOrdem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : null;
   lembrarCaminho(); desenharCaminho();
 });
-/* os RELATÓRIOS da tela: um aberto por vez (o último fica lembrado; ?r=saidas e ?r=caminho abrem direto neles) */
+/* ═══════════════════════════════════ 🧊 O PARADO E O ESPAÇO (10d) ═══════════════════════════════════ */
+const GUARDA_P = 'galpao_relatorio_parado';   /* o prazo, o que o mapa pinta, a quebra e a ordem — lembrados neste aparelho (o filtro, não: é de cada olhada) */
+/* pTudo e pJanela: as duas respostas de /galpao-relatorios-saidas — desde o começo e os últimos PAR.JANELA dias (null = não chegou ou
+   não carregou: NÃO SE SABE); pFiltro: { rua } | { predio } | null */
+let pTudo = null, pJanela = null, pErro = '', pDias = PAR.LIMIAR_PADRAO, pPinta = 'parado', pFiltro = null, pQuebra = null, pOrdem = null;
+let pCarregando = false, pLido = null, pRel = null, pLinhas = [], pQuebraTela = 'parados', pVez = 0;
+(function(){
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem(GUARDA_P) || 'null'); } catch (e) { g = null; }
+  if (!g || typeof g !== 'object') return;
+  if (PAR.LIMIARES.indexOf(g.dias) >= 0) pDias = g.dias;
+  pPinta = PAR.pintaDe(g.pinta);
+  if (typeof g.quebra === 'string' && PAR.NOMES_QUEBRA[g.quebra]) pQuebra = g.quebra;
+  if (g.ordem && typeof g.ordem.coluna === 'string') pOrdem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido === 'asc' ? 'asc' : 'desc' };
+})();
+function lembrarParado(){ try { localStorage.setItem(GUARDA_P, JSON.stringify({ dias: pDias, pinta: pPinta, quebra: pQuebra, ordem: pOrdem })); } catch (e) { /* segue sem lembrar */ } }
+/* `deNovo`: o 🔄 e o "Tentar de novo" leem o estoque contado e a planta de novo também (o relatório é conta em cima dos dois) */
+async function carregarParado(deNovo){
+  const vez = ++pVez;
+  if (deNovo || !indice || !Array.isArray(ruas)) carregar();
+  pCarregando = true; pErro = ''; $('pAtualizar').disabled = true;
+  desenharParado();
+  try {
+    const [t, j] = await Promise.all([api('/galpao-relatorios-saidas'), api('/galpao-relatorios-saidas?dias=' + PAR.JANELA)]);
+    if (vez !== pVez) return;
+    /* a resposta sem a lista das saídas é resposta que não dá pra ler — NÃO é "não saiu nada" (tudo viraria "parado") */
+    if (!Array.isArray(t.saidas) || !Array.isArray(j.saidas)) throw new Error('o servidor respondeu sem as saídas');
+    pTudo = t; pJanela = j; pLido = new Date();
+  } catch (e) {
+    if (vez !== pVez) return;
+    /* não carregou: os números saem da tela (não se sabe), com o motivo e o Tentar de novo */
+    pTudo = null; pJanela = null; pErro = e.message || 'erro';
+  }
+  pCarregando = false; $('pAtualizar').disabled = false;
+  desenharParado();
+}
+function desenharParado(){
+  const temPlanta = Array.isArray(ruas) && ruas.length > 0;
+  pRel = temPlanta && indice && pTudo && pJanela ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro }) : null;
+  if (pRel) pFiltro = pRel.filtro;   /* (o prédio que saiu da planta deixa de estar filtrado) */
+  $('pLimiares').innerHTML = PAR.limiaresHtml(pRel);
+  $('pPintas').innerHTML = pRel ? PAR.pintasHtml(pPinta, pRel) : '';
+  /* o mapa: desenhado como a planta do galpão, ou as ruas em fileiras — um dos dois */
+  const naPl = modoMapa === 'planta';
+  $('pModo').innerHTML = pRel ? PL.modosHtml(modoMapa) : '';
+  $('pCalor').innerHTML = naPl ? '' : PAR.calorHtml(ruas, pRel, pPinta);
+  if (aberto === 'parado') porPlanta('pPlanta', naPl ? PAR.pintaPlanta(ruas, pRel, pPinta) : null);
+  $('pLegenda').hidden = !pRel; $('pLegendaTexto').textContent = PAR.pintaNaTela(pRel, pPinta) === 'livres' ? 'mais posições livres' : 'mais peças paradas';
+  const so = pRel ? SAI.filtroTexto(pRel.filtro) : '', prazo = PAR.limiarTexto(pRel);
+  $('pTitulo').textContent = '🧊 Parado e espaço' + (prazo ? ' — ' + prazo : '') + (so ? ' · só ' + so : '');
+  $('pLido').textContent = pRel && pLido ? 'lido às ' + pLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
+  $('pLimpar').hidden = !so;
+  const av = $('pAviso');
+  av.textContent = pErro ? '⚠️ Não carregou: ' + pErro : '';
+  if (pErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'p-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
+  $('pNumeros').innerHTML = PAR.numerosHtml(pRel);
+  $('pNotas').innerHTML = PAR.notasHtml(pRel, pTudo, pJanela);
+  $('pPeTexto').innerHTML = PAR.resumoCurtoHtml(pRel); $('pPe').hidden = !pRel;
+  $('pComo').textContent = PAR.comoTexto(pRel);
+  const quebras = PAR.quebrasDe(pRel);
+  /* a quebra na tela: a que a pessoa escolheu, se o relatório tem ela (com um prédio filtrado não tem "livre por prédio"); senão, a 1ª */
+  const q = pQuebra && quebras.indexOf(pQuebra) >= 0 ? pQuebra : PAR.quebraPadrao(pRel);
+  pQuebraTela = q;
+  $('pQuebras').innerHTML = PAR.quebrasHtml(pRel, q);
+  const ord = pQuebra === q ? pOrdem : null;
+  const t = pRel ? PAR.tabelaHtml(pRel, q, ord, LIMITE) : null;
+  pLinhas = t ? t.linhas : [];
+  /* sem o relatório: o que falta — as saídas (o aviso daqui diz), a planta ou o estoque contado (o aviso do alto diz) — ou ainda carregando */
+  $('pTabela').innerHTML = t ? (t.total ? t.html : '<div class="msg">' + REL.esc(PAR.vazioTexto(pRel, q)) + '</div>')
+    : pErro ? '' : pCarregando || carregando ? '<div class="msg">carregando o estoque e as saídas…</div>'
+      : Array.isArray(ruas) && !ruas.length ? '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>'
+        : '<div class="msg">Sem ' + (Array.isArray(ruas) ? 'o estoque contado' : 'a planta do galpão') + ' não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>';
+  $('pQuantas').textContent = t && t.mostradas < t.total ? 'mostrando ' + REL.milhar(t.mostradas) + ' de ' + REL.milhar(t.total) + ' — a ⬇️ Planilha traz todas' : '';
+  $('pOrdenar').innerHTML = t && t.total ? PAR.ordensHtml(q, ord) : '';
+  $('pOrdenar').hidden = !(t && t.total);
+  $('pPlanilha').disabled = !pLinhas.length;
+}
+function baixarParado(){
+  if (!pLinhas.length) return;
+  const url = URL.createObjectURL(new Blob(['\ufeff' + PAR.csv(pQuebraTela, pLinhas)], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  a.href = url; a.download = PAR.nomeDaPlanilha(pRel, pQuebraTela, hoje);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+/* o toque num botão do 4º relatório → true (era com ele) */
+function tocarParado(d){
+  if (d.acao === 'p-atualizar') { carregarParado(true); return true; }
+  if (d.acao === 'p-planilha') { baixarParado(); return true; }
+  if (d.acao === 'p-limpar') { pFiltro = null; desenharParado(); return true; }
+  if (d.acao === 'p-ver') { const r = $('pResultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
+  if (d.paradoDias !== undefined) { const n = Number(d.paradoDias); if (PAR.LIMIARES.indexOf(n) >= 0) { pDias = n; lembrarParado(); desenharParado(); } return true; }
+  if (d.paradoPinta) { pPinta = PAR.pintaDe(d.paradoPinta); lembrarParado(); desenharParado(); return true; }
+  /* o toque na rua ou no prédio do mapa: só o dali; de novo no mesmo, volta o galpão todo */
+  if (d.paradoRua) { pFiltro = pFiltro && pFiltro.rua === d.paradoRua ? null : { rua: d.paradoRua }; desenharParado(); return true; }
+  if (d.paradoPredio) { pFiltro = pFiltro && pFiltro.predio === d.paradoPredio ? null : { predio: d.paradoPredio }; desenharParado(); return true; }
+  if (d.quebra) { pQuebra = d.quebra; pOrdem = null; lembrarParado(); desenharParado(); return true; }
+  if (d.ordem) { pOrdem = PAR.proximaOrdem(pQuebraTela, pQuebra === pQuebraTela ? pOrdem : null, d.ordem); pQuebra = pQuebraTela; lembrarParado(); desenharParado(); return true; }
+  return false;
+}
+$('pOrdenar').addEventListener('change', (ev) => {
+  const [coluna, sentido] = String(ev.target.value || '').split(':');
+  pQuebra = pQuebraTela;
+  pOrdem = coluna ? { coluna, sentido: sentido === 'asc' ? 'asc' : 'desc' } : null;
+  lembrarParado(); desenharParado();
+});
+/* os RELATÓRIOS da tela: um aberto por vez (o último fica lembrado; ?r=saidas, ?r=caminho e ?r=parado abrem direto neles) */
 function abrir(qual, semLembrar){
   aberto = SAI.RELATORIOS.some((r) => r[0] === qual) ? qual : 'estoque';
   $('relatorios').innerHTML = SAI.relatoriosHtml(aberto);
   $('relEstoque').hidden = aberto !== 'estoque';
   $('relSaidas').hidden = aberto !== 'saidas';
   $('relCaminho').hidden = aberto !== 'caminho';
+  $('relParado').hidden = aberto !== 'parado';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
   if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
+  if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;
