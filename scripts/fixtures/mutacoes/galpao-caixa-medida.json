@@ -59,8 +59,8 @@
   {
    "nome": "m9 o Mover troca a medida do que tinha",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "Object.assign(marcaMaster(origem), destino[k] && destino[k].medida ? { medida: destino[k].medida } : {})",
-   "para": "marcaMaster(origem)"
+   "de": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: copia(origem.medida) }) : m;"
   },
   {
    "nome": "m10 o Mover e o onde está sem a medida",
@@ -259,6 +259,42 @@
    "arquivo": "lib/checkout/painel/caixa-medida-galpao.js",
    "de": "' title=\"a medida da caixa master, em cm\" hidden>📏 caixa em cm <span class=\"cx-tres\">'",
    "para": "' title=\"a medida da caixa master, em cm\">📏 caixa em cm <span class=\"cx-tres\">'"
+  },
+  {
+   "nome": "m19 (13/12) a medida da que chega vira a das que ninguém mediu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      delete m.medida;\n      return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "      return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;"
+  },
+  {
+   "nome": "m20 (13/12) a medida do destino vira a das que chegaram sem medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "return medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;"
+  },
+  {
+   "nome": "m21 (13/12) as duas com a mesma medida ficam sem medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "return m;"
+  },
+  {
+   "nome": "m22 (13/12) o destino sem o produto não recebe a medida da que chegou",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!destino[k]) return m;\n",
+   "para": "      if (!destino[k]) { delete m.medida; return m; }\n"
+  },
+  {
+   "nome": "m23 (13/12) a medida torta guardada na origem conta como medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "return origem.medida && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;"
+  },
+  {
+   "nome": "m24 (13/12) a medida torta guardada no destino conta como medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return medidaValida(origem.medida) && medidaValida(destino[k].medida) ? Object.assign(m, { medida: destino[k].medida }) : m;",
+   "para": "return medidaValida(origem.medida) && destino[k].medida ? Object.assign(m, { medida: destino[k].medida }) : m;"
   }
  ]
 }

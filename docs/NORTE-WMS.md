@@ -237,6 +237,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     ficavam com a medida das de lá — o tamanho delas sumia. Agora é recusado, com as duas medidas e o porquê ("cada tamanho numa
     posição": leve pra outra, ou dê código às caixas — 🔖). A mesma caixa continua juntando: as peças por caixa iguais e a medida até
     2 cm por lado, em qualquer ordem (a regra do dono, caixa-medida-galpao › mesma). (galpao-estoque › levar.)
+  - (13/12, Codex — revisão de 13/12, §7 item 6) **a medida não passa pra caixa que ninguém mediu**: a recusa acima só pega
+    quando os dois lados têm medida. Com um lado só medido, a junção deixava a posição inteira com a medida dele — e as
+    caixas sem medida saíam do 📏 Medir sem ninguém ter medido. Agora a posição que juntou medida com sem-medida fica **sem
+    medida** (número errado é pior que ausente) e continua no 📏 Medir, pra posição inteira; a última conhecida do produto
+    não muda. Nas duas direções, no ➡️ Mover e no juntar do nível. `lib/galpao-estoque › levar › marcaDoDestino`.
 - **O produto pai (grade) não se lança nem tem etiqueta** (10/12, v139). Um dia de etiquetas do pai (JZDW-5, sem EAN: as barras
   e o número eram o SKU) coladas nas caixas do filho (JZDW-5A), recusadas só na entrada na posição. O dono: "pq não bloqueia logo
   o produto pai? Já avisa antes ESTE É PRODUTO PAI, NÃO PODE TER LANÇAMENTO. E também precisa bloquear a impressão de etiqueta";
@@ -394,6 +399,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     que ganhavam código junto vão mesmo com o quadro aberto em outra posição. (galpao-lpn ›
     doPedido, marcarPedido, comecarPedido, etiqueta; rotas-galpao-local › /localizacao-caixa-nova e /localizacao-caixa-pedido;
     cadastro-pendente-galpao.js.)
+  - (13/12, Codex — revisão de 13/12, §7 item 1, o residual) **sem conseguir guardar o envio no aparelho, o cadastro não vai**: com o
+    armazenamento do navegador cheio ou bloqueado o envio ficava só na memória da tela; a resposta perdida e a tela recarregada
+    juntas davam 12 → 24 de novo. Agora o 📍 Mapeamento confere (lendo de volta) que o envio ficou guardado antes de mandar; se
+    não ficou, **não manda** e diz por quê ("NADA foi enviado… ou use outro aparelho"). O envio que já estava guardado
+    (o mesmo `pedido`) continua podendo ir; duas caixas iguais de propósito continuam possíveis. Recuperar pelo servidor (sem
+    depender do aparelho) fica pra se o bloqueio atrapalhar. cadastro-pendente-galpao.js › antes/ficouGuardado.
   - (11/12, Codex — revisão de 11/12, item 5) **a mesma etiqueta não sai em duas caixas**. Duas portas fechadas:
     (a) **a remessa marcada antes da Zebra** — a tela do notebook marca no servidor as que vão (a identidade da remessa) antes do
     qz.print; a marcada não volta pra fila sozinha (antes: a tela fechou, a resposta da baixa se perdeu ou o QZ falhou depois de

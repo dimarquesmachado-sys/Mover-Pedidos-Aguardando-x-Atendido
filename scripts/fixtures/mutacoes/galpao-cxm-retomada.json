@@ -99,8 +99,8 @@
   {
    "nome": "c1 o celular não guarda o envio",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "    gravar(l);\n  }\n  /* a resposta certa chegou",
-   "para": "    void l;\n  }\n  /* a resposta certa chegou"
+   "de": "    gravar(l);\n    if (ficouGuardado(o.pedido)) return true;",
+   "para": "    void l;\n    if (ficouGuardado(o.pedido)) return true;"
   },
   {
    "nome": "c2 abrir o quadro sempre dá um envio novo",
@@ -135,8 +135,8 @@
   {
    "nome": "h1 a tela não guarda antes de mandar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      Pendente.antes({ pedido: pid, chave: chv,",
-   "para": "      void ({ pedido: pid, chave: chv,"
+   "de": "      if (!Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } })) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
+   "para": "      msg('msgNova', 'cadastrando…');"
   },
   {
    "nome": "h2 sem resposta volta a dizer nada foi cadastrado",
@@ -371,6 +371,60 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "if (formNova !== fA || !$('msgNova')) return;",
    "para": "if (chaveNova !== chA || !$('msgNova')) return;"
+  },
+  {
+   "nome": "h12 (13/12) a tela manda mesmo sem conseguir guardar o envio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
+   "para": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); } msg('msgNova', 'cadastrando…');"
+  },
+  {
+   "nome": "h13 (13/12) a tela não diz por que não mandou",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
+   "para": "})) { return; } msg('msgNova', 'cadastrando…');"
+  },
+  {
+   "nome": "c20 (13/12) sem guardar, o módulo diz que guardou",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    if (ficouGuardado(o.pedido)) return true;\n",
+   "para": "    if (true) return true;\n"
+  },
+  {
+   "nome": "c21 (13/12) o envio que não foi guardado fica na memória da tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    guardado = tinha; soMemoria = true;   /* (não vai ser mandado",
+   "para": "    soMemoria = true;   /* (não vai ser mandado"
+  },
+  {
+   "nome": "c22 (13/12) qualquer lista no armazenamento vale como o envio guardado",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return Array.isArray(l) && l.some(function (x) { return x && x.pedido === pid; }); } catch (e) { return false; }",
+   "para": "return Array.isArray(l); } catch (e) { return false; }"
+  },
+  {
+   "nome": "c23 (13/12) sem armazenamento no navegador vale como guardado",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "l.some(function (x) { return x && x.pedido === pid; }); } catch (e) { return false; }",
+   "para": "l.some(function (x) { return x && x.pedido === pid; }); } catch (e) { return true; }"
+  },
+  {
+   "nome": "c24 (13/12) o aviso não diz que nada foi enviado",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "var SEM_GUARDA = '⚠️ NADA foi enviado — este aparelho",
+   "para": "var SEM_GUARDA = '⚠️ este aparelho"
+  },
+  {
+   "nome": "c25 (13/12) depois de não guardar, volta a valer o que ficou no armazenamento de antes",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    guardado = tinha; soMemoria = true;   /* (não vai ser mandado",
+   "para": "    guardado = tinha;   /* (não vai ser mandado"
+  },
+  {
+   "nome": "c26 (13/12) o envio que já estava guardado (o mesmo pedido) é barrado",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "  function ficouGuardado(pid) {\n    try {",
+   "para": "  function ficouGuardado(pid) {\n    if (soMemoria) return false;\n    try {"
   }
  ]
 }
