@@ -687,6 +687,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     "—", sem as abas do livre, a tecla apagada e o mapa no parado; com o histórico das saídas lido só em parte na janela (uma
     empresa lida de mais longe que a outra), a COBERTURA não se sabe (as quantidades não são do mesmo período); as posições
     paradas são as distintas (dois parados na mesma posição são uma).
+  - ✅ (13/12) **o que tem no prédio** — o dono, com o print da quebra por prédio do 📦: "Relaciona o nome e o q tem d produtos
+    nesses lugares, qtdade, volume, etc pra nao precisar sair da tela e ter q.consultar em outro lugar". No 📦 Estoque, por prédio,
+    o prédio com estoque é um botão: abre os produtos dele — a foto pequena, o nome, o SKU e a empresa, as unidades, o peso, o volume
+    e o custo (o que não se sabe não aparece) e as posições dele no prédio (🛠️ a de área de defeito; a que saiu da planta, dita).
+    No notebook o detalhe abre AO LADO (no quadro do mapa, que gruda na tela); no celular, na linha de baixo do prédio. De novo, o ✕,
+    outra aba, desmarcar o prédio ou ele ficar vazio: fecha; não fica lembrado. (relatorio-estoque-galpao › predioDetalhe,
+    detalheHtml; relatorios-galpao.)
     Anotado: o 📦 Estoque tem o mesmo ponto do livre sem o estoque da outra empresa (o "N livres" do número de posições) — PR dele.
     Anotado (os pedidos do dono de 13/12, cada um no seu PR): escolher a empresa nos relatórios ("deixa eu escolher girassol, good
     uma d cada vez ou ver ambas"); no 🚶 na planta, a viagem que fica numa rua só não aparece (a seta é a troca de rua: "Fala 3

@@ -15,6 +15,10 @@
         número (não se sabe) e o "Tentar de novo" — também a resposta que veio sem a planta ou sem o estoque contado; a planta sem
         prédio nenhum; a outra empresa do galpão que não carregou, os pesos e a tabela que faltam são DITOS; a sessão que caiu; sem o
         armazenamento do navegador, segue;
+     C1 (13/12) O QUE TEM NO PRÉDIO (o dono: "Relaciona o nome e o q tem d produtos nesses lugares, qtdade, volume, etc pra nao
+        precisar sair da tela"): na quebra por prédio, o prédio com estoque abre os produtos dele — o mesmo detalhe no quadro do mapa
+        (o notebook) e na linha de baixo (o celular); de novo, o ✕, outra aba, desmarcar, o prédio que ficou vazio: fecha; não fica
+        lembrado; a ordem não fecha;
      C2 (13/12, 10b) o 2º relatório — 🔥 O QUE MAIS SAI — rodando: as abas dos relatórios (um aberto por vez; o ?r= da URL e o último
         aberto neste aparelho); o período (outro período pede de novo e os números do de antes SAEM na hora; a resposta e a falha
         atrasadas de um período já trocado não entram), a métrica, o filtro pelo toque no mapa (uma rua, um prédio; de novo, volta),
@@ -309,7 +313,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       mudarOrdem: async (valor) => { el('ordenar').ouv.change({ target: { value: valor } }); await folga(); },
       marcados: () => JSON.parse(vm.runInContext('JSON.stringify(sel)', caixa)),
       linhas: () => (el('tabela').innerHTML.match(/<tr[ >]/g) || []).length - 1,
-      primeira: () => (/<tbody><tr[^>]*><td[^>]*>(?:<a [^>]*>)?([^<]*)/.exec(el('tabela').innerHTML) || [])[1],
+      primeira: () => { const m = /<tbody><tr[^>]*><td[^>]*>(?:<(?:a|button) [^>]*>)?([^<]*)/.exec(el('tabela').innerHTML); return m ? m[1].trim() : undefined; },   /* (13/12: o prédio com estoque é um botão — o texto dele) */
       abaAcesa: () => (/data-quebra="([a-z]+)" aria-selected="true"/.exec(el('quebras').innerHTML) || [])[1],
       numeros: () => [...el('numeros').innerHTML.matchAll(/<small>([^<]*)<\/small><b>([^<]*)<\/b>/g)].map((m) => m[1] + ': ' + m[2]) };
   }
@@ -484,6 +488,52 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     t.respostas.logout = () => ({ _st: 500, ok: false });
     await t.toque({ acao: 'sair' });
     assert.deepStrictEqual([t.el('aviso').textContent, t.recarregou()], ['⚠️ Não saiu: o servidor respondeu HTTP 500', 0]); }
+
+  /* ═══ C1 — o que tem no prédio (13/12) ═══ */
+  { const t = abrir(); await folga();
+    const linhaDet = () => (t.el('tabela').innerHTML.match(/<tr class="rl-det-linha"><td colspan="7">([\s\S]*?)<\/td><\/tr>/) || [])[1];
+    const abertoNaTabela = () => (/<tr data-predio="([^"]+)" data-aberto="1">/.exec(t.el('tabela').innerHTML) || [])[1];
+    await t.toque({ quebra: 'predios' });
+    assert.deepStrictEqual([(t.el('tabela').innerHTML.match(/class="rl-ver" data-ver-predio="([^"]+)" aria-expanded="false"/g) || []).map((x) => x.split('"')[3]), t.el('eDetalhe').hidden, t.el('eDetalhe').innerHTML, linhaDet()],
+      [['A-01', 'B-01', 'D-01', 'D-03'], true, '', undefined], 'os prédios com estoque viram botão; nada aberto');
+    await t.toque({ verPredio: 'D-01' });
+    const det = t.el('eDetalhe').innerHTML;
+    assert.ok(det.startsWith('<div class="rl-det"><div class="rl-det-tit"><b>📦 D-01</b><span>2 SKUs · 13 un.') && /<b>Disco 115<\/b><small>A · Girassol<\/small><span class="rl-det-n">10 un\. · ⚖️ 10 kg · 📦 0,2 m³ · 💰 R\$ 100<\/span><span class="rl-det-onde">📍 D-01-01-01 \(10\)<\/span>/.test(det) &&
+      /<b>Lixa 80<\/b><small>B · Girassol<\/small><span class="rl-det-n">3 un\.<\/span><span class="rl-det-onde">📍 D-01-02-01 \(3\)<\/span>/.test(det), det);
+    assert.deepStrictEqual([t.el('eDetalhe').hidden, linhaDet() === det, abertoNaTabela(), t.doS('predioAberto'), /data-ver-predio="D-01" aria-expanded="true"/.test(t.el('tabela').innerHTML)], [false, true, 'D-01', 'D-01', true],
+      'o mesmo detalhe no quadro do mapa (notebook) e na linha de baixo (celular)');
+    await t.toque({ verPredio: 'D-01' });
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden, t.el('eDetalhe').innerHTML, linhaDet(), abertoNaTabela()], [null, true, '', undefined, undefined], 'de novo no mesmo: fecha');
+    await t.toque({ verPredio: 'D-03' }); await t.toque({ verPredio: 'B-01' });
+    assert.deepStrictEqual([t.doS('predioAberto'), abertoNaTabela(), /<b>📦 B-01<\/b>/.test(t.el('eDetalhe').innerHTML), /<b>Da GOOD<\/b><small>G · GOOD<\/small>/.test(linhaDet())], ['B-01', 'B-01', true, true], 'outro: troca (um aberto por vez)');
+    await t.toque({ acao: 'ver-fechar' });
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden, linhaDet()], [null, true, undefined], 'o ✕ fecha');
+    /* a ordem não fecha (o aberto vai junto com a linha dele); outra aba fecha — e voltar não reabre */
+    await t.toque({ verPredio: 'D-01' }); await t.toque({ ordem: 'unidades' });
+    assert.deepStrictEqual([t.primeira(), abertoNaTabela(), t.el('eDetalhe').hidden, /<tr data-predio="D-01" data-aberto="1">[\s\S]*?<\/tr><tr class="rl-det-linha">/.test(t.el('tabela').innerHTML)], ['B-01', 'D-01', false, true]);
+    await t.toque({ quebra: 'produtos' });
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden, /rl-det-linha|rl-ver/.test(t.el('tabela').innerHTML)], [null, true, false]);
+    await t.toque({ quebra: 'predios' });
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden], [null, true]);
+    /* desmarcar o prédio aberto fecha; o prédio que ficou sem estoque na leitura nova, também */
+    await t.toque({ verPredio: 'D-01' }); await t.toque({ predio: 'D-01' }, ['cel']);
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden, t.marcados().indexOf('D-01')], [null, true, -1]);
+    await t.toque({ predio: 'D-01' }, ['cel']); await t.toque({ quebra: 'predios' }); await t.toque({ verPredio: 'D-03' });
+    t.respostas.tudo = () => ({ ok: true, produtos: PRODUTOS.map((x) => Object.assign({}, x, { locais: x.locais.filter((l) => !/^D-03/.test(l.endereco)) })) });
+    await t.toque({ acao: 'atualizar' });
+    assert.deepStrictEqual([t.doS('predioAberto'), t.el('eDetalhe').hidden, /data-ver-predio="D-03"/.test(t.el('tabela').innerHTML)], [null, true, false], 'o D-03 ficou vazio: fecha (e deixa de ser botão)');
+    /* não fica lembrado no aparelho (é de cada olhada) */
+    await t.toque({ verPredio: 'D-01' });
+    assert.deepStrictEqual(Object.keys(JSON.parse(t.guardado.v)), ['sel', 'quebra', 'ordem']);
+    /* a marcação e o estilo: o quadro do detalhe logo depois do título do quadro de marcar (no notebook ele gruda na tela, ao lado da
+       tabela); só no notebook ele aparece e só no celular a linha de baixo; o prédio-botão do tamanho do texto */
+    assert.ok(telaHtml.includes('<div class="tit"><h2>📦 Estoque de…</h2><small>marque o que entra</small></div>\n      <div id="eDetalhe" hidden></div>\n      <div class="rl-atalhos" id="atalhos"></div>'));
+    const css = telaHtml.slice(telaHtml.indexOf('<style>'), telaHtml.indexOf('</style>')), m = css.indexOf('#eDetalhe{display:none}'), w = css.indexOf('@media (min-width:1100px){', m);
+    assert.ok(m > 0 && w > m && css.slice(w, css.indexOf('}\n', css.indexOf('.rl-tab tr.rl-det-linha{display:none}', w)) + 2).includes('#eDetalhe:not([hidden]){display:block;') && css.indexOf('.rl-tab tr.rl-det-linha{display:none}', w) > w &&
+      css.indexOf('.rl-tab tr.rl-det-linha{display:none}') === css.indexOf('.rl-tab tr.rl-det-linha{display:none}', w), 'o quadro ao lado só no notebook; a linha de baixo some só lá');
+    assert.ok(css.includes('.rl-tab button.rl-ver{margin:0;padding:0;border:0;background:none;') && /@media \(max-width:760px\)\{[\s\S]*\.rl-tab tr\.rl-det-linha td\{flex:0 0 100%;white-space:normal;/.test(css) && css.includes('.rl-det-foto{flex:none;width:34px;height:34px;') &&
+      css.includes('.rl-det-lista li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #3b4868;'), 'a foto pequena e a divisão entre um produto e outro; no celular a linha de baixo na largura toda');
+  }
 
   /* ═══ C2 — 🔥 O QUE MAIS SAI rodando (13/12, 10b) ═══ */
   const URL_S = marca.PREFIXO + '/galpao-relatorios-saidas';
@@ -1470,5 +1520,5 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     V._limpar(); }
 
   _fim = true;
-  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho) e 🚶 o caminho desenhado nela (as setas, o toque, planta | quadro); o 4º (🧊 parado e espaço): as duas leituras das saídas, o prazo, o que o mapa pinta, o filtro, a ordem, a planilha, o registro curto, as falhas e a resposta atrasada; a ligação nas três empresas, o menu, a tela de entrar e a versão');
+  console.log('ok — 📊 a tela de Relatórios do WMS: só admin (401 / 403), a tela com a empresa dela e as peças inteiras; abre no galpão todo, por rua; as teclas, o mapa, as quebras, a ordem e a planilha; lembrado no aparelho; não carregou → nenhum número e o Tentar de novo; o que faltou é dito; o 2º relatório (🔥 o que mais sai): as abas, o período, a métrica, o filtro pelo mapa, a ordem, a planilha e as falhas; o 3º (🚶 o caminho do estoquista): o período dele, quem, o lugar pelo mapa das passagens, a ordem, a planilha e as falhas; 🗺️ o mapa na planta do galpão (o 🔥 e o 📦: o toque, o tamanho, o zoom, a pinça, planta | ruas, o desenho que muda de relatório, o que falta no desenho) e 🚶 o caminho desenhado nela (as setas, o toque, planta | quadro); o que tem no prédio (o detalhe ao lado e embaixo); o 4º (🧊 parado e espaço): as duas leituras das saídas, o prazo, o que o mapa pinta, o filtro, a ordem, a planilha, o registro curto, as falhas e a resposta atrasada; a ligação nas três empresas, o menu, a tela de entrar e a versão');
 })().catch((er) => { console.error(er); process.exit(1); });

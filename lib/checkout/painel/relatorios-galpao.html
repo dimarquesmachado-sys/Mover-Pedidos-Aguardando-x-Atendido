@@ -38,6 +38,10 @@
   (13/12, 10d) 🧊 PARADO E ESPAÇO, o 4º relatório: o produto com estoque e sem saída há N dias (com o custo parado), o espalhado em 3
   posições ou mais, a cobertura (pra quantos dias o estoque dá) e as posições livres — as contas são de
   lib/checkout/painel/relatorio-parado-galpao; o mapa pinta as peças paradas ou as posições livres de cada prédio.
+  (13/12) O QUE TEM NO PRÉDIO — o dono, com o print da quebra por prédio do 📦: "Relaciona o nome e o q tem d produtos nesses lugares,
+  qtdade, volume, etc pra nao precisar sair da tela e ter q.consultar em outro lugar." Na quebra por prédio, o prédio com estoque é
+  um botão: abre os produtos dele (a foto, o nome, o SKU, as unidades, o peso, o volume, o custo e as posições) — no notebook ao lado
+  (no quadro do mapa, que gruda na tela), no celular na linha de baixo (relatorio-estoque-galpao › predioDetalhe, detalheHtml).
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -259,6 +263,23 @@
   .rl-tab tbody tr:first-child td{border-top:0}
   .rl-tab td.num{text-align:right;white-space:nowrap}
   .rl-tab td.nome{font-weight:600} .rl-tab td.sku,.rl-tab td.emp{color:var(--calmo);white-space:nowrap}
+  /* (13/12) O QUE TEM NO PRÉDIO: o prédio da tabela é um botão (do tamanho do texto, com a setinha); o detalhe abre no NOTEBOOK ao lado
+     (no quadro do mapa, que gruda na tela) e no CELULAR na linha de baixo — cada um só onde vale */
+  .rl-tab button.rl-ver{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-height:0}
+  .rl-tab button.rl-ver i{font-style:normal;font-size:11px;color:var(--girassol)} .rl-tab tr[data-aberto] td{background:rgba(242,179,61,.08)}
+  #eDetalhe{display:none}
+  .rl-det-tit{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap} .rl-det-tit span{flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--calmo)}
+  .rl-det-tit .rl-det-x{padding:2px 9px;font-size:13px}
+  .rl-det-lista{list-style:none;margin:6px 0 0;padding:0}
+  .rl-det-lista li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #3b4868;font-size:13px;line-height:1.3}
+  .rl-det-lista li>div:last-child{min-width:0;display:flex;flex-direction:column}
+  .rl-det-lista small,.rl-det-onde{color:var(--calmo);font-size:12px} .rl-det-onde{overflow-wrap:anywhere}
+  .rl-det-foto{flex:none;width:34px;height:34px;border-radius:6px;background:#22304d center/cover no-repeat}
+  .rl-tab tr.rl-det-linha td{padding:4px 8px 8px;white-space:normal;background:rgba(242,179,61,.05)}
+  @media (min-width:1100px){
+    #eDetalhe:not([hidden]){display:block;margin:2px 0 10px;padding:8px 10px;border:1px solid var(--girassol);border-radius:10px;max-height:46vh;overflow:auto}
+    .rl-tab tr.rl-det-linha{display:none}
+  }
   .rl-tab tr.vazio td{color:var(--calmo)} .rl-tab tr.vazio td.nome{font-weight:500}
   .rl-tab tbody tr:hover td{background:rgba(255,255,255,.03)}
   /* a tela estreita: a tabela vira uma linha por item, como o quadrinho da rua no 🗺️ Mapa — o nome em cima e os números embaixo, um
@@ -278,6 +299,8 @@
     .rl-tab td.sku,.rl-tab td.emp{color:var(--calmo);font-size:12px}
     .rl-tab td.cls{text-align:left} .rl-tab td.onde{flex:0 0 100%;white-space:normal;font-size:12px}
     .rl-tab tr.vazio td{color:var(--calmo)}
+    .rl-tab tr.rl-det-linha td{flex:0 0 100%;white-space:normal;padding:4px 0 2px;font-size:13px}
+    .rl-tab tr[data-aberto]{background:rgba(242,179,61,.08)} .rl-tab tr[data-aberto] td{background:none}   /* (a linha toda acesa, não cada pedaço) */
   }
   @media (max-width:600px){
     body{padding:0 10px 72px}
@@ -316,6 +339,7 @@
   <div class="rel" id="relEstoque">
     <section class="carta sel" aria-label="O que entra no relatório">
       <div class="tit"><h2>📦 Estoque de…</h2><small>marque o que entra</small></div>
+      <div id="eDetalhe" hidden></div>
       <div class="rl-atalhos" id="atalhos"></div>
       <details class="rl-mapa" id="mapaBox"><summary>🗺️ Marcar prédios soltos</summary><div class="cl-linha"><div class="rl-modo" id="modo" role="group" aria-label="Como ver o mapa"></div></div><div id="ePlanta"></div><div class="mapa" id="mapa"></div></details>
       <button type="button" class="rl-pe" id="pe" data-acao="ver" title="Fechar o mapa e ver o resultado" hidden><span id="peTexto"></span><b>ver ▸</b></button>
@@ -467,6 +491,7 @@ function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, que
 
 /* ruas: a planta; indice: o estoque contado (null = não chegou: NÃO SE SABE); sel: os prédios marcados; avisos: o que o servidor disse que faltou */
 let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
+let predioAberto = null;   /* (13/12) o prédio da tabela que está aberto (o que tem nele) — é de cada olhada: não fica lembrado */
 let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado não veio — o 🧊 não diz o que está livre: Codex #1291) */
 let avisos = [], lidoEm = null, carregando = false, linhasAgora = [], relAgora = null, quebraNaTela = 'predios';
 function todosOsPredios(){ return REL.prediosDaPlanta(ruas).map((p) => p.codigo); }
@@ -542,7 +567,11 @@ function desenhar(){
   quebraNaTela = q;
   $('quebras').innerHTML = relAgora ? REL.quebrasHtml(relAgora, q) : '';
   const ord = (quebra === q ? ordem : null) || REL.ORDEM_PADRAO[q] || null;
-  const t = relAgora && quebras.length ? REL.tabelaHtml(relAgora, q, ord, LIMITE) : null;
+  /* (13/12) o prédio aberto: só na quebra por prédio e enquanto ele está na tabela, com estoque (desmarcou, mudou de aba: fecha) */
+  if (!(relAgora && q === 'predios' && relAgora.predios.some((l) => l.codigo === predioAberto && l.unidades > 0))) predioAberto = null;
+  const det = predioAberto ? REL.detalheHtml(REL.predioDetalhe(ruas, indice, predioAberto, { casa: CASA })) : '';
+  $('eDetalhe').innerHTML = det; $('eDetalhe').hidden = !det;
+  const t = relAgora && quebras.length ? REL.tabelaHtml(relAgora, q, ord, LIMITE, { aberto: predioAberto, detalhe: det }) : null;
   linhasAgora = t ? t.linhas : [];
   $('tabela').innerHTML = t ? t.html : relAgora ? '<div class="msg">Nada marcado: toque no 🏭 Galpão todo, numa rua ou nos prédios.</div>'
     : Array.isArray(ruas) && !ruas.length ? '<div class="msg">A planta do galpão não tem prédio nenhum — eles são cadastrados em 🏷️ Endereços.</div>' : '';
@@ -582,6 +611,9 @@ document.addEventListener('click', (ev) => {
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
   if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
   if (!ruas || !sel) return;
+  /* (13/12) o prédio da tabela: abre o que tem nele (de novo, fecha); o ✕ do detalhe fecha */
+  if (d.verPredio) { predioAberto = predioAberto === d.verPredio ? null : d.verPredio; desenhar(); return; }
+  if (d.acao === 'ver-fechar') { predioAberto = null; desenhar(); return; }
   if (d.acao === 'tudo') { const todos = todosOsPredios(); marcar(sel.length === todos.length ? [] : todos); return; }
   if (d.acao === 'limpar') { marcar([]); return; }
   if (d.grupo) { const [rua, lado] = d.grupo.split(':'); marcar(M.marcarGrupo(sel, M.grupo(ruas, rua, lado))); return; }

@@ -1,0 +1,504 @@
+{
+ "origem": "13/12 — 📊 Relatórios do WMS, 📦 Estoque: o que tem no prédio (o dono: \"Relaciona o nome e o q tem d produtos nesses lugares, qtdade, volume, etc pra nao precisar sair da tela e ter q.consultar em outro lugar\")",
+ "_nota": "as peças puras (relatorio-estoque-galpao: predioDetalhe, detalheHtml, a tabela por prédio com o prédio-botão e a linha do detalhe) rodam com scripts/teste-galpao-relatorio-estoque.js; a tela rodando (abrir, trocar, fechar, o ✕, outra aba, desmarcar, o prédio que ficou vazio, o estilo), com scripts/teste-galpao-relatorios-tela.js",
+ "testes": [
+  "scripts/teste-galpao-relatorio-estoque.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o produto sem as posições dele",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "r.unidades += x.qtd; r.posicoes++; r.onde.push({ endereco: c, qtd: x.qtd });",
+   "para": "r.unidades += x.qtd; r.posicoes++;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "p3 a foto nunca vem",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "        if (x.img) r.img = x.img;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "p4 as posições de trás pra frente",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "r.onde.push({ endereco: c, qtd: x.qtd });",
+   "para": "r.onde.unshift({ endereco: c, qtd: x.qtd });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d1 sem o estoque contado vira detalhe vazio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    if (!indice || !indice.porEnd) return null;\n    var p = null, rua = '';",
+   "para": "    if (!indice) return null;\n    var p = null, rua = '';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d2 o prédio que não está na planta vira detalhe",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    if (!p) return null;\n    var ends = INV.enderecosDoPredio(p, indice)",
+   "para": "    if (!p) p = { codigo: codigo, posicoes: 0 };\n    var ends = INV.enderecosDoPredio(p, indice)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d3 o detalhe é sempre o 1º prédio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "if (x.codigo !== codigo) return false; p = x; rua = r.rua; return true;",
+   "para": "if (p) return false; p = x; rua = r.rua; return true;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d4 a área de defeito não é marcada",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    defeitoDoPredio(p, ends).forEach(function (c) { defeito[c] = 1; });\n    INV.posicoesDe",
+   "para": "    INV.posicoesDe",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d5 a posição que saiu da planta não é dita",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    ends.forEach(function (c) { if (!planta[c]) fora[c] = 1; });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d6 o produto sem carimbo de quem é sem dona da tela",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "produtos: produtosDe(indice, ends, (opc && opc.casa) || null),",
+   "para": "produtos: produtosDe(indice, ends, null),",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d7 a soma do prédio só com as posições da planta",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "soma: linha(indice, ends, {}),",
+   "para": "soma: linha(indice, INV.posicoesDe(p), {}),",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "d8 o detalhe sem a rua",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "p = x; rua = r.rua; return true;",
+   "para": "p = x; return true;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t1 o prédio sem nada diz a soma de zero",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "esc(det.produtos.length ? somaTexto(det.soma) : 'nada contado neste prédio')",
+   "para": "esc(somaTexto(det.soma))",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t2 o ✕ sem a ação de fechar",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "class=\"rl-det-x\" data-acao=\"ver-fechar\"",
+   "para": "class=\"rl-det-x\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t3 o nome do produto sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "'<div><b>' + esc(x.nome || x.sku) + '</b>",
+   "para": "'<div><b>' + (x.nome || x.sku) + '</b>",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t4 o produto sem nome some",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "esc(x.nome || x.sku)",
+   "para": "esc(x.nome)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t5 o peso que não se sabe vira \"⚖️ \"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "x.kg != null ? '⚖️ ' + INV.kgTexto(x.kg) : ''",
+   "para": "'⚖️ ' + INV.kgTexto(x.kg)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t6 o custo que não se sabe vira número",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "x.valor != null ? '💰 ' + INV.reais(x.valor) : ''",
+   "para": "'💰 ' + (INV.reais(x.valor) || 'R$ 0')",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t7 a medida que não se sabe vira \"📦 \"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "x.m3 != null ? '📦 ' + INV.m3Texto(x.m3) : ''",
+   "para": "'📦 ' + INV.m3Texto(x.m3)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t8 o que não se sabe vira um \" · \" sobrando",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "esc(medidas.filter(Boolean).join(' · '))",
+   "para": "esc(medidas.join(' · '))",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t9 a posição de defeito sem a marca",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "+ (det.defeito[o.endereco] ? ' 🛠️' : '');",
+   "para": "+ '';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t10 a posição fora da planta sem dizer",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "(det.fora[o.endereco] ? ', fora da planta' : '')",
+   "para": "''",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t11 a quantidade da posição sem o milhar",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "o.endereco + ' (' + milhar(o.qtd)",
+   "para": "o.endereco + ' (' + o.qtd",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t12 a foto sem a classe pequena",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "INV.foto(x.img, 'rl-det-foto')",
+   "para": "INV.foto(x.img)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t13 o SKU sem a empresa",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "esc(x.sku + (x.empresa_nome ? ' · ' + x.empresa_nome : ''))",
+   "para": "esc(x.sku)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "t14 sem detalhe vira um quadro vazio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "  function detalheHtml(det) {\n    if (!det) return '';\n",
+   "para": "  function detalheHtml(det) {\n    if (!det) det = { codigo: '', produtos: [], soma: {} };\n",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b1 a coluna em HTML pronto é escapada",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "'>' + (cru != null ? cru : esc(texto)) + '</td>'",
+   "para": "'>' + esc(cru != null ? cru : texto) + '</td>'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b2 o null da coluna em HTML vira \"null\"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "(cru != null ? cru : esc(texto))",
+   "para": "(cru !== undefined ? cru : esc(texto))",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b3 a linha de depois some",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "}).join('') + '</tr>' + (typeof o.depois === 'function' ? o.depois(l) : '');",
+   "para": "}).join('') + '</tr>';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b4 o prédio vazio também vira botão",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return l.unidades ? '<button type=\"button\" class=\"rl-ver\"",
+   "para": "return true ? '<button type=\"button\" class=\"rl-ver\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b5 o botão do prédio sem dizer se está aberto",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "aria-expanded=\"' + aberto + '\"",
+   "para": "aria-expanded=\"false\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b6 a seta do aberto sempre pra baixo",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "(aberto ? '▴' : '▾')",
+   "para": "'▾'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b7 o prédio aberto sem o aceso",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "+ (o.aberto === l.codigo ? ' data-aberto=\"1\"' : '');",
+   "para": ";",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b8 o detalhe embaixo de todo prédio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return l.codigo === o.aberto ? '<tr class=\"rl-det-linha\">",
+   "para": "return true ? '<tr class=\"rl-det-linha\">",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b9 o detalhe na largura de uma coluna",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "<td colspan=\"' + cols.length + '\">' + o.detalhe",
+   "para": "<td>' + o.detalhe",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b10 as outras quebras também abrem prédio",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "    var predios = quebra === 'predios';\n",
+   "para": "    var predios = true;\n",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b11 a linha do detalhe sem o detalhe",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "depois: predios && o.detalhe ? function (l) {",
+   "para": "depois: predios ? function (l) {",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "b12 o texto do prédio no botão sem a marca do defeito",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "esc(c0[2](l)) + ' <i aria-hidden=\"true\">'",
+   "para": "esc(l.codigo) + ' <i aria-hidden=\"true\">'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-estoque.js"
+   ]
+  },
+  {
+   "nome": "h1 o quadro do detalhe (notebook) não recebe o detalhe",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('eDetalhe').innerHTML = det; $('eDetalhe').hidden = !det;",
+   "para": "  $('eDetalhe').hidden = !det;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h2 o quadro do detalhe vazio aparece",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('eDetalhe').innerHTML = det; $('eDetalhe').hidden = !det;",
+   "para": "  $('eDetalhe').innerHTML = det; $('eDetalhe').hidden = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h3 a tabela não recebe o aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.tabelaHtml(relAgora, q, ord, LIMITE, { aberto: predioAberto, detalhe: det })",
+   "para": "REL.tabelaHtml(relAgora, q, ord, LIMITE, { detalhe: det })",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h4 a linha de baixo (celular) não recebe o detalhe",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.tabelaHtml(relAgora, q, ord, LIMITE, { aberto: predioAberto, detalhe: det })",
+   "para": "REL.tabelaHtml(relAgora, q, ord, LIMITE, { aberto: predioAberto })",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h5 o aberto continua em outra aba",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "relAgora && q === 'predios' && relAgora.predios.some(",
+   "para": "relAgora && relAgora.predios.some(",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h6 o prédio desmarcado (ou vazio) continua aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "relAgora.predios.some((l) => l.codigo === predioAberto && l.unidades > 0))) predioAberto = null;",
+   "para": "true)) predioAberto = null;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h7 o prédio vazio continua aberto",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "l.codigo === predioAberto && l.unidades > 0",
+   "para": "l.codigo === predioAberto",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h8 o toque no mesmo prédio não fecha",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "predioAberto = predioAberto === d.verPredio ? null : d.verPredio;",
+   "para": "predioAberto = d.verPredio;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h9 o ✕ não fecha",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (d.acao === 'ver-fechar') { predioAberto = null; desenhar(); return; }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h10 o detalhe sem a empresa da tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "REL.predioDetalhe(ruas, indice, predioAberto, { casa: CASA })",
+   "para": "REL.predioDetalhe(ruas, indice, predioAberto, {})",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11 o quadro do detalhe aparece no celular também",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  #eDetalhe{display:none}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h12 a linha de baixo aparece no notebook também",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    .rl-tab tr.rl-det-linha{display:none}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h13 o quadro do detalhe some no notebook",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    #eDetalhe:not([hidden]){display:block;",
+   "para": "    #eDetalhe:not([hidden]){",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h14 o prédio-botão com a cara de botão",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .rl-tab button.rl-ver{margin:0;padding:0;border:0;background:none;",
+   "para": "  .rl-tab button.rl-ver{",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h15 a linha de baixo do celular espremida",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    .rl-tab tr.rl-det-linha td{flex:0 0 100%;white-space:normal;",
+   "para": "    .rl-tab tr.rl-det-linha td{white-space:normal;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h16 a foto do produto do tamanho que vier",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .rl-det-foto{flex:none;width:34px;height:34px;",
+   "para": "  .rl-det-foto{flex:none;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h17 os produtos do detalhe sem divisão",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .rl-det-lista li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #3b4868;",
+   "para": "  .rl-det-lista li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h18 o quadro do detalhe embaixo do mapa (longe da tabela)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "      <div id=\"eDetalhe\" hidden></div>\n      <div class=\"rl-atalhos\" id=\"atalhos\"></div>",
+   "para": "      <div class=\"rl-atalhos\" id=\"atalhos\"></div>",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  }
+ ]
+}
