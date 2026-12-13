@@ -222,8 +222,26 @@
   {
    "nome": "g24 a série com teto: os dias mais novos do \"tudo\" de mais de um ano ficam de fora (Codex #1287)",
    "arquivo": "lib/galpao-saidas.js",
-   "de": "    for (let i = 0; i < n; i++) {\n",
-   "para": "    for (let i = 0; i < n && i < DIAS_MAX + 1; i++) {\n"
+   "de": "    else for (let i = 0; i < n; i++) {\n",
+   "para": "    else for (let i = 0; i < n && i < DIAS_MAX + 1; i++) {\n"
+  },
+  {
+   "nome": "g31 a trava de 100 anos vira teto: a data absurda corta o fim da série",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "    if (n > SERIE_MAX) for (const dia of dias) serie.push({ dia, vezes: porDia[dia].vezes, unidades: porDia[dia].unidades });\n    else for (let i = 0; i < n; i++) {\n",
+   "para": "    for (let i = 0; i < n && i < SERIE_MAX; i++) {\n"
+  },
+  {
+   "nome": "g32 a trava de 100 anos um dia antes (os 36.600 dias já saem sem os parados)",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "    if (n > SERIE_MAX) for (const dia of dias)",
+   "para": "    if (n >= SERIE_MAX) for (const dia of dias)"
+  },
+  {
+   "nome": "g33 a série da data absurda com as vezes no lugar das unidades",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "serie.push({ dia, vezes: porDia[dia].vezes, unidades: porDia[dia].unidades });",
+   "para": "serie.push({ dia, vezes: porDia[dia].vezes, unidades: porDia[dia].vezes });"
   },
   {
    "nome": "g25 o dia com saída depois do fim pedido fica fora da série",

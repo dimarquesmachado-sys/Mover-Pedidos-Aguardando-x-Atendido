@@ -128,6 +128,9 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
     assert.deepStrictEqual([G.somar([L[0]], { id: 'good' }).saidas[0].empresa_nome, 'empresa' in G.somar([L[0]], {}).saidas[0], G.somar(null, null), G.somar('x', null).saidas],
       ['good', false, { saidas: [], por_dia: {}, listas: 0, sem_lista: 0, ignoradas: 0 }, []], 'sem o nome, o id; sem dona, sem carimbo; sem linhas, nada');
 
+    /* o "tudo" (sem `de`) não corta o fim da série (Codex, 13/12/2026) */
+    { const t = G.juntar([{ saidas: [], por_dia: { '2026-12-05': { vezes: 1, unidades: 1 }, '2028-01-01': { vezes: 1, unidades: 1 } } }], null, null).por_dia;
+      assert.deepStrictEqual([t[0].dia, t[t.length - 1].dia, t.length], ['2026-12-05', '2028-01-01', 393]); }
     /* a junção: mais vezes primeiro (no empate, mais unidades; depois a posição e o produto); os dias em ordem e SEM buraco */
     const j = G.juntar([a, b, null], '2026-12-10', '2026-12-14');
     assert.deepStrictEqual(j.saidas.map((s) => [s.sku, s.endereco, s.empresa || '', s.vezes, s.unidades]),
@@ -153,6 +156,16 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
          lê como 1º de dezembro — a série começaria num dia que ninguém pediu): vale o 1º e o último dia com saída */
       assert.deepStrictEqual(['2026-00-10', '2026-11-31', '2026-02-30', '2026-12-1', '12/12/2026', 20261210].map((de) => dd(G.juntar([a], de, '2026-12-13'))), Array(6).fill('2026-12-12 2026-12-13'));
       assert.deepStrictEqual(['2026-12-32', '2027-02-30', '2026-13-01', 'amanhã'].map((ate) => dd(G.juntar([a], '2026-12-12', ate))), Array(4).fill('2026-12-12 2026-12-13'));
+      /* a DATA ABSURDA (o relógio errado gravado numa linha — a trava de 100 anos do conserto automático): a série não vira um laço de
+         milhões de dias e NÃO é cortada — sai só com os dias que têm saída (sem o zero dos parados); até 100 anos, dia por dia */
+      const dia0 = Date.parse('2026-01-01T00:00:00.000Z'), mais = (n) => new Date(dia0 + n * 86400000).toISOString().slice(0, 10), pd = (dias) => ({ saidas: [], por_dia: Object.fromEntries(dias.map((d, i) => [d, { vezes: i + 1, unidades: 10 * (i + 1) }])) });
+      const velha = G.juntar([pd(['1800-01-01', '2026-12-13'])], null, '2026-12-14');
+      /* (o tamanho primeiro, e só as pontas: comparar duas listas de dezenas de milhares de dias inteiras estoura a memória do teste) */
+      assert.deepStrictEqual([velha.por_dia.length, velha.por_dia[0], velha.por_dia[velha.por_dia.length - 1]], [2, { dia: '1800-01-01', vezes: 1, unidades: 10 }, { dia: '2026-12-13', vezes: 2, unidades: 20 }],
+        'de 1800 pra cá: os dois dias com saída, nada cortado (o dia pedido sem saída não entra)');
+      const naTrava = G.juntar([pd(['2026-01-01', mais(36599)])], null, null).por_dia, passou = G.juntar([pd(['2026-01-01', mais(36600)])], null, null).por_dia;
+      assert.deepStrictEqual([naTrava.length, naTrava[0].vezes, naTrava[1].vezes, naTrava[naTrava.length - 1], passou.length, passou[0], passou[passou.length - 1]],
+        [36600, 1, 0, { dia: mais(36599), vezes: 2, unidades: 20 }, 2, { dia: '2026-01-01', vezes: 1, unidades: 10 }, { dia: mais(36600), vezes: 2, unidades: 20 }], '36.600 dias: ainda dia por dia; um a mais: só os dias com saída');
       for (const x of [G.juntar([a], '2026-12-13', '2026-12-13'), G.juntar([a, b], '2026-12-14', '2026-12-10'), G.juntar([a, b], null, null)])
         assert.deepStrictEqual([soma(x.por_dia, 'vezes'), soma(x.por_dia, 'unidades')], [soma(x.saidas, 'vezes'), soma(x.saidas, 'unidades')], 'a soma da série é a das saídas'); }
     /* quem manda na ordem são as VEZES (o de mais unidades com menos vezes vem depois) */
