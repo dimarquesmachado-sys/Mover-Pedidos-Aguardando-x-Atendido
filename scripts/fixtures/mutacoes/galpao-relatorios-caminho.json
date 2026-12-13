@@ -314,8 +314,44 @@
   {
    "nome": "m13 o mapa é de todas as pessoas, mesmo com uma escolhida",
    "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
-   "de": "    daPessoa.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
-   "para": "    todas.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
+   "de": "    daPessoa.forEach(function (v) {\n      v.quais.forEach(",
+   "para": "    todas.forEach(function (v) {\n      v.quais.forEach(",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13b os prédios parados contam o mesmo prédio duas vezes na viagem",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "quais: Object.keys(predios), trocas:",
+   "para": "quais: (Array.isArray(paradas) ? paradas : []).filter(function (p) { return Array.isArray(p) && p[0]; }).map(function (p) { return p[0]; }), trocas:",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13c os prédios parados sem o máximo",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (noPredio[c] > maxPredio) maxPredio = noPredio[c];",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13d os prédios parados contam um por viagem do galpão (sem a pessoa)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "v.quais.forEach(function (c) { noPredio[c] = (noPredio[c] || 0) + 1;",
+   "para": "v.quais.slice(0, 1).forEach(function (c) { noPredio[c] = (noPredio[c] || 0) + 1;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13e a viagem sem a lista dos prédios dela",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "predios: p.predios, quais: p.quais, trocas:",
+   "para": "predios: p.predios, quais: [], trocas:",
    "testes": [
     "scripts/teste-galpao-relatorio-caminho.js"
    ]

@@ -183,6 +183,15 @@
   .pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}
   .pl-camada .pl-seta:focus-visible{border-color:#fff;outline:none}
   .pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}
+  /* (13/12) no 🚶, o prédio onde as viagens pararam em VERDE (o laranja é das setas), do mais fraco ao mais forte */
+  .pl-camada.caminho .pl.q1{background:rgba(61,196,160,.2)} .pl-camada.caminho .pl.q2{background:rgba(61,196,160,.32)} .pl-camada.caminho .pl.q3{background:rgba(61,196,160,.46);color:var(--texto)}
+  .pl-camada.caminho .pl.q4{background:rgba(61,196,160,.62);color:var(--texto)} .pl-camada.caminho .pl.q5{background:rgba(61,196,160,.8);color:#0b1020}
+  .pl-novos.caminho button.q1{background:rgba(61,196,160,.2)} .pl-novos.caminho button.q2{background:rgba(61,196,160,.32)} .pl-novos.caminho button.q3{background:rgba(61,196,160,.46);color:var(--texto)}
+  .pl-novos.caminho button.q4{background:rgba(61,196,160,.62);color:var(--texto)} .pl-novos.caminho button.q5{background:rgba(61,196,160,.8);color:#0b1020}
+  /* (Codex #1293) o prédio da rua escolhida onde as viagens pararam fica verde E ganha o aro amarelo da escolha (o verde não esconde
+     a escolha; o que ninguém parou fica com o fundo amarelo de antes) */
+  .pl-camada.caminho .pl[aria-pressed="true"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 calc(1.5px / var(--k)) var(--girassol)}
+  .pl-novos.caminho button[aria-pressed="true"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 1.5px var(--girassol)}
   @media (hover:hover){ .pl-camada .pl-seta:hover{border-color:#fff} }
   .cl-legenda #cLegendaTexto{white-space:normal;flex:1 1 100%}   /* (a legenda do desenho é uma frase: quebra a linha, não vaza a tela) */
   .pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}

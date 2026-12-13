@@ -694,6 +694,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     No notebook o detalhe abre AO LADO (no quadro do mapa, que gruda na tela); no celular, na linha de baixo do prédio. De novo, o ✕,
     outra aba, desmarcar o prédio ou ele ficar vazio: fecha; não fica lembrado. (relatorio-estoque-galpao › predioDetalhe,
     detalheHtml; relatorios-galpao.)
+  - ✅ (13/12) **o 🚶 mostra quem não troca de rua** — o dono, com os prints do Lucas e do Adriano: "Pq no lucas nao tem mostrando o
+    caminho?" / "Fala 3 viagens mas só mostra 1 caminho". A seta é a TROCA de rua: a viagem que fica numa rua só não tinha nada no
+    desenho. Agora o prédio onde as viagens pararam fica VERDE (mais forte = mais viagens pararam ali; o laranja continua das setas),
+    o título dele diz quantas, e a legenda diz "nenhuma troca de rua neste período" e o que é o verde. O desenho é o da pessoa
+    escolhida (o lugar escolhido não mexe nele). (relatorio-caminho-galpao › noPredio, pintaPlanta, legendaPlanta.)
     Anotado: o 📦 Estoque tem o mesmo ponto do livre sem o estoque da outra empresa (o "N livres" do número de posições) — PR dele.
     Anotado (os pedidos do dono de 13/12, cada um no seu PR): escolher a empresa nos relatórios ("deixa eu escolher girassol, good
     uma d cada vez ou ver ambas"); no 🚶 na planta, a viagem que fica numa rua só não aparece (a seta é a troca de rua: "Fala 3
