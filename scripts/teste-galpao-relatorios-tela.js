@@ -1198,7 +1198,12 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       for (const quem of ['.pl-camada.caminho .pl', '.pl-novos.caminho button']) {
         const tons = [1, 2, 3, 4, 5].map((q) => Number((new RegExp(quem.replace(/\./g, '\\.') + '\\.q' + q + '\\{background:rgba\\(61,196,160,(\\.\\d+)\\)').exec(css) || [])[1]));
         assert.ok(tons.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tons[k - 1])), quem + ': ' + tons);
-      } }
+      }
+      /* (Codex #1293) a rua escolhida continua se vendo nos prédios verdes: o aro amarelo vem DEPOIS dos tons e pesa mais que eles (o
+         :not(.q0) — o prédio sem parada fica com o fundo amarelo de antes) */
+      const aro = css.indexOf('.pl-camada.caminho .pl[aria-pressed="true"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 calc(1.5px / var(--k)) var(--girassol)}');
+      assert.ok(aro > css.indexOf('.pl-camada.caminho .pl.q5{') && aro > css.indexOf('.pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4)') &&
+        css.includes('.pl-novos.caminho button[aria-pressed="true"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 1.5px var(--girassol)}'), 'o aro da escolha nos prédios verdes'); }
     t = abrir({ mapa: null, busca: '?r=caminho', caminho: () => ({ ok: true, dias: 30, pausa_min: 30, ignoradas: 0, viagens: [VIAGENS_30[1], { quem: 'Ana', lista: 'L7', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:05:00.000Z', bipes: 2, unidades: 2, paradas: [['A-01', 1, 1], ['ZZ-01', 1, 1]] }] }) }); await folga();
     assert.deepStrictEqual([nPl(t, /<g class="q\d/g), t.el('cLegendaTexto').textContent], [1, 'a seta vai de uma rua pra outra · 1 passagem de rua que não está no desenho: só no quadro e na tabela · o prédio verde é onde pararam (mais forte, mais viagens)'], 'A → ZZ não dá pra desenhar: dito');
   }

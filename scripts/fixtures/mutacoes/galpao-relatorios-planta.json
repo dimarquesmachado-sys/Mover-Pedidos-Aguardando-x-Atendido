@@ -1968,6 +1968,24 @@
    ]
   },
   {
+   "nome": "hc18 a rua escolhida some nos prédios verdes (Codex #1293)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-camada.caminho .pl[aria-pressed=\"true\"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 calc(1.5px / var(--k)) var(--girassol)}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "hc19 a escolha na fila dos prédios verdes some",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .pl-novos.caminho button[aria-pressed=\"true\"]:not(.q0){border-color:var(--girassol);box-shadow:inset 0 0 0 1.5px var(--girassol)}",
+   "para": "  .pl-novos.caminho button[aria-pressed=\"true\"]:not(.q0){}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
    "nome": "hc17 os prédios da fila em laranja no 🚶",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "  .pl-novos.caminho button.q4{background:rgba(61,196,160,.62);color:var(--texto)} .pl-novos.caminho button.q5{background:rgba(61,196,160,.8);color:#0b1020}\n",
