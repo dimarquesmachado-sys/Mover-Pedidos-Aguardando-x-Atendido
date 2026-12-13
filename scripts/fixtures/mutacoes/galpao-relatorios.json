@@ -362,7 +362,7 @@
   {
    "nome": "e26 o texto começa pelo Z",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "return { coluna: coluna, sentido: COL_TEXTO[c[3]] ? 'asc' : 'desc' };",
+   "de": "return { coluna: coluna, sentido: ehTexto(c) ? 'asc' : 'desc' };",
    "para": "return { coluna: coluna, sentido: 'desc' };"
   },
   {
@@ -497,7 +497,7 @@
   {
    "nome": "r6 outro caminho parecido é com ela",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "    if (p !== TELA && p !== SAIDAS) return false;",
+   "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;",
    "para": "    if (String(p).indexOf(TELA) !== 0) return false;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"

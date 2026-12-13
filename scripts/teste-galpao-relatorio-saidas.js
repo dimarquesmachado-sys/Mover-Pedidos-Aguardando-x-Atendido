@@ -293,8 +293,8 @@ assert.deepStrictEqual([R.abcTexto(r), R.abcTexto(R.montar(ruas, RESP, { casa: C
   ['Classe A: 2 produtos fazem 85% das saídas · B: 2 · C: 1', 'Classe A: 2 produtos fazem 94% das unidades · B: 1 · C: 2', 'Classe A: 1 produto faz 92% das saídas · B: 1 · C: 0', '', '']);
 assert.deepStrictEqual([R.resumoCurtoHtml(r), R.resumoCurtoHtml(R.montar(ruas, RESP, { casa: CASA, filtro: { predio: 'D-01' } })), R.resumoCurtoHtml(R.montar(ruas, { saidas: [S('P', 'D-01-01-01', 1, 5, '')] }, {})), R.resumoCurtoHtml(null)],
   ['<span>o galpão todo</span><span>20 saídas</span><span>673 un.</span>', '<span>prédio D-01</span><span>11 saídas</span><span>160 un.</span>', '<span>o galpão todo</span><span>1 saída</span><span>5 un.</span>', ''], 'o pé da tela estreita: de onde, as saídas e as unidades');
-assert.strictEqual(R.relatoriosHtml('saidas'), '<button type="button" role="tab" data-rel="estoque" aria-selected="false">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="true">🔥 O que mais sai</button>');
-assert.deepStrictEqual([R.RELATORIOS.map((x) => x[0]), (R.relatoriosHtml('outro').match(/aria-selected="true"/g) || []).length], [['estoque', 'saidas'], 0]);
+assert.strictEqual(R.relatoriosHtml('saidas'), '<button type="button" role="tab" data-rel="estoque" aria-selected="false">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="true">🔥 O que mais sai</button><button type="button" role="tab" data-rel="caminho" aria-selected="false">🚶 O caminho</button>');
+assert.deepStrictEqual([R.RELATORIOS.map((x) => x[0]), (R.relatoriosHtml('outro').match(/aria-selected="true"/g) || []).length], [['estoque', 'saidas', 'caminho'], 0]);
 /* as quebras e a tabela */
 assert.strictEqual(R.quebrasHtml(r, 'posicoes'), '<span class="rl-por" aria-hidden="true">por</span><button type="button" role="tab" data-quebra="produtos" aria-selected="false" aria-label="Por produto">Produto <small>5</small></button>' +
   '<button type="button" role="tab" data-quebra="posicoes" aria-selected="true" aria-label="Por posição">Posição <small>6</small></button><button type="button" role="tab" data-quebra="predios" aria-selected="false" aria-label="Por prédio">Prédio <small>4</small></button>' +
@@ -305,23 +305,23 @@ assert.deepStrictEqual([R.quebrasHtml(null, 'produtos'), R.quebrasDe(null)], [''
   assert.strictEqual(tb.html, '<table class="rl-tab" data-quebra="produtos"><thead><tr><th class="nome"><button type="button" data-ordem="nome">Produto</button></th><th class="sku"><button type="button" data-ordem="sku">SKU</button></th>' +
     '<th class="emp"><button type="button" data-ordem="empresa_nome">Empresa</button></th><th class="cls"><button type="button" data-ordem="classe">Classe</button></th><th class="num"><button type="button" data-ordem="vezes">Saídas</button></th>' +
     '<th class="num"><button type="button" data-ordem="unidades">Unidades</button></th><th class="num"><button type="button" data-ordem="parte">%</button></th><th class="onde"><button type="button" data-ordem="posicoes">De onde</button></th>' +
-    '<th class="num"><button type="button" data-ordem="ultima">Última</button></th></tr></thead><tbody>' +
+    '<th class="num qd"><button type="button" data-ordem="ultima">Última</button></th></tr></thead><tbody>' +
     '<tr data-classe="A"><td class="nome" data-l="Produto">Nome KJ-1</td><td class="sku" data-l="SKU" data-p="SKU " data-u="">KJ-1</td><td class="emp" data-l="Empresa">Girassol</td><td class="cls" data-l="Classe" data-p="classe " data-u="">A</td>' +
     '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">12</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">130</td><td class="num" data-l="%" data-p="" data-u=" do total">60%</td>' +
-    '<td class="onde" data-l="De onde" data-p="📍 " data-u="">D-01-01-01 (10×), D-03-01-01 (2×)</td><td class="num" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>' +
+    '<td class="onde" data-l="De onde" data-p="📍 " data-u="">D-01-01-01 (10×), D-03-01-01 (2×)</td><td class="num qd" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>' +
     '<tr data-classe="A"><td class="nome" data-l="Produto">Nome GD-9</td><td class="sku" data-l="SKU" data-p="SKU " data-u="">GD-9</td><td class="emp" data-l="Empresa">GOOD</td><td class="cls" data-l="Classe" data-p="classe " data-u="">A</td>' +
     '<td class="num" data-l="Saídas" data-p="" data-u=" saídas">5</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">500</td><td class="num" data-l="%" data-p="" data-u=" do total">25%</td>' +
-    '<td class="onde" data-l="De onde" data-p="📍 " data-u="">A-01-01-01 (5×)</td><td class="num" data-l="Última" data-p="última " data-u="">12/12 09:00</td></tr></tbody></table>');
+    '<td class="onde" data-l="De onde" data-p="📍 " data-u="">A-01-01-01 (5×)</td><td class="num qd" data-l="Última" data-p="última " data-u="">12/12 09:00</td></tr></tbody></table>');
   /* o produto de muitas posições: as duas de mais saída e "e mais N"; o nome que falta vira o SKU; a saída no singular */
   const muitas = R.montar(ruas, { saidas: [S('M', 'D-01-01-01', 5, 5, ''), S('M', 'D-03-01-01', 9, 9, ''), S('M', 'A-01-01-01', 1, 1, ''), S('M', 'B-02-01-01', 2, 2, ''), { sku: 'SEM', endereco: 'B-02-01-01', vezes: 1, unidades: 3 }] }, {});
   tb = R.tabelaHtml(muitas, 'produtos', null, 0);
-  assert.ok(tb.html.includes('data-u="">D-03-01-01 (9×), D-01-01-01 (5×) e mais 2</td>') && tb.html.includes('<td class="nome" data-l="Produto">SEM</td>') && tb.html.includes('data-u=" saída">1</td>') && tb.html.includes('<td class="num sem" data-l="Última" data-p="última " data-u=""></td>') &&
+  assert.ok(tb.html.includes('data-u="">D-03-01-01 (9×), D-01-01-01 (5×) e mais 2</td>') && tb.html.includes('<td class="nome" data-l="Produto">SEM</td>') && tb.html.includes('data-u=" saída">1</td>') && tb.html.includes('<td class="num qd sem" data-l="Última" data-p="última " data-u=""></td>') &&
     tb.html.includes('<td class="emp sem" data-l="Empresa"></td>'), 'e mais N; o nome que falta; o singular; o que não tem (a data, a empresa) marcado pra tela estreita esconder');
   /* as outras quebras */
   tb = R.tabelaHtml(r, 'predios', null, 0);
   assert.ok(tb.html.startsWith('<table class="rl-tab" data-quebra="predios"><thead><tr><th class="nome"><button type="button" data-ordem="codigo">Prédio</button></th><th class="num"><button type="button" data-ordem="vezes">Saídas</button></th>') &&
     tb.html.includes('<tr><td class="nome" data-l="Prédio">D-01</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">11</td><td class="num" data-l="Unidades" data-p="" data-u=" un.">160</td><td class="num" data-l="%" data-p="" data-u=" do total">55%</td>' +
-      '<td class="num" data-l="Posições" data-p="" data-u=" posições">2</td><td class="num" data-l="Produtos" data-p="" data-u=" produtos">2</td><td class="num" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>') &&
+      '<td class="num" data-l="Posições" data-p="" data-u=" posições">2</td><td class="num" data-l="Produtos" data-p="" data-u=" produtos">2</td><td class="num qd" data-l="Última" data-p="última " data-u="">13/12 09:00</td></tr>') &&
     tb.html.includes('<td class="nome" data-l="Prédio">ZZ-99 (fora da planta)</td>') && tb.html.includes('data-u=" posição">1</td><td class="num" data-l="Produtos" data-p="" data-u=" produto">1</td>'), tb.html.slice(0, 400));
   tb = R.tabelaHtml(r, 'posicoes', null, 0);
   assert.ok(tb.html.includes('<tr><td class="nome" data-l="Posição">D-01-01-01</td><td class="num" data-l="Saídas" data-p="" data-u=" saídas">10</td>') && tb.html.includes('<td class="nome" data-l="Posição">ZZ-99-01-01 (fora da planta)</td>') && tb.linhas.length === 6);

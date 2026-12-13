@@ -1,0 +1,1386 @@
+{
+ "origem": "13/12 — 📊 Relatórios do WMS, 10c: o caminho do estoquista (o dono: \"caminho q o estoquista mais percorre … pense td q da pra bolar e entregar de relatorio e dados e apresentar nessa tela de relatórios\")",
+ "_nota": "o lado do servidor (as viagens, a rota e a ligação) roda com scripts/teste-galpao-caminho.js; as peças puras da tela (lib/checkout/painel/relatorio-caminho-galpao e a coluna de data da tabela geral), com scripts/teste-galpao-relatorio-caminho.js; a tela rodando (a aba, o período, quem, o lugar, a ordem, a planilha, as falhas), com scripts/teste-galpao-relatorios-tela.js",
+ "testes": [
+  "scripts/teste-galpao-caminho.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 qualquer lançamento vira bipe (o mover entra no caminho)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (!l || l.tipo !== 'separacao') continue;",
+   "para": "if (!l) continue;"
+  },
+  {
+   "nome": "c2 a linha que não entra no caminho some calada (não é contada)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (!m || !isFinite(t) || !qtd) { ignoradas++; continue; }",
+   "para": "if (!m || !isFinite(t) || !qtd) { continue; }"
+  },
+  {
+   "nome": "c3 a linha sem quantidade que se saiba entra",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (!m || !isFinite(t) || !qtd) {",
+   "para": "if (!m || !isFinite(t)) {"
+  },
+  {
+   "nome": "c4 a pausa não fecha a viagem (o bipe de uma hora depois é a mesma)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (!v || b.t - v.ultimo > PAUSA_MIN * 60000) {",
+   "para": "if (!v) {"
+  },
+  {
+   "nome": "c5 os 30 minutos em ponto já são outra viagem",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (!v || b.t - v.ultimo > PAUSA_MIN * 60000) {",
+   "para": "if (!v || b.t - v.ultimo >= PAUSA_MIN * 60000) {"
+  },
+  {
+   "nome": "c6 a pausa de 3 minutos (quase todo bipe vira uma viagem)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "const PAUSA_MIN = 30;",
+   "para": "const PAUSA_MIN = 3;"
+  },
+  {
+   "nome": "c7 a pessoa não separa as viagens (duas pessoas na mesma lista viram uma)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "const k = b.quem + '\\u0000' + b.lista;",
+   "para": "const k = b.lista;"
+  },
+  {
+   "nome": "c8 a lista não separa as viagens (duas listas da pessoa viram uma)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "const k = b.quem + '\\u0000' + b.lista;",
+   "para": "const k = b.quem;"
+  },
+  {
+   "nome": "c9 os bipes na ordem do arquivo, não da hora",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "  bipes.sort((a, b) => a.t - b.t || a.ordem - b.ordem);\n",
+   "para": ""
+  },
+  {
+   "nome": "c10 na mesma hora, a ordem em que vieram ao contrário",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "bipes.sort((a, b) => a.t - b.t || a.ordem - b.ordem);",
+   "para": "bipes.sort((a, b) => a.t - b.t || b.ordem - a.ordem);"
+  },
+  {
+   "nome": "c11 cada bipe é uma parada (o mesmo prédio repetido)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "if (ult && ult[0] === b.predio) { ult[1]++; ult[2] += b.qtd; } else g.paradas.push([b.predio, 1, b.qtd]);",
+   "para": "g.paradas.push([b.predio, 1, b.qtd]);"
+  },
+  {
+   "nome": "c12 a parada conta as unidades como bipes",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "{ ult[1]++; ult[2] += b.qtd; }",
+   "para": "{ ult[1]++; ult[2] += 1; }"
+  },
+  {
+   "nome": "c13 a viagem sem a empresa do histórico (a da vizinha parece daqui)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "const dona = p.dona && p.dona.id ? { empresa: String(p.dona.id), empresa_nome: String(p.dona.nome || p.dona.id) } : null;",
+   "para": "const dona = null;"
+  },
+  {
+   "nome": "c14 a empresa sem nome fica sem nome (em vez do id)",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "empresa_nome: String(p.dona.nome || p.dona.id) }",
+   "para": "empresa_nome: String(p.dona.nome || '') }"
+  },
+  {
+   "nome": "c15 o fim da viagem fica no 1º bipe",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "v.ultimo = b.t; g.fim = b.quando; g.bipes++; g.unidades += b.qtd;",
+   "para": "v.ultimo = b.t; g.bipes++; g.unidades += b.qtd;"
+  },
+  {
+   "nome": "c16 a pausa conta do 1º bipe, não do último",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "v.ultimo = b.t; g.fim = b.quando;",
+   "para": "g.fim = b.quando;"
+  },
+  {
+   "nome": "c17 as unidades da viagem contam os bipes",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "g.bipes++; g.unidades += b.qtd;",
+   "para": "g.bipes++; g.unidades += 1;"
+  },
+  {
+   "nome": "c18 o nome com espaço em volta vira outra pessoa",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "quem: String(l.quem == null ? '' : l.quem).trim(),",
+   "para": "quem: String(l.quem == null ? '' : l.quem),"
+  },
+  {
+   "nome": "c19 a posição escrita em minúsculas fica fora do caminho",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "c.endereco.trim().toUpperCase() : '');",
+   "para": "c.endereco.trim() : '');"
+  },
+  {
+   "nome": "c20 o bipe sem lista vira a lista \"undefined\"",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "lista: l.lista ? String(l.lista) : '',",
+   "para": "lista: String(l.lista),"
+  },
+  {
+   "nome": "c21 a pessoa sem nome vira \"null\"",
+   "arquivo": "lib/galpao-caminho.js",
+   "de": "quem: String(l.quem == null ? '' : l.quem).trim(),",
+   "para": "quem: String(l.quem).trim(),"
+  },
+  {
+   "nome": "r1 a rota do caminho responde sem sessão",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    const sess",
+   "para": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    if (p === CAMINHO) return caminho(res, urlObj);\n    const sess"
+  },
+  {
+   "nome": "r2 o estoquista vê o caminho dos outros (admin é qualquer coisa que não seja false)",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "if (souAdmin(quem) !== true) {",
+   "para": "if (souAdmin(quem) === false) {"
+  },
+  {
+   "nome": "r3 o caminho aceita POST",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "if (method !== 'GET') {",
+   "para": "if (method === 'DELETE') {"
+  },
+  {
+   "nome": "r4 o caminho sem as viagens da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "C.viagens(s.partes), s.vizinha",
+   "para": "C.viagens(s.partes.slice(0, 1)), s.vizinha"
+  },
+  {
+   "nome": "r5 a pausa não vai na resposta",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "Object.assign(s.cabeca, { pausa_min: C.PAUSA_MIN }, C.viagens",
+   "para": "Object.assign(s.cabeca, {}, C.viagens"
+  },
+  {
+   "nome": "r6 a rota do caminho responde as saídas",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "if (p === CAMINHO) return caminho(res, urlObj);",
+   "para": "if (p === CAMINHO) return saidas(res, urlObj);"
+  },
+  {
+   "nome": "r7 outro caminho parecido é com ela",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;",
+   "para": "p !== TELA && p !== SAIDAS && String(p).indexOf(CAMINHO) !== 0) return false;"
+  },
+  {
+   "nome": "r8 a vizinha que não carregou fica calada no caminho",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "C.viagens(s.partes), s.vizinha ? { vizinha: s.vizinha } : {}));",
+   "para": "C.viagens(s.partes), {}));"
+  },
+  {
+   "nome": "r9 o histórico daqui que não leu vira \"nenhuma viagem\"",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "    if (!meu.ok) { json(res, 500, { ok: false, erro: meu.erro }); return null; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r10 a viagem da vizinha sem o nome dela (parece daqui)",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "partes.push({ linhas: dela.linhas, dona: info });",
+   "para": "partes.push({ linhas: dela.linhas, dona: null });"
+  },
+  {
+   "nome": "r11 a leitura cortada diz que está completa",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "const completo = !cortou || Boolean(desde && lidoDesde && desde >= lidoDesde);",
+   "para": "const completo = true;"
+  },
+  {
+   "nome": "r12 o período pedido não chega no histórico",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "const pedido = { tipos: ['separacao'], desde };",
+   "para": "const pedido = { tipos: ['separacao'], desde: null };"
+  },
+  {
+   "nome": "m1 os bipes seguidos na mesma rua são duas visitas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "      if (ult && ult.rua === rua) { ult.bipes += b; ult.unidades += u; return; }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m2 a volta não é contada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "      if (vistas[rua]) voltas++;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m3 toda visita depois da 1ª é marcada como volta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "volta: !!vistas[rua] });",
+   "para": "volta: visitas.length > 0 });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m4 a rua já vista é esquecida (a volta nunca acontece)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "      vistas[rua] = 1;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m5 o prédio visitado de novo conta duas vezes",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (!predios[p[0]]) { predios[p[0]] = 1; nPredios++; }",
+   "para": "nPredios++;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m6 as trocas contam as visitas (uma a mais)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "trocas: Math.max(0, visitas.length - 1)",
+   "para": "trocas: visitas.length",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m7 a viagem sem parada nenhuma entra na conta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return v && Array.isArray(v.paradas) && v.paradas.length; })",
+   "para": "return v && Array.isArray(v.paradas); })",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m8 o tempo da viagem com a hora ao contrário fica negativo",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "isFinite(ti) && isFinite(tf) && tf >= ti ? Math.round((tf - ti) / 60000) : 0",
+   "para": "isFinite(ti) && isFinite(tf) ? Math.round((tf - ti) / 60000) : 0",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m9 a pessoa sem nome aparece sem nome na linha",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "nome: quem || SEM_NOME, lista:",
+   "para": "nome: quem, lista:",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m10 a viagem daqui sem a empresa da casa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "dona = EST.donaDe(v, casa),",
+   "para": "dona = EST.donaDe(v, null),",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m11 a pessoa que não existe no período filtra (ninguém)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var quem = typeof o.quem === 'string' && porNome['=' + o.quem] ? o.quem : null;",
+   "para": "var quem = typeof o.quem === 'string' ? o.quem : null;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m12 a pessoa sem nome vira \"todas\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var quem = typeof o.quem === 'string' && porNome['=' + o.quem] ? o.quem : null;",
+   "para": "var quem = o.quem && porNome['=' + o.quem] ? o.quem : null;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m13 o mapa é de todas as pessoas, mesmo com uma escolhida",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    daPessoa.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
+   "para": "    todas.forEach(function (v) {\n      v.visitas.forEach(function (x, i) {\n        if (!naPlanta[x.rua]) extras[x.rua] = 1;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m14 a rua que não está na planta some do mapa e da nota",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "        if (!naPlanta[x.rua]) extras[x.rua] = 1;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m15 o mapa conta a 1ª visita como passagem (de ninguém)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "        if (!i) return;\n        var k = chavePassagem(v.visitas[i - 1].rua, x.rua);\n        matriz[k]",
+   "para": "        var k = chavePassagem((v.visitas[i - 1] || x).rua, x.rua);\n        matriz[k]",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m16 o maior do mapa não acompanha (o tom fica errado)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "        if (matriz[k] > max) max = matriz[k];\n",
+   "para": "        max = 1;\n",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m17 o lugar: a passagem ao contrário também vale",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return i > 0 && chavePassagem(v.visitas[i - 1].rua, x.rua) === k; });",
+   "para": "return i > 0 && (chavePassagem(v.visitas[i - 1].rua, x.rua) === k || chavePassagem(x.rua, v.visitas[i - 1].rua) === k); });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m18 o lugar: a rua não filtra (todas as viagens)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "v.visitas.some(function (x) { return x.rua === onde.rua; }); });",
+   "para": "true; });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m19 o lugar: a rua manda sobre a passagem",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var onde = o.onde && typeof o.onde.passagem === 'string' && /^[^>]+>[^>]+$/.test(o.onde.passagem) ? { passagem: o.onde.passagem } : o.onde && o.onde.rua ? { rua: String(o.onde.rua) } : null;",
+   "para": "var onde = o.onde && o.onde.rua ? { rua: String(o.onde.rua) } : o.onde && typeof o.onde.passagem === 'string' && /^[^>]+>[^>]+$/.test(o.onde.passagem) ? { passagem: o.onde.passagem } : null;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m20 a passagem mal escrita (\"A>B>C\") vale como lugar",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "/^[^>]+>[^>]+$/.test(o.onde.passagem)",
+   "para": "o.onde.passagem.indexOf('>') > 0",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m21 a viagem que voltou não é contada como \"com volta\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "      if (v.voltas) total.comVolta++;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m22 a viagem sem lista não é contada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "      if (!v.lista) total.semLista++;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m23 a rua visitada duas vezes na viagem conta duas viagens",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (!jaNaViagem[x.rua]) { jaNaViagem[x.rua] = 1; r.viagens++; }",
+   "para": "r.viagens++;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m24 onde a viagem começa não é contado",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "        if (!i) r.comeca++;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m25 onde a viagem termina é onde ela começa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (i === v.visitas.length - 1) r.termina++;",
+   "para": "if (!i) r.termina++;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m26 a mesma passagem duas vezes na viagem conta duas viagens",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (!passou[k]) { passou[k] = 1; p.viagens++; }",
+   "para": "p.viagens++;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m27 a passagem de volta não é marcada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "        if (x.volta) p.volta++;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m28 a parte da passagem sobre as viagens (não sobre as passagens)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "p.parte = nPassagens ? p.vezes / nPassagens : 0;",
+   "para": "p.parte = total.viagens ? p.vezes / total.viagens : 0;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m29 a parte do caminho sobre as passagens (não sobre as viagens)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "c.parte = total.viagens ? c.viagens / total.viagens : 0;",
+   "para": "c.parte = nPassagens ? c.viagens / nPassagens : 0;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m30 as ruas da pessoa contam as visitas (a mesma rua várias vezes)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "v.visitas.forEach(function (x) { if (!g._r[x.rua]) { g._r[x.rua] = 1; g.ruas++; } });",
+   "para": "v.visitas.forEach(function () { g.ruas++; });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m31 o rascunho fica na linha da pessoa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    lg.forEach(function (g) { delete g._r; });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m32 a última da pessoa é a 1ª viagem que veio",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (v.fim > g.ultima) g.ultima = v.fim;",
+   "para": "if (!g.ultima) g.ultima = v.fim;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m33 as pessoas contadas no total errado (sempre zero)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    total.pessoas = lg.length;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m34 os bipes do caminho não somam",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "c.viagens++; c.bipes += v.bipes; c.unidades += v.unidades;",
+   "para": "c.viagens++; c.unidades += v.unidades;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m35 as passagens na ordem em que vieram",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    lp.sort(function (a, b) { return b.vezes - a.vezes || b.viagens - a.viagens || pelaPlanta(a.de, b.de) || pelaPlanta(a.para, b.para); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m36 as passagens empatadas fora da ordem da planta",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "b.viagens - a.viagens || pelaPlanta(a.de, b.de) || pelaPlanta(a.para, b.para); });",
+   "para": "b.viagens - a.viagens || pelaPlanta(b.de, a.de) || pelaPlanta(b.para, a.para); });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m37 os caminhos na ordem em que vieram",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    lc.sort(function (a, b) { return b.viagens - a.viagens || b.bipes - a.bipes || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m38 as ruas na ordem em que vieram",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    lr.sort(function (a, b) { return b.visitas - a.visitas || b.bipes - a.bipes || pelaPlanta(a.rua, b.rua); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m39 as pessoas na ordem em que vieram (na tabela)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    lg.sort(function (a, b) { return b.viagens - a.viagens || b.bipes - a.bipes || a.nome.localeCompare(b.nome, 'pt', { numeric: true }); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m40 as pessoas na ordem em que vieram (nas teclas)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    pessoasDoPeriodo.sort(function (a, b) { return b.viagens - a.viagens || a.nome.localeCompare(b.nome, 'pt', { numeric: true }); });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m41 as viagens na ordem em que vieram (a mais velha primeiro)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var lv = dentro.slice().sort(function (a, b) { return (a.inicio < b.inicio ? 1 : a.inicio > b.inicio ? -1 : 0) || a.n - b.n; });",
+   "para": "var lv = dentro.slice();",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m42 a rua fora da planta antes das da planta (no mapa)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    ordemRuas = ordemRuas.concat(foraDaPlanta);\n",
+   "para": "    ordemRuas = foraDaPlanta.concat(ordemRuas);\n",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m43 o tempo \"1 h 5\" (sem o zero)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "String(m % 60).padStart(2, '0');",
+   "para": "String(m % 60);",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m44 menos de um minuto vira \"0 min\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (m < 1) return 'menos de 1 min';\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m45 a hora do fim com o dia, mesmo sendo o mesmo dia",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "(da === db ? b.slice(b.lastIndexOf(' ') + 1) : b);",
+   "para": "b;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m46 começo e fim iguais ditos duas vezes",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "    if (!b || b === a) return a;\n",
+   "para": "    if (!b) return a;\n",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m47 o período sem dizer de que dia a que dia",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var faixa = de && ate ? ' (' + (de === ate ? SAI.diaRotulo(de, false) : SAI.diaRotulo(de, ano) + ' a ' + SAI.diaRotulo(ate, ano)) + ')' : '';",
+   "para": "var faixa = '';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m48 \"hoje\" vira \"os últimos 1 dias\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "(resp.dias === 1 ? 'hoje' : resp.dias ? 'os últimos '",
+   "para": "(resp.dias ? 'os últimos '",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m49 o período que pega dois anos sem o ano",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "ano = !!de && !!ate && de.slice(0, 4) !== ate.slice(0, 4);",
+   "para": "ano = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m50 o filtro sem dizer a pessoa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "[f.quem === null || f.quem === undefined ? '' : (f.quem || SEM_NOME), ondeTexto(f.onde)]",
+   "para": "['', ondeTexto(f.onde)]",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m51 a pessoa sem nome some do nome do filtro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "(f.quem || SEM_NOME), ondeTexto",
+   "para": "f.quem, ondeTexto",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m52 a passagem do filtro sem dizer pra onde",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "return 'Rua ' + p[0] + SETA + 'Rua ' + p[1]; }",
+   "para": "return 'Rua ' + p[0]; }",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m53 a explicação com a pausa fixa (não a da resposta)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var min = resp && Number(resp.pausa_min) > 0 ? Number(resp.pausa_min) : null;",
+   "para": "var min = 30;",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m54 as teclas de quem com uma pessoa só no período",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (!rel || rel.pessoasDoPeriodo.length < 2) return '';",
+   "para": "if (!rel) return '';",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m55 a tecla da pessoa sem escapar o nome no valor",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "data-pessoa=\"' + esc('p:' + p.quem) + '\"",
+   "para": "data-pessoa=\"p:' + p.quem + '\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m56 o nome na tecla sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "'\">' + esc(p.nome) + ' <small>'",
+   "para": "'\">' + p.nome + ' <small>'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m57 a pessoa escolhida não fica apertada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "aria-pressed=\"' + (q === p.quem) + '\" title=",
+   "para": "aria-pressed=\"false\" title=",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m58 \"todos\" sempre apertado",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "data-pessoa=\"todos\" aria-pressed=\"' + (q === null) + '\">todos",
+   "para": "data-pessoa=\"todos\" aria-pressed=\"true\">todos",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m59 a rua com ela mesma vira casa vazia comum",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "          if (para === de) return '<i class=\"mz-x\" role=\"cell\"></i>';\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m60 a passagem que ninguém fez vira botão de toque",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "          if (!v) return '<i class=\"mz-0\" role=\"cell\"></i>';\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m61 o tom da casa sempre o mais forte",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "class=\"cl-p q' + SAI.tomDe(v, rel.max) + '\" data-onde-passagem",
+   "para": "class=\"cl-p q5\" data-onde-passagem",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m62 a passagem no mapa sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "data-onde-passagem=\"' + esc(k) + '\"",
+   "para": "data-onde-passagem=\"' + k + '\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m63 a passagem escolhida não fica marcada no mapa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "aria-pressed=\"' + (onde.passagem === k) + '\"",
+   "para": "aria-pressed=\"false\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m64 a rua escolhida não fica marcada no mapa",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "aria-pressed=\"' + (onde.rua === de) + '\"",
+   "para": "aria-pressed=\"false\"",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m65 o mapa sem as ruas no alto (as colunas sem nome)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "rs.map(function (r) { return '<b role=\"columnheader\">' + esc(r) + '</b>'; }).join('')",
+   "para": "''",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m66 as voltas sem dizer em quantas viagens",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "t.comVolta ? 'em ' + viagensTexto(t.comVolta) + ' (' + SAI.pctTexto(t.comVolta / t.viagens) + ')' : '')",
+   "para": "'')",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m67 \"1 pessoas\" com uma pessoa só",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "t.pessoas > 1 ? milhar(t.pessoas) + ' pessoas' : ''",
+   "para": "milhar(t.pessoas) + ' pessoas'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m68 as viagens sem lista não são ditas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "t.semLista ? milhar(t.semLista) + ' sem lista' : ''",
+   "para": "''",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m69 a média de ruas por viagem com a soma das trocas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "n('Ruas por viagem', t.viagens ? umaCasa(t.ruas / t.viagens) : '0', '')",
+   "para": "n('Ruas por viagem', t.viagens ? umaCasa(t.trocas / t.viagens) : '0', '')",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m70 o caminho que não se repetiu é dito \"o mais feito\"",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (c && c.viagens > 1) l.push(",
+   "para": "if (c) l.push(",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m71 a frase sem dizer quantas voltaram",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (t.comVolta) l.push('Voltaram",
+   "para": "if (false) l.push('Voltaram",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m72 a frase sem a passagem mais feita",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (p) l.push('A passagem mais feita",
+   "para": "if (false) l.push('A passagem mais feita",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m73 a outra empresa que não carregou fica calada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (resp.vizinha && resp.vizinha.erro) nota('fora', '⚠️ Sem as viagens da '",
+   "para": "if (resp.vizinha && resp.vizinha.semErro) nota('fora', '⚠️ Sem as viagens da '",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m74 o período incompleto fica calado",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (resp.completo === false) nota('fora', '⚠️ Período incompleto'",
+   "para": "if (resp.completo === null) nota('fora', '⚠️ Período incompleto'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m75 as linhas fora do caminho ficam caladas",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (Number(resp.ignoradas) > 0) nota('fora', '⚠️ Fora do caminho'",
+   "para": "if (Number(resp.ignoradas) > 999999) nota('fora', '⚠️ Fora do caminho'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m76 a rua fora da planta fica calada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "if (rel.foraDaPlanta.length) nota('', '📍 Fora da planta'",
+   "para": "if (false) nota('', '📍 Fora da planta'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m77 o pé sem dizer o filtro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "[filtroTexto(rel.filtro) || 'todos', viagensTexto(rel.total.viagens),",
+   "para": "['todos', viagensTexto(rel.total.viagens),",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m78 com uma pessoa escolhida, \"por pessoa\" continua (uma linha só)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "rel.filtro.quem === null ? ['pessoas'] : []",
+   "para": "['pessoas']",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m79 sem passagem nenhuma, \"por passagem\" continua (vazia)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": ".filter(function (q) { return q !== 'passagens' || rel.passagens.length; });",
+   "para": ";",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m80 a linha da viagem que voltou sem a marca",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "function (l) { return l.voltas ? ' data-volta=\"1\"' : ''; } : null });",
+   "para": "function () { return ''; } : null });",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m81 a ordem de sempre das viagens dita errada",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "quebra === 'viagens' ? 'a mais nova primeiro' : 'o que mais se repete primeiro'",
+   "para": "'o que mais se repete primeiro'",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m82 a planilha com a parte em fração (0,57 em vez de 57,14)",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "var pctNum = function (l) { return Math.round(l.parte * 10000) / 100; };",
+   "para": "var pctNum = function (l) { return l.parte; };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m83 o nome da planilha sem o filtro",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "rel ? filtroTexto(rel.filtro) : '', NOMES_QUEBRA[quebra]",
+   "para": "'', NOMES_QUEBRA[quebra]",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m84 a planilha das viagens sem a lista",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": "['Empresa', 'empresa_nome'], ['Lista', 'lista'], ['Caminho', 'caminho'], ['Ruas', 'ruas'],",
+   "para": "['Empresa', 'empresa_nome'], ['Caminho', 'caminho'], ['Ruas', 'ruas'],",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "m85 a tabela das viagens sem o tempo",
+   "arquivo": "lib/checkout/painel/relatorio-caminho-galpao.js",
+   "de": ",\n      ['Tempo', 'minutos', function (l) { return tempoTexto(l.minutos); }, 'num', ['', '']]],",
+   "para": "],",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "e1 a coluna de data vira texto (começa pela mais antiga e diz \"A → Z\")",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "var ehData = function (c) { return temClasse(c, COL_DATA); },",
+   "para": "var ehData = function () { return false; },",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "e2 a classe junta (\"nome qd\") não é lida",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "return String(c[3] || '').split(' ').some(function (k) { return mapa[k] === 1; }); };",
+   "para": "return mapa[String(c[3] || '')] === 1; };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "e3 a passagem, o caminho e a hora não ordenam como texto",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "ultima: 1, chave: 1, caminho: 1, inicio: 1 };",
+   "para": "ultima: 1 };",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "e4 a coluna de data diz \"maior primeiro\"",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "ehData(c) ? (s === 'desc' ? 'a mais nova primeiro' : 'a mais antiga primeiro') : ehTexto(c)",
+   "para": "ehTexto(c)",
+   "testes": [
+    "scripts/teste-galpao-relatorio-caminho.js"
+   ]
+  },
+  {
+   "nome": "h1 o quadro do 🚶 não some quando outro relatório abre",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('relCaminho').hidden = aberto !== 'caminho';\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h2 abrir o 🚶 não lê as viagens",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h3 voltar pra aba do 🚶 pede tudo de novo",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }",
+   "para": "if (aberto === 'caminho') { carregarCaminho(); }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h4 a tecla do período do 🚶 mexe no período do 🔥",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (aberto === 'caminho' ? tocarCaminho(d) : tocarSaidas(d)) return;",
+   "para": "if (tocarSaidas(d) || tocarCaminho(d)) return;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h5 o período do 🚶 não fica lembrado",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "{ cDias = n; cResp = null; lembrarCaminho(); carregarCaminho(); }",
+   "para": "{ cDias = n; cResp = null; carregarCaminho(); }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h6 os números do período de antes ficam na tela com o nome do novo",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "{ cDias = n; cResp = null; lembrarCaminho();",
+   "para": "{ cDias = n; lembrarCaminho();",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h7 o mesmo período de novo pede de novo",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (SAI.PERIODOS.some((p) => p[0] === n) && n !== cDias) {",
+   "para": "if (SAI.PERIODOS.some((p) => p[0] === n)) {",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h8 a tecla que não é período vale",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (SAI.PERIODOS.some((p) => p[0] === n) && n !== cDias) {",
+   "para": "if (n !== cDias) {",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h9 a resposta atrasada de um período trocado entra",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    if (vez !== cVez) return;\n    /* a resposta sem a lista das viagens",
+   "para": "    /* a resposta sem a lista das viagens",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h10 a falha atrasada de um período trocado entra",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    if (vez !== cVez) return;\n    /* não carregou: os números saem da tela (não se sabe), com o motivo e o Tentar de novo */\n    cResp = null; cErro",
+   "para": "    /* não carregou: os números saem da tela (não se sabe), com o motivo e o Tentar de novo */\n    cResp = null; cErro",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h11 a resposta sem as viagens vira \"ninguém separou\"",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    if (!Array.isArray(j.viagens)) throw new Error('o servidor respondeu sem as viagens');\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h12 não carregou: os números de antes ficam na tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    cResp = null; cErro = e.message || 'erro';",
+   "para": "    cErro = e.message || 'erro';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h13 o 🔄 do 🚶 não pede a planta que faltou",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!Array.isArray(ruas)) carregar();   /* (sem a planta o relatório não se monta: o 🔄 daqui pede ela de novo também) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h14 a planta que chega não redesenha o 🚶",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h15 a pessoa que não está no período continua escolhida (volta sozinha)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (cRel) cQuem = cRel.filtro.quem;",
+   "para": "  if (false) cQuem = cRel.filtro.quem;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h16 o ✕ tira só o lugar (a pessoa fica)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "{ cQuem = null; cOnde = null; desenharCaminho(); return true; }",
+   "para": "{ cOnde = null; desenharCaminho(); return true; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h17 o ✕ tira só a pessoa (o lugar fica)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "{ cQuem = null; cOnde = null; desenharCaminho(); return true; }",
+   "para": "{ cQuem = null; desenharCaminho(); return true; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h18 o toque na mesma rua não volta",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "cOnde = cOnde && cOnde.rua === d.ondeRua ? null : { rua: d.ondeRua };",
+   "para": "cOnde = { rua: d.ondeRua };",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h19 o toque na mesma passagem não volta",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "cOnde = cOnde && cOnde.passagem === d.ondePassagem ? null : { passagem: d.ondePassagem };",
+   "para": "cOnde = { passagem: d.ondePassagem };",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h20 a pessoa sem nome vira \"todas\" no toque",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "cQuem = d.pessoa === 'todos' ? null : String(d.pessoa).slice(2);",
+   "para": "cQuem = d.pessoa === 'todos' ? null : (String(d.pessoa).slice(2) || null);",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h21 a quebra do 🚶 não fica lembrada",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.quebra) { cQuebra = d.quebra; cOrdem = null; lembrarCaminho(); desenharCaminho(); return true; }",
+   "para": "if (d.quebra) { cQuebra = d.quebra; cOrdem = null; desenharCaminho(); return true; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h22 trocar a quebra carrega a ordem da de antes",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.quebra) { cQuebra = d.quebra; cOrdem = null; lembrarCaminho();",
+   "para": "if (d.quebra) { cQuebra = d.quebra; lembrarCaminho();",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h23 a ordem lembrada sem a quebra dela vale",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  const ord = cQuebra === q ? cOrdem : null;\n  const t = cRel && quebras.length ? CAM.tabelaHtml",
+   "para": "  const ord = cOrdem;\n  const t = cRel && quebras.length ? CAM.tabelaHtml",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h24 a planilha do 🚶 baixa a tabela das saídas",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "new Blob(['\\ufeff' + CAM.csv(cQuebraTela, cLinhas)]",
+   "para": "new Blob(['\\ufeff' + SAI.csv(sQuebraTela, sLinhas)]",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h25 a planilha do 🚶 sem o BOM (o Excel troca os acentos)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "new Blob(['\\ufeff' + CAM.csv(cQuebraTela, cLinhas)]",
+   "para": "new Blob([CAM.csv(cQuebraTela, cLinhas)]",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h26 o nome do filtro sem escapar dentro da página",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "'Nenhuma viagem de ' + REL.esc(so) + ' neste período.'",
+   "para": "'Nenhuma viagem de ' + so + ' neste período.'",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h27 o erro do 🚶 sem o Tentar de novo",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (cErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'c-atualizar';",
+   "para": "if (false) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'c-atualizar';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h28 a explicação do que é uma viagem some da tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('cComo').textContent = CAM.comoTexto(cResp);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h29 a frase do que mais se repete some da tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('cFrase').textContent = cRel ? CAM.fraseTexto(cRel) : '';\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h30 o período lembrado que não é tecla vale",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (SAI.PERIODOS.some((p) => p[0] === g.dias)) cDias = g.dias;",
+   "para": "  cDias = g.dias;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h31 a ordem lembrada sem sentido certo fica como veio",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "cOrdem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido === 'asc' ? 'asc' : 'desc' };\n})();\nfunction lembrarCaminho",
+   "para": "cOrdem = { coluna: g.ordem.coluna, sentido: g.ordem.sentido };\n})();\nfunction lembrarCaminho",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h32 o 🚶 desenha sem a planta (as ruas viram \"fora da planta\")",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  cRel = temPlanta && cResp ? CAM.montar(ruas, cResp,",
+   "para": "  cRel = cResp ? CAM.montar(ruas, cResp,",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h33 o pé do 🚶 aparece sem número nenhum",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "$('cPe').hidden = !cRel;",
+   "para": "$('cPe').hidden = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h34 o ✕ do filtro aparece sem filtro",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('cLimpar').hidden = !so;",
+   "para": "  $('cLimpar').hidden = false;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h35 a lista de ordenar do 🚶 muda a ordem do 🔥",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  cQuebra = cQuebraTela;\n  cOrdem = coluna ?",
+   "para": "  cQuebra = cQuebraTela;\n  sOrdem = coluna ?",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h36 a casa do mapa com largura mínima (a matriz vaza no celular)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .mz-l>.cl-p{min-width:0;max-width:none;padding:0;",
+   "para": "  .mz-l>.cl-p{max-width:none;padding:0;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h37 a marca do vai e volta some da tabela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  .rl-tab tr[data-volta] td.onde::after,.rl-tab[data-quebra=\"caminhos\"] tr[data-volta] td.nome::after{content:\" · vai e volta\";color:var(--pedido);white-space:nowrap}\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h38 o ✕ do filtro com o nome na tela estreita (espreme o título)",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": ">✕<span class=\"so-largo\"> todas</span></button>",
+   "para": ">✕ todas</button>",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h39 a escala dos tons quebra no meio",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "<span class=\"cl-escala\"><span>menos</span>",
+   "para": "<span><span>menos</span>",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h40 a lista de ordenar do 🚶 aparece na tela larga também",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  #ordenar,#sOrdenar,#cOrdenar{display:none;",
+   "para": "  #ordenar,#sOrdenar{display:none;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h41 o aviso vazio do 🚶 ocupa lugar",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  #sAviso:empty,#cAviso:empty{display:none}",
+   "para": "  #sAviso:empty{display:none}",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h42 a peça do caminho não entra na tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "<script>\n/*{{RELATORIO_CAMINHO_JS}}*/\n</script>\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  }
+ ]
+}
