@@ -338,14 +338,14 @@
   {
    "nome": "e22 o prédio vazio sem a classe",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "(l.unidades ? '' : ' class=\"vazio\"')",
-   "para": "''"
+   "de": "vazio: function (l) { return !l.unidades; },",
+   "para": "vazio: function (l) { return false; },"
   },
   {
    "nome": "e23 a ordem pedida ignorada",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "var linhas = ord ? ordenar(todas, ord.coluna, ord.sentido) : todas.slice();",
-   "para": "var linhas = todas.slice();"
+   "de": "var linhas = ord ? ordenar(todas, ord.coluna, ord.sentido) : (todas || []).slice();",
+   "para": "var linhas = (todas || []).slice();"
   },
   {
    "nome": "e24 o título da coluna ordenada sem a seta",
@@ -362,7 +362,7 @@
   {
    "nome": "e26 o texto começa pelo Z",
    "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
-   "de": "return { coluna: coluna, sentido: { nome: 1, sku: 1, emp: 1 }[c[3]] ? 'asc' : 'desc' };",
+   "de": "return { coluna: coluna, sentido: COL_TEXTO[c[3]] ? 'asc' : 'desc' };",
    "para": "return { coluna: coluna, sentido: 'desc' };"
   },
   {
@@ -497,7 +497,7 @@
   {
    "nome": "r6 outro caminho parecido é com ela",
    "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-   "de": "    if (p !== TELA) return false;",
+   "de": "    if (p !== TELA && p !== SAIDAS) return false;",
    "para": "    if (String(p).indexOf(TELA) !== 0) return false;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
@@ -533,8 +533,8 @@
   {
    "nome": "t3 o inventário depois do relatório (as contas sem a peça)",
    "arquivo": "lib/checkout/painel/relatorios-galpao.js",
-   "de": "const PECAS = [['/*{{MAPA_JS}}*/', 'mapa-galpao.js'], ['/*{{INVENTARIO_JS}}*/', 'inventario-galpao.js'], ['/*{{RELATORIO_ESTOQUE_JS}}*/', 'relatorio-estoque-galpao.js']];",
-   "para": "const PECAS = [['/*{{MAPA_JS}}*/', 'mapa-galpao.js'], ['/*{{INVENTARIO_JS}}*/', 'relatorio-estoque-galpao.js'], ['/*{{RELATORIO_ESTOQUE_JS}}*/', 'inventario-galpao.js']];",
+   "de": "['/*{{INVENTARIO_JS}}*/', 'inventario-galpao.js'], ['/*{{RELATORIO_ESTOQUE_JS}}*/', 'relatorio-estoque-galpao.js'],",
+   "para": "['/*{{INVENTARIO_JS}}*/', 'relatorio-estoque-galpao.js'], ['/*{{RELATORIO_ESTOQUE_JS}}*/', 'inventario-galpao.js'],",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -848,8 +848,8 @@
   {
    "nome": "h34 o pé aparece com o mapa fechado",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "    #mapaBox[open] ~ .rl-pe{display:flex;",
-   "para": "    .rl-pe{display:flex;",
+   "de": "    #mapaBox[open] ~ .rl-pe,.rl-pe.sempre{display:flex;",
+   "para": "    .rl-pe,.rl-pe.sempre{display:flex;",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
