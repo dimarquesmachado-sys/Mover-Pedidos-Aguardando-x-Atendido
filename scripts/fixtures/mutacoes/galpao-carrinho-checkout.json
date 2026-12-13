@@ -74,8 +74,8 @@
   {
    "nome": "p3 a resposta de erro vira caixa",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "  if (!r || !r.ok || !Array.isArray(r.caixas) || (!r.caixas.length && !ped._caixas)) return;",
-   "para": "  if (!r || !Array.isArray(r.caixas) || (!r.caixas.length && !ped._caixas)) return;"
+   "de": "  if (!r || !r.ok || !Array.isArray(r.caixas)) { caixaFalhou(ped); return; }",
+   "para": "  if (!r || !Array.isArray(r.caixas)) { caixaFalhou(ped); return; }"
   },
   {
    "nome": "p4 o selo não fica no pedido",
@@ -104,8 +104,8 @@
   {
    "nome": "p8 sem resposta, o erro estoura",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "  catch (e) { return; }   /* (sem resposta: sem a caixa",
-   "para": "  catch (e) { throw e; }   /* (sem resposta: sem a caixa"
+   "de": "  catch (e) { r = null; }   /* (sem resposta — abaixo: a consulta falhou) */",
+   "para": "  catch (e) { throw e; }   /* (sem resposta — abaixo: a consulta falhou) */"
   },
   {
    "nome": "h1 o selecionar não pergunta",
@@ -236,8 +236,8 @@
   {
    "nome": "k7 a pergunta de novo sem caixa nenhuma fica com as de antes",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(!r.caixas.length && !ped._caixas)",
-   "para": "!r.caixas.length"
+   "de": "  if (!r.caixas.length && !ped._caixas) {",
+   "para": "  if (!r.caixas.length) {"
   }
  ]
 }

@@ -1,0 +1,321 @@
+{
+ "origem": "Revisão do Codex de 13/12, item 2.5 — a caixa do 🛒 carrinho continua ocupada quando falta a prova da baixa: com o registro dos pedidos finalizados sem ler, valia só a fila, a caixa do pedido cancelado soltava e outro pedido entrava nela (101 e 102 na mesma CAR-1-01); e, no checkout, a consulta da caixa que falhava deixava o pedido seguir pela conferência de sempre, sem aviso",
+ "_nota": "a peça (provaDaBaixa: a falha não é \"ninguém finalizou\" nem \"sem prova a consultar\"; a recusa, a onda e a consulta dizem), as rotas (finalizadosAgora: o que não existe e o vazio são válidos, o que não lê estoura; a tela avisa; a vizinha; a fila inteira que não lê) e o checkout (a consulta que falha avisa e o bipe pergunta de novo, sem prender)",
+ "testes": [
+  "scripts/teste-galpao-carrinho-sem-prova.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sp1 a consulta dos finalizados que falha vira \"sem prova a consultar\" (só a fila: o 102 entra na caixa do 101)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return f instanceof Set ? { fin: f, falhou: false } : { fin: null, falhou: true };",
+   "para": "return f instanceof Set ? { fin: f, falhou: false } : { fin: null, falhou: false };"
+  },
+  {
+   "nome": "sp2 quem não passa a função dos finalizados conta como falha (trava tudo)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (typeof opcoes.finalizados !== 'function') return { fin: null, falhou: false };",
+   "para": "if (typeof opcoes.finalizados !== 'function') return { fin: null, falhou: true };"
+  },
+  {
+   "nome": "sp3 sem a prova, a caixa do pedido fora da fila solta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(pendentes.has(idDe(p)) || prova.falhou || (prova.fin && !prova.fin.has(idDe(p))))",
+   "para": "(pendentes.has(idDe(p)) || (prova.fin && !prova.fin.has(idDe(p))))"
+  },
+  {
+   "nome": "sp4 a recusa da lista não diz que faltou a prova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && minhas.length > 0;",
+   "para": "const semProva = false;"
+  },
+  {
+   "nome": "sp5 a recusa da lista fala em falta de prova com a prova em dia",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && minhas.length > 0;",
+   "para": "const semProva = minhas.length > 0;"
+  },
+  {
+   "nome": "sp6 a recusa da lista fala em falta de prova quando as travadas são só da vizinha",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && minhas.length > 0;",
+   "para": "const semProva = pv.falhou;"
+  },
+  {
+   "nome": "sp7 a recusa sem a prova não marca sem_prova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return Object.assign({ ok: false, st: 409, presas }, semProva ? { sem_prova: true } : {},",
+   "para": "return Object.assign({ ok: false, st: 409, presas }, {},"
+  },
+  {
+   "nome": "sp8 a onda não diz que faltou a prova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && Object.keys(presasAgora).length > 0;",
+   "para": "const semProva = false;"
+  },
+  {
+   "nome": "sp9 a onda fala em falta de prova com a prova em dia",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && Object.keys(presasAgora).length > 0;",
+   "para": "const semProva = Object.keys(presasAgora).length > 0;"
+  },
+  {
+   "nome": "sp10 a onda fala em falta de prova sem nenhuma caixa travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const semProva = pv.falhou && Object.keys(presasAgora).length > 0;",
+   "para": "const semProva = pv.falhou;"
+  },
+  {
+   "nome": "sp11 a consulta das caixas não diz que faltou a prova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pv.falhou && Object.keys(presas).length ? { sem_prova: true } : {});",
+   "para": "false ? { sem_prova: true } : {});"
+  },
+  {
+   "nome": "sp12 a consulta das caixas fala em falta de prova com a prova em dia",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pv.falhou && Object.keys(presas).length ? { sem_prova: true } : {});",
+   "para": "Object.keys(presas).length ? { sem_prova: true } : {});"
+  },
+  {
+   "nome": "sp13 a consulta das caixas fala em falta de prova sem nenhuma caixa travada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "pv.falhou && Object.keys(presas).length ? { sem_prova: true } : {});",
+   "para": "pv.falhou ? { sem_prova: true } : {});"
+  },
+  {
+   "nome": "sr1 o arquivo dos conferidos que ainda não existe vira \"não consegui consultar\"",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (e && e.code === 'ENOENT') return new Set(); throw new Error('não consegui ler os pedidos finalizados no checkout'); }",
+   "para": "throw new Error('não consegui ler os pedidos finalizados no checkout'); }"
+  },
+  {
+   "nome": "sr2 o arquivo que não lê vira registro vazio (a pasta no lugar dele)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "catch (e) { if (e && e.code === 'ENOENT') return new Set(); throw new Error('não consegui ler os pedidos finalizados no checkout'); }",
+   "para": "catch (e) { return new Set(); }"
+  },
+  {
+   "nome": "sr3 o conteúdo torto vira registro vazio",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!conf || typeof conf !== 'object' || Array.isArray(conf)) throw new Error('o registro dos pedidos finalizados no checkout está ilegível');",
+   "para": "if (!conf || typeof conf !== 'object' || Array.isArray(conf)) return new Set();"
+  },
+  {
+   "nome": "sr4 uma lista vale como registro dos finalizados",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!conf || typeof conf !== 'object' || Array.isArray(conf)) throw",
+   "para": "if (!conf || typeof conf !== 'object') throw"
+  },
+  {
+   "nome": "sr5 um texto vale como registro dos finalizados",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!conf || typeof conf !== 'object' || Array.isArray(conf)) throw",
+   "para": "if (!conf || Array.isArray(conf)) throw"
+  },
+  {
+   "nome": "sr6 a empresa sem o arquivo configurado recebe a função (tudo vira falha)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "finalizados: ctx.CONFERIDOS_FILE ? finalizadosAgora : undefined }));",
+   "para": "finalizados: finalizadosAgora }));"
+  },
+  {
+   "nome": "sr7 a vizinha não repassa que a prova dela faltou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "r.sem_prova === true ? { sem_prova: true } : {})   /* (13/12 — item 2.5: a prova da baixa dela faltou) */",
+   "para": "{})   /* (13/12 — item 2.5: a prova da baixa dela faltou) */"
+  },
+  {
+   "nome": "sr8 a tela dos carrinhos não avisa da falta de prova",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (semProva) avisos.push(",
+   "para": "      if (false) avisos.push("
+  },
+  {
+   "nome": "sr9 a tela dos carrinhos não marca sem_prova",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      semProva ? { sem_prova: true } : {}, avisos.length ? { aviso: avisos.join(' · ') } : {}));",
+   "para": "      {}, avisos.length ? { aviso: avisos.join(' · ') } : {}));"
+  },
+  {
+   "nome": "sr10 a tela não olha a falta de prova da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const semProva = meus.sem_prova === true || (v.ok && v.sem_prova === true);",
+   "para": "const semProva = meus.sem_prova === true;"
+  },
+  {
+   "nome": "sr11 a tela não olha a falta de prova daqui",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const semProva = meus.sem_prova === true || (v.ok && v.sem_prova === true);",
+   "para": "const semProva = (v.ok && v.sem_prova === true);"
+  },
+  {
+   "nome": "sr12 o aviso não diz que a prova que faltou é a da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(meus.sem_prova === true ? '' : ' da ' + v.nome)",
+   "para": "''"
+  },
+  {
+   "nome": "sr13 o aviso diz \"da vizinha\" quando a prova que faltou é a daqui",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(meus.sem_prova === true ? '' : ' da ' + v.nome)",
+   "para": "(' da ' + v.nome)"
+  },
+  {
+   "nome": "sr14 só o primeiro aviso aparece (a vizinha que não responde esconde a falta de prova)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "avisos.length ? { aviso: avisos.join(' · ') } : {}));",
+   "para": "avisos.length ? { aviso: avisos[0] } : {}));"
+  },
+  {
+   "nome": "sr15 a fila inteira que não leu vira \"sem fila\" (nenhuma caixa travada: o 702 na caixa do 701)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!todos || !Array.isArray(todos.pedidos)) return null;\n    const pendentes = todos.pedidos.map((x) => x.id);",
+   "para": "    const pendentes = todos && Array.isArray(todos.pedidos) ? todos.pedidos.map((x) => x.id) : undefined;"
+  },
+  {
+   "nome": "sc1 a consulta da caixa que falhou não marca o pedido",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  ped._caixasFalhas = (ped._caixasFalhas || 0) + 1;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc2 a falha não aparece no alto do pedido",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (pedidoAtual !== ped) return;\n  redesenharCaixa(ped);\n",
+   "para": "  if (pedidoAtual !== ped) return;\n",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc3 a falha não avisa (sem o toast)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  toast(msg, 4000);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc4 o aviso da falha vai pra tela do pedido errado",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (pedidoAtual !== ped) return;\n  redesenharCaixa(ped);",
+   "para": "  redesenharCaixa(ped);",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc5 quem já sabia as caixas é marcado como falha",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (Array.isArray(ped._caixas)) return;\n  ped._caixasFalhas",
+   "para": "  ped._caixasFalhas",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc6 o bipe não pergunta de novo depois da falha (o produto passa sem a caixa)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (reconferirFalha(p)) return true;   /* (13/12 — item 2.5: a consulta que falhou não é \"sem caixa\") */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc7 a consulta que continua falhando pergunta a cada bipe (prende o checkout)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (p._caixasFalhas > 1 && Date.now() - p._caixasFalhouEm < REFAZ_FALHA) return false;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc8 depois da 1ª falha o bipe já não pergunta",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (p._caixasFalhas > 1 && Date.now()",
+   "para": "if (p._caixasFalhas > 0 && Date.now()",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc9 a consulta que continua falhando pergunta de novo antes dos 30 s",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "const REFAZ_FALHA = 30000;",
+   "para": "const REFAZ_FALHA = 3000;",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc10 a consulta que falhou duas vezes não pergunta mais",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "const REFAZ_FALHA = 30000;",
+   "para": "const REFAZ_FALHA = 3000000;",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc11 a consulta que voltou não limpa a falha",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  const tinhaFalhado = !!ped._caixasFalhas;\n  ped._caixasFalhas = 0;\n",
+   "para": "  const tinhaFalhado = !!ped._caixasFalhas;\n",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc12 a consulta que volta \"sem caixa\" deixa o aviso no alto do pedido",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "{ if (tinhaFalhado) redesenharCaixa(ped); return; }",
+   "para": "{ return; }",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc13 o aviso de falha aparece em pedido sem falha",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (p && p._caixasFalhas && !Array.isArray(p._caixas)) return '<span",
+   "para": "if (p && !Array.isArray(p._caixas)) return '<span",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc14 a contagem das falhas não soma (a 2ª falha conta como a 1ª: pergunta a cada bipe)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  ped._caixasFalhas = (ped._caixasFalhas || 0) + 1;",
+   "para": "  ped._caixasFalhas = 1;",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc15 a hora da falha não é guardada (nunca mais pergunta)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  ped._caixasFalhouEm = Date.now();\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  },
+  {
+   "nome": "sc16 a consulta que continua falhando ainda promete conferir no próximo bipe",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "const msg = ped._caixasFalhas > 1 ? ",
+   "para": "const msg = false ? ",
+   "testes": [
+    "scripts/teste-galpao-carrinho-checkout.js"
+   ]
+  }
+ ]
+}

@@ -190,6 +190,15 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     Acerto (Codex #1248): a caixa que o checkout esvaziou fica liberada DE VEZ (a soltura é gravada na lista — o pedido reaberto
     no checkout não prende de novo a caixa que já tem outro pedido); e a lista fechada com caixa ocupada não sai do arquivo com
     os 30 dias (a trava sai dela). (galpao-separacao › marcarEmbaladas, caixaOcupada, gravar.)
+    (13/12, Codex — revisão de 13/12, item 2.5) **sem a prova da baixa, a caixa com peça continua ocupada**: com o registro dos
+    finalizados do checkout sem ler, valia só a fila — a caixa do pedido CANCELADO soltava e outro pedido entrava nela (o 101 e o 102
+    na mesma CAR-1-01). Agora "não consegui consultar" não é "ninguém finalizou" nem "sem registro": a caixa com peça que ninguém
+    liberou segue travada, a lista e a onda saem só com as comprovadamente livres (a sem peça, a 🔓 liberada, a que o checkout já
+    tinha soltado), e a recusa e a tela dos carrinhos dizem o porquê. O registro que ainda não existe, ou vazio, é válido (ninguém
+    finalizou). No checkout, a consulta da caixa que falha deixou de passar em silêncio: o alto do pedido avisa e o bipe seguinte
+    pergunta de novo (continuando a falhar, o bipe segue e a pergunta volta a cada 30 s — quem segura o pedido é a trava da
+    finalização). (galpao-separacao › provaDaBaixa; rotas-galpao-separacao › finalizadosAgora; painel-carrinho-caixa.js ›
+    caixaFalhou, reconferirFalha; scripts/teste-galpao-carrinho-sem-prova.js.)
   - (11/12, Codex item 4 parte B) **o bipe da caixa no checkout** (o dono: "acho ideal bipar a caixa do carrinho, o endereco, pra ter
     certeza q o estoquista ta pegando os produtos corretos para o pedido"): o pedido com peça numa caixa do carrinho (não liberada) pede
     o bipe dela ANTES dos produtos — a caixa errada é recusada (diz qual é a dele), o produto bipado antes também; bipada, o selo
