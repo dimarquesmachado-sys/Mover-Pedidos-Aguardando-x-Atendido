@@ -69,8 +69,8 @@
   {
    "nome": "t11 sem a divisória entre os botões",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": ".join('<i aria-hidden=\"true\"></i>')",
-   "para": ".join('')"
+   "de": ": '<i aria-hidden=\"true\"></i>') + it, '');",
+   "para": ": '') + it, '');"
   },
   {
    "nome": "t12 o Checkout Offline vira Painel de novo",

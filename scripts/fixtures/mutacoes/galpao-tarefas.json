@@ -287,8 +287,8 @@
   {
    "nome": "(8a) as tarefas fora do desligado",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "'/galpao-configuracoes', '/galpao-tarefas'];",
-   "para": "'/galpao-configuracoes'];"
+   "de": "'/galpao-configuracoes', '/galpao-tarefas', ",
+   "para": "'/galpao-configuracoes', "
   },
   {
    "nome": "(8a) a de outro conta no botão",
