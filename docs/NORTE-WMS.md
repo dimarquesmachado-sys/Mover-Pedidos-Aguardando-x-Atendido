@@ -23,7 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 7 | **Carrinho de picking com caixas endereçadas**: cada caixa do carrinho com uma etiqueta (um código); a lista atribui cada pedido e os produtos dele a uma caixa (ver abaixo) | ✅ (7a, v127) o cadastro dos carrinhos (1 a 9, cada um com o número de caixas dele, de 1 a 60 — só o admin) e a etiqueta de cada caixa (CAR-1-07 = carrinho 1, caixa 07), impressa na aba 🛒 Carrinhos dos 🏷️ Endereços, na 10×5, 10×15 ou 4×2,5 · ✅ (7b, v128) a lista com o carrinho (opcional, ao criar): um pedido por caixa até encher — os que voltam (o que faltou de uma encerrada, a diferença de quem mudou) primeiro, depois a fila; o resto fica pra próxima; o carrinho numa lista aberta (desta empresa ou da vizinha do galpão) não entra em outra, e a lista que fecha o solta; com carrinho a lista não se divide; a tela diz a caixa de cada pedido · ✅ (7c, v129) a separação com o carrinho: depois do produto, a tela diz pra qual caixa vai cada peça na mão e o estoquista bipa a caixa — vai o que o pedido ainda leva (até o que está na mão); a caixa errada é recusada; até pôr tudo, a posição e o produto esperam; a lista só fecha com tudo nas caixas · ✅ (7d, v131) o checkout mostra a caixa do pedido: ao abrir o pedido, "🛒 caixa 03 · carrinho 1" no alto (a lista que ainda separa, com ⏳; o pedido em duas caixas, as duas) · ✅ (v132) a chave nas ⚙️ Configurações do WMS (só admin, por empresa): desligado, a lista sai sem carrinho · ✅ (v134) o cadastro das ondas: a medida de cada lugar, as ruas em que o carrinho entra e o de volumosos (a onda que usa vem depois) · ✅ (v135) a lista com o carrinho põe cada pedido num lugar em que cabe, pela medida (o que não coube fica pra próxima; o sem medida, marcado) · ✅ (v136) as ruas do carrinho: a lista só manda pegar nelas, e o pedido com produto só fora delas fica pra próxima; ✅ (v137) a onda: uma lista por carrinho livre, sem escolher, com os pedidos das mesmas ruas juntos, o volumoso no carrinho de volumosos e o que não cabe em nenhum fora do carrinho |
 | 8 | **Tarefas pendentes do estoquista**, no checkout: recontar, mover…; aparecem quando a tela fica sem pedidos ou no fim do dia, e cada uma cobra um "feito" (ver abaixo) | 🔄 ✅ (8a, v152) a fila única no checkout: o 📋 com o sinal das novas, 🔴 🟡 🟢, as do admin e as do sistema (recontar, caixa master sem resposta, sem medida), pegar/soltar/feito (o bipe da posição) · ⬜ (8b) a inteligência: contagem cíclica, reposição, juntar posições |
 | 9 | **Dividir a lista entre os estoquistas** (em 1, 2 ou 3): os mesmos pedidos, cada um com as posições da sua parte do galpão (ver abaixo) | ✅ a lista em partes (o trecho de cada uma, quem pegou, a tela só com a sua) |
-| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ⬜ (10b) o que mais sai · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
+| 10 | **📊 Relatórios** (13/12): uma tela só pros números do galpão — o estoque do que for marcado (prédios soltos, uma rua, duas, o galpão todo), o que mais sai, o caminho do estoquista, o parado e o espaço livre (ver abaixo) | 🔄 ✅ (10a, 13/12) a tela 📊 Relatórios (só admin) com o estoque do que for marcado · ✅ (10b, 13/12) 🔥 o que mais sai: o mapa de calor, a curva ABC, de onde sai, quem sai do fundo da rua · ⬜ (10c) o caminho do estoquista · ⬜ (10d) o parado e o espaço |
 
 **O que o dono já quer desses passos de depois** (pra não perder o caminho; o 3b começou depois do 1+2):
 - **Carrinho de picking** (passo 7, 06/12): "Mais pra frente eu vou querer endereçar os pacotes da separação. Vou arrumar um
@@ -580,8 +580,34 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     🚪 Sair fica escondido no fim — é de antes do 📊 (que não piorou: ±1 px) e pede um conserto só dela; (2) o prédio da tabela
     ainda não abre no 📍 Mapeamento: o `?pos=` de lá abre POSIÇÃO (um prédio daria "não está cadastrado") — fica pra quando o
     Mapeamento aceitar o prédio no endereço (vai servir também ao 10b, pra abrir o prédio que mais sai).
-  - ⬜ (10b) **o que mais sai**: o mapa pintado pelas saídas da separação (as linhas `separacao` do 🕘 Histórico — existem desde
-    05/12), por período; o ranking das posições e dos produtos; os que mais saem e estão guardados longe (a entrada do passo 6);
+  - ✅ (10b, 13/12) **o que mais sai** — a 2ª aba da tela 📊 Relatórios (🔥 O que mais sai; `?r=saidas` abre direto nela). O dono:
+    "mapa de onde as caixas q mais saem". As saídas são as separações do WMS (as linhas `separacao` do 🕘 Histórico de cada
+    empresa — existem desde 05/12), das DUAS empresas do galpão, no período escolhido (hoje, 7, 15, 30 dias ou tudo), contadas por
+    **vezes** (quantas vezes alguém foi buscar) ou por **unidades**:
+    · o **mapa de calor**: cada prédio da planta com a cor do quanto sai dele (5 tons, o mais forte é o que mais sai) e o
+      número; o toque num prédio ou na letra da rua mostra só o dali (de novo, volta o galpão todo);
+    · os números (saídas, unidades, produtos, posições, listas, a média e o pico por dia) e as barrinhas por dia (o período de
+      mais de 62 dias junta dias seguidos por barra — o pé diz de quantos —, e o que pega mais de um ano leva o ano nos dias);
+    · a **curva ABC** dos produtos (os que fazem os primeiros 80% são A; até 95%, B; o resto, C) e a tabela por produto (a
+      classe, de onde ele sai), por posição, por prédio e por rua, com a ordem no título da coluna e a ⬇️ planilha;
+    · **os que mais saem e estão guardados longe** (a entrada do passo 6): o produto da classe A cujo PRÉDIO de onde ele mais sai
+      (a soma das posições dele ali — Codex #1287: quatro saídas de cada uma de duas posições do D-21 são mais que cinco de uma
+      do D-01) fica **no fundo da rua** — da metade pra trás, contando da entrada (o 1º prédio de cada lado é o da entrada; o
+      comprimento da rua é o do lado mais comprido, porque dois prédios frente a frente estão na mesma altura dela; rua de menos
+      de 4 prédios de comprimento não tem "fundo") — é dito embaixo da curva e marcado na tabela e na planilha (que traz também o
+      prédio de onde mais sai). Com uma rua ou um prédio filtrado, a conta é só do que saiu dali.
+    O que faltou é dito: a outra empresa que não carregou, o período que começa antes do que o relatório leu do histórico
+    (`completo: false` — e nas barrinhas o dia que não foi lido inteiro sai apagado ou riscado, nunca como "nenhuma saída"), a
+    linha do histórico sem posição ou sem quantidade (fora da conta, contada), o que saiu de posição que não está mais na planta
+    (conta no total, fora do mapa). A série dos dias nunca corta um dia que tem saída (Codex #1287: o "tudo" de mais de um ano
+    perdia os dias mais novos): a soma dela é sempre a das saídas. O nome de quem separou não vai pra tela (fica pro 10c, por
+    pessoa).
+    O que eu decidi (o dono muda se quiser): **o "fundo da rua" é da metade pra trás** (não sei onde fica a bancada de embalagem
+    em relação a cada rua — a regra só usa a entrada da rua, que a planta desenha); **a classe ABC é a do galpão todo** mesmo
+    com uma rua ou um prédio filtrado; **o período padrão são 30 dias**.
+    Anotado pra depois (não entrou): a cobertura (quantos dias de estoque o que mais sai ainda tem) — fica pro 10d, com o parado.
+    (lib/galpao-saidas, lib/galpao-historico › varrer, lib/checkout/rotas-galpao-relatorios › /galpao-relatorios-saidas,
+    lib/checkout/painel/relatorio-saidas-galpao, relatorios-galpao.)
   - ⬜ (10c) **o caminho do estoquista**: pela ordem dos bipes de cada lista — as ruas mais visitadas e as passagens de uma rua
     pra outra, por lista e por pessoa;
   - ⬜ (10d) **o parado e o espaço**: o produto com estoque e sem saída há X dias (com o valor parado), o produto espalhado em
