@@ -2255,7 +2255,7 @@
   {
    "nome": "hc15 os prédios da rua escolhida com o aro branco do 🔥 (parece filtro de prédio)",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "  .pl-camada.caminho .pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none;outline:2px solid #f2b33d;outline-offset:-2px}\n",
+   "de": "  .pl-camada.caminho .pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}\n",
    "para": "",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"

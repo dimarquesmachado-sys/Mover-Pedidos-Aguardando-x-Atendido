@@ -152,7 +152,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* (13/12) o 🚶 na planta: as setas por cima dos prédios e SEM toque (o toque é do número da seta e do que está embaixo); os tons crescentes;
        a escolhida branca; o número da seta por cima de tudo; os prédios da rua escolhida acesos de leve; a legenda quebra a linha (é uma frase) */
     assert.ok(css.includes('.pl-setas{position:absolute;left:0;top:0;z-index:2;overflow:visible;pointer-events:none}') && css.includes('.pl-setas .marcada{color:#fff}') && css.includes('.pl-camada .pl-seta{z-index:5;') &&
-      css.includes('.pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}') && css.includes('.pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none;outline:2px solid #f2b33d;outline-offset:-2px}') &&
+      css.includes('.pl-camada .pl-seta[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1a1406}') && css.includes('.pl-camada.caminho .pl[aria-pressed="true"]{background:rgba(242,179,61,.4);border-color:transparent;box-shadow:none}') &&
       css.includes('.cl-legenda #cLegendaTexto{white-space:normal;flex:1 1 100%}') && css.includes('@media (hover:hover){ .pl-camada .pl-seta:hover{border-color:#fff} }'));
     const tonsSeta = [1, 2, 3, 4].map((q) => Number((new RegExp('\\.pl-setas \\.q' + q + '\\{color:rgba\\(255,128,48,(\\.\\d+)\\)\\}').exec(css) || [])[1]));
     assert.ok(tonsSeta.every((x, k) => x > 0 && x < 1 && (k === 0 || x > tonsSeta[k - 1])) && css.includes('.pl-setas .q5{color:#ff8030}'), 'os tons das setas: ' + tonsSeta);
