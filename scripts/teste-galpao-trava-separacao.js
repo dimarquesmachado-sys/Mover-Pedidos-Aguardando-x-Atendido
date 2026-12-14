@@ -404,7 +404,11 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     let r = await fin(hT, '201');
     assert.deepStrictEqual([r.st, r.o, Object.keys(disco['/c/conf.json']), movidos], [409, { ok: false, trava_wms: true, sem_lista: true, falta: [], erro: 'este pedido não foi separado pelo WMS' }, ['500'], []],
       'travado: nada gravado, nada movido no Bling');
-    assert.deepStrictEqual(visto[0], { id: '201', visto_em: '2026-12-07T13:00:00.000Z', full_ml: false, finalizados: ['500'] }, 'a trava recebe a hora em que o pedido entrou, o Full e os finalizados');
+    assert.deepStrictEqual(visto[0], { id: '201', visto_em: '2026-12-07T13:00:00.000Z', full_ml: false, finalizados: ['500'], caixas: null }, 'a trava recebe a hora em que o pedido entrou, o Full e os finalizados (e as caixas: a tela que não diz, null)');
+    /* (14/12, R03) as caixas do 🛒 carrinho que o painel conferiu vão pra trava (só a lista de textos, no máximo 20) */
+    visto = []; respostas.length = 0;
+    await hT({ method: 'POST', headers: {}, _body: { id: '201', user: 'ana', caixas: ['CAR-1-02', 3].concat(Array(30).fill('CAR-1-09')) } }, {}, new URL('http://x/x/conferido'), 'POST', () => 'ana');
+    assert.deepStrictEqual([visto[0].caixas.length, visto[0].caixas.slice(0, 2)], [20, ['CAR-1-02', '3']], 'as caixas conferidas vão pra trava');
     estoura = true; r = await fin(hT, '201'); estoura = false;
     assert.deepStrictEqual([r.st, r.o.trava_wms, /^a trava do WMS não respondeu \(caiu\) — o pedido não foi finalizado$/.test(r.o.erro), Object.keys(disco['/c/conf.json'])], [503, true, true, ['500']]);
     /* o Full que o ciclo já despachou (o cache dele já se foi): passa como Full */

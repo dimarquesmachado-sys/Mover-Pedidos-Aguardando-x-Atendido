@@ -250,7 +250,7 @@ assert.ok(/^\s*\/\*[\s\S]*?\*\/\s*@media\(max-width:720px\)\{[\s\S]*\}\s*$/.test
 /* 15/11 (Codex #896): a finalização RECUSADA pelo servidor (503 nao_gravado / ok:false) não vira "✓ finalizado" — avisa, mantém o
    pedido na tela e não solta a reserva; e o toast ganhou duração opcional pro aviso ficar mais tempo. Mudança de propósito;
    pro byte a byte, volta ao de antes. */
-const FIN_NOVO = "    /* 15/11 (Codex #896): o servidor passou a recusar a finalização que NÃO conseguiu gravar (503 nao_gravado) — e qualquer\n       ok:false que não seja \"já finalizado\" é falha: avisa, NÃO fecha, NÃO solta a reserva, o pedido fica na tela pra tentar de novo */\n    if(!r || (r.ok===false && !r.ja_finalizado)){ toast('✗ '+pedidoAtual.numero+' NÃO finalizado: '+((r&&r.erro)||'o servidor não respondeu')+(r&&r.nao_gravado?' — nada foi feito, tente de novo':''), 8000); return; }\n";
+const FIN_NOVO = "    /* 15/11 (Codex #896): o servidor passou a recusar a finalização que NÃO conseguiu gravar (503 nao_gravado) — e qualquer\n       ok:false que não seja \"já finalizado\" é falha: avisa, NÃO fecha, NÃO solta a reserva, o pedido fica na tela pra tentar de novo */\n    if(!r || (r.ok===false && !r.ja_finalizado)){ toast('✗ '+pedidoAtual.numero+' NÃO finalizado: '+((r&&r.erro)||'o servidor não respondeu')+(r&&r.nao_gravado?' — nada foi feito, tente de novo':''), 8000); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }\n";   /* (14/12, R03: e a recusa porque a caixa do carrinho mudou pede a conferência de novo) */
 const TOAST_NOVO = "function toast(m, ms){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'), ms||1800); }   /* 15/11: duração opcional — aviso de falha fica mais tempo */";
 const TOAST_VELHO = "function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }";
 /* 30/11: o aviso amarelo no alto do meio da tela (pedido do dono; conferido em teste-toast-destaque.js), desfeito do mesmo jeito */
@@ -360,7 +360,14 @@ const SEP_WMS = [
    "      const _vs  = d.versao ? String(d.versao).split(' ').pop() : 'v?';\n"],
   /* 11/12 — no celular de 320 px, Qtd + bipe passava 27 px da tela (o pedido aberto rolava de lado): o campo do bipe encolhe
      (min-width:0) — provado em scripts/teste-painel-celular-rolagem.js */
-  ["  .scanrow #scan{flex:1;min-width:0;background:", "  .scanrow #scan{flex:1;background:"]
+  ["  .scanrow #scan{flex:1;min-width:0;background:", "  .scanrow #scan{flex:1;background:"],
+  /* 14/12 (revisão do Codex de 14/12, R03) — a finalização diz quais caixas do 🛒 carrinho foram conferidas, e a recusa porque a caixa
+     mudou pede a conferência de novo (provado em scripts/teste-galpao-carrinho-checkout.js): o normal e o do admin (forçar) */
+  ["postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    /* 15/11 (Codex #896)",
+   "postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });\n    /* 15/11 (Codex #896)"],
+  ["postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    if(r && r.ja_finalizado){ toast('Já finalizado por '",
+   "postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });\n    if(r && r.ja_finalizado){ toast('Já finalizado por '"],
+  ["    else { toast('Falha: '+((r&&r.erro)||'?')); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }", "    else { toast('Falha: '+((r&&r.erro)||'?')); return; }"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */

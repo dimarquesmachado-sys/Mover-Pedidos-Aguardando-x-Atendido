@@ -76,6 +76,28 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.deepStrictEqual([r.st, r.corpo], [500, { ok: false, erro: 'não consegui ler as listas de separação' }]);
     fs.writeFileSync(arqS, salvo); }
 
+  /* 14/12 (revisão do Codex de 14/12, R03) A FINALIZAÇÃO CONFERE A CAIXA DE AGORA (travaDaFinalizacao): o painel diz as caixas que
+     conferiu; faltou a de agora (ou nenhuma conferida — a tela aberta antes da 1ª peça): 409 `caixa_mudou` com as de agora; as listas
+     que não leem: 503 (sem a prova, não finaliza). (O 101 entrou na fila antes da trava: só a caixa decide aqui) */
+  { const tvc = (caixas) => h.travaDaFinalizacao({ id: '101', visto_em: '2020-01-01T00:00:00.000Z', full_ml: false, finalizados: [], caixas });
+    assert.deepStrictEqual([tvc(['CAR-1-02']), tvc(['CAR-1-02', 'CAR-1-01'])], [null, null], 'a caixa de agora conferida: finaliza');
+    for (const [conf, quando] of [[['CAR-1-01'], 'a de antes'], [[], 'nenhuma'], [null, 'a tela que não diz (a de antes desta versão)']]) {
+      assert.deepStrictEqual(tvc(conf), { st: 409, ok: false, trava_wms: true, caixa_mudou: true, caixas: ['CAR-1-02'],
+        erro: 'confira a caixa do 🛒 carrinho de novo: bipe a caixa 02 do carrinho 1' + (conf && conf.length ? ' (a conferida não é mais a dele — a caixa mudou em outro aparelho)' : '') + ' — o pedido não foi finalizado' }, 'conferida ' + quando + ': não finaliza');
+    }
+    assert.deepStrictEqual(h.travaDaFinalizacao({ id: '102', visto_em: '2020-01-01T00:00:00.000Z', full_ml: false, finalizados: [], caixas: [] }), null, 'o pedido sem caixa do carrinho: finaliza como antes');
+    /* a caixa 🔓 liberada (as peças já saíram dela) e a sem peça posta não pedem o bipe — o mesmo critério do painel */
+    { const salvoL = fs.readFileSync(arqS, 'utf8'), dl = JSON.parse(salvoL);
+      dl.listas[L1.id].liberadas = { 'CAR-1-02': { em: '2026-12-14T10:00:00.000Z', quem: 'bia' } }; fs.writeFileSync(arqS, JSON.stringify(dl));
+      assert.strictEqual(tvc([]), null, 'liberada: não pede');
+      delete dl.listas[L1.id].liberadas; for (const ln of dl.listas[L1.id].linhas) if (ln.postos) ln.postos['101'] = 0;
+      fs.writeFileSync(arqS, JSON.stringify(dl));
+      assert.strictEqual(tvc([]), null, 'sem peça posta: não pede');
+      fs.writeFileSync(arqS, salvoL); }
+    const salvo = fs.readFileSync(arqS, 'utf8'); fs.writeFileSync(arqS, '{x');
+    try { const x = tvc(['CAR-1-02']); assert.deepStrictEqual([x.st, x.caixa_mudou, /^não deu pra conferir a caixa do 🛒 carrinho deste pedido \(não consegui ler as listas de separação\) — o pedido não foi finalizado$/.test(x.erro)], [503, true, true], JSON.stringify(x)); }
+    finally { fs.writeFileSync(arqS, salvo); } }
+
   /* ═══ C — o painel ═══ */
   const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
   const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-carrinho-caixa.js'), 'utf8').split('{{PREFIXO}}').join(marca.PREFIXO);
@@ -236,6 +258,31 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     assert.deepStrictEqual([bipe('car-1-2'), R.sons.slice(-1)[0], R.avisos.slice(-1)[0]], [true, true, '✅ caixa 02 do carrinho 1 conferida — bipe os produtos'], 'a certa (lida sem o zero)');
     assert.ok(R.el.innerHTML.includes('🛒 caixa 02 · carrinho 1 ✅</span>') && !R.el.innerHTML.includes('bipe a caixa'), 'o selo marca a conferida: ' + R.el.innerHTML);
     assert.strictEqual(bipe('7891234567890'), false, 'conferida: o produto segue pro bipe de sempre'); }
+  /* 14/12 (revisão do Codex de 14/12, R03) A FINALIZAÇÃO DIZ AS CAIXAS CONFERIDAS (o servidor confere se são as de agora); a recusa
+     porque a caixa mudou esquece as conferidas e pergunta de novo; e o bipe da caixa numa lista que AINDA SEPARA confere a de agora por
+     trás (o "não coube" em outro aparelho: CAR-1-02 → CAR-1-03) — o bipe dos produtos passa a pedir a nova */
+  { const espera = async () => { for (let i = 0; i < 5; i++) await new Promise((ok2) => setImmediate(ok2)); };
+    let caixasR = [Object.assign({}, cx1, { aberta: true })];
+    const R = rodar({ resp: () => ({ ok: true, caixas: caixasR }) });
+    const a = R.abrir('101'); await a.feito;
+    const bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx), fin = () => JSON.parse(JSON.stringify(vm.runInContext('caixasDaFinalizacao(pedidoAtual)', R.ctx)));   /* (o objeto vem de outro contexto) */
+    assert.deepStrictEqual(fin(), { caixas: [] }, 'nada conferido: a finalização diz nenhuma');
+    assert.deepStrictEqual([bipe('CAR-1-02'), fin(), R.pedidos.length], [true, { caixas: ['CAR-1-02'] }, 1], 'conferida (perguntou há pouco: não pergunta de novo)');
+    a.p._caixasEm = Date.now() - 6000; caixasR = [Object.assign({}, cx1, { caixa: 'CAR-1-03', aberta: true })];   /* (o "não coube" em outro aparelho) */
+    assert.strictEqual(bipe('CAR-1-02'), true, 'a caixa bipada de novo');
+    await espera();
+    assert.deepStrictEqual([R.pedidos.length, JSON.parse(JSON.stringify(a.p._caixas.map((c) => c.caixa))), bipe('7891234567890'), R.avisos.slice(-1)[0]], [2, ['CAR-1-03'], true, '🛒 bipe antes a caixa 03 do carrinho 1 (a caixa do carrinho com as peças deste pedido)'],
+      'a lista ainda separa: conferiu a de agora por trás — o produto pede a nova');
+    /* a lista que já fechou: a caixa não muda mais — o bipe não pergunta de novo */
+    caixasR = [Object.assign({}, cx1, { caixa: 'CAR-1-03', aberta: false })];
+    await vm.runInContext('caixaDoCarrinho(pedidoAtual)', R.ctx); a.p._caixasEm = Date.now() - 6000;
+    const nP = R.pedidos.length; bipe('CAR-1-03'); await espera();
+    assert.deepStrictEqual([R.pedidos.length - nP, fin()], [0, { caixas: ['CAR-1-02', 'CAR-1-03'] }], 'fechada: não pergunta; a finalização diz as conferidas');
+    /* a recusa da finalização: a outra recusa não mexe; a da caixa esquece as conferidas e pergunta de novo */
+    vm.runInContext('caixaRecusadaNaFinalizacao(pedidoAtual, { ok: false, erro: "o disco" })', R.ctx); vm.runInContext('caixaRecusadaNaFinalizacao(pedidoAtual, null)', R.ctx);
+    assert.deepStrictEqual([R.pedidos.length - nP, fin()], [0, { caixas: ['CAR-1-02', 'CAR-1-03'] }], 'outra recusa: nada muda');
+    vm.runInContext('caixaRecusadaNaFinalizacao(pedidoAtual, { ok: false, caixa_mudou: true, caixas: ["CAR-1-03"] })', R.ctx); await espera();
+    assert.deepStrictEqual([R.pedidos.length - nP, fin(), R.el.innerHTML.includes(' · bipe a caixa')], [1, { caixas: [] }, true], 'a caixa mudou: esquece as conferidas, pergunta de novo e o selo pede o bipe'); }
   /* (Codex, revisão de 11/12) a pergunta das caixas ainda não voltou: o bipe espera (nem o produto passa); voltou ou falhou, segue */
   { const R = rodar({ resp: { ok: true, caixas: [cx1] } });
     const a = R.abrir('101'), bipe = (c) => vm.runInContext('caixaNoBipe(' + JSON.stringify(c) + ')', R.ctx);

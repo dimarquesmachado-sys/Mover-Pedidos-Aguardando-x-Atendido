@@ -123,8 +123,8 @@
   {
    "nome": "t20 a trava da finalizacao nunca recusa",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    if (r.pode) return null;\n    return { st: 409,",
-   "para": "    return null;\n    return { st: 409,"
+   "de": "    if (r.pode) return caixaConferida(o);\n    return { st: 409,",
+   "para": "    return caixaConferida(o);\n    return { st: 409,"
   },
   {
    "nome": "t21 o painel nao sabe dos finalizados",
@@ -153,8 +153,8 @@
   {
    "nome": "t25 a trava nao sabe dos finalizados",
    "arquivo": "lib/checkout/rotas-conferido.js",
-   "de": "finalizados: Object.keys(conf) }); }",
-   "para": "finalizados: [] }); }"
+   "de": "finalizados: Object.keys(conf),\n",
+   "para": "finalizados: [],\n"
   },
   {
    "nome": "t26 a finalizacao travada grava assim mesmo",
