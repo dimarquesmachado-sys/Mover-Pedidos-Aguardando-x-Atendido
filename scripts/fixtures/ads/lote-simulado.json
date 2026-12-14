@@ -27,7 +27,8 @@
 "pedidos": 170,
 "base_mc": 2295,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 110
 },
 {
 "ciclo": "SIM-001",
@@ -56,7 +57,8 @@
 "pedidos": 167,
 "base_mc": 1503,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 108
 },
 {
 "ciclo": "SIM-001",
@@ -85,7 +87,8 @@
 "pedidos": 164,
 "base_mc": 2164.8,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 106
 },
 {
 "ciclo": "SIM-001",
@@ -114,7 +117,8 @@
 "pedidos": 161,
 "base_mc": 2576,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 104
 },
 {
 "ciclo": "SIM-001",
@@ -143,7 +147,8 @@
 "pedidos": 158,
 "base_mc": 1422,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 102
 },
 {
 "ciclo": "SIM-001",
@@ -172,7 +177,8 @@
 "pedidos": 155,
 "base_mc": 2325,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 100
 },
 {
 "ciclo": "SIM-001",
@@ -201,7 +207,8 @@
 "pedidos": 152,
 "base_mc": 1504.8,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 98
 },
 {
 "ciclo": "SIM-001",
@@ -230,7 +237,8 @@
 "pedidos": 149,
 "base_mc": 1430.4,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 96
 },
 {
 "ciclo": "SIM-001",
@@ -259,7 +267,8 @@
 "pedidos": 146,
 "base_mc": 2628,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 94
 },
 {
 "ciclo": "SIM-001",
@@ -288,7 +297,8 @@
 "pedidos": 143,
 "base_mc": 1430,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 92
 },
 {
 "ciclo": "SIM-001",
@@ -317,7 +327,8 @@
 "pedidos": 140,
 "base_mc": 2310,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 91
 },
 {
 "ciclo": "SIM-001",
@@ -346,7 +357,8 @@
 "pedidos": 137,
 "base_mc": 986.4,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 89
 },
 {
 "ciclo": "SIM-001",
@@ -375,7 +387,8 @@
 "pedidos": 134,
 "base_mc": 1447.2,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 87
 },
 {
 "ciclo": "SIM-001",
@@ -404,7 +417,8 @@
 "pedidos": 131,
 "base_mc": 2620,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 85
 },
 {
 "ciclo": "SIM-001",
@@ -433,7 +447,8 @@
 "pedidos": 128,
 "base_mc": 1408,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 83
 },
 {
 "ciclo": "SIM-001",
@@ -462,7 +477,8 @@
 "pedidos": 125,
 "base_mc": 1500,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 81
 },
 {
 "ciclo": "SIM-001",
@@ -491,7 +507,8 @@
 "pedidos": 122,
 "base_mc": 988.2,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 79
 },
 {
 "ciclo": "SIM-001",
@@ -520,7 +537,8 @@
 "pedidos": 119,
 "base_mc": 1428,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 77
 },
 {
 "ciclo": "SIM-001",
@@ -549,7 +567,8 @@
 "pedidos": 116,
 "base_mc": 2552,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 75
 },
 {
 "ciclo": "SIM-001",
@@ -578,7 +597,8 @@
 "pedidos": 113,
 "base_mc": 904,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 73
 },
 {
 "ciclo": "SIM-001",
@@ -607,7 +627,8 @@
 "pedidos": 110,
 "base_mc": 1485,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 71
 },
 {
 "ciclo": "SIM-001",
@@ -636,7 +657,8 @@
 "pedidos": 107,
 "base_mc": 963,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 69
 },
 {
 "ciclo": "SIM-001",
@@ -665,7 +687,8 @@
 "pedidos": 104,
 "base_mc": 1372.8,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 67
 },
 {
 "ciclo": "SIM-001",
@@ -694,7 +717,8 @@
 "pedidos": 101,
 "base_mc": 1616,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 65
 },
 {
 "ciclo": "SIM-001",
@@ -723,7 +747,8 @@
 "pedidos": 98,
 "base_mc": 882,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 63
 },
 {
 "ciclo": "SIM-001",
@@ -752,7 +777,8 @@
 "pedidos": 95,
 "base_mc": 1425,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 61
 },
 {
 "ciclo": "SIM-001",
@@ -781,7 +807,8 @@
 "pedidos": 92,
 "base_mc": 910.8,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 59
 },
 {
 "ciclo": "SIM-001",
@@ -810,7 +837,8 @@
 "pedidos": 89,
 "base_mc": 854.4,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 57
 },
 {
 "ciclo": "SIM-001",
@@ -839,7 +867,8 @@
 "pedidos": 86,
 "base_mc": 1548,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 55
 },
 {
 "ciclo": "SIM-001",
@@ -868,7 +897,8 @@
 "pedidos": 83,
 "base_mc": 830,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 53
 },
 {
 "ciclo": "SIM-001",
@@ -897,7 +927,8 @@
 "pedidos": 53,
 "base_mc": 874.5,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 34
 },
 {
 "ciclo": "SIM-001",
@@ -926,7 +957,8 @@
 "pedidos": 52,
 "base_mc": 374.4,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 33
 },
 {
 "ciclo": "SIM-001",
@@ -955,7 +987,8 @@
 "pedidos": 51,
 "base_mc": 550.8,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 33
 },
 {
 "ciclo": "SIM-001",
@@ -984,7 +1017,8 @@
 "pedidos": 50,
 "base_mc": 1000,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 32
 },
 {
 "ciclo": "SIM-001",
@@ -1013,7 +1047,8 @@
 "pedidos": 49,
 "base_mc": 539,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 31
 },
 {
 "ciclo": "SIM-001",
@@ -1042,7 +1077,8 @@
 "pedidos": 48,
 "base_mc": 576,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 31
 },
 {
 "ciclo": "SIM-001",
@@ -1071,7 +1107,8 @@
 "pedidos": 47,
 "base_mc": 380.7,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 30
 },
 {
 "ciclo": "SIM-001",
@@ -1100,7 +1137,8 @@
 "pedidos": 46,
 "base_mc": 552,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 29
 },
 {
 "ciclo": "SIM-001",
@@ -1129,7 +1167,8 @@
 "pedidos": 45,
 "base_mc": 990,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 29
 },
 {
 "ciclo": "SIM-001",
@@ -1158,7 +1197,8 @@
 "pedidos": 44,
 "base_mc": 352,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 28
 },
 {
 "ciclo": "SIM-001",
@@ -1187,7 +1227,8 @@
 "pedidos": 43,
 "base_mc": 580.5,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 27
 },
 {
 "ciclo": "SIM-001",
@@ -1216,7 +1257,8 @@
 "pedidos": 42,
 "base_mc": 378,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 27
 },
 {
 "ciclo": "SIM-001",
@@ -1245,7 +1287,8 @@
 "pedidos": 41,
 "base_mc": 541.2,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 26
 },
 {
 "ciclo": "SIM-001",
@@ -1274,7 +1317,8 @@
 "pedidos": 40,
 "base_mc": 640,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 26
 },
 {
 "ciclo": "SIM-001",
@@ -1303,7 +1347,8 @@
 "pedidos": 39,
 "base_mc": 351,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 25
 },
 {
 "ciclo": "SIM-001",
@@ -1332,7 +1377,8 @@
 "pedidos": 38,
 "base_mc": 570,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 24
 },
 {
 "ciclo": "SIM-001",
@@ -1361,7 +1407,8 @@
 "pedidos": 37,
 "base_mc": 366.3,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 24
 },
 {
 "ciclo": "SIM-001",
@@ -1390,7 +1437,8 @@
 "pedidos": 36,
 "base_mc": 345.6,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 23
 },
 {
 "ciclo": "SIM-001",
@@ -1419,7 +1467,8 @@
 "pedidos": 35,
 "base_mc": 630,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 22
 },
 {
 "ciclo": "SIM-001",
@@ -1448,7 +1497,8 @@
 "pedidos": 34,
 "base_mc": 340,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 22
 },
 {
 "ciclo": "SIM-001",
@@ -1477,7 +1527,8 @@
 "pedidos": 33,
 "base_mc": 544.5,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 21
 },
 {
 "ciclo": "SIM-001",
@@ -1506,7 +1557,8 @@
 "pedidos": 32,
 "base_mc": 230.4,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 20
 },
 {
 "ciclo": "SIM-001",
@@ -1535,7 +1587,8 @@
 "pedidos": 31,
 "base_mc": 334.8,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 20
 },
 {
 "ciclo": "SIM-001",
@@ -1564,7 +1617,8 @@
 "pedidos": 30,
 "base_mc": 600,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 19
 },
 {
 "ciclo": "SIM-001",
@@ -1593,7 +1647,8 @@
 "pedidos": 29,
 "base_mc": 319,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 18
 },
 {
 "ciclo": "SIM-001",
@@ -1622,7 +1677,8 @@
 "pedidos": 28,
 "base_mc": 336,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 18
 },
 {
 "ciclo": "SIM-001",
@@ -1651,7 +1707,8 @@
 "pedidos": 27,
 "base_mc": 218.7,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 17
 },
 {
 "ciclo": "SIM-001",
@@ -1680,7 +1737,8 @@
 "pedidos": 26,
 "base_mc": 312,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 16
 },
 {
 "ciclo": "SIM-001",
@@ -1709,7 +1767,8 @@
 "pedidos": 25,
 "base_mc": 550,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 16
 },
 {
 "ciclo": "SIM-001",
@@ -1738,7 +1797,8 @@
 "pedidos": 24,
 "base_mc": 192,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 15
 },
 {
 "ciclo": "SIM-001",
@@ -1767,7 +1827,8 @@
 "pedidos": 12,
 "base_mc": 162,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 7
 },
 {
 "ciclo": "SIM-001",
@@ -1796,7 +1857,8 @@
 "pedidos": 12,
 "base_mc": 108,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 7
 },
 {
 "ciclo": "SIM-001",
@@ -1825,7 +1887,8 @@
 "pedidos": 11,
 "base_mc": 145.2,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 7
 },
 {
 "ciclo": "SIM-001",
@@ -1854,7 +1917,8 @@
 "pedidos": 11,
 "base_mc": 176,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 7
 },
 {
 "ciclo": "SIM-001",
@@ -1883,7 +1947,8 @@
 "pedidos": 10,
 "base_mc": 90,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 6
 },
 {
 "ciclo": "SIM-001",
@@ -1912,7 +1977,8 @@
 "pedidos": 10,
 "base_mc": 150,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 6
 },
 {
 "ciclo": "SIM-001",
@@ -1941,7 +2007,8 @@
 "pedidos": 9,
 "base_mc": 89.1,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 5
 },
 {
 "ciclo": "SIM-001",
@@ -1970,7 +2037,8 @@
 "pedidos": 9,
 "base_mc": 86.4,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 5
 },
 {
 "ciclo": "SIM-001",
@@ -1999,7 +2067,8 @@
 "pedidos": 8,
 "base_mc": 144,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 5
 },
 {
 "ciclo": "SIM-001",
@@ -2028,7 +2097,8 @@
 "pedidos": 8,
 "base_mc": 80,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 5
 },
 {
 "ciclo": "SIM-001",
@@ -2057,7 +2127,8 @@
 "pedidos": 7,
 "base_mc": 115.5,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 4
 },
 {
 "ciclo": "SIM-001",
@@ -2086,7 +2157,8 @@
 "pedidos": 7,
 "base_mc": 50.4,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 4
 },
 {
 "ciclo": "SIM-001",
@@ -2115,7 +2187,8 @@
 "pedidos": 6,
 "base_mc": 64.8,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 3
 },
 {
 "ciclo": "SIM-001",
@@ -2144,7 +2217,8 @@
 "pedidos": 6,
 "base_mc": 120,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 3
 },
 {
 "ciclo": "SIM-001",
@@ -2173,7 +2247,8 @@
 "pedidos": 5,
 "base_mc": 55,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 3
 },
 {
 "ciclo": "SIM-001",
@@ -2202,7 +2277,8 @@
 "pedidos": 5,
 "base_mc": 60,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 3
 },
 {
 "ciclo": "SIM-001",
@@ -2231,7 +2307,8 @@
 "pedidos": 4,
 "base_mc": 32.4,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 2
 },
 {
 "ciclo": "SIM-001",
@@ -2260,7 +2337,8 @@
 "pedidos": 4,
 "base_mc": 48,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 2
 },
 {
 "ciclo": "SIM-001",
@@ -2289,7 +2367,8 @@
 "pedidos": 3,
 "base_mc": 66,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 1
 },
 {
 "ciclo": "SIM-001",
@@ -2318,7 +2397,8 @@
 "pedidos": 3,
 "base_mc": 24,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 1
 },
 {
 "ciclo": "SIM-001",
@@ -2347,7 +2427,8 @@
 "pedidos": 2,
 "base_mc": 27,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 1
 },
 {
 "ciclo": "SIM-001",
@@ -2376,7 +2457,8 @@
 "pedidos": 2,
 "base_mc": 18,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 1
 },
 {
 "ciclo": "SIM-001",
@@ -2405,7 +2487,8 @@
 "pedidos": 1,
 "base_mc": 13.2,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2434,7 +2517,8 @@
 "pedidos": 1,
 "base_mc": 16,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2463,7 +2547,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2492,7 +2577,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 155,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2521,7 +2607,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 95,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2550,7 +2637,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 125,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2579,7 +2667,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 205,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 },
 {
 "ciclo": "SIM-001",
@@ -2608,7 +2697,8 @@
 "pedidos": 0,
 "base_mc": 0,
 "preco_ref": 105,
-"orcamento_atual": 2
+"orcamento_atual": 2,
+"unidades_ads": 0
 }
 ],
 "limites": [
@@ -2662,5 +2752,6 @@
 "usado_mes": 280,
 "reservado": 0
 }
-]
+],
+"_nota": "Carteira FICTÍCIA do pacote Girassol Ads (90 anúncios SIM-). unidades_ads = pedidos_ads é suposição DESTA amostra (1 unidade por pedido pago), escrita aqui de propósito — o código nunca presume isso (revisão do ChatGPT, 13/12)."
 }

@@ -834,7 +834,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        na página e a folga do fim): achata o que precisar (até 87%, com as letras do tamanho de sempre), o resto encolhe
        tudo junto, e ela estica pros lados (até 160%) na largura que sobra. A tela dele: janela de 2194 × 1173, a planta
        começando a 308 da página, 2128 de largura no card */
-    const t = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const t = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
     const des = t.caixa.document.querySelector('#planta .pl-desenho'), livre = 1173 - 308 - 64, k = livre / 947 / 0.87;
     const tam = () => [des.style['--ex'], des.style['--ey'], des.style.transform, t.el('planta').style.width, t.el('planta').style.height];
     assert.deepStrictEqual(tam(), ['1.6', '0.87', 'scale(' + k + ') translate(' + (-48 * 1.6) + 'px,' + (-128 * 0.87) + 'px)', Math.round(1146 * 1.6 * k) + 'px', livre + 'px'], 'cabe na altura que sobra; mais larga');
@@ -849,47 +849,50 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const k2 = Math.round(k * 1.25 * 100) / 100;
     assert.deepStrictEqual(tam(), [String(2128 / 1146 / k2), '0.87', 'scale(' + k2 + ') translate(' + (-48 * (2128 / 1146 / k2)) + 'px,' + (-128 * 0.87) + 'px)', '2128px', Math.round(947 * 0.87 * k2) + 'px'], 'zoom: a largura do card, mais alta que a tela');
     t.clicar({ acao: 'zoom', zoom: 'menos' });
-    assert.deepStrictEqual([tam()[4], t.guardado.galpao_planta_zoom], [livre + 'px', 'inteira'], '− volta pro "cabe na tela"');
-    /* sem escolha guardada (o automático): na tela larga também cabe */
-    const au = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
-    assert.strictEqual(au.el('planta').style.height, livre + 'px', 'o automático também cabe na tela');
+    assert.deepStrictEqual([tam()[4], t.guardado.galpao_planta_zoom], [livre + 'px', undefined], '− volta pro "cabe na tela" (14/12: o zoom do Mapeamento não é guardado no navegador)');
+    /* 14/12 — o zoom guardado (o de antes, ou o da tela de Endereços) não vale aqui: abre com o galpão inteiro */
+    const au = montar({ janela: 2194, alturaJanela: 1173, largura: 2128, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: '1.6' } }); await folga();
+    assert.deepStrictEqual([au.el('planta').style.height, au.el('zoomInteira').attrs['aria-pressed']], [livre + 'px', 'true'], 'o zoom guardado não vale: cabe na tela');
     /* janela folgada (mais alta que a planta): nada achata, e ela CRESCE além do tamanho natural (até 160%) */
-    const gr = montar({ janela: 3840, alturaJanela: 2000, largura: 3700, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const gr = montar({ janela: 3840, alturaJanela: 2000, largura: 3700, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
     const dg = gr.caixa.document.querySelector('#planta .pl-desenho');
     assert.deepStrictEqual([dg.style['--ey'], dg.style['--ex'], dg.style.transform, gr.el('planta').style.height], ['1', '1.6', 'scale(1.6) translate(' + (-48 * 1.6) + 'px,-128px)', Math.round(947 * 1.6) + 'px']);
     /* notebook pequeno (1366 × 650): embaixo do título não dá pra caber legível — ela ganha UMA TELA inteira (a pessoa
        rola até a planta e vê o galpão todo) */
-    const nb = montar({ janela: 1366, alturaJanela: 650, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const nb = montar({ janela: 1366, alturaJanela: 650, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
     assert.deepStrictEqual([nb.el('planta').style.height, nb.el('planta').style.width, nb.caixa.document.querySelector('#planta .pl-desenho').style['--ey']], [(650 - 64) + 'px', '1300px', '0.87']);
     /* janela baixinha (não cabe nem numa tela, legível) e tela estreita (celular, tablet em pé): como era — só a largura */
-    const bx = montar({ janela: 1366, alturaJanela: 480, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const bx = montar({ janela: 1366, alturaJanela: 480, largura: 1300, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
     assert.deepStrictEqual([bx.el('planta').style.height, bx.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], bx.caixa.document.querySelector('#planta .pl-desenho').style['--ex']], ['947px', '1', String(1300 / 1146)]);
-    const ce = montar({ janela: 899, alturaJanela: 1173, largura: 860, topoPlanta: 308, guardado: { localizacao_modo: 'planta', galpao_planta_zoom: 'inteira' } }); await folga();
+    const ce = montar({ janela: 899, alturaJanela: 1173, largura: 860, topoPlanta: 308, guardado: { localizacao_modo: 'planta' } }); await folga();
     assert.deepStrictEqual([ce.el('planta').style.height, ce.caixa.document.querySelector('#planta .pl-desenho').style['--ey'], ce.caixa.document.querySelector('#planta .pl-desenho').style.transform], [Math.round(947 * 860 / 1146) + 'px', '1', 'scale(' + (860 / 1146) + ') translate(-48px,-128px)']); }
-  { /* "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo; hoje só deixa dar zoom in" */
+  { /* "faz um jeito de eu conseguir dar um zoom out na planta e ver o mapa todo; hoje só deixa dar zoom in" — e (14/12) "faz o mapa
+       começar como se estivesse clicado [n]o botão amarelo, pois tá vindo abrindo com um leve zoom": abre com o galpão inteiro */
     const t = montar({ largura: 360 }); await folga();
     const des = t.caixa.document.querySelector('#planta .pl-desenho'), escala = () => Number(/^scale\(([\d.]+)\)/.exec(des.style.transform)[1]);
-    assert.deepStrictEqual([escala(), t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [0.55, false, false, 'false'], 'celular sem escolha: 55%, rola de lado');
+    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomMais').disabled, t.el('zoomInteira').attrs['aria-pressed']], [360 / 1146, '360px', true, false, 'true'],
+      'celular: abre com o galpão inteiro na largura da tela (o ⤢ aceso), sem o leve zoom de 55%');
+    for (let i = 0; i < 3; i++) t.clicar({ acao: 'zoom', zoom: 'mais' });
     t.clicar({ acao: 'zoom', zoom: 'inteira' });
-    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomInteira').attrs['aria-pressed'], t.guardado.galpao_planta_zoom], [360 / 1146, '360px', true, 'true', 'inteira'], 'o galpão inteiro na largura da tela');
+    assert.deepStrictEqual([escala(), t.el('planta').style.width, t.el('zoomMenos').disabled, t.el('zoomInteira').attrs['aria-pressed'], t.guardado.galpao_planta_zoom], [360 / 1146, '360px', true, 'true', undefined], 'três + e o ⤢: volta direto pro galpão inteiro (e nada é guardado)');
     t.el('plantaRolagem').clientWidth = 720; t.ouvJan.resize();
     assert.strictEqual(escala(), 720 / 1146, '"inteira" acompanha a largura (celular deitado)');
     t.el('plantaRolagem').clientWidth = 360; t.ouvJan.resize();
     t.clicar({ acao: 'zoom', zoom: 'mais' });
-    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom, t.el('zoomInteira').attrs['aria-pressed'], t.el('zoomMenos').disabled], [0.39, '0.39', 'false', false]);
+    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom, t.el('zoomInteira').attrs['aria-pressed'], t.el('zoomMenos').disabled], [0.39, undefined, 'false', false]);
     t.clicar({ acao: 'zoom', zoom: 'menos' });
-    assert.deepStrictEqual([escala(), t.guardado.galpao_planta_zoom], [360 / 1146, 'inteira'], 'voltou pra largura da tela');
+    assert.deepStrictEqual([escala(), t.el('zoomInteira').attrs['aria-pressed']], [360 / 1146, 'true'], 'voltou pra largura da tela');
     for (let i = 0; i < 12; i++) t.clicar({ acao: 'zoom', zoom: 'mais' });
     assert.deepStrictEqual([escala(), t.el('zoomMais').disabled, t.el('planta').style.width], [1.6, true, Math.round(1146 * 1.6) + 'px'], 'teto de 160%');
     t.clicar({ acao: 'zoom', zoom: 'menos' }); assert.deepStrictEqual([escala(), t.el('zoomMais').disabled], [1.28, false]);
     assert.deepStrictEqual([des.style['--ex'], des.style['--ey']], ['1', '1'], 'no celular a planta não estica nem achata');
-    /* o navegador lembra (a mesma chave da tela de Endereços); lixo guardado = o automático */
-    const t2z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'inteira' } }); await folga();
-    assert.ok(/^scale\(0\.314/.test(t2z.caixa.document.querySelector('#planta .pl-desenho').style.transform) && t2z.el('zoomInteira').attrs['aria-pressed'] === 'true');
-    const t3z = montar({ largura: 360, guardado: { galpao_planta_zoom: '0.44' } }); await folga();
-    assert.ok(/^scale\(0\.44\)/.test(t3z.caixa.document.querySelector('#planta .pl-desenho').style.transform));
-    const t4z = montar({ largura: 360, guardado: { galpao_planta_zoom: 'lixo' } }); await folga();
-    assert.ok(/^scale\(0\.55\)/.test(t4z.caixa.document.querySelector('#planta .pl-desenho').style.transform)); }
+    /* 14/12 — o zoom guardado no navegador (o de antes desta mudança, ou o da tela de Endereços — a mesma chave) NÃO vale aqui:
+       qualquer que seja, abre com o galpão inteiro; e a pinça não guarda */
+    for (const g of ['inteira', '0.44', '1.6', 'lixo']) {
+      const tz = montar({ largura: 360, guardado: { galpao_planta_zoom: g } }); await folga();
+      assert.ok(/^scale\(0\.314/.test(tz.caixa.document.querySelector('#planta .pl-desenho').style.transform) && tz.el('zoomInteira').attrs['aria-pressed'] === 'true', 'guardado ' + g + ': abre inteira');
+      assert.strictEqual(tz.guardado.galpao_planta_zoom, g, 'e o guardado (o da tela de Endereços) fica como estava');
+    } }
   /* 11/12 — 🥛 / 🎨 QUANTO CADA PRÉDIO ESTÁ CHEIO (ocupacao-mapa-galpao): a planta e o ☰ Mapa pintados com o estoque contado (as
      posições com estoque ÷ as do prédio); a barra do modo em cima do mapa; o toque troca e fica lembrado; aberto de novo, o lembrado */
   { const t = montar({ guardado: { localizacao_modo: 'planta' } }); await folga();

@@ -1,6 +1,6 @@
 {
  "origem": "Devoluções do Mercado Livre por item, o recálculo do guardado e a etapa da madrugada (13/12 — Codex, revisão de 13/12, 6.1)",
- "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela)",
+ "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela); (14/12, R13) a releitura da reclamação que mudou ou está em aberto; (Codex #1308) o rodízio das relidas e das que falharam no lote, e a marca da relida que falhou",
  "testes": [
   "scripts/teste-ml-devolucoes-por-item.js"
  ],
@@ -134,14 +134,14 @@
   {
    "nome": "f8 as tentativas que falharam não são contadas",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1;\n      detalhesFalharam++;",
-   "para": "      d.detalhe_tentativas = 0;\n      detalhesFalharam++;"
+   "de": "      d.detalhe_tentativas = (Number(d.detalhe_tentativas) || 0) + 1;\n",
+   "para": "      d.detalhe_tentativas = 0;\n"
   },
   {
-   "nome": "f9 quem já falhou toma a vez das novas (sem a ordem)",
+   "nome": "f9 (Codex #1308) a que já falhou volta pra vez dela — segura as outras",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    .sort((a, b) => (Number(a.detalhe_tentativas) || 0) - (Number(b.detalhe_tentativas) || 0))   // (quem falhou menos vai na frente)\n",
-   "para": ""
+   "de": "const vez = d => ((Number(d.detalhe_tentativas) || 0) > 0 ? 2 : semDetalhe(d) ? 0 :",
+   "para": "const vez = d => (semDetalhe(d) ? 0 :"
   },
   {
    "nome": "l1 o lote pedido não vale (sempre 120 por coleta)",
@@ -158,8 +158,8 @@
   {
    "nome": "f10 a que detalhou continua com as tentativas de antes",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      delete d.refazer; delete d.detalhe_tentativas;",
-   "para": "      delete d.refazer;"
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.refazer; delete d.reconsultar;"
   },
   {
    "nome": "f11 o corpo do pedido que não dá pra ler não é falha",
@@ -170,14 +170,14 @@
   {
    "nome": "r1 o que está pela regra antiga não é refeito",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
-   "para": "const falta = d => d && (!d.detalhe_em || d.refazer === true);"
+   "de": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
+   "para": "const semDetalhe = d => d && (!d.detalhe_em || d.refazer === true);"
   },
   {
    "nome": "r2 o `refazer` não relê o que já está na regra nova",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
-   "para": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA);"
+   "de": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
+   "para": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA);"
   },
   {
    "nome": "r3 o valor de antes não fica guardado",
@@ -242,8 +242,8 @@
   {
    "nome": "r11 a marca de refazer fica no registro depois de refeito",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      delete d.refazer; delete d.detalhe_tentativas;",
-   "para": "      delete d.detalhe_tentativas;"
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.reconsultar; delete d.detalhe_tentativas;"
   },
   {
    "nome": "s1 o valor do item não entra no total (só na linha do SKU)",
@@ -539,7 +539,7 @@
   {
    "nome": "x7 (Codex #1284) a que falhou conta como na fila (só esperando a vez)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
    "para": "na_fila: aindaSemDetalhe, erro };"
   },
   {
@@ -679,6 +679,159 @@
    "arquivo": "lib/ml-devolucoes.js",
    "de": "[].concat(rc.ficaram_sem_valor ? [rc.ficaram_sem_valor + ' sem valor'] : [], ",
    "para": "[].concat([], "
+  },
+  {
+   "nome": "d1 a reclamação que mudou não é relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
+   "para": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = false;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d2 a mudança de etapa não conta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "String(reg.etapa || '') !== String(c.stage || '') ||",
+   "para": "false ||",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d3 a mudança da hora não conta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "            String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
+   "para": "            false)) reg.reconsultar = true;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d4 a reclamação aberta não é relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (String(c.status || '') === 'opened') vistaAberta[id] = 1;",
+   "para": "if (false) vistaAberta[id] = 1;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d5 o dinheiro retido não é relido",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "vistaAberta[String(d.claim_id)] || String(d.dinheiro || '') === 'retained'",
+   "para": "vistaAberta[String(d.claim_id)]",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d6 a marca de reler some sem reler",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const falta = d => d && (semDetalhe(d) || d.reconsultar === true || emAberto(d));",
+   "para": "const falta = d => d && (semDetalhe(d) || emAberto(d));",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d7 a relida toma a vez da nova",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "semDetalhe(d) ? 0 : d.reconsultar === true ? 1 : 2);",
+   "para": "0);",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d8 a marca de reler fica depois de relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.refazer; delete d.detalhe_tentativas;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d9 a aberta conta como sem detalhe",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(semDetalhe).length;",
+   "para": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(falta).length;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d10 (Codex #1308) as em aberto não se revezam no lote",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": ".sort((a, b) => vez(a) - vez(b) || tentadaEm(a).localeCompare(tentadaEm(b)))",
+   "para": ".sort((a, b) => vez(a) - vez(b))",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d11 (Codex #1308) a tentada há menos tempo vai na frente",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "tentadaEm(a).localeCompare(tentadaEm(b))",
+   "para": "tentadaEm(b).localeCompare(tentadaEm(a))",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d12 (Codex #1308) a relida que falhou no meio perde a marca",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (d.detalhe_em) d.reconsultar = true;",
+   "para": "if (false) d.reconsultar = true;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d13 (Codex #1308) a relida que falhou sai do na_fila",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (semDetalhe(d)) falharamSemDetalhe++;",
+   "para": "falharamSemDetalhe++;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d14 (Codex #1308) o na_fila desconta todas as que falharam",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
+   "para": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d15 (Codex #1308) a hora da falha não conta no rodízio",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "return a > b ? a : b; };",
+   "para": "return a; };",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d16 (Codex #1308) a hora da falha não é gravada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      d.detalhe_falhou_em = new Date().toISOString();   // (a hora da falha: o lugar dela no rodízio — ver `vez`)\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d17 (Codex #1308) a falha fica depois de relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " delete d.detalhe_falhou_em;\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
   }
  ]
 }
