@@ -112,6 +112,18 @@
    "arquivo": "lib/vendedor-piloto.js",
    "de": "if (configPeca.freado(x.empresa, x.env) || conf.modo_efetivo === 'desligado') {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "v20 SKU fora da lista recebe recomendação e verba",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (!cfg.skus.includes(String((f && f.sku) || '').trim())) return { f, fora: true, falta: [] };",
+   "para": "if (false) return { f, fora: true, falta: [] };"
+  },
+  {
+   "nome": "v21 a carteira de Ads que não fechou vira 'nada a fazer'",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (erroAds) for (const b of paraAds) b.falta.push(",
+   "para": "if (false) for (const b of paraAds) b.falta.push("
   }
  ]
 }

@@ -26,7 +26,7 @@ const medirMargem = (ficha, preco) => {
 };
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-'));
-const SKUS = FIX.cenarios.map((c) => c.ficha.sku).concat(FIX.carteira.map((f) => f.sku));
+const SKUS = FIX.cenarios.map((c) => c.ficha.sku).concat(FIX.carteira.map((f) => f.sku), ['N8', 'N9']);
 fs.writeFileSync(path.join(tmp, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples',
   piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 }));
 const CONF = CFG.carregar(tmp, { empresa: 'girassol', env: {} });
@@ -200,6 +200,19 @@ for (const c of FIX.cenarios) {
   assert.deepStrictEqual([freada.rodou, freada.cartoes.length], [false, 0]);
   const desligada = roda([C01()], { config: CFG.carregar(tmp, { empresa: 'girassol', env: { AGENTES_PRECO_DESLIGAR: '1' } }) });
   assert.deepStrictEqual([desligada.rodou, desligada.cartoes.length], [false, 0]);
+  /* 8. a carteira de Ads não fechou (janelas misturadas): todos os que dependiam dela viram "não sei", não "nada a fazer" */
+  const C02 = copia(FIX.cenarios[1].ficha); C02.vendas.dias = 29;
+  const mist = roda([C01(), C02]);
+  assert.deepStrictEqual(mist.cartoes.map((c) => c.estrategia), ['FALTAM_DADOS', 'FALTAM_DADOS']);
+  assert.ok(mist.cartoes.every((c) => /ciclos ou janelas misturados/.test(c.problemas[0]) && c.risco.perda_maxima_mes == null), JSON.stringify(mist.cartoes[0].problemas));
+  /* 9. SKU fora da lista liberada: nenhuma recomendação, e não entra na verba da carteira */
+  const tmp3 = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-escopo-'));
+  fs.writeFileSync(path.join(tmp3, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS.filter((k) => k !== 'C01'), prazo_dias_padrao: 60 }));
+  const fora = roda([C01(), copia(FIX.cenarios[1].ficha)], { config: CFG.carregar(tmp3, { empresa: 'girassol', env: {} }) });
+  const c1 = fora.cartoes.find((c) => c.sku === 'C01');
+  assert.deepStrictEqual([c1.estrategia, c1.ads.sugerido, c1.acoes.ads], ['FORA_DA_LISTA', 10, 'MANTER']);
+  assert.strictEqual(fora.ads.plano.total, fora.cartoes.find((c) => c.sku === 'C02').ads.sugerido, 'só o C02 (liberado) entrou na carteira de Ads');
+  fs.rmSync(tmp3, { recursive: true, force: true });
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
