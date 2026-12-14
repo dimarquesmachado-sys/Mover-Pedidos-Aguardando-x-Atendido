@@ -581,7 +581,10 @@ function desenhar(){
   if (aberto === 'estoque') porPlanta('ePlanta', temPlanta && naPl ? REL.pintaPlanta(ruas, sel || []) : null);
   desenharEmpresas();
   const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), ix = indiceVer(emp), falta = emp && vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro;
-  relAgora = temPlanta && ix && !falta ? REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: nomeEmp }) : null;
+  /* 13/12 (anotado no #1291): sem o estoque contado da OUTRA empresa, o índice é só o desta — a posição dela pareceria livre: as
+     posições dizem "com estoque da <esta>" e não contam "livres" (o mesmo da escolha de uma empresa só) */
+  const soDe = nomeEmp || (faltaEstoque && CASA && CASA.nome ? String(CASA.nome) : '');
+  relAgora = temPlanta && ix && !falta ? REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: soDe }) : null;
   $('titulo').textContent = '📦 Estoque' + (temPlanta && sel ? ' de: ' + REL.tituloDaSelecao(ruas, sel) : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
   $('contadoAte').textContent = relAgora && lidoEm ? 'lido às ' + lidoEm.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('numeros').innerHTML = relAgora ? REL.numerosHtml(relAgora) : '';

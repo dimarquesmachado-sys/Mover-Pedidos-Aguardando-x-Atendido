@@ -161,7 +161,7 @@
   {
    "nome": "h2 o 📦 da escolhida diz o livre",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: nomeEmp })",
+   "de": "REL.montar(ruas, ix, sel || [], { casa: CASA, soEmpresa: soDe })",
    "para": "REL.montar(ruas, ix, sel || [], { casa: CASA })",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
