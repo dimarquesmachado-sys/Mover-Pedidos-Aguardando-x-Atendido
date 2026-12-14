@@ -1,0 +1,81 @@
+{
+ "origem": "Piloto Girassol Ads, etapa 13 (o dono trouxe a 2ª avaliação do ChatGPT em 13/12/2026: \"Analisar a carteira inteira antes de distribuir qualquer valor\" … \"Ausência de verba adicional não deverá, isoladamente, ser interpretada como necessidade de interromper todas as campanhas rentáveis\") — a ordem fixa, a verba nova separada do orçamento de hoje, a verba parada, a concentração, o teto, o freio e o controle",
+ "_nota": "lib/ads-otimizador.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+ "testes": [
+  "scripts/teste-ads-otimizador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 a ordem da lista volta a decidir a verba",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "const dele = fichas.filter((f) => f.linha.agente === ag).sort(ordem);",
+   "para": "const dele = fichas.filter((f) => f.linha.agente === ag);"
+  },
+  {
+   "nome": "o2 sem verba nova, a campanha lucrativa perde o orçamento de hoje",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "f.proposto = Math.min(f.atual, aguenta);",
+   "para": "f.proposto = Math.min(f.atual, aguenta, 0);"
+  },
+  {
+   "nome": "o3 a verba parada some: quem devolveu pouco ganha verba nova",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "|| f.retorno == null || f.retorno < p.retorno_min) continue;",
+   "para": "|| f.retorno == null) continue;"
+  },
+  {
+   "nome": "o4 sem limite de concentração",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "const da = Math.max(0, Math.min(falta, cap, livre, folgaTeto));",
+   "para": "const da = Math.max(0, Math.min(falta, livre, folgaTeto));"
+  },
+  {
+   "nome": "o5 o teto corta das MAIS rentáveis",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "for (const f of [...dele].reverse()) {",
+   "para": "for (const f of [...dele]) {"
+  },
+  {
+   "nome": "o6 o que está em revisão perde o dinheiro",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "} else f.proposto = f.classe === 'revisar' ? f.atual : 0;",
+   "para": "} else f.proposto = 0;"
+  },
+  {
+   "nome": "o7 o freio não zera a verba",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "{ acao = 'EMERGENCIA'; ads = 0; codigo = 'FREIO';",
+   "para": "{ acao = 'EMERGENCIA'; codigo = 'FREIO';"
+  },
+  {
+   "nome": "o8 o controle perde o orçamento de hoje",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "ads = f.classe === 'controle' ? f.atual : (f.proposto || 0);",
+   "para": "ads = f.proposto || 0;"
+  },
+  {
+   "nome": "o9 ruptura ganha verba nova",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (f.classe !== 'elegivel' || f.ruptura || f.reduzido ||",
+   "para": "if (f.classe !== 'elegivel' || f.reduzido ||"
+  },
+  {
+   "nome": "o10 empate no retorno: a posição na lista desempata",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "_cmp(a.linha.sku, b.linha.sku) || _cmp(a.linha.anuncio, b.linha.anuncio);",
+   "para": "0;"
+  },
+  {
+   "nome": "o11 orçamento de hoje acima do que a margem aguenta é mantido",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "const aguenta = _cent(f.m.limiteDia);",
+   "para": "const aguenta = Infinity;"
+  },
+  {
+   "nome": "o12 amostra pequena pausa em vez de revisar (custo por pedido perguntado antes)",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',",
+   "para": "  if (x.ads > m.limite_ads_un * x.pedidos_ads + 1e-8) return { classe: 'pausar', codigo: 'CUSTO_POR_PEDIDO', motivo: '' };\n  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',"
+  }
+ ]
+}
