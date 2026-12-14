@@ -100,6 +100,24 @@
    "arquivo": "lib/ads-gaiola.js",
    "de": "dia: _c(x.limites.agentes[ag].dia) - _c(x.consumo.agentes[ag].dia) - resAg(ag, 'dia_c') };",
    "para": "dia: _c(x.limites.agentes[ag].dia) - resAg(ag, 'dia_c') };"
+  },
+  {
+   "nome": "g17 a campanha de fora não conta no limite do agente dono dela",
+   "arquivo": "lib/ads-gaiola.js",
+   "de": "return [ag, { hoje: soma(doAg(ag), (p) => restoHoje(p, manter(p))) + fh, diario: soma(doAg(ag), manter) + fc }];",
+   "para": "return [ag, { hoje: soma(doAg(ag), (p) => restoHoje(p, manter(p))), diario: soma(doAg(ag), manter) }];"
+  },
+  {
+   "nome": "g18 sem a divisão por agente das de fora, expande",
+   "arquivo": "lib/ads-gaiola.js",
+   "de": "if (fora != null && fora > 0 && !foraAg) faltaDado.push(",
+   "para": "if (false) faltaDado.push("
+  },
+  {
+   "nome": "g19 a rodada revista sem expansão segura a reserva antiga",
+   "arquivo": "lib/ads-gaiola.js",
+   "de": "if (expDia === 0 && x.rodada && livro.reservas.some(",
+   "para": "if (false && livro.reservas.some("
   }
  ]
 }

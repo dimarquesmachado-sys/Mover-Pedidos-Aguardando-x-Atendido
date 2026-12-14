@@ -62,9 +62,9 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const com = (extra) => G.conferir(base(pasta('expo' + Math.random()), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' }), prop('K1', { agente: 'Controle', ads_dia: 40, orcamento_atual: 40 })],
       Object.assign({ limites: LIM({ empresa: { dia: 55, mes: 30000 } }) }, extra || {})));
     assert.deepStrictEqual(por(await com()), { K1: 'MANTER:OK:40', S1: 'AUMENTAR:OK:15' }, '10 + 40 + 5 = 55 cabe');
-    const r = await com({ fora_do_piloto: { orcamento_dia: 1 } });
+    const r = await com({ fora_do_piloto: { orcamento_dia: 1, por_agente: {} } });
     assert.deepStrictEqual(por(r).S1, 'AUMENTAR:GAIOLA_FOLGA:14', 'com R$ 1/dia de fora do plano, sobra R$ 4 pra expansão');
-    const c = await com({ fora_do_piloto: { orcamento_dia: 6 } });
+    const c = await com({ fora_do_piloto: { orcamento_dia: 6, por_agente: {} } });
     assert.deepStrictEqual([c.decisao, c.excesso[0].onde, c.excesso[0].excesso], ['CONTER', 'empresa / dia', 1]);
   }
   /* 6. DUAS RODADAS AO MESMO TEMPO: a folga de R$ 10/dia não é usada duas vezes — a segunda espera e vê a reserva */
@@ -168,6 +168,24 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'x', dia: '2026-12-14', dia_c: 'broken', mes_c: 'broken', liberada: false }] }));
     const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
     assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
+  }
+  /* 15. (Codex #1312) campanha de fora do Alfa conta no limite do Alfa; sem a divisão por agente = não sei */
+  {
+    const P = [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })];
+    const lim = LIM({ agentes: { Alfa: { dia: 20, mes: 30000 } } });
+    const r = await G.conferir(base(pasta('fora-ag'), P, { limites: lim, fora_do_piloto: { orcamento_dia: 90, por_agente: { Alfa: { orcamento_dia: 90 } } } }));
+    assert.strictEqual(r.decisao, 'CONTER', 'R$ 10 mantido + R$ 90 de fora do Alfa > R$ 20');
+    const semDiv = await G.conferir(base(pasta('fora-sem-div'), P, { limites: lim, fora_do_piloto: { orcamento_dia: 90 } }));
+    assert.deepStrictEqual(por(semDiv).S1, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10');
+  }
+  /* 16. (Codex #1312) a rodada nomeada que, revista, não expande mais, libera a reserva antiga */
+  {
+    const dir = pasta('revista');
+    const lim = LIM({ empresa: { dia: 20, mes: 30000 } });
+    await G.conferir(base(dir, [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R1' }));
+    await G.conferir(base(dir, [prop('S1')], { limites: lim, rodada: 'R1' }));
+    const r2 = await G.conferir(base(dir, [prop('S2', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R2' }));
+    assert.strictEqual(por(r2).S2, 'AUMENTAR:OK:20');
   }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
