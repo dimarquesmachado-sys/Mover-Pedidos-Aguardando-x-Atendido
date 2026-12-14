@@ -8,7 +8,11 @@
    B. a tabela mostra os 40 primeiros do que a busca achou e diz quantos ficaram de fora; a busca acha o de fora do topo;
    C. o Excel leva as linhas da tabela, com as contas e na ordem dela;
    D. o saldo/custo do Bling do achado fora dos 40 é pedido depois que a digitação para — uma vez cada, de 8 em 8, só o que
-      falta, nunca junto da carga dos 40 nem antes dela. */
+      falta, nunca junto da carga dos 40 nem antes dela;
+   F. (Codex #1303) o ↻ "recarregar do Bling" refaz também o que a busca carregou fora dos 40 (e o que veio com falha), com
+      `fresh`, quando ele aparece na tabela — uma vez por ↻;
+   G. (Codex #1303) com texto selecionado quando o saldo chega, a tabela não é redesenhada por cima da seleção, mas o
+      redesenho fica marcado e acontece quando a seleção acaba (a tabela e o Excel com o que chegou). */
 const assert = require('assert');
 const T = require('./_tela-empresa');
 const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
@@ -32,15 +36,15 @@ process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error(
     /* 45 SKUs vendidos hoje: o S0 saiu 100, o S44 saiu 56 */
     const DADOS = Array.from({ length: 45 }, (_, i) => ({ conferido_em: HOJE, dia: HOJE, itens: [{ sku: 'S' + i, descricao: 'Produto ' + (i === 44 ? 'plantadeira' : i), qtd: 100 - i, valor_total: (100 - i) * 10 }] }));
     const montar = (o) => {
-      const amb = { pedidos: [], relogios: [], limpos: 0, els: {}, respostas: (o && o.respostas) || [] };
+      const amb = { pedidos: [], corpos: [], relogios: [], limpos: 0, els: {}, respostas: (o && o.respostas) || [], sel: false };
       const el = (id) => amb.els[id] || (amb.els[id] = { innerHTML: '', textContent: '', value: '', style: {} });
-      const fetchFalso = (url, opts) => { amb.pedidos.push(JSON.parse(opts.body).skus); const r = amb.respostas.shift() || { skus: {} }; return Promise.resolve({ json: () => Promise.resolve(r) }); };
+      const fetchFalso = (url, opts) => { amb.pedidos.push(JSON.parse(opts.body).skus); amb.corpos.push(JSON.parse(opts.body)); const r = amb.respostas.shift() || { skus: {} }; return Promise.resolve({ json: () => Promise.resolve(r) }); };
       const api = new Function('document', '$', 'DADOS', 'SINT', 'projDias', 'spDate', 'hojeSP', 'diaVenda', 'SKUINFO', '_anTried', 'skuInfoCarregado', '_skuLoading', 'fetch', 'MOD',
         'setTimeout', 'clearTimeout', 'selAtiva', 'esc', 'N', 'BRL', 'cmpNull', 'sortProj', 'seta', '_skuRefazer', 'renderSafe',
         'let _projBase = [];\n' + js.slice(b0, b1) + js.slice(a0, a1) + js.slice(c0, c1) + js.slice(r0, r1) + '\nreturn { topSkus14, pedirSkuInfoDaProjecao, renderProjecao, carregarSkuInfo, projBase: () => _projBase, tentados: () => _projTentados };')(
         { getElementById: el }, el, DADOS, [], 14, (ms) => new Date(ms).toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 10), () => HOJE, (h) => h.dia,
         (o && o.SKUINFO) || {}, (o && o.tentados) || {}, o && 'carregado' in o ? o.carregado : true, !!(o && o.carregando), fetchFalso, '/loja',
-        (fn, ms) => { amb.relogios.push({ fn, ms }); return amb.relogios.length; }, () => { amb.limpos++; }, () => false, esc, N, BRL, cmpNull, { col: 'qtd14', dir: -1 }, () => '', false, () => {});
+        (fn, ms) => { amb.relogios.push({ fn, ms }); return amb.relogios.length; }, () => { amb.limpos++; }, () => amb.sel, esc, N, BRL, cmpNull, { col: 'qtd14', dir: -1 }, () => '', false, () => {});
       return Object.assign(amb, api);
     };
     const esperar = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
@@ -95,6 +99,35 @@ process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error(
         assert.strictEqual(b.pedidos.length, 0, emp + ': pediu ao Bling junto da carga dos 40 (ou antes dela): ' + JSON.stringify(o));
       }
     }
+    /* F. o ↻ refaz o que a busca carregou fora dos 40 (o S44, e o S43 que veio com falha), com fresh, uma vez */
+    {
+      const SKUINFO = { S44: { saldo: 1, custo: 2 }, S43: { saldo: null } };
+      const a = montar({ SKUINFO, respostas: [{ skus: {} }, { skus: {} }, { skus: {} }, { skus: {} }, { skus: {} }, { skus: { S44: { saldo: 7, custo: 3 }, S43: { saldo: 4 } } }] });
+      await a.carregarSkuInfo(true);
+      assert.deepStrictEqual([a.corpos.length, a.corpos.every((c) => c.fresh === true), [].concat(...a.pedidos).includes('S44')], [5, true, false], emp + ': o ↻ não é a carga dos 40 com fresh');
+      a.pedirSkuInfoDaProjecao([{ sku: 'S44' }, { sku: 'S43' }]); a.relogios[a.relogios.length - 1].fn(); await esperar();
+      assert.deepStrictEqual(a.corpos[5], { skus: ['S44', 'S43'], fresh: true }, emp + ': o ↻ não refez (com fresh) o que a busca carregou fora dos 40 — o saldo e o custo ficavam velhos');
+      assert.deepStrictEqual([SKUINFO.S44, SKUINFO.S43], [{ saldo: 7, custo: 3 }, { saldo: 4 }], emp + ': o que veio do ↻ não entrou');
+      a.pedirSkuInfoDaProjecao([{ sku: 'S44' }, { sku: 'S43' }]); a.relogios[a.relogios.length - 1].fn(); await esperar();
+      assert.strictEqual(a.corpos.length, 6, emp + ': o refeito foi pedido de novo (é uma vez por ↻)');
+      /* sem ↻, o que já tem não é refeito */
+      const b = montar({ SKUINFO: { S44: { saldo: 1 } } });
+      b.pedirSkuInfoDaProjecao([{ sku: 'S44' }]); b.relogios[b.relogios.length - 1].fn(); await esperar();
+      assert.strictEqual(b.corpos.length, 0, emp + ': sem o ↻, pediu de novo o que já tinha');
+    }
+    /* G. com texto selecionado: não redesenha por cima, e redesenha quando a seleção acaba */
+    {
+      const a = montar({ respostas: [{ skus: { S44: { saldo: 5, custo: 2 } } }] });
+      a.els.qProj = { value: 'plantadeira' };
+      a.sel = true;
+      a.pedirSkuInfoDaProjecao([{ sku: 'S44' }]); a.relogios[a.relogios.length - 1].fn(); await esperar();
+      const espera = a.relogios[a.relogios.length - 1];
+      assert.deepStrictEqual([a.corpos.length, (a.els.tProj || {}).innerHTML || '', espera.ms >= 1000], [1, '', true], emp + ': com texto selecionado, redesenhou por cima da seleção (ou não deixou o redesenho marcado)');
+      a.sel = false;
+      espera.fn();
+      assert.ok(/<div class="sku">S44</.test(a.els.tProj.innerHTML), emp + ': acabada a seleção, a tabela não foi redesenhada com o que chegou — o "?" ficava');
+      assert.deepStrictEqual(a.projBase().map((x) => [x.sku, x.saldo]), [['S44', 5]], emp + ': o Excel ficou sem o saldo que chegou durante a seleção');
+    }
     /* E. a carga do Bling da abertura continua sendo a dos 40 que mais saem (não os 45 do ritmo) */
     {
       const a = montar({ carregado: false });
@@ -103,5 +136,5 @@ process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error(
     }
   }
   _chegouAoFim = true;
-  console.log('ok — 📦 Projeção (6.3): a busca procura em todos os SKUs do ritmo e a tabela mostra os 40 primeiros do que achou (o resto dito); o Excel leva as linhas com as contas; o saldo do Bling do achado fora dos 40 é pedido depois da digitação, uma vez cada, de 8 em 8 — nas três empresas');
+  console.log('ok — 📦 Projeção (6.3): a busca procura em todos os SKUs do ritmo e a tabela mostra os 40 primeiros do que achou (o resto dito); o Excel leva as linhas com as contas; o saldo do Bling do achado fora dos 40 é pedido depois da digitação, uma vez cada, de 8 em 8, refeito pelo ↻ e redesenhado depois da seleção de texto — nas três empresas');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });

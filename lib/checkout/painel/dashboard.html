@@ -4270,23 +4270,36 @@ function topSkus14(){
 /* o saldo/custo do Bling dos SKUs mostrados que ainda não o têm (o achado pela busca fora dos 40 que mais saem; o ritmo trocado):
    depois de a digitação parar, uma vez cada SKU, de 8 em 8 — nunca junto da carga dos 40 (carregarSkuInfo). Os tentados ficam
    numa lista SÓ DESTA tabela: a da análise marca como tentado o que passa do 40º da página dela sem pedir */
-let _projSkuT = null, _projSkuLoading = false, _projTentados = {};
+/* Codex #1303 (dois apontamentos, a função revista inteira):
+   · o ↻ "recarregar do Bling" refazia só os 40 que mais saem — o SKU que a busca tinha carregado fora deles ficava com o saldo e
+     o custo velhos (e o que tinha vindo com falha nunca era tentado de novo). Agora o ↻ marca pra REFAZER o que está carregado
+     fora dos 40 (_projRefrescar): quando ele aparece na tabela, é pedido de novo, com `fresh` (ignora o cache do servidor);
+   · com texto selecionado na hora em que o saldo chegava, a tabela não era redesenhada e ninguém tentava de novo: o "?" e o
+     Excel sem as contas ficavam até outro clique. Agora o redesenho espera a seleção acabar (renderProjecaoSafe), como o
+     renderSafe faz com a tela inteira. */
+let _projSkuT = null, _projSkuLoading = false, _projTentados = {}, _projRefrescar = {}, _projSelT = null;
+function renderProjecaoSafe(){ clearTimeout(_projSelT); if(selAtiva()){ _projSelT = setTimeout(renderProjecaoSafe, 2500); return; } renderProjecao(); }
 function pedirSkuInfoDaProjecao(lista){
   clearTimeout(_projSkuT);
   _projSkuT = setTimeout(function(){
     if(!skuInfoCarregado || _skuLoading || _projSkuLoading) return;
-    const faltam = lista.map(t=>t.sku).filter(sk=>sk && !SKUINFO[sk] && !_projTentados[sk]);
+    const faltam = lista.map(t=>t.sku).filter(sk=>sk && (!SKUINFO[sk] || _projRefrescar[sk]) && !_projTentados[sk]);
     if(!faltam.length) return;
     faltam.forEach(sk=>{ _projTentados[sk]=1; });
+    const novos = faltam.filter(sk=>!_projRefrescar[sk]), refazer = faltam.filter(sk=>_projRefrescar[sk]);
+    const lotes = [];
+    for(let i=0;i<novos.length;i+=8) lotes.push({skus:novos.slice(i,i+8)});
+    for(let i=0;i<refazer.length;i+=8) lotes.push({skus:refazer.slice(i,i+8), fresh:true});
     _projSkuLoading = true;
     (async()=>{
-      for(let i=0;i<faltam.length;i+=8){
+      for(const lote of lotes){
         try{
-          const r=await fetch(MOD+'/sku-info',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({skus:faltam.slice(i,i+8)})});
+          const r=await fetch(MOD+'/sku-info',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(lote)});
           const d=await r.json(); if(d&&d.skus) Object.assign(SKUINFO,d.skus);
         }catch(e){}
+        lote.skus.forEach(sk=>{ delete _projRefrescar[sk]; });   /* uma vez por ↻, como o tentado */
       }
-    })().finally(()=>{ _projSkuLoading=false; if(!selAtiva()) renderProjecao(); });
+    })().finally(()=>{ _projSkuLoading=false; renderProjecaoSafe(); });
   }, 900);
 }
 function sincCustos(){
@@ -4297,11 +4310,16 @@ function sincCustos(){
 }
 async function carregarSkuInfo(fresh){
   if(_skuLoading) return; _skuLoading = true;
-  if(fresh){ _anTried = {}; _projTentados = {}; }
+  const skus = topSkus14().slice(0, PROJ_TOP).map(t=>t.sku).filter(Boolean);
+  if(fresh){
+    _anTried = {}; _projTentados = {};
+    /* Codex #1303: o carregado fora dos 40 (achado pela busca da projeção) é refeito, com fresh, quando aparecer na tabela */
+    const dosQuarenta = new Set(skus);
+    Object.keys(SKUINFO).forEach(sk=>{ if(!dosQuarenta.has(sk)) _projRefrescar[sk] = 1; });
+  }
   const st=$('projStatus'), btn=$('btnProj');
   if(st) st.textContent='⏳ consultando o Bling (saldo/preço/custo)… ~30-60s na 1ª vez';
   if(btn) btn.style.display='none';
-  const skus = topSkus14().slice(0, PROJ_TOP).map(t=>t.sku).filter(Boolean);
   if(!skus.length){ _skuLoading=false; const st1=$('projStatus'); if(st1) st1.textContent='⏳ sem SKUs ainda — re-tento quando os pedidos chegarem…'; setTimeout(()=>{ if(!skuInfoCarregado) carregarSkuInfo(fresh); }, 1500); return; }
   let feitos = 0, falhas = 0, _ultResp = '—';
   for(let i=0;i<skus.length;i+=8){   // fatias de 8: cada chamada responde em ~20s (40 de uma vez estourava o timeout do servidor)
