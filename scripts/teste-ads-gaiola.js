@@ -273,6 +273,25 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const ok = await G.conferir(base(dir, V, { rodada: 'R1', consumo: CONS(100, 100) }));
     assert.deepStrictEqual([ok.decisao, ok.reserva], ['ACEITA', { id: 'R1', dia: 0, mes: 1700 }], 'R$ 0 hoje + R$ 100 × 17 dias');
   }
+  /* 22. (Codex #1312) reserva cumprida não ressuscita: R1 aceita R$ 10→R$ 20 (teto do dia R$ 20); R2 vê os R$ 20 no orçamento
+     e reduz pra R$ 10; R3 pede R$ 20 de novo — cabe, porque a reserva da R1 já virou orçamento e ficou anotada */
+  {
+    const dir = pasta('cumprida');
+    const lim = LIM({ empresa: { dia: 20, mes: 30000 }, agentes: { Alfa: { dia: 20, mes: 30000 } } });
+    const r1 = await G.conferir(base(dir, [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R1', agora: FIM_DO_MES }));
+    assert.strictEqual(r1.decisao, 'ACEITA');
+    const r2 = await G.conferir(base(dir, [prop('S1', { orcamento_atual: 20, ads_dia: 10, acao: 'REDUZIR' })], { limites: lim, rodada: 'R2', agora: FIM_DO_MES }));
+    assert.strictEqual(r2.decisao, 'ACEITA');
+    assert.strictEqual(JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8')).reservas.find((r) => r.id === 'R1').itens[0].aplicado_c, 2000);
+    const r3 = await G.conferir(base(dir, [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R3', agora: FIM_DO_MES }));
+    assert.deepStrictEqual([r3.decisao, por(r3).S1], ['ACEITA', 'AUMENTAR:OK:20']);
+    /* aplicado_c estragado = livro ilegível */
+    const dir2 = pasta('cumprida-ruim');
+    fs.mkdirSync(path.join(dir2, 'agentes-preco'), { recursive: true });
+    fs.writeFileSync(G.arquivoLivro(dir2), JSON.stringify({ reservas: [{ id: 'm', dia: '2026-12-31', dia_c: 0, mes_c: 0, itens: [{ campanha: 'CS1', agente: 'Alfa', de_c: 1000, para_c: 2000, aplicado_c: -1 }], liberada: false }] }));
+    const d = await G.conferir(base(dir2, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { agora: FIM_DO_MES }));
+    assert.strictEqual(por(d).S1, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10');
+  }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
   assert.strictEqual((await G.conferir({ plano: { propostas: [] } })).decisao, 'RECUSADA');

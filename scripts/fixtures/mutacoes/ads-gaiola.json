@@ -178,6 +178,24 @@
       "arquivo": "lib/ads-gaiola.js",
       "de": "if (!itens.length && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n        barrar('a reserva antiga da rodada não saiu do livro — nada expande', 'GAIOLA_NAO_SEI');\n",
       "para": "if (expDia === 0 && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n"
+    },
+    {
+      "nome": "g30 o cumprido não é anotado no livro (a reserva ressuscita depois da redução)",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (cumpriu) { try { await _gravarLivro(x.dir, livro); }",
+      "para": "if (false) { try { await _gravarLivro(x.dir, livro); }"
+    },
+    {
+      "nome": "g31 a conciliação ignora o aplicado_c anotado",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "const aplicado = Math.min(i.para_c, Math.max(antes, agoraC));",
+      "para": "const aplicado = Math.min(i.para_c, Math.max(0, agoraC));"
+    },
+    {
+      "nome": "g32 aplicado_c estragado no livro não invalida",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " && (i.aplicado_c == null || inteiro(i.aplicado_c))",
+      "para": " && (i.aplicado_c == null || true)"
     }
   ]
 }
