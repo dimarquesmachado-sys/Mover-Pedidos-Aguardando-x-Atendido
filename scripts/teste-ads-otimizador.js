@@ -229,6 +229,15 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   /* margem por unidade inviável no preço de hoje é prova — essa pausa vale mesmo sem histórico */
   const inviavel = um(GPT(Object.assign({}, SEMHIST, { custo_un: 90, lancamento: TESTE })), {}, { agora: AGORA_T });
   assert.deepStrictEqual([inviavel.acao, inviavel.codigo], ['PAUSAR', 'SEM_FOLGA']);
+  /* (Codex #1307) o orçamento do teste nunca passa da perda que ainda resta: R$ 99 gastos de 100 → R$ 1/dia */
+  const quase = um(GPT(Object.assign({}, SEMHIST, { ads: 99, cliques: 100, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([quase.acao, quase.codigo, quase.ads_dia], ['REDUZIR', 'TETO_DO_TESTE', 1]);
+  assert.ok(/só restam R\$ 1 da perda máxima/.test(quase.motivo), quase.motivo);
+  const restam12 = um(GPT(Object.assign({}, SEMHIST, { ads: 88, cliques: 100, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([restam12.acao, restam12.ads_dia], ['AUMENTAR', 12], 'sobe só até os R$ 12 que restam, não até o teto de 15');
+  /* (Codex #1307) venda paga sem venda (receita do Ads sem pedido) é contraditório: não financia o teste */
+  const contra = um(GPT(Object.assign({}, SEMHIST, { ads: 10, cliques: 50, receita_ads: 100, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([contra.acao, contra.codigo, contra.ads_dia], ['REVISAR', 'ATRIBUICAO', 10]);
   /* o teste autorizado respeita a verba adicional do agente */
   const curto = um(GPT(Object.assign({}, SEMHIST, { lancamento: TESTE })), { dia: 2, mes: 2 }, { agora: AGORA_T, params: { concentracao_max_pct: 1 } });
   assert.deepStrictEqual([curto.acao, curto.codigo, curto.ads_dia], ['AUMENTAR', 'TESTE_LIMITADO', 12]);

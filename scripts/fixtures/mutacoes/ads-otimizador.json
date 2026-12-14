@@ -98,8 +98,8 @@
   {
    "nome": "o16 lançamento julgado pelo piso de um período que não existiu",
    "arquivo": "lib/ads-otimizador.js",
-   "de": "if (x.unidades === 0 && x.pedidos_ads === 0) return _lancamento(x, hoje);",
-   "para": "if (false) return _lancamento(x, hoje);"
+   "de": "if (x.unidades === 0 && x.pedidos_ads === 0) return _lancamento(x, hoje, m);",
+   "para": "if (false) return _lancamento(x, hoje, m);"
   },
   {
    "nome": "o17 o teste passa da perda máxima",
@@ -130,6 +130,24 @@
    "arquivo": "lib/ads-otimizador.js",
    "de": "dele.reduce((s, f) => s + Math.max(0, f.atual - f.proposto), 0);",
    "para": "0;"
+  },
+  {
+   "nome": "o22 o orçamento mantido do teste passa da perda que resta",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia), _cent(f.restante));",
+   "para": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia));"
+  },
+  {
+   "nome": "o23 o aumento do teste passa da perda que resta",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "const falta = Math.min(_cent(f.teste.teto_dia), _cent(f.restante)) - f.proposto;",
+   "para": "const falta = _cent(f.teste.teto_dia) - f.proposto;"
+  },
+  {
+   "nome": "o24 teste financiado com atribuição contraditória",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (m.atribInvalida) return { classe: 'revisar', codigo: 'ATRIBUICAO', motivo: 'conciliar atribuição, gasto, cliques e receita antes de financiar o teste' };",
+   "para": ""
   }
  ]
 }
