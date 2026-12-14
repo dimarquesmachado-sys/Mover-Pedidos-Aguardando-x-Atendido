@@ -1,0 +1,107 @@
+{
+ "origem": "14/12 — revisão do Codex de 14/12, R03 (P1): a caixa do pedido mudava em outro aparelho e a tela aberta aceitava a de antes (ou nenhuma, aberta antes da 1ª peça); a finalização não dizia qual caixa foi conferida",
+ "_nota": "lib/checkout/rotas-galpao-separacao (travaDaFinalizacao › caixaConferida: as de agora × as conferidas), lib/checkout/rotas-conferido (passa as caixas), lib/checkout/painel/painel-carrinho-caixa.js (caixasDaFinalizacao, caixaRecusadaNaFinalizacao, a conferência por trás no bipe da caixa) e painel-galpao.html (manda as caixas; a recusa pede de novo)",
+ "testes": [
+  "scripts/teste-galpao-carrinho-checkout.js",
+  "scripts/teste-galpao-trava-separacao.js",
+  "scripts/teste-painel-galpao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a trava não confere a caixa do carrinho",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (r.pode) return caixaConferida(o);",
+   "para": "    if (r.pode) return null;"
+  },
+  {
+   "nome": "c2 a caixa liberada pede o bipe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "c && c.caixa && !c.liberada && Number(c.postos) > 0",
+   "para": "c && c.caixa && Number(c.postos) > 0"
+  },
+  {
+   "nome": "c3 a caixa sem peça posta pede o bipe",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "!c.liberada && Number(c.postos) > 0).map((c) => c.caixa);",
+   "para": "!c.liberada).map((c) => c.caixa);"
+  },
+  {
+   "nome": "c4 as listas que não leem: finaliza no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!cx.ok) return { st: 503,",
+   "para": "if (!cx.ok) return null; if (false) return { st: 503,"
+  },
+  {
+   "nome": "c5 as conferidas do painel não valem",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const conferidas = Array.isArray(o.caixas) ? o.caixas.map(String) : [],",
+   "para": "const conferidas = [],"
+  },
+  {
+   "nome": "c6 a finalização não passa as caixas pra trava",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "caixas: Array.isArray(body.caixas) ? body.caixas.slice(0, 20).map(String) : null }); }",
+   "para": "caixas: null }); }"
+  },
+  {
+   "nome": "c7 a finalização passa caixas sem teto",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "body.caixas.slice(0, 20).map(String)",
+   "para": "body.caixas.map(String)"
+  },
+  {
+   "nome": "c8 o painel não diz as conferidas",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "function caixasDaFinalizacao(p){ return { caixas: Object.keys((p && p._caixasOk) || {}) }; }",
+   "para": "function caixasDaFinalizacao(p){ return { caixas: [] }; }"
+  },
+  {
+   "nome": "c9 a recusa não esquece as conferidas",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "p._caixasOk = {}; caixaDoCarrinho(p); }",
+   "para": "caixaDoCarrinho(p); }"
+  },
+  {
+   "nome": "c10 a recusa não pergunta de novo",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (!p || !r || !r.caixa_mudou) return; p._caixasOk = {}; caixaDoCarrinho(p); }",
+   "para": "if (!p || !r || !r.caixa_mudou) return; p._caixasOk = {}; }"
+  },
+  {
+   "nome": "c11 qualquer recusa esquece as conferidas",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (!p || !r || !r.caixa_mudou) return;",
+   "para": "if (!p || !r) return;"
+  },
+  {
+   "nome": "c12 o bipe da caixa não confere a de agora por trás",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "{ p._caixasEm = Date.now(); caixaDoCarrinho(p); }\n    const resta",
+   "para": "{ p._caixasEm = Date.now(); }\n    const resta"
+  },
+  {
+   "nome": "c13 confere por trás mesmo com a lista fechada",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    if (p._caixas.some((c) => c && c.aberta) && !(p._caixasEm",
+   "para": "    if (true && !(p._caixasEm"
+  },
+  {
+   "nome": "c14 confere por trás a cada bipe (sem o intervalo)",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "&& !(p._caixasEm && Date.now() - p._caixasEm < RECONFERE)) { p._caixasEm = Date.now(); caixaDoCarrinho(p); }",
+   "para": ") { p._caixasEm = Date.now(); caixaDoCarrinho(p); }"
+  },
+  {
+   "nome": "c15 o painel não manda as caixas na finalização",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    /* 15/11 (Codex #896)",
+   "para": "{ id: pedidoAtual.bling_id, user: opAtual() });\n    /* 15/11 (Codex #896)"
+  },
+  {
+   "nome": "c16 a recusa da finalização não pede a conferência de novo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "8000); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }",
+   "para": "8000); return; }"
+  }
+ ]
+}

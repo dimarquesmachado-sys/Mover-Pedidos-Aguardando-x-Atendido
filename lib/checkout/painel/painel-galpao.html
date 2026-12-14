@@ -2183,10 +2183,10 @@ async function reimprimirModal(){
 }
 async function confirmarFinalizar(){
   try{
-    const r = await postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });
+    const r = await postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));
     /* 15/11 (Codex #896): o servidor passou a recusar a finalização que NÃO conseguiu gravar (503 nao_gravado) — e qualquer
        ok:false que não seja "já finalizado" é falha: avisa, NÃO fecha, NÃO solta a reserva, o pedido fica na tela pra tentar de novo */
-    if(!r || (r.ok===false && !r.ja_finalizado)){ toast('✗ '+pedidoAtual.numero+' NÃO finalizado: '+((r&&r.erro)||'o servidor não respondeu')+(r&&r.nao_gravado?' — nada foi feito, tente de novo':''), 8000); return; }
+    if(!r || (r.ok===false && !r.ja_finalizado)){ toast('✗ '+pedidoAtual.numero+' NÃO finalizado: '+((r&&r.erro)||'o servidor não respondeu')+(r&&r.nao_gravado?' — nada foi feito, tente de novo':''), 8000); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }
     if(r && r.ja_finalizado)      toast('⚠️ '+pedidoAtual.numero+' já tinha sido finalizado'+(r.por?' por '+r.por:'')+' — não refeito');
     else if(r && r.sincronizado)  toast('✓ '+pedidoAtual.numero+' finalizado → VERIFICADO');
     else if(r && r.bling_offline) toast('✓ '+pedidoAtual.numero+' finalizado · Bling offline, sincroniza ao voltar');
@@ -2525,10 +2525,10 @@ async function forcarVerificado(){
   const n = pedidoAtual.numero || pedidoAtual.bling_id;
   if(!confirm('ADMIN — marcar o pedido '+n+' como VERIFICADO no Bling SEM bipar os itens?\n\nIsso finaliza o pedido e muda a situação no Bling. Use só quando não der pra conferir bipando (produto sem EAN, código danificado, pedido despachado à mão).')) return;
   try{
-    const r = await postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });
+    const r = await postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));
     if(r && r.ja_finalizado){ toast('Já finalizado por '+(r.por||'?')); }
     else if(r && r.ok){ toast(r.sincronizado ? '✓ VERIFICADO no Bling' : '✓ finalizado — Bling na fila'); }
-    else { toast('Falha: '+((r&&r.erro)||'?')); return; }
+    else { toast('Falha: '+((r&&r.erro)||'?')); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }
   }catch(e){ toast('Falha: '+e.message); return; }
   voltarLista(); carregarLista();
 }
