@@ -1,0 +1,33 @@
+{
+ "origem": "14/12 — o dono: o ⏳ AGUARDANDO do frete numa venda da Magalu explicava a Shopee",
+ "_nota": "lib/checkout/painel/dashboard.html (freteAguardandoTexto e a linha da Análise)",
+ "testes": [
+  "scripts/teste-dash-frete-aguardando.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a Magalu cai no texto geral",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(ck==='magalu') return {",
+   "para": "  if(false) return {"
+  },
+  {
+   "nome": "a2 o selo volta ao texto fixo da Shopee",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'+freteAguardandoTexto(P.ck).aviso+'",
+   "para": "na Shopee o frete do vendedor s\\u00f3 assenta no escrow perto da conclus\\u00e3o"
+  },
+  {
+   "nome": "a3 o ⏳ da M.C. volta ao texto fixo da Shopee",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'+freteAguardandoTexto(P.ck).mc+'",
+   "para": "na Shopee ele s\\u00f3 assenta no escrow"
+  },
+  {
+   "nome": "a4 o texto geral fala da Shopee",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return { aviso:'o frete do vendedor deste pedido ainda n",
+   "para": "return { aviso:'na Shopee o frete do vendedor deste pedido ainda n"
+  }
+ ]
+}
