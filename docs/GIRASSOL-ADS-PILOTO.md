@@ -346,3 +346,22 @@ administrar dinheiro real — e a passagem de sombra → aprovação → autôno
 - [Product Ads — lista de métricas, inclusive orgânicas](https://developers.mercadolibre.com.ar/pads-read)
 - [Product Ads para catálogo e User Products — endpoints descontinuados](https://developers.mercadolivre.com.br/pt-br/product-ads-para-catalogo-e-user-products-leitura)
 - [Preços da API da Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)
+
+## Vendedor Piloto 01 — a nova prioridade do dono (13/12/2026)
+
+O dono, via ChatGPT: *"Antes de iniciarmos qualquer campeonato entre os cinco agentes, precisamos comprovar que pelo menos
+UM vendedor consegue funcionar corretamente, de ponta a ponta"* … *"Quero qualidade antes de escala."* As 20 etapas
+seguem valendo, reorganizadas nas Fases 1 a 10 (construção → testes → simulação histórica → sombra → avaliação do dono →
+experimento controlado → comprovação → autonomia limitada → demais vendedores → campeonato).
+
+**Fase 1, primeira peça (`lib/vendedor-piloto.js`):** o cartão de recomendação por produto, em sombra, montado das peças
+que já existem — preço (estratégia `cobertura` + gaiola de preço com a margem medida no preço), Ads (`lib/ads-otimizador.js`),
+promoção (margem no preço da oferta) e verba experimental de lançamento (sempre pedida ao dono, com teto, prazo, cliques e
+parada). Os 14 campos pedidos; "não é possível estimar" onde não há como; "manter tudo" é decisão válida.
+
+**A prova de inteligência** (`scripts/fixtures/vendedor-piloto/cenarios.json`, dados fictícios): os 12 cenários do dono,
+cada um com a decisão esperada — se o vendedor errar, o teste falha — e a carteira de 10 (3 A, 3 B, 3 C, 1 novo).
+
+**O que a sombra prova e o que não prova:** sem nada executado, não há o "e se ele tivesse feito" — a sombra mede a
+calibração das previsões e a concordância do dono; a contribuição incremental só se prova no experimento controlado
+(Fase 6), com nova autorização.

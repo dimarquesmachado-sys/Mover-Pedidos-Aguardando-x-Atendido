@@ -1,0 +1,165 @@
+{
+ "origem": "Vendedor Piloto 01 (o dono, 13/12/2026, via ChatGPT: \"precisamos comprovar que pelo menos UM vendedor consegue funcionar corretamente, de ponta a ponta\" … \"Quando não houver evidência suficiente para uma projeção, informar expressamente que não é possível estimar\") — os 12 cenários, a carteira de 10, a ordem fixa e o dinheiro sem dobra",
+ "_nota": "lib/vendedor-piloto.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+ "testes": [
+  "scripts/teste-vendedor-piloto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 risco de ruptura perde a prioridade",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "    if (risco_ruptura) {\n      card.estrategia = 'PRESERVAR_ESTOQUE';",
+   "para": "    if (false) {\n      card.estrategia = 'PRESERVAR_ESTOQUE';"
+  },
+  {
+   "nome": "v2 promoção aceita sem olhar o piso",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "promoOk = _pisoOk(mP, cfg);",
+   "para": "promoOk = !!(mP && mP.ok);"
+  },
+  {
+   "nome": "v3 contribuição com número inventado numa mudança de preço",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.contribuicao_adicional = { valor_mes: null, texto: NAO_ESTIMA + ': o efeito do preço na venda (elasticidade) ainda não foi medido',",
+   "para": "card.contribuicao_adicional = { valor_mes: mudaPreco ? deltaMes(mN) : 0, texto: NAO_ESTIMA + ': o efeito do preço na venda (elasticidade) ainda não foi medido',"
+  },
+  {
+   "nome": "v4 a ordem das fichas volta a ser a de chegada",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice().sort(",
+   "para": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice(), _semOrdem = [].sort("
+  },
+  {
+   "nome": "v6 a margem que não se mede deixa de ser dita",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (m0 && !m0.ok) for (const x of m0.falta || []) falta.push('margem: ' + x);",
+   "para": "if (false) for (const x of m0.falta || []) falta.push('margem: ' + x);"
+  },
+  {
+   "nome": "v7 verba experimental sem aprovação do dono",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.gaiola.experimental = { codigo: 'PRECISA_APROVACAO_DO_DONO',",
+   "para": "card.gaiola.experimental = { codigo: 'APROVADA',"
+  },
+  {
+   "nome": "v8 o vendedor ignora a gaiola de preço",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "precoPassou = ['sombra', 'aprovar', 'executar'].includes(av.decisao);",
+   "para": "precoPassou = true;"
+  },
+  {
+   "nome": "v9 a importação que chega na reposição não conta",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "const estoqueEfetivo = estoque + (chegaNaReposicao ? imp.unidades : 0);",
+   "para": "const estoqueEfetivo = estoque + (chegaNaReposicao ? 0 : 0);"
+  },
+  {
+   "nome": "v10 sem limite de Ads informado vira verba à vontade",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "x.ads_limite || { dia: 0, mes: 0, usado_dia: 0, usado_mes: 0, reservado: 0 })",
+   "para": "x.ads_limite || { dia: 999, mes: 99999, usado_dia: 0, usado_mes: 0, reservado: 0 })"
+  },
+  {
+   "nome": "v11 a configuração de outra empresa julga esta",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (cfg.empresa !== chave) throw new Error(",
+   "para": "if (false) throw new Error("
+  },
+  {
+   "nome": "v12 verba experimental sem prazo e sem limite de cliques",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "Number.isInteger(exp.prazo_dias) && exp.prazo_dias > 0 &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "v13 o teto de mudanças do dia não conta as mudanças da própria carteira",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "acoesHoje = acoesHoje == null ? null : acoesHoje + 1;",
+   "para": "acoesHoje = acoesHoje == null ? null : acoesHoje;"
+  },
+  {
+   "nome": "v14 o Ads não é conferido no preço final do cartão",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (card.preco.sugerido !== f.preco && pa && f.ads) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v15 o risco ignora o Ads a mais quando a manchete é outra",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.risco = { perda_maxima_mes: card.risco.perda_maxima_mes == null ? null : _r(card.risco.perda_maxima_mes + adsMuda * 30),",
+   "para": "card.risco = { perda_maxima_mes: card.risco.perda_maxima_mes,"
+  },
+  {
+   "nome": "v16 sem a contagem do dia, o vendedor presume zero",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : null;",
+   "para": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : 0;"
+  },
+  {
+   "nome": "v17 a importação vira estoque físico pro Ads",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "linhas: ficaram.map((b) => _linhaAds(b.f, b.m0, b.estoque, b.diasReporEfetivo)),",
+   "para": "linhas: ficaram.map((b) => _linhaAds(b.f, b.m0, b.estoqueEfetivo, b.diasReporEfetivo)),"
+  },
+  {
+   "nome": "v18 ruptura olha o estoque com a importação, não o físico",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "const risco_ruptura = vendaDia > 0 && b.cobFisica < b.diasReporEfetivo;",
+   "para": "const risco_ruptura = vendaDia > 0 && b.cob < f.dias_repor;"
+  },
+  {
+   "nome": "v19 o freio do dono não para o vendedor",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (configPeca.freado(x.empresa, x.env) || conf.modo_efetivo === 'desligado') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v20 SKU fora da lista recebe recomendação e verba",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (!cfg.skus.includes(String((f && f.sku) || '').trim())) return { f, fora: true, falta: [] };",
+   "para": "if (false) return { f, fora: true, falta: [] };"
+  },
+  {
+   "nome": "v21 a carteira de Ads que não fechou vira 'nada a fazer'",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (erroAds) for (const b of ficaram) b.falta.push(",
+   "para": "if (false) for (const b of ficaram) b.falta.push("
+  },
+  {
+   "nome": "v22 piso da empresa abaixo de 10% derruba a análise",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "margem_pct: Math.max(cfg.piso_margem_pct, 10) / 100,",
+   "para": "margem_pct: cfg.piso_margem_pct / 100,"
+  },
+  {
+   "nome": "v23 o piso pós-Ads é ignorado no orçamento final",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (cfg.piso_pos_ads_pct != null && f.ads && card.ads.sugerido > 0",
+   "para": "if (false && f.ads && card.ads.sugerido > 0"
+  },
+  {
+   "nome": "v24 o aumento cortado pelo piso pós-Ads segue anunciado como aumento",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (card.estrategia === 'AUMENTAR_ADS' && card.acoes.ads !== 'AUMENTAR') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v25 campanha sem orçamento de hoje vira R$ 0",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "for (const [k, nome] of Object.entries(nomes)) if (_n(f.ads[k]) == null || f.ads[k] < 0) falta.push('Ads: ' + nome);",
+   "para": "for (const [k, nome] of Object.entries(nomes)) if (false) falta.push('Ads: ' + nome);"
+  },
+  {
+   "nome": "v26 promoção ignora o piso pós-Ads",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (posAdsPct < cfg.piso_pos_ads_pct) promoOk = false;",
+   "para": "if (false) promoOk = false;"
+  },
+  {
+   "nome": "v27 uma linha de Ads ruim derruba a carteira inteira",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "catch (e) { b.falta.push('dados de Ads (' + String((e && e.message) || e) + ')'); }",
+   "para": "catch (e) { /* ignora */ }"
+  }
+ ]
+}

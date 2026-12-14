@@ -9,6 +9,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
+- `lib/vendedor-piloto.js` — Vendedor Piloto 01 (13/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): o cartão de recomendação por produto, em SOMBRA (nada executa; IA desligada) — monta preço (estratégia `cobertura` + gaiola de preço, margem medida no preço), Ads (`lib/ads-otimizador.js`), promoção (margem no preço da oferta) e verba experimental de lançamento (sempre pedida ao dono); os 14 campos que o dono pediu, "não é possível estimar" onde não há como, uma estratégia-manchete entre 12.
 - `lib/versao-automatica.js` — a VERSÃO AUTOMÁTICA das telas (11/12/2026, o padrão do repositório — regra no CLAUDE.md): a marca dos arquivos de um app (impressão digital do conteúdo; a identidade que a tela aberta compara pra se atualizar sozinha) e a hora do deploy ("11/12 14:05", Brasília), calculadas quando o servidor sobe — nenhum PR sobe número de versão. `criar({ raiz, pastas, arquivos })`.
 - `lib/versao-arquivo.js` — o `?v=` e a versão AUTOMÁTICOS dos arquivos que uma tela carrega (11/12/2026): a tela escreve `{{V:caminho}}` (vira a marca do arquivo) ou `{{T:caminho}}` (a hora dele) e o servidor troca ao entregar — a barra comum (`/comum/nav.js`) nas quatro telas e o `app.js` do Frágil. `aplicar(texto)`, `marca(caminho)`, `texto(caminho)`.
 - `lib/ads-otimizador.js` — Girassol Ads, etapa 13 (13/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): planeja a verba de Ads de um ciclo (conta pura, nada lê nem grava) — mede a carteira inteira antes de distribuir, ordem fixa pelo retorno (desempate pelo SKU), verba NOVA separada do orçamento de hoje (sem verba nova a lucrativa fica: SEM_EXPANSAO), verba parada permitida, limite de concentração, teto do agente, freio e grupo de controle; as ações MANTER/SEM_EXPANSAO/AUMENTAR/REDUZIR/REVISAR/PAUSAR/EMERGENCIA, sempre com o código do motivo.
@@ -136,7 +137,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada); uma fatia de plano por vez no processo (as empresas dividem o servidor), e a vez vai pro plano com menos fatias pela frente.
 - `lib/checkout/backfill-resgate.js` — resgata no histórico o pedido que nasce hoje com data de venda antiga.
 - `lib/checkout/backfill-rodar.js` — roda o backfill de uma empresa com o contexto dela (recusa contexto incompleto).
-- `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três.
+- `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três; a lista de finalizados que não deu pra ler nunca é regravada (só a restauração do admin grava por cima).
 - `lib/checkout/cabeca-routes.js` — a cabeça comum do tratador de rotas: `/api/contexto`, descobrir ids e o portão de sessão.
 - `lib/checkout/canario-empresa.js` — os adaptadores do canário por empresa (pedidos no Bling, vendas em cada marketplace, conserto).
 - `lib/checkout/canario-integracoes.js` — canário das integrações: chama as APIs de verdade e confere se os campos de que o sistema depende ainda existem.
