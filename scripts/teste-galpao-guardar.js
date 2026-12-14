@@ -133,18 +133,26 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       ['esse produto não está na nota (ou não tem código no Bling)', 'esse produto não está na nota (ou não tem código no Bling)', 'esse produto não está na nota (ou não tem código no Bling)', 'quantidade inválida', 'envio inválido', 'nota ou item inválido']);
     ok(reg({ item: 1, qtd: 5, envio: 'gua-a2-00004' }));
     assert.deepStrictEqual([nota(41).completa, nota(41).itens.map((it) => it.guardado)], [true, [10, 5, 0]], 'completa: todo produto com SKU guardado (o frete não conta)');
+    /* 14/12 (revisão do Codex de 14/12, R01) O RECIBO: o guardado nasce sem recibo (com o envio e quem); o recibo da tela tira a
+       marca; o envio que não está ali, ou que já tinha o recibo, não muda nada; a repetição não põe a marca de volta */
+    assert.deepStrictEqual(nota(41).itens.map((it) => it.sem_recibo.map((x) => [x.envio, x.endereco, x.qtd, x.quem])),
+      [[['gua-a2-00001', 'A-01-01-01', 4, 'lucas'], ['gua-a2-00002', 'B-01-01-01', 6, 'lucas']], [['gua-a2-00004', 'A-01-01-01', 5, 'lucas']], []], 'sem recibo: os três guardados');
+    assert.deepStrictEqual([en.darRecibo({ nota: '41', item: 0, envio: 'gua-a2-00001' }), en.darRecibo({ nota: '41', item: 0, envio: 'gua-a2-00001' }), en.darRecibo({ nota: '41', item: 1, envio: 'gua-a2-00001' }),
+      en.darRecibo({ nota: '41', item: 0, envio: 'gua-a2-00009' }), en.darRecibo({ nota: '41', item: 0, envio: 'x' }).erro, en.darRecibo({ nota: 'abc', item: 0, envio: 'gua-a2-00001' }).erro, en.darRecibo({ nota: '41', item: -1, envio: 'gua-a2-00001' }).erro],
+      [{ ok: true, achou: true }, { ok: true, achou: true }, { ok: true, achou: false }, { ok: true, achou: false }, 'envio inválido', 'nota ou item inválido', 'nota ou item inválido']);
+    assert.deepStrictEqual([reg({}).repetido, nota(41).itens.map((it) => it.sem_recibo.map((x) => x.envio))], [true, [['gua-a2-00002'], ['gua-a2-00004'], []]], 'com o recibo, sai (e a repetição não traz de volta); os outros ficam');
     /* o "não vem pro galpão" e o voltar */
     assert.deepStrictEqual([en.foraDoGalpao({ nota: '42', quem: 'chefe', agora: Date.parse('2026-12-07T15:00:00Z') }), nota(42).fora], [{ ok: true, fora: { quem: 'chefe', em: '2026-12-07T15:00:00.000Z' } }, { quem: 'chefe', em: '2026-12-07T15:00:00.000Z' }]);
     assert.deepStrictEqual([en.foraDoGalpao({ nota: '42', voltar: true }), nota(42).fora, en.foraDoGalpao({ nota: '99' }).erro, en.foraDoGalpao({ nota: '' }).erro], [{ ok: true, fora: null }, null, 'essa nota não está na lista', 'nota inválida']);
     /* o arquivo dos guardados que não lê: erro — nunca "nada guardado"; o que não grava: erro (e nada muda) */
     const bom = fs.readFileSync(arqG, 'utf8');
     fs.writeFileSync(arqG, '{ quebrado');
-    assert.deepStrictEqual([en.lista().ok, /não consegui ler o que já foi guardado/.test(en.lista().erro), reg({ envio: 'gua-a2-00005' }).ok, en.jaGuardado({ nota: '41', item: 0, envio: 'gua-a2-00001' }).ok, en.foraDoGalpao({ nota: '41' }).ok], [false, true, false, false, false]);
+    assert.deepStrictEqual([en.lista().ok, /não consegui ler o que já foi guardado/.test(en.lista().erro), reg({ envio: 'gua-a2-00005' }).ok, en.jaGuardado({ nota: '41', item: 0, envio: 'gua-a2-00001' }).ok, en.foraDoGalpao({ nota: '41' }).ok, en.darRecibo({ nota: '41', item: 0, envio: 'gua-a2-00002' }).ok], [false, true, false, false, false, false]);
     fs.writeFileSync(arqG, '[]');
     assert.ok(/ilegível/.test(en.lista().erro));
     fs.writeFileSync(arqG, bom);
     fs.mkdirSync(arqG + '.tmp');
-    try { assert.deepStrictEqual([reg({ envio: 'gua-a2-00006', item: 1, qtd: 1 }), en.foraDoGalpao({ nota: '41' })], [{ ok: false, erro: 'não consegui gravar o que foi guardado' }, { ok: false, erro: 'não consegui gravar' }]); }
+    try { assert.deepStrictEqual([reg({ envio: 'gua-a2-00006', item: 1, qtd: 1 }), en.foraDoGalpao({ nota: '41' }), en.darRecibo({ nota: '41', item: 0, envio: 'gua-a2-00002' })], [{ ok: false, erro: 'não consegui gravar o que foi guardado' }, { ok: false, erro: 'não consegui gravar' }, { ok: false, erro: 'não consegui gravar o recibo' }]); }
     finally { fs.rmdirSync(arqG + '.tmp'); }
     assert.deepStrictEqual([fs.readFileSync(arqG, 'utf8'), en.jaGuardado({ nota: '41', item: 1, envio: 'gua-a2-00006' })], [bom, null], 'o que não gravou não ficou'); }
 
@@ -169,7 +177,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     fs.mkdirSync(cache);
     let falharDepois = false;
     const rota = RE.criar({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => { if (req.ruim) throw new Error('json'); return req.corpo; },
-      validarSessao: (c) => { const m = /u=([a-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet: bg || blingGet, empresaId: id, agora: tr,
+      validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet: bg || blingGet, empresaId: id, agora: tr,
       depoisDaEntrada: async (o) => { depois.push(o); if (falharDepois) throw new Error('o Bling caiu'); return o.novaPosicao ? { ok: true, localizacao: 'x' } : null; },
       ehDefeito: (c) => { if (defeitoQuebra) throw new Error('planta'); return defeitos.has(c); }, erroDaPlanta: () => plantaErro,
       posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }) });
@@ -239,6 +247,17 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.ok(h.includes('<div class="hi-linha t-entrada"><div class="hi-cab"><span class="hi-tipo">📥 Entrada 500 un. · NF 012</span>') && h.includes('<b class="cod">A-01-01-01</b> tinha <b>6</b> → ficou <b>506</b>'), h); }
   let n = await gi.nota(12);
   assert.deepStrictEqual([n.itens[0].guardado, n.itens[0].guardas.map((g) => [g.endereco, g.qtd, g.quem]), n.completa, n.fora], [500, [['A-01-01-01', 500, 'lucas']], false, null]);
+  /* 14/12 (revisão do Codex de 14/12, R01) O GUARDADO SEM RECIBO: a lista passa a quem guardou (só a ele) o envio, a posição e
+     quantas — a tela volta nele com o MESMO envio (o armazenamento do celular cheio, a tela recarregada, outro celular) */
+  const notaDe = async (quem, nid) => (await gi.pedir('GET', '/guardar-notas', undefined, { quem })).o.notas.find((y) => y.id === String(nid));
+  assert.deepStrictEqual([n.itens[0].sem_recibo, (await notaDe('ana', 12)).itens[0].sem_recibo, (await notaDe('LUCAS', 12)).itens[0].sem_recibo.length, n.itens[1].sem_recibo],
+    [[{ envio: e1, endereco: 'A-01-01-01', qtd: 500 }], [], 1, []], 'o guardado sem recibo: só pra quem guardou (o nome sem diferença de maiúscula); de outra pessoa, nada');
+  const recibo = (corpo, o) => gi.pedir('POST', '/guardar-recibo', corpo, o);
+  assert.deepStrictEqual([(await recibo({ nota: '12', item: 0, envio: e1 }, { semSessao: true })).st, (await recibo({ nota: '12', item: 0, envio: 'x' })).st, (await recibo({ nota: 'x', item: 0, envio: e1 })).st, (await recibo({}, { ruim: true })).st,
+    (await gi.pedir('GET', '/guardar-recibo')).st], [401, 400, 400, 400, 404], 'o recibo: com sessão, o corpo certo, POST');
+  assert.deepStrictEqual([(await notaDe('lucas', 12)).itens[0].sem_recibo.length], [1], 'o recibo recusado não tirou a marca');
+  x = await recibo({ nota: '12', item: 0, envio: e1 });
+  assert.deepStrictEqual([x.st, x.o, (await notaDe('lucas', 12)).itens[0].sem_recibo], [200, { ok: true, achou: true }, []], 'a tela recebeu a resposta: sai da lista');
   /* A REPETIÇÃO (a resposta que se perdeu): o de antes, sem somar nem ir ao Bling */
   x = await guardar(gi, { qtd: 500, envio: e1 });
   assert.deepStrictEqual([x.st, x.o, gi.onde('LUM-P'), gi.depois.length], [200, { ok: true, repetido: true, guardado: 500, falta: 2572, bling: null }, 'A-01-01-01:506', 1], 'repetido');
@@ -350,6 +369,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       const eD = novoEnvio();
       x = await gd({ defeito: true, envio: eD });
       assert.deepStrictEqual([x.st, x.o], [200, { ok: true, endereco: 'K-09-01-01', guardado: 1, falta: 2, na_posicao: 1, bling: { ok: true, localizacao: 'x' } }], JSON.stringify(x.o));
+      assert.deepStrictEqual((await dv.nota(21)).itens[0].sem_recibo, [{ envio: eD, endereco: 'K-09-01-01', qtd: 1, defeito: true }], id + ': (R01) o sem recibo da área de defeito vem marcado (a tela manda de novo com a marca)');
       x = await gd({ codigo: 'A-01-01-01', qtd: 2 });
       assert.deepStrictEqual([x.st, x.o.falta, dv.onde('DEV-A')], [200, 0, 'A-01-01-01:2 K-09-01-01:1'], JSON.stringify(x.o));
       n21 = await dv.nota(21);
@@ -401,7 +421,8 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     vm.runInContext(bloco, caixa);
     const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const enter = (id) => el(id).ouv.keydown({ key: 'Enter', preventDefault() {} });
-    return { el, clicar, enter, timers, pedidos, posts: () => pedidos.filter((x) => x.metodo === 'POST') };
+    /* (14/12, R01: o recibo — "a tela recebeu a resposta" — vai à parte; `posts` são os que mudam alguma coisa) */
+    return { el, clicar, enter, timers, pedidos, posts: () => pedidos.filter((x) => x.metodo === 'POST' && x.c !== '/guardar-recibo'), recibos: () => pedidos.filter((x) => x.c === '/guardar-recibo').map((x) => x.corpo) };
   }
   const EM = '2026-12-07T14:03:00.000Z';
   const NOTAS = () => [
@@ -612,6 +633,71 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     perder = false;
     t.clicar({ acao: 'gu-ok' }); await folga();
     assert.ok(/já tinha ido/.test(t.el('msgAcao').textContent), 'repetido');
+    /* 14/12 (revisão do Codex de 14/12, R01) O ARMAZENAMENTO CHEIO E A TELA RECARREGADA: a tentativa na memória se perde — e a
+       repetição saía com outro envio (a NF fechava com 2 + 1 boas quando só havia 2). O servidor guarda o guardado SEM RECIBO e
+       a lista passa a quem guardou: a tela volta nele (o mesmo envio: "já tinha ido"); com a resposta, manda o recibo */
+    { const semRec = [], regR = []; let perderR = true, reciboCai = false;
+      const cheio = { getItem() { return null; }, setItem() { throw new Error('QuotaExceededError'); }, removeItem() {} };
+      const rotasR = { '/guardar-notas': () => { const l = LISTA(); l.notas[0].itens[0].sem_recibo = semRec.map((x) => Object.assign({}, x)); return l; },
+        '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'B-02-01-01' }, itens: [] }),
+        '/guardar-posicao': (c) => {
+          const ja = regR.find((y) => y.envio === c.envio);
+          if (!ja) { regR.push(c); semRec.push({ envio: c.envio, endereco: c.codigo, qtd: c.qtd }); }
+          if (perderR) throw new Error('Failed to fetch');
+          return ja ? { ok: true, repetido: true, guardado: c.qtd, falta: 2571 } : { ok: true, endereco: c.codigo, guardado: c.qtd, falta: 2571, na_posicao: c.qtd, bling: null }; },
+        '/guardar-recibo': (c) => { if (reciboCai) throw new Error('Failed to fetch'); const k = semRec.findIndex((y) => y.envio === c.envio); if (k >= 0) semRec.splice(k, 1); return { ok: true, achou: k >= 0 }; } };
+      const somaR = () => regR.reduce((s2, y) => s2 + y.qtd, 0);
+      let r1 = montar(rotasR, cheio); await folga();
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      r1.el('fGuPos').value = 'B-02-01-01'; r1.enter('fGuPos'); await folga();
+      r1.el('fGuQtd').value = '1'; r1.clicar({ acao: 'gu-ok' }); await folga();
+      const envX = r1.posts()[0].corpo.envio;
+      assert.deepStrictEqual([somaR(), semRec.length, /^Não deu pra saber se guardou/.test(r1.el('msgGuardar').textContent)], [1, 1, true], 'o servidor registrou; a resposta se perdeu; o armazenamento cheio');
+      r1 = montar(rotasR, cheio); await folga();   /* (recarregou: a memória da aba se foi) */
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([r1.el('guCampoPos').hidden, r1.el('fGuQtd').value, r1.el('fGuQtd').readOnly, r1.el('guOutra').hidden, r1.el('guPos').innerHTML, r1.el('msgGuardar').textContent],
+        [true, '1', true, true, '📍 <span class="nw">B-02-01-01</span>', '⚠️ 1 em B-02-01-01 ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)'],
+        'recarregada, com o armazenamento cheio: a tela volta na tentativa que o SERVIDOR guardou');
+      r1.el('fGuQtd').value = '2'; r1.enter('fGuQtd'); await folga();
+      assert.deepStrictEqual([r1.posts().length, r1.el('fGuQtd').value], [0, '1'], 'outra quantidade: nada vai, volta a de antes');
+      perderR = false;
+      r1.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([r1.posts()[0].corpo, somaR(), /\(já tinha ido — não somou de novo\)/.test(r1.el('msgAcao').textContent), r1.recibos(), semRec],
+        [{ nota: '12', item: 0, codigo: 'B-02-01-01', qtd: 1, envio: envX }, 1, true, [{ nota: '12', item: 0, envio: envX }], []], 'o MESMO envio: não somou (1, não 2) — e o recibo foi');
+      /* a 2ª guarda DE VERDADE do mesmo produto: outro envio, soma */
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.strictEqual(r1.el('guCampoPos').hidden, false, 'sem nada sem recibo: o quadro começa na etiqueta');
+      r1.el('fGuPos').value = 'B-02-01-01'; r1.enter('fGuPos'); await folga();
+      reciboCai = true;   /* (e o recibo dela se perde) */
+      r1.el('fGuQtd').value = '1'; r1.clicar({ acao: 'gu-ok' }); await folga();
+      const envY = r1.posts()[1].corpo.envio;
+      assert.deepStrictEqual([envY !== envX, somaR(), r1.recibos().length, semRec.map((y) => y.envio)], [true, 2, 2, [envY]], 'a 2ª guarda: outro envio, somou (1 + 1); o recibo dela não chegou');
+      /* nesta tela ela já teve a resposta: não volta (a lista ainda a mostra sem recibo); recarregada, volta — e o mesmo envio não soma */
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([r1.el('guCampoPos').hidden, r1.el('fGuQtd').readOnly], [false, false], 'a resposta chegou nesta tela: não volta nela');
+      r1.clicar({ acao: 'gu-fechar' });
+      reciboCai = false;
+      r1 = montar(rotasR, cheio); await folga();
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.deepStrictEqual([r1.el('fGuQtd').value, r1.el('fGuQtd').readOnly], ['1', true], 'recarregada: o recibo não tinha chegado — volta nela');
+      r1.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([r1.posts()[0].corpo.envio, somaR(), semRec], [envY, 2, []], 'mandada de novo: o mesmo envio, não soma; o recibo chega');
+      /* a área de defeito: a tentativa do servidor vem com a marca, e o envio de novo vai com ela */
+      semRec.push({ envio: 'gua-def-0001', endereco: 'K-09-01-01', qtd: 1, defeito: true });
+      r1 = montar(rotasR, cheio); await folga();
+      r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+      assert.ok(r1.el('guPos').innerHTML.includes('⚠️ área de defeito'), 'a marca da área de defeito');
+      regR.push({ envio: 'gua-def-0001', qtd: 0 });
+      r1.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([r1.posts()[0].corpo.envio, r1.posts()[0].corpo.defeito], ['gua-def-0001', true], 'de novo, com a marca');
+      /* o que a lista traz fora do formato não vira tentativa */
+      for (const ruim of [{ envio: 'x', endereco: 'B-02-01-01', qtd: 1 }, { envio: 'gua-aaaaaaaa', endereco: '', qtd: 1 }, { envio: 'gua-aaaaaaaa', endereco: 'B-02-01-01', qtd: 1.5 }, { envio: 'gua-aaaaaaaa', endereco: 'B-02-01-01', qtd: 0 }, null]) {
+        semRec.length = 0; semRec.push(ruim);
+        r1 = montar(rotasR, cheio); await folga();
+        r1.clicar({ acao: 'guardar', id: '12', i: '0' });
+        assert.deepStrictEqual([r1.el('guCampoPos').hidden, r1.el('fGuQtd').value], [false, ''], 'não vira tentativa: ' + JSON.stringify(ruim));
+      }
+      semRec.length = 0; }
     /* a tentativa que a lista já conta (faltam menos do que ela): o mesmo envio vai mesmo assim — quem diz é o servidor, não a conta da tela */
     perder = true;
     t = montar(rotas, armazem); await folga();
