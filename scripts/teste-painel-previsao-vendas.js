@@ -624,6 +624,56 @@ module.exports = (async () => {
     }
   }
 
+  /* 13/12 (parecer do Codex de 13/12, passo 09 · 6.3): o produtor deixou de cortar em 400 SKUs ANTES da busca — a tabela
+     mostra os 400 primeiros do que a busca e a ordem escolheram, diz quantos ficaram de fora, e a busca e a planilha
+     alcançam todos; a base que a conta usou (a encurtada pelo teto) é a da resposta, e o encurtamento é dito */
+  {
+    const muitos = Array.from({ length: 450 }, (_, i) => ({ sku: 'SKU' + i, desc: 'Produto ' + i, un: 1000 - i, tendencia: 30, un30: 20, un_30_60: 10,
+      p7: 1, p30: 4, p90: 12, p180: 20, p365: 40 }));
+    let baixado = null;
+    const els = {};
+    const novoEl = (id) => ({ id, innerHTML: '', textContent: '', value: '', disabled: false, _ev: {},
+      addEventListener(e, f) { this._ev[e] = f; }, click() { this._ev.click && this._ev.click(); } });
+    els['previsaoVendasAqui'] = novoEl('previsaoVendasAqui');
+    global.document = { getElementById: (id) => els[id] || (els[id] = novoEl(id)),
+      createElement: () => ({ set href(v) { baixado = v; }, set download(v) {}, click() {} }) };
+    global.window = { location: { search: '' } };
+    global.fetch = async () => ({ json: async () => ({ ok: true, base_dias: 90, base_pedida: 90, truncado: false, de: '2026-09-14', ate: '2026-12-12',
+      linhas: 5000, skus: 450, produtos: muitos }) });
+    new Function(scriptDaPrevisao('/good-checkout-offline'))();
+    await new Promise((r) => setTimeout(r, 60));
+    let tab = String(els['pvTab'].innerHTML || '');
+    assert.strictEqual((tab.match(/<tr style="border-top/g) || []).length, 400, '[PREVISAO] 6.3: a tabela não mostra os 400 primeiros');
+    assert.ok(/mostrando 400 de 450/.test(tab), '[PREVISAO] 6.3: a tabela cortou sem dizer quantos ficaram de fora');
+    assert.ok(/<td>SKU399 </.test(tab) && !/<td>SKU400 </.test(tab), '[PREVISAO] 6.3: os 400 mostrados não são os primeiros da ordem');
+    els['pvBusca'].value = 'SKU449';
+    els['pvBusca']._ev.input();
+    tab = String(els['pvTab'].innerHTML || '');
+    assert.ok(/<td>SKU449 </.test(tab) && !/mostrando/.test(tab), '[PREVISAO] 6.3: a busca não alcança o SKU de depois dos 400 primeiros — é o achado do parecer');
+    els['pvBusca'].value = '';
+    els['pvBusca']._ev.input();
+    els['pvPlanilha'].click();
+    assert.ok(baixado, '[PREVISAO] 6.3: a planilha não saiu');
+    assert.strictEqual(((await ultimoBlob.text()).match(/<Row/g) || []).length, 451, '[PREVISAO] 6.3: a planilha não traz todos os 450 (traz só os da tela)');
+    /* a ordem pela coluna também alcança todos: o menor vendido (o SKU449) sobe pro 1º */
+    els['pvTab']._ev.click({ target: { getAttribute: (a) => (a === 'data-pv-ord' ? 'un' : null), parentNode: null } });
+    els['pvTab']._ev.click({ target: { getAttribute: (a) => (a === 'data-pv-ord' ? 'un' : null), parentNode: null } });
+    tab = String(els['pvTab'].innerHTML || '');
+    assert.ok(/<td>SKU449 </.test(tab) && !/<td>SKU0 </.test(tab), '[PREVISAO] 6.3: ordenar do menor pro maior não alcança quem estava depois dos 400');
+  }
+  {
+    /* a base encurtada pelo teto: dita, e a tendência some (50 dias < 60) mesmo com 90 escolhidos */
+    const els = montar(RESPOSTA({ base_dias: 50, base_pedida: 90, truncado: true, teto_linhas: 120000, de: '2026-10-24', ate: '2026-12-12' }));
+    await new Promise((r) => setTimeout(r, 60));
+    const info = String(els['pvInfo'].innerHTML || ''), tab = String(els['pvTab'].innerHTML || '');
+    assert.ok(/a base de 90 dias passou de 120\.000 itens vendidos: a conta usou os últimos 50 dias inteiros/.test(info),
+      '[PREVISAO] 6.3: a base encurtada pelo teto não é dita → ' + info.slice(0, 200));
+    assert.ok(!/68%/.test(tab) && /com base de 50 dias/.test(tab), '[PREVISAO] 6.3: com a base encurtada pra 50 dias a tela mostrou tendência (a escolhida era 90)');
+    const els2 = montar(RESPOSTA({ base_dias: 90, base_pedida: 90, truncado: false }));
+    await new Promise((r) => setTimeout(r, 60));
+    assert.ok(!/passou de/.test(String(els2['pvInfo'].innerHTML || '')), '[PREVISAO] 6.3: o aviso do teto aparece sem a base ter passado dele');
+  }
+
   console.log('OK: previsao le `produtos` do produtor, nao inventa tendencia e nao confunde falha com ausencia');
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

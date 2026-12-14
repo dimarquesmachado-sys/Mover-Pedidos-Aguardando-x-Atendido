@@ -158,14 +158,14 @@
   {
    "nome": "v26 a ordem pela tendência fica escondida sem base",
    "arquivo": "lib/checkout/painel-previsao-vendas.js",
-   "de": "        if (ORD.col === 'tendencia' && baseDias < 60) ORD = { col: null, dir: -1 };\n",
+   "de": "        if (ORD.col === 'tendencia' && baseConta < 60) ORD = { col: null, dir: -1 };\n",
    "para": ""
   },
   {
    "nome": "v27 o limite da tendência muda",
    "arquivo": "lib/checkout/painel-previsao-vendas.js",
-   "de": "if (ORD.col === 'tendencia' && baseDias < 60)",
-   "para": "if (ORD.col === 'tendencia' && baseDias <= 60)"
+   "de": "if (ORD.col === 'tendencia' && baseConta < 60)",
+   "para": "if (ORD.col === 'tendencia' && baseConta <= 60)"
   },
   {
    "nome": "v28 a planilha ignora a ordem da tela",
