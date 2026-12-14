@@ -124,6 +124,24 @@
    "arquivo": "lib/vendedor-piloto.js",
    "de": "if (erroAds) for (const b of paraAds) b.falta.push(",
    "para": "if (false) for (const b of paraAds) b.falta.push("
+  },
+  {
+   "nome": "v22 piso da empresa abaixo de 10% derruba a análise",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "margem_pct: Math.max(cfg.piso_margem_pct, 10) / 100,",
+   "para": "margem_pct: cfg.piso_margem_pct / 100,"
+  },
+  {
+   "nome": "v23 o piso pós-Ads é ignorado no orçamento final",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (cfg.piso_pos_ads_pct != null && f.ads && card.ads.sugerido > 0",
+   "para": "if (false && f.ads && card.ads.sugerido > 0"
+  },
+  {
+   "nome": "v24 o aumento cortado pelo piso pós-Ads segue anunciado como aumento",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (card.estrategia === 'AUMENTAR_ADS' && card.acoes.ads !== 'AUMENTAR') {",
+   "para": "if (false) {"
   }
  ]
 }

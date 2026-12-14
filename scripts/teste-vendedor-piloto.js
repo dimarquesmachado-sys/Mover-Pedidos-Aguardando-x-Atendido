@@ -213,6 +213,21 @@ for (const c of FIX.cenarios) {
   assert.deepStrictEqual([c1.estrategia, c1.ads.sugerido, c1.acoes.ads], ['FORA_DA_LISTA', 10, 'MANTER']);
   assert.strictEqual(fora.ads.plano.total, fora.cartoes.find((c) => c.sku === 'C02').ads.sugerido, 'só o C02 (liberado) entrou na carteira de Ads');
   fs.rmSync(tmp3, { recursive: true, force: true });
+  /* 10. piso da empresa abaixo de 10% é válido: a análise roda, e o Ads usa o mínimo do pacote (10%) */
+  const tmp4 = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-piso5-'));
+  fs.writeFileSync(path.join(tmp4, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 5, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 }));
+  const p5 = roda([C01()], { config: CFG.carregar(tmp4, { empresa: 'girassol', env: {} }) }).cartoes[0];
+  assert.deepStrictEqual([p5.estrategia, p5.gaiola.ads && p5.gaiola.ads.codigo], ['AUMENTAR_ADS', 'OK']);
+  /* 11. piso pós-Ads de 20%: R$ 21,49/dia deixaria 15,38%; cabe (1.752 − 20% de 7.200) ÷ 30 = R$ 10,40/dia */
+  fs.writeFileSync(path.join(tmp4, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, piso_pos_ads_pct: 20, skus: SKUS, prazo_dias_padrao: 60 }));
+  const pos = roda([C01()], { config: CFG.carregar(tmp4, { empresa: 'girassol', env: {} }) }).cartoes[0];
+  assert.deepStrictEqual([pos.ads.sugerido, pos.acoes.ads, pos.gaiola.ads.pos_ads && pos.gaiola.ads.pos_ads.cabe_por_dia], [10.4, 'AUMENTAR', 10.4]);
+  assert.ok((29.2 * 60 - pos.ads.sugerido * 30) / 7200 >= 0.20, 'a margem do mês depois do Ads fica no piso');
+  /* com 30% nem o orçamento de hoje cabe (1.752 < 30% de 7.200): o aumento vira corte, e a manchete diz isso */
+  fs.writeFileSync(path.join(tmp4, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, piso_pos_ads_pct: 30, skus: SKUS, prazo_dias_padrao: 60 }));
+  const pos30 = roda([C01()], { config: CFG.carregar(tmp4, { empresa: 'girassol', env: {} }) }).cartoes[0];
+  assert.deepStrictEqual([pos30.estrategia, pos30.acoes.ads, pos30.ads.sugerido], ['REDUZIR_ADS', 'REDUZIR', 0]);
+  fs.rmSync(tmp4, { recursive: true, force: true });
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
