@@ -187,6 +187,14 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const r2 = await G.conferir(base(dir, [prop('S2', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R2' }));
     assert.strictEqual(por(r2).S2, 'AUMENTAR:OK:20');
   }
+  /* 15. (Codex #1312) livro com por_agente estragado = ilegível */
+  {
+    const dir = pasta('por-agente-ruim');
+    fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
+    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'x', dia: '2026-12-14', dia_c: 0, mes_c: 0, por_agente: { Alfa: { dia_c: 'x', mes_c: 'y' } }, liberada: false }] }));
+    const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
+    assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
+  }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
   assert.strictEqual((await G.conferir({ plano: { propostas: [] } })).decisao, 'RECUSADA');

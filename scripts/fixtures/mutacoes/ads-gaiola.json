@@ -118,6 +118,12 @@
    "arquivo": "lib/ads-gaiola.js",
    "de": "if (expDia === 0 && x.rodada && livro.reservas.some(",
    "para": "if (false && livro.reservas.some("
+  },
+  {
+   "nome": "g99 por_agente estragado no livro não invalida",
+   "arquivo": "lib/ads-gaiola.js",
+   "de": "Object.values(r.por_agente).every((v) => v && inteiro(v.dia_c) && inteiro(v.mes_c))",
+   "para": "true"
   }
  ]
 }
