@@ -77,8 +77,8 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.deepStrictEqual(l.notas.map((n) => [n.id, n.numero, n.tipo, n.data_emissao]), [['14', '014', 'importacao', '2026-12-06 09:00:00'], ['11', '011', 'devolucao', '2026-12-05 08:00:00'], ['12', '012', 'importacao', '2026-12-03 20:26:02']],
     'a mais nova primeiro; a de saída (13) não entra');
   assert.deepStrictEqual(l.notas[2], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', situacao: 6, tipo: 'importacao', cfops: ['3101'], lida_em: '2026-12-07T13:00:00.000Z',
-    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [] },
-      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [] }], completa: false, fora: null },
+    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [] },
+      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [] }], completa: false, fora: null },
     'a nota: o código com o acento (o da API), quantas peças, sem o valor (v119: nada guardado — scripts/teste-galpao-guardar.js)');
   { const cru = fs.readFileSync(arqA, 'utf8');
     for (const x of ['FORNECEDOR', '11222333000144', 'ALGUÉM', '99999', 'valor']) assert.ok(!cru.includes(x), 'saiu no arquivo: ' + x); }
@@ -222,8 +222,8 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.deepStrictEqual([x.o.atualizando, x.o.atualizado_em, x.o.notas.length, x.o.nao_lidas, x.o.leitura], [false, '2026-12-07T13:00:00.000Z', 1, [], { em: '2026-12-07T13:00:00.000Z', inteira: true, ficaram_pra_proxima: 0, mais: false }],
       emp + ': dentro dos 10 min, não lê de novo; a leitura deu certo');
     assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null,
-      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }] },
-        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], img: null, onde: [] }] },
+      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }] },
+        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: null, onde: [] }] },
       emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []');
     const nIdas = idas.length;
     tr += RE.ATUALIZAR_MS - 1; await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');

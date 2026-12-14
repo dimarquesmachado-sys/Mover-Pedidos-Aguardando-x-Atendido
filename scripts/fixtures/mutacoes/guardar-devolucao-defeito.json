@@ -188,8 +188,8 @@
   {
    "nome": "h16 a tentativa lida perde a marca",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "x.defeito === true ? { defeito: true } : {}) : null;",
-   "para": "false ? { defeito: true } : {}) : null;"
+   "de": "x.defeito === true ? { defeito: true } : {}) : null;   /* (13/12",
+   "para": "false ? { defeito: true } : {}) : null;   /* (13/12"
   },
   {
    "nome": "h17 a tentativa que volta não traz a marca",
