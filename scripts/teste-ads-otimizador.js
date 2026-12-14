@@ -77,7 +77,7 @@ const somaBate = (r) => {
 const linha = (sku, m) => Object.assign({
   ciclo: 'SIM-T', agente: 'Alfa', curva: 'A', sku, anuncio: 'MLB' + sku, familia: 'F' + sku, campanha: 'C' + sku,
   preco: 100, custo_un: 40, taxa_pct: 0.2, ia_un: 0, estoque: 100, dias_repor: 10, dias: 30, unidades: 60, receita: 6000,
-  custos: 3600, ads: 300, ia: 0, pedidos_ads: 30, receita_ads: 3000, cliques: 600, visitas: 3000, pedidos: 60, base_mc: 2000,
+  custos: 3600, ads: 300, ia: 0, pedidos_ads: 30, unidades_ads: 30, receita_ads: 3000, cliques: 600, visitas: 3000, pedidos: 60, base_mc: 2000,
   preco_ref: 100, orcamento_atual: 10,
 }, m || {});
 const limite = (m) => Object.assign({ agente: 'Alfa', margem_pct: 0.1, piso_reais: 2, dia: 50, mes: 1500, usado_dia: 0, usado_mes: 0, reservado: 0 }, m || {});
@@ -106,7 +106,7 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
 }
 {
   /* concentração: nenhum leva mais de 40% da verba nova (50 → 20) */
-  const r = plano([linha('S1', { pedidos_ads: 60, ads: 600, receita_ads: 4000, pedidos: 60 }), linha('S2')], {}, { params: { concentracao_max_pct: 0.4 } });
+  const r = plano([linha('S1', { pedidos_ads: 60, unidades_ads: 60, ads: 600, receita_ads: 5000, pedidos: 60 }), linha('S2')], {}, { params: { concentracao_max_pct: 0.4 } });
   const s1 = r.propostas.find((p) => p.sku === 'S1');
   assert.deepStrictEqual([s1.acao, s1.codigo, s1.ads_dia], ['AUMENTAR', 'AUMENTO_LIMITADO', 30], 'queria 36, parou em 10 + 20');
   assert.ok(r.propostas.every((p) => p.ads_dia - p.orcamento_atual <= 20));
@@ -117,13 +117,13 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   assert.deepStrictEqual(porSku(r), { S1: 'SEM_EXPANSAO:SEM_VERBA_NOVA:10', S2: 'REDUZIR:TETO_DO_AGENTE:5', S3: 'REDUZIR:TETO_DO_AGENTE:0' });
   assert.strictEqual(r.agentes.Alfa.total, 15);
   /* (Codex #1301) o que está em REVISÃO, sob o teto, é cortado primeiro (sem evidência) — e aparece como corte do teto */
-  const t5 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, receita_ads: 200 })], { teto_dia: 5 });
+  const t5 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, unidades_ads: 2, receita_ads: 200 })], { teto_dia: 5 });
   assert.deepStrictEqual(porSku(t5), { A0: 'REDUZIR:TETO_DO_AGENTE:0', S1: 'REDUZIR:TETO_DO_AGENTE:5' });
-  const t10 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, receita_ads: 200 })], { teto_dia: 10 });
+  const t10 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, unidades_ads: 2, receita_ads: 200 })], { teto_dia: 10 });
   assert.deepStrictEqual(porSku(t10), { A0: 'REDUZIR:TETO_DO_AGENTE:0', S1: 'SEM_EXPANSAO:SEM_VERBA_NOVA:10' });
   assert.ok(/sem evidência \(amostra paga insuficiente/.test(t10.propostas.find((p) => p.sku === 'A0').motivo));
   /* sem teto, quem está em revisão fica com o orçamento de hoje */
-  assert.deepStrictEqual(porSku(plano([linha('A0', { pedidos_ads: 2, receita_ads: 200 })])), { A0: 'REVISAR:AMOSTRA:10' });
+  assert.deepStrictEqual(porSku(plano([linha('A0', { pedidos_ads: 2, unidades_ads: 2, receita_ads: 200 })])), { A0: 'REVISAR:AMOSTRA:10' });
 }
 {
   /* freio: tudo a zero — menos o controle, que não é do sistema */
@@ -141,10 +141,10 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   const r = porSku(plano([
     linha('E0', { estoque: 0 }),                                                   /* sem estoque, com orçamento → pausa */
     linha('E1', { estoque: 0, orcamento_atual: 0 }),                               /* sem estoque, sem orçamento → revisa */
-    linha('F0', { custo_un: 75, custos: 5700, receita: 6000, ads: 0, pedidos_ads: 0, receita_ads: 0 }),   /* preço não deixa folga */
+    linha('F0', { custo_un: 75, custos: 5700, receita: 6000, ads: 0, pedidos_ads: 0, unidades_ads: 0, receita_ads: 0 }),   /* preço não deixa folga */
     linha('P0', { custos: 5400 }),                                                 /* margem do período abaixo do piso */
     linha('C0', { ads: 1000 }),                                                    /* Ads por pedido pago acima da folga */
-    linha('A0', { pedidos_ads: 2, receita_ads: 200 }),                             /* amostra pequena: não mexe no dinheiro */
+    linha('A0', { pedidos_ads: 2, unidades_ads: 2, receita_ads: 200 }),            /* amostra pequena: não mexe no dinheiro */
     linha('T0', { ads: 0, receita_ads: 3000 }),                                    /* venda paga sem gasto: atribuição incoerente */
     linha('R0', { estoque: 10 }),                                                  /* cobre 5 dias pra uma reposição de 10 */
     linha('X0', { orcamento_atual: 40 }),                                          /* hoje 40/dia, a margem aguenta 30 */
@@ -166,4 +166,79 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   assert.throws(() => O.planejar({ linhas: [linha('S1')], limites: [limite()] }), /informe a empresa/);
 }
 
-console.log('ok — otimizador de Ads: as contas do pacote, a mesma resposta em 100 ordens, verba nova zerada sem pausar lucrativa, ordem pelo retorno com desempate pelo SKU, verba parada, concentração, teto do agente, freio, controle e cada motivo de pausa/revisão');
+/* ═══ D — a revisão do ChatGPT no #1301 (13/12): os critérios de aceite dele, com os números dele ═══
+   (o roteiro dele foi rodado antes, sem mudar uma linha: os dois casos de margem davam AUMENTAR; o lançamento virava de
+   REVISAR pra PAUSAR com R$ 0,10 de IA.) Aqui ficam os critérios — não as saídas problemáticas. */
+{
+  const GPT = (m) => Object.assign({
+    ciclo: 'SIM-REV-01', agente: 'Alfa', curva: 'A', sku: 'SIM-LUZ', anuncio: 'SIM-AN', familia: 'SIM-FA', campanha: 'SIM-CP',
+    preco: 100, custo_un: 40, taxa_pct: 0.20, ia_un: 0, estoque: 100, dias_repor: 10, dias: 30, unidades: 60, receita: 4800,
+    custos: 3360, ads: 300, ia: 0, pedidos_ads: 30, receita_ads: 1800, cliques: 600, visitas: 3000, pedidos: 60, base_mc: 1000,
+    preco_ref: 100, orcamento_atual: 10,
+  }, m || {});
+  const um = (linhaX, lim, extra) => plano([linhaX], lim, extra).propostas[0];
+
+  /* 1. a margem da venda paga — A: −60 depois do Ads → não expande, pede revisão; B: +900 → pode expandir */
+  const A = um(GPT({ unidades_ads: 30 }));
+  assert.deepStrictEqual([A.acao, A.codigo, A.ads_dia], ['REVISAR', 'MARGEM_PAGA_ABAIXO_DO_PISO', 10]);
+  assert.ok(A.motivo.includes('R$ -60') && /preço do período, descontos e promoções/.test(A.motivo), A.motivo);
+  const B = um(GPT({ unidades_ads: 30, receita_ads: 3000 }));
+  assert.ok(B.acao === 'AUMENTAR' && B.ads_dia > 10, B.acao + ' ' + B.ads_dia);
+  /* sem as unidades reais do Ads, nada de "1 por pedido": margem paga desconhecida, não expande */
+  for (const r of [1800, 3000]) {
+    const q = um(GPT({ receita_ads: r }));
+    assert.deepStrictEqual([q.acao, q.codigo, q.ads_dia], ['SEM_EXPANSAO', 'MARGEM_PAGA_DESCONHECIDA', 10], 'receita_ads ' + r);
+  }
+  assert.throws(() => um(GPT({ unidades_ads: 20 })), /unidades_ads inválido/, 'menos unidades que pedidos do Ads');
+
+  /* 2. verba adicional: zero preserva a campanha rentável; R$ 3 restantes (1.500 − 1.495 − 2) limitam o aumento */
+  const sem = plano([GPT({ unidades_ads: 30, receita_ads: 3000 })], { dia: 0, mes: 0 });
+  assert.deepStrictEqual([sem.propostas[0].acao, sem.propostas[0].ads_dia, sem.agentes.Alfa.saldo], ['SEM_EXPANSAO', 10, 0]);
+  const tres = plano([GPT({ unidades_ads: 30, receita_ads: 3000 })], { usado_mes: 1495, reservado: 2 });
+  assert.deepStrictEqual([tres.agentes.Alfa.saldo, tres.propostas[0].acao, tres.propostas[0].codigo, tres.propostas[0].ads_dia], [3, 'AUMENTAR', 'AUMENTO_LIMITADO', 11.5]);
+  /* os totais à vista: atual + aumentos − reduções = total, por agente e na carteira; sem teto total = dito */
+  for (const [lims, semTeto] of [[copia(LOTE.limites), ['Alfa', 'Beta', 'Delta', 'Gama', 'Omega']], [copia(LOTE.limites).map((l) => Object.assign(l, { teto_dia: 50 })), []]]) {
+    const r = O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: lims });
+    for (const a of Object.values(r.agentes).concat([r.carteira])) {
+      assert.strictEqual(Math.round((a.orcamento_atual + a.aumentos - a.reducoes) * 100), Math.round(a.total * 100), JSON.stringify(a));
+    }
+    assert.deepStrictEqual(r.carteira.sem_teto_total, semTeto);
+    if (!semTeto.length) assert.ok(Object.values(r.agentes).every((a) => a.total <= 50) && r.carteira.total <= 250);
+  }
+
+  /* 3. lançamento: sem venda nenhuma, os R$ 0,10 de IA ficam como custo — e a decisão NÃO vira por causa deles */
+  const SEMHIST = { unidades: 0, receita: 0, pedidos: 0, custos: 0, ads: 0, cliques: 0, visitas: 0, pedidos_ads: 0, receita_ads: 0, base_mc: 0 };
+  const AGORA_T = Date.parse('2026-12-13T15:00:00Z');
+  const ia0 = um(GPT(Object.assign({}, SEMHIST, { ia: 0 })), {}, { agora: AGORA_T });
+  const ia1 = um(GPT(Object.assign({}, SEMHIST, { ia: 0.1 })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([ia0.acao, ia0.codigo, ia0.ads_dia], ['REVISAR', 'LANCAMENTO_SEM_AUTORIZACAO', 10]);
+  assert.deepStrictEqual([ia1.acao, ia1.codigo, ia1.ads_dia], [ia0.acao, ia0.codigo, ia0.ads_dia]);
+  const TESTE = { autorizado_ate: '2026-12-31', teto_dia: 15, perda_maxima: 100, cliques_max: 300 };
+  const aut = um(GPT(Object.assign({}, SEMHIST, { lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([aut.acao, aut.codigo, aut.ads_dia], ['AUMENTAR', 'TESTE_AUTORIZADO', 15]);
+  const vencido = um(GPT(Object.assign({}, SEMHIST, { lancamento: Object.assign({}, TESTE, { autorizado_ate: '2026-12-01' }) })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([vencido.acao, vencido.codigo, vencido.ads_dia], ['REVISAR', 'LANCAMENTO_SEM_AUTORIZACAO', 10]);
+  assert.ok(/venceu em 2026-12-01/.test(vencido.motivo));
+  /* muitos cliques, nenhuma venda, perda máxima atingida → para, com amostra pequena ou não */
+  const perda = um(GPT(Object.assign({}, SEMHIST, { ads: 120, cliques: 400, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([perda.acao, perda.codigo, perda.ads_dia], ['PAUSAR', 'TESTE_PERDA_MAXIMA', 0]);
+  const cliques = um(GPT(Object.assign({}, SEMHIST, { ads: 50, cliques: 300, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([cliques.acao, cliques.codigo], ['PAUSAR', 'TESTE_SEM_VENDA']);
+  const gastou = um(GPT(Object.assign({}, SEMHIST, { ads: 50, cliques: 100 })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([gastou.acao, gastou.codigo, gastou.ads_dia], ['PAUSAR', 'LANCAMENTO_GASTO_SEM_TESTE', 0]);
+  /* margem por unidade inviável no preço de hoje é prova — essa pausa vale mesmo sem histórico */
+  const inviavel = um(GPT(Object.assign({}, SEMHIST, { custo_un: 90, lancamento: TESTE })), {}, { agora: AGORA_T });
+  assert.deepStrictEqual([inviavel.acao, inviavel.codigo], ['PAUSAR', 'SEM_FOLGA']);
+  /* o teste autorizado respeita a verba adicional do agente */
+  const curto = um(GPT(Object.assign({}, SEMHIST, { lancamento: TESTE })), { dia: 2, mes: 2 }, { agora: AGORA_T, params: { concentracao_max_pct: 1 } });
+  assert.deepStrictEqual([curto.acao, curto.codigo, curto.ads_dia], ['AUMENTAR', 'TESTE_LIMITADO', 12]);
+  /* dois testes autorizados dividindo R$ 6 de verba adicional: o primeiro pela ordem do SKU leva 5, o outro o que sobra */
+  const LAN = (sku) => GPT(Object.assign({}, SEMHIST, { sku, anuncio: 'AN-' + sku, familia: 'FA-' + sku, campanha: 'CP-' + sku, lancamento: TESTE }));
+  for (const lista of [[LAN('L1'), LAN('L2')], [LAN('L2'), LAN('L1')]]) {
+    const r = plano(lista, { dia: 6, mes: 6 }, { agora: AGORA_T, params: { concentracao_max_pct: 1 } });
+    assert.deepStrictEqual(porSku(r), { L1: 'AUMENTAR:TESTE_AUTORIZADO:15', L2: 'AUMENTAR:TESTE_LIMITADO:11' });
+    assert.strictEqual(r.agentes.Alfa.aumentos, 6);
+  }
+}
+
+console.log('ok — otimizador de Ads: as contas do pacote, a mesma resposta em 100 ordens, verba nova zerada sem pausar lucrativa, ordem pelo retorno com desempate pelo SKU, verba parada, concentração, teto do agente, freio, controle e cada motivo de pausa/revisão; e os critérios da revisão do ChatGPT (margem da venda paga, verba adicional e totais, lançamento com teste autorizado)');

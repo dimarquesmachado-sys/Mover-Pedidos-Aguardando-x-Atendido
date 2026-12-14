@@ -1,5 +1,5 @@
 {
- "origem": "Piloto Girassol Ads, etapa 13 (o dono trouxe a 2ª avaliação do ChatGPT em 13/12/2026: \"Analisar a carteira inteira antes de distribuir qualquer valor\" … \"Ausência de verba adicional não deverá, isoladamente, ser interpretada como necessidade de interromper todas as campanhas rentáveis\") — a ordem fixa, a verba nova separada do orçamento de hoje, a verba parada, a concentração, o teto, o freio e o controle",
+ "origem": "Piloto Girassol Ads, etapa 13 (o dono trouxe a 2ª avaliação do ChatGPT em 13/12/2026: \"Analisar a carteira inteira antes de distribuir qualquer valor\" … \"Ausência de verba adicional não deverá, isoladamente, ser interpretada como necessidade de interromper todas as campanhas rentáveis\") — a ordem fixa, a verba nova separada do orçamento de hoje, a verba parada, a concentração, o teto, o freio e o controle · e a revisão do ChatGPT no #1301 (margem da venda paga, lançamento com teste autorizado, totais à vista)",
  "_nota": "lib/ads-otimizador.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
  "testes": [
   "scripts/teste-ads-otimizador.js"
@@ -56,8 +56,8 @@
   {
    "nome": "o9 ruptura ganha verba nova",
    "arquivo": "lib/ads-otimizador.js",
-   "de": "if (f.classe !== 'elegivel' || f.ruptura || f.reduzido ||",
-   "para": "if (f.classe !== 'elegivel' || f.reduzido ||"
+   "de": "f.semExpansao || f.ruptura || f.reduzido ||",
+   "para": "f.semExpansao || f.reduzido ||"
   },
   {
    "nome": "o10 empate no retorno: a posição na lista desempata",
@@ -82,6 +82,54 @@
    "arquivo": "lib/ads-otimizador.js",
    "de": "if (f.reduzido === 'teto' && ads < f.atual) {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "o14 a venda paga abaixo do piso ganha verba",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (m.mc_paga != null && m.mc_paga < m.piso_pago) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o15 margem paga desconhecida expande",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (f.classe !== 'elegivel' || f.semExpansao || f.ruptura",
+   "para": "if (f.classe !== 'elegivel' || f.ruptura"
+  },
+  {
+   "nome": "o16 lançamento julgado pelo piso de um período que não existiu",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (x.unidades === 0 && x.pedidos_ads === 0) return _lancamento(x, hoje);",
+   "para": "if (false) return _lancamento(x, hoje);"
+  },
+  {
+   "nome": "o17 o teste passa da perda máxima",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (x.ads >= L.perda_maxima) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o18 autorização vencida continua valendo",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (L && hoje <= L.autorizado_ate) {",
+   "para": "if (L) {"
+  },
+  {
+   "nome": "o19 gasto sem venda e sem teste continua",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (x.ads > 0) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'",
+   "para": "if (false) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'"
+  },
+  {
+   "nome": "o20 o teste autorizado ignora a verba adicional",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "const da = Math.max(0, Math.min(falta, livre, cap, folgaTeto));",
+   "para": "const da = Math.max(0, Math.min(falta, cap, folgaTeto));"
+  },
+  {
+   "nome": "o21 as reduções somem dos totais",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "dele.reduce((s, f) => s + Math.max(0, f.atual - f.proposto), 0);",
+   "para": "0;"
   }
  ]
 }
