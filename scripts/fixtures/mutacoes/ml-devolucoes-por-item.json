@@ -1,6 +1,6 @@
 {
  "origem": "Devoluções do Mercado Livre por item, o recálculo do guardado e a etapa da madrugada (13/12 — Codex, revisão de 13/12, 6.1)",
- "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela); (14/12, R13) a releitura da reclamação que mudou ou está em aberto",
+ "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela); (14/12, R13) a releitura da reclamação que mudou ou está em aberto; (Codex #1308) o revezamento das relidas no lote e a marca da relida que falhou",
  "testes": [
   "scripts/teste-ml-devolucoes-por-item.js"
  ],
@@ -140,8 +140,8 @@
   {
    "nome": "f9 quem já falhou toma a vez das novas (sem a ordem)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    .sort((a, b) => vez(a) - vez(b) || (Number(a.detalhe_tentativas) || 0) - (Number(b.detalhe_tentativas) || 0))   // (quem falhou menos vai na frente)\n",
-   "para": "    .sort((a, b) => vez(a) - vez(b))\n"
+   "de": "(Number(a.detalhe_tentativas) || 0) - (Number(b.detalhe_tentativas) || 0)   // (quem falhou menos vai na frente)\n",
+   "para": "0   // (quem falhou menos vai na frente)\n"
   },
   {
    "nome": "l1 o lote pedido não vale (sempre 120 por coleta)",
@@ -539,7 +539,7 @@
   {
    "nome": "x7 (Codex #1284) a que falhou conta como na fila (só esperando a vez)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
    "para": "na_fila: aindaSemDetalhe, erro };"
   },
   {
@@ -757,6 +757,51 @@
    "arquivo": "lib/ml-devolucoes.js",
    "de": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(semDetalhe).length;",
    "para": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(falta).length;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d10 (Codex #1308) as em aberto não se revezam no lote",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      || relidaEm(a).localeCompare(relidaEm(b)))",
+   "para": "      || 0)",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d11 (Codex #1308) a relida há menos tempo vai na frente",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "relidaEm(a).localeCompare(relidaEm(b))",
+   "para": "relidaEm(b).localeCompare(relidaEm(a))",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d12 (Codex #1308) a relida que falhou no meio perde a marca",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (d.detalhe_em) d.reconsultar = true;",
+   "para": "if (false) d.reconsultar = true;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d13 (Codex #1308) a relida que falhou sai do na_fila",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (semDetalhe(d)) falharamSemDetalhe++;",
+   "para": "falharamSemDetalhe++;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d14 (Codex #1308) o na_fila desconta todas as que falharam",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
+   "para": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
