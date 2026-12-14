@@ -126,6 +126,16 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   assert.deepStrictEqual(porSku(plano([linha('A0', { pedidos_ads: 2, receita_ads: 200 })])), { A0: 'REVISAR:AMOSTRA:10' });
 }
 {
+  /* teto que não cabe: REVISAR não é cortado (não mexe no dinheiro) e o teto inviável é dito (apontamento do Codex, #1301) */
+  const r = plano([linha('S1', { pedidos_ads: 2, receita_ads: 200 })], { teto_dia: 0 });
+  const p = r.propostas[0];
+  assert.deepStrictEqual([p.acao, p.codigo, p.ads_dia, p.orcamento_atual], ['REVISAR', 'AMOSTRA', p.orcamento_atual, p.orcamento_atual]);
+  assert.ok(p.ads_dia > 0);
+  assert.strictEqual(r.agentes.Alfa.teto_inviavel, true);
+  assert.strictEqual(r.agentes.Alfa.total, p.ads_dia);
+  assert.strictEqual(plano([linha('S1')], { teto_dia: 100 }).agentes.Alfa.teto_inviavel, false);
+}
+{
   /* freio: tudo a zero — menos o controle, que não é do sistema */
   const r = somaBate(O.planejar({ empresa: 'girassol', emergencia: true, linhas: [linha('S1'), linha('K1', { agente: 'Controle', ads: 5000 })], limites: [limite()] }));
   assert.deepStrictEqual(porSku(r), { K1: 'MANTER:CONTROLE:10', S1: 'EMERGENCIA:FREIO:0' });
