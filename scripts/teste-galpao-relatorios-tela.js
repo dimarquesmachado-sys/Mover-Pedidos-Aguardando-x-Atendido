@@ -1388,10 +1388,19 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     await t.toque({ quebra: 'parados' });
     assert.deepStrictEqual([t.pAba(), t.doS('pQuebra')], ['espalhados', 'parados'], '(a aba que o relatório não tem não abre)');
     /* o histórico lido só em parte: o registro vale de onde a leitura alcança — e o que faltou é dito */
-    const t2 = abrirP({ saidas: (u) => saidasP(u, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z', ignoradas: 2, vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } }) }); await folga();
+    const t2 = abrirP({ saidas: (u) => saidasP(u, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z', ignoradas: 2 }) }); await folga();
     assert.deepStrictEqual([t2.el('pTitulo').textContent, prazoP(t2), t2.pNumeros()[0], t2.pNumeros()[4], abasP(t2)], ['🧊 Parado e espaço — sem saída há 7 dias ou mais', ['7', 4], '🧊 Parados: 4 produtos', '⏳ Acabando: —', ['parados', 'espalhados', 'livresRua', 'livresPredio', 'livres']],
       'a janela lida em parte: a cobertura não se sabe (Codex #1291)');
-    assert.ok(t2.el('pNotas').innerHTML.includes('começa em 12/12 (8 dias até hoje)') && t2.el('pNotas').innerHTML.includes('<b>⚠️ Faltou a GOOD</b>') && t2.el('pNotas').innerHTML.includes('<b>⚠️ 2 saídas ilegíveis</b>'), t2.el('pNotas').innerHTML);
+    assert.ok(t2.el('pNotas').innerHTML.includes('começa em 12/12 (8 dias até hoje)') && t2.el('pNotas').innerHTML.includes('<b>⚠️ O histórico das saídas não foi lido inteiro</b>') && t2.el('pNotas').innerHTML.includes('<b>⚠️ 2 saídas ilegíveis</b>'), t2.el('pNotas').innerHTML);
+    /* (14/12, revisão do Codex — R20) "as duas", e só o histórico LONGO da GOOD falha (a resposta sem as linhas dela, com `vizinha.erro`):
+       o GO-1 da GOOD era "parado há 15 dias, nunca saiu" sem prova nenhuma. Agora fica fora do parado e da planilha, e os números do
+       parado ficam "—" com o porquê; a janela dela veio: a cobertura e o "Acabando" continuam */
+    const t3 = abrirP({ saidas: (u) => /dias=/.test(u) ? saidasP(u) : saidasP(u, { saidas: SAIDAS_P.filter((l) => l.empresa !== 'good'), vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } }) }); await folga();
+    assert.deepStrictEqual([t3.pNumeros(), t3.pAba(), t3.pPrimeira()], [['🧊 Parados: —', '🧩 Espalhados: 2', '⏳ Acabando: 1', '🟩 Posições livres: 855 de 865'], 'parados', 'Nome FP-7'],
+      'o produto da GOOD sem o histórico dela não pode virar parado (e as somas do parado ficam "—")');
+    assert.ok(/faltou o histórico das saídas da GOOD \(2 produtos dela sem prova\)/.test(t3.el('pNumeros').innerHTML) && t3.el('pNotas').innerHTML.includes('<b>⚠️ Faltaram as saídas da GOOD</b> — os produtos dela ficam fora do 🧊 parado —'), t3.el('pNotas').innerHTML);
+    await t3.toque({ acao: 'p-planilha' });
+    assert.ok(t3.blobs.length === 1 && !/GO-1|GOOD/.test(t3.blobs[0].texto) && /\r\nFP-7;/.test(t3.blobs[0].texto), 'a planilha do parado não leva o produto sem prova: ' + (t3.blobs[0] && t3.blobs[0].texto));
   }
   { /* NÃO CARREGOU: nenhum número (não se sabe), o motivo e o Tentar de novo — no quadro dele (o aviso do alto é do estoque) */
     const t = abrirP({ saidas: () => ({ _st: 500, ok: false, erro: 'não consegui ler o histórico do galpão' }) }); await folga();
