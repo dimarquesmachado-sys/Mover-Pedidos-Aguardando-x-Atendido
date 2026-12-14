@@ -1,0 +1,63 @@
+{
+ "origem": "Vendedor Piloto 01 (o dono, 13/12/2026, via ChatGPT: \"precisamos comprovar que pelo menos UM vendedor consegue funcionar corretamente, de ponta a ponta\" … \"Quando não houver evidência suficiente para uma projeção, informar expressamente que não é possível estimar\") — os 12 cenários, a carteira de 10, a ordem fixa e o dinheiro sem dobra",
+ "_nota": "lib/vendedor-piloto.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+ "testes": [
+  "scripts/teste-vendedor-piloto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 risco de ruptura perde a prioridade",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "    if (risco_ruptura) {\n      card.estrategia = 'PRESERVAR_ESTOQUE';",
+   "para": "    if (false) {\n      card.estrategia = 'PRESERVAR_ESTOQUE';"
+  },
+  {
+   "nome": "v2 promoção aceita sem olhar o piso",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "promoOk = _pisoOk(mP, cfg);",
+   "para": "promoOk = !!(mP && mP.ok);"
+  },
+  {
+   "nome": "v3 contribuição com número inventado numa mudança de preço",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.contribuicao_adicional = { valor_mes: null, texto: NAO_ESTIMA + ': o efeito do preço na venda (elasticidade) ainda não foi medido',",
+   "para": "card.contribuicao_adicional = { valor_mes: mudaPreco ? deltaMes(mN) : 0, texto: NAO_ESTIMA + ': o efeito do preço na venda (elasticidade) ainda não foi medido',"
+  },
+  {
+   "nome": "v4 a ordem das fichas volta a ser a de chegada",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice().sort(",
+   "para": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice(), _semOrdem = [].sort("
+  },
+  {
+   "nome": "v6 a margem que não se mede deixa de ser dita",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (m0 && !m0.ok) for (const x of m0.falta || []) falta.push('margem: ' + x);",
+   "para": "if (false) for (const x of m0.falta || []) falta.push('margem: ' + x);"
+  },
+  {
+   "nome": "v7 verba experimental sem aprovação do dono",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.gaiola.experimental = { codigo: 'PRECISA_APROVACAO_DO_DONO',",
+   "para": "card.gaiola.experimental = { codigo: 'APROVADA',"
+  },
+  {
+   "nome": "v8 o vendedor ignora a gaiola de preço",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "precoPassou = ['sombra', 'aprovar', 'executar'].includes(av.decisao);",
+   "para": "precoPassou = true;"
+  },
+  {
+   "nome": "v9 a importação que chega na reposição não conta",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "imp.chega_em_dias <= f.dias_repor ? imp.unidades : 0);",
+   "para": "imp.chega_em_dias <= f.dias_repor ? 0 : 0);"
+  },
+  {
+   "nome": "v10 sem limite de Ads informado vira verba à vontade",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "x.ads_limite || { dia: 0, mes: 0, usado_dia: 0, usado_mes: 0, reservado: 0 })",
+   "para": "x.ads_limite || { dia: 999, mes: 99999, usado_dia: 0, usado_mes: 0, reservado: 0 })"
+  }
+ ]
+}

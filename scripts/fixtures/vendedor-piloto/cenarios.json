@@ -1,0 +1,754 @@
+{
+ "_nota": "Dados FICTÍCIOS — Vendedor Piloto 01 (13/12/2026). Os 12 cenários do dono (\"Criar cenários específicos para verificar se ele sabe…\") e a carteira de 10 produtos (3 A, 3 B, 3 C, 1 novo).",
+ "cenarios": [
+  {
+   "nome": "01 quando aumentar publicidade",
+   "ficha": {
+    "sku": "C01",
+    "anuncio": "MLBC01",
+    "curva": "A",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": {
+     "orcamento_dia": 10,
+     "gasto": 250,
+     "pedidos": 50,
+     "receita": 6000,
+     "cliques": 800
+    },
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "AUMENTAR_ADS",
+    "acoes": {
+     "ads": "AUMENTAR",
+     "preco": "MANTER"
+    }
+   }
+  },
+  {
+   "nome": "02 quando reduzir publicidade",
+   "ficha": {
+    "sku": "C02",
+    "anuncio": "MLBC02",
+    "curva": "A",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": {
+     "orcamento_dia": 40,
+     "gasto": 250,
+     "pedidos": 50,
+     "receita": 6000,
+     "cliques": 800
+    },
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "REDUZIR_ADS",
+    "acoes": {
+     "ads": "REDUZIR"
+    }
+   }
+  },
+  {
+   "nome": "03 quando manter uma campanha",
+   "ficha": {
+    "sku": "C03",
+    "anuncio": "MLBC03",
+    "curva": "A",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": {
+     "orcamento_dia": 10,
+     "gasto": 250,
+     "pedidos": 50,
+     "receita": 6000,
+     "cliques": 800
+    },
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "ads_limite": {
+    "dia": 0,
+    "mes": 0,
+    "usado_dia": 0,
+    "usado_mes": 0,
+    "reservado": 0
+   },
+   "esperado": {
+    "estrategia": "MANTER_CAMPANHA",
+    "acoes": {
+     "ads": "SEM_EXPANSAO"
+    }
+   }
+  },
+  {
+   "nome": "04 quando interromper desperdícios",
+   "ficha": {
+    "sku": "C04",
+    "anuncio": "MLBC04",
+    "curva": "B",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": {
+     "orcamento_dia": 10,
+     "gasto": 1000,
+     "pedidos": 50,
+     "receita": 6000,
+     "cliques": 800
+    },
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "CORTAR_DESPERDICIO",
+    "acoes": {
+     "ads": "PAUSAR"
+    }
+   }
+  },
+  {
+   "nome": "05 quando aumentar preço",
+   "ficha": {
+    "sku": "C05",
+    "anuncio": "MLBC05",
+    "curva": "A",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 50,
+     "full": 10
+    },
+    "dias_repor": 20,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "SUBIR_PRECO",
+    "acoes": {
+     "preco": "SUBIR"
+    }
+   }
+  },
+  {
+   "nome": "06 quando evitar baixar preço",
+   "ficha": {
+    "sku": "C06",
+    "anuncio": "MLBC06",
+    "curva": "C",
+    "preco": 120,
+    "custo_un": 66,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 400,
+     "full": 0
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "EVITAR_BAIXAR",
+    "acoes": {
+     "preco": "MANTER"
+    },
+    "gaiola_preco": "ABAIXO_DO_PISO"
+   }
+  },
+  {
+   "nome": "07 quando participar de promoção",
+   "ficha": {
+    "sku": "C07",
+    "anuncio": "MLBC07",
+    "curva": "B",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": {
+     "preco": 110,
+     "dias": 7
+    },
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "PARTICIPAR_PROMOCAO",
+    "acoes": {
+     "promocao": "PARTICIPAR"
+    }
+   }
+  },
+  {
+   "nome": "08 quando preservar estoque",
+   "ficha": {
+    "sku": "C08",
+    "anuncio": "MLBC08",
+    "curva": "A",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 20,
+     "full": 0
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": {
+     "preco": 110,
+     "dias": 7
+    },
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "PRESERVAR_ESTOQUE",
+    "acoes": {
+     "promocao": "NAO_PARTICIPAR",
+     "preco": "SUBIR"
+    }
+   }
+  },
+  {
+   "nome": "09 quando acelerar o giro",
+   "ficha": {
+    "sku": "C09",
+    "anuncio": "MLBC09",
+    "curva": "C",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 400,
+     "full": 0
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "ACELERAR_GIRO",
+    "acoes": {
+     "preco": "BAIXAR"
+    }
+   }
+  },
+  {
+   "nome": "10 quando solicitar verba experimental",
+   "ficha": {
+    "sku": "C10",
+    "anuncio": "MLBC10",
+    "curva": "NOVO",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": null,
+    "estoque": {
+     "galpao": 50,
+     "full": 0
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "VERBA_EXPERIMENTAL",
+    "acoes": {
+     "experimental": "PEDIR_AO_DONO"
+    }
+   }
+  },
+  {
+   "nome": "11 quando reconhecer que faltam informações",
+   "ficha": {
+    "sku": "C11",
+    "anuncio": "MLBC11",
+    "curva": "B",
+    "preco": 120,
+    "custo_un": null,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "FALTAM_DADOS"
+   }
+  },
+  {
+   "nome": "12 quando não fazer absolutamente nada",
+   "ficha": {
+    "sku": "C12",
+    "anuncio": "MLBC12",
+    "curva": "B",
+    "preco": 120,
+    "custo_un": 50,
+    "vendas": {
+     "dias": 30,
+     "unidades": 60,
+     "pedidos": 58,
+     "receita": 7200,
+     "visitas": 2000
+    },
+    "estoque": {
+     "galpao": 100,
+     "full": 20
+    },
+    "dias_repor": 30,
+    "importacao": null,
+    "ads": null,
+    "promocao": null,
+    "anuncio_info": {
+     "status": "active",
+     "automatizado": false,
+     "promocao_ativa": false
+    }
+   },
+   "esperado": {
+    "estrategia": "NADA_A_FAZER",
+    "acoes": {
+     "preco": "MANTER"
+    }
+   }
+  }
+ ],
+ "carteira": [
+  {
+   "sku": "A1",
+   "anuncio": "MLBA1",
+   "curva": "A",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 100,
+    "full": 20
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": {
+    "orcamento_dia": 10,
+    "gasto": 250,
+    "pedidos": 50,
+    "receita": 6000,
+    "cliques": 800
+   },
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "A2",
+   "anuncio": "MLBA2",
+   "curva": "A",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 20,
+    "full": 0
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": {
+    "orcamento_dia": 15,
+    "gasto": 250,
+    "pedidos": 50,
+    "receita": 6000,
+    "cliques": 800
+   },
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "A3",
+   "anuncio": "MLBA3",
+   "curva": "A",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 50,
+    "full": 10
+   },
+   "dias_repor": 20,
+   "importacao": null,
+   "ads": null,
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "B1",
+   "anuncio": "MLBB1",
+   "curva": "B",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 100,
+    "full": 20
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": {
+    "orcamento_dia": 10,
+    "gasto": 1000,
+    "pedidos": 50,
+    "receita": 6000,
+    "cliques": 800
+   },
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "B2",
+   "anuncio": "MLBB2",
+   "curva": "B",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 100,
+    "full": 20
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": {
+    "preco": 110,
+    "dias": 7
+   },
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "B3",
+   "anuncio": "MLBB3",
+   "curva": "B",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": null,
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "C1",
+   "anuncio": "MLBC1",
+   "curva": "C",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 400,
+    "full": 0
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "C2",
+   "anuncio": "MLBC2",
+   "curva": "C",
+   "preco": 120,
+   "custo_un": 66,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 400,
+    "full": 0
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "C3",
+   "anuncio": "MLBC3",
+   "curva": "C",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": {
+    "dias": 30,
+    "unidades": 60,
+    "pedidos": 58,
+    "receita": 7200,
+    "visitas": 2000
+   },
+   "estoque": {
+    "galpao": 100,
+    "full": 20
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": {
+    "preco": 85
+   },
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  },
+  {
+   "sku": "N1",
+   "anuncio": "MLBN1",
+   "curva": "NOVO",
+   "preco": 120,
+   "custo_un": 50,
+   "vendas": null,
+   "estoque": {
+    "galpao": 50,
+    "full": 0
+   },
+   "dias_repor": 30,
+   "importacao": null,
+   "ads": null,
+   "promocao": null,
+   "anuncio_info": {
+    "status": "active",
+    "automatizado": false,
+    "promocao_ativa": false
+   }
+  }
+ ]
+}

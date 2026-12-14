@@ -1,0 +1,144 @@
+'use strict';
+/* Teste do Vendedor Piloto 01 (lib/vendedor-piloto.js, 13/12/2026) — a PROVA DE INTELIGÊNCIA pedida pelo dono:
+   "Criar cenários específicos para verificar se ele sabe: quando aumentar publicidade … quando não fazer absolutamente
+   nada". Cada um dos 12 cenários (scripts/fixtures/vendedor-piloto/cenarios.json, dados fictícios) tem a decisão
+   esperada; se o vendedor errar, o teste falha. E a carteira de 10 produtos (3 A, 3 B, 3 C, 1 novo): todo cartão com os
+   14 campos, "não é possível estimar" onde não há como, a mesma resposta em qualquer ordem, e o Ads sem gasto em dobro. */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const V = require('../lib/vendedor-piloto');
+const CFG = require('../lib/agente-preco-config');
+const MG = require('../lib/agente-preco-margem');
+
+const FIX = require(path.join(__dirname, 'fixtures', 'vendedor-piloto', 'cenarios.json'));
+const AGORA = Date.parse('2026-12-13T15:00:00Z');
+const copia = (x) => JSON.parse(JSON.stringify(x));
+
+/* tarifa e frete FICTÍCIOS, medidos no preço (a margem é a peça de produção): 13% + R$ 6,75 abaixo de R$ 79; frete
+   R$ 18 a partir de R$ 79; imposto 6% */
+const medirMargem = (ficha, preco) => {
+  const tarifa = Math.round((preco * 0.13 + (preco < 79 ? 6.75 : 0)) * 100) / 100;
+  return MG.margemUnitaria({ preco, custo: ficha.custo_un, tarifa: { valor: tarifa, preco_ref: preco, fonte: 'teste' },
+    frete: { valor: preco >= 79 ? 18 : 0, preco_ref: preco, fonte: 'teste' }, aliquota: { valor: 6, fonte: 'painel' }, folga_imposto_pp: 0 });
+};
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-'));
+const SKUS = FIX.cenarios.map((c) => c.ficha.sku).concat(FIX.carteira.map((f) => f.sku));
+fs.writeFileSync(path.join(tmp, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples',
+  piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 }));
+const CONF = CFG.carregar(tmp, { empresa: 'girassol', env: {} });
+assert.strictEqual(CONF.modo_efetivo, 'sombra', JSON.stringify(CONF.erros));
+
+const ADS = { dia: 50, mes: 1500, usado_dia: 0, usado_mes: 0, reservado: 0 };
+const EXP = { teto_dia: 10, teto_total: 150, prazo_dias: 14, cliques_max: 300, teto_carteira: 300 };
+const roda = (fichas, extra) => V.analisar(Object.assign({ empresa: 'girassol', config: CONF, fichas, medirMargem, ads_limite: ADS, experimental: EXP, agora: AGORA }, extra || {}));
+
+const CAMPOS = ['diagnostico', 'problemas', 'oportunidades', 'estrategia', 'justificativa', 'preco', 'ads', 'margem',
+  'contribuicao_adicional', 'risco', 'confianca', 'prazo_avaliacao_dias', 'condicao_parada', 'gaiola'];
+
+/* ═══ A — os 12 cenários: cada um com a decisão esperada ═══ */
+assert.strictEqual(FIX.cenarios.length, 12);
+for (const c of FIX.cenarios) {
+  const r = roda([copia(c.ficha)], c.ads_limite ? { ads_limite: c.ads_limite } : {});
+  const card = r.cartoes[0];
+  assert.strictEqual(card.estrategia, c.esperado.estrategia, c.nome + ' → ' + card.estrategia + ' (' + card.estrategia_texto + ')');
+  for (const [k, v] of Object.entries(c.esperado.acoes || {})) assert.strictEqual(card.acoes[k], v, c.nome + ' / ação ' + k);
+  if (c.esperado.gaiola_preco) assert.strictEqual(card.gaiola.preco && card.gaiola.preco.codigo, c.esperado.gaiola_preco, c.nome);
+  assert.ok(card.justificativa.length >= 1, c.nome + ': sem justificativa');
+  assert.strictEqual(card.executado, false);
+}
+
+/* os números de alguns cenários, conferidos à mão (margem medida: 120 − 50 − 15,60 − 18 − 7,20 = 29,20) */
+{
+  const nada = roda([copia(FIX.cenarios[11].ficha)]).cartoes[0];
+  assert.deepStrictEqual([nada.margem.atual.un, nada.contribuicao_adicional.valor_mes, nada.risco.perda_maxima_mes, nada.preco.sugerido], [29.2, 0, 0, 120]);
+  /* subir 3% (123,60): nada de número inventado na contribuição — só "se as vendas ficassem iguais" */
+  const sobe = roda([copia(FIX.cenarios[4].ficha)]).cartoes[0];
+  assert.strictEqual(sobe.preco.sugerido, 123.6);
+  assert.strictEqual(sobe.contribuicao_adicional.valor_mes, null);
+  assert.ok(sobe.contribuicao_adicional.texto.startsWith(V.NAO_ESTIMA));
+  assert.ok(sobe.contribuicao_adicional.se_vendas_iguais > 0);
+  /* promoção a R$ 110: margem 110 − 50 − 14,30 − 18 − 6,60 = 21,10; o risco é a margem a menos se não vender mais */
+  const promo = roda([copia(FIX.cenarios[6].ficha)]).cartoes[0];
+  assert.deepStrictEqual([promo.preco.sugerido, promo.margem.projetada.un, promo.risco.perda_maxima_mes], [110, 21.1, 486]);
+  /* verba experimental: pedida ao dono, com teto, prazo, cliques e parada */
+  const novo = roda([copia(FIX.cenarios[9].ficha)]).cartoes[0];
+  assert.deepStrictEqual([novo.gaiola.experimental.codigo, novo.ads.sugerido, novo.risco.perda_maxima_mes, novo.prazo_avaliacao_dias], ['PRECISA_APROVACAO_DO_DONO', 10, 150, 14]);
+  assert.ok(/300 cliques sem venda/.test(novo.condicao_parada));
+  /* sem os limites da verba experimental definidos, o vendedor pede — mas não inventa valor */
+  const semLim = V.analisar({ empresa: 'girassol', config: CONF, fichas: [copia(FIX.cenarios[9].ficha)], medirMargem, ads_limite: ADS, agora: AGORA }).cartoes[0];
+  assert.deepStrictEqual([semLim.estrategia, semLim.gaiola.experimental.codigo, semLim.ads.sugerido], ['VERBA_EXPERIMENTAL', 'SEM_LIMITES_DEFINIDOS', 0]);
+  /* faltam dados: diz o quê, não estima nada, não propõe nada */
+  const falta = roda([copia(FIX.cenarios[10].ficha)]).cartoes[0];
+  assert.ok(falta.problemas[0].includes('margem: custo'), falta.problemas[0]);
+  assert.deepStrictEqual([falta.contribuicao_adicional.valor_mes, falta.confianca.nivel, falta.preco.sugerido], [null, 'nenhuma', 120]);
+  /* a importação que chega dentro da reposição conta: 20 em estoque + 80 chegando em 15 dias = 50 dias de cobertura */
+  const imp = roda([Object.assign(copia(FIX.cenarios[7].ficha), { promocao: null, importacao: { unidades: 80, chega_em_dias: 15 } })]).cartoes[0];
+  assert.strictEqual(imp.estrategia, 'NADA_A_FAZER', imp.estrategia_texto);
+  /* promoção que fura o piso: não participa, e diz por quê */
+  const ruim = roda([Object.assign(copia(FIX.cenarios[11].ficha), { promocao: { preco: 85 } })]).cartoes[0];
+  assert.deepStrictEqual([ruim.estrategia, ruim.acoes.promocao, ruim.gaiola.promocao.codigo], ['NADA_A_FAZER', 'NAO_PARTICIPAR', 'ABAIXO_DO_PISO']);
+  /* anúncio com automatização de preço do ML: a gaiola barra a mudança, o vendedor não insiste */
+  const auto = roda([Object.assign(copia(FIX.cenarios[8].ficha), { anuncio_info: { status: 'active', automatizado: true, promocao_ativa: false } })]).cartoes[0];
+  assert.deepStrictEqual([auto.estrategia, auto.gaiola.preco.codigo, auto.preco.sugerido], ['EVITAR_BAIXAR', 'AUTOMATIZACAO_ML', 120]);
+}
+
+/* ═══ B — a carteira de 10 (3 A, 3 B, 3 C, 1 novo) ═══ */
+{
+  const curvas = FIX.carteira.map((f) => f.curva).sort();
+  assert.deepStrictEqual(curvas, ['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C', 'NOVO']);
+  const ref = roda(copia(FIX.carteira));
+  assert.strictEqual(ref.cartoes.length, 10);
+  for (const c of ref.cartoes) {
+    for (const k of CAMPOS) assert.ok(c[k] !== undefined && c[k] !== '', c.sku + ': campo ' + k + ' vazio');
+    assert.ok(V.ESTRATEGIAS.includes(c.estrategia), c.sku);
+    /* número só onde é exato; onde não é, o texto diz */
+    if (c.contribuicao_adicional.valor_mes == null) assert.ok(c.contribuicao_adicional.texto.startsWith(V.NAO_ESTIMA), c.sku);
+    else assert.strictEqual(c.contribuicao_adicional.valor_mes, 0, c.sku + ': contribuição com número que não é "nada muda"');
+  }
+  const por = Object.fromEntries(ref.cartoes.map((c) => [c.sku, c.estrategia]));
+  assert.deepStrictEqual(por, {
+    A1: 'AUMENTAR_ADS', A2: 'PRESERVAR_ESTOQUE', A3: 'SUBIR_PRECO', B1: 'CORTAR_DESPERDICIO', B2: 'PARTICIPAR_PROMOCAO',
+    B3: 'FALTAM_DADOS', C1: 'ACELERAR_GIRO', C2: 'EVITAR_BAIXAR', C3: 'NADA_A_FAZER', N1: 'VERBA_EXPERIMENTAL',
+  });
+
+  /* a ordem dos produtos não influencia: 50 embaralhamentos, a mesma resposta */
+  let semente = 21;
+  const sorteio = () => { semente = (semente * 9301 + 49297) % 233280; return semente / 233280; };
+  for (let i = 0; i < 50; i++) {
+    const lista = copia(FIX.carteira);
+    for (let j = lista.length - 1; j > 0; j--) { const k = Math.floor(sorteio() * (j + 1)); [lista[j], lista[k]] = [lista[k], lista[j]]; }
+    assert.deepStrictEqual(roda(lista), ref, 'embaralhamento ' + i);
+  }
+
+  /* sem gasto em dobro: o Ads proposto aos produtos do otimizador é o total do plano dele, e a verba experimental sai
+     de um pote separado que não passa do teto da carteira */
+  const doOtimizador = ref.cartoes.filter((c) => c.gaiola.ads && c.gaiola.ads.acao);
+  const soma = Math.round(doOtimizador.reduce((t, c) => t + c.ads.sugerido * 100, 0)) / 100;
+  assert.strictEqual(soma, ref.ads.plano.total);
+  assert.ok(ref.experimental.comprometido <= ref.experimental.pote);
+  /* dois lançamentos com pote pra um só: o segundo (pela ordem do SKU) fica na fila — nunca a ordem de chegada */
+  const dois = (ordem) => roda(ordem.map((s) => Object.assign(copia(FIX.cenarios[9].ficha), { sku: s, anuncio: 'MLB' + s })), { experimental: Object.assign({}, EXP, { teto_carteira: 150 }) });
+  for (const ordem of [['N8', 'N9'], ['N9', 'N8']]) {
+    assert.deepStrictEqual(dois(ordem).cartoes.map((c) => c.sku + ':' + c.gaiola.experimental.codigo), ['N8:PRECISA_APROVACAO_DO_DONO', 'N9:POTE_ESGOTADO']);
+  }
+}
+
+/* ═══ C — o que não se negocia ═══ */
+{
+  assert.throws(() => V.analisar({ empresa: 'girassol', config: { ok: false }, fichas: [], medirMargem }), /configuração da empresa recusada/);
+  assert.throws(() => V.analisar({ empresa: 'girassol', config: CONF, fichas: [] }), /mede a margem/);
+  assert.throws(() => V.analisar({ config: CONF, fichas: [], medirMargem }), /informe a empresa/);
+  /* um produto sem dado não derruba os outros */
+  const r = roda([copia(FIX.cenarios[10].ficha), copia(FIX.cenarios[11].ficha)]);
+  assert.deepStrictEqual(r.cartoes.map((c) => c.estrategia), ['FALTAM_DADOS', 'NADA_A_FAZER']);
+  /* sem limite de Ads informado, ninguém ganha verba nova (o padrão é zero, nunca "à vontade") */
+  const semLimite = V.analisar({ empresa: 'girassol', config: CONF, fichas: [copia(FIX.cenarios[0].ficha)], medirMargem, agora: AGORA }).cartoes[0];
+  assert.deepStrictEqual([semLimite.estrategia, semLimite.ads.sugerido], ['MANTER_CAMPANHA', 10]);
+}
+
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('ok — vendedor piloto: os 12 cenários do dono com a decisão esperada, a carteira de 10 com os 14 campos, "não é possível estimar" onde não há como, a mesma resposta em 50 ordens, Ads sem gasto em dobro e o pote experimental pela ordem do SKU');
