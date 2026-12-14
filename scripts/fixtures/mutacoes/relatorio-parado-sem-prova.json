@@ -1,0 +1,100 @@
+{
+ "origem": "14/12 — revisão do Codex no c98002c6 (P1, R20 no docs/NORTE-2026-12.md): o 🧊 10d com \"as duas\" classificava como parado o produto da empresa cujo histórico das saídas não veio (e o Acabando zerava sem a janela dela)",
+ "_nota": "lib/checkout/painel/relatorio-parado-galpao.js: montar (semProva / semRitmo, as somas e o mapa), numerosHtml, notasHtml e vazioTexto",
+ "testes": [
+  "scripts/teste-galpao-relatorio-parado.js",
+  "scripts/teste-galpao-relatorios-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a falta do histórico longo não tira a prova",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.semProva = Boolean(semTudo && String(r.empresa) === semTudo.id);",
+   "para": "r.semProva = false;"
+  },
+  {
+   "nome": "s2 a falta da janela não é contada",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.semRitmo = Boolean(semJanela && String(r.empresa) === semJanela.id);",
+   "para": "r.semRitmo = false;"
+  },
+  {
+   "nome": "s3 o sem prova ganha dias de parado",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.parado = r.semProva ? null : r.nunca ? alcance :",
+   "para": "r.parado = r.nunca ? alcance :"
+  },
+  {
+   "nome": "s4 o sem prova vira \"nunca saiu\"",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.nunca = r.semProva ? null : !r.ultima;",
+   "para": "r.nunca = !r.ultima;"
+  },
+  {
+   "nome": "s5 as somas do parado ficam com número",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "if (parados && nSemProva) { total.parados = null;",
+   "para": "if (false) { total.parados = null;"
+  },
+  {
+   "nome": "s6 o prédio com peça sem prova ganha número",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "parado: parados && !predioSemProva[p.codigo] ? paradoNoPredio[p.codigo] || 0 : null };",
+   "para": "parado: parados ? paradoNoPredio[p.codigo] || 0 : null };"
+  },
+  {
+   "nome": "s7 a rua soma o prédio que não se sabe",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "lr.parado = lr.parado === null || lp.parado === null ? null : lr.parado + lp.parado;",
+   "para": "lr.parado = lr.parado + (lp.parado || 0);"
+  },
+  {
+   "nome": "s8 o Acabando dá número sem a janela de uma empresa",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "acabando: cobertura && !nSemRitmo ?",
+   "para": "acabando: cobertura ?"
+  },
+  {
+   "nome": "s9 o porquê do parado \"—\" some",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "rel.semSaidas ? 'faltou o histórico das saídas da '",
+   "para": "false ? 'faltou o histórico das saídas da '"
+  },
+  {
+   "nome": "s10 o porquê do Acabando \"—\" some",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "rel.semJanela ? 'faltaram as saídas recentes da '",
+   "para": "false ? 'faltaram as saídas recentes da '"
+  },
+  {
+   "nome": "s11 a nota do que faltou não diz o que saiu do relatório",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "if (quem) nota('fora', '⚠️ Faltaram as saídas da '",
+   "para": "if (false) nota('fora', '⚠️ Faltaram as saídas da '"
+  },
+  {
+   "nome": "s12 o parado vazio não diz que faltou a empresa",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "(rel.semSaidas ? ' — fora os da ' + rel.semSaidas.nome",
+   "para": "(false ? ' — fora os da ' + rel.semSaidas.nome"
+  },
+  {
+   "nome": "s13 a cobertura vazia não diz que faltou a empresa",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "(rel.semJanela ? ' — fora os da ' + rel.semJanela.nome",
+   "para": "(false ? ' — fora os da ' + rel.semJanela.nome"
+  },
+  {
+   "nome": "s14 a empresa sem prova não é dita no relatório",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "semSaidas: nSemProva ? semTudo : null,",
+   "para": "semSaidas: null,"
+  },
+  {
+   "nome": "s15 a falta é de qualquer empresa (não a dela)",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "var faltou = function (r) { return r && r.vizinha && r.vizinha.erro && r.vizinha.id != null ?",
+   "para": "var faltou = function (r) { return r && r.vizinha && r.vizinha.id != null ?"
+  }
+ ]
+}

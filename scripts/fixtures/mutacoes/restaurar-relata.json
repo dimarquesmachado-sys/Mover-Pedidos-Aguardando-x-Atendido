@@ -7,8 +7,8 @@
   {
    "nome": "r1 nao olha o retorno do writeJson",
    "arquivo": "lib/checkout/diagnostico-empresa.js",
-   "de": "(writeJson(arquivo, valor) ? restaurados : falharam).push(rotulo)",
-   "para": "(writeJson(arquivo, valor), restaurados).push(rotulo)"
+   "de": "(writeJson(arquivo, valor, { substituicao: true }) ? restaurados : falharam).push(rotulo)",
+   "para": "(writeJson(arquivo, valor, { substituicao: true }), restaurados).push(rotulo)"
   },
   {
    "nome": "r2 ok com parte falhando",

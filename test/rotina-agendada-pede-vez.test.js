@@ -12,7 +12,7 @@ const fab = require('../lib/checkout/base-funcoes.js');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rap2-'));
 const f = (n) => path.join(tmp, n);
 const mk = (conta) => fab.criar({ tag: 'T', envOperadores: 'X', envAdmin: 'Y', BLING_BASE: 'https://bling', garantirToken: async () => 'tk', PAUSA_MS: 0, sleep: async () => {},
-  MANIFEST_FILE: f('m.json'), SKU_EAN_FILE: f('s.json'), LOC_FILE: f('l.json'), EAN_INDEX_FILE: f('e.json'), RESERVAS_FILE: f('r.json'), RESGATES_FILE: f('g.json'), RESERVA_TTL_MS: 1000, contaPorteiro: conta });
+  MANIFEST_FILE: f('m.json'), SKU_EAN_FILE: f('s.json'), LOC_FILE: f('l.json'), EAN_INDEX_FILE: f('e.json'), RESERVAS_FILE: f('r.json'), RESGATES_FILE: f('g.json'), RESERVA_TTL_MS: 1000, CONFERIDOS_FILE: f('c.json'), contaPorteiro: conta });
 (async () => {
   const fnG = mk('girassol');
   await fnG.blingGet('/nfe?pagina=1');   // TELA (sem contexto de fundo)
@@ -52,7 +52,7 @@ const mk = (conta) => fab.criar({ tag: 'T', envOperadores: 'X', envAdmin: 'Y', B
   const ac2 = new AbortController(); let fatias = 0;
   const fnFatia = fab.criar({ tag: 'T', envOperadores: 'X', envAdmin: 'Y', BLING_BASE: 'https://bling', garantirToken: async () => 'tk', PAUSA_MS: 0,
     sleep: async () => { fatias++; if (fatias === 2) ac2.abort(); },
-    MANIFEST_FILE: f('m.json'), SKU_EAN_FILE: f('s.json'), LOC_FILE: f('l.json'), EAN_INDEX_FILE: f('e.json'), RESERVAS_FILE: f('r.json'), RESGATES_FILE: f('g.json'), RESERVA_TTL_MS: 1000, contaPorteiro: 'girassol' });
+    MANIFEST_FILE: f('m.json'), SKU_EAN_FILE: f('s.json'), LOC_FILE: f('l.json'), EAN_INDEX_FILE: f('e.json'), RESERVAS_FILE: f('r.json'), RESGATES_FILE: f('g.json'), RESERVA_TTL_MS: 1000, CONFERIDOS_FILE: f('c.json'), contaPorteiro: 'girassol' });
   const rF = await ctx.run({ fundo: true, servico: 'girassol-backup-offline.backupcache' }, () => fnFatia.blingGet('/w', 3, ac2.signal));
   ok(rF && rF.erro === 'abortado' && fatias <= 3, '  o cancelamento no meio da pausa do porteiro e visto na fatia seguinte (' + fatias + ' fatias de 1 s)');
   const gb = fs.readFileSync(path.join(__dirname, '..', 'good-checkout-offline', 'index.js'), 'utf8');

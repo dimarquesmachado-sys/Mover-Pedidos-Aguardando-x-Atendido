@@ -69,6 +69,16 @@ const lerJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
       r = await restaurar({ qualquer: 1 });
       assert.deepStrictEqual({ ok: r.ok, restaurados: r.restaurados, falharam: r.falharam }, { ok: false, restaurados: [], falharam: [] }, nome + ': corpo vazio: ' + JSON.stringify(r));
       assert.ok(/nenhuma parte do backup/.test(r.erro), nome + ': o motivo do corpo vazio: ' + r.erro);
+
+      /* 5. (13/12, revisão do Codex no c98002c6) a lista de finalizados ESTRAGADA: o writeJson comum se recusa a regravá-la
+         (a lista em mãos saiu do padrão vazio, não do disco) — e é a restauração que a conserta */
+      fs.writeFileSync(base.CONFERIDOS_FILE, '{"9000": {"user": "ana"}, "9001": ');
+      assert.deepStrictEqual(base.readJson(base.CONFERIDOS_FILE, {}), {}, nome + ': a leitura estragada devolve o padrão');
+      assert.strictEqual(base.writeJson(base.CONFERIDOS_FILE, { 1: {} }), false, nome + ': o writeJson comum não regrava a lista estragada');
+      r = await restaurar({ conferidos: { 9000: { user: 'ana' }, 9001: { user: 'bia' } } });
+      assert.deepStrictEqual({ ok: r.ok, restaurados: r.restaurados }, { ok: true, restaurados: ['fila finalizados (2)'] }, nome + ': a restauração grava por cima da lista estragada: ' + JSON.stringify(r));
+      assert.deepStrictEqual(Object.keys(lerJ(base.CONFERIDOS_FILE)), ['9000', '9001'], nome + ': e a lista restaurada está no disco');
+      assert.strictEqual(base.writeJson(base.CONFERIDOS_FILE, Object.assign(base.readJson(base.CONFERIDOS_FILE, {}), { 9002: {} })), true, nome + ': restaurada, a lista volta a ser gravada normalmente');
     }
   } catch (e) { console.error = _err; console.error('FALHOU:', e.message); process.exit(1); }
   console.error = _err;

@@ -300,7 +300,7 @@ const NFE = () => ({
           idas2.length = 0;
           const w = cena();
           const B = require('../lib/checkout/base-funcoes').criar({ tag: 'T', envOperadores: 'X_OP', envAdmin: 'X_AD', BLING_BASE: 'https://bling.teste/v3', garantirToken: async () => 'tok', PAUSA_MS: 0,
-            MANIFEST_FILE: path.join(w.dir, 'm.json'), SKU_EAN_FILE: path.join(w.dir, 's.json'), LOC_FILE: path.join(w.dir, 'l.json'), EAN_INDEX_FILE: path.join(w.dir, 'e.json'), RESERVAS_FILE: path.join(w.dir, 'r.json'), RESERVA_TTL_MS: 1,
+            MANIFEST_FILE: path.join(w.dir, 'm.json'), SKU_EAN_FILE: path.join(w.dir, 's.json'), LOC_FILE: path.join(w.dir, 'l.json'), EAN_INDEX_FILE: path.join(w.dir, 'e.json'), RESERVAS_FILE: path.join(w.dir, 'r.json'), RESERVA_TTL_MS: 1, CONFERIDOS_FILE: path.join(w.dir, 'c.json'),
             sleep: async () => { if (finalizaNaEspera) w.conf[11] = { conferido_em: 'durante a espera do 429' }; } });
           const rotaW = T.criar({ empresa: emp, prefixo: pref, cacheDir: w.dir, agora: () => AGORA, tiktokConta: 'c', json: (res, st, ob) => { res._s = st; res._o = ob; }, lerChaveAdmin: () => '', validarSessao: () => ({ admin: true }), ehAdmin: () => true,
             manifest: () => w.man, lerConferidos: () => w.conf, tiktokOAuth: () => ({ lerToken: () => ({}), chamar: async (c0, q) => ({ ok: true, http: 200, corpo: { code: 0, data: { orders: q.ids.split(',').map((i) => w.tk[i]).filter(Boolean) } } }) }),
