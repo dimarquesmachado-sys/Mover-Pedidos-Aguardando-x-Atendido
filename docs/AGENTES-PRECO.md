@@ -64,7 +64,7 @@ repositório → documentação. Divergiu, não usa.
 | anúncio: situação, automatização (ML), promoção — cada um conhecido | `NAO_SEI_ANUNCIO` | adiar |
 | anúncio ativo, sem automatização, fora de promoção | `ANUNCIO_INATIVO`, `AUTOMATIZACAO_ML`, `EM_PROMOCAO` | recusar |
 | intervalo desde a última mudança no anúncio (feita ou simulada) | `NAO_SEI_HISTORICO`, `INTERVALO` | adiar |
-| máximo de mudanças no dia da empresa | `NAO_SEI_TETO_DIA`, `TETO_DIA` | adiar |
+| máximo de mudanças no dia da empresa (quem passa quando o teto aperta: o anúncio há mais tempo sem mudança, depois o SKU — nunca a ordem em que a lista chegou) | `NAO_SEI_TETO_DIA`, `TETO_DIA` | adiar |
 | baixar preço: estoque conhecido e > 0 | `NAO_SEI_ESTOQUE` / `SEM_ESTOQUE` | adiar / recusar |
 | baixar preço no Simples com teto: receita do mês abaixo do limiar | `NAO_SEI_RECEITA` / `TETO_RECEITA` | adiar / recusar |
 | margem no preço novo medida, no preço certo | `MARGEM_DESCONHECIDA`, `MARGEM_DE_OUTRO_PRECO` | adiar |

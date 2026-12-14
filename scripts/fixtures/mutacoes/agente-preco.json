@@ -203,6 +203,30 @@
    "arquivo": "lib/agente-preco-diario.js",
    "de": "fs.appendFileSync(arq, (_terminaSemQuebra(arq) ? '\\n' : '') + txt + '\\n');",
    "para": "fs.appendFileSync(arq, txt + '\\n');"
+  },
+  {
+   "nome": "r8 a ordem de chegada volta a decidir quem passa no teto do dia",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "for (const obs of _ordemFixa(x.observacoes, ultimas)) {",
+   "para": "for (const obs of x.observacoes) {"
+  },
+  {
+   "nome": "r11 a ordem esquece o anúncio mexido há mais de 2 meses (igual ao nunca mexido)",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "ultimas = diario.ultimasMudancas(x.dir).ultima;",
+   "para": "ultimas = diario.recentes(x.dir).historico.reduce((m, h) => { m[h.anuncio] = Date.parse(h.em); return m; }, {});"
+  },
+  {
+   "nome": "r9 sem o rodízio: o anúncio que ficou pra trás não passa na frente",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "(a.k.t !== b.k.t ? (a.k.t < b.k.t ? -1 : 1) : 0) ||",
+   "para": "(a.k.t !== b.k.t ? 0 : 0) ||"
+  },
+  {
+   "nome": "r10 o mesmo anúncio observado duas vezes: a chegada decide qual preço vale",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "_cmp(a.k.anuncio, b.k.anuncio) || _cmp(a.k.tudo, b.k.tudo)",
+   "para": "_cmp(a.k.anuncio, b.k.anuncio)"
   }
  ]
 }
