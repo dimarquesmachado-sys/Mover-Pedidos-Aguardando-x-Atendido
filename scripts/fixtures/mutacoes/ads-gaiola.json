@@ -1,0 +1,27 @@
+{
+ "origem": "Gaiola da verba de Ads (revisão do ChatGPT no #1301, trazida pelo dono em 13/12/2026: \"exigir limites totais diários e mensais por empresa e por agente … sem duplicação. Bloquear expansão na ausência de limites totais. Provar com duas rodadas simultâneas que a mesma folga não é utilizada duas vezes\")",
+ "_nota": "lib/ads-gaiola.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+ "testes": ["scripts/teste-ads-gaiola.js"],
+ "mutacoes": [
+  {"nome": "g1 sem a fila: duas rodadas leem o livro antes de qualquer uma gravar", "arquivo": "lib/ads-gaiola.js",
+   "de": "const antes = _fila.get(chave) || Promise.resolve();", "para": "const antes = Promise.resolve();"},
+  {"nome": "g2 o grupo controle não entra na exposição", "arquivo": "lib/ads-gaiola.js",
+   "de": "+ fora + controleDia;", "para": "+ fora;"},
+  {"nome": "g3 as campanhas de fora do plano não entram na exposição", "arquivo": "lib/ads-gaiola.js",
+   "de": "const mantidoDia = doPiloto.reduce((t, p) => t + manter(p), 0) + fora + controleDia;", "para": "const mantidoDia = doPiloto.reduce((t, p) => t + manter(p), 0) + controleDia;"},
+  {"nome": "g4 as reservas de outras rodadas não descontam a folga do mês", "arquivo": "lib/ads-gaiola.js",
+   "de": "mes: _c(x.limites.empresa.mes) - _c(x.consumo.empresa.mes) - resMes,", "para": "mes: _c(x.limites.empresa.mes) - _c(x.consumo.empresa.mes),"},
+  {"nome": "g5 sem limite total, expande", "arquivo": "lib/ads-gaiola.js",
+   "de": "if (faltaLim.length || faltaDado.length) {", "para": "if (faltaDado.length) {"},
+  {"nome": "g6 o excesso do que já roda não bloqueia expansão", "arquivo": "lib/ads-gaiola.js",
+   "de": "    if (excesso.length) {\n      barrar(", "para": "    if (false) {\n      barrar("},
+  {"nome": "g7 a ordem da lista decide quem expande", "arquivo": "lib/ads-gaiola.js",
+   "de": "const naOrdem = doPiloto.filter((p) => expande(p) > 0).sort(", "para": "const naOrdem = doPiloto.filter((p) => expande(p) > 0).slice(), _semOrdem = [].sort("},
+  {"nome": "g8 a reserva que não gravou deixa a expansão passar", "arquivo": "lib/ads-gaiola.js",
+   "de": "barrar('a reserva não gravou (' +", "para": "void ('a reserva não gravou (' +"},
+  {"nome": "g9 a rodada briga com a própria reserva", "arquivo": "lib/ads-gaiola.js",
+   "de": "const abertas = _abertas(livro, hoje).filter((r) => r.id !== x.rodada);", "para": "const abertas = _abertas(livro, hoje);"},
+  {"nome": "g10 o dia da folga ignora a reserva das outras rodadas", "arquivo": "lib/ads-gaiola.js",
+   "de": "dia: _c(x.limites.empresa.dia) - resDia }", "para": "dia: _c(x.limites.empresa.dia) }"}
+ ]
+}

@@ -1,0 +1,133 @@
+'use strict';
+/* Teste da gaiola da verba de Ads (lib/ads-gaiola.js, 14/12/2026) — os critérios da revisão do ChatGPT no #1301:
+   limites totais por empresa e por agente (dia e mês), consumo, reservas abertas e exposição das campanhas mantidas
+   (inclusive o controle e as de fora do plano), sem duplicar; sem limite total nada expande; o caso dele (R$ 1.500 −
+   R$ 1.495 − R$ 2 = R$ 3; exposição de R$ 10 → R$ 7 de excesso, contenção); e duas rodadas simultâneas que não usam a
+   mesma folga. O plano vem do otimizador de produção sempre que dá; os planos pequenos são entrada montada à mão. */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const G = require('../lib/ads-gaiola');
+const O = require('../lib/ads-otimizador');
+
+const LOTE = require(path.join(__dirname, 'fixtures', 'ads', 'lote-simulado.json'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-gaiola-'));
+const pasta = (nome) => { const d = path.join(tmp, nome); fs.mkdirSync(d, { recursive: true }); return d; };
+const FIM_DO_MES = Date.parse('2026-12-31T15:00:00Z');   /* 12h de SP: falta 1 dia (hoje) */
+const MEIO_DO_MES = Date.parse('2026-12-14T15:00:00Z');  /* faltam 18 dias */
+
+const prop = (sku, m) => Object.assign({ ciclo: 'T', agente: 'Alfa', sku, anuncio: 'MLB' + sku, campanha: 'C' + sku, orcamento_atual: 10, ads_dia: 10,
+  acao: 'MANTER', codigo: 'OK', motivo: '', retorno: 2 }, m || {});
+const LIM = (m) => Object.assign({ empresa: { dia: 1000, mes: 30000 }, agentes: { Alfa: { dia: 1000, mes: 30000 } } }, m || {});
+const CONS = (mes) => ({ empresa: { mes }, agentes: { Alfa: { mes } } });
+const base = (dir, propostas, extra) => Object.assign({ empresa: 'girassol', dir, plano: { propostas }, limites: LIM(), consumo: CONS(0),
+  fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES }, extra || {});
+const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':' + p.codigo + ':' + p.ads_dia]));
+
+(async () => {
+  /* 1. o caso do ChatGPT: teto do mês 1.500 − 1.495 consumidos − R$ 2 reservados = R$ 3; o que já roda expõe R$ 10 no que
+        falta do mês → R$ 7 de excesso: contenção, nenhuma expansão (e nada mantido é cortado pela gaiola) */
+  {
+    const dir = pasta('caso-gpt');
+    fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
+    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'outra-rodada', empresa: 'girassol', dia: '2026-12-31', dia_c: 0, mes_c: 200, por_agente: { Alfa: { dia_c: 0, mes_c: 200 } }, liberada: false }] }));
+    const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { limites: LIM({ empresa: { dia: 1000, mes: 1500 }, agentes: { Alfa: { dia: 1000, mes: 1500 } } }), consumo: CONS(1495), agora: FIM_DO_MES }));
+    assert.strictEqual(r.decisao, 'CONTER');
+    assert.deepStrictEqual(r.excesso.map((e) => [e.onde, e.folga, e.exposicao, e.excesso]), [['empresa / mês', 3, 10, 7], ['agente Alfa / mês', 3, 10, 7]]);
+    assert.deepStrictEqual(por(r), { S1: 'SEM_EXPANSAO:GAIOLA_CONTENCAO:10' });
+    assert.strictEqual(r.reserva, null);
+  }
+  /* 2. verba adicional zero com o orçamento de hoje coberto: a campanha rentável fica, a expansão não entra */
+  {
+    const r = await G.conferir(base(pasta('sem-folga-nova'), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { limites: LIM({ empresa: { dia: 10, mes: 30000 } }) }));
+    assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:GAIOLA_FOLGA:10' }]);
+  }
+  /* 3. sem limite total (da empresa ou do agente): nada expande; sem consumo ou sem as de fora: "não sei", nada expande */
+  for (const [extra, codigo] of [[{ limites: { agentes: { Alfa: { dia: 100, mes: 100 } } } }, 'GAIOLA_SEM_LIMITE'], [{ limites: { empresa: { dia: 100, mes: 100 }, agentes: {} } }, 'GAIOLA_SEM_LIMITE'],
+    [{ consumo: { empresa: { mes: 0 }, agentes: {} } }, 'GAIOLA_NAO_SEI'], [{ fora_do_piloto: null }, 'GAIOLA_NAO_SEI']]) {
+    const r = await G.conferir(base(pasta('falta-' + codigo + Math.random()), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' }), prop('S2')], extra));
+    assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:' + codigo + ':10', S2: 'MANTER:OK:10' }], JSON.stringify(extra));
+  }
+  /* 4. a ordem: com folga pra uma expansão só, leva a de maior retorno — chegue ela onde chegar na lista */
+  for (const lista of [[prop('S1', { ads_dia: 20, acao: 'AUMENTAR', retorno: 1.5 }), prop('S2', { ads_dia: 20, acao: 'AUMENTAR', retorno: 3 })],
+    [prop('S2', { ads_dia: 20, acao: 'AUMENTAR', retorno: 3 }), prop('S1', { ads_dia: 20, acao: 'AUMENTAR', retorno: 1.5 })]]) {
+    const r = await G.conferir(base(pasta('ordem' + lista[0].sku), lista, { limites: LIM({ empresa: { dia: 30, mes: 30000 } }) }));
+    assert.deepStrictEqual(por(r), { S1: 'SEM_EXPANSAO:GAIOLA_FOLGA:10', S2: 'AUMENTAR:OK:20' });
+    assert.deepStrictEqual(r.reserva && [r.reserva.dia, r.reserva.mes], [10, 180], 'R$ 10/dia a mais × 18 dias');
+  }
+  /* 5. o controle e as campanhas de fora do plano gastam a mesma conta: entram na exposição */
+  {
+    const com = (extra) => G.conferir(base(pasta('expo' + Math.random()), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' }), prop('K1', { agente: 'Controle', ads_dia: 40, orcamento_atual: 40 })],
+      Object.assign({ limites: LIM({ empresa: { dia: 55, mes: 30000 } }) }, extra || {})));
+    assert.deepStrictEqual(por(await com()), { K1: 'MANTER:OK:40', S1: 'AUMENTAR:OK:15' }, '10 + 40 + 5 = 55 cabe');
+    const r = await com({ fora_do_piloto: { orcamento_dia: 1 } });
+    assert.deepStrictEqual(por(r).S1, 'AUMENTAR:GAIOLA_FOLGA:14', 'com R$ 1/dia de fora do plano, sobra R$ 4 pra expansão');
+    const c = await com({ fora_do_piloto: { orcamento_dia: 6 } });
+    assert.deepStrictEqual([c.decisao, c.excesso[0].onde, c.excesso[0].excesso], ['CONTER', 'empresa / dia', 1]);
+  }
+  /* 6. DUAS RODADAS AO MESMO TEMPO: a folga de R$ 10/dia não é usada duas vezes — a segunda espera e vê a reserva */
+  {
+    const dir = pasta('simultaneas');
+    const plano = [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })];
+    const lim = LIM({ empresa: { dia: 20, mes: 30000 } });
+    const [a, b] = await Promise.all([
+      G.conferir(base(dir, plano, { limites: lim, rodada: 'rodada-A' })),
+      G.conferir(base(dir, plano, { limites: lim, rodada: 'rodada-B' })),
+    ]);
+    assert.deepStrictEqual([por(a), a.reserva && a.reserva.dia], [{ S1: 'AUMENTAR:OK:20' }, 10]);
+    assert.deepStrictEqual([b.decisao, por(b), b.reserva], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:GAIOLA_FOLGA:10' }, null]);
+    const livro = JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8'));
+    assert.strictEqual(livro.reservas.filter((r) => !r.liberada).reduce((t, r) => t + r.dia_c, 0), 1000, 'só R$ 10/dia reservados no total');
+    /* a rodada A é descartada: a reserva sai, e a próxima rodada pode usar a folga */
+    assert.strictEqual(await G.liberar(dir, 'rodada-A', 'girassol'), true);
+    const c = await G.conferir(base(dir, plano, { limites: lim, rodada: 'rodada-C' }));
+    assert.deepStrictEqual(por(c), { S1: 'AUMENTAR:OK:20' });
+    /* a mesma rodada conferida de novo não briga com a própria reserva */
+    const c2 = await G.conferir(base(dir, plano, { limites: lim, rodada: 'rodada-C' }));
+    assert.deepStrictEqual(por(c2), { S1: 'AUMENTAR:OK:20' });
+  }
+  /* 7. livro de reservas ilegível = não sei o que já foi reservado: nada expande */
+  {
+    const dir = pasta('livro-ruim');
+    fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
+    fs.writeFileSync(G.arquivoLivro(dir), '{ cortado');
+    const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
+    assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10' }]);
+    await assert.rejects(() => G.liberar(dir, 'x', 'girassol'), /ilegível/);
+  }
+  /* 8. a reserva não gravou: sem reserva, nada expande (e o temporário não fica pra trás) */
+  {
+    const dir = pasta('nao-grava');
+    const orig = fs.promises.rename;
+    fs.promises.rename = async function (de) { if (String(de).startsWith(dir)) { const e = new Error('só leitura'); e.code = 'EROFS'; throw e; } return orig.apply(fs.promises, arguments); };
+    let r;
+    try { r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })])); } finally { fs.promises.rename = orig; }
+    assert.deepStrictEqual([r.decisao, por(r), r.reserva], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10' }, null]);
+    assert.deepStrictEqual(fs.readdirSync(path.join(dir, 'agentes-preco')).filter((n) => n.endsWith('.tmp')), []);
+  }
+  /* 9. o plano de verdade (otimizador de produção, carteira fictícia de 90): com folga larga, aceita e reserva o que
+        as expansões expõem; o total do plano conferido nunca passa dos tetos */
+  {
+    const plano = O.planejar({ empresa: 'girassol', linhas: LOTE.dados, limites: LOTE.limites });
+    const agentes = Object.keys(plano.agentes);
+    const lim = { empresa: { dia: 1000, mes: 100000 }, agentes: Object.fromEntries(agentes.map((a) => [a, { dia: 1000, mes: 100000 }])) };
+    const cons = { empresa: { mes: 0 }, agentes: Object.fromEntries(agentes.map((a) => [a, { mes: 0 }])) };
+    const r = await G.conferir({ empresa: 'girassol', dir: pasta('lote'), plano, limites: lim, consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
+    assert.strictEqual(r.decisao, 'ACEITA');
+    assert.strictEqual(r.reserva.dia, plano.carteira.aumentos);
+    /* apertando o teto da empresa em R$ 100/dia: o total conferido cabe nele */
+    const r2 = await G.conferir({ empresa: 'girassol', dir: pasta('lote-apertado'), plano, limites: Object.assign({}, lim, { empresa: { dia: 100, mes: 100000 } }), consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
+    const total = Math.round(r2.propostas.reduce((t, p) => t + p.ads_dia * 100, 0)) / 100;
+    assert.ok(total <= 100, 'total ' + total);
+    assert.strictEqual(r2.decisao, 'ACEITA_SEM_EXPANSAO');
+  }
+  /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
+  assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
+  assert.strictEqual((await G.conferir({ plano: { propostas: [] } })).decisao, 'RECUSADA');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('ok — gaiola da verba de Ads: o caso do ChatGPT (R$ 3 de folga, R$ 7 de excesso → contenção), sem limite total nada expande, controle e campanhas de fora na exposição, maior retorno primeiro, duas rodadas simultâneas sem usar a mesma folga, livro ilegível e reserva que não grava = nada expande');
+  process.exit(0);
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
