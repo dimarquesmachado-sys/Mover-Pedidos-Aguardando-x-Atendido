@@ -132,10 +132,10 @@
    "para": "(() => {})($('plantaRolagem'), { escala: ajustarPlanta,"
   },
   {
-   "nome": "z22 Mapeamento: a pinça não guarda como o − e o +",
+   "nome": "z22 Mapeamento: a pinça volta a guardar o zoom no navegador (14/12: ele abre sempre inteiro)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });",
-   "para": "guardar: () => {} });"
+   "de": "return ajustarPlanta(); }, guardar: () => {} });",
+   "para": "return ajustarPlanta(); }, guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) {} } });"
   },
   {
    "nome": "z23 Mapeamento: a área da planta sem o touch-action",
