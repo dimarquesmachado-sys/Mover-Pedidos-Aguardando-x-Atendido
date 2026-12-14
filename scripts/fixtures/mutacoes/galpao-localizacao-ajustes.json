@@ -194,16 +194,22 @@
    "para": "    return n;"
   },
   {
-   "nome": "z9 Localização: o zoom não é guardado",
+   "nome": "z9 Mapeamento: o zoom do − e do + volta a ser guardado no navegador (14/12)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }",
-   "para": ""
+   "de": "  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);\n  ajustarPlanta();",
+   "para": "  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);\n  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) {}\n  ajustarPlanta();"
   },
   {
-   "nome": "z10 Localização: o zoom guardado não é lido",
+   "nome": "z10 Mapeamento: o zoom guardado volta a valer ao abrir (14/12)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) { /* sem armazenamento: o automático */ }",
-   "para": ""
+   "de": "let zoomPl = 'inteira';\n",
+   "para": "let zoomPl = 'inteira'; try { zoomPl = M.lerZoom(localStorage.getItem('galpao_planta_zoom')); } catch (e) {}\n"
+  },
+  {
+   "nome": "z10b Mapeamento: abre no automático — o leve zoom de 55% no celular (14/12, o print do dono)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "let zoomPl = 'inteira';\n",
+   "para": "let zoomPl = null;\n"
   },
   {
    "nome": "z11 Localização: a planta ignora o zoom",
@@ -232,8 +238,8 @@
   {
    "nome": "z15 Localização: 'inteira' vira um passo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);\n  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }\n  ajustarPlanta();\n}\n\n/* o submenu",
-   "para": "  zoomPl = M.passoZoom(e.k, e.caber, qual);\n  try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ }\n  ajustarPlanta();\n}\n\n/* o submenu"
+   "de": "  zoomPl = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);\n  ajustarPlanta();\n}\n\n/* o submenu",
+   "para": "  zoomPl = M.passoZoom(e.k, e.caber, qual);\n  ajustarPlanta();\n}\n\n/* o submenu"
   },
   {
    "nome": "z16 Endereços: o zoom não é guardado",

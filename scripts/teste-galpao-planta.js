@@ -391,10 +391,13 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         M2.ligarPinca(a2, { escala: () => ({ k: 0.5, caber: c }), por: () => null, guardar: () => { g2++; } });
         semAplicar.touchstart({ touches: dedos(150, 250) }); semAplicar.touchmove({ touches: dedos(100, 300), preventDefault() {} }); semAplicar.touchend({ touches: [] });
         assert.deepStrictEqual([a2.scrollLeft, g2], [300, 0]); }
-      /* as duas telas ligam a MESMA peça na área que rola a planta, e essa área deixa o navegador só rolar (sem ampliar a página) */
-      for (const [arq, regra] of [['localizacao.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}\n'], ['enderecos.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}\n']]) {
+      /* as duas telas ligam a MESMA peça na área que rola a planta, e essa área deixa o navegador só rolar (sem ampliar a página).
+         A de Endereços guarda o zoom como o − e o +; a do Mapeamento (14/12) não guarda — ela abre sempre com o galpão inteiro */
+      const pinca = (guardar) => "M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); }," + guardar + '});\n';
+      for (const [arq, regra, guardar] of [['localizacao.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}\n', ' guardar: () => {} '],
+        ['enderecos.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}\n', "\n  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } "]]) {
         const h = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arq), 'utf8');
-        assert.ok(h.includes("M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); },\n  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } });\n"), arq + ': a pinça ligada na planta, guardando como o − e o +');
+        assert.ok(h.includes(pinca(guardar)), arq + ': a pinça ligada na planta');
         assert.ok(h.includes(regra), arq + ': a área da planta com touch-action'); }
     }
     const pe = tela.renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));

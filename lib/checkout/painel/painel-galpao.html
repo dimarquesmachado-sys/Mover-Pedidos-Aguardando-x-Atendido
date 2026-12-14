@@ -859,10 +859,14 @@ function _revelaRelatorio(){ const b=document.getElementById('btnRelatorio'); if
    ESTOQUISTA (que não vê aquela barra). Pro admin o botão do painel some — mas só quando o item está MESMO na barra de
    cima (se a barra não montou, o botão fica: ninguém fica sem caminho). Roda logo depois do _revelaRelatorio, toda vez que
    o papel é decidido (troca de usuário na mesma aba refaz a barra e devolve o botão pro estoquista) */
+/* 14/12 — E PRO ESTOQUISTA TAMBÉM. O dono, com o print do celular do Adriano: "Botao repetindo, tela celular estoquista" — desde
+   11/11 a barra de cima do estoquista (nav.js › montarEstoquista) TEM o 🏭 Gestão de Estoque (WMS) da empresa dele, e o botão do
+   painel ficou repetido. Agora vale pros dois papéis: o botão do painel some quando a barra DO PAPEL de agora tem o item; sem
+   ele lá (a barra não montou), o botão fica — ninguém sem caminho */
 function umLinkDoWms(){
   const bt = document.querySelector('button[onclick*="localizacao?aba=planta"]'); if(!bt) return;
-  const naBarra = !!document.querySelector('#nav-paineis[data-papel="admin"] a[href*="localizacao?aba=planta"]');
-  bt.style.display = (souAdmin() && naBarra) ? 'none' : '';
+  const naBarra = !!document.querySelector('#nav-paineis[data-papel="' + (souAdmin() ? 'admin' : 'estoquista') + '"] a[href*="localizacao?aba=planta"]');
+  bt.style.display = naBarra ? 'none' : '';
 }
 async function blingAgora(){
   if(!souAdmin()) return;
