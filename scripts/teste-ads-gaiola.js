@@ -195,6 +195,19 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
     assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
   }
+  /* 17. (Codex #1312) campanha pausada hoje que já gastou R$ 90: voltar com R$ 100 só expõe R$ 10 a mais hoje */
+  {
+    const r = await G.conferir(base(pasta('volta-hoje'), [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 90 })],
+      { limites: LIM({ empresa: { dia: 100, mes: 30000 }, agentes: { Alfa: { dia: 100, mes: 30000 } } }), consumo: CONS(90, 90), agora: FIM_DO_MES }));
+    assert.deepStrictEqual([r.decisao, por(r).V1], ['ACEITA', 'AUMENTAR:OK:100']);
+    /* no meio do mês, os próximos dias contam o aumento inteiro: R$ 10 hoje + R$ 100 × 17 dias = R$ 1.710, + R$ 90 já gastos = teto de R$ 1.800 */
+    const m = await G.conferir(base(pasta('volta-meio'), [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 90 })],
+      { limites: LIM({ empresa: { dia: 100, mes: 1800 }, agentes: { Alfa: { dia: 100, mes: 30000 } } }), consumo: CONS(90, 90) }));
+    assert.deepStrictEqual(por(m).V1, 'AUMENTAR:OK:100');
+    const m2 = await G.conferir(base(pasta('volta-meio-2'), [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 90 })],
+      { limites: LIM({ empresa: { dia: 100, mes: 1799 }, agentes: { Alfa: { dia: 100, mes: 30000 } } }), consumo: CONS(90, 90) }));
+    assert.strictEqual(por(m2).V1.split(':')[1], 'GAIOLA_FOLGA', 'R$ 1 a menos no mês já não cabe tudo');
+  }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
   assert.strictEqual((await G.conferir({ plano: { propostas: [] } })).decisao, 'RECUSADA');

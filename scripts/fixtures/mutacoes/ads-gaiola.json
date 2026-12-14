@@ -124,6 +124,12 @@
    "arquivo": "lib/ads-gaiola.js",
    "de": "Object.values(r.por_agente).every((v) => v && inteiro(v.dia_c) && inteiro(v.mes_c))",
    "para": "true"
+   },
+   {
+   "nome": "g20 o gasto de hoje acima do orçamento conta de novo no aumento",
+   "arquivo": "lib/ads-gaiola.js",
+   "de": "const k = Math.max(0, (_ok(p.gasto_hoje) ? _c(p.gasto_hoje) : 0) - manter(p));",
+   "para": "const k = 0;"
   }
  ]
 }
