@@ -66,6 +66,7 @@ const _fn = require('../lib/checkout/base-funcoes').criar({
   envAdmin: 'AMBBKP_ADMIN',
   BLING_BASE, garantirToken, PAUSA_MS,
   MANIFEST_FILE, SKU_EAN_FILE, LOC_FILE, EAN_INDEX_FILE, RESERVAS_FILE, RESGATES_FILE, RESERVA_TTL_MS,
+  CONFERIDOS_FILE,   // 13/12: a lista de finalizados não é regravada a partir de leitura que falhou (base-funcoes)
   sleep,
 });
 const { ensureDir, readJson, writeJson, dataISO, json, html, lerReservas, lerOperadores, lerAdmins, ehAdmin, blingGet, blingWrite, moverSituacao, manifest, salvarManifest, skuEanCache, locCache, salvarLoc, salvarSkuEan, lerIndiceEan } = _fn;

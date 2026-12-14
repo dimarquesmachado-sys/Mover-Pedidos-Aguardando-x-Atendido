@@ -136,7 +136,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/backfill-plano-empresa.js` — o plano de backfill em fatias, por empresa (fora do horário do galpão, com retomada); uma fatia de plano por vez no processo (as empresas dividem o servidor), e a vez vai pro plano com menos fatias pela frente.
 - `lib/checkout/backfill-resgate.js` — resgata no histórico o pedido que nasce hoje com data de venda antiga.
 - `lib/checkout/backfill-rodar.js` — roda o backfill de uma empresa com o contexto dela (recusa contexto incompleto).
-- `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três.
+- `lib/checkout/base-funcoes.js` — as funções base do checkout (manifesto, conferidos, caches em memória), iguais nas três; a lista de finalizados que não deu pra ler nunca é regravada (só a restauração do admin grava por cima).
 - `lib/checkout/cabeca-routes.js` — a cabeça comum do tratador de rotas: `/api/contexto`, descobrir ids e o portão de sessão.
 - `lib/checkout/canario-empresa.js` — os adaptadores do canário por empresa (pedidos no Bling, vendas em cada marketplace, conserto).
 - `lib/checkout/canario-integracoes.js` — canário das integrações: chama as APIs de verdade e confere se os campos de que o sistema depende ainda existem.
