@@ -377,7 +377,10 @@ carteira de 90, R$ 240,19 de aumentos sobre R$ 250 de verba adicional davam R$ 3
   aumentos, reduções, total, teto ou "sem teto total"). Os critérios dele viraram testes com os números dele.
 - **Feito (vendedor):** a rodada de demonstração dos 10 (`node scripts/vendedor-piloto-rodada.js`) com valor atual,
   proposto, ação, motivo numérico, risco, dado faltante e gaiola, e os totais; previsão ≠ observado ≠ incremental.
-- **Próximo — a gaiola integrada:** limites totais por empresa e por agente, por dia e por mês; consumo, reservas e a
+- **Feito (14/12) — a gaiola da verba (`lib/ads-gaiola.js`):** o caso dele vira teste com os números dele (R$ 3 de folga,
+  R$ 10 de exposição → R$ 7 de excesso, contenção); duas rodadas simultâneas não usam a mesma folga (fila por empresa +
+  livro de reservas). Fica pra depois: preço e promoção julgados na mesma porta da verba (hoje cada um tem a sua gaiola).
+- **Era o próximo — a gaiola integrada:** limites totais por empresa e por agente, por dia e por mês; consumo, reservas e a
   exposição das campanhas mantidas (inclusive fora do piloto), sem duplicar; expansão bloqueada sem limite total; o caso
   dele (R$ 1.500 − R$ 1.495 − R$ 2 = R$ 3; exposição de R$ 10 → R$ 7 de excesso, bloqueia e pede contenção) e duas rodadas
   simultâneas que não usam a mesma folga. **E o diário do vendedor** (previsão → decisão do dono → resultado).
