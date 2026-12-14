@@ -145,10 +145,12 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   assert.deepStrictEqual([it('C15'), w.dev('C15').itens[0].order_id, w.idas.filter((u) => u === '/orders/O15b').length], [[['SKU-Z', 1, 1, 33, 33]], 'O15b', 1], 'a linha de outro pedido (carrinho): o item vem do pedido DELA');
   assert.deepStrictEqual([it('C16'), w.dev('C16').dinheiro], [[[null, 1, 1, 12, 12]], 'retained'], 'o item sem SKU no anúncio tem valor');
   assert.deepStrictEqual([w.dev('C1').pack_id, w.dev('C1').status_pedido, w.dev('C1').custo_retorno, w.dev('C1').status_retorno, w.dev('C4').tipo_retorno], ['9001', 'paid', 34.08, 'delivered', 'return_total'], 'o que já vinha continua vindo');
-  /* de novo: nada a detalhar (o que tem o detalhe da regra nova não é relido) */
+  /* de novo: o que tem o detalhe da regra nova não é relido — menos o que está EM ABERTO (14/12, R13: o C16, reclamação aberta com
+     o dinheiro retido — o desfecho só se sabe relendo) */
   let n = w.idas.length;
   r = await ML.coletarDevolucoesML(w.ctx, 60);
-  assert.deepStrictEqual([r.detalhados_agora, w.idas.slice(n).filter((u) => /returns$|^\/orders\//.test(u)).length], [0, 0], 'a 2ª coleta não relê o que já está detalhado');
+  assert.deepStrictEqual([r.detalhados_agora, w.idas.slice(n).filter((u) => /returns$|^\/orders\//.test(u)), r.sem_detalhe, r.na_fila], [1, ['/post-purchase/v2/claims/C16/returns', '/orders/O16'], 0, 0],
+    'a 2ª coleta relê só a que está em aberto (e ela não conta como "sem detalhe")');
 
   /* ═══ D (com o que a coleta gravou) — O RESUMO: o total é a soma por SKU; o sem valor fica fora, e é contado ═══ */
   let s = await resumoDe(w);
@@ -347,6 +349,141 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   { w = mundo({}, { devolucoes: { U1: { claim_id: 'U1', order_id: 'OU', criado_em: AGORA, status: 'closed', regra: 2, detalhe_em: 'x', itens: [{ sku: 'SKU-U', qtd_devolvida: 2, valor: null }, { sku: 'SKU-W', qtd_devolvida: 1, valor: 9 }] } }, atualizado: AGORA, ok_em: AGORA });
     s = await resumoDe(w);
     assert.deepStrictEqual([porSku(s), s.valor_devolvido, s.sem_valor, s.quantidade], [[['SKU-U', 2, 0], ['SKU-W', 1, 9]], 9, 1, 1]); }
+
+  /* ═══ F — (14/12, revisão do Codex de 14/12, R13) O DESFECHO DA DEVOLUÇÃO: o detalhe era lido uma vez só. O caso dele: reclamação
+     aberta, etiqueta gerada e R$ 100 retidos; depois o ML encerra a reclamação, cancela o retorno e libera o dinheiro — a coleta
+     normal seguia com R$ 100 e uma retenção; só o `refazer` à mão zerava ═══ */
+  {
+    const ML1 = { reclamacoes: [reclamacao('R1', 'OR1', { status: 'opened', stage: 'claim', last_updated: '2026-12-10T10:00:00.000Z' }), reclamacao('R2', 'OR2', { last_updated: '2026-12-10T10:00:00.000Z' })],
+      retornos: { R1: retorno([linha('OR1', 'MLB-R1', 1, 1)], { status: 'label_generated', status_money: 'retained' }), R2: retorno([linha('OR2', 'MLB-R2', 1, 1)]) },
+      pedidos: { OR1: pedido('OR1', [item('MLB-R1', 100, 1, 'SKU-R1')]), OR2: pedido('OR2', [item('MLB-R2', 40, 1, 'SKU-R2')]) } };
+    const f = mundo(ML1);
+    let rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    let rs = await resumoDe(f);
+    assert.deepStrictEqual([rf.ok, rf.detalhados_agora, rs.valor_devolvido, rs.ainda_com_dinheiro_retido, rs.nao_concretizadas], [true, 2, 140, 1, 0], 'a 1ª coleta: R$ 100 retidos (e os R$ 40 do R2)');
+    /* o ML encerra a reclamação, cancela o retorno e libera o dinheiro */
+    ML1.reclamacoes[0] = reclamacao('R1', 'OR1', { status: 'closed', stage: 'claim', last_updated: '2026-12-11T09:00:00.000Z' });
+    ML1.retornos.R1 = retorno([linha('OR1', 'MLB-R1', 1, 1)], { status: 'cancelled', status_money: 'available' });
+    let n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    rs = await resumoDe(f);
+    assert.deepStrictEqual([rf.ok, rf.detalhados_agora, rs.valor_devolvido, rs.ainda_com_dinheiro_retido, rs.nao_concretizadas, f.dev('R1').status_retorno, f.dev('R1').reconsultar],
+      [true, 1, 40, 0, 1, 'cancelled', undefined], 'a coleta NORMAL seguinte relê a que mudou: R$ 0 dela, nenhum retido, uma não concretizada — é o achado do Codex');
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R1/returns'], 'só a que mudou é relida (o R2, fechado e sem mudança, não)');
+    /* parada (fechada, sem mudança, dinheiro não retido): não é relida de novo */
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual([rf.detalhados_agora, f.idas.slice(n0).filter((u) => /returns$/.test(u))], [0, []], 'sem mudança e sem nada em aberto: nada é relido');
+    /* a mudança só da ETAPA (ou só da hora da última mudança) também relê */
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { stage: 'dispute', last_updated: '2026-12-10T10:00:00.000Z' });
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R2/returns'], 'a etapa mudou: relê');
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { stage: 'dispute', last_updated: '2026-12-12T08:00:00.000Z' });
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R2/returns'], 'a hora da última mudança mudou: relê');
+    /* a releitura que FALHA não perde a marca: a coleta seguinte relê (e a coleta diz que falhou) */
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { status: 'opened', stage: 'dispute', last_updated: '2026-12-13T08:00:00.000Z' });
+    ML1.retornos.R2 = 500;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual([rf.ok, rf.detalhes_falharam, f.dev('R2').reconsultar], [false, 1, true], 'a releitura falhou: a marca fica');
+    /* aberta, mesmo com o dinheiro já não retido: relida a cada coleta enquanto estiver aberta */
+    ML1.retornos.R2 = retorno([linha('OR2', 'MLB-R2', 1, 1)], { status: 'shipped', status_money: 'refunded' });
+    for (let k = 0; k < 2; k++) {
+      n0 = f.idas.length;
+      rf = await ML.coletarDevolucoesML(f.ctx, 60);
+      assert.deepStrictEqual([rf.ok, f.idas.slice(n0).filter((u) => /returns$/.test(u))], [true, ['/post-purchase/v2/claims/R2/returns']], 'aberta: relida (coleta ' + (k + 1) + ')');
+    }
+    /* fechada, mas com o DINHEIRO RETIDO (o retorno chegou e o ML ainda segura): relida enquanto estiver retido; liberado, para */
+    const ML2 = { reclamacoes: [reclamacao('R4', 'OR4')], retornos: { R4: retorno([linha('OR4', 'MLB-R4', 1, 1)], { status: 'delivered', status_money: 'retained' }) },
+      pedidos: { OR4: pedido('OR4', [item('MLB-R4', 60, 1, 'SKU-R4')]) } };
+    const g = mundo(ML2);
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    let ng = g.idas.length;
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    assert.deepStrictEqual(g.idas.slice(ng).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R4/returns'], 'fechada com o dinheiro retido: relida');
+    ML2.retornos.R4 = retorno([linha('OR4', 'MLB-R4', 1, 1)], { status: 'delivered', status_money: 'refunded' });
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    ng = g.idas.length;
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    assert.deepStrictEqual([g.dev('R4').dinheiro, g.idas.slice(ng).filter((u) => /returns$/.test(u))], ['refunded', []], 'o dinheiro saiu da retenção: para de reler');
+    f.usar();
+    /* a que está em aberto vai DEPOIS da que ainda não tem detalhe, no teto do lote */
+    ML1.reclamacoes.push(reclamacao('R3', 'OR3'));
+    ML1.retornos.R3 = retorno([linha('OR3', 'MLB-R3', 1, 1)]); ML1.pedidos.OR3 = pedido('OR3', [item('MLB-R3', 5, 1, 'SKU-R3')]);
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60, { lote: 1 });
+    assert.deepStrictEqual([f.idas.slice(n0).filter((u) => /returns$/.test(u)), rf.sem_detalhe], [['/post-purchase/v2/claims/R3/returns'], 0], 'no teto de 1: a nova primeiro');
+
+    /* (Codex #1308) a relida que falha NO MEIO — o retorno lido (o dinheiro liberado), o pedido não — fica marcada e é relida na
+       coleta seguinte (antes: já não estava retida nem aberta, saía da fila com os itens e o valor de antes, e a coleta seguinte
+       saía boa sem relê-la); e o `na_fila` não fica negativo (a relida que falhou não está em `sem_detalhe`) */
+    const ML3 = { reclamacoes: [reclamacao('R5', 'OR5')], retornos: { R5: retorno([linha('OR5', 'MLB-R5', 1, 1)], { status: 'delivered', status_money: 'retained' }) },
+      pedidos: { OR5: pedido('OR5', [item('MLB-R5', 30, 1, 'SKU-R5')]) } };
+    const h = mundo(ML3);
+    await ML.coletarDevolucoesML(h.ctx, 60);
+    ML3.retornos.R5 = retorno([linha('OR5', 'MLB-R5', 1, 1)], { status: 'delivered', status_money: 'refunded' });
+    ML3.pedidos.OR5 = 500;
+    let rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual([rh.ok, rh.detalhes_falharam, rh.sem_detalhe, rh.na_fila, h.dev('R5').dinheiro, h.dev('R5').reconsultar], [false, 1, 0, 0, 'refunded', true],
+      'a relida falhou no pedido: a coleta não sai boa, a marca fica (e nada na fila)');
+    ML3.pedidos.OR5 = pedido('OR5', [item('MLB-R5', 30, 1, 'SKU-R5')]);
+    let nh = h.idas.length;
+    rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual([rh.ok, rh.detalhados_agora, h.idas.slice(nh).filter((u) => /returns$|^\/orders\//.test(u)), h.dev('R5').reconsultar], [true, 1, ['/post-purchase/v2/claims/R5/returns', '/orders/OR5'], undefined],
+      'a coleta seguinte relê a que falhou — e, relida, a marca sai');
+    nh = h.idas.length;
+    await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual(h.idas.slice(nh).filter((u) => /returns$/.test(u)), [], 'relida inteira (e o dinheiro liberado): para de reler');
+
+    /* (Codex #1308) mais em aberto do que cabe no lote: elas se REVEZAM — a relida há mais tempo vai na frente (antes: com o lote de
+       1, a 1ª da lista era relida a cada coleta e a outra nunca) */
+    const ML4 = { reclamacoes: [reclamacao('R6', 'OR6'), reclamacao('R7', 'OR7')],
+      retornos: { R6: retorno([linha('OR6', 'MLB-R6', 1, 1)], { status_money: 'retained' }), R7: retorno([linha('OR7', 'MLB-R7', 1, 1)], { status_money: 'retained' }) },
+      pedidos: { OR6: pedido('OR6', [item('MLB-R6', 10, 1, 'SKU-R6')]), OR7: pedido('OR7', [item('MLB-R7', 20, 1, 'SKU-R7')]) } };
+    const q = mundo(ML4);
+    await ML.coletarDevolucoesML(q.ctx, 60);
+    q.arquivo.v.devolucoes.R6.detalhe_em = '2026-12-02T10:00:00.000Z';   /* (o R7 foi relido há mais tempo que o R6) */
+    q.arquivo.v.devolucoes.R7.detalhe_em = '2026-12-01T10:00:00.000Z';
+    const relidas = [];
+    for (let k = 0; k < 3; k++) {
+      const nq = q.idas.length;
+      const rq = await ML.coletarDevolucoesML(q.ctx, 60, { lote: 1 });
+      assert.strictEqual(rq.ok, true, 'coleta ' + (k + 1) + ' no teto de 1');
+      relidas.push(q.idas.slice(nq).filter((u) => /returns$/.test(u)).map((u) => u.split('/')[4]).join(','));
+    }
+    assert.deepStrictEqual(relidas, ['R7', 'R6', 'R7'], 'no teto de 1, as duas retidas se revezam (a relida há mais tempo primeiro)');
+
+    /* (Codex #1308, 3ª revisão) a que FALHA não segura as outras: ela entra no rodízio pela hora da falha. Antes, a relida que falhava
+       ficava marcada pra reler e passava na frente das em aberto a cada coleta (com o lote de 1: só ela, pra sempre); e a nova que
+       falha (sem detalhe) passava na frente de todas as relidas */
+    const pausa = () => new Promise((ok) => _st(ok, 3));   /* (a hora de cada coleta diferente: o rodízio é pela hora) */
+    const lerLote1 = async (w) => { await pausa(); const n = w.idas.length; await ML.coletarDevolucoesML(w.ctx, 60, { lote: 1 });
+      return w.idas.slice(n).filter((u) => /returns$/.test(u)).map((u) => u.split('/')[4]).join(','); };
+    const ML5 = { reclamacoes: [reclamacao('R8', 'OR8'), reclamacao('R9', 'OR9')],
+      retornos: { R8: retorno([linha('OR8', 'MLB-R8', 1, 1)], { status_money: 'retained' }), R9: retorno([linha('OR9', 'MLB-R9', 1, 1)], { status_money: 'retained' }) },
+      pedidos: { OR8: pedido('OR8', [item('MLB-R8', 10, 1, 'SKU-R8')]), OR9: pedido('OR9', [item('MLB-R9', 20, 1, 'SKU-R9')]) } };
+    const v = mundo(ML5);
+    await ML.coletarDevolucoesML(v.ctx, 60);
+    v.arquivo.v.devolucoes.R8.detalhe_em = '2026-12-01T10:00:00.000Z'; v.arquivo.v.devolucoes.R9.detalhe_em = '2026-12-02T10:00:00.000Z';
+    ML5.retornos.R8 = 500;   /* (o ML não responde o retorno do R8 — e não volta a responder) */
+    const vez5 = [];
+    for (let k = 0; k < 4; k++) vez5.push(await lerLote1(v));
+    assert.deepStrictEqual([vez5, v.dev('R8').detalhe_tentativas, typeof v.dev('R8').detalhe_falhou_em, v.dev('R9').detalhe_falhou_em], [['R8', 'R9', 'R8', 'R9'], 2, 'string', undefined],
+      'a relida que falha vai pro fim do rodízio: a outra retida também é relida (o achado do Codex: 4 coletas só no R8)');
+    ML5.retornos.R8 = retorno([linha('OR8', 'MLB-R8', 1, 1)], { status_money: 'retained' });
+    await lerLote1(v);
+    assert.deepStrictEqual([v.dev('R8').detalhe_tentativas, v.dev('R8').detalhe_falhou_em, v.dev('R8').reconsultar], [undefined, undefined, undefined], 'o ML voltou: relida, a falha sai');
+    /* a NOVA que falha (sem detalhe nenhum) também não segura a relida das em aberto */
+    const ML6 = { reclamacoes: [reclamacao('R10', 'OR10'), reclamacao('R11', 'OR11')],
+      retornos: { R10: 500, R11: retorno([linha('OR11', 'MLB-R11', 1, 1)], { status_money: 'retained' }) },
+      pedidos: { OR11: pedido('OR11', [item('MLB-R11', 15, 1, 'SKU-R11')]) } };
+    const u6 = mundo(ML6);
+    const vez6 = [];
+    for (let k = 0; k < 4; k++) vez6.push(await lerLote1(u6));
+    assert.deepStrictEqual(vez6, ['R10', 'R11', 'R10', 'R11'], 'a nova que falha e a retida se revezam (antes: só a nova, pra sempre)');
+  }
 
   /* ═══ E — o texto pro resumo da madrugada ═══ */
   assert.strictEqual(ML.textoDaColeta({ novas: 2, vistas: 9, detalhados_agora: 5, guardadas: 40, recalculo: { refeitas: 0 }, na_regra_antiga: 0 }), '2 novas de 9 vistas · 5 detalhadas · 40 no total');

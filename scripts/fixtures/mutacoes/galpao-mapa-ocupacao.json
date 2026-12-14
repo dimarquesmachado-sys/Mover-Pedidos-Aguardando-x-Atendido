@@ -123,8 +123,8 @@
   {
    "nome": "o modo lembrado não vale ao abrir",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " OC.aplicar(document, OC.lembrado());",
-   "para": ""
+   "de": "\nOC.aplicar(document, OC.lembrado());",
+   "para": "\n"
   },
   {
    "nome": "sem o índice vira vazio (Codex #1254)",
