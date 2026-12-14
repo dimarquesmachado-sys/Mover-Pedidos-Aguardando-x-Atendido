@@ -21,7 +21,7 @@ const MEIO_DO_MES = Date.parse('2026-12-14T15:00:00Z');  /* faltam 18 dias */
 const prop = (sku, m) => Object.assign({ ciclo: 'T', agente: 'Alfa', sku, anuncio: 'MLB' + sku, campanha: 'C' + sku, orcamento_atual: 10, ads_dia: 10,
   acao: 'MANTER', codigo: 'OK', motivo: '', retorno: 2 }, m || {});
 const LIM = (m) => Object.assign({ empresa: { dia: 1000, mes: 30000 }, agentes: { Alfa: { dia: 1000, mes: 30000 } } }, m || {});
-const CONS = (mes) => ({ empresa: { mes }, agentes: { Alfa: { mes } } });
+const CONS = (mes, dia) => ({ empresa: { mes, dia: dia || 0 }, agentes: { Alfa: { mes, dia: dia || 0 } } });
 const base = (dir, propostas, extra) => Object.assign({ empresa: 'girassol', dir, plano: { propostas }, limites: LIM(), consumo: CONS(0),
   fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES }, extra || {});
 const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':' + p.codigo + ':' + p.ads_dia]));
@@ -46,7 +46,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
   }
   /* 3. sem limite total (da empresa ou do agente): nada expande; sem consumo ou sem as de fora: "não sei", nada expande */
   for (const [extra, codigo] of [[{ limites: { agentes: { Alfa: { dia: 100, mes: 100 } } } }, 'GAIOLA_SEM_LIMITE'], [{ limites: { empresa: { dia: 100, mes: 100 }, agentes: {} } }, 'GAIOLA_SEM_LIMITE'],
-    [{ consumo: { empresa: { mes: 0 }, agentes: {} } }, 'GAIOLA_NAO_SEI'], [{ fora_do_piloto: null }, 'GAIOLA_NAO_SEI']]) {
+    [{ consumo: { empresa: { mes: 0, dia: 0 }, agentes: {} } }, 'GAIOLA_NAO_SEI'], [{ consumo: { empresa: { mes: 0 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }, 'GAIOLA_NAO_SEI'], [{ fora_do_piloto: null }, 'GAIOLA_NAO_SEI']]) {
     const r = await G.conferir(base(pasta('falta-' + codigo + Math.random()), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' }), prop('S2')], extra));
     assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:' + codigo + ':10', S2: 'MANTER:OK:10' }], JSON.stringify(extra));
   }
@@ -113,7 +113,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const plano = O.planejar({ empresa: 'girassol', linhas: LOTE.dados, limites: LOTE.limites });
     const agentes = Object.keys(plano.agentes);
     const lim = { empresa: { dia: 1000, mes: 100000 }, agentes: Object.fromEntries(agentes.map((a) => [a, { dia: 1000, mes: 100000 }])) };
-    const cons = { empresa: { mes: 0 }, agentes: Object.fromEntries(agentes.map((a) => [a, { mes: 0 }])) };
+    const cons = { empresa: { mes: 0, dia: 0 }, agentes: Object.fromEntries(agentes.map((a) => [a, { mes: 0, dia: 0 }])) };
     const r = await G.conferir({ empresa: 'girassol', dir: pasta('lote'), plano, limites: lim, consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
     assert.strictEqual(r.decisao, 'ACEITA');
     assert.strictEqual(r.reserva.dia, plano.carteira.aumentos);
@@ -122,6 +122,52 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const total = Math.round(r2.propostas.reduce((t, p) => t + p.ads_dia * 100, 0)) / 100;
     assert.ok(total <= 100, 'total ' + total);
     assert.strictEqual(r2.decisao, 'ACEITA_SEM_EXPANSAO');
+  }
+  /* 11. (Codex #1312) sem nome de rodada, três conferências no mesmo instante não trocam uma reserva pela outra */
+  {
+    const dir = pasta('sem-nome');
+    const plano = [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })];
+    const rs = [];
+    for (let i = 0; i < 3; i++) rs.push(await G.conferir(base(dir, plano, { limites: LIM({ empresa: { dia: 30, mes: 30000 } }) })));
+    assert.deepStrictEqual(rs.map((r) => por(r).S1), ['AUMENTAR:OK:20', 'AUMENTAR:OK:20', 'SEM_EXPANSAO:GAIOLA_FOLGA:10'], 'R$ 30/dia: 10 mantido + duas expansões de 10, a terceira não cabe');
+    const livro = JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8'));
+    const reservado = livro.reservas.filter((r) => !r.liberada).reduce((t, r) => t + r.dia_c, 0);
+    assert.strictEqual(new Set(livro.reservas.map((r) => r.id)).size, livro.reservas.length, 'ids únicos');
+    assert.ok(reservado <= 2000, 'nunca mais que a folga do dia (R$ 30 − 10 mantido = R$ 20): ' + reservado);
+    assert.strictEqual(reservado, rs.reduce((t, r) => t + (r.reserva ? Math.round(r.reserva.dia * 100) : 0), 0), 'toda reserva aceita está no livro');
+  }
+  /* 12. (Codex #1312) o aumento aceito que já virou orçamento não é contado duas vezes */
+  {
+    const dir = pasta('virou-orcamento');
+    const lim = LIM({ empresa: { dia: 20, mes: 30000 } });
+    const a = await G.conferir(base(dir, [prop('S1', { ads_dia: 20, acao: 'AUMENTAR' })], { limites: lim, rodada: 'R1' }));
+    assert.strictEqual(por(a).S1, 'AUMENTAR:OK:20');
+    const b = await G.conferir(base(dir, [prop('S1', { orcamento_atual: 20, ads_dia: 20 })], { limites: lim, rodada: 'R2' }));
+    assert.deepStrictEqual([b.decisao, por(b).S1], ['ACEITA', 'MANTER:OK:20']);
+  }
+  /* 13. (Codex #1312) o gasto de hoje conta: R$ 90 já gastos com teto de R$ 100/dia — pausar a campanha não libera R$ 100 novos */
+  {
+    const r = await G.conferir(base(pasta('gasto-hoje'), [prop('X1', { orcamento_atual: 90, ads_dia: 0, acao: 'PAUSAR', gasto_hoje: 90 }), prop('Y1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR' })],
+      { limites: LIM({ empresa: { dia: 100, mes: 30000 }, agentes: { Alfa: { dia: 100, mes: 30000 } } }), consumo: CONS(90, 90) }));
+    assert.deepStrictEqual(por(r).Y1, 'AUMENTAR:GAIOLA_FOLGA:10');
+    /* o gasto de hoje vale na empresa e no agente, cada um por si */
+    const Y = [prop('Y1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR' })];
+    const limY = LIM({ empresa: { dia: 100, mes: 30000 }, agentes: { Alfa: { dia: 100, mes: 30000 } } });
+    const soEmp = await G.conferir(base(pasta('gasto-hoje-emp'), Y, { limites: limY, consumo: { empresa: { mes: 90, dia: 90 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }));
+    const soAg = await G.conferir(base(pasta('gasto-hoje-ag'), Y, { limites: limY, consumo: { empresa: { mes: 90, dia: 0 }, agentes: { Alfa: { mes: 90, dia: 90 } } } }));
+    assert.deepStrictEqual([por(soEmp).Y1, por(soAg).Y1], ['AUMENTAR:GAIOLA_FOLGA:10', 'AUMENTAR:GAIOLA_FOLGA:10']);
+    /* e a campanha que segue, com R$ 40 do orçamento de R$ 50 já gastos, só expõe R$ 10 hoje: não vira contenção falsa */
+    const s2 = await G.conferir(base(pasta('gasto-hoje-2'), [prop('Z1', { orcamento_atual: 50, ads_dia: 50, gasto_hoje: 40 })],
+      { limites: LIM({ empresa: { dia: 60, mes: 30000 } }), consumo: CONS(40, 40) }));
+    assert.strictEqual(s2.decisao, 'ACEITA');
+  }
+  /* 14. (Codex #1312) reserva com valor estragado = livro ilegível, nada expande */
+  {
+    const dir = pasta('valor-ruim');
+    fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
+    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'x', dia: '2026-12-14', dia_c: 'broken', mes_c: 'broken', liberada: false }] }));
+    const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
+    assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
   }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
