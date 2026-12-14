@@ -6,33 +6,33 @@
  ],
  "mutacoes": [
   {
-   "nome": "k1 o botão some pro admin mesmo sem o item na barra de cima (fica sem caminho)",
+   "nome": "k1 o botão some mesmo sem o item na barra de cima (fica sem caminho)",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
-   "para": "bt.style.display = souAdmin() ? 'none' : '';"
+   "de": "bt.style.display = naBarra ? 'none' : '';",
+   "para": "bt.style.display = 'none';"
   },
   {
-   "nome": "k2 o botão some pro estoquista",
+   "nome": "k2 (14/12) o botão repetido continua pro estoquista",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
-   "para": "bt.style.display = naBarra ? 'none' : '';"
+   "de": "bt.style.display = naBarra ? 'none' : '';",
+   "para": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';"
   },
   {
-   "nome": "k3 o botão nunca some (o admin continua com 2 links)",
+   "nome": "k3 o botão nunca some (dois links)",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
+   "de": "bt.style.display = naBarra ? 'none' : '';",
    "para": "bt.style.display = '';"
   },
   {
    "nome": "k4 escondido uma vez, não volta ao trocar de usuário",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "bt.style.display = (souAdmin() && naBarra) ? 'none' : '';",
-   "para": "if (souAdmin() && naBarra) bt.style.display = 'none';"
+   "de": "bt.style.display = naBarra ? 'none' : '';",
+   "para": "if (naBarra) bt.style.display = 'none';"
   },
   {
-   "nome": "k5 a barra do estoquista conta como a do admin",
+   "nome": "k5 a barra do outro papel conta como a dele",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "'#nav-paineis[data-papel=\"admin\"] a[href*=\"localizacao?aba=planta\"]'",
+   "de": "'#nav-paineis[data-papel=\"' + (souAdmin() ? 'admin' : 'estoquista') + '\"] a[href*=\"localizacao?aba=planta\"]'",
    "para": "'#nav-paineis a[href*=\"localizacao?aba=planta\"]'"
   },
   {
@@ -52,6 +52,12 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "'button[onclick*=\"localizacao?aba=planta\"]'",
    "para": "'button[onclick*=\"localizacao?aba=mapa\"]'"
+  },
+  {
+   "nome": "k9 (14/12) o estoquista olha a barra do admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'#nav-paineis[data-papel=\"' + (souAdmin() ? 'admin' : 'estoquista') + '\"] a[href*=\"localizacao?aba=planta\"]'",
+   "para": "'#nav-paineis[data-papel=\"admin\"] a[href*=\"localizacao?aba=planta\"]'"
   }
  ]
 }

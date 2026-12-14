@@ -111,11 +111,11 @@ const DS_CHAMADA = " + _nfaDicaSessao(d && d.erro), 20000);", DS_SEM = ", 20000)
 /* 27/11: o painel repassa à Toolbox os ids fiscais que o servidor mandou no preparar (nos dois avisos; o dos cancelados sai com o bloco dele) */
 const IF_COM = "emitir: true, empresa: '{EMP}', idsFiscais: prep.ids_fiscais || null });", IF_SEM = "emitir: true, empresa: '{EMP}' });";
 /* 02/12: UM link só pra Gestão de Estoque (WMS) pro admin (o dono: "no checkout offline tem 2 links de gestão estoque WMS. Pra
-   mim, admin, tem que ficar 1 só") — a função e a chamada dela, de propósito (provadas em scripts/teste-painel-wms-um-link.js);
+   mim, admin, tem que ficar 1 só" — e, 14/12, pro estoquista também) — a função e a chamada dela, de propósito (provadas em scripts/teste-painel-wms-um-link.js);
    pro byte a byte, saem, exatamente uma vez cada */
 const UL_CHAMADA = "  umLinkDoWms();   /* depois da barra de cima montada pelo papel: o admin fica com UM link pro WMS */\n";
 function desfazUmLink(t) {
-  const i = t.indexOf('/* 02/12 — UM LINK SÓ PRA GESTÃO DE ESTOQUE (WMS).'), FIM = "  bt.style.display = (souAdmin() && naBarra) ? 'none' : '';\n}\n", f = t.indexOf(FIM);
+  const i = t.indexOf('/* 02/12 — UM LINK SÓ PRA GESTÃO DE ESTOQUE (WMS).'), FIM = "  bt.style.display = naBarra ? 'none' : '';\n}\n", f = t.indexOf(FIM);
   assert.ok(i > 0 && f > i && t.split(UL_CHAMADA).length === 2, 'um link só pro WMS: a função ou a chamada não está no painel (uma vez)');
   return (t.slice(0, i) + t.slice(f + FIM.length)).replace(UL_CHAMADA, '');
 }

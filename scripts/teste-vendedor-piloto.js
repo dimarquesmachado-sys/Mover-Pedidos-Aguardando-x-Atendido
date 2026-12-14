@@ -11,19 +11,13 @@ const os = require('os');
 const path = require('path');
 const V = require('../lib/vendedor-piloto');
 const CFG = require('../lib/agente-preco-config');
-const MG = require('../lib/agente-preco-margem');
 
 const FIX = require(path.join(__dirname, 'fixtures', 'vendedor-piloto', 'cenarios.json'));
 const AGORA = Date.parse('2026-12-13T15:00:00Z');
 const copia = (x) => JSON.parse(JSON.stringify(x));
 
-/* tarifa e frete FICTÍCIOS, medidos no preço (a margem é a peça de produção): 13% + R$ 6,75 abaixo de R$ 79; frete
-   R$ 18 a partir de R$ 79; imposto 6% */
-const medirMargem = (ficha, preco) => {
-  const tarifa = Math.round((preco * 0.13 + (preco < 79 ? 6.75 : 0)) * 100) / 100;
-  return MG.margemUnitaria({ preco, custo: ficha.custo_un, tarifa: { valor: tarifa, preco_ref: preco, fonte: 'teste' },
-    frete: { valor: preco >= 79 ? 18 : 0, preco_ref: preco, fonte: 'teste' }, aliquota: { valor: 6, fonte: 'painel' }, folga_imposto_pp: 0 });
-};
+/* tarifa, frete e imposto FICTÍCIOS (o mesmo módulo da rodada de demonstração) — a margem é a peça de produção */
+const { medirMargem } = require('./fixtures/vendedor-piloto/tarifa-ficticia');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-'));
 const SKUS = FIX.cenarios.map((c) => c.ficha.sku).concat(FIX.carteira.map((f) => f.sku), ['N8', 'N9']);
@@ -241,6 +235,23 @@ for (const c of FIX.cenarios) {
   const iso = roda([ruimAds, C01()]);
   assert.deepStrictEqual(iso.cartoes.map((c) => c.sku + ':' + c.estrategia), ['C01:AUMENTAR_ADS', 'C11:FALTAM_DADOS']);
   assert.ok(/dados de Ads/.test(iso.cartoes[1].problemas[0]), iso.cartoes[1].problemas[0]);
+}
+
+/* ═══ E — a revisão do ChatGPT no #1301, no vendedor: sem as unidades reais do Ads, a campanha fica e não expande ═══ */
+{
+  const semUn = copia(FIX.cenarios[0].ficha); delete semUn.ads.unidades;
+  const c = roda([semUn]).cartoes[0];
+  assert.deepStrictEqual([c.estrategia, c.acoes.ads, c.gaiola.ads.codigo, c.ads.sugerido], ['MANTER_CAMPANHA', 'SEM_EXPANSAO', 'MARGEM_PAGA_DESCONHECIDA', 10]);
+}
+
+/* ═══ F — a rodada de demonstração (scripts/vendedor-piloto-rodada.js) roda e fecha a tabela dos 10 ═══ */
+{
+  const rodada = require('./vendedor-piloto-rodada');
+  const r = rodada.rodar();
+  const linhas = rodada.tabela(r).split('\n').filter((l) => /^\| [A-Z]\d /.test(l));
+  assert.strictEqual(linhas.length, 10);
+  assert.strictEqual(r.ads.sugerido, r.ads.plano.total, 'o proposto dos cartões (sem a experimental) é o total do otimizador');
+  assert.ok(/sem teto total/.test(rodada.totais(r)));
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });

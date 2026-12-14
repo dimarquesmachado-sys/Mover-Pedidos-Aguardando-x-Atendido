@@ -365,3 +365,19 @@ cada um com a decisão esperada — se o vendedor errar, o teste falha — e a c
 **O que a sombra prova e o que não prova:** sem nada executado, não há o "e se ele tivesse feito" — a sombra mede a
 calibração das previsões e a concordância do dono; a contribuição incremental só se prova no experimento controlado
 (Fase 6), com nova autorização.
+
+### A revisão do ChatGPT no #1301 (13/12) — reproduzida antes de mexer
+
+O roteiro dele (`casos.cjs`) rodou sem mudar uma linha na versão revisada e deu o que ele disse: os dois casos de margem
+(venda paga −R$ 60 e +R$ 900) recebiam o mesmo AUMENTAR; o lançamento virava de REVISAR pra PAUSAR com R$ 0,10 de IA; na
+carteira de 90, R$ 240,19 de aumentos sobre R$ 250 de verba adicional davam R$ 303,97 de total sem teto absoluto.
+
+- **Feito (otimizador):** margem da venda paga com as unidades reais do Ads (sem elas, não expande); lançamento como estado
+  próprio, com teste autorizado (até quando, teto, perda máxima, cliques); totais à vista (orçamento de hoje, adicional,
+  aumentos, reduções, total, teto ou "sem teto total"). Os critérios dele viraram testes com os números dele.
+- **Feito (vendedor):** a rodada de demonstração dos 10 (`node scripts/vendedor-piloto-rodada.js`) com valor atual,
+  proposto, ação, motivo numérico, risco, dado faltante e gaiola, e os totais; previsão ≠ observado ≠ incremental.
+- **Próximo — a gaiola integrada:** limites totais por empresa e por agente, por dia e por mês; consumo, reservas e a
+  exposição das campanhas mantidas (inclusive fora do piloto), sem duplicar; expansão bloqueada sem limite total; o caso
+  dele (R$ 1.500 − R$ 1.495 − R$ 2 = R$ 3; exposição de R$ 10 → R$ 7 de excesso, bloqueia e pede contenção) e duas rodadas
+  simultâneas que não usam a mesma folga. **E o diário do vendedor** (previsão → decisão do dono → resultado).
