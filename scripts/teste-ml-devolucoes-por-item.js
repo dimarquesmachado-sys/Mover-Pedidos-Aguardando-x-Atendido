@@ -454,6 +454,35 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
       relidas.push(q.idas.slice(nq).filter((u) => /returns$/.test(u)).map((u) => u.split('/')[4]).join(','));
     }
     assert.deepStrictEqual(relidas, ['R7', 'R6', 'R7'], 'no teto de 1, as duas retidas se revezam (a relida há mais tempo primeiro)');
+
+    /* (Codex #1308, 3ª revisão) a que FALHA não segura as outras: ela entra no rodízio pela hora da falha. Antes, a relida que falhava
+       ficava marcada pra reler e passava na frente das em aberto a cada coleta (com o lote de 1: só ela, pra sempre); e a nova que
+       falha (sem detalhe) passava na frente de todas as relidas */
+    const pausa = () => new Promise((ok) => _st(ok, 3));   /* (a hora de cada coleta diferente: o rodízio é pela hora) */
+    const lerLote1 = async (w) => { await pausa(); const n = w.idas.length; await ML.coletarDevolucoesML(w.ctx, 60, { lote: 1 });
+      return w.idas.slice(n).filter((u) => /returns$/.test(u)).map((u) => u.split('/')[4]).join(','); };
+    const ML5 = { reclamacoes: [reclamacao('R8', 'OR8'), reclamacao('R9', 'OR9')],
+      retornos: { R8: retorno([linha('OR8', 'MLB-R8', 1, 1)], { status_money: 'retained' }), R9: retorno([linha('OR9', 'MLB-R9', 1, 1)], { status_money: 'retained' }) },
+      pedidos: { OR8: pedido('OR8', [item('MLB-R8', 10, 1, 'SKU-R8')]), OR9: pedido('OR9', [item('MLB-R9', 20, 1, 'SKU-R9')]) } };
+    const v = mundo(ML5);
+    await ML.coletarDevolucoesML(v.ctx, 60);
+    v.arquivo.v.devolucoes.R8.detalhe_em = '2026-12-01T10:00:00.000Z'; v.arquivo.v.devolucoes.R9.detalhe_em = '2026-12-02T10:00:00.000Z';
+    ML5.retornos.R8 = 500;   /* (o ML não responde o retorno do R8 — e não volta a responder) */
+    const vez5 = [];
+    for (let k = 0; k < 4; k++) vez5.push(await lerLote1(v));
+    assert.deepStrictEqual([vez5, v.dev('R8').detalhe_tentativas, typeof v.dev('R8').detalhe_falhou_em, v.dev('R9').detalhe_falhou_em], [['R8', 'R9', 'R8', 'R9'], 2, 'string', undefined],
+      'a relida que falha vai pro fim do rodízio: a outra retida também é relida (o achado do Codex: 4 coletas só no R8)');
+    ML5.retornos.R8 = retorno([linha('OR8', 'MLB-R8', 1, 1)], { status_money: 'retained' });
+    await lerLote1(v);
+    assert.deepStrictEqual([v.dev('R8').detalhe_tentativas, v.dev('R8').detalhe_falhou_em, v.dev('R8').reconsultar], [undefined, undefined, undefined], 'o ML voltou: relida, a falha sai');
+    /* a NOVA que falha (sem detalhe nenhum) também não segura a relida das em aberto */
+    const ML6 = { reclamacoes: [reclamacao('R10', 'OR10'), reclamacao('R11', 'OR11')],
+      retornos: { R10: 500, R11: retorno([linha('OR11', 'MLB-R11', 1, 1)], { status_money: 'retained' }) },
+      pedidos: { OR11: pedido('OR11', [item('MLB-R11', 15, 1, 'SKU-R11')]) } };
+    const u6 = mundo(ML6);
+    const vez6 = [];
+    for (let k = 0; k < 4; k++) vez6.push(await lerLote1(u6));
+    assert.deepStrictEqual(vez6, ['R10', 'R11', 'R10', 'R11'], 'a nova que falha e a retida se revezam (antes: só a nova, pra sempre)');
   }
 
   /* ═══ E — o texto pro resumo da madrugada ═══ */
