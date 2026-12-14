@@ -13,6 +13,20 @@ const O = require('../lib/ads-otimizador');
 const LOTE = require(path.join(__dirname, 'fixtures', 'ads', 'lote-simulado.json'));
 const copia = (x) => JSON.parse(JSON.stringify(x));
 const porSku = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':' + p.codigo + ':' + p.ads_dia]));
+/* toda proposta passa pela conferência de que o total do agente é a soma do que foi proposto a ele (Codex #1301: um corte
+   escondido atrás de outra ação descasava os dois) */
+const somaBate = (r) => {
+  for (const [ag, a] of Object.entries(r.agentes)) {
+    const soma = r.propostas.filter((p) => p.agente === ag).reduce((t, p) => t + Math.round(p.ads_dia * 100), 0) / 100;
+    assert.strictEqual(soma, a.total, 'o total do ' + ag + ' é a soma das propostas');
+  }
+  for (const p of r.propostas) {
+    if (p.ads_dia < p.orcamento_atual) assert.ok(['REDUZIR', 'PAUSAR', 'EMERGENCIA'].includes(p.acao), p.sku + ': cortou dinheiro com ' + p.acao);
+    if (p.ads_dia > p.orcamento_atual) assert.strictEqual(p.acao, 'AUMENTAR', p.sku);
+    if (p.ads_dia === p.orcamento_atual) assert.ok(!['REDUZIR', 'AUMENTAR'].includes(p.acao), p.sku);
+  }
+  return r;
+};
 
 /* ═══ A — a carteira fictícia do pacote ═══ */
 {
@@ -22,7 +36,7 @@ const porSku = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao +
   const m1 = O.medir(d1, l1, d1.preco);
   assert.deepStrictEqual([m1.preco_min, m1.limite_ads_un, m1.mc_reais], [150.15, -0.1, 747.5]);
 
-  const ref = O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: copia(LOTE.limites) });
+  const ref = somaBate(O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: copia(LOTE.limites) }));
   assert.strictEqual(ref.propostas.length, 90);
   assert.ok(ref.propostas.some((p) => p.acao === 'AUMENTAR') && ref.propostas.some((p) => p.codigo === 'SEM_VERBA_NOVA'),
     'a carteira do pacote aperta a verba (senão a ordem não teria o que decidir)');
@@ -39,7 +53,11 @@ const porSku = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao +
   }
 
   /* verba NOVA zerada: nenhuma campanha lucrativa vira pausa — as pausas são as mesmas, com o mesmo motivo */
-  const zero = O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: copia(LOTE.limites).map((l) => Object.assign(l, { dia: 0, mes: 0 })) });
+  const zero = somaBate(O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: copia(LOTE.limites).map((l) => Object.assign(l, { dia: 0, mes: 0 })) }));
+  /* (Codex #1301) teto zerado no agente: corta tudo dele — e a ação diz que foi o teto, nunca um REVISAR que esconde */
+  const tetoZero = somaBate(O.planejar({ empresa: 'girassol', linhas: copia(LOTE.dados), limites: copia(LOTE.limites).map((l) => Object.assign(l, { teto_dia: 0 })) }));
+  assert.ok(tetoZero.propostas.every((p) => p.ads_dia === 0));
+  assert.ok(tetoZero.propostas.filter((p) => p.orcamento_atual > 0 && !['PAUSAR'].includes(p.acao)).every((p) => p.acao === 'REDUZIR' && p.codigo === 'TETO_DO_AGENTE'));
   const pausasRef = ref.propostas.filter((p) => p.acao === 'PAUSAR').map((p) => p.sku + ':' + p.codigo);
   const pausasZero = zero.propostas.filter((p) => p.acao === 'PAUSAR').map((p) => p.sku + ':' + p.codigo);
   assert.deepStrictEqual(pausasZero, pausasRef, 'sem verba nova, só pausa quem já pausaria');
@@ -63,7 +81,7 @@ const linha = (sku, m) => Object.assign({
   preco_ref: 100, orcamento_atual: 10,
 }, m || {});
 const limite = (m) => Object.assign({ agente: 'Alfa', margem_pct: 0.1, piso_reais: 2, dia: 50, mes: 1500, usado_dia: 0, usado_mes: 0, reservado: 0 }, m || {});
-const plano = (linhas, lim, extra) => O.planejar(Object.assign({ empresa: 'girassol', linhas, limites: [limite(lim)] }, extra || {}));
+const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empresa: 'girassol', linhas, limites: [limite(lim)] }, extra || {})));
 
 {
   /* o melhor retorno leva a verba primeiro, chegue ele onde chegar na lista (Alfa quer 30 × 0,6 = 18/dia) */
@@ -98,10 +116,18 @@ const plano = (linhas, lim, extra) => O.planejar(Object.assign({ empresa: 'giras
   const r = plano([linha('S1', { ads: 300 }), linha('S2', { ads: 450 }), linha('S3', { ads: 600 })], { teto_dia: 15 });
   assert.deepStrictEqual(porSku(r), { S1: 'SEM_EXPANSAO:SEM_VERBA_NOVA:10', S2: 'REDUZIR:TETO_DO_AGENTE:5', S3: 'REDUZIR:TETO_DO_AGENTE:0' });
   assert.strictEqual(r.agentes.Alfa.total, 15);
+  /* (Codex #1301) o que está em REVISÃO, sob o teto, é cortado primeiro (sem evidência) — e aparece como corte do teto */
+  const t5 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, receita_ads: 200 })], { teto_dia: 5 });
+  assert.deepStrictEqual(porSku(t5), { A0: 'REDUZIR:TETO_DO_AGENTE:0', S1: 'REDUZIR:TETO_DO_AGENTE:5' });
+  const t10 = plano([linha('S1'), linha('A0', { pedidos_ads: 2, receita_ads: 200 })], { teto_dia: 10 });
+  assert.deepStrictEqual(porSku(t10), { A0: 'REDUZIR:TETO_DO_AGENTE:0', S1: 'SEM_EXPANSAO:SEM_VERBA_NOVA:10' });
+  assert.ok(/sem evidência \(amostra paga insuficiente/.test(t10.propostas.find((p) => p.sku === 'A0').motivo));
+  /* sem teto, quem está em revisão fica com o orçamento de hoje */
+  assert.deepStrictEqual(porSku(plano([linha('A0', { pedidos_ads: 2, receita_ads: 200 })])), { A0: 'REVISAR:AMOSTRA:10' });
 }
 {
   /* freio: tudo a zero — menos o controle, que não é do sistema */
-  const r = O.planejar({ empresa: 'girassol', emergencia: true, linhas: [linha('S1'), linha('K1', { agente: 'Controle', ads: 5000 })], limites: [limite()] });
+  const r = somaBate(O.planejar({ empresa: 'girassol', emergencia: true, linhas: [linha('S1'), linha('K1', { agente: 'Controle', ads: 5000 })], limites: [limite()] }));
   assert.deepStrictEqual(porSku(r), { K1: 'MANTER:CONTROLE:10', S1: 'EMERGENCIA:FREIO:0' });
   assert.strictEqual(r.agentes.Alfa.total, 0);
 }

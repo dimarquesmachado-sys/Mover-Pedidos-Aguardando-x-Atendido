@@ -76,6 +76,12 @@
    "arquivo": "lib/ads-otimizador.js",
    "de": "  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',",
    "para": "  if (x.ads > m.limite_ads_un * x.pedidos_ads + 1e-8) return { classe: 'pausar', codigo: 'CUSTO_POR_PEDIDO', motivo: '' };\n  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',"
+  },
+  {
+   "nome": "o13 o corte do teto em quem está em revisão aparece como REVISAR",
+   "arquivo": "lib/ads-otimizador.js",
+   "de": "if (f.reduzido === 'teto' && ads < f.atual) {",
+   "para": "if (false) {"
   }
  ]
 }
