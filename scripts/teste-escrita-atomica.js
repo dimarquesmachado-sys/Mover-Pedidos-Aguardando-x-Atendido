@@ -80,7 +80,7 @@ const sobras = (dir) => fs.readdirSync(dir).filter(n => /\.tmp-/.test(n));
     // 3) writeJson compartilhado do checkout: falha devolve false e não trunca
     const bf = require('../lib/checkout/base-funcoes').criar({ tag: 'T', envOperadores: 'T_OPS', envAdmin: 'T_ADM', BLING_BASE: 'https://bling.invalid', garantirToken: async () => 'x',
       PAUSA_MS: 0, MANIFEST_FILE: path.join(dir, 'm.json'), SKU_EAN_FILE: path.join(dir, 's.json'), LOC_FILE: path.join(dir, 'l.json'),
-      EAN_INDEX_FILE: path.join(dir, 'e.json'), RESERVAS_FILE: path.join(dir, 'r.json'), RESERVA_TTL_MS: 1000, sleep: async () => {}, CACHE_DIR: dir });
+      EAN_INDEX_FILE: path.join(dir, 'e.json'), RESERVAS_FILE: path.join(dir, 'r.json'), RESERVA_TTL_MS: 1000, sleep: async () => {}, CACHE_DIR: dir, CONFERIDOS_FILE: path.join(dir, 'conferidos.json') });
     const c = path.join(dir, 'conferidos.json'); _wfs.call(fs, c, JSON.stringify({ pedido: 1 }));
     discoCheio(/conferidos\.json/);
     const r = bf.writeJson(c, { pedido: 2, lixo: 'y'.repeat(4000) });

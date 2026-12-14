@@ -341,8 +341,8 @@
   {
    "nome": "m21 o que nunca saiu está parado há 0 dia",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.parado = r.nunca ? alcance :",
-   "para": "r.parado = r.nunca ? 0 :",
+   "de": "r.parado = r.semProva ? null : r.nunca ? alcance :",
+   "para": "r.parado = r.semProva ? null : r.nunca ? 0 :",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -449,8 +449,8 @@
   {
    "nome": "m33 o \"acabando\" sem o dia em ponto",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "acabando: cobertura ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
-   "para": "acabando: cobertura ? cobertura.filter(function (r) { return r.cobre < ACABANDO; }).length : null,",
+   "de": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
+   "para": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre < ACABANDO; }).length : null,",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -458,8 +458,8 @@
   {
    "nome": "m33b o \"acabando\" zero quando não se sabe",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "acabando: cobertura ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
-   "para": "acabando: cobertura ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : 0,",
+   "de": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
+   "para": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : 0,",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -611,8 +611,8 @@
   {
    "nome": "m44 o registro curto diz \"nada parado\" no prédio",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "parado: parados ? paradoNoPredio[p.codigo] || 0 : null };",
-   "para": "parado: paradoNoPredio[p.codigo] || 0 };",
+   "de": "parado: parados && !predioSemProva[p.codigo] ? paradoNoPredio[p.codigo] || 0 : null };",
+   "para": "parado: !predioSemProva[p.codigo] ? paradoNoPredio[p.codigo] || 0 : null };",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -926,8 +926,8 @@
   {
    "nome": "s21 a falta da outra empresa dita duas vezes",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "nota('fora', '⚠️ Faltou a ' + (r.vizinha.nome || 'outra empresa do galpão'), 'as saídas dela não carregaram: o produto dela pode aparecer como parado sem estar.');\n      return true;",
-   "para": "nota('fora', '⚠️ Faltou a ' + (r.vizinha.nome || 'outra empresa do galpão'), 'as saídas dela não carregaram: o produto dela pode aparecer como parado sem estar.');\n      return false;",
+   "de": "nota('fora', '⚠️ Faltou a ' + (r.vizinha.nome || 'outra empresa do galpão'), 'as saídas dela não carregaram (nenhum produto dela aqui).');\n      return true;",
+   "para": "nota('fora', '⚠️ Faltou a ' + (r.vizinha.nome || 'outra empresa do galpão'), 'as saídas dela não carregaram (nenhum produto dela aqui).');\n      return false;",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -1007,8 +1007,8 @@
   {
    "nome": "s52 o \"acabando\" que não se sabe vira número",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "(t.acabando === null ? N('⏳ Acabando', '—', 'o histórico das saídas não foi lido inteiro', 'nao-sei') :",
-   "para": "(false ? N('⏳ Acabando', '—', 'o histórico das saídas não foi lido inteiro', 'nao-sei') :",
+   "de": "(t.acabando === null ? N('⏳ Acabando', '—', rel.semJanela ?",
+   "para": "(false ? N('⏳ Acabando', '—', rel.semJanela ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -1088,8 +1088,8 @@
   {
    "nome": "s32 \"aqui\" sem filtro",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "+ (rel.filtro ? ' aqui' : '') + '.';",
-   "para": "+ '.';",
+   "de": "+ (rel.filtro ? ' aqui' : '') + (rel.semSaidas ?",
+   "para": "+ (rel.semSaidas ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
