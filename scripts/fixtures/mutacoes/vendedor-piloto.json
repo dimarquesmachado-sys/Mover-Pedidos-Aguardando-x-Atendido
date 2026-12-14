@@ -50,8 +50,8 @@
   {
    "nome": "v9 a importação que chega na reposição não conta",
    "arquivo": "lib/vendedor-piloto.js",
-   "de": "imp.chega_em_dias <= f.dias_repor ? imp.unidades : 0);",
-   "para": "imp.chega_em_dias <= f.dias_repor ? 0 : 0);"
+   "de": "const estoqueEfetivo = estoque + (chegaNaReposicao ? imp.unidades : 0);",
+   "para": "const estoqueEfetivo = estoque + (chegaNaReposicao ? 0 : 0);"
   },
   {
    "nome": "v10 sem limite de Ads informado vira verba à vontade",
@@ -94,6 +94,24 @@
    "arquivo": "lib/vendedor-piloto.js",
    "de": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : null;",
    "para": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : 0;"
+  },
+  {
+   "nome": "v17 a importação vira estoque físico pro Ads",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "_linhaAds(b.f, b.m0, b.estoque, b.diasReporEfetivo)",
+   "para": "_linhaAds(b.f, b.m0, b.estoqueEfetivo, b.diasReporEfetivo)"
+  },
+  {
+   "nome": "v18 ruptura olha o estoque com a importação, não o físico",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "const risco_ruptura = vendaDia > 0 && b.cobFisica < b.diasReporEfetivo;",
+   "para": "const risco_ruptura = vendaDia > 0 && b.cob < f.dias_repor;"
+  },
+  {
+   "nome": "v19 o freio do dono não para o vendedor",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (configPeca.freado(x.empresa, x.env) || conf.modo_efetivo === 'desligado') {",
+   "para": "if (false) {"
   }
  ]
 }

@@ -76,9 +76,14 @@ for (const c of FIX.cenarios) {
   const falta = roda([copia(FIX.cenarios[10].ficha)]).cartoes[0];
   assert.ok(falta.problemas[0].includes('margem: custo'), falta.problemas[0]);
   assert.deepStrictEqual([falta.contribuicao_adicional.valor_mes, falta.confianca.nivel, falta.preco.sugerido], [null, 'nenhuma', 120]);
-  /* a importação que chega dentro da reposição conta: 20 em estoque + 80 chegando em 15 dias = 50 dias de cobertura */
-  const imp = roda([Object.assign(copia(FIX.cenarios[7].ficha), { promocao: null, importacao: { unidades: 80, chega_em_dias: 15 } })]).cartoes[0];
+  /* a importação que chega dentro da reposição conta: 20 em estoque (10 dias) + 80 chegando em 8 dias = 50 dias de
+     cobertura, sem buraco até a chegada */
+  const imp = roda([Object.assign(copia(FIX.cenarios[7].ficha), { promocao: null, importacao: { unidades: 80, chega_em_dias: 8 } })]).cartoes[0];
   assert.strictEqual(imp.estrategia, 'NADA_A_FAZER', imp.estrategia_texto);
+  /* (Codex #1302) mas se o físico não chega até a importação (10 dias de estoque, ela chega em 15), é ruptura */
+  const buraco = roda([Object.assign(copia(FIX.cenarios[7].ficha), { promocao: null, importacao: { unidades: 80, chega_em_dias: 15 } })]).cartoes[0];
+  assert.strictEqual(buraco.estrategia, 'PRESERVAR_ESTOQUE', buraco.estrategia_texto);
+  assert.ok(/chega em 15 \(a importação\)/.test(buraco.problemas[0]), buraco.problemas[0]);
   /* promoção que fura o piso: não participa, e diz por quê */
   const ruim = roda([Object.assign(copia(FIX.cenarios[11].ficha), { promocao: { preco: 85 } })]).cartoes[0];
   assert.deepStrictEqual([ruim.estrategia, ruim.acoes.promocao, ruim.gaiola.promocao.codigo], ['NADA_A_FAZER', 'NAO_PARTICIPAR', 'ABAIXO_DO_PISO']);
@@ -186,6 +191,15 @@ for (const c of FIX.cenarios) {
   assert.throws(() => roda([C01()], { config: amb }), /configuração é de outra empresa \(ambtotal\)/);
   assert.strictEqual(roda([C01()], { config: amb, empresa: 'ambtotal' }).cartoes.length, 1, 'a mesma configuração vale pra AMB');
   fs.rmSync(tmp2, { recursive: true, force: true });
+  /* 6. sem estoque físico, Ads não sobe só porque uma importação vem aí (nada pra vender por 29 dias) */
+  const semFisico = roda([Object.assign(C01(), { estoque: { galpao: 0, full: 0 }, importacao: { unidades: 120, chega_em_dias: 29 } })]).cartoes[0];
+  assert.deepStrictEqual([semFisico.acoes.ads, semFisico.ads.sugerido <= semFisico.ads.atual], ['PAUSAR', true]);
+  assert.notStrictEqual(semFisico.estrategia, 'AUMENTAR_ADS');
+  /* 7. o freio do dono e o modo desligado: nenhuma recomendação sai */
+  const freada = roda([C01()], { env: { AGENTES_PRECO_DESLIGAR: '1' } });
+  assert.deepStrictEqual([freada.rodou, freada.cartoes.length], [false, 0]);
+  const desligada = roda([C01()], { config: CFG.carregar(tmp, { empresa: 'girassol', env: { AGENTES_PRECO_DESLIGAR: '1' } }) });
+  assert.deepStrictEqual([desligada.rodou, desligada.cartoes.length], [false, 0]);
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
