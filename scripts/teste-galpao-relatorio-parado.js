@@ -77,7 +77,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.strictEqual(rel.parados[2].valor, null, 'o produto sem custo fica SEM valor (não zero)');
   /* o total: os 7 produtos com estoque (o da área de defeito não conta); o custo parado é a soma dos que têm custo — o que não tem é contado */
   assert.deepStrictEqual(rel.total, { produtos: 7, parados: 4, unParadas: 152, valorParado: 324, semCusto: 1, posParadas: 4, nunca: 3, espalhados: 2, cobertura: 4, acabando: 1,
-    posicoes: 865, ocupadas: 10, livres: 855, defeitoLivres: 5, defeito: { unidades: 6, posicoes: 1 } });
+    posicoes: 865, ocupadas: 10, livres: 855, defeitoLivres: 5, defeito: { unidades: 6, posicoes: 1 }, semProva: 0, semRitmo: 0 });
   /* 🧩 ESPALHADO (3 posições ou mais): o mais espalhado primeiro; no empate, o de menos peças (o mais fácil de juntar). As posições, da
      maior pra menor — a menor é a que dá pra juntar */
   assert.deepStrictEqual(rel.espalhados.map((r) => [r.sku, r.empresa, r.posTodo, r.predios, r.ruas, r.aoTodo, r.menor, r.onde.map((d) => d.endereco + '=' + d.qtd).join(' ')]),
@@ -266,9 +266,13 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   /* as notas: de quando é o registro; a área de defeito de fora; e o que FALTOU é dito — a outra empresa que não carregou, as saídas ilegíveis */
   assert.strictEqual(R.notasHtml(rel, TUDO, JANELA), '<div class="rl-nota"><b>📅 O registro das saídas</b> — começa em 05/12 (15 dias até hoje). O produto que nunca saiu aparece como &quot;15+ dias&quot;: de antes disso não se sabe.</div>' +
     '<div class="rl-nota def"><b>🛠️ Área de defeito</b> — fica fora deste relatório: 6 un. em 1 posição · 5 posições dela sem nada (não conta como espaço livre).</div>');
-  const faltou = R.notasHtml(rel, Object.assign({}, TUDO, { vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' }, ignoradas: 2 }), Object.assign({}, JANELA, { vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' }, ignoradas: 1 }));
-  assert.ok(faltou.includes('<div class="rl-nota fora"><b>⚠️ Faltou a GOOD</b> — as saídas dela não carregaram: o produto dela pode aparecer como parado sem estar.</div>') && faltou.split('Faltou a').length === 2 &&
-    faltou.includes('<div class="rl-nota fora"><b>⚠️ 2 saídas ilegíveis</b> — ficaram fora da conta (sem posição ou sem quantidade no histórico).</div>'));
+  /* (14/12, R20) faltaram as saídas da GOOD: o que isso tira do relatório é dito; sem produto dela aqui, só a falta */
+  const TF = Object.assign({}, TUDO, { vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' }, ignoradas: 2 }), JF = Object.assign({}, JANELA, { vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' }, ignoradas: 1 });
+  const faltou = R.notasHtml(M({}, TF, JF), TF, JF);
+  assert.ok(faltou.includes('<div class="rl-nota fora"><b>⚠️ Faltaram as saídas da GOOD</b> — os produtos dela ficam fora do 🧊 parado e da ⏳ cobertura — sem as saídas, não dá pra dizer se estão parados nem pra quantos dias dão. Os números que eles mudariam ficam &quot;—&quot;.</div>') &&
+    faltou.split('Falt').length === 2 && faltou.includes('<div class="rl-nota fora"><b>⚠️ 2 saídas ilegíveis</b> — ficaram fora da conta (sem posição ou sem quantidade no histórico).</div>'), faltou);
+  assert.ok(R.notasHtml(M({}, TF, JANELA), TF, JANELA).includes('<b>⚠️ Faltaram as saídas da GOOD</b> — os produtos dela ficam fora do 🧊 parado — sem as saídas, não dá pra dizer se estão parados. Os'), 'só o histórico longo faltou: só o parado');
+  assert.ok(R.notasHtml(rel, TF, JF).includes('<b>⚠️ Faltou a GOOD</b> — as saídas dela não carregaram (nenhum produto dela aqui).</div>') && R.notasHtml(rel, TF, JF).split('Faltou a').length === 2, 'sem produto dela no relatório: só a falta (uma vez)');
   assert.ok(R.notasHtml(rel, TUDO, Object.assign({}, JANELA, { vizinha: { id: 'x', erro: 'e' }, ignoradas: 1 })).includes('<b>⚠️ Faltou a outra empresa do galpão</b>') && R.notasHtml(rel, TUDO, Object.assign({}, JANELA, { ignoradas: 1 })).includes('<b>⚠️ 1 saída ilegível</b>') &&
     !/Faltou|ilegíve/.test(R.notasHtml(rel, Object.assign({}, TUDO, { vizinha: { id: 'good', nome: 'GOOD' } }), JANELA)));
   const semDefeito = M({}, null, null, INV.indexar(PRODUTOS.filter((p) => p.sku !== 'DF-1')));
@@ -345,6 +349,58 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.deepStrictEqual([R.nomeDaPlanilha(rel, 'parados', '2026-12-20'), R.nomeDaPlanilha(M({ dias: 15, filtro: { rua: 'D' } }), 'parados', '2026-12-20T10:00'), R.nomeDaPlanilha(M({ filtro: { predio: 'A-01' } }), 'livres', '2026-12-20'), R.nomeDaPlanilha(rel, 'cobertura', ''), R.nomeDaPlanilha(null, 'outra', '2026-12-20'), R.nomeDaPlanilha(curto, 'parados', '')],
     ['parado-7-dias-2026-12-20.csv', 'parado-rua-d-15-dias-2026-12-20.csv', 'posicoes-livres-predio-a-01-2026-12-20.csv', 'cobertura.csv', 'outra-2026-12-20.csv', 'parado.csv']);
   assert.deepStrictEqual([R.NOMES_QUEBRA, R.MIN_ESPALHADO, R.JANELA, R.ACABANDO], [{ parados: 'Parado', espalhados: 'Espalhado', cobertura: 'Cobertura', livresPredio: 'Livre por prédio', livresRua: 'Livre por rua', livres: 'Posições livres' }, 3, 30, 7]);
+}
+/* ═══ D — (14/12, revisão do Codex — R20) a empresa cujas saídas não vieram: o produto dela fica SEM PROVA ═══
+   O caso dele: "as duas"; a GOOD tem 3 un. de X a R$ 10 com 10 saídas ontem; só o histórico LONGO da GOOD falha → a tela dizia
+   "parado há 9 dias, R$ 30" e o CSV "nunca saiu". Invertida a falha (só a janela), o "Acabando" zerava. */
+{
+  const limpo = (h) => h.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+  const X = prod('X', 10, [['C-03-01-01', 3]], GOOD);
+  const idx = INV.indexar(PRODUTOS.concat([X]));
+  const ontem = '2026-12-19T12:00:00.000Z';
+  const daGood = (l) => l && l.empresa === 'good';
+  const vizErro = { vizinha: { id: 'good', nome: 'GOOD', erro: 'fora do ar' } };
+  const tudoSemGood = Object.assign({}, TUDO, vizErro, { saidas: TUDO.saidas.filter((l) => !daGood(l)) });
+  const janelaComX = Object.assign({}, JANELA, { saidas: JANELA.saidas.concat([S('X', 'C-03-01-01', 5, 10, ontem, GOOD)]) });
+  const janelaSemGood = Object.assign({}, JANELA, vizErro, { saidas: JANELA.saidas.filter((l) => !daGood(l)) });
+  const tudoComX = Object.assign({}, TUDO, { saidas: TUDO.saidas.concat([S('X', 'C-03-01-01', 5, 10, ontem, GOOD)]) });
+
+  /* 1. só o histórico LONGO da GOOD faltou */
+  const a = M({}, tudoSemGood, janelaComX, idx);
+  const x = a.parados.filter((r) => r.sku === 'X' || r.empresa === 'good');
+  assert.deepStrictEqual(x, [], 'o produto da GOOD sem o histórico dela foi classificado como parado — é o achado do Codex (X: 10 saídas ontem)');
+  assert.deepStrictEqual(a.parados.map((r) => r.sku), ['FP-7', 'GD-9', 'LX-2'], 'os da Girassol, com prova, continuam no parado');
+  assert.deepStrictEqual([a.total.parados, a.total.unParadas, a.total.valorParado, a.total.semCusto, a.total.posParadas, a.total.nunca, a.total.semProva, a.total.semRitmo],
+    [null, null, null, null, null, null, 3, 0], 'as somas do parado não se sabem (3 produtos da GOOD sem prova) — "indisponível", não o que deu sem eles');
+  const xa = idx && a.cobertura.filter((r) => r.sku === 'X')[0];
+  assert.deepStrictEqual(xa && [xa.saiu, Math.round(xa.cobre * 10) / 10, xa.semProva, xa.parado, xa.nunca, xa.ultima], [10, 4.8, true, null, null, null], 'a janela da GOOD veio: a cobertura do X continua (e o parado dele é null, não "nunca saiu")');
+  assert.strictEqual(a.total.acabando, 2, 'a janela de todo mundo veio: o "Acabando" se sabe');
+  assert.deepStrictEqual([a.porPredio['C-01'].parado, a.porPredio['C-03'].parado, a.porRua.C.parado, a.porPredio['A-01'].parado, a.porRua.A.parado], [null, null, null, 100, 100],
+    'o prédio (e a rua) com peça sem prova: as peças paradas dele não se sabem; os outros continuam');
+  assert.deepStrictEqual([a.semSaidas, a.semJanela], [{ id: 'good', nome: 'GOOD' }, null]);
+  const nA = limpo(R.numerosHtml(a));
+  assert.ok(nA.startsWith('|🧊 Parados|—|faltou o histórico das saídas da GOOD (3 produtos dela sem prova)|🧩 Espalhados|') && !/Peças paradas|Custo parado/.test(nA) && /⏳ Acabando\|2\|/.test(nA), nA);
+  assert.ok(!/(^|\n)[^\n]*;X;/.test(R.csv('parados', R.tabelaHtml(a, 'parados', null, 50).linhas)) && !/GOOD/.test(R.csv('parados', R.tabelaHtml(a, 'parados', null, 50).linhas)), 'a planilha do parado não leva o produto sem prova (nem "nunca saiu")');
+  assert.strictEqual(R.resumoCurtoHtml(a), '<span>o galpão todo</span><span>parados: —</span><span>855 posições livres</span>'.replace('855', '854'));
+  /* só a rua C (só GOOD): o parado vazio diz por quê */
+  const c = M({ filtro: { rua: 'C' } }, tudoSemGood, janelaComX, idx);
+  assert.deepStrictEqual([c.parados.length, R.vazioTexto(c, 'parados')], [0, 'Nenhum produto com estoque está sem saída há 7 dias ou mais aqui — fora os da GOOD, cujas saídas não vieram.']);
+
+  /* 2. invertida: só a JANELA da GOOD faltou — o parado se sabe, a cobertura dela não (e o "Acabando" não zera: fica "—") */
+  const b = M({}, tudoComX, janelaSemGood, idx);
+  assert.deepStrictEqual([b.parados.map((r) => r.sku), b.total.parados, b.total.semProva, b.total.semRitmo, b.total.acabando, b.semJanela, b.semSaidas],
+    [['GO-1', 'FP-7', 'GD-9', 'LX-2'], 4, 0, 3, null, { id: 'good', nome: 'GOOD' }, null], 'sem a janela da GOOD: o parado vale, o "Acabando" não se sabe');
+  assert.deepStrictEqual(b.cobertura.filter((r) => r.empresa === 'good').length, 0, 'a cobertura não leva produto da GOOD sem a janela dela');
+  assert.deepStrictEqual(b.cobertura.map((r) => r.sku), ['AC-3', 'KJ-1', 'LX-2'], 'a da Girassol continua');
+  assert.ok(/⏳ Acabando\|—\|faltaram as saídas recentes da GOOD\|/.test(limpo(R.numerosHtml(b))), limpo(R.numerosHtml(b)));
+  assert.ok(/fora os da GOOD, cujas saídas não vieram\.$/.test(R.vazioTexto(M({ filtro: { rua: 'C' } }, tudoComX, janelaSemGood, idx), 'cobertura')));
+
+  /* 3. só a Girassol escolhida: o produto da GOOD não está no relatório — nada fica sem prova */
+  const g = M({ empresa: 'girassol' }, tudoSemGood, janelaSemGood, idx);
+  assert.deepStrictEqual([g.total.parados, g.total.acabando, g.total.semProva, g.total.semRitmo, g.semSaidas, g.semJanela, g.porPredio['A-01'].parado], [3, 1, 0, 0, null, null, 100]);
+  /* 4. a falta sem `erro` (a vizinha leu) não tira nada */
+  const ok = M({}, Object.assign({}, tudoComX, { vizinha: { id: 'good', nome: 'GOOD' } }), Object.assign({}, janelaComX, { vizinha: { id: 'good', nome: 'GOOD' } }), idx);
+  assert.deepStrictEqual([ok.total.semProva, ok.total.semRitmo, ok.total.parados !== null, ok.total.acabando !== null], [0, 0, true, true]);
 }
 /* (nada invisível no fonte) */
 assert.ok(!/[̀-ͯ﻿]/.test(require('fs').readFileSync(require.resolve('../lib/checkout/painel/relatorio-parado-galpao'), 'utf8')), 'nenhum sinal invisível no fonte da peça');
