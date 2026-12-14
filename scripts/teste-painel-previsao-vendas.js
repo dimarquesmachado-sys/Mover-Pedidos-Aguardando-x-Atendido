@@ -241,6 +241,38 @@ module.exports = (async () => {
       '[PREVISAO] a planilha ignorou o filtro da tela — o dono veria 1 produto e baixaria 400');
   }
 
+  /* 14/12 (revisão do Codex de 14/12, R17): cinco vendas contra zero NÃO são "▲ 100%" — a tela e a planilha dizem
+     "sem base anterior"; o produto com base continua com a seta e a porcentagem */
+  {
+    const RESP = { ok: true, base_dias: 90, de: '2026-07-01', ate: '2026-09-30', linhas: 3, skus: 2,
+      produtos: [
+        { sku: 'NOVO1', desc: 'Novo', un: 5, media_dia: 0.056, un30: 5, un_30_60: 0, tendencia: null, sem_base_anterior: true, p7: 1, p30: 2, p90: 3, p180: 4, p365: 5 },
+        { sku: 'VELHO', desc: 'Velho', un: 30, media_dia: 0.333, un30: 15, un_30_60: 10, tendencia: 50, sem_base_anterior: false, p7: 1, p30: 2, p90: 3, p180: 4, p365: 5 },
+      ] };
+    const els = {};
+    const novoEl = (id) => ({ id, innerHTML: '', textContent: '', value: '', disabled: false, _ev: {},
+      addEventListener(e, f) { this._ev[e] = f; }, click() { this._ev.click && this._ev.click(); } });
+    els['previsaoVendasAqui'] = novoEl('previsaoVendasAqui');
+    global.document = { getElementById: (id) => els[id] || (els[id] = novoEl(id)),
+      createElement: () => ({ set href(v) {}, set download(v) {}, click() {} }) };
+    global.window = { location: { search: '' } };
+    global.URLSearchParams = URLSearchParams;
+    global.fetch = async () => ({ json: async () => RESP });
+    new Function(scriptDaPrevisao('/good-checkout-offline'))();
+    await new Promise((r) => setTimeout(r, 60));
+    const tab = String(els['pvTab'].innerHTML || '');
+    const lin = (sku) => tab.slice(tab.indexOf(sku), tab.indexOf('</tr>', tab.indexOf(sku)));
+    assert.ok(/>sem base anterior<\/span>/.test(lin('NOVO1')) && !/%/.test(lin('NOVO1')) && /5 vs 0/.test(lin('NOVO1')),
+      '[PREVISAO] crescimento sobre zero tem que dizer "sem base anterior" (com o "5 vs 0"), sem porcentagem → ' + lin('NOVO1'));
+    assert.ok(/▲ 50%/.test(lin('VELHO')) && !/sem base/.test(lin('VELHO')), '[PREVISAO] com base anterior, a seta e a porcentagem → ' + lin('VELHO'));
+    els['pvPlanilha'].click();
+    const xml = await ultimoBlob.text();
+    const linhasXml = xml.split('<Row').slice(2);
+    const celulas = (r) => [...r.matchAll(/<Data[^>]*>(.*?)<\/Data>/g)].map((m) => m[1]);
+    assert.deepStrictEqual(linhasXml.map((r) => [celulas(r)[0], celulas(r)[6]]), [['NOVO1', 'sem base anterior'], ['VELHO', '50']],
+      '[PREVISAO] a coluna Tendência da planilha: "sem base anterior" no lugar do 100%, número no resto');
+  }
+
   /* ⚠️ Codex #634: busca sem acento e por termo; filtro sem match != histórico vazio;
      base nova não reaproveita resposta velha; CSV com aspas e sem fórmula. */
   {
