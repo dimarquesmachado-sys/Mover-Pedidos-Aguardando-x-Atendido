@@ -27,7 +27,8 @@
      "gasto": 250,
      "pedidos": 50,
      "receita": 6000,
-     "cliques": 800
+     "cliques": 800,
+     "unidades": 50
     },
     "promocao": null,
     "anuncio_info": {
@@ -70,7 +71,8 @@
      "gasto": 250,
      "pedidos": 50,
      "receita": 6000,
-     "cliques": 800
+     "cliques": 800,
+     "unidades": 50
     },
     "promocao": null,
     "anuncio_info": {
@@ -112,7 +114,8 @@
      "gasto": 250,
      "pedidos": 50,
      "receita": 6000,
-     "cliques": 800
+     "cliques": 800,
+     "unidades": 50
     },
     "promocao": null,
     "anuncio_info": {
@@ -161,7 +164,8 @@
      "gasto": 1000,
      "pedidos": 50,
      "receita": 6000,
-     "cliques": 800
+     "cliques": 800,
+     "unidades": 50
     },
     "promocao": null,
     "anuncio_info": {
@@ -490,7 +494,8 @@
     "gasto": 250,
     "pedidos": 50,
     "receita": 6000,
-    "cliques": 800
+    "cliques": 800,
+    "unidades": 50
    },
    "promocao": null,
    "anuncio_info": {
@@ -523,7 +528,8 @@
     "gasto": 250,
     "pedidos": 50,
     "receita": 6000,
-    "cliques": 800
+    "cliques": 800,
+    "unidades": 50
    },
    "promocao": null,
    "anuncio_info": {
@@ -583,7 +589,8 @@
     "gasto": 1000,
     "pedidos": 50,
     "receita": 6000,
-    "cliques": 800
+    "cliques": 800,
+    "unidades": 50
    },
    "promocao": null,
    "anuncio_info": {
