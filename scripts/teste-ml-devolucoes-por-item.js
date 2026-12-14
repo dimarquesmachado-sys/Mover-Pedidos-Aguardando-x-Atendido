@@ -145,10 +145,12 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   assert.deepStrictEqual([it('C15'), w.dev('C15').itens[0].order_id, w.idas.filter((u) => u === '/orders/O15b').length], [[['SKU-Z', 1, 1, 33, 33]], 'O15b', 1], 'a linha de outro pedido (carrinho): o item vem do pedido DELA');
   assert.deepStrictEqual([it('C16'), w.dev('C16').dinheiro], [[[null, 1, 1, 12, 12]], 'retained'], 'o item sem SKU no anúncio tem valor');
   assert.deepStrictEqual([w.dev('C1').pack_id, w.dev('C1').status_pedido, w.dev('C1').custo_retorno, w.dev('C1').status_retorno, w.dev('C4').tipo_retorno], ['9001', 'paid', 34.08, 'delivered', 'return_total'], 'o que já vinha continua vindo');
-  /* de novo: nada a detalhar (o que tem o detalhe da regra nova não é relido) */
+  /* de novo: o que tem o detalhe da regra nova não é relido — menos o que está EM ABERTO (14/12, R13: o C16, reclamação aberta com
+     o dinheiro retido — o desfecho só se sabe relendo) */
   let n = w.idas.length;
   r = await ML.coletarDevolucoesML(w.ctx, 60);
-  assert.deepStrictEqual([r.detalhados_agora, w.idas.slice(n).filter((u) => /returns$|^\/orders\//.test(u)).length], [0, 0], 'a 2ª coleta não relê o que já está detalhado');
+  assert.deepStrictEqual([r.detalhados_agora, w.idas.slice(n).filter((u) => /returns$|^\/orders\//.test(u)), r.sem_detalhe, r.na_fila], [1, ['/post-purchase/v2/claims/C16/returns', '/orders/O16'], 0, 0],
+    'a 2ª coleta relê só a que está em aberto (e ela não conta como "sem detalhe")');
 
   /* ═══ D (com o que a coleta gravou) — O RESUMO: o total é a soma por SKU; o sem valor fica fora, e é contado ═══ */
   let s = await resumoDe(w);
@@ -347,6 +349,73 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   { w = mundo({}, { devolucoes: { U1: { claim_id: 'U1', order_id: 'OU', criado_em: AGORA, status: 'closed', regra: 2, detalhe_em: 'x', itens: [{ sku: 'SKU-U', qtd_devolvida: 2, valor: null }, { sku: 'SKU-W', qtd_devolvida: 1, valor: 9 }] } }, atualizado: AGORA, ok_em: AGORA });
     s = await resumoDe(w);
     assert.deepStrictEqual([porSku(s), s.valor_devolvido, s.sem_valor, s.quantidade], [[['SKU-U', 2, 0], ['SKU-W', 1, 9]], 9, 1, 1]); }
+
+  /* ═══ F — (14/12, revisão do Codex de 14/12, R13) O DESFECHO DA DEVOLUÇÃO: o detalhe era lido uma vez só. O caso dele: reclamação
+     aberta, etiqueta gerada e R$ 100 retidos; depois o ML encerra a reclamação, cancela o retorno e libera o dinheiro — a coleta
+     normal seguia com R$ 100 e uma retenção; só o `refazer` à mão zerava ═══ */
+  {
+    const ML1 = { reclamacoes: [reclamacao('R1', 'OR1', { status: 'opened', stage: 'claim', last_updated: '2026-12-10T10:00:00.000Z' }), reclamacao('R2', 'OR2', { last_updated: '2026-12-10T10:00:00.000Z' })],
+      retornos: { R1: retorno([linha('OR1', 'MLB-R1', 1, 1)], { status: 'label_generated', status_money: 'retained' }), R2: retorno([linha('OR2', 'MLB-R2', 1, 1)]) },
+      pedidos: { OR1: pedido('OR1', [item('MLB-R1', 100, 1, 'SKU-R1')]), OR2: pedido('OR2', [item('MLB-R2', 40, 1, 'SKU-R2')]) } };
+    const f = mundo(ML1);
+    let rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    let rs = await resumoDe(f);
+    assert.deepStrictEqual([rf.ok, rf.detalhados_agora, rs.valor_devolvido, rs.ainda_com_dinheiro_retido, rs.nao_concretizadas], [true, 2, 140, 1, 0], 'a 1ª coleta: R$ 100 retidos (e os R$ 40 do R2)');
+    /* o ML encerra a reclamação, cancela o retorno e libera o dinheiro */
+    ML1.reclamacoes[0] = reclamacao('R1', 'OR1', { status: 'closed', stage: 'claim', last_updated: '2026-12-11T09:00:00.000Z' });
+    ML1.retornos.R1 = retorno([linha('OR1', 'MLB-R1', 1, 1)], { status: 'cancelled', status_money: 'available' });
+    let n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    rs = await resumoDe(f);
+    assert.deepStrictEqual([rf.ok, rf.detalhados_agora, rs.valor_devolvido, rs.ainda_com_dinheiro_retido, rs.nao_concretizadas, f.dev('R1').status_retorno, f.dev('R1').reconsultar],
+      [true, 1, 40, 0, 1, 'cancelled', undefined], 'a coleta NORMAL seguinte relê a que mudou: R$ 0 dela, nenhum retido, uma não concretizada — é o achado do Codex');
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R1/returns'], 'só a que mudou é relida (o R2, fechado e sem mudança, não)');
+    /* parada (fechada, sem mudança, dinheiro não retido): não é relida de novo */
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual([rf.detalhados_agora, f.idas.slice(n0).filter((u) => /returns$/.test(u))], [0, []], 'sem mudança e sem nada em aberto: nada é relido');
+    /* a mudança só da ETAPA (ou só da hora da última mudança) também relê */
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { stage: 'dispute', last_updated: '2026-12-10T10:00:00.000Z' });
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R2/returns'], 'a etapa mudou: relê');
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { stage: 'dispute', last_updated: '2026-12-12T08:00:00.000Z' });
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual(f.idas.slice(n0).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R2/returns'], 'a hora da última mudança mudou: relê');
+    /* a releitura que FALHA não perde a marca: a coleta seguinte relê (e a coleta diz que falhou) */
+    ML1.reclamacoes[1] = reclamacao('R2', 'OR2', { status: 'opened', stage: 'dispute', last_updated: '2026-12-13T08:00:00.000Z' });
+    ML1.retornos.R2 = 500;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60);
+    assert.deepStrictEqual([rf.ok, rf.detalhes_falharam, f.dev('R2').reconsultar], [false, 1, true], 'a releitura falhou: a marca fica');
+    /* aberta, mesmo com o dinheiro já não retido: relida a cada coleta enquanto estiver aberta */
+    ML1.retornos.R2 = retorno([linha('OR2', 'MLB-R2', 1, 1)], { status: 'shipped', status_money: 'refunded' });
+    for (let k = 0; k < 2; k++) {
+      n0 = f.idas.length;
+      rf = await ML.coletarDevolucoesML(f.ctx, 60);
+      assert.deepStrictEqual([rf.ok, f.idas.slice(n0).filter((u) => /returns$/.test(u))], [true, ['/post-purchase/v2/claims/R2/returns']], 'aberta: relida (coleta ' + (k + 1) + ')');
+    }
+    /* fechada, mas com o DINHEIRO RETIDO (o retorno chegou e o ML ainda segura): relida enquanto estiver retido; liberado, para */
+    const ML2 = { reclamacoes: [reclamacao('R4', 'OR4')], retornos: { R4: retorno([linha('OR4', 'MLB-R4', 1, 1)], { status: 'delivered', status_money: 'retained' }) },
+      pedidos: { OR4: pedido('OR4', [item('MLB-R4', 60, 1, 'SKU-R4')]) } };
+    const g = mundo(ML2);
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    let ng = g.idas.length;
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    assert.deepStrictEqual(g.idas.slice(ng).filter((u) => /returns$/.test(u)), ['/post-purchase/v2/claims/R4/returns'], 'fechada com o dinheiro retido: relida');
+    ML2.retornos.R4 = retorno([linha('OR4', 'MLB-R4', 1, 1)], { status: 'delivered', status_money: 'refunded' });
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    ng = g.idas.length;
+    await ML.coletarDevolucoesML(g.ctx, 60);
+    assert.deepStrictEqual([g.dev('R4').dinheiro, g.idas.slice(ng).filter((u) => /returns$/.test(u))], ['refunded', []], 'o dinheiro saiu da retenção: para de reler');
+    f.usar();
+    /* a que está em aberto vai DEPOIS da que ainda não tem detalhe, no teto do lote */
+    ML1.reclamacoes.push(reclamacao('R3', 'OR3'));
+    ML1.retornos.R3 = retorno([linha('OR3', 'MLB-R3', 1, 1)]); ML1.pedidos.OR3 = pedido('OR3', [item('MLB-R3', 5, 1, 'SKU-R3')]);
+    n0 = f.idas.length;
+    rf = await ML.coletarDevolucoesML(f.ctx, 60, { lote: 1 });
+    assert.deepStrictEqual([f.idas.slice(n0).filter((u) => /returns$/.test(u)), rf.sem_detalhe], [['/post-purchase/v2/claims/R3/returns'], 0], 'no teto de 1: a nova primeiro');
+  }
 
   /* ═══ E — o texto pro resumo da madrugada ═══ */
   assert.strictEqual(ML.textoDaColeta({ novas: 2, vistas: 9, detalhados_agora: 5, guardadas: 40, recalculo: { refeitas: 0 }, na_regra_antiga: 0 }), '2 novas de 9 vistas · 5 detalhadas · 40 no total');

@@ -1,6 +1,6 @@
 {
  "origem": "Devoluções do Mercado Livre por item, o recálculo do guardado e a etapa da madrugada (13/12 — Codex, revisão de 13/12, 6.1)",
- "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela)",
+ "_nota": "lib/ml-devolucoes (o detalhe por item, a leitura que falha, o recálculo, o resumo), lib/checkout/noturna-empresa (a etapa) e lib/checkout/painel-devolucoes-ml (a tela); (14/12, R13) a releitura da reclamação que mudou ou está em aberto",
  "testes": [
   "scripts/teste-ml-devolucoes-por-item.js"
  ],
@@ -140,8 +140,8 @@
   {
    "nome": "f9 quem já falhou toma a vez das novas (sem a ordem)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    .sort((a, b) => (Number(a.detalhe_tentativas) || 0) - (Number(b.detalhe_tentativas) || 0))   // (quem falhou menos vai na frente)\n",
-   "para": ""
+   "de": "    .sort((a, b) => vez(a) - vez(b) || (Number(a.detalhe_tentativas) || 0) - (Number(b.detalhe_tentativas) || 0))   // (quem falhou menos vai na frente)\n",
+   "para": "    .sort((a, b) => vez(a) - vez(b))\n"
   },
   {
    "nome": "l1 o lote pedido não vale (sempre 120 por coleta)",
@@ -158,8 +158,8 @@
   {
    "nome": "f10 a que detalhou continua com as tentativas de antes",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      delete d.refazer; delete d.detalhe_tentativas;",
-   "para": "      delete d.refazer;"
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.refazer; delete d.reconsultar;"
   },
   {
    "nome": "f11 o corpo do pedido que não dá pra ler não é falha",
@@ -170,14 +170,14 @@
   {
    "nome": "r1 o que está pela regra antiga não é refeito",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
-   "para": "const falta = d => d && (!d.detalhe_em || d.refazer === true);"
+   "de": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
+   "para": "const semDetalhe = d => d && (!d.detalhe_em || d.refazer === true);"
   },
   {
    "nome": "r2 o `refazer` não relê o que já está na regra nova",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
-   "para": "const falta = d => d && (!d.detalhe_em || d.regra !== REGRA);"
+   "de": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA || d.refazer === true);",
+   "para": "const semDetalhe = d => d && (!d.detalhe_em || d.regra !== REGRA);"
   },
   {
    "nome": "r3 o valor de antes não fica guardado",
@@ -242,8 +242,8 @@
   {
    "nome": "r11 a marca de refazer fica no registro depois de refeito",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      delete d.refazer; delete d.detalhe_tentativas;",
-   "para": "      delete d.detalhe_tentativas;"
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.reconsultar; delete d.detalhe_tentativas;"
   },
   {
    "nome": "s1 o valor do item não entra no total (só na linha do SKU)",
@@ -679,6 +679,87 @@
    "arquivo": "lib/ml-devolucoes.js",
    "de": "[].concat(rc.ficaram_sem_valor ? [rc.ficaram_sem_valor + ' sem valor'] : [], ",
    "para": "[].concat([], "
+  },
+  {
+   "nome": "d1 a reclamação que mudou não é relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
+   "para": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = false;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d2 a mudança de etapa não conta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "String(reg.etapa || '') !== String(c.stage || '') ||",
+   "para": "false ||",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d3 a mudança da hora não conta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "            String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
+   "para": "            false)) reg.reconsultar = true;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d4 a reclamação aberta não é relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (String(c.status || '') === 'opened') vistaAberta[id] = 1;",
+   "para": "if (false) vistaAberta[id] = 1;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d5 o dinheiro retido não é relido",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "vistaAberta[String(d.claim_id)] || String(d.dinheiro || '') === 'retained'",
+   "para": "vistaAberta[String(d.claim_id)]",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d6 a marca de reler some sem reler",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const falta = d => d && (semDetalhe(d) || d.reconsultar === true || emAberto(d));",
+   "para": "const falta = d => d && (semDetalhe(d) || emAberto(d));",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d7 a relida toma a vez da nova",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const vez = d => (semDetalhe(d) ? 0 : d.reconsultar === true ? 1 : 2);",
+   "para": "const vez = d => 0;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d8 a marca de reler fica depois de relida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      delete d.refazer; delete d.reconsultar; delete d.detalhe_tentativas;",
+   "para": "      delete d.refazer; delete d.detalhe_tentativas;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
+  },
+  {
+   "nome": "d9 a aberta conta como sem detalhe",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(semDetalhe).length;",
+   "para": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(falta).length;",
+   "testes": [
+    "scripts/teste-ml-devolucoes-por-item.js"
+   ]
   }
  ]
 }
