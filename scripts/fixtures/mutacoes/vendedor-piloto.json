@@ -98,8 +98,8 @@
   {
    "nome": "v17 a importação vira estoque físico pro Ads",
    "arquivo": "lib/vendedor-piloto.js",
-   "de": "_linhaAds(b.f, b.m0, b.estoque, b.diasReporEfetivo)",
-   "para": "_linhaAds(b.f, b.m0, b.estoqueEfetivo, b.diasReporEfetivo)"
+   "de": "linhas: ficaram.map((b) => _linhaAds(b.f, b.m0, b.estoque, b.diasReporEfetivo)),",
+   "para": "linhas: ficaram.map((b) => _linhaAds(b.f, b.m0, b.estoqueEfetivo, b.diasReporEfetivo)),"
   },
   {
    "nome": "v18 ruptura olha o estoque com a importação, não o físico",
@@ -122,8 +122,8 @@
   {
    "nome": "v21 a carteira de Ads que não fechou vira 'nada a fazer'",
    "arquivo": "lib/vendedor-piloto.js",
-   "de": "if (erroAds) for (const b of paraAds) b.falta.push(",
-   "para": "if (false) for (const b of paraAds) b.falta.push("
+   "de": "if (erroAds) for (const b of ficaram) b.falta.push(",
+   "para": "if (false) for (const b of ficaram) b.falta.push("
   },
   {
    "nome": "v22 piso da empresa abaixo de 10% derruba a análise",
@@ -142,6 +142,24 @@
    "arquivo": "lib/vendedor-piloto.js",
    "de": "if (card.estrategia === 'AUMENTAR_ADS' && card.acoes.ads !== 'AUMENTAR') {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "v25 campanha sem orçamento de hoje vira R$ 0",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "for (const [k, nome] of Object.entries(nomes)) if (_n(f.ads[k]) == null || f.ads[k] < 0) falta.push('Ads: ' + nome);",
+   "para": "for (const [k, nome] of Object.entries(nomes)) if (false) falta.push('Ads: ' + nome);"
+  },
+  {
+   "nome": "v26 promoção ignora o piso pós-Ads",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (posAdsPct < cfg.piso_pos_ads_pct) promoOk = false;",
+   "para": "if (false) promoOk = false;"
+  },
+  {
+   "nome": "v27 uma linha de Ads ruim derruba a carteira inteira",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "catch (e) { b.falta.push('dados de Ads (' + String((e && e.message) || e) + ')'); }",
+   "para": "catch (e) { /* ignora */ }"
   }
  ]
 }

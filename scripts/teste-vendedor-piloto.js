@@ -227,7 +227,20 @@ for (const c of FIX.cenarios) {
   fs.writeFileSync(path.join(tmp4, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, piso_pos_ads_pct: 30, skus: SKUS, prazo_dias_padrao: 60 }));
   const pos30 = roda([C01()], { config: CFG.carregar(tmp4, { empresa: 'girassol', env: {} }) }).cartoes[0];
   assert.deepStrictEqual([pos30.estrategia, pos30.acoes.ads, pos30.ads.sugerido], ['REDUZIR_ADS', 'REDUZIR', 0]);
+  /* 12. promoção que fura o piso PÓS-ADS (20%): R$ 110 deixa 19,18%, mesmo sem campanha → não participa */
+  fs.writeFileSync(path.join(tmp4, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, piso_pos_ads_pct: 20, skus: SKUS, prazo_dias_padrao: 60 }));
+  const promoPos = roda([copia(FIX.cenarios[6].ficha)], { config: CFG.carregar(tmp4, { empresa: 'girassol', env: {} }) }).cartoes[0];
+  assert.deepStrictEqual([promoPos.estrategia, promoPos.acoes.promocao, promoPos.gaiola.promocao.codigo, promoPos.gaiola.promocao.pos_ads_pct], ['NADA_A_FAZER', 'NAO_PARTICIPAR', 'ABAIXO_DO_PISO_POS_ADS', 19.18]);
   fs.rmSync(tmp4, { recursive: true, force: true });
+  /* 13. campanha sem o orçamento de hoje: não sei — nada de "R$ 0" inventado */
+  const semOrc = C01(); delete semOrc.ads.orcamento_dia;
+  const so = roda([semOrc]).cartoes[0];
+  assert.deepStrictEqual([so.estrategia, so.problemas[0]], ['FALTAM_DADOS', 'faltam: Ads: orçamento de hoje']);
+  /* 14. uma ficha com Ads que o otimizador recusa (gasto com 3 casas decimais) vira "não sei" só pra ela; a outra segue */
+  const ruimAds = Object.assign(copia(FIX.cenarios[11].ficha), { sku: 'C11', anuncio: 'MLBC11', custo_un: 50, ads: { orcamento_dia: 5, gasto: 100.123, pedidos: 10, unidades: 10, receita: 1200, cliques: 400 } });
+  const iso = roda([ruimAds, C01()]);
+  assert.deepStrictEqual(iso.cartoes.map((c) => c.sku + ':' + c.estrategia), ['C01:AUMENTAR_ADS', 'C11:FALTAM_DADOS']);
+  assert.ok(/dados de Ads/.test(iso.cartoes[1].problemas[0]), iso.cartoes[1].problemas[0]);
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
