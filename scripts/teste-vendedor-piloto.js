@@ -34,7 +34,8 @@ assert.strictEqual(CONF.modo_efetivo, 'sombra', JSON.stringify(CONF.erros));
 
 const ADS = { dia: 50, mes: 1500, usado_dia: 0, usado_mes: 0, reservado: 0 };
 const EXP = { teto_dia: 10, teto_total: 150, prazo_dias: 14, cliques_max: 300, teto_carteira: 300 };
-const roda = (fichas, extra) => V.analisar(Object.assign({ empresa: 'girassol', config: CONF, fichas, medirMargem, ads_limite: ADS, experimental: EXP, agora: AGORA }, extra || {}));
+const roda = (fichas, extra) => V.analisar(Object.assign({ empresa: 'girassol', config: CONF, fichas, medirMargem, ads_limite: ADS, experimental: EXP,
+  historico: [], acoes_hoje: 0, agora: AGORA }, extra || {}));
 
 const CAMPOS = ['diagnostico', 'problemas', 'oportunidades', 'estrategia', 'justificativa', 'preco', 'ads', 'margem',
   'contribuicao_adicional', 'risco', 'confianca', 'prazo_avaliacao_dias', 'condicao_parada', 'gaiola'];
@@ -117,8 +118,9 @@ for (const c of FIX.cenarios) {
   /* sem gasto em dobro: o Ads proposto aos produtos do otimizador é o total do plano dele, e a verba experimental sai
      de um pote separado que não passa do teto da carteira */
   const doOtimizador = ref.cartoes.filter((c) => c.gaiola.ads && c.gaiola.ads.acao);
-  const soma = Math.round(doOtimizador.reduce((t, c) => t + c.ads.sugerido * 100, 0)) / 100;
-  assert.strictEqual(soma, ref.ads.plano.total);
+  const soma = Math.round(doOtimizador.reduce((t, c) => t + (c.gaiola.ads.revalidado ? c.gaiola.ads.revalidado.otimizador_sugeriu : c.ads.sugerido) * 100, 0)) / 100;
+  assert.strictEqual(soma, ref.ads.plano.total, 'o que o otimizador sugeriu fecha com o total dele');
+  assert.ok(doOtimizador.every((c) => c.ads.sugerido <= (c.gaiola.ads.revalidado ? c.gaiola.ads.revalidado.otimizador_sugeriu : c.ads.sugerido)), 'o preço final só tira verba, nunca põe');
   assert.ok(ref.experimental.comprometido <= ref.experimental.pote);
   /* dois lançamentos com pote pra um só: o segundo (pela ordem do SKU) fica na fila — nunca a ordem de chegada */
   const dois = (ordem) => roda(ordem.map((s) => Object.assign(copia(FIX.cenarios[9].ficha), { sku: s, anuncio: 'MLB' + s })), { experimental: Object.assign({}, EXP, { teto_carteira: 150 }) });
@@ -138,6 +140,52 @@ for (const c of FIX.cenarios) {
   /* sem limite de Ads informado, ninguém ganha verba nova (o padrão é zero, nunca "à vontade") */
   const semLimite = V.analisar({ empresa: 'girassol', config: CONF, fichas: [copia(FIX.cenarios[0].ficha)], medirMargem, agora: AGORA }).cartoes[0];
   assert.deepStrictEqual([semLimite.estrategia, semLimite.ads.sugerido], ['MANTER_CAMPANHA', 10]);
+}
+
+/* ═══ D — a revisão do Codex no #1302 ═══ */
+{
+  const C01 = () => copia(FIX.cenarios[0].ficha);
+  /* 1. promoção a R$ 100 + Ads: margem 100 − 50 − 13 − 18 − 6 = 13, piso 10 → folga 3 por pedido pago; 50 pedidos pagos
+        em 30 dias → aguenta R$ 5/dia. O Ads não expande com o preço mudando, e cai pro que a margem nova aguenta */
+  const pr = roda([Object.assign(C01(), { promocao: { preco: 100 } })]).cartoes[0];
+  assert.deepStrictEqual([pr.estrategia, pr.acoes.ads, pr.ads.sugerido, pr.gaiola.ads.revalidado && pr.gaiola.ads.revalidado.aguenta_por_dia], ['PARTICIPAR_PROMOCAO', 'REDUZIR', 5, 5]);
+  /* 2. preço barrado (automação) + Ads a mais: a contribuição não é mais "exata", o risco soma o Ads, a parada fala dele */
+  const ev = roda([Object.assign(C01(), { estoque: { galpao: 400, full: 0 }, anuncio_info: { status: 'active', automatizado: true, promocao_ativa: false } })]).cartoes[0];
+  assert.deepStrictEqual([ev.estrategia, ev.acoes.ads, ev.contribuicao_adicional.valor_mes], ['EVITAR_BAIXAR', 'AUMENTAR', null]);
+  assert.strictEqual(ev.risco.perda_maxima_mes, Math.round((ev.ads.sugerido - ev.ads.atual) * 30 * 100) / 100);
+  assert.ok(/^Ads: voltar ao orçamento de hoje/.test(ev.condicao_parada), ev.condicao_parada);
+  assert.ok(ev.prazo_avaliacao_dias >= 21, 'o prazo cobre a avaliação do Ads (14 dias de atribuição + 7)');
+  /* 3. verba experimental com limite faltando: nada reservado, nada sugerido, nenhum "undefined" no texto */
+  for (const falta of ['prazo_dias', 'cliques_max', 'teto_carteira']) {
+    const exp = Object.assign({}, EXP); delete exp[falta];
+    const r = roda([copia(FIX.cenarios[9].ficha)], { experimental: exp });
+    const c = r.cartoes[0];
+    assert.deepStrictEqual([c.gaiola.experimental.codigo, c.ads.sugerido, r.experimental.comprometido], ['SEM_LIMITES_DEFINIDOS', 0, 0], falta);
+    assert.ok(!JSON.stringify(c).includes('undefined'), falta);
+  }
+  assert.strictEqual(roda([copia(FIX.cenarios[9].ficha)], { experimental: Object.assign({}, EXP, { teto_dia: -1 }) }).cartoes[0].gaiola.experimental.codigo, 'SEM_LIMITES_DEFINIDOS');
+  /* 4. o teto de mudanças do dia vale pra carteira: com 1 por dia, só a primeira (pela ordem do SKU) muda o preço */
+  const tmp1 = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-teto-'));
+  fs.writeFileSync(path.join(tmp1, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60, acoes_max_dia: 1 }));
+  const conf1 = CFG.carregar(tmp1, { empresa: 'girassol', env: {} });
+  for (const lista of [[copia(FIX.cenarios[4].ficha), copia(FIX.cenarios[8].ficha)], [copia(FIX.cenarios[8].ficha), copia(FIX.cenarios[4].ficha)]]) {
+    const r = roda(lista, { config: conf1 });
+    assert.deepStrictEqual(r.cartoes.map((c) => c.sku + ':' + c.acoes.preco + ':' + (c.gaiola.preco && c.gaiola.preco.codigo)), ['C05:SUBIR:OK', 'C09:MANTER:TETO_DIA']);
+  }
+  /* sem a contagem do dia nem o histórico, a gaiola diz "não sei" — nunca vira zero */
+  const naoSei = V.analisar({ empresa: 'girassol', config: CONF, fichas: [copia(FIX.cenarios[4].ficha)], medirMargem, ads_limite: ADS, agora: AGORA }).cartoes[0];
+  assert.deepStrictEqual([naoSei.acoes.preco, naoSei.gaiola.preco.codigo], ['MANTER', 'NAO_SEI_HISTORICO']);
+  const naoSeiDia = V.analisar({ empresa: 'girassol', config: CONF, fichas: [copia(FIX.cenarios[4].ficha)], medirMargem, ads_limite: ADS, historico: [], agora: AGORA }).cartoes[0];
+  assert.deepStrictEqual([naoSeiDia.acoes.preco, naoSeiDia.gaiola.preco.codigo], ['MANTER', 'NAO_SEI_TETO_DIA']);
+  fs.rmSync(tmp1, { recursive: true, force: true });
+  /* 5. a configuração de OUTRA empresa não julga esta */
+  const tmp2 = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-piloto-amb-'));
+  fs.writeFileSync(path.join(tmp2, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'amb', regime: 'simples', piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 }));
+  const amb = CFG.carregar(tmp2, { empresa: 'amb', env: {} });
+  assert.strictEqual(amb.modo_efetivo, 'sombra');
+  assert.throws(() => roda([C01()], { config: amb }), /configuração é de outra empresa \(ambtotal\)/);
+  assert.strictEqual(roda([C01()], { config: amb, empresa: 'ambtotal' }).cartoes.length, 1, 'a mesma configuração vale pra AMB');
+  fs.rmSync(tmp2, { recursive: true, force: true });
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });

@@ -58,6 +58,42 @@
    "arquivo": "lib/vendedor-piloto.js",
    "de": "x.ads_limite || { dia: 0, mes: 0, usado_dia: 0, usado_mes: 0, reservado: 0 })",
    "para": "x.ads_limite || { dia: 999, mes: 99999, usado_dia: 0, usado_mes: 0, reservado: 0 })"
+  },
+  {
+   "nome": "v11 a configuração de outra empresa julga esta",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (cfg.empresa !== chave) throw new Error(",
+   "para": "if (false) throw new Error("
+  },
+  {
+   "nome": "v12 verba experimental sem prazo e sem limite de cliques",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "Number.isInteger(exp.prazo_dias) && exp.prazo_dias > 0 &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "v13 o teto de mudanças do dia não conta as mudanças da própria carteira",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "acoesHoje = acoesHoje == null ? null : acoesHoje + 1;",
+   "para": "acoesHoje = acoesHoje == null ? null : acoesHoje;"
+  },
+  {
+   "nome": "v14 o Ads não é conferido no preço final do cartão",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "if (card.preco.sugerido !== f.preco && pa && f.ads) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v15 o risco ignora o Ads a mais quando a manchete é outra",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "card.risco = { perda_maxima_mes: card.risco.perda_maxima_mes == null ? null : _r(card.risco.perda_maxima_mes + adsMuda * 30),",
+   "para": "card.risco = { perda_maxima_mes: card.risco.perda_maxima_mes,"
+  },
+  {
+   "nome": "v16 sem a contagem do dia, o vendedor presume zero",
+   "arquivo": "lib/vendedor-piloto.js",
+   "de": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : null;",
+   "para": "let acoesHoje = typeof x.acoes_hoje === 'number' ? x.acoes_hoje : 0;"
   }
  ]
 }
