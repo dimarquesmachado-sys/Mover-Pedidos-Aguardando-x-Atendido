@@ -9,8 +9,8 @@
   {
    "nome": "x1 a tela não lê o aparelho de novo na hora de enviar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (Pendente.outro(pid, chv)) { const fB = ++formNova;",
-   "para": "    if (false) { const fB = ++formNova;"
+   "de": "    if (Pendente.outro(pid, chv)) { msg('msgNova',",
+   "para": "    if (false) { msg('msgNova',"
   },
   {
    "nome": "x2 o outro não acha nada",
@@ -27,26 +27,50 @@
   {
    "nome": "x4 a conferência não troca o envio do quadro",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (formNova !== fB || !$('msgNova')) return; pedidoNova = r.pedido;",
-   "para": "if (formNova !== fB || !$('msgNova')) return;"
+   "de": "    pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos)",
+   "para": "    msg('msgNova', r.texto, r.tipo); if (r.campos)"
   },
   {
    "nome": "x5 a conferência não põe o quadro como era",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); }); return; }",
-   "para": "}); return; }"
+   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); });   /* (Codex #1247: o quadro como era) */",
+   "para": "});   /* (Codex #1247: o quadro como era) */"
   },
   {
    "nome": "x6 a conferência manda em seguida (sem esperar o Cadastrar de novo)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); }); return; }\n",
-   "para": "if (r.campos) Pendente.preencher(r.campos, aqui); }); }\n"
+   "de": "conferirNova(chv, aqui); return; }\n",
+   "para": "conferirNova(chv, aqui); }\n"
   },
   {
    "nome": "x7 o outro olha o envio de outra tela",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "  function outro(pid, ch) { var x = deChave(ch);",
    "para": "  function outro(pid, ch) { var x = todos().filter(function (y) { return y.chave === ch; }).pop();"
+  },
+  {
+   "nome": "x8 o Cadastrar não espera a conferência (14/12, Codex no #1311)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function esperaConferir(){ if (!conferindoNova) return false;",
+   "para": "function esperaConferir(){ if (true) return false;"
+  },
+  {
+   "nome": "x9 a conferência não marca que está conferindo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const f = ++formNova; conferindoNova = f;",
+   "para": "const f = ++formNova; conferindoNova = 0;"
+  },
+  {
+   "nome": "x10 a resposta da conferência não libera o Cadastrar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (formNova !== f) return; conferindoNova = 0;",
+   "para": "if (formNova !== f) return;"
+  },
+  {
+   "nome": "x11 sem nada guardado, o Cadastrar fica esperando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!Pendente.doPedido(pedidoNova) && conferindoNova === f) conferindoNova = 0;",
+   "para": "if (false) conferindoNova = 0;"
   }
  ]
 }

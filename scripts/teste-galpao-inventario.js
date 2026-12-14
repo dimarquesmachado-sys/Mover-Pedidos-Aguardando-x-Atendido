@@ -1636,6 +1636,23 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         respNova = (pq) => ({ ok: true, nova: 'CXM-000063', repetido: true, caixa: { codigo: 'CXM-000063', endereco: pq.corpo.codigo, pecas: 12 } });
         t.clicar({ acao: 'cxnova-ok' }); await folga();
         assert.deepStrictEqual([novas().length - n1, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, 'cxilegivel01', 6], 'o Cadastrar de novo: o MESMO envio, como era (o servidor devolve a caixa que já nasceu — não vira outra)');
+        /* 14/12 (Codex no #1311: "a saved six-piece request and a current twelve-piece form send twelve pieces under the saved ID when clicked
+           again before the lookup resolves") A CONFERÊNCIA DEMORA: até a resposta, o Cadastrar espera — na hora de enviar e na abertura */
+        let solta = null; respPed = () => new Promise((r) => { solta = () => r({ ok: true, estado: 'nenhum' }); });
+        for (const [nome, naAbertura] of [['cxlento0001', false], ['cxlento0002', true]]) {
+          if (naAbertura) poe(nome, 6); else ls.setItem('cxm_pendentes', '[]');
+          await abreQuadro();   /* (o quadro de agora: 12 peças) */
+          if (!naAbertura) { poe(nome, 6); t.clicar({ acao: 'cxnova-ok' }); await folga(); }   /* (a outra aba guardou o dela: o 1º toque começa a conferir) */
+          const n2 = novas().length;
+          t.clicar({ acao: 'cxnova-ok' }); await folga(); t.clicar({ acao: 'cxnova-ok' }); await folga();
+          assert.deepStrictEqual([novas().length - n2, vm.runInContext('pedidoNova', t.caixa), /ainda conferindo o cadastro de antes/.test(t.el('msgNova').textContent)], [0, nome, true],
+            (naAbertura ? 'na abertura' : 'na hora de enviar') + ': no meio da conferência nada vai (o quadro de 12 com o pedido das 6) — ' + t.el('msgNova').textContent);
+          solta(); await folga(); await folga();
+          assert.deepStrictEqual([t.el('fNovaPecas').value, /não chegou ao servidor/.test(t.el('msgNova').textContent)], ['6', true], 'a resposta chegou: o quadro como era o de antes');
+          respNova = (pq) => ({ ok: true, nova: 'CXM-000064', repetido: true, caixa: { codigo: 'CXM-000064', endereco: pq.corpo.codigo, pecas: 6 } });
+          t.clicar({ acao: 'cxnova-ok' }); await folga();
+          assert.deepStrictEqual([novas().length - n2, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, nome, 6], 'depois da resposta: o MESMO envio, como era');
+        }
         respPed = null; }
     }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
