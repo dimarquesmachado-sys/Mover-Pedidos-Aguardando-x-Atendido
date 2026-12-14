@@ -182,6 +182,9 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         assert.deepStrictEqual([item(rp, 'A1').un, item(rp, 'A1').md, item(rp, 'A1').un30, item(rp, 'A1').un_30_60, item(rp, 'A1').tendencia, item(rp, 'E5').md], [150, 4.839, null, null, null, 1], empresa + ': 150 em 31 dias, sem o peso do último mês: ' + JSON.stringify(item(rp, 'A1')));
         assert.deepStrictEqual(noBanco().slice(0, 1).concat(noBanco().slice(1).sort()), ['gte.' + dia(120) + ' lte.' + dia(90), 'ultima A1', 'ultima D4'], empresa + ': pergunta a última venda só dos zerados (o E5 tem saldo)');
         assert.deepStrictEqual([item(rp, 'A1').ultima_venda, item(rp, 'D4').ultima_venda, item(rp, 'E5').ultima_venda], [dia(10), null, null], empresa + ': a última venda é a de DEPOIS do período (não a última dentro dele); a que o banco não respondeu fica sem data');
+        /* 14/12 (R17): o período passado de 60 dias ou mais também não tem tendência (não termina hoje: os "últimos 30" não são dele) */
+        const rp60 = await pedir('&de=' + dia(160) + '&ate=' + dia(90));
+        assert.deepStrictEqual([rp60.body.periodo.mistura, item(rp60, 'A1').tendencia, item(rp60, 'A1').sem_base_anterior], [false, null, false], empresa + ': período passado de 71 dias com tendência → ' + JSON.stringify(item(rp60, 'A1')));
         /* período que pega os últimos dias mas termina ONTEM: continua média pura — o "último mês" não entra na conta */
         const ro = await pedir('&de=' + PP.diaSP(Date.now() - 40 * DIA) + '&ate=' + PP.diaSP(Date.now() - DIA));
         assert.deepStrictEqual([ro.body.periodo, item(ro, 'A1').un, item(ro, 'A1').md, item(ro, 'A1').un30], [{ tipo: 'datas', dias: 40, mistura: false }, 60, 1.5, null], empresa + ': 60 un. em 40 dias = 1,5/dia, sem puxar pro ritmo do mês: ' + JSON.stringify(item(ro, 'A1')));
