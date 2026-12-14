@@ -1522,6 +1522,10 @@ async function cadastrarCaixaNova(){
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
   }
   const vai = (acima) => umEnvio(async () => { const pid = pedidoNova, chv = chaveNova;   /* (Codex, revisão de 11/12: o envio desta tentativa) */
+    /* 14/12 (revisão do Codex de 14/12, R05: "armazenamento ilegível só na abertura da tela: a tela cria CXM-000002 — saldo 24. Também
+       com duas abas") o aparelho é lido de novo NA HORA DE ENVIAR: o envio guardado deste produto que o quadro não conhecia (o de outra
+       aba, ou o que a abertura não leu) não é trocado por este — a tela confere ele (como ao abrir) e espera o Cadastrar de novo */
+    if (Pendente.outro(pid, chv)) { const fB = ++formNova; msg('msgNova', '⏳ este aparelho tem um cadastro de antes deste produto — conferindo…'); pedidoNova = Pendente.abrir(chv, (r) => { if (formNova !== fB || !$('msgNova')) return; pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos) Pendente.preencher(r.campos, aqui); }); return; }
     try {
       if (!Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } })) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');   /* (guardado ANTES de ir — 13/12, Codex: sem conseguir guardar, NÃO vai) */
       const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, pedido: pid, conteudo: { sku: p.sku, pecas, medida },

@@ -1600,7 +1600,41 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(consultas().some((u) => u.endsWith('?pedido=' + pB.pedido)), 'aberto no destino: pergunta pelo envio de antes');
       respNova = (p) => ({ ok: true, nova: 'CXM-000058', repetido: true, caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
       t.clicar({ acao: 'cxnova-ok' }); await folga();
-      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa'); }
+      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa');
+      /* 14/12 (revisão do Codex de 14/12, R05: "CXM-000001 de 12 gravada, resposta perdida, armazenamento ilegível só na abertura da tela:
+         a tela cria CXM-000002 — saldo 24. Também com duas abas abertas antes do 1º envio") NA HORA DE ENVIAR, O APARELHO É LIDO DE NOVO:
+         o envio guardado deste produto que o quadro não conhecia não é trocado pelo dele — a tela confere e espera o Cadastrar de novo */
+      { const modT = vm.runInContext('MOD', t.caixa), ls = t.caixa.localStorage, M12 = { l: 10, a: 39, p: 29.5 };
+        const poe = (pid, pecas) => ls.setItem('cxm_pendentes', JSON.stringify([{ pedido: pid, chave: 'LIXA-80|', v: 2, mod: modT, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now(), campos: { pecas: pecas || 12, quantas: 1, pos: 'A-02-01-02', medida: M12 } }]));
+        let estadoR = 'feito'; respPed = () => ({ ok: true, estado: estadoR, nova: 'CXM-000061', novas: ['CXM-000061'] });
+        /* DUAS ABAS abertas antes do 1º envio: a outra mandou o dela (gravado); esta manda depois */
+        ls.setItem('cxm_pendentes', '[]');
+        await abreQuadro();
+        const doQuadro = vm.runInContext('pedidoNova', t.caixa);
+        poe('cxoutraaba01');
+        const n0 = novas().length;
+        t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga();
+        const depois = vm.runInContext('pedidoNova', t.caixa);
+        assert.deepStrictEqual([novas().length - n0, consultas().some((u) => u.endsWith('?pedido=cxoutraaba01')), /foi gravado: CXM-000061\. Se esta é OUTRA caixa igual, cadastre\./.test(t.el('msgNova').textContent), depois !== doQuadro && depois !== 'cxoutraaba01'],
+          [0, true, true, true], 'a outra aba já cadastrou: nada vai, a tela diz qual caixa já foi — ' + t.el('msgNova').textContent);
+        respNova = (pq) => ({ ok: true, nova: 'CXM-000062', caixa: { codigo: 'CXM-000062', endereco: pq.corpo.codigo, pecas: 12 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n0, novas().slice(-1)[0].pedido], [1, depois], 'o Cadastrar de novo, de propósito: OUTRA caixa (duas caixas de verdade dão 24)');
+        /* a TELA RECARREGADA que abre o quadro sem conseguir ler o aparelho (só naquela hora): o envio de antes ficou sem resposta */
+        poe('cxilegivel01', 6); estadoR = 'nenhum';   /* (o de antes era de 6 peças; o quadro de agora diz 12) */   /* (a memória desta tela não tem ele — como a recarregada) */
+        const gi = ls.getItem; ls.getItem = () => { throw new Error('ilegível'); };
+        await abreQuadro();
+        ls.getItem = gi;
+        const n1 = novas().length;
+        t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga();
+        assert.deepStrictEqual([novas().length - n1, consultas().some((u) => u.endsWith('?pedido=cxilegivel01')), vm.runInContext('pedidoNova', t.caixa), /não chegou ao servidor \(ou ainda está chegando\)/.test(t.el('msgNova').textContent)],
+          [0, true, 'cxilegivel01', true], 'o de antes, sem resposta: nada vai agora — o quadro passa a ser ele — ' + t.el('msgNova').textContent);
+        assert.strictEqual(t.el('fNovaPecas').value, '6', 'o quadro como era o de antes (6 peças)');
+        respNova = (pq) => ({ ok: true, nova: 'CXM-000063', repetido: true, caixa: { codigo: 'CXM-000063', endereco: pq.corpo.codigo, pecas: 12 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n1, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, 'cxilegivel01', 6], 'o Cadastrar de novo: o MESMO envio, como era (o servidor devolve a caixa que já nasceu — não vira outra)');
+        respPed = null; }
+    }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
     { const modTela = /const MOD = '([^']*)'/.exec(BLOCOS.find((x) => x.includes("const MOD = '")))[1];
       /* (Codex #1244) o desta tela (o `mod` dela) é conferido; o da outra tela do mesmo endereço, não (nem consultado) */

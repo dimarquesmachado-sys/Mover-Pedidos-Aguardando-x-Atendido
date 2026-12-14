@@ -1,0 +1,52 @@
+{
+ "origem": "14/12 — revisão do Codex de 14/12, R05 (P1): CXM-000001 de 12 gravada, resposta perdida, o armazenamento ilegível só na abertura da tela — a tela criava CXM-000002 (saldo 24); também com duas abas abertas antes do 1º envio",
+ "_nota": "lib/checkout/painel/cadastro-pendente-galpao.js (outro: o envio guardado deste produto que não é o do quadro, lido na hora) e lib/checkout/painel/localizacao.html (cadastrarCaixaNova › vai: confere ele antes de mandar e espera o Cadastrar de novo)",
+ "testes": [
+  "scripts/teste-galpao-cxm-retomada.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 a tela não lê o aparelho de novo na hora de enviar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (Pendente.outro(pid, chv)) { const fB = ++formNova;",
+   "para": "    if (false) { const fB = ++formNova;"
+  },
+  {
+   "nome": "x2 o outro não acha nada",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "function outro(pid, ch) { var x = deChave(ch); return x && x.pedido !== pid ? x : null; }",
+   "para": "function outro(pid, ch) { return null; }"
+  },
+  {
+   "nome": "x3 o outro devolve o do próprio quadro (o retomado nunca vai)",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return x && x.pedido !== pid ? x : null; }",
+   "para": "return x ? x : null; }"
+  },
+  {
+   "nome": "x4 a conferência não troca o envio do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (formNova !== fB || !$('msgNova')) return; pedidoNova = r.pedido;",
+   "para": "if (formNova !== fB || !$('msgNova')) return;"
+  },
+  {
+   "nome": "x5 a conferência não põe o quadro como era",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); }); return; }",
+   "para": "}); return; }"
+  },
+  {
+   "nome": "x6 a conferência manda em seguida (sem esperar o Cadastrar de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); }); return; }\n",
+   "para": "if (r.campos) Pendente.preencher(r.campos, aqui); }); }\n"
+  },
+  {
+   "nome": "x7 o outro olha o envio de outra tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "  function outro(pid, ch) { var x = deChave(ch);",
+   "para": "  function outro(pid, ch) { var x = todos().filter(function (y) { return y.chave === ch; }).pop();"
+  }
+ ]
+}
