@@ -146,8 +146,10 @@ Rodei o `Motor.gs` do pacote (o mesmo do `simular.cjs`) com os 90 anúncios fict
   zero. A IA entra onde ela é boa: escrever a avaliação periódica de cada estratégia (os itens da etapa 16), explicar
   anomalias e propor hipóteses — que o dono aprova antes de virar parâmetro.
 - **O caminho de uma decisão:** dados agregados (servidor) → estratégia propõe → margem medida no preço/verba propostos →
-  **gaiola única no servidor** → diário → efeito (hoje: só simulado). É o desenho do #1294, que já está no ar em sombra
-  pra preço; Ads entra como a segunda ação, passando pela mesma porta.
+  **gaiola única no servidor** → diário → efeito (hoje: só simulado). É o desenho do #1294 — **que está na `main`, mas não
+  está ligado**: nenhuma rota nem rotina do servidor chama a rodada, e nenhuma empresa tem o `_agentes-preco.json`
+  (correção: a primeira versão deste parecer dizia "já no ar em sombra"; o ChatGPT apontou, e o código confirma). Ads
+  entra como a segunda ação, passando pela mesma porta.
 - **Uma gaiola só.** A do pacote mora na planilha (`Motor.gs`); a de preço, no servidor. A conferência final tem que ser
   uma, no servidor: portar a lógica do `Motor.gs` pro `lib/` (já com o conserto da 13); a planilha vira tela e entrada.
 - **"Skill" = função testada no `lib/`** com a empresa como parâmetro (não um texto pro modelo), construída quando uma
@@ -201,8 +203,10 @@ Já mapeadas (fontes em `docs/AGENTES-PRECO.md`):
 - **Ads:** o ACOS objetivo virou **ROAS objetivo**, e a leitura traz `roas_target` desde 01/2026;
 - **Ads:** pela referência do pacote, métricas até 90 dias pra trás, atualizadas às 10h e atribuição de 14 dias após o
   clique — o dia só fecha depois disso;
-- **caminhos:** o que a documentação lista como descontinuado é `/advertising/product_ads/ads/search`; a nossa sonda viu
-  `/marketplace/advertising/…/ads/search` responder em 15/11. A sonda só-leitura tira a dúvida antes do extrator;
+- **caminhos:** a família `/marketplace/advertising/…` de Product Ads foi desativada em 27/05/2026 (documentação do Global
+  Selling; o ChatGPT achou a busca de anúncios nessa lista). A nossa sonda tê-la visto responder em 15/11 **não prova que
+  é suportada** — não usar, nem sondar. O extrator usa campanhas e grupos de anúncio (`ad_group_id`) da documentação
+  brasileira vigente;
 - **termos:** a cláusula 5.4 dos termos de desenvolvedor (mandar dado a terceiros: Render, Sheets, IA) ficou sem leitura
   direta — é a pergunta pronta do anexo C, que o dono decide se envia.
 
@@ -249,7 +253,9 @@ Sem raspagem, sem simular gente, sem endpoint inventado — de acordo com as dir
 - **18 SKUs por uma semana mede sorte.** Pra medir o que cada um ACRESCENTOU: grupo de controle que não mexe (a estratégia
   `controle` já existe), **rodízio das carteiras** (cada estratégia passa por cada carteira — resolve a "carteira
   naturalmente mais rentável" melhor do que ajuste estatístico), períodos de 4 a 8 semanas e intervalo de confiança.
-  Quando os intervalos se cruzam, o placar diz **"empate técnico"** em vez de ordenar — número errado é pior que ausente.
+  O veredito sai do **intervalo da DIFERENÇA contra o controle**, com uma diferença mínima que importa em reais: superior,
+  inferior, equivalente ou inconclusivo. (Correção do ChatGPT: "os intervalos de cada um se cruzam" não basta pra dizer
+  empate.) Número errado é pior que ausente.
 - **As três visões da etapa 14** (antes, projetado, observado) — sim; o indicador principal é o observado contra o
   controle, descontados Ads, IA e devoluções; o projetado serve pra medir a calibração (quem promete e não entrega).
 - **Etapa 16: o placar não entra na decisão.** Quem está atrás perto do fim ganha arriscando mais (no último lugar, a
@@ -263,7 +269,8 @@ Sem raspagem, sem simular gente, sem endpoint inventado — de acordo com as dir
 
 1. **Otimizador determinístico + IA narradora**, no lugar de cinco IAs decidindo: reproduzível, testável e uma fração do
    custo (seção 6).
-2. **Rodízio + controle + "empate técnico"**, no lugar de ajuste por carteira: menos modelo, menos erro de medida.
+2. **Rodízio + controle + veredito pela diferença contra o controle**, no lugar de ajuste por carteira: menos modelo, menos
+   erro de medida.
 3. **Depois do rodízio, realocar por evidência** (bandido multibraço com piso de exploração): a estratégia que prova ser
    melhor ganha mais carteira aos poucos, em vez de um campeonato fixo em que a pior segue gastando até o fim.
 4. **Uma gaiola só, no servidor**, pras duas ações (preço e Ads), com tarifa e frete medidos no preço proposto.
@@ -313,7 +320,7 @@ Sem raspagem, sem simular gente, sem endpoint inventado — de acordo com as dir
 |---|---|---|
 | **P0** | ordem fixa no teto do dia dos agentes de preço | PR aberto |
 | **P0** | portar a gaiola e a distribuição do `Motor.gs` pro `lib/` com o conserto da 13 (20 embaralhamentos no teste) | nada |
-| **P0** | placar v2 (14): 3 visões, controle, rodízio, intervalo de confiança, "empate técnico", por curva | nada (simulação) |
+| **P0** | placar v2 (14): 3 visões, controle, rodízio, diferença contra o controle (superior/inferior/equivalente/inconclusivo), por curva | nada (simulação) |
 | **P0** | sonda só-leitura de Product Ads → coleta diária agregada (etapas 03/04) | **OK do dono** |
 | P1 | sombra por 4+ semanas; esperado × observado no diário (15); central de exceções (17); auditor (18, parte 1) | P0 |
 | P2 | estratégias como função-objetivo; avaliação semanal por IA (16, sem placar na decisão); relatório executivo (18); pesquisa curta (11) | P1 + orçamento de IA |
@@ -327,7 +334,9 @@ administrar dinheiro real — e a passagem de sombra → aprovação → autôno
 
 ### 13. O que precisa do dono (além das três da etapa 02)
 
-- **OK pra sonda só-leitura** na conta de Ads da Girassol (resolve a divergência 1 e destrava a coleta).
+- **OK pra primeira leitura real** nas rotas oficiais (campanhas e grupos), depois de apresentadas as permissões, as
+  rotas, a finalidade, o volume e os dados coletados. A divergência 1 ficou resolvida pela documentação: a rota antiga não
+  se usa.
 - **Decidir o desenho dos vendedores:** cinco estratégias determinísticas com IA só no relatório (o que eu recomendo) ou
   cinco agentes de IA decidindo (o do ChatGPT).
 
