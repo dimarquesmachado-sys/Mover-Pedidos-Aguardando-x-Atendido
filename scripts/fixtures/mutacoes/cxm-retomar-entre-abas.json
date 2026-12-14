@@ -71,6 +71,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "if (!Pendente.doPedido(pedidoNova) && conferindoNova === f) conferindoNova = 0;",
    "para": "if (false) conferindoNova = 0;"
+  },
+  {
+   "nome": "x12 o toque de antes da conferência vai com os campos velhos (Codex no #1311, 2ª revisão)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (formNova !== quadro) { if ($('msgNova'))",
+   "para": "    if (false) { if ($('msgNova'))"
   }
  ]
 }

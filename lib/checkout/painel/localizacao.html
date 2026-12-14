@@ -1511,7 +1511,7 @@ function fecharCaixaNova(){ if (!$('cxNova')) return; $('cxNova').innerHTML = ''
 async function cadastrarCaixaNova(){
   if (!escolhido || !atual || !$('fNovaPecas')) return;
   if (esperaConferir()) return;   /* (14/12, Codex no #1311: os campos do envio de antes ainda vão voltar — ler os de agora não vale) */
-  const p = escolhido, vez = vezTela, aqui = atual.endereco.codigo;
+  const p = escolhido, vez = vezTela, aqui = atual.endereco.codigo, quadro = formNova;   /* (14/12, Codex no #1311: o quadro destes campos — ver o `vai`) */
   const v = String($('fNovaPecas').value || '').trim();
   if (!/^\d{1,4}$/.test(v) || Number(v) < 2) { msg('msgNova', '⚠️ quantas peças tem dentro da caixa? (de 2 a 9999)', 'erro'); $('fNovaPecas').focus(); return; }
   const medida = MedidaCaixa.pedir($('fNovaMed'), (t) => msg('msgNova', t, 'erro'));
@@ -1531,7 +1531,11 @@ async function cadastrarCaixaNova(){
     if (!mc) return;
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
   }
-  const vai = (acima) => umEnvio(async () => { if (esperaConferir()) return; const pid = pedidoNova, chv = chaveNova;   /* (Codex, revisão de 11/12: o envio desta tentativa; 14/12, Codex no #1311: e nunca no meio de uma conferência — o "acima do Bling" confirmado depois também passa aqui) */
+  const vai = (acima) => umEnvio(async () => { if (esperaConferir()) return;
+    /* 14/12 (Codex no #1311: "two clicks start before reconciliation begins […] the second handler combines the restored receipt ID with its
+       stale captured fields") os campos lidos ANTES de uma conferência (ou de o quadro abrir de novo) não valem mais: não vai */
+    if (formNova !== quadro) { if ($('msgNova')) msg('msgNova', '⚠️ o quadro mudou enquanto este toque esperava (o cadastro de antes foi conferido) — confira os campos e toque Cadastrar de novo', 'erro'); return; }
+    const pid = pedidoNova, chv = chaveNova;   /* (Codex, revisão de 11/12: o envio desta tentativa; 14/12, Codex no #1311: e nunca no meio de uma conferência — o "acima do Bling" confirmado depois também passa aqui) */
     /* 14/12 (revisão do Codex de 14/12, R05: "armazenamento ilegível só na abertura da tela: a tela cria CXM-000002 — saldo 24. Também
        com duas abas") o aparelho é lido de novo NA HORA DE ENVIAR: o envio guardado deste produto que o quadro não conhecia (o de outra
        aba, ou o que a abertura não leu) não é trocado por este — a tela confere ele (como ao abrir) e espera o Cadastrar de novo */
