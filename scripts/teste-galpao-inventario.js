@@ -1477,7 +1477,9 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
      cadastrar a nova caixa e já conseguir imprimir"): com o Sim, o 🔖 aparece; o quadro pede as peças, a 📏 e a posição (esta — a não ser
      que aqui tenha o produto SEM código: aí avisa e pede outra); o código nasce no servidor e a etiqueta vai pra fila do notebook */
   { let defeitoDe = () => false;   /* (a área de defeito, por posição: a aberta e a da caixa podem ser diferentes) */
-    const verV = (p) => { const c = decodeURIComponent((/codigo=([^&]+)/.exec(p.url) || [])[1] || 'A-02-01-02').toUpperCase();
+    let verAtrasa = null;   /* (14/12) { n }: a (n+1)ª leitura da posição demora até verAtrasa.solta() */
+    const verV = (p) => { if (verAtrasa && verAtrasa.n-- === 0) return new Promise((r) => { verAtrasa.solta = () => r(verV0(p)); }); return verV0(p); };
+    const verV0 = (p) => { const c = decodeURIComponent((/codigo=([^&]+)/.exec(p.url) || [])[1] || 'A-02-01-02').toUpperCase();
       return c === 'A-02-01-02' ? { ok: true, endereco: { codigo: 'A-02-01-02', tipo: 'palete', nivel: 1, apto: 2 }, defeito: defeitoDe(c), itens: [{ sku: 'DISCO-115', qtd: 6, fila: {}, master: true, por_caixa: 3 }] }
         : c === 'C-01-01-01' ? { ok: true, endereco: { codigo: c, tipo: 'palete', nivel: 1, apto: 1 }, defeito: defeitoDe(c), itens: [{ sku: 'PREGO-S', qtd: 5, fila: {}, master: false }] }   /* (v151: as soltas, sem caixa master) */
         : { ok: true, endereco: { codigo: c, tipo: 'palete', nivel: 1, apto: 1 }, defeito: defeitoDe(c), itens: [] }; };
@@ -1603,7 +1605,71 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(consultas().some((u) => u.endsWith('?pedido=' + pB.pedido)), 'aberto no destino: pergunta pelo envio de antes');
       respNova = (p) => ({ ok: true, nova: 'CXM-000058', repetido: true, caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
       t.clicar({ acao: 'cxnova-ok' }); await folga();
-      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa'); }
+      assert.strictEqual(novas().slice(-1)[0].pedido, pB.pedido, 'o MESMO envio — não vira outra caixa');
+      /* 14/12 (revisão do Codex de 14/12, R05: "CXM-000001 de 12 gravada, resposta perdida, armazenamento ilegível só na abertura da tela:
+         a tela cria CXM-000002 — saldo 24. Também com duas abas abertas antes do 1º envio") NA HORA DE ENVIAR, O APARELHO É LIDO DE NOVO:
+         o envio guardado deste produto que o quadro não conhecia não é trocado pelo dele — a tela confere e espera o Cadastrar de novo */
+      { const modT = vm.runInContext('MOD', t.caixa), ls = t.caixa.localStorage, M12 = { l: 10, a: 39, p: 29.5 };
+        const poe = (pid, pecas) => ls.setItem('cxm_pendentes', JSON.stringify([{ pedido: pid, chave: 'LIXA-80|', v: 2, mod: modT, rotulo: 'LIXA-80 em A-02-01-02', em: Date.now(), campos: { pecas: pecas || 12, quantas: 1, pos: 'A-02-01-02', medida: M12 } }]));
+        let estadoR = 'feito'; respPed = () => ({ ok: true, estado: estadoR, nova: 'CXM-000061', novas: ['CXM-000061'] });
+        /* DUAS ABAS abertas antes do 1º envio: a outra mandou o dela (gravado); esta manda depois */
+        ls.setItem('cxm_pendentes', '[]');
+        await abreQuadro();
+        const doQuadro = vm.runInContext('pedidoNova', t.caixa);
+        poe('cxoutraaba01');
+        const n0 = novas().length;
+        t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga();
+        const depois = vm.runInContext('pedidoNova', t.caixa);
+        assert.deepStrictEqual([novas().length - n0, consultas().some((u) => u.endsWith('?pedido=cxoutraaba01')), /foi gravado: CXM-000061\. Se esta é OUTRA caixa igual, cadastre\./.test(t.el('msgNova').textContent), depois !== doQuadro && depois !== 'cxoutraaba01'],
+          [0, true, true, true], 'a outra aba já cadastrou: nada vai, a tela diz qual caixa já foi — ' + t.el('msgNova').textContent);
+        respNova = (pq) => ({ ok: true, nova: 'CXM-000062', caixa: { codigo: 'CXM-000062', endereco: pq.corpo.codigo, pecas: 12 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n0, novas().slice(-1)[0].pedido], [1, depois], 'o Cadastrar de novo, de propósito: OUTRA caixa (duas caixas de verdade dão 24)');
+        /* a TELA RECARREGADA que abre o quadro sem conseguir ler o aparelho (só naquela hora): o envio de antes ficou sem resposta */
+        poe('cxilegivel01', 6); estadoR = 'nenhum';   /* (o de antes era de 6 peças; o quadro de agora diz 12) */   /* (a memória desta tela não tem ele — como a recarregada) */
+        const gi = ls.getItem; ls.getItem = () => { throw new Error('ilegível'); };
+        await abreQuadro();
+        ls.getItem = gi;
+        const n1 = novas().length;
+        t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga();
+        assert.deepStrictEqual([novas().length - n1, consultas().some((u) => u.endsWith('?pedido=cxilegivel01')), vm.runInContext('pedidoNova', t.caixa), /não chegou ao servidor \(ou ainda está chegando\)/.test(t.el('msgNova').textContent)],
+          [0, true, 'cxilegivel01', true], 'o de antes, sem resposta: nada vai agora — o quadro passa a ser ele — ' + t.el('msgNova').textContent);
+        assert.strictEqual(t.el('fNovaPecas').value, '6', 'o quadro como era o de antes (6 peças)');
+        respNova = (pq) => ({ ok: true, nova: 'CXM-000063', repetido: true, caixa: { codigo: 'CXM-000063', endereco: pq.corpo.codigo, pecas: 12 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n1, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, 'cxilegivel01', 6], 'o Cadastrar de novo: o MESMO envio, como era (o servidor devolve a caixa que já nasceu — não vira outra)');
+        /* 14/12 (Codex no #1311: "a saved six-piece request and a current twelve-piece form send twelve pieces under the saved ID when clicked
+           again before the lookup resolves") A CONFERÊNCIA DEMORA: até a resposta, o Cadastrar espera — na hora de enviar e na abertura */
+        let solta = null; respPed = () => new Promise((r) => { solta = () => r({ ok: true, estado: 'nenhum' }); });
+        for (const [nome, naAbertura] of [['cxlento0001', false], ['cxlento0002', true]]) {
+          if (naAbertura) poe(nome, 6); else ls.setItem('cxm_pendentes', '[]');
+          await abreQuadro();   /* (o quadro de agora: 12 peças) */
+          if (!naAbertura) { poe(nome, 6); t.clicar({ acao: 'cxnova-ok' }); await folga(); }   /* (a outra aba guardou o dela: o 1º toque começa a conferir) */
+          const n2 = novas().length;
+          t.clicar({ acao: 'cxnova-ok' }); await folga(); t.clicar({ acao: 'cxnova-ok' }); await folga();
+          assert.deepStrictEqual([novas().length - n2, vm.runInContext('pedidoNova', t.caixa), /ainda conferindo o cadastro de antes/.test(t.el('msgNova').textContent)], [0, nome, true],
+            (naAbertura ? 'na abertura' : 'na hora de enviar') + ': no meio da conferência nada vai (o quadro de 12 com o pedido das 6) — ' + t.el('msgNova').textContent);
+          solta(); await folga(); await folga();
+          assert.deepStrictEqual([t.el('fNovaPecas').value, /não chegou ao servidor/.test(t.el('msgNova').textContent)], ['6', true], 'a resposta chegou: o quadro como era o de antes');
+          respNova = (pq) => ({ ok: true, nova: 'CXM-000064', repetido: true, caixa: { codigo: 'CXM-000064', endereco: pq.corpo.codigo, pecas: 6 } });
+          t.clicar({ acao: 'cxnova-ok' }); await folga();
+          assert.deepStrictEqual([novas().length - n2, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, nome, 6], 'depois da resposta: o MESMO envio, como era');
+        }
+        /* (Codex no #1311, 2ª revisão) DOIS TOQUES ANTES da conferência começar: o 1º confere e o quadro volta a ser o de antes (6); o 2º, cuja
+           leitura da posição demorou, tinha lido os campos de agora (12) — não vai com o pedido de antes */
+        respPed = () => ({ ok: true, estado: 'nenhum' });
+        ls.setItem('cxm_pendentes', '[]'); await abreQuadro(); poe('cxdoistoq01', 6);
+        const n3 = novas().length; verAtrasa = { n: 1 };
+        t.clicar({ acao: 'cxnova-ok' }); t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga(); await folga();
+        assert.deepStrictEqual([t.el('fNovaPecas').value, vm.runInContext('pedidoNova', t.caixa)], ['6', 'cxdoistoq01'], 'o 1º toque conferiu: o quadro como era o de antes');
+        verAtrasa.solta(); await folga(); await folga();
+        assert.deepStrictEqual([novas().length - n3, /o quadro mudou enquanto este toque esperava/.test(t.el('msgNova').textContent)], [0, true],
+          'o 2º toque, com os campos de antes da conferência, não vai (12 peças com o pedido das 6) — ' + t.el('msgNova').textContent);
+        verAtrasa = null; respNova = (pq) => ({ ok: true, nova: 'CXM-000065', repetido: true, caixa: { codigo: 'CXM-000065', endereco: pq.corpo.codigo, pecas: 6 } });
+        t.clicar({ acao: 'cxnova-ok' }); await folga();
+        assert.deepStrictEqual([novas().length - n3, novas().slice(-1)[0].pedido, novas().slice(-1)[0].conteudo.pecas], [1, 'cxdoistoq01', 6], 'o Cadastrar de novo: o MESMO envio, como era');
+        respPed = null; }
+    }
     /* (Codex, revisão de 11/12) a tela que ABRE confere os envios guardados neste aparelho e diz o que foi feito */
     { const modTela = /const MOD = '([^']*)'/.exec(BLOCOS.find((x) => x.includes("const MOD = '")))[1];
       /* (Codex #1244) o desta tela (o `mod` dela) é conferido; o da outra tela do mesmo endereço, não (nem consultado) */
