@@ -1,0 +1,105 @@
+{
+ "origem": "14/12 — revisão do Codex de 14/12, R01 (P1): a guarda que o servidor gravou e cuja resposta se perdeu, com o armazenamento do celular cheio — a repetição ganhava outro envio e a NF fechava com 2 + 1 boas quando só havia 2",
+ "_nota": "lib/galpao-entradas (o guardado nasce sem_recibo; darRecibo; a lista com os sem recibo), lib/checkout/rotas-galpao-entradas (/guardar-recibo; a lista passa a cada pessoa só os dela, com a marca da área de defeito) e lib/checkout/painel/guardar.html (pendServidor / pendDe; o recibo depois da resposta; os recebidos nesta tela)",
+ "testes": [
+  "scripts/teste-galpao-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o guardado nasce com o recibo (a tela não volta nele)",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": ", envio, sem_recibo: true });",
+   "para": ", envio });"
+  },
+  {
+   "nome": "g2 o recibo não tira a marca",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    delete x.sem_recibo;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "g3 o recibo não grava",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    try { gravarGuardados(g); } catch (e) { return { ok: false, erro: 'não consegui gravar o recibo' }; }\n",
+   "para": "\n"
+  },
+  {
+   "nome": "g4 o recibo aceita envio fora do formato",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (typeof envio !== 'string' || !ENVIO_RE.test(envio)) return { ok: false, erro: 'envio inválido' };\n    let g;\n",
+   "para": "if (false) return { ok: false, erro: 'envio inválido' };\n    let g;\n"
+  },
+  {
+   "nome": "g5 a lista não traz os sem recibo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "sem_recibo: l.filter((x) => x && x.sem_recibo === true)",
+   "para": "sem_recibo: l.filter((x) => false)"
+  },
+  {
+   "nome": "g6 a rota passa os sem recibo de todo mundo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ".filter((x) => x && String(x.quem || '').trim().toLowerCase() === quem.trim().toLowerCase())",
+   "para": ".filter((x) => x)"
+  },
+  {
+   "nome": "g7 a rota compara o nome com maiúscula",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "=== quem.trim().toLowerCase())",
+   "para": "=== quem.trim())"
+  },
+  {
+   "nome": "g8 o sem recibo da área de defeito sem a marca",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "Object.assign({ envio: x.envio, endereco: x.endereco, qtd: x.qtd }, noDefeito(x.endereco) ? { defeito: true } : {}))",
+   "para": "Object.assign({ envio: x.envio, endereco: x.endereco, qtd: x.qtd }, {}))"
+  },
+  {
+   "nome": "g9 a rota do recibo some",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " || p === prefixo + '/guardar-recibo')) {",
+   "para": ")) {"
+  },
+  {
+   "nome": "g10 a tela não volta na tentativa do servidor",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const pendDe = (k) => lerPend(k) || pendServidor(k);",
+   "para": "const pendDe = (k) => lerPend(k);"
+  },
+  {
+   "nome": "g11 a tela não manda o recibo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    darRecibo(g0.nota, g0.i, g0.envio);   /*",
+   "para": "    /*"
+  },
+  {
+   "nome": "g12 a resposta recebida nesta tela volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "it.sem_recibo.find((y) => y && !recebidos.has(y.envio))",
+   "para": "it.sem_recibo.find((y) => y)"
+  },
+  {
+   "nome": "g13 o recibo não marca o recebido",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  recebidos.add(envio);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "g14 a tentativa do servidor sem a marca de defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Object.assign({ envio: x.envio, pos: x.endereco, qtd: x.qtd }, x.defeito === true ? { defeito: true } : {})",
+   "para": "Object.assign({ envio: x.envio, pos: x.endereco, qtd: x.qtd }, {})"
+  },
+  {
+   "nome": "g15 a tentativa do servidor fora do formato vale",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.endereco === 'string' && x.endereco && Number.isInteger(x.qtd) && x.qtd > 0",
+   "para": "return x"
+  },
+  {
+   "nome": "g16 a tela manda o recibo do envio errado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "body: JSON.stringify({ nota, item: i, envio }) })",
+   "para": "body: JSON.stringify({ nota, item: i, envio: 'gua-errado-1' }) })"
+  }
+ ]
+}

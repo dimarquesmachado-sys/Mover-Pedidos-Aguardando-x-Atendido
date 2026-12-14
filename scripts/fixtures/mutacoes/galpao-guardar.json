@@ -547,8 +547,8 @@
   {
    "nome": "t3 a resposta não solta a tentativa",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    gravarPend(kp, null, g0.envio);\n    som(true);",
-   "para": "    som(true);"
+   "de": "    gravarPend(kp, null, g0.envio);\n    darRecibo(",
+   "para": "    darRecibo("
   },
   {
    "nome": "t4 o sem resposta solta a tentativa",
@@ -661,8 +661,8 @@
   {
    "nome": "t17 o código fora do formato volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && ",
-   "para": "return x && "
+   "de": "return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string'",
+   "para": "return x && typeof x.pos === 'string'"
   },
   {
    "nome": "t18 a posição vazia volta",
