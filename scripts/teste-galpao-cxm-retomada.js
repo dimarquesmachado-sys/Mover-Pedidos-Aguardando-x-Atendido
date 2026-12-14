@@ -203,6 +203,22 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     respostas[p0] = { ok: true, estado: 'feito', nova: 'CXM-000009', novas: ['CXM-000009'] };
     P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
     assert.ok(visto.pedido !== p0 && /^cx/.test(visto.pedido) && /foi gravado: CXM-000009/.test(visto.texto) && /OUTRA caixa igual/.test(visto.texto) && P.lista().length === 0, 'feito: diz qual, e libera um envio NOVO (outra caixa igual de propósito)');
+    /* 14/12 (revisão do Codex de 14/12, R05) NA HORA DE ENVIAR: `outro` lê o aparelho de novo — o envio guardado deste produto que não
+       é o do quadro (o de outra aba; o que a abertura não leu) aparece; o do próprio quadro, outro produto ou outra tela, não */
+    { P.antes({ pedido: 'cxabaA00001', chave: ch, rotulo: 'G1 (aba A)', campos: { pecas: 12 } });
+      const ox = P.outro('cxabaB00001', ch);
+      assert.deepStrictEqual([ox && ox.pedido, P.outro('cxabaA00001', ch), P.outro('cxabaB00001', P.chave('G9', 'good')), P.outro('cxabaB00001', P.chave('g1', ''))], ['cxabaA00001', null, null, null],
+        'o de outra aba aparece; o do próprio quadro, o de outro produto e o de outra dona, não');
+      global.MOD = '/outra-tela'; assert.strictEqual(P.outro('cxabaB00001', ch), null, 'o de outra tela (o mesmo endereço) não'); delete global.MOD;
+      /* a TELA RECARREGADA (a memória dela vazia) que abre o quadro sem ler o aparelho (a leitura falhou só naquela hora): um envio
+         novo — e na hora de enviar o de antes aparece */
+      delete require.cache[require.resolve('../lib/checkout/painel/cadastro-pendente-galpao')];
+      const P2 = require('../lib/checkout/painel/cadastro-pendente-galpao');
+      const gi = global.localStorage.getItem; global.localStorage.getItem = () => { throw new Error('ilegível'); };
+      const pIleg = P2.abrir(ch, () => { throw new Error('não leu: não consulta'); });
+      global.localStorage.getItem = gi;
+      assert.deepStrictEqual([pIleg !== 'cxabaA00001', (P2.outro(pIleg, ch) || {}).pedido], [true, 'cxabaA00001'], 'abriu sem ler: na hora de enviar, o de antes aparece');
+      P.fim('cxabaA00001'); }
     /* (Codex #1244) nenhum: o MESMO — a consulta pode chegar antes do envio (ele ainda subindo); um envio que nunca chegou, mandado de
        novo, cria uma caixa só */
     P.antes({ pedido: 'cxnenhum0001', chave: ch, rotulo: 'G1 em A-01-01-01', campos: { pecas: 6 } }); respostas.cxnenhum0001 = { ok: true, estado: 'nenhum' };

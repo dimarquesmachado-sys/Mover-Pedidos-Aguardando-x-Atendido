@@ -159,8 +159,8 @@
   {
    "nome": "h5 abrir o quadro com um envio novo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "pedidoNova = Pendente.abrir(chA,",
-   "para": "pedidoNova = 'cx' + Date.now().toString(36) + 'zzzzzzzz' || Pendente.abrir(chA,"
+   "de": "pedidoNova = Pendente.abrir(ch, (r) =>",
+   "para": "pedidoNova = 'cx' + Date.now().toString(36) + 'zzzzzzzz' || Pendente.abrir(ch, (r) =>"
   },
   {
    "nome": "e1 o Etiquetar sem resposta volta a dizer nada",
@@ -315,8 +315,8 @@
   {
    "nome": "h10 (#1247) o quadro aberto em outra posição põe as de lá nos campos das daqui",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Pendente.preencher(r.campos, cod)",
-   "para": "Pendente.preencher(r.campos)"
+   "de": "conferirNova(chaveNova, cod);",
+   "para": "conferirNova(chaveNova);"
   },
   {
    "nome": "k1 (#1247) a chave antiga não vira a nova",
@@ -369,8 +369,8 @@
   {
    "nome": "h11 (acerto #1247) a resposta da conferência vale pela chave do produto (a de outra abertura mexe no quadro)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "if (formNova !== fA || !$('msgNova')) return;",
-   "para": "if (chaveNova !== chA || !$('msgNova')) return;"
+   "de": "if (formNova !== f) return; conferindoNova = 0;",
+   "para": "if (chaveNova !== ch) return; conferindoNova = 0;"
   },
   {
    "nome": "h12 (13/12) a tela manda mesmo sem conseguir guardar o envio",

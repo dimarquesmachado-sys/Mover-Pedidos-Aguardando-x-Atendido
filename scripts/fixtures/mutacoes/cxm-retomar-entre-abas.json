@@ -1,0 +1,82 @@
+{
+ "origem": "14/12 — revisão do Codex de 14/12, R05 (P1): CXM-000001 de 12 gravada, resposta perdida, o armazenamento ilegível só na abertura da tela — a tela criava CXM-000002 (saldo 24); também com duas abas abertas antes do 1º envio",
+ "_nota": "lib/checkout/painel/cadastro-pendente-galpao.js (outro: o envio guardado deste produto que não é o do quadro, lido na hora) e lib/checkout/painel/localizacao.html (cadastrarCaixaNova › vai: confere ele antes de mandar e espera o Cadastrar de novo)",
+ "testes": [
+  "scripts/teste-galpao-cxm-retomada.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 a tela não lê o aparelho de novo na hora de enviar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (Pendente.outro(pid, chv)) { msg('msgNova',",
+   "para": "    if (false) { msg('msgNova',"
+  },
+  {
+   "nome": "x2 o outro não acha nada",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "function outro(pid, ch) { var x = deChave(ch); return x && x.pedido !== pid ? x : null; }",
+   "para": "function outro(pid, ch) { return null; }"
+  },
+  {
+   "nome": "x3 o outro devolve o do próprio quadro (o retomado nunca vai)",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return x && x.pedido !== pid ? x : null; }",
+   "para": "return x ? x : null; }"
+  },
+  {
+   "nome": "x4 a conferência não troca o envio do quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    pedidoNova = r.pedido; msg('msgNova', r.texto, r.tipo); if (r.campos)",
+   "para": "    msg('msgNova', r.texto, r.tipo); if (r.campos)"
+  },
+  {
+   "nome": "x5 a conferência não põe o quadro como era",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (r.campos) Pendente.preencher(r.campos, aqui); });   /* (Codex #1247: o quadro como era) */",
+   "para": "});   /* (Codex #1247: o quadro como era) */"
+  },
+  {
+   "nome": "x6 a conferência manda em seguida (sem esperar o Cadastrar de novo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "conferirNova(chv, aqui); return; }\n",
+   "para": "conferirNova(chv, aqui); }\n"
+  },
+  {
+   "nome": "x7 o outro olha o envio de outra tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "  function outro(pid, ch) { var x = deChave(ch);",
+   "para": "  function outro(pid, ch) { var x = todos().filter(function (y) { return y.chave === ch; }).pop();"
+  },
+  {
+   "nome": "x8 o Cadastrar não espera a conferência (14/12, Codex no #1311)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "function esperaConferir(){ if (!conferindoNova) return false;",
+   "para": "function esperaConferir(){ if (true) return false;"
+  },
+  {
+   "nome": "x9 a conferência não marca que está conferindo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const f = ++formNova; conferindoNova = f;",
+   "para": "const f = ++formNova; conferindoNova = 0;"
+  },
+  {
+   "nome": "x10 a resposta da conferência não libera o Cadastrar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (formNova !== f) return; conferindoNova = 0;",
+   "para": "if (formNova !== f) return;"
+  },
+  {
+   "nome": "x11 sem nada guardado, o Cadastrar fica esperando",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!Pendente.doPedido(pedidoNova) && conferindoNova === f) conferindoNova = 0;",
+   "para": "if (false) conferindoNova = 0;"
+  },
+  {
+   "nome": "x12 o toque de antes da conferência vai com os campos velhos (Codex no #1311, 2ª revisão)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (formNova !== quadro) { if ($('msgNova'))",
+   "para": "    if (false) { if ($('msgNova'))"
+  }
+ ]
+}
