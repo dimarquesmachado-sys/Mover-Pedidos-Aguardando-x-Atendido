@@ -116,7 +116,7 @@
     {
       "nome": "g19 a rodada revista sem expansão segura a reserva antiga",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (expDia === 0 && x.rodada && livro.reservas.some(",
+      "de": "if (!itens.length && x.rodada && livro.reservas.some(",
       "para": "if (false && livro.reservas.some("
     },
     {
@@ -172,6 +172,12 @@
       "arquivo": "lib/ads-gaiola.js",
       "de": " && (i.hoje_c == null || inteiro(i.hoje_c))",
       "para": " && (i.hoje_c == null || true)"
+    },
+    {
+      "nome": "g28 a limpeza volta a olhar só a exposição de hoje e a falha dela não barra (o código de antes)",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (!itens.length && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n        barrar('a reserva antiga da rodada não saiu do livro — nada expande', 'GAIOLA_NAO_SEI');\n",
+      "para": "if (expDia === 0 && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n"
     }
   ]
 }

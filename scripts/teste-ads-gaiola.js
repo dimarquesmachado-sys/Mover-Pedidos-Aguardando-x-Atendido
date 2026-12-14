@@ -258,6 +258,21 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const r = await G.conferir(base(pasta('beta-teto'), P, { limites: lim, consumo: cons, fora_do_piloto: fora }));
     assert.strictEqual(r.decisao, 'CONTER', 'R$ 50 de fora do Beta passa do teto de R$ 40 dele');
   }
+  /* 21. (Codex #1312) rodada revista cujo aumento o gasto de hoje cobre (R$ 0 hoje, R$ 100/dia depois): é expansão, grava
+     reserva nova; se a gravação falhar, nada expande */
+  {
+    const dir = pasta('revista-coberta');
+    const a = await G.conferir(base(dir, [prop('V1', { orcamento_atual: 0, ads_dia: 20, acao: 'AUMENTAR' })], { rodada: 'R1' }));
+    assert.strictEqual(a.decisao, 'ACEITA');
+    const V = [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 100 })];
+    const orig = fs.promises.rename;
+    fs.promises.rename = async function (de) { if (String(de).startsWith(dir)) { const e = new Error('só leitura'); e.code = 'EROFS'; throw e; } return orig.apply(fs.promises, arguments); };
+    let r;
+    try { r = await G.conferir(base(dir, V, { rodada: 'R1', consumo: CONS(100, 100) })); } finally { fs.promises.rename = orig; }
+    assert.deepStrictEqual([r.decisao, por(r).V1, r.reserva], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:0', null]);
+    const ok = await G.conferir(base(dir, V, { rodada: 'R1', consumo: CONS(100, 100) }));
+    assert.deepStrictEqual([ok.decisao, ok.reserva], ['ACEITA', { id: 'R1', dia: 0, mes: 1700 }], 'R$ 0 hoje + R$ 100 × 17 dias');
+  }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
   assert.strictEqual((await G.conferir({ plano: { propostas: [] } })).decisao, 'RECUSADA');
