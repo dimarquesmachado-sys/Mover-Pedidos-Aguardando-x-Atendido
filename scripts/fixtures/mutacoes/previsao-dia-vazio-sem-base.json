@@ -1,0 +1,119 @@
+{
+ "origem": "14/12 — revisão do Codex de 14/12, R16 (um dia inteiro sem venda desaparece na fronteira do teto) e R17 (crescimento sobre zero vira +100%)",
+ "_nota": "lib/checkout/historico.js (a base da previsão truncada e a tendência), lib/checkout/fabrica-rotas-painel.js (a tendência do plano de compra) e as telas: lib/checkout/painel-previsao-vendas.js (tela e planilha) e lib/checkout/painel-plano-compra.js",
+ "testes": [
+  "scripts/teste-previsao-janela.js",
+  "scripts/teste-painel-previsao-vendas.js",
+  "scripts/teste-plano-compra-periodo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 o início provado pela linha de fora é ignorado (volta o último dia com venda)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const deUsado = !truncado ? dePV : inicioProvado || (",
+   "para": "const deUsado = !truncado ? dePV : null || ("
+  },
+  {
+   "nome": "v2 o dia da linha de fora entra na base",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "? diasAntes(diaExcluido, -1) : null;",
+   "para": "? diaExcluido : null;"
+  },
+  {
+   "nome": "v3 o início pode ficar antes do período pedido",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "(seguinteAoExcluido > dePV ? seguinteAoExcluido : dePV)",
+   "para": "seguinteAoExcluido"
+  },
+  {
+   "nome": "v4 a linha de fora sem data vira início",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const seguinteAoExcluido = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(diaExcluido || '')) ?",
+   "para": "const seguinteAoExcluido = true ?"
+  },
+  {
+   "nome": "v5 a base truncada perde uma data",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const baseUsada = truncado ? diasEntre(deUsado, atePV) + 1 : baseDias;",
+   "para": "const baseUsada = truncado ? diasEntre(deUsado, atePV) : baseDias;"
+  },
+  {
+   "nome": "v6 a linha de fora não é guardada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "else { diaExcluido = String(mais[0].data_venda || '').slice(0, 10);",
+   "para": "else { String(mais[0].data_venda || '').slice(0, 10);"
+  },
+  {
+   "nome": "s1 crescimento sobre zero volta a ser +100% (previsão)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const semBaseAnterior = temAnteriores && !(o.un3060 > 0) && o.un30 > 0;",
+   "para": "const semBaseAnterior = false;"
+  },
+  {
+   "nome": "s2 zero contra zero vira \"sem base anterior\"",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const semBaseAnterior = temAnteriores && !(o.un3060 > 0) && o.un30 > 0;",
+   "para": "const semBaseAnterior = temAnteriores && !(o.un3060 > 0);"
+  },
+  {
+   "nome": "s3 base de 30 vira \"sem base anterior\"",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const semBaseAnterior = temAnteriores && !(o.un3060 > 0) && o.un30 > 0;",
+   "para": "const semBaseAnterior = !(o.un3060 > 0) && o.un30 > 0;"
+  },
+  {
+   "nome": "s4 sem base anterior ainda leva porcentagem",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const tend = !temAnteriores || semBaseAnterior ? null :",
+   "para": "const tend = !temAnteriores ? null : semBaseAnterior ? 1 :"
+  },
+  {
+   "nome": "s5 o campo não sai na resposta da previsão",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "tendencia: tend == null ? null : Math.round(tend * 100), sem_base_anterior: semBaseAnterior,",
+   "para": "tendencia: tend == null ? null : Math.round(tend * 100),"
+  },
+  {
+   "nome": "s6 crescimento sobre zero volta a ser +100% (plano de compra)",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const semBaseAnterior = temAnteriores && !(x.un3060 > 0) && x.un30 > 0;",
+   "para": "const semBaseAnterior = false;"
+  },
+  {
+   "nome": "s7 o plano volta a ter tendência com menos de 60 dias",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const temAnteriores = !!per.mistura && per.dias >= 60;",
+   "para": "const temAnteriores = !!per.mistura;"
+  },
+  {
+   "nome": "s8 a tela da previsão não lê o campo",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "tendencia(it.tendencia, it.sem_base_anterior === true)",
+   "para": "tendencia(it.tendencia, false)"
+  },
+  {
+   "nome": "s9 a tela da previsão mostra seta em vez de \"sem base anterior\"",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "if (semBase) return '<span",
+   "para": "if (false) return '<span"
+  },
+  {
+   "nome": "s10 a planilha da previsão perde o \"sem base anterior\"",
+   "arquivo": "lib/checkout/painel-previsao-vendas.js",
+   "de": "x.sem_base_anterior === true ? 'sem base anterior' : x.tendencia,",
+   "para": "x.tendencia,"
+  },
+  {
+   "nome": "s11 a tela do plano não mostra \"sem base anterior\"",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.sem_base_anterior === true ? '<div",
+   "para": "(false ? '<div"
+  },
+  {
+   "nome": "s12 o plano marca sem base fora da mistura",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const semBaseAnterior = temAnteriores && !(x.un3060 > 0) && x.un30 > 0;",
+   "para": "const semBaseAnterior = !!(x.un30 > 0) && !(x.un3060 > 0);"
+  }
+ ]
+}

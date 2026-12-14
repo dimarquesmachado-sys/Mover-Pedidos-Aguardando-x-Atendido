@@ -51,20 +51,20 @@
   {
    "nome": "j7 a base não encurta no teto",
    "arquivo": "lib/checkout/historico.js",
-   "de": "const baseUsada = truncado ? (doDia ? diasEntre(doDia.dia, atePV) + (ultimoDiaInteiro ? 1 : 0) : 0) : baseDias;",
+   "de": "const baseUsada = truncado ? diasEntre(deUsado, atePV) + 1 : baseDias;",
    "para": "const baseUsada = baseDias;"
   },
   {
    "nome": "j7b a base do teto na virada do dia sem o último dia",
    "arquivo": "lib/checkout/historico.js",
-   "de": "diasEntre(doDia.dia, atePV) + (ultimoDiaInteiro ? 1 : 0)",
-   "para": "diasEntre(doDia.dia, atePV)"
+   "de": "? diasAntes(diaExcluido, -1) : null;",
+   "para": "? diaExcluido : null;"
   },
   {
    "nome": "j8 o começo da base não encurta no teto",
    "arquivo": "lib/checkout/historico.js",
-   "de": "const deUsado = truncado ? (doDia ? (ultimoDiaInteiro ? doDia.dia : diasAntes(doDia.dia, -1)) : atePV) : dePV;",
-   "para": "const deUsado = dePV;"
+   "de": "const deUsado = !truncado ? dePV : inicioProvado || (",
+   "para": "const deUsado = dePV || ("
   },
   {
    "nome": "j8b o começo do teto na virada do dia sem o último dia",
@@ -81,8 +81,8 @@
   {
    "nome": "j21 a linha a mais não diz de que dia é",
    "arquivo": "lib/checkout/historico.js",
-   "de": "          else if (doDia && String(mais[0].data_venda || '').slice(0, 10) !== doDia.dia) ultimoDiaInteiro = true;\n",
-   "para": ""
+   "de": "if (doDia && diaExcluido !== doDia.dia) ultimoDiaInteiro = true; }",
+   "para": "}"
   },
   {
    "nome": "j22 a linha a mais de qualquer dia vira o fim",

@@ -218,8 +218,8 @@
   {
    "nome": "r8 tendência inventada fora da mistura",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "const tend = !per.mistura ? null : (",
-   "para": "const tend = (false) ? null : ("
+   "de": "const temAnteriores = !!per.mistura && per.dias >= 60;",
+   "para": "const temAnteriores = per.dias >= 60;"
   },
   {
    "nome": "r9 a última venda aparece em produto com saldo",

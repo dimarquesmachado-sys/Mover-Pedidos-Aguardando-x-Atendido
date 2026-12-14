@@ -134,8 +134,9 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         assert.deepStrictEqual([r0.code, r0.body.ok, r0.body.base, r0.body.de, r0.body.ate, r0.body.periodo, r0.body.horizonte_dias], [200, true, 180, dia(180), dia(0), { tipo: 'dias', dias: 180, mistura: true }, 274], empresa + ': ' + JSON.stringify(r0.body).slice(0, 300));
         assert.deepStrictEqual(noBanco(), ['gte.' + dia(180) + ' lte.' + dia(0)], empresa + ': uma leitura do período, e nenhuma busca de última venda (o período termina hoje)');
         assert.deepStrictEqual(r0.body.itens.map((i) => i.sku).sort(), ['A1', 'B2', 'C3', 'D4', 'E5']);
-        assert.deepStrictEqual([item(r0, 'A1').un, item(r0, 'A1').un30, item(r0, 'A1').md, item(r0, 'A1').tendencia, item(r0, 'A1').precisa, item(r0, 'A1').comprar, item(r0, 'A1').acaba_em], [210, 60, 1.375, 100, 377, 377, 0], empresa + ': 25% de 2/dia (último mês) + 75% de 210/180: ' + JSON.stringify(item(r0, 'A1')));
-        assert.deepStrictEqual([item(r0, 'B2').md, item(r0, 'B2').un30, item(r0, 'B2').un_30_60, item(r0, 'B2').tendencia, item(r0, 'D4').md], [0.5, 0, 90, -100, 0.056], empresa + ': sem venda no último mês, a média dos 180 dias');
+        /* 14/12 (R17): o A1 vendeu 60 no último mês e nada no anterior — "sem base anterior", não +100% (e o ritmo não muda) */
+        assert.deepStrictEqual([item(r0, 'A1').un, item(r0, 'A1').un30, item(r0, 'A1').un_30_60, item(r0, 'A1').md, item(r0, 'A1').tendencia, item(r0, 'A1').sem_base_anterior, item(r0, 'A1').precisa, item(r0, 'A1').comprar, item(r0, 'A1').acaba_em], [210, 60, 0, 1.375, null, true, 377, 377, 0], empresa + ': 25% de 2/dia (último mês) + 75% de 210/180: ' + JSON.stringify(item(r0, 'A1')));
+        assert.deepStrictEqual([item(r0, 'B2').md, item(r0, 'B2').un30, item(r0, 'B2').un_30_60, item(r0, 'B2').tendencia, item(r0, 'B2').sem_base_anterior, item(r0, 'D4').md], [0.5, 0, 90, -100, false, 0.056], empresa + ': sem venda no último mês, a média dos 180 dias');
         /* a última venda: só do ZERADO (saldo 0 ou negativo), e é a última com unidade vendida */
         assert.deepStrictEqual(['A1', 'B2', 'C3', 'D4', 'E5'].map((s) => item(r0, s).ultima_venda), [dia(10), null, null, dia(110), null], empresa + ': zerados A1 e D4 têm data; com saldo (B2, E5) e sem saldo conhecido (C3) ficam sem');
         assert.deepStrictEqual([item(r0, 'C3').sem_saldo, item(r0, 'C3').saldo, bling.length > 0], [true, null, true]);
@@ -167,6 +168,10 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         for (const b of [30, 60, 90]) { const rb = await pedir('&base=' + b); assert.deepStrictEqual([rb.body.base, rb.body.de, noBanco(), rb.body.periodo], [b, dia(b), ['gte.' + dia(b) + ' lte.' + dia(0)], { tipo: 'dias', dias: b, mistura: true }], empresa + ': base ' + b); }
         const r30 = await pedir('&base=30');
         assert.deepStrictEqual([r30.body.itens.map((i) => i.sku).sort(), item(r30, 'A1').un, item(r30, 'A1').md, item(r30, 'A1').ultima_venda], [['A1', 'C3'], 60, 2, dia(10)], empresa + ': só o que vendeu nos 30 dias; o ritmo é o do mês');
+        /* 14/12 (R17): com 30 dias o mês anterior não está no período — sem tendência e sem "sem base anterior" (antes: ▲ 100%) */
+        assert.deepStrictEqual([item(r30, 'A1').tendencia, item(r30, 'A1').sem_base_anterior], [null, false], empresa + ': base de 30 com tendência → ' + JSON.stringify(item(r30, 'A1')));
+        const r60 = await pedir('&base=60');
+        assert.deepStrictEqual([item(r60, 'A1').un30, item(r60, 'A1').un_30_60, item(r60, 'A1').tendencia, item(r60, 'A1').sem_base_anterior], [60, 0, null, true], empresa + ': base de 60, 60 contra 0 → ' + JSON.stringify(item(r60, 'A1')));
         const hojeSP = PP.diaSP(Date.now()), ra = await pedir('&periodo=ano');
         assert.deepStrictEqual([ra.code, ra.body.de, ra.body.ate, ra.body.periodo.tipo, ra.body.base, noBanco()[0]], [200, hojeSP.slice(0, 4) + '-01-01', hojeSP, 'ano', ra.body.periodo.dias, 'gte.' + hojeSP.slice(0, 4) + '-01-01 lte.' + hojeSP], empresa + ': o ano');
 
@@ -177,6 +182,9 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         assert.deepStrictEqual([item(rp, 'A1').un, item(rp, 'A1').md, item(rp, 'A1').un30, item(rp, 'A1').un_30_60, item(rp, 'A1').tendencia, item(rp, 'E5').md], [150, 4.839, null, null, null, 1], empresa + ': 150 em 31 dias, sem o peso do último mês: ' + JSON.stringify(item(rp, 'A1')));
         assert.deepStrictEqual(noBanco().slice(0, 1).concat(noBanco().slice(1).sort()), ['gte.' + dia(120) + ' lte.' + dia(90), 'ultima A1', 'ultima D4'], empresa + ': pergunta a última venda só dos zerados (o E5 tem saldo)');
         assert.deepStrictEqual([item(rp, 'A1').ultima_venda, item(rp, 'D4').ultima_venda, item(rp, 'E5').ultima_venda], [dia(10), null, null], empresa + ': a última venda é a de DEPOIS do período (não a última dentro dele); a que o banco não respondeu fica sem data');
+        /* 14/12 (R17): o período passado de 60 dias ou mais também não tem tendência (não termina hoje: os "últimos 30" não são dele) */
+        const rp60 = await pedir('&de=' + dia(160) + '&ate=' + dia(90));
+        assert.deepStrictEqual([rp60.body.periodo.mistura, item(rp60, 'A1').tendencia, item(rp60, 'A1').sem_base_anterior], [false, null, false], empresa + ': período passado de 71 dias com tendência → ' + JSON.stringify(item(rp60, 'A1')));
         /* período que pega os últimos dias mas termina ONTEM: continua média pura — o "último mês" não entra na conta */
         const ro = await pedir('&de=' + PP.diaSP(Date.now() - 40 * DIA) + '&ate=' + PP.diaSP(Date.now() - DIA));
         assert.deepStrictEqual([ro.body.periodo, item(ro, 'A1').un, item(ro, 'A1').md, item(ro, 'A1').un30], [{ tipo: 'datas', dias: 40, mistura: false }, 60, 1.5, null], empresa + ': 60 un. em 40 dias = 1,5/dia, sem puxar pro ritmo do mês: ' + JSON.stringify(item(ro, 'A1')));
@@ -307,6 +315,15 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
     /* resposta de período de dias (sem o campo novo, ou com mistura): o texto não fala em média pura */
     const c4 = await cena({ ok: true, lead: 4, cob: 5, horizonte_dias: 274, de: '2026-05-24', ate: '2026-11-20', periodo: { tipo: 'dias', dias: 180, mistura: true }, skus: 1, totais: {}, itens: ITENS.slice(1) }); c4.els.pcCalc.click(); await fim();
     assert.ok(/ritmo medido em 24\/05\/2026 → 20\/11\/2026 \(180 dias\)/.test(c4.els.pcHor.innerHTML) && !/média pura/.test(c4.els.pcHor.innerHTML), c4.els.pcHor.innerHTML);
+    /* 14/12 (R17): "sem base anterior" no lugar do "▲ 100%"; com base, a seta e a porcentagem de sempre */
+    {
+      const IT5 = [Object.assign({}, ITENS[0], { sku: 'S1', un30: 5, un_30_60: 0, tendencia: null, sem_base_anterior: true }),
+        Object.assign({}, ITENS[1], { sku: 'S2', un30: 9, un_30_60: 6, tendencia: 50, sem_base_anterior: false })];
+      const c5 = await cena({ ok: true, lead: 4, cob: 5, horizonte_dias: 274, de: '2026-05-24', ate: '2026-11-20', periodo: { tipo: 'dias', dias: 180, mistura: true }, skus: 2, totais: {}, itens: IT5 }); c5.els.pcCalc.click(); await fim();
+      const t5 = c5.els.pcTab.innerHTML, l5 = (sku) => t5.slice(t5.indexOf('>' + sku + '</td>'), t5.indexOf('</tr>', t5.indexOf('>' + sku + '</td>')));
+      assert.ok(/>sem base anterior<\/div>/.test(l5('S1')) && !/%/.test(l5('S1')), 'crescimento sobre zero: "sem base anterior", sem porcentagem → ' + l5('S1'));
+      assert.ok(/▲ 50%<\/div>/.test(l5('S2')) && !/sem base/.test(l5('S2')), 'com base anterior, a seta e a porcentagem → ' + l5('S2'));
+    }
 
     /* 23/11 — o ritmo com estoque na tela: o seletor manda o parâmetro, a coluna mostra o valor e em quantos dias */
     {

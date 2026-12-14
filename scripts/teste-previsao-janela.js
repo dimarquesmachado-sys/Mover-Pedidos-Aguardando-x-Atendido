@@ -59,6 +59,17 @@ const linha = (n, sku, q) => ({ sku, descricao: 'Produto ' + sku, quantidade: q,
     assert.deepStrictEqual([a.un, a.un30, a.un_30_60, a.tendencia, a.media_dia], [63, 3, 12, -75, 0.7], pasta + ': as janelas da tendência → ' + JSON.stringify(a));
     assert.strictEqual(r.de, dia(89), pasta + ': a base de 90 não começa 89 dias antes de hoje');
 
+    /* 2b) 14/12 (revisão do Codex de 14/12, R17) cinco vendas contra zero: "sem base anterior", não +100%; sem venda nas duas
+           janelas (vendeu antes dos 60 dias), 0% como antes; com base, a conta de sempre e o campo falso */
+    base = [linha(3, 'N', 5), linha(10, 'B', 4), linha(40, 'B', 2), linha(75, 'Z', 2)];
+    r = await chama('base=90');
+    const t17 = (sku) => { const x = r.produtos.find((p) => p.sku === sku); return [x.un30, x.un_30_60, x.tendencia, x.sem_base_anterior]; };
+    assert.deepStrictEqual([t17('N'), t17('B'), t17('Z')], [[5, 0, null, true], [4, 2, 100, false], [0, 0, 0, false]], pasta + ': crescimento sobre zero → ' + JSON.stringify(r.produtos));
+    assert.deepStrictEqual(['p7', 'p30', 'p365'].map((k) => r.produtos.find((p) => p.sku === 'N')[k]), [1, 4, 28], pasta + ': a projeção do N mudou (o R17 é só a exibição): ' + JSON.stringify(r.produtos.find((p) => p.sku === 'N')));
+    /* base de 30: nenhum dos dois — sem tendência e sem o aviso (não há os 30 anteriores pra comparar) */
+    r = await chama('base=30');
+    assert.deepStrictEqual(t17('N'), [5, null, null, false], pasta + ': base de 30 não é "sem base anterior"');
+
     /* 3) base de 30: os 30 anteriores não estão na base — sem tendência (antes: +100% pra todo produto, e ia pra planilha) */
     base = [linha(0, 'A', 3), linha(10, 'B', 1)];
     r = await chama('base=30');
@@ -100,6 +111,26 @@ const linha = (n, sku, q) => ({ sku, descricao: 'Produto ' + sku, quantidade: q,
     for (let n = 0; n < 30; n++) for (let i = 0; i < 4000; i++) base.push(linha(n, 'X' + (i % 3), 1));
     r = await chama('base=30');
     assert.deepStrictEqual([r.ok, r.truncado, r.base_dias, r.de, r.linhas, urls.length], [true, false, 30, dia(29), 120000, 121], pasta + ': o período com exatamente o teto de itens foi tratado como cortado → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })));
+
+    /* 5c) 14/12 (revisão do Codex de 14/12, R16) O DIA VAZIO NA FRONTEIRA DO TETO: 120.000 linhas de uma unidade nos 59 dias mais
+           novos, o 60º SEM venda e a próxima linha no 61º. A linha a mais (a 1ª excluída) prova todas as datas depois dela — a vazia
+           também: a base tem 60 datas, 2.000 por dia (antes: 59 datas, 2.033,9 por dia — outra projeção com as mesmas vendas) */
+    base = Array.from({ length: 120000 }, (_, i) => linha(Math.floor(i * 59 / 120000), 'W', 1)).concat([linha(60, 'W', 1)]);
+    r = await chama('base=90');
+    assert.deepStrictEqual([r.ok, r.truncado, r.base_dias, r.de, r.linhas, r.produtos[0].media_dia], [true, true, 60, dia(59), 120000, 2000],
+      pasta + ': o dia vazio na fronteira do teto sumiu da base → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })));
+    /* e com 29 datas de venda mais a vazia: 30 datas provadas — a previsão sai (antes era recusada: "menos de 30") */
+    base = Array.from({ length: 120000 }, (_, i) => linha(Math.floor(i * 29 / 120000), 'Y', 1)).concat([linha(30, 'Y', 1)]);
+    r = await chama('base=60');
+    assert.deepStrictEqual([r.ok, r.truncado, r.base_dias, r.de], [true, true, 30, dia(29)], pasta + ': 29 datas com venda + a vazia não deram 30 → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })).slice(0, 300));
+    /* a 1ª linha de fora sem data: não prova nada — a base é a dos dias lidos inteiros, como antes (e não quebra a rota) */
+    base = Array.from({ length: 120000 }, (_, i) => linha(Math.floor(i * 59 / 120000), 'X', 1)).concat([Object.assign(linha(75, 'X', 1), { data_venda: null })]);
+    r = await chama('base=90');
+    assert.deepStrictEqual([r.ok, r.base_dias, r.de], [true, 59, dia(58)], pasta + ': a linha de fora sem data → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })).slice(0, 300));
+    /* e a 1ª linha de fora é de ANTES do período pedido: todas as datas dele estão provadas — a base é a pedida, nunca maior */
+    base = Array.from({ length: 120000 }, (_, i) => linha(Math.floor(i * 59 / 120000), 'X', 1)).concat([linha(75, 'X', 1)]);
+    r = await chama('base=60');
+    assert.deepStrictEqual([r.ok, r.base_dias, r.de, r.produtos[0].media_dia], [true, 60, dia(59), 2000], pasta + ': a linha de fora antes do período → ' + JSON.stringify(Object.assign({}, r, { produtos: undefined })).slice(0, 300));
 
     /* 6) o teto antes de 30 dias inteiros: não se sabe — ok:false, sem número e sem cache */
     base = [];
