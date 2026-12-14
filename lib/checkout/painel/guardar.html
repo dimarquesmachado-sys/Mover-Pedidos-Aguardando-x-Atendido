@@ -311,6 +311,25 @@ function gravarPend(k, x, soEste){
   if (x) pendMem[k] = x; else delete pendMem[k];
   if (!semArmazem) { try { if (x) localStorage.setItem(chaveP(k), JSON.stringify(x)); else localStorage.removeItem(chaveP(k)); } catch (e) { semArmazem = true; } }
 }
+/* 14/12 (revisão do Codex de 14/12, R01: "com o armazenamento do celular cheio, a repetição ganha outro identificador e a NF fecha
+   com 2 + 1 boas quando só havia 2") — A TENTATIVA QUE O SERVIDOR GUARDOU. Sem o navegador (cheio, recarregada a tela, outro
+   celular) a tentativa acima se perdia. O servidor também guarda: o guardado sem recibo (o ✓ que ele registrou e cuja resposta a
+   tela não disse que recebeu) vem na lista, em cada item, só os de quem está guardando (`sem_recibo` — rotas-galpao-entradas). A
+   tela volta nele como na tentativa do navegador (o mesmo envio: "já tinha ido"); recebida a resposta, manda o recibo
+   (/guardar-recibo) — e os recebidos nesta tela não voltam enquanto o recibo não chega na lista */
+const recebidos = new Set();
+function pendServidor(k){
+  const [nota, i] = String(k).split('|'), n = ultima && ultima.notas.find((x) => x.id === nota), it = n && n.itens[Number(i)];
+  const x = it && Array.isArray(it.sem_recibo) ? it.sem_recibo.find((y) => y && !recebidos.has(y.envio)) : null;
+  return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.endereco === 'string' && x.endereco && Number.isInteger(x.qtd) && x.qtd > 0
+    ? Object.assign({ envio: x.envio, pos: x.endereco, qtd: x.qtd }, x.defeito === true ? { defeito: true } : {}) : null;
+}
+const pendDe = (k) => lerPend(k) || pendServidor(k);
+function darRecibo(nota, i, envio){
+  recebidos.add(envio);
+  try { fetch(MOD + '/guardar-recibo', { method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nota, item: i, envio }) }).catch(() => {}); }
+  catch (e) { /* (sem o recibo, a tentativa volta na próxima abertura — e o mesmo envio responde "já tinha ido") */ }
+}
 const avisoPend = (x) => '⚠️ ' + num(x.qtd) + ' em ' + x.pos + ' ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)';
 function abrirGuardar(id, i){
   if (ocupado || gu) return;
@@ -329,7 +348,7 @@ function abrirGuardar(id, i){
 }
 function mostrarGuardar(){
   if (!gu) return;
-  const pd = lerPend(kPend(gu.nota, gu.i));
+  const pd = pendDe(kPend(gu.nota, gu.i));
   /* (Codex #1185) A TENTATIVA SEM RESPOSTA deste produto que não é a do quadro (a de quando ele abre, a de outra aba, a que chegou
      com o quadro já aberto): o quadro passa a ser ela — a posição, a quantidade e o código — antes de travar a quantidade */
   if (pd && (gu.envio !== pd.envio || gu.pos !== pd.pos || gu.passo !== 'qtd')) {
@@ -398,7 +417,7 @@ function guDefeito(sim){
 /* 2) quantas peças foram pra lá. `tirarPessoa`: só o botão da pergunta manda tirar quem está contando na posição */
 async function guEnviar(tirarPessoa){
   if (!gu || gu.passo !== 'qtd' || ocupado) return;
-  const v = String($('fGuQtd').value || '').trim(), kp = kPend(gu.nota, gu.i), pd = lerPend(kp);
+  const v = String($('fGuQtd').value || '').trim(), kp = kPend(gu.nota, gu.i), pd = pendDe(kp);
   /* (Codex #1185) a tentativa sem resposta deste produto que não é a do quadro, ou outra quantidade: o quadro passa a ser ela
      (mostrarGuardar) e espera o ✓ de novo — nada vai agora */
   if (pd && (pd.envio !== gu.envio || pd.pos !== gu.pos || String(pd.qtd) !== v)) { gu.envio = null; mostrarGuardar(); return; }
@@ -417,6 +436,7 @@ async function guEnviar(tirarPessoa){
   try {
     const r = await api('/guardar-posicao', corpo);
     gravarPend(kp, null, g0.envio);
+    darRecibo(g0.nota, g0.i, g0.envio);   /* (14/12, R01: o servidor fica sabendo que a resposta chegou) */
     som(true);
     fecharGuardar();
     let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (g0.defeito ? ' (área de defeito)' : '') + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
