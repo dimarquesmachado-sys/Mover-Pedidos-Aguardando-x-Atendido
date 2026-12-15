@@ -244,11 +244,7 @@ function criar(o) {
       const igual = d.solicitacoes.find((s) => s.tipo === 'troca' && s.status === 'pendente' && mesmo(s.solicitante, S) && s.data_folga === D && s.data_trabalho === F);
       if (igual) return { ok: true, solicitacao: visao(igual, S), repetida: true };
       const cfg = config();
-      if (cfg.limite_por_mes > 0) {
-        const mes = D.slice(0, 7);
-        const n = d.solicitacoes.filter((s) => s.tipo === 'troca' && mesmo(s.solicitante, S) && s.data_folga && s.data_folga.slice(0, 7) === mes && ['pendente', 'efetivada'].includes(s.status)).length;
-        if (n >= cfg.limite_por_mes) return { ok: false, erro: 'A administração limitou a ' + cfg.limite_por_mes + ' troca(s) por mês.' };
-      }
+      if (cfg.limite_por_mes > 0 && noMes(d, S, D, null, ['pendente', 'pendente_admin', 'efetivada']) >= cfg.limite_por_mes) return { ok: false, erro: 'A administração limitou a ' + cfg.limite_por_mes + ' troca(s) por mês.' };
       const s = { id: novoId(), tipo: 'troca', solicitante: S, convidados: alvo.map((c) => c.nome), aberta: com === 'todos',
         data_folga: D, data_trabalho: F, obs: obs ? String(obs).slice(0, 200) : null, status: 'pendente',
         criada_em: new Date(agora()).toISOString(), prazo: prazoDe([D, F], (escala.programa(S, D).previsto || {}).entrada), versao_regras: VERSAO_REGRAS,
@@ -257,6 +253,13 @@ function criar(o) {
       d.solicitacoes.push(s); gravar(d);
       return { ok: true, solicitacao: visao(s, S) };
     });
+  }
+
+  /* quantas trocas a pessoa (solicitante) tem no mês da data — pro limite por mês, quando a administração liga (Codex #1332: as que
+     esperam a administração contam; e a aprovação confere de novo, só com as efetivadas) */
+  function noMes(d, S, D, ignorarId, status) {
+    const mes = D.slice(0, 7);
+    return d.solicitacoes.filter((x) => x.id !== ignorarId && x.tipo === 'troca' && mesmo(x.solicitante, S) && x.data_folga && x.data_folga.slice(0, 7) === mes && status.includes(x.status)).length;
   }
 
   /* a escala original de quem e quando (pra auditoria e pra achar mudança posterior) */
@@ -426,6 +429,8 @@ function criar(o) {
         if (s.status !== 'pendente_admin' || s.tipo !== 'troca') return { ok: false, erro: 'Só troca aguardando a administração pode ser aprovada aqui.' };
         if (!v || !v.ok) { evento(s, 'aprovacao_recusada_validacao', quemAdmin || 'admin', { motivos: v ? v.motivos : [] }); gravar(d); return { ok: false, erro: 'Não passou na validação agora: ' + (v ? v.motivos.join(' ') : '') }; }
         if (!escalaAindaServe(s, s.aceito_por)) return bloquearPorMudanca(d, s);   /* Codex #1332: a escala de agora, dentro da fila */
+        const lim = config().limite_por_mes;
+        if (lim > 0 && noMes(d, s.solicitante, s.data_folga, s.id, ['efetivada']) >= lim) return { ok: false, erro: 'O limite de ' + lim + ' troca(s) por mês deste funcionário já foi atingido.' };   /* (Codex #1332) */
         evento(s, 'aprovada_admin', quemAdmin || 'admin', { nota: nota || null });
         return efetivar(d, s, s.aceito_por, 'manual (administração)' + (nota ? ': ' + String(nota).slice(0, 200) : ''));
       }

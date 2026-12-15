@@ -242,6 +242,25 @@ function montar(o) {
     const s = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); const r = await M.tr.responder('Lucas', s.solicitacao.id, true);
     assert.ok(r.pendente_admin && M.tipo('Adriano', '2027-01-07') === 'trabalho', 'aprovação manual: aceite não muda a escala ainda');
     assert.ok((await M.tr.adminDecidir(s.solicitacao.id, 'aprovar')).ok && M.tipo('Adriano', '2027-01-07') === 'folga', 'o admin aprova: vale');
+    /* Codex #1332: o limite por mês (quando ligado) conta as que esperam a administração, e a aprovação confere de novo */
+    {
+      const M4 = montar();
+      const c4 = JSON.parse(JSON.stringify(M4.esc.config().cfg)); c4.excecoes['2027-01-12'] = [{ quem: 'Lucas', tipo: 'folga' }, { quem: 'Ygor', tipo: 'folga' }]; M4.esc.salvar(c4, 't');
+      await M4.tr.salvarConfig({ aprovacao_manual: true, limite_por_mes: 1, cobertura_min: { 0: 0, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, minimo_absoluto: 1 });
+      const a1 = await M4.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M4.tr.responder('Lucas', a1.solicitacao.id, true);
+      const a2 = await M4.tr.solicitar('Adriano', '2027-01-12', 'todos');
+      assert.ok(!a2.ok && /limitou/.test(a2.erro || ''), 'Codex #1332: com 1 por mês, a 2ª do mês é recusada (a 1ª espera a administração)');
+      /* e a aprovação confere: duas aguardando (limite ligado depois) — só a 1ª passa */
+      const M5 = montar();
+      const c5 = JSON.parse(JSON.stringify(M5.esc.config().cfg)); c5.excecoes['2027-01-12'] = [{ quem: 'Lucas', tipo: 'folga' }, { quem: 'Ygor', tipo: 'folga' }]; M5.esc.salvar(c5, 't');
+      await M5.tr.salvarConfig({ aprovacao_manual: true, cobertura_min: { 0: 0, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, minimo_absoluto: 1 });
+      const b1 = await M5.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M5.tr.responder('Lucas', b1.solicitacao.id, true);
+      const b2 = await M5.tr.solicitar('Adriano', '2027-01-12', 'Ygor'); await M5.tr.responder('Ygor', b2.solicitacao.id, true);
+      await M5.tr.salvarConfig({ limite_por_mes: 1 });
+      assert.ok((await M5.tr.adminDecidir(b1.solicitacao.id, 'aprovar')).ok, 'a 1ª aprovada');
+      const ap2 = await M5.tr.adminDecidir(b2.solicitacao.id, 'aprovar');
+      assert.ok(!ap2.ok && /limite/.test(ap2.erro) && M5.tr.efetivadas().length === 1, 'Codex #1332: a aprovação confere o limite');
+    }
     /* desligadas */
     await M.tr.salvarConfig({ habilitado: false });
     assert.ok(!(await M.tr.opcoes('Ygor', '2027-01-08')).ok, 'trocas desligadas');

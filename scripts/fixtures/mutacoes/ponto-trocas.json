@@ -136,6 +136,18 @@
    "arquivo": "ponto/ponto-trocas.js",
    "de": "else { const ref = s.troca_ref || {}; trabalhaEm = E.chaveNome(ref.a) === eu ? s.data_folga : s.data_trabalho; }",
    "para": "else { trabalhaEm = s.data_trabalho; }"
+  },
+  {
+   "nome": "t23 — o limite por mês não conta as que esperam a administração (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "noMes(d, S, D, null, ['pendente', 'pendente_admin', 'efetivada'])",
+   "para": "noMes(d, S, D, null, ['pendente', 'efetivada'])"
+  },
+  {
+   "nome": "t24 — a aprovação não confere o limite por mês",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (lim > 0 && noMes(d, s.solicitante, s.data_folga, s.id, ['efetivada']) >= lim)",
+   "para": "if (false)"
   }
  ]
 }
