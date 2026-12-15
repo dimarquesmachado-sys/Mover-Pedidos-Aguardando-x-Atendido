@@ -448,3 +448,24 @@ não é mudança de preço e não pode entrar na conta de frequência da gaiola 
 - **Teste do fluxo:** fichas fictícias → vendedor de produção → diário → decisão simulada do dono → resultado simulado →
   placar (`scripts/teste-vendedor-diario.js`); mutações 28/28. Só resultado CONCLUSIVO entra no desempenho, a previsão é sempre a da recomendação, a comparação traz o número do Controle e o desfazer se registra mesmo depois de o dono retirar a aprovação (Codex #1319). A gaiola unificada (etapa 2) e a reserva entram nesse
   fluxo quando existirem.
+
+### Etapa 2 — a gaiola unificada (`lib/vendedor-gaiola.js`, 15/12)
+
+A porta única entre o que o vendedor recomenda e o que o dono vê. Entra a análise do vendedor (os cartões FINAIS), sai a
+mesma análise conferida:
+1. **o produto inteiro** — no máximo uma mudança por produto e ciclo: preço (ou promoção) e verba a mais juntos, a verba
+   a mais cai (`UMA_MUDANCA_POR_VEZ`);
+2. **a carteira** — os orçamentos FINAIS dos cartões (não a proposta do otimizador antes das validações) passam pela
+   gaiola da verba: limites totais, consumo recente e coerente, reservas, exposição até o fim do mês, empresa única;
+3. **o corte volta pro cartão** — manchete, texto, ação e risco refeitos com o valor autorizado (`gaiola.verba` guarda o
+   pedido e o autorizado). A análise original não é alterada.
+
+O preço continua julgado pela gaiola de preço dentro do vendedor (piso, frequência, anúncio, automatização); aqui só as
+combinações. Só aceita o vendedor em sombra e com a IA desligada. O fluxo testado ponta a ponta com as peças de produção:
+fichas → vendedor → gaiola unificada → reserva → diário (com o id da reserva) → placar, os mesmos números em todas
+(`scripts/teste-vendedor-gaiola.js`; mutações 11/11).
+
+Próximo: etapa 3 — o cliente do Product Ads somente leitura, com respostas simuladas, e o documento de autorização
+(permissões, rotas oficiais, finalidade, volume, campos, retenção, pendências contratuais) pra o dono aprovar antes de
+qualquer leitura real.
+

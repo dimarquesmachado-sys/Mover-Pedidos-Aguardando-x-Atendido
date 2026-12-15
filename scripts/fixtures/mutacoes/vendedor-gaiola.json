@@ -1,0 +1,75 @@
+{
+  "origem": "Gaiola unificada do Vendedor Piloto (Etapa 2 da revisão consolidada do ChatGPT, 14/12/2026, trazida pelo dono: \"O sistema deverá impedir que uma ação aprovada individualmente produza um resultado inadequado quando combinada com outra\")",
+  "_nota": "lib/vendedor-gaiola.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+  "testes": [
+    "scripts/teste-vendedor-gaiola.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "u1 preço e verba a mais no mesmo ciclo passam",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    if (mudaPreco && maisVerba) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "u2 a gaiola da verba recebe a proposta do otimizador em vez do valor final do cartão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "      return Object.assign({}, p, { ads_dia: fin });",
+      "para": "      return Object.assign({}, p);"
+    },
+    {
+      "nome": "u3 o corte da gaiola não volta pro cartão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "      if (p.ads_dia !== c.ads.sugerido) _refazerAds(c, p.ads_dia, 'gaiola da verba: ' + p.codigo);\n",
+      "para": ""
+    },
+    {
+      "nome": "u4 o texto do aumento cortado fica com o valor pedido",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    card.estrategia_texto = 'aumentar o Ads pra R$ ' + autorizado + '/dia (' + motivo + ')';",
+      "para": "    card.estrategia_texto = 'aumentar o Ads pra R$ ' + card.ads.otimizador + '/dia (' + motivo + ')';"
+    },
+    {
+      "nome": "u5 o risco do aumento cortado fica com o valor pedido",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    card.risco = { perda_maxima_mes: _r((autorizado - atu) * 30),",
+      "para": "    card.risco = { perda_maxima_mes: _r(((card.ads.otimizador || autorizado) - atu) * 30),"
+    },
+    {
+      "nome": "u6 o aumento zerado continua anunciado como aumento",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    card.estrategia = atu > 0 ? 'MANTER_CAMPANHA' : 'NADA_A_FAZER'; card.acoes.ads = 'SEM_EXPANSAO';",
+      "para": "    card.acoes.ads = 'SEM_EXPANSAO';"
+    },
+    {
+      "nome": "u7 análise de outra empresa passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  if (_chave(a.empresa) !== chave) return {",
+      "para": "  if (false) return {"
+    },
+    {
+      "nome": "u8 análise fora da sombra ou com IA passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  if (a.modo !== 'sombra' || a.ia !== 'desligada') return {",
+      "para": "  if (false) return {"
+    },
+    {
+      "nome": "u9 recusa da gaiola da verba vira aceite",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    if (verba.decisao === 'RECUSADA') {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "u10 a porta altera os cartões da análise original",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  const cartoes = JSON.parse(JSON.stringify(a.cartoes));",
+      "para": "  const cartoes = a.cartoes;"
+    },
+    {
+      "nome": "u11 o vendedor que não rodou passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  if (a.rodou === false) return {",
+      "para": "  if (false) return {"
+    }
+  ]
+}
