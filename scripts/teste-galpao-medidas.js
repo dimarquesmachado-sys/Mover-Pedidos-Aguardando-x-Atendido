@@ -73,6 +73,19 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   /* a estante: a profundidade e a bandeja do 01 (a altura; o perfil, não — a conta não usa) */
   const est = P.predio('G-01');
   assert.strictEqual(est.tipo, 'estante');
+  /* 15/12 — A BANDEJA DA ESTANTE TEM 3,2 CM, em toda estante do galpão (o dono: "aproveita e sobe essa informação pra todas alturas de
+     bandejas de estantes no nosso galpão, pq são padrões" … "era 3,2cm a altura das bandejas no galpão das estantes"): a altura de
+     cada bandeja do 02 pra cima (a que a tela pede) já começa em 3,2 cm, com o "de onde veio" da estante */
+  { const estantes = P.ruas().reduce((l, r) => l.concat(r.impar, r.par), []).filter((x) => x.tipo === 'estante');
+    assert.ok(estantes.length >= 10, 'as estantes da planta: ' + estantes.length);
+    for (const e of estantes) {
+      const v = t.medidas[e.codigo];
+      assert.deepStrictEqual(v.niveis_med.filter((n) => n.nivel >= 2).map((n) => n.perfil), Array(e.niveis - 1).fill(3.2), e.codigo + ': a bandeja de 3,2 cm em cada nível do 02 pra cima');
+      assert.strictEqual(v.niveis_med.find((n) => n.nivel === 1).perfil, null, e.codigo + ': a do 01, a tela não pede');
+      assert.deepStrictEqual([v.iniciais.slice().sort(), v.origem_inicial], [Array.from({ length: e.niveis - 1 }, (x, i) => 'perfil' + (i + 2)).sort(), e.niveis > 1 ? GM.ORIGEM_BANDEJA : undefined], e.codigo + ': o ponto de partida, de onde veio (a estante de um nível só, como a L-01, não tem bandeja pra medir a altura)');
+      assert.strictEqual(v.niveis_med.filter((n) => n.altura != null).length, 0, e.codigo + ': as alturas do chão continuam pra medir');
+    } }
+  assert.ok(t.medidas['C-01'].niveis_med.every((n) => n.perfil === null), 'o porta-palete fora da rua A: as longarinas não vêm (os 3,2 cm são só da bandeja da estante)');
   assert.deepStrictEqual(GM.camposDe(est).map((c) => c.campo + (c.nivel || '')).slice(0, 5), ['vao', 'montante', 'prof', 'altura1', 'altura2']);
   assert.deepStrictEqual([a02.situacao, a02.total, a02.faltam], ['parcial', 13, 6], 'o A-02 já tem 7 de 13 (o vão, a coluna e as 5 longarinas)');
   assert.deepStrictEqual([t.medidas['C-01'].situacao, t.medidas['C-01'].faltam], ['vazio', t.medidas['C-01'].total]);
@@ -171,6 +184,9 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   /* a ESTANTE: a profundidade se mede; a bandeja do 01 apoia na altura medida */
   r = ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'prof', valor: 60 }, { campo: 'altura', nivel: 1, valor: 10 }, { campo: 'altura', nivel: 2, valor: 50 }, { campo: 'perfil', nivel: 2, valor: 3 }] }, 'x', T + 9));
   assert.deepStrictEqual([r.medida.prof, r.medida.prof_fixa, niv(r.medida, 1).livre, niv(r.medida, 1).chao], [60, false, 37, false]);
+  /* a bandeja que não é de 3,2 cm: a medida da tela vale por cima; a apagada fica apagada (não volta pros 3,2) */
+  r = ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'perfil', nivel: 3, valor: '4,5' }, { campo: 'perfil', nivel: 4, valor: '' }] }, 'x', T + 9));
+  assert.deepStrictEqual([niv(r.medida, 2).perfil, niv(r.medida, 3).perfil, niv(r.medida, 4).perfil], [3, 4.5, null], 'a medida da tela por cima dos 3,2 cm (o 02 salvo com 3); a apagada fica apagada');
 
   /* O ARQUIVO QUE NÃO LÊ: o ponto de partida com o aviso — e salvar recusado (409), sem gravar por cima */
   const bom = fs.readFileSync(GM.ARQUIVO(), 'utf8');
