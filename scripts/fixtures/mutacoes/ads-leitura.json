@@ -1,0 +1,135 @@
+{
+  "origem": "Cliente de leitura do Product Ads (Etapa 3 da revisão consolidada do ChatGPT, 14/12/2026, trazida pelo dono: \"Nenhuma primeira consulta real deverá acontecer sem apresentação prévia ao proprietário e sua autorização específica\")",
+  "_nota": "lib/ads-leitura.js — autorização em docs/PRODUCT-ADS-LEITURA-AUTORIZACAO.md",
+  "testes": [
+    "scripts/teste-ads-leitura.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "l1 outro modo além do simulado é aceito",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "  if (x.modo !== 'simulado') throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "l2 a rota A_CONFIRMAR é chamada",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (r && r.estado !== 'VIGENTE') throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l3 a lista negra não é conferida",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "  if (LISTA_NEGRA.some((re) => re.test(c))) throw new ErroLeitura('ROTA_DESLIGADA', c);\n",
+      "para": ""
+    },
+    {
+      "nome": "l4 parâmetro com barra monta outro caminho",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (!/^[A-Za-z0-9_-]+$/.test(String(v))) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l5 sem api-version 2",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "cabecalhos: { 'api-version': '2' }",
+      "para": "cabecalhos: {}"
+    },
+    {
+      "nome": "l6 404 sem Product Ads vira não-encontrado comum",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "  if (st === 404 && /no permissions found for user_id/i.test(msg)) throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "l7 403 vira não sei",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "  if (st === 401 || st === 403) throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "l8 corpo fora do formato passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (!corpo || typeof corpo !== 'object') throw new ErroLeitura('NAO_SEI', 'corpo fora do formato', st);\n",
+      "para": ""
+    },
+    {
+      "nome": "l9 página vazia antes do total devolve lista incompleta",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (!res.length) throw new ErroLeitura('NAO_SEI',",
+      "para": "      if (!res.length) return out; throw new ErroLeitura('NAO_SEI',"
+    },
+    {
+      "nome": "l10 sem teto de páginas",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (p >= TETO_PAGINAS) throw",
+      "para": "      if (false) throw"
+    },
+    {
+      "nome": "l11 página sem paging.total passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (!Array.isArray(res) || !pg || _num(pg.total) == null) throw",
+      "para": "      if (!Array.isArray(res)) throw"
+    },
+    {
+      "nome": "l12 data no futuro passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (ate > hoje) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l13 fora da janela de 90 dias passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (de < limite) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l14 datas invertidas passam",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (de > ate) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l15 métrica fora da documentação passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (fora.length) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l16 o detalhe do Ad Group sem métricas em maiúsculas",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "_metricas(p && p.metricas, true) }));\n    },\n    async adGroupsDaCampanha",
+      "para": "_metricas(p && p.metricas) }));\n    },\n    async adGroupsDaCampanha"
+    },
+    {
+      "nome": "l17 o que não veio vira zero",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "function _num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null; }",
+      "para": "function _num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : 0; }"
+    },
+    {
+      "nome": "l18 FAMILY vira anúncio pelo externo",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    anuncio: tipo === 'ITEM' && typeof g.ad_group_external_id === 'string'",
+      "para": "    anuncio: typeof g.ad_group_external_id === 'string'"
+    },
+    {
+      "nome": "l19 falha de rede escapa sem código",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    try { resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': '2' } }); } catch (e) { throw new ErroLeitura('NAO_SEI', 'falha no transporte: ' + (e && e.message || e)); }",
+      "para": "    resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': '2' } });"
+    },
+    {
+      "nome": "l20 item fora do formato passa no filtro",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "l.some((i) => !/^ML[A-Z]\\d+$/.test(i))",
+      "para": "l.some((i) => !i)"
+    },
+    {
+      "nome": "l21 a chamada não é contada",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    chamadas.push({ rota: nome, url });\n",
+      "para": ""
+    }
+  ]
+}

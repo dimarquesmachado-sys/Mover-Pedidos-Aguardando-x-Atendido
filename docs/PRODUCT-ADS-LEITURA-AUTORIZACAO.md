@@ -1,0 +1,96 @@
+# Product Ads — o pedido de autorização pra LEITURA real (Girassol)
+
+**Estado: NÃO AUTORIZADO.** Este documento é o que o dono lê antes de decidir. Até ele autorizar por escrito, o cliente
+(`lib/ads-leitura.js`) só aceita o transporte SIMULADO — nenhuma chamada sai pro Mercado Livre. Pedido da revisão
+consolidada do ChatGPT (14/12/2026), etapa 3: "Nenhuma primeira consulta real deverá acontecer sem apresentação prévia ao
+proprietário e sua autorização específica."
+
+Só LEITURA. Nada aqui cria, muda ou pausa campanha, orçamento ou anúncio.
+
+## 1. Pra que serve
+
+Trazer o que o vendedor precisa e hoje não tem de fonte oficial: o orçamento de cada campanha, o gasto, os cliques e as
+vendas atribuídas ao Ads por anúncio. Com isso o otimizador e a gaiola da verba trabalham com o número real em vez do
+fictício — ainda em SOMBRA (o vendedor recomenda, o dono decide, nada é executado).
+
+## 2. As rotas (todas GET, cabeçalho `api-version: 2`)
+
+| Rota no cliente | Caminho | Pra quê | Estado |
+|---|---|---|---|
+| `campanhas` | `/advertising/MLB/advertisers/{advertiser_id}/product_ads/campaigns/search` | as campanhas com orçamento e métricas do período | vigente na documentação |
+| `adGroupsPorItens` | `/advertising/MLB/advertisers/{advertiser_id}/product_ads/ad_groups/search?filters[item_ids]=…` | achar o `ad_group_id` de cada anúncio do piloto | vigente |
+| `adGroupsDaCampanha` | `/advertising/MLB/product_ads/campaigns/{campaign_id}/ad_groups/metrics` | as métricas de cada grupo da campanha | vigente |
+| `adGroup` | `/advertising/MLB/product_ads/ad_groups/{ad_group_id}` | o detalhe de um grupo (tipo ITEM, FAMILY ou CATALOG) | vigente |
+| `anunciosDoAdGroup` | `/advertising/MLB/product_ads/ad_groups/{ad_group_id}/ads` | separar por anúncio os grupos FAMILY/CATALOG | vigente |
+| `anunciante` | consultar o `advertiser_id` (`product_id=PADS`) | descobrir o id do anunciante | **A CONFIRMAR** — o caminho exato não foi lido; o cliente recusa até o dono conferir |
+
+**Desligadas — o cliente recusa montar (lista negra):** toda a família `/marketplace/advertising/…`;
+`/advertising/product_ads/ads/search`; `…/campaigns/{id}/ads/metrics`; `…/product_ads/items`; `/advertising/product_ads_2/…`.
+Foram desligadas entre 27 e 30/05/2026; uma resposta 200 delas não prova que são suportadas (pacote do piloto).
+
+## 3. Quanto vai chamar
+
+Uma rodada por dia, depois das 10h (as métricas do dia anterior ficam prontas nesse horário, pelo pacote do piloto; a
+atribuição fecha 14 dias depois do clique).
+
+Por rodada: `campanhas` = 1 chamada a cada 50 campanhas · `adGroupsDaCampanha` = 1 por campanha · `anunciosDoAdGroup` =
+1 por grupo FAMILY/CATALOG que gastou no dia · `adGroupsPorItens` = só quando entra SKU novo no piloto.
+
+Exemplo: 10 campanhas e 20 grupos FAMILY/CATALOG com gasto → cerca de **31 chamadas por dia**. O cliente conta toda
+chamada (`chamadas()`), pra conferir contra este número.
+
+## 4. O que é coletado
+
+- **Campanha:** id, nome, situação, orçamento diário, ROAS objetivo; custo, cliques, impressões, unidades e valor das
+  vendas diretas e indiretas, unidades e valor orgânicos.
+- **Ad Group:** id, tipo, campanha, id externo (o anúncio, no tipo ITEM), situação e as mesmas métricas.
+- **Nada de comprador, pedido, endereço, mensagem ou pagamento:** essas rotas não trazem, e o cliente só guarda os
+  campos acima.
+
+## 5. Onde fica, por quanto tempo, com quem
+
+- **Onde:** no disco do serviço Mover-Pedidos (Render), na pasta da Girassol (`agentes-preco/`). A gravação ainda NÃO
+  existe — entra com a leitura real.
+- **Retenção proposta:** 13 meses (um ano de comparação + um mês), depois apagado.
+- **Com quem:** com ninguém. A IA está desligada; nenhum dado vai pra API de IA, planilha ou outro serviço.
+
+## 6. Pendências
+
+**Contratuais (do dono):**
+- Termos do programa de desenvolvedores, cláusula 5.4 (enviar dado a terceiros): o Render hospeda o serviço. É a
+  pergunta pronta do anexo C do pacote, que o dono decide se envia ao Mercado Livre.
+
+**Técnicas (a conferir antes da primeira leitura real):**
+- O caminho exato da consulta do anunciante (`anunciante`).
+- A permissão de Product Ads no aplicativo do ML que vai ler (qual app e qual token: o da Girassol). A documentação diz
+  que a função é só para desenvolvedores autorizados.
+- Se a conta não tiver Product Ads habilitado, a resposta é 404 "No permissions found for user_id". O cliente devolve
+  `SEM_PRODUTO_ADS`; habilita-se em Mercado Livre > Meu perfil > Publicidade.
+- O tamanho máximo de página e de `filters[item_ids]`. O cliente usa 50 por página e para em 40 páginas: lista
+  incompleta vira "não sei", nunca lista menor.
+- O limite de chamadas por minuto da aplicação.
+- A janela de 90 dias das métricas (vem do pacote): a vigência tem que ser conferida na documentação.
+
+## 7. Como o cliente se comporta com erro
+
+| Resposta | O que vira | O que o vendedor faz |
+|---|---|---|
+| 404 "No permissions found for user_id" | `SEM_PRODUTO_ADS` | não propõe Ads; avisa o dono |
+| 401 / 403 | `SEM_PERMISSAO` | idem |
+| 429, 5xx, falha de rede, corpo fora do formato, paginação que não fecha | `NAO_SEI` | tenta na próxima rodada; o número NÃO vira zero |
+
+## 8. O que o dono autoriza (preencher)
+
+- [ ] a leitura das rotas **vigentes** da seção 2, só na conta da Girassol, 1 vez por dia;
+- [ ] guardar os campos da seção 4 por 13 meses no disco do serviço;
+- [ ] a decisão sobre a cláusula 5.4 (enviar ou não a pergunta ao ML antes).
+
+Autorizado por: ________ em ____/____/2026.
+
+## Fontes
+
+As páginas oficiais não abrem para leitura automática. As rotas acima vêm dos trechos oficiais indexados das páginas
+abaixo, e precisam ser conferidas pelo dono no navegador antes de autorizar:
+- [Product Ads — leitura](https://developers.mercadolivre.com.br/product-ads-leitura)
+- [Product Ads para Catálogo e User Products — leitura (Ad Groups, endpoints descontinuados)](https://developers.mercadolivre.com.br/pt-br/product-ads-para-catalogo-e-user-products-leitura)
+- [Termos e condições do programa de desenvolvedores](https://developers.mercadolivre.com.br/pt_br/termos-e-condicoes)
