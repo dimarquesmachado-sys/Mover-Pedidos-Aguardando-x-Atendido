@@ -292,15 +292,18 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     /* o PRÉDIO DE FRENTE com as medidas, na ordem em que se mede (o vão, a coluna, as longarinas de baixo pra cima, a folga), cada uma
        com o NOME do desenho da equipe (15/12 — o dono: "Segue a nomenclatura disso ao inves de números q vc colocou"): V, M, N1/E1 a
        longarina de baixo (a do nível 02), N2/E2… e F */
-    assert.ok(/<h2>A-08<\/h2>/.test(html()) && html().includes('<div class="pd palete" style="--pn:46px">') && html().includes('ferro do telhado') && html().includes('<div class="pd-chao">chão</div>'), 'o desenho do porta-palete');
-    /* (15/12) o vão (V) e a coluna (M) NO ALTO DO PRÉDIO, logo abaixo do ferro — no pé, embaixo do chão, a equipe nem via (o dono: "tava
-       mto embaixo lá no porta palete, funcionário nem sabia q tinha isso" … "seria legal dar um visual mais real"): o V na cota de
-       uma coluna à outra, o M com a setinha apontando pra coluna */
+    assert.ok(/<h2>A-08<\/h2>/.test(html()) && html().includes('<div class="pd palete" style="--pn:42px">') && html().includes('ferro do telhado') && html().includes('<div class="pd-chao">chão</div>'), 'o desenho do porta-palete');
+    /* (15/12) o vão (V) NO ALTO DO PRÉDIO, logo abaixo do ferro — no pé, embaixo do chão, a equipe nem via (o dono: "tava mto embaixo lá
+       no porta palete, funcionário nem sabia q tinha isso" … "seria legal dar um visual mais real"): o V na cota de uma coluna à outra.
+       A coluna (M) no nível de baixo, perto do chão (o dono: "A largura da coluna M, coloca lá embaixão perto do chão ali mais embaixo
+       do E1"), com a setinha pra coluna */
     const nivelLinha = (n) => html().indexOf('<span class="pd-n"><b>' + n + '</b>');
-    assert.ok(html().indexOf('data-ponto="0"') > html().indexOf('ferro do telhado') && html().indexOf('data-ponto="1"') > html().indexOf('ferro do telhado') &&
-      html().indexOf('data-ponto="0"') < nivelLinha('05') && html().indexOf('data-ponto="1"') < nivelLinha('05') &&
-      /<span class="pd-cota">◂<i><\/i><button[^>]*data-ponto="0"[\s\S]*?<\/button><i><\/i>▸<\/span><span class="pd-col"><button[^>]*data-ponto="1"[\s\S]*?<\/button><i class="pd-mseta"><\/i><\/span>/.test(html()),
-      'o V na cota de uma coluna à outra e o M com a setinha pra coluna, no alto (logo abaixo do ferro, antes do nível 05)');
+    assert.ok(html().indexOf('data-ponto="0"') > html().indexOf('ferro do telhado') && html().indexOf('data-ponto="0"') < nivelLinha('05') &&
+      /<span class="pd-cota">◂<i><\/i><button[^>]*data-ponto="0"[\s\S]*?<\/button><i><\/i>▸<\/span><\/div><\/div>/.test(html()), 'o V na cota de uma coluna à outra, no alto (logo abaixo do ferro, antes do nível 05)');
+    assert.ok(html().indexOf('data-ponto="1"') > nivelLinha('01') && html().indexOf('data-ponto="1"') < html().indexOf('<div class="pd-chao">') &&
+      html().indexOf('data-ponto="1"') > html().indexOf('aria-label="E1.') &&
+      /<span class="pd-col pd-m"><button[^>]*data-ponto="1"[\s\S]*?<\/button><i class="pd-mseta"><\/i><\/span><div class="pd-pals">/.test(html()),
+      'o M no nível de baixo, perto do chão (embaixo do E1), em cima dos paletes, com a setinha pra coluna');
     /* (15/12) AS SETAS DO N (o dono: "onde seria o q chama de N1, N2, tb uma setinha do chão até eles" … "até o topo da longarina"): à
        esquerda, uma por longarina (o A-08: 4), do chão até o topo dela — a do N1 colada no prédio. Linha a linha, de cima pra baixo,
        da seta de fora (N4) pra de dentro (N1): c = começa ali (no topo da longarina), p = passa */
@@ -392,10 +395,11 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       assert.ok(!els.edValor || !/id="edValor"/.test(html()), 'o prédio completo abre sem campo aberto');
       vm.runInContext('abrirPonto(0)', caixa);
       assert.strictEqual(els.edValor.dataset.campo, 'vao');
-      assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="1"') && html().indexOf('id="ed"') < html().indexOf('<span class="pd-n"><b>05</b>'), 'o campo do vão abre logo embaixo dele, no alto (antes do nível 05)');
-      assert.ok(/<span class="pd-col"><button[^>]*data-ponto="1"/.test(html()) && !/pd-col ab/.test(html()), 'o vão aberto: a coluna sem destaque');
+      assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="0"') && html().indexOf('id="ed"') < html().indexOf('<span class="pd-n"><b>05</b>'), 'o campo do vão abre logo embaixo dele, no alto (antes do nível 05)');
+      assert.ok(/<span class="pd-col pd-m"><button[^>]*data-ponto="1"/.test(html()) && !/pd-m ab/.test(html()), 'o vão aberto: a coluna sem destaque');
       vm.runInContext('abrirPonto(1)', caixa);
-      assert.ok(/<span class="pd-col ab">[\s\S]*?<i class="pd-mseta ab"><\/i><\/span>/.test(html()), 'a coluna aberta: as setinhas dela em branco');
+      assert.ok(/<span class="pd-col pd-m ab">[\s\S]*?<i class="pd-mseta ab"><\/i><\/span>/.test(html()), 'a coluna aberta: as setinhas dela em branco');
+      assert.ok(html().indexOf('id="ed"') > html().indexOf('<span class="pd-n"><b>01</b>') && html().indexOf('id="ed"') < html().indexOf('<div class="pd-chao">'), 'o campo da coluna abre embaixo dela, perto do chão');
       vm.runInContext('abrirPonto(3)', caixa);
       assert.ok(/<span class="pd-ee"><button[^>]*aria-label="E1\.[\s\S]*?<\/button><i class="pd-e ab"><\/i><\/span>/.test(html()) && (html().match(/class="pd-e ab"/g) || []).length === 1, 'o E1 aberto: a marquinha dele em branco (só ela)');
       vm.runInContext('abrirPonto(0)', caixa);
@@ -445,7 +449,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     }
     /* a ESTANTE: a 1ª bandeja de baixo é a do nível 01 (N1, sem E1 — a conta não usa a altura dela), a profundidade é o P */
     vm.runInContext("abrir('G-01')", caixa);
-    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].split('.')[0]).slice(0, 6), ['V', 'M', 'P', 'N1', 'N2', 'E2'], 'a estante: V, M, P, N1, N2/E2…');
+    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].split('.')[0]).slice(0, 6), ['V', 'P', 'M', 'N1', 'N2', 'E2'], 'a estante: V, P (no alto), M (embaixo), N1, N2/E2…');
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];

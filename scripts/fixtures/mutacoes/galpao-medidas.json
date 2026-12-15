@@ -261,8 +261,8 @@
   {
    "nome": "m43 o campo do vão abre fora do alto",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "'<i class=\"pd-mseta' + abM + '\"></i></span></div></div>' + comCampo(va, co, pr);",
-   "para": "'<i class=\"pd-mseta' + abM + '\"></i></span></div></div>';"
+   "de": "'<i></i>▸</span>' +\n    (pr ? '<span class=\"pd-col\">' + botaoPonto(pr) + '</span>' : '') + '</div></div>' + comCampo(va, pr);",
+   "para": "'<i></i>▸</span>' +\n    (pr ? '<span class=\"pd-col\">' + botaoPonto(pr) + '</span>' : '') + '</div></div>';"
   },
   {
    "nome": "m44 o V fora da cota",
@@ -303,8 +303,8 @@
   {
    "nome": "m50 sem a setinha da coluna",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "'<i class=\"pd-mseta' + abM + '\"></i></span></div></div>'",
-   "para": "'</span></div></div>'"
+   "de": "botaoPonto(co) + '<i class=\"pd-mseta' + abM + '\"></i></span>';",
+   "para": "botaoPonto(co) + '</span>';"
   },
   {
    "nome": "m51 a coluna aberta sem destaque",
@@ -315,7 +315,7 @@
   {
    "nome": "m52 a beirada das setas não cresce com elas",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "Math.max(28, 22 + 6 * B)",
+   "de": "Math.max(28, 22 + 5 * B)",
    "para": "28"
   },
   {
@@ -323,6 +323,30 @@
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
    "de": "'<i class=\"pd-e' + (mesmo(pe, aberto) ? ' ab' : '') + '\"></i></span>'",
    "para": "'<i class=\"pd-e\"></i></span>'"
+  },
+  {
+   "nome": "m54 a coluna (M) sai do pé (some)",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "(baixo ? colM : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m55 o campo da coluna não abre embaixo dela",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "comCampo(fo, baixo ? co : null)",
+   "para": "comCampo(fo)"
+  },
+  {
+   "nome": "m56 a coluna (M) no nível de cima, não no de baixo",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "baixo = n.nivel === 1;",
+   "para": "baixo = n.nivel === m.niveis;"
+  },
+  {
+   "nome": "m57 a profundidade da estante some",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "if (!m.prof_fixa) l.push({ campo: 'prof'",
+   "para": "if (false) l.push({ campo: 'prof'"
   }
  ]
 }
