@@ -55,11 +55,13 @@ const PADRAO = {
     '2026-12-16': [{ quem: 'Adriano', tipo: 'folga' }],
     '2026-12-17': [{ quem: 'Ygor', tipo: 'folga' }],
     '2026-12-19': [{ quem: 'Lucas', tipo: 'folga' }],
-    '2026-12-22': [{ quem: 'Adriano', tipo: 'folga', obs: 'folga antecipada: os três trabalham no sábado 26/12' }],
-    '2026-12-23': [{ quem: 'Ygor', tipo: 'folga' }],
-    '2026-12-24': [{ quem: 'Lucas', tipo: 'folga' },
-      esp('Adriano', '08:00', '15:00', '12:00', '13:00', 360, 144), esp('Ygor', '08:00', '15:00', '13:00', '14:00', 360, 144)],
-    '2026-12-26': [{ quem: 'todos', tipo: 'trabalho', obs: 'excepcionalmente todos trabalham' }],
+    /* 15/12/2026 — o ajuste proposto pela equipe (o dono: "ao invés do dia 22, 23 e 24, ao invés de fazerem a folga nessa data,
+       todos eles trabalhariam, mas folgariam todos no dia 26"): os três trabalham 22, 23 e 24 (o 24 é o expediente especial de
+       todos, com o almoço em revezamento como no 31/12) e folgam juntos no sábado 26. Antes: folga de Adriano 22, Ygor 23,
+       Lucas 24, e os três trabalhando no 26. Ver AJUSTES abaixo (a configuração já gravada no disco também muda). */
+    '2026-12-24': [esp('Lucas', '08:00', '15:00', '11:00', '12:00', 360, 144), esp('Adriano', '08:00', '15:00', '12:00', '13:00', 360, 144),
+      esp('Ygor', '08:00', '15:00', '13:00', '14:00', 360, 144)],
+    '2026-12-26': [{ quem: 'todos', tipo: 'folga_semanal', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],
     '2026-12-30': [{ quem: 'todos', tipo: 'trabalho', obs: 'sem folga rotativa: a 2ª folga da semana é o sábado 02/01' }],
     '2026-12-31': [esp('Lucas', '08:00', '15:00', '11:00', '12:00', 360, 144), esp('Adriano', '08:00', '15:00', '12:00', '13:00', 360, 144),
       esp('Ygor', '08:00', '15:00', '13:00', '14:00', 360, 144)],
@@ -68,6 +70,35 @@ const PADRAO = {
       esp('Lucas', '10:00', '18:00', '12:00', '13:00', 420, 84), esp('Ygor', '10:00', '18:00', '13:00', '14:00', 420, 84)],
   },
 };
+
+/* AJUSTES DE CALENDÁRIO QUE TAMBÉM VALEM PRA CONFIGURAÇÃO JÁ GRAVADA (15/12/2026). O padrão acima só vale enquanto ninguém salvou a
+   escala pelo painel; se já salvou, o arquivo manda — e a mudança do padrão não chegaria lá. Cada ajuste diz como as datas
+   ESTAVAM (`antes`) e como ficam (`depois`, null = sem exceção): no boot, a configuração gravada que ainda tem exatamente o
+   `antes` nessas datas passa pro `depois` (gravada com histórico, como uma alteração do painel); a que já tem o `depois` fica; a
+   que a administração mudou nessas datas NÃO é tocada (o aviso fica no log e na rota da programação). */
+const AJUSTES = [{
+  id: 'equipe-2026-12-15-folga-26',
+  motivo: 'ajuste da equipe (15/12/2026): os três trabalham 22, 23 e 24/12 e folgam todos no sábado 26/12',
+  antes: {
+    '2026-12-22': [{ quem: 'Adriano', tipo: 'folga', obs: 'folga antecipada: os três trabalham no sábado 26/12' }],
+    '2026-12-23': [{ quem: 'Ygor', tipo: 'folga' }],
+    '2026-12-24': [{ quem: 'Lucas', tipo: 'folga' }, esp('Adriano', '08:00', '15:00', '12:00', '13:00', 360, 144), esp('Ygor', '08:00', '15:00', '13:00', '14:00', 360, 144)],
+    '2026-12-26': [{ quem: 'todos', tipo: 'trabalho', obs: 'excepcionalmente todos trabalham' }],
+  },
+  depois: {
+    '2026-12-22': null,
+    '2026-12-23': null,
+    '2026-12-24': PADRAO.excecoes['2026-12-24'],
+    '2026-12-26': PADRAO.excecoes['2026-12-26'],
+  },
+}];
+/* a mesma exceção com as chaves em outra ordem (o painel monta o objeto do jeito dele) é a mesma */
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+const mesmaLista = (a, b) => canon(a == null || (Array.isArray(a) && !a.length) ? null : a) === canon(b == null || (Array.isArray(b) && !b.length) ? null : b);
 
 /* "Adriano Souza" → "adriano" (sem acento, minúsculo, o primeiro nome) — é assim que a lista casa com o cadastro */
 function chaveNome(n) { return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().split(/\s+/)[0].toLowerCase(); }
@@ -236,7 +267,30 @@ function criar(o) {
     return out;
   }
 
-  return { config, salvar, programa, programaBase, calendario, usarTrocas };
+  /* aplica os AJUSTES à configuração gravada (ver acima) → [{ id, aplicado: true | false, motivo }] */
+  let avisosAjuste = [];
+  function aplicarAjustes(lista) {
+    const k = config();
+    if (k.origem !== 'arquivo') return [];   /* sem arquivo (ou com problema): vale o padrão, que já é o novo */
+    const c = JSON.parse(JSON.stringify(k.cfg)); const res = [];
+    for (const a of (lista || AJUSTES)) {
+      const ex = (c.excecoes && typeof c.excecoes === 'object') ? c.excecoes : {};
+      const datas = Object.keys(a.depois);
+      if (datas.every((d) => mesmaLista(ex[d], a.depois[d]))) continue;   /* já está assim */
+      if (!Object.keys(a.antes).every((d) => mesmaLista(ex[d], a.antes[d]))) {
+        res.push({ id: a.id, aplicado: false, motivo: 'a escala gravada foi mudada nessas datas pela administração — o ajuste não foi aplicado: conferir no painel' });
+        continue;
+      }
+      for (const d of datas) { if (a.depois[d] == null) delete ex[d]; else ex[d] = JSON.parse(JSON.stringify(a.depois[d])); }
+      c.excecoes = ex;
+      const r = salvar(c, 'sistema', a.motivo);
+      res.push({ id: a.id, aplicado: !!r.ok, motivo: r.ok ? a.motivo : 'não gravou: ' + r.erro });
+    }
+    avisosAjuste = res.filter((x) => !x.aplicado);
+    return res;
+  }
+
+  return { config, salvar, programa, programaBase, calendario, usarTrocas, aplicarAjustes, avisosAjuste: () => avisosAjuste };
 }
 
 /* APURA UM DIA DA ESCALA NOVA (o que ponto/index.js usa no lugar do cálculo antigo, só pros dias com programa).
@@ -270,4 +324,4 @@ function apurarDia(prog, m, lanc, data, hoje, tol) {
   return Object.assign(base, { esperado: prog.esperado_min, trabalhado: m.trab, saldo, saldo_efetivo: Math.abs(saldo) <= t ? 0 : saldo, vazio: false, abono_min: abono });
 }
 
-module.exports = { criar, apurarDia, validar, chaveNome, PADRAO, COR, ROTULO, NAO_TRABALHA, TIPOS_EXCECAO };
+module.exports = { criar, apurarDia, validar, chaveNome, PADRAO, AJUSTES, COR, ROTULO, NAO_TRABALHA, TIPOS_EXCECAO };

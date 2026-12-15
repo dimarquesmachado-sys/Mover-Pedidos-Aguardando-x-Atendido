@@ -35,7 +35,8 @@ assert.ok(P('adriano silva', '2026-12-16'), 'casa pelo primeiro nome, sem acento
 assert.strictEqual(tipo('Adriano', '2026-12-16'), 'folga', 'T1: Adriano 16/12 de folga');
 assert.ok(['Lucas', 'Ygor'].every((n) => tipo(n, '2026-12-16') === 'trabalho'), '16/12: Lucas e Ygor trabalham');
 /* dezembro, o resumo do documento (seção 7) */
-const DEZ = { Adriano: ['2026-12-16', '2026-12-20', '2026-12-22', '2026-12-27'], Lucas: ['2026-12-19', '2026-12-20', '2026-12-24', '2026-12-27'], Ygor: ['2026-12-17', '2026-12-20', '2026-12-23', '2026-12-27'] };
+/* (15/12/2026, o ajuste da equipe: os três trabalham 22, 23 e 24 e folgam todos no 26 — antes: folga de Adriano 22, Ygor 23, Lucas 24) */
+const DEZ = { Adriano: ['2026-12-16', '2026-12-20', '2026-12-26', '2026-12-27'], Lucas: ['2026-12-19', '2026-12-20', '2026-12-26', '2026-12-27'], Ygor: ['2026-12-17', '2026-12-20', '2026-12-26', '2026-12-27'] };
 for (const [n, folgas] of Object.entries(DEZ)) {
   for (let d = 16; d <= 31; d++) {
     const data = '2026-12-' + String(d).padStart(2, '0');
@@ -46,14 +47,41 @@ for (const [n, folgas] of Object.entries(DEZ)) {
   }
 }
 /* TESTE 5/6/9: os especiais */
-for (const n of ['Adriano', 'Ygor']) { const p = P(n, '2026-12-24'); assert.ok(p.tipo === 'especial' && p.esperado_min === 360 && p.abono_min === 144, 'T5 ' + n); }
-assert.strictEqual(tipo('Lucas', '2026-12-24'), 'folga', 'T6: Lucas 24/12 folga');
+for (const n of ['Adriano', 'Lucas', 'Ygor']) { const p = P(n, '2026-12-24'); assert.ok(p.tipo === 'especial' && p.esperado_min === 360 && p.abono_min === 144, 'T5 ' + n); }
+assert.deepStrictEqual(['Lucas', 'Adriano', 'Ygor'].map((n) => P(n, '2026-12-24').previsto.almoco_ini), ['11:00', '12:00', '13:00'], 'T6 (ajuste da equipe): o Lucas trabalha no 24 — o almoço em revezamento, como no 31');
 for (const n of ['Adriano', 'Lucas', 'Ygor']) { const p = P(n, '2026-12-31'); assert.ok(p.tipo === 'especial' && p.esperado_min === 360 && p.abono_min === 144, 'T9 ' + n); }
 assert.strictEqual(P('Lucas', '2026-12-31').previsto.almoco_ini, '11:00', '31/12: o almoço do Lucas é 11h');
 /* TESTE 7, 8, 10 */
 assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2026-12-25') === 'feriado'), 'T7: 25/12 feriado');
-assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2026-12-26') === 'trabalho' && P(n, '2026-12-26').esperado_min === 504), 'T8: 26/12 sábado, os três, jornada normal');
+assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2026-12-26') === 'folga_semanal' && P(n, '2026-12-26').esperado_min === 0), 'T8 (ajuste da equipe): 26/12 sábado, folga dos três');
+assert.ok(['2026-12-22', '2026-12-23'].every((d) => ['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, d) === 'trabalho' && P(n, d).esperado_min === 504)), 'ajuste da equipe: 22 e 23, os três trabalham');
 assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2027-01-01') === 'feriado' && tipo(n, '2027-01-02') === 'folga_semanal' && tipo(n, '2027-01-03') === 'dsr'), 'T10: 1º feriado, 2 folga semanal, 3 domingo');
+/* 15/12/2026 — O AJUSTE DA EQUIPE TAMBÉM NA ESCALA JÁ GRAVADA (E.AJUSTES): o arquivo que ainda tem o calendário de antes nessas datas
+   passa pro novo (gravado com histórico); o que já está no novo fica; o que a administração mudou nessas datas não é tocado (aviso) */
+{
+  const A0 = E.AJUSTES[0];
+  const antiga = () => { const c = JSON.parse(JSON.stringify(E.PADRAO)); for (const d of Object.keys(A0.antes)) c.excecoes[d] = JSON.parse(JSON.stringify(A0.antes[d])); return c; };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ponto-ajuste-'));
+  const montar = (c) => { const arq = path.join(dir, 'e' + Math.random() + '.json'), hist = arq + '.hist'; if (c) fs.writeFileSync(arq, JSON.stringify(c)); return { e: E.criar({ arquivo: arq, historico: hist }), arq, hist }; };
+  /* (a) a gravada com o calendário de antes — com as chaves em outra ordem, como o painel grava */
+  const c0 = antiga(); c0.excecoes['2026-12-24'] = c0.excecoes['2026-12-24'].map((x) => Object.fromEntries(Object.entries(x).reverse()));
+  let m = montar(c0);
+  assert.strictEqual(m.e.programa('Lucas', '2026-12-24').tipo, 'folga', '(antes do ajuste: o arquivo manda)');
+  const r = m.e.aplicarAjustes();
+  assert.deepStrictEqual(r.map((x) => [x.id, x.aplicado]), [[A0.id, true]], 'aplicado na gravada');
+  assert.deepStrictEqual(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-26'].map((d) => m.e.programa('Lucas', d).tipo + '/' + m.e.programa('Adriano', d).tipo), ['trabalho/trabalho', 'trabalho/trabalho', 'especial/especial', 'folga_semanal/folga_semanal'], 'a gravada ficou com o ajuste');
+  assert.ok(/ajuste da equipe/.test(fs.readFileSync(m.hist, 'utf8')) && m.e.config().origem === 'arquivo', 'com histórico, e o resto do arquivo segue valendo');
+  assert.deepStrictEqual(m.e.aplicarAjustes(), [], 'já aplicado: nada a fazer');
+  /* (b) a administração mudou o 24/12 no painel: o ajuste não é aplicado e o aviso fica */
+  const c1 = antiga(); c1.excecoes['2026-12-24'][0] = { quem: 'Lucas', tipo: 'trabalho' };
+  m = montar(c1);
+  assert.deepStrictEqual(m.e.aplicarAjustes().map((x) => x.aplicado), [false], 'mudada pela administração: não aplica');
+  assert.ok(m.e.programa('Lucas', '2026-12-26').tipo === 'trabalho' && m.e.avisosAjuste().length === 1 && !fs.existsSync(m.hist), 'nada mudou, sem histórico, e o aviso fica');
+  /* (c) sem arquivo: o padrão, que já é o novo */
+  m = montar(null);
+  assert.deepStrictEqual(m.e.aplicarAjustes(), [], 'sem arquivo: nada a aplicar');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 /* TESTE 11, 12, 13 */
 assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2027-01-04') === 'trabalho' && P(n, '2027-01-04').previsto.entrada === '08:00' && P(n, '2027-01-04').previsto.saida === '18:00'), 'T11: 04/01 retorno 08–18');
 assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => tipo(n, '2027-01-25') === 'trabalho'), 'T12: 25/01 (aniversário de SP) é dia normal em Taboão');
@@ -243,7 +271,7 @@ async function post(p, body) {
   const da = (d) => A.find((x) => x.data === d);
   assert.ok(da('2026-12-16').folga_trabalhada === 240 && da('2026-12-16').trabalhado === 0 && da('2026-12-16').saldo_efetivo === 0, 'folga trabalhada no tratamento');
   assert.ok(da('2026-12-24').trabalhado === 360 && da('2026-12-24').abono_min === 144 && da('2026-12-24').saldo_efetivo === 0, 'T5 no tratamento');
-  assert.ok(da('2026-12-22').prog.cor === 'verde' && da('2026-12-24').prog.cor === 'amarelo', 'as cores');
+  assert.ok(da('2026-12-16').prog.cor === 'verde' && da('2026-12-22').prog.cor === 'branco' && da('2026-12-24').prog.cor === 'amarelo', 'as cores (22/12: dia normal desde o ajuste da equipe)');
   /* fora da lista: o cálculo antigo mesmo depois de 16/12 */
   const Z = (await get('/ponto/admin/dias?funcionario_id=4&inicio=2026-12-16&fim=2026-12-16')).j.dias;
   assert.ok(Z[0].esperado === 528 && !Z[0].prog, 'quem não está na escala nova segue a antiga');
