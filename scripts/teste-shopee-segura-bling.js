@@ -62,7 +62,7 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     assert.ok(!L[7] && man[7], 'o Bling recusou o PATCH: não acompanha, fica no cache (tenta no próximo ciclo)');
     assert.ok(!L[8] && man[8] && r.naoAplicados === 1, 'o Bling aceitou e não aplicou: não acompanha');
     assert.ok(L[9] && L[9].estado === 'aguardando' && L[9].conferido === true && !man[9], 'PATCH sem resposta: relê — o Bling aplicou, acompanha');
-    assert.ok(L[10] && L[10].estado === 'aguardando' && L[10].conferido === false && man[10], 'PATCH e releitura sem resposta: acompanha (o Bling pode ter aplicado), mas sem confirmar não apaga o cache');
+    assert.ok(L[10] && L[10].estado === 'aguardando' && L[10].conferido === false && !man[10] && fs.existsSync(path.join(m.dir, '10')), 'PATCH e releitura sem resposta: acompanha (o Bling pode ter aplicado) e sai do manifesto — a reconciliação não apaga a pasta dele (Codex #1323)');
     assert.strictEqual(r.levados, 3, 'levados: 1, 9 e 10');
 
     /* o Bling desfaz: o 1 aparece no ATENDIDO de novo, com a marca — levado de novo, até 3x no dia; depois fica parado */
@@ -77,6 +77,21 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     m.st.t += 86400000; man[1] = ped(8000, 'SN1');
     const rDia = await silencio(() => m.peca.levar(man, [{ id: '1' }]));
     assert.ok(rDia.levados === 1 && m.sit[1] === AGUARD, 'no dia seguinte volta a levar');
+  }
+
+  { /* Codex #1323 (P1): a lista do começo do ciclo mostra o acompanhado no ATENDIDO, mas o detalhe de AGORA diz AGUARDANDO (ou
+       não responde) — segue acompanhado, sem virar "desfeito", e continua sendo perguntado */
+    const m = montar({ sit: { 1: AGUARD } });
+    m.st.mudo.add('2');
+    fs.writeFileSync(path.join(m.dir, SSB.ARQUIVO), JSON.stringify({ 1: { estado: 'aguardando', numero: 1, numero_loja: 'S1', desde: new Date(m.st.t).toISOString(), proxima: 0 },
+      2: { estado: 'aguardando', numero: 2, numero_loja: 'S2', desde: new Date(m.st.t).toISOString(), proxima: 0 } }));
+    const man = { 1: ped(1, 'S1'), 2: ped(2, 'S2') };
+    const r = await silencio(() => m.peca.levar(man, [{ id: '1' }, { id: '2' }]));
+    const L = m.lista();
+    assert.ok(r.desfeitos === 0 && L[1].estado === 'aguardando' && L[2].estado === 'aguardando' && !m.chamadas.some(c => c.startsWith('PATCH')), 'sem confirmar o ATENDIDO agora, não é desfeito ' + JSON.stringify({ r, L }));
+    m.st.shopee.S1 = erro(502, SEGURA); m.st.mudo.delete('2'); m.sit[2] = AGUARD; m.st.shopee.S2 = erro(502, SEGURA);
+    const p = await silencio(() => m.peca.perguntar());
+    assert.ok(p.perguntados === 2, 'e os dois continuam sendo perguntados à Shopee');
   }
 
   { /* a execução substituída pelo watchdog no meio (exigir lança): quem ela JÁ levou fica gravado na lista */
