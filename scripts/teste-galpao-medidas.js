@@ -327,7 +327,17 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     /* (15/12 — o dono: "a bolinha da esquerda que é das setinhas laranja, deixa então meio q na mm cor. já as setinhas do lado direito e
        onde clica pra colocar a medida, faz em outra cor tb conversando") o botão na cor da seta dele: pt-n o do chão (coral, como a seta
        da esquerda), pt-e a altura da longarina (violeta, como a setinha dentro dela), o resto sem (cinza-claro, como as setas claras) */
-    assert.deepStrictEqual(nums().map((b) => (/ pt-(n|e)\b/.exec(b.className) || [])[1] || '-').join(''), '--nenenene-', 'a cor de cada botão (o vão, a coluna; do chão/altura de cada longarina; a folga)');
+    /* (15/12 — o dono: "lá em cimão, deixa uma cor exclusiva, pra medida do q vai do topo da longarina do alto até o teto do galpão")
+       a folga com a cor dela (pt-f, verde) */
+    assert.deepStrictEqual(nums().map((b) => (/ pt-(n|e|f)\b/.exec(b.className) || [])[1] || '-').join(''), '--nenenenef', 'a cor de cada botão (o vão, a coluna; do chão/altura de cada longarina; a folga)');
+    /* (15/12 — o dono: "No rodapé, coloca as instruções, seta laranja: medida do chão até o topo da longarina. Por isto q por cor é
+       legal. Vc pode mencionar se referir por cor … e a instrução por cor") a legenda por cor no pé do desenho, e o campo aberto
+       falando a cor da seta */
+    const leg = () => [...html().matchAll(/<div class="lg-(\w+)"><i><\/i><b>([^<]*)<\/b> ([^<]*)<\/div>/g)].map((x) => x[1] + '|' + x[2] + ' ' + x[3]);
+    assert.deepStrictEqual(leg(), ['n|Seta laranja: do chão até o TOPO de cada longarina', 'e|Seta roxa: a altura da própria longarina', 'f|Seta verde: do topo da última longarina até o teto (o ferro do telhado)',
+      'f|Seta branca: o vão (de uma coluna à outra) e a largura da coluna'.replace('f|', 'c|')], 'a legenda: uma linha por cor');
+    assert.ok(html().includes('<div class="lg-falta"><b>?</b> amarelo: falta medir</div></div>') && html().indexOf('<div class="pd-leg">') > html().indexOf('<div class="pd-chao">'), 'o "?" amarelo, e tudo no pé do desenho (depois do chão)');
+    assert.ok(html().includes('<div class="ed-como">Seta laranja: Trena no chão, até a parte de CIMA da longarina onde o nível 02 apoia.</div>'), 'o campo aberto fala a cor da seta');
     assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, false, true, false, true, false, true, false, true]);
     /* abre já no 1º que falta, com o campo logo embaixo da longarina dele (entre a longarina do 02 e o nível 01) */
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '2', '']);
@@ -474,7 +484,8 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       assert.ok(um, 'há porta-palete de um nível só na planta');
       vm.runInContext("abrir('" + um.codigo + "')", caixa);
       assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].replace(/: (falta medir|[\d,]+ cm)$/, '')), ['Vão livre', 'Largura da coluna', 'Folga: do chão até o ferro do telhado'], um.codigo + ': o vão, a coluna e a folga (do chão)');
-      assert.ok(/<div class="pd-esp so1">[\s\S]*?<div class="pd-folga">[\s\S]*?<i class="pd-fseta"><\/i><div class="pd-baixo">/.test(html()), 'a folga (na esquerda: so1) e, embaixo, o vão e a coluna'); }
+      assert.ok(/<div class="pd-esp so1">[\s\S]*?<div class="pd-folga">[\s\S]*?<i class="pd-fseta"><\/i><div class="pd-baixo">/.test(html()), 'a folga (na esquerda: so1) e, embaixo, o vão e a coluna');
+      assert.deepStrictEqual(leg(), ['f|Seta verde: do chão até o teto (o ferro do telhado)', 'c|Seta branca: o vão (de uma coluna à outra) e a largura da coluna'], 'a legenda do prédio sem longarina: só as cores que ele tem'); }
     vm.runInContext("abrir('A-08')", caixa);
     assert.ok(!/ so1"/.test(html()), 'o prédio de vários níveis: a folga na direita, como sempre');
     /* a ESTANTE: a 1ª bandeja de baixo é a do nível 01 (N1, sem E1 — a conta não usa a altura dela), a profundidade é o P */
@@ -482,6 +493,8 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     assert.deepStrictEqual(nums().map((b) => b.dataset.ponto && b.attrs['aria-label'].split(':')[0]).slice(0, 6), ['Vão livre', 'Profundidade da bandeja', 'Largura da coluna', 'Nível 01', 'Nível 02', 'Nível 02'],
       'a estante: o vão, a profundidade e a coluna (embaixo), a bandeja do 01 (só do chão), a do 02 (do chão e a altura dela)…');
     assert.ok(/<button[^>]*aria-label="Profundidade da bandeja[^"]*"[^>]*><span>fundo<\/span><b class="v">/.test(html()), 'a profundidade (sem seta) com a palavra "fundo"');
+    assert.deepStrictEqual(leg().map((x) => x.split(':')[0]), ['n|Seta laranja', 'e|Seta roxa', 'f|Seta verde', 'c|Seta branca'], 'a legenda da estante');
+    assert.ok(leg()[0].endsWith('do chão até o TOPO de cada bandeja') && leg()[1].endsWith('a altura da própria bandeja'), 'na estante, "bandeja"');
     /* as setas da estante: a 1ª é a da bandeja do 01 (a estante não tem chão de nível) */
     assert.deepStrictEqual(setas(), ['04:....', '__:c...', '03:p...', '__:pc..', '02:pp..', '__:ppc.', '01:ppp.', '__:pppc', '__:....'], 'a estante: uma seta por bandeja, a do 01 colada no prédio');
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */

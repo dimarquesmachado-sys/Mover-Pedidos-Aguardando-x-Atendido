@@ -134,7 +134,7 @@
      dos dois lados, o chão, e as setas de cada medida (abaixo). Cada medida é um botão no lugar dela, com o nome do desenho da
      equipe (V, M, N1, E1… F — o dono: "Segue a nomenclatura disso ao inves de números"; amarelo = falta, verde = medida); o toque
      abre o campo logo embaixo, com o que medir escrito */
-  .pd{--pn:28px;--poste:9px;--seta:#f2734f;--alt:#ad91ff;--alt-escuro:#3d1d9e;--cota:#cfd6e6;margin:6px 0 2px}   /* (o --pn vem no style do desenho: 22 px + 5 por seta do N) */
+  .pd{--pn:28px;--poste:9px;--seta:#f2734f;--alt:#ad91ff;--alt-escuro:#3d1d9e;--topo:#3ee6a8;--cota:#cfd6e6;margin:6px 0 2px}   /* (o --pn vem no style do desenho: 22 px + 5 por seta do N) */
   .pd-linha{display:flex;align-items:stretch}
   .pd-n{flex:none;width:var(--pn);display:flex;align-items:stretch;font-size:14px;font-weight:800}
   .pd-n>b{flex:1 1 auto;display:flex;align-items:center;min-width:0}
@@ -160,9 +160,9 @@
   .pd-esp.conf{box-shadow:inset 0 0 0 2px #e05252} .pd-esp.conf .pd-livre{color:#ff9b9b;font-weight:700}
   /* (15/12) a FOLGA: uma setinha do topo da última longarina até o ferro do telhado, de ponta a ponta do nível de cima (o dono: "E onde
      é o FOlga, é a medida do topo da última longarina, até o teto (onde tá ferro do telhado = topo do galpão)"), com o valor do lado */
-  .pd-fseta{position:absolute;right:8px;top:0;bottom:0;width:7px;background:linear-gradient(var(--cota),var(--cota)) center/1px calc(100% - 8px) no-repeat}
+  .pd-fseta{position:absolute;right:8px;top:0;bottom:0;width:7px;background:linear-gradient(var(--topo),var(--topo)) center/1px calc(100% - 8px) no-repeat}
   .pd-fseta::before,.pd-fseta::after{content:'';position:absolute;left:1px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
-  .pd-fseta::before{top:1px;border-bottom:5px solid var(--cota)} .pd-fseta::after{bottom:1px;border-top:5px solid var(--cota)}
+  .pd-fseta::before{top:1px;border-bottom:5px solid var(--topo)} .pd-fseta::after{bottom:1px;border-top:5px solid var(--topo)}
   .pd-fseta.ab{background-image:linear-gradient(#fff,#fff)} .pd-fseta.ab::before{border-bottom-color:#fff} .pd-fseta.ab::after{border-top-color:#fff}
   .pd-folga{position:absolute;right:20px;top:3px}
   /* (o prédio de UM nível só — o de cima é o de baixo: a folga, do chão ao ferro, vai pra ESQUERDA, e o vão e a coluna descem pra
@@ -205,7 +205,14 @@
      o vão, a coluna e a folga (as setas claras). Medida: o contorno cheio; falta: o contorno tracejado e o "?" amarelo */
   .pt{--tom:var(--cota);display:inline-flex;align-items:baseline;justify-content:center;gap:3px;min-width:42px;min-height:34px;padding:7px 10px 0;border-radius:999px;background:#0f1528;
       border:1.5px solid var(--tom);color:var(--texto);font-size:12px;font-weight:600;white-space:nowrap}
-  .pt-n{--tom:var(--seta)} .pt-e{--tom:var(--alt)}
+  .pt-n{--tom:var(--seta)} .pt-e{--tom:var(--alt)} .pt-f{--tom:var(--topo)}
+  /* (15/12) a LEGENDA POR COR, no pé do desenho (o dono: "No rodapé, coloca as instruções, seta laranja: medida do chão até o topo da
+     longarina. Por isto q por cor é legal … lá em cimão, deixa uma cor exclusiva, pra medida do q vai do topo da longarina do alto até
+     o teto do galpão. Aí outra medida cor pras alturas da longarina... e a instrução por cor"): uma linha por cor, com a amostra */
+  .pd-leg{display:flex;flex-direction:column;gap:3px;margin:8px 0 0;font-size:12.5px;line-height:1.35;color:var(--calmo)}
+  .pd-leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--lg)}
+  .pd-leg b{font-weight:700;color:var(--lg)}
+  .lg-n{--lg:var(--seta)} .lg-e{--lg:var(--alt)} .lg-f{--lg:var(--topo)} .lg-c{--lg:var(--cota)} .lg-falta{--lg:#f2b33d}
   .pt.falta{border-style:dashed}
   .pt span{color:var(--calmo);font-weight:500}
   .pt .v{font-size:14px;color:var(--tom)} .pt.falta .v{color:#f2b33d}
@@ -383,17 +390,17 @@ window.addEventListener('resize', () => { ajustarPlanta(); });
    E1, E2, visualmente é fácil entender") */
 function pontos(m){
   const estante = m.tipo === 'estante', peca = estante ? 'bandeja' : 'longarina';
-  const l = [{ campo: 'vao', v: m.vao, rot: 'Vão livre', como: 'De frente: da face de DENTRO de uma coluna até a face de dentro da outra (o espaço onde os ' + (estante ? 'produtos' : 'paletes') + ' entram).' }];
+  const l = [{ campo: 'vao', cor: 'branca', v: m.vao, rot: 'Vão livre', como: 'De frente: da face de DENTRO de uma coluna até a face de dentro da outra (o espaço onde os ' + (estante ? 'produtos' : 'paletes') + ' entram).' }];
   if (!m.prof_fixa) l.push({ campo: 'prof', v: m.prof, curto: 'fundo', rot: 'Profundidade da bandeja', como: 'De lado: da frente até o fundo da bandeja.' });
-  l.push({ campo: 'montante', v: m.montante, rot: 'Largura da coluna', como: 'De frente: a face da coluna azul onde fica a etiqueta do prédio.' });
+  l.push({ campo: 'montante', cor: 'branca', v: m.montante, rot: 'Largura da coluna', como: 'De frente: a face da coluna azul onde fica a etiqueta do prédio.' });
   m.niveis_med.slice().reverse().forEach((n) => {
     if (n.chao) return;
-    l.push({ campo: 'altura', nivel: n.nivel, v: n.altura, rot: 'Nível ' + dois(n.nivel) + ': do chão até o TOPO da ' + peca, como: 'Trena no chão, até a parte de CIMA da ' + peca + ' onde o nível ' + dois(n.nivel) + ' apoia.' });
-    if (n.nivel >= 2) l.push({ campo: 'perfil', nivel: n.nivel, v: n.perfil, rot: 'Nível ' + dois(n.nivel) + ': a altura da própria ' + peca, como: 'De frente, de baixo até em cima da ' + peca + ' laranja do nível ' + dois(n.nivel) + '.' });
+    l.push({ campo: 'altura', nivel: n.nivel, cor: 'laranja', v: n.altura, rot: 'Nível ' + dois(n.nivel) + ': do chão até o TOPO da ' + peca, como: 'Trena no chão, até a parte de CIMA da ' + peca + ' onde o nível ' + dois(n.nivel) + ' apoia.' });
+    if (n.nivel >= 2) l.push({ campo: 'perfil', nivel: n.nivel, cor: 'roxa', v: n.perfil, rot: 'Nível ' + dois(n.nivel) + ': a altura da própria ' + peca, como: 'De frente, de baixo até em cima da ' + peca + ' laranja do nível ' + dois(n.nivel) + '.' });
   });
   /* (15/12 — o dono: "E onde é o FOlga, é a medida do topo da última longarina, até o teto (onde tá ferro do telhado = topo do galpão)") */
   const semPeca = !estante && m.niveis < 2;   /* (o porta-palete de um nível só: do chão) */
-  l.push({ campo: 'folga', v: m.folga, rot: 'Folga: do ' + (semPeca ? 'chão' : 'topo da última ' + peca) + ' até o ferro do telhado', como: 'Do ' + (semPeca ? 'chão' : 'TOPO da última ' + peca) + ' até o ferro do telhado (o topo do galpão).' });
+  l.push({ campo: 'folga', cor: 'verde', v: m.folga, rot: 'Folga: do ' + (semPeca ? 'chão' : 'topo da última ' + peca) + ' até o ferro do telhado', como: 'Do ' + (semPeca ? 'chão' : 'TOPO da última ' + peca) + ' até o ferro do telhado (o topo do galpão).' });
   l.forEach((x, i) => { x.i = i; });
   return l;
 }
@@ -402,7 +409,7 @@ let aberto = null;   /* a medida com o campo aberto ({ campo, nivel }) — null:
 function botaoPonto(x){
   if (!x) return '';
   /* (a cor da seta: coral o do chão, violeta a altura da longarina, o resto cinza-claro; o "cm" do lado do número) */
-  const tom = x.campo === 'altura' ? ' pt-n' : x.campo === 'perfil' ? ' pt-e' : '';
+  const tom = x.campo === 'altura' ? ' pt-n' : x.campo === 'perfil' ? ' pt-e' : x.campo === 'folga' ? ' pt-f' : '';
   return '<button type="button" class="pt' + tom + (x.v == null ? ' falta' : '') + (mesmo(x, aberto) ? ' aberto' : '') + '" data-ponto="' + x.i + '"' + (travado ? ' disabled' : '') +
     ' aria-label="' + esc(x.rot + (x.v == null ? ': falta medir' : ': ' + num(x.v) + ' cm')) + '">' + (x.curto ? '<span>' + esc(x.curto) + '</span>' : '') + '<b class="v">' + (x.v == null ? '?' : esc(num(x.v))) + '</b>' +
     (x.v == null ? '' : '<small>cm</small>') + '</button>';
@@ -413,7 +420,7 @@ let msgFicha = { t: '', tipo: '' };
 function campoAberto(lista){
   const x = lista.find((y) => mesmo(y, aberto));
   if (!x) return '';
-  return '<div class="ed" id="ed"><div class="ed-tit"><span>' + esc(x.rot) + '</span><button type="button" class="sec volta" data-acao="ed-voltar">◂ voltar</button></div><div class="ed-como">' + esc(x.como) + '</div>' +
+  return '<div class="ed" id="ed"><div class="ed-tit"><span>' + esc(x.rot) + '</span><button type="button" class="sec volta" data-acao="ed-voltar">◂ voltar</button></div><div class="ed-como">' + esc((x.cor ? 'Seta ' + x.cor + ': ' : '') + x.como) + '</div>' +
     '<div class="ed-linha"><input id="edValor" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-campo="' + x.campo + '"' + (x.nivel ? ' data-nivel="' + x.nivel + '"' : '') +
     ' value="' + esc(num(x.v)) + '" data-antes="' + esc(num(x.v)) + '"' + (travado ? ' disabled' : '') + ' aria-label="' + esc(x.rot + ' (cm)') + '"><span>cm</span>' +
     '<button type="submit" class="ok"' + (travado ? ' disabled' : '') + '>OK</button><button type="button" class="sec" data-acao="ed-prox">pular ▸</button></div>' +
@@ -456,7 +463,21 @@ function desenhoPredio(m, lista){
       (pe ? '<span class="pd-ee">' + botaoPonto(pe) + '<i class="pd-e' + (mesmo(pe, aberto) ? ' ab' : '') + '"></i></span>' : '') + '</div></div>' + comCampo(al, pe);
   });
   h += '<div class="pd-linha">' + lado('', 0, B + 1, true) + '<div class="pd-chao">chão</div></div>';
-  return h + '</div>';
+  return h + legenda(m, lista) + '</div>';
+}
+/* (15/12) a LEGENDA POR COR, no pé do desenho (o dono: "No rodapé, coloca as instruções, seta laranja: medida do chão até o topo da
+   longarina. Por isto q por cor é legal. Vc pode mencionar se referir por cor … e a instrução por cor. q visualmente fica fácil e
+   compatível"): só as cores que o prédio tem (o porta-palete de um nível só não tem longarina; a estante do 01, nenhuma altura) */
+function legenda(m, lista){
+  const peca = m.tipo === 'estante' ? 'bandeja' : 'longarina', tem = (c) => lista.some((x) => x.campo === c);
+  const semPeca = !tem('altura');
+  const itens = [];
+  if (tem('altura')) itens.push(['n', 'Seta laranja', 'do chão até o TOPO de cada ' + peca]);
+  if (tem('perfil')) itens.push(['e', 'Seta roxa', 'a altura da própria ' + peca]);
+  itens.push(['f', 'Seta verde', 'do ' + (semPeca ? 'chão' : 'topo da última ' + peca) + ' até o teto (o ferro do telhado)']);
+  itens.push(['c', 'Seta branca', 'o vão (de uma coluna à outra) e a largura da coluna']);
+  return '<div class="pd-leg">' + itens.map(([c, cor, txt]) => '<div class="lg-' + c + '"><i></i><b>' + cor + ':</b> ' + esc(txt) + '</div>').join('') +
+    '<div class="lg-falta"><b>?</b> amarelo: falta medir</div></div>';
 }
 function iguais(){
   /* os prédios de onde dá pra copiar: a mesma estrutura e os mesmos níveis, com alguma medida (menos o aberto) */
@@ -471,7 +492,7 @@ function desenharFicha(msg, tipo, foco){
   const estante = m.tipo === 'estante', lista = pontos(m);
   let h = '<form id="fForm" autocomplete="off"><div class="f-tit"><h2>' + esc(m.codigo) + '</h2><small>' + (estante ? 'estante' : 'porta-palete') + ' · ' + m.niveis + (m.niveis === 1 ? ' nível' : ' níveis') +
     (estante ? '' : ' × ' + m.aptos + (m.aptos === 1 ? ' palete' : ' paletes')) + '</small><span class="sit ' + m.situacao + '">' + SIT[m.situacao] + (m.situacao === 'parcial' ? ' · faltam ' + m.faltam : '') + '</span></div>';
-  h += '<div class="dica">Toque na medida, coloque em cm e OK. O ? amarelo = falta medir.</div>';
+  h += '<div class="dica">Toque na medida, coloque em cm e OK. O que é cada cor está embaixo do desenho.</div>';
   h += desenhoPredio(m, lista);
   h += '<div class="msg' + (tipo ? ' ' + tipo : '') + '" id="fMsg">' + esc(msg || '') + '</div>';
   if (m.conferir && m.conferir.length) h += '<div class="confs">' + m.conferir.map((t) => '<div>⚠️ ' + esc(t) + '</div>').join('') + '</div>';
