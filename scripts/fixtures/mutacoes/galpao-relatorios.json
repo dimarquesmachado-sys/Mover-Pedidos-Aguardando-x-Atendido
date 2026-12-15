@@ -1010,8 +1010,8 @@
   {
    "nome": "v2 a tela dos relatórios fora da versão do WMS",
    "arquivo": "lib/galpao-versao.js",
-   "de": "|configuracoes-galpao|relatorios-galpao)\\.html$",
-   "para": "|configuracoes-galpao)\\.html$",
+   "de": "|configuracoes-galpao|relatorios-galpao|medidas-galpao)\\.html$",
+   "para": "|configuracoes-galpao|medidas-galpao)\\.html$",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1019,8 +1019,8 @@
   {
    "nome": "d1 o WMS desligado não responde pelos relatórios",
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
-   "de": "'/galpao-tarefas', '/galpao-relatorios'];",
-   "para": "'/galpao-tarefas'];",
+   "de": "'/galpao-tarefas', '/galpao-relatorios', '/galpao-medidas'];",
+   "para": "'/galpao-tarefas', '/galpao-medidas'];",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
