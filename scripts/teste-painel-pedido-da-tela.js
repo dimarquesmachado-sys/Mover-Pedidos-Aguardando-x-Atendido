@@ -93,6 +93,17 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     soltaPed(); await b;
     assert.ok(T.ctx.pedidoAtual === null && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'a abertura mais nova que não abriu solta a reserva');
   }
+  /* Codex #1331: a abertura velha cuja etiqueta FALHA (com B já aberto) solta a reserva que fez */
+  {
+    const T = montar({});
+    const fetch0 = T.ctx.fetch; let n = 0, falha;
+    T.ctx.fetch = async (u) => { n++; if (n === 1) { await new Promise((r) => { falha = r; }); throw new Error('rede caiu'); } return fetch0(u); };
+    const a = T.ctx.selecionar('11'); await folga(); await folga();
+    await T.ctx.selecionar('22');
+    falha(); await a;
+    assert.ok(T.ctx.pedidoAtual.bling_id === '22' && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'Codex #1331: a reserva da abertura velha que falhou é solta');
+    assert.ok(!T.ev.toasts.some((m) => /rede caiu/.test(m)), '…sem aviso de erro do pedido que já não é o da tela');
+  }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {
     const T = montar({ esperaPedido: { 11: true } });

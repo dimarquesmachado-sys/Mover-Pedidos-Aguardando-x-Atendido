@@ -89,6 +89,12 @@
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "if(!velha()){ _abrindo = null; if(!pedidoNaTela(id)) liberarReserva(id); } };",
    "para": "if(!velha()){ _abrindo = null; } };"
+  },
+  {
+   "nome": "k15 — a abertura velha que falhou deixa a reserva presa (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "toast('Erro: '+e.message); } else largar(); }",
+   "para": "toast('Erro: '+e.message); } }"
   }
  ]
 }
