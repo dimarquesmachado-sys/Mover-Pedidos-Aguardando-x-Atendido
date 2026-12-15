@@ -1,0 +1,129 @@
+{
+  "origem": "Diário do Vendedor Piloto (Etapa 1 da revisão consolidada do ChatGPT, 14/12/2026, trazida pelo dono: \"Registrar a situação encontrada, a recomendação, a decisão da gaiola, a decisão do proprietário, a execução e o resultado posteriormente observado\")",
+  "_nota": "lib/vendedor-diario.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+  "testes": [
+    "scripts/teste-vendedor-diario.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "d1 em sombra, EXECUTADA passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "if (EXECUCOES_REAIS.includes(e.status) && estado.recomendacao.modo === 'sombra') throw",
+      "para": "if (false) throw"
+    },
+    {
+      "nome": "d2 execução real sem decisão do dono que autorize",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (EXECUCOES_REAIS.includes(e.status) && !(estado.decisao && ['CONCORDO', 'MINHA_DECISAO', 'OUTRA_ESTRATEGIA'].includes(estado.decisao.decisao))) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "d3 ADIAR autoriza execução",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "['CONCORDO', 'MINHA_DECISAO', 'OUTRA_ESTRATEGIA'].includes(estado.decisao.decisao)",
+      "para": "['CONCORDO', 'MINHA_DECISAO', 'OUTRA_ESTRATEGIA', 'ADIAR'].includes(estado.decisao.decisao)"
+    },
+    {
+      "nome": "d4 classificação comparativa sem execução real",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "      if (CLASSIFICACOES_COMPARATIVAS.includes(e.classificacao)) throw new Error('diário do vendedor: \"' + e.classificacao + '\" sem execução real",
+      "para": "      if (false) throw new Error('diário do vendedor: \"' + e.classificacao + '\" sem execução real"
+    },
+    {
+      "nome": "d5 ganho incremental sem execução real",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "      if (e.contra_controle && _n(e.contra_controle.incremental) != null) throw new Error('diário do vendedor: ganho incremental sem execução real",
+      "para": "      if (false) throw new Error('diário do vendedor: ganho incremental sem execução real"
+    },
+    {
+      "nome": "d6 comparação com o Controle sem o número",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (CLASSIFICACOES_COMPARATIVAS.includes(e.classificacao) && !(e.contra_controle && _n(e.contra_controle.incremental) != null)) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "d7 a projeção não executada entra no ganho",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "const reais = est.filter((s) => s.executada_de_verdade && s.resultado",
+      "para": "const reais = est.filter((s) => s.resultado"
+    },
+    {
+      "nome": "d8 resultado provisório entra no ganho",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "s.executada_de_verdade && s.resultado && !s.resultado.provisorio && s.resultado.contra_controle",
+      "para": "s.executada_de_verdade && s.resultado && s.resultado.contra_controle"
+    },
+    {
+      "nome": "d9 evento de outra empresa entra na recomendação",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  if (estado && estado.empresa !== empresa) throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "d10 o placar mistura as empresas",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "e.tipo === 'RECOMENDACAO' && e.empresa === empresa &&",
+      "para": "e.tipo === 'RECOMENDACAO' &&"
+    },
+    {
+      "nome": "d11 campo desconhecido entra no diário",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  for (const k of CAMPOS[e.tipo]) if (e[k] !== undefined) linha[k] = e[k];",
+      "para": "  for (const k of Object.keys(e)) if (!['em', 'tipo', 'empresa', 'id'].includes(k)) linha[k] = e[k];"
+    },
+    {
+      "nome": "d12 a decisão nova apaga a antiga (fica só a última)",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "decisoes: ev.filter((e) => e.tipo === 'DECISAO'),",
+      "para": "decisoes: [ultimo('DECISAO')].filter(Boolean),"
+    },
+    {
+      "nome": "d13 'não é possível estimar' vira zero",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "contribuicao_mes: _n(contrib.valor_mes),",
+      "para": "contribuicao_mes: _n(contrib.valor_mes) || 0,"
+    },
+    {
+      "nome": "d14 a recomendação repetida passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (estado) throw new Error('diário do vendedor: a recomendação ' + e.id + ' já existe');\n",
+      "para": ""
+    },
+    {
+      "nome": "d15 decisão sem recomendação passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  if (!estado || !estado.recomendacao) throw new Error('diário do vendedor: ' + tipo + ' sem a recomendação ' + e.id);\n",
+      "para": ""
+    },
+    {
+      "nome": "d16 MINHA_DECISAO sem os valores do dono passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (['OUTRA_ESTRATEGIA', 'MINHA_DECISAO'].includes(e.decisao) && !e.estrategia_alternativa && !e.valores) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "d17 o apelido não vira o id canônico",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  const empresa = _chave(e.empresa);\n  if (!empresa) throw new Error('diário do vendedor: empresa fora do cadastro: ' + e.empresa);",
+      "para": "  const empresa = String(e.empresa || '');\n  if (!empresa) throw new Error('diário do vendedor: empresa fora do cadastro: ' + e.empresa);"
+    },
+    {
+      "nome": "d18 linha cortada cola na próxima",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "fs.appendFileSync(arq, (_terminaSemQuebra(arq) ? '\\n' : '') + txt + '\\n');",
+      "para": "fs.appendFileSync(arq, txt + '\\n');"
+    },
+    {
+      "nome": "d19 o erro em reais usa o sinal (sem valor absoluto)",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "erros.reduce((t, v) => t + Math.abs(v), 0)",
+      "para": "erros.reduce((t, v) => t + v, 0)"
+    },
+    {
+      "nome": "d20 o diário usa o Ads proposto pelo otimizador em vez do final",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "previsao: { acao: c.estrategia_texto, preco: c.preco, ads: c.ads,",
+      "para": "previsao: { acao: c.estrategia_texto, preco: c.preco, ads: Object.assign({}, c.ads, { sugerido: c.ads && c.ads.otimizador != null ? c.ads.otimizador : c.ads && c.ads.sugerido }),"
+    }
+  ]
+}

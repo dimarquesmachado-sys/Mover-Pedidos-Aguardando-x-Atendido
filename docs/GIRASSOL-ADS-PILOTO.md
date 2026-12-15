@@ -428,3 +428,23 @@ tem mutação provada (`scripts/fixtures/mutacoes/ads-gaiola.json`, g40–g67).
   autonomia — até lá, nenhuma autonomia.
 - Casos 07 e 09 e o item 5 (lançamento, Controle no vendedor, cartão coerente, dados desconhecidos) são do otimizador e
   do vendedor: vão no PR seguinte.
+
+### Etapa 1 — o diário do vendedor (`lib/vendedor-diario.js`, 15/12)
+
+O que o ChatGPT pediu na seção 7 da revisão consolidada, com a base do diário dos agentes de preço (um arquivo por mês,
+só acrescenta, tolera linha cortada) — mas num arquivo próprio (`vendedor-diario-AAAA-MM.jsonl`): recomendação em sombra
+não é mudança de preço e não pode entrar na conta de frequência da gaiola de preço.
+
+- **Eventos ligados pelo id da recomendação:** RECOMENDACAO (sai do cartão FINAL — o mesmo número que o dono viu; a
+  proposta do otimizador antes das validações fica no cartão como auditoria), DECISAO (as seis do dono; decisão nova
+  acrescenta, a velha fica), EXECUCAO (os 11 estados), RESULTADO (as 10 classificações).
+- **O que ele recusa:** execução real em SOMBRA; execução real sem CONCORDO / MINHA_DECISAO / OUTRA_ESTRATEGIA;
+  "superior/inferior/equivalente ao Controle" e ganho incremental sem execução real; comparação sem o número do
+  Controle; evento de uma empresa na recomendação de outra; campo desconhecido (nada de comprador ou endereço).
+- **O placar (seção 8):** aceitação do dono (separada do desempenho), acerto de direção só nas avaliáveis, erro médio
+  absoluto e viés em reais, calibração por nível de confiança, inconclusivos à parte, por estratégia. Ganho incremental
+  só das executadas de verdade e comparadas ao Controle; sem isso, "NÃO AVALIÁVEL". A economia só projetada aparece à
+  parte, com o aviso de que não é ganho.
+- **Teste do fluxo:** fichas fictícias → vendedor de produção → diário → decisão simulada do dono → resultado simulado →
+  placar (`scripts/teste-vendedor-diario.js`); mutações 20/20. A gaiola unificada (etapa 2) e a reserva entram nesse
+  fluxo quando existirem.
