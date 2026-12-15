@@ -486,5 +486,5 @@ O esqueleto, sem chamar ninguém. A IA (quando existir) PROPÕE por cima do algo
 - **Placar separado:** a recomendação vai pro diário com `origem: 'ia'`; `placar().por_origem` mede o acerto da IA à
   parte do algoritmo.
 
-Mutações 23/23. Ligar de verdade = outra etapa: o dono aprova o orçamento e escolhe o modelo.
+Mutações 27/27 (JSON cortado ou custo zero no livro travam, custo zero da resposta vale o estimado, soma em reais arredondada antes do teto — Codex #1326). Ligar de verdade = outra etapa: o dono aprova o orçamento e escolhe o modelo.
 

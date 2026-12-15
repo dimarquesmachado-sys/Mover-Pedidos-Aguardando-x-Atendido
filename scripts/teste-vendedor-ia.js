@@ -76,6 +76,30 @@ const pede = (c, m) => c.propor(Object.assign({ sku: 'C01', skus_permitidos: ['C
     const r = await pede(cria(dir));
     assert.deepStrictEqual([r.chamou, /linha ilegível/.test(r.motivo), IA.custos(dir).total], [false, true, null]);
   }
+  /* (Codex #1326) JSON cortado no livro também trava (não some da conta) */
+  {
+    const dir = pasta('cortada');
+    fs.mkdirSync(path.dirname(IA.arquivoCustos(dir)), { recursive: true });
+    fs.writeFileSync(IA.arquivoCustos(dir), '{"dia":"2026-12-15","custo":0.1\n');
+    assert.deepStrictEqual([IA.gasto(dir, AGORA).desconhecido, (await pede(cria(dir))).chamou], [true, false]);
+    fs.writeFileSync(IA.arquivoCustos(dir), JSON.stringify({ dia: '2026-12-15', custo: 0 }) + '\n');
+    assert.strictEqual(IA.gasto(dir, AGORA).desconhecido, true, 'custo zero no livro é estragado');
+  }
+  /* (Codex #1326) resposta com custo ZERO vale o estimado: o orçamento anda */
+  {
+    const dir = pasta('zero');
+    const r = await pede(cria(dir, { transporte: resp({ custo: 0 }) }));
+    const l = JSON.parse(fs.readFileSync(IA.arquivoCustos(dir), 'utf8').trim());
+    assert.deepStrictEqual([r.custo, l.custo, l.estimado], [0.05, 0.05, true]);
+  }
+  /* (Codex #1326) o teto exato cabe: R$ 0,10 por chamada, teto de R$ 0,30 → três chamadas, a quarta não */
+  {
+    const dir = pasta('exato');
+    const c = cria(dir, { config: Object.assign({}, CFG, { custo_estimado_chamada: 0.1, orcamento_ia: Object.assign({}, CFG.orcamento_ia, { dia: 0.3 }) }), transporte: resp({ custo: 0.1 }) });
+    const r = [];
+    for (let i = 0; i < 4; i++) r.push((await pede(c)).chamou);
+    assert.deepStrictEqual(r, [true, true, true, false]);
+  }
   /* 5. erro da IA: o custo estimado é gravado mesmo assim, e nada é proposto */
   {
     const dir = pasta('erro');

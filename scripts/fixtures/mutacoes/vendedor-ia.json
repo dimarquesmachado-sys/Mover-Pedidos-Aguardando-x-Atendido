@@ -38,20 +38,20 @@
     {
       "nome": "i6 o orçamento do dia não é conferido antes",
       "arquivo": "lib/vendedor-ia.js",
-      "de": "      if (g.dia + est > cfg.orcamento_ia.dia || g.mes + est > cfg.orcamento_ia.mes) return",
-      "para": "      if (g.mes + est > cfg.orcamento_ia.mes) return"
+      "de": "      if (_r(g.dia + est) > cfg.orcamento_ia.dia || _r(g.mes + est) > cfg.orcamento_ia.mes) return",
+      "para": "      if (_r(g.mes + est) > cfg.orcamento_ia.mes) return"
     },
     {
       "nome": "i7 o orçamento do mês não é conferido antes",
       "arquivo": "lib/vendedor-ia.js",
-      "de": "      if (g.dia + est > cfg.orcamento_ia.dia || g.mes + est > cfg.orcamento_ia.mes) return",
-      "para": "      if (g.dia + est > cfg.orcamento_ia.dia) return"
+      "de": "      if (_r(g.dia + est) > cfg.orcamento_ia.dia || _r(g.mes + est) > cfg.orcamento_ia.mes) return",
+      "para": "      if (_r(g.dia + est) > cfg.orcamento_ia.dia) return"
     },
     {
       "nome": "i8 sem o custo real, o custo vira zero",
       "arquivo": "lib/vendedor-ia.js",
-      "de": "resp && _n(resp.custo) != null && resp.custo >= 0 ? resp.custo : est;",
-      "para": "resp && _n(resp.custo) != null && resp.custo >= 0 ? resp.custo : 0;"
+      "de": "      const custo = real ? resp.custo : est;",
+      "para": "      const custo = real ? resp.custo : 0;"
     },
     {
       "nome": "i9 erro da IA não grava custo",
@@ -142,6 +142,30 @@
       "arquivo": "lib/vendedor-ia.js",
       "de": "      if (!st.ligada) return { chamou: false,",
       "para": "      if (false) return { chamou: false,"
+    },
+    {
+      "nome": "i24 (Codex #1326) JSON cortado some do livro",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "    try { o = JSON.parse(l); } catch (e) { o = null; }",
+      "para": "    try { o = JSON.parse(l); } catch (e) { continue; }"
+    },
+    {
+      "nome": "i25 (Codex #1326) custo zero da resposta aceito",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "_n(resp.custo) != null && resp.custo > 0);",
+      "para": "_n(resp.custo) != null && resp.custo >= 0);"
+    },
+    {
+      "nome": "i26 (Codex #1326) custo zero no livro aceito",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "_n(o.custo) != null && o.custo > 0 && typeof o.dia === 'string') out.push(o);",
+      "para": "_n(o.custo) != null && o.custo >= 0 && typeof o.dia === 'string') out.push(o);"
+    },
+    {
+      "nome": "i27 (Codex #1326) a soma sem arredondar recusa o teto exato",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (_r(g.dia + est) > cfg.orcamento_ia.dia ||",
+      "para": "      if (g.dia + est > cfg.orcamento_ia.dia ||"
     }
   ]
 }
