@@ -58,7 +58,7 @@
   .tipo.devolucao{border-color:var(--pedido);color:var(--pedido)}
   .itens{margin:0 0 10px}
   /* um produto da nota: a foto, o nome, o SKU e o EAN, quantas peças (o quadrado laranja) e onde já está no WMS */
-  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "o o o" "g g g";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "o o o" "p p p" "g g g";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
   .item:first-child{border-top:0}
   .foto{grid-area:f;align-self:start;width:56px;height:56px;border-radius:7px;background:#fff center/contain no-repeat}
   .foto.vazia{background:var(--carta)}
@@ -69,6 +69,13 @@
   .item .qq small{display:block;font-size:11px;font-weight:600;opacity:.85}
   .item .onde{grid-area:o;font-size:13px;color:var(--calmo);margin-top:2px}
   .item .onde b{color:var(--texto);white-space:nowrap}
+  /* 15/12 (passo 6a) — COMO MONTAR O PALETE: a caixa master do produto, quantas a nota traz e quantas vão em cada camada, com o
+     desenho da camada vista de cima (o palete montado: 103 de largura × 125 de fundo — lib/galpao-palete) */
+  .item .pal{grid-area:p;display:flex;align-items:flex-start;gap:10px;margin-top:4px;font-size:13px;color:var(--calmo)}
+  .item .pal b{color:var(--texto)}
+  .pal-des{flex:none;position:relative;background:#6b4f2c;border:1px solid #a07a48;border-radius:2px}
+  .pal-des i{position:absolute;background:#d9a866;border:1px solid #4a3418;box-sizing:border-box}
+  .pal-txt{min-width:0} .pal-txt>div+div{margin-top:2px} .pal-dt{font-size:12px}
   /* (v119) o guardado: quanto já foi (e onde), o 📥 Guardar do que falta */
   .prog{font-size:13px;color:var(--calmo)} .prog b{color:var(--texto)} .prog.ok{color:var(--confere)}
   .item .gu{grid-area:g;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
@@ -104,7 +111,7 @@
     .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .top .wms,.top .empresa{display:none}
     .carta{padding:12px 10px;margin:10px 0}
-    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "o o o" "g g g"}
+    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "o o o" "p p p" "g g g"}
     .foto{width:44px;height:44px}
     .item .qq{font-size:20px;min-width:58px;padding:6px 4px}
   }
@@ -188,6 +195,32 @@ function ondeHtml(it){
   if (!it.onde.length) return '<div class="onde">📍 Ainda não está no WMS</div>';
   return '<div class="onde">📍 Já está em ' + it.onde.map((x) => '<b>' + esc(x.endereco) + '</b> (' + num(x.qtd) + ')').join(', ') + '</div>';
 }
+/* 15/12 (passo 6a) — COMO MONTAR O PALETE (o dono: "como o funcionário vai colocar a caixa no pallet … se ele vai colocar de lado,
+   se vão ser tipo cada andar com 5 caixas, com meia dúzia"): a caixa master conhecida do produto (a última que a contagem mediu),
+   quantas caixas a nota traz e QUANTAS VÃO EM CADA CAMADA do palete — em pé (a altura que foi medida em cima) e, se deitar cabe
+   mais, deitada —, com o desenho da camada vista de cima. Quantas camadas depende do nível (a carga dele, nas 📏 Medidas). Sem a
+   caixa master medida, nada (não se sabe) */
+const ESCALA_PAL = 0.62;   /* (px por cm: o palete de 103 × 125 fica com 64 × 78 px) */
+function desenhoCamada(o, area){
+  if (!o || !Array.isArray(o.blocos) || !o.blocos.length || !area) return '';
+  const k = ESCALA_PAL, px = (cm) => Math.round(cm * k * 10) / 10;
+  let caixas = '';
+  for (const b of o.blocos) for (let c = 0; c < b.cols; c++) for (let r = 0; r < b.rows; r++) {
+    caixas += '<i style="left:' + px(b.x0 + c * b.w) + 'px;top:' + px(b.y0 + r * b.d) + 'px;width:' + px(b.w) + 'px;height:' + px(b.d) + 'px"></i>';
+  }
+  return '<div class="pal-des" style="width:' + px(area.largura) + 'px;height:' + px(area.fundo) + 'px" title="a camada vista de cima (o palete com as caixas: ' + num(area.largura) + ' × ' + num(area.fundo) + ' cm)">' + caixas + '</div>';
+}
+function paleteHtml(it){
+  const pl = it.palete;
+  if (!pl || !pl.medida || !pl.em_pe) return '';
+  const m = pl.medida, em = pl.em_pe, dt = pl.deitada;
+  const quantas = pl.caixas ? '<b>' + num(pl.caixas) + (pl.caixas === 1 ? '</b> caixa master' : '</b> caixas master') + (pl.por_caixa ? ' de ' + num(pl.por_caixa) + ' peças' : '') : 'Caixa master';
+  let h = '<div class="pal">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div class="pal-txt"><div>📦 ' + quantas + ' · ' + num(m.l) + ' × ' + num(m.a) + ' × ' + num(m.p) + ' cm</div>';
+  h += em.por_camada > 0 ? '<div>🧱 No palete: <b>' + num(em.por_camada) + ' por camada</b>, em pé · camada de ' + num(em.altura) + ' cm</div>'
+    : '<div>🧱 Em pé, a caixa não cabe no palete</div>';
+  if (dt) h += '<div class="pal-dt">' + (em.por_camada > 0 ? 'Se a caixa pode deitar: ' : 'Deitada: ') + '<b>' + num(dt.por_camada) + ' por camada</b> · camada de ' + num(dt.altura) + ' cm' + (em.por_camada > 0 ? ' — cabe mais' : '') + '</div>';
+  return h + '</div></div>';
+}
 /* (v119) o produto que dá pra guardar: com o SKU e a quantidade */
 const guardavel = (it) => !!(it && it.codigo && Number(it.quantidade) > 0);
 const faltaDe = (it) => Math.max(0, (Number(it.quantidade) || 0) - (Number(it.guardado) || 0));
@@ -204,7 +237,7 @@ function itemHtml(n, it, i){
   const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   return '<div class="item">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + guHtml(n, it, i) + '</div>';
+    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 function progNota(n){
