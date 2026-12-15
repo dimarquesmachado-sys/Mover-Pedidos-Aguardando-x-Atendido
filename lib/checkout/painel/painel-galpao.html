@@ -1730,8 +1730,7 @@ async function anexarNF(id, numero){
 }
 
 function _avisoDispML(d){   /* 17/10: vendas do ML com prazo de disponibilidade (aguardando estoque) — fora da fila, mas à vista */
-  const l = (d && d.aguardando_disp_pedidos) || []; if (!l.length) return '';
-  const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';   /* 15/12: a Shopee também segura */
+  const l = (d && d.aguardando_disp_pedidos) || []; if (!l.length) return ''; const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';   /* 15/12: a Shopee também segura */
   return ' <span class="stwarn" onclick="setFiltroMkt(\'aguardandoml\')" title="toque pra ver os pedidos. Vendas que o marketplace ainda não liberou: no ML, aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado (a etiqueta sai na data que ele definir); na Shopee, a etiqueta só sai no horário que ela mostra no Seller Center. Não é problema do galpão até lá.">⏳ '+l.length+' aguardando '+quem+' liberar: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
 }
 function _avisoFullML(d){   /* 15/10: vendas FULL do ML que o Bling gravou como loja comum — fora da fila, mas à vista */

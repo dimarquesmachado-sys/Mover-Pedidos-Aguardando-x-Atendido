@@ -50,8 +50,8 @@
   {
    "nome": "s8 o aviso diz sempre o ML",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';",
-   "para": "  const quem = 'o ML';"
+   "de": " const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';",
+   "para": " const quem = 'o ML';"
   }
  ]
 }
