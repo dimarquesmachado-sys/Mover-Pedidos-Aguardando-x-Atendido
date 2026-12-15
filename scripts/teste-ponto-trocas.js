@@ -176,6 +176,11 @@ function montar(o) {
     await M.tr.salvarConfig({ cobertura_min: { 0: 0, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, minimo_absoluto: 1 });
     const op = await M.tr.opcoes('Adriano', '2027-01-12');
     assert.deepStrictEqual(op.candidatos.map((x) => x.nome).sort(), ['Lucas', 'Ygor'], 'dois elegíveis');
+    /* Codex #1332: pedir ao Lucas e depois ao Ygor (mesmas datas) são DOIS pedidos — o do Ygor não vira o do Lucas */
+    const sL = await M.tr.solicitar('Adriano', '2027-01-12', 'Lucas'), sY = await M.tr.solicitar('Adriano', '2027-01-12', 'Ygor');
+    assert.ok(sL.ok && sY.ok && !sY.repetida && sY.solicitacao.convidados.join() === 'Ygor', 'Codex #1332: outro colega = outro pedido');
+    assert.ok((await M.tr.solicitar('Adriano', '2027-01-12', 'Lucas')).repetida, 'o mesmo colega de novo: o mesmo pedido');
+    await M.tr.cancelar('Adriano', sL.solicitacao.id); await M.tr.cancelar('Adriano', sY.solicitacao.id);
     const s = await M.tr.solicitar('Adriano', '2027-01-12', 'todos');
     assert.deepStrictEqual(s.solicitacao.convidados.sort(), ['Lucas', 'Ygor'], 'solicitação aberta aos dois');
     const [r1, r2] = await Promise.all([M.tr.responder('Lucas', s.solicitacao.id, true), M.tr.responder('Ygor', s.solicitacao.id, true)]);
@@ -340,6 +345,13 @@ function montar(o) {
     assert.ok(adm.j.ok && adm.j.solicitacoes.some((x) => x.id === sid && x.status === 'efetivada'), 'admin: a lista');
     assert.strictEqual((await chamar('GET', '/ponto/admin/trocas', null, false)).s, 401, 'admin: sem a chave, 401');
     const comp = await chamar('GET', '/ponto/admin/trocas/comprovante?id=' + sid, null, true);
+    assert.ok(comp.j.includes('Adriano</th><td>trabalha em 09/01/2027 · folga em 07/01/2027') && comp.j.includes('Lucas</th><td>trabalha em 07/01/2027 · folga em 09/01/2027'), 'o comprovante diz a escala de cada um depois da troca');
+    /* Codex #1332: o comprovante da reversão pedida pelo Adriano (o solicitante da troca) diz a escala que volta */
+    const rv = await chamar('POST', '/ponto/folgas/reverter', { token: tokenDe(1), id: sid });
+    assert.ok(rv.j.ok, 'reversão pedida pelo Adriano');
+    const compR = await chamar('GET', '/ponto/admin/trocas/comprovante?id=' + rv.j.solicitacao.id, null, true);
+    assert.ok(compR.j.includes('Adriano (se efetivada)</th><td>trabalha em 07/01/2027 · folga em 09/01/2027') && compR.j.includes('Lucas (se efetivada)</th><td>trabalha em 09/01/2027 · folga em 07/01/2027'), 'Codex #1332: o comprovante da reversão segue o papel de cada um');
+    await chamar('POST', '/ponto/folgas/cancelar', { token: tokenDe(1), id: rv.j.solicitacao.id });
     assert.ok(typeof comp.j === 'string' && comp.j.includes('Comprovante de troca de folga') && comp.j.includes('Aceito por'), 'o comprovante');
     const compF = await chamar('POST', '/ponto/folgas/comprovante', { token: tokenDe(1), id: sid });
     assert.ok(compF.j.ok && /Comprovante/.test(compF.j.html), 'o comprovante pelo funcionário');

@@ -25,6 +25,16 @@ function criar(o) {
   const { trocas, funcionarioDoToken, adminOk, readBody, json, dataSP } = o;
   for (const k of ['trocas', 'funcionarioDoToken', 'adminOk', 'readBody', 'json', 'dataSP']) if (!o[k]) throw new Error('ponto-trocas-rotas: falta ' + k);
 
+  const br = (d) => String(d || '').split('-').reverse().join('/');
+  /* a escala de cada um DEPOIS da operação (Codex #1332: na reversão, o papel de cada um na troca original — o `a` volta a trabalhar
+     em data_folga e a folgar em data_trabalho; o `b`, o contrário; na troca, o solicitante folga em data_folga e o outro trabalha) */
+  function escalaDepois(s) {
+    if (!s.data_folga || !s.data_trabalho || (s.tipo !== 'troca' && s.tipo !== 'reversao')) return '';
+    let linhas;
+    if (s.tipo === 'reversao') { const r = s.troca_ref || {}; linhas = [[r.a, s.data_folga, s.data_trabalho], [r.b, s.data_trabalho, s.data_folga]]; }
+    else linhas = [[s.solicitante, s.data_trabalho, s.data_folga], [s.aceito_por || (s.convidados || []).join(' / '), s.data_folga, s.data_trabalho]];
+    return linhas.map(([n, trab, folga]) => '<tr><th>' + ESC(n || '—') + (s.status === 'efetivada' ? '' : ' (se efetivada)') + '</th><td>trabalha em ' + ESC(br(trab)) + ' · folga em ' + ESC(br(folga)) + '</td></tr>').join('');
+  }
   function comprovante(s) {
     const linhas = (s.historico || []).map((h) => '<tr><td>' + ESC(String(h.em).replace('T', ' ').slice(0, 19)) + ' UTC</td><td>' + ESC(h.evento) + '</td><td>' + ESC(h.por || '') + '</td><td>' + ESC(h.motivos ? h.motivos.join(' ') : (h.autorizacao || h.motivo || h.nota || '')) + '</td></tr>').join('');
     const esc0 = s.escala_original ? Object.keys(s.escala_original).map((n) => Object.keys(s.escala_original[n]).map((d) => '<tr><td>' + ESC(n) + '</td><td>' + ESC(d.split('-').reverse().join('/')) + '</td><td>' + ESC((s.escala_original[n][d] || {}).rotulo || '') + '</td></tr>').join('')).join('') : '';
@@ -35,8 +45,8 @@ function criar(o) {
       '<div class="k">Solicitação ' + ESC(s.id) + ' · regras ' + ESC(s.versao_regras || '') + ' · situação: <b>' + ESC(s.status_rotulo || s.status) + '</b></div>' +
       '<table><tr><th>Solicitante</th><td>' + ESC(s.solicitante) + '</td></tr><tr><th>Convidado(s)</th><td>' + ESC((s.convidados || []).join(', ')) + (s.recusas && s.recusas.length ? ' (recusaram: ' + ESC(s.recusas.join(', ')) + ')' : '') + '</td></tr>' +
       (s.aceito_por ? '<tr><th>Aceito por</th><td>' + ESC(s.aceito_por) + ' em ' + ESC(String(s.aceito_em || '').replace('T', ' ').slice(0, 19)) + ' UTC</td></tr>' : '') +
-      (s.data_folga ? '<tr><th>' + (s.tipo === 'ausencia' ? 'Data' : 'Nova folga do solicitante') + '</th><td>' + ESC(s.data_folga.split('-').reverse().join('/')) + '</td></tr>' : '') +
-      (s.data_trabalho ? '<tr><th>O solicitante trabalha em</th><td>' + ESC(s.data_trabalho.split('-').reverse().join('/')) + '</td></tr>' : '') +
+      (s.tipo === 'ausencia' && s.data_folga ? '<tr><th>Data</th><td>' + ESC(br(s.data_folga)) + '</td></tr>' : '') +
+      escalaDepois(s) +
       (s.autorizacao ? '<tr><th>Autorização</th><td>' + ESC(s.autorizacao) + '</td></tr>' : '') +
       (s.obs ? '<tr><th>Observação</th><td>' + ESC(s.obs) + '</td></tr>' : '') + '</table>' +
       (esc0 ? '<b>Escala antes da troca</b><table><tr><th>Funcionário</th><th>Data</th><th>Programado</th></tr>' + esc0 + '</table>' : '') +

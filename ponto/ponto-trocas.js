@@ -241,7 +241,10 @@ function criar(o) {
     return emFila(() => {
       const d = ler(); expirar(d);
       /* a mesma solicitação já aberta (clique duplo): devolve a que existe */
-      const igual = d.solicitacoes.find((s) => s.tipo === 'troca' && s.status === 'pendente' && mesmo(s.solicitante, S) && s.data_folga === D && s.data_trabalho === F);
+      /* (Codex #1332: o mesmo pedido = as mesmas datas E os mesmos convidados — pedir a OUTRO colega é outro pedido) */
+      const conv = alvo.map((c) => E.chaveNome(c.nome)).sort().join(',');
+      const igual = d.solicitacoes.find((s) => s.tipo === 'troca' && s.status === 'pendente' && mesmo(s.solicitante, S) && s.data_folga === D && s.data_trabalho === F
+        && !!s.aberta === (com === 'todos') && (s.convidados || []).map((c) => E.chaveNome(c)).sort().join(',') === conv);
       if (igual) return { ok: true, solicitacao: visao(igual, S), repetida: true };
       const cfg = config();
       if (cfg.limite_por_mes > 0 && noMes(d, S, D, null, ['pendente', 'pendente_admin', 'efetivada']) >= cfg.limite_por_mes) return { ok: false, erro: 'A administração limitou a ' + cfg.limite_por_mes + ' troca(s) por mês.' };

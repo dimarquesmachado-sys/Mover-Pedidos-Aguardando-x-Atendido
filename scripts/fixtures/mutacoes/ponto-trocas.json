@@ -166,6 +166,18 @@
    "arquivo": "ponto/ponto-escala-5x2.js",
    "de": "((x.seq || 0) - (y.seq || 0)) ||",
    "para": "((y.seq || 0) - (x.seq || 0)) ||"
+  },
+  {
+   "nome": "t28 — pedir a outro colega devolve o pedido do primeiro (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "&& !!s.aberta === (com === 'todos') && (s.convidados || []).map((c) => E.chaveNome(c)).sort().join(',') === conv);",
+   "para": ");"
+  },
+  {
+   "nome": "t29 — o comprovante da reversão com as datas trocadas",
+   "arquivo": "ponto/ponto-trocas-rotas.js",
+   "de": "linhas = [[r.a, s.data_folga, s.data_trabalho], [r.b, s.data_trabalho, s.data_folga]];",
+   "para": "linhas = [[r.a, s.data_trabalho, s.data_folga], [r.b, s.data_folga, s.data_trabalho]];"
   }
  ]
 }
