@@ -152,8 +152,8 @@
     {
       "nome": "g24 a conciliação ignora o hoje_c gravado",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "const hojeC = Math.min(falta, Number.isInteger(i.hoje_c) ? i.hoje_c : i.para_c - i.de_c);",
-      "para": "const hojeC = falta;"
+      "de": "Math.min(falta, Number.isInteger(i.hoje_c) ? i.hoje_c : i.para_c - i.de_c)",
+      "para": "falta"
     },
     {
       "nome": "g25 reserva antiga (sem hoje_c) passa a valer zero hoje",
@@ -188,14 +188,176 @@
     {
       "nome": "g31 a conciliação ignora o aplicado_c anotado",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "const aplicado = Math.min(i.para_c, Math.max(antes, agoraC));",
-      "para": "const aplicado = Math.min(i.para_c, Math.max(0, agoraC));"
+      "de": "const base = Math.max(agoraC, antes);",
+      "para": "const base = agoraC;"
     },
     {
-      "nome": "g32 aplicado_c estragado no livro não invalida",
+      "nome": "g32 aplicado_c fora da faixa (antes da origem ou além do destino) no livro não invalida",
       "arquivo": "lib/ads-gaiola.js",
-      "de": " && (i.aplicado_c == null || inteiro(i.aplicado_c))",
-      "para": " && (i.aplicado_c == null || true)"
+      "de": " || (i.aplicado_c != null && (i.aplicado_c < i.de_c || i.aplicado_c > i.para_c))",
+      "para": ""
+    },
+    {
+      "nome": "g40 (GPT 01) a redução proposta volta a liberar folga antes de acontecer",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "const manter = (p) => _c(p.orcamento_atual);",
+      "para": "const manter = (p) => _c(Math.min(p.ads_dia, p.orcamento_atual));"
+    },
+    {
+      "nome": "g41 (GPT 02) o gasto das campanhas acima do consumo consolidado não barra",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (gastoDe(propostas) > _c(cE.dia)) incons.push(",
+      "para": "if (false) incons.push("
+    },
+    {
+      "nome": "g42 (GPT 02) o gasto do agente acima do consumo dele não barra",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (gastoDe(propostas.filter((p) => p.agente === ag)) > _c(cA.dia)) incons.push(",
+      "para": "if (false) incons.push("
+    },
+    {
+      "nome": "g43 (GPT 02) consumo velho ou sem hora passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "agora - col > CONSUMO_VALIDADE_MS)",
+      "para": "false)"
+    },
+    {
+      "nome": "g44 (GPT 02) mês menor que o dia (empresa) passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (_c(cE.mes) < _c(cE.dia)) incons.push(",
+      "para": "if (false) incons.push("
+    },
+    {
+      "nome": "g45 (GPT 02) soma dos agentes maior que a empresa passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (somaAg > _c(cE.dia)) incons.push(",
+      "para": "if (false) incons.push("
+    },
+    {
+      "nome": "g46 (GPT 02) a inconsistência não barra a expansão",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "    if (incons.length) {\n",
+      "para": "    if (false) {\n"
+    },
+    {
+      "nome": "g47 (GPT 03) a base caída da reserva volta a ser ignorada",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "const falta = Math.max(0, i.para_c - base);",
+      "para": "const falta = Math.max(0, i.para_c - Math.max(i.de_c, base));"
+    },
+    {
+      "nome": "g49 (GPT 04) total do dia que não bate com os itens passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "r.itens.reduce((t, i) => t + hojeDe(i), 0) !== r.dia_c || ",
+      "para": ""
+    },
+    {
+      "nome": "g50 (GPT 04) total do mês que não bate com os itens passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " || r.itens.reduce((t, i) => t + mesDe(i), 0) !== r.mes_c) return null;",
+      "para": ") return null;"
+    },
+    {
+      "nome": "g51 (GPT 04) total por agente que não bate passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (!a || !d || a.dia_c !== d.dia_c || a.mes_c !== d.mes_c) return null;",
+      "para": "if (false) return null;"
+    },
+    {
+      "nome": "g52 (GPT 04) id repetido passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " || ids.has(r.id)) return null;",
+      "para": ") return null;"
+    },
+    {
+      "nome": "g53 (GPT 04) liberada que não é booleano passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " || typeof r.liberada !== 'boolean' ||",
+      "para": " ||"
+    },
+    {
+      "nome": "g54 (GPT 04) data fora do formato passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(r.dia) ||",
+      "para": "if ("
+    },
+    {
+      "nome": "g55 (GPT 04) item com destino abaixo da origem passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "!i.campanha || i.para_c <= i.de_c ||",
+      "para": "!i.campanha ||"
+    },
+    {
+      "nome": "g56 (GPT 04) hoje_c maior que o aumento passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " || hojeDe(i) > i.para_c - i.de_c",
+      "para": ""
+    },
+    {
+      "nome": "g57 (GPT 05) reserva de outra empresa no livro passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "      if (chave && chaveEmpresa(r.empresa) !== chave) return null;\n",
+      "para": ""
+    },
+    {
+      "nome": "g58 (GPT 05) plano de outra empresa passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (chaveEmpresa(x.plano.empresa) !== chave) return divergente(",
+      "para": "  if (false) return divergente("
+    },
+    {
+      "nome": "g59 (GPT 05) limites de outra empresa passam",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (!x.limites || chaveEmpresa(x.limites.da_empresa) !== chave) return divergente(",
+      "para": "  if (!x.limites) return divergente("
+    },
+    {
+      "nome": "g60 (GPT 05) consumo de outra empresa passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (!x.consumo || chaveEmpresa(x.consumo.da_empresa) !== chave) return divergente(",
+      "para": "  if (!x.consumo) return divergente("
+    },
+    {
+      "nome": "g61 (GPT 06) a fila volta a usar o nome cru (apelido = outra fila)",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "function conferir(o) { return _naFila(chaveEmpresa(o && o.empresa) || '?',",
+      "para": "function conferir(o) { return _naFila(String((o && o.empresa) || ''),"
+    },
+    {
+      "nome": "g62 (GPT 08) as campanhas de fora não entram na conciliação por id",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "    for (const c of foraCamp) if (!atualDe.has(c.campanha)) atualDe.set(c.campanha, _c(c.orcamento_dia));\n",
+      "para": ""
+    },
+    {
+      "nome": "g63 (GPT 08) lista de fora que não fecha com o total passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "fora != null && foraCampRaw.reduce((t, c) => t + _c(c.orcamento_dia), 0) <= fora",
+      "para": "true"
+    },
+    {
+      "nome": "g64 (GPT 08) lista de fora com campanha do plano passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " && !ids.has(c.campanha) &&",
+      "para": " &&"
+    },
+    {
+      "nome": "g65 (GPT 08) lista de fora com id repetido passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "new Set(foraCampRaw.map((c) => c.campanha)).size === foraCampRaw.length &&",
+      "para": ""
+    },
+    {
+      "nome": "g66 por_agente da reserva deixa de fora o agente com item de exposição zero no mês",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "agentes.filter((ag) => itens.some((i) => i.agente === ag))",
+      "para": "agentes.filter((ag) => expMesAg[ag] > 0)"
+    },
+    {
+      "nome": "g67 (GPT 03) base caída: o desconto do gasto de hoje continua valendo",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "const hojeC = base < i.de_c ? falta : Math.min(",
+      "para": "const hojeC = Math.min("
     }
   ]
 }

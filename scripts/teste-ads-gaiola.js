@@ -20,10 +20,16 @@ const MEIO_DO_MES = Date.parse('2026-12-14T15:00:00Z');  /* faltam 18 dias */
 
 const prop = (sku, m) => Object.assign({ ciclo: 'T', agente: 'Alfa', sku, anuncio: 'MLB' + sku, campanha: 'C' + sku, orcamento_atual: 10, ads_dia: 10,
   acao: 'MANTER', codigo: 'OK', motivo: '', retorno: 2 }, m || {});
-const LIM = (m) => Object.assign({ empresa: { dia: 1000, mes: 30000 }, agentes: { Alfa: { dia: 1000, mes: 30000 } } }, m || {});
-const CONS = (mes, dia) => ({ empresa: { mes, dia: dia || 0 }, agentes: { Alfa: { mes, dia: dia || 0 } } });
-const base = (dir, propostas, extra) => Object.assign({ empresa: 'girassol', dir, plano: { propostas }, limites: LIM(), consumo: CONS(0),
-  fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES }, extra || {});
+const LIM = (m) => Object.assign({ da_empresa: 'girassol', empresa: { dia: 1000, mes: 30000 }, agentes: { Alfa: { dia: 1000, mes: 30000 } } }, m || {});
+const CONS = (mes, dia) => ({ da_empresa: 'girassol', empresa: { mes, dia: dia || 0 }, agentes: { Alfa: { mes, dia: dia || 0 } } });
+/* (GPT, 14/12) o plano, os limites e o consumo dizem de qual empresa são; o consumo diz quando foi coletado (sem hora, vale
+   a hora da conferência — o teste do consumo velho passa a hora explícita) */
+const base = (dir, propostas, extra) => {
+  const o = Object.assign({ empresa: 'girassol', dir, plano: { empresa: 'girassol', propostas }, limites: LIM(), consumo: CONS(0),
+    fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES }, extra || {});
+  if (o.consumo && typeof o.consumo === 'object' && o.consumo.coletado_em === undefined) o.consumo = Object.assign({}, o.consumo, { coletado_em: o.agora });
+  return o;
+};
 const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':' + p.codigo + ':' + p.ads_dia]));
 
 (async () => {
@@ -45,8 +51,8 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:GAIOLA_FOLGA:10' }]);
   }
   /* 3. sem limite total (da empresa ou do agente): nada expande; sem consumo ou sem as de fora: "não sei", nada expande */
-  for (const [extra, codigo] of [[{ limites: { agentes: { Alfa: { dia: 100, mes: 100 } } } }, 'GAIOLA_SEM_LIMITE'], [{ limites: { empresa: { dia: 100, mes: 100 }, agentes: {} } }, 'GAIOLA_SEM_LIMITE'],
-    [{ consumo: { empresa: { mes: 0, dia: 0 }, agentes: {} } }, 'GAIOLA_NAO_SEI'], [{ consumo: { empresa: { mes: 0 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }, 'GAIOLA_NAO_SEI'], [{ fora_do_piloto: null }, 'GAIOLA_NAO_SEI']]) {
+  for (const [extra, codigo] of [[{ limites: { da_empresa: 'girassol', agentes: { Alfa: { dia: 100, mes: 100 } } } }, 'GAIOLA_SEM_LIMITE'], [{ limites: { da_empresa: 'girassol', empresa: { dia: 100, mes: 100 }, agentes: {} } }, 'GAIOLA_SEM_LIMITE'],
+    [{ consumo: { da_empresa: 'girassol', empresa: { mes: 0, dia: 0 }, agentes: {} } }, 'GAIOLA_NAO_SEI'], [{ consumo: { da_empresa: 'girassol', empresa: { mes: 0 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }, 'GAIOLA_NAO_SEI'], [{ fora_do_piloto: null }, 'GAIOLA_NAO_SEI']]) {
     const r = await G.conferir(base(pasta('falta-' + codigo + Math.random()), [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' }), prop('S2')], extra));
     assert.deepStrictEqual([r.decisao, por(r)], ['ACEITA_SEM_EXPANSAO', { S1: 'SEM_EXPANSAO:' + codigo + ':10', S2: 'MANTER:OK:10' }], JSON.stringify(extra));
   }
@@ -112,16 +118,21 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
   {
     const plano = O.planejar({ empresa: 'girassol', linhas: LOTE.dados, limites: LOTE.limites });
     const agentes = Object.keys(plano.agentes);
-    const lim = { empresa: { dia: 1000, mes: 100000 }, agentes: Object.fromEntries(agentes.map((a) => [a, { dia: 1000, mes: 100000 }])) };
-    const cons = { empresa: { mes: 0, dia: 0 }, agentes: Object.fromEntries(agentes.map((a) => [a, { mes: 0, dia: 0 }])) };
+    const lim = { da_empresa: 'girassol', empresa: { dia: 1000, mes: 100000 }, agentes: Object.fromEntries(agentes.map((a) => [a, { dia: 1000, mes: 100000 }])) };
+    const cons = { da_empresa: 'girassol', coletado_em: MEIO_DO_MES, empresa: { mes: 0, dia: 0 }, agentes: Object.fromEntries(agentes.map((a) => [a, { mes: 0, dia: 0 }])) };
     const r = await G.conferir({ empresa: 'girassol', dir: pasta('lote'), plano, limites: lim, consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
     assert.strictEqual(r.decisao, 'ACEITA');
     assert.strictEqual(r.reserva.dia, plano.carteira.aumentos);
-    /* apertando o teto da empresa em R$ 100/dia: o total conferido cabe nele */
+    /* (GPT, 14/12 — caso 01) a carteira RODA R$ 180/dia hoje: com teto de R$ 100 é contenção, mesmo que o plano proponha
+       cortes — corte proposto não é corte feito */
     const r2 = await G.conferir({ empresa: 'girassol', dir: pasta('lote-apertado'), plano, limites: Object.assign({}, lim, { empresa: { dia: 100, mes: 100000 } }), consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
-    const total = Math.round(r2.propostas.reduce((t, p) => t + p.ads_dia * 100, 0)) / 100;
-    assert.ok(total <= 100, 'total ' + total);
-    assert.strictEqual(r2.decisao, 'ACEITA_SEM_EXPANSAO');
+    assert.strictEqual(r2.decisao, 'CONTER');
+    assert.ok(r2.excesso.some((e) => e.onde === 'empresa / dia' && e.excesso === 80), JSON.stringify(r2.excesso));
+    /* com teto de R$ 250: o pior caso (o dono aceita os aumentos e recusa todos os cortes) cabe no teto */
+    const r3 = await G.conferir({ empresa: 'girassol', dir: pasta('lote-250'), plano, limites: Object.assign({}, lim, { empresa: { dia: 250, mes: 100000 } }), consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
+    const pior = Math.round(r3.propostas.reduce((t, p) => t + Math.max(p.ads_dia, p.orcamento_atual) * 100, 0)) / 100;
+    assert.ok(pior <= 250, 'pior caso ' + pior);
+    assert.strictEqual(r3.decisao, 'ACEITA_SEM_EXPANSAO');
   }
   /* 11. (Codex #1312) sem nome de rodada, três conferências no mesmo instante não trocam uma reserva pela outra */
   {
@@ -153,8 +164,9 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     /* o gasto de hoje vale na empresa e no agente, cada um por si */
     const Y = [prop('Y1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR' })];
     const limY = LIM({ empresa: { dia: 100, mes: 30000 }, agentes: { Alfa: { dia: 100, mes: 30000 } } });
-    const soEmp = await G.conferir(base(pasta('gasto-hoje-emp'), Y, { limites: limY, consumo: { empresa: { mes: 90, dia: 90 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }));
-    const soAg = await G.conferir(base(pasta('gasto-hoje-ag'), Y, { limites: limY, consumo: { empresa: { mes: 90, dia: 0 }, agentes: { Alfa: { mes: 90, dia: 90 } } } }));
+    const soEmp = await G.conferir(base(pasta('gasto-hoje-emp'), Y, { limites: limY, consumo: { da_empresa: 'girassol', empresa: { mes: 90, dia: 90 }, agentes: { Alfa: { mes: 0, dia: 0 } } } }));
+    /* (o consumo da empresa nunca é menor que a soma dos agentes — GPT, caso 02: o teto da empresa aqui é largo, quem segura é o do agente) */
+    const soAg = await G.conferir(base(pasta('gasto-hoje-ag'), Y, { limites: LIM({ agentes: { Alfa: { dia: 100, mes: 30000 } } }), consumo: { da_empresa: 'girassol', empresa: { mes: 90, dia: 90 }, agentes: { Alfa: { mes: 90, dia: 90 } } } }));
     assert.deepStrictEqual([por(soEmp).Y1, por(soAg).Y1], ['AUMENTAR:GAIOLA_FOLGA:10', 'AUMENTAR:GAIOLA_FOLGA:10']);
     /* e a campanha que segue, com R$ 40 do orçamento de R$ 50 já gastos, só expõe R$ 10 hoje: não vira contenção falsa */
     const s2 = await G.conferir(base(pasta('gasto-hoje-2'), [prop('Z1', { orcamento_atual: 50, ads_dia: 50, gasto_hoje: 40 })],
@@ -165,7 +177,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
   {
     const dir = pasta('valor-ruim');
     fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
-    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'x', dia: '2026-12-14', dia_c: 'broken', mes_c: 'broken', liberada: false }] }));
+    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ empresa: 'girassol', id: 'x', dia: '2026-12-14', dia_c: 'broken', mes_c: 'broken', liberada: false }] }));
     const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
     assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
   }
@@ -191,7 +203,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
   {
     const dir = pasta('por-agente-ruim');
     fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true });
-    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ id: 'x', dia: '2026-12-14', dia_c: 0, mes_c: 0, por_agente: { Alfa: { dia_c: 'x', mes_c: 'y' } }, liberada: false }] }));
+    fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas: [{ empresa: 'girassol', id: 'x', dia: '2026-12-14', dia_c: 0, mes_c: 0, por_agente: { Alfa: { dia_c: 'x', mes_c: 'y' } }, liberada: false }] }));
     const r = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
     assert.deepStrictEqual([r.decisao, por(r).S1], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10']);
   }
@@ -235,14 +247,14 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     /* reserva antiga (sem hoje_c) continua valendo inteira hoje */
     const dir2 = pasta('reserva-antiga');
     fs.mkdirSync(path.join(dir2, 'agentes-preco'), { recursive: true });
-    fs.writeFileSync(G.arquivoLivro(dir2), JSON.stringify({ reservas: [{ id: 'velha', dia: '2026-12-31', dia_c: 10000, mes_c: 10000, itens: [{ campanha: 'CV1', agente: 'Alfa', de_c: 0, para_c: 10000 }], por_agente: { Alfa: { dia_c: 10000, mes_c: 10000 } }, liberada: false }] }));
+    fs.writeFileSync(G.arquivoLivro(dir2), JSON.stringify({ reservas: [{ empresa: 'girassol', id: 'velha', dia: '2026-12-31', dia_c: 10000, mes_c: 10000, itens: [{ campanha: 'CV1', agente: 'Alfa', de_c: 0, para_c: 10000 }], por_agente: { Alfa: { dia_c: 10000, mes_c: 10000 } }, liberada: false }] }));
     const c = await G.conferir(base(dir2, [prop('V1', { orcamento_atual: 0, ads_dia: 0, gasto_hoje: 90 }), prop('S2', { orcamento_atual: 0, ads_dia: 15, acao: 'AUMENTAR' })],
       { limites: lim, consumo: CONS(90, 90), agora: FIM_DO_MES, rodada: 'R2' }));
     assert.strictEqual(c.decisao, 'CONTER', 'sem hoje_c, a reserva vale R$ 100 hoje: R$ 190 passa dos R$ 120');
     /* hoje_c estragado (negativo) = livro ilegível, nunca desconta reserva */
     const dir3 = pasta('reserva-hoje-ruim');
     fs.mkdirSync(path.join(dir3, 'agentes-preco'), { recursive: true });
-    fs.writeFileSync(G.arquivoLivro(dir3), JSON.stringify({ reservas: [{ id: 'm', dia: '2026-12-31', dia_c: 0, mes_c: 0, itens: [{ campanha: 'CV1', agente: 'Alfa', de_c: 0, para_c: 10000, hoje_c: -5000 }], liberada: false }] }));
+    fs.writeFileSync(G.arquivoLivro(dir3), JSON.stringify({ reservas: [{ empresa: 'girassol', id: 'm', dia: '2026-12-31', dia_c: 5000, mes_c: 5000, itens: [{ campanha: 'CV1', agente: 'Alfa', de_c: 0, para_c: 10000, hoje_c: -5000 }, { campanha: 'CV2', agente: 'Alfa', de_c: 0, para_c: 10000, hoje_c: 10000 }], por_agente: { Alfa: { dia_c: 5000, mes_c: 5000 } }, liberada: false }] }));
     const d3 = await G.conferir(base(dir3, [prop('S2', { orcamento_atual: 0, ads_dia: 15, acao: 'AUMENTAR' })], { limites: lim, consumo: CONS(90, 90), agora: FIM_DO_MES }));
     assert.deepStrictEqual([d3.decisao, por(d3).S2], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:0']);
   }
@@ -254,7 +266,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     assert.strictEqual(semLim.decisao, 'ACEITA_SEM_EXPANSAO');
     assert.ok(/Beta/.test(semLim.motivo), 'falta o limite do Beta: ' + semLim.motivo);
     const lim = LIM({ agentes: { Alfa: { dia: 1000, mes: 30000 }, Beta: { dia: 40, mes: 30000 } } });
-    const cons = { empresa: { mes: 0, dia: 0 }, agentes: { Alfa: { mes: 0, dia: 0 }, Beta: { mes: 0, dia: 0 } } };
+    const cons = { da_empresa: 'girassol', empresa: { mes: 0, dia: 0 }, agentes: { Alfa: { mes: 0, dia: 0 }, Beta: { mes: 0, dia: 0 } } };
     const r = await G.conferir(base(pasta('beta-teto'), P, { limites: lim, consumo: cons, fora_do_piloto: fora }));
     assert.strictEqual(r.decisao, 'CONTER', 'R$ 50 de fora do Beta passa do teto de R$ 40 dele');
   }
@@ -288,9 +300,140 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     /* aplicado_c estragado = livro ilegível */
     const dir2 = pasta('cumprida-ruim');
     fs.mkdirSync(path.join(dir2, 'agentes-preco'), { recursive: true });
-    fs.writeFileSync(G.arquivoLivro(dir2), JSON.stringify({ reservas: [{ id: 'm', dia: '2026-12-31', dia_c: 0, mes_c: 0, itens: [{ campanha: 'CS1', agente: 'Alfa', de_c: 1000, para_c: 2000, aplicado_c: -1 }], liberada: false }] }));
+    fs.writeFileSync(G.arquivoLivro(dir2), JSON.stringify({ reservas: [{ empresa: 'girassol', id: 'm', dia: '2026-12-31', dia_c: 0, mes_c: 0, itens: [{ campanha: 'CS1', agente: 'Alfa', de_c: 1000, para_c: 2000, aplicado_c: -1 }], liberada: false }] }));
     const d = await G.conferir(base(dir2, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { agora: FIM_DO_MES }));
     assert.strictEqual(por(d).S1, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10');
+  }
+  /* ── revisão consolidada do ChatGPT (14/12): os casos com os números dele ── */
+  const T = (dia, mes) => LIM({ empresa: { dia, mes: mes || 30000 }, agentes: { Alfa: { dia, mes: mes || 30000 } } });
+  const livroMao = (dir, reservas) => { fs.mkdirSync(path.join(dir, 'agentes-preco'), { recursive: true }); fs.writeFileSync(G.arquivoLivro(dir), JSON.stringify({ reservas })); };
+  /* GPT 01 — economia só proposta não financia aumento: A (R$ 90) propõe pausar, B pede R$ 50, teto R$ 100 → B só R$ 10;
+     depois que A aparece pausada, os R$ 50 cabem */
+  {
+    const r = await G.conferir(base(pasta('gpt01'), [prop('A', { orcamento_atual: 90, ads_dia: 0, acao: 'PAUSAR' }), prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })], { limites: T(100) }));
+    assert.deepStrictEqual([r.decisao, por(r).B], ['ACEITA_SEM_EXPANSAO', 'AUMENTAR:GAIOLA_FOLGA:10']);
+    const d = await G.conferir(base(pasta('gpt01-depois'), [prop('A', { orcamento_atual: 0, ads_dia: 0 }), prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })], { limites: T(100) }));
+    assert.deepStrictEqual([d.decisao, por(d).B], ['ACEITA', 'AUMENTAR:OK:50']);
+  }
+  /* GPT 02 — consumo atrasado: A já gastou R$ 80 hoje e o consolidado diz R$ 20 → não expande, pede conciliação */
+  {
+    const P = () => [prop('A', { orcamento_atual: 80, ads_dia: 80, gasto_hoje: 80 }), prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })];
+    const r = await G.conferir(base(pasta('gpt02'), P(), { limites: T(100), consumo: CONS(20, 20) }));
+    assert.deepStrictEqual([r.decisao, r.codigo, por(r).B], ['ACEITA_SEM_EXPANSAO', 'CONSUMO_INCONSISTENTE', 'SEM_EXPANSAO:CONSUMO_INCONSISTENTE:0']);
+    /* só no agente (a empresa bate) também pega */
+    const ag = await G.conferir(base(pasta('gpt02-ag'), P(), { limites: T(1000), consumo: { da_empresa: 'girassol', empresa: { mes: 80, dia: 80 }, agentes: { Alfa: { mes: 20, dia: 20 } } } }));
+    assert.strictEqual(ag.codigo, 'CONSUMO_INCONSISTENTE');
+    /* mês menor que o dia, consumo velho e consumo sem hora: também não expande */
+    const Q = [prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })];
+    for (const [nome, consumo] of [['mes-menor', CONS(10, 20)], ['velho', Object.assign(CONS(0), { coletado_em: MEIO_DO_MES - G.CONSUMO_VALIDADE_MS - 1 })], ['sem-hora', Object.assign(CONS(0), { coletado_em: null })],
+      ['agentes-maior', { da_empresa: 'girassol', empresa: { mes: 10, dia: 10 }, agentes: { Alfa: { mes: 20, dia: 20 } } }]]) {
+      const x = await G.conferir(base(pasta('gpt02-' + nome), Q, { limites: T(1000), consumo }));
+      assert.deepStrictEqual([x.codigo, por(x).B], ['CONSUMO_INCONSISTENTE', 'SEM_EXPANSAO:CONSUMO_INCONSISTENTE:0'], nome);
+    }
+    /* o gasto do CONTROLE (que não é de agente nenhum) acima do consumo da empresa também pega */
+    const ctl = await G.conferir(base(pasta('gpt02-controle'), [prop('K1', { agente: 'Controle', orcamento_atual: 80, ads_dia: 80, gasto_hoje: 80 }), prop('B', { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })],
+      { limites: T(1000), consumo: CONS(20, 20) }));
+    assert.strictEqual(ctl.codigo, 'CONSUMO_INCONSISTENTE');
+    /* mês menor que o dia só na empresa */
+    const mesEmp = await G.conferir(base(pasta('gpt02-mes-emp'), Q, { limites: T(1000), consumo: { da_empresa: 'girassol', empresa: { mes: 10, dia: 20 }, agentes: { Alfa: { mes: 20, dia: 20 } } } }));
+    assert.strictEqual(mesEmp.codigo, 'CONSUMO_INCONSISTENTE');
+    /* e o consumo recente e coerente passa (controle do teste) */
+    const ok = await G.conferir(base(pasta('gpt02-ok'), P(), { limites: T(140), consumo: CONS(80, 80) }));
+    assert.deepStrictEqual([ok.decisao, por(ok).B], ['ACEITA', 'AUMENTAR:OK:50']);
+  }
+  /* GPT 03 — a base da reserva caiu: R1 reservou A 20→40; A cai pra R$ 10 antes de aplicar; se a proposta antiga for
+     aplicada, A vai a R$ 40 (+R$ 30). Teto R$ 40: B não ganha nada */
+  {
+    const dir = pasta('gpt03');
+    const r1 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 20, ads_dia: 40, acao: 'AUMENTAR' })], { limites: T(40), rodada: 'R1' }));
+    assert.strictEqual(r1.decisao, 'ACEITA');
+    const r2 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 10, ads_dia: 10 }), prop('B', { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })], { limites: T(40), rodada: 'R2' }));
+    assert.deepStrictEqual(por(r2).B, 'SEM_EXPANSAO:GAIOLA_FOLGA:0');
+    /* liberada a R1 (a proposta antiga morreu), B cabe */
+    assert.strictEqual(await G.liberar(dir, 'R1', 'gira'), true);
+    const r3 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 10, ads_dia: 10 }), prop('B', { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })], { limites: T(40), rodada: 'R2' }));
+    assert.deepStrictEqual(por(r3).B, 'AUMENTAR:OK:10');
+  }
+  /* GPT 04 — livro incoerente por dentro = ilegível, nada expande */
+  {
+    const it = (m) => Object.assign({ campanha: 'CA', agente: 'Alfa', de_c: 2000, para_c: 4000 }, m || {});
+    const r = (m) => Object.assign({ empresa: 'girassol', id: 'R', dia: '2026-12-14', dia_c: 2000, mes_c: 36000, itens: [it()], por_agente: { Alfa: { dia_c: 2000, mes_c: 36000 } }, liberada: false }, m || {});
+    const casos = { 'itens-vazio': [r({ itens: [] })], 'dia-nao-bate': [r({ dia_c: 1000 })], 'mes-nao-bate': [r({ mes_c: 30000 })], 'agente-nao-bate': [r({ por_agente: { Alfa: { dia_c: 2000, mes_c: 1 } } })],
+      'agente-sobrando': [r({ por_agente: { Alfa: { dia_c: 2000, mes_c: 36000 }, Beta: { dia_c: 0, mes_c: 0 } } })], 'id-repetido': [r(), r()], 'liberada-texto': [r({ liberada: 'nao' })],
+      'data-ruim': [r({ dia: '14/12/2026' })], 'data-ruim-sem-itens': [{ empresa: 'girassol', id: 'L', dia: '14/12/2026', dia_c: 2000, mes_c: 36000, liberada: false }],
+      'para-menor': [r({ dia: '2026-12-31', dia_c: 2000, mes_c: 2000, itens: [it({ de_c: 2000, para_c: 1000 }), it({ campanha: 'CB', de_c: 0, para_c: 3000 })], por_agente: { Alfa: { dia_c: 2000, mes_c: 2000 } } })], 'aplicado-fora': [r({ itens: [it({ aplicado_c: 9000 })] })],
+      'hoje-maior': [r({ itens: [it({ hoje_c: 3000 })], dia_c: 3000, mes_c: 37000, por_agente: { Alfa: { dia_c: 3000, mes_c: 37000 } } })], 'outra-empresa': [r({ empresa: 'good' })] };
+    const certo = pasta('gpt04-certo'); livroMao(certo, [r()]);
+    const c = await G.conferir(base(certo, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
+    assert.strictEqual(por(c).S1, 'AUMENTAR:OK:15', 'o livro coerente é lido');
+    for (const [nome, reservas] of Object.entries(casos)) {
+      const dir = pasta('gpt04-' + nome); livroMao(dir, reservas);
+      const x = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })]));
+      assert.strictEqual(por(x).S1, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10', nome);
+    }
+  }
+  /* GPT 05 — plano, limites e consumo de outra empresa: recusa inteira */
+  {
+    const P = [prop('S1', { ads_dia: 60, acao: 'AUMENTAR' })];
+    for (const [nome, extra] of [['plano', { plano: { empresa: 'good', propostas: P } }], ['limites', { limites: Object.assign(LIM(), { da_empresa: 'good' }) }],
+      ['consumo', { consumo: Object.assign(CONS(0), { da_empresa: 'ambtotal' }) }], ['limites-sem-dono', { limites: Object.assign(LIM(), { da_empresa: undefined }) }],
+      ['consumo-sem-dono', { consumo: Object.assign(CONS(0), { da_empresa: undefined }) }], ['fora-do-cadastro', { empresa: 'xpto', plano: { empresa: 'xpto', propostas: P } }]]) {
+      const x = await G.conferir(base(pasta('gpt05-' + nome), P, extra));
+      assert.strictEqual(x.decisao, 'RECUSADA', nome);
+      if (nome !== 'fora-do-cadastro') assert.strictEqual(x.codigo, 'EMPRESA_DIVERGENTE', nome);
+    }
+    /* apelido da mesma empresa vale */
+    const a = await G.conferir(base(pasta('gpt05-apelido'), P, { empresa: 'gira', plano: { empresa: 'girassol', propostas: P }, limites: Object.assign(LIM(), { da_empresa: 'Girassol' }) }));
+    assert.strictEqual(a.decisao, 'ACEITA');
+  }
+  /* GPT 06 — apelidos da mesma empresa ao mesmo tempo: uma fila só, a folga usada uma vez (as três empresas) */
+  for (const [canon, apelido] of [['girassol', 'gira'], ['good', 'gimpo'], ['ambtotal', 'amb']]) {
+    const dir = pasta('gpt06-' + canon);
+    const um = (emp, sku) => base(dir, [prop(sku, { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })], { empresa: emp, plano: { empresa: emp, propostas: [prop(sku, { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })] },
+      limites: Object.assign(T(10), { da_empresa: canon }), consumo: Object.assign(CONS(0), { da_empresa: apelido, coletado_em: MEIO_DO_MES }) });
+    /* a leitura do livro demora (como o GPT simulou): sem fila única, as duas leriam o livro vazio */
+    const orig = fs.promises.readFile;
+    /* barreira: cada leitura espera a outra rodada também chegar na leitura (até 300 ms). Em fila única, a 2ª só lê depois
+       da 1ª gravar; em filas separadas, as duas leem o livro vazio — determinístico, sem depender de sorte no relógio */
+    let esperando = [];
+    fs.promises.readFile = async function (arq) {
+      if (String(arq).startsWith(dir)) {
+        await new Promise((ok) => { esperando.push(ok); if (esperando.length >= 2) { esperando.forEach((f) => f()); esperando = []; } else setTimeout(ok, 300); });
+      }
+      return orig.apply(fs.promises, arguments);
+    };
+    let a, b;
+    try { [a, b] = await Promise.all([G.conferir(um(canon, 'A')), G.conferir(um(apelido, 'B'))]); } finally { fs.promises.readFile = orig; }
+    const total = [a, b].reduce((t, r) => t + r.propostas.reduce((u, p) => u + p.ads_dia, 0), 0);
+    assert.strictEqual(total, 10, canon + ': ' + JSON.stringify([por(a), por(b)]));
+    assert.strictEqual(JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8')).reservas.length, 1, canon);
+  }
+  /* o agente cujo único item não expõe nada no mês (último dia, o gasto de hoje cobre o aumento) também vai pros totais
+     por agente — senão o livro gravado não fecharia e a rodada seguinte o leria como estragado */
+  {
+    const dir = pasta('agente-zero');
+    const a = await G.conferir(base(dir, [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 100 })], { limites: T(1000), consumo: CONS(100, 100), agora: FIM_DO_MES, rodada: 'R1' }));
+    assert.deepStrictEqual([a.decisao, a.reserva], ['ACEITA', { id: 'R1', dia: 0, mes: 0 }]);
+    const b = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { limites: T(1000), consumo: CONS(100, 100), agora: FIM_DO_MES, rodada: 'R2' }));
+    assert.strictEqual(por(b).S1, 'AUMENTAR:OK:15', 'o livro da R1 é legível');
+  }
+  /* GPT 08 — a campanha que saiu do piloto continua conciliada pelo id: A 10→20 aplicada, depois fora do piloto (R$ 20);
+     B 10→15, teto R$ 35: cabe. Sem a lista por id, segue conservador (contenção) */
+  {
+    const dir = pasta('gpt08');
+    const r1 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 10, ads_dia: 20, acao: 'AUMENTAR' }), prop('B')], { limites: T(35), rodada: 'R1' }));
+    assert.strictEqual(r1.decisao, 'ACEITA');
+    const Bp = [prop('B', { ads_dia: 15, acao: 'AUMENTAR' })];
+    const fora = (m) => Object.assign({ orcamento_dia: 20, por_agente: { Alfa: { orcamento_dia: 20 } } }, m || {});
+    const semLista = await G.conferir(base(dir, Bp, { limites: T(35), rodada: 'R2', fora_do_piloto: fora() }));
+    assert.strictEqual(semLista.decisao, 'CONTER');
+    const comLista = await G.conferir(base(dir, Bp, { limites: T(35), rodada: 'R2', fora_do_piloto: fora({ campanhas: [{ campanha: 'CA', orcamento_dia: 20 }] }) }));
+    assert.deepStrictEqual([comLista.decisao, por(comLista).B], ['ACEITA', 'AUMENTAR:OK:15']);
+    /* lista que não fecha com o total, repete id ou traz campanha do plano: não sei */
+    for (const campanhas of [[{ campanha: 'CA', orcamento_dia: 30 }], [{ campanha: 'CA', orcamento_dia: 5 }, { campanha: 'CA', orcamento_dia: 5 }], [{ campanha: 'CB', orcamento_dia: 5 }], 'x']) {
+      const x = await G.conferir(base(pasta('gpt08-ruim' + Math.random()), Bp, { limites: T(35), fora_do_piloto: fora({ campanhas }) }));
+      assert.strictEqual(por(x).B, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10', JSON.stringify(campanhas));
+    }
   }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');
