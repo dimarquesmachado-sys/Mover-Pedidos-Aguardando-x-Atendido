@@ -191,6 +191,15 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     assert.ok(m.sit[1] === ATEND && !m.chamadas.some(c => c.startsWith('PATCH')) && man[1] && r.levados === 0, 'sem gravar o registro, não move ' + JSON.stringify(r));
   }
 
+  { /* Codex #1323 (P2): o devolvido pela pergunta não é levado de novo no MESMO ciclo (o manifesto e a lista do ciclo ainda o mostram no ATENDIDO) */
+    const m = montar({ sit: { 1: ATEND }, shopee: { SN1: doc(ZPL) } });
+    await silencio(() => m.peca.levar({ 1: ped(1, 'SN1') }, [{ id: '1' }]));
+    m.sit[1] = ATEND; m.st.t += SHOPEE_SEGURA_MS + 1000;   /* o Bling devolveu pro ATENDIDO; a hora da próxima pergunta chegou */
+    m.chamadas.length = 0;
+    const r = await silencio(() => m.peca.rodar({ 1: ped(1, 'SN1') }, [{ id: '1' }]));
+    assert.ok(r.devolvidos === 1 && r.levados === 0 && m.sit[1] === ATEND && !m.lista()[1] && !m.chamadas.some(c => c.startsWith('PATCH')), 'devolvido neste ciclo não é levado de novo ' + JSON.stringify(r) + ' ' + m.chamadas);
+  }
+
   /* ═══ (3) desligado ═══ */
   {
     const m = montar({ sit: { 1: ATEND }, semId: true });

@@ -172,6 +172,12 @@
    "arquivo": "lib/checkout/shopee-segura-bling.js",
    "de": "      if (sit !== SIT_ATENDIDO) { if (sit == null) r.semResposta++; continue; }\n      const e = m[id];",
    "para": "      const e = m[id];\n      if (e && e.estado === 'aguardando') { e.estado = 'desfeito'; tocados.add(id); }\n      if (sit !== SIT_ATENDIDO) { if (sit == null) r.semResposta++; continue; }"
+  },
+  {
+   "nome": "m30 o devolvido é levado de novo no mesmo ciclo (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "await levar(man, atendidos, exigir, p.resolvidos);",
+   "para": "await levar(man, atendidos, exigir);"
   }
  ]
 }
