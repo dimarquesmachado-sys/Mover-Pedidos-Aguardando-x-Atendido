@@ -254,5 +254,72 @@ for (const c of FIX.cenarios) {
   assert.ok(/sem teto total/.test(rodada.totais(r)));
 }
 
+/* ═══ E — a revisão consolidada do ChatGPT (14/12) ═══ */
+{
+  const cfgCom = (extra) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vendedor-gpt-'));
+    fs.writeFileSync(path.join(d, CFG.ARQUIVO), JSON.stringify(Object.assign({ modo: 'sombra', empresa: 'girassol', regime: 'simples',
+      piso_margem_pct: 10, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 }, extra)));
+    const c = CFG.carregar(d, { empresa: 'girassol', env: {} });
+    assert.strictEqual(c.ok, true, JSON.stringify(c.erros));
+    return c;
+  };
+  const C = (i) => copia(FIX.cenarios[i].ficha);
+  /* 09 — a verba que a decisão de preço libera vai pro próximo da fila: C01 e C02 entram em promoção (o Ads deles não
+     expande), C03 recebe a verba; R$ 20 de verba nova, concentração 50% → A 10, B 10, C 20, total 40, ociosa 10 */
+  {
+    const mk = (sku, promo, ads) => { const f = C(0); f.sku = sku; f.anuncio = 'MLB' + sku; if (promo) f.promocao = C(6).promocao; if (ads) Object.assign(f.ads, ads); return f; };
+    const r = roda([mk('C01', true), mk('C02', true, { gasto: 260 }), mk('C03', false, { gasto: 280 })], { ads_limite: { dia: 20, mes: 600, usado_dia: 0, usado_mes: 0, reservado: 0 } });
+    const v = Object.fromEntries(r.cartoes.map((k) => [k.sku, k.estrategia + ':' + k.ads.sugerido]));
+    assert.deepStrictEqual(v, { C01: 'PARTICIPAR_PROMOCAO:10', C02: 'PARTICIPAR_PROMOCAO:10', C03: 'AUMENTAR_ADS:20' });
+    assert.deepStrictEqual(r.ads.final, { atual: 30, sugerido: 40, aumentos: 10, reducoes: 0, verba_nova: 20, ociosa: 10 });
+    assert.strictEqual(r.cartoes[0].gaiola.ads.codigo, 'EXPANSAO_TRAVADA');
+  }
+  /* 5.2 — carteira em CONTROLE: o vendedor não propõe nada (nem o preço de C05, nem o Ads de C01) */
+  {
+    const r = V.analisar({ empresa: 'girassol', config: cfgCom({ estrategia: 'controle' }), fichas: [C(4), C(0)], medirMargem, ads_limite: ADS, historico: [], acoes_hoje: 0, agora: AGORA });
+    assert.deepStrictEqual([r.rodou, r.cartoes.length], [false, 0]);
+  }
+  /* 5.3 — o cartão sai do valor FINAL: piso pós-Ads 18% → "aumentar pra R$ 15.2" (o otimizador propôs 21,49, guardado à
+     parte); piso 21% sem verba nova → REDUZIR pra R$ 8, nunca "manter / nada muda" */
+  {
+    const ra = V.analisar({ empresa: 'girassol', config: cfgCom({ piso_pos_ads_pct: 18 }), fichas: [C(0)], medirMargem, ads_limite: ADS, historico: [], acoes_hoje: 0, agora: AGORA });
+    const a = ra.cartoes[0];
+    /* os totais da carteira saem do FINAL (R$ 5,20 a mais), não da proposta do otimizador (R$ 11,49) */
+    assert.deepStrictEqual([ra.ads.plano.aumentos, ra.ads.final.aumentos, ra.ads.final.sugerido], [11.49, 5.2, 15.2]);
+    assert.deepStrictEqual([a.estrategia, a.acoes.ads, a.ads.sugerido, a.ads.otimizador], ['AUMENTAR_ADS', 'AUMENTAR', 15.2, 21.49]);
+    assert.ok(a.estrategia_texto.includes('15.2') && !a.estrategia_texto.includes('21.49'), a.estrategia_texto);
+    assert.strictEqual(a.risco.perda_maxima_mes, 156);
+    const b = V.analisar({ empresa: 'girassol', config: cfgCom({ piso_pos_ads_pct: 21 }), fichas: [C(0)], medirMargem, ads_limite: { dia: 0, mes: 0, usado_dia: 0, usado_mes: 0, reservado: 0 }, historico: [], acoes_hoje: 0, agora: AGORA }).cartoes[0];
+    assert.deepStrictEqual([b.estrategia, b.acoes.ads, b.ads.sugerido], ['REDUZIR_ADS', 'REDUZIR', 8]);
+    assert.ok(b.estrategia_texto.includes('R$ 8/dia'), b.estrategia_texto);
+    assert.notStrictEqual(b.contribuicao_adicional.texto, 'nada muda');
+    assert.strictEqual(b.contribuicao_adicional.economia_bruta_mes, 60);
+  }
+  /* 5.4 — anúncio sem situação conhecida não ganha verba nova; anúncio pausado não entra em promoção */
+  {
+    const semInfo = C(0); semInfo.anuncio_info = null;
+    const k = roda([semInfo]).cartoes[0];
+    assert.ok(k.ads.sugerido <= k.ads.atual && k.estrategia !== 'AUMENTAR_ADS', k.estrategia + ' ' + k.ads.sugerido);
+    assert.ok(k.problemas.some((t) => /situação do anúncio é desconhecida/.test(t)));
+    const pausado = C(6); pausado.anuncio_info = Object.assign({}, pausado.anuncio_info, { status: 'paused' });
+    const p = roda([pausado]).cartoes[0];
+    assert.notStrictEqual(p.estrategia, 'PARTICIPAR_PROMOCAO');
+    assert.strictEqual(p.gaiola.promocao.codigo, 'ANUNCIO_INATIVO');
+    assert.strictEqual(p.preco.sugerido, 120);
+    /* o produto novo com anúncio desconhecido não pede verba experimental */
+    const novo = C(9); novo.anuncio_info = null;
+    assert.strictEqual(roda([novo]).cartoes[0].estrategia, 'NADA_A_FAZER');
+  }
+  /* 07 — o gasto de hoje da ficha chega na proposta do otimizador (e daí na gaiola) */
+  {
+    const f = C(0); f.ads.gasto_hoje = 7;
+    const r = roda([f]);
+    assert.strictEqual(r.cartoes[0].estrategia, 'AUMENTAR_ADS');
+    assert.strictEqual(r.ads.plano_otimizador.propostas[0].gasto_hoje, 7);
+    assert.strictEqual(roda([C(0)]).ads.plano_otimizador.propostas[0].gasto_hoje, null, 'sem o gasto, NÃO SEI (null), nunca zero');
+  }
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('ok — vendedor piloto: os 12 cenários do dono com a decisão esperada, a carteira de 10 com os 14 campos, "não é possível estimar" onde não há como, a mesma resposta em 50 ordens, Ads sem gasto em dobro e o pote experimental pela ordem do SKU');

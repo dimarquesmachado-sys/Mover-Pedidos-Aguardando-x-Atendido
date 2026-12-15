@@ -1,153 +1,225 @@
 {
- "origem": "Piloto Girassol Ads, etapa 13 (o dono trouxe a 2ª avaliação do ChatGPT em 13/12/2026: \"Analisar a carteira inteira antes de distribuir qualquer valor\" … \"Ausência de verba adicional não deverá, isoladamente, ser interpretada como necessidade de interromper todas as campanhas rentáveis\") — a ordem fixa, a verba nova separada do orçamento de hoje, a verba parada, a concentração, o teto, o freio e o controle · e a revisão do ChatGPT no #1301 (margem da venda paga, lançamento com teste autorizado, totais à vista)",
- "_nota": "lib/ads-otimizador.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
- "testes": [
-  "scripts/teste-ads-otimizador.js"
- ],
- "mutacoes": [
-  {
-   "nome": "o1 a ordem da lista volta a decidir a verba",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "const dele = fichas.filter((f) => f.linha.agente === ag).sort(ordem);",
-   "para": "const dele = fichas.filter((f) => f.linha.agente === ag);"
-  },
-  {
-   "nome": "o2 sem verba nova, a campanha lucrativa perde o orçamento de hoje",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "f.proposto = Math.min(f.atual, aguenta);",
-   "para": "f.proposto = Math.min(f.atual, aguenta, 0);"
-  },
-  {
-   "nome": "o3 a verba parada some: quem devolveu pouco ganha verba nova",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "|| f.retorno == null || f.retorno < p.retorno_min) continue;",
-   "para": "|| f.retorno == null) continue;"
-  },
-  {
-   "nome": "o4 sem limite de concentração",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "const da = Math.max(0, Math.min(falta, cap, livre, folgaTeto));",
-   "para": "const da = Math.max(0, Math.min(falta, livre, folgaTeto));"
-  },
-  {
-   "nome": "o5 o teto corta das MAIS rentáveis",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "for (const f of [...dele].reverse()) {",
-   "para": "for (const f of [...dele]) {"
-  },
-  {
-   "nome": "o6 o que está em revisão perde o dinheiro",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "} else f.proposto = f.classe === 'revisar' ? f.atual : 0;",
-   "para": "} else f.proposto = 0;"
-  },
-  {
-   "nome": "o7 o freio não zera a verba",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "{ acao = 'EMERGENCIA'; ads = 0; codigo = 'FREIO';",
-   "para": "{ acao = 'EMERGENCIA'; codigo = 'FREIO';"
-  },
-  {
-   "nome": "o8 o controle perde o orçamento de hoje",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "ads = f.classe === 'controle' ? f.atual : (f.proposto || 0);",
-   "para": "ads = f.proposto || 0;"
-  },
-  {
-   "nome": "o9 ruptura ganha verba nova",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "f.semExpansao || f.ruptura || f.reduzido ||",
-   "para": "f.semExpansao || f.reduzido ||"
-  },
-  {
-   "nome": "o10 empate no retorno: a posição na lista desempata",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "_cmp(a.linha.sku, b.linha.sku) || _cmp(a.linha.anuncio, b.linha.anuncio);",
-   "para": "0;"
-  },
-  {
-   "nome": "o11 orçamento de hoje acima do que a margem aguenta é mantido",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "const aguenta = _cent(f.m.limiteDia);",
-   "para": "const aguenta = Infinity;"
-  },
-  {
-   "nome": "o12 amostra pequena pausa em vez de revisar (custo por pedido perguntado antes)",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',",
-   "para": "  if (x.ads > m.limite_ads_un * x.pedidos_ads + 1e-8) return { classe: 'pausar', codigo: 'CUSTO_POR_PEDIDO', motivo: '' };\n  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',"
-  },
-  {
-   "nome": "o13 o corte do teto em quem está em revisão aparece como REVISAR",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (f.reduzido === 'teto' && ads < f.atual) {",
-   "para": "if (false) {"
-  },
-  {
-   "nome": "o14 a venda paga abaixo do piso ganha verba",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (m.mc_paga != null && m.mc_paga < m.piso_pago) {",
-   "para": "if (false) {"
-  },
-  {
-   "nome": "o15 margem paga desconhecida expande",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (f.classe !== 'elegivel' || f.semExpansao || f.ruptura",
-   "para": "if (f.classe !== 'elegivel' || f.ruptura"
-  },
-  {
-   "nome": "o16 lançamento julgado pelo piso de um período que não existiu",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (x.unidades === 0 && x.pedidos_ads === 0) return _lancamento(x, hoje, m);",
-   "para": "if (false) return _lancamento(x, hoje, m);"
-  },
-  {
-   "nome": "o17 o teste passa da perda máxima",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (x.ads >= L.perda_maxima) return",
-   "para": "if (false) return"
-  },
-  {
-   "nome": "o18 autorização vencida continua valendo",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (L && hoje <= L.autorizado_ate) {",
-   "para": "if (L) {"
-  },
-  {
-   "nome": "o19 gasto sem venda e sem teste continua",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (x.ads > 0) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'",
-   "para": "if (false) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'"
-  },
-  {
-   "nome": "o20 o teste autorizado ignora a verba adicional",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "const da = Math.max(0, Math.min(falta, livre, cap, folgaTeto));",
-   "para": "const da = Math.max(0, Math.min(falta, cap, folgaTeto));"
-  },
-  {
-   "nome": "o21 as reduções somem dos totais",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "dele.reduce((s, f) => s + Math.max(0, f.atual - f.proposto), 0);",
-   "para": "0;"
-  },
-  {
-   "nome": "o22 o orçamento mantido do teste passa da perda que resta",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia), _cent(f.restante));",
-   "para": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia));"
-  },
-  {
-   "nome": "o23 o aumento do teste passa da perda que resta",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "const falta = Math.min(_cent(f.teste.teto_dia), _cent(f.restante)) - f.proposto;",
-   "para": "const falta = _cent(f.teste.teto_dia) - f.proposto;"
-  },
-  {
-   "nome": "o24 teste financiado com atribuição contraditória",
-   "arquivo": "lib/ads-otimizador.js",
-   "de": "if (m.atribInvalida) return { classe: 'revisar', codigo: 'ATRIBUICAO', motivo: 'conciliar atribuição, gasto, cliques e receita antes de financiar o teste' };",
-   "para": ""
-  }
- ]
+  "origem": "Piloto Girassol Ads, etapa 13 (o dono trouxe a 2ª avaliação do ChatGPT em 13/12/2026: \"Analisar a carteira inteira antes de distribuir qualquer valor\" … \"Ausência de verba adicional não deverá, isoladamente, ser interpretada como necessidade de interromper todas as campanhas rentáveis\") — a ordem fixa, a verba nova separada do orçamento de hoje, a verba parada, a concentração, o teto, o freio e o controle · e a revisão do ChatGPT no #1301 (margem da venda paga, lançamento com teste autorizado, totais à vista)",
+  "_nota": "lib/ads-otimizador.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+  "testes": [
+    "scripts/teste-ads-otimizador.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "o1 a ordem da lista volta a decidir a verba",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "const dele = fichas.filter((f) => f.linha.agente === ag).sort(ordem);",
+      "para": "const dele = fichas.filter((f) => f.linha.agente === ag);"
+    },
+    {
+      "nome": "o2 sem verba nova, a campanha lucrativa perde o orçamento de hoje",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "f.proposto = Math.min(f.atual, aguenta);",
+      "para": "f.proposto = Math.min(f.atual, aguenta, 0);"
+    },
+    {
+      "nome": "o3 a verba parada some: quem devolveu pouco ganha verba nova",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "|| f.retorno == null || f.retorno < p.retorno_min) continue;",
+      "para": "|| f.retorno == null) continue;"
+    },
+    {
+      "nome": "o4 sem limite de concentração",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "const da = Math.max(0, Math.min(falta, cap, livre, folgaTeto));",
+      "para": "const da = Math.max(0, Math.min(falta, livre, folgaTeto));"
+    },
+    {
+      "nome": "o5 o teto corta das MAIS rentáveis",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "for (const f of [...dele].reverse()) {",
+      "para": "for (const f of [...dele]) {"
+    },
+    {
+      "nome": "o6 o que está em revisão perde o dinheiro",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "} else f.proposto = f.classe === 'revisar' ? f.atual : 0;",
+      "para": "} else f.proposto = 0;"
+    },
+    {
+      "nome": "o7 o freio não zera a verba",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "{ acao = 'EMERGENCIA'; ads = 0; codigo = 'FREIO';",
+      "para": "{ acao = 'EMERGENCIA'; codigo = 'FREIO';"
+    },
+    {
+      "nome": "o8 o controle perde o orçamento de hoje",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "ads = f.classe === 'controle' ? f.atual : (f.proposto || 0);",
+      "para": "ads = f.proposto || 0;"
+    },
+    {
+      "nome": "o9 ruptura ganha verba nova",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "f.semExpansao || f.ruptura || f.reduzido ||",
+      "para": "f.semExpansao || f.reduzido ||"
+    },
+    {
+      "nome": "o10 empate no retorno: a posição na lista desempata",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "_cmp(a.linha.sku, b.linha.sku) || _cmp(a.linha.anuncio, b.linha.anuncio);",
+      "para": "0;"
+    },
+    {
+      "nome": "o11 orçamento de hoje acima do que a margem aguenta é mantido",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "const aguenta = _cent(f.m.limiteDia);",
+      "para": "const aguenta = Infinity;"
+    },
+    {
+      "nome": "o12 amostra pequena pausa em vez de revisar (custo por pedido perguntado antes)",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',",
+      "para": "  if (x.ads > m.limite_ads_un * x.pedidos_ads + 1e-8) return { classe: 'pausar', codigo: 'CUSTO_POR_PEDIDO', motivo: '' };\n  if (!m.amostra) return { classe: 'revisar', codigo: 'AMOSTRA',"
+    },
+    {
+      "nome": "o13 o corte do teto em quem está em revisão aparece como REVISAR",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (f.reduzido === 'teto' && ads < f.atual) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "o14 a venda paga abaixo do piso ganha verba",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (m.mc_paga != null && m.mc_paga < m.piso_pago) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "o15 margem paga desconhecida expande",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (f.classe !== 'elegivel' || f.semExpansao || f.ruptura",
+      "para": "if (f.classe !== 'elegivel' || f.ruptura"
+    },
+    {
+      "nome": "o16 lançamento julgado pelo piso de um período que não existiu",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "  if (semHistorico) return _lancamento(x, hoje, m);",
+      "para": "  if (false) return _lancamento(x, hoje, m);"
+    },
+    {
+      "nome": "o17 o teste passa da perda máxima",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (x.ads >= L.perda_maxima) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "o18 autorização vencida continua valendo",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (L && hoje <= L.autorizado_ate) {",
+      "para": "if (L) {"
+    },
+    {
+      "nome": "o19 gasto sem venda e sem teste continua",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (x.ads > 0) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'",
+      "para": "if (false) return { classe: 'pausar', codigo: 'LANCAMENTO_GASTO_SEM_TESTE'"
+    },
+    {
+      "nome": "o20 o teste autorizado ignora a verba adicional",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "const da = Math.max(0, Math.min(falta, livre, cap, folgaTeto));",
+      "para": "const da = Math.max(0, Math.min(falta, cap, folgaTeto));"
+    },
+    {
+      "nome": "o21 as reduções somem dos totais",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "dele.reduce((s, f) => s + Math.max(0, f.atual - f.proposto), 0);",
+      "para": "0;"
+    },
+    {
+      "nome": "o22 o orçamento mantido do teste passa da perda que resta",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia), _cent(f.restante));",
+      "para": "f.proposto = Math.min(f.atual, _cent(f.teste.teto_dia));"
+    },
+    {
+      "nome": "o23 o aumento do teste passa da perda que resta",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "const falta = Math.min(_cent(f.teste.teto_dia), _cent(f.restante)) - f.proposto;",
+      "para": "const falta = _cent(f.teste.teto_dia) - f.proposto;"
+    },
+    {
+      "nome": "o24 teste financiado com atribuição contraditória",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "if (m.atribInvalida) return { classe: 'revisar', codigo: 'ATRIBUICAO', motivo: 'conciliar atribuição, gasto, cliques e receita antes de financiar o teste' };",
+      "para": ""
+    },
+    {
+      "nome": "o40 (GPT 07) o gasto de hoje some da proposta",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      gasto_hoje: typeof f.linha.gasto_hoje === 'number' ? f.linha.gasto_hoje : null,",
+      "para": "      gasto_hoje: null,"
+    },
+    {
+      "nome": "o41 (GPT 07) gasto de hoje desconhecido vira zero",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      gasto_hoje: typeof f.linha.gasto_hoje === 'number' ? f.linha.gasto_hoje : null,",
+      "para": "      gasto_hoje: typeof f.linha.gasto_hoje === 'number' ? f.linha.gasto_hoje : 0,"
+    },
+    {
+      "nome": "o42 (GPT 07) gasto de hoje negativo é aceito",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    if (o.gasto_hoje != null) _checar(",
+      "para": "    if (false) _checar("
+    },
+    {
+      "nome": "o43 (GPT 5.1) com venda orgânica, o lançamento aberto sai das regras do teste",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "  if (x.lancamento && hoje <= x.lancamento.autorizado_ate && !semHistorico) {",
+      "para": "  if (false) {"
+    },
+    {
+      "nome": "o44 (GPT 5.1) venda paga não impede parar por cliques",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    if (x.pedidos_ads === 0 && x.cliques >= L.cliques_max) return",
+      "para": "    if (x.cliques >= L.cliques_max) return"
+    },
+    {
+      "nome": "o45 (GPT 09) a linha travada continua ganhando verba nova",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    if (d.travar_expansao && (s.classe === 'elegivel' || s.classe === 'lancamento')) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "o46 (GPT 09) o lançamento travado continua ganhando verba do teste",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "&& !g.reduzido && !g.semExpansao).sort(",
+      "para": "&& !g.reduzido).sort("
+    },
+    {
+      "nome": "o47 travar_expansao vazio é aceito",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    if (o.travar_expansao != null) _checar(",
+      "para": "    if (false) _checar("
+    },
+    {
+      "nome": "o48 (Codex #1318) a ruptura e a margem paga desconhecida não barram a verba do teste aberto",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      if (n.ruptura || n.semExpansao) Object.assign(t, {",
+      "para": "      if (false) Object.assign(t, {"
+    },
+    {
+      "nome": "o49 (Codex #1318) o teste aberto passa por cima do piso, da atribuição e do custo por pedido",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    return n.codigo === 'AMOSTRA' ? t : n;",
+      "para": "    return t;"
+    },
+    {
+      "nome": "o50 (Codex #1318) a amostra pequena barra o teste aberto",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    return n.codigo === 'AMOSTRA' ? t : n;",
+      "para": "    return n;"
+    },
+    {
+      "nome": "o51 (Codex #1318) só a ruptura barra o teste aberto (a margem paga desconhecida não)",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      if (n.ruptura || n.semExpansao) Object.assign(t, {",
+      "para": "      if (n.ruptura) Object.assign(t, {"
+    }
+  ]
 }
