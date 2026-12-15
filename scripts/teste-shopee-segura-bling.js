@@ -168,6 +168,14 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     assert.ok(L[1] && L[1].proxima === m.st.t + SHOPEE_SEGURA_MS, 'e grava o que ela mesma fez (o 1 ainda segura)');
   }
 
+  { /* Codex #1323 (P1): a lista não grava (disco) → o pedido NÃO é movido (senão ficaria no AGUARDANDO sem ninguém acompanhar) */
+    const m = montar({ sit: { 1: ATEND } });
+    fs.mkdirSync(path.join(m.dir, SSB.ARQUIVO)); fs.writeFileSync(path.join(m.dir, SSB.ARQUIVO, 'x'), 'x');   /* o arquivo virou pasta: a gravação falha */
+    const man = { 1: ped(1, 'U') };
+    const r = await silencio(() => m.peca.levar(man, [{ id: '1' }]));
+    assert.ok(m.sit[1] === ATEND && !m.chamadas.some(c => c.startsWith('PATCH')) && man[1] && r.levados === 0, 'sem gravar o registro, não move ' + JSON.stringify(r));
+  }
+
   /* ═══ (3) desligado ═══ */
   {
     const m = montar({ sit: { 1: ATEND }, semId: true });

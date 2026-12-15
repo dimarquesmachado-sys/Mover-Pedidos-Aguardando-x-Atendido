@@ -20,14 +20,14 @@
   {
    "nome": "m3 a recusa do Bling é acompanhada",
    "arquivo": "lib/checkout/shopee-segura-bling.js",
-   "de": "if (w && w.ok === false && !w.ambiguo) { r.semResposta++;",
-   "para": "if (false) { r.semResposta++;"
+   "de": "if (w && w.ok === false && !w.ambiguo) { desfazer(); r.semResposta++;",
+   "para": "if (false) { desfazer(); r.semResposta++;"
   },
   {
    "nome": "m4 o não aplicado é acompanhado",
    "arquivo": "lib/checkout/shopee-segura-bling.js",
-   "de": "if (depois === SIT_ATENDIDO) { r.naoAplicados++;",
-   "para": "if (false) { r.naoAplicados++;"
+   "de": "if (depois === SIT_ATENDIDO) { desfazer(); r.naoAplicados++;",
+   "para": "if (false) { desfazer(); r.naoAplicados++;"
   },
   {
    "nome": "m5 o desfeito pelo Bling sem teto no dia",
@@ -120,12 +120,6 @@
    "para": "&& SIT_ATENDIDO > 0 && (_sitAguardando(), true);"
   },
   {
-   "nome": "m20 a execução substituída perde o que levou",
-   "arquivo": "lib/checkout/shopee-segura-bling.js",
-   "de": "    } } finally { _cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0; gravar(m, tocados); }",
-   "para": "    } } finally { _cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0; }\n    gravar(m, tocados);"
-  },
-  {
    "nome": "m21 a volta não é conferida (Codex #1323)",
    "arquivo": "lib/checkout/shopee-segura-bling.js",
    "de": "    if (depois !== SIT_ATENDIDO) { e.proxima = agora() + ESPERA_BLING_MS;",
@@ -154,6 +148,18 @@
    "arquivo": "lib/checkout/shopee-segura-bling.js",
    "de": "    if (sit == null) { e.proxima = agora() + ESPERA_BLING_MS; return false; }",
    "para": "    if (sit == null) { e.proxima = 0; return false; }"
+  },
+  {
+   "nome": "m26 move sem ter gravado o registro (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (!gravar(m, new Set([id]))) {",
+   "para": "      if (!(gravar(m, new Set([id])), true)) {"
+  },
+  {
+   "nome": "m27 a recusa deixa o registro de pé",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (w && w.ok === false && !w.ambiguo) { desfazer(); r.semResposta++;",
+   "para": "      if (w && w.ok === false && !w.ambiguo) { r.semResposta++;"
   }
  ]
 }
