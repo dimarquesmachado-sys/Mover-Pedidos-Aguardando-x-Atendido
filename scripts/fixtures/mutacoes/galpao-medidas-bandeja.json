@@ -1,0 +1,39 @@
+{
+ "origem": "📏 Medidas do galpão — a bandeja da estante de 3,2 cm (15/12): o dono, \"aproveita e sobe essa informação pra todas alturas de bandejas de estantes no nosso galpão, pq são padrões\" … \"era 3,2cm a altura das bandejas no galpão das estantes\"",
+ "_nota": "toda estante começa com a bandeja de 3,2 cm do 02 pra cima, com o de-onde-veio dela; o porta-palete não; a medida da tela vale por cima",
+ "testes": [
+  "scripts/teste-galpao-medidas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 a estante sem a bandeja padrão",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (p.tipo === 'estante') {\n    const r = { niveis: {} };",
+   "para": "  if (false) {\n    const r = { niveis: {} };"
+  },
+  {
+   "nome": "b2 a bandeja padrão com a medida errada",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const BANDEJA_CM = 3.2;",
+   "para": "const BANDEJA_CM = 3;"
+  },
+  {
+   "nome": "b3 a bandeja de cima fica sem os 3,2 cm",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "for (let n = 2; n <= p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };",
+   "para": "for (let n = 2; n < p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };"
+  },
+  {
+   "nome": "b4 a estante diz que veio da medição da equipe",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "r.origem_inicial = p.tipo === 'estante' ? ORIGEM_BANDEJA : ORIGEM_INICIAL;",
+   "para": "r.origem_inicial = ORIGEM_INICIAL;"
+  },
+  {
+   "nome": "b5 o porta-palete também ganha a bandeja de 3,2 cm",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (p.tipo === 'estante') {\n    const r = { niveis: {} };",
+   "para": "  if (p.tipo !== 'nada' && !/^[AB]-/.test(codigo)) {\n    const r = { niveis: {} };"
+  }
+ ]
+}
