@@ -84,6 +84,14 @@ const pede = (c, m) => c.propor(Object.assign({ sku: 'C01', skus_permitidos: ['C
     assert.deepStrictEqual([IA.gasto(dir, AGORA).desconhecido, (await pede(cria(dir))).chamou], [true, false]);
     fs.writeFileSync(IA.arquivoCustos(dir), JSON.stringify({ dia: '2026-12-15', custo: 0 }) + '\n');
     assert.strictEqual(IA.gasto(dir, AGORA).desconhecido, true, 'custo zero no livro é estragado');
+    for (const dia of ['', '15/12/2026', '2026-12']) {
+      fs.writeFileSync(IA.arquivoCustos(dir), JSON.stringify({ dia, custo: 1 }) + '\n');
+      assert.strictEqual(IA.gasto(dir, AGORA).desconhecido, true, 'data estragada: ' + JSON.stringify(dia));
+    }
+    /* custos pequenos somados: arredonda só no fim */
+    fs.writeFileSync(IA.arquivoCustos(dir), Array.from({ length: 1000 }, () => JSON.stringify({ dia: '2026-12-15', custo: 0.00004, sku: 'C01', vendedor: 'Piloto' })).join('\n') + '\n');
+    const cc = IA.custos(dir);
+    assert.deepStrictEqual([cc.por_sku.C01, cc.por_vendedor.Piloto], [0.04, 0.04]);
   }
   /* (Codex #1326) resposta com custo ZERO vale o estimado: o orçamento anda */
   {
@@ -132,7 +140,7 @@ const pede = (c, m) => c.propor(Object.assign({ sku: 'C01', skus_permitidos: ['C
   /* 8. o placar da IA fica separado do algoritmo no diário */
   {
     const dir = pasta('placar');
-    const card = { sku: 'C01', estrategia: 'AUMENTAR_ADS', preco: {}, ads: {}, contribuicao_adicional: {}, modo: 'sombra' };
+    const card = { sku: 'C01', estrategia: 'AUMENTAR_ADS', preco: {}, ads: {}, contribuicao_adicional: {}, modo: 'sombra', confianca: { nivel: 'alta' } };
     const alg = D.registrar(dir, D.daCartao(card, { empresa: 'girassol' }), { agora: AGORA });
     const ia = D.registrar(dir, D.daCartao(card, { empresa: 'girassol', origem: 'ia' }), { agora: AGORA });
     assert.throws(() => D.registrar(dir, D.daCartao(card, { empresa: 'girassol', origem: 'chute' }), { agora: AGORA }), /origem desconhecida/);
@@ -140,6 +148,8 @@ const pede = (c, m) => c.propor(Object.assign({ sku: 'C01', skus_permitidos: ['C
     D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ia.id, classificacao: 'SIMULACAO', direcao_observada: 'PIORA' }, { agora: AGORA });
     const p = D.placar(dir, { empresa: 'girassol' }).por_origem;
     assert.deepStrictEqual([p.algoritmo.acerto_direcao_pct, p.ia.acerto_direcao_pct, p.ia.recomendacoes], [100, 0, 1]);
+    /* a calibração da "alta" separada por origem (no geral daria 50%) */
+    assert.deepStrictEqual([p.algoritmo.calibracao.alta.acerto_pct, p.ia.calibracao.alta.acerto_pct], [100, 0]);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log('ok — IA do vendedor desligada: chave (ambiente + orçamento aprovado), só simulado, orçamento conferido antes de chamar (dia e mês), custo nunca zero no livro, fila por empresa, formato fixo sem número e placar separado do algoritmo');

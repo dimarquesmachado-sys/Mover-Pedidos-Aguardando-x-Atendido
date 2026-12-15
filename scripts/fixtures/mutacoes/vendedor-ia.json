@@ -158,14 +158,32 @@
     {
       "nome": "i26 (Codex #1326) custo zero no livro aceito",
       "arquivo": "lib/vendedor-ia.js",
-      "de": "_n(o.custo) != null && o.custo > 0 && typeof o.dia === 'string') out.push(o);",
-      "para": "_n(o.custo) != null && o.custo >= 0 && typeof o.dia === 'string') out.push(o);"
+      "de": "_n(o.custo) != null && o.custo > 0 && typeof o.dia === 'string' && /",
+      "para": "_n(o.custo) != null && o.custo >= 0 && typeof o.dia === 'string' && /"
     },
     {
       "nome": "i27 (Codex #1326) a soma sem arredondar recusa o teto exato",
       "arquivo": "lib/vendedor-ia.js",
       "de": "      if (_r(g.dia + est) > cfg.orcamento_ia.dia ||",
       "para": "      if (g.dia + est > cfg.orcamento_ia.dia ||"
+    },
+    {
+      "nome": "i28 (Codex #1326) data estragada no livro aceita",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": " && typeof o.dia === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(o.dia)) out.push(o);",
+      "para": " && typeof o.dia === 'string') out.push(o);"
+    },
+    {
+      "nome": "i29 (Codex #1326) arredonda a cada parcela",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "    porSku[l.sku || '?'] = (porSku[l.sku || '?'] || 0) + l.custo;",
+      "para": "    porSku[l.sku || '?'] = _r((porSku[l.sku || '?'] || 0) + l.custo);"
+    },
+    {
+      "nome": "i30 (Codex #1326) calibração por origem misturada",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "      const k = l.filter((s) => s.recomendacao.confianca && s.recomendacao.confianca.nivel === nivel);",
+      "para": "      const k = avaliaveis.filter((s) => s.recomendacao.confianca && s.recomendacao.confianca.nivel === nivel);"
     }
   ]
 }
