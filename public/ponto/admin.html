@@ -77,6 +77,32 @@
   .chkGrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .chkGrid label{display:flex;align-items:center;gap:7px;background:#10131a;border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13px;font-weight:600;color:var(--txt);text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
   .chkGrid input{width:16px;height:16px;padding:0}
+  /* 15/12/2026 — as cores da escala 5x2 (o documento do dono): verde = folga individual · laranja-claro = feriado, domingo ou
+     empresa sem expediente · amarelo = expediente especial · branco = expediente normal */
+  .pc-verde{background:rgba(34,211,166,.16);border-color:rgba(34,211,166,.55)!important;color:#9ff0d6}
+  .pc-laranja{background:rgba(255,170,110,.16);border-color:rgba(255,170,110,.6)!important;color:#ffd0a8}
+  .pc-amarelo{background:rgba(246,215,60,.16);border-color:rgba(246,215,60,.6)!important;color:#fbe7a0}
+  .pc-branco{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25)!important;color:var(--txt)}
+  .diaCard.pc-verde,.diaCard.pc-laranja,.diaCard.pc-amarelo{color:var(--txt)}
+  .ptag{display:inline-block;border:1px solid;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:700}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal .ch{font-size:11px;color:var(--mut);text-transform:uppercase;font-weight:700;text-align:center;padding:4px 0}
+  .cal .cd{border:1px solid var(--line);border-radius:9px;padding:6px;min-height:78px;font-size:11.5px;line-height:1.35}
+  .cal .cd .cn{font-weight:800;font-size:13px;margin-bottom:3px}
+  .cal .cd .ce{border:1px solid;border-radius:6px;padding:1px 5px;margin-top:3px;display:block}
+  .cal .cd.fora{opacity:.35}
+  .cal .cd .ce{overflow-wrap:anywhere}
+  .cal .dn{display:none;font-weight:600;color:var(--mut);margin-left:4px}
+  /* no celular o calendário vira lista, um dia por linha (o padrão do dono: no celular, embaixo) */
+  @media (max-width:700px){
+    .cal{grid-template-columns:1fr}
+    .cal .ch,.cal .cd.fora,.cal .cd.vz{display:none}
+    .cal .cd{min-height:0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+    .cal .cd .cn{margin:0 4px 0 0;min-width:64px}
+    .cal .cd .ce{margin-top:0;display:inline-block}
+    .cal .dn{display:inline}
+  }
+  .legCal{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;font-size:12px}
   .periodoBox{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
   .periodoBox .pb{background:#10131a;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:118px}
   .periodoBox .pb span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600;margin-bottom:4px}
@@ -131,6 +157,41 @@
     <div class="tab" data-t="lanc" onclick="tab('lanc')">Lançamentos</div>
     <div class="tab" data-t="func" onclick="tab('func')">Funcionários</div>
     <div class="tab" data-t="esc" onclick="tab('esc')">Escalas</div>
+    <div class="tab" data-t="prog" onclick="tab('prog')">Programação 5x2</div>
+  </div>
+
+  <div id="prog" class="card hide">
+    <div class="filtros" style="align-items:flex-end">
+      <div><label>Mês</label><input id="pMes" type="month" onchange="carregarProg()"></div>
+      <button class="btn sm ghost" onclick="mudarMesProg(-1)">‹</button><button class="btn sm ghost" onclick="mudarMesProg(1)">›</button>
+      <span class="hint" id="pInfo" style="margin:0 0 10px 6px"></span>
+    </div>
+    <div class="legCal"><span class="ptag pc-verde">Folga do funcionário</span><span class="ptag pc-laranja">Feriado · domingo · sem expediente</span><span class="ptag pc-amarelo">Expediente especial</span><span class="ptag pc-branco">Expediente normal</span></div>
+    <div id="pCal"></div>
+    <h3 style="margin:22px 0 8px">Cadastrar folga, feriado ou expediente especial</h3>
+    <p class="hint" style="margin-bottom:10px">Vale mais que o rodízio e que o feriado daquele dia, só pra quem você escolher. Não mexe no rodízio das outras semanas.</p>
+    <div class="filtros" style="align-items:flex-end;flex-wrap:wrap">
+      <div><label>De</label><input id="pIni" type="date"></div>
+      <div><label>Até (opcional)</label><input id="pFim" type="date"></div>
+      <div><label>Quem</label><select id="pQuem"></select></div>
+      <div><label>O quê</label><select id="pTipo" onchange="$('pEsp').classList.toggle('hide',this.value!=='especial')">
+        <option value="folga">Folga</option><option value="folga_semanal">Folga semanal</option><option value="feriado">Sem expediente (feriado)</option>
+        <option value="especial">Expediente especial</option><option value="trabalho">Trabalha (anula a folga do dia)</option></select></div>
+      <div><label>Observação</label><input id="pObs" style="width:200px"></div>
+    </div>
+    <div id="pEsp" class="filtros hide" style="align-items:flex-end;flex-wrap:wrap">
+      <div><label>Entrada</label><input id="pEnt" type="time" value="08:00"></div>
+      <div><label>Almoço sai</label><input id="pAi" type="time"></div>
+      <div><label>Almoço volta</label><input id="pAf" type="time"></div>
+      <div><label>Saída</label><input id="pSai" type="time" value="15:00"></div>
+      <div><label>Abono (h:mm)</label><input id="pAb" style="width:90px" value="2:24"></div>
+      <span class="hint" id="pEspTot" style="margin:0 0 10px"></span>
+    </div>
+    <button class="btn" onclick="salvarExcecao()">Cadastrar</button>
+    <h3 style="margin:22px 0 8px">Feriados (empresa fechada)</h3>
+    <div class="filtros" style="align-items:flex-end"><div><label>Data</label><input id="pFerD" type="date"></div><div><label>Nome</label><input id="pFerN" style="width:240px"></div><button class="btn sm" onclick="salvarFeriado()">Adicionar feriado</button></div>
+    <div id="pFer"></div>
+    <p class="hint" id="pJorn" style="margin-top:16px"></p>
   </div>
 
   <div id="aprov" class="card hide">
@@ -289,13 +350,14 @@ function abrir(){
   carregarFuncionarios(); carregarAprovacoes();
 }
 function tab(t){
-  ['aprov','relat','bat','lanc','func','esc'].forEach(x=>$(x).classList.toggle('hide',x!==t));
+  ['aprov','relat','bat','lanc','func','esc','prog'].forEach(x=>$(x).classList.toggle('hide',x!==t));
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.t===t));
   if(t==='relat' && !ultimoRelatorio) carregarRelatorio();
   if(t==='bat') carregarBatidas();
   if(t==='lanc') carregarLancamentos();
   if(t==='esc') carregarEscalas();
   if(t==='func') carregarRede();
+  if(t==='prog') carregarProg();
 }
 async function verFotos(data){
   const d=diasCache.find(x=>x.data===data); if(!d||!d.fotos||!d.fotos.length) return;
@@ -386,12 +448,13 @@ function relFiltrado(){
 function renderRelatorio(){
   const lista=relFiltrado();
   if(!lista.length){ $('relBox').innerHTML='<p style="color:var(--mut)">Sem dados nesse mês.</p>'; return; }
-  let html = `<table><thead><tr><th>Funcionário</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Horas extras</th><th>Feriado trab.</th><th>Sábado (rodízio)</th><th>Almoços curtos</th></tr></thead><tbody>`;
+  let html = `<table><thead><tr><th>Funcionário</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Horas extras</th><th>Feriado trab.</th><th>Sábado (rodízio)</th><th>Abonos</th><th>Trab. em folga</th><th>Faltas</th><th>Almoços curtos</th></tr></thead><tbody>`;
   for(const f of lista){
     html += `<tr><td>${f.nome}</td><td>${hhmm(f.trabalhado)}</td><td>${hhmm(f.esperado)}</td>
       <td class="${f.saldo>=0?'pos':'neg'}">${hhmm(f.saldo)}</td><td class="pos"><b>${hhmm(f.extras)}</b></td>
       <td class="${f.feriado_trabalhado?'tagw':''}"><b>${hhmm(f.feriado_trabalhado||0)}</b></td>
-      <td class="pos">${hhmm(f.extras_sabado)}</td><td class="${f.almocos_curtos?'tagw':''}">${f.almocos_curtos}</td></tr>
+      <td class="pos">${hhmm(f.extras_sabado)}</td><td class="tagb">${hhmm(f.abonos||0)}</td><td class="${f.folga_trabalhada?'tagw':''}">${hhmm(f.folga_trabalhada||0)}</td>
+      <td class="${f.faltas_dias?'neg':''}">${f.faltas_dias||0}</td><td class="${f.almocos_curtos?'tagw':''}">${f.almocos_curtos}</td></tr>
     <tr><td colspan="7" style="border:none;padding:0 12px 14px">
       <table style="margin-top:4px"><thead><tr><th>Data</th><th>Dia</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Almoço</th></tr></thead><tbody>${
       f.detalhe.map(d=> d.vazio
@@ -406,8 +469,8 @@ function renderRelatorio(){
 }
 function exportCSV(){
   if(!ultimoRelatorio) return;
-  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos']];
-  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos]);
+  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos','Abonos_escala','TrabalhadoEmFolga','Faltas_dias','Faltas_horas']];   /* Codex #1328: + as colunas da escala 5x2 */
+  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos,hhmm(f.abonos||0),hhmm(f.folga_trabalhada||0),f.faltas_dias||0,hhmm(f.faltas_min||0)]);
   const csv = linhas.map(l=>l.map(c=>`"${c}"`).join(';')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:'text/csv'}));
   a.download=`horas_${$('relAno').value}_${$('relMes').value}.csv`; a.click();
@@ -430,10 +493,11 @@ async function carregarBatidas(){
 const ABONOS=[['','Normal'],['ferias','Férias'],['folga','Folga'],['atestado','Atestado'],['feriado','Feriado'],['completar','Completar (escala)']];
 function buildHeader(){
   const reais=diasCache.filter(d=>!d.novo && !d.vazio);
-  let tT=0,tP=0,tExtra=0,tDeb=0,tFer=0,tSab=0;
+  let tT=0,tP=0,tExtra=0,tDeb=0,tFer=0,tSab=0,tAb=0,tFT=0,nFal=0;
   reais.forEach(d=>{
-    if(d.feriado_trab){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto
+    if(d.feriado_trab && !d.prog){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto (na 5x2 vem separado em folga/feriado trabalhado)
     tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0) tExtra+=s; else if(s<0) tDeb+=s;
+    if(d.prog){ tAb+=d.abono_min||0; tFT+=d.folga_trabalhada||0; tFer+=d.feriado_trabalhado||0; if(d.falta) nFal++; return; }   /* 15/12/2026: escala 5x2 — sábado é dia normal */
     if(d.dow===6 && !d.abono_tipo) tSab+=d.trabalhado||0; // horas de sábado (rodízio)
   });
   const tS=tExtra+tDeb;
@@ -445,6 +509,9 @@ function buildHeader(){
     <div class="pb"><span>Saldo do período</span><b class="${tS>=0?'pos':'neg'}">${hhmm(tS)}</b></div>
     <div class="pb"><span>Extras sábado</span><b class="pos">${hhmm(tSab)}</b></div>
     ${tFer>0?`<div class="pb"><span>Feriado trab. (dobro)</span><b class="tagw">${hhmm(tFer)}</b></div>`:''}
+    ${tAb>0?`<div class="pb"><span>Abonos (escala)</span><b class="tagb">${hhmm(tAb)}</b></div>`:''}
+    ${tFT>0?`<div class="pb"><span>Trab. em folga</span><b class="tagw">${hhmm(tFT)}</b></div>`:''}
+    ${nFal>0?`<div class="pb"><span>Faltas</span><b class="neg">${nFal} dia(s)</b></div>`:''}
   </div>
   <div class="legenda">
     <b>Como ler este resumo (referência p/ contabilidade):</b>
@@ -456,6 +523,7 @@ function buildHeader(){
       <li><b>Saldo do período</b>: diferença líquida (extras − débito).</li>
       <li><b>Extras sábado</b>: horas trabalhadas em sábado (rodízio). Estão <b>dentro</b> das horas extras — destacadas caso a convenção pague percentual diferente.</li>
       <li><b>Feriado trab. (dobro)</b>: horas em feriado trabalhado, <b>separadas</b> das extras, para pagamento em dobro (sem risco de pagar em duplicidade).</li>
+      <li><b>Escala 5x2 (desde 16/12/2026)</b>: folga e feriado têm previsto zero (não viram hora trabalhada); <b>Abonos</b> do expediente especial ficam separados das horas trabalhadas; <b>Trab. em folga</b> = horas batidas em dia de folga, separadas pra análise; <b>Faltas</b> = dia de trabalho que passou sem batida. Sábado escalado é dia normal.</li>
     </ul>
     <span class="legNota">Percentuais e tratamento fiscal (dobro, DSR, adicional de sábado, etc.) conforme a convenção da categoria — definição do contador.</span>
   </div>
@@ -471,6 +539,20 @@ function apTag(d){
 }
 function buildRes(d){
   let inner;
+  if(d.prog && !d.novo && (!d.abono_tipo || d.feriado_trab)){   /* 15/12/2026: dia da escala 5x2 (e a folga/feriado lançado à mão com batida) */
+    const tag=d.abono_tipo?`<span class="ptag pc-${d.abono_tipo==='feriado'?'laranja':'verde'}">${esc(d.abono||'')}</span>`
+      : d.prog.cor==='branco'?'<span style="opacity:.7">Escala 5x2</span>':`<span class="ptag pc-${d.prog.cor}">${esc(d.prog.rotulo)}</span>`;
+    if(d.falta) inner=`${tag} · <span class="neg"><b>Falta</b> ${hhmm(d.saldo_efetivo)}</span>`;
+    else if(d.folga_trabalhada||d.feriado_trabalhado) inner=`${tag} · <span class="tagw">trabalhou ${hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))} — separado, pra análise</span>`;
+    else if(!d.esperado) inner=`${tag}${d.prog.obs?` <span style="opacity:.7">${esc(d.prog.obs)}</span>`:''}`;
+    else if(d.vazio) inner=`${tag} · <span style="opacity:.6">Previsto ${hhmm(d.esperado)} · sem batidas</span>`;
+    else {
+      const s=d.saldo_efetivo||0;
+      const fim = s>0 ? `Extra <span class="pos">+${hhmm(s)}</span>` : s<0 ? `Débito <span class="neg">${hhmm(s)}</span>` : `<span class="pos">Em dia</span>`;
+      inner=`${tag} · Trab ${hhmm(d.trabalhado)} · Prev ${hhmm(d.esperado)}${d.abono_min?` · <span class="tagb">Abono ${hhmm(d.abono_min)}</span>`:''} · ${fim}`;
+    }
+    return `<span class="dres">${inner}${apTag(d)}</span>`;
+  }
   if(d.novo) inner='novo — preencha';
   else if(d.feriado_trab) inner=`Trab ${hhmm(d.trabalhado)} · <span class="tagw"><b>Feriado trabalhado</b> (pago em dobro)</span>`;
   else if(d.abono_tipo) inner=`Previsto ${hhmm(d.esperado)} · <span class="tagb">${d.abono}</span>`;
@@ -507,6 +589,12 @@ function restaurar(data,tipo,orig){
   const el=$(`t_${data}_${tipo}`); if(el) el.value=orig;
   salvarDiaSilencioso(data);
 }
+function cardCls(d){
+  let cls=(d.abono_tipo && !d.feriado_trab)?'diaCard abonado':(d.vazio?'diaCard vazio':'diaCard');
+  if(d.solicitacao) cls+=' solicit';
+  if(d.prog && !d.abono_tipo && d.prog.cor!=='branco') cls+=' pc-'+d.prog.cor;   /* 15/12/2026: a cor do dia na escala 5x2 */
+  return cls;
+}
 function renderDias(){
   if(!diasCache.length){ $('batBox').innerHTML='<p class="hint">Sem dados no período.</p>'; return; }
   const cards=diasCache.map(d=>{
@@ -514,9 +602,8 @@ function renderDias(){
     const escTag=d.escala?` · <span class="tagb">${esc(d.escala)}</span>`:'';
     const slots = (d.abono_tipo && !d.feriado_trab) ? buildAbonoBanner(d) : buildSlots(d);
     const abonoSel=`<select class="abonoSel" onchange="setAbono('${d.data}',this.value)">${ABONOS.map(([v,l])=>`<option value="${v}" ${(d.abono_tipo||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
-    let cls=(d.abono_tipo && !d.feriado_trab)?'diaCard abonado':(d.vazio?'diaCard vazio':'diaCard');
-    if(d.solicitacao) cls+=' solicit';
-    return `<div class="${cls}" onfocusout="cardBlur(event,'${d.data}')">
+    const cls=cardCls(d);
+    return `<div class="${cls}" id="card_${d.data}" onfocusout="cardBlur(event,'${d.data}')">
       <div class="diaHead"><div class="dlabel">${dias[dow]} · ${br(d.data)}${escTag}${(d.fotos&&d.fotos.length)?` <button class="fotoIco" title="Ver foto da batida" onclick="verFotos('${d.data}')">📷</button>`:''}</div><span id="res_${d.data}">${buildRes(d)}</span></div>
       <div class="diaBody">
         <div class="slots" id="slots_${d.data}">${slots}</div>
@@ -556,7 +643,7 @@ function cardBlur(ev, data){
 }
 async function salvarDiaSilencioso(data){
   const d=diasCache.find(x=>x.data===data); if(!d) return;
-  if(d.abono_tipo) return;   // dia abonado não tem campos de hora pra salvar
+  if(d.abono_tipo && !d.feriado_trab) return;   // dia abonado não tem campos de hora pra salvar (feriado/folga trabalhado tem)
   const horarios={}; SLOT_ORDEM.forEach(t=>{ horarios[t]=$(`t_${data}_${t}`)?$(`t_${data}_${t}`).value:''; });
   let resp={};
   try{
@@ -566,6 +653,23 @@ async function salvarDiaSilencioso(data){
   }catch(e){ return; }
   d.horarios={...horarios};
   d.correcoes = resp.correcoes || {};
+  if(d.prog || d.novo || d.feriado_trab){   /* Codex #1328: dia da escala 5x2 (ou o novo, que pode ser dela; ou feriado trabalhado) — falta, folga trabalhada e abono vêm do servidor: relê SÓ esse dia */
+    ultimoRelatorio=null;
+    let novo=null;
+    try{
+      const rr=await fetch(`${API}/admin/dias?funcionario_id=${$('batFunc').value}&inicio=${data}&fim=${data}`,{headers:H()});
+      const jj=await rr.json(); novo=rr.ok && jj.dias && jj.dias[0];
+    }catch(e){}
+    const resEl=$(`res_${data}`);
+    if(!novo){ if(resEl) resEl.innerHTML='<span class="dres">salvo — recarregue o período pra ver o cálculo</span>'; return; }
+    const i=diasCache.indexOf(d); if(i>=0) diasCache[i]=novo;
+    /* Codex #1328: atualiza só o card salvo (e o topo) — refazer a lista inteira apagava o que a pessoa já digitava no próximo dia */
+    const card=$(`card_${data}`); if(card) card.className=cardCls(novo);
+    if(!card || !card.contains(document.activeElement)){ const slotsEl=$(`slots_${data}`); if(slotsEl) slotsEl.innerHTML=(novo.abono_tipo && !novo.feriado_trab)?buildAbonoBanner(novo):buildSlots(novo); }
+    if(resEl) resEl.innerHTML=buildRes(novo);
+    const topo=$('topoBox'); if(topo) topo.innerHTML=buildHeader();
+    return;
+  }
   if(!d.abono_tipo){
     const trab=calcDia(horarios);
     const temAlgum=SLOT_ORDEM.some(t=>/^\d{1,2}:\d{2}$/.test(horarios[t]||''));
@@ -582,6 +686,7 @@ function autoEscala(data){
   const ts=d.turnos;
   if(!ts || !ts.length) return alert('A escala desse dia não tem horários definidos (ou é folga). Cadastre os turnos na aba Escalas.');
   const set=(t,v)=>{ const el=$(`t_${data}_${t}`); if(el) el.value=v||''; };
+  if(ts.length===1){ set('entrada',ts[0][0]); set('saida_almoco',''); set('retorno_almoco',''); set('saida',ts[0][1]); return salvarDiaSilencioso(data); }   /* um turno só: sem almoço */
   set('entrada', ts[0]&&ts[0][0]); set('saida_almoco', ts[0]&&ts[0][1]);
   set('retorno_almoco', ts[1]&&ts[1][0]); set('saida', ts[1]&&ts[1][1]);
   salvarDiaSilencioso(data);
@@ -593,7 +698,8 @@ async function setAbono(data,tipo){
     if(!d || !d.turnos || !d.turnos.length){ alert('A escala desse dia não tem horários definidos (ou é folga). Não dá pra completar pela escala.'); return carregarBatidas(); }
     await fetch(`${API}/admin/lancamento-dia`,{method:'POST',headers:H(),body:JSON.stringify({funcionario_id:fid,data,tipo:''})});
     const ts=d.turnos;
-    const horarios={ entrada:(ts[0]&&ts[0][0])||'', saida_almoco:(ts[0]&&ts[0][1])||'', retorno_almoco:(ts[1]&&ts[1][0])||'', saida:(ts[1]&&ts[1][1])||'' };
+    const horarios= ts.length===1 ? { entrada:ts[0][0]||'', saida_almoco:'', retorno_almoco:'', saida:ts[0][1]||'' }   /* um turno só: sem almoço */
+      : { entrada:(ts[0]&&ts[0][0])||'', saida_almoco:(ts[0]&&ts[0][1])||'', retorno_almoco:(ts[1]&&ts[1][0])||'', saida:(ts[1]&&ts[1][1])||'' };
     const r=await fetch(`${API}/admin/dia`,{method:'POST',headers:H(),body:JSON.stringify({funcionario_id:fid,data,horarios})});
     const j=await r.json(); if(!r.ok) alert(j.erro||'Erro.');
     ultimoRelatorio=null; return carregarBatidas();
@@ -659,11 +765,15 @@ function imprimirBatidas(){
   if(!diasCache.length){ alert('Selecione um funcionário e carregue o mês primeiro.'); return; }
   const f=listaFunc.find(x=>String(x.id)===String($('batFunc').value))||{};
   const dd=diasCache.filter(d=>!d.novo);
-  let tT=0,tP=0,tE=0,tD=0;
-  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s; });
+  let tT=0,tP=0,tE=0,tD=0,tAb=0,tFT=0,nFal=0;
+  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
+    tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
-    let obs=d.abono||''; if(!obs){ if(d.aprovacao==='rejeitado') obs='ajustado p/ 1h'; else if(d.solicitacao) obs='ajuste solicitado'; }
+    let obs=d.abono||'';
+    /* 15/12/2026 (o documento: "o espelho deverá demonstrar ... o expediente previsto, os abonos concedidos"): o dia da escala 5x2 */
+    if(!obs && d.prog){ const ex=[]; if(d.prog.cor!=='branco' || d.falta) ex.push(d.falta?'Falta':(d.rotulo||d.prog.rotulo)); if(d.abono_min) ex.push('abono '+hhmm(d.abono_min)); if(d.folga_trabalhada||d.feriado_trabalhado) ex.push('trabalhou '+hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))+' (separado)'); obs=ex.join(' · '); }
+    if(!obs){ if(d.aprovacao==='rejeitado') obs='ajustado p/ 1h'; else if(d.solicitacao) obs='ajuste solicitado'; }
     const ef=d.saldo_efetivo||0;
     return {dia:dias[dow],data:br(d.data),e:h.entrada||'—',sa:h.saida_almoco||'—',ra:h.retorno_almoco||'—',s:h.saida||'—',
       trab:d.vazio&&!d.abono?'—':hhmm(d.trabalhado),prev:hhmm(d.esperado),
@@ -671,7 +781,7 @@ function imprimirBatidas(){
   });
   espelhoPDF({nome:f.nome||'—',matricula:f.matricula||'',cargo:f.cargo||'',setor:f.setor||'',
     periodo:`${br($('batIni').value)} a ${br($('batFim').value)}`,escala:(diasCache.find(d=>d.escala)||{}).escala||'—',
-    linhas,tT,tP,tE,tD,saldoFinal:tE+tD});
+    linhas,tT,tP,tE,tD,saldoFinal:tE+tD,tAb,tFT,nFal});
 }
 function espelhoPDF(o){
   const rows=o.linhas.map(l=>`<tr><td class=l>${l.dia}</td><td>${l.data}</td><td>${l.e}</td><td>${l.sa}</td><td>${l.ra}</td><td>${l.s}</td><td>${l.trab}</td><td>${l.prev}</td><td class="${l.saldoCls}">${l.saldo}</td><td class=l>${l.obs}</td></tr>`).join('');
@@ -688,7 +798,7 @@ th{background:#eee}td.l,th.l{text-align:left}.neg{color:#c00}.pos{color:#080}
 <div class="meta"><div><b>${o.nome}</b>${o.matricula?' · Matrícula '+o.matricula:''}<br>${[o.cargo,o.setor].filter(Boolean).join(' · ')}</div>
 <div style="text-align:right">Período: ${o.periodo}<br>Escala: ${o.escala}</div></div>
 <table><thead><tr><th class=l>Dia</th><th>Data</th><th>Entrada</th><th>S.Almoço</th><th>Retorno</th><th>Saída</th><th>Trab.</th><th>Prev.</th><th>Saldo</th><th class=l>Obs.</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span></div>
+<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span>${o.tAb?`<span>Abonos: <b>${hhmm(o.tAb)}</b></span>`:''}${o.tFT?`<span>Trab. em folga/feriado: <b>${hhmm(o.tFT)}</b></span>`:''}${o.nFal?`<span>Faltas: <b class=neg>${o.nFal} dia(s)</b></span>`:''}</div>
 <div class="sig"><div>Assinatura do funcionário</div><div>Assinatura do gestor</div></div>
 </body></html>`;
   const w=window.open('','_blank'); if(!w){ alert('Permita pop-ups para gerar o PDF.'); return; }
@@ -883,6 +993,80 @@ if(TOKEN) abrir();
 fetch(API+'/versao').then(r=>r.json()).then(j=>{
   const el=document.getElementById('versaoBox'); if(el) el.textContent='Painel de Ponto {{VERSAO_FRONT}} · '+(j.versao||'back ?');
 }).catch(()=>{ const el=document.getElementById('versaoBox'); if(el) el.textContent='Painel de Ponto {{VERSAO_FRONT}} · back (sem resposta)'; });
+
+/* ───────── 15/12/2026 — A PROGRAMAÇÃO DA ESCALA 5x2 (ponto/ponto-escala-5x2.js) ───────── */
+let progCache=null;
+const DIAS_CAL=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+function hmParaMin(v){ const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim()); return m? Number(m[1])*60+Number(m[2]) : null; }
+function mudarMesProg(n){ const v=$('pMes').value||new Date().toISOString().slice(0,7); const [y,m]=v.split('-').map(Number); const d=new Date(Date.UTC(y,m-1+n,1)); $('pMes').value=d.toISOString().slice(0,7); carregarProg(); }
+async function carregarProg(){
+  if(!$('pMes').value){ const h=new Date(); $('pMes').value=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0'); }
+  const [y,m]=$('pMes').value.split('-').map(Number);
+  const primeiro=new Date(Date.UTC(y,m-1,1)), ultimo=new Date(Date.UTC(y,m,0));
+  const ini=new Date(primeiro); ini.setUTCDate(ini.getUTCDate()-((primeiro.getUTCDay()+6)%7));
+  const fim=new Date(ultimo); fim.setUTCDate(fim.getUTCDate()+((7-ultimo.getUTCDay())%7));
+  const r=await fetch(`${API}/admin/programacao?inicio=${ini.toISOString().slice(0,10)}&fim=${fim.toISOString().slice(0,10)}`,{headers:H()});
+  const j=await r.json(); if(!r.ok){ $('pCal').innerHTML='<p class="hint">'+esc(j.erro||'Erro ao carregar.')+'</p>'; return; }
+  progCache=j;
+  $('pQuem').innerHTML='<option value="todos">Todos</option>'+j.funcionarios.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  const c=j.config;
+  $('pJorn').innerHTML=`Jornada ${hhmm(c.jornada_diaria_min)}/dia · ${hhmm(c.jornada_semanal_min)}/semana · almoço ${hhmm(c.intervalo_min)} · ${esc(c.entrada)}–${esc(c.saida)} · vale de ${br(c.vigencia)} · rodízio a partir de ${br(c.rodizio.inicio)} (ciclo ${c.rodizio.ciclo_inicial})`+(j.aviso?`<br><b class="neg">⚠ ${esc(j.aviso)}</b>`:'')+((j.sem_cadastro||[]).length?`<br><b class="neg">⚠ Sem cadastro ativo com esse primeiro nome: ${j.sem_cadastro.map(esc).join(', ')} — pra ele(s) a escala 5x2 não vale.</b>`:'');
+  $('pInfo').textContent=j.origem==='arquivo'?'configuração gravada':'configuração padrão (o documento de 15/12)';
+  $('pFer').innerHTML=Object.keys(c.feriados||{}).sort().map(d=>`<div class="hint" style="margin:4px 0"><span class="ptag pc-laranja">${br(d)} · ${esc(c.feriados[d])}</span> <button class="btn sm ghost" onclick="removerFeriado('${d}')">remover</button></div>`).join('')||'<p class="hint">Nenhum.</p>';
+  const mesAlvo=$('pMes').value;
+  let h=DIAS_CAL.map(d=>`<div class="ch">${d}</div>`).join('');
+  for(const dia of j.dias){
+    const ps=Object.entries(dia.por).filter(([,p])=>p);
+    const fora=dia.data.slice(0,7)!==mesAlvo;
+    /* Codex #1328: só junta numa etiqueta quando o dia é O MESMO pra todos — mesmo rótulo E mesma origem/dona da exceção.
+       Exceção de uma pessoa só (ex.: feriado do Lucas num domingo) fica à parte, com o clique pra remover. */
+    const mesmaFonte=ps.length>0 && ps.every(([,p])=>p.rotulo===ps[0][1].rotulo && p.origem===ps[0][1].origem && (p.quem_excecao||'')===(ps[0][1].quem_excecao||''));
+    const todosLaranja=mesmaFonte && ps.every(([,p])=>p.cor==='laranja');
+    let corpo='';
+    const todosIguais=ps.length>1 && mesmaFonte && ps.every(([,p])=>p.tipo!=='trabalho' && p.tipo!=='especial');
+    if(!ps.length) corpo='';
+    else if(todosLaranja) corpo=`<span${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo)}</span>`;
+    else if(todosIguais) corpo=`<span class="ce pc-${ps[0][1].cor}"${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo.split(' (')[0])}: todos</span>`;
+    else {
+      /* Codex #1328: "Trabalha" lançado como exceção também se remove pelo calendário — a de uma pessoa vira etiqueta própria; a de todos, a etiqueta junta */
+      const trabInd=ps.filter(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao && p.quem_excecao!=='todos');
+      const trabTodos=ps.find(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao==='todos');
+      const trab=ps.filter(([n,p])=>p.tipo==='trabalho' && !trabInd.some(([m])=>m===n)).map(([n])=>n);
+      for(const [n,p] of trabInd) corpo+=`<span class="ce pc-branco"${remExc(dia.data,p)}>Trabalha: ${esc(n)}</span>`;
+      for(const [n,p] of ps){
+        if(p.tipo==='trabalho') continue;
+        const txt = p.tipo==='especial' ? `Especial: ${esc(n)} ${esc(p.previsto.entrada)}–${esc(p.previsto.saida)}${p.abono_min?` (abono ${hhmm(p.abono_min)})`:''}` : `${esc(p.rotulo.split(' (')[0])}: ${esc(n)}`;
+        const rem = remExc(dia.data,p);
+        corpo+=`<span class="ce pc-${p.cor}"${rem}>${txt}</span>`;
+      }
+      if(trab.length) corpo+=`<span class="ce pc-branco"${trabTodos?remExc(dia.data,trabTodos[1]):''}>${trab.length===ps.length?'Todos trabalham':'Trabalham: '+trab.map(esc).join(', ')}</span>`;
+    }
+    h+=`<div class="cd${todosLaranja?' pc-laranja':''}${fora?' fora':''}${corpo?'':' vz'}"><div class="cn">${Number(dia.data.slice(8))}<span class="dn">${DIAS_CAL[(dia.dow+6)%7]}</span></div>${corpo}</div>`;
+  }
+  $('pCal').innerHTML=`<div class="cal">${h}</div>`;
+}
+async function postProg(body){
+  const r=await fetch(`${API}/admin/programacao`,{method:'POST',headers:H(),body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok){ alert(j.erro||'Erro.'); return false; }
+  ultimoRelatorio=null; await carregarProg(); return true;
+}
+async function salvarExcecao(){
+  const tipo=$('pTipo').value, body={acao:'excecao',inicio:$('pIni').value,fim:$('pFim').value||$('pIni').value,quem:$('pQuem').value,tipo,obs:$('pObs').value.trim()};
+  if(!body.inicio) return alert('Escolha a data.');
+  if(tipo==='especial'){
+    const e=hmParaMin($('pEnt').value), s=hmParaMin($('pSai').value), ai=hmParaMin($('pAi').value), af=hmParaMin($('pAf').value), ab=hmParaMin($('pAb').value);
+    if(e==null||s==null||s<=e) return alert('Entrada e saída do expediente especial.');
+    if((ai==null)!==(af==null) || (ai!=null && af<=ai)) return alert('Almoço: saída e volta (ou deixe os dois em branco).');
+    if(ab==null) return alert('Abono no formato h:mm (ex.: 2:24).');
+    Object.assign(body,{entrada:$('pEnt').value,saida:$('pSai').value,almoco_ini:$('pAi').value||null,almoco_fim:$('pAf').value||null,trabalho_min:(s-e)-(ai!=null?af-ai:0),abono_min:ab});
+  }
+  if(await postProg(body)){ $('pObs').value=''; }
+}
+/* Codex #1328: remove pela DONA gravada da exceção ("todos" ou o nome) — a de "todos" vale pra todos e sai pra todos */
+function remExc(data,p){ return (p && p.origem==='excecao' && p.quem_excecao) ? ` style="cursor:pointer" title="clique pra remover esta exceção" onclick="removerExcecao('${data}','${esc(p.quem_excecao)}')"` : ''; }
+async function removerExcecao(data,quem){ if(!confirm(quem==='todos' ? `Remover a exceção de TODOS em ${br(data)}? O dia volta pro padrão pra todos.` : `Remover a exceção de ${quem} em ${br(data)}? O dia volta pro rodízio.`)) return; await postProg({acao:'remover',data,quem}); }
+async function salvarFeriado(){ const data=$('pFerD').value, nome=$('pFerN').value.trim(); if(!data||!nome) return alert('Data e nome do feriado.'); if(await postProg({acao:'feriado',data,nome})) $('pFerN').value=''; }
+async function removerFeriado(data){ if(!confirm('Remover o feriado de '+br(data)+'?')) return; await postProg({acao:'remover_feriado',data}); }
 </script>
 </body>
 </html>
