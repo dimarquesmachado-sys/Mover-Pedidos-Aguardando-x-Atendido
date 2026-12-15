@@ -1534,7 +1534,7 @@ function setFiltroMkt(v){
   // se o pedido aberto sumir da lista filtrada, limpa a tela (não deixa o pedido de outro marketplace persistindo)
   if(pedidoAtual){
     const vis = filtrar(listaCache).some(p => String(p.id)===String(pedidoAtual.bling_id));
-    if(!vis){ pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }
+    if(!vis){ cancelarAberturas(); pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }   /* (Codex #1331: e o pedido que ainda abria não abre mais) */
   }
   renderChips(); renderLista();
 }
@@ -1961,6 +1961,7 @@ function mostrarPlaceholder(){
   if (estavaNoPedido) window.scrollTo(0, _rolagemDaLista);   /* volta pro ponto da lista em que o pedido foi aberto */
 }
 function voltarLista(){
+  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria — etiqueta carregando — não abre depois de voltar, e solta a reserva dele) */
   if(pedidoAtual){ liberarReserva(pedidoAtual.bling_id); }
   pararHeartbeat();
   pedidoAtual=null; zplAtual=null;

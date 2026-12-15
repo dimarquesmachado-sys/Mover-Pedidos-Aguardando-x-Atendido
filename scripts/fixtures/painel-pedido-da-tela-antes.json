@@ -28,6 +28,14 @@
   [
    "async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplDe(pedidoAtual.bling_id)); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }\n",
    "async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplAtual); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }\n"
+  ],
+  [
+   "    if(!vis){ cancelarAberturas(); pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }   /* (Codex #1331: e o pedido que ainda abria não abre mais) */\n",
+   "    if(!vis){ pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }\n"
+  ],
+  [
+   "function voltarLista(){\n  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria — etiqueta carregando — não abre depois de voltar, e solta a reserva dele) */\n  if(pedidoAtual){ liberarReserva(pedidoAtual.bling_id); }\n",
+   "function voltarLista(){\n  if(pedidoAtual){ liberarReserva(pedidoAtual.bling_id); }\n"
   ]
  ]
 }

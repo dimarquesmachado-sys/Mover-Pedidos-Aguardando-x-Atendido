@@ -95,6 +95,18 @@
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "toast('Erro: '+e.message); } else largar(); }",
    "para": "toast('Erro: '+e.message); } }"
+  },
+  {
+   "nome": "k16 — voltar pra lista não cancela a abertura que carregava (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "function cancelarAberturas(){ _abertura++; _abrindo = null; }",
+   "para": "function cancelarAberturas(){ }"
+  },
+  {
+   "nome": "k17 — o ← Voltar não chama o cancelamento",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria",
+   "para": "  void 0;   /* (Codex #1331: o pedido que ainda abria"
   }
  ]
 }

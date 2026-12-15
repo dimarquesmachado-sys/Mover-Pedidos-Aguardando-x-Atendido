@@ -104,6 +104,16 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     assert.ok(T.ctx.pedidoAtual.bling_id === '22' && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'Codex #1331: a reserva da abertura velha que falhou é solta');
     assert.ok(!T.ev.toasts.some((m) => /rede caiu/.test(m)), '…sem aviso de erro do pedido que já não é o da tela');
   }
+  /* Codex #1331: com A na tela, abre B (a etiqueta carregando) e VOLTA pra lista — B não abre depois, não renova, e a reserva dele sai */
+  {
+    const T = montar({ esperarEtq: ['etq2'] });
+    let intervalos = 0; T.ctx.setInterval = () => { intervalos++; return 9; };
+    await T.ctx.selecionar('11');
+    const b = T.ctx.selecionar('22'); await folga(); await folga();
+    T.run('cancelarAberturas()'); T.ctx.pedidoAtual = null;   /* o voltarLista do painel: cancela as aberturas e limpa a tela */
+    T.esperas.etq2(); await b;
+    assert.deepStrictEqual([T.ctx.pedidoAtual, intervalos, T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '22')], [null, 1, true], 'Codex #1331: voltou pra lista — B não abre, não renova, e solta a reserva');
+  }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {
     const T = montar({ esperaPedido: { 11: true } });
@@ -199,6 +209,8 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
   }
   assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
   assert.ok(!/async function (selecionar|finalizar|confirmarFinalizar|reimprimirModal)\(/.test(modelo), 'as funções não ficaram em dobro no modelo');
+  { const iV = modelo.indexOf('function voltarLista(){'), fV = modelo.indexOf('\n}\n', iV);
+    assert.ok(iV > 0 && modelo.slice(iV, fV).includes('cancelarAberturas();') && modelo.includes('if(!vis){ cancelarAberturas(); pedidoAtual=null;'), 'Codex #1331: o ← Voltar e o filtro que esconde o pedido cancelam a abertura que ainda carregava'); }
   terminou = true;
   console.log('ok — o pedido da tela (K1): a resposta atrasada não troca a tela nem a etiqueta e solta a reserva (A014); a impressão e o quadro "saiu certo?" só valem pro pedido impresso (A015); só ok:true finaliza (A017); a reserva só é solta por quem a tem e a que não grava é 503 (A016) — nas três empresas');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });
