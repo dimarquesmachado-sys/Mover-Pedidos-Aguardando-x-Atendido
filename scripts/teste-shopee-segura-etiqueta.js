@@ -44,21 +44,52 @@ fr.aguardar('sh:X', 'm', F.SHOPEE_SEGURA_MS); assert.strictEqual(fr.zerar(), 1);
 fr.falhou('sh:Y'); fr.falhou('sh:Y'); assert.strictEqual(fr.estado('sh:Y'), null); fr.falhou('sh:Y'); assert.strictEqual(fr.estado('sh:Y').faltaMin, 5);
 
 /* ═══ (3) o ciclo das três (a peça como cada empresa roda) ═══ */
-for (const [emp, ciclo] of [['AMB', 'amb-checkout-offline/ciclo.js'], ['GOOD', 'good-checkout-offline/ciclo.js'], ['Girassol', 'girassol-backup-offline/ciclo.js']]) {
+const parte3 = async () => { for (const [emp, ciclo] of [['AMB', 'amb-checkout-offline/ciclo.js'], ['GOOD', 'good-checkout-offline/ciclo.js'], ['Girassol', 'girassol-backup-offline/ciclo.js']]) {
   const src = require('./_fonte-ciclo').ler(raiz, ciclo);
   const i0 = src.indexOf('const urlEtq = SH_URL'), i1 = src.indexOf('let etiquetaMM = false', i0);
   assert.ok(i0 > 0 && i1 > i0, emp + ': os marcadores do bloco da Shopee'); const bloco = src.slice(i0, i1);
-  assert.ok(/let txtSh = ''; try \{ txtSh = await rSh\.text\(\); \} catch \(e\) \{\}/.test(bloco), emp + ': a resposta não é lida inteira');
-  assert.ok(/_aguardaDispML = require\([^)]*freio-etiqueta-shopee'\)\.shopeeSegura\(rSh\.status, txtSh\);/.test(bloco), emp + ': a resposta não decide o "a Shopee segurando"');
-  assert.ok(/if \(rSh\.ok\) \{\n\s*if \(mkt === 'shopee'\) _aguardaDispML = false;/.test(bloco), emp + ': a Shopee entregou o documento e a marca não sai');
-  assert.ok(/if \(_aguardaDispML\) _freioSh\.aguardar\(_shKey, _motivoEtq, require\([^)]*\)\.SHOPEE_SEGURA_MS\); else _freioSh\.falhou\(_shKey, _motivoEtq\);/.test(bloco), emp + ': a espera de 12 min');
   assert.ok(/aguardando_disp: !!_aguardaDispML && !\(temEtiqueta \|\| etiquetaMM\),/.test(src), emp + ': a marca não vai pro pedido');
-}
+  /* RODA o bloco da Shopee de produção (recortado entre dois marcadores do ciclo da empresa), com o fetch, o disco e o
+     freio simulados, e olha a marca que sai. Codex #1321: a leitura do corpo que cai no meio (rede) não decide nada — fica a
+     marca da rodada anterior, como na falha de rede do fetch. */
+  const j0 = src.indexOf("if (!_shFreado && !temEtiqueta && mkt === 'shopee'"), j1 = src.indexOf('/* 15/12: a Shopee segurando = 12 em 12 min */', j0);
+  assert.ok(j0 > 0 && j1 > j0, emp + ': os marcadores do bloco da Shopee (execução)');
+  const AsyncFunction = (async () => {}).constructor;
+  const roda = new AsyncFunction('fetch', 'require', 'fs', '_freioSh', 'antes',
+    "let _shFreado = false, temEtiqueta = false, etqEhPdf = false, _motivoEtq = null, _aguardaDispML = antes; const mkt = 'shopee', ped = { numero: 8000, numeroLoja: 'SN1' }, LOJA_SHOPEE = 'amb', LOG = 'T', _shKey = 'sh:SN1', _etqPath = '/x/e.zpl', _etqPdfPath = '/x/e.pdf'; const _semSegredo = (x) => String(x || '');\n"
+    + src.slice(j0, j1) + '\n}   /* fecha o if do bloco */\nreturn { aguarda: _aguardaDispML, temEtiqueta, motivo: _motivoEtq };');
+  const reqCiclo = (m) => require(m.replace(/^\.\//, '../lib/checkout/').replace(/^\.\.\/lib\/checkout\//, '../lib/checkout/'));
+  const caso = async (antes, resposta) => {
+    const freio = { quem: null, aguardar(k, m, ms) { this.quem = 'aguardar:' + ms; }, falhou() { this.quem = 'falhou'; }, ok() { this.quem = 'ok'; } };
+    const fetch = async () => { if (resposta === 'rede') throw new Error('socket hang up'); return resposta; };
+    const log = console.log; console.log = () => {};
+    try { const r = await roda(fetch, reqCiclo, { writeFileSync() {} }, freio, antes); r.freio = freio.quem; return r; } finally { console.log = log; }
+  };
+  const erro = (status, corpo) => ({ ok: false, status, headers: { get: () => null }, text: async () => { if (corpo instanceof Error) throw corpo; return corpo; } });
+  const doc = (buf) => ({ ok: true, status: 200, headers: { get: () => 'zpl' }, buffer: async () => { if (buf instanceof Error) throw buf; return buf; } });
+  const process_ = process.env.SHOPEE_SYNC_KEY; process.env.SHOPEE_SYNC_KEY = 'k';
+  let r = await caso(false, erro(502, real));
+  assert.ok(r.aguarda === true && r.freio === 'aguardar:' + F.SHOPEE_SEGURA_MS && /segura a etiqueta/.test(r.motivo), emp + ': a resposta real marca e espera 12 min ' + JSON.stringify(r));
+  r = await caso(true, erro(502, real.split('package_can_not_print').join('outro_erro')));
+  assert.ok(r.aguarda === false && r.freio === 'falhou', emp + ': outra resposta da Shopee tira a marca ' + JSON.stringify(r));
+  r = await caso(true, erro(502, new Error('corpo cortado')));
+  assert.ok(r.aguarda === true && r.freio === 'aguardar:' + F.SHOPEE_SEGURA_MS, emp + ': a leitura do corpo caiu e a marca saiu (Codex #1321) ' + JSON.stringify(r));
+  r = await caso(false, erro(502, new Error('corpo cortado')));
+  assert.ok(r.aguarda === false && r.freio === 'falhou', emp + ': sem marca antes, a leitura que cai não inventa marca ' + JSON.stringify(r));
+  r = await caso(true, doc(new Error('corpo cortado')));
+  assert.ok(r.aguarda === true && r.temEtiqueta === false, emp + ': o documento que não chegou inteiro tirou a marca (Codex #1321) ' + JSON.stringify(r));
+  r = await caso(true, doc(Buffer.from('^XA' + 'x'.repeat(400) + '^XZ')));
+  assert.ok(r.aguarda === false && r.temEtiqueta === true && r.freio === 'ok', emp + ': a etiqueta chegou e a marca não saiu ' + JSON.stringify(r));
+  r = await caso(true, 'rede');
+  assert.ok(r.aguarda === true, emp + ': a falha de rede tirou a marca ' + JSON.stringify(r));
+  if (process_ === undefined) delete process.env.SHOPEE_SYNC_KEY; else process.env.SHOPEE_SYNC_KEY = process_;
+} };
 
 /* ═══ (4) a /lista de produção e o painel servido ═══ */
 let _fim = false;
 process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste terminou sem chegar ao fim'); process.exitCode = 1; } });
 (async () => {
+  await parte3();
   process.env.ADMIN_KEY = 'chave-teste';
   require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async () => { throw new Error('sem rede'); } };
   for (const [emp, arq, pref, envDir, painel] of [['AMB', 'amb-checkout-offline/index.js', '/amb-checkout-offline', 'AMBBKP_CACHE_DIR', 'amb-checkout-offline/painel.html'],

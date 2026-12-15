@@ -52,6 +52,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": " const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';",
    "para": " const quem = 'o ML';"
+  },
+  {
+   "nome": "s9 a leitura do corpo que cai decide (Codex #1321)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (mkt === 'shopee' && leuSh) {",
+   "para": "if (mkt === 'shopee') {"
+  },
+  {
+   "nome": "s10 leuSh marcado antes de ler",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "try { txtSh = await rSh.text(); leuSh = true; } catch (e) {}",
+   "para": "leuSh = true; try { txtSh = await rSh.text(); } catch (e) {}"
+  },
+  {
+   "nome": "s11 a marca sai antes de o documento chegar (Codex #1321)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "          const bufSh = await rSh.buffer();\n          if (mkt === 'shopee') _aguardaDispML = false;",
+   "para": "          if (mkt === 'shopee') _aguardaDispML = false;\n          const bufSh = await rSh.buffer();"
   }
  ]
 }
