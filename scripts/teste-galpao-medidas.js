@@ -50,9 +50,19 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   assert.deepStrictEqual(Object.keys(t.medidas).sort(), todos.slice().sort(), 'um por prédio da planta');
   /* o ponto de partida: o vão e a coluna das ruas A e B (15/12) — e nenhuma altura */
   const a02 = t.medidas['A-02'];
-  assert.deepStrictEqual([a02.vao, a02.montante, a02.folga, a02.prof, a02.prof_fixa, a02.iniciais.sort(), a02.origem_inicial], [228, 8, null, 120, true, ['montante', 'vao'], GM.ORIGEM_INICIAL]);
+  assert.deepStrictEqual([a02.vao, a02.montante, a02.folga, a02.prof, a02.prof_fixa, a02.iniciais.sort(), a02.origem_inicial],
+    [229, 8, null, 120, true, ['montante', 'perfil2', 'perfil3', 'perfil4', 'perfil5', 'perfil6', 'vao'], GM.ORIGEM_INICIAL], 'a rua A (a 2ª medição, 15/12): o vão de 2,29 m, a coluna e as longarinas');
+  /* (15/12) a altura de cada longarina da rua A, de baixo pra cima: o E1 é a do nível 02 (o 01 é o chão) */
+  assert.deepStrictEqual(a02.niveis_med.map((n) => [n.nivel, n.perfil]), [[6, 11.5], [5, 11.5], [4, 11.5], [3, 11], [2, 11], [1, null]], 'A-02: E1 = 11 (nível 02) … E5 = 11,5 (nível 06)');
+  assert.deepStrictEqual(t.medidas['A-17'].niveis_med.map((n) => [n.nivel, n.perfil]), [[3, 11], [2, 11], [1, null]]);
+  assert.deepStrictEqual(t.medidas['A-09'].niveis_med.map((n) => n.perfil), [11, 11, 11.5, 11.5, null]);
+  /* a conta das longarinas de cada prédio da rua A bate com os níveis da planta (uma por nível, menos o chão) — e toda a rua tem */
+  { const ra = P.ruas().find((r) => r.rua === 'A'), cods = ra.impar.concat(ra.par).map((p) => p.codigo).sort();
+    assert.deepStrictEqual(Object.keys(GM.LONGARINAS_A).sort(), cods, 'todo prédio da rua A, e só eles');
+    for (const c of cods) assert.strictEqual(GM.LONGARINAS_A[c].length, P.predio(c).niveis - 1, c + ': uma longarina por nível (menos o chão)'); }
   assert.deepStrictEqual([t.medidas['B-02'].vao, t.medidas['B-04'].vao, t.medidas['B-06'].vao, t.medidas['B-01'].vao, t.medidas['B-03'].vao, t.medidas['B-01'].montante], [232, 232, 230, 120, 230, 9]);
   assert.deepStrictEqual([t.medidas['C-01'].vao, t.medidas['C-01'].montante, t.medidas['C-01'].iniciais], [null, null, []], 'a rua C: nada (não foi medida)');
+  assert.ok(t.medidas['B-02'].niveis_med.every((n) => n.perfil === null), 'a rua B: as longarinas não vieram (só o vão e a coluna da 1ª medição)');
   for (const c of todos) {
     const m = t.medidas[c];
     assert.ok(m.niveis_med.every((n) => n.altura === null || n.chao) && m.folga === null, c + ': nenhuma altura de longarina veio da medição de 15/12 (o dono: "deixa as alturas das longarinas pra eles preencherem d novo")');
@@ -64,40 +74,45 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   const est = P.predio('G-01');
   assert.strictEqual(est.tipo, 'estante');
   assert.deepStrictEqual(GM.camposDe(est).map((c) => c.campo + (c.nivel || '')).slice(0, 5), ['vao', 'montante', 'prof', 'altura1', 'altura2']);
-  assert.deepStrictEqual([a02.situacao, a02.total, a02.faltam], ['parcial', 13, 11], 'o A-02 já tem 2 de 13 (o vão e a coluna)');
+  assert.deepStrictEqual([a02.situacao, a02.total, a02.faltam], ['parcial', 13, 6], 'o A-02 já tem 7 de 13 (o vão, a coluna e as 5 longarinas)');
   assert.deepStrictEqual([t.medidas['C-01'].situacao, t.medidas['C-01'].faltam], ['vazio', t.medidas['C-01'].total]);
   /* o chão do porta-palete: nível 01, apoia em 0, sem campo */
   assert.deepStrictEqual([niv(a02, 1).chao, niv(a02, 1).altura], [true, 0]);
   assert.deepStrictEqual(a02.niveis_med.map((n) => n.nivel), [6, 5, 4, 3, 2, 1], 'de cima pra baixo (como o prédio é visto de frente)');
-  assert.deepStrictEqual([niv(a02, 3).largura, niv(a02, 3).aptos], [114, 2], 'a largura de cada posição: o vão ÷ os paletes do nível');
+  assert.deepStrictEqual([niv(a02, 3).largura, niv(a02, 3).aptos], [114.5, 2], 'a largura de cada posição: o vão ÷ os paletes do nível');
 
   /* SALVAR: o A-02 inteiro */
   const mud = [{ campo: 'altura', nivel: 2, valor: '80' }, { campo: 'perfil', nivel: 2, valor: '11' }, { campo: 'altura', nivel: 3, valor: 139 }, { campo: 'perfil', nivel: 3, valor: '11,5' },
     { campo: 'altura', nivel: 4, valor: '206' }, { campo: 'perfil', nivel: 4, valor: '11' }, { campo: 'altura', nivel: 5, valor: '320' }, { campo: 'perfil', nivel: 5, valor: '11' },
     { campo: 'altura', nivel: 6, valor: '427' }, { campo: 'perfil', nivel: 6, valor: '11' }, { campo: 'folga', valor: '180' }];
   let r = ok(GM.salvar({ codigo: 'a-2', mudancas: mud }, 'adriano', T), 'o código como a pessoa digita');
-  assert.deepStrictEqual([r.codigo, r.mudou, r.medida.situacao, r.medida.faltam, r.medida.ultima], ['A-02', 11, 'completo', 0, { em: '2026-12-15T15:00:00.000Z', por: 'adriano' }]);
+  assert.deepStrictEqual([r.codigo, r.mudou, r.medida.situacao, r.medida.faltam, r.medida.ultima], ['A-02', 10, 'completo', 0, { em: '2026-12-15T15:00:00.000Z', por: 'adriano' }], 'a longarina do 02 igual à do ponto de partida (11) não conta como mudança');
   /* a altura livre: a de cima − a altura dela − esta; a do último: a folga */
   assert.deepStrictEqual(r.medida.niveis_med.map((n) => [n.nivel, n.livre]), [[6, 180], [5, 96], [4, 103], [3, 56], [2, 47.5], [1, 69]]);
   assert.strictEqual(niv(r.medida, 3).perfil, 11.5, 'a vírgula: 11,5');
   /* gravado e relido do disco */
   assert.strictEqual(GM.todas().medidas['A-02'].situacao, 'completo');
   const disco = JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8'));
-  assert.deepStrictEqual([disco.predios['A-02'].folga, disco.predios['A-02'].niveis['2'], disco.predios['A-02'].vao, disco.historico.length], [180, { altura: 80, perfil: 11 }, undefined, 11],
+  assert.deepStrictEqual([disco.predios['A-02'].folga, disco.predios['A-02'].niveis['2'], disco.predios['A-02'].niveis['4'], disco.predios['A-02'].vao, disco.historico.length], [180, { altura: 80 }, { altura: 206, perfil: 11 }, undefined, 10],
     'no arquivo só o que a tela mudou (o vão continua o do ponto de partida)');
   assert.deepStrictEqual(disco.historico[0], { em: '2026-12-15T15:00:00.000Z', por: 'adriano', codigo: 'A-02', campo: 'altura', nivel: 2, de: null, para: 80 });
   /* o mesmo valor de novo: nada muda, nada gravado */
   const antes = fs.readFileSync(GM.ARQUIVO(), 'utf8');
-  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '180' }, { campo: 'vao', valor: '228' }] }, 'x', T + 1));
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '180' }, { campo: 'vao', valor: '229' }, { campo: 'perfil', nivel: 2, valor: '11' }] }, 'x', T + 1));
   assert.deepStrictEqual([r.mudou, fs.readFileSync(GM.ARQUIVO(), 'utf8') === antes], [0, true], 'igual: nada gravado');
   /* corrigir o do ponto de partida: vale por cima */
   r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'vao', valor: '230' }] }, 'lucas', T + 2));
-  assert.deepStrictEqual([r.medida.vao, r.medida.iniciais, niv(r.medida, 4).largura], [230, ['montante'], 115]);
+  assert.deepStrictEqual([r.medida.vao, r.medida.iniciais, niv(r.medida, 4).largura], [230, ['montante', 'perfil2'], 115]);
   /* APAGAR (vazio): o do ponto de partida fica apagado por cima (null), e a medida volta a faltar — nunca zero */
   r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'montante', valor: '' }, { campo: 'altura', nivel: 4, valor: null }] }, 'lucas', T + 3));
   assert.deepStrictEqual([r.medida.montante, r.medida.iniciais, r.medida.situacao, r.medida.faltam, niv(r.medida, 4).livre, niv(r.medida, 3).livre, niv(r.medida, 4).altura],
-    [null, [], 'parcial', 2, null, null, null], 'o apagado não volta pro ponto de partida; as alturas livres que dependiam dele ficam sem número');
+    [null, ['perfil2'], 'parcial', 2, null, null, null], 'o apagado não volta pro ponto de partida; as alturas livres que dependiam dele ficam sem número');
   assert.strictEqual(JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8')).predios['A-02'].montante, null, 'o apagado do ponto de partida fica como null no arquivo');
+  /* (15/12) apagar a LONGARINA do ponto de partida: fica o null por cima (não volta pra ela); preencher de novo vale */
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'perfil', nivel: 2, valor: '' }] }, 'lucas', T + 3));
+  assert.deepStrictEqual([niv(r.medida, 2).perfil, r.medida.iniciais, JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8')).predios['A-02'].niveis['2'].perfil], [null, [], null], 'a longarina apagada fica apagada');
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'perfil', nivel: 2, valor: '11' }] }, 'lucas', T + 3));
+  assert.strictEqual(niv(r.medida, 2).perfil, 11);
   /* apagar o que só a tela tinha: sai do arquivo */
   ok(GM.salvar({ codigo: 'C-01', mudancas: [{ campo: 'vao', valor: '225' }] }, 'ana', T + 4));
   ok(GM.salvar({ codigo: 'C-01', mudancas: [{ campo: 'vao', valor: '' }] }, 'ana', T + 5));
@@ -152,7 +167,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   /* o NÍVEL EM CHAPA (um lugar só): a largura da posição é o vão inteiro */
   ok(P.mudar({ acao: 'chapa', codigo: 'A-06', nivel: 3, chapa: true }, 'diego'));
   const a06 = GM.todas().medidas['A-06'];
-  assert.deepStrictEqual([niv(a06, 3).largura, niv(a06, 3).aptos, niv(a06, 2).largura], [228, 1, 114]);
+  assert.deepStrictEqual([niv(a06, 3).largura, niv(a06, 3).aptos, niv(a06, 2).largura], [229, 1, 114.5]);
   /* a ESTANTE: a profundidade se mede; a bandeja do 01 apoia na altura medida */
   r = ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'prof', valor: 60 }, { campo: 'altura', nivel: 1, valor: 10 }, { campo: 'altura', nivel: 2, valor: 50 }, { campo: 'perfil', nivel: 2, valor: 3 }] }, 'x', T + 9));
   assert.deepStrictEqual([r.medida.prof, r.medida.prof_fixa, niv(r.medida, 1).livre, niv(r.medida, 1).chao], [60, false, 37, false]);
@@ -165,7 +180,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     const l = GM.ler();
     assert.ok(!l.ok && /medidas do galpão/.test(l.erro), txt + ': ' + JSON.stringify(l));
     const tt = GM.todas();
-    assert.ok(tt.ok && /salvar está travado/.test(tt.aviso) && tt.medidas['A-02'].vao === 228 && tt.medidas['A-02'].folga === null, txt + ': o ponto de partida, com o aviso');
+    assert.ok(tt.ok && /salvar está travado/.test(tt.aviso) && tt.medidas['A-02'].vao === 229 && tt.medidas['A-02'].folga === null, txt + ': o ponto de partida, com o aviso');
     const s = GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: 100 }] }, 'x');
     assert.deepStrictEqual([s.ok, s.status, /nada foi salvo/.test(s.erro), fs.readFileSync(GM.ARQUIVO(), 'utf8')], [false, 409, true, txt], txt + ': salvar não grava por cima');
   }
@@ -218,13 +233,13 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   /* ═══ D — a tela rodando (Codex #1330) ═══ */
   {
     /* o DOM falso: cada elemento por id; o innerHTML da ficha vira os campos, os botões e o select dela (o que a tela lê de volta) */
-    const els = {};
+    const els = {}, retangulos = {};   /* (onde cada elemento está na tela, por id — o campo aberto, no teste do teclado) */
     const attrs = (t) => { const a = {}; t.replace(/([\w-]+)(?:="([^"]*)")?/g, (x, k, v) => { a[k] = v === undefined ? true : v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); return x; }); return a; };
     const elemento = (id, tag, a) => {
       const e = { attrs: a || {}, id, tag: tag || 'div', textContent: '', className: (a && a.class) || '', hidden: false, value: a && a.value != null ? a.value : '', disabled: !!(a && a.disabled), rolou: 0, sets: 0, filhos: [],
         dataset: {}, style: { setProperty() {} }, clientWidth: 0, classes: new Set(),
         classList: { toggle(c, sim) { if (sim) e.classes.add(c); else e.classes.delete(c); } },
-        addEventListener() {}, setAttribute() {}, focus() {}, scrollIntoView() { e.rolou++; }, getBoundingClientRect() { return { left: 0 }; },
+        addEventListener() {}, setAttribute() {}, focus() {}, scrollIntoView() { e.rolou++; }, getBoundingClientRect() { return (id && retangulos[id]) || { left: 0 }; },
         get innerHTML() { return e._h || ''; },
         set innerHTML(h) {
           e._h = h; e.sets++; e.filhos = [];
@@ -245,10 +260,16 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       };
       return e;
     };
-    const pedidos = [];
+    const pedidos = [], ouvintes = {}, rolagens = [];
+    /* o toque num botão da ficha, pelo ouvinte de verdade da tela (o `click` do documento) */
+    const tocar = (dataset) => (ouvintes.click || []).forEach((fn) => fn({ target: { closest: () => ({ dataset }) } }));
     const caixa = {
       console, setTimeout, clearTimeout, Promise, JSON, Math, Number, String, Object, Array, Date, isNaN, isFinite, encodeURIComponent,
-      document: { getElementById: (id) => els[id] || (els[id] = elemento(id)), addEventListener() {} },
+      document: { getElementById: (id) => els[id] || (els[id] = elemento(id)), addEventListener(ev, fn) { (ouvintes[ev] = ouvintes[ev] || []).push(fn); },
+        body: { style: {} }, documentElement: { clientHeight: 780 }, activeElement: null },
+      /* o pedaço da página que se vê (o teclado do celular o encolhe) e a rolagem da página */
+      visualViewport: { height: 780, offsetTop: 0, scale: 1, ouvintes: {}, addEventListener(ev, fn) { this.ouvintes[ev] = fn; } },
+      scrollBy(x, y) { rolagens.push(y); },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       location: { reload() {} }, confirm: () => true,
       innerWidth: 360, innerHeight: 780, addEventListener() {},   /* (o celular: é nele que a equipe mede — 15/12) */
@@ -268,15 +289,19 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     const nums = () => ficha.filhos.filter((f) => f.dataset.ponto != null).sort((x, y) => Number(x.dataset.ponto) - Number(y.dataset.ponto));   /* (pelo número — no desenho vêm de cima pra baixo) */
     const html = () => ficha.innerHTML;
     vm.runInContext("abrir('A-08')", caixa);
-    /* o PRÉDIO DE FRENTE com as medidas NUMERADAS, na ordem em que se mede: o vão, a coluna, as longarinas de baixo pra cima, a folga */
+    /* o PRÉDIO DE FRENTE com as medidas, na ordem em que se mede (o vão, a coluna, as longarinas de baixo pra cima, a folga), cada uma
+       com o NOME do desenho da equipe (15/12 — o dono: "Segue a nomenclatura disso ao inves de números q vc colocou"): V, M, N1/E1 a
+       longarina de baixo (a do nível 02), N2/E2… e F */
     assert.ok(/<h2>A-08<\/h2>/.test(html()) && html().includes('<div class="pd palete">') && html().includes('ferro do telhado') && html().includes('<div class="pd-chao">chão</div>'), 'o desenho do porta-palete');
-    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label']), ['1. Vão livre: 228 cm', '2. Largura da coluna: 8 cm',
-      '3. Nível 02: do chão até o TOPO da longarina: falta medir', '4. Nível 02: a altura da própria longarina: falta medir',
-      '5. Nível 03: do chão até o TOPO da longarina: falta medir', '6. Nível 03: a altura da própria longarina: falta medir',
-      '7. Nível 04: do chão até o TOPO da longarina: falta medir', '8. Nível 04: a altura da própria longarina: falta medir',
-      '9. Nível 05: do chão até o TOPO da longarina: falta medir', '10. Nível 05: a altura da própria longarina: falta medir',
-      '11. Folga do nível 05 até o ferro: falta medir'], 'cada medida um número, o que falta em amarelo (o A-08: 5 níveis)');
-    assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, true, true, true, true, true, true, true, true]);
+    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label']), ['V. Vão livre: 229 cm', 'M. Largura da coluna: 8 cm',
+      'N1. Nível 02: do chão até o TOPO da longarina: falta medir', 'E1. Nível 02: a altura da própria longarina: 11,5 cm',
+      'N2. Nível 03: do chão até o TOPO da longarina: falta medir', 'E2. Nível 03: a altura da própria longarina: 11,5 cm',
+      'N3. Nível 04: do chão até o TOPO da longarina: falta medir', 'E3. Nível 04: a altura da própria longarina: 11 cm',
+      'N4. Nível 05: do chão até o TOPO da longarina: falta medir', 'E4. Nível 05: a altura da própria longarina: 11 cm',
+      'F. Folga do nível 05 até o ferro: falta medir'], 'cada medida com o nome do desenho, o que falta em amarelo (o A-08: 5 níveis; as longarinas da 2ª medição)');
+    assert.deepStrictEqual(nums().map((b) => (/<button[^>]*data-ponto="\d+"[^>]*><b class="num">([^<]*)<\/b>/.exec(html().slice(html().indexOf('data-ponto="' + b.dataset.ponto + '"') - 200)) || [])[1]),
+      ['V', 'M', 'N1', 'E1', 'N2', 'E2', 'N3', 'E3', 'N4', 'E4', 'F'], 'o nome na bolinha de cada uma (não o número da ordem)');
+    assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, false, true, false, true, false, true, false, true]);
     /* abre já no 1º que falta, com o campo logo embaixo da longarina dele (entre a longarina do 02 e o nível 01) */
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '2', '']);
     assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="2"') && html().indexOf('id="ed"') < html().indexOf('<b class="pd-n">01</b>'), 'o campo embaixo do número tocado');
@@ -302,26 +327,37 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     /* não salvou: tudo volta, com o digitado */
     responder(1, 500, { ok: false, erro: 'disco cheio' }); await folga();
     assert.deepStrictEqual([travados().every((d) => d === false), els.edValor.value, els.fMsg.textContent, ficha.sets], [true, '81', 'Não salvou: disco cheio', desenhos], 'não salvou: volta, com o digitado');
-    /* salvou: a ficha com o gravado (pela peça de produção) e o campo já no PRÓXIMO que falta — a altura da longarina do 02 */
+    /* salvou: a ficha com o gravado (pela peça de produção) e o campo já no PRÓXIMO que falta — a longarina do 03, do chão (a altura
+       da do 02 já veio da medição) */
     vm.runInContext('salvar()', caixa); await folga();
     responder(2, 200, GM.salvar(pedidos[2].corpo, 'lucas', T + 200)); await folga();
     assert.deepStrictEqual([ficha.sets, els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1], travados().every((d) => d === false)],
-      [desenhos + 1, 'perfil', '2', '', '✓ salvo — agora o 4', true], 'salvou: o próximo que falta, aberto');
-    assert.strictEqual(nums()[2].attrs['aria-label'], '3. Nível 02: do chão até o TOPO da longarina: 81 cm', 'o número com o valor');
-    els.edValor.value = '11';
+      [desenhos + 1, 'altura', '3', '', '✓ salvo — agora: N2', true], 'salvou: o próximo que falta, aberto');
+    assert.strictEqual(nums()[2].attrs['aria-label'], 'N1. Nível 02: do chão até o TOPO da longarina: 81 cm', 'a medida com o valor');
+    els.edValor.value = '150';
     vm.runInContext('salvar()', caixa); await folga();
     responder(3, 200, GM.salvar(pedidos[3].corpo, 'lucas', T + 201)); await folga();
-    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel], ['altura', '3'], 'e segue subindo: a longarina do 03');
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel], ['altura', '4'], 'e segue subindo: a longarina do 04');
     /* o "pular ▸": a próxima que falta, sem salvar nada */
     vm.runInContext('pular()', caixa);
-    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, pedidos.length], ['perfil', '3', 4]);
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, pedidos.length], ['altura', '5', 4]);
+    /* o "◂ voltar" (15/12 — o dono: "Faz um botaozinho voltar, pra sair da.telinha. só tem.pular pro proximo"): fecha o campo, sem
+       salvar o que foi digitado; o desenho fica, e o toque numa medida abre de novo */
+    assert.ok(/<div class="ed-tit">[\s\S]*?data-acao="ed-voltar">◂ voltar<\/button><\/div>/.test(html()), 'o "◂ voltar" no alto do campo aberto');
+    els.edValor.value = '99';
+    tocar({ acao: 'ed-voltar' });
+    assert.deepStrictEqual([/id="ed"/.test(html()), /id="edValor"/.test(html()), vm.runInContext('aberto', caixa), pedidos.length, html().includes('<div class="pd palete">'), vm.runInContext('sel', caixa)],
+      [false, false, null, 4, true, 'A-08'], 'o voltar fecha o campo (sem mandar nada) e o prédio fica na tela');
+    vm.runInContext('abrirPonto(8)', caixa);
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '5', ''], 'o toque abre de novo (o 99 não foi salvo)');
     /* 📋 copiar de outro prédio igual: as medidas dele, com a confirmação, de uma vez */
     vm.runInContext("abrir('A-10')", caixa);
     assert.ok(/<option value="A-08">A-08<\/option>/.test(html()), 'o A-08 (5 níveis, com medida) aparece pra copiar no A-10');
     vm.runInContext("copiar('A-08')", caixa); await folga();
-    assert.deepStrictEqual(pedidos[4].corpo, { codigo: 'A-10', mudancas: [{ campo: 'altura', valor: '81', nivel: 2 }, { campo: 'perfil', valor: '11', nivel: 2 }] }, 'copia o que o A-08 tem de diferente');
+    assert.deepStrictEqual(pedidos[4].corpo, { codigo: 'A-10', mudancas: [{ campo: 'altura', valor: '81', nivel: 2 }, { campo: 'altura', valor: '150', nivel: 3 }, { campo: 'perfil', valor: '11', nivel: 5 }] },
+      'copia o que o A-08 tem de diferente (a longarina do 05 do A-10 é 11,5 na medição; a do A-08, 11)');
     responder(4, 200, GM.salvar(pedidos[4].corpo, 'lucas', T + 202)); await folga();
-    assert.deepStrictEqual([GM.todas().medidas['A-10'].niveis_med.find((n) => n.nivel === 2).altura, els.edValor.dataset.campo, els.edValor.dataset.nivel], [81, 'altura', '3'], 'copiado e gravado; o campo no 1º que falta');
+    assert.deepStrictEqual([GM.todas().medidas['A-10'].niveis_med.find((n) => n.nivel === 2).altura, els.edValor.dataset.campo, els.edValor.dataset.nivel], [81, 'altura', '4'], 'copiado e gravado; o campo no 1º que falta');
     /* (Codex #1333) copiar com uma medida digitada e sem OK: pergunta antes (o "não": nada copiado, o digitado fica) */
     els.edValor.value = '150';
     caixa.confirm = (t) => !/não foi salva/.test(String(t));   /* (o "não" só pra perder o digitado; o "copiar?" seria sim) */
@@ -341,7 +377,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       els.edValor.value = '';
       vm.runInContext('salvar()', caixa); await folga();
       responder(5, 200, GM.salvar(pedidos[5].corpo, 'lucas', T + 301)); await folga();
-      assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], ['vao', '', '✓ salvo — agora o 1'], 'a apagada fica faltando: o campo continua nela');
+      assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], ['vao', '', '✓ salvo — agora: V'], 'a apagada fica faltando: o campo continua nela');
       /* o "pular ▸" com ela sendo a única que falta: vai pra seguinte (não fica parado nela) */
       vm.runInContext('pular()', caixa);
       assert.strictEqual(els.edValor.dataset.campo, 'montante', 'o pular sai da única que falta');
@@ -350,6 +386,41 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       vm.runInContext('salvar()', caixa); await folga();
       responder(6, 200, GM.salvar(pedidos[6].corpo, 'lucas', T + 302)); await folga();
       assert.deepStrictEqual([/id="edValor"/.test(html()), (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], [false, '✓ salvo — todas as medidas do A-06 preenchidas'], 'completo de novo: aí sim'); }
+    /* 15/12 — O TECLADO NÃO COBRE OS BOTÕES (o dono: "vê um jeito do teclado não ficar em cima também dos botões aí"): com o teclado
+       subindo (o pedaço que se vê encolhe de 780 pra 380), a página ganha embaixo o espaço do teclado e rola até o FIM do quadro (o OK,
+       o pular) ficar acima dele */
+    {
+      const vv = caixa.visualViewport;
+      els.ed.getBoundingClientRect = () => ({ top: 300, bottom: 520, left: 0 });   /* (o campo aberto em 300-520 da tela) */
+      caixa.document.activeElement = els.edValor;
+      vv.height = 380; rolagens.length = 0;
+      vv.ouvintes.resize();
+      assert.deepStrictEqual([rolagens, caixa.document.body.style.paddingBottom], [[148], 'calc(72px + 400px)'], 'o fim do quadro (520) sobe pra 8 acima do teclado (380): rola 148; e a página ganha o espaço do teclado embaixo');
+      /* o quadro inteiro já acima do teclado: não rola */
+      els.ed.getBoundingClientRect = () => ({ top: 100, bottom: 300, left: 0 }); rolagens.length = 0;
+      vv.ouvintes.resize();
+      assert.deepStrictEqual(rolagens, [], 'já cabe: fica');
+      /* o quadro maior que o que sobra acima do teclado: o COMEÇO dele em cima (o título e o campo), não passa dele */
+      els.ed.getBoundingClientRect = () => ({ top: 200, bottom: 700, left: 0 }); rolagens.length = 0;
+      vv.ouvintes.resize();
+      assert.deepStrictEqual(rolagens, [192], 'maior que a sobra: o começo do quadro a 8 do alto');
+      /* o teclado fecha: o espaço sai */
+      caixa.document.activeElement = null; vv.height = 780;
+      vv.ouvintes.resize();
+      assert.strictEqual(caixa.document.body.style.paddingBottom, '', 'teclado fechado: sem o espaço');
+      /* o zoom de pinça (o pedaço que se vê encolhe, mas é o zoom, não o teclado): nada */
+      caixa.document.activeElement = els.edValor; vv.height = 390; vv.scale = 2; rolagens.length = 0;
+      vv.ouvintes.resize();
+      assert.deepStrictEqual([rolagens, caixa.document.body.style.paddingBottom], [[], ''], 'o zoom não é teclado');
+      /* com o teclado aberto, o OK abre o próximo campo (a ficha redesenhada, com o foco nele): ele também sobe pra cima do teclado */
+      vv.scale = 1; vv.height = 380; retangulos.ed = { top: 300, bottom: 520, left: 0 }; rolagens.length = 0;
+      vm.runInContext("abrir('A-02'); desenharFicha('✓ salvo', 'ok', true)", caixa);
+      assert.deepStrictEqual(rolagens, [148], 'o campo seguinte, depois do OK, acima do teclado');
+      delete retangulos.ed; vv.height = 780; caixa.document.activeElement = null; vv.ouvintes.resize();
+    }
+    /* a ESTANTE: a 1ª bandeja de baixo é a do nível 01 (N1, sem E1 — a conta não usa a altura dela), a profundidade é o P */
+    vm.runInContext("abrir('G-01')", caixa);
+    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].split('.')[0]).slice(0, 6), ['V', 'M', 'P', 'N1', 'N2', 'E2'], 'a estante: V, M, P, N1, N2/E2…');
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];
