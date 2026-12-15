@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medidas do galpão · {{AREA}} · {{NOME}}</title>
+<!--
+  📏 MEDIDAS DO GALPÃO (15/12/2026) — o dono, depois de a equipe devolver as medidas escritas cada um do seu jeito e faltando dado:
+  "O melhor entao a fazer é criar uma tela no sistema, q copie exatamente os porta paletes e estantes hoje q ja tem cadastrados, e o
+  funcionario clica em algum no mapa, e abre o porta paletes selecionado embaixo onde ele preenche as medidas q precisa. Igual faz
+  hj pra preencher produto, mas pra ele preencher as medidas em centímetros … Tudo podendo ser editado alterado, bastando clicar em
+  cima informar alguma medida e ok pra salvar".
+  O mapa: a planta do galpão (o desenho que a equipe recebeu, o dos 📊 Relatórios) com cada prédio pintado pelo quanto já foi medido
+  — cinza nada, amarelo faltando, verde completo, vermelho pra conferir —, ou as ruas em fileiras (o botão "🗺️ planta | ☰ ruas", a
+  escolha fica no aparelho; no celular começa nas fileiras, que têm botão grande pro dedo). O toque num prédio abre a ficha dele: no
+  notebook ao lado do mapa, no celular embaixo (a tela rola até ela). Na ficha, os campos em centímetros, do nível mais alto pro
+  mais baixo — como o prédio é visto de frente —, a altura livre de cada nível calculada na hora e o ✅ OK que salva tudo o que
+  mudou de uma vez. Campo vazio = ainda não medido (nunca zero). O "📋 Copiar de" traz as medidas de outro prédio igual (mesma
+  estrutura e mesmos níveis) pros campos — só vale depois do OK.
+  As contas e o que se guarda: lib/galpao-medidas (o que cada campo é está no cabeçalho de lá). As medidas são do GALPÃO: a GOOD e
+  a Girassol leem e preenchem o mesmo.
+  De onde vem: GET <prefixo>/galpao-medidas-ler; salva: POST <prefixo>/galpao-medidas-salvar (lib/checkout/rotas-galpao-medidas).
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --campo-borda:#33405e;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:1500px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:0}
+  button,input,select{font:inherit}
+  button{font-weight:600;cursor:pointer;color:var(--texto);background:var(--carta2);border:1px solid var(--campo-borda);border-radius:8px}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--girassol);outline-offset:2px}
+  .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  #aviso:empty{display:none} #aviso{margin:0 0 8px}
+  /* a linha de cima: o que fazer, a legenda das cores e o jeito de ver o mapa — numa linha só (quebra se não couber) */
+  .cab{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--calmo)}
+  .cab .leg{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+  .cab .leg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .cab .leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .s-vazio{background:#3a4560} .s-parcial{background:#d9a52f} .s-completo{background:#2fb86e} .s-conferir{background:#e05252}
+  .modo{display:flex;gap:3px;margin-left:auto}
+  .modo button{padding:4px 9px;font-size:13px}
+  .modo button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  #conta{white-space:nowrap}
+  /* o notebook: o mapa e a ficha AO LADO (gruda na tela ao rolar); o celular: a ficha embaixo do mapa */
+  .med{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  @media (min-width:1000px){
+    .med{grid-template-columns:minmax(0,1fr) minmax(380px,460px)}
+    #ficha{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+  }
+  /* 🗺️ a planta (as mesmas peças dos 📊 Relatórios — relatorio-planta-galpao): o desenho como fundo e um botão por prédio por cima,
+     com a letra no tamanho da tela (--k = a escala do desenho) */
+  .pl-moldura{position:relative}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}
+  .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0;--k:1}
+  .pl-desenho [data-rotulo]>span{visibility:hidden}
+  .pl-camada button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;line-height:1.1;white-space:nowrap;border:calc(1px / var(--k)) solid transparent;border-radius:calc(3px / var(--k))}
+  .pl-camada .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:rgba(58,69,96,.7);color:#c9d2e6}
+  .pl-camada .pl b{font-size:.95em;font-weight:700} .pl-camada .pl small{font-size:.85em}
+  .pl-camada .pl.q3{background:rgba(217,165,47,.85);color:#1a1406} .pl-camada .pl.q5{background:rgba(47,184,110,.85);color:#06210f}
+  .pl-camada .pl.q1{background:rgba(224,82,82,.9);color:#fff}
+  .pl-camada .pl:focus-visible{border-color:#fff;outline:none}
+  @media (hover:hover){ .pl-camada .pl:hover{border-color:#fff} }
+  .pl-camada .pl[aria-pressed="true"]{z-index:3;border-color:#fff;box-shadow:0 0 0 calc(2px / var(--k)) #fff}
+  .pl-camada .pl.fora{cursor:default;background:repeating-linear-gradient(135deg,rgba(141,154,184,.35) 0 calc(2px / var(--k)),transparent calc(2px / var(--k)) calc(5px / var(--k)))}
+  .pl-camada .pl-rua{z-index:4;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:800;background:#0f1528;border-color:#3ddc84;color:#3ddc84;cursor:default}
+  .pl-zoom{position:absolute;right:5px;bottom:5px;z-index:6;display:flex;flex-direction:column;gap:3px}
+  .pl-zoom button{width:26px;height:24px;padding:0;font-size:14px;line-height:1;font-weight:700;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pl-novos{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:var(--calmo)} #plantaExtras:empty{display:none}
+  .pl-novos button{display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;font-size:12px}
+  .pl-novos button.q3{background:#d9a52f;color:#1a1406} .pl-novos button.q5{background:#2fb86e;color:#06210f} .pl-novos button.q1{background:#e05252;color:#fff}
+  .pl-novos button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+  /* ☰ as ruas em fileiras (o mapa dos 🏷️ Endereços — mapa-galpao.js), sem os botões de marcar grupo */
+  .mapa{display:flex;flex-direction:column;gap:8px}
+  .rua{border:1px solid var(--linha);border-radius:10px;padding:7px 8px;background:var(--carta)}
+  .rua-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .rua-cab b{font-size:14px} .rua-cab span{font-size:12px;color:var(--calmo)}
+  .rua-bt,.lado-bt{display:none}
+  .lado{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .lado .vazio{font-size:12px;color:var(--calmo);padding:3px 0}
+  .cels{display:flex;gap:4px;flex-wrap:wrap;padding:2px 0;min-width:0}
+  .cel{flex:none;display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 5px;font-weight:700;font-size:13px;background:#3a4560;border-color:transparent;border-radius:6px}
+  .cel small{font-size:10.5px;font-weight:500;opacity:.85}
+  .cel[data-st="parcial"]{background:#d9a52f;color:#1a1406} .cel[data-st="completo"]{background:#2fb86e;color:#06210f} .cel[data-st="conferir"]{background:#e05252;color:#fff}
+  .cel[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+  .corredor{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:10.5px;font-weight:700;color:var(--calmo)}
+  .corredor i{flex:1;height:2px;background:var(--linha)}
+  /* a FICHA do prédio */
+  #ficha .vazia{font-size:14px;color:var(--calmo)}
+  .f-tit{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+  .f-tit h2{font-size:18px;margin:0}
+  .f-tit small{font-size:13px;color:var(--calmo)}
+  .f-tit .sit{margin-left:auto;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .sit.vazio{background:#3a4560} .sit.parcial{background:#d9a52f;color:#1a1406} .sit.completo{background:#2fb86e;color:#06210f} .sit.conferir{background:#e05252;color:#fff}
+  .campo{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--calmo);white-space:nowrap}
+  .campo input{width:74px;padding:5px 7px;border-radius:7px;border:1px solid var(--campo-borda);background:#0f1528;color:var(--texto);font-size:15px;text-align:right}
+  .campo input.mudou{border-color:var(--girassol);background:#2a2412}
+  .campo input:disabled{opacity:.6}
+  .f-linha{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--linha)}
+  .f-linha.prim{border-top:0;padding-top:2px}
+  .f-linha .fixo{font-size:13px;color:var(--calmo)}
+  /* os níveis numa TABELA (uma linha por nível, do mais alto pro chão): o nível · a longarina (chão até o topo) · a altura dela · a
+     altura livre que sai da conta. Tudo em cm (o cabeçalho diz) — sem "cm" em cada campo, cabe numa linha até no celular */
+  .tab{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 62px;gap:0 8px;align-items:center;margin-top:4px}
+  .tab>*{padding:4px 0;border-top:1px solid var(--linha);min-width:0}
+  .tab>.th{font-size:11.5px;font-weight:700;color:var(--calmo);line-height:1.2;border-top:0;padding-bottom:2px}
+  .tab>b{font-size:14px}
+  .tab input{width:100%;max-width:90px;padding:5px 7px;border-radius:7px;border:1px solid var(--campo-borda);background:#0f1528;color:var(--texto);font-size:15px;text-align:right}
+  .tab input.mudou{border-color:var(--girassol);background:#2a2412}
+  .tab input:disabled{opacity:.6}
+  .tab .lv{font-size:14px;font-weight:700;text-align:right}
+  .tab .lv.sem{color:var(--calmo);font-weight:500}
+  .tab .lv.conf{color:var(--difere)}
+  .tab .nota{font-size:12.5px;color:var(--calmo)}
+  .dica{font-size:12px;color:var(--calmo);margin:2px 0 0}
+  .confs{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgba(224,82,82,.14);color:#ffb3b3;font-size:13px}
+  .confs div+div{margin-top:3px}
+  .f-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--linha);margin-top:4px}
+  .f-acoes .ok{padding:7px 16px;background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .f-acoes .sec{padding:5px 10px;font-size:13px}
+  .f-acoes select{padding:5px 6px;font-size:13px;border-radius:7px;border:1px solid var(--campo-borda);background:var(--carta2);color:var(--texto)}
+  #fMsg{margin-top:6px;min-height:20px}
+  .quem{font-size:12px;color:var(--calmo);margin-top:4px}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:10px 10px}
+    .campo input{width:68px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>📏 Medidas do galpão</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <div class="msg erro" id="aviso"></div>
+  <div class="cab">
+    <span>Toque num prédio e preencha em centímetros.</span>
+    <span class="leg" aria-label="Cores do mapa"><span><i class="s-vazio"></i>sem medida</span><span><i class="s-parcial"></i>faltando</span><span><i class="s-completo"></i>completo</span><span><i class="s-conferir"></i>conferir</span></span>
+    <span id="conta"></span>
+    <span class="modo" id="modo" role="group" aria-label="Como ver o mapa"></span>
+  </div>
+
+  <div class="med">
+    <section class="carta" id="mapaCarta">
+      <div id="carregando" class="msg">carregando a planta…</div>
+      <div class="pl-caixa" id="plantaCaixa" hidden>
+        <div class="pl-moldura">
+          <div class="pl-rolagem" id="plantaRolagem"><div class="pl-quadro" id="planta">{{PLANTA}}</div></div>
+          <div class="pl-zoom" role="group" aria-label="Zoom da planta"><button type="button" id="plMais" data-acao="pl-mais" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="plMenos" data-acao="pl-menos" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="plInteira" data-acao="pl-inteira" aria-label="A planta inteira" title="A planta inteira">⤢</button></div>
+        </div>
+        <div id="plantaExtras"></div>
+      </div>
+      <div class="mapa" id="ruas" hidden></div>
+    </section>
+    <section class="carta" id="ficha" aria-live="polite"><div class="vazia">Toque num prédio no mapa pra preencher as medidas dele.</div></section>
+  </div>
+</div>
+
+<script>
+/*{{MAPA_JS}}*/
+</script>
+<script>
+/*{{RELATORIO_PLANTA_JS}}*/
+</script>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const M = window.MapaGalpao, PL = window.RelatorioPlanta;
+const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dois = (n) => String(n).padStart(2, '0');
+const num = (v) => v == null ? '' : String(v).replace('.', ',');
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { throw new Error(SEM_REDE); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+
+/* ruas: a planta; med: { 'A-02': a medida (lib/galpao-medidas › vista) }; sel: o prédio aberto na ficha; travado: o arquivo não leu */
+let ruas = null, med = {}, sel = null, travado = false, ocupado = false;
+const TOM = { vazio: 0, parcial: 3, completo: 5, conferir: 1 };
+const SIT = { vazio: 'sem medida', parcial: 'faltando', completo: 'completo', conferir: 'conferir' };
+function predios(){ const l = []; (ruas || []).forEach((r) => { r.impar.concat(r.par).forEach((p) => l.push(p)); }); return l; }
+function contar(){
+  const l = predios(), c = l.filter((p) => med[p.codigo] && med[p.codigo].situacao === 'completo').length;
+  $('conta').textContent = l.length ? c + ' de ' + l.length + ' prédios completos' : '';
+}
+
+/* ── o mapa: a planta ou as ruas em fileiras (a escolha fica no aparelho; no celular começa nas fileiras) ── */
+const GUARDA_M = 'galpao_medidas_mapa', GUARDA_Z = 'galpao_medidas_zoom';
+let modoMapa = window.innerWidth <= 600 ? 'ruas' : 'planta', zoomPl = null, plFeito = null, pinta = null;
+try { const g = localStorage.getItem(GUARDA_M); if (g) modoMapa = PL.modoDe(g); const z = M.lerZoom(localStorage.getItem(GUARDA_Z)); zoomPl = typeof z === 'number' ? z : null; } catch (e) { /* sem o armazenamento: o padrão */ }
+function pintar(){
+  pinta = {
+    numeroSozinho: true, atributoPredio: 'data-predio', atributoRua: 'data-rua',
+    predio: (cod) => {
+      const m = med[cod];
+      if (!m) return null;
+      return { tom: TOM[m.situacao] || 0, valor: '', marcado: cod === sel, titulo: cod + ': ' + SIT[m.situacao] + (m.situacao === 'parcial' ? ' (faltam ' + m.faltam + ' de ' + m.total + ')' : '') };
+    },
+    rua: (r) => ({ titulo: 'Rua ' + r, marcado: false }),
+  };
+}
+function desenharMapa(){
+  $('modo').innerHTML = PL.modosHtml(modoMapa);
+  pintar(); contar();
+  const planta = modoMapa === 'planta';
+  $('plantaCaixa').hidden = !planta; $('ruas').hidden = planta;
+  if (planta) { plFeito = null; ajustarPlanta(); return; }
+  $('ruas').innerHTML = M.html(ruas, sel ? [sel] : []);
+  $('ruas').querySelectorAll('.cel[data-predio]').forEach((b) => { const m = med[b.dataset.predio]; b.dataset.st = m ? m.situacao : 'vazio'; });
+}
+function ajustarPlanta(leve){
+  if (modoMapa !== 'planta' || !pinta) return null;
+  const e = PL.escala($('plantaRolagem').clientWidth, GEO, zoomPl, Math.max(260, Math.round((window.innerHeight || 0) * 0.75)));
+  if (!e) return null;
+  const d = $('plantaDesenho'), q = $('planta');
+  d.style.setProperty('--k', String(e.k)); d.style.transform = PL.transformacao(GEO, e.k);
+  q.style.width = e.largura + 'px'; q.style.height = e.altura + 'px';
+  if (leve !== true && !(plFeito && plFeito.k === e.k && plFeito.pinta === pinta)) {
+    $('plantaBotoes').innerHTML = PL.botoesHtml(GEO, e.k, pinta);
+    $('plantaExtras').innerHTML = PL.extrasHtml(GEO, ruas, pinta);
+    plFeito = { k: e.k, pinta };
+  }
+  $('plMenos').disabled = e.k <= e.caber + 0.001; $('plMais').disabled = e.k >= PL.ZOOM_MAX - 0.001;
+  $('plInteira').setAttribute('aria-pressed', String(zoomPl === null));
+  return e;
+}
+function guardarZoom(){ try { localStorage.setItem(GUARDA_Z, zoomPl === null ? 'inteira' : String(zoomPl)); } catch (e) { /* segue sem lembrar */ } }
+function zoomPlanta(qual){
+  const e = ajustarPlanta(true);
+  if (!e) return;
+  const z = qual === 'inteira' ? 'inteira' : M.passoZoom(e.k, e.caber, qual);
+  zoomPl = typeof z === 'number' ? z : null;
+  guardarZoom(); ajustarPlanta();
+}
+const escalaPinca = () => { const e = ajustarPlanta(true); return e ? { k: e.k, caber: e.caber, ex: 1 } : null; };
+M.ligarPinca($('plantaRolagem'), { escala: escalaPinca, por: (z) => { zoomPl = typeof z === 'number' ? z : null; return escalaPinca(); }, guardar: () => { guardarZoom(); ajustarPlanta(); } });
+window.addEventListener('resize', () => { ajustarPlanta(); });
+
+/* ── a FICHA do prédio: os campos (do nível mais alto pro chão), a altura livre de cada nível e o ✅ OK ── */
+function entrada(campo, nivel, valor, rotulo){
+  return '<label class="campo">' + esc(rotulo) + ' <input inputmode="decimal" autocomplete="off" data-campo="' + campo + '"' + (nivel ? ' data-nivel="' + nivel + '"' : '') +
+    ' value="' + esc(num(valor)) + '" data-antes="' + esc(num(valor)) + '"' + (travado ? ' disabled' : '') + '> cm</label>';
+}
+function celula(campo, nivel, valor, rotulo){
+  return '<input inputmode="decimal" autocomplete="off" aria-label="' + esc(rotulo + ' (cm)') + '" title="' + esc(rotulo + ' (cm)') + '" data-campo="' + campo + '"' + (nivel ? ' data-nivel="' + nivel + '"' : '') +
+    ' value="' + esc(num(valor)) + '" data-antes="' + esc(num(valor)) + '"' + (travado ? ' disabled' : '') + (campo === 'folga' ? ' style="width:80px;margin-right:6px"' : '') + '>';
+}
+function iguais(){
+  /* os prédios de onde dá pra copiar: a mesma estrutura e os mesmos níveis, com alguma medida (menos o aberto) */
+  const m = med[sel];
+  return predios().filter((p) => p.codigo !== sel && med[p.codigo] && med[p.codigo].tipo === m.tipo && med[p.codigo].niveis === m.niveis && med[p.codigo].situacao !== 'vazio');
+}
+function desenharFicha(msg, tipo){
+  const f = $('ficha'), m = sel && med[sel];
+  if (!m) { f.innerHTML = '<div class="vazia">Toque num prédio no mapa pra preencher as medidas dele.</div>'; return; }
+  const estante = m.tipo === 'estante';
+  let h = '<form id="fForm" autocomplete="off"><div class="f-tit"><h2>' + esc(m.codigo) + '</h2><small>' + (estante ? 'estante' : 'porta-palete') + ' · ' + m.niveis + (m.niveis === 1 ? ' nível' : ' níveis') +
+    (estante ? '' : ' · ' + m.aptos + (m.aptos === 1 ? ' palete' : ' paletes') + ' por nível') + '</small><span class="sit ' + m.situacao + '">' + SIT[m.situacao] + (m.situacao === 'parcial' ? ' · faltam ' + m.faltam : '') + '</span></div>';
+  h += '<div class="f-linha prim">' + entrada('vao', null, m.vao, 'Vão livre') + entrada('montante', null, m.montante, 'Coluna') +
+    (m.prof_fixa ? '<span class="fixo">Profundidade: ' + m.prof + ' cm (o palete)</span>' : entrada('prof', null, m.prof, 'Profundidade')) + '</div>';
+  /* a largura de cada posição (o vão ÷ os paletes do nível): igual em todos, menos o nível em chapa (um lugar só) */
+  const larg = (n) => n.largura == null ? '—' : num(n.largura) + ' cm';
+  const comuns = m.niveis_med.filter((n) => n.aptos === m.aptos), chapas = m.niveis_med.filter((n) => n.aptos !== m.aptos);
+  if (!estante) h += '<div class="dica">Largura de cada posição: <b>' + (comuns.length ? larg(comuns[0]) : '—') + '</b>' + chapas.map((n) => ' · nível ' + dois(n.nivel) + ' em chapa: <b>' + larg(n) + '</b>').join('') + '</div>';
+  if (m.iniciais && m.iniciais.length) h += '<div class="dica">O vão e a coluna vieram da ' + esc(m.origem_inicial) + ' — confira e corrija se precisar.</div>';
+  h += '<div class="tab"><span class="th">Nível</span><span class="th">' + (estante ? 'Bandeja: chão até o topo' : 'Longarina: chão até o topo') + '</span><span class="th">Altura dela</span><span class="th" style="text-align:right">Livre</span>';
+  m.niveis_med.forEach((n) => {
+    if (n.nivel === m.niveis) {
+      h += '<b>↑</b><span style="grid-column:2 / span 2" class="nota">' + celula('folga', null, m.folga, 'Folga do nível ' + dois(n.nivel) + ' até o ferro') + 'até o ferro (a folga)</span><span></span>';
+    }
+    const lv = n.livre == null ? '<span class="lv sem">—</span>' : '<span class="lv' + (n.conferir ? ' conf' : '') + '">' + num(n.livre) + '</span>';
+    h += '<b>' + dois(n.nivel) + '</b>';
+    if (n.chao) h += '<span class="nota" style="grid-column:2 / span 2">chão (o palete apoia no piso)</span>';
+    else h += '<span>' + celula('altura', n.nivel, n.altura, 'Nível ' + dois(n.nivel) + ': do chão até o topo da longarina') + '</span><span>' +
+      (n.nivel >= 2 ? celula('perfil', n.nivel, n.perfil, 'Nível ' + dois(n.nivel) + ': a altura da própria longarina') : '') + '</span>';
+    h += lv;
+  });
+  h += '</div>';
+  if (m.conferir && m.conferir.length) h += '<div class="confs">' + m.conferir.map((t) => '<div>⚠️ ' + esc(t) + '</div>').join('') + '</div>';
+  const ig = travado ? [] : iguais();
+  h += '<div class="f-acoes"><button type="submit" class="ok"' + (travado ? ' disabled' : '') + '>✅ OK — salvar</button><button type="button" class="sec" id="fDesfaz">Desfazer</button>' +
+    (ig.length ? '<select id="fCopia" aria-label="Copiar as medidas de outro prédio igual"><option value="">📋 Copiar de…</option>' + ig.map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo) + '</option>').join('') + '</select>' : '') + '</div>';
+  h += '<div class="msg' + (tipo ? ' ' + tipo : '') + '" id="fMsg">' + esc(msg || '') + '</div>';
+  if (m.ultima && m.ultima.em) h += '<div class="quem">Última mudança: ' + esc(m.ultima.por || '—') + (quando(m.ultima.em) ? ' em ' + quando(m.ultima.em) : '') + '</div>';
+  h += '<div class="dica">Tudo em cm. Longarina: do chão até o TOPO dela. "Altura dela": a da própria longarina. Folga: até o ferro do telhado (não a telha). Vazio = ainda não medido.</div></form>';
+  f.innerHTML = h;
+}
+/* o que mudou nos campos (comparando com o que veio do servidor) → [{ campo, nivel?, valor }] | null (um campo que não é número) */
+function mudancas(){
+  const l = [];
+  let ruim = null;
+  $('ficha').querySelectorAll('input[data-campo]').forEach((i) => {
+    const v = i.value.trim();
+    if (v === i.dataset.antes) return;
+    if (v !== '' && !/^\d+([.,]\d)?$/.test(v)) { ruim = ruim || i; return; }
+    l.push(Object.assign({ campo: i.dataset.campo, valor: v }, i.dataset.nivel ? { nivel: Number(i.dataset.nivel) } : {}));
+  });
+  if (ruim) { ruim.focus(); return null; }
+  return l;
+}
+async function salvar(){
+  if (ocupado || !sel || travado) return;
+  const ms = mudancas();
+  if (ms === null) { desenharFichaMsg('Use só números em centímetros, com no máximo uma casa depois da vírgula (ex.: 228 ou 11,5).', 'erro'); return; }
+  if (!ms.length) { desenharFichaMsg('Nada mudou.'); return; }
+  /* (Codex #1330) enquanto o OK anda, a ficha fica PARADA — os campos, o OK, o Desfazer e o Copiar: o que a pessoa digitasse no meio
+     seria apagado quando a ficha volta com o que o servidor gravou (sem ter sido mandado). Não salvou: tudo volta como estava,
+     com o que foi digitado */
+  ocupado = true; travarFicha(true); desenharFichaMsg('salvando…');
+  try {
+    const r = await api('/galpao-medidas-salvar', { codigo: sel, mudancas: ms });
+    med[r.codigo] = r.medida;
+    ocupado = false; desenharMapa(); desenharFicha('✓ ' + (r.mudou === 1 ? '1 medida salva' : r.mudou + ' medidas salvas'), 'ok');
+  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg('Não salvou: ' + e.message, 'erro'); }
+}
+function travarFicha(sim){ $('ficha').querySelectorAll('input,button,select').forEach((x) => { x.disabled = sim || travado; }); }
+function desenharFichaMsg(t, tipo){ const x = $('fMsg'); if (x) { x.textContent = t || ''; x.className = 'msg' + (tipo ? ' ' + tipo : ''); } }
+function abrir(cod){
+  if (!med[cod]) return;
+  /* (Codex #1330) o prédio que já está aberto: a ficha fica como está (refazer apagaria o que foi digitado e não salvo); e, com o OK
+     andando, não troca de prédio (a resposta voltaria na ficha de outro) */
+  if (ocupado) return;
+  if (cod === sel) { if (window.innerWidth < 1000) $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const pendente = sel && sel !== cod ? mudancas() : [];
+  if ((pendente === null || pendente.length) && !confirm('O ' + sel + ' tem medida digitada e não salva. Sair sem salvar?')) return;
+  sel = cod; desenharMapa(); desenharFicha();
+  if (window.innerWidth < 1000) $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* 📋 copiar de outro prédio igual: os campos vêm preenchidos (marcados) — só valem depois do OK */
+function copiar(de){
+  const o = med[de];
+  if (!o) return;
+  const val = (campo, nivel) => { if (!nivel) return o[campo]; const n = o.niveis_med.find((x) => x.nivel === nivel); return n ? n[campo] : null; };
+  $('ficha').querySelectorAll('input[data-campo]').forEach((i) => {
+    const v = val(i.dataset.campo, i.dataset.nivel ? Number(i.dataset.nivel) : null);
+    if (v == null) return;
+    i.value = num(v); i.classList.toggle('mudou', i.value.trim() !== i.dataset.antes);
+  });
+  desenharFichaMsg('Copiado do ' + de + ' — confira e toque em ✅ OK pra salvar.');
+}
+
+/* ── os toques ── */
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest && ev.target.closest('button');
+  if (!t) return;
+  if (t.dataset.predio) { abrir(t.dataset.predio); return; }
+  if (t.dataset.mapa) { modoMapa = PL.modoDe(t.dataset.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue */ } desenharMapa(); return; }
+  if (t.dataset.acao === 'pl-mais') return zoomPlanta('mais');
+  if (t.dataset.acao === 'pl-menos') return zoomPlanta('menos');
+  if (t.dataset.acao === 'pl-inteira') return zoomPlanta('inteira');
+  if (t.id === 'fDesfaz') { desenharFicha(); return; }
+  if (t.dataset.acao === 'sair') { sair(); }
+});
+document.addEventListener('submit', (ev) => { if (ev.target.id === 'fForm') { ev.preventDefault(); salvar(); } });
+document.addEventListener('input', (ev) => { const i = ev.target; if (i.dataset && i.dataset.campo) i.classList.toggle('mudou', i.value.trim() !== i.dataset.antes); });
+document.addEventListener('change', (ev) => { if (ev.target.id === 'fCopia' && ev.target.value) { copiar(ev.target.value); ev.target.value = ''; } });
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* nada pra apagar */ } location.reload(); return; }
+  $('aviso').textContent = '⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE);
+}
+
+async function carregar(){
+  try {
+    const r = await api('/galpao-medidas-ler');
+    if (!Array.isArray(r.ruas) || !r.medidas) throw new Error('a resposta veio sem a planta');
+    ruas = r.ruas; med = r.medidas; travado = Boolean(r.aviso);
+    $('aviso').textContent = r.aviso ? '⚠️ ' + r.aviso : '';
+    $('carregando').hidden = true;
+    desenharMapa(); desenharFicha();
+  } catch (e) { $('carregando').textContent = 'Não carregou: ' + e.message; $('carregando').className = 'msg erro'; }
+}
+carregar();
+</script>
+</body>
+</html>
