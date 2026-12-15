@@ -302,6 +302,8 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   const pf = (m) => { const q = O.planejar({ empresa: 'girassol', linhas: [linha('L', m)], limites: [limite()], agora: AG }).propostas[0]; return q.acao + ':' + q.codigo + ':' + q.ads_dia; };
   assert.strictEqual(pf({ estoque: 1, lancamento: TL }), 'SEM_EXPANSAO:RUPTURA:10');
   assert.strictEqual(pf({ ads: 2000, lancamento: TL }), 'PAUSAR:ABAIXO_DO_PISO:0');
+  /* margem da venda paga desconhecida (sem `unidades_ads`): o teste não ganha verba nova */
+  assert.strictEqual(pf({ unidades_ads: undefined, lancamento: TL }), 'SEM_EXPANSAO:MARGEM_PAGA_DESCONHECIDA:10');
   /* amostra paga pequena não barra o teste (é pra isso que ele existe) */
   assert.strictEqual(pf({ pedidos_ads: 2, unidades_ads: 2, receita_ads: 200, cliques: 40, ads: 20, lancamento: TL }), 'AUMENTAR:TESTE_AUTORIZADO:20');
 

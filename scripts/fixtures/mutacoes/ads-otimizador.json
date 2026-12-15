@@ -198,9 +198,9 @@
       "para": "    if (false) _checar("
     },
     {
-      "nome": "o48 (Codex #1318) a ruptura não barra a verba do teste aberto",
+      "nome": "o48 (Codex #1318) a ruptura e a margem paga desconhecida não barram a verba do teste aberto",
       "arquivo": "lib/ads-otimizador.js",
-      "de": "      if (n.ruptura) Object.assign(t, {",
+      "de": "      if (n.ruptura || n.semExpansao) Object.assign(t, {",
       "para": "      if (false) Object.assign(t, {"
     },
     {
@@ -214,6 +214,12 @@
       "arquivo": "lib/ads-otimizador.js",
       "de": "    return n.codigo === 'AMOSTRA' ? t : n;",
       "para": "    return n;"
+    },
+    {
+      "nome": "o51 (Codex #1318) só a ruptura barra o teste aberto (a margem paga desconhecida não)",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      if (n.ruptura || n.semExpansao) Object.assign(t, {",
+      "para": "      if (n.ruptura) Object.assign(t, {"
     }
   ]
 }
