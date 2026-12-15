@@ -495,7 +495,7 @@ function buildHeader(){
   const reais=diasCache.filter(d=>!d.novo && !d.vazio);
   let tT=0,tP=0,tExtra=0,tDeb=0,tFer=0,tSab=0,tAb=0,tFT=0,nFal=0;
   reais.forEach(d=>{
-    if(d.feriado_trab){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto
+    if(d.feriado_trab && !d.prog){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto (na 5x2 vem separado em folga/feriado trabalhado)
     tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0) tExtra+=s; else if(s<0) tDeb+=s;
     if(d.prog){ tAb+=d.abono_min||0; tFT+=d.folga_trabalhada||0; tFer+=d.feriado_trabalhado||0; if(d.falta) nFal++; return; }   /* 15/12/2026: escala 5x2 — sábado é dia normal */
     if(d.dow===6 && !d.abono_tipo) tSab+=d.trabalhado||0; // horas de sábado (rodízio)
@@ -539,8 +539,9 @@ function apTag(d){
 }
 function buildRes(d){
   let inner;
-  if(d.prog && !d.novo && !d.abono_tipo){   /* 15/12/2026: dia da escala 5x2 */
-    const tag=d.prog.cor==='branco'?'<span style="opacity:.7">Escala 5x2</span>':`<span class="ptag pc-${d.prog.cor}">${esc(d.prog.rotulo)}</span>`;
+  if(d.prog && !d.novo && (!d.abono_tipo || d.feriado_trab)){   /* 15/12/2026: dia da escala 5x2 (e a folga/feriado lançado à mão com batida) */
+    const tag=d.abono_tipo?`<span class="ptag pc-${d.abono_tipo==='feriado'?'laranja':'verde'}">${esc(d.abono||'')}</span>`
+      : d.prog.cor==='branco'?'<span style="opacity:.7">Escala 5x2</span>':`<span class="ptag pc-${d.prog.cor}">${esc(d.prog.rotulo)}</span>`;
     if(d.falta) inner=`${tag} · <span class="neg"><b>Falta</b> ${hhmm(d.saldo_efetivo)}</span>`;
     else if(d.folga_trabalhada||d.feriado_trabalhado) inner=`${tag} · <span class="tagw">trabalhou ${hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))} — separado, pra análise</span>`;
     else if(!d.esperado) inner=`${tag}${d.prog.obs?` <span style="opacity:.7">${esc(d.prog.obs)}</span>`:''}`;
@@ -588,6 +589,12 @@ function restaurar(data,tipo,orig){
   const el=$(`t_${data}_${tipo}`); if(el) el.value=orig;
   salvarDiaSilencioso(data);
 }
+function cardCls(d){
+  let cls=(d.abono_tipo && !d.feriado_trab)?'diaCard abonado':(d.vazio?'diaCard vazio':'diaCard');
+  if(d.solicitacao) cls+=' solicit';
+  if(d.prog && !d.abono_tipo && d.prog.cor!=='branco') cls+=' pc-'+d.prog.cor;   /* 15/12/2026: a cor do dia na escala 5x2 */
+  return cls;
+}
 function renderDias(){
   if(!diasCache.length){ $('batBox').innerHTML='<p class="hint">Sem dados no período.</p>'; return; }
   const cards=diasCache.map(d=>{
@@ -595,10 +602,8 @@ function renderDias(){
     const escTag=d.escala?` · <span class="tagb">${esc(d.escala)}</span>`:'';
     const slots = (d.abono_tipo && !d.feriado_trab) ? buildAbonoBanner(d) : buildSlots(d);
     const abonoSel=`<select class="abonoSel" onchange="setAbono('${d.data}',this.value)">${ABONOS.map(([v,l])=>`<option value="${v}" ${(d.abono_tipo||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
-    let cls=(d.abono_tipo && !d.feriado_trab)?'diaCard abonado':(d.vazio?'diaCard vazio':'diaCard');
-    if(d.solicitacao) cls+=' solicit';
-    if(d.prog && !d.abono_tipo && d.prog.cor!=='branco') cls+=' pc-'+d.prog.cor;   /* 15/12/2026: a cor do dia na escala 5x2 */
-    return `<div class="${cls}" onfocusout="cardBlur(event,'${d.data}')">
+    const cls=cardCls(d);
+    return `<div class="${cls}" id="card_${d.data}" onfocusout="cardBlur(event,'${d.data}')">
       <div class="diaHead"><div class="dlabel">${dias[dow]} · ${br(d.data)}${escTag}${(d.fotos&&d.fotos.length)?` <button class="fotoIco" title="Ver foto da batida" onclick="verFotos('${d.data}')">📷</button>`:''}</div><span id="res_${d.data}">${buildRes(d)}</span></div>
       <div class="diaBody">
         <div class="slots" id="slots_${d.data}">${slots}</div>
@@ -638,7 +643,7 @@ function cardBlur(ev, data){
 }
 async function salvarDiaSilencioso(data){
   const d=diasCache.find(x=>x.data===data); if(!d) return;
-  if(d.abono_tipo) return;   // dia abonado não tem campos de hora pra salvar
+  if(d.abono_tipo && !d.feriado_trab) return;   // dia abonado não tem campos de hora pra salvar (feriado/folga trabalhado tem)
   const horarios={}; SLOT_ORDEM.forEach(t=>{ horarios[t]=$(`t_${data}_${t}`)?$(`t_${data}_${t}`).value:''; });
   let resp={};
   try{
@@ -648,13 +653,22 @@ async function salvarDiaSilencioso(data){
   }catch(e){ return; }
   d.horarios={...horarios};
   d.correcoes = resp.correcoes || {};
-  if(d.prog || d.novo){   /* Codex #1328: dia da escala 5x2 (ou o novo, que pode ser dela) — falta, folga trabalhada e abono vêm do servidor: relê o dia */
+  if(d.prog || d.novo || d.feriado_trab){   /* Codex #1328: dia da escala 5x2 (ou o novo, que pode ser dela; ou feriado trabalhado) — falta, folga trabalhada e abono vêm do servidor: relê SÓ esse dia */
+    ultimoRelatorio=null;
+    let novo=null;
     try{
       const rr=await fetch(`${API}/admin/dias?funcionario_id=${$('batFunc').value}&inicio=${data}&fim=${data}`,{headers:H()});
-      const jj=await rr.json(); const novo=rr.ok && jj.dias && jj.dias[0];
-      if(novo){ const i=diasCache.indexOf(d); if(i>=0) diasCache[i]=novo; ultimoRelatorio=null; return renderDias(); }
+      const jj=await rr.json(); novo=rr.ok && jj.dias && jj.dias[0];
     }catch(e){}
-    ultimoRelatorio=null; return carregarBatidas();
+    const resEl=$(`res_${data}`);
+    if(!novo){ if(resEl) resEl.innerHTML='<span class="dres">salvo — recarregue o período pra ver o cálculo</span>'; return; }
+    const i=diasCache.indexOf(d); if(i>=0) diasCache[i]=novo;
+    /* Codex #1328: atualiza só o card salvo (e o topo) — refazer a lista inteira apagava o que a pessoa já digitava no próximo dia */
+    const card=$(`card_${data}`); if(card) card.className=cardCls(novo);
+    if(!card || !card.contains(document.activeElement)){ const slotsEl=$(`slots_${data}`); if(slotsEl) slotsEl.innerHTML=(novo.abono_tipo && !novo.feriado_trab)?buildAbonoBanner(novo):buildSlots(novo); }
+    if(resEl) resEl.innerHTML=buildRes(novo);
+    const topo=$('topoBox'); if(topo) topo.innerHTML=buildHeader();
+    return;
   }
   if(!d.abono_tipo){
     const trab=calcDia(horarios);
@@ -1011,14 +1025,18 @@ async function carregarProg(){
     else if(todosLaranja) corpo=`<span${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo)}</span>`;
     else if(todosIguais) corpo=`<span class="ce pc-${ps[0][1].cor}"${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo.split(' (')[0])}: todos</span>`;
     else {
-      const trab=ps.filter(([,p])=>p.tipo==='trabalho').map(([n])=>n);
+      /* Codex #1328: "Trabalha" lançado como exceção também se remove pelo calendário — a de uma pessoa vira etiqueta própria; a de todos, a etiqueta junta */
+      const trabInd=ps.filter(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao && p.quem_excecao!=='todos');
+      const trabTodos=ps.find(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao==='todos');
+      const trab=ps.filter(([n,p])=>p.tipo==='trabalho' && !trabInd.some(([m])=>m===n)).map(([n])=>n);
+      for(const [n,p] of trabInd) corpo+=`<span class="ce pc-branco"${remExc(dia.data,p)}>Trabalha: ${esc(n)}</span>`;
       for(const [n,p] of ps){
         if(p.tipo==='trabalho') continue;
         const txt = p.tipo==='especial' ? `Especial: ${esc(n)} ${esc(p.previsto.entrada)}–${esc(p.previsto.saida)}${p.abono_min?` (abono ${hhmm(p.abono_min)})`:''}` : `${esc(p.rotulo.split(' (')[0])}: ${esc(n)}`;
         const rem = remExc(dia.data,p);
         corpo+=`<span class="ce pc-${p.cor}"${rem}>${txt}</span>`;
       }
-      if(trab.length) corpo+=`<span class="ce pc-branco">${trab.length===ps.length?'Todos trabalham':'Trabalham: '+trab.map(esc).join(', ')}</span>`;
+      if(trab.length) corpo+=`<span class="ce pc-branco"${trabTodos?remExc(dia.data,trabTodos[1]):''}>${trab.length===ps.length?'Todos trabalham':'Trabalham: '+trab.map(esc).join(', ')}</span>`;
     }
     h+=`<div class="cd${todosLaranja?' pc-laranja':''}${fora?' fora':''}${corpo?'':' vz'}"><div class="cn">${Number(dia.data.slice(8))}<span class="dn">${DIAS_CAL[(dia.dow+6)%7]}</span></div>${corpo}</div>`;
   }

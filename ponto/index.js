@@ -611,7 +611,8 @@ function routes(readBody){
             const fotosP = arrP.filter(x=>x.tem_foto).map(x=>({tipo:x.tipo, id:x.id, na_rede:!!x.na_rede, hora:horariosP[x.tipo]||''}));
             return { data, dow:diaSemana(data), escala:'Escala 5x2 ('+hhmmMin(cfg5.jornada_semanal_min).replace(':00','')+'h)', turnos:turnosDoProg(prog,cfg5.intervalo_min),
                      vazio:r.vazio, abono_tipo:abonoP||null, abono: abonoP?TIPO_LABEL[abonoP]:null,
-                     feriado_trab:false, feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), rotulo:r.rotulo,
+                     feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,   /* Codex #1328: folga/feriado lançado à mão e com batida segue editável */
+                     feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), rotulo:r.rotulo,
                      aprovacao: apMap[data]||null, solicitacao: solSet.has(data),
                      horarios:horariosP, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol:tolP, fotos:fotosP, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[] };
           }

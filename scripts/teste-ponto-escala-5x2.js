@@ -165,6 +165,8 @@ bat(2, '2026-12-16', '08:00', '12:00', '13:36', '18:00');   /* 504 na escala nov
 bat(1, '2026-12-24', '08:00', '12:00', '13:00', '15:00');   /* especial: 6h + 2h24 */
 bat(1, '2026-12-16', '09:00', '12:00', '13:00', '14:00');   /* Adriano bateu na folga: folga trabalhada */
 bat(4, '2026-12-16', '08:00', '12:00', '13:00', '17:48');   /* fora da lista: cálculo antigo */
+bat(2, '2026-12-18', '08:00', '12:00', '13:00', '15:00');   /* Codex #1328: folga lançada À MÃO e ele bateu: segue editável */
+db.lancamentos.push({ id: id++, funcionario_id: 2, data: '2026-12-18', tipo: 'folga' });
 function filtrar(rows, qs) {
   let out = rows.slice();
   for (const [k, v] of qs) {
@@ -216,6 +218,8 @@ async function post(p, body) {
   assert.ok(dl('2026-12-15').saldo_efetivo === 60 && !dl('2026-12-15').prog, 'T18: 15/12 mantém a extra de 1h');
   assert.ok(dl('2026-12-16').esperado === 504 && dl('2026-12-16').saldo_efetivo === 0 && dl('2026-12-16').prog.tipo === 'trabalho', '16/12: escala nova');
   assert.ok(dl('2026-12-19').prog.tipo === 'folga' && dl('2026-12-19').esperado === 0, '19/12: Lucas de folga no tratamento');
+  assert.ok(dl('2026-12-18').feriado_trab === true && dl('2026-12-18').abono_tipo === 'folga' && dl('2026-12-18').folga_trabalhada === 360 && dl('2026-12-18').trabalhado === 0, 'Codex #1328: folga lançada à mão com batida — editável e separada ' + JSON.stringify(dl('2026-12-18')));
+  assert.ok(dl('2026-12-17').feriado_trab === false, 'dia sem lançamento não vira feriado trabalhado');
   /* Adriano: 16/12 folga trabalhada (separada), 24/12 especial com abono */
   const A = (await get('/ponto/admin/dias?funcionario_id=1&inicio=2026-12-16&fim=2026-12-24')).j.dias;
   const da = (d) => A.find((x) => x.data === d);

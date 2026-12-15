@@ -106,6 +106,12 @@
    "arquivo": "ponto/ponto-escala-5x2.js",
    "de": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });",
    "para": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao' });"
+  },
+  {
+   "nome": "p18 — folga/feriado lançado à mão com batida deixa de ser editável",
+   "arquivo": "ponto/index.js",
+   "de": "feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,",
+   "para": "feriado_trab:false,"
   }
  ]
 }

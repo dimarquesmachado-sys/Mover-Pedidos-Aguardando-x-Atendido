@@ -528,9 +528,12 @@ async function carregarHistorico(){
   $('histLista').innerHTML = j.detalhe.map(d=>{
     const dataBr=`${diasC[d.dow]} ${d.data.slice(8,10)}/${d.data.slice(5,7)}`;
     if(d.vazio) return `<div class="linha" style="opacity:.4"><div class="d">${dataBr}</div><div class="t">—</div></div>`;
-    const txt = d.abono ? `<span class="azul">${d.abono}</span>` : hhmm(d.trabalhado)+(d.completo?'':' ⚠');
+    /* Codex #1328 (escala 5x2): a hora em folga/feriado sai separada e o abono do expediente especial aparece — senão o dia some do extrato */
+    const sep=(d.folga_trabalhada||0)+(d.feriado_trabalhado||0);
+    const txt = (d.abono ? `<span class="azul">${d.abono}</span>` : hhmm(d.trabalhado)+(d.completo?'':' ⚠'))
+      + (sep?` · trabalhou ${hhmm(sep)} (separado)`:'') + (d.abono_min?` · <span class="azul">abono ${hhmm(d.abono_min)}</span>`:'');
     const ef = d.saldo_efetivo||0;
-    const saldo = d.abono ? '' : `<span class="s ${ef>=0?'pos':'neg'}">${hhmm(ef)}</span>`;
+    const saldo = (d.abono && !d.falta) ? '' : `<span class="s ${ef>=0?'pos':'neg'}">${hhmm(ef)}</span>`;
     const H=d.horarios||{};
     const alm=(H.saida_almoco||H.retorno_almoco)?`${H.saida_almoco||'—'}–${H.retorno_almoco||'—'}`:'';
     const hr=[H.entrada?`Entrada ${H.entrada}`:'', alm?`Almoço ${alm}`:'', H.saida?`Saída ${H.saida}`:''].filter(Boolean).join(' · ');
@@ -547,10 +550,12 @@ function imprimirMeuMes(){
   const linhas=j.detalhe.map(d=>{ const h=d.horarios||{}; const ef=d.saldo_efetivo||0;
     return {dia:diasC[d.dow],data:brd(d.data),e:h.entrada||'—',sa:h.saida_almoco||'—',ra:h.retorno_almoco||'—',s:h.saida||'—',
       trab:(d.vazio&&!d.abono)?'—':hhmm(d.trabalhado),prev:hhmm(d.esperado),
-      saldo:d.vazio?'—':hhmm(ef),saldoCls:d.vazio?'':(ef>=0?'pos':'neg'),obs:d.abono||''};
+      saldo:d.vazio?'—':hhmm(ef),saldoCls:d.vazio?'':(ef>=0?'pos':'neg'),
+      obs:[d.abono||'', (d.folga_trabalhada||d.feriado_trabalhado)?'trabalhou '+hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))+' (separado)':'', d.abono_min?'abono '+hhmm(d.abono_min):''].filter(Boolean).join(' · ')};
   });
   espelhoPDF({nome:(sess&&sess.nome)||'—',matricula:'',cargo:(sess&&sess.cargo)||'',setor:(sess&&sess.setor)||'',
-    periodo:$('mesLabel').textContent,escala:'—',linhas,tT,tP,tE,tD,saldoFinal:tE+tD});
+    periodo:$('mesLabel').textContent,escala:'—',linhas,tT,tP,tE,tD,saldoFinal:tE+tD,
+    tAb:j.abonos||0, tFT:(j.folga_trabalhada||0)+(j.feriado_trabalhado||0), nFal:j.faltas_dias||0});   /* Codex #1328: os totais da escala 5x2 */
 }
 function espelhoPDF(o){
   const rows=o.linhas.map(l=>`<tr><td class=l>${l.dia}</td><td>${l.data}</td><td>${l.e}</td><td>${l.sa}</td><td>${l.ra}</td><td>${l.s}</td><td>${l.trab}</td><td>${l.prev}</td><td class="${l.saldoCls}">${l.saldo}</td><td class=l>${l.obs}</td></tr>`).join('');
@@ -567,7 +572,7 @@ th{background:#eee}td.l,th.l{text-align:left}.neg{color:#c00}.pos{color:#080}
 <div class="meta"><div><b>${o.nome}</b>${o.matricula?' · Matrícula '+o.matricula:''}<br>${[o.cargo,o.setor].filter(Boolean).join(' · ')}</div>
 <div style="text-align:right">Período: ${o.periodo}<br>Escala: ${o.escala}</div></div>
 <table><thead><tr><th class=l>Dia</th><th>Data</th><th>Entrada</th><th>S.Almoço</th><th>Retorno</th><th>Saída</th><th>Trab.</th><th>Prev.</th><th>Saldo</th><th class=l>Obs.</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span></div>
+<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span>${o.tAb?`<span>Abonos: <b>${hhmm(o.tAb)}</b></span>`:''}${o.tFT?`<span>Trab. em folga/feriado: <b>${hhmm(o.tFT)}</b></span>`:''}${o.nFal?`<span>Faltas: <b class=neg>${o.nFal} dia(s)</b></span>`:''}</div>
 <div class="sig"><div>Assinatura do funcionário</div><div>Assinatura do gestor</div></div>
 </body></html>`;
   const w=window.open('','_blank'); if(!w){ alert('Permita pop-ups para gerar o PDF.'); return; }
