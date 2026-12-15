@@ -14,9 +14,14 @@
      B  as rotas (lib/checkout/rotas-galpao-medidas): sem sessão 401; qualquer pessoa logada lê e salva (quem mede é a equipe);
         a tela sai inteira (sem marcador sobrando, com o mapa da planta e as peças); o menu do WMS tem a tela
      C  a ligação: a tela entra na conta da versão do WMS e na lista das telas que abrem com a tela de entrar
-     D  (Codex #1330) a tela rodando (o JS que o navegador roda, num DOM falso): tocar de novo no prédio aberto NÃO apaga o que foi
-        digitado; com o OK andando, a ficha fica parada (campos e botões) e o toque em outro prédio não troca; não salvou, tudo
-        volta com o que foi digitado; salvou, a ficha volta com o que o servidor gravou */
+     D  a tela rodando, no celular (o JS que o navegador roda, num DOM falso): abre na PLANTA; o toque no prédio desenha o
+        porta-palete de frente com as medidas NUMERADAS na ordem em que se mede (o dono, 15/12: "Você devia deixar numerado esse
+        porta-pallet … ele clica em cima e aí só coloca a medida e bate OK"), o campo do 1º que falta aberto embaixo dele; o OK salva
+        só ela e abre a próxima; o "pular"; o "Copiar de" com a confirmação. (Codex #1330) tocar de novo no prédio ou no número
+        aberto NÃO apaga o digitado; trocar de número com o digitado pergunta; com o OK andando, a ficha fica parada e o toque em
+        outro prédio não troca; não salvou, volta com o digitado
+     E  (15/12) o sentido de cada rua, lido do desenho da planta, nas fileiras ("na nossa planta a rua é da direita para a
+        esquerda … você tinha que fazer esse mesmo fluxo"); sem o sentido, o mapa de sempre */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -216,7 +221,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     const els = {};
     const attrs = (t) => { const a = {}; t.replace(/([\w-]+)(?:="([^"]*)")?/g, (x, k, v) => { a[k] = v === undefined ? true : v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); return x; }); return a; };
     const elemento = (id, tag, a) => {
-      const e = { id, tag: tag || 'div', textContent: '', className: (a && a.class) || '', hidden: false, value: a && a.value != null ? a.value : '', disabled: !!(a && a.disabled), rolou: 0, sets: 0, filhos: [],
+      const e = { attrs: a || {}, id, tag: tag || 'div', textContent: '', className: (a && a.class) || '', hidden: false, value: a && a.value != null ? a.value : '', disabled: !!(a && a.disabled), rolou: 0, sets: 0, filhos: [],
         dataset: {}, style: { setProperty() {} }, clientWidth: 0, classes: new Set(),
         classList: { toggle(c, sim) { if (sim) e.classes.add(c); else e.classes.delete(c); } },
         addEventListener() {}, setAttribute() {}, focus() {}, scrollIntoView() { e.rolou++; }, getBoundingClientRect() { return { left: 0 }; },
@@ -246,7 +251,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       document: { getElementById: (id) => els[id] || (els[id] = elemento(id)), addEventListener() {} },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       location: { reload() {} }, confirm: () => true,
-      innerWidth: 1366, innerHeight: 800, addEventListener() {},
+      innerWidth: 360, innerHeight: 780, addEventListener() {},   /* (o celular: é nele que a equipe mede — 15/12) */
       fetch: (url, op) => new Promise((resolve, reject) => { pedidos.push({ url, corpo: op && op.body ? JSON.parse(op.body) : null, resolve, reject }); }),
     };
     caixa.window = caixa;
@@ -258,31 +263,86 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     assert.deepStrictEqual(pedidos.map((x) => x.url), [marca.PREFIXO + '/galpao-medidas-ler'], 'a tela pede a planta e as medidas');
     responder(0, 200, Object.assign({ ruas: P.ruas() }, GM.todas()));
     await folga();
-    const ficha = els.ficha, campo = (c, n) => ficha.querySelectorAll('input[data-campo]').find((x) => x.dataset.campo === c && (n == null ? !x.dataset.nivel : x.dataset.nivel === String(n)));
+    const ficha = els.ficha;
+    assert.deepStrictEqual([vm.runInContext('modoMapa', caixa), els.plantaCaixa.hidden, els.ruas.hidden], ['planta', false, true], 'a tela abre na PLANTA, no celular também (o dono, 15/12: "Começando já na planta")');
+    const nums = () => ficha.filhos.filter((f) => f.dataset.ponto != null).sort((x, y) => Number(x.dataset.ponto) - Number(y.dataset.ponto));   /* (pelo número — no desenho vêm de cima pra baixo) */
+    const html = () => ficha.innerHTML;
     vm.runInContext("abrir('A-08')", caixa);
-    assert.ok(/<h2>A-08<\/h2>/.test(ficha.innerHTML) && campo('folga'), 'o toque abre a ficha do prédio');
+    /* o PRÉDIO DE FRENTE com as medidas NUMERADAS, na ordem em que se mede: o vão, a coluna, as longarinas de baixo pra cima, a folga */
+    assert.ok(/<h2>A-08<\/h2>/.test(html()) && html().includes('<div class="pd palete">') && html().includes('ferro do telhado') && html().includes('<div class="pd-chao">chão</div>'), 'o desenho do porta-palete');
+    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label']), ['1. Vão livre: 228 cm', '2. Largura da coluna: 8 cm',
+      '3. Nível 02: do chão até o TOPO da longarina: falta medir', '4. Nível 02: a altura da própria longarina: falta medir',
+      '5. Nível 03: do chão até o TOPO da longarina: falta medir', '6. Nível 03: a altura da própria longarina: falta medir',
+      '7. Nível 04: do chão até o TOPO da longarina: falta medir', '8. Nível 04: a altura da própria longarina: falta medir',
+      '9. Nível 05: do chão até o TOPO da longarina: falta medir', '10. Nível 05: a altura da própria longarina: falta medir',
+      '11. Folga do nível 05 até o ferro: falta medir'], 'cada medida um número, o que falta em amarelo (o A-08: 5 níveis)');
+    assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, true, true, true, true, true, true, true, true]);
+    /* abre já no 1º que falta, com o campo logo embaixo da longarina dele (entre a longarina do 02 e o nível 01) */
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '2', '']);
+    assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="2"') && html().indexOf('id="ed"') < html().indexOf('<b class="pd-n">01</b>'), 'o campo embaixo do número tocado');
+    assert.ok(html().includes('Trena no chão, até a parte de CIMA da longarina onde o nível 02 apoia.'), 'o que medir, escrito');
     const desenhos = ficha.sets;
-    campo('folga').value = '205'; campo('altura', 2).value = '81';
-    /* tocar de novo no prédio aberto: a ficha fica como está — nada digitado se perde */
-    vm.runInContext("abrir('A-08')", caixa);
-    assert.deepStrictEqual([ficha.sets, campo('folga').value, campo('altura', 2).value], [desenhos, '205', '81'], 'o 2º toque no mesmo prédio não refaz a ficha (o digitado fica)');
-    /* o OK andando: a ficha PARADA (campos, OK, Desfazer, Copiar) e o toque em outro prédio não troca */
+    els.edValor.value = '81';
+    /* (Codex #1330) tocar de novo no prédio aberto — ou no número aberto: a ficha fica como está (o digitado não se perde) */
+    vm.runInContext("abrir('A-08')", caixa); vm.runInContext('abrirPonto(2)', caixa);
+    assert.deepStrictEqual([ficha.sets, els.edValor.value], [desenhos, '81'], 'o 2º toque no mesmo prédio ou no mesmo número não refaz a ficha');
+    /* outro número com o digitado sem OK: pergunta — e o "não" fica onde estava */
+    caixa.confirm = () => false;
+    vm.runInContext('abrirPonto(10)', caixa);
+    assert.deepStrictEqual([ficha.sets, els.edValor.value, els.edValor.dataset.campo], [desenhos, '81', 'altura'], 'trocar de número com medida digitada pergunta (o "não" fica)');
+    caixa.confirm = () => true;
+    /* o OK: manda SÓ a medida aberta; com ele andando a ficha fica PARADA e o toque em outro prédio (ou número) não troca */
     vm.runInContext('salvar()', caixa); await folga();
     assert.strictEqual(pedidos.length, 2, 'o OK manda');
-    assert.deepStrictEqual(pedidos[1].corpo, { codigo: 'A-08', mudancas: [{ campo: 'folga', valor: '205' }, { campo: 'altura', valor: '81', nivel: 2 }] }, 'manda só o que mudou (a folga em cima, como na ficha)');
+    assert.deepStrictEqual(pedidos[1].corpo, { codigo: 'A-08', mudancas: [{ campo: 'altura', valor: '81', nivel: 2 }] }, 'só a medida aberta');
     const travados = () => ficha.querySelectorAll('input,button,select').map((x) => x.disabled);
-    assert.ok(travados().length > 10 && travados().every((d) => d === true), 'com o OK andando, nada se mexe na ficha: ' + JSON.stringify(travados()));
-    vm.runInContext("abrir('A-10')", caixa);
-    assert.deepStrictEqual([vm.runInContext('sel', caixa), ficha.sets], ['A-08', desenhos], 'com o OK andando, o toque em outro prédio não troca a ficha');
-    /* não salvou: tudo volta, com o que foi digitado */
+    assert.ok(travados().length > 10 && travados().every((d) => d === true), 'com o OK andando, nada se mexe na ficha (o campo, o OK e os números): ' + JSON.stringify(travados()));
+    vm.runInContext("abrir('A-10')", caixa); vm.runInContext('abrirPonto(9)', caixa);
+    assert.deepStrictEqual([vm.runInContext('sel', caixa), ficha.sets, els.edValor.dataset.campo], ['A-08', desenhos, 'altura'], 'com o OK andando, não troca de prédio nem de número');
+    /* não salvou: tudo volta, com o digitado */
     responder(1, 500, { ok: false, erro: 'disco cheio' }); await folga();
-    assert.deepStrictEqual([travados().every((d) => d === false), campo('folga').value, els.fMsg.textContent, ficha.sets], [true, '205', 'Não salvou: disco cheio', desenhos], 'não salvou: os campos voltam, com o digitado');
-    /* salvou: a ficha volta com o que o servidor gravou (de verdade, pela peça de produção) */
+    assert.deepStrictEqual([travados().every((d) => d === false), els.edValor.value, els.fMsg.textContent, ficha.sets], [true, '81', 'Não salvou: disco cheio', desenhos], 'não salvou: volta, com o digitado');
+    /* salvou: a ficha com o gravado (pela peça de produção) e o campo já no PRÓXIMO que falta — a altura da longarina do 02 */
     vm.runInContext('salvar()', caixa); await folga();
     responder(2, 200, GM.salvar(pedidos[2].corpo, 'lucas', T + 200)); await folga();
-    assert.deepStrictEqual([ficha.sets, campo('folga').value, campo('folga').dataset.antes, campo('altura', 2).value, (/id="fMsg">([^<]*)</.exec(ficha.innerHTML) || [])[1], travados().every((d) => d === false)],   /* (a ficha refeita traz a mensagem no HTML dela) */
-      [desenhos + 1, '205', '205', '81', '✓ 2 medidas salvas', true], 'salvou: a ficha com o gravado, livre de novo');
-    assert.strictEqual(GM.todas().medidas['A-08'].folga, 205, 'gravado no arquivo');
+    assert.deepStrictEqual([ficha.sets, els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1], travados().every((d) => d === false)],
+      [desenhos + 1, 'perfil', '2', '', '✓ salvo — agora o 4', true], 'salvou: o próximo que falta, aberto');
+    assert.strictEqual(nums()[2].attrs['aria-label'], '3. Nível 02: do chão até o TOPO da longarina: 81 cm', 'o número com o valor');
+    els.edValor.value = '11';
+    vm.runInContext('salvar()', caixa); await folga();
+    responder(3, 200, GM.salvar(pedidos[3].corpo, 'lucas', T + 201)); await folga();
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel], ['altura', '3'], 'e segue subindo: a longarina do 03');
+    /* o "pular ▸": a próxima que falta, sem salvar nada */
+    vm.runInContext('pular()', caixa);
+    assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, pedidos.length], ['perfil', '3', 4]);
+    /* 📋 copiar de outro prédio igual: as medidas dele, com a confirmação, de uma vez */
+    vm.runInContext("abrir('A-10')", caixa);
+    assert.ok(/<option value="A-08">A-08<\/option>/.test(html()), 'o A-08 (5 níveis, com medida) aparece pra copiar no A-10');
+    vm.runInContext("copiar('A-08')", caixa); await folga();
+    assert.deepStrictEqual(pedidos[4].corpo, { codigo: 'A-10', mudancas: [{ campo: 'altura', valor: '81', nivel: 2 }, { campo: 'perfil', valor: '11', nivel: 2 }] }, 'copia o que o A-08 tem de diferente');
+    responder(4, 200, GM.salvar(pedidos[4].corpo, 'lucas', T + 202)); await folga();
+    assert.deepStrictEqual([GM.todas().medidas['A-10'].niveis_med.find((n) => n.nivel === 2).altura, els.edValor.dataset.campo, els.edValor.dataset.nivel], [81, 'altura', '3'], 'copiado e gravado; o campo no 1º que falta');
+    /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
+    vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
+    const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];
+    assert.ok(ra.indexOf('data-grupo="A:par"') < ra.indexOf('data-grupo="A:impar"') && /class="cels inv"/.test(ra) && ra.includes('<span>◀ ENTRADA</span>'), 'a rua A: o par em cima, da direita pra esquerda, a entrada à direita');
+  }
+
+  /* ═══ E — o sentido de cada rua, lido do desenho da planta (15/12) ═══ */
+  {
+    const PL = require('../lib/checkout/painel/relatorio-planta-galpao'), MG = require('../lib/checkout/painel/mapa-galpao');
+    const geo = PL.geometria(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), sen = PL.sentidos(geo);
+    assert.deepStrictEqual(sen, { A: { inverte: true, parEmCima: true }, B: { inverte: true, parEmCima: true }, C: { inverte: true, parEmCima: true }, D: { inverte: true, parEmCima: true },
+      G: { inverte: false, parEmCima: false }, H: { inverte: false, parEmCima: false }, L: { inverte: true, parEmCima: false }, M: { inverte: true, parEmCima: true }, N: { inverte: true, parEmCima: true } },
+      'A a D e L a N correm da direita pra esquerda (o 01 do lado da entrada); G e H da esquerda pra direita; a J, a E e a K (em pé no desenho) e a F (um prédio) ficam como sempre');
+    const ruas = P.ruas();
+    assert.strictEqual(MG.html(ruas, ['A-02']), MG.html(ruas, ['A-02'], {}), 'sem os sentidos: o mapa de sempre (os 🏷️ Endereços e os 📊 Relatórios não mudam)');
+    const com = MG.html(ruas, [], sen), sem = MG.html(ruas, []);
+    const rua = (h, r) => new RegExp('<section class="rua" data-rua="' + r + '">[\\s\\S]*?</section>').exec(h)[0];
+    assert.strictEqual(rua(com, 'J'), rua(sem, 'J'), 'a J (em pé): igual');
+    assert.ok(!/cels inv/.test(rua(com, 'G')) && rua(com, 'G').indexOf(':impar"') < rua(com, 'G').indexOf(':par"'), 'a G: como sempre');
+    assert.ok(/cels inv/.test(rua(com, 'L')) && rua(com, 'L').includes('◀ ENTRADA'), 'a L: da direita pra esquerda');
+    assert.deepStrictEqual(PL.sentidos(null), {});
   }
 
   /* ═══ C — a ligação ═══ */

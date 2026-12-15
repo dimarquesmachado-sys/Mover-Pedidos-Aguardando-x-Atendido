@@ -232,8 +232,8 @@
   {
    "nome": "m10 pares em cima",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "        lado(r, 'impar', sel) +\n",
-   "para": "        lado(r, 'par', sel) +\n"
+   "de": "ordem = s.parEmCima ? ['par', 'impar'] : ['impar', 'par'];",
+   "para": "ordem = ['par', 'impar'];"
   },
   {
    "nome": "m11 sem escapar",

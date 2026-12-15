@@ -1,6 +1,6 @@
 {
  "origem": "📏 Medidas do galpão (15/12): o dono, \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario clica em algum no mapa … onde ele preenche as medidas q precisa … em centímetros\"; e \"As medidas da longarina nao estao corretas, deixa as alturas das longarinas pra eles preencherem d novo\"",
- "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio",
+ "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras",
  "testes": [
   "scripts/teste-galpao-medidas.js",
   "scripts/teste-galpao-wms-desligado.js"
@@ -93,8 +93,50 @@
   {
    "nome": "m15 não salvou e a ficha fica parada",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg(",
-   "para": "  } catch (e) { ocupado = false; desenharFichaMsg("
+   "de": "  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg('Não salvou: '",
+   "para": "  } catch (e) { ocupado = false; desenharFichaMsg('Não salvou: '"
+  },
+  {
+   "nome": "m16 o toque no número aberto refaz a ficha",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;",
+   "para": "  const x = pontos(med[sel])[i];\n  if (!x) return;"
+  },
+  {
+   "nome": "m17 trocar de número perde o digitado sem perguntar",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;\n  if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;",
+   "para": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;"
+  },
+  {
+   "nome": "m18 depois do OK o campo não vai pra próxima",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    aberto = prox ? { campo: prox.campo, nivel: prox.nivel || null } : null;\n    ocupado = false; desenharMapa();\n    desenharFicha(prox ?",
+   "para": "    ocupado = false; desenharMapa();\n    desenharFicha(prox ?"
+  },
+  {
+   "nome": "m19 a tela abre nas fileiras no celular",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "let modoMapa = 'planta',",
+   "para": "let modoMapa = window.innerWidth <= 600 ? 'ruas' : 'planta',"
+  },
+  {
+   "nome": "m20 as fileiras ignoram o sentido da planta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      var s = (sentidos && sentidos[r.rua]) || {},",
+   "para": "      var s = {},"
+  },
+  {
+   "nome": "m21 o sentido lido ao contrário",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      r[rua] = { inverte: dx < 0,",
+   "para": "      r[rua] = { inverte: dx > 0,"
+  },
+  {
+   "nome": "m22 a tela não passa o sentido pras fileiras",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "M.html(ruas, sel ? [sel] : [], SENTIDOS);",
+   "para": "M.html(ruas, sel ? [sel] : []);"
   }
  ]
 }
