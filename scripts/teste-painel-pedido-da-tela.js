@@ -33,7 +33,7 @@ function montar(o) {
     toast: (m) => ev.toasts.push(m), confirm: () => true, opAtual: () => o.op || 'ana',
     api: async (u) => { const id = u.split('/').pop(); if (o.esperaPedido && o.esperaPedido[id]) await espera('ped-' + id); return { bling_id: id, numero: 'N' + id, nf: null, marketplace: 'ml', itens: [] }; },
     postJson: async (u, b) => { ev.posts.push([u, JSON.parse(JSON.stringify(b))]); if (u.endsWith('/conferido')) return ('conferido' in o) ? o.conferido : { ok: true }; return o.reservar ? o.reservar(b) : { ok: true }; },
-    fetch: async (u) => { const id = u.split('/').pop(); if (o.esperaEtiqueta && o.esperaEtiqueta[id]) await espera('etq-' + id); return { ok: true, text: async () => '^XA ZPL-' + id + ' ^XZ' }; },
+    fetch: async (u) => { const id = u.split('/').pop(); if (o.esperaEtiqueta && o.esperaEtiqueta[id]) await espera('etq-' + id); if (o.esperarEtq) { const k = 'etq' + (o._n = (o._n || 0) + 1); if (o.esperarEtq.includes(k)) await espera(k); } return { ok: true, text: async () => '^XA ZPL-' + id + ' ^XZ' }; },
     ehZPL: (z) => /\^XA/.test(String(z || '')), etiquetaJaTemDanfe: () => false,
     imprimirZPL: async (z) => { if (o.esperaImpressao) await espera('imp'); ev.impressos.push(z); },
     imprimirPdfNaZebra: async () => {}, imprimirSimplificadoZebra: async () => {}, urlEtiquetaPdf: (id) => id,
@@ -69,6 +69,29 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     T.ctx.zplAtual = '^XA ZPL-99 ^XZ'; T.run("zplDoId = '99'");
     await T.ctx.imprimirEtiquetaZebra('22');
     assert.strictEqual(T.ev.impressos[1], '^XA ZPL-22 ^XZ', 'A014: a etiqueta guardada de outro pedido não vai pra impressora');
+  }
+  /* Codex #1331: dois toques no MESMO pedido com a etiqueta carregando — a etiqueta da 1ª (velha) chega ANTES da da 2ª: a velha não
+     solta a reserva que a 2ª ainda usa */
+  {
+    const T = montar({ esperarEtq: ['etq1', 'etq2'] });
+    const a = T.ctx.selecionar('11'); await folga(); await folga();
+    const b = T.ctx.selecionar('11'); await folga(); await folga();
+    T.esperas.etq1(); await a;   /* a velha termina com a nova ainda esperando a etiqueta */
+    assert.strictEqual(T.ev.posts.filter(([u]) => u === PREF + '/liberar').length, 0, 'Codex #1331: a abertura velha do mesmo pedido não solta a reserva da nova');
+    T.esperas.etq2(); await b;
+    assert.deepStrictEqual([T.ctx.pedidoAtual.bling_id, T.ev.posts.filter(([u]) => u === PREF + '/liberar').length], ['11', 0], '…e a nova abre, reservada');
+  }
+  /* a mais nova falha DEPOIS de a velha terminar: ela solta a reserva que ficou (ninguém mais precisa) */
+  {
+    const T = montar({ esperarEtq: ['etq1'] });
+    let nApi = 0; const apiOrig = T.ctx.api; let soltaPed;
+    T.ctx.api = async (u) => { nApi++; if (nApi === 2) { await new Promise((r) => { soltaPed = r; }); return { erro: 'sumiu' }; } return apiOrig(u); };
+    const a = T.ctx.selecionar('11'); await folga(); await folga();
+    const b = T.ctx.selecionar('11'); await folga();
+    T.esperas.etq1(); await a;
+    assert.strictEqual(T.ev.posts.filter(([u]) => u === PREF + '/liberar').length, 0, 'a velha não solta (a nova ainda está abrindo)');
+    soltaPed(); await b;
+    assert.ok(T.ctx.pedidoAtual === null && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'a abertura mais nova que não abriu solta a reserva');
   }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {

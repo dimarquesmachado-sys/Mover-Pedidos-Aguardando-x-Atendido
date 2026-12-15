@@ -69,7 +69,7 @@
   {
    "nome": "k11 — a abertura descartada não solta a reserva que fez",
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
-   "de": "const largar = ()=>{ if(!pedidoNaTela(id)) liberarReserva(id); };",
+   "de": "const largar = ()=>{ if(!pedidoNaTela(id) && _abrindo!==String(id)) liberarReserva(id); };",
    "para": "const largar = ()=>{};"
   },
   {
@@ -77,6 +77,18 @@
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "postJson('{{PREFIXO}}/liberar', {id, user:opAtual()})",
    "para": "postJson('{{PREFIXO}}/liberar', {id})"
+  },
+  {
+   "nome": "k13 — a abertura velha solta a reserva que a nova do mesmo pedido usa (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "const largar = ()=>{ if(!pedidoNaTela(id) && _abrindo!==String(id)) liberarReserva(id); };",
+   "para": "const largar = ()=>{ if(!pedidoNaTela(id)) liberarReserva(id); };"
+  },
+  {
+   "nome": "k14 — a abertura mais nova que falha deixa a reserva presa",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(!velha()){ _abrindo = null; if(!pedidoNaTela(id)) liberarReserva(id); } };",
+   "para": "if(!velha()){ _abrindo = null; } };"
   }
  ]
 }
