@@ -19,6 +19,11 @@ process.env.PONTO_SUPABASE_SERVICE_KEY = 'k';
 const E = require('../ponto/ponto-escala-5x2');
 const esc = E.criar({});   /* sem arquivo: o padrão do documento */
 const P = (n, d) => esc.programa(n, d);
+/* 15/12/2026 (complemento do dono): o almoço é a DURAÇÃO do dia — 96 min nos dias regulares, 60 nos especiais de 24/12, 31/12 e 10/02 */
+assert.strictEqual(P('Lucas', '2026-12-16').intervalo_min, 96, 'dia regular: 96 min de intervalo');
+for (const [n, d] of [['Adriano', '2026-12-24'], ['Ygor', '2026-12-24'], ['Lucas', '2026-12-31'], ['Adriano', '2026-12-31'], ['Ygor', '2026-12-31'], ['Lucas', '2027-02-10'], ['Ygor', '2027-02-10']])
+  assert.strictEqual(P(n, d).intervalo_min, 60, 'especial ' + d + ' ' + n + ': 60 min de intervalo');
+assert.strictEqual(P('Adriano', '2026-12-16').intervalo_min, 0, 'folga: sem intervalo');
 const tipo = (n, d) => { const p = P(n, d); return p ? p.tipo : null; };
 
 /* ═══ o programa de cada dia ═══ */
@@ -203,6 +208,10 @@ require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'no
     if (tab === 'batidas' || tab === 'lancamentos') rows = rows.map((r) => Object.assign({}, r, { funcionarios: db.funcionarios.find((f) => f.id === r.funcionario_id) }));
     return resp(200, rows);
   }
+  if (opts.method === 'PATCH') {   /* 15/12/2026: o PATCH atualiza de verdade (a recusa do almoço curto empurra o retorno) */
+    const rows = filtrar(db[tab] || [], qs); const body = JSON.parse(opts.body || '{}');
+    rows.forEach((r) => Object.assign(r, body)); return resp(200, rows);
+  }
   return resp(200, []);
 } };
 const ponto = require('../ponto/index.js');
@@ -286,6 +295,22 @@ async function post(p, body) {
   assert.ok((await get('/ponto/admin/programacao?inicio=2027-01-05&fim=2027-01-05')).j.dias[0].por.Lucas.tipo !== 'folga', 'e nada foi gravado');
   const P120 = await post('/ponto/admin/programacao', { acao: 'excecao', inicio: '2027-05-01', fim: '2027-08-28', quem: 'Lucas', tipo: 'folga' });
   assert.strictEqual(P120.s, 200, '120 dias cabem');
+  /* 15/12/2026 (complemento do dono): o funcionário vê o retorno previsto pela duração do intervalo DO DIA (saiu 12:30 → volta 14:06) */
+  assert.strictEqual((await post('/ponto/minhas-batidas', { token: tokenDe(2), data: '2027-01-05' })).j.almoco_minimo, 96, 'dia regular da 5x2: 96 min');
+  assert.strictEqual((await post('/ponto/minhas-batidas', { token: tokenDe(1), data: '2026-12-24' })).j.almoco_minimo, 60, 'especial de 24/12: 60 min');
+  assert.strictEqual((await post('/ponto/minhas-batidas', { token: tokenDe(4), data: '2027-01-05' })).j.almoco_minimo, 60, 'fora da escala: o mínimo da configuração');
+  /* recusado o almoço curto: o retorno vai pra saída + o intervalo do dia (96 na 5x2), não 1h */
+  bat(2, '2027-01-05', '08:00', '12:30', '13:20', '18:00');
+  db.aprovacoes.push({ id: 'ap1', funcionario_id: 2, data: '2027-01-05', status: 'pendente' });
+  const Rj = await post('/ponto/admin/aprovacoes/ap1', { status: 'rejeitado' });
+  assert.strictEqual(Rj.s, 200, 'recusa ' + JSON.stringify(Rj.j));
+  const ret = db.batidas.find((x) => x.funcionario_id === 2 && x.data === '2027-01-05' && x.tipo === 'retorno_almoco');
+  assert.strictEqual(new Date(ret.momento).toISOString(), new Date('2027-01-05T14:06:00-03:00').toISOString(), 'saiu 12:30 → o retorno vai pra 14:06');
+  /* o almoço curto no relatório é pela duração do dia: 60 min num dia regular da 5x2 é curto */
+  bat(3, '2027-01-07', '08:00', '12:00', '13:00', '18:24');
+  const Rj1 = (await get('/ponto/admin/relatorio?ano=2027&mes=1')).j.relatorio.find((x) => x.funcionario_id === 3);
+  assert.strictEqual(Rj1.almocos_curtos, 1, 'almoço de 60 min num dia regular da 5x2 (96) conta como curto');
+  db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 3 && x.data === '2027-01-07'));
   /* Codex #1328: quem está na escala entra no relatório mesmo sem nenhuma batida no mês (as faltas dele aparecem) */
   const R2 = (await get('/ponto/admin/relatorio?ano=2026&mes=12')).j.relatorio;
   assert.ok(R2.some((x) => x.funcionario_id === 3), 'o Ygor, sem batida em dezembro, está no relatório');

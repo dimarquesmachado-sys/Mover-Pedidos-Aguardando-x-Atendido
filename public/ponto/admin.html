@@ -533,7 +533,7 @@ function apTag(d){
   let t='';
   if(d.aprovacao==='pendente')       t+=` · <span class="tagw">⏳ em aprovação</span>`;
   else if(d.aprovacao==='aprovado')  t+=` · <span class="pos">✓ almoço aprovado</span>`;
-  else if(d.aprovacao==='rejeitado') t+=` · <span class="neg">✱ almoço ajustado p/ 1h</span>`;
+  else if(d.aprovacao==='rejeitado') t+=` · <span class="neg">✱ almoço ajustado p/ o mínimo</span>`;
   if(d.solicitacao) t+=` · <span class="solTag">✎ ajuste solicitado</span>`;
   return t;
 }
@@ -773,7 +773,7 @@ function imprimirBatidas(){
     let obs=d.abono||'';
     /* 15/12/2026 (o documento: "o espelho deverá demonstrar ... o expediente previsto, os abonos concedidos"): o dia da escala 5x2 */
     if(!obs && d.prog){ const ex=[]; if(d.prog.cor!=='branco' || d.falta) ex.push(d.falta?'Falta':(d.rotulo||d.prog.rotulo)); if(d.abono_min) ex.push('abono '+hhmm(d.abono_min)); if(d.folga_trabalhada||d.feriado_trabalhado) ex.push('trabalhou '+hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))+' (separado)'); obs=ex.join(' · '); }
-    if(!obs){ if(d.aprovacao==='rejeitado') obs='ajustado p/ 1h'; else if(d.solicitacao) obs='ajuste solicitado'; }
+    if(!obs){ if(d.aprovacao==='rejeitado') obs='almoço ajustado p/ o mínimo'; else if(d.solicitacao) obs='ajuste solicitado'; }
     const ef=d.saldo_efetivo||0;
     return {dia:dias[dow],data:br(d.data),e:h.entrada||'—',sa:h.saida_almoco||'—',ra:h.retorno_almoco||'—',s:h.saida||'—',
       trab:d.vazio&&!d.abono?'—':hhmm(d.trabalhado),prev:hhmm(d.esperado),

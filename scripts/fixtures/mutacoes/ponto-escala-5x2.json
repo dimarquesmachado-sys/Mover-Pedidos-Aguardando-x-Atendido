@@ -130,6 +130,36 @@
    "arquivo": "ponto/ponto-escala-5x2.js",
    "de": "  if (p.length) return p;\n",
    "para": "\n"
+  },
+  {
+   "nome": "p22 — dia regular perde os 96 min de intervalo",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : c.intervalo_min,",
+   "para": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : 60,"
+  },
+  {
+   "nome": "p23 — especial deixa de ter o intervalo próprio (60)",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "intervalo_min: e.almoco_ini ? minDe(e.almoco_fim) - minDe(e.almoco_ini) : 0,",
+   "para": "intervalo_min: c.intervalo_min,"
+  },
+  {
+   "nome": "p24 — a tela do funcionário volta ao mínimo fixo da configuração",
+   "arquivo": "ponto/index.js",
+   "de": "almoco_minimo:almocoMinDoDia(f.nome,data,cfg?cfg.almoco_minimo:60),",
+   "para": "almoco_minimo:cfg?cfg.almoco_minimo:60,"
+  },
+  {
+   "nome": "p25 — a recusa do almoço curto volta a empurrar só 1h",
+   "arquivo": "ponto/index.js",
+   "de": "const min=almocoMinDoDia(fAp, ap.data, cfg.almoco_minimo||60);",
+   "para": "const min=cfg.almoco_minimo||60;"
+  },
+  {
+   "nome": "p26 — o almoço curto do relatório volta ao mínimo fixo",
+   "arquivo": "ponto/index.js",
+   "de": "mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)",
+   "para": "mm.almoco<almocoMin"
   }
  ]
 }

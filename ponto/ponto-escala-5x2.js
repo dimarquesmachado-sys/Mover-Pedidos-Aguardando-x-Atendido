@@ -158,14 +158,18 @@ function criar(o) {
     const k = chaveNome(nome);
     if (!k || !(c.funcionarios || []).some((n) => chaveNome(n) === k)) return null;
     const dow = diaSemana(data);
+    /* intervalo_min (15/12/2026, o complemento do dono: "Nos dias regulares, considerar 96 minutos de intervalo. Nos expedientes
+       excepcionais ... considerar 60 minutos"): a DURAÇÃO do almoço do dia — o início é livre ("Não estabelecer horários fixos
+       obrigatórios de saída para almoço e retorno"); o horário do calendário é só referência do revezamento. */
     const monta = (tipo, extra) => Object.assign({ tipo, rotulo: ROTULO[tipo], cor: COR[tipo], esperado_min: NAO_TRABALHA.has(tipo) ? 0 : c.jornada_diaria_min, abono_min: 0,
+      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : c.intervalo_min,
       previsto: NAO_TRABALHA.has(tipo) ? null : { entrada: c.entrada, saida: c.saida, almoco_ini: null, almoco_fim: null }, obs: null }, extra || {});
     /* 1º a exceção do dia (a do funcionário vale mais que a de "todos") */
     const lista = (c.excecoes && c.excecoes[data]) || [];
     const e = lista.find((x) => x && chaveNome(x.quem) === k) || lista.find((x) => x && x.quem === 'todos');
     if (e) {
       /* quem_excecao: de quem é a exceção gravada ("todos" ou o nome) — é por ele que o painel a remove (Codex #1328) */
-      if (e.tipo === 'especial') return monta('especial', { esperado_min: e.trabalho_min, abono_min: e.abono_min, previsto: { entrada: e.entrada, saida: e.saida, almoco_ini: e.almoco_ini || null, almoco_fim: e.almoco_fim || null, sem_almoco: !e.almoco_ini }, obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
+      if (e.tipo === 'especial') return monta('especial', { esperado_min: e.trabalho_min, abono_min: e.abono_min, intervalo_min: e.almoco_ini ? minDe(e.almoco_fim) - minDe(e.almoco_ini) : 0, previsto: { entrada: e.entrada, saida: e.saida, almoco_ini: e.almoco_ini || null, almoco_fim: e.almoco_fim || null, sem_almoco: !e.almoco_ini }, obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
       if (e.tipo === 'feriado') return monta('feriado', { rotulo: 'Feriado' + (e.obs ? ' — ' + e.obs : ''), obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
       return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
     }

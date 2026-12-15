@@ -103,8 +103,12 @@ const ESCALA_5X2 = require('./ponto-escala-5x2');
 const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
 const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
 /* Codex #1328: no expediente especial SEM almoço o funcionário bate só entrada e saída — a 2ª batida é a saída, não a saída pro almoço */
+/* 15/12/2026 (complemento do dono): o almoço MÍNIMO do dia — na escala 5x2 é a duração do intervalo daquele dia (96 min; 60 nos
+   expedientes especiais com almoço); fora dela, o almoço mínimo da configuração, como sempre. É a duração que se controla — o
+   início é livre, e o retorno previsto é a saída pro almoço + esse intervalo (saiu 12:30 → volta 14:06). */
+function almocoMinDoDia(nome, data, padrao){ const pg=escala5x2.programa(nome,data); return (pg && pg.intervalo_min>0) ? pg.intervalo_min : padrao; }
 function ordemDoDia(nome, data){ const pg=escala5x2.programa(nome,data); return (pg && pg.tipo==='especial' && pg.previsto && pg.previsto.sem_almoco) ? ['entrada','saida'] : ORDEM; }
-function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null } : null; }
+function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, intervalo_min:p.intervalo_min||0, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null } : null; }
 function hhmmMin(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
 /* o "Pela escala" do tratamento: os dois turnos do dia programado (o almoço padrão começa 12h e dura o intervalo da escala) */
 function turnosDoProg(p, intervalo){
@@ -240,7 +244,7 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
         if(r.saldo_efetivo>0) extras+=r.saldo_efetivo; else if(r.saldo_efetivo<0) deficit+=r.saldo_efetivo;
         abonos+=r.abono_min; folgaTrab+=r.folga_trabalhada; feriadoTrab+=r.feriado_trabalhado;
         if(r.falta){ faltasDias++; faltasMin+=r.esperado; }
-        if(arr.length && !ESCALA_5X2.NAO_TRABALHA.has(prog.tipo) && mm.almoco>0 && mm.almoco<almocoMin) almocosCurtos++;
+        if(arr.length && !ESCALA_5X2.NAO_TRABALHA.has(prog.tipo) && mm.almoco>0 && mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)) almocosCurtos++;   /* 15/12/2026: o intervalo do dia na 5x2 */
       }
       const rot = r.credito_lancamento ? TIPO_LABEL[abono] : ((r.esperado===0 || r.falta) ? r.rotulo : null);
       detalhe.push({ data:dia, dow, vazio:r.vazio, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol, almoco:mm.almoco, completo:mm.completo, horarios:horariosP,
@@ -425,7 +429,7 @@ function routes(readBody){
         const sols=await sbGet(`solicitacoes_batida?funcionario_id=eq.${f.id}&data=eq.${data}&status=eq.pendente&select=tipo,momento,acao`);
         const ordem=ordemDoDia(f.nome,data);
         const proximo=ordem.find(t=>!bs.some(x=>x.tipo===t))||null;
-        json(res,200,{batidas:bs,ordem,proximo,rotulo:proximo?ROTULO[proximo]:null,almoco_minimo:cfg?cfg.almoco_minimo:60,aprovacao_status:ap[0]?ap[0].status:null,solicitacoes:sols,foto_requerida:proximo?precisaFoto(f.id,data,proximo):false,hoje:data}); return true;
+        json(res,200,{batidas:bs,ordem,proximo,rotulo:proximo?ROTULO[proximo]:null,almoco_minimo:almocoMinDoDia(f.nome,data,cfg?cfg.almoco_minimo:60),aprovacao_status:ap[0]?ap[0].status:null,solicitacoes:sols,foto_requerida:proximo?precisaFoto(f.id,data,proximo):false,hoje:data}); return true;
       }
 
       // Funcionário lança uma batida que esqueceu (sujeita a aprovação; ignora GPS/raio)
@@ -472,10 +476,11 @@ function routes(readBody){
         let justUsada=null;
         if(tipo==='retorno_almoco'){
           const sa=bs.find(x=>x.tipo==='saida_almoco');
+          const almMin=almocoMinDoDia(f.nome,data,cfg.almoco_minimo);   /* 15/12/2026: na escala 5x2, o intervalo do dia (96 / 60) */
           if(sa){
             const lunch=diffMin(sa.momento,agora);
-            if(lunch<cfg.almoco_minimo){
-              if(!justificativa){ json(res,422,{requer_justificativa:true,minutos:lunch,minimo:cfg.almoco_minimo,erro:`O almoço teria só ${lunch} min (mínimo ${cfg.almoco_minimo} min). Justifique para registrar.`}); return true; }
+            if(lunch<almMin){
+              if(!justificativa){ json(res,422,{requer_justificativa:true,minutos:lunch,minimo:almMin,erro:`O almoço teria só ${lunch} min (mínimo ${almMin} min). Justifique para registrar.`}); return true; }
               if(String(justificativa).trim().length<30){ json(res,400,{erro:'A justificativa precisa ter pelo menos 30 caracteres.'}); return true; }
               justUsada=String(justificativa).trim();
               await sbInsert('aprovacoes',{funcionario_id:f.id,data,minutos_almoco:lunch,justificativa:justUsada,status:'pendente'},'return=minimal');
@@ -714,9 +719,11 @@ function routes(readBody){
         if(!['aprovado','rejeitado'].includes(b.status)){ json(res,400,{erro:'Status inválido.'}); return true; }
         const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}`,{status:b.status,decidido_em:new Date().toISOString()});
         const ap=Array.isArray(upd)?upd[0]:upd;
-        // Rejeitado: o almoço passa a contar como o mínimo (1h) — empurra o retorno
+        // Rejeitado: o almoço passa a contar como o mínimo do dia (1h; na escala 5x2, o intervalo do dia) — empurra o retorno
         if(b.status==='rejeitado' && ap){
-          const cfg=await getConfig(); const min=cfg.almoco_minimo||60;
+          const cfg=await getConfig();
+          const fAp=((await sbGet(`funcionarios?id=eq.${enc(ap.funcionario_id)}&select=nome`))[0]||{}).nome||'';
+          const min=almocoMinDoDia(fAp, ap.data, cfg.almoco_minimo||60);   /* 15/12/2026: na escala 5x2, o intervalo do dia */
           const arr=await sbGet(`batidas?funcionario_id=eq.${ap.funcionario_id}&data=eq.${ap.data}&correcao_pendente=is.false&select=id,tipo,momento`);
           const sa=arr.find(x=>x.tipo==='saida_almoco'), ra=arr.find(x=>x.tipo==='retorno_almoco');
           if(sa && ra){
