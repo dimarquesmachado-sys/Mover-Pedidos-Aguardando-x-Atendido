@@ -74,8 +74,8 @@
   {
    "nome": "s1 lista sem os campos do card",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "          cliente: man[i].cliente || '', nf_emissao: man[i].nf_emissao || null, marketplace: man[i].marketplace || 'outro', numero_loja: man[i].numero_loja || null, visto_em: man[i].visto_em || null, nf_id: man[i].nf_id || null }))\n          .sort(",
-   "para": "          }))\n          .sort("
+   "de": "          cliente: man[i].cliente || '', nf_emissao: man[i].nf_emissao || null, marketplace: man[i].marketplace || 'outro', numero_loja: man[i].numero_loja || null, visto_em: man[i].visto_em || null, nf_id: man[i].nf_id || null }))\n          /* 15/12:",
+   "para": "          }))\n          /* 15/12:"
   },
   {
    "nome": "s2 lista sem ordem",
