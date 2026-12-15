@@ -68,8 +68,8 @@
   {
    "nome": "m11 sem o limite de 48 h",
    "arquivo": "lib/checkout/shopee-segura-bling.js",
-   "de": "> MAX_HORAS * 3600000) { mudou = true; if (await devolver",
-   "para": "> 9999 * 3600000) { mudou = true; if (await devolver"
+   "de": "> MAX_HORAS * 3600000) { tocados.add(id); if (await devolver",
+   "para": "> 9999 * 3600000) { tocados.add(id); if (await devolver"
   },
   {
    "nome": "m12 pergunta antes dos 12 min",
@@ -122,8 +122,38 @@
   {
    "nome": "m20 a execução substituída perde o que levou",
    "arquivo": "lib/checkout/shopee-segura-bling.js",
-   "de": "    } } finally { if (mudou) gravar(m); }\n    return r;\n  }\n\n  /* devolve",
-   "para": "    } } finally { }\n    if (mudou) gravar(m);\n    return r;\n  }\n\n  /* devolve"
+   "de": "    } } finally { _cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0; gravar(m, tocados); }",
+   "para": "    } } finally { _cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0; }\n    gravar(m, tocados);"
+  },
+  {
+   "nome": "m21 a volta não é conferida (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (depois !== SIT_ATENDIDO) { e.proxima = agora() + ESPERA_BLING_MS;",
+   "para": "    if (false) { e.proxima = agora() + ESPERA_BLING_MS;"
+  },
+  {
+   "nome": "m22 o parado ocupa o lote (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (e && e.desfeitos_dia === hoje() && e.desfeitos >= MAX_LEVAR_DIA) { r.parados++; continue; }\n      elegiveis.push(id);",
+   "para": "      elegiveis.push(id);"
+  },
+  {
+   "nome": "m23 o lote não gira (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "_cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0;",
+   "para": "_cursorLevar = 0;"
+  },
+  {
+   "nome": "m24 regrava a foto velha inteira (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    try { gravarAtomico(path.join(o.cacheDir, ARQUIVO), JSON.stringify(atual));",
+   "para": "    try { gravarAtomico(path.join(o.cacheDir, ARQUIVO), JSON.stringify(m));"
+  },
+  {
+   "nome": "m25 o Bling sem resposta na volta passa na frente",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (sit == null) { e.proxima = agora() + ESPERA_BLING_MS; return false; }",
+   "para": "    if (sit == null) { e.proxima = 0; return false; }"
   }
  ]
 }

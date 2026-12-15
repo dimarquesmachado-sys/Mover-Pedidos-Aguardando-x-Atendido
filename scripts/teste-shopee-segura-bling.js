@@ -95,13 +95,14 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     const t0 = m.st.t;
     const reg = (id, nl, extra) => Object.assign({ estado: 'aguardando', numero: 9000 + Number(id), numero_loja: nl, desde: new Date(t0 - 3600000).toISOString(), proxima: t0 - 1 }, extra || {});
     const L0 = { 1: reg(1, 'A'), 2: reg(2, 'B'), 3: reg(3, 'C'), 4: reg(4, 'D'), 5: reg(5, 'E'), 6: reg(6, 'F'), 7: reg(7, 'G'), 8: reg(8, 'H', { proxima: t0 + 60000 }),
-      9: reg(9, 'I', { desde: new Date(t0 - 49 * 3600000).toISOString() }), 10: reg(10, 'J'), 11: reg(11, 'K'), 12: reg(12, 'L') };
+      9: reg(9, 'I', { desde: new Date(t0 - 49 * 3600000).toISOString() }), 10: reg(10, 'J'), 11: reg(11, 'K'), 12: reg(12, 'L'), 13: reg(13, 'M'), 14: reg(14, 'N') };
     fs.writeFileSync(path.join(m.dir, SSB.ARQUIVO), JSON.stringify(L0));
     for (const id of Object.keys(L0)) fs.mkdirSync(path.join(m.dir, id));
-    Object.assign(m.sit, { 1: AGUARD, 2: AGUARD, 3: AGUARD, 4: AGUARD, 5: AGUARD, 6: AGUARD, 7: 12, 8: AGUARD, 9: AGUARD, 11: AGUARD, 12: ATEND });
+    Object.assign(m.sit, { 1: AGUARD, 2: AGUARD, 3: AGUARD, 4: AGUARD, 5: AGUARD, 6: AGUARD, 7: 12, 8: AGUARD, 9: AGUARD, 11: AGUARD, 12: ATEND, 13: AGUARD, 14: AGUARD });
+    m.st.naoAplica.add('13'); m.st.patch[14] = 'mudo-tudo';
     m.st.mudo.add('10');
     Object.assign(m.st.shopee, { A: erro(502, SEGURA), B: doc(ZPL), C: erro(500, '{"erro":"outro"}'), D: 'rede', E: erro(502, new Error('corpo cortado')), F: doc(new Error('corpo cortado')),
-      G: doc(ZPL), H: doc(ZPL), I: erro(502, SEGURA), J: doc(ZPL), K: erro(401, SEGURA), L: doc(ZPL) });
+      G: doc(ZPL), H: doc(ZPL), I: erro(502, SEGURA), J: doc(ZPL), K: erro(401, SEGURA), L: doc(ZPL), M: doc(ZPL), N: doc(ZPL) });
     const r = await silencio(() => m.peca.perguntar());
     const L = m.lista();
     assert.ok(L[1] && L[1].proxima === t0 + SHOPEE_SEGURA_MS && m.sit[1] === AGUARD && !m.chamadas.includes('GET 1'), 'ainda segura: pergunta de novo em 12 min, sem gastar Bling');
@@ -113,11 +114,15 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     assert.ok(!L[7] && m.sit[7] === 12 && !m.chamadas.includes('PATCH 7→' + ATEND) && !fs.existsSync(path.join(m.dir, '7')) && fs.existsSync(path.join(m.dir, '2')), 'saiu do AGUARDANDO por fora: para de acompanhar sem mexer (e a pasta vai embora; a do devolvido fica pro ciclo)');
     assert.ok(L[8] && !m.chamadas.includes('SHOPEE H'), 'antes dos 12 min não pergunta');
     assert.ok(!L[9] && m.sit[9] === ATEND && !m.chamadas.includes('SHOPEE I'), 'passou de 48 h: volta pro ATENDIDO');
-    assert.ok(L[10] && L[10].proxima === 0 && L[10].estado === 'aguardando', 'Bling sem resposta na hora de devolver: tenta no próximo ciclo');
+    assert.ok(L[10] && L[10].proxima === t0 + 2 * 60000 && L[10].estado === 'aguardando', 'Bling sem resposta na hora de devolver: tenta em 2 min');
     assert.ok(L[11] === undefined || r.perguntados <= 10, '(lote)');
     assert.ok(r.perguntados <= 10, 'no máximo 10 perguntas por ciclo: ' + r.perguntados);
     /* o 11 (chave recusada) ficou pro próximo lote ou foi devolvido: devolve — no ATENDIDO o checkout mostra "recusou a chave" */
     const r2 = await silencio(() => m.peca.perguntar());
+    { const L2 = m.lista();
+      assert.ok(L2[13] && L2[13].estado === 'aguardando' && m.sit[13] === AGUARD && m.chamadas.includes('PATCH 13→' + ATEND), 'o Bling aceitou a volta e não aplicou: segue acompanhando (Codex #1323) ' + JSON.stringify(L2[13]));
+      assert.ok(L2[14] && L2[14].estado === 'aguardando' && m.chamadas.includes('PATCH 14→' + ATEND), 'a volta sem conferência (releitura sem resposta): segue acompanhando');
+      assert.ok(!m.zerados.includes('sh:M') && !m.zerados.includes('sh:N'), 'e o freio só zera com a volta confirmada'); }
     assert.ok(!m.lista()[12] && m.sit[12] === ATEND && fs.existsSync(path.join(m.dir, '12')) && m.zerados.includes('sh:L') && !m.chamadas.includes('PATCH 12→' + ATEND), 'já estava no ATENDIDO: para de acompanhar, a pasta fica pro ciclo e o freio é zerado');
     assert.ok(!m.lista()[11] && m.sit[11] === ATEND, 'chave recusada (401): volta pro ATENDIDO, onde o motivo aparece ' + JSON.stringify(r2));
   }
@@ -130,6 +135,37 @@ const silencio = async (fn) => { const l = console.log; console.log = () => {}; 
     assert.ok(!m.chamadas.includes('SHOPEE Z'), 'aos 11 min não pergunta');
     m.st.t += 60000; await silencio(() => m.peca.perguntar());
     assert.ok(m.chamadas.includes('SHOPEE Z') && m.lista()[1].proxima === m.st.t + SHOPEE_SEGURA_MS, 'aos 12 min pergunta, e marca a próxima pra daqui a 12');
+  }
+
+  { /* Codex #1323 (P2): o lote do levar gira — 10 parados (teto do dia) e 10 recusados não prendem o 11º */
+    const sit = {}, man = {}, lista = {};
+    const hojeT = '2026-12-15';
+    for (let i = 1; i <= 10; i++) { sit[i] = ATEND; man[i] = ped(i, 'Q' + i); lista[i] = { estado: 'desfeito', desfeitos_dia: hojeT, desfeitos: 3, numero: i, numero_loja: 'Q' + i, desde: new Date().toISOString() }; }
+    for (let i = 11; i <= 20; i++) { sit[i] = ATEND; man[i] = ped(i, 'Q' + i); }
+    sit[21] = ATEND; man[21] = ped(21, 'Q21');
+    const patch = {}; for (let i = 11; i <= 20; i++) patch[i] = 'recusa';
+    const m = montar({ sit, patch });
+    fs.writeFileSync(path.join(m.dir, SSB.ARQUIVO), JSON.stringify(lista));
+    const atend = Object.keys(man).map(id => ({ id }));
+    const r1 = await silencio(() => m.peca.levar(man, atend));
+    assert.ok(r1.parados === 10 && !m.chamadas.some(c => /^GET ([1-9]|10)$/.test(c)), 'os parados saem do lote sem gastar Bling');
+    if (m.sit[21] !== AGUARD) await silencio(() => m.peca.levar(man, atend));
+    assert.strictEqual(m.sit[21], AGUARD, 'o 21º chega a vez em no máximo 2 ciclos, mesmo com 10 recusados na frente');
+  }
+
+  { /* Codex #1323 (P1): a execução antiga (esperando a Shopee) não apaga o que a nova levou nesse meio-tempo */
+    let libera; const espera = new Promise((ok) => { libera = ok; });
+    const m = montar({ sit: { 1: AGUARD, 2: ATEND } });
+    fs.writeFileSync(path.join(m.dir, SSB.ARQUIVO), JSON.stringify({ 1: { estado: 'aguardando', numero: 1, numero_loja: 'V', desde: new Date(m.st.t).toISOString(), proxima: 0 } }));
+    m.st.shopee.V = async () => { await espera; return erro(502, SEGURA); };
+    const antiga = silencio(() => m.peca.perguntar());
+    await new Promise((ok) => setImmediate(ok));
+    await silencio(() => m.peca.levar({ 2: ped(2, 'W') }, [{ id: '2' }]));   /* a nova leva o 2 enquanto a antiga espera */
+    assert.ok(m.lista()[2], '(a nova gravou o 2)');
+    libera(); await antiga;
+    const L = m.lista();
+    assert.ok(L[2] && L[2].estado === 'aguardando', 'a antiga, ao terminar, não apaga o 2 que a nova levou ' + JSON.stringify(L));
+    assert.ok(L[1] && L[1].proxima === m.st.t + SHOPEE_SEGURA_MS, 'e grava o que ela mesma fez (o 1 ainda segura)');
   }
 
   /* ═══ (3) desligado ═══ */
