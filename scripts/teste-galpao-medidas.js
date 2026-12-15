@@ -188,6 +188,18 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   r = ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'perfil', nivel: 3, valor: '4,5' }, { campo: 'perfil', nivel: 4, valor: '' }] }, 'x', T + 9));
   assert.deepStrictEqual([niv(r.medida, 2).perfil, niv(r.medida, 3).perfil, niv(r.medida, 4).perfil], [3, 4.5, null], 'a medida da tela por cima dos 3,2 cm (o 02 salvo com 3); a apagada fica apagada');
 
+  /* 15/12 — A CARGA DE CADA POSIÇÃO DO PORTA-PALETE (o dono): palete PBR (1,00 × 1,20, base 14,4 cm), 5 cm de sobra no fundo, 7,5 cm
+     de folga de cada lado ("7,5 então. Que é o mínimo de padrão que pede") e 10 cm em cima ("pelo menos uns 10 centímetros de folga
+     afastado do alto da longarina"). Pela função de produção: */
+  assert.deepStrictEqual(GM.cargaPalete(229, 2, 101), { largura: 103.3, fundo: 125, altura: 76.6, cabe_largura: true, cabe_altura: true }, 'o vão de 229 com 2 paletes: 103,3 cada (229 − 3 × 7,5, ÷ 2); 101 livres − 14,4 − 10');
+  assert.deepStrictEqual([GM.cargaPalete(232, 2, 50).largura, GM.cargaPalete(120, 1, 30).largura, GM.cargaPalete(120, 1, 30).altura], [104.8, 105, 5.6], 'o B-02 (232) e o B-01 (120, 1 palete)');
+  assert.deepStrictEqual(GM.cargaPalete(210, 2, 20), { largura: 93.8, fundo: 125, altura: -4.4, cabe_largura: false, cabe_altura: false }, 'o vão que não cabe 2 paletes de 1 m com a folga, e o nível sem altura pra palete');
+  assert.deepStrictEqual(GM.cargaPalete(null, 2, null), { largura: null, fundo: 125, altura: null, cabe_largura: null, cabe_altura: null }, 'sem a medida: sem número (nunca zero)');
+  r = ok(GM.salvar({ codigo: 'C-04', mudancas: [{ campo: 'vao', valor: 229 }, { campo: 'altura', nivel: 2, valor: 100 }, { campo: 'perfil', nivel: 2, valor: 11 }, { campo: 'altura', nivel: 3, valor: 200 }, { campo: 'perfil', nivel: 3, valor: 11 }] }, 'x', T + 9));
+  assert.deepStrictEqual([niv(r.medida, 1).carga, niv(r.medida, 2).carga.altura, niv(r.medida, 4).carga.altura], [{ largura: 103.3, fundo: 125, altura: 64.6, cabe_largura: true, cabe_altura: true }, 64.6, null],
+    'no prédio: o chão (89 livres → 64,6 de carga), o 02 (89 → 64,6), o de cima sem a folga medida (sem número)');
+  assert.strictEqual(GM.todas().medidas['G-01'].niveis_med[0].carga, undefined, 'a estante não tem palete: sem a carga do palete');
+
   /* O ARQUIVO QUE NÃO LÊ: o ponto de partida com o aviso — e salvar recusado (409), sem gravar por cima */
   const bom = fs.readFileSync(GM.ARQUIVO(), 'utf8');
   for (const txt of ['{x', 'null', '[]', '{"predios":[]}', '{"predios":{"A-02":{"vao":"228"}}}', '{"predios":{"A-02":{"peso":1}}}', '{"predios":{"A-02":{"niveis":{"30":{"altura":1}}}}}',
@@ -404,6 +416,11 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     vm.runInContext('salvar()', caixa); await folga();
     responder(3, 200, GM.salvar(pedidos[3].corpo, 'lucas', T + 201)); await folga();
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel], ['altura', '4'], 'e segue subindo: a longarina do 04');
+    /* (15/12) a CARGA do lado do livre: o 01 (81 − 11,5 = 69,5 livres → 45,1 de carga) e o 02 (150 − 11,5 − 81 = 57,5 → 33,1); e, embaixo,
+       a posição e o palete com as caixas */
+    assert.ok(html().includes('<small class="pd-livre">livre: 69,5 cm<span>carga até 45,1 cm</span></small>') && html().includes('<small class="pd-livre">livre: 57,5 cm<span>carga até 33,1 cm</span></small>') && html().includes('<small class="pd-livre">livre: ?</small>'),
+      'a carga de cada nível medido (e o que falta medir, sem número)');
+    assert.ok(html().includes('Cada posição tem <b>114,5 cm</b>: o palete com as caixas vai até <b>103,3 cm</b> de largura (7,5 cm de folga dos lados) e 125 cm de fundo (5 cm passando atrás)') && !/não cabe/.test(html()), 'a posição e o palete com as caixas');
     /* o "pular ▸": a próxima que falta, sem salvar nada */
     vm.runInContext('pular()', caixa);
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, pedidos.length], ['altura', '5', 4]);
@@ -513,6 +530,11 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     assert.ok(leg()[0].endsWith('do chão até o TOPO de cada bandeja') && leg()[1].endsWith('a altura da própria bandeja'), 'na estante, "bandeja"');
     /* as setas da estante: a 1ª é a da bandeja do 01 (a estante não tem chão de nível) */
     assert.deepStrictEqual(setas(), ['04:....', '__:c...', '03:p...', '__:pc..', '02:pp..', '__:ppc.', '01:ppp.', '__:pppc', '__:....'], 'a estante: uma seta por bandeja, a do 01 colada no prédio');
+    /* (15/12) o vão que não cabe 2 paletes de 1 m com 7,5 cm de folga de cada lado, e o nível sem altura pra palete: avisa */
+    caixa.__m = ok(GM.salvar({ codigo: 'D-10', mudancas: [{ campo: 'vao', valor: 210 }, { campo: 'altura', nivel: 2, valor: 30 }, { campo: 'perfil', nivel: 2, valor: 11 }] }, 'x', T + 400)).medida;
+    vm.runInContext("med['D-10'] = __m; abrir('D-10')", caixa);
+    assert.ok(/⚠️ Com 7,5 cm de folga de cada lado, o palete de 1 m não cabe no nível 03 \(2 paletes: 93,8 cm cada\), no nível 02 \(2 paletes: 93,8 cm cada\), no nível 01 \(2 paletes: 93,8 cm cada\)\./.test(html()) &&
+      html().includes('<small class="pd-livre">livre: 19 cm<span>não cabe palete</span></small>'), 'o aviso da largura e o nível sem altura');
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];

@@ -156,7 +156,9 @@
   .pd-esp{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:58px;padding:24px 6px 0;
           border-left:var(--poste) solid #3b74d8;border-right:var(--poste) solid #3b74d8}
   .pd-pals{display:flex;gap:6px;justify-content:center} .pd-pals i{flex:0 1 80px;height:22px;border-radius:3px 3px 0 0;background:#c99a55;box-shadow:inset 0 -5px 0 #8a6232}
-  .pd-livre{position:absolute;left:6px;top:5px;font-size:11.5px;color:var(--calmo);white-space:nowrap}
+  .pd-livre{position:absolute;left:6px;top:5px;font-size:11.5px;line-height:1.25;color:var(--calmo);white-space:nowrap}
+  .pd-livre span{display:block}   /* (15/12: a carga na linha de baixo do livre — numa linha só, a 320/360 px batia no botão da folga) */
+  .pd-esp.c2{padding-top:38px}   /* (o nível com as duas linhas: o que vem embaixo delas — o vão, os paletes — não encosta) */
   .pd-esp.conf{box-shadow:inset 0 0 0 2px #e05252} .pd-esp.conf .pd-livre{color:#ff9b9b;font-weight:700}
   /* (15/12) a FOLGA: uma setinha do topo da última longarina até o ferro do telhado, de ponta a ponta do nível de cima (o dono: "E onde
      é o FOlga, é a medida do topo da última longarina, até o teto (onde tá ferro do telhado = topo do galpão)"), com o valor do lado */
@@ -167,9 +169,9 @@
   .pd-folga{position:absolute;right:20px;top:3px}
   /* (o prédio de UM nível só — o de cima é o de baixo: a folga, do chão ao ferro, vai pra ESQUERDA, e o vão e a coluna descem pra
      baixo dela; na direita, junto da coluna, não se sabia qual "?" era qual) */
-  .pd-esp.so1{padding-top:62px}
+  .pd-esp.so1{padding-top:62px} .pd-esp.so1.c2{padding-top:78px} .pd-esp.so1.c2 .pd-folga{top:38px}
   .pd-esp.so1 .pd-fseta{right:auto;left:8px} .pd-esp.so1 .pd-folga{right:auto;left:20px;top:22px} .pd-esp.so1 .pd-livre{left:20px}
-  .pd-viga{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px;padding:0 4px;background:#e08a1e;
+  .pd-viga{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px;padding:0 4px;background:#f07f13;   /* (15/12 — o dono: "deixar só um pouquinho mais laranja nas longarinas") */
            border-left:var(--poste) solid #3b74d8;border-right:var(--poste) solid #3b74d8}
   .estante .pd-viga{background:#8a94ab}
   /* (15/12) o E: uma SETINHA DENTRO DA LONGARINA, de cima a baixo dela (o dono: "onde tem a longarina, altura dela, poddia fazer uma
@@ -426,6 +428,12 @@ function campoAberto(lista){
     '<button type="submit" class="ok"' + (travado ? ' disabled' : '') + '>OK</button><button type="button" class="sec" data-acao="ed-prox">pular ▸</button></div>' +
     '<div class="ed-msg msg' + (msgFicha.tipo ? ' ' + msgFicha.tipo : '') + '" id="edMsg" role="status">' + esc(msgFicha.t) + '</div></div>';
 }
+/* (15/12) a CARGA do nível do porta-palete, do lado do livre: quanto de caixa cabe em cima do palete (o livre menos a base do PBR e a
+   folga de cima da empilhadeira — lib/galpao-medidas › cargaPalete); sem altura pra palete, diz */
+function textoCarga(c){
+  if (!c || c.altura == null) return '';
+  return '<span>' + (c.cabe_altura ? 'carga até ' + num(c.altura) + ' cm' : 'não cabe palete') + '</span>';
+}
 function desenhoPredio(m, lista){
   const estante = m.tipo === 'estante', ach = (c, n) => lista.find((y) => y.campo === c && (y.nivel || null) === (n || null));
   const comCampo = (...xs) => xs.some((x) => mesmo(x, aberto)) ? campoAberto(lista) : '';
@@ -453,8 +461,9 @@ function desenhoPredio(m, lista){
   let h = '<div class="pd ' + (estante ? 'estante' : 'palete') + '" style="--pn:' + Math.max(28, 22 + 5 * B) + 'px"><div class="pd-ferro"><span>ferro do telhado</span></div>';
   m.niveis_med.forEach((n) => {   /* (de cima pra baixo, como o prédio é visto) */
     const cima = n.nivel === m.niveis, baixo = n.nivel === 1;
-    h += '<div class="pd-linha">' + lado(dois(n.nivel), 0, k(n.nivel) + 1) + '<div class="pd-esp' + (n.conferir ? ' conf' : '') + (cima && baixo ? ' so1' : '') + '">' +
-      '<small class="pd-livre">' + (n.livre == null ? 'livre: ?' : 'livre: ' + num(n.livre) + ' cm') + '</small>' + (cima ? folga : '') +
+    const tc = n.livre == null ? '' : textoCarga(n.carga);
+    h += '<div class="pd-linha">' + lado(dois(n.nivel), 0, k(n.nivel) + 1) + '<div class="pd-esp' + (n.conferir ? ' conf' : '') + (cima && baixo ? ' so1' : '') + (tc ? ' c2' : '') + '">' +
+      '<small class="pd-livre">' + (n.livre == null ? 'livre: ?' : 'livre: ' + num(n.livre) + ' cm' + tc) + '</small>' + (cima ? folga : '') +
       (baixo ? embaixo : '') + (estante ? '' : '<div class="pd-pals">' + Array(n.aptos).fill('<i></i>').join('') + '</div>') + '</div></div>' +
       comCampo(cima ? fo : null, baixo ? va : null, baixo ? pr : null, baixo ? co : null);
     if (n.chao) return;
@@ -498,8 +507,16 @@ function desenharFicha(msg, tipo, foco){
   if (m.conferir && m.conferir.length) h += '<div class="confs">' + m.conferir.map((t) => '<div>⚠️ ' + esc(t) + '</div>').join('') + '</div>';
   const larg = (n) => n.largura == null ? '?' : num(n.largura) + ' cm';
   const comuns = m.niveis_med.filter((n) => n.aptos === m.aptos), chapas = m.niveis_med.filter((n) => n.aptos !== m.aptos);
-  h += '<div class="dica">' + (m.prof_fixa ? 'Profundidade: ' + m.prof + ' cm (a do palete). ' : '') + (estante ? '' : 'Largura de cada posição: <b>' + (comuns.length ? larg(comuns[0]) : '?') + '</b>' +
-    chapas.map((n) => ' · nível ' + dois(n.nivel) + ' em chapa: <b>' + larg(n) + '</b>').join('') + '.') + '</div>';
+  /* (15/12) o porta-palete: a posição e o PALETE COM AS CAIXAS — a largura que ele pode ter (com 7,5 cm de folga de cada lado) e o
+     fundo (5 cm passando atrás); a carga de cada nível está do lado do livre, no desenho. O palete que não cabe no vão, avisa */
+  const cl = (n) => n.carga && n.carga.largura != null ? num(n.carga.largura) + ' cm' : '?';
+  if (!estante) {
+    h += '<div class="dica">Cada posição tem <b>' + (comuns.length ? larg(comuns[0]) : '?') + '</b>: o palete com as caixas vai até <b>' + (comuns.length ? cl(comuns[0]) : '?') +
+      '</b> de largura (7,5 cm de folga dos lados) e 125 cm de fundo (5 cm passando atrás)' +
+      chapas.map((n) => ' · nível ' + dois(n.nivel) + ' em chapa: <b>' + larg(n) + '</b>').join('') + '. A carga de cada nível é a altura das caixas em cima do palete: o livre menos a base do palete (14,4 cm) e 10 cm pra empilhadeira.</div>';
+    const naoCabe = m.niveis_med.filter((n) => n.carga && n.carga.cabe_largura === false);
+    if (naoCabe.length) h += '<div class="confs"><div>⚠️ Com 7,5 cm de folga de cada lado, o palete de 1 m não cabe ' + naoCabe.map((n) => 'no nível ' + dois(n.nivel) + ' (' + n.aptos + (n.aptos === 1 ? ' palete' : ' paletes') + ': ' + cl(n) + ' cada)').join(', ') + '.</div></div>';
+  }
   if (m.iniciais && m.iniciais.length) h += '<div class="dica">As medidas já preenchidas vieram da ' + esc(m.origem_inicial) + ' — confira.</div>';
   const ig = travado ? [] : iguais();
   if (ig.length) h += '<div class="f-acoes"><select id="fCopia" aria-label="Copiar as medidas de outro prédio igual"><option value="">📋 Copiar de outro prédio igual…</option>' + ig.map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo) + '</option>').join('') + '</select></div>';
