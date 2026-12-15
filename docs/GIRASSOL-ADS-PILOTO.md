@@ -463,7 +463,7 @@ mesma análise conferida:
 O preço continua julgado pela gaiola de preço dentro do vendedor (piso, frequência, anúncio, automatização); aqui só as
 combinações. Só aceita o vendedor em sombra e com a IA desligada. O fluxo testado ponta a ponta com as peças de produção:
 fichas → vendedor → gaiola unificada → reserva → diário (com o id da reserva) → placar, os mesmos números em todas
-(`scripts/teste-vendedor-gaiola.js`; mutações 11/11).
+(`scripts/teste-vendedor-gaiola.js`; mutações 13/13). Com manchete de preço ou estoque, o corte refaz contribuição, risco e parada do conjunto pela mesma conta do vendedor (`refazerCombinado`, Codex #1320).
 
 Próximo: etapa 3 — o cliente do Product Ads somente leitura, com respostas simuladas, e o documento de autorização
 (permissões, rotas oficiais, finalidade, volume, campos, retenção, pendências contratuais) pra o dono aprovar antes de

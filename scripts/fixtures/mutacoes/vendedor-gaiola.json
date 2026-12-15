@@ -70,6 +70,18 @@
       "arquivo": "lib/vendedor-gaiola.js",
       "de": "  if (a.rodou === false) return {",
       "para": "  if (false) return {"
+    },
+    {
+      "nome": "u12 (Codex #1320) o corte com manchete de preço não refaz contribuição, risco e parada",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    refazerCombinado(card);\n    return;",
+      "para": "    return;"
+    },
+    {
+      "nome": "u13 (Codex #1320) refazer o combinado soma em cima do que já estava (não parte da manchete sozinha)",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "  card.contribuicao_adicional = base.contribuicao_adicional; card.risco = base.risco;\n  card.condicao_parada = base.condicao_parada; card.prazo_avaliacao_dias = base.prazo_avaliacao_dias;\n",
+      "para": ""
     }
   ]
 }

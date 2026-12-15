@@ -88,6 +88,20 @@ const por = (r) => Object.fromEntries(r.cartoes.map((c) => [c.sku, c.estrategia 
     assert.deepStrictEqual([k.ads.sugerido, k.acoes.ads], [10, 'SEM_EXPANSAO']);
     assert.deepStrictEqual(r.combinacoes.map((x) => x.sku + ':' + x.codigo), ['C01:UMA_MUDANCA_POR_VEZ']);
   }
+  /* (Codex #1320) manchete de preço/estoque com Ads a mais (EVITAR_BAIXAR: estoque parado e o teto de mudanças do dia
+     batido): a gaiola corta o Ads pra R$ 12 — a manchete fica, mas contribuição, risco e parada são refeitos com os R$ 12 */
+  {
+    const f = copia(FIX.cenarios[0].ficha); f.estoque = { galpao: 2000, full: 0 };
+    const an = V.analisar({ empresa: 'girassol', config: CONF, fichas: [f], medirMargem, ads_limite: { dia: 50, mes: 1500, usado_dia: 0, usado_mes: 0, reservado: 0 }, historico: [], acoes_hoje: 99, agora: AGORA });
+    assert.deepStrictEqual([an.cartoes[0].estrategia, an.cartoes[0].ads.sugerido, an.cartoes[0].risco.perda_maxima_mes], ['EVITAR_BAIXAR', 21.49, 344.7]);
+    const r = await GU.conferir(ent(pasta('combinado'), { analise: an, limites: LIM(12) }));
+    const k = r.cartoes[0];
+    assert.deepStrictEqual([k.estrategia, k.ads.sugerido, k.acoes.ads, k.risco.perda_maxima_mes], ['EVITAR_BAIXAR', 12, 'AUMENTAR', 60]);
+    assert.ok(k.contribuicao_adicional.texto.includes('R$ 10 → R$ 12/dia') && !k.contribuicao_adicional.texto.includes('21.49'), k.contribuicao_adicional.texto);
+    assert.ok(!k.risco.texto.includes('344') && k.risco.texto.includes('R$ 60/mês'), k.risco.texto);
+    /* e a parada não repete a cláusula do Ads */
+    assert.strictEqual(k.condicao_parada.split('Ads:').length, 2, k.condicao_parada);
+  }
   /* 5. o que a porta recusa */
   {
     const dir = pasta('recusa');
