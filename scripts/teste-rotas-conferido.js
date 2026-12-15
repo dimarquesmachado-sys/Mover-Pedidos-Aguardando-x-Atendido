@@ -121,17 +121,21 @@ for (const arq of ['amb-checkout-offline/index.js', 'girassol-backup-offline/gbo
   }
   /* Codex #702: Full já despachado pelo ciclo (cache/manifesto apagados → sem snapshot) e finalizado por card velho:
      NÃO volta pra VERIFICADO e o conferido nasce resolvido (o sync não o pega depois de um restart) */
-  for (const [rotulo, despachado, esperaMover] of [['Full já despachado', true, false], ['pedido sem snapshot e sem move do Full', false, true]]) {
-    const movidos = []; let gravado = null;
+  /* 15/12 (K1, A020 da conferência das 354 fichas): o pedido sem snapshot que NÃO é o Full despachado — a tela antiga de um pedido
+     que já saiu da lista — antes era finalizado e movido no Bling (com registro sem itens); agora é recusado (409, fora_do_cache)
+     e nada é gravado nem movido */
+  for (const [rotulo, despachado, esperaMover] of [['Full já despachado', true, false], ['pedido sem snapshot e sem move do Full', false, false]]) {
+    const movidos = []; let gravado = null; let resp = null, st = 0;
     const h = criar(Object.assign({}, deps, { FULL_VAI_DESPACHADOS: true, fullJaDespachado: id => despachado && id === '777',
       readBody: async () => ({ id: '777', user: 'op' }),
       readJson: (arq, padrao) => (/pedido\.json$/.test(arq) ? null : (gravado || padrao)),
       writeJson: (arq, v) => { if (arq === deps.CONFERIDOS_FILE) gravado = JSON.parse(JSON.stringify(v)); },
       moverSituacao: async (id, sit) => { movidos.push([id, sit]); return { ok: true }; },
-      json: () => {},
+      json: (r, c, corpo) => { st = c; resp = corpo; },
     }));
     await h({ headers: {} }, {}, { pathname: '/x/conferido', searchParams: new URLSearchParams() }, 'POST', () => true);
-    assert.strictEqual(movidos.length > 0, esperaMover, rotulo + (esperaMover ? ': deixou de mover' : ': a ação velha devolveu o Full despachado pro VERIFICADO'));
+    assert.strictEqual(movidos.length > 0, esperaMover, rotulo + (esperaMover ? ': deixou de mover' : ': a ação velha moveu no Bling um pedido que já saiu da lista'));
+    if (!despachado) assert.deepStrictEqual([st, resp.ok, resp.fora_do_cache, gravado], [409, false, true, null], rotulo + ': tem que ser recusado sem gravar nada (A020)');
     if (despachado) assert.strictEqual(gravado['777'].sync_resolvido, 'full-ml-despachado', rotulo + ': conferido não nasceu resolvido');
   }
   /* Codex #702: o espelho da lista velha não apaga conferido sincronizado depois do começo do ciclo (AMB e GOOD) */

@@ -4,7 +4,8 @@
  "testes": [
   "scripts/teste-galpao-carrinho-checkout.js",
   "scripts/teste-galpao-trava-separacao.js",
-  "scripts/teste-painel-galpao.js"
+  "scripts/teste-painel-galpao.js",
+  "scripts/teste-painel-pedido-da-tela.js"
  ],
  "mutacoes": [
   {
@@ -93,14 +94,14 @@
   },
   {
    "nome": "c15 o painel não manda as caixas na finalização",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    /* 15/11 (Codex #896)",
-   "para": "{ id: pedidoAtual.bling_id, user: opAtual() });\n    /* 15/11 (Codex #896)"
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "Object.assign({ id: ped.bling_id, user: opAtual() }, caixasDaFinalizacao(ped)));\n    /* 15/11 (Codex #896)",
+   "para": "{ id: ped.bling_id, user: opAtual() });\n    /* 15/11 (Codex #896)"
   },
   {
    "nome": "c16 a recusa da finalização não pede a conferência de novo",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "8000); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "8000); caixaRecusadaNaFinalizacao(ped, r); return; }",
    "para": "8000); return; }"
   }
  ]

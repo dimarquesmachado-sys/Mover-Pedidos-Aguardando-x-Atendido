@@ -21,6 +21,10 @@ const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'paine
 const ini = html.indexOf('function ehZPL(z){'), fim = html.indexOf('function aplicarModoLabel(){');
 assert.ok(ini > 0 && fim > ini, 'não achei o trecho de impressão do painel');
 const TRECHO = html.slice(ini, fim).split('{{PREFIXO}}').join('/emp');
+/* 15/12 (K1, A014): a impressão usa a etiqueta e o pedido DA TELA — as duas funções vêm do painel-pedido-da-tela.js (o de produção) */
+const PDT = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8');
+const linhaDe = (ini) => { const i = PDT.indexOf(ini); assert.ok(i >= 0, 'painel-pedido-da-tela.js: ' + ini); return PDT.slice(i, PDT.indexOf('\n', i) + 1); };
+const DA_TELA = linhaDe('function zplDe(id){') + linhaDe('function pedidoNaTela(id){');
 const ZPL = '^XA^FO10,10^FDETIQUETA^FS^XZ', ERRO404 = '{"erro":"etiqueta não cacheada"}';
 
 function nav(op) {
@@ -40,7 +44,7 @@ function nav(op) {
   const qz = { configs: { create: (p) => ({ impressora: p }) }, printers: { find: async () => ['Zebra ZD220', 'HP A4'] },
     print: async (cfg, dados) => { if (cx.qzFalha && cx.qzFalha.test(dados[0].type)) throw new Error('QZ recusou'); obs.qz.push([cfg.impressora, dados[0].type, dados[0].format, dados[0].type === 'raw' ? dados[0].data : 'PDF:' + dados[0].data]); } };
   const f = new Function('qz', 'fetch', 'location', 'window', 'localStorage', 'conectarQZ', 'getImpressora', 'toast', 'prompt', 'btoa', 'etiquetaJaTemDanfe', 'ehPedidoMadeira', '$',
-    'let pedidoAtual = null, zplAtual = null;\n' + TRECHO + '\nreturn { ehZPL, imprimirZPL, imprimirEtiquetaZebra, imprimirEtiqueta, imprimirPdfNaZebra, imprimirSimplificadoZebra, abre: (p, z) => { pedidoAtual = p; zplAtual = z; } };')(
+    'let pedidoAtual = null, zplAtual = null, zplDoId = null;\n' + DA_TELA + TRECHO + '\nreturn { ehZPL, imprimirZPL, imprimirEtiquetaZebra, imprimirEtiqueta, imprimirPdfNaZebra, imprimirSimplificadoZebra, abre: (p, z) => { pedidoAtual = p; zplAtual = z; zplDoId = p && p.bling_id; } };')(
     qz, fetchFalso, { origin: 'https://x' }, { open: (u) => obs.abertas.push(u) }, { getItem: (k) => (k === 'gbkp_modo_etiq' ? cx.modo : null), setItem() {} },
     async () => {}, async () => 'Zebra ZD220', (m) => obs.toasts.push(m), () => null, (s) => Buffer.from(s, 'binary').toString('base64'), () => cx.jaTem, () => cx.madeira, () => null);
   cx.f = f;
@@ -85,7 +89,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   /* modo A4 segue abrindo o PDF no navegador */
   n = nav({ modo: 'a4' }); await n.f.imprimirEtiqueta('777', ERRO404); assert.deepStrictEqual([n.obs.abertas, n.obs.qz], [['https://x/emp/etiqueta-pdf/777'], []]);
   /* o finalizar com NF em A4 passa pelo imprimirEtiqueta (não manda o que tiver cru pra Zebra) */
-  assert.ok(html.includes('try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11') && !/try\{ await imprimirZPL\(zplAtual\); \}/.test(html));
+  assert.ok(PDT.includes('try{ await imprimirEtiqueta(id, zplDe(id)); }   /* 28/11') && !/try\{ await imprimirZPL\(/.test(PDT));   /* (15/12, K1: o finalizar está no painel-pedido-da-tela.js) */
 
   /* ═══ D. etiqueta em ZPL: tudo como era ═══ */
   n = nav({ fundida: { ok: true, status: 200, txt: '^XA^FDFUNDIDA^FS^XZ' } }); n.f.abre(PED({ marketplace: 'ml' }), ZPL); r = await n.f.imprimirEtiquetaZebra('777');
@@ -104,7 +108,7 @@ process.on('exit', (c) => { if (c === 0 && !_chegou) { console.error('o teste pa
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
     const mk = require(path.join(raiz, pasta, 'painel-marca.js'));
     const pg = Pn.renderizar(mk);
-    assert.ok(pg.includes("function urlEtiquetaPdf(id){ return location.origin+'" + mk.PREFIXO + "/etiqueta-pdf/'+id; }") && pg.includes('if(!ehZPL(zplAtual)){') && pg.includes("if(!ehZPL(zpl)) throw new Error('a etiqueta não veio em ZPL"), pasta + ': o painel leva o conserto, com o prefixo dela');
+    assert.ok(pg.includes("function urlEtiquetaPdf(id){ return location.origin+'" + mk.PREFIXO + "/etiqueta-pdf/'+id; }") && pg.includes('if(!ehZPL(zpl)){') && pg.includes("if(!ehZPL(zpl)) throw new Error('a etiqueta não veio em ZPL"), pasta + ': o painel leva o conserto, com o prefixo dela');
     assert.ok(!('UI_BUILD' in mk) && pg.includes("const UI_BUILD = '" + require('../lib/checkout/versao-checkout').painel() + "';"), pasta + ': a versão do painel é a automática (11/12/2026: a marca das telas dele — ninguém sobe número)');
   }
   assert.ok(html.split('\n').length < 3000, 'o painel passou do teto de ~3.000 linhas');

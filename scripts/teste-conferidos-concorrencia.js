@@ -20,6 +20,7 @@ const writeJson = (f, o) => { disco[f] = JSON.parse(JSON.stringify(o)); };
   /* A) o "verificado" */
   const CONF = '/c/conferidos.json';
   disco[CONF] = {};
+  for (const n of ['1', '2']) disco['/c/' + n + '/pedido.json'] = { numero: n, itens: [] };   /* (15/12, K1 A020: o pedido está na lista — o cache dele existe) */
   const pendentes = {};
   const moverSituacao = (id) => new Promise((ok) => { pendentes[id] = ok; });
   const respostas = [];

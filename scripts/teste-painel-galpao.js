@@ -45,6 +45,12 @@ for (const [novo, velho] of LETRA) { assert.strictEqual(_semLetra.split(novo).le
 const _iL = _semLetra.indexOf('  /* 31/10 (pedido do dono, com o print do 1º pedido real depois da reativação)'), _fimL = '{ .idesc .d{font-size:20px} .idesc .e{font-size:16px} .idesc .estoque{font-size:15px} .icount{font-size:26px;min-width:70px} .kithead{font-size:19px} }\n';
 assert.ok(_iL > 0, 'o bloco da letra (celular) não está no modelo');
 const html = _semLetra.slice(0, _iL) + _semLetra.slice(_semLetra.indexOf(_fimL, _iL) + _fimL.length);
+/* 15/12 (K1, A014–A017): o selecionar, o finalizar, o reimprimirModal, o confirmarFinalizar e a reserva foram pro
+   painel-pedido-da-tela.js (o modelo no teto de linhas; o arquivo entra com o trecho da separação e sai com ele), e a impressão
+   da Zebra passou a imprimir só a etiqueta do pedido — provados em scripts/teste-painel-pedido-da-tela.js. Pro byte a byte,
+   os trechos de antes voltam no lugar (scripts/fixtures/painel-pedido-da-tela-antes.json), exatamente uma vez cada */
+const PDT = require('./fixtures/painel-pedido-da-tela-antes.json').trechos;
+const desfazPedidoDaTela = (x, pref) => { let y = x; for (const [n0, v0] of PDT) { const novo = n0.split('{{PREFIXO}}').join(pref), velho = v0.split('{{PREFIXO}}').join(pref); assert.strictEqual(y.split(novo).length, 2, 'o pedido da tela (K1): o trecho não está no painel (uma vez): ' + novo.slice(0, 60)); y = y.replace(novo, velho); } return y; };
 /* passo 2 (27/10): o modelo ganhou o liga/desliga do botão de etiquetas em massa (só a GOOD tem o botão; sem ele, a linha
    não faz nada) — tirando ESSA linha, a Girassol continua byte a byte o painel de antes */
 const B3 = " const b3=document.getElementById('btnEtqMassa'); if(b3) b3.style.display = souAdmin()? '' : 'none';";
@@ -207,6 +213,7 @@ function desfazOlho(t) {
 }
 function desfazEtqPdf(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'etiqueta PDF na Zebra: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  { const m = /fetch\('([^']*)\/etiqueta\/'\+id\)/.exec(t); assert.ok(m, 'o prefixo da empresa no painel'); t = desfazPedidoDaTela(t, m[1]); }   /* (15/12, K1: antes de tudo — os trechos de antes voltam pro lugar) */
   t = desfazOlho(desfazAguardaML(desfazRelacaoLoc(desfazResgate(desfazPainelNovo(t)))));
   const i0 = t.indexOf('/* 28/11 (GOOD, pedido da Amazon'), i1 = t.indexOf('async function imprimirZPL(zpl){');
   assert.ok(i0 > 0 && i1 > i0, 'etiqueta PDF na Zebra: o cabeçalho do conserto não está antes do imprimirZPL');
@@ -261,7 +268,7 @@ const TOAST_NOVO = "function toast(m, ms){ const t=$('toast'); t.textContent=m; 
 const TOAST_VELHO = "function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }";
 /* 30/11: o aviso amarelo no alto do meio da tela (pedido do dono; conferido em teste-toast-destaque.js), desfeito do mesmo jeito */
 const TOAST_CSS_NOVO = "  /* 30/11 (pedido do dono: as mensagens de status saem do rodapé — \"em amarelo, alguma cor que chame mais atenção, e no meio\n     ou acima\"): amarelo, letra maior, no alto do meio da tela, por cima até da janela (z 100) e da foto (z 200); sem pegar clique */\n  .toast{position:fixed;left:50%;top:28vh;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 32px));background:#facc15;color:#111;border:2px solid #a16207;padding:14px 22px;border-radius:12px;font-size:17px;font-weight:700;line-height:1.4;text-align:center;box-shadow:0 10px 32px rgba(0,0,0,.6);opacity:0;transition:.2s;pointer-events:none;z-index:300}\n", TOAST_CSS_VELHO = "  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:50}\n";
-assert.strictEqual(html.split(FIN_NOVO).length, 2, 'a recusa da finalização não está no painel (uma vez)');
+assert.strictEqual(desfazPedidoDaTela(html, marca.PREFIXO).split(FIN_NOVO).length, 2, 'a recusa da finalização não está no painel (uma vez)');   /* (15/12, K1: no trecho de antes — o de agora, só ok:true, é provado em teste-painel-pedido-da-tela.js) */
 assert.strictEqual(html.split(TOAST_NOVO).length, 2, 'o toast com duração não está no painel (uma vez)');
 assert.strictEqual(html.split(TOAST_CSS_NOVO).length, 2, 'o aviso amarelo não está no painel (uma vez)');
 

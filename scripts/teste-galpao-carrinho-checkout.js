@@ -216,7 +216,8 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
     }
     assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
     /* o selecionar: abre o pedido (pedidoAtual) e só então pergunta a caixa dele */
-    const i = modelo.indexOf('async function selecionar(id){'), f = modelo.indexOf('\n}\n', i), corpo = modelo.slice(i, f);
+    const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8');   /* (15/12, K1: o selecionar mudou pra lá) */
+    const i = tela.indexOf('async function selecionar(id){'), f = tela.indexOf('\n}\n', i), corpo = tela.slice(i, f);
     assert.ok(i > 0 && f > i, 'o selecionar');
     const abriu = corpo.indexOf('    pedidoAtual = ped;'), pergunta = corpo.indexOf('caixaDoCarrinho(ped);');
     assert.ok(abriu > 0 && pergunta > abriu && corpo.split('caixaDoCarrinho(').length === 2, 'pergunta a caixa do pedido aberto, uma vez');

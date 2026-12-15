@@ -38,6 +38,7 @@ const _err = console.error; console.error = (...a) => { erros.push(a.join(' '));
     for (const [nome, pasta] of [['Girassol', 'girassol-backup-offline'], ['AMB', 'amb-checkout-offline'], ['GOOD', 'good-checkout-offline']]) {
       const base = require(path.join(raiz, pasta, 'base.js'));
       fs.mkdirSync(base.CACHE_DIR, { recursive: true });
+      for (const n of ['1', '2', '3', '4', '5', '6', '9']) { fs.mkdirSync(path.join(base.CACHE_DIR, n), { recursive: true }); fs.writeFileSync(path.join(base.CACHE_DIR, n, 'pedido.json'), JSON.stringify({ numero: n, itens: [] })); }   /* (15/12, K1 A020: o pedido está na lista — o cache dele existe) */
       const CONF = base.CONFERIDOS_FILE, RSV = base.RESERVAS_FILE;
       const movidos = [], arquivados = [], respostas = [];
       const h = criar({ prefixo: '/x', tag: 'T', json: (res, code, o) => respostas.push({ code, o }), readBody: async (req) => req._body,

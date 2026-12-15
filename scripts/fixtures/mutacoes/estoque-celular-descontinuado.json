@@ -89,7 +89,7 @@
   },
   {
    "nome": "e14 a localização obrigatória antes de imprimir mesmo com o WMS",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "  if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }",
    "para": "  if(faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }"
   },

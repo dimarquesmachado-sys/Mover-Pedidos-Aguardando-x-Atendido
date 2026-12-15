@@ -1,0 +1,154 @@
+{
+ "origem": "15/12/2026 — K1 da conferência das 354 fichas (A014–A017, A020): a etiqueta e a finalização são do pedido da tela",
+ "_nota": "cada mutação desfaz uma das proteções do K1; os testes têm que pegá-la",
+ "testes": [
+  "scripts/teste-painel-pedido-da-tela.js",
+  "scripts/teste-rotas-conferido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 — a abertura velha volta a trocar a tela",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "const velha = ()=> minha!==_abertura;",
+   "para": "const velha = ()=> false;"
+  },
+  {
+   "nome": "k2 — a etiqueta guardada vale pra qualquer pedido",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "function zplDe(id){ return (zplAtual!=null && zplDoId!=null && String(zplDoId)===String(id)) ? zplAtual : null; }",
+   "para": "function zplDe(id){ return zplAtual; }"
+  },
+  {
+   "nome": "k3 — a Zebra imprime com outro pedido na tela (as duas conferências)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const ped = pedidoNaTela(id);\n  if(!ped) throw new Error('o pedido da tela mudou — abra o pedido de novo');\n  let zpl = zplDe(id);\n  if(zpl==null) zpl = await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());\n  if(!pedidoNaTela(id)) throw new Error('o pedido da tela mudou — abra o pedido de novo');\n",
+   "para": "  const ped = pedidoAtual;\n  if(!ped) throw new Error('o pedido da tela mudou — abra o pedido de novo');\n  let zpl = zplDe(id);\n  if(zpl==null) zpl = await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());\n"
+  },
+  {
+   "nome": "k4 — o quadro abre mesmo com a tela trocada",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "function mudouNoMeio(ped){\n  if(pedidoAtual===ped) return false;",
+   "para": "function mudouNoMeio(ped){\n  return false;"
+  },
+  {
+   "nome": "k5 — o quadro de A finaliza B",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "  if(!ped || String(ped.bling_id)!==String(finalizandoId)){ fecharConfirmacao(); toast('⚠️ O pedido da tela mudou — nada foi finalizado.",
+   "para": "  if(!ped){ fecharConfirmacao(); toast('⚠️ O pedido da tela mudou — nada foi finalizado."
+  },
+  {
+   "nome": "k6 — resposta de erro sem ok vira finalizado",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(!r || (r.ok!==true && !r.ja_finalizado))",
+   "para": "if(!r || (r.ok===false && !r.ja_finalizado))"
+  },
+  {
+   "nome": "k7 — o liberar solta a reserva de outro",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "if (r[id] && String(r[id].user || '') !== quem)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "k8 — a reserva que não gravou vira sucesso",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "if (writeJson(RESERVAS_FILE, r) === false) { json(res, 503, { ok: false, erro: 'não consegui gravar a reserva",
+   "para": "if (false) { json(res, 503, { ok: false, erro: 'não consegui gravar a reserva"
+  },
+  {
+   "nome": "k9 — o painel segue renovando a reserva que outro assumiu",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(r && r.ok===false && r.reservado_por && pedidoNaTela(id)){ pararHeartbeat();",
+   "para": "if(false){ pararHeartbeat();"
+  },
+  {
+   "nome": "k10 — o pedido fora do cache volta a ser finalizado",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "if (!snapC && !(FULL_VAI_DESPACHADOS && fullJaDespachado(id))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k11 — a abertura descartada não solta a reserva que fez",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "const largar = ()=>{ if(!pedidoNaTela(id) && _abrindo!==String(id)) liberarReserva(id); };",
+   "para": "const largar = ()=>{};"
+  },
+  {
+   "nome": "k12 — o painel solta a reserva sem dizer quem é",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "postJson('{{PREFIXO}}/liberar', {id, user:opAtual()})",
+   "para": "postJson('{{PREFIXO}}/liberar', {id})"
+  },
+  {
+   "nome": "k13 — a abertura velha solta a reserva que a nova do mesmo pedido usa (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "const largar = ()=>{ if(!pedidoNaTela(id) && _abrindo!==String(id)) liberarReserva(id); };",
+   "para": "const largar = ()=>{ if(!pedidoNaTela(id)) liberarReserva(id); };"
+  },
+  {
+   "nome": "k14 — a abertura mais nova que falha deixa a reserva presa",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(!velha()){ _abrindo = null; if(!pedidoNaTela(id)) liberarReserva(id); } };",
+   "para": "if(!velha()){ _abrindo = null; } };"
+  },
+  {
+   "nome": "k15 — a abertura velha que falhou deixa a reserva presa (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "toast('Erro: '+e.message); } else largar(); }",
+   "para": "toast('Erro: '+e.message); } }"
+  },
+  {
+   "nome": "k16 — voltar pra lista não cancela a abertura que carregava (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "function cancelarAberturas(){ _abertura++; _abrindo = null; }",
+   "para": "function cancelarAberturas(){ }"
+  },
+  {
+   "nome": "k17 — o ← Voltar não chama o cancelamento",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria",
+   "para": "  void 0;   /* (Codex #1331: o pedido que ainda abria"
+  },
+  {
+   "nome": "k18 — o pedido da tela solta a reserva antes de o novo abrir (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    const ped = await api('{{PREFIXO}}/pedido/'+id);",
+   "para": "    if(pedidoAtual && String(pedidoAtual.bling_id)!==String(id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat(); }\n    const ped = await api('{{PREFIXO}}/pedido/'+id);"
+  },
+  {
+   "nome": "k19 — a finalização não cancela a reabertura do mesmo pedido",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    if(_abrindo===String(ped.bling_id)) cancelarAberturas();",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "k20 — o filtro não cancela a abertura que ficou de fora (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "const abrindo = pedidoAbrindo(); if(abrindo && !visivel(abrindo)) cancelarAberturas();",
+   "para": "const abrindo = pedidoAbrindo(); void abrindo;"
+  },
+  {
+   "nome": "k21 — o pedido que sai do filtro segue reservado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat();",
+   "para": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){"
+  },
+  {
+   "nome": "k22 — a abertura velha no /pedido não solta a reserva herdada (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    if(velha()) return largar();   /* (Codex #1331: a reserva herdada",
+   "para": "    if(velha()) return;   /* (Codex #1331: a reserva herdada"
+  },
+  {
+   "nome": "k23 — a finalização só limpa a tela pelo objeto",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(pedidoAtual && String(pedidoAtual.bling_id)===String(ped.bling_id)){ pararHeartbeat();",
+   "para": "if(pedidoAtual===ped){ pararHeartbeat();"
+  },
+  {
+   "nome": "k24 — a abertura velha na pergunta força a reserva do colega",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "      if(velha()) return largar();\n      rv = await postJson('{{PREFIXO}}/reservar', {id, user:op, forcar:true});",
+   "para": "      rv = await postJson('{{PREFIXO}}/reservar', {id, user:op, forcar:true});"
+  }
+ ]
+}

@@ -54,6 +54,7 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
   /* ───────── A/B/E. o "verificado" ───────── */
   const CONF = '/c/conferidos.json', RSV = '/c/reservas.json';
   disco[CONF] = {}; disco[RSV] = { 1: { por: 'op' }, 2: { por: 'op' } };
+  for (const n of ['1', '2']) disco['/c/' + n + '/pedido.json'] = { numero: n, itens: [] };   /* (15/12, K1 A020: o pedido está na lista — o cache dele existe) */
   const movidos = [], arquivados = [], respostas = [];
   const pendentes = [];   /* um resolvedor por IDA, na ordem das chamadas */
   const moverSituacao = (id) => { movidos.push(String(id)); return new Promise((ok) => { pendentes.push(ok); }); };
@@ -145,9 +146,10 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
   }
   /* o painel do galpão: a finalização recusada (503 nao_gravado / ok:false) não vira "✓ finalizado" (Codex #896) */
   {
-    const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
+    /* (15/12, K1: o confirmarFinalizar foi pro painel-pedido-da-tela.js; e só ok:true é sucesso — A017) */
+    const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8');
     const i1 = tela.indexOf('async function confirmarFinalizar()'); const corpoF = tela.slice(i1, tela.indexOf('\n}\n', i1));
-    assert.ok(/r\.ok===false && !r\.ja_finalizado/.test(corpoF) && /nao_gravado/.test(corpoF), 'confirmarFinalizar não trata a recusa do servidor');
+    assert.ok(i1 >= 0 && /r\.ok!==true && !r\.ja_finalizado/.test(corpoF) && /nao_gravado/.test(corpoF), 'confirmarFinalizar não trata a recusa do servidor');
     assert.ok(corpoF.indexOf('NÃO finalizado') < corpoF.indexOf('pararHeartbeat()') && /return; \}/.test(corpoF.slice(0, corpoF.indexOf('pararHeartbeat()'))), 'a recusa tem que sair ANTES de parar o heartbeat e fechar o pedido');
     /* 20/11: a versão do painel tinha que subir com esta mudança. 11/12/2026: ela é automática (lib/checkout/versao-checkout) — a
        marca das telas do painel, que muda sozinha quando o painel-galpao.html muda */
