@@ -343,16 +343,24 @@ async function salvar(){
   const ms = mudancas();
   if (ms === null) { desenharFichaMsg('Use só números em centímetros, com no máximo uma casa depois da vírgula (ex.: 228 ou 11,5).', 'erro'); return; }
   if (!ms.length) { desenharFichaMsg('Nada mudou.'); return; }
-  ocupado = true; desenharFichaMsg('salvando…');
+  /* (Codex #1330) enquanto o OK anda, a ficha fica PARADA — os campos, o OK, o Desfazer e o Copiar: o que a pessoa digitasse no meio
+     seria apagado quando a ficha volta com o que o servidor gravou (sem ter sido mandado). Não salvou: tudo volta como estava,
+     com o que foi digitado */
+  ocupado = true; travarFicha(true); desenharFichaMsg('salvando…');
   try {
     const r = await api('/galpao-medidas-salvar', { codigo: sel, mudancas: ms });
     med[r.codigo] = r.medida;
     ocupado = false; desenharMapa(); desenharFicha('✓ ' + (r.mudou === 1 ? '1 medida salva' : r.mudou + ' medidas salvas'), 'ok');
-  } catch (e) { ocupado = false; desenharFichaMsg('Não salvou: ' + e.message, 'erro'); }
+  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg('Não salvou: ' + e.message, 'erro'); }
 }
+function travarFicha(sim){ $('ficha').querySelectorAll('input,button,select').forEach((x) => { x.disabled = sim || travado; }); }
 function desenharFichaMsg(t, tipo){ const x = $('fMsg'); if (x) { x.textContent = t || ''; x.className = 'msg' + (tipo ? ' ' + tipo : ''); } }
 function abrir(cod){
   if (!med[cod]) return;
+  /* (Codex #1330) o prédio que já está aberto: a ficha fica como está (refazer apagaria o que foi digitado e não salvo); e, com o OK
+     andando, não troca de prédio (a resposta voltaria na ficha de outro) */
+  if (ocupado) return;
+  if (cod === sel) { if (window.innerWidth < 1000) $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const pendente = sel && sel !== cod ? mudancas() : [];
   if ((pendente === null || pendente.length) && !confirm('O ' + sel + ' tem medida digitada e não salva. Sair sem salvar?')) return;
   sel = cod; desenharMapa(); desenharFicha();

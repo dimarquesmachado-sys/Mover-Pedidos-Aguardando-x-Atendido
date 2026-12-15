@@ -1,6 +1,6 @@
 {
  "origem": "📏 Medidas do galpão (15/12): o dono, \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario clica em algum no mapa … onde ele preenche as medidas q precisa … em centímetros\"; e \"As medidas da longarina nao estao corretas, deixa as alturas das longarinas pra eles preencherem d novo\"",
- "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão",
+ "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio",
  "testes": [
   "scripts/teste-galpao-medidas.js",
   "scripts/teste-galpao-wms-desligado.js"
@@ -53,6 +53,48 @@
    "arquivo": "lib/checkout/rotas-galpao-desligado.js",
    "de": "'/galpao-relatorios', '/galpao-medidas'];",
    "para": "'/galpao-relatorios'];"
+  },
+  {
+   "nome": "m9 o vão zero fica verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (zero(vao)) conferir.push(",
+   "para": "  if (false) conferir.push("
+  },
+  {
+   "nome": "m10 a longarina de altura zero fica verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  for (let n = 2; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push(",
+   "para": "  for (let n = 2; n <= p.niveis; n++) if (false) conferir.push("
+  },
+  {
+   "nome": "m11 a largura de 0 cm vira número",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "largura: vao == null || vao <= 0 ? null :",
+   "para": "largura: vao == null ? null :"
+  },
+  {
+   "nome": "m12 o 2º toque no prédio aberto refaz a ficha",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (cod === sel) { if (window.innerWidth < 1000)",
+   "para": "  if (false) { if (window.innerWidth < 1000)"
+  },
+  {
+   "nome": "m13 a ficha solta com o OK andando",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  ocupado = true; travarFicha(true); desenharFichaMsg('salvando…');",
+   "para": "  ocupado = true; desenharFichaMsg('salvando…');"
+  },
+  {
+   "nome": "m14 o toque em outro prédio troca com o OK andando",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (ocupado) return;\n  if (cod === sel)",
+   "para": "  if (cod === sel)"
+  },
+  {
+   "nome": "m15 não salvou e a ficha fica parada",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg(",
+   "para": "  } catch (e) { ocupado = false; desenharFichaMsg("
   }
  ]
 }
