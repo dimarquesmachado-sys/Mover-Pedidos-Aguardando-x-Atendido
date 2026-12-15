@@ -395,6 +395,29 @@ function montar(o) {
     const tr2 = PT.criar({ arquivo: path.join(M.dir, 'trocas.json'), escala: esc2 }); esc2.usarTrocas(() => tr2.efetivadas());
     assert.throws(() => esc2.programa('Adriano', '2027-01-07'), /não pôde ser lido/, 'sem retrato bom (o processo acabou de subir): erro, nunca "sem troca"');
   }
+  /* Codex #1332: pedido aberto ao Lucas não é "o mesmo" que pedido à Maria/todos — não finge que enviou; e o comprovante da reversão
+     mostra as datas do solicitante conforme o papel dele na troca original */
+  {
+    const M = montar();
+    const t1 = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas');
+    assert.ok(t1.ok, 'pedido ao Lucas');
+    const outro = await M.tr.solicitar('Adriano', '2027-01-07', 'todos');
+    const mesmoPedido = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas');
+    assert.ok(mesmoPedido.ok && mesmoPedido.repetida, 'o mesmo pedido (clique duplo) devolve o que existe');
+    /* só o Lucas é elegível, então "todos" = [Lucas], mas é difusão (aberta): não é o mesmo pedido, e a resposta não finge sucesso */
+    assert.ok(!outro.ok && /Cancele/.test(outro.erro), 'convidados diferentes: recusa explícita em vez de repetida');
+    await M.tr.responder('Lucas', t1.solicitacao.id, true);
+    const rotas = require('../ponto/ponto-trocas-rotas').criar({ trocas: M.tr, funcionarioDoToken: async () => null, adminOk: () => true, readBody: async () => ({}), json: () => {}, dataSP: () => '2027-01-01' });
+    const comp = async (id) => { let corpo = ''; await rotas({ method: 'GET' }, { writeHead() {}, end(x) { corpo = x; } }, new URL('http://x/ponto/admin/trocas/comprovante?id=' + id)); return corpo; };
+    const linha = (h, rot) => { const m = h.match(new RegExp('<th>' + rot + '</th><td>([^<]*)</td>')); return m && m[1]; };
+    for (const [quem, trabalha, folga] of [['Adriano', '07/01/2027', '09/01/2027'], ['Lucas', '09/01/2027', '07/01/2027']]) {
+      const rv = await M.tr.pedirReversao(quem, t1.solicitacao.id);
+      assert.ok(rv.ok, 'reversão pedida por ' + quem);
+      const h = await comp(rv.solicitacao.id);
+      assert.deepStrictEqual([linha(h, 'Solicitante volta a trabalhar em'), linha(h, 'Solicitante volta a folgar em')], [trabalha, folga], 'comprovante da reversão pedida por ' + quem);
+      await M.tr.cancelar(quem, rv.solicitacao.id);
+    }
+  }
   /* Codex #1332: a reversão que depende de uma troca posterior vai pra administração — e tem saída quando a de depois é desfeita */
   {
     const M = montar();

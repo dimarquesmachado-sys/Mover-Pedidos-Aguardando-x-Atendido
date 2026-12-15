@@ -242,7 +242,12 @@ function criar(o) {
       const d = ler(); expirar(d);
       /* a mesma solicitação já aberta (clique duplo): devolve a que existe */
       const igual = d.solicitacoes.find((s) => s.tipo === 'troca' && s.status === 'pendente' && mesmo(s.solicitante, S) && s.data_folga === D && s.data_trabalho === F);
-      if (igual) return { ok: true, solicitacao: visao(igual, S), repetida: true };
+      if (igual) {
+        /* Codex #1332: só é "a mesma" se convidou as mesmas pessoas; senão não finge que enviou — pede pra cancelar a aberta antes */
+        const mesmos = !!igual.aberta === (com === 'todos') && igual.convidados.length === alvo.length && alvo.every((c) => igual.convidados.some((n) => mesmo(n, c.nome)));
+        if (mesmos) return { ok: true, solicitacao: visao(igual, S), repetida: true };
+        return { ok: false, erro: 'Você já tem um pedido aberto para estas datas, enviado a ' + igual.convidados.join(', ') + '. Cancele esse pedido antes de enviar a outra pessoa.' };
+      }
       const cfg = config();
       if (cfg.limite_por_mes > 0 && noMes(d, S, D, null, ['pendente', 'pendente_admin', 'efetivada']) >= cfg.limite_por_mes) return { ok: false, erro: 'A administração limitou a ' + cfg.limite_por_mes + ' troca(s) por mês.' };
       const s = { id: novoId(), tipo: 'troca', solicitante: S, convidados: alvo.map((c) => c.nome), aberta: com === 'todos',
