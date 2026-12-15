@@ -354,7 +354,7 @@ async function carregar(){
   if(j.almoco_minimo) almocoMin = j.almoco_minimo;
   if(j.hoje) hojeData = j.hoje;
   fotoRequerida = !!j.foto_requerida; fotoPendente = undefined;
-  renderSteps(j.batidas, j.proximo, j.aprovacao_status);
+  renderSteps(j.batidas, j.proximo, j.aprovacao_status, j.ordem);
   renderSol(j.solicitacoes||[]);
   atualizarContador(j.batidas, j.proximo);
 }
@@ -388,9 +388,9 @@ async function enviarErro(){
   carregar();
 }
 
-function renderSteps(batidas, proximo, apStatus){
+function renderSteps(batidas, proximo, apStatus, ordem){
   const cont = $('steps'); cont.innerHTML='';
-  ORDEM.forEach((tipo,i)=>{
+  (Array.isArray(ordem)&&ordem.length?ordem:ORDEM).forEach((tipo,i)=>{   /* Codex #1328: expediente especial sem almoço = só entrada e saída */
     const b = batidas.find(x=>x.tipo===tipo);
     const div = document.createElement('div');
     div.className = 'step' + (b?' done':'') + (tipo===proximo?' next':'') + (b&&b.justificativa?' pend':'');

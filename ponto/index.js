@@ -102,6 +102,8 @@ const convites = require('./ponto-convites').criar({ arquivo: CONVITES_FILE });
 const ESCALA_5X2 = require('./ponto-escala-5x2');
 const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
 const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
+/* Codex #1328: no expediente especial SEM almoço o funcionário bate só entrada e saída — a 2ª batida é a saída, não a saída pro almoço */
+function ordemDoDia(nome, data){ const pg=escala5x2.programa(nome,data); return (pg && pg.tipo==='especial' && pg.previsto && pg.previsto.sem_almoco) ? ['entrada','saida'] : ORDEM; }
 function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null } : null; }
 function hhmmMin(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
 /* o "Pela escala" do tratamento: os dois turnos do dia programado (o almoço padrão começa 12h e dura o intervalo da escala) */
@@ -421,8 +423,9 @@ function routes(readBody){
         const cfg=await getConfig();
         const ap=await sbGet(`aprovacoes?funcionario_id=eq.${f.id}&data=eq.${data}&select=status&order=criado_em.desc&limit=1`);
         const sols=await sbGet(`solicitacoes_batida?funcionario_id=eq.${f.id}&data=eq.${data}&status=eq.pendente&select=tipo,momento,acao`);
-        const proximo=ORDEM.find(t=>!bs.some(x=>x.tipo===t))||null;
-        json(res,200,{batidas:bs,proximo,rotulo:proximo?ROTULO[proximo]:null,almoco_minimo:cfg?cfg.almoco_minimo:60,aprovacao_status:ap[0]?ap[0].status:null,solicitacoes:sols,foto_requerida:proximo?precisaFoto(f.id,data,proximo):false,hoje:data}); return true;
+        const ordem=ordemDoDia(f.nome,data);
+        const proximo=ordem.find(t=>!bs.some(x=>x.tipo===t))||null;
+        json(res,200,{batidas:bs,ordem,proximo,rotulo:proximo?ROTULO[proximo]:null,almoco_minimo:cfg?cfg.almoco_minimo:60,aprovacao_status:ap[0]?ap[0].status:null,solicitacoes:sols,foto_requerida:proximo?precisaFoto(f.id,data,proximo):false,hoje:data}); return true;
       }
 
       // Funcionário lança uma batida que esqueceu (sujeita a aprovação; ignora GPS/raio)
@@ -462,8 +465,9 @@ function routes(readBody){
         const data=dataSP();
         const bs=await sbGet(`batidas?funcionario_id=eq.${f.id}&data=eq.${data}&correcao_pendente=is.false&select=*&order=momento.asc`);
         const temT = t => bs.some(x=>x.tipo===t);
-        const tipo = ORDEM.find(t=>!temT(t));
-        if(!tipo){ json(res,409,{erro:'Os 4 pontos de hoje já foram registrados.'}); return true; }
+        const ordem = ordemDoDia(f.nome,data);
+        const tipo = ordem.find(t=>!temT(t));
+        if(!tipo){ json(res,409,{erro:`Os ${ordem.length} pontos de hoje já foram registrados.`}); return true; }
         const agora=new Date().toISOString();
         let justUsada=null;
         if(tipo==='retorno_almoco'){
@@ -485,7 +489,7 @@ function routes(readBody){
           ip, na_rede:naRede(ip,cfg), tem_foto:temFoto, foto_pulada: fotoReq && !temFoto},'return=representation');
         const novaId = Array.isArray(ins) && ins[0] ? ins[0].id : (ins && ins.id);
         if(temFoto && novaId){ try{ await sbInsert('fotos_batida',{batida_id:novaId,imagem:b.foto},'return=minimal'); }catch(e){ /* foto é best-effort, não trava o ponto */ } }
-        const prox=ORDEM.find(t=>t!==tipo && !temT(t))||null;
+        const prox=ordem.find(t=>t!==tipo && !temT(t))||null;
         json(res,200,{ok:true,tipo,rotulo:ROTULO[tipo],distancia:dist,pendente_aprovacao:!!justUsada,proximo:prox,proximo_rotulo:prox?ROTULO[prox]:null}); return true;
       }
 
@@ -866,9 +870,11 @@ function routes(readBody){
         const c=JSON.parse(JSON.stringify(escala5x2.config().cfg));
         c.excecoes=c.excecoes||{}; c.feriados=c.feriados||{};
         let motivo='';
-        const datasDe=(a,z)=>{ const out=[]; if(!/^\d{4}-\d{2}-\d{2}$/.test(String(a||''))) return out; let t=new Date(a+'T12:00:00Z'); const f=new Date((z||a)+'T12:00:00Z'); for(let i=0;t<=f&&i<120;i++){ out.push(t.toISOString().slice(0,10)); t.setUTCDate(t.getUTCDate()+1); } return out; };
+        /* Codex #1328: período acima de 120 dias é RECUSADO (antes era cortado em silêncio e o resto voltava pro rodízio) */
+        const datasDe=(a,z)=>{ const out=[]; if(!/^\d{4}-\d{2}-\d{2}$/.test(String(a||''))) return out; let t=new Date(a+'T12:00:00Z'); const f=new Date((z||a)+'T12:00:00Z'); for(let i=0;t<=f;i++){ if(i>=120) return null; out.push(t.toISOString().slice(0,10)); t.setUTCDate(t.getUTCDate()+1); } return out; };
         if(b.acao==='excecao'){
           const ds=datasDe(b.inicio,b.fim);
+          if(ds===null){ json(res,400,{erro:'Período longo demais: no máximo 120 dias por vez.'}); return true; }
           if(!ds.length){ json(res,400,{erro:'Informe a data (e o fim, se for um período).'}); return true; }
           const quem=String(b.quem||'').trim();
           const e={ quem, tipo:b.tipo };

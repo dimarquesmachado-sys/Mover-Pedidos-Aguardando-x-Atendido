@@ -84,6 +84,12 @@ function validar(c) {
   if (!c || typeof c !== 'object') return ['configuração vazia'];
   if (!dataValida(c.vigencia)) p.push('vigência inválida');
   if (!Array.isArray(c.funcionarios) || !c.funcionarios.length) p.push('sem funcionários');
+  else if (c.funcionarios.some((n) => typeof n !== 'string' || !n.trim())) p.push('nome de funcionário inválido');
+  /* Codex #1328: tipo errado no arquivo (texto no lugar da lista, lista no lugar do mapa) vira problema — nunca exceção, senão o padrão com aviso não chega */
+  if (c.feriados != null && (typeof c.feriados !== 'object' || Array.isArray(c.feriados))) p.push('feriados não é mapa');
+  if (c.excecoes != null && (typeof c.excecoes !== 'object' || Array.isArray(c.excecoes))) p.push('exceções não é mapa');
+  if (c.rodizio != null && typeof c.rodizio !== 'object') p.push('rodízio inválido');
+  if (p.length) return p;
   for (const k of ['jornada_diaria_min', 'jornada_semanal_min', 'intervalo_min']) if (!(Number.isInteger(c[k]) && c[k] > 0 && c[k] < 10000)) p.push(k + ' inválido');
   if (!horaValida(c.entrada) || !horaValida(c.saida)) p.push('entrada/saída inválidas');
   const nomes = new Set((c.funcionarios || []).map(chaveNome));
@@ -122,7 +128,7 @@ function criar(o) {
     let st = null; try { st = fs.statSync(arquivo); } catch (e) { return { cfg: PADRAO, origem: 'padrao' }; }
     if (_cache && st.mtimeMs === _mtime) return _cache;
     let c = null; try { c = JSON.parse(fs.readFileSync(arquivo, 'utf8')); } catch (e) { c = null; }
-    const probs = c ? validar(c) : ['arquivo ilegível'];
+    let probs; try { probs = c ? validar(c) : ['arquivo ilegível']; } catch (e) { probs = ['configuração com formato inesperado']; }
     _cache = probs.length ? { cfg: PADRAO, origem: 'padrao', aviso: 'a configuração gravada tem problema (' + probs.slice(0, 3).join('; ') + ') — valendo o padrão do documento' } : { cfg: c, origem: 'arquivo' };
     _mtime = st.mtimeMs;
     return _cache;

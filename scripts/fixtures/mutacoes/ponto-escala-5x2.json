@@ -112,6 +112,24 @@
    "arquivo": "ponto/index.js",
    "de": "feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,",
    "para": "feriado_trab:false,"
+  },
+  {
+   "nome": "p19 — especial sem almoço volta a pedir as 4 batidas",
+   "arquivo": "ponto/index.js",
+   "de": "? ['entrada','saida'] : ORDEM; }",
+   "para": "? ORDEM : ORDEM; }"
+  },
+  {
+   "nome": "p20 — período acima de 120 dias volta a ser cortado em silêncio",
+   "arquivo": "ponto/index.js",
+   "de": "if(i>=120) return null;",
+   "para": "if(i>=120) return out;"
+  },
+  {
+   "nome": "p21 — tipo errado na configuração volta a estourar",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "  if (p.length) return p;\n",
+   "para": "\n"
   }
  ]
 }

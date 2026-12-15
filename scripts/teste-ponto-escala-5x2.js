@@ -148,6 +148,15 @@ const HOJE = '2027-03-01';
   fs.writeFileSync(arq, '{ quebrado');
   const k = e2.config();
   assert.ok(k.origem === 'padrao' && /problema/.test(k.aviso || ''), 'arquivo ilegível: o padrão vale, COM aviso');
+  /* Codex #1328: JSON válido com o TIPO errado (texto no lugar da lista) — vira aviso, nunca exceção */
+  for (const [campo, valor] of [['funcionarios', 'Adriano'], ['funcionarios', [1, 2]], ['feriados', ['2026-12-25']], ['excecoes', 'x'], ['rodizio', 5]]) {
+    const torto = JSON.parse(JSON.stringify(E.PADRAO)); torto[campo] = valor;
+    assert.doesNotThrow(() => E.validar(torto), 'validar não estoura com ' + campo + ' = ' + JSON.stringify(valor));
+    assert.ok(E.validar(torto).length > 0, campo + ' com tipo errado é problema');
+    fs.writeFileSync(arq, JSON.stringify(torto));
+    const kt = e2.config();
+    assert.ok(kt.origem === 'padrao' && /problema/.test(kt.aviso || ''), 'tipo errado no arquivo (' + campo + '): o padrão vale, COM aviso');
+  }
 }
 
 /* ═══ o módulo inteiro (ponto/index.js) com o Supabase de mentira: T18, T19, T20 ═══ */
@@ -260,6 +269,23 @@ async function post(p, body) {
   const Dy = (await get('/ponto/admin/dias?funcionario_id=3&inicio=2026-12-28&fim=2026-12-29')).j.dias;
   assert.deepStrictEqual(Dy.find((x) => x.data === '2026-12-29').turnos, [['08:00', '15:00']], 'especial sem almoço: um turno');
   assert.deepStrictEqual(Dy.find((x) => x.data === '2026-12-28').turnos, [['08:00', '12:00'], ['13:36', '18:00']], 'dia normal: os dois turnos com 1h36 de almoço');
+  /* Codex #1328: no especial sem almoço o funcionário bate entrada e SAÍDA (a 2ª batida não vira saída pro almoço) */
+  const crypto = require('crypto');
+  const tokenDe = (fid) => { const pl = `${fid}.${Date.now() + 3600e3}.${crypto.createHash('sha256').update('').digest('hex').slice(0, 12)}`; return Buffer.from(pl).toString('base64') + '.' + crypto.createHmac('sha256', process.env.PONTO_SESSION_SECRET).update(pl).digest('hex'); };
+  const Mb = await post('/ponto/minhas-batidas', { token: tokenDe(3), data: '2026-12-29' });
+  assert.ok(Mb.s === 200 && JSON.stringify(Mb.j.ordem) === '["entrada","saida"]' && Mb.j.proximo === 'entrada', 'especial sem almoço: só entrada e saída ' + JSON.stringify(Mb.j));
+  bat(3, '2026-12-29', '08:00');
+  const Mb2 = await post('/ponto/minhas-batidas', { token: tokenDe(3), data: '2026-12-29' });
+  assert.strictEqual(Mb2.j.proximo, 'saida', 'depois da entrada, a próxima é a SAÍDA');
+  db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 3 && x.data === '2026-12-29'));   /* o Ygor segue sem batida no mês (o teste do relatório abaixo depende disso) */
+  const Mn = await post('/ponto/minhas-batidas', { token: tokenDe(3), data: '2026-12-28' });
+  assert.strictEqual(Mn.j.ordem.length, 4, 'dia normal: as 4 batidas');
+  /* Codex #1328: período acima de 120 dias é recusado (antes cortava em silêncio) */
+  const Plong = await post('/ponto/admin/programacao', { acao: 'excecao', inicio: '2027-01-01', fim: '2027-12-31', quem: 'Lucas', tipo: 'folga' });
+  assert.strictEqual(Plong.s, 400, 'um ano inteiro de uma vez é recusado ' + JSON.stringify(Plong.j));
+  assert.ok((await get('/ponto/admin/programacao?inicio=2027-01-05&fim=2027-01-05')).j.dias[0].por.Lucas.tipo !== 'folga', 'e nada foi gravado');
+  const P120 = await post('/ponto/admin/programacao', { acao: 'excecao', inicio: '2027-05-01', fim: '2027-08-28', quem: 'Lucas', tipo: 'folga' });
+  assert.strictEqual(P120.s, 200, '120 dias cabem');
   /* Codex #1328: quem está na escala entra no relatório mesmo sem nenhuma batida no mês (as faltas dele aparecem) */
   const R2 = (await get('/ponto/admin/relatorio?ano=2026&mes=12')).j.relatorio;
   assert.ok(R2.some((x) => x.funcionario_id === 3), 'o Ygor, sem batida em dezembro, está no relatório');
