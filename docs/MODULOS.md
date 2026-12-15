@@ -109,6 +109,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/criar-modulo.js` — fábrica do módulo fiscal de uma empresa (rotinas, rotas e crons a partir da configuração).
 - `lib/fiscal/f2-adiados.js` — lista durável dos pedidos que o ML adiou, pro F2 não perdê-los fora da janela.
 - `lib/fiscal/f3-aguardando-ml.js` — lista durável das notas que o ML está segurando, pro F3 mandar quando o ML pedir.
+- `lib/fiscal/fluxos-etiqueta.js` — as regras do F1/F2 das três empresas: a etiqueta do ML (disponível, indisponível, encerrado, desconhecido), a releitura antes do PATCH e o lote em rodízio.
 - `lib/fiscal/fluxos-pedidos.js` — F1 e F2: mover pedidos (AGUARDANDO → ATENDIDO e a nota quando o ML pede).
 - `lib/fiscal/lixas-a-combinar.js` — diz se o pedido tem lixa A-COMBINAR (não pode ganhar nota antes de acertar o grão).
 - `lib/fiscal/ml-api.js` — cliente do Mercado Livre usado pelo fiscal (envio, XML da NF-e).

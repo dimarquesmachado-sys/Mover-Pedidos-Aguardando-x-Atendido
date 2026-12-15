@@ -82,7 +82,8 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     assert.ok(/_trava\.decidiu\('F2', \{ id: p\.id, numero: p\.numero, flex: isFlex/.test(s), onde + ': o F2 não anota a decisão de cada pedido');
     assert.ok(/_trava\.decidiu\('F2', \{ id: p\.id, numero: p\.numero, loja: p\.loja && p\.loja\.id, decisao: 'loja fora do Mercado Envios' \}/.test(s), onde + ': o F2 não anota quem ele descarta pela loja');
     assert.ok(/_trava\.anotar\('F2', \{ semTokenML:/.test(s), onde + ': o F2 não anota quando fica sem token do ML');
-    assert.ok(/saida\.indeterminado = true/.test(s) && /if \(_envF1\.indeterminado\)/.test(s), onde + ': prazo/rede do ML ainda vira "sem etiqueta" no F1');
+    /* 15/12 (Codex A052): a classificação vive na peça comum (lib/fiscal/fluxos-etiqueta.js — o teste-fluxos-etiqueta roda) */
+    assert.ok(/_etq\.criarTemEtiquetaML\(/.test(s) && /if \(_envF1\.indeterminado\) \{/.test(s), onde + ': prazo/rede do ML ainda vira "sem etiqueta" no F1');
     assert.ok(/_trava\.vigente\('F1'\)\) break;/.test(s) && /_trava\.vigente\('F2'\)\) break;/.test(s) && /_trava\.vigente\('F2'\) && String/.test(s), onde + ': rodada superada ainda mexe em pedido/nota');
     assert.ok(/etiquetaDesconhecida: _desconhecido/.test(s) && /_comEtq\+\+; _decisaoF2/.test(s), onde + ': contadores do F2 misturam desconhecido/Flex com etiqueta confirmada');
     assert.ok(/estadoFluxos: \(\) => _trava\.estado\(\)/.test(s), onde + ': não exporta o estado');
