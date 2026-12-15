@@ -14,8 +14,8 @@
     {
       "nome": "d2 execução real sem decisão do dono que autorize",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "    if (EXECUCOES_REAIS.includes(e.status) && !(estado.decisao && ['CONCORDO', 'MINHA_DECISAO', 'OUTRA_ESTRATEGIA'].includes(estado.decisao.decisao))) {",
-      "para": "    if (false) {"
+      "de": "    } else if (EXECUCOES_REAIS.includes(e.status) && !(estado.decisao && ['CONCORDO', 'MINHA_DECISAO', 'OUTRA_ESTRATEGIA'].includes(estado.decisao.decisao))) {",
+      "para": "    } else if (false) {"
     },
     {
       "nome": "d3 ADIAR autoriza execução",
@@ -38,20 +38,20 @@
     {
       "nome": "d6 comparação com o Controle sem o número",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "    if (CLASSIFICACOES_COMPARATIVAS.includes(e.classificacao) && !(e.contra_controle && _n(e.contra_controle.incremental) != null)) {",
+      "de": "    if (CLASSIFICACOES_COMPARATIVAS.includes(e.classificacao) && !_comparacaoCompleta(e.contra_controle)) {",
       "para": "    if (false) {"
     },
     {
       "nome": "d7 a projeção não executada entra no ganho",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "const reais = est.filter((s) => s.executada_de_verdade && s.resultado",
-      "para": "const reais = est.filter((s) => s.resultado"
+      "de": "  const reais = est.filter((s) => s.executada_de_verdade && s.resultado && !s.resultado.provisorio &&",
+      "para": "  const reais = est.filter((s) => s.resultado && !s.resultado.provisorio &&"
     },
     {
       "nome": "d8 resultado provisório entra no ganho",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "s.executada_de_verdade && s.resultado && !s.resultado.provisorio && s.resultado.contra_controle",
-      "para": "s.executada_de_verdade && s.resultado && s.resultado.contra_controle"
+      "de": "s.executada_de_verdade && s.resultado && !s.resultado.provisorio &&\n    CLASSIFICACOES_COMPARATIVAS",
+      "para": "s.executada_de_verdade && s.resultado &&\n    CLASSIFICACOES_COMPARATIVAS"
     },
     {
       "nome": "d9 evento de outra empresa entra na recomendação",
@@ -124,6 +124,54 @@
       "arquivo": "lib/vendedor-diario.js",
       "de": "previsao: { acao: c.estrategia_texto, preco: c.preco, ads: c.ads,",
       "para": "previsao: { acao: c.estrategia_texto, preco: c.preco, ads: Object.assign({}, c.ads, { sugerido: c.ads && c.ads.otimizador != null ? c.ads.otimizador : c.ads && c.ads.sugerido }),"
+    },
+    {
+      "nome": "d21 (Codex #1319) inconclusivo entra no desempenho",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  const conclusivos = comResultado.filter((s) => CLASSIFICACOES_AVALIAVEIS.includes(s.resultado.classificacao));",
+      "para": "  const conclusivos = comResultado;"
+    },
+    {
+      "nome": "d22 (Codex #1319) ganho de resultado não comparativo é creditado",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "\n    CLASSIFICACOES_COMPARATIVAS.includes(s.resultado.classificacao) && _comparacaoCompleta(s.resultado.contra_controle));",
+      "para": "\n    s.resultado.contra_controle && _n(s.resultado.contra_controle.incremental) != null);"
+    },
+    {
+      "nome": "d23 (Codex #1319) comparação sem o número do Controle passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "function _comparacaoCompleta(cc) { return !!(cc && _n(cc.incremental) != null && _n(cc.controle) != null); }",
+      "para": "function _comparacaoCompleta(cc) { return !!(cc && _n(cc.incremental) != null); }"
+    },
+    {
+      "nome": "d24 (Codex #1319) o resultado reescreve a direção prevista",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (e.direcao_prevista !== undefined && e.direcao_prevista !== (pv.direcao == null ? null : pv.direcao)) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "d25 (Codex #1319) o resultado reescreve a contribuição prevista",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (e.contribuicao_prevista !== undefined && e.contribuicao_prevista !== (pv.contribuicao_mes == null ? null : pv.contribuicao_mes)) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "d26 (Codex #1319) o placar lê a previsão do resultado em vez da recomendação",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "  const prev = (s) => (s.recomendacao && s.recomendacao.previsao) || {};",
+      "para": "  const prev = (s) => ({ direcao: s.resultado.direcao_observada, contribuicao_mes: s.resultado.contribuicao_observada });"
+    },
+    {
+      "nome": "d27 (Codex #1319) o desfazer depois de retirar a aprovação é recusado",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (e.status === 'REVERTIDA') {\n      if (!estado.aplicada_alguma_vez) throw new Error('diário do vendedor: REVERTIDA sem nada aplicado antes');\n    } else if (",
+      "para": "    if (false) {\n    } else if ("
+    },
+    {
+      "nome": "d28 (Codex #1319) REVERTIDA sem nada aplicado passa",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "      if (!estado.aplicada_alguma_vez) throw new Error('diário do vendedor: REVERTIDA sem nada aplicado antes');\n",
+      "para": ""
     }
   ]
 }

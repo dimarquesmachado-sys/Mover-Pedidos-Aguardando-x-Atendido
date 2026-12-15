@@ -54,14 +54,19 @@ const rodada = V.analisar({ empresa: 'girassol', config: CONF, fichas: FIX.cenar
   assert.deepStrictEqual([h5.decisao.decisao, h5.decisoes.map((d) => d.decisao)], ['CONCORDO', ['ADIAR', 'CONCORDO']]);
   /* em sombra, tudo é SIMULADA; o resultado simulado é SIMULACAO */
   for (const sku of ['C01', 'C05']) D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: ids[sku], status: 'SIMULADA' }, { agora: AGORA + 6000 });
-  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C01, classificacao: 'SIMULACAO', direcao_prevista: 'MELHORA', direcao_observada: 'MELHORA',
-    contribuicao_prevista: 300, contribuicao_observada: 250 }, { agora: AGORA + 7000 });
-  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C05, classificacao: 'SIMULACAO', direcao_prevista: 'MELHORA', direcao_observada: 'PIORA',
-    contribuicao_prevista: 100, contribuicao_observada: -50 }, { agora: AGORA + 8000 });
+  /* o resultado traz só o OBSERVADO: a previsão é a da recomendação (C01 e C05 previram melhora; C12, "nada muda", R$ 0) */
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C01, classificacao: 'SIMULACAO', direcao_observada: 'MELHORA', contribuicao_observada: 250 }, { agora: AGORA + 7000 });
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C05, classificacao: 'SIMULACAO', direcao_observada: 'PIORA', contribuicao_observada: -50 }, { agora: AGORA + 8000 });
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C12, classificacao: 'SIMULACAO', direcao_observada: 'NEUTRA', contribuicao_observada: -20 }, { agora: AGORA + 8500 });
+  /* (Codex #1319) inconclusivo fica à parte: nem melhora nem piora o placar, mesmo trazendo direção */
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C03, classificacao: 'INCONCLUSIVO', direcao_observada: 'MELHORA', contribuicao_observada: 999 }, { agora: AGORA + 8600 });
+  /* e um resultado que tente trocar a previsão (pra parecer que acertou) é recusado */
+  lanca(() => D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C05, classificacao: 'SIMULACAO', direcao_prevista: 'PIORA', direcao_observada: 'PIORA' }), /direção prevista é a da recomendação/);
+  lanca(() => D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: ids.C12, classificacao: 'SIMULACAO', contribuicao_prevista: -20, contribuicao_observada: -20 }), /contribuição prevista é a da recomendação/);
   const p = D.placar(dir, { empresa: 'girassol' });
   assert.strictEqual(p.recomendacoes, rodada.cartoes.length);
   assert.deepStrictEqual([p.dono.decididas, p.dono.por_decisao.CONCORDO, p.dono.por_decisao.DISCORDO, p.dono.por_decisao.OUTRA_ESTRATEGIA, p.dono.por_decisao.ADIAR], [4, 2, 1, 1, 0]);
-  assert.deepStrictEqual([p.previsao.avaliaveis, p.previsao.acerto_direcao_pct, p.previsao.erro_medio_absoluto, p.previsao.vies_medio], [2, 50, 100, -100]);
+  assert.deepStrictEqual([p.previsao.avaliaveis, p.previsao.acerto_direcao_pct, p.previsao.erro_medio_absoluto, p.previsao.vies_medio, p.previsao.inconclusivos], [3, 66.67, 20, -20, 1]);
   /* nada foi executado de verdade: ganho NÃO AVALIÁVEL; a economia projetada do corte (C04) aparece à parte, nunca como ganho */
   assert.deepStrictEqual([p.execucao.executadas_de_verdade, p.ganho_incremental.avaliadas, p.ganho_incremental.total_mes], [0, 0, null]);
   assert.ok(p.projetado_nao_executado.economia_bruta_mes > 0, JSON.stringify(p.projetado_nao_executado));
@@ -117,16 +122,32 @@ const rodada = V.analisar({ empresa: 'girassol', config: CONF, fichas: FIX.cenar
   D.registrar(dir, ev({ tipo: 'DECISAO', decisao: 'CONCORDO' }));
   D.registrar(dir, ev({ tipo: 'EXECUCAO', status: 'EXECUTADA', antes: { ads: 10 }, aplicado: { ads: 21.49 } }));
   lanca(() => D.registrar(dir, ev({ tipo: 'RESULTADO', classificacao: 'SUPERIOR_AO_CONTROLE' })), /precisa da comparação com o Controle/);
-  D.registrar(dir, ev({ tipo: 'RESULTADO', classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 700, controle: 800 }, direcao_prevista: 'MELHORA', direcao_observada: 'MELHORA' }));
+  /* (Codex #1319) o incremental sozinho não basta: o número do Controle tem que vir junto */
+  lanca(() => D.registrar(dir, ev({ tipo: 'RESULTADO', classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 123 } })), /precisa da comparação com o Controle/);
+  D.registrar(dir, ev({ tipo: 'RESULTADO', classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 700, controle: 800 }, direcao_observada: 'MELHORA' }));
   /* outra, executada mas ainda provisória: não entra no ganho */
   const b = D.registrar(dir, D.daCartao(Object.assign(copia(card), { sku: 'C03' }), { empresa: 'girassol' }), { agora: AGORA });
   D.registrar(dir, { tipo: 'DECISAO', empresa: 'girassol', id: b.id, decisao: 'CONCORDO' });
   D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: b.id, status: 'EXECUTADA' });
-  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: b.id, provisorio: true, classificacao: 'AGUARDANDO_ATRIBUICAO', contra_controle: { incremental: 999 } });
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: b.id, provisorio: true, classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 999, controle: 100 } });
+  /* executada, mas o resultado é INCONCLUSIVO: o "incremental" dele não vira ganho */
+  const c = D.registrar(dir, D.daCartao(Object.assign(copia(card), { sku: 'C06' }), { empresa: 'girassol' }), { agora: AGORA });
+  D.registrar(dir, { tipo: 'DECISAO', empresa: 'girassol', id: c.id, decisao: 'CONCORDO' });
+  D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: c.id, status: 'EXECUTADA' });
+  D.registrar(dir, { tipo: 'RESULTADO', empresa: 'girassol', id: c.id, classificacao: 'INCONCLUSIVO', direcao_observada: 'MELHORA', contra_controle: { incremental: 999, controle: 1 } });
+  /* (Codex #1319) o dono retira a aprovação depois de aplicar: o desfazer ainda se registra */
+  const r = D.registrar(dir, D.daCartao(Object.assign(copia(card), { sku: 'C02' }), { empresa: 'girassol' }), { agora: AGORA });
+  lanca(() => D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: r.id, status: 'REVERTIDA' }), /sem nada aplicado antes/);
+  D.registrar(dir, { tipo: 'DECISAO', empresa: 'girassol', id: r.id, decisao: 'CONCORDO' });
+  D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: r.id, status: 'EXECUTADA' });
+  D.registrar(dir, { tipo: 'DECISAO', empresa: 'girassol', id: r.id, decisao: 'DISCORDO' });
+  lanca(() => D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: r.id, status: 'EXECUTADA' }), /sem decisão do dono/);
+  assert.strictEqual(D.registrar(dir, { tipo: 'EXECUCAO', empresa: 'girassol', id: r.id, status: 'REVERTIDA' }).status, 'REVERTIDA');
+  assert.strictEqual(D.historia(dir, r.id).execucao.status, 'REVERTIDA');
   const p = D.placar(dir, { empresa: 'ambtotal' });
   assert.strictEqual(p.recomendacoes, 0, 'o placar de uma empresa não vê a outra');
   const g = D.placar(dir, { empresa: 'girassol' });
-  assert.deepStrictEqual([g.execucao.executadas_de_verdade, g.ganho_incremental.avaliadas, g.ganho_incremental.total_mes], [2, 1, 700]);
+  assert.deepStrictEqual([g.execucao.executadas_de_verdade, g.ganho_incremental.avaliadas, g.ganho_incremental.total_mes], [4, 1, 700]);
 }
 
 /* ═══ 4. linha cortada (processo morto no meio): contada como ilegível, a próxima entra na linha dela ═══ */
@@ -140,7 +161,7 @@ const rodada = V.analisar({ empresa: 'girassol', config: CONF, fichas: FIX.cenar
   assert.deepStrictEqual([p.ilegiveis, p.dono.decididas], [1, 1]);
   /* um resultado com "ganho" escrito à mão no arquivo, numa recomendação nunca executada, não entra no placar */
   fs.appendFileSync(D.arquivoDoMes(dir, '2026-12'), JSON.stringify({ em: new Date(AGORA).toISOString(), tipo: 'RESULTADO', empresa: 'girassol', id: a.id,
-    classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 5000 } }) + '\n');
+    classificacao: 'SUPERIOR_AO_CONTROLE', contra_controle: { incremental: 5000, controle: 4000 } }) + '\n');
   assert.deepStrictEqual([D.placar(dir, { empresa: 'girassol' }).ganho_incremental.avaliadas, D.placar(dir, { empresa: 'girassol' }).ganho_incremental.total_mes], [0, null]);
   /* o filtro de datas do placar */
   assert.strictEqual(D.placar(dir, { empresa: 'girassol', de: '2026-12-16' }).recomendacoes, 0);

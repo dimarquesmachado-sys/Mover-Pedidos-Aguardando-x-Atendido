@@ -446,5 +446,5 @@ não é mudança de preço e não pode entrar na conta de frequência da gaiola 
   só das executadas de verdade e comparadas ao Controle; sem isso, "NÃO AVALIÁVEL". A economia só projetada aparece à
   parte, com o aviso de que não é ganho.
 - **Teste do fluxo:** fichas fictícias → vendedor de produção → diário → decisão simulada do dono → resultado simulado →
-  placar (`scripts/teste-vendedor-diario.js`); mutações 20/20. A gaiola unificada (etapa 2) e a reserva entram nesse
+  placar (`scripts/teste-vendedor-diario.js`); mutações 28/28. Só resultado CONCLUSIVO entra no desempenho, a previsão é sempre a da recomendação, a comparação traz o número do Controle e o desfazer se registra mesmo depois de o dono retirar a aprovação (Codex #1319). A gaiola unificada (etapa 2) e a reserva entram nesse
   fluxo quando existirem.
