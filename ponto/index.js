@@ -96,6 +96,21 @@ function fotoValida(s){
    código que o gestor recebe ao cadastrar/resetar. Disco persistente do serviço. */
 const CONVITES_FILE = path.join(process.env.PONTO_DATA_DIR || '/data/ponto', '_convites.json');
 const convites = require('./ponto-convites').criar({ arquivo: CONVITES_FILE });
+/* 15/12/2026 — A ESCALA 5x2 (o documento do dono, vigência 16/12/2026): o que estava programado em cada dia e a apuração dele
+   (ponto/ponto-escala-5x2.js). Só vale de 16/12 em diante e só pra quem está na lista dela — o resto segue o cálculo de
+   sempre. A configuração (folgas, feriados, expedientes especiais) fica no disco do serviço, com histórico. */
+const ESCALA_5X2 = require('./ponto-escala-5x2');
+const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
+const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
+function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null } : null; }
+function hhmmMin(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
+/* o "Pela escala" do tratamento: os dois turnos do dia programado (o almoço padrão começa 12h e dura o intervalo da escala) */
+function turnosDoProg(p, intervalo){
+  if(!p || !p.previsto) return null;
+  const v=p.previsto, ini=v.almoco_ini||'12:00';
+  const fim=v.almoco_fim||hhmmMin(Number(ini.slice(0,2))*60+Number(ini.slice(3))+(intervalo||96));
+  return [[v.entrada,ini],[fim,v.saida]];
+}
 /* Codex #895: criar-senha e reset do MESMO funcionário não podem correr juntos — o PATCH da senha (que espera o banco)
    terminaria DEPOIS do reset e desfaria o reset com a senha antiga. Uma operação por funcionário por vez; a segunda
    responde 409 e pede pra tentar de novo. (Um processo só no Render; a trava é do processo.) */
@@ -201,14 +216,33 @@ function minutosDia(bs){
   if(sa&&ra) almoco=diffMin(sa.momento,ra.momento);
   return { trab, almoco, completo: !!(ent&&sai) };
 }
-function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas){
+/* progDe (opcional, 15/12/2026): dia → o programa da escala 5x2 (ou null). Dia com programa é apurado pela escala nova
+   (ESCALA_5X2.apurarDia); dia sem programa — antes de 16/12, ou funcionário fora da lista — pelo cálculo de sempre, abaixo. */
+function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, progDe, hoje){
   const base = (todasDatas && todasDatas.length) ? todasDatas : [...new Set([...Object.keys(batidasPorDia), ...Object.keys(lancPorData)])].sort();
-  let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0;
+  let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0, abonos=0, folgaTrab=0, faltasDias=0, faltasMin=0;
   const detalhe=[];
   for(const dia of base){
     const dow=diaSemana(dia), abono=lancPorData[dia];
     const esc=escalaDe(dia); const esp=esc.jornada_min[String(dow)] ?? 0; const tol=esc.tolerancia_min ?? 0;
     const arr=batidasPorDia[dia]||[];
+    const prog = progDe ? progDe(dia) : null;
+    if(prog){
+      const mm=minutosDia(arr);
+      const r=ESCALA_5X2.apurarDia(prog,{ trab:mm.trab, almoco:mm.almoco, completo:mm.completo, temBatida:arr.length>0 },abono||null,dia,hoje||dataSP(),tol);
+      const horariosP={}; for(const t of ORDEM){ const x=arr.find(y=>y.tipo===t); horariosP[t]=x?horaSP(x.momento):''; }
+      if(!r.vazio){
+        trabTotal+=r.trabalhado; espTotal+=r.esperado;
+        if(r.saldo_efetivo>0) extras+=r.saldo_efetivo; else if(r.saldo_efetivo<0) deficit+=r.saldo_efetivo;
+        abonos+=r.abono_min; folgaTrab+=r.folga_trabalhada; feriadoTrab+=r.feriado_trabalhado;
+        if(r.falta){ faltasDias++; faltasMin+=r.esperado; }
+        if(arr.length && !ESCALA_5X2.NAO_TRABALHA.has(prog.tipo) && mm.almoco>0 && mm.almoco<almocoMin) almocosCurtos++;
+      }
+      const rot = r.credito_lancamento ? TIPO_LABEL[abono] : ((r.esperado===0 || r.falta) ? r.rotulo : null);
+      detalhe.push({ data:dia, dow, vazio:r.vazio, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol, almoco:mm.almoco, completo:mm.completo, horarios:horariosP,
+        feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), abono: rot });
+      continue;
+    }
     const temBatida=arr.length>0;
     const real = temBatida || !!abono;
     // Feriado COM ponto batido = feriado trabalhado: horas pagas em dobro,
@@ -234,7 +268,8 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas){
     const saldoEf = (!real || ehFeriadoTrab) ? 0 : (Math.abs(saldo)<=tol ? 0 : saldo);
     detalhe.push({ data:dia, dow, vazio:!real, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo, saldo_efetivo:saldoEf, tol, almoco, completo, horarios, feriado_trabalhado: ehFeriadoTrab?trab:0, abono: ehFeriadoTrab?'Feriado trabalhado':(abono?TIPO_LABEL[abono]:null) });
   }
-  return { detalhe, trabalhado:trabTotal, esperado:espTotal, saldo:trabTotal-espTotal, extras, deficit, extras_sabado:extrasSabado, feriado_trabalhado:feriadoTrab, almocos_curtos:almocosCurtos };
+  return { detalhe, trabalhado:trabTotal, esperado:espTotal, saldo:trabTotal-espTotal, extras, deficit, extras_sabado:extrasSabado, feriado_trabalhado:feriadoTrab, almocos_curtos:almocosCurtos,
+    abonos, folga_trabalhada:folgaTrab, faltas_dias:faltasDias, faltas_min:faltasMin };   /* (15/12/2026: as 4 últimas só vêm da escala 5x2) */
 }
 
 // ── Senha (scrypt) e token de sessão ──────────────────────────────────
@@ -465,7 +500,7 @@ function routes(readBody){
         const escDe=await montarEscalas([f.id]);
         const todasDatas=[]; let dd=new Date(inicio+'T12:00:00Z'); const fdd=new Date(fim+'T12:00:00Z');
         while(dd<=fdd){ todasDatas.push(dd.toISOString().slice(0,10)); dd.setUTCDate(dd.getUTCDate()+1); }
-        const r=agregar(porDia,lmap,(dia)=>escDe(f.id,dia,fb),cfg.almoco_minimo,todasDatas);
+        const r=agregar(porDia,lmap,(dia)=>escDe(f.id,dia,fb),cfg.almoco_minimo,todasDatas,(dia)=>escala5x2.programa(f.nome,dia),dataSP());
         json(res,200,{inicio,fim,...r}); return true;
       }
 
@@ -558,11 +593,26 @@ function routes(readBody){
         const remPorDia={}; for(const s of solRem){ (remPorDia[s.data]=remPorDia[s.data]||[]).push({id:s.id,tipo:s.tipo,hora:horaSP(s.momento),justificativa:s.justificativa}); }
         const corrs=await sbGet(`correcoes_ponto?funcionario_id=eq.${fid}&data=gte.${ini}&data=lte.${fim}&select=data,tipo,hora_original`);
         const corrPorDia={}; for(const c of corrs){ (corrPorDia[c.data]=corrPorDia[c.data]||{})[c.tipo]=c.hora_original; }
+        const fNome=((await sbGet(`funcionarios?id=eq.${enc(fid)}&select=nome`))[0]||{}).nome||'';   /* 15/12/2026: a escala 5x2 é por funcionário */
+        const hojeSP=dataSP(), cfg5=escala5x2.config().cfg;
         // todos os dias do intervalo
         const datas=[]; let dt=new Date(ini+'T12:00:00Z'); const fdt=new Date(fim+'T12:00:00Z');
         while(dt<=fdt){ datas.push(dt.toISOString().slice(0,10)); dt.setUTCDate(dt.getUTCDate()+1); }
         const dias=datas.map(data=>{
           const esc=escDe(fid,data,fb);
+          const prog=escala5x2.programa(fNome,data);
+          if(prog){   /* 15/12/2026: dia da escala 5x2 (ponto/ponto-escala-5x2.js) */
+            const tolP=esc.tolerancia_min ?? 0, abonoP=lmap[data], arrP=porDia[data]||[];
+            const mmP=minutosDia(arrP);
+            const r=ESCALA_5X2.apurarDia(prog,{ trab:mmP.trab, almoco:mmP.almoco, completo:mmP.completo, temBatida:arrP.length>0 },abonoP||null,data,hojeSP,tolP);
+            const horariosP={}; for(const t of ORDEM){ const b=arrP.find(x=>x.tipo===t); horariosP[t]=b?horaSP(b.momento):''; }
+            const fotosP = arrP.filter(x=>x.tem_foto).map(x=>({tipo:x.tipo, id:x.id, na_rede:!!x.na_rede, hora:horariosP[x.tipo]||''}));
+            return { data, dow:diaSemana(data), escala:'Escala 5x2 ('+hhmmMin(cfg5.jornada_semanal_min).replace(':00','')+'h)', turnos:turnosDoProg(prog,cfg5.intervalo_min),
+                     vazio:r.vazio, abono_tipo:abonoP||null, abono: abonoP?TIPO_LABEL[abonoP]:null,
+                     feriado_trab:false, feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), rotulo:r.rotulo,
+                     aprovacao: apMap[data]||null, solicitacao: solSet.has(data),
+                     horarios:horariosP, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol:tolP, fotos:fotosP, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[] };
+          }
           const dow=diaSemana(data), esp=esc.jornada_min[String(dow)] ?? 0, tol=esc.tolerancia_min ?? 0, abono=lmap[data];
           const arr=porDia[data]||[];
           const ehFeriadoTrab=(abono==='feriado' && arr.length>0);
@@ -797,6 +847,51 @@ function routes(readBody){
         json(res,200,{ok:true}); return true;
       }
 
+      // ───────── ESCALA 5x2: A PROGRAMAÇÃO (15/12/2026) ─────────
+      if (method==='GET' && p==='/ponto/admin/programacao') {
+        if(!adminOk(req)) return naoAutorizado(res);
+        const ini=urlObj.searchParams.get('inicio'), fim=urlObj.searchParams.get('fim');
+        const k=escala5x2.config();
+        /* quem está na escala e não casa com nenhum cadastro ativo (o primeiro nome) — o painel avisa: pra esse, a escala não vale */
+        const ativos=new Set((await sbGet('funcionarios?ativo=eq.true&select=nome')).map(f=>ESCALA_5X2.chaveNome(f.nome)));
+        const semCadastro=k.cfg.funcionarios.filter(n=>!ativos.has(ESCALA_5X2.chaveNome(n)));
+        json(res,200,{ config:k.cfg, origem:k.origem, aviso:k.aviso||null, funcionarios:k.cfg.funcionarios, sem_cadastro:semCadastro, tipos:ESCALA_5X2.TIPOS_EXCECAO, cores:ESCALA_5X2.COR, dias:escala5x2.calendario(ini,fim) }); return true;
+      }
+      if (method==='POST' && p==='/ponto/admin/programacao') {
+        if(!adminOk(req)) return naoAutorizado(res);
+        const b=await readBody(req);
+        const c=JSON.parse(JSON.stringify(escala5x2.config().cfg));
+        c.excecoes=c.excecoes||{}; c.feriados=c.feriados||{};
+        let motivo='';
+        const datasDe=(a,z)=>{ const out=[]; if(!/^\d{4}-\d{2}-\d{2}$/.test(String(a||''))) return out; let t=new Date(a+'T12:00:00Z'); const f=new Date((z||a)+'T12:00:00Z'); for(let i=0;t<=f&&i<120;i++){ out.push(t.toISOString().slice(0,10)); t.setUTCDate(t.getUTCDate()+1); } return out; };
+        if(b.acao==='excecao'){
+          const ds=datasDe(b.inicio,b.fim);
+          if(!ds.length){ json(res,400,{erro:'Informe a data (e o fim, se for um período).'}); return true; }
+          const quem=String(b.quem||'').trim();
+          const e={ quem, tipo:b.tipo };
+          if(b.tipo==='especial'){ Object.assign(e,{ entrada:b.entrada, saida:b.saida, almoco_ini:b.almoco_ini||undefined, almoco_fim:b.almoco_fim||undefined, trabalho_min:Number(b.trabalho_min), abono_min:Number(b.abono_min||0) }); }
+          if(b.obs) e.obs=String(b.obs).slice(0,200);
+          for(const d of ds){ const l=(c.excecoes[d]||[]).filter(x=>x && ESCALA_5X2.chaveNome(x.quem)!==ESCALA_5X2.chaveNome(quem)); l.push(Object.assign({},e)); c.excecoes[d]=l; }
+          motivo=`exceção ${b.tipo} · ${quem} · ${ds[0]}${ds.length>1?' a '+ds[ds.length-1]:''}`;
+        } else if(b.acao==='remover'){
+          const l=(c.excecoes[b.data]||[]).filter(x=>x && ESCALA_5X2.chaveNome(x.quem)!==ESCALA_5X2.chaveNome(b.quem));
+          if(l.length) c.excecoes[b.data]=l; else delete c.excecoes[b.data];
+          motivo=`remove exceção · ${b.quem} · ${b.data}`;
+        } else if(b.acao==='feriado'){
+          if(!String(b.nome||'').trim()){ json(res,400,{erro:'Dê o nome do feriado.'}); return true; }
+          c.feriados[b.data]=String(b.nome).trim().slice(0,80); motivo=`feriado ${b.data} ${c.feriados[b.data]}`;
+        } else if(b.acao==='remover_feriado'){
+          delete c.feriados[b.data]; motivo=`remove feriado ${b.data}`;
+        } else if(b.acao==='jornada'){
+          for(const k of ['jornada_diaria_min','jornada_semanal_min','intervalo_min']) if(b[k]!==undefined) c[k]=Number(b[k]);
+          for(const k of ['entrada','saida']) if(b[k]!==undefined) c[k]=String(b[k]);
+          motivo='jornada';
+        } else { json(res,400,{erro:'Ação desconhecida.'}); return true; }
+        const r=escala5x2.salvar(c,'admin',motivo);
+        if(!r.ok){ json(res,400,{erro:r.erro}); return true; }
+        json(res,200,{ok:true}); return true;
+      }
+
       if (method==='GET' && p==='/ponto/admin/relatorio') {
         if(!adminOk(req)) return naoAutorizado(res);
         const ano=+urlObj.searchParams.get('ano'), mes=+urlObj.searchParams.get('mes');
@@ -816,7 +911,7 @@ function routes(readBody){
         const relatorio=[];
         for(const fid of fids){
           const f=fmap[fid]||{nome:'(removido)',matricula:''};
-          const r=agregar(bat[fid]||{}, lmap[fid]||{}, (dia)=>escDe(fid,dia,fb), cfg.almoco_minimo, todasDatas);
+          const r=agregar(bat[fid]||{}, lmap[fid]||{}, (dia)=>escDe(fid,dia,fb), cfg.almoco_minimo, todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP());
           relatorio.push({funcionario_id:fid,nome:f.nome,matricula:f.matricula,...r});
         }
         relatorio.sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
