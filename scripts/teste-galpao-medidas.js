@@ -289,39 +289,40 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     const nums = () => ficha.filhos.filter((f) => f.dataset.ponto != null).sort((x, y) => Number(x.dataset.ponto) - Number(y.dataset.ponto));   /* (pelo número — no desenho vêm de cima pra baixo) */
     const html = () => ficha.innerHTML;
     vm.runInContext("abrir('A-08')", caixa);
-    /* o PRÉDIO DE FRENTE com as medidas, na ordem em que se mede (o vão, a coluna, as longarinas de baixo pra cima, a folga), cada uma
-       com o NOME do desenho da equipe (15/12 — o dono: "Segue a nomenclatura disso ao inves de números q vc colocou"): V, M, N1/E1 a
-       longarina de baixo (a do nível 02), N2/E2… e F */
+    /* o PRÉDIO DE FRENTE com as medidas, na ordem em que se mede (de baixo pra cima: o vão, a coluna, as longarinas, a folga) */
     assert.ok(/<h2>A-08<\/h2>/.test(html()) && html().includes('<div class="pd palete" style="--pn:42px">') && html().includes('ferro do telhado') && html().includes('<div class="pd-chao">chão</div>'), 'o desenho do porta-palete');
-    /* (15/12) o vão (V) NO ALTO DO PRÉDIO, logo abaixo do ferro — no pé, embaixo do chão, a equipe nem via (o dono: "tava mto embaixo lá
-       no porta palete, funcionário nem sabia q tinha isso" … "seria legal dar um visual mais real"): o V na cota de uma coluna à outra.
-       A coluna (M) no nível de baixo, perto do chão (o dono: "A largura da coluna M, coloca lá embaixão perto do chão ali mais embaixo
-       do E1"), com a setinha pra coluna */
+    /* (15/12) O VÃO E A COLUNA EMBAIXO, perto do chão (o dono: "O vão acho legal colocar em baixo" … "A largura da coluna M, coloca lá
+       embaixão perto do chão ali mais embaixo do E1"): no nível de baixo, em cima dos paletes, a cota do vão de uma coluna à outra e,
+       embaixo dela, a coluna com a setinha */
     const nivelLinha = (n) => html().indexOf('<span class="pd-n"><b>' + n + '</b>');
-    assert.ok(html().indexOf('data-ponto="0"') > html().indexOf('ferro do telhado') && html().indexOf('data-ponto="0"') < nivelLinha('05') &&
-      /<span class="pd-cota">◂<i><\/i><button[^>]*data-ponto="0"[\s\S]*?<\/button><i><\/i>▸<\/span><\/div><\/div>/.test(html()), 'o V na cota de uma coluna à outra, no alto (logo abaixo do ferro, antes do nível 05)');
-    assert.ok(html().indexOf('data-ponto="1"') > nivelLinha('01') && html().indexOf('data-ponto="1"') < html().indexOf('<div class="pd-chao">') &&
-      html().indexOf('data-ponto="1"') > html().indexOf('aria-label="E1.') &&
-      /<span class="pd-col pd-m"><button[^>]*data-ponto="1"[\s\S]*?<\/button><i class="pd-mseta"><\/i><\/span><div class="pd-pals">/.test(html()),
-      'o M no nível de baixo, perto do chão (embaixo do E1), em cima dos paletes, com a setinha pra coluna');
+    assert.ok(html().indexOf('data-ponto="0"') > nivelLinha('01') && html().indexOf('data-ponto="1"') > nivelLinha('01') && html().indexOf('data-ponto="1"') < html().indexOf('<div class="pd-chao">') &&
+      /<div class="pd-baixo"><span class="pd-cota">◂<i><\/i><button[^>]*data-ponto="0"[\s\S]*?<\/button><i><\/i>▸<\/span><span class="pd-col pd-m"><button[^>]*data-ponto="1"[\s\S]*?<\/button><i class="pd-mseta"><\/i><\/span><\/div><div class="pd-pals">/.test(html()),
+      'no nível de baixo (embaixo da longarina do 02), em cima dos paletes: a cota do vão de coluna a coluna e a coluna com a setinha');
+    /* (15/12) a FOLGA: no nível de cima, a setinha do topo da última longarina até o ferro (o dono: "E onde é o FOlga, é a medida do
+       topo da última longarina, até o teto (onde tá ferro do telhado = topo do galpão)") */
+    assert.ok(/<span class="pd-n"><b>05<\/b>[\s\S]*?<div class="pd-folga"><button[^>]*data-ponto="10"[\s\S]*?<\/button><\/div><i class="pd-fseta"><\/i>/.test(html()) && (html().match(/pd-fseta/g) || []).length === 1,
+      'a folga no nível de cima, com a setinha até o ferro (uma só)');
+    assert.ok(html().indexOf('<div class="pd-folga">') < html().indexOf('<div class="pd-viga">'), 'a folga ANTES da 1ª longarina (no nível de cima, não no de baixo)');
     /* (15/12) AS SETAS DO N (o dono: "onde seria o q chama de N1, N2, tb uma setinha do chão até eles" … "até o topo da longarina"): à
-       esquerda, uma por longarina (o A-08: 4), do chão até o topo dela — a do N1 colada no prédio. Linha a linha, de cima pra baixo,
-       da seta de fora (N4) pra de dentro (N1): c = começa ali (no topo da longarina), p = passa */
+       esquerda, uma por longarina (o A-08: 4), do chão até o topo dela — a da longarina de baixo colada no prédio. Linha a linha, de
+       cima pra baixo, da seta de fora pra de dentro: c = começa ali (no topo da longarina), p = passa */
     const setas = () => [...html().matchAll(/<span class="pd-n(?: pd-n-chao)?"><b>([^<]*)<\/b><span class="pd-setas">((?:<i[^>]*><\/i>)*)<\/span><\/span>/g)]
       .map((x) => (x[1] || '__') + ':' + [...x[2].matchAll(/<i(?: class="([^"]*)")?><\/i>/g)].map((y) => (y[1] || '.').replace(' ab', '*')).join(''));
-    assert.deepStrictEqual(setas(), ['__:....', '05:....', '__:c...', '04:p...', '__:pc..', '03:pp..', '__:ppc.', '02:ppp.', '__:pppc*', '01:pppp*', '__:....'],
-      'o alto (nada), cada nível e cada longarina; a do N1 (a aberta: o campo do 02) começa na longarina do 02, branca, e desce até o chão');
-    /* o E: a marquinha de cima a baixo da longarina, do lado do botão do E (uma por longarina) */
-    assert.strictEqual((html().match(/<span class="pd-ee"><button[^>]*aria-label="E\d[^"]*"[\s\S]*?<\/button><i class="pd-e"><\/i><\/span>/g) || []).length, 4, 'o "I" do E em cada longarina, depois do botão dele (encostado na coluna da direita)');
-    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label']), ['V. Vão livre: 229 cm', 'M. Largura da coluna: 8 cm',
-      'N1. Nível 02: do chão até o TOPO da longarina: falta medir', 'E1. Nível 02: a altura da própria longarina: 11,5 cm',
-      'N2. Nível 03: do chão até o TOPO da longarina: falta medir', 'E2. Nível 03: a altura da própria longarina: 11,5 cm',
-      'N3. Nível 04: do chão até o TOPO da longarina: falta medir', 'E3. Nível 04: a altura da própria longarina: 11 cm',
-      'N4. Nível 05: do chão até o TOPO da longarina: falta medir', 'E4. Nível 05: a altura da própria longarina: 11 cm',
-      'F. Folga do nível 05 até o ferro: falta medir'], 'cada medida com o nome do desenho, o que falta em amarelo (o A-08: 5 níveis; as longarinas da 2ª medição)');
-    { const nome = {}; for (const x of html().matchAll(/<button[^>]*data-ponto="(\d+)"[^>]*><b class="num">([^<]*)<\/b>/g)) nome[x[1]] = x[2];
-    assert.deepStrictEqual(nums().map((b) => nome[b.dataset.ponto]),
-      ['V', 'M', 'N1', 'E1', 'N2', 'E2', 'N3', 'E3', 'N4', 'E4', 'F'], 'o nome na bolinha de cada uma (não o número da ordem)'); }
+    assert.deepStrictEqual(setas(), ['05:....', '__:c...', '04:p...', '__:pc..', '03:pp..', '__:ppc.', '02:ppp.', '__:pppc*', '01:pppp*', '__:....'],
+      'cada nível e cada longarina; a da longarina do 02 (a aberta) começa nela, branca, e desce até o chão');
+    /* o E: a setinha de cima a baixo dentro da longarina, do lado do botão dele (uma por longarina) */
+    assert.strictEqual((html().match(/<span class="pd-ee"><button[^>]*aria-label="Nível \d\d: a altura da própria longarina[^"]*"[\s\S]*?<\/button><i class="pd-e"><\/i><\/span>/g) || []).length, 4, 'a setinha do E dentro de cada longarina, do lado do botão dele');
+    /* (15/12) o botão com SÓ O VALOR (o dono: "a altura da longarina, nem precisa de E1, E2, visualmente é fácil entender. dá pra tirar e
+       poluir menos. acho q mesma coisa com os N1, V, F todos demais"): o que é cada um, a seta diz (e o leitor de tela, o nome inteiro) */
+    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label']), ['Vão livre: 229 cm', 'Largura da coluna: 8 cm',
+      'Nível 02: do chão até o TOPO da longarina: falta medir', 'Nível 02: a altura da própria longarina: 11,5 cm',
+      'Nível 03: do chão até o TOPO da longarina: falta medir', 'Nível 03: a altura da própria longarina: 11,5 cm',
+      'Nível 04: do chão até o TOPO da longarina: falta medir', 'Nível 04: a altura da própria longarina: 11 cm',
+      'Nível 05: do chão até o TOPO da longarina: falta medir', 'Nível 05: a altura da própria longarina: 11 cm',
+      'Folga: do topo da última longarina até o ferro do telhado: falta medir'], 'cada medida, o que falta em amarelo (o A-08: 5 níveis; as longarinas da 2ª medição)');
+    { const dentro = {}; for (const x of html().matchAll(/<button[^>]*data-ponto="(\d+)"[^>]*>([\s\S]*?)<\/button>/g)) dentro[x[1]] = x[2];
+      for (const b of nums()) { const r = b.attrs['aria-label'], v = /falta medir$/.test(r) ? '?' : / ([\d,]+) cm$/.exec(r)[1];
+        assert.strictEqual(dentro[b.dataset.ponto], '<b class="v">' + v + '</b>', 'no botão, só o valor (ou o "?"): ' + r); } }
     assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, false, true, false, true, false, true, false, true]);
     /* abre já no 1º que falta, com o campo logo embaixo da longarina dele (entre a longarina do 02 e o nível 01) */
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '2', '']);
@@ -348,13 +349,26 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     /* não salvou: tudo volta, com o digitado */
     responder(1, 500, { ok: false, erro: 'disco cheio' }); await folga();
     assert.deepStrictEqual([travados().every((d) => d === false), els.edValor.value, els.fMsg.textContent, ficha.sets], [true, '81', 'Não salvou: disco cheio', desenhos], 'não salvou: volta, com o digitado');
+    /* (15/12 — o dono: "funcionário falou q nao ta salvando") o aviso TAMBÉM dentro do campo aberto, embaixo do OK — no pé da ficha, com
+       o teclado aberto, ninguém via */
+    assert.deepStrictEqual([els.edMsg.textContent, els.edMsg.className], ['Não salvou: disco cheio', 'ed-msg msg erro'], 'o "não salvou" perto do OK');
+    /* o que não é número em cm: recusado ali mesmo, sem mandar — e o que parece metro, com a conta pronta */
+    els.edValor.value = '2,29';
+    vm.runInContext('salvar()', caixa); await folga();
+    assert.deepStrictEqual([pedidos.length, els.edMsg.textContent, els.edMsg.className, els.edValor.value],
+      [2, 'Não salvou: só números em centímetros, com no máximo uma casa depois da vírgula (ex.: 228 ou 11,5). Parece metro: 2,29 m = 229 cm.', 'ed-msg msg erro', '2,29'], 'o metro: recusado perto do OK, com a conta');
+    els.edValor.value = '8x';
+    vm.runInContext('salvar()', caixa); await folga();
+    assert.deepStrictEqual([pedidos.length, els.edMsg.textContent], [2, 'Não salvou: só números em centímetros, com no máximo uma casa depois da vírgula (ex.: 228 ou 11,5).'], 'o que não é número: sem a conta do metro');
+    els.edValor.value = '81';
     /* salvou: a ficha com o gravado (pela peça de produção) e o campo já no PRÓXIMO que falta — a longarina do 03, do chão (a altura
        da do 02 já veio da medição) */
     vm.runInContext('salvar()', caixa); await folga();
     responder(2, 200, GM.salvar(pedidos[2].corpo, 'lucas', T + 200)); await folga();
     assert.deepStrictEqual([ficha.sets, els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1], travados().every((d) => d === false)],
-      [desenhos + 1, 'altura', '3', '', '✓ salvo — agora: N2', true], 'salvou: o próximo que falta, aberto');
-    assert.strictEqual(nums()[2].attrs['aria-label'], 'N1. Nível 02: do chão até o TOPO da longarina: 81 cm', 'a medida com o valor');
+      [desenhos + 1, 'altura', '3', '', '✓ salvo — segue na próxima', true], 'salvou: o próximo que falta, aberto');
+    assert.ok(/id="edMsg" role="status">✓ salvo — segue na próxima<\/div>/.test(html()) && /class="ed-msg msg ok"/.test(html()), 'o "salvo" também no campo que abriu (perto do OK)');
+    assert.strictEqual(nums()[2].attrs['aria-label'], 'Nível 02: do chão até o TOPO da longarina: 81 cm', 'a medida com o valor');
     els.edValor.value = '150';
     vm.runInContext('salvar()', caixa); await folga();
     responder(3, 200, GM.salvar(pedidos[3].corpo, 'lucas', T + 201)); await folga();
@@ -395,18 +409,21 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       assert.ok(!els.edValor || !/id="edValor"/.test(html()), 'o prédio completo abre sem campo aberto');
       vm.runInContext('abrirPonto(0)', caixa);
       assert.strictEqual(els.edValor.dataset.campo, 'vao');
-      assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="0"') && html().indexOf('id="ed"') < html().indexOf('<span class="pd-n"><b>05</b>'), 'o campo do vão abre logo embaixo dele, no alto (antes do nível 05)');
-      assert.ok(/<span class="pd-col pd-m"><button[^>]*data-ponto="1"/.test(html()) && !/pd-m ab/.test(html()), 'o vão aberto: a coluna sem destaque');
+      assert.ok(html().indexOf('id="ed"') > html().indexOf('data-ponto="1"') && html().indexOf('id="ed"') > html().indexOf('<span class="pd-n"><b>01</b>') && html().indexOf('id="ed"') < html().indexOf('<div class="pd-chao">'), 'o campo do vão abre logo embaixo dele, perto do chão');
+      assert.ok(/<span class="pd-cota ab">◂/.test(html()) && /<span class="pd-col pd-m"><button[^>]*data-ponto="1"/.test(html()) && !/pd-m ab/.test(html()), 'o vão aberto: a cota dele em branco, a coluna sem destaque');
       vm.runInContext('abrirPonto(1)', caixa);
       assert.ok(/<span class="pd-col pd-m ab">[\s\S]*?<i class="pd-mseta ab"><\/i><\/span>/.test(html()), 'a coluna aberta: as setinhas dela em branco');
       assert.ok(html().indexOf('id="ed"') > html().indexOf('<span class="pd-n"><b>01</b>') && html().indexOf('id="ed"') < html().indexOf('<div class="pd-chao">'), 'o campo da coluna abre embaixo dela, perto do chão');
       vm.runInContext('abrirPonto(3)', caixa);
-      assert.ok(/<span class="pd-ee"><button[^>]*aria-label="E1\.[\s\S]*?<\/button><i class="pd-e ab"><\/i><\/span>/.test(html()) && (html().match(/class="pd-e ab"/g) || []).length === 1, 'o E1 aberto: a marquinha dele em branco (só ela)');
+      assert.ok(/<span class="pd-ee"><button[^>]*aria-label="Nível 02: a altura[\s\S]*?<\/button><i class="pd-e ab"><\/i><\/span>/.test(html()) && (html().match(/class="pd-e ab"/g) || []).length === 1, 'o E1 aberto: a marquinha dele em branco (só ela)');
+      /* (15/12) a folga aberta: a setinha dela em branco, e o campo logo embaixo do nível de cima (antes da longarina dele) */
+      vm.runInContext('abrirPonto(10)', caixa);
+      assert.ok(/<i class="pd-fseta ab"><\/i>/.test(html()) && html().indexOf('id="ed"') > html().indexOf('<span class="pd-n"><b>05</b>') && html().indexOf('id="ed"') < html().indexOf('<div class="pd-viga">'), 'a folga aberta: a setinha em branco, o campo embaixo do nível de cima');
       vm.runInContext('abrirPonto(0)', caixa);
       els.edValor.value = '';
       vm.runInContext('salvar()', caixa); await folga();
       responder(5, 200, GM.salvar(pedidos[5].corpo, 'lucas', T + 301)); await folga();
-      assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], ['vao', '', '✓ salvo — agora: V'], 'a apagada fica faltando: o campo continua nela');
+      assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], ['vao', '', '✓ salvo — segue na próxima'], 'a apagada fica faltando: o campo continua nela');
       /* o "pular ▸" com ela sendo a única que falta: vai pra seguinte (não fica parado nela) */
       vm.runInContext('pular()', caixa);
       assert.strictEqual(els.edValor.dataset.campo, 'montante', 'o pular sai da única que falta');
@@ -447,9 +464,21 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       assert.deepStrictEqual(rolagens, [148], 'o campo seguinte, depois do OK, acima do teclado');
       delete retangulos.ed; vv.height = 780; caixa.document.activeElement = null; vv.ouvintes.resize();
     }
+    /* o porta-palete de um nível só (sem longarina): a folga é do chão até o ferro; o vão, a coluna e a folga no mesmo nível */
+    { const um = P.ruas().reduce((l, r) => l.concat(r.impar, r.par), []).find((x) => x.tipo === 'palete' && x.niveis === 1);
+      assert.ok(um, 'há porta-palete de um nível só na planta');
+      vm.runInContext("abrir('" + um.codigo + "')", caixa);
+      assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].replace(/: (falta medir|[\d,]+ cm)$/, '')), ['Vão livre', 'Largura da coluna', 'Folga: do chão até o ferro do telhado'], um.codigo + ': o vão, a coluna e a folga (do chão)');
+      assert.ok(/<div class="pd-esp so1">[\s\S]*?<div class="pd-folga">[\s\S]*?<i class="pd-fseta"><\/i><div class="pd-baixo">/.test(html()), 'a folga (na esquerda: so1) e, embaixo, o vão e a coluna'); }
+    vm.runInContext("abrir('A-08')", caixa);
+    assert.ok(!/ so1"/.test(html()), 'o prédio de vários níveis: a folga na direita, como sempre');
     /* a ESTANTE: a 1ª bandeja de baixo é a do nível 01 (N1, sem E1 — a conta não usa a altura dela), a profundidade é o P */
     vm.runInContext("abrir('G-01')", caixa);
-    assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].split('.')[0]).slice(0, 6), ['V', 'P', 'M', 'N1', 'N2', 'E2'], 'a estante: V, P (no alto), M (embaixo), N1, N2/E2…');
+    assert.deepStrictEqual(nums().map((b) => b.dataset.ponto && b.attrs['aria-label'].split(':')[0]).slice(0, 6), ['Vão livre', 'Profundidade da bandeja', 'Largura da coluna', 'Nível 01', 'Nível 02', 'Nível 02'],
+      'a estante: o vão, a profundidade e a coluna (embaixo), a bandeja do 01 (só do chão), a do 02 (do chão e a altura dela)…');
+    assert.ok(/<button[^>]*aria-label="Profundidade da bandeja[^"]*"[^>]*><span>fundo<\/span><b class="v">/.test(html()), 'a profundidade (sem seta) com a palavra "fundo"');
+    /* as setas da estante: a 1ª é a da bandeja do 01 (a estante não tem chão de nível) */
+    assert.deepStrictEqual(setas(), ['04:....', '__:c...', '03:p...', '__:pc..', '02:pp..', '__:ppc.', '01:ppp.', '__:pppc', '__:....'], 'a estante: uma seta por bandeja, a do 01 colada no prédio');
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];
