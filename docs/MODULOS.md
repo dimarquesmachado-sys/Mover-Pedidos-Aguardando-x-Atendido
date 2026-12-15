@@ -186,7 +186,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/fonte-financeira.js` — de onde veio a comissão e o frete de cada linha do histórico (real, estimado, ausente).
 - `lib/checkout/fotos-catalogo.js` — as fotos dos produtos de uma fonte só: toda madrugada a foto nova dos produtos alterados no Bling (e de 15 em 15 dias de todos) vai pro índice do catálogo e pro cache do dashboard.
 - `lib/checkout/fotos-diarias.js` — guarda uma foto por dia dos leitores que só sabem o "agora" (pra responder "mudou?").
-- `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre).
+- `lib/checkout/freio-etiqueta-shopee.js` — freio da busca direta da etiqueta Shopee (pedido que não resolve não é repetido pra sempre); e a Shopee segurando a etiqueta até um horário dela (`shopeeSegura`: "package_can_not_print" → fora da fila, perguntada de 12 em 12 min).
 - `lib/checkout/fusao-etiqueta.js` — junta a etiqueta do marketplace com o DANFE em ZPL.
 - `lib/checkout/galpao-foto-indice.js` — a foto do produto contado sem foto, lida do índice do catálogo da empresa (sem chamar o Bling).
 - `lib/checkout/galpao-vizinha.js` — a empresa VIZINHA no galpão (Girassol ↔ GOOD, pela ficha `galpaoVizinha` de `config-empresa`): o WMS de uma procura, mostra e lança também os produtos da outra, gravando na contagem (e no Bling) da empresa dona do produto.

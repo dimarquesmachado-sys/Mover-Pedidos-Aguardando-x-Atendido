@@ -1552,7 +1552,7 @@ function renderChips(){
   MKT_ORDEM.forEach(mk=>{ if(cont[mk]) html += chipBtn((MKT[mk]||MKT.outro).n, cont[mk], mk, (MKT[mk]||MKT.outro).c); });
   html += chipBtn('⚡ FLEX', flexN, 'flex');
   if((semEtiqCache||[]).length) html += chipBtn('⚠️ Sem etiqueta', semEtiqCache.length, 'semetiqueta');
-  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');
+  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando liberar', aguardaMLCache.length, 'aguardandoml');   /* 15/12: ML e Shopee */
   const servNovoN = listaCache.filter(servicoDesconhecido).length;
   if(servNovoN) html += chipBtn('⚠️ Serviço a conferir', servNovoN, 'serviconovo');
   box.innerHTML = html;
@@ -1572,10 +1572,10 @@ function renderLista(){
           '<span class="num">'+esc(p.numero||p.id)+'</span>'+
           linkBlingPedido(p)+linkBlingNF(p)+
           ((souAdmin() && /^\d{6,}$/.test(String(p.numero_loja||'').trim()))?'<a href="https://vendedores.mercadolivre.com.br/vendas/'+encodeURIComponent(String(p.numero_loja).trim())+'/detalhe" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="abrir a venda no Mercado Livre (admin)" style="text-decoration:none;font-size:11px;font-weight:700;color:#38bdf8">MKTP↗</a>':'')+
-          '<span class="setag">⏳ aguardando o ML</span>'+
+          '<span class="setag">⏳ aguardando '+(p.marketplace==='shopee'?'a Shopee':'o ML')+'</span>'+
         '</div>'+
         (p.cliente?'<div class="scli">'+esc(p.cliente)+'</div>':'')+
-        '<div class="smeta">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou a etiqueta (aguardando estoque ou envio programado)</div>'+
+        '<div class="smeta">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · '+(p.marketplace==='shopee'?'a Shopee ainda segura a etiqueta (libera no horário que ela mostra) — o sistema pergunta de 12 em 12 min':'o ML ainda não liberou a etiqueta (aguardando estoque ou envio programado)')+'</div>'+
         blocoHora(p)+
       '</div>';
     }).join('');
@@ -1730,8 +1730,8 @@ async function anexarNF(id, numero){
 }
 
 function _avisoDispML(d){   /* 17/10: vendas do ML com prazo de disponibilidade (aguardando estoque) — fora da fila, mas à vista */
-  const l = (d && d.aguardando_disp_pedidos) || []; if (!l.length) return '';
-  return ' <span class="stwarn" onclick="setFiltroMkt(\'aguardandoml\')" title="toque pra ver os pedidos. Vendas do Mercado Livre que o ML ainda não liberou: aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado pelo ML (a etiqueta sai na data que ele definir). Não é problema do galpão até lá.">⏳ '+l.length+' aguardando o ML liberar: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
+  const l = (d && d.aguardando_disp_pedidos) || []; if (!l.length) return ''; const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';   /* 15/12: a Shopee também segura */
+  return ' <span class="stwarn" onclick="setFiltroMkt(\'aguardandoml\')" title="toque pra ver os pedidos. Vendas que o marketplace ainda não liberou: no ML, aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado (a etiqueta sai na data que ele definir); na Shopee, a etiqueta só sai no horário que ela mostra no Seller Center. Não é problema do galpão até lá.">⏳ '+l.length+' aguardando '+quem+' liberar: '+l.map(x=>esc(String(x.numero||x.id))).join(', ')+'</span>';
 }
 function _avisoFullML(d){   /* 15/10: vendas FULL do ML que o Bling gravou como loja comum — fora da fila, mas à vista */
   const l = (d && d.full_ml_pedidos) || []; if (!l.length) return '';

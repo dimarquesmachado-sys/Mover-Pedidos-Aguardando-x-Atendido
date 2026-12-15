@@ -125,6 +125,12 @@ function semDica(t) { t = desfazUmLink(t); const m = /emitir: true, empresa: '([
    scripts/teste-ml-aguardando-disponibilidade.js), desfeitos aqui um a um e exatamente uma vez cada. */
 function desfazAguardaML(t) {
   const umaVez = (txt, de, para, nome) => { const p = txt.split(de); assert.strictEqual(p.length, 2, 'aguardando o ML: "' + nome + '" não está no painel exatamente uma vez'); return p.join(para); };
+  /* 15/12: a Shopee também segura a etiqueta (provado em scripts/teste-shopee-segura-etiqueta.js) — 3 mudanças de propósito no
+     aviso e no chip, desfeitas aqui exatamente uma vez cada, antes das de 29/11 */
+  t = umaVez(t, " const quem = l.some(x=>x.marketplace==='shopee') ? (l.some(x=>x.marketplace!=='shopee') ? 'o ML/a Shopee' : 'a Shopee') : 'o ML';   /* 15/12: a Shopee também segura */", '', 'quem segura (15/12)');
+  t = umaVez(t, "toque pra ver os pedidos. Vendas que o marketplace ainda não liberou: no ML, aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado (a etiqueta sai na data que ele definir); na Shopee, a etiqueta só sai no horário que ela mostra no Seller Center. Não é problema do galpão até lá.\">⏳ '+l.length+' aguardando '+quem+' liberar: '",
+    "toque pra ver os pedidos. Vendas do Mercado Livre que o ML ainda não liberou: aguardando disponibilidade de estoque (a etiqueta só sai depois de você clicar &quot;Já estou com o produto&quot;) ou envio programado pelo ML (a etiqueta sai na data que ele definir). Não é problema do galpão até lá.\">⏳ '+l.length+' aguardando o ML liberar: '", 'o aviso (15/12)');
+  t = umaVez(t, "chipBtn('⏳ Aguardando liberar', aguardaMLCache.length, 'aguardandoml');   /* 15/12: ML e Shopee */", "chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');", 'o chip (15/12)');
   t = umaVez(t, "let aguardaMLCache = []; // 29/11: vendas que o ML ainda não liberou (fora da fila) — o aviso abre os cards\n", '', 'a guarda da lista');
   t = umaVez(t, "    aguardaMLCache = d.aguardando_disp_pedidos||[];\n    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */\n", '', 'a leitura da lista');
   t = umaVez(t, "<span class=\"stwarn\" onclick=\"setFiltroMkt(\\'aguardandoml\\')\" title=\"toque pra ver os pedidos. Vendas do Mercado Livre", "<span class=\"stwarn\" title=\"vendas do Mercado Livre", 'o aviso clicável');
