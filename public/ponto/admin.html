@@ -391,8 +391,8 @@ async function carregarTrocas(){
   const linhas=j.solicitacoes.map(s=>{
     const quem = s.tipo==='ausencia' ? esc(s.solicitante)+' (ausência excepcional)' : esc(s.solicitante)+' ⇄ '+esc(s.aceito_por || (s.convidados||[]).join(', ') || '—')+(s.tipo==='reversao'?' (reversão)':'');
     const pend = [s.status==='pendente_admin' ? '⚠ '+esc(s.motivo_admin||'precisa da administração') : '', s.conflito ? '⚠ '+esc(s.conflito) : '', s.bloqueio ? esc(s.bloqueio.join(' ')) : '', s.obs ? 'Obs.: '+esc(s.obs) : ''].filter(Boolean).join('<br>');
-    const acoes = (s.status==='pendente_admin' && s.tipo==='troca' ? `<button class="btn sm" onclick="tDecidir('${s.id}','aprovar')">Aprovar</button> <button class="btn sm ghost" onclick="tDecidir('${s.id}','recusar')">Recusar</button> ` : '')+
-      (s.status==='pendente_admin' && s.tipo!=='troca' ? `<button class="btn sm" onclick="tDecidir('${s.id}','analisada')">Marcar analisada</button> ` : '')+
+    const acoes = (s.status==='pendente_admin' && (s.tipo==='troca' || s.tipo==='reversao') ? `<button class="btn sm" onclick="tDecidir('${s.id}','aprovar')">Aprovar</button> <button class="btn sm ghost" onclick="tDecidir('${s.id}','recusar')">Recusar</button> ` : '')+
+      (s.status==='pendente_admin' && s.tipo==='ausencia' ? `<button class="btn sm" onclick="tDecidir('${s.id}','analisada')">Marcar analisada</button> ` : '')+
       `<button class="btn sm ghost" onclick="tComprovante('${s.id}')">Comprovante</button>`;
     return `<tr><td>${quem}</td><td>${s.tipo==='ausencia'?brd(s.data_folga):'folga '+brd(s.data_folga)+'<br>trabalha '+brd(s.data_trabalho)}</td><td>${hora(s.criada_em)}</td><td>${hora(s.efetivada_em||s.aceito_em)}</td><td><b>${esc(s.status_rotulo)}</b>${pend?'<br><span class="hint">'+pend+'</span>':''}</td><td>${esc(s.autorizacao||'—')}</td><td>${acoes}</td></tr>`;
   }).join('');

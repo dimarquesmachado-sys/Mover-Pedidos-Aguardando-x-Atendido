@@ -169,7 +169,7 @@ function criar(o) {
     const nomeDe = {}; for (const n of c.funcionarios) nomeDe[chaveNome(n)] = n;
     const vaga = {}; for (const n of c.funcionarios) vaga[chaveNome(n)] = chaveNome(n);   /* quem ocupa a vaga original de quem */
     const k = chaveNome(nome); let ultima = null;
-    for (const t of ts.slice().sort((x, y) => String(x.efetivada_em || '').localeCompare(String(y.efetivada_em || '')))) {
+    for (const t of ts.slice().sort((x, y) => ((x.seq || 0) - (y.seq || 0)) || String(x.efetivada_em || '').localeCompare(String(y.efetivada_em || '')))) {   /* a ordem das efetivações (`seq`) */
       const a = chaveNome(t.a), b = chaveNome(t.b);
       if (!(a in vaga) || !(b in vaga)) continue;
       const va = vaga[a]; vaga[a] = vaga[b]; vaga[b] = va;

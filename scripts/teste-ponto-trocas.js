@@ -395,6 +395,29 @@ function montar(o) {
     const tr2 = PT.criar({ arquivo: path.join(M.dir, 'trocas.json'), escala: esc2 }); esc2.usarTrocas(() => tr2.efetivadas());
     assert.throws(() => esc2.programa('Adriano', '2027-01-07'), /não pôde ser lido/, 'sem retrato bom (o processo acabou de subir): erro, nunca "sem troca"');
   }
+  /* Codex #1332: a reversão que depende de uma troca posterior vai pra administração — e tem saída quando a de depois é desfeita */
+  {
+    const M = montar();
+    await M.tr.salvarConfig({ cobertura_min: { 0: 0, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, minimo_absoluto: 1 });
+    const t1 = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M.tr.responder('Lucas', t1.solicitacao.id, true);   /* A folga 07, trabalha 09 */
+    const t2 = await M.tr.solicitar('Adriano', '2027-01-06', 'Ygor');   /* o Adriano (agora de folga em 07) folga em 06 e dá o 07 pro Ygor */
+    assert.ok(t2.ok, 'a 2ª troca (mesma semana, envolvendo uma data da 1ª) ' + JSON.stringify(t2.erro || ''));
+    const c2 = t2.solicitacao.convidados[0]; assert.ok((await M.tr.responder(c2, t2.solicitacao.id, true)).ok, 'a 2ª efetivada');
+    /* as duas trocas no mesmo 07/01, aplicadas na ordem em que foram efetivadas */
+    assert.deepStrictEqual(['Adriano', 'Lucas', 'Ygor'].map((x) => [M.tipo(x, '2027-01-06'), M.tipo(x, '2027-01-07'), M.tipo(x, '2027-01-09')]),
+      [['folga', 'trabalho', 'trabalho'], ['trabalho', 'trabalho', 'folga'], ['trabalho', 'folga', 'trabalho']], 'duas trocas na mesma data: a escala segue a ordem das efetivações');
+    const r1 = await M.tr.pedirReversao('Lucas', t1.solicitacao.id);
+    const ac = await M.tr.responder('Adriano', r1.solicitacao.id, true);
+    const t2dat = (await M.tr.lista({})).find((x) => x.id === t2.solicitacao.id);
+    if (t2dat.troca.datas.some((dt) => ['2027-01-07', '2027-01-09'].includes(dt))) {
+      assert.ok(ac.ok && ac.pendente_admin, 'a reversão aceita depende da troca de depois: vai pra administração');
+      const ap1 = await M.tr.adminDecidir(r1.solicitacao.id, 'aprovar');
+      assert.ok(!ap1.ok && /reverta-a primeiro/.test(ap1.erro), 'Codex #1332: a administração vê o que falta (reverter a de depois)');
+      const r2 = await M.tr.pedirReversao(t2dat.troca.a, t2.solicitacao.id); assert.ok((await M.tr.responder(t2dat.troca.b, r2.solicitacao.id, true)).ok, 'a de depois é revertida');
+      const ap2 = await M.tr.adminDecidir(r1.solicitacao.id, 'aprovar');
+      assert.ok(ap2.ok && ap2.efetivada && M.tipo('Adriano', '2027-01-07') === 'trabalho' && M.tipo('Lucas', '2027-01-07') === 'folga', 'Codex #1332: e então a administração conclui a reversão ' + JSON.stringify(ap2));
+    } else assert.fail('o cenário não montou a dependência: ' + JSON.stringify(t2dat.troca));
+  }
   /* 37 — a continuidade de dez/jan/fev: sem troca, a escala vigente é a original (o teste da 5x2 confere o rodízio dia a dia) */
   {
     const M = montar();

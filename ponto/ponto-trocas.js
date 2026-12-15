@@ -330,7 +330,9 @@ function criar(o) {
   function efetivar(d, s, quem, autorizacao) {
     const antes = snapshot([s.solicitante, quem], [s.data_folga, s.data_trabalho]);
     s.status = 'efetivada'; s.efetivada_em = new Date(agora()).toISOString(); s.autorizacao = autorizacao;
-    s.troca = { a: s.solicitante, b: quem, datas: [s.data_folga, s.data_trabalho], efetivada_em: s.efetivada_em };
+    /* `seq`: a ORDEM das efetivações (duas no mesmo milissegundo empatariam pela hora) — a escala aplica nessa ordem */
+    const seq = 1 + Math.max(0, ...d.solicitacoes.filter((x) => x.troca && Number.isInteger(x.troca.seq)).map((x) => x.troca.seq));
+    s.troca = { a: s.solicitante, b: quem, datas: [s.data_folga, s.data_trabalho], efetivada_em: s.efetivada_em, seq };
     s.escala_original = antes;
     evento(s, 'efetivada', 'sistema', { autorizacao });
     /* as outras pendentes que dependiam dessas datas pra essas pessoas ficam incompatíveis: encerradas, com o motivo */
@@ -387,13 +389,20 @@ function criar(o) {
     for (const l of (reg.lancamentos || [])) motivos.push(dia(l.data) + ': ' + l.nome + ' tem ' + (l.tipo || 'lançamento') + ' lançado.');
     return { ok: !motivos.length, motivos };
   }
-  function efetivarReversao(d, r, quem) {
+  const ordem = (tr) => (Number.isInteger(tr.seq) ? tr.seq : 0);   /* a ordem em que foram efetivadas */
+  function efetivarReversao(d, r, quem, peloAdmin) {
     const t = d.solicitacoes.find((x) => x.id === r.ref);
     if (!t || t.status !== 'efetivada') { r.status = 'bloqueada'; r.bloqueio = ['A troca não está mais efetivada.']; gravar(d); return { ok: false, erro: r.bloqueio[0] }; }
-    /* outra troca efetivada depois desta nas mesmas datas: reverter desmontaria a de depois — vai pra administração */
-    const depois = d.solicitacoes.some((x) => x !== t && x.status === 'efetivada' && x.troca && x.troca.efetivada_em > t.troca.efetivada_em && x.troca.datas.some((dt) => t.troca.datas.includes(dt)));
-    if (depois) { r.status = 'pendente_admin'; r.motivo_admin = 'há outra troca efetivada depois nas mesmas datas'; evento(r, 'enviada_admin', 'sistema', { motivo: r.motivo_admin }); gravar(d); return { ok: true, pendente_admin: true, solicitacao: visao(r, quem) }; }
-    r.status = 'efetivada'; r.aceito_por = quem; r.aceito_em = r.efetivada_em = new Date(agora()).toISOString();
+    /* outra troca efetivada depois desta nas mesmas datas: reverter desmontaria a de depois — vai pra administração; a administração
+       só conclui quando a de depois for desfeita (Codex #1332: antes, a reversão aceita ficava num estado sem saída) */
+    const depois = d.solicitacoes.filter((x) => x !== t && x.status === 'efetivada' && x.troca && ordem(x.troca) > ordem(t.troca) && x.troca.datas.some((dt) => t.troca.datas.includes(dt)));
+    if (depois.length) {
+      if (peloAdmin) return { ok: false, erro: 'Há outra troca efetivada depois nas mesmas datas (' + depois.map((x) => x.id + ': ' + x.troca.a + ' ⇄ ' + x.troca.b).join('; ') + ') — reverta-a primeiro e aprove esta de novo.' };
+      r.status = 'pendente_admin'; r.aceito_por = quem; r.aceito_em = new Date(agora()).toISOString(); r.motivo_admin = 'há outra troca efetivada depois nas mesmas datas';
+      evento(r, 'aceita', quem); evento(r, 'enviada_admin', 'sistema', { motivo: r.motivo_admin }); gravar(d);
+      return { ok: true, pendente_admin: true, solicitacao: visao(r, quem) };
+    }
+    r.status = 'efetivada'; r.aceito_por = r.aceito_por || quem; r.aceito_em = r.aceito_em || new Date(agora()).toISOString(); r.efetivada_em = new Date(agora()).toISOString();
     t.status = 'revertida'; t.revertida_em = r.efetivada_em; t.revertida_por = r.id;
     evento(r, 'efetivada', 'sistema', { reverteu: t.id }); evento(t, 'revertida', 'sistema', { por: r.id, concordaram: [r.solicitante, quem] });
     try { gravar(d); } catch (e) { _cache = null; return { ok: false, erro: 'Não consegui gravar — nada mudou. Tente de novo.' }; }
@@ -422,9 +431,17 @@ function criar(o) {
     if (!s0) return { ok: false, erro: 'Solicitação não encontrada.' };
     let v = null;
     if (acao === 'aprovar' && s0.tipo === 'troca' && s0.status === 'pendente_admin') v = await validar(s0.solicitante, s0.aceito_por, s0.data_folga, s0.data_trabalho);
+    if (acao === 'aprovar' && s0.tipo === 'reversao' && s0.status === 'pendente_admin') v = await validarReversao(s0, s0.aceito_por || (s0.convidados || [])[0]);
     return emFila(() => {
       const d = ler(); const s = d.solicitacoes.find((x) => x.id === id);
       if (!s) return { ok: false, erro: 'Solicitação não encontrada.' };
+      if (acao === 'aprovar' && s.tipo === 'reversao') {   /* (Codex #1332: a reversão que esperava a administração tem saída) */
+        if (s.status !== 'pendente_admin') return { ok: false, erro: 'Esta reversão não está aguardando a administração.' };
+        if (!v || !v.ok) { evento(s, 'aprovacao_recusada_validacao', quemAdmin || 'admin', { motivos: v ? v.motivos : [] }); gravar(d); return { ok: false, erro: 'Não passou na validação agora: ' + (v ? v.motivos.join(' ') : '') }; }
+        const r = efetivarReversao(d, s, s.aceito_por || (s.convidados || [])[0], true);
+        if (r.ok) { const dd = ler(); const ss = dd.solicitacoes.find((x) => x.id === id); if (ss) { evento(ss, 'aprovada_admin', quemAdmin || 'admin', { nota: nota || null }); gravar(dd); } }
+        return r;
+      }
       if (acao === 'aprovar') {
         if (s.status !== 'pendente_admin' || s.tipo !== 'troca') return { ok: false, erro: 'Só troca aguardando a administração pode ser aprovada aqui.' };
         if (!v || !v.ok) { evento(s, 'aprovacao_recusada_validacao', quemAdmin || 'admin', { motivos: v ? v.motivos : [] }); gravar(d); return { ok: false, erro: 'Não passou na validação agora: ' + (v ? v.motivos.join(' ') : '') }; }

@@ -148,6 +148,24 @@
    "arquivo": "ponto/ponto-trocas.js",
    "de": "if (lim > 0 && noMes(d, s.solicitante, s.data_folga, s.id, ['efetivada']) >= lim)",
    "para": "if (false)"
+  },
+  {
+   "nome": "t25 — a reversão que esperava a administração não tem saída (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (acao === 'aprovar' && s.tipo === 'reversao') {   /* (Codex #1332",
+   "para": "if (false) {   /* (Codex #1332"
+  },
+  {
+   "nome": "t26 — a administração conclui a reversão por cima da troca de depois",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "      if (peloAdmin) return { ok: false, erro: 'Há outra troca efetivada depois",
+   "para": "      if (false) return { ok: false, erro: 'Há outra troca efetivada depois"
+  },
+  {
+   "nome": "t27 — trocas da mesma data aplicadas fora da ordem da efetivação",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "((x.seq || 0) - (y.seq || 0)) ||",
+   "para": "((y.seq || 0) - (x.seq || 0)) ||"
   }
  ]
 }
