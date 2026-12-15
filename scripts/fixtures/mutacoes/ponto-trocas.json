@@ -1,0 +1,183 @@
+{
+ "origem": "15/12/2026 — a troca de folgas entre os funcionários (ponto/ponto-trocas.js): as travas, a efetivação inteira ou nada, quem é quem",
+ "_nota": "cada mutação desfaz uma proteção da troca de folgas; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-ponto-trocas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 — datas de semanas diferentes passam",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (semanaDe(D)[0] !== semanaDe(F)[0]) motivos.push(",
+   "para": "if (false) motivos.push("
+  },
+  {
+   "nome": "t2 — expediente especial vira dia trocável",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "const ehTrabalhoNormal = (p) => p && p.tipo === 'trabalho';",
+   "para": "const ehTrabalhoNormal = (p) => !!p;"
+  },
+  {
+   "nome": "t3 — troca depois do início da jornada",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (quando >= inicioJornada(primeira, ent)) motivos.push(",
+   "para": "if (false) motivos.push("
+  },
+  {
+   "nome": "t4 — batida já feita não impede",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "for (const b of (r.batidas || [])) motivos.push(",
+   "para": "for (const b of []) motivos.push("
+  },
+  {
+   "nome": "t5 — férias/atestado lançado não impede",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "for (const l of (r.lancamentos || [])) motivos.push(dia(l.data) + ': ' + nomeNaEscala(l.nome)",
+   "para": "for (const l of []) motivos.push(dia(l.data) + ': ' + nomeNaEscala(l.nome)"
+  },
+  {
+   "nome": "t6 — a cobertura do dia não é conferida",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (n < min) motivos.push(",
+   "para": "if (false) motivos.push("
+  },
+  {
+   "nome": "t7 — dias seguidos não conferidos",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "const lim = Number(cfg.max_dias_seguidos) || 6;",
+   "para": "const lim = 99;"
+  },
+  {
+   "nome": "t8 — quem não foi convidado aceita",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (!(s.convidados || []).some((c) => mesmo(c, quem))) return { ok: false, erro: 'Esta solicitação não é pra você.' };",
+   "para": "if (false) return { ok: false, erro: 'Esta solicitação não é pra você.' };"
+  },
+  {
+   "nome": "t9 — duas aceitações efetivam duas vezes",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (s.status !== 'pendente') { if (mudouExp) gravar(d);",
+   "para": "if (false) { if (mudouExp) gravar(d);"
+  },
+  {
+   "nome": "t10 — a pendente não expira",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (s.status === 'pendente' && s.prazo && t >= Date.parse(s.prazo))",
+   "para": "if (false && s.status === 'pendente' && s.prazo && t >= Date.parse(s.prazo))"
+  },
+  {
+   "nome": "t11 — a escala ignora as trocas efetivadas",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "    if (!ts.length) return base;\n    const c = cfgOpc || config().cfg;\n    const nomeDe",
+   "para": "    return base;\n    const c = cfgOpc || config().cfg;\n    const nomeDe"
+  },
+  {
+   "nome": "t12 — cancelar depois de efetivada",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (s.status === 'efetivada') return { ok: false, erro: 'A troca já foi efetivada",
+   "para": "if (false) return { ok: false, erro: 'A troca já foi efetivada"
+  },
+  {
+   "nome": "t13 — a gravação deixa troca pela metade",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "    fs.writeFileSync(tmp, JSON.stringify(d, null, 1));\n    fs.renameSync(tmp, arquivo);\n    _cache = null;",
+   "para": "    fs.writeFileSync(arquivo, JSON.stringify(d, null, 1));\n    _cache = null;"
+  },
+  {
+   "nome": "t14 — aceitar em nome de outro pela rota",
+   "arquivo": "ponto/ponto-trocas-rotas.js",
+   "de": "r = await trocas.responder(f.nome, String(b.id || ''), b.aceitar === true);",
+   "para": "r = await trocas.responder(b.nome || f.nome, String(b.id || ''), b.aceitar === true);"
+  },
+  {
+   "nome": "t15 — a aprovação manual é ignorada",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (cfg.aprovacao_manual || !cfg.autorizacao_automatica || v.alta_demanda) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "t16 — a concorrente não é encerrada",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "        o.status = 'encerrada'; evento(o,",
+   "para": "        void 0; evento(o,"
+  },
+  {
+   "nome": "t17 — pendente já muda a escala (efetiva no pedido)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "      d.solicitacoes.push(s); gravar(d);\n      return { ok: true, solicitacao: visao(s, S) };",
+   "para": "      s.status = 'efetivada'; s.troca = { a: S, b: alvo[0].nome, datas: [D, F], efetivada_em: s.criada_em }; d.solicitacoes.push(s); gravar(d);\n      return { ok: true, solicitacao: visao(s, S) };"
+  },
+  {
+   "nome": "t18 — a aprovação do admin não confere a escala de agora (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "        if (!escalaAindaServe(s, s.aceito_por)) return bloquearPorMudanca(d, s);",
+   "para": "        void 0;"
+  },
+  {
+   "nome": "t19 — as que esperam a administração não são encerradas",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (o === s || !['pendente', 'pendente_admin'].includes(o.status) || o.tipo === 'ausencia') continue;",
+   "para": "if (o === s || o.status !== 'pendente') continue;"
+  },
+  {
+   "nome": "t20 — arquivo ilegível vira 'nenhuma troca'",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "      if (_ultimoBom) return _ultimoBom;\n      throw new Error(",
+   "para": "      return [];\n      throw new Error("
+  },
+  {
+   "nome": "t21 — o período só pela data da folga",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "[s.data_folga, s.data_trabalho].filter(Boolean).some((dt) => (!f.inicio || dt >= f.inicio) && (!f.fim || dt <= f.fim))",
+   "para": "[s.data_folga].some((dt) => (!f.inicio || dt >= f.inicio) && (!f.fim || dt <= f.fim))"
+  },
+  {
+   "nome": "t22 — a reversão mostra as datas do convidado errado",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "else { const ref = s.troca_ref || {}; trabalhaEm = E.chaveNome(ref.a) === eu ? s.data_folga : s.data_trabalho; }",
+   "para": "else { trabalhaEm = s.data_trabalho; }"
+  },
+  {
+   "nome": "t23 — o limite por mês não conta as que esperam a administração (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "noMes(d, S, D, null, ['pendente', 'pendente_admin', 'efetivada'])",
+   "para": "noMes(d, S, D, null, ['pendente', 'efetivada'])"
+  },
+  {
+   "nome": "t24 — a aprovação não confere o limite por mês",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (lim > 0 && noMes(d, s.solicitante, s.data_folga, s.id, ['efetivada']) >= lim)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "t25 — a reversão que esperava a administração não tem saída (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (acao === 'aprovar' && s.tipo === 'reversao') {   /* (Codex #1332",
+   "para": "if (false) {   /* (Codex #1332"
+  },
+  {
+   "nome": "t26 — a administração conclui a reversão por cima da troca de depois",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "      if (peloAdmin) return { ok: false, erro: 'Há outra troca efetivada depois",
+   "para": "      if (false) return { ok: false, erro: 'Há outra troca efetivada depois"
+  },
+  {
+   "nome": "t27 — trocas da mesma data aplicadas fora da ordem da efetivação",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "((x.seq || 0) - (y.seq || 0)) ||",
+   "para": "((y.seq || 0) - (x.seq || 0)) ||"
+  },
+  {
+   "nome": "t28 — pedir a outro colega devolve o pedido do primeiro (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "&& !!s.aberta === (com === 'todos') && (s.convidados || []).map((c) => E.chaveNome(c)).sort().join(',') === conv);",
+   "para": ");"
+  },
+  {
+   "nome": "t29 — o comprovante da reversão com as datas trocadas",
+   "arquivo": "ponto/ponto-trocas-rotas.js",
+   "de": "linhas = [[r.a, s.data_folga, s.data_trabalho], [r.b, s.data_trabalho, s.data_folga]];",
+   "para": "linhas = [[r.a, s.data_trabalho, s.data_folga], [r.b, s.data_folga, s.data_trabalho]];"
+  }
+ ]
+}

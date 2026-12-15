@@ -150,9 +150,43 @@ function criar(o) {
     return { ok: true };
   }
 
-  /* o que estava programado pra este funcionário nesta data → null (fora da escala) | { tipo, rotulo, cor, esperado_min,
-     abono_min, previsto: { entrada, saida, almoco_ini, almoco_fim } | null, obs, origem } */
+  /* 15/12/2026 — AS TROCAS DE FOLGA EFETIVADAS (ponto/ponto-trocas.js): `fonteTrocas()` devolve a lista
+     [{ id, a, b, datas: [d1, d2], efetivada_em }] — só as efetivadas. A escala ORIGINAL (programaBase) fica intacta; a VIGENTE
+     (programa) troca, nas datas da troca, o programa de um pelo do outro. Várias trocas na mesma data se aplicam na ordem em
+     que foram efetivadas (a 2ª troca parte da escala que a 1ª deixou). As semanas seguintes não mudam. */
+  let fonteTrocas = () => [];
+  function usarTrocas(fn) { fonteTrocas = typeof fn === 'function' ? fn : () => []; }
+
+  /* o programa VIGENTE: o original com as trocas efetivadas da data aplicadas. A folga que veio de troca continua verde e o
+     trabalho continua branco (o dono: "Não substituir a cor original da classificação do dia") — só ganha `troca: { id, com }` */
   function programa(nome, data, cfgOpc) {
+    const base = programaBase(nome, data, cfgOpc);
+    if (!base) return base;
+    let ts = [];
+    ts = (fonteTrocas() || []).filter((t) => t && Array.isArray(t.datas) && t.datas.includes(data));   /* (Codex #1332: sem engolir erro — a troca que não se lê não vira "sem troca") */
+    if (!ts.length) return base;
+    const c = cfgOpc || config().cfg;
+    const nomeDe = {}; for (const n of c.funcionarios) nomeDe[chaveNome(n)] = n;
+    const vaga = {}; for (const n of c.funcionarios) vaga[chaveNome(n)] = chaveNome(n);   /* quem ocupa a vaga original de quem */
+    const k = chaveNome(nome); let ultima = null;
+    for (const t of ts.slice().sort((x, y) => ((x.seq || 0) - (y.seq || 0)) || String(x.efetivada_em || '').localeCompare(String(y.efetivada_em || '')))) {   /* a ordem das efetivações (`seq`) */
+      const a = chaveNome(t.a), b = chaveNome(t.b);
+      if (!(a in vaga) || !(b in vaga)) continue;
+      const va = vaga[a]; vaga[a] = vaga[b]; vaga[b] = va;
+      if (a === k) ultima = { id: t.id, com: nomeDe[b] }; else if (b === k) ultima = { id: t.id, com: nomeDe[a] };
+    }
+    if (!ultima || vaga[k] === k) return ultima ? Object.assign({}, base, { troca: ultima, origem_original: base.origem, origem: 'troca' }) : base;
+    const outro = programaBase(nomeDe[vaga[k]], data, c);
+    if (!outro) return base;
+    const p = Object.assign({}, outro, { quem_excecao: null, origem: 'troca', origem_original: outro.origem, troca: ultima });
+    if (p.tipo === 'folga') p.rotulo = 'Folga (troca com ' + ultima.com + ')';
+    else if (p.tipo === 'trabalho') p.rotulo = 'Expediente normal (troca com ' + ultima.com + ')';
+    return p;
+  }
+
+  /* o que estava programado pra este funcionário nesta data → null (fora da escala) | { tipo, rotulo, cor, esperado_min,
+     abono_min, previsto: { entrada, saida, almoco_ini, almoco_fim } | null, obs, origem } — a escala ORIGINAL, sem as trocas */
+  function programaBase(nome, data, cfgOpc) {
     const c = cfgOpc || config().cfg;
     if (!dataValida(data) || data < c.vigencia) return null;
     const k = chaveNome(nome);
@@ -202,7 +236,7 @@ function criar(o) {
     return out;
   }
 
-  return { config, salvar, programa, calendario };
+  return { config, salvar, programa, programaBase, calendario, usarTrocas };
 }
 
 /* APURA UM DIA DA ESCALA NOVA (o que ponto/index.js usa no lugar do cálculo antigo, só pros dias com programa).

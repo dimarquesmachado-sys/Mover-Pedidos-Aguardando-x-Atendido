@@ -158,6 +158,21 @@
     <div class="tab" data-t="func" onclick="tab('func')">Funcionários</div>
     <div class="tab" data-t="esc" onclick="tab('esc')">Escalas</div>
     <div class="tab" data-t="prog" onclick="tab('prog')">Programação 5x2</div>
+    <div class="tab" data-t="trocas" onclick="tab('trocas')">Trocas de folgas <span id="tBadge" class="pill"></span></div>
+  </div>
+
+  <!-- 15/12/2026 — TROCAS DE FOLGAS (ponto/ponto-trocas.js): os funcionários resolvem entre eles; aqui o histórico, o que precisa
+       da administração (ausência excepcional, aprovação manual, conflito) e a configuração -->
+  <div id="trocas" class="card hide">
+    <div class="filtros" style="align-items:flex-end">
+      <div><label>Funcionário</label><select id="tNome" onchange="carregarTrocas()"><option value="">Todos</option></select></div>
+      <div><label>Situação</label><select id="tStatus" onchange="carregarTrocas()"><option value="">Todas</option></select></div>
+      <div><label>De</label><input id="tIni" type="date" onchange="carregarTrocas()"></div>
+      <div><label>Até</label><input id="tFim" type="date" onchange="carregarTrocas()"></div>
+      <button class="btn sm ghost" onclick="tConfigAbrir()">⚙ Configurar</button>
+    </div>
+    <div id="tConfig" class="hide" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px"></div>
+    <div id="tLista"></div>
   </div>
 
   <div id="prog" class="card hide">
@@ -350,7 +365,7 @@ function abrir(){
   carregarFuncionarios(); carregarAprovacoes();
 }
 function tab(t){
-  ['aprov','relat','bat','lanc','func','esc','prog'].forEach(x=>$(x).classList.toggle('hide',x!==t));
+  ['aprov','relat','bat','lanc','func','esc','prog','trocas'].forEach(x=>$(x).classList.toggle('hide',x!==t));
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.t===t));
   if(t==='relat' && !ultimoRelatorio) carregarRelatorio();
   if(t==='bat') carregarBatidas();
@@ -358,6 +373,61 @@ function tab(t){
   if(t==='esc') carregarEscalas();
   if(t==='func') carregarRede();
   if(t==='prog') carregarProg();
+  if(t==='trocas') carregarTrocas();
+}
+/* ── 15/12/2026: TROCAS DE FOLGAS ── */
+const T_ST = {pendente:'Pendente de aceite',efetivada:'Efetivada',recusada:'Recusada',cancelada:'Cancelada',expirada:'Expirada',bloqueada:'Bloqueada',pendente_admin:'Pendente de análise administrativa',revertida:'Revertida',encerrada:'Encerrada',analisada:'Analisada'};
+let tCache = null;
+async function carregarTrocas(){
+  if($('tStatus').options.length===1) $('tStatus').innerHTML='<option value="">Todas</option>'+Object.entries(T_ST).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  const q=new URLSearchParams(); for(const [k,id] of [['nome','tNome'],['status','tStatus'],['inicio','tIni'],['fim','tFim']]) if($(id).value) q.set(k,$(id).value);
+  const r=await fetch(`${API}/admin/trocas?${q}`,{headers:H()}); const j=await r.json();
+  if(!r.ok){ $('tLista').innerHTML='<p class="hint">'+esc(j.erro||'Erro ao carregar.')+'</p>'; return; }
+  tCache=j;
+  $('tBadge').textContent = j.pendencias ? j.pendencias : '';
+  const nomes=new Set(); j.solicitacoes.forEach(s=>{ nomes.add(s.solicitante); (s.convidados||[]).forEach(c=>nomes.add(c)); });
+  if($('tNome').options.length===1 && nomes.size) $('tNome').innerHTML='<option value="">Todos</option>'+[...nomes].sort().map(n=>`<option>${esc(n)}</option>`).join('');
+  const brd=d=>d?d.split('-').reverse().join('/'):'—', hora=t=>t?String(t).replace('T',' ').slice(0,16)+' UTC':'—';
+  const linhas=j.solicitacoes.map(s=>{
+    const quem = s.tipo==='ausencia' ? esc(s.solicitante)+' (ausência excepcional)' : esc(s.solicitante)+' ⇄ '+esc(s.aceito_por || (s.convidados||[]).join(', ') || '—')+(s.tipo==='reversao'?' (reversão)':'');
+    const pend = [s.status==='pendente_admin' ? '⚠ '+esc(s.motivo_admin||'precisa da administração') : '', s.conflito ? '⚠ '+esc(s.conflito) : '', s.bloqueio ? esc(s.bloqueio.join(' ')) : '', s.obs ? 'Obs.: '+esc(s.obs) : ''].filter(Boolean).join('<br>');
+    const acoes = (s.status==='pendente_admin' && (s.tipo==='troca' || s.tipo==='reversao') ? `<button class="btn sm" onclick="tDecidir('${s.id}','aprovar')">Aprovar</button> <button class="btn sm ghost" onclick="tDecidir('${s.id}','recusar')">Recusar</button> ` : '')+
+      (s.status==='pendente_admin' && s.tipo==='ausencia' ? `<button class="btn sm" onclick="tDecidir('${s.id}','analisada')">Marcar analisada</button> ` : '')+
+      `<button class="btn sm ghost" onclick="tComprovante('${s.id}')">Comprovante</button>`;
+    return `<tr><td>${quem}</td><td>${s.tipo==='ausencia'?brd(s.data_folga):'folga '+brd(s.data_folga)+'<br>trabalha '+brd(s.data_trabalho)}</td><td>${hora(s.criada_em)}</td><td>${hora(s.efetivada_em||s.aceito_em)}</td><td><b>${esc(s.status_rotulo)}</b>${pend?'<br><span class="hint">'+pend+'</span>':''}</td><td>${esc(s.autorizacao||'—')}</td><td>${acoes}</td></tr>`;
+  }).join('');
+  $('tLista').innerHTML = j.solicitacoes.length ? `<div style="overflow:auto"><table><tr><th>Funcionários</th><th>Datas</th><th>Pedida</th><th>Confirmada</th><th>Situação / pendências</th><th>Autorização</th><th></th></tr>${linhas}</table></div>` : '<p class="hint">Nenhuma troca registrada.</p>';
+}
+async function tDecidir(id, acao){
+  const nota = acao==='aprovar' ? '' : prompt('Observação da administração (opcional):') ;
+  if(nota===null) return;
+  const r=await fetch(`${API}/admin/trocas/decidir`,{method:'POST',headers:H(),body:JSON.stringify({id,acao,nota})}); const j=await r.json();
+  if(!j.ok) alert(j.erro||'Erro.'); carregarTrocas();
+}
+async function tComprovante(id){ const w=window.open('','_blank'); const r=await fetch(`${API}/admin/trocas/comprovante?id=${encodeURIComponent(id)}`,{headers:H()}); const t=await r.text(); if(!r.ok){ if(w) w.close(); alert('Não encontrei o comprovante.'); return; } if(w){ w.document.write(t); w.document.close(); } }
+function tConfigAbrir(){
+  const box=$('tConfig'); if(!box.classList.contains('hide')){ box.classList.add('hide'); return; }
+  const c=(tCache&&tCache.config)||{}; const cb=(k,l)=>`<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;text-transform:none"><input type="checkbox" id="tc_${k}" ${c[k]?'checked':''} style="width:auto;margin:0">${l}</label>`;
+  const D=['dom','seg','ter','qua','qui','sex','sáb'];
+  box.innerHTML = '<div style="margin-bottom:8px">'+cb('habilitado','Trocas ligadas')+cb('autorizacao_automatica','Autorização automática')+cb('aprovacao_manual','Aprovação manual (cada troca passa por aqui)')+cb('notificar_admin_so_excecoes','Avisar a administração só nas exceções')+'</div>'+
+    '<div class="filtros">'+D.map((d,i)=>`<div><label>${d}</label><input id="tc_cob${i}" type="number" min="0" style="width:60px" value="${(c.cobertura_min||{})[i]||0}"></div>`).join('')+
+    `<div><label>Mínimo absoluto</label><input id="tc_min" type="number" min="0" style="width:70px" value="${c.minimo_absoluto||0}"></div><div><label>Máx. dias seguidos</label><input id="tc_seq" type="number" min="1" style="width:70px" value="${c.max_dias_seguidos||6}"></div></div>`+
+    `<div class="filtros"><div><label>Antecedência mínima (h, 0 = sem)</label><input id="tc_ant" type="number" min="0" style="width:90px" value="${c.antecedencia_min_horas||0}"></div><div><label>Limite por mês (0 = sem)</label><input id="tc_lim" type="number" min="0" style="width:90px" value="${c.limite_por_mes||0}"></div></div>`+
+    `<label>Datas bloqueadas (uma por linha, AAAA-MM-DD)</label><textarea id="tc_bloq" rows="2" style="width:100%">${esc((c.datas_bloqueadas||[]).join('\n'))}</textarea>`+
+    `<label>Alta demanda (períodos "AAAA-MM-DD a AAAA-MM-DD", um por linha — nesses dias a troca vai pra análise)</label><textarea id="tc_alta" rows="2" style="width:100%">${esc((c.alta_demanda||[]).map(p=>p.inicio+' a '+p.fim).join('\n'))}</textarea>`+
+    `<label>Quem troca com quem (JSON, vazio = todos com todos; ex.: {"Adriano":["Lucas"]})</label><input id="tc_pares" value='${esc(c.pares?JSON.stringify(c.pares):'')}'>`+
+    '<button class="btn sm" onclick="tConfigSalvar()">Salvar configuração</button> <span id="tcMsg" class="hint"></span>';
+  box.classList.remove('hide');
+}
+async function tConfigSalvar(){
+  let pares=null; const pv=$('tc_pares').value.trim(); if(pv){ try{ pares=JSON.parse(pv); }catch(e){ $('tcMsg').textContent='JSON de "quem troca com quem" inválido'; return; } }
+  const corpo={ habilitado:$('tc_habilitado').checked, autorizacao_automatica:$('tc_autorizacao_automatica').checked, aprovacao_manual:$('tc_aprovacao_manual').checked, notificar_admin_so_excecoes:$('tc_notificar_admin_so_excecoes').checked,
+    cobertura_min:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,Number($('tc_cob'+i).value)||0])), minimo_absoluto:Number($('tc_min').value)||0, max_dias_seguidos:Number($('tc_seq').value)||6,
+    antecedencia_min_horas:Number($('tc_ant').value)||0, limite_por_mes:Number($('tc_lim').value)||0,
+    datas_bloqueadas:$('tc_bloq').value.split(/\s+/).filter(Boolean),
+    alta_demanda:$('tc_alta').value.split('\n').map(l=>l.match(/(\d{4}-\d{2}-\d{2})\s*a\s*(\d{4}-\d{2}-\d{2})/)).filter(Boolean).map(m=>({inicio:m[1],fim:m[2]})), pares };
+  const r=await fetch(`${API}/admin/trocas/config`,{method:'POST',headers:H(),body:JSON.stringify(corpo)}); const j=await r.json();
+  $('tcMsg').textContent = j.ok ? '✓ salvo' : (j.erro||'erro'); if(j.ok){ tCache.config=j.config; }
 }
 async function verFotos(data){
   const d=diasCache.find(x=>x.data===data); if(!d||!d.fotos||!d.fotos.length) return;
@@ -1031,11 +1101,11 @@ async function carregarProg(){
       /* Codex #1328: "Trabalha" lançado como exceção também se remove pelo calendário — a de uma pessoa vira etiqueta própria; a de todos, a etiqueta junta */
       const trabInd=ps.filter(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao && p.quem_excecao!=='todos');
       const trabTodos=ps.find(([,p])=>p.tipo==='trabalho' && p.origem==='excecao' && p.quem_excecao==='todos');
-      const trab=ps.filter(([n,p])=>p.tipo==='trabalho' && !trabInd.some(([m])=>m===n)).map(([n])=>n);
+      const trab=ps.filter(([n,p])=>p.tipo==='trabalho' && !trabInd.some(([m])=>m===n)).map(([n,p])=>p.troca?n+' ⇄':n);
       for(const [n,p] of trabInd) corpo+=`<span class="ce pc-branco"${remExc(dia.data,p)}>Trabalha: ${esc(n)}</span>`;
       for(const [n,p] of ps){
         if(p.tipo==='trabalho') continue;
-        const txt = p.tipo==='especial' ? `Especial: ${esc(n)} ${esc(p.previsto.entrada)}–${esc(p.previsto.saida)}${p.abono_min?` (abono ${hhmm(p.abono_min)})`:''}` : `${esc(p.rotulo.split(' (')[0])}: ${esc(n)}`;
+        const txt = (p.tipo==='especial' ? `Especial: ${esc(n)} ${esc(p.previsto.entrada)}–${esc(p.previsto.saida)}${p.abono_min?` (abono ${hhmm(p.abono_min)})`:''}` : `${esc(p.rotulo.split(' (')[0])}: ${esc(n)}`)+(p.troca?` ⇄`:'');   /* 15/12: ⇄ = troca de folga confirmada */
         const rem = remExc(dia.data,p);
         corpo+=`<span class="ce pc-${p.cor}"${rem}>${txt}</span>`;
       }
