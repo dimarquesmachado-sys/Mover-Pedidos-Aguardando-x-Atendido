@@ -1,0 +1,45 @@
+{
+ "origem": "15/12 — auditoria do Codex A101/A104/A105: a coleta de devoluções e da carteira da Shopee (o 1º PR da fila do dono)",
+ "_nota": "lib/shopee-devolucoes",
+ "testes": [
+  "scripts/teste-shopee-devolucoes-coleta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 sem o formato cru (A101)",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "size: '50', cru: '1' });",
+   "para": "size: '50' });"
+  },
+  {
+   "nome": "s2 o buraco de 59 s entre janelas, devoluções (A104)",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "const ini = Math.max(agora - total * 86400, fim - 15 * 86400 + 1);\n    janelas++;\n    for (let pag = 0;",
+   "para": "const ini = Math.max(agora - total * 86400, fim - 15 * 86400 + 60);\n    janelas++;\n    for (let pag = 0;"
+  },
+  {
+   "nome": "s3 o buraco de 59 s entre janelas, carteira (A104)",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "fim - 15 * 86400 + 1);   /* 15/12 (A104)",
+   "para": "fim - 15 * 86400 + 60);   /* 15/12 (A104)"
+  },
+  {
+   "nome": "s4 o teto das devoluções passa calado (A105)",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (pag === 19) { erro = erro ||",
+   "para": "if (false) { erro = erro ||"
+  },
+  {
+   "nome": "s5 o teto da carteira passa calado (A105)",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (pag === 40 && resp.more !== false && lista.length >= 100) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s6 a carteira que acabou vira erro",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (pag === 40 && resp.more !== false && lista.length >= 100) {",
+   "para": "if (pag === 40 || resp.more !== false) {"
+  }
+ ]
+}
