@@ -366,6 +366,23 @@ cada um com a decisão esperada — se o vendedor errar, o teste falha — e a c
 calibração das previsões e a concordância do dono; a contribuição incremental só se prova no experimento controlado
 (Fase 6), com nova autorização.
 
+### A revisão consolidada do ChatGPT (14/12) — etapa 0, parte 2: o otimizador e o vendedor
+
+(A parte 1, a gaiola da verba, está no PR dela, mais abaixo neste arquivo.) Cada caso virou teste com os números dele e
+cada proteção nova tem mutação provada (otimizador 32/32, vendedor 35/35).
+
+| Caso | Confirmado? | O que muda |
+|---|---|---|
+| 07 gasto do dia perdido | sim | o otimizador aceita `gasto_hoje` e o devolve na proposta (desconhecido = `null`, nunca zero); o vendedor o passa da ficha (`ads.gasto_hoje`). Teste integrado: o plano verdadeiro do otimizador vai pra gaiola e cabe; sem o gasto, contenção |
+| 09 verba liberada pelo preço | sim (C ficava em R$ 10) | o vendedor decide o preço ANTES de distribuir a verba: o SKU cujo preço muda é travado no otimizador (`travar_expansao`) e o plano roda de novo — A 10, B 10, C 20, total 40, ociosa 10. Os totais FINAIS (`ads.final`) saem dos cartões; o do otimizador fica como auditoria |
+| 5.1 lançamento com venda orgânica | sim | teste aberto segue as regras do teste com ou sem venda orgânica: perda máxima sempre para (passar dela pede nova autorização); "cliques sem venda" olha a venda PAGA |
+| 5.2 Controle no vendedor | sim | configuração `estrategia: controle` → o vendedor não roda pra carteira (o orçamento dela segue contando na gaiola) |
+| 5.3 cartão × valor final | sim (os dois cenários) | manchete, texto e ação de Ads saem do valor FINAL depois de todas as validações; o que o otimizador propôs fica em `ads.otimizador` |
+| 5.4 anúncio desconhecido ou inativo | sim | sem situação conhecida ou fora de `active`: sem verba nova de Ads (trava), sem promoção (`NAO_SEI_ANUNCIO` / `ANUNCIO_INATIVO`), sem pedido de verba experimental. O preço já era barrado pela gaiola de preço |
+
+Continua pra frente: a gaiola UNIFICADA (etapa 2) receberá os valores finais dos cartões — hoje o vendedor devolve o
+plano do otimizador (`ads.plano_otimizador`) e os finais lado a lado.
+
 ### A revisão do ChatGPT no #1301 (13/12) — reproduzida antes de mexer
 
 O roteiro dele (`casos.cjs`) rodou sem mudar uma linha na versão revisada e deu o que ele disse: os dois casos de margem

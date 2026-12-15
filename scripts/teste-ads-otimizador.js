@@ -250,4 +250,62 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   }
 }
 
+/* ── revisão consolidada do ChatGPT (14/12) ── */
+{
+  const G = require('../lib/ads-gaiola');
+  const um = (linhaX, lim, extra) => plano([linhaX], lim, extra).propostas[0];
+  const fs = require('fs'), os = require('os');
+  /* GPT 07 — o gasto de hoje chega na proposta (desconhecido = null, nunca zero) */
+  const comGasto = plano([linha('S1', { gasto_hoje: 8 })]).propostas[0];
+  const semGasto = plano([linha('S1')]).propostas[0];
+  assert.deepStrictEqual([comGasto.gasto_hoje, semGasto.gasto_hoje], [8, null]);
+  assert.throws(() => plano([linha('S1', { gasto_hoje: -1 })]), /gasto_hoje inválido/);
+  /* … e a gaiola usa o retorno VERDADEIRO do otimizador: orçamento R$ 10 com R$ 8 gastos; o teto do dia é o gasto + o que a
+     proposta expõe — com o gasto passado adiante cabe tudo, sem ele seria contenção falsa */
+  const AG = Date.parse('2026-12-14T15:00:00Z');
+  const pr = O.planejar({ empresa: 'girassol', linhas: [linha('S1', { gasto_hoje: 8 })], limites: [limite()], agora: AG });
+  const alvo = pr.propostas[0].ads_dia;
+  assert.ok(alvo > 10, 'o otimizador aumenta: ' + alvo);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'otim-gaiola-'));
+  const ent = (plano_) => ({ empresa: 'girassol', dir, plano: plano_, agora: AG, fora_do_piloto: { orcamento_dia: 0 },
+    limites: { da_empresa: 'girassol', empresa: { dia: alvo, mes: 30000 }, agentes: { Alfa: { dia: alvo, mes: 30000 } } },
+    consumo: { da_empresa: 'girassol', coletado_em: AG, empresa: { dia: 8, mes: 8 }, agentes: { Alfa: { dia: 8, mes: 8 } } } });
+  (async () => {
+    const g = await G.conferir(ent(pr));
+    assert.deepStrictEqual([g.decisao, g.propostas[0].ads_dia], ['ACEITA', alvo]);
+    const semG = Object.assign({}, pr, { propostas: pr.propostas.map((p) => Object.assign({}, p, { gasto_hoje: null })) });
+    const g2 = await G.conferir(Object.assign(ent(semG), { rodada: 'sem-gasto' }));
+    assert.strictEqual(g2.decisao, 'CONTER', 'sem o gasto de hoje, o orçamento inteiro conta e passa do teto');
+    fs.rmSync(dir, { recursive: true, force: true });
+  })().catch((e) => { console.error('FALHOU (07 integrado):', e && e.stack || e); process.exit(1); });
+
+  /* 5.1 — o teste de lançamento aberto continua mandando com venda ORGÂNICA: perda R$ 25 gasta, 50 cliques, 0 venda paga,
+     1 venda orgânica (R$ 100, custo R$ 60) → PAUSAR, não REVISAR com R$ 5/dia */
+  const T51 = { autorizado_ate: '2026-12-31', teto_dia: 5, perda_maxima: 25, cliques_max: 50 };
+  const org = { unidades: 1, receita: 100, pedidos: 1, custos: 60, base_mc: 15, pedidos_ads: 0, unidades_ads: 0, receita_ads: 0, visitas: 200, orcamento_atual: 5 };
+  const p51 = um(linha('L1', Object.assign({}, org, { ads: 25, cliques: 50, lancamento: T51 })), {}, { agora: AG });
+  assert.deepStrictEqual([p51.acao, p51.codigo, p51.ads_dia], ['PAUSAR', 'TESTE_PERDA_MAXIMA', 0]);
+  const c51 = um(linha('L1', Object.assign({}, org, { ads: 20, cliques: 50, lancamento: T51 })), {}, { agora: AG });
+  assert.deepStrictEqual([c51.acao, c51.codigo, c51.ads_dia], ['PAUSAR', 'TESTE_SEM_VENDA', 0]);
+  /* com venda PAGA, os cliques não param o teste, mas a perda máxima sim */
+  const pago = um(linha('L1', Object.assign({}, org, { ads: 20, cliques: 60, pedidos_ads: 1, unidades_ads: 1, receita_ads: 100, lancamento: T51 })), {}, { agora: AG });
+  assert.strictEqual(pago.codigo === 'TESTE_SEM_VENDA', false);
+  const pagoPerda = um(linha('L1', Object.assign({}, org, { ads: 25, cliques: 60, pedidos_ads: 1, unidades_ads: 1, receita_ads: 100, lancamento: T51 })), {}, { agora: AG });
+  assert.deepStrictEqual([pagoPerda.acao, pagoPerda.codigo], ['PAUSAR', 'TESTE_PERDA_MAXIMA']);
+  /* teste vencido: volta à regra de sempre (com venda orgânica, a situação normal decide) */
+  const venc = um(linha('L1', Object.assign({}, org, { ads: 25, cliques: 50, lancamento: Object.assign({}, T51, { autorizado_ate: '2026-12-01' }) })), {}, { agora: AG });
+  assert.notStrictEqual(venc.codigo, 'TESTE_PERDA_MAXIMA');
+
+  /* 09 / 5.4 — linha travada pelo chamador: fica com o que tem e a verba vai pros próximos da fila */
+  const tres = (trava) => plano([linha('S1', trava ? { travar_expansao: 'o preço muda neste ciclo' } : {}), linha('S2', { ads: 330 }), linha('S3', { ads: 360 })], { dia: 20, mes: 600 });
+  const solto = tres(false), preso = tres(true);
+  assert.deepStrictEqual(porSku(solto), { S1: 'AUMENTAR:OK:18', S2: 'AUMENTAR:OK:18', S3: 'AUMENTAR:AUMENTO_LIMITADO:14' });
+  assert.deepStrictEqual(porSku(preso), { S1: 'SEM_EXPANSAO:EXPANSAO_TRAVADA:10', S2: 'AUMENTAR:OK:18', S3: 'AUMENTAR:OK:18' });
+  assert.deepStrictEqual([preso.carteira.aumentos, preso.carteira.ociosa, preso.carteira.total], [16, 4, 46]);
+  assert.throws(() => plano([linha('S1', { travar_expansao: '  ' })]), /travar_expansao/);
+  /* o lançamento travado também não ganha verba nova */
+  const lt = um(linha('L1', Object.assign({}, org, { ads: 0, cliques: 0, orcamento_atual: 2, lancamento: T51, travar_expansao: 'anúncio pausado' })), {}, { agora: AG });
+  assert.deepStrictEqual([lt.acao, lt.ads_dia], ['SEM_EXPANSAO', 2]);
+}
+
 console.log('ok — otimizador de Ads: as contas do pacote, a mesma resposta em 100 ordens, verba nova zerada sem pausar lucrativa, ordem pelo retorno com desempate pelo SKU, verba parada, concentração, teto do agente, freio, controle e cada motivo de pausa/revisão; e os critérios da revisão do ChatGPT (margem da venda paga, verba adicional e totais, lançamento com teste autorizado)');
