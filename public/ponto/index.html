@@ -398,7 +398,7 @@ function renderSteps(batidas, proximo, apStatus, ordem){
     let tag='';
     if(b&&b.justificativa){
       tag = apStatus==='aprovado'  ? ' · almoço aprovado ✓'
-          : apStatus==='rejeitado' ? ' · ajustado p/ 1h ✱'
+          : apStatus==='rejeitado' ? ' · almoço ajustado p/ o mínimo ✱'
           : ' · em aprovação ⏳';
     }
     div.innerHTML = `<div class="dot">${b?'✓':i+1}</div>
