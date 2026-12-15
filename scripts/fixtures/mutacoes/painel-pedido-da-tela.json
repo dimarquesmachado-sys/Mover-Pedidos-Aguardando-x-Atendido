@@ -131,6 +131,24 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat();",
    "para": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){"
+  },
+  {
+   "nome": "k22 — a abertura velha no /pedido não solta a reserva herdada (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    if(velha()) return largar();   /* (Codex #1331: a reserva herdada",
+   "para": "    if(velha()) return;   /* (Codex #1331: a reserva herdada"
+  },
+  {
+   "nome": "k23 — a finalização só limpa a tela pelo objeto",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "if(pedidoAtual && String(pedidoAtual.bling_id)===String(ped.bling_id)){ pararHeartbeat();",
+   "para": "if(pedidoAtual===ped){ pararHeartbeat();"
+  },
+  {
+   "nome": "k24 — a abertura velha na pergunta força a reserva do colega",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "      if(velha()) return largar();\n      rv = await postJson('{{PREFIXO}}/reservar', {id, user:op, forcar:true});",
+   "para": "      rv = await postJson('{{PREFIXO}}/reservar', {id, user:op, forcar:true});"
   }
  ]
 }

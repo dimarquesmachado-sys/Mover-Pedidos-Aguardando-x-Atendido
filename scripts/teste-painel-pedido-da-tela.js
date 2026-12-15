@@ -154,6 +154,43 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     T.run("setFiltroMkt('shopee')");
     assert.ok(T.ctx.pedidoAtual === null && limpou > l0 && T.ev.posts.filter(([u, bb]) => u === PREF + '/liberar' && bb.id === '11').length === 2, 'o pedido da tela que sai do filtro solta a reserva e para de renovar');
   }
+  /* Codex #1331: A aberto duas vezes (a 2ª esperando o /pedido) e o estoquista vai pra B — a reserva de A sai */
+  {
+    const T = montar({ esperarEtq: ['etq1'] });
+    const api0 = T.ctx.api; let nA = 0, solta;
+    T.ctx.api = async (u) => { if (/\/11$/.test(u) && ++nA === 2) await new Promise((r) => { solta = r; }); return api0(u); };
+    const a1 = T.ctx.selecionar('11'); await folga(); await folga();   /* a 1ª reservou e espera a etiqueta */
+    const a2 = T.ctx.selecionar('11'); await folga();                  /* a 2ª espera o /pedido */
+    T.esperas.etq1(); await a1;                                         /* a 1ª (velha) termina e deixa a reserva pra 2ª */
+    assert.ok(!T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'a reserva fica pra 2ª abertura');
+    await T.ctx.selecionar('22');
+    solta(); await a2;
+    assert.ok(T.ctx.pedidoAtual.bling_id === '22' && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'Codex #1331: a reserva herdada de A sai quando ninguém mais a usa');
+  }
+  /* Codex #1331: finalizando A, uma reabertura de A termina DURANTE o /conferido (troca o objeto da tela) — A sai da tela mesmo assim */
+  {
+    const T = montar({ esperarEtq: ['etq2'] });
+    let soltaConf; const post0 = T.ctx.postJson;
+    T.ctx.postJson = async (u, b) => { if (u.endsWith('/conferido')) { await new Promise((r) => { soltaConf = r; }); } return post0(u, b); };
+    await T.ctx.selecionar('11'); await T.ctx.finalizar('simp');
+    const re = T.ctx.selecionar('11'); await folga(); await folga();
+    const fin = T.ctx.confirmarFinalizar(); await folga();
+    T.esperas.etq2(); await re;   /* a reabertura troca o objeto da tela */
+    soltaConf(); await fin;
+    assert.strictEqual(T.ctx.pedidoAtual, null, 'Codex #1331: o pedido finalizado sai da tela (pelo número, não pelo objeto)');
+  }
+  /* a pergunta "assumir?" e a abertura que ficou velha nela (a tela saiu do pedido): não toma a reserva do colega; e quem desiste de
+     assumir não fica com reserva nenhuma */
+  {
+    const T = montar({ reservar: (b) => (b.id === '11' && !b.forcar ? { ok: false, reservado_por: 'bia' } : { ok: true }) });
+    T.ctx.confirm = () => { T.run('cancelarAberturas()'); return true; };
+    await T.ctx.selecionar('11');
+    assert.ok(!T.ev.posts.some(([u, bb]) => u === PREF + '/reservar' && bb.forcar) && T.ctx.pedidoAtual === null, 'a abertura que ficou velha na pergunta não força a reserva do colega');
+    const T2 = montar({ reservar: (b) => (b.id === '11' && !b.forcar ? { ok: false, reservado_por: 'bia' } : { ok: true }) });
+    T2.ctx.confirm = () => false;
+    await T2.ctx.selecionar('11');
+    assert.ok(T2.ctx.pedidoAtual === null && T2.run('pedidoAbrindo()') === null, 'desistiu de assumir: nada aberto, nada pendente');
+  }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {
     const T = montar({ esperaPedido: { 11: true } });
