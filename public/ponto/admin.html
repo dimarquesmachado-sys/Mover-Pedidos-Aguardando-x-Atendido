@@ -469,8 +469,8 @@ function renderRelatorio(){
 }
 function exportCSV(){
   if(!ultimoRelatorio) return;
-  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos']];
-  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos]);
+  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos','Abonos_escala','TrabalhadoEmFolga','Faltas_dias','Faltas_horas']];   /* Codex #1328: + as colunas da escala 5x2 */
+  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos,hhmm(f.abonos||0),hhmm(f.folga_trabalhada||0),f.faltas_dias||0,hhmm(f.faltas_min||0)]);
   const csv = linhas.map(l=>l.map(c=>`"${c}"`).join(';')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:'text/csv'}));
   a.download=`horas_${$('relAno').value}_${$('relMes').value}.csv`; a.click();
@@ -648,6 +648,14 @@ async function salvarDiaSilencioso(data){
   }catch(e){ return; }
   d.horarios={...horarios};
   d.correcoes = resp.correcoes || {};
+  if(d.prog || d.novo){   /* Codex #1328: dia da escala 5x2 (ou o novo, que pode ser dela) — falta, folga trabalhada e abono vêm do servidor: relê o dia */
+    try{
+      const rr=await fetch(`${API}/admin/dias?funcionario_id=${$('batFunc').value}&inicio=${data}&fim=${data}`,{headers:H()});
+      const jj=await rr.json(); const novo=rr.ok && jj.dias && jj.dias[0];
+      if(novo){ const i=diasCache.indexOf(d); if(i>=0) diasCache[i]=novo; ultimoRelatorio=null; return renderDias(); }
+    }catch(e){}
+    ultimoRelatorio=null; return carregarBatidas();
+  }
   if(!d.abono_tipo){
     const trab=calcDia(horarios);
     const temAlgum=SLOT_ORDEM.some(t=>/^\d{1,2}:\d{2}$/.test(horarios[t]||''));
@@ -664,6 +672,7 @@ function autoEscala(data){
   const ts=d.turnos;
   if(!ts || !ts.length) return alert('A escala desse dia não tem horários definidos (ou é folga). Cadastre os turnos na aba Escalas.');
   const set=(t,v)=>{ const el=$(`t_${data}_${t}`); if(el) el.value=v||''; };
+  if(ts.length===1){ set('entrada',ts[0][0]); set('saida_almoco',''); set('retorno_almoco',''); set('saida',ts[0][1]); return salvarDiaSilencioso(data); }   /* um turno só: sem almoço */
   set('entrada', ts[0]&&ts[0][0]); set('saida_almoco', ts[0]&&ts[0][1]);
   set('retorno_almoco', ts[1]&&ts[1][0]); set('saida', ts[1]&&ts[1][1]);
   salvarDiaSilencioso(data);
@@ -675,7 +684,8 @@ async function setAbono(data,tipo){
     if(!d || !d.turnos || !d.turnos.length){ alert('A escala desse dia não tem horários definidos (ou é folga). Não dá pra completar pela escala.'); return carregarBatidas(); }
     await fetch(`${API}/admin/lancamento-dia`,{method:'POST',headers:H(),body:JSON.stringify({funcionario_id:fid,data,tipo:''})});
     const ts=d.turnos;
-    const horarios={ entrada:(ts[0]&&ts[0][0])||'', saida_almoco:(ts[0]&&ts[0][1])||'', retorno_almoco:(ts[1]&&ts[1][0])||'', saida:(ts[1]&&ts[1][1])||'' };
+    const horarios= ts.length===1 ? { entrada:ts[0][0]||'', saida_almoco:'', retorno_almoco:'', saida:ts[0][1]||'' }   /* um turno só: sem almoço */
+      : { entrada:(ts[0]&&ts[0][0])||'', saida_almoco:(ts[0]&&ts[0][1])||'', retorno_almoco:(ts[1]&&ts[1][0])||'', saida:(ts[1]&&ts[1][1])||'' };
     const r=await fetch(`${API}/admin/dia`,{method:'POST',headers:H(),body:JSON.stringify({funcionario_id:fid,data,horarios})});
     const j=await r.json(); if(!r.ok) alert(j.erro||'Erro.');
     ultimoRelatorio=null; return carregarBatidas();
@@ -741,11 +751,15 @@ function imprimirBatidas(){
   if(!diasCache.length){ alert('Selecione um funcionário e carregue o mês primeiro.'); return; }
   const f=listaFunc.find(x=>String(x.id)===String($('batFunc').value))||{};
   const dd=diasCache.filter(d=>!d.novo);
-  let tT=0,tP=0,tE=0,tD=0;
-  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s; });
+  let tT=0,tP=0,tE=0,tD=0,tAb=0,tFT=0,nFal=0;
+  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
+    tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
-    let obs=d.abono||''; if(!obs){ if(d.aprovacao==='rejeitado') obs='ajustado p/ 1h'; else if(d.solicitacao) obs='ajuste solicitado'; }
+    let obs=d.abono||'';
+    /* 15/12/2026 (o documento: "o espelho deverá demonstrar ... o expediente previsto, os abonos concedidos"): o dia da escala 5x2 */
+    if(!obs && d.prog){ const ex=[]; if(d.prog.cor!=='branco' || d.falta) ex.push(d.falta?'Falta':(d.rotulo||d.prog.rotulo)); if(d.abono_min) ex.push('abono '+hhmm(d.abono_min)); if(d.folga_trabalhada||d.feriado_trabalhado) ex.push('trabalhou '+hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))+' (separado)'); obs=ex.join(' · '); }
+    if(!obs){ if(d.aprovacao==='rejeitado') obs='ajustado p/ 1h'; else if(d.solicitacao) obs='ajuste solicitado'; }
     const ef=d.saldo_efetivo||0;
     return {dia:dias[dow],data:br(d.data),e:h.entrada||'—',sa:h.saida_almoco||'—',ra:h.retorno_almoco||'—',s:h.saida||'—',
       trab:d.vazio&&!d.abono?'—':hhmm(d.trabalhado),prev:hhmm(d.esperado),
@@ -753,7 +767,7 @@ function imprimirBatidas(){
   });
   espelhoPDF({nome:f.nome||'—',matricula:f.matricula||'',cargo:f.cargo||'',setor:f.setor||'',
     periodo:`${br($('batIni').value)} a ${br($('batFim').value)}`,escala:(diasCache.find(d=>d.escala)||{}).escala||'—',
-    linhas,tT,tP,tE,tD,saldoFinal:tE+tD});
+    linhas,tT,tP,tE,tD,saldoFinal:tE+tD,tAb,tFT,nFal});
 }
 function espelhoPDF(o){
   const rows=o.linhas.map(l=>`<tr><td class=l>${l.dia}</td><td>${l.data}</td><td>${l.e}</td><td>${l.sa}</td><td>${l.ra}</td><td>${l.s}</td><td>${l.trab}</td><td>${l.prev}</td><td class="${l.saldoCls}">${l.saldo}</td><td class=l>${l.obs}</td></tr>`).join('');
@@ -770,7 +784,7 @@ th{background:#eee}td.l,th.l{text-align:left}.neg{color:#c00}.pos{color:#080}
 <div class="meta"><div><b>${o.nome}</b>${o.matricula?' · Matrícula '+o.matricula:''}<br>${[o.cargo,o.setor].filter(Boolean).join(' · ')}</div>
 <div style="text-align:right">Período: ${o.periodo}<br>Escala: ${o.escala}</div></div>
 <table><thead><tr><th class=l>Dia</th><th>Data</th><th>Entrada</th><th>S.Almoço</th><th>Retorno</th><th>Saída</th><th>Trab.</th><th>Prev.</th><th>Saldo</th><th class=l>Obs.</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span></div>
+<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span>${o.tAb?`<span>Abonos: <b>${hhmm(o.tAb)}</b></span>`:''}${o.tFT?`<span>Trab. em folga/feriado: <b>${hhmm(o.tFT)}</b></span>`:''}${o.nFal?`<span>Faltas: <b class=neg>${o.nFal} dia(s)</b></span>`:''}</div>
 <div class="sig"><div>Assinatura do funcionário</div><div>Assinatura do gestor</div></div>
 </body></html>`;
   const w=window.open('','_blank'); if(!w){ alert('Permita pop-ups para gerar o PDF.'); return; }
@@ -994,14 +1008,14 @@ async function carregarProg(){
     let corpo='';
     const todosIguais=ps.length>1 && ps.every(([,p])=>p.tipo!=='trabalho' && p.tipo!=='especial' && p.rotulo===ps[0][1].rotulo);
     if(!ps.length) corpo='';
-    else if(todosLaranja) corpo=`<span>${esc(ps[0][1].rotulo)}</span>`;
-    else if(todosIguais) corpo=`<span class="ce pc-${ps[0][1].cor}">${esc(ps[0][1].rotulo.split(' (')[0])}: todos</span>`;
+    else if(todosLaranja) corpo=`<span${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo)}</span>`;
+    else if(todosIguais) corpo=`<span class="ce pc-${ps[0][1].cor}"${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo.split(' (')[0])}: todos</span>`;
     else {
       const trab=ps.filter(([,p])=>p.tipo==='trabalho').map(([n])=>n);
       for(const [n,p] of ps){
         if(p.tipo==='trabalho') continue;
         const txt = p.tipo==='especial' ? `Especial: ${esc(n)} ${esc(p.previsto.entrada)}–${esc(p.previsto.saida)}${p.abono_min?` (abono ${hhmm(p.abono_min)})`:''}` : `${esc(p.rotulo.split(' (')[0])}: ${esc(n)}`;
-        const rem = p.origem==='excecao' ? ` style="cursor:pointer" title="clique pra remover esta exceção" onclick="removerExcecao('${dia.data}','${esc(n)}')"` : '';
+        const rem = remExc(dia.data,p);
         corpo+=`<span class="ce pc-${p.cor}"${rem}>${txt}</span>`;
       }
       if(trab.length) corpo+=`<span class="ce pc-branco">${trab.length===ps.length?'Todos trabalham':'Trabalham: '+trab.map(esc).join(', ')}</span>`;
@@ -1027,7 +1041,9 @@ async function salvarExcecao(){
   }
   if(await postProg(body)){ $('pObs').value=''; }
 }
-async function removerExcecao(data,quem){ if(!confirm(`Remover a exceção de ${quem} em ${br(data)}? O dia volta pro rodízio.`)) return; await postProg({acao:'remover',data,quem}); }
+/* Codex #1328: remove pela DONA gravada da exceção ("todos" ou o nome) — a de "todos" vale pra todos e sai pra todos */
+function remExc(data,p){ return (p && p.origem==='excecao' && p.quem_excecao) ? ` style="cursor:pointer" title="clique pra remover esta exceção" onclick="removerExcecao('${data}','${esc(p.quem_excecao)}')"` : ''; }
+async function removerExcecao(data,quem){ if(!confirm(quem==='todos' ? `Remover a exceção de TODOS em ${br(data)}? O dia volta pro padrão pra todos.` : `Remover a exceção de ${quem} em ${br(data)}? O dia volta pro rodízio.`)) return; await postProg({acao:'remover',data,quem}); }
 async function salvarFeriado(){ const data=$('pFerD').value, nome=$('pFerN').value.trim(); if(!data||!nome) return alert('Data e nome do feriado.'); if(await postProg({acao:'feriado',data,nome})) $('pFerN').value=''; }
 async function removerFeriado(data){ if(!confirm('Remover o feriado de '+br(data)+'?')) return; await postProg({acao:'remover_feriado',data}); }
 </script>

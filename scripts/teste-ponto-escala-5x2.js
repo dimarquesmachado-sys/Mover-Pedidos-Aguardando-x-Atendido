@@ -245,5 +245,21 @@ async function post(p, body) {
   const P3 = await post('/ponto/admin/programacao', { acao: 'remover', data: '2026-12-24', quem: 'Lucas' });
   assert.ok(P3.s === 200 && (await get('/ponto/admin/programacao?inicio=2026-12-24&fim=2026-12-24')).j.dias[0].por.Lucas.tipo === 'trabalho', 'remover a exceção: o dia volta pro padrão');
   assert.ok(fs.existsSync(path.join(TMP, '_escala-5x2-historico.jsonl')), 'o histórico das alterações');
+  /* Codex #1328: a exceção sabe de quem é ("todos" ou o nome) — e a de "todos" sai pra todos pelo painel */
+  const C3 = (await get('/ponto/admin/programacao?inicio=2026-12-16&fim=2027-01-02')).j.dias;
+  assert.ok(C3[0].por.Adriano.quem_excecao === 'Adriano' && C3[C3.length - 1].por.Lucas.quem_excecao === 'todos', 'a dona da exceção vai pro painel');
+  await post('/ponto/admin/programacao', { acao: 'remover', data: '2027-01-02', quem: 'todos' });
+  const C4 = (await get('/ponto/admin/programacao?inicio=2027-01-02&fim=2027-01-02')).j.dias[0].por;
+  assert.ok(['Adriano', 'Lucas', 'Ygor'].every((n) => C4[n].tipo === 'trabalho'), 'remover a exceção de "todos": sai pra todos');
+  /* Codex #1328: expediente especial SEM almoço — o "Pela escala" é um turno só (não inventa 1h36 de almoço) */
+  await post('/ponto/admin/programacao', { acao: 'excecao', inicio: '2026-12-29', quem: 'Ygor', tipo: 'especial', entrada: '08:00', saida: '15:00', trabalho_min: 420, abono_min: 84 });
+  const Dy = (await get('/ponto/admin/dias?funcionario_id=3&inicio=2026-12-28&fim=2026-12-29')).j.dias;
+  assert.deepStrictEqual(Dy.find((x) => x.data === '2026-12-29').turnos, [['08:00', '15:00']], 'especial sem almoço: um turno');
+  assert.deepStrictEqual(Dy.find((x) => x.data === '2026-12-28').turnos, [['08:00', '12:00'], ['13:36', '18:00']], 'dia normal: os dois turnos com 1h36 de almoço');
+  /* Codex #1328: quem está na escala entra no relatório mesmo sem nenhuma batida no mês (as faltas dele aparecem) */
+  const R2 = (await get('/ponto/admin/relatorio?ano=2026&mes=12')).j.relatorio;
+  assert.ok(R2.some((x) => x.funcionario_id === 3), 'o Ygor, sem batida em dezembro, está no relatório');
+  const R3 = (await get('/ponto/admin/relatorio?ano=2026&mes=11')).j.relatorio;
+  assert.ok(!R3.some((x) => x.funcionario_id === 3), 'mas não em novembro (antes da escala)');
   console.log('ok — escala 5x2 do ponto: os 20 testes do documento, o rodízio de jan/fev/mar dia a dia, a apuração, a configuração e o histórico antigo intacto');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

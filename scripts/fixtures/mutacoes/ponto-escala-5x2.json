@@ -82,6 +82,30 @@
    "arquivo": "ponto/index.js",
    "de": "const l=(c.excecoes[d]||[]).filter(x=>x && ESCALA_5X2.chaveNome(x.quem)!==ESCALA_5X2.chaveNome(quem));",
    "para": "const l=[];"
+  },
+  {
+   "nome": "p14 o especial sem almoço ganha almoço (Codex #1328)",
+   "arquivo": "ponto/index.js",
+   "de": "  if(v.sem_almoco && p.tipo==='especial') return [[v.entrada,v.saida]];",
+   "para": "  if(false) return [[v.entrada,v.saida]];"
+  },
+  {
+   "nome": "p15 o relatório deixa de fora quem não bateu (Codex #1328)",
+   "arquivo": "ponto/index.js",
+   "de": "if(f.ativo!==false && nomes5.has(ESCALA_5X2.chaveNome(f.nome))) fids.add(Number(f.id));",
+   "para": "if(false) fids.add(Number(f.id));"
+  },
+  {
+   "nome": "p16 o relatório inclui antes da vigência",
+   "arquivo": "ponto/index.js",
+   "de": "if(fim>=c5.vigencia){ const nomes5",
+   "para": "if(true){ const nomes5"
+  },
+  {
+   "nome": "p17 a exceção perde a dona (Codex #1328)",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });",
+   "para": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao' });"
   }
  ]
 }

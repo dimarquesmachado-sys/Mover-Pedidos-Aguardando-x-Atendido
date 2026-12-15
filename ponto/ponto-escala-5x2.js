@@ -158,9 +158,10 @@ function criar(o) {
     const lista = (c.excecoes && c.excecoes[data]) || [];
     const e = lista.find((x) => x && chaveNome(x.quem) === k) || lista.find((x) => x && x.quem === 'todos');
     if (e) {
-      if (e.tipo === 'especial') return monta('especial', { esperado_min: e.trabalho_min, abono_min: e.abono_min, previsto: { entrada: e.entrada, saida: e.saida, almoco_ini: e.almoco_ini || null, almoco_fim: e.almoco_fim || null }, obs: e.obs || null, origem: 'excecao' });
-      if (e.tipo === 'feriado') return monta('feriado', { rotulo: 'Feriado' + (e.obs ? ' — ' + e.obs : ''), obs: e.obs || null, origem: 'excecao' });
-      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao' });
+      /* quem_excecao: de quem é a exceção gravada ("todos" ou o nome) — é por ele que o painel a remove (Codex #1328) */
+      if (e.tipo === 'especial') return monta('especial', { esperado_min: e.trabalho_min, abono_min: e.abono_min, previsto: { entrada: e.entrada, saida: e.saida, almoco_ini: e.almoco_ini || null, almoco_fim: e.almoco_fim || null, sem_almoco: !e.almoco_ini }, obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
+      if (e.tipo === 'feriado') return monta('feriado', { rotulo: 'Feriado' + (e.obs ? ' — ' + e.obs : ''), obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
+      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });
     }
     if (c.feriados && c.feriados[data]) return monta('feriado', { rotulo: 'Feriado — ' + c.feriados[data], obs: c.feriados[data], origem: 'feriado' });
     if (dow === 0) return monta('dsr', { origem: 'domingo' });

@@ -102,12 +102,14 @@ const convites = require('./ponto-convites').criar({ arquivo: CONVITES_FILE });
 const ESCALA_5X2 = require('./ponto-escala-5x2');
 const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
 const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
-function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null } : null; }
+function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null } : null; }
 function hhmmMin(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
 /* o "Pela escala" do tratamento: os dois turnos do dia programado (o almoço padrão começa 12h e dura o intervalo da escala) */
 function turnosDoProg(p, intervalo){
   if(!p || !p.previsto) return null;
-  const v=p.previsto, ini=v.almoco_ini||'12:00';
+  const v=p.previsto;
+  if(v.sem_almoco && p.tipo==='especial') return [[v.entrada,v.saida]];   /* Codex #1328: expediente especial SEM almoço — um turno só */
+  const ini=v.almoco_ini||'12:00';
   const fim=v.almoco_fim||hhmmMin(Number(ini.slice(0,2))*60+Number(ini.slice(3))+(intervalo||96));
   return [[v.entrada,ini],[fim,v.saida]];
 }
@@ -898,13 +900,15 @@ function routes(readBody){
         const { inicio, fim }=limitesMes(ano,mes);
         const cfg=await getConfig(); const tol=cfg.tolerancia_min||0;
         const fb={jornada_min:cfg.jornada_min, tolerancia_min:tol};
-        const funcs=await sbGet('funcionarios?select=id,nome,matricula');
+        const funcs=await sbGet('funcionarios?select=id,nome,matricula,ativo');
         const fmap={}; funcs.forEach(f=>fmap[f.id]=f);
         const bs=await sbGet(`batidas?select=*&correcao_pendente=is.false&data=gte.${inicio}&data=lte.${fim}&order=momento.asc`);
         const lancs=await sbGet(`lancamentos?select=funcionario_id,data,tipo&data=gte.${inicio}&data=lte.${fim}`);
         const bat={}; for(const x of bs){ (bat[x.funcionario_id]=bat[x.funcionario_id]||{}); (bat[x.funcionario_id][x.data]=bat[x.funcionario_id][x.data]||[]).push(x); }
         const lmap={}; for(const l of lancs)(lmap[l.funcionario_id]=lmap[l.funcionario_id]||{})[l.data]=l.tipo;
         const fids=new Set([...Object.keys(bat), ...Object.keys(lmap)].map(Number));
+        /* Codex #1328: quem está na escala 5x2 entra no relatório mesmo sem nenhuma batida no mês — senão as faltas dele não aparecem */
+        { const c5=escala5x2.config().cfg; if(fim>=c5.vigencia){ const nomes5=new Set(c5.funcionarios.map(ESCALA_5X2.chaveNome)); for(const f of funcs) if(f.ativo!==false && nomes5.has(ESCALA_5X2.chaveNome(f.nome))) fids.add(Number(f.id)); } }
         const escDe=await montarEscalas([...fids]);
         const todasDatas=[]; let dd=new Date(inicio+'T12:00:00Z'); const fdd=new Date(fim+'T12:00:00Z');
         while(dd<=fdd){ todasDatas.push(dd.toISOString().slice(0,10)); dd.setUTCDate(dd.getUTCDate()+1); }
