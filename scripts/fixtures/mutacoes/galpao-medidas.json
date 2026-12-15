@@ -1,6 +1,6 @@
 {
  "origem": "📏 Medidas do galpão (15/12): o dono, \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario clica em algum no mapa … onde ele preenche as medidas q precisa … em centímetros\"; e \"As medidas da longarina nao estao corretas, deixa as alturas das longarinas pra eles preencherem d novo\"",
- "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras; (15/12 tarde) as longarinas da rua A no ponto de partida (e a apagada que não volta); (15/12) os nomes do desenho da equipe (V, M, P, N1/E1… F) e o ◂ voltar do campo aberto; (15/12) o teclado do celular não cobre o OK e o pular; (15/12) o vão e a coluna no alto do prédio e as setas (N do chão ao topo da longarina, o \"I\" do E, a coluna); (15/12) o botão só com o valor, o vão e a coluna embaixo e a setinha da folga; (15/12) o aviso do salvar perto do OK (e a conta do metro); (15/12) a cor de cada botão (a da seta dele) e o cm do lado do número; (15/12) a cor própria da folga, a legenda por cor no pé do desenho e o campo aberto falando a cor",
+ "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras; (15/12 tarde) as longarinas da rua A no ponto de partida (e a apagada que não volta); (15/12) os nomes do desenho da equipe (V, M, P, N1/E1… F) e o ◂ voltar do campo aberto; (15/12) o teclado do celular não cobre o OK e o pular; (15/12) o vão e a coluna no alto do prédio e as setas (N do chão ao topo da longarina, o \"I\" do E, a coluna); (15/12) o botão só com o valor, o vão e a coluna embaixo e a setinha da folga; (15/12) o aviso do salvar perto do OK (e a conta do metro); (15/12) a cor de cada botão (a da seta dele) e o cm do lado do número; (15/12) a cor própria da folga, a legenda por cor no pé do desenho e o campo aberto falando a cor; (15/12) a carga de cada posição do porta-palete (PBR, 5 cm no fundo, 7,5 de folga dos lados, 10 em cima) e o aviso do palete que não cabe",
  "testes": [
   "scripts/teste-galpao-medidas.js",
   "scripts/teste-galpao-wms-desligado.js"
@@ -449,6 +449,66 @@
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
    "de": "const peca = m.tipo === 'estante' ? 'bandeja' : 'longarina', tem = (c) =>",
    "para": "const peca = 'longarina', tem = (c) =>"
+  },
+  {
+   "nome": "m75 sem a folga do lado de fora (uma a menos)",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "FOLGA_LADO * (aptos + 1)",
+   "para": "FOLGA_LADO * aptos"
+  },
+  {
+   "nome": "m76 a carga sem tirar a base do palete",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "livre - PALETE_PBR.base - FOLGA_CIMA",
+   "para": "livre - FOLGA_CIMA"
+  },
+  {
+   "nome": "m77 a carga sem a folga de cima da empilhadeira",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "livre - PALETE_PBR.base - FOLGA_CIMA",
+   "para": "livre - PALETE_PBR.base"
+  },
+  {
+   "nome": "m78 o fundo sem os 5 cm passando atrás",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "PALETE_PBR.fundo + SOBRA_FUNDO",
+   "para": "PALETE_PBR.fundo"
+  },
+  {
+   "nome": "m79 o nível sem a carga",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "    if (p.tipo === 'palete') item.carga = cargaPalete(vao, a, livre);",
+   "para": "    if (false) item.carga = cargaPalete(vao, a, livre);"
+  },
+  {
+   "nome": "m80 o desenho sem a carga do lado do livre",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "' cm' + tc)",
+   "para": "' cm')"
+  },
+  {
+   "nome": "m81 sem o aviso do palete que não cabe no vão",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    if (naoCabe.length) h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "m82 o palete de 1 m cabe em qualquer largura",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "largura >= PALETE_PBR.largura",
+   "para": "largura >= 0"
+  },
+  {
+   "nome": "m83 o nível sem altura pra palete mostra carga",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "(c.cabe_altura ? 'carga até '",
+   "para": "(true ? 'carga até '"
+  },
+  {
+   "nome": "m84 a carga sem medida vira zero",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const altura = livre == null || livre <= 0 ? null :",
+   "para": "const altura = livre == null ? 0 : livre <= 0 ? null :"
   }
  ]
 }
