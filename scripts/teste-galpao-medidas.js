@@ -1,0 +1,204 @@
+'use strict';
+/* 15/12 — 📏 AS MEDIDAS DO GALPÃO. O dono: "criar uma tela no sistema, q copie exatamente os porta paletes e estantes hoje q ja tem
+   cadastrados, e o funcionario clica em algum no mapa, e abre o porta paletes selecionado embaixo onde ele preenche as medidas q
+   precisa … em centímetros … Tudo podendo ser editado alterado, bastando clicar em cima informar alguma medida e ok pra salvar".
+   Prova, com as peças de produção (arquivos temporários):
+     A  o arquivo e as contas (lib/galpao-medidas): o ponto de partida (só o vão e a coluna das ruas A e B — as alturas das
+        longarinas da medição de 15/12 NÃO entram: "As medidas da longarina nao estao corretas"); salvar por cima, apagar (também
+        o do ponto de partida), tudo ou nada; o que o prédio não tem (o nível que não existe, o chão do porta-palete, a
+        profundidade do porta-palete); medida inválida; a altura livre de cada nível e a largura de cada posição (o nível em
+        chapa: o vão inteiro); medida que falta fica SEM número (nunca zero); a conta impossível sai pra conferir; o arquivo que
+        não lê (o ponto de partida com aviso, salvar recusado sem gravar por cima); o histórico de quem mudou
+     B  as rotas (lib/checkout/rotas-galpao-medidas): sem sessão 401; qualquer pessoa logada lê e salva (quem mede é a equipe);
+        a tela sai inteira (sem marcador sobrando, com o mapa da planta e as peças); o menu do WMS tem a tela
+     C  a ligação: a tela entra na conta da versão do WMS e na lista das telas que abrem com a tela de entrar */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-medidas-'));
+process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-ajustes.json');
+process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json');
+const GM = require('../lib/galpao-medidas');
+const P = require('../lib/galpao-planta');
+const RM = require('../lib/checkout/rotas-galpao-medidas');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const ok = (r, msg) => { assert.ok(r && r.ok, (msg || '') + ' ' + JSON.stringify(r).slice(0, 400)); return r; };
+const T = Date.UTC(2026, 11, 15, 15, 0, 0);
+const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
+
+(async () => {
+  /* ═══ A — o arquivo e as contas ═══ */
+  assert.strictEqual(GM.ARQUIVO(), path.join(tmp, 'medidas.json'));
+  let t = GM.todas();
+  assert.ok(t.ok && !t.aviso, 'sem arquivo: nada preenchido pela tela ainda, sem aviso');
+  /* todos os prédios da planta têm medida (mesmo vazia) — a tela copia o cadastro */
+  const todos = []; P.ruas().forEach((r) => r.impar.concat(r.par).forEach((p) => todos.push(p.codigo)));
+  assert.deepStrictEqual(Object.keys(t.medidas).sort(), todos.slice().sort(), 'um por prédio da planta');
+  /* o ponto de partida: o vão e a coluna das ruas A e B (15/12) — e nenhuma altura */
+  const a02 = t.medidas['A-02'];
+  assert.deepStrictEqual([a02.vao, a02.montante, a02.folga, a02.prof, a02.prof_fixa, a02.iniciais.sort(), a02.origem_inicial], [228, 8, null, 120, true, ['montante', 'vao'], GM.ORIGEM_INICIAL]);
+  assert.deepStrictEqual([t.medidas['B-02'].vao, t.medidas['B-04'].vao, t.medidas['B-06'].vao, t.medidas['B-01'].vao, t.medidas['B-03'].vao, t.medidas['B-01'].montante], [232, 232, 230, 120, 230, 9]);
+  assert.deepStrictEqual([t.medidas['C-01'].vao, t.medidas['C-01'].montante, t.medidas['C-01'].iniciais], [null, null, []], 'a rua C: nada (não foi medida)');
+  for (const c of todos) {
+    const m = t.medidas[c];
+    assert.ok(m.niveis_med.every((n) => n.altura === null || n.chao) && m.folga === null, c + ': nenhuma altura de longarina veio da medição de 15/12 (o dono: "deixa as alturas das longarinas pra eles preencherem d novo")');
+    assert.ok(m.niveis_med.every((n) => n.livre === null), c + ': sem altura, a altura livre fica SEM número (nunca zero)');
+  }
+  /* os campos de cada prédio: o porta-palete de 6 níveis — vão, coluna, a longarina e a altura dela do 02 ao 06, a folga; o chão não */
+  assert.deepStrictEqual(GM.camposDe(P.predio('A-02')).map((c) => c.campo + (c.nivel || '')), ['vao', 'montante', 'altura2', 'perfil2', 'altura3', 'perfil3', 'altura4', 'perfil4', 'altura5', 'perfil5', 'altura6', 'perfil6', 'folga']);
+  /* a estante: a profundidade e a bandeja do 01 (a altura; o perfil, não — a conta não usa) */
+  const est = P.predio('G-01');
+  assert.strictEqual(est.tipo, 'estante');
+  assert.deepStrictEqual(GM.camposDe(est).map((c) => c.campo + (c.nivel || '')).slice(0, 5), ['vao', 'montante', 'prof', 'altura1', 'altura2']);
+  assert.deepStrictEqual([a02.situacao, a02.total, a02.faltam], ['parcial', 13, 11], 'o A-02 já tem 2 de 13 (o vão e a coluna)');
+  assert.deepStrictEqual([t.medidas['C-01'].situacao, t.medidas['C-01'].faltam], ['vazio', t.medidas['C-01'].total]);
+  /* o chão do porta-palete: nível 01, apoia em 0, sem campo */
+  assert.deepStrictEqual([niv(a02, 1).chao, niv(a02, 1).altura], [true, 0]);
+  assert.deepStrictEqual(a02.niveis_med.map((n) => n.nivel), [6, 5, 4, 3, 2, 1], 'de cima pra baixo (como o prédio é visto de frente)');
+  assert.deepStrictEqual([niv(a02, 3).largura, niv(a02, 3).aptos], [114, 2], 'a largura de cada posição: o vão ÷ os paletes do nível');
+
+  /* SALVAR: o A-02 inteiro */
+  const mud = [{ campo: 'altura', nivel: 2, valor: '80' }, { campo: 'perfil', nivel: 2, valor: '11' }, { campo: 'altura', nivel: 3, valor: 139 }, { campo: 'perfil', nivel: 3, valor: '11,5' },
+    { campo: 'altura', nivel: 4, valor: '206' }, { campo: 'perfil', nivel: 4, valor: '11' }, { campo: 'altura', nivel: 5, valor: '320' }, { campo: 'perfil', nivel: 5, valor: '11' },
+    { campo: 'altura', nivel: 6, valor: '427' }, { campo: 'perfil', nivel: 6, valor: '11' }, { campo: 'folga', valor: '180' }];
+  let r = ok(GM.salvar({ codigo: 'a-2', mudancas: mud }, 'adriano', T), 'o código como a pessoa digita');
+  assert.deepStrictEqual([r.codigo, r.mudou, r.medida.situacao, r.medida.faltam, r.medida.ultima], ['A-02', 11, 'completo', 0, { em: '2026-12-15T15:00:00.000Z', por: 'adriano' }]);
+  /* a altura livre: a de cima − a altura dela − esta; a do último: a folga */
+  assert.deepStrictEqual(r.medida.niveis_med.map((n) => [n.nivel, n.livre]), [[6, 180], [5, 96], [4, 103], [3, 56], [2, 47.5], [1, 69]]);
+  assert.strictEqual(niv(r.medida, 3).perfil, 11.5, 'a vírgula: 11,5');
+  /* gravado e relido do disco */
+  assert.strictEqual(GM.todas().medidas['A-02'].situacao, 'completo');
+  const disco = JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8'));
+  assert.deepStrictEqual([disco.predios['A-02'].folga, disco.predios['A-02'].niveis['2'], disco.predios['A-02'].vao, disco.historico.length], [180, { altura: 80, perfil: 11 }, undefined, 11],
+    'no arquivo só o que a tela mudou (o vão continua o do ponto de partida)');
+  assert.deepStrictEqual(disco.historico[0], { em: '2026-12-15T15:00:00.000Z', por: 'adriano', codigo: 'A-02', campo: 'altura', nivel: 2, de: null, para: 80 });
+  /* o mesmo valor de novo: nada muda, nada gravado */
+  const antes = fs.readFileSync(GM.ARQUIVO(), 'utf8');
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '180' }, { campo: 'vao', valor: '228' }] }, 'x', T + 1));
+  assert.deepStrictEqual([r.mudou, fs.readFileSync(GM.ARQUIVO(), 'utf8') === antes], [0, true], 'igual: nada gravado');
+  /* corrigir o do ponto de partida: vale por cima */
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'vao', valor: '230' }] }, 'lucas', T + 2));
+  assert.deepStrictEqual([r.medida.vao, r.medida.iniciais, niv(r.medida, 4).largura], [230, ['montante'], 115]);
+  /* APAGAR (vazio): o do ponto de partida fica apagado por cima (null), e a medida volta a faltar — nunca zero */
+  r = ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'montante', valor: '' }, { campo: 'altura', nivel: 4, valor: null }] }, 'lucas', T + 3));
+  assert.deepStrictEqual([r.medida.montante, r.medida.iniciais, r.medida.situacao, r.medida.faltam, niv(r.medida, 4).livre, niv(r.medida, 3).livre, niv(r.medida, 4).altura],
+    [null, [], 'parcial', 2, null, null, null], 'o apagado não volta pro ponto de partida; as alturas livres que dependiam dele ficam sem número');
+  assert.strictEqual(JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8')).predios['A-02'].montante, null, 'o apagado do ponto de partida fica como null no arquivo');
+  /* apagar o que só a tela tinha: sai do arquivo */
+  ok(GM.salvar({ codigo: 'C-01', mudancas: [{ campo: 'vao', valor: '225' }] }, 'ana', T + 4));
+  ok(GM.salvar({ codigo: 'C-01', mudancas: [{ campo: 'vao', valor: '' }] }, 'ana', T + 5));
+  assert.ok(!JSON.parse(fs.readFileSync(GM.ARQUIVO(), 'utf8')).predios['C-01'], 'o C-01 sem nada: fora do arquivo');
+  assert.strictEqual(GM.todas().medidas['C-01'].situacao, 'vazio');
+
+  /* o que o prédio NÃO tem e a medida inválida: 400, TUDO OU NADA (nada gravado) */
+  const fixo = fs.readFileSync(GM.ARQUIVO(), 'utf8');
+  for (const [pedido, erro] of [
+    [{ codigo: 'Z-99', mudancas: [{ campo: 'vao', valor: 1 }] }, /^o prédio Z-99 não está na planta do galpão$/],
+    [{ codigo: 'A-02', mudancas: [] }, /^nenhuma medida pra salvar$/],
+    [{ codigo: 'A-02' }, /^nenhuma medida pra salvar$/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'altura', nivel: 7, valor: 500 }] }, /^o A-02 não tem altura da longarina no nível 07$/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'altura', nivel: 1, valor: 0 }] }, /^o A-02 não tem altura da longarina no nível 01$/],   /* (o chão do porta-palete) */
+    [{ codigo: 'A-02', mudancas: [{ campo: 'prof', valor: 110 }] }, /^o A-02 não tem a medida "prof"$/],   /* (a profundidade é a do palete) */
+    [{ codigo: 'A-02', mudancas: [{ campo: 'peso', valor: 1 }] }, /^o A-02 não tem a medida "peso"$/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '1,2,3' }] }, /^folga até o ferro: "1,2,3" não é uma medida em centímetros/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: -5 }] }, /não é uma medida em centímetros/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '6200' }] }, /não é uma medida em centímetros \(de 0 a 1500\)/],
+    [{ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: '100' }, { campo: 'altura', nivel: 2, valor: 'oito' }] }, /^altura da longarina do nível 02: "oito"/],
+  ]) {
+    const x = GM.salvar(pedido, 'x', T + 6);
+    assert.ok(!x.ok && x.status === 400 && erro.test(x.erro), JSON.stringify(pedido) + ' → ' + JSON.stringify(x));
+  }
+  assert.strictEqual(fs.readFileSync(GM.ARQUIVO(), 'utf8'), fixo, 'nada gravado: nem a folga boa que veio junto da medida ruim');
+  assert.strictEqual(GM.salvar({ codigo: 'A-02', mudancas: new Array(61).fill({ campo: 'folga', valor: 1 }) }, 'x').erro, 'medidas demais de uma vez');
+  /* a medida com mais de uma casa: arredonda pra uma */
+  assert.deepStrictEqual([GM.cm('11,46'), GM.cm(' 228 '), GM.cm(''), GM.cm(null), GM.cm('abc'), GM.cm(1501), GM.cm(0)], [11.5, 228, null, null, undefined, undefined, 0]);
+
+  /* A CONTA IMPOSSÍVEL sai pra CONFERIR (nunca escondida): a longarina de cima abaixo da de baixo; o prédio mais alto que o galpão */
+  r = ok(GM.salvar({ codigo: 'A-04', mudancas: [{ campo: 'altura', nivel: 2, valor: 139 }, { campo: 'perfil', nivel: 3, valor: 11 }, { campo: 'altura', nivel: 3, valor: 80 }] }, 'x', T + 7));
+  assert.deepStrictEqual([r.medida.situacao, niv(r.medida, 2).livre, niv(r.medida, 2).conferir, r.medida.conferir.length], ['conferir', -70, true, 1]);
+  assert.ok(/nível 02: a altura livre dá -70 cm/.test(r.medida.conferir[0]), r.medida.conferir[0]);
+  r = ok(GM.salvar({ codigo: 'A-17', mudancas: [{ campo: 'altura', nivel: 3, valor: 377 }, { campo: 'folga', valor: 360 }] }, 'x', T + 8));
+  assert.deepStrictEqual([r.medida.situacao, /dá 737 cm — o galpão tem no máximo ~670 cm/.test(r.medida.conferir.join(' '))], ['conferir', true], 'a soma que passa do galpão (o caso da medição de 15/12)');
+
+  /* o NÍVEL EM CHAPA (um lugar só): a largura da posição é o vão inteiro */
+  ok(P.mudar({ acao: 'chapa', codigo: 'A-06', nivel: 3, chapa: true }, 'diego'));
+  const a06 = GM.todas().medidas['A-06'];
+  assert.deepStrictEqual([niv(a06, 3).largura, niv(a06, 3).aptos, niv(a06, 2).largura], [228, 1, 114]);
+  /* a ESTANTE: a profundidade se mede; a bandeja do 01 apoia na altura medida */
+  r = ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'prof', valor: 60 }, { campo: 'altura', nivel: 1, valor: 10 }, { campo: 'altura', nivel: 2, valor: 50 }, { campo: 'perfil', nivel: 2, valor: 3 }] }, 'x', T + 9));
+  assert.deepStrictEqual([r.medida.prof, r.medida.prof_fixa, niv(r.medida, 1).livre, niv(r.medida, 1).chao], [60, false, 37, false]);
+
+  /* O ARQUIVO QUE NÃO LÊ: o ponto de partida com o aviso — e salvar recusado (409), sem gravar por cima */
+  const bom = fs.readFileSync(GM.ARQUIVO(), 'utf8');
+  for (const txt of ['{x', 'null', '[]', '{"predios":[]}', '{"predios":{"A-02":{"vao":"228"}}}', '{"predios":{"A-02":{"peso":1}}}', '{"predios":{"A-02":{"niveis":{"30":{"altura":1}}}}}',
+    '{"predios":{"A-02":{"niveis":{"2":{"altura":-1}}}}}', '{"predios":{"xx":{}}}', '{"predios":{"A-02":{"vao":99999}}}']) {
+    fs.writeFileSync(GM.ARQUIVO(), txt);
+    const l = GM.ler();
+    assert.ok(!l.ok && /medidas do galpão/.test(l.erro), txt + ': ' + JSON.stringify(l));
+    const tt = GM.todas();
+    assert.ok(tt.ok && /salvar está travado/.test(tt.aviso) && tt.medidas['A-02'].vao === 228 && tt.medidas['A-02'].folga === null, txt + ': o ponto de partida, com o aviso');
+    const s = GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: 100 }] }, 'x');
+    assert.deepStrictEqual([s.ok, s.status, /nada foi salvo/.test(s.erro), fs.readFileSync(GM.ARQUIVO(), 'utf8')], [false, 409, true, txt], txt + ': salvar não grava por cima');
+  }
+  fs.writeFileSync(GM.ARQUIVO(), bom);
+  /* a gravação que falha: nada muda (o arquivo vira uma pasta no caminho do temporário não dá; o diretório sem escrita) */
+  { const dir = path.join(tmp, 'sem-escrita'); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'm.json'), '{}');
+    process.env.GALPAO_MEDIDAS_FILE = path.join(dir, 'm.json', 'dentro.json');   /* (o "diretório" é um arquivo: não grava) */
+    const s = GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: 100 }] }, 'x');
+    assert.ok(!s.ok && /não deu pra (ler|gravar)/.test(s.erro), JSON.stringify(s));
+    process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json'); }
+
+  /* ═══ B — as rotas ═══ */
+  assert.throws(() => RM.criar({ prefixo: '/g' }), /rotas-galpao-medidas: falta json/);
+  const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };
+  const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
+  const h = RM.criar({ prefixo: '/g', json, readBody: async (req) => { if (req.corpo === 'torto') throw new Error('json'); return req.corpo; }, validarSessao: (c) => (c ? { nome: c } : null), marca, souAdmin: (n) => n === 'chefe', agora: () => T + 100 });
+  const chamar = async (method, rota, quem, corpo) => {
+    const res = { writeHead(st, hd) { this.st = st; this.h = hd; }, end(b) { this.html = b; } };
+    const atendeu = await h({ headers: { cookie: quem }, corpo }, res, new URL('http://x/g' + rota), method);
+    return Object.assign(res, { atendeu });
+  };
+  assert.strictEqual((await chamar('GET', '/galpao-medidas-x', 'lucas')).atendeu, false, 'outra rota: não é com ela');
+  for (const rota of ['/galpao-medidas', '/galpao-medidas-ler', '/galpao-medidas-salvar']) assert.strictEqual((await chamar('GET', rota, '')).st, 401, rota + ': sem sessão');
+  let x = await chamar('GET', '/galpao-medidas-ler', 'lucas');
+  assert.ok(x.st === 200 && x.corpo.ok && Array.isArray(x.corpo.ruas) && x.corpo.medidas['A-02'].vao === 230 && !x.corpo.aviso, 'o estoquista lê (a planta e as medidas)');
+  x = await chamar('POST', '/galpao-medidas-salvar', 'lucas', { codigo: 'B-02', mudancas: [{ campo: 'folga', valor: '250' }] });
+  assert.deepStrictEqual([x.st, x.corpo.codigo, x.corpo.mudou, x.corpo.medida.folga, x.corpo.medida.ultima.por], [200, 'B-02', 1, 250, 'lucas'], 'o estoquista salva (quem mede é a equipe)');
+  x = await chamar('POST', '/galpao-medidas-salvar', 'lucas', { codigo: 'B-02', mudancas: [{ campo: 'folga', valor: 'x' }] });
+  assert.deepStrictEqual([x.st, x.corpo.ok, /não é uma medida/.test(x.corpo.erro)], [400, false, true]);
+  assert.deepStrictEqual([(await chamar('POST', '/galpao-medidas-salvar', 'lucas', 'torto')).st, (await chamar('GET', '/galpao-medidas-salvar', 'lucas')).st, (await chamar('POST', '/galpao-medidas-ler', 'lucas')).st], [400, 405, 405]);
+  /* o arquivo que não lê: ler 200 com o aviso (a tela mostra e trava), salvar 409 */
+  { const salvo = fs.readFileSync(GM.ARQUIVO(), 'utf8'); fs.writeFileSync(GM.ARQUIVO(), '{x');
+    x = await chamar('GET', '/galpao-medidas-ler', 'lucas');
+    assert.ok(x.st === 200 && /travado/.test(x.corpo.aviso), JSON.stringify(x.corpo).slice(0, 200));
+    x = await chamar('POST', '/galpao-medidas-salvar', 'lucas', { codigo: 'B-02', mudancas: [{ campo: 'folga', valor: '1' }] });
+    assert.deepStrictEqual([x.st, fs.readFileSync(GM.ARQUIVO(), 'utf8')], [409, '{x']);
+    fs.writeFileSync(GM.ARQUIVO(), salvo); }
+  /* a tela: inteira, com a marca, o mapa da planta e as peças; o menu com ela acesa; o admin vê os itens dele, o estoquista não */
+  x = await chamar('GET', '/galpao-medidas', 'lucas');
+  assert.ok(x.st === 200 && x.h['Cache-Control'] === 'no-store' && x.html.includes('<h1>📏 Medidas do galpão</h1>') && x.html.includes("const MOD = '" + marca.PREFIXO + "';"), 'a tela');
+  assert.ok(!/\{\{[A-Z_]+\}\}/.test(x.html) && !x.html.includes('/*{{'), 'sem marcador sobrando');
+  assert.ok(x.html.includes('<span aria-current="page">📏 Medidas do galpão</span>') && x.html.includes('id="plantaDesenho"') && x.html.includes('id="plantaBotoes"') && /const GEO = \{"moldura":/.test(x.html), 'o menu aceso e a planta');
+  assert.ok(x.html.includes('root.MapaGalpao') || x.html.includes('raiz.MapaGalpao'), 'o mapa das ruas');
+  assert.ok(x.html.includes('raiz.RelatorioPlanta'), 'as peças da planta');
+  assert.ok(!x.html.includes('/galpao-aprovar"'), 'o estoquista não vê o ✅ Aprovar');
+  assert.ok((await chamar('GET', '/galpao-medidas', 'chefe')).html.includes('/galpao-aprovar"'), 'o admin vê');
+  /* o JS da tela compila (o que o navegador roda) */
+  for (const m of x.html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);   /* eslint-disable-line no-new-func */
+
+  /* ═══ C — a ligação ═══ */
+  const TELAS = require('../lib/checkout/painel/atalhos-galpao').TELAS;
+  assert.ok(TELAS.some((tl) => tl[0] === 'medidas' && tl[2] === '/galpao-medidas' && !tl[3] && tl[4] === 'cel'), 'no menu do WMS, pra todos (no celular sempre; na barra larga quando é a tela em que se está)');
+  const arqs = require('../lib/galpao-versao').arquivos().map((a) => a.replace(/\\/g, '/'));
+  for (const a of ['lib/galpao-medidas.js', 'lib/checkout/rotas-galpao-medidas.js', 'lib/checkout/painel/medidas-galpao.html', 'lib/checkout/painel/medidas-galpao.js']) {
+    assert.ok(arqs.some((f) => f.endsWith(a)), a + ' entra na conta da versão do WMS');
+  }
+  const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
+  assert.ok(/require\('\.\/rotas-galpao-medidas'\)\.criar\(/.test(ro) && /await _rotasGalpaoMedidas\(req, res, urlObj, method\)/.test(ro), 'ligada nas empresas do galpão');
+
+  _fim = true;
+  console.log('✅ teste-galpao-medidas: OK');
+})().catch((e) => { console.error(e); process.exit(1); });
