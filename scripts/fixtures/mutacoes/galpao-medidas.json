@@ -111,8 +111,8 @@
   {
    "nome": "m18 depois do OK o campo não vai pra próxima",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "    aberto = prox ? { campo: prox.campo, nivel: prox.nivel || null } : null;\n    ocupado = false; desenharMapa();\n    desenharFicha(prox ?",
-   "para": "    ocupado = false; desenharMapa();\n    desenharFicha(prox ?"
+   "de": "    aberto = prox ? { campo: prox.campo, nivel: prox.nivel || null } : null;\n    ocupado = false; desenharMapa();\n    desenharFicha(r.medida.faltam",
+   "para": "    ocupado = false; desenharMapa();\n    desenharFicha(r.medida.faltam"
   },
   {
    "nome": "m19 a tela abre nas fileiras no celular",
@@ -137,6 +137,24 @@
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
    "de": "M.html(ruas, sel ? [sel] : [], SENTIDOS);",
    "para": "M.html(ruas, sel ? [sel] : []);"
+  },
+  {
+   "nome": "m23 a medida apagada não conta como faltando depois do OK",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "lista.find((y) => y.v == null && !(pulando && y.i === i))",
+   "para": "lista.find((y) => y.v == null && y.i !== i)"
+  },
+  {
+   "nome": "m24 copiar perde o digitado sem perguntar",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;\n  if (!confirm('Copiar ",
+   "para": "  if (!confirm('Copiar "
+  },
+  {
+   "nome": "m25 o pular volta pro mesmo campo",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "proximaFalta(lista, i, true) || lista[(i + 1) % lista.length]",
+   "para": "proximaFalta(lista, i) || lista[(i + 1) % lista.length]"
   }
  ]
 }

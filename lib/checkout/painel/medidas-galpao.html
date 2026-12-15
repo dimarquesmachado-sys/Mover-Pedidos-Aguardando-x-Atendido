@@ -388,8 +388,9 @@ function desenharFicha(msg, tipo, foco){
 /* o que foi digitado no campo aberto e ainda não foi salvo → true | false */
 function digitadoSemSalvar(){ const i = $('edValor'); return Boolean(sel && aberto && i && i.dataset && i.value.trim() !== i.dataset.antes); }
 const AVISO_PERDE = () => 'A medida digitada no ' + sel + ' não foi salva (falta o OK). Sair dela sem salvar?';
-/* o 1º que falta depois do `i` (dando a volta); nenhum faltando → null */
-function proximaFalta(lista, i){ return lista.find((y) => y.i > i && y.v == null) || lista.find((y) => y.v == null && y.i !== i) || null; }
+/* o 1º que falta depois do `i` (dando a volta); nenhum faltando → null. `pulando` (o "pular ▸"): o próprio `i` não conta — depois de
+   um OK ele CONTA (Codex #1333: a medida apagada com o OK fica faltando; sem isto a tela dizia "todas preenchidas") */
+function proximaFalta(lista, i, pulando){ return lista.find((y) => y.i > i && y.v == null) || lista.find((y) => y.v == null && !(pulando && y.i === i)) || null; }
 /* o toque numa medida do desenho: abre o campo dela (a mesma aberta: fica como está — o digitado não se perde) */
 function abrirPonto(i){
   if (ocupado || !sel || !med[sel]) return;
@@ -403,7 +404,7 @@ function abrirPonto(i){
 function pular(){
   if (ocupado || !sel || !aberto) return;
   const lista = pontos(med[sel]), at = lista.find((y) => mesmo(y, aberto)), i = at ? at.i : -1;
-  const x = proximaFalta(lista, i) || lista[(i + 1) % lista.length];
+  const x = proximaFalta(lista, i, true) || lista[(i + 1) % lista.length];
   if (!x || mesmo(x, aberto)) return;
   if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;
   aberto = { campo: x.campo, nivel: x.nivel || null };
@@ -426,7 +427,7 @@ async function salvar(){
     const lista = pontos(r.medida), at = lista.find((y) => mesmo(y, aberto)), prox = proximaFalta(lista, at ? at.i : -1);
     aberto = prox ? { campo: prox.campo, nivel: prox.nivel || null } : null;
     ocupado = false; desenharMapa();
-    desenharFicha(prox ? '✓ salvo — agora o ' + prox.n : '✓ salvo — todas as medidas do ' + r.codigo + ' preenchidas', 'ok', Boolean(prox));
+    desenharFicha(r.medida.faltam === 0 ? '✓ salvo — todas as medidas do ' + r.codigo + ' preenchidas' : prox ? '✓ salvo — agora o ' + prox.n : '✓ salvo', 'ok', Boolean(prox));
   } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg('Não salvou: ' + e.message, 'erro'); }
 }
 function travarFicha(sim){ $('ficha').querySelectorAll('input,button,select').forEach((x) => { x.disabled = sim || travado; }); }
@@ -452,6 +453,8 @@ async function copiar(de){
   const ms = deles.filter((x) => x.v != null).filter((x) => { const y = meus.find((z) => mesmo(z, x)); return y && y.v !== x.v; })
     .map((x) => Object.assign({ campo: x.campo, valor: String(x.v) }, x.nivel ? { nivel: x.nivel } : {}));
   if (!ms.length) { desenharFichaMsg('O ' + de + ' não tem medida diferente das do ' + sel + '.'); return; }
+  /* (Codex #1333) a medida digitada e sem OK some quando a ficha volta com as copiadas — pergunta antes, como trocar de número */
+  if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;
   if (!confirm('Copiar ' + ms.length + (ms.length === 1 ? ' medida' : ' medidas') + ' do ' + de + ' pro ' + sel + '? (as que o ' + sel + ' já tem e são diferentes são trocadas)')) return;
   ocupado = true; travarFicha(true); desenharFichaMsg('copiando…');
   try {

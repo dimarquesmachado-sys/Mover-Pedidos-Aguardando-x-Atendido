@@ -322,6 +322,34 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     assert.deepStrictEqual(pedidos[4].corpo, { codigo: 'A-10', mudancas: [{ campo: 'altura', valor: '81', nivel: 2 }, { campo: 'perfil', valor: '11', nivel: 2 }] }, 'copia o que o A-08 tem de diferente');
     responder(4, 200, GM.salvar(pedidos[4].corpo, 'lucas', T + 202)); await folga();
     assert.deepStrictEqual([GM.todas().medidas['A-10'].niveis_med.find((n) => n.nivel === 2).altura, els.edValor.dataset.campo, els.edValor.dataset.nivel], [81, 'altura', '3'], 'copiado e gravado; o campo no 1º que falta');
+    /* (Codex #1333) copiar com uma medida digitada e sem OK: pergunta antes (o "não": nada copiado, o digitado fica) */
+    els.edValor.value = '150';
+    caixa.confirm = (t) => !/não foi salva/.test(String(t));   /* (o "não" só pra perder o digitado; o "copiar?" seria sim) */
+    vm.runInContext("copiar('A-04')", caixa); await folga();
+    assert.deepStrictEqual([pedidos.length, els.edValor.value], [5, '150'], 'copiar com o digitado sem OK pergunta');
+    caixa.confirm = () => true;
+    els.edValor.value = '';
+    /* (Codex #1333) APAGAR uma medida num prédio completo: o OK deixa ela faltando — o campo fica nela, nunca "todas preenchidas" */
+    { const tudo = [{ campo: 'vao', valor: 228 }, { campo: 'montante', valor: 8 }, { campo: 'folga', valor: 120 }];
+      for (let n = 2; n <= 5; n++) tudo.push({ campo: 'altura', nivel: n, valor: 90 * (n - 1) }, { campo: 'perfil', nivel: n, valor: 11 });
+      caixa.__m = ok(GM.salvar({ codigo: 'A-06', mudancas: tudo }, 'x', T + 300)).medida;
+      assert.strictEqual(caixa.__m.situacao, 'completo');
+      vm.runInContext("med['A-06'] = __m; abrir('A-06')", caixa);
+      assert.ok(!els.edValor || !/id="edValor"/.test(html()), 'o prédio completo abre sem campo aberto');
+      vm.runInContext('abrirPonto(0)', caixa);
+      assert.strictEqual(els.edValor.dataset.campo, 'vao');
+      els.edValor.value = '';
+      vm.runInContext('salvar()', caixa); await folga();
+      responder(5, 200, GM.salvar(pedidos[5].corpo, 'lucas', T + 301)); await folga();
+      assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.value, (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], ['vao', '', '✓ salvo — agora o 1'], 'a apagada fica faltando: o campo continua nela');
+      /* o "pular ▸" com ela sendo a única que falta: vai pra seguinte (não fica parado nela) */
+      vm.runInContext('pular()', caixa);
+      assert.strictEqual(els.edValor.dataset.campo, 'montante', 'o pular sai da única que falta');
+      vm.runInContext('abrirPonto(0)', caixa);
+      els.edValor.value = '230';
+      vm.runInContext('salvar()', caixa); await folga();
+      responder(6, 200, GM.salvar(pedidos[6].corpo, 'lucas', T + 302)); await folga();
+      assert.deepStrictEqual([/id="edValor"/.test(html()), (/id="fMsg">([^<]*)</.exec(html()) || [])[1]], [false, '✓ salvo — todas as medidas do A-06 preenchidas'], 'completo de novo: aí sim'); }
     /* as ruas em fileiras no MESMO sentido da planta (o dono: "na nossa planta a rua é da direita para a esquerda") */
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];
