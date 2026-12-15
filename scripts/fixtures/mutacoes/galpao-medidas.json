@@ -1,6 +1,6 @@
 {
  "origem": "📏 Medidas do galpão (15/12): o dono, \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario clica em algum no mapa … onde ele preenche as medidas q precisa … em centímetros\"; e \"As medidas da longarina nao estao corretas, deixa as alturas das longarinas pra eles preencherem d novo\"",
- "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras; (15/12 tarde) as longarinas da rua A no ponto de partida (e a apagada que não volta); (15/12) os nomes do desenho da equipe (V, M, P, N1/E1… F) e o ◂ voltar do campo aberto; (15/12) o teclado do celular não cobre o OK e o pular; (15/12) o vão e a coluna no alto do prédio e as setas (N do chão ao topo da longarina, o \"I\" do E, a coluna)",
+ "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras; (15/12 tarde) as longarinas da rua A no ponto de partida (e a apagada que não volta); (15/12) os nomes do desenho da equipe (V, M, P, N1/E1… F) e o ◂ voltar do campo aberto; (15/12) o teclado do celular não cobre o OK e o pular; (15/12) o vão e a coluna no alto do prédio e as setas (N do chão ao topo da longarina, o \"I\" do E, a coluna); (15/12) o botão só com o valor, o vão e a coluna embaixo e a setinha da folga; (15/12) o aviso do salvar perto do OK (e a conta do metro)",
  "testes": [
   "scripts/teste-galpao-medidas.js",
   "scripts/teste-galpao-wms-desligado.js"
@@ -175,22 +175,22 @@
    "para": "r.niveis[String(k + 1)] = { perfil: e };"
   },
   {
-   "nome": "m29 o N1 do porta-palete vira o número do nível (N2 na longarina de baixo)",
+   "nome": "m29 as setas do N contam do nível (não da longarina)",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "k = (nivel) => estante ? nivel : nivel - 1;",
-   "para": "k = (nivel) => nivel;"
+   "de": "const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));",
+   "para": "const k = (nivel) => nivel, B = Math.max(0, k(m.niveis));"
   },
   {
-   "nome": "m30 a estante conta do nível 02 (a bandeja do 01 vira N0)",
+   "nome": "m30 a estante conta as setas como o porta-palete",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "k = (nivel) => estante ? nivel : nivel - 1;",
-   "para": "k = (nivel) => nivel - 1;"
+   "de": "const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));",
+   "para": "const k = (nivel) => estante ? nivel - 1 : nivel - 1, B = Math.max(0, k(m.niveis));"
   },
   {
-   "nome": "m31 a bolinha volta a mostrar o número da ordem",
+   "nome": "m31 o botão volta a ter o nome (polui)",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "'\">' + bolinha(x.cod) + '<span>' + esc(x.curto)",
-   "para": "'\">' + bolinha(x.i + 1) + '<span>' + esc(x.curto)"
+   "de": "(x.curto ? '<span>' + esc(x.curto) + '</span>' : '')",
+   "para": "'<span>' + esc(x.rot) + '</span>'"
   },
   {
    "nome": "m32 o voltar não fecha o campo",
@@ -253,22 +253,22 @@
    "para": "catch (e) { /* (sem foco: segue) */ } } }"
   },
   {
-   "nome": "m42 o vão e a coluna somem do alto",
+   "nome": "m42 o vão e a coluna somem de baixo",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "<span>ferro do telhado</span></div>' + topo;",
-   "para": "<span>ferro do telhado</span></div>';"
+   "de": "(baixo ? embaixo : '')",
+   "para": "''"
   },
   {
-   "nome": "m43 o campo do vão abre fora do alto",
+   "nome": "m43 o campo do vão e da coluna não abre embaixo deles",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "'<i></i>▸</span>' +\n    (pr ? '<span class=\"pd-col\">' + botaoPonto(pr) + '</span>' : '') + '</div></div>' + comCampo(va, pr);",
-   "para": "'<i></i>▸</span>' +\n    (pr ? '<span class=\"pd-col\">' + botaoPonto(pr) + '</span>' : '') + '</div></div>';"
+   "de": "comCampo(cima ? fo : null, baixo ? va : null, baixo ? pr : null, baixo ? co : null)",
+   "para": "comCampo(cima ? fo : null)"
   },
   {
-   "nome": "m44 o V fora da cota",
+   "nome": "m44 o vão fora da cota",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "<span class=\"pd-cota\">◂<i></i>' + botaoPonto(va) + '<i></i>▸</span>' +",
-   "para": "<span class=\"pd-cota\">◂<i></i><i></i>▸</span>' + botaoPonto(va) +"
+   "de": "<span class=\"pd-cota' + abV + '\">◂<i></i>' + botaoPonto(va) + '<i></i>▸</span>' +",
+   "para": "<span class=\"pd-cota' + abV + '\">◂<i></i><i></i>▸</span>' + botaoPonto(va) +"
   },
   {
    "nome": "m45 a seta do N começa uma longarina acima",
@@ -303,8 +303,8 @@
   {
    "nome": "m50 sem a setinha da coluna",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "botaoPonto(co) + '<i class=\"pd-mseta' + abM + '\"></i></span>';",
-   "para": "botaoPonto(co) + '</span>';"
+   "de": "botaoPonto(co) + '<i class=\"pd-mseta' + abM + '\"></i></span></div>';",
+   "para": "botaoPonto(co) + '</span></div>';"
   },
   {
    "nome": "m51 a coluna aberta sem destaque",
@@ -325,16 +325,16 @@
    "para": "'<i class=\"pd-e\"></i></span>'"
   },
   {
-   "nome": "m54 a coluna (M) sai do pé (some)",
+   "nome": "m54 sem a setinha da folga",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "(baixo ? colM : '')",
-   "para": "''"
+   "de": "'</div><i class=\"pd-fseta' + (mesmo(fo, aberto) ? ' ab' : '') + '\"></i>';",
+   "para": "'</div>';"
   },
   {
-   "nome": "m55 o campo da coluna não abre embaixo dela",
+   "nome": "m55 a folga no nível de baixo",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "comCampo(fo, baixo ? co : null)",
-   "para": "comCampo(fo)"
+   "de": "(cima ? folga : '')",
+   "para": "(baixo ? folga : '')"
   },
   {
    "nome": "m56 a coluna (M) no nível de cima, não no de baixo",
@@ -347,6 +347,54 @@
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
    "de": "if (!m.prof_fixa) l.push({ campo: 'prof'",
    "para": "if (false) l.push({ campo: 'prof'"
+  },
+  {
+   "nome": "m58 o vão aberto sem destaque",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "abV = mesmo(va, aberto) ? ' ab' : ''",
+   "para": "abV = ''"
+  },
+  {
+   "nome": "m59 a folga aberta sem destaque",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "<i class=\"pd-fseta' + (mesmo(fo, aberto) ? ' ab' : '') + '\"></i>';",
+   "para": "<i class=\"pd-fseta\"></i>';"
+  },
+  {
+   "nome": "m60 a folga do prédio de um nível só a partir de uma longarina que não existe",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "const semPeca = !estante && m.niveis < 2;",
+   "para": "const semPeca = false;"
+  },
+  {
+   "nome": "m61 o prédio de um nível só com a folga junto da coluna",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "(cima && baixo ? ' so1' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "m62 o aviso do salvar não chega no campo aberto",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "const y = $('edMsg'); if (y) {",
+   "para": "const y = null; if (y) {"
+  },
+  {
+   "nome": "m63 o campo aberto sem o lugar do aviso",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "esc(msgFicha.t) + '</div></div>';",
+   "para": "'</div>';"
+  },
+  {
+   "nome": "m64 a conta do metro errada",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "Math.round(Number(v.replace(',', '.')) * 100)",
+   "para": "Math.round(Number(v.replace(',', '.')) * 10)"
+  },
+  {
+   "nome": "m65 o salvo não aparece no campo que abriu",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  msgFicha = { t: msg || '', tipo: tipo || '' };\n",
+   "para": ""
   }
  ]
 }
