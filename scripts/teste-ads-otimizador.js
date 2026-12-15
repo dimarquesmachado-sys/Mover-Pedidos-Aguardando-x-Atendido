@@ -296,6 +296,15 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   const venc = um(linha('L1', Object.assign({}, org, { ads: 25, cliques: 50, lancamento: Object.assign({}, T51, { autorizado_ate: '2026-12-01' }) })), {}, { agora: AG });
   assert.notStrictEqual(venc.codigo, 'TESTE_PERDA_MAXIMA');
 
+  /* (Codex #1318) o teste aberto não desliga as outras proteções do produto com histórico: 60 vendidos em 30 dias, 1 em
+     estoque, reposição em 10 dias, teto do teste R$ 20 → ruptura, sem verba nova; e a margem abaixo do piso pausa */
+  const TL = { autorizado_ate: '2026-12-31', teto_dia: 20, perda_maxima: 5000, cliques_max: 5000 };
+  const pf = (m) => { const q = O.planejar({ empresa: 'girassol', linhas: [linha('L', m)], limites: [limite()], agora: AG }).propostas[0]; return q.acao + ':' + q.codigo + ':' + q.ads_dia; };
+  assert.strictEqual(pf({ estoque: 1, lancamento: TL }), 'SEM_EXPANSAO:RUPTURA:10');
+  assert.strictEqual(pf({ ads: 2000, lancamento: TL }), 'PAUSAR:ABAIXO_DO_PISO:0');
+  /* amostra paga pequena não barra o teste (é pra isso que ele existe) */
+  assert.strictEqual(pf({ pedidos_ads: 2, unidades_ads: 2, receita_ads: 200, cliques: 40, ads: 20, lancamento: TL }), 'AUMENTAR:TESTE_AUTORIZADO:20');
+
   /* 09 / 5.4 — linha travada pelo chamador: fica com o que tem e a verba vai pros próximos da fila */
   const tres = (trava) => plano([linha('S1', trava ? { travar_expansao: 'o preço muda neste ciclo' } : {}), linha('S2', { ads: 330 }), linha('S3', { ads: 360 })], { dia: 20, mes: 600 });
   const solto = tres(false), preso = tres(true);

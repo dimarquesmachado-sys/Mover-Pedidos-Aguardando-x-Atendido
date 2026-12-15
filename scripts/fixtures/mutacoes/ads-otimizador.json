@@ -98,8 +98,8 @@
     {
       "nome": "o16 lançamento julgado pelo piso de um período que não existiu",
       "arquivo": "lib/ads-otimizador.js",
-      "de": "if (x.unidades === 0 && x.pedidos_ads === 0) return _lancamento(x, hoje, m);",
-      "para": "if (false) return _lancamento(x, hoje, m);"
+      "de": "  if (semHistorico) return _lancamento(x, hoje, m);",
+      "para": "  if (false) return _lancamento(x, hoje, m);"
     },
     {
       "nome": "o17 o teste passa da perda máxima",
@@ -170,8 +170,8 @@
     {
       "nome": "o43 (GPT 5.1) com venda orgânica, o lançamento aberto sai das regras do teste",
       "arquivo": "lib/ads-otimizador.js",
-      "de": "  if (x.lancamento && hoje <= x.lancamento.autorizado_ate) return _lancamento(x, hoje, m);\n",
-      "para": ""
+      "de": "  if (x.lancamento && hoje <= x.lancamento.autorizado_ate && !semHistorico) {",
+      "para": "  if (false) {"
     },
     {
       "nome": "o44 (GPT 5.1) venda paga não impede parar por cliques",
@@ -188,7 +188,7 @@
     {
       "nome": "o46 (GPT 09) o lançamento travado continua ganhando verba do teste",
       "arquivo": "lib/ads-otimizador.js",
-      "de": "&& !g.reduzido && !g.travada).sort(",
+      "de": "&& !g.reduzido && !g.semExpansao).sort(",
       "para": "&& !g.reduzido).sort("
     },
     {
@@ -196,6 +196,24 @@
       "arquivo": "lib/ads-otimizador.js",
       "de": "    if (o.travar_expansao != null) _checar(",
       "para": "    if (false) _checar("
+    },
+    {
+      "nome": "o48 (Codex #1318) a ruptura não barra a verba do teste aberto",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "      if (n.ruptura) Object.assign(t, {",
+      "para": "      if (false) Object.assign(t, {"
+    },
+    {
+      "nome": "o49 (Codex #1318) o teste aberto passa por cima do piso, da atribuição e do custo por pedido",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    return n.codigo === 'AMOSTRA' ? t : n;",
+      "para": "    return t;"
+    },
+    {
+      "nome": "o50 (Codex #1318) a amostra pequena barra o teste aberto",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "    return n.codigo === 'AMOSTRA' ? t : n;",
+      "para": "    return n;"
     }
   ]
 }
