@@ -30,12 +30,12 @@
    "async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplAtual); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }\n"
   ],
   [
-   "    if(!vis){ cancelarAberturas(); pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }   /* (Codex #1331: e o pedido que ainda abria não abre mais) */\n",
-   "    if(!vis){ pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }\n"
-  ],
-  [
    "function voltarLista(){\n  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria — etiqueta carregando — não abre depois de voltar, e solta a reserva dele) */\n  if(pedidoAtual){ liberarReserva(pedidoAtual.bling_id); }\n",
    "function voltarLista(){\n  if(pedidoAtual){ liberarReserva(pedidoAtual.bling_id); }\n"
+  ],
+  [
+   "function setFiltroMkt(v){\n  filtroMkt = v;\n  const visivel = (id) => filtrar(listaCache).some(p => String(p.id)===String(id));\n  /* (Codex #1331) o pedido que ainda abria (a etiqueta carregando) e ficou fora do filtro não abre mais — a abertura vira velha e\n     solta a reserva que fez */\n  const abrindo = pedidoAbrindo(); if(abrindo && !visivel(abrindo)) cancelarAberturas();\n  // se o pedido aberto sumir da lista filtrada, limpa a tela (não deixa o pedido de outro marketplace persistindo) — e solta a\n  // reserva e a renovação dele (15/12, K1: antes ele saía da tela e seguia reservado, renovando a cada 2 min)\n  if(pedidoAtual && !visivel(pedidoAtual.bling_id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat(); pedidoAtual=null; zplAtual=null; zplDoId=null; mostrarPlaceholder(); }\n  renderChips(); renderLista();\n}\n",
+   "function setFiltroMkt(v){\n  filtroMkt = v;\n  // se o pedido aberto sumir da lista filtrada, limpa a tela (não deixa o pedido de outro marketplace persistindo)\n  if(pedidoAtual){\n    const vis = filtrar(listaCache).some(p => String(p.id)===String(pedidoAtual.bling_id));\n    if(!vis){ pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }\n  }\n  renderChips(); renderLista();\n}\n"
   ]
  ]
 }

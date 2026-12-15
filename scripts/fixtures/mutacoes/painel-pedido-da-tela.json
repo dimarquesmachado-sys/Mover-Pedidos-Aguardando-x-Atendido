@@ -119,6 +119,18 @@
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "    if(_abrindo===String(ped.bling_id)) cancelarAberturas();",
    "para": "    void 0;"
+  },
+  {
+   "nome": "k20 — o filtro não cancela a abertura que ficou de fora (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "const abrindo = pedidoAbrindo(); if(abrindo && !visivel(abrindo)) cancelarAberturas();",
+   "para": "const abrindo = pedidoAbrindo(); void abrindo;"
+  },
+  {
+   "nome": "k21 — o pedido que sai do filtro segue reservado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat();",
+   "para": "if(pedidoAtual && !visivel(pedidoAtual.bling_id)){"
   }
  ]
 }

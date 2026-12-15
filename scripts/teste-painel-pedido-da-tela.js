@@ -137,6 +137,23 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     T.esperas.etq2(); await re;
     assert.strictEqual(T.ctx.pedidoAtual, null, 'Codex #1331: o pedido finalizado não volta pela reabertura que carregava');
   }
+  /* Codex #1331: o filtro de marketplace com o 1º pedido ainda abrindo (nenhum na tela) — o que ficou fora do filtro não abre depois;
+     e o pedido da tela que sai do filtro solta a reserva e a renovação */
+  {
+    const T = montar({ esperarEtq: ['etq1'] });
+    let intervalos = 0, limpou = 0; T.ctx.setInterval = () => { intervalos++; return 9; }; T.ctx.clearInterval = () => { limpou++; };
+    Object.assign(T.ctx, { filtroMkt: null, listaCache: [{ id: '11', marketplace: 'ml' }, { id: '22', marketplace: 'shopee' }], renderChips: () => {},
+      filtrar: (l) => l.filter((p) => !T.ctx.filtroMkt || p.marketplace === T.ctx.filtroMkt) });
+    T.run(fatia('function setFiltroMkt(v){'));
+    const a = T.ctx.selecionar('11'); await folga(); await folga();
+    T.run("setFiltroMkt('shopee')");
+    T.esperas.etq1(); await a;
+    assert.deepStrictEqual([T.ctx.pedidoAtual, intervalos, T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11')], [null, 0, true], 'Codex #1331: o filtro esconde o pedido que abria — ele não abre e solta a reserva');
+    /* o da tela sai do filtro: solta a reserva e para a renovação */
+    T.run('setFiltroMkt(null)'); await T.ctx.selecionar('11'); const l0 = limpou;
+    T.run("setFiltroMkt('shopee')");
+    assert.ok(T.ctx.pedidoAtual === null && limpou > l0 && T.ev.posts.filter(([u, bb]) => u === PREF + '/liberar' && bb.id === '11').length === 2, 'o pedido da tela que sai do filtro solta a reserva e para de renovar');
+  }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {
     const T = montar({ esperaPedido: { 11: true } });
@@ -233,7 +250,7 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
   assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
   assert.ok(!/async function (selecionar|finalizar|confirmarFinalizar|reimprimirModal)\(/.test(modelo), 'as funções não ficaram em dobro no modelo');
   { const iV = modelo.indexOf('function voltarLista(){'), fV = modelo.indexOf('\n}\n', iV);
-    assert.ok(iV > 0 && modelo.slice(iV, fV).includes('cancelarAberturas();') && modelo.includes('if(!vis){ cancelarAberturas(); pedidoAtual=null;'), 'Codex #1331: o ← Voltar e o filtro que esconde o pedido cancelam a abertura que ainda carregava'); }
+    assert.ok(iV > 0 && modelo.slice(iV, fV).includes('cancelarAberturas();') && modelo.includes('if(abrindo && !visivel(abrindo)) cancelarAberturas();'), 'Codex #1331: o ← Voltar e o filtro que esconde o pedido cancelam a abertura que ainda carregava'); }
   terminou = true;
   console.log('ok — o pedido da tela (K1): a resposta atrasada não troca a tela nem a etiqueta e solta a reserva (A014); a impressão e o quadro "saiu certo?" só valem pro pedido impresso (A015); só ok:true finaliza (A017); a reserva só é solta por quem a tem e a que não grava é 503 (A016) — nas três empresas');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

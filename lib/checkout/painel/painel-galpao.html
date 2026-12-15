@@ -1531,11 +1531,13 @@ function filtrar(lista){
 const MKT_ORDEM = ['ml','shopee','tiktok','magalu','amazon','shein','leroy','carrefour','madeira','olist','b2w','mercadoshops','outro'];
 function setFiltroMkt(v){
   filtroMkt = v;
-  // se o pedido aberto sumir da lista filtrada, limpa a tela (não deixa o pedido de outro marketplace persistindo)
-  if(pedidoAtual){
-    const vis = filtrar(listaCache).some(p => String(p.id)===String(pedidoAtual.bling_id));
-    if(!vis){ cancelarAberturas(); pedidoAtual=null; zplAtual=null; mostrarPlaceholder(); }   /* (Codex #1331: e o pedido que ainda abria não abre mais) */
-  }
+  const visivel = (id) => filtrar(listaCache).some(p => String(p.id)===String(id));
+  /* (Codex #1331) o pedido que ainda abria (a etiqueta carregando) e ficou fora do filtro não abre mais — a abertura vira velha e
+     solta a reserva que fez */
+  const abrindo = pedidoAbrindo(); if(abrindo && !visivel(abrindo)) cancelarAberturas();
+  // se o pedido aberto sumir da lista filtrada, limpa a tela (não deixa o pedido de outro marketplace persistindo) — e solta a
+  // reserva e a renovação dele (15/12, K1: antes ele saía da tela e seguia reservado, renovando a cada 2 min)
+  if(pedidoAtual && !visivel(pedidoAtual.bling_id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat(); pedidoAtual=null; zplAtual=null; zplDoId=null; mostrarPlaceholder(); }
   renderChips(); renderLista();
 }
 function chipBtn(label, n, val, cor){
