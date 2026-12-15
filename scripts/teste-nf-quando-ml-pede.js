@@ -65,7 +65,7 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     delete process.env.EMITIR_NF_ESPERA_MIN;
     assert.ok(/if \(_det\) \{ pDetalhe = _det; detalheOk = true; \}/.test(src) && /!deveAtender && !_envF2\.indeterminado && detalheOk && _trava\.vigente\('F2'\) && String\(_envF2/.test(src), onde + ': o F2 gera nota sem ter lido o detalhe do pedido');
     // f) o F2 só chama quando o ML pede a nota e não há etiqueta; temEtiquetaML entrega o status
-    assert.ok(/if \(saida\) \{ saida\.status = status; saida\.substatus = substatus; \}/.test(src), onde + ': temEtiquetaML não entrega o status do envio');
+    assert.ok(/s\.status = status; s\.substatus = substatus;/.test(fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'fluxos-etiqueta.js'), 'utf8')), 'temEtiquetaML (peça comum) não entrega o status do envio');
     assert.ok(/deveAtender = await temEtiquetaML\(mlToken, numeroLoja, _envF2\);\n(?:[^\n]*\n)+?\s*if \(!deveAtender && !_envF2\.indeterminado && detalheOk && _trava\.vigente\('F2'\) && String\(_envF2\.substatus \|\| ''\) === 'invoice_pending'\) await _emitirNFQuandoMLPede\(token, p, pDetalhe\);/.test(src), onde + ': o F2 não chama a nota quando o ML pede (ou chama fora do invoice_pending)');
   }
   // h) Codex #712: pedido ADIADO pelo ML (aguardando estoque / coleta programada) é acompanhado além da janela de 15 dias
@@ -96,7 +96,8 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
       assert.ok(/if \(!deveAtender && _adiados\.adiado\(_envF2\.substatus\) && !_adiados\.registrar\(/.test(src), onde + ': o F2 não registra o adiado (ou não avisa quando a lista não grava)');
       assert.ok(!/await alterarSituacao\(token, p\.id, SITUACAO_ATENDIDO\);\n\s*_adiados\.remover\(/.test(src), onde + ': o adiado não pode sair só porque o PATCH respondeu');
       /* Codex #712: o lote do F1 põe os já resolvidos hoje no fim (o adiado mais antigo não fica sempre de fora) */
-      assert.ok(/const batch = _pendF1\.concat\(_feitosF1\)\.slice\(0, MAX_F1\);/.test(src) && /_ord\.filter\(p => !jaProcessado\('F1', p\.id\) \|\| _movidosPorNos\.has\(String\(p\.id\)\)\)/.test(src), onde + ': o lote do F1 ainda deixa os já resolvidos ocuparem as vagas');
+      /* 15/12 (Codex A056): os pendentes em rodízio, só os do Mercado Envios (o teste-fluxos-etiqueta roda o lote) */
+      assert.ok(/const batch = _etq\.loteRodizio\(_pendF1, MAX_F1, _cursorF1\)\.concat\(_feitosF1\)\.slice\(0, MAX_F1\);/.test(src) && /_elegF1\.filter\(p => !jaProcessado\('F1', p\.id\) \|\| _movidosPorNos\.has\(String\(p\.id\)\)\)/.test(src), onde + ': o lote do F1 ainda deixa os já resolvidos ocuparem as vagas');
       /* e o marcador "o ML pediu a nota" dura mais que uma volta inteira do rodízio do F2 */
       assert.ok(/agora - v\.visto > 12 \* 3600000/.test(src), onde + ': o marcador da espera da nota expira antes de uma volta do rodízio');
       assert.ok(/_lista2\.slice\(_ini2, _ini2 \+ MAX_F2\)/.test(src) && /_cursorF2 \+= MAX_F2;/.test(src), onde + ': o lote do F2 não roda (pedidos além de MAX_F2 ficariam sempre de fora)');

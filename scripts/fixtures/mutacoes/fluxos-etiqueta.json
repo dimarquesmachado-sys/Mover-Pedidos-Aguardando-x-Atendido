@@ -1,0 +1,219 @@
+{
+ "origem": "15/12/2026 — item F1 da onda 1 (Codex A051, A052, A053, A055, A056): o F2 só libera com etiqueta confirmada; leitura inválida não move; relê antes do PATCH e confere depois; o lote do F1 só com o Mercado Envios, em rodízio (lib e Girassol)",
+ "_nota": "cada mutação desfaz uma proteção; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-fluxos-etiqueta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 — status fora da lista vira etiqueta (A051)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (COM_ETIQUETA.includes(st)) return 'disponivel';\n  return 'desconhecido';",
+   "para": "  return 'disponivel';"
+  },
+  {
+   "nome": "e2 — envio cancelado deixa de ser encerrado (A051)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (ENCERRADO.includes(st)) return 'encerrado';",
+   "para": ""
+  },
+  {
+   "nome": "e3 — erro na consulta vira 'sem etiqueta' (A052)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "      s.estado = 'desconhecido';\n      lg.warn(",
+   "para": "      s.estado = 'indisponivel';\n      lg.warn("
+  },
+  {
+   "nome": "e4 — a releitura não confere a situação (A053)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (!fresco.situacao || Number(fresco.situacao.id) !== Number(situacaoOrigem)) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "e5 — a releitura não confere o canal (A053)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (lojaD != null && String(lojaF) !== String(lojaD)) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "e6 — a releitura não confere a venda (A053)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (decidido.numeroLoja && String(fresco.numeroLoja || '') !== String(decidido.numeroLoja)) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "e7 — a releitura que falha deixa mover (A053)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  if (!fresco) return 'sem leitura atual do pedido no Bling';",
+   "para": "  if (!fresco) return null;"
+  },
+  {
+   "nome": "e8 — o rodízio sempre começa do início (A056)",
+   "arquivo": "lib/fiscal/fluxos-etiqueta.js",
+   "de": "  const ini = (Number(cursor) || 0) % lista.length;",
+   "para": "  const ini = 0;"
+  },
+  {
+   "nome": "e9 — o 503 do pacote some atrás do 404 da ordem (A052)",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "    if (packResp.status !== 404) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "lib f1 — o lote do F1 volta a misturar outros canais (A056)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "const _elegF1 = _ord.filter(p => isMercadoEnviosPorLoja(p));",
+   "para": "const _elegF1 = _ord;"
+  },
+  {
+   "nome": "lib f2 — o lote do F1 sem rodízio (A056)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "_etq.loteRodizio(_pendF1, MAX_F1, _cursorF1)",
+   "para": "_pendF1"
+  },
+  {
+   "nome": "lib f3 — F1 decide com a lista quando o detalhe falha (A053)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "    let pDetalhe = null;\n",
+   "para": "    let pDetalhe = p;\n"
+  },
+  {
+   "nome": "lib f4 — F1 sem token do ML move (A052)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "(_envF1.indeterminado = true, false)",
+   "para": "false"
+  },
+  {
+   "nome": "lib f5 — F1 sem espera na etiqueta desconhecida (cota)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "if (_rm.revisarEm && Date.now() < _rm.revisarEm) { pulados++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "lib f6 — F2 decide sem o detalhe (A053)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "    if (!detalheOk) { _semDetalhe++;",
+   "para": "    if (false) { _semDetalhe++;"
+  },
+  {
+   "nome": "lib f7 — F2 marca feito no sucesso (o desfeito não volta) (A055)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "_atendidosPorNos.set(String(p.id), { em: Date.now(), numero: p.numero || null });",
+   "para": "_atendidosPorNos.set(String(p.id), { em: Date.now(), numero: p.numero || null }); marcarProcessado('F2', p.id);"
+  },
+  {
+   "nome": "lib f8 — F2 marca feito o aceito-e-não-aplicado (A055)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "      _naoAplicadosF2++;\n",
+   "para": "      _naoAplicadosF2++; marcarProcessado('F2', p.id);\n"
+  },
+  {
+   "nome": "lib f9 — F2 sem teto diário (A055)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "if (_t2.n >= REMOVE_MAX && !jaProcessado('F2', p.id)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "lib f10 — F2 insiste no que mudou legitimamente (A055)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "; dou por encerrado hoje`);\n      marcarProcessado('F2', p.id);",
+   "para": "; dou por encerrado hoje`);"
+  },
+  {
+   "nome": "lib f11 — cancelado contado como etiqueta no diagnóstico (A051)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "else if (_envF2.encerrado) { _encerradoN++;",
+   "para": "else if (false) { _encerradoN++;"
+  },
+  {
+   "nome": "lib f12 — F2 sem a releitura antes do PATCH (A053)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "SITUACAO_AGUARDANDO);\n      if (!r.ok) { _barradosF2++;",
+   "para": "SITUACAO_AGUARDANDO);\n      if (false) { _barradosF2++;"
+  },
+  {
+   "nome": "gir f1 — o lote do F1 volta a misturar outros canais (A056)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "const _elegF1 = _ord.filter(p => isMercadoEnviosPorLoja(p));",
+   "para": "const _elegF1 = _ord;"
+  },
+  {
+   "nome": "gir f2 — o lote do F1 sem rodízio (A056)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "_etq.loteRodizio(_pendF1, MAX_F1, _cursorF1)",
+   "para": "_pendF1"
+  },
+  {
+   "nome": "gir f3 — F1 decide com a lista quando o detalhe falha (A053)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "    let pDetalhe = null;\n",
+   "para": "    let pDetalhe = p;\n"
+  },
+  {
+   "nome": "gir f4 — F1 sem token do ML move (A052)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "(_envF1.indeterminado = true, false)",
+   "para": "false"
+  },
+  {
+   "nome": "gir f5 — F1 sem espera na etiqueta desconhecida (cota)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "if (_rm.revisarEm && Date.now() < _rm.revisarEm) { pulados++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "gir f6 — F2 decide sem o detalhe (A053)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "    if (!detalheOk) { _semDetalhe++;",
+   "para": "    if (false) { _semDetalhe++;"
+  },
+  {
+   "nome": "gir f7 — F2 marca feito no sucesso (o desfeito não volta) (A055)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "_atendidosPorNos.set(String(p.id), { em: Date.now(), numero: p.numero || null });",
+   "para": "_atendidosPorNos.set(String(p.id), { em: Date.now(), numero: p.numero || null }); marcarProcessado('F2', p.id);"
+  },
+  {
+   "nome": "gir f8 — F2 marca feito o aceito-e-não-aplicado (A055)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "      _naoAplicadosF2++;\n",
+   "para": "      _naoAplicadosF2++; marcarProcessado('F2', p.id);\n"
+  },
+  {
+   "nome": "gir f9 — F2 sem teto diário (A055)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "if (_t2.n >= REMOVE_MAX && !jaProcessado('F2', p.id)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "gir f10 — F2 insiste no que mudou legitimamente (A055)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "; dou por encerrado hoje`);\n      marcarProcessado('F2', p.id);",
+   "para": "; dou por encerrado hoje`);"
+  },
+  {
+   "nome": "gir f11 — cancelado contado como etiqueta no diagnóstico (A051)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "else if (_envF2.encerrado) { _encerradoN++;",
+   "para": "else if (false) { _encerradoN++;"
+  },
+  {
+   "nome": "gir f12 — F2 sem a releitura antes do PATCH (A053)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "SITUACAO_AGUARDANDO);\n      if (!r.ok) { _barradosF2++;",
+   "para": "SITUACAO_AGUARDANDO);\n      if (false) { _barradosF2++;"
+  },
+  {
+   "nome": "lib f13 — F1 sem a releitura antes do PATCH (A053)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "SITUACAO_ATENDIDO);\n      if (!r.ok) { console.warn(`[${rotulo} F1]",
+   "para": "SITUACAO_ATENDIDO);\n      if (false) { console.warn(`[${rotulo} F1]"
+  },
+  {
+   "nome": "gir f13 — F1 sem a releitura antes do PATCH (A053)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "SITUACAO_ATENDIDO);\n      if (!r.ok) { console.warn(`[F1]",
+   "para": "SITUACAO_ATENDIDO);\n      if (false) { console.warn(`[F1]"
+  }
+ ]
+}
