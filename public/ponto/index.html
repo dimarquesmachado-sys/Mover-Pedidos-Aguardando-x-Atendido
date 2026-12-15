@@ -93,6 +93,28 @@
   .versao{text-align:center;color:var(--mut);font-size:11px;opacity:.55;padding:16px 0 10px;letter-spacing:.3px}
   .pos{color:var(--accent)}.neg{color:var(--danger)}.azul{color:var(--blue)}
   .sair{margin-top:6px}
+  /* 15/12/2026 — a troca de folgas (as cores da escala: verde folga, laranja feriado/fechado, amarelo especial, branco normal) */
+  .fdia{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #1d212b;font-size:13.5px;cursor:default}
+  .fdia .d{width:86px;color:var(--mut);font-weight:700}
+  .fdia .t{flex:1;font-weight:700}
+  .fdia.trab{cursor:pointer}
+  .fdia.trab:active{background:#141821}
+  .fc-verde .t{color:#4ade80}.fc-laranja .t{color:#fdba74}.fc-amarelo .t{color:#facc15}.fc-branco .t{color:var(--txt)}
+  .fmk{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .fmk.pend{border-color:rgba(246,183,60,.5);color:var(--warn)}
+  .fsol{border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px;background:#10131a;font-size:13.5px;line-height:1.5}
+  .fsol .acoes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .fsol .acoes button{flex:none;width:auto;padding:9px 13px;font-size:13px;border-radius:10px}
+  .fst{font-size:11px;font-weight:800;padding:2px 8px;border-radius:7px;background:#1d212b;color:var(--mut)}
+  .fst.efetivada{background:rgba(34,211,166,.15);color:var(--accent)}.fst.pendente,.fst.pendente_admin{background:rgba(246,183,60,.14);color:var(--warn)}
+  .fst.bloqueada,.fst.recusada{background:rgba(255,90,95,.12);color:var(--danger)}
+  .fbadge{background:var(--warn);color:#111;border-radius:9px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:4px}
+  .fcand{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;font-size:13.5px;line-height:1.5;text-transform:none;letter-spacing:0;color:var(--txt);font-weight:500}
+  .fcand input{width:auto;margin:4px 0 0}
+  .fcand.on{border-color:var(--accent)}
+  .ftit{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+  .ftit b{font-size:15px}
+  .ftit button{width:auto;padding:10px 14px;font-size:13px;border-radius:11px}
 </style>
 </head>
 <body>
@@ -134,7 +156,9 @@
   <div class="switch">
     <button id="tbBater" class="on" onclick="aba('bater')">Bater ponto</button>
     <button id="tbHist" onclick="aba('hist')">Minhas batidas</button>
+    <button id="tbFolgas" class="hide" onclick="aba('folgas')">Folgas<span id="fBadge"></span></button>
   </div>
+  <div id="fAvisoRecebida" class="msg warn hide" style="cursor:pointer" onclick="aba('folgas')"></div>
 
   <!-- ABA BATER -->
   <div id="abaBater">
@@ -173,6 +197,28 @@
     </div>
   </div>
 
+  <!-- ABA FOLGAS (15/12/2026: a troca de folgas entre os funcionários) -->
+  <div id="abaFolgas" class="hide">
+    <div id="fRecebidas"></div>
+    <div class="card">
+      <div class="ftit"><b>Minhas próximas semanas</b><button class="btn" onclick="abrirTroca()">TROCAR MINHA FOLGA</button></div>
+      <div class="dica" style="margin-bottom:8px">Toque num dia de trabalho pra pedir folga nele. ⇄ = dia alterado por troca confirmada · ⏳ = troca pendente (a escala original continua valendo).</div>
+      <div id="fDias"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:15px">Minhas solicitações</b>
+      <div id="fSols" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL TROCA DE FOLGA (15/12/2026) -->
+<div id="modalTroca" class="overlay hide">
+  <div class="modal" style="max-height:92vh;overflow:auto">
+    <h3 id="mtTit">Trocar minha folga</h3>
+    <div id="mtCorpo"></div>
+  </div>
 </div>
 
 <div class="versao" id="versaoBox">Ponto {{VERSAO_FRONT}} · back …</div>
@@ -331,16 +377,156 @@ function abrirPainel(){
   $('cargoSetor').textContent = [sess.cargo, sess.setor].filter(Boolean).join(' · ');
   relogioTick();
   carregar();
+  carregarFolgas();   /* 15/12/2026: a aba Folgas aparece pra quem está na escala 5x2 (e o aviso de pedido de troca recebido) */
 }
 
 function aba(qual){
-  const bater = qual==='bater';
+  const bater = qual==='bater', hist = qual==='hist', folgas = qual==='folgas';
   $('abaBater').classList.toggle('hide', !bater);
-  $('abaHist').classList.toggle('hide', bater);
+  $('abaHist').classList.toggle('hide', !hist);
+  $('abaFolgas').classList.toggle('hide', !folgas);
   $('tbBater').classList.toggle('on', bater);
-  $('tbHist').classList.toggle('on', !bater);
-  if(!bater){ histRef = new Date(); carregarHistorico(); }
+  $('tbHist').classList.toggle('on', hist);
+  $('tbFolgas').classList.toggle('on', folgas);
+  if(hist){ histRef = new Date(); carregarHistorico(); }
+  if(folgas) carregarFolgas();
 }
+
+// ---------- TROCA DE FOLGAS (15/12/2026) ----------
+/* O dono: "Quero que os funcionários consigam resolver essas trocas entre eles". Tudo vem do servidor (ponto/ponto-trocas.js):
+   a escala vigente, quem pode trocar, a validação e a efetivação. A tela só mostra e pede a confirmação de quem está logado. */
+let fDados = null, fOpcoes = null, fNDias = 56;
+const DSEM = ['dom','seg','ter','qua','qui','sex','sáb'], DSEMX = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const fBr = d => d ? d.slice(8,10)+'/'+d.slice(5,7) : '';
+const fDia = d => fBr(d)+' — '+DSEMX[new Date(d+'T12:00:00Z').getUTCDay()];
+const fEsc = t => String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function fPost(acao, corpo){
+  try{
+    const r = await fetch(API+'/folgas/'+acao,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:sess.token},corpo||{}))});
+    if(r.status===401){ sair(); return {ok:false,erro:'Sessão expirada'}; }
+    return await r.json();
+  }catch(e){ return {ok:false, erro:'Sem conexão — confira a internet. Nada foi alterado até o sistema confirmar.', sem_rede:true}; }
+}
+async function carregarFolgas(){
+  const j = await fPost('minhas', {dias:fNDias});
+  if(!j || j.fora_da_escala){ $('tbFolgas').classList.add('hide'); $('fAvisoRecebida').classList.add('hide'); return; }
+  if(!j.ok){ $('fDias').innerHTML='<p class="dica">'+fEsc(j.erro||'Não consegui carregar.')+'</p>'; return; }
+  fDados = j;
+  $('tbFolgas').classList.remove('hide');
+  const receb = j.solicitacoes.filter(s=>s.posso_aceitar);
+  $('fBadge').innerHTML = receb.length ? '<span class="fbadge">'+receb.length+'</span>' : '';
+  const av = $('fAvisoRecebida');
+  if(receb.length){ av.textContent='🔔 '+(receb.length===1? receb[0].solicitante+' pediu uma troca de folga com você — toque pra ver' : receb.length+' pedidos de troca de folga pra você — toque pra ver'); av.classList.remove('hide'); }
+  else av.classList.add('hide');
+  if(!$('abaFolgas').classList.contains('hide')) desenharFolgas();
+}
+function desenharFolgas(){
+  const j = fDados; if(!j) return;
+  $('fRecebidas').innerHTML = j.solicitacoes.filter(s=>s.posso_aceitar).map(s=>
+    '<div class="card" style="border-color:rgba(246,183,60,.5)"><b style="color:var(--warn)">SOLICITAÇÃO DE '+(s.tipo==='reversao'?'REVERSÃO DE TROCA':'TROCA DE FOLGA')+'</b>'+
+    '<div style="margin:8px 0;line-height:1.55;font-size:14px">'+fEsc(s.solicitante)+(s.tipo==='reversao'?' quer voltar à escala de antes da troca.':' gostaria de trocar uma folga com você.')+'<br>Caso aceite, sua escala ficará assim:<br>'+
+    '<b>'+fDia(s.tipo==='reversao'?s.data_trabalho:s.data_folga)+':</b> você trabalhará das '+fEsc(horario(s))+'.<br><b>'+fDia(s.tipo==='reversao'?s.data_folga:s.data_trabalho)+':</b> você estará de folga.<br>Sua carga horária semanal permanecerá inalterada.'+(s.obs?'<br><span style="color:var(--mut)">Obs.: '+fEsc(s.obs)+'</span>':'')+'</div>'+
+    '<div class="fsol acoes" style="border:0;padding:0;background:none"><div class="acoes" style="margin:0"><button class="btn" onclick="confirmarAceite(\''+s.id+'\')">ACEITAR TROCA</button><button class="btn ghost" onclick="recusarTroca(\''+s.id+'\')">RECUSAR TROCA</button><button class="btn ghost" onclick="verMinhaEscala()">VISUALIZAR MINHA ESCALA</button></div></div></div>').join('');
+  let semana='', h='';
+  for(const d of j.dias){
+    const seg = new Date(d.data+'T12:00:00Z'); const dow=seg.getUTCDay(); const ini = new Date(seg.getTime()-((dow+6)%7)*86400000).toISOString().slice(0,10);
+    if(ini!==semana){ semana=ini; h+='<div class="dica" style="margin:12px 2px 4px;font-weight:700">Semana de '+fBr(ini)+'</div>'; }
+    const trab = d.tipo==='trabalho' && d.data>=j.hoje;
+    h+='<div class="fdia fc-'+d.cor+(trab?' trab':'')+'"'+(trab?' onclick="abrirTroca(\''+d.data+'\')"':'')+'><div class="d">'+DSEM[d.dow]+' '+fBr(d.data)+'</div><div class="t">'+fEsc(d.rotulo)+'</div>'+
+       (d.troca?'<span class="fmk" title="alterado por troca confirmada com '+fEsc(d.troca.com)+'">⇄ '+fEsc(d.troca.com)+'</span>':'')+(d.pendente?'<span class="fmk pend">⏳ pendente</span>':'')+'</div>';
+  }
+  $('fDias').innerHTML = (h || '<p class="dica">Sem escala nas próximas semanas.</p>')+(fNDias<364?'<button class="btn ghost" style="margin-top:10px;padding:10px" onclick="fNDias+=56;carregarFolgas()">Ver mais semanas</button>':'');
+  const ss = j.solicitacoes.filter(s=>!s.posso_aceitar);
+  $('fSols').innerHTML = ss.length ? ss.map(s=>{
+    const quem = s.tipo==='ausencia' ? 'Ausência excepcional em '+fDia(s.data_folga) : s.tipo==='reversao' ? 'Reversão de troca ('+fEsc(s.solicitante)+')' :
+      (s.sou_solicitante ? 'Você → '+fEsc((s.troca?[s.troca.b]:s.convidados).join(', ')||'—') : fEsc(s.solicitante)+' → você');
+    const datas = s.tipo==='troca' ? '<br>Folga do solicitante: <b>'+fDia(s.data_folga)+'</b> · trabalha: <b>'+fDia(s.data_trabalho)+'</b>' : '';
+    return '<div class="fsol"><span class="fst '+s.status+'">'+fEsc(s.status_rotulo)+'</span> '+quem+datas+
+      (s.status==='pendente'&&s.sou_solicitante?'<div class="msg warn" style="margin:8px 0 0;font-size:12.5px">ATENÇÃO: sua solicitação ainda não foi aceita. Você continua responsável pelo cumprimento da sua escala original até receber a confirmação definitiva da troca.</div>':'')+
+      (s.bloqueio?'<div class="dica" style="color:var(--danger)">'+fEsc(s.bloqueio.join(' '))+'</div>':'')+
+      (s.conflito?'<div class="dica" style="color:var(--warn)">⚠ '+fEsc(s.conflito)+'</div>':'')+
+      '<div class="acoes">'+(s.posso_cancelar?'<button class="btn ghost" onclick="cancelarTroca(\''+s.id+'\')">Cancelar</button>':'')+
+      (s.posso_reverter?'<button class="btn ghost" onclick="reverterTroca(\''+s.id+'\')">Solicitar reversão da troca</button>':'')+
+      '<button class="btn ghost" onclick="comprovanteTroca(\''+s.id+'\')">Comprovante</button></div></div>';
+  }).join('') : '<p class="dica">Nenhuma solicitação ainda.</p>';
+}
+function horario(s){ const d = fDados && fDados.dias.find(x=>x.data===(s.tipo==='reversao'?s.data_trabalho:s.data_folga)); const p = d && d.previsto; return p ? (p.entrada+' às '+p.saida).replace(/:00/g,'h') : '08h às 18h'; }
+function verMinhaEscala(){ fecharTroca(); window.scrollTo(0, $('fDias').getBoundingClientRect().top + window.scrollY - 80); }
+function fecharTroca(){ $('modalTroca').classList.add('hide'); }
+function abrirTroca(data){
+  const dias = (fDados ? fDados.dias : []).filter(d=>d.tipo==='trabalho' && d.data>=fDados.hoje);
+  $('mtTit').textContent='Trocar minha folga';
+  $('mtCorpo').innerHTML = '<p>Qual dia você gostaria de folgar?</p><select id="mtData">'+dias.map(d=>'<option value="'+d.data+'"'+(d.data===data?' selected':'')+'>'+fDia(d.data)+(d.troca?' ⇄':'')+'</option>').join('')+'</select>'+
+    '<div class="dica" style="margin:-6px 0 10px">Precisa de uma data mais longe? Toque em "Ver mais semanas" na lista.</div>'+
+    '<button class="btn" onclick="verQuemPode()">VER QUEM PODE TROCAR COMIGO</button><button class="btn ghost" style="margin-top:10px" onclick="fecharTroca()">CANCELAR</button>';
+  $('modalTroca').classList.remove('hide');
+}
+async function verQuemPode(){
+  const data = $('mtData').value; if(!data) return;
+  $('mtCorpo').innerHTML='<p>Conferindo a escala…</p>';
+  const o = await fPost('opcoes', {data}); fOpcoes = o;
+  if(!o.ok){ $('mtCorpo').innerHTML='<div class="msg err">'+fEsc(o.erro)+'</div><button class="btn ghost" onclick="fecharTroca()">Fechar</button>'; return; }
+  if(!o.candidatos.length){
+    $('mtCorpo').innerHTML='<div class="msg warn">'+fEsc(o.sem_troca)+'</div>'+
+      ((o.bloqueados||[]).length?'<div class="dica" style="margin-bottom:10px">'+o.bloqueados.map(b=>fEsc(b.nome)+': '+fEsc(b.motivos.join(' '))).join('<br>')+'</div>':'')+
+      '<p>Se for um caso excepcional, peça à administração (não é uma troca: a escala só muda se a administração decidir).</p>'+
+      '<textarea id="mtObs" placeholder="Observação (opcional — não precisa contar o motivo pessoal)" style="min-height:70px"></textarea>'+
+      '<button class="btn" onclick="pedirAusencia(\''+data+'\')">SOLICITAR AUSÊNCIA EXCEPCIONAL</button><button class="btn ghost" style="margin-top:10px" onclick="fecharTroca()">CANCELAR</button>';
+    return;
+  }
+  const c0 = o.candidatos[0];
+  const lista = o.candidatos.map((c,i)=>'<label class="fcand'+(i===0?' on':'')+'"><input type="radio" name="mtCom" value="'+fEsc(c.nome)+'"'+(i===0?' checked':'')+' onchange="mtMarca()"><span><b>'+fEsc(c.nome)+'</b> está de folga em '+fBr(c.nova_folga)+' e trabalha em '+fBr(c.folga_atual)+'</span></label>').join('')+
+    (o.candidatos.length>1?'<label class="fcand"><input type="radio" name="mtCom" value="todos" onchange="mtMarca()"><span><b>Enviar a todos</b> os elegíveis — o primeiro que aceitar conclui a troca</span></label>':'');
+  $('mtCorpo').innerHTML = lista+
+    '<div class="fsol" id="mtPrevia" style="margin-top:6px"></div>'+
+    '<textarea id="mtObs" placeholder="Observação (opcional — não precisa contar o motivo pessoal)" style="min-height:64px"></textarea>'+
+    '<div class="msg warn" style="font-size:12.5px">ATENÇÃO: sua solicitação ainda não foi aceita. Você continua responsável pelo cumprimento da sua escala original até receber a confirmação definitiva da troca.</div>'+
+    '<button class="btn" onclick="enviarTroca(\''+data+'\')">ENVIAR SOLICITAÇÃO</button><button class="btn ghost" style="margin-top:10px" onclick="fecharTroca()">CANCELAR</button>';
+  mtMarca();
+}
+function mtMarca(){
+  const v = (document.querySelector('input[name=mtCom]:checked')||{}).value; const o = fOpcoes; if(!o) return;
+  document.querySelectorAll('.fcand').forEach(l=>l.classList.toggle('on', l.querySelector('input').checked));
+  const c = o.candidatos.find(x=>x.nome===v) || o.candidatos[0];
+  const p = c.previsto||{}; const hr = p.entrada ? (p.entrada+' às '+p.saida).replace(/:00/g,'h') : '08h às 18h';
+  $('mtPrevia').innerHTML = 'Você está solicitando uma troca com <b>'+(v==='todos'?'todos os elegíveis':fEsc(c.nome))+'</b>.<br>Sua folga atual: <b>'+fDia(c.folga_atual)+'</b>.<br>Sua nova folga: <b>'+fDia(c.nova_folga)+'</b>.<br>Caso '+(v==='todos'?'alguém':fEsc(c.nome))+' aceite, você deverá trabalhar normalmente '+fDia(c.folga_atual).replace(' — ',', ')+', das '+hr+'.<br>Sua carga horária semanal permanecerá inalterada.';
+}
+let _enviando = false;
+async function enviarTroca(data){
+  if(_enviando) return; _enviando = true;
+  const com = (document.querySelector('input[name=mtCom]:checked')||{}).value;
+  const r = await fPost('solicitar', {data, com, obs: ($('mtObs').value||'').trim()});
+  _enviando = false;
+  if(!r.ok){ $('mtCorpo').insertAdjacentHTML('afterbegin','<div class="msg err">'+fEsc(r.erro)+'</div>'); return; }
+  fecharTroca(); showResult('Solicitação enviada. Enquanto não for aceita, a sua escala original continua valendo.','ok'); carregarFolgas();
+}
+async function pedirAusencia(data){
+  if(_enviando) return; _enviando = true;
+  const r = await fPost('ausencia', {data, obs: ($('mtObs').value||'').trim()}); _enviando = false;
+  if(!r.ok){ $('mtCorpo').insertAdjacentHTML('afterbegin','<div class="msg err">'+fEsc(r.erro)+'</div>'); return; }
+  fecharTroca(); alert('Pedido enviado à administração. Enquanto ela não decidir, a sua escala continua valendo.'); carregarFolgas();
+}
+function confirmarAceite(id){
+  const s = fDados.solicitacoes.find(x=>x.id===id); if(!s) return;
+  const trab = s.tipo==='reversao'?s.data_trabalho:s.data_folga, folga = s.tipo==='reversao'?s.data_folga:s.data_trabalho;
+  $('mtTit').textContent='Confirmar a troca';
+  $('mtCorpo').innerHTML='<div class="fsol">Ao confirmar, a sua escala muda assim:<br><b>'+fDia(trab)+'</b>: você <b>trabalha</b> ('+fEsc(horario(s))+').<br><b>'+fDia(folga)+'</b>: você <b>folga</b>.<br>A de '+fEsc(s.solicitante)+' muda ao contrário. Sua carga semanal não muda.</div>'+
+    '<button class="btn" id="mtAceitar" onclick="aceitarTroca(\''+id+'\')">ACEITAR TROCA</button><button class="btn ghost" style="margin-top:10px" onclick="fecharTroca()">VOLTAR</button>';
+  $('modalTroca').classList.remove('hide');
+}
+async function aceitarTroca(id){
+  const b = $('mtAceitar'); if(b){ if(b.disabled) return; b.disabled = true; b.textContent='Confirmando…'; }
+  const r = await fPost('responder', {id, aceitar:true});
+  if(r.sem_rede){ $('mtCorpo').insertAdjacentHTML('afterbegin','<div class="msg warn">'+fEsc(r.erro)+' Ao voltar a conexão, a tela mostra se a troca foi feita.</div>'); if(b){ b.disabled=false; b.textContent='ACEITAR TROCA'; } setTimeout(carregarFolgas, 3000); return; }
+  if(!r.ok){ $('mtCorpo').innerHTML='<div class="msg err">'+fEsc(r.erro)+'</div><button class="btn ghost" onclick="fecharTroca()">Fechar</button>'; carregarFolgas(); return; }
+  $('mtTit').textContent = r.pendente_admin ? 'Enviada à administração' : 'Feito';
+  $('mtCorpo').innerHTML = '<div class="msg ok">'+(r.pendente_admin ? 'Você aceitou. Esta troca precisa da análise da administração — até lá, a escala original continua valendo.' : 'TROCA REALIZADA COM SUCESSO!<br>Sua escala foi atualizada automaticamente. Confira suas novas datas de trabalho e folga.')+'</div><button class="btn" onclick="fecharTroca()">OK</button>';
+  carregarFolgas();
+}
+async function recusarTroca(id){ if(!confirm('Recusar esta troca? Não precisa dar justificativa.')) return; const r = await fPost('responder', {id, aceitar:false}); if(!r.ok) alert(r.erro); carregarFolgas(); }
+async function cancelarTroca(id){ if(!confirm('Cancelar a sua solicitação?')) return; const r = await fPost('cancelar', {id}); if(!r.ok) alert(r.erro); carregarFolgas(); }
+async function reverterTroca(id){ if(!confirm('Pedir pra desfazer esta troca? O colega precisa concordar; até lá a troca continua valendo.')) return; const r = await fPost('reverter', {id}); alert(r.ok ? 'Pedido de reversão enviado ao colega.' : r.erro); carregarFolgas(); }
+async function comprovanteTroca(id){ const w = window.open('', '_blank'); const r = await fPost('comprovante', {id}); if(!r.ok){ if(w) w.close(); alert(r.erro); return; } if(w){ w.document.write(r.html); w.document.close(); } }
 
 // ---------- BATER PONTO ----------
 const LABELS = {entrada:'Entrada', saida_almoco:'Saída p/ almoço', retorno_almoco:'Retorno do almoço', saida:'Saída (fim do dia)'};

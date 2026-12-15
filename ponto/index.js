@@ -102,13 +102,28 @@ const convites = require('./ponto-convites').criar({ arquivo: CONVITES_FILE });
 const ESCALA_5X2 = require('./ponto-escala-5x2');
 const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
 const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
+/* 15/12/2026 — A TROCA DE FOLGAS entre os funcionários (ponto/ponto-trocas.js; as rotas em ponto-trocas-rotas.js): as trocas
+   efetivadas entram na escala vigente (escala5x2.programa) — a apuração, as faltas, o espelho e o relatório seguem sozinhos */
+const trocasFolga = require('./ponto-trocas').criar({ arquivo: path.join(_dirPonto, '_trocas-folga.json'), escala: escala5x2,
+  /* as batidas e os lançamentos dos envolvidos nas datas — o que impede a troca (jornada começada, férias, atestado…) */
+  registros: async (nomes, datas) => {
+    const fs_ = (await sbGet('funcionarios?ativo=eq.true&select=id,nome')).filter((f) => nomes.some((n) => ESCALA_5X2.chaveNome(n) === ESCALA_5X2.chaveNome(f.nome)));
+    if (!fs_.length) return { batidas: [], lancamentos: [] };
+    const nomeDe = {}; for (const f of fs_) nomeDe[f.id] = f.nome;
+    const ids = fs_.map((f) => f.id).join(','), ds = datas.join(',');
+    const bs = await sbGet(`batidas?funcionario_id=in.(${ids})&data=in.(${ds})&select=funcionario_id,data`);
+    const ls = await sbGet(`lancamentos?funcionario_id=in.(${ids})&data=in.(${ds})&select=funcionario_id,data,tipo`);
+    const um = (l) => { const v = new Set(); return l.filter((x) => { const k = x.funcionario_id + '|' + x.data; if (v.has(k)) return false; v.add(k); return true; }); };
+    return { batidas: um(bs).map((b) => ({ nome: nomeDe[b.funcionario_id], data: b.data })), lancamentos: ls.map((l) => ({ nome: nomeDe[l.funcionario_id], data: l.data, tipo: l.tipo })) };
+  } });
+escala5x2.usarTrocas(() => trocasFolga.efetivadas());
 /* Codex #1328: no expediente especial SEM almoço o funcionário bate só entrada e saída — a 2ª batida é a saída, não a saída pro almoço */
 /* 15/12/2026 (complemento do dono): o almoço MÍNIMO do dia — na escala 5x2 é a duração do intervalo daquele dia (96 min; 60 nos
    expedientes especiais com almoço); fora dela, o almoço mínimo da configuração, como sempre. É a duração que se controla — o
    início é livre, e o retorno previsto é a saída pro almoço + esse intervalo (saiu 12:30 → volta 14:06). */
 function almocoMinDoDia(nome, data, padrao){ const pg=escala5x2.programa(nome,data); return (pg && pg.intervalo_min>0) ? pg.intervalo_min : padrao; }
 function ordemDoDia(nome, data){ const pg=escala5x2.programa(nome,data); return (pg && pg.tipo==='especial' && pg.previsto && pg.previsto.sem_almoco) ? ['entrada','saida'] : ORDEM; }
-function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, intervalo_min:p.intervalo_min||0, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null } : null; }
+function progResumo(p){ return p ? { tipo:p.tipo, rotulo:p.rotulo, cor:p.cor, esperado_min:p.esperado_min, abono_min:p.abono_min, intervalo_min:p.intervalo_min||0, previsto:p.previsto, obs:p.obs||null, origem:p.origem||null, quem_excecao:p.quem_excecao||null, troca:p.troca||null } : null; }
 function hhmmMin(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
 /* o "Pela escala" do tratamento: os dois turnos do dia programado (o almoço padrão começa 12h e dura o intervalo da escala) */
 function turnosDoProg(p, intervalo){
@@ -338,10 +353,12 @@ function naoAutorizado(res){ json(res,401,{erro:'Não autorizado.'}); return tru
 
 // ── Rotas ─────────────────────────────────────────────────────────────
 function routes(readBody){
+  const rotasTrocas = require('./ponto-trocas-rotas').criar({ trocas: trocasFolga, funcionarioDoToken, adminOk, readBody, json, dataSP });   /* 15/12/2026: a troca de folgas */
   return async function handle(req, res, urlObj){
     const { method } = req;
     const p = urlObj.pathname;
     if (!p.startsWith('/ponto')) return false;
+    if (await rotasTrocas(req, res, urlObj)) return true;
 
     // Frontend estático
     if (method==='GET' && (p==='/ponto' || p==='/ponto/')) { servir(res,'index.html'); return true; }
