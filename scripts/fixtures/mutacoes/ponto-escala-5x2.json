@@ -160,6 +160,30 @@
    "arquivo": "ponto/index.js",
    "de": "mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)",
    "para": "mm.almoco<almocoMin"
+  },
+  {
+   "nome": "ajuste da equipe — 26/12 volta a ser dia de trabalho",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "'2026-12-26': [{ quem: 'todos', tipo: 'folga_semanal', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],",
+   "para": "'2026-12-26': [{ quem: 'todos', tipo: 'trabalho', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],"
+  },
+  {
+   "nome": "ajuste da equipe — aplica por cima do que a administração mudou",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "      if (!Object.keys(a.antes).every((d) => mesmaLista(ex[d], a.antes[d]))) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "ajuste da equipe — a ordem das chaves do painel conta",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null).sort()",
+   "para": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null)"
+  },
+  {
+   "nome": "ajuste da equipe — não aplica na escala gravada",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "      const r = salvar(c, 'sistema', a.motivo);",
+   "para": "      const r = { ok: true };"
   }
  ]
 }

@@ -117,6 +117,9 @@ const trocasFolga = require('./ponto-trocas').criar({ arquivo: path.join(_dirPon
     return { batidas: um(bs).map((b) => ({ nome: nomeDe[b.funcionario_id], data: b.data })), lancamentos: ls.map((l) => ({ nome: nomeDe[l.funcionario_id], data: l.data, tipo: l.tipo })) };
   } });
 escala5x2.usarTrocas(() => trocasFolga.efetivadas());
+/* 15/12/2026 — os ajustes de calendário valem também pra escala já gravada pelo painel (ponto-escala-5x2.js › AJUSTES) */
+try { for (const a of escala5x2.aplicarAjustes()) console[a.aplicado ? 'log' : 'warn']('[ponto] escala 5x2 — ' + a.id + ': ' + a.motivo); }
+catch (e) { console.warn('[ponto] escala 5x2 — ajustes não aplicados:', e.message); }
 /* Codex #1328: no expediente especial SEM almoço o funcionário bate só entrada e saída — a 2ª batida é a saída, não a saída pro almoço */
 /* 15/12/2026 (complemento do dono): o almoço MÍNIMO do dia — na escala 5x2 é a duração do intervalo daquele dia (96 min; 60 nos
    expedientes especiais com almoço); fora dela, o almoço mínimo da configuração, como sempre. É a duração que se controla — o
@@ -886,7 +889,8 @@ function routes(readBody){
         /* quem está na escala e não casa com nenhum cadastro ativo (o primeiro nome) — o painel avisa: pra esse, a escala não vale */
         const ativos=new Set((await sbGet('funcionarios?ativo=eq.true&select=nome')).map(f=>ESCALA_5X2.chaveNome(f.nome)));
         const semCadastro=k.cfg.funcionarios.filter(n=>!ativos.has(ESCALA_5X2.chaveNome(n)));
-        json(res,200,{ config:k.cfg, origem:k.origem, aviso:k.aviso||null, funcionarios:k.cfg.funcionarios, sem_cadastro:semCadastro, tipos:ESCALA_5X2.TIPOS_EXCECAO, cores:ESCALA_5X2.COR, dias:escala5x2.calendario(ini,fim) }); return true;
+        const avAj=escala5x2.avisosAjuste().map(a=>a.motivo).join(' · ');
+        json(res,200,{ config:k.cfg, origem:k.origem, aviso:[k.aviso,avAj].filter(Boolean).join(' · ')||null, funcionarios:k.cfg.funcionarios, sem_cadastro:semCadastro, tipos:ESCALA_5X2.TIPOS_EXCECAO, cores:ESCALA_5X2.COR, dias:escala5x2.calendario(ini,fim) }); return true;
       }
       if (method==='POST' && p==='/ponto/admin/programacao') {
         if(!adminOk(req)) return naoAutorizado(res);
