@@ -18,7 +18,14 @@
   A FICHA (15/12 — o dono, com o print da 1ª versão, uma tabela de campos: "Cadê o desenho do porta-pallet? Tá muito difícil entender
   isso aí" … "Você devia deixar numerado esse porta-pallet … ele clica em cima e aí só coloca a medida e bate OK … para evitar ele
   errar"; "foca no layout do celular"): o PRÉDIO DE FRENTE — o ferro do telhado, cada nível com o número e os paletes, a longarina
-  laranja, as colunas azuis, o chão e o vão — com cada medida num botão no lugar dela (amarelo = falta, verde = medida, com o valor).
+  laranja, as colunas azuis, o chão — com as SETAS de cada medida como no desenho da equipe (15/12 — o dono: "onde tem a longarina,
+  altura dela, poddia fazer uma setinha né, de um lado até o outro. e onde seria o q chama de N1, N2, tb uma setinha do chão até
+  eles" … "mesma coisa o vão, e o M do montante … seria legal dar um visual mais real"; antes o vão e a coluna ficavam soltos no pé,
+  e "funcionário nem sabia q tinha isso"; e "faz uma setinha mais fina. e faz uma dentro da longarina ali pra E1 E2 … A largura
+  da coluna M, coloca lá embaixão perto do chão ali mais embaixo do E1"): no alto do prédio, a cota do vão de uma coluna à outra;
+  no nível de baixo, perto do chão, a coluna (M) com as setinhas apontando pra ela; à esquerda, uma seta do chão até o topo de cada
+  longarina (o N); dentro de cada longarina, uma setinha de cima a baixo dela (o E) — setas finas — e cada medida num botão no
+  lugar dela (amarelo = falta, verde = medida, com o valor).
   Cada botão leva o NOME da medida no desenho que a equipe já usa (15/12 — o dono, com o desenho: "Segue a nomenclatura disso ao
   inves de números q vc colocou"): V o vão, M a coluna, P a profundidade da estante, N1 do chão até o topo da 1ª longarina de baixo
   e E1 a altura dela, N2/E2 a 2ª, e assim pra cima, e F a folga até o ferro. O toque abre o campo daquela medida logo embaixo, com o
@@ -122,13 +129,26 @@
      "Você devia deixar numerado esse porta-pallet e ter um espacinho onde ele já também fosse colocando as medidas … ele clica em cima
      e aí só coloca a medida e bate OK … para evitar ele errar"; e "foca no layout do celular"). O prédio como a equipe vê: o ferro do
      telhado em cima, cada nível com o número dele à esquerda e os paletes, a longarina laranja embaixo de cada um, as colunas azuis
-     dos dois lados, o chão e, embaixo, o vão. Cada medida é um botão no lugar dela, com o nome do desenho da equipe (V, M, N1, E1…
-     F — o dono: "Segue a nomenclatura disso ao inves de números"; amarelo = falta, verde = medida); o toque
+     dos dois lados, o chão, e as setas de cada medida (abaixo). Cada medida é um botão no lugar dela, com o nome do desenho da
+     equipe (V, M, N1, E1… F — o dono: "Segue a nomenclatura disso ao inves de números"; amarelo = falta, verde = medida); o toque
      abre o campo logo embaixo, com o que medir escrito */
-  .pd{--pn:28px;--poste:9px;margin:6px 0 2px}
+  .pd{--pn:28px;--poste:9px;--seta:#f2734f;--cota:#cfd6e6;margin:6px 0 2px}   /* (o --pn vem no style do desenho: 22 px + 5 por seta do N) */
   .pd-linha{display:flex;align-items:stretch}
-  .pd-n{flex:none;width:var(--pn);display:flex;align-items:center;font-size:14px;font-weight:800}
-  .pd-esp,.pd-viga,.pd-chao,.pd-baixo,.pd-ferro{flex:1 1 auto;min-width:0}
+  .pd-n{flex:none;width:var(--pn);display:flex;align-items:stretch;font-size:14px;font-weight:800}
+  .pd-n>b{flex:1 1 auto;display:flex;align-items:center;min-width:0}
+  .pd-n-chao{border-top:4px solid #5b6680}   /* (o chão passa embaixo das setas) */
+  /* 15/12 — AS SETAS DO N (o dono: "onde seria o q chama de N1, N2, tb uma setinha do chão até eles" … "até o topo da longarina"): à
+     esquerda do prédio, uma por longarina, do chão até o TOPO dela — a do N1 colada no prédio, a de cima a mais de fora, como no
+     desenho da equipe. Cada linha do desenho leva o pedaço de cada seta que passa por ela: .c começa nela (a ponta, no topo da
+     longarina), .p passa inteira; .ab é a seta da medida aberta (branca) */
+  .pd-setas{flex:none;display:flex}
+  /* (15/12 — o dono: "faz uma setinha mais fina") a linha de 1 px e a ponta pequena */
+  .pd-setas i{width:5px;position:relative}
+  .pd-setas .p::before,.pd-setas .c::before{content:'';position:absolute;left:2px;top:0;bottom:0;width:1px;background:var(--seta)}
+  .pd-setas .c::before{top:4px}
+  .pd-setas .c::after{content:'';position:absolute;left:0;top:0;border-left:2.5px solid transparent;border-right:2.5px solid transparent;border-bottom:5px solid var(--seta)}
+  .pd-setas .ab::before{background:#fff} .pd-setas .c.ab::after{border-bottom-color:#fff}
+  .pd-esp,.pd-viga,.pd-chao,.pd-topo,.pd-ferro{flex:1 1 auto;min-width:0}
   .pd-ferro{position:relative;height:18px;margin-left:var(--pn);border-bottom:3px dashed #8b93a6}
   .pd-ferro span{position:absolute;left:2px;bottom:2px;font-size:11px;color:#8b93a6}
   .pd-esp{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:58px;padding:24px 6px 0;
@@ -137,12 +157,34 @@
   .pd-livre{position:absolute;left:6px;top:5px;font-size:11.5px;color:var(--calmo);white-space:nowrap}
   .pd-esp.conf{box-shadow:inset 0 0 0 2px #e05252} .pd-esp.conf .pd-livre{color:#ff9b9b;font-weight:700}
   .pd-folga{position:absolute;right:4px;top:3px}
-  .pd-viga{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:40px;padding:3px 4px;background:#e08a1e;
+  .pd-viga{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px;padding:0 4px;background:#e08a1e;
            border-left:var(--poste) solid #3b74d8;border-right:var(--poste) solid #3b74d8}
   .estante .pd-viga{background:#8a94ab}
+  /* (15/12) o E: uma SETINHA DENTRO DA LONGARINA, de cima a baixo dela (o dono: "onde tem a longarina, altura dela, poddia fazer uma
+     setinha né, de um lado até o outro" … "faz uma dentro da longarina ali pra E1 E2, dentro de cada longarina"), fina, com a ponta
+     encostando na borda de cima e na de baixo; do lado da coluna da direita (sempre no mesmo lugar, seja qual for o valor), com o botão
+     do E do lado; o N fica na ponta esquerda (onde chega a seta dele) */
+  .pd-ee{margin-left:auto;align-self:stretch;display:flex;align-items:center;gap:5px}
+  .pd-e{flex:none;align-self:stretch;position:relative;width:7px;background:linear-gradient(#1a1406,#1a1406) center/1px calc(100% - 8px) no-repeat}
+  .pd-e::before,.pd-e::after{content:'';position:absolute;left:1px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
+  .pd-e::before{top:1px;border-bottom:5px solid #1a1406} .pd-e::after{bottom:1px;border-top:5px solid #1a1406}
+  .pd-e.ab{background-image:linear-gradient(#fff,#fff)} .pd-e.ab::before{border-bottom-color:#fff} .pd-e.ab::after{border-top-color:#fff}
   .pd-chao{border-top:4px solid #5b6680;font-size:11px;color:var(--calmo);text-align:center;padding-top:1px}
-  .pd-baixo{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:4px 0 2px}
-  .pd-seta{font-size:13px;color:var(--calmo)}
+  /* (15/12) o VÃO NO ALTO DO PRÉDIO, logo abaixo do ferro — no pé, solto embaixo do chão, a equipe nem via (o dono: "tava mto embaixo
+     lá no porta palete, funcionário nem sabia q tinha isso" … "seria legal dar um visual mais real"). O vão é o mesmo em qualquer
+     altura: a COTA de uma coluna à outra (as pontas encostam nas colunas) com o V no meio; a estante, a profundidade (P) embaixo dela.
+     A COLUNA (M) fica EMBAIXO, perto do chão, no nível de baixo (o dono: "A largura da coluna M, coloca lá embaixão perto do chão ali
+     mais embaixo do E1"), com uma setinha de cada lado da coluna da direita (→▮←, como no desenho da equipe). Setas finas (o dono:
+     "faz uma setinha mais fina") */
+  .pd-topo{position:relative;display:flex;flex-direction:column;gap:3px;padding:4px 0;border-left:var(--poste) solid #3b74d8;border-right:var(--poste) solid #3b74d8}
+  .pd-cota{display:flex;align-items:center;min-width:0;color:var(--cota);font-size:11px;line-height:1}
+  .pd-cota i{flex:1 1 6px;min-width:6px;border-top:1px solid var(--cota)}
+  .pd-col{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  .pd-m{margin:0 -6px 4px 0}   /* (no nível de baixo, em cima dos paletes, encostando na coluna da direita) */
+  .pd-mseta{flex:none;position:relative;width:12px;height:1px;background:var(--cota)}
+  .pd-mseta::after{content:'';position:absolute;right:-1px;top:-3px;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;border-left:5px solid var(--cota)}
+  .pd-m::after{content:'';position:absolute;right:calc(-1 * var(--poste) - 7px);top:50%;margin-top:-3.5px;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;border-right:5px solid var(--cota)}
+  .pd-mseta.ab{background:#fff} .pd-mseta.ab::after{border-left-color:#fff} .pd-m.ab::after{border-right-color:#fff}
   .pt{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 9px 2px 4px;border-radius:999px;background:#0f1528;border:1.5px solid #3d4b6e;
       color:var(--texto);font-size:12px;font-weight:600;white-space:nowrap}
   .pt .num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#2fb86e;color:#06210f;font-size:12px}
@@ -325,9 +367,11 @@ window.addEventListener('resize', () => { ajustarPlanta(); });
    nível 02 no porta-palete (o 01 é o chão); a bandeja do 01 na estante —, N2/E2 a de cima dela… e F */
 function pontos(m){
   const estante = m.tipo === 'estante', peca = estante ? 'bandeja' : 'longarina', k = (nivel) => estante ? nivel : nivel - 1;
-  const l = [{ campo: 'vao', cod: 'V', v: m.vao, curto: 'vão', rot: 'Vão livre', como: 'De frente: da face de DENTRO de uma coluna até a face de dentro da outra (o espaço onde os ' + (estante ? 'produtos' : 'paletes') + ' entram).' },
-    { campo: 'montante', cod: 'M', v: m.montante, curto: 'coluna', rot: 'Largura da coluna', como: 'De frente: a face da coluna azul onde fica a etiqueta do prédio.' }];
+  /* (15/12) o vão e a profundidade no alto, a coluna embaixo perto do chão — a ordem segue o desenho: do alto (V, P) pro pé (M) e
+     daí as longarinas subindo */
+  const l = [{ campo: 'vao', cod: 'V', v: m.vao, curto: 'vão', rot: 'Vão livre', como: 'De frente: da face de DENTRO de uma coluna até a face de dentro da outra (o espaço onde os ' + (estante ? 'produtos' : 'paletes') + ' entram).' }];
   if (!m.prof_fixa) l.push({ campo: 'prof', cod: 'P', v: m.prof, curto: 'fundo', rot: 'Profundidade da bandeja', como: 'De lado: da frente até o fundo da bandeja.' });
+  l.push({ campo: 'montante', cod: 'M', v: m.montante, curto: 'coluna', rot: 'Largura da coluna', como: 'De frente: a face da coluna azul onde fica a etiqueta do prédio.' });
   m.niveis_med.slice().reverse().forEach((n) => {
     if (n.chao) return;
     l.push({ campo: 'altura', nivel: n.nivel, cod: 'N' + k(n.nivel), v: n.altura, curto: 'do chão', rot: 'Nível ' + dois(n.nivel) + ': do chão até o TOPO da ' + peca, como: 'Trena no chão, até a parte de CIMA da ' + peca + ' onde o nível ' + dois(n.nivel) + ' apoia.' });
@@ -357,19 +401,37 @@ function campoAberto(lista){
 function desenhoPredio(m, lista){
   const estante = m.tipo === 'estante', ach = (c, n) => lista.find((y) => y.campo === c && (y.nivel || null) === (n || null));
   const comCampo = (...xs) => xs.some((x) => mesmo(x, aberto)) ? campoAberto(lista) : '';
-  let h = '<div class="pd ' + (estante ? 'estante' : 'palete') + '"><div class="pd-ferro"><span>ferro do telhado</span></div>';
+  /* as SETAS DO N (15/12 — o dono: "onde seria o q chama de N1, N2, tb uma setinha do chão até eles" … "até o topo da longarina"):
+     `k` a ordem da longarina de baixo pra cima (a do N1/E1: a do nível 02 no porta-palete, a bandeja do 01 na estante), B quantas.
+     Cada linha do desenho leva o pedaço de cada seta: `comeca` a que começa nela (a ponta, no topo da longarina), da `passam` em
+     diante as que passam inteiras; da de fora (a mais alta) pra de dentro (a N1, colada no prédio). A da medida aberta: branca */
+  const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));
+  const abN = aberto && aberto.campo === 'altura' ? k(aberto.nivel) : 0;
+  const lado = (rot, comeca, passam, chao) => {
+    let s = '';
+    for (let j = B; j >= 1; j--) { const c = j === comeca ? 'c' : j >= passam ? 'p' : ''; s += '<i' + (c ? ' class="' + c + (j === abN ? ' ab' : '') + '"' : '') + '></i>'; }
+    return '<span class="pd-n' + (chao ? ' pd-n-chao' : '') + '"><b>' + (rot || '') + '</b>' + (B ? '<span class="pd-setas">' + s + '</span>' : '') + '</span>';
+  };
+  /* (15/12) o VÃO NO ALTO DO PRÉDIO, logo abaixo do ferro (o dono: "tava mto embaixo lá no porta palete, funcionário nem sabia q tinha
+     isso" … "seria legal dar um visual mais real"): a cota do vão (V) de uma coluna à outra (e, na estante, a profundidade, P) — é por
+     ele que se começa, e o campo abre logo embaixo. A COLUNA (M) no nível de baixo, perto do chão (o dono: "A largura da coluna M,
+     coloca lá embaixão perto do chão ali mais embaixo do E1"), com as setinhas apontando pra coluna */
+  const va = ach('vao'), co = ach('montante'), pr = ach('prof'), abM = mesmo(co, aberto) ? ' ab' : '';
+  const topo = '<div class="pd-linha">' + lado('', 0, B + 1) + '<div class="pd-topo"><span class="pd-cota">◂<i></i>' + botaoPonto(va) + '<i></i>▸</span>' +
+    (pr ? '<span class="pd-col">' + botaoPonto(pr) + '</span>' : '') + '</div></div>' + comCampo(va, pr);
+  const colM = '<span class="pd-col pd-m' + abM + '">' + botaoPonto(co) + '<i class="pd-mseta' + abM + '"></i></span>';
+  let h = '<div class="pd ' + (estante ? 'estante' : 'palete') + '" style="--pn:' + Math.max(28, 22 + 5 * B) + 'px"><div class="pd-ferro"><span>ferro do telhado</span></div>' + topo;
   m.niveis_med.forEach((n) => {   /* (de cima pra baixo, como o prédio é visto) */
-    const fo = n.nivel === m.niveis ? ach('folga') : null;
-    h += '<div class="pd-linha"><b class="pd-n">' + dois(n.nivel) + '</b><div class="pd-esp' + (n.conferir ? ' conf' : '') + '">' +
+    const fo = n.nivel === m.niveis ? ach('folga') : null, baixo = n.nivel === 1;
+    h += '<div class="pd-linha">' + lado(dois(n.nivel), 0, k(n.nivel) + 1) + '<div class="pd-esp' + (n.conferir ? ' conf' : '') + '">' +
       '<small class="pd-livre">' + (n.livre == null ? 'livre: ?' : 'livre: ' + num(n.livre) + ' cm') + '</small>' + (fo ? '<div class="pd-folga">' + botaoPonto(fo) + '</div>' : '') +
-      (estante ? '' : '<div class="pd-pals">' + Array(n.aptos).fill('<i></i>').join('') + '</div>') + '</div></div>' + comCampo(fo);
+      (baixo ? colM : '') + (estante ? '' : '<div class="pd-pals">' + Array(n.aptos).fill('<i></i>').join('') + '</div>') + '</div></div>' + comCampo(fo, baixo ? co : null);
     if (n.chao) return;
     const al = ach('altura', n.nivel), pe = ach('perfil', n.nivel);
-    h += '<div class="pd-linha"><span class="pd-n"></span><div class="pd-viga">' + botaoPonto(al) + botaoPonto(pe) + '</div></div>' + comCampo(al, pe);
+    h += '<div class="pd-linha">' + lado('', k(n.nivel), k(n.nivel) + 1) + '<div class="pd-viga">' + botaoPonto(al) +
+      (pe ? '<span class="pd-ee">' + botaoPonto(pe) + '<i class="pd-e' + (mesmo(pe, aberto) ? ' ab' : '') + '"></i></span>' : '') + '</div></div>' + comCampo(al, pe);
   });
-  const va = ach('vao'), co = ach('montante'), pr = ach('prof');
-  h += '<div class="pd-linha"><span class="pd-n"></span><div class="pd-chao">chão</div></div>' +
-    '<div class="pd-linha"><span class="pd-n"></span><div class="pd-baixo">' + botaoPonto(co) + '<span class="pd-seta">◂</span>' + botaoPonto(va) + '<span class="pd-seta">▸</span>' + botaoPonto(pr) + '</div></div>' + comCampo(va, co, pr);
+  h += '<div class="pd-linha">' + lado('', 0, B + 1, true) + '<div class="pd-chao">chão</div></div>';
   return h + '</div>';
 }
 function iguais(){
