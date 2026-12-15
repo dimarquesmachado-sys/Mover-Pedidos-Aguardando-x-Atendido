@@ -384,3 +384,30 @@ carteira de 90, R$ 240,19 de aumentos sobre R$ 250 de verba adicional davam R$ 3
   exposição das campanhas mantidas (inclusive fora do piloto), sem duplicar; expansão bloqueada sem limite total; o caso
   dele (R$ 1.500 − R$ 1.495 − R$ 2 = R$ 3; exposição de R$ 10 → R$ 7 de excesso, bloqueia e pede contenção) e duas rodadas
   simultâneas que não usam a mesma folga. **E o diário do vendedor** (previsão → decisão do dono → resultado).
+
+### A revisão consolidada do ChatGPT (14/12) — etapa 0, parte 1: a gaiola da verba
+
+Cada caso dele virou teste com os números dele (`scripts/teste-ads-gaiola.js`, blocos "GPT 01…08") e cada proteção nova
+tem mutação provada (`scripts/fixtures/mutacoes/ads-gaiola.json`, g40–g67).
+
+| Caso | Confirmado? | O que muda na gaiola |
+|---|---|---|
+| 01 economia não confirmada | sim (aceitava B a R$ 50 com A ainda em R$ 90) | redução proposta conta pelo orçamento de HOJE até a campanha aparecer menor; teto R$ 100 → B só R$ 10 |
+| 02 consumo atrasado | sim | `consumo.coletado_em` obrigatório (validade de 1 h); mês ≥ dia; soma dos agentes ≤ empresa; gasto das campanhas ≤ consolidado (empresa, agente e Controle). Senão `CONSUMO_INCONSISTENTE`, nada expande |
+| 03 base da reserva caiu | sim (o risco depende de um executor que ainda não existe) | a reserva conta do orçamento de AGORA até o destino (de R$ 10 a R$ 40 = R$ 30), até a rodada ser reconferida ou liberada |
+| 04 livro incoerente | sim | totais do dia e do mês = soma dos itens (o mês recalculado pela data da reserva); totais por agente batem; id único; `liberada` booleano; data no formato; destino > origem; `hoje_c` e `aplicado_c` dentro da faixa. Senão livro ilegível, nada expande |
+| 05 plano de outra empresa | sim | `plano.empresa`, `limites.da_empresa` e `consumo.da_empresa` obrigatórios e iguais à empresa da chamada; reserva de outra empresa no livro = ilegível. Senão `RECUSADA` com `EMPRESA_DIVERGENTE` |
+| 06 apelidos | sim (e achado junto: o arquivo temporário do livro tinha nome fixo — duas gravações simultâneas se atropelavam) | a fila, o livro e o `liberar` usam o id canônico do cadastro central (`lib/empresas.js`); empresa fora do cadastro = recusa; temporário com nome único. Teste com as três empresas e seus apelidos ao mesmo tempo |
+| 08 campanha saiu do piloto | sim | `fora_do_piloto.campanhas` (id + orçamento) concilia a reserva pelo id; sem a lista, continua conservador |
+
+**Limitações que continuam (ditas, não escondidas):**
+- A fila é do processo: protege uma instância só (o serviço roda numa). Mais de uma instância exige trava compartilhada
+  ou reserva transacional no banco.
+- Caso 03 por inteiro (vincular a reserva à versão da proposta e invalidar a proposta pendente) é do EXECUTOR, que não
+  existe: quando existir, ele reconfere na gaiola antes de aplicar qualquer coisa.
+- Conta do ML e id do anunciante ainda não estão no contrato (entram com o cliente de leitura do Product Ads).
+- 5.5: o orçamento diário do Product Ads é uma MÉDIA, não um teto rígido. A gaiola conta o configurado × os dias que
+  faltam; quanto a plataforma pode passar da média num dia precisa ser confirmado na regra oficial antes de qualquer
+  autonomia — até lá, nenhuma autonomia.
+- Casos 07 e 09 e o item 5 (lançamento, Controle no vendedor, cartão coerente, dados desconhecidos) são do otimizador e
+  do vendedor: vão no PR seguinte.
