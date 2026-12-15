@@ -86,7 +86,7 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     t = tela(true, []); t.api.abrirAguardandoML('888', '123867', true); assert.deepStrictEqual([t.obs.abriu, t.obs.toasts.length], [['888'], 0]);
     t.api.abrirAguardandoML('999', '123700', false); assert.deepStrictEqual([t.obs.abriu.length, /123700/.test(t.obs.toasts[0])], [1, true]);
     /* o chip existe, e quando o ML libera todos a tela volta pra fila sozinha */
-    assert.ok(pn.includes("if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');"), emp + ': sem o chip');
+    assert.ok(pn.includes("if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando liberar', aguardaMLCache.length, 'aguardandoml');"), emp + ': sem o chip');   /* 15/12: ML e Shopee */
     assert.ok(pn.includes("aguardaMLCache = d.aguardando_disp_pedidos||[];\n    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;"), emp + ': filtro preso numa lista vazia');
   }
   _fim = true;

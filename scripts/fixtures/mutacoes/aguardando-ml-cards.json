@@ -38,8 +38,8 @@
   {
    "nome": "a6 cliente sem escapar",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "        (p.cliente?'<div class=\"scli\">'+esc(p.cliente)+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou",
-   "para": "        (p.cliente?'<div class=\"scli\">'+p.cliente+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · o ML ainda não liberou"
+   "de": "        (p.cliente?'<div class=\"scli\">'+esc(p.cliente)+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · '+(p.marketplace==='shopee'",
+   "para": "        (p.cliente?'<div class=\"scli\">'+p.cliente+'</div>':'')+\n        '<div class=\"smeta\">NF '+(p.nf_numero?esc(p.nf_numero):'—')+' · '+(p.marketplace==='shopee'"
   },
   {
    "nome": "a7 sem NF tenta abrir a DANFE",
@@ -56,7 +56,7 @@
   {
    "nome": "a9 sem o chip",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');\n",
+   "de": "  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando liberar', aguardaMLCache.length, 'aguardandoml');   /* 15/12: ML e Shopee */\n",
    "para": ""
   },
   {
