@@ -1018,9 +1018,12 @@ async function carregarProg(){
   for(const dia of j.dias){
     const ps=Object.entries(dia.por).filter(([,p])=>p);
     const fora=dia.data.slice(0,7)!==mesAlvo;
-    const todosLaranja=ps.length && ps.every(([,p])=>p.cor==='laranja');
+    /* Codex #1328: só junta numa etiqueta quando o dia é O MESMO pra todos — mesmo rótulo E mesma origem/dona da exceção.
+       Exceção de uma pessoa só (ex.: feriado do Lucas num domingo) fica à parte, com o clique pra remover. */
+    const mesmaFonte=ps.length>0 && ps.every(([,p])=>p.rotulo===ps[0][1].rotulo && p.origem===ps[0][1].origem && (p.quem_excecao||'')===(ps[0][1].quem_excecao||''));
+    const todosLaranja=mesmaFonte && ps.every(([,p])=>p.cor==='laranja');
     let corpo='';
-    const todosIguais=ps.length>1 && ps.every(([,p])=>p.tipo!=='trabalho' && p.tipo!=='especial' && p.rotulo===ps[0][1].rotulo);
+    const todosIguais=ps.length>1 && mesmaFonte && ps.every(([,p])=>p.tipo!=='trabalho' && p.tipo!=='especial');
     if(!ps.length) corpo='';
     else if(todosLaranja) corpo=`<span${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo)}</span>`;
     else if(todosIguais) corpo=`<span class="ce pc-${ps[0][1].cor}"${remExc(dia.data,ps[0][1])}>${esc(ps[0][1].rotulo.split(' (')[0])}: todos</span>`;
