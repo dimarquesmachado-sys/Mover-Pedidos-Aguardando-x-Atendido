@@ -322,7 +322,12 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       'Folga: do topo da última longarina até o ferro do telhado: falta medir'], 'cada medida, o que falta em amarelo (o A-08: 5 níveis; as longarinas da 2ª medição)');
     { const dentro = {}; for (const x of html().matchAll(/<button[^>]*data-ponto="(\d+)"[^>]*>([\s\S]*?)<\/button>/g)) dentro[x[1]] = x[2];
       for (const b of nums()) { const r = b.attrs['aria-label'], v = /falta medir$/.test(r) ? '?' : / ([\d,]+) cm$/.exec(r)[1];
-        assert.strictEqual(dentro[b.dataset.ponto], '<b class="v">' + v + '</b>', 'no botão, só o valor (ou o "?"): ' + r); } }
+        /* (15/12 — o dono: "se possível, coloca o cm ao lado do número") o "cm" do lado do valor; no "?", não */
+        assert.strictEqual(dentro[b.dataset.ponto], '<b class="v">' + v + '</b>' + (v === '?' ? '' : '<small>cm</small>'), 'no botão, só o valor com o cm (ou o "?"): ' + r); } }
+    /* (15/12 — o dono: "a bolinha da esquerda que é das setinhas laranja, deixa então meio q na mm cor. já as setinhas do lado direito e
+       onde clica pra colocar a medida, faz em outra cor tb conversando") o botão na cor da seta dele: pt-n o do chão (coral, como a seta
+       da esquerda), pt-e a altura da longarina (violeta, como a setinha dentro dela), o resto sem (cinza-claro, como as setas claras) */
+    assert.deepStrictEqual(nums().map((b) => (/ pt-(n|e)\b/.exec(b.className) || [])[1] || '-').join(''), '--nenenene-', 'a cor de cada botão (o vão, a coluna; do chão/altura de cada longarina; a folga)');
     assert.deepStrictEqual(nums().map((b) => b.className.indexOf('falta') >= 0), [false, false, true, false, true, false, true, false, true, false, true]);
     /* abre já no 1º que falta, com o campo logo embaixo da longarina dele (entre a longarina do 02 e o nível 01) */
     assert.deepStrictEqual([els.edValor.dataset.campo, els.edValor.dataset.nivel, els.edValor.value], ['altura', '2', '']);
