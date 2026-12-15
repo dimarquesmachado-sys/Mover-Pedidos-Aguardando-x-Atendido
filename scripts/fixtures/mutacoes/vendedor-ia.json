@@ -1,0 +1,147 @@
+{
+  "origem": "IA híbrida desligada do Vendedor Piloto (Etapa 4 da revisão consolidada do ChatGPT, 14/12/2026, trazida pelo dono: \"Nenhuma API paga deverá ser habilitada sem orçamento aprovado pelo proprietário\")",
+  "_nota": "lib/vendedor-ia.js — desenho em docs/GIRASSOL-ADS-PILOTO.md",
+  "testes": [
+    "scripts/teste-vendedor-ia.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "i1 outro modo além do simulado",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (x.modo !== 'simulado') throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "i2 a chave do ambiente não é conferida",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (String(e.VENDEDOR_IA || '').trim().toLowerCase() !== 'ligada') return",
+      "para": "  if (false) return"
+    },
+    {
+      "nome": "i3 sem aprovação do dono a IA liga",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "typeof o.aprovado_por !== 'string' || !o.aprovado_por.trim() || ",
+      "para": ""
+    },
+    {
+      "nome": "i4 orçamento do mês menor que o do dia passa",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": " || o.mes < o.dia ||",
+      "para": " ||"
+    },
+    {
+      "nome": "i5 sem versão das instruções a IA liga",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (typeof c.modelo !== 'string' || !c.modelo || typeof c.versao_instrucoes !== 'string' || !c.versao_instrucoes) return",
+      "para": "  if (typeof c.modelo !== 'string' || !c.modelo) return"
+    },
+    {
+      "nome": "i6 o orçamento do dia não é conferido antes",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (g.dia + est > cfg.orcamento_ia.dia || g.mes + est > cfg.orcamento_ia.mes) return",
+      "para": "      if (g.mes + est > cfg.orcamento_ia.mes) return"
+    },
+    {
+      "nome": "i7 o orçamento do mês não é conferido antes",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (g.dia + est > cfg.orcamento_ia.dia || g.mes + est > cfg.orcamento_ia.mes) return",
+      "para": "      if (g.dia + est > cfg.orcamento_ia.dia) return"
+    },
+    {
+      "nome": "i8 sem o custo real, o custo vira zero",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "resp && _n(resp.custo) != null && resp.custo >= 0 ? resp.custo : est;",
+      "para": "resp && _n(resp.custo) != null && resp.custo >= 0 ? resp.custo : 0;"
+    },
+    {
+      "nome": "i9 erro da IA não grava custo",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      fs.appendFileSync(arquivoCustos(x.dir), JSON.stringify(linha) + '\\n');\n      if (erro) return",
+      "para": "      if (!erro) fs.appendFileSync(arquivoCustos(x.dir), JSON.stringify(linha) + '\\n');\n      if (erro) return"
+    },
+    {
+      "nome": "i10 linha ilegível do livro vira zero",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "    else out.push({ dia: o && typeof o.dia === 'string' ? o.dia : '?', custo: null });\n",
+      "para": ""
+    },
+    {
+      "nome": "i11 livro ilegível não trava a chamada",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (g.desconhecido) return",
+      "para": "      if (false) return"
+    },
+    {
+      "nome": "i12 sem fila por empresa",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "    propor(p) { return _naFila(empresa, () => _propor(p)); },",
+      "para": "    propor(p) { return _propor(p); },"
+    },
+    {
+      "nome": "i13 número da IA (preço, verba) aceito",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (extras.length) return { ok: false,",
+      "para": "  if (false) return { ok: false,"
+    },
+    {
+      "nome": "i14 SKU fora da lista aceito",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (typeof p.sku !== 'string' || !(skusPermitidos || []).includes(p.sku)) return",
+      "para": "  if (typeof p.sku !== 'string') return"
+    },
+    {
+      "nome": "i15 estratégia inventada aceita",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "  if (!PROPONIVEIS.includes(p.estrategia)) return",
+      "para": "  if (false) return"
+    },
+    {
+      "nome": "i16 FALTAM_DADOS proponível",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "const PROPONIVEIS = ESTRATEGIAS.filter((e) => !['FORA_DA_LISTA', 'FALTAM_DADOS'].includes(e));",
+      "para": "const PROPONIVEIS = ESTRATEGIAS.filter((e) => e !== 'FORA_DA_LISTA');"
+    },
+    {
+      "nome": "i17 texto longo demais aceito",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": " || p[k].length > TETO_TEXTO) return",
+      "para": ") return"
+    },
+    {
+      "nome": "i18 proposta sem marca de origem ia",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "justificativa: p.justificativa.trim(), origem: 'ia' } };",
+      "para": "justificativa: p.justificativa.trim() } };"
+    },
+    {
+      "nome": "i19 resposta sem lista não é registrada como descartada",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (!Array.isArray(resp && resp.propostas)) descartadas.push(",
+      "para": "      if (false) descartadas.push("
+    },
+    {
+      "nome": "i20 custo total com linha ilegível vira número",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "total: linhas.some((l) => l.custo == null) ? null : _r(",
+      "para": "total: _r("
+    },
+    {
+      "nome": "i21 (diário) origem desconhecida aceita",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    if (!['algoritmo', 'ia'].includes(e.origem)) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "i22 (diário) placar da IA misturado com o algoritmo",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "    const l = avaliaveis.filter((s) => (s.recomendacao.origem || 'algoritmo') === og);",
+      "para": "    const l = avaliaveis;"
+    },
+    {
+      "nome": "i23 desligada ainda chama",
+      "arquivo": "lib/vendedor-ia.js",
+      "de": "      if (!st.ligada) return { chamou: false,",
+      "para": "      if (false) return { chamou: false,"
+    }
+  ]
+}

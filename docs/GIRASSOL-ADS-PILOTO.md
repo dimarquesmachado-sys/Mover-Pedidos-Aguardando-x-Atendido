@@ -472,3 +472,19 @@ Só as rotas vigentes da documentação (campanhas e Ad Groups, `ad_group_id`, `
 transporte SIMULADO existe — a leitura real espera o dono autorizar `docs/PRODUCT-ADS-LEITURA-AUTORIZACAO.md` (rotas,
 finalidade, volume, campos, retenção, pendências contratuais e técnicas). Mutações 21/21.
 
+### Etapa 4 — a IA híbrida, desligada (`lib/vendedor-ia.js`, 15/12)
+
+O esqueleto, sem chamar ninguém. A IA (quando existir) PROPÕE por cima do algoritmo; o servidor confere e decide.
+- **Chave independente:** ligada só com `VENDEDOR_IA=ligada` no ambiente E `orcamento_ia` aprovado na configuração (dia,
+  mês, quem aprovou e quando), mais o modelo e a versão das instruções. Faltando qualquer um, desligada — não chama, não
+  gasta, não grava. Nesta fase só existe o transporte SIMULADO.
+- **Orçamento próprio:** antes de cada chamada, o gasto do dia e do mês + o custo estimado têm que caber; uma chamada por
+  vez por empresa. Livro de custos (`vendedor-ia-custos.jsonl`) com modelo, versão das instruções, produto e vendedor;
+  sem o custo real vale o estimado (nunca zero); erro da IA também grava o custo; linha ilegível trava novas chamadas.
+- **Formato fixo:** SKU liberado, estratégia da lista do vendedor, hipótese, confiança e justificativa. Número de preço
+  ou verba vindo da IA é descartado — quem calcula é o vendedor, quem autoriza é a gaiola.
+- **Placar separado:** a recomendação vai pro diário com `origem: 'ia'`; `placar().por_origem` mede o acerto da IA à
+  parte do algoritmo.
+
+Mutações 23/23. Ligar de verdade = outra etapa: o dono aprova o orçamento e escolhe o modelo.
+
