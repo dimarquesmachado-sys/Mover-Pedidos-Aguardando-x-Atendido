@@ -170,7 +170,7 @@
   },
   {
    "nome": "t28 o painel nao pergunta antes de imprimir",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12",
    "para": "  if(false) return;   /* 07/12"
   },
@@ -296,7 +296,7 @@
   },
   {
    "nome": "t49 o A4 com o window.open direto",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "    abrirAbaImpressao(location.origin+'{{PREFIXO}}/imprimir/'+id);",
    "para": "    window.open(location.origin+'{{PREFIXO}}/imprimir/'+id, '_blank');"
   },
@@ -308,7 +308,7 @@
   },
   {
    "nome": "t51 a NF completa com o window.open direto",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "    if(temNf) abrirAbaImpressao(location.origin+'{{PREFIXO}}/danfe/'+id);",
    "para": "    if(temNf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');"
   },

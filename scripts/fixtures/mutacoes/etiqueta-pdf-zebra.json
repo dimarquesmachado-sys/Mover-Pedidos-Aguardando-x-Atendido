@@ -14,7 +14,7 @@
   {
    "nome": "z2 a etiqueta só em PDF não vai pelo PDF (o bug)",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "  if(!ehZPL(zplAtual)){\n",
+   "de": "  if(!ehZPL(zpl)){\n",
    "para": "  if(false){\n"
   },
   {
@@ -55,9 +55,9 @@
   },
   {
    "nome": "z9 finalizar com NF em A4 manda cru",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11",
-   "para": "try{ await imprimirZPL(zplAtual); }   /* 28/11"
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "try{ await imprimirEtiqueta(id, zplDe(id)); }   /* 28/11",
+   "para": "try{ await imprimirZPL(zplDe(id)); }   /* 28/11"
   },
   {
    "nome": "z10 qualquer texto passa por ZPL",

@@ -109,7 +109,7 @@
   },
   {
    "nome": "h1 o selecionar não pergunta",
-   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
    "de": "carregarEstoque(id); caixaDoCarrinho(ped);",
    "para": "carregarEstoque(id);"
   },

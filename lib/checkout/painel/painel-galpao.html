@@ -766,21 +766,28 @@ async function imprimirSimplificadoZebra(id){
 // tudo) ou der qualquer erro → cai no jeito antigo (etiqueta + DANFE separada = 2).
 // Nunca deixa o funcionário sem imprimir.
 async function imprimirEtiquetaZebra(id){
-  const temNf = !!(pedidoAtual && pedidoAtual.nf);
-  if(!ehZPL(zplAtual)){
+  /* 15/12 (K1, A014): a etiqueta e a NF são as DESTE pedido — a guardada só se for dele (senão busca a dele); e o pedido
+     precisa ser o da tela (a tela trocou no meio: não imprime) — painel-pedido-da-tela.js */
+  const ped = pedidoNaTela(id);
+  if(!ped) throw new Error('o pedido da tela mudou — abra o pedido de novo');
+  let zpl = zplDe(id);
+  if(zpl==null) zpl = await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());
+  if(!pedidoNaTela(id)) throw new Error('o pedido da tela mudou — abra o pedido de novo');
+  const temNf = !!ped.nf;
+  if(!ehZPL(zpl)){
     /* etiqueta só em PDF (Amazon; etiqueta anexada em PDF): PDF na Zebra + a DANFE 10x15 à parte. Se o PDF falhar, o erro
        SOBE (a tela avisa) e a DANFE não sai sozinha — DANFE sem etiqueta de postagem parece "impresso" e não é. */
     await imprimirPdfNaZebra(urlEtiquetaPdf(id));
     if(temNf) imprimirSimplificadoZebra(id).catch(()=>{});
     return { fundida:false, duas:temNf, pdf:true };
   }
-  const jaTem = etiquetaJaTemDanfe(pedidoAtual && pedidoAtual.marketplace, zplAtual, pedidoAtual && pedidoAtual.nf);
-  if(!temNf || jaTem){ await imprimirZPL(zplAtual); return { fundida:false, duas:false }; }
+  const jaTem = etiquetaJaTemDanfe(ped.marketplace, zpl, ped.nf);
+  if(!temNf || jaTem){ await imprimirZPL(zpl); return { fundida:false, duas:false }; }
   try{
     const resp = await fetch('{{PREFIXO}}/etiqueta-fundida/'+id);
     if(resp.ok){ await imprimirZPL(await resp.text()); return { fundida:true, duas:false }; }
   }catch(e){ /* cai no fallback abaixo */ }
-  await imprimirZPL(zplAtual);                 // jeito antigo, seguro
+  await imprimirZPL(zpl);                 // jeito antigo, seguro
   imprimirSimplificadoZebra(id).catch(()=>{}); // DANFE separada (2 etiquetas)
   return { fundida:false, duas:true };
 }
@@ -847,10 +854,7 @@ const api = (u,opt) => fetch(u,opt).then(r=>{
 // ── presença/reserva entre PCs ──
 function opAtual(){ return ((opIn && opIn.value) || localStorage.getItem('gbkp_op') || '').trim(); }
 function postJson(path, obj){ return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(obj)}); }
-let hbTimer = null;
-function iniciarHeartbeat(id){ pararHeartbeat(); hbTimer = setInterval(()=>{ postJson('{{PREFIXO}}/reservar', {id, user:opAtual()}).catch(()=>{}); }, 120000); }
-function pararHeartbeat(){ if(hbTimer){ clearInterval(hbTimer); hbTimer=null; } }
-function liberarReserva(id){ if(id) postJson('{{PREFIXO}}/liberar', {id}).catch(()=>{}); }
+/* (15/12, K1: a reserva — iniciarHeartbeat, pararHeartbeat, liberarReserva — está em painel-pedido-da-tela.js) */
 
 function _revelaRelatorio(){ const b=document.getElementById('btnRelatorio'); if(b) b.style.display = souAdmin()? '' : 'none'; const b2=document.getElementById('btnBlingAgora'); if(b2) b2.style.display = souAdmin()? '' : 'none'; const b3=document.getElementById('btnEtqMassa'); if(b3) b3.style.display = souAdmin()? '' : 'none'; const b4=document.getElementById('btnDashboard'); if(b4) b4.style.display = souAdmin()? '' : 'none';  /* 11/11: admin vê a barra de painéis (com os avisos); o ESTOQUISTA vê no máximo o Estoque e as Devoluções DA EMPRESA DELE — nada de outros painéis nem avisos. Trocar de usuário sem recarregar refaz a barra (não sobra a do admin). */
   if(souAdmin()){ if(window.navPaineisMostrar) window.navPaineisMostrar(); } else if(window.navPaineisEstoquista) window.navPaineisEstoquista();}
@@ -1753,37 +1757,7 @@ async function reimprimir(id){
 }
 
 // ── detalhe / bipagem (centro) ──
-async function selecionar(id){
-  try{
-    // trocou de pedido? solta a reserva do anterior
-    if(pedidoAtual && String(pedidoAtual.bling_id)!==String(id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat(); }
-    const ped = await api('{{PREFIXO}}/pedido/'+id);
-    if(ped.erro){ toast(ped.erro); return; }
-    // MINI-CONFERÊNCIA: já finalizado em outro PC? tira da tela e nem abre.
-    if(ped.conferido){
-      toast('✓ '+(ped.numero||id)+' já finalizado'+(ped.conferido.user?' por '+ped.conferido.user:'')+' — saiu da lista');
-      listaCache = listaCache.filter(x=>String(x.id)!==String(id));
-      pedidoAtual=null; renderLista(); return;
-    }
-    // RESERVA: marca esse operador como dono (presença entre PCs)
-    const op = opAtual();
-    let rv = await postJson('{{PREFIXO}}/reservar', {id, user:op});
-    if(rv && rv.ok===false && rv.reservado_por){
-      const mins = rv.em ? Math.max(0, Math.round((Date.now()-Date.parse(rv.em))/60000)) : 0;
-      if(!confirm('⚠️ '+rv.reservado_por+' está separando esse pedido'+(mins?' há '+mins+' min':'')+'.\n\nAssumir mesmo assim?')){ carregarLista(); return; }
-      rv = await postJson('{{PREFIXO}}/reservar', {id, user:op, forcar:true});
-    }
-    prepararPedido(ped);
-    pedidoAtual = ped;
-    zplAtual = await fetch('{{PREFIXO}}/etiqueta/'+id).then(r=>r.text());
-    estoqueSaldos = {}; estoqueCheckout = {}; estoqueCarregado = false;   // reset: estoque do pedido novo (renderiza "…" até chegar)
-    renderDetail();
-    alertaFragil(ped);   // \u26a0\ufe0f produto fr\u00e1gil
-    renderLista(); // atualiza highlight
-    iniciarHeartbeat(id);
-    carregarEstoque(id); caixaDoCarrinho(ped);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura); 🛒 a caixa do carrinho (08/12, painel-carrinho-caixa.js)
-  }catch(e){ toast('Erro: '+e.message); }
-}
+/* (15/12, K1: o selecionar está em painel-pedido-da-tela.js) */
 
 // grupos = exibição (kit vira cabeçalho + componentes; senão item simples)
 // unidades = lista PLANA do que se bipa (componentes p/ kit, o próprio item p/ leaf)
@@ -1962,7 +1936,7 @@ function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe
   } else if(!doBling && eanTalvezTrocado(code, q)){ /* (o EAN trocado no Bling depois que o pedido foi baixado: pergunta o de agora) */ } else { beep(false); const s=$('scan'); if(s){ s.classList.add('err'); setTimeout(()=>s.classList.remove('err'),300);} toast('código não confere: '+code); }
 }
 
-async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplAtual); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }
+async function imprimirAtual(){ try{ await imprimirEtiqueta(pedidoAtual.bling_id, zplDe(pedidoAtual.bling_id)); toast(modoEtiqueta()==='a4'?'📄 etiqueta aberta — imprima pelo navegador':'🖨 etiqueta enviada'); }catch(e){ toast('Falha: '+e.message); } }
 function abrirDanfe(id){ window.open('{{PREFIXO}}/danfe/'+id, '_blank'); }
 function imprimirNFAtual(){
   const id = pedidoAtual && pedidoAtual.bling_id;
@@ -2016,46 +1990,7 @@ function etiquetaJaTemDanfe(mkt, zpl, nf){
   return false;   // Amazon, Magalu, TikTok e qualquer outro → imprime a DANFE completa
 }
 
-async function finalizar(modo){
-  // 📍 BLOQUEIO: itens sem localização precisam ser cadastrados antes de imprimir
-  // (cadastro incremental — a próxima separação já vem com o local)
-  if(!WMS_LIGADO && faltaLocalizacao()){ abrirPopupLocalizacao(modo); return; }   /* (04/12: com o WMS, a posição é do Mapeamento) */
-  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12 — com o WMS, só o separado pelas listas; o pedido trocado enquanto ela respondia, não (painel-trava-separacao.js) */
-  modoFinalizando = (modo==='a4') ? 'a4' : 'simp';
-  const id = pedidoAtual.bling_id;
-  const temNf = !!pedidoAtual.nf;
-  // Madeira na ZEBRA: adesivo VOLUME i/N + etiqueta Correios 10x15 + DANFE-simp (ZPL montado no servidor)
-  if(ehPedidoMadeira(id) && modoEtiqueta()!=='a4'){
-    toast('🏷️ Imprimindo etiqueta(s) Madeira…');
-    try{ await imprimirMadeiraZebra(id); }
-    catch(e){ toast('Falha etiqueta Madeira: '+e.message); return; }
-    abrirConfirmacao();
-    return;
-  }
-  if(modoEtiqueta()==='a4' || ehPedidoMadeira(id)){
-    // Madeira (PDF) ou modo A4: UMA aba só com etiqueta(s) + NF fundidas — Madeira multi-volume vem intercalado e carimbado
-    abrirAbaImpressao(location.origin+'{{PREFIXO}}/imprimir/'+id);   /* (07/12, Codex #1173: depois da trava, o navegador pode bloquear a aba — o quadro diz) */
-    abrirConfirmacao();
-    return;
-  }
-  // Zebra
-  if(modoFinalizando==='simp'){
-    // etiqueta + DANFE → FUNDE numa etiqueta só (fallback p/ 2 se não der)
-    toast('🏷️ Imprimindo etiqueta…');
-    let res;
-    try{ res = await imprimirEtiquetaZebra(id); }
-    catch(e){ toast('Falha na etiqueta: '+e.message); return; }
-    if(res.fundida)   toast('🏷️ etiqueta + DANFE fundidas — 1 etiqueta só ✓');
-    else if(res.duas) toast('🏷️ etiqueta + DANFE (2 etiquetas)');
-    else              toast('🖨 etiqueta enviada'+(temNf?' · DANFE já vem junto':''));
-  }else{
-    // etiqueta na Zebra + NF completa em A4 no navegador
-    try{ await imprimirEtiqueta(id, zplAtual); }   /* 28/11: pelo imprimirEtiqueta — etiqueta só em PDF (Amazon) vai pelo caminho do PDF */
-    catch(e){ toast('Falha na etiqueta: '+e.message); return; }
-    if(temNf) abrirAbaImpressao(location.origin+'{{PREFIXO}}/danfe/'+id);   /* (07/12, Codex #1173: idem) */
-  }
-  abrirConfirmacao();   // abre JÁ — não espera o DANFE terminar de imprimir
-}
+/* (15/12, K1: o finalizar está em painel-pedido-da-tela.js) */
 
 // ── 📍 LOCALIZAÇÃO OBRIGATÓRIA NO CHECKOUT ──────────────────────────────
 // Se algum item do pedido está sem localização, obriga o estoquista a
@@ -2162,42 +2097,8 @@ function abrirConfirmacao(){
   md.classList.add('show');
 }
 function fecharConfirmacao(){ const md=$('modal'); md.classList.remove('show'); md.innerHTML=''; setTimeout(()=>{const s=$('scan'); if(s) s.focus();},60); }
-async function reimprimirModal(){
-  const id = pedidoAtual.bling_id;
-  if(ehPedidoMadeira(id) && modoEtiqueta()!=='a4'){   // Madeira na Zebra: reenvia o ZPL montado (adesivo+Correios+DANFE)
-    try{ await imprimirMadeiraZebra(id); }catch(e){ toast('Falha etiqueta Madeira: '+e.message); return; }
-    toast('🖨 reenviado'); return;
-  }
-  if(modoEtiqueta()==='a4' || ehPedidoMadeira(id)){ window.open(location.origin+'{{PREFIXO}}/imprimir/'+id, '_blank'); toast('🖨 reenviado'); return; }
-  if(modoFinalizando==='simp'){
-    let res;
-    try{ res = await imprimirEtiquetaZebra(id); }catch(e){ toast('Falha etiqueta: '+e.message); return; }
-    if(res.fundida)   toast('🖨 etiqueta + DANFE reenviadas (1 só) ✓');
-    else if(res.duas) toast('🖨 etiqueta + DANFE reenviadas (2)');
-    else              toast('🖨 etiqueta reenviada'+(pedidoAtual.nf?' · DANFE já vem junto':''));
-  }else{
-    try{ await imprimirEtiqueta(id, zplAtual); }catch(e){ toast('Falha etiqueta: '+e.message); return; }
-    if(pedidoAtual.nf) window.open(location.origin+'{{PREFIXO}}/danfe/'+id, '_blank');
-    toast('🖨 etiqueta reenviada');
-  }
-}
-async function confirmarFinalizar(){
-  try{
-    const r = await postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));
-    /* 15/11 (Codex #896): o servidor passou a recusar a finalização que NÃO conseguiu gravar (503 nao_gravado) — e qualquer
-       ok:false que não seja "já finalizado" é falha: avisa, NÃO fecha, NÃO solta a reserva, o pedido fica na tela pra tentar de novo */
-    if(!r || (r.ok===false && !r.ja_finalizado)){ toast('✗ '+pedidoAtual.numero+' NÃO finalizado: '+((r&&r.erro)||'o servidor não respondeu')+(r&&r.nao_gravado?' — nada foi feito, tente de novo':''), 8000); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }
-    if(r && r.ja_finalizado)      toast('⚠️ '+pedidoAtual.numero+' já tinha sido finalizado'+(r.por?' por '+r.por:'')+' — não refeito');
-    else if(r && r.sincronizado)  toast('✓ '+pedidoAtual.numero+' finalizado → VERIFICADO');
-    else if(r && r.bling_offline) toast('✓ '+pedidoAtual.numero+' finalizado · Bling offline, sincroniza ao voltar');
-    else                          toast('✓ '+pedidoAtual.numero+' finalizado');
-    pararHeartbeat();
-    fecharConfirmacao();
-    pedidoAtual=null; zplAtual=null;
-    mostrarPlaceholder();
-    carregarLista();
-  }catch(e){ toast('Falha ao finalizar: '+e.message); }
-}
+/* (15/12, K1: o reimprimirModal está em painel-pedido-da-tela.js) */
+/* (15/12, K1: o confirmarFinalizar está em painel-pedido-da-tela.js) */
 
 // ─── Histórico dos últimos finalizados (modal) ─────────────────────────────
 let histItens = [];

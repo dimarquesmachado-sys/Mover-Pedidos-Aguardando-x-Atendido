@@ -432,7 +432,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const html = PG.renderizar(marca), modelo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-galpao.html'), 'utf8');
     assert.ok(html.includes(codigo) && PG.renderizar(marca, { galpao: false }).includes(codigo), 'o trecho entra no painel (nas duas), com o prefixo da empresa');
     assert.ok(modelo.split('\n').length < 3000, 'o modelo abaixo do teto de ~3.000 linhas');
-    { const i = modelo.indexOf('async function finalizar(modo){'), f = modelo.indexOf('\n}\n', i), corpo = modelo.slice(i, f);
+    const telaP = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8');   /* (15/12, K1: o finalizar mudou pra lá) */
+    { const i = telaP.indexOf('async function finalizar(modo){'), f = telaP.indexOf('\n}\n', i), corpo = telaP.slice(i, f);
       const trava = corpo.indexOf("  if(!(await travaSeparacao(pedidoAtual))) return;");
       assert.ok(i > 0 && trava > 0 && trava < corpo.indexOf('modoFinalizando =') && trava < corpo.indexOf('await imprimir') && trava < corpo.indexOf('abrirAbaImpressao(') && corpo.split('travaSeparacao(').length === 2, 'o finalizar pergunta à trava antes de imprimir qualquer coisa'); }
     function rodar(o) {
@@ -460,7 +461,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     /* (Codex #1173) a aba da impressão aberta DEPOIS da pergunta: o finalizar não chama o window.open direto (abre pelo
        abrirAbaImpressao, nos dois lugares); o navegador que bloqueia (null) fica marcado, e o quadro "saíram certas?" diz uma vez
        — o 🖨 Reimprimir dele abre num clique novo */
-    { const i = modelo.indexOf('async function finalizar(modo){'), corpo = modelo.slice(i, modelo.indexOf('\n}\n', i));
+    { const i = telaP.indexOf('async function finalizar(modo){'), corpo = telaP.slice(i, telaP.indexOf('\n}\n', i));
       assert.deepStrictEqual([corpo.split('window.open(').length, corpo.split('abrirAbaImpressao(').length], [1, 3], 'o finalizar abre a impressão (o A4 e a NF) pelo abrirAbaImpressao');
       const R = rodar({ resp: { ok: true, pode: true } }), abertas = []; let bloqueia = false;
       R.ctx.window = { open: (u, alvo) => { abertas.push([u, alvo]); return bloqueia ? null : {}; } };
