@@ -79,6 +79,9 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
      nem da referência da aprovação */
   '/guardar', '/guardar-notas',
+  /* 15/12: a 📏 Medidas do galpão — a página e as medidas de cada prédio (a planta e os cm: vão, coluna, longarinas, folga; quem
+     mudou e quando); é a equipe quem mede e preenche. Nada de produto, preço, pedido nem cliente */
+  '/galpao-medidas', '/galpao-medidas-ler',
   /* 08/12: os 🛒 carrinhos de picking (passo 7a) — o número de cada carrinho, quantas caixas e o nome dele, pra imprimir a
      etiqueta de cada caixa; é o estoquista quem imprime. Nada de produto, preço, pedido nem cliente (cadastrar e tirar, só o
      admin: 403) */

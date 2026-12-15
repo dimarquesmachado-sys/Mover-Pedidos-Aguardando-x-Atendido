@@ -34,7 +34,7 @@ process.on('exit', (c) => { if (c === 0 && !_fim) { console.error('FALHOU: o tes
     assert.strictEqual(CE.configCheckout('nova', { registro: regNova }).galpao, true, 'a convenção é LIGADO: empresa nova entra no galpão do grupo sem declarar nada'); }
 
   /* ═══ B — a peça "desligado" ═══ */
-  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas', '/galpao-relatorios'], 'os começos de caminho do WMS (05/12: a separação pela posição; 07/12: o 🚚 A guardar; 09/12: as ⚙️ Configurações)');
+  assert.deepStrictEqual(D.TELAS, ['/enderecos', '/localizacao', '/galpao-aprovar', '/separar', '/guardar', '/galpao-configuracoes', '/galpao-tarefas', '/galpao-relatorios', '/galpao-medidas'], 'os começos de caminho do WMS (05/12: a separação pela posição; 07/12: o 🚚 A guardar; 09/12: as ⚙️ Configurações)');
   assert.deepStrictEqual(D.PAGINAS, D.TELAS.filter((t) => t !== '/galpao-tarefas').concat(['/localizacao-caixas', '/localizacao-caixa-codigo']), 'as páginas (05/12: a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código — num caminho /localizacao-…)');
   const PREF = '/amb-checkout-offline';
   const json = (res, st, obj) => { res.st = st; res.obj = obj; };

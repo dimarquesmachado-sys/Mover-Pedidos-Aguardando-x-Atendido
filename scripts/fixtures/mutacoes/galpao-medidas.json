@@ -1,0 +1,160 @@
+{
+ "origem": "📏 Medidas do galpão (15/12): o dono, \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario clica em algum no mapa … onde ele preenche as medidas q precisa … em centímetros\"; e \"As medidas da longarina nao estao corretas, deixa as alturas das longarinas pra eles preencherem d novo\"",
+ "_nota": "o ponto de partida sem as alturas, a medida que falta sem número (nunca zero), o arquivo que não lê, o tudo ou nada do OK, a conta impossível que sai pra conferir, o chão do porta-palete sem campo e a rota com sessão; (Codex #1330) a medida zero que não pode ser zero, o 2º toque no prédio aberto, a ficha parada com o OK andando e o toque em outro prédio no meio; (15/12) a tela abrindo na planta, as medidas numeradas (o mesmo número não refaz, trocar com o digitado pergunta, o OK vai pra próxima) e o sentido das ruas nas fileiras",
+ "testes": [
+  "scripts/teste-galpao-medidas.js",
+  "scripts/teste-galpao-wms-desligado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a folga da medição de 15/12 entra no ponto de partida",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (rua === 'A') return { vao: 228, montante: 8 };",
+   "para": "  if (rua === 'A') return { vao: 228, montante: 8, folga: 200 };"
+  },
+  {
+   "nome": "m2 a altura livre sem a medida vira número",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "    else if (base[n + 1] != null && perfil[n + 1] != null && base[n] != null) livre",
+   "para": "    else if (true) livre"
+  },
+  {
+   "nome": "m3 o arquivo ilegível vira sem medidas",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  try { j = JSON.parse(txt); } catch (e) { return { ok: false, erro: 'o arquivo das medidas do galpão está ilegível (' + e.message + ')' }; }",
+   "para": "  try { j = JSON.parse(txt); } catch (e) { return { ok: true, dados: vazio() }; }"
+  },
+  {
+   "nome": "m4 a medida inválida é pulada e o resto é gravado",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "    if (v === undefined) return falha(",
+   "para": "    if (v === undefined) continue; if (false) return falha("
+  },
+  {
+   "nome": "m5 a conta impossível não sai pra conferir",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "    if (livre != null && livre <= 0) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "m6 o chão do porta-palete ganha campo",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  for (let n = p.tipo === 'estante' ? 1 : 2; n <= p.niveis; n++) {",
+   "para": "  for (let n = 1; n <= p.niveis; n++) {"
+  },
+  {
+   "nome": "m7 a rota sem sessão",
+   "arquivo": "lib/checkout/rotas-galpao-medidas.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }",
+   "para": "    if (false) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }"
+  },
+  {
+   "nome": "m8 o WMS desligado não responde pelas medidas",
+   "arquivo": "lib/checkout/rotas-galpao-desligado.js",
+   "de": "'/galpao-relatorios', '/galpao-medidas'];",
+   "para": "'/galpao-relatorios'];"
+  },
+  {
+   "nome": "m9 o vão zero fica verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (zero(vao)) conferir.push(",
+   "para": "  if (false) conferir.push("
+  },
+  {
+   "nome": "m10 a longarina de altura zero fica verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  for (let n = 2; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push(",
+   "para": "  for (let n = 2; n <= p.niveis; n++) if (false) conferir.push("
+  },
+  {
+   "nome": "m11 a largura de 0 cm vira número",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "largura: vao == null || vao <= 0 ? null :",
+   "para": "largura: vao == null ? null :"
+  },
+  {
+   "nome": "m12 o 2º toque no prédio aberto refaz a ficha",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (cod === sel) { if (window.innerWidth < 1000)",
+   "para": "  if (false) { if (window.innerWidth < 1000)"
+  },
+  {
+   "nome": "m13 a ficha solta com o OK andando",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  ocupado = true; travarFicha(true); desenharFichaMsg('salvando…');",
+   "para": "  ocupado = true; desenharFichaMsg('salvando…');"
+  },
+  {
+   "nome": "m14 o toque em outro prédio troca com o OK andando",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (ocupado) return;\n  if (cod === sel)",
+   "para": "  if (cod === sel)"
+  },
+  {
+   "nome": "m15 não salvou e a ficha fica parada",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  } catch (e) { ocupado = false; travarFicha(false); desenharFichaMsg('Não salvou: '",
+   "para": "  } catch (e) { ocupado = false; desenharFichaMsg('Não salvou: '"
+  },
+  {
+   "nome": "m16 o toque no número aberto refaz a ficha",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;",
+   "para": "  const x = pontos(med[sel])[i];\n  if (!x) return;"
+  },
+  {
+   "nome": "m17 trocar de número perde o digitado sem perguntar",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;\n  if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;",
+   "para": "  const x = pontos(med[sel])[i];\n  if (!x || mesmo(x, aberto)) return;"
+  },
+  {
+   "nome": "m18 depois do OK o campo não vai pra próxima",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    aberto = prox ? { campo: prox.campo, nivel: prox.nivel || null } : null;\n    ocupado = false; desenharMapa();\n    desenharFicha(r.medida.faltam",
+   "para": "    ocupado = false; desenharMapa();\n    desenharFicha(r.medida.faltam"
+  },
+  {
+   "nome": "m19 a tela abre nas fileiras no celular",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "let modoMapa = 'planta',",
+   "para": "let modoMapa = window.innerWidth <= 600 ? 'ruas' : 'planta',"
+  },
+  {
+   "nome": "m20 as fileiras ignoram o sentido da planta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "      var s = (sentidos && sentidos[r.rua]) || {},",
+   "para": "      var s = {},"
+  },
+  {
+   "nome": "m21 o sentido lido ao contrário",
+   "arquivo": "lib/checkout/painel/relatorio-planta-galpao.js",
+   "de": "      r[rua] = { inverte: dx < 0,",
+   "para": "      r[rua] = { inverte: dx > 0,"
+  },
+  {
+   "nome": "m22 a tela não passa o sentido pras fileiras",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "M.html(ruas, sel ? [sel] : [], SENTIDOS);",
+   "para": "M.html(ruas, sel ? [sel] : []);"
+  },
+  {
+   "nome": "m23 a medida apagada não conta como faltando depois do OK",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "lista.find((y) => y.v == null && !(pulando && y.i === i))",
+   "para": "lista.find((y) => y.v == null && y.i !== i)"
+  },
+  {
+   "nome": "m24 copiar perde o digitado sem perguntar",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (digitadoSemSalvar() && !confirm(AVISO_PERDE())) return;\n  if (!confirm('Copiar ",
+   "para": "  if (!confirm('Copiar "
+  },
+  {
+   "nome": "m25 o pular volta pro mesmo campo",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "proximaFalta(lista, i, true) || lista[(i + 1) % lista.length]",
+   "para": "proximaFalta(lista, i) || lista[(i + 1) % lista.length]"
+  }
+ ]
+}
