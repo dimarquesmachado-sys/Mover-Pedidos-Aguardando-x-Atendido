@@ -57,6 +57,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
     if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
       /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
          campos do card e vem ordenada (provado em scripts/teste-ml-aguardando-disponibilidade.js). Volta pro que a empresa tinha. */
+      /* 15/12: ACRÉSCIMO de propósito nas três — os pedidos da Shopee que o sistema levou pro AGUARDANDO do Bling entram no
+         mesmo aviso (provado em scripts/teste-shopee-segura-bling.js). Volta pro que a empresa tinha. */
+      const _n1 = _p.length;
+      _p = _p.replace(/\n[ \t]*\/\* 15\/12: e os da Shopee que o sistema levou pro AGUARDANDO[^\n]*\n[^\n]*\n[ \t]*\.concat\(require\('\.\/shopee-segura-bling'\)\.paraOAviso\(CACHE_DIR\)\.filter\(x => !man\[x\.id\]\)\)/, '');
+      assert.ok(_p.length < _n1 && !/shopee-segura-bling/.test(_p), emp + ': o acréscimo da Shopee segurando (no AGUARDANDO) não está na /lista da peça como registrado');
       const _n2 = _p.length;
       _p = _p.replace(/nf_numero: man\[i\]\.nf_numero \|\| null,\n[ \t]*\/\* 29\/11: o aviso virou clicável[^\n]*\n[ \t]*cliente: man\[i\]\.cliente \|\| '', nf_emissao: man\[i\]\.nf_emissao \|\| null, marketplace: man\[i\]\.marketplace \|\| 'outro', numero_loja: man\[i\]\.numero_loja \|\| null, visto_em: man\[i\]\.visto_em \|\| null, nf_id: man\[i\]\.nf_id \|\| null \}\)\)\n[ \t]*\.sort\(\(a, b\) => Number\(a\.numero \|\| 0\) - Number\(b\.numero \|\| 0\)\),   \/\* 17\/10: o painel avisa \*\//, 'nf_numero: man[i].nf_numero || null })),   /* 17/10: o painel avisa */');
       assert.ok(_p.length < _n2 && !/29\/11: o aviso virou clicável/.test(_p), emp + ': o acréscimo dos cards do "aguardando o ML" não está na /lista da peça como registrado');

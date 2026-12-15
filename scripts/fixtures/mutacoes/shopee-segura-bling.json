@@ -1,0 +1,183 @@
+{
+ "origem": "15/12 — o dono: a Shopee segurando a etiqueta vai pro AGUARDANDO do Bling e volta pro ATENDIDO quando ela libera (\"igual no MLivre\"; \"Isso gasta cota do Bling = sim\")",
+ "_nota": "lib/checkout/shopee-segura-bling + o passo do ciclo + a /lista",
+ "testes": [
+  "scripts/teste-shopee-segura-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 leva sem conferir que está no ATENDIDO",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "if (sit !== SIT_ATENDIDO) { if (sit == null)",
+   "para": "if (false) { if (sit == null)"
+  },
+  {
+   "nome": "m2 leva pedido de outro marketplace",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "x.marketplace === 'shopee' && x.aguardando_disp",
+   "para": "x.aguardando_disp"
+  },
+  {
+   "nome": "m3 a recusa do Bling é acompanhada",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "if (w && w.ok === false && !w.ambiguo) { desfazer(); r.semResposta++;",
+   "para": "if (false) { desfazer(); r.semResposta++;"
+  },
+  {
+   "nome": "m4 o não aplicado é acompanhado",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "if (depois === SIT_ATENDIDO) { desfazer(); r.naoAplicados++;",
+   "para": "if (false) { desfazer(); r.naoAplicados++;"
+  },
+  {
+   "nome": "m5 o desfeito pelo Bling sem teto no dia",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "        if (e.desfeitos >= MAX_LEVAR_DIA) { r.parados++; continue; }   /* fica",
+   "para": "        if (e.desfeitos >= 99) { r.parados++; continue; }   /* fica"
+  },
+  {
+   "nome": "m6 devolve sem conferir que ainda está no AGUARDANDO",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (sit !== SIT_AGUARDANDO) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "m7 a Shopee segurando é devolvida",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "veredito = shopeeSegura(resp.status, txt) ? 'segura' : 'outra';",
+   "para": "veredito = 'outra';"
+  },
+  {
+   "nome": "m8 o corpo cortado do erro decide",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "try { txt = await resp.text(); leu = true; } catch (er) {}",
+   "para": "try { txt = await resp.text(); } catch (er) {} leu = true;"
+  },
+  {
+   "nome": "m9 o documento cortado decide",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "try { buf = await resp.buffer(); leu = true; } catch (er) {}",
+   "para": "try { buf = await resp.buffer(); } catch (er) {} leu = true;"
+  },
+  {
+   "nome": "m10 o freio não é zerado na volta",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (e.numero_loja) o.freio.ok('sh:' + String(e.numero_loja).trim());   /* o ciclo busca",
+   "para": "    if (false) o.freio.ok('sh:' + String(e.numero_loja).trim());   /* o ciclo busca"
+  },
+  {
+   "nome": "m11 sem o limite de 48 h",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "> MAX_HORAS * 3600000) { tocados.add(id); if (await devolver",
+   "para": "> 9999 * 3600000) { tocados.add(id); if (await devolver"
+  },
+  {
+   "nome": "m12 pergunta antes dos 12 min",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "!(Number(m[id].proxima) > t))",
+   "para": "true)"
+  },
+  {
+   "nome": "m13 a env não desliga",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "'_SHOPEE_SEGURA_BLING'] || '1') !== '0'",
+   "para": "'_SHOPEE_SEGURA_BLING'] || '1') !== 'x'"
+  },
+  {
+   "nome": "m14 a /lista não mostra os levados",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": ".concat(require('./shopee-segura-bling').paraOAviso(CACHE_DIR).filter(x => !man[x.id]))",
+   "para": ".concat([])"
+  },
+  {
+   "nome": "m15 o ciclo leva com a lista do Bling incompleta",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (listaOk && listaCompleta && process.env.SHOPEE_SYNC_KEY) { try { const _rSS",
+   "para": "if (listaOk && process.env.SHOPEE_SYNC_KEY) { try { const _rSS"
+  },
+  {
+   "nome": "m16 o aviso mostra o desfeito",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "filter(id => m[id] && m[id].estado === 'aguardando').map(id => ({",
+   "para": "filter(id => m[id]).map(id => ({"
+  },
+  {
+   "nome": "m17 apaga a pasta de quem já está no ATENDIDO",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "if (sit !== SIT_ATENDIDO) { try { fs.rmSync",
+   "para": "if (true) { try { fs.rmSync"
+  },
+  {
+   "nome": "m19 sem o id do AGUARDANDO não desliga",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "&& SIT_ATENDIDO > 0 && _sitAguardando() > 0;",
+   "para": "&& SIT_ATENDIDO > 0 && (_sitAguardando(), true);"
+  },
+  {
+   "nome": "m21 a volta não é conferida (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (depois !== SIT_ATENDIDO) { e.proxima = agora() + ESPERA_BLING_MS;",
+   "para": "    if (false) { e.proxima = agora() + ESPERA_BLING_MS;"
+  },
+  {
+   "nome": "m23 o lote não gira (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "_cursorLevar = elegiveis.length ? (ini + Math.max(1, tentados)) % elegiveis.length : 0;",
+   "para": "_cursorLevar = 0;"
+  },
+  {
+   "nome": "m24 regrava a foto velha inteira (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    try { gravarAtomico(path.join(o.cacheDir, ARQUIVO), JSON.stringify(atual));",
+   "para": "    try { gravarAtomico(path.join(o.cacheDir, ARQUIVO), JSON.stringify(m));"
+  },
+  {
+   "nome": "m25 o Bling sem resposta na volta passa na frente",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "    if (sit == null) { e.proxima = agora() + ESPERA_BLING_MS; return false; }",
+   "para": "    if (sit == null) { e.proxima = 0; return false; }"
+  },
+  {
+   "nome": "m26 move sem ter gravado o registro (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (!gravar(m, new Set([id]))) {",
+   "para": "      if (!(gravar(m, new Set([id])), true)) {"
+  },
+  {
+   "nome": "m27 a recusa deixa o registro de pé",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (w && w.ok === false && !w.ambiguo) { desfazer(); r.semResposta++;",
+   "para": "      if (w && w.ok === false && !w.ambiguo) { r.semResposta++;"
+  },
+  {
+   "nome": "m18 a pasta do levado é apagada",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      delete man[id];\n      console.log(`[${LOG}] pedido ${x.numero || id} (Shopee ${x.numero_loja || '?'}) → AGUARDANDO",
+   "para": "      delete man[id]; fs.rmSync(path.join(o.cacheDir, String(id)), { recursive: true, force: true });\n      console.log(`[${LOG}] pedido ${x.numero || id} (Shopee ${x.numero_loja || '?'}) → AGUARDANDO"
+  },
+  {
+   "nome": "m22 o parado ocupa o lote (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (e && e.estado !== 'aguardando' && e.desfeitos_dia === hoje() && e.desfeitos >= MAX_LEVAR_DIA) { r.parados++; continue; }\n      elegiveis.push(id);",
+   "para": "      elegiveis.push(id);"
+  },
+  {
+   "nome": "m28 o não confirmado fica no manifesto (a reconciliação apaga a pasta)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      r.levados++;\n      delete man[id];",
+   "para": "      r.levados++;\n      if (depois === SIT_AGUARDANDO) delete man[id];"
+  },
+  {
+   "nome": "m29 desfeito sem conferir a situação de agora (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "      if (sit !== SIT_ATENDIDO) { if (sit == null) r.semResposta++; continue; }\n      const e = m[id];",
+   "para": "      const e = m[id];\n      if (e && e.estado === 'aguardando') { e.estado = 'desfeito'; tocados.add(id); }\n      if (sit !== SIT_ATENDIDO) { if (sit == null) r.semResposta++; continue; }"
+  },
+  {
+   "nome": "m30 o devolvido é levado de novo no mesmo ciclo (Codex #1323)",
+   "arquivo": "lib/checkout/shopee-segura-bling.js",
+   "de": "await levar(man, atendidos, exigir, p.resolvidos);",
+   "para": "await levar(man, atendidos, exigir);"
+  }
+ ]
+}
