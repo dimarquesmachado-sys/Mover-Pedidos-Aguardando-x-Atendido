@@ -326,6 +326,56 @@ function montar(o) {
     assert.ok(compF.j.ok && /Comprovante/.test(compF.j.html), 'o comprovante pelo funcionário');
     assert.ok(!(await chamar('POST', '/ponto/folgas/comprovante', { token: tokenDe(3), id: sid })).j.ok, 'quem não está na troca não vê o comprovante');
   }
+  /* ═══ Codex #1332 ═══ */
+  {
+    /* duas aprovações manuais do mesmo par, ao mesmo tempo: só uma vale (a 2ª desfaria a 1ª) */
+    const M = montar();
+    await M.tr.salvarConfig({ aprovacao_manual: true });
+    const s1 = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M.tr.responder('Lucas', s1.solicitacao.id, true);
+    const s2 = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M.tr.responder('Lucas', s2.solicitacao.id, true);
+    assert.ok(s1.solicitacao.id !== s2.solicitacao.id, 'duas solicitações esperando a administração');
+    const [x1, x2] = await Promise.all([M.tr.adminDecidir(s1.solicitacao.id, 'aprovar'), M.tr.adminDecidir(s2.solicitacao.id, 'aprovar')]);
+    assert.deepStrictEqual([[x1.ok, x2.ok].filter(Boolean).length, M.tr.efetivadas().length, M.tipo('Adriano', '2027-01-07')], [1, 1, 'folga'], 'Codex #1332: duas aprovações juntas — só uma efetiva e a troca fica feita');
+    /* a reversão pedida pelo Lucas: o Adriano vê que volta a TRABALHAR em 07/01 e a folgar em 09/01 */
+    const efe = (await M.tr.lista({ status: 'efetivada' }))[0];
+    /* a outra, que esperava a administração com as mesmas datas, fica encerrada (não fica pendurada pra ser aprovada depois) */
+    const outra = (await M.tr.lista({})).find((x) => x.tipo === 'troca' && x.id !== efe.id);
+    assert.strictEqual(outra.status, 'encerrada', 'Codex #1332: a concorrente que esperava a administração é encerrada');
+    /* a escala muda (o admin) ENQUANTO a aprovação valida: a aprovação confere a escala de agora, dentro da fila, e não efetiva */
+    {
+      const M3 = montar();
+      await M3.tr.salvarConfig({ aprovacao_manual: true });
+      const s3 = await M3.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M3.tr.responder('Lucas', s3.solicitacao.id, true);
+      const reg0 = M3.R; let mexeu = false;
+      reg0.batidas = { filter: () => { if (!mexeu) { mexeu = true; const c = JSON.parse(JSON.stringify(M3.esc.config().cfg)); c.excecoes['2027-01-09'] = [{ quem: 'Adriano', tipo: 'folga' }, { quem: 'Lucas', tipo: 'trabalho' }]; c.excecoes['2027-01-07'] = [{ quem: 'Adriano', tipo: 'folga' }, { quem: 'Lucas', tipo: 'trabalho' }]; assert.ok(M3.esc.salvar(c, 'admin').ok); } return []; } };
+      const ap = await M3.tr.adminDecidir(s3.solicitacao.id, 'aprovar');
+      assert.ok(!ap.ok && /escala mudou/.test(ap.erro) && !M3.tr.efetivadas().length, 'Codex #1332: a escala mudou durante a aprovação — não efetiva ' + JSON.stringify(ap));
+    }
+    await M.tr.salvarConfig({ aprovacao_manual: false });
+    const rv = await M.tr.pedirReversao('Lucas', efe.id);
+    const vA = (await M.tr.lista({ nome: 'Adriano', quem: 'Adriano' })).find((x) => x.id === rv.solicitacao.id);
+    assert.deepStrictEqual([vA.minha_trabalho, vA.minha_folga], ['2027-01-07', '2027-01-09'], 'Codex #1332: a prévia da reversão é a do papel de quem olha');
+    const vL = (await M.tr.lista({ nome: 'Lucas', quem: 'Lucas' })).find((x) => x.id === efe.id);
+    assert.deepStrictEqual([vL.minha_trabalho, vL.minha_folga], ['2027-01-07', '2027-01-09'], 'o Lucas (convidado da troca): trabalha em 07/01 e folga em 09/01');
+    /* o filtro do período pelas duas datas (a troca que atravessa o mês aparece nos dois meses) */
+    const MM = montar({ agora: SP('2026-12-15', '10:00') });
+    const q31 = ['Adriano', 'Lucas', 'Ygor'].find((x) => MM.tipo(x, '2027-03-31') === 'folga'), q01 = ['Adriano', 'Lucas', 'Ygor'].find((x) => MM.tipo(x, '2027-04-01') === 'folga');
+    const sm = await MM.tr.solicitar(q31, '2027-04-01', q01);
+    assert.ok((await MM.tr.lista({ inicio: '2027-03-01', fim: '2027-03-31' })).some((x) => x.id === sm.solicitacao.id), 'Codex #1332: aparece em março');
+    assert.ok((await MM.tr.lista({ inicio: '2027-04-01', fim: '2027-04-30' })).some((x) => x.id === sm.solicitacao.id), '…e em abril');
+    assert.ok(!(await MM.tr.lista({ inicio: '2027-05-01', fim: '2027-05-31' })).length, '…e não em maio');
+  }
+  {
+    /* o arquivo das trocas ilegível NÃO desfaz as trocas: vale o último retrato bom; sem nenhum, a escala não é calculada (erro) */
+    const M = montar();
+    const s1 = await M.tr.solicitar('Adriano', '2027-01-07', 'Lucas'); await M.tr.responder('Lucas', s1.solicitacao.id, true);
+    assert.strictEqual(M.tipo('Adriano', '2027-01-07'), 'folga');
+    fs.writeFileSync(path.join(M.dir, 'trocas.json'), '{ quebrado');
+    assert.strictEqual(M.tipo('Adriano', '2027-01-07'), 'folga', 'Codex #1332: arquivo ilegível — a troca segue (o último retrato bom)');
+    const esc2 = E.criar({ arquivo: path.join(M.dir, 'escala.json') });
+    const tr2 = PT.criar({ arquivo: path.join(M.dir, 'trocas.json'), escala: esc2 }); esc2.usarTrocas(() => tr2.efetivadas());
+    assert.throws(() => esc2.programa('Adriano', '2027-01-07'), /não pôde ser lido/, 'sem retrato bom (o processo acabou de subir): erro, nunca "sem troca"');
+  }
   /* 37 — a continuidade de dez/jan/fev: sem troca, a escala vigente é a original (o teste da 5x2 confere o rodízio dia a dia) */
   {
     const M = montar();

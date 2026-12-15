@@ -163,7 +163,7 @@ function criar(o) {
     const base = programaBase(nome, data, cfgOpc);
     if (!base) return base;
     let ts = [];
-    try { ts = (fonteTrocas() || []).filter((t) => t && Array.isArray(t.datas) && t.datas.includes(data)); } catch (e) { ts = []; }
+    ts = (fonteTrocas() || []).filter((t) => t && Array.isArray(t.datas) && t.datas.includes(data));   /* (Codex #1332: sem engolir erro — a troca que não se lê não vira "sem troca") */
     if (!ts.length) return base;
     const c = cfgOpc || config().cfg;
     const nomeDe = {}; for (const n of c.funcionarios) nomeDe[chaveNome(n)] = n;

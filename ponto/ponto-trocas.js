@@ -105,10 +105,21 @@ function criar(o) {
   function nomeNaEscala(nome) { const k = E.chaveNome(nome); return (cfgEscala().funcionarios || []).find((n) => E.chaveNome(n) === k) || null; }
   const mesmo = (a, b) => E.chaveNome(a) === E.chaveNome(b);
 
-  /* só as efetivadas — o que a escala aplica (ponto-escala-5x2.js › usarTrocas) */
+  /* só as efetivadas — o que a escala aplica (ponto-escala-5x2.js › usarTrocas).
+     Codex #1332: o arquivo que não se lê NÃO vira "nenhuma troca" (a escala voltaria à original em silêncio e a apuração mudaria
+     faltas e extras): vale o último retrato bom lido; sem nenhum, ERRO — melhor a tela dizer que não calculou do que um número
+     errado (o dono: "número errado é pior que número ausente") */
+  let _ultimoBom = null;
   function efetivadas() {
-    let d; try { d = ler(); } catch (e) { console.error('[ponto-trocas] não li o arquivo das trocas:', e.message); return []; }
-    return d.solicitacoes.filter((s) => s.tipo === 'troca' && s.status === 'efetivada' && s.troca).map((s) => Object.assign({ id: s.id }, s.troca));
+    let d;
+    try { d = ler(); }
+    catch (e) {
+      console.error('[ponto-trocas] não li o arquivo das trocas (' + e.message + ')' + (_ultimoBom ? ' — vale o último retrato bom' : ' — sem retrato bom: a escala não é calculada'));
+      if (_ultimoBom) return _ultimoBom;
+      throw new Error('o arquivo das trocas de folga não pôde ser lido (' + e.message + ') — a escala não foi calculada');
+    }
+    _ultimoBom = d.solicitacoes.filter((s) => s.tipo === 'troca' && s.status === 'efetivada' && s.troca).map((s) => Object.assign({ id: s.id }, s.troca));
+    return _ultimoBom;
   }
 
   const ehTrabalhoNormal = (p) => p && p.tipo === 'trabalho';
@@ -284,12 +295,7 @@ function criar(o) {
       if (!v.ok) { s.status = 'bloqueada'; s.bloqueio = v.motivos; evento(s, 'bloqueada', 'sistema', { motivos: v.motivos, por_aceite_de: quem }); gravar(d); return { ok: false, bloqueada: true, erro: 'A troca não pôde ser feita: ' + v.motivos.join(' '), motivos: v.motivos }; }
       if (s.tipo === 'reversao') return efetivarReversao(d, s, quem);
       /* depois da validação, outra troca pode ter sido efetivada na fila: a escala de agora tem que ser a mesma da validação */
-      const agoraSnap = snapshot([s.solicitante, quem], [s.data_folga, s.data_trabalho]);
-      const esperado = { [s.solicitante]: { [s.data_folga]: 'trabalho', [s.data_trabalho]: 'folga' }, [quem]: { [s.data_folga]: 'folga', [s.data_trabalho]: 'trabalho' } };
-      for (const n of Object.keys(esperado)) for (const dt of Object.keys(esperado[n])) if (!agoraSnap[n][dt] || agoraSnap[n][dt].tipo !== esperado[n][dt]) {
-        s.status = 'bloqueada'; s.bloqueio = ['A escala mudou enquanto a troca era confirmada — confira as datas e peça de novo.']; evento(s, 'bloqueada', 'sistema', { motivos: s.bloqueio }); gravar(d);
-        return { ok: false, bloqueada: true, erro: s.bloqueio[0] };
-      }
+      if (!escalaAindaServe(s, quem)) return bloquearPorMudanca(d, s);
       const cfg = config();
       s.aceito_por = quem; s.aceito_em = new Date(agora()).toISOString();
       s.validacao = { ok: true, em: s.aceito_em, versao_regras: VERSAO_REGRAS };
@@ -304,6 +310,19 @@ function criar(o) {
     });
   }
 
+  /* a escala de AGORA (dentro da fila) ainda é a que a troca pressupõe: S trabalha em D e folga em F; C o contrário. Conferido no
+     aceite E na aprovação do admin (Codex #1332: duas aprovações seguidas do mesmo par — a 2ª desfazia a 1ª) */
+  function escalaAindaServe(s, quem) {
+    const agoraSnap = snapshot([s.solicitante, quem], [s.data_folga, s.data_trabalho]);
+    const esperado = { [s.solicitante]: { [s.data_folga]: 'trabalho', [s.data_trabalho]: 'folga' }, [quem]: { [s.data_folga]: 'folga', [s.data_trabalho]: 'trabalho' } };
+    for (const n of Object.keys(esperado)) for (const dt of Object.keys(esperado[n])) if (!agoraSnap[n][dt] || agoraSnap[n][dt].tipo !== esperado[n][dt]) return false;
+    return true;
+  }
+  function bloquearPorMudanca(d, s) {
+    s.status = 'bloqueada'; s.bloqueio = ['A escala mudou enquanto a troca era confirmada — confira as datas e peça de novo.']; evento(s, 'bloqueada', 'sistema', { motivos: s.bloqueio }); gravar(d);
+    return { ok: false, bloqueada: true, erro: s.bloqueio[0] };
+  }
+
   /* a efetivação: as quatro mudanças (S e C nas duas datas) são UM registro gravado de uma vez — ou tudo, ou nada */
   function efetivar(d, s, quem, autorizacao) {
     const antes = snapshot([s.solicitante, quem], [s.data_folga, s.data_trabalho]);
@@ -313,7 +332,7 @@ function criar(o) {
     evento(s, 'efetivada', 'sistema', { autorizacao });
     /* as outras pendentes que dependiam dessas datas pra essas pessoas ficam incompatíveis: encerradas, com o motivo */
     for (const o of d.solicitacoes) {
-      if (o === s || o.status !== 'pendente') continue;
+      if (o === s || !['pendente', 'pendente_admin'].includes(o.status) || o.tipo === 'ausencia') continue;   /* (Codex #1332: e as que esperam a administração) */
       const pessoas = [o.solicitante].concat(o.convidados || []);
       const datas = [o.data_folga, o.data_trabalho].filter(Boolean);
       if (pessoas.some((p) => mesmo(p, s.solicitante) || mesmo(p, quem)) && datas.some((dt) => s.troca.datas.includes(dt))) {
@@ -349,7 +368,7 @@ function criar(o) {
       if (!mesmo(t.troca.a, quem) && !mesmo(t.troca.b, quem)) return { ok: false, erro: 'Esta troca não é sua.' };
       const outro = mesmo(t.troca.a, quem) ? t.troca.b : t.troca.a;
       if (d.solicitacoes.some((x) => x.tipo === 'reversao' && x.ref === id && x.status === 'pendente')) return { ok: false, erro: 'A reversão desta troca já foi pedida.' };
-      const r = { id: novoId(), tipo: 'reversao', ref: id, solicitante: quem, convidados: [outro], data_folga: t.troca.datas[0], data_trabalho: t.troca.datas[1],
+      const r = { id: novoId(), tipo: 'reversao', ref: id, troca_ref: { a: t.troca.a, b: t.troca.b }, solicitante: quem, convidados: [outro], data_folga: t.troca.datas[0], data_trabalho: t.troca.datas[1],
         status: 'pendente', criada_em: new Date(agora()).toISOString(), prazo: prazoDe(t.troca.datas), versao_regras: VERSAO_REGRAS };
       evento(r, 'reversao_solicitada', quem); d.solicitacoes.push(r); gravar(d);
       return { ok: true, solicitacao: visao(r, quem) };
@@ -406,6 +425,7 @@ function criar(o) {
       if (acao === 'aprovar') {
         if (s.status !== 'pendente_admin' || s.tipo !== 'troca') return { ok: false, erro: 'Só troca aguardando a administração pode ser aprovada aqui.' };
         if (!v || !v.ok) { evento(s, 'aprovacao_recusada_validacao', quemAdmin || 'admin', { motivos: v ? v.motivos : [] }); gravar(d); return { ok: false, erro: 'Não passou na validação agora: ' + (v ? v.motivos.join(' ') : '') }; }
+        if (!escalaAindaServe(s, s.aceito_por)) return bloquearPorMudanca(d, s);   /* Codex #1332: a escala de agora, dentro da fila */
         evento(s, 'aprovada_admin', quemAdmin || 'admin', { nota: nota || null });
         return efetivar(d, s, s.aceito_por, 'manual (administração)' + (nota ? ': ' + String(nota).slice(0, 200) : ''));
       }
@@ -458,6 +478,15 @@ function criar(o) {
       out.posso_reverter = s.tipo === 'troca' && s.status === 'efetivada' && s.troca && [s.troca.a, s.troca.b].some((n) => E.chaveNome(n) === eu) && agora() < Date.parse(s.prazo || 0);
     }
     if (s.tipo === 'troca' && (s.data_folga && s.data_trabalho)) out.resumo = { folga_nova_do_solicitante: dia(s.data_folga), trabalha_o_solicitante: dia(s.data_trabalho) };
+    /* Codex #1332: o que a solicitação faz com a escala DE QUEM OLHA — a data em que passa a trabalhar e a em que passa a folgar.
+       Troca: o solicitante folga em data_folga e trabalha em data_trabalho; o convidado, o contrário. Reversão: devolve a de antes —
+       o `a` da troca original volta a trabalhar em data_folga (datas[0]) e a folgar em data_trabalho; o `b`, o contrário */
+    if (eu && s.data_folga && s.data_trabalho && (s.tipo === 'troca' || s.tipo === 'reversao')) {
+      let trabalhaEm;
+      if (s.tipo === 'troca') trabalhaEm = out.sou_solicitante ? s.data_trabalho : s.data_folga;
+      else { const ref = s.troca_ref || {}; trabalhaEm = E.chaveNome(ref.a) === eu ? s.data_folga : s.data_trabalho; }
+      out.minha_trabalho = trabalhaEm; out.minha_folga = trabalhaEm === s.data_folga ? s.data_trabalho : s.data_folga;
+    }
     return out;
   }
 
@@ -469,8 +498,8 @@ function criar(o) {
       const f = filtro || {};
       if (f.nome) { const k = E.chaveNome(f.nome); l = l.filter((s) => E.chaveNome(s.solicitante) === k || (s.convidados || []).some((c) => E.chaveNome(c) === k) || (s.recusas || []).some((c) => E.chaveNome(c) === k) || (s.aceito_por && E.chaveNome(s.aceito_por) === k)); }
       if (f.status) l = l.filter((s) => s.status === f.status);
-      if (f.inicio) l = l.filter((s) => (s.data_trabalho || s.data_folga) >= f.inicio || s.data_folga >= f.inicio);
-      if (f.fim) l = l.filter((s) => s.data_folga <= f.fim);
+      /* (Codex #1332: o período vale pras DUAS datas da troca — a que atravessa o mês aparece nos dois) */
+      if (f.inicio || f.fim) l = l.filter((s) => [s.data_folga, s.data_trabalho].filter(Boolean).some((dt) => (!f.inicio || dt >= f.inicio) && (!f.fim || dt <= f.fim)));
       l.sort((a, b) => String(b.criada_em).localeCompare(String(a.criada_em)));
       return l.map((s) => visao(s, f.quem || null));
     });

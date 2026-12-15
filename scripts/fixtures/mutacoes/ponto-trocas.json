@@ -106,6 +106,36 @@
    "arquivo": "ponto/ponto-trocas.js",
    "de": "      d.solicitacoes.push(s); gravar(d);\n      return { ok: true, solicitacao: visao(s, S) };",
    "para": "      s.status = 'efetivada'; s.troca = { a: S, b: alvo[0].nome, datas: [D, F], efetivada_em: s.criada_em }; d.solicitacoes.push(s); gravar(d);\n      return { ok: true, solicitacao: visao(s, S) };"
+  },
+  {
+   "nome": "t18 — a aprovação do admin não confere a escala de agora (Codex #1332)",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "        if (!escalaAindaServe(s, s.aceito_por)) return bloquearPorMudanca(d, s);",
+   "para": "        void 0;"
+  },
+  {
+   "nome": "t19 — as que esperam a administração não são encerradas",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "if (o === s || !['pendente', 'pendente_admin'].includes(o.status) || o.tipo === 'ausencia') continue;",
+   "para": "if (o === s || o.status !== 'pendente') continue;"
+  },
+  {
+   "nome": "t20 — arquivo ilegível vira 'nenhuma troca'",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "      if (_ultimoBom) return _ultimoBom;\n      throw new Error(",
+   "para": "      return [];\n      throw new Error("
+  },
+  {
+   "nome": "t21 — o período só pela data da folga",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "[s.data_folga, s.data_trabalho].filter(Boolean).some((dt) => (!f.inicio || dt >= f.inicio) && (!f.fim || dt <= f.fim))",
+   "para": "[s.data_folga].some((dt) => (!f.inicio || dt >= f.inicio) && (!f.fim || dt <= f.fim))"
+  },
+  {
+   "nome": "t22 — a reversão mostra as datas do convidado errado",
+   "arquivo": "ponto/ponto-trocas.js",
+   "de": "else { const ref = s.troca_ref || {}; trabalhaEm = E.chaveNome(ref.a) === eu ? s.data_folga : s.data_trabalho; }",
+   "para": "else { trabalhaEm = s.data_trabalho; }"
   }
  ]
 }

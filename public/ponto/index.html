@@ -425,7 +425,7 @@ function desenharFolgas(){
   $('fRecebidas').innerHTML = j.solicitacoes.filter(s=>s.posso_aceitar).map(s=>
     '<div class="card" style="border-color:rgba(246,183,60,.5)"><b style="color:var(--warn)">SOLICITAÇÃO DE '+(s.tipo==='reversao'?'REVERSÃO DE TROCA':'TROCA DE FOLGA')+'</b>'+
     '<div style="margin:8px 0;line-height:1.55;font-size:14px">'+fEsc(s.solicitante)+(s.tipo==='reversao'?' quer voltar à escala de antes da troca.':' gostaria de trocar uma folga com você.')+'<br>Caso aceite, sua escala ficará assim:<br>'+
-    '<b>'+fDia(s.tipo==='reversao'?s.data_trabalho:s.data_folga)+':</b> você trabalhará das '+fEsc(horario(s))+'.<br><b>'+fDia(s.tipo==='reversao'?s.data_folga:s.data_trabalho)+':</b> você estará de folga.<br>Sua carga horária semanal permanecerá inalterada.'+(s.obs?'<br><span style="color:var(--mut)">Obs.: '+fEsc(s.obs)+'</span>':'')+'</div>'+
+    '<b>'+fDia(s.minha_trabalho)+':</b> você trabalhará das '+fEsc(horario(s))+'.<br><b>'+fDia(s.minha_folga)+':</b> você estará de folga.<br>Sua carga horária semanal permanecerá inalterada.'+(s.obs?'<br><span style="color:var(--mut)">Obs.: '+fEsc(s.obs)+'</span>':'')+'</div>'+
     '<div class="fsol acoes" style="border:0;padding:0;background:none"><div class="acoes" style="margin:0"><button class="btn" onclick="confirmarAceite(\''+s.id+'\')">ACEITAR TROCA</button><button class="btn ghost" onclick="recusarTroca(\''+s.id+'\')">RECUSAR TROCA</button><button class="btn ghost" onclick="verMinhaEscala()">VISUALIZAR MINHA ESCALA</button></div></div></div>').join('');
   let semana='', h='';
   for(const d of j.dias){
@@ -450,7 +450,8 @@ function desenharFolgas(){
       '<button class="btn ghost" onclick="comprovanteTroca(\''+s.id+'\')">Comprovante</button></div></div>';
   }).join('') : '<p class="dica">Nenhuma solicitação ainda.</p>';
 }
-function horario(s){ const d = fDados && fDados.dias.find(x=>x.data===(s.tipo==='reversao'?s.data_trabalho:s.data_folga)); const p = d && d.previsto; return p ? (p.entrada+' às '+p.saida).replace(/:00/g,'h') : '08h às 18h'; }
+/* (Codex #1332: as datas DE QUEM OLHA vêm do servidor — minha_trabalho / minha_folga — na troca e na reversão) */
+function horario(s){ const d = fDados && fDados.dias.find(x=>x.data===s.minha_trabalho); const p = d && d.previsto; return p && p.entrada ? (p.entrada+' às '+p.saida).replace(/:00/g,'h') : '08h às 18h'; }
 function verMinhaEscala(){ fecharTroca(); window.scrollTo(0, $('fDias').getBoundingClientRect().top + window.scrollY - 80); }
 function fecharTroca(){ $('modalTroca').classList.add('hide'); }
 function abrirTroca(data){
@@ -508,7 +509,7 @@ async function pedirAusencia(data){
 }
 function confirmarAceite(id){
   const s = fDados.solicitacoes.find(x=>x.id===id); if(!s) return;
-  const trab = s.tipo==='reversao'?s.data_trabalho:s.data_folga, folga = s.tipo==='reversao'?s.data_folga:s.data_trabalho;
+  const trab = s.minha_trabalho, folga = s.minha_folga;
   $('mtTit').textContent='Confirmar a troca';
   $('mtCorpo').innerHTML='<div class="fsol">Ao confirmar, a sua escala muda assim:<br><b>'+fDia(trab)+'</b>: você <b>trabalha</b> ('+fEsc(horario(s))+').<br><b>'+fDia(folga)+'</b>: você <b>folga</b>.<br>A de '+fEsc(s.solicitante)+' muda ao contrário. Sua carga semanal não muda.</div>'+
     '<button class="btn" id="mtAceitar" onclick="aceitarTroca(\''+id+'\')">ACEITAR TROCA</button><button class="btn ghost" style="margin-top:10px" onclick="fecharTroca()">VOLTAR</button>';
