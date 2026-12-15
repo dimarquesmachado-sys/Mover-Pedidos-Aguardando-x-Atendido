@@ -114,6 +114,29 @@ process.on('exit', (c) => { if (!terminou && c === 0) { console.error('FALHOU: o
     T.esperas.etq2(); await b;
     assert.deepStrictEqual([T.ctx.pedidoAtual, intervalos, T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '22')], [null, 1, true], 'Codex #1331: voltou pra lista — B não abre, não renova, e solta a reserva');
   }
+  /* Codex #1331: com A na tela, a abertura de B FALHA (a etiqueta) — A continua na tela, reservado e renovando */
+  {
+    const T = montar({});
+    let limpou = 0; T.ctx.clearInterval = () => { limpou++; };
+    await T.ctx.selecionar('11'); const limpou0 = limpou;
+    const f0 = T.ctx.fetch; T.ctx.fetch = async (u) => { if (/\/22$/.test(u)) throw new Error('rede caiu'); return f0(u); };
+    await T.ctx.selecionar('22');
+    assert.deepStrictEqual([T.ctx.pedidoAtual.bling_id, T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), limpou - limpou0],
+      ['11', false, 0], 'Codex #1331: a abertura de B que falhou não tira a reserva (nem a renovação) de A, que segue na tela');
+    assert.ok(T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '22'), '…e a reserva que B fez é solta');
+    /* e quando B abre de verdade, aí sim A solta */
+    T.ctx.fetch = f0; await T.ctx.selecionar('22');
+    assert.ok(T.ctx.pedidoAtual.bling_id === '22' && T.ev.posts.some(([u, bb]) => u === PREF + '/liberar' && bb.id === '11'), 'B substituiu A: agora A solta');
+  }
+  /* Codex #1331: o quadro "saiu certo?" de A aberto, uma reabertura de A carregando, e o estoquista finaliza: A não volta pra tela */
+  {
+    const T = montar({ esperarEtq: ['etq2'] });
+    await T.ctx.selecionar('11'); await T.ctx.finalizar('simp');
+    const re = T.ctx.selecionar('11'); await folga(); await folga();
+    await T.ctx.confirmarFinalizar();
+    T.esperas.etq2(); await re;
+    assert.strictEqual(T.ctx.pedidoAtual, null, 'Codex #1331: o pedido finalizado não volta pela reabertura que carregava');
+  }
   /* a abertura que demora no pedido (antes da reserva) também é descartada, sem reservar nada */
   {
     const T = montar({ esperaPedido: { 11: true } });

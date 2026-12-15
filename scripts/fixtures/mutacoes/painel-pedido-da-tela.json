@@ -107,6 +107,18 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "  cancelarAberturas();   /* (Codex #1331: o pedido que ainda abria",
    "para": "  void 0;   /* (Codex #1331: o pedido que ainda abria"
+  },
+  {
+   "nome": "k18 — o pedido da tela solta a reserva antes de o novo abrir (Codex #1331)",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    const ped = await api('{{PREFIXO}}/pedido/'+id);",
+   "para": "    if(pedidoAtual && String(pedidoAtual.bling_id)!==String(id)){ liberarReserva(pedidoAtual.bling_id); pararHeartbeat(); }\n    const ped = await api('{{PREFIXO}}/pedido/'+id);"
+  },
+  {
+   "nome": "k19 — a finalização não cancela a reabertura do mesmo pedido",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "    if(_abrindo===String(ped.bling_id)) cancelarAberturas();",
+   "para": "    void 0;"
   }
  ]
 }
