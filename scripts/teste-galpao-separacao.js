@@ -401,7 +401,9 @@ assert.deepStrictEqual(e.confirmarSeparacao(['sep-aaaa-0001']), { ok: true, conf
     est3.confirmarSeparacao = () => ({ ok: false, erro: 'não consegui gravar a contagem do galpão' });
     try { assert.deepStrictEqual([posicao(LE.id).pegou, s3.ver({ id: LE.id }).lista.estado], [1, 'concluida']); } finally { est3.confirmarSeparacao = confirmar; }
     assert.deepStrictEqual(Object.keys(estoqueCru().separando || {}), ['bip-cdx3-0007'], 'a confirmação não gravou: a contagem ainda guarda');
-    ok(s3.criarLista({ pedidos: [ped(809, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: t + 40 * 86400000 }));
+    /* 15/12: o `ver` acima fecha a lista com o relógio REAL (sem `agora`, como na produção) — 40 dias depois de T0 (05/12) deixava
+       de passar dos 30 dias de guarda a partir de 15/12 13h UTC, e o teste quebrou sozinho. A poda conta de depois de agora. */
+    ok(s3.criarLista({ pedidos: [ped(809, [{ sku: 'P12', qtd: 1 }])], quem: 'ana', agora: Math.max(t, Date.now()) + 40 * 86400000 }));
     assert.deepStrictEqual([s3.ver({ id: LE.id }).st, estoqueCru().separando], [404, undefined], 'a lista saiu: a contagem esqueceu');
     /* (4ª) o mesmo pedido duas vezes na chamada: recusa, nada criado */
     contar('K-09-01-01', 'P15', 9);
