@@ -214,6 +214,42 @@
    "arquivo": "girassol/fluxos.js",
    "de": "SITUACAO_ATENDIDO);\n      if (!r.ok) { console.warn(`[F1]",
    "para": "SITUACAO_ATENDIDO);\n      if (false) { console.warn(`[F1]"
+  },
+  {
+   "nome": "lib cF1 — a rodada superada move depois da releitura (Codex #1336)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "    if (!_trava.vigente('F1')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */",
+   "para": ""
+  },
+  {
+   "nome": "lib cF2 — a rodada superada move depois da releitura (Codex #1336)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "    if (!_trava.vigente('F2')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */",
+   "para": ""
+  },
+  {
+   "nome": "lib p — a marca do move no F2 fica pra sempre (Codex #1336)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  for (const [k, v] of _atendidosPorNos) if (Date.now() - v.em > 2 * 86400000) _atendidosPorNos.delete(k);",
+   "para": ""
+  },
+  {
+   "nome": "gir cF1 — a rodada superada move depois da releitura (Codex #1336)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "    if (!_trava.vigente('F1')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */",
+   "para": ""
+  },
+  {
+   "nome": "gir cF2 — a rodada superada move depois da releitura (Codex #1336)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "    if (!_trava.vigente('F2')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */",
+   "para": ""
+  },
+  {
+   "nome": "gir p — a marca do move no F2 fica pra sempre (Codex #1336)",
+   "arquivo": "girassol/fluxos.js",
+   "de": "  for (const [k, v] of _atendidosPorNos) if (Date.now() - v.em > 2 * 86400000) _atendidosPorNos.delete(k);",
+   "para": ""
   }
  ]
 }

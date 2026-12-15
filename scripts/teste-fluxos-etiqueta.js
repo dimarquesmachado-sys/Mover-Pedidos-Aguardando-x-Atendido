@@ -168,6 +168,28 @@ process.on('beforeExit', () => { if (!_fim) { falar(); console.error('FALHOU: o 
     { const m = montar(); await F2(m); await F2(m);
       assert.strictEqual(cen.patches.length, 1, onde + ': insistiu num pedido que mudou de situação depois do PATCH'); }
 
+    /* Codex #1336 — a releitura antes do PATCH demora além da trava (30 min): a rodada superada NÃO move; só a nova */
+    for (const [fl, sit, ml, rodar] of [['F1', ATENDIDO, { status: 'pending', substatus: 'buffered' }, F1], ['F2', AGUARDANDO, { status: 'ready_to_ship', substatus: 'ready_to_print' }, F2]]) {
+      const realNow = Date.now; let desloc = 0; Date.now = () => realNow() + desloc;
+      try {
+        let m, nova = null;
+        novoCenario({ pedidos: { 1: ped(1, sit) }, ml, aplica: false,
+          detalhe: (id, k) => { if (k === 2) { desloc += 31 * 60000; nova = rodar(m); } } });
+        m = montar(); await rodar(m); await nova;
+        assert.ok(nova, onde + ': o cenário não abriu a rodada nova');
+        assert.strictEqual(cen.patches.length, 1, onde + ': ' + fl + ' — a rodada superada moveu depois da releitura (' + cen.patches.length + ' PATCH)');
+      } finally { Date.now = realNow; }
+    }
+    /* Codex #1336 — a hora do nosso move no F2 não fica na memória pra sempre (vale 2 dias) */
+    { const realNow = Date.now; let desloc = 0; Date.now = () => realNow() + desloc;
+      try {
+        novoCenario({ pedidos: { 1: ped(1, AGUARDANDO) } });
+        const m = montar(); await F2(m);
+        cen.pedidos[1].situacao = { id: AGUARDANDO }; desloc = 3 * 86400000;
+        await F2(m);
+        assert.strictEqual(m.estadoFluxos().F2.ultimo.desfeitos, 0, onde + ': a marca do move de 3 dias atrás ainda estava na memória');
+      } finally { Date.now = realNow; } }
+
     /* A056 — F1: 40 pedidos de outro canal (mais novos) e 1 do ML (mais antigo): o do ML é visto */
     { const pedidos = { 1: ped(1, ATENDIDO, { data: '2026-12-01' }) };
       for (let id = 2; id <= 41; id++) pedidos[id] = ped(id, ATENDIDO, { loja: { id: OUTRA }, data: '2026-12-15' });

@@ -228,6 +228,7 @@ async function _fluxo1(token) {
        A janela que sobra entre esta leitura e o PATCH é de milissegundos (o Bling não tem PATCH condicional). */
     { const r = await _etq.relerParaMover({ getPedidoDetalhe, isMercadoEnviosPorLoja }, token, pDetalhe, SITUACAO_ATENDIDO);
       if (!r.ok) { console.warn(`[F1] Pedido ${p.id}: não movo — ${r.motivo}`); ignorados++; continue; } }
+    if (!_trava.vigente('F1')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */
     try {
       await alterarSituacao(token, p.id, SITUACAO_AGUARDANDO);
       // 04/08: conta a tentativa (toda chamada custa API e escreve ocorrência no pedido)
@@ -329,6 +330,9 @@ async function _fluxo2(token) {
     } }
   console.log(`[F2] ${lista.length} encontrados | processando ${batch.length}`);
   _trava.anotar('F2', { encontrados: lista.length, processando: batch.length });
+  /* Codex #1336: a hora do nosso move só serve pra provar o desfeito — vale 2 dias (o pedido que seguiu pro despacho
+     não volta pra lista e ficaria na memória pra sempre) */
+  for (const [k, v] of _atendidosPorNos) if (Date.now() - v.em > 2 * 86400000) _atendidosPorNos.delete(k);
   let _naoME = 0, _comEtq = 0, _semEtq = 0, _desconhecido = 0, _flexN = 0, _rastN = 0;   /* comEtiqueta/semEtiqueta só contam resposta CONFIRMADA do ML (Codex #722) */
   let _encerradoN = 0, _semDetalhe = 0, _naoAplicadosF2 = 0, _desfeitosF2 = 0, _barradosF2 = 0;   /* 15/12 (Codex A051/A053/A055) */
   let mlToken = null;
@@ -402,6 +406,7 @@ async function _fluxo2(token) {
     if (!_trava.vigente('F2')) break;   /* Codex #722: rodada superada não move */
     { const r = await _etq.relerParaMover({ getPedidoDetalhe, isMercadoEnviosPorLoja }, token, pDetalhe, SITUACAO_AGUARDANDO);
       if (!r.ok) { _barradosF2++; console.log(`[F2] ⚠️ Pedido ${p.id}: ABORTANDO move por segurança — ${r.motivo}`); continue; } }
+    if (!_trava.vigente('F2')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */
 
     const _t2 = _tentativasF2(p.id);
     try {
