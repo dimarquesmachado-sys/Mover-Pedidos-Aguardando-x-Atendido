@@ -611,6 +611,8 @@ function apTag(d){
 }
 function buildRes(d){
   let inner;
+  /* Codex #1351: dia com batida faltando/fora de ordem — saldo zero NÃO é "em dia"; fica fora dos totais e pede correção */
+  if(d.pendente && !d.novo) return `<span class="dres"><span class="tagw">⏳ Pendente — falta batida</span> · Trab ${hhmm(d.trabalhado)} (fora dos totais)${apTag(d)}</span>`;
   if(d.prog && !d.novo && (!d.abono_tipo || d.feriado_trab)){   /* 15/12/2026: dia da escala 5x2 (e a folga/feriado lançado à mão com batida) */
     const tag=d.abono_tipo?`<span class="ptag pc-${d.abono_tipo==='feriado'?'laranja':'verde'}">${esc(d.abono||'')}</span>`
       : d.prog.cor==='branco'?'<span style="opacity:.7">Escala 5x2</span>':`<span class="ptag pc-${d.prog.cor}">${esc(d.prog.rotulo)}</span>`;
