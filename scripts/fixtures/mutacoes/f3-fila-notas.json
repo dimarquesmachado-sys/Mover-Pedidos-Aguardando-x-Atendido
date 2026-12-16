@@ -220,6 +220,24 @@
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
    "de": "      if (!_vigente()) { _aguarda.aplicar(_EMPRESA_AG, mud); return; }",
    "para": "      if (false) { _aguarda.aplicar(_EMPRESA_AG, mud); return; }"
+  },
+  {
+   "nome": "n38 — o cliente do ML não confere antes do POST (Codex #1348)",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "  if (opts && typeof opts.podeEnviar === 'function' && !opts.podeEnviar()) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "n39 — o F3 não passa a conferência da trava",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "{ podeEnviar: () => !ctl.desistiu && _vigente() }",
+   "para": "{ podeEnviar: () => !ctl.desistiu }"
+  },
+  {
+   "nome": "n40 — o prazo estourado não desiste do POST",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "oque, true, () => { ctl.desistiu = true; });",
+   "para": "oque, true, () => {});"
   }
  ]
 }

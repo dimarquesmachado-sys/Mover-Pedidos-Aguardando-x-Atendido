@@ -43,7 +43,7 @@ function montar(est) {
         getNFesAutorizadas: async () => est.janela.map((id) => ({ id })),
         getNFeDetalhe: async (tk, id) => { lidas.push(Number(id)); if (est.detalhe) return est.detalhe(id); const n = est.notas[String(id)]; return n ? JSON.parse(JSON.stringify(n)) : null; },
         jaProcessado: (f, id) => processados.has(String(id)), marcarProcessado: (f, id) => processados.add(String(id)) },
-      mlApi: { enviarNFeParaML: async (tk, pedido, nf) => { if (est.envio) return est.envio(pedido, nf); enviadas.push(String(nf.id)); } } } });
+      mlApi: est.mlApi || { enviarNFeParaML: async (tk, pedido, nf) => { if (est.envio) return est.envio(pedido, nf); enviadas.push(String(nf.id)); } } } });
   return { f3, processados, enviadas, nativas, lidas };
 }
 const nota = (id, extra) => Object.assign({ id, numero: 'N' + id, numeroPedidoLoja: 'P' + id, xml: 'http://x/' + id, loja: { id: 7 }, situacao: 5 }, extra);
@@ -103,6 +103,50 @@ const sujar = () => { vistos.length = 0; };
     try { await m.f3.rotinaNFeML(); } finally { Date.now = agoraReal; }
     soltar(nota(id)); await velha;
     assert.deepStrictEqual(m.enviadas, [String(id)], 'Codex #1348: ' + (naEspera ? 'lista de espera' : 'janela') + ' — a nota foi mandada pela rodada velha também: ' + m.enviadas);
+  }
+  /* Codex #1348 (2ª): a rodada superada DENTRO do envio (o XML demorou) — com o cliente do ML de PRODUÇÃO: a conferência é
+     logo antes do POST, então só a rodada nova posta. E o mesmo quando o prazo da nota estoura com o XML ainda baixando. */
+  {
+    delete require.cache[require.resolve('../lib/fiscal/ml-api')];
+    const mlReal = require('../lib/fiscal/ml-api').criarMlApi({ rotulo: 'T' });
+    for (const [caso, naEspera] of [['trava', false], ['trava', true], ['prazo', false]]) {
+      let posts = 0, xmls = 0, soltarXml = null;
+      rede = async (u, o) => {
+        if (o.method === 'POST') { posts++; return { ok: true, status: 200, json: async () => ({}) }; }
+        if (/\/xml\//.test(u)) { xmls++; if (xmls === 1) await new Promise((r) => { soltarXml = r; }); return { ok: true, status: 200, text: async () => '<xml/>' }; }
+        return { ok: true, status: 200, json: async () => ({ shipping: { id: 9 }, status: 'ready_to_ship', substatus: 'invoice_pending' }) };
+      };
+      const id = 400 + (naEspera ? 1 : 0) + (caso === 'prazo' ? 2 : 0);
+      if (naEspera) q3.registrar('fila', id, { pedido_ml: 'P' + id, proxima: 0 });
+      const m = montar({ janela: naEspera ? [] : [id], notas: { [id]: nota(id, { xml: 'http://x/xml/' + id }) }, mlApi: mlReal });
+      if (caso === 'prazo') process.env.F3_PRAZO_NF_MS = '40';
+      const velha = m.f3.rotinaNFeML();
+      while (!soltarXml) await espera(2);
+      if (caso === 'trava') {
+        const agoraReal = Date.now; Date.now = () => agoraReal() + 31 * 60000;
+        try { await m.f3.rotinaNFeML(); } finally { Date.now = agoraReal; }
+        assert.strictEqual(posts, 1, caso + ': a rodada nova manda');
+      } else await velha;   /* o prazo da nota estoura com o XML pendurado */
+      soltarXml(); await velha; await espera(5);
+      assert.strictEqual(posts, caso === 'trava' ? 1 : 0, 'Codex #1348: ' + caso + (naEspera ? ' (lista de espera)' : ' (janela)') + ' — a chamada abandonada ainda postou a nota: ' + posts + ' POST(s)');
+      delete process.env.F3_PRAZO_NF_MS;
+    }
+    /* o prazo da nota A estoura e a rodada SEGUE viva (lendo a nota B) quando o XML de A chega: A não posta */
+    { let posts = 0, xmls = 0, soltarXml = null, soltarB = null;
+      rede = async (u, o) => {
+        if (o.method === 'POST') { posts++; return { ok: true, status: 200, json: async () => ({}) }; }
+        if (/\/xml\//.test(u)) { xmls++; if (xmls === 1) await new Promise((r) => { soltarXml = r; }); return { ok: true, status: 200, text: async () => '<xml/>' }; }
+        return { ok: true, status: 200, json: async () => ({ shipping: { id: 9 }, status: 'ready_to_ship', substatus: 'invoice_pending' }) };
+      };
+      const est = { janela: [501, 500], mlApi: mlReal };
+      est.detalhe = (id) => (String(id) === '500' ? new Promise((r) => { soltarB = () => r(nota(500, { situacao: 1 })); }) : nota(501, { xml: 'http://x/xml/501' }));
+      const m = montar(est);
+      process.env.F3_PRAZO_NF_MS = '40';
+      const rod = m.f3.rotinaNFeML();
+      while (!soltarB) await espera(2);   /* A estourou o prazo; a rodada está lendo B */
+      soltarXml(); await espera(10);
+      assert.strictEqual(posts, 0, 'Codex #1348: a nota A, abandonada pelo prazo, postou com a rodada ainda viva');
+      soltarB(); await rod; delete process.env.F3_PRAZO_NF_MS; }
   }
 
   /* ═══ A073 — a 61ª é lida; o de outro canal sai do dia; o improdutivo espera a vez ═══ */
