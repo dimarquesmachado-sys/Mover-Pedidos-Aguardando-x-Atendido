@@ -107,7 +107,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
-| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ⬜ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
+| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
@@ -244,12 +244,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   - **a sazonalidade**: produto C que a previsão diz que vai virar A (festa, volta às aulas) é tratado como A antes de virar;
   - **os que saem JUNTOS (a afinidade)**: pra cada par de produtos, quantas vezes foram no MESMO pedido ÷ quantas vezes foi um
     ou o outro (a medida usada pelos WMS — seção 8). O par de afinidade alta fica com as casas perto uma da outra (6f, 8b3): o
-    pedido que leva os dois vira uma parada só. Lido dos pedidos (o histórico de vendas), só os pares com pedidos bastantes pra
-    não ser acaso (D15).
+    pedido que leva os dois vira uma parada só. Lido dos pedidos conferidos (como as visitas, 6d2), só os pares com pedidos
+    bastantes pra não ser acaso (D15).
 - **Por quê.** É a base de "o que sai muito fica embaixo e perto". A ABC do 10b é por vezes OU por peças e só do WMS; a da
   decisão precisa ser por visitas, com histórico e previsão.
 - **Como.** De madrugada, por empresa (peça única com a empresa como parâmetro), gravado em /data: `{ sku: { visitas_dia,
-  pecas_dia, pecas_visita_p95, fluxo_cm3_dia, classe, coi, afins: [{ sku, afinidade }], fonte, dias_de_dado } }` (o fluxo é o
+  pecas_dia, pecas_visita_p95, fluxo_cm3_dia, classe, coi, afins: [{ sku, afinidade, juntos }], fonte, dias_de_dado } }` (o fluxo é o
   volume que sai por dia: as peças × o volume de uma peça, da caixa master ÷ as peças dela — é o que dimensiona a casa, 6f). Produto novo, sem venda: classe "—" (não sabe), e o 6f e
   o 6g tratam como B até ter 14 dias de dado.
 - **Aceite (Codex).** A classe é por visitas; o produto sem dado não vira C (vira "—"); kit e produto pai não entram (o kit sai
@@ -273,7 +273,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produto (o mesmo produto por dois kits no mesmo pedido = uma). Classe por visitas: A até 80%, B até 95%, C o resto; com menos de 14
   dias de conferidos, ninguém tem classe. O produto sem visita na janela não entra (não vira C). O fluxo (cm³/dia) usa o volume da
   peça pela caixa master contada (a medida ÷ as peças) ou pela tabela do Bling; sem volume, sem fluxo. O item que não dá pra desmontar
-  fica fora da conta e é dito (`nao_sabidos`). Falta: a afinidade (6d3, dos mesmos conferidos) e a sazonalidade (6d4, da previsão).
+  fica fora da conta e é dito (`nao_sabidos`). Falta: a sazonalidade (6d4, da previsão).
+- **Feito (6d3, 16/12) — os que saem juntos** (`lib/galpao-giro`, na mesma etapa). Dos mesmos pedidos conferidos: cada par de produtos
+  do mesmo pedido conta uma vez por pedido, depois de desmontar os kits (os produtos de um kit são separados juntos, então o kit é o
+  par mais forte que existe). A afinidade = os pedidos com os dois ÷ os pedidos com um OU o outro. Só conta o par com 10 pedidos
+  juntos ou mais (D15) — na janela dos conferidos, 30 dias (o desenho falava em 60 com o histórico de vendas; com 30, o mesmo 10 é
+  mais exigente). Cada produto guarda os 10 pares mais fortes (`afins: [{ sku, afinidade, juntos }]`, do mais forte ao mais fraco);
+  sem par que chegue a 10, a lista vem vazia. O Full e o que não dá pra desmontar ficam fora, como nas visitas. Quem usa: o 6f (entre
+  duas casas boas, a mais perto da casa do par de maior afinidade) e o 8b3.
 
 ### 6e — O custo de cada posição (o mapa do esforço)
 
@@ -548,7 +555,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D12 | O **nível de chapa**: o fundo da chapa (e se as caixas vão direto nela ou num palete em cima) | sem número até medir |
 | D13 | O **respiro** em cima da caixa na bandeja da estante | 2 cm |
 | D14 | Quanto das visitas da classe A uma rua pode ter (pra não congestionar) | ~40% |
-| D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos em 60 dias |
+| D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos nos 30 dias dos conferidos (o que o checkout guarda — 6d3) |
 | D16 | **Até que altura de longarina a empilhadeira guarda palete**, e quanto ela levanta lá no alto. A máquina (o dono, 16/12): Paletrans PTL 1654 Fast, 1.600 kg, elevação máxima 5,40 m | longarina com o topo até 530 cm (5,40 m − 10 cm pra passar o palete por cima dela); acima, o nível não recebe palete. Quanto ela levanta no alto: até ver a tabela de carga (a placa da máquina), vale o D3 |
 
 ---
