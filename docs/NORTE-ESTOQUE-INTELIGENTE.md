@@ -13,6 +13,13 @@
 > PORQUÊ, a REGRA de cada decisão e o CRITÉRIO DE ACEITE de cada passo. Quem for mexer no onde guardar, na reposição ou nas
 > tarefas do sistema lê aqui primeiro. Um PR por passo; o estado de cada um é atualizado na tabela abaixo.
 
+> **De onde vêm as regras** (o dono, 15/12: *"Vc realmente se baseou em wms do mercado com ideias e montar o nosso wms
+> inteligente? Senao fica falho e capanga. Como vc montou? Fonte?"*): a 1ª versão foi escrita com os conceitos clássicos de
+> armazém, sem uma pesquisa feita pra ela. Depois foi conferida com o SAP EWM, o Oracle WMS, o Microsoft Dynamics, o livro e o
+> artigo de Bartholdi & Hackman (Georgia Tech) e estudos do setor. A conferência confirmou a espinha e achou 4 falhas, já
+> corrigidas: o tamanho da casa (6f), os produtos que saem juntos (6d/6f), a empilhadeira intercalada (8b1) e o
+> congestionamento (6f). As fontes e o que cada uma sustenta estão na seção 8.
+
 Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 ---
@@ -205,11 +212,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   - **as PEÇAS por dia** (e o maior pedido comum, as peças de uma visita no percentil 95): é por elas que se calcula QUANTO
     guardar na casa e quando repor (6f, 8b1). A visita decide o LUGAR; a peça decide a QUANTIDADE. Duas visitas por dia de 100
     peças pedem 2.000 peças pra 10 dias, não 20;
-  - **a sazonalidade**: produto C que a previsão diz que vai virar A (festa, volta às aulas) é tratado como A antes de virar.
+  - **a sazonalidade**: produto C que a previsão diz que vai virar A (festa, volta às aulas) é tratado como A antes de virar;
+  - **os que saem JUNTOS (a afinidade)**: pra cada par de produtos, quantas vezes foram no MESMO pedido ÷ quantas vezes foi um
+    ou o outro (a medida usada pelos WMS — seção 8). O par de afinidade alta fica com as casas perto uma da outra (6f, 8b3): o
+    pedido que leva os dois vira uma parada só. Lido dos pedidos (o histórico de vendas), só os pares com pedidos bastantes pra
+    não ser acaso (D15).
 - **Por quê.** É a base de "o que sai muito fica embaixo e perto". A ABC do 10b é por vezes OU por peças e só do WMS; a da
   decisão precisa ser por visitas, com histórico e previsão.
 - **Como.** De madrugada, por empresa (peça única com a empresa como parâmetro), gravado em /data: `{ sku: { visitas_dia,
-  pecas_dia, pecas_visita_p95, classe, coi, fonte, dias_de_dado } }`. Produto novo, sem venda: classe "—" (não sabe), e o 6f e
+  pecas_dia, pecas_visita_p95, fluxo_cm3_dia, classe, coi, afins: [{ sku, afinidade }], fonte, dias_de_dado } }` (o fluxo é o
+  volume que sai por dia: as peças × o volume de uma peça, da caixa master ÷ as peças dela — é o que dimensiona a casa, 6f). Produto novo, sem venda: classe "—" (não sabe), e o 6f e
   o 6g tratam como B até ter 14 dias de dado.
 - **Aceite (Codex).** A classe é por visitas; o produto sem dado não vira C (vira "—"); kit e produto pai não entram (o kit sai
   pelos componentes, como na separação); as duas empresas não se misturam (o mesmo SKU nas duas são dois produtos).
@@ -238,7 +250,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   - **cada produto A e B ganha uma CASA** (posição 🟢/🟡, de onde a separação tira) e **a RESERVA (pulmão)**: as caixas master
     fechadas em cima ou no fundo;
   - **o tamanho da casa é em PEÇAS, não em visitas** (6d). Dois limites diferentes:
-    - o **ALVO**: as peças de N dias de pedidos (D5), em caixas inteiras. É a META: a entrada e a reposição miram nele;
+    - o **ALVO**: o volume da casa pela **RAIZ QUADRADA do fluxo** (Bartholdi & Hackman — seção 8), em caixas inteiras. É a
+      META: a entrada e a reposição miram nele. Dar a todo produto "N dias" (o jeito comum, chamado de "tempo igual") faz
+      muito mais reposições que o necessário: o artigo mediu 1,45 vez numa rede de farmácias e 2,44 vezes numa empresa de
+      telecom. O certo é dar a cada produto um espaço proporcional à raiz quadrada do volume que sai dele: o que sai muito
+      ganha mais espaço, mas MENOS dias de cobertura que o que sai pouco. A conta: o volume que as casas somam (D5) × √fluxo do
+      produto ÷ a soma das √fluxo de todos os produtos com casa;
     - a **CAPACIDADE**: o que cabe fisicamente na casa (6b). É a TRAVA: nunca passa.
 
     O **MÍNIMO**, o ponto de reposição, são as peças até a próxima rodada de reposição mais a folga (D5). Nunca fica abaixo do
@@ -257,8 +274,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   é das caixas fechadas com código. A reposição ABRE a caixa na casa (8b1). Produto que sai em caixa fechada inteira (pedido
   de atacado, D11) pode ter a casa de caixas fechadas: aí a casa é de LPN e a reposição só leva caixa.
 - **Como.** A casa é sugerida (6d + 6e: o menor COI na melhor zona) e o admin pode fixar ou trocar. Ela fica gravada no produto
-  (por empresa), e a separação passa a preferir a casa às outras posições do mesmo produto.
-- **Aceite (Codex).** O alvo e o mínimo saem das PEÇAS por dia (nunca das visitas), em caixas inteiras; a capacidade física é
+  (por empresa), e a separação passa a preferir a casa às outras posições do mesmo produto. Na escolha:
+  - **o tamanho da posição segue o alvo** (a raiz quadrada): o produto cujo alvo é uma bandeja não ganha um palete inteiro, e
+    o que pede um palete não fica numa bandeja que vai pedir reposição todo dia;
+  - **o par que sai junto fica perto** (6d): entre duas casas boas, a mais perto da casa do produto de maior afinidade;
+  - **sem congestionar** (os guias de slotting — seção 8): com 2 ou mais estoquistas (a lista dividida, passo 9 do WMS), os
+    produtos de mais visitas não se amontoam no mesmo corredor. Uma rua não leva mais que ~40% das visitas da classe A (D14):
+    passando disso, a próxima casa boa vai pra outra rua.
+- **Aceite (Codex).** O alvo sai da raiz quadrada do fluxo em volume (nunca "N dias" igual pra todos): pra dois produtos, um
+  com 4× o fluxo do outro, o alvo do maior é 2× o do menor; o alvo e o mínimo saem das PEÇAS (nunca das visitas), em caixas
+  inteiras; a capacidade física é
   trava; o mínimo nunca passa da capacidade menos uma caixa, então abaixo do mínimo sempre cabe uma caixa. O caso do Codex é
   coberto: casa de 1 caixa (100 peças) com 10 soltas é "pequena demais", dito, e não uma reposição impossível; a separação nunca manda à reserva aérea quando a casa cobre; a casa de um produto não é casa de outro; produto
   sem medida tem casa, mas sem máximo calculado (o "—" é dito); o mínimo maior que a casa é dito, nunca cortado em silêncio.
@@ -351,7 +376,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   - **De onde.** A posição da reserva com MENOS caixas do produto primeiro (esvazia e libera a posição) e, empatando, a mais
     antiga (o que entrou primeiro sai primeiro).
   - **Em lote.** As reposições da mesma rua viram uma volta só de empilhadeira, com a ordem das descidas. As 🟢/🟡 esperam a
-    hora ociosa ou o começo do dia (antes da onda); só a 🔴 interrompe.
+    hora ociosa ou o começo do dia (antes da onda); só a 🔴 interrompe. É a reposição "na hora parada" dos WMS (seção 8).
+  - **A empilhadeira não volta vazia (intercalar).** Quem sobe pra guardar um palete da nota (6g) recebe em seguida a
+    reposição pendente mais perto daquele lugar, e quem desce uma reposição recebe a guardada pendente da mesma rua. É o
+    "task interleaving" do SAP: o que se tira é a viagem de empilhadeira sem carga. Na prática do setor ele é menos usado do
+    que se fala, porque depende do layout. Aqui é simples: as tarefas de empilhadeira saem ordenadas pela posição da anterior.
   - **A caixa é ABERTA na casa.** A casa guarda peças soltas (6f), e hoje a mesma posição não junta caixa com código e peça
     solta do produto: o `levar` recusa ("as caixas com código ficam numa posição só delas"). Então a reposição não é um ➡️ Mover
     da caixa. É: bipar a caixa (o LPN) na reserva, bipar a casa, e as peças da caixa entram SOLTAS na casa, com o código baixado
@@ -439,6 +468,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | % das visitas da separação em 🟢/🟡 | quanto do que sai está embaixo e perto | subir (meta D10: 90%) |
 | Descidas de empilhadeira por dia e por 100 pedidos | empilhadeira à toa | cair |
 | Reposições 🔴 por semana | a casa que faltou na hora da separação | perto de zero |
+| Reposições por semana, no total | o trabalho de manter as casas (a medida do Bartholdi & Hackman) | cair, com a casa pela raiz quadrada |
 | Trocas de rua e voltas por viagem (o 🚶 do 10c) | andar | cair |
 | Ocupação por VOLUME do galpão e por rua | espaço de verdade, não só "posição com algo" | subir sem passar de ~85% |
 | Posições com menos de 20% do que cabe | caixa só onde cabem 20 | cair |
@@ -457,7 +487,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D2 | **Até que altura** o estoquista pega sem escada (a zona de ouro da estante) | bandeja com o topo entre 40 cm e 160 cm do chão = 🟢; até 180 cm = 🟡; acima = 🟠 |
 | D3 | Os **limites de peso** (posição, nível, módulo, bandeja) e, até lá, o peso que não sobe | caixa de 25 kg ou mais não vai acima do nível 01 |
 | D4 | **Empilhamento**: quantas camadas a caixa aguenta, e se pode deitar (por produto, ou aprender da contagem) | em pé; camadas até a altura (sem limite próprio); frágil (`fragil/`) nunca embaixo de pesado |
-| D5 | **Quantos dias de peças** a casa guarda (o máximo) e a folga do mínimo | máximo 10 dias de peças, ou o que cabe; mínimo = 2 dias de peças, nunca menos que o maior pedido comum |
+| D5 | **O tamanho da área de picking** (o volume que as casas somam, dividido pela raiz quadrada) e a folga do mínimo | as casas que existirem (a soma do que cabe nelas); mínimo = 2 dias de peças, nunca menos que o maior pedido comum |
 | D6 | Estante: **pode dividir bandeja** entre produtos? | sim, na estante (até 2 produtos por bandeja); no porta-palete, nunca |
 | D7 | O que é **posição mal usada** (o % do que cabe) | menos de 20% |
 | D8 | **Quantas trocas de lugar** por semana, e em que dia | 10, no sábado |
@@ -466,6 +496,8 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D11 | Produto que sai em **caixa fechada inteira** (atacado) tem casa de caixas fechadas? Quais? | não; toda casa é de peças soltas até o dono apontar um |
 | D12 | O **nível de chapa**: o fundo da chapa (e se as caixas vão direto nela ou num palete em cima) | sem número até medir |
 | D13 | O **respiro** em cima da caixa na bandeja da estante | 2 cm |
+| D14 | Quanto das visitas da classe A uma rua pode ter (pra não congestionar) | ~40% |
+| D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos em 60 dias |
 
 ---
 
@@ -493,3 +525,45 @@ O que conferir, além do texto:
    sugestão manda o pesado pro alto, o A pro aéreo, ou 1 caixa num palete inteiro?
 4. **O custo de cota e de CPU**: algum passo lê o Bling no horário do galpão, ou faz N leituras do estoque por pedido?
 5. **O que falta**: alguma regra de armazém que o dono pediu (a seção 1) sem passo que a cumpra?
+6. **Contra as fontes** (a seção 8): algum passo contradiz o que elas mostram?
+
+---
+
+## 8. As fontes: o que o mercado e os estudos fazem, e onde entra aqui
+
+| Prática | O que a fonte diz | Onde entra |
+|---|---|---|
+| Área de picking × reserva | A área de picking guarda os produtos no menor espaço, perto da expedição; a reserva a abastece (o "armazém dentro do armazém"). | 6f, 8b1 |
+| **Tamanho da casa pela raiz quadrada** | Os dois jeitos comuns (espaço igual e "N dias" igual) são piores que o ótimo, que dá a cada produto espaço proporcional à raiz quadrada do fluxo. Com "N dias", 1,45× a 2,44× mais reposições. | 6f (ALVO) |
+| Pedido grande sai da reserva | O pedido de quantidade fora do comum é atendido direto do estoque de reserva. | 8b1 (a falta que a casa não cobre) |
+| Zona de ouro e COI | Num estudo de simulação de separação manual em estante, popularidade, giro e COI foram as melhores medidas pra escolher lugar, e guardar o de mais saída entre a cintura e o ombro economizou tempo. | 6d, 6e |
+| Guardar dirigido pelo sistema | O SAP EWM acha a posição por regra (somar ao estoque que já está lá / posição vazia / posição fixa) com checagem de capacidade (peso, volume). O Oracle WMS olha o máximo de unidades, de caixas (LPN), de volume e de peso da posição, e uma sequência. | 6g |
+| Reposição mín/máx, por demanda e "na hora parada" | Mín/máx a partir do giro, do tamanho da posição e do prazo; por demanda olhando os pedidos que vêm; e completar a posição nos momentos de pouco movimento. | 6f, 8b1 |
+| Reposição em múltiplos da caixa | A quantidade reposta é a caixa (ou múltiplos dela), não a demanda solta. | 6f, 8b1 |
+| Intercalar a empilhadeira | Depois de guardar, a empilhadeira recebe uma reposição perto, em vez de voltar vazia. É menos usado do que se fala, por causa do layout. | 8b1 |
+| Produtos que saem juntos | A afinidade de um par = vezes no mesmo pedido ÷ vezes de um ou do outro. | 6d, 6f |
+| Não congestionar | Além de pôr o que sai muito perto, espalhar os de muito volume pra evitar trânsito no mesmo corredor. | 6f |
+| Espaço mal usado ("favo de mel") | Posições parcialmente cheias reduzem a capacidade útil. A medida é o volume guardado ÷ o volume que cabe. A saída é ver o tamanho do problema e consolidar. Ocupação acima de ~85% vira ineficiente. | 6c, 8b2, 10e |
+| Contagem cíclica pela ABC | A regra de bolso é A todo mês, B a cada trimestre e C uma vez por ano, mais as contagens disparadas por evento. | 8b4 (aqui mais frequente: D9) |
+
+Os links:
+- Bartholdi & Hackman, *Allocating space in a forward pick area of a distribution center for small parts* (IIE Transactions,
+  2008): https://www2.isye.gatech.edu/~jjb/papers/2008_IIE_Bartholdi_Hackman.pdf
+- Bartholdi & Hackman, *Warehouse & Distribution Science* (livro aberto, Georgia Tech), cap. "fast-pick area":
+  https://www2.isye.gatech.edu/~jjb/wh/book/editions/wh-sci-0.97.pdf
+- Petersen et al., slotting e zona de ouro em separação manual (resumo): https://www.proquest.com/docview/232354916
+- SAP EWM, regras de guardar e checagem de capacidade:
+  https://learning.sap.com/courses/basic-customizing-in-sap-s-4hana-ewm/applying-putaway-rules e
+  https://help.sap.com/doc/9f3cbf53d25ab64ce10000000a174cb4/3.6/en-US/d890c95360267214e10000000a174cb4.html
+- SAP, intercalar a empilhadeira: https://help.sap.com/saphelp_46c/helpdata/en/54/098ba835e1d311ba4d0800060d888b/content.htm
+- Oracle WMS, guardar dirigido: https://docs.oracle.com/en/cloud/saas/warehouse-management/21b/owmol/onlinehelp/topics/system_directed_putaway.html
+- Oracle WMS, reposição: https://docs.oracle.com/en/cloud/saas/warehouse-management/23d/owmol/overview-of-replenishment.html
+- Microsoft Dynamics 365, reposição mín/máx:
+  https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/tasks/set-up-min-max-replenishment-process
+- Reposição (mín/máx, por demanda, na hora parada): https://www.infios.com/en/knowledge-center/glossary/wms-replenishment e
+  https://www.mmh.com/article/replenishment_101_tipping_the_scales_in_favor_of_productivity/features
+- Intercalar (o alerta do layout): https://www.softeon.com/glossary/task-interleaving/
+- Afinidade de pares (patente de gestão de armazém): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10683173
+- Slotting, congestionamento e zona de ouro (guia do setor): https://www.shopify.com/enterprise/blog/warehouse-slotting
+- "Favo de mel" e ocupação: https://www.softeon.com/?p=4114 e https://storage-solutions.com/the-hidden-costs-of-honeycombing/
+- Contagem cíclica: https://industryweek.com/operations/continuous-improvement/article/21131220/ask-the-expert-whats-the-best-way-to-account-for-inventory
