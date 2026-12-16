@@ -122,8 +122,8 @@
     {
       "nome": "p21 — a troca apaga tudo antes de inserir",
       "arquivo": "ponto/index.js",
-      "de": "            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);",
-      "para": "            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);\n            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);"
+      "de": "            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n            try{ await sbDelete('lancamentos',`${doDia}&tipo=neq.${enc(tipo)}`); }",
+      "para": "            await sbDelete('lancamentos',doDia);\n            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n            try{ }"
     },
     {
       "nome": "p22 — vale o último lançamento lido (A187)",
@@ -232,6 +232,36 @@
       "arquivo": "public/ponto/admin.html",
       "de": "  if(d.pendente && !d.novo) return `<span class=\"dres\">",
       "para": "  if(false) return `<span class=\"dres\">"
+    },
+    {
+      "nome": "a batida só vira da decisão depois de tomar o pedido",
+      "arquivo": "ponto/index.js",
+      "de": "const s=await decidirPendente('solicitacoes_batida', id, b.status);",
+      "para": "if(bidG) _decidindoBatida.delete(bidG); const s=await decidirPendente('solicitacoes_batida', id, b.status); if(bidG) _decidindoBatida.add(bidG);"
+    },
+    {
+      "nome": "troca com remoção perdida desfaz o novo",
+      "arquivo": "ponto/index.js",
+      "de": "if(resto && resto.every(l=>l.tipo===tipo)) return;",
+      "para": "if(false) return;"
+    },
+    {
+      "nome": "troca que falha na remoção fica pela metade",
+      "arquivo": "ponto/index.js",
+      "de": "const jaTinha=(await sbGet(`lancamentos?${doDia}&tipo=eq.${enc(tipo)}&select=id`)).length>0;",
+      "para": "const jaTinha=true;"
+    },
+    {
+      "nome": "o desfazer apaga o tipo que já existia",
+      "arquivo": "ponto/index.js",
+      "de": "if(resto && !jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);",
+      "para": "if(resto){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);"
+    },
+    {
+      "nome": "desfaz a troca sem confirmar que o antigo ficou",
+      "arquivo": "ponto/index.js",
+      "de": "if(resto && !jaTinha){",
+      "para": "if(!jaTinha){"
     }
   ]
 }

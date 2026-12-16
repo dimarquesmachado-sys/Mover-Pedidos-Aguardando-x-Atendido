@@ -231,6 +231,20 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     await outroPainel; falhar = null;
     const s505 = db.solicitacoes_batida.find((x) => x.id === 505);
     assert.ok(ap5.s === 500 && s505.status === 'pendente' && by.correcao_pendente === true, 'Codex #1351: a reconciliação desescondeu a batida de uma decisão em curso: ' + JSON.stringify({ st: s505.status, esc: by.correcao_pendente }));
+    /* Codex #1351 (acerto): a decisão GRAVA com a resposta atrasada — a reconciliação no meio (antes de o efeito rodar) não
+       desesconde a batida; o efeito falha e o pedido volta pra pendente com a batida ainda escondida */
+    const bw = bat('2026-12-18', 'entrada', '08:00', { correcao_pendente: true });
+    db.solicitacoes_batida.push({ id: 508, funcionario_id: 1, data: '2026-12-18', tipo: 'entrada', momento: bw.momento, status: 'pendente', acao: 'remover', batida_id: bw.id });
+    let painel2 = null;
+    falhar = (m, tab) => {
+      if (m === 'PATCH' && tab === 'solicitacoes_batida' && !painel2) { painel2 = chamar('GET', '/ponto/admin/solicitacoes', null, true); return 'rede'; }   /* gravou; a resposta atrasa (repete em 400 ms) */
+      if (m === 'DELETE' && tab === 'batidas') return 'recusa';
+      return null;
+    };
+    const ap8 = await chamar('POST', '/ponto/admin/solicitacoes/508', { status: 'aprovado' }, true);
+    await painel2; falhar = null;
+    const s508 = db.solicitacoes_batida.find((x) => x.id === 508);
+    assert.ok(ap8.s === 500 && s508.status === 'pendente' && bw.correcao_pendente === true, 'Codex #1351: a reconciliação na janela da decisão desescondeu a batida: ' + JSON.stringify({ s: ap8.s, st: s508.status, esc: bw.correcao_pendente }));
 
     /* Codex #1351 (3ª rodada): o EFEITO grava e a resposta se perde — a decisão NÃO volta pra pendente (senão uma rejeição
        depois deixaria o ponto que a aprovação já lançou) */
@@ -320,6 +334,25 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
       chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-09', tipo: 'folga' }, true),
       chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-09', tipo: 'atestado' }, true)]);
     assert.ok(c1.s === 200 && c2.s === 200 && db.lancamentos.filter((l) => l.data === '2026-12-09').map((l) => l.tipo).join() === 'atestado', 'Codex #1351: as duas trocas juntas deixaram o dia com: ' + JSON.stringify(db.lancamentos));
+    /* Codex #1351 (acerto): o novo entrou e o antigo NÃO saiu — a troca não fica pela metade: o dia volta a ser o de antes */
+    db.lancamentos.push({ id: 702, funcionario_id: 1, data: '2026-12-10', tipo: 'folga' });
+    falhar = (m, tab, c, q) => (m === 'DELETE' && tab === 'lancamentos' && /tipo=neq/.test(q) ? 'recusa' : null);
+    const t1 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-10', tipo: 'feriado' }, true); falhar = null;
+    assert.ok(t1.s === 500 && db.lancamentos.filter((l) => l.data === '2026-12-10').map((l) => l.tipo).join() === 'folga', 'Codex #1351: a troca falhou na remoção e o dia ficou com: ' + JSON.stringify(db.lancamentos.filter((l) => l.data === '2026-12-10')));
+    /* … e se a remoção ENTROU com a resposta perdida, a troca está feita (não desfaz o novo deixando o dia vazio) */
+    falhar = (m, tab, c, q) => (m === 'DELETE' && tab === 'lancamentos' && /tipo=neq/.test(q) ? 'rede' : null);
+    const t2 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-10', tipo: 'feriado' }, true); falhar = null;
+    assert.ok(t2.s === 200 && db.lancamentos.filter((l) => l.data === '2026-12-10').map((l) => l.tipo).join() === 'feriado', 'Codex #1351: a remoção entrou com a resposta perdida — o dia tem que ficar com o novo: ' + JSON.stringify(t2));
+    /* … e sem CONFIRMAR que o antigo ficou (a releitura falha), não desfaz: a remoção pode ter entrado e o dia ficaria vazio */
+    db.lancamentos.push({ id: 705, funcionario_id: 1, data: '2026-12-12', tipo: 'folga' });
+    falhar = (m, tab, c, q) => (tab === 'lancamentos' && ((m === 'DELETE' && /tipo=neq/.test(q)) ? 'rede' : (m === 'GET' && /select=tipo$/.test(q)) ? 'erro' : null));
+    const t4 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-12', tipo: 'feriado' }, true); falhar = null;
+    assert.ok(t4.s === 500 && db.lancamentos.filter((l) => l.data === '2026-12-12').map((l) => l.tipo).join() === 'feriado', 'Codex #1353: sem confirmar o antigo, o desfazer zerou o dia: ' + JSON.stringify(db.lancamentos.filter((l) => l.data === '2026-12-12')));
+    /* … e o tipo que JÁ ESTAVA no dia não é apagado pelo desfazer */
+    db.lancamentos.push({ id: 703, funcionario_id: 1, data: '2026-12-11', tipo: 'folga' }, { id: 704, funcionario_id: 1, data: '2026-12-11', tipo: 'feriado' });
+    falhar = (m, tab, c, q) => (m === 'DELETE' && tab === 'lancamentos' && /tipo=neq/.test(q) ? 'recusa' : null);
+    const t3 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-11', tipo: 'feriado' }, true); falhar = null;
+    assert.ok(t3.s === 500 && db.lancamentos.filter((l) => l.data === '2026-12-11').length === 2, 'o desfazer apagou o lançamento que já existia');
   }
 
   /* ═══ A187 — folga + feriado no mesmo dia: o feriado vale em qualquer ordem ═══ */

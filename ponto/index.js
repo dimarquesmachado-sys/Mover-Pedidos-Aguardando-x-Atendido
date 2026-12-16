@@ -847,9 +847,13 @@ function routes(readBody){
         /* Codex #1351: a decisão (e o efeito) na fila da batida do pedido — o sinalizar da mesma batida espera */
         const pre=(await sbGet(`solicitacoes_batida?id=eq.${enc(id)}&select=batida_id`))[0];
         return await emFila(pre && pre.batida_id ? 'batida|'+pre.batida_id : 'sol|'+id, async ()=>{
+        /* 16/12/2026 (Codex #1351, acerto): a batida é DA DECISÃO desde ANTES de tomar o pedido — a decisão gravada com a resposta
+           atrasada deixava uma janela em que a reconciliação (outro painel) não via pedido pendente e desescondia a batida */
+        const bidG=pre && pre.batida_id ? String(pre.batida_id) : null;
+        if(bidG) _decidindoBatida.add(bidG);
+        try{
         const s=await decidirPendente('solicitacoes_batida', id, b.status);   /* Codex #1351: a resposta perdida não perde a decisão */
         if(!s){ json(res,409,{erro:'Esta solicitação já foi decidida (ou não existe). Recarregue a lista.'}); return true; }
-        if(s.batida_id) _decidindoBatida.add(String(s.batida_id));
         try{
           if(s.acao==='remover'){
             if(b.status==='aprovado' && s.batida_id){
@@ -873,8 +877,9 @@ function routes(readBody){
           try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }
           catch(e2){ console.error('[ponto] solicitação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
           throw e;
-        }finally{ if(s.batida_id) _decidindoBatida.delete(String(s.batida_id)); }
+        }
         json(res,200,s); return true;
+        }finally{ if(bidG) _decidindoBatida.delete(bidG); }
         });
       }
 
@@ -983,8 +988,20 @@ function routes(readBody){
         if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }
         await emFila(funcionario_id+'|'+data, async ()=>{   /* Codex #1351: uma troca por funcionário+dia de cada vez */
           if(tipo){
+            const doDia=`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`;
+            const jaTinha=(await sbGet(`lancamentos?${doDia}&tipo=eq.${enc(tipo)}&select=id`)).length>0;
             await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);
-            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);
+            try{ await sbDelete('lancamentos',`${doDia}&tipo=neq.${enc(tipo)}`); }
+            catch(e){
+              /* 16/12/2026 (Codex #1351, acerto): o antigo não saiu — a troca não pode ficar pela metade (os dois juntos, e a
+                 prioridade já aplicando o novo com a tela dizendo "erro"). Se a remoção entrou com a resposta perdida (só o
+                 novo no dia), a troca está feita; senão desfaz o novo e o dia volta a ser o de antes. */
+              let resto=null; try{ resto=await sbGet(`lancamentos?${doDia}&select=tipo`); }catch(e2){}
+              if(resto && resto.every(l=>l.tipo===tipo)) return;
+              /* … e só desfaz com a releitura CONFIRMANDO que o antigo ficou (sem confirmar, desfazer podia zerar o dia) */
+              if(resto && !jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`); }catch(e3){ console.error('[ponto] lançamento '+data+': não consegui desfazer o novo:', e3.message); } }
+              throw e;
+            }
           } else {
             await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);
           }
