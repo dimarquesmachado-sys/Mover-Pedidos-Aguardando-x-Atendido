@@ -39,7 +39,7 @@ function montar(est) {
       tokenManager: { garantirToken: async () => 'tb', renovarToken: async () => 'tb' },
       mlTokenManager: { garantirTokenML: async () => 'tml' },
       blingApi: { ME_LOJA_IDS: [7], mensagemCanalFaltando: () => 'x',
-        enviarNFeParaLojaVirtual: async (tk, id) => { nativas.push(String(id)); return {}; },
+        enviarNFeParaLojaVirtual: async (tk, id) => { if (est.nativoFalha) throw new Error('bling recusou'); nativas.push(String(id)); return {}; },
         getNFesAutorizadas: async () => est.janela.map((id) => ({ id })),
         getNFeDetalhe: async (tk, id) => { lidas.push(Number(id)); if (est.detalhe) return est.detalhe(id); const n = est.notas[String(id)]; return n ? JSON.parse(JSON.stringify(n)) : null; },
         jaProcessado: (f, id) => processados.has(String(id)), marcarProcessado: (f, id) => processados.add(String(id)) },
@@ -77,6 +77,18 @@ const sujar = () => { vistos.length = 0; };
       est.notas[id] = nota(id, { situacao: sit });
       assert.ok((await m.f3.enviarNFeUnica(id)).ok, 'Codex #1348: a nota de situação ' + JSON.stringify(sit) + ' é autorizada e vai pelo manual');
     }
+  }
+  /* Codex #1348 (3ª): o reenvio manual que cai no ML e fica sem resposta do POST deixa a nota em dúvida — a rodada seguinte não manda de novo */
+  {
+    let posts = 0;
+    const est = { janela: [41], notas: { 41: nota(41) }, nativoFalha: true,
+      mlApi: { enviarNFeParaML: async () => { posts++; throw Object.assign(new Error('POST sem resposta — ambíguo'), { ambiguo: true }); } } };
+    const m = montar(est);
+    let erro = null; await m.f3.enviarNFeUnica(41).catch((e) => { erro = e.message; });
+    assert.ok(erro && /Ambos falharam/.test(erro) && posts === 1, 'o manual propaga o erro: ' + erro);
+    assert.strictEqual(m.f3.estadoNFeML().esperando_total, 1, 'a dúvida do POST manual fica registrada');
+    await m.f3.rotinaNFeML();
+    assert.strictEqual(posts, 1, 'a rodada seguinte NÃO reenvia a nota em dúvida');
   }
   /* Codex #1348: a reserva das antigas cabe DENTRO do teto (0 = nada; 1 = só a mais nova) */
   for (const [teto, espera] of [['0', []], ['1', ['205']], ['3', ['205', '204', '201']]]) {

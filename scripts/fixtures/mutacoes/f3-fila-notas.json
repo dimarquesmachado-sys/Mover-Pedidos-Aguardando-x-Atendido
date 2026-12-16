@@ -238,6 +238,12 @@
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
    "de": "oque, true, () => { ctl.desistiu = true; });",
    "para": "oque, true, () => {});"
+  },
+  {
+   "nome": "n41 — o reenvio manual ambíguo não deixa a nota em dúvida",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "        if (eML.ambiguo) _esperar(nfeId, DUVIDA_MS,",
+   "para": "        if (false) _esperar(nfeId, DUVIDA_MS,"
   }
  ]
 }
