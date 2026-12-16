@@ -541,6 +541,7 @@ async function carregar(){
   if(j.almoco_minimo) almocoMin = j.almoco_minimo;
   if(j.hoje) hojeData = j.hoje;
   fotoRequerida = !!j.foto_requerida; fotoPendente = undefined;
+  proximoAtual = j.proximo || null;   /* 15/12/2026 (Codex A181): o tipo que a tela mostra é o que o toque bate */
   renderSteps(j.batidas, j.proximo, j.aprovacao_status, j.ordem);
   renderSol(j.solicitacoes||[]);
   atualizarContador(j.batidas, j.proximo);
@@ -634,6 +635,7 @@ function pegarLocal(){
   });
 }
 
+let proximoAtual = null;
 async function baterPonto(justificativa){
   const btn=$('btnBater'); btn.disabled=true; const original=btn.textContent;
   showResult('Pegando localização...','warn');
@@ -649,7 +651,7 @@ async function baterPonto(justificativa){
     const foto_pulada = fotoRequerida && !fotoPendente;
     showResult('Registrando ponto...','warn');
     const r = await fetch(API+'/bater-ponto',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({token:sess.token, ...loc, justificativa, foto, foto_pulada})});
+      body:JSON.stringify({token:sess.token, ...loc, justificativa, foto, foto_pulada, tipo_esperado:proximoAtual})});   /* Codex A181: repetir o toque não adianta a jornada */
     const j = await r.json();
     if(r.status===401){ pendente=null; sair(); return; }
     if(r.status===422 && j.requer_justificativa){
@@ -660,9 +662,11 @@ async function baterPonto(justificativa){
       btn.disabled=false; btn.textContent=original; showResult('','');
       return;
     }
+    if(r.status===409 && j.desatualizada){ pendente=null; showResult(j.erro,'warn'); carregar(); return; }   /* Codex A181: a tela estava velha — recarrega o próximo */
     if(!r.ok){ pendente=null; showResult(j.erro,'err'); btn.disabled=false; btn.textContent=original; return; }
     pendente=null;
-    let txt = `${j.rotulo} registrada às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} (${j.distancia} m do trabalho).`;
+    let txt = j.repetida ? `${j.rotulo} já estava registrada às ${j.hora} — nada foi gravado de novo.`
+      : `${j.rotulo} registrada às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} (${j.distancia} m do trabalho).`;
     if(j.pendente_aprovacao) txt += ' Almoço enviado para aprovação do gestor.';
     showResult(txt,'ok');
     fecharModal();

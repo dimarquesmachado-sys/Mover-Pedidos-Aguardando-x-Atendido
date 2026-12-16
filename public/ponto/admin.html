@@ -501,8 +501,10 @@ async function carregarAprovacoes(){
         <button class="btn sm danger" onclick="decidirSol(${s.id},'rejeitado')">Rejeitar</button></td></tr>`; }).join('')}</tbody></table>`;
   $('aprovBox').innerHTML = html;
 }
-async function decidir(id,status){ await fetch(API+'/admin/aprovacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})}); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
-async function decidirSol(id,status){ await fetch(API+'/admin/solicitacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})}); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
+/* 15/12/2026 (Codex A184): a decisão que não pegou (já decidida, ou o ajuste da batida falhou e ela voltou pra lista) avisa */
+async function avisarDecisao(r){ if(r.ok) return; const j=await r.json().catch(()=>({})); alert(j.erro||'Não consegui gravar a decisão — ela continua na lista.'); }
+async function decidir(id,status){ await avisarDecisao(await fetch(API+'/admin/aprovacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})})); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
+async function decidirSol(id,status){ await avisarDecisao(await fetch(API+'/admin/solicitacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})})); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
 
 async function carregarRelatorio(){
   const r = await fetch(`${API}/admin/relatorio?ano=${$('relAno').value}&mes=${$('relMes').value}`,{headers:H()});

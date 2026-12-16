@@ -1,0 +1,159 @@
+{
+ "origem": "15/12/2026 — item P1 da onda 1 (Codex A181–A188): o ponto sem batida trocada nem correção perdida",
+ "_nota": "cada mutação desfaz uma proteção; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-ponto-batidas-correcoes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 — o toque repetido volta a gravar o próximo (A181)",
+   "arquivo": "ponto/index.js",
+   "de": "        if(esperado && temT(esperado)){",
+   "para": "        if(false && temT(esperado)){"
+  },
+  {
+   "nome": "p2 — a tela velha passa (A181)",
+   "arquivo": "ponto/index.js",
+   "de": "        if(esperado && esperado!==tipo){",
+   "para": "        if(false){"
+  },
+  {
+   "nome": "p3 — o POST volta a repetir (A182)",
+   "arquivo": "ponto/index.js",
+   "de": "  const repete = String(o.method || 'GET').toUpperCase() !== 'POST' || !!_idempotente;",
+   "para": "  const repete = true;"
+  },
+  {
+   "nome": "p4 — a leitura para de repetir",
+   "arquivo": "ponto/index.js",
+   "de": "  const repete = String(o.method || 'GET').toUpperCase() !== 'POST' || !!_idempotente;",
+   "para": "  const repete = false;"
+  },
+  {
+   "nome": "p5 — o upsert deixa de ser idempotente",
+   "arquivo": "ponto/index.js",
+   "de": "body: JSON.stringify(rows), _idempotente: true });",
+   "para": "body: JSON.stringify(rows) });"
+  },
+  {
+   "nome": "p6 — sinalizar esconde antes do pedido (A183)",
+   "arquivo": "ponto/index.js",
+   "de": "        try{ await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true}); }\n        catch(e){ if(solId && !jaPedida[0]){ try{ await sbDelete('solicitacoes_batida',`id=eq.${enc(solId)}&status=eq.pendente`); }catch(e2){} } throw e; }",
+   "para": "        try{ }\n        catch(e){ throw e; }\n        await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true});"
+  },
+  {
+   "nome": "p7 — o pedido não é desfeito quando esconder falha",
+   "arquivo": "ponto/index.js",
+   "de": "        catch(e){ if(solId && !jaPedida[0]){ try{ await sbDelete(",
+   "para": "        catch(e){ if(false){ try{ await sbDelete("
+  },
+  {
+   "nome": "p8 — a escondida órfã não volta (A183)",
+   "arquivo": "ponto/index.js",
+   "de": "  for(const b of escondidas){ if(comPedido.has(String(b.id))) continue; await sbPatch(",
+   "para": "  for(const b of escondidas){ if(true) continue; await sbPatch("
+  },
+  {
+   "nome": "p9 — sinalizar duas vezes cria dois pedidos",
+   "arquivo": "ponto/index.js",
+   "de": "        let solId=jaPedida[0]?jaPedida[0].id:null;",
+   "para": "        let solId=null;"
+  },
+  {
+   "nome": "p10 — a decisão sem conferir o pendente (A184)",
+   "arquivo": "ponto/index.js",
+   "de": "const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.pendente`,",
+   "para": "const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}`,"
+  },
+  {
+   "nome": "p11 — o efeito que falha não devolve a solicitação (A184)",
+   "arquivo": "ponto/index.js",
+   "de": "          try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }",
+   "para": "          try{ }"
+  },
+  {
+   "nome": "p12 — o almoço decidido duas vezes (A184)",
+   "arquivo": "ponto/index.js",
+   "de": "const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.pendente`,",
+   "para": "const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}`,"
+  },
+  {
+   "nome": "p13 — o almoço não volta quando o efeito falha",
+   "arquivo": "ponto/index.js",
+   "de": "          try{ await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.rejeitado`,{status:'pendente',decidido_em:null}); }",
+   "para": "          try{ }"
+  },
+  {
+   "nome": "p14 — almoço pela metade volta a ser completo (A185)",
+   "arquivo": "ponto/index.js",
+   "de": "  const completo = !!(ent&&sai) && (!!sa===!!ra) && emOrdem;",
+   "para": "  const completo = !!(ent&&sai) && emOrdem;"
+  },
+  {
+   "nome": "p15 — fora de ordem volta a ser completo",
+   "arquivo": "ponto/index.js",
+   "de": "  const completo = !!(ent&&sai) && (!!sa===!!ra) && emOrdem;",
+   "para": "  const completo = !!(ent&&sai) && (!!sa===!!ra);"
+  },
+  {
+   "nome": "p16 — o pendente volta pros totais (A185)",
+   "arquivo": "ponto/index.js",
+   "de": "    if(pendente){\n      diasPendentes++;",
+   "para": "    if(false){\n      diasPendentes++;"
+  },
+  {
+   "nome": "p17 — o tratamento volta a dar saldo no incompleto",
+   "arquivo": "ponto/index.js",
+   "de": "saldo=pendenteD?0:trab-esp; }",
+   "para": "saldo=trab-esp; }"
+  },
+  {
+   "nome": "p18 — a 5x2 ignora o incompleto",
+   "arquivo": "ponto/ponto-escala-5x2.js",
+   "de": "  if (m.temBatida && m.completo === false) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "p19 — a 5x2 do agregado soma o pendente",
+   "arquivo": "ponto/index.js",
+   "de": "      if(r.pendente) diasPendentes++;   /* Codex A185: batida faltando/fora de ordem — fora dos totais fechados */\n      else if(!r.vazio){",
+   "para": "      if(!r.vazio){"
+  },
+  {
+   "nome": "p20 — o abono é apagado antes de validar (A186)",
+   "arquivo": "ponto/index.js",
+   "de": "        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        if(tipo){",
+   "para": "        if(tipo){ await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`); }\n        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        if(tipo){"
+  },
+  {
+   "nome": "p21 — a troca apaga tudo antes de inserir",
+   "arquivo": "ponto/index.js",
+   "de": "          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);",
+   "para": "          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);\n          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);"
+  },
+  {
+   "nome": "p22 — vale o último lançamento lido (A187)",
+   "arquivo": "ponto/index.js",
+   "de": "  if(atual==null || pr(tipo)<pr(atual)) mapa[data]=tipo;",
+   "para": "  mapa[data]=tipo;"
+  },
+  {
+   "nome": "p23 — o relatório não usa a prioridade",
+   "arquivo": "ponto/index.js",
+   "de": "        const lmap={}; for(const l of lancs) juntarLanc((lmap[l.funcionario_id]=lmap[l.funcionario_id]||{}),l.data,l.tipo);   /* Codex A187 */",
+   "para": "        const lmap={}; for(const l of lancs)(lmap[l.funcionario_id]=lmap[l.funcionario_id]||{})[l.data]=l.tipo;"
+  },
+  {
+   "nome": "p24 — a edição muda a batida antes do registro (A188)",
+   "arquivo": "ponto/index.js",
+   "de": "          if(val !== original && !temCorr){\n            await sbInsert('correcoes_ponto'",
+   "para": "          if(false){\n            await sbInsert('correcoes_ponto'"
+  },
+  {
+   "nome": "p25 — voltar ao original não tira a marca",
+   "arquivo": "ponto/index.js",
+   "de": "          if(val === original && temCorr){ await sbDelete(",
+   "para": "          if(false){ await sbDelete("
+  }
+ ]
+}

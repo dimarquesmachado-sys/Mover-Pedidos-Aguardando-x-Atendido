@@ -307,6 +307,11 @@ function apurarDia(prog, m, lanc, data, hoje, tol) {
     return Object.assign(base, { esperado: prog.esperado_min, trabalhado: prog.esperado_min, saldo: 0, saldo_efetivo: 0, vazio: false, credito_lancamento: true });
   }
   const naoTrabalha = NAO_TRABALHA.has(prog.tipo) || lanc === 'folga' || lanc === 'feriado';
+  /* 15/12/2026 (Codex A185): batida faltando ou fora de ordem (m.completo === false) é PENDÊNCIA — o dia não é apurado (nem
+     déficit, nem extra, nem folga/feriado trabalhado) até as batidas fecharem; quem não manda `completo` segue como antes */
+  if (m.temBatida && m.completo === false) {
+    return Object.assign(base, { esperado: naoTrabalha ? 0 : prog.esperado_min, trabalhado: m.trab, saldo: 0, saldo_efetivo: 0, vazio: false, pendente: true, rotulo: 'Batidas incompletas' });
+  }
   if (naoTrabalha) {
     const ehFeriado = prog.tipo === 'feriado' || lanc === 'feriado';
     /* trabalho em dia de folga/feriado/descanso: separado pra análise da administração — não vira jornada comum */

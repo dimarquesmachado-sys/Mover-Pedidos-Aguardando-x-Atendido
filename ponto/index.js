@@ -34,18 +34,26 @@ const _agent = (u) => (String(u).startsWith('https') ? _httpsAgent : _httpAgent)
 // Wrapper com retry: repete em erro de rede (Premature close, ECONNRESET,
 // socket hang up, timeout) e em 5xx, com pequeno backoff. Mantém o app de pé
 // quando a Supabase/rede dá uma piscada — essencial p/ rodar desassistido.
+/* 15/12/2026 (Codex A182): a repetição tratava POST como leitura — o banco gravava, a resposta se perdia e a 2ª tentativa
+   gravava DE NOVO (batida, solicitação, aprovação em dobro). Agora: GET, PATCH e DELETE (o mesmo efeito se repetidos) seguem
+   repetindo; o POST só repete quando a conexão NEM CHEGOU a abrir (o pedido não saiu) — ou quando quem chama diz que ele é
+   idempotente (o upsert que ignora o que já existe). 5xx num POST não repete: o banco pode ter gravado. */
+const _NUNCA_SAIU = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH']);
 async function sbFetch(url, opts = {}, tentativas = 3){
   let ultimoErro;
+  const { _idempotente, ...o } = opts;
+  const repete = String(o.method || 'GET').toUpperCase() !== 'POST' || !!_idempotente;
   for (let i = 0; i < tentativas; i++){
     try {
-      const r = await fetch(url, { agent: _agent(url), timeout: 15000, ...opts });
-      if (r.status >= 500 && r.status < 600 && i < tentativas - 1){
+      const r = await fetch(url, { agent: _agent(url), timeout: 15000, ...o });
+      if (repete && r.status >= 500 && r.status < 600 && i < tentativas - 1){
         await new Promise(s => setTimeout(s, 400 * (i + 1)));
         continue;
       }
       return r;
     } catch (e){
       ultimoErro = e;
+      if (!(repete || (e && _NUNCA_SAIU.has(e.code)))) throw e;
       if (i < tentativas - 1) await new Promise(s => setTimeout(s, 400 * (i + 1)));
     }
   }
@@ -204,7 +212,7 @@ async function sbDelete(table, q){
 }
 async function sbUpsert(table, onConflict, rows){
   const r = await sbFetch(`${SB_URL}/rest/v1/${table}?on_conflict=${onConflict}`, {
-    method:'POST', headers: sbHeaders({ Prefer:'resolution=ignore-duplicates,return=minimal' }), body: JSON.stringify(rows) });
+    method:'POST', headers: sbHeaders({ Prefer:'resolution=ignore-duplicates,return=minimal' }), body: JSON.stringify(rows), _idempotente: true });
   if (!r.ok) throw new Error(`Supabase UPSERT ${table}: ${r.status} ${await r.text()}`);
   return true;
 }
@@ -232,6 +240,10 @@ const ROTULO={ entrada:'Entrada', saida_almoco:'Saída p/ almoço', retorno_almo
 const TIPO_LABEL={ ferias:'Férias', folga:'Folga', atestado:'Atestado', feriado:'Feriado', completar:'Completado (escala)' };
 const TIPO_LANC=['ferias','folga','atestado','feriado','completar'];
 
+/* 15/12/2026 (Codex A185): o dia só é COMPLETO com os pares fechados e em ordem — entrada e saída, e o almoço inteiro (saída E
+   retorno) ou nenhum dos dois (a jornada sem intervalo, como o expediente especial sem almoço). Antes bastava entrada e saída:
+   entrada 8h, saída pro almoço 12h, sem o retorno e saída 17h dava 240 min trabalhados, 240 de déficit e "completo". O dia
+   incompleto é PENDÊNCIA (falta batida ou ela está fora de ordem) — não entra nos totais fechados (nem déficit, nem extra). */
 function minutosDia(bs){
   const g=t=>bs.find(b=>b.tipo===t);
   const ent=g('entrada'), sa=g('saida_almoco'), ra=g('retorno_almoco'), sai=g('saida');
@@ -240,13 +252,26 @@ function minutosDia(bs){
   if(ra&&sai) trab+=diffMin(ra.momento,sai.momento);
   if(ent&&sai&&!sa&&!ra) trab=diffMin(ent.momento,sai.momento);
   if(sa&&ra) almoco=diffMin(sa.momento,ra.momento);
-  return { trab, almoco, completo: !!(ent&&sai) };
+  const seq=[ent,sa,ra,sai].filter(Boolean).map(x=>new Date(x.momento).getTime());
+  const emOrdem=seq.every((t,i)=>i===0 || t>seq[i-1]);
+  const completo = !!(ent&&sai) && (!!sa===!!ra) && emOrdem;
+  return { trab, almoco, completo, pendente: bs.length>0 && !completo };
+}
+/* 15/12/2026 (Codex A187): MAIS DE UM lançamento no mesmo dia (o lote grava por pessoa+dia+tipo) — o dia vale pelo de maior
+   prioridade, sempre o mesmo, em toda leitura (o histórico, o tratamento e o relatório): antes valia o último que o banco
+   devolvia, sem ordem, e com folga e feriado juntos as horas do feriado trabalhado sumiam ou não, conforme a leitura. */
+const PRIORIDADE_LANC=['feriado','atestado','ferias','folga','completar'];
+function juntarLanc(mapa, data, tipo){
+  const atual=mapa[data];
+  const pr=t=>{ const i=PRIORIDADE_LANC.indexOf(t); return i<0?99:i; };
+  if(atual==null || pr(tipo)<pr(atual)) mapa[data]=tipo;
+  return mapa;
 }
 /* progDe (opcional, 15/12/2026): dia → o programa da escala 5x2 (ou null). Dia com programa é apurado pela escala nova
    (ESCALA_5X2.apurarDia); dia sem programa — antes de 16/12, ou funcionário fora da lista — pelo cálculo de sempre, abaixo. */
 function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, progDe, hoje){
   const base = (todasDatas && todasDatas.length) ? todasDatas : [...new Set([...Object.keys(batidasPorDia), ...Object.keys(lancPorData)])].sort();
-  let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0, abonos=0, folgaTrab=0, faltasDias=0, faltasMin=0;
+  let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0, abonos=0, folgaTrab=0, faltasDias=0, faltasMin=0, diasPendentes=0;
   const detalhe=[];
   for(const dia of base){
     const dow=diaSemana(dia), abono=lancPorData[dia];
@@ -257,7 +282,8 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
       const mm=minutosDia(arr);
       const r=ESCALA_5X2.apurarDia(prog,{ trab:mm.trab, almoco:mm.almoco, completo:mm.completo, temBatida:arr.length>0 },abono||null,dia,hoje||dataSP(),tol);
       const horariosP={}; for(const t of ORDEM){ const x=arr.find(y=>y.tipo===t); horariosP[t]=x?horaSP(x.momento):''; }
-      if(!r.vazio){
+      if(r.pendente) diasPendentes++;   /* Codex A185: batida faltando/fora de ordem — fora dos totais fechados */
+      else if(!r.vazio){
         trabTotal+=r.trabalhado; espTotal+=r.esperado;
         if(r.saldo_efetivo>0) extras+=r.saldo_efetivo; else if(r.saldo_efetivo<0) deficit+=r.saldo_efetivo;
         abonos+=r.abono_min; folgaTrab+=r.folga_trabalhada; feriadoTrab+=r.feriado_trabalhado;
@@ -265,7 +291,7 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
         if(arr.length && !ESCALA_5X2.NAO_TRABALHA.has(prog.tipo) && mm.almoco>0 && mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)) almocosCurtos++;   /* 15/12/2026: o intervalo do dia na 5x2 */
       }
       const rot = r.credito_lancamento ? TIPO_LABEL[abono] : ((r.esperado===0 || r.falta) ? r.rotulo : null);
-      detalhe.push({ data:dia, dow, vazio:r.vazio, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol, almoco:mm.almoco, completo:mm.completo, horarios:horariosP,
+      detalhe.push({ data:dia, dow, vazio:r.vazio, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol, almoco:mm.almoco, completo:mm.completo, pendente:!!r.pendente, horarios:horariosP,
         feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), abono: rot });
       continue;
     }
@@ -278,7 +304,14 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
     let trab=0, almoco=0, completo=true, saldo=0;
     if(ehFeriadoTrab){ const m=minutosDia(arr); trab=m.trab; almoco=m.almoco; completo=m.completo; }
     else if(abono){ trab=esp; saldo=0; }
-    else if(temBatida){ const m=minutosDia(arr); trab=m.trab; almoco=m.almoco; completo=m.completo; saldo=trab-esp; }
+    else if(temBatida){ const m=minutosDia(arr); trab=m.trab; almoco=m.almoco; completo=m.completo; saldo=completo?trab-esp:0; }
+    /* Codex A185: o dia com batida faltando (ou fora de ordem) é PENDÊNCIA — nem trabalhado/previsto, nem extra/déficit */
+    const pendente = temBatida && !completo && (ehFeriadoTrab || !abono);
+    if(pendente){
+      diasPendentes++;
+      detalhe.push({ data:dia, dow, vazio:false, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo:0, saldo_efetivo:0, tol, almoco, completo:false, pendente:true, horarios, feriado_trabalhado:0, abono: ehFeriadoTrab?'Feriado trabalhado':null });
+      continue;
+    }
     if(real){
       if(ehFeriadoTrab){
         feriadoTrab += trab; // balde próprio; fora de trabalhado/previsto/extra
@@ -295,7 +328,8 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
     detalhe.push({ data:dia, dow, vazio:!real, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo, saldo_efetivo:saldoEf, tol, almoco, completo, horarios, feriado_trabalhado: ehFeriadoTrab?trab:0, abono: ehFeriadoTrab?'Feriado trabalhado':(abono?TIPO_LABEL[abono]:null) });
   }
   return { detalhe, trabalhado:trabTotal, esperado:espTotal, saldo:trabTotal-espTotal, extras, deficit, extras_sabado:extrasSabado, feriado_trabalhado:feriadoTrab, almocos_curtos:almocosCurtos,
-    abonos, folga_trabalhada:folgaTrab, faltas_dias:faltasDias, faltas_min:faltasMin };   /* (15/12/2026: as 4 últimas só vêm da escala 5x2) */
+    abonos, folga_trabalhada:folgaTrab, faltas_dias:faltasDias, faltas_min:faltasMin,   /* (15/12/2026: as 4 de antes só vêm da escala 5x2) */
+    dias_pendentes:diasPendentes };   /* Codex A185: dias com batida faltando/fora de ordem — fora dos totais */
 }
 
 // ── Senha (scrypt) e token de sessão ──────────────────────────────────
@@ -353,6 +387,23 @@ async function buscarPorEmail(email){ const a=await sbGet(`funcionarios?email=il
 async function funcionarioDoToken(token){ const t=verificarToken(token); if(!t||!t.id) return null; const a=await sbGet(`funcionarios?id=eq.${t.id}&ativo=eq.true&select=*`); const f=a[0]||null; if(!f) return null; if(t.v!==versaoSenha(f.senha_hash)) return null; /* senha resetada/trocada: sessão antiga morre */ return f; }
 function adminOk(req){ return !!ADMIN_TOKEN && req.headers['x-admin-token']===ADMIN_TOKEN; }
 function naoAutorizado(res){ json(res,401,{erro:'Não autorizado.'}); return true; }
+
+/* 15/12/2026 (Codex A183): batida escondida (correcao_pendente) SEM a solicitação de remoção pendente que a justifica volta a
+   aparecer — é o que sobrava quando o pedido não chegava a ser criado (ou foi decidido sem desfazer a marca). Por funcionário
+   e dia (sinalizar) ou geral (a lista de solicitações do gestor). → quantas voltaram */
+async function reconciliarOrfas(funcionarioId, data){
+  let q='batidas?correcao_pendente=is.true&select=id';
+  if(funcionarioId!=null) q+=`&funcionario_id=eq.${enc(funcionarioId)}`;
+  if(data) q+=`&data=eq.${enc(data)}`;
+  const escondidas=await sbGet(q);
+  if(!escondidas.length) return 0;
+  const pedidos=await sbGet(`solicitacoes_batida?acao=eq.remover&status=eq.pendente&batida_id=in.(${escondidas.map(x=>x.id).join(',')})&select=batida_id`);
+  const comPedido=new Set(pedidos.map(x=>String(x.batida_id)));
+  let n=0;
+  for(const b of escondidas){ if(comPedido.has(String(b.id))) continue; await sbPatch('batidas',`id=eq.${b.id}&correcao_pendente=is.true`,{correcao_pendente:false}); n++; }
+  if(n) console.warn(`[ponto] ${n} batida(s) escondida(s) sem pedido de correção voltaram a aparecer`);
+  return n;
+}
 
 // ── Rotas ─────────────────────────────────────────────────────────────
 function routes(readBody){
@@ -469,11 +520,22 @@ function routes(readBody){
         const { data, tipo, justificativa } = b;
         if(!data || !ORDEM.includes(tipo)){ json(res,400,{erro:'Dados incompletos.'}); return true; }
         if(!justificativa || String(justificativa).trim().length<5){ json(res,400,{erro:'Diga rapidinho o que houve (mínimo 5 caracteres).'}); return true; }
+        /* 15/12/2026 (Codex A183): a SOLICITAÇÃO nasce antes de a batida sair dos relatórios — antes a batida era escondida
+           primeiro e, se o pedido falhasse, ela sumia sem pedido nenhum pro gestor decidir (e sumia também da busca, que não
+           deixava sinalizar de novo). Se esconder a batida falhar, o pedido é desfeito. E a batida escondida SEM pedido
+           (o estrago de antes) volta a aparecer antes da busca. */
+        await reconciliarOrfas(f.id, data);
         const ex=await sbGet(`batidas?funcionario_id=eq.${f.id}&data=eq.${data}&tipo=eq.${tipo}&correcao_pendente=is.false&select=id,momento&order=momento.desc&limit=1`);
         if(!ex[0]){ json(res,400,{erro:'Não encontrei essa batida pra corrigir.'}); return true; }
         const bid=ex[0].id, momento=ex[0].momento;
-        await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true});
-        await sbInsert('solicitacoes_batida',{funcionario_id:f.id,data,tipo,momento,justificativa:String(justificativa).trim(),status:'pendente',acao:'remover',batida_id:bid},'return=minimal');
+        const jaPedida=await sbGet(`solicitacoes_batida?batida_id=eq.${bid}&acao=eq.remover&status=eq.pendente&select=id`);
+        let solId=jaPedida[0]?jaPedida[0].id:null;
+        if(!solId){
+          const ins=await sbInsert('solicitacoes_batida',{funcionario_id:f.id,data,tipo,momento,justificativa:String(justificativa).trim(),status:'pendente',acao:'remover',batida_id:bid},'return=representation');
+          solId=Array.isArray(ins)&&ins[0]?ins[0].id:(ins&&ins.id);
+        }
+        try{ await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true}); }
+        catch(e){ if(solId && !jaPedida[0]){ try{ await sbDelete('solicitacoes_batida',`id=eq.${enc(solId)}&status=eq.pendente`); }catch(e2){} } throw e; }
         json(res,200,{ok:true}); return true;
       }
 
@@ -491,6 +553,17 @@ function routes(readBody){
         const temT = t => bs.some(x=>x.tipo===t);
         const ordem = ordemDoDia(f.nome,data);
         const tipo = ordem.find(t=>!temT(t));
+        /* 15/12/2026 (Codex A181): o celular manda o tipo que ELE está batendo (o "próximo" que a tela mostrava). Se a entrada já
+           foi gravada e a resposta se perdeu, repetir o toque escolhia a próxima ausente — a SAÍDA PRO ALMOÇO. Agora: o tipo já
+           gravado devolve a batida de antes (sem gravar nada); o tipo que não é o próximo é recusado (a tela estava velha).
+           Celular de antes desta versão (sem o campo) segue como sempre. */
+        const esperado = ORDEM.includes(b.tipo_esperado) ? b.tipo_esperado : null;
+        if(esperado && temT(esperado)){
+          const ja=bs.find(x=>x.tipo===esperado);
+          const proxJ=ordem.find(t=>!temT(t))||null;
+          json(res,200,{ok:true,repetida:true,tipo:esperado,rotulo:ROTULO[esperado],hora:horaSP(ja.momento),distancia:dist,pendente_aprovacao:false,proximo:proxJ,proximo_rotulo:proxJ?ROTULO[proxJ]:null}); return true;
+        }
+        if(esperado && esperado!==tipo){ json(res,409,{erro:`A tela estava desatualizada: o próximo ponto é ${tipo?ROTULO[tipo]:'nenhum (o dia está completo)'}. Confira e bata de novo.`,desatualizada:true,proximo:tipo||null}); return true; }
         if(!tipo){ json(res,409,{erro:`Os ${ordem.length} pontos de hoje já foram registrados.`}); return true; }
         const agora=new Date().toISOString();
         let justUsada=null;
@@ -527,7 +600,7 @@ function routes(readBody){
         const bs=await sbGet(`batidas?funcionario_id=eq.${f.id}&data=gte.${inicio}&data=lte.${fim}&correcao_pendente=is.false&select=*&order=momento.asc`);
         const lancs=await sbGet(`lancamentos?funcionario_id=eq.${f.id}&data=gte.${inicio}&data=lte.${fim}&select=data,tipo`);
         const porDia={}; for(const x of bs)(porDia[x.data]=porDia[x.data]||[]).push(x);
-        const lmap={}; for(const l of lancs) lmap[l.data]=l.tipo;
+        const lmap={}; for(const l of lancs) juntarLanc(lmap,l.data,l.tipo);   /* Codex A187: a prioridade, não a ordem da leitura */
         const escDe=await montarEscalas([f.id]);
         const todasDatas=[]; let dd=new Date(inicio+'T12:00:00Z'); const fdd=new Date(fim+'T12:00:00Z');
         while(dd<=fdd){ todasDatas.push(dd.toISOString().slice(0,10)); dd.setUTCDate(dd.getUTCDate()+1); }
@@ -615,7 +688,7 @@ function routes(readBody){
         const bs=await sbGet(`batidas?funcionario_id=eq.${fid}&data=gte.${ini}&data=lte.${fim}&select=*&order=momento.asc`);
         const lancs=await sbGet(`lancamentos?funcionario_id=eq.${fid}&data=gte.${ini}&data=lte.${fim}&select=data,tipo`);
         const porDia={}; for(const x of bs){ if(x.correcao_pendente) continue; (porDia[x.data]=porDia[x.data]||[]).push(x); }
-        const lmap={}; for(const l of lancs) lmap[l.data]=l.tipo;
+        const lmap={}; for(const l of lancs) juntarLanc(lmap,l.data,l.tipo);   /* Codex A187 */
         const aprovs=await sbGet(`aprovacoes?funcionario_id=eq.${fid}&data=gte.${ini}&data=lte.${fim}&select=data,status`);
         const apMap={}; for(const a of aprovs) apMap[a.data]=a.status;
         const sols=await sbGet(`solicitacoes_batida?funcionario_id=eq.${fid}&data=gte.${ini}&data=lte.${fim}&status=eq.pendente&select=data`);
@@ -635,7 +708,7 @@ function routes(readBody){
           if(prog){   /* 15/12/2026: dia da escala 5x2 (ponto/ponto-escala-5x2.js) */
             const tolP=esc.tolerancia_min ?? 0, abonoP=lmap[data], arrP=porDia[data]||[];
             const mmP=minutosDia(arrP);
-            const r=ESCALA_5X2.apurarDia(prog,{ trab:mmP.trab, almoco:mmP.almoco, completo:mmP.completo, temBatida:arrP.length>0 },abonoP||null,data,hojeSP,tolP);
+            const r=ESCALA_5X2.apurarDia(prog,{ trab:mmP.trab, almoco:mmP.almoco, completo:mmP.completo, temBatida:arrP.length>0 },abonoP||null,data,hojeSP,tolP);   /* r.pendente: Codex A185 */
             const horariosP={}; for(const t of ORDEM){ const b=arrP.find(x=>x.tipo===t); horariosP[t]=b?horaSP(b.momento):''; }
             const fotosP = arrP.filter(x=>x.tem_foto).map(x=>({tipo:x.tipo, id:x.id, na_rede:!!x.na_rede, hora:horariosP[x.tipo]||''}));
             return { data, dow:diaSemana(data), escala:'Escala 5x2 ('+hhmmMin(cfg5.jornada_semanal_min).replace(':00','')+'h)', turnos:turnosDoProg(prog,cfg5.intervalo_min),
@@ -643,15 +716,15 @@ function routes(readBody){
                      feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,   /* Codex #1328: folga/feriado lançado à mão e com batida segue editável */
                      feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), rotulo:r.rotulo,
                      aprovacao: apMap[data]||null, solicitacao: solSet.has(data),
-                     horarios:horariosP, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol:tolP, fotos:fotosP, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[] };
+                     horarios:horariosP, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol:tolP, fotos:fotosP, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[], pendente:!!r.pendente };
           }
           const dow=diaSemana(data), esp=esc.jornada_min[String(dow)] ?? 0, tol=esc.tolerancia_min ?? 0, abono=lmap[data];
           const arr=porDia[data]||[];
           const ehFeriadoTrab=(abono==='feriado' && arr.length>0);
           const horarios={}; for(const t of ORDEM){ const b=arr.find(x=>x.tipo===t); horarios[t]=b?horaSP(b.momento):''; }
-          let trab, saldo;
-          if(ehFeriadoTrab){ const mm=minutosDia(arr); trab=mm.trab; saldo=0; }
-          else if(abono){ trab=esp; saldo=0; } else { const mm=minutosDia(arr); trab=mm.trab; saldo=trab-esp; }
+          let trab, saldo, pendenteD=false;
+          if(ehFeriadoTrab){ const mm=minutosDia(arr); trab=mm.trab; saldo=0; pendenteD=mm.pendente; }
+          else if(abono){ trab=esp; saldo=0; } else { const mm=minutosDia(arr); trab=mm.trab; pendenteD=mm.pendente; saldo=pendenteD?0:trab-esp; }   /* Codex A185: incompleto = pendência, sem saldo */
           const vazio=(arr.length===0 && !abono);
           const saldoEf = (vazio || ehFeriadoTrab) ? 0 : (Math.abs(saldo)<=tol ? 0 : saldo);
           const fotos = arr.filter(x=>x.tem_foto).map(x=>({tipo:x.tipo, id:x.id, na_rede:!!x.na_rede, hora:horarios[x.tipo]||''}));
@@ -659,7 +732,7 @@ function routes(readBody){
                    vazio, abono_tipo:abono||null, abono: ehFeriadoTrab?'Feriado trabalhado':(abono?TIPO_LABEL[abono]:null),
                    feriado_trab: ehFeriadoTrab, feriado_trabalhado: ehFeriadoTrab?trab:0,
                    aprovacao: apMap[data]||null, solicitacao: solSet.has(data),
-                   horarios, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo, saldo_efetivo:saldoEf, tol, fotos, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[] };
+                   horarios, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo, saldo_efetivo:saldoEf, tol, fotos, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[], pendente:pendenteD };
         });
         json(res,200,{dias}); return true;
       }
@@ -678,23 +751,27 @@ function routes(readBody){
           let val=''; if(/^\d{1,2}:\d{2}$/.test(raw)){ const [hh,mm]=raw.split(':'); val=`${hh.padStart(2,'0')}:${mm}`; }
           const ex=mapAtual[tipo];
           const oldHora = ex ? horaSP(ex.momento) : '';
+          const atual = oldHora;
+          if(val === atual && !Object.prototype.hasOwnProperty.call(corrMap,tipo)) continue;   // nada muda neste horário
+          /* 15/12/2026 (Codex A188): o registro do horário ORIGINAL vem ANTES de mexer na batida — antes a batida mudava primeiro
+             e, se o registro falhasse, a próxima tentativa lia o horário novo como "original" e a 1ª alteração se perdia. Agora
+             a falha deixa o registro com o original de verdade, e repetir só termina o que faltou. */
+          const temCorr = Object.prototype.hasOwnProperty.call(corrMap,tipo);
+          const original = temCorr ? corrMap[tipo] : oldHora;   // 1ª edição: original = valor batido
+          if(val !== original && !temCorr){
+            await sbInsert('correcoes_ponto',{funcionario_id,data,tipo,hora_original:original},'return=minimal');
+            corrMap[tipo]=original;
+          }
           // aplica na tabela de batidas
           if(val){
             const momento=montarMomento(data,val);
-            if(ex) await sbPatch('batidas',`id=eq.${ex.id}`,{momento});
+            if(ex){ if(val!==atual) await sbPatch('batidas',`id=eq.${ex.id}`,{momento}); }
             else   await sbInsert('batidas',{funcionario_id,tipo,momento,data},'return=minimal');
           } else if(ex){
             await sbDelete('batidas',`id=eq.${ex.id}`);
           }
-          // registro de alteração (antigo vermelho / novo azul)
-          const temCorr = Object.prototype.hasOwnProperty.call(corrMap,tipo);
-          const original = temCorr ? corrMap[tipo] : oldHora;   // 1ª edição: original = valor batido
-          if(val === original){
-            if(temCorr){ await sbDelete('correcoes_ponto',`funcionario_id=eq.${funcionario_id}&data=eq.${data}&tipo=eq.${tipo}`); delete corrMap[tipo]; }
-          } else if(!temCorr){
-            await sbInsert('correcoes_ponto',{funcionario_id,data,tipo,hora_original:original},'return=minimal');
-            corrMap[tipo]=original;
-          }
+          // voltou ao horário batido: o registro de alteração sai (depois de a batida estar certa)
+          if(val === original && temCorr){ await sbDelete('correcoes_ponto',`funcionario_id=eq.${funcionario_id}&data=eq.${data}&tipo=eq.${tipo}`); delete corrMap[tipo]; }
         }
         json(res,200,{ok:true, correcoes:corrMap}); return true;
       }
@@ -707,15 +784,20 @@ function routes(readBody){
       // Solicitações de batida esquecida — pendentes
       if (method==='GET' && p==='/ponto/admin/solicitacoes') {
         if(!adminOk(req)) return naoAutorizado(res);
+        try{ await reconciliarOrfas(null,null); }catch(e){ console.warn('[ponto] reconciliar batidas escondidas:', e.message); }   /* Codex A183 */
         json(res,200,await sbGet('solicitacoes_batida?select=*,funcionarios(nome,matricula)&status=eq.pendente&order=criado_em.asc')); return true;
       }
       if (method==='POST' && /^\/ponto\/admin\/solicitacoes\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);
         const id=p.split('/')[4]; const b=await readBody(req);
         if(!['aprovado','rejeitado'].includes(b.status)){ json(res,400,{erro:'Status inválido.'}); return true; }
-        const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}`,{status:b.status,decidido_em:new Date().toISOString()});
+        /* 15/12/2026 (Codex A184): a decisão só vale sobre a solicitação AINDA PENDENTE (o banco confere: status=eq.pendente) —
+           duas decisões do mesmo pedido dão uma só; a segunda recebe "já decidida". E se o efeito (criar, remover ou corrigir a
+           batida) falhar, a decisão é desfeita: o pedido volta pra lista, em vez de ficar "aprovado" sem o ponto. */
+        const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.pendente`,{status:b.status,decidido_em:new Date().toISOString()});
         const s=Array.isArray(upd)?upd[0]:upd;
-        if(s){
+        if(!s){ json(res,409,{erro:'Esta solicitação já foi decidida (ou não existe). Recarregue a lista.'}); return true; }
+        try{
           if(s.acao==='remover'){
             if(b.status==='aprovado' && s.batida_id){
               await sbDelete('batidas',`id=eq.${s.batida_id}`);                       // confirma a remoção
@@ -729,6 +811,10 @@ function routes(readBody){
             if(ex[0]) await sbPatch('batidas',`id=eq.${ex[0].id}`,{momento:s.momento});
             else await sbInsert('batidas',{funcionario_id:s.funcionario_id,tipo:s.tipo,momento:s.momento,data:s.data,justificativa:'lançado pelo funcionário (aprovado)'},'return=minimal');
           }
+        }catch(e){
+          try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }
+          catch(e2){ console.error('[ponto] solicitação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
+          throw e;
         }
         json(res,200,s); return true;
       }
@@ -737,10 +823,13 @@ function routes(readBody){
         if(!adminOk(req)) return naoAutorizado(res);
         const id=p.split('/')[4]; const b=await readBody(req);
         if(!['aprovado','rejeitado'].includes(b.status)){ json(res,400,{erro:'Status inválido.'}); return true; }
-        const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}`,{status:b.status,decidido_em:new Date().toISOString()});
+        /* 15/12/2026 (Codex A184): o mesmo da solicitação — só a aprovação PENDENTE é decidida (rejeitar e depois aprovar o
+           mesmo almoço dava dois resultados); o efeito que falha devolve a decisão */
+        const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.pendente`,{status:b.status,decidido_em:new Date().toISOString()});
         const ap=Array.isArray(upd)?upd[0]:upd;
+        if(!ap){ json(res,409,{erro:'Este almoço já foi decidido (ou não existe). Recarregue a lista.'}); return true; }
         // Rejeitado: o almoço passa a contar como o mínimo do dia (1h; na escala 5x2, o intervalo do dia) — empurra o retorno
-        if(b.status==='rejeitado' && ap){
+        if(b.status==='rejeitado') try{
           const cfg=await getConfig();
           const fAp=((await sbGet(`funcionarios?id=eq.${enc(ap.funcionario_id)}&select=nome`))[0]||{}).nome||'';
           const min=almocoMinDoDia(fAp, ap.data, cfg.almoco_minimo||60);   /* 15/12/2026: na escala 5x2, o intervalo do dia */
@@ -750,6 +839,10 @@ function routes(readBody){
             const novo=new Date(new Date(sa.momento).getTime()+min*60000).toISOString();
             await sbPatch('batidas',`id=eq.${ra.id}`,{momento:novo});
           }
+        }catch(e){
+          try{ await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.rejeitado`,{status:'pendente',decidido_em:null}); }
+          catch(e2){ console.error('[ponto] aprovação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
+          throw e;
         }
         json(res,200,ap); return true;
       }
@@ -822,10 +915,14 @@ function routes(readBody){
         if(!adminOk(req)) return naoAutorizado(res);
         const b=await readBody(req); const { funcionario_id, data, tipo }=b;
         if(!funcionario_id || !data){ json(res,400,{erro:'Dados incompletos.'}); return true; }
-        await sbDelete('lancamentos',`funcionario_id=eq.${funcionario_id}&data=eq.${data}`);
+        /* 15/12/2026 (Codex A186): valida ANTES de apagar, e o novo entra antes de o antigo sair — tipo inválido ou gravação que
+           falha deixam o dia como estava. Só a remoção pedida (sem tipo) deixa o dia sem lançamento. */
+        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }
         if(tipo){
-          if(!TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }
-          await sbInsert('lancamentos',{funcionario_id,data,tipo,observacao:null},'return=minimal');
+          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);
+          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);
+        } else {
+          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);
         }
         json(res,200,{ok:true}); return true;
       }
@@ -940,7 +1037,7 @@ function routes(readBody){
         const bs=await sbGet(`batidas?select=*&correcao_pendente=is.false&data=gte.${inicio}&data=lte.${fim}&order=momento.asc`);
         const lancs=await sbGet(`lancamentos?select=funcionario_id,data,tipo&data=gte.${inicio}&data=lte.${fim}`);
         const bat={}; for(const x of bs){ (bat[x.funcionario_id]=bat[x.funcionario_id]||{}); (bat[x.funcionario_id][x.data]=bat[x.funcionario_id][x.data]||[]).push(x); }
-        const lmap={}; for(const l of lancs)(lmap[l.funcionario_id]=lmap[l.funcionario_id]||{})[l.data]=l.tipo;
+        const lmap={}; for(const l of lancs) juntarLanc((lmap[l.funcionario_id]=lmap[l.funcionario_id]||{}),l.data,l.tipo);   /* Codex A187 */
         const fids=new Set([...Object.keys(bat), ...Object.keys(lmap)].map(Number));
         /* Codex #1328: quem está na escala 5x2 entra no relatório mesmo sem nenhuma batida no mês — senão as faltas dele não aparecem */
         { const c5=escala5x2.config().cfg; if(fim>=c5.vigencia){ const nomes5=new Set(c5.funcionarios.map(ESCALA_5X2.chaveNome)); for(const f of funcs) if(f.ativo!==false && nomes5.has(ESCALA_5X2.chaveNome(f.nome))) fids.add(Number(f.id)); } }
