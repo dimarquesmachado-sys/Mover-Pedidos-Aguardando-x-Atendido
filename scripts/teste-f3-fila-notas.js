@@ -131,6 +131,27 @@ const sujar = () => { vistos.length = 0; };
       assert.strictEqual(posts, caso === 'trava' ? 1 : 0, 'Codex #1348: ' + caso + (naEspera ? ' (lista de espera)' : ' (janela)') + ' — a chamada abandonada ainda postou a nota: ' + posts + ' POST(s)');
       delete process.env.F3_PRAZO_NF_MS;
     }
+    /* Codex #1348 (3ª): o REENVIO MANUAL cujo push direto fica sem resposta deixa a nota em dúvida — a rodada automática
+       seguinte não posta de novo */
+    { let posts = 0;
+      rede = async (u, o) => {
+        if (o.method === 'POST') { posts++; throw Object.assign(new Error('network timeout'), { type: 'request-timeout' }); }
+        if (/\/xml\//.test(u)) return { ok: true, status: 200, text: async () => '<xml/>' };
+        return { ok: true, status: 200, json: async () => ({ shipping: { id: 9 }, status: 'ready_to_ship', substatus: 'invoice_pending' }) };
+      };
+      /* o Bling de mentira faz o envio nativo falhar, pra o manual cair no push direto (com o cliente do ML de produção) */
+      const processados = new Set();
+      const f3 = require('../lib/fiscal/nfe-ml-fluxo').criarFluxoNFeML({ rotulo: 'FILA', dirTravadas: dir, envMaxNfeMl: 'T_MAX_F', envNfJanelaDias: 'T_JAN_F', envF3MaxChecagens: 'T_CHK_F',
+        pecas: { tokenManager: { garantirToken: async () => 'tb', renovarToken: async () => 'tb' }, mlTokenManager: { garantirTokenML: async () => 'tml' },
+          blingApi: { ME_LOJA_IDS: [7], mensagemCanalFaltando: () => 'x', enviarNFeParaLojaVirtual: async () => { throw new Error('Bling enviar-loja-virtual HTTP 500'); },
+            getNFesAutorizadas: async () => [{ id: 601 }], getNFeDetalhe: async () => nota(601, { xml: 'http://x/xml/601' }),
+            jaProcessado: (f, id) => processados.has(String(id)), marcarProcessado: (f, id) => processados.add(String(id)) },
+          mlApi: mlReal } });
+      let er = null; await f3.enviarNFeUnica(601).catch((e) => { er = e; });
+      assert.ok(er && er.ambiguo && posts === 1, 'o reenvio manual sem resposta do ML sai ambíguo: ' + (er && er.message));
+      await f3.rotinaNFeML();
+      assert.strictEqual(posts, 1, 'Codex #1348: a rodada automática postou de novo a nota que o manual deixou em dúvida');
+      assert.ok(f3.estadoNFeML().esperando_a_vez.some((x) => x.nfe === '601' && /reenvio manual/.test(x.motivo)), 'o estado mostra a dúvida do manual'); }
     /* o prazo da nota A estoura e a rodada SEGUE viva (lendo a nota B) quando o XML de A chega: A não posta */
     { let posts = 0, xmls = 0, soltarXml = null, soltarB = null;
       rede = async (u, o) => {

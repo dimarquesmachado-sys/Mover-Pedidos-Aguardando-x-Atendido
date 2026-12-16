@@ -238,6 +238,12 @@
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
    "de": "oque, true, () => { ctl.desistiu = true; });",
    "para": "oque, true, () => {});"
+  },
+  {
+   "nome": "n42 — o reenvio manual sem resposta não deixa a dúvida (Codex #1348)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "          _esperar(nfeId, DUVIDA_MS, 'dúvida (reenvio manual): ' + (eML.message || ''));\n",
+   "para": ""
   }
  ]
 }
