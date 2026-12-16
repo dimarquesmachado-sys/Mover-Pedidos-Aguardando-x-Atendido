@@ -1,0 +1,87 @@
+{
+ "origem": "15/12/2026 — Codex A097: a tarifa do TikTok com a mesma decisão (extrato > regra provisória) no total, canal, dia, SKU, estado, lista e busca do histórico",
+ "_nota": "cada mutação desfaz uma proteção; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-historico-tiktok-tarifa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 — o extrato volta a ser ignorado (a regra estima por cima da tarifa real)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "  if (reg && Number(reg.tarifa) > 0) {\n    const dif",
+   "para": "  if (false) {\n    const dif"
+  },
+  {
+   "nome": "t2 — a tarifa do extrato não substitui a do Bling",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "    return Math.abs(dif) >= 0.01 ? { dif, origem: 'extrato' } : null;",
+   "para": "    return null;"
+  },
+  {
+   "nome": "t3 — a regra provisória vale antes de 15/07",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "  if (String(g.data || '').slice(0, 10) < '2026-07-15') return null;\n  const base",
+   "para": "  const base"
+  },
+  {
+   "nome": "t4 — o SKU não acompanha o ajuste",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (rf.ps) rf.ps.mar -= parte;\n",
+   "para": ""
+  },
+  {
+   "nome": "t5 — o estado não acompanha o ajuste",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (rf.pu) rf.pu.mar -= parte;\n",
+   "para": ""
+  },
+  {
+   "nome": "t6 — a última parte não leva a sobra",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          const parte = (i === g.refs.length - 1) ? _resto :",
+   "para": "          const parte = false ? _resto :"
+  },
+  {
+   "nome": "t7 — a lista de pedidos não aplica a tarifa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          oT.comissao += aj.dif;\n          const _vmT",
+   "para": "          const _vmT"
+  },
+  {
+   "nome": "t8 — a margem do pedido da lista não acompanha",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          oT.margem -= aj.dif * (oT.vprod > 0 ? Math.min(1, _vmT / oT.vprod) : 0);\n",
+   "para": ""
+  },
+  {
+   "nome": "t9 — a busca não aplica a tarifa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (!gT.mc_incompleta) gT.mc = r2c(gT.mc - aj.dif);   // pedido completo: todas as linhas têm margem\n",
+   "para": ""
+  },
+  {
+   "nome": "t10 — o pedido não diz que a tarifa é estimada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          oT.tarifa_tiktok = aj.origem;",
+   "para": "          oT.tarifa_tiktok = undefined;"
+  },
+  {
+   "nome": "t11 — o extrato conta como estimativa no aviso",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "        if (aj.origem === 'estimada') _tkEstimadas++;",
+   "para": "        _tkEstimadas++;"
+  },
+  {
+   "nome": "t12 — o arquivo do extrato de outra empresa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "'_tiktok_financeiro_' + EMPRESA + '.json'), null);",
+   "para": "'_tiktok_financeiro_girassol.json'), null);"
+  },
+  {
+   "nome": "t13 — pedido antigo fora do grupo (o extrato não vale antes de 15/07)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "            if (String(l.canal || '').toLowerCase() === 'tiktok') {\n              const kTk",
+   "para": "            if (String(l.canal || '').toLowerCase() === 'tiktok' && String(l.data_venda || '') >= '2026-07-15') {\n              const kTk"
+  }
+ ]
+}
