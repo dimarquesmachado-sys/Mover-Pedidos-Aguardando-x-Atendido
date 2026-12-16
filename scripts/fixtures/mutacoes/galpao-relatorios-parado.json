@@ -1304,8 +1304,8 @@
   {
    "nome": "e3 a aba do 🧊 não existe",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "['caminho', '🚶 O caminho'], ['parado', '🧊 Parado e espaço']];",
-   "para": "['caminho', '🚶 O caminho']];",
+   "de": "['caminho', '🚶 O caminho'], ['parado', '🧊 Parado e espaço'], ['espaco', '📏 Espaço']];",
+   "para": "['caminho', '🚶 O caminho'], ['espaco', '📏 Espaço']];",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]
@@ -1313,8 +1313,8 @@
   {
    "nome": "e4 a peça do parado fora da tela",
    "arquivo": "lib/checkout/painel/relatorios-galpao.js",
-   "de": "  ['/*{{RELATORIO_PARADO_JS}}*/', 'relatorio-parado-galpao.js']];",
-   "para": "  ];",
+   "de": "  ['/*{{RELATORIO_PARADO_JS}}*/', 'relatorio-parado-galpao.js'],   /* (13/12, 10d",
+   "para": "  /* (13/12, 10d",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

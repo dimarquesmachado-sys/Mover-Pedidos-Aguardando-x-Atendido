@@ -73,8 +73,8 @@
   {
    "nome": "r2 a lista sem a vizinha",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0)",
-   "para": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0)"
+   "de": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo', '/localizacao-espaco'].indexOf(rota) < 0)",
+   "para": "'/localizacao-caixa-pendentes', '/localizacao-caixa-semcodigo', '/localizacao-espaco'].indexOf(rota) < 0)"
   },
   {
    "nome": "r3 a vizinha some da lista",

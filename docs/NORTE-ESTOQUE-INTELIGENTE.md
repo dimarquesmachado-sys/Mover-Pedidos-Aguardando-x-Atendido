@@ -105,7 +105,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
-| 6c | O retrato de hoje: o que já coube e o espaço mal usado — por VOLUME, com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | ⬜ |
+| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ⬜ (6c2) a capacidade observada guardada (o "já coube") |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
@@ -200,6 +200,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Como.** De madrugada, um retrato por posição (`ocupação = caixas × volume da caixa ÷ volume útil da posição`, e a observada
   por produto e tipo de posição), guardado em /data. A observada só SOBE com contagem nova; contagem menor não apaga o que já
   coube. A observada de um produto vence quando a caixa master dele muda de medida.
+- **Feito (6c1, 16/12).** A aba **📏 Espaço** dos 📊 Relatórios (`GET /localizacao-espaco`, `lib/galpao-palete › retratoDoEspaco`,
+  `lib/checkout/painel/relatorio-espaco-galpao`; só o admin, como os outros relatórios). Junta as duas empresas do galpão. A ocupação de uma posição é a soma, produto a
+  produto, de quanto cada um ocupa do que caberia dele sozinho ali: caixa master, peça na caixa dela e SKUs diferentes juntos (o
+  dono, 16/12). Uma posição com um item sem a conta fica "sem conta", com o porquê. Mal usada: abaixo de 20% (D7), e só com o
+  estoque das duas empresas. Não fecha: o produto com mais do que a conta diz. O inventário em andamento (o dono, 16/12: *"os
+  estoquistas ainda tao fazendo inventario"*): a posição sem nada contado não entra, porque não é "vazia"; cada posição mostra a
+  data da contagem de verdade (`contagem_em`). Falta o 6c2: guardar a capacidade observada (o "já coube"), que só cresce.
 - **Aceite (Codex).** A posição com código conta as caixas pelos registros delas (nunca as peças ÷ a última caixa do produto);
   a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
   a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição

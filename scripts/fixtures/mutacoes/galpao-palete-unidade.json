@@ -58,8 +58,8 @@
   {
    "nome": "u10 o mapeamento sem a peça",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
-   "para": "conhecidas[chaveSku(it.sku)], undefined, null)"
+   "de": "b.endereco.codigo, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
+   "para": "b.endereco.codigo, it, conhecidas[chaveSku(it.sku)], undefined, null)"
   },
   {
    "nome": "u12 o mapeamento quebra sem a tabela",

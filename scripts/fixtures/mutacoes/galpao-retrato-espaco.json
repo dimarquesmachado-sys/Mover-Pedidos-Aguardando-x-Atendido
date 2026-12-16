@@ -1,0 +1,237 @@
+{
+ "origem": "📏 O retrato do espaço (16/12 — passo 6c do norte do estoque; o dono: “ver os espaços no galpão e checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs” e “os estoquistas ainda tao fazendo inventario”)",
+ "_nota": "a ocupação somada da posição, o mal usado (só com as duas empresas), o não fecha, o sem conta, a rota com a vizinha e a aba dos relatórios",
+ "testes": [
+  "scripts/teste-galpao-retrato-espaco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o limiar vira 30%",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const LIMIAR_MAL_USADA = 0.2;",
+   "para": "const LIMIAR_MAL_USADA = 0.3;"
+  },
+  {
+   "nome": "r2 a posição com um item sem conta entra pela metade",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "      if (!c) motivo = 'sem_medida';\n",
+   "para": "      if (!c) return l;\n"
+  },
+  {
+   "nome": "r3 a posição sem saber quantas entra",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "      else if (tem == null) motivo = 'sem_quantas';\n",
+   "para": ""
+  },
+  {
+   "nome": "r4 o mal usado sem a vizinha",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (vizOk && ocupacao < limiar) {",
+   "para": "if (ocupacao < limiar) {"
+  },
+  {
+   "nome": "r5 o mal usado com 20% exato",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (vizOk && ocupacao < limiar) {",
+   "para": "if (vizOk && ocupacao <= limiar) {"
+  },
+  {
+   "nome": "r6 a ocupação só do 1º item",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "      else soma += tem / cabem;",
+   "para": "      else soma = tem / cabem;"
+  },
+  {
+   "nome": "r7 o cabem sem a deitada",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  return c.deitada && c.deitada.caixas > 0 ? c.deitada.caixas : 0;",
+   "para": "  return 0;"
+  },
+  {
+   "nome": "r8 o cabem pela deitada mesmo em pé cabendo",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (c.caixas > 0) return c.caixas;\n",
+   "para": ""
+  },
+  {
+   "nome": "r9 o não fecha some",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "      if (cabem != null && tem != null && tem > cabem) naoFecham.push(",
+   "para": "      if (false) naoFecham.push("
+  },
+  {
+   "nome": "r10 o não fecha com igual",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "tem != null && tem > cabem) naoFecham",
+   "para": "tem != null && tem >= cabem) naoFecham"
+  },
+  {
+   "nome": "r11 as mal usadas sem ordem",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  mal.sort((a, b) => a.ocupacao - b.ocupacao ||",
+   "para": "  mal.sort((a, b) => 0 ||"
+  },
+  {
+   "nome": "r12 a data da contagem a mais velha",
+   "arquivo": "lib/galpao-palete.js",
+   "de": ".filter(Boolean).sort().pop() || null;",
+   "para": ".filter(Boolean).sort().shift() || null;"
+  },
+  {
+   "nome": "r13 a posição sem conta não conta o motivo",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "    if (motivo) { semConta[motivo] = (semConta[motivo] || 0) + 1; continue; }",
+   "para": "    if (motivo) { continue; }"
+  },
+  {
+   "nome": "r14 o limiar inválido vale",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "o.limiar > 0 && o.limiar < 1 ? o.limiar : LIMIAR_MAL_USADA",
+   "para": "o.limiar != null ? o.limiar : LIMIAR_MAL_USADA"
+  },
+  {
+   "nome": "r15 o carimbo da vizinha some",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "empresa_nome: it.empresa_nome || null, tem",
+   "para": "empresa_nome: null, tem"
+  },
+  {
+   "nome": "r16 porPosicao com as vazias",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (its.length) posicoes[e] = its;",
+   "para": "      posicoes[e] = its;"
+  },
+  {
+   "nome": "r17 a rota com a área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const ends = Object.keys(r.posicoes).filter((e) => !ehDefeito(e));",
+   "para": "const ends = Object.keys(r.posicoes);"
+  },
+  {
+   "nome": "r18 a rota sem a peça na caixa dela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "GPAL.capacidadeDoItem(med, e, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
+   "para": "GPAL.capacidadeDoItem(med, e, it, conhecidas[chaveSku(it.sku)], undefined, null)"
+  },
+  {
+   "nome": "r19 a rota quebra sem as medidas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const med = medidasDoGalpao();\n      const ends",
+   "para": "      const med = GMED.todas().medidas;\n      const ends"
+  },
+  {
+   "nome": "r20 a rota sem dizer que as medidas não leram",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "medidas_erro: med ? undefined : 'as medidas das posições não leram'",
+   "para": "medidas_erro: undefined"
+  },
+  {
+   "nome": "r21 a rota sem a vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (okO) m.itens = m.itens.concat((o.corpo.itens || []).map((x) => carimbar(x, v)));\n      m.retrato",
+   "para": "      m.retrato"
+  },
+  {
+   "nome": "r22 a rota diz mal usada sem a vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m.retrato = GPAL.retratoDoEspaco(m.itens, { vizinha_ok: okO });",
+   "para": "m.retrato = GPAL.retratoDoEspaco(m.itens, { vizinha_ok: true });"
+  },
+  {
+   "nome": "r23 a rota sem passar pela vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "'/localizacao-caixa-semcodigo', '/localizacao-espaco'].indexOf(rota)",
+   "para": "'/localizacao-caixa-semcodigo'].indexOf(rota)"
+  },
+  {
+   "nome": "r24 a contagem de verdade trocada pela do mover",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "contado_em: it.contagem_em || it.contado_em || null",
+   "para": "contado_em: it.contado_em || null"
+  },
+  {
+   "nome": "r25 o número das mal usadas sem a vizinha",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "n(r.vizinha_ok ? r.mal_usadas.length : '—',",
+   "para": "n(r.mal_usadas.length,"
+  },
+  {
+   "nome": "r26 a nota do inventário some",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "    var h = '<div class=\"rl-nota\">📋 O inventário ainda está em andamento",
+   "para": "    var h = '' && '<div class=\"rl-nota\">📋 O inventário ainda está em andamento"
+  },
+  {
+   "nome": "r27 a nota da vizinha some",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "    if (!r.vizinha_ok) h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "r28 a lista sai sem a vizinha",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "    if (!r.vizinha_ok) return '';\n",
+   "para": ""
+  },
+  {
+   "nome": "r29 o link da posição errado",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "prefixo + '/localizacao?pos=' + encodeURIComponent(endereco)",
+   "para": "prefixo + '/localizacao'"
+  },
+  {
+   "nome": "r30 a peça em caixas",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "function unidade(fonte, n) { return fonte === 'unidade' ? ' un.' :",
+   "para": "function unidade(fonte, n) { return false ? ' un.' :"
+  },
+  {
+   "nome": "r31 a lista sem o corte",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "var lin = r.mal_usadas.slice(0, MAX_LINHAS).map(",
+   "para": "var lin = r.mal_usadas.map("
+  },
+  {
+   "nome": "r32 a dona da vizinha some",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "(l.empresa_nome ? ' (' + l.empresa_nome + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "r33 a tela sem a aba",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('relEspaco').hidden = aberto !== 'espaco';\n",
+   "para": ""
+  },
+  {
+   "nome": "r34 a tela sem carregar",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }\n",
+   "para": ""
+  },
+  {
+   "nome": "r35 a tela sem o atualizar",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (d.acao === 'e-atualizar') { carregarEspaco(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r36 a aba na lista some",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": ", ['espaco', '📏 Espaço']];",
+   "para": "];"
+  },
+  {
+   "nome": "r37 a peça fora da tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.js",
+   "de": "  ['/*{{RELATORIO_ESPACO_JS}}*/', 'relatorio-espaco-galpao.js']];",
+   "para": "  ['/*{{RELATORIO_X_JS}}*/', 'relatorio-espaco-galpao.js']];"
+  },
+  {
+   "nome": "r38 a aba sem a largura toda",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  #relEspaco{grid-template-columns:minmax(0,1fr)}",
+   "para": "  #relEspaco{}"
+  }
+ ]
+}
