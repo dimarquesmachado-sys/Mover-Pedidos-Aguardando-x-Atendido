@@ -106,7 +106,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
-| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ⬜ (6c2) a capacidade observada guardada (o "já coube") |
+| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ⬜ (6c3) a conta usar o "já coube" |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
@@ -207,7 +207,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   dono, 16/12). Uma posição com um item sem a conta fica "sem conta", com o porquê. Mal usada: abaixo de 20% (D7), e só com o
   estoque das duas empresas. Não fecha: o produto com mais do que a conta diz. O inventário em andamento (o dono, 16/12: *"os
   estoquistas ainda tao fazendo inventario"*): a posição sem nada contado não entra, porque não é "vazia"; cada posição mostra a
-  data da contagem de verdade (`contagem_em`). Falta o 6c2: guardar a capacidade observada (o "já coube"), que só cresce.
+  data da contagem de verdade (`contagem_em`).
+- **Feito (6c2, 16/12).** O que já coube fica guardado (`lib/galpao-ja-coube`, a etapa "o que já coube no galpão" da madrugada
+  de cada empresa; o arquivo `galpao-ja-coube.json` na pasta dela). A observação é a do item 1 acima. A chave é o produto, a caixa
+  (as três medidas em qualquer ordem, até 0,5 cm) e a geometria útil do lugar (`lugarDoNivel`, até 1 cm). Só sobe. Fica de fora:
+  a área de defeito, o prédio ou o nível com medida pra conferir, e as medidas que não leram. Uma escolha minha: as caixas que
+  somam MAIS volume do que o lugar tem não ensinam. Isso não é a equipe guardando melhor que a conta, é medida ou contagem errada,
+  e uma observação errada guardada nunca sairia (só sobe). A rodada diz quantas são.
+  Falta o 6c3: a conta passar a valer a observada quando ela passa da calculada, com as travas por cima (peso, empilhamento), e a
+  tela dizer "já couberam N aqui".
 - **Aceite (Codex).** A posição com código conta as caixas pelos registros delas (nunca as peças ÷ a última caixa do produto);
   a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
   a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
