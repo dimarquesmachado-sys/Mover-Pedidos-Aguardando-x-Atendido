@@ -1,0 +1,153 @@
+{
+ "origem": "15/12/2026 — item D1 da onda 1 (Codex A092–A096): fonte de despesa que falta é PARCIAL, não zero; voltar ao período dá o mesmo lucro; topo e pedido com a mesma decisão do frete",
+ "_nota": "cada mutação desfaz uma proteção; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-dash-lucro-fontes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 — o total volta a ler zero quando a fonte não está no cache (A092/A093)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  return { estado: falhou ? 'falha' : 'carregando', valor:null, nome:nome };",
+   "para": "  return { estado: 'ok', valor:0, nome:nome };"
+  },
+  {
+   "nome": "d2 — a resposta atrasada do ML pinta a tela de outro período (A092)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; } else _mlbFalha[ck] = Date.now();\n  if(!_despAinda(ck)) return;",
+   "para": "  if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; } else _mlbFalha[ck] = Date.now();"
+  },
+  {
+   "nome": "d3 — a resposta atrasada da Shopee pinta a tela de outro período (A092)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(d && d.ok){ _shpCache[ck] = d; delete _shpFalha[ck]; } else _shpFalha[ck] = Date.now();\n  if(!_despAinda(ck)) return;",
+   "para": "  if(d && d.ok){ _shpCache[ck] = d; delete _shpFalha[ck]; } else _shpFalha[ck] = Date.now();"
+  },
+  {
+   "nome": "d4 — a falha não é marcada (vira carregando pra sempre / laço de pedidos)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; } else _mlbFalha[ck] = Date.now();",
+   "para": "  if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; }"
+  },
+  {
+   "nome": "d5 — a falha volta à rede na hora (o render chama o carregador: laço)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  const falta = falha[ck] ? 60000 - (Date.now() - falha[ck]) : 0;",
+   "para": "  const falta = 0;"
+  },
+  {
+   "nome": "d6 — a falha não refaz o topo (fica em carregando)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); }\n  // 02/08",
+   "para": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); return; }\n  // 02/08"
+  },
+  {
+   "nome": "d7 — sem coleta feita conta como zero confirmado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    function(d){ return !!d.atualizado; },",
+   "para": "    function(d){ return true; },"
+  },
+  {
+   "nome": "d8 — o canal que a empresa não usa vira PARCIAL",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(naoAplica) return { estado:'nao_aplica', valor:0 };",
+   "para": "  if(false) return { estado:'nao_aplica', valor:0 };"
+  },
+  {
+   "nome": "d9 — o crédito do ML volta pra despesa",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return (c.ads||0)+(c.full||0)+(c.devolucao||0)+(c.assinatura||0)+(c.imposto||0)+(c.decola||0); });",
+   "para": "return (c.ads||0)+(c.full||0)+(c.devolucao||0)+(c.assinatura||0)+(c.imposto||0)+(c.decola||0)+(c.credito||0); });"
+  },
+  {
+   "nome": "d10 — o card Taxas e Fretes não diz PARCIAL",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "a venda deles n\\u00e3o entra aqui</div>'):'')+avisoDespParcial(dp3)+'</div>';",
+   "para": "a venda deles n\\u00e3o entra aqui</div>'):'')+'</div>';"
+  },
+  {
+   "nome": "d11 — o Lucro Bruto não diz PARCIAL",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';",
+   "para": "linhaAvisoMargem(_avMg)+'</div></div>';"
+  },
+  {
+   "nome": "d12 — 'histórico completo' com fonte faltando",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "((usaHist&&!dp.parcial)?",
+   "para": "((usaHist)?"
+  },
+  {
+   "nome": "d13 — o escrow fechado volta pra depois do frete do Bling (A095)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  else if (ck==='shopee' && h.escrow_final) {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)",
+   "para": "  else if ((num(h.frete_mkt)||0) > 0) { frV = Number(h.frete_mkt); frFonte = 'bling'; }\n  else if (ck==='shopee' && h.escrow_final) {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)"
+  },
+  {
+   "nome": "d14 — o topo volta a ignorar o frete da Magalu provisória (A094)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      { const _fr = freteDoPedido(h); frV += _fr.paraMC; frEmb += _fr.embutido; }",
+   "para": "      { const _fr = freteDoPedido(h); if(_fr.frFonte!=='magalu') frV += _fr.paraMC; frEmb += _fr.embutido; }"
+  },
+  {
+   "nome": "d15 — o frete embutido no repasse sai de novo da margem",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };",
+   "para": "  return { frV, frFonte, paraMC: (frV||0), embutido };"
+  },
+  {
+   "nome": "d17 — o repasse sem tarifa volta a ficar fora do topo (A096)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      if(aliq==null || (tReal==null && tx==null && rCan==null)){ semCfg++;",
+   "para": "      if(aliq==null || (tReal==null && tx==null)){ semCfg++;"
+  },
+  {
+   "nome": "d18 — o calcPL volta a descontar o frete embutido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  const frVparaMC = _fr.paraMC;",
+   "para": "  const frVparaMC = (frV||0);"
+  },
+  {
+   "nome": "d19 — o motoboy do Flex sai da margem do escrow fechado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }",
+   "para": "  else if (h.flex && !h.escrow_final) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }"
+  },
+  {
+   "nome": "d16 — o frete embutido some do card Taxas e Fretes",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };",
+   "para": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: 0 };"
+  },
+  {
+   "nome": "d20 — voltar ao período que falhou deixa o detalhe do período anterior (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }",
+   "para": "  if(falta > 0){ _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }"
+  },
+  {
+   "nome": "d21 — voltar ao período que falhou não agenda a nova tentativa (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }",
+   "para": "  if(falta > 0){ el.innerHTML = msgFalha; return true; }"
+  },
+  {
+   "nome": "d22 — as tentativas se acumulam (não troca o alvo)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(_despTimer[fonte]) clearTimeout(_despTimer[fonte]);\n",
+   "para": ""
+  },
+  {
+   "nome": "d23 — o frete do escrow some quando o Flex é a fonte (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if (temRenda && ck==='shopee' && h.escrow_final) embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);",
+   "para": "  if (temRenda && ck==='shopee' && h.escrow_final && frFonte!=='flex') embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);"
+  },
+  {
+   "nome": "d24 — o frete da Magalu liquidada some do card",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  else if (temRenda && ck==='magalu') embutido = Math.max(0, num(h.mag_frete_copart)||0);",
+   "para": ""
+  }
+ ]
+}

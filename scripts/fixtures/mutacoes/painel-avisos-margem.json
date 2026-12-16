@@ -9,8 +9,8 @@
   {
    "nome": "a1 o card perde a linha do aviso",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "linhaAvisoMargem(_avMg)+'</div></div>';",
-   "para": "'</div></div>';"
+   "de": "linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';",
+   "para": "avisoDespParcial(dp)+'</div></div>';"
   },
   {
    "nome": "a2 a faixa nasce aberta",

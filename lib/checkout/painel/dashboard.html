@@ -1390,7 +1390,7 @@ function dBR(d){
 // 02/08 — despesas do ML que NÃO são por pedido (publicidade, armazenagem Full, devolução) e
 // por isso nunca apareceram no dashboard. Vêm da API oficial de faturamento do ML, guardada em
 // disco pela rotina diária — aqui só lemos o resumo do período escolhido.
-let _mlbCache = {}, MLB_PER = null, MLB_CK = '';   // despesas do ML do período em exibição
+let _mlbCache = {}, _mlbFalha = {}, _mlbVoo = {};   // despesas do ML por período (15/12: a falha e o pedido em voo também, pro topo saber que falta)
 
 /* 06/09 -- aviso de venda que não chega ao Bling; só quando o conserto automático não dá conta
    (muita falta = integração caída, que precisa de reautorização no navegador).
@@ -1466,16 +1466,24 @@ async function carregarDespesasML(){
   const iv = intervalo(); const ck = iv.de + '|' + iv.ate;
   const el = document.getElementById('mlbCards'); if(!el) return;
   if(_mlbCache[ck]){ desenharDespesasML(_mlbCache[ck]); return; }
+  /* 15/12 (Codex A092/A093): a resposta é guardada pelo período que ELA pediu, e só desenha (e refaz o topo) se a tela
+     ainda estiver nele — a de um período que o filtro já deixou fica no cache, sem pintar a tela errada. Quem lê o total
+     (despesasDoPeriodo) lê a MESMA entrada do cache que o detalhe: voltar a um período lido dá o mesmo lucro. A falha
+     fica marcada (o topo diz "parcial", não desconta zero) e tenta de novo em 1 minuto. */
+  if(_despEspera(_mlbVoo, _mlbFalha, ck, el, '<span class="dim">n\u00e3o consegui ler o faturamento do ML \u2014 tento de novo em 1 minuto</span>', 'ml', carregarDespesasML)) return;
+  _mlbVoo[ck] = 1; el.innerHTML = 'carregando\u2026';
+  let d = null;
   try{
     const r = await fetch(MOD+'/ml-billing-resumo?de='+iv.de+'&ate='+iv.ate, {credentials:'same-origin'});
-    const d = await r.json().catch(()=>null);
-    if(d && d.ok){ _mlbCache[ck] = d; desenharDespesasML(d);
-      // 02/08: o Diego quer o topo como INDICADOR TOTAL — o card do Lucro passa a mostrar também
-      // o valor com as despesas do ML já descontadas. Guarda e redesenha.
-      MLB_PER = d; MLB_CK = ck; try{ render(); }catch(e){}
-    }
-    else el.innerHTML = '<span class="dim">n\u00e3o consegui ler o faturamento do ML</span>';
-  }catch(e){ el.innerHTML = '<span class="dim">n\u00e3o consegui ler o faturamento do ML</span>'; }
+    d = await r.json().catch(()=>null);
+  }catch(e){ d = null; }
+  delete _mlbVoo[ck];
+  if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; } else _mlbFalha[ck] = Date.now();
+  if(!_despAinda(ck)) return;
+  if(d && d.ok) desenharDespesasML(d);
+  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o faturamento do ML \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); }
+  // 02/08: o Diego quer o topo como INDICADOR TOTAL — o card do Lucro mostra o valor com as despesas do ML já descontadas.
+  try{ render(); }catch(e){}
 }
 // ── 06/08 (d191): DESPESAS E DEVOLUÇÕES DA SHOPEE ─────────────────────────────
 // Vêm da API oficial da Shopee (carteira + devoluções), coletadas pela rotina
@@ -1483,7 +1491,7 @@ async function carregarDespesasML(){
 // Por que isso importa: NADA disso passa pelo Bling. O maior item é o
 // ADJUSTMENT_FOR_RR — a Shopee já tinha pago, o cliente devolveu e ela tirou o
 // dinheiro de volta da carteira. É o custo da devolução, e até hoje não aparecia.
-let _shpCache = {}, SHP_PER = null, SHP_CK = '';   // financeiro da Shopee do período em exibição
+let _shpCache = {}, _shpFalha = {}, _shpVoo = {};   // financeiro da Shopee por período (idem)
 const NOME_TIPO_SHP = {
   ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: '↩️ Devolução (estorno após pagamento)',
   ADJUSTMENT_CENTER_DEDUCT: '⚖️ Ajuste da Shopee',
@@ -1595,15 +1603,21 @@ async function carregarDespesasShopee(){
   const iv = intervalo(); const ck = iv.de + '|' + iv.ate;
   const el = document.getElementById('shpCards'); if(!el) return;
   if(_shpCache[ck]){ desenharDespesasShopee(_shpCache[ck]); return; }
+  /* 15/12 (Codex A092/A093): o mesmo do ML — guardada pelo período dela, desenha só se a tela ainda estiver nele */
+  if(_despEspera(_shpVoo, _shpFalha, ck, el, '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee \u2014 tento de novo em 1 minuto</span>', 'shp', carregarDespesasShopee)) return;
+  _shpVoo[ck] = 1; el.innerHTML = 'carregando\u2026';
+  let d = null;
   try{
     const r = await fetch(MOD+'/shopee/resumo?de='+iv.de+'&ate='+iv.ate, {credentials:'same-origin'});
-    const d = await r.json().catch(()=>null);
-    if(d && d.ok){ _shpCache[ck] = d; desenharDespesasShopee(d);
-      // d192: o card 💎 passa a descontar TAMBÉM o que a Shopee tira da carteira,
-      // como já fazia com o ML. Guarda e redesenha.
-      SHP_PER = d; SHP_CK = ck; try{ render(); }catch(e){} }
-    else el.innerHTML = '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee</span>';
-  }catch(e){ el.innerHTML = '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee</span>'; }
+    d = await r.json().catch(()=>null);
+  }catch(e){ d = null; }
+  delete _shpVoo[ck];
+  if(d && d.ok){ _shpCache[ck] = d; delete _shpFalha[ck]; } else _shpFalha[ck] = Date.now();
+  if(!_despAinda(ck)) return;
+  if(d && d.ok) desenharDespesasShopee(d);
+  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('shp', ck, carregarDespesasShopee, 61000); }
+  // d192: o card 💎 desconta TAMBÉM o que a Shopee tira da carteira, como já fazia com o ML.
+  try{ render(); }catch(e){}
 }
 /* ── DESPESAS DA SHOPEE: vêm da peça compartilhada ──────────────────────────────────────────
    As 90 linhas que ficavam aqui viraram `lib/checkout/render-despesas-shopee.js`, servida como
@@ -1714,28 +1728,57 @@ function pintarAvisoMargem(itens){
 }
 function alternarAvisoMargem(){ _avisoMgAberto = !_avisoMgAberto; try{ render(); }catch(e){} }
 
-function despesasMLper(){
-  const iv2 = intervalo();
-  if(!(MLB_PER && MLB_CK === (iv2.de+'|'+iv2.ate))) return 0;
-  const c = MLB_PER.categorias || {};
-  return (c.ads||0)+(c.full||0)+(c.devolucao||0)+(c.assinatura||0)+(c.imposto||0)+(c.decola||0);   // SEM o cr\u00e9dito, igual ao card e ao painel de despesas
+/* 15/12 (Codex A092/A093 — "fonte indisponível mostra incompleto, não zero; voltar ao período dá o mesmo lucro"):
+   AS DESPESAS DO PERÍODO, numa leitura só pro detalhe e pros dois cards de cima (Lucro Bruto e Taxas e Fretes). Antes o
+   total lia uma cópia (MLB_PER/SHP_PER) que só a resposta da REDE trocava: voltar a um período já lido (cache) deixava a
+   cópia no período anterior e o topo descontava ZERO; e uma fonte fora do ar também virava zero, sem aviso no topo.
+   Cada fonte tem um estado: 'ok' (valor confirmado, zero inclusive), 'carregando', 'falha', 'sem_cobertura' (a rotina
+   nunca coletou) e 'nao_aplica' (a empresa não usa o canal). Só 'ok' entra na conta; o resto vira o aviso de PARCIAL. */
+function _despCk(){ const iv = intervalo(); return iv.de + '|' + iv.ate; }
+function _despAinda(ck){ try{ return _despCk() === ck; }catch(e){ return false; } }
+/* não vai à rede se o período já está em voo, ou se falhou há menos de 1 minuto (o render chama o carregador: sem isto a
+   falha virava um laço). Codex #1345: voltar a um período assim mostra o estado DELE no detalhe (não o do período de
+   antes) e garante a nova tentativa quando o minuto vencer — a do período que a tela deixou foi cancelada. */
+function _despEspera(voo, falha, ck, el, msgFalha, fonte, carregar){
+  if(voo[ck]){ el.innerHTML = 'carregando\u2026'; return true; }
+  const falta = falha[ck] ? 60000 - (Date.now() - falha[ck]) : 0;
+  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }
+  return false;
 }
-// d192 — o mesmo papel do despesasMLper(), do lado da Shopee. Só entra o que ELA
-// tirou da carteira e que não é saque nem renda de pedido: estorno de devolução
-// (ADJUSTMENT_FOR_RR), ajustes e correções de repasse. Nada disso passa pelo Bling.
-function despesasSHPper(){
-  const iv2 = intervalo();
-  if(!(SHP_PER && SHP_CK === (iv2.de+'|'+iv2.ate))) return 0;
-  // 14/08: o sai_do_bolso da Shopee passou a incluir o gasto de ADS (que não vem pela
-  // carteira — a Shopee lança ads só no relatório de anúncios). O fallback soma as duas
-  // partes caso o servidor ainda seja o antigo, sem contar duas vezes.
-  // 14/08: o servidor decide o que entra. O consumo de ads NÃO entra (é crédito consumido,
-  // não desembolso — parte vem de crédito grátis e de recarga com bônus). O card mostra o
-  // consumo em separado, sem misturar com custo.
-  const cw = (SHP_PER && SHP_PER.carteira) || {};
-  if (cw.sai_do_bolso != null) return Number(cw.sai_do_bolso) || 0;
-  return Number(cw.carteira_sai_do_bolso) || 0;
+/* uma nova tentativa por fonte: a do período que está na tela (trocar de período troca o alvo) */
+const _despTimer = {};
+function _despTentarDeNovo(fonte, ck, carregar, ms){
+  if(_despTimer[fonte]) clearTimeout(_despTimer[fonte]);
+  _despTimer[fonte] = setTimeout(function(){ _despTimer[fonte] = null; if(_despAinda(ck)){ try{ carregar(); }catch(e){} } }, ms);
 }
+function _despFonte(nome, d, falhou, naoAplica, coberto, valor){
+  if(naoAplica) return { estado:'nao_aplica', valor:0 };
+  if(d) return coberto(d) ? { estado:'ok', valor:valor(d), dados:d } : { estado:'sem_cobertura', valor:null, dados:d, nome:nome };
+  return { estado: falhou ? 'falha' : 'carregando', valor:null, nome:nome };
+}
+function despesasDoPeriodo(){
+  const ck = _despCk();
+  const shpNao = (typeof window !== 'undefined' && window.__CAPAC && window.__CAPAC.shopeeResumo === false);
+  const ml = _despFonte('despesas do ML', _mlbCache[ck], !!_mlbFalha[ck], false,
+    function(d){ return !!d.atualizado; },
+    function(d){ const c = d.categorias || {}; return (c.ads||0)+(c.full||0)+(c.devolucao||0)+(c.assinatura||0)+(c.imposto||0)+(c.decola||0); });   // SEM o cr\u00e9dito, igual ao card e ao painel de despesas
+  ml.cat = (ml.dados && ml.estado === 'ok') ? (ml.dados.categorias || {}) : {};
+  // d192 — só entra o que a Shopee tirou da carteira e que não é saque nem renda de pedido: estorno de devolução
+  // (ADJUSTMENT_FOR_RR), ajustes e correções de repasse. 14/08: o servidor decide o que entra (o consumo de ads NÃO
+  // entra: é crédito consumido, não desembolso); o fallback é o do servidor antigo, sem contar duas vezes.
+  const shp = _despFonte('despesas da Shopee', _shpCache[ck], !!_shpFalha[ck], shpNao,
+    function(d){ return !!(d.atualizado && d.atualizado.carteira); },
+    function(d){ const cw = d.carteira || {}; return (cw.sai_do_bolso != null) ? (Number(cw.sai_do_bolso) || 0) : (Number(cw.carteira_sai_do_bolso) || 0); });
+  const TXT = { carregando:'carregando\u2026', falha:'n\u00e3o consegui ler', sem_cobertura:'ainda n\u00e3o coletadas' };
+  const pendentes = [ml, shp].filter(function(f){ return TXT[f.estado]; }).map(function(f){ return f.nome + ' ' + TXT[f.estado]; });
+  return { ml:ml, shp:shp, pendentes:pendentes, parcial: pendentes.length > 0 };
+}
+/* a linha do aviso nos dois cards de cima: o total está sem uma fonte — diz qual e por quê */
+function avisoDespParcial(dp){
+  return (dp && dp.parcial) ? ('<div class="tfDe"><span class="warn">\u26a0 total PARCIAL</span> \u2014 ' + dp.pendentes.join(' \u00b7 ') + '</div>') : '';
+}
+function despesasMLper(){ return despesasDoPeriodo().ml.valor || 0; }
+function despesasSHPper(){ return despesasDoPeriodo().shp.valor || 0; }
 // d193 — a tabela dos SKUs que venderam sem custo. Só aparece quando existe algum.
 const BASE = '/amb-checkout-offline';
 const ADMIN_K = new URLSearchParams(location.search).get('k') || '';
@@ -2238,14 +2281,12 @@ function render(){
       let tx = CFG.taxas[canalKey(h.marketplace)];
       if(tx != null && !(Number(tx) > 0)) tx = null;   // 05/08: 0% nao existe em marketplace nenhum — 0 salvo no ⚙️ e "nao configurado", nao "sem comissao"
       if(canalKey(h.marketplace)==='madeira' && tx==null) tx = 17.6;
-      if(aliq==null || (tReal==null && tx==null)){ semCfg++; if(semTaxaPed.length<40) semTaxaPed.push((h.numero||h.id)+' ('+nomeCanal(canalKey(h.marketplace))+')'); _fora(); return; }
-      if(!custoCompleto){ semDados++; _fora(); return; }   // sem custo fechado: fora da margem
       const rCan = (h.renda_canal!=null && isFinite(Number(h.renda_canal)) && Number(h.renda_canal)>0) ? Number(h.renda_canal) : null;
-      if(rCan!=null){ rec += rCan;
-        /* as mesmas fontes do calcPL: a Shopee de escrow fechado (o frete do vendedor do escrow) e a Magalu (a coparticipação) */
-        const _ck = canalKey(h.marketplace);
-        if(_ck==='shopee' && h.escrow_final && Number(h.frete_vendedor_shopee)>0) frEmb += Number(h.frete_vendedor_shopee);
-        else if(_ck==='magalu' && Number(h.mag_frete_copart)>0) frEmb += Number(h.mag_frete_copart); }
+      /* 15/12 (Codex A096): o repasse oficial válido basta como fonte (o calcPL já aceitava) — sem tarifa destacada nem % do
+         canal, o pedido de repasse conhecido ficava fora do topo e dentro do detalhe */
+      if(aliq==null || (tReal==null && tx==null && rCan==null)){ semCfg++; if(semTaxaPed.length<40) semTaxaPed.push((h.numero||h.id)+' ('+nomeCanal(canalKey(h.marketplace))+')'); _fora(); return; }
+      if(!custoCompleto){ semDados++; _fora(); return; }   // sem custo fechado: fora da margem
+      if(rCan!=null){ rec += rCan; }
       else {
         rec += (tot!=null && tot<rp ? tot : rp);
         tar += (tReal!=null ? tReal : (rp*tx/100 + (canalKey(h.marketplace)==='madeira'?5:0)));
@@ -2254,9 +2295,9 @@ function render(){
       cus += cusPed; impMC += impPed; cusMC += cusPed; pedOk++;
       if(h.credito_ml!=null && isFinite(Number(h.credito_ml))) credML += Number(h.credito_ml);   // estorno do ML (a Análise já somava)
       if(tReal!=null) tReais++;
-      if(h.frete_ml!=null && isFinite(Number(h.frete_ml))) frV += Number(h.frete_ml);
-      else if(h.flex){ const fx=flexDe(canalKey(h.marketplace)); if(fx!=null && fx>0) frV += fx; }
-      else if(h.frete_mkt!=null && isFinite(Number(h.frete_mkt)) && Number(h.frete_mkt)>0) frV += Number(h.frete_mkt);
+      /* 15/12 (Codex A094/A095): o frete pela MESMA decisão do calcPL — o que sai da margem em frV, o que já vem descontado
+         no repasse (Shopee fechada, Magalu liquidada) só em frEmb, pra aparecer no card Taxas e Fretes */
+      { const _fr = freteDoPedido(h); frV += _fr.paraMC; frEmb += _fr.embutido; }
     });
     return { rec, imp, impMC, tar, cus, cusMC, pedOk, semCfg, cusUn, unTot, tReais, frV, fRecP, frEmb, foraFat, foraImp, foraPed, credML, pedImp, semItens, semDados, semCustoSkus: Array.from(semCustoSet),
       semCustoDet: Array.from(semCustoDet.values()).map(function(x){ return { sku:x.sku, nome:x.nome, un:x.un, valor:x.valor, pedidos:x.pedidos.size }; }).sort(function(a2,b2){ return b2.valor - a2.valor; }),
@@ -2379,11 +2420,10 @@ function render(){
     // por construção — inclusive no período longo, que lê o histórico e nem sempre
     // traz tarifa e frete separados. O detalhe do que compõe vai no title.
     (function(){
-      const iv3=intervalo();
-      const temD3=(MLB_PER && MLB_CK===(iv3.de+'|'+iv3.ate));
-      const c3=temD3?(MLB_PER.categorias||{}):{};
-      const despML3=(c3.ads||0)+(c3.full||0)+(c3.devolucao||0)+(c3.assinatura||0)+(c3.imposto||0)+(c3.decola||0);
-      const despSHP3=despesasSHPper();
+      const dp3=despesasDoPeriodo();   /* 15/12 (Codex A092/A093): a mesma leitura do detalhe; fonte que falta = PARCIAL, não zero */
+      const c3=dp3.ml.cat;
+      const despML3=dp3.ml.valor||0;
+      const despSHP3=dp3.shp.valor||0;
       const mBase3=(usaHist?HIST.totais.margem:MC.mc);
       const mFin3=mBase3-Math.round((despML3+despSHP3)*100)/100;
       const fat3=(usaHist?HIST.totais.faturamento:fat);
@@ -2411,13 +2451,13 @@ function render(){
          vendedor do per\u00edodo (menos o que o comprador pagou, quando a tela tem esse dado) e a TAXA \u00e9 o resto: comiss\u00e3o,
          tarifas e as despesas das plataformas. Taxa + frete = o total, sempre. */
       return '<div class="kpi kTF" style="--kc:#fb7185"><span class="ic">\ud83c\udfea</span><div class="l">Taxas e Fretes</div>'+
-             '<div class="v bad" title="tudo que fica com as plataformas: '+det+'\u000aApurado por diferen\u00e7a: faturamento \u2212 impostos \u2212 custo \u2212 M.C.'+(foraN3?' (sem os pedidos fora da conta)':'')+'">'+BRL(taxas)+
+             '<div class="v bad" title="tudo que fica com as plataformas: '+det+'\u000aApurado por diferen\u00e7a: faturamento \u2212 impostos \u2212 custo \u2212 M.C.'+(foraN3?' (sem os pedidos fora da conta)':'')+(dp3.parcial?'\u000aPARCIAL: '+dp3.pendentes.join(' \u00b7 '):'')+'">'+BRL(taxas)+
              (fat3>0?'<span style="font-size:13px;opacity:.8;font-weight:600"> \u00b7 '+(Math.round(taxas/fat3*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
              '<div class="tf2">'+
                '<div title="comiss\u00e3o e tarifas das plataformas + as despesas delas no per\u00edodo (Ads, armazenagem, devolu\u00e7\u00f5es\u2026) \u2014 o total menos o frete"><i>taxas</i><b>'+brlMeio(tf.taxa)+'</b><span>'+pctF(tf.taxa)+'</span></div>'+
                '<div title="frete que o vendedor pagou no per\u00edodo'+(usaHist?'':' (menos o frete que o comprador pagou; inclui o que j\u00e1 vem descontado no repasse da Shopee e da Magalu)')+'"><i>fretes</i><b>'+brlMeio(tf.frete)+'</b><span>'+pctF(tf.frete)+'</span></div>'+
              '</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3)+
-             (foraN3?('<div class="tfDe"><span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui</div>'):'')+'</div>';
+             (foraN3?('<div class="tfDe"><span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui</div>'):'')+avisoDespParcial(dp3)+'</div>';
     })() +
     (MC.temCfg
       ? (function(){
@@ -2427,19 +2467,17 @@ function render(){
         // crédito é quase todo de venda cancelada, que já está fora do faturamento (mesma
         // correção que o painel de despesas recebeu no d182, este card tinha ficado pra trás).
         const mBase=(usaHist?HIST.totais.margem:MC.mc);
-        const iv2=intervalo();
-        const temD=(MLB_PER && MLB_CK===(iv2.de+'|'+iv2.ate));
-        const c=temD?(MLB_PER.categorias||{}):{};
-        const despML=(c.ads||0)+(c.full||0)+(c.devolucao||0)+(c.assinatura||0)+(c.imposto||0)+(c.decola||0);   // SEM o crédito, de propósito
-        const despSHP=despesasSHPper();   // d192: estorno de devolução + ajustes da Shopee
+        const dp=despesasDoPeriodo();   /* 15/12 (Codex A092/A093): a mesma leitura do detalhe; fonte que falta = PARCIAL, não zero */
+        const despML=dp.ml.valor||0;     // SEM o crédito, de propósito
+        const despSHP=dp.shp.valor||0;   // d192: estorno de devolução + ajustes da Shopee
         const desp=Math.round((despML+despSHP)*100)/100;
         const mFin=mBase-desp;
         const fat2=(usaHist?HIST.totais.faturamento:fat);
         return '<div class="kpi" style="--kc:#14b8a6"><span class="ic">\ud83d\udc8e</span><div class="l">Lucro Bruto (M.C.)</div><div class="v '+(mFin>=0?'ok':'bad')+'" '+
                'title="venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas do per\u00edodo: ML '+BRL(despML)+' (Ads, armazenagem Full e devolu\u00e7\u00f5es, assinatura e impostos \u2014 as tarifas estornadas ficam de fora: s\u00e3o de venda cancelada, que j\u00e1 n\u00e3o conta no faturamento) + Shopee '+BRL(despSHP)+' (estorno de devolu\u00e7\u00e3o e ajustes tirados da carteira)'):'')+'">'+
                BRL(mFin)+(fat2>0?'<span style="font-size:13px;opacity:.8;font-weight:600"> \u00b7 '+(Math.round(mFin/fat2*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
-               '<div class="s">venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas ML'+(despSHP?' e Shopee':'')):'')+(usaHist?' \u00b7 \ud83d\udcda hist\u00f3rico completo':'')+
-               linhaAvisoMargem(_avMg)+'</div></div>';
+               '<div class="s">venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas ML'+(despSHP?' e Shopee':'')):'')+((usaHist&&!dp.parcial)?' \u00b7 \ud83d\udcda hist\u00f3rico completo':'')+
+               linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';
       })()
       : '<div class="kpi" style="--kc:#64748b;cursor:pointer" onclick="document.getElementById(\'cfgBox\').scrollIntoView({behavior:\'smooth\'})"><span class="ic">💎</span><div class="l">Lucro Bruto (M.C.)</div><div class="v dim">—</div><div class="s warn">⚙️ configure as taxas por canal abaixo</div></div>') +
     kpi('var(--ac)','📊','Pedidos', N(totPed), (!usaHist && MC.semItens)?(avisoCom(N(MC.semItens)+' sem detalhe', MC.semDetPed, 'o sistema busca sozinho; dá pra forçar no botão ao lado')+' <button onclick="completarDetalhes()" title="o dashboard já busca sozinho ao abrir o período — este botão é só pra tentar de novo" style="background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer">↻ tentar de novo</button><div id="avisoDet" style="font-size:10px;margin-top:2px"></div>'):(MC.unTot>0?('<b style="font-size:13px;color:var(--txt);opacity:1">'+N(usaHist?HIST.totais.unidades:MC.unTot)+' unidades vendidas</b>'):'sem itens no período')) +
@@ -3093,6 +3131,52 @@ function tarifaEstimadaTikTok(valorProdutos, itens){
   const pte = TIKTOK_PTE ? v * 0.06 : 0;
   return Math.round((comissao + fixa + pte) * 100) / 100;
 }
+/* 15/12 (Codex A094/A095) — O FRETE DO PEDIDO, UMA DECISÃO SÓ pro card do topo (MC) e pra linha do pedido (calcPL). Cada um
+   tinha a sua cascata, e elas discordavam: (1) na Magalu de coparticipação PROVISÓRIA (sem o repasse líquido) o pedido
+   descontava o frete estimado e o topo não (venda 100, imposto 10, custo 40, comissão 10, frete previsto 8: topo 40,
+   pedido 32 — o certo é 32 nos dois); (2) na Shopee de escrow FECHADO o frete do Bling (frete_mkt) passava na frente do
+   escrow e saía da margem, mas o repasse fechado JÁ é líquido do frete (repasse 80, imposto 10, custo 40: 22 nos dois com
+   o frete do Bling repetido — o certo é 30). Agora o escrow fechado vem antes do frete do Bling; o motoboy do Flex (serviço
+   de fora, comprovado na ⚙️) continua na frente e continua saindo da margem.
+   → { frV: o frete do vendedor exibido, frFonte, paraMC: o que sai da margem, embutido: o que já vem descontado no repasse } */
+function freteDoPedido(h){
+  const ck = canalKey(h.marketplace);
+  const num = v => (v!=null && isFinite(Number(v))) ? Number(v) : null;
+  let frV = null, frFonte = null;
+  if ((num(h.frete_ml)||0) > 0) { frV = Number(h.frete_ml); frFonte = 'ml'; }   // 0 nao e frete real: deixa cair no Bling/FLEX (senao o custo do motoboy sumia)
+  else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }   // frete de coparticipação Magalu (o frete REAL desse canal — não é motoboy, é logística Magalu)
+  else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }   // d52: FLEX deduz o MOTOBOY da config — o "frete" que o Bling importa num flex é o frete do COMPRADOR (entra como crédito via escrow), não custo do vendedor (caso BRS 260722C6YRDNC0)
+  /* 12/09 — SHOPEE: frete ZERO só vale quando o escrow FECHOU. O 4407 mostrou que tarifa
+     REAL não prova fechamento (a dele veio de escrow provisório, sem o seguro de envio de
+     0,49 que entrou depois), então usar a tarifa como prova subestimaria custo — o pecado
+     oposto ao do selo. Com escrow_final o zero é fato e a linha fica fechada; sem ele, o
+     ⏳ AGUARDANDO continua e a releitura do escrow (que agora insiste até fechar) traz o
+     número certo sozinha.
+     Codex #389: frete ZERO valia pra TODO pedido Shopee fechado, mas quando o
+     final_shipping_fee negativo não é totalmente coberto pelo frete do comprador sobra
+     custo REAL de frete pro vendedor (a mesma identidade de lib/shopee-escrow.js:
+     frete_liquido_vendedor = -(comprador + final)). Zerar ali subestimava o "Frete
+     vendedor" e o total do período — o mesmo pecado que o escrow_final foi criado pra evitar.
+     15/12 (Codex A095): ANTES do frete do Bling — o escrow fechado é o número da Shopee; o do Bling é cópia dele. */
+  else if (ck==='shopee' && h.escrow_final) {
+    frV = ((num(h.frete_vendedor_shopee)||0) > 0) ? Number(h.frete_vendedor_shopee) : 0;
+    frFonte = frV>0 ? 'escrow' : 'escrow-zero';
+  }
+  else if ((num(h.frete_mkt)||0) > 0) { frV = Number(h.frete_mkt); frFonte = 'bling'; }
+  // M.C.: quando o pedido Magalu LIQUIDOU, renda_canal (saldo líquido oficial) JÁ desconta o frete real —
+  // então o frete Magalu que aparece em frV é só pra EXIBIÇÃO e não pode ser descontado de novo (senão conta 2x).
+  // No provisório (renda_canal null), a tarifa é só comissão, então o frete de frV É descontado (correto).
+  // Codex #389: mesma regra do Magalu — quando o frete vendedor Shopee vem do PRÓPRIO
+  // escrow (frFonte 'escrow'/'escrow-zero'), o repasse (rendaCanal) já é líquido dele.
+  const temRenda = (num(h.renda_canal)||0) > 0;
+  const noRepasse = temRenda && ((ck==='magalu' && frFonte==='magalu') || (ck==='shopee' && (frFonte==='escrow' || frFonte==='escrow-zero')));
+  /* o que já veio descontado no repasse é medido À PARTE da fonte escolhida pra margem (Codex #1345): no Flex da Shopee
+     fechada o motoboy sai da margem E o frete do escrow continua sendo frete (no card Taxas e Fretes) — são dois custos */
+  let embutido = 0;
+  if (temRenda && ck==='shopee' && h.escrow_final) embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);
+  else if (temRenda && ck==='magalu') embutido = Math.max(0, num(h.mag_frete_copart)||0);
+  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };
+}
 /* 14/12 (o Diego: "isso é magalu […] Mas se passo o cursor em cima do aguardando, diz falando de Shopee") o ⏳ AGUARDANDO do frete
    vale pra qualquer canal (a linha tem M.C. e ainda não tem frete do vendedor), mas o texto explicava SÓ a Shopee. Agora cada canal
    diz o porquê dele: → { aviso: o texto do selo, mc: o motivo curto que entra no ⏳ da M.C. } */
@@ -3133,26 +3217,8 @@ function calcPL(h){
   let custo=0, cusUn=0, unTot=0;
   (h.itens||[]).forEach(it=>{ const q=Number(it.qtd||1); unTot+=q; let c=(it.custo!=null&&isFinite(Number(it.custo)))?Number(it.custo):null; if(c==null){ const inf=SKUINFO[it.sku]; if(inf&&inf.custo!=null) c=Number(inf.custo); } if(c!=null){ custo+=c*q; cusUn+=q; } });   // 27/07: custo do SERVIDOR (banco _custos.json) primeiro; SKUINFO é reserva — antes a Análise e os cards usavam fontes diferentes e davam lucros diferentes
   const custoOk = cusUn===unTot && unTot>0;
-  let frV = null, frFonte = null;
-  if (h.frete_ml!=null && isFinite(Number(h.frete_ml)) && Number(h.frete_ml)>0) { frV = Number(h.frete_ml); frFonte = 'ml'; }   // 0 nao e frete real: deixa cair no Bling/FLEX (senao o custo do motoboy sumia)
-  else if (ck==='magalu' && h.mag_frete_copart!=null && isFinite(Number(h.mag_frete_copart)) && Number(h.mag_frete_copart)>0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }   // frete de coparticipação Magalu (o frete REAL desse canal — não é motoboy, é logística Magalu)
-  else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }   // d52: FLEX deduz o MOTOBOY da config — o "frete" que o Bling importa num flex é o frete do COMPRADOR (entra como crédito via escrow), não custo do vendedor (caso BRS 260722C6YRDNC0)
-  else if (h.frete_mkt!=null && isFinite(Number(h.frete_mkt)) && Number(h.frete_mkt)>0) { frV = Number(h.frete_mkt); frFonte = 'bling'; }
-  /* 12/09 — SHOPEE: frete ZERO só vale quando o escrow FECHOU. O 4407 mostrou que tarifa
-     REAL não prova fechamento (a dele veio de escrow provisório, sem o seguro de envio de
-     0,49 que entrou depois), então usar a tarifa como prova subestimaria custo — o pecado
-     oposto ao do selo. Com escrow_final o zero é fato e a linha fica fechada; sem ele, o
-     ⏳ AGUARDANDO continua e a releitura do escrow (que agora insiste até fechar) traz o
-     número certo sozinha. */
-  else if (ck==='shopee' && h.escrow_final) {
-    /* Codex #389: frete ZERO valia pra TODO pedido Shopee fechado, mas quando o
-       final_shipping_fee negativo não é totalmente coberto pelo frete do comprador sobra
-       custo REAL de frete pro vendedor (a mesma identidade de lib/shopee-escrow.js:
-       frete_liquido_vendedor = -(comprador + final)). Zerar ali subestimava o "Frete
-       vendedor" e o total do período — o mesmo pecado que o escrow_final foi criado pra evitar. */
-    frV = (h.frete_vendedor_shopee!=null && isFinite(Number(h.frete_vendedor_shopee)) && Number(h.frete_vendedor_shopee)>0) ? Number(h.frete_vendedor_shopee) : 0;
-    frFonte = frV>0 ? 'escrow' : 'escrow-zero';
-  }
+  const _fr = freteDoPedido(h);   /* 15/12 (Codex A094/A095): a mesma decisão do card do topo */
+  const frV = _fr.frV, frFonte = _fr.frFonte;
   /* Codex (P2, PR#133): o ramo da renda oficial não usa `tarifa` em conta nenhuma, mas o
      predicado exigia — pedido de tarifa zero/subsidiada com repasse conhecido ficava com M.C.
      nula e FORA dos totais de margem. Renda oficial válida satisfaz a exigência de tarifa. */
@@ -3175,13 +3241,7 @@ function calcPL(h){
   // 'prov' (estimado pela tabela/histórico, ainda vai mudar) ou null. Governa a cor no painel.
   const magFreteFonte = (ck==='magalu' && h.mag_frete_fonte) ? h.mag_frete_fonte : null;
   const magFreteCopart = (ck==='magalu' && h.mag_frete_copart!=null && isFinite(Number(h.mag_frete_copart))) ? Number(h.mag_frete_copart) : null;
-  // M.C.: quando o pedido Magalu LIQUIDOU, renda_canal (saldo líquido oficial) JÁ desconta o frete real —
-  // então o frete Magalu que aparece em frV é só pra EXIBIÇÃO e não pode ser descontado de novo (senão conta 2x).
-  // No provisório (renda_canal null), a tarifa é só comissão, então o frete de frV É descontado (correto).
-  // Codex #389: mesma regra do Magalu — quando o frete vendedor Shopee vem do PRÓPRIO
-  // escrow (frFonte 'escrow'/'escrow-zero'), o repasse (rendaCanal) já é líquido dele;
-  // descontar de novo em frVparaMC seria o frete saindo 2x da margem.
-  const frVparaMC = ((ck==='magalu' && frFonte==='magalu' && rendaCanal!=null) || (ck==='shopee' && (frFonte==='escrow' || frFonte==='escrow-zero') && rendaCanal!=null)) ? 0 : (frV||0);
+  const frVparaMC = _fr.paraMC;   // o frete que já vem descontado no repasse (Magalu liquidada, Shopee fechada) não sai de novo — freteDoPedido
   const mc = completo? (rendaCanal!=null ? (rendaCanal-imposto-custo-frVparaMC+(credito||0)) : (rpEf-imposto-tarifa-custo-frVparaMC+(credito||0)+(freteRec||0))) : null;
   return {mes,ck,rp,feeEstTk,rpEf,desconto,freteRec,rendaCanal,tot,frete,aliq,imposto,feeReal,feeBling,tx,tarifa,custo,cusUn,unTot,custoOk,frV,frFonte,credito,completo,mc,magFreteFonte,magFreteCopart};
 }
