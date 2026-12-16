@@ -691,27 +691,18 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       pendente = Object.assign({ idEmpresa }, j);
       const quem = NOME[j.empresa] || j.empresa;
 
-      if (!j.precisa) {
-        // NADA novo pra importar → fica INVISÍVEL (não chama abrir()). Só
-        // atualiza a mensagem interna, pra quando você abrir com Ctrl+Alt+S.
-        // É assim que o Magalu funciona: só aparece quando há trabalho.
-        if (_buscaFalhou) {
-          msg('⚠ A BUSCA forçada falhou (' + _buscaFalhou + ') — mostrando o último estado que o servidor já tinha (pode estar desatualizado). Tente de novo ou confira o serviço.', '#fdd663');
-          elBtn.disabled = false; elBtn.textContent = 'Buscar de novo';
-          if (forcado) abrir();
-          return;
-        }
-        msg(quem + ': nada novo pra importar da Shopee Full.', '#81c995');
+      /* 16/12/2026 (Codex A240/A246): o que mostrar vem do estado do servidor, incluindo a falha da última busca (`alerta`) —
+         que aparece mesmo com zero notas novas e mesmo no automático. Ver estadoFbsShopee (tb-importacao.js). */
+      const vis = estadoFbsShopee(j, quem, _buscaFalhou);
+      if (vis.modo !== 'importar') {
+        msg(vis.texto, vis.cor);
         elBtn.disabled = false; elBtn.textContent = 'Buscar de novo';
-        if (forcado) abrir();   // se você chamou na mão, mostra (pra ver que está tudo ok)
+        if (forcado || vis.mostrarSempre) abrir();
         return;
       }
 
-      // TEM nota nova → aparece (é o único caso em que ele surge sozinho).
-      const partes = [];
-      if (j.novas_saida) partes.push(j.novas_saida + ' de saída');
-      if (j.novas_entrada) partes.push(j.novas_entrada + ' de entrada');
-      msg(quem + ': ' + (partes.length ? partes.join(' e ') : 'nada') + ' pra importar.');
+      // TEM nota nova → aparece (é o único caso em que ele surge sozinho — além do alerta de falha acima).
+      msg(vis.texto, vis.cor || undefined);
       elBtn.disabled = false; elBtn.textContent = 'Importar agora';
       abrir();
       if (cfg.sp_automatico) rodar(false);
@@ -729,21 +720,25 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
   async function rodar(manual) {
     if (ocupado || !pendente || !pendente.precisa) return;
     ocupado = true; elBtn.disabled = true; abrir();
+    /* Codex #1360: o alerta da última busca (rodada parcial/falha) fica na tela durante e depois da importação */
+    const _alertaBusca = pendente.alerta ? String(pendente.alerta) : null;
+    let _podeSumir = true;
+    const msgR = (t, cor) => { const v = comAlertaFbs(_alertaBusca, t, cor); if (!v.podeSumir) _podeSumir = false; msg(v.texto, v.cor); };
     try {
       let _regFalhou = null;   // Codex #236 r4
       const feito = [];
       async function rodada(tipo, url, quantas, rotulo) {
         if (!quantas || !url) return;
-        msg('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
+        msgR('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
         const rz = await fetch(cfg.sp_servidor + url);
         if (!rz.ok) throw new Error('não consegui baixar o ZIP de ' + rotulo + ' (HTTP ' + rz.status + ')');
         const blob = await rz.blob();
         if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');
-        msg('Enviando ' + rotulo + ' (' + Math.round(blob.size / 1024) + ' KB) pro Bling…');
+        msgR('Enviando ' + rotulo + ' (' + Math.round(blob.size / 1024) + ' KB) pro Bling…');
         const nomeBase = (tipo === 'E' && pendente.url_zip_entrada) ? pendente.url_zip_entrada : pendente.arquivo;
         const nomeEnv = (pendente.arquivo || 'shopee.zip').replace(/\.zip$/, '') + '-' + rotulo.toUpperCase() + '.zip';
         const tmp = await subirZip(pendente.idEmpresa, nomeEnv, blob);
-        msg('Processando ' + rotulo + '…');
+        msgR('Processando ' + rotulo + '…');
         const res = resumir(await processar(tmp, pendente.empresa, tipo));
         feito.push({ tipo, rotulo, quantas, res });
         // marca as chaves como importadas (extrai o nome do arquivo da própria URL)
@@ -753,7 +748,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         if (!res.falhas_reais && !res.corpo_vazio) {
           try {
             const nomeArq = decodeURIComponent((url.split('/fbs/zip/')[1] || '').split('?')[0]);
-            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) _regFalhou = 'HTTP ' + rReg.status; }
+            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) { let _er = ''; try { _er = (await rReg.json()).erro || ''; } catch (eJ) {} _regFalhou = 'HTTP ' + rReg.status + (_er ? ': ' + _er : ''); } }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
           } catch (e) { _regFalhou = String(e.message || e); }
         }
       }
@@ -762,19 +757,19 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
       const _falhasS = feito.reduce((s, f) => s + (f.res.falhas_reais || 0), 0);
       const _vaziosS = feito.reduce((s, f) => s + (f.res.corpo_vazio ? 1 : 0), 0);
-      if (_regFalhou) { msg('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem.', '#fdd663'); elBtn.textContent = 'Importar de novo'; }
+      if (_regFalhou) { msgR('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem.', '#fdd663'); elBtn.textContent = 'Importar de novo'; }
       else {
       /* Codex #236 r3 (P1): o vinculo so e aprendido quando a rodada fechou LIMPA — gravar com
          "XML nao importado" no corpo (ex.: sessao da empresa errada) envenenava a trava e a
          sessao CERTA passava a ser recusada. */
       if (!_falhasS && !_vaziosS) { try { await chrome.storage.local.set({ ['sp_vinculo_' + cfg.sp_loja]: String(pendente.idEmpresa) }); } catch (eV2) {} }
-      msg(((_falhasS || _vaziosS) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f => f.quantas + ' de ' + f.rotulo + ' enviadas' + (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') + (f.res.falhas_reais ? ' — ' + f.res.falhas_reais + ' falharam DE VERDADE (vão re-tentar)' : '') + (f.res.corpo_vazio ? ' — resposta VAZIA do Bling (nada registrado)' : '')).join('\n'), (_falhasS || _vaziosS) ? '#fdd663' : '#81c995');
+      msgR(((_falhasS || _vaziosS) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f => f.quantas + ' de ' + f.rotulo + ' enviadas' + (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') + (f.res.falhas_reais ? ' — ' + f.res.falhas_reais + ' falharam DE VERDADE (vão re-tentar)' : '') + (f.res.corpo_vazio ? ' — resposta VAZIA do Bling (nada registrado)' : '')).join('\n'), (_falhasS || _vaziosS) ? '#fdd663' : '#81c995');
       elBtn.textContent = 'Importar de novo';
-      sumirDepois(8000);
+      if (_podeSumir) sumirDepois(8000);
       }
     } catch (e) {
       const t = String(e.message || e);
-      msg(t.indexOf('SESSAO') === 0 ? 'Sessão do Bling caiu. Faça login e recarregue.' : '✗ ' + t, '#f28b82');
+      msgR(t.indexOf('SESSAO') === 0 ? 'Sessão do Bling caiu. Faça login e recarregue.' : '✗ ' + t, '#f28b82');
       elBtn.textContent = 'Tentar de novo';
     } finally {
       ocupado = false; elBtn.disabled = false;

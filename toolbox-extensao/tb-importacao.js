@@ -59,8 +59,40 @@ function resumirImportacaoBling(txt) {
   };
 }
 
+/* 16/12/2026 — auditoria do Codex (A240/A246, o lado da extensão): o servidor do Shopee Full passou a dizer quando a última
+   busca veio INCOMPLETA ou FALHOU (tipo recusado, consulta/download recusado, ZIP ilegível) no campo `alerta` do /fbs/ext/estado.
+   Antes a extensão olhava só `precisa`: com zero notas novas ela dizia "nada novo pra importar" — e ficava invisível — justamente
+   quando havia nota que não chegou. Esta função decide o que o bloco da Shopee mostra, a partir do estado do servidor:
+     - nota nova                → importar (o alerta, se houver, vai junto no texto)
+     - sem nota nova + alerta   → mostra o alerta SEMPRE (mesmo abrindo o Bling sem Ctrl+Alt+S): é falha que o operador precisa ver
+     - busca forçada que falhou → o aviso de estado possivelmente velho (como antes)
+     - sem nada                 → "nada novo" (invisível no automático, como antes) */
+function estadoFbsShopee(j, quem, buscaFalhou) {
+  const alerta = j && j.alerta ? String(j.alerta) : null;
+  const cor = alerta && /🚨/.test(alerta) ? '#f28b82' : '#fdd663';
+  if (j && j.precisa) {
+    const partes = [];
+    if (j.novas_saida) partes.push(j.novas_saida + ' de saída');
+    if (j.novas_entrada) partes.push(j.novas_entrada + ' de entrada');
+    const t = quem + ': ' + (partes.length ? partes.join(' e ') : 'nada') + ' pra importar.';
+    return { modo: 'importar', texto: alerta ? alerta + '\n' + t : t, cor: alerta ? cor : null, mostrarSempre: true };
+  }
+  if (alerta) return { modo: 'alerta', texto: alerta, cor, mostrarSempre: true };
+  if (buscaFalhou) return { modo: 'busca_falhou', texto: '⚠ A BUSCA forçada falhou (' + buscaFalhou + ') — mostrando o último estado que o servidor já tinha (pode estar desatualizado). Tente de novo ou confira o serviço.', cor: '#fdd663', mostrarSempre: false };
+  return { modo: 'nada', texto: quem + ': nada novo pra importar da Shopee Full.', cor: '#81c995', mostrarSempre: false };
+}
+
+/* Codex #1360: durante a importação (e no resultado dela) o alerta da busca segue na tela — senão o "Baixando…" do automático o
+   apagava antes de aparecer, e o "✓ Pronto" sumia com o painel em 8 s. Com alerta, a cor é a do alerta (o verde não esconde a
+   falha) e o painel não some sozinho. */
+function comAlertaFbs(alerta, texto, cor) {
+  if (!alerta) return { texto, cor, podeSumir: true };
+  const corAlerta = /🚨/.test(String(alerta)) ? '#f28b82' : '#fdd663';
+  return { texto: String(alerta) + '\n' + texto, cor: (!cor || cor === '#81c995') ? corAlerta : cor, podeSumir: false };
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs };
 }

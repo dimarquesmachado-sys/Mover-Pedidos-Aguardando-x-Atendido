@@ -4,7 +4,7 @@
    Exercita a função DE PRODUÇÃO (a mesma que os blocos Magalu e Shopee usam).
    Rodar: node scripts/teste-ct-nf-contagem.js */
 const assert = require('assert');
-const { resumirImportacaoBling } = require('../toolbox-extensao/tb-importacao.js');
+const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs } = require('../toolbox-extensao/tb-importacao.js');
 
 const DUP = '<li>XML não importado. A nota fiscal com a chave 3526...86 já está registrada no sistema.</li>';
 const REAL = '<li>XML não importado. Motivo: certificado do emitente inválido.</li>';
@@ -42,4 +42,38 @@ r = resumirImportacaoBling('<p>Para importar notas de entrada use a outra tela</
 assert.strictEqual(r.eram_de_entrada, 1);
 assert.ok(r.corpo.includes('já está registrada') && r.corpo.length <= 2000);
 
-console.log('OK: 6 cenários — duplicada é presença, só falha real (ou corpo vazio) segura o registro');
+/* 7) 16/12/2026 (Codex A240/A246): o bloco da Shopee Full mostra a falha da última busca — mesmo com zero notas novas e no
+   automático (antes: "nada novo", invisível, justamente quando havia nota que não chegou) */
+const AL = '🚨 A última busca de NF do Shopee Full FALHOU: 1 download(s) falharam. Pode haver nota que não apareceu.';
+let v = estadoFbsShopee({ precisa: false, novas_saida: 0, novas_entrada: 0, alerta: AL }, 'AMB', null);
+assert.ok(v.modo === 'alerta' && v.texto === AL && v.mostrarSempre === true && v.cor === '#f28b82', 'sem nota nova, o alerta aparece sozinho: ' + JSON.stringify(v));
+v = estadoFbsShopee({ precisa: false, alerta: '⚠️ veio INCOMPLETA' }, 'AMB', 'HTTP 500');
+assert.ok(v.modo === 'alerta' && v.cor === '#fdd663', 'parcial é amarelo e vale mais que a busca forçada que falhou');
+v = estadoFbsShopee({ precisa: true, novas_saida: 2, novas_entrada: 1, alerta: AL }, 'AMB', null);
+assert.ok(v.modo === 'importar' && v.texto.startsWith(AL) && /2 de saída e 1 de entrada pra importar/.test(v.texto), 'com nota nova, o alerta vai junto');
+v = estadoFbsShopee({ precisa: true, novas_saida: 1 }, 'AMB', null);
+assert.ok(v.modo === 'importar' && v.texto === 'AMB: 1 de saída pra importar.' && v.cor === null, 'sem alerta, a mensagem de sempre');
+v = estadoFbsShopee({ precisa: false }, 'AMB', 'HTTP 502');
+assert.ok(v.modo === 'busca_falhou' && /HTTP 502/.test(v.texto) && v.mostrarSempre === false, 'a busca forçada que falhou, como antes');
+v = estadoFbsShopee({ precisa: false, alerta: null }, 'AMB', null);
+assert.ok(v.modo === 'nada' && v.mostrarSempre === false, 'nada novo e sem falha: invisível no automático, como antes');
+const fs = require('fs'); const path = require('path');
+const ctnf = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8');
+assert.ok(/const vis = estadoFbsShopee\(j, quem, _buscaFalhou\);[\s\S]{0,300}if \(forcado \|\| vis\.mostrarSempre\) abrir\(\);/.test(ctnf), 'o bloco da Shopee decide pelo estadoFbsShopee e abre o painel quando ele pede');
+/* Codex #1360: na importação (o automático chama logo em seguida), o alerta fica na tela e o painel não some sozinho */
+let w = comAlertaFbs(AL, '✓ Pronto.', '#81c995');
+assert.ok(w.texto.startsWith(AL) && /✓ Pronto\./.test(w.texto) && w.cor === '#f28b82' && w.podeSumir === false, 'o "pronto" não apaga nem esconde o alerta: ' + JSON.stringify(w));
+w = comAlertaFbs('⚠️ veio INCOMPLETA', 'Baixando 2 notas de saída…');
+assert.ok(w.cor === '#fdd663' && /^⚠️ veio INCOMPLETA\nBaixando/.test(w.texto), 'o progresso também leva o alerta');
+w = comAlertaFbs(AL, '✗ deu ruim', '#f28b82');
+assert.ok(w.cor === '#f28b82', 'erro segue vermelho');
+w = comAlertaFbs(null, '✓ Pronto.', '#81c995');
+assert.ok(w.texto === '✓ Pronto.' && w.cor === '#81c995' && w.podeSumir === true, 'sem alerta, tudo como antes');
+assert.ok(/const msgR = \(t, cor\) => \{ const v = comAlertaFbs\(_alertaBusca, t, cor\);/.test(ctnf) && /if \(_podeSumir\) sumirDepois\(8000\);/.test(ctnf), 'a importação da Shopee escreve pelo msgR e só some sem alerta');
+const rodarShopee = ctnf.slice(ctnf.lastIndexOf('  async function rodar(manual) {'), ctnf.indexOf('    } finally {', ctnf.lastIndexOf('  async function rodar(manual) {')));
+assert.ok(!/(^|[^A-Za-z_.])msg\(/.test(rodarShopee.replace('msg(v.texto, v.cor)', '')), 'nenhuma mensagem da importação da Shopee escapa do msgR');
+const manif = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8'));
+const grupo = manif.content_scripts.find((c) => c.js.includes('ct-nf.js'));
+assert.ok(grupo && grupo.js.indexOf('tb-importacao.js') >= 0 && grupo.js.indexOf('tb-importacao.js') < grupo.js.indexOf('ct-nf.js'), 'tb-importacao.js carrega antes do ct-nf.js');
+
+console.log('OK: 7 cenários — duplicada é presença, só falha real (ou corpo vazio) segura o registro; e a falha da última busca do Shopee Full aparece mesmo sem nota nova');
