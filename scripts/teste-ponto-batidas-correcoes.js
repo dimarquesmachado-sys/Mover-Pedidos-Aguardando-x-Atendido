@@ -410,6 +410,12 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
       assert.ok(/Pendente/.test(h) && !/Em dia/.test(h), 'Codex #1351: o dia pendente aparece como em dia: ' + h);
     }
     assert.ok(/Em dia/.test(res({ trabalhado: 480, saldo_efetivo: 0, saldo: 0, esperado: 480 })), 'o dia completo com saldo zero segue "Em dia"');
+    /* 16/12/2026 (o dono): folga, feriado e domingo da escala dizem que não há nada a preencher — e o dia de trabalho, não */
+    for (const cor of ['verde', 'laranja']) {
+      const h = res({ esperado: 0, trabalhado: 0, saldo: 0, saldo_efetivo: 0, prog: { cor, rotulo: 'Folga' } });
+      assert.ok(/dia sem lançamento — nada a preencher/.test(h), 'o dia sem expediente não diz que não há nada a lançar: ' + h);
+    }
+    assert.ok(!/nada a preencher/.test(res({ esperado: 504, vazio: true, trabalhado: 0, saldo: 0, saldo_efetivo: 0, prog: { cor: 'branco', rotulo: 'x' } })), 'o dia de trabalho não diz "nada a preencher"');
   }
   /* Codex #1351: salvar um dia no tratamento relê o dia do servidor (pendente/completo e saldo vêm dele) — também o dia normal */
   {
