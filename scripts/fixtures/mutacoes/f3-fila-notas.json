@@ -1,0 +1,171 @@
+{
+ "origem": "15/12/2026 — item N1 da onda 1 (Codex A072–A076): a fila do F3 não perde nem repete nota — só a autorizada no detalhe vai, a 61ª chega, leitura que falha não apaga filas, só prova tira da fila, prazos e dúvida no envio",
+ "_nota": "cada mutação desfaz uma proteção; o teste tem que pegá-la",
+ "testes": [
+  "scripts/teste-f3-fila-notas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 — a situação do detalhe volta a não contar (A072)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    if (sit !== 5) return { motivo: 'nota não autorizada no detalhe",
+   "para": "    if (false) return { motivo: 'nota não autorizada no detalhe"
+  },
+  {
+   "nome": "n2 — a cancelada passa (A072)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    if (sit === 2) return { motivo: 'nota CANCELADA (situação 2)', definitivo: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "n3 — a janela ignora a regra (A072)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    const _barra = motivoParaNaoEntregar(nf, true);",
+   "para": "    const _barra = null;"
+  },
+  {
+   "nome": "n4 — o manual ignora a regra (A072)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    { const _b = motivoParaNaoEntregar(nf, false);",
+   "para": "    { const _b = null;"
+  },
+  {
+   "nome": "n5 — a cancelada volta pra próxima rodada em vez de sair do dia",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (_barra.definitivo) marcarProcessado('F3', nfeId); else _esperar(",
+   "para": "      if (false) marcarProcessado('F3', nfeId); else _esperar("
+  },
+  {
+   "nome": "n6 — a pendente sai do dia (perderia a nota quando autorizar)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (_barra.definitivo) marcarProcessado('F3', nfeId); else _esperar(nfeId, ESPERA_IMPRODUTIVA_MS, _barra.motivo);",
+   "para": "      marcarProcessado('F3', nfeId);"
+  },
+  {
+   "nome": "n7 — a de outro canal volta a ocupar o lote (A073)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    if (!ME_LOJA_IDS.includes(lojaId)) { marcarProcessado('F3', nfeId); ignoradas++; continue; }",
+   "para": "    if (!ME_LOJA_IDS.includes(lojaId)) { ignoradas++; continue; }"
+  },
+  {
+   "nome": "n8 — sem a vez das antigas (A073)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    : pendentes.slice(0, MAX_NFE - RESERVA_ANTIGAS).concat(pendentes.slice(-RESERVA_ANTIGAS));",
+   "para": "    : pendentes.slice(0, MAX_NFE);"
+  },
+  {
+   "nome": "n9 — a improdutiva não espera a vez (A073)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "&& !_esperando(nf.id))",
+   "para": "&& true)"
+  },
+  {
+   "nome": "n10 — a espera nunca vence",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "if (Date.now() >= e.ate) { _esperarAte.delete(String(id)); return false; } return true;",
+   "para": "return true;"
+  },
+  {
+   "nome": "n11 — leitura que falha volta a ser lista vazia no F3 (A074)",
+   "arquivo": "lib/fiscal/f3-aguardando-ml.js",
+   "de": "  catch (e) { return (e && e.code === 'ENOENT') ? { ok: true, mapa: {} } :",
+   "para": "  catch (e) { return true ? { ok: true, mapa: {} } :"
+  },
+  {
+   "nome": "n12 — leitura que falha volta a ser lista vazia no F2 (A074)",
+   "arquivo": "lib/fiscal/f2-adiados.js",
+   "de": "  catch (e) { return (e && e.code === 'ENOENT') ? { ok: true, mapa: {} } :",
+   "para": "  catch (e) { return true ? { ok: true, mapa: {} } :"
+  },
+  {
+   "nome": "n13 — o JSON que não é a lista é aceito",
+   "arquivo": "lib/fiscal/f3-aguardando-ml.js",
+   "de": "if (m && typeof m === 'object' && !Array.isArray(m)) return",
+   "para": "if (m && typeof m === 'object') return"
+  },
+  {
+   "nome": "n14 — o aplicar grava sobre a leitura que falhou",
+   "arquivo": "lib/fiscal/f3-aguardando-ml.js",
+   "de": "function aplicar(empresa, mudancas) {\n  const r = lerSeguro(empresa); if (!r.ok) { _falhou(empresa, r); return false; }",
+   "para": "function aplicar(empresa, mudancas) {\n  const r = lerSeguro(empresa); if (!r.ok) { _falhou(empresa, r); r.mapa = {}; }"
+  },
+  {
+   "nome": "n16 — situação sem id prova a saída (A075)",
+   "arquivo": "lib/fiscal/f2-adiados.js",
+   "de": "  if (id == null || id === '' || !Number.isFinite(Number(id))) return false;\n  return Number(id) !== Number(situacaoAguardando);",
+   "para": "  return Number(id) !== Number(situacaoAguardando);"
+  },
+  {
+   "nome": "n17 — o F2 volta à comparação antiga (A075)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "      if (_adiados.saiuDoAguardando(detA, SITUACAO_AGUARDANDO)) {",
+   "para": "      if (detA && detA.situacao && Number(detA.situacao.id) !== Number(SITUACAO_AGUARDANDO)) {"
+  },
+  {
+   "nome": "n18 — o F3 tira da espera a nota de detalhe vazio (A075)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (!nfA) { ajustar(id, { proxima: agora + AGUARDA_ERRO_MS, sem_detalhe: (Number(reg.sem_detalhe) || 0) + 1 }); continue; }",
+   "para": "      if (!nfA) { tirar(id); continue; }"
+  },
+  {
+   "nome": "n19 — sem prazo por nota (A076)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    return Promise.race([p, limite]).finally(() => clearTimeout(t));",
+   "para": "    return p;"
+  },
+  {
+   "nome": "n20 — o envio sem resposta volta a ser reenviado (A076)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "        _esperar(nfeId, DUVIDA_MS, 'dúvida: ' + msg);",
+   "para": "        _esperar(nfeId, 0, 'dúvida: ' + msg);"
+  },
+  {
+   "nome": "n21 — o envio sem resposta da espera volta em 30 min (A076)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "          ajustar(id, { proxima: agora + DUVIDA_MS, duvida: msgA.slice(0, 160) });",
+   "para": "          ajustar(id, { proxima: agora + AGUARDA_ERRO_MS, duvida: msgA.slice(0, 160) });"
+  },
+  {
+   "nome": "n22 — POST sem resposta não é ambíguo (A076)",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "  } catch (e) { throw _amb('sem resposta (' +",
+   "para": "  } catch (e) { throw new Error('sem resposta (' +"
+  },
+  {
+   "nome": "n23 — 5xx no POST não é ambíguo",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "    if (resp.status >= 500) throw _amb('HTTP ' + resp.status);\n",
+   "para": ""
+  },
+  {
+   "nome": "n24 — POST sem prazo",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "        timeout: Number(process.env.ML_POST_TIMEOUT_MS || 60000)",
+   "para": "        timeout: undefined"
+  },
+  {
+   "nome": "n25 — XML sem prazo",
+   "arquivo": "lib/fiscal/ml-api.js",
+   "de": "  const resp = await fetchLeitura(xmlUrl);",
+   "para": "  const resp = await fetch(xmlUrl);"
+  },
+  {
+   "nome": "n26 — as leituras do Bling sem prazo (A076)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "      resp = await fetch(url, _opt);",
+   "para": "      resp = await fetch(url, options);"
+  },
+  {
+   "nome": "n27 — o F3 sai do /diagnostico/fluxos",
+   "arquivo": "lib/fiscal/criar-modulo.js",
+   "de": "    if (typeof estadoNFeML === 'function') { try { b.F3 = estadoNFeML(); }",
+   "para": "    if (false) { try { b.F3 = estadoNFeML(); }"
+  },
+  {
+   "nome": "n28 — a dúvida não aparece no estado",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    for (const [id, v] of _esperarAte) if (v.ate > agora) esperando.push(",
+   "para": "    for (const [id, v] of _esperarAte) if (false) esperando.push("
+  }
+ ]
+}

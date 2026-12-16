@@ -67,12 +67,13 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
   await api.getShipmentInfo('tk', '2000', { signal: { aborted: false, addEventListener() {} } });
   assert.ok(vistos[1].signal && vistos[1].timeout == null, 'com sinal próprio, o prazo não pode ser trocado');
 
-  // o prazo vale só pras leituras: baixar o XML e o POST do invoice_data seguem sem prazo novo (Codex #722)
+  /* 15/12 (Codex A076): baixar o XML é leitura e ganhou o prazo das leituras; o POST do invoice_data ganhou prazo PRÓPRIO,
+     mas estourar não autoriza repetir (Codex #722) — o erro sai `ambiguo` (scripts/teste-f3-fila-notas.js prova o F3) */
   vistos.length = 0;
   await api.baixarXmlNFe('http://x/xml');
-  assert.ok(vistos[0].timeout == null, 'o download do XML ganhou prazo');
+  assert.strictEqual(vistos[0].timeout, 20000, 'o download do XML ficou sem prazo');
   await api.enviarNFeParaML('tk', '2000', { id: 1, xml: 'http://x/xml' }).catch(() => {});
-  assert.ok(vistos.filter(o => o.method === 'POST').every(o => o.timeout == null), 'o POST do invoice_data ganhou prazo');
+  assert.ok(vistos.filter(o => o.method === 'POST').every(o => o.timeout === 60000), 'o POST do invoice_data ficou sem prazo');
 
   // 3) as duas versões usam a trava única e anotam; as empresas entregam o estado; a rota existe
   for (const [onde, arq] of [['lib (AMB/GOOD)', 'lib/fiscal/fluxos-pedidos.js'], ['Girassol', 'girassol/fluxos.js']]) {
@@ -88,7 +89,9 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     assert.ok(/etiquetaDesconhecida: _desconhecido/.test(s) && /_comEtq\+\+; _decisaoF2/.test(s), onde + ': contadores do F2 misturam desconhecido/Flex com etiqueta confirmada');
     assert.ok(/estadoFluxos: \(\) => _trava\.estado\(\)/.test(s), onde + ': não exporta o estado');
   }
-  assert.ok(/rotinaManha, estadoFluxos,\n\s+corrigirNFs/.test(fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'criar-modulo.js'), 'utf8')), 'criarModuloFiscal não repassa estadoFluxos');
+  /* 15/12 (Codex A076): o estado repassado junta o do F1/F2 com o do F3 (scripts/teste-f3-fila-notas.js roda a composição) */
+  { const cm = fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'criar-modulo.js'), 'utf8');
+    assert.ok(/rotinaManha, estadoFluxos: _estadoFluxos,\n\s+corrigirNFs/.test(cm) && /const b = typeof estadoFluxos === 'function' \? \(estadoFluxos\(\) \|\| \{\}\) : \{\};/.test(cm), 'criarModuloFiscal não repassa estadoFluxos'); }
   assert.ok(/estadoFluxos/.test(fs.readFileSync(path.join(raiz, 'girassol', 'index.js'), 'utf8')), 'a Girassol não entrega o estado');
   assert.ok(/estadoFluxos: fluxos\.estadoFluxos/.test(fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'montar-empresa.js'), 'utf8')), 'AMB/GOOD não entregam o estado');
   assert.ok(/if \(path === '\/diagnostico\/fluxos'\) \{/.test(fs.readFileSync(path.join(raiz, 'index.js'), 'utf8')), 'a rota /diagnostico/fluxos não existe');
