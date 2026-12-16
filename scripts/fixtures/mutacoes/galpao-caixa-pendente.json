@@ -134,8 +134,8 @@
   {
    "nome": "e16 as funções fora da peça",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "caixaDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo",
-   "para": "caixaDe, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo"
+   "de": "caixaDe, caixasDe, pendentesCaixa, responderCaixa, responderPosicao, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo",
+   "para": "caixaDe, caixasDe, caixasSemMedida, caixasSemCodigo, semEtiquetaEan, etiquetouEan, medirCaixa, resumo"
   },
   {
    "nome": "r1 a lista só desta empresa (sem juntar a vizinha)",
