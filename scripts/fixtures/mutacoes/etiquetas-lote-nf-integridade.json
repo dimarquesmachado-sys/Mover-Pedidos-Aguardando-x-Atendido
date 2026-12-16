@@ -151,6 +151,12 @@
       "arquivo": "lib/checkout/rotas-comuns.js",
       "de": "if (!_peloLote) out += bannerVolumeZpl(",
       "para": "out += bannerVolumeZpl("
+    },
+    {
+      "nome": "conflito pedido × NF depois do cache",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "  if (achado.conflito) {\n    for (const f of [fZpl, fPdf]) separarDefeito(f);\n    return { ok: false, volumes: 1, via: null, conferir: true, motivo: achado.conflito };\n  }\n",
+      "para": ""
     }
   ]
 }

@@ -154,6 +154,10 @@ function mapa(o) {
   { const d = novoDir();
     const r1 = await etiquetaMadeiraNoCiclo({ dir: d, ped: { numeroLoja: '88' }, nf: { numero: '88' }, mmEtq: mapa({ lote: 'L51', pedidos: ['88'], nfDoLote: '51', zpl: ZPL2 }) });
     assert.ok(!r1.ok && r1.conferir && /é da NF 51, não da 88/.test(r1.motivo) && !fs.existsSync(path.join(d, ARQ_ZPL)), 'Codex A037: a NF 88 usou a etiqueta da NF 51: ' + JSON.stringify(r1));
+    /* Codex #1362: com a etiqueta da NF 51 JÁ guardada, a NF 88 não a aceita do cache — vai pra conferência e o cache sai */
+    const dg = novoDir(); fs.writeFileSync(path.join(dg, ARQ_ZPL), ZPL2);
+    const rg = await etiquetaMadeiraNoCiclo({ dir: dg, ped: { numeroLoja: '88' }, nf: { numero: '88' }, mmEtq: mapa({ lote: 'L51', pedidos: ['88'], nfDoLote: '51', zpl: ZPL2 }) });
+    assert.ok(!rg.ok && rg.conferir && !fs.existsSync(path.join(dg, ARQ_ZPL)), 'Codex #1362: o cache da NF 51 valeu pra NF 88: ' + JSON.stringify(rg));
     const { loteDoPedido } = require('../lib/checkout/etiqueta-madeira');
     const fake = { acharLotePorPedido: (c) => (c === 'A1' ? { batch: 'X', nf: null } : null), acharLotePorNf: (n) => (String(n).replace(/^0+/, '') === '88' ? { batch: 'Y', nf: '88' } : null) };
     const c2 = loteDoPedido(fake, 'A1', '088');
