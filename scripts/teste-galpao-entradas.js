@@ -191,7 +191,10 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     const cache = fs.mkdtempSync(path.join(dir, emp + '-'));
     let tr = AGORA, defeitoQuebra = false, plantaErro = null;
     const est = GEst.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
-    assert.ok(est.definir({ endereco: 'B-02-01-01', sku: '3933398010054', qtd: 120, quem: 'joao', agora: AGORA - 5000 }).ok);
+    /* (15/12, passo 6a) a caixa master MEDIDA do produto: 40 peças, 35 × 25 × 45 — a nota mostra como ela monta o palete; a da
+       cúpula, sem medida (na área de defeito: não aparece no "onde já está", mas a caixa é a conhecida do produto) */
+    assert.ok(est.definir({ endereco: 'B-02-01-01', sku: '3933398010054', qtd: 120, master: true, por_caixa: 40, medida: { l: 35, a: 25, p: 45 }, quem: 'joao', agora: AGORA - 5000 }).ok);
+    assert.ok(est.definir({ endereco: 'K-09-02-01', sku: 'CÚPULA-MAIOR', qtd: 24, master: true, por_caixa: 12, quem: 'joao', agora: AGORA - 5000 }).ok);
     assert.ok(est.definir({ endereco: 'A-01-01-01', sku: '3933398010054', qtd: 6, quem: 'joao', agora: AGORA - 4000 }).ok);
     assert.ok(est.definir({ endereco: 'K-09-01-01', sku: '3933398010054', qtd: 2, quem: 'joao', agora: AGORA - 3000 }).ok);
     const idas = [];
@@ -221,10 +224,14 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     x = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
     assert.deepStrictEqual([x.o.atualizando, x.o.atualizado_em, x.o.notas.length, x.o.nao_lidas, x.o.leitura], [false, '2026-12-07T13:00:00.000Z', 1, [], { em: '2026-12-07T13:00:00.000Z', inteira: true, ficaram_pra_proxima: 0, mais: false }],
       emp + ': dentro dos 10 min, não lê de novo; a leitura deu certo');
+    const { em_pe: { blocos: EM_PE }, deitada: { blocos: DEITADA } } = require('../lib/galpao-palete').montar({ l: 35, a: 25, p: 45 });
     assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null,
-      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }] },
-        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: null, onde: [] }] },
-      emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []');
+      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }],
+        palete: { medida: { l: 35, a: 25, p: 45 }, por_caixa: 40, em_pe: { altura: 25, por_camada: 6, blocos: EM_PE }, deitada: { altura: 45, por_camada: 13, blocos: DEITADA },
+          area: { largura: 103, fundo: 125 }, caixas: 77 } },
+        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: null, onde: [], palete: null }] },
+      emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []; a montagem do palete pela caixa '
+        + 'master medida (3.072 peças ÷ 40 = 76,8 → 77 caixas; em pé 6 por camada; deitada 13, cabe mais) — sem a caixa medida, null (nunca um número inventado)');
     const nIdas = idas.length;
     tr += RE.ATUALIZAR_MS - 1; await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
     assert.deepStrictEqual([rota.rodada(), idas.length], [null, nIdas], 'antes dos 10 min: não');
@@ -243,7 +250,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.deepStrictEqual([x.o.planta_erro, x.o.notas[0].itens.map((it) => it.onde)], ['planta.json ilegível', [null, null]], emp + ': sem a planta');
     plantaErro = null; defeitoQuebra = true;
     x = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1'); await rota.rodada();
-    assert.deepStrictEqual(['planta_erro' in x.o, x.o.notas[0].itens.map((it) => it.onde)], [false, [null, []]], emp + ': o ehDefeito que estoura: sem dizer onde');
+    assert.deepStrictEqual(['planta_erro' in x.o, x.o.notas[0].itens.map((it) => it.onde)], [false, [null, null]], emp + ': o ehDefeito que estoura: sem dizer onde (a cúpula também: ela está numa posição — K-09-02-01, a da caixa sem medida)');
     defeitoQuebra = false;
     /* a contagem que não lê e o arquivo das notas que não lê: 500 */
     fs.writeFileSync(path.join(cache, 'galpao-estoque.json'), '{ quebrado');
@@ -373,6 +380,32 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     'o Ver: a foto, o nome (escapado), o SKU, o EAN, quantas peças e onde já está');
   assert.ok(h.includes('<div class="foto vazia"></div><div class="nome">Cúpula</div><div class="sku">SKU CÚPULA-MAIOR</div><div class="ean"></div><div class="qq" title="peças que entraram">1</div><div class="onde">📍 Ainda não está no WMS</div><div class="gu">') &&
     h.includes('<div class="nome">Sem planta</div><div class="sku">SKU X</div><div class="ean"></div><div class="qq" title="peças que entraram">2</div><div class="gu">'), 'sem foto, sem EAN ("SEM GTIN"), ainda não está; sem a planta, nada');
+  assert.ok(!h.includes('class="pal"'), 'sem a caixa master medida (palete ausente), nada da montagem');
+  /* 15/12 (passo 6a) — COMO MONTAR O PALETE: a caixa master medida, quantas a nota traz, quantas por camada (em pé; e deitada, quando
+     cabe mais) e o desenho da camada vista de cima — pela conta de produção (lib/galpao-palete) */
+  { const Palete = require('../lib/galpao-palete');
+    const pal = (medida, extra) => { const m = Palete.montar(medida); return Object.assign({ medida, em_pe: m.em_pe, deitada: m.deitada, area: m.area }, extra); };
+    const NP = [{ id: '21', numero: '000021', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], itens: [
+      { codigo: 'A1', descricao: 'Em pé', quantidade: 3072, unidade: 'PC', onde: [], palete: pal({ l: 40, a: 30, p: 30 }, { por_caixa: 24, caixas: 128 }) },
+      { codigo: 'B1', descricao: 'Deita melhor', quantidade: 24, onde: [], palete: pal({ l: 35, a: 25, p: 45 }, { por_caixa: 24, caixas: 1 }) },
+      { codigo: 'C1', descricao: 'Só deitada', quantidade: 5, onde: [], palete: pal({ l: 110, a: 30, p: 130 }, { por_caixa: null }) },
+      { codigo: 'D1', descricao: 'Sem medida', quantidade: 5, onde: [], palete: { medida: null } }] }];
+    const pp = montar({ '/guardar-notas': () => ({ ok: true, notas: NP, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false }) });
+    await folga(); pp.clicar({ acao: 'ver', id: '21' });
+    const hp = pp.el('notas').innerHTML, itemDe = (nome) => { const i = hp.indexOf('<div class="nome">' + nome + '</div>'); return hp.slice(i, hp.indexOf('<div class="item">', i) > 0 ? hp.indexOf('<div class="item">', i) : hp.length); };
+    const ia = itemDe('Em pé');
+    assert.ok(ia.includes('<div class="pal"><div class="pal-des" style="width:63.9px;height:77.5px" title="a camada vista de cima (o palete com as caixas: 103 × 125 cm)">')
+      && ia.includes('</div><div class="pal-txt"><div>📦 <b>128</b> caixas master de 24 peças · 40 × 30 × 30 cm</div><div>🧱 No palete: <b>10 por camada</b>, em pé · camada de 30 cm</div></div></div><div class="gu">'),
+      'em pé: o desenho do palete (103 × 125 em escala), quantas caixas (de quantas peças), a medida, quantas por camada e a altura da camada; antes do 📥 Guardar: ' + ia);
+    assert.strictEqual((ia.match(/<i style=/g) || []).length, 10, 'o desenho tem as 10 caixas da camada');
+    assert.ok(ia.includes('<i style="left:0px;top:0px;width:24.8px;height:18.6px"></i>') && ia.includes('<i style="left:24.8px;top:0px;width:18.6px;height:24.8px"></i>'), 'as caixas nos dois sentidos (a 40 × 30 e a girada)');
+    const ib = itemDe('Deita melhor');
+    assert.ok(ib.includes('📦 <b>1</b> caixa master de 24 peças · 35 × 25 × 45 cm</div><div>🧱 No palete: <b>6 por camada</b>, em pé · camada de 25 cm</div><div class="pal-dt">Se a caixa pode deitar: <b>13 por camada</b> · camada de 45 cm — cabe mais</div>')
+      && (ib.match(/<i style=/g) || []).length === 6, 'deitada cabe mais: diz "se a caixa pode deitar" (nem toda caixa pode); o desenho é o da em pé: ' + ib);
+    const ic = itemDe('Só deitada');
+    assert.ok(ic.includes('📦 Caixa master · 110 × 30 × 130 cm</div><div>🧱 Em pé, a caixa não cabe no palete</div><div class="pal-dt">Deitada: <b>3 por camada</b> · camada de 130 cm</div>')
+      && (ic.match(/<i style=/g) || []).length === 3, 'em pé não cabe: diz, e o desenho é o da deitada; sem as peças por caixa, sem "quantas caixas": ' + ic);
+    assert.ok(!itemDe('Sem medida').includes('class="pal"'), 'sem a medida, nada'); }
   p.clicar({ acao: 'ver', id: '14' });
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });

@@ -1,0 +1,202 @@
+{
+ "origem": "Como montar o palete com as caixas master (15/12 — passo 6a do WMS; o dono: “como o funcionário vai colocar a caixa no pallet … se ele vai colocar de lado, se vão ser tipo cada andar com 5 caixas”)",
+ "_nota": "a conta da camada (dois blocos, os dois sentidos), em pé e deitada, as camadas num nível, a caixa conhecida do produto, a rota e a tela do 🚚 A guardar",
+ "testes": [
+  "scripts/teste-galpao-palete.js",
+  "scripts/teste-galpao-entradas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o palete montado com 100 de largura (sem a sobra)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ largura: 103, fundo: 125 }",
+   "para": "{ largura: 100, fundo: 125 }"
+  },
+  {
+   "nome": "p2 o palete montado sem os 5 cm do fundo",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ largura: 103, fundo: 125 }",
+   "para": "{ largura: 103, fundo: 120 }"
+  },
+  {
+   "nome": "p4 sem o bloco girado no resto da largura",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ x0: r1(k * x), y0: 0, cols: Math.floor((resto + 1e-9) / y), rows: Math.floor((D + 1e-9) / x), w: y, d: x }",
+   "para": "{ x0: r1(k * x), y0: 0, cols: 0, rows: 0, w: y, d: x }"
+  },
+  {
+   "nome": "p5 sem o corte no fundo",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  for (let k = 0; k * y <= D + 1e-9; k++) {",
+   "para": "  for (let k = 0; k < 0; k++) {"
+  },
+  {
+   "nome": "p6 o bloco girado do fundo começa no lugar errado",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ x0: 0, y0: r1(k * y), cols:",
+   "para": "{ x0: 0, y0: 0, cols:"
+  },
+  {
+   "nome": "p7 o bloco girado da largura com a caixa no sentido errado",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "rows: Math.floor((D + 1e-9) / x), w: y, d: x }",
+   "para": "rows: Math.floor((D + 1e-9) / x), w: x, d: y }"
+  },
+  {
+   "nome": "p8 a conta sem o bloco 2 (o desenho tem mais caixas que a conta)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const n = blocos.reduce((s, b) => s + b.cols * b.rows, 0);",
+   "para": "const n = blocos[0].cols * blocos[0].rows + (blocos[1] ? 0 : 0) + (blocos[1] && blocos[1].cols * blocos[1].rows > 0 && blocos[0].cols * blocos[0].rows === 0 ? blocos[1].cols * blocos[1].rows : 0);"
+  },
+  {
+   "nome": "p9 sem medida vira montagem",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (!(l > 0 && a > 0 && p > 0)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "p10 em pé com a altura errada (a profundidade em cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const emPe = opcao(a, l, p);",
+   "para": "const emPe = opcao(p, l, a);"
+  },
+  {
+   "nome": "p11 a deitada sempre (mesmo cabendo menos)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "dens(deitadas[0]) > dens(emPe) + 1e-9",
+   "para": "dens(deitadas[0]) > -1"
+  },
+  {
+   "nome": "p12 a deitada nunca",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const deitada = deitadas[0] && dens(deitadas[0]) > dens(emPe) + 1e-9 ? deitadas[0] : null;",
+   "para": "const deitada = null;"
+  },
+  {
+   "nome": "p13 a deitada só de um jeito (sem a profundidade em cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "[opcao(l, a, p), opcao(p, l, a)]",
+   "para": "[opcao(l, a, p)]"
+  },
+  {
+   "nome": "p14 a deitada pela que tem mais caixas (não por altura)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const dens = (o) => (o.por_camada > 0 ? o.por_camada / o.altura : 0);",
+   "para": "const dens = (o) => o.por_camada;"
+  },
+  {
+   "nome": "p15 camadas arredondadas pra cima",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "Math.floor((Number(carga) + 1e-9) / o.altura)",
+   "para": "Math.ceil((Number(carga) - 1e-9) / o.altura)"
+  },
+  {
+   "nome": "p16 sem carga vira zero",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "carga == null || !(Number(carga) > 0)",
+   "para": "carga === undefined"
+  },
+  {
+   "nome": "p17 a área de outra posição ignorada",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const A = area || MONTAGEM;",
+   "para": "const A = MONTAGEM;"
+  },
+  {
+   "nome": "p18 caixasDe sem a medida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "r[k] = Object.assign({ por_caixa: c.n || null }, c.medida ? { medida: copia(c.medida) } : {});",
+   "para": "r[k] = { por_caixa: c.n || null };"
+  },
+  {
+   "nome": "p19 caixasDe sem as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "r[k] = Object.assign({ por_caixa: c.n || null },",
+   "para": "r[k] = Object.assign({ por_caixa: null },"
+  },
+  {
+   "nome": "p20 a rota sem a montagem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "palete: paleteDe(it.codigo, it.quantidade),",
+   "para": "palete: null,"
+  },
+  {
+   "nome": "p21 a rota com as caixas arredondadas pra baixo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "{ caixas: Math.ceil(q / c.por_caixa) }",
+   "para": "{ caixas: Math.floor(q / c.por_caixa) }"
+  },
+  {
+   "nome": "p23 a rota sem a deitada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "em_pe: m.em_pe, deitada: m.deitada, area: m.area",
+   "para": "em_pe: m.em_pe, deitada: null, area: m.area"
+  },
+  {
+   "nome": "p24 a tela sem a montagem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "+ ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i)",
+   "para": "+ ondeHtml(it) + guHtml(n, it, i)"
+  },
+  {
+   "nome": "p25 a tela sem o desenho",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "let h = '<div class=\"pal\">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div",
+   "para": "let h = '<div class=\"pal\">' + '<div"
+  },
+  {
+   "nome": "p26 o desenho da em pé mesmo quando ela não cabe",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "desenhoCamada(em.por_camada > 0 ? em : dt, pl.area)",
+   "para": "desenhoCamada(em, pl.area)"
+  },
+  {
+   "nome": "p27 o desenho sem girar a caixa (só o 1º bloco)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "for (const b of o.blocos) for (let c = 0;",
+   "para": "for (const b of o.blocos.slice(0, 1)) for (let c = 0;"
+  },
+  {
+   "nome": "p28 o desenho fora de escala no fundo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "'px;height:' + px(area.fundo)",
+   "para": "'px;height:' + px(area.largura)"
+  },
+  {
+   "nome": "p29 a tela sem a deitada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (dt) h += '<div class=\"pal-dt\">'",
+   "para": "  if (false) h += '<div class=\"pal-dt\">'"
+  },
+  {
+   "nome": "p30 a deitada sem o 'se pode deitar'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(em.por_camada > 0 ? 'Se a caixa pode deitar: ' : 'Deitada: ')",
+   "para": "'Deitada: '"
+  },
+  {
+   "nome": "p31 a tela sem medida mostra a montagem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!pl || !pl.medida || !pl.em_pe) return '';",
+   "para": "if (!pl) return '';"
+  },
+  {
+   "nome": "p32 em pé que não cabe aparece como 0 por camada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "h += em.por_camada > 0 ? '<div>🧱 No palete:",
+   "para": "h += true ? '<div>🧱 No palete:"
+  },
+  {
+   "nome": "p33 quantas caixas no singular errado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(pl.caixas === 1 ? '</b> caixa master' : '</b> caixas master')",
+   "para": "'</b> caixas master'"
+  },
+  {
+   "nome": "p35 a rota usa a medida mesmo sem caixa conhecida",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const m = c ? Palete.montar(c.medida) : null;",
+   "para": "const m = Palete.montar(c && c.medida || { l: 40, a: 30, p: 30 });"
+  }
+ ]
+}
