@@ -110,8 +110,8 @@
   {
    "nome": "k4 o vencido sem reler",
    "arquivo": "lib/galpao-kits.js",
-   "de": "agora() - Date.parse(e.em) < VALIDADE_DIAS * DIA_MS",
-   "para": "true"
+   "de": "&& agora() - Date.parse(e.em) < (e.fonte === 'checkout' ? VALIDADE_CHECKOUT_DIAS : VALIDADE_DIAS) * DIA_MS",
+   "para": "&& true"
   },
   {
    "nome": "k5 o guardado sempre relido",
@@ -146,8 +146,8 @@
   {
    "nome": "k10 o 404 parando a noite",
    "arquivo": "lib/galpao-kits.js",
-   "de": "if (!det.ok && DEFINITIVO.has(det.status))",
-   "para": "if (false)"
+   "de": "const sumiu = !det.ok && DEFINITIVO.has(det.status);",
+   "para": "const sumiu = false;"
   },
   {
    "nome": "k11 o detalhe que vem lista",
@@ -296,7 +296,7 @@
   {
    "nome": "k35 o não achado sem passar adiante",
    "arquivo": "lib/galpao-kits.js",
-   "de": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;\n          continue;",
+   "de": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;\n            continue filaToda;",
    "para": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;"
   },
   {
@@ -350,14 +350,14 @@
   {
    "nome": "k47 o teto depois da busca sem parar",
    "arquivo": "lib/galpao-kits.js",
-   "de": "        const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);\n        if (noTeto) break;",
-   "para": "        const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);"
+   "de": "          const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);\n          if (noTeto) break filaToda;",
+   "para": "          const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);"
   },
   {
    "nome": "k48 o teto no detalhe sem parar",
    "arquivo": "lib/galpao-kits.js",
-   "de": "      const det = await chamar('/produtos/' + encodeURIComponent(id));\n      if (noTeto) break;",
-   "para": "      const det = await chamar('/produtos/' + encodeURIComponent(id));"
+   "de": "        const det = await chamar('/produtos/' + encodeURIComponent(id));\n        if (noTeto) break filaToda;",
+   "para": "        const det = await chamar('/produtos/' + encodeURIComponent(id));"
   },
   {
    "nome": "k49 o teto no componente virando erro",
@@ -406,6 +406,48 @@
    "arquivo": "lib/galpao-kits.js",
    "de": "      escrito(k, String(l.sku).trim());\n    }\n    vendidos.sort();",
    "para": "      escrito(k, k);\n    }\n    vendidos.sort();"
+  },
+  {
+   "nome": "k56 sem conferir o ID da tabela",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "        if (daTabela && (sumiu || (prod && chaveDe(prod.codigo) !== it.k))) { id = null; daTabela = false; continue; }\n",
+   "para": "\n"
+  },
+  {
+   "nome": "k57 a tabela velha só pelo 404",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(sumiu || (prod && chaveDe(prod.codigo) !== it.k))",
+   "para": "(sumiu)"
+  },
+  {
+   "nome": "k58 a tabela velha só pelo código",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(sumiu || (prod && chaveDe(prod.codigo) !== it.k))",
+   "para": "(prod && chaveDe(prod.codigo) !== it.k)"
+  },
+  {
+   "nome": "k59 a busca voltando pra tabela (sem fim)",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "{ id = null; daTabela = false; continue; }",
+   "para": "{ id = null; continue; }"
+  },
+  {
+   "nome": "k60 o ID do componente tratado como da tabela",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "daTabela: !idConhecido && !!id",
+   "para": "daTabela: !!id"
+  },
+  {
+   "nome": "k61 o ID da tabela sem conferir",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "daTabela: !idConhecido && !!id",
+   "para": "daTabela: false"
+  },
+  {
+   "nome": "k62 o kit do checkout valendo 30 dias",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(e.fonte === 'checkout' ? VALIDADE_CHECKOUT_DIAS : VALIDADE_DIAS)",
+   "para": "VALIDADE_DIAS"
   }
  ]
 }

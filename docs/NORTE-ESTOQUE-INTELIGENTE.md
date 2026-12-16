@@ -260,8 +260,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   sabido como produto único, kit (com os produtos e as quantidades), pai de variação ou não achado (`lib/galpao-kits`, a etapa da
   madrugada). O mínimo de cota: o contado no galpão é produto único (o WMS não deixa contar kit), e o kit que já passou pelo checkout
   tem a composição guardada (`kit-estrutura.json`), achada pelo ID da tabela de produtos do Bling. Só o resto vai ao Bling: pelo
-  porteiro, até 1.500 chamadas por noite, relido depois de 30 dias — o do checkout também (a composição guardada lá não prova que
-  ainda vale). O código vira cadastro pela mesma regra dos checkouts (`lib/checkout/produto-ativo`: nunca o excluído, o ativo
+  porteiro, até 1.500 chamadas por noite, relido depois de 30 dias — o do checkout em 7 (a composição guardada lá não prova que
+  ainda vale, e o ID veio da tabela, que pode estar velha: o código do detalhe é conferido, e o que não bate é buscado pelo código). O código vira cadastro pela mesma regra dos checkouts (`lib/checkout/produto-ativo`: nunca o excluído, o ativo
   antes). O kit com outro kit dentro desce até os produtos únicos (os componentes também são lidos). A empresa com o WMS desligado
   não gasta cota. O kit que não dá pra desmontar fica "não sei" (`explodir`), nunca zero nem o kit de dentro contado como produto.
 
