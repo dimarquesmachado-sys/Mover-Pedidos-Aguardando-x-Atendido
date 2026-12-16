@@ -343,6 +343,11 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     falhar = (m, tab, c, q) => (m === 'DELETE' && tab === 'lancamentos' && /tipo=neq/.test(q) ? 'rede' : null);
     const t2 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-10', tipo: 'feriado' }, true); falhar = null;
     assert.ok(t2.s === 200 && db.lancamentos.filter((l) => l.data === '2026-12-10').map((l) => l.tipo).join() === 'feriado', 'Codex #1351: a remoção entrou com a resposta perdida — o dia tem que ficar com o novo: ' + JSON.stringify(t2));
+    /* … e sem CONFIRMAR que o antigo ficou (a releitura falha), não desfaz: a remoção pode ter entrado e o dia ficaria vazio */
+    db.lancamentos.push({ id: 705, funcionario_id: 1, data: '2026-12-12', tipo: 'folga' });
+    falhar = (m, tab, c, q) => (tab === 'lancamentos' && ((m === 'DELETE' && /tipo=neq/.test(q)) ? 'rede' : (m === 'GET' && /select=tipo$/.test(q)) ? 'erro' : null));
+    const t4 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-12', tipo: 'feriado' }, true); falhar = null;
+    assert.ok(t4.s === 500 && db.lancamentos.filter((l) => l.data === '2026-12-12').map((l) => l.tipo).join() === 'feriado', 'Codex #1353: sem confirmar o antigo, o desfazer zerou o dia: ' + JSON.stringify(db.lancamentos.filter((l) => l.data === '2026-12-12')));
     /* … e o tipo que JÁ ESTAVA no dia não é apagado pelo desfazer */
     db.lancamentos.push({ id: 703, funcionario_id: 1, data: '2026-12-11', tipo: 'folga' }, { id: 704, funcionario_id: 1, data: '2026-12-11', tipo: 'feriado' });
     falhar = (m, tab, c, q) => (m === 'DELETE' && tab === 'lancamentos' && /tipo=neq/.test(q) ? 'recusa' : null);

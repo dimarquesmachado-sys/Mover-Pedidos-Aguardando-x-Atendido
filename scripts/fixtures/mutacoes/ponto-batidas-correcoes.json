@@ -254,8 +254,14 @@
     {
       "nome": "o desfazer apaga o tipo que já existia",
       "arquivo": "ponto/index.js",
-      "de": "if(!jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);",
-      "para": "if(true){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);"
+      "de": "if(resto && !jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);",
+      "para": "if(resto){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`);"
+    },
+    {
+      "nome": "desfaz a troca sem confirmar que o antigo ficou",
+      "arquivo": "ponto/index.js",
+      "de": "if(resto && !jaTinha){",
+      "para": "if(!jaTinha){"
     }
   ]
 }

@@ -998,7 +998,8 @@ function routes(readBody){
                  novo no dia), a troca está feita; senão desfaz o novo e o dia volta a ser o de antes. */
               let resto=null; try{ resto=await sbGet(`lancamentos?${doDia}&select=tipo`); }catch(e2){}
               if(resto && resto.every(l=>l.tipo===tipo)) return;
-              if(!jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`); }catch(e3){ console.error('[ponto] lançamento '+data+': não consegui desfazer o novo:', e3.message); } }
+              /* … e só desfaz com a releitura CONFIRMANDO que o antigo ficou (sem confirmar, desfazer podia zerar o dia) */
+              if(resto && !jaTinha){ try{ await sbDelete('lancamentos',`${doDia}&tipo=eq.${enc(tipo)}`); }catch(e3){ console.error('[ponto] lançamento '+data+': não consegui desfazer o novo:', e3.message); } }
               throw e;
             }
           } else {
