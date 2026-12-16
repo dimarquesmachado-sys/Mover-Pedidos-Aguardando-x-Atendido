@@ -54,6 +54,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
    Nenhum passo daqui chama o Bling no horário do galpão. Peso, medida e vendas já estão guardados (cota do Bling é da conta).
 7. **Tarefa nunca repete tarefa.** Reposição, juntar, contagem e troca entram na 📋 fila única do passo 8a, uma por posição. Elas
    aparecem na hora ociosa (a tela sem pedidos, o fim do dia), salvo a urgente: o picking que não cobre a lista de agora é 🔴.
+8. **Caixa com código é contada caixa a caixa.** Na posição com caixas com código (LPN), as peças e a medida são de CADA caixa
+   (o registro dela, `resumo({ caixas: true })`); a posição perde o `por_caixa` e a `medida` próprios ao ser etiquetada. Toda
+   conta daqui usa a caixa de verdade (quantas caixas, as peças e a medida de cada uma), nunca "as peças ÷ a última caixa
+   conhecida do produto". A divisão só vale pra posição SEM código e com uma caixa só (a `medida` e o `por_caixa` dela).
 
 ---
 
@@ -139,8 +143,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 ### 6c — O retrato de hoje: o que já coube e o espaço mal usado
 
 - **O quê.** Ler o galpão como ele está e:
-  1. **o que JÁ COUBE** (o padrão de ouro): em cada posição com caixa master contada, quantas caixas estão lá (as peças ÷ as
-     peças por caixa). O MAIOR número já visto pra aquela caixa fica guardado como a capacidade observada. Ela só vale pra
+  1. **o que JÁ COUBE** (o padrão de ouro): em cada posição com caixa master contada, quantas caixas estão lá:
+     - **com código (LPN):** as caixas de verdade, cada uma com as peças e a medida dela (princípio 8). Só a posição em que
+       TODAS as caixas do produto têm a MESMA medida (até 0,5 cm) vira observação daquela caixa; a posição com caixas de medidas
+       diferentes não vira observação de tamanho nenhum (a soma de tamanhos diferentes não prova quanto cabe de um), mas
+       entra na ocupação por volume (item 2), somando o volume de cada caixa;
+     - **sem código:** as peças ÷ as peças por caixa DA POSIÇÃO, só com a `medida` e o `por_caixa` dela e a conta fechando em
+       caixas inteiras. Sem isso, não há observação (nunca com a caixa de outra posição ou a última do produto).
+
+     O MAIOR número já visto pra aquela caixa fica guardado como a capacidade observada. Ela só vale pra
      posições com a MESMA geometria útil: o mesmo tipo (estante ou porta-palete), a mesma largura de cada lugar (o vão ÷ os
      apartamentos do nível, ou a chapa inteira), o mesmo fundo (a profundidade da estante; o palete), a mesma altura livre ou
      carga, com até 1 cm de diferença. Nunca passa de uma posição pra outra MENOR ou de outro formato. Quando a observada passa
@@ -156,7 +167,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Como.** De madrugada, um retrato por posição (`ocupação = caixas × volume da caixa ÷ volume útil da posição`, e a observada
   por produto e tipo de posição), guardado em /data. A observada só SOBE com contagem nova; contagem menor não apaga o que já
   coube. A observada de um produto vence quando a caixa master dele muda de medida.
-- **Aceite (Codex).** A observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
+- **Aceite (Codex).** A posição com código conta as caixas pelos registros delas (nunca as peças ÷ a última caixa do produto);
+  a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
+  a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
   de geometria útil igual (o tipo, a largura de cada lugar, o fundo e a altura); duas posições de mesma altura e vão, mas com
   apartamentos ou profundidade diferentes, NÃO dividem a observada; a observada nunca libera passar do peso; a posição de defeito
   fica fora; a posição com dois produtos divide o volume (a soma, não um só); "não fecha" não vira tarefa duas vezes.
@@ -207,11 +220,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **O quê.**
   - **cada produto A e B ganha uma CASA** (posição 🟢/🟡, de onde a separação tira) e **a RESERVA (pulmão)**: as caixas master
     fechadas em cima ou no fundo;
-  - **o tamanho da casa é em PEÇAS, não em visitas** (6d). O MÁXIMO é o menor de dois números: o que cabe fisicamente na casa
-    (6b) e as peças de N dias de pedidos (D5). Os dois saem em caixas master inteiras, pra baixo, e nunca menos de uma caixa. O
-    MÍNIMO, o ponto de reposição, são as peças até a próxima rodada de reposição mais a folga (D5), e nunca menos que o maior
-    pedido comum (6d). Se o mínimo não cabe na casa, a casa é pequena demais pro produto e o sistema diz isso (a troca de casa
-    entra no 8b3);
+  - **o tamanho da casa é em PEÇAS, não em visitas** (6d). Dois limites diferentes:
+    - o **ALVO**: as peças de N dias de pedidos (D5), em caixas inteiras. É a META: a entrada e a reposição miram nele;
+    - a **CAPACIDADE**: o que cabe fisicamente na casa (6b). É a TRAVA: nunca passa.
+
+    O **MÍNIMO**, o ponto de reposição, são as peças até a próxima rodada de reposição mais a folga (D5). Nunca fica abaixo do
+    maior pedido comum (6d). E nunca fica acima da capacidade menos UMA caixa (a de mais peças da reserva). Assim, quando a casa
+    cai do mínimo, sempre cabe pelo menos uma caixa inteira: a reposição nunca fica impossível com peça solta na casa. A casa em
+    que nem "maior pedido comum + 1 caixa" cabe é PEQUENA DEMAIS pro produto. O sistema diz isso e propõe casa maior (8b3);
+    enquanto isso, ela repõe quando a caixa couber e a lista de agora tira a caixa fechada inteira da reserva (a regra 3b);
   - **o C não tem casa fixa**: vai inteiro pra onde cabe melhor (6g). Como é pouco visitado, buscar no alto de vez em quando
     custa menos que ocupar um lugar bom.
 - **Por quê.** É o que separa "andar pouco" de "empilhadeira à toa". A separação tira SEMPRE da casa, embaixo; a empilhadeira só
@@ -224,8 +241,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   de atacado, D11) pode ter a casa de caixas fechadas: aí a casa é de LPN e a reposição só leva caixa.
 - **Como.** A casa é sugerida (6d + 6e: o menor COI na melhor zona) e o admin pode fixar ou trocar. Ela fica gravada no produto
   (por empresa), e a separação passa a preferir a casa às outras posições do mesmo produto.
-- **Aceite (Codex).** O máximo e o mínimo saem das PEÇAS por dia (nunca das visitas), em caixas inteiras, e o máximo nunca passa
-  do que cabe; a separação nunca manda à reserva aérea quando a casa cobre; a casa de um produto não é casa de outro; produto
+- **Aceite (Codex).** O alvo e o mínimo saem das PEÇAS por dia (nunca das visitas), em caixas inteiras; a capacidade física é
+  trava; o mínimo nunca passa da capacidade menos uma caixa, então abaixo do mínimo sempre cabe uma caixa. O caso do Codex é
+  coberto: casa de 1 caixa (100 peças) com 10 soltas é "pequena demais", dito, e não uma reposição impossível; a separação nunca manda à reserva aérea quando a casa cobre; a casa de um produto não é casa de outro; produto
   sem medida tem casa, mas sem máximo calculado (o "—" é dito); o mínimo maior que a casa é dito, nunca cortado em silêncio.
 
 ### 6g — Onde guardar: a sugestão no 📥 Guardar
@@ -270,8 +288,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
   - **Quando nasce.** A casa caiu do mínimo. Ou a lista de separação de AGORA (e os pedidos na fila do checkout) vai pedir mais
     do que a casa tem: aí é 🔴, porque a separação vai faltar.
-  - **Quanto.** As caixas inteiras que levam a casa até o máximo (6f, em peças), sem passar dele; nunca uma caixa aberta
-    no pulmão.
+  - **Quanto.** Caixas inteiras, contadas pelas peças de CADA caixa (princípio 8): as que levam a casa até o ALVO. Se o alvo já
+    passou mas a casa está abaixo do mínimo, desce UMA caixa, a que couber (o alvo é meta, a capacidade física é trava). Nunca
+    uma caixa aberta no pulmão, nunca passando da capacidade.
   - **De onde.** A posição da reserva com MENOS caixas do produto primeiro (esvazia e libera a posição) e, empatando, a mais
     antiga (o que entrou primeiro sai primeiro).
   - **Em lote.** As reposições da mesma rua viram uma volta só de empilhadeira, com a ordem das descidas. As 🟢/🟡 esperam a
@@ -289,7 +308,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Aceite (Codex).** A reposição numa casa que ainda tem peças soltas funciona (é o caso normal, não a exceção): a caixa abre
   e as peças somam às soltas; nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o
   estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista; a caixa bipada que não é do produto
-  é recusada; a casa nunca passa do máximo.
+  é recusada; a casa nunca passa da capacidade física; com peça solta na casa abaixo do mínimo, sempre há uma caixa que cabe
+  (6f); as peças repostas são as da caixa bipada (o registro dela), não a média do produto.
 
 ### 8b2 — Juntar e liberar espaço
 
