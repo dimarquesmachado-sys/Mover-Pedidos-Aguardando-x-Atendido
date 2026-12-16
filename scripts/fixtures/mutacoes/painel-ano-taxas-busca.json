@@ -306,8 +306,8 @@
   {
    "nome": "f4 o frete do escrow provisorio da Shopee entra",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(_ck==='shopee' && h.escrow_final && Number(h.frete_vendedor_shopee)>0)",
-   "para": "if(_ck==='shopee' && Number(h.frete_vendedor_shopee)>0)"
+   "de": "  else if (ck==='shopee' && h.escrow_final) {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)",
+   "para": "  else if (ck==='shopee') {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)"
   },
   {
    "nome": "f5 o frete do repasse nao entra na particao",
@@ -324,8 +324,8 @@
   {
    "nome": "f7 a coparticipacao da Magalu ignorada",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "        else if(_ck==='magalu' && Number(h.mag_frete_copart)>0) frEmb += Number(h.mag_frete_copart); }",
-   "para": "        }"
+   "de": "  else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }",
+   "para": "  else if (false) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }"
   }
  ]
 }

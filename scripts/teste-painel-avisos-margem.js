@@ -20,6 +20,7 @@
 const assert = require('assert');
 const T = require('./_tela-empresa');
 const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+const { despesasDaTela } = require('./_despesas-periodo');
 const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei ' + oQue + ' na tela'); return js.slice(a, b); };
 const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não achei ' + oQue + ' na tela'); return m[0]; };
 
@@ -52,8 +53,9 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   {
     const a = montar();
     const card = recorte(js, "    (MC.temCfg\n      ? (function(){", "\n      : '<div class=\"kpi\" style=\"--kc:#64748b;cursor:pointer\"", 'o card do Lucro Bruto').replace("    (MC.temCfg\n      ? ", '');
-    const rodar = (av) => new Function('usaHist', 'HIST', 'MC', 'fat', 'intervalo', 'MLB_PER', 'MLB_CK', 'despesasSHPper', 'BRL', '_avMg', 'linhaAvisoMargem',
-      'return ' + card + ';')(true, { totais: { margem: 1000, faturamento: 4000 } }, {}, 0, () => ({ de: 'a', ate: 'b' }), null, '', () => 0, new Function(BASICO + '\nreturn BRL;')(), av, a.t.linhaAvisoMargem);
+    const DPm = despesasDaTela(js);   /* 15/12: as despesas do período de produção (lidas e zeradas, salvo o estado pedido) */
+    const rodar = (av, est) => { const DP = DPm(est); return new Function('usaHist', 'HIST', 'MC', 'fat', 'despesasDoPeriodo', 'avisoDespParcial', 'BRL', '_avMg', 'linhaAvisoMargem',
+      'return ' + card + ';')(true, { totais: { margem: 1000, faturamento: 4000 } }, {}, 0, DP.despesasDoPeriodo, DP.avisoDespParcial, new Function(BASICO + '\nreturn BRL;')(), av, a.t.linhaAvisoMargem); };
     const com = rodar(itens);
     assert.ok(com.includes('Lucro Bruto (M.C.)') && com.includes('>R$ 1.000,00'), emp + ': o card do lucro mudou: ' + com);
     assert.ok(com.endsWith('<div class="avMg" onclick="alternarAvisoMargem()" title="clique pra ler o aviso inteiro, embaixo dos cards">⚠ margem não fechada · <u>ver por quê</u></div></div></div>'), emp + ': o card não tem a linha curta do aviso: ' + com.slice(-260));

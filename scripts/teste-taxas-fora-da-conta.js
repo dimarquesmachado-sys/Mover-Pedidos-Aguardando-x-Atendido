@@ -34,6 +34,7 @@ let _chegouAoFim = false;
 process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error('FALHOU: o teste acabou SEM chegar ao fim'); process.exitCode = 1; } });
 
 const T = require('./_tela-empresa');
+const { despesasDaTela } = require('./_despesas-periodo');
 const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei ' + oQue + ' na tela'); return js.slice(a, b); };
 const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não achei ' + oQue + ' na tela'); return m[0]; };
@@ -43,15 +44,17 @@ const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não ache
     const js = scriptDe(T.telaDaEmpresa(emp));
     const BASICO = [linha(js, /^const BRL = [^\n]+$/m, 'o BRL'), linha(js, /^const N = [^\n]+$/m, 'o N')].join('\n');
     const util = new Function(BASICO + '\n' + recorte(js, 'function brlMeio(v){', '/* o render pede quando', 'a partição e a linha das taxas') + '\nreturn { BRL, N, brlMeio, separarTaxaFrete, deOndeVemTaxa };')();
-    const card = recorte(js, '(function(){\n      const iv3=intervalo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
-    const rodar = (usaHist, HIST, MC, fat) => new Function('intervalo', 'MLB_PER', 'MLB_CK', 'despesasSHPper', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
-      'return ' + card + ';')(() => ({ de: 'a', ate: 'b' }), null, '', () => 0, usaHist, HIST, MC, fat, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa);
+    const card = recorte(js, '(function(){\n      const dp3=despesasDoPeriodo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
+    const DP = despesasDaTela(js)();   /* 15/12: as despesas do período de produção, lidas e zeradas */
+    const rodar = (usaHist, HIST, MC, fat) => new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
+      'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa);
     const metades = (h) => { const m = /<i>taxas<\/i><b><small>R\$<\/small> ([^<]+)<\/b>[\s\S]*?<i>fretes<\/i><b><small>R\$<\/small> ([^<]+)<\/b>/.exec(h); return m ? [m[1], m[2]] : null; };
 
     /* ═══ A. período curto: o cálculo de produção dos cards + o card ═══ */
     const mcSrc = recorte(js, '  const MC = (function(){', '\n  })();', 'o cálculo dos cards (MC)') + '\n  })();';
     const pecasMC = [linha(js, /^const DEFAULT_FLEX = [^\n]+$/m, 'o DEFAULT_FLEX'), linha(js, /^const flexDe = [^\n]+(?:\n[^\n]+)*?\n};$/m, 'o flexDe'),
-      linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey')].join('\n');
+      linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey'),
+      recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete (freteDoPedido)')].join('\n');
     const rodaMC = (pedidos, taxas) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal',
       pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: taxas || { ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
     const fechado = { numero: 1, marketplace: 'mercadolivre', valor: 100, vprod_nf: 100, tarifa_ml: 10, frete_ml: 5, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] };

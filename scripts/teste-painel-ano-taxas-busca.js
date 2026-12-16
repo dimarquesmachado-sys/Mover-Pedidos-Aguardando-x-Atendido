@@ -53,6 +53,7 @@ process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error(
 const T = require('./_tela-empresa');
 const raiz = path.join(__dirname, '..');
 const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+const { despesasDaTela } = require('./_despesas-periodo');
 const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei ' + oQue + ' na tela'); return js.slice(a, b); };
 const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não achei ' + oQue + ' na tela'); return m[0]; };
 const espera = () => new Promise((r) => setImmediate(r));
@@ -148,9 +149,11 @@ const espera = () => new Promise((r) => setImmediate(r));
       }
       assert.strictEqual(t.brlMeio(1234.5), '<small>R$</small> 1.234,50'); assert.strictEqual(t.brlMeio(-3), '<small>R$</small> -3,00');
       /* o card, pelo trecho de produção */
-      const card = recorte(js, '(function(){\n      const iv3=intervalo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
-      const rodar = (usaHist, HIST, MC, fat, mlb, shp) => new Function('intervalo', 'MLB_PER', 'MLB_CK', 'despesasSHPper', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
-        'return ' + card + ';')(() => ({ de: 'a', ate: 'b' }), mlb || null, mlb ? 'a|b' : '', () => shp || 0, usaHist, HIST, MC, fat, new Function(BASICO + '\nreturn BRL;')(), t.separarTaxaFrete, t.brlMeio, t.deOndeVemTaxa);
+      const card = recorte(js, '(function(){\n      const dp3=despesasDoPeriodo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
+      const DPm = despesasDaTela(js);   /* 15/12: as despesas do período de produção (o ML pelas categorias; a Shopee pelo que saiu da carteira) */
+      const rodar = (usaHist, HIST, MC, fat, mlb, shp) => { const DP = DPm({ ml: (mlb && mlb.categorias) || {}, shp: shp || 0 });
+        return new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
+        'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, new Function(BASICO + '\nreturn BRL;')(), t.separarTaxaFrete, t.brlMeio, t.deOndeVemTaxa); };
       const curto = rodar(false, null, { imp: 80, cus: 400, mc: 170, tar: 100, frV: 300, fRecP: 50, credML: 0 }, 1000);
       assert.ok(/class="kpi kTF"/.test(curto) && curto.includes('>R$ 350,00') && /<div class="tf2"><div[^>]*><i>taxas<\/i><b><small>R\$<\/small> 100,00<\/b><span>10% do fat\.<\/span><\/div><div[^>]*><i>fretes<\/i><b><small>R\$<\/small> 250,00<\/b><span>25% do fat\.<\/span><\/div><\/div>/.test(curto),
         emp + ': o card não mostra taxa e frete lado a lado (período curto): ' + curto);
@@ -193,7 +196,8 @@ const espera = () => new Promise((r) => setImmediate(r));
       const { t } = montar('2026-11-17');
       const mcSrc = recorte(js, '  const MC = (function(){', '\n  })();', 'o cálculo dos cards (MC)') + '\n  })();';
       const pecasMC = [linha(js, /^const DEFAULT_FLEX = [^\n]+$/m, 'o DEFAULT_FLEX'), linha(js, /^const flexDe = [^\n]+(?:\n[^\n]+)*?\n};$/m, 'o flexDe'),
-        linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey')].join('\n');
+        linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey'),
+        recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete (freteDoPedido)')].join('\n');
       const rodaMC = (pedidos) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal',
         pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: { shopee: 20, magalu: 16, ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
       const shopee = { marketplace: 'shopee', valor: 100, vprod_nf: 100, renda_canal: 80, escrow_final: true, frete_vendedor_shopee: 10, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] };
