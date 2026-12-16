@@ -1611,6 +1611,17 @@ const capTag = (c) => {
   const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');
   const caixaTxt = c.caixa ? (un ? 'do produto ' : '') + MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '') : '';
   const dt = c.deitada && c.deitada.caixas > c.caixas ? c.deitada : null;
+  const tem0 = c.tem != null ? ' · tem ' + c.tem : '';
+  /* 16/12 (passo 6c3) — o que JÁ COUBE passou da conta das medidas: vale ele — "já couberam 25 caixas · tem 20"; no título, a conta e
+     de onde veio (a posição de mesma medida e a data da contagem). Cortado por uma trava (peso, empilhamento): "cabem N", e o porquê */
+  if (c.ja_coube) {
+    const j = c.ja_coube, d = j.contado_em ? new Date(j.contado_em) : null;
+    const dia = d && !isNaN(d) ? d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+    const titJ = 'a equipe já guardou ' + j.caixas + ' num lugar de mesma medida' + (j.endereco ? ' (' + j.endereco + (dia ? ', contada ' + dia : '') + ')' : '') +
+      '; a conta das medidas dá ' + c.calculada + (caixaTxt ? ' · a caixa ' + caixaTxt : '') +
+      (c.limitado_por === 'peso' ? ' · limitado pelo peso' : c.limitado_por === 'empilhamento' ? ' · limitado pelo empilhamento' : '');
+    return '<span class="tag-cap" title="' + esc(titJ) + '">🧱 ' + (c.caixas < j.caixas ? 'cabem ' : 'já couberam ') + cx(c.caixas) + tem0 + '</span>';
+  }
   if (c.caixas === 0 && !dt) return '<span class="tag-cap nao" title="' + esc('a caixa ' + caixaTxt + ' não cabe nesta posição: ' + (CAP_PORQUE[c.limitado_por] || 'pela medida')) + '">🧱 não cabe aqui</span>';
   const tit = (c.caixas > 0 ? c.camadas + (c.camadas === 1 ? ' camada' : ' camadas') + ' de ' + c.por_camada + ', em pé' : 'em pé não cabe') +
     (dt ? '; deitada: ' + dt.camadas + (dt.camadas === 1 ? ' camada' : ' camadas') + ' de ' + dt.por_camada : '') + (caixaTxt ? ' · a caixa ' + caixaTxt : '') +
