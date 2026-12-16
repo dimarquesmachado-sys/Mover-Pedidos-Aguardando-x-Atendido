@@ -148,7 +148,13 @@ function mapa(o) {
     assert.ok(!fs.existsSync(path.join(d, ARQ_PDF)) && !fs.existsSync(path.join(d, ARQ_ZPL)), 'a guarda tira os dois arquivos do caminho');
     fs.writeFileSync(path.join(d, ARQ_PDF), PDF2);
     assert.strictEqual(barrarMadeira({ dir: d, snap: { marketplace: 'madeira', numero_loja: 'A' }, mmEtq: mapa({ lote: 'A1', pedidos: ['A'], nPedidos: 1 }) }), null, 'lote de um pedido: liberado');
-    assert.ok(fs.existsSync(path.join(d, ARQ_PDF)), 'liberado: o arquivo fica'); }
+    assert.ok(fs.existsSync(path.join(d, ARQ_PDF)), 'liberado: o arquivo fica');
+    /* Codex #1362: a etiqueta ANEXADA pelo admin (o conserto do lote de vários) é a deste pedido — nem a guarda nem o ciclo a tiram */
+    assert.strictEqual(barrarMadeira({ dir: d, snap: { marketplace: 'madeira', numero_loja: 'A', etiqueta_anexada: true }, mmEtq: mmV }), null, 'Codex #1362: a guarda barrou a etiqueta anexada pelo admin');
+    assert.ok(fs.existsSync(path.join(d, ARQ_PDF)), 'a anexada ficou no lugar');
+    fs.writeFileSync(path.join(d, 'pedido.json'), JSON.stringify({ etiqueta_anexada: true }));
+    const ra = await etiquetaMadeiraNoCiclo({ dir: d, ped: { numeroLoja: 'A' }, nf: null, mmEtq: mmV });
+    assert.ok(ra.ok && ra.via === 'cache-pdf' && fs.existsSync(path.join(d, ARQ_PDF)), 'Codex #1362: o ciclo tirou do caminho a etiqueta anexada pelo admin: ' + JSON.stringify(ra)); }
 
   /* A037: a NF 88 nunca usa a etiqueta da NF 51 — o lote achado pelo pedido é de OUTRA NF, ou pedido e NF apontam lotes diferentes */
   { const d = novoDir();

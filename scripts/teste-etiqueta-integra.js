@@ -70,6 +70,7 @@ const raiz = path.join(__dirname, '..');
       const i = rc.indexOf(porta), j = rc.indexOf("fs.readFileSync(path.join(dir, 'etiqueta.pdf'))", i), g = rc.indexOf('_guardaMadeira(dir);', i);
       assert.ok(i > 0 && g > i && g < j, 'Codex #1362: a porta ' + porta + ' lê o etiqueta.pdf guardado sem a guarda do Madeira');
     }
+    assert.ok(/if \(_ach\.conflito\) \{ json\(res, 409,/.test(rc), 'Codex #1362: o ?lote=1 libera o pedido × NF sem resposta');
     assert.ok(/if \(!_peloLote\) out \+= bannerVolumeZpl\(/.test(rc), 'Codex #1362: a Zebra do lote inteiro põe o adesivo de volume deste pedido nas etiquetas dos outros'); }
 
   /* o ciclo das três (peça única) valida o que está no disco antes de dizer "tem etiqueta", e grava atômico */
