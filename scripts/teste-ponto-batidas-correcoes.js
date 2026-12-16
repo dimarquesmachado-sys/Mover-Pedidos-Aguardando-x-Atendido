@@ -58,7 +58,8 @@ require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'no
   const u = new URL(url); const tab = u.pathname.split('/').pop(); const qs = [...u.searchParams.entries()];
   const corpo = o.body ? JSON.parse(o.body) : null;
   chamadas.push({ metodo, tab, qs: u.search });
-  const f = falhar ? falhar(metodo, tab, corpo, u.search) : null;
+  let f = falhar ? falhar(metodo, tab, corpo, u.search) : null;
+  if (f && typeof f.then === 'function') f = await f;   /* o teste pode segurar a resposta até outra coisa acontecer */
   if (f === 'erro') return resp(500, { message: 'falhou' });
   if (f === 'recusa') return resp(400, { message: 'recusado' });
   const t = db[tab] || (db[tab] = []);
@@ -213,6 +214,23 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     /* e a decisão de OUTRO (mesmo status, outra marca) segue sendo 409 */
     db.solicitacoes_batida.push({ id: 503, funcionario_id: 1, data: '2026-12-12', tipo: 'saida', momento: momento('2026-12-12', '17:00'), status: 'aprovado', decidido_em: '2026-12-12T20:00:00.000Z', acao: 'adicionar' });
     assert.strictEqual((await chamar('POST', '/ponto/admin/solicitacoes/503', { status: 'aprovado' }, true)).s, 409, 'decidida antes por outro: 409');
+    /* Codex #1351: rejeitar a REMOÇÃO enquanto outro painel reconcilia (e desesconde a mesma batida): a batida fica — não é
+       tomada por "bateu de novo" e apagada */
+    const bx = bat('2026-12-13', 'entrada', '08:00', { correcao_pendente: true });
+    db.solicitacoes_batida.push({ id: 504, funcionario_id: 1, data: '2026-12-13', tipo: 'entrada', momento: bx.momento, status: 'pendente', acao: 'remover', batida_id: bx.id });
+    falhar = (m, tab, c, q) => { if (m === 'GET' && tab === 'batidas' && /tipo=eq\.entrada/.test(q)) bx.correcao_pendente = false; return null; };   /* o outro painel desescondeu */
+    const rj = await chamar('POST', '/ponto/admin/solicitacoes/504', { status: 'rejeitado' }, true); falhar = null;
+    assert.ok(rj.s === 200 && db.batidas.includes(bx) && !bx.correcao_pendente, 'Codex #1351: a remoção rejeitada apagou a batida original');
+    /* e a reconciliação não desesconde a batida de uma decisão EM CURSO: a aprovação da remoção falha no efeito e volta pra
+       pendente — com outro painel reconciliando no meio, a batida tem que seguir escondida (o pedido voltou a valer) */
+    const by = bat('2026-12-14', 'entrada', '08:00', { correcao_pendente: true });
+    db.solicitacoes_batida.push({ id: 505, funcionario_id: 1, data: '2026-12-14', tipo: 'entrada', momento: by.momento, status: 'pendente', acao: 'remover', batida_id: by.id });
+    let outroPainel = null;
+    falhar = (m, tab) => { if (m === 'DELETE' && tab === 'batidas' && !outroPainel) { outroPainel = chamar('GET', '/ponto/admin/solicitacoes', null, true); return outroPainel.then(() => 'recusa'); } return null; };   /* o outro painel reconcilia ENQUANTO o efeito roda */
+    const ap5 = await chamar('POST', '/ponto/admin/solicitacoes/505', { status: 'aprovado' }, true);
+    await outroPainel; falhar = null;
+    const s505 = db.solicitacoes_batida.find((x) => x.id === 505);
+    assert.ok(ap5.s === 500 && s505.status === 'pendente' && by.correcao_pendente === true, 'Codex #1351: a reconciliação desescondeu a batida de uma decisão em curso: ' + JSON.stringify({ st: s505.status, esc: by.correcao_pendente }));
   }
 
   /* ═══ A185 — jornada parcial é pendência, não déficit ═══ */
@@ -312,6 +330,19 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     assert.ok(/dd\.filter\(d=>!d\.vazio && !d\.pendente\)\.forEach/.test(adm), 'o espelho impresso do admin soma o pendente');
     const func = fs.readFileSync(path.join(__dirname, '..', 'public', 'ponto', 'index.html'), 'utf8');
     assert.ok(/const reais=j\.detalhe\.filter\(d=>!d\.vazio && !d\.pendente\);/.test(func), 'o espelho do funcionário soma o pendente');
+  }
+  /* Codex #1351: salvar um dia no tratamento relê o dia do servidor (pendente/completo e saldo vêm dele) — também o dia normal */
+  {
+    const adm = fs.readFileSync(path.join(__dirname, '..', 'public', 'ponto', 'admin.html'), 'utf8');
+    const ini = adm.indexOf('async function salvarDiaSilencioso(data){'), fim = adm.indexOf('\nfunction ', ini + 10);
+    const diasCache = [{ data: '2026-12-08', pendente: true, horarios: {}, trabalhado: 240, esperado: 480 }];
+    const el = () => ({ value: '', innerHTML: '', className: '', contains: () => false });
+    const fetch = async (u) => (/admin\/dias/.test(u)
+      ? { ok: true, json: async () => ({ dias: [{ data: '2026-12-08', pendente: false, completo: true, trabalhado: 480, esperado: 480, horarios: {} }] }) }
+      : { ok: true, json: async () => ({ ok: true, correcoes: {} }) });
+    await new Function('diasCache', '$', 'fetch', 'API', 'H', 'SLOT_ORDEM', 'cardCls', 'buildAbonoBanner', 'buildSlots', 'buildRes', 'buildHeader', 'document',
+      adm.slice(ini, fim) + '\nreturn salvarDiaSilencioso("2026-12-08");')(diasCache, el, fetch, '', () => ({}), ['entrada', 'saida_almoco', 'retorno_almoco', 'saida'], () => '', () => '', () => '', () => '', () => '', { activeElement: null });
+    assert.ok(diasCache[0].pendente === false && diasCache[0].trabalhado === 480, 'Codex #1351: o dia salvo não foi relido do servidor (o pendente velho ficou): ' + JSON.stringify(diasCache[0]));
   }
   console.log('ok — o ponto (P1, Codex A181–A188): toque repetido devolve a batida de antes e tela velha é recusada; o servidor não repete POST gravado (leitura e upsert repetem); sinalizar cria o pedido antes de esconder e as escondidas órfãs voltam; decisão só com o efeito e uma vez; jornada parcial é pendência (nas duas apurações); trocar o abono não apaga antes; feriado + folga dá o mesmo em toda leitura; a edição do dia guarda o original antes de mexer');
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });

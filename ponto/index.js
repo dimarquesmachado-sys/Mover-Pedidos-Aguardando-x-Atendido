@@ -391,6 +391,9 @@ function naoAutorizado(res){ json(res,401,{erro:'Não autorizado.'}); return tru
 /* 15/12/2026 (Codex A183): batida escondida (correcao_pendente) SEM a solicitação de remoção pendente que a justifica volta a
    aparecer — é o que sobrava quando o pedido não chegava a ser criado (ou foi decidido sem desfazer a marca). Por funcionário
    e dia (sinalizar) ou geral (a lista de solicitações do gestor). → quantas voltaram */
+/* Codex #1351: as batidas de uma decisão EM CURSO (a solicitação já saiu da pendência e o efeito ainda vai rodar) — a reconciliação
+   não mexe nelas (um processo só no Render) */
+const _decidindoBatida = new Set();
 async function reconciliarOrfas(funcionarioId, data){
   let q='batidas?correcao_pendente=is.true&select=id';
   if(funcionarioId!=null) q+=`&funcionario_id=eq.${enc(funcionarioId)}`;
@@ -400,7 +403,7 @@ async function reconciliarOrfas(funcionarioId, data){
   const pedidos=await sbGet(`solicitacoes_batida?acao=eq.remover&status=eq.pendente&batida_id=in.(${escondidas.map(x=>x.id).join(',')})&select=batida_id`);
   const comPedido=new Set(pedidos.map(x=>String(x.batida_id)));
   let n=0;
-  for(const b of escondidas){ if(comPedido.has(String(b.id))) continue; await sbPatch('batidas',`id=eq.${b.id}&correcao_pendente=is.true`,{correcao_pendente:false}); n++; }
+  for(const b of escondidas){ if(comPedido.has(String(b.id)) || _decidindoBatida.has(String(b.id))) continue;   /* Codex #1351: a batida de uma decisão em curso é da decisão */ await sbPatch('batidas',`id=eq.${b.id}&correcao_pendente=is.true`,{correcao_pendente:false}); n++; }
   if(n) console.warn(`[ponto] ${n} batida(s) escondida(s) sem pedido de correção voltaram a aparecer`);
   return n;
 }
@@ -823,12 +826,14 @@ function routes(readBody){
            batida) falhar, a decisão é desfeita: o pedido volta pra lista, em vez de ficar "aprovado" sem o ponto. */
         const s=await decidirPendente('solicitacoes_batida', id, b.status);   /* Codex #1351: a resposta perdida não perde a decisão */
         if(!s){ json(res,409,{erro:'Esta solicitação já foi decidida (ou não existe). Recarregue a lista.'}); return true; }
+        if(s.batida_id) _decidindoBatida.add(String(s.batida_id));
         try{
           if(s.acao==='remover'){
             if(b.status==='aprovado' && s.batida_id){
               await sbDelete('batidas',`id=eq.${s.batida_id}`);                       // confirma a remoção
             } else if(b.status==='rejeitado' && s.batida_id){
-              const ativos=await sbGet(`batidas?funcionario_id=eq.${s.funcionario_id}&data=eq.${s.data}&tipo=eq.${s.tipo}&correcao_pendente=is.false&select=id`);
+              /* Codex #1351: "bateu de novo" é OUTRA batida do mesmo tipo — a própria (que alguém pode ter desescondido) não conta */
+              const ativos=await sbGet(`batidas?funcionario_id=eq.${s.funcionario_id}&data=eq.${s.data}&tipo=eq.${s.tipo}&correcao_pendente=is.false&id=neq.${s.batida_id}&select=id`);
               if(ativos[0]) await sbDelete('batidas',`id=eq.${s.batida_id}`);          // já bateu de novo → descarta a antiga
               else await sbPatch('batidas',`id=eq.${s.batida_id}`,{correcao_pendente:false}); // não bateu → restaura a antiga
             }
@@ -841,7 +846,7 @@ function routes(readBody){
           try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }
           catch(e2){ console.error('[ponto] solicitação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
           throw e;
-        }
+        }finally{ if(s.batida_id) _decidindoBatida.delete(String(s.batida_id)); }
         json(res,200,s); return true;
       }
 

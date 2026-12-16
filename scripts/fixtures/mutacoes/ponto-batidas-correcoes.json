@@ -50,8 +50,8 @@
   {
    "nome": "p8 — a escondida órfã não volta (A183)",
    "arquivo": "ponto/index.js",
-   "de": "  for(const b of escondidas){ if(comPedido.has(String(b.id))) continue; await sbPatch(",
-   "para": "  for(const b of escondidas){ if(true) continue; await sbPatch("
+   "de": "  for(const b of escondidas){ if(comPedido.has(String(b.id)) || _decidindoBatida.has(String(b.id))) continue;",
+   "para": "  for(const b of escondidas){ if(true) continue;"
   },
   {
    "nome": "p9 — sinalizar duas vezes cria dois pedidos",
@@ -172,6 +172,24 @@
    "arquivo": "public/ponto/admin.html",
    "de": "  const reais=diasCache.filter(d=>!d.novo && !d.vazio && !d.pendente);",
    "para": "  const reais=diasCache.filter(d=>!d.novo && !d.vazio);"
+  },
+  {
+   "nome": "p30 — a rejeição toma a própria batida por \"bateu de novo\" (Codex #1351)",
+   "arquivo": "ponto/index.js",
+   "de": "&correcao_pendente=is.false&id=neq.${s.batida_id}&select=id`);",
+   "para": "&correcao_pendente=is.false&select=id`);"
+  },
+  {
+   "nome": "p31 — a reconciliação mexe na batida de uma decisão em curso",
+   "arquivo": "ponto/index.js",
+   "de": " || _decidindoBatida.has(String(b.id))) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "p32 — salvar o dia não relê do servidor",
+   "arquivo": "public/ponto/admin.html",
+   "de": "    const i=diasCache.indexOf(d); if(i>=0) diasCache[i]=novo;\n    /* Codex #1328: atualiza só o card salvo",
+   "para": "    /* Codex #1328: atualiza só o card salvo"
   }
  ]
 }
