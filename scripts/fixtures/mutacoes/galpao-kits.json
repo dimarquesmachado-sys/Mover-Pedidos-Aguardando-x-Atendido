@@ -1,0 +1,453 @@
+{
+ "origem": "16/12 — 🧩 a composição dos kits vendidos (passo 6d do norte do estoque inteligente): o dono, \"Kit é virtual no bling. Nao conta como produto mesmo, tanto q na Nf lança os produtos únicos qdo vende\"",
+ "_nota": "lib/galpao-vendas (a leitura do histórico), lib/galpao-kits (o que cada SKU vendido é, o desmontar) e a etapa da madrugada (lib/checkout/noturna-empresa)",
+ "testes": [
+  "scripts/teste-galpao-kits.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 sem a ordem estável das páginas",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "&order=id.asc&limit=",
+   "para": "&limit="
+  },
+  {
+   "nome": "v2 sem o fim da janela",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "'&data_venda=gte.' + jan.de + '&data_venda=lte.' + jan.hoje +",
+   "para": "'&data_venda=gte.' + jan.de +"
+  },
+  {
+   "nome": "v3 sem o filtro da empresa",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "'/rest/v1/vendas_historico?empresa=eq.' + encodeURIComponent(empresa) + '&data_venda",
+   "para": "'/rest/v1/vendas_historico?' + '&data_venda"
+  },
+  {
+   "nome": "v4 o teto de páginas devolvendo pela metade",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (paginas >= maxPag) return {",
+   "para": "if (paginas >= maxPag) break; if (false) return {"
+  },
+  {
+   "nome": "v5 a última página sem parar",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (ln.length < POR_PAGINA) break;",
+   "para": "if (ln.length === 0) break;"
+  },
+  {
+   "nome": "v6 a falha devolvendo pela metade",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "} catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 300) }; }",
+   "para": "} catch (e) { return { ok: true, linhas }; }"
+  },
+  {
+   "nome": "v7 coluna sem conferir",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (!campos.every((c) => COLUNA.test(String(c)))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "v8 outra janela padrão",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "Math.floor(Number(op.dias) || DIAS_VENDAS)",
+   "para": "Math.floor(Number(op.dias) || 30)"
+  },
+  {
+   "nome": "v9 sem a configuração",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (!url || !key) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "n1 a AMB gastando cota",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (ctx.galpao === false) return 'o WMS está desligado",
+   "para": "if (false) return 'o WMS está desligado"
+  },
+  {
+   "nome": "n2 a parada do Bling como ok",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!r || r.ok !== true || r.parou) throw new Error(K.texto(r));",
+   "para": "if (!r || r.ok !== true) throw new Error(K.texto(r));"
+  },
+  {
+   "nome": "n3 o WMS sempre ligado",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "galpao: cfg.galpao !== false,",
+   "para": "galpao: true,"
+  },
+  {
+   "nome": "n4 a peça fora das obrigatórias",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "'jaCoubeGalpao', 'kitsGalpao', 'CACHE_DIR'",
+   "para": "'jaCoubeGalpao', 'CACHE_DIR'"
+  },
+  {
+   "nome": "n5 a etapa fora da madrugada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (ctx && ctx.kitsGalpao) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "k1 o contado indo pro Bling",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (contados.has(k)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k2 o kit do checkout indo pro Bling",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!objeto(e) && id && doCheckout[String(id)]) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k3 o kit do checkout com componente sem SKU",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "      if (!compsValidos(kits[id])) continue;\n",
+   "para": "      if (!(Array.isArray(kits[id]) && kits[id].length)) continue;\n"
+  },
+  {
+   "nome": "k4 o vencido sem reler",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "&& agora() - Date.parse(e.em) < (e.fonte === 'checkout' ? VALIDADE_CHECKOUT_DIAS : VALIDADE_DIAS) * DIA_MS",
+   "para": "&& true"
+  },
+  {
+   "nome": "k5 o guardado sempre relido",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (fresco(e)) { r.guardados++; dosComponentes(e); return; }",
+   "para": ""
+  },
+  {
+   "nome": "k6 o mais novo primeiro",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "fila.sort((a, b) => a.lido - b.lido ||",
+   "para": "fila.sort((a, b) => b.lido - a.lido ||"
+  },
+  {
+   "nome": "k7 sem o código como veio",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);",
+   "para": "const rp = await resolverProdutoPorSku(it.k, chamar);"
+  },
+  {
+   "nome": "k8 o vencido do checkout voltando pro checkout",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!objeto(e) && id && doCheckout[String(id)])",
+   "para": "if (id && doCheckout[String(id)])"
+  },
+  {
+   "nome": "k9 a busca que não conclui virando não achado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rp.inconclusivo) { pararCom(",
+   "para": "if (false) { pararCom("
+  },
+  {
+   "nome": "k10 o 404 parando a noite",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "const sumiu = !det.ok && DEFINITIVO.has(det.status);",
+   "para": "const sumiu = false;"
+  },
+  {
+   "nome": "k11 o detalhe que vem lista",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "resp && resp.ok && resp.data && objeto(resp.data.data) ? resp.data.data : null",
+   "para": "resp && resp.ok && resp.data && resp.data.data && typeof resp.data.data === 'object' ? resp.data.data : null"
+  },
+  {
+   "nome": "k12 o cadastro sem ID aceito",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rp.produto.id == null || !String(rp.produto.id).trim()) { pararCom(",
+   "para": "if (false) { pararCom("
+  },
+  {
+   "nome": "k13 o formato E como único",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "} else if (fmt === 'E') {",
+   "para": "} else if (false) {"
+  },
+  {
+   "nome": "k14 o pai como único",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "else if (fmt === 'V') {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "k15 o componente sem quantidade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "Number(c.quantidade) > 0 ? Number(c.quantidade) : 1",
+   "para": "Number(c.quantidade)"
+  },
+  {
+   "nome": "k18 sem o teto de chamadas",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (r.chamadas >= max) { noTeto = true; return { ok: false, status: 0, teto: true }; }",
+   "para": ""
+  },
+  {
+   "nome": "k19 sem a pausa",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (r.chamadas > 0) await dorme(pausa);",
+   "para": ""
+  },
+  {
+   "nome": "k20 sem gravar no fim",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    if (mudou) gravarAtomico(arq, JSON.stringify(d));\n    return r;",
+   "para": "    return r;"
+  },
+  {
+   "nome": "k21 gravando sem novidade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    if (mudou) gravarAtomico(arq, JSON.stringify(d));\n    return r;",
+   "para": "    if (true) gravarAtomico(arq, JSON.stringify(d));\n    return r;"
+  },
+  {
+   "nome": "k22 regravando o igual",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (relido || !objeto(e) || semEm(e) !== semEm(novo))",
+   "para": "if (true)"
+  },
+  {
+   "nome": "k23 duas rodadas juntas",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rodando) return { ok: false, erro: 'já está rodando' };",
+   "para": ""
+  },
+  {
+   "nome": "k24 o erro trocado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "catch (e) { ultima = { ok: false, erro: String((e && e.message) || e).slice(0, 300)",
+   "para": "catch (e) { ultima = { ok: false, erro: 'x'"
+  },
+  {
+   "nome": "k25 as vendas que não leram",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!v || v.ok !== true || !Array.isArray(v.linhas)) return",
+   "para": "if (!v) return"
+  },
+  {
+   "nome": "k26 o arquivo ilegível regravado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!g.ok) return { ok: false, erro: g.erro };",
+   "para": "if (!g.ok) g.dados = { skus: {} };"
+  },
+  {
+   "nome": "k27 a contagem que não leu",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!res || !res.ok || !Array.isArray(res.produtos)) return",
+   "para": "if (!res) return"
+  },
+  {
+   "nome": "k28 o único sem somar",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (e.kit === false) { soma.set(k, (soma.get(k) || 0) + q); return { sabido: true }; }",
+   "para": "if (e.kit === false) { soma.set(k, q); return { sabido: true }; }"
+  },
+  {
+   "nome": "k29 o kit sem multiplicar",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "descer(g, chaveDe(c.sku), q * Number(c.qtd), nivel + 1, soma)",
+   "para": "descer(g, chaveDe(c.sku), Number(c.qtd), nivel + 1, soma)"
+  },
+  {
+   "nome": "k30 o kit com componente ruim",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "&& cs.every((c) => c && chaveDe(c.sku) && Number(c.qtd) > 0)",
+   "para": ""
+  },
+  {
+   "nome": "k31 sem quantidade desmontando",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!(q > 0)) return { sabido: false, motivo: 'sem_quantidade' };",
+   "para": ""
+  },
+  {
+   "nome": "k32 o texto sem a parada",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(r.parou ? ' · ⚠️ ' + r.parou : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "k33 o texto sem o que falta",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(r.faltam ? ' · faltam ' + r.faltam : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "k34 a tabela só como veio",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "idDaTabela(comoEscrito.get(k) || k) || idDaTabela(k)",
+   "para": "idDaTabela(comoEscrito.get(k) || k)"
+  },
+  {
+   "nome": "k35 o não achado sem passar adiante",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;\n            continue filaToda;",
+   "para": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;"
+  },
+  {
+   "nome": "k36 o componente de dentro sem descer",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "        dosComponentes(d.skus[it.k]);   /*",
+   "para": "        void 0;   /*"
+  },
+  {
+   "nome": "k37 o kit do checkout sem os componentes",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "r.do_checkout++; dosComponentes(d.skus[k]); return; }",
+   "para": "r.do_checkout++; return; }"
+  },
+  {
+   "nome": "k38 o guardado sem os componentes",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "r.guardados++; dosComponentes(e); return; }",
+   "para": "r.guardados++; return; }"
+  },
+  {
+   "nome": "k42 o componente sem o prefixo",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "const pre = nivel ? 'componente_' : '';",
+   "para": "const pre = '';"
+  },
+  {
+   "nome": "k43 o kit de dentro parcial",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    if (!s.sabido) return s;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "k44 a contagem de componentes com os vendidos",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (componente && !vendidoSet.has(k)) r.componentes++;",
+   "para": "if (componente) r.componentes++;"
+  },
+  {
+   "nome": "k45 o componente sem o id guardado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "cid != null ? { id: String(cid) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "k46 o componente sem usar o id",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "semBling(chaveDe(c && c.sku), c && c.id != null ? String(c.id) : null, true)",
+   "para": "semBling(chaveDe(c && c.sku), null, true)"
+  },
+  {
+   "nome": "k47 o teto depois da busca sem parar",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "          const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);\n          if (noTeto) break filaToda;",
+   "para": "          const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);"
+  },
+  {
+   "nome": "k48 o teto no detalhe sem parar",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "        const det = await chamar('/produtos/' + encodeURIComponent(id));\n        if (noTeto) break filaToda;",
+   "para": "        const det = await chamar('/produtos/' + encodeURIComponent(id));"
+  },
+  {
+   "nome": "k49 o teto no componente virando erro",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "            if (noTeto) { falhou = 'teto'; break; }",
+   "para": ""
+  },
+  {
+   "nome": "k50 o arquivo sem conferir o formato",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!objeto(j) || !objeto(j.skus)) return",
+   "para": "if (!j) return"
+  },
+  {
+   "nome": "k51 o produto da lista excluída",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "const { resolverProdutoPorSku } = require('./checkout/produto-ativo');",
+   "para": "const resolverProdutoPorSku = async (sku, b) => { const r = await b('/produtos?codigo=' + encodeURIComponent(sku) + '&limite=10&criterio=5'); const a = (r && r.ok && r.data && r.data.data) || []; return { produto: a[0] || null, inconclusivo: !(r && r.ok) }; };"
+  },
+  {
+   "nome": "k40 sem o limite de níveis (o círculo sem fim)",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (nivel >= MAX_NIVEIS) return { sabido: false, motivo: 'kit_em_circulo' };",
+   "para": "if (nivel >= 50) return { sabido: false, motivo: 'kit_em_circulo' };"
+  },
+  {
+   "nome": "k52 o relido sem a hora nova",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (relido || !objeto(e) || semEm(e) !== semEm(novo))",
+   "para": "if (!objeto(e) || semEm(e) !== semEm(novo))"
+  },
+  {
+   "nome": "k53 o componente do checkout sem o código escrito",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    for (const [k, s] of ck.escritos) escrito(k, s);\n",
+   "para": ""
+  },
+  {
+   "nome": "k54 o checkout sem guardar como está escrito",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "for (const c of kits[id]) escritos.push([chaveDe(c.sku), String(c.sku).trim()]);",
+   "para": "for (const c of kits[id]) escritos.push([chaveDe(c.sku), chaveDe(c.sku)]);"
+  },
+  {
+   "nome": "k55 o vendido sem a escrita dele",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "      escrito(k, String(l.sku).trim());\n    }\n    vendidos.sort();",
+   "para": "      escrito(k, k);\n    }\n    vendidos.sort();"
+  },
+  {
+   "nome": "k56 sem conferir o ID da tabela",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "        if (conferir && (sumiu || (prod && chaveDe(prod.codigo) !== it.k))) { id = null; conferir = false; continue; }\n",
+   "para": "\n"
+  },
+  {
+   "nome": "k57 a tabela velha só pelo 404",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(sumiu || (prod && chaveDe(prod.codigo) !== it.k))",
+   "para": "(sumiu)"
+  },
+  {
+   "nome": "k58 a tabela velha só pelo código",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(sumiu || (prod && chaveDe(prod.codigo) !== it.k))",
+   "para": "(prod && chaveDe(prod.codigo) !== it.k)"
+  },
+  {
+   "nome": "k59 a busca voltando pra tabela (sem fim)",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "{ id = null; conferir = false; continue; }",
+   "para": "{ id = null; continue; }"
+  },
+  {
+   "nome": "k62 o kit do checkout valendo 30 dias",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(e.fonte === 'checkout' ? VALIDADE_CHECKOUT_DIAS : VALIDADE_DIAS)",
+   "para": "VALIDADE_DIAS"
+  },
+  {
+   "nome": "k16 o componente sem a contagem",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(cid != null ? (idsContados.get(String(cid)) || null) : null)",
+   "para": "(null)"
+  },
+  {
+   "nome": "k63 o inativo aceito com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!rp.produto || (rp.inconclusivo && !rp.ativo)) {",
+   "para": "if (!rp.produto) {"
+  },
+  {
+   "nome": "k64 o ativo recusado com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!rp.produto || (rp.inconclusivo && !rp.ativo)) {",
+   "para": "if (!rp.produto || rp.inconclusivo) {"
+  },
+  {
+   "nome": "k61 o ID sem conferir",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "let id = it.id, conferir = !!id, prod = null;",
+   "para": "let id = it.id, conferir = false, prod = null;"
+  }
+ ]
+}

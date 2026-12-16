@@ -827,6 +827,7 @@ const _noturnaGood = require('../lib/checkout/noturna-empresa').criar({
     fotosCatalogo: require('../lib/checkout/fotos-catalogo').criar({ blingGet, primeiraImagem, lerIndice: lerIndiceEan, EAN_INDEX_FILE, CACHE_DIR, readJson, writeJson }),
     pesosGalpao: require('../lib/galpao-pesos').criar({ CACHE_DIR, blingGet }),   /* 12/12: o peso de cada produto contado no galpão (a etapa da madrugada) */
     jaCoubeGalpao: require('../lib/galpao-ja-coube').criar({ CACHE_DIR }),   /* 16/12 (passo 6c2): o que já coube em cada posição do galpão (a etapa da madrugada) */
+    kitsGalpao: require('../lib/galpao-kits').criar({ CACHE_DIR, blingGet, empresa: 'good' }),   /* 16/12 (passo 6d): a composição dos kits vendidos (a etapa da madrugada) */
     CACHE_DIR, readJson, writeJson, VERSAO, validarSessao, ehAdmin, json,
   },
   historico: {

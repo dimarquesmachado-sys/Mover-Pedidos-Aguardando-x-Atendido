@@ -107,7 +107,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
-| 6d | O giro e a classe de cada produto | ⬜ |
+| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ⬜ (6d2) as visitas, as peças e a classe |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
@@ -254,6 +254,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   o 6g tratam como B até ter 14 dias de dado.
 - **Aceite (Codex).** A classe é por visitas; o produto sem dado não vira C (vira "—"); kit e produto pai não entram (o kit sai
   pelos componentes, como na separação); as duas empresas não se misturam (o mesmo SKU nas duas são dois produtos).
+- **Feito (6d1, 16/12) — a composição dos kits vendidos.** O dono: *"Kit é virtual no bling. Nao conta como produto mesmo, tanto q
+  na Nf lança os produtos únicos qdo vende"*. O histórico de vendas é gravado do PEDIDO, onde o item é o SKU do kit
+  (`lib/checkout/backfill-motor`). Pro giro de cada produto único, cada SKU vendido nos últimos 90 dias (`lib/galpao-vendas`) fica
+  sabido como produto único, kit (com os produtos e as quantidades), pai de variação ou não achado (`lib/galpao-kits`, a etapa da
+  madrugada). O mínimo de cota: o contado no galpão é produto único (o WMS não deixa contar kit), e o kit que já passou pelo checkout
+  tem a composição guardada (`kit-estrutura.json`), achada pelo ID da tabela de produtos do Bling. Só o resto vai ao Bling: pelo
+  porteiro, até 1.500 chamadas por noite, relido depois de 30 dias — o do checkout em 7 (a composição guardada lá não prova que
+  ainda vale, e o ID veio da tabela, que pode estar velha: o código do detalhe é conferido, e o que não bate é buscado pelo código). O código vira cadastro pela mesma regra dos checkouts (`lib/checkout/produto-ativo`: nunca o excluído, o ativo
+  antes). O kit com outro kit dentro desce até os produtos únicos (os componentes também são lidos). A empresa com o WMS desligado
+  não gasta cota. O kit que não dá pra desmontar fica "não sei" (`explodir`), nunca zero nem o kit de dentro contado como produto.
 
 ### 6e — O custo de cada posição (o mapa do esforço)
 

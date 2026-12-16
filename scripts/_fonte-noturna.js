@@ -34,6 +34,7 @@ function pecasFalsas(troca) {
     tiktokFinanceiro: nada, tiktokCompletar: nada, canarioCron: nada, podarExpedicao: null,
     fotosCatalogo: { rodar: async () => 'PULADO: fotos de mentira', estado: () => ({ rodando: false }), alteradosDesde: nada },
     pesosGalpao: { rodar: async () => 'PULADO: pesos de mentira', estado: () => ({ ok: true, rodando: false }), importar: () => ({ ok: false, status: 500, erro: 'pesos de mentira' }) },
+    kitsGalpao: { rodar: async () => ({ ok: true, vendidos: 0, do_galpao: 0, do_checkout: 0, guardados: 0, chamadas: 0, lidos: 0, kits: 0, simples: 0, pais: 0, nao_achados: 0, sem_composicao: 0, faltam: 0 }), estado: () => ({ ok: true, rodando: false }) },
     jaCoubeGalpao: { rodar: async () => ({ ok: true, posicoes: 0, itens: 0, conferir: 0, observadas: 0, novas: 0, subiram: 0, mantidas: 0, nao_fecham: 0, impossiveis: [], produtos: 0 }), estado: () => ({ ok: true, rodando: false }) },
     CACHE_DIR: null, readJson: (f, p) => p, writeJson: () => {}, VERSAO: 'v-teste', validarSessao: () => null, ehAdmin: () => false, json: (res, c, b) => { res.c = c; res.b = b; },
   }, troca || {});
