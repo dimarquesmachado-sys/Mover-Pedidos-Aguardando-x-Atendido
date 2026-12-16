@@ -1,6 +1,6 @@
 {
  "origem": "16/12 — 🔄 o giro e a classe de cada produto único (passo 6d do norte do estoque inteligente): o dono, \"evitar cagada do funcionário guardando coisa em lugar alto, que sai mto\"",
- "_nota": "lib/galpao-giro (a conta dos conferidos, a classe ABC por visitas, o fluxo, a rodada) e a etapa da madrugada (lib/checkout/noturna-empresa)",
+ "_nota": "lib/galpao-giro (a conta dos conferidos, a classe ABC por visitas, o fluxo, os que saem juntos, a rodada) e a etapa da madrugada (lib/checkout/noturna-empresa)",
  "testes": [
   "scripts/teste-galpao-giro.js",
   "scripts/teste-conferido-durabilidade.js"
@@ -251,6 +251,90 @@
    "arquivo": "lib/checkout/rotas-conferido.js",
    "de": "full_ml: !!(snapC && snapC.full_ml),",
    "para": "full_ml: false,"
+  },
+  {
+   "nome": "a1 o par sem ordem do código",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const doMesmo = [...doPedido.keys()].sort();",
+   "para": "const doMesmo = [...doPedido.keys()];"
+  },
+  {
+   "nome": "a2 o produto em par com ele mesmo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "for (let j = i + 1; j < doMesmo.length; j++) {",
+   "para": "for (let j = i; j < doMesmo.length; j++) {"
+  },
+  {
+   "nome": "a3 o par contado a cada item",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "        a[doMesmo[j]] = (a[doMesmo[j]] || 0) + 1;",
+   "para": "        a[doMesmo[j]] = (a[doMesmo[j]] || 0) + doPedido.get(doMesmo[j]);"
+  },
+  {
+   "nome": "a4 o par com 9 pedidos contando",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!(n >= MIN_JUNTOS) || !pa || !pb) continue;",
+   "para": "if (!(n >= MIN_JUNTOS - 1) || !pa || !pb) continue;"
+  },
+  {
+   "nome": "a5 o par de quem não está na conta",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!(n >= MIN_JUNTOS) || !pa || !pb) continue;",
+   "para": "if (!(n >= MIN_JUNTOS)) continue;"
+  },
+  {
+   "nome": "a6 a afinidade sem tirar os juntos",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(n / (pa.visitas + pb.visitas - n))",
+   "para": "(n / (pa.visitas + pb.visitas))"
+  },
+  {
+   "nome": "a7 a afinidade só de um lado",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "      (afins[b] || (afins[b] = [])).push({ sku: a, afinidade, juntos: n });\n",
+   "para": ""
+  },
+  {
+   "nome": "a8 do mais fraco ao mais forte",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const maisForte = (x, y) => y.afinidade - x.afinidade ||",
+   "para": "const maisForte = (x, y) => x.afinidade - y.afinidade ||"
+  },
+  {
+   "nome": "a9 o empate sem os juntos",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "y.afinidade - x.afinidade || y.juntos - x.juntos ||",
+   "para": "y.afinidade - x.afinidade ||"
+  },
+  {
+   "nome": "a10 os afins sem teto",
+   "arquivo": "lib/galpao-giro.js",
+   "de": ".sort(maisForte).slice(0, MAX_AFINS),",
+   "para": ".sort(maisForte),"
+  },
+  {
+   "nome": "a11 os pares sem contar",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "      pares++;\n",
+   "para": ""
+  },
+  {
+   "nome": "a12 o texto sem os pares",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(Number.isFinite(r.pares) ? ' · ' + r.pares",
+   "para": "(false ? ' · ' + r.pares"
+  },
+  {
+   "nome": "a13 a rodada sem os pares",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "classes: r.classes, pares: r.pares, nao_sabidos:",
+   "para": "classes: r.classes, nao_sabidos:"
+  },
+  {
+   "nome": "a14 o par com o kit no lugar dos produtos",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    const doMesmo = [...doPedido.keys()].sort();",
+   "para": "    const doMesmo = c.itens.map((it) => chaveDe(it && it.sku)).filter(Boolean).sort();"
   }
  ]
 }
