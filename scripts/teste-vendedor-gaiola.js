@@ -122,6 +122,48 @@ const por = (r) => Object.fromEntries(r.cartoes.map((c) => [c.sku, c.estrategia 
     assert.strictEqual(v.codigo, 'CONSUMO_INCONSISTENTE');
     assert.ok(v.cartoes.every((c) => c.estrategia === 'VERBA_EXPERIMENTAL' || c.ads.sugerido <= c.ads.atual));
   }
+  /* 6. (GPT 03, a parte do executor) a proposta tem id, validade e a foto da base; antes de aplicar, é reconferida */
+  {
+    const r = await GU.conferir(ent(pasta('proposta'), { rodada: 'RP' }));
+    const p = r.proposta;
+    assert.ok(/^girassol-/.test(p.id) && p.reserva_id === 'RP');
+    assert.strictEqual(Date.parse(p.valida_ate) - Date.parse(p.criada_em), GU.VALIDADE_PADRAO_H * 3600000);
+    const c01 = p.itens.find((i) => i.sku === 'C01');
+    assert.deepStrictEqual([c01.base.ads, c01.alvo.ads], [10, 21.49]);
+    /* só os produtos que mudam entram; o pedido de verba experimental não (vai à parte, pro dono) */
+    const mudam = r.cartoes.filter((c) => c.estrategia !== 'VERBA_EXPERIMENTAL' && !['FORA_DA_LISTA', 'FALTAM_DADOS'].includes(c.estrategia) && (c.preco.sugerido !== c.preco.atual || c.ads.sugerido !== c.ads.atual)).map((c) => c.sku).sort();
+    assert.deepStrictEqual(p.itens.map((i) => i.sku).sort(), mudam);
+    assert.ok(!p.itens.some((i) => analise.cartoes.find((c) => c.sku === i.sku).estrategia === 'VERBA_EXPERIMENTAL'));
+    /* o estado de agora igual à foto: OK */
+    const atual = p.itens.map((i) => ({ sku: i.sku, preco: i.base.preco, ads: i.base.ads }));
+    assert.deepStrictEqual([GU.reconferir({ proposta: p, atual, agora: AGORA + 3600000 }).ok, GU.reconferir({ proposta: p, atual, agora: AGORA }).codigo], [true, 'OK']);
+    /* o orçamento de C01 caiu pra R$ 5 antes de aplicar: BASE_MUDOU, não aplica (aplicar levaria de 5 a 21,49) */
+    const mudou = atual.map((a) => (a.sku === 'C01' ? Object.assign({}, a, { ads: 5 }) : a));
+    const b = GU.reconferir({ proposta: p, atual: mudou, agora: AGORA });
+    assert.deepStrictEqual([b.ok, b.codigo, b.itens.find((i) => i.sku === 'C01').codigo], [false, 'BASE_MUDOU', 'BASE_MUDOU']);
+    /* o preço mudou também derruba */
+    const precoMudou = atual.map((a, k) => (k === 0 ? Object.assign({}, a, { preco: (a.preco || 0) + 1 }) : a));
+    assert.strictEqual(GU.reconferir({ proposta: p, atual: precoMudou, agora: AGORA }).codigo, 'BASE_MUDOU');
+    /* já aplicado: nada a fazer, e não derruba os outros */
+    const jaFoi = atual.map((a) => (a.sku === 'C01' ? Object.assign({}, a, { ads: 21.49 }) : a));
+    const j = GU.reconferir({ proposta: p, atual: jaFoi, agora: AGORA });
+    assert.deepStrictEqual([j.ok, j.itens.find((i) => i.sku === 'C01').codigo], [true, 'JA_APLICADO']);
+    /* venceu: EXPIRADA, mesmo com a base igual */
+    const v = GU.reconferir({ proposta: p, atual, agora: AGORA + GU.VALIDADE_PADRAO_H * 3600000 + 1 });
+    assert.deepStrictEqual([v.ok, v.codigo], [false, 'EXPIRADA']);
+    /* o estado de agora de um produto não veio (ou veio sem o número): NAO_SEI, não aplica */
+    assert.strictEqual(GU.reconferir({ proposta: p, atual: atual.slice(1), agora: AGORA }).codigo, 'NAO_SEI');
+    assert.strictEqual(GU.reconferir({ proposta: p, atual: atual.map((a, k) => (k === 0 ? { sku: a.sku } : a)), agora: AGORA }).codigo, 'NAO_SEI');
+    /* proposta estragada */
+    for (const ruim of [null, {}, Object.assign({}, p, { valida_ate: 'amanhã' }), Object.assign({}, p, { itens: [{ sku: 'C01' }] })]) assert.strictEqual(GU.reconferir({ proposta: ruim, atual }).codigo, 'INVALIDA');
+    /* a validade pedida respeita o teto */
+    const curta = (await GU.conferir(ent(pasta('validade'), { validade_horas: 2 }))).proposta;
+    const longa = (await GU.conferir(ent(pasta('validade2'), { validade_horas: 500 }))).proposta;
+    assert.deepStrictEqual([Date.parse(curta.valida_ate) - AGORA, Date.parse(longa.valida_ate) - AGORA], [2 * 3600000, GU.VALIDADE_MAX_H * 3600000]);
+    /* o diário guarda o id da proposta */
+    const ev = D.registrar(pasta('proposta-diario'), D.daCartao(r.cartoes[0], { empresa: 'girassol', reserva_id: r.reserva_id, proposta_id: p.id }), { agora: AGORA });
+    assert.strictEqual(ev.proposta_id, p.id);
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log('ok — gaiola unificada do vendedor: o fluxo vendedor → gaiola (combinação + verba) → reserva → diário → placar com os mesmos números, o corte da verba volta pro cartão (texto, ação e risco), contenção, uma mudança por vez e as recusas');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
