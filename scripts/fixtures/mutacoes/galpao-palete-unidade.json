@@ -1,0 +1,143 @@
+{
+ "origem": "O produto sem caixa mãe no palete (16/12 — o dono: “Da pra paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras, tem mtos itens q vem só a caixa unitaria sem estar em caixa mae”)",
+ "_nota": "a medida da embalagem de uma peça (o catálogo do Bling), a conta da peça solta no 📍 Mapeamento e no 🚚 A guardar, e as telas",
+ "testes": [
+  "scripts/teste-galpao-volume-valor.js",
+  "scripts/teste-galpao-capacidade-posicao.js",
+  "scripts/teste-galpao-entradas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "u1 o catálogo sem a medida da peça",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ", ok ? { medida: { l: cm(L), a: cm(A), p: cm(P) } } : {}",
+   "para": ", {}"
+  },
+  {
+   "nome": "u2 a medida da peça sem a unidade (metro vira cm)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "cm = (x) => Math.round(x * f * 100 * 10) / 10",
+   "para": "cm = (x) => Math.round(x * 10) / 10"
+  },
+  {
+   "nome": "u3 a medida errada do Bling (maior que um palete) vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "ok ? { medida: {",
+   "para": "(L > 0 && A > 0 && P > 0) ? { medida: {"
+  },
+  {
+   "nome": "u4 medidaDaPeca devolve a guardada (não uma cópia)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "return x && x.medida ? Object.assign({}, x.medida) : null;",
+   "para": "return x && x.medida ? x.medida : null;"
+  },
+  {
+   "nome": "u5 medidaDaPeca sem o código",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "(o && o.codigo != null ? acharId(dir, o.codigo, 'codigo') : null)",
+   "para": "null"
+  },
+  {
+   "nome": "u7 a caixa master cai na peça",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const solta = !!(item && item.master !== true && !temCod);",
+   "para": "const solta = !!(item && !temCod);"
+  },
+  {
+   "nome": "u8 a peça solta sem tem",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "tem = q > 0 && Number.isInteger(q) ? q : null;",
+   "para": "tem = null;"
+  },
+  {
+   "nome": "u9 a peça com as peças quebradas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "tem = q > 0 && Number.isInteger(q) ? q : null;",
+   "para": "tem = q > 0 ? q : null;"
+  },
+  {
+   "nome": "u10 o mapeamento sem a peça",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
+   "para": "conhecidas[chaveSku(it.sku)], undefined, null)"
+  },
+  {
+   "nome": "u12 o mapeamento quebra sem a tabela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "try { return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku }); } catch (e) { return null; }",
+   "para": "return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku });"
+  },
+  {
+   "nome": "u13 o A guardar sem a peça",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        if (!c) {\n          let peca = null;",
+   "para": "        if (false) {\n          let peca = null;"
+  },
+  {
+   "nome": "u14 o A guardar com caixa master sem medida cai na peça",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        if (!c) {\n          let peca = null;",
+   "para": "        if (!c || !c.medida) {\n          let peca = null;"
+  },
+  {
+   "nome": "u15 o A guardar sem o unidade",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "por_caixa: 1, unidade: true, em_pe: mu.em_pe",
+   "para": "por_caixa: 1, em_pe: mu.em_pe"
+  },
+  {
+   "nome": "u16 o A guardar sem as caixas da peça",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "q > 0 ? { caixas: Math.ceil(q) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "u17 a tela do A guardar sem a unidade",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const quantas = pl.unidade ?",
+   "para": "const quantas = false ?"
+  },
+  {
+   "nome": "u18 a tela do A guardar sem o medida do Bling",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(pl.unidade ? ' (medida do Bling)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "u19 o singular da unidade",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(pl.caixas === 1 ? 'unidade' : 'unidades')",
+   "para": "'unidades'"
+  },
+  {
+   "nome": "u20 o selo da peça em caixas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');",
+   "para": "const cx = (n) => n + (n === 1 ? ' caixa' : ' caixas');"
+  },
+  {
+   "nome": "u21 o selo da peça sem o medida do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '')",
+   "para": "(c.fonte === 'produto' ? ' (a última medida do produto)' : '')"
+  },
+  {
+   "nome": "u22 o só deitada da peça sem o un.",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas)",
+   "para": "'só deitada: cabem ' + dt.caixas"
+  },
+  {
+   "nome": "u6 a peça solta usa a caixa master conhecida do produto",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (solta) {\n    caixa = peca; fonte = 'unidade';",
+   "para": "  if (solta && !(conhecida && conhecida.medida)) {\n    caixa = peca; fonte = 'unidade';"
+  },
+  {
+   "nome": "u23 a peça com a deitada sem o un.",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada '",
+   "para": "'cabem ' + c.caixas + ' (deitada '"
+  }
+ ]
+}

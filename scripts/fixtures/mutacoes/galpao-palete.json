@@ -193,10 +193,10 @@
    "para": "'</b> caixas master'"
   },
   {
-   "nome": "p35 a rota usa a medida mesmo sem caixa conhecida",
+   "nome": "p35 a caixa master sem medida inventa a montagem",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "const m = c ? Palete.montar(c.medida) : null;",
-   "para": "const m = Palete.montar(c && c.medida || { l: 40, a: 30, p: 30 });"
+   "de": "const m = Palete.montar(c.medida);   /* (sem a medida, montar não monta) */",
+   "para": "const m = Palete.montar(c.medida || { l: 40, a: 30, p: 30 });"
   },
   {
    "nome": "c1 sem o teto do palete montado (103)",
