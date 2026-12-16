@@ -8,6 +8,9 @@
 > por posição com histórico e desfazer (`lib/galpao-estoque`), o 📍 Mapeamento de Estoque (`lib/checkout/rotas-galpao-local`),
 > a aprovação no Bling (`lib/checkout/rotas-galpao-aprovar`), a área de defeito (prédio ou posição) e a vizinha no galpão
 > (Girassol ↔ GOOD, `lib/checkout/galpao-vizinha`).
+>
+> **A inteligência** (o onde guardar do passo 6 e a reposição, juntar e contagem cíclica do 8b) tem o norte dela, em detalhe:
+> `docs/NORTE-ESTOQUE-INTELIGENTE.md` — o porquê, a regra de cada decisão, o critério de aceite e o que o dono decide.
 
 Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
