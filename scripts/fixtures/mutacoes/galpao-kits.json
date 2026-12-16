@@ -180,18 +180,6 @@
    "para": "Number(c.quantidade)"
   },
   {
-   "nome": "k16 o componente sem a contagem",
-   "arquivo": "lib/galpao-kits.js",
-   "de": "(idsContados.get(String(cid)) || codigoDaTabela(cid))",
-   "para": "(codigoDaTabela(cid))"
-  },
-  {
-   "nome": "k17 o componente sem a tabela",
-   "arquivo": "lib/galpao-kits.js",
-   "de": "(idsContados.get(String(cid)) || codigoDaTabela(cid))",
-   "para": "(idsContados.get(String(cid)))"
-  },
-  {
    "nome": "k18 sem o teto de chamadas",
    "arquivo": "lib/galpao-kits.js",
    "de": "if (r.chamadas >= max) { noTeto = true; return { ok: false, status: 0, teto: true }; }",
@@ -410,7 +398,7 @@
   {
    "nome": "k56 sem conferir o ID da tabela",
    "arquivo": "lib/galpao-kits.js",
-   "de": "        if (daTabela && (sumiu || (prod && chaveDe(prod.codigo) !== it.k))) { id = null; daTabela = false; continue; }\n",
+   "de": "        if (conferir && (sumiu || (prod && chaveDe(prod.codigo) !== it.k))) { id = null; conferir = false; continue; }\n",
    "para": "\n"
   },
   {
@@ -428,26 +416,38 @@
   {
    "nome": "k59 a busca voltando pra tabela (sem fim)",
    "arquivo": "lib/galpao-kits.js",
-   "de": "{ id = null; daTabela = false; continue; }",
+   "de": "{ id = null; conferir = false; continue; }",
    "para": "{ id = null; continue; }"
-  },
-  {
-   "nome": "k60 o ID do componente tratado como da tabela",
-   "arquivo": "lib/galpao-kits.js",
-   "de": "daTabela: !idConhecido && !!id",
-   "para": "daTabela: !!id"
-  },
-  {
-   "nome": "k61 o ID da tabela sem conferir",
-   "arquivo": "lib/galpao-kits.js",
-   "de": "daTabela: !idConhecido && !!id",
-   "para": "daTabela: false"
   },
   {
    "nome": "k62 o kit do checkout valendo 30 dias",
    "arquivo": "lib/galpao-kits.js",
    "de": "(e.fonte === 'checkout' ? VALIDADE_CHECKOUT_DIAS : VALIDADE_DIAS)",
    "para": "VALIDADE_DIAS"
+  },
+  {
+   "nome": "k16 o componente sem a contagem",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "(cid != null ? (idsContados.get(String(cid)) || null) : null)",
+   "para": "(null)"
+  },
+  {
+   "nome": "k63 o inativo aceito com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!rp.produto || (rp.inconclusivo && !rp.ativo)) {",
+   "para": "if (!rp.produto) {"
+  },
+  {
+   "nome": "k64 o ativo recusado com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (!rp.produto || (rp.inconclusivo && !rp.ativo)) {",
+   "para": "if (!rp.produto || rp.inconclusivo) {"
+  },
+  {
+   "nome": "k61 o ID sem conferir",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "let id = it.id, conferir = !!id, prod = null;",
+   "para": "let id = it.id, conferir = false, prod = null;"
   }
  ]
 }

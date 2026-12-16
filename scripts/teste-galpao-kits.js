@@ -157,7 +157,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   assert.ok(chamadas.includes('/produtos/700') && !chamadas.includes('/produtos/699') && chamadas.includes('/produtos/701') && !chamadas.includes('/produtos/690'), 'o ativo, nunca o inativo nem o excluído');
   assert.deepStrictEqual(chamadas.filter((c) => /SUMIU|sumiu/.test(c)), [L('SUMIU'), L('sumiu')], 'o não achado: as caixas do código');
   assert.strictEqual(r.chamadas, chamadas.length);
-  assert.strictEqual(r.chamadas, 34);
+  assert.strictEqual(r.chamadas, 35);
   assert.deepStrictEqual(chamadas.filter((c) => /50[5-8]|KIT-TROCADO|KIT-404/.test(c)), ['/produtos/507', L('KIT-404'), '/produtos/508', '/produtos/505', L('KIT-TROCADO'), '/produtos/506'],
     'o ID da tabela que não existe mais, ou é de outro código hoje: buscado pelo código');
   assert.strictEqual(dormiu, chamadas.length - 1, 'a pausa entre as chamadas (o porteiro)');
@@ -167,7 +167,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   assert.deepStrictEqual(sem(g1.skus['KIT-CHECKOUT']), { id: '500', kit: true, comps: [{ sku: 'COMP-X', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }], fonte: 'checkout' });
   assert.deepStrictEqual(sem(g1.skus['KIT-MINUSC']), { id: '502', kit: true, comps: [{ sku: 'COMP-Y', qtd: 1 }], fonte: 'checkout' }, 'kit-minusc: pelo código em maiúsculas na tabela');
   assert.deepStrictEqual(sem(g1.skus['KIT-BLING']), { id: '700', kit: true, comps: [{ sku: 'COMP-Y', qtd: 3, id: '600' }, { sku: 'PROD-A', qtd: 1, id: '11' }, { sku: 'COMP-Z', qtd: 2, id: '800' }, { sku: 'COMP-W', qtd: 1, id: '801' }], fonte: 'bling' },
-    'os componentes: o da tabela (600), o contado (11), o do Bling (800) e o que veio com o código (801, quantidade 1 quando não vem)');
+    'os componentes: o do Bling (600 e 800 — nunca o código da tabela), o contado (11) e o que veio com o código (801, quantidade 1 quando não vem)');
   assert.deepStrictEqual(sem(g1.skus['SIMPLES-1']), { id: '701', kit: false, fonte: 'bling' });
   assert.deepStrictEqual(sem(g1.skus['PAI-1']), { id: '702', pai: true, fonte: 'bling' });
   assert.deepStrictEqual(sem(g1.skus['KITE-1']), { id: '703', kit: true, comps: [], sem_composicao: true, fonte: 'bling' }, 'formato E sem a composição: não dá pra desmontar');
@@ -184,7 +184,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   assert.deepStrictEqual(K.explodir(g1, 'KIT-CHECKOUT', 1).itens, [{ sku: 'COMP-X', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }]);
   assert.deepStrictEqual(KG.estado(), { ok: true, rodando: false, ultima: r });
   assert.deepStrictEqual(KG.ler(), { ok: true, dados: g1 });
-  assert.strictEqual(K.texto(r), '15 SKU(s) vendido(s) de 2026-09-18 a 2026-12-16 e 6 componente(s) de kit: 1 contado(s) no galpão, 3 kit(s) do checkout, 0 já lido(s); do Bling, 17 lido(s) (5 kit(s), 8 único(s), 1 pai(s) de variação, 2 não achado(s), 1 kit(s) sem a composição) em 34 chamada(s)');
+  assert.strictEqual(K.texto(r), '15 SKU(s) vendido(s) de 2026-09-18 a 2026-12-16 e 6 componente(s) de kit: 1 contado(s) no galpão, 3 kit(s) do checkout, 0 já lido(s); do Bling, 17 lido(s) (5 kit(s), 8 único(s), 1 pai(s) de variação, 2 não achado(s), 1 kit(s) sem a composição) em 35 chamada(s)');
   assert.deepStrictEqual(K.explodir(g1, 'KIT-CASO', 3).itens, [{ sku: 'COMP-XY', qtd: 3 }]);
   /* A 2ª NOITE: tudo guardado e dentro da validade — nenhuma chamada, o arquivo não é regravado */
   { chamadas = []; const antes = fs.readFileSync(path.join(dir, K.ARQUIVO), 'utf8'), mt = fs.statSync(path.join(dir, K.ARQUIVO)).mtimeMs;
@@ -199,7 +199,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   /* O KIT DO CHECKOUT vale uma semana (o ID dele veio da tabela): no 8º dia é conferido no Bling — só ele; o resto segue guardado */
   { agoraT = AG + (K.VALIDADE_CHECKOUT_DIAS + 1) * 86400000; chamadas = [];
     r = await K.criar(opc()).rodar();
-    assert.deepStrictEqual([r.ok, r.do_checkout, r.lidos, chamadas.sort()], [true, 0, 3, ['/produtos/500', '/produtos/502', '/produtos/503']]);
+    assert.deepStrictEqual([r.ok, r.do_checkout, r.lidos, chamadas.sort()], [true, 0, 3, ['/produtos/500', '/produtos/502', '/produtos/503', '/produtos/600']], '(o 600 do 502 vem só com o ID: o código dele, do detalhe)');
     assert.deepStrictEqual(sem(K.lerArquivo(dir).dados.skus['KIT-CHECKOUT']), { id: '500', kit: true, comps: [{ sku: 'COMP-X', qtd: 2, id: '610' }, { sku: 'PROD-A', qtd: 1, id: '11' }], fonte: 'bling' });
     assert.strictEqual(K.VALIDADE_CHECKOUT_DIAS, 7); }
   /* VALIDADE: passados 30 dias, tudo é relido — o nunca lido primeiro; e o kit do CHECKOUT também é relido no Bling (Codex #1361: a
@@ -236,6 +236,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
       ['o detalhe que vem lista', { '/produtos/701': { ok: true, status: 200, data: { data: [] } } }, 'o Bling não respondeu o produto SIMPLES-1 (HTTP 200)'],
       ['o cadastro sem ID', { [L('SIMPLES-1')]: lista({ situacao: 'A' }) }, 'o Bling achou o código SIMPLES-1 sem o ID do cadastro'],
       ['o Bling que estoura', { [L('SIMPLES-1')]: null }, 'o Bling não respondeu a busca do código SIMPLES-1 (uma das buscas falhou (SIMPLES-1))'],
+      ['o inativo com uma caixa do código que falhou', { [L('SIMPLES-1')]: lista({ id: 701, situacao: 'I' }), [L('simples-1')]: { ok: false, status: 429 } }, 'o Bling não respondeu a busca do código SIMPLES-1 (uma das buscas falhou (simples-1))'],
       ['a página cheia sem ativo', { [L('SIMPLES-1')]: lista(...Array.from({ length: 10 }, () => ({ id: 1, situacao: 'E' }))) }, 'o Bling não respondeu a busca do código SIMPLES-1 (página cheia (10 resultados para SIMPLES-1): pode haver cadastro fora dela)']]) {
       const d2 = path.join(tmp, 'p-' + nome.replace(/\W+/g, '-')); fs.mkdirSync(d2, { recursive: true });
       const BB = Object.assign({}, B, troca);
@@ -243,6 +244,11 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
       const rr = await K.criar({ CACHE_DIR: d2, blingGet: bg, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} }).rodar();
       assert.deepStrictEqual([rr.ok, rr.lidos, rr.parou], [true, 0, erro + ' — o resto fica pra próxima noite'], nome);
     }
+    /* a página cheia COM o ativo: vale o ativo (só o inativo com a busca pela metade é que não conclui) */
+    { const d2 = path.join(tmp, 'cheia-ativo'); fs.mkdirSync(d2, { recursive: true });
+      const BB = Object.assign({}, B, { [L('SIMPLES-1')]: lista({ id: 701, situacao: 'A' }, ...Array.from({ length: 9 }, () => ({ id: 1, situacao: 'E' }))) });
+      const rr = await K.criar({ CACHE_DIR: d2, blingGet: async (rota) => (rota in BB ? BB[rota] : lista()), empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} }).rodar();
+      assert.deepStrictEqual([rr.parou, sem(K.lerArquivo(d2).dados.skus['SIMPLES-1'])], [undefined, { id: '701', kit: false, fonte: 'bling' }]); }
     /* todos os cadastros EXCLUÍDOS (a busca viu todos): não achado — nunca o excluído */
     { const d2 = path.join(tmp, 'excluidos'); fs.mkdirSync(d2, { recursive: true });
       const BB = Object.assign({}, B, { [L('SIMPLES-1')]: lista({ id: 690, situacao: 'E' }) });
@@ -274,15 +280,17 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
     const ch = [];
     const rr = await K.criar({ CACHE_DIR: d7, blingGet: async (rota) => { ch.push(rota); return rota in BB ? BB[rota] : lista(); }, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'KIT-SEMCOD' }] }), agora: () => AG, dorme: async () => {}, maxPorNoite: 20 }).rodar();
     assert.deepStrictEqual([rr.lidos, rr.chamadas, ch, sem(K.lerArquivo(d7).dados.skus['KIT-SEMCOD'])], [1, 3, ['/produtos/509', L('KIT-SEMCOD'), '/produtos/510'], { id: '510', kit: false, fonte: 'bling' }]); }
-  /* o componente lido pelo ID que o próprio Bling deu no kit: vale o cadastro daquele ID (não é a tabela — não se busca pelo código) */
+  /* o componente que vem só com o ID no kit: o código dele é o do detalhe no Bling (a tabela de produtos pode ter o código antigo), e o
+     ID que o próprio Bling deu vale (não se busca pelo código) */
   { const d8 = path.join(tmp, 'compvelho'); fs.mkdirSync(d8, { recursive: true });
     assert.ok(GCAT.importar(d8, [['ID', 'Código', 'Descrição'], ['640', 'COMP-VELHO', 'Comp']], { quando: AG - 1000 }).ok);
     const BB = { [L('KIT-CV')]: lista({ id: 650, situacao: 'A' }), '/produtos/650': det({ id: 650, codigo: 'KIT-CV', estrutura: { componentes: [{ produto: { id: 640 }, quantidade: 2 }] } }),
       '/produtos/640': det({ id: 640, codigo: 'COMP-NOVO', formato: 'S' }) };
     const ch = [];
     const rr = await K.criar({ CACHE_DIR: d8, blingGet: async (rota) => { ch.push(rota); return rota in BB ? BB[rota] : lista(); }, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'KIT-CV' }] }), agora: () => AG, dorme: async () => {} }).rodar();
-    assert.deepStrictEqual([rr.lidos, ch, sem(K.lerArquivo(d8).dados.skus['COMP-VELHO'])], [2, [L('KIT-CV'), '/produtos/650', '/produtos/640'], { id: '640', kit: false, fonte: 'bling' }]);
-    assert.deepStrictEqual(K.explodir(K.lerArquivo(d8).dados, 'KIT-CV', 3), { sabido: true, itens: [{ sku: 'COMP-VELHO', qtd: 6 }] }); }
+    assert.deepStrictEqual([rr.lidos, ch, sem(K.lerArquivo(d8).dados.skus['COMP-NOVO']), K.lerArquivo(d8).dados.skus['COMP-VELHO']], [2, [L('KIT-CV'), '/produtos/650', '/produtos/640', '/produtos/640'], { id: '640', kit: false, fonte: 'bling' }, undefined],
+      'Codex #1361: o código de hoje é o do detalhe (COMP-NOVO), nunca o da planilha velha (COMP-VELHO)');
+    assert.deepStrictEqual(K.explodir(K.lerArquivo(d8).dados, 'KIT-CV', 3), { sabido: true, itens: [{ sku: 'COMP-NOVO', qtd: 6 }] }); }
   /* O QUE NÃO LÊ não vira "nada é kit" */
   { const d5 = path.join(tmp, 'nao-le'); fs.mkdirSync(d5, { recursive: true });
     const base5 = { CACHE_DIR: d5, blingGet, empresa: 'girassol', estoque, agora: () => AG, dorme: async () => {} };
