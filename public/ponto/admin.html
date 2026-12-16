@@ -501,8 +501,10 @@ async function carregarAprovacoes(){
         <button class="btn sm danger" onclick="decidirSol(${s.id},'rejeitado')">Rejeitar</button></td></tr>`; }).join('')}</tbody></table>`;
   $('aprovBox').innerHTML = html;
 }
-async function decidir(id,status){ await fetch(API+'/admin/aprovacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})}); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
-async function decidirSol(id,status){ await fetch(API+'/admin/solicitacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})}); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
+/* 15/12/2026 (Codex A184): a decisão que não pegou (já decidida, ou o ajuste da batida falhou e ela voltou pra lista) avisa */
+async function avisarDecisao(r){ if(r.ok) return; const j=await r.json().catch(()=>({})); alert(j.erro||'Não consegui gravar a decisão — ela continua na lista.'); }
+async function decidir(id,status){ await avisarDecisao(await fetch(API+'/admin/aprovacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})})); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
+async function decidirSol(id,status){ await avisarDecisao(await fetch(API+'/admin/solicitacoes/'+id,{method:'POST',headers:H(),body:JSON.stringify({status})})); ultimoRelatorio=null; carregarAprovacoes(); if(!$('bat').classList.contains('hide')) carregarBatidas(); }
 
 async function carregarRelatorio(){
   const r = await fetch(`${API}/admin/relatorio?ano=${$('relAno').value}&mes=${$('relMes').value}`,{headers:H()});
@@ -562,7 +564,7 @@ async function carregarBatidas(){
 }
 const ABONOS=[['','Normal'],['ferias','Férias'],['folga','Folga'],['atestado','Atestado'],['feriado','Feriado'],['completar','Completar (escala)']];
 function buildHeader(){
-  const reais=diasCache.filter(d=>!d.novo && !d.vazio);
+  const reais=diasCache.filter(d=>!d.novo && !d.vazio && !d.pendente);   /* Codex #1351: o dia pendente (batida faltando) fica fora dos totais, como no servidor */
   let tT=0,tP=0,tExtra=0,tDeb=0,tFer=0,tSab=0,tAb=0,tFT=0,nFal=0;
   reais.forEach(d=>{
     if(d.feriado_trab && !d.prog){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto (na 5x2 vem separado em folga/feriado trabalhado)
@@ -698,15 +700,6 @@ function maskTime(el, data, idx){
     else el.blur();
   }
 }
-function calcDia(h){
-  const m=v=>{ if(!/^\d{1,2}:\d{2}$/.test(v||'')) return null; const [hh,mm]=v.split(':').map(Number); return hh*60+mm; };
-  const e=m(h.entrada), sa=m(h.saida_almoco), ra=m(h.retorno_almoco), s=m(h.saida);
-  let trab=0;
-  if(e!=null&&sa!=null&&sa>e) trab+=sa-e;
-  if(ra!=null&&s!=null&&s>ra) trab+=s-ra;
-  if(e!=null&&s!=null&&sa==null&&ra==null&&s>e) trab=s-e;
-  return trab;
-}
 function cardBlur(ev, data){
   const card=ev.currentTarget;
   if(!card.contains(ev.relatedTarget)) salvarDiaSilencioso(data);
@@ -723,7 +716,10 @@ async function salvarDiaSilencioso(data){
   }catch(e){ return; }
   d.horarios={...horarios};
   d.correcoes = resp.correcoes || {};
-  if(d.prog || d.novo || d.feriado_trab){   /* Codex #1328: dia da escala 5x2 (ou o novo, que pode ser dela; ou feriado trabalhado) — falta, folga trabalhada e abono vêm do servidor: relê SÓ esse dia */
+  /* Codex #1328: dia da escala 5x2 (ou o novo, ou feriado trabalhado) — falta, folga trabalhada e abono vêm do servidor.
+     Codex #1351: TODO dia relê do servidor — o dia completo/pendente (batida faltando) e o saldo são dele; a conta local deixava
+     o "pendente" velho depois de completar (ou de apagar) uma batida, e o topo somava errado. Relê SÓ esse dia. */
+  {
     ultimoRelatorio=null;
     let novo=null;
     try{
@@ -738,18 +734,7 @@ async function salvarDiaSilencioso(data){
     if(!card || !card.contains(document.activeElement)){ const slotsEl=$(`slots_${data}`); if(slotsEl) slotsEl.innerHTML=(novo.abono_tipo && !novo.feriado_trab)?buildAbonoBanner(novo):buildSlots(novo); }
     if(resEl) resEl.innerHTML=buildRes(novo);
     const topo=$('topoBox'); if(topo) topo.innerHTML=buildHeader();
-    return;
   }
-  if(!d.abono_tipo){
-    const trab=calcDia(horarios);
-    const temAlgum=SLOT_ORDEM.some(t=>/^\d{1,2}:\d{2}$/.test(horarios[t]||''));
-    d.trabalhado=trab; d.saldo=trab-(d.esperado||0); d.vazio=!temAlgum; d.novo=false;
-    const tol=d.tol||0; d.saldo_efetivo = d.vazio ? 0 : (Math.abs(d.saldo)<=tol ? 0 : d.saldo);
-  }
-  ultimoRelatorio=null;
-  const slotsEl=$(`slots_${data}`); if(slotsEl) slotsEl.innerHTML=buildSlots(d);
-  const resEl=$(`res_${data}`); if(resEl) resEl.innerHTML=buildRes(d);
-  const topo=$('topoBox'); if(topo) topo.innerHTML=buildHeader();
 }
 function autoEscala(data){
   const d=diasCache.find(x=>x.data===data); if(!d) return;
@@ -836,7 +821,7 @@ function imprimirBatidas(){
   const f=listaFunc.find(x=>String(x.id)===String($('batFunc').value))||{};
   const dd=diasCache.filter(d=>!d.novo);
   let tT=0,tP=0,tE=0,tD=0,tAb=0,tFT=0,nFal=0;
-  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
+  dd.filter(d=>!d.vazio && !d.pendente).forEach(d=>{ tT+=d.trabalhado||0;   /* Codex #1351: pendente fora dos totais */ tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
     tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
