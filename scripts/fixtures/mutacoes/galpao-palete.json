@@ -75,8 +75,8 @@
   {
    "nome": "p13 a deitada só de um jeito (sem a profundidade em cima)",
    "arquivo": "lib/galpao-palete.js",
-   "de": "[opcao(l, a, p), opcao(p, l, a)]",
-   "para": "[opcao(l, a, p)]"
+   "de": "const deitadas = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const deitadas = [opcao(l, a, p)]"
   },
   {
    "nome": "p14 a deitada pela que tem mais caixas (não por altura)",
@@ -273,8 +273,8 @@
   {
    "nome": "c13 o peso das caixas pelas camadas",
    "arquivo": "lib/galpao-palete.js",
-   "de": "Math.round(r.caixas * L.peso_caixa_kg * 10) / 10",
-   "para": "Math.round(r.camadas * L.peso_caixa_kg * 10) / 10"
+   "de": "Math.round(o.caixas * L.peso_caixa_kg * 10) / 10",
+   "para": "Math.round(o.camadas * L.peso_caixa_kg * 10) / 10"
   },
   {
    "nome": "c14 a área e a altura trocadas",
@@ -299,6 +299,36 @@
    "arquivo": "lib/galpao-palete.js",
    "de": "lim.limite_kg != null && lim.limite_kg >= 0",
    "para": "lim.limite_kg !== undefined || true"
+  },
+  {
+   "nome": "c18 a deitada pela escolha do montar (sem a altura do lugar)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  const dt = [opcao(l, a, p), opcao(p, l, a)].sort((u, v) => v.caixas - u.caixas)[0];",
+   "para": "  const dt = noLugar(m.deitada, lugar, L);"
+  },
+  {
+   "nome": "c19 só uma deitada (a largura pra cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const dt = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const dt = [opcao(l, a, p)]"
+  },
+  {
+   "nome": "c20 só uma deitada (a profundidade pra cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const dt = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const dt = [opcao(p, l, a)]"
+  },
+  {
+   "nome": "c21 a deitada com menos caixas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": ".sort((u, v) => v.caixas - u.caixas)[0]",
+   "para": ".sort((u, v) => u.caixas - v.caixas)[0]"
+  },
+  {
+   "nome": "c22 a deitada sem o peso",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "for (const o of [r, r.deitada])",
+   "para": "for (const o of [r])"
   }
  ]
 }
