@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
-| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ⬜ (6f2) a casa sugerida (e o volume da área) · ⬜ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
@@ -353,6 +353,17 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   trava; o mínimo nunca passa da capacidade menos uma caixa, então abaixo do mínimo sempre cabe uma caixa. O caso do Codex é
   coberto: casa de 1 caixa (100 peças) com 10 soltas é "pequena demais", dito, e não uma reposição impossível; a separação nunca manda à reserva aérea quando a casa cobre; a casa de um produto não é casa de outro; produto
   sem medida tem casa, mas sem máximo calculado (o "—" é dito); o mínimo maior que a casa é dito, nunca cortado em silêncio.
+- **Feito (6f1, 16/12) — o tamanho da casa** (`lib/galpao-casa`, a conta pura). `partes` dá a fatia de cada produto A e B pela raiz
+  quadrada do fluxo do giro (6d2); o produto sem fluxo (sem o volume da peça) fica de fora e é listado. `tamanho` dá, em peças:
+  - o **alvo** = o volume da área × a fatia ÷ o volume da peça, em caixas inteiras (a caixa master; sem ela, a peça), pelo menos
+    uma caixa e **pelo menos o mínimo + uma caixa** (encher até um alvo abaixo do mínimo deixaria a casa pedindo reposição assim
+    que enchesse), com a capacidade de trava;
+  - o **mínimo** (D5: 2 dias de peças, nunca menos que o maior pedido comum), nunca acima da capacidade menos uma caixa. Passou:
+    fica no teto e vai dito (`minimo_cortado`);
+  - a casa **pequena demais**, dita: nem o maior pedido comum + 1 caixa cabe (o caso do Codex);
+  - o que não tem número fica sem: sem a medida da posição, sem máximo (—); sem o volume, sem alvo; sem o giro, sem mínimo.
+
+  Falta o volume da área de picking (D5: o que as casas somam): ele vem de quem escolhe as casas (6f2).
 
 ### 6g — Onde guardar: a sugestão no 📥 Guardar
 
