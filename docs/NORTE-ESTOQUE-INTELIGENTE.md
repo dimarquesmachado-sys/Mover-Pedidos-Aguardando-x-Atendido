@@ -104,7 +104,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
-| 6b | Quanto cabe em cada posição, por produto | 🔄 ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ⬜ (6b2) no card da posição do 📍 Mapeamento |
+| 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado | ⬜ |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
@@ -161,6 +161,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   | 'area' | 'altura' | 'empilhamento' | 'peso', sentido: 'em_pe', lugar, deitada?, peso_kg? }`, ou `{ caixas: null, motivo:
   'sem_medida' | 'sem_caixa' | 'chapa' }`. O nível de chapa é o do prédio de 2 paletes com 1 lugar no nível (`aptos`); no prédio
   de 1 palete não dá pra distinguir, e a conta é a do palete.
+- **Feito (6b2, 15/12).** No 📍 Mapeamento, o item em caixa master ganha o selo "🧱 cabem 30 caixas · tem 8" (o "não cabe aqui",
+  em vermelho, com o porquê no toque). A caixa da conta segue o princípio 8: com código, a de cada caixa (todas iguais até 0,5 cm;
+  de tamanhos diferentes, sem selo); sem código, a 📏 da posição; sem ela, a última do produto, dita no toque. "Tem" só quando se
+  sabe (as caixas com código, ou as peças fechando em caixas inteiras). Fora a área de defeito; sem medida, sem selo
+  (`lib/galpao-palete › capacidadeDoItem`, `/localizacao-ver`).
 
 ### 6c — O retrato de hoje: o que já coube e o espaço mal usado
 

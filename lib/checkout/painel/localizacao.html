@@ -164,6 +164,10 @@
   .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
   /* 05/12 — 📦 CAIXA MASTER FECHADA: o selo (na posição e no produto) */
   .tag-master{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#3a2f12;color:#f2d27a;vertical-align:middle;white-space:nowrap}
+  /* 15/12 (passo 6b2) — 🧱 quanto cabe aqui (a conta da medida da posição com a caixa master); o "não cabe", em vermelho */
+  .tag-cap{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#12303a;color:#8fd8f2;vertical-align:middle;white-space:nowrap;max-width:100%}
+  @media (max-width:360px){.tag-cap{white-space:normal}}   /* (no celular estreito o selo comprido quebra dentro dele, em vez de vazar a tela) */
+  .tag-cap.nao{background:#3a1616;color:#ff9b9b}
   .pl-desenho button.pl.pl-defeito{outline:2px dashed #fff;outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px)}
   .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
   /* 05/12 — o prédio com só ALGUMAS posições de área de defeito: o 🛠️ no canto, sem o riscado do prédio inteiro */
@@ -1332,7 +1336,7 @@ function desenharLocal(){
       '<span id="pol' + i + '" class="outros-locais" hidden></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
-        (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
+        (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + capTag(x.capacidade) + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
       '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
@@ -1595,6 +1599,24 @@ function respostaMaster(sim, nao, m){
   return null;
 }
 const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + 'R"' : '') + ' title="quantas peças vêm em cada caixa master" hidden><input class="qpc"' + (id ? ' id="' + id + '"' : '') + ' inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
+/* 15/12 (passo 6b2, docs/NORTE-ESTOQUE-INTELIGENTE.md) — 🧱 QUANTO CABE AQUI desta caixa master (a rota manda `capacidade`, de
+   lib/galpao-palete › capacidadeDoItem): "cabem 20 cx · tem 8"; a deitada que põe mais, junto; a que não cabe, em vermelho, com o
+   porquê. Sem a conta (falta medida, caixas de tamanhos diferentes, nível de chapa): nada (nunca um número inventado) */
+const CAP_PORQUE = { largura: 'o palete não entra no vão', area: 'a caixa é maior que o lugar', altura: 'a caixa é mais alta que o lugar' };
+const capTag = (c) => {
+  if (!c || c.caixas == null) return '';
+  const cx = (n) => n + (n === 1 ? ' caixa' : ' caixas');
+  const caixaTxt = c.caixa ? MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : '') : '';
+  const dt = c.deitada && c.deitada.caixas > c.caixas ? c.deitada : null;
+  if (c.caixas === 0 && !dt) return '<span class="tag-cap nao" title="' + esc('a caixa ' + caixaTxt + ' não cabe nesta posição: ' + (CAP_PORQUE[c.limitado_por] || 'pela medida')) + '">🧱 não cabe aqui</span>';
+  const tit = (c.caixas > 0 ? c.camadas + (c.camadas === 1 ? ' camada' : ' camadas') + ' de ' + c.por_camada + ', em pé' : 'em pé não cabe') +
+    (dt ? '; deitada: ' + dt.camadas + (dt.camadas === 1 ? ' camada' : ' camadas') + ' de ' + dt.por_camada : '') + (caixaTxt ? ' · a caixa ' + caixaTxt : '') +
+    (c.limitado_por === 'peso' ? ' · limitado pelo peso' : c.limitado_por === 'empilhamento' ? ' · limitado pelo empilhamento' : '');
+  const tem = c.tem != null ? ' · tem ' + c.tem : '';
+  /* (o texto curto: "cabem 30 caixas · tem 8"; com a deitada que põe mais, "cabem 18 (deitada 20)"; só deitada, "só deitada: cabem 2") */
+  const txt = c.caixas === 0 ? 'só deitada: cabem ' + dt.caixas : dt ? 'cabem ' + c.caixas + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas);
+  return '<span class="tag-cap" title="' + esc(tit) + '">🧱 ' + txt + tem + '</span>';
+};
 const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */
 function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida, depois){
   if (!caixa || !rotulo || !campo) return;
