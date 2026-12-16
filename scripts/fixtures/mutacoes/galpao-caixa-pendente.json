@@ -146,8 +146,8 @@
   {
    "nome": "r2 a lista fora das leituras que juntam as duas",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0",
-   "para": "'/localizacao-desfazer', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo'].indexOf(rota) < 0"
+   "de": "'/localizacao-desfazer', '/localizacao-caixa-pendentes', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo', '/localizacao-espaco'].indexOf(rota) < 0",
+   "para": "'/localizacao-desfazer', '/localizacao-caixa-semmedida', '/localizacao-caixa-semcodigo', '/localizacao-espaco'].indexOf(rota) < 0"
   },
   {
    "nome": "r3 a lista com a área de defeito",

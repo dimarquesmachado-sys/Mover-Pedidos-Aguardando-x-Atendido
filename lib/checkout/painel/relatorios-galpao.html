@@ -256,6 +256,15 @@
   .rl-notas{margin-top:8px;display:flex;flex-direction:column;gap:3px}
   .rl-notas:empty{display:none}
   .rl-nota{font-size:13px;color:var(--calmo)} .rl-nota b{color:var(--texto)}
+  /* 16/12 (📏 Espaço) — o subtítulo das listas, a nota de erro e a posição que abre o Mapeamento */
+  .rl-sub{font-size:14px;margin:12px 0 4px} .rl-nota.erro{color:var(--difere)}
+  /* (a aba não tem o quadro do mapa ao lado: o resultado ocupa a largura toda; a lista é de linhas, não tabela — no celular a
+     tabela cortava o "1 de 30 caixas") */
+  #relEspaco{grid-template-columns:minmax(0,1fr)}
+  .esp-lin{padding:7px 0;border-top:1px solid var(--linha);font-size:14px} .esp-lin:first-child{border-top:0}
+  .esp-lin .esp-cab{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline} .esp-lin .esp-cab small{color:var(--calmo)}
+  .esp-lin .esp-it{color:var(--calmo);overflow-wrap:anywhere} .esp-lin .esp-it b{color:var(--texto)}
+  .rl-pos{font-weight:700;white-space:nowrap;color:var(--texto);text-decoration:underline dotted}
   .rl-nota.fora b{color:var(--pedido)}
   /* as quebras: as abas, a ordem (no celular) e a planilha — numa linha */
   .rl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
@@ -454,6 +463,18 @@
       <div class="rl-nota" id="pComo"></div>
     </section>
   </div>
+  <!-- 16/12 (passo 6c do norte do estoque) — 📏 O ESPAÇO: as posições mal usadas e as que não fecham com a medida (lib/checkout/painel/relatorio-espaco-galpao) -->
+  <div class="rel" id="relEspaco" hidden>
+    <section class="carta res" aria-label="O espaço das posições">
+      <div class="tit"><h2>📏 Espaço</h2><small id="eLido" class="so-largo"></small><span class="fim"><button type="button" id="eAtualizar" data-acao="e-atualizar" aria-label="Atualizar" title="Ler de novo o estoque contado e as medidas">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div id="eAviso" class="msg erro" role="status" aria-live="polite"></div>
+      <div class="rl-ns" id="eNumeros"></div>
+      <div class="rl-notas" id="eNotas"></div>
+      <h3 class="rl-sub">📉 Mal usadas</h3>
+      <div id="eMal"></div>
+      <div id="eNaoFecham"></div>
+    </section>
+  </div>
   <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
   <div class="pl-caixa" id="plantaCaixa" hidden>
     <div class="pl-moldura">
@@ -485,9 +506,12 @@
 /*{{RELATORIO_PARADO_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_ESPACO_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco;
 const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
@@ -639,6 +663,7 @@ document.addEventListener('click', (ev) => {
   if (d.relEmpresa) { escolherEmpresa(d.relEmpresa === '-' ? '' : d.relEmpresa); return; }
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
+  if (d.acao === 'e-atualizar') { carregarEspaco(); return; }
   if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
   if (!ruas || !sel) return;
   /* (13/12) o prédio da tabela: abre o que tem nele (de novo, fecha); o ✕ do detalhe fecha */
@@ -1039,6 +1064,35 @@ function baixarParado(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
+/* 16/12 (passo 6c) — 📏 O ESPAÇO: o retrato vem pronto da rota (as duas empresas juntas — lib/galpao-palete › retratoDoEspaco); a
+   tela só desenha (lib/checkout/painel/relatorio-espaco-galpao). Não carregou: sem números (não se sabe), com o motivo */
+let eResp = null, eErro = '', eCarregando = false, eLido = null, eVez = 0;
+async function carregarEspaco(){
+  const vez = ++eVez;
+  eCarregando = true; eErro = ''; $('eAtualizar').disabled = true;
+  desenharEspaco();
+  try {
+    const r = await api('/localizacao-espaco');
+    if (vez !== eVez) return;
+    if (!r.retrato || !Array.isArray(r.retrato.mal_usadas)) throw new Error('o servidor respondeu sem o retrato do espaço');
+    eResp = r; eLido = new Date();
+  } catch (e) {
+    if (vez !== eVez) return;
+    eResp = null; eErro = e.message || 'erro';
+  }
+  eCarregando = false; $('eAtualizar').disabled = false;
+  desenharEspaco();
+}
+function desenharEspaco(){
+  const r = eResp && eResp.retrato;
+  $('eAviso').textContent = eCarregando ? 'Lendo o estoque contado e as medidas…' : eErro ? 'Não deu pra ler o espaço: ' + eErro : eResp && eResp.medidas_erro ? 'As medidas das posições não leram: tudo fica sem a conta.' : '';
+  $('eAviso').className = 'msg' + (eErro || (eResp && eResp.medidas_erro) ? ' erro' : '');
+  $('eLido').textContent = eLido ? 'lido às ' + eLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('eNumeros').innerHTML = r ? ESP.numerosHtml(r) : '';
+  $('eNotas').innerHTML = r ? ESP.notasHtml(r, eResp.vizinha) : '';
+  $('eMal').innerHTML = r ? ESP.malUsadasHtml(r, MOD) : '';
+  $('eNaoFecham').innerHTML = r ? ESP.naoFechamHtml(r, MOD) : '';
+}
 /* o toque num botão do 4º relatório → true (era com ele) */
 function tocarParado(d){
   if (d.acao === 'p-atualizar') { carregarParado(true); return true; }
@@ -1093,11 +1147,13 @@ function abrir(qual, semLembrar){
   $('relSaidas').hidden = aberto !== 'saidas';
   $('relCaminho').hidden = aberto !== 'caminho';
   $('relParado').hidden = aberto !== 'parado';
+  $('relEspaco').hidden = aberto !== 'espaco';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
   if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
   if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }
+  if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;
