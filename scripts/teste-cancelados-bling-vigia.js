@@ -261,7 +261,10 @@ process.on('exit', (cod) => { if (!_chegouAoFim && cod === 0) { console.error('F
       'no lote aberto: está no aviso');
     x.set({ 4: 'nao_expedido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, c.reg().pedidos[4].conferido_nao_saiu], ['nf_valendo', true], 'tiraram do lote: continua no aviso');
     x.set({ 4: 'lote_aberto' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados], ['nf_valendo', 0], 'bipado de novo, lote aberto: continua');
+    /* (15/12 — item E2: A200) RETIDO (o pacote com problema ficou no galpão): também não saiu — continua no aviso */
+    x.set({ 4: 'retido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados, c.vig.pendentes().pendentes.map((p) => p.pedido_id)], ['nf_valendo', 0, ['1', '4', '7']], 'retido: continua no aviso');
     x.set({ 4: 'expedido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados, c.vig.pendentes().pendentes.map((p) => p.pedido_id)], ['bipado', 1, ['1', '7']], 'o lote fechou com ele: saiu');
+    x.set({ 4: 'retido' }); c.passa(3600e3); r = await c.vig.varrer({}); assert.deepStrictEqual([c.reg().pedidos[4].estado, r.bipados], ['nf_valendo', 0], '(15/12) o "bipado" que o Expedição diz retido é reaberto: volta pro aviso');
     /* e o RESGATE também: o que eu já tinha fechado como "bipado" é reaberto quando o Expedição diz que está num lote aberto */
     { const c0 = cena(MUNDO()); await c0.vig.varrer({}); assert.strictEqual(c0.reg().pedidos[4].estado, 'bipado');
       const y = expd({ 4: 'lote_aberto' }), c1 = cena(Object.assign(MUNDO(), { dir: c0.dir, agora: AGORA + 3600e3, extra: { expedicao: y.expedicao } })); r = await c1.vig.varrer({});

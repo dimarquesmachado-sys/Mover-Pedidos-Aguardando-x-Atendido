@@ -24,16 +24,28 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
   /* ═══ B ═══ */
   const P = (extra) => Object.assign({ conhecido: true, status: 'pendente', coletado: false, coletado_em: null, bipado: false }, extra);
   for (const [p, quer] of [[P(), 'nao_expedido'], [P({ bipado: true }), 'expedido'], [P({ status: 'coletado', coletado: true }), 'expedido'], [P({ status: 'coletado' }), 'expedido'],
-    [P({ conhecido: false, status: null }), 'desconhecido'], [P({ status: 'problema' }), 'nao_sei'], [P({ status: null }), 'nao_sei'], [P({ bipado: undefined }), 'nao_sei'], [P({ coletado: undefined }), 'nao_sei'],
+    [P({ conhecido: false, status: null }), 'desconhecido'], [P({ status: 'problema' }), 'retido'], [P({ status: null }), 'nao_sei'], [P({ bipado: undefined }), 'nao_sei'], [P({ coletado: undefined }), 'nao_sei'],
     [P({ conhecido: 'sim' }), 'nao_sei'], [null, 'nao_sei'], ['x', 'nao_sei'], [{}, 'nao_sei']]) assert.strictEqual(E.estadoDe(p), quer, JSON.stringify(p));
   /* (13/12 — item 2.3) BIPADO NÃO É ENTREGUE: o lote do bipe ainda aberto é `lote_aberto`; fechado, coletado, ou sem o Expedição dizer do
      lote (o de antes do campo — e o que não é `false` de verdade), expedido como sempre; sem bipe, o campo não muda nada */
-  for (const [p, quer] of [[P({ bipado: true, lote_fechado: false }), 'lote_aberto'], [P({ bipado: true, lote_fechado: false, status: 'problema' }), 'lote_aberto'],
+  for (const [p, quer] of [[P({ bipado: true, lote_fechado: false }), 'lote_aberto'], [P({ bipado: true, lote_fechado: false, status: 'problema' }), 'retido'],
     [P({ bipado: true, lote_fechado: true }), 'expedido'], [P({ bipado: true, lote_fechado: null }), 'expedido'], [P({ bipado: true, lote_fechado: undefined }), 'expedido'],
     [P({ bipado: true, lote_fechado: 'false' }), 'expedido'], [P({ bipado: true, lote_fechado: 0 }), 'expedido'],
-    [P({ bipado: true, lote_fechado: false, status: 'coletado', coletado: true }), 'expedido'], [P({ bipado: true, lote_fechado: false, status: 'coletado' }), 'expedido'],
+    [P({ bipado: true, lote_fechado: false, status: 'coletado', coletado: true }), 'lote_aberto'], [P({ bipado: true, lote_fechado: false, status: 'coletado' }), 'lote_aberto'],   /* (15/12, A195: o lote aberto passa na frente do coletado) */
     [P({ bipado: false, lote_fechado: false }), 'nao_expedido'], [P({ bipado: false, lote_fechado: true }), 'nao_expedido'],
     [P({ conhecido: false, status: null, bipado: true, lote_fechado: false }), 'lote_aberto']]) assert.strictEqual(E.estadoDe(p), quer, JSON.stringify(p));
+  /* (15/12 — item E2 da conferência do Codex: A195, A200, A201) o contrato novo do Expedição: `ciclo`, `retido`, `vinculo_incerto` */
+  const N = (extra) => P(Object.assign({ ciclo: '2026-12-15', retido: false, bipes_de_antes: 0 }, extra));
+  for (const [p, quer, por] of [
+    [N({ status: 'problema', bipado: true, lote_fechado: true }), 'retido', 'A200: o pacote com problema no lote fechado não é entregue'],
+    [N({ retido: true, bipado: true, lote_fechado: true }), 'retido', 'retido dito pelo Expedição'],
+    [N({ bipado: true, lote_fechado: false, bipes_de_antes: 1 }), 'lote_aberto', 'A201: o lote fechado de ontem não decide — o bipe de hoje está aberto'],
+    [N({ bipado: false, lote_fechado: null, bipes_de_antes: 1 }), 'nao_expedido', 'A201: retirado o de hoje, pendente sem bipe'],
+    [N({ status: 'coletado', coletado: true, bipado: true, lote_fechado: true }), 'expedido', 'coletado com o lote do ciclo fechado'],
+    [N({ status: 'coletado', coletado: true, bipado: false, lote_fechado: null }), 'nao_sei', 'coletado sem o lote do ciclo: incerteza'],
+    [N({ status: 'coletado', coletado: true, bipado: true, lote_fechado: false }), 'lote_aberto', 'A195: coletado com o lote aberto'],
+    [P({ vinculo_incerto: true, bipado: true, lote_fechado: true }), 'nao_sei', 'sem o vínculo do ciclo: incerteza'],
+    [N({ bipado: true, lote_fechado: true }), 'expedido', 'bipado no lote fechado do ciclo']]) assert.strictEqual(E.estadoDe(p), quer, por);
 
   /* ═══ C / D ═══ */
   const mundo = (resp) => { const idas = []; let t = 1e6;
@@ -67,7 +79,7 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
      min, sem o aviso de tirar do lote). O mesmo pra qualquer resposta do Expedição que não decide: "nunca vi" e o estado que não sei
      ler também tiram a de antes; só a pergunta que NÃO teve resposta (falha) deixa a guarda como está */
   for (const [depois, quer, porque] of [[P({ bipado: true, lote_fechado: false }), 'lote_aberto', 'bipado num lote aberto'], [P({ conhecido: false, status: null }), 'desconhecido', 'o Expedição não conhece mais'],
-    [P({ status: 'problema' }), 'nao_sei', 'respondeu um estado que não sei ler']]) {
+    [P({ status: 'problema' }), 'retido', 'respondeu retido (15/12: o problema)'], [P({ status: 'esquisito' }), 'nao_sei', 'respondeu um estado que não sei ler']]) {
     for (const antes of [P(), P({ bipado: true })]) {   /* (guardado "não saiu", e guardado "saiu") */
       let estado = antes; m = mundo(() => ok({ 11: estado }));
       const guardado = (await m.c.consultar(['11']))[11];

@@ -4,7 +4,8 @@
  "testes": [
   "scripts/teste-expedicao-consulta.js",
   "scripts/teste-cancelados-bling-tratar.js",
-  "scripts/teste-cancelados-bling-aviso.js"
+  "scripts/teste-cancelados-bling-aviso.js",
+  "scripts/teste-cancelados-bling-vigia.js"
  ],
  "mutacoes": [
   {
@@ -22,14 +23,14 @@
   {
    "nome": "e3 coletado não é expedido",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "  if (p.coletado === true || p.status === 'coletado') return 'expedido';\n",
+   "de": "  if (p.coletado === true || p.status === 'coletado') return novo && p.lote_fechado !== true ? 'nao_sei' : 'expedido';\n",
    "para": ""
   },
   {
    "nome": "e4 bipado não é expedido",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
-   "para": "if (false) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';"
+   "de": "  if (p.bipado === true) return 'expedido';\n",
+   "para": ""
   },
   {
    "nome": "e5 'problema' vira não expedido",
@@ -172,26 +173,20 @@
   {
    "nome": "e17 (13/12) o bipe num lote aberto é lido como expedido (a regra de antes)",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
-   "para": "return 'expedido';"
+   "de": "if (p.bipado === true && p.lote_fechado === false) return 'lote_aberto';",
+   "para": "if (p.bipado === true && p.lote_fechado === false) return 'expedido';"
   },
   {
    "nome": "e18 (13/12) o bipe sem o Expedição dizer do lote vira lote aberto",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "p.lote_fechado === false ? 'lote_aberto'",
-   "para": "p.lote_fechado !== true ? 'lote_aberto'"
+   "de": "if (p.bipado === true && p.lote_fechado === false) return 'lote_aberto';",
+   "para": "if (p.bipado === true && p.lote_fechado !== true) return 'lote_aberto';"
   },
   {
    "nome": "e19 (13/12) o texto \"false\" abre o estado novo",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "p.lote_fechado === false ? 'lote_aberto'",
-   "para": "(p.lote_fechado === false || p.lote_fechado === 'false') ? 'lote_aberto'"
-  },
-  {
-   "nome": "e20 (13/12) o coletado com o lote dito aberto vira lote aberto (a ordem)",
-   "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "  if (p.coletado === true || p.status === 'coletado') return 'expedido';\n  if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';",
-   "para": "  if (p.bipado === true) return p.lote_fechado === false ? 'lote_aberto' : 'expedido';\n  if (p.coletado === true || p.status === 'coletado') return 'expedido';"
+   "de": "if (p.bipado === true && p.lote_fechado === false) return 'lote_aberto';",
+   "para": "if (p.bipado === true && (p.lote_fechado === false || p.lote_fechado === 'false')) return 'lote_aberto';"
   },
   {
    "nome": "e21 (13/12) o lote aberto entra na guarda (não pergunta de novo)",
@@ -222,6 +217,48 @@
    "arquivo": "lib/checkout/expedicao-consulta.js",
    "de": "        else if (respondeu) guarda.delete(id);",
    "para": "        else if (e === 'lote_aberto' || e === 'desconhecido') guarda.delete(id);"
+  },
+  {
+   "nome": "E2 — o retido volta a ser 'não sei'",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "  if (p.conhecido === true && (p.retido === true || p.status === 'problema')) return 'retido';",
+   "para": ""
+  },
+  {
+   "nome": "E2 — o vínculo incerto decide",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "  if (novo && p.vinculo_incerto === true) return 'nao_sei';",
+   "para": ""
+  },
+  {
+   "nome": "E2 — o coletado passa por cima do lote aberto (A195)",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "  if (p.bipado === true && p.lote_fechado === false) return 'lote_aberto';   /* (13/12: só o `false` dito pelo Expedição abre o estado) */\n  if (p.coletado === true || p.status === 'coletado') return novo && p.lote_fechado !== true ? 'nao_sei' : 'expedido';",
+   "para": "  if (p.coletado === true || p.status === 'coletado') return novo && p.lote_fechado !== true ? 'nao_sei' : 'expedido';\n  if (p.bipado === true && p.lote_fechado === false) return 'lote_aberto';"
+  },
+  {
+   "nome": "E2 — coletado sem o lote do ciclo vira expedido",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "return novo && p.lote_fechado !== true ? 'nao_sei' : 'expedido';",
+   "para": "return 'expedido';"
+  },
+  {
+   "nome": "E2 — a vigia tira o retido do aviso",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "naExp[id] === 'lote_aberto' || naExp[id] === 'retido' || (naExp[id] !== 'expedido' && marcado);",
+   "para": "naExp[id] === 'lote_aberto' || (naExp[id] !== 'expedido' && marcado);"
+  },
+  {
+   "nome": "E2 — a vigia não reabre o bipado que ficou retido",
+   "arquivo": "lib/checkout/cancelados-bling-vigia.js",
+   "de": "naExp[id] === 'lote_aberto' || naExp[id] === 'retido'))) { resumo.ja_resolvidos++; continue; }",
+   "para": "naExp[id] === 'lote_aberto'))) { resumo.ja_resolvidos++; continue; }"
+  },
+  {
+   "nome": "E2 — a lista não marca o retido",
+   "arquivo": "lib/checkout/rota-cancelados-bling.js",
+   "de": "exp[String(x.pedido_id)] === 'retido' ? { retido_no_galpao: true } : {}",
+   "para": "{}"
   }
  ]
 }
