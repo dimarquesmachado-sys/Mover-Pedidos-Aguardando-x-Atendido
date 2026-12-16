@@ -405,6 +405,33 @@ async function reconciliarOrfas(funcionarioId, data){
   return n;
 }
 
+/* 15/12/2026 (Codex #1351): DECIDIR uma solicitação/aprovação AINDA PENDENTE, mesmo se a resposta do banco se perder. O PATCH
+   condicional (status=eq.pendente) grava a decisão com uma MARCA nossa (decidido_em, a hora exata deste pedido); se a resposta
+   se perde e a repetição volta vazia (já não está pendente), ou a chamada falha, relê: é a NOSSA marca → a decisão é nossa e
+   segue pro efeito; outra → foi decidida por outro (409). → a linha decidida | null */
+async function decidirPendente(tabela, id, status){
+  const marca=new Date().toISOString();
+  let linha=null, erro=null;
+  try{ const upd=await sbPatch(tabela,`id=eq.${enc(id)}&status=eq.pendente`,{status,decidido_em:marca}); linha=Array.isArray(upd)?upd[0]:upd; }
+  catch(e){ erro=e; }
+  if(linha) return linha;
+  const atual=(await sbGet(`${tabela}?id=eq.${enc(id)}&select=*`))[0];
+  if(atual && atual.status===status && Date.parse(atual.decidido_em)===Date.parse(marca)) return atual;
+  if(erro) throw erro;
+  return null;
+}
+/* 15/12/2026 (Codex #1351): uma troca de lançamento por funcionário+dia de cada vez — duas trocas juntas (dois painéis, cliques
+   rápidos) podiam cada uma apagar o tipo que a outra acabou de gravar, deixando o dia sem nada. Um processo só no Render. */
+const _filaLancDia = new Map();
+function emFilaDoDia(chave, fn){
+  const antes=_filaLancDia.get(chave)||Promise.resolve();
+  const agora=antes.catch(()=>{}).then(fn);
+  const fim=agora.catch(()=>{});
+  _filaLancDia.set(chave, fim);
+  fim.then(()=>{ if(_filaLancDia.get(chave)===fim) _filaLancDia.delete(chave); });
+  return agora;
+}
+
 // ── Rotas ─────────────────────────────────────────────────────────────
 function routes(readBody){
   const rotasTrocas = require('./ponto-trocas-rotas').criar({ trocas: trocasFolga, funcionarioDoToken, adminOk, readBody, json, dataSP });   /* 15/12/2026: a troca de folgas */
@@ -794,8 +821,7 @@ function routes(readBody){
         /* 15/12/2026 (Codex A184): a decisão só vale sobre a solicitação AINDA PENDENTE (o banco confere: status=eq.pendente) —
            duas decisões do mesmo pedido dão uma só; a segunda recebe "já decidida". E se o efeito (criar, remover ou corrigir a
            batida) falhar, a decisão é desfeita: o pedido volta pra lista, em vez de ficar "aprovado" sem o ponto. */
-        const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.pendente`,{status:b.status,decidido_em:new Date().toISOString()});
-        const s=Array.isArray(upd)?upd[0]:upd;
+        const s=await decidirPendente('solicitacoes_batida', id, b.status);   /* Codex #1351: a resposta perdida não perde a decisão */
         if(!s){ json(res,409,{erro:'Esta solicitação já foi decidida (ou não existe). Recarregue a lista.'}); return true; }
         try{
           if(s.acao==='remover'){
@@ -825,8 +851,7 @@ function routes(readBody){
         if(!['aprovado','rejeitado'].includes(b.status)){ json(res,400,{erro:'Status inválido.'}); return true; }
         /* 15/12/2026 (Codex A184): o mesmo da solicitação — só a aprovação PENDENTE é decidida (rejeitar e depois aprovar o
            mesmo almoço dava dois resultados); o efeito que falha devolve a decisão */
-        const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.pendente`,{status:b.status,decidido_em:new Date().toISOString()});
-        const ap=Array.isArray(upd)?upd[0]:upd;
+        const ap=await decidirPendente('aprovacoes', id, b.status);   /* Codex #1351 */
         if(!ap){ json(res,409,{erro:'Este almoço já foi decidido (ou não existe). Recarregue a lista.'}); return true; }
         // Rejeitado: o almoço passa a contar como o mínimo do dia (1h; na escala 5x2, o intervalo do dia) — empurra o retorno
         if(b.status==='rejeitado') try{
@@ -918,12 +943,14 @@ function routes(readBody){
         /* 15/12/2026 (Codex A186): valida ANTES de apagar, e o novo entra antes de o antigo sair — tipo inválido ou gravação que
            falha deixam o dia como estava. Só a remoção pedida (sem tipo) deixa o dia sem lançamento. */
         if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }
-        if(tipo){
-          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);
-          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);
-        } else {
-          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);
-        }
+        await emFilaDoDia(funcionario_id+'|'+data, async ()=>{   /* Codex #1351: uma troca por funcionário+dia de cada vez */
+          if(tipo){
+            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);
+            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);
+          } else {
+            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);
+          }
+        });
         json(res,200,{ok:true}); return true;
       }
 

@@ -199,6 +199,20 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     assert.ok(a2.s === 200 && db.aprovacoes[0].status === 'rejeitado' && ra.momento === momento(d, '13:00'), 'rejeitado: o retorno vai pro mínimo (1 h)');
     const a3 = await chamar('POST', '/ponto/admin/aprovacoes/601', { status: 'aprovado' }, true);
     assert.ok(a3.s === 409 && db.aprovacoes[0].status === 'rejeitado', 'A184: aprovar depois de rejeitar não vale');
+    /* Codex #1351: o banco grava a decisão e a resposta se perde (o PATCH repete e volta vazio) — a decisão é NOSSA e o efeito
+       acontece (na solicitação e no almoço) */
+    db.solicitacoes_batida.push({ id: 502, funcionario_id: 1, data: '2026-12-10', tipo: 'saida', momento: momento('2026-12-10', '17:00'), status: 'pendente', acao: 'adicionar' });
+    let um = true; falhar = (m, tab) => (m === 'PATCH' && tab === 'solicitacoes_batida' && um ? (um = false, 'rede') : null);
+    const rl = await chamar('POST', '/ponto/admin/solicitacoes/502', { status: 'aprovado' }, true); falhar = null;
+    assert.ok(rl.s === 200 && db.batidas.some((x) => x.data === '2026-12-10' && x.tipo === 'saida'), 'Codex #1351: resposta perdida na decisão — o ponto foi lançado: ' + JSON.stringify(rl));
+    const d2 = '2026-12-11'; bat(d2, 'saida_almoco', '12:00'); const ra2 = bat(d2, 'retorno_almoco', '12:10');
+    db.aprovacoes.push({ id: 602, funcionario_id: 1, data: d2, minutos_almoco: 10, status: 'pendente' });
+    let um2 = true; falhar = (m, tab) => (m === 'PATCH' && tab === 'aprovacoes' && um2 ? (um2 = false, 'rede') : null);
+    const al = await chamar('POST', '/ponto/admin/aprovacoes/602', { status: 'rejeitado' }, true); falhar = null;
+    assert.ok(al.s === 200 && ra2.momento === momento(d2, '13:00'), 'Codex #1351: resposta perdida no almoço — o retorno foi empurrado');
+    /* e a decisão de OUTRO (mesmo status, outra marca) segue sendo 409 */
+    db.solicitacoes_batida.push({ id: 503, funcionario_id: 1, data: '2026-12-12', tipo: 'saida', momento: momento('2026-12-12', '17:00'), status: 'aprovado', decidido_em: '2026-12-12T20:00:00.000Z', acao: 'adicionar' });
+    assert.strictEqual((await chamar('POST', '/ponto/admin/solicitacoes/503', { status: 'aprovado' }, true)).s, 409, 'decidida antes por outro: 409');
   }
 
   /* ═══ A185 — jornada parcial é pendência, não déficit ═══ */
@@ -245,6 +259,11 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     assert.ok(r3.s === 200 && db.lancamentos.length === 1 && db.lancamentos[0].tipo === 'atestado', 'a troca deu certo: só o novo');
     const r4 = await chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-08', tipo: '' }, true);
     assert.ok(r4.s === 200 && db.lancamentos.length === 0, 'só a remoção pedida deixa o dia sem lançamento');
+    /* Codex #1351: duas trocas JUNTAS do mesmo dia — uma de cada vez: o dia fica com um lançamento (o da última) */
+    const [c1, c2] = await Promise.all([
+      chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-09', tipo: 'folga' }, true),
+      chamar('POST', '/ponto/admin/lancamento-dia', { funcionario_id: 1, data: '2026-12-09', tipo: 'atestado' }, true)]);
+    assert.ok(c1.s === 200 && c2.s === 200 && db.lancamentos.filter((l) => l.data === '2026-12-09').map((l) => l.tipo).join() === 'atestado', 'Codex #1351: as duas trocas juntas deixaram o dia com: ' + JSON.stringify(db.lancamentos));
   }
 
   /* ═══ A187 — folga + feriado no mesmo dia: o feriado vale em qualquer ordem ═══ */
@@ -281,5 +300,18 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     assert.ok(r3.s === 200 && !db.correcoes_ponto.some((c) => c.tipo === 'entrada') && db.batidas[0].momento === momento(d, '08:00'), 'voltar ao original tira a marca');
   }
 
+  /* Codex #1351: as telas somam os totais sem o dia pendente (como o servidor) — o cabeçalho do tratamento (admin), o espelho
+     impresso (admin) e o do funcionário */
+  {
+    const adm = fs.readFileSync(path.join(__dirname, '..', 'public', 'ponto', 'admin.html'), 'utf8');
+    const ini = adm.indexOf('function buildHeader(){'), fim = adm.indexOf('\nfunction ', ini + 10);
+    const hhmm = (m) => String(m);
+    const head = new Function('diasCache', 'hhmm', adm.slice(ini, fim) + '\nreturn buildHeader();')(
+      [{ vazio: false, trabalhado: 480, esperado: 480, saldo_efetivo: 0 }, { vazio: false, pendente: true, trabalhado: 240, esperado: 480, saldo_efetivo: 0 }], hhmm);
+    assert.ok(/<span>Trabalhado<\/span><b>480<\/b>/.test(head) && /<span>Previsto<\/span><b>480<\/b>/.test(head), 'Codex #1351: o cabeçalho do tratamento somou o dia pendente: ' + head.slice(0, 300));
+    assert.ok(/dd\.filter\(d=>!d\.vazio && !d\.pendente\)\.forEach/.test(adm), 'o espelho impresso do admin soma o pendente');
+    const func = fs.readFileSync(path.join(__dirname, '..', 'public', 'ponto', 'index.html'), 'utf8');
+    assert.ok(/const reais=j\.detalhe\.filter\(d=>!d\.vazio && !d\.pendente\);/.test(func), 'o espelho do funcionário soma o pendente');
+  }
   console.log('ok — o ponto (P1, Codex A181–A188): toque repetido devolve a batida de antes e tela velha é recusada; o servidor não repete POST gravado (leitura e upsert repetem); sinalizar cria o pedido antes de esconder e as escondidas órfãs voltam; decisão só com o efeito e uma vez; jornada parcial é pendência (nas duas apurações); trocar o abono não apaga antes; feriado + folga dá o mesmo em toda leitura; a edição do dia guarda o original antes de mexer');
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });

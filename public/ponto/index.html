@@ -735,7 +735,7 @@ async function carregarHistorico(){
 let ultimoHist=null;
 function imprimirMeuMes(){
   if(!ultimoHist || !ultimoHist.detalhe){ alert('Abra o mês primeiro.'); return; }
-  const j=ultimoHist; const reais=j.detalhe.filter(d=>!d.vazio);
+  const j=ultimoHist; const reais=j.detalhe.filter(d=>!d.vazio && !d.pendente);   /* Codex #1351: o dia pendente (batida faltando) fica fora dos totais, como no servidor */
   let tT=0,tP=0,tE=0,tD=0; reais.forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s; });
   const brd=s=>s.split('-').reverse().join('/');
   const linhas=j.detalhe.map(d=>{ const h=d.horarios||{}; const ef=d.saldo_efetivo||0;

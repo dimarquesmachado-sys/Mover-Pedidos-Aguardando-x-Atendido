@@ -62,20 +62,14 @@
   {
    "nome": "p10 — a decisão sem conferir o pendente (A184)",
    "arquivo": "ponto/index.js",
-   "de": "const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.pendente`,",
-   "para": "const upd=await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}`,"
+   "de": "  try{ const upd=await sbPatch(tabela,`id=eq.${enc(id)}&status=eq.pendente`,{status,decidido_em:marca});",
+   "para": "  try{ const upd=await sbPatch(tabela,`id=eq.${enc(id)}`,{status,decidido_em:marca});"
   },
   {
    "nome": "p11 — o efeito que falha não devolve a solicitação (A184)",
    "arquivo": "ponto/index.js",
    "de": "          try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }",
    "para": "          try{ }"
-  },
-  {
-   "nome": "p12 — o almoço decidido duas vezes (A184)",
-   "arquivo": "ponto/index.js",
-   "de": "const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.pendente`,",
-   "para": "const upd=await sbPatch('aprovacoes',`id=eq.${enc(id)}`,"
   },
   {
    "nome": "p13 — o almoço não volta quando o efeito falha",
@@ -122,14 +116,14 @@
   {
    "nome": "p20 — o abono é apagado antes de validar (A186)",
    "arquivo": "ponto/index.js",
-   "de": "        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        if(tipo){",
-   "para": "        if(tipo){ await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`); }\n        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        if(tipo){"
+   "de": "        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        await emFilaDoDia(",
+   "para": "        if(tipo){ await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`); }\n        if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }\n        await emFilaDoDia("
   },
   {
    "nome": "p21 — a troca apaga tudo antes de inserir",
    "arquivo": "ponto/index.js",
-   "de": "          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);",
-   "para": "          await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);\n          await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);"
+   "de": "            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);\n            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);",
+   "para": "            await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}`);\n            await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);"
   },
   {
    "nome": "p22 — vale o último lançamento lido (A187)",
@@ -154,6 +148,30 @@
    "arquivo": "ponto/index.js",
    "de": "          if(val === original && temCorr){ await sbDelete(",
    "para": "          if(false){ await sbDelete("
+  },
+  {
+   "nome": "p26 — a resposta perdida perde a decisão (Codex #1351)",
+   "arquivo": "ponto/index.js",
+   "de": "  if(atual && atual.status===status && Date.parse(atual.decidido_em)===Date.parse(marca)) return atual;",
+   "para": ""
+  },
+  {
+   "nome": "p27 — a decisão de outro vira nossa",
+   "arquivo": "ponto/index.js",
+   "de": "  if(atual && atual.status===status && Date.parse(atual.decidido_em)===Date.parse(marca)) return atual;",
+   "para": "  if(atual && atual.status===status) return atual;"
+  },
+  {
+   "nome": "p28 — as trocas do dia correm juntas (Codex #1351)",
+   "arquivo": "ponto/index.js",
+   "de": "  const agora=antes.catch(()=>{}).then(fn);",
+   "para": "  const agora=Promise.resolve().then(fn);"
+  },
+  {
+   "nome": "p29 — o cabeçalho do admin soma o pendente",
+   "arquivo": "public/ponto/admin.html",
+   "de": "  const reais=diasCache.filter(d=>!d.novo && !d.vazio && !d.pendente);",
+   "para": "  const reais=diasCache.filter(d=>!d.novo && !d.vazio);"
   }
  ]
 }

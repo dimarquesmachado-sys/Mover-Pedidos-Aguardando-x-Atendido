@@ -564,7 +564,7 @@ async function carregarBatidas(){
 }
 const ABONOS=[['','Normal'],['ferias','Férias'],['folga','Folga'],['atestado','Atestado'],['feriado','Feriado'],['completar','Completar (escala)']];
 function buildHeader(){
-  const reais=diasCache.filter(d=>!d.novo && !d.vazio);
+  const reais=diasCache.filter(d=>!d.novo && !d.vazio && !d.pendente);   /* Codex #1351: o dia pendente (batida faltando) fica fora dos totais, como no servidor */
   let tT=0,tP=0,tExtra=0,tDeb=0,tFer=0,tSab=0,tAb=0,tFT=0,nFal=0;
   reais.forEach(d=>{
     if(d.feriado_trab && !d.prog){ tFer+=d.feriado_trabalhado||0; return; } // fora da extra/previsto (na 5x2 vem separado em folga/feriado trabalhado)
@@ -838,7 +838,7 @@ function imprimirBatidas(){
   const f=listaFunc.find(x=>String(x.id)===String($('batFunc').value))||{};
   const dd=diasCache.filter(d=>!d.novo);
   let tT=0,tP=0,tE=0,tD=0,tAb=0,tFT=0,nFal=0;
-  dd.filter(d=>!d.vazio).forEach(d=>{ tT+=d.trabalhado||0; tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
+  dd.filter(d=>!d.vazio && !d.pendente).forEach(d=>{ tT+=d.trabalhado||0;   /* Codex #1351: pendente fora dos totais */ tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
     tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
