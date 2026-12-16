@@ -266,9 +266,17 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Por quê.** É a decisão que mais pesa: tudo que entra passa por ela. Acerta a entrada e o galpão melhora sozinho, sem mover
   nada.
 - **Como.** Em três etapas, nesta ordem:
-  1. **DIVIDIR a quantidade** (6f): primeiro o que falta pra casa chegar ao máximo vai PRA CASA, abrindo as caixas que forem
-     precisas (as peças ficam soltas, como na reposição). O resto é RESERVA, em caixas fechadas. O produto C (sem casa) é todo
-     "onde cabe melhor";
+  1. **DIVIDIR a quantidade** (6f), sempre em CAIXAS INTEIRAS, a mesma conta da reposição (8b1):
+     - **pra CASA** vão as caixas que levam a casa até o ALVO, cada uma ABERTA INTEIRA lá (todas as peças dela ficam soltas
+       na casa). Abre a caixa que ainda cabe INTEIRA na CAPACIDADE, mesmo que passe do alvo (o alvo é meta; a capacidade é
+       trava). A caixa que não cabe inteira não abre: vai fechada pra reserva. Nunca uma caixa aberta pela metade (o caso do
+       Codex: 80 soltas na casa, alvo 100, capacidade 300, chega 1 caixa de 100 → a caixa abre inteira e a casa fica com 180,
+       dentro da capacidade; com capacidade 150, a caixa não abre e vai fechada pra reserva);
+     - **pra RESERVA** vão as caixas fechadas que sobraram;
+     - **as peças que a nota traz fora de caixa** (a quantidade que não fecha em caixas inteiras, ou o produto sem caixa
+       master) são SOLTAS: vão pra casa até a capacidade; o que não couber vai pra uma posição 🟢/🟡 de peça solta do produto
+       (a de 6g, com a mesma zona), nunca pra reserva aérea;
+     - o produto C (sem casa) é todo "onde cabe melhor", com as mesmas caixas inteiras;
   2. **as TRAVAS de cada parte** (a posição sai da lista daquela parte):
      - pra TODAS: não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o produto acima de X kg por caixa,
        D3, não vai pra nível aéreo); área de defeito; posição de palete já com OUTRO produto (no porta-palete, um produto por
@@ -286,7 +294,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
         espaço conta contra);
      4. **o peso desce**: entre duas boas, a mais pesada na mais baixa;
      5. **o caminho**: entre duas iguais, a mais perto da doca (guardar anda menos) e na rua que o estoquista já vai passar.
-- **Aceite (Codex).** A trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); a peça da
+- **Aceite (Codex).** A divisão casa/reserva é em caixas inteiras: a caixa que vai pra casa abre inteira e só se cabe inteira
+  na capacidade, e a que não cabe vai fechada pra reserva (o caso 80 + 100 com capacidade 300 e com 150); a peça solta da nota
+  nunca vai pra reserva aérea; a trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); a peça da
   casa e o A/B sem casa NUNCA são sugeridos em nível aéreo, nem quando há posição aérea do mesmo produto pela metade; a reserva
   em caixa fechada vai pro alto, e é a única coisa que vai; bipar o aéreo pra peça da casa pede confirmação com o porquê (e o
   motivo fica no 🕘 Histórico); sem medida nenhuma, a sugestão diz isso e não finge certeza; a sugestão é de leitura (não reserva
