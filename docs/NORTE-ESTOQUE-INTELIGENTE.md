@@ -79,7 +79,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | Quanto tem de cada produto em cada posição, quem contou e quando | ✅ | `lib/galpao-estoque` |
 | Caixa master: Sim/Não por posição, peças por caixa, a MEDIDA da caixa, o código (LPN) | ✅ (a medida conforme a equipe conta) | `lib/galpao-estoque`, `lib/galpao-lpn` |
 | Medidas das posições: vão, coluna, altura de cada longarina, folga até o teto, profundidade da estante; a altura livre e a CARGA de cada nível | 🔄 a rua A medida; o resto a equipe mede pela 📏 | `lib/galpao-medidas` |
-| Como montar o palete (caixas por camada, em pé e deitada) | 🔄 6a, no PR #1342 (aberto) | `lib/galpao-palete` |
+| Como montar o palete (caixas por camada, em pé e deitada) | ✅ 6a (#1342) | `lib/galpao-palete` |
 | Peso de cada produto (bruto/líquido, do Bling) e peso de cada posição, nível e prédio | ✅ | `lib/galpao-pesos` |
 | Limites de peso (posição, nível, módulo, bandeja) | ⬜ o dono fecha os números (NORTE-WMS, "Peso") | — |
 | Saídas da separação (vezes e peças por produto e posição, por dia), curva ABC, "fundo da rua" | ✅ desde 05/12 | `lib/galpao-saidas` |
@@ -96,7 +96,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | # | Passo | Estado |
 |---|---|---|
-| 6a | Como montar o palete (caixas por camada) | 🔄 #1342 (aberto; o 6b começa depois do merge) |
+| 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ⬜ |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado | ⬜ |
 | 6d | O giro e a classe de cada produto | ⬜ |
@@ -120,7 +120,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 
 ---
 
-### 6a 🔄 — Como montar o palete (caixas por camada) — PR #1342, aberto
+### 6a ✅ — Como montar o palete (caixas por camada) — PR #1342
 
 - **O quê.** No 🚚 A guardar, cada produto com a caixa master medida mostra: quantas caixas a nota traz, quantas vão em cada
   camada (em pé; e deitada, quando cabe mais) e o desenho da camada vista de cima.
@@ -128,8 +128,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   andar com 5 caixas". Palete mal montado desperdiça a posição inteira, e é a base do "quanto cabe" (6b).
 - **Como.** O palete montado é o PBR com as caixas: 103 cm de largura (o vão de 229 com 7,5 cm de folga de cada lado) por 125 de
   fundo (5 cm passando atrás). A camada mistura os dois sentidos da caixa em dois blocos, o padrão que os montadores usam.
-  `lib/galpao-palete` (`camada`, `montar`, `noNivel`) — está no #1342; até ele ser mergeado, não está na `main`, e o 6b
-  espera por ele.
+  `lib/galpao-palete` (`camada`, `montar`, `noNivel`), na `main` desde o #1342.
 
 ### 6b — Quanto cabe em cada posição, por produto
 
@@ -278,6 +277,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
      - **as peças que a nota traz fora de caixa** (a quantidade que não fecha em caixas inteiras, ou o produto sem caixa
        master) são SOLTAS: vão pra casa até a capacidade; o que não couber vai pra uma posição 🟢/🟡 de peça solta do produto
        (a de 6g, com a mesma zona), nunca pra reserva aérea;
+     - **a casa de caixas fechadas (D11)** recebe as caixas FECHADAS, com o código (LPN), sem abrir, como na reposição (8b1).
+       Abrir ali produziria peça solta numa posição de caixas com código, que o `levar` não junta. As peças soltas da nota
+       desse produto vão pra uma posição de solta 🟢/🟡 dele, nunca pra casa D11;
      - o produto C (sem casa) é todo "onde cabe melhor", com as mesmas caixas inteiras;
   2. **as TRAVAS de cada parte** (a posição sai da lista daquela parte):
      - pra TODAS: não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o produto acima de X kg por caixa,
@@ -296,7 +298,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
         espaço conta contra);
      4. **o peso desce**: entre duas boas, a mais pesada na mais baixa;
      5. **o caminho**: entre duas iguais, a mais perto da doca (guardar anda menos) e na rua que o estoquista já vai passar.
-- **Aceite (Codex).** A divisão casa/reserva é em caixas inteiras: a caixa que vai pra casa abre inteira e só se cabe inteira
+- **Aceite (Codex).** Na casa D11 a caixa entra fechada, com o LPN, e a peça solta não entra nela; a divisão casa/reserva é em
+  caixas inteiras: a caixa que vai pra casa (de peças soltas) abre inteira e só se cabe inteira
   na capacidade, e a que não cabe vai fechada pra reserva (o caso 80 + 100 com capacidade 300 e com 150); a peça solta da nota
   nunca vai pra reserva aérea; a trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); a peça da
   casa e o A/B sem casa NUNCA são sugeridos em nível aéreo, nem quando há posição aérea do mesmo produto pela metade; a reserva
