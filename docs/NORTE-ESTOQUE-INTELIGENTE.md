@@ -165,8 +165,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
      posições com a MESMA geometria útil: o mesmo tipo (estante ou porta-palete), a mesma largura de cada lugar (o vão ÷ os
      apartamentos do nível, ou a chapa inteira), o mesmo fundo (a profundidade da estante; o palete), a mesma altura livre ou
      carga, com até 1 cm de diferença. Nunca passa de uma posição pra outra MENOR ou de outro formato. Quando a observada passa
-     da calculada (6b), vale a observada e a tela diz "já couberam 10 aqui". Ela NUNCA passa por cima do peso (6h): o peso é
-     trava;
+     da calculada (6b), vale a observada e a tela diz "já couberam 10 aqui". A observada só SOBE a conta da medida: nunca passa
+     de uma TRAVA. Nem do peso (6h), nem do empilhamento da caixa (D4), nem de outra que vier. Quando um limite desses passa a
+     existir ou muda, a observada é cortada por ele na hora (5 camadas observadas com o limite de 2 viram 2);
   2. **o espaço mal usado:** a posição com pouco do que cabe ("1 caixa onde cabem 20" = 5%) e o produto espalhado (o 🧩 do 10d)
      viram a lista de 8b2;
   3. **o que não fecha:** contado MAIS do que cabe pela conta e nunca observado assim antes → a medida da posição ou da caixa
@@ -181,7 +182,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
   a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
   de geometria útil igual (o tipo, a largura de cada lugar, o fundo e a altura); duas posições de mesma altura e vão, mas com
-  apartamentos ou profundidade diferentes, NÃO dividem a observada; a observada nunca libera passar do peso; a posição de defeito
+  apartamentos ou profundidade diferentes, NÃO dividem a observada; a observada nunca libera passar do peso nem do
+  empilhamento (D4), e o limite novo corta a observada antiga; a posição de defeito
   fica fora; a posição com dois produtos divide o volume (a soma, não um só); "não fecha" não vira tarefa duas vezes.
 
 ### 6d — O giro e a classe de cada produto
@@ -306,8 +308,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
-  - **Quando nasce.** A casa caiu do mínimo (🟢/🟡). Ou a DEMANDA DE AGORA (as peças da lista de separação aberta e dos
-    pedidos na fila do checkout, provadas pela lista) passa do que a casa tem: aí é 🔴, porque a separação vai faltar.
+  - **Quando nasce.** A casa caiu do mínimo (🟢/🟡). Ou a DEMANDA DE AGORA passa do que a casa tem: aí é 🔴, porque a
+    separação vai faltar. A **demanda de agora** são as peças do produto AINDA NÃO SEPARADAS dos pedidos da fila do checkout,
+    contadas UMA vez. O pedido que está numa lista aberta também está na fila (NORTE-WMS, "A reserva"), então não soma duas
+    vezes. O que já foi separado e espera o checkout não conta: já saiu da posição (a conta do `separadoDaFila` de
+    `lib/galpao-separacao`). Exemplo: 1 pedido de 90 peças, numa lista aberta e na fila, com 100 na casa, é demanda de 90, não
+    de 180, e não é 🔴.
   - **Quanto.** Caixas inteiras, contadas pelas peças de CADA caixa (princípio 8), até o NÍVEL DE REPOSIÇÃO:
     - na 🟢/🟡: o ALVO;
     - na 🔴: o MAIOR entre o alvo e "a demanda de agora + o mínimo". Assim a casa cobre a onda e ainda fica com o mínimo pro
@@ -349,7 +355,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   direto do alto. As duas coisas que o dono quer acabar.
 - **Aceite (Codex).** A reposição numa casa que ainda tem peças soltas funciona (é o caso normal, não a exceção): a caixa abre
   e as peças somam às soltas; nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o
-  estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista, e repõe até cobrir a demanda de
+  estoque (não manda descer o que já desceu); a demanda de agora conta cada pedido uma vez (lista aberta e fila são o mesmo
+  pedido) e não conta o já separado; a 🔴 só nasce com a falta provada pela lista, e repõe até cobrir a demanda de
   agora mais o mínimo (não só até o alvo); a falta que as caixas inteiras que cabem não cobrem (por capacidade, por folga ou
   pela reserva) sai da reserva em caixa fechada, dita; a falta menor que uma caixa vai em etapas pela regra 3b (a casa
   esvaziada pela onda recebe a sobra da caixa aberta), sem pegar a mais e sem caixa aberta pela metade (os casos 80/150/90 e
