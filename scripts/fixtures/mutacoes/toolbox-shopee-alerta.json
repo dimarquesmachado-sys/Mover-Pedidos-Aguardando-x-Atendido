@@ -1,0 +1,39 @@
+{
+  "origem": "Codex A240/A246 (16/12/2026) — o bloco da Shopee Full na Toolbox mostra a falha da última busca",
+  "_nota": "estadoFbsShopee (tb-importacao.js) e o uso no ct-nf.js",
+  "testes": [
+    "scripts/teste-ct-nf-contagem.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "sem nota nova, o alerta some",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "  if (alerta) return { modo: 'alerta', texto: alerta, cor, mostrarSempre: true };",
+      "para": "  if (false) return { modo: 'alerta', texto: alerta, cor, mostrarSempre: true };"
+    },
+    {
+      "nome": "o alerta não abre sozinho",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "return { modo: 'alerta', texto: alerta, cor, mostrarSempre: true };",
+      "para": "return { modo: 'alerta', texto: alerta, cor, mostrarSempre: false };"
+    },
+    {
+      "nome": "com nota nova, o alerta não vai junto",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "texto: alerta ? alerta + '\\n' + t : t,",
+      "para": "texto: t,"
+    },
+    {
+      "nome": "falha vira amarelo",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "const cor = alerta && /🚨/.test(alerta) ? '#f28b82' : '#fdd663';",
+      "para": "const cor = '#fdd663';"
+    },
+    {
+      "nome": "ct-nf ignora o mostrarSempre",
+      "arquivo": "toolbox-extensao/ct-nf.js",
+      "de": "if (forcado || vis.mostrarSempre) abrir();",
+      "para": "if (forcado) abrir();"
+    }
+  ]
+}
