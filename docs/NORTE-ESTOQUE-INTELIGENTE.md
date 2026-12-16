@@ -58,6 +58,16 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
    (o registro dela, `resumo({ caixas: true })`); a posição perde o `por_caixa` e a `medida` próprios ao ser etiquetada. Toda
    conta daqui usa a caixa de verdade (quantas caixas, as peças e a medida de cada uma), nunca "as peças ÷ a última caixa
    conhecida do produto". A divisão só vale pra posição SEM código e com uma caixa só (a `medida` e o `por_caixa` dela).
+9. **O papel da posição vem antes de qualquer nota.** Toda proposta de movimento (guardar 6g, repor 8b1, juntar 8b2, trocar
+   8b3) primeiro aplica os papéis e as zonas, e só depois ordena o que sobrou:
+   - a **CASA** ativa de um produto (6f) só RECEBE peça do produto dela, mesmo vazia: a casa de um produto não é destino de outro.
+     Nenhuma proposta a esvazia pra reserva ou pra outra posição. Só a separação tira dela; só a troca de casa (8b3) muda o
+     papel;
+   - a **RESERVA** guarda caixa fechada. Peça solta de produto A/B não vai pra ela nem pra nível aéreo;
+   - só depois vem a nota (completar o mesmo produto, o menor lugar, o peso, o caminho).
+
+   "O destino é o que já tem mais" nunca passa por cima disso. O caso do Codex: a casa com poucas peças soltas e a reserva
+   aérea com mais estoque não fazem a juntada esvaziar a casa no alto.
 
 ---
 
@@ -262,8 +272,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   2. **as TRAVAS de cada parte** (a posição sai da lista daquela parte):
      - pra TODAS: não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o produto acima de X kg por caixa,
        D3, não vai pra nível aéreo); área de defeito; posição de palete já com OUTRO produto (no porta-palete, um produto por
-       posição; a estante pode dividir a bandeja, D6); posição que mistura caixa com código e peça solta do mesmo produto (a
-       regra do `levar`);
+       posição; a estante pode dividir a bandeja, D6); a casa de OUTRO produto, mesmo vazia (princípio 9); posição que mistura
+       caixa com código e peça solta do mesmo produto (a regra do `levar`);
      - **pra parte da CASA e pro A/B sem casa: a ZONA** — só 🟢/🟡. Isso vem ANTES de qualquer nota: um A com uma posição
        aérea pela metade NÃO tem essa posição oferecida pra peça que é da casa (o Codex: senão o "completar o mesmo produto"
        mandava pro alto o que a separação vai buscar);
@@ -286,11 +296,18 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
-  - **Quando nasce.** A casa caiu do mínimo. Ou a lista de separação de AGORA (e os pedidos na fila do checkout) vai pedir mais
-    do que a casa tem: aí é 🔴, porque a separação vai faltar.
-  - **Quanto.** Caixas inteiras, contadas pelas peças de CADA caixa (princípio 8): as que levam a casa até o ALVO. Se o alvo já
-    passou mas a casa está abaixo do mínimo, desce UMA caixa, a que couber (o alvo é meta, a capacidade física é trava). Nunca
-    uma caixa aberta no pulmão, nunca passando da capacidade.
+  - **Quando nasce.** A casa caiu do mínimo (🟢/🟡). Ou a DEMANDA DE AGORA (as peças da lista de separação aberta e dos
+    pedidos na fila do checkout, provadas pela lista) passa do que a casa tem: aí é 🔴, porque a separação vai faltar.
+  - **Quanto.** Caixas inteiras, contadas pelas peças de CADA caixa (princípio 8), até o NÍVEL DE REPOSIÇÃO:
+    - na 🟢/🟡: o ALVO;
+    - na 🔴: o MAIOR entre o alvo e "a demanda de agora + o mínimo". Assim a casa cobre a onda e ainda fica com o mínimo pro
+      que vier depois (o exemplo do Codex: 80 na casa, alvo 100, mínimo 20, capacidade 300, demanda de agora 150 → repõe até
+      170, não até 100);
+    - sempre sem passar da CAPACIDADE física (trava). Abaixo do mínimo com o nível já passado, desce UMA caixa, a que couber.
+
+    Quando a demanda de agora NÃO CABE na casa (passa da capacidade), a reposição enche a casa até a capacidade e o resto da
+    onda sai DIRETO da reserva em caixa fechada inteira (a regra 3b da separação: caixas fechadas inteiras, nunca uma aberta
+    pela metade). A tela diz "a casa não comporta a onda: N caixas saem da reserva". Nunca uma caixa aberta no pulmão.
   - **De onde.** A posição da reserva com MENOS caixas do produto primeiro (esvazia e libera a posição) e, empatando, a mais
     antiga (o que entrou primeiro sai primeiro).
   - **Em lote.** As reposições da mesma rua viram uma volta só de empilhadeira, com a ordem das descidas. As 🟢/🟡 esperam a
@@ -307,7 +324,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   direto do alto. As duas coisas que o dono quer acabar.
 - **Aceite (Codex).** A reposição numa casa que ainda tem peças soltas funciona (é o caso normal, não a exceção): a caixa abre
   e as peças somam às soltas; nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o
-  estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista; a caixa bipada que não é do produto
+  estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista, e repõe até cobrir a demanda de
+  agora mais o mínimo (não só até o alvo); a demanda que não cabe na casa sai da reserva em caixa fechada, dita; a caixa bipada
+  que não é do produto
   é recusada; a casa nunca passa da capacidade física; com peça solta na casa abaixo do mínimo, sempre há uma caixa que cabe
   (6f); as peças repostas são as da caixa bipada (o registro dela), não a média do produto.
 
@@ -315,13 +334,21 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 
 - **O quê.** A tarefa "🧩 Juntar X: levar as 2 caixas da C-07-02-01 pra C-07-02-02 (fica 1 posição livre)". Nasce do retrato
   (6c): o produto em 3+ posições, ou a posição com menos de ~20% do que cabe (D7).
-- **Regra de ganho.** Só propõe se libera posição INTEIRA ou tira o produto do alto, e se cabe no destino. O destino é o que já
-  tem mais (menos coisa a mexer). Movimento que só arruma não vale.
+- **Os papéis primeiro** (princípio 9). A ORIGEM nunca é a casa ativa do produto: a casa não se esvazia pra juntar. O DESTINO
+  sai dos papéis:
+  - **peça solta fora da casa** vai PRA CASA, se cabe (até a capacidade); senão fica, e a casa pequena é dita (6f);
+  - **caixa fechada** vai pra outra posição de RESERVA do mesmo produto (a mesma caixa, princípio 8);
+  - **peça solta de A/B** nunca vai pro aéreo.
+- **Regra de ganho.** Só propõe se libera posição INTEIRA, tira peça solta do alto, ou leva a peça solta pra casa; e só se cabe
+  no destino. Entre os destinos que os papéis deixam, o que já tem mais (menos coisa a mexer). Movimento que só arruma não
+  vale.
 - **Em lote.** Se a empilhadeira já vai à rua por uma reposição (8b1), as juntadas da rua vão juntas.
 - **Por quê.** "Perder espaço deixando uma caixa só onde cabem 20" acontece depois da separação ir tirando. O 6g evita na
   entrada; o 8b2 conserta o que a saída deixa.
-- **Aceite (Codex).** Nunca junta produtos diferentes no mesmo palete; nunca junta caixas de medidas diferentes do mesmo produto
-  sem conferir que cabem; o ganho de cada proposta é mostrado (quantas posições ficam livres).
+- **Aceite (Codex).** Nunca esvazia a casa ativa (nem pra reserva, nem pro alto), mesmo quando a reserva tem mais; nunca junta
+  produtos diferentes no mesmo palete; nunca junta caixas de medidas diferentes do mesmo produto sem conferir que cabem; nunca
+  junta caixa com código e peça solta na mesma posição (o `levar`); o ganho de cada proposta é mostrado (quantas posições
+  ficam livres).
 
 ### 8b3 — Troca de lugar (o que sobe, o que desce)
 
@@ -331,8 +358,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Re-slot de graça primeiro.** Quando uma casa ESVAZIA (a separação levou tudo), a casa nova do produto já pode ser a certa e o
   próximo guardado vai pra ela (6f e 6g). A troca com as duas posições cheias fica só pro que não se resolve sozinho.
 - **Por quê.** Produto muda de giro (moda, estação, anúncio novo). Sem isso, o galpão bem montado hoje fica errado em três meses.
+- **Os papéis.** A troca é o ÚNICO passo que muda a casa de um produto (princípio 9): a casa nova é gravada no mesmo movimento,
+  e a reserva de cada um segue a casa dele (perto dela, 6g).
 - **Aceite (Codex).** O ganho estimado é dito em visitas (e subidas de empilhadeira) por semana; a troca não passa do peso nem
-  da medida dos dois lados; a lista é de madrugada, nunca no horário do galpão.
+  da medida dos dois lados; a casa só muda pela troca, com o papel gravado junto; peça solta de A/B não vai pro aéreo; a lista é
+  de madrugada, nunca no horário do galpão.
 
 ### 8b4 — Contagem cíclica
 
