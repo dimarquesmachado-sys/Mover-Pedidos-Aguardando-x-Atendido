@@ -169,6 +169,13 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     assert.strictEqual(T({ caixas: 558, camadas: 31, por_camada: 18, limitado_por: null, caixa: { l: 28, a: 3, p: 23 }, fonte: 'unidade', tem: 5, deitada: { caixas: 592, camadas: 4, por_camada: 148 } }),
       '<span class="tag-cap" title="31 camadas de 18, em pé; deitada: 4 camadas de 148 · a caixa do produto 28 × 3 × 23 cm (medida do Bling)">🧱 cabem 558 un. (deitada 592) · tem 5</span>', 'a peça com a deitada: também em un.');
     for (const nada of [null, undefined, { caixas: null, motivo: 'chapa' }, { caixas: null, motivo: 'caixas_diferentes' }]) assert.strictEqual(T(nada), '', JSON.stringify(nada));
+    /* (16/12, passo 6c3) o que JÁ COUBE passou da conta: "já couberam N"; cortado por uma trava, "cabem N" e o porquê */
+    assert.strictEqual(T({ caixas: 40, camadas: 3, por_camada: 10, limitado_por: null, caixa: CX, fonte: 'posicao', tem: 27, calculada: 30, ja_coube: { caixas: 40, endereco: 'A-02-06-02', contado_em: '2026-12-15T13:00:00Z' } }),
+      '<span class="tag-cap" title="a equipe já guardou 40 num lugar de mesma medida (A-02-06-02, contada 15/12); a conta das medidas dá 30 · a caixa 40 × 30 × 30 cm">🧱 já couberam 40 caixas · tem 27</span>');
+    assert.strictEqual(T({ caixas: 35, camadas: 3, por_camada: 10, limitado_por: 'peso', caixa: CX, fonte: 'caixas', tem: null, calculada: 30, ja_coube: { caixas: 40, endereco: null, contado_em: null } }),
+      '<span class="tag-cap" title="a equipe já guardou 40 num lugar de mesma medida; a conta das medidas dá 30 · a caixa 40 × 30 × 30 cm · limitado pelo peso">🧱 cabem 35 caixas</span>', 'cortado pelo peso');
+    assert.strictEqual(T({ caixas: 33, por_camada: 10, limitado_por: 'empilhamento', fonte: 'posicao', tem: 1, calculada: 30, ja_coube: { caixas: 40, endereco: 'A-02-06-02', contado_em: 'lixo' } }),
+      '<span class="tag-cap" title="a equipe já guardou 40 num lugar de mesma medida (A-02-06-02); a conta das medidas dá 30 · limitado pelo empilhamento">🧱 cabem 33 caixas · tem 1</span>', 'a data que não lê: sem a data');
     assert.ok(html.includes("capTag(x.capacidade) + '</div>'"), 'o selo vai na linha do "contado dia", depois da 📏');
     assert.ok(html.includes('@media (max-width:360px){.tag-cap{white-space:normal}}'), 'no celular estreito (320 px) o selo quebra dentro dele, sem vazar a tela (visto no print)');
   }
