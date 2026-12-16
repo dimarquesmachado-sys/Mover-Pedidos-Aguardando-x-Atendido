@@ -104,8 +104,8 @@
   {
    "nome": "k3 o kit do checkout com componente sem SKU",
    "arquivo": "lib/galpao-kits.js",
-   "de": "for (const id of Object.keys(kits)) if (compsValidos(kits[id])) r[String(id)]",
-   "para": "for (const id of Object.keys(kits)) if (Array.isArray(kits[id]) && kits[id].length) r[String(id)]"
+   "de": "      if (!compsValidos(kits[id])) continue;\n",
+   "para": "      if (!(Array.isArray(kits[id]) && kits[id].length)) continue;\n"
   },
   {
    "nome": "k4 o vencido sem reler",
@@ -128,7 +128,7 @@
   {
    "nome": "k7 sem o código como veio",
    "arquivo": "lib/galpao-kits.js",
-   "de": "const rp = await resolverProdutoPorSku(comoVeio.get(it.k) || it.k, chamar);",
+   "de": "const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);",
    "para": "const rp = await resolverProdutoPorSku(it.k, chamar);"
   },
   {
@@ -218,7 +218,7 @@
   {
    "nome": "k22 regravando o igual",
    "arquivo": "lib/galpao-kits.js",
-   "de": "if (!objeto(e) || semEm(e) !== semEm(novo))",
+   "de": "if (relido || !objeto(e) || semEm(e) !== semEm(novo))",
    "para": "if (true)"
   },
   {
@@ -290,14 +290,14 @@
   {
    "nome": "k34 a tabela só como veio",
    "arquivo": "lib/galpao-kits.js",
-   "de": "idDaTabela(comoVeio.get(k) || k) || idDaTabela(k)",
-   "para": "idDaTabela(comoVeio.get(k) || k)"
+   "de": "idDaTabela(comoEscrito.get(k) || k) || idDaTabela(k)",
+   "para": "idDaTabela(comoEscrito.get(k) || k)"
   },
   {
    "nome": "k35 o não achado sem passar adiante",
    "arquivo": "lib/galpao-kits.js",
-   "de": "por(it.k, { nao_achado: true, fonte: 'bling' }); r.nao_achados++; r.lidos++;\n          continue;",
-   "para": "por(it.k, { nao_achado: true, fonte: 'bling' }); r.nao_achados++; r.lidos++;"
+   "de": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;\n          continue;",
+   "para": "por(it.k, { nao_achado: true, fonte: 'bling' }, true); r.nao_achados++; r.lidos++;"
   },
   {
    "nome": "k36 o componente de dentro sem descer",
@@ -350,8 +350,8 @@
   {
    "nome": "k47 o teto depois da busca sem parar",
    "arquivo": "lib/galpao-kits.js",
-   "de": "        const rp = await resolverProdutoPorSku(comoVeio.get(it.k) || it.k, chamar);\n        if (noTeto) break;",
-   "para": "        const rp = await resolverProdutoPorSku(comoVeio.get(it.k) || it.k, chamar);"
+   "de": "        const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);\n        if (noTeto) break;",
+   "para": "        const rp = await resolverProdutoPorSku(comoEscrito.get(it.k) || it.k, chamar);"
   },
   {
    "nome": "k48 o teto no detalhe sem parar",
@@ -382,6 +382,30 @@
    "arquivo": "lib/galpao-kits.js",
    "de": "if (nivel >= MAX_NIVEIS) return { sabido: false, motivo: 'kit_em_circulo' };",
    "para": "if (nivel >= 50) return { sabido: false, motivo: 'kit_em_circulo' };"
+  },
+  {
+   "nome": "k52 o relido sem a hora nova",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (relido || !objeto(e) || semEm(e) !== semEm(novo))",
+   "para": "if (!objeto(e) || semEm(e) !== semEm(novo))"
+  },
+  {
+   "nome": "k53 o componente do checkout sem o código escrito",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    for (const [k, s] of ck.escritos) escrito(k, s);\n",
+   "para": ""
+  },
+  {
+   "nome": "k54 o checkout sem guardar como está escrito",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "for (const c of kits[id]) escritos.push([chaveDe(c.sku), String(c.sku).trim()]);",
+   "para": "for (const c of kits[id]) escritos.push([chaveDe(c.sku), chaveDe(c.sku)]);"
+  },
+  {
+   "nome": "k55 o vendido sem a escrita dele",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "      escrito(k, String(l.sku).trim());\n    }\n    vendidos.sort();",
+   "para": "      escrito(k, k);\n    }\n    vendidos.sort();"
   }
  ]
 }
