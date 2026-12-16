@@ -70,8 +70,8 @@
   {
    "nome": "v11 a caixa com código sem a 📏 dela",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "medida: d.lpn[c] && d.lpn[c].medida ? copia(d.lpn[c].medida) : null",
-   "para": "medida: null"
+   "de": "medida: d.lpn[c] && d.lpn[c].medida ? copia(d.lpn[c].medida) : null });",
+   "para": "medida: null });"
   },
   {
    "nome": "v12 a rota sem a caixa de cada lugar",

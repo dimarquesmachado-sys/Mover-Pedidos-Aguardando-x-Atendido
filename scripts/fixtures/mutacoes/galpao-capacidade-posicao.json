@@ -1,0 +1,177 @@
+{
+ "origem": "🧱 Quanto cabe na posição, no 📍 Mapeamento (15/12 — passo 6b2 do norte do estoque; o dono: “evitar … fazer perder espaço deixando uma caixa só onde cabem 20”)",
+ "_nota": "a conta por item (a caixa com código caixa a caixa, a da posição, a do produto), a rota /localizacao-ver e o selo da tela",
+ "testes": [
+  "scripts/teste-galpao-capacidade-posicao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 a peça solta também conta em caixas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (!item || !(item.master === true || temCod)) return null;",
+   "para": "if (!item) return null;"
+  },
+  {
+   "nome": "k2 a tolerância de medida igual vira 5 cm",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const MEDIDA_IGUAL_CM = 0.5;",
+   "para": "const MEDIDA_IGUAL_CM = 5;"
+  },
+  {
+   "nome": "k3 caixas de tamanhos diferentes viram a 1ª",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "!cs.every((c) => mesmaCaixa(c.medida, cs[0].medida))",
+   "para": "false"
+  },
+  {
+   "nome": "k4 caixa sem medida no meio passa",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "!cs.every((c) => c && c.medida) || ",
+   "para": ""
+  },
+  {
+   "nome": "k5 as caixas que não vieram passam",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (cs.length !== item.lpn.length || ",
+   "para": "if ("
+  },
+  {
+   "nome": "k6 o tem das caixas com código vira as peças",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "fonte = 'caixas'; tem = cs.length;",
+   "para": "fonte = 'caixas'; tem = item.qtd;"
+  },
+  {
+   "nome": "k7 o tem sem caixas inteiras",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "Number.isInteger(q / pc) ? q / pc : null",
+   "para": "q / pc"
+  },
+  {
+   "nome": "k8 a caixa do produto ganha tem",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "caixa = conhecida.medida; fonte = 'produto';",
+   "para": "caixa = conhecida.medida; fonte = 'produto'; tem = Number(item.qtd) / Number(item.por_caixa);"
+  },
+  {
+   "nome": "k9 a do produto antes da da posição",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  } else if (item.medida) {\n    caixa = item.medida; fonte = 'posicao';",
+   "para": "  } else if (item.medida && !(conhecida && conhecida.medida)) {\n    caixa = item.medida; fonte = 'posicao';"
+  },
+  {
+   "nome": "k10 o nível pelo apartamento",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "predio.niveis_med.find((n) => n.nivel === e.nivel)",
+   "para": "predio.niveis_med.find((n) => n.nivel === e.apto)"
+  },
+  {
+   "nome": "k11 o chapa some (vira null)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "(c.motivo === 'sem_medida' ? null : { caixas: null, motivo: c.motivo })",
+   "para": "null"
+  },
+  {
+   "nome": "k12 doEndereco sem as caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "op && op.caixas && comCodigo(it) ? Object",
+   "para": "false ? Object"
+  },
+  {
+   "nome": "k13 doEndereco com a medida da 1ª caixa em todas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "caixas: it.lpn.map((c) => Object.assign({ codigo: c }, caixaDoRegistro(d, c))) }) : it);",
+   "para": "caixas: it.lpn.map((c) => Object.assign({ codigo: c }, caixaDoRegistro(d, it.lpn[0]))) }) : it);"
+  },
+  {
+   "nome": "k14 a rota sem a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "cap ? { capacidade: cap } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "k15 a rota com a conta na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!ehDefeito(b.endereco.codigo) && r.itens.some(",
+   "para": "if (r.itens.some("
+  },
+  {
+   "nome": "k16 a rota manda as caixas de cada uma pra tela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        delete it.caixas;   /* (as caixas de cada uma só servem pra conta",
+   "para": "        /* (as caixas de cada uma só servem pra conta"
+  },
+  {
+   "nome": "k17 a rota quebra quando as medidas não leem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "try { med = GMED.todas().medidas; } catch (e) { med = null; }",
+   "para": "med = GMED.todas().medidas;"
+  },
+  {
+   "nome": "k18 a rota sem as caixas do doEndereco",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "estoque().doEndereco(b.endereco.codigo, { caixas: true })",
+   "para": "estoque().doEndereco(b.endereco.codigo)"
+  },
+  {
+   "nome": "k19 a rota sem a caixa conhecida do produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "conhecidas[chaveSku(it.sku)]) : null;",
+   "para": "undefined) : null;"
+  },
+  {
+   "nome": "k20 a tela sem o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "capTag(x.capacidade) + '</div>'",
+   "para": "'</div>'"
+  },
+  {
+   "nome": "k21 o não cabe sem o vermelho",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'<span class=\"tag-cap nao\" title=\"'",
+   "para": "'<span class=\"tag-cap\" title=\"'"
+  },
+  {
+   "nome": "k22 o tem some",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const tem = c.tem != null ? ' · tem ' + c.tem : '';",
+   "para": "const tem = '';"
+  },
+  {
+   "nome": "k23 a deitada some",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "dt ? 'cabem ' + c.caixas + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas)",
+   "para": "'cabem ' + cx(c.caixas)"
+  },
+  {
+   "nome": "k24 a conta sem número aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!c || c.caixas == null) return '';",
+   "para": "  if (!c) return '';"
+  },
+  {
+   "nome": "k25 o da última medida do produto some",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k26 o singular de caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(n === 1 ? ' caixa' : ' caixas')",
+   "para": "' caixas'"
+  },
+  {
+   "nome": "k27 o só deitada vira cabem 0",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.caixas === 0 ? 'só deitada: cabem ' + dt.caixas : ",
+   "para": ""
+  },
+  {
+   "nome": "k28 o selo comprido vaza no celular estreito",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  @media (max-width:360px){.tag-cap{white-space:normal}}",
+   "para": "  @media (max-width:360px){.tag-cap{white-space:nowrap}}"
+  }
+ ]
+}
