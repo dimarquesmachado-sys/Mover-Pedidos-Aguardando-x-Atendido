@@ -1,0 +1,194 @@
+{
+ "_nota": "16/12/2026 (auditoria do Codex A036, A037, A041): trocas de propósito na impressão Zebra do Madeira, revisadas linha a linha, iguais nas três empresas. [novo (peça), velho (o que a empresa tinha)]. O lote é achado por índices separados (pedido × NF — a NF não cai no índice de pedido); lote de vários pedidos só sai pelo lote inteiro (?lote=1), sem a DANFE deste pedido; e só vale ZPL inteiro (o cortado sai do caminho e baixa de novo, gravado atômico). A peça: lib/checkout/etiqueta-madeira (loteDoPedido, pedidosNoLote) e lib/checkout/etiqueta-valida.",
+ "GET /etiqueta-madeira-zpl/": {
+  "amb": [
+   [
+    [
+     "const _valida = require('./etiqueta-valida');",
+     "const _peloLote = /[?&]lote=1(&|$)/.test(urlObj.search || '');"
+    ],
+    []
+   ],
+   [
+    [
+     "try {"
+    ],
+    [
+     "try {",
+     "if (fs.existsSync(_zplFile)) zplMM = fs.readFileSync(_zplFile, 'utf8');",
+     "else {"
+    ]
+   ],
+   [
+    [
+     "const _em = require('./etiqueta-madeira');",
+     "const _ach = (mmEtq && typeof mmEtq.acharLotePorPedido === 'function') ? _em.loteDoPedido(mmEtq, snap.numero_loja, snap.nf && snap.nf.numero) : { reg: null, conflito: null };",
+     "if (_ach.conflito && !_peloLote) { json(res, 409, { erro: _ach.conflito }); return true; }",
+     "const regMM = _ach.reg;",
+     "const _nLote = regMM ? _em.pedidosNoLote(mmEtq, regMM) : 1;",
+     "if (_nLote > 1 && !_peloLote) { json(res, 409, { erro: 'o lote ' + regMM.batch + ' do Madeira tem ' + _nLote + ' pedidos juntos e o arquivo de etiquetas é do lote inteiro — imprima o lote (?lote=1) e confira qual é deste pedido', lote: regMM.batch, pedidos_no_lote: _nLote }); return true; }",
+     "if (_nLote > 1) {"
+    ],
+    [
+     "let regMM = null;",
+     "if (mmEtq) for (const c of [snap.numero_loja, snap.nf && snap.nf.numero].filter(Boolean)) { regMM = mmEtq.acharLote(c); if (regMM) break; }",
+     "if (regMM && regMM.batch) {"
+    ]
+   ],
+   [
+    [
+     "} else {",
+     "if (fs.existsSync(_zplFile)) { zplMM = fs.readFileSync(_zplFile, 'utf8'); if (!_valida.zplCompleto(zplMM).ok) { _valida.separarDefeito(_zplFile); zplMM = null; } }",
+     "if (!zplMM && regMM && regMM.batch) {",
+     "zplMM = await mmEtq.zplPorBatch(regMM.batch);",
+     "if (_valida.zplCompleto(zplMM).ok) { try { require('../lib/escrita-atomica').gravarAtomico(_zplFile, zplMM); } catch (e) {} } else zplMM = null;"
+    ],
+    [
+     "if (zplMM && zplMM.indexOf('^XA') !== -1) { try { fs.writeFileSync(_zplFile, zplMM); } catch (e) {} }"
+    ]
+   ],
+   [
+    [
+     "if (!zplMM || !_valida.zplCompleto(zplMM).ok) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, Portal fora do ar, ou arquivo incompleto)' }); return true; }"
+    ],
+    [
+     "if (!zplMM) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, ou Portal fora do ar)' }); return true; }"
+    ]
+   ],
+   [
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '') && !_peloLote) {"
+    ],
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
+    ]
+   ]
+  ],
+  "good": [
+   [
+    [
+     "const _valida = require('./etiqueta-valida');",
+     "const _peloLote = /[?&]lote=1(&|$)/.test(urlObj.search || '');"
+    ],
+    []
+   ],
+   [
+    [
+     "try {"
+    ],
+    [
+     "try {",
+     "if (fs.existsSync(_zplFile)) zplMM = fs.readFileSync(_zplFile, 'utf8');",
+     "else {"
+    ]
+   ],
+   [
+    [
+     "const _em = require('./etiqueta-madeira');",
+     "const _ach = (mmEtq && typeof mmEtq.acharLotePorPedido === 'function') ? _em.loteDoPedido(mmEtq, snap.numero_loja, snap.nf && snap.nf.numero) : { reg: null, conflito: null };",
+     "if (_ach.conflito && !_peloLote) { json(res, 409, { erro: _ach.conflito }); return true; }",
+     "const regMM = _ach.reg;",
+     "const _nLote = regMM ? _em.pedidosNoLote(mmEtq, regMM) : 1;",
+     "if (_nLote > 1 && !_peloLote) { json(res, 409, { erro: 'o lote ' + regMM.batch + ' do Madeira tem ' + _nLote + ' pedidos juntos e o arquivo de etiquetas é do lote inteiro — imprima o lote (?lote=1) e confira qual é deste pedido', lote: regMM.batch, pedidos_no_lote: _nLote }); return true; }",
+     "if (_nLote > 1) {"
+    ],
+    [
+     "let regMM = null;",
+     "for (const c of [snap.numero_loja, snap.nf && snap.nf.numero].filter(Boolean)) { regMM = mmEtq.acharLote(c); if (regMM) break; }",
+     "if (regMM && regMM.batch) {"
+    ]
+   ],
+   [
+    [
+     "} else {",
+     "if (fs.existsSync(_zplFile)) { zplMM = fs.readFileSync(_zplFile, 'utf8'); if (!_valida.zplCompleto(zplMM).ok) { _valida.separarDefeito(_zplFile); zplMM = null; } }",
+     "if (!zplMM && regMM && regMM.batch) {",
+     "zplMM = await mmEtq.zplPorBatch(regMM.batch);",
+     "if (_valida.zplCompleto(zplMM).ok) { try { require('../lib/escrita-atomica').gravarAtomico(_zplFile, zplMM); } catch (e) {} } else zplMM = null;"
+    ],
+    [
+     "if (zplMM && zplMM.indexOf('^XA') !== -1) { try { fs.writeFileSync(_zplFile, zplMM); } catch (e) {} }"
+    ]
+   ],
+   [
+    [
+     "if (!zplMM || !_valida.zplCompleto(zplMM).ok) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, Portal fora do ar, ou arquivo incompleto)' }); return true; }"
+    ],
+    [
+     "if (!zplMM) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, ou Portal fora do ar)' }); return true; }"
+    ]
+   ],
+   [
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '') && !_peloLote) {"
+    ],
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
+    ]
+   ]
+  ],
+  "girassol": [
+   [
+    [
+     "const _valida = require('./etiqueta-valida');",
+     "const _peloLote = /[?&]lote=1(&|$)/.test(urlObj.search || '');"
+    ],
+    []
+   ],
+   [
+    [
+     "try {"
+    ],
+    [
+     "try {",
+     "if (fs.existsSync(_zplFile)) zplMM = fs.readFileSync(_zplFile, 'utf8');",
+     "else {"
+    ]
+   ],
+   [
+    [
+     "const _em = require('./etiqueta-madeira');",
+     "const _ach = (mmEtq && typeof mmEtq.acharLotePorPedido === 'function') ? _em.loteDoPedido(mmEtq, snap.numero_loja, snap.nf && snap.nf.numero) : { reg: null, conflito: null };",
+     "if (_ach.conflito && !_peloLote) { json(res, 409, { erro: _ach.conflito }); return true; }",
+     "const regMM = _ach.reg;",
+     "const _nLote = regMM ? _em.pedidosNoLote(mmEtq, regMM) : 1;",
+     "if (_nLote > 1 && !_peloLote) { json(res, 409, { erro: 'o lote ' + regMM.batch + ' do Madeira tem ' + _nLote + ' pedidos juntos e o arquivo de etiquetas é do lote inteiro — imprima o lote (?lote=1) e confira qual é deste pedido', lote: regMM.batch, pedidos_no_lote: _nLote }); return true; }",
+     "if (_nLote > 1) {"
+    ],
+    [
+     "let regMM = null;",
+     "for (const c of [snap.numero_loja, snap.nf && snap.nf.numero].filter(Boolean)) { regMM = mmEtq.acharLote(c); if (regMM) break; }",
+     "if (regMM && regMM.batch) {"
+    ]
+   ],
+   [
+    [
+     "} else {",
+     "if (fs.existsSync(_zplFile)) { zplMM = fs.readFileSync(_zplFile, 'utf8'); if (!_valida.zplCompleto(zplMM).ok) { _valida.separarDefeito(_zplFile); zplMM = null; } }",
+     "if (!zplMM && regMM && regMM.batch) {",
+     "zplMM = await mmEtq.zplPorBatch(regMM.batch);",
+     "if (_valida.zplCompleto(zplMM).ok) { try { require('../lib/escrita-atomica').gravarAtomico(_zplFile, zplMM); } catch (e) {} } else zplMM = null;"
+    ],
+    [
+     "if (zplMM && zplMM.indexOf('^XA') !== -1) { try { fs.writeFileSync(_zplFile, zplMM); } catch (e) {} }"
+    ]
+   ],
+   [
+    [
+     "if (!zplMM || !_valida.zplCompleto(zplMM).ok) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, Portal fora do ar, ou arquivo incompleto)' }); return true; }"
+    ],
+    [
+     "if (!zplMM) { json(res, 502, { erro: 'ZPL do Madeira indisponível (lote não está no mapa, ou Portal fora do ar)' }); return true; }"
+    ]
+   ],
+   [
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '') && !_peloLote) {"
+    ],
+    [
+     "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
+    ]
+   ]
+  ]
+ }
+}

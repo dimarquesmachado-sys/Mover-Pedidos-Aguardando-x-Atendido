@@ -34,6 +34,8 @@
   "const componentes = base.map(c => ({ sku: c.sku, ean: c.ean, descricao: c.descricao, img: c.img, qtd: c.qtd * (itemQty || 1) }));",
   "itens.push({ sku, ean: eanItem, descricao: descr, img: imgItem, qtd: itemQty, valor_unit: (it.valor != null ? Number(it.valor) : null), valor_total: (it.valor != null ? Number(it.valor) * (itemQty || 1) : null), tipo });",
   "let detSh = ''; try { detSh = (await rSh.text()).slice(0, 1200).replace(/\\s+/g, ' '); } catch (e) {}",
-  "if (!temEtiqueta) _freioSh.falhou(_shKey, _motivoEtq);"
+  "if (!temEtiqueta) _freioSh.falhou(_shKey, _motivoEtq);",
+  "fs.writeFileSync(_etqPath, conteudoEtiqueta); temEtiqueta = true;",
+  "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { fs.writeFileSync(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}"
  ]
 }

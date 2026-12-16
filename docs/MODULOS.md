@@ -187,6 +187,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/estoque-entrada.js` — entrada de estoque no Bling (o caminho já provado no Devoluções).
 - `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
+- `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
 - `lib/checkout/fabrica-rotas-painel.js` — fábrica de rotas do painel de vendas, com a empresa como parâmetro.
 - `lib/checkout/fase-direta.js` — fase direta do marketplace: a venda entra pelo marketplace antes de o Bling enxergar.

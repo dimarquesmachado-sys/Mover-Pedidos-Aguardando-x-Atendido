@@ -1,0 +1,126 @@
+{
+  "origem": "16/12/2026 — auditoria do Codex A036 (lote de vários pedidos), A037 (NF × pedido por índices separados) e A041 (arquivo parcial não é etiqueta)",
+  "_nota": "lib/checkout/etiqueta-valida, etiquetas, etiqueta-madeira, mm-etiquetas, ciclo-empresa e a impressão Zebra do Madeira (rotas-comuns)",
+  "testes": [
+    "scripts/teste-etiqueta-integra.js",
+    "scripts/teste-etiqueta-madeira-ciclo.js",
+    "scripts/teste-mm-etiquetas-lib.js",
+    "scripts/teste-rotas-comuns-peca.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "ZPL cortado vale",
+      "arquivo": "lib/checkout/etiqueta-valida.js",
+      "de": "if (blocos !== abre || s.lastIndexOf('^XZ') < s.lastIndexOf('^XA')) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "PDF que não abre vale como 1 página",
+      "arquivo": "lib/checkout/etiqueta-valida.js",
+      "de": "catch (e) { return { ok: false, paginas: 0, motivo: 'PDF que não abre (cortado ou corrompido)' }; }",
+      "para": "catch (e) { return { ok: true, paginas: 1 }; }"
+    },
+    {
+      "nome": "o defeituoso fica no caminho",
+      "arquivo": "lib/checkout/etiqueta-valida.js",
+      "de": "fs.renameSync(arquivo, dst); return dst; }",
+      "para": "return dst; }"
+    },
+    {
+      "nome": "Bling: basta começar com %PDF",
+      "arquivo": "lib/checkout/etiquetas.js",
+      "de": "if (!(await pdfValido(buf)).ok) return null;",
+      "para": "if (!buf || buf.slice(0, 4).toString('latin1') !== '%PDF') return null;"
+    },
+    {
+      "nome": "Bling: ZPL cortado vale",
+      "arquivo": "lib/checkout/etiquetas.js",
+      "de": "    if (txt.indexOf('^XA') >= 0 && !zplCompleto(txt).ok) return null;",
+      "para": ""
+    },
+    {
+      "nome": "A4: o cache cortado vale",
+      "arquivo": "lib/checkout/etiquetas.js",
+      "de": "if ((await pdfValido(c)).ok) return c; separarDefeito",
+      "para": "return c; separarDefeito"
+    },
+    {
+      "nome": "ciclo: PDF do disco sem conferir",
+      "arquivo": "lib/checkout/ciclo-empresa.js",
+      "de": "if (!(await _valida.pdfValido(fs.readFileSync(_etqPdfPath))).ok) _valida.separarDefeito(_etqPdfPath);",
+      "para": "if (false) _valida.separarDefeito(_etqPdfPath);"
+    },
+    {
+      "nome": "lote de vários pedidos vira etiqueta do pedido",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "    if (n > 1) {\n      for (const f of [fZpl, fPdf]) separarDefeito(f);",
+      "para": "    if (false) {\n      for (const f of [fZpl, fPdf]) separarDefeito(f);"
+    },
+    {
+      "nome": "lote de outra NF vale",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (rp && _semZero(nfNum) && rp.nf != null && _semZero(rp.nf) !== _semZero(nfNum)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "pedido e NF em lotes diferentes: escolhe o pedido",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (rp && rn && String(rp.batch) !== String(rn.batch)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "cache ZPL sem conferir",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (v.ok) return { ok: true, volumes: v.blocos, via: 'cache-zpl', motivo: null }; separarDefeito(fZpl);",
+      "para": "return { ok: true, volumes: v.blocos || 1, via: 'cache-zpl', motivo: null };"
+    },
+    {
+      "nome": "cache PDF sem conferir",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (v.ok) return { ok: true, volumes: v.paginas, via: 'cache-pdf', motivo: null }; separarDefeito(fPdf);",
+      "para": "return { ok: true, volumes: v.paginas || 1, via: 'cache-pdf', motivo: null };"
+    },
+    {
+      "nome": "download ZPL cortado vale",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (v.ok) { _gravar(fZpl, z); return",
+      "para": "if (z) { _gravar(fZpl, z); return"
+    },
+    {
+      "nome": "download PDF cortado vale",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (v.ok) { _gravar(fPdf, b); return",
+      "para": "if (b && b.length) { _gravar(fPdf, b); return"
+    },
+    {
+      "nome": "A4 sai com o lote inteiro",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (achado.conflito || (reg && pedidosNoLote(mmEtq, reg) > 1)) return null;",
+      "para": "if (achado.conflito) return null;"
+    },
+    {
+      "nome": "identificador em vários lotes: o primeiro",
+      "arquivo": "lib/checkout/mm-etiquetas.js",
+      "de": "return lotes.size === 1 ? regs[0] : null;",
+      "para": "return regs[0];"
+    },
+    {
+      "nome": "NF sem tirar os zeros",
+      "arquivo": "lib/checkout/mm-etiquetas.js",
+      "de": "filter(r => r && r.nf != null && _semZero(r.nf) === k)",
+      "para": "filter(r => r && r.nf != null && String(r.nf) === String(nf).trim())"
+    },
+    {
+      "nome": "a NF cai no índice de pedido",
+      "arquivo": "lib/checkout/mm-etiquetas.js",
+      "de": "    if (by[k]) regs.push(by[k]);\n",
+      "para": "    if (by[k]) regs.push(by[k]);\n    for (const o2 of Object.keys(by)) if (by[o2] && String(by[o2].nf) === k) regs.push(by[o2]);\n"
+    },
+    {
+      "nome": "Zebra: lote de vários pedidos sai como do pedido",
+      "arquivo": "lib/checkout/rotas-comuns.js",
+      "de": "if (_nLote > 1 && !_peloLote) { json(res, 409,",
+      "para": "if (false) { json(res, 409,"
+    }
+  ]
+}

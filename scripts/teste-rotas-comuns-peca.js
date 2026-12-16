@@ -233,6 +233,10 @@ for (const [emp, pasta, tag, arq] of EMP) {
     { const _TI = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-id-pedido-trocas.json'), 'utf8'));
       const _tp = (l) => l.split('{{TAG}}').join(tag).split('{{PREF}}').join(pref);
       if (_TI[k]) r = _trocar(r, _TI[k].map(([novo, velho]) => [novo.map(_tp), velho.map(_tp)])); }
+    /* 16/12/2026 (auditoria do Codex A036/A037/A041): a impressão Zebra do Madeira — lote por índice certo, lote de vários
+       pedidos só pelo lote inteiro, ZPL inteiro (fixture rotas-comuns-etiqueta-madeira-trocas.json; trocas revisadas, nas três) */
+    { const _TM = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-etiqueta-madeira-trocas.json'), 'utf8'));
+      if (_TM[k]) r = _trocar(r, _TM[k][emp]); }   /* por empresa: o módulo da Madeira de cada uma (a AMB, tolerante; GOOD e Girassol, exigido) */
     if (k === 'GET /pedido/') r = _trocar(r, TROCAS_PEDIDO);
     /* 01/11 (auditoria Codex F02): o reenvio direto marca o pedido sobre a lista ATUAL de conferidos depois da espera do
        e-mail (antes regravava a lista lida antes do envio) — a troca de propósito, revisada, nas três */
@@ -409,7 +413,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
       let arqMM = null, mmAntes = null;
       try { arqMM = require.resolve(path.join(raiz, cfg.loja + '-mm-etiquetas')); } catch (e) { arqMM = null; }
       assert.strictEqual(!!arqMM, emp !== 'amb', emp + ': o módulo da Madeira do contrato não é o que existe no repo');
-      if (arqMM) { mmAntes = require.cache[arqMM]; require.cache[arqMM] = { id: arqMM, filename: arqMM, loaded: true, exports: { acharLote: (c) => (c === 'MM-301' ? { batch: 'B-' + emp } : null), zplPorBatch: async (b) => '^XA^FD' + b + '^FS^XZ' } }; }
+      if (arqMM) { mmAntes = require.cache[arqMM]; require.cache[arqMM] = { id: arqMM, filename: arqMM, loaded: true, exports: { acharLotePorPedido: (c) => (c === 'MM-301' ? { batch: 'B-' + emp } : null), acharLotePorNf: () => null, pedidosDoLote: () => ['MM-301'], zplPorBatch: async (b) => '^XA^FD' + b + '^FS^XZ' } }; }
       try { await pedir('GET', '/etiqueta-madeira-zpl/301'); } catch (e) { /* o resto da rota usa peças de mentira — aqui só importa o ZPL baixado */ }
       finally { if (arqMM) { if (mmAntes) require.cache[arqMM] = mmAntes; else delete require.cache[arqMM]; } }
       const zpl = path.join(o.CACHE_DIR, '301', 'etiqueta-correios.zpl');
