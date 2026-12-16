@@ -226,6 +226,12 @@
       "arquivo": "ponto/index.js",
       "de": "return await emFila(pre && pre.batida_id ? 'batida|'+pre.batida_id : 'sol|'+id, async ()=>{",
       "para": "return await (async (f)=>f())(async ()=>{"
+    },
+    {
+      "nome": "resumo do dia pendente vira \"Em dia\"",
+      "arquivo": "public/ponto/admin.html",
+      "de": "  if(d.pendente && !d.novo) return `<span class=\"dres\">",
+      "para": "  if(false) return `<span class=\"dres\">"
     }
   ]
 }

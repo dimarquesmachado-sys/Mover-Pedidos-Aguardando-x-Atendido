@@ -368,6 +368,15 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     assert.ok(/dd\.filter\(d=>!d\.vazio && !d\.pendente\)\.forEach/.test(adm), 'o espelho impresso do admin soma o pendente');
     const func = fs.readFileSync(path.join(__dirname, '..', 'public', 'ponto', 'index.html'), 'utf8');
     assert.ok(/const reais=j\.detalhe\.filter\(d=>!d\.vazio && !d\.pendente\);/.test(func), 'o espelho do funcionário soma o pendente');
+    /* Codex #1351: o resumo do dia pendente (no tratamento) não aparece como "Em dia" — no dia normal e no da escala 5x2 */
+    const iR = adm.indexOf('function buildRes(d){'), fR = adm.indexOf('\nfunction ', iR + 10);
+    const res = (d) => new Function('hhmm', 'apTag', 'esc', adm.slice(iR, fR) + '\nreturn buildRes;')(hhmm, () => '', (x) => String(x))(d);
+    for (const d of [{ pendente: true, trabalhado: 420, saldo_efetivo: 0, saldo: 0, esperado: 480 },
+      { pendente: true, trabalhado: 420, saldo_efetivo: 0, saldo: 0, esperado: 480, prog: { cor: 'branco', rotulo: 'x' } }]) {
+      const h = res(d);
+      assert.ok(/Pendente/.test(h) && !/Em dia/.test(h), 'Codex #1351: o dia pendente aparece como em dia: ' + h);
+    }
+    assert.ok(/Em dia/.test(res({ trabalhado: 480, saldo_efetivo: 0, saldo: 0, esperado: 480 })), 'o dia completo com saldo zero segue "Em dia"');
   }
   /* Codex #1351: salvar um dia no tratamento relê o dia do servidor (pendente/completo e saldo vêm dele) — também o dia normal */
   {
