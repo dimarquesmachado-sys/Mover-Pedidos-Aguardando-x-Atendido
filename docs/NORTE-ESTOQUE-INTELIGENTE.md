@@ -97,7 +97,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | # | Passo | Estado |
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
-| 6b | Quanto cabe em cada posição, por produto | ⬜ |
+| 6b | Quanto cabe em cada posição, por produto | 🔄 ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ⬜ (6b2) no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado | ⬜ |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
@@ -135,9 +135,10 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **O quê.** Pra cada posição medida e cada caixa master medida, o número de caixas que cabem:
   - **porta-palete:** camadas × caixas por camada. As camadas são a carga do nível (`cargaPalete`: a altura livre − a base do
     palete − 10 cm pra empilhadeira) ÷ a altura da camada. A área da camada é a do palete daquela posição (o vão dela, não o
-    padrão). O nível de chapa (a chapa inteira, 1 lugar) usa a largura toda;
+    padrão), no máximo a do palete montado (103 × 125). O vão em que o próprio PBR não entra dá 0, pela largura. O NÍVEL DE
+    CHAPA (a chapa inteira, 1 lugar) fica SEM NÚMERO: as caixas vão direto na chapa e o fundo dela não está medido (D12);
   - **estante:** a bandeja (largura × profundidade × altura livre), sem palete. Caixas por camada na área da bandeja, camadas
-    pela altura livre.
+    pela altura livre menos 2 cm de respiro pra mão (D13).
   
   Junto vai o PESO: caixas × peso da caixa (o peso do produto × peças por caixa). Quando o limite (6h) existir, cabe o MENOR dos
   dois, a medida ou o peso. E o empilhamento: as camadas nunca passam do máximo que a caixa aguenta (D4), quando se souber.
@@ -146,8 +147,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   devolve `{ caixas, camadas, por_camada, sentido, limitado_por: 'altura'|'peso'|'empilhamento'|'largura', peso_kg }`, ou `null`
   sem medida. Mostrada no 📍 Mapeamento (o card da posição: "cabe 20 caixas de X") e usada por 6c, 6f e 6g.
 - **Aceite (Codex).** Testada pela função de produção: o caso que não cabe na largura (vão estreito, B-01/D-01 de 1 palete)
-  dá 0 com `limitado_por: 'largura'`; o nível de chapa usa a largura toda; sem medida da posição ou da caixa dá `null` (nunca
-  0); o peso só limita quando há limite. Prova por mutação.
+  dá 0 com `limitado_por: 'largura'`; o nível de chapa fica sem número (`motivo: 'chapa'`), nunca a conta do palete; sem medida
+  da posição ou da caixa dá `null` (nunca 0); o peso só limita quando há limite. Prova por mutação.
+- **Feito (6b1, 15/12).** `lib/galpao-palete › capacidade(predio, nivel, caixa, lim)` e `lugarDoNivel`. Recebe o prédio e o
+  nível da `lib/galpao-medidas › vista` e devolve `{ caixas, camadas, por_camada, altura_camada, limitado_por: null | 'largura'
+  | 'area' | 'altura' | 'empilhamento' | 'peso', sentido: 'em_pe', lugar, deitada?, peso_kg? }`, ou `{ caixas: null, motivo:
+  'sem_medida' | 'sem_caixa' | 'chapa' }`. O nível de chapa é o do prédio de 2 paletes com 1 lugar no nível (`aptos`); no prédio
+  de 1 palete não dá pra distinguir, e a conta é a do palete.
 
 ### 6c — O retrato de hoje: o que já coube e o espaço mal usado
 
@@ -458,6 +464,8 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D9 | A **frequência da contagem cíclica** por classe | A 30 dias, B 60, C 90 |
 | D10 | A **meta** das visitas em 🟢/🟡 | 90% |
 | D11 | Produto que sai em **caixa fechada inteira** (atacado) tem casa de caixas fechadas? Quais? | não; toda casa é de peças soltas até o dono apontar um |
+| D12 | O **nível de chapa**: o fundo da chapa (e se as caixas vão direto nela ou num palete em cima) | sem número até medir |
+| D13 | O **respiro** em cima da caixa na bandeja da estante | 2 cm |
 
 ---
 
