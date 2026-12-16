@@ -6,10 +6,10 @@
  ],
  "mutacoes": [
   {
-   "nome": "k1 a peça solta também conta em caixas",
+   "nome": "k1 a peça solta (com a medida dela) não conta",
    "arquivo": "lib/galpao-palete.js",
-   "de": "if (!item || !(item.master === true || temCod)) return null;",
-   "para": "if (!item) return null;"
+   "de": "const solta = !!(item && item.master !== true && !temCod);",
+   "para": "const solta = false;"
   },
   {
    "nome": "k2 a tolerância de medida igual vira 5 cm",
@@ -92,8 +92,8 @@
   {
    "nome": "k15 a rota com a conta na área de defeito",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (!ehDefeito(b.endereco.codigo) && r.itens.some(",
-   "para": "if (r.itens.some("
+   "de": "if (!ehDefeito(b.endereco.codigo) && r.itens.length) {",
+   "para": "if (r.itens.length) {"
   },
   {
    "nome": "k16 a rota manda as caixas de cada uma pra tela",
@@ -116,8 +116,8 @@
   {
    "nome": "k19 a rota sem a caixa conhecida do produto",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "conhecidas[chaveSku(it.sku)]) : null;",
-   "para": "undefined) : null;"
+   "de": "conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
+   "para": "undefined, undefined, pecaDe(it))"
   },
   {
    "nome": "k20 a tela sem o selo",
@@ -140,7 +140,7 @@
   {
    "nome": "k23 a deitada some",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "dt ? 'cabem ' + c.caixas + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas)",
+   "de": "dt ? 'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas)",
    "para": "'cabem ' + cx(c.caixas)"
   },
   {
@@ -152,19 +152,19 @@
   {
    "nome": "k25 o da última medida do produto some",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : '')",
-   "para": "''"
+   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '')",
+   "para": "(un ? ' (medida do Bling)' : '')"
   },
   {
    "nome": "k26 o singular de caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(n === 1 ? ' caixa' : ' caixas')",
-   "para": "' caixas'"
+   "de": "(un ? ' un.' : n === 1 ? ' caixa' : ' caixas')",
+   "para": "(un ? ' un.' : ' caixas')"
   },
   {
    "nome": "k27 o só deitada vira cabem 0",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "c.caixas === 0 ? 'só deitada: cabem ' + dt.caixas : ",
+   "de": "c.caixas === 0 ? 'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas) : ",
    "para": ""
   },
   {

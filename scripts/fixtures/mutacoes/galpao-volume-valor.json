@@ -14,8 +14,8 @@
   {
    "nome": "w2 a peça maior que um palete vale",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "m3 > 0 && m3 <= MAX_M3_PECA ? m3 : null",
-   "para": "m3 > 0 ? m3 : null"
+   "de": "const ok = m3 > 0 && m3 <= MAX_M3_PECA, cm =",
+   "para": "const ok = m3 > 0, cm ="
   },
   {
    "nome": "w3 a medida zerada vira volume",

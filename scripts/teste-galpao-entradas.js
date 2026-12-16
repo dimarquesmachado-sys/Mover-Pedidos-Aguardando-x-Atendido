@@ -232,6 +232,24 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
         { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: null, onde: [], palete: null }] },
       emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []; a montagem do palete pela caixa '
         + 'master medida (3.072 peças ÷ 40 = 76,8 → 77 caixas; em pé 6 por camada; deitada 13, cabe mais) — sem a caixa medida, null (nunca um número inventado)');
+    /* (16/12) O PRODUTO SEM CAIXA MÃE (o dono: "Da pra paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras"): sem
+       caixa master conhecida, cada peça na caixa dela pela medida da embalagem do Bling (a tabela guardada) — `unidade: true`; o que
+       TEM caixa master conhecida (mesmo sem a medida dela) nunca cai na peça */
+    { const CAT = require('../lib/galpao-catalogo'), arqE = path.join(cache, 'galpao-estoque.json'), antes = fs.readFileSync(arqE, 'utf8');
+      CAT.importar(cache, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'],
+        ['2', 'CÚPULA-MAIOR', '50', '20', '25', 'Centímetro']], { quando: AGORA - 1000 });
+      let y = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
+      assert.strictEqual(y.o.notas[0].itens[1].palete, null, emp + ': com caixa master conhecida (sem a medida dela), nunca a conta da peça');
+      /* a cúpula sem caixa master conhecida: a da peça */
+      const d = JSON.parse(antes); for (const k of Object.keys(d.caixas || {})) if (/CÚPULA/i.test(k)) delete d.caixas[k];
+      fs.writeFileSync(arqE, JSON.stringify(d));
+      y = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
+      const u = y.o.notas[0].itens[1].palete, M = require('../lib/galpao-palete').montar({ l: 50, a: 20, p: 25 });
+      assert.deepStrictEqual(u, { medida: { l: 50, a: 20, p: 25 }, por_caixa: 1, unidade: true, em_pe: M.em_pe, deitada: M.deitada, area: M.area, caixas: 84 },
+        emp + ': sem caixa mãe, pela caixa do produto — 84 peças = 84 caixas: ' + JSON.stringify(u));
+      fs.writeFileSync(arqE, antes); fs.rmSync(path.join(cache, CAT.ARQUIVO), { force: true });
+      y = await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
+      assert.strictEqual(y.o.notas[0].itens[1].palete, null, emp + ': sem a tabela, sem a conta da peça'); }
     const nIdas = idas.length;
     tr += RE.ATUALIZAR_MS - 1; await pedir('GET', marca.PREFIXO + '/guardar-notas', 's=1');
     assert.deepStrictEqual([rota.rodada(), idas.length], [null, nIdas], 'antes dos 10 min: não');
@@ -389,7 +407,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       { codigo: 'A1', descricao: 'Em pé', quantidade: 3072, unidade: 'PC', onde: [], palete: pal({ l: 40, a: 30, p: 30 }, { por_caixa: 24, caixas: 128 }) },
       { codigo: 'B1', descricao: 'Deita melhor', quantidade: 24, onde: [], palete: pal({ l: 35, a: 25, p: 45 }, { por_caixa: 24, caixas: 1 }) },
       { codigo: 'C1', descricao: 'Só deitada', quantidade: 5, onde: [], palete: pal({ l: 110, a: 30, p: 130 }, { por_caixa: null }) },
-      { codigo: 'D1', descricao: 'Sem medida', quantidade: 5, onde: [], palete: { medida: null } }] }];
+      { codigo: 'D1', descricao: 'Sem medida', quantidade: 5, onde: [], palete: { medida: null } },
+      { codigo: 'E1', descricao: 'Martelete', quantidade: 12, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 12 }) },
+      { codigo: 'F1', descricao: 'Uma peça', quantidade: 1, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 1 }) }] }];
     const pp = montar({ '/guardar-notas': () => ({ ok: true, notas: NP, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false }) });
     await folga(); pp.clicar({ acao: 'ver', id: '21' });
     const hp = pp.el('notas').innerHTML, itemDe = (nome) => { const i = hp.indexOf('<div class="nome">' + nome + '</div>'); return hp.slice(i, hp.indexOf('<div class="item">', i) > 0 ? hp.indexOf('<div class="item">', i) : hp.length); };
@@ -405,7 +425,10 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     const ic = itemDe('Só deitada');
     assert.ok(ic.includes('📦 Caixa master · 110 × 30 × 130 cm</div><div>🧱 Em pé, a caixa não cabe no palete</div><div class="pal-dt">Deitada: <b>3 por camada</b> · camada de 130 cm</div>')
       && (ic.match(/<i style=/g) || []).length === 3, 'em pé não cabe: diz, e o desenho é o da deitada; sem as peças por caixa, sem "quantas caixas": ' + ic);
-    assert.ok(!itemDe('Sem medida').includes('class="pal"'), 'sem a medida, nada'); }
+    assert.ok(!itemDe('Sem medida').includes('class="pal"'), 'sem a medida, nada');
+    /* (16/12) sem caixa mãe: as unidades, na caixa do produto, com a medida do Bling */
+    assert.ok(itemDe('Martelete').includes('📦 <b>12</b> unidades, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div><div>🧱 No palete: <b>10 por camada</b>, em pé · camada de 20 cm</div>'), itemDe('Martelete'));
+    assert.ok(itemDe('Uma peça').includes('📦 <b>1</b> unidade, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div>'), itemDe('Uma peça')); }
   p.clicar({ acao: 'ver', id: '14' });
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });

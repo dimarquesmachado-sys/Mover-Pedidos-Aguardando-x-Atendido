@@ -214,8 +214,11 @@ function paleteHtml(it){
   const pl = it.palete;
   if (!pl || !pl.medida || !pl.em_pe) return '';
   const m = pl.medida, em = pl.em_pe, dt = pl.deitada;
-  const quantas = pl.caixas ? '<b>' + num(pl.caixas) + (pl.caixas === 1 ? '</b> caixa master' : '</b> caixas master') + (pl.por_caixa ? ' de ' + num(pl.por_caixa) + ' peças' : '') : 'Caixa master';
-  let h = '<div class="pal">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div class="pal-txt"><div>📦 ' + quantas + ' · ' + num(m.l) + ' × ' + num(m.a) + ' × ' + num(m.p) + ' cm</div>';
+  /* (16/12) o produto sem caixa master conhecida (`unidade`): cada peça na caixa dela, pela medida do Bling — o dono: "Da pra
+     paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras" */
+  const quantas = pl.unidade ? (pl.caixas ? '<b>' + num(pl.caixas) + '</b> ' + (pl.caixas === 1 ? 'unidade' : 'unidades') + ', na caixa do produto' : 'Na caixa do produto')
+    : pl.caixas ? '<b>' + num(pl.caixas) + (pl.caixas === 1 ? '</b> caixa master' : '</b> caixas master') + (pl.por_caixa ? ' de ' + num(pl.por_caixa) + ' peças' : '') : 'Caixa master';
+  let h = '<div class="pal">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div class="pal-txt"><div>📦 ' + quantas + ' · ' + num(m.l) + ' × ' + num(m.a) + ' × ' + num(m.p) + ' cm' + (pl.unidade ? ' (medida do Bling)' : '') + '</div>';
   h += em.por_camada > 0 ? '<div>🧱 No palete: <b>' + num(em.por_camada) + ' por camada</b>, em pé · camada de ' + num(em.altura) + ' cm</div>'
     : '<div>🧱 Em pé, a caixa não cabe no palete</div>';
   if (dt) h += '<div class="pal-dt">' + (em.por_camada > 0 ? 'Se a caixa pode deitar: ' : 'Deitada: ') + '<b>' + num(dt.por_camada) + ' por camada</b> · camada de ' + num(dt.altura) + ' cm' + (em.por_camada > 0 ? ' — cabe mais' : '') + '</div>';

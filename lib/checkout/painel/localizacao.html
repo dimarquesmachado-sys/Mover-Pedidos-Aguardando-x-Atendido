@@ -1605,8 +1605,11 @@ const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + '
 const CAP_PORQUE = { largura: 'o palete não entra no vão', area: 'a caixa é maior que o lugar', altura: 'a caixa é mais alta que o lugar' };
 const capTag = (c) => {
   if (!c || c.caixas == null) return '';
-  const cx = (n) => n + (n === 1 ? ' caixa' : ' caixas');
-  const caixaTxt = c.caixa ? MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : '') : '';
+  /* (16/12) a peça solta na caixa dela (`fonte: 'unidade'` — martelete, plantadeira: sem caixa mãe): conta em unidades, pela medida
+     do Bling */
+  const un = c.fonte === 'unidade';
+  const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');
+  const caixaTxt = c.caixa ? (un ? 'do produto ' : '') + MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '') : '';
   const dt = c.deitada && c.deitada.caixas > c.caixas ? c.deitada : null;
   if (c.caixas === 0 && !dt) return '<span class="tag-cap nao" title="' + esc('a caixa ' + caixaTxt + ' não cabe nesta posição: ' + (CAP_PORQUE[c.limitado_por] || 'pela medida')) + '">🧱 não cabe aqui</span>';
   const tit = (c.caixas > 0 ? c.camadas + (c.camadas === 1 ? ' camada' : ' camadas') + ' de ' + c.por_camada + ', em pé' : 'em pé não cabe') +
@@ -1614,7 +1617,7 @@ const capTag = (c) => {
     (c.limitado_por === 'peso' ? ' · limitado pelo peso' : c.limitado_por === 'empilhamento' ? ' · limitado pelo empilhamento' : '');
   const tem = c.tem != null ? ' · tem ' + c.tem : '';
   /* (o texto curto: "cabem 30 caixas · tem 8"; com a deitada que põe mais, "cabem 18 (deitada 20)"; só deitada, "só deitada: cabem 2") */
-  const txt = c.caixas === 0 ? 'só deitada: cabem ' + dt.caixas : dt ? 'cabem ' + c.caixas + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas);
+  const txt = c.caixas === 0 ? 'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas) : dt ? 'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas);
   return '<span class="tag-cap" title="' + esc(tit) + '">🧱 ' + txt + tem + '</span>';
 };
 const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */

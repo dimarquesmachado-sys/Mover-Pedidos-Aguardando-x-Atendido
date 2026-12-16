@@ -105,7 +105,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
-| 6c | O retrato de hoje: o que já coube e o espaço mal usado | ⬜ |
+| 6c | O retrato de hoje: o que já coube e o espaço mal usado — por VOLUME, com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | ⬜ |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
@@ -161,6 +161,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   | 'area' | 'altura' | 'empilhamento' | 'peso', sentido: 'em_pe', lugar, deitada?, peso_kg? }`, ou `{ caixas: null, motivo:
   'sem_medida' | 'sem_caixa' | 'chapa' }`. O nível de chapa é o do prédio de 2 paletes com 1 lugar no nível (`aptos`); no prédio
   de 1 palete não dá pra distinguir, e a conta é a do palete.
+- **O produto sem caixa mãe (16/12).** O dono: *"Da pra paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras,
+  tem mtos itens q vem só a caixa unitaria sem estar em caixa mae"*. Sem caixa master, cada peça é uma caixa: a medida da
+  embalagem de uma peça vem da tabela do Bling guardada (`lib/galpao-catalogo › medidaDaPeca`). O 🚚 A guardar monta o palete com
+  ela ("N unidades, na caixa do produto"), e o selo do 📍 Mapeamento conta em unidades ("cabem 40 un. · tem 12"). O produto com
+  caixa master conhecida nunca cai na conta da peça: ele vem em caixa mãe.
 - **Feito (6b2, 15/12).** No 📍 Mapeamento, o item em caixa master ganha o selo "🧱 cabem 30 caixas · tem 8" (o "não cabe aqui",
   em vermelho, com o porquê no toque). A caixa da conta segue o princípio 8: com código, a de cada caixa (todas iguais até 0,5 cm;
   de tamanhos diferentes, sem selo); sem código, a 📏 da posição; sem ela, a última do produto, dita no toque. "Tem" só quando se

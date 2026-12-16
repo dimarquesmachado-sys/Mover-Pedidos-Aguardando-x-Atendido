@@ -44,9 +44,21 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
   for (const cs of [[{ medida: CX }, { medida: { l: 41, a: 30, p: 30 } }], [{ medida: CX }, { medida: null }], [{ medida: CX }, null], [{ medida: CX }], undefined]) {
     assert.deepStrictEqual(PL.capacidadeDoItem(med, POS, { sku: 'X', qtd: 6, lpn: ['CXM-000001', 'CXM-000002'], caixas: cs }, { medida: CX }), { caixas: null, motivo: 'caixas_diferentes' }, JSON.stringify(cs));
   }
-  /* só caixa master: a peça solta não é contada em caixas (mesmo com a caixa do produto conhecida) */
+  /* a peça solta SEM a medida da embalagem dela: não é contada (mesmo com a caixa master do produto conhecida) */
   assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'X', qtd: 24, master: false }, { medida: CX }), null);
   assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'X', qtd: 24 }, { medida: CX }), null);
+  /* 16/12 — A PEÇA SOLTA NA CAIXA DELA (o dono: "Marteletes, plantadeiras, tem mtos itens q vem só a caixa unitaria sem estar em
+     caixa mae"): com a medida da embalagem de uma peça (a do Bling), cada peça é uma caixa — `fonte: 'unidade'`, `tem` = as peças */
+  const PECA = { l: 50, a: 20, p: 25 };   /* (camada 103 × 125 → 2 × 5 = 10; 95,6 de carga → 4 camadas de 20 = 40) */
+  { const c = PL.capacidadeDoItem(med, POS, { sku: 'MARTELETE', qtd: 12, master: false }, null, undefined, PECA);
+    assert.deepStrictEqual([c.caixas, c.camadas, c.por_camada, c.fonte, c.tem, c.caixa], [40, 4, 10, 'unidade', 12, PECA], JSON.stringify(c)); }
+  assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 12 }, null, undefined, PECA).fonte, 'unidade', 'sem o master: é solta');
+  assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 2.5 }, null, undefined, PECA).tem, null, 'peças que não são inteiras: sem `tem`');
+  for (const pc of [null, {}, { l: 50, a: 20 }, { l: 0, a: 20, p: 25 }]) assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 12 }, null, undefined, pc), null, 'sem a medida da peça: nada — ' + JSON.stringify(pc));
+  /* a caixa master (com ou sem código) nunca vira conta da peça: ela vem em caixa mãe */
+  assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 12, master: true, por_caixa: 3 }, null, undefined, PECA), null, 'master sem a medida da caixa: nada (nunca a da peça)');
+  assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 12, master: true, por_caixa: 3, medida: CX }, null, undefined, PECA).fonte, 'posicao');
+  assert.strictEqual(PL.capacidadeDoItem(med, POS, { sku: 'M', qtd: 6, lpn: ['CXM-000001'], caixas: [{ medida: CX }] }, null, undefined, PECA).fonte, 'caixas');
   /* a posição fora do galpão medido: endereço inválido, prédio fora da planta, nível sem medida → nada */
   assert.strictEqual(PL.capacidadeDoItem(med, 'lixo', { master: true, medida: CX }), null);
   assert.strictEqual(PL.capacidadeDoItem(med, 'Z-99-01-01', { master: true, medida: CX }), null);
@@ -76,11 +88,16 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
   const ver = async (cod) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie: 'ok' } }, res, new URL('http://x/girassol-backup-offline/localizacao-ver?codigo=' + cod), 'GET'); return res; };
   const todasOrig = GM.todas;
   GM.todas = function () { if (medidasQuebram) throw new Error('arquivo'); return todasOrig.apply(this, arguments); };
+  /* (16/12) a tabela do Bling guardada, com a medida da embalagem da LIXA (a peça solta na caixa dela) */
+  require('../lib/galpao-catalogo').importar(cache, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'],
+    ['77', 'LIXA', '50', '20', '25', 'Centímetro'], ['78', 'DISCO', '1', '1', '1', 'Centímetro']], { quando: AG });
   let r = await ver(POS);
   const it = (sku) => r.o.itens.find((x) => x.sku === sku);
   assert.strictEqual(r.st, 200);
   assert.deepStrictEqual([it('DISCO').capacidade.caixas, it('DISCO').capacidade.tem, it('DISCO').capacidade.fonte], [30, 8, 'posicao'], 'o item em caixa master leva quanto cabe aqui: ' + JSON.stringify(it('DISCO')));
-  assert.ok(!('capacidade' in it('LIXA')), 'a peça solta não');
+  assert.deepStrictEqual([it('LIXA').capacidade.fonte, it('LIXA').capacidade.caixas, it('LIXA').capacidade.tem], ['unidade', 40, 5],
+    '(16/12) a peça solta conta pela embalagem dela (a medida do Bling): ' + JSON.stringify(it('LIXA').capacidade));
+  assert.strictEqual(it('DISCO').capacidade.fonte, 'posicao', 'a caixa master usa a dela, nunca a da peça do Bling');
   assert.ok(!('caixas' in it('DISCO')) && !('caixas' in it('LIXA')), 'as caixas de cada uma (só pra conta) não vão pra tela');
   /* a caixa conhecida do produto (sem a 📏 desta posição): a conta com ela, `fonte: 'produto'` */
   assert.ok(est.definir({ endereco: 'A-02-' + String(TOPO).padStart(2, '0') + '-02', sku: 'TAMPA', qtd: 4, master: true, por_caixa: 2, medida: CX, quem: 'lucas', agora: AG }).ok);
@@ -90,12 +107,21 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     fs.writeFileSync(path.join(cache, 'galpao-estoque.json'), JSON.stringify(d)); }
   r = await ver(POS);
   assert.deepStrictEqual([it('TAMPA').capacidade.fonte, it('TAMPA').capacidade.tem], ['produto', null], JSON.stringify(it('TAMPA')));
+  /* a tabela que estoura: a posição abre do mesmo jeito, a peça sem conta */
+  { const CATm = require('../lib/galpao-catalogo'), orig = CATm.medidaDaPeca;
+    CATm.medidaDaPeca = () => { throw new Error('tabela'); };
+    try { r = await ver(POS); } finally { CATm.medidaDaPeca = orig; }
+    assert.deepStrictEqual([r.st, 'capacidade' in it('LIXA'), it('DISCO').capacidade.fonte], [200, false, 'posicao'], 'a tabela que estoura: sem a conta da peça'); }
+  /* a peça solta sem a medida na tabela: sem conta */
+  assert.ok(est.definir({ endereco: POS, sku: 'ROLO', qtd: 3, master: false, quem: 'lucas', agora: AG }).ok);
+  r = await ver(POS);
+  assert.ok(!('capacidade' in it('ROLO')), 'sem a medida da peça: nada');
   /* a área de defeito: não é lugar de guardar — sem a conta */
   defeito = true; r = await ver(POS); defeito = false;
   assert.ok(r.o.itens.every((x) => !('capacidade' in x)), 'defeito: nada');
   /* as medidas que não leem: a posição abre do mesmo jeito, sem a conta (nunca um número inventado) */
   medidasQuebram = true; r = await ver(POS); medidasQuebram = false;
-  assert.deepStrictEqual([r.st, r.o.itens.length, r.o.itens.some((x) => 'capacidade' in x)], [200, 3, false]);
+  assert.deepStrictEqual([r.st, r.o.itens.length, r.o.itens.some((x) => 'capacidade' in x)], [200, 4, false]);
   /* COM CÓDIGO: o doEndereco com as caixas (a de cada uma) e a conta pelas caixas dela */
   { const P2 = 'A-02-' + String(TOPO).padStart(2, '0') + '-02';
     let t = AG; const gc = (o) => est.guardarCaixa(Object.assign({ quem: 'lucas', agora: (t += 1000) }, o));
@@ -135,6 +161,13 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
       '<span class="tag-cap" title="em pé não cabe; deitada: 1 camada de 8 · a caixa 40 × 30 × 30 cm">🧱 só deitada: cabem 8</span>', 'em pé não cabe, deitada cabe');
     assert.strictEqual(T({ caixas: 16, camadas: 2, por_camada: 10, limitado_por: 'peso', caixa: CX, fonte: 'posicao', tem: null }),
       '<span class="tag-cap" title="2 camadas de 10, em pé · a caixa 40 × 30 × 30 cm · limitado pelo peso">🧱 cabem 16 caixas</span>');
+    /* (16/12) a peça solta na caixa dela: em unidades, pela medida do Bling */
+    assert.strictEqual(T({ caixas: 40, camadas: 4, por_camada: 10, limitado_por: null, caixa: { l: 50, a: 20, p: 25 }, fonte: 'unidade', tem: 12 }),
+      '<span class="tag-cap" title="4 camadas de 10, em pé · a caixa do produto 50 × 20 × 25 cm (medida do Bling)">🧱 cabem 40 un. · tem 12</span>');
+    assert.strictEqual(T({ caixas: 0, camadas: 0, por_camada: 3, limitado_por: 'altura', caixa: CX, fonte: 'unidade', tem: 1, deitada: { caixas: 6, camadas: 2, por_camada: 3 } }),
+      '<span class="tag-cap" title="em pé não cabe; deitada: 2 camadas de 3 · a caixa do produto 40 × 30 × 30 cm (medida do Bling)">🧱 só deitada: cabem 6 un. · tem 1</span>');
+    assert.strictEqual(T({ caixas: 558, camadas: 31, por_camada: 18, limitado_por: null, caixa: { l: 28, a: 3, p: 23 }, fonte: 'unidade', tem: 5, deitada: { caixas: 592, camadas: 4, por_camada: 148 } }),
+      '<span class="tag-cap" title="31 camadas de 18, em pé; deitada: 4 camadas de 148 · a caixa do produto 28 × 3 × 23 cm (medida do Bling)">🧱 cabem 558 un. (deitada 592) · tem 5</span>', 'a peça com a deitada: também em un.');
     for (const nada of [null, undefined, { caixas: null, motivo: 'chapa' }, { caixas: null, motivo: 'caixas_diferentes' }]) assert.strictEqual(T(nada), '', JSON.stringify(nada));
     assert.ok(html.includes("capTag(x.capacidade) + '</div>'"), 'o selo vai na linha do "contado dia", depois da 📏');
     assert.ok(html.includes('@media (max-width:360px){.tag-cap{white-space:normal}}'), 'no celular estreito (320 px) o selo quebra dentro dele, sem vazar a tela (visto no print)');

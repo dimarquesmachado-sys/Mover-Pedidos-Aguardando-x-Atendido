@@ -41,13 +41,20 @@ assert.strictEqual(CAT.importar(tmp, [CAB,
   [8, 'XLS', 20, 30, 40, 'Centímetro', 99.9],
   ['9', 'NEGATIVO', '-20', '-30', '40', 'Centímetro', '-5']], { quando: Date.now() - 1000 }).ok, true);
 let r = CAT.porId(tmp);
+const MED = { l: 20, a: 30, p: 40 };   /* (16/12: e a medida da embalagem de uma peça em cm, pela unidade — a de paletizar o produto sem caixa mãe) */
 assert.deepStrictEqual(r.porId, {
-  1: { m3: 0.024, custo: 12.5 }, 2: { m3: 0.024, custo: null }, 3: { m3: 0.024, custo: null }, 4: { m3: null, custo: 1234.56 },
-  5: { m3: null, custo: 7 }, 6: { m3: null, custo: 7 }, 7: { m3: null, custo: 7 }, 8: { m3: 0.024, custo: 99.9 }, 9: { m3: null, custo: null } },
-  'cm, m e mm dão o mesmo volume; a medida zerada ou negativa, sem a unidade, a unidade que não conheço e a peça maior que um palete (20 × 32 × 36 "Metros"): sem medida; o custo 0,00 e o vazio: sem custo');
+  1: { m3: 0.024, custo: 12.5, medida: MED }, 2: { m3: 0.024, custo: null, medida: MED }, 3: { m3: 0.024, custo: null, medida: MED }, 4: { m3: null, custo: 1234.56 },
+  5: { m3: null, custo: 7 }, 6: { m3: null, custo: 7 }, 7: { m3: null, custo: 7 }, 8: { m3: 0.024, custo: 99.9, medida: MED }, 9: { m3: null, custo: null } },
+  'cm, m e mm dão o mesmo volume e a mesma medida em cm; a medida zerada ou negativa, sem a unidade, a unidade que não conheço e a peça maior que um palete (20 × 32 × 36 "Metros"): sem medida (nem o volume, nem a medida); o custo 0,00 e o vazio: sem custo');
+/* 16/12 — a medida de uma peça pelo código ou pelo ID (lib/galpao-catalogo › medidaDaPeca) */
+assert.deepStrictEqual([CAT.medidaDaPeca(tmp, { codigo: 'MM' }), CAT.medidaDaPeca(tmp, { id: 1 }), CAT.medidaDaPeca(tmp, { id: '8' })], [MED, MED, MED]);
+assert.notStrictEqual(CAT.medidaDaPeca(tmp, { id: 1 }), r.porId[1].medida, 'uma cópia (quem usa não mexe na guardada)');
+for (const sem of [{ codigo: 'ZERO' }, { codigo: 'ERRADO' }, { codigo: 'NAO-EXISTE' }, { codigo: 'mm' }, { id: '99' }, {}, null]) assert.strictEqual(CAT.medidaDaPeca(tmp, sem), null, JSON.stringify(sem));
+assert.strictEqual(CAT.medidaDaPeca(path.join(tmp, 'nada'), { codigo: 'MM' }), null, 'sem tabela: null');
 assert.strictEqual(CAT.porId(tmp).porId, r.porId, 'feito uma vez por versão do arquivo');
 CAT.importar(tmp, [CAB, ['1', 'CM', '10,00', '30,00', '40,00', 'Centímetro', '12,5']], { quando: Date.now() });
 assert.strictEqual(CAT.porId(tmp).porId[1].m3, 0.012, 'o arquivo mudou: faz de novo');
+assert.deepStrictEqual(CAT.medidaDaPeca(tmp, { codigo: 'CM' }), { l: 10, a: 30, p: 40 }, 'a medida também');
 const semCol = path.join(tmp, 'sem-colunas');
 CAT.importar(semCol, [['ID', 'Código'], ['1', 'A']], { quando: Date.now() });
 assert.deepStrictEqual(CAT.porId(semCol).porId, { 1: { m3: null, custo: null } }, 'a tabela sem as colunas: sem medida, sem custo');
