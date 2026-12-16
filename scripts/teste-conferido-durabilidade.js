@@ -94,6 +94,14 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
   pendentes[1]({ ok: true }); await r1b;
   assert.ok(disco[CONF]['1'].sincronizado === true && disco[CONF]['1'].geracao === geracaoNova, 'o ok da ida nova marca a nova');
   assert.deepStrictEqual(movidos, ['1', '1'], 'duas idas ao Bling, uma por finalização');
+  /* 16/12 (passo 6d do norte do estoque, Codex #1363): a venda Full do ML fica marcada no conferido (o giro dos produtos não conta) */
+  assert.strictEqual(disco[CONF]['1'].full_ml, false, 'o pedido do galpão: full_ml false');
+  { disco['/c/3/pedido.json'] = { numero: '3', itens: [], full_ml: true };
+    const r3 = h(req('3'), {}, U, 'POST', () => 'op');
+    for (let i = 0; i < 40 && !(disco[CONF]['3']); i++) await new Promise((r) => setTimeout(r, 5));
+    assert.strictEqual(disco[CONF]['3'] && disco[CONF]['3'].full_ml, true, 'a venda Full: full_ml true no conferido');
+    while (pendentes.length > 2) pendentes.pop()({ ok: true });
+    await Promise.race([r3, new Promise((r) => setTimeout(r, 200))]); }
 
   /* ───────── C/D. a sincronização do ciclo — função DE PRODUÇÃO tirada da peça ───────── */
   const src = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'ciclo-empresa.js'), 'utf8');

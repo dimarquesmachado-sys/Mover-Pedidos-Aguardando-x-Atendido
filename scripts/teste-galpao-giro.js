@@ -42,16 +42,20 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     c10: { conferido_em: '2026-12-17T10:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] },   /* (amanhã: fora) */
     c11: { conferido_em: '2026-12-04T12:00:00Z', itens: [null, { sku: '' }, { sku: 'KNL', qtd: 2 }] },
     c12: { conferido_em: '2026-12-05T12:00:00Z', itens: [] },
+    /* Codex #1363: a venda FULL do ML finalizada no checkout não saiu do nosso galpão — marcada (full_ml) ou encerrada como Full */
+    c13: { conferido_em: '2026-12-06T12:00:00Z', full_ml: true, itens: [{ sku: 'PROD-A', qtd: 50 }] },
+    c14: { conferido_em: '2026-12-07T12:00:00Z', sync_resolvido: 'full-ml-despachado', itens: [{ sku: 'PROD-A', qtd: 40 }] },
+    c15: { conferido_em: '2026-12-08T12:00:00Z', full_ml: false, sync_resolvido: 'outro', itens: [{ sku: 'COMP-X', qtd: 1 }] },
   };
   const c = GI.contar(conf, kits, { agora: AG });
-  assert.deepStrictEqual([c.de, c.ate, c.dias, c.dias_de_dado, c.pedidos], ['2026-11-17', '2026-12-16', 30, 30, 4], 'a janela de 30 dias de São Paulo; os pedidos com algum produto sabido');
-  assert.deepStrictEqual(c.produtos, { 'PROD-A': { visitas: 3, pecas: 7, pecas_visita: [3, 3, 1] }, 'COMP-X': { visitas: 2, pecas: 5, pecas_visita: [4, 1] } });
+  assert.deepStrictEqual([c.de, c.ate, c.dias, c.dias_de_dado, c.pedidos, c.full], ['2026-11-17', '2026-12-16', 30, 30, 5, 2], 'a janela de 30 dias de São Paulo; os pedidos com algum produto sabido; o Full fora');
+  assert.deepStrictEqual(c.produtos, { 'PROD-A': { visitas: 3, pecas: 7, pecas_visita: [3, 3, 1] }, 'COMP-X': { visitas: 3, pecas: 6, pecas_visita: [4, 1, 1] } }, 'as 90 peças do Full não entram');
   assert.deepStrictEqual(c.nao_sabidos, { pedidos: 3, itens: 3, por_motivo: { nao_lido: 2, pai: 1 }, exemplos: [{ sku: 'KNL', motivo: 'nao_lido' }, { sku: 'PAI', motivo: 'pai' }] }, 'o que não se sabe: dito, sem repetir o exemplo');
   { const c2 = GI.contar(conf, kits, { agora: AG, dias: 7 });
-    assert.deepStrictEqual([c2.de, c2.pedidos, c2.dias_de_dado, Object.keys(c2.produtos)], ['2026-12-10', 2, 7, ['PROD-A', 'COMP-X']], 'outra janela'); }
+    assert.deepStrictEqual([c2.de, c2.pedidos, c2.dias_de_dado, Object.keys(c2.produtos), c2.full], ['2026-12-10', 2, 7, ['PROD-A', 'COMP-X'], 0], 'outra janela (o Full de antes dela nem conta)'); }
   { const c3 = GI.contar({ x: { conferido_em: '2026-12-15T12:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] } }, kits, { agora: AG });
     assert.strictEqual(c3.dias_de_dado, 2, 'do 1º dia com conferido até hoje'); }
-  assert.deepStrictEqual(GI.contar(null, kits, { agora: AG }), { de: '2026-11-17', ate: '2026-12-16', dias: 30, dias_de_dado: 0, pedidos: 0, produtos: {}, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] } });
+  assert.deepStrictEqual(GI.contar(null, kits, { agora: AG }), { de: '2026-11-17', ate: '2026-12-16', dias: 30, dias_de_dado: 0, pedidos: 0, full: 0, produtos: {}, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] } });
   { const muitos = {};
     for (let k = 0; k < 30; k++) muitos['p' + k] = { conferido_em: '2026-12-15T12:00:00Z', itens: [{ sku: 'NAO' + k, qtd: 1 }] };
     assert.strictEqual(GI.contar(muitos, kits, { agora: AG }).nao_sabidos.exemplos.length, 20, 'os exemplos têm teto'); }
@@ -65,7 +69,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     r = GI.classificar(cont, { volumeDe: vol2 });
     assert.deepStrictEqual(Object.keys(r.produtos).map((s) => [s, r.produtos[s].classe]), [['P1', 'A'], ['P2', 'A'], ['P3', 'B'], ['P4', 'B'], ['P5', 'C'], ['P6', 'C']],
       'A: os primeiros 80% das visitas (o que atravessa a linha ainda é A), B até 95%, C o resto');
-    assert.deepStrictEqual([r.classes, r.visitas, r.com_classe, r.dias_de_dado, r.pedidos], [{ A: 2, B: 2, C: 2 }, 100, true, 30, 100]);
+    assert.deepStrictEqual([r.classes, r.visitas, r.com_classe, r.dias_de_dado, r.pedidos, r.full], [{ A: 2, B: 2, C: 2 }, 100, true, 30, 100, 0]);
     assert.deepStrictEqual(r.produtos.P1, { visitas: 70, visitas_dia: 2.333, pecas: 140, pecas_dia: 4.667, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 4667, volume_peca_cm3: 1000, volume_fonte: 'caixa' });
     assert.deepStrictEqual([r.produtos.P2.fluxo_cm3_dia, r.produtos.P2.volume_peca_cm3, r.produtos.P2.volume_fonte], [null, null, null], 'sem o volume: sem fluxo (nunca zero)');
     assert.deepStrictEqual([r.produtos.P3.fluxo_cm3_dia, r.produtos.P4.fluxo_cm3_dia, r.produtos.P5.fluxo_cm3_dia, r.produtos.P5.volume_peca_cm3], [null, null, 17, 250], 'o que estoura ou é zero: sem fluxo');
@@ -87,23 +91,24 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
   const G = require('../lib/galpao-enderecos');
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 2, nivelDe: 1, nivelAte: 1, aptos: 1 }).enderecos, 'x');
   assert.ok(est.definir({ endereco: 'A-02-01-01', sku: 'PROD-A', qtd: 6, master: true, por_caixa: 3, medida: { l: 30, a: 20, p: 10 }, quem: 'lucas', agora: AG }).ok);   /* 6000 cm³ ÷ 3 = 2000 por peça */
-  assert.ok(GCAT.importar(dir, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['77', 'COMP-X', '10', '5', '4', 'Centímetro']], { quando: AG - 1000 }).ok);
+  /* (Codex #1363: o código na tabela em minúsculas — a chave do giro é em maiúsculas) */
+  assert.ok(GCAT.importar(dir, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['77', 'comp-x', '10', '5', '4', 'Centímetro']], { quando: AG - 1000 }).ok);
   fs.writeFileSync(path.join(dir, GK.ARQUIVO), JSON.stringify(kits));
   fs.writeFileSync(path.join(dir, 'conferidos.json'), JSON.stringify(conf));
   const GG = GI.criar({ CACHE_DIR: dir, agora: () => AG });
   let r = await GG.rodar();
-  assert.deepStrictEqual(r, { ok: true, de: '2026-11-17', ate: '2026-12-16', dias_de_dado: 30, com_classe: true, pedidos: 4, visitas: 5, produtos: 2, classes: { A: 2, B: 0, C: 0 },
+  assert.deepStrictEqual(r, { ok: true, de: '2026-11-17', ate: '2026-12-16', dias_de_dado: 30, com_classe: true, pedidos: 5, full: 2, visitas: 6, produtos: 2, classes: { A: 2, B: 0, C: 0 },
     nao_sabidos: { pedidos: 3, itens: 3, por_motivo: { nao_lido: 2, pai: 1 } }, fim: new Date(AG).toISOString() });
   const g = GI.lerArquivo(dir).dados;
   assert.deepStrictEqual([g.versao, g.fonte, g.em, g.de, g.dias_de_dado], [1, 'conferidos', new Date(AG).toISOString(), '2026-11-17', 30]);
   assert.deepStrictEqual(g.produtos['PROD-A'], { visitas: 3, visitas_dia: 0.1, pecas: 7, pecas_dia: 0.233, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 467, volume_peca_cm3: 2000, volume_fonte: 'caixa' },
     'o volume pela caixa master contada (30×20×10 ÷ 3)');
-  assert.deepStrictEqual([g.produtos['COMP-X'].volume_peca_cm3, g.produtos['COMP-X'].volume_fonte, g.produtos['COMP-X'].fluxo_cm3_dia], [200, 'peca', 33], 'o volume pela peça da tabela do Bling (10×5×4)');
+  assert.deepStrictEqual([g.produtos['COMP-X'].volume_peca_cm3, g.produtos['COMP-X'].volume_fonte, g.produtos['COMP-X'].fluxo_cm3_dia], [200, 'peca', 40], 'o volume pela peça da tabela do Bling (10×5×4), achada sem olhar maiúsculas');
   assert.deepStrictEqual(g.nao_sabidos.exemplos, [{ sku: 'KNL', motivo: 'nao_lido' }, { sku: 'PAI', motivo: 'pai' }]);
   assert.deepStrictEqual(GG.estado(), { ok: true, ultima: r });
   assert.deepStrictEqual(GG.ler(), { ok: true, dados: g });
-  assert.strictEqual(GI.texto(r), '4 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado): 2 produto(s), 5 visita(s) — A 2, B 0, C 0 · 3 item(ns) de 3 pedido(s) sem dar pra desmontar (fora da conta)');
-  assert.strictEqual(GI.texto(Object.assign({}, r, { com_classe: false, nao_sabidos: { itens: 0, pedidos: 0 } })), '4 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado): 2 produto(s), 5 visita(s) — sem classe ainda (menos de 14 dias de dado)');
+  assert.strictEqual(GI.texto(r), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado; 2 do Full fora): 2 produto(s), 6 visita(s) — A 2, B 0, C 0 · 3 item(ns) de 3 pedido(s) sem dar pra desmontar (fora da conta)');
+  assert.strictEqual(GI.texto(Object.assign({}, r, { full: 0, com_classe: false, nao_sabidos: { itens: 0, pedidos: 0 } })), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado): 2 produto(s), 6 visita(s) — sem classe ainda (menos de 14 dias de dado)');
   /* o arquivo dos conferidos em outro lugar (CONFERIDOS_FILE) */
   { const outro = path.join(tmp, 'conf-outro.json');
     fs.writeFileSync(outro, JSON.stringify({ z: { conferido_em: '2026-12-16T12:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] } }));
@@ -121,7 +126,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     assert.ok(!fs.existsSync(path.join(d2, GI.ARQUIVO)), 'nada gravado');
     fs.rmSync(path.join(d2, GK.ARQUIVO));
     const rr = await GI.criar({ CACHE_DIR: d2, agora: () => AG }).rodar();
-    assert.deepStrictEqual([rr.ok, rr.pedidos, rr.nao_sabidos.itens], [true, 0, 8], 'sem a composição lida ainda: nada se sabe (tudo dito), nada inventado');
+    assert.deepStrictEqual([rr.ok, rr.pedidos, rr.nao_sabidos.itens], [true, 0, 9], 'sem a composição lida ainda: nada se sabe (tudo dito), nada inventado');
     /* o disco que não grava: { ok: false } (a madrugada não cai) */
     const EA = require('../lib/escrita-atomica'), orig = EA.gravarAtomico;
     delete require.cache[require.resolve('../lib/galpao-giro')];

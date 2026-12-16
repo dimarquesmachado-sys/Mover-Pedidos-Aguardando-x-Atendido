@@ -267,7 +267,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Feito (6d2, 16/12) — as visitas, as peças, a classe e o fluxo** (`lib/galpao-giro`, a etapa da madrugada). **Uma mudança no
   desenho, e o porquê:** as visitas vêm dos pedidos **conferidos** no checkout (o que a equipe separou e conferiu de verdade, guardado
   30 dias), e não do histórico de vendas. No histórico, a venda do **Full** (que sai do galpão do Mercado Livre) não dá pra separar, e
-  contaria como visita que ninguém fez. O conferido guarda o kit inteiro: ele é desmontado pelo 6d1. Um pedido = uma visita ao
+  contaria como visita que ninguém fez. E o Full que chegou a ser finalizado no checkout também sai: o conferido passa a guardar a
+  marca dele (`full_ml`, desde 16/12), e o encerrado como Full despachado já vinha marcado. O conferido guarda o kit inteiro: ele é
+  desmontado pelo 6d1. Um pedido = uma visita ao
   produto (o mesmo produto por dois kits no mesmo pedido = uma). Classe por visitas: A até 80%, B até 95%, C o resto; com menos de 14
   dias de conferidos, ninguém tem classe. O produto sem visita na janela não entra (não vira C). O fluxo (cm³/dia) usa o volume da
   peça pela caixa master contada (a medida ÷ as peças) ou pela tabela do Bling; sem volume, sem fluxo. O item que não dá pra desmontar

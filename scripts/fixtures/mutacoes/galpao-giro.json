@@ -2,7 +2,8 @@
  "origem": "16/12 — 🔄 o giro e a classe de cada produto único (passo 6d do norte do estoque inteligente): o dono, \"evitar cagada do funcionário guardando coisa em lugar alto, que sai mto\"",
  "_nota": "lib/galpao-giro (a conta dos conferidos, a classe ABC por visitas, o fluxo, a rodada) e a etapa da madrugada (lib/checkout/noturna-empresa)",
  "testes": [
-  "scripts/teste-galpao-giro.js"
+  "scripts/teste-galpao-giro.js",
+  "scripts/teste-conferido-durabilidade.js"
  ],
  "mutacoes": [
   {
@@ -214,6 +215,42 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "    if (ctx && ctx.giroGalpao) {\n",
    "para": "    if (false) {\n"
+  },
+  {
+   "nome": "g32 o Full marcado contando",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (c.full_ml === true || c.sync_resolvido === 'full-ml-despachado') { full++; continue; }",
+   "para": "if (c.sync_resolvido === 'full-ml-despachado') { full++; continue; }"
+  },
+  {
+   "nome": "g33 o Full despachado contando",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (c.full_ml === true || c.sync_resolvido === 'full-ml-despachado') { full++; continue; }",
+   "para": "if (c.full_ml === true) { full++; continue; }"
+  },
+  {
+   "nome": "g34 o Full fora sem dizer",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "{ full++; continue; }",
+   "para": "{ continue; }"
+  },
+  {
+   "nome": "g35 a tabela só com o código exato",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "      if (!m) {\n        try {\n          const p = GCAT.produto(dir, sku)",
+   "para": "      if (false) {\n        try {\n          const p = GCAT.produto(dir, sku)"
+  },
+  {
+   "nome": "g36 o texto sem o Full",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(r.full ? '; ' + r.full + ' do Full fora' : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "c1 o conferido sem a marca do Full",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "full_ml: !!(snapC && snapC.full_ml),",
+   "para": "full_ml: false,"
   }
  ]
 }
