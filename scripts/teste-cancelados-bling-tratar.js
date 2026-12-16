@@ -224,6 +224,12 @@ const TKCANC = (id, extra) => Object.assign({ id, status: 'CANCELLED', rts_time:
       assert.deepStrictEqual([r.ok, r.etapa, r.erro], [false, 'no_lote', 'o Expedição registra esse pedido como BIPADO num lote ainda ABERTO (não foi entregue ao motorista por lá) — tire o pacote do lote no app de Expedição (ele avisa NÃO ENTREGAR) e trate de novo; não trato enquanto estiver bipado']);
       c = cena({ extra: expd({ 602: 'lote_aberto' }) }); r = await c.pedir('?preparar=602'); assert.deepStrictEqual([r.ok, r.etapa, c.tkIdas.length], [false, 'no_lote', 0], 'nem consulta o TikTok');
       c = cena({ extra: expd({ 604: 'lote_aberto' }) }); r = await c.pedir('?resolver=604&como=devolvida&confirma=sim&conferi=sim'); assert.deepStrictEqual([r.ok, r.etapa, c.tratados()], [false, 'no_lote', null], 'nada gravado');
+      /* (15/12 — item E2: A200) RETIDO (o pacote com problema ficou no galpão): fica no aviso, marcado — e NÃO autoriza nada sozinho: o
+         tratar confere no marketplace (o TikTok) ou pede a palavra do admin, como o "não sei" */
+      x = expd({ 601: 'retido', 603: 'expedido' }); c = cena({ extra: x }); r = await c.pedir('');
+      assert.deepStrictEqual([r.pendentes.filter((p) => p.pedido_id === '601').map((p) => [p.confirmacao, p.retido_no_galpao]), r.saiu_pelo_expedicao.map((p) => p.pedido_id), r.expedicao.respondeu], [[['admin', true]], ['603'], true], 'retido: no aviso, marcado');
+      c = cena({ extra: expd({ 604: 'retido' }) }); r = await c.pedir('?preparar=604');
+      assert.deepStrictEqual([r.ok, r.etapa], [false, 'confirme_no_marketplace'], 'retido não vale como "não saiu" do Expedição: pede a confirmação');
       /* tiraram do lote: o Expedição passa a dizer "não saiu" — trata, sem perguntar */
       c = cena({ extra: expd({ 604: 'nao_expedido' }) }); r = await c.pedir('?preparar=604'); assert.deepStrictEqual([r.ok, r.confirmacao], [true, 'expedicao']);
       /* onde há leitor do marketplace, "não expedido" NÃO dispensa o leitor: os dois têm que concordar */
