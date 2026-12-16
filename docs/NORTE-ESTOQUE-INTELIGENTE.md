@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
-| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ⬜ (6f2) a casa sugerida (e o volume da área) · ⬜ (6f3) a separação tirando da casa |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ⬜ (6f2b) a tela das casas, fixar e trocar (e o volume da área) · ⬜ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
@@ -364,6 +364,20 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   - o que não tem número fica sem: sem a medida da posição, sem máximo (—); sem o volume, sem alvo; sem o giro, sem mínimo.
 
   Falta o volume da área de picking (D5: o que as casas somam): ele vem de quem escolhe as casas (6f2).
+- **Feito (6f2a, 16/12) — a casa sugerida** (`lib/galpao-casa › sugerir`, a escolha pura). Os produtos A e B escolhem na ordem do
+  **COI** (o volume na casa ÷ as visitas; com o espaço pela raiz quadrada, √fluxo ÷ visitas): o menor primeiro, empate pelo mais
+  visitado; o sem COI (sem o volume da peça) escolhe depois, pelas visitas. Cada um:
+  - só **posição 🟢 ou 🟡** (6e1), nunca o alto, a escada, a sem zona ou a área de defeito;
+  - a casa de um produto não é casa de outro, e a posição com **outro produto** contado não é sugerida (D17): tirar o que está lá
+    é a troca de lugar (8b2). A posição que **já tem** o produto vem primeiro: não mexe em nada;
+  - a **melhor zona** primeiro e, nela, perto da casa do **par de maior afinidade** já escolhido (a mesma rua, o andar mais perto);
+    sem par, a mais perto da entrada;
+  - **sem congestionar** (D14): a rua que passaria de ~40% das visitas da classe A fica pra depois. O 1º produto de uma rua sempre
+    entra (o que sozinho passa dos 40% não tem como se dividir); sem outra rua, fica onde dá, marcado `congestiona`;
+  - a posição que se **sabe** pequena demais pro produto é pulada; a que não se sabe (sem medida) vale.
+
+  Falta (6f2b): a tela 🏠 Casas, com a sugestão, o tamanho (6f1, com o volume da área = o que as casas somam) e o admin fixando ou
+  trocando a casa, gravada no produto por empresa.
 
 ### 6g — Onde guardar: a sugestão no 📥 Guardar
 
@@ -576,6 +590,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D14 | Quanto das visitas da classe A uma rua pode ter (pra não congestionar) | ~40% |
 | D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos nos 30 dias dos conferidos (o que o checkout guarda — 6d3) |
 | D16 | **Até que altura de longarina a empilhadeira guarda palete**, e quanto ela levanta lá no alto. A máquina (o dono, 16/12): Paletrans PTL 1654 Fast, 1.600 kg, elevação máxima 5,40 m | longarina com o topo até 530 cm (5,40 m − 10 cm pra passar o palete por cima dela); acima, o nível não recebe palete. Quanto ela levanta no alto: até ver a tabela de carga (a placa da máquina), vale o D3 |
+| D17 | A casa sugerida pode ir pra uma posição que tem **outro produto** contado? | não: só posição vazia ou que já tem o produto; tirar o que está lá é a troca de lugar (8b2), com o dia e o limite dela (D8) |
 
 ---
 

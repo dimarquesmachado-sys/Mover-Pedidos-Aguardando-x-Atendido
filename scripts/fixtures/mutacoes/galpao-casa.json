@@ -1,6 +1,6 @@
 {
  "origem": "16/12 — 🏠 o tamanho da casa de cada produto (passo 6f1 do norte do estoque inteligente): o alvo pela raiz quadrada do fluxo, o mínimo e o máximo, em peças",
- "_nota": "lib/galpao-casa (a fatia pela raiz quadrada, o alvo em caixas inteiras com a capacidade de trava, o mínimo cortado e dito, a casa pequena demais)",
+ "_nota": "lib/galpao-casa (a fatia pela raiz quadrada, o alvo em caixas inteiras com a capacidade de trava, o mínimo cortado e dito, a casa pequena demais, a casa sugerida)",
  "testes": [
   "scripts/teste-galpao-casa.js"
  ],
@@ -148,6 +148,156 @@
    "arquivo": "lib/galpao-casa.js",
    "de": "cobre_dias: alvo !== null && positivo(x.pecas_dia) ?",
    "para": "cobre_dias: alvo !== null ?"
+  },
+  {
+   "nome": "s1 o COI pelo fluxo e não pela raiz",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "Math.sqrt(p.fluxo_cm3_dia) / p.visitas_dia : null",
+   "para": "p.fluxo_cm3_dia / p.visitas_dia : null"
+  },
+  {
+   "nome": "s2 o maior COI primeiro",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "(a.coi !== null && a.coi - b.coi)",
+   "para": "(a.coi !== null && b.coi - a.coi)"
+  },
+  {
+   "nome": "s3 o empate sem as visitas",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "|| (b.p.visitas_dia || 0) - (a.p.visitas_dia || 0) ||",
+   "para": "||"
+  },
+  {
+   "nome": "s4 o sem COI primeiro",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "(a.coi === null) - (b.coi === null)",
+   "para": "(b.coi === null) - (a.coi === null)"
+  },
+  {
+   "nome": "s5 o C com casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": ".filter((s) => pr[s] && COM_CASA.indexOf(pr[s].classe) >= 0)",
+   "para": ".filter((s) => pr[s])"
+  },
+  {
+   "nome": "s6 o alto como casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "!q.defeito && ZONAS_CASA.indexOf(q.zona) >= 0",
+   "para": "!q.defeito && q.zona"
+  },
+  {
+   "nome": "s7 o defeito como casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "(q) => !q.defeito && ZONAS_CASA",
+   "para": "(q) => ZONAS_CASA"
+  },
+  {
+   "nome": "s8 a casa de dois produtos",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      if (tomada[q.codigo]) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "s9 a posição de outro produto",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      if (ali.some((s) => s !== l.sku)) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "s10 o que não cabe sugerido",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "try { return cabe(l.sku, q.codigo) !== false; } catch (e) { return true; }",
+   "para": "return true;"
+  },
+  {
+   "nome": "s11 o cabe que estoura derruba",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "try { return cabe(l.sku, q.codigo) !== false; } catch (e) { return true; }",
+   "para": "return cabe(l.sku, q.codigo) !== false;"
+  },
+  {
+   "nome": "s12 a posição já dele esquecida",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (jaTem.length) escolha = jaTem.slice().sort(E.comparar)[0];",
+   "para": "    if (false) escolha = jaTem.slice().sort(E.comparar)[0];"
+  },
+  {
+   "nome": "s13 a já dele sem a de menos esforço",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "escolha = jaTem.slice().sort(E.comparar)[0];",
+   "para": "escolha = jaTem[jaTem.length - 1];"
+  },
+  {
+   "nome": "s14 sem o limite da rua",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "(usoRua[q.rua] || 0) > 0 && ((usoRua[q.rua] || 0) + v) / totalA > limite",
+   "para": "false"
+  },
+  {
+   "nome": "s15 o 1º da rua barrado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "!(v > 0 && totalA > 0 && (usoRua[q.rua] || 0) > 0 &&",
+   "para": "!(v > 0 && totalA > 0 &&"
+  },
+  {
+   "nome": "s16 o congestiona calado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "congestiona = v > 0;",
+   "para": "congestiona = false;"
+  },
+  {
+   "nome": "s17 a mão antes do ouro",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      pool = pool.filter((q) => q.zona === melhorZona);\n",
+   "para": ""
+  },
+  {
+   "nome": "s18 sem o par perto",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const daRua = par ? pool.filter((q) => q.rua === casas[par.sku].rua) : [];",
+   "para": "const daRua = [];"
+  },
+  {
+   "nome": "s19 o par sem o andar mais perto",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "escolha = daRua.slice().sort((a, b) => dist(a) - dist(b) || E.comparar(a, b))[0];",
+   "para": "escolha = daRua.slice().sort(E.comparar)[daRua.length - 1];"
+  },
+  {
+   "nome": "s20 o par sem casa valendo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": ".find((a) => a && casas[a.sku]);",
+   "para": ".find((a) => a);"
+  },
+  {
+   "nome": "s21 a posição livre de novo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    tomada[escolha.codigo] = l.sku;\n",
+   "para": ""
+  },
+  {
+   "nome": "s22 a rua sem o peso",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (v > 0) usoRua[escolha.rua] = (usoRua[escolha.rua] || 0) + v;\n",
+   "para": ""
+  },
+  {
+   "nome": "s23 o B pesando na rua",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const v = l.p.classe === 'A' && positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0;",
+   "para": "const v = positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0;"
+  },
+  {
+   "nome": "s24 o limite fixo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const limite = typeof x.limiteRua === 'number' && x.limiteRua > 0 ? x.limiteRua : LIMITE_RUA;",
+   "para": "const limite = LIMITE_RUA;"
+  },
+  {
+   "nome": "s25 o ja_esta sempre falso",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "ja_esta: jaTem.length > 0 }",
+   "para": "ja_esta: false }"
   }
  ]
 }
