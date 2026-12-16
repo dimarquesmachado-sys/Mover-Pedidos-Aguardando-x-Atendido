@@ -106,7 +106,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
-| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ⬜ (6c3) a conta usar o "já coube" |
+| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
@@ -214,8 +214,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   a área de defeito, o prédio ou o nível com medida pra conferir, e as medidas que não leram. Uma escolha minha: as caixas que
   somam MAIS volume do que o lugar tem não ensinam. Isso não é a equipe guardando melhor que a conta, é medida ou contagem errada,
   e uma observação errada guardada nunca sairia (só sobe). A rodada diz quantas são.
-  Falta o 6c3: a conta passar a valer a observada quando ela passa da calculada, com as travas por cima (peso, empilhamento), e a
-  tela dizer "já couberam N aqui".
+- **Feito (6c3, 16/12).** A conta do quanto cabe (a 📍 posição e o 📏 espaço) passa a valer o que já coube quando ele passa da conta
+  das medidas (`lib/galpao-ja-coube › aplicar`), com as travas por cima: o empilhamento (as camadas que a caixa aguenta × o máximo
+  por camada, em pé ou deitada) e o peso (o limite ÷ o peso de uma caixa). A trava que deixa no máximo a conta: vale a conta. Só pra
+  caixa master (nunca a peça solta). O selo da posição diz "🧱 já couberam N caixas"; no título, a conta das medidas e de onde veio
+  (a posição de mesma medida e a data da contagem). O arquivo que não lê: vale a conta.
 - **Aceite (Codex).** A posição com código conta as caixas pelos registros delas (nunca as peças ÷ a última caixa do produto);
   a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
   a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição

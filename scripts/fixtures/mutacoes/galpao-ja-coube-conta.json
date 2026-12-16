@@ -1,0 +1,112 @@
+{
+ "origem": "16/12 — 📚 o que já coube na conta (passo 6c3 do norte do estoque inteligente): \"a tela diz 'já couberam 10 aqui'\" e \"nunca passa de uma TRAVA\"",
+ "_nota": "lib/galpao-ja-coube › aplicar (com as travas), as rotas /localizacao-ver e /localizacao-espaco (lib/checkout/rotas-galpao-local) e o selo 🧱 da posição (localizacao.html › capTag)",
+ "testes": [
+  "scripts/teste-galpao-ja-coube.js",
+  "scripts/teste-galpao-capacidade-posicao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a peça solta usando o que já coube",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "|| FONTES_CONTA.indexOf(cap.fonte) < 0) return cap;",
+   "para": ") return cap;"
+  },
+  {
+   "nome": "c2 a última caixa do produto sem o que já coube",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const FONTES_CONTA = ['caixas', 'posicao', 'produto'];",
+   "para": "const FONTES_CONTA = ['caixas', 'posicao'];"
+  },
+  {
+   "nome": "c3 sem a trava do empilhamento",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (L.max_camadas != null && L.max_camadas >= 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "c4 o empilhamento só em pé",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "Math.max(Number(cap.por_camada) || 0, (cap.deitada && Number(cap.deitada.por_camada)) || 0)",
+   "para": "(Number(cap.por_camada) || 0)"
+  },
+  {
+   "nome": "c5 sem a trava do peso",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (L.peso_caixa_kg > 0 && L.limite_kg != null && L.limite_kg >= 0) {\n    const t = Math.floor",
+   "para": "if (false) {\n    const t = Math.floor"
+  },
+  {
+   "nome": "c6 a trava do peso com o nome errado",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "por = 'peso'; }",
+   "para": "por = 'empilhamento'; }"
+  },
+  {
+   "nome": "c7 a trava cortando abaixo da conta",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (!(n > calc)) return cap;   /* (o que já coube",
+   "para": "if (false) return cap;   /* (o que já coube"
+  },
+  {
+   "nome": "c8 a deitada da conta junto",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "  delete r.deitada;",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "c9 sem o peso dela",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (L.peso_caixa_kg > 0) r.peso_kg =",
+   "para": "if (false) r.peso_kg ="
+  },
+  {
+   "nome": "c10 mexendo na conta de entrada",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const r = Object.assign({}, cap, {",
+   "para": "const r = Object.assign(cap, {"
+  },
+  {
+   "nome": "c11 a posição sem o que já coube",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const cap = med ? comJaCoube(GPAL.capacidadeDoItem(med, b.endereco.codigo, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it)), it.sku, jc) : null;",
+   "para": "const cap = med ? GPAL.capacidadeDoItem(med, b.endereco.codigo, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it)) : null;"
+  },
+  {
+   "nome": "c12 o espaço sem o que já coube",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const cap = med ? comJaCoube(GPAL.capacidadeDoItem(med, e, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it)), it.sku, jc) : null;",
+   "para": "const cap = med ? GPAL.capacidadeDoItem(med, e, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it)) : null;"
+  },
+  {
+   "nome": "c13 o que já coube de outro lugar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "GJC.melhor(jc, sku, cap.caixa, cap.lugar, chaveSku)",
+   "para": "GJC.melhor(jc, sku, cap.caixa, cap.caixa, chaveSku)"
+  },
+  {
+   "nome": "c14 a tela sem o já couberam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (c.ja_coube) {\n    const j = c.ja_coube",
+   "para": "  if (false) {\n    const j = c.ja_coube"
+  },
+  {
+   "nome": "c15 a tela dizendo já couberam com a trava",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(c.caixas < j.caixas ? 'cabem ' : 'já couberam ')",
+   "para": "('já couberam ')"
+  },
+  {
+   "nome": "c16 a tela sem a data da contagem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(dia ? ', contada ' + dia : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "c17 a tela sem a conta das medidas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'; a conta das medidas dá ' + c.calculada +",
+   "para": "'' +"
+  }
+ ]
+}

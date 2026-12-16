@@ -223,6 +223,72 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-j
   assert.strictEqual(J.texto('x'), '✗ sem resposta');
   assert.strictEqual(J.texto({ ok: false }), '✗ sem resposta');
 
+  /* ═══ 6c3 — a conta com o que já coube (aplicar) ═══ */
+  { const base = { caixas: 12, camadas: 2, por_camada: 6, altura_camada: 30, limitado_por: 'altura', sentido: 'em_pe', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, deitada: { caixas: 14, camadas: 2, por_camada: 7 } };
+    const OB = { caixas: 20, endereco: 'A-02-06-02', contado_em: '2026-12-15T10:00:00Z' };
+    assert.strictEqual(J.aplicar(base, null), base, 'sem o que já coube: a conta');
+    assert.strictEqual(J.aplicar(base, { caixas: 12 }), base, 'igual à conta: a conta');
+    assert.strictEqual(J.aplicar(base, { caixas: 7 }), base, 'menor que a conta: a conta');
+    for (const ruim of [{ caixas: 0 }, { caixas: -3 }, { caixas: 'x' }, {}]) assert.strictEqual(J.aplicar(base, ruim), base, JSON.stringify(ruim));
+    const r1 = J.aplicar(base, OB);
+    assert.deepStrictEqual(r1, { caixas: 20, camadas: 2, por_camada: 6, altura_camada: 30, limitado_por: null, sentido: 'em_pe', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, calculada: 12,
+      ja_coube: { caixas: 20, endereco: 'A-02-06-02', contado_em: '2026-12-15T10:00:00Z' } }, 'passou da conta: vale o que já coube (a deitada da conta sai)');
+    assert.deepStrictEqual([base.caixas, base.deitada.caixas, base.limitado_por], [12, 14, 'altura'], 'a conta de entrada não muda');
+    assert.deepStrictEqual(J.aplicar(base, { caixas: 20 }).ja_coube, { caixas: 20, endereco: null, contado_em: null });
+    /* em pé não cabe, deitada cabe 8: a conta é 8 */
+    { const so = { caixas: 0, camadas: 0, por_camada: 10, limitado_por: 'altura', lugar: LUGAR, caixa: CX, fonte: 'caixas', tem: 3, deitada: { caixas: 8, camadas: 1, por_camada: 8 } };
+      assert.deepStrictEqual([J.aplicar(so, { caixas: 10 }).caixas, J.aplicar(so, { caixas: 10 }).calculada], [10, 8]);
+      assert.strictEqual(J.aplicar(so, { caixas: 8 }), so); }
+    assert.strictEqual(J.aplicar(Object.assign({}, base, { fonte: 'produto' }), OB).caixas, 20, 'a última caixa do produto: também');
+    { const un = Object.assign({}, base, { fonte: 'unidade' }); assert.strictEqual(J.aplicar(un, OB), un, 'a peça solta: nunca (o que já coube é da caixa master)'); }
+    { const sem = { caixas: null, motivo: 'chapa' }; assert.strictEqual(J.aplicar(sem, OB), sem, 'sem a conta: nada (nunca vira capacidade sem a medida)'); }
+    assert.strictEqual(J.aplicar(null, OB), null);
+    /* AS TRAVAS por cima: o empilhamento (2 camadas × o máximo por camada, em pé 6 ou deitada 7 = 14) e o peso (300 kg ÷ 20 kg = 15) */
+    assert.deepStrictEqual((({ caixas, limitado_por, calculada, ja_coube }) => [caixas, limitado_por, calculada, ja_coube.caixas])(J.aplicar(base, OB, { max_camadas: 2 })), [14, 'empilhamento', 12, 20]);
+    assert.deepStrictEqual((({ caixas, limitado_por, peso_kg }) => [caixas, limitado_por, peso_kg])(J.aplicar(base, OB, { peso_caixa_kg: 20, limite_kg: 300 })), [15, 'peso', 300]);
+    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 300 })), [14, 'empilhamento'], 'as duas: a menor');
+    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 260 })), [13, 'peso']);
+    assert.strictEqual(J.aplicar(base, OB, { max_camadas: 1 }), base, 'a trava que deixa no máximo a conta: a conta, sem mudar nada (o limite novo corta a observada)');
+    assert.strictEqual(J.aplicar(base, OB, { peso_caixa_kg: 20, limite_kg: 100 }), base);
+    assert.deepStrictEqual((({ caixas, limitado_por, peso_kg }) => [caixas, limitado_por, peso_kg])(J.aplicar(base, OB, { peso_caixa_kg: 2, limite_kg: 1000 })), [20, null, 40], 'o peso que não corta: o peso dela, sem "limitado"');
+    for (const solto of [{ max_camadas: null }, { max_camadas: -1 }, { peso_caixa_kg: 0, limite_kg: 10 }, { peso_caixa_kg: 20, limite_kg: null }, { peso_caixa_kg: 20, limite_kg: -1 }]) {
+      assert.strictEqual(J.aplicar(base, OB, solto).caixas, 20, 'limite que não vale: ' + JSON.stringify(solto));
+    } }
+  /* AS ROTAS: a 📍 posição e o 📏 espaço com o que já coube guardado (o arquivo da empresa) */
+  { const R = require('../lib/checkout/rotas-galpao-local');
+    const ctx = { prefixo: '/girassol-backup-offline', marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: cache, empresaId: 'girassol',
+      readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } },
+      MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'), readBody: async (req) => req.corpo,
+      validarSessao: (c) => (c ? { nome: 'chefe' } : null), souAdmin: (q) => q === 'chefe', json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0,
+      blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => /^K-/.test(e), vizinha: () => null };
+    const h = R.criar(ctx);
+    const pedir = async (rota) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie: 'ok' } }, res, new URL('http://x/girassol-backup-offline' + rota), 'GET'); return res; };
+    const itemP1 = est.doEndereco(P1, { caixas: true }).itens.find((x) => x.sku === 'DISCO');
+    const calc = PL.cabemDe(PL.capacidadeDoItem(GM.todas().medidas, P1, itemP1));
+    assert.ok(calc > 0 && calc < 99, 'a conta das medidas: ' + calc);
+    const L0 = { tipo: lugarTopo.tipo, largura: lugarTopo.largura, fundo: lugarTopo.fundo, altura: lugarTopo.altura };
+    fs.writeFileSync(arq, JSON.stringify({ versao: 1, produtos: { DISCO: [{ caixa: { l: 30, a: 40, p: 30 }, lugar: L0, caixas: 99, endereco: P2, contado_em: '2026-12-15T10:00:00Z', em: '2026-12-16T03:00:00.000Z' }] } }));
+    let rv = await pedir('/localizacao-ver?codigo=' + P1);
+    const capV = rv.o.itens.find((x) => x.sku === 'DISCO').capacidade;
+    assert.deepStrictEqual([rv.st, capV.caixas, capV.calculada, capV.ja_coube, capV.tem], [200, 99, calc, { caixas: 99, endereco: P2, contado_em: '2026-12-15T10:00:00Z' }, 27], 'a posição: vale o que já coube num lugar de mesma medida');
+    assert.ok(!('capacidade' in rv.o.itens.find((x) => x.sku === 'LIXA')) || !rv.o.itens.find((x) => x.sku === 'LIXA').capacidade.ja_coube, 'a peça solta: sem o que já coube');
+    let re = await pedir('/localizacao-espaco');
+    const capE = re.o.itens.find((x) => x.endereco === P1 && x.sku === 'DISCO').capacidade;
+    assert.deepStrictEqual([re.st, capE.caixas, capE.ja_coube.caixas], [200, 99, 99], 'o espaço: a mesma conta');
+    assert.ok(!re.o.itens.find((x) => x.endereco === P2 && x.sku === 'BALDE').capacidade.ja_coube, 'o BALDE, que nunca coube mais que a conta: a conta');
+    /* o arquivo que não lê: a conta (nunca um número inventado) */
+    fs.writeFileSync(arq, '{ quebrado');
+    rv = await pedir('/localizacao-ver?codigo=' + P1); re = await pedir('/localizacao-espaco');
+    assert.deepStrictEqual([PL.cabemDe(rv.o.itens.find((x) => x.sku === 'DISCO').capacidade), rv.o.itens.find((x) => x.sku === 'DISCO').capacidade.ja_coube, PL.cabemDe(re.o.itens.find((x) => x.endereco === P1 && x.sku === 'DISCO').capacidade)], [calc, undefined, calc]);
+    fs.rmSync(arq);
+    rv = await pedir('/localizacao-ver?codigo=' + P1);
+    assert.strictEqual(rv.o.itens.find((x) => x.sku === 'DISCO').capacidade.caixas, calc, 'nada aprendido ainda: a conta');
+    /* a área de defeito: nem a conta nem o que já coube */
+    fs.writeFileSync(arq, JSON.stringify({ versao: 1, produtos: { DISCO: [{ caixa: CX, lugar: L0, caixas: 99 }] } }));
+    rv = await pedir('/localizacao-ver?codigo=K-09-01-01');
+    assert.ok(rv.o.itens.every((x) => !('capacidade' in x)));
+    fs.rmSync(arq); }
+
   /* ═══ a etapa da madrugada ═══ */
   { const NE = require('../lib/checkout/noturna-empresa'), { pecasFalsas } = require('./_fonte-noturna');
     assert.ok(NE.PECAS_NOTURNA.includes('jaCoubeGalpao'), 'a peça é obrigatória na madrugada');
