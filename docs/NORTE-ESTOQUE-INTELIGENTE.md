@@ -21,11 +21,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | O erro de hoje (palavras do dono) | A regra do sistema | Onde entra |
 |---|---|---|
-| "guardando coisa em lugar alto, que sai mto" | **O que sai muito fica embaixo e perto.** Produto de giro alto nunca é sugerido em nível de empilhadeira, só no chão ou na zona de ouro da estante. No alto fica a reserva em caixa master fechada. | 6d, 6e, 6f, 6g |
-| "evitando movimentar empilhadeira à toa" | **Empilhadeira só pra reserva, e em lote.** A separação tira do picking, que fica embaixo. A empilhadeira desce caixa master na reposição, várias descidas numa volta só, fora do pico. Pedido de uma peça nunca manda descer palete. | 6g, 8b1, 8b2 |
-| "ou colocar peso no alto" | **O pesado vai embaixo e o limite nunca passa.** Peso por posição, nível e módulo é TRAVA, não sugestão. Entre duas posições boas, o mais pesado fica na mais baixa. Dentro do palete, a camada mais pesada vai embaixo. | 6b, 6f, 6h |
-| "deixando uma caixa só onde cabem 20" | **A posição do tamanho certo.** Primeiro completa a posição do mesmo produto que ainda tem espaço. Depois vem a MENOR posição vazia em que cabe. O que ficou espalhado ou ocupando pouco vira tarefa de juntar. | 6b, 6c, 6f, 8b2 |
-| "fazer o estoquista andar o menos possível" | **Menos visitas e mais perto.** Quem é mais visitado fica mais perto da bancada (a classe é por VISITAS, não por peças). O picking guarda dias de pedidos, sem reposição a toda hora. A separação continua na ordem de andar. | 6d, 6e, 6g, 8b3 |
+| "guardando coisa em lugar alto, que sai mto" | **O que sai muito fica embaixo e perto.** O que a separação vai pegar (a casa do produto) nunca é sugerido em nível de empilhadeira, só no chão ou na zona de ouro da estante. No alto fica só a reserva, em caixa master fechada. O estoquista que bipa o alto pra isso tem que confirmar e ouve o porquê. | 6d, 6e, 6f, 6g |
+| "evitando movimentar empilhadeira à toa" | **Empilhadeira só pra reserva, e em lote.** A separação tira da casa, que fica embaixo. A empilhadeira desce caixa master na reposição, várias descidas numa volta só, fora do pico. Pedido de uma peça nunca manda descer palete. | 6f, 8b1, 8b2 |
+| "ou colocar peso no alto" | **O pesado vai embaixo e o limite nunca passa.** Peso por posição, nível e módulo é TRAVA, não sugestão. Entre duas posições boas, o mais pesado fica na mais baixa. Dentro do palete, a camada mais pesada vai embaixo. | 6b, 6g, 6h |
+| "deixando uma caixa só onde cabem 20" | **A posição do tamanho certo.** Primeiro completa a posição do mesmo produto que ainda tem espaço (na zona permitida). Depois vem a MENOR posição vazia em que cabe. O que ficou espalhado ou ocupando pouco vira tarefa de juntar. | 6b, 6c, 6g, 8b2 |
+| "fazer o estoquista andar o menos possível" | **Menos visitas e mais perto.** Quem é mais visitado fica mais perto da bancada (o LUGAR é pela visita, não pelas peças). A casa guarda dias de PEÇAS, sem reposição a toda hora. A separação continua na ordem de andar. | 6d, 6e, 6f, 8b3 |
 | "tudo tem q ser inteligente" | **O sistema propõe, aprende e mede.** Cada sugestão diz o porquê em uma linha. O desvio do estoquista é registrado e ensina. E um painel mostra se o galpão está melhorando (seção 6). | todos, 10e |
 
 ---
@@ -33,8 +33,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 ## 2. Os princípios (valem pra todos os passos)
 
 1. **O sistema sugere; o estoquista confirma.** A sugestão vem pronta (bipar e guardar) e o estoquista pode escolher outra
-   posição. O sistema TRAVA só o que é perigoso ou impossível: passa do peso, não cabe pela medida, área de defeito. Fora isso,
-   ele avisa e o estoquista decide. O desvio fica registrado (com o motivo de um toque) e serve pra aprender (6c).
+   posição. Três níveis:
+   - **RECUSA** o que é perigoso ou impossível: passa do peso, não cabe pela medida, área de defeito;
+   - **PEDE CONFIRMAÇÃO, com o porquê,** o que é o erro que o dono quer acabar: a casa de um produto que sai muito indo pro
+     alto, o pesado subindo. O estoquista pode ter razão (a casa cheia, a posição bloqueada), então ele confirma e o motivo fica;
+   - **SÓ AVISA** o resto.
+
+   O desvio fica registrado (com o motivo de um toque) e serve pra aprender (6c).
 2. **O que os estoquistas já fazem é o padrão de ouro** (o dono, 15/12): o que JÁ COUBE numa posição vale mais que a conta.
    "Cabe 10 naquele espaço" visto no galpão manda, mesmo que o cálculo diga 8 (6c).
 3. **Número errado é pior que número ausente.** Sem a medida da caixa, a medida da posição, o peso ou o giro, a sugestão diz o
@@ -60,7 +65,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | Quanto tem de cada produto em cada posição, quem contou e quando | ✅ | `lib/galpao-estoque` |
 | Caixa master: Sim/Não por posição, peças por caixa, a MEDIDA da caixa, o código (LPN) | ✅ (a medida conforme a equipe conta) | `lib/galpao-estoque`, `lib/galpao-lpn` |
 | Medidas das posições: vão, coluna, altura de cada longarina, folga até o teto, profundidade da estante; a altura livre e a CARGA de cada nível | 🔄 a rua A medida; o resto a equipe mede pela 📏 | `lib/galpao-medidas` |
-| Como montar o palete (caixas por camada, em pé e deitada) | ✅ 6a | `lib/galpao-palete` |
+| Como montar o palete (caixas por camada, em pé e deitada) | 🔄 6a, no PR #1342 (aberto) | `lib/galpao-palete` |
 | Peso de cada produto (bruto/líquido, do Bling) e peso de cada posição, nível e prédio | ✅ | `lib/galpao-pesos` |
 | Limites de peso (posição, nível, módulo, bandeja) | ⬜ o dono fecha os números (NORTE-WMS, "Peso") | — |
 | Saídas da separação (vezes e peças por produto e posição, por dia), curva ABC, "fundo da rua" | ✅ desde 05/12 | `lib/galpao-saidas` |
@@ -77,13 +82,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 
 | # | Passo | Estado |
 |---|---|---|
-| 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
+| 6a | Como montar o palete (caixas por camada) | 🔄 #1342 (aberto; o 6b começa depois do merge) |
 | 6b | Quanto cabe em cada posição, por produto | ⬜ |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado | ⬜ |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
-| 6f | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
-| 6g | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -91,16 +96,17 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
 
-**Por que nessa ordem.** 6b–6e são a FUNDAÇÃO: o sistema só decide bem sabendo quanto cabe (6b), o que o galpão já mostrou
-(6c), quem sai muito (6d) e quanto custa cada lugar (6e). 6f é a primeira DECISÃO e a de maior efeito: toda compra que chega já
-vai pro lugar certo e o galpão melhora sozinho, sem mover nada do que está guardado. 6g dá a cada produto que sai muito uma casa
-embaixo e põe o resto na reserva; sem isso a reposição (8b1) não sabe de onde pra onde. 8b2 e 8b3 consertam o que JÁ está mal
-guardado (custa movimento, por isso vem depois da entrada certa). 8b4 mantém o número confiável, que é a base de tudo. 6h entra
-quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não sobe) cobre. 10e mede se funcionou.
+**Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
+que o galpão já mostrou (6c), quem sai muito (6d) e quanto custa cada lugar (6e). Cada um usa só os de antes. 6f dá a cada
+produto uma casa embaixo e põe o resto na reserva: é o que a sugestão de onde guardar precisa saber (quanto vai pra casa, quanto
+vai pro alto). 6g é a DECISÃO de maior efeito: toda compra que chega já vai pro lugar certo e o galpão melhora sozinho, sem
+mover nada do que está guardado. 8b1 repõe a casa a partir da reserva (precisa das duas, 6f). 8b2 e 8b3 consertam o que JÁ está
+mal guardado (custa movimento, por isso vem depois da entrada certa). 8b4 mantém o número confiável, que é a base de tudo. 6h
+entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado não sobe) cobre. 10e mede se funcionou.
 
 ---
 
-### 6a ✅ — Como montar o palete (caixas por camada)
+### 6a 🔄 — Como montar o palete (caixas por camada) — PR #1342, aberto
 
 - **O quê.** No 🚚 A guardar, cada produto com a caixa master medida mostra: quantas caixas a nota traz, quantas vão em cada
   camada (em pé; e deitada, quando cabe mais) e o desenho da camada vista de cima.
@@ -108,7 +114,8 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
   andar com 5 caixas". Palete mal montado desperdiça a posição inteira, e é a base do "quanto cabe" (6b).
 - **Como.** O palete montado é o PBR com as caixas: 103 cm de largura (o vão de 229 com 7,5 cm de folga de cada lado) por 125 de
   fundo (5 cm passando atrás). A camada mistura os dois sentidos da caixa em dois blocos, o padrão que os montadores usam.
-  `lib/galpao-palete` (`camada`, `montar`, `noNivel`).
+  `lib/galpao-palete` (`camada`, `montar`, `noNivel`) — está no #1342; até ele ser mergeado, não está na `main`, e o 6b
+  espera por ele.
 
 ### 6b — Quanto cabe em cada posição, por produto
 
@@ -121,10 +128,10 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
   
   Junto vai o PESO: caixas × peso da caixa (o peso do produto × peças por caixa). Quando o limite (6h) existir, cabe o MENOR dos
   dois, a medida ou o peso. E o empilhamento: as camadas nunca passam do máximo que a caixa aguenta (D4), quando se souber.
-- **Por quê.** Sem "quanto cabe" não há "onde cabe" (6f), nem "posição mal usada" (6c), nem máximo do picking (6g).
+- **Por quê.** Sem "quanto cabe" não há "onde cabe" (6g), nem "posição mal usada" (6c), nem máximo da casa (6f).
 - **Como.** Uma função pura no `lib/` (na `galpao-palete` ou numa `galpao-capacidade`) que recebe a posição medida e a caixa e
   devolve `{ caixas, camadas, por_camada, sentido, limitado_por: 'altura'|'peso'|'empilhamento'|'largura', peso_kg }`, ou `null`
-  sem medida. Mostrada no 📍 Mapeamento (o card da posição: "cabe 20 caixas de X") e usada por 6c e 6f.
+  sem medida. Mostrada no 📍 Mapeamento (o card da posição: "cabe 20 caixas de X") e usada por 6c, 6f e 6g.
 - **Aceite (Codex).** Testada pela função de produção: o caso que não cabe na largura (vão estreito, B-01/D-01 de 1 palete)
   dá 0 com `limitado_por: 'largura'`; o nível de chapa usa a largura toda; sem medida da posição ou da caixa dá `null` (nunca
   0); o peso só limita quando há limite. Prova por mutação.
@@ -133,9 +140,12 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 
 - **O quê.** Ler o galpão como ele está e:
   1. **o que JÁ COUBE** (o padrão de ouro): em cada posição com caixa master contada, quantas caixas estão lá (as peças ÷ as
-     peças por caixa). O MAIOR número já visto pra aquele produto naquele tipo de posição (a mesma altura livre e o mesmo vão,
-     arredondados) fica guardado como a capacidade observada. Quando a observada passa da calculada (6b), vale a observada e a
-     tela diz: "já couberam 10 aqui";
+     peças por caixa). O MAIOR número já visto pra aquela caixa fica guardado como a capacidade observada. Ela só vale pra
+     posições com a MESMA geometria útil: o mesmo tipo (estante ou porta-palete), a mesma largura de cada lugar (o vão ÷ os
+     apartamentos do nível, ou a chapa inteira), o mesmo fundo (a profundidade da estante; o palete), a mesma altura livre ou
+     carga, com até 1 cm de diferença. Nunca passa de uma posição pra outra MENOR ou de outro formato. Quando a observada passa
+     da calculada (6b), vale a observada e a tela diz "já couberam 10 aqui". Ela NUNCA passa por cima do peso (6h): o peso é
+     trava;
   2. **o espaço mal usado:** a posição com pouco do que cabe ("1 caixa onde cabem 20" = 5%) e o produto espalhado (o 🧩 do 10d)
      viram a lista de 8b2;
   3. **o que não fecha:** contado MAIS do que cabe pela conta e nunca observado assim antes → a medida da posição ou da caixa
@@ -146,8 +156,10 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 - **Como.** De madrugada, um retrato por posição (`ocupação = caixas × volume da caixa ÷ volume útil da posição`, e a observada
   por produto e tipo de posição), guardado em /data. A observada só SOBE com contagem nova; contagem menor não apaga o que já
   coube. A observada de um produto vence quando a caixa master dele muda de medida.
-- **Aceite (Codex).** A observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); a posição de defeito fica
-  fora; a posição com dois produtos divide o volume (a soma, não um só); "não fecha" não vira tarefa duas vezes.
+- **Aceite (Codex).** A observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
+  de geometria útil igual (o tipo, a largura de cada lugar, o fundo e a altura); duas posições de mesma altura e vão, mas com
+  apartamentos ou profundidade diferentes, NÃO dividem a observada; a observada nunca libera passar do peso; a posição de defeito
+  fica fora; a posição com dois produtos divide o volume (a soma, não um só); "não fecha" não vira tarefa duas vezes.
 
 ### 6d — O giro e a classe de cada produto
 
@@ -157,15 +169,18 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
     empresa) e, pra frente, com a PREVISÃO (a do dashboard). A fonte de cada número fica dita;
   - **a classe ABC por VISITAS**: A = os que fazem os primeiros 80% das visitas, B até 95%, C o resto. É por visita e não por
     peças porque o que cansa é ir buscar: 100 peças numa ida custam uma viagem, 1 peça em 100 pedidos custam 100;
-  - **o COI** (o índice cubo por pedido, o padrão do setor pra escolher lugar): o volume que o produto ocupa no picking ÷
+  - **o COI** (o índice cubo por pedido, o padrão do setor pra escolher lugar): o volume que o produto ocupa na casa ÷
     as visitas por dia. **Quanto MENOR, mais perto ele merece ficar**: muito visitado e pequeno ganha o melhor lugar; grande e
     pouco visitado vai pro fundo e pro alto;
+  - **as PEÇAS por dia** (e o maior pedido comum, as peças de uma visita no percentil 95): é por elas que se calcula QUANTO
+    guardar na casa e quando repor (6f, 8b1). A visita decide o LUGAR; a peça decide a QUANTIDADE. Duas visitas por dia de 100
+    peças pedem 2.000 peças pra 10 dias, não 20;
   - **a sazonalidade**: produto C que a previsão diz que vai virar A (festa, volta às aulas) é tratado como A antes de virar.
 - **Por quê.** É a base de "o que sai muito fica embaixo e perto". A ABC do 10b é por vezes OU por peças e só do WMS; a da
   decisão precisa ser por visitas, com histórico e previsão.
 - **Como.** De madrugada, por empresa (peça única com a empresa como parâmetro), gravado em /data: `{ sku: { visitas_dia,
-  pecas_dia, classe, coi, fonte, dias_de_dado } }`. Produto novo, sem venda: classe "—" (não sabe), e o 6f trata como B até ter
-  14 dias de dado.
+  pecas_dia, pecas_visita_p95, classe, coi, fonte, dias_de_dado } }`. Produto novo, sem venda: classe "—" (não sabe), e o 6f e
+  o 6g tratam como B até ter 14 dias de dado.
 - **Aceite (Codex).** A classe é por visitas; o produto sem dado não vira C (vira "—"); kit e produto pai não entram (o kit sai
   pelos componentes, como na separação); as duas empresas não se misturam (o mesmo SKU nas duas são dois produtos).
 
@@ -180,71 +195,101 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 
   O custo soma o ANDAR (a distância da bancada de embalagem até a posição pelo corredor) e a ALTURA (a zona). Até o dono marcar
   a bancada (D1), o andar é a ordem de andar da separação mais a regra do "fundo da rua" do 10b (da metade pra trás).
-- **Por quê.** Sem o custo de cada lugar, "perto" e "embaixo" são achismo. Com ele, o 6f escolhe e o 8b3 mede o ganho.
+- **Por quê.** Sem o custo de cada lugar, "perto" e "embaixo" são achismo. Com ele, o 6f e o 6g escolhem e o 8b3 mede o ganho.
 - **Como.** Da planta (ruas, prédios, níveis), das medidas (a altura de cada nível: a zona sai da altura REAL da bandeja, não do
   número do nível) e do desenho da planta (o lugar de cada prédio). Uma vez marcada a bancada, a distância em metros sai do
   desenho na escala das medidas (vão + coluna). Refeito quando a planta ou as medidas mudam.
 - **Aceite (Codex).** O nível aéreo do porta-palete nunca é 🟢 nem 🟡; a estante sem medida de altura fica "zona não sabida" (não
   chuta pelo número da bandeja); a área de defeito não tem custo (não é lugar de guardar estoque bom).
 
-### 6f — Onde guardar: a sugestão no 📥 Guardar
+### 6f — Picking × pulmão: a casa de cada produto e o mínimo/máximo
+
+- **O quê.**
+  - **cada produto A e B ganha uma CASA** (posição 🟢/🟡, de onde a separação tira) e **a RESERVA (pulmão)**: as caixas master
+    fechadas em cima ou no fundo;
+  - **o tamanho da casa é em PEÇAS, não em visitas** (6d). O MÁXIMO é o menor de dois números: o que cabe fisicamente na casa
+    (6b) e as peças de N dias de pedidos (D5). Os dois saem em caixas master inteiras, pra baixo, e nunca menos de uma caixa. O
+    MÍNIMO, o ponto de reposição, são as peças até a próxima rodada de reposição mais a folga (D5), e nunca menos que o maior
+    pedido comum (6d). Se o mínimo não cabe na casa, a casa é pequena demais pro produto e o sistema diz isso (a troca de casa
+    entra no 8b3);
+  - **o C não tem casa fixa**: vai inteiro pra onde cabe melhor (6g). Como é pouco visitado, buscar no alto de vez em quando
+    custa menos que ocupar um lugar bom.
+- **Por quê.** É o que separa "andar pouco" de "empilhadeira à toa". A separação tira SEMPRE da casa, embaixo; a empilhadeira só
+  desce a reserva, em lote. A lista de hoje já tira da solta antes da master (3b); a casa é a evolução disso. Casa medida em
+  visitas sai pequena (o exemplo do Codex: 2 visitas de 100 peças por dia pedem 2.000 peças pra 10 dias, não 20) e faz nascer a
+  reposição urgente que este plano quer acabar.
+- **A casa guarda peças SOLTAS.** Hoje uma posição não junta as caixas com código (LPN) e as peças sem código do mesmo produto
+  (`lib/galpao-estoque › levar`: "as caixas com código ficam numa posição só delas"). Por isso a casa é das soltas e a reserva
+  é das caixas fechadas com código. A reposição ABRE a caixa na casa (8b1). Produto que sai em caixa fechada inteira (pedido
+  de atacado, D11) pode ter a casa de caixas fechadas: aí a casa é de LPN e a reposição só leva caixa.
+- **Como.** A casa é sugerida (6d + 6e: o menor COI na melhor zona) e o admin pode fixar ou trocar. Ela fica gravada no produto
+  (por empresa), e a separação passa a preferir a casa às outras posições do mesmo produto.
+- **Aceite (Codex).** O máximo e o mínimo saem das PEÇAS por dia (nunca das visitas), em caixas inteiras, e o máximo nunca passa
+  do que cabe; a separação nunca manda à reserva aérea quando a casa cobre; a casa de um produto não é casa de outro; produto
+  sem medida tem casa, mas sem máximo calculado (o "—" é dito); o mínimo maior que a casa é dito, nunca cortado em silêncio.
+
+### 6g — Onde guardar: a sugestão no 📥 Guardar
 
 - **O quê.** Ao guardar um produto da nota (ou uma caixa que sobrou, ou uma devolução boa), a tela sugere A posição, com 2
   alternativas, e o porquê em uma linha ("📍 A-03-01-02 · completa o palete que já tem 8 desse produto · cabe mais 12"). O
   estoquista bipa a sugerida, ou outra; escolhendo outra, um toque diz o motivo (estava ocupada · não coube · outro).
-  Pra nota grande, um PLANO DA NOTA: "chegaram 77 caixas = 4 paletes: 2 pro picking (A-01-01-01), 2 pra reserva (B-05-03,
-  B-05-04)".
+  Pra nota grande, um PLANO DA NOTA: "chegaram 77 caixas = 4 paletes: o que falta pra casa vai pra A-01-01-01, 3 paletes pra
+  reserva (B-05-03, B-05-04, B-05-05)".
 - **Por quê.** É a decisão que mais pesa: tudo que entra passa por ela. Acerta a entrada e o galpão melhora sozinho, sem mover
   nada.
-- **Como.** Em duas etapas:
-  1. **as TRAVAS** (a posição sai da lista): não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o
-     produto acima de X kg por caixa (D3) não vai pra nível aéreo); área de defeito; posição de palete já com OUTRO produto
-     (no porta-palete, um produto por posição; a estante pode dividir a bandeja, ver D6); sem as medidas, a posição continua
-     possível mas com o aviso "sem medida: confira se cabe" e atrás das medidas;
-  2. **a NOTA de cada posição que sobra**, nesta ordem de peso:
+- **Como.** Em três etapas, nesta ordem:
+  1. **DIVIDIR a quantidade** (6f): primeiro o que falta pra casa chegar ao máximo vai PRA CASA, abrindo as caixas que forem
+     precisas (as peças ficam soltas, como na reposição). O resto é RESERVA, em caixas fechadas. O produto C (sem casa) é todo
+     "onde cabe melhor";
+  2. **as TRAVAS de cada parte** (a posição sai da lista daquela parte):
+     - pra TODAS: não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o produto acima de X kg por caixa,
+       D3, não vai pra nível aéreo); área de defeito; posição de palete já com OUTRO produto (no porta-palete, um produto por
+       posição; a estante pode dividir a bandeja, D6); posição que mistura caixa com código e peça solta do mesmo produto (a
+       regra do `levar`);
+     - **pra parte da CASA e pro A/B sem casa: a ZONA** — só 🟢/🟡. Isso vem ANTES de qualquer nota: um A com uma posição
+       aérea pela metade NÃO tem essa posição oferecida pra peça que é da casa (o Codex: senão o "completar o mesmo produto"
+       mandava pro alto o que a separação vai buscar);
+     - **pra parte da RESERVA: 🔴/🟠** (o alto e o fundo), salvo quando não há nenhuma; aí o chão, dito;
+     - sem as medidas, a posição continua possível, mas com o aviso "sem medida: confira se cabe" e atrás das medidas;
+  3. **a NOTA de cada posição que sobrou**, nesta ordem de peso (dentro da zona que a trava deixou):
      1. **o mesmo produto, mesma caixa, com espaço**: completa antes de abrir outra (consolida já na entrada);
-     2. **a zona certa pra classe**: o que é picking (6g) vai pra casa dele; A só em 🟢/🟡; a reserva (caixa master fechada além
-        do máximo do picking) vai pra 🔴/🟠, perto da casa do picking do mesmo produto (a reposição desce menos);
+     2. **a reserva perto da casa**: a posição de reserva mais perto da casa do mesmo produto (a reposição desce menos);
      3. **o menor lugar em que cabe**: não usa porta-palete inteiro pra 1 caixa quando há bandeja que serve (a sobra de
         espaço conta contra);
      4. **o peso desce**: entre duas boas, a mais pesada na mais baixa;
      5. **o caminho**: entre duas iguais, a mais perto da doca (guardar anda menos) e na rua que o estoquista já vai passar.
-- **Aceite (Codex).** A trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); produto
-  A nunca é sugerido em nível aéreo; sem medida nenhuma, a sugestão diz isso e não finge certeza; a sugestão é de leitura (não
-  reserva a posição; quem grava é o bipe, como hoje); a conta lê o estoque UMA vez (sem N leituras por posição); o desvio
-  fica no 🕘 Histórico com o motivo. Teste com a função de produção, cenário a cenário (as cinco notas e as travas).
-
-### 6g — Picking × pulmão: a casa de cada produto e o mínimo/máximo
-
-- **O quê.**
-  - **cada produto A e B ganha uma CASA de picking** (posição 🟢/🟡, de onde a separação tira) e **a RESERVA (pulmão)**: as
-    caixas master fechadas em cima ou no fundo;
-  - **o tamanho da casa**: o MÁXIMO é o que cabe nela (6b) ou N dias de visitas (D5), o menor dos dois, arredondado pra caixas
-    inteiras. O MÍNIMO, o ponto de reposição, é a demanda até a próxima rodada de reposição mais uma folga;
-  - **o C não tem casa fixa**: vai inteiro pra onde cabe melhor (6f). Como é pouco visitado, buscar no alto de vez em quando
-    custa menos que ocupar um lugar bom.
-- **Por quê.** É o que separa "andar pouco" de "empilhadeira à toa". A separação tira SEMPRE da casa, embaixo; a empilhadeira só
-  desce a reserva, em lote. A lista de hoje já tira da solta antes da master (3b); a casa é a evolução disso.
-- **Como.** A casa é sugerida (6d + 6e: o menor COI na melhor zona) e o admin pode fixar ou trocar. Ela fica gravada no produto
-  (por empresa), e a separação passa a preferir a casa às outras posições do mesmo produto.
-- **Aceite (Codex).** A separação nunca manda à reserva aérea quando a casa cobre; o mínimo e o máximo vêm em caixas inteiras;
-  a casa de um produto não é casa de outro; produto sem medida tem casa, mas sem máximo calculado (o "—" é dito).
+- **Aceite (Codex).** A trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); a peça da
+  casa e o A/B sem casa NUNCA são sugeridos em nível aéreo, nem quando há posição aérea do mesmo produto pela metade; a reserva
+  em caixa fechada vai pro alto, e é a única coisa que vai; bipar o aéreo pra peça da casa pede confirmação com o porquê (e o
+  motivo fica no 🕘 Histórico); sem medida nenhuma, a sugestão diz isso e não finge certeza; a sugestão é de leitura (não reserva
+  a posição; quem grava é o bipe, como hoje); a conta lê o estoque UMA vez (sem N leituras por posição). Teste com a função de
+  produção, cenário a cenário: a divisão casa/reserva, as travas (com o caso do A aéreo pela metade) e as cinco notas.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
   - **Quando nasce.** A casa caiu do mínimo. Ou a lista de separação de AGORA (e os pedidos na fila do checkout) vai pedir mais
     do que a casa tem: aí é 🔴, porque a separação vai faltar.
-  - **Quanto.** Caixas inteiras até o máximo, nunca uma caixa aberta no pulmão.
+  - **Quanto.** As caixas inteiras que levam a casa até o máximo (6f, em peças), sem passar dele; nunca uma caixa aberta
+    no pulmão.
   - **De onde.** A posição da reserva com MENOS caixas do produto primeiro (esvazia e libera a posição) e, empatando, a mais
     antiga (o que entrou primeiro sai primeiro).
   - **Em lote.** As reposições da mesma rua viram uma volta só de empilhadeira, com a ordem das descidas. As 🟢/🟡 esperam a
     hora ociosa ou o começo do dia (antes da onda); só a 🔴 interrompe.
-  - **Confirmada pelo bipe.** A caixa (o LPN) e a posição de destino. É um ➡️ Mover, então o histórico e o desfazer já valem.
+  - **A caixa é ABERTA na casa.** A casa guarda peças soltas (6f), e hoje a mesma posição não junta caixa com código e peça
+    solta do produto: o `levar` recusa ("as caixas com código ficam numa posição só delas"). Então a reposição não é um ➡️ Mover
+    da caixa. É: bipar a caixa (o LPN) na reserva, bipar a casa, e as peças da caixa entram SOLTAS na casa, com o código baixado
+    (a caixa acabou). É o mesmo caminho da caixa aberta na separação (`separarDaCaixa` e o `levar` com `solta`, v146). Se hoje não
+    há operação que abra a caixa INTEIRA noutra posição, o 8b1 cria essa operação no `lib/galpao-estoque`, com histórico e
+    desfazer. A casa de caixas fechadas (D11) recebe a caixa sem abrir: aí sim é ➡️ Mover. A caixa master da reserva ainda
+    SEM código (contada antes do v154) desce pela quantidade de uma caixa (as peças por caixa), sem o bipe da caixa; a tarefa
+    de etiquetá-la (v153) é proposta junto, já que a empilhadeira está lá.
 - **Por quê.** Sem reposição planejada, o estoquista sobe a empilhadeira no meio da separação por uma peça, ou a separação pega
   direto do alto. As duas coisas que o dono quer acabar.
-- **Aceite (Codex).** Nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o estoque (não
-  manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista; a caixa bipada que não é do produto é recusada.
+- **Aceite (Codex).** A reposição numa casa que ainda tem peças soltas funciona (é o caso normal, não a exceção): a caixa abre
+  e as peças somam às soltas; nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o
+  estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista; a caixa bipada que não é do produto
+  é recusada; a casa nunca passa do máximo.
 
 ### 8b2 — Juntar e liberar espaço
 
@@ -253,7 +298,7 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 - **Regra de ganho.** Só propõe se libera posição INTEIRA ou tira o produto do alto, e se cabe no destino. O destino é o que já
   tem mais (menos coisa a mexer). Movimento que só arruma não vale.
 - **Em lote.** Se a empilhadeira já vai à rua por uma reposição (8b1), as juntadas da rua vão juntas.
-- **Por quê.** "Perder espaço deixando uma caixa só onde cabem 20" acontece depois da separação ir tirando. O 6f evita na
+- **Por quê.** "Perder espaço deixando uma caixa só onde cabem 20" acontece depois da separação ir tirando. O 6g evita na
   entrada; o 8b2 conserta o que a saída deixa.
 - **Aceite (Codex).** Nunca junta produtos diferentes no mesmo palete; nunca junta caixas de medidas diferentes do mesmo produto
   sem conferir que cabem; o ganho de cada proposta é mostrado (quantas posições ficam livres).
@@ -263,8 +308,8 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 - **O quê.** Uma vez por semana (D8), a lista das trocas que mais economizam: "o X (A, 40 visitas/semana) está na D-21 nível
   02; o Y (C, 1 visita/semana) está na A-01 nível 01: trocar economiza ~39 subidas por semana". No máximo N trocas por semana,
   as de maior ganho primeiro.
-- **Re-slot de graça primeiro.** Quando uma casa ESVAZIA (a separação levou tudo), o próximo guardado do produto já vai pro
-  lugar certo (o 6f faz isso). A troca com as duas posições cheias fica só pro que não se resolve sozinho.
+- **Re-slot de graça primeiro.** Quando uma casa ESVAZIA (a separação levou tudo), a casa nova do produto já pode ser a certa e o
+  próximo guardado vai pra ela (6f e 6g). A troca com as duas posições cheias fica só pro que não se resolve sozinho.
 - **Por quê.** Produto muda de giro (moda, estação, anúncio novo). Sem isso, o galpão bem montado hoje fica errado em três meses.
 - **Aceite (Codex).** O ganho estimado é dito em visitas (e subidas de empilhadeira) por semana; a troca não passa do peso nem
   da medida dos dois lados; a lista é de madrugada, nunca no horário do galpão.
@@ -286,7 +331,7 @@ quando o dono fechar os limites; até lá, a regra segura do 6f (o pesado não s
 - **O quê.** Os limites que o dono vai fechar (NORTE-WMS, "Peso"): por apartamento, por nível (o par de longarinas), por módulo
   (entre as duas laterais) e por bandeja da estante. Os três ao mesmo tempo. A barra de ocupação por peso no 🗺️ Mapa (🟢 até
   70%, 🟡 até 85%, 🟠 até 95%, 🔴 até 100%, ⛔ bloqueia).
-- **Como entra.** O 6f e o 8b1/8b2 deixam de sugerir posição que passaria do limite. O 📥 Guardar e o ➡️ Mover RECUSAM passar do
+- **Como entra.** O 6g e o 8b1/8b2 deixam de sugerir posição que passaria do limite. O 📥 Guardar e o ➡️ Mover RECUSAM passar do
   limite, com o porquê. O produto sem peso conta como "peso não sabido": a posição fica com o aviso e nunca é dada como livre de
   peso.
 - **Até lá (a regra segura).** O produto com caixa acima de X kg (D3) não é sugerido acima do nível 01.
@@ -318,21 +363,22 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D2 | **Até que altura** o estoquista pega sem escada (a zona de ouro da estante) | bandeja com o topo entre 40 cm e 160 cm do chão = 🟢; até 180 cm = 🟡; acima = 🟠 |
 | D3 | Os **limites de peso** (posição, nível, módulo, bandeja) e, até lá, o peso que não sobe | caixa de 25 kg ou mais não vai acima do nível 01 |
 | D4 | **Empilhamento**: quantas camadas a caixa aguenta, e se pode deitar (por produto, ou aprender da contagem) | em pé; camadas até a altura (sem limite próprio); frágil (`fragil/`) nunca embaixo de pesado |
-| D5 | **Quantos dias de pedidos** a casa do picking guarda (o máximo) e a folga do mínimo | máximo 10 dias, ou o que cabe; mínimo = 2 dias |
+| D5 | **Quantos dias de peças** a casa guarda (o máximo) e a folga do mínimo | máximo 10 dias de peças, ou o que cabe; mínimo = 2 dias de peças, nunca menos que o maior pedido comum |
 | D6 | Estante: **pode dividir bandeja** entre produtos? | sim, na estante (até 2 produtos por bandeja); no porta-palete, nunca |
 | D7 | O que é **posição mal usada** (o % do que cabe) | menos de 20% |
 | D8 | **Quantas trocas de lugar** por semana, e em que dia | 10, no sábado |
 | D9 | A **frequência da contagem cíclica** por classe | A 30 dias, B 60, C 90 |
 | D10 | A **meta** das visitas em 🟢/🟡 | 90% |
+| D11 | Produto que sai em **caixa fechada inteira** (atacado) tem casa de caixas fechadas? Quais? | não; toda casa é de peças soltas até o dono apontar um |
 
 ---
 
 ## 6. O que NÃO fazer
 
-- Não dar ORDEM onde é sugestão: o estoquista conhece o galpão e o sistema aprende com ele. A trava é só pra peso, medida e
-  defeito.
+- Não dar ORDEM onde é sugestão: o estoquista conhece o galpão e o sistema aprende com ele. A recusa é só pra peso, medida e
+  defeito; o que sai muito indo pro alto e o pesado subindo pedem confirmação com o porquê.
 - Não sugerir com cara de certeza o que não se sabe: sem medida, sem peso, sem giro, a tela DIZ.
-- Não mover o que está guardado sem ganho medido. A entrada certa (6f) e o re-slot de graça (8b3) vêm antes de qualquer
+- Não mover o que está guardado sem ganho medido. A entrada certa (6g) e o re-slot de graça (8b3) vêm antes de qualquer
   mudança grande.
 - Não rodar conta pesada nem ler o Bling no horário do galpão.
 - Não fazer uma regra por empresa: a peça é uma, a empresa é parâmetro, e o espaço é do galpão.
