@@ -320,8 +320,8 @@
   {
    "nome": "t43 (13/12) o lote aberto não conta como resposta do Expedição",
    "arquivo": "lib/checkout/rota-cancelados-bling.js",
-   "de": "return e === 'expedido' || e === 'lote_aberto' || e === 'nao_expedido' || e === 'desconhecido'; }) },",
-   "para": "return e === 'expedido' || e === 'nao_expedido' || e === 'desconhecido'; }) },"
+   "de": "return e === 'expedido' || e === 'lote_aberto' || e === 'retido' || e === 'nao_expedido' || e === 'desconhecido'; }) },",
+   "para": "return e === 'expedido' || e === 'retido' || e === 'nao_expedido' || e === 'desconhecido'; }) },"
   },
   {
    "nome": "t44 (13/12) a recusa do lote aberto sai com a etapa do postado",
