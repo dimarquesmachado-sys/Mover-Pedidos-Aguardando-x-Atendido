@@ -160,6 +160,12 @@ function mapa(o) {
     assert.ok(!c2.reg && /lote X e a NF 088 pro lote Y/.test(c2.conflito), 'Codex A037: pedido e NF em lotes diferentes não pode escolher um: ' + JSON.stringify(c2));
     assert.strictEqual(loteDoPedido(fake, 'outro', '0088').reg.batch, 'Y', 'pela NF (sem zero) quando o pedido não está no mapa'); }
 
+  /* Codex #1362: conflito pedido × NF com a etiqueta JÁ em cache — o cache não pode devolver ok */
+  { const d = novoDir();
+    fs.writeFileSync(path.join(d, ARQ_ZPL), ZPL2);
+    const rc = await etiquetaMadeiraNoCiclo({ dir: d, ped: { numeroLoja: '88' }, nf: { numero: '88' }, mmEtq: mapa({ lote: 'L51', pedidos: ['88'], nfDoLote: '51', zpl: ZPL2 }) });
+    assert.ok(!rc.ok && rc.conferir && /é da NF 51, não da 88/.test(rc.motivo) && !fs.existsSync(path.join(d, ARQ_ZPL)), 'Codex #1362: o cache da NF 51 valeu pra NF 88: ' + JSON.stringify(rc)); }
+
   /* A041: arquivo cortado não é etiqueta — o cache defeituoso sai do caminho e baixa de novo; download cortado não é aceito */
   { const d = novoDir();
     fs.writeFileSync(path.join(d, ARQ_ZPL), '^XA^FDvol1^FS^XZ\n^XA^FDvol2');   /* cortado no 2º volume */
