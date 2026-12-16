@@ -412,6 +412,22 @@ async function reconciliarOrfas(funcionarioId, data){
    condicional (status=eq.pendente) grava a decisão com uma MARCA nossa (decidido_em, a hora exata deste pedido); se a resposta
    se perde e a repetição volta vazia (já não está pendente), ou a chamada falha, relê: é a NOSSA marca → a decisão é nossa e
    segue pro efeito; outra → foi decidida por outro (409). → a linha decidida | null */
+/* Codex #1351: o efeito de uma decisão de solicitação JÁ ESTÁ no banco? (a escrita pode ter sido gravada com a resposta
+   perdida). Na dúvida (a leitura falha), false — a decisão volta pra pendente, como antes. */
+async function efeitoAplicado(s, status){
+  try{
+    if(s.acao==='remover' && s.batida_id){
+      const b=(await sbGet(`batidas?id=eq.${enc(s.batida_id)}&select=id,correcao_pendente`))[0];
+      if(status==='aprovado') return !b;
+      return !b || !b.correcao_pendente;
+    }
+    if(s.acao!=='remover' && status==='aprovado'){
+      const bs=await sbGet(`batidas?funcionario_id=eq.${enc(s.funcionario_id)}&data=eq.${enc(s.data)}&tipo=eq.${enc(s.tipo)}&correcao_pendente=is.false&select=momento`);
+      return bs.some(x=>Date.parse(x.momento)===Date.parse(s.momento));
+    }
+    return true;   // rejeitar uma inclusão não tem efeito
+  }catch(e){ return false; }
+}
 async function decidirPendente(tabela, id, status){
   const marca=new Date().toISOString();
   let linha=null, erro=null;
@@ -423,15 +439,16 @@ async function decidirPendente(tabela, id, status){
   if(erro) throw erro;
   return null;
 }
-/* 15/12/2026 (Codex #1351): uma troca de lançamento por funcionário+dia de cada vez — duas trocas juntas (dois painéis, cliques
-   rápidos) podiam cada uma apagar o tipo que a outra acabou de gravar, deixando o dia sem nada. Um processo só no Render. */
-const _filaLancDia = new Map();
-function emFilaDoDia(chave, fn){
-  const antes=_filaLancDia.get(chave)||Promise.resolve();
+/* 15/12/2026 (Codex #1351): UMA OPERAÇÃO POR CHAVE DE CADA VEZ (um processo só no Render) — a troca de lançamento por
+   funcionário+dia (duas trocas juntas apagavam o tipo uma da outra) e, por batida, sinalizar × decidir o pedido dela (a decisão
+   no meio do sinalizar deixava a batida escondida sem pedido). */
+const _filas = new Map();
+function emFila(chave, fn){
+  const antes=_filas.get(chave)||Promise.resolve();
   const agora=antes.catch(()=>{}).then(fn);
   const fim=agora.catch(()=>{});
-  _filaLancDia.set(chave, fim);
-  fim.then(()=>{ if(_filaLancDia.get(chave)===fim) _filaLancDia.delete(chave); });
+  _filas.set(chave, fim);
+  fim.then(()=>{ if(_filas.get(chave)===fim) _filas.delete(chave); });
   return agora;
 }
 
@@ -558,14 +575,17 @@ function routes(readBody){
         const ex=await sbGet(`batidas?funcionario_id=eq.${f.id}&data=eq.${data}&tipo=eq.${tipo}&correcao_pendente=is.false&select=id,momento&order=momento.desc&limit=1`);
         if(!ex[0]){ json(res,400,{erro:'Não encontrei essa batida pra corrigir.'}); return true; }
         const bid=ex[0].id, momento=ex[0].momento;
-        const jaPedida=await sbGet(`solicitacoes_batida?batida_id=eq.${bid}&acao=eq.remover&status=eq.pendente&select=id`);
-        let solId=jaPedida[0]?jaPedida[0].id:null;
-        if(!solId){
-          const ins=await sbInsert('solicitacoes_batida',{funcionario_id:f.id,data,tipo,momento,justificativa:String(justificativa).trim(),status:'pendente',acao:'remover',batida_id:bid},'return=representation');
-          solId=Array.isArray(ins)&&ins[0]?ins[0].id:(ins&&ins.id);
-        }
-        try{ await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true}); }
-        catch(e){ if(solId && !jaPedida[0]){ try{ await sbDelete('solicitacoes_batida',`id=eq.${enc(solId)}&status=eq.pendente`); }catch(e2){} } throw e; }
+        /* Codex #1351: pedido e esconder, na fila da batida — a decisão do pedido dela espera (e vice-versa) */
+        await emFila('batida|'+bid, async ()=>{
+          const jaPedida=await sbGet(`solicitacoes_batida?batida_id=eq.${bid}&acao=eq.remover&status=eq.pendente&select=id`);
+          let solId=jaPedida[0]?jaPedida[0].id:null;
+          if(!solId){
+            const ins=await sbInsert('solicitacoes_batida',{funcionario_id:f.id,data,tipo,momento,justificativa:String(justificativa).trim(),status:'pendente',acao:'remover',batida_id:bid},'return=representation');
+            solId=Array.isArray(ins)&&ins[0]?ins[0].id:(ins&&ins.id);
+          }
+          try{ await sbPatch('batidas',`id=eq.${bid}`,{correcao_pendente:true}); }
+          catch(e){ if(solId && !jaPedida[0]){ try{ await sbDelete('solicitacoes_batida',`id=eq.${enc(solId)}&status=eq.pendente`); }catch(e2){} } throw e; }
+        });
         json(res,200,{ok:true}); return true;
       }
 
@@ -824,6 +844,9 @@ function routes(readBody){
         /* 15/12/2026 (Codex A184): a decisão só vale sobre a solicitação AINDA PENDENTE (o banco confere: status=eq.pendente) —
            duas decisões do mesmo pedido dão uma só; a segunda recebe "já decidida". E se o efeito (criar, remover ou corrigir a
            batida) falhar, a decisão é desfeita: o pedido volta pra lista, em vez de ficar "aprovado" sem o ponto. */
+        /* Codex #1351: a decisão (e o efeito) na fila da batida do pedido — o sinalizar da mesma batida espera */
+        const pre=(await sbGet(`solicitacoes_batida?id=eq.${enc(id)}&select=batida_id`))[0];
+        return await emFila(pre && pre.batida_id ? 'batida|'+pre.batida_id : 'sol|'+id, async ()=>{
         const s=await decidirPendente('solicitacoes_batida', id, b.status);   /* Codex #1351: a resposta perdida não perde a decisão */
         if(!s){ json(res,409,{erro:'Esta solicitação já foi decidida (ou não existe). Recarregue a lista.'}); return true; }
         if(s.batida_id) _decidindoBatida.add(String(s.batida_id));
@@ -843,11 +866,16 @@ function routes(readBody){
             else await sbInsert('batidas',{funcionario_id:s.funcionario_id,tipo:s.tipo,momento:s.momento,data:s.data,justificativa:'lançado pelo funcionário (aprovado)'},'return=minimal');
           }
         }catch(e){
+          /* Codex #1351: a escrita do efeito pode ter sido GRAVADA com a resposta perdida (o POST não repete) — confere o estado
+             antes de reabrir: se o efeito está lá, a decisão fica (reabrir deixaria, por exemplo, um pedido rejeitado com o ponto
+             que a aprovação já lançou) */
+          if(await efeitoAplicado(s, b.status)){ console.warn('[ponto] solicitação '+id+': a resposta se perdeu, mas o efeito está gravado — decisão mantida'); json(res,200,s); return true; }
           try{ await sbPatch('solicitacoes_batida',`id=eq.${enc(id)}&status=eq.${b.status}`,{status:'pendente',decidido_em:null}); }
           catch(e2){ console.error('[ponto] solicitação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
           throw e;
         }finally{ if(s.batida_id) _decidindoBatida.delete(String(s.batida_id)); }
         json(res,200,s); return true;
+        });
       }
 
       if (method==='POST' && /^\/ponto\/admin\/aprovacoes\/[^/]+$/.test(p)) {
@@ -859,6 +887,7 @@ function routes(readBody){
         const ap=await decidirPendente('aprovacoes', id, b.status);   /* Codex #1351 */
         if(!ap){ json(res,409,{erro:'Este almoço já foi decidido (ou não existe). Recarregue a lista.'}); return true; }
         // Rejeitado: o almoço passa a contar como o mínimo do dia (1h; na escala 5x2, o intervalo do dia) — empurra o retorno
+        let alvo=null;   // Codex #1351: {id, momento} que o retorno deve ter — pra conferir se a escrita entrou mesmo com erro
         if(b.status==='rejeitado') try{
           const cfg=await getConfig();
           const fAp=((await sbGet(`funcionarios?id=eq.${enc(ap.funcionario_id)}&select=nome`))[0]||{}).nome||'';
@@ -867,9 +896,13 @@ function routes(readBody){
           const sa=arr.find(x=>x.tipo==='saida_almoco'), ra=arr.find(x=>x.tipo==='retorno_almoco');
           if(sa && ra){
             const novo=new Date(new Date(sa.momento).getTime()+min*60000).toISOString();
+            alvo={id:ra.id, momento:novo};
             await sbPatch('batidas',`id=eq.${ra.id}`,{momento:novo});
           }
         }catch(e){
+          /* Codex #1351: a escrita pode ter entrado com a resposta perdida — o retorno já está no lugar? então a decisão fica */
+          if(alvo){ try{ const r=(await sbGet(`batidas?id=eq.${enc(alvo.id)}&select=momento`))[0];
+            if(r && Date.parse(r.momento)===Date.parse(alvo.momento)){ json(res,200,ap); return true; } }catch(e3){} }
           try{ await sbPatch('aprovacoes',`id=eq.${enc(id)}&status=eq.rejeitado`,{status:'pendente',decidido_em:null}); }
           catch(e2){ console.error('[ponto] aprovação '+id+': o efeito falhou e não consegui devolvê-la pra pendente:', e2.message); }
           throw e;
@@ -948,7 +981,7 @@ function routes(readBody){
         /* 15/12/2026 (Codex A186): valida ANTES de apagar, e o novo entra antes de o antigo sair — tipo inválido ou gravação que
            falha deixam o dia como estava. Só a remoção pedida (sem tipo) deixa o dia sem lançamento. */
         if(tipo && !TIPO_LANC.includes(tipo)){ json(res,400,{erro:'Tipo inválido.'}); return true; }
-        await emFilaDoDia(funcionario_id+'|'+data, async ()=>{   /* Codex #1351: uma troca por funcionário+dia de cada vez */
+        await emFila(funcionario_id+'|'+data, async ()=>{   /* Codex #1351: uma troca por funcionário+dia de cada vez */
           if(tipo){
             await sbUpsert('lancamentos','funcionario_id,data,tipo',[{funcionario_id,data,tipo,observacao:null}]);
             await sbDelete('lancamentos',`funcionario_id=eq.${enc(funcionario_id)}&data=eq.${enc(data)}&tipo=neq.${enc(tipo)}`);

@@ -231,6 +231,44 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
     await outroPainel; falhar = null;
     const s505 = db.solicitacoes_batida.find((x) => x.id === 505);
     assert.ok(ap5.s === 500 && s505.status === 'pendente' && by.correcao_pendente === true, 'Codex #1351: a reconciliação desescondeu a batida de uma decisão em curso: ' + JSON.stringify({ st: s505.status, esc: by.correcao_pendente }));
+
+    /* Codex #1351 (3ª rodada): o EFEITO grava e a resposta se perde — a decisão NÃO volta pra pendente (senão uma rejeição
+       depois deixaria o ponto que a aprovação já lançou) */
+    db.solicitacoes_batida.push({ id: 506, funcionario_id: 1, data: '2026-12-15', tipo: 'entrada', momento: momento('2026-12-15', '08:00'), status: 'pendente', acao: 'adicionar' });
+    falhar = (m, tab) => (m === 'POST' && tab === 'batidas' ? 'rede' : null);
+    const e1 = await chamar('POST', '/ponto/admin/solicitacoes/506', { status: 'aprovado' }, true); falhar = null;
+    const s506 = db.solicitacoes_batida.find((x) => x.id === 506);
+    assert.ok(e1.s === 200 && s506.status === 'aprovado' && db.batidas.filter((x) => x.data === '2026-12-15').length === 1, 'Codex #1351: o ponto entrou com a resposta perdida — a aprovação fica: ' + JSON.stringify({ s: e1.s, st: s506.status }));
+    assert.strictEqual((await chamar('POST', '/ponto/admin/solicitacoes/506', { status: 'rejeitado' }, true)).s, 409, 'e a rejeição depois é recusada');
+    const bz = bat('2026-12-16', 'entrada', '08:00', { correcao_pendente: true });
+    db.solicitacoes_batida.push({ id: 507, funcionario_id: 1, data: '2026-12-16', tipo: 'entrada', momento: bz.momento, status: 'pendente', acao: 'remover', batida_id: bz.id });
+    falhar = (m, tab) => (m === 'DELETE' && tab === 'batidas' ? 'rede' : null);
+    const e2 = await chamar('POST', '/ponto/admin/solicitacoes/507', { status: 'aprovado' }, true); falhar = null;
+    assert.ok(e2.s === 200 && db.solicitacoes_batida.find((x) => x.id === 507).status === 'aprovado' && !db.batidas.includes(bz), 'Codex #1351: a remoção entrou com a resposta perdida — a aprovação fica');
+    const d3 = '2026-12-17'; bat(d3, 'saida_almoco', '12:00'); const ra3 = bat(d3, 'retorno_almoco', '12:15');
+    db.aprovacoes.push({ id: 603, funcionario_id: 1, data: d3, minutos_almoco: 15, status: 'pendente' });
+    falhar = (m, tab) => (m === 'PATCH' && tab === 'batidas' ? 'rede' : null);   /* toda tentativa grava e perde a resposta */
+    const e3 = await chamar('POST', '/ponto/admin/aprovacoes/603', { status: 'rejeitado' }, true); falhar = null;
+    assert.ok(e3.s === 200 && db.aprovacoes.find((x) => x.id === 603).status === 'rejeitado' && ra3.momento === momento(d3, '13:00'), 'Codex #1351: o retorno foi empurrado com a resposta perdida — a rejeição fica: ' + JSON.stringify(e3));
+  }
+
+  /* ═══ Codex #1351 (3ª rodada) — sinalizar × decidir o pedido da mesma batida: um de cada vez ═══ */
+  {
+    zerar();
+    const d = '2026-12-11'; const b = bat(d, 'entrada', '08:00');
+    let decisao = null;
+    falhar = (m, tab, c) => {
+      if (m === 'PATCH' && tab === 'batidas' && c && c.correcao_pendente === true && !decisao) {
+        const sol = db.solicitacoes_batida.find((x) => x.batida_id === b.id);
+        decisao = chamar('POST', '/ponto/admin/solicitacoes/' + sol.id, { status: 'rejeitado' }, true);   /* o admin rejeita no meio */
+        return new Promise((r) => setTimeout(() => r(null), 30));
+      }
+      return null;
+    };
+    const rs = await chamar('POST', '/ponto/sinalizar-batida', { token: TOKEN, data: d, tipo: 'entrada', justificativa: 'errei' });
+    const rd = await decisao; falhar = null;
+    const sol = db.solicitacoes_batida.find((x) => x.batida_id === b.id);
+    assert.ok(rs.s === 200 && rd.s === 200 && sol.status === 'rejeitado' && b.correcao_pendente === false, 'Codex #1351: a rejeição no meio do sinalizar deixou a batida escondida sem pedido: ' + JSON.stringify({ rs: rs.s, rd: rd.s, st: sol.status, esc: b.correcao_pendente }));
   }
 
   /* ═══ A185 — jornada parcial é pendência, não déficit ═══ */
