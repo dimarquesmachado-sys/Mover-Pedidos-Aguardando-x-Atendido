@@ -315,9 +315,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
       170, não até 100);
     - sempre sem passar da CAPACIDADE física (trava). Abaixo do mínimo com o nível já passado, desce UMA caixa, a que couber.
 
-    Quando a demanda de agora NÃO CABE na casa (passa da capacidade), a reposição enche a casa até a capacidade e o resto da
-    onda sai DIRETO da reserva em caixa fechada inteira (a regra 3b da separação: caixas fechadas inteiras, nunca uma aberta
-    pela metade). A tela diz "a casa não comporta a onda: N caixas saem da reserva". Nunca uma caixa aberta no pulmão.
+    **A falta que a reposição não cobre sai da reserva.** A regra é uma só, seja qual for o motivo. Conta-se o que a casa terá
+    depois das caixas inteiras que CABEM. Se isso ainda não cobre a demanda de agora, a diferença sai DIRETO da reserva, em
+    caixa fechada inteira (a regra 3b da separação: caixas fechadas inteiras, nunca uma aberta pela metade). Os motivos podem
+    ser: a demanda passa da capacidade; nenhuma caixa inteira cabe na folga que sobrou; ou a reserva não tem caixa que caiba.
+    A tela diz "a casa não comporta a onda: N caixas saem da reserva". O exemplo do Codex: 250 na casa, capacidade 300,
+    mínimo 100, demanda 280, caixas de 100. Nenhuma caixa cabe, então as 30 que faltam vêm de 1 caixa fechada da reserva.
+    Depois que a onda consome, a casa cai e a reposição normal volta a caber: a tarefa é refeita quando o estoque muda. Nunca
+    uma caixa aberta no pulmão.
   - **De onde.** A posição da reserva com MENOS caixas do produto primeiro (esvazia e libera a posição) e, empatando, a mais
     antiga (o que entrou primeiro sai primeiro).
   - **Em lote.** As reposições da mesma rua viram uma volta só de empilhadeira, com a ordem das descidas. As 🟢/🟡 esperam a
@@ -335,7 +340,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Aceite (Codex).** A reposição numa casa que ainda tem peças soltas funciona (é o caso normal, não a exceção): a caixa abre
   e as peças somam às soltas; nunca duas tarefas pra mesma casa; a tarefa se refaz quando a separação ou a contagem mudam o
   estoque (não manda descer o que já desceu); a 🔴 só nasce com a falta provada pela lista, e repõe até cobrir a demanda de
-  agora mais o mínimo (não só até o alvo); a demanda que não cabe na casa sai da reserva em caixa fechada, dita; a caixa bipada
+  agora mais o mínimo (não só até o alvo); a falta que as caixas inteiras que cabem não cobrem (por capacidade, por folga ou
+  pela reserva) sai da reserva em caixa fechada, dita (o caso 250/300/280 com caixas de 100); a caixa bipada
   que não é do produto
   é recusada; a casa nunca passa da capacidade física; com peça solta na casa abaixo do mínimo, sempre há uma caixa que cabe
   (6f); as peças repostas são as da caixa bipada (o registro dela), não a média do produto.
