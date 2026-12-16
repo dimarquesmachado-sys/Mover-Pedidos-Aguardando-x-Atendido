@@ -8,8 +8,8 @@
   {
    "nome": "n1 — a situação do detalhe volta a não contar (A072)",
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
-   "de": "    if (sit !== 5) return { motivo: 'nota não autorizada no detalhe",
-   "para": "    if (false) return { motivo: 'nota não autorizada no detalhe"
+   "de": "    if (!SIT_AUTORIZADAS.includes(sit)) return { motivo:",
+   "para": "    if (false) return { motivo:"
   },
   {
    "nome": "n2 — a cancelada passa (A072)",
@@ -50,8 +50,8 @@
   {
    "nome": "n8 — sem a vez das antigas (A073)",
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
-   "de": "    : pendentes.slice(0, MAX_NFE - RESERVA_ANTIGAS).concat(pendentes.slice(-RESERVA_ANTIGAS));",
-   "para": "    : pendentes.slice(0, MAX_NFE);"
+   "de": "    : (RESERVA_ANTIGAS > 0 ? pendentes.slice(0, LIMITE_LOTE - RESERVA_ANTIGAS).concat(pendentes.slice(-RESERVA_ANTIGAS)) : pendentes.slice(0, LIMITE_LOTE));",
+   "para": "    : pendentes.slice(0, LIMITE_LOTE);"
   },
   {
    "nome": "n9 — a improdutiva não espera a vez (A073)",
@@ -166,6 +166,60 @@
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
    "de": "    for (const [id, v] of _esperarAte) if (v.ate > agora) esperando.push(",
    "para": "    for (const [id, v] of _esperarAte) if (false) esperando.push("
+  },
+  {
+   "nome": "n29 — a rodada velha manda depois do detalhe (Codex #1348)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    if (!_vigente()) { console.warn(`[${rotulo} F3-NFeML] rodada superada (a trava foi liberada) — parando antes de mandar a NF ${nf.numero}`); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "n30 — a reserva passa do teto (Codex #1348)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "  const RESERVA_ANTIGAS = Math.min(Math.max(1, Math.min(10, Math.floor(LIMITE_LOTE / 6))), Math.max(0, LIMITE_LOTE - 1));",
+   "para": "  const RESERVA_ANTIGAS = Math.max(1, Math.min(10, Math.floor(LIMITE_LOTE / 6)));"
+  },
+  {
+   "nome": "n31 — o teto 0 volta a ser ignorado",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "  const LIMITE_LOTE = (Number.isFinite(MAX_NFE) && MAX_NFE > 0) ? MAX_NFE : 0;",
+   "para": "  const LIMITE_LOTE = (Number.isFinite(MAX_NFE) && MAX_NFE > 0) ? MAX_NFE : 60;"
+  },
+  {
+   "nome": "n32 — a situação 6 volta a ser recusada (Codex #1348)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "  const SIT_AUTORIZADAS = [5, 6, 7];",
+   "para": "  const SIT_AUTORIZADAS = [5];"
+  },
+  {
+   "nome": "n33 — a situação { valor } não é lida",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    const bruto = nf && nf.situacao && typeof nf.situacao === 'object' ? nf.situacao.valor : nf && nf.situacao;",
+   "para": "    const bruto = nf && nf.situacao;"
+  },
+  {
+   "nome": "n34 — a lista de espera recusa a situação 6",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (!SIT_AUTORIZADAS.includes(_situacao(nfA))) {",
+   "para": "      if (_situacao(nfA) !== 5) {"
+  },
+  {
+   "nome": "n35 — a dúvida da espera só no disco (Codex #1348)",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": " _esperar(id, DUVIDA_MS, 'dúvida: ' + msgA);",
+   "para": ""
+  },
+  {
+   "nome": "n36 — a espera não consulta a dúvida em memória",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (_esperando(id)) { agEsperando++; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "n37 — a rodada velha manda pela lista de espera",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      if (!_vigente()) { _aguarda.aplicar(_EMPRESA_AG, mud); return; }",
+   "para": "      if (false) { _aguarda.aplicar(_EMPRESA_AG, mud); return; }"
   }
  ]
 }

@@ -71,6 +71,38 @@ const sujar = () => { vistos.length = 0; };
     assert.strictEqual(m.f3.motivoParaNaoEntregar(nota(1, { xml: '' }), true).motivo, 'nota sem XML');
     assert.strictEqual(m.f3.motivoParaNaoEntregar(nota(1, { numeroPedidoLoja: '' }), true).motivo, 'nota sem o número do pedido do ML');
     assert.strictEqual(m.f3.motivoParaNaoEntregar(nota(1), true), null);
+    /* Codex #1348: 6 (DANFE emitido) e 7 (registrada) também são autorizadas — a régua do conserto da NF; e a situação
+       pode vir como { valor } */
+    for (const [id, sit] of [[28, 6], [29, 7], [30, { valor: 5 }]]) {
+      est.notas[id] = nota(id, { situacao: sit });
+      assert.ok((await m.f3.enviarNFeUnica(id)).ok, 'Codex #1348: a nota de situação ' + JSON.stringify(sit) + ' é autorizada e vai pelo manual');
+    }
+  }
+  /* Codex #1348: a reserva das antigas cabe DENTRO do teto (0 = nada; 1 = só a mais nova) */
+  for (const [teto, espera] of [['0', []], ['1', ['205']], ['3', ['205', '204', '201']]]) {
+    process.env.T_MAX_F = teto;
+    const est = { janela: [201, 202, 203, 204, 205], notas: {} };
+    for (let i = 201; i <= 205; i++) est.notas[i] = nota(i);
+    const m = montar(est);
+    await m.f3.rotinaNFeML();
+    assert.deepStrictEqual(m.enviadas, espera, 'Codex #1348: com o teto ' + teto + ' o lote é ' + espera + ' (deu ' + m.enviadas + ')');
+  }
+  delete process.env.T_MAX_F;
+  /* Codex #1348: a trava liberada ENQUANTO o detalhe era lido (a rodada passou de 30 min) — a rodada velha não manda; só a
+     nova. Na janela e na lista de espera. */
+  for (const naEspera of [false, true]) {
+    let soltar = null, n = 0;
+    const id = naEspera ? 302 : 301;
+    const est = { janela: naEspera ? [] : [id], notas: { [id]: nota(id) } };
+    if (naEspera) q3.registrar('fila', id, { pedido_ml: 'P' + id, proxima: 0 });
+    est.detalhe = () => { n++; if (n === 1) return new Promise((r) => { soltar = r; }); return nota(id); };
+    const m = montar(est);
+    const velha = m.f3.rotinaNFeML();
+    await espera(5);
+    const agoraReal = Date.now; Date.now = () => agoraReal() + 31 * 60000;   /* 31 min depois: a trava solta */
+    try { await m.f3.rotinaNFeML(); } finally { Date.now = agoraReal; }
+    soltar(nota(id)); await velha;
+    assert.deepStrictEqual(m.enviadas, [String(id)], 'Codex #1348: ' + (naEspera ? 'lista de espera' : 'janela') + ' — a nota foi mandada pela rodada velha também: ' + m.enviadas);
   }
 
   /* ═══ A073 — a 61ª é lida; o de outro canal sai do dia; o improdutivo espera a vez ═══ */
@@ -178,6 +210,22 @@ const sujar = () => { vistos.length = 0; };
     await m3.f3.rotinaNFeML();
     const r61 = q3.ler('fila')['61'];
     assert.ok(r61 && r61.duvida && r61.proxima > Date.now() + 2 * 3600000, 'A076: na lista de espera, sem resposta = dúvida por horas: ' + JSON.stringify(r61));
+    /* Codex #1348: a dúvida da lista de espera vale em memória também — o arquivo que não grava não a reabre */
+    q3.registrar('fila', 71, { pedido_ml: 'P71', proxima: 0 });
+    let tent71 = 0;
+    const est4 = { janela: [], notas: { 71: nota(71) }, envio: (p, nf) => { if (String(nf.id) === '71') { tent71++; return new Promise(() => {}); } } };
+    const m4 = montar(est4);
+    const ren = fs.renameSync;
+    try {
+      fs.renameSync = function (a, b) { if (String(b).endsWith('f3-aguardando-ml-fila.json')) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return ren.apply(this, arguments); };
+      await m4.f3.rotinaNFeML(); await m4.f3.rotinaNFeML();
+    } finally { fs.renameSync = ren; }
+    assert.strictEqual(tent71, 1, 'Codex #1348: com o arquivo sem gravar, a nota em dúvida não pode ser reenviada na rodada seguinte');
+    /* e a situação 6 na lista de espera também vai */
+    q3.registrar('fila', 72, { pedido_ml: 'P72', proxima: 0 });
+    const m5 = montar({ janela: [], notas: { 72: nota(72, { situacao: 6 }) } });
+    await m5.f3.rotinaNFeML();
+    assert.ok(m5.enviadas.includes('72') && !q3.ler('fila')['72'], 'Codex #1348: a nota de situação 6 da lista de espera vai pro ML');
     delete process.env.F3_PRAZO_NF_MS;
   }
 
