@@ -1,7 +1,7 @@
 'use strict';
 /* 16/12 — 🔄 O GIRO E A CLASSE DE CADA PRODUTO ÚNICO (passo 6d do docs/NORTE-ESTOQUE-INTELIGENTE.md). Pelas peças de produção: a conta dos
-   pedidos conferidos (lib/galpao-giro › contar — os kits desmontados por lib/galpao-kits › explodir), a classe ABC por visitas e o
-   fluxo (classificar), a rodada sobre os arquivos de verdade da empresa (a contagem, a tabela do Bling), o que não lê, a etapa da
+   pedidos conferidos (lib/galpao-giro › contar — os kits desmontados por lib/galpao-kits › explodir), a classe ABC por visitas, o
+   fluxo e os que saem juntos (classificar — a afinidade, 6d3), a rodada sobre os arquivos de verdade da empresa (a contagem, a tabela do Bling), o que não lê, a etapa da
    madrugada (lib/checkout/noturna-empresa) e as três empresas. */
 const assert = require('assert');
 const fs = require('fs');
@@ -50,15 +50,28 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
   const c = GI.contar(conf, kits, { agora: AG });
   assert.deepStrictEqual([c.de, c.ate, c.dias, c.dias_de_dado, c.pedidos, c.full], ['2026-11-17', '2026-12-16', 30, 30, 5, 2], 'a janela de 30 dias de São Paulo; os pedidos com algum produto sabido; o Full fora');
   assert.deepStrictEqual(c.produtos, { 'PROD-A': { visitas: 3, pecas: 7, pecas_visita: [3, 3, 1] }, 'COMP-X': { visitas: 3, pecas: 6, pecas_visita: [4, 1, 1] } }, 'as 90 peças do Full não entram');
+  assert.deepStrictEqual(c.juntos, { 'COMP-X': { 'PROD-A': 1 } }, 'o par do kit desmontado; o kit não lido não forma par');
   assert.deepStrictEqual(c.nao_sabidos, { pedidos: 3, itens: 3, por_motivo: { nao_lido: 2, pai: 1 }, exemplos: [{ sku: 'KNL', motivo: 'nao_lido' }, { sku: 'PAI', motivo: 'pai' }] }, 'o que não se sabe: dito, sem repetir o exemplo');
   { const c2 = GI.contar(conf, kits, { agora: AG, dias: 7 });
     assert.deepStrictEqual([c2.de, c2.pedidos, c2.dias_de_dado, Object.keys(c2.produtos), c2.full], ['2026-12-10', 2, 7, ['PROD-A', 'COMP-X'], 0], 'outra janela (o Full de antes dela nem conta)'); }
   { const c3 = GI.contar({ x: { conferido_em: '2026-12-15T12:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] } }, kits, { agora: AG });
     assert.strictEqual(c3.dias_de_dado, 2, 'do 1º dia com conferido até hoje'); }
-  assert.deepStrictEqual(GI.contar(null, kits, { agora: AG }), { de: '2026-11-17', ate: '2026-12-16', dias: 30, dias_de_dado: 0, pedidos: 0, full: 0, produtos: {}, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] } });
+  assert.deepStrictEqual(GI.contar(null, kits, { agora: AG }), { de: '2026-11-17', ate: '2026-12-16', dias: 30, dias_de_dado: 0, pedidos: 0, full: 0, produtos: {}, juntos: {}, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] } });
   { const muitos = {};
     for (let k = 0; k < 30; k++) muitos['p' + k] = { conferido_em: '2026-12-15T12:00:00Z', itens: [{ sku: 'NAO' + k, qtd: 1 }] };
     assert.strictEqual(GI.contar(muitos, kits, { agora: AG }).nao_sabidos.exemplos.length, 20, 'os exemplos têm teto'); }
+  /* 6d3 — OS QUE SAEM JUNTOS: cada par uma vez por pedido, na ordem do código */
+  { const kj = { skus: { A: { kit: false }, B: { kit: false }, C: { kit: false }, KAB: { kit: true, comps: [{ sku: 'B', qtd: 1 }, { sku: 'A', qtd: 1 }] } } };
+    const cj = {
+      o1: { conferido_em: '2026-12-10T12:00:00Z', itens: [{ sku: 'C', qtd: 1 }, { sku: 'A', qtd: 1 }, { sku: 'B', qtd: 1 }] },   /* 3 produtos: 3 pares */
+      o2: { conferido_em: '2026-12-11T12:00:00Z', itens: [{ sku: 'B', qtd: 1 }, { sku: 'A', qtd: 2 }] },   /* o mesmo par em outra ordem: soma no mesmo lugar */
+      o3: { conferido_em: '2026-12-12T12:00:00Z', itens: [{ sku: 'KAB', qtd: 1 }, { sku: 'A', qtd: 1 }] },   /* o kit desmontado + o mesmo produto: o par uma vez */
+      o4: { conferido_em: '2026-12-13T12:00:00Z', itens: [{ sku: 'C', qtd: 5 }] },   /* sozinho: par nenhum */
+      o5: { conferido_em: '2026-12-14T12:00:00Z', full_ml: true, itens: [{ sku: 'A', qtd: 1 }, { sku: 'B', qtd: 1 }] },   /* o Full: fora */
+      o6: { conferido_em: '2026-12-14T12:00:00Z', itens: [{ sku: 'KNL', qtd: 1 }, { sku: 'C', qtd: 1 }, { sku: 'B', qtd: 1 }] },   /* o não sabido fora; o par sabido conta */
+      o7: { conferido_em: '2026-11-01T12:00:00Z', itens: [{ sku: 'A', qtd: 1 }, { sku: 'C', qtd: 1 }] },   /* (fora da janela) */
+    };
+    assert.deepStrictEqual(GI.contar(cj, kj, { agora: AG }).juntos, { A: { B: 3, C: 1 }, B: { C: 2 } }); }
 
   /* ═══ classificar ═══ */
   { const prod = (v, pecas, pv) => ({ visitas: v, pecas, pecas_visita: pv });
@@ -70,7 +83,8 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     assert.deepStrictEqual(Object.keys(r.produtos).map((s) => [s, r.produtos[s].classe]), [['P1', 'A'], ['P2', 'A'], ['P3', 'B'], ['P4', 'B'], ['P5', 'C'], ['P6', 'C']],
       'A: os primeiros 80% das visitas (o que atravessa a linha ainda é A), B até 95%, C o resto');
     assert.deepStrictEqual([r.classes, r.visitas, r.com_classe, r.dias_de_dado, r.pedidos, r.full], [{ A: 2, B: 2, C: 2 }, 100, true, 30, 100, 0]);
-    assert.deepStrictEqual(r.produtos.P1, { visitas: 70, visitas_dia: 2.333, pecas: 140, pecas_dia: 4.667, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 4667, volume_peca_cm3: 1000, volume_fonte: 'caixa' });
+    assert.deepStrictEqual(r.produtos.P1, { visitas: 70, visitas_dia: 2.333, pecas: 140, pecas_dia: 4.667, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 4667, volume_peca_cm3: 1000, volume_fonte: 'caixa', afins: [] });
+    assert.strictEqual(r.pares, 0, 'sem os pares contados: nenhum par');
     assert.deepStrictEqual([r.produtos.P2.fluxo_cm3_dia, r.produtos.P2.volume_peca_cm3, r.produtos.P2.volume_fonte], [null, null, null], 'sem o volume: sem fluxo (nunca zero)');
     assert.deepStrictEqual([r.produtos.P3.fluxo_cm3_dia, r.produtos.P4.fluxo_cm3_dia, r.produtos.P5.fluxo_cm3_dia, r.produtos.P5.volume_peca_cm3], [null, null, 17, 250], 'o que estoura ou é zero: sem fluxo');
     /* POUCO DADO: menos de 14 dias, ninguém tem classe */
@@ -82,7 +96,27 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     /* empate: pela ordem do SKU (a mesma toda noite) */
     const r4 = GI.classificar(Object.assign({}, cont, { produtos: { B: prod(5, 5, [1]), A: prod(5, 5, [1]) } }));
     assert.deepStrictEqual(Object.keys(r4.produtos), ['A', 'B']);
-    assert.deepStrictEqual([GI.CORTE_A, GI.CORTE_B, GI.MIN_DIAS, GI.DIAS], [0.8, 0.95, 14, 30]); }
+    assert.deepStrictEqual([GI.CORTE_A, GI.CORTE_B, GI.MIN_DIAS, GI.DIAS, GI.MIN_JUNTOS, GI.MAX_AFINS], [0.8, 0.95, 14, 30, 10, 10]); }
+
+  /* ═══ 6d3 — a afinidade: os pedidos com os dois ÷ os pedidos com um ou o outro; só com 10 pedidos juntos (D15) ═══ */
+  { const prod = (v) => ({ visitas: v, pecas: v, pecas_visita: [1] });
+    const base = { de: '2026-11-17', ate: '2026-12-16', dias: 30, dias_de_dado: 30, pedidos: 300, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] } };
+    const r = GI.classificar(Object.assign({}, base, {
+      produtos: { A: prod(20), B: prod(15), C: prod(12), D: prod(30), E: prod(40), F: prod(110) },
+      juntos: { A: { B: 12, C: 9, D: 10, X: 50 }, B: { D: 10 }, C: { D: 11 }, D: { E: 10, F: 20 }, Z: 'x' } }));
+    const af = (s) => r.produtos[s].afins.map((x) => [x.sku, x.afinidade, x.juntos]);
+    assert.deepStrictEqual(af('A'), [['B', 0.522, 12], ['D', 0.25, 10]], 'A-B: 12 ÷ (20 + 15 − 12); o par com 9 pedidos juntos não conta; o do produto fora da conta também não');
+    assert.deepStrictEqual(af('B'), [['A', 0.522, 12], ['D', 0.286, 10]], 'o par vale pros dois lados');
+    assert.deepStrictEqual(af('C'), [['D', 0.355, 11]]);
+    assert.deepStrictEqual(af('D'), [['C', 0.355, 11], ['B', 0.286, 10], ['A', 0.25, 10], ['F', 0.167, 20], ['E', 0.167, 10]], 'do mais forte ao mais fraco; empatado, o de mais pedidos juntos');
+    assert.deepStrictEqual([af('E'), af('F')], [[['D', 0.167, 10]], [['D', 0.167, 20]]]);
+    assert.strictEqual(r.pares, 6);
+    /* o teto: os MAX_AFINS mais fortes */
+    const ps = { H: prod(100) }, jh = { H: {} };
+    for (let k = 1; k <= 12; k++) { const s = 'P' + String(k).padStart(2, '0'); ps[s] = prod(10 + k); jh.H[s] = 10; }
+    const rh = GI.classificar(Object.assign({}, base, { produtos: ps, juntos: jh }));
+    assert.deepStrictEqual(rh.produtos.H.afins.map((x) => x.sku), ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10'], 'os 10 mais fortes (o de menos visitas sozinho é o mais preso ao H)');
+    assert.deepStrictEqual([rh.pares, rh.produtos.P12.afins.length], [12, 1], 'o par cortado do H continua no outro produto'); }
 
   /* ═══ a rodada da empresa, nos arquivos de verdade ═══ */
   const dir = path.join(tmp, 'girassol');
@@ -97,22 +131,32 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
   fs.writeFileSync(path.join(dir, 'conferidos.json'), JSON.stringify(conf));
   const GG = GI.criar({ CACHE_DIR: dir, agora: () => AG });
   let r = await GG.rodar();
-  assert.deepStrictEqual(r, { ok: true, de: '2026-11-17', ate: '2026-12-16', dias_de_dado: 30, com_classe: true, pedidos: 5, full: 2, visitas: 6, produtos: 2, classes: { A: 2, B: 0, C: 0 },
+  assert.deepStrictEqual(r, { ok: true, de: '2026-11-17', ate: '2026-12-16', dias_de_dado: 30, com_classe: true, pedidos: 5, full: 2, visitas: 6, produtos: 2, classes: { A: 2, B: 0, C: 0 }, pares: 0,
     nao_sabidos: { pedidos: 3, itens: 3, por_motivo: { nao_lido: 2, pai: 1 } }, fim: new Date(AG).toISOString() });
   const g = GI.lerArquivo(dir).dados;
   assert.deepStrictEqual([g.versao, g.fonte, g.em, g.de, g.dias_de_dado], [1, 'conferidos', new Date(AG).toISOString(), '2026-11-17', 30]);
-  assert.deepStrictEqual(g.produtos['PROD-A'], { visitas: 3, visitas_dia: 0.1, pecas: 7, pecas_dia: 0.233, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 467, volume_peca_cm3: 2000, volume_fonte: 'caixa' },
+  assert.deepStrictEqual(g.produtos['PROD-A'], { visitas: 3, visitas_dia: 0.1, pecas: 7, pecas_dia: 0.233, pecas_visita_p95: 3, classe: 'A', fluxo_cm3_dia: 467, volume_peca_cm3: 2000, volume_fonte: 'caixa', afins: [] },
     'o volume pela caixa master contada (30×20×10 ÷ 3)');
   assert.deepStrictEqual([g.produtos['COMP-X'].volume_peca_cm3, g.produtos['COMP-X'].volume_fonte, g.produtos['COMP-X'].fluxo_cm3_dia], [200, 'peca', 40], 'o volume pela peça da tabela do Bling (10×5×4), achada sem olhar maiúsculas');
   assert.deepStrictEqual(g.nao_sabidos.exemplos, [{ sku: 'KNL', motivo: 'nao_lido' }, { sku: 'PAI', motivo: 'pai' }]);
   assert.deepStrictEqual(GG.estado(), { ok: true, ultima: r });
   assert.deepStrictEqual(GG.ler(), { ok: true, dados: g });
-  assert.strictEqual(GI.texto(r), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado; 2 do Full fora): 2 produto(s), 6 visita(s) — A 2, B 0, C 0 · 3 item(ns) de 3 pedido(s) sem dar pra desmontar (fora da conta)');
-  assert.strictEqual(GI.texto(Object.assign({}, r, { full: 0, com_classe: false, nao_sabidos: { itens: 0, pedidos: 0 } })), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado): 2 produto(s), 6 visita(s) — sem classe ainda (menos de 14 dias de dado)');
+  assert.strictEqual(GI.texto(r), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado; 2 do Full fora): 2 produto(s), 6 visita(s) — A 2, B 0, C 0 · 0 par(es) que saem juntos (10+ pedidos) · 3 item(ns) de 3 pedido(s) sem dar pra desmontar (fora da conta)');
+  assert.strictEqual(GI.texto(Object.assign({}, r, { full: 0, com_classe: false, nao_sabidos: { itens: 0, pedidos: 0 } })), '5 pedido(s) conferido(s) de 2026-11-17 a 2026-12-16 (30 dia(s) de dado): 2 produto(s), 6 visita(s) — sem classe ainda (menos de 14 dias de dado) · 0 par(es) que saem juntos (10+ pedidos)');
+  assert.ok(!GI.texto(Object.assign({}, r, { pares: undefined })).includes('par(es)'), 'a rodada de antes (sem os pares): nada dito');
   /* o arquivo dos conferidos em outro lugar (CONFERIDOS_FILE) */
   { const outro = path.join(tmp, 'conf-outro.json');
     fs.writeFileSync(outro, JSON.stringify({ z: { conferido_em: '2026-12-16T12:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] } }));
-    assert.strictEqual((await GI.criar({ CACHE_DIR: dir, CONFERIDOS_FILE: outro, agora: () => AG }).rodar()).pedidos, 1); }
+    assert.strictEqual((await GI.criar({ CACHE_DIR: dir, CONFERIDOS_FILE: outro, agora: () => AG }).rodar()).pedidos, 1);
+    /* 6d3: o kit vendido 10 vezes — os produtos dele saem juntos, gravados no giro */
+    const dez = { z: { conferido_em: '2026-12-16T12:00:00Z', itens: [{ sku: 'PROD-A', qtd: 1 }] } };
+    for (let k = 1; k <= 10; k++) dez['k' + k] = { conferido_em: '2026-12-' + String(k).padStart(2, '0') + 'T12:00:00Z', itens: [{ sku: 'KIT1', qtd: 1 }] };
+    fs.writeFileSync(outro, JSON.stringify(dez));
+    const ro = await GI.criar({ CACHE_DIR: dir, CONFERIDOS_FILE: outro, agora: () => AG }).rodar();
+    assert.deepStrictEqual([ro.pedidos, ro.pares], [11, 1]);
+    const go = GI.lerArquivo(dir).dados.produtos;
+    assert.deepStrictEqual([go['PROD-A'].afins, go['COMP-X'].afins], [[{ sku: 'COMP-X', afinidade: 0.909, juntos: 10 }], [{ sku: 'PROD-A', afinidade: 0.909, juntos: 10 }]], '10 ÷ (11 + 10 − 10)');
+    assert.ok(GI.texto(ro).includes(' · 1 par(es) que saem juntos (10+ pedidos)')); }
   /* O QUE NÃO LÊ: dito, e o giro de antes fica */
   { const antes = fs.readFileSync(path.join(dir, GI.ARQUIVO), 'utf8');
     const d2 = path.join(tmp, 'sem-conf'); fs.mkdirSync(d2, { recursive: true });
@@ -188,6 +232,6 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
   }
 
   _fim = true;
-  console.log('ok — 🔄 o giro de cada produto único: as visitas e as peças dos pedidos conferidos (a janela de 30 dias de São Paulo, o kit desmontado, o mesmo produto por dois caminhos numa visita, o que não se sabe dito), o p95 da visita, a classe ABC por visitas (pouco dado: sem classe), o fluxo pelo volume da caixa master ou da peça (sem volume: sem fluxo), o que não lê, a etapa da madrugada e as três empresas');
+  console.log('ok — 🔄 o giro de cada produto único: as visitas e as peças dos pedidos conferidos (a janela de 30 dias de São Paulo, o kit desmontado, o mesmo produto por dois caminhos numa visita, o que não se sabe dito), o p95 da visita, a classe ABC por visitas (pouco dado: sem classe), o fluxo pelo volume da caixa master ou da peça (sem volume: sem fluxo), os que saem juntos (a afinidade, só com 10 pedidos juntos), o que não lê, a etapa da madrugada e as três empresas');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });
