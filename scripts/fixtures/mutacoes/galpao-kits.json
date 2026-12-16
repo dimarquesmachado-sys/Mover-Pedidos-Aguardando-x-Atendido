@@ -62,8 +62,8 @@
   {
    "nome": "n1 a AMB gastando cota",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "if (ctx.galpao === false) return 'o WMS está desligado",
-   "para": "if (false) return 'o WMS está desligado"
+   "de": "if (ctx.galpao === false) return 'o WMS está desligado pra esta empresa (a ficha) — nada a desmontar';",
+   "para": ""
   },
   {
    "nome": "n2 a parada do Bling como ok",
@@ -80,8 +80,8 @@
   {
    "nome": "n4 a peça fora das obrigatórias",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "'jaCoubeGalpao', 'kitsGalpao', 'CACHE_DIR'",
-   "para": "'jaCoubeGalpao', 'CACHE_DIR'"
+   "de": "'jaCoubeGalpao', 'kitsGalpao', 'giroGalpao', 'CACHE_DIR'",
+   "para": "'jaCoubeGalpao', 'giroGalpao', 'CACHE_DIR'"
   },
   {
    "nome": "n5 a etapa fora da madrugada",
