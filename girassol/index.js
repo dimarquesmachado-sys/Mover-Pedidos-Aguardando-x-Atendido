@@ -14,7 +14,7 @@ const { garantirToken, gerarTokenInicial } = require('./tokenManager');
 const { gerarTokenInicialNF, garantirTokenNF } = require('./nfTokenManager');
 const { garantirTokenML, trocarCodigoPorToken, gerarUrlAutorizacao } = require('./mlTokenManager');
 const { getPedidoDetalhe } = require('./blingApi');
-const { rotinaNFeML, enviarNFeUnica } = require('./nfeMlFluxo');
+const { rotinaNFeML, enviarNFeUnica, estadoNFeML } = require('./nfeMlFluxo');
 
 const crons = {
   expediente:  '*/3 * * * *',                                 // F1 a cada 3 min, 24h (28/07: antes 6-23; pedido da madrugada esperava até as 6h)
@@ -41,7 +41,7 @@ module.exports = criarModuloFiscal({
     gerarTokenInicialNF, garantirTokenNF,
     garantirTokenML, trocarCodigoPorToken, gerarUrlAutorizacao,
     getPedidoDetalhe,
-    rotinaNFeML, enviarNFeUnica,
+    rotinaNFeML, enviarNFeUnica, estadoNFeML,   /* 15/12 (Codex A076): a última rodada do F3 no /diagnostico/fluxos */
     /* 30/09 — a rota /robo/nfs-consultar-situacao buscava isto por require relativo dentro de
        lib/fiscal/ e quebrava nas três. Agora vem por injeção, como as demais peças. */
     getNFsSituacaoConsulta: require('./nfBlingApi').getNFsSituacaoConsulta,

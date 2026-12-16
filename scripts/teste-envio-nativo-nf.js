@@ -45,7 +45,8 @@ for (const emp of ['ambtotal', 'good', 'girassol']) {
   assert.ok(/criarFluxoNFeML\(/.test(fachada), emp + ': a fachada do F3 tem que delegar pra lib');
   assert.ok(!/async function rotinaNFeML/.test(fachada), emp + ': lógica do F3 voltou pra pasta — a divergência volta por aí');
   const mod = require('../' + emp + '/nfeMlFluxo.js');
-  assert.deepStrictEqual(Object.keys(mod).sort(), ['enviarNFeUnica', 'rotinaNFeML'], emp + ': contrato do F3 mudou');
+  /* 15/12 (Codex A072/A076): + o estado do F3 (/diagnostico/fluxos) e a regra de quem pode ir pro ML */
+  assert.deepStrictEqual(Object.keys(mod).sort(), ['enviarNFeUnica', 'estadoNFeML', 'motivoParaNaoEntregar', 'rotinaNFeML'], emp + ': contrato do F3 mudou');
 
 }
 
