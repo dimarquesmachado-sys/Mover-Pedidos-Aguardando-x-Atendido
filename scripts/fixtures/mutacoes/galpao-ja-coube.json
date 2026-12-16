@@ -152,8 +152,8 @@
   {
    "nome": "j25 a peça fora das obrigatórias",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "'pesosGalpao', 'jaCoubeGalpao', 'CACHE_DIR'",
-   "para": "'pesosGalpao', 'CACHE_DIR'"
+   "de": "'pesosGalpao', 'jaCoubeGalpao', 'kitsGalpao', 'CACHE_DIR'",
+   "para": "'pesosGalpao', 'kitsGalpao', 'CACHE_DIR'"
   },
   {
    "nome": "j26 o estado de mentira",
