@@ -618,7 +618,9 @@ function buildRes(d){
       : d.prog.cor==='branco'?'<span style="opacity:.7">Escala 5x2</span>':`<span class="ptag pc-${d.prog.cor}">${esc(d.prog.rotulo)}</span>`;
     if(d.falta) inner=`${tag} · <span class="neg"><b>Falta</b> ${hhmm(d.saldo_efetivo)}</span>`;
     else if(d.folga_trabalhada||d.feriado_trabalhado) inner=`${tag} · <span class="tagw">trabalhou ${hhmm((d.folga_trabalhada||0)+(d.feriado_trabalhado||0))} — separado, pra análise</span>`;
-    else if(!d.esperado) inner=`${tag}${d.prog.obs?` <span style="opacity:.7">${esc(d.prog.obs)}</span>`:''}`;
+    /* 16/12/2026 (o dono: "era legal então escrever algo lá nesses dias de folga e feriado ou de domingo tb, não tem lançamentos,
+       dia sem lançamentos, algo assim"): o dia sem expediente pela escala diz que não há nada a preencher */
+    else if(!d.esperado) inner=`${tag}${d.prog.obs?` <span style="opacity:.7">${esc(d.prog.obs)}</span>`:''} · <span style="opacity:.6">dia sem lançamento — nada a preencher</span>`;
     else if(d.vazio) inner=`${tag} · <span style="opacity:.6">Previsto ${hhmm(d.esperado)} · sem batidas</span>`;
     else {
       const s=d.saldo_efetivo||0;

@@ -262,6 +262,12 @@
       "arquivo": "ponto/index.js",
       "de": "if(resto && !jaTinha){",
       "para": "if(!jaTinha){"
+    },
+    {
+      "nome": "dia sem expediente sem o aviso de nada a preencher",
+      "arquivo": "public/ponto/admin.html",
+      "de": " · <span style=\"opacity:.6\">dia sem lançamento — nada a preencher</span>`;",
+      "para": "`;"
     }
   ]
 }
