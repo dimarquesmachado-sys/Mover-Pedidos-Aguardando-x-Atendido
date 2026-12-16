@@ -278,6 +278,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
      - **as peças que a nota traz fora de caixa** (a quantidade que não fecha em caixas inteiras, ou o produto sem caixa
        master) são SOLTAS: vão pra casa até a capacidade; o que não couber vai pra uma posição 🟢/🟡 de peça solta do produto
        (a de 6g, com a mesma zona), nunca pra reserva aérea;
+     - **a casa de caixas fechadas (D11)** recebe as caixas FECHADAS, com o código (LPN), sem abrir, como na reposição (8b1).
+       Abrir ali produziria peça solta numa posição de caixas com código, que o `levar` não junta. As peças soltas da nota
+       desse produto vão pra uma posição de solta 🟢/🟡 dele, nunca pra casa D11;
      - o produto C (sem casa) é todo "onde cabe melhor", com as mesmas caixas inteiras;
   2. **as TRAVAS de cada parte** (a posição sai da lista daquela parte):
      - pra TODAS: não cabe pela medida (6b, ou a observada 6c); passa do peso (6h; até lá, o produto acima de X kg por caixa,
@@ -296,7 +299,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
         espaço conta contra);
      4. **o peso desce**: entre duas boas, a mais pesada na mais baixa;
      5. **o caminho**: entre duas iguais, a mais perto da doca (guardar anda menos) e na rua que o estoquista já vai passar.
-- **Aceite (Codex).** A divisão casa/reserva é em caixas inteiras: a caixa que vai pra casa abre inteira e só se cabe inteira
+- **Aceite (Codex).** Na casa D11 a caixa entra fechada, com o LPN, e a peça solta não entra nela; a divisão casa/reserva é em
+  caixas inteiras: a caixa que vai pra casa (de peças soltas) abre inteira e só se cabe inteira
   na capacidade, e a que não cabe vai fechada pra reserva (o caso 80 + 100 com capacidade 300 e com 150); a peça solta da nota
   nunca vai pra reserva aérea; a trava nunca é passada pela nota (posição que não cabe nunca aparece, nem como alternativa); a peça da
   casa e o A/B sem casa NUNCA são sugeridos em nível aéreo, nem quando há posição aérea do mesmo produto pela metade; a reserva
