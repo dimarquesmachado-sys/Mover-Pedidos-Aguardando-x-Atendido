@@ -75,8 +75,8 @@
   {
    "nome": "p13 a deitada só de um jeito (sem a profundidade em cima)",
    "arquivo": "lib/galpao-palete.js",
-   "de": "[opcao(l, a, p), opcao(p, l, a)]",
-   "para": "[opcao(l, a, p)]"
+   "de": "const deitadas = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const deitadas = [opcao(l, a, p)]"
   },
   {
    "nome": "p14 a deitada pela que tem mais caixas (não por altura)",
@@ -197,6 +197,144 @@
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
    "de": "const m = c ? Palete.montar(c.medida) : null;",
    "para": "const m = Palete.montar(c && c.medida || { l: 40, a: 30, p: 30 });"
+  },
+  {
+   "nome": "c1 sem o teto do palete montado (103)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "largura: Math.min(c.largura, MONTAGEM.largura), fundo",
+   "para": "largura: c.largura, fundo"
+  },
+  {
+   "nome": "c2 o nível de chapa vira conta de palete",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "    if (predio.aptos > 1 && nivel.aptos === 1) return { motivo: 'chapa' };\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 o palete que não entra no vão vira conta",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (lugar.tipo === 'palete' && !lugar.palete_entra) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "c4 o PBR com 90 de largura",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const PBR_LARGURA = 100;",
+   "para": "const PBR_LARGURA = 90;"
+  },
+  {
+   "nome": "c5 a bandeja sem respiro",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const FOLGA_BANDEJA = 2;",
+   "para": "const FOLGA_BANDEJA = 0;"
+  },
+  {
+   "nome": "c6 a estante sem a medida vira conta",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (nivel.largura == null || predio.prof == null || nivel.livre == null || !(largura > 0) || !(fundo > 0) || !(livre > 0)) return { motivo: 'sem_medida' };",
+   "para": "if (nivel.livre == null) return { motivo: 'sem_medida' };"
+  },
+  {
+   "nome": "c7 as camadas pra cima",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "Math.floor((lugar.altura + 1e-9) / o.altura)",
+   "para": "Math.ceil((lugar.altura - 1e-9) / o.altura)"
+  },
+  {
+   "nome": "c8 o empilhamento ignorado",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (camadas > 0 && lim.max_camadas != null && lim.max_camadas >= 0 && camadas > lim.max_camadas) { camadas = Math.floor(lim.max_camadas); limitado = 'empilhamento'; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c9 o peso ignorado",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "    if (caixas > pesoMax) { caixas = pesoMax; limitado = 'peso'; }",
+   "para": "    if (false) { caixas = pesoMax; limitado = 'peso'; }"
+  },
+  {
+   "nome": "c10 o peso arredondado pra cima",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "Math.floor((lim.limite_kg + 1e-9) / lim.peso_caixa_kg)",
+   "para": "Math.ceil((lim.limite_kg - 1e-9) / lim.peso_caixa_kg)"
+  },
+  {
+   "nome": "c11 a deitada sempre",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (dt && dt.caixas > emPe.caixas) r.deitada = dt;",
+   "para": "  if (dt) r.deitada = dt;"
+  },
+  {
+   "nome": "c12 a deitada nunca",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (dt && dt.caixas > emPe.caixas) r.deitada = dt;\n",
+   "para": ""
+  },
+  {
+   "nome": "c13 o peso das caixas pelas camadas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "Math.round(o.caixas * L.peso_caixa_kg * 10) / 10",
+   "para": "Math.round(o.camadas * L.peso_caixa_kg * 10) / 10"
+  },
+  {
+   "nome": "c14 a área e a altura trocadas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "o.por_camada === 0 ? 'area' : camadas === 0 ? 'altura' : null",
+   "para": "o.por_camada === 0 ? 'altura' : camadas === 0 ? 'area' : null"
+  },
+  {
+   "nome": "c15 a carga sem altura vira conta",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (!c || c.largura == null || c.altura == null || c.fundo == null)",
+   "para": "if (!c || c.largura == null || c.fundo == null)"
+  },
+  {
+   "nome": "c16 o fundo do palete sem os 5 cm",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "fundo: c.fundo, altura: c.altura, palete_entra",
+   "para": "fundo: 120, altura: c.altura, palete_entra"
+  },
+  {
+   "nome": "c17 o peso sem limite corta",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "lim.limite_kg != null && lim.limite_kg >= 0",
+   "para": "lim.limite_kg !== undefined || true"
+  },
+  {
+   "nome": "c18 a deitada pela escolha do montar (sem a altura do lugar)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  const dt = [opcao(l, a, p), opcao(p, l, a)].sort((u, v) => v.caixas - u.caixas)[0];",
+   "para": "  const dt = noLugar(m.deitada, lugar, L);"
+  },
+  {
+   "nome": "c19 só uma deitada (a largura pra cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const dt = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const dt = [opcao(l, a, p)]"
+  },
+  {
+   "nome": "c20 só uma deitada (a profundidade pra cima)",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "const dt = [opcao(l, a, p), opcao(p, l, a)]",
+   "para": "const dt = [opcao(p, l, a)]"
+  },
+  {
+   "nome": "c21 a deitada com menos caixas",
+   "arquivo": "lib/galpao-palete.js",
+   "de": ".sort((u, v) => v.caixas - u.caixas)[0]",
+   "para": ".sort((u, v) => u.caixas - v.caixas)[0]"
+  },
+  {
+   "nome": "c22 a deitada sem o peso",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "for (const o of [r, r.deitada])",
+   "para": "for (const o of [r])"
+  },
+  {
+   "nome": "c23 o palete que não entra responde 0 antes de olhar a caixa",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return",
+   "para": "  if (lugar.tipo === 'palete' && !lugar.palete_entra) return { caixas: 0, limitado_por: 'largura' };\n  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return"
   }
  ]
 }
