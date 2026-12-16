@@ -107,7 +107,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
-| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ⬜ (6d2) as visitas, as peças e a classe |
+| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ⬜ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
@@ -264,6 +264,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   ainda vale, e o ID veio da tabela, que pode estar velha: o código do detalhe é conferido, e o que não bate é buscado pelo código). O código vira cadastro pela mesma regra dos checkouts (`lib/checkout/produto-ativo`: nunca o excluído, o ativo
   antes). O kit com outro kit dentro desce até os produtos únicos (os componentes também são lidos). A empresa com o WMS desligado
   não gasta cota. O kit que não dá pra desmontar fica "não sei" (`explodir`), nunca zero nem o kit de dentro contado como produto.
+- **Feito (6d2, 16/12) — as visitas, as peças, a classe e o fluxo** (`lib/galpao-giro`, a etapa da madrugada). **Uma mudança no
+  desenho, e o porquê:** as visitas vêm dos pedidos **conferidos** no checkout (o que a equipe separou e conferiu de verdade, guardado
+  30 dias), e não do histórico de vendas. No histórico, a venda do **Full** (que sai do galpão do Mercado Livre) não dá pra separar, e
+  contaria como visita que ninguém fez. E o Full que chegou a ser finalizado no checkout também sai: o conferido passa a guardar a
+  marca dele (`full_ml`, desde 16/12), e o encerrado como Full despachado já vinha marcado. O conferido guarda o kit inteiro: ele é
+  desmontado pelo 6d1. Um pedido = uma visita ao
+  produto (o mesmo produto por dois kits no mesmo pedido = uma). Classe por visitas: A até 80%, B até 95%, C o resto; com menos de 14
+  dias de conferidos, ninguém tem classe. O produto sem visita na janela não entra (não vira C). O fluxo (cm³/dia) usa o volume da
+  peça pela caixa master contada (a medida ÷ as peças) ou pela tabela do Bling; sem volume, sem fluxo. O item que não dá pra desmontar
+  fica fora da conta e é dito (`nao_sabidos`). Falta: a afinidade (6d3, dos mesmos conferidos) e a sazonalidade (6d4, da previsão).
 
 ### 6e — O custo de cada posição (o mapa do esforço)
 

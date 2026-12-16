@@ -1,0 +1,256 @@
+{
+ "origem": "16/12 — 🔄 o giro e a classe de cada produto único (passo 6d do norte do estoque inteligente): o dono, \"evitar cagada do funcionário guardando coisa em lugar alto, que sai mto\"",
+ "_nota": "lib/galpao-giro (a conta dos conferidos, a classe ABC por visitas, o fluxo, a rodada) e a etapa da madrugada (lib/checkout/noturna-empresa)",
+ "testes": [
+  "scripts/teste-galpao-giro.js",
+  "scripts/teste-conferido-durabilidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o p95 sem ordenar",
+   "arquivo": "lib/galpao-giro.js",
+   "de": ".sort((a, b) => a - b);\n  return v.length",
+   "para": ";\n  return v.length"
+  },
+  {
+   "nome": "g2 o p95 no máximo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "v[Math.min(v.length - 1, Math.ceil(0.95 * v.length) - 1)]",
+   "para": "v[v.length - 1]"
+  },
+  {
+   "nome": "g3 o p95 com o que não é número",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(lista || []).filter((x) => Number.isFinite(x))",
+   "para": "(lista || []).filter((x) => x != null)"
+  },
+  {
+   "nome": "g4 a janela sem o começo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (dia < de || dia > ate) continue;",
+   "para": "if (dia > ate) continue;"
+  },
+  {
+   "nome": "g5 a janela sem o fim",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (dia < de || dia > ate) continue;",
+   "para": "if (dia < de) continue;"
+  },
+  {
+   "nome": "g6 a janela em UTC",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const diaSP = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });",
+   "para": "const diaSP = (t) => new Date(t).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "g7 o mesmo produto duas visitas",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "for (const p of x.itens) doPedido.set(p.sku, (doPedido.get(p.sku) || 0) + p.qtd);",
+   "para": "for (const p of x.itens) doPedido.set(p.sku + Math.random(), p.qtd);"
+  },
+  {
+   "nome": "g8 sem desmontar o kit",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const x = GK.explodir(kits, it.sku, Number(it.qtd) > 0 ? Number(it.qtd) : 1);",
+   "para": "const x = { sabido: true, itens: [{ sku: String(it.sku).trim().toUpperCase(), qtd: Number(it.qtd) > 0 ? Number(it.qtd) : 1 }] };"
+  },
+  {
+   "nome": "g9 sem qtd vira zero",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "Number(it.qtd) > 0 ? Number(it.qtd) : 1)",
+   "para": "Number(it.qtd) || 0)"
+  },
+  {
+   "nome": "g10 o não sabido sem contar o pedido",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    if (falhou) ns.pedidos++;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "g11 o pedido sem produto como visita",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    if (!doPedido.size) continue;   /*",
+   "para": "    if (false) continue;   /*"
+  },
+  {
+   "nome": "g12 os exemplos repetidos",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "&& !ns.exemplos.some((e) => e.sku === chaveDe(it.sku))",
+   "para": ""
+  },
+  {
+   "nome": "g13 os exemplos sem teto",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (ns.exemplos.length < MAX_EXEMPLOS && !ns",
+   "para": "if (!ns"
+  },
+  {
+   "nome": "g14 os dias desde o começo da janela",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const diasDeDado = primeiro ?",
+   "para": "const diasDeDado = false ?"
+  },
+  {
+   "nome": "g15 a classe pelo acumulado depois",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    antes += p.visitas;\n    if (classe) classes[classe]++;",
+   "para": "    if (classe) classes[classe]++;"
+  },
+  {
+   "nome": "g16 a classe A até 95%",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "antes / total < CORTE_A ? 'A'",
+   "para": "antes / total < CORTE_B ? 'A'"
+  },
+  {
+   "nome": "g17 sem o C",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "antes / total < CORTE_B ? 'B' : 'C'",
+   "para": "antes / total < CORTE_B ? 'B' : 'B'"
+  },
+  {
+   "nome": "g18 classe com pouco dado",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const d = cont.dias_de_dado, temDado = d >= MIN_DIAS;",
+   "para": "const d = cont.dias_de_dado, temDado = d >= 1;"
+  },
+  {
+   "nome": "g19 a ordem sem desempate",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "b[1].visitas - a[1].visitas || (a[0] < b[0] ? -1 : 1)",
+   "para": "b[1].visitas - a[1].visitas"
+  },
+  {
+   "nome": "g20 o volume que estoura derruba",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "try { vol = volumeDe(sku); } catch (e) { vol = null; }",
+   "para": "vol = volumeDe(sku);"
+  },
+  {
+   "nome": "g21 o volume zero vira fluxo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const cm3 = vol && Number(vol.cm3) > 0 ? Number(vol.cm3) : null;",
+   "para": "const cm3 = vol ? Number(vol.cm3) : null;"
+  },
+  {
+   "nome": "g22 sem o volume da caixa",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (c && c.medida && Number(c.por_caixa) > 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "g23 o volume da caixa sem dividir",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "return { cm3: v / Number(c.por_caixa), fonte: 'caixa' };",
+   "para": "return { cm3: v, fonte: 'caixa' };"
+  },
+  {
+   "nome": "g24 sem o volume da peça",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "return v > 0 ? { cm3: v, fonte: 'peca' } : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "g25 os conferidos ilegíveis como vazios",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "catch (e) { return { ok: false, erro: e && e.code === 'ENOENT' ?",
+   "para": "catch (e) { conf = {}; } if (false) { return { ok: false, erro: e && e.code === 'ENOENT' ?"
+  },
+  {
+   "nome": "g26 o formato sem conferir",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!objeto(conf)) return",
+   "para": "if (!conf) return"
+  },
+  {
+   "nome": "g27 os kits ilegíveis seguindo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!k.ok) return { ok: false, erro: k.erro };",
+   "para": ""
+  },
+  {
+   "nome": "g28 o erro do disco trocado",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "catch (e) { ultima = { ok: false, erro: String((e && e.message) || e).slice(0, 300)",
+   "para": "catch (e) { ultima = { ok: false, erro: 'x'"
+  },
+  {
+   "nome": "g29 o texto sem os não sabidos",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(r.nao_sabidos && r.nao_sabidos.itens ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "g30 os conferidos sempre na pasta",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "o.CONFERIDOS_FILE || path.join(dir, 'conferidos.json')",
+   "para": "path.join(dir, 'conferidos.json')"
+  },
+  {
+   "nome": "g31 o visitas por dia sem dias",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "visitas_dia: d > 0 ? Math.round((p.visitas / d) * 1000) / 1000 : null,",
+   "para": "visitas_dia: Math.round((p.visitas / d) * 1000) / 1000,"
+  },
+  {
+   "nome": "n1 a AMB com giro",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (ctx.galpao === false) return 'o WMS está desligado pra esta empresa (a ficha) — sem giro';",
+   "para": ""
+  },
+  {
+   "nome": "n2 o erro do giro como ok",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        const G = require('../galpao-giro'), r = await ctx.giroGalpao.rodar();\n        if (!r || r.ok !== true) throw new Error(G.texto(r));",
+   "para": "        const G = require('../galpao-giro'), r = await ctx.giroGalpao.rodar();"
+  },
+  {
+   "nome": "n3 a peça fora das obrigatórias",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "'kitsGalpao', 'giroGalpao', 'CACHE_DIR'",
+   "para": "'kitsGalpao', 'CACHE_DIR'"
+  },
+  {
+   "nome": "n4 a etapa fora da madrugada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (ctx && ctx.giroGalpao) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "g32 o Full marcado contando",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (c.full_ml === true || c.sync_resolvido === 'full-ml-despachado') { full++; continue; }",
+   "para": "if (c.sync_resolvido === 'full-ml-despachado') { full++; continue; }"
+  },
+  {
+   "nome": "g33 o Full despachado contando",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (c.full_ml === true || c.sync_resolvido === 'full-ml-despachado') { full++; continue; }",
+   "para": "if (c.full_ml === true) { full++; continue; }"
+  },
+  {
+   "nome": "g34 o Full fora sem dizer",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "{ full++; continue; }",
+   "para": "{ continue; }"
+  },
+  {
+   "nome": "g35 a tabela só com o código exato",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "      if (!m) {\n        try {\n          const p = GCAT.produto(dir, sku)",
+   "para": "      if (false) {\n        try {\n          const p = GCAT.produto(dir, sku)"
+  },
+  {
+   "nome": "g36 o texto sem o Full",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "(r.full ? '; ' + r.full + ' do Full fora' : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "c1 o conferido sem a marca do Full",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "full_ml: !!(snapC && snapC.full_ml),",
+   "para": "full_ml: false,"
+  }
+ ]
+}
