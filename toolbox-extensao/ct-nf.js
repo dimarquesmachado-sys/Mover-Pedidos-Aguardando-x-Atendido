@@ -761,7 +761,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       if (!_falhasS && !_vaziosS) { try { await chrome.storage.local.set({ ['sp_vinculo_' + cfg.sp_loja]: String(pendente.idEmpresa) }); } catch (eV2) {} }
       msg(((_falhasS || _vaziosS) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f => f.quantas + ' de ' + f.rotulo + ' enviadas' + (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') + (f.res.falhas_reais ? ' — ' + f.res.falhas_reais + ' falharam DE VERDADE (vão re-tentar)' : '') + (f.res.corpo_vazio ? ' — resposta VAZIA do Bling (nada registrado)' : '')).join('\n'), (_falhasS || _vaziosS) ? '#fdd663' : '#81c995');
       elBtn.textContent = 'Importar de novo';
-      sumirDepois(8000);
+      /* 16/12/2026 (Codex P2): o alerta da última busca (`pendente.alerta`) não pode sumir quando o import automático
+         termina — vai junto do resultado e, enquanto houver alerta, o painel fica aberto (não some em 8 s). */
+      if (pendente.alerta) {
+        elMsg.textContent = String(pendente.alerta) + '\n' + elMsg.textContent;
+        if (!_falhasS && !_vaziosS) elMsg.style.color = /🚨/.test(String(pendente.alerta)) ? '#f28b82' : '#fdd663';
+      } else sumirDepois(8000);
       }
     } catch (e) {
       const t = String(e.message || e);
