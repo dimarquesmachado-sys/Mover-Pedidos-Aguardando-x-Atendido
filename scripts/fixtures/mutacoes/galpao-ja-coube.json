@@ -1,0 +1,219 @@
+{
+ "origem": "16/12 — 📚 o que já coube (passo 6c2 do norte do estoque inteligente): o dono, \"aprender já do que o nosso estoquista já fazem hoje em dia\"",
+ "_nota": "lib/galpao-ja-coube (a observação, o juntar que só sobe, o melhor, a rodada) e a etapa da madrugada (lib/checkout/noturna-empresa)",
+ "testes": [
+  "scripts/teste-galpao-ja-coube.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a caixa comparada só na ordem contada",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "return m && m.every((x) => x > 0) ? m.slice().sort((x, y) => x - y) : null;",
+   "para": "return m && m.every((x) => x > 0) ? m.slice() : null;"
+  },
+  {
+   "nome": "j2 a caixa com folga de 1 cm",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "Math.abs(v - b[i]) <= GPAL.MEDIDA_IGUAL_CM",
+   "para": "Math.abs(v - b[i]) <= 1"
+  },
+  {
+   "nome": "j3 estante e porta-palete como o mesmo lugar",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "return !!(x && y && x.tipo === y.tipo && ['largura', 'fundo', 'altura']",
+   "para": "return !!(x && y && ['largura', 'fundo', 'altura']"
+  },
+  {
+   "nome": "j4 o lugar sem olhar a altura",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "['largura', 'fundo', 'altura'].every((k) => Number(x[k]) > 0 && Number(y[k]) > 0",
+   "para": "['largura', 'fundo'].every((k) => Number(x[k]) > 0 && Number(y[k]) > 0"
+  },
+  {
+   "nome": "j5 a geometria com 2 cm de folga",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const GEOMETRIA_IGUAL_CM = 1;",
+   "para": "const GEOMETRIA_IGUAL_CM = 2;"
+  },
+  {
+   "nome": "j6 a peça solta ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const FONTES = ['caixas', 'posicao'];",
+   "para": "const FONTES = ['caixas', 'posicao', 'unidade'];"
+  },
+  {
+   "nome": "j7 caixa e meia ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (!(tem > 0) || !Number.isInteger(tem) || !lugar",
+   "para": "if (!(tem > 0) || !lugar"
+  },
+  {
+   "nome": "j8 sem a conta do volume",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (volCaixas > volLugar + 1e-6) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "j9 a data do mover no lugar da contagem",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const contado = item.contagem_em || item.contado_em || null;",
+   "para": "const contado = item.contado_em || null;"
+  },
+  {
+   "nome": "j10 a contagem menor apagando o que já coube",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (o.caixas > e.caixas) {",
+   "para": "if (o.caixas !== e.caixas) {"
+  },
+  {
+   "nome": "j11 o juntar mexendo no guardado",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "produtos[k] = guardado.produtos[k].map((e) => Object.assign({}, e));",
+   "para": "produtos[k] = guardado.produtos[k];"
+  },
+  {
+   "nome": "j12 o impossível ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (!o || o.impossivel) continue;",
+   "para": "if (!o) continue;"
+  },
+  {
+   "nome": "j13 sem teto por produto",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (produtos[k].length > MAX_POR_PRODUTO)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "j14 o teto guardando as mais velhas",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "(String(x.em) < String(y.em) ? 1 : String(x.em) > String(y.em) ? -1 : 0)",
+   "para": "(String(x.em) < String(y.em) ? -1 : String(x.em) > String(y.em) ? 1 : 0)"
+  },
+  {
+   "nome": "j15 o melhor sendo o primeiro",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "&& (!m || e.caixas > m.caixas)) m = e;",
+   "para": "&& !m) m = e;"
+  },
+  {
+   "nome": "j16 o arquivo que não existe vira erro",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "e && e.code === 'ENOENT' ? { ok: true, dados: { produtos: {} } }",
+   "para": "false ? { ok: true, dados: { produtos: {} } }"
+  },
+  {
+   "nome": "j17 o arquivo de outro formato aceito",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (!j || typeof j !== 'object' || !j.produtos || typeof j.produtos !== 'object' || Array.isArray(j.produtos)) return",
+   "para": "if (!j) return"
+  },
+  {
+   "nome": "j18 a área de defeito ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "      if (ehDefeito(end)) continue;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "j19 as medidas com aviso ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (med.aviso) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "j20 o prédio pra conferir ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "(predio.situacao === 'conferir' || (nivel && nivel.conferir))",
+   "para": "((nivel && nivel.conferir))"
+  },
+  {
+   "nome": "j21 o nível pra conferir ensinando",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "(predio.situacao === 'conferir' || (nivel && nivel.conferir))",
+   "para": "(predio.situacao === 'conferir')"
+  },
+  {
+   "nome": "j22 regravando sem novidade",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (j.novas || j.subiram) gravarAtomico(arq",
+   "para": "if (true) gravarAtomico(arq"
+  },
+  {
+   "nome": "j23 sem as caixas com código",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "const pos = estoque().porPosicao({ caixas: true });",
+   "para": "const pos = estoque().porPosicao();"
+  },
+  {
+   "nome": "j24 a etapa sem acusar o erro",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!r || r.ok !== true) throw new Error(J.texto(r));",
+   "para": "if (false) throw new Error(J.texto(r));"
+  },
+  {
+   "nome": "j25 a peça fora das obrigatórias",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "'pesosGalpao', 'jaCoubeGalpao', 'CACHE_DIR'",
+   "para": "'pesosGalpao', 'CACHE_DIR'"
+  },
+  {
+   "nome": "j26 o estado de mentira",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "jaCoubeGalpao: { rodar: () => P.jaCoubeGalpao.rodar(), estado: () => P.jaCoubeGalpao.estado() },",
+   "para": "jaCoubeGalpao: { rodar: () => P.jaCoubeGalpao.rodar(), estado: () => ({ ok: true }) },"
+  },
+  {
+   "nome": "j27 o texto sem os que não fecham",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "(r.nao_fecham ? ' · ' + r.nao_fecham",
+   "para": "(false ? ' · ' + r.nao_fecham"
+  },
+  {
+   "nome": "j28 o erro do disco trocado",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "erro: String((e && e.message) || e).slice(0, 200), fim",
+   "para": "erro: 'x', fim"
+  },
+  {
+   "nome": "j29 juntando lugares diferentes",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "lista.find((x) => mesmaCaixa(x.caixa, o.caixa) && mesmoLugar(x.lugar, o.lugar))",
+   "para": "lista.find((x) => mesmaCaixa(x.caixa, o.caixa))"
+  },
+  {
+   "nome": "j30 o melhor de outro lugar",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (mesmaCaixa(e.caixa, caixa) && mesmoLugar(e.lugar, lugar) && (!m",
+   "para": "if (mesmaCaixa(e.caixa, caixa) && (!m"
+  },
+  {
+   "nome": "j31 sem teto na lista dos que não fecham",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (impossiveis.length < MAX_IMPOSSIVEIS) impossiveis.push(ob);",
+   "para": "impossiveis.push(ob);"
+  },
+  {
+   "nome": "j32 o total dos que não fecham sem contar",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (ob.impossivel) { naoFecham++; if",
+   "para": "if (ob.impossivel) { if"
+  },
+  {
+   "nome": "j33 o texto sem resposta",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "if (!r || typeof r !== 'object') return '✗ sem resposta';",
+   "para": "if (!r || typeof r !== 'object') return String(r);"
+  },
+  {
+   "nome": "j34 o produto sem a chave",
+   "arquivo": "lib/galpao-ja-coube.js",
+   "de": "    if (!k) continue;\n    const lista = produtos[k]",
+   "para": "    const lista = produtos[k]"
+  },
+  {
+   "nome": "j35 a etapa fora da madrugada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (ctx && ctx.jaCoubeGalpao) {\n",
+   "para": "    if (false) {\n"
+  }
+ ]
+}
