@@ -74,131 +74,174 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   assert.deepStrictEqual(K.componentesDe({ componentes: [4] }), [4]);
   assert.deepStrictEqual(K.componentesDe({ estrutura: { componentes: 'x' } }), []);
   assert.deepStrictEqual(K.componentesDe(null), []);
-  { const g = { skus: { 'PROD-A': { kit: false }, KIT1: { kit: true, comps: [{ sku: 'comp-x', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }] }, KITE: { kit: true, comps: [], sem_composicao: true },
-      KITRUIM: { kit: true, comps: [{ sku: 'X', qtd: 0 }] }, PAI: { pai: true }, SUMIU: { nao_achado: true }, ESTRANHO: {} } };
+  { const g = { skus: { 'PROD-A': { kit: false }, 'COMP-X': { kit: false }, KIT1: { kit: true, comps: [{ sku: 'comp-x', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }] }, KITE: { kit: true, comps: [], sem_composicao: true },
+      KITRUIM: { kit: true, comps: [{ sku: 'X', qtd: 0 }] }, PAI: { pai: true }, SUMIU: { nao_achado: true }, ESTRANHO: {}, LIXO: 'x',
+      /* Codex #1361: o kit com outro kit dentro — 4 de fora × 2 de dentro × 3 do produto = 24 */
+      FORA: { kit: true, comps: [{ sku: 'DENTRO', qtd: 2 }] }, DENTRO: { kit: true, comps: [{ sku: 'PROD-A', qtd: 3 }] },
+      MISTO: { kit: true, comps: [{ sku: 'KIT1', qtd: 1 }, { sku: 'PROD-A', qtd: 1 }] },
+      COM_NAO_LIDO: { kit: true, comps: [{ sku: 'PROD-A', qtd: 1 }, { sku: 'NINGUEM', qtd: 1 }] }, COM_PAI: { kit: true, comps: [{ sku: 'PAI', qtd: 1 }] },
+      COM_SUMIU: { kit: true, comps: [{ sku: 'SUMIU', qtd: 1 }] }, COM_KITE: { kit: true, comps: [{ sku: 'KITE', qtd: 1 }] },
+      CIRC_A: { kit: true, comps: [{ sku: 'CIRC_B', qtd: 1 }] }, CIRC_B: { kit: true, comps: [{ sku: 'CIRC_A', qtd: 1 }] },
+      N1: { kit: true, comps: [{ sku: 'N2', qtd: 1 }] }, N2: { kit: true, comps: [{ sku: 'N3', qtd: 1 }] }, N3: { kit: true, comps: [{ sku: 'N4', qtd: 1 }] }, N4: { kit: true, comps: [{ sku: 'N5', qtd: 1 }] },
+      N5: { kit: true, comps: [{ sku: 'N6', qtd: 1 }] }, N6: { kit: true, comps: [{ sku: 'PROD-A', qtd: 1 }] }, M2: { kit: true, comps: [{ sku: 'N3', qtd: 1 }] } } };
     assert.deepStrictEqual(K.explodir(g, ' prod-a ', 3), { sabido: true, itens: [{ sku: 'PROD-A', qtd: 3 }] }, 'o produto único: ele mesmo');
     assert.deepStrictEqual(K.explodir(g, 'kit1', 2), { sabido: true, itens: [{ sku: 'COMP-X', qtd: 4 }, { sku: 'PROD-A', qtd: 2 }] }, 'o kit: os produtos dele × a quantidade');
-    for (const [sku, motivo] of [['KITE', 'sem_composicao'], ['KITRUIM', 'sem_composicao'], ['PAI', 'pai'], ['SUMIU', 'nao_achado'], ['NUNCA', 'nao_lido'], ['ESTRANHO', 'sem_composicao'], ['', 'nao_lido']]) {
-      assert.deepStrictEqual(K.explodir(g, sku, 1), { sabido: false, motivo }, sku + ': não sei (nunca zero calado)');
+    assert.deepStrictEqual(K.explodir(g, 'FORA', 4), { sabido: true, itens: [{ sku: 'PROD-A', qtd: 24 }] }, 'o kit de dentro desce até o produto único (24, não 8 kits)');
+    assert.deepStrictEqual(K.explodir(g, 'MISTO', 2), { sabido: true, itens: [{ sku: 'COMP-X', qtd: 4 }, { sku: 'PROD-A', qtd: 4 }] }, 'o mesmo produto por dois caminhos: somado');
+    assert.deepStrictEqual(K.explodir(g, 'M2', 1), { sabido: true, itens: [{ sku: 'PROD-A', qtd: 1 }] }, '5 níveis: ainda desce');
+    for (const [sku, motivo] of [['KITE', 'sem_composicao'], ['KITRUIM', 'sem_composicao'], ['PAI', 'pai'], ['SUMIU', 'nao_achado'], ['NUNCA', 'nao_lido'], ['ESTRANHO', 'sem_composicao'], ['LIXO', 'nao_lido'], ['', 'nao_lido'],
+      ['COM_NAO_LIDO', 'componente_nao_lido'], ['COM_PAI', 'componente_pai'], ['COM_SUMIU', 'componente_nao_achado'], ['COM_KITE', 'componente_sem_composicao'], ['CIRC_A', 'kit_em_circulo'], ['N1', 'kit_em_circulo']]) {
+      assert.deepStrictEqual(K.explodir(g, sku, 1), { sabido: false, motivo }, sku + ': não sei (nunca zero calado nem pela metade)');
     }
+    assert.strictEqual(K.MAX_NIVEIS, 5);
     for (const q of [0, -1, 'x', null]) assert.deepStrictEqual(K.explodir(g, 'PROD-A', q), { sabido: false, motivo: 'sem_quantidade' });
-    assert.deepStrictEqual(K.explodir(null, 'PROD-A', 1), { sabido: false, motivo: 'nao_lido' }); }
+    assert.deepStrictEqual(K.explodir(null, 'PROD-A', 1), { sabido: false, motivo: 'nao_lido' });
+    assert.deepStrictEqual(K.explodir({ skus: [] }, 'PROD-A', 1), { sabido: false, motivo: 'nao_lido' }); }
 
   /* ═══ a rodada da empresa ═══ */
   const dir = path.join(tmp, 'girassol');
   fs.mkdirSync(dir, { recursive: true });
-  /* o checkout guardou o kit 500 (e um com componente sem SKU, que não vale); a tabela do Bling: 500 = KIT-CHECKOUT, 600 = COMP-Y, 501 = KIT-RUIM */
+  /* o checkout guardou o kit 500, o 502, e o 501 com componente sem SKU (não vale); a tabela do Bling: 500 = KIT-CHECKOUT, 600 = COMP-Y,
+     501 = KIT-RUIM, 502 = KIT-MINUSC */
   fs.writeFileSync(path.join(dir, 'kit-estrutura.json'), JSON.stringify({ _schema: 5, kits: { 500: [{ sku: 'comp-x', qtd: 2, ean: '789' }, { sku: 'PROD-A', qtd: 1 }], 501: [{ sku: '', qtd: 1 }], 502: [{ sku: 'COMP-Y', qtd: 1 }] } }));
   assert.ok(GCAT.importar(dir, [['ID', 'Código', 'Descrição'], ['500', 'KIT-CHECKOUT', 'Kit'], ['600', 'COMP-Y', 'Comp Y'], ['501', 'KIT-RUIM', 'Kit ruim'], ['502', 'KIT-MINUSC', 'Kit']], { quando: AG - 1000 }).ok);
   let vendas = { ok: true, de: '2026-09-18', ate: '2026-12-16', linhas: [{ sku: 'PROD-A' }, { sku: 'prod-a' }, { sku: 'KIT-CHECKOUT' }, { sku: 'Kit-Bling' }, { sku: 'SIMPLES-1' }, { sku: 'PAI-1' },
-    { sku: 'KITE-1' }, { sku: 'SUMIU' }, { sku: 'Apagado' }, { sku: 'KIT-RUIM' }, { sku: 'kit-minusc' }, { sku: '' }, { sku: null }, {}] };
-  const estoque = { resumo: () => ({ ok: true, produtos: [{ chave: 'PROD-A', id: '11', total: 3 }, { chave: 'COMP-X', id: null, total: 0 }] }) };
+    { sku: 'KITE-1' }, { sku: 'SUMIU' }, { sku: 'Apagado' }, { sku: 'KIT-RUIM' }, { sku: 'kit-minusc' }, { sku: 'KIT-DUPLO' }, { sku: 'KIT-FORA' }, { sku: '' }, { sku: null }, {}] };
+  const estoque = { resumo: () => ({ ok: true, produtos: [{ chave: 'PROD-A', id: '11', total: 3 }, { chave: 'COMP-X', id: null, total: 0 }].filter((p) => p.total > 0 || p.chave === 'PROD-A') }) };
+  const L = (c) => '/produtos?codigo=' + encodeURIComponent(c) + '&limite=10&criterio=5';
+  const lista = (...ps) => ({ ok: true, status: 200, data: { data: ps } });
+  const det = (p) => ({ ok: true, status: 200, data: { data: p } });
   const B = {
-    '/produtos?codigo=Kit-Bling&limite=1': { ok: true, status: 200, data: { data: [{ id: 700 }] } },
-    '/produtos/700': { ok: true, status: 200, data: { data: { id: 700, codigo: 'Kit-Bling', formato: 'S', estrutura: { componentes: [{ produto: { id: 600 }, quantidade: 3 }, { produto: { id: 11 }, quantidade: 1 }, { produto: { id: 800 }, quantidade: 2 }, { produto: { id: 801, codigo: 'comp-w' } }] } } } },
-    '/produtos/800': { ok: true, status: 200, data: { data: { id: 800, codigo: 'comp-z' } } },
-    '/produtos?codigo=SIMPLES-1&limite=1': { ok: true, status: 200, data: { data: [{ id: 701 }] } },
-    '/produtos/701': { ok: true, status: 200, data: { data: { id: 701, formato: 'S' } } },
-    '/produtos?codigo=PAI-1&limite=1': { ok: true, status: 200, data: { data: [{ id: 702 }] } },
-    '/produtos/702': { ok: true, status: 200, data: { data: { id: 702, formato: 'V' } } },
-    '/produtos?codigo=KITE-1&limite=1': { ok: true, status: 200, data: { data: [{ id: 703 }] } },
-    '/produtos/703': { ok: true, status: 200, data: { data: { id: 703, formato: 'e' } } },
-    '/produtos?codigo=SUMIU&limite=1': { ok: true, status: 200, data: { data: [] } },
-    '/produtos?codigo=sumiu&limite=1': { ok: true, status: 200, data: { data: [] } },
-    '/produtos?codigo=Apagado&limite=1': { ok: true, status: 200, data: { data: [{ id: 704 }] } },
-    '/produtos/704': { ok: false, status: 404 },
-    '/produtos/501': { ok: true, status: 200, data: { data: { id: 501, estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 4 }] } } } },
+    /* Codex #1361: o código com DOIS cadastros — o inativo na caixa como veio, o ativo em maiúsculas: vale o ativo */
+    [L('Kit-Bling')]: lista({ id: 699, situacao: 'I' }), [L('KIT-BLING')]: lista({ id: 700, situacao: 'A' }),
+    '/produtos/700': det({ id: 700, codigo: 'KIT-BLING', formato: 'S', estrutura: { componentes: [{ produto: { id: 600 }, quantidade: 3 }, { produto: { id: 11 }, quantidade: 1 }, { produto: { id: 800 }, quantidade: 2 }, { produto: { id: 801, codigo: 'comp-w' } }] } }),
+    '/produtos/800': det({ id: 800, codigo: 'comp-z' }),
+    '/produtos/801': det({ id: 801, codigo: 'comp-w', formato: 'S' }),
+    '/produtos/600': det({ id: 600, codigo: 'COMP-Y', formato: 'S' }),
+    [L('COMP-X')]: lista({ id: 610, situacao: 'A' }), '/produtos/610': det({ id: 610, codigo: 'COMP-X', formato: 'S' }),
+    /* o excluído na mesma lista do ativo: nunca o excluído */
+    [L('SIMPLES-1')]: lista({ id: 690, situacao: 'E' }, { id: 701, situacao: 'A' }), '/produtos/701': det({ id: 701, formato: 'S' }),
+    [L('PAI-1')]: lista({ id: 702, situacao: 'A' }), '/produtos/702': det({ id: 702, formato: 'V' }),
+    [L('KITE-1')]: lista({ id: 703, situacao: 'A' }), '/produtos/703': det({ id: 703, formato: 'e' }),
+    [L('SUMIU')]: lista(), [L('sumiu')]: lista(),
+    [L('Apagado')]: lista({ id: 704, situacao: 'A' }), '/produtos/704': { ok: false, status: 404 },
+    '/produtos/501': det({ id: 501, estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 4 }] } }),
+    [L('KIT-DUPLO')]: lista({ id: 710, situacao: 'A' }), '/produtos/710': det({ id: 710, estrutura: { componentes: [{ produto: { id: 700, codigo: 'Kit-Bling' }, quantidade: 2 }] } }),
+    [L('KIT-FORA')]: lista({ id: 711, situacao: 'A' }), '/produtos/711': det({ id: 711, estrutura: { componentes: [{ produto: { id: 720, codigo: 'KIT-DENTRO' }, quantidade: 2 }] } }),
+    '/produtos/720': det({ id: 720, codigo: 'KIT-DENTRO', estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 3 }] } }),
   };
   let chamadas = [], dormiu = 0, agoraT = AG;
-  const blingGet = async (rota) => { chamadas.push(rota); return B[rota] || { ok: true, status: 200, data: { data: [] } }; };
+  const blingGet = async (rota) => { chamadas.push(rota); return rota in B ? B[rota] : lista(); };
   const opc = (extra) => Object.assign({ CACHE_DIR: dir, blingGet, empresa: 'girassol', estoque, lerVendidos: async () => vendas, agora: () => agoraT, dorme: async () => { dormiu++; }, pausaMs: 0 }, extra || {});
   const KG = K.criar(opc());
   let r = await KG.rodar();
   assert.strictEqual(r.ok, true, JSON.stringify(r));
-  assert.deepStrictEqual([r.vendidos, r.do_galpao, r.do_checkout, r.guardados, r.lidos, r.kits, r.simples, r.pais, r.nao_achados, r.sem_composicao, r.faltam, r.parou],
-    [10, 1, 2, 0, 7, 2, 1, 1, 2, 1, 0, undefined], 'PROD-A contado (sem Bling), KIT-CHECKOUT e kit-minusc do checkout (sem Bling; o 2º pelo código em maiúsculas na tabela), o resto do Bling');
-  assert.ok(chamadas.includes('/produtos/501') && !chamadas.some((c) => /codigo=KIT-RUIM/.test(c)), 'o kit que o checkout guardou com componente sem SKU: relido no Bling, pelo ID da tabela (sem a busca pelo código)');
-  assert.ok(!chamadas.some((c) => /PROD-A|KIT-CHECKOUT|\/produtos\/(500|600|11)$/.test(c)), 'o contado e o kit do checkout não chamam o Bling (nem o componente que a tabela ou a contagem conhecem): ' + chamadas.join(' '));
-  assert.ok(chamadas.includes('/produtos?codigo=Kit-Bling&limite=1') && !chamadas.includes('/produtos?codigo=KIT-BLING&limite=1'), 'o código como veio escrito primeiro');
-  assert.deepStrictEqual(chamadas.filter((c) => /SUMIU|sumiu/.test(c)), ['/produtos?codigo=SUMIU&limite=1', '/produtos?codigo=sumiu&limite=1'], 'o não achado: como veio e em minúsculas');
+  assert.deepStrictEqual([r.vendidos, r.componentes, r.do_galpao, r.do_checkout, r.guardados, r.lidos, r.kits, r.simples, r.pais, r.nao_achados, r.sem_composicao, r.faltam, r.parou],
+    [12, 5, 1, 2, 0, 14, 5, 5, 1, 2, 1, 0, undefined], 'PROD-A contado, os 2 kits do checkout sem Bling; o resto e os 5 componentes de kit que ninguém vendeu sozinhos (COMP-X/Y/Z/W e o KIT-DENTRO) no Bling');
+  assert.ok(!chamadas.some((c) => /PROD-A|KIT-CHECKOUT|KIT-MINUSC|codigo=KIT-RUIM|\/produtos\/(500|502|11)$/.test(c)), 'o contado, o kit do checkout e o ID da tabela não chamam o Bling: ' + chamadas.join(' '));
+  assert.deepStrictEqual(chamadas.filter((c) => /odigo=(Kit-Bling|KIT-BLING|kit-bling)/.test(c)), [L('Kit-Bling'), L('KIT-BLING')], 'como veio primeiro; o ativo achado em maiúsculas pára a busca');
+  assert.ok(chamadas.includes('/produtos/700') && !chamadas.includes('/produtos/699') && chamadas.includes('/produtos/701') && !chamadas.includes('/produtos/690'), 'o ativo, nunca o inativo nem o excluído');
+  assert.deepStrictEqual(chamadas.filter((c) => /SUMIU|sumiu/.test(c)), [L('SUMIU'), L('sumiu')], 'o não achado: as caixas do código');
   assert.strictEqual(r.chamadas, chamadas.length);
+  assert.strictEqual(r.chamadas, 25);
   assert.strictEqual(dormiu, chamadas.length - 1, 'a pausa entre as chamadas (o porteiro)');
   const g1 = K.lerArquivo(dir).dados;
   const sem = (e) => { const x = Object.assign({}, e); delete x.em; return x; };
   assert.deepStrictEqual(sem(g1.skus['PROD-A']), { kit: false, fonte: 'galpao' });
   assert.deepStrictEqual(sem(g1.skus['KIT-CHECKOUT']), { id: '500', kit: true, comps: [{ sku: 'COMP-X', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }], fonte: 'checkout' });
-  assert.deepStrictEqual(sem(g1.skus['KIT-BLING']), { id: '700', kit: true, comps: [{ sku: 'COMP-Y', qtd: 3 }, { sku: 'PROD-A', qtd: 1 }, { sku: 'COMP-Z', qtd: 2 }, { sku: 'COMP-W', qtd: 1 }], fonte: 'bling' },
+  assert.deepStrictEqual(sem(g1.skus['KIT-MINUSC']), { id: '502', kit: true, comps: [{ sku: 'COMP-Y', qtd: 1 }], fonte: 'checkout' }, 'kit-minusc: pelo código em maiúsculas na tabela');
+  assert.deepStrictEqual(sem(g1.skus['KIT-BLING']), { id: '700', kit: true, comps: [{ sku: 'COMP-Y', qtd: 3, id: '600' }, { sku: 'PROD-A', qtd: 1, id: '11' }, { sku: 'COMP-Z', qtd: 2, id: '800' }, { sku: 'COMP-W', qtd: 1, id: '801' }], fonte: 'bling' },
     'os componentes: o da tabela (600), o contado (11), o do Bling (800) e o que veio com o código (801, quantidade 1 quando não vem)');
   assert.deepStrictEqual(sem(g1.skus['SIMPLES-1']), { id: '701', kit: false, fonte: 'bling' });
   assert.deepStrictEqual(sem(g1.skus['PAI-1']), { id: '702', pai: true, fonte: 'bling' });
   assert.deepStrictEqual(sem(g1.skus['KITE-1']), { id: '703', kit: true, comps: [], sem_composicao: true, fonte: 'bling' }, 'formato E sem a composição: não dá pra desmontar');
   assert.deepStrictEqual(sem(g1.skus.SUMIU), { nao_achado: true, fonte: 'bling' });
   assert.deepStrictEqual(sem(g1.skus.APAGADO), { id: '704', nao_achado: true, fonte: 'bling' }, 'o 404 do detalhe: não achado');
-  assert.deepStrictEqual(sem(g1.skus['KIT-RUIM']), { id: '501', kit: true, comps: [{ sku: 'PROD-A', qtd: 4 }], fonte: 'bling' });
-  assert.deepStrictEqual(sem(g1.skus['KIT-MINUSC']), { id: '502', kit: true, comps: [{ sku: 'COMP-Y', qtd: 1 }], fonte: 'checkout' });
+  assert.deepStrictEqual(sem(g1.skus['KIT-RUIM']), { id: '501', kit: true, comps: [{ sku: 'PROD-A', qtd: 4, id: '11' }], fonte: 'bling' }, 'o kit do checkout com componente sem SKU: relido no Bling, pelo ID da tabela');
+  for (const c of ['COMP-X', 'COMP-Y', 'COMP-Z', 'COMP-W']) assert.strictEqual(g1.skus[c].kit, false, c + ': o componente também é sabido');
+  assert.deepStrictEqual(sem(g1.skus['KIT-DENTRO']), { id: '720', kit: true, comps: [{ sku: 'PROD-A', qtd: 3, id: '11' }], fonte: 'bling' }, 'o kit de dentro, que ninguém vendeu sozinho, também é lido');
   assert.strictEqual(g1.skus['PROD-A'].em, new Date(AG).toISOString());
   assert.deepStrictEqual(K.explodir(g1, 'Kit-Bling', 2).itens, [{ sku: 'COMP-Y', qtd: 6 }, { sku: 'PROD-A', qtd: 2 }, { sku: 'COMP-Z', qtd: 4 }, { sku: 'COMP-W', qtd: 2 }]);
+  assert.deepStrictEqual(K.explodir(g1, 'KIT-DUPLO', 1).itens, [{ sku: 'COMP-Y', qtd: 6 }, { sku: 'PROD-A', qtd: 2 }, { sku: 'COMP-Z', qtd: 4 }, { sku: 'COMP-W', qtd: 2 }], 'o kit de kits');
+  assert.deepStrictEqual(K.explodir(g1, 'KIT-FORA', 4).itens, [{ sku: 'PROD-A', qtd: 24 }]);
+  assert.deepStrictEqual(K.explodir(g1, 'KIT-CHECKOUT', 1).itens, [{ sku: 'COMP-X', qtd: 2 }, { sku: 'PROD-A', qtd: 1 }]);
   assert.deepStrictEqual(KG.estado(), { ok: true, rodando: false, ultima: r });
   assert.deepStrictEqual(KG.ler(), { ok: true, dados: g1 });
-  assert.strictEqual(K.texto(r), '10 SKU(s) vendido(s) de 2026-09-18 a 2026-12-16: 1 contado(s) no galpão, 2 kit(s) do checkout, 0 já lido(s); do Bling, 7 lido(s) (2 kit(s), 1 único(s), 1 pai(s) de variação, 2 não achado(s), 1 kit(s) sem a composição) em ' + r.chamadas + ' chamada(s)');
+  assert.strictEqual(K.texto(r), '12 SKU(s) vendido(s) de 2026-09-18 a 2026-12-16 e 5 componente(s) de kit: 1 contado(s) no galpão, 2 kit(s) do checkout, 0 já lido(s); do Bling, 14 lido(s) (5 kit(s), 5 único(s), 1 pai(s) de variação, 2 não achado(s), 1 kit(s) sem a composição) em 25 chamada(s)');
   /* A 2ª NOITE: tudo guardado e dentro da validade — nenhuma chamada, o arquivo não é regravado */
   { chamadas = []; const antes = fs.readFileSync(path.join(dir, K.ARQUIVO), 'utf8'), mt = fs.statSync(path.join(dir, K.ARQUIVO)).mtimeMs;
     agoraT = AG + 86400000;
     r = await KG.rodar();
-    assert.deepStrictEqual([r.ok, r.guardados, r.lidos, r.chamadas, chamadas.length, r.do_galpao, r.do_checkout], [true, 7, 0, 0, 0, 1, 2]);
+    assert.deepStrictEqual([r.ok, r.guardados, r.lidos, r.chamadas, chamadas.length, r.do_galpao, r.do_checkout, r.componentes], [true, 16, 0, 0, 0, 1, 0, 5]);
     assert.deepStrictEqual([fs.readFileSync(path.join(dir, K.ARQUIVO), 'utf8'), fs.statSync(path.join(dir, K.ARQUIVO)).mtimeMs], [antes, mt], 'sem novidade: não regrava'); }
-  /* o kit do Bling que passou a ser CONTADO (o cadastro mudou, ou era produto) vira do galpão; o que o checkout passou a guardar, do checkout */
+  /* o lido no Bling que passou a ser CONTADO vira do galpão */
   { const est2 = { resumo: () => ({ ok: true, produtos: [{ chave: 'PROD-A', id: '11', total: 3 }, { chave: 'SIMPLES-1', id: '701', total: 1 }] }) };
     r = await K.criar(opc({ estoque: est2 })).rodar();
     assert.deepStrictEqual([r.do_galpao, sem(K.lerArquivo(dir).dados.skus['SIMPLES-1'])], [2, { kit: false, fonte: 'galpao' }]); }
-  /* VALIDADE: passados 30 dias, o lido no Bling é relido — os nunca lidos primeiro, depois os vencidos (o mais velho primeiro) */
+  /* VALIDADE: passados 30 dias, tudo é relido — o nunca lido primeiro; e o kit do CHECKOUT também é relido no Bling (Codex #1361: a
+     composição guardada pelo checkout não prova que ainda vale) — e não volta a ser o do checkout na noite seguinte */
   { agoraT = AG + (K.VALIDADE_DIAS + 1) * 86400000; chamadas = [];
     vendas = Object.assign({}, vendas, { linhas: vendas.linhas.concat([{ sku: 'NOVO-1' }]) });
-    B['/produtos?codigo=NOVO-1&limite=1'] = { ok: true, status: 200, data: { data: [{ id: 705 }] } };
-    B['/produtos/705'] = { ok: true, status: 200, data: { data: { id: 705 } } };
+    B[L('NOVO-1')] = lista({ id: 705, situacao: 'A' });
+    B['/produtos/705'] = det({ id: 705 });
+    B['/produtos/500'] = det({ id: 500, estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 5 }] } });   /* (o kit mudou no Bling) */
+    B['/produtos/502'] = det({ id: 502, estrutura: { componentes: [{ produto: { id: 600 }, quantidade: 1 }] } });
     r = await K.criar(opc({ maxPorNoite: 3 })).rodar();
-    assert.deepStrictEqual([r.ok, r.chamadas, r.lidos, chamadas.slice(0, 2), r.parou], [true, 3, 1, ['/produtos?codigo=NOVO-1&limite=1', '/produtos/705'], undefined], 'o nunca lido primeiro; o TETO não é erro');
-    assert.ok(r.faltam >= 5, 'faltam os vencidos: ' + r.faltam);
+    assert.deepStrictEqual([r.ok, r.chamadas, r.lidos, chamadas.slice(0, 2), r.parou], [true, 3, 1, [L('NOVO-1'), '/produtos/705'], undefined], 'o nunca lido primeiro; o TETO não é erro');
+    assert.ok(r.faltam >= 10, 'faltam os vencidos: ' + r.faltam);
     assert.ok(/ · faltam \d+$/.test(K.texto(r)), K.texto(r));
-    assert.deepStrictEqual(sem(K.lerArquivo(dir).dados.skus['NOVO-1']), { id: '705', kit: false, fonte: 'bling' }); }
+    assert.deepStrictEqual(sem(K.lerArquivo(dir).dados.skus['NOVO-1']), { id: '705', kit: false, fonte: 'bling' });
+    r = await K.criar(opc()).rodar();
+    assert.deepStrictEqual([r.ok, r.faltam, r.parou, r.do_checkout], [true, 0, undefined, 0]);
+    assert.deepStrictEqual(sem(K.lerArquivo(dir).dados.skus['KIT-CHECKOUT']), { id: '500', kit: true, comps: [{ sku: 'PROD-A', qtd: 5, id: '11' }], fonte: 'bling' }, 'o kit do checkout vencido: relido no Bling pelo ID da tabela (a composição nova)');
+    agoraT += 86400000;
+    r = await K.criar(opc()).rodar();
+    assert.deepStrictEqual([r.do_checkout, sem(K.lerArquivo(dir).dados.skus['KIT-CHECKOUT']).fonte], [0, 'bling'], 'e não volta a ser o do checkout'); }
   /* O BLING QUE PÁRA: o lido fica, a parada é dita (a etapa vira erro) */
   { const dirP = path.join(tmp, 'para'); fs.mkdirSync(dirP, { recursive: true });
-    const BP = Object.assign({}, B, { '/produtos?codigo=PAI-1&limite=1': { ok: false, status: 429 } });
+    const BP = Object.assign({}, B, { [L('PAI-1')]: { ok: false, status: 429 } });
     const vendasP = { ok: true, linhas: [{ sku: 'SIMPLES-1' }, { sku: 'PAI-1' }, { sku: 'KITE-1' }] };
-    const rp = await K.criar({ CACHE_DIR: dirP, blingGet: async (rota) => BP[rota], empresa: 'girassol', estoque, lerVendidos: async () => vendasP, agora: () => AG, dorme: async () => {} }).rodar();
-    assert.deepStrictEqual([rp.ok, rp.lidos, rp.faltam, rp.parou], [true, 1, 2, 'o Bling não respondeu o código PAI-1 (HTTP 429) — o resto fica pra próxima noite']);
+    const rp = await K.criar({ CACHE_DIR: dirP, blingGet: async (rota) => (rota in BP ? BP[rota] : lista()), empresa: 'girassol', estoque, lerVendidos: async () => vendasP, agora: () => AG, dorme: async () => {} }).rodar();
+    assert.deepStrictEqual([rp.ok, rp.lidos, rp.faltam, rp.parou], [true, 1, 2, 'o Bling não respondeu a busca do código PAI-1 (uma das buscas falhou (PAI-1)) — o resto fica pra próxima noite'], 'uma caixa do código que falha: não conclui (pode ser a do ativo)');
     assert.deepStrictEqual(Object.keys(K.lerArquivo(dirP).dados.skus), ['KITE-1'], 'o lido antes da parada ficou (a fila vai em ordem: KITE-1, PAI-1, SIMPLES-1)');
-    assert.ok(K.texto(rp).endsWith(' · ⚠️ o Bling não respondeu o código PAI-1 (HTTP 429) — o resto fica pra próxima noite'));
+    assert.ok(K.texto(rp).endsWith(' · ⚠️ o Bling não respondeu a busca do código PAI-1 (uma das buscas falhou (PAI-1)) — o resto fica pra próxima noite'));
     for (const [nome, troca, erro] of [
-      ['a lista sem os produtos', { '/produtos?codigo=SIMPLES-1&limite=1': { ok: true, status: 200, data: {} } }, 'o Bling respondeu o código SIMPLES-1 sem a lista de produtos'],
       ['o detalhe com 500', { '/produtos/701': { ok: false, status: 500 } }, 'o Bling não respondeu o produto SIMPLES-1 (HTTP 500)'],
       ['o detalhe sem o produto', { '/produtos/701': { ok: true, status: 200, data: {} } }, 'o Bling não respondeu o produto SIMPLES-1 (HTTP 200)'],
       ['o detalhe que vem lista', { '/produtos/701': { ok: true, status: 200, data: { data: [] } } }, 'o Bling não respondeu o produto SIMPLES-1 (HTTP 200)'],
-      ['o Bling que estoura', { '/produtos?codigo=SIMPLES-1&limite=1': null }, 'o Bling não respondeu o código SIMPLES-1 (HTTP ?)']]) {
+      ['o cadastro sem ID', { [L('SIMPLES-1')]: lista({ situacao: 'A' }) }, 'o Bling achou o código SIMPLES-1 sem o ID do cadastro'],
+      ['o Bling que estoura', { [L('SIMPLES-1')]: null }, 'o Bling não respondeu a busca do código SIMPLES-1 (uma das buscas falhou (SIMPLES-1))'],
+      ['a página cheia sem ativo', { [L('SIMPLES-1')]: lista(...Array.from({ length: 10 }, () => ({ id: 1, situacao: 'E' }))) }, 'o Bling não respondeu a busca do código SIMPLES-1 (página cheia (10 resultados para SIMPLES-1): pode haver cadastro fora dela)']]) {
       const d2 = path.join(tmp, 'p-' + nome.replace(/\W+/g, '-')); fs.mkdirSync(d2, { recursive: true });
       const BB = Object.assign({}, B, troca);
-      const bg = async (rota) => { if (rota in troca && troca[rota] === null) throw new Error('caiu'); return BB[rota]; };
+      const bg = async (rota) => { if (rota in troca && troca[rota] === null) throw new Error('caiu'); return rota in BB ? BB[rota] : lista(); };
       const rr = await K.criar({ CACHE_DIR: d2, blingGet: bg, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} }).rodar();
       assert.deepStrictEqual([rr.ok, rr.lidos, rr.parou], [true, 0, erro + ' — o resto fica pra próxima noite'], nome);
     }
+    /* todos os cadastros EXCLUÍDOS (a busca viu todos): não achado — nunca o excluído */
+    { const d2 = path.join(tmp, 'excluidos'); fs.mkdirSync(d2, { recursive: true });
+      const BB = Object.assign({}, B, { [L('SIMPLES-1')]: lista({ id: 690, situacao: 'E' }) });
+      const rr = await K.criar({ CACHE_DIR: d2, blingGet: async (rota) => (rota in BB ? BB[rota] : lista()), empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} }).rodar();
+      assert.deepStrictEqual([rr.nao_achados, sem(K.lerArquivo(d2).dados.skus['SIMPLES-1'])], [1, { nao_achado: true, fonte: 'bling' }]); }
     /* o componente que não se resolve: o kit inteiro fica pra próxima (nunca o kit pela metade) */
     for (const [nome, comp, troca, erro] of [
-      ['o detalhe do componente com 500', { produto: { id: 900 }, quantidade: 1 }, { '/produtos/900': { ok: false, status: 500 } }, 'o Bling não respondeu o componente 900 do kit KIT-X (HTTP 500)'],
-      ['o componente sem código no Bling', { produto: { id: 901 } }, { '/produtos/901': { ok: true, status: 200, data: { data: { id: 901 } } } }, 'o componente 901 do kit KIT-X veio sem código'],
-      ['o detalhe do componente que vem lista', { produto: { id: 902 } }, { '/produtos/902': { ok: true, status: 200, data: { data: [] } } }, 'o Bling não respondeu o componente 902 do kit KIT-X (HTTP 200)'],
+      ['o detalhe do componente com 500', { produto: { id: 900 }, quantidade: 1 }, { '/produtos/900': { ok: false, status: 500 } }, 'o Bling não respondeu o componente 900 do kit KIT-X'],
+      ['o componente sem código no Bling', { produto: { id: 901 } }, { '/produtos/901': det({ id: 901 }) }, 'o componente 901 do kit KIT-X veio sem código'],
+      ['o detalhe do componente que vem lista', { produto: { id: 902 } }, { '/produtos/902': { ok: true, status: 200, data: { data: [] } } }, 'o Bling não respondeu o componente 902 do kit KIT-X'],
       ['o componente sem id', { quantidade: 2 }, {}, 'o componente ? do kit KIT-X veio sem código']]) {
       const d3 = path.join(tmp, 'c-' + nome.replace(/\W+/g, '-')); fs.mkdirSync(d3, { recursive: true });
-      const BB = Object.assign({ '/produtos?codigo=KIT-X&limite=1': { ok: true, status: 200, data: { data: [{ id: 899 }] } },
-        '/produtos/899': { ok: true, status: 200, data: { data: { estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 1 }, comp] } } } } }, troca);
-      const rr = await K.criar({ CACHE_DIR: d3, blingGet: async (rota) => BB[rota], empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'KIT-X' }] }), agora: () => AG, dorme: async () => {} }).rodar();
+      const BB = Object.assign({ [L('KIT-X')]: lista({ id: 899, situacao: 'A' }), '/produtos/899': det({ estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 1 }, comp] } }) }, troca);
+      const rr = await K.criar({ CACHE_DIR: d3, blingGet: async (rota) => (rota in BB ? BB[rota] : lista()), empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'KIT-X' }] }), agora: () => AG, dorme: async () => {} }).rodar();
       assert.deepStrictEqual([rr.lidos, rr.parou, K.lerArquivo(d3).dados.skus['KIT-X']], [0, erro + ' — o resto fica pra próxima noite', undefined], nome);
     }
     /* o teto no meio do kit (o componente que pediria mais uma chamada): o kit fica pra próxima, sem parada */
     { const d4 = path.join(tmp, 'teto-kit'); fs.mkdirSync(d4, { recursive: true });
-      const rr = await K.criar({ CACHE_DIR: d4, blingGet, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'Kit-Bling' }] }), agora: () => AG, dorme: async () => {}, maxPorNoite: 2 }).rodar();
-      assert.deepStrictEqual([rr.ok, rr.chamadas, rr.lidos, rr.faltam, rr.parou, K.lerArquivo(d4).dados.skus['KIT-BLING']], [true, 2, 0, 1, undefined, undefined]);
+      const rr = await K.criar({ CACHE_DIR: d4, blingGet, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'Kit-Bling' }] }), agora: () => AG, dorme: async () => {}, maxPorNoite: 3 }).rodar();
+      assert.deepStrictEqual([rr.ok, rr.chamadas, rr.lidos, rr.faltam, rr.parou, K.lerArquivo(d4).dados.skus['KIT-BLING']], [true, 3, 0, 1, undefined, undefined], 'as 2 buscas e o detalhe; o componente 800 já não cabe');
+      const rr1 = await K.criar({ CACHE_DIR: d4, blingGet, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'Kit-Bling' }] }), agora: () => AG, dorme: async () => {}, maxPorNoite: 2 }).rodar();
+      assert.deepStrictEqual([rr1.chamadas, rr1.lidos, rr1.faltam, rr1.parou], [2, 0, 1, undefined], 'o teto no detalhe: fica pra próxima');
       const rr2 = await K.criar({ CACHE_DIR: d4, blingGet, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SUMIU' }] }), agora: () => AG, dorme: async () => {}, maxPorNoite: 1 }).rodar();
-      assert.deepStrictEqual([rr2.chamadas, rr2.lidos, rr2.faltam, K.lerArquivo(d4).dados.skus.SUMIU], [1, 0, 1, undefined], 'o teto entre as variações do código: fica pra próxima'); } }
+      assert.deepStrictEqual([rr2.chamadas, rr2.lidos, rr2.faltam, rr2.parou, K.lerArquivo(d4).dados.skus.SUMIU], [1, 0, 1, undefined, undefined], 'o teto entre as caixas do código: fica pra próxima (não vira "não achado")'); } }
   /* O QUE NÃO LÊ não vira "nada é kit" */
   { const d5 = path.join(tmp, 'nao-le'); fs.mkdirSync(d5, { recursive: true });
     const base5 = { CACHE_DIR: d5, blingGet, empresa: 'girassol', estoque, agora: () => AG, dorme: async () => {} };
@@ -220,7 +263,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
   /* DUAS RODADAS JUNTAS: a 2ª não roda */
   { const d6 = path.join(tmp, 'juntas'); fs.mkdirSync(d6, { recursive: true });
     let solta; const espera = new Promise((ok) => { solta = ok; });
-    const kg = K.criar({ CACHE_DIR: d6, blingGet: async (rota) => { await espera; return B[rota]; }, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} });
+    const kg = K.criar({ CACHE_DIR: d6, blingGet: async (rota) => { await espera; return rota in B ? B[rota] : lista(); }, empresa: 'girassol', estoque, lerVendidos: async () => ({ ok: true, linhas: [{ sku: 'SIMPLES-1' }] }), agora: () => AG, dorme: async () => {} });
     const p1 = kg.rodar();
     await new Promise((ok) => setImmediate(ok));
     const r2 = await Promise.race([kg.rodar(), new Promise((ok) => setTimeout(() => ok('a 2ª ficou esperando'), 300))]);
