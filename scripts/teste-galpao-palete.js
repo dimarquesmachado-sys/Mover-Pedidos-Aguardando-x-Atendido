@@ -81,7 +81,9 @@ for (const sem of [null, {}, { l: 40, a: 30 }, { l: 0, a: 30, p: 30 }, { l: '40'
   assert.strictEqual(PL.capacidade(P1, nivel(1, 150, 130), { l: 40, a: 30, p: 30 }).lugar.largura, 103);
   /* o vão de 1 palete estreito (B-01/D-01): a largura de carga (110 − 15 = 95) menor que o PBR → o palete não entra */
   { const c = PL.capacidade(P1, nivel(1, 150, 110), { l: 40, a: 30, p: 30 });
-    assert.deepStrictEqual([c.caixas, c.limitado_por, c.lugar.palete_entra], [0, 'largura', false], 'o palete não entra: 0, pela largura (nunca a conta da camada)'); }
+    assert.deepStrictEqual([c.caixas, c.limitado_por, c.lugar.palete_entra], [0, 'largura', false], 'o palete não entra: 0, pela largura (nunca a conta da camada)');
+    /* (Codex #1349) sem a medida da caixa, "não sei" — mesmo onde o palete não entra (o 0 é só da caixa medida) */
+    for (const sem of [null, {}, { l: 40, a: 30 }]) assert.deepStrictEqual(PL.capacidade(P1, nivel(1, 150, 110), sem), { caixas: null, motivo: 'sem_caixa' }, JSON.stringify(sem)); }
   /* a deitada, quando cabe mais: à parte (o padrão é em pé — D4) */
   { const c = PL.capacidade(P2, nivel(2, 160), { l: 35, a: 25, p: 45 });   /* (altura 135,6: em pé 5 camadas × 6 = 30; deitada 3 × 13 = 39) */
     assert.deepStrictEqual([c.caixas, c.camadas, c.deitada && c.deitada.caixas, c.deitada && c.deitada.camadas, c.deitada && c.deitada.altura_camada], [30, 5, 39, 3, 45], JSON.stringify(c)); }

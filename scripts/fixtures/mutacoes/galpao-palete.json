@@ -329,6 +329,12 @@
    "arquivo": "lib/galpao-palete.js",
    "de": "for (const o of [r, r.deitada])",
    "para": "for (const o of [r])"
+  },
+  {
+   "nome": "c23 o palete que não entra responde 0 antes de olhar a caixa",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return",
+   "para": "  if (lugar.tipo === 'palete' && !lugar.palete_entra) return { caixas: 0, limitado_por: 'largura' };\n  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return"
   }
  ]
 }
