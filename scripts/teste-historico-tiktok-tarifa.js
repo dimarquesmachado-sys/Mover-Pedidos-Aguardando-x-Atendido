@@ -67,6 +67,7 @@ async function todas(ler, de, ate) {
     margens: [r(a.totais.margem), r(a.canais.tiktok.mar), r(Object.values(a.dias)[0].mar), r(a.skus.reduce((s, x) => s + x.mar, 0)), r(a.ufs.reduce((s, x) => s + x.mar, 0)), r(l.pedidos[0].margem), r(b.pedidos[0].mc)],
     comissoes: [r(a.totais.comissao), r(l.pedidos[0].comissao), r(b.pedidos[0].comissao)],
     aviso: a.totais.tiktok_tarifa_estimada, origem: [l.pedidos[0].tarifa_tiktok, b.pedidos[0].tarifa_tiktok], a,
+    fin: [a.totais.financeiro.completo, l.pedidos[0].financeiro, b.pedidos[0].financeiro],
   };
 }
 
@@ -82,18 +83,23 @@ async function todas(ler, de, ate) {
     assert.deepStrictEqual(t.margens, sete(32), emp + ': A097 — sem extrato a regra vale em TODA leitura (total, canal, dia, SKU, estado, lista, busca): ' + t.margens);
     assert.deepStrictEqual(t.comissoes, [18, 18, 18], emp + ': a comissão estimada em toda leitura: ' + t.comissoes);
     assert.deepStrictEqual([t.aviso, t.origem], [1, ['estimada', 'estimada']], emp + ': o aviso da tarifa estimada (no total e no pedido)');
+    /* Codex #1346: a tela marca o pedido pelo `financeiro` — a tarifa estimada tem que rebaixá-lo (o ~ e o aviso), e o período
+       deixa de ser "completo" */
+    assert.deepStrictEqual(t.fin, [false, 'estimado', 'estimado'], emp + ': a tarifa estimada tem que aparecer como ESTIMADA (período, lista, busca): ' + t.fin);
+    assert.deepStrictEqual([t.a.totais.financeiro.por_linha, t.a.totais.financeiro.comissao.estimado, t.a.totais.financeiro.pedidos_nao_reais, t.a.totais.financeiro.por_canal.tiktok],
+      [{ real: 0, estimado: 1, ausente: 0 }, 1, 1, { estimado: 1, ausente: 0 }], emp + ': a contagem das fontes do período acompanha: ' + JSON.stringify(t.a.totais.financeiro));
 
     /* 2. com o extrato e a gravada igual a ele: 38 em toda leitura, sem aviso */
     extrato(emp, { TK1: { tarifa: 12, frete_liquido: 0 } });
     ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
     assert.deepStrictEqual(t.margens, sete(38), emp + ': A097 — com extrato a tarifa REAL fica (32 no total e 38 no pedido era o defeito): ' + t.margens);
-    assert.deepStrictEqual([t.comissoes, t.aviso, t.origem], [[12, 12, 12], 0, [undefined, undefined]], emp + ': com extrato não há estimativa nem aviso');
+    assert.deepStrictEqual([t.comissoes, t.aviso, t.origem, t.fin], [[12, 12, 12], 0, [undefined, undefined], [true, 'real', 'real']], emp + ': com extrato não há estimativa nem aviso');
 
     /* 3. o pedido no extrato, a gravada ainda a do Bling (o completar não passou): a leitura usa a do extrato */
     extrato(emp, { TK1: { tarifa: 15, frete_liquido: 0 } });
     ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
     assert.deepStrictEqual(t.margens, sete(35), emp + ': a tarifa do extrato (15) em toda leitura: ' + t.margens);
-    assert.deepStrictEqual([t.comissoes, t.aviso, t.origem], [[15, 15, 15], 0, ['extrato', 'extrato']], emp + ': a do extrato não é estimativa');
+    assert.deepStrictEqual([t.comissoes, t.aviso, t.origem, t.fin], [[15, 15, 15], 0, ['extrato', 'extrato'], [true, 'real', 'real']], emp + ': a do extrato não é estimativa');
 
     /* 4. antes de 15/07/2026: sem extrato nada muda; com extrato, vale ele */
     semExtrato(emp); base = [venda({ data_venda: '2026-06-10' })];
@@ -120,6 +126,33 @@ async function todas(ler, de, ate) {
       custo: 10, comissao: 4, imposto: 3.33, margem: 10 }));
     ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
     assert.deepStrictEqual(t.margens, sete(20), emp + ': três linhas (30 − 10 do extrato), em toda leitura: ' + t.margens);
+
+    /* 7. Codex #1346: gravadas NÃO proporcionais (o completar gravou só uma linha): duas de R$ 100 com 10 e 12, extrato 20 —
+       cada linha fica com 10 de comissão e 40 de margem (o rateio da diferença dava 41 e 39) */
+    extrato(emp, { TK1: { tarifa: 20, frete_liquido: 0 } });
+    base = [venda({ sku: 'A', uf: 'SP', comissao: 10, margem: 40 }), venda({ sku: 'B', uf: 'RJ', comissao: 12, margem: 38 })];
+    ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
+    assert.deepStrictEqual([t.margens, t.comissoes], [sete(80), [20, 20, 20]], emp + ': o pedido: 200 − 20 − 20 − 80 = 80: ' + t.margens);
+    const sk7 = Object.fromEntries(t.a.skus.map((x) => [x.sku, Math.round(x.mar * 100) / 100]));
+    const uf7 = Object.fromEntries(t.a.ufs.map((x) => [x.uf, Math.round(x.mar * 100) / 100]));
+    assert.deepStrictEqual([sk7, uf7], [{ A: 40, B: 40 }, { SP: 40, RJ: 40 }], emp + ': cada linha com a parte DELA do extrato menos a gravada: ' + JSON.stringify([sk7, uf7]));
+
+    /* 8. uma linha SEM margem (custo desconhecido): a comissão muda inteira, a margem só na linha que tem (Codex #689) —
+       duas de R$ 100 com 12 cada (a assinatura do Bling) → regra 36, cada linha +6; só a A (38) desconta: 32 */
+    semExtrato(emp);
+    base = [venda({ sku: 'A', margem: 38 }), venda({ sku: 'B', custo: null, margem: null })];
+    ler = montar(emp);
+    { const a8 = await ler('historico-longo', 'de=2026-12-01&ate=2026-12-01&fresh=1&so_leitura=1');
+      const l8 = await ler('historico-linhas', 'de=2026-12-01&ate=2026-12-01');
+      const sk8 = Object.fromEntries(a8.skus.map((x) => [x.sku, Math.round(x.mar * 100) / 100]));
+      assert.deepStrictEqual([Math.round(a8.totais.margem * 100) / 100, Math.round(a8.totais.comissao * 100) / 100, l8.pedidos[0].margem, l8.pedidos[0].comissao, sk8],
+        [32, 36, 32, 36, { A: 32, B: 0 }], emp + ': a linha sem margem não tem margem pra mudar: ' + JSON.stringify([a8.totais.margem, l8.pedidos[0].margem, sk8])); }
   }
+  /* a peça das fontes: a comissão real que vira estimada muda a classe da linha; a que já não era real não muda */
+  { const F = require('../lib/checkout/fonte-financeira'); const c = F.contador();
+    c.somar({ comissao_fonte: 'real', frete_fonte: 'real' }); c.somar({ comissao_fonte: 'real', frete_fonte: 'ausente' }); c.somar({ comissao_fonte: 'ausente', frete_fonte: 'real' });
+    assert.deepStrictEqual([c.rebaixarComissao('real', 'real'), c.rebaixarComissao('real', 'ausente'), c.rebaixarComissao('ausente', 'real')], ['estimado', null, null]);
+    const r = c.resultado();
+    assert.deepStrictEqual([r.comissao, r.por_linha, r.completo], [{ real: 0, estimado: 2, ausente: 1 }, { real: 0, estimado: 1, ausente: 2 }, false], 'o contador depois de rebaixar: ' + JSON.stringify(r)); }
   console.log('ok — a tarifa do TikTok (as três empresas): sem extrato a regra provisória vale em TODA leitura (total, canal, dia, SKU, estado, lista e busca) com aviso; com extrato fica a tarifa dele (a gravada igual não muda; a do Bling vira a do extrato); antes de 15/07 só o extrato; pedido de duas linhas fecha ao centavo');
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });
