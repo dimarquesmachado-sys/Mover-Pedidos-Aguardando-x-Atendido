@@ -95,6 +95,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | Produto frágil | ✅ | `fragil/` |
 | **Onde fica a bancada de embalagem e a doca de entrada** | ⬜ **falta** (o 🚶 do 10c já diz que sem isso não há distância) | o dono marca no mapa (D1) |
 | **Até onde se alcança sem empilhadeira e sem escada** | ⬜ **falta** | o dono decide (D2) |
+| A empilhadeira: até onde ela sobe e quanto levanta | ✅ Paletrans PTL 1654 Fast: 1.600 kg, até 5,40 m (o dono, 16/12); ⬜ **falta** quanto ela levanta lá no alto (a tabela de carga) | `CLAUDE.md` ("A empilhadeira e o palete"); D16 |
 | **Quantas camadas a caixa aguenta empilhada; se pode deitar** | ⬜ **falta** (6a mostra a deitada só como "se pode deitar") | por produto, aprendido ou marcado (D4) |
 
 ---
@@ -105,7 +106,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 |---|---|---|
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
-| 6c | O retrato de hoje: o que já coube e o espaço mal usado — por VOLUME, com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | ⬜ |
+| 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ⬜ (6c2) a capacidade observada guardada (o "já coube") |
 | 6d | O giro e a classe de cada produto | ⬜ |
 | 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
@@ -200,6 +201,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Como.** De madrugada, um retrato por posição (`ocupação = caixas × volume da caixa ÷ volume útil da posição`, e a observada
   por produto e tipo de posição), guardado em /data. A observada só SOBE com contagem nova; contagem menor não apaga o que já
   coube. A observada de um produto vence quando a caixa master dele muda de medida.
+- **Feito (6c1, 16/12).** A aba **📏 Espaço** dos 📊 Relatórios (`GET /localizacao-espaco`, `lib/galpao-palete › retratoDoEspaco`,
+  `lib/checkout/painel/relatorio-espaco-galpao`; só o admin, como os outros relatórios). Junta as duas empresas do galpão. A ocupação de uma posição é a soma, produto a
+  produto, de quanto cada um ocupa do que caberia dele sozinho ali: caixa master, peça na caixa dela e SKUs diferentes juntos (o
+  dono, 16/12). Uma posição com um item sem a conta fica "sem conta", com o porquê. Mal usada: abaixo de 20% (D7), e só com o
+  estoque das duas empresas. Não fecha: o produto com mais do que a conta diz. O inventário em andamento (o dono, 16/12: *"os
+  estoquistas ainda tao fazendo inventario"*): a posição sem nada contado não entra, porque não é "vazia"; cada posição mostra a
+  data da contagem de verdade (`contagem_em`). Falta o 6c2: guardar a capacidade observada (o "já coube"), que só cresce.
 - **Aceite (Codex).** A posição com código conta as caixas pelos registros delas (nunca as peças ÷ a última caixa do produto);
   a de caixas de medidas diferentes não vira observação; a sem código só divide com a medida e o `por_caixa` da própria posição;
   a observada nunca vira capacidade sem a medida da caixa (o retrato não inventa); ela só vale pra posição
@@ -243,7 +251,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
     nem subir;
   - **🟡 mão:** estante baixa (agachar) ou alta mas no alcance; o nível 01 do porta-palete no fundo da rua;
   - **🟠 escada:** bandeja acima do alcance (D2);
-  - **🔴 empilhadeira:** todo nível aéreo do porta-palete (02 pra cima).
+  - **🔴 empilhadeira:** todo nível aéreo do porta-palete (02 pra cima);
+  - **⛔ fora do alcance:** o nível que a empilhadeira não alcança (D16) não recebe palete.
 
   O custo soma o ANDAR (a distância da bancada de embalagem até a posição pelo corredor) e a ALTURA (a zona). Até o dono marcar
   a bancada (D1), o andar é a ordem de andar da separação mais a regra do "fundo da rua" do 10b (da metade pra trás).
@@ -252,7 +261,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   número do nível) e do desenho da planta (o lugar de cada prédio). Uma vez marcada a bancada, a distância em metros sai do
   desenho na escala das medidas (vão + coluna). Refeito quando a planta ou as medidas mudam.
 - **Aceite (Codex).** O nível aéreo do porta-palete nunca é 🟢 nem 🟡; a estante sem medida de altura fica "zona não sabida" (não
-  chuta pelo número da bandeja); a área de defeito não tem custo (não é lugar de guardar estoque bom).
+  chuta pelo número da bandeja); a área de defeito não tem custo (não é lugar de guardar estoque bom); o nível fora do alcance
+  da empilhadeira (D16) nunca é sugerido pra palete, e o sem a altura da longarina medida fica "alcance não sabido".
 
 ### 6f — Picking × pulmão: a casa de cada produto e o mínimo/máximo
 
@@ -508,6 +518,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D13 | O **respiro** em cima da caixa na bandeja da estante | 2 cm |
 | D14 | Quanto das visitas da classe A uma rua pode ter (pra não congestionar) | ~40% |
 | D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos em 60 dias |
+| D16 | **Até que altura de longarina a empilhadeira guarda palete**, e quanto ela levanta lá no alto. A máquina (o dono, 16/12): Paletrans PTL 1654 Fast, 1.600 kg, elevação máxima 5,40 m | longarina com o topo até 530 cm (5,40 m − 10 cm pra passar o palete por cima dela); acima, o nível não recebe palete. Quanto ela levanta no alto: até ver a tabela de carga (a placa da máquina), vale o D3 |
 
 ---
 

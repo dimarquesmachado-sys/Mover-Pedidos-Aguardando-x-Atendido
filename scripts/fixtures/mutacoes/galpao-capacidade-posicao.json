@@ -104,8 +104,8 @@
   {
    "nome": "k17 a rota quebra quando as medidas não leem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "try { med = GMED.todas().medidas; } catch (e) { med = null; }",
-   "para": "med = GMED.todas().medidas;"
+   "de": "const medidasDoGalpao = () => { try { return GMED.todas().medidas; } catch (e) { return null; } };",
+   "para": "const medidasDoGalpao = () => GMED.todas().medidas;"
   },
   {
    "nome": "k18 a rota sem as caixas do doEndereco",
@@ -116,8 +116,8 @@
   {
    "nome": "k19 a rota sem a caixa conhecida do produto",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
-   "para": "undefined, undefined, pecaDe(it))"
+   "de": "b.endereco.codigo, it, conhecidas[chaveSku(it.sku)], undefined, pecaDe(it))",
+   "para": "b.endereco.codigo, it, undefined, undefined, pecaDe(it))"
   },
   {
    "nome": "k20 a tela sem o selo",

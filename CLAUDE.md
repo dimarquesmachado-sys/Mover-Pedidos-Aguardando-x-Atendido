@@ -123,6 +123,18 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   opcional e vem desmarcada na 1ª impressão.
 - As medidas também estão no cabeçalho de `lib/galpao-planta.js` (a planta: ruas, prédios, níveis).
 
+**A empilhadeira e o palete (o dono — 15/12 e 16/12/2026)**
+- A empilhadeira: **Paletrans PTL 1654 Fast**, elétrica patolada, **1.600 kg**, **sobe até 5,40 m** ("essa é nossa
+  empilhadeira"). Do site do fabricante (https://paletrans.com.br/equipamentos/ptl-1654-fast/): corredor de até 2,28 m,
+  patolas com 68 cm por fora. Quanto ela levanta lá no alto o site não diz (falta a tabela de carga da placa da máquina).
+- O palete: PBR 100×120 cm, base de 14,4 cm. Na posição ele ocupa 103×125 cm com as caixas: 7,5 cm de folga de cada lado e 5 cm
+  passando atrás. Acima da carga ficam **10 cm de folga** pra empilhadeira levantar o palete ("melhor considerar 10cm … a área de
+  sobra q levanta um palete").
+- **Livre** é o vão de longarina a longarina, sem descontar o palete: do topo da de baixo (ou do chão) até a parte de baixo da de
+  cima; no último nível, até o ferro do telhado. **Carga** = livre − 14,4 − 10, a altura das caixas em cima do palete
+  (`lib/galpao-medidas` › `cargaPalete`).
+- Até onde a empilhadeira guarda palete: `docs/NORTE-ESTOQUE-INTELIGENTE.md`, D16.
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.

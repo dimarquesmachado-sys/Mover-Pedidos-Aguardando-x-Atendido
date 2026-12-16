@@ -71,9 +71,9 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const codigo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arquivo), 'utf8');
     assert.ok(!telaHtml.includes(marcador) && telaHtml.split(codigo).length === 2, arquivo + ': a peça entra INTEIRA, uma vez (o mesmo arquivo que os testes carregam)');
   }
-  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js', 'relatorio-planta-galpao.js', 'relatorio-parado-galpao.js'],
-    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele), o do caminho usa as dos dois, o mapa na planta não usa nenhuma — e o do parado usa a do inventário, a do estoque e a das saídas (entra depois delas)');
-  { const ordem = T.PECAS.map((q) => telaHtml.indexOf('raiz.' + { 'mapa-galpao.js': 'MapaGalpao', 'inventario-galpao.js': 'InventarioGalpao', 'relatorio-estoque-galpao.js': 'RelatorioEstoque', 'relatorio-saidas-galpao.js': 'RelatorioSaidas', 'relatorio-caminho-galpao.js': 'RelatorioCaminho', 'relatorio-planta-galpao.js': 'RelatorioPlanta', 'relatorio-parado-galpao.js': 'RelatorioParado' }[q[1]] + ' = api;'));
+  assert.deepStrictEqual(T.PECAS.map((p) => p[1]), ['mapa-galpao.js', 'inventario-galpao.js', 'relatorio-estoque-galpao.js', 'relatorio-saidas-galpao.js', 'relatorio-caminho-galpao.js', 'relatorio-planta-galpao.js', 'relatorio-parado-galpao.js', 'relatorio-espaco-galpao.js'],
+    'as contas dependem do inventário (ele entra antes), o relatório das saídas usa as peças do de estoque (entra depois dele), o do caminho usa as dos dois, o mapa na planta não usa nenhuma — e o do parado usa a do inventário, a do estoque e a das saídas (entra depois delas); o do 📏 espaço usa a do estoque (16/12)');
+  { const ordem = T.PECAS.map((q) => telaHtml.indexOf('raiz.' + { 'mapa-galpao.js': 'MapaGalpao', 'inventario-galpao.js': 'InventarioGalpao', 'relatorio-estoque-galpao.js': 'RelatorioEstoque', 'relatorio-saidas-galpao.js': 'RelatorioSaidas', 'relatorio-caminho-galpao.js': 'RelatorioCaminho', 'relatorio-planta-galpao.js': 'RelatorioPlanta', 'relatorio-parado-galpao.js': 'RelatorioParado', 'relatorio-espaco-galpao.js': 'RelatorioEspaco' }[q[1]] + ' = api;'));
     assert.ok(ordem.every((x, k) => x > 0 && (k === 0 || x > ordem[k - 1])), 'na página as peças entram nessa ordem (cada uma depois das que ela usa): ' + ordem); }
   assert.ok(telaHtml.includes('const CASA = {"id":"girassol","nome":"Girassol"};'), 'de quem é a tela');
   assert.ok(T.renderizar(marca, {}).includes('const CASA = null;') && T.renderizar(marca).includes('const CASA = null;') && T.renderizar(marca, { casa: { id: 'x' } }).includes('const CASA = null;'), 'sem a empresa (galpão de uma só): null');
@@ -82,7 +82,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   assert.throws(() => T.renderizar({ LOGO: 'x', PREFIXO: '/g' }), /relatorios-galpao: a marca da empresa não tem NOME/);
   assert.throws(() => T.renderizar(null), /relatorios-galpao: a marca da empresa não tem LOGO, PREFIXO, NOME/);
   const scripts = [...telaHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.strictEqual(scripts.length, 8, 'as sete peças e o script da tela');
+  assert.strictEqual(scripts.length, 9, 'as oito peças e o script da tela');   /* (16/12: + o 📏 espaço) */
   assert.ok(!telaHtml.includes('\ufeff'), 'nenhum caractere invisível no arquivo (o BOM da planilha é escrito como \\ufeff no script)');
   /* o PÉ da tela estreita: logo depois do mapa, dentro do quadro de marcar (é irmão dele: o estilo só mostra com o mapa ABERTO), escondido
      até a tela ter o que dizer; gruda na beira de baixo; só até 1099 px (acima disso o resultado já está ao lado) */
@@ -96,7 +96,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(telaHtml.includes('<section class="carta res" id="resultado" '), 'o resultado tem nome (o pé leva até ele)');
     /* (13/12, 10b) OS RELATÓRIOS: as abas no alto, um quadro por relatório (o 2º escondido de saída); no 2º, as teclas, o mapa de calor,
        a legenda e o pé DENTRO do quadro de marcar (ele gruda na beira de baixo enquanto se rola o mapa), e o resultado com nome */
-    assert.ok(/<div id="aviso"[^>]*><\/div>\s*<div class="rl-topo"><div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"><\/div><div class="rl-emp" role="group" aria-label="Empresa" id="empresas"><\/div><\/div>\s*<div class="rel" id="relEstoque">/.test(telaHtml) && (telaHtml.match(/<div class="rel" id="rel/g) || []).length === 4, 'as abas e o quadro do 📦 Estoque (quatro relatórios)');
+    assert.ok(/<div id="aviso"[^>]*><\/div>\s*<div class="rl-topo"><div class="rl-rels" role="tablist" aria-label="Relatórios" id="relatorios"><\/div><div class="rl-emp" role="group" aria-label="Empresa" id="empresas"><\/div><\/div>\s*<div class="rel" id="relEstoque">/.test(telaHtml) && (telaHtml.match(/<div class="rel" id="rel/g) || []).length === 5, 'as abas e o quadro do 📦 Estoque (cinco relatórios — 16/12: + o 📏 espaço)');
     const sai = telaHtml.slice(telaHtml.indexOf('<div class="rel" id="relSaidas" hidden>'), telaHtml.indexOf('<div class="rel" id="relCaminho" hidden>'));
     assert.ok(sai.length > 500 && /^<div class="rel" id="relSaidas" hidden>\s*<section class="carta sel"[^>]*>[\s\S]*<div class="cl-teclas" id="sPeriodos"><\/div>\s*<div class="cl-linha"><div class="cl-teclas" id="sMetricas"><\/div><div class="rl-modo" id="sModo" role="group" aria-label="Como ver o mapa"><\/div><\/div>\s*<div id="sPlanta"><\/div>\s*<div class="cl-mapa" id="sCalor"><\/div>\s*<div class="cl-legenda" id="sLegenda" hidden>/.test(sai) &&
       /<button type="button" class="rl-pe sempre" id="sPe" data-acao="s-ver" title="Ver o resultado" hidden><span id="sPeTexto"><\/span><b>ver ▸<\/b><\/button>\s*<\/section>\s*<section class="carta res" id="sResultado"/.test(sai), 'o 2º relatório: escondido de saída; o pé no quadro do mapa');
@@ -551,7 +551,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   { /* abre no 📦 Estoque: o 2º relatório nem é pedido; a aba dele abre, pede os 30 dias e desenha */
     const t = abrir(); await folga();
     assert.deepStrictEqual([t.relAberto(), t.el('relEstoque').hidden, t.el('relSaidas').hidden, pedS(t), t.outros], ['estoque', false, true, [], {}], 'abre no 📦 Estoque (e abrir não é "lembrar": nada gravado)');
-    assert.strictEqual(t.el('relatorios').innerHTML, '<button type="button" role="tab" data-rel="estoque" aria-selected="true">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="false">🔥 O que mais sai</button><button type="button" role="tab" data-rel="caminho" aria-selected="false">🚶 O caminho</button><button type="button" role="tab" data-rel="parado" aria-selected="false">🧊 Parado e espaço</button>');
+    assert.strictEqual(t.el('relatorios').innerHTML, '<button type="button" role="tab" data-rel="estoque" aria-selected="true">📦 Estoque</button><button type="button" role="tab" data-rel="saidas" aria-selected="false">🔥 O que mais sai</button><button type="button" role="tab" data-rel="caminho" aria-selected="false">🚶 O caminho</button><button type="button" role="tab" data-rel="parado" aria-selected="false">🧊 Parado e espaço</button><button type="button" role="tab" data-rel="espaco" aria-selected="false">📏 Espaço</button>');
     await t.toque({ rel: 'saidas' });
     assert.deepStrictEqual([t.relAberto(), t.el('relEstoque').hidden, t.el('relSaidas').hidden, pedS(t), t.pedidos[t.pedidos.length - 1].slice(1), t.outros.galpao_relatorio_aberto],
       ['saidas', true, false, ['?dias=30'], ['GET', 'same-origin', 'no-store'], 'saidas'], 'a aba abre o relatório, pede os 30 dias (com a sessão) e fica lembrada');
@@ -1614,8 +1614,9 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       x = await op(emp, 'GET', '/galpao-relatorios', 'chefe');
       assert.ok(x.st === 200 && x.html.includes("const MOD = '" + pref[emp] + "';") && x.html.includes('<span aria-current="page">📊 Relatórios</span>'), emp + ': a tela, com a marca dela — HTTP ' + x.st);
       assert.ok(new RegExp('const CASA = \\{"id":"' + id + '","nome":"[^"]+"\\};').test(x.html), emp + ': o galpão é dividido — a tela sabe de quem é');
-      assert.ok(x.html.includes('<div class="rel" id="relSaidas" hidden>') && x.html.includes('<div class="rel" id="relCaminho" hidden>') && x.html.includes('<div class="rel" id="relParado" hidden>') && x.html.includes('raiz.RelatorioSaidas = api;') && x.html.includes('raiz.RelatorioCaminho = api;') && x.html.includes('raiz.RelatorioParado = api;'),
-        emp + ': a tela de verdade leva os quatro relatórios e as peças deles');
+      assert.ok(x.html.includes('<div class="rel" id="relSaidas" hidden>') && x.html.includes('<div class="rel" id="relCaminho" hidden>') && x.html.includes('<div class="rel" id="relParado" hidden>') && x.html.includes('raiz.RelatorioSaidas = api;') && x.html.includes('raiz.RelatorioCaminho = api;') && x.html.includes('raiz.RelatorioParado = api;') &&
+        x.html.includes('<div class="rel" id="relEspaco" hidden>') && x.html.includes('raiz.RelatorioEspaco = api;'),
+        emp + ': a tela de verdade leva os cinco relatórios e as peças deles');
       assert.deepStrictEqual([(await op(emp, 'GET', '/galpao-relatorios', 'ana')).st, (await op(emp, 'GET', '/galpao-relatorios', '')).st], [403, 401], emp + ': só o admin');
     }
     /* a AMB (o WMS desligado na ficha): a página de desligado */
@@ -1632,7 +1633,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-relatorios'], '📊 Relatórios', 'a sessão que caiu abre a tela de entrar dela');
     /* a versão do WMS: os arquivos novos entram na conta (mexeu num deles, a versão muda) */
     const arquivos = require('../lib/galpao-versao').arquivos().map((a) => String(a.arquivo || a).split(path.sep).join('/'));
-    for (const a of ['lib/checkout/painel/relatorios-galpao.html', 'lib/checkout/painel/relatorios-galpao.js', 'lib/checkout/painel/relatorio-estoque-galpao.js', 'lib/checkout/painel/relatorio-saidas-galpao.js', 'lib/checkout/painel/relatorio-caminho-galpao.js', 'lib/checkout/painel/relatorio-planta-galpao.js', 'lib/checkout/painel/relatorio-parado-galpao.js', 'lib/checkout/rotas-galpao-relatorios.js']) {
+    for (const a of ['lib/checkout/painel/relatorios-galpao.html', 'lib/checkout/painel/relatorios-galpao.js', 'lib/checkout/painel/relatorio-estoque-galpao.js', 'lib/checkout/painel/relatorio-saidas-galpao.js', 'lib/checkout/painel/relatorio-caminho-galpao.js', 'lib/checkout/painel/relatorio-planta-galpao.js', 'lib/checkout/painel/relatorio-parado-galpao.js', 'lib/checkout/painel/relatorio-espaco-galpao.js', 'lib/checkout/rotas-galpao-relatorios.js']) {
       assert.ok(arquivos.some((q) => q.endsWith(a)), a + ' fora da conta da versão do WMS');
     }
     V._limpar(); }
