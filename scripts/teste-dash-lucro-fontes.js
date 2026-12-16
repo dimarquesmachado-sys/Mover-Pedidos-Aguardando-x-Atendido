@@ -43,14 +43,15 @@ const espera = () => new Promise((r) => setImmediate(r));
       const fetch = (url) => new Promise((res) => pend.push({ url, res }));
       const el = { mlbCards: { innerHTML: '' }, shpCards: { innerHTML: '' } };
       const desenhos = [];
+      const timers = [];   /* as novas tentativas agendadas (o teste dispara na mão) */
       let renders = 0;
       const ctx = {
         intervalo: () => ({ de: periodo, ate: periodo }), MOD: '/x', fetch, render: () => { renders++; },
         document: { getElementById: (id) => el[id] || null },
-        desenharDespesasML: (d) => desenhos.push('ml:' + d.de), desenharDespesasShopee: (d) => desenhos.push('shp:' + d.de),
-        window: { __CAPAC: {} }, setTimeout: () => 0,
+        desenharDespesasML: (d) => { desenhos.push('ml:' + d.de); el.mlbCards.innerHTML = 'ml:' + d.de; }, desenharDespesasShopee: (d) => { desenhos.push('shp:' + d.de); el.shpCards.innerHTML = 'shp:' + d.de; },
+        window: { __CAPAC: {} }, setTimeout: (fn, ms) => { timers.push({ fn, ms, vivo: true }); return timers.length; }, clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].vivo = false; },
       };
-      const f = new Function(...Object.keys(ctx), VARS + '\n' + ML + '\n' + SHP + '\n' + DESP + '\nreturn { carregarDespesasML, carregarDespesasShopee, despesasDoPeriodo };')(...Object.values(ctx));
+      const f = new Function(...Object.keys(ctx), VARS + '\n' + ML + '\n' + SHP + '\n' + DESP + '\nreturn { carregarDespesasML, carregarDespesasShopee, despesasDoPeriodo, envelhecer(ms){ for (const k in _mlbFalha) _mlbFalha[k] -= ms; for (const k in _shpFalha) _shpFalha[k] -= ms; } };')(...Object.values(ctx));
       const valores = { A: [15, 10], B: [1, 1] };
       const responder = (i, falha) => {
         const p = pend.splice(i, 1)[0];
@@ -60,6 +61,8 @@ const espera = () => new Promise((r) => setImmediate(r));
           ? { ok: true, de: per, categorias: { ads: valores[per][0], credito: 99 }, atualizado: '2026-12-15T03:00:00Z' }
           : { ok: true, de: per, carteira: { sai_do_bolso: valores[per][1] }, atualizado: { carteira: '2026-12-15T03:00:00Z' } }) });
       };
+      /* envelhece a marca de falha (o teste não espera 1 minuto de verdade) */
+      const falhaHa = (ms) => { f.envelhecer(ms); };
       const ler = () => { const d = f.despesasDoPeriodo(); return [d.ml.valor, d.shp.valor, d.parcial]; };
       const carregar = () => { f.carregarDespesasML(); f.carregarDespesasShopee(); };
 
@@ -106,6 +109,27 @@ const espera = () => new Promise((r) => setImmediate(r));
       assert.strictEqual(renders, rD + 2, emp + ': as duas respostas refazem o topo (a falha também — senão ele fica em "carregando")');
       carregar();
       assert.strictEqual(pend.length, 0, emp + ': a falha não pode virar um laço de pedidos (o render chama o carregador)');
+
+      /* Codex #1345: o pedido de E falha DEPOIS de a tela ter ido pra A (a resposta de fora da tela não agenda nada); voltar pra
+         E dentro do minuto tem que mostrar a falha de E no detalhe (ficava o de A) e agendar a nova tentativa de E */
+      valores.E = [4, 4];
+      periodo = 'E'; carregar();
+      periodo = 'A'; carregar();
+      responder(pend.findIndex((p) => p.url.includes('/ml-billing-resumo')), true);
+      responder(0);
+      await espera();
+      assert.strictEqual(el.mlbCards.innerHTML, 'ml:A', emp + ': a falha de E, fora da tela, não pinta o detalhe de A');
+      periodo = 'E'; carregar();
+      assert.ok(el.mlbCards.innerHTML.includes('n\u00e3o consegui ler o faturamento do ML'), emp + ': de volta a E, o detalhe do ML tem que dizer que E falhou (ficava o de A): ' + el.mlbCards.innerHTML);
+      const vivos = timers.filter((t) => t.vivo);
+      assert.strictEqual(vivos.length, 1, emp + ': UMA nova tentativa agendada (a do período na tela): ' + JSON.stringify(timers.map((t) => [t.ms, t.vivo])));
+      assert.ok(vivos[0].ms > 0 && vivos[0].ms <= 61000, emp + ': a tentativa vem quando o minuto vencer');
+      falhaHa(60001);   /* o minuto venceu */
+      vivos[0].fn();
+      assert.ok(pend.some((p) => p.url.includes('/ml-billing-resumo') && p.url.includes('de=E')), emp + ': a nova tentativa de E não foi à rede');
+      responder(pend.findIndex((p) => p.url.includes('/ml-billing-resumo')));
+      await espera();
+      assert.deepStrictEqual(ler(), [4, 4, false], emp + ': E recuperado na nova tentativa');
     }
 
     /* ═══ 2. A093 — os cards de cima em cada estado ═══ */
@@ -168,7 +192,7 @@ const espera = () => new Promise((r) => setImmediate(r));
       bate('A095 Shopee fechada sem o frete do Bling', Object.assign({ tarifa_ml: 12, frete_vendedor_shopee: 8 }, shp), 30, [0, 8]);
       bate('A096 Shopee com repasse e sem tarifa nem % do canal', shp, 30, [0, 0]);
       /* o motoboy do Flex é serviço de fora: continua saindo da margem mesmo com o escrow fechado */
-      const fx = bate('Shopee Flex fechada (o motoboy sai)', Object.assign({ flex: true, tarifa_ml: 12, frete_vendedor_shopee: 8 }, shp), 21, [9, 0]);
+      const fx = bate('Shopee Flex fechada (o motoboy sai)', Object.assign({ flex: true, tarifa_ml: 12, frete_vendedor_shopee: 8 }, shp), 21, [9, 8]);   /* Codex #1345: o frete do escrow segue sendo frete (8) além do motoboy (9) */
       assert.strictEqual(fx.frFonte, 'flex', emp + ': no Flex o frete é o do motoboy');
       /* escrow ainda aberto: o frete do Bling continua valendo (não há repasse fechado que o contenha) */
       bate('Shopee de escrow aberto', { marketplace: 'shopee', tarifa_ml: 12, frete_mkt: 8 }, 30, [8, 0]);

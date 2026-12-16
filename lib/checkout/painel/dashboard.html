@@ -1470,7 +1470,7 @@ async function carregarDespesasML(){
      ainda estiver nele — a de um período que o filtro já deixou fica no cache, sem pintar a tela errada. Quem lê o total
      (despesasDoPeriodo) lê a MESMA entrada do cache que o detalhe: voltar a um período lido dá o mesmo lucro. A falha
      fica marcada (o topo diz "parcial", não desconta zero) e tenta de novo em 1 minuto. */
-  if(!_despPodeBuscar(_mlbVoo, _mlbFalha, ck)) return;
+  if(_despEspera(_mlbVoo, _mlbFalha, ck, el, '<span class="dim">n\u00e3o consegui ler o faturamento do ML \u2014 tento de novo em 1 minuto</span>', 'ml', carregarDespesasML)) return;
   _mlbVoo[ck] = 1; el.innerHTML = 'carregando\u2026';
   let d = null;
   try{
@@ -1481,7 +1481,7 @@ async function carregarDespesasML(){
   if(d && d.ok){ _mlbCache[ck] = d; delete _mlbFalha[ck]; } else _mlbFalha[ck] = Date.now();
   if(!_despAinda(ck)) return;
   if(d && d.ok) desenharDespesasML(d);
-  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o faturamento do ML \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo(ck, carregarDespesasML); }
+  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o faturamento do ML \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); }
   // 02/08: o Diego quer o topo como INDICADOR TOTAL — o card do Lucro mostra o valor com as despesas do ML já descontadas.
   try{ render(); }catch(e){}
 }
@@ -1604,7 +1604,7 @@ async function carregarDespesasShopee(){
   const el = document.getElementById('shpCards'); if(!el) return;
   if(_shpCache[ck]){ desenharDespesasShopee(_shpCache[ck]); return; }
   /* 15/12 (Codex A092/A093): o mesmo do ML — guardada pelo período dela, desenha só se a tela ainda estiver nele */
-  if(!_despPodeBuscar(_shpVoo, _shpFalha, ck)) return;
+  if(_despEspera(_shpVoo, _shpFalha, ck, el, '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee \u2014 tento de novo em 1 minuto</span>', 'shp', carregarDespesasShopee)) return;
   _shpVoo[ck] = 1; el.innerHTML = 'carregando\u2026';
   let d = null;
   try{
@@ -1615,7 +1615,7 @@ async function carregarDespesasShopee(){
   if(d && d.ok){ _shpCache[ck] = d; delete _shpFalha[ck]; } else _shpFalha[ck] = Date.now();
   if(!_despAinda(ck)) return;
   if(d && d.ok) desenharDespesasShopee(d);
-  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo(ck, carregarDespesasShopee); }
+  else { el.innerHTML = '<span class="dim">n\u00e3o consegui ler o financeiro da Shopee \u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('shp', ck, carregarDespesasShopee, 61000); }
   // d192: o card 💎 desconta TAMBÉM o que a Shopee tira da carteira, como já fazia com o ML.
   try{ render(); }catch(e){}
 }
@@ -1736,8 +1736,21 @@ function alternarAvisoMargem(){ _avisoMgAberto = !_avisoMgAberto; try{ render();
    nunca coletou) e 'nao_aplica' (a empresa não usa o canal). Só 'ok' entra na conta; o resto vira o aviso de PARCIAL. */
 function _despCk(){ const iv = intervalo(); return iv.de + '|' + iv.ate; }
 function _despAinda(ck){ try{ return _despCk() === ck; }catch(e){ return false; } }
-function _despPodeBuscar(voo, falha, ck){ return !voo[ck] && !(falha[ck] && Date.now() - falha[ck] < 60000); }
-function _despTentarDeNovo(ck, carregar){ setTimeout(function(){ if(_despAinda(ck)){ try{ carregar(); }catch(e){} } }, 61000); }
+/* não vai à rede se o período já está em voo, ou se falhou há menos de 1 minuto (o render chama o carregador: sem isto a
+   falha virava um laço). Codex #1345: voltar a um período assim mostra o estado DELE no detalhe (não o do período de
+   antes) e garante a nova tentativa quando o minuto vencer — a do período que a tela deixou foi cancelada. */
+function _despEspera(voo, falha, ck, el, msgFalha, fonte, carregar){
+  if(voo[ck]){ el.innerHTML = 'carregando\u2026'; return true; }
+  const falta = falha[ck] ? 60000 - (Date.now() - falha[ck]) : 0;
+  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }
+  return false;
+}
+/* uma nova tentativa por fonte: a do período que está na tela (trocar de período troca o alvo) */
+const _despTimer = {};
+function _despTentarDeNovo(fonte, ck, carregar, ms){
+  if(_despTimer[fonte]) clearTimeout(_despTimer[fonte]);
+  _despTimer[fonte] = setTimeout(function(){ _despTimer[fonte] = null; if(_despAinda(ck)){ try{ carregar(); }catch(e){} } }, ms);
+}
 function _despFonte(nome, d, falhou, naoAplica, coberto, valor){
   if(naoAplica) return { estado:'nao_aplica', valor:0 };
   if(d) return coberto(d) ? { estado:'ok', valor:valor(d), dados:d } : { estado:'sem_cobertura', valor:null, dados:d, nome:nome };
@@ -3157,7 +3170,12 @@ function freteDoPedido(h){
   // escrow (frFonte 'escrow'/'escrow-zero'), o repasse (rendaCanal) já é líquido dele.
   const temRenda = (num(h.renda_canal)||0) > 0;
   const noRepasse = temRenda && ((ck==='magalu' && frFonte==='magalu') || (ck==='shopee' && (frFonte==='escrow' || frFonte==='escrow-zero')));
-  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: noRepasse ? (frV||0) : 0 };
+  /* o que já veio descontado no repasse é medido À PARTE da fonte escolhida pra margem (Codex #1345): no Flex da Shopee
+     fechada o motoboy sai da margem E o frete do escrow continua sendo frete (no card Taxas e Fretes) — são dois custos */
+  let embutido = 0;
+  if (temRenda && ck==='shopee' && h.escrow_final) embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);
+  else if (temRenda && ck==='magalu') embutido = Math.max(0, num(h.mag_frete_copart)||0);
+  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };
 }
 /* 14/12 (o Diego: "isso é magalu […] Mas se passo o cursor em cima do aguardando, diz falando de Shopee") o ⏳ AGUARDANDO do frete
    vale pra qualquer canal (a linha tem M.C. e ainda não tem frete do vendedor), mas o texto explicava SÓ a Shopee. Agora cada canal

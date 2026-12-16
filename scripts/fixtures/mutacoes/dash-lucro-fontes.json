@@ -32,14 +32,14 @@
   {
    "nome": "d5 — a falha volta à rede na hora (o render chama o carregador: laço)",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "function _despPodeBuscar(voo, falha, ck){ return !voo[ck] && !(falha[ck] && Date.now() - falha[ck] < 60000); }",
-   "para": "function _despPodeBuscar(voo, falha, ck){ return !voo[ck]; }"
+   "de": "  const falta = falha[ck] ? 60000 - (Date.now() - falha[ck]) : 0;",
+   "para": "  const falta = 0;"
   },
   {
    "nome": "d6 — a falha não refaz o topo (fica em carregando)",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo(ck, carregarDespesasML); }\n  // 02/08: o Diego quer o topo como INDICADOR TOTAL — o card do Lucro mostra o valor com as despesas do ML já descontadas.\n  try{ render(); }catch(e){}",
-   "para": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo(ck, carregarDespesasML); return; }\n  try{ render(); }catch(e){}"
+   "de": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); }\n  // 02/08",
+   "para": "  else { el.innerHTML = '<span class=\"dim\">n\\u00e3o consegui ler o faturamento do ML \\u2014 tento de novo em 1 minuto</span>'; _despTentarDeNovo('ml', ck, carregarDespesasML, 61000); return; }\n  // 02/08"
   },
   {
    "nome": "d7 — sem coleta feita conta como zero confirmado",
@@ -92,14 +92,8 @@
   {
    "nome": "d15 — o frete embutido no repasse sai de novo da margem",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: noRepasse ? (frV||0) : 0 };",
-   "para": "  return { frV, frFonte, paraMC: (frV||0), embutido: noRepasse ? (frV||0) : 0 };"
-  },
-  {
-   "nome": "d16 — o frete embutido some do card Taxas e Fretes",
-   "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: noRepasse ? (frV||0) : 0 };",
-   "para": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: 0 };"
+   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };",
+   "para": "  return { frV, frFonte, paraMC: (frV||0), embutido };"
   },
   {
    "nome": "d17 — o repasse sem tarifa volta a ficar fora do topo (A096)",
@@ -118,6 +112,42 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "  else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }",
    "para": "  else if (h.flex && !h.escrow_final) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }"
+  },
+  {
+   "nome": "d16 — o frete embutido some do card Taxas e Fretes",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido };",
+   "para": "  return { frV, frFonte, paraMC: noRepasse ? 0 : (frV||0), embutido: 0 };"
+  },
+  {
+   "nome": "d20 — voltar ao período que falhou deixa o detalhe do período anterior (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }",
+   "para": "  if(falta > 0){ _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }"
+  },
+  {
+   "nome": "d21 — voltar ao período que falhou não agenda a nova tentativa (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(falta > 0){ el.innerHTML = msgFalha; _despTentarDeNovo(fonte, ck, carregar, falta + 1000); return true; }",
+   "para": "  if(falta > 0){ el.innerHTML = msgFalha; return true; }"
+  },
+  {
+   "nome": "d22 — as tentativas se acumulam (não troca o alvo)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(_despTimer[fonte]) clearTimeout(_despTimer[fonte]);\n",
+   "para": ""
+  },
+  {
+   "nome": "d23 — o frete do escrow some quando o Flex é a fonte (Codex #1345)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if (temRenda && ck==='shopee' && h.escrow_final) embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);",
+   "para": "  if (temRenda && ck==='shopee' && h.escrow_final && frFonte!=='flex') embutido = Math.max(0, num(h.frete_vendedor_shopee)||0);"
+  },
+  {
+   "nome": "d24 — o frete da Magalu liquidada some do card",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  else if (temRenda && ck==='magalu') embutido = Math.max(0, num(h.mag_frete_copart)||0);",
+   "para": ""
   }
  ]
 }
