@@ -26,20 +26,20 @@
   {
    "nome": "t4 — o SKU não acompanha o ajuste",
    "arquivo": "lib/checkout/historico.js",
-   "de": "          if (rf.ps) rf.ps.mar -= parte;\n",
+   "de": "          if (rf.ps) rf.ps.mar -= _partes[i];\n",
    "para": ""
   },
   {
    "nome": "t5 — o estado não acompanha o ajuste",
    "arquivo": "lib/checkout/historico.js",
-   "de": "          if (rf.pu) rf.pu.mar -= parte;\n",
+   "de": "          if (rf.pu) rf.pu.mar -= _partes[i];\n",
    "para": ""
   },
   {
-   "nome": "t6 — a última parte não leva a sobra",
+   "nome": "t6 — a parte da linha ignora a comissão que ela tem gravada",
    "arquivo": "lib/checkout/historico.js",
-   "de": "          const parte = (i === g.refs.length - 1) ? _resto :",
-   "para": "          const parte = false ? _resto :"
+   "de": "return Math.round((fee - rf.co) * 100) / 100;",
+   "para": "return Math.round((fee - 0) * 100) / 100;"
   },
   {
    "nome": "t7 — a lista de pedidos não aplica a tarifa",
@@ -82,6 +82,18 @@
    "arquivo": "lib/checkout/historico.js",
    "de": "            if (String(l.canal || '').toLowerCase() === 'tiktok') {\n              const kTk",
    "para": "            if (String(l.canal || '').toLowerCase() === 'tiktok' && String(l.data_venda || '') >= '2026-07-15') {\n              const kTk"
+  },
+  {
+   "nome": "t20 — a lista não marca o pedido estimado como não real",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (aj.origem === 'estimada') oT.financeiro = _fonteFin.pior(oT.financeiro, _fonteFin.ESTIMADO);",
+   "para": "          "
+  },
+  {
+   "nome": "t21 — a busca não marca o pedido estimado como não real",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (aj.origem === 'estimada') gT.financeiro = _fonteFin.pior(gT.financeiro, _fonteFin.ESTIMADO);\n",
+   "para": ""
   }
  ]
 }

@@ -120,6 +120,25 @@ async function todas(ler, de, ate) {
       custo: 10, comissao: 4, imposto: 3.33, margem: 10 }));
     ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
     assert.deepStrictEqual(t.margens, sete(20), emp + ': três linhas (30 − 10 do extrato), em toda leitura: ' + t.margens);
+
+    /* 7. (Codex A097, 2ª rodada) comissões gravadas NÃO proporcionais (o completar gravou só parte das linhas): duas linhas de
+       R$ 100 com R$ 10 e R$ 12 e o extrato em R$ 20 → R$ 10 em cada, e o SKU de cada uma fecha em 40 (não 41/39) */
+    extrato(emp, { TK1: { tarifa: 20, frete_liquido: 0 } });
+    base = [venda({ sku: 'A', uf: 'SP', comissao: 10, imposto: 10, margem: 40 }), venda({ sku: 'B', uf: 'RJ', comissao: 12, imposto: 10, margem: 38 })];
+    ler = montar(emp); t = await todas(ler, '2026-12-01', '2026-12-01');
+    const sk7 = Object.fromEntries(t.a.skus.map((x) => [x.sku, Math.round(x.mar * 100) / 100]));
+    const uf7 = Object.fromEntries(t.a.ufs.map((x) => [x.uf, Math.round(x.mar * 100) / 100]));
+    assert.deepStrictEqual([sk7, uf7, t.margens], [{ A: 40, B: 40 }, { SP: 40, RJ: 40 }, sete(80)], emp + ': a parte de cada linha contra a comissão que ELA tem: ' + JSON.stringify([sk7, uf7, t.margens]));
+
+    /* 8. (Codex A097, 2ª rodada) a tarifa ESTIMADA tira o "real" do pedido na lista e na busca (a tela só lê `financeiro`) */
+    semExtrato(emp); base = [venda()];
+    ler = montar(emp);
+    const l8 = await ler('historico-linhas', 'de=2026-12-01&ate=2026-12-01'), b8 = await ler('buscar-lucro', 'q=TK1');
+    assert.deepStrictEqual([l8.pedidos[0].financeiro, b8.pedidos[0].financeiro], ['estimado', 'estimado'], emp + ': tarifa estimada = financeiro estimado (lista e busca)');
+    extrato(emp, { TK1: { tarifa: 12, frete_liquido: 0 } });
+    ler = montar(emp);
+    const l9 = await ler('historico-linhas', 'de=2026-12-01&ate=2026-12-01');
+    assert.strictEqual(l9.pedidos[0].financeiro, 'real', emp + ': com extrato o pedido segue real');
   }
   console.log('ok — a tarifa do TikTok (as três empresas): sem extrato a regra provisória vale em TODA leitura (total, canal, dia, SKU, estado, lista e busca) com aviso; com extrato fica a tarifa dele (a gravada igual não muda; a do Bling vira a do extrato); antes de 15/07 só o extrato; pedido de duas linhas fecha ao centavo');
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });
