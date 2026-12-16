@@ -194,13 +194,13 @@
   {
    "nome": "s8 a casa de dois produtos",
    "arquivo": "lib/galpao-casa.js",
-   "de": "      if (tomada[q.codigo]) return false;\n",
+   "de": "    if (tomada[q.codigo]) return false;\n",
    "para": ""
   },
   {
    "nome": "s9 a posição de outro produto",
    "arquivo": "lib/galpao-casa.js",
-   "de": "      if (ali.some((s) => s !== l.sku)) return false;\n",
+   "de": "    if (ali.some((s) => s !== l.sku)) return false;\n",
    "para": ""
   },
   {
@@ -218,14 +218,14 @@
   {
    "nome": "s12 a posição já dele esquecida",
    "arquivo": "lib/galpao-casa.js",
-   "de": "    if (jaTem.length) escolha = jaTem.slice().sort(E.comparar)[0];",
-   "para": "    if (false) escolha = jaTem.slice().sort(E.comparar)[0];"
+   "de": "    if (jaTem.length) registra(l, jaTem.slice().sort(E.comparar)[0], { ja_esta: true });",
+   "para": "    if (false) registra(l, jaTem.slice().sort(E.comparar)[0], { ja_esta: true });"
   },
   {
    "nome": "s13 a já dele sem a de menos esforço",
    "arquivo": "lib/galpao-casa.js",
-   "de": "escolha = jaTem.slice().sort(E.comparar)[0];",
-   "para": "escolha = jaTem[jaTem.length - 1];"
+   "de": "registra(l, jaTem.slice().sort(E.comparar)[0], { ja_esta: true });",
+   "para": "registra(l, jaTem[jaTem.length - 1], { ja_esta: true });"
   },
   {
    "nome": "s14 sem o limite da rua",
@@ -248,13 +248,13 @@
   {
    "nome": "s17 a mão antes do ouro",
    "arquivo": "lib/galpao-casa.js",
-   "de": "      pool = pool.filter((q) => q.zona === melhorZona);\n",
+   "de": "    pool = pool.filter((q) => q.zona === melhorZona);\n",
    "para": ""
   },
   {
    "nome": "s18 sem o par perto",
    "arquivo": "lib/galpao-casa.js",
-   "de": "const daRua = par ? pool.filter((q) => q.rua === casas[par.sku].rua) : [];",
+   "de": "const daRua = par ? pool.filter((q) => q.rua === escolhida[par.sku].rua) : [];",
    "para": "const daRua = [];"
   },
   {
@@ -266,26 +266,26 @@
   {
    "nome": "s20 o par sem casa valendo",
    "arquivo": "lib/galpao-casa.js",
-   "de": ".find((a) => a && casas[a.sku]);",
+   "de": ".find((a) => a && escolhida[a.sku]);",
    "para": ".find((a) => a);"
   },
   {
    "nome": "s21 a posição livre de novo",
    "arquivo": "lib/galpao-casa.js",
-   "de": "    tomada[escolha.codigo] = l.sku;\n",
+   "de": "    tomada[q.codigo] = l.sku;\n",
    "para": ""
   },
   {
    "nome": "s22 a rua sem o peso",
    "arquivo": "lib/galpao-casa.js",
-   "de": "    if (v > 0) usoRua[escolha.rua] = (usoRua[escolha.rua] || 0) + v;\n",
+   "de": "    if (visA(l) > 0) usoRua[q.rua] = (usoRua[q.rua] || 0) + visA(l);\n",
    "para": ""
   },
   {
    "nome": "s23 o B pesando na rua",
    "arquivo": "lib/galpao-casa.js",
-   "de": "const v = l.p.classe === 'A' && positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0;",
-   "para": "const v = positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0;"
+   "de": "const visA = (l) => (l.p.classe === 'A' && positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0);",
+   "para": "const visA = (l) => (positivo(l.p.visitas_dia) ? l.p.visitas_dia : 0);"
   },
   {
    "nome": "s24 o limite fixo",
@@ -296,8 +296,38 @@
   {
    "nome": "s25 o ja_esta sempre falso",
    "arquivo": "lib/galpao-casa.js",
-   "de": "ja_esta: jaTem.length > 0 }",
-   "para": "ja_esta: false }"
+   "de": "{ ja_esta: true });",
+   "para": "{ ja_esta: false });"
+  },
+  {
+   "nome": "s26 quem já está escolhe junto com os outros (o caso do Codex)",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "  /* 2º — os outros, na ordem do COI */\n  for (const l of lista) {\n    if (escolhida[l.sku]) continue;",
+   "para": "  /* 2º — os outros, na ordem do COI */\n  for (const l of lista) {\n    if (escolhida[l.sku] && false) continue;"
+  },
+  {
+   "nome": "s27 a rua cheia de quem já estava calada",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (c && c.ja_esta && visA(l) > 0 && nA[c.rua] > 1 && usoRua[c.rua] / totalA > limite) c.congestiona = true;",
+   "para": "    if (false) c.congestiona = true;"
+  },
+  {
+   "nome": "s28 o sozinho na rua marcado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "nA[c.rua] > 1 && usoRua[c.rua] / totalA > limite",
+   "para": "usoRua[c.rua] / totalA > limite"
+  },
+  {
+   "nome": "s29 o B marcado na rua cheia",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (c && c.ja_esta && visA(l) > 0 && nA[c.rua] > 1",
+   "para": "if (c && c.ja_esta && nA[c.rua] > 1"
+  },
+  {
+   "nome": "s30 a rua cheia mais carregada",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (congestiona) { const menor = Math.min(",
+   "para": "    if (false) { const menor = Math.min("
   }
  ]
 }

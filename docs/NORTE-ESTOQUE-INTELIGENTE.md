@@ -369,11 +369,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   visitado; o sem COI (sem o volume da peça) escolhe depois, pelas visitas. Cada um:
   - só **posição 🟢 ou 🟡** (6e1), nunca o alto, a escada, a sem zona ou a área de defeito;
   - a casa de um produto não é casa de outro, e a posição com **outro produto** contado não é sugerida (D17): tirar o que está lá
-    é a troca de lugar (8b2). A posição que **já tem** o produto vem primeiro: não mexe em nada;
+    é a troca de lugar (8b2). Quem **já está** numa posição boa fica nela (não mexe em nada), e fica antes de os outros
+    escolherem, pra que o peso da rua dele já conte (o Codex, 16/12);
   - a **melhor zona** primeiro e, nela, perto da casa do **par de maior afinidade** já escolhido (a mesma rua, o andar mais perto);
     sem par, a mais perto da entrada;
   - **sem congestionar** (D14): a rua que passaria de ~40% das visitas da classe A fica pra depois. O 1º produto de uma rua sempre
-    entra (o que sozinho passa dos 40% não tem como se dividir); sem outra rua, fica onde dá, marcado `congestiona`;
+    entra (o que sozinho passa dos 40% não tem como se dividir); sem rua abaixo do limite, vai pra menos carregada, marcado
+    `congestiona`. Quem ficou onde já estava numa rua acima do limite junto com outros A também vai marcado (fica, mas dito);
   - a posição que se **sabe** pequena demais pro produto é pulada; a que não se sabe (sem medida) vale.
 
   Falta (6f2b): a tela 🏠 Casas, com a sugestão, o tamanho (6f1, com o volume da área = o que as casas somam) e o admin fixando ou
