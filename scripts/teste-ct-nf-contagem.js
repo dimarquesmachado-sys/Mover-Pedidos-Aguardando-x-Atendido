@@ -4,7 +4,7 @@
    Exercita a função DE PRODUÇÃO (a mesma que os blocos Magalu e Shopee usam).
    Rodar: node scripts/teste-ct-nf-contagem.js */
 const assert = require('assert');
-const { resumirImportacaoBling, estadoFbsShopee } = require('../toolbox-extensao/tb-importacao.js');
+const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs } = require('../toolbox-extensao/tb-importacao.js');
 
 const DUP = '<li>XML não importado. A nota fiscal com a chave 3526...86 já está registrada no sistema.</li>';
 const REAL = '<li>XML não importado. Motivo: certificado do emitente inválido.</li>';
@@ -60,6 +60,18 @@ assert.ok(v.modo === 'nada' && v.mostrarSempre === false, 'nada novo e sem falha
 const fs = require('fs'); const path = require('path');
 const ctnf = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8');
 assert.ok(/const vis = estadoFbsShopee\(j, quem, _buscaFalhou\);[\s\S]{0,300}if \(forcado \|\| vis\.mostrarSempre\) abrir\(\);/.test(ctnf), 'o bloco da Shopee decide pelo estadoFbsShopee e abre o painel quando ele pede');
+/* Codex #1360: na importação (o automático chama logo em seguida), o alerta fica na tela e o painel não some sozinho */
+let w = comAlertaFbs(AL, '✓ Pronto.', '#81c995');
+assert.ok(w.texto.startsWith(AL) && /✓ Pronto\./.test(w.texto) && w.cor === '#f28b82' && w.podeSumir === false, 'o "pronto" não apaga nem esconde o alerta: ' + JSON.stringify(w));
+w = comAlertaFbs('⚠️ veio INCOMPLETA', 'Baixando 2 notas de saída…');
+assert.ok(w.cor === '#fdd663' && /^⚠️ veio INCOMPLETA\nBaixando/.test(w.texto), 'o progresso também leva o alerta');
+w = comAlertaFbs(AL, '✗ deu ruim', '#f28b82');
+assert.ok(w.cor === '#f28b82', 'erro segue vermelho');
+w = comAlertaFbs(null, '✓ Pronto.', '#81c995');
+assert.ok(w.texto === '✓ Pronto.' && w.cor === '#81c995' && w.podeSumir === true, 'sem alerta, tudo como antes');
+assert.ok(/const msgR = \(t, cor\) => \{ const v = comAlertaFbs\(_alertaBusca, t, cor\);/.test(ctnf) && /if \(_podeSumir\) sumirDepois\(8000\);/.test(ctnf), 'a importação da Shopee escreve pelo msgR e só some sem alerta');
+const rodarShopee = ctnf.slice(ctnf.lastIndexOf('  async function rodar(manual) {'), ctnf.indexOf('    } finally {', ctnf.lastIndexOf('  async function rodar(manual) {')));
+assert.ok(!/(^|[^A-Za-z_.])msg\(/.test(rodarShopee.replace('msg(v.texto, v.cor)', '')), 'nenhuma mensagem da importação da Shopee escapa do msgR');
 const manif = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8'));
 const grupo = manif.content_scripts.find((c) => c.js.includes('ct-nf.js'));
 assert.ok(grupo && grupo.js.indexOf('tb-importacao.js') >= 0 && grupo.js.indexOf('tb-importacao.js') < grupo.js.indexOf('ct-nf.js'), 'tb-importacao.js carrega antes do ct-nf.js');

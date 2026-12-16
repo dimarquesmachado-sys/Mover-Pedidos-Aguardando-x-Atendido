@@ -34,6 +34,30 @@
       "arquivo": "toolbox-extensao/ct-nf.js",
       "de": "if (forcado || vis.mostrarSempre) abrir();",
       "para": "if (forcado) abrir();"
+    },
+    {
+      "nome": "importação apaga o alerta",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "  if (!alerta) return { texto, cor, podeSumir: true };",
+      "para": "  if (true) return { texto, cor, podeSumir: true };"
+    },
+    {
+      "nome": "o pronto verde esconde o alerta",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "cor: (!cor || cor === '#81c995') ? corAlerta : cor, podeSumir: false };",
+      "para": "cor: !cor ? corAlerta : cor, podeSumir: false };"
+    },
+    {
+      "nome": "o painel some com alerta",
+      "arquivo": "toolbox-extensao/ct-nf.js",
+      "de": "      if (_podeSumir) sumirDepois(8000);",
+      "para": "      sumirDepois(8000);"
+    },
+    {
+      "nome": "o Baixando escapa do msgR",
+      "arquivo": "toolbox-extensao/ct-nf.js",
+      "de": "        msgR('Baixando ' + quantas",
+      "para": "        msg('Baixando ' + quantas"
     }
   ]
 }

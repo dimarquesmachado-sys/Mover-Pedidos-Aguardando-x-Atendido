@@ -82,8 +82,17 @@ function estadoFbsShopee(j, quem, buscaFalhou) {
   return { modo: 'nada', texto: quem + ': nada novo pra importar da Shopee Full.', cor: '#81c995', mostrarSempre: false };
 }
 
+/* Codex #1360: durante a importação (e no resultado dela) o alerta da busca segue na tela — senão o "Baixando…" do automático o
+   apagava antes de aparecer, e o "✓ Pronto" sumia com o painel em 8 s. Com alerta, a cor é a do alerta (o verde não esconde a
+   falha) e o painel não some sozinho. */
+function comAlertaFbs(alerta, texto, cor) {
+  if (!alerta) return { texto, cor, podeSumir: true };
+  const corAlerta = /🚨/.test(String(alerta)) ? '#f28b82' : '#fdd663';
+  return { texto: String(alerta) + '\n' + texto, cor: (!cor || cor === '#81c995') ? corAlerta : cor, podeSumir: false };
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs };
 }
