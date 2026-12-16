@@ -1,0 +1,153 @@
+{
+ "origem": "16/12 — 🏠 o tamanho da casa de cada produto (passo 6f1 do norte do estoque inteligente): o alvo pela raiz quadrada do fluxo, o mínimo e o máximo, em peças",
+ "_nota": "lib/galpao-casa (a fatia pela raiz quadrada, o alvo em caixas inteiras com a capacidade de trava, o mínimo cortado e dito, a casa pequena demais)",
+ "testes": [
+  "scripts/teste-galpao-casa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o C com casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (!p || COM_CASA.indexOf(p.classe) < 0) continue;",
+   "para": "if (!p) continue;"
+  },
+  {
+   "nome": "c2 a fatia pelo fluxo e não pela raiz",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "raiz[sku] = Math.sqrt(p.fluxo_cm3_dia);",
+   "para": "raiz[sku] = p.fluxo_cm3_dia;"
+  },
+  {
+   "nome": "c3 o sem fluxo calado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (!positivo(p.fluxo_cm3_dia)) { sem_fluxo.push(sku); continue; }",
+   "para": "if (!positivo(p.fluxo_cm3_dia)) continue;"
+  },
+  {
+   "nome": "c4 a caixa quebrada valendo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const caixa = Number.isInteger(x.por_caixa) && x.por_caixa >= 1 ? x.por_caixa : 1;",
+   "para": "const caixa = Number(x.por_caixa) >= 1 ? Number(x.por_caixa) : 1;"
+  },
+  {
+   "nome": "c5 sem medida vira zero",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const cap = naoNegativo(x.capacidade_pecas) ? Math.floor(x.capacidade_pecas) : null;",
+   "para": "const cap = naoNegativo(x.capacidade_pecas) ? Math.floor(x.capacidade_pecas) : 0;"
+  },
+  {
+   "nome": "c6 o sem máximo calado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "  if (cap === null) avisos.push('sem a medida da posição: sem máximo (—)');\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 o mínimo de 1 dia",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "Math.ceil(x.pecas_dia * DIAS_MINIMO)",
+   "para": "Math.ceil(x.pecas_dia)"
+  },
+  {
+   "nome": "c8 o mínimo sem o maior pedido comum",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "Math.max(Math.ceil(x.pecas_dia * DIAS_MINIMO), p95 || 0)",
+   "para": "Math.ceil(x.pecas_dia * DIAS_MINIMO)"
+  },
+  {
+   "nome": "c9 o p95 arredondado pra baixo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const p95 = naoNegativo(x.pecas_visita_p95) ? Math.ceil(x.pecas_visita_p95) : null;",
+   "para": "const p95 = naoNegativo(x.pecas_visita_p95) ? Math.floor(x.pecas_visita_p95) : null;"
+  },
+  {
+   "nome": "c10 sem giro, mínimo zero",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "let minimo = naoNegativo(x.pecas_dia) ? Math.max(Math.ceil(x.pecas_dia * DIAS_MINIMO), p95 || 0) : null;",
+   "para": "let minimo = Math.max(Math.ceil((x.pecas_dia || 0) * DIAS_MINIMO), p95 || 0);"
+  },
+  {
+   "nome": "c11 a pequena demais sem a caixa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if ((p95 || 0) + caixa > cap) {",
+   "para": "if ((p95 || 0) > cap) {"
+  },
+  {
+   "nome": "c12 a pequena demais no igual",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if ((p95 || 0) + caixa > cap) {",
+   "para": "if ((p95 || 0) + caixa >= cap) {"
+  },
+  {
+   "nome": "c13 a pequena demais calada",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      pequena_demais = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "c14 o teto sem a caixa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const teto = Math.max(cap - caixa, 0);",
+   "para": "const teto = cap;"
+  },
+  {
+   "nome": "c15 o mínimo cortado calado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      minimo_cortado = minimo;\n",
+   "para": ""
+  },
+  {
+   "nome": "c16 o mínimo passando do teto",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      minimo = teto;\n",
+   "para": ""
+  },
+  {
+   "nome": "c17 o alvo sem caixa inteira",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "alvo = Math.max(Math.round((x.volumeArea * x.parte) / x.volume_peca_cm3 / caixa), 1) * caixa;",
+   "para": "alvo = Math.max(Math.round((x.volumeArea * x.parte) / x.volume_peca_cm3), 1);"
+  },
+  {
+   "nome": "c18 o alvo podendo ser zero",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "Math.round((x.volumeArea * x.parte) / x.volume_peca_cm3 / caixa), 1) * caixa",
+   "para": "Math.round((x.volumeArea * x.parte) / x.volume_peca_cm3 / caixa), 0) * caixa"
+  },
+  {
+   "nome": "c19 o alvo abaixo do mínimo + 1 caixa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (minimo !== null && alvo < minimo + caixa) alvo = (Math.ceil(minimo / caixa) + 1) * caixa;\n",
+   "para": ""
+  },
+  {
+   "nome": "c20 o alvo só até o mínimo",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "alvo = (Math.ceil(minimo / caixa) + 1) * caixa;",
+   "para": "alvo = Math.ceil(minimo / caixa) * caixa;"
+  },
+  {
+   "nome": "c21 o alvo sem a trava",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (cap !== null) alvo = Math.min(alvo, Math.floor(cap / caixa) * caixa);\n",
+   "para": ""
+  },
+  {
+   "nome": "c22 a trava sem caixa inteira",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "alvo = Math.min(alvo, Math.floor(cap / caixa) * caixa);",
+   "para": "alvo = Math.min(alvo, cap);"
+  },
+  {
+   "nome": "c23 sem área, alvo chutado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "  if (!positivo(x.volumeArea)) avisos.push('sem o volume da área de picking: sem alvo');\n  else ",
+   "para": "  "
+  },
+  {
+   "nome": "c24 os dias sem saída",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "cobre_dias: alvo !== null && positivo(x.pecas_dia) ?",
+   "para": "cobre_dias: alvo !== null ?"
+  }
+ ]
+}
