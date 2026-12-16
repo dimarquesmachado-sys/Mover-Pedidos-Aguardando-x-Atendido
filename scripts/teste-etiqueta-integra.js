@@ -53,6 +53,25 @@ const raiz = path.join(__dirname, '..');
     assert.ok(p && p.equals(PDF), 'Codex A041: o A4 serviu o PDF cortado do cache');
     assert.ok(!fs.existsSync(path.join(d, 'etiqueta.pdf')) && fs.readdirSync(d).some((f) => f.startsWith('etiqueta.pdf.defeito-')), 'o cortado ficou no caminho'); }
 
+  /* Codex #1362: pedido do Madeira de lote de vários pedidos com o PDF do lote guardado (versão anterior) — o A4 (e /imprimir,
+     arquivo, e-mail, que passam pelo etiquetaPdf) não o serve, e ele sai do caminho */
+  { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'etq-')); fs.writeFileSync(path.join(d, 'etiqueta.pdf'), PDF);
+    fs.writeFileSync(path.join(d, 'pedido.json'), JSON.stringify({ marketplace: 'madeira', numero_loja: 'A' }));
+    const mm = { acharLotePorPedido: (c) => (c === 'A' ? { batch: 'AB' } : null), acharLotePorNf: () => null, pedidosDoLote: () => ['A', 'B'], zplPorBatch: async () => null, pdfPorBatch: async () => PDF };
+    const E2 = require('../lib/checkout/etiquetas').criar({ tag: 'T', base, mm });
+    servir = PDF;
+    assert.strictEqual(await E2.etiquetaPdf(1, d), null, 'Codex #1362: o PDF do lote inteiro saiu como etiqueta do pedido');
+    assert.ok(!fs.existsSync(path.join(d, 'etiqueta.pdf')), 'o PDF do lote inteiro ficou no caminho');
+    /* o mesmo pedido num lote de um pedido só: sai normal */
+    fs.writeFileSync(path.join(d, 'etiqueta.pdf'), PDF); mm.pedidosDoLote = () => ['A'];
+    assert.ok((await E2.etiquetaPdf(1, d)).equals(PDF), 'lote de um pedido só: o PDF guardado sai');
+    const rc = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-comuns.js'), 'utf8');
+    for (const porta of ["p.startsWith(PREFIXO + '/etiqueta-pdf/')", "p.startsWith(PREFIXO + '/imprimir/')"]) {
+      const i = rc.indexOf(porta), j = rc.indexOf("fs.readFileSync(path.join(dir, 'etiqueta.pdf'))", i), g = rc.indexOf('_guardaMadeira(dir);', i);
+      assert.ok(i > 0 && g > i && g < j, 'Codex #1362: a porta ' + porta + ' lê o etiqueta.pdf guardado sem a guarda do Madeira');
+    }
+    assert.ok(/if \(!_peloLote\) out \+= bannerVolumeZpl\(/.test(rc), 'Codex #1362: a Zebra do lote inteiro põe o adesivo de volume deste pedido nas etiquetas dos outros'); }
+
   /* o ciclo das três (peça única) valida o que está no disco antes de dizer "tem etiqueta", e grava atômico */
   const ciclo = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'ciclo-empresa.js'), 'utf8');
   assert.ok(/if \(_t\.indexOf\('\^XA'\) >= 0 && !_valida\.zplCompleto\(_t\)\.ok\) _valida\.separarDefeito\(_etqPath\);/.test(ciclo), 'o ciclo aceita o ZPL cortado do disco');

@@ -139,6 +139,17 @@ function mapa(o) {
     const rC = await etiquetaMadeiraNoCiclo({ dir: dC, ped: { numeroLoja: 'C' }, nf: null, mmEtq: mapa({ lote: 'Q', pedidos: ['C'], nPedidos: 1, zpl: ZPL_AB }) });
     assert.ok(rC.ok && rC.volumes === 2, 'dois volumes do mesmo pedido continuam dois volumes'); }
 
+  /* Codex #1362: a guarda das portas de impressão */
+  { const { barrarMadeira } = require('../lib/checkout/etiqueta-madeira');
+    const d = novoDir(); fs.writeFileSync(path.join(d, ARQ_PDF), PDF2); fs.writeFileSync(path.join(d, ARQ_ZPL), ZPL2);
+    const mmV = mapa({ lote: 'AB', pedidos: ['A'], nPedidos: 2 });
+    assert.strictEqual(barrarMadeira({ dir: d, snap: { marketplace: 'ml', numero_loja: 'A' }, mmEtq: mmV }), null, 'outro canal: a guarda não mexe');
+    assert.ok(/tem 2 pedidos/.test(barrarMadeira({ dir: d, snap: { marketplace: 'madeira', numero_loja: 'A' }, mmEtq: mmV }) || ''), 'Codex #1362: a guarda não barrou o lote de vários pedidos');
+    assert.ok(!fs.existsSync(path.join(d, ARQ_PDF)) && !fs.existsSync(path.join(d, ARQ_ZPL)), 'a guarda tira os dois arquivos do caminho');
+    fs.writeFileSync(path.join(d, ARQ_PDF), PDF2);
+    assert.strictEqual(barrarMadeira({ dir: d, snap: { marketplace: 'madeira', numero_loja: 'A' }, mmEtq: mapa({ lote: 'A1', pedidos: ['A'], nPedidos: 1 }) }), null, 'lote de um pedido: liberado');
+    assert.ok(fs.existsSync(path.join(d, ARQ_PDF)), 'liberado: o arquivo fica'); }
+
   /* A037: a NF 88 nunca usa a etiqueta da NF 51 — o lote achado pelo pedido é de OUTRA NF, ou pedido e NF apontam lotes diferentes */
   { const d = novoDir();
     const r1 = await etiquetaMadeiraNoCiclo({ dir: d, ped: { numeroLoja: '88' }, nf: { numero: '88' }, mmEtq: mapa({ lote: 'L51', pedidos: ['88'], nfDoLote: '51', zpl: ZPL2 }) });

@@ -55,8 +55,13 @@ const raiz = path.join(__dirname, '..');
     assert.strictEqual(good.acharLotePorNf('777'), null, 'Codex A037: NF em dois lotes não escolhe o primeiro');
     assert.deepStrictEqual(good.pedidosDoLote('M').sort(), ['MA', 'MB'], 'Codex A036: os pedidos do lote');
     assert.deepStrictEqual(good.pedidosDoLote('L88'), ['P']); }
+  /* Codex #1362: o pedido que vai pra OUTRO lote não apaga que o lote antigo era de vários (a folha dele é do lote inteiro) */
+  { await chama(good, 'POST', '/good-mm-etiquetas/sync', { lotes: [{ batch: 'AB', status: 2, orders: [{ order_id: 'A' }, { order_id: 'B' }] }] }, 'kg');
+    await chama(good, 'POST', '/good-mm-etiquetas/sync', { lotes: [{ batch: 'NOVO', status: 2, order_id: 'B' }] }, 'kg');
+    assert.strictEqual(good.acharLotePorPedido('B').batch, 'NOVO', 'o B agora é do lote novo');
+    assert.deepStrictEqual(good.pedidosDoLote('AB').sort(), ['A', 'B'], 'Codex #1362: o lote AB continua sendo de dois pedidos'); }
   const h = await chama(good, 'GET', '/good-mm-etiquetas/health');
-  assert.ok(h.j && h.j.modulo === 'good-mm-etiquetas' && h.j.pedidos_no_mapa === 7 && h.j.arquivo === process.env.GOOD_MM_DATA, 'health da GOOD: ' + JSON.stringify(h.j));
+  assert.ok(h.j && h.j.modulo === 'good-mm-etiquetas' && h.j.pedidos_no_mapa === 9 && h.j.arquivo === process.env.GOOD_MM_DATA, 'health da GOOD: ' + JSON.stringify(h.j));
   // a AMB não carrega o módulo de outra empresa
   const amb = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   assert.ok(!/require\('\.\.\/girassol-mm-etiquetas'\)/.test(amb) && !/require\('\.\.\/good-mm-etiquetas'\)/.test(amb), 'a AMB ainda carrega o módulo do Madeira de outra empresa');

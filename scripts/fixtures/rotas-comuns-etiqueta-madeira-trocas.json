@@ -1,5 +1,5 @@
 {
- "_nota": "16/12/2026 (auditoria do Codex A036, A037, A041): trocas de propósito na impressão Zebra do Madeira, revisadas linha a linha, iguais nas três empresas. [novo (peça), velho (o que a empresa tinha)]. O lote é achado por índices separados (pedido × NF — a NF não cai no índice de pedido); lote de vários pedidos só sai pelo lote inteiro (?lote=1), sem a DANFE deste pedido; e só vale ZPL inteiro (o cortado sai do caminho e baixa de novo, gravado atômico). A peça: lib/checkout/etiqueta-madeira (loteDoPedido, pedidosNoLote) e lib/checkout/etiqueta-valida.",
+ "_nota": "16/12/2026 (auditoria do Codex A036, A037, A041): trocas de propósito na impressão Zebra do Madeira, revisadas linha a linha, iguais nas três empresas. [novo (peça), velho (o que a empresa tinha)]. O lote é achado por índices separados (pedido × NF — a NF não cai no índice de pedido); lote de vários pedidos só sai pelo lote inteiro (?lote=1), sem a DANFE deste pedido; e só vale ZPL inteiro (o cortado sai do caminho e baixa de novo, gravado atômico). A peça: lib/checkout/etiqueta-madeira (loteDoPedido, pedidosNoLote) e lib/checkout/etiqueta-valida. Codex #1362: as portas /etiqueta-pdf/ e /imprimir/ passam pela guarda do Madeira antes de ler o etiqueta.pdf guardado; a Zebra do lote inteiro sai sem o adesivo de volume do pedido.",
  "GET /etiqueta-madeira-zpl/": {
   "amb": [
    [
@@ -61,6 +61,14 @@
     ],
     [
      "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
+    ]
+   ],
+   [
+    [
+     "if (!_peloLote) out += bannerVolumeZpl(i + 1, N, numero, cliente);"
+    ],
+    [
+     "out += bannerVolumeZpl(i + 1, N, numero, cliente);"
     ]
    ]
   ],
@@ -125,6 +133,14 @@
     [
      "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
     ]
+   ],
+   [
+    [
+     "if (!_peloLote) out += bannerVolumeZpl(i + 1, N, numero, cliente);"
+    ],
+    [
+     "out += bannerVolumeZpl(i + 1, N, numero, cliente);"
+    ]
    ]
   ],
   "girassol": [
@@ -188,6 +204,66 @@
     [
      "if (!/[?&]nodanfe=1/.test(urlObj.search || '')) {"
     ]
+   ],
+   [
+    [
+     "if (!_peloLote) out += bannerVolumeZpl(i + 1, N, numero, cliente);"
+    ],
+    [
+     "out += bannerVolumeZpl(i + 1, N, numero, cliente);"
+    ]
+   ]
+  ]
+ },
+ "GET /etiqueta-pdf/": {
+  "amb": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
+   ]
+  ],
+  "good": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
+   ]
+  ],
+  "girassol": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
+   ]
+  ]
+ },
+ "GET /imprimir/": {
+  "amb": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
+   ]
+  ],
+  "good": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
+   ]
+  ],
+  "girassol": [
+   [
+    [
+     "_guardaMadeira(dir);"
+    ],
+    []
    ]
   ]
  }

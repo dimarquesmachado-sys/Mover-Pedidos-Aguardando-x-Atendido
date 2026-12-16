@@ -121,6 +121,36 @@
       "arquivo": "lib/checkout/rotas-comuns.js",
       "de": "if (_nLote > 1 && !_peloLote) { json(res, 409,",
       "para": "if (false) { json(res, 409,"
+    },
+    {
+      "nome": "membros do lote só pelo byOrder",
+      "arquivo": "lib/checkout/mm-etiquetas.js",
+      "de": "return Array.from(new Set(((m.byBatch && m.byBatch[String(batch)]) || []).concat(atuais)));",
+      "para": "return atuais;"
+    },
+    {
+      "nome": "etiquetaPdf sem a guarda",
+      "arquivo": "lib/checkout/etiquetas.js",
+      "de": "&& require('./etiqueta-madeira').barrarMadeira({ dir, snap: _s0, mmEtq: mmEtiquetas })) return null;",
+      "para": "&& false) return null;"
+    },
+    {
+      "nome": "a guarda não barra lote de vários",
+      "arquivo": "lib/checkout/etiqueta-madeira.js",
+      "de": "if (!motivo && ach.reg) { const n = pedidosNoLote(mmEtq, ach.reg); if (n > 1) motivo",
+      "para": "if (false) { const n = pedidosNoLote(mmEtq, ach.reg); if (n > 1) motivo"
+    },
+    {
+      "nome": "/etiqueta-pdf/ sem a guarda",
+      "arquivo": "lib/checkout/rotas-comuns.js",
+      "de": "      let pdf = null;\n      _guardaMadeira(dir);\n",
+      "para": "      let pdf = null;\n"
+    },
+    {
+      "nome": "lote inteiro com o adesivo do pedido",
+      "arquivo": "lib/checkout/rotas-comuns.js",
+      "de": "if (!_peloLote) out += bannerVolumeZpl(",
+      "para": "out += bannerVolumeZpl("
     }
   ]
 }
