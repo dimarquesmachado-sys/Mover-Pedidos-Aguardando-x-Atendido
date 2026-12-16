@@ -1,0 +1,141 @@
+{
+ "origem": "16/12 — 🟢 o esforço de cada posição (passo 6e do norte do estoque inteligente): o dono, 15/12, \"não guardar no alto o que sai muito, não mexer a empilhadeira à toa … o estoquista andar o mínimo\"",
+ "_nota": "lib/galpao-esforco (a zona pela altura real, o andar e o fundo da rua, a área de defeito, a ordem de menos esforço, o galpão de verdade)",
+ "testes": [
+  "scripts/teste-galpao-esforco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 o ouro começando no chão",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "zona: alt < OURO_DE ? 'mao' : alt <= OURO_ATE",
+   "para": "zona: alt < 0 ? 'mao' : alt <= OURO_ATE"
+  },
+  {
+   "nome": "e2 o ouro sem o 160",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "alt <= OURO_ATE ? 'ouro'",
+   "para": "alt < OURO_ATE ? 'ouro'"
+  },
+  {
+   "nome": "e3 sem a escada",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "alt <= MAO_ATE ? 'mao' : 'escada'",
+   "para": "'mao'"
+  },
+  {
+   "nome": "e4 a estante sem medida chutada",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (alt === null || conferir) return { zona: null,",
+   "para": "  if (alt === null) return { zona: 'ouro',"
+  },
+  {
+   "nome": "e5 a medida pra conferir valendo na estante",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (alt === null || conferir) return { zona: null, altura: null,",
+   "para": "  if (alt === null) return { zona: null, altura: null,"
+  },
+  {
+   "nome": "e6 o chão do fundo como ouro",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "return { zona: lugar && lugar.fundo ? 'mao' : 'ouro', altura: 0 };",
+   "para": "return { zona: 'ouro', altura: 0 };"
+  },
+  {
+   "nome": "e7 o aéreo baixo como ouro",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "    return { zona: 'empilhadeira', alcance: true, altura: alt };\n",
+   "para": "    return { zona: alt <= OURO_ATE ? 'ouro' : 'empilhadeira', alcance: true, altura: alt };\n"
+  },
+  {
+   "nome": "e8 acima do alcance guardando",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "if (alt > ALCANCE_CM) return",
+   "para": "if (alt > ALCANCE_CM + 1000) return"
+  },
+  {
+   "nome": "e9 o alcance no 530 de fora",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "if (alt > ALCANCE_CM) return",
+   "para": "if (alt >= ALCANCE_CM) return"
+  },
+  {
+   "nome": "e10 sem a longarina, alcance sabido",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "return { zona: 'empilhadeira', alcance: null, altura: conferir ? null : alt,",
+   "para": "return { zona: 'empilhadeira', alcance: true, altura: conferir ? null : alt,"
+  },
+  {
+   "nome": "e11 a medida pra conferir valendo no palete",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "    if (alt === null || conferir) return { zona: 'empilhadeira'",
+   "para": "    if (alt === null) return { zona: 'empilhadeira'"
+  },
+  {
+   "nome": "e12 o fundo sem o comprimento mínimo",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "const andar = i + 1, fundo = comp >= MIN_RUA && andar * 2 > comp;",
+   "para": "const andar = i + 1, fundo = andar * 2 > comp;"
+  },
+  {
+   "nome": "e13 o fundo pelo lado e não pela rua",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "const comp = Math.max(r.impar.length, r.par.length);",
+   "para": "const comp = Math.min(r.impar.length, r.par.length);"
+  },
+  {
+   "nome": "e14 o fundo desde a metade",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "andar * 2 > comp;",
+   "para": "andar * 2 >= comp;"
+  },
+  {
+   "nome": "e15 a chapa com dois lugares",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "for (let a = 1; a <= aptosNoNivel(p, n); a++)",
+   "para": "for (let a = 1; a <= p.aptos; a++)"
+  },
+  {
+   "nome": "e16 o defeito com custo",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "          if (def) { posicoes[pos.codigo]",
+   "para": "          if (false) { posicoes[pos.codigo]"
+  },
+  {
+   "nome": "e17 o defeito que estoura derruba",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "try { def = !!ehDefeito(pos.codigo); } catch (e) { def = false; }",
+   "para": "def = !!ehDefeito(pos.codigo);"
+  },
+  {
+   "nome": "e18 o alcance não sabido sem contar",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "          if (z.alcance === null) alcanceNaoSabido++;\n",
+   "para": ""
+  },
+  {
+   "nome": "e19 a ordem sem a zona",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "return z(a) - z(b) || (n(a)",
+   "para": "return (n(a)"
+  },
+  {
+   "nome": "e20 a ordem sem o andar",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "|| (n(a) === n(b) ? 0 : n(a) < n(b) ? -1 : 1) ||",
+   "para": "||"
+  },
+  {
+   "nome": "e21 o aviso das medidas calado",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "t.aviso ? { aviso: t.aviso } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "e22 a medida da tela fora",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "mapa({ ruas: P.ruas(), medidas: t.medidas,",
+   "para": "mapa({ ruas: P.ruas(), medidas: {},"
+  }
+ ]
+}

@@ -108,7 +108,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ⬜ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
-| 6e | O custo de cada posição (o mapa do esforço) | ⬜ |
+| 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | ⬜ |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
@@ -294,6 +294,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Aceite (Codex).** O nível aéreo do porta-palete nunca é 🟢 nem 🟡; a estante sem medida de altura fica "zona não sabida" (não
   chuta pelo número da bandeja); a área de defeito não tem custo (não é lugar de guardar estoque bom); o nível fora do alcance
   da empilhadeira (D16) nunca é sugerido pra palete, e o sem a altura da longarina medida fica "alcance não sabido".
+- **Feito (6e1, 16/12) — a zona e o andar** (`lib/galpao-esforco`). Cada posição da planta (com o que o painel mudou: a chapa tem um
+  lugar só) ganha a zona pela altura das medidas da equipe (`lib/galpao-medidas`): a estante pelo topo da bandeja (D2), o chão do
+  porta-palete pela frente ou fundo da rua, o aéreo sempre 🔴 e ⛔ acima de 530 cm de longarina (D16). Sem a altura medida, a estante
+  fica sem zona e o aéreo fica 🔴 com o alcance não sabido; o nível com a medida pra conferir também fica sem número. O andar é o
+  prédio contado da entrada (D1 até a bancada ser marcada) e o fundo é a mesma regra do relatório 🔥 O que mais sai (da metade pra
+  trás; rua de menos de 4 prédios não tem fundo). A área de defeito não tem zona nem andar. **Sem inventar peso** entre andar e
+  subir: até a bancada ser marcada e as ruas medidas (6e2, os metros), `comparar` põe as posições em ordem — a melhor zona primeiro
+  e, nela, a mais perto da entrada. É o que o 6f e o 6g usam pra escolher.
 
 ### 6f — Picking × pulmão: a casa de cada produto e o mínimo/máximo
 
