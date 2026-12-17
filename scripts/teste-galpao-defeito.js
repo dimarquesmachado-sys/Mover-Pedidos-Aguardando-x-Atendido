@@ -159,7 +159,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
     /* e o prédio comum continua verde (contado) e amarelo (aberto/mouse) */
     assert.ok(css.includes('  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}') &&   /* (11/12: o verde é o copo d'água) */ css.includes('  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}\n')
       && css.includes('  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;\n'), 'o prédio comum não mudou'); }
-  assert.ok(lh.includes("if (atual.defeito) h += '<div class=\"aviso-defeito\">🛠️ <b>ÁREA DE DEFEITO</b>") && lh.includes('defeito: j.defeito === true }; escolhido = null;'), 'a posição avisa');
+  assert.ok(lh.includes("if (atual.defeito) h += '<div class=\"aviso-defeito\">🛠️ <b>ÁREA DE DEFEITO</b>") && lh.includes('defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;'), 'a posição avisa');
   assert.ok(lh.includes("(l.defeito ? '<span class=\"tag-defeito\""), 'o lugar do produto avisa');
   const ap = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/galpao-aprovar.html'), 'utf8');
   assert.ok(ap.includes('<div class="carta" id="cartaDefeito" hidden>') && ap.includes("$('cartaDefeito').hidden = !def.length && !dados.erro_defeito;"), 'a Aprovação mostra a lista à parte');

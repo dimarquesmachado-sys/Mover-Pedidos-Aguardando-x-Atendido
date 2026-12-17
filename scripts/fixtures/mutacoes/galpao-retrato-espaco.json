@@ -14,13 +14,13 @@
   {
    "nome": "r2 a posição com um item sem conta entra pela metade",
    "arquivo": "lib/galpao-palete.js",
-   "de": "      if (!c) motivo = 'sem_medida';\n",
-   "para": "      if (!c) return l;\n"
+   "de": "    if (!c) motivo = 'sem_medida';\n",
+   "para": "    if (!c) return l;\n"
   },
   {
    "nome": "r3 a posição sem saber quantas entra",
    "arquivo": "lib/galpao-palete.js",
-   "de": "      else if (tem == null) motivo = 'sem_quantas';\n",
+   "de": "    else if (tem == null) motivo = 'sem_quantas';\n",
    "para": ""
   },
   {
@@ -38,8 +38,8 @@
   {
    "nome": "r6 a ocupação só do 1º item",
    "arquivo": "lib/galpao-palete.js",
-   "de": "      else soma += tem / cabem;",
-   "para": "      else soma = tem / cabem;"
+   "de": "    else soma += tem / cabem;",
+   "para": "    else soma = tem / cabem;"
   },
   {
    "nome": "r7 o cabem sem a conta",
@@ -50,14 +50,14 @@
   {
    "nome": "r9 o não fecha some",
    "arquivo": "lib/galpao-palete.js",
-   "de": "      if (cabem != null && tem != null && tem > cabem) naoFecham.push(",
-   "para": "      if (false) naoFecham.push("
+   "de": "linhas.forEach((l, i) => { if (l.cabem != null && l.tem != null && l.tem > l.cabem) naoFecham.push(",
+   "para": "linhas.forEach((l, i) => { if (false) naoFecham.push("
   },
   {
    "nome": "r10 o não fecha com igual",
    "arquivo": "lib/galpao-palete.js",
-   "de": "tem != null && tem > cabem) naoFecham",
-   "para": "tem != null && tem >= cabem) naoFecham"
+   "de": "l.tem != null && l.tem > l.cabem) naoFecham",
+   "para": "l.tem != null && l.tem >= l.cabem) naoFecham"
   },
   {
    "nome": "r11 as mal usadas sem ordem",
@@ -226,6 +226,12 @@
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "  #relEspaco{grid-template-columns:minmax(0,1fr)}",
    "para": "  #relEspaco{}"
+  },
+  {
+   "nome": "o7 a posição vazia com conta zero",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "let soma = 0, motivo = its.length ? null : 'vazia';",
+   "para": "let soma = 0, motivo = null;"
   }
  ]
 }

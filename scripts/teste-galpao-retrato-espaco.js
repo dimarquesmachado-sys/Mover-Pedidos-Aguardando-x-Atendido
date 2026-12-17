@@ -72,6 +72,15 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
   assert.strictEqual(PL.cabemDe(null), null);
   assert.strictEqual(PL.cabemDe({ caixas: null, motivo: 'chapa' }), null);
   assert.strictEqual(PL.cabemDe({ caixas: 0 }), 0);
+  /* (16/12) a ocupação de UMA posição (a do 📍 Mapeamento, com tudo o que está nela) */
+  assert.deepStrictEqual((({ ocupacao, motivo }) => [ocupacao, motivo])(PL.ocupacaoDaPosicao([{ sku: 'X', capacidade: cap(20, 2) }, { sku: 'Y', capacidade: cap(40, 3, { fonte: 'unidade' }) }])), [0.175, null]);
+  assert.deepStrictEqual(PL.ocupacaoDaPosicao([]), { ocupacao: null, motivo: 'vazia', linhas: [] });
+  assert.deepStrictEqual(PL.ocupacaoDaPosicao(null).motivo, 'vazia');
+  for (const [its, motivo] of [[[{ sku: 'X', capacidade: cap(20, 2) }, { sku: 'W' }], 'sem_medida'], [[{ sku: 'K', capacidade: { caixas: null, motivo: 'chapa' } }], 'chapa'],
+    [[{ sku: 'K', capacidade: { caixas: null } }], 'sem_medida'], [[{ sku: 'K', capacidade: cap(20, null) }], 'sem_quantas'], [[{ sku: 'N', capacidade: cap(0, 2) }], 'nao_cabe']]) {
+    assert.deepStrictEqual([PL.ocupacaoDaPosicao(its).ocupacao, PL.ocupacaoDaPosicao(its).motivo], [null, motivo], motivo);
+  }
+  assert.strictEqual(PL.ocupacaoDaPosicao([{ sku: 'M', capacidade: cap(20, 25) }]).ocupacao, 1.25, 'passa da conta: o número diz (a tela avisa)');
   /* (D4, 16/12) a conta já vem do jeito que cabe mais: "cabem" é ela, e o outro jeito não muda nada */
   assert.strictEqual(PL.cabemDe({ caixas: 9, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 7 } }), 9);
   assert.strictEqual(PL.cabemDe({ caixas: 0, limitado_por: 'altura' }), 0, 'não cabe de jeito nenhum: 0');

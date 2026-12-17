@@ -81,12 +81,12 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
   const cache = path.join(tmp, 'girassol'), est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
   assert.ok(est.definir({ endereco: POS, sku: 'DISCO', qtd: 24, master: true, por_caixa: 3, medida: CX, quem: 'lucas', agora: AG }).ok);
   assert.ok(est.definir({ endereco: POS, sku: 'LIXA', qtd: 5, master: false, quem: 'lucas', agora: AG }).ok);
-  let defeito = false, medidasQuebram = false;
+  let defeito = false, medidasQuebram = false, vizinha = null;
   const ctx = { prefixo: '/girassol-backup-offline', marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: cache,
     readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } },
     MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'), readBody: async (req) => req.corpo,
     validarSessao: (c) => (c === 'ok' ? { nome: 'lucas' } : null), json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0,
-    blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: () => defeito };
+    blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: () => defeito, vizinha: () => vizinha };
   const h = R.criar(ctx);
   const ver = async (cod) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie: 'ok' } }, res, new URL('http://x/girassol-backup-offline/localizacao-ver?codigo=' + cod), 'GET'); return res; };
   const todasOrig = GM.todas;
@@ -102,6 +102,17 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     '(16/12) a peça solta conta pela embalagem dela (a medida do Bling): ' + JSON.stringify(it('LIXA').capacidade));
   assert.strictEqual(it('DISCO').capacidade.fonte, 'posicao', 'a caixa master usa a dela, nunca a da peça do Bling');
   assert.ok(!('caixas' in it('DISCO')) && !('caixas' in it('LIXA')), 'as caixas de cada uma (só pra conta) não vão pra tela');
+  /* (16/12) QUANTO A POSIÇÃO ESTÁ CHEIA, com todos os itens dela: 8 de 30 + 5 de 40 = 0,267 + 0,125 */
+  assert.deepStrictEqual(r.o.ocupacao, { ocupacao: 0.392, motivo: null });
+  /* com a outra empresa do galpão: o que ela tem na posição entra na conta; sem a resposta dela, não se diz */
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (q, rota) => (rota === '/localizacao-ver'
+    ? { st: 200, corpo: { ok: true, endereco: r.o.endereco, codigo: POS, itens: [{ sku: 'V', qtd: 2, capacidade: { caixas: 10, tem: 2, fonte: 'posicao' } }], ocupacao: { ocupacao: 0.2, motivo: null } } }
+    : { st: 200, corpo: { ok: true } }) } };
+  { const rv = await ver(POS);
+    assert.deepStrictEqual([rv.o.itens.length, rv.o.ocupacao], [3, { ocupacao: 0.592, motivo: null }], 'as duas empresas: + 2 de 10'); }
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
+  assert.deepStrictEqual((await ver(POS)).o.ocupacao, { ocupacao: null, motivo: 'sem_vizinha' }, 'sem a outra empresa: pode ter o dela na posição');
+  vizinha = null;
   /* a caixa conhecida do produto (sem a 📏 desta posição): a conta com ela, `fonte: 'produto'` */
   assert.ok(est.definir({ endereco: 'A-02-' + String(TOPO).padStart(2, '0') + '-02', sku: 'TAMPA', qtd: 4, master: true, por_caixa: 2, medida: CX, quem: 'lucas', agora: AG }).ok);
   { const d = JSON.parse(fs.readFileSync(path.join(cache, 'galpao-estoque.json'), 'utf8'));
@@ -110,6 +121,7 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     fs.writeFileSync(path.join(cache, 'galpao-estoque.json'), JSON.stringify(d)); }
   r = await ver(POS);
   assert.deepStrictEqual([it('TAMPA').capacidade.fonte, it('TAMPA').capacidade.tem], ['produto', null], JSON.stringify(it('TAMPA')));
+  assert.deepStrictEqual(r.o.ocupacao, { ocupacao: null, motivo: 'sem_quantas' }, 'um item sem saber quantas caixas: a posição sem conta');
   /* a tabela que estoura: a posição abre do mesmo jeito, a peça sem conta */
   { const CATm = require('../lib/galpao-catalogo'), orig = CATm.medidaDaPeca;
     CATm.medidaDaPeca = () => { throw new Error('tabela'); };
@@ -121,7 +133,7 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
   assert.ok(!('capacidade' in it('ROLO')), 'sem a medida da peça: nada');
   /* a área de defeito: não é lugar de guardar — sem a conta */
   defeito = true; r = await ver(POS); defeito = false;
-  assert.ok(r.o.itens.every((x) => !('capacidade' in x)), 'defeito: nada');
+  assert.ok(r.o.itens.every((x) => !('capacidade' in x)) && !('ocupacao' in r.o), 'defeito: nada');
   /* as medidas que não leem: a posição abre do mesmo jeito, sem a conta (nunca um número inventado) */
   medidasQuebram = true; r = await ver(POS); medidasQuebram = false;
   assert.deepStrictEqual([r.st, r.o.itens.length, r.o.itens.some((x) => 'capacidade' in x)], [200, 4, false]);
@@ -150,8 +162,22 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     const ini = html.indexOf('const CAP_PORQUE'), fim = html.indexOf('const deCaixa = ');
     assert.ok(ini > 0 && fim > ini, 'o capTag está na tela');
     const cx = { MedidaCaixa: require('../lib/checkout/painel/caixa-medida-galpao.js'), esc: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') };
-    vm.createContext(cx); vm.runInContext(html.slice(ini, fim) + ';this.capTag = capTag;', cx);
-    const T = (c) => cx.capTag(c);
+    vm.createContext(cx); vm.runInContext(html.slice(ini, fim) + ';this.capTag = capTag; this.ocupacaoTag = ocupacaoTag;', cx);
+    const T = (c, varios) => cx.capTag(c, varios);
+    /* (16/12) com mais de um produto na posição, o "cabem" de cada um some (só o "não cabe aqui" fica); o quanto a posição está
+       cheia vai no alto (o dono: "essa informação boiando la qdo tem mais várias outras caixas na posicao, nao vale de nada") */
+    assert.strictEqual(T({ caixas: 4250, camadas: 50, por_camada: 85, limitado_por: null, caixa: CX, fonte: 'unidade', tem: 88 }, true), '');
+    assert.strictEqual(T({ caixas: 40, camadas: 3, por_camada: 10, limitado_por: null, caixa: CX, fonte: 'posicao', tem: 27, calculada: 30, ja_coube: { caixas: 40 } }, true), '', 'nem o já coube');
+    assert.strictEqual(T({ caixas: 0, limitado_por: 'altura', caixa: CX, fonte: 'posicao', tem: 1 }, true),
+      '<span class="tag-cap nao" title="a caixa 40 × 30 × 30 cm não cabe nesta posição: a caixa é mais alta que o lugar">🧱 não cabe aqui</span>', 'o que não cabe continua dito');
+    const O = (o) => cx.ocupacaoTag(o);
+    assert.strictEqual(O({ ocupacao: 0.132, motivo: null }), '<span class="tag-cap" title="pela conta das medidas: a soma de quanto cada produto ocupa do que caberia dele sozinho">🧱 13% cheia</span>');
+    assert.strictEqual(O({ ocupacao: 1, motivo: null }).includes('🧱 100% cheia'), true);
+    assert.strictEqual(O({ ocupacao: 1.2, motivo: null }), '<span class="tag-cap nao" title="pela conta das medidas, o que está aqui passa do que cabe: confira a medida da posição, a das caixas ou a contagem">🧱 120% cheia</span>');
+    for (const nada of [null, undefined, { ocupacao: null, motivo: 'sem_medida' }, { ocupacao: null, motivo: 'sem_vizinha' }, { ocupacao: -1 }, { ocupacao: '0.5' }]) assert.strictEqual(O(nada), '', JSON.stringify(nada));
+    assert.ok(html.includes("(it.length > 1 ? ocupacaoTag(atual.ocupacao) : '')") && html.includes('capTag(x.capacidade, it.length > 1)'), 'a tela usa os dois: a ocupação no alto e o selo de cada item só sozinho');
+    assert.strictEqual((html.match(/atual = \{ endereco/g) || []).length, 3, 'os lugares que montam a posição aberta (se mudar, conferir a ocupação nele)');
+    assert.strictEqual((html.match(/ocupacao: j\.ocupacao \|\| null \}; escolhido = null;/g) || []).length, 3, 'a ocupação guardada ao abrir, ao recarregar depois de gravar e ao atualizar sozinha');
     assert.strictEqual(T({ caixas: 30, camadas: 3, por_camada: 10, limitado_por: null, caixa: CX, fonte: 'posicao', tem: 8 }),
       '<span class="tag-cap" title="3 camadas de 10, em pé · a caixa 40 × 30 × 30 cm">🧱 cabem 30 caixas · tem 8</span>');
     assert.strictEqual(T({ caixas: 1, camadas: 1, por_camada: 1, limitado_por: null, caixa: CX, fonte: 'produto', tem: null }),
@@ -178,7 +204,7 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
       '<span class="tag-cap" title="a equipe já guardou 40 num lugar de mesma medida; a conta das medidas dá 30 · a caixa 40 × 30 × 30 cm · limitado pelo peso">🧱 cabem 35 caixas</span>', 'cortado pelo peso');
     assert.strictEqual(T({ caixas: 33, por_camada: 10, limitado_por: 'empilhamento', fonte: 'posicao', tem: 1, calculada: 30, ja_coube: { caixas: 40, endereco: 'A-02-06-02', contado_em: 'lixo' } }),
       '<span class="tag-cap" title="a equipe já guardou 40 num lugar de mesma medida (A-02-06-02); a conta das medidas dá 30 · limitado pelo empilhamento">🧱 cabem 33 caixas · tem 1</span>', 'a data que não lê: sem a data');
-    assert.ok(html.includes("capTag(x.capacidade) + '</div>'"), 'o selo vai na linha do "contado dia", depois da 📏');
+    assert.ok(html.includes("capTag(x.capacidade, it.length > 1) + '</div>'"), 'o selo vai na linha do "contado dia", depois da 📏');
     assert.ok(html.includes('@media (max-width:360px){.tag-cap{white-space:normal}}'), 'no celular estreito (320 px) o selo quebra dentro dele, sem vazar a tela (visto no print)');
   }
 
