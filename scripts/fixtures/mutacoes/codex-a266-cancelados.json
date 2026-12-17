@@ -1,0 +1,39 @@
+{
+  "origem": "Codex A266 (17/12/2026) — a varredura de cancelados usa o que veio da Shopee, refaz só os trechos incompletos e diz o que não cobriu",
+  "testes": [
+    "scripts/teste-cancelados-shopee.js",
+    "scripts/teste-cancelados-empresa.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a marca de incompleta não passa",
+      "arquivo": "lib/checkout/cancelados-empresa.js",
+      "de": "if (Array.isArray(j.truncado) && j.truncado.length) lista.incompleto = j.truncado;",
+      "para": ""
+    },
+    {
+      "nome": "o trecho não manda ini/fim",
+      "arquivo": "lib/checkout/cancelados-empresa.js",
+      "de": "'&ini=' + encodeURIComponent(trecho.ini) + '&fim=' + encodeURIComponent(trecho.fim) : '';",
+      "para": "'' : '';"
+    },
+    {
+      "nome": "o trecho que continua sem cobertura é esquecido",
+      "arquivo": "lib/imposto-cancelados.js",
+      "de": "              if (r2.incompleto && r2.incompleto.length) aindaFaltam.push(...r2.incompleto);",
+      "para": ""
+    },
+    {
+      "nome": "o que veio no trecho refeito não vale",
+      "arquivo": "lib/imposto-cancelados.js",
+      "de": "              for (const sn of r2) uniao.add(String(sn));",
+      "para": ""
+    },
+    {
+      "nome": "a mensagem volta a dizer só concluído",
+      "arquivo": "lib/imposto-cancelados.js",
+      "de": "_varre.cobertura_shopee === 'incompleta' ? 'concluído — Shopee INCOMPLETA (ver trechos_sem_cobertura)' : 'concluído'",
+      "para": "'concluído'"
+    }
+  ]
+}

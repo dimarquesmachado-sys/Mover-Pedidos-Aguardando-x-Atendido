@@ -139,5 +139,40 @@ const respDeletePedido = (n) => ({ ok: true, headers: { get: (h) => h === 'conte
   }
   console.log('OK 5/5: tombstone grava mesmo quando o pedido está fora da janela do índice local');
 
+  // ── 17/12/2026 (Codex A266): lista da Shopee INCOMPLETA — usa o que veio, refaz SÓ os trechos, e diz o que não cobriu ──
+  {
+    global.fetch = async (url) => {
+      if (String(url).includes('numero_loja=in.')) return respDeletePedido(1);
+      throw new Error('chamada inesperada: ' + url);
+    };
+    const chamadas = [], marcados = [];
+    const mkLista = (sns, inc) => { const l = sns.slice(); if (inc) l.incompleto = inc; return l; };
+    const T1 = { de: '2026-12-01', ate: '2026-12-15', ini: 100, fim: 200, motivo: 'tem mais sem cursor' };
+    const T2 = { de: '2026-12-16', ate: '2026-12-17', ini: 300, fim: 400, motivo: 'falhou: HTTP 503' };
+    const ctx = mkCtx({
+      canceladosNoMarketplace: async (dias, trecho) => {
+        chamadas.push(trecho ? trecho.ini + '-' + trecho.fim : 'janela');
+        if (!trecho) return mkLista(['SN7'], [T1, T2]);
+        if (trecho.ini === 100) return mkLista(['SN8']);                       /* o trecho 1 refeito: completo */
+        return mkLista([], [Object.assign({}, T2, { motivo: 'falhou de novo' })]);   /* o trecho 2 continua sem cobertura */
+      },
+      indicePorNumeroLoja: () => ({}), marcarCanceladoMkt: (nl) => marcados.push(nl), gravarIndice: () => {},
+    });
+    const r = await varrerCancelados(ctx, 45, 'teste-a266');
+    assert.deepStrictEqual(chamadas, ['janela', '100-200', '300-400'], 'A266: refaz SÓ os trechos que faltaram, um de cada vez: ' + JSON.stringify(chamadas));
+    assert.deepStrictEqual(marcados.slice().sort(), ['SN7', 'SN8'], 'A266: o que veio na janela E no trecho refeito vale: ' + JSON.stringify(marcados));
+    assert.strictEqual(r.cobertura_shopee, 'incompleta', 'A266: o trecho que continuou sem cobertura deixa a varredura INCOMPLETA');
+    assert.ok(Array.isArray(r.trechos_sem_cobertura) && r.trechos_sem_cobertura.length === 1 && r.trechos_sem_cobertura[0].de === '2026-12-16', 'A266: diz qual trecho: ' + JSON.stringify(r.trechos_sem_cobertura));
+    assert.ok(/INCOMPLETA/.test(r.msg) && /INCOMPLETA/.test(r.aviso_shopee || ''), 'A266: a mensagem não diz só "concluído": ' + r.msg);
+    // e completa (o refazer cobriu tudo): sem marca
+    const ctx2 = mkCtx({
+      canceladosNoMarketplace: async (dias, trecho) => (trecho ? mkLista(['SN9']) : mkLista([], [T1])),
+      indicePorNumeroLoja: () => ({}), marcarCanceladoMkt: () => {}, gravarIndice: () => {},
+    });
+    const r2 = await varrerCancelados(ctx2, 45, 'teste-a266b');
+    assert.ok(!r2.cobertura_shopee && r2.msg === 'concluído' && r2.trechos_refeitos === 1, 'A266: o refazer cobriu tudo — concluído sem marca: ' + JSON.stringify({ c: r2.cobertura_shopee, m: r2.msg }));
+  }
+  console.log('OK 6/6: lista da Shopee incompleta — usa o que veio, refaz só os trechos e diz o que não cobriu (Codex A266)');
+
   console.log('OK: varredura de cancelados — token do Bling vencido não bloqueia a Shopee, contagem soma quando os dois lados concordam, Shopee fora do ar não derruba a varredura, duplicata do Bling não perde linha, tombstone grava sempre');
 })().catch(e => { console.error('FALHOU (cancelados-shopee):', e.message); process.exit(1); });
