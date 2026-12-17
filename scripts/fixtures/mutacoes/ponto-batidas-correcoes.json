@@ -273,7 +273,17 @@
       "nome": "férias sem a cor no cartão",
       "arquivo": "public/ponto/admin.html",
       "de": "  if(d.abono_tipo==='ferias') cls+=' ferias';",
-      "para": ""
+      "para": "",
+      "nome": "atalho do mês anterior vira o atual",
+      "arquivo": "public/ponto/admin.html",
+      "de": "$('batIni').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc, 1));",
+      "para": "$('batIni').value=ymd(new Date(h.getFullYear(), h.getMonth(), 1));"
+    },
+    {
+      "nome": "atalho de mês não carrega",
+      "arquivo": "public/ponto/admin.html",
+      "de": "  $('batFim').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc+1, 0));\n  carregarBatidas();",
+      "para": "  $('batFim').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc+1, 0));"
     }
   ]
 }

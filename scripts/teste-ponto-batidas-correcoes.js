@@ -426,6 +426,21 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
       assert.ok(/'Ferias_dias','Ferias_horas_creditadas_no_trabalhado'\]\]/.test(adm) && /f\.ferias_dias\|\|0,hhmm\(f\.ferias_min\|\|0\)\]\);/.test(adm), 'o CSV da contabilidade traz as férias à parte');
       assert.ok(/<th>Férias<\/th>/.test(adm) && /o\.nFer\?`<span>Férias: <b>\$\{o\.nFer\} dia\(s\)<\/b>/.test(adm), 'o resumo do mês e o espelho impresso trazem as férias');
     }
+    /* 17/12/2026 (o dono): os atalhos "Mês atual" e "Mês anterior" das batidas — o mês inteiro, e já carrega */
+    {
+      const iP = adm.indexOf('function periodoMes('), fP = adm.indexOf('\nasync function carregarBatidas(', iP);
+      assert.ok(iP >= 0 && fP > iP, 'a função dos atalhos de mês existe');
+      const campos = { batIni: { value: '' }, batFim: { value: '' } };
+      let carregou = 0;
+      const per = new Function('$', 'carregarBatidas', adm.slice(iP, fP) + '\nreturn periodoMes;')((id) => campos[id], () => { carregou++; });
+      const caso = (desloc, hoje, ini, fim) => { per(desloc, hoje); assert.ok(campos.batIni.value === ini && campos.batFim.value === fim, 'atalho ' + desloc + ' em ' + hoje.toDateString() + ': ' + campos.batIni.value + ' a ' + campos.batFim.value); };
+      caso(0, new Date(2026, 11, 17), '2026-12-01', '2026-12-31');
+      caso(-1, new Date(2026, 11, 17), '2026-11-01', '2026-11-30');
+      caso(-1, new Date(2027, 0, 5), '2026-12-01', '2026-12-31');   // janeiro: o anterior é dezembro do ano passado
+      caso(-1, new Date(2028, 2, 31), '2028-02-01', '2028-02-29');  // 31/03 → fevereiro bissexto inteiro
+      assert.ok(carregou === 4, 'cada atalho já carrega as batidas (' + carregou + ')');
+      assert.ok(/onclick="periodoMes\(0\)">Mês atual</.test(adm) && /onclick="periodoMes\(-1\)">Mês anterior</.test(adm), 'os dois botões estão na tela das batidas');
+    }
   }
   /* Codex #1351: salvar um dia no tratamento relê o dia do servidor (pendente/completo e saldo vêm dele) — também o dia normal */
   {
