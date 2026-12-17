@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · 🔄 ✅ (6g3a) a conta e a rota do plano da nota · ⬜ (6g3b) o 📋 Plano da nota na tela |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -511,9 +511,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   posições que o plano já deu a outro produto da mesma nota: a tela pede produto por produto e a posição de um não vai pro outro). As soltas
   ficam longe da caixa fechada também no plano (a sugerida e as do plano). Acerto achado no caminho: a caixa do A/B sem casa vai embaixo, e o
   porquê dizia "🟢 no alto (reserva)" — agora "embaixo, onde a separação pega".
-- **Falta (6g3b) — o 📋 Plano da nota na tela.** Um botão pequeno na nota aberta (o quadro só abre quando a pessoa pede — o padrão das
-  telas): o plano produto por produto (🏠 quanto pra casa e quantas caixas abrir, 📦 as caixas em cada posição, 🧩 as soltas, o que falta sem
-  lugar certo) e o total da nota. Leitura, como a sugestão: não reserva nada.
+- **Feito (6g3b, 17/12) — o 📋 Plano da nota na tela.** Um botão pequeno na nota aberta, ao lado do "🚫 Não vem pro galpão" (o quadro só
+  abre quando a pessoa pede — o padrão das telas; só na nota com o que guardar). O plano é pedido produto por produto, com o que falta de
+  cada um, e a posição que o plano deu a um não vai pro seguinte: 🏠 quanto pra casa e quantas caixas abrir, 📦 as caixas em cada posição
+  ("A-01-02-01 12 cx · A-02-02-01 10 cx"), 🧩 as soltas, o que fica sem lugar certo e os avisos de cada produto; embaixo, o total ("🏠 1
+  casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas") e os avisos gerais, uma vez. O botão fecha (abrir de novo monta outro, com a
+  contagem de agora); o que falha no meio para o plano ali, dito (os avisos gerais do que já veio ficam). O mesmo produto em mais de uma
+  linha da nota é um plano só, com as linhas somadas (o Codex: senão cada linha mediria a casa vazia de novo). Passou de 300 posições já
+  planejadas (o limite da rota), o plano para, dito. Leitura, como a sugestão: nada é reservado.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

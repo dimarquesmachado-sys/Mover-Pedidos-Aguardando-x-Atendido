@@ -37,8 +37,8 @@
   {
    "nome": "t6 o aviso repetido aparece duas vezes",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);",
-   "para": "if (typeof x === 'string' && x) av.push(x);"
+   "de": "    if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);\n  }\n  if (!partes.length && !av.length)",
+   "para": "    if (typeof x === 'string' && x) av.push(x);\n  }\n  if (!partes.length && !av.length)"
   },
   {
    "nome": "t7 a medida que não leu fica calada",
@@ -91,8 +91,8 @@
   {
    "nome": "t15 as soltas somem",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (d.solta && inteiroPos(d.solta.pecas)) partes.push(",
-   "para": "if (false) partes.push("
+   "de": "if (d.solta && inteiroPos(d.solta.pecas)) partes.push('<div class=\"sg-parte\">🧩",
+   "para": "if (false) partes.push('<div class=\"sg-parte\">🧩"
   }
  ]
 }
