@@ -1,189 +1,219 @@
 {
- "origem": "15/12/2026 — a escala 5x2 do ponto (o documento do dono, vigência 16/12/2026)",
- "_nota": "ponto/ponto-escala-5x2 e a ligação no ponto/index.js",
- "testes": [
-  "scripts/teste-ponto-escala-5x2.js"
- ],
- "mutacoes": [
-  {
-   "nome": "p1 vale antes da vigência (recalcula o histórico)",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "if (!dataValida(data) || data < c.vigencia) return null;",
-   "para": "if (!dataValida(data)) return null;"
-  },
-  {
-   "nome": "p2 o rodízio começa no ciclo errado",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "(r.ciclo_inicial - 1 + semanas)",
-   "para": "(r.ciclo_inicial + semanas)"
-  },
-  {
-   "nome": "p3 folga vira hora prevista",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "esperado_min: NAO_TRABALHA.has(tipo) ? 0 : c.jornada_diaria_min",
-   "para": "esperado_min: c.jornada_diaria_min"
-  },
-  {
-   "nome": "p4 o abono entra no trabalhado",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "trabalhado: m.trab, saldo, saldo_efetivo",
-   "para": "trabalhado: m.trab + abono, saldo, saldo_efetivo"
-  },
-  {
-   "nome": "p5 a falta não aparece",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "    if (data >= hoje) return Object.assign(base,",
-   "para": "    if (true) return Object.assign(base,"
-  },
-  {
-   "nome": "p6 a exceção de todos vale mais que a do funcionário",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "const e = lista.find((x) => x && chaveNome(x.quem) === k) || lista.find((x) => x && x.quem === 'todos');",
-   "para": "const e = lista.find((x) => x && x.quem === 'todos') || lista.find((x) => x && chaveNome(x.quem) === k);"
-  },
-  {
-   "nome": "p7 trabalho na folga some",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "folga_trabalhada: ehFeriado ? 0 : m.trab",
-   "para": "folga_trabalhada: 0"
-  },
-  {
-   "nome": "p8 jornada em decimal aceita (8,24)",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "if (!(Number.isInteger(c[k]) && c[k] > 0 && c[k] < 10000))",
-   "para": "if (!(Number(c[k]) > 0 && c[k] < 10000))"
-  },
-  {
-   "nome": "p9 arquivo ruim vira padrão calado",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "origem: 'padrao', aviso: 'a configuração gravada tem problema (",
-   "para": "origem: 'padrao', avisoX: 'a configuração gravada tem problema ("
-  },
-  {
-   "nome": "p10 o relatório ignora a escala nova",
-   "arquivo": "ponto/index.js",
-   "de": "const prog = progDe ? progDe(dia) : null;",
-   "para": "const prog = null;"
-  },
-  {
-   "nome": "p11 o tratamento do gestor ignora a escala nova",
-   "arquivo": "ponto/index.js",
-   "de": "const prog=escala5x2.programa(fNome,data);",
-   "para": "const prog=null;"
-  },
-  {
-   "nome": "p12 o relatório não passa a escala",
-   "arquivo": "ponto/index.js",
-   "de": "todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP());",
-   "para": "todasDatas);"
-  },
-  {
-   "nome": "p13 a exceção nova apaga as de outros no mesmo dia",
-   "arquivo": "ponto/index.js",
-   "de": "const l=(c.excecoes[d]||[]).filter(x=>x && ESCALA_5X2.chaveNome(x.quem)!==ESCALA_5X2.chaveNome(quem));",
-   "para": "const l=[];"
-  },
-  {
-   "nome": "p14 o especial sem almoço ganha almoço (Codex #1328)",
-   "arquivo": "ponto/index.js",
-   "de": "  if(v.sem_almoco && p.tipo==='especial') return [[v.entrada,v.saida]];",
-   "para": "  if(false) return [[v.entrada,v.saida]];"
-  },
-  {
-   "nome": "p15 o relatório deixa de fora quem não bateu (Codex #1328)",
-   "arquivo": "ponto/index.js",
-   "de": "if(f.ativo!==false && nomes5.has(ESCALA_5X2.chaveNome(f.nome))) fids.add(Number(f.id));",
-   "para": "if(false) fids.add(Number(f.id));"
-  },
-  {
-   "nome": "p16 o relatório inclui antes da vigência",
-   "arquivo": "ponto/index.js",
-   "de": "if(fim>=c5.vigencia){ const nomes5",
-   "para": "if(true){ const nomes5"
-  },
-  {
-   "nome": "p17 a exceção perde a dona (Codex #1328)",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });",
-   "para": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao' });"
-  },
-  {
-   "nome": "p18 — folga/feriado lançado à mão com batida deixa de ser editável",
-   "arquivo": "ponto/index.js",
-   "de": "feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,",
-   "para": "feriado_trab:false,"
-  },
-  {
-   "nome": "p19 — especial sem almoço volta a pedir as 4 batidas",
-   "arquivo": "ponto/index.js",
-   "de": "? ['entrada','saida'] : ORDEM; }",
-   "para": "? ORDEM : ORDEM; }"
-  },
-  {
-   "nome": "p20 — período acima de 120 dias volta a ser cortado em silêncio",
-   "arquivo": "ponto/index.js",
-   "de": "if(i>=120) return null;",
-   "para": "if(i>=120) return out;"
-  },
-  {
-   "nome": "p21 — tipo errado na configuração volta a estourar",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "  if (p.length) return p;\n",
-   "para": "\n"
-  },
-  {
-   "nome": "p22 — dia regular perde os 96 min de intervalo",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : c.intervalo_min,",
-   "para": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : 60,"
-  },
-  {
-   "nome": "p23 — especial deixa de ter o intervalo próprio (60)",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "intervalo_min: e.almoco_ini ? minDe(e.almoco_fim) - minDe(e.almoco_ini) : 0,",
-   "para": "intervalo_min: c.intervalo_min,"
-  },
-  {
-   "nome": "p24 — a tela do funcionário volta ao mínimo fixo da configuração",
-   "arquivo": "ponto/index.js",
-   "de": "almoco_minimo:almocoMinDoDia(f.nome,data,cfg?cfg.almoco_minimo:60),",
-   "para": "almoco_minimo:cfg?cfg.almoco_minimo:60,"
-  },
-  {
-   "nome": "p25 — a recusa do almoço curto volta a empurrar só 1h",
-   "arquivo": "ponto/index.js",
-   "de": "const min=almocoMinDoDia(fAp, ap.data, cfg.almoco_minimo||60);",
-   "para": "const min=cfg.almoco_minimo||60;"
-  },
-  {
-   "nome": "p26 — o almoço curto do relatório volta ao mínimo fixo",
-   "arquivo": "ponto/index.js",
-   "de": "mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)",
-   "para": "mm.almoco<almocoMin"
-  },
-  {
-   "nome": "ajuste da equipe — 26/12 volta a ser dia de trabalho",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "'2026-12-26': [{ quem: 'todos', tipo: 'folga_semanal', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],",
-   "para": "'2026-12-26': [{ quem: 'todos', tipo: 'trabalho', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],"
-  },
-  {
-   "nome": "ajuste da equipe — aplica por cima do que a administração mudou",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "      if (!Object.keys(a.antes).every((d) => mesmaLista(ex[d], a.antes[d]))) {",
-   "para": "      if (false) {"
-  },
-  {
-   "nome": "ajuste da equipe — a ordem das chaves do painel conta",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null).sort()",
-   "para": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null)"
-  },
-  {
-   "nome": "ajuste da equipe — não aplica na escala gravada",
-   "arquivo": "ponto/ponto-escala-5x2.js",
-   "de": "      const r = salvar(c, 'sistema', a.motivo);",
-   "para": "      const r = { ok: true };"
-  }
- ]
+  "origem": "15/12/2026 — a escala 5x2 do ponto (o documento do dono, vigência 16/12/2026)",
+  "_nota": "ponto/ponto-escala-5x2 e a ligação no ponto/index.js",
+  "testes": [
+    "scripts/teste-ponto-escala-5x2.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "p1 vale antes da vigência (recalcula o histórico)",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "if (!dataValida(data) || data < c.vigencia) return null;",
+      "para": "if (!dataValida(data)) return null;"
+    },
+    {
+      "nome": "p2 o rodízio começa no ciclo errado",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "(r.ciclo_inicial - 1 + semanas)",
+      "para": "(r.ciclo_inicial + semanas)"
+    },
+    {
+      "nome": "p3 folga vira hora prevista",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "esperado_min: NAO_TRABALHA.has(tipo) ? 0 : c.jornada_diaria_min",
+      "para": "esperado_min: c.jornada_diaria_min"
+    },
+    {
+      "nome": "p4 o abono entra no trabalhado",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "trabalhado: m.trab, saldo, saldo_efetivo",
+      "para": "trabalhado: m.trab + abono, saldo, saldo_efetivo"
+    },
+    {
+      "nome": "p5 a falta não aparece",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "    if (data >= hoje) return Object.assign(base,",
+      "para": "    if (true) return Object.assign(base,"
+    },
+    {
+      "nome": "p6 a exceção de todos vale mais que a do funcionário",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "const e = lista.find((x) => x && chaveNome(x.quem) === k) || lista.find((x) => x && x.quem === 'todos');",
+      "para": "const e = lista.find((x) => x && x.quem === 'todos') || lista.find((x) => x && chaveNome(x.quem) === k);"
+    },
+    {
+      "nome": "p7 trabalho na folga some",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "folga_trabalhada: ehFeriado ? 0 : m.trab",
+      "para": "folga_trabalhada: 0"
+    },
+    {
+      "nome": "p8 jornada em decimal aceita (8,24)",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "if (!(Number.isInteger(c[k]) && c[k] > 0 && c[k] < 10000))",
+      "para": "if (!(Number(c[k]) > 0 && c[k] < 10000))"
+    },
+    {
+      "nome": "p9 arquivo ruim vira padrão calado",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "origem: 'padrao', aviso: 'a configuração gravada tem problema (",
+      "para": "origem: 'padrao', avisoX: 'a configuração gravada tem problema ("
+    },
+    {
+      "nome": "p10 o relatório ignora a escala nova",
+      "arquivo": "ponto/index.js",
+      "de": "const prog = progDe ? progDe(dia) : null;",
+      "para": "const prog = null;"
+    },
+    {
+      "nome": "p11 o tratamento do gestor ignora a escala nova",
+      "arquivo": "ponto/index.js",
+      "de": "const prog=escala5x2.programa(fNome,data);",
+      "para": "const prog=null;"
+    },
+    {
+      "nome": "p12 o relatório não passa a escala",
+      "arquivo": "ponto/index.js",
+      "de": "todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP(), feriasPorFunc[fid]||new Set());",
+      "para": "todasDatas, undefined, undefined, feriasPorFunc[fid]||new Set());"
+    },
+    {
+      "nome": "p13 a exceção nova apaga as de outros no mesmo dia",
+      "arquivo": "ponto/index.js",
+      "de": "const l=(c.excecoes[d]||[]).filter(x=>x && ESCALA_5X2.chaveNome(x.quem)!==ESCALA_5X2.chaveNome(quem));",
+      "para": "const l=[];"
+    },
+    {
+      "nome": "p14 o especial sem almoço ganha almoço (Codex #1328)",
+      "arquivo": "ponto/index.js",
+      "de": "  if(v.sem_almoco && p.tipo==='especial') return [[v.entrada,v.saida]];",
+      "para": "  if(false) return [[v.entrada,v.saida]];"
+    },
+    {
+      "nome": "p15 o relatório deixa de fora quem não bateu (Codex #1328)",
+      "arquivo": "ponto/index.js",
+      "de": "if(f.ativo!==false && nomes5.has(ESCALA_5X2.chaveNome(f.nome))) fids.add(Number(f.id));",
+      "para": "if(false) fids.add(Number(f.id));"
+    },
+    {
+      "nome": "p16 o relatório inclui antes da vigência",
+      "arquivo": "ponto/index.js",
+      "de": "if(fim>=c5.vigencia){ const nomes5",
+      "para": "if(true){ const nomes5"
+    },
+    {
+      "nome": "p17 a exceção perde a dona (Codex #1328)",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao', quem_excecao: e.quem });",
+      "para": "      return monta(e.tipo, { obs: e.obs || null, origem: 'excecao' });"
+    },
+    {
+      "nome": "p18 — folga/feriado lançado à mão com batida deixa de ser editável",
+      "arquivo": "ponto/index.js",
+      "de": "feriado_trab: !!abonoP && (abonoP==='feriado'||abonoP==='folga') && arrP.length>0,",
+      "para": "feriado_trab:false,"
+    },
+    {
+      "nome": "p19 — especial sem almoço volta a pedir as 4 batidas",
+      "arquivo": "ponto/index.js",
+      "de": "? ['entrada','saida'] : ORDEM; }",
+      "para": "? ORDEM : ORDEM; }"
+    },
+    {
+      "nome": "p20 — período acima de 120 dias volta a ser cortado em silêncio",
+      "arquivo": "ponto/index.js",
+      "de": "if(i>=120) return null;",
+      "para": "if(i>=120) return out;"
+    },
+    {
+      "nome": "p21 — tipo errado na configuração volta a estourar",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "  if (p.length) return p;\n",
+      "para": "\n"
+    },
+    {
+      "nome": "p22 — dia regular perde os 96 min de intervalo",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : c.intervalo_min,",
+      "para": "      intervalo_min: NAO_TRABALHA.has(tipo) ? 0 : 60,"
+    },
+    {
+      "nome": "p23 — especial deixa de ter o intervalo próprio (60)",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "intervalo_min: e.almoco_ini ? minDe(e.almoco_fim) - minDe(e.almoco_ini) : 0,",
+      "para": "intervalo_min: c.intervalo_min,"
+    },
+    {
+      "nome": "p24 — a tela do funcionário volta ao mínimo fixo da configuração",
+      "arquivo": "ponto/index.js",
+      "de": "almoco_minimo:almocoMinDoDia(f.nome,data,cfg?cfg.almoco_minimo:60),",
+      "para": "almoco_minimo:cfg?cfg.almoco_minimo:60,"
+    },
+    {
+      "nome": "p25 — a recusa do almoço curto volta a empurrar só 1h",
+      "arquivo": "ponto/index.js",
+      "de": "const min=almocoMinDoDia(fAp, ap.data, cfg.almoco_minimo||60);",
+      "para": "const min=cfg.almoco_minimo||60;"
+    },
+    {
+      "nome": "p26 — o almoço curto do relatório volta ao mínimo fixo",
+      "arquivo": "ponto/index.js",
+      "de": "mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)",
+      "para": "mm.almoco<almocoMin"
+    },
+    {
+      "nome": "ajuste da equipe — 26/12 volta a ser dia de trabalho",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "'2026-12-26': [{ quem: 'todos', tipo: 'folga_semanal', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],",
+      "para": "'2026-12-26': [{ quem: 'todos', tipo: 'trabalho', obs: 'folga de todos (combinado com a equipe: os três trabalham 22, 23 e 24)' }],"
+    },
+    {
+      "nome": "ajuste da equipe — aplica por cima do que a administração mudou",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "      if (!Object.keys(a.antes).every((d) => mesmaLista(ex[d], a.antes[d]))) {",
+      "para": "      if (false) {"
+    },
+    {
+      "nome": "ajuste da equipe — a ordem das chaves do painel conta",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null).sort()",
+      "para": "  if (v && typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined && v[k] !== null)"
+    },
+    {
+      "nome": "ajuste da equipe — não aplica na escala gravada",
+      "arquivo": "ponto/ponto-escala-5x2.js",
+      "de": "      const r = salvar(c, 'sistema', a.motivo);",
+      "para": "      const r = { ok: true };"
+    },
+    {
+      "nome": "férias não contam os dias",
+      "arquivo": "ponto/index.js",
+      "de": "    if(feriasDatas ? feriasDatas.has(dia) : abono==='ferias'){ feriasDias++; }\n",
+      "para": ""
+    },
+    {
+      "nome": "férias contadas pelo lançamento que venceu (feriado dentro das férias some)",
+      "arquivo": "ponto/index.js",
+      "de": "if(feriasDatas ? feriasDatas.has(dia) : abono==='ferias')",
+      "para": "if(abono==='ferias')"
+    },
+    {
+      "nome": "férias da 5x2 sem as horas creditadas",
+      "arquivo": "ponto/index.js",
+      "de": "      if(abono==='ferias' && r.credito_lancamento) feriasMin+=r.trabalhado;\n",
+      "para": ""
+    },
+    {
+      "nome": "férias do cálculo antigo sem as horas",
+      "arquivo": "ponto/index.js",
+      "de": "        if(abono==='ferias') feriasMin+=trab;\n",
+      "para": ""
+    },
+    {
+      "nome": "o tratamento sem o dia de férias cru",
+      "arquivo": "ponto/index.js",
+      "de": "        for(const d of dias) d.ferias=feriasD.has(d.data);\n",
+      "para": ""
+    }
+  ]
 }
