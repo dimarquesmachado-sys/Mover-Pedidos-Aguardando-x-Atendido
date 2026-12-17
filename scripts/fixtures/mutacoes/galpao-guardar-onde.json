@@ -43,14 +43,14 @@
   {
    "nome": "d7 o C com casa",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (!c || COM_CASA.indexOf(x.classe) < 0) {",
+   "de": "if (!c || COM_CASA.indexOf(classe) < 0) {",
    "para": "if (!c) {"
   },
   {
    "nome": "d8 o A sem casa calado",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "    if (COM_CASA.indexOf(x.classe) >= 0) avisos.push('o produto é '",
-   "para": "    if (false) avisos.push('o produto é '"
+   "de": "    if (COM_CASA.indexOf(classe) >= 0) avisos.push(",
+   "para": "    if (false) avisos.push("
   },
   {
    "nome": "d9 sem meta calado",
@@ -127,14 +127,14 @@
   {
    "nome": "l10 o A sem casa no alto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);",
+   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);",
    "para": "const soBaixo = parte === 'solta';"
   },
   {
    "nome": "l11 a solta no alto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);",
-   "para": "const soBaixo = (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);"
+   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);",
+   "para": "const soBaixo = (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);"
   },
   {
    "nome": "l12 a reserva sem o chão quando o alto não tem",
@@ -249,6 +249,36 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "      if (!dele.every(mesmaForma)) continue;\n",
    "para": ""
+  },
+  {
+   "nome": "d12 o sem classe como C (vai pro alto)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const classeDe = (c) => (c === 'A' || c === 'B' || c === 'C' ? c : 'B');",
+   "para": "const classeDe = (c) => (c === 'A' || c === 'B' || c === 'C' ? c : 'C');"
+  },
+  {
+   "nome": "d13 a casa em caixa master recebe peça solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (c.master === true) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "d14 o aviso do sem classe como se fosse B",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(classe === x.classe ? 'o produto é ' + classe : 'o produto ainda não tem classe (vale como B)')",
+   "para": "'o produto é ' + classe"
+  },
+  {
+   "nome": "l31 a caixa de outra medida junta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "&& (!it.medida || !med || MedidaCaixa.mesma(it.medida, med))",
+   "para": ""
+  },
+  {
+   "nome": "l32 a medida que não se sabe barrada",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(!it.medida || !med || MedidaCaixa.mesma(it.medida, med))",
+   "para": "(MedidaCaixa.mesma(it.medida, med))"
   }
  ]
 }

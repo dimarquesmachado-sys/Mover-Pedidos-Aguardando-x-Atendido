@@ -54,7 +54,15 @@ const div = (o) => W.dividir(Object.assign({ classe: 'A', chegam: 100, por_caixa
   r = W.dividir({ classe: 'A', chegam: 25, por_caixa: 10, casa: null });
   assert.deepStrictEqual([r.casa, r.reserva.caixas, r.avisos], [null, 2, ['o produto é A e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)']]);
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 25, por_caixa: 10, casa: { codigo: '' } }).casa, null);
-  assert.deepStrictEqual(W.dividir(), { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: [] });
+  /* (o Codex, #1376) o produto SEM CLASSE (menos de 14 dias de venda) vale como B: com casa, a casa recebe; sem casa, dito */
+  for (const cl of [null, undefined, '—']) {
+    assert.strictEqual(W.dividir({ classe: cl, chegam: 100, por_caixa: 100, casa: casa() }).casa.caixas_abertas, 1, String(cl));
+    assert.deepStrictEqual(W.dividir({ classe: cl, chegam: 25, por_caixa: 10, casa: null }).avisos, ['o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)']);
+  }
+  /* a casa com o produto em caixa master FECHADA: nada vai pra lá (a peça solta apagaria a marca das caixas), dito */
+  r = W.dividir({ classe: 'A', chegam: 105, por_caixa: 10, casa: casa({ tem: 20, master: true }) });
+  assert.deepStrictEqual([r.casa.pecas, r.reserva.caixas, r.solta.pecas, r.avisos], [0, 10, 5, ['na casa A-01-01-01 o produto está em 📦 caixa master fechada: nada vai pra lá até as caixas dela serem abertas (peça solta ali apagaria a marca das caixas)']]);
+  assert.deepStrictEqual(W.dividir(), { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: ['o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)'] });
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 2.5, por_caixa: 10, casa: casa() }).casa.pecas, 0, 'quantidade quebrada: 0');
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 20, por_caixa: 0, casa: casa({ tem: 0, capacidade: 50 }) }).casa.soltas, 20, 'por caixa 0: sem caixa — tudo solto'); }
 
@@ -95,6 +103,12 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   r = lug({ quantas: 10, ocupacao: { 'A-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 7 }], 'A-02-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 24, master: true, por_caixa: 12 }],
     'B-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 30, master: true }] } });
   assert.deepStrictEqual([cods(r).includes('A-01-02-01'), cods(r).includes('A-02-02-01'), cods(r)[0]], [false, false, 'B-01-02-01'], 'a master sem o tamanho dito vale (e completa)');
+  /* (o Codex, #1376) a caixa de OUTRA MEDIDA (mesmas peças): a posição guarda uma medida só — fora; até 2 cm por lado é a mesma */
+  const cx = (medida) => ({ 'A-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10, medida }] });
+  assert.ok(!cods(lug({ quantas: 10, medida_caixa: { l: 60, a: 40, p: 40 }, ocupacao: cx({ l: 40, a: 30, p: 20 }) })).includes('A-01-02-01'), 'outra medida: nunca');
+  assert.strictEqual(cods(lug({ medida_caixa: { l: 40, a: 30, p: 20 }, ocupacao: cx({ l: 21, a: 41.5, p: 30 }) }))[0], 'A-01-02-01', 'a mesma (em qualquer ordem, até 2 cm): completa');
+  assert.strictEqual(cods(lug({ medida_caixa: null, ocupacao: cx({ l: 40, a: 30, p: 20 }) }))[0], 'A-01-02-01', 'a medida que não se sabe (de uma das duas) vale');
+  assert.strictEqual(cods(lug({ medida_caixa: { l: 60, a: 40, p: 40 }, ocupacao: cx(undefined) }))[0], 'A-01-02-01');
   r = lug({ parte: 'solta', pecas: 2, quantas: 10, ocupacao: { 'A-01-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10 }], 'A-02-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 3, master: false }] } });
   assert.deepStrictEqual([cods(r).includes('A-01-01-01'), cods(r)[0]], [false, 'A-02-01-01'], 'a solta completa a solta, nunca a master');
   /* a bandeja da estante divide com até 2 produtos (D6): com 1 outro vale; com 2, não */
@@ -120,6 +134,8 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   /* com casa, a reserva no alto: a aérea pela metade do mesmo produto COMPLETA primeiro (nota 1, sobre perto da casa) */
   r = lug({ ocupacao: ocup });
   assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].porque], ['B-05-03-01', '🔴 completa a posição que já tem 40 desse produto · cabe mais 100']);
+  /* (o Codex, #1376) o SEM CLASSE sem casa vale como B: embaixo, nunca no alto */
+  for (const cl of [null, undefined, '—']) assert.ok(lug({ classe: cl, tem_casa: false, casa: null }).sugestoes.every((s) => W.ZONAS_BAIXO.includes(s.zona)), String(cl));
   /* o C: a reserva no alto (sem casa, mas não é A/B) */
   assert.ok(lug({ classe: 'C', tem_casa: false, casa: null }).sugestoes.every((s) => W.ZONAS_ALTO.includes(s.zona)));
   /* a solta do A com casa: embaixo, mesmo completando — a aérea dele não aparece */
