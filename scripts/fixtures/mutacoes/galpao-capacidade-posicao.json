@@ -122,7 +122,7 @@
   {
    "nome": "k20 a tela sem o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "capTag(x.capacidade) + '</div>'",
+   "de": "capTag(x.capacidade, it.length > 1) + '</div>'",
    "para": "'</div>'"
   },
   {
@@ -172,6 +172,60 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  @media (max-width:360px){.tag-cap{white-space:normal}}",
    "para": "  @media (max-width:360px){.tag-cap{white-space:nowrap}}"
+  },
+  {
+   "nome": "o1 a posição sem a outra empresa diz a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m.ocupacao = okO ? { ocupacao: oc.ocupacao, motivo: oc.motivo } : { ocupacao: null, motivo: 'sem_vizinha' };",
+   "para": "m.ocupacao = { ocupacao: oc.ocupacao, motivo: oc.motivo };"
+  },
+  {
+   "nome": "o2 a posição só com o que é daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const oc = GPAL.ocupacaoDaPosicao(m.itens);\n",
+   "para": "      const oc = GPAL.ocupacaoDaPosicao(m.itens.filter((x) => !x.empresa));\n"
+  },
+  {
+   "nome": "o3 o cabem de cada um com vários na posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (varios && c.caixas > 0) return '';\n",
+   "para": ""
+  },
+  {
+   "nome": "o4 o não cabe escondido com vários",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (varios && c.caixas > 0) return '';",
+   "para": "  if (varios) return '';"
+  },
+  {
+   "nome": "o5 o passa da conta como cheia",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (pct > 100) return '<span class=\"tag-cap nao\"",
+   "para": "if (pct > 1000) return '<span class=\"tag-cap nao\""
+  },
+  {
+   "nome": "o6 a ocupação sem número vira zero",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!o || typeof o.ocupacao !== 'number' || !(o.ocupacao >= 0)) return '';",
+   "para": "if (!o) return '';"
+  },
+  {
+   "nome": "o8 a ocupação esquecida ao recarregar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "defeito: j.endereco ? j.defeito === true : atual.defeito, ocupacao: j.ocupacao || null };",
+   "para": "defeito: j.endereco ? j.defeito === true : atual.defeito };"
+  },
+  {
+   "nome": "o9 a rota sem a ocupação",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ": { ocupacao: { ocupacao: oc.ocupacao, motivo: oc.motivo } }));",
+   "para": ": {}));"
+  },
+  {
+   "nome": "o10 a ocupação esquecida ao atualizar sozinha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;\n    desenharLocal();\n    atualizou = true;",
+   "para": "    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;\n    desenharLocal();\n    atualizou = true;"
   }
  ]
 }

@@ -136,8 +136,8 @@
   {
    "nome": "d18 a posição não diz que é área de defeito",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "Object.assign({ ok: true, endereco: b.endereco, codigo: b.endereco.codigo, itens }, ehDefeito(b.endereco.codigo) ? { defeito: true } : {})",
-   "para": "{ ok: true, endereco: b.endereco, codigo: b.endereco.codigo, itens }",
+   "de": "ehDefeito(b.endereco.codigo) ? { defeito: true } : { ocupacao: { ocupacao: oc.ocupacao, motivo: oc.motivo } })",
+   "para": "{ ocupacao: { ocupacao: oc.ocupacao, motivo: oc.motivo } })",
    "testes": [
     "scripts/teste-galpao-localizacao.js"
    ]

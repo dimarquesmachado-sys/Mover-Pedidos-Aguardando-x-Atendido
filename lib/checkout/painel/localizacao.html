@@ -972,7 +972,7 @@ const RE_END = /^(?:(LOC-)?[A-Z]{1,2}-\d{1,2}-\d{1,2}-\d{1,2}|LOC-[A-Z]{1,2}\d{6
 const RE_ANTIGO = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
 const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);
 const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{6}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
-let atual = null;          /* { endereco, itens } — a posição aberta */
+let atual = null;          /* { endereco, itens, vizinha, defeito, ocupacao } — a posição aberta (16/12: e o quanto ela está cheia) */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
 /* ── 01/12 — o INVENTÁRIO: a planta em dados (GET /enderecos-planta), o que está contado (GET /localizacao-tudo, indexado
    por posição e por prédio), o prédio aberto (com o nível em foco), os prédios acesos (onde está o produto buscado, ou a
@@ -1255,7 +1255,7 @@ async function abrirLocal(cod, rolar){
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return false; }
-    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
+    atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;
     msg('msgIr', '');
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
     /* o prédio de frente fica em cima, com a posição aberta marcada — dá pra pular pra outra posição do prédio */
@@ -1308,7 +1308,7 @@ function desenharLocal(){
      com o que está lá */
   h += '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div>' +
        '<div id="msgAdd" class="msg"></div><div id="desfAqui" class="desf-aqui" hidden></div><div id="escolha"></div></div>';
-  h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.</span></div>' +
+  h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + '</span></div>' +
        avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
   it.forEach((x, i) => {
@@ -1336,7 +1336,7 @@ function desenharLocal(){
       '<span id="pol' + i + '" class="outros-locais" hidden></span></div>' +
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
-        (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + capTag(x.capacidade) + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
+        (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + capTag(x.capacidade, it.length > 1) + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
       '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
@@ -1603,8 +1603,12 @@ const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + '
    lib/galpao-palete › capacidadeDoItem): "cabem 20 cx · tem 8" — do jeito que cabe mais, em pé ou deitada (D4, 16/12: o dono, "os
    estoquistas fazem da forma pra caber mais"; o jeito vai no título); a que não cabe, em vermelho, com o porquê. Sem a conta (falta medida, caixas de tamanhos diferentes, nível de chapa): nada (nunca um número inventado) */
 const CAP_PORQUE = { largura: 'o palete não entra no vão', area: 'a caixa é maior que o lugar', altura: 'a caixa é mais alta que o lugar' };
-const capTag = (c) => {
+/* 16/12 — com MAIS DE UM PRODUTO na posição, o "cabem N" de cada um sozinho não diz nada (o dono, com o print do A-02-06-02, 8 lixas
+   com "cabem 4250" cada: "essa informação boiando la qdo tem mais várias outras caixas na posicao, nao vale de nada"): `varios` →
+   só o "não cabe aqui" (a caixa que não entra de jeito nenhum continua dita); o quanto a posição está cheia vai no alto (ocupacaoTag) */
+const capTag = (c, varios) => {
   if (!c || c.caixas == null) return '';
+  if (varios && c.caixas > 0) return '';
   /* (16/12) a peça solta na caixa dela (`fonte: 'unidade'` — martelete, plantadeira: sem caixa mãe): conta em unidades, pela medida
      do Bling */
   const un = c.fonte === 'unidade';
@@ -1627,6 +1631,15 @@ const capTag = (c) => {
   const tem = c.tem != null ? ' · tem ' + c.tem : '';
   /* (o texto curto: "cabem 30 caixas · tem 8" — o jeito, em pé ou deitada, fica no título: o estoquista arruma do jeito que cabe) */
   return '<span class="tag-cap" title="' + esc(tit) + '">🧱 cabem ' + cx(c.caixas) + tem + '</span>';
+};
+/* 16/12 — 🧱 QUANTO A POSIÇÃO ESTÁ CHEIA pela conta das medidas (a rota manda `ocupacao`, com todos os produtos dela, das duas empresas
+   do galpão — lib/galpao-palete › ocupacaoDaPosicao): "🧱 13% cheia"; passou de 100%, o mesmo selo em vermelho (a medida da posição ou de
+   alguma caixa está errada, ou a contagem — o porquê no toque; curto pra caber numa linha no celular de 320 px). Sem a conta de algum produto, ou sem a resposta da outra empresa: nada (nunca um chute) */
+const ocupacaoTag = (o) => {
+  if (!o || typeof o.ocupacao !== 'number' || !(o.ocupacao >= 0)) return '';
+  const pct = Math.round(o.ocupacao * 100);
+  if (pct > 100) return '<span class="tag-cap nao" title="pela conta das medidas, o que está aqui passa do que cabe: confira a medida da posição, a das caixas ou a contagem">🧱 ' + pct + '% cheia</span>';
+  return '<span class="tag-cap" title="pela conta das medidas: a soma de quanto cada produto ocupa do que caberia dele sozinho">🧱 ' + pct + '% cheia</span>';
 };
 const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */
 function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida, depois){
@@ -1793,7 +1806,7 @@ async function recarregar(feito, vez, cod, semRolar){
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) { gravouLonge(feito); return; }
-    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito }; escolhido = null;
+    atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito, ocupacao: j.ocupacao || null }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
   } catch (e) {
@@ -3075,7 +3088,7 @@ async function atualizarPosicao(cod){
   try {
     const j = await posicaoSemRecarregar(cod);
     if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */
-    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;
+    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;
     desenharLocal();
     atualizou = true;
     if (posicaoParaAtualizar === cod && ger === geracaoAtualizar) posicaoParaAtualizar = null;   /* (chegou outro aviso no meio: continua pendente) */
