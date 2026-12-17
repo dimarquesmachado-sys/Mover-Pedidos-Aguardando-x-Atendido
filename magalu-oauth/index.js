@@ -25,6 +25,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { json, html, readBody } = require('../lib/http');
+const _chaveNav = require('../lib/http/chave-no-navegador');   /* 17/12: a chave de admin fica no navegador — o servidor não a escreve nos links das telas */
 
 const VERSAO = 'magalu-oauth versão ' + require('../lib/versao-automatica').criar({ raiz: path.join(__dirname, '..'), pastas: [['magalu-oauth', /\.js$/]] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); ninguém sobe número */
 
@@ -174,8 +175,10 @@ async function tratar(req, res, urlObj) {
       redirect_uri: REDIRECT_URI
     });
     if (!res2.ok || !res2.json || !res2.json.refresh_token) {
+      /* 17/12: o corpo cru do Magalu pode trazer access_token (resposta sem refresh_token cai aqui) — e esta rota é
+         PÚBLICA (o Magalu redireciona pra ela). Passa pelo semSegredos antes de ir pra tela. */
       html(res, 502, paginaSimples('Falha ao obter token',
-        'HTTP ' + res2.status + '<br><pre style="white-space:pre-wrap">' + esc(res2.corpo) + '</pre>'));
+        'HTTP ' + res2.status + '<br><pre style="white-space:pre-wrap">' + esc(require('../lib/http/sem-segredos').semSegredos(res2.corpo)) + '</pre>'));
       return true;
     }
     const j = res2.json;
@@ -190,7 +193,7 @@ async function tratar(req, res, urlObj) {
     });
     html(res, 200, paginaSimples('✅ ' + emp.toUpperCase() + ' conectada',
       'Refresh token guardado. Essa empresa não precisa mais consentir.<br><br>'
-      + 'Confira em <a href="/magalu/status?k=' + esc(q.get('k') || '') + '">/magalu/status</a> '
+      + 'Confira em /magalu/status '
       + '(precisa da ADMIN_KEY).'));
     return true;
   }
@@ -406,7 +409,11 @@ async function tratar(req, res, urlObj) {
         const rE = nfNovasDoArquivo(emp3, novoArq.nome, 'E'); nE = rE.novas; tE = rE.todas.length;
       } catch (e) { json(res, 500, { ok: false, erro: 'não consegui abrir o zip: ' + String(e.message || e) }); return true; }
 
-      const url = (t) => '/magalu/nf-full/arquivo?nome=' + encodeURIComponent(novoArq.nome) + '&tipo=' + t + '&novas=' + emp3 + '&k=' + encodeURIComponent(q.get('k') || '');
+      /* 17/12/2026 (o dono, depois de colar este JSON numa conversa e a chave ir junto: "Tem q ajustar essas configuracoes pra
+         NUNCA LIBERAR A SENHA ADMIN KEY em nenhum acesso, teste, sonda, etc"): o link do ZIP NÃO leva mais a chave — a resposta
+         devolvia a ADMIN_KEY de quem perguntou dentro de url_zip_saida/url_zip_entrada. Quem baixa (a Toolbox) põe a chave
+         que ela já tem. */
+      const url = (t) => '/magalu/nf-full/arquivo?nome=' + encodeURIComponent(novoArq.nome) + '&tipo=' + t + '&novas=' + emp3;
 
       // Hora da ULTIMA RODADA que deu certo pra esta empresa — inclusive quando
       // o resultado foi "sem notas". A extensao usa isto pra saber se o robo
@@ -482,7 +489,6 @@ async function tratar(req, res, urlObj) {
     if (p === '/magalu/nf-full/cookie') {
       const emp = String(q.get('empresa') || '').toLowerCase().trim();
       if (!BLING_IMP[emp]) { json(res, 400, { ok: false, erro: 'empresa inválida (use good ou amb)' }); return true; }
-      const kq = encodeURIComponent(q.get('k') || '');
       const NOMES = { good: 'GOOD Import', amb: 'AMBTotal' };
 
       if (method === 'POST') {
@@ -494,7 +500,9 @@ async function tratar(req, res, urlObj) {
           json(res, 400, { ok: false, erro: 'não achei um cookie válido no que você colou' }); return true;
         }
         const conf = blingConferirCookie(cookie);
-        if (!conf.ok) { json(res, 400, { ok: false, erro: conf.erro, posicao: conf.posicao, trecho_ao_redor: cookie.slice(Math.max(0, conf.posicao - 40), conf.posicao + 20) }); return true; }
+        /* 17/12: a resposta dizia o "trecho ao redor" — 60 caracteres do PRÓPRIO cookie do Bling. Agora diz só em QUAL cookie
+           (o nome) está o caractere ruim: resposta não leva pedaço de credencial. */
+        if (!conf.ok) { json(res, 400, { ok: false, erro: conf.erro, posicao: conf.posicao, cookie_com_problema: cookie.slice(cookie.lastIndexOf(';', conf.posicao - 1) + 1).split('=')[0].trim().slice(0, 60) }); return true; }
         try { blingSalvarCookie(emp, cookie, blingExtrairUA(bruto)); } catch (e) { json(res, 500, { ok: false, erro: String(e.message || e) }); return true; }
         /* b44: sem PHPSESSID, dizer QUAIS cookies chegaram (só os nomes, nunca os valores) — a tela deixa de mandar "entrar de novo" às cegas */
         const nomes = cookie.split(';').map((x) => x.split('=')[0].trim()).filter(Boolean).slice(0, 15);
@@ -529,15 +537,15 @@ button{background:#1a73e8;color:#fff;border:0;padding:12px 20px;border-radius:8p
   </ol>
   <textarea id="t" placeholder="cole aqui o cURL inteiro, ou só a linha do Cookie"></textarea>
   <button id="b">Salvar cookie</button>
-  <a href="/magalu/nf-full/cookie-testar?empresa=${emp}&k=${kq}" style="display:inline-block;margin-left:10px;margin-top:12px;background:#2a2f3a;color:#e8eaed;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">Testar sessão</a>
+  <a data-chave href="/magalu/nf-full/cookie-testar?empresa=${emp}" style="display:inline-block;margin-left:10px;margin-top:12px;background:#2a2f3a;color:#e8eaed;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">Testar sessão</a>
   <div class="msg" id="m"></div>
 </div>
 <div class="card" style="font-size:13px;color:#9aa0a6">
   Fica salvo em disco, não em variável de ambiente — por isso não derruba o serviço.<br>
   Vai vencer de tempos em tempos: quando vencer, o envio falha avisando, e você volta aqui e cola de novo.<br><br>
-  <a href="/magalu/nf-full?k=${kq}">← voltar para o painel</a>
+  <a data-chave href="/magalu/nf-full">← voltar para o painel</a>
 </div>
-</div><script>
+</div>${_chaveNav.scriptDosLinks()}<script>
 document.getElementById('b').addEventListener('click', async function(){
   var m = document.getElementById('m'); m.style.display='block'; m.style.color='#9aa0a6'; m.textContent='Salvando...';
   try{
@@ -580,11 +588,10 @@ document.getElementById('b').addEventListener('click', async function(){
       const so = String(q.get('empresa') || '').toLowerCase().trim();
       if (so && NF_EMPRESAS.indexOf(so) < 0) { json(res, 400, { ok: false, erro: 'empresa inválida: ' + so }); return true; }
       const d = nfDisparar('manual', so ? [so] : null);
-      const kq2 = encodeURIComponent(q.get('k') || '');
       // Responde JA, com uma pagina que se atualiza sozinha — em vez de
       // segurar a conexao por minutos deixando a tela em branco.
       html(res, 200, `<!doctype html><html lang="pt-br"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="15;url=/magalu/nf-full?k=${kq2}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buscando na Magalu…</title><style>
 body{font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e8eaed;margin:0;padding:44px 24px;text-align:center}
 .sp{width:38px;height:38px;margin:0 auto 22px;border:4px solid #2a2f3a;border-top-color:#1a73e8;border-radius:50%;animation:g 1s linear infinite}
@@ -601,7 +608,8 @@ quando ela responde "espera um pouco" o robô espera de verdade — 30s, 1min, 2
 vez de desistir. As duas empresas são pedidas com 2 minutos de intervalo, pelo mesmo motivo.
 No painel aparece o andamento.
 </div>
-<p><a href="/magalu/nf-full?k=${kq2}">← ir agora pro painel</a></p>
+<p><a data-chave href="/magalu/nf-full">← ir agora pro painel</a></p>
+${_chaveNav.scriptDosLinks()}${_chaveNav.scriptDeIrPara('/magalu/nf-full', 15000)}
 </body></html>`);
       return true;
     }
@@ -611,7 +619,6 @@ No painel aparece o andamento.
       const hoje = new Date();
       // fmtD era UTC: depois das 21h de Brasilia o campo "Ate" vinha com amanha
       // (datas do período específico removidas junto com o painel manual)
-      const kq = encodeURIComponent(q.get('k') || '');
       const NOMES = { good: 'GOOD Import', amb: 'AMBTotal', girassol: 'Girassol' };
       const prontos = nfListar(null);
       // bloco de andamento: enquanto roda, a pagina se recarrega sozinha
@@ -684,16 +691,16 @@ ${andamento}
   <div class="tit">Últimos pacotes que o robô baixou</div>
   ${linhas}
   <div class="btns" style="margin-top:14px">
-    <a class="btn cinza" href="/magalu/nf-full/rodar?k=${kq}">Rodar agora (as duas)</a>
-    <a class="btn cinza" href="/magalu/nf-full/rodar?empresa=amb&k=${kq}">só AMB</a>
-    <a class="btn cinza" href="/magalu/nf-full/rodar?empresa=good&k=${kq}">só GOOD</a>
-    <a class="btn cinza" href="/magalu/nf-full?k=${kq}">Atualizar lista</a>
+    <a data-chave class="btn cinza" href="/magalu/nf-full/rodar">Rodar agora (as duas)</a>
+    <a data-chave class="btn cinza" href="/magalu/nf-full/rodar?empresa=amb">só AMB</a>
+    <a data-chave class="btn cinza" href="/magalu/nf-full/rodar?empresa=good">só GOOD</a>
+    <a data-chave class="btn cinza" href="/magalu/nf-full">Atualizar lista</a>
   </div>
   <div class="aviso">Cookie do Bling:
     ${['good','amb'].map(e => (BLING_IMP[e].cookie()
-        ? '<a href="/magalu/nf-full/cookie?empresa=' + e + '&k=' + kq + '" style="color:#81c995">' + (e === 'good' ? 'GOOD' : 'AMB') + ' ✓</a>'
-        : '<a href="/magalu/nf-full/cookie?empresa=' + e + '&k=' + kq + '" style="color:#f28b82">' + (e === 'good' ? 'GOOD' : 'AMB') + ' — colar</a>')
-        + (BLING_IMP[e].cookie() ? ' <a href="/magalu/nf-full/cookie-testar?empresa=' + e + '&k=' + kq + '" style="color:#9aa0a6;font-size:12px">(testar)</a>' : '')).join(' &nbsp;|&nbsp; ')}
+        ? '<a data-chave href="/magalu/nf-full/cookie?empresa=' + e + '" style="color:#81c995">' + (e === 'good' ? 'GOOD' : 'AMB') + ' ✓</a>'
+        : '<a data-chave href="/magalu/nf-full/cookie?empresa=' + e + '" style="color:#f28b82">' + (e === 'good' ? 'GOOD' : 'AMB') + ' — colar</a>')
+        + (BLING_IMP[e].cookie() ? ' <a data-chave href="/magalu/nf-full/cookie-testar?empresa=' + e + '" style="color:#9aa0a6;font-size:12px">(testar)</a>' : '')).join(' &nbsp;|&nbsp; ')}
   </div>
   <div class="aviso">Se der erro de limite, use <b>só AMB</b> ou <b>só GOOD</b> e espere uns minutos entre uma e outra — a Magalu conta o limite por IP, e as duas empresas dividem o mesmo.</div>
   <div class="aviso"><b>SAÍDA</b> = vendas e remessas (importar no Bling como notas de <b>saída</b>).<br>
@@ -706,7 +713,7 @@ ${andamento}
   A extensão do Bling importa sozinha quando você abre o sistema — não precisa baixar nem clicar em nada aqui.<br>
   Esta página é só pra acompanhar o robô e forçar uma busca se precisar.
 </div>
-</div></body></html>`);
+</div>${_chaveNav.scriptDosLinks()}</body></html>`);
       return true;
     }
 

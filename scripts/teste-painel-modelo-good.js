@@ -105,7 +105,11 @@ const scripts = (h) => [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/
   r = await pedir('/good-checkout-offline/historico'); assert.ok(r._s === 401 || r._s === 200, 'historico: ' + r._s);
   /* 29/10: a tela velha da GOOD saiu — /dashboard-antigo LEVA pra tela única (o endereço salvo continua funcionando) */
   r = await pedir('/good-checkout-offline/dashboard-antigo');
-  assert.strictEqual(r._s, 302, '/dashboard-antigo tinha que levar pra tela única: ' + r._s);
+  /* 17/12 (a chave não volta na resposta): em vez do 302 com o `?k=…` no Location, a página que segue PELO NAVEGADOR — o
+     servidor manda só o caminho, e o que veio depois do `?` (a chave) quem repõe é a barra de endereço de quem abriu */
+  assert.strictEqual(r._s, 200, '/dashboard-antigo tinha que levar pra tela única: ' + r._s);
+  assert.ok(r._b.includes('location.replace("/good-checkout-offline/dashboard"+location.search'), '/dashboard-antigo não leva pra tela única: ' + r._b.slice(0, 200));
+  assert.ok(!r._b.includes('chave-teste'), '/dashboard-antigo devolveu a ADMIN_KEY na resposta');
   /* 29/10: modelo quebrado → erro CLARO (500), como na Girassol e na AMB — a tela velha de reserva saiu */
   const comModeloAsync = async (mut, fn) => { fs.readFileSync = function (f, ...rr) { const t = _rfs.call(fs, f, ...rr); return path.resolve(String(f)) === path.resolve(MODELO) ? mut(String(t)) : t; }; try { return await fn(); } finally { fs.readFileSync = _rfs; } };
   r = await comModeloAsync((t) => t.replace("'/magalu/ir/amb?n='", "'/magalu/ir/zz?n='"), () => pedir('/good-checkout-offline/dashboard'));

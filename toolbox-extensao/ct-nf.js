@@ -359,7 +359,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       async function rodada(tipo, url, quantas, rotulo) {
         if (!quantas) return;
         msg('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
-        const rz = await fetch(cfg.servidor + url);
+        const rz = await fetch(cfg.servidor + comChave(url, cfg.chave));   // 17/12: o link vem sem a chave
         if (!rz.ok) throw await falhaDownloadZip(rz, rotulo);   // 17/12: com o motivo do servidor
         const blob = await rz.blob();
         if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');
@@ -730,7 +730,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       async function rodada(tipo, url, quantas, rotulo) {
         if (!quantas || !url) return;
         msgR('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
-        const rz = await fetch(cfg.sp_servidor + url);
+        const rz = await fetch(cfg.sp_servidor + comChave(url, cfg.sp_chave));   // 17/12: o link vem sem a chave
         if (!rz.ok) throw await falhaDownloadZip(rz, rotulo);   // 17/12: com o motivo do servidor
         const blob = await rz.blob();
         if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');

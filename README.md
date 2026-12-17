@@ -91,10 +91,11 @@ Duas rotas, ambas protegidas por chave de admin:
   `escopo-de-variaveis`, `onclick-existe`, `campo-tem-produtor`, entre outros.
 - Autenticação administrativa aceita **header** (`x-admin-key` ou `Bearer`); a query `?k=`
   segue aceita por compatibilidade.
-- Nada de segredo em log ou tela de diagnóstico — nem parcial. Exceção conhecida e não
-  regra: `/debug/token`, `/debug/token-nf` e `/debug/token-ml` (por empresa, atrás de
-  `ADMIN_KEY`) devolvem o token de acesso completo na resposta — é debug manual de OAuth,
-  não log nem tela.
+- Nada de segredo em resposta, log ou tela de diagnóstico — nem parcial, nem atrás da
+  `ADMIN_KEY` (17/12/2026; as rotas `/debug/token*` deixaram de devolver o token). A rede
+  da saída (`lib/http/saida-sem-segredo.js`) troca por asteriscos o que escapar. Única
+  rota que entrega token, de propósito: `/interno/token/…` (o Devoluções lê o vigente,
+  com a chave dedicada no header).
 
 ---
 

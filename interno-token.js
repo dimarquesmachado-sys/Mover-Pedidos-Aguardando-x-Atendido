@@ -164,6 +164,9 @@ async function tratar(req, res, urlObj, json) {
   if (urlObj.searchParams.get('k')) { json(res, 400, { ok: false, erro: 'credencial na URL não é aceita nesta rota — use o header x-token-leitura' }); return true; }
   const chave = req.headers['x-token-leitura'] || '';
   const r = await responder(p, chave);
+  /* 17/12: esta é a ÚNICA rota que entrega token de propósito (o Devoluções lê o vigente aqui, com a chave dedicada no
+     header) — a rede dos segredos (lib/http/saida-sem-segredo) deixa o token passar SÓ nesta resposta, e só na que deu certo */
+  if (r.status === 200) require('./lib/http/saida-sem-segredo').liberarTokens(res);
   json(res, r.status, r.corpo);
   return true;
 }

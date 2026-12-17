@@ -1,0 +1,351 @@
+{
+ "origem": "Nenhum segredo sai (17/12/2026) — a rede da saída, as fontes consertadas, a Toolbox que põe a chave e a chave no navegador",
+ "_nota": "lib/http/saida-sem-segredo.js + index.js + interno-token.js; magalu-oauth, ml-full, tiktok-oauth, rotas-comuns, criar-modulo, auto-mensagens; toolbox-extensao/tb-importacao.js; lib/http/chave-no-navegador.js",
+ "testes": [
+  "scripts/teste-saida-sem-segredo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o corpo do end() passa sem olhar",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    try { novo = pedaco(st, chunk, enc); } catch (e) { estado.contagem.falhas++; }\n    if (!novo) return _end.apply(this, arguments);",
+   "para": "    novo = null;\n    if (!novo) return _end.apply(this, arguments);"
+  },
+  {
+   "nome": "r2 o corpo do write() passa sem olhar",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    try { novo = pedaco(st, chunk, enc); } catch (e) { estado.contagem.falhas++; }\n    if (!novo) return _write.apply(this, arguments);",
+   "para": "    novo = null;\n    if (!novo) return _write.apply(this, arguments);"
+  },
+  {
+   "nome": "r3 cabeçalho do setHeader sem cobrir",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    try { notarCabecalho(st, nome, valor); valor = valorDeCabecalho(st, valor); } catch (e) { estado.contagem.falhas++; }",
+   "para": "    try { notarCabecalho(st, nome, valor); } catch (e) { estado.contagem.falhas++; }"
+  },
+  {
+   "nome": "r4 cabeçalho do writeHead (objeto) sem cobrir",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "          for (const k of Object.keys(h)) { notarCabecalho(st, k, h[k]); novo[k] = valorDeCabecalho(st, h[k]); }",
+   "para": "          for (const k of Object.keys(h)) { notarCabecalho(st, k, h[k]); novo[k] = h[k]; }"
+  },
+  {
+   "nome": "r5 o stdout fica de fora",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    protegerLog(process.stdout);\n",
+   "para": ""
+  },
+  {
+   "nome": "r6 o stderr fica de fora",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    const cru = protegerLog(process.stderr);\n",
+   "para": "    const cru = process.stderr.write.bind(process.stderr);\n"
+  },
+  {
+   "nome": "r7 sem a forma em URL",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  try { f.add(encodeURIComponent(v)); } catch (e) { /* valor que não codifica: fica só o puro */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "r8 sem a forma em JSON",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  try { f.add(JSON.stringify(v).slice(1, -1)); } catch (e) { /* idem */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "r9 sem a forma em HTML",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  f.add(escaparHtml(v));\n",
+   "para": ""
+  },
+  {
+   "nome": "r10 senha de usuário da lista não entra",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "        if (i > 0) guardar(estado.fixos, par.slice(i + 1), nome);",
+   "para": "        if (i > 0) void 0;"
+  },
+  {
+   "nome": "r11 chave cortada em URL passa",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  if (comp.total && !soValores) chavesCortadas(buf, comp, achados);\n",
+   "para": ""
+  },
+  {
+   "nome": "r12 sem a regra do campo em JSON",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  { nome: 'campo de token em JSON', re:",
+   "para": "  { nome: 'campo de token em JSON', token: true, grupo: 2, re: /(a)(^)/g, _re:"
+  },
+  {
+   "nome": "r13 sem a regra do Bearer",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  { nome: 'Bearer', re: /(\\bBearer\\s+)([A-Za-z0-9._~+\\/=-]{16,})/g, grupo: 2, token: true },\n",
+   "para": ""
+  },
+  {
+   "nome": "r14 arquivo de token não é lido",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    colherDoObjeto(JSON.parse(fs.readFileSync(arq, 'utf8')), path.basename(path.dirname(arq)) + '/' + path.basename(arq), 0);",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "r15 a liberação solta também o valor de variável",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "[semTokens ? 'fixos' : 'tudo'];",
+   "para": "[semTokens ? 'nenhum' : 'tudo'] || { total: 0, mapa: new Uint8Array(65536), porPrefixo: new Map() };"
+  },
+  {
+   "nome": "r16 o desligado não desliga",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  estado.desligado = /^(desligado|0|nao|não|off)$/i.test(String(amb.SEGREDOS_SAIDA || '').trim());",
+   "para": "  estado.desligado = false;"
+  },
+  {
+   "nome": "r17 o app key do TikTok vira segredo",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "APP_KEY$|PARTNER_ID",
+   "para": "PARTNER_ID"
+  },
+  {
+   "nome": "r18 valor só de número vira segredo",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  if (s.length < TAM_MIN || !/[A-Za-z]/.test(s)) return false;",
+   "para": "  if (s.length < TAM_MIN) return false;"
+  },
+  {
+   "nome": "r19 o aviso leva o que veio depois do ?",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": ".split('?')[0]; } catch (e) { /* sem rota no aviso */ }",
+   "para": "; } catch (e) { /* sem rota no aviso */ }"
+  },
+  {
+   "nome": "r20 binário passa pelas regras de campo",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  const r = cobrir(buf, st.semTokens, st.binario);\n  if (!r) return null;\n  avisar(st, r.rotulos);",
+   "para": "  const r = cobrir(buf, st.semTokens, false);\n  if (!r) return null;\n  avisar(st, r.rotulos);"
+  },
+  {
+   "nome": "r21 conteúdo comprimido é mexido",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  if (st.codificada || chunk == null || chunk.length === 0) return null;",
+   "para": "  if (chunk == null || chunk.length === 0) return null;"
+  },
+  {
+   "nome": "r22 cobre no Buffer de quem mandou",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  const copia = Buffer.from(buf);\n",
+   "para": "  const copia = buf;\n"
+  },
+  {
+   "nome": "r23 a senha mais curta ganha da comprida",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  todas.sort((a, b) => b.b.length - a.b.length);",
+   "para": "  todas.sort((a, b) => a.b.length - b.b.length);"
+  },
+  {
+   "nome": "r24 o aviso escreve a chave que veio no caminho",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    const r = cobrir(Buffer.from(linha, 'utf8'), false);\n    if (r) linha = r.buf.toString('utf8');\n    (estado.escreverLog",
+   "para": "    (estado.escreverLog"
+  },
+  {
+   "nome": "r25 o nome de outra variável (…_VAR) vira segredo",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "_HEADER$|_VAR$|VENCE",
+   "para": "_HEADER$|VENCE"
+  },
+  {
+   "nome": "s1 o servidor não protege a resposta",
+   "arquivo": "index.js",
+   "de": "  saidaSemSegredo.protegerResposta(res, req);",
+   "para": "  void 0;",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "s2 o servidor não instala a rede (log)",
+   "arquivo": "index.js",
+   "de": "saidaSemSegredo.instalar({ pastasDeToken: [",
+   "para": "(() => ({}))({ pastasDeToken: [",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "s3 o /interno/token deixa de entregar",
+   "arquivo": "interno-token.js",
+   "de": "  if (r.status === 200) require('./lib/http/saida-sem-segredo').liberarTokens(res);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f1 o estado do Magalu devolve a chave no link",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "+ '&tipo=' + t + '&novas=' + emp3;",
+   "para": "+ '&tipo=' + t + '&novas=' + emp3 + '&k=' + encodeURIComponent(q.get('k') || '');",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f2 o estado do ML Full devolve a chave no link",
+   "arquivo": "ml-full.js",
+   "de": "'&tipo=' + tipo + '&max=' + EXT_MAX_POR_ZIP;",
+   "para": "'&tipo=' + tipo + '&max=' + EXT_MAX_POR_ZIP + '&k=' + encodeURIComponent(String(urlObj.searchParams.get('k') || ''));",
+   "testes": [
+    "test/ml-full-ext-toolbox.test.js"
+   ]
+  },
+  {
+   "nome": "f3 o painel do Magalu escreve a chave num link",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    <a data-chave class=\"btn cinza\" href=\"/magalu/nf-full\">Atualizar lista</a>",
+   "para": "    <a data-chave class=\"btn cinza\" href=\"/magalu/nf-full?k=${encodeURIComponent(q.get('k') || '')}\">Atualizar lista</a>",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f4 a tela do cookie escreve a chave",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  <a data-chave href=\"/magalu/nf-full\">← voltar para o painel</a>\n</div>\n</div>${_chaveNav.scriptDosLinks()}<script>",
+   "para": "  <a data-chave href=\"/magalu/nf-full?k=${encodeURIComponent(q.get('k') || '')}\">← voltar para o painel</a>\n</div>\n</div>${_chaveNav.scriptDosLinks()}<script>",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f5 a tela do rodar volta a ter o refresh com a chave",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "${_chaveNav.scriptDosLinks()}${_chaveNav.scriptDeIrPara('/magalu/nf-full', 15000)}",
+   "para": "<meta http-equiv=\"refresh\" content=\"15;url=/magalu/nf-full?k=${encodeURIComponent(q.get('k') || '')}\">${_chaveNav.scriptDosLinks()}",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f6 o painel do TikTok escreve a chave no botão",
+   "arquivo": "tiktok-oauth/index.js",
+   "de": "'/tiktok/conectar?loja=' + l + '&ir=1', '#2563eb')",
+   "para": "'/tiktok/conectar?loja=' + l + '&ir=1&k=' + encodeURIComponent(q.get('k') || ''), '#2563eb')",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f7 o /dashboard-antigo volta ao 302 com a chave",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(require('../http/chave-no-navegador').paginaQueSegue(PREFIXO + '/dashboard'));",
+   "para": "res.writeHead(302, { Location: PREFIXO + '/dashboard' + (urlObj.search || '') }); res.end();",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js",
+    "scripts/teste-painel-modelo-good.js"
+   ]
+  },
+  {
+   "nome": "f8 o /debug/token devolve o token",
+   "arquivo": "lib/fiscal/criar-modulo.js",
+   "de": "        const token = await garantirToken();\n        json(res, 200, _semOToken(token));",
+   "para": "        const token = await garantirToken();\n        json(res, 200, { token });",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f9 o /auto-mensagens/debug/token devolve o começo do token",
+   "arquivo": "auto-mensagens/index.js",
+   "de": "json(res, 200, { ok: true, tem_token: !!tok, tamanho: String(tok || '').length, user_id: tokenMgr.getUserId() });",
+   "para": "json(res, 200, { ok: true, prefixo: String(tok || '').slice(0, 20) + '...', user_id: tokenMgr.getUserId() });",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f10 o callback do Magalu mostra o corpo cru",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "esc(require('../lib/http/sem-segredos').semSegredos(res2.corpo))",
+   "para": "esc(res2.corpo)",
+   "testes": [
+    "scripts/teste-magalu-callback-sem-token.js"
+   ]
+  },
+  {
+   "nome": "f11 o erro do cookie devolve o trecho do cookie",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "cookie_com_problema: cookie.slice(cookie.lastIndexOf(';', conf.posicao - 1) + 1).split('=')[0].trim().slice(0, 60) }); return true; }",
+   "para": "trecho_ao_redor: cookie.slice(Math.max(0, conf.posicao - 40), conf.posicao + 20) }); return true; }",
+   "testes": [
+    "scripts/teste-magalu-callback-sem-token.js"
+   ]
+  },
+  {
+   "nome": "t1 a Toolbox não põe a chave no link",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "  return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(chave);",
+   "para": "  return u;",
+   "testes": [
+    "scripts/teste-ct-nf-contagem.js",
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "t2 a Toolbox repete a chave no link que já tem",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "  if (!u || /[?&]k=/.test(u) || !chave) return u;",
+   "para": "  if (!u || !chave) return u;",
+   "testes": [
+    "scripts/teste-ct-nf-contagem.js"
+   ]
+  },
+  {
+   "nome": "t3 o download do Magalu vai sem a chave",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "fetch(cfg.servidor + comChave(url, cfg.chave))",
+   "para": "fetch(cfg.servidor + url)",
+   "testes": [
+    "scripts/teste-ct-nf-contagem.js"
+   ]
+  },
+  {
+   "nome": "n1 todo link ganha a chave (até o de fora)",
+   "arquivo": "lib/http/chave-no-navegador.js",
+   "de": "document.querySelectorAll('a[data-chave]')",
+   "para": "document.querySelectorAll('a')",
+   "testes": [
+    "scripts/teste-chave-no-navegador.js"
+   ]
+  },
+  {
+   "nome": "n2 o link que já tem k= ganha outro",
+   "arquivo": "lib/http/chave-no-navegador.js",
+   "de": "if(!v||/[?&]k=/.test(u))return u;",
+   "para": "if(!v)return u;",
+   "testes": [
+    "scripts/teste-chave-no-navegador.js"
+   ]
+  },
+  {
+   "nome": "n3 a página que segue aceita //outro.site",
+   "arquivo": "lib/http/chave-no-navegador.js",
+   "de": "  if (!/^\\/[A-Za-z0-9_\\-./]*$/.test(destino) || destino.indexOf('//') >= 0) throw",
+   "para": "  if (!/^\\/[A-Za-z0-9_\\-./]*$/.test(destino)) throw",
+   "testes": [
+    "scripts/teste-chave-no-navegador.js"
+   ]
+  },
+  {
+   "nome": "n4 a página que segue larga o que veio depois do ?",
+   "arquivo": "lib/http/chave-no-navegador.js",
+   "de": "+ '+location.search+location.hash)</script>'",
+   "para": "+ ')</script>'",
+   "testes": [
+    "scripts/teste-chave-no-navegador.js",
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  }
+ ]
+}

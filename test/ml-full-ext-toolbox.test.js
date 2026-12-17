@@ -61,7 +61,13 @@ const BLING = 'https://www.bling.com.br';
   ok((await chamar('POST', '/ml-full/ext/vincular?k=x', { corpo: { empresa: 'girassol', idEmpresa: '999' } })).corpo.ja_estava === true, '  confirmar de novo a mesma conta: ok (idempotente)');
   ok((await chamar('POST', '/ml-full/ext/vincular?k=x', { corpo: { empresa: 'girassol', idEmpresa: '888' } })).status === 409, '  vincular OUTRA conta depois: 409 (nao troca sozinho)');
   const e1 = await chamar('GET', '/ml-full/ext/estado?empresa=girassol&idEmpresa=999&k=chaveX', { origem: BLING });
-  ok(e1.status === 200 && !e1.corpo.vinculo_pendente && /\/ml-full\/zip\?empresa=girassol&tipo=saida&max=\d+&k=chaveX/.test(e1.corpo.url_zip_saida || ''), '⚠️ com a conta confirmada: url do ZIP pronta (empresa, tipo, lote e chave)');
+  /* 17/12/2026 — a chave NAO volta na resposta. O estado devolvia o link do ZIP ja com `&k=<a chave de quem perguntou>`: o
+     dono colou esse JSON numa conversa e a ADMIN_KEY dele foi junto. Agora o link sai sem chave e quem poe e a Toolbox
+     (tb-importacao.js > comChave), com a que ela ja tem guardada. */
+  ok(e1.status === 200 && !e1.corpo.vinculo_pendente && /^\/ml-full\/zip\?empresa=girassol&tipo=saida&max=\d+$/.test(e1.corpo.url_zip_saida || ''), '⚠️ com a conta confirmada: url do ZIP pronta (empresa, tipo e lote) — e SEM a chave');
+  ok(!JSON.stringify(e1.corpo).includes('chaveX'), '⚠️ o estado NAO devolve a chave de quem perguntou, em campo nenhum');
+  /* (a prova de mutacoes so conta queda por ASSERCAO: este ponto cai de verdade) */
+  require('assert').ok(!JSON.stringify(e1.corpo).includes('chaveX') && !/[?&]k=/.test(e1.corpo.url_zip_saida || ''), '[SEGREDO-NA-SAIDA] o estado do ML Full devolveu a chave de quem perguntou');
   ok(e1.headers['access-control-allow-origin'] === BLING, '  estado com CORS pro bling.com.br');
   const mal = await chamar('GET', '/ml-full/ext/estado?empresa=girassol&idEmpresa=999&k=x', { origem: 'https://evil.example' });
   ok(!mal.headers['access-control-allow-origin'], '  outra origem NAO ganha CORS');
