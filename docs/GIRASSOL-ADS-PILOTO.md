@@ -465,6 +465,13 @@ combinações. Só aceita o vendedor em sombra e com a IA desligada. O fluxo tes
 fichas → vendedor → gaiola unificada → reserva → diário (com o id da reserva) → placar, os mesmos números em todas
 (`scripts/teste-vendedor-gaiola.js`; mutações 13/13). Com manchete de preço ou estoque, o corte refaz contribuição, risco e parada do conjunto pela mesma conta do vendedor (`refazerCombinado`, Codex #1320).
 
+**A proposta tem validade (GPT 03, a parte do executor — 16/12):** a gaiola unificada devolve `proposta` com id,
+`valida_ate` (24 h por padrão, no máximo 72) e a FOTO da base (preço e orçamento de hoje) de cada produto que muda.
+`reconferir()` é o que o executor (quando existir) chama antes de aplicar qualquer coisa: venceu → `EXPIRADA`; o preço
+ou o orçamento de agora não é o da foto → `BASE_MUDOU` (a proposta antiga levaria a outro lugar); o estado de agora não
+veio → `NAO_SEI`; já no alvo → `JA_APLICADO`. Só segue com tudo `OK`/`JA_APLICADO` — e mesmo assim passa pela gaiola de
+novo. O diário guarda o `proposta_id`. Mutações da gaiola unificada: 22/22.
+
 ### Etapa 3 — o cliente de leitura do Product Ads (`lib/ads-leitura.js`, 15/12)
 
 Só as rotas vigentes da documentação (campanhas e Ad Groups, `ad_group_id`, `api-version: 2`); a família desligada em

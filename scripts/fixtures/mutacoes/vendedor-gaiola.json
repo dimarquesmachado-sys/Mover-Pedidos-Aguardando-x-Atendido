@@ -82,6 +82,60 @@
       "arquivo": "lib/vendedor-piloto.js",
       "de": "  card.contribuicao_adicional = base.contribuicao_adicional; card.risco = base.risco;\n  card.condicao_parada = base.condicao_parada; card.prazo_avaliacao_dias = base.prazo_avaliacao_dias;\n",
       "para": ""
+    },
+    {
+      "nome": "u14 (GPT 03) proposta vencida passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  if (agora > Date.parse(p.valida_ate)) return { ok: false, codigo: 'EXPIRADA',",
+      "para": "  if (false) return { ok: false, codigo: 'EXPIRADA',"
+    },
+    {
+      "nome": "u15 (GPT 03) base mudada passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    if (!igual(a.preco, i.base.preco) || !igual(a.ads, i.base.ads)) return { sku: i.sku, codigo: 'BASE_MUDOU' };\n",
+      "para": ""
+    },
+    {
+      "nome": "u16 (GPT 03) só o orçamento é conferido (o preço mudado passa)",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    if (!igual(a.preco, i.base.preco) || !igual(a.ads, i.base.ads)) return",
+      "para": "    if (!igual(a.ads, i.base.ads)) return"
+    },
+    {
+      "nome": "u17 (GPT 03) estado de agora ausente passa",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    if (!a || (i.base.preco != null && _n(a.preco) == null) || (i.base.ads != null && _n(a.ads) == null)) return { sku: i.sku, codigo: 'NAO_SEI' };",
+      "para": "    if (!a) return { sku: i.sku, codigo: 'NAO_SEI' };"
+    },
+    {
+      "nome": "u18 (GPT 03) ok com algum item que não pode",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  const ok = itens.every((i) => i.codigo === 'OK' || i.codigo === 'JA_APLICADO');",
+      "para": "  const ok = itens.some((i) => i.codigo === 'OK' || i.codigo === 'JA_APLICADO');"
+    },
+    {
+      "nome": "u19 (GPT 03) validade sem teto",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "Math.min(x.validade_horas, VALIDADE_MAX_H)",
+      "para": "x.validade_horas"
+    },
+    {
+      "nome": "u20 (GPT 03) proposta estragada aceita",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  if (!formaOk) return { ok: false, codigo: 'INVALIDA', itens: [] };",
+      "para": "  if (!p) return { ok: false, codigo: 'INVALIDA', itens: [] };"
+    },
+    {
+      "nome": "u21 (GPT 03) o pedido de verba experimental entra na proposta",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "  const itens = cartoes.filter((c) => c.estrategia !== 'VERBA_EXPERIMENTAL' && !SEM_PROPOSTA",
+      "para": "  const itens = cartoes.filter((c) => !SEM_PROPOSTA"
+    },
+    {
+      "nome": "u22 (GPT 03) o diário perde o id da proposta",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "reserva_id: x.reserva_id, proposta_id: x.proposta_id,",
+      "para": "reserva_id: x.reserva_id,"
     }
   ]
 }
