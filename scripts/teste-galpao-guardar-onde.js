@@ -187,5 +187,25 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.strictEqual(lug({ livre: () => { throw new Error('x'); } }).sugestoes[0].sem_medida, true);
   assert.deepStrictEqual(W.lugares(), { sugestoes: [], avisos: ['nenhuma posição 🟢/🟡 livre pra peça solta'] }); }
 
+/* (17/12, 6g2b2) soEmbaixo: a parte que vai só embaixo — a solta sempre; a reserva do A/B (o sem classe vale B) sem casa; nunca a do C,
+   nem a reserva de quem tem casa — a mesma regra da zona do `lugares` (ela usa esta) */
+assert.deepStrictEqual([['solta', 'C', true], ['solta', 'A', true], ['reserva', 'A', false], ['reserva', 'B', false], ['reserva', null, false], ['reserva', '—', false],
+  ['reserva', 'A', true], ['reserva', 'C', false], ['reserva', 'C', true]].map((a) => W.soEmbaixo(...a)), [true, true, true, true, true, true, false, false, false]);
+/* (17/12, 6g3) encher: o plano de uma parte — as posições na ordem até cobrir; a reserva em caixas inteiras; a sem medida não entra (o que
+   sobra sem lugar certo é `falta`); o que não é lista/posição não quebra */
+{ const S = (codigo, cabe, zona) => ({ codigo, zona: zona || 'empilhadeira', cabe_mais: cabe });
+  assert.deepStrictEqual(W.encher([S('A', 280), S('B', 300), S('C', 300)], 710, 10),
+    { posicoes: [{ codigo: 'A', zona: 'empilhadeira', pecas: 280, caixas: 28 }, { codigo: 'B', zona: 'empilhadeira', pecas: 300, caixas: 30 }, { codigo: 'C', zona: 'empilhadeira', pecas: 130, caixas: 13 }], falta: 0 }, 'enche na ordem; a última leva o resto');
+  assert.deepStrictEqual(W.encher([S('A', 100), S('B', null), S('C', 0), S('D', 50)], 200, 10), { posicoes: [{ codigo: 'A', zona: 'empilhadeira', pecas: 100, caixas: 10 }, { codigo: 'D', zona: 'empilhadeira', pecas: 50, caixas: 5 }], falta: 50 },
+    'a sem medida e a sem lugar não entram; o que sobra é falta');
+  assert.deepStrictEqual(W.encher([S('A', 25, 'ouro')], 30, 10), { posicoes: [{ codigo: 'A', zona: 'ouro', pecas: 20, caixas: 2 }], falta: 10 }, 'caixa inteira: 25 de lugar com caixas de 10 leva 2');
+  assert.deepStrictEqual(W.encher([S('A', 7, 'ouro'), S('B', 9, 'mao')], 12, null), { posicoes: [{ codigo: 'A', zona: 'ouro', pecas: 7 }, { codigo: 'B', zona: 'mao', pecas: 5 }], falta: 0 }, 'as soltas: peça por peça');
+  assert.deepStrictEqual(W.encher([S('A', 100)], 0, 10), { posicoes: [], falta: 0 });
+  assert.deepStrictEqual([W.encher(null, 5), W.encher([null, { cabe_mais: 9 }, S('', 9)], 5)], [{ posicoes: [], falta: 5 }, { posicoes: [], falta: 5 }], 'o que não é posição não entra');
+  assert.strictEqual(W.QUANTAS_PLANO >= 20, true); }
+/* (17/12, 6g3) a caixa do A/B sem casa vai embaixo — o porquê diz isso (dizia "🟢 no alto (reserva)"); a do C, no alto */
+{ const r = lug({ classe: 'B', tem_casa: false, casa: null });
+  assert.ok(r.sugestoes.length > 0 && r.sugestoes.every((x) => W.ZONAS_BAIXO.includes(x.zona) && /^[🟢🟡] embaixo, onde a separação pega · /u.test(x.porque)), JSON.stringify(r.sugestoes));
+  assert.ok(lug({ classe: 'C', tem_casa: false, casa: null }).sugestoes.every((x) => / no alto \(reserva\) · /.test(x.porque))); }
 _fim = true;
 console.log('ok — 📥 onde guardar: a divisão em caixas inteiras (o caso do Codex 80 + 100, a meta sem o alvo, sem a medida da casa, sem casa), as travas (defeito, a casa de outro, um produto por palete, 2 por bandeja, a caixa com código, o que não cabe, o peso, a zona antes de tudo) e as notas (o mesmo produto, perto da casa, a medida, o menor que cabe, o peso desce, o caminho)');
