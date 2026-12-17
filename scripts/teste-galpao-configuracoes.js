@@ -39,22 +39,26 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   /* ═══ A — o arquivo ═══ */
   const dirA = path.join(tmp, 'a'), arqA = GC.arquivo(dirA);
   assert.strictEqual(arqA, path.join(dirA, 'galpao-configuracoes.json'), 'o arquivo é o da pasta de cache da empresa');
-  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }, 'sem arquivo: o padrão — o carrinho ligado (como era)');
-  assert.deepStrictEqual(GC.PADRAO, { carrinho: true });
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true, inventario_terminado: false }, mudou_em: null, mudou_por: null }, 'sem arquivo: o padrão — o carrinho ligado (como era)');
+  assert.deepStrictEqual(GC.PADRAO, { carrinho: true, inventario_terminado: false }, 'o inventário: em andamento até o dono dizer');
   let r = GC.salvar(arqA, { carrinho: false }, 'diego', Date.UTC(2026, 11, 9, 13, 0, 0));
-  assert.deepStrictEqual(r, { ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' });
-  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' }, 'gravado');
-  assert.deepStrictEqual(ok(GC.salvar(arqA, { carrinho: true }, 'ana', Date.UTC(2026, 11, 9, 14, 0, 0))).config, { carrinho: true }, 'religado');
+  assert.deepStrictEqual(r, { ok: true, config: { carrinho: false, inventario_terminado: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' });
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: false, inventario_terminado: false }, mudou_em: '2026-12-09T13:00:00.000Z', mudou_por: 'diego' }, 'gravado');
+  assert.deepStrictEqual(ok(GC.salvar(arqA, { carrinho: true }, 'ana', Date.UTC(2026, 11, 9, 14, 0, 0))).config, { carrinho: true, inventario_terminado: false }, 'religado');
   /* o que não é configuração, o que não é ligado/desligado, o vazio: 400, nada muda */
   for (const [m, erro] of [[{}, 'nada pra mudar'], [null, 'nada pra mudar'], [[true], 'nada pra mudar'], [{ trava: true }, 'configuração desconhecida: trava'],
     [{ carrinho: 'false' }, 'carrinho: só ligado ou desligado (true ou false)'], [{ carrinho: 0 }, 'carrinho: só ligado ou desligado (true ou false)'], [{ carrinho: false, trava: false }, 'configuração desconhecida: trava']]) {
     assert.deepStrictEqual(GC.salvar(arqA, m, 'x'), { ok: false, status: 400, erro }, JSON.stringify(m));
   }
-  assert.deepStrictEqual(GC.ler(arqA).config, { carrinho: true }, 'nada mudou');
+  assert.deepStrictEqual(GC.ler(arqA).config, { carrinho: true, inventario_terminado: false }, 'nada mudou');
+  /* (16/12) o fim do inventário: liga e desliga sem mexer no carrinho; só ligado ou desligado */
+  assert.deepStrictEqual(ok(GC.salvar(arqA, { inventario_terminado: true }, 'diego', Date.UTC(2026, 11, 16, 23, 0, 0))).config, { carrinho: true, inventario_terminado: true });
+  assert.deepStrictEqual(GC.salvar(arqA, { inventario_terminado: 'sim' }, 'x'), { ok: false, status: 400, erro: 'inventario_terminado: só ligado ou desligado (true ou false)' });
+  assert.deepStrictEqual(ok(GC.salvar(arqA, { inventario_terminado: false }, 'diego')).config, { carrinho: true, inventario_terminado: false });
   /* o que falta no arquivo vale o padrão; o arquivo que não lê NUNCA vira o padrão — e salvar não grava por cima */
   fs.writeFileSync(arqA, JSON.stringify({ config: {}, mudou_em: 5 }));
-  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }, 'a chave que falta: o padrão');
-  for (const txt of ['{x', 'null', '[]', '{"config":[]}', '{"config":"x"}', '{}', '{"config":{"carrinho":0}}', '{"config":{"carrinho":"false"}}']) {
+  assert.deepStrictEqual(GC.ler(arqA), { ok: true, config: { carrinho: true, inventario_terminado: false }, mudou_em: null, mudou_por: null }, 'a chave que falta: o padrão');
+  for (const txt of ['{x', 'null', '[]', '{"config":[]}', '{"config":"x"}', '{}', '{"config":{"carrinho":0}}', '{"config":{"carrinho":"false"}}', '{"config":{"inventario_terminado":1}}']) {
     fs.writeFileSync(arqA, txt);
     const l = GC.ler(arqA);
     assert.ok(!l.ok && /^o arquivo das ⚙️ Configurações está estragado/.test(l.erro), txt + ': ' + JSON.stringify(l));
@@ -68,7 +72,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   fs.writeFileSync(arqA, JSON.stringify({ config: { carrinho: true } }));
   fs.mkdirSync(arqA + '.tmp-' + process.pid);
   r = GC.salvar(arqA, { carrinho: false }, 'x');
-  assert.deepStrictEqual([r.ok, r.status, /^não gravou as ⚙️ Configurações .* — nada foi mudado$/.test(r.erro), GC.ler(arqA).config], [false, 500, true, { carrinho: true }], JSON.stringify(r));
+  assert.deepStrictEqual([r.ok, r.status, /^não gravou as ⚙️ Configurações .* — nada foi mudado$/.test(r.erro), GC.ler(arqA).config], [false, 500, true, { carrinho: true, inventario_terminado: false }], JSON.stringify(r));
   fs.rmdirSync(arqA + '.tmp-' + process.pid);
 
   /* ═══ B — as rotas ═══ */
@@ -89,10 +93,10 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   }
   assert.ok(!fs.existsSync(GC.arquivo(dirB)), 'o estoquista não mudou nada');
   let x = await chamar('GET', '/galpao-configuracoes-ler', 'chefe');
-  assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null }]);
+  assert.deepStrictEqual([x.st, x.corpo], [200, { ok: true, config: { carrinho: true, inventario_terminado: false }, mudou_em: null, mudou_por: null }]);
   x = await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: false });
-  assert.deepStrictEqual([x.st, x.corpo.config, x.corpo.mudou_por], [200, { carrinho: false }, 'chefe']);
-  assert.deepStrictEqual(GC.ler(GC.arquivo(dirB)).config, { carrinho: false }, 'no arquivo da empresa');
+  assert.deepStrictEqual([x.st, x.corpo.config, x.corpo.mudou_por], [200, { carrinho: false, inventario_terminado: false }, 'chefe']);
+  assert.deepStrictEqual(GC.ler(GC.arquivo(dirB)).config, { carrinho: false, inventario_terminado: false }, 'no arquivo da empresa');
   x = await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: 'nao' });
   assert.deepStrictEqual([x.st, x.corpo], [400, { ok: false, erro: 'carrinho: só ligado ou desligado (true ou false)' }]);
   assert.deepStrictEqual([(await chamar('POST', '/galpao-configuracoes-salvar', 'chefe', 'torto')).st, (await chamar('GET', '/galpao-configuracoes-salvar', 'chefe')).st, (await chamar('POST', '/galpao-configuracoes-ler', 'chefe')).st], [400, 405, 405]);
@@ -166,9 +170,10 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
   /* ═══ D — a tela rodando ═══ */
   { const script = telaHtml.slice(telaHtml.lastIndexOf('<script>') + 8, telaHtml.lastIndexOf('</script>'));
     const els = {}, pedidos = [];
-    const sw = { id: 'swCarrinho', atr: {}, disabled: true, dataset: { chave: 'carrinho' }, txt: { textContent: '' },
-      setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } };
-    els.swCarrinho = sw;
+    const chave = (id, ch) => ({ id, atr: {}, disabled: true, dataset: { chave: ch }, txt: { textContent: '' },
+      setAttribute(k, v) { this.atr[k] = String(v); }, querySelector(s) { assert.strictEqual(s, '.txt'); return this.txt; } });
+    const sw = chave('swCarrinho', 'carrinho'), swI = chave('swInventario', 'inventario_terminado');
+    els.swCarrinho = sw; els.swInventario = swI;
     /* (como no navegador: trocar o textContent tira os filhos) */
     const no = (extra) => Object.defineProperty(Object.assign({ _t: '', className: '', disabled: false, filhos: [], ouv: {}, cliques: 0,
       addEventListener(tp, f) { this.ouv[tp] = f; }, appendChild(c) { this.filhos.push(c); }, click() { this.cliques++; },
@@ -177,7 +182,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const el = (id) => els[id] || (els[id] = no({ id }));
     const ESTADO = { ok: true, rodando: false, contados: 1234, com_peso: 1200, sem_peso: 20, nao_achados: 0, sem_id: 3, a_ler: 11, alterados_em: '2026-12-12', ultima: { em: '2026-12-12T06:40:00.000Z' }, planilha: { em: '2026-12-12T13:50:00.000Z', quem: 'Diego' } };
     const PESOS = '/galpao-pesos';
-    let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true }, mudou_em: null, mudou_por: null });
+    let ouvClique = null, respostaPesos = () => ESTADO, resposta = () => ({ ok: true, config: { carrinho: true, inventario_terminado: false }, mudou_em: null, mudou_por: null });   /* (o padrão: o inventário em andamento) */
     /* (a trava da tela: `vivas` são as que seguram a tela; escondida, o navegador solta todas — como o de verdade) */
     const vis = [], tela = { pedidas: [], soltas: 0, vivas: [], espera: null };
     const mostrar = (estado) => { caixa.document.visibilityState = estado; if (estado === 'hidden') tela.vivas.length = 0; vis.slice().forEach((f) => f()); };
@@ -195,10 +200,12 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     await folga();
     assert.deepStrictEqual([pedidos.map((p) => p[0]), sw.atr['aria-checked'], sw.txt.textContent, sw.disabled, /^Ligado: na 📦 Separar pela posição/.test(el('efeitoCarrinho').textContent), el('quem').textContent],
       [[marca.PREFIXO + '/galpao-configuracoes-ler', marca.PREFIXO + PESOS], 'true', 'Ligado', false, true, ''], 'carregou: ligado (e o andamento dos pesos)');
+    assert.deepStrictEqual([swI.atr['aria-checked'], swI.txt.textContent, swI.disabled, /^Desligado: o inventário ainda anda — a 🏠 casa sugerida só usa as posições onde o produto já está/.test(el('efeitoInventario').textContent)],
+      ['false', 'Desligado', false, true], '(16/12) o inventário: em andamento');
     assert.strictEqual(el('pesosEstado').textContent, '1.234 produtos contados no galpão · 1.200 com peso · 20 sem peso no Bling · 11 a ler do Bling · 3 sem o id do Bling na contagem\nÚltima leitura do Bling: 12/12, 03:40 · Última planilha: 12/12, 10:50 (Diego)', 'o andamento dos pesos');
     pedidos.splice(1, 1);   /* (a conta da chave, abaixo, segue a partir do ler) */
     const clicar = () => ouvClique({ target: { closest: () => sw } });
-    resposta = (u, op) => ({ ok: true, config: { carrinho: false }, mudou_em: '2026-12-09T13:05:00.000Z', mudou_por: 'Diego' });
+    resposta = (u, op) => ({ ok: true, config: { carrinho: false, inventario_terminado: false }, mudou_em: '2026-12-09T13:05:00.000Z', mudou_por: 'Diego' });
     clicar(); await folga();
     assert.deepStrictEqual([pedidos[1], sw.atr['aria-checked'], sw.txt.textContent, el('msg').textContent, el('quem').textContent, /^Desligado: a lista sai sem carrinho/.test(el('efeitoCarrinho').textContent)],
       [[marca.PREFIXO + '/galpao-configuracoes-salvar', { carrinho: false }], 'false', 'Desligado', '✓ Desligado', 'Mudou por Diego em 09/12, 10:05', true], 'desligou');
@@ -207,12 +214,17 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     clicar(); await folga();
     assert.deepStrictEqual([pedidos[2][1], sw.atr['aria-checked'], sw.txt.textContent, el('msg').textContent, el('msg').className, sw.disabled],
       [{ carrinho: true }, 'false', 'Desligado', 'Não mudou: não gravou as ⚙️ Configurações (disco) — nada foi mudado', 'msg erro', false], 'não mudou');
+    /* (16/12) a chave do inventário: manda só ela, e o carrinho fica como estava */
+    resposta = () => ({ ok: true, config: { carrinho: false, inventario_terminado: true }, mudou_em: '2026-12-16T23:00:00.000Z', mudou_por: 'Diego' });
+    ouvClique({ target: { closest: () => swI } }); await folga();
+    assert.deepStrictEqual([pedidos[pedidos.length - 1], swI.atr['aria-checked'], swI.txt.textContent, sw.atr['aria-checked'], el('msg').textContent, /^Ligado: o inventário terminou/.test(el('efeitoInventario').textContent)],
+      [[marca.PREFIXO + '/galpao-configuracoes-salvar', { inventario_terminado: true }], 'true', 'Ligado', 'false', '✓ Ligado', true], 'o inventário terminado');
     /* a tela que não carregou: a chave parada (não liga nem desliga no escuro) */
     resposta = () => ({ _st: 500, ok: false, erro: 'o arquivo das ⚙️ Configurações está estragado (x)' });
     vm.runInContext('carregar()', caixa); await folga();
     const n = pedidos.length;
     clicar(); await folga();
-    assert.deepStrictEqual([sw.disabled, sw.txt.textContent, el('msg').textContent, pedidos.length - n], [true, '…', 'Não carregou: o arquivo das ⚙️ Configurações está estragado (x)', 0], 'sem ler, a chave fica parada');
+    assert.deepStrictEqual([sw.disabled, sw.txt.textContent, el('msg').textContent, pedidos.length - n, swI.disabled, swI.txt.textContent, el('efeitoInventario').textContent], [true, '…', 'Não carregou: o arquivo das ⚙️ Configurações está estragado (x)', 0, true, '…', ''], 'sem ler, as chaves ficam paradas');
     vm.runInContext("trocar('carrinho')", caixa); await folga();
     assert.strictEqual(pedidos.length - n, 0, 'nem chamada direto: sem ler, não manda nada');
     /* ⚖️ (12/12) o andamento que não carregou diz; o que não tem leitura nem planilha ainda não inventa hora */
@@ -428,10 +440,10 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const pref = { girassol: '/girassol-backup-offline', good: '/good-checkout-offline', amb: '/amb-checkout-offline' };
     const op = async (emp, method, rota, quem, corpo) => { const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(b) { this.html = b; } }; await ops[emp]({ headers: { cookie: quem }, corpo }, res, new URL('http://x' + pref[emp] + rota), method); return res; };
     x = await op('girassol', 'POST', '/galpao-configuracoes-salvar', 'chefe', { carrinho: false });
-    assert.deepStrictEqual([x.st, x.corpo.config], [200, { carrinho: false }], 'a Girassol desliga');
-    assert.deepStrictEqual(GC.ler(GC.arquivo(path.join(tmp, 'op-girassol'))).config, { carrinho: false }, 'no arquivo da pasta dela');
+    assert.deepStrictEqual([x.st, x.corpo.config], [200, { carrinho: false, inventario_terminado: false }], 'a Girassol desliga');
+    assert.deepStrictEqual(GC.ler(GC.arquivo(path.join(tmp, 'op-girassol'))).config, { carrinho: false, inventario_terminado: false }, 'no arquivo da pasta dela');
     assert.deepStrictEqual([(await op('girassol', 'GET', '/separar-carrinhos', 'ana')).corpo.desligado, (await op('good', 'GET', '/separar-carrinhos', 'ana')).corpo.desligado], [true, undefined], 'a GOOD continua com o dela (ligado)');
-    assert.deepStrictEqual([(await op('good', 'GET', '/galpao-configuracoes-ler', 'ana')).st, (await op('good', 'GET', '/galpao-configuracoes-ler', 'chefe')).corpo.config], [403, { carrinho: true }]);
+    assert.deepStrictEqual([(await op('good', 'GET', '/galpao-configuracoes-ler', 'ana')).st, (await op('good', 'GET', '/galpao-configuracoes-ler', 'chefe')).corpo.config], [403, { carrinho: true, inventario_terminado: false }]);
     x = await op('good', 'GET', '/galpao-configuracoes', 'chefe');
     assert.ok(x.st === 200 && x.html.includes("const MOD = '/good-checkout-offline';") && x.html.includes('<span aria-current="page">⚙️ Configurações</span>'), 'a tela da GOOD, com a marca dela');
     /* a AMB (o WMS desligado na ficha): os caminhos respondem "desligado" */

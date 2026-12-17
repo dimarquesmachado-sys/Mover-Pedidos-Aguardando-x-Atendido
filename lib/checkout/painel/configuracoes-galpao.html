@@ -8,6 +8,9 @@
   ⚙️ CONFIGURAÇÕES DO WMS (09/12/2026) — só admin. O dono: "Deixa uma opção área de configurações. Pra ativar ou desativar o
   carrinho e caixas de picking". As da empresa da tela (cada uma tem as dela). As rotas: lib/checkout/rotas-galpao-configuracoes;
   o arquivo: lib/galpao-configuracoes.
+  16/12 — 📋 INVENTÁRIO TERMINADO (passo 6f do norte do estoque; o dono escolheu "Esperar o fim do inventário"): enquanto desligado,
+  a 🏠 casa sugerida só usa as posições onde o produto já está (a sem nada contado pode só não ter sido contada); ligado nas duas
+  empresas do galpão, a posição sem nada contado é vazia.
   12/12 — ⚖️ PESOS DOS PRODUTOS (o dono: "Baixa a planilha do bling q ja vem com peso"; "As duas"): o andamento (GET
   <prefixo>/galpao-pesos) e a subida da exportação de produtos do Bling, um arquivo por vez (POST <prefixo>/galpao-pesos-planilha,
   lib/checkout/noturna-empresa → lib/planilha-xls e lib/galpao-pesos).
@@ -51,7 +54,7 @@
   .carta>.opcao:first-child{border-top:0;padding-top:0}
   .opcao .nome{font-weight:700;font-size:16px}
   .opcao .sub{font-size:13px;color:var(--calmo)}
-  .opcao .quem{font-size:12px;color:var(--calmo);margin-top:3px}
+  .quem{font-size:12px;color:var(--calmo);margin-top:3px} .quem:empty{display:none}
   .opcao a{color:var(--girassol)}
   /* a chave: o pino desliza; o nome (Ligado/Desligado) vai escrito ao lado — a cor sozinha não diz */
   .chave{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:999px;
@@ -99,12 +102,21 @@
         <div class="nome">🛒 Carrinho de picking</div>
         <div class="sub" id="efeitoCarrinho">carregando…</div>
         <div class="sub">O cadastro dos carrinhos e as etiquetas das caixas ficam em <a href="{{PREFIXO}}/enderecos">🏷️ Endereços</a> › 🛒 Carrinhos.</div>
-        <div class="quem" id="quem"></div>
       </div>
       <button type="button" class="chave" role="switch" id="swCarrinho" data-chave="carrinho" aria-checked="false" aria-label="Carrinho de picking" disabled>
         <span class="trilho" aria-hidden="true"></span><span class="txt">…</span>
       </button>
     </div>
+    <div class="opcao">
+      <div class="dados">
+        <div class="nome">📋 Inventário terminado</div>
+        <div class="sub" id="efeitoInventario">carregando…</div>
+      </div>
+      <button type="button" class="chave" role="switch" id="swInventario" data-chave="inventario_terminado" aria-checked="false" aria-label="Inventário terminado" disabled>
+        <span class="trilho" aria-hidden="true"></span><span class="txt">…</span>
+      </button>
+    </div>
+    <div class="quem" id="quem"></div><!-- (16/12: quem mudou vale pras chaves todas — embaixo delas) -->
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
   </section>
 
@@ -143,16 +155,22 @@ function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.
 function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 /* config: a de agora (null = ainda não leu — a chave fica parada) */
 let config = null, ocupado = false;
+/* as chaves da tela: [o botão, a chave, onde vai o efeito, o efeito ligado, o efeito desligado] */
+const CHAVES_TELA = [
+  ['swCarrinho', 'carrinho', 'efeitoCarrinho', 'Ligado: na 📦 Separar pela posição, a lista pode sair num carrinho — um pedido por caixa, e a caixa é bipada depois do produto.',
+    'Desligado: a lista sai sem carrinho, como antes. As que já estão com carrinho terminam como estão.'],
+  /* (16/12) o fim do inventário — o dono: "Esperar o fim do inventário" */
+  ['swInventario', 'inventario_terminado', 'efeitoInventario', 'Ligado: o inventário terminou — a posição sem nada contado é vazia pra 🏠 casa sugerida (quando as duas empresas do galpão ligarem).',
+    'Desligado: o inventário ainda anda — a 🏠 casa sugerida só usa as posições onde o produto já está (a sem nada contado pode só não ter sido contada).']];
 function desenhar(r){
-  const sw = $('swCarrinho');
   if (r) { config = r.config; $('quem').textContent = r.mudou_por ? 'Mudou por ' + r.mudou_por + (quando(r.mudou_em) ? ' em ' + quando(r.mudou_em) : '') : ''; }
-  const lig = !!(config && config.carrinho);
-  sw.setAttribute('aria-checked', String(lig));
-  sw.querySelector('.txt').textContent = config ? (lig ? 'Ligado' : 'Desligado') : '…';
-  sw.disabled = !config || ocupado;
-  $('efeitoCarrinho').textContent = !config ? '' : lig
-    ? 'Ligado: na 📦 Separar pela posição, a lista pode sair num carrinho — um pedido por caixa, e a caixa é bipada depois do produto.'
-    : 'Desligado: a lista sai sem carrinho, como antes. As que já estão com carrinho terminam como estão.';
+  for (const [id, chave, efeito, ligado, desligado] of CHAVES_TELA) {
+    const sw = $(id), lig = !!(config && config[chave]);
+    sw.setAttribute('aria-checked', String(lig));
+    sw.querySelector('.txt').textContent = config ? (lig ? 'Ligado' : 'Desligado') : '…';
+    sw.disabled = !config || ocupado;
+    $(efeito).textContent = !config ? '' : lig ? ligado : desligado;
+  }
 }
 async function carregar(){
   try { desenhar(await api('/galpao-configuracoes-ler')); }
