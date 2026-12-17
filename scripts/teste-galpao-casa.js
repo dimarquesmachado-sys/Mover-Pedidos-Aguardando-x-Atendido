@@ -2,7 +2,8 @@
 /* 16/12 — 🏠 O TAMANHO DA CASA DE CADA PRODUTO (passo 6f1 do docs/NORTE-ESTOQUE-INTELIGENTE.md). Pela peça de produção (lib/galpao-casa):
    a fatia de cada produto pela raiz quadrada do fluxo (só A e B; o critério do Codex: 4× o fluxo = 2× o espaço), o alvo em caixas
    inteiras com a capacidade de trava, o mínimo (2 dias, nunca menos que o maior pedido comum, nunca acima da casa menos uma caixa —
-   cortado e dito), a casa pequena demais (o caso do Codex: 1 caixa de 100 com 10 soltas) e o que fica sem número. */
+   cortado e dito), a casa pequena demais (o caso do Codex: 1 caixa de 100 com 10 soltas), o que fica sem número e a casa sugerida (6f2a:
+   o COI, só 🟢/🟡, a casa de um não é de outro, a posição já dele primeiro, o par perto, sem congestionar a rua, o que não cabe pulado). */
 const assert = require('assert');
 const C = require('../lib/galpao-casa');
 let _fim = false;
@@ -76,5 +77,70 @@ assert.deepStrictEqual([0, 2.5, '24', null].map((c) => t({ por_caixa: c }).caixa
 assert.deepStrictEqual([t({ por_caixa: null }).alvo, t({ por_caixa: null }).alvo_caixas], [200, 200]);
 assert.deepStrictEqual(C.tamanho().avisos, ['sem a medida da posição: sem máximo (—)', 'sem o giro do produto: sem mínimo', 'sem o volume da área de picking: sem alvo']);
 
+/* ═══ 6f2a — a casa sugerida ═══ */
+{ const pos = {
+    'R-01-01-01': { zona: 'ouro', rua: 'R', andar: 1 }, 'R-03-01-01': { zona: 'ouro', rua: 'R', andar: 2 }, 'R-05-01-01': { zona: 'mao', rua: 'R', andar: 3, fundo: true },
+    'R-01-02-01': { zona: 'empilhadeira', rua: 'R', andar: 1 },
+    'S-01-01-01': { zona: 'ouro', rua: 'S', andar: 1 }, 'S-03-01-01': { zona: 'ouro', rua: 'S', andar: 2 }, 'S-05-01-01': { zona: 'ouro', rua: 'S', andar: 3 },
+    'S-07-01-01': { zona: 'escada', rua: 'S', andar: 4 }, 'T-01-01-01': { zona: null, rua: 'T', andar: 1 }, 'J-13-01-01': { zona: null, defeito: true, rua: 'J', andar: null },
+    'U-01-01-01': { zona: 'ouro', rua: 'U', andar: 1 },   /* (com outro produto contado: não é sugerida) */
+  };
+  const pr = {
+    P1: { classe: 'A', visitas_dia: 10, fluxo_cm3_dia: 100 },                       /* COI 1, o mais visitado: escolhe primeiro */
+    P3: { classe: 'A', visitas_dia: 4, fluxo_cm3_dia: 16, afins: [{ sku: 'P1' }] },  /* COI 1: a rua do P1 já passaria dos 40% */
+    P7: { classe: 'B', visitas_dia: 2, fluxo_cm3_dia: 4 },                          /* COI 1: já está numa 🟡 — não mexe */
+    P4: { classe: 'B', visitas_dia: 1, fluxo_cm3_dia: 1, afins: [{ sku: 'Z' }, { sku: 'P3' }] },   /* COI 1: perto do P3 */
+    P2: { classe: 'A', visitas_dia: 5, fluxo_cm3_dia: 400 },                        /* COI 4 */
+    P5: { classe: 'A', visitas_dia: 3, fluxo_cm3_dia: null },                       /* sem COI: depois, pelas visitas */
+    P8: { classe: 'A', visitas_dia: 1 },                                            /* sem posição sobrando */
+    P6: { classe: 'C', visitas_dia: 50, fluxo_cm3_dia: 1 }, PN: { classe: null, visitas_dia: 50, fluxo_cm3_dia: 1 }, PX: null,
+  };
+  const ocupacao = { 'R-05-01-01': ['P7'], 'U-01-01-01': ['OUTRO'] };
+  const r = C.sugerir({ produtos: pr, posicoes: pos, ocupacao });
+  assert.deepStrictEqual(r.casas, {
+    P1: { codigo: 'R-01-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: false },
+    P3: { codigo: 'S-01-01-01', zona: 'ouro', rua: 'S', andar: 1, ja_esta: false },
+    P7: { codigo: 'R-05-01-01', zona: 'mao', rua: 'R', andar: 3, ja_esta: true },
+    P4: { codigo: 'S-03-01-01', zona: 'ouro', rua: 'S', andar: 2, ja_esta: false, perto_de: 'P3' },
+    P2: { codigo: 'S-05-01-01', zona: 'ouro', rua: 'S', andar: 3, ja_esta: false },
+    P5: { codigo: 'R-03-01-01', zona: 'ouro', rua: 'R', andar: 2, ja_esta: false, congestiona: true },
+  });
+  assert.deepStrictEqual(Object.keys(r.casas), ['P1', 'P3', 'P7', 'P4', 'P2', 'P5'], 'a ordem do COI (o menor primeiro; empate, o mais visitado; sem COI, por último)');
+  assert.deepStrictEqual(r.sem_casa, { P8: 'nenhuma posição 🟢/🟡 livre onde ele caiba' });
+  assert.deepStrictEqual(r.uso_rua, { R: 0.565, S: 0.391 }, 'das 23 visitas A: R 10 + 3, S 4 + 5 (o B não pesa)');
+  /* o caso do Codex (16/12): quem já está na rua pesa ANTES de o primeiro da fila escolher — o de COI menor não vai pra rua dele */
+  { const pc = { 'R-01-01-01': { zona: 'ouro', rua: 'R', andar: 1 }, 'R-02-01-01': { zona: 'ouro', rua: 'R', andar: 1 }, 'S-03-01-01': { zona: 'ouro', rua: 'S', andar: 2 } };
+    const rc = C.sugerir({ produtos: { F: { classe: 'A', visitas_dia: 4, fluxo_cm3_dia: 1 }, Q: { classe: 'A', visitas_dia: 6, fluxo_cm3_dia: 100 } }, posicoes: pc, ocupacao: { 'R-01-01-01': ['Q'] } });
+    assert.deepStrictEqual(rc.casas, { F: { codigo: 'S-03-01-01', zona: 'ouro', rua: 'S', andar: 2, ja_esta: false }, Q: { codigo: 'R-01-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: true } });
+    assert.deepStrictEqual(rc.uso_rua, { R: 0.6, S: 0.4 });
+    /* os dois já na mesma rua, que passa do limite: ficam (não mexe), mas ditos; sozinho na rua, não */
+    const rd = C.sugerir({ produtos: { F: { classe: 'A', visitas_dia: 4, fluxo_cm3_dia: 1 }, Q: { classe: 'A', visitas_dia: 6, fluxo_cm3_dia: 100 }, B1: { classe: 'B', visitas_dia: 1 } }, posicoes: pc, ocupacao: { 'R-01-01-01': ['Q'], 'R-02-01-01': ['F'], 'S-03-01-01': ['B1'] } });
+    assert.deepStrictEqual([rd.casas.F, rd.casas.Q, rd.casas.B1], [{ codigo: 'R-02-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: true, congestiona: true }, { codigo: 'R-01-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: true, congestiona: true }, { codigo: 'S-03-01-01', zona: 'ouro', rua: 'S', andar: 2, ja_esta: true }]);
+    assert.strictEqual(C.sugerir({ produtos: { Q: { classe: 'A', visitas_dia: 6 } }, posicoes: pc, ocupacao: { 'R-01-01-01': ['Q'] } }).casas.Q.congestiona, undefined, 'sozinho na rua: não congestiona'); }
+  /* toda rua passaria do limite: vai pra menos carregada (mesmo com outra antes na ordem do esforço) */
+  { const pm = { 'R-01-01-01': { zona: 'ouro', rua: 'R', andar: 1 }, 'R-03-01-01': { zona: 'ouro', rua: 'R', andar: 2 }, 'S-01-01-01': { zona: 'ouro', rua: 'S', andar: 1 }, 'S-03-01-01': { zona: 'ouro', rua: 'S', andar: 2 } };
+    const rm = C.sugerir({ produtos: { K1: { classe: 'A', visitas_dia: 10 }, K2: { classe: 'A', visitas_dia: 6 }, N: { classe: 'A', visitas_dia: 4, fluxo_cm3_dia: 1 } }, posicoes: pm, ocupacao: { 'R-03-01-01': ['K1'], 'S-03-01-01': ['K2'] } });
+    assert.deepStrictEqual([rm.casas.N, rm.casas.K1.congestiona, rm.casas.K2.congestiona], [{ codigo: 'S-01-01-01', zona: 'ouro', rua: 'S', andar: 1, ja_esta: false, congestiona: true }, undefined, true]); }
+  /* o 1º da rua sempre entra (sozinho com tudo, não congestiona); sem afinidade, a mais perto da entrada */
+  assert.deepStrictEqual(C.sugerir({ produtos: { X: { classe: 'A', visitas_dia: 10, fluxo_cm3_dia: 1 } }, posicoes: pos }).casas.X, { codigo: 'R-01-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: false });
+  /* o ouro antes da mão, mesmo mais longe; a posição já dele: a de menos esforço das que ele tem */
+  assert.strictEqual(C.sugerir({ produtos: { X: { classe: 'B', visitas_dia: 1 } }, posicoes: { 'R-05-01-01': pos['R-05-01-01'], 'S-05-01-01': pos['S-05-01-01'] } }).casas.X.codigo, 'S-05-01-01');
+  assert.deepStrictEqual(C.sugerir({ produtos: { X: { classe: 'B', visitas_dia: 1 } }, posicoes: pos, ocupacao: { 'R-05-01-01': ['X'], 'R-01-01-01': ['X'], 'S-03-01-01': ['X', 'Y'] } }).casas.X, { codigo: 'R-01-01-01', zona: 'ouro', rua: 'R', andar: 1, ja_esta: true });
+  /* o par perto só entre casas igualmente boas: a mão na rua do par perde pro ouro de outra rua */
+  { const pz = { 'R-01-01-01': pos['R-01-01-01'], 'R-05-01-01': pos['R-05-01-01'], 'S-05-01-01': pos['S-05-01-01'] };
+    const rz = C.sugerir({ produtos: { P: { classe: 'B', visitas_dia: 9, fluxo_cm3_dia: 1 }, X: { classe: 'B', visitas_dia: 1, fluxo_cm3_dia: 1, afins: [{ sku: 'P' }] } }, posicoes: pz });
+    assert.deepStrictEqual([rz.casas.P.codigo, rz.casas.X.codigo, rz.casas.X.perto_de], ['R-01-01-01', 'S-05-01-01', undefined]); }
+  /* nunca o alto, a escada, o sem zona ou o defeito */
+  const ruins = { 'R-01-02-01': pos['R-01-02-01'], 'S-07-01-01': pos['S-07-01-01'], 'T-01-01-01': pos['T-01-01-01'], 'J-13-01-01': pos['J-13-01-01'] };
+  assert.deepStrictEqual(C.sugerir({ produtos: { X: { classe: 'A', visitas_dia: 1 } }, posicoes: ruins, ocupacao: { 'R-01-02-01': ['X'] } }).sem_casa, { X: 'nenhuma posição 🟢/🟡 livre onde ele caiba' });
+  assert.deepStrictEqual(C.sugerir({ produtos: { X: { classe: 'A', visitas_dia: 1 } }, posicoes: { 'D-01-01-01': { zona: 'ouro', rua: 'D', andar: 1, defeito: true } } }).sem_casa, { X: 'nenhuma posição 🟢/🟡 livre onde ele caiba' }, 'a área de defeito nunca, mesmo com zona');
+  /* onde se sabe que não cabe: pula; o que não se sabe (ou estoura), vale */
+  const cabe = (sku, c) => { if (c === 'S-01-01-01') throw new Error('x'); return sku === 'X' && c === 'R-01-01-01' ? false : null; };
+  assert.strictEqual(C.sugerir({ produtos: { X: { classe: 'A', visitas_dia: 1 } }, posicoes: pos, cabe }).casas.X.codigo, 'S-01-01-01');
+  /* o limite da rua por parâmetro */
+  assert.strictEqual(C.sugerir({ produtos: pr, posicoes: pos, ocupacao, limiteRua: 0.7 }).casas.P3.codigo, 'R-03-01-01', 'com 70%, o P3 fica na rua do P1 (perto dele)');
+  assert.deepStrictEqual(C.sugerir(), { casas: {}, sem_casa: {}, uso_rua: {} });
+  assert.deepStrictEqual([C.LIMITE_RUA, C.ZONAS_CASA], [0.4, ['ouro', 'mao']]); }
+
 _fim = true;
-console.log('ok — 🏠 o tamanho da casa: a fatia pela raiz quadrada do fluxo (só A e B; 4× o fluxo = 2× o espaço), o alvo em caixas inteiras (pelo menos o mínimo + 1 caixa; a capacidade de trava), o mínimo (2 dias, o maior pedido comum, a casa menos uma caixa — cortado e dito), a casa pequena demais e o que fica sem número');
+console.log('ok — 🏠 a casa sugerida (o COI, só 🟢/🟡, sem dividir, a já dele primeiro, o par perto, os 40% da rua, o que não cabe) e o tamanho da casa: a fatia pela raiz quadrada do fluxo (só A e B; 4× o fluxo = 2× o espaço), o alvo em caixas inteiras (pelo menos o mínimo + 1 caixa; a capacidade de trava), o mínimo (2 dias, o maior pedido comum, a casa menos uma caixa — cortado e dito), a casa pequena demais e o que fica sem número');
