@@ -42,16 +42,10 @@
    "para": "      else soma = tem / cabem;"
   },
   {
-   "nome": "r7 o cabem sem a deitada",
+   "nome": "r7 o cabem sem a conta",
    "arquivo": "lib/galpao-palete.js",
-   "de": "  return c.deitada && c.deitada.caixas > 0 ? c.deitada.caixas : 0;",
-   "para": "  return 0;"
-  },
-  {
-   "nome": "r8 o cabem pela deitada mesmo em pé cabendo",
-   "arquivo": "lib/galpao-palete.js",
-   "de": "  if (c.caixas > 0) return c.caixas;\n",
-   "para": ""
+   "de": "  if (!c || c.caixas == null) return null;\n  return c.caixas;",
+   "para": "  if (!c || c.caixas == null) return null;\n  return c.outro ? c.outro.caixas : c.caixas;"
   },
   {
    "nome": "r9 o não fecha some",

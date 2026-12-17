@@ -261,20 +261,20 @@
   {
    "nome": "c11 a deitada sempre",
    "arquivo": "lib/galpao-palete.js",
-   "de": "  if (dt && dt.caixas > emPe.caixas) r.deitada = dt;",
-   "para": "  if (dt) r.deitada = dt;"
+   "de": "  const deitada = dt.caixas > emPe.caixas;",
+   "para": "  const deitada = true;"
   },
   {
-   "nome": "c12 a deitada nunca",
+   "nome": "c12 a deitada nunca (o em pé sempre, mesmo cabendo menos)",
    "arquivo": "lib/galpao-palete.js",
-   "de": "  if (dt && dt.caixas > emPe.caixas) r.deitada = dt;\n",
-   "para": ""
+   "de": "  const deitada = dt.caixas > emPe.caixas;",
+   "para": "  const deitada = false;"
   },
   {
    "nome": "c13 o peso das caixas pelas camadas",
    "arquivo": "lib/galpao-palete.js",
-   "de": "Math.round(o.caixas * L.peso_caixa_kg * 10) / 10",
-   "para": "Math.round(o.camadas * L.peso_caixa_kg * 10) / 10"
+   "de": "r.peso_kg = Math.round(r.caixas * L.peso_caixa_kg * 10) / 10;",
+   "para": "r.peso_kg = Math.round(r.camadas * L.peso_caixa_kg * 10) / 10;"
   },
   {
    "nome": "c14 a área e a altura trocadas",
@@ -325,16 +325,28 @@
    "para": ".sort((u, v) => u.caixas - v.caixas)[0]"
   },
   {
-   "nome": "c22 a deitada sem o peso",
+   "nome": "c22 no empate, a deitada",
    "arquivo": "lib/galpao-palete.js",
-   "de": "for (const o of [r, r.deitada])",
-   "para": "for (const o of [r])"
+   "de": "  const deitada = dt.caixas > emPe.caixas;",
+   "para": "  const deitada = dt.caixas >= emPe.caixas;"
   },
   {
    "nome": "c23 o palete que não entra responde 0 antes de olhar a caixa",
    "arquivo": "lib/galpao-palete.js",
    "de": "  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return",
    "para": "  if (lugar.tipo === 'palete' && !lugar.palete_entra) return { caixas: 0, limitado_por: 'largura' };\n  if (!m) return { caixas: null, motivo: 'sem_caixa' };\n  if (lugar.tipo === 'palete' && !lugar.palete_entra) return"
+  },
+  {
+   "nome": "c30 sem o outro jeito à parte",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (o.por_camada > 0) r.outro =",
+   "para": "  if (false) r.outro ="
+  },
+  {
+   "nome": "c31 o sentido sempre em pé",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ sentido: deitada ? 'deitada' : 'em_pe', lugar }",
+   "para": "{ sentido: 'em_pe', lugar }"
   }
  ]
 }

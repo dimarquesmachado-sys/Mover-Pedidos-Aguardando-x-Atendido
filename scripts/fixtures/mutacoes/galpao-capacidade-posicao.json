@@ -138,10 +138,10 @@
    "para": "const tem = '';"
   },
   {
-   "nome": "k23 a deitada some",
+   "nome": "k23 a deitada sem dizer no título",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "dt ? 'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas)",
-   "para": "'cabem ' + cx(c.caixas)"
+   "de": "(c.sentido === 'deitada' ? ', deitada' : ', em pé')",
+   "para": "', em pé'"
   },
   {
    "nome": "k24 a conta sem número aparece",
@@ -162,10 +162,10 @@
    "para": "(un ? ' un.' : ' caixas')"
   },
   {
-   "nome": "k27 o só deitada vira cabem 0",
+   "nome": "k27 o não cabe pela deitada que cabe",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "c.caixas === 0 ? 'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas) : ",
-   "para": ""
+   "de": "  if (c.caixas === 0) return '<span class=\"tag-cap nao\"",
+   "para": "  if (c.caixas <= 8) return '<span class=\"tag-cap nao\""
   },
   {
    "nome": "k28 o selo comprido vaza no celular estreito",

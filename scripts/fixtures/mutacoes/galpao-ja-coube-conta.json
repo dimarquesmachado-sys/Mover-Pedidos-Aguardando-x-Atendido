@@ -25,9 +25,9 @@
    "para": "if (false) {"
   },
   {
-   "nome": "c4 o empilhamento só em pé",
+   "nome": "c4 o empilhamento só pelo jeito da conta",
    "arquivo": "lib/galpao-ja-coube.js",
-   "de": "Math.max(Number(cap.por_camada) || 0, (cap.deitada && Number(cap.deitada.por_camada)) || 0)",
+   "de": "Math.max(Number(cap.por_camada) || 0, (cap.outro && Number(cap.outro.por_camada)) || 0)",
    "para": "(Number(cap.por_camada) || 0)"
   },
   {
@@ -49,9 +49,9 @@
    "para": "if (false) return cap;   /* (o que já coube"
   },
   {
-   "nome": "c8 a deitada da conta junto",
+   "nome": "c8 o outro jeito da conta junto",
    "arquivo": "lib/galpao-ja-coube.js",
-   "de": "  delete r.deitada;",
+   "de": "  delete r.outro;",
    "para": "  void 0;"
   },
   {

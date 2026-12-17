@@ -1600,8 +1600,8 @@ function respostaMaster(sim, nao, m){
 }
 const porCaixaHtml = (id) => '<label class="por-caixa"' + (id ? ' id="' + id + 'R"' : '') + ' title="quantas peças vêm em cada caixa master" hidden><input class="qpc"' + (id ? ' id="' + id + '"' : '') + ' inputmode="numeric" autocomplete="off" maxlength="4"> peças por caixa</label>';
 /* 15/12 (passo 6b2, docs/NORTE-ESTOQUE-INTELIGENTE.md) — 🧱 QUANTO CABE AQUI desta caixa master (a rota manda `capacidade`, de
-   lib/galpao-palete › capacidadeDoItem): "cabem 20 cx · tem 8"; a deitada que põe mais, junto; a que não cabe, em vermelho, com o
-   porquê. Sem a conta (falta medida, caixas de tamanhos diferentes, nível de chapa): nada (nunca um número inventado) */
+   lib/galpao-palete › capacidadeDoItem): "cabem 20 cx · tem 8" — do jeito que cabe mais, em pé ou deitada (D4, 16/12: o dono, "os
+   estoquistas fazem da forma pra caber mais"; o jeito vai no título); a que não cabe, em vermelho, com o porquê. Sem a conta (falta medida, caixas de tamanhos diferentes, nível de chapa): nada (nunca um número inventado) */
 const CAP_PORQUE = { largura: 'o palete não entra no vão', area: 'a caixa é maior que o lugar', altura: 'a caixa é mais alta que o lugar' };
 const capTag = (c) => {
   if (!c || c.caixas == null) return '';
@@ -1610,7 +1610,6 @@ const capTag = (c) => {
   const un = c.fonte === 'unidade';
   const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');
   const caixaTxt = c.caixa ? (un ? 'do produto ' : '') + MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '') : '';
-  const dt = c.deitada && c.deitada.caixas > c.caixas ? c.deitada : null;
   const tem0 = c.tem != null ? ' · tem ' + c.tem : '';
   /* 16/12 (passo 6c3) — o que JÁ COUBE passou da conta das medidas: vale ele — "já couberam 25 caixas · tem 20"; no título, a conta e
      de onde veio (a posição de mesma medida e a data da contagem). Cortado por uma trava (peso, empilhamento): "cabem N", e o porquê */
@@ -1622,14 +1621,12 @@ const capTag = (c) => {
       (c.limitado_por === 'peso' ? ' · limitado pelo peso' : c.limitado_por === 'empilhamento' ? ' · limitado pelo empilhamento' : '');
     return '<span class="tag-cap" title="' + esc(titJ) + '">🧱 ' + (c.caixas < j.caixas ? 'cabem ' : 'já couberam ') + cx(c.caixas) + tem0 + '</span>';
   }
-  if (c.caixas === 0 && !dt) return '<span class="tag-cap nao" title="' + esc('a caixa ' + caixaTxt + ' não cabe nesta posição: ' + (CAP_PORQUE[c.limitado_por] || 'pela medida')) + '">🧱 não cabe aqui</span>';
-  const tit = (c.caixas > 0 ? c.camadas + (c.camadas === 1 ? ' camada' : ' camadas') + ' de ' + c.por_camada + ', em pé' : 'em pé não cabe') +
-    (dt ? '; deitada: ' + dt.camadas + (dt.camadas === 1 ? ' camada' : ' camadas') + ' de ' + dt.por_camada : '') + (caixaTxt ? ' · a caixa ' + caixaTxt : '') +
+  if (c.caixas === 0) return '<span class="tag-cap nao" title="' + esc('a caixa ' + caixaTxt + ' não cabe nesta posição: ' + (CAP_PORQUE[c.limitado_por] || 'pela medida')) + '">🧱 não cabe aqui</span>';
+  const tit = c.camadas + (c.camadas === 1 ? ' camada' : ' camadas') + ' de ' + c.por_camada + (c.sentido === 'deitada' ? ', deitada' : ', em pé') + (caixaTxt ? ' · a caixa ' + caixaTxt : '') +
     (c.limitado_por === 'peso' ? ' · limitado pelo peso' : c.limitado_por === 'empilhamento' ? ' · limitado pelo empilhamento' : '');
   const tem = c.tem != null ? ' · tem ' + c.tem : '';
-  /* (o texto curto: "cabem 30 caixas · tem 8"; com a deitada que põe mais, "cabem 18 (deitada 20)"; só deitada, "só deitada: cabem 2") */
-  const txt = c.caixas === 0 ? 'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas) : dt ? 'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada ' + dt.caixas + ')' : 'cabem ' + cx(c.caixas);
-  return '<span class="tag-cap" title="' + esc(tit) + '">🧱 ' + txt + tem + '</span>';
+  /* (o texto curto: "cabem 30 caixas · tem 8" — o jeito, em pé ou deitada, fica no título: o estoquista arruma do jeito que cabe) */
+  return '<span class="tag-cap" title="' + esc(tit) + '">🧱 cabem ' + cx(c.caixas) + tem + '</span>';
 };
 const deCaixa = (x) => (x && Array.isArray(x.lpn) && x.lpn.length ? ' · ' + x.lpn.length + ' com código' : x && x.por_caixa ? ' de ' + esc(x.por_caixa) : '');   /* (v144: as caixas com código da posição) */
 function ligarPorCaixa(caixa, rotulo, campo, p, conhecida, nao, m, med, medConhecida, depois){

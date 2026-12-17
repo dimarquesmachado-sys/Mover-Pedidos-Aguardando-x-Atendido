@@ -595,7 +595,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D1 | Onde fica a **bancada de embalagem** e a **doca** de entrada (marcar uma vez no mapa) | a entrada de cada rua; o "fundo da rua" do 10b |
 | D2 | **Até que altura** o estoquista pega sem escada (a zona de ouro da estante) | bandeja com o topo entre 40 cm e 160 cm do chão = 🟢; até 180 cm = 🟡; acima = 🟠 |
 | D3 | Os **limites de peso** (posição, nível, módulo, bandeja) e, até lá, o peso que não sobe | caixa de 25 kg ou mais não vai acima do nível 01 |
-| D4 | **Empilhamento**: quantas camadas a caixa aguenta, e se pode deitar (por produto, ou aprender da contagem) | em pé; camadas até a altura (sem limite próprio); frágil (`fragil/`) nunca embaixo de pesado |
+| D4 | **Empilhamento**: quantas camadas a caixa aguenta, e se pode deitar (por produto, ou aprender da contagem) | **deitar: decidido** (o dono, 16/12: "Praticamente nao tem essa de deitada, de pé, os estoquistas fazem da forma pra caber mais, que de pra montar o palete ou estante") — a conta vale o jeito que cabe mais (`lib/galpao-palete › capacidade`); camadas até a altura (sem limite próprio); frágil (`fragil/`) nunca embaixo de pesado |
 | D5 | **O tamanho da área de picking** (o volume que as casas somam, dividido pela raiz quadrada) e a folga do mínimo | as casas que existirem (a soma do que cabe nelas); mínimo = 2 dias de peças, nunca menos que o maior pedido comum |
 | D6 | Estante: **pode dividir bandeja** entre produtos? | sim, na estante (até 2 produtos por bandeja); no porta-palete, nunca |
 | D7 | O que é **posição mal usada** (o % do que cabe) | menos de 20% |
