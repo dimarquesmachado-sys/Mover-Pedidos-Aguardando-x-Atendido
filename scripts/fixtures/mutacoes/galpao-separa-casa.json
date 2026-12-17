@@ -1,0 +1,62 @@
+{
+ "origem": "17/12/2026 — passo 6f3 do norte do estoque: a separação tira da 🏠 casa fixada primeiro",
+ "testes": [
+  "scripts/teste-galpao-separa-casa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a casa não conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const ordem = (a, b) => daCasa(a) - daCasa(b) || menos(a, b);",
+   "para": "const ordem = (a, b) => menos(a, b);"
+  },
+  {
+   "nome": "c2 a casa por último",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "daCasa = (c) => (casa && c.endereco === casa ? 0 : 1);",
+   "para": "daCasa = (c) => (casa && c.endereco === casa ? 1 : 0);"
+  },
+  {
+   "nome": "c3 as soltas sem a casa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const soltas = cand.filter((c) => !c.master).sort(ordem)",
+   "para": "const soltas = cand.filter((c) => !c.master).sort(menos)"
+  },
+  {
+   "nome": "c4 as masters sem a casa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "masters = cand.filter((c) => c.master && !c.cx).sort(ordem)",
+   "para": "masters = cand.filter((c) => c.master && !c.cx).sort(menos)"
+  },
+  {
+   "nome": "c5 abrir caixa sem a casa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(cobre(a) === cobre(b) ? 0 : cobre(a) ? -1 : 1) || ordem(a, b));",
+   "para": "(cobre(a) === cobre(b) ? 0 : cobre(a) ? -1 : 1) || menos(a, b));"
+  },
+  {
+   "nome": "c6 a casa que estoura trava a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    try { const c = opcoes.casaFixa(k); return typeof c === 'string' && c ? c : null; } catch (e) { return null; }",
+   "para": "    const c = opcoes.casaFixa(k); return typeof c === 'string' && c ? c : null;"
+  },
+  {
+   "nome": "c7 a rota sem a casa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "finalizados: ctx.CONFERIDOS_FILE ? finalizadosAgora : undefined, casaFixa }));",
+   "para": "finalizados: ctx.CONFERIDOS_FILE ? finalizadosAgora : undefined }));"
+  },
+  {
+   "nome": "c8 a rota lê a chave errada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "return r.ok && r.fixas[k] ? r.fixas[k].codigo : null;",
+   "para": "return r.ok && r.fixas[String(k).toLowerCase()] ? r.fixas[String(k).toLowerCase()].codigo : null;"
+  },
+  {
+   "nome": "c9 a casa que não cobre leva tudo e ninguém completa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    for (const c of soltas) { if (falta <= 0) break; tirar(c, Math.min(c.livre, falta)); }",
+   "para": "    for (const c of soltas.slice(0, 1)) { if (falta <= 0) break; tirar(c, Math.min(c.livre, falta)); }"
+  }
+ ]
+}

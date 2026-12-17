@@ -730,7 +730,8 @@ como hoje. Uma linha por produto, com a quantidade somada.
 
 **De onde tirar** (por produto): as posições contadas DA EMPRESA (cada empresa separa o que é dela, na contagem dela), fora
 a área de defeito e as marcadas "não tem aqui", menos o que outras listas abertas reservaram; da que tem menos pra que tem
-mais (empate: a ordem do endereço; desde o passo 3b, a unidade solta antes da 📦 caixa master); vai pegando até completar. O que não couber fica "sem posição": a lista mostra o local
+mais (empate: a ordem do endereço; desde o passo 3b, a unidade solta antes da 📦 caixa master; desde 17/12 — passo 6f3 do
+docs/NORTE-ESTOQUE-INTELIGENTE.md —, a 🏠 casa fixada pelo admin antes das outras do mesmo tipo); vai pegando até completar. O que não couber fica "sem posição": a lista mostra o local
 do Bling, como hoje — o inventário ainda está acontecendo, e produto não contado não pode travar a separação.
 
 **A reserva** é o que as listas abertas ainda não pegaram, posição por posição. A lista fecha quando tudo foi pego (ou dado

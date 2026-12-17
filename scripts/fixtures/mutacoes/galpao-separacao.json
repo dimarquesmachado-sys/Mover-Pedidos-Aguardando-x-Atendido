@@ -344,14 +344,14 @@
   {
    "nome": "h1 a caixa master fechada sem ir pro fim",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const soltas = cand.filter((c) => !c.master).sort(menos),",
-   "para": "const soltas = cand.slice().sort(menos),"
+   "de": "const soltas = cand.filter((c) => !c.master).sort(ordem),",
+   "para": "const soltas = cand.slice().sort(ordem),"
   },
   {
    "nome": "h2 a caixa master fechada antes da solta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const soltas = cand.filter((c) => !c.master).sort(menos), masters = cand.filter((c) => c.master && !c.cx).sort(menos),",
-   "para": "const soltas = cand.filter((c) => c.master).sort(menos), masters = cand.filter((c) => !c.master && !c.cx).sort(menos),"
+   "de": "const soltas = cand.filter((c) => !c.master).sort(ordem), masters = cand.filter((c) => c.master && !c.cx).sort(ordem),",
+   "para": "const soltas = cand.filter((c) => c.master).sort(ordem), masters = cand.filter((c) => !c.master && !c.cx).sort(ordem),"
   },
   {
    "nome": "h3 a marca da caixa master não chega na conta",
@@ -392,8 +392,8 @@
   {
    "nome": "b3f abrir sem preferir a que cobre (abre duas)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "(cobre(a) === cobre(b) ? 0 : cobre(a) ? -1 : 1) || menos(a, b)",
-   "para": "menos(a, b)"
+   "de": "(cobre(a) === cobre(b) ? 0 : cobre(a) ? -1 : 1) || ordem(a, b)",
+   "para": "ordem(a, b)"
   },
   {
    "nome": "b3g a posição da master sem as peças por caixa",
