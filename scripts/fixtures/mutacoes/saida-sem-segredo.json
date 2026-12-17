@@ -222,6 +222,36 @@
    "para": "{ value: limpa, writable: false, configurable: true, enumerable: false }"
   },
   {
+   "nome": "o12 sem teto de chaves por requisição",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "      if (++vistas > MAX_CHAVES_DA_REQUISICAO) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "o13 a resposta coberta leva o ETag do conteúdo original",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "{ r.removeHeader('ETag'); r.removeHeader('Content-MD5'); }",
+   "para": "{ void 0; }"
+  },
+  {
+   "nome": "o14 o write() coberto leva o ETag do conteúdo original",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    if (!novo) return _write.apply(this, arguments);\n    semResumoDoOriginal(this);\n",
+   "para": "    if (!novo) return _write.apply(this, arguments);\n"
+  },
+  {
+   "nome": "o15 o aviso não tem teto por minuto",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  if (++estado.avisosNoMinuto > MAX_AVISOS_POR_MINUTO) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "o16 a chave no header x-ritmo-key volta na resposta",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "'x-api-key', 'x-ritmo-key', ",
+   "para": "'x-api-key', "
+  },
+  {
    "nome": "s1 o servidor não protege a resposta",
    "arquivo": "index.js",
    "de": "  saidaSemSegredo.protegerResposta(res, req);",
