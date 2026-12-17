@@ -128,26 +128,26 @@
   {
    "nome": "h6 o bipe novo não desfaz a pergunta (o Sim velho vale)",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe",
-   "para": "  $('guPergunta').hidden = true;   /* (outro bipe"
+   "de": "  g0.perguntaDef = null; g0.perguntaMot = null; $('guPergunta').hidden = true;   /* (outro bipe",
+   "para": "  g0.perguntaMot = null; $('guPergunta').hidden = true;   /* (outro bipe"
   },
   {
    "nome": "h7 o bipe novo deixa a pergunta velha na tela",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe",
-   "para": "  g0.perguntaDef = null;   /* (outro bipe"
+   "de": "  g0.perguntaDef = null; g0.perguntaMot = null; $('guPergunta').hidden = true;   /* (outro bipe",
+   "para": "  g0.perguntaDef = null; g0.perguntaMot = null;   /* (outro bipe"
   },
   {
    "nome": "h8 o Sim não leva a marca",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true });",
-   "para": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: false });"
+   "de": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true, motivo: null });",
+   "para": "Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: false, motivo: null });"
   },
   {
    "nome": "h9 o Sim herda a quantidade digitada antes",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "defeito: true }); $('fGuQtd').value = ''; }",
-   "para": "defeito: true }); }"
+   "de": "defeito: true, motivo: null }); $('fGuQtd').value = ''; }",
+   "para": "defeito: true, motivo: null }); }"
   },
   {
    "nome": "h10 o Não deixa a etiqueta no campo",
@@ -182,26 +182,26 @@
   {
    "nome": "h15 a tentativa guardada perde a marca",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "qtd: n }, g0.defeito ? { defeito: true } : {}));",
-   "para": "qtd: n }, false ? { defeito: true } : {}));"
+   "de": "qtd: n }, g0.defeito ? { defeito: true } : {}, g0.motivo ?",
+   "para": "qtd: n }, false ? { defeito: true } : {}, g0.motivo ?"
   },
   {
    "nome": "h16 a tentativa lida perde a marca",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "x.defeito === true ? { defeito: true } : {}) : null;   /* (13/12",
-   "para": "false ? { defeito: true } : {}) : null;   /* (13/12"
+   "de": "x.defeito === true ? { defeito: true } : {},\n    motivoOk(x)",
+   "para": "false ? { defeito: true } : {},\n    motivoOk(x)"
   },
   {
    "nome": "h17 a tentativa que volta não traz a marca",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });",
-   "para": "mandado: pd.pos + '|' + pd.qtd, defeito: false });"
+   "de": "mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true, motivo:",
+   "para": "mandado: pd.pos + '|' + pd.qtd, defeito: false, motivo:"
   },
   {
    "nome": "h18 a posição boa herda a marca do Sim de antes",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "ja: it ? it.qtd : null, tirar: null, defeito: false });",
-   "para": "ja: it ? it.qtd : null, tirar: null });"
+   "de": "ja: it ? it.qtd : null, tirar: null, defeito: false, motivo: null });",
+   "para": "ja: it ? it.qtd : null, tirar: null, motivo: null });"
   },
   {
    "nome": "h19 a posição não diz que é área de defeito",

@@ -25,6 +25,11 @@
   lib/galpao-guardar-onde): quanto vai pra 🏠 casa dele (e quantas caixas abrir lá), as 📦 caixas fechadas pra reserva e as 🧩 peças
   soltas, cada parte com a posição sugerida, 2 alternativas e o porquê. É LEITURA: não reserva nada e não trava o bipe — quem guarda
   bipa a sugerida ou outra, como antes. A sugestão que não veio (sem rede, a outra empresa, a planta) é dita em uma linha e o bipe segue.
+  (17/12 — passo 6g2b2) O MOTIVO DE GUARDAR FORA DA SUGESTÃO: bipada uma posição que não é a casa nem uma das sugeridas (ou alternativas),
+  a tela pergunta o porquê num toque (estava ocupada · não coube · outro — ou ↩ Voltar, e bipa outra); a posição NO ALTO (🔴/🟠 — a
+  lista `alto` vem do servidor) quando algo do que chega vai embaixo (a da casa, a solta, e tudo do A/B sem casa — o `embaixo` do servidor)
+  pede a confirmação com o porquê ("no alto, só caixa fechada"; ou "este produto vai todo embaixo"). O motivo vai com o guardado (e na tentativa sem resposta, que volta igual) e fica na linha da entrada no 🕘 Histórico.
+  Sem a sugestão na tela (ainda chegando, ou que não veio), nada é perguntado: não há com o que comparar.
 -->
 <style>
   :root{
@@ -354,8 +359,11 @@ function lerPend(k){
   if (!semArmazem) { try { v = localStorage.getItem(chaveP(k)); } catch (e) { semArmazem = true; } }
   if (semArmazem) x = pendMem[k] || null;
   else if (v != null) { try { x = JSON.parse(v); } catch (e) { x = null; } }
-  return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0 ? Object.assign({ envio: x.envio, pos: x.pos, qtd: x.qtd }, x.defeito === true ? { defeito: true } : {}) : null;   /* (13/12: a peça com defeito, na área de defeito) */
+  return x && /^[A-Za-z0-9_-]{8,64}$/.test(String(x.envio)) && typeof x.pos === 'string' && x.pos && Number.isInteger(x.qtd) && x.qtd > 0 ? Object.assign({ envio: x.envio, pos: x.pos, qtd: x.qtd }, x.defeito === true ? { defeito: true } : {},
+    motivoOk(x) ? { motivo: x.motivo, sugeridas: x.sugeridas.slice() } : {}) : null;   /* (13/12: a peça com defeito, na área de defeito; 17/12, 6g2b2: o motivo de guardar fora da sugestão) */
 }
+/* (6g2b2) o motivo guardado na tentativa: um dos da pergunta, com as sugeridas (até 3) */
+const motivoOk = (x) => !!(x && typeof x.motivo === 'string' && Object.prototype.hasOwnProperty.call(MOTIVO_TXT, x.motivo) && Array.isArray(x.sugeridas) && x.sugeridas.length <= 3 && x.sugeridas.every((c) => typeof c === 'string' && c));
 function gravarPend(k, x, soEste){
   /* (a resposta de UM envio só apaga a tentativa se ela ainda for a dele: outra aba pode ter começado outra nesse meio) */
   if (!x && soEste) { const at = lerPend(k); if (at && at.envio !== soEste) return; }
@@ -412,21 +420,67 @@ function sugestaoHtml(r){
   if (!partes.length && !av.length) return '<div class="sg-tit">💡 Sem sugestão pra este produto — bipe onde você guardar</div>';
   return '<div class="sg-tit">💡 Onde guardar</div>' + partes.join('') + av.map((x) => '<div class="sg-av">⚠️ ' + esc(x) + '</div>').join('');
 }
-/* a sugestão entra no quadro sem mexer no resto dele (a pergunta aberta, o foco, a quantidade): só na etiqueta */
+/* a sugestão entra no quadro sem mexer no resto dele (a pergunta aberta, o foco, a quantidade): só na etiqueta — e (6g2b2) não com uma
+   pergunta aberta (a do motivo, a da área de defeito): no celular ela empurrava a pergunta e os botões pra baixo da tela; a do motivo já
+   diz qual é a sugerida */
 function mostrarSugestao(){
   if (!gu) return;
   $('guSug').innerHTML = gu.sugHtml || '';
-  $('guSug').hidden = gu.passo !== 'pos' || !gu.sugHtml;
+  $('guSug').hidden = gu.passo !== 'pos' || !gu.sugHtml || !!gu.perguntaMot || !!gu.perguntaDef;
 }
 /* o pedido ao servidor, quando o quadro abre (`g0`: o quadro daquela vez — fechado ou aberto pra outro produto, a resposta não entra).
    O que não veio é uma linha; o 401 recarrega a tela (api) */
 async function carregarSugestao(g0){
-  let h;
-  try { h = sugestaoHtml(await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g0.sku) + '&qtd=' + g0.falta)); }
-  catch (e) { h = e.status === 401 ? '' : '<div class="sg-av">💡 Sem sugestão agora (' + esc(e.message) + ') — bipe onde você guardar</div>'; }
+  let h, r = null;
+  try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g0.sku) + '&qtd=' + g0.falta); h = sugestaoHtml(r); }
+  catch (e) { r = null; h = e.status === 401 ? '' : '<div class="sg-av">💡 Sem sugestão agora (' + esc(e.message) + ') — bipe onde você guardar</div>'; }
   if (gu !== g0) return;
+  g0.sug = r;   /* (6g2b2: com o que o bipe se compara — a que não veio, nada) */
   g0.sugHtml = h;
   mostrarSugestao();
+}
+/* ═══ 17/12 (passo 6g2b2) — O MOTIVO DE GUARDAR FORA DA SUGESTÃO (ver o cabeçalho). As posições que a sugestão mostrou — as mesmas
+   partes que o sugestaoHtml desenha: a casa quando recebe, e as sugeridas e alternativas da reserva e das soltas — e a 1ª de cada
+   parte (a que vai no motivo) ═══ */
+const MOTIVO_TXT = { ocupada: 'estava ocupada', nao_coube: 'não coube', outro: 'outro motivo' };   /* (os de rotas-galpao-entradas › MOTIVOS) */
+function sugeridasDe(r){
+  const d = r && r.divisao && typeof r.divisao === 'object' ? r.divisao : {}, todas = [], primeiras = [];
+  if (d.casa && typeof d.casa.codigo === 'string' && d.casa.codigo && inteiroPos(d.casa.pecas)) { todas.push(d.casa.codigo); primeiras.push(d.casa.codigo); }
+  const partes = [d.reserva && inteiroPos(d.reserva.caixas) ? r.reserva : null, d.solta && inteiroPos(d.solta.pecas) ? r.solta : null];
+  for (const l of partes) {
+    const s = l && Array.isArray(l.sugestoes) ? l.sugestoes.filter((x) => x && typeof x.codigo === 'string' && x.codigo) : [];
+    if (!s.length) continue;
+    primeiras.push(s[0].codigo);
+    for (const x of s) todas.push(x.codigo);
+  }
+  return { todas, primeiras };
+}
+/* a posição bipada fora do que a sugestão mostrou → { primeiras, alto } | null (na sugestão, ou sem sugestão pra comparar). `alto`: ela
+   está no alto (a lista do servidor) e algo do que chega vai embaixo — 'tudo' (o A/B sem casa, ou só casa e soltas) ou 'parte' (a da casa
+   e a solta; as caixas da reserva sobem): o `embaixo` do servidor, pela regra da zona da conta (a tela não adivinha pela classe) */
+function foraDaSugestao(g0, cod){
+  const r = g0 && g0.sug;
+  if (!r) return null;
+  const s = sugeridasDe(r);
+  if (!s.todas.length || s.todas.indexOf(cod) >= 0) return null;
+  const embaixo = r.embaixo === 'tudo' || r.embaixo === 'parte' ? r.embaixo : null;
+  return { primeiras: s.primeiras.slice(0, 3), alto: embaixo && Array.isArray(r.alto) && r.alto.indexOf(cod) >= 0 ? embaixo : null };
+}
+/* a resposta da pergunta: o motivo segue pra quantidade (e vai no envio); o ↩ Voltar volta ao bipe (nada foi guardado) */
+function guMotivo(m){
+  if (!gu || !gu.perguntaMot || !Object.prototype.hasOwnProperty.call(MOTIVO_TXT, m)) return;
+  const pg = gu.perguntaMot;
+  gu.perguntaMot = null;
+  Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, tirar: null, defeito: false, motivo: { m, sugeridas: pg.sugeridas } });
+  $('fGuQtd').value = '';
+  mostrarGuardar();
+}
+function guMotivoVoltar(){
+  if (!gu || !gu.perguntaMot) return;
+  gu.perguntaMot = null;
+  $('fGuPos').value = '';
+  mostrarGuardar();
+  $('fGuPos').focus();
 }
 function abrirGuardar(id, i){
   if (ocupado || gu) return;
@@ -434,7 +488,7 @@ function abrirGuardar(id, i){
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
   /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
      defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null };
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null };
   /* (17/12, 6g2b1) 💡 onde guardar o que falta: pedida agora, entra quando chega (a quantidade que não é um número inteiro de peças — a
      unidade do Bling em kg, metro — não tem sugestão: a conta é de peças) */
   if (Number.isInteger(gu.falta) && gu.falta >= 1 && gu.falta <= 1000000) { gu.sugHtml = '<div class="sg-tit">💡 Procurando onde guardar…</div>'; carregarSugestao(gu); }
@@ -452,14 +506,15 @@ function mostrarGuardar(){
   /* (Codex #1185) A TENTATIVA SEM RESPOSTA deste produto que não é a do quadro (a de quando ele abre, a de outra aba, a que chegou
      com o quadro já aberto): o quadro passa a ser ela — a posição, a quantidade e o código — antes de travar a quantidade */
   if (pd && (gu.envio !== pd.envio || gu.pos !== pd.pos || gu.passo !== 'qtd')) {
-    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });
+    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true, motivo: pd.motivo ? { m: pd.motivo, sugeridas: pd.sugeridas } : null, perguntaMot: null });
     $('fGuQtd').value = String(pd.qtd); dizer(avisoPend(pd), 'alerta', 'msgGuardar');
   }
   const qtd = gu.passo === 'qtd';
   $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd || !!pd;
   $('fGuQtd').readOnly = !!pd;
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
-  $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.defeito ? ' · ⚠️ área de defeito' : '') + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
+  $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.defeito ? ' · ⚠️ área de defeito' : '') + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') +
+    (gu.motivo ? ' · fora da sugestão: ' + esc(MOTIVO_TXT[gu.motivo.m] || '') : '') : '';
   $('fGuQtd').placeholder = 'até ' + gu.falta;
   mostrarSugestao();   /* (17/12, 6g2b1: na etiqueta, a sugestão; na quantidade, ela sai) */
   if (qtd) $('fGuQtd').focus();
@@ -476,7 +531,8 @@ async function guPosBipada(){
   if (!gu || !lido) return;
   if (ocupado) { $('fGuPos').value = ''; dizer('espere a resposta — depois bipe de novo', 'alerta', 'msgGuardar'); som(false); return; }
   const g0 = gu;
-  g0.perguntaDef = null; $('guPergunta').hidden = true;   /* (outro bipe com a pergunta da área de defeito aberta: ela sai) */
+  g0.perguntaDef = null; g0.perguntaMot = null; $('guPergunta').hidden = true;   /* (outro bipe com a pergunta da área de defeito — ou a do motivo — aberta: ela sai) */
+  mostrarSugestao();   /* (6g2b2: e a sugestão volta, enquanto não há pergunta) */
   ocupado = true;
   dizer('conferindo a posição…', '', 'msgGuardar');
   try {
@@ -493,10 +549,25 @@ async function guPosBipada(){
       $('guPergunta').innerHTML = '⚠️ <b>' + esc(cod) + ' é área de defeito</b> — o que fica aqui não vai pra venda. Esta peça voltou com defeito?' +
         '<div class="botoes"><button type="button" class="principal" data-acao="gu-defeito-sim">Sim, com defeito</button><button type="button" data-acao="gu-defeito-nao">Não</button></div>';
       $('guPergunta').hidden = false;
+      mostrarSugestao();   /* (6g2b2: a sugestão sai enquanto a pergunta está aberta) */
       dizer('', '', 'msgGuardar'); som(false);
       return;
     }
-    Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false });
+    /* (17/12, 6g2b2) fora da sugestão: pergunta o porquê antes da quantidade (a resposta: guMotivo) */
+    const fora = foraDaSugestao(g0, cod);
+    if (fora) {
+      g0.perguntaMot = { pos: cod, ja: it ? it.qtd : null, sugeridas: fora.primeiras };
+      const sugs = fora.primeiras.map((c) => '<b class="nw">' + esc(c) + '</b>').join(' · ');
+      $('guPergunta').innerHTML = (fora.alto ? '⚠️ <b>' + esc(cod) + ' é no alto</b> — ' + (fora.alto === 'tudo' ? 'este produto vai todo embaixo, onde a separação pega' : 'a peça da casa e a solta vão embaixo, onde a separação pega; no alto, só caixa fechada') + '. A sugerida: ' + sugs + '. Por que aqui?'
+        : '📍 <b>' + esc(cod) + '</b> não é a sugerida (' + sugs + '). Por quê?') +
+        '<div class="botoes"><button type="button" data-acao="gu-motivo" data-m="ocupada">Estava ocupada</button><button type="button" data-acao="gu-motivo" data-m="nao_coube">Não coube</button>' +
+        '<button type="button" data-acao="gu-motivo" data-m="outro">Outro</button><button type="button" data-acao="gu-motivo-voltar">↩ Voltar</button></div>';
+      $('guPergunta').hidden = false;
+      mostrarSugestao();
+      dizer('', '', 'msgGuardar'); som(false);
+      return;
+    }
+    Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false, motivo: null });
     $('fGuQtd').value = '';
     dizer('', '', 'msgGuardar');
     mostrarGuardar();
@@ -511,7 +582,7 @@ function guDefeito(sim){
   if (!gu || !gu.perguntaDef) return;
   const pg = gu.perguntaDef;
   gu.perguntaDef = null;
-  if (sim) { Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true }); $('fGuQtd').value = ''; }
+  if (sim) { Object.assign(gu, { passo: 'qtd', pos: pg.pos, ja: pg.ja, defeito: true, motivo: null }); $('fGuQtd').value = ''; }
   else $('fGuPos').value = '';
   mostrarGuardar();
   if (!sim) $('fGuPos').focus();
@@ -529,9 +600,10 @@ async function guEnviar(tirarPessoa){
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
   if (!g0.envio || g0.mandado !== g0.pos + '|' + n) { g0.envio = 'gua-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); g0.mandado = g0.pos + '|' + n; }
-  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}));
+  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}, g0.motivo ? { motivo: g0.motivo.m, sugeridas: g0.motivo.sugeridas } : {}));
   const corpo = { nota: g0.nota, item: g0.i, codigo: g0.pos, qtd: n, envio: g0.envio };
   if (g0.defeito) corpo.defeito = true;   /* (13/12: quem guarda disse que a peça voltou com defeito — só assim a área de defeito recebe) */
+  if (g0.motivo) { corpo.motivo = g0.motivo.m; corpo.sugeridas = g0.motivo.sugeridas; }   /* (17/12, 6g2b2: o porquê de guardar fora da sugestão, pro 🕘 Histórico) */
   if (tirarPessoa === true && g0.tirar) corpo.tirar = g0.tirar;
   ocupado = true;
   dizer('guardando…', '', 'msgGuardar');
@@ -600,8 +672,10 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-tirar') guEnviar(true);
   else if (a === 'gu-defeito-sim') guDefeito(true);
   else if (a === 'gu-defeito-nao') guDefeito(false);
+  else if (a === 'gu-motivo') guMotivo(bt.dataset.m);
+  else if (a === 'gu-motivo-voltar') guMotivoVoltar();
   else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
-  else if (a === 'gu-outra' && gu && !ocupado) {   /* (com a tentativa sem resposta, o mostrarGuardar volta nela) */ Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
+  else if (a === 'gu-outra' && gu && !ocupado) {   /* (com a tentativa sem resposta, o mostrarGuardar volta nela) */ Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null, motivo: null, perguntaMot: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
