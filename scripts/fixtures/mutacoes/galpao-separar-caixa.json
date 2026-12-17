@@ -121,8 +121,8 @@
   {
    "nome": "s2 a com código entra com a master sem etiqueta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "masters = cand.filter((c) => c.master && !c.cx).sort(menos)",
-   "para": "masters = cand.filter((c) => c.master).sort(menos)"
+   "de": "masters = cand.filter((c) => c.master && !c.cx).sort(ordem)",
+   "para": "masters = cand.filter((c) => c.master).sort(ordem)"
   },
   {
    "nome": "s3 as inteiras fora de ordem (não a maior primeiro)",

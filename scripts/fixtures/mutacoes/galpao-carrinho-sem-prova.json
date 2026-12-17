@@ -116,8 +116,8 @@
   {
    "nome": "sr6 a empresa sem o arquivo configurado recebe a função (tudo vira falha)",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "finalizados: ctx.CONFERIDOS_FILE ? finalizadosAgora : undefined }));",
-   "para": "finalizados: finalizadosAgora }));"
+   "de": "finalizados: ctx.CONFERIDOS_FILE ? finalizadosAgora : undefined, casaFixa }));",
+   "para": "finalizados: finalizadosAgora, casaFixa }));"
   },
   {
    "nome": "sr7 a vizinha não repassa que a prova dela faltou",

@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
-| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ⬜ (6f3) a separação tirando da casa |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
@@ -407,6 +407,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   é a casa fixada de outro produto **nas duas empresas** (sem a resposta da outra: não fixa, 502). A fixada que deixou de valer (a
   posição saiu da planta ou virou defeito) é dita e o produto volta pra sugestão; fora da zona boa ou com outro produto contado, ela
   vale e vai dita.
+- **Feito (6f3, 17/12) — a separação tira da casa primeiro** (`lib/galpao-separacao` › alocar, com a casa fixada que a rota da
+  separação lê do arquivo da empresa). Na lista, a casa fixada do produto vem antes das outras posições do mesmo tipo (entre as soltas
+  e entre as caixas master), e o "de onde tem menos" vale depois dela: a casa que cobre o pedido leva tudo, e ninguém vai na reserva; a
+  que não cobre vai toda, e o resto sai pela regra de antes. A regra do 3b fica: a solta que não cobre ainda puxa a caixa fechada
+  inteira, e abrir caixa é o último (a casa primeiro entre as que cobrem). Sem casa fixada, com a casa sem o produto, na área de defeito,
+  marcada "não tem aqui" ou com o arquivo que não lê: a regra de antes — a separação nunca para por causa da casa. Só a casa
+  **fixada** conta: a sugerida não muda a lista até o admin fixar.
 - **Feito (16/12) — 📋 Inventário terminado** (`lib/galpao-configuracoes`, a chave nas ⚙️ Configurações de cada empresa; D18). O
   padrão é desligado: o inventário ainda anda, e a posição sem nada contado pode só não ter sido contada. Enquanto isso, a casa
   sugerida só usa as posições onde o produto já está. Ligada nas duas empresas do galpão, a posição sem nada contado vale como vazia.

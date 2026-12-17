@@ -257,7 +257,7 @@ const AG = Date.UTC(2026, 11, 17, 15, 0, 0);
     /* as notas: o que o 📌 faz; as fixadas que não leram, por empresa */
     const n = K.notasHtml({ inventario_terminado: true, empresas: [{ id: 'good', nome: 'GOOD', giro: null, fixas_erro: 'estragado <x>' }] });
     assert.ok(n.includes('<div class="rl-nota erro">⚠️ As casas fixadas da GOOD não leram (estragado &lt;x&gt;): vale a sugestão pros produtos dela, e fixar fica travado.</div>') &&
-      n.includes('<b>📌 Fixar</b>: a casa fica onde você pôs até soltar — a sugestão não mexe nela.'), n); }
+      n.includes('<b>📌 Fixar</b>: a casa fica onde você pôs até soltar — a sugestão não mexe nela, e a 📦 separação tira dela primeiro.'), n); }
   /* a tela: o POST, os botões e o Enter */
   { const html = require('../lib/checkout/painel/relatorios-galpao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
     assert.ok(html.includes("const r = await api('/localizacao-casa-fixar', { empresa: emp || '', sku, codigo });") && html.includes("if (d.acao === 'k-soltar') { fixarCasa(d.emp, d.sku, ''); return; }"));
