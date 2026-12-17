@@ -112,6 +112,10 @@
   .legenda li{margin-bottom:3px}
   .legenda .legNota{display:block;margin-top:10px;color:var(--mut);font-style:italic}
   .diaCard.abonado{border-color:rgba(79,140,255,.45)}
+  /* 17/12/2026 (o dono: "Podia ter uma cor especificando férias"): férias em azul-claro forte, o cartão inteiro */
+  .diaCard.ferias{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.75)}
+  .abonoBanner.ab-ferias{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.7);color:#7dd3fc}
+  .tagf{color:#7dd3fc;font-weight:700}
   .diaCard.solicit{border-color:#8b6cff;box-shadow:0 0 0 3px rgba(139,108,255,.12)}
   .solTag{color:#a98bff;font-weight:700}
   .diaCard.vazio .slots{opacity:.85}
@@ -523,12 +527,13 @@ function relFiltrado(){
 function renderRelatorio(){
   const lista=relFiltrado();
   if(!lista.length){ $('relBox').innerHTML='<p style="color:var(--mut)">Sem dados nesse mês.</p>'; return; }
-  let html = `<table><thead><tr><th>Funcionário</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Horas extras</th><th>Feriado trab.</th><th>Sábado (rodízio)</th><th>Abonos</th><th>Trab. em folga</th><th>Faltas</th><th>Almoços curtos</th></tr></thead><tbody>`;
+  let html = `<table><thead><tr><th>Funcionário</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Horas extras</th><th>Feriado trab.</th><th>Sábado (rodízio)</th><th>Abonos</th><th>Férias</th><th>Trab. em folga</th><th>Faltas</th><th>Almoços curtos</th></tr></thead><tbody>`;
   for(const f of lista){
     html += `<tr><td>${f.nome}</td><td>${hhmm(f.trabalhado)}</td><td>${hhmm(f.esperado)}</td>
       <td class="${f.saldo>=0?'pos':'neg'}">${hhmm(f.saldo)}</td><td class="pos"><b>${hhmm(f.extras)}</b></td>
       <td class="${f.feriado_trabalhado?'tagw':''}"><b>${hhmm(f.feriado_trabalhado||0)}</b></td>
-      <td class="pos">${hhmm(f.extras_sabado)}</td><td class="tagb">${hhmm(f.abonos||0)}</td><td class="${f.folga_trabalhada?'tagw':''}">${hhmm(f.folga_trabalhada||0)}</td>
+      <td class="pos">${hhmm(f.extras_sabado)}</td><td class="tagb">${hhmm(f.abonos||0)}</td>
+      <td class="${f.ferias_dias?'tagf':''}" title="horas do previsto creditadas nas férias (já estão no Trabalhado): ${hhmm(f.ferias_min||0)}">${f.ferias_dias?`🏖️ ${f.ferias_dias} dia(s)`:'—'}</td><td class="${f.folga_trabalhada?'tagw':''}">${hhmm(f.folga_trabalhada||0)}</td>
       <td class="${f.faltas_dias?'neg':''}">${f.faltas_dias||0}</td><td class="${f.almocos_curtos?'tagw':''}">${f.almocos_curtos}</td></tr>
     <tr><td colspan="7" style="border:none;padding:0 12px 14px">
       <table style="margin-top:4px"><thead><tr><th>Data</th><th>Dia</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Almoço</th></tr></thead><tbody>${
@@ -544,8 +549,8 @@ function renderRelatorio(){
 }
 function exportCSV(){
   if(!ultimoRelatorio) return;
-  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos','Abonos_escala','TrabalhadoEmFolga','Faltas_dias','Faltas_horas']];   /* Codex #1328: + as colunas da escala 5x2 */
-  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos,hhmm(f.abonos||0),hhmm(f.folga_trabalhada||0),f.faltas_dias||0,hhmm(f.faltas_min||0)]);
+  let linhas=[['Funcionario','Matricula','Trabalhado','Previsto','Saldo','HorasExtras','FeriadoTrabalhado_pagar_em_dobro','ExtrasSabado','AlmocosCurtos','Abonos_escala','TrabalhadoEmFolga','Faltas_dias','Faltas_horas','Ferias_dias','Ferias_horas_creditadas_no_trabalhado']];   /* 17/12/2026: as férias à parte */   /* Codex #1328: + as colunas da escala 5x2 */
+  for(const f of relFiltrado()) linhas.push([f.nome,f.matricula,hhmm(f.trabalhado),hhmm(f.esperado),hhmm(f.saldo),hhmm(f.extras),hhmm(f.feriado_trabalhado||0),hhmm(f.extras_sabado),f.almocos_curtos,hhmm(f.abonos||0),hhmm(f.folga_trabalhada||0),f.faltas_dias||0,hhmm(f.faltas_min||0),f.ferias_dias||0,hhmm(f.ferias_min||0)]);
   const csv = linhas.map(l=>l.map(c=>`"${c}"`).join(';')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:'text/csv'}));
   a.download=`horas_${$('relAno').value}_${$('relMes').value}.csv`; a.click();
@@ -607,6 +612,7 @@ function buildHeader(){
       <li><b>Extras sábado</b>: horas trabalhadas em sábado (rodízio). Estão <b>dentro</b> das horas extras — destacadas caso a convenção pague percentual diferente.</li>
       <li><b>Feriado trab. (dobro)</b>: horas em feriado trabalhado, <b>separadas</b> das extras, para pagamento em dobro (sem risco de pagar em duplicidade).</li>
       <li><b>Escala 5x2 (desde 16/12/2026)</b>: folga e feriado têm previsto zero (não viram hora trabalhada); <b>Abonos</b> do expediente especial ficam separados das horas trabalhadas; <b>Trab. em folga</b> = horas batidas em dia de folga, separadas pra análise; <b>Faltas</b> = dia de trabalho que passou sem batida. Sábado escalado é dia normal.</li>
+      <li><b>Férias</b> (17/12/2026): dias corridos lançados como férias (domingo, folga e feriado dentro do período contam). Não são falta: o previsto desses dias é creditado e <b>está dentro do Trabalhado</b> — no resumo do mês e no CSV vêm à parte os dias e as horas creditadas.</li>
     </ul>
     <span class="legNota">Percentuais e tratamento fiscal (dobro, DSR, adicional de sábado, etc.) conforme a convenção da categoria — definição do contador.</span>
   </div>
@@ -679,6 +685,7 @@ function restaurar(data,tipo,orig){
 function cardCls(d){
   let cls=(d.abono_tipo && !d.feriado_trab)?'diaCard abonado':(d.vazio?'diaCard vazio':'diaCard');
   if(d.solicitacao) cls+=' solicit';
+  if(d.abono_tipo==='ferias') cls+=' ferias';   /* 17/12/2026 (o dono: "Podia ter uma cor especificando férias dele") */
   if(d.prog && !d.abono_tipo && d.prog.cor!=='branco') cls+=' pc-'+d.prog.cor;   /* 15/12/2026: a cor do dia na escala 5x2 */
   return cls;
 }
@@ -838,6 +845,9 @@ function imprimirBatidas(){
   let tT=0,tP=0,tE=0,tD=0,tAb=0,tFT=0,nFal=0;
   dd.filter(d=>!d.vazio && !d.pendente).forEach(d=>{ tT+=d.trabalhado||0;   /* Codex #1351: pendente fora dos totais */ tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
     tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
+  /* 17/12/2026 (o dono: "a contabilidade vai conseguir entender"): as férias à parte — os dias e as horas creditadas no Trabalhado */
+  /* Codex #1378: os dias contam pelos lançamentos crus (d.ferias, como o relatório); as horas, só onde as férias creditaram */
+  const nFer=dd.filter(d=>d.ferias||d.abono_tipo==='ferias').length, tFer=dd.filter(d=>d.abono_tipo==='ferias').reduce((a,d)=>a+(d.trabalhado||0),0);
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
     let obs=d.abono||'';
@@ -851,7 +861,7 @@ function imprimirBatidas(){
   });
   espelhoPDF({nome:f.nome||'—',matricula:f.matricula||'',cargo:f.cargo||'',setor:f.setor||'',
     periodo:`${br($('batIni').value)} a ${br($('batFim').value)}`,escala:(diasCache.find(d=>d.escala)||{}).escala||'—',
-    linhas,tT,tP,tE,tD,saldoFinal:tE+tD,tAb,tFT,nFal});
+    linhas,tT,tP,tE,tD,saldoFinal:tE+tD,tAb,tFT,nFal,nFer,tFer});
 }
 function espelhoPDF(o){
   const rows=o.linhas.map(l=>`<tr><td class=l>${l.dia}</td><td>${l.data}</td><td>${l.e}</td><td>${l.sa}</td><td>${l.ra}</td><td>${l.s}</td><td>${l.trab}</td><td>${l.prev}</td><td class="${l.saldoCls}">${l.saldo}</td><td class=l>${l.obs}</td></tr>`).join('');
@@ -868,7 +878,7 @@ th{background:#eee}td.l,th.l{text-align:left}.neg{color:#c00}.pos{color:#080}
 <div class="meta"><div><b>${o.nome}</b>${o.matricula?' · Matrícula '+o.matricula:''}<br>${[o.cargo,o.setor].filter(Boolean).join(' · ')}</div>
 <div style="text-align:right">Período: ${o.periodo}<br>Escala: ${o.escala}</div></div>
 <table><thead><tr><th class=l>Dia</th><th>Data</th><th>Entrada</th><th>S.Almoço</th><th>Retorno</th><th>Saída</th><th>Trab.</th><th>Prev.</th><th>Saldo</th><th class=l>Obs.</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span>${o.tAb?`<span>Abonos: <b>${hhmm(o.tAb)}</b></span>`:''}${o.tFT?`<span>Trab. em folga/feriado: <b>${hhmm(o.tFT)}</b></span>`:''}${o.nFal?`<span>Faltas: <b class=neg>${o.nFal} dia(s)</b></span>`:''}</div>
+<div class="tot"><span>Trabalhado: <b>${hhmm(o.tT)}</b></span><span>Previsto: <b>${hhmm(o.tP)}</b></span><span>Horas extras: <b class=pos>${hhmm(o.tE)}</b></span><span>Débito: <b class=neg>${hhmm(o.tD)}</b></span><span>Saldo: <b>${hhmm(o.saldoFinal!=null?o.saldoFinal:o.tT-o.tP)}</b></span>${o.tAb?`<span>Abonos: <b>${hhmm(o.tAb)}</b></span>`:''}${o.tFT?`<span>Trab. em folga/feriado: <b>${hhmm(o.tFT)}</b></span>`:''}${o.nFal?`<span>Faltas: <b class=neg>${o.nFal} dia(s)</b></span>`:''}${o.nFer?`<span>Férias: <b>${o.nFer} dia(s)</b> (${hhmm(o.tFer||0)} creditadas no Trabalhado)</span>`:''}</div>
 <div class="sig"><div>Assinatura do funcionário</div><div>Assinatura do gestor</div></div>
 </body></html>`;
   const w=window.open('','_blank'); if(!w){ alert('Permita pop-ups para gerar o PDF.'); return; }
