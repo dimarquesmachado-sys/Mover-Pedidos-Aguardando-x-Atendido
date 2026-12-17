@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
-| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ⬜ (6f2b) a tela das casas, fixar e trocar (e o volume da área) · ⬜ (6f3) a separação tirando da casa |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ⬜ (6f2c) a tela 🏠 Casas, fixar e trocar · ⬜ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
@@ -385,8 +385,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
     `congestiona`. Quem ficou onde já estava numa rua acima do limite junto com outros A também vai marcado (fica, mas dito);
   - a posição que se **sabe** pequena demais pro produto é pulada; a que não se sabe (sem medida) vale.
 
-  Falta (6f2b): a tela 🏠 Casas, com a sugestão, o tamanho (6f1, com o volume da área = o que as casas somam) e o admin fixando ou
-  trocando a casa, gravada no produto por empresa.
+  Falta (6f2c): a tela 🏠 Casas, com a sugestão e o tamanho, e o admin fixando ou trocando a casa, gravada no produto por empresa.
+- **Feito (6f2b, 16/12) — as casas do galpão** (`lib/galpao-casa › juntar` e a rota GET `/localizacao-casas`, só o admin). O galpão é
+  um só: a escolha é UMA pras duas empresas, que disputam as mesmas posições boas. Cada empresa manda a parte dela (o giro, só A e B;
+  o que está contado em cada posição, fora a área de defeito; as caixas master; se o inventário dela terminou). O mesmo SKU nas duas
+  são dois produtos. Com o inventário de alguma andando (D18), só a posição onde o produto já está. A capacidade de cada casa é a da
+  caixa master do produto ali (6b), e o volume da área de picking (D5) é o que as casas somam, só com todas sabidas (com uma sem
+  conta, o alvo fica sem número, dito). Sem a resposta da outra empresa, nada é sugerido (502): a posição que parece livre pode ter
+  o dela. O giro e a configuração que não leem vão ditos (a configuração ilegível conta como inventário andando, o lado seguro).
 - **Feito (16/12) — 📋 Inventário terminado** (`lib/galpao-configuracoes`, a chave nas ⚙️ Configurações de cada empresa; D18). O
   padrão é desligado: o inventário ainda anda, e a posição sem nada contado pode só não ter sido contada. Enquanto isso, a casa
   sugerida só usa as posições onde o produto já está. Ligada nas duas empresas do galpão, a posição sem nada contado vale como vazia.
