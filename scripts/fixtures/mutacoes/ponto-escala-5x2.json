@@ -208,6 +208,12 @@
       "arquivo": "ponto/index.js",
       "de": "        if(abono==='ferias') feriasMin+=trab;\n",
       "para": ""
+    },
+    {
+      "nome": "o tratamento sem o dia de férias cru",
+      "arquivo": "ponto/index.js",
+      "de": "        for(const d of dias) d.ferias=feriasD.has(d.data);\n",
+      "para": ""
     }
   ]
 }

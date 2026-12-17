@@ -425,6 +425,7 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
       assert.ok(/\.diaCard\.ferias\{background:/.test(adm), 'a cor de férias existe no estilo');
       assert.ok(/'Ferias_dias','Ferias_horas_creditadas_no_trabalhado'\]\]/.test(adm) && /f\.ferias_dias\|\|0,hhmm\(f\.ferias_min\|\|0\)\]\);/.test(adm), 'o CSV da contabilidade traz as férias à parte');
       assert.ok(/<th>Férias<\/th>/.test(adm) && /o\.nFer\?`<span>Férias: <b>\$\{o\.nFer\} dia\(s\)<\/b>/.test(adm), 'o resumo do mês e o espelho impresso trazem as férias');
+      assert.ok(/const nFer=dd\.filter\(d=>d\.ferias\|\|d\.abono_tipo==='ferias'\)\.length/.test(adm), 'Codex #1378: o espelho conta os dias de férias pelos lançamentos crus (d.ferias), como o relatório');
     }
     /* 17/12/2026 (o dono): os atalhos "Mês atual" e "Mês anterior" das batidas — o mês inteiro, e já carrega */
     {

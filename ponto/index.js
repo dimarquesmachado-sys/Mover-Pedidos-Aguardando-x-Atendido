@@ -794,6 +794,10 @@ function routes(readBody){
                    aprovacao: apMap[data]||null, solicitacao: solSet.has(data),
                    horarios, trabalhado:trab, esperado: ehFeriadoTrab?0:esp, saldo, saldo_efetivo:saldoEf, tol, fotos, correcoes: corrPorDia[data]||{}, correcoes_pendentes: remPorDia[data]||[], pendente:pendenteD };
         });
+        /* Codex #1378: o dia está dentro das férias pelos lançamentos CRUS (férias + feriado no mesmo dia: as horas valem pelo
+           feriado — juntarLanc —, mas o dia continua contando como férias, igual ao relatório do mês) */
+        const feriasD=new Set(lancs.filter(l=>l.tipo==='ferias').map(l=>l.data));
+        for(const d of dias) d.ferias=feriasD.has(d.data);
         json(res,200,{dias}); return true;
       }
 

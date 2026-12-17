@@ -270,10 +270,6 @@
       "para": "`;"
     },
     {
-      "nome": "férias sem a cor no cartão",
-      "arquivo": "public/ponto/admin.html",
-      "de": "  if(d.abono_tipo==='ferias') cls+=' ferias';",
-      "para": "",
       "nome": "atalho do mês anterior vira o atual",
       "arquivo": "public/ponto/admin.html",
       "de": "$('batIni').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc, 1));",
@@ -284,6 +280,18 @@
       "arquivo": "public/ponto/admin.html",
       "de": "  $('batFim').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc+1, 0));\n  carregarBatidas();",
       "para": "  $('batFim').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc+1, 0));"
+    },
+    {
+      "nome": "o espelho conta férias só pelo lançamento que venceu",
+      "arquivo": "public/ponto/admin.html",
+      "de": "const nFer=dd.filter(d=>d.ferias||d.abono_tipo==='ferias').length",
+      "para": "const nFer=dd.filter(d=>d.abono_tipo==='ferias').length"
+    },
+    {
+      "nome": "férias sem a cor no cartão",
+      "arquivo": "public/ponto/admin.html",
+      "de": "  if(d.abono_tipo==='ferias') cls+=' ferias';",
+      "para": ""
     }
   ]
 }

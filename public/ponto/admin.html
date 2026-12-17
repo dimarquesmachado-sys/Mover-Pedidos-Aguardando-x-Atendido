@@ -846,7 +846,8 @@ function imprimirBatidas(){
   dd.filter(d=>!d.vazio && !d.pendente).forEach(d=>{ tT+=d.trabalhado||0;   /* Codex #1351: pendente fora dos totais */ tP+=d.esperado||0; const s=d.saldo_efetivo||0; if(s>0)tE+=s; else if(s<0)tD+=s;
     tAb+=d.abono_min||0; tFT+=(d.prog?(d.folga_trabalhada||0)+(d.feriado_trabalhado||0):0); if(d.falta) nFal++; });   /* 15/12/2026: escala 5x2 */
   /* 17/12/2026 (o dono: "a contabilidade vai conseguir entender"): as férias à parte — os dias e as horas creditadas no Trabalhado */
-  const fer=dd.filter(d=>d.abono_tipo==='ferias'), nFer=fer.length, tFer=fer.reduce((a,d)=>a+(d.trabalhado||0),0);
+  /* Codex #1378: os dias contam pelos lançamentos crus (d.ferias, como o relatório); as horas, só onde as férias creditaram */
+  const nFer=dd.filter(d=>d.ferias||d.abono_tipo==='ferias').length, tFer=dd.filter(d=>d.abono_tipo==='ferias').reduce((a,d)=>a+(d.trabalhado||0),0);
   const linhas=dd.map(d=>{
     const dow=d.dow!=null?d.dow:new Date(d.data+'T12:00:00').getDay(); const h=d.horarios||{};
     let obs=d.abono||'';

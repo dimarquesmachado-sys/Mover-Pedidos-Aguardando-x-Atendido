@@ -365,6 +365,10 @@ async function post(p, body) {
     db.lancamentos.push({ id: id++, funcionario_id: 3, data: '2027-02-02', tipo: 'feriado' });
     const Rh = (await get('/ponto/admin/relatorio?ano=2027&mes=2')).j.relatorio.find((x) => x.funcionario_id === 3);
     assert.strictEqual(Rh.ferias_dias, 14, 'férias com feriado dentro do período: continuam 14 dias (' + Rh.ferias_dias + ')');
+    const Dh = (await get('/ponto/admin/dias?funcionario_id=3&inicio=2027-02-01&fim=2027-02-28')).j.dias;
+    const d02 = Dh.find((d) => d.data === '2027-02-02');
+    assert.ok(Dh.filter((d) => d.ferias).length === 14 && d02.ferias === true && d02.abono_tipo === 'feriado' && !Dh.find((d) => d.data === '2027-02-15').ferias,
+      'o tratamento (e o espelho impresso, que conta por ele) marca os 14 dias de férias — o dia com feriado também — e nada fora do período');
     db.lancamentos = db.lancamentos.filter((x) => x.tipo !== 'ferias' && x.tipo !== 'feriado'); db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 4 && x.data === '2027-02-04'));
   }
   console.log('ok — escala 5x2 do ponto: os 20 testes do documento, o rodízio de jan/fev/mar dia a dia, a apuração, a configuração e o histórico antigo intacto');
