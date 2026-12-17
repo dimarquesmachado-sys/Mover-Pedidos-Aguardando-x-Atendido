@@ -1304,8 +1304,8 @@
   {
    "nome": "e3 a aba do 🧊 não existe",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": "['caminho', '🚶 O caminho'], ['parado', '🧊 Parado e espaço'], ['espaco', '📏 Espaço']];",
-   "para": "['caminho', '🚶 O caminho'], ['espaco', '📏 Espaço']];",
+   "de": "['caminho', '🚶 O caminho'], ['parado', '🧊 Parado e espaço'], ['espaco', '📏 Espaço'],",
+   "para": "['caminho', '🚶 O caminho'], ['espaco', '📏 Espaço'],",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

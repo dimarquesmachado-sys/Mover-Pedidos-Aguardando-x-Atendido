@@ -47,6 +47,9 @@
   qtdade, volume, etc pra nao precisar sair da tela e ter q.consultar em outro lugar." Na quebra por prédio, o prédio com estoque é
   um botão: abre os produtos dele (a foto, o nome, o SKU, as unidades, o peso, o volume, o custo e as posições) — no notebook ao lado
   (no quadro do mapa, que gruda na tela), no celular na linha de baixo (relatorio-estoque-galpao › predioDetalhe, detalheHtml).
+  (17/12, passo 6f2c1 do norte do estoque) 🏠 AS CASAS: a posição 🟢/🟡 de onde a separação tira cada produto A e B, das duas empresas
+  numa escolha só (GET <prefixo>/localizacao-casas → lib/galpao-casa › juntar), com o alvo, o mínimo, o que cabe e o que precisa de
+  olho; os sem casa com o porquê (as peças de desenhar: lib/checkout/painel/relatorio-casas-galpao). Fixar e trocar a casa: o 6f2c2.
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -266,6 +269,14 @@
   .esp-lin .esp-it{color:var(--calmo);overflow-wrap:anywhere} .esp-lin .esp-it b{color:var(--texto)}
   .rl-pos{font-weight:700;white-space:nowrap;color:var(--texto);text-decoration:underline dotted}
   .rl-nota.fora b{color:var(--pedido)}
+  /* 17/12 (🏠 Casas) — uma linha por produto: a foto pequena, o nome e os códigos; embaixo a casa, o tamanho e o que precisa de olho */
+  #relCasas{grid-template-columns:minmax(0,1fr)}
+  .cs-lin{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--linha);font-size:14px;line-height:1.35} .cs-lin:first-child{border-top:0}
+  .cs-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .cs-txt small{color:var(--calmo);overflow-wrap:anywhere} .cs-nome{overflow-wrap:anywhere}
+  .cs-casa{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline} .cs-tam{color:var(--calmo);font-size:13px} .cs-tam b{color:var(--texto)}
+  .cs-levar{color:var(--girassol);font-size:13px}
+  .cs-av{font-size:12.5px;color:var(--calmo)} .cs-av.forte{color:var(--pedido)}
   /* as quebras: as abas, a ordem (no celular) e a planilha — numa linha */
   .rl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
   .rl-barra [role="tablist"]{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -475,6 +486,17 @@
       <div id="eNaoFecham"></div>
     </section>
   </div>
+  <!-- 17/12 (passo 6f2c1 do norte do estoque) — 🏠 AS CASAS: a casa sugerida de cada produto A e B (lib/checkout/painel/relatorio-casas-galpao) -->
+  <div class="rel" id="relCasas" hidden>
+    <section class="carta res" aria-label="As casas dos produtos">
+      <div class="tit"><h2>🏠 Casas</h2><small id="kLido" class="so-largo"></small><span class="fim"><button type="button" id="kAtualizar" data-acao="k-atualizar" aria-label="Atualizar" title="Ler de novo o giro, o estoque contado e as medidas">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div id="kAviso" class="msg erro" role="status" aria-live="polite"></div>
+      <div class="rl-ns" id="kNumeros"></div>
+      <div class="rl-notas" id="kNotas"></div>
+      <div id="kLista"></div>
+      <div id="kSemCasa"></div>
+    </section>
+  </div>
   <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
   <div class="pl-caixa" id="plantaCaixa" hidden>
     <div class="pl-moldura">
@@ -509,9 +531,12 @@
 /*{{RELATORIO_ESPACO_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_CASAS_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco, CSA = window.RelatorioCasas;
 const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
@@ -664,6 +689,7 @@ document.addEventListener('click', (ev) => {
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
   if (d.acao === 'e-atualizar') { carregarEspaco(); return; }
+  if (d.acao === 'k-atualizar') { carregarCasas(); return; }
   if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
   if (!ruas || !sel) return;
   /* (13/12) o prédio da tabela: abre o que tem nele (de novo, fecha); o ✕ do detalhe fecha */
@@ -1093,6 +1119,36 @@ function desenharEspaco(){
   $('eMal').innerHTML = r ? ESP.malUsadasHtml(r, MOD) : '';
   $('eNaoFecham').innerHTML = r ? ESP.naoFechamHtml(r, MOD) : '';
 }
+/* 17/12 (passo 6f2c1) — 🏠 AS CASAS: a escolha vem pronta da rota (as duas empresas juntas — lib/galpao-casa › juntar); a tela só
+   desenha (lib/checkout/painel/relatorio-casas-galpao). Não carregou: sem números (não se sabe), com o motivo — o da rota (a outra
+   empresa que não respondeu: nada sugerido) */
+let kResp = null, kErro = '', kCarregando = false, kLido = null, kVez = 0;
+async function carregarCasas(){
+  const vez = ++kVez;
+  kCarregando = true; kErro = ''; $('kAtualizar').disabled = true;
+  desenharCasas();
+  try {
+    const r = await api('/localizacao-casas');
+    if (vez !== kVez) return;
+    if (!Array.isArray(r.casas) || !Array.isArray(r.sem_casa)) throw new Error('o servidor respondeu sem as casas');
+    kResp = r; kLido = new Date();
+  } catch (e) {
+    if (vez !== kVez) return;
+    kResp = null; kErro = e.message || 'erro';
+  }
+  kCarregando = false; $('kAtualizar').disabled = false;
+  desenharCasas();
+}
+function desenharCasas(){
+  const r = kResp;
+  $('kAviso').textContent = kCarregando ? 'Lendo o giro, o estoque contado e as medidas…' : kErro ? 'Não deu pra ler as casas: ' + kErro : '';
+  $('kAviso').className = 'msg' + (kErro ? ' erro' : '');
+  $('kLido').textContent = kLido ? 'lido às ' + kLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('kNumeros').innerHTML = r ? CSA.numerosHtml(r) : '';
+  $('kNotas').innerHTML = r ? CSA.notasHtml(r) : '';
+  $('kLista').innerHTML = r ? CSA.listaHtml(r, MOD) : '';
+  $('kSemCasa').innerHTML = r ? CSA.semCasaHtml(r) : '';
+}
 /* o toque num botão do 4º relatório → true (era com ele) */
 function tocarParado(d){
   if (d.acao === 'p-atualizar') { carregarParado(true); return true; }
@@ -1148,12 +1204,14 @@ function abrir(qual, semLembrar){
   $('relCaminho').hidden = aberto !== 'caminho';
   $('relParado').hidden = aberto !== 'parado';
   $('relEspaco').hidden = aberto !== 'espaco';
+  $('relCasas').hidden = aberto !== 'casas';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
   if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
   if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }
   if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }
+  if (aberto === 'casas') { if (!kResp && !kCarregando) carregarCasas(); else desenharCasas(); }
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;
