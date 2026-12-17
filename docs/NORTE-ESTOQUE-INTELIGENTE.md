@@ -489,7 +489,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   da planta sem etiqueta não se bipa — vale também pra 🏠 Casas). Sem a resposta da vizinha, nada no escuro (502); com a planta que não
   lê (as áreas de defeito somem), nada sugerido (409 — as casas também). A casa com outro produto contado não recebe (no palete) ou
   recebe sem a conta do que sobra (na bandeja com 1 outro), dito; a peça solta não vai pra posição sugerida pra caixa fechada; e o que
-  não cabe nem na posição vazia fica fora, mesmo dividida. É leitura.
+  não cabe nem na posição vazia (ou que só ele já enche) fica fora, mesmo dividida; a casa sem caixa master conta pela medida da peça; o
+  giro que não leu vai dito na resposta (`avisos`), nunca como "sem classe" calado. É leitura.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

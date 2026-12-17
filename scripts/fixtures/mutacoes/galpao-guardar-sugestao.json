@@ -25,8 +25,8 @@
   {
    "nome": "m5 o lugar sem descontar o que ele tem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        return Math.max(0, cab - tem);",
-   "para": "        return Math.max(0, cab);"
+   "de": "resto = Math.max(0, cab - tem);",
+   "para": "resto = Math.max(0, cab);"
   },
   {
    "nome": "m7 a reserva contada em caixas, não em peças",
@@ -37,7 +37,7 @@
   {
    "nome": "m8 a casa sem a capacidade",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "alvo: casa.alvo, minimo: casa.minimo, capacidade: casa.maximo,",
+   "de": "alvo: casa.alvo, minimo: casa.minimo, capacidade: capCasa,",
    "para": "alvo: casa.alvo, minimo: casa.minimo, capacidade: null,"
   },
   {
@@ -89,22 +89,16 @@
    "para": "        evitar: [] })) : null;"
   },
   {
-   "nome": "m18 a bandeja dividida esconde o que não cabe (o Codex, #1380)",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (cab === 0) return 0;\n",
-   "para": ""
-  },
-  {
    "nome": "m19 a bandeja dividida com a conta da vazia",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (ali.length > dele.length) return null;\n        const tem =",
-   "para": "        const tem ="
+   "de": "return ali.length > dele.length ? null : resto;",
+   "para": "return resto;"
   },
   {
    "nome": "m20 o catálogo procurado em maiúsculas (o Codex, #1380)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": ": { codigo: original }); } catch (e) { return null; } })() : null;",
-   "para": ": { codigo: sku }); } catch (e) { return null; } })() : null;"
+   "de": ": { codigo: original }); } catch (e) { return null; } })();",
+   "para": ": { codigo: sku }); } catch (e) { return null; } })();"
   },
   {
    "nome": "m21 a planta ilegível sugere (o Codex, #1380)",
@@ -123,6 +117,30 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "outrosNaCasa.length ? { outros: outrosNaCasa.slice(0, 5) } : {}",
    "para": "{}"
+  },
+  {
+   "nome": "m24 o que só ele (ou a posição vazia) enche vira \"confira\" (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (resto === 0) return 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "m25 a casa sem a capacidade pela peça (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ": peca ? capCaixas(casa.codigo, { sku, master: false }, null, peca) : null;",
+   "para": ": null;"
+  },
+  {
+   "nome": "m26 o giro que não leu calado (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (e.giro_erro) avisos.push(",
+   "para": "        if (false) avisos.push("
+  },
+  {
+   "nome": "m27 a resposta sem o giro_erro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "meu.corpo.giro_erro ? { giro_erro: meu.corpo.giro_erro } : {},",
+   "para": "{},"
   }
  ]
 }

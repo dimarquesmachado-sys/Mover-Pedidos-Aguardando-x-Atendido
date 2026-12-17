@@ -141,6 +141,37 @@ const CX = { l: 40, a: 30, p: 30 };
   ok(eg.definir({ endereco: 'G-03-02-01', sku: 'MIUDO', qtd: 5, master: true, por_caixa: 5, medida: { l: 20, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
   r = await pedir('?sku=MIUDO&qtd=10');
   assert.deepStrictEqual([r.o.reserva.sugestoes[0].codigo, r.o.reserva.sugestoes[0].sem_medida, r.o.reserva.sugestoes[0].cabe_mais], ['G-03-02-01', true, null], JSON.stringify(r.o.reserva.sugestoes));
+  /* (o Codex, #1380) a medida da peça pelo código COMO O BLING ESCREVE (a tabela procura na caixa exata): o "minusculo" de 60 cm não
+     cabe na bandeja de 45 de fundo — sai da lista (nunca "confira se cabe") */
+  assert.ok(require('../lib/galpao-catalogo').importar(gira, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['9001', 'minusculo', '60', '60', '60', 'Centímetro']], { quando: AG }).ok);
+  r = await pedir('?sku=minusculo&qtd=1');
+  assert.deepStrictEqual([r.st, r.o.sku, r.o.divisao.solta.pecas], [200, 'MINUSCULO', 1]);
+  assert.ok(!r.o.solta.sugestoes.some((x) => /^G-03/.test(x.codigo)), 'a peça de 60 cm não cabe nas bandejas: ' + JSON.stringify(r.o.solta.sugestoes));
+  /* (o Codex, #1380) a bandeja dividida que SÓ ELE já enche (40 = 8 caixas de 5, a conta da bandeja): não cabe mais — nunca "confira" */
+  ok(eg.definir({ endereco: 'G-03-02-01', sku: 'MIUDO', qtd: 40, master: true, por_caixa: 5, medida: { l: 20, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
+  r = await pedir('?sku=MIUDO&qtd=10');
+  assert.ok(!r.o.reserva.sugestoes.some((x) => x.codigo === 'G-03-02-01'), JSON.stringify(r.o.reserva.sugestoes));
+  /* (o Codex, #1380) a casa do produto SEM caixa master: a capacidade pela medida da peça (20 cm: 16 cabem na bandeja G-03-01-01) — cheia,
+     o que chega vai pra outra posição */
+  assert.ok(require('../lib/galpao-catalogo').importar(gira, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'],
+    ['9001', 'minusculo', '60', '60', '60', 'Centímetro'], ['9002', 'PECA', '20', '20', '20', 'Centímetro']], { quando: AG + 1 }).ok);
+  { const g = JSON.parse(fs.readFileSync(path.join(gira, GI.ARQUIVO), 'utf8')); g.produtos.PECA = pr(); fs.writeFileSync(path.join(gira, GI.ARQUIVO), JSON.stringify(g)); }
+  ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 16, master: false, quem: 'lucas', agora: AG }));
+  ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'PECA', codigo: 'G-03-01-01', quem: 'chefe', agora: AG }));
+  r = await pedir('?sku=PECA&qtd=3');
+  assert.deepStrictEqual([r.o.casa.codigo, r.o.divisao.casa.pecas, r.o.divisao.solta.pecas], ['G-03-01-01', 0, 3], JSON.stringify(r.o.divisao));
+  ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 10, master: false, quem: 'lucas', agora: AG }));
+  r = await pedir('?sku=PECA&qtd=9');
+  assert.deepStrictEqual([r.o.divisao.casa.pecas, r.o.divisao.solta.pecas], [6, 3], 'cabem 6 (16 − 10) na casa; o resto, em outra');
+  fs.unlinkSync(GFIX.arquivo(gira));
+  /* (o Codex, #1380) o GIRO que não leu: a sugestão sai, mas dita — o C não passa calado por "sem classe" */
+  { const gtxt = fs.readFileSync(path.join(gira, GI.ARQUIVO), 'utf8');
+    fs.writeFileSync(path.join(gira, GI.ARQUIVO), '{x');
+    r = await pedir('?sku=PARADO&qtd=20');
+    assert.ok(r.st === 200 && typeof r.o.giro_erro === 'string' && r.o.avisos.some((a) => /^o giro da Magazine Girassol não leu \(.+\): as classes e as casas dela ficam de fora — confira a sugestão$/.test(a)), JSON.stringify([r.o.giro_erro, r.o.avisos]));
+    fs.writeFileSync(path.join(gira, GI.ARQUIVO), gtxt);
+    r = await pedir('?sku=PARADO&qtd=20');
+    assert.deepStrictEqual([r.o.giro_erro, r.o.avisos], [undefined, []]); }
   /* (o Codex, #1380) a CASA FIXADA com outro produto contado (a GOOD com o OUTRO no palete): nada vai pra lá, dito; a resposta diz quem */
   ok(eo.definir({ endereco: 'A-02-01-02', sku: 'OUTRO', qtd: 100, master: false, quem: 'ana', agora: AG }));
   ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'DISCO', codigo: 'A-02-01-02', quem: 'chefe', agora: AG }));
@@ -148,12 +179,6 @@ const CX = { l: 40, a: 30, p: 30 };
   assert.deepStrictEqual([r.o.casa.codigo, r.o.casa.outros, r.o.divisao.casa.pecas, r.o.divisao.avisos], ['A-02-01-02', ['OUTRO'], 0, ['na casa A-02-01-02 tem outro produto contado (OUTRO): nada vai pra lá — confira a casa']]);
   fs.unlinkSync(GFIX.arquivo(gira));
   ok(eo.definir({ endereco: 'A-02-01-02', sku: 'OUTRO', qtd: 0, quem: 'ana', agora: AG }));
-  /* (o Codex, #1380) a medida da peça pelo código COMO O BLING ESCREVE (a tabela procura na caixa exata): o "minusculo" de 60 cm não
-     cabe na bandeja de 45 de fundo — sai da lista (nunca "confira se cabe") */
-  assert.ok(require('../lib/galpao-catalogo').importar(gira, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['9001', 'minusculo', '60', '60', '60', 'Centímetro']], { quando: AG }).ok);
-  r = await pedir('?sku=minusculo&qtd=1');
-  assert.deepStrictEqual([r.st, r.o.sku, r.o.divisao.solta.pecas], [200, 'MINUSCULO', 1]);
-  assert.ok(!r.o.solta.sugestoes.some((x) => /^G-03/.test(x.codigo)), 'a peça de 60 cm não cabe nas bandejas: ' + JSON.stringify(r.o.solta.sugestoes));
   /* (o Codex, #1380) a PLANTA que não lê (as áreas de defeito do admin somem): nada sugerido — nem as casas */
   fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, '{x'); require('../lib/galpao-planta').recarregar();
   r = await pedir('?sku=DISCO&qtd=35');
