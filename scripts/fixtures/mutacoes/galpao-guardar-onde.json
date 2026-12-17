@@ -19,8 +19,8 @@
   {
    "nome": "d3 a caixa que não cabe inteira abre",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (cap !== null ? tem + pc > cap : tem + pc > meta) break;",
-   "para": "if (cap !== null ? tem > cap : tem + pc > meta) break;"
+   "de": "if (cap !== null && !incerta ? tem + pc > cap : tem + pc > Math.min(meta, cap === null ? Infinity : cap)) break;",
+   "para": "if (cap !== null && !incerta ? tem > cap : tem + pc > Math.min(meta, cap === null ? Infinity : cap)) break;"
   },
   {
    "nome": "d4 abre além da meta",
@@ -37,8 +37,8 @@
   {
    "nome": "d6 sem a medida, abre sem limite",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (cap !== null ? tem + pc > cap : tem + pc > meta) break;",
-   "para": "if (cap !== null && tem + pc > cap) break;"
+   "de": "if (cap !== null && !incerta ? tem + pc > cap : tem + pc > Math.min(meta, cap === null ? Infinity : cap)) break;",
+   "para": "if (cap !== null && !incerta && tem + pc > cap) break;"
   },
   {
    "nome": "d7 o C com casa",
@@ -311,16 +311,28 @@
    "para": "(c.tipo !== 'estante')"
   },
   {
-   "nome": "d17 a bandeja dividida com a capacidade",
+   "nome": "d17 a bandeja dividida perde o teto da capacidade (o Codex, #1380)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const cap = outros.length ? null : inteiroNaoNeg(c.capacidade);",
-   "para": "const cap = inteiroNaoNeg(c.capacidade);"
+   "de": "const cap = inteiroNaoNeg(c.capacidade), incerta = outros.length > 0;",
+   "para": "const cap = outros.length ? null : inteiroNaoNeg(c.capacidade), incerta = outros.length > 0;"
   },
   {
    "nome": "d18 sem o aviso da bandeja dividida",
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "  if (outros.length) avisos.push('a casa ' + c.codigo + ' divide a bandeja com '",
    "para": "  if (false) avisos.push('a casa ' + c.codigo + ' divide a bandeja com '"
+  },
+  {
+   "nome": "d19 dividida, a caixa abre até a capacidade (passa da meta)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (cap !== null && !incerta ? tem + pc > cap",
+   "para": "if (cap !== null ? tem + pc > cap"
+  },
+  {
+   "nome": "d20 dividida, a caixa abre até a meta sem o teto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "tem + pc > Math.min(meta, cap === null ? Infinity : cap)) break;",
+   "para": "tem + pc > meta) break;"
   }
  ]
 }
