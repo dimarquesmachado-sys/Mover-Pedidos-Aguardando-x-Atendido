@@ -22,7 +22,10 @@
    D. (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito (B2, na rota, nas duas
       empresas; e na tela): o item de devolução pelo CFOP dele (a nota mista vale item por item), a confirmação de quem guarda
       (`defeito: true`), a peça com defeito que não entra em posição boa, os dois destinos da mesma nota (2 boas e 1 com
-      defeito) e a lista de separação que só acha as boas; o que não é devolução continua recusado. */
+      defeito) e a lista de separação que só acha as boas; o que não é devolução continua recusado.
+   E. (17/12, passo 6g2b1) 💡 ONDE GUARDAR no quadro (na tela): a sugestão pro que falta, pedida ao abrir — a casa, a reserva e as
+      soltas, com a sugerida, as alternativas e o porquê, montada pela conta de produção (lib/galpao-guardar-onde); os avisos uma vez;
+      só na etiqueta; a resposta atrasada que não entra no quadro de outro produto nem fecha a pergunta aberta; a que não veio. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -879,11 +882,112 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.deepStrictEqual([d.el('msgGuardar').textContent, d.el('guPergunta').hidden, d.el('guCampoQtd').hidden], ['K-09-01-01 é área de defeito — o que entra pela nota vai pro estoque bom', true, true]);
     d.clicar({ acao: 'gu-fechar' });
   }
+  /* ═══ E — (17/12, passo 6g2b1) 💡 ONDE GUARDAR no quadro do 📥 Guardar: a sugestão do servidor pro que FALTA guardar, pedida ao abrir;
+     a casa (quantas, as caixas a abrir), a reserva em caixas fechadas e as soltas, com a sugerida, as alternativas e o porquê; os avisos
+     uma vez; só na etiqueta (some na quantidade, volta no ↩ Outra posição); a resposta atrasada não entra no quadro de outro produto nem
+     mexe na pergunta aberta; a que não veio é uma linha e o bipe segue. A resposta de mentira é montada pela CONTA DE PRODUÇÃO
+     (lib/galpao-guardar-onde): a tela lê os campos que ela escreve ═══ */
+  { const W = require('../lib/galpao-guardar-onde');
+    const pos = (c, zona, nivel, tipo) => [c, { rua: c[0], andar: Number(c.slice(2, 4)), nivel, tipo: tipo || 'palete', zona }];
+    const POS = Object.fromEntries([pos('A-01-01-01', 'ouro', 1), pos('A-01-02-01', 'empilhadeira', 2), pos('A-02-02-01', 'empilhadeira', 2), pos('C-01-05-01', 'escada', 5, 'estante'),
+      pos('B-01-01-01', 'ouro', 1), pos('C-01-02-01', 'mao', 2, 'estante')]);
+    const EU = { empresa: 'gira', sku: 'LUM-P' };
+    const resposta = (casaCap, extra) => {
+      const divisao = W.dividir({ chegam: 2572, por_caixa: 100, classe: 'A', casa: { codigo: 'A-01-01-01', tem: 506, alvo: 800, minimo: 300, capacidade: casaCap } });
+      const base = { por_caixa: 100, classe: 'A', tem_casa: true, casa: { codigo: 'A-01-01-01', rua: 'A', andar: 1 }, posicoes: POS, ocupacao: {}, casasDeOutros: [], eu: EU, livre: () => 3000 };
+      const reserva = divisao.reserva.caixas > 0 ? W.lugares(Object.assign({}, base, { parte: 'reserva', pecas: divisao.reserva.pecas })) : null;
+      const solta = divisao.solta.pecas > 0 ? W.lugares(Object.assign({}, base, { parte: 'solta', pecas: divisao.solta.pecas, evitar: reserva ? reserva.sugestoes.map((x) => x.codigo) : [] })) : null;
+      return Object.assign({ ok: true, sku: 'LUM-P', qtd: 2572, classe: 'A', por_caixa: 100, kg_caixa: null, avisos: [], casa: { codigo: 'A-01-01-01', zona: 'ouro', ja_esta: true, fixa: false }, divisao, reserva, solta, inventario_terminado: false }, extra || {});
+    };
+    let onde = null;
+    const s = montar({ '/guardar-notas': LISTA, '/localizacao-guardar-onde': (c, u) => onde(u), '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-01-02-01' }, itens: [] }) });
+    await folga();
+    const vezes = () => s.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
+    /* 1. a casa com as caixas a abrir e a reserva com a sugerida, as 2 alternativas e o porquê (a casa de 1.000: 72 soltas + 3 caixas) */
+    let soltar = null;
+    onde = () => new Promise((ok2) => { soltar = () => ok2(resposta(1000)); });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([vezes(), s.el('guSug').hidden, s.el('guSug').innerHTML], [['/localizacao-guardar-onde?sku=LUM-P&qtd=2572'], false, '<div class="sg-tit">💡 Procurando onde guardar…</div>'],
+      'pedida ao abrir, pro que FALTA (2.572 de 3.072), com o SKU como o Bling escreve');
+    soltar(); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div>' +
+      '<div class="sg-parte">🏠 <b>372</b> pra casa → <span class="sg-pos">📍 A-01-01-01</span><div class="sg-pq">abra 3 caixas lá: as peças ficam soltas na casa</div></div>' +
+      '<div class="sg-parte">📦 <b>22 caixas fechadas</b> (2.200 peças) pra reserva → <span class="sg-pos">📍 A-01-02-01</span><div class="sg-pq">🔴 perto da casa (A-01-01-01) · cabe mais 3000</div>' +
+      '<div class="sg-alt">ou <b>A-02-02-01</b> · 🔴 perto da casa (A-01-01-01) · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-05-01</b> · 🟠 no alto (reserva) · cabe mais 3000</div></div>', s.el('guSug').innerHTML);
+    /* 2. só na etiqueta: bipada a posição, a sugestão sai; o ↩ Outra posição volta com ela (sem pedir de novo) */
+    s.el('fGuPos').value = 'A-01-02-01'; s.enter('fGuPos'); await folga();
+    assert.deepStrictEqual([s.el('guCampoQtd').hidden, s.el('guSug').hidden], [false, true], 'na quantidade, a sugestão sai');
+    s.clicar({ acao: 'gu-outra' });
+    assert.deepStrictEqual([s.el('guCampoPos').hidden, s.el('guSug').hidden, /📍 A-01-02-01/.test(s.el('guSug').innerHTML), vezes().length], [false, false, true, 1], 'voltou pra etiqueta: a mesma sugestão');
+    s.clicar({ acao: 'gu-fechar' });
+    assert.deepStrictEqual([s.el('guSug').hidden, s.el('guSug').innerHTML], [true, ''], 'fechou: a sugestão sai junto');
+    /* 3. a casa que não recebe, as soltas (com a posição que não é a da reserva) e os avisos — cada um uma vez; a medida que não leu dita */
+    onde = () => resposta(550, { avisos: ['o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão', 'o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão'], medidas_erro: 'as medidas das posições não leram' });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    const r550 = resposta(550);
+    assert.deepStrictEqual([r550.divisao.casa, r550.divisao.solta, r550.solta.sugestoes.map((x) => x.codigo)], [{ codigo: 'A-01-01-01', pecas: 44, soltas: 44, caixas_abertas: 0 }, { pecas: 28 }, ['B-01-01-01', 'C-01-02-01']], '(a conta: a casa de 550 recebe 44; 28 soltas embaixo)');
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div>' +
+      '<div class="sg-parte">🏠 <b>44</b> pra casa → <span class="sg-pos">📍 A-01-01-01</span></div>' +
+      '<div class="sg-parte">📦 <b>25 caixas fechadas</b> (2.500 peças) pra reserva → <span class="sg-pos">📍 A-01-02-01</span><div class="sg-pq">🔴 perto da casa (A-01-01-01) · cabe mais 3000</div>' +
+      '<div class="sg-alt">ou <b>A-02-02-01</b> · 🔴 perto da casa (A-01-01-01) · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-05-01</b> · 🟠 no alto (reserva) · cabe mais 3000</div></div>' +
+      '<div class="sg-parte">🧩 <b>28 peças soltas</b> → <span class="sg-pos">📍 B-01-01-01</span><div class="sg-pq">🟢 embaixo, onde a separação pega · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-02-01</b> · 🟡 embaixo, onde a separação pega · cabe mais 3000</div></div>' +
+      '<div class="sg-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div><div class="sg-av">⚠️ as medidas das posições não leram: o que cabe em cada posição não se sabe — confira</div>', s.el('guSug').innerHTML);
+    s.clicar({ acao: 'gu-fechar' });
+    /* a casa que nada recebe (a casa cheia na conta), a parte sem posição sugerida e o aviso dela */
+    onde = () => { const r = resposta(506); r.reserva = { sugestoes: [], avisos: ['nenhuma posição livre onde caiba uma caixa'] }; return r; };
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div><div class="sg-parte">🏠 Casa <b>A-01-01-01</b>: nada vai pra lá agora</div>' +
+      '<div class="sg-parte">📦 <b>25 caixas fechadas</b> (2.500 peças) pra reserva: <b>nenhuma posição sugerida</b></div><div class="sg-parte">🧩 <b>72 peças soltas</b> → <span class="sg-pos">📍 B-01-01-01</span><div class="sg-pq">🟢 embaixo, onde a separação pega · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-02-01</b> · 🟡 embaixo, onde a separação pega · cabe mais 3000</div></div>' +
+      '<div class="sg-av">⚠️ nenhuma posição livre onde caiba uma caixa</div>', s.el('guSug').innerHTML);
+    s.clicar({ acao: 'gu-fechar' });
+    /* 4. a que não veio: uma linha (o que o servidor disse), e o bipe segue */
+    onde = () => ({ _st: 502, ok: false, erro: 'sem a resposta da GOOD Import (sem resposta): não dá pra sugerir onde guardar' });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.deepStrictEqual([s.el('guSug').hidden, s.el('guSug').innerHTML, s.el('guCampoPos').hidden, s.el('msgGuardar').textContent],
+      [false, '<div class="sg-av">💡 Sem sugestão agora (sem a resposta da GOOD Import (sem resposta): não dá pra sugerir onde guardar) — bipe onde você guardar</div>', false, ''], 'a 502: dita, sem mexer na mensagem do quadro');
+    s.clicar({ acao: 'gu-fechar' });
+    onde = () => { throw new Error('Failed to fetch'); };
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-av">💡 Sem sugestão agora (sem resposta do servidor (a internet caiu?) — tente de novo) — bipe onde você guardar</div>', 'sem rede');
+    s.el('fGuPos').value = 'A-01-02-01'; s.enter('fGuPos'); await folga();
+    assert.strictEqual(s.el('guCampoQtd').hidden, false, 'o bipe segue sem a sugestão');
+    s.clicar({ acao: 'gu-fechar' });
+    /* a resposta sem nenhuma parte nem aviso não fica em branco */
+    onde = () => ({ ok: true, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: [] }, reserva: null, solta: null, avisos: [] });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Sem sugestão pra este produto — bipe onde você guardar</div>');
+    s.clicar({ acao: 'gu-fechar' });
+    /* 5. a resposta ATRASADA: o quadro fechou e abriu pra outro produto — ela não entra; chegando na quantidade, fica guardada e não aparece;
+       chegando com a pergunta da pessoa na posição aberta, a pergunta fica */
+    { const LISTA4 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[1], { guardado: 0, guardas: [] }); return l; };
+      const sol = [];
+      const s2 = montar({ '/guardar-notas': LISTA4, '/localizacao-guardar-onde': () => new Promise((ok2) => sol.push(ok2)), '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-01-02-01' }, itens: [] }),
+        '/guardar-posicao': () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'A-01-02-01', quem: 'joao', empresa: 'gira' }], erro: 'A-01-02-01 está com joao — …' }) });
+      await folga();
+      s2.clicar({ acao: 'guardar', id: '12', i: '0' }); s2.clicar({ acao: 'gu-fechar' });
+      s2.clicar({ acao: 'guardar', id: '12', i: '1' });
+      assert.deepStrictEqual(s2.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c), ['/localizacao-guardar-onde?sku=LUM-P&qtd=2572', '/localizacao-guardar-onde?sku=CUP&qtd=84']);
+      sol[0](resposta(1000)); await folga();
+      assert.strictEqual(s2.el('guSug').innerHTML, '<div class="sg-tit">💡 Procurando onde guardar…</div>', 'a do produto de antes não entra');
+      s2.el('fGuPos').value = 'A-01-02-01'; s2.enter('fGuPos'); await folga();
+      s2.el('fGuQtd').value = '5'; s2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.strictEqual(s2.el('guPergunta').hidden, false, 'a pergunta da pessoa na posição');
+      sol[1](resposta(1000)); await folga();
+      assert.deepStrictEqual([s2.el('guPergunta').hidden, s2.el('guSug').hidden, s2.el('guCampoQtd').hidden], [false, true, false], 'chegou na quantidade: a pergunta fica, a sugestão espera a etiqueta');
+      s2.clicar({ acao: 'gu-esperar' }); s2.clicar({ acao: 'gu-outra' });
+      assert.deepStrictEqual([s2.el('guSug').hidden, /🏠 <b>372<\/b>/.test(s2.el('guSug').innerHTML)], [false, true], 'na etiqueta de novo: a que chegou'); }
+    /* 6. a quantidade que não é um número inteiro de peças (kg, metro): nada é pedido, nada aparece */
+    { const LISTA5 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[0], { quantidade: 12.5, guardado: 0, guardas: [] }); return l; };
+      const s3 = montar({ '/guardar-notas': LISTA5, '/localizacao-guardar-onde': () => { throw new Error('não devia pedir'); } });
+      await folga();
+      s3.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+      assert.deepStrictEqual([s3.el('guardar').hidden, s3.el('guSug').hidden, s3.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).length], [false, true, 0]); }
+  }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });
   await folga();
   assert.ok(p.el('notas').innerHTML.startsWith('<div class="vazio">Nada a guardar agora.</div><button type="button" class="secao"'));
 
   _fim = true;
-  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar); a devolução que voltou com defeito (o item pelo CFOP dele, a confirmação, os dois destinos da mesma nota, a separação só com as boas, a pergunta da tela e a marca no envio)');
+  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar); a devolução que voltou com defeito (o item pelo CFOP dele, a confirmação, os dois destinos da mesma nota, a separação só com as boas, a pergunta da tela e a marca no envio); 💡 onde guardar no quadro (a casa, a reserva e as soltas com a sugerida, as alternativas e o porquê; só na etiqueta; a resposta atrasada; a que não veio)');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });

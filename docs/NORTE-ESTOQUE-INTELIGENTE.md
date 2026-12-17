@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ⬜ (6g2b) a sugestão na tela do 📥 Guardar · ⬜ (6g3) o plano da nota |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ⬜ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ⬜ (6g3) o plano da nota |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -491,6 +491,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   recebe com a conta como teto e o que sobra incerto (na bandeja com 1 outro), dito; a peça solta não vai pra posição sugerida pra caixa fechada; e o que
   não cabe nem na posição vazia (ou que só ele já enche) fica fora, mesmo dividida; a casa sem caixa master conta pela medida da peça; o
   giro que não leu vai dito na resposta (`avisos`), nunca como "sem classe" calado. É leitura.
+
+- **Feito (6g2b1, 17/12) — a sugestão na tela** (`lib/checkout/painel/guardar.html`). O quadro do 📥 Guardar abre pedindo a sugestão pro
+  que FALTA guardar do produto e mostra, em cima do campo da etiqueta: 🏠 quanto vai pra casa (e quantas caixas abrir lá — ou "nada vai
+  pra lá agora"), 📦 as caixas fechadas pra reserva (com as peças) e 🧩 as peças soltas, cada parte com a posição sugerida, as 2
+  alternativas e o porquê que a conta escreveu; os avisos, cada um uma vez. Só na etiqueta (na quantidade ela sai; o ↩ Outra posição
+  volta com ela). É leitura: não trava o bipe — a que não veio (sem rede, a outra empresa, a planta) é uma linha, e o bipe segue. A
+  quantidade que não é número inteiro de peças (kg, metro) não pede sugestão.
+- **Falta (6g2b2) — o motivo, no 🕘 Histórico.** Bipar uma posição fora das sugeridas pergunta o motivo num toque (estava ocupada · não
+  coube · outro); bipar uma posição aérea (🔴/🟠) pra parte que é da casa pede confirmação com o porquê. O motivo vai com o guardado e
+  fica na linha da entrada no 🕘 Histórico.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
