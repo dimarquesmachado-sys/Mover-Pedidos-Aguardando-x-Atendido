@@ -94,6 +94,8 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.deepStrictEqual(cods(r), ['A-03-01-01', 'C-01-02-01'], 'fora a casa de outro, o palete com o da GOOD, a caixa com código dele e o defeito');
   /* a posição marcada área de defeito, mesmo com zona: nunca */
   assert.ok(!cods(lug({ parte: 'solta', pecas: 1, quantas: 20, posicoes: Object.assign({}, POS, { 'J-13-01-02': { rua: 'J', nivel: 1, tipo: 'palete', zona: 'ouro', andar: 1, defeito: true } }) })).includes('J-13-01-02'));
+  /* (o Codex, #1380) `evitar`: a posição já sugerida pra outra parte do mesmo produto fica fora */
+  assert.ok(!cods(lug({ parte: 'solta', pecas: 2, quantas: 10, casa: null, evitar: ['A-01-01-01', 'B-01-01-01'] })).some((c) => c === 'A-01-01-01' || c === 'B-01-01-01'));
   /* o mesmo SKU da outra empresa é OUTRO produto */
   r = lug({ parte: 'reserva', ocupacao: { 'A-01-02-01': [{ empresa: 'good', sku: 'DISCO', qtd: 10, master: true, por_caixa: 10 }] } });
   assert.ok(!cods(r).includes('A-01-02-01'));

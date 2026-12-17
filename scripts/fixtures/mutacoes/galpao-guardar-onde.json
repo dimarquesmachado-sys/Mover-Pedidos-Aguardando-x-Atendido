@@ -291,6 +291,12 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "      if (casa && codigo === casa.codigo) continue;",
    "para": "      if (false) continue;"
+  },
+  {
+   "nome": "l36 o evitar ignorado (o Codex, #1380)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (evitar.has(codigo)) continue;",
+   "para": "      if (false) continue;"
   }
  ]
 }

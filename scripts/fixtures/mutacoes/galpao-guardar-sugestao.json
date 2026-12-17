@@ -25,8 +25,8 @@
   {
    "nome": "m5 o lugar sem descontar o que ele tem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "return cab == null ? null : Math.max(0, cab - tem);",
-   "para": "return cab == null ? null : Math.max(0, cab);"
+   "de": "        return Math.max(0, cab - tem);",
+   "para": "        return Math.max(0, cab);"
   },
   {
    "nome": "m7 a reserva contada em caixas, não em peças",
@@ -81,6 +81,24 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "if (rota === '/localizacao-guardar-onde') {\n      if (method !== 'GET')",
    "para": "if (rota === '/localizacao-guardar-onde') {\n      if (false)"
+  },
+  {
+   "nome": "m17 a solta na posição da caixa fechada (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        evitar: reserva ? reserva.sugestoes.map((x) => x.codigo) : [] })) : null;",
+   "para": "        evitar: [] })) : null;"
+  },
+  {
+   "nome": "m18 a bandeja dividida esconde o que não cabe (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (cab === 0) return 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "m19 a bandeja dividida com a conta da vazia",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (ali.length > dele.length) return null;\n        const tem =",
+   "para": "        const tem ="
   }
  ]
 }

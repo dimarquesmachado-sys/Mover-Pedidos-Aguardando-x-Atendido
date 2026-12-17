@@ -119,6 +119,28 @@ const CX = { l: 40, a: 30, p: 30 };
   assert.ok(r.o.solta.avisos.includes('nenhuma das posições tem a medida: confira se cabe'));
   assert.ok(r.o.solta.sugestoes.every((x) => /^A-0[23]-01-0[12]$/.test(x.codigo)), 'só as posições CADASTRADAS (a planta tem a A-01, sem etiqueta: não se bipa): ' + JSON.stringify(r.o.solta.sugestoes.map((x) => x.codigo)));
 
+  /* (o Codex, #1380) o produto SEM CLASSE e sem casa com caixa master conhecida: a caixa fechada E as soltas vão embaixo — nunca na
+     mesma posição (misturar perde a marca da caixa master). 13 = 1 caixa de 10 + 3 soltas */
+  ok(eg.definir({ endereco: 'A-03-02-02', sku: 'NOVOCX', qtd: 10, master: true, por_caixa: 10, medida: { l: 30, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
+  r = await pedir('?sku=NOVOCX&qtd=13');
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas, r.o.divisao.solta.pecas], [200, null, null, 1, 3]);
+  { const cr = r.o.reserva.sugestoes.map((x) => x.codigo), cs = r.o.solta.sugestoes.map((x) => x.codigo);
+    assert.deepStrictEqual(cr, ['A-02-01-02', 'A-03-01-01'], 'a caixa fechada embaixo');
+    assert.deepStrictEqual([cs, r.o.solta.avisos], [[], ['nenhuma posição 🟢/🟡 livre pra peça solta']], 'as soltas NÃO vão pra posição da caixa fechada (as outras embaixo: a casa do DISCO, o palete do PARADO) — dito');
+    assert.ok(r.o.reserva.sugestoes.concat(r.o.solta.sugestoes).every((x) => W.ZONAS_BAIXO.includes(x.zona)), 'as duas embaixo (sem classe = B, sem casa)'); }
+  /* (o Codex, #1380) a bandeja da estante dividida com OUTRO produto: o que sobra não se sabe, mas a caixa que não cabe nem na bandeja
+     VAZIA continua fora (nunca "confira se cabe" pro impossível) */
+  G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, predioAte: 3, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos, 'x');
+  assert.ok(require('../lib/galpao-medidas').salvar({ codigo: 'G-03', mudancas: [{ campo: 'vao', valor: '90' }, { campo: 'prof', valor: '45' }, { campo: 'altura', nivel: 1, valor: '8' },
+    { campo: 'altura', nivel: 2, valor: '55' }, { campo: 'altura', nivel: 3, valor: '100' }, { campo: 'altura', nivel: 4, valor: '185' }] }, 'teste', AG).ok);
+  ok(eo.definir({ endereco: 'G-03-02-01', sku: 'FITA', qtd: 2, master: false, quem: 'ana', agora: AG }));
+  ok(eg.definir({ endereco: 'A-03-03-01', sku: 'GRANDE', qtd: 4, master: true, por_caixa: 2, medida: { l: 500, a: 500, p: 500 }, quem: 'lucas', agora: AG }));
+  r = await pedir('?sku=GRANDE&qtd=4');
+  assert.ok(!r.o.reserva.sugestoes.some((x) => x.codigo === 'G-03-02-01'), 'a caixa de 5 m não cabe na bandeja: ' + JSON.stringify(r.o.reserva.sugestoes));
+  /* a caixa que cabe, na bandeja dividida (o MIUDO já está lá, com a FITA da GOOD): completa, sem a conta do que sobra ("confira se cabe") */
+  ok(eg.definir({ endereco: 'G-03-02-01', sku: 'MIUDO', qtd: 5, master: true, por_caixa: 5, medida: { l: 20, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
+  r = await pedir('?sku=MIUDO&qtd=10');
+  assert.deepStrictEqual([r.o.reserva.sugestoes[0].codigo, r.o.reserva.sugestoes[0].sem_medida, r.o.reserva.sugestoes[0].cabe_mais], ['G-03-02-01', true, null], JSON.stringify(r.o.reserva.sugestoes));
   /* a vizinha fora do ar: nada sugerido no escuro */
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
   r = await pedir('?sku=DISCO&qtd=35');
