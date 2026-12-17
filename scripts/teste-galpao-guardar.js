@@ -22,7 +22,10 @@
    D. (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito (B2, na rota, nas duas
       empresas; e na tela): o item de devolução pelo CFOP dele (a nota mista vale item por item), a confirmação de quem guarda
       (`defeito: true`), a peça com defeito que não entra em posição boa, os dois destinos da mesma nota (2 boas e 1 com
-      defeito) e a lista de separação que só acha as boas; o que não é devolução continua recusado. */
+      defeito) e a lista de separação que só acha as boas; o que não é devolução continua recusado.
+   E. (17/12, passo 6g2b1) 💡 ONDE GUARDAR no quadro (na tela): a sugestão pro que falta, pedida ao abrir — a casa, a reserva e as
+      soltas, com a sugerida, as alternativas e o porquê, montada pela conta de produção (lib/galpao-guardar-onde); os avisos uma vez;
+      só na etiqueta; a resposta atrasada que não entra no quadro de outro produto nem fecha a pergunta aberta; a que não veio. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -337,6 +340,39 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     'na contagem da GOOD a posição é nova (a localização no Bling dela) — e a da Girassol não muda');
   assert.deepStrictEqual([(await go.nota(12)).itens[0].guardado, (await gi.nota(12)).itens[0].guardado], [3, 3072]);
   for (const p of ['/guardar-posicao', '/guardar-fora']) assert.strictEqual((await gi.pedir('GET', p)).st, 404, 'GET ' + p + ': não');
+  /* ═══ (17/12, passo 6g2b2) O MOTIVO de guardar FORA DA SUGESTÃO: o que não é dos da tela, 400 (nada vai) — conferido DEPOIS da repetição
+     (o mesmo envio responde o de antes, com o motivo da 1ª vez); o que é, na linha da entrada no 🕘 Histórico ═══ */
+  { const INV = require('../lib/checkout/painel/inventario-galpao');
+    const gm = (corpo) => guardar(go, Object.assign({ codigo: 'A-01-02-02', qtd: 2 }, corpo));
+    for (const c of [{ motivo: 'cansado' }, { motivo: 1 }, { motivo: '' }, { motivo: 'toString' }, { motivo: ['ocupada'] }]) {
+      const r = await gm(c);
+      assert.deepStrictEqual([r.st, r.o], [400, { ok: false, erro: 'motivo inválido' }], JSON.stringify(c));
+    }
+    for (const sug of ['A-01-02-01', ['A-01-02-01', 'A-01-02-02', 'A-01-01-02', 'A-02-01-01'], ['a-01-02-01'], ['A-01-02-01<b>'], [7], [null], {}]) {
+      const r = await gm({ motivo: 'ocupada', sugeridas: sug });
+      assert.deepStrictEqual([r.st, r.o], [400, { ok: false, erro: 'sugeridas inválidas' }], JSON.stringify(sug));
+    }
+    assert.deepStrictEqual([go.onde('LUM-P'), (await go.nota(12)).itens[0].guardado], ['A-01-02-01:3', 3], 'o motivo recusado: nada foi');
+    const eM = novoEnvio();
+    let r = await gm({ envio: eM, motivo: 'ocupada', sugeridas: ['A-01-02-01', 'A-01-01-02'] });
+    assert.deepStrictEqual([r.st, r.o.guardado, go.onde('LUM-P')], [200, 2, 'A-01-02-01:3 A-01-02-02:2'], JSON.stringify(r.o));
+    let l = go.est.historico({ limite: 1 }).linhas[0];
+    assert.deepStrictEqual([l.tipo, l.qtd, l.nota, l.motivo], ['entrada', 2, '012', 'fora da sugestão (A-01-02-01, A-01-01-02): estava ocupada'], 'na linha do 🕘 Histórico');
+    assert.ok(INV.historicoHtml([l], { semProduto: true }).includes('<span class="hi-tipo">📥 Entrada 2 un. · NF 012 · fora da sugestão (A-01-02-01, A-01-01-02): estava ocupada</span>'), 'e no 🕘 Histórico da tela');
+    /* a repetição (o mesmo envio) — com outro motivo, ou com um que nem vale: o de antes, sem somar; o motivo da 1ª vez fica */
+    for (const m of ['outro', 'cansado']) {
+      r = await gm({ envio: eM, motivo: m });
+      assert.deepStrictEqual([r.st, r.o.repetido, go.est.historico({ limite: 1 }).linhas[0].motivo, go.onde('LUM-P')], [200, true, 'fora da sugestão (A-01-02-01, A-01-01-02): estava ocupada', 'A-01-02-01:3 A-01-02-02:2'], m);
+    }
+    /* sem as sugeridas (vazia, ou faltando), o "não coube" e o "outro"; sem motivo (null): a linha sem ele */
+    r = await gm({ qtd: 1, motivo: 'outro' });
+    assert.deepStrictEqual([r.st, go.est.historico({ limite: 1 }).linhas[0].motivo], [200, 'fora da sugestão: outro motivo']);
+    r = await gm({ qtd: 1, motivo: 'nao_coube', sugeridas: [] });
+    assert.deepStrictEqual([r.st, go.est.historico({ limite: 1 }).linhas[0].motivo], [200, 'fora da sugestão: não coube']);
+    r = await gm({ qtd: 1, motivo: null, sugeridas: null });
+    l = go.est.historico({ limite: 1 }).linhas[0];
+    assert.deepStrictEqual([r.st, 'motivo' in l, INV.historicoHtml([l], { semProduto: true }).includes('<span class="hi-tipo">📥 Entrada 1 un. · NF 012</span>')], [200, false, true], 'sem motivo: a linha de sempre');
+    assert.deepStrictEqual([go.onde('LUM-P'), (await go.nota(12)).itens[0].guardado], ['A-01-02-01:3 A-01-02-02:5', 8]); }
 
   /* ═══ B2 — (13/12, revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito. A área de defeito
      recusava TODA nota, e a peça devolvida com defeito só tinha a posição boa pra entrar — de onde a separação tira pra vender.
@@ -445,7 +481,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.ok(new RegExp('<div class="gu"><div class="prog">📥 Guardado <b>500</b> de 3\\.072 · faltam <b>2\\.572</b></div><button type="button" class="principal" data-acao="guardar" data-id="12" data-i="0">📥 Guardar</button><ul class="guardas"><li>500 em <b>A-01-01-01</b> · lucas · 07/12, \\d\\d:03</li></ul></div></div>').test(h), 'o produto: o guardado, onde, o 📥 Guardar');
   assert.ok(h.includes('<div class="gu"><div class="prog ok">✅ Tudo guardado</div><ul class="guardas">') && !h.includes('data-i="1"'), 'o produto todo guardado: sem o botão');
   assert.ok(h.includes('<div class="gu"><div class="prog">Sem o SKU no Bling — não dá pra guardar por aqui</div></div>') && !h.includes('data-i="2"'), 'o sem SKU');
-  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
+  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); p.clicar({ acao: 'ver', id: '14' });
   h = p.el('notas').innerHTML;
   assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · 02/12</div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
@@ -826,12 +862,13 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     d.clicar({ acao: 'guardar', id: '15', i: '0' });
     assert.strictEqual(d.el('guDica').hidden, false, 'a dica da devolução');
     await bipar('K-09-01-01', DEF);
+    assert.deepStrictEqual([d.el('guSug').hidden, /💡 Sem sugestão agora/.test(d.el('guSug').innerHTML)], [true, true], '(6g2b2) com a pergunta aberta, a sugestão (aqui, a que não veio) sai');
     assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('guPergunta').innerHTML, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden, d.el('msgGuardar').textContent, d.posts().length],
       [false, '⚠️ <b>K-09-01-01 é área de defeito</b> — o que fica aqui não vai pra venda. Esta peça voltou com defeito?<div class="botoes"><button type="button" class="principal" data-acao="gu-defeito-sim">Sim, com defeito</button><button type="button" data-acao="gu-defeito-nao">Não</button></div>', false, true, '', 0], 'a pergunta');
     /* o Não: volta ao bipe (o campo limpo, com o foco) — e o Sim de uma pergunta que já saiu não vale */
     const focos = d.el('fGuPos').focos;
     d.clicar({ acao: 'gu-defeito-nao' });
-    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('fGuPos').value, d.el('fGuPos').focos, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden], [true, '', focos + 1, false, true], 'o Não');
+    assert.deepStrictEqual([d.el('guPergunta').hidden, d.el('fGuPos').value, d.el('fGuPos').focos, d.el('guCampoPos').hidden, d.el('guCampoQtd').hidden, d.el('guSug').hidden], [true, '', focos + 1, false, true, false], 'o Não (a sugestão volta)');
     d.clicar({ acao: 'gu-defeito-sim' });
     assert.strictEqual(d.el('guCampoQtd').hidden, true, 'a pergunta já saiu: o Sim não vale');
     /* outro bipe com a pergunta aberta (uma etiqueta que não existe): a pergunta sai — e o Sim dela não vale mais */
@@ -879,11 +916,337 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.deepStrictEqual([d.el('msgGuardar').textContent, d.el('guPergunta').hidden, d.el('guCampoQtd').hidden], ['K-09-01-01 é área de defeito — o que entra pela nota vai pro estoque bom', true, true]);
     d.clicar({ acao: 'gu-fechar' });
   }
+  /* ═══ E — (17/12, passo 6g2b1) 💡 ONDE GUARDAR no quadro do 📥 Guardar: a sugestão do servidor pro que FALTA guardar, pedida ao abrir;
+     a casa (quantas, as caixas a abrir), a reserva em caixas fechadas e as soltas, com a sugerida, as alternativas e o porquê; os avisos
+     uma vez; só na etiqueta (some na quantidade, volta no ↩ Outra posição); a resposta atrasada não entra no quadro de outro produto nem
+     mexe na pergunta aberta; a que não veio é uma linha e o bipe segue. A resposta de mentira é montada pela CONTA DE PRODUÇÃO
+     (lib/galpao-guardar-onde): a tela lê os campos que ela escreve ═══ */
+  { const W = require('../lib/galpao-guardar-onde');
+    const pos = (c, zona, nivel, tipo) => [c, { rua: c[0], andar: Number(c.slice(2, 4)), nivel, tipo: tipo || 'palete', zona }];
+    const POS = Object.fromEntries([pos('A-01-01-01', 'ouro', 1), pos('A-01-02-01', 'empilhadeira', 2), pos('A-02-02-01', 'empilhadeira', 2), pos('C-01-05-01', 'escada', 5, 'estante'),
+      pos('B-01-01-01', 'ouro', 1), pos('C-01-02-01', 'mao', 2, 'estante')]);
+    const EU = { empresa: 'gira', sku: 'LUM-P' };
+    const resposta = (casaCap, extra) => {
+      const divisao = W.dividir({ chegam: 2572, por_caixa: 100, classe: 'A', casa: { codigo: 'A-01-01-01', tem: 506, alvo: 800, minimo: 300, capacidade: casaCap } });
+      const base = { por_caixa: 100, classe: 'A', tem_casa: true, casa: { codigo: 'A-01-01-01', rua: 'A', andar: 1 }, posicoes: POS, ocupacao: {}, casasDeOutros: [], eu: EU, livre: () => 3000 };
+      const reserva = divisao.reserva.caixas > 0 ? W.lugares(Object.assign({}, base, { parte: 'reserva', pecas: divisao.reserva.pecas })) : null;
+      const solta = divisao.solta.pecas > 0 ? W.lugares(Object.assign({}, base, { parte: 'solta', pecas: divisao.solta.pecas, evitar: reserva ? reserva.sugestoes.map((x) => x.codigo) : [] })) : null;
+      return Object.assign({ ok: true, sku: 'LUM-P', qtd: 2572, classe: 'A', por_caixa: 100, kg_caixa: null, avisos: [], casa: { codigo: 'A-01-01-01', zona: 'ouro', ja_esta: true, fixa: false }, divisao, reserva, solta, inventario_terminado: false, embaixo: 'parte' }, extra || {});
+    };
+    let onde = null;
+    const s = montar({ '/guardar-notas': LISTA, '/localizacao-guardar-onde': (c, u) => onde(u), '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-01-02-01' }, itens: [] }) });
+    await folga();
+    const vezes = () => s.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
+    /* 1. a casa com as caixas a abrir e a reserva com a sugerida, as 2 alternativas e o porquê (a casa de 1.000: 72 soltas + 3 caixas) */
+    let soltar = null;
+    onde = () => new Promise((ok2) => { soltar = () => ok2(resposta(1000)); });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' });
+    assert.deepStrictEqual([vezes(), s.el('guSug').hidden, s.el('guSug').innerHTML], [['/localizacao-guardar-onde?sku=LUM-P&qtd=2572'], false, '<div class="sg-tit">💡 Procurando onde guardar…</div>'],
+      'pedida ao abrir, pro que FALTA (2.572 de 3.072), com o SKU como o Bling escreve');
+    soltar(); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div>' +
+      '<div class="sg-parte">🏠 <b>372</b> pra casa → <span class="sg-pos">📍 A-01-01-01</span><div class="sg-pq">abra 3 caixas lá: as peças ficam soltas na casa</div></div>' +
+      '<div class="sg-parte">📦 <b>22 caixas fechadas</b> (2.200 peças) pra reserva → <span class="sg-pos">📍 A-01-02-01</span><div class="sg-pq">🔴 perto da casa (A-01-01-01) · cabe mais 3000</div>' +
+      '<div class="sg-alt">ou <b>A-02-02-01</b> · 🔴 perto da casa (A-01-01-01) · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-05-01</b> · 🟠 no alto (reserva) · cabe mais 3000</div></div>', s.el('guSug').innerHTML);
+    /* 2. só na etiqueta: bipada a posição, a sugestão sai; o ↩ Outra posição volta com ela (sem pedir de novo) */
+    s.el('fGuPos').value = 'A-01-02-01'; s.enter('fGuPos'); await folga();
+    assert.deepStrictEqual([s.el('guCampoQtd').hidden, s.el('guSug').hidden], [false, true], 'na quantidade, a sugestão sai');
+    s.clicar({ acao: 'gu-outra' });
+    assert.deepStrictEqual([s.el('guCampoPos').hidden, s.el('guSug').hidden, /📍 A-01-02-01/.test(s.el('guSug').innerHTML), vezes().length], [false, false, true, 1], 'voltou pra etiqueta: a mesma sugestão');
+    s.clicar({ acao: 'gu-fechar' });
+    assert.deepStrictEqual([s.el('guSug').hidden, s.el('guSug').innerHTML], [true, ''], 'fechou: a sugestão sai junto');
+    /* 3. a casa que não recebe, as soltas (com a posição que não é a da reserva) e os avisos — cada um uma vez; a medida que não leu dita */
+    onde = () => resposta(550, { avisos: ['o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão', 'o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão'], medidas_erro: 'as medidas das posições não leram' });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    const r550 = resposta(550);
+    assert.deepStrictEqual([r550.divisao.casa, r550.divisao.solta, r550.solta.sugestoes.map((x) => x.codigo)], [{ codigo: 'A-01-01-01', pecas: 44, soltas: 44, caixas_abertas: 0 }, { pecas: 28 }, ['B-01-01-01', 'C-01-02-01']], '(a conta: a casa de 550 recebe 44; 28 soltas embaixo)');
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div>' +
+      '<div class="sg-parte">🏠 <b>44</b> pra casa → <span class="sg-pos">📍 A-01-01-01</span></div>' +
+      '<div class="sg-parte">📦 <b>25 caixas fechadas</b> (2.500 peças) pra reserva → <span class="sg-pos">📍 A-01-02-01</span><div class="sg-pq">🔴 perto da casa (A-01-01-01) · cabe mais 3000</div>' +
+      '<div class="sg-alt">ou <b>A-02-02-01</b> · 🔴 perto da casa (A-01-01-01) · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-05-01</b> · 🟠 no alto (reserva) · cabe mais 3000</div></div>' +
+      '<div class="sg-parte">🧩 <b>28 peças soltas</b> → <span class="sg-pos">📍 B-01-01-01</span><div class="sg-pq">🟢 embaixo, onde a separação pega · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-02-01</b> · 🟡 embaixo, onde a separação pega · cabe mais 3000</div></div>' +
+      '<div class="sg-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div><div class="sg-av">⚠️ as medidas das posições não leram: o que cabe em cada posição não se sabe — confira</div>', s.el('guSug').innerHTML);
+    s.clicar({ acao: 'gu-fechar' });
+    /* a casa que nada recebe (a casa cheia na conta), a parte sem posição sugerida e o aviso dela */
+    onde = () => { const r = resposta(506); r.reserva = { sugestoes: [], avisos: ['nenhuma posição livre onde caiba uma caixa'] }; return r; };
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Onde guardar</div><div class="sg-parte">🏠 Casa <b>A-01-01-01</b>: nada vai pra lá agora</div>' +
+      '<div class="sg-parte">📦 <b>25 caixas fechadas</b> (2.500 peças) pra reserva: <b>nenhuma posição sugerida</b></div><div class="sg-parte">🧩 <b>72 peças soltas</b> → <span class="sg-pos">📍 B-01-01-01</span><div class="sg-pq">🟢 embaixo, onde a separação pega · cabe mais 3000</div><div class="sg-alt">ou <b>C-01-02-01</b> · 🟡 embaixo, onde a separação pega · cabe mais 3000</div></div>' +
+      '<div class="sg-av">⚠️ nenhuma posição livre onde caiba uma caixa</div>', s.el('guSug').innerHTML);
+    s.clicar({ acao: 'gu-fechar' });
+    /* 4. a que não veio: uma linha (o que o servidor disse), e o bipe segue */
+    onde = () => ({ _st: 502, ok: false, erro: 'sem a resposta da GOOD Import (sem resposta): não dá pra sugerir onde guardar' });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.deepStrictEqual([s.el('guSug').hidden, s.el('guSug').innerHTML, s.el('guCampoPos').hidden, s.el('msgGuardar').textContent],
+      [false, '<div class="sg-av">💡 Sem sugestão agora (sem a resposta da GOOD Import (sem resposta): não dá pra sugerir onde guardar) — bipe onde você guardar</div>', false, ''], 'a 502: dita, sem mexer na mensagem do quadro');
+    s.clicar({ acao: 'gu-fechar' });
+    onde = () => { throw new Error('Failed to fetch'); };
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-av">💡 Sem sugestão agora (sem resposta do servidor (a internet caiu?) — tente de novo) — bipe onde você guardar</div>', 'sem rede');
+    s.el('fGuPos').value = 'A-01-02-01'; s.enter('fGuPos'); await folga();
+    assert.strictEqual(s.el('guCampoQtd').hidden, false, 'o bipe segue sem a sugestão');
+    s.clicar({ acao: 'gu-fechar' });
+    /* a resposta sem nenhuma parte nem aviso não fica em branco */
+    onde = () => ({ ok: true, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: [] }, reserva: null, solta: null, avisos: [] });
+    s.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+    assert.strictEqual(s.el('guSug').innerHTML, '<div class="sg-tit">💡 Sem sugestão pra este produto — bipe onde você guardar</div>');
+    s.clicar({ acao: 'gu-fechar' });
+    /* 5. a resposta ATRASADA: o quadro fechou e abriu pra outro produto — ela não entra; chegando na quantidade, fica guardada e não aparece;
+       chegando com a pergunta da pessoa na posição aberta, a pergunta fica */
+    { const LISTA4 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[1], { guardado: 0, guardas: [] }); return l; };
+      const sol = [];
+      const s2 = montar({ '/guardar-notas': LISTA4, '/localizacao-guardar-onde': () => new Promise((ok2) => sol.push(ok2)), '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-01-02-01' }, itens: [] }),
+        '/guardar-posicao': () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'A-01-02-01', quem: 'joao', empresa: 'gira' }], erro: 'A-01-02-01 está com joao — …' }) });
+      await folga();
+      s2.clicar({ acao: 'guardar', id: '12', i: '0' }); s2.clicar({ acao: 'gu-fechar' });
+      s2.clicar({ acao: 'guardar', id: '12', i: '1' });
+      assert.deepStrictEqual(s2.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c), ['/localizacao-guardar-onde?sku=LUM-P&qtd=2572', '/localizacao-guardar-onde?sku=CUP&qtd=84']);
+      sol[0](resposta(1000)); await folga();
+      assert.strictEqual(s2.el('guSug').innerHTML, '<div class="sg-tit">💡 Procurando onde guardar…</div>', 'a do produto de antes não entra');
+      s2.el('fGuPos').value = 'A-01-02-01'; s2.enter('fGuPos'); await folga();
+      s2.el('fGuQtd').value = '5'; s2.clicar({ acao: 'gu-ok' }); await folga();
+      assert.strictEqual(s2.el('guPergunta').hidden, false, 'a pergunta da pessoa na posição');
+      sol[1](resposta(1000)); await folga();
+      assert.deepStrictEqual([s2.el('guPergunta').hidden, s2.el('guSug').hidden, s2.el('guCampoQtd').hidden], [false, true, false], 'chegou na quantidade: a pergunta fica, a sugestão espera a etiqueta');
+      s2.clicar({ acao: 'gu-esperar' }); s2.clicar({ acao: 'gu-outra' });
+      assert.deepStrictEqual([s2.el('guSug').hidden, /🏠 <b>372<\/b>/.test(s2.el('guSug').innerHTML)], [false, true], 'na etiqueta de novo: a que chegou'); }
+    /* 6. a quantidade que não é um número inteiro de peças (kg, metro): nada é pedido, nada aparece */
+    { const LISTA5 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[0], { quantidade: 12.5, guardado: 0, guardas: [] }); return l; };
+      const s3 = montar({ '/guardar-notas': LISTA5, '/localizacao-guardar-onde': () => { throw new Error('não devia pedir'); } });
+      await folga();
+      s3.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga();
+      assert.deepStrictEqual([s3.el('guardar').hidden, s3.el('guSug').hidden, s3.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).length], [false, true, 0]); }
+    /* ═══ 7. (17/12, passo 6g2b2) O MOTIVO DE GUARDAR FORA DA SUGESTÃO: a casa e as sugeridas (alternativas também) seguem direto; outra
+       posição pergunta o porquê num toque, e ele vai no envio (e na tentativa sem resposta); no alto, com parte que vai embaixo, a
+       confirmação diz "no alto, só caixa fechada"; o ↩ Voltar volta ao bipe; sem a sugestão na tela, nada é perguntado ═══ */
+    { const guardado = {};
+      const armazem = { getItem: (k) => (Object.prototype.hasOwnProperty.call(guardado, k) ? guardado[k] : null), setItem: (k, v) => { guardado[k] = String(v); }, removeItem: (k) => { delete guardado[k]; } };
+      const PK = 'gbkp_guardar_pendente' + marca.PREFIXO + '|', salvo = (k) => (guardado[PK + k] == null ? null : JSON.parse(guardado[PK + k]));
+      const ALTO = ['A-01-02-01', 'A-02-02-01', 'B-05-03-01', 'C-01-05-01'];
+      let resp7 = () => resposta(1000, { alto: ALTO }), pos7 = null;
+      const m = montar({ '/guardar-notas': LISTA, '/localizacao-guardar-onde': () => resp7(), '/localizacao-ver': (c, u) => { const cod = decodeURIComponent(u.split('=')[1]).toUpperCase(); return cod === 'Z-99-99-99' ? { ok: true, endereco: null, codigo: cod } : { ok: true, endereco: { codigo: cod }, itens: [] }; },
+        '/guardar-posicao': (c) => pos7(c) }, armazem);
+      await folga();
+      const abrir = async () => { m.clicar({ acao: 'guardar', id: '12', i: '0' }); await folga(); };
+      const bipar = async (cod) => { m.el('fGuPos').value = cod; m.enter('fGuPos'); await folga(); };
+      const PERG = (cod, sugs) => '📍 <b>' + cod + '</b> não é a sugerida (' + sugs.map((x) => '<b class="nw">' + x + '</b>').join(' · ') + '). Por quê?<div class="botoes"><button type="button" data-acao="gu-motivo" data-m="ocupada">Estava ocupada</button>' +
+        '<button type="button" data-acao="gu-motivo" data-m="nao_coube">Não coube</button><button type="button" data-acao="gu-motivo" data-m="outro">Outro</button><button type="button" data-acao="gu-motivo-voltar">↩ Voltar</button></div>';
+      /* a casa, a sugerida e as alternativas: direto pra quantidade */
+      await abrir();
+      for (const cod of ['A-01-01-01', 'A-01-02-01', 'A-02-02-01', 'C-01-05-01']) {
+        await bipar(cod);
+        assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden, m.el('guPos').innerHTML], [true, false, '📍 <span class="nw">' + cod + '</span>'], cod + ': está na sugestão');
+        m.clicar({ acao: 'gu-outra' });
+      }
+      /* outra posição (no chão): a pergunta, com a 1ª de cada parte; nada vai, a quantidade não aparece */
+      await bipar('B-01-01-01');
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guPergunta').innerHTML, m.el('guCampoQtd').hidden, m.el('guCampoPos').hidden, m.posts().length, m.el('guSug').hidden],
+        [false, PERG('B-01-01-01', ['A-01-01-01', 'A-01-02-01']), true, false, 0, true], 'fora da sugestão: pergunta (a sugestão sai enquanto ela está aberta — no celular, os botões ficavam embaixo)');
+      /* o ↩ Voltar: de volta ao bipe (o campo limpo, com o foco); o toque numa pergunta que já saiu não vale */
+      const f0 = m.el('fGuPos').focos;
+      m.clicar({ acao: 'gu-motivo-voltar' });
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('fGuPos').value, m.el('fGuPos').focos, m.el('guCampoQtd').hidden, m.el('guSug').hidden], [true, '', f0 + 1, true, false], 'o Voltar');
+      m.clicar({ acao: 'gu-motivo', m: 'ocupada' });
+      assert.strictEqual(m.el('guCampoQtd').hidden, true, 'a pergunta já saiu: o toque não vale');
+      /* outro bipe com a pergunta aberta: ela sai (e a de antes não vale mais) — a etiqueta que não existe: a sugestão volta */
+      await bipar('B-01-01-01');
+      assert.strictEqual(m.el('guPergunta').hidden, false);
+      await bipar('Z-99-99-99');
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guSug').hidden, m.el('msgGuardar').textContent], [true, false, 'Z-99-99-99 não está cadastrado — confira a etiqueta']);
+      await bipar('B-01-01-01');
+      assert.strictEqual(m.el('guPergunta').hidden, false);
+      await bipar('A-01-01-01');
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden, m.el('guPos').innerHTML], [true, false, '📍 <span class="nw">A-01-01-01</span>'], 'o bipe novo (a casa): sem pergunta, sem motivo');
+      m.clicar({ acao: 'gu-motivo', m: 'ocupada' });
+      assert.strictEqual(m.el('guPos').innerHTML, '📍 <span class="nw">A-01-01-01</span>', 'o toque da pergunta que saiu não muda nada');
+      m.clicar({ acao: 'gu-outra' });
+      /* o motivo que não é da pergunta não vale */
+      await bipar('B-01-01-01');
+      m.clicar({ acao: 'gu-motivo', m: 'cansado' });
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden], [false, true], 'motivo fora da lista: nada');
+      /* o toque: a quantidade, dizendo o motivo; o envio leva o motivo e as sugeridas — e a tentativa guardada também */
+      m.clicar({ acao: 'gu-motivo', m: 'nao_coube' });
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden, m.el('guPos').innerHTML, m.el('fGuQtd').value], [true, false, '📍 <span class="nw">B-01-01-01</span> · fora da sugestão: não coube', '']);
+      pos7 = () => { throw new Error('Failed to fetch'); };
+      m.el('fGuQtd').value = '12'; m.clicar({ acao: 'gu-ok' }); await folga();
+      const envM = m.posts()[0].corpo.envio;
+      assert.deepStrictEqual([m.posts()[0].corpo, salvo('12|0')], [{ nota: '12', item: 0, codigo: 'B-01-01-01', qtd: 12, envio: envM, motivo: 'nao_coube', sugeridas: ['A-01-01-01', 'A-01-02-01'] },
+        { envio: envM, pos: 'B-01-01-01', qtd: 12, motivo: 'nao_coube', sugeridas: ['A-01-01-01', 'A-01-02-01'] }], 'o motivo no envio e na tentativa guardada');
+      /* sem resposta: fechar e abrir de novo volta na tentativa, com o motivo — o mesmo envio vai com ele */
+      m.clicar({ acao: 'gu-fechar' }); await abrir();
+      assert.deepStrictEqual([m.el('guCampoQtd').hidden, m.el('guPos').innerHTML, m.el('fGuQtd').value, m.el('guPergunta').hidden], [false, '📍 <span class="nw">B-01-01-01</span> · fora da sugestão: não coube', '12', true], 'a tentativa, com o motivo');
+      pos7 = (c) => ({ ok: true, repetido: true, guardado: c.qtd, falta: 2560, bling: null });
+      m.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([m.posts()[1].corpo, salvo('12|0')], [{ nota: '12', item: 0, codigo: 'B-01-01-01', qtd: 12, envio: envM, motivo: 'nao_coube', sugeridas: ['A-01-01-01', 'A-01-02-01'] }, null], 'o mesmo envio, com o motivo');
+      /* a tentativa guardada com um motivo estragado: volta sem ele (o resto da tentativa vale) */
+      guardado[PK + '12|0'] = JSON.stringify({ envio: 'gua-motivo-01', pos: 'B-01-01-01', qtd: 3, motivo: 'cansado', sugeridas: ['A-01-01-01'] });
+      await abrir();
+      assert.deepStrictEqual([m.el('guPos').innerHTML, m.el('fGuQtd').value], ['📍 <span class="nw">B-01-01-01</span>', '3'], 'o motivo estragado não volta');
+      pos7 = (c) => ({ ok: true, repetido: true, guardado: c.qtd, falta: 2557, bling: null });
+      m.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual(['motivo' in m.posts()[2].corpo, 'sugeridas' in m.posts()[2].corpo], [false, false]);
+      /* NO ALTO, com parte que vai embaixo (a casa): a confirmação diz por quê; o motivo escolhido segue */
+      await abrir();
+      await bipar('B-05-03-01');
+      assert.strictEqual(m.el('guPergunta').innerHTML, '⚠️ <b>B-05-03-01 é no alto</b> — a peça da casa e a solta vão embaixo, onde a separação pega; no alto, só caixa fechada. A sugerida: <b class="nw">A-01-01-01</b> · <b class="nw">A-01-02-01</b>. Por que aqui?' +
+        PERG('', []).slice(PERG('', []).indexOf('<div class="botoes">')), 'no alto');
+      m.clicar({ acao: 'gu-motivo', m: 'outro' });
+      assert.strictEqual(m.el('guPos').innerHTML, '📍 <span class="nw">B-05-03-01</span> · fora da sugestão: outro motivo');
+      /* o ↩ Outra posição tira o motivo: a sugerida, bipada depois, vai sem ele */
+      m.clicar({ acao: 'gu-outra' });
+      await bipar('A-01-01-01');
+      pos7 = (c) => ({ ok: true, endereco: c.codigo, guardado: c.qtd, falta: 2555, na_posicao: c.qtd, bling: null });
+      m.el('fGuQtd').value = '2'; m.clicar({ acao: 'gu-ok' }); await folga();
+      assert.deepStrictEqual([m.posts()[3].corpo.codigo, 'motivo' in m.posts()[3].corpo, salvo('12|0')], ['A-01-01-01', false, null], 'na sugerida: sem motivo');
+      /* só caixas pra reserva (nada vai embaixo — o C): a posição do alto fora da sugestão é só "não é a sugerida" */
+      resp7 = () => { const d = W.dividir({ chegam: 2500, por_caixa: 100, classe: 'C', casa: null });
+        return { ok: true, divisao: d, reserva: W.lugares({ parte: 'reserva', pecas: d.reserva.pecas, por_caixa: 100, classe: 'C', tem_casa: false, casa: null, posicoes: POS, ocupacao: {}, casasDeOutros: [], eu: EU, livre: () => 3000 }), solta: null, avisos: [], alto: ALTO, embaixo: null }; };
+      await abrir();
+      await bipar('B-05-03-01');
+      assert.strictEqual(m.el('guPergunta').innerHTML, PERG('B-05-03-01', ['C-01-05-01']), 'só reserva: sem o aviso do alto (a 1ª sem casa: a 🟠 escada, o caminho)');
+      m.clicar({ acao: 'gu-fechar' });
+      /* o A/B sem casa (só caixas): elas também descem — o servidor diz 'tudo', e o alto pede a confirmação dizendo isso */
+      resp7 = () => { const d = W.dividir({ chegam: 2500, por_caixa: 100, classe: 'B', casa: null });
+        return { ok: true, divisao: d, reserva: W.lugares({ parte: 'reserva', pecas: d.reserva.pecas, por_caixa: 100, classe: 'B', tem_casa: false, casa: null, posicoes: POS, ocupacao: {}, casasDeOutros: [], eu: EU, livre: () => 3000 }), solta: null, avisos: [], alto: ALTO, embaixo: 'tudo' }; };
+      await abrir();
+      await bipar('B-05-03-01');
+      assert.strictEqual(m.el('guPergunta').innerHTML, '⚠️ <b>B-05-03-01 é no alto</b> — este produto vai todo embaixo, onde a separação pega. A sugerida: <b class="nw">A-01-01-01</b>. Por que aqui?' +
+        PERG('', []).slice(PERG('', []).indexOf('<div class="botoes">')), 'o A/B sem casa: tudo embaixo');
+      m.clicar({ acao: 'gu-fechar' });
+      /* o `embaixo` que não é dos dois: sem o aviso do alto (nunca adivinhado) */
+      resp7 = () => resposta(1000, { alto: ALTO, embaixo: 'sim' });
+      await abrir();
+      await bipar('B-05-03-01');
+      assert.strictEqual(m.el('guPergunta').innerHTML, PERG('B-05-03-01', ['A-01-01-01', 'A-01-02-01']), 'o embaixo estranho: a pergunta de sempre');
+      m.clicar({ acao: 'gu-fechar' });
+      /* sem a sugestão na tela (chegando, ou que não veio): nada é perguntado */
+      let soltar7 = null;
+      resp7 = () => new Promise((ok2) => { soltar7 = ok2; });
+      await abrir();
+      await bipar('B-01-01-01');
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden], [true, false], 'a sugestão chegando: sem pergunta');
+      soltar7(resposta(1000, { alto: ALTO })); await folga();
+      m.clicar({ acao: 'gu-fechar' });
+      resp7 = () => ({ _st: 502, ok: false, erro: 'sem a resposta da GOOD Import' });
+      await abrir();
+      await bipar('B-01-01-01');
+      assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden], [true, false], 'a sugestão que não veio: sem pergunta');
+      m.clicar({ acao: 'gu-fechar' }); }
+    /* ═══ 8. (17/12, passo 6g3b) 📋 O PLANO DA NOTA: o botão só na nota com o que guardar; o plano pedido produto por produto, com o que
+       falta de cada um, e a posição de um não vai pro seguinte (`evitar`); a casa, as caixas em cada posição, as soltas e o que fica sem
+       lugar certo; o total; o botão fecha; fechado no meio, o resto não é pedido; o que falha para o plano ali, dito. A resposta de mentira
+       é a da rota, montada pela CONTA DE PRODUÇÃO (dividir, lugares, encher) ═══ */
+    { let fora8 = null;
+      const LISTA8 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[1], { guardado: 0, guardas: [] }); if (fora8) l.notas[0].fora = fora8; return l; };
+      let livreDe = () => 1200, quebra = null, segura = null, medErr = null;
+      const respPlano = (u) => {
+        const q = new URL('http://x' + u).searchParams, sku = q.get('sku'), qtd = Number(q.get('qtd')), evitar = (q.get('evitar') || '').split(',').filter(Boolean);
+        assert.strictEqual(q.get('encher'), '1', 'o plano pede o encher');
+        if (quebra && quebra(sku)) return { _st: 502, ok: false, erro: 'sem a resposta da GOOD Import' };
+        const comCasa = sku === 'LUM-P', pc = 100;
+        const divisao = W.dividir({ chegam: qtd, por_caixa: pc, classe: 'A', casa: comCasa ? { codigo: 'A-01-01-01', tem: 506, alvo: 800, minimo: 300, capacidade: 1000 } : null });
+        const base = { por_caixa: pc, classe: 'A', tem_casa: comCasa, casa: comCasa ? { codigo: 'A-01-01-01', rua: 'A', andar: 1 } : null, posicoes: POS, ocupacao: {}, casasDeOutros: comCasa ? [] : ['A-01-01-01'],
+          eu: { empresa: 'gira', sku }, livre: (c) => (c === 'C-01-05-01' ? null : livreDe(c)) };
+        const L = (o) => W.lugares(Object.assign({}, base, o));
+        const reserva = divisao.reserva.caixas > 0 ? L({ parte: 'reserva', pecas: divisao.reserva.pecas, evitar }) : null;
+        if (reserva) reserva.encher = W.encher(L({ parte: 'reserva', pecas: divisao.reserva.pecas, evitar, quantas: W.QUANTAS_PLANO }).sugestoes, divisao.reserva.pecas, pc);
+        const evS = evitar.concat(reserva ? reserva.sugestoes.map((x) => x.codigo).concat(reserva.encher.posicoes.map((x) => x.codigo)) : []);
+        const solta = divisao.solta.pecas > 0 ? L({ parte: 'solta', pecas: divisao.solta.pecas, evitar: evS }) : null;
+        if (solta) solta.encher = W.encher(L({ parte: 'solta', pecas: divisao.solta.pecas, evitar: evS, quantas: W.QUANTAS_PLANO }).sugestoes, divisao.solta.pecas, null);
+        return Object.assign({ ok: true, sku, qtd, divisao, reserva, solta, avisos: ['o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão'], alto: [], embaixo: 'parte' }, medErr ? { medidas_erro: medErr } : {});
+      };
+      const pl = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => (segura ? segura(u) : respPlano(u)), '/guardar-fora': () => { fora8 = { quem: 'chefe', em: EM }; return { ok: true, fora: fora8 }; } });
+      await folga();
+      const planos8 = () => pl.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
+      pl.clicar({ acao: 'ver', id: '12' });
+      let h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
+      pl.clicar({ acao: 'secao', s: 'g' }); pl.clicar({ acao: 'ver', id: '13' }); pl.clicar({ acao: 'secao', s: 'f' }); pl.clicar({ acao: 'ver', id: '14' });
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual((h.match(/data-acao="plano"/g) || []).length, 1, 'a guardada e a que não vem: sem o botão');
+      /* o plano: a LUM-P (2.572 que faltam) e a CUP (84); a posição de uma não vai pra outra */
+      pl.clicar({ acao: 'plano', id: '12' });
+      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>'), 'o plano abre');
+      await folga();
+      assert.deepStrictEqual(planos8(), ['/localizacao-guardar-onde?sku=LUM-P&qtd=2572&encher=1', '/localizacao-guardar-onde?sku=CUP&qtd=84&encher=1&evitar=' + encodeURIComponent('A-01-01-01,A-01-02-01,A-02-02-01')],
+        'produto por produto, com o que falta; a CUP evita a casa, as posições da LUM-P');
+      h = pl.el('notas').innerHTML;
+      const bloco = h.slice(h.indexOf('<div class="plano">'), h.indexOf('</div></div>', h.indexOf('<div class="pl-tot">')) + 12);
+      assert.strictEqual(bloco, '<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>' +
+        '<div class="pl-it"><div><b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.572</span></div><div>🏠 <b>372</b> → <b class="nw">A-01-01-01</b> · abra 3 caixas</div>' +
+        '<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 12 cx · <b class="nw">A-02-02-01</b> 10 cx</div></div>' +
+        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ o produto é A e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)</div></div>' +
+        '<div class="pl-tot">Total: 🏠 1 casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>', bloco);
+      assert.ok(h.includes('data-acao="plano" data-id="12" aria-expanded="true"'), 'o botão aberto');
+      /* o botão fecha; abrir de novo monta outro (pede de novo) */
+      pl.clicar({ acao: 'plano', id: '12' });
+      assert.ok(!pl.el('notas').innerHTML.includes('<div class="plano">'), 'fechou');
+      /* o que fica sem lugar certo, dito: as caixas da LUM-P só no alto (3 em cada; a da escada sem medida não entra) e as soltas da CUP
+         embaixo (30 em cada) */
+      livreDe = (c) => (['B-01-01-01', 'C-01-02-01'].includes(c) ? 30 : 300);
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual(planos8().length, 4, 'abrir de novo pede de novo');
+      assert.ok(h.includes('<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 3 cx · <b class="nw">A-02-02-01</b> 3 cx<div class="pl-av">⚠️ 1.600 peças sem lugar certo (sem medida, ou sem posição livre) — confira</div></div>'), h);
+      assert.ok(h.includes('<div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 30 · <b class="nw">C-01-02-01</b> 30<div class="pl-av">⚠️ 24 peças sem lugar certo (sem medida, ou sem posição livre) — confira</div></div>'), h);
+      assert.ok(h.includes('<div class="pl-tot">Total: 🏠 1 casa · 📦 6 caixas em 2 posições · 🧩 2 posições de soltas</div>'), 'o total soma o plano');
+      assert.strictEqual((h.match(/o giro da GOOD não leu/g) || []).length, 1, 'o aviso geral uma vez só, no fim (os dois produtos o trazem)');
+      pl.clicar({ acao: 'plano', id: '12' }); livreDe = () => 1200;
+      /* fechado no meio: o resto não é pedido; a resposta que chega depois não entra */
+      { let solta1 = null; segura = (u) => new Promise((ok2) => { solta1 = () => ok2(respPlano(u)); });
+        const antes = planos8().length;
+        pl.clicar({ acao: 'plano', id: '12' }); await folga();
+        pl.clicar({ acao: 'plano', id: '12' });
+        segura = null; solta1(); await folga();
+        assert.deepStrictEqual([planos8().length, pl.el('notas').innerHTML.includes('<div class="plano">')], [antes + 1, false], 'fechado no meio: nada mais'); }
+      /* o que falha para o plano ali (o seguinte dependeria do que não veio), dito; sem total */
+      quebra = (sku) => sku === 'CUP';
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: sem a resposta da GOOD Import</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>') &&
+        h.includes('· SKU LUM-P') && !h.includes('· SKU CUP') && !h.includes('pl-tot'), 'parou na CUP — e o aviso geral da LUM-P (que está na tela) fica (o Codex, #1387)');
+      pl.clicar({ acao: 'plano', id: '12' }); quebra = null;
+      /* as medidas que não leram: ditas uma vez, no fim */
+      medErr = 'as medidas das posições não leram';
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual((h.match(/<div class="pl-av">⚠️ as medidas das posições não leram: o que cabe em cada posição não se sabe — confira<\/div>/g) || []).length, 1, h);
+      pl.clicar({ acao: 'plano', id: '12' }); medErr = null;
+      /* a quantidade que não é em peças: sem plano, dita, sem pedido */
+      { const LISTA9 = () => { const l = LISTA8(); Object.assign(l.notas[0].itens[1], { quantidade: 8.5 }); return l; };
+        const p9 = montar({ '/guardar-notas': LISTA9, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
+        await folga();
+        p9.clicar({ acao: 'ver', id: '12' }); p9.clicar({ acao: 'plano', id: '12' }); await folga();
+        assert.deepStrictEqual([p9.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => new URL('http://x' + x.c).searchParams.get('sku')),
+          p9.el('notas').innerHTML.includes('<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span></div><div>sem plano: a quantidade não é em peças</div></div>')], [['LUM-P'], true]); }
+      /* (o Codex, #1387) o MESMO produto em duas linhas da nota: um plano só, com as linhas somadas (senão cada linha mediria a casa vazia
+         de novo) — o SKU como o Bling escreve, sem diferença de maiúscula */
+      { const LISTA10 = () => { const l = LISTA8(); l.notas[0].itens.push({ codigo: 'lum-p', descricao: 'Luminária (2ª linha)', quantidade: 100, guardado: 0, guardas: [], onde: [] }); return l; };
+        const p10 = montar({ '/guardar-notas': LISTA10, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
+        await folga();
+        p10.clicar({ acao: 'ver', id: '12' }); p10.clicar({ acao: 'plano', id: '12' }); await folga();
+        const ped = p10.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => { const q = new URL('http://x' + x.c).searchParams; return q.get('sku') + '×' + q.get('qtd'); });
+        assert.deepStrictEqual([ped, p10.el('notas').innerHTML.includes('<b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.672</span> <span class="nw">· 2 linhas da nota</span>')], [['LUM-P×2672', 'CUP×84'], true]); }
+      /* passou de 300 posições já planejadas (o limite da rota): o plano para, dito — nunca o erro da rota */
+      { const muitas = Array.from({ length: 301 }, (x, i) => ({ codigo: 'Z-' + String(i).padStart(3, '0') + '-01-01', zona: 'empilhadeira', pecas: 1, caixas: 1 }));
+        const p11 = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => { const r = respPlano(u); if (r.reserva) r.reserva.encher = { posicoes: muitas, falta: 0 }; return r; } });
+        await folga();
+        p11.clicar({ acao: 'ver', id: '12' }); p11.clicar({ acao: 'plano', id: '12' }); await folga();
+        const h11 = p11.el('notas').innerHTML;
+        assert.deepStrictEqual([p11.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).length, h11.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele</div>')],
+          [1, true], 'a CUP não é pedida'); }
+      /* a nota que saiu da lista do guardar (não vem — ou toda guardada) não mostra o plano velho */
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano">'));
+      pl.clicar({ acao: 'fora', id: '12' }); pl.clicar({ acao: 'fora-sim', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="12">↩ Voltar pra lista</button></div>') && !h.includes('<div class="plano">'), 'a que não vem: sem o plano'); }
+  }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });
   await folga();
   assert.ok(p.el('notas').innerHTML.startsWith('<div class="vazio">Nada a guardar agora.</div><button type="button" class="secao"'));
 
   _fim = true;
-  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar); a devolução que voltou com defeito (o item pelo CFOP dele, a confirmação, os dois destinos da mesma nota, a separação só com as boas, a pergunta da tela e a marca no envio)');
+  console.log('ok — 📥 guardar: a posição com o que tinha mais o que entrou (a foto do Bling nova, o histórico com a nota, fora do desfazer, não é recontagem), a repetição guardada até a nota confirmar, a 📦, o zero que recebe, o que não vai; a rota (a sessão, a nota, o item, a quantidade até o que falta, a posição, a planta, a área de defeito, quem está na posição, a localização no Bling só na posição nova, a repetição, a nota que não gravou, a completa, o não vem pro galpão, a trava, a outra empresa); a tela (o guardado de cada produto e da nota, as seções, o quadro: a etiqueta, quantas até o que falta, a pessoa na posição, o mesmo envio de novo, o Bling que caiu; o não vem pro galpão e o voltar); a devolução que voltou com defeito (o item pelo CFOP dele, a confirmação, os dois destinos da mesma nota, a separação só com as boas, a pergunta da tela e a marca no envio); 💡 onde guardar no quadro (a casa, a reserva e as soltas com a sugerida, as alternativas e o porquê; só na etiqueta; a resposta atrasada; a que não veio)');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });

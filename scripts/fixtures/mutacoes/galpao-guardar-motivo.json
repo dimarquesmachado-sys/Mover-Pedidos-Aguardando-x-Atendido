@@ -1,0 +1,336 @@
+{
+ "origem": "17/12/2026 — passo 6g2b2 do norte do estoque: o motivo de guardar fora da sugestão do 📥 Guardar (a pergunta da tela, a confirmação do alto, a rota que confere e o 🕘 Histórico)",
+ "testes": [
+  "scripts/teste-galpao-guardar.js",
+  "scripts/teste-galpao-guardar-sugestao.js",
+  "scripts/teste-galpao-guardar-onde.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o motivo que não é da tela é aceito",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (typeof body.motivo !== 'string' || !Object.prototype.hasOwnProperty.call(MOTIVOS, body.motivo)) return falha(400, { erro: 'motivo inválido' });",
+   "para": "if (typeof body.motivo !== 'string') return falha(400, { erro: 'motivo inválido' });",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m2 o motivo herdado do objeto (toString) passa",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "!Object.prototype.hasOwnProperty.call(MOTIVOS, body.motivo)) return falha(400",
+   "para": "!(body.motivo in MOTIVOS)) return falha(400",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m3 mais de 3 sugeridas passam",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!Array.isArray(sug) || sug.length > 3 || sug.some(",
+   "para": "if (!Array.isArray(sug) || sug.some(",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m4 a sugerida que não é código de posição passa",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "sug.some((c) => typeof c !== 'string' || !POSICAO_RE.test(c))",
+   "para": "sug.some((c) => typeof c !== 'string')",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m5 o motivo não vai pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "quem, agora: agora(), motivo,",
+   "para": "quem, agora: agora(),",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m6 a contagem descarta o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "motivo: texto(o.motivo, 120) };",
+   "para": "motivo: null };",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m7 a linha do Histórico sem o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ", ent.motivo ? { motivo: ent.motivo } : {}) : {};",
+   "para": ") : {};",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m8 o Histórico da tela não mostra o motivo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": " + (l.motivo ? ' · ' + esc(l.motivo) : '');   /* (17/12, 6g2b2)",
+   "para": ";   /* (17/12, 6g2b2)",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m9 o alto leva o chão junto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ".filter((c) => GW.ZONAS_ALTO.indexOf(mapa.posicoes[c].zona) >= 0).sort();",
+   "para": ".filter((c) => mapa.posicoes[c].zona).sort();",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "s1 fora da sugestão nunca pergunta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!s.todas.length || s.todas.indexOf(cod) >= 0) return null;",
+   "para": "return null;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s2 a alternativa conta como fora da sugestão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    for (const x of s) todas.push(x.codigo);",
+   "para": "    todas.push(s[0].codigo);",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s3 a casa conta como fora da sugestão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "{ todas.push(d.casa.codigo); primeiras.push(d.casa.codigo); }",
+   "para": "{ primeiras.push(d.casa.codigo); }",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s4 o alto avisa mesmo quando nada vai embaixo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const embaixo = r.embaixo === 'tudo' || r.embaixo === 'parte' ? r.embaixo : null;",
+   "para": "const embaixo = r.embaixo || 'parte';",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s5 sem a sugestão na tela, pergunta assim mesmo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const r = g0 && g0.sug;\n  if (!r) return null;",
+   "para": "  const r = (g0 && g0.sug) || { divisao: { casa: { codigo: 'A-01-01-01', pecas: 1 } } };",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s6 o motivo não vai no envio",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (g0.motivo) { corpo.motivo = g0.motivo.m; corpo.sugeridas = g0.motivo.sugeridas; }",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s7 a tentativa guardada sem o motivo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ", g0.motivo ? { motivo: g0.motivo.m, sugeridas: g0.motivo.sugeridas } : {}));",
+   "para": "));",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s8 a tentativa lida aceita motivo estragado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "typeof x.motivo === 'string' && Object.prototype.hasOwnProperty.call(MOTIVO_TXT, x.motivo) &&",
+   "para": "typeof x.motivo === 'string' &&",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s9 a tentativa que volta perde o motivo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "motivo: pd.motivo ? { m: pd.motivo, sugeridas: pd.sugeridas } : null, perguntaMot: null",
+   "para": "motivo: null, perguntaMot: null",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s11 o bipe novo deixa a pergunta do motivo valer",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "g0.perguntaDef = null; g0.perguntaMot = null;",
+   "para": "g0.perguntaDef = null;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s12 o toque com motivo fora da lista vale",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!gu || !gu.perguntaMot || !Object.prototype.hasOwnProperty.call(MOTIVO_TXT, m)) return;",
+   "para": "  if (!gu || !gu.perguntaMot) return;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s13 o Voltar deixa a etiqueta no campo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  gu.perguntaMot = null;\n  $('fGuPos').value = '';\n  mostrarGuardar();\n  $('fGuPos').focus();",
+   "para": "  gu.perguntaMot = null;\n  mostrarGuardar();\n  $('fGuPos').focus();",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s14 a quantidade não diz o motivo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(gu.motivo ? ' · fora da sugestão: ' + esc(MOTIVO_TXT[gu.motivo.m] || '') : '')",
+   "para": "''",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s15 o alto não avisa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(fora.alto ? '⚠️ <b>'",
+   "para": "(false ? '⚠️ <b>'",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s16 só a 1ª sugerida no motivo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "primeiras: s.primeiras.slice(0, 3)",
+   "para": "primeiras: s.primeiras.slice(0, 1)",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s17 a pergunta não abre (vai direto pra quantidade)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    const fora = foraDaSugestao(g0, cod);\n    if (fora) {",
+   "para": "    const fora = foraDaSugestao(g0, cod);\n    if (false) {",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s18 a sugestão fica com a pergunta do motivo aberta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "|| !gu.sugHtml || !!gu.perguntaMot || !!gu.perguntaDef;",
+   "para": "|| !gu.sugHtml || !!gu.perguntaDef;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s19 a sugestão fica com a pergunta da área de defeito aberta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "|| !gu.sugHtml || !!gu.perguntaMot || !!gu.perguntaDef;",
+   "para": "|| !gu.sugHtml || !!gu.perguntaMot;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s20 o bipe novo não traz a sugestão de volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  mostrarSugestao();   /* (6g2b2: e a sugestão volta, enquanto não há pergunta) */",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s21 a pergunta do motivo abre com a sugestão em cima",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      $('guPergunta').hidden = false;\n      mostrarSugestao();\n",
+   "para": "      $('guPergunta').hidden = false;\n",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s22 a pergunta da área de defeito abre com a sugestão em cima",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      mostrarSugestao();   /* (6g2b2: a sugestão sai enquanto a pergunta está aberta) */\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s23 o embaixo estranho vale",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "r.embaixo === 'tudo' || r.embaixo === 'parte' ? r.embaixo : null;",
+   "para": "r.embaixo ? r.embaixo : null;",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "s24 o tudo embaixo não é dito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(fora.alto === 'tudo' ? 'este produto vai todo embaixo",
+   "para": "(false ? 'este produto vai todo embaixo",
+   "testes": [
+    "scripts/teste-galpao-guardar.js"
+   ]
+  },
+  {
+   "nome": "m10 a caixa do A/B sem casa não conta como embaixo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const reservaBaixo = divisao.reserva.caixas > 0 && GW.soEmbaixo('reserva', pr.classe, !!casa);",
+   "para": "const reservaBaixo = false;",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "m11 o tudo vira parte",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "divisao.reserva.caixas > 0 && !reservaBaixo ? 'parte' : 'tudo';",
+   "para": "'parte';",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "m12 a casa que recebe não conta como embaixo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const temBaixo = !!(divisao.casa && divisao.casa.pecas > 0) || divisao.solta.pecas > 0 || reservaBaixo;",
+   "para": "const temBaixo = divisao.solta.pecas > 0 || reservaBaixo;",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "m13 o sem classe não vale B no embaixo",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "return parte === 'solta' || (COM_CASA.indexOf(classeDe(classe)) >= 0 && !temCasa); }",
+   "para": "return parte === 'solta' || (COM_CASA.indexOf(classe) >= 0 && !temCasa); }",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js",
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  }
+ ],
+ "_nota": "o ↩ Outra posição também limpa o motivo, mas sem mutação aqui: todo caminho até a quantidade (o bipe, o Sim do defeito, o toque do motivo, a tentativa que volta) define o motivo de novo — a mutação dele é equivalente"
+}
