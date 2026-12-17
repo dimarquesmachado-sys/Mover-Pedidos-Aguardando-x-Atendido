@@ -91,8 +91,21 @@ function comAlertaFbs(alerta, texto, cor) {
   return { texto: String(alerta) + '\n' + texto, cor: (!cor || cor === '#81c995') ? corAlerta : cor, podeSumir: false };
 }
 
+/* 17/12/2026 (o dono, print da AMB: "não consegui baixar o ZIP de saída (HTTP 404)" no bloco NF-e Magalu → Bling): o servidor
+   diz POR QUE recusou ("nenhuma nota nova nesse arquivo", "arquivo não está mais no disco"...) e a mensagem jogava isso fora —
+   só o número 404, que serve pra três causas diferentes. Agora a falha leva o motivo do servidor junto. */
+async function falhaDownloadZip(rz, rotulo) {
+  let motivo = '';
+  try {
+    const t = await rz.text();
+    try { const j = JSON.parse(t); motivo = String((j && (j.erro || j.error)) || ''); } catch (e) { motivo = String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  } catch (e) { motivo = ''; }
+  motivo = motivo.slice(0, 160);
+  return new Error('não consegui baixar o ZIP de ' + rotulo + ' (HTTP ' + rz.status + (motivo ? ': ' + motivo : '') + ')');
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip };
 }
