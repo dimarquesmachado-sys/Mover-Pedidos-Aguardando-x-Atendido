@@ -291,6 +291,36 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "      if (casa && codigo === casa.codigo) continue;",
    "para": "      if (false) continue;"
+  },
+  {
+   "nome": "l36 o evitar ignorado (o Codex, #1380)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (evitar.has(codigo)) continue;",
+   "para": "      if (false) continue;"
+  },
+  {
+   "nome": "d15 a casa no palete com outro recebe (o Codex, #1380)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (outros.length && (c.tipo !== 'estante' || outros.length >= 2)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "d16 a bandeja com 2 outros recebe",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(c.tipo !== 'estante' || outros.length >= 2)",
+   "para": "(c.tipo !== 'estante')"
+  },
+  {
+   "nome": "d17 a bandeja dividida com a capacidade",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const cap = outros.length ? null : inteiroNaoNeg(c.capacidade);",
+   "para": "const cap = inteiroNaoNeg(c.capacidade);"
+  },
+  {
+   "nome": "d18 sem o aviso da bandeja dividida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (outros.length) avisos.push('a casa ' + c.codigo + ' divide a bandeja com '",
+   "para": "  if (false) avisos.push('a casa ' + c.codigo + ' divide a bandeja com '"
   }
  ]
 }
