@@ -101,10 +101,10 @@
    "para": "if (outros.length > 0) continue;"
   },
   {
-   "nome": "l6 a solta com a caixa com código",
+   "nome": "l6 a caixa com código sugerida (a entrada recusa — o Codex, #1376)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (parte === 'solta' && dele.some((it) => it.lpn)) continue;\n",
-   "para": ""
+   "de": "      if (dele.some((it) => it.lpn)) continue;",
+   "para": "      if (parte === 'solta' && dele.some((it) => it.lpn)) continue;"
   },
   {
    "nome": "l7 a caixa pesada no alto",
@@ -225,6 +225,30 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "const QUANTAS = 3;",
    "para": "const QUANTAS = 4;"
+  },
+  {
+   "nome": "l27 a caixa fechada onde ele está solto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(parte === 'reserva' ? it.master === true && (",
+   "para": "(parte === 'reserva' ? ("
+  },
+  {
+   "nome": "l28 a caixa de outro tamanho",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "|| !pc || it.por_caixa === pc)",
+   "para": "|| true)"
+  },
+  {
+   "nome": "l29 a solta onde ele está em caixa master",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": " : it.master !== true);",
+   "para": " : true);"
+  },
+  {
+   "nome": "l30 a forma não confere",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (!dele.every(mesmaForma)) continue;\n",
+   "para": ""
   }
  ]
 }

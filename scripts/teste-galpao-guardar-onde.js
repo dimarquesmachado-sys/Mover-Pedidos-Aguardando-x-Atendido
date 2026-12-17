@@ -86,8 +86,17 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   /* a posição marcada área de defeito, mesmo com zona: nunca */
   assert.ok(!cods(lug({ parte: 'solta', pecas: 1, quantas: 20, posicoes: Object.assign({}, POS, { 'J-13-01-02': { rua: 'J', nivel: 1, tipo: 'palete', zona: 'ouro', andar: 1, defeito: true } }) })).includes('J-13-01-02'));
   /* o mesmo SKU da outra empresa é OUTRO produto */
-  r = lug({ parte: 'reserva', ocupacao: { 'A-01-02-01': [{ empresa: 'good', sku: 'DISCO', qtd: 1 }] } });
+  r = lug({ parte: 'reserva', ocupacao: { 'A-01-02-01': [{ empresa: 'good', sku: 'DISCO', qtd: 10, master: true, por_caixa: 10 }] } });
   assert.ok(!cods(r).includes('A-01-02-01'));
+  /* (o Codex, #1376) a posição com as caixas com código dele: nem pra reserva — a entrada recusa ali */
+  r = lug({ quantas: 10, ocupacao: { 'A-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10, lpn: true }] } });
+  assert.ok(!cods(r).includes('A-01-02-01'), 'a das caixas com código: nunca');
+  /* a OUTRA FORMA do mesmo produto: a caixa fechada onde ele está solto, a de outro tamanho, a solta onde ele está em caixa master */
+  r = lug({ quantas: 10, ocupacao: { 'A-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 7 }], 'A-02-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 24, master: true, por_caixa: 12 }],
+    'B-01-02-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 30, master: true }] } });
+  assert.deepStrictEqual([cods(r).includes('A-01-02-01'), cods(r).includes('A-02-02-01'), cods(r)[0]], [false, false, 'B-01-02-01'], 'a master sem o tamanho dito vale (e completa)');
+  r = lug({ parte: 'solta', pecas: 2, quantas: 10, ocupacao: { 'A-01-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10 }], 'A-02-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 3, master: false }] } });
+  assert.deepStrictEqual([cods(r).includes('A-01-01-01'), cods(r)[0]], [false, 'A-02-01-01'], 'a solta completa a solta, nunca a master');
   /* a bandeja da estante divide com até 2 produtos (D6): com 1 outro vale; com 2, não */
   r = lug({ parte: 'solta', pecas: 1, quantas: 10, ocupacao: { 'C-01-02-01': [{ empresa: 'girassol', sku: 'X', qtd: 1 }] } });
   assert.ok(cods(r).includes('C-01-02-01'));
@@ -105,7 +114,7 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.strictEqual(r.sugestoes[0].porque, '🟢 perto da casa (A-01-01-01) · cabe mais 100');
   assert.strictEqual(cods(lug({ kg_caixa: 24.9 }))[0], 'A-01-02-01'); }
 { /* a ZONA vem antes de qualquer nota: o A/B SEM casa vai todo embaixo, mesmo com posição aérea dele pela metade (o caso do Codex) */
-  const ocup = { 'B-05-03-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 40 }] };
+  const ocup = { 'B-05-03-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 40, master: true, por_caixa: 10 }] };
   let r = lug({ tem_casa: false, casa: null, ocupacao: ocup, quantas: 10 });
   assert.ok(!cods(r).includes('B-05-03-01') && r.sugestoes.every((s) => W.ZONAS_BAIXO.includes(s.zona)), 'nunca o alto: ' + cods(r));
   /* com casa, a reserva no alto: a aérea pela metade do mesmo produto COMPLETA primeiro (nota 1, sobre perto da casa) */

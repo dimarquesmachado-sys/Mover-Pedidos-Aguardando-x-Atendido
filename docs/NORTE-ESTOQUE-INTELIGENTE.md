@@ -474,7 +474,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   capacidade (o caso do Codex: 80 + 100 com capacidade 300 abre; com 150 vai fechada pra reserva); a META é o alvo ou, sem ele, o mínimo
   + 1 caixa (o piso do alvo); sem os dois, nenhuma abre (dito); sem a medida da casa, a caixa só abre se não passa da meta (dito); o C,
   e o A/B que ainda não tem casa, não têm parte da casa. `lugares`: as travas (defeito, a casa de outro, um produto por palete, até 2
-  por bandeja — D6, a caixa com código pra peça solta, o que se SABE que não cabe, a caixa de 25 kg acima do nível 01 — D3, a zona: a
+  por bandeja — D6, a posição das caixas com código do produto — a entrada recusa ali —, o produto em outra forma na posição — a caixa
+  fechada onde ele está solto, a solta onde está em caixa master, a caixa de outro tamanho —, o que se SABE que não cabe, a caixa de 25 kg acima do nível 01 — D3, a zona: a
   solta e tudo do A/B sem casa só 🟢/🟡; a reserva no alto, e no chão — dito — quando o alto não tem lugar) e as notas, nesta ordem: o
   mesmo produto, perto da casa, a medida conhecida, o menor que cabe, o peso desce (D19) e o caminho. Cada sugestão com o porquê em
   uma linha ("🔴 perto da casa (A-01-01-01) · cabe mais 100"). A casa de caixas fechadas (D11) fica pra quando o dono apontar uma.
