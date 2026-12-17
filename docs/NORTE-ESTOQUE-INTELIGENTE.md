@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ⬜ (6g2) a sugestão no 📥 Guardar · ⬜ (6g3) o plano da nota |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ⬜ (6g2b) a sugestão na tela do 📥 Guardar · ⬜ (6g3) o plano da nota |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -481,6 +481,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   solta e tudo do A/B sem casa só 🟢/🟡; a reserva no alto, e no chão — dito — quando o alto não tem lugar) e as notas, nesta ordem: o
   mesmo produto, perto da casa, a medida conhecida, o menor que cabe, o peso desce (D19) e o caminho. Cada sugestão com o porquê em
   uma linha ("🔴 perto da casa (A-01-01-01) · cabe mais 100"). A casa de caixas fechadas (D11) fica pra quando o dono apontar uma.
+
+- **Feito (6g2a, 17/12) — a rota** (GET `<prefixo>/localizacao-guardar-onde?sku=&qtd=`, em lib/checkout/rotas-galpao-local; qualquer
+  sessão — é o estoquista). As duas empresas do galpão numa conta: a parte de cada uma (a da 🏠 Casas, com o detalhe de cada posição)
+  lida UMA vez; a casa do produto (a fixada, ou a sugerida); a divisão; e, de cada parte fora da casa, a sugerida e 2 alternativas, com o
+  que cabe em cada posição pela conta da caixa (a posição com outro produto contado: "confira se cabe"). Só as posições CADASTRADAS (a
+  da planta sem etiqueta não se bipa — vale também pra 🏠 Casas). Sem a resposta da vizinha, nada no escuro (502). É leitura.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

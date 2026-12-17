@@ -1,0 +1,147 @@
+'use strict';
+/* 17/12 — 📥 ONDE GUARDAR, A ROTA (passo 6g2 do docs/NORTE-ESTOQUE-INTELIGENTE.md): GET <prefixo>/localizacao-guardar-onde, com as
+   peças de produção (lib/checkout/rotas-galpao-local, lib/galpao-guardar-onde, lib/galpao-casa, lib/galpao-estoque, a planta e as
+   medidas de partida). Confere: a sessão (qualquer uma — é o estoquista), o pedido (SKU, quantidade, só GET); a divisão com a casa do
+   produto (a sugerida e a fixada); a reserva no alto completando a caixa master igual dele (nunca a de outra medida, nunca a posição
+   com o produto da OUTRA empresa); a solta embaixo; o produto C e o sem classe; a vizinha fora (502, nada no escuro); e que é leitura
+   (a contagem não muda). */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-guardar-sugestao-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json');
+process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-ajustes.json');
+const G = require('../lib/galpao-enderecos');
+const GE = require('../lib/galpao-estoque');
+const GI = require('../lib/galpao-giro');
+const GFIX = require('../lib/galpao-casas-fixas');
+const W = require('../lib/galpao-guardar-onde');
+const R = require('../lib/checkout/rotas-galpao-local');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const AG = Date.UTC(2026, 11, 17, 15, 0, 0);
+const CX = { l: 40, a: 30, p: 30 };
+
+(async () => {
+  /* o galpão: a rua A, prédios 02 e 03, níveis 1 a 3 (o 1 é o chão; 2 e 3, o alto), 2 aptos */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 2, predioAte: 3, nivelDe: 1, nivelAte: 3, aptos: 2 }).enderecos, 'x');
+  const mk = (dir) => GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
+  const gira = path.join(tmp, 'girassol'), good = path.join(tmp, 'good');
+  const eg = mk(gira), eo = mk(good);
+  const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r)); return r; };
+  /* o DISCO (A): 5 soltas no chão (a casa dele) e 2 caixas master de 10 no alto */
+  ok(eg.definir({ endereco: 'A-02-01-01', sku: 'DISCO', qtd: 5, master: false, quem: 'lucas', agora: AG }));
+  ok(eg.definir({ endereco: 'A-02-02-01', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG }));
+  /* o PARADO (C) com caixa master conhecida; a GOOD com a BROCA num palete do alto */
+  ok(eg.definir({ endereco: 'A-03-01-02', sku: 'PARADO', qtd: 10, master: true, por_caixa: 5, medida: { l: 30, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
+  ok(eo.definir({ endereco: 'A-02-02-02', sku: 'BROCA', qtd: 4, master: false, quem: 'ana', agora: AG }));
+  const pr = (extra) => Object.assign({ classe: 'A', visitas_dia: 3, pecas_dia: 6, pecas_visita_p95: 4, fluxo_cm3_dia: 2000, volume_peca_cm3: 3600 }, extra || {});
+  fs.writeFileSync(path.join(gira, GI.ARQUIVO), JSON.stringify({ versao: 1, em: '2026-12-17T06:00:00.000Z', dias_de_dado: 30, com_classe: true, produtos: { DISCO: pr(), PARADO: pr({ classe: 'C', visitas_dia: 0.1 }) } }));
+  fs.writeFileSync(path.join(good, GI.ARQUIVO), JSON.stringify({ versao: 1, em: '2026-12-17T06:00:00.000Z', dias_de_dado: 30, com_classe: true, produtos: { BROCA: pr({ classe: 'B' }) } }));
+  const ctxDe = (dir, id, nome, viz) => ({ prefixo: '/' + id, marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: dir, empresaId: id, empresaNome: nome,
+    readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
+    readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'chefe' } : c === 'est' ? { nome: 'lucas' } : null), souAdmin: (q) => q === 'chefe',
+    json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
+    ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => /^K-/.test(e), vizinha: viz });
+  let vizinha = null;
+  const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null));
+  const hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
+  const pedir = async (qs, cookie, method) => { const res = {}; await hGira({ headers: { cookie: cookie || 'est' } }, res, new URL('http://x/girassol/localizacao-guardar-onde' + qs), method || 'GET'); return res; };
+
+  /* o pedido */
+  assert.strictEqual((await pedir('?sku=DISCO&qtd=1', 'nao')).st, 401);
+  assert.deepStrictEqual([(await pedir('?sku=DISCO&qtd=1', 'est', 'POST')).st], [405]);
+  assert.deepStrictEqual((await pedir('?qtd=3')).o, { ok: false, erro: 'falta o SKU do produto' });
+  for (const qq of ['0', '2.5', 'x', '', '1000001']) assert.strictEqual((await pedir('?sku=DISCO&qtd=' + qq)).st, 400, qq);
+
+  /* o DISCO: chegam 35 = 3 caixas de 10 + 5 soltas. Qualquer sessão (o estoquista) */
+  const antes = fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8');
+  let r = await pedir('?sku=disco&qtd=35');
+  assert.strictEqual(r.st, 200, JSON.stringify(r.o));
+  const o = r.o;
+  assert.deepStrictEqual([o.sku, o.qtd, o.classe, o.por_caixa, o.casa && o.casa.codigo, o.casa && o.casa.ja_esta, o.casa && o.casa.fixa], ['DISCO', 35, 'A', 10, 'A-02-01-01', true, false], 'a casa: onde ele está solto, no chão');
+  assert.strictEqual(o.divisao.casa.codigo, 'A-02-01-01');
+  assert.strictEqual(o.divisao.casa.pecas + o.divisao.reserva.pecas + o.divisao.solta.pecas, 35, 'a divisão fecha: ' + JSON.stringify(o.divisao));
+  assert.strictEqual(o.divisao.reserva.pecas % 10, 0, 'a reserva em caixas inteiras');
+  /* o que a divisão daria com a casa que a rota leu (a mesma conta, a função de produção) */
+  assert.ok(o.divisao.casa.soltas === 5 || o.divisao.solta.pecas > 0, 'as soltas na casa (até caber)');
+  if (o.divisao.reserva.caixas > 0) {
+    const s = o.reserva.sugestoes;
+    assert.ok(s.length > 0 && s.every((x) => W.ZONAS_ALTO.includes(x.zona)), 'a reserva no alto: ' + JSON.stringify(s));
+    assert.deepStrictEqual([s[0].codigo, /^🔴 completa a posição que já tem 20 desse produto/.test(s[0].porque)], ['A-02-02-01', true], 'completa a caixa master igual dele: ' + s[0].porque);
+    assert.ok(!s.some((x) => x.codigo === 'A-02-02-02'), 'nunca o palete com a BROCA da GOOD');
+  }
+  assert.strictEqual(fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8'), antes, 'é leitura: a contagem não muda');
+
+  /* COM AS MEDIDAS (as alturas das longarinas do prédio A-02): o que cabe em cada posição vira número */
+  assert.ok(require('../lib/galpao-medidas').salvar({ codigo: 'A-02', mudancas: [{ campo: 'altura', nivel: 2, valor: '150' }, { campo: 'altura', nivel: 3, valor: '300' }, { campo: 'altura', nivel: 4, valor: '450' },
+    { campo: 'altura', nivel: 5, valor: '520' }, { campo: 'altura', nivel: 6, valor: '600' }] }, 'teste', AG).ok);
+  r = await pedir('?sku=DISCO&qtd=35');
+  assert.deepStrictEqual([r.o.divisao.casa, r.o.divisao.reserva, r.o.reserva, r.o.divisao.avisos], [{ codigo: 'A-02-01-01', pecas: 35, soltas: 5, caixas_abertas: 3 }, { caixas: 0, pecas: 0 }, null, []],
+    'a casa (30 caixas de 10 no palete do chão) abaixo do alvo: as 5 soltas e as 3 caixas abertas lá');
+  /* tudo pra reserva (a casa já cheia de soltas não abre caixa): 100 caixas — várias sugestões, todas no alto, nunca a da GOOD */
+  r = await pedir('?sku=DISCO&qtd=1000');
+  /* a casa abre até caber (5 + 29 caixas = 295 de 300); as 71 caixas fechadas, pra reserva: completa a dele (280 de lugar = 300 − 20), e
+     perto da casa, no alto da mesma rua — nunca o palete com a BROCA da GOOD (A-02-02-02) */
+  assert.deepStrictEqual([r.o.divisao.casa.caixas_abertas, r.o.divisao.reserva.caixas], [29, 71]);
+  assert.deepStrictEqual(r.o.reserva.sugestoes.map((x) => [x.codigo, x.cabe_mais, x.porque]), [
+    ['A-02-02-01', 280, '🔴 completa a posição que já tem 20 desse produto · cabem 280 de 710: o resto vai em outra'],
+    ['A-02-03-01', 300, '🔴 perto da casa (A-02-01-01) · cabem 300 de 710: o resto vai em outra'],
+    ['A-02-03-02', 300, '🔴 perto da casa (A-02-01-01) · cabem 300 de 710: o resto vai em outra']]);
+  assert.ok(r.o.reserva && r.o.reserva.sugestoes.length === 3 && r.o.reserva.sugestoes.every((x) => x.zona === 'empilhadeira' && x.codigo !== 'A-02-02-02'), JSON.stringify(r.o.reserva));
+
+  /* a caixa que chega é de OUTRA medida (o produto mudou de caixa): a posição das caixas de 40 × 30 × 30 não é completada */
+  ok(eg.definir({ endereco: 'A-03-02-01', sku: 'DISCO', qtd: 30, master: true, por_caixa: 10, medida: { l: 60, a: 40, p: 40 }, quem: 'lucas', agora: AG + 1000 }));
+  r = await pedir('?sku=DISCO&qtd=1000');
+  const s2 = r.o.reserva.sugestoes;
+  assert.ok(!(s2[0].codigo === 'A-02-02-01' && /completa/.test(s2[0].porque)), 'a última medida do produto (60 × 40 × 40) não junta com a de 40 × 30 × 30: ' + JSON.stringify(s2));
+
+  /* a casa FIXADA pelo admin vale */
+  ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'DISCO', codigo: 'A-03-01-01', quem: 'chefe', agora: AG }));
+  r = await pedir('?sku=DISCO&qtd=7');
+  assert.deepStrictEqual([r.o.casa.codigo, r.o.casa.fixa, r.o.divisao.casa.codigo], ['A-03-01-01', true, 'A-03-01-01']);
+  fs.unlinkSync(GFIX.arquivo(gira));
+
+  /* o C: sem casa — a reserva no alto */
+  r = await pedir('?sku=PARADO&qtd=20');
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas], [200, 'C', null, 4]);
+  assert.ok(r.o.reserva.sugestoes.every((x) => W.ZONAS_ALTO.includes(x.zona)) && r.o.reserva.sugestoes[0].codigo !== 'A-02-02-02');
+
+  /* o produto NOVO (sem giro, sem caixa conhecida): sem classe — vale B; tudo solto, embaixo; sem a medida da peça: dito */
+  r = await pedir('?sku=NOVO&qtd=6');
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.por_caixa, r.o.divisao.solta.pecas, r.o.reserva], [200, null, null, null, 6, null]);
+  assert.ok(r.o.solta.sugestoes.length > 0 && r.o.solta.sugestoes.every((x) => W.ZONAS_BAIXO.includes(x.zona) && x.sem_medida), JSON.stringify(r.o.solta));
+  assert.ok(r.o.divisao.avisos.includes('o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)'));
+  assert.ok(r.o.solta.avisos.includes('nenhuma das posições tem a medida: confira se cabe'));
+  assert.ok(r.o.solta.sugestoes.every((x) => /^A-0[23]-01-0[12]$/.test(x.codigo)), 'só as posições CADASTRADAS (a planta tem a A-01, sem etiqueta: não se bipa): ' + JSON.stringify(r.o.solta.sugestoes.map((x) => x.codigo)));
+
+  /* a vizinha fora do ar: nada sugerido no escuro */
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
+  r = await pedir('?sku=DISCO&qtd=35');
+  assert.deepStrictEqual([r.st, r.o.erro], [502, 'sem a resposta da GOOD Import (caiu): não dá pra sugerir onde guardar — a posição que parece livre pode ter o produto dela']);
+  /* sem vizinha (a AMB, o galpão de uma empresa só): sugere com o que é daqui */
+  vizinha = null;
+  assert.strictEqual((await pedir('?sku=DISCO&qtd=35')).st, 200);
+
+  /* o cadastro das etiquetas que não lê: erro dito (nunca "nenhuma posição" calado) */
+  const cadTxt = fs.readFileSync(process.env.GALPAO_ENDERECOS_FILE, 'utf8');
+  fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, '{x');
+  r = await pedir('?sku=DISCO&qtd=35');
+  assert.deepStrictEqual([r.st, r.o.ok], [500, false], JSON.stringify(r.o));
+  fs.writeFileSync(process.env.GALPAO_ENDERECOS_FILE, cadTxt);
+  assert.strictEqual((await pedir('?sku=DISCO&qtd=35')).st, 200);
+  /* a parte de cada empresa: o detalhe só com `detalhe=1` (a 🏠 Casas não leva), o produto só com o SKU */
+  const pt = await hGira.atender('chefe', '/localizacao-casas', 'GET', {});
+  assert.ok(!('itens' in pt.corpo) && !('produto' in pt.corpo));
+  const pd = await hGira.atender('chefe', '/localizacao-casas', 'GET', { detalhe: '1', sku: 'disco' });
+  assert.deepStrictEqual(pd.corpo.itens['A-02-02-01'], [{ sku: 'DISCO', qtd: 20, master: true, por_caixa: 10, medida: CX }]);
+  assert.deepStrictEqual([pd.corpo.produto.sku, pd.corpo.produto.classe, pd.corpo.produto.caixa.por_caixa, pd.corpo.produto.kg_peca], ['DISCO', 'A', 10, null]);
+  assert.ok(!('produto' in (await hGira.atender('chefe', '/localizacao-casas', 'GET', { detalhe: '1' })).corpo));
+
+  _fim = true;
+  console.log('ok — 📥 onde guardar, a rota: qualquer sessão, o pedido conferido; a divisão com a casa (sugerida e fixada); a reserva no alto completando a caixa igual dele (nunca outra medida, nunca a posição da outra empresa); o C, o sem classe; a vizinha fora: 502; leitura');
+})().catch((e) => { console.error(e); process.exit(1); });

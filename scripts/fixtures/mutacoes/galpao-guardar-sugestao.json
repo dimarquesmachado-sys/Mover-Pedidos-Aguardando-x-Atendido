@@ -1,0 +1,86 @@
+{
+ "origem": "17/12/2026 — passo 6g2 do norte do estoque: a rota do 📥 onde guardar (as duas empresas, as posições cadastradas, o que cabe)",
+ "testes": [
+  "scripts/teste-galpao-guardar-sugestao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a posição da planta sem etiqueta sugerida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (const c of Object.keys(m.posicoes)) if (tem.has(c)) posicoes[c] = m.posicoes[c];",
+   "para": "for (const c of Object.keys(m.posicoes)) posicoes[c] = m.posicoes[c];"
+  },
+  {
+   "nome": "m2 a vizinha fora: sugere no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!(o.st === 200 && o.corpo && o.corpo.ok === true && o.corpo.itens)) {\n          json(res, 502, { ok: false, erro: 'sem a resposta da ' + v.nome + ' (' + String((o.corpo && o.corpo.erro) || 'sem resposta').slice(0, 160) + '): não dá pra sugerir onde guardar",
+   "para": "        if (false) {\n          json(res, 502, { ok: false, erro: 'sem a resposta da ' + v.nome + ' (' + String((o.corpo && o.corpo.erro) || 'sem resposta').slice(0, 160) + '): não dá pra sugerir onde guardar"
+  },
+  {
+   "nome": "m3 as posições sem o da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (const pt of partes) for (const e of Object.keys(pt.corpo.itens || {}))",
+   "para": "for (const pt of partes.slice(0, 1)) for (const e of Object.keys(pt.corpo.itens || {}))"
+  },
+  {
+   "nome": "m5 o lugar sem descontar o que ele tem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return cab == null ? null : Math.max(0, cab - tem);",
+   "para": "return cab == null ? null : Math.max(0, cab);"
+  },
+  {
+   "nome": "m7 a reserva contada em caixas, não em peças",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (cab != null) cab *= pc; }",
+   "para": "}"
+  },
+  {
+   "nome": "m8 a casa sem a capacidade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "alvo: casa.alvo, minimo: casa.minimo, capacidade: casa.maximo,",
+   "para": "alvo: casa.alvo, minimo: casa.minimo, capacidade: null,"
+  },
+  {
+   "nome": "m9 a casa sem o que já tem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "casa: casa ? { codigo: casa.codigo, tem: naCasa ? naCasa.qtd : 0,",
+   "para": "casa: casa ? { codigo: casa.codigo, tem: 0,"
+  },
+  {
+   "nome": "m10 o detalhe sempre (a 🏠 Casas carregada à toa)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const detalhe = urlObj.searchParams.get('detalhe') === '1';",
+   "para": "const detalhe = true;"
+  },
+  {
+   "nome": "m11 a forma da caixa perdida no detalhe",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Number.isInteger(it.por_caixa) ? { por_caixa: it.por_caixa } : {}, it.medida ? { medida: it.medida } : {},",
+   "para": "{}, {},"
+  },
+  {
+   "nome": "m13 a quantidade sem teto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!Number.isInteger(qtd) || qtd < 1 || qtd > 1000000) {",
+   "para": "if (!Number.isInteger(qtd) || qtd < 1) {"
+  },
+  {
+   "nome": "m14 as sugestões sem a medida da caixa que chega",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const base = { por_caixa: pc, medida_caixa: pr.caixa && pr.caixa.medida ? pr.caixa.medida : null,",
+   "para": "const base = { por_caixa: pc, medida_caixa: null,"
+  },
+  {
+   "nome": "m15 o cadastro que não lê vira nenhum",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!cad.ok) return { ok: false, erro: cad.erro };\n",
+   "para": "    if (!cad.ok) return { ok: true, posicoes: {} };\n"
+  },
+  {
+   "nome": "m16 o POST aceito",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (rota === '/localizacao-guardar-onde') {\n      if (method !== 'GET')",
+   "para": "if (rota === '/localizacao-guardar-onde') {\n      if (false)"
+  }
+ ]
+}
