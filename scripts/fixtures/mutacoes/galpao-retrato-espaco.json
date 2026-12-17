@@ -212,14 +212,14 @@
   {
    "nome": "r36 a aba na lista some",
    "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-   "de": ", ['espaco', '📏 Espaço']];",
-   "para": "];"
+   "de": ", ['espaco', '📏 Espaço'], ['casas'",
+   "para": ", ['casas'"
   },
   {
    "nome": "r37 a peça fora da tela",
    "arquivo": "lib/checkout/painel/relatorios-galpao.js",
-   "de": "  ['/*{{RELATORIO_ESPACO_JS}}*/', 'relatorio-espaco-galpao.js']];",
-   "para": "  ['/*{{RELATORIO_X_JS}}*/', 'relatorio-espaco-galpao.js']];"
+   "de": "  ['/*{{RELATORIO_ESPACO_JS}}*/', 'relatorio-espaco-galpao.js'],",
+   "para": "  ['/*{{RELATORIO_X_JS}}*/', 'relatorio-espaco-galpao.js'],"
   },
   {
    "nome": "r38 a aba sem a largura toda",

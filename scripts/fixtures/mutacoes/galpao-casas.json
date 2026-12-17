@@ -130,6 +130,186 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "caixas: cx && cx.ok ? cx.caixas : {},",
    "para": "caixas: {},"
+  },
+  {
+   "nome": "t2 o nome que não é texto passa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "nome: nms[s] && typeof nms[s].nome === 'string' && nms[s].nome ? nms[s].nome : null",
+   "para": "nome: nms[s] ? nms[s].nome : null"
+  },
+  {
+   "nome": "t3 a casa sem o nome",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "return Object.assign({ empresa: de[k].empresa, sku: de[k].sku, nome: de[k].nome, img: de[k].img,",
+   "para": "return Object.assign({ empresa: de[k].empresa, sku: de[k].sku,"
+  },
+  {
+   "nome": "t4 o sem casa sem a classe",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "img: de[k].img, classe: produtos[k].classe, visitas_dia: produtos[k].visitas_dia, motivo:",
+   "para": "img: de[k].img, motivo:"
+  },
+  {
+   "nome": "t5 a rota sem os nomes",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, nomes, caixas:",
+   "para": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, caixas:"
+  },
+  {
+   "nome": "t6 os nomes de todo produto contado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (k && produtos[k] && !nomes[k] && (it.nome || it.img))",
+   "para": "if (k && !nomes[k] && (it.nome || it.img))"
+  },
+  {
+   "nome": "t7 o produto sem nome nem foto entra vazio",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "!nomes[k] && (it.nome || it.img)) nomes[k]",
+   "para": "!nomes[k]) nomes[k]"
+  },
+  {
+   "nome": "k1 o pra levar conta quem já está",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "return c.ja_esta !== true; }).length;",
+   "para": "return c.ja_esta === false && false; }).length;"
+  },
+  {
+   "nome": "k2 sem a nota do inventário andando",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (r.inventario_terminado !== true) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "k3 o giro que não leu calado",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "      if (e.giro_erro) h +=",
+   "para": "      if (false) h +="
+  },
+  {
+   "nome": "k4 a configuração que não leu calada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "      if (e.config_erro) h +=",
+   "para": "      if (false) h +="
+  },
+  {
+   "nome": "k5 sem a classe ainda calado",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "      else if (e.giro.com_classe !== true) h +=",
+   "para": "      else if (false) h +="
+  },
+  {
+   "nome": "k6 as medidas que não leram caladas",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (r.medidas_erro) h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "k7 a área sem número calada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    else if (lista(r, 'casas').length && r.area_cm3 == null) h +=",
+   "para": "    else if (false) h +="
+  },
+  {
+   "nome": "k8 a rua sem número vira zero",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "return typeof r.uso_rua[k] === 'number'; })",
+   "para": "return true; })"
+  },
+  {
+   "nome": "k9 o que não se sabe vira zero",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "function num(n) { return typeof n === 'number' && isFinite(n) ? milhar(n) : '—'; }",
+   "para": "function num(n) { return milhar(Number(n) || 0); }"
+  },
+  {
+   "nome": "k10 o pra levar como já está",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "var onde = c.ja_esta === true ?",
+   "para": "var onde = true ?"
+  },
+  {
+   "nome": "k11 a pequena demais sem destaque",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "var forte = /pequena demais|passa da casa/.test(t);",
+   "para": "var forte = /passa da casa/.test(t);"
+  },
+  {
+   "nome": "k12 o mínimo cortado sem destaque",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "var forte = /pequena demais|passa da casa/.test(t);",
+   "para": "var forte = /pequena demais/.test(t);"
+  },
+  {
+   "nome": "k13 a rua cheia calada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (c.congestiona) h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "k14 o aviso da área repetido em cada linha",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "return !(t === SEM_AREA && r.area_cm3 == null); });",
+   "para": "return true; });"
+  },
+  {
+   "nome": "k15 a empresa sumida com as duas",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(duas(r) ? ' · ' + esc(nomeEmpresa(r, c.empresa)) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k16 a lista longa sem corte",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    var lin = cs.slice(0, MAX_LINHAS).map(",
+   "para": "    var lin = cs.map("
+  },
+  {
+   "nome": "k17 o sem casa sem o porquê",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "'<div class=\"cs-av\">' + esc(c.motivo || '') + '</div></div></div>'",
+   "para": "'</div></div>'"
+  },
+  {
+   "nome": "k18 o nome sem esc",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "<b class=\"cs-nome\">' + esc(c.nome || c.sku) + '</b>",
+   "para": "<b class=\"cs-nome\">' + (c.nome || c.sku) + '</b>"
+  },
+  {
+   "nome": "k19 a aba fora da lista",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": ", ['casas', '🏠 Casas']];",
+   "para": "];"
+  },
+  {
+   "nome": "k20 a peça fora da tela",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.js",
+   "de": "  ['/*{{RELATORIO_CASAS_JS}}*/', 'relatorio-casas-galpao.js']];",
+   "para": "  ['/*{{RELATORIO_X_JS}}*/', 'relatorio-casas-galpao.js']];"
+  },
+  {
+   "nome": "k21 a aba não abre",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  $('relCasas').hidden = aberto !== 'casas';\n",
+   "para": ""
+  },
+  {
+   "nome": "k22 a resposta sem as listas aceita",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    if (!Array.isArray(r.casas) || !Array.isArray(r.sem_casa)) throw new Error('o servidor respondeu sem as casas');\n",
+   "para": ""
+  },
+  {
+   "nome": "k23 o atualizar sem efeito",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (d.acao === 'k-atualizar') { carregarCasas(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "k24 a visita no plural com 1",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(c.visitas_dia === 1 ? ' visita/dia' : ' visitas/dia')",
+   "para": "' visitas/dia'"
   }
  ]
 }
