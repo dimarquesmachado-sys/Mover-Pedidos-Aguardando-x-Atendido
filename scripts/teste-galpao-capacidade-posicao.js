@@ -66,8 +66,11 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
   assert.strictEqual(PL.capacidadeDoItem(med, 'A-02-' + String(TOPO + 1).padStart(2, '0') + '-01', { master: true, medida: CX }), null, 'nível que o prédio não tem');
   assert.strictEqual(PL.capacidadeDoItem(null, POS, { master: true, medida: CX }), null, 'sem as medidas: nada');
   /* a caixa que não cabe: 0, com o porquê (a tela diz "não cabe") */
+  { const c = PL.capacidadeDoItem(med, POS, { sku: 'X', qtd: 2, master: true, por_caixa: 2, medida: { l: 100, a: 100, p: 100 } });
+    assert.deepStrictEqual([c.caixas, c.limitado_por, c.tem], [0, 'altura', 1], 'mais alta que o lugar de todo jeito'); }
+  /* (D4, 16/12) a que em pé não cabe e deitada cabe: vale a deitada — o estoquista arruma do jeito que cabe */
   { const c = PL.capacidadeDoItem(med, POS, { sku: 'X', qtd: 2, master: true, por_caixa: 2, medida: { l: 40, a: 120, p: 30 } });
-    assert.deepStrictEqual([c.caixas, c.limitado_por, c.tem], [0, 'altura', 1]); }
+    assert.deepStrictEqual([c.caixas > 0, c.sentido, c.tem], [true, 'deitada', 1], JSON.stringify(c)); }
   /* o NÍVEL DE CHAPA: sem número, com o motivo (a tela não diz nada) */
   { const ch = JSON.parse(JSON.stringify(med));
     const n = ch['A-02'].niveis_med.find((x) => x.nivel === TOPO); n.aptos = 1;
@@ -153,21 +156,20 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
       '<span class="tag-cap" title="3 camadas de 10, em pé · a caixa 40 × 30 × 30 cm">🧱 cabem 30 caixas · tem 8</span>');
     assert.strictEqual(T({ caixas: 1, camadas: 1, por_camada: 1, limitado_por: null, caixa: CX, fonte: 'produto', tem: null }),
       '<span class="tag-cap" title="1 camada de 1, em pé · a caixa 40 × 30 × 30 cm (a última medida do produto)">🧱 cabem 1 caixa</span>');
-    assert.strictEqual(T({ caixas: 18, camadas: 3, por_camada: 6, limitado_por: null, caixa: CX, fonte: 'caixas', tem: 2, deitada: { caixas: 20, camadas: 2, por_camada: 10 } }),
-      '<span class="tag-cap" title="3 camadas de 6, em pé; deitada: 2 camadas de 10 · a caixa 40 × 30 × 30 cm">🧱 cabem 18 (deitada 20) · tem 2</span>');
+    /* (D4, 16/12) do jeito que cabe mais: a deitada que vale diz "deitada" no título; o número é um só */
+    assert.strictEqual(T({ caixas: 20, camadas: 2, por_camada: 10, limitado_por: null, caixa: CX, fonte: 'caixas', tem: 2, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 18, camadas: 3, por_camada: 6 } }),
+      '<span class="tag-cap" title="2 camadas de 10, deitada · a caixa 40 × 30 × 30 cm">🧱 cabem 20 caixas · tem 2</span>');
     assert.strictEqual(T({ caixas: 0, limitado_por: 'altura', caixa: CX, fonte: 'posicao', tem: 1 }),
       '<span class="tag-cap nao" title="a caixa 40 × 30 × 30 cm não cabe nesta posição: a caixa é mais alta que o lugar">🧱 não cabe aqui</span>');
-    assert.strictEqual(T({ caixas: 0, camadas: 0, por_camada: 10, limitado_por: 'altura', caixa: CX, fonte: 'posicao', tem: null, deitada: { caixas: 8, camadas: 1, por_camada: 8 } }),
-      '<span class="tag-cap" title="em pé não cabe; deitada: 1 camada de 8 · a caixa 40 × 30 × 30 cm">🧱 só deitada: cabem 8</span>', 'em pé não cabe, deitada cabe');
+    assert.strictEqual(T({ caixas: 8, camadas: 1, por_camada: 8, limitado_por: null, caixa: CX, fonte: 'posicao', tem: null, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 0, camadas: 0, por_camada: 10 } }),
+      '<span class="tag-cap" title="1 camada de 8, deitada · a caixa 40 × 30 × 30 cm">🧱 cabem 8 caixas</span>', 'em pé não cabe, deitada cabe: cabem 8');
     assert.strictEqual(T({ caixas: 16, camadas: 2, por_camada: 10, limitado_por: 'peso', caixa: CX, fonte: 'posicao', tem: null }),
       '<span class="tag-cap" title="2 camadas de 10, em pé · a caixa 40 × 30 × 30 cm · limitado pelo peso">🧱 cabem 16 caixas</span>');
     /* (16/12) a peça solta na caixa dela: em unidades, pela medida do Bling */
     assert.strictEqual(T({ caixas: 40, camadas: 4, por_camada: 10, limitado_por: null, caixa: { l: 50, a: 20, p: 25 }, fonte: 'unidade', tem: 12 }),
       '<span class="tag-cap" title="4 camadas de 10, em pé · a caixa do produto 50 × 20 × 25 cm (medida do Bling)">🧱 cabem 40 un. · tem 12</span>');
-    assert.strictEqual(T({ caixas: 0, camadas: 0, por_camada: 3, limitado_por: 'altura', caixa: CX, fonte: 'unidade', tem: 1, deitada: { caixas: 6, camadas: 2, por_camada: 3 } }),
-      '<span class="tag-cap" title="em pé não cabe; deitada: 2 camadas de 3 · a caixa do produto 40 × 30 × 30 cm (medida do Bling)">🧱 só deitada: cabem 6 un. · tem 1</span>');
-    assert.strictEqual(T({ caixas: 558, camadas: 31, por_camada: 18, limitado_por: null, caixa: { l: 28, a: 3, p: 23 }, fonte: 'unidade', tem: 5, deitada: { caixas: 592, camadas: 4, por_camada: 148 } }),
-      '<span class="tag-cap" title="31 camadas de 18, em pé; deitada: 4 camadas de 148 · a caixa do produto 28 × 3 × 23 cm (medida do Bling)">🧱 cabem 558 un. (deitada 592) · tem 5</span>', 'a peça com a deitada: também em un.');
+    assert.strictEqual(T({ caixas: 592, camadas: 4, por_camada: 148, limitado_por: null, caixa: { l: 28, a: 3, p: 23 }, fonte: 'unidade', tem: 5, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 558, camadas: 31, por_camada: 18 } }),
+      '<span class="tag-cap" title="4 camadas de 148, deitada · a caixa do produto 28 × 3 × 23 cm (medida do Bling)">🧱 cabem 592 un. · tem 5</span>', 'a peça deitada: também em un.');
     for (const nada of [null, undefined, { caixas: null, motivo: 'chapa' }, { caixas: null, motivo: 'caixas_diferentes' }]) assert.strictEqual(T(nada), '', JSON.stringify(nada));
     /* (16/12, passo 6c3) o que JÁ COUBE passou da conta: "já couberam N"; cortado por uma trava, "cabem N" e o porquê */
     assert.strictEqual(T({ caixas: 40, camadas: 3, por_camada: 10, limitado_por: null, caixa: CX, fonte: 'posicao', tem: 27, calculada: 30, ja_coube: { caixas: 40, endereco: 'A-02-06-02', contado_em: '2026-12-15T13:00:00Z' } }),

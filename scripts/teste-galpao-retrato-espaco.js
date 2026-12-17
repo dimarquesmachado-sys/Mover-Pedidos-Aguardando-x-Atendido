@@ -40,8 +40,8 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
       { endereco: 'A-01-06-01', sku: 'K', capacidade: cap(20, null) },
       /* A-07: NÃO FECHA — tem 25 onde a conta diz 20 (e não é mal usada: 125%) */
       { endereco: 'A-01-07-01', sku: 'M', nome: 'Mesa', capacidade: cap(20, 25), contado_em: '2026-12-14T10:00:00Z' },
-      /* A-08: em pé não cabe, deitada cabe 8: tem 1 → 1/8 = 12,5% (mal usada pela deitada) */
-      { endereco: 'A-01-08-01', sku: 'D', capacidade: cap(0, 1, { limitado_por: 'altura', deitada: { caixas: 8 } }) },
+      /* A-08: em pé não cabe, deitada cabe 8 (D4: a conta já vem deitada): tem 1 → 1/8 = 12,5% (mal usada) */
+      { endereco: 'A-01-08-01', sku: 'D', capacidade: cap(8, 1, { sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 0, camadas: 0, por_camada: 10 } }) },
       /* A-09: não cabe nem deitada, com 2 caixas lá → não fecha (2 > 0) e sem conta (não cabe) */
       { endereco: 'A-01-09-01', sku: 'N', capacidade: cap(0, 2, { limitado_por: 'altura' }) },
       /* A-10: exatamente 20% → não é mal usada (abaixo de 20%) */
@@ -72,8 +72,9 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
   assert.strictEqual(PL.cabemDe(null), null);
   assert.strictEqual(PL.cabemDe({ caixas: null, motivo: 'chapa' }), null);
   assert.strictEqual(PL.cabemDe({ caixas: 0 }), 0);
-  assert.strictEqual(PL.cabemDe({ caixas: 0, deitada: { caixas: 5 } }), 5);
-  assert.strictEqual(PL.cabemDe({ caixas: 7, deitada: { caixas: 9 } }), 7, 'em pé cabendo, vale o em pé (a deitada é escolha — D4)');
+  /* (D4, 16/12) a conta já vem do jeito que cabe mais: "cabem" é ela, e o outro jeito não muda nada */
+  assert.strictEqual(PL.cabemDe({ caixas: 9, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 7 } }), 9);
+  assert.strictEqual(PL.cabemDe({ caixas: 0, limitado_por: 'altura' }), 0, 'não cabe de jeito nenhum: 0');
 
   /* ═══ porPosicao ═══ */
   const cache = path.join(tmp, 'girassol'), est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });

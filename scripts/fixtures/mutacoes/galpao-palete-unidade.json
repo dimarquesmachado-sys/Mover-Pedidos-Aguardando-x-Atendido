@@ -122,22 +122,16 @@
    "para": "(c.fonte === 'produto' ? ' (a última medida do produto)' : '')"
   },
   {
-   "nome": "u22 o só deitada da peça sem o un.",
+   "nome": "u22 a peça sem o un.",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'só deitada: cabem ' + (un ? cx(dt.caixas) : dt.caixas)",
-   "para": "'só deitada: cabem ' + dt.caixas"
+   "de": "const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');",
+   "para": "const cx = (n) => n + (n === 1 ? ' caixa' : ' caixas');"
   },
   {
    "nome": "u6 a peça solta usa a caixa master conhecida do produto",
    "arquivo": "lib/galpao-palete.js",
    "de": "  if (solta) {\n    caixa = peca; fonte = 'unidade';",
    "para": "  if (solta && !(conhecida && conhecida.medida)) {\n    caixa = peca; fonte = 'unidade';"
-  },
-  {
-   "nome": "u23 a peça com a deitada sem o un.",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'cabem ' + (un ? cx(c.caixas) : c.caixas) + ' (deitada '",
-   "para": "'cabem ' + c.caixas + ' (deitada '"
   }
  ]
 }

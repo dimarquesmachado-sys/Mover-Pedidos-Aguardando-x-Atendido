@@ -224,30 +224,31 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-j
   assert.strictEqual(J.texto({ ok: false }), '✗ sem resposta');
 
   /* ═══ 6c3 — a conta com o que já coube (aplicar) ═══ */
-  { const base = { caixas: 12, camadas: 2, por_camada: 6, altura_camada: 30, limitado_por: 'altura', sentido: 'em_pe', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, deitada: { caixas: 14, camadas: 2, por_camada: 7 } };
+  /* (D4, 16/12: a conta já vem do jeito que cabe mais — aqui, deitada 2 × 7 = 14; o em pé, 1 × 8, à parte) */
+  { const base = { caixas: 14, camadas: 2, por_camada: 7, altura_camada: 30, limitado_por: 'altura', sentido: 'deitada', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, outro: { sentido: 'em_pe', caixas: 8, camadas: 1, por_camada: 8 } };
     const OB = { caixas: 20, endereco: 'A-02-06-02', contado_em: '2026-12-15T10:00:00Z' };
     assert.strictEqual(J.aplicar(base, null), base, 'sem o que já coube: a conta');
-    assert.strictEqual(J.aplicar(base, { caixas: 12 }), base, 'igual à conta: a conta');
+    assert.strictEqual(J.aplicar(base, { caixas: 14 }), base, 'igual à conta: a conta');
     assert.strictEqual(J.aplicar(base, { caixas: 7 }), base, 'menor que a conta: a conta');
     for (const ruim of [{ caixas: 0 }, { caixas: -3 }, { caixas: 'x' }, {}]) assert.strictEqual(J.aplicar(base, ruim), base, JSON.stringify(ruim));
     const r1 = J.aplicar(base, OB);
-    assert.deepStrictEqual(r1, { caixas: 20, camadas: 2, por_camada: 6, altura_camada: 30, limitado_por: null, sentido: 'em_pe', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, calculada: 12,
-      ja_coube: { caixas: 20, endereco: 'A-02-06-02', contado_em: '2026-12-15T10:00:00Z' } }, 'passou da conta: vale o que já coube (a deitada da conta sai)');
-    assert.deepStrictEqual([base.caixas, base.deitada.caixas, base.limitado_por], [12, 14, 'altura'], 'a conta de entrada não muda');
+    assert.deepStrictEqual(r1, { caixas: 20, camadas: 2, por_camada: 7, altura_camada: 30, limitado_por: null, sentido: 'deitada', lugar: LUGAR, caixa: CX, fonte: 'posicao', tem: 9, calculada: 14,
+      ja_coube: { caixas: 20, endereco: 'A-02-06-02', contado_em: '2026-12-15T10:00:00Z' } }, 'passou da conta: vale o que já coube (o outro jeito da conta sai)');
+    assert.deepStrictEqual([base.caixas, base.outro.caixas, base.limitado_por], [14, 8, 'altura'], 'a conta de entrada não muda');
     assert.deepStrictEqual(J.aplicar(base, { caixas: 20 }).ja_coube, { caixas: 20, endereco: null, contado_em: null });
     /* em pé não cabe, deitada cabe 8: a conta é 8 */
-    { const so = { caixas: 0, camadas: 0, por_camada: 10, limitado_por: 'altura', lugar: LUGAR, caixa: CX, fonte: 'caixas', tem: 3, deitada: { caixas: 8, camadas: 1, por_camada: 8 } };
+    { const so = { caixas: 8, camadas: 1, por_camada: 8, limitado_por: null, sentido: 'deitada', lugar: LUGAR, caixa: CX, fonte: 'caixas', tem: 3, outro: { sentido: 'em_pe', caixas: 0, camadas: 0, por_camada: 10 } };
       assert.deepStrictEqual([J.aplicar(so, { caixas: 10 }).caixas, J.aplicar(so, { caixas: 10 }).calculada], [10, 8]);
       assert.strictEqual(J.aplicar(so, { caixas: 8 }), so); }
     assert.strictEqual(J.aplicar(Object.assign({}, base, { fonte: 'produto' }), OB).caixas, 20, 'a última caixa do produto: também');
     { const un = Object.assign({}, base, { fonte: 'unidade' }); assert.strictEqual(J.aplicar(un, OB), un, 'a peça solta: nunca (o que já coube é da caixa master)'); }
     { const sem = { caixas: null, motivo: 'chapa' }; assert.strictEqual(J.aplicar(sem, OB), sem, 'sem a conta: nada (nunca vira capacidade sem a medida)'); }
     assert.strictEqual(J.aplicar(null, OB), null);
-    /* AS TRAVAS por cima: o empilhamento (2 camadas × o máximo por camada, em pé 6 ou deitada 7 = 14) e o peso (300 kg ÷ 20 kg = 15) */
-    assert.deepStrictEqual((({ caixas, limitado_por, calculada, ja_coube }) => [caixas, limitado_por, calculada, ja_coube.caixas])(J.aplicar(base, OB, { max_camadas: 2 })), [14, 'empilhamento', 12, 20]);
+    /* AS TRAVAS por cima: o empilhamento (2 camadas × o máximo por camada, deitada 7 ou em pé 8 = 16) e o peso (300 kg ÷ 20 kg = 15) */
+    assert.deepStrictEqual((({ caixas, limitado_por, calculada, ja_coube }) => [caixas, limitado_por, calculada, ja_coube.caixas])(J.aplicar(base, OB, { max_camadas: 2 })), [16, 'empilhamento', 14, 20]);
     assert.deepStrictEqual((({ caixas, limitado_por, peso_kg }) => [caixas, limitado_por, peso_kg])(J.aplicar(base, OB, { peso_caixa_kg: 20, limite_kg: 300 })), [15, 'peso', 300]);
-    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 300 })), [14, 'empilhamento'], 'as duas: a menor');
-    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 260 })), [13, 'peso']);
+    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 340 })), [16, 'empilhamento'], 'as duas: a menor');
+    assert.deepStrictEqual((({ caixas, limitado_por }) => [caixas, limitado_por])(J.aplicar(base, OB, { max_camadas: 2, peso_caixa_kg: 20, limite_kg: 300 })), [15, 'peso']);
     assert.strictEqual(J.aplicar(base, OB, { max_camadas: 1 }), base, 'a trava que deixa no máximo a conta: a conta, sem mudar nada (o limite novo corta a observada)');
     assert.strictEqual(J.aplicar(base, OB, { peso_caixa_kg: 20, limite_kg: 100 }), base);
     assert.deepStrictEqual((({ caixas, limitado_por, peso_kg }) => [caixas, limitado_por, peso_kg])(J.aplicar(base, OB, { peso_caixa_kg: 2, limite_kg: 1000 })), [20, null, 40], 'o peso que não corta: o peso dela, sem "limitado"');

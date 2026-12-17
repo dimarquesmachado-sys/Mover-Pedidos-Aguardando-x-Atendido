@@ -76,7 +76,8 @@ for (const sem of [null, {}, { l: 40, a: 30 }, { l: 0, a: 30, p: 30 }, { l: '40'
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 });
     assert.deepStrictEqual([c.caixas, c.camadas, c.por_camada, c.altura_camada, c.limitado_por, c.sentido, c.lugar], [20, 2, 10, 30, null, 'em_pe', { tipo: 'palete', largura: 103, fundo: 125, altura: 76.6, palete_entra: true }],
       'a carga do nível (a largura no máximo a do palete montado, 103), 2 camadas de 10: ' + JSON.stringify(c));
-    assert.ok(!('deitada' in c) && !('peso_kg' in c), 'em pé é o melhor; sem peso, sem peso_kg'); }
+    assert.ok(!('deitada' in c) && !('peso_kg' in c), 'em pé é o melhor; sem peso, sem peso_kg');
+    assert.deepStrictEqual(c.outro, { sentido: 'deitada', caixas: 20, camadas: 2, por_camada: 10 }, 'o outro jeito, à parte (deitada com os 30 pra cima empata: em pé fica)'); }
   /* a largura da carga maior que 103 (o palete de 1 lugar num vão largo) fica em 103: as caixas não passam mais de ~3 cm do PBR */
   assert.strictEqual(PL.capacidade(P1, nivel(1, 150, 130), { l: 40, a: 30, p: 30 }).lugar.largura, 103);
   /* o vão de 1 palete estreito (B-01/D-01): a largura de carga (110 − 15 = 95) menor que o PBR → o palete não entra */
@@ -84,27 +85,34 @@ for (const sem of [null, {}, { l: 40, a: 30 }, { l: 0, a: 30, p: 30 }, { l: '40'
     assert.deepStrictEqual([c.caixas, c.limitado_por, c.lugar.palete_entra], [0, 'largura', false], 'o palete não entra: 0, pela largura (nunca a conta da camada)');
     /* (Codex #1349) sem a medida da caixa, "não sei" — mesmo onde o palete não entra (o 0 é só da caixa medida) */
     for (const sem of [null, {}, { l: 40, a: 30 }]) assert.deepStrictEqual(PL.capacidade(P1, nivel(1, 150, 110), sem), { caixas: null, motivo: 'sem_caixa' }, JSON.stringify(sem)); }
-  /* a deitada, quando cabe mais: à parte (o padrão é em pé — D4) */
+  /* (D4, 16/12 — o dono: "os estoquistas fazem da forma pra caber mais") a deitada, quando cabe mais, É a conta; o em pé vai à parte */
   { const c = PL.capacidade(P2, nivel(2, 160), { l: 35, a: 25, p: 45 });   /* (altura 135,6: em pé 5 camadas × 6 = 30; deitada 3 × 13 = 39) */
-    assert.deepStrictEqual([c.caixas, c.camadas, c.deitada && c.deitada.caixas, c.deitada && c.deitada.camadas, c.deitada && c.deitada.altura_camada], [30, 5, 39, 3, 45], JSON.stringify(c)); }
+    assert.deepStrictEqual([c.caixas, c.camadas, c.por_camada, c.altura_camada, c.sentido, c.outro], [39, 3, 13, 45, 'deitada', { sentido: 'em_pe', caixas: 30, camadas: 5, por_camada: 6 }], JSON.stringify(c));
+    assert.strictEqual(PL.cabemDe(c), 39); }
   /* (Codex #1349) na carga de 76,6: em pé 3 × 6 = 18; deitada com os 45 cm pra cima, 1 × 13 = 13 (a que o `montar` escolheria,
      pela densidade); deitada com os 35 cm pra cima, 2 × 10 = 20 — essa é a que vem */
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 35, a: 25, p: 45 });
-    assert.deepStrictEqual([c.caixas, c.deitada && c.deitada.caixas, c.deitada && c.deitada.altura_camada], [18, 20, 35], 'a deitada que cabe mais AQUI: ' + JSON.stringify(c)); }
+    assert.deepStrictEqual([c.caixas, c.sentido, c.altura_camada, c.outro.caixas], [20, 'deitada', 35, 18], 'a deitada que cabe mais AQUI: ' + JSON.stringify(c)); }
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 });
-    assert.ok(!('deitada' in c), 'a deitada que não põe mais não vem (40 × 30 × 30: em pé 20; deitada com os 40 pra cima, 1 × 13 = 13)'); }
+    assert.deepStrictEqual([c.caixas, c.sentido], [20, 'em_pe'], 'a deitada que não põe mais não vale (40 × 30 × 30: em pé 20; deitada, 20 ou 13 — no empate, em pé)'); }
+  /* no empate, em pé (a caixa como a contagem mediu): 30 × 30 × 30 é igual de todo jeito */
+  assert.strictEqual(PL.capacidade(P2, nivel(2, 101), { l: 30, a: 30, p: 30 }).sentido, 'em_pe');
   /* a camada mais alta que o lugar: 0, pela altura; a caixa maior que a área: 0, pela área */
-  assert.deepStrictEqual(['caixas', 'limitado_por'].map((k) => PL.capacidade(P2, nivel(2, 101), { l: 40, a: 80, p: 30 })[k]), [0, 'altura']);
+  assert.deepStrictEqual(['caixas', 'limitado_por'].map((k) => PL.capacidade(P2, nivel(2, 101), { l: 80, a: 80, p: 80 })[k]), [0, 'altura']);
+  /* (D4) a caixa mais alta que o lugar em pé, que deitada cabe: vale a deitada (o estoquista deita) */
+  assert.deepStrictEqual(['caixas', 'sentido', 'limitado_por'].map((k) => PL.capacidade(P2, nivel(2, 101), { l: 40, a: 80, p: 30 })[k]), [6, 'deitada', null]);
   assert.deepStrictEqual(['caixas', 'limitado_por'].map((k) => PL.capacidade(P2, nivel(2, 101), { l: 110, a: 20, p: 130 })[k]), [0, 'area']);
   /* os limites: o empilhamento (D4) e o peso (6h) cortam, e dizem qual */
+  { const c = PL.capacidade(P2, nivel(2, 101), { l: 30, a: 30, p: 30 }, { max_camadas: 1 });
+    assert.deepStrictEqual([c.caixas, c.camadas, c.limitado_por], [12, 1, 'empilhamento'], '2 camadas de 12, cortadas em 1'); }
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 }, { max_camadas: 1 });
-    assert.deepStrictEqual([c.caixas, c.camadas, c.limitado_por], [10, 1, 'empilhamento']); }
+    assert.deepStrictEqual([c.caixas, c.camadas, c.limitado_por, c.sentido], [12, 1, null, 'deitada'], '(D4) com 1 camada só, deitada com os 40 pra cima põe 12 (em pé, 10)'); }
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 }, { peso_caixa_kg: 12.5, limite_kg: 200 });
     assert.deepStrictEqual([c.caixas, c.limitado_por, c.peso_kg], [16, 'peso', 200], '200 kg ÷ 12,5 = 16 caixas: ' + JSON.stringify(c)); }
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 }, { peso_caixa_kg: 5, limite_kg: 800 });
     assert.deepStrictEqual([c.caixas, c.limitado_por, c.peso_kg], [20, null, 100], 'o peso que não chega no limite não corta; o peso das caixas vem'); }
   { const c = PL.capacidade(P2, nivel(2, 101), { l: 35, a: 25, p: 45 }, { peso_caixa_kg: 2 });
-    assert.deepStrictEqual([c.peso_kg, c.deitada.peso_kg], [36, 40], 'o peso das caixas também na deitada'); }
+    assert.deepStrictEqual([c.caixas, c.sentido, c.peso_kg], [20, 'deitada', 40], 'o peso das caixas do jeito que vale (deitada, 20 × 2 kg)'); }
   for (const sem of [undefined, null]) {
     const c = PL.capacidade(P2, nivel(2, 101), { l: 40, a: 30, p: 30 }, { peso_caixa_kg: 5, limite_kg: sem });
     assert.deepStrictEqual([c.caixas, c.limitado_por, c.peso_kg], [20, null, 100], 'sem o limite (' + sem + '), o peso não corta (o limite é do dono — 6h)'); }
@@ -124,10 +132,10 @@ for (const sem of [null, {}, { l: 40, a: 30 }, { l: 0, a: 30, p: 30 }, { l: '40'
   /* (Codex #1349) as duas deitadas contadas na altura do lugar: a bandeja 90 × 45 com 27 de livre (25 úteis) e a caixa 20 × 20 × 25
      — em pé 7 (1 camada de 20), deitada com os 25 cm pra cima 8 (o `montar`, que escolhe por caixas por cm, não traria essa) */
   { const c = PL.capacidade(E, { nivel: 2, aptos: 1, livre: 27, largura: 90 }, { l: 20, a: 20, p: 25 });
-    assert.deepStrictEqual([c.caixas, c.deitada && c.deitada.caixas, c.deitada && c.deitada.altura_camada], [7, 8, 25], JSON.stringify(c)); }
+    assert.deepStrictEqual([c.caixas, c.sentido, c.altura_camada, c.outro.caixas], [8, 'deitada', 25, 7], JSON.stringify(c)); }
   /* a outra deitada (a largura pra cima): a caixa 25 × 20 × 20 na mesma bandeja — em pé 7, deitada com os 25 cm pra cima 8 */
   { const c = PL.capacidade(E, { nivel: 2, aptos: 1, livre: 27, largura: 90 }, { l: 25, a: 20, p: 20 });
-    assert.deepStrictEqual([c.caixas, c.deitada && c.deitada.caixas, c.deitada && c.deitada.altura_camada], [7, 8, 25], JSON.stringify(c)); }
+    assert.deepStrictEqual([c.caixas, c.sentido, c.altura_camada, c.outro.caixas], [8, 'deitada', 25, 7], JSON.stringify(c)); }
   assert.deepStrictEqual(['caixas', 'limitado_por'].map((k) => PL.capacidade(E, { nivel: 2, aptos: 1, livre: 31.9, largura: 90 }, { l: 40, a: 30, p: 30 })[k]), [0, 'altura'],
     'a bandeja com 31,9 de livre: 29,9 com o respiro — a caixa de 30 não entra');
   assert.strictEqual(PL.capacidade(E, { nivel: 2, aptos: 1, livre: 32, largura: 90 }, { l: 40, a: 30, p: 30 }).caixas, 3, '32 − 2 = 30: entra');
