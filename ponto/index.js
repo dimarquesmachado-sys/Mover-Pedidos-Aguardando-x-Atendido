@@ -272,12 +272,16 @@ function juntarLanc(mapa, data, tipo){
 function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, progDe, hoje){
   const base = (todasDatas && todasDatas.length) ? todasDatas : [...new Set([...Object.keys(batidasPorDia), ...Object.keys(lancPorData)])].sort();
   let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0, abonos=0, folgaTrab=0, faltasDias=0, faltasMin=0, diasPendentes=0;
+  /* 17/12/2026 (o dono: "qdo eu pegar o resumo do mês, a contabilidade vai conseguir entender"): as férias à parte — os dias
+     (corridos, como a CLT conta) e as horas que o previsto creditou neles, que também estão dentro do "trabalhado" */
+  let feriasDias=0, feriasMin=0;
   const detalhe=[];
   for(const dia of base){
     const dow=diaSemana(dia), abono=lancPorData[dia];
     const esc=escalaDe(dia); const esp=esc.jornada_min[String(dow)] ?? 0; const tol=esc.tolerancia_min ?? 0;
     const arr=batidasPorDia[dia]||[];
     const prog = progDe ? progDe(dia) : null;
+    if(abono==='ferias'){ feriasDias++; }
     if(prog){
       const mm=minutosDia(arr);
       const r=ESCALA_5X2.apurarDia(prog,{ trab:mm.trab, almoco:mm.almoco, completo:mm.completo, temBatida:arr.length>0 },abono||null,dia,hoje||dataSP(),tol);
@@ -290,6 +294,7 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
         if(r.falta){ faltasDias++; faltasMin+=r.esperado; }
         if(arr.length && !ESCALA_5X2.NAO_TRABALHA.has(prog.tipo) && mm.almoco>0 && mm.almoco<(prog.intervalo_min>0?prog.intervalo_min:almocoMin)) almocosCurtos++;   /* 15/12/2026: o intervalo do dia na 5x2 */
       }
+      if(abono==='ferias' && r.credito_lancamento) feriasMin+=r.trabalhado;
       const rot = r.credito_lancamento ? TIPO_LABEL[abono] : ((r.esperado===0 || r.falta) ? r.rotulo : null);
       detalhe.push({ data:dia, dow, vazio:r.vazio, trabalhado:r.trabalhado, esperado:r.esperado, saldo:r.saldo, saldo_efetivo:r.saldo_efetivo, tol, almoco:mm.almoco, completo:mm.completo, pendente:!!r.pendente, horarios:horariosP,
         feriado_trabalhado:r.feriado_trabalhado, folga_trabalhada:r.folga_trabalhada, abono_min:r.abono_min, falta:r.falta, prog:progResumo(prog), abono: rot });
@@ -317,6 +322,7 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
         feriadoTrab += trab; // balde próprio; fora de trabalhado/previsto/extra
       } else {
         trabTotal+=trab; espTotal+=esp;
+        if(abono==='ferias') feriasMin+=trab;
         if(!abono){
           if(saldo>tol) extras+=saldo; else if(saldo<-tol) deficit+=saldo;
           if(dow===6) extrasSabado+=trab;
@@ -329,6 +335,7 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
   }
   return { detalhe, trabalhado:trabTotal, esperado:espTotal, saldo:trabTotal-espTotal, extras, deficit, extras_sabado:extrasSabado, feriado_trabalhado:feriadoTrab, almocos_curtos:almocosCurtos,
     abonos, folga_trabalhada:folgaTrab, faltas_dias:faltasDias, faltas_min:faltasMin,   /* (15/12/2026: as 4 de antes só vêm da escala 5x2) */
+    ferias_dias:feriasDias, ferias_min:feriasMin,   /* 17/12/2026: as férias à parte, pra contabilidade */
     dias_pendentes:diasPendentes };   /* Codex A185: dias com batida faltando/fora de ordem — fora dos totais */
 }
 

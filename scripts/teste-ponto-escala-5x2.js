@@ -344,5 +344,24 @@ async function post(p, body) {
   assert.ok(R2.some((x) => x.funcionario_id === 3), 'o Ygor, sem batida em dezembro, está no relatório');
   const R3 = (await get('/ponto/admin/relatorio?ano=2026&mes=11')).j.relatorio;
   assert.ok(!R3.some((x) => x.funcionario_id === 3), 'mas não em novembro (antes da escala)');
+  /* 17/12/2026 (o dono: "qdo eu pegar o resumo do mês, a contabilidade vai conseguir entender"): as férias à parte no relatório —
+     os dias corridos (domingo e folga dentro do período contam) e as horas creditadas, que também estão no trabalhado */
+  {
+    const dias14 = Array.from({ length: 14 }, (_, i) => `2027-02-${String(i + 1).padStart(2, '0')}`);
+    for (const d of dias14) db.lancamentos.push({ id: id++, funcionario_id: 3, data: d, tipo: 'ferias' });
+    db.lancamentos.push({ id: id++, funcionario_id: 4, data: '2027-02-03', tipo: 'ferias' });   /* fora da escala 5x2: o cálculo antigo */
+    bat(4, '2027-02-04', '08:00', '12:00', '13:00', '17:48');
+    const Rf = (await get('/ponto/admin/relatorio?ano=2027&mes=2')).j.relatorio;
+    const ry = Rf.find((x) => x.funcionario_id === 3), rz = Rf.find((x) => x.funcionario_id === 4);
+    const ferY = ry.detalhe.filter((d) => d.abono === 'Férias');
+    const credY = ferY.reduce((a, d) => a + d.trabalhado, 0);
+    assert.ok(ry.ferias_dias === 14 && ferY.length === 14, 'férias: os 14 dias corridos, domingo e folga dentro (' + ry.ferias_dias + ', ' + ferY.length + ' com "Férias")');
+    assert.ok(ry.ferias_min === credY && credY > 0 && ry.faltas_dias === ry.detalhe.filter((d) => d.falta).length && !ferY.some((d) => d.falta),
+      'férias: as horas creditadas à parte (' + ry.ferias_min + ' = ' + credY + ') e nenhum dia de férias é falta');
+    assert.ok(rz.ferias_dias === 1 && rz.ferias_min === 528, 'férias fora da escala 5x2 (cálculo antigo): 1 dia, 8h48 (' + rz.ferias_dias + ', ' + rz.ferias_min + ')');
+    const Dy = (await get('/ponto/admin/dias?funcionario_id=3&inicio=2027-02-01&fim=2027-02-14')).j.dias;
+    assert.ok(Dy.every((d) => d.abono_tipo === 'ferias'), 'o tratamento das batidas mostra os 14 dias como férias');
+    db.lancamentos = db.lancamentos.filter((x) => x.tipo !== 'ferias'); db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 4 && x.data === '2027-02-04'));
+  }
   console.log('ok — escala 5x2 do ponto: os 20 testes do documento, o rodízio de jan/fev/mar dia a dia, a apuração, a configuração e o histórico antigo intacto');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

@@ -268,6 +268,12 @@
       "arquivo": "public/ponto/admin.html",
       "de": " · <span style=\"opacity:.6\">dia sem lançamento — nada a preencher</span>`;",
       "para": "`;"
+    },
+    {
+      "nome": "férias sem a cor no cartão",
+      "arquivo": "public/ponto/admin.html",
+      "de": "  if(d.abono_tipo==='ferias') cls+=' ferias';",
+      "para": ""
     }
   ]
 }

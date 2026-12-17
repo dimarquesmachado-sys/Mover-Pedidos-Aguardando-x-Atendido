@@ -416,6 +416,16 @@ const tipos = (d) => db.batidas.filter((b) => b.data === d && !b.correcao_penden
       assert.ok(/dia sem lançamento — nada a preencher/.test(h), 'o dia sem expediente não diz que não há nada a lançar: ' + h);
     }
     assert.ok(!/nada a preencher/.test(res({ esperado: 504, vazio: true, trabalhado: 0, saldo: 0, saldo_efetivo: 0, prog: { cor: 'branco', rotulo: 'x' } })), 'o dia de trabalho não diz "nada a preencher"');
+    /* 17/12/2026 (o dono: "Podia ter uma cor especificando férias"): o cartão do dia de férias tem a cor dele; os outros abonos não */
+    {
+      const iC = adm.indexOf('function cardCls(d){'), fC = adm.indexOf('\nfunction ', iC + 10);
+      const cls = new Function(adm.slice(iC, fC) + '\nreturn cardCls;')();
+      assert.ok(/\bferias\b/.test(cls({ abono_tipo: 'ferias', prog: { cor: 'branco' } })) && /\bferias\b/.test(cls({ abono_tipo: 'ferias' })), 'o dia de férias ganha a cor de férias');
+      assert.ok(!/\bferias\b/.test(cls({ abono_tipo: 'atestado' })) && !/\bferias\b/.test(cls({ prog: { cor: 'verde' } })), 'atestado e folga não ganham a cor de férias');
+      assert.ok(/\.diaCard\.ferias\{background:/.test(adm), 'a cor de férias existe no estilo');
+      assert.ok(/'Ferias_dias','Ferias_horas_creditadas_no_trabalhado'\]\]/.test(adm) && /f\.ferias_dias\|\|0,hhmm\(f\.ferias_min\|\|0\)\]\);/.test(adm), 'o CSV da contabilidade traz as férias à parte');
+      assert.ok(/<th>Férias<\/th>/.test(adm) && /o\.nFer\?`<span>Férias: <b>\$\{o\.nFer\} dia\(s\)<\/b>/.test(adm), 'o resumo do mês e o espelho impresso trazem as férias');
+    }
   }
   /* Codex #1351: salvar um dia no tratamento relê o dia do servidor (pendente/completo e saldo vêm dele) — também o dia normal */
   {
