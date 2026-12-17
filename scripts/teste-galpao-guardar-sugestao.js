@@ -101,6 +101,21 @@ const CX = { l: 40, a: 30, p: 30 };
     ['A-02-03-01', 300, '🔴 perto da casa (A-02-01-01) · cabem 300 de 710: o resto vai em outra'],
     ['A-02-03-02', 300, '🔴 perto da casa (A-02-01-01) · cabem 300 de 710: o resto vai em outra']]);
   assert.ok(r.o.reserva && r.o.reserva.sugestoes.length === 3 && r.o.reserva.sugestoes.every((x) => x.zona === 'empilhadeira' && x.codigo !== 'A-02-02-02'), JSON.stringify(r.o.reserva));
+  assert.strictEqual('encher' in r.o.reserva, false, '(6g3) sem o plano pedido, sem o plano');
+  /* (17/12, 6g3) O PLANO: `encher=1` — as 71 caixas nas posições, na ordem, até cobrir (a última leva o resto), em caixas inteiras */
+  { const pl = await pedir('?sku=DISCO&qtd=1000&encher=1');
+    assert.deepStrictEqual([pl.st, pl.o.reserva.sugestoes, pl.o.reserva.encher], [200, r.o.reserva.sugestoes, { posicoes: [
+      { codigo: 'A-02-02-01', zona: 'empilhadeira', pecas: 280, caixas: 28 }, { codigo: 'A-02-03-01', zona: 'empilhadeira', pecas: 300, caixas: 30 }, { codigo: 'A-02-03-02', zona: 'empilhadeira', pecas: 130, caixas: 13 }], falta: 0 }],
+      'as sugeridas de sempre + o plano');
+    /* `evitar`: as que o plano já deu a outro produto da nota ficam de fora (da sugestão e do plano) */
+    const ev = await pedir('?sku=DISCO&qtd=1000&encher=1&evitar=' + encodeURIComponent('A-02-03-01,A-02-02-01'));
+    assert.deepStrictEqual([ev.st, ev.o.reserva.sugestoes.map((x) => x.codigo).filter((c) => c === 'A-02-03-01' || c === 'A-02-02-01'), ev.o.reserva.encher.posicoes.map((x) => x.codigo).filter((c) => c === 'A-02-03-01' || c === 'A-02-02-01')], [200, [], []]);
+    assert.strictEqual(ev.o.reserva.encher.posicoes.reduce((t, x) => t + x.pecas, 0) + ev.o.reserva.encher.falta, 710, 'o plano fecha com as 710 peças');
+    for (const e of ['a-02-03-01', 'A-02-03-01;x', '<b>', Array(302).fill('A-01-01-01').join(',')]) {
+      const x = await pedir('?sku=DISCO&qtd=10&evitar=' + encodeURIComponent(e));
+      assert.deepStrictEqual([x.st, x.o.erro], [400, 'evitar inválido (códigos de posição separados por vírgula)'], e.slice(0, 30));
+    }
+    assert.strictEqual((await pedir('?sku=DISCO&qtd=10&evitar=')).st, 200, 'o evitar vazio vale'); }
 
   /* a caixa que chega é de OUTRA medida (o produto mudou de caixa): a posição das caixas de 40 × 30 × 30 não é completada */
   ok(eg.definir({ endereco: 'A-03-02-01', sku: 'DISCO', qtd: 30, master: true, por_caixa: 10, medida: { l: 60, a: 40, p: 40 }, quem: 'lucas', agora: AG + 1000 }));
@@ -135,10 +150,27 @@ const CX = { l: 40, a: 30, p: 30 };
   { const cr = r.o.reserva.sugestoes.map((x) => x.codigo), cs = r.o.solta.sugestoes.map((x) => x.codigo);
     assert.deepStrictEqual(cr, ['A-02-01-02', 'A-03-01-01'], 'a caixa fechada embaixo');
     assert.deepStrictEqual([cs, r.o.solta.avisos], [[], ['nenhuma posição 🟢/🟡 livre pra peça solta']], 'as soltas NÃO vão pra posição da caixa fechada (as outras embaixo: a casa do DISCO, o palete do PARADO) — dito');
-    assert.ok(r.o.reserva.sugestoes.concat(r.o.solta.sugestoes).every((x) => W.ZONAS_BAIXO.includes(x.zona)), 'as duas embaixo (sem classe = B, sem casa)'); }
+    assert.ok(r.o.reserva.sugestoes.concat(r.o.solta.sugestoes).every((x) => W.ZONAS_BAIXO.includes(x.zona)), 'as duas embaixo (sem classe = B, sem casa)');
+    /* (6g3) com o plano: a caixa vai pra A-02-01-02 (a medida do prédio A-02 é conhecida); a A-03-01-01 (sugerida, sem medida) fica fora do
+       plano — e as soltas continuam longe dela também (a sugerida pra caixa fechada não vira lugar de peça solta) */
+    const pl = await pedir('?sku=NOVOCX&qtd=13&encher=1');
+    assert.deepStrictEqual([pl.o.reserva.sugestoes.map((x) => x.codigo), pl.o.reserva.encher, pl.o.solta.sugestoes.map((x) => x.codigo), pl.o.solta.encher],
+      [cr, { posicoes: [{ codigo: 'A-02-01-02', zona: 'ouro', pecas: 10, caixas: 1 }], falta: 0 }, cs, { posicoes: [], falta: 3 }]); }
   /* (17/12, 6g2b2) só a caixa fechada, sem solta nem casa: ela também desce — o `embaixo` diz 'tudo' (a tela confirma o alto) */
   r = await pedir('?sku=NOVOCX&qtd=10');
   assert.deepStrictEqual([r.st, r.o.divisao.reserva.caixas, r.o.divisao.solta.pecas, r.o.divisao.casa, r.o.embaixo], [200, 1, 0, null, 'tudo']);
+  /* (17/12, 6g3) o plano das soltas não vai pra posição da caixa fechada (nem a do plano dela, nem a sugerida): o MISTO — sem classe, sem
+     casa (as duas partes embaixo), com a caixa master conhecida e a medida da peça; 23 = 2 caixas de 10 + 3 soltas */
+  ok(eg.definir({ endereco: 'A-03-02-01', sku: 'MISTO', qtd: 10, master: true, por_caixa: 10, medida: { l: 30, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
+  assert.ok(require('../lib/galpao-catalogo').importar(gira, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['9003', 'MISTO', '20', '20', '20', 'Centímetro']], { quando: AG }).ok);
+  { const pl = await pedir('?sku=MISTO&qtd=23&encher=1');
+    assert.deepStrictEqual([pl.st, pl.o.classe, pl.o.casa, pl.o.divisao.reserva.caixas, pl.o.divisao.solta.pecas, pl.o.embaixo], [200, null, null, 2, 3, 'tudo'], JSON.stringify(pl.o.divisao));
+    /* a caixa fechada embaixo (A-02-01-02, a que tem medida; a A-03-01-01 é sugerida sem medida) — e as soltas sem lugar: as outras de
+       baixo são a casa do DISCO e o palete do PARADO; nunca as duas da caixa fechada (falta 3, dito) */
+    assert.deepStrictEqual([pl.o.reserva.sugestoes.map((x) => [x.codigo, x.porque]), pl.o.reserva.encher, pl.o.solta.sugestoes, pl.o.solta.encher],
+      [[['A-02-01-02', '🟢 embaixo, onde a separação pega · cabe mais 1000'], ['A-03-01-01', '🟢 embaixo, onde a separação pega · sem medida: confira se cabe']],
+        { posicoes: [{ codigo: 'A-02-01-02', zona: 'ouro', pecas: 20, caixas: 2 }], falta: 0 }, [], { posicoes: [], falta: 3 }], JSON.stringify([pl.o.reserva, pl.o.solta])); }
+  ok(eg.definir({ endereco: 'A-03-02-01', sku: 'MISTO', qtd: 0, quem: 'lucas', agora: AG }));   /* (sai: o resto do teste não conta com ele) */
   /* (o Codex, #1380) a bandeja da estante dividida com OUTRO produto: o que sobra não se sabe, mas a caixa que não cabe nem na bandeja
      VAZIA continua fora (nunca "confira se cabe" pro impossível) */
   G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, predioAte: 3, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos, 'x');
@@ -174,6 +206,12 @@ const CX = { l: 40, a: 30, p: 30 };
   ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 10, master: false, quem: 'lucas', agora: AG }));
   r = await pedir('?sku=PECA&qtd=9');
   assert.deepStrictEqual([r.o.divisao.casa.pecas, r.o.divisao.solta.pecas], [6, 3], 'cabem 6 (16 − 10) na casa; o resto, em outra');
+  /* (6g3) o plano das soltas: as posições, na ordem, peça por peça — o que se sabe que cabe; a sem medida fica de fora (falta) */
+  { const pl = await pedir('?sku=PECA&qtd=9&encher=1'), sg = pl.o.solta.sugestoes, en = pl.o.solta.encher;
+    assert.deepStrictEqual(sg.map((x) => x.codigo), r.o.solta.sugestoes.map((x) => x.codigo), 'as sugeridas de sempre');
+    assert.ok(en.posicoes.length > 0 && en.posicoes.every((x) => !('caixas' in x) && Number.isInteger(x.pecas) && x.pecas > 0), JSON.stringify(en));
+    assert.strictEqual(en.posicoes.reduce((t, x) => t + x.pecas, 0) + en.falta, 3, 'o plano fecha com as 3 soltas');
+    assert.ok(en.posicoes.every((x) => W.ZONAS_BAIXO.includes(x.zona)), 'as soltas embaixo'); }
   /* (o Codex, #1380) a casa dividida com o produto da GOOD: a capacidade da peça (16) continua teto — cheia, nada vai pra lá */
   ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 16, master: false, quem: 'lucas', agora: AG }));
   ok(eo.definir({ endereco: 'G-03-01-01', sku: 'FITA', qtd: 1, master: false, quem: 'ana', agora: AG }));
