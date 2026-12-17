@@ -1574,7 +1574,6 @@ async function tratar(req, res, urlObj, json) {
       json(res, 409, { ok: false, erro: 'conta_errada', mensagem: 'Esta sessão do Bling (conta ' + idEmpresa + ') NÃO é a da ' + _nomeEmpresa(empresa) + ' (conta ' + vinc + '). Nada foi importado.', idEmpresa_vinculado: vinc });
       return true;
     }
-    const k = encodeURIComponent(String(urlObj.searchParams.get('k') || ''));
     const saida = _filaExt(empresa, 'saida'), entrada = _filaExt(empresa, 'entrada');
     const lojas = _lojasML(empresa);
     const base = {
@@ -1586,7 +1585,9 @@ async function tratar(req, res, urlObj, json) {
        Bling logada importava la e so depois gravava o vinculo errado. A conta passa a ser
        CONFIRMADA pelo dono (1 clique, /ml-full/ext/vincular) antes da primeira importacao. */
     if (!vinc) { json(res, 200, Object.assign(base, { vinculo_pendente: true, url_zip_saida: null, url_zip_entrada: null })); return true; }
-    const u = (tipo) => '/ml-full/zip?empresa=' + encodeURIComponent(empresa) + '&tipo=' + tipo + '&max=' + EXT_MAX_POR_ZIP + '&k=' + k;
+    /* 17/12/2026 (o dono: "NUNCA LIBERAR A SENHA ADMIN KEY em nenhum acesso, teste, sonda, etc"): o link do ZIP não leva mais a
+       chave de quem perguntou — a Toolbox põe a que ela já tem */
+    const u = (tipo) => '/ml-full/zip?empresa=' + encodeURIComponent(empresa) + '&tipo=' + tipo + '&max=' + EXT_MAX_POR_ZIP;
     /* Codex #578 (P1): sem lista de chaves aqui — o ZIP leva so o lote; o manifesto e o X-Chaves. */
     json(res, 200, Object.assign(base, { url_zip_saida: saida.length ? u('saida') : null, url_zip_entrada: entrada.length ? u('entrada') : null }));
     return true;

@@ -108,7 +108,9 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/http/acao-segura.js` — recusa ação que grava vinda de fora do sistema (proteção contra CSRF).
 - `lib/http/admin-da-sessao.js` — quem é admin nesta requisição, pela identidade autenticada (nunca pelo nome que vem na URL).
 - `lib/http/chave-admin.js` — lê a chave de admin do header primeiro (a da URL fica só por compatibilidade).
+- `lib/http/chave-no-navegador.js` — os scripts que põem a chave de admin nos links da tela NO NAVEGADOR (o servidor não escreve a chave na página nem no redirecionamento).
 - `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
+- `lib/http/saida-sem-segredo.js` — a rede da saída: nenhum segredo (valor de variável, token do disco, campo de token, a chave que a própria requisição trouxe) sai em resposta, e nenhum desses nem senha de usuário sai em log — vira asterisco; na resposta nada depende de o palpite ser segredo (sem oráculo), e a mensagem de erro de rede do node-fetch já nasce sem a chave.
 - `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
 
 ## `lib/fiscal/` — Bling, NF-e e os fluxos fiscais

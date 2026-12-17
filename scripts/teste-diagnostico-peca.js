@@ -53,7 +53,11 @@ let comoGir = desesc(peca.slice(i + "  const PREFIXO = o.prefixo, EMPRESA = o.em
   .split("out.erro = 'falta ' + _mpVar + ' no env do Render';").join("out.erro = 'falta MP_ACCESS_TOKEN_GIRASSOL no env do Render';")
   /* 07/12: a sonda da nota de compra (lib/checkout/sonda-nf-compra — passo 4 do WMS) é rota nova, das três — pra comparar com a
      Girassol de antes, tira o bloco dela */
-  .replace(/^[ \t]*if \(method === 'GET' && p === '\/girassol-backup-offline\/sonda-nf-compra'\) \{\n[\s\S]*?\n[ \t]*return true;\n[ \t]*\}\n/m, '');
+  .replace(/^[ \t]*if \(method === 'GET' && p === '\/girassol-backup-offline\/sonda-nf-compra'\) \{\n[\s\S]*?\n[ \t]*return true;\n[ \t]*\}\n/m, '')
+  /* 17/12: a sonda do Mercado Pago não devolve mais os 8 primeiros caracteres do token (o dono: "Jamais pode entregar a admin
+     key ou outras senhas" — pedaço de credencial não sai em resposta); diz só se o token tem o formato certo. Vale pras três —
+     pra comparar com a Girassol de antes, desfaz a mudança de propósito */
+  .split('out.mp_token_comeca_com_APP_USR = /^APP_USR-/.test(String(mpTok));').join('out.mp_token_prefixo = String(mpTok).slice(0, 8);');
 for (const [m, v] of [['./nf', 'o.nf'], ['./comum', 'o.comum'], ['./produtos', 'o.produtos'], ['./ciclo', 'o.ciclo'], ['./danfe-simplificado', 'o.danfeSimplificado']]) comoGir = comoGir.split(v).join("require('" + m + "')");
 const antes = desesc(fs.readFileSync(path.join(__dirname, 'fixtures', 'diagnostico-girassol-antes.js.txt'), 'utf8'));
 const A = codigo(antes).filter((l) => l !== "'use strict';" && !/^module\.exports = \{ rotasDiagnostico \};$/.test(l));

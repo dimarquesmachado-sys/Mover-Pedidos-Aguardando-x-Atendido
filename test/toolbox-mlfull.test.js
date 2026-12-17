@@ -6,7 +6,7 @@ const fs = require('fs'); const path = require('path'); const vm = require('vm')
 let falhas = 0;
 const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o); };
 const CODIGO = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
-const { resumirImportacaoBling } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
+const { resumirImportacaoBling, falhaDownloadZip, comChave } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
 const A = '35260727548456000147550020000500011144343275', B = '35260727548456000147550020000500021144343275';
 const LOJAS_PADRAO = [['', 'Selecione'], ['203146903', 'Mercado Livre'], ['203583169', 'Shopee']];
 const TELA = (unidades, lojas) => '<script>initForm(555)</script><select id="loja_xml">' + lojas.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</select>' +
@@ -40,7 +40,7 @@ function navegador(o = {}) {
   });
   const ctx = {
     console, setTimeout, clearTimeout, Date, JSON, String, Number, Math, Promise, Error, Map, Set, encodeURIComponent, FormData: class { append() {} },
-    resumirImportacaoBling,
+    resumirImportacaoBling, falhaDownloadZip, comChave,   /* (as tres vem do tb-importacao.js, que o manifesto carrega antes) */
     document: {
       getElementById: (id) => (id === 'mlfull-painel' ? painel : null),
       createElement: (tag) => { const e = mk(tag); if (tag === 'div' && !painel) painel = e; return e; },
@@ -58,7 +58,7 @@ function navegador(o = {}) {
       if (url.includes('/ml-full/ext/estado')) {
         if (contaErrada) return resp(409, { ok: false, erro: 'conta_errada', mensagem: 'Esta sessão do Bling (conta 555) NÃO é a da Magazine Girassol (conta 999). Nada foi importado.' });
         if (!habilitada) return resp(200, { ok: true, empresa: tbEmpresa, habilitada: false, precisa: false });
-        return resp(200, { ok: true, empresa: tbEmpresa, habilitada: true, nome: 'Magazine Girassol', lojas_ml: lojasML, vinculo_pendente: pendenteVinculo, saida: pendentes, entrada: 0, precisa: pendentes > 0, url_zip_saida: (pendentes && !pendenteVinculo) ? '/ml-full/zip?empresa=' + tbEmpresa + '&tipo=saida&max=100&k=K' : null, url_zip_entrada: null });
+        return resp(200, { ok: true, empresa: tbEmpresa, habilitada: true, nome: 'Magazine Girassol', lojas_ml: lojasML, vinculo_pendente: pendenteVinculo, saida: pendentes, entrada: 0, precisa: pendentes > 0, url_zip_saida: (pendentes && !pendenteVinculo) ? '/ml-full/zip?empresa=' + tbEmpresa + '&tipo=saida&max=100' : null, url_zip_entrada: null });   /* 17/12: o servidor nao devolve mais a chave no link */
       }
       if (url.includes('/ml-full/ext/vincular')) { pendenteVinculo = false; return resp(200, { ok: true, vinculada: true }); }
       if (url.includes('/ml-full/zip')) { const mx = parseInt((/[?&]max=(\d+)/.exec(url) || [])[1] || '0', 10); return resp(200, 'ZIP', { 'Content-Type': 'application/zip', 'X-Chaves': A + ',' + B, __tam: tamanhoZip(mx) }); }
@@ -79,6 +79,8 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
   let n = navegador(); await esperar(300);
   ok(n.proc().length === 1, '⚠️ abriu o Bling: importou o lote sozinho (1 processamento)');
   ok(n.args()[1] === 'S' && n.args()[2] === '203146903', '  tipo SAIDA na loja Mercado Livre (203146903)');
+  /* 17/12/2026: o link do ZIP chega SEM a chave (o estado a devolvia, e ela saiu num JSON colado em conversa) — quem poe e a extensao, com a guardada */
+  ok(n.chamadas.some((c) => /\/ml-full\/zip\?empresa=girassol&tipo=saida&max=100&k=K$/.test(c.url)), '⚠️ o ZIP e baixado com a chave GUARDADA na extensao (o link do servidor vem sem ela)');
   ok(n.args()[3] === '777', '⚠️ unidade: a "FULL MERCADO LIVRE" lida da propria tela do importador');
   ok(n.args()[4] === 'false' && n.args()[5] === 'false', '⚠️ Lancar CONTAS: NAO e ESTOQUE: NAO (espelha a nativa do Full)');
   const reg = n.chamadas.find((c) => c.url.includes('/ml-full/ext/registrar'));

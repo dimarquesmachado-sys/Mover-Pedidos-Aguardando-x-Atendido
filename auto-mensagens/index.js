@@ -741,7 +741,9 @@ function routes(readBody) {
     if (method === 'GET' && p === '/auto-mensagens/debug/token') {
       try {
         const tok = await tokenMgr.garantirTokenML();
-        json(res, 200, { ok: true, prefixo: tok.slice(0, 20) + '...', user_id: tokenMgr.getUserId() });
+        /* 17/12: devolvia os 20 primeiros caracteres do token ("só pra inspeção") — pedaço de credencial não sai na resposta.
+           Fica o que o diagnóstico precisa: tem token, o tamanho e de qual usuário */
+        json(res, 200, { ok: true, tem_token: !!tok, tamanho: String(tok || '').length, user_id: tokenMgr.getUserId() });
       } catch (e) {
         json(res, 500, { ok: false, erro: e.message });
       }

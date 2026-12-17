@@ -180,20 +180,21 @@ async function tratar(req, res, urlObj, json) {
   // etapa, na ordem, com o que já está pronto marcado.
   if (p === '/tiktok/painel') {
     if (!admOk()) { json(res, 404, { error: 'not found' }); return true; }
-    const k = encodeURIComponent(q.get('k') || '');
+    /* 17/12: os botões saíam com a ADMIN_KEY escrita no link (a página inteira levava a chave). Agora o link sai sem ela,
+       marcado `data-chave`, e quem põe a chave é o navegador de quem abriu a tela (lib/http/chave-no-navegador) */
     const linhas = LOJAS.map(l => {
       const t = lerToken(l) || {};
       const conectada = !!t.access_token, temCipher = !!t.shop_cipher;
       const passo = !conectada ? 1 : (!temCipher ? 2 : 3);
-      const btn = (txt, href, cor) => '<a href="' + href + '" style="display:inline-block;padding:6px 12px;margin:2px;border-radius:8px;background:' + cor + ';color:#fff;text-decoration:none;font-size:13px">' + txt + '</a>';
+      const btn = (txt, href, cor) => '<a data-chave href="' + href + '" style="display:inline-block;padding:6px 12px;margin:2px;border-radius:8px;background:' + cor + ';color:#fff;text-decoration:none;font-size:13px">' + txt + '</a>';
       return '<tr><td style="padding:10px 8px;font-weight:700">' + l + '</td>' +
         '<td style="padding:10px 8px">' + (conectada ? (temCipher ? '✅ pronta' : '⚠️ falta o identificador da loja') : '— não conectada') +
         (t.shop_name ? '<div style="font-size:12px;opacity:.7">' + t.shop_name + '</div>' : '') + '</td>' +
         '<td style="padding:10px 8px">' +
-          (passo === 1 ? btn('1 · Autorizar no TikTok', '/tiktok/conectar?loja=' + l + '&ir=1&k=' + k, '#2563eb') : '') +
-          (passo === 2 ? btn('2 · Pegar identificador', '/tiktok/lojas?loja=' + l + '&k=' + k, '#7c3aed') : '') +
-          (passo === 3 ? btn('Coletar financeiro (180d)', '/tiktok/financeiro-coletar?loja=' + l + '&dias=180&k=' + k, '#16a34a') +
-                         btn('Reconectar', '/tiktok/conectar?loja=' + l + '&ir=1&forcar=1&k=' + k, '#64748b') : '') +
+          (passo === 1 ? btn('1 · Autorizar no TikTok', '/tiktok/conectar?loja=' + l + '&ir=1', '#2563eb') : '') +
+          (passo === 2 ? btn('2 · Pegar identificador', '/tiktok/lojas?loja=' + l, '#7c3aed') : '') +
+          (passo === 3 ? btn('Coletar financeiro (180d)', '/tiktok/financeiro-coletar?loja=' + l + '&dias=180', '#16a34a') +
+                         btn('Reconectar', '/tiktok/conectar?loja=' + l + '&ir=1&forcar=1', '#64748b') : '') +
         '</td></tr>';
     }).join('');
     const html = '<!doctype html><meta charset="utf-8"><title>TikTok — lojas</title>' +
@@ -207,7 +208,8 @@ async function tratar(req, res, urlObj, json) {
       linhas + '</table>' +
       '<p style="opacity:.7;font-size:12.5px;max-width:820px;margin-top:16px">Depois de autorizar, o TikTok volta para o endereço cadastrado no app. ' +
       'Se ele apontar para outro serviço, copie o <b>code</b> da barra e cole em <code>/tiktok/trocar-code?loja=…&amp;code=…&amp;k=…</code>. ' +
-      'Para eliminar esse passo de vez, mude o <b>Redirect URL</b> do app para <code>' + (REDIRECT || 'https://…/tiktok/callback') + '</code>.</p>';
+      'Para eliminar esse passo de vez, mude o <b>Redirect URL</b> do app para <code>' + (REDIRECT || 'https://…/tiktok/callback') + '</code>.</p>' +
+      require('../lib/http/chave-no-navegador').scriptDosLinks();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(html);
     return true;

@@ -200,15 +200,20 @@ for (const [emp, pasta, tag, arq] of EMP) {
       const _tela = { girassol: "const htmlContent = require('../lib/checkout/painel/empresas').painelDaEmpresa('girassol', { defaultAliq: DEFAULT_ALIQ_BK });",
         amb: "const htmlContent = require('../lib/checkout/painel/empresas').painelDaEmpresa('ambtotal');" }[emp];
       const _ok200 = "res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(htmlContent);";
+      /* 17/12 (a chave não volta na resposta): o /dashboard-antigo deixou de responder 302 com o `?…` no Location (a ADMIN_KEY
+         de quem abriu com ?k= voltava no cabeçalho) — agora é a página que segue pelo navegador. Troca de propósito, revisada. */
+      const _302 = "res.writeHead(302, { Location: '" + pref + "/dashboard' + (urlObj.search || '') }); res.end();";
+      const _segue = "res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(require('../lib/http/chave-no-navegador').paginaQueSegue('" + pref + "/dashboard'));";
       if (emp === 'good') r = _trocar(r, [
         [["const sD = validarSessao(req.headers['cookie']);", 'const kD = lerChaveAdmin(req, urlObj);',
           "if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || (sD && ehAdmin(sD)))) { res.writeHead(302, { Location: '" + pref + "/painel' }); res.end(); return true; }"], []],
         [["if (p.endsWith('/dashboard-antigo')) {"], ["if (p === '" + pref + "/dashboard-antigo') {"]],
+        [[_segue], [_302]],
         [['const htmlContent = htmlDashboard();', _ok200],
          ["const _htmlNovo = require('../lib/checkout/painel/empresas').painelDaEmpresa('good', { defaultAliq: DEFAULT_ALIQ_BK_GOOD });", _ok200.replace('res.end(htmlContent)', 'res.end(_htmlNovo)')]]]);
       else r = _trocar(r, [
         [["if (method === 'GET' && (p === '" + pref + "/dashboard' || p === '" + pref + "/dashboard-antigo')) {"], ["if (method === 'GET' && p === '" + pref + "/dashboard') {"]],
-        [["if (p.endsWith('/dashboard-antigo')) {", "res.writeHead(302, { Location: '" + pref + "/dashboard' + (urlObj.search || '') }); res.end();", 'return true;', '}'], []],
+        [["if (p.endsWith('/dashboard-antigo')) {", _segue, 'return true;', '}'], []],
         [['const htmlContent = htmlDashboard();'], [_tela]]]);
     }
     if (k === 'GET /reabrir/') {

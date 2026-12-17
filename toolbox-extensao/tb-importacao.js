@@ -104,8 +104,17 @@ async function falhaDownloadZip(rz, rotulo) {
   return new Error('não consegui baixar o ZIP de ' + rotulo + ' (HTTP ' + rz.status + (motivo ? ': ' + motivo : '') + ')');
 }
 
+/* 17/12/2026 (o dono: "NUNCA LIBERAR A SENHA ADMIN KEY em nenhum acesso, teste, sonda, etc"): os servidores pararam de devolver
+   a chave dentro do link do ZIP (url_zip_saida/url_zip_entrada). Quem baixa põe a chave que a Toolbox já tem guardada — e, com
+   um servidor ainda antigo (link já com k=), não põe duas vezes. */
+function comChave(url, chave) {
+  const u = String(url || '');
+  if (!u || /[?&]k=/.test(u) || !chave) return u;
+  return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(chave);
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, comChave };
 }

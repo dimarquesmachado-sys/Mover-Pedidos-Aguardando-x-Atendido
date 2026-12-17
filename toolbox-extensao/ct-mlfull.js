@@ -369,7 +369,7 @@
           for (;;) {
             msg('Baixando o lote de ' + lote.rotulo + ' (até ' + tam + ' notas)…');
             const url = /[?&]max=\d+/.test(lote.url) ? lote.url.replace(/([?&])max=\d+/, '$1max=' + tam) : lote.url + '&max=' + tam;
-            rz = await fetch(cfg.servidor + url);
+            rz = await fetch(cfg.servidor + comChave(url, cfg.chave));   // 17/12: o link vem sem a chave
             if (!rz.ok) throw await falhaDownloadZip(rz, lote.rotulo);   // 17/12: com o motivo do servidor
             if (!/zip/i.test(rz.headers.get('Content-Type') || '')) { blob = null; break; }   // o lote esvaziou entre o estado e o download
             chaves = String(rz.headers.get('X-Chaves') || '').split(',').map(s => s.trim()).filter(s => /^\d{44}$/.test(s));

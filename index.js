@@ -9,6 +9,14 @@
 try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) { console.warn('dns ipv4first indisponível:', e.message); }
 try { require('net').setDefaultAutoSelectFamily(false); } catch (e) { console.warn('autoSelectFamily indisponível:', e.message); }
 
+/* 17/12 — NENHUM SEGREDO SAI: a rede da saída (lib/http/saida-sem-segredo) entra ANTES de qualquer módulo carregar, pra
+   valer também pro que cada um escreve no log ao subir. O dono: "Jamais pode entregar a admin key ou outras senhas." */
+const saidaSemSegredo = require('./lib/http/saida-sem-segredo');
+saidaSemSegredo.instalar({ pastasDeToken: [
+  { pasta: process.env.SEGREDOS_PASTA || '/data', fundo: 1 },
+  { pasta: process.env.MAGALU_DATA_DIR || '/data/magalu', fundo: 0, nome: /^(bling-cookie-)?[a-z]+\.json$/ },
+] });
+
 const http = require('http');
 const cron = require('node-cron');
 const { json, readBody } = require('./lib/http');
@@ -142,6 +150,7 @@ const handlers = empresas.map(e => ({
 }));
 
 const server = http.createServer(async (req, res) => {
+  saidaSemSegredo.protegerResposta(res, req);   /* 17/12: corpo e cabeçalho de TODA resposta passam pela rede dos segredos */
   const { method, url } = req;
   const urlObj = new URL(url, 'http://localhost');
   const path = urlObj.pathname;

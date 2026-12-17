@@ -4,7 +4,7 @@
    Exercita a função DE PRODUÇÃO (a mesma que os blocos Magalu e Shopee usam).
    Rodar: node scripts/teste-ct-nf-contagem.js */
 const assert = require('assert');
-const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip } = require('../toolbox-extensao/tb-importacao.js');
+const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, comChave } = require('../toolbox-extensao/tb-importacao.js');
 
 const DUP = '<li>XML não importado. A nota fiscal com a chave 3526...86 já está registrada no sistema.</li>';
 const REAL = '<li>XML não importado. Motivo: certificado do emitente inválido.</li>';
@@ -75,6 +75,24 @@ assert.ok(!/(^|[^A-Za-z_.])msg\(/.test(rodarShopee.replace('msg(v.texto, v.cor)'
 const manif = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8'));
 const grupo = manif.content_scripts.find((c) => c.js.includes('ct-nf.js'));
 assert.ok(grupo && grupo.js.indexOf('tb-importacao.js') >= 0 && grupo.js.indexOf('tb-importacao.js') < grupo.js.indexOf('ct-nf.js'), 'tb-importacao.js carrega antes do ct-nf.js');
+
+/* 17/12/2026 — A CHAVE NÃO VOLTA DO SERVIDOR: o link do ZIP chega SEM chave (o estado devolvia `&k=<a chave>` e ela saiu num
+   JSON colado em conversa) e a Toolbox põe a que ela tem guardada. Não repete (servidor antigo ainda manda com chave), não
+   inventa chave vazia, e codifica o que precisar. */
+assert.strictEqual(comChave('/magalu/nf-full/arquivo?nome=x.zip&tipo=saida&novas=amb', 'Ab+c/1 2'), '/magalu/nf-full/arquivo?nome=x.zip&tipo=saida&novas=amb&k=Ab%2Bc%2F1%202');
+assert.strictEqual(comChave('/amb/fbs/zip/lote.zip', 'chave'), '/amb/fbs/zip/lote.zip?k=chave', 'sem `?` no link: a chave abre a consulta');
+assert.strictEqual(comChave('/ml-full/zip?empresa=amb&tipo=saida&max=40&k=velha', 'nova'), '/ml-full/zip?empresa=amb&tipo=saida&max=40&k=velha', 'link que já veio com chave (servidor antigo) fica como veio');
+assert.strictEqual(comChave('/amb/fbs/zip/lote.zip?k=velha', 'nova'), '/amb/fbs/zip/lote.zip?k=velha');
+assert.strictEqual(comChave('/ml-full/zip?empresa=amb', ''), '/ml-full/zip?empresa=amb', 'sem chave guardada: o link vai como veio (o servidor recusa e a tela diz)');
+assert.strictEqual(comChave('', 'chave'), '', 'sem link, nada');
+assert.strictEqual(comChave('/x?pack=1', 'c'), '/x?pack=1&k=c', '`pack=` não é a chave');
+{ const tb = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8'), mlf = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
+  assert.ok(/fetch\(cfg\.servidor \+ comChave\(url, cfg\.chave\)\)/.test(tb) && /fetch\(cfg\.sp_servidor \+ comChave\(url, cfg\.sp_chave\)\)/.test(tb) && /fetch\(cfg\.servidor \+ comChave\(url, cfg\.chave\)\)/.test(mlf),
+    'os três downloads de ZIP (Magalu, Shopee, ML Full) põem a chave guardada na Toolbox');
+  const manifesto = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8'));
+  const gML = manifesto.content_scripts.find((c) => c.js.includes('ct-mlfull.js'));
+  assert.ok(gML && gML.js.indexOf('tb-importacao.js') >= 0 && gML.js.indexOf('tb-importacao.js') < gML.js.indexOf('ct-mlfull.js'), 'tb-importacao.js (o comChave) carrega antes do ct-mlfull.js'); }
+console.log('OK: o link do ZIP chega sem chave e a Toolbox põe a dela (sem repetir, sem inventar)');
 
 /* 17/12/2026 (o dono, print da AMB: "não consegui baixar o ZIP de saída (HTTP 404)"): a falha do download leva o motivo do servidor */
 (async () => {
