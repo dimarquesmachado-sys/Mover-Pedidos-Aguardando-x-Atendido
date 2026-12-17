@@ -279,7 +279,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   é o MESMO PERÍODO DO ANO PASSADO. O dono: "Se vc quiser saber pra tratar janeiro, pega do dashboard da girassol e da good o q
   vendeu de itens" — o histórico de vendas de cada empresa (o Supabase do dashboard, `vendas_historico`, que começa em jan/2026: o
   "ano passado" existe a partir de janeiro de 2027). O histórico vem do pedido do Bling: o Full vai junto (não dá pra separar) e o
-  kit vem como kit (desmonta pela peça do 6d1).
+  kit vem como kit (desmonta pela peça do 6d1). E só conta o produto que **ainda tem estoque** (o dono: "É só tem q ver se tem
+  estoque ainda"): o que vendeu no ano passado mas não tem nada contado no galpão não ganha casa por temporada.
 - **Feito (6d3, 16/12) — os que saem juntos** (`lib/galpao-giro`, na mesma etapa). Dos mesmos pedidos conferidos: cada par de produtos
   do mesmo pedido conta uma vez por pedido, depois de desmontar os kits (os produtos de um kit são separados juntos, então o kit é o
   par mais forte que existe). A afinidade = os pedidos com os dois ÷ os pedidos com um OU o outro. Só conta o par com 10 pedidos
