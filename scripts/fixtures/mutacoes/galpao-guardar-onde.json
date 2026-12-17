@@ -121,14 +121,14 @@
   {
    "nome": "l10 o A sem casa no alto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);",
-   "para": "const soBaixo = parte === 'solta';"
+   "de": "function soEmbaixo(parte, classe, temCasa) { return parte === 'solta' || (COM_CASA.indexOf(classeDe(classe)) >= 0 && !temCasa); }",
+   "para": "function soEmbaixo(parte, classe, temCasa) { return parte === 'solta'; }"
   },
   {
    "nome": "l11 a solta no alto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);",
-   "para": "const soBaixo = (COM_CASA.indexOf(classeDe(x.classe)) >= 0 && !x.tem_casa);"
+   "de": "function soEmbaixo(parte, classe, temCasa) { return parte === 'solta' || (COM_CASA.indexOf(classeDe(classe)) >= 0 && !temCasa); }",
+   "para": "function soEmbaixo(parte, classe, temCasa) { return (COM_CASA.indexOf(classeDe(classe)) >= 0 && !temCasa); }"
   },
   {
    "nome": "l12 a reserva sem o chão quando o alto não tem",

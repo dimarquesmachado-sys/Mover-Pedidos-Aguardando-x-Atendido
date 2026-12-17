@@ -85,8 +85,8 @@
   {
    "nome": "m17 a solta na posição da caixa fechada (o Codex, #1380)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        evitar: reserva ? reserva.sugestoes.map((x) => x.codigo) : [] })) : null;",
-   "para": "        evitar: [] })) : null;"
+   "de": "const evitarSolta = evitar.concat(daReserva);",
+   "para": "const evitarSolta = evitar;"
   },
   {
    "nome": "m19 a bandeja dividida com a conta da vazia",
