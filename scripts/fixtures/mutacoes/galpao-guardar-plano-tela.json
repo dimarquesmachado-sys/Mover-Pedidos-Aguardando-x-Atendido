@@ -1,0 +1,105 @@
+{
+ "origem": "17/12/2026 — passo 6g3b do norte do estoque: o 📋 Plano da nota na tela do 📥 Guardar (o botão, o plano produto por produto com o evitar, o que fica sem lugar, o total)",
+ "testes": [
+  "scripts/teste-galpao-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 o botão do plano some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const pl = temPlano(n) ? '<button type=\"button\" data-acao=\"plano\"",
+   "para": "const pl = false ? '<button type=\"button\" data-acao=\"plano\""
+  },
+  {
+   "nome": "q3 o plano não manda o evitar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(usadas.length ? '&evitar=' + encodeURIComponent(usadas.join(',')) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "q4 as posições de um produto não passam pro seguinte",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    for (const c of usadasDe(r)) if (usadas.indexOf(c) < 0) usadas.push(c);\n",
+   "para": ""
+  },
+  {
+   "nome": "q5 a casa não conta como usada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (d.casa && inteiroPos(d.casa.pecas) && typeof d.casa.codigo === 'string') u.push(d.casa.codigo);\n",
+   "para": ""
+  },
+  {
+   "nome": "q6 fechado no meio, continua pedindo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (planos[id] !== p) return;   /* (fechado no meio: o resto não é pedido) */",
+   "para": ""
+  },
+  {
+   "nome": "q7 o botão não fecha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (planos[id]) { delete planos[id]; mostrar(ultima); return; }",
+   "para": "  if (false) { delete planos[id]; mostrar(ultima); return; }"
+  },
+  {
+   "nome": "q8 o erro não para o plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    catch (e) { if (planos[id] === p) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }",
+   "para": "    catch (e) { continue; }"
+  },
+  {
+   "nome": "q9 o que fica sem lugar certo é calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (inteiroPos(e.falta)) h += '<div class=\"pl-av\">⚠️ '",
+   "para": "  if (false) h += '<div class=\"pl-av\">⚠️ '"
+  },
+  {
+   "nome": "q10 a quantidade em kg pede plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, pula: 'a quantidade não é em peças' }); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "q11 o plano velho fica na nota que saiu da lista",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!p || n.fora || n.completa) return '';",
+   "para": "  if (!p) return '';"
+  },
+  {
+   "nome": "q12 o total não soma as caixas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "reservas++; if (inteiroPos(x.caixas)) caixas += x.caixas; }",
+   "para": "reservas++; }"
+  },
+  {
+   "nome": "q13 o aviso geral repetido",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);",
+   "para": "l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x) av.push(x);"
+  },
+  {
+   "nome": "q14 os avisos do produto somem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
+   "para": " + '</div>';"
+  },
+  {
+   "nome": "q15 as caixas viram peças",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(emCaixas && inteiroPos(x.caixas) ? plural(x.caixas, 'cx', 'cx') : num(x.pecas))",
+   "para": "num(x.pecas)"
+  },
+  {
+   "nome": "q16 a medida que não leu fica calada no plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "[].concat(l.r.avisos || [], l.r.medidas_erro ? [",
+   "para": "[].concat(l.r.avisos || [], false ? ["
+  },
+  {
+   "nome": "q17 o total aparece com o plano parado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!p.carregando && !p.parado) {",
+   "para": "  if (!p.carregando) {"
+  }
+ ],
+ "_nota": "o `!n.fora && !n.completa` do temPlano não tem mutação: o acoesNota já sai antes nessas notas (o botão não existe pra clicar) — equivalente"
+}

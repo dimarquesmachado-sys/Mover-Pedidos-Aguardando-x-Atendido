@@ -481,7 +481,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.ok(new RegExp('<div class="gu"><div class="prog">📥 Guardado <b>500</b> de 3\\.072 · faltam <b>2\\.572</b></div><button type="button" class="principal" data-acao="guardar" data-id="12" data-i="0">📥 Guardar</button><ul class="guardas"><li>500 em <b>A-01-01-01</b> · lucas · 07/12, \\d\\d:03</li></ul></div></div>').test(h), 'o produto: o guardado, onde, o 📥 Guardar');
   assert.ok(h.includes('<div class="gu"><div class="prog ok">✅ Tudo guardado</div><ul class="guardas">') && !h.includes('data-i="1"'), 'o produto todo guardado: sem o botão');
   assert.ok(h.includes('<div class="gu"><div class="prog">Sem o SKU no Bling — não dá pra guardar por aqui</div></div>') && !h.includes('data-i="2"'), 'o sem SKU');
-  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
+  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); p.clicar({ acao: 'ver', id: '14' });
   h = p.el('notas').innerHTML;
   assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · 02/12</div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
@@ -1132,6 +1132,98 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       await bipar('B-01-01-01');
       assert.deepStrictEqual([m.el('guPergunta').hidden, m.el('guCampoQtd').hidden], [true, false], 'a sugestão que não veio: sem pergunta');
       m.clicar({ acao: 'gu-fechar' }); }
+    /* ═══ 8. (17/12, passo 6g3b) 📋 O PLANO DA NOTA: o botão só na nota com o que guardar; o plano pedido produto por produto, com o que
+       falta de cada um, e a posição de um não vai pro seguinte (`evitar`); a casa, as caixas em cada posição, as soltas e o que fica sem
+       lugar certo; o total; o botão fecha; fechado no meio, o resto não é pedido; o que falha para o plano ali, dito. A resposta de mentira
+       é a da rota, montada pela CONTA DE PRODUÇÃO (dividir, lugares, encher) ═══ */
+    { let fora8 = null;
+      const LISTA8 = () => { const l = LISTA(); Object.assign(l.notas[0].itens[1], { guardado: 0, guardas: [] }); if (fora8) l.notas[0].fora = fora8; return l; };
+      let livreDe = () => 1200, quebra = null, segura = null, medErr = null;
+      const respPlano = (u) => {
+        const q = new URL('http://x' + u).searchParams, sku = q.get('sku'), qtd = Number(q.get('qtd')), evitar = (q.get('evitar') || '').split(',').filter(Boolean);
+        assert.strictEqual(q.get('encher'), '1', 'o plano pede o encher');
+        if (quebra && quebra(sku)) return { _st: 502, ok: false, erro: 'sem a resposta da GOOD Import' };
+        const comCasa = sku === 'LUM-P', pc = 100;
+        const divisao = W.dividir({ chegam: qtd, por_caixa: pc, classe: 'A', casa: comCasa ? { codigo: 'A-01-01-01', tem: 506, alvo: 800, minimo: 300, capacidade: 1000 } : null });
+        const base = { por_caixa: pc, classe: 'A', tem_casa: comCasa, casa: comCasa ? { codigo: 'A-01-01-01', rua: 'A', andar: 1 } : null, posicoes: POS, ocupacao: {}, casasDeOutros: comCasa ? [] : ['A-01-01-01'],
+          eu: { empresa: 'gira', sku }, livre: (c) => (c === 'C-01-05-01' ? null : livreDe(c)) };
+        const L = (o) => W.lugares(Object.assign({}, base, o));
+        const reserva = divisao.reserva.caixas > 0 ? L({ parte: 'reserva', pecas: divisao.reserva.pecas, evitar }) : null;
+        if (reserva) reserva.encher = W.encher(L({ parte: 'reserva', pecas: divisao.reserva.pecas, evitar, quantas: W.QUANTAS_PLANO }).sugestoes, divisao.reserva.pecas, pc);
+        const evS = evitar.concat(reserva ? reserva.sugestoes.map((x) => x.codigo).concat(reserva.encher.posicoes.map((x) => x.codigo)) : []);
+        const solta = divisao.solta.pecas > 0 ? L({ parte: 'solta', pecas: divisao.solta.pecas, evitar: evS }) : null;
+        if (solta) solta.encher = W.encher(L({ parte: 'solta', pecas: divisao.solta.pecas, evitar: evS, quantas: W.QUANTAS_PLANO }).sugestoes, divisao.solta.pecas, null);
+        return Object.assign({ ok: true, sku, qtd, divisao, reserva, solta, avisos: ['o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão'], alto: [], embaixo: 'parte' }, medErr ? { medidas_erro: medErr } : {});
+      };
+      const pl = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => (segura ? segura(u) : respPlano(u)), '/guardar-fora': () => { fora8 = { quem: 'chefe', em: EM }; return { ok: true, fora: fora8 }; } });
+      await folga();
+      const planos8 = () => pl.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
+      pl.clicar({ acao: 'ver', id: '12' });
+      let h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
+      pl.clicar({ acao: 'secao', s: 'g' }); pl.clicar({ acao: 'ver', id: '13' }); pl.clicar({ acao: 'secao', s: 'f' }); pl.clicar({ acao: 'ver', id: '14' });
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual((h.match(/data-acao="plano"/g) || []).length, 1, 'a guardada e a que não vem: sem o botão');
+      /* o plano: a LUM-P (2.572 que faltam) e a CUP (84); a posição de uma não vai pra outra */
+      pl.clicar({ acao: 'plano', id: '12' });
+      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>'), 'o plano abre');
+      await folga();
+      assert.deepStrictEqual(planos8(), ['/localizacao-guardar-onde?sku=LUM-P&qtd=2572&encher=1', '/localizacao-guardar-onde?sku=CUP&qtd=84&encher=1&evitar=' + encodeURIComponent('A-01-01-01,A-01-02-01,A-02-02-01')],
+        'produto por produto, com o que falta; a CUP evita a casa, as posições da LUM-P');
+      h = pl.el('notas').innerHTML;
+      const bloco = h.slice(h.indexOf('<div class="plano">'), h.indexOf('</div></div>', h.indexOf('<div class="pl-tot">')) + 12);
+      assert.strictEqual(bloco, '<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>' +
+        '<div class="pl-it"><div><b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.572</span></div><div>🏠 <b>372</b> → <b class="nw">A-01-01-01</b> · abra 3 caixas</div>' +
+        '<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 12 cx · <b class="nw">A-02-02-01</b> 10 cx</div></div>' +
+        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ o produto é A e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)</div></div>' +
+        '<div class="pl-tot">Total: 🏠 1 casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>', bloco);
+      assert.ok(h.includes('data-acao="plano" data-id="12" aria-expanded="true"'), 'o botão aberto');
+      /* o botão fecha; abrir de novo monta outro (pede de novo) */
+      pl.clicar({ acao: 'plano', id: '12' });
+      assert.ok(!pl.el('notas').innerHTML.includes('<div class="plano">'), 'fechou');
+      /* o que fica sem lugar certo, dito: as caixas da LUM-P só no alto (3 em cada; a da escada sem medida não entra) e as soltas da CUP
+         embaixo (30 em cada) */
+      livreDe = (c) => (['B-01-01-01', 'C-01-02-01'].includes(c) ? 30 : 300);
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual(planos8().length, 4, 'abrir de novo pede de novo');
+      assert.ok(h.includes('<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 3 cx · <b class="nw">A-02-02-01</b> 3 cx<div class="pl-av">⚠️ 1.600 peças sem lugar certo (sem medida, ou sem posição livre) — confira</div></div>'), h);
+      assert.ok(h.includes('<div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 30 · <b class="nw">C-01-02-01</b> 30<div class="pl-av">⚠️ 24 peças sem lugar certo (sem medida, ou sem posição livre) — confira</div></div>'), h);
+      assert.ok(h.includes('<div class="pl-tot">Total: 🏠 1 casa · 📦 6 caixas em 2 posições · 🧩 2 posições de soltas</div>'), 'o total soma o plano');
+      assert.strictEqual((h.match(/o giro da GOOD não leu/g) || []).length, 1, 'o aviso geral uma vez só, no fim (os dois produtos o trazem)');
+      pl.clicar({ acao: 'plano', id: '12' }); livreDe = () => 1200;
+      /* fechado no meio: o resto não é pedido; a resposta que chega depois não entra */
+      { let solta1 = null; segura = (u) => new Promise((ok2) => { solta1 = () => ok2(respPlano(u)); });
+        const antes = planos8().length;
+        pl.clicar({ acao: 'plano', id: '12' }); await folga();
+        pl.clicar({ acao: 'plano', id: '12' });
+        segura = null; solta1(); await folga();
+        assert.deepStrictEqual([planos8().length, pl.el('notas').innerHTML.includes('<div class="plano">')], [antes + 1, false], 'fechado no meio: nada mais'); }
+      /* o que falha para o plano ali (o seguinte dependeria do que não veio), dito; sem total */
+      quebra = (sku) => sku === 'CUP';
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: sem a resposta da GOOD Import</div></div>') && h.includes('· SKU LUM-P') && !h.includes('· SKU CUP') && !h.includes('pl-tot'), 'parou na CUP');
+      pl.clicar({ acao: 'plano', id: '12' }); quebra = null;
+      /* as medidas que não leram: ditas uma vez, no fim */
+      medErr = 'as medidas das posições não leram';
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.strictEqual((h.match(/<div class="pl-av">⚠️ as medidas das posições não leram: o que cabe em cada posição não se sabe — confira<\/div>/g) || []).length, 1, h);
+      pl.clicar({ acao: 'plano', id: '12' }); medErr = null;
+      /* a quantidade que não é em peças: sem plano, dita, sem pedido */
+      { const LISTA9 = () => { const l = LISTA8(); Object.assign(l.notas[0].itens[1], { quantidade: 8.5 }); return l; };
+        const p9 = montar({ '/guardar-notas': LISTA9, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
+        await folga();
+        p9.clicar({ acao: 'ver', id: '12' }); p9.clicar({ acao: 'plano', id: '12' }); await folga();
+        assert.deepStrictEqual([p9.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => new URL('http://x' + x.c).searchParams.get('sku')),
+          p9.el('notas').innerHTML.includes('<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span></div><div>sem plano: a quantidade não é em peças</div></div>')], [['LUM-P'], true]); }
+      /* a nota que saiu da lista do guardar (não vem — ou toda guardada) não mostra o plano velho */
+      pl.clicar({ acao: 'plano', id: '12' }); await folga();
+      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano">'));
+      pl.clicar({ acao: 'fora', id: '12' }); pl.clicar({ acao: 'fora-sim', id: '12' }); await folga();
+      h = pl.el('notas').innerHTML;
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="12">↩ Voltar pra lista</button></div>') && !h.includes('<div class="plano">'), 'a que não vem: sem o plano'); }
   }
   /* tudo guardado ou fora: "nada a guardar"; as seções continuam */
   p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS().slice(1), atualizado_em: EM, atualizando: false, leitura: null }) });
