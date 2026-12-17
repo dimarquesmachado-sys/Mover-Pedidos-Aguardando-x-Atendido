@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ⬜ (6g3) o plano da nota |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · 🔄 ✅ (6g3a) a conta e a rota do plano da nota · ⬜ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -505,6 +505,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   rota (`embaixo`, pela regra da zona da conta), a tela não adivinha pela classe. O motivo vai com o guardado (e na tentativa sem resposta, que volta igual); a
   rota confere (o que não é da tela: 400, depois da repetição) e a linha da entrada no 🕘 Histórico diz "fora da sugestão (A-01-01-01,
   A-01-02-01): estava ocupada". Sem a sugestão na tela (ainda chegando, ou que não veio), nada é perguntado: não há com o que comparar.
+- **Feito (6g3a, 17/12) — a conta e a rota do plano da nota.** `lib/galpao-guardar-onde` › `encher`: o plano de uma parte — as posições na
+  ordem da sugestão até cobrir as peças (na reserva, em caixas inteiras; a posição sem medida não entra — não se sabe quanto cabe — e o que
+  sobra sem lugar certo é `falta`, dito). A rota `/localizacao-guardar-onde` ganha `encher=1` (cada parte com o plano dela) e `evitar` (as
+  posições que o plano já deu a outro produto da mesma nota: a tela pede produto por produto e a posição de um não vai pro outro). As soltas
+  ficam longe da caixa fechada também no plano (a sugerida e as do plano). Acerto achado no caminho: a caixa do A/B sem casa vai embaixo, e o
+  porquê dizia "🟢 no alto (reserva)" — agora "embaixo, onde a separação pega".
+- **Falta (6g3b) — o 📋 Plano da nota na tela.** Um botão pequeno na nota aberta (o quadro só abre quando a pessoa pede — o padrão das
+  telas): o plano produto por produto (🏠 quanto pra casa e quantas caixas abrir, 📦 as caixas em cada posição, 🧩 as soltas, o que falta sem
+  lugar certo) e o total da nota. Leitura, como a sugestão: não reserva nada.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

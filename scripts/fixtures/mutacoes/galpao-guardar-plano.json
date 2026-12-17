@@ -1,0 +1,146 @@
+{
+ "origem": "17/12/2026 — passo 6g3a do norte do estoque: o plano da nota — a conta (encher: as posições até cobrir) e a rota (encher=1, evitar)",
+ "_nota": "o `if (resto <= 0) break;` do encher não tem mutação: sem ele, a próxima posição leva 0 e o `if (!vai) continue;` a pula — equivalente",
+ "testes": [
+  "scripts/teste-galpao-guardar-onde.js",
+  "scripts/teste-galpao-guardar-sugestao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a posição sem medida entra no plano",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const lv = s && typeof s.codigo === 'string' && s.codigo ? inteiroNaoNeg(s.cabe_mais) : null;",
+   "para": "const lv = s && typeof s.codigo === 'string' && s.codigo ? (inteiroNaoNeg(s.cabe_mais) || resto) : null;",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js"
+   ]
+  },
+  {
+   "nome": "p2 a caixa fechada se divide",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const vai = pc ? Math.floor(Math.min(lv, resto) / pc) * pc : Math.min(lv, resto);",
+   "para": "const vai = Math.min(lv, resto);",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js"
+   ]
+  },
+  {
+   "nome": "p3 o resto não desconta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    resto -= vai;\n  }\n  return { posicoes, falta: resto };",
+   "para": "  }\n  return { posicoes, falta: resto };",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js"
+   ]
+  },
+  {
+   "nome": "p4 sem as caixas no plano",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "pecas: vai }, pc ? { caixas: vai / pc } : {}));",
+   "para": "pecas: vai }, {}));",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js"
+   ]
+  },
+  {
+   "nome": "p5 o que não é posição entra",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const lv = s && typeof s.codigo === 'string' && s.codigo ?",
+   "para": "const lv = s ?",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js"
+   ]
+  },
+  {
+   "nome": "r1 a reserva não evita as posições de outro produto da nota",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "livre: livre('reserva'), evitar })) : null;",
+   "para": "livre: livre('reserva') })) : null;",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r2 o plano da reserva não evita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", evitar, quantas: GW.QUANTAS_PLANO })).sugestoes, divisao.reserva.pecas, pc);",
+   "para": ", quantas: GW.QUANTAS_PLANO })).sugestoes, divisao.reserva.pecas, pc);",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r3 o evitar estranho passa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (evitar.length > 300 || evitar.some((c) => !/^[A-Z0-9]{1,4}(-[A-Z0-9]{1,4}){1,5}$/.test(c)))",
+   "para": "if (evitar.length > 300)",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r4 o evitar sem limite",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (evitar.length > 300 || evitar.some(",
+   "para": "if (evitar.some(",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r5 o plano vem sem ser pedido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (reserva && encher) reserva.encher =",
+   "para": "if (reserva) reserva.encher =",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r6 com o plano, as soltas vão pra sugerida da caixa fechada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const daReserva = !reserva ? [] : reserva.sugestoes.map((x) => x.codigo).concat(",
+   "para": "const daReserva = !reserva ? [] : [].concat(",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r7 as soltas sem plano",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (solta && encher) solta.encher =",
+   "para": "if (false) solta.encher =",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r8 as soltas não evitam nada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "livre: livre('solta'), evitar: evitarSolta })) : null;",
+   "para": "livre: livre('solta'), evitar: [] })) : null;",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "r9 o plano das soltas vai pra reserva",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "evitar: evitarSolta, quantas: GW.QUANTAS_PLANO })).sugestoes, divisao.solta.pecas, null);",
+   "para": "evitar: evitar, quantas: GW.QUANTAS_PLANO })).sugestoes, divisao.solta.pecas, null);",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  },
+  {
+   "nome": "p6 a caixa do A/B sem casa diz que vai pro alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "parte === 'reserva' && !noChao && !soBaixo ? 'no alto (reserva)'",
+   "para": "parte === 'reserva' && !noChao ? 'no alto (reserva)'",
+   "testes": [
+    "scripts/teste-galpao-guardar-onde.js",
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  }
+ ]
+}
