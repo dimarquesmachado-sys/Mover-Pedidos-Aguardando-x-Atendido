@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ⬜ (6g2) a sugestão no 📥 Guardar · ⬜ (6g3) o plano da nota |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -469,6 +469,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   a posição; quem grava é o bipe, como hoje); a conta lê o estoque UMA vez (sem N leituras por posição). Teste com a função de
   produção, cenário a cenário: a divisão casa/reserva, as travas (com o caso do A aéreo pela metade) e as cinco notas.
 
+- **Feito (6g1, 17/12) — a conta** (`lib/galpao-guardar-onde`, pura; quem lê os arquivos e mostra é o 6g2). `dividir`: as soltas vão
+  pra casa até a capacidade (o resto, pra posição de solta 🟢/🟡); as caixas abrem INTEIRAS na casa até a meta, só a que cabe inteira na
+  capacidade (o caso do Codex: 80 + 100 com capacidade 300 abre; com 150 vai fechada pra reserva); a META é o alvo ou, sem ele, o mínimo
+  + 1 caixa (o piso do alvo); sem os dois, nenhuma abre (dito); sem a medida da casa, a caixa só abre se não passa da meta (dito); o C,
+  e o A/B que ainda não tem casa, não têm parte da casa. `lugares`: as travas (defeito, a casa de outro, um produto por palete, até 2
+  por bandeja — D6, a caixa com código pra peça solta, o que se SABE que não cabe, a caixa de 25 kg acima do nível 01 — D3, a zona: a
+  solta e tudo do A/B sem casa só 🟢/🟡; a reserva no alto, e no chão — dito — quando o alto não tem lugar) e as notas, nesta ordem: o
+  mesmo produto, perto da casa, a medida conhecida, o menor que cabe, o peso desce (D19) e o caminho. Cada sugestão com o porquê em
+  uma linha ("🔴 perto da casa (A-01-01-01) · cabe mais 100"). A casa de caixas fechadas (D11) fica pra quando o dono apontar uma.
+
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
@@ -631,6 +641,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D16 | **Até que altura de longarina a empilhadeira guarda palete**, e quanto ela levanta lá no alto. A máquina (o dono, 16/12): Paletrans PTL 1654 Fast, 1.600 kg, elevação máxima 5,40 m | longarina com o topo até 530 cm (5,40 m − 10 cm pra passar o palete por cima dela); acima, o nível não recebe palete. Quanto ela levanta no alto: até ver a tabela de carga (a placa da máquina), vale o D3 |
 | D17 | A casa sugerida pode ir pra uma posição que tem **outro produto** contado? | não: só posição vazia ou que já tem o produto; tirar o que está lá é a troca de lugar (8b2), com o dia e o limite dela (D8) |
 | D18 | A casa sugerida pode usar uma posição **sem nada contado** enquanto o inventário anda? | não (o dono, 16/12: "Esperar o fim do inventário"): só a posição onde o produto já está, até o admin ligar 📋 Inventário terminado nas ⚙️ Configurações — nas duas empresas do galpão (a posição que uma não contou pode ter o da outra) |
+| D19 | **O peso desce**: a partir de quantos kg a caixa, entre duas posições boas, vai na mais baixa (a nota 5 do 6g) | caixa de 15 kg ou mais (o padrão, até o dono decidir) |
 
 ---
 

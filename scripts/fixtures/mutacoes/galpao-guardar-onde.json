@@ -1,0 +1,230 @@
+{
+ "origem": "17/12/2026 — passo 6g1 do norte do estoque: onde guardar o que chega (a divisão, as travas e as notas)",
+ "testes": [
+  "scripts/teste-galpao-guardar-onde.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 as soltas não vão pra casa",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const naCasa = cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem));",
+   "para": "const naCasa = 0;"
+  },
+  {
+   "nome": "d2 as soltas passam da capacidade",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const naCasa = cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem));",
+   "para": "const naCasa = soltas;"
+  },
+  {
+   "nome": "d3 a caixa que não cabe inteira abre",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (cap !== null ? tem + pc > cap : tem + pc > meta) break;",
+   "para": "if (cap !== null ? tem > cap : tem + pc > meta) break;"
+  },
+  {
+   "nome": "d4 abre além da meta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      while (caixas > 0 && tem < meta) {",
+   "para": "      while (caixas > 0) {"
+  },
+  {
+   "nome": "d5 a meta sem o piso do mínimo",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "minimo !== null ? minimo + (pc || 1) : null;",
+   "para": "minimo !== null ? minimo : null;"
+  },
+  {
+   "nome": "d6 sem a medida, abre sem limite",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (cap !== null ? tem + pc > cap : tem + pc > meta) break;",
+   "para": "if (cap !== null && tem + pc > cap) break;"
+  },
+  {
+   "nome": "d7 o C com casa",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (!c || COM_CASA.indexOf(x.classe) < 0) {",
+   "para": "if (!c) {"
+  },
+  {
+   "nome": "d8 o A sem casa calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (COM_CASA.indexOf(x.classe) >= 0) avisos.push('o produto é '",
+   "para": "    if (false) avisos.push('o produto é '"
+  },
+  {
+   "nome": "d9 sem meta calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (meta === null) avisos.push(",
+   "para": "    if (meta === null && false) avisos.push("
+  },
+  {
+   "nome": "d10 as soltas depois das caixas (a caixa ocupa o lugar)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  tem += naCasa;\n",
+   "para": "  tem += 0;\n"
+  },
+  {
+   "nome": "d11 sem a medida das soltas calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (cap === null && soltas > 0) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "l1 a área de defeito sugerida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (!q || q.defeito || zonas.indexOf(q.zona) < 0) continue;",
+   "para": "      if (!q || zonas.indexOf(q.zona) < 0) continue;"
+  },
+  {
+   "nome": "l2 a casa de outro sugerida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (outrasCasas.has(codigo)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "l3 o palete com outro produto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
+   "para": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 1) continue;"
+  },
+  {
+   "nome": "l4 a bandeja com 2 outros",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
+   "para": "if (q.tipo === 'estante' ? outros.length >= 3 : outros.length > 0) continue;"
+  },
+  {
+   "nome": "l5 a bandeja com 1 outro barrada",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
+   "para": "if (outros.length > 0) continue;"
+  },
+  {
+   "nome": "l6 a solta com a caixa com código",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (parte === 'solta' && dele.some((it) => it.lpn)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "l7 a caixa pesada no alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (kg !== null && kg >= PESO_NAO_SOBE_KG && parte === 'reserva' && q.nivel > 1) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "l8 o que não cabe sugerido",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (lv !== null && lv < minimo) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "l9 a reserva só precisa de uma peça",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const minimo = parte === 'reserva' && pc ? pc : 1;",
+   "para": "const minimo = 1;"
+  },
+  {
+   "nome": "l10 o A sem casa no alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);",
+   "para": "const soBaixo = parte === 'solta';"
+  },
+  {
+   "nome": "l11 a solta no alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const soBaixo = parte === 'solta' || (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);",
+   "para": "const soBaixo = (COM_CASA.indexOf(x.classe) >= 0 && !x.tem_casa);"
+  },
+  {
+   "nome": "l12 a reserva sem o chão quando o alto não tem",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (!cand.length && parte === 'reserva' && !soBaixo) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "l13 o chão calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (noChao) avisos.push(",
+   "para": "    if (false) avisos.push("
+  },
+  {
+   "nome": "l14 o mesmo produto não completa primeiro",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    (b.tem > 0) - (a.tem > 0)                                                                   /* 1. o mesmo produto */\n    ||",
+   "para": "    0 ||"
+  },
+  {
+   "nome": "l15 longe da casa primeiro",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(parte === 'reserva' ? perto(a) - perto(b) || 0 : 0)",
+   "para": "(parte === 'reserva' ? perto(b) - perto(a) || 0 : 0)"
+  },
+  {
+   "nome": "l16 a sem medida antes",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    || (a.lv === null) - (b.lv === null)",
+   "para": "    || (b.lv === null) - (a.lv === null)"
+  },
+  {
+   "nome": "l17 a que cobre depois",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    || (cobre(b) - cobre(a)) ||",
+   "para": "    || (cobre(a) - cobre(b)) ||"
+  },
+  {
+   "nome": "l18 o maior lugar primeiro",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(cobre(a) ? a.lv - b.lv : b.lv - a.lv)",
+   "para": "(cobre(a) ? b.lv - a.lv : b.lv - a.lv)"
+  },
+  {
+   "nome": "l19 o peso não desce",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(kg !== null && kg >= PESO_DESCE_KG ? (numero(a.nivel) || 0) - (numero(b.nivel) || 0) : 0)",
+   "para": "0"
+  },
+  {
+   "nome": "l20 o peso desce sempre",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(kg !== null && kg >= PESO_DESCE_KG ?",
+   "para": "(true ?"
+  },
+  {
+   "nome": "l21 o mesmo SKU da outra empresa conta como dele",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "meu = (it) => it && it.sku === eu.sku && (it.empresa || null) === (eu.empresa || null);",
+   "para": "meu = (it) => it && it.sku === eu.sku;"
+  },
+  {
+   "nome": "l22 o livre que estoura derruba",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      try { lv = livre(codigo); } catch (e) { lv = null; }",
+   "para": "      lv = livre(codigo);"
+  },
+  {
+   "nome": "l23 sem o porquê do que não cobre",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "cobre(q) ? 'cabe mais ' + q.lv : 'cabem ' + q.lv + ' de ' + pecas + ': o resto vai em outra'",
+   "para": "'cabe mais ' + q.lv"
+  },
+  {
+   "nome": "l24 nenhuma calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (!sugestoes.length) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "l25 todas sem medida calado",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (sugestoes.length && sugestoes.every((s) => s.sem_medida)) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "l26 mais de 3",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const QUANTAS = 3;",
+   "para": "const QUANTAS = 4;"
+  }
+ ]
+}
