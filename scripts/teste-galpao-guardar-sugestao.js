@@ -76,6 +76,13 @@ const CX = { l: 40, a: 30, p: 30 };
     assert.ok(!s.some((x) => x.codigo === 'A-02-02-02'), 'nunca o palete com a BROCA da GOOD');
   }
   assert.strictEqual(fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8'), antes, 'é leitura: a contagem não muda');
+  /* (17/12, 6g2b2) `alto`: as posições cadastradas no 🔴/🟠 (a zona do servidor — lib/galpao-esforco), em ordem — a tela confirma ali a
+     peça que vai embaixo. Nunca a do chão, nunca a da planta sem etiqueta */
+  { const Z = require('../lib/galpao-esforco').doGalpao().posicoes, cad = new Set(require('../lib/galpao-enderecos').listar().enderecos.map((e) => e.codigo));
+    const esperado = Object.keys(Z).filter((c) => cad.has(c) && W.ZONAS_ALTO.includes(Z[c].zona)).sort();
+    assert.ok(esperado.length > 0 && esperado.includes('A-02-02-01') && !esperado.includes('A-02-01-01'), 'o cenário tem alto e chão');
+    assert.ok(Object.keys(Z).some((c) => !cad.has(c) && W.ZONAS_ALTO.includes(Z[c].zona)), 'o cenário tem posição no alto sem etiqueta');
+    assert.deepStrictEqual(o.alto, esperado, 'as cadastradas no alto, em ordem'); }
 
   /* COM AS MEDIDAS (as alturas das longarinas do prédio A-02): o que cabe em cada posição vira número */
   assert.ok(require('../lib/galpao-medidas').salvar({ codigo: 'A-02', mudancas: [{ campo: 'altura', nivel: 2, valor: '150' }, { campo: 'altura', nivel: 3, valor: '300' }, { campo: 'altura', nivel: 4, valor: '450' },
@@ -83,11 +90,12 @@ const CX = { l: 40, a: 30, p: 30 };
   r = await pedir('?sku=DISCO&qtd=35');
   assert.deepStrictEqual([r.o.divisao.casa, r.o.divisao.reserva, r.o.reserva, r.o.divisao.avisos], [{ codigo: 'A-02-01-01', pecas: 35, soltas: 5, caixas_abertas: 3 }, { caixas: 0, pecas: 0 }, null, []],
     'a casa (30 caixas de 10 no palete do chão) abaixo do alvo: as 5 soltas e as 3 caixas abertas lá');
+  assert.strictEqual(r.o.embaixo, 'tudo', '(6g2b2) tudo pra casa: nada sobe');
   /* tudo pra reserva (a casa já cheia de soltas não abre caixa): 100 caixas — várias sugestões, todas no alto, nunca a da GOOD */
   r = await pedir('?sku=DISCO&qtd=1000');
   /* a casa abre até caber (5 + 29 caixas = 295 de 300); as 71 caixas fechadas, pra reserva: completa a dele (280 de lugar = 300 − 20), e
      perto da casa, no alto da mesma rua — nunca o palete com a BROCA da GOOD (A-02-02-02) */
-  assert.deepStrictEqual([r.o.divisao.casa.caixas_abertas, r.o.divisao.reserva.caixas], [29, 71]);
+  assert.deepStrictEqual([r.o.divisao.casa.caixas_abertas, r.o.divisao.reserva.caixas, r.o.embaixo], [29, 71, 'parte'], '(6g2b2) a casa embaixo e as caixas da reserva no alto: parte');
   assert.deepStrictEqual(r.o.reserva.sugestoes.map((x) => [x.codigo, x.cabe_mais, x.porque]), [
     ['A-02-02-01', 280, '🔴 completa a posição que já tem 20 desse produto · cabem 280 de 710: o resto vai em outra'],
     ['A-02-03-01', 300, '🔴 perto da casa (A-02-01-01) · cabem 300 de 710: o resto vai em outra'],
@@ -108,12 +116,12 @@ const CX = { l: 40, a: 30, p: 30 };
 
   /* o C: sem casa — a reserva no alto */
   r = await pedir('?sku=PARADO&qtd=20');
-  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas], [200, 'C', null, 4]);
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas, r.o.embaixo], [200, 'C', null, 4, null], '(6g2b2) o C: nada desce');
   assert.ok(r.o.reserva.sugestoes.every((x) => W.ZONAS_ALTO.includes(x.zona)) && r.o.reserva.sugestoes[0].codigo !== 'A-02-02-02');
 
   /* o produto NOVO (sem giro, sem caixa conhecida): sem classe — vale B; tudo solto, embaixo; sem a medida da peça: dito */
   r = await pedir('?sku=NOVO&qtd=6');
-  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.por_caixa, r.o.divisao.solta.pecas, r.o.reserva], [200, null, null, null, 6, null]);
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.por_caixa, r.o.divisao.solta.pecas, r.o.reserva, r.o.embaixo], [200, null, null, null, 6, null, 'tudo']);
   assert.ok(r.o.solta.sugestoes.length > 0 && r.o.solta.sugestoes.every((x) => W.ZONAS_BAIXO.includes(x.zona) && x.sem_medida), JSON.stringify(r.o.solta));
   assert.ok(r.o.divisao.avisos.includes('o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)'));
   assert.ok(r.o.solta.avisos.includes('nenhuma das posições tem a medida: confira se cabe'));
@@ -123,11 +131,14 @@ const CX = { l: 40, a: 30, p: 30 };
      mesma posição (misturar perde a marca da caixa master). 13 = 1 caixa de 10 + 3 soltas */
   ok(eg.definir({ endereco: 'A-03-02-02', sku: 'NOVOCX', qtd: 10, master: true, por_caixa: 10, medida: { l: 30, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
   r = await pedir('?sku=NOVOCX&qtd=13');
-  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas, r.o.divisao.solta.pecas], [200, null, null, 1, 3]);
+  assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.divisao.reserva.caixas, r.o.divisao.solta.pecas, r.o.embaixo], [200, null, null, 1, 3, 'tudo'], '(6g2b2) o sem classe sem casa: a caixa fechada também desce');
   { const cr = r.o.reserva.sugestoes.map((x) => x.codigo), cs = r.o.solta.sugestoes.map((x) => x.codigo);
     assert.deepStrictEqual(cr, ['A-02-01-02', 'A-03-01-01'], 'a caixa fechada embaixo');
     assert.deepStrictEqual([cs, r.o.solta.avisos], [[], ['nenhuma posição 🟢/🟡 livre pra peça solta']], 'as soltas NÃO vão pra posição da caixa fechada (as outras embaixo: a casa do DISCO, o palete do PARADO) — dito');
     assert.ok(r.o.reserva.sugestoes.concat(r.o.solta.sugestoes).every((x) => W.ZONAS_BAIXO.includes(x.zona)), 'as duas embaixo (sem classe = B, sem casa)'); }
+  /* (17/12, 6g2b2) só a caixa fechada, sem solta nem casa: ela também desce — o `embaixo` diz 'tudo' (a tela confirma o alto) */
+  r = await pedir('?sku=NOVOCX&qtd=10');
+  assert.deepStrictEqual([r.st, r.o.divisao.reserva.caixas, r.o.divisao.solta.pecas, r.o.divisao.casa, r.o.embaixo], [200, 1, 0, null, 'tudo']);
   /* (o Codex, #1380) a bandeja da estante dividida com OUTRO produto: o que sobra não se sabe, mas a caixa que não cabe nem na bandeja
      VAZIA continua fora (nunca "confira se cabe" pro impossível) */
   G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, predioAte: 3, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos, 'x');

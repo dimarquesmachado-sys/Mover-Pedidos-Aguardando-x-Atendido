@@ -19,14 +19,14 @@
   {
    "nome": "t3 a sugestão fica na quantidade",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "$('guSug').hidden = gu.passo !== 'pos' || !gu.sugHtml;",
-   "para": "$('guSug').hidden = !gu.sugHtml;"
+   "de": "$('guSug').hidden = gu.passo !== 'pos' || !gu.sugHtml ||",
+   "para": "$('guSug').hidden = !gu.sugHtml ||"
   },
   {
    "nome": "t4 a resposta atrasada entra no quadro de outro produto",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (gu !== g0) return;\n  g0.sugHtml = h;\n  mostrarSugestao();",
-   "para": "  g0.sugHtml = h;\n  if (gu) gu.sugHtml = h;\n  mostrarSugestao();"
+   "de": "  if (gu !== g0) return;\n  g0.sug = r;",
+   "para": "  if (gu !== g0 && gu) { gu.sug = r; gu.sugHtml = h; }\n  g0.sug = r;"
   },
   {
    "nome": "t5 a resposta mexe no quadro inteiro (a pergunta aberta some)",
@@ -79,8 +79,8 @@
   {
    "nome": "t13 a que não veio fica calada",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "catch (e) { h = e.status === 401 ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('",
-   "para": "catch (e) { h = true ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('"
+   "de": "catch (e) { r = null; h = e.status === 401 ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('",
+   "para": "catch (e) { r = null; h = true ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('"
   },
   {
    "nome": "t14 a resposta vazia fica em branco",

@@ -110,7 +110,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
-| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ⬜ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ⬜ (6g3) o plano da nota |
+| 6g | Onde guardar: a sugestão no 📥 Guardar | 🔄 ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ⬜ (6g3) o plano da nota |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
@@ -498,9 +498,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   alternativas e o porquê que a conta escreveu; os avisos, cada um uma vez. Só na etiqueta (na quantidade ela sai; o ↩ Outra posição
   volta com ela). É leitura: não trava o bipe — a que não veio (sem rede, a outra empresa, a planta) é uma linha, e o bipe segue. A
   quantidade que não é número inteiro de peças (kg, metro) não pede sugestão.
-- **Falta (6g2b2) — o motivo, no 🕘 Histórico.** Bipar uma posição fora das sugeridas pergunta o motivo num toque (estava ocupada · não
-  coube · outro); bipar uma posição aérea (🔴/🟠) pra parte que é da casa pede confirmação com o porquê. O motivo vai com o guardado e
-  fica na linha da entrada no 🕘 Histórico.
+- **Feito (6g2b2, 17/12) — o motivo, no 🕘 Histórico.** Bipada uma posição que não é a casa nem uma das sugeridas (as alternativas
+  contam como sugeridas), a tela pergunta o porquê num toque: estava ocupada · não coube · outro — ou ↩ Voltar, e bipa outra. A posição
+  NO ALTO (🔴/🟠: a lista `alto` vem da rota, a zona é a do servidor) quando algo do que chega vai embaixo pede a confirmação com o
+  porquê: a da casa e a solta ("no alto, só caixa fechada") e tudo do A/B sem casa ("este produto vai todo embaixo") — quem diz é a
+  rota (`embaixo`, pela regra da zona da conta), a tela não adivinha pela classe. O motivo vai com o guardado (e na tentativa sem resposta, que volta igual); a
+  rota confere (o que não é da tela: 400, depois da repetição) e a linha da entrada no 🕘 Histórico diz "fora da sugestão (A-01-01-01,
+  A-01-02-01): estava ocupada". Sem a sugestão na tela (ainda chegando, ou que não veio), nada é perguntado: não há com o que comparar.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

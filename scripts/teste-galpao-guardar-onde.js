@@ -187,5 +187,9 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.strictEqual(lug({ livre: () => { throw new Error('x'); } }).sugestoes[0].sem_medida, true);
   assert.deepStrictEqual(W.lugares(), { sugestoes: [], avisos: ['nenhuma posição 🟢/🟡 livre pra peça solta'] }); }
 
+/* (17/12, 6g2b2) soEmbaixo: a parte que vai só embaixo — a solta sempre; a reserva do A/B (o sem classe vale B) sem casa; nunca a do C,
+   nem a reserva de quem tem casa — a mesma regra da zona do `lugares` (ela usa esta) */
+assert.deepStrictEqual([['solta', 'C', true], ['solta', 'A', true], ['reserva', 'A', false], ['reserva', 'B', false], ['reserva', null, false], ['reserva', '—', false],
+  ['reserva', 'A', true], ['reserva', 'C', false], ['reserva', 'C', true]].map((a) => W.soEmbaixo(...a)), [true, true, true, true, true, true, false, false, false]);
 _fim = true;
 console.log('ok — 📥 onde guardar: a divisão em caixas inteiras (o caso do Codex 80 + 100, a meta sem o alvo, sem a medida da casa, sem casa), as travas (defeito, a casa de outro, um produto por palete, 2 por bandeja, a caixa com código, o que não cabe, o peso, a zona antes de tudo) e as notas (o mesmo produto, perto da casa, a medida, o menor que cabe, o peso desce, o caminho)');

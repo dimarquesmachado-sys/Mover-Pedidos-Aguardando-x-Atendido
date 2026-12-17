@@ -541,7 +541,7 @@
   {
    "nome": "t2 a tentativa não fica guardada antes de ir",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}));\n",
+   "de": "  gravarPend(kp, Object.assign({ envio: g0.envio, pos: g0.pos, qtd: n }, g0.defeito ? { defeito: true } : {}, g0.motivo ? { motivo: g0.motivo.m, sugeridas: g0.motivo.sugeridas } : {}));\n",
    "para": ""
   },
   {
@@ -607,7 +607,7 @@
   {
    "nome": "t31 a tentativa de outra aba não muda o quadro",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true });\n",
+   "de": "    Object.assign(gu, { passo: 'qtd', pos: pd.pos, ja: null, tirar: null, envio: pd.envio, mandado: pd.pos + '|' + pd.qtd, defeito: pd.defeito === true, motivo: pd.motivo ? { m: pd.motivo, sugeridas: pd.sugeridas } : null, perguntaMot: null });\n",
    "para": ""
   },
   {
