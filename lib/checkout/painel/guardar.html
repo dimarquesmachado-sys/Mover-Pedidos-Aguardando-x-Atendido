@@ -20,6 +20,11 @@
   de devolução (o CFOP dele: `devolucao` na lista), bipar uma posição da área de defeito PERGUNTA se a peça voltou com defeito;
   com o Sim, ela é guardada ali (`defeito: true` no envio — e na tentativa sem resposta, que volta igual) e a lista diz
   "(defeito)" naquele guardado. O que não é devolução continua indo só pro estoque bom.
+  (17/12 — passo 6g2b1 do norte do estoque, docs/NORTE-ESTOQUE-INTELIGENTE.md) 💡 ONDE GUARDAR: o quadro do 📥 Guardar abre com a
+  sugestão do servidor pro que falta guardar do produto (lib/checkout/rotas-galpao-local › /localizacao-guardar-onde; a conta é
+  lib/galpao-guardar-onde): quanto vai pra 🏠 casa dele (e quantas caixas abrir lá), as 📦 caixas fechadas pra reserva e as 🧩 peças
+  soltas, cada parte com a posição sugerida, 2 alternativas e o porquê. É LEITURA: não reserva nada e não trava o bipe — quem guarda
+  bipa a sugerida ou outra, como antes. A sugestão que não veio (sem rede, a outra empresa, a planta) é dita em uma linha e o bipe segue.
 -->
 <style>
   :root{
@@ -99,6 +104,15 @@
   .q-carta .q-pos{margin:14px 0 0;font-weight:700;color:var(--girassol);overflow-wrap:anywhere}
   .q-carta .nw{white-space:nowrap}
   .q-carta .pergunta{margin:10px 0 0}
+  /* 17/12 (passo 6g2b1) — 💡 onde guardar: a sugestão, embaixo do produto; só na etiqueta (na quantidade, ela sai) */
+  .q-carta .q-sug{margin:10px 0 0;padding:8px 10px;border:1px solid var(--linha);border-radius:10px;background:var(--carta2);font-size:13px;color:var(--calmo)}
+  .q-sug .sg-tit{font-weight:700;color:var(--texto)}
+  .q-sug .sg-parte{margin-top:6px}
+  .q-sug b{color:var(--texto)}
+  .q-sug .sg-pos{color:var(--girassol);font-weight:700;white-space:nowrap}
+  .q-sug .sg-pq,.q-sug .sg-alt{font-size:12px}
+  .q-sug .sg-alt b{white-space:nowrap}
+  .q-sug .sg-av{font-size:12px;color:var(--pedido);margin-top:4px}
   .q-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .q-carta>.botoes button{flex:1 1 100%;font-size:17px}
   #guardar button.bt-cam{border-color:var(--confere)}
@@ -140,6 +154,7 @@
     <div class="q-carta">
       <div class="q-tit">📥 Guardar</div>
       <div class="q-sub" id="guSub"></div>
+      <div class="q-sug" id="guSug" role="status" aria-live="polite" hidden></div>
       <label class="campo" for="fGuPos" id="guCampoPos"><span>1 · Bipe a etiqueta da posição onde você guardou</span>
         <div class="linha-campo"><input id="fGuPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div>
         <div class="sub" id="guDica" hidden>↩️ Devolução — voltou com defeito? Bipe uma posição da área de defeito.</div></label>
@@ -367,13 +382,62 @@ function darRecibo(nota, i, envio){
   catch (e) { /* (sem o recibo, a tentativa volta na próxima abertura — e o mesmo envio responde "já tinha ido") */ }
 }
 const avisoPend = (x) => '⚠️ ' + num(x.qtd) + ' em ' + x.pos + ' ficou sem resposta do servidor — toque em ✓ Guardei pra mandar de novo (se já tinha ido, não soma duas vezes)';
+/* ═══ 17/12 (passo 6g2b1) — 💡 ONDE GUARDAR o que falta deste produto (ver o cabeçalho). A resposta do servidor, desenhada: a 🏠 casa
+   (quantas e quantas caixas abrir lá), a 📦 reserva em caixas fechadas e as 🧩 soltas — cada uma com a sugerida, as alternativas e o
+   porquê que a conta escreveu — e os avisos (o que não leu, o que não se sabe), cada um uma vez. Nenhum número é feito aqui: os da
+   divisão e os das posições são os do servidor; o que ele não mandou não aparece ═══ */
+const plural = (n, um, varios) => num(n) + ' ' + (n === 1 ? um : varios);
+const inteiroPos = (n) => Number.isInteger(n) && n > 0;
+function sugLugares(l){
+  const s = l && Array.isArray(l.sugestoes) ? l.sugestoes.filter((x) => x && typeof x.codigo === 'string' && x.codigo) : [];
+  if (!s.length) return ': <b>nenhuma posição sugerida</b>';
+  return ' → <span class="sg-pos">📍 ' + esc(s[0].codigo) + '</span>' + (s[0].porque ? '<div class="sg-pq">' + esc(s[0].porque) + '</div>' : '') +
+    s.slice(1).map((x) => '<div class="sg-alt">ou <b>' + esc(x.codigo) + '</b>' + (x.porque ? ' · ' + esc(x.porque) : '') + '</div>').join('');
+}
+function sugestaoHtml(r){
+  const d = r && r.divisao && typeof r.divisao === 'object' ? r.divisao : {}, c = d.casa, partes = [];
+  if (c && typeof c.codigo === 'string' && c.codigo) {
+    partes.push(inteiroPos(c.pecas) ? '<div class="sg-parte">🏠 <b>' + num(c.pecas) + '</b> pra casa → <span class="sg-pos">📍 ' + esc(c.codigo) + '</span>' +
+      (inteiroPos(c.caixas_abertas) ? '<div class="sg-pq">abra ' + plural(c.caixas_abertas, 'caixa', 'caixas') + ' lá: as peças ficam soltas na casa</div>' : '') + '</div>'
+      : '<div class="sg-parte">🏠 Casa <b>' + esc(c.codigo) + '</b>: nada vai pra lá agora</div>');
+  }
+  if (d.reserva && inteiroPos(d.reserva.caixas)) partes.push('<div class="sg-parte">📦 <b>' + plural(d.reserva.caixas, 'caixa fechada', 'caixas fechadas') + '</b>' +
+    (inteiroPos(d.reserva.pecas) ? ' (' + plural(d.reserva.pecas, 'peça', 'peças') + ')' : '') + ' pra reserva' + sugLugares(r.reserva) + '</div>');
+  if (d.solta && inteiroPos(d.solta.pecas)) partes.push('<div class="sg-parte">🧩 <b>' + plural(d.solta.pecas, 'peça solta', 'peças soltas') + '</b>' + sugLugares(r.solta) + '</div>');
+  /* os avisos: os da resposta (o que não leu em cada empresa), os da divisão e os de cada parte — o mesmo, uma vez só */
+  const av = [];
+  for (const x of [].concat(r.avisos || [], d.avisos || [], (r.reserva && r.reserva.avisos) || [], (r.solta && r.solta.avisos) || [], r.medidas_erro ? [String(r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) {
+    if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
+  }
+  if (!partes.length && !av.length) return '<div class="sg-tit">💡 Sem sugestão pra este produto — bipe onde você guardar</div>';
+  return '<div class="sg-tit">💡 Onde guardar</div>' + partes.join('') + av.map((x) => '<div class="sg-av">⚠️ ' + esc(x) + '</div>').join('');
+}
+/* a sugestão entra no quadro sem mexer no resto dele (a pergunta aberta, o foco, a quantidade): só na etiqueta */
+function mostrarSugestao(){
+  if (!gu) return;
+  $('guSug').innerHTML = gu.sugHtml || '';
+  $('guSug').hidden = gu.passo !== 'pos' || !gu.sugHtml;
+}
+/* o pedido ao servidor, quando o quadro abre (`g0`: o quadro daquela vez — fechado ou aberto pra outro produto, a resposta não entra).
+   O que não veio é uma linha; o 401 recarrega a tela (api) */
+async function carregarSugestao(g0){
+  let h;
+  try { h = sugestaoHtml(await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g0.sku) + '&qtd=' + g0.falta)); }
+  catch (e) { h = e.status === 401 ? '' : '<div class="sg-av">💡 Sem sugestão agora (' + esc(e.message) + ') — bipe onde você guardar</div>'; }
+  if (gu !== g0) return;
+  g0.sugHtml = h;
+  mostrarSugestao();
+}
 function abrirGuardar(id, i){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
   /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
      defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null };
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null };
+  /* (17/12, 6g2b1) 💡 onde guardar o que falta: pedida agora, entra quando chega (a quantidade que não é um número inteiro de peças — a
+     unidade do Bling em kg, metro — não tem sugestão: a conta é de peças) */
+  if (Number.isInteger(gu.falta) && gu.falta >= 1 && gu.falta <= 1000000) { gu.sugHtml = '<div class="sg-tit">💡 Procurando onde guardar…</div>'; carregarSugestao(gu); }
   $('guDica').hidden = !gu.dev;
   $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
   $('fGuPos').value = ''; $('fGuQtd').value = '';
@@ -397,11 +461,13 @@ function mostrarGuardar(){
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
   $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.defeito ? ' · ⚠️ área de defeito' : '') + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') : '';
   $('fGuQtd').placeholder = 'até ' + gu.falta;
+  mostrarSugestao();   /* (17/12, 6g2b1: na etiqueta, a sugestão; na quantidade, ela sai) */
   if (qtd) $('fGuQtd').focus();
 }
 function fecharGuardar(){
   gu = null;
   $('guardar').hidden = true; $('guPergunta').hidden = true; dizer('', '', 'msgGuardar');
+  $('guSug').hidden = true; $('guSug').innerHTML = '';
   $('fGuPos').value = ''; $('fGuQtd').value = '';
 }
 /* 1) a etiqueta da posição: o servidor diz qual é (e se é área de defeito) e quantas dele já tem ali */
