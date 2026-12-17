@@ -1,0 +1,32 @@
+{
+  "origem": "Codex A265 (17/12/2026) — a venda provisória da Shopee só entra completa, e a cobertura da coleta aparece no resumo",
+  "testes": [
+    "scripts/teste-fase-direta.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "venda incompleta entra como provisória",
+      "arquivo": "lib/checkout/fase-direta.js",
+      "de": "                  || (Array.isArray(pSd.itens) && pSd.itens.some(x => !x || x.qtd == null || x.valor == null))) { pendentesS++; continue; }",
+      "para": "                  || false) { pendentesS++; continue; }"
+    },
+    {
+      "nome": "o total null volta a entrar",
+      "arquivo": "lib/checkout/fase-direta.js",
+      "de": "if ((Array.isArray(pSd.incompleto) && pSd.incompleto.length) || pSd.total == null || !isFinite(Number(pSd.total))",
+      "para": "if (false"
+    },
+    {
+      "nome": "o resumo perde a parcialidade",
+      "arquivo": "lib/checkout/fase-direta.js",
+      "de": "parcial: !!jSd.parcial, em:",
+      "para": "em:"
+    },
+    {
+      "nome": "o resumo perde o que faltou",
+      "arquivo": "lib/checkout/fase-direta.js",
+      "de": "Array.isArray(jSd.faltando) && jSd.faltando.length ? { faltando: jSd.faltando.length } : {},",
+      "para": "{},"
+    }
+  ]
+}
