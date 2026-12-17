@@ -66,8 +66,13 @@ const div = (o) => W.dividir(Object.assign({ classe: 'A', chegam: 100, por_caixa
   r = W.dividir({ classe: 'A', chegam: 105, por_caixa: 10, casa: casa({ tem: 0, outros: ['X', 'Y'], tipo: 'estante' }) });
   assert.deepStrictEqual([r.casa.pecas, r.avisos[0]], [0, 'na casa A-01-01-01 tem outro produto contado (X, Y): nada vai pra lá — confira a casa']);
   r = W.dividir({ classe: 'A', chegam: 105, por_caixa: 10, casa: casa({ tem: 0, alvo: 30, capacidade: 1000, outros: ['X'], tipo: 'estante' }) });
-  assert.deepStrictEqual([r.casa.soltas, r.casa.caixas_abertas, r.avisos], [5, 2, ['a casa A-01-01-01 divide a bandeja com X: o lugar que sobra não se sabe', 'sem a medida da casa A-01-01-01: confira se as 5 peças soltas cabem']],
-    'a capacidade (1000) não vale com outro junto: 5 → 15 → 25 (a 3ª passaria da meta 30)');
+  assert.deepStrictEqual([r.casa.soltas, r.casa.caixas_abertas, r.avisos], [5, 2, ['a casa A-01-01-01 divide a bandeja com X: o lugar que sobra não se sabe']],
+    'com outro junto, a caixa só abre até a meta: 5 → 15 → 25 (a 3ª passaria da meta 30, mesmo cabendo nos 1000)');
+  /* (o Codex, #1380) a capacidade conhecida continua TETO com o outro junto: a casa que já está cheia não recebe */
+  r = W.dividir({ classe: 'A', chegam: 3, por_caixa: null, casa: casa({ tem: 16, alvo: 30, capacidade: 16, outros: ['X'], tipo: 'estante' }) });
+  assert.deepStrictEqual([r.casa.pecas, r.solta.pecas], [0, 3]);
+  r = W.dividir({ classe: 'A', chegam: 25, por_caixa: 10, casa: casa({ tem: 0, alvo: 100, capacidade: 12, outros: ['X'], tipo: 'estante' }) });
+  assert.deepStrictEqual([r.casa.soltas, r.casa.caixas_abertas, r.reserva.caixas], [5, 0, 2], 'a caixa de 10 não cabe nos 12 (5 + 10 > 12), mesmo abaixo da meta');
   /* a casa com o produto em caixa master FECHADA: nada vai pra lá (a peça solta apagaria a marca das caixas), dito */
   r = W.dividir({ classe: 'A', chegam: 105, por_caixa: 10, casa: casa({ tem: 20, master: true }) });
   assert.deepStrictEqual([r.casa.pecas, r.reserva.caixas, r.solta.pecas, r.avisos], [0, 10, 5, ['na casa A-01-01-01 o produto está em 📦 caixa master fechada: nada vai pra lá até as caixas dela serem abertas (peça solta ali apagaria a marca das caixas)']]);

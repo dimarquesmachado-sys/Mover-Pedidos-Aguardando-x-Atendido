@@ -163,6 +163,12 @@ const CX = { l: 40, a: 30, p: 30 };
   ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 10, master: false, quem: 'lucas', agora: AG }));
   r = await pedir('?sku=PECA&qtd=9');
   assert.deepStrictEqual([r.o.divisao.casa.pecas, r.o.divisao.solta.pecas], [6, 3], 'cabem 6 (16 − 10) na casa; o resto, em outra');
+  /* (o Codex, #1380) a casa dividida com o produto da GOOD: a capacidade da peça (16) continua teto — cheia, nada vai pra lá */
+  ok(eg.definir({ endereco: 'G-03-01-01', sku: 'PECA', qtd: 16, master: false, quem: 'lucas', agora: AG }));
+  ok(eo.definir({ endereco: 'G-03-01-01', sku: 'FITA', qtd: 1, master: false, quem: 'ana', agora: AG }));
+  r = await pedir('?sku=PECA&qtd=3');
+  assert.deepStrictEqual([r.o.casa.outros, r.o.divisao.casa.pecas, r.o.divisao.solta.pecas], [['FITA'], 0, 3], JSON.stringify(r.o.divisao));
+  ok(eo.definir({ endereco: 'G-03-01-01', sku: 'FITA', qtd: 0, quem: 'ana', agora: AG }));
   fs.unlinkSync(GFIX.arquivo(gira));
   /* (o Codex, #1380) o GIRO que não leu: a sugestão sai, mas dita — o C não passa calado por "sem classe" */
   { const gtxt = fs.readFileSync(path.join(gira, GI.ARQUIVO), 'utf8');
