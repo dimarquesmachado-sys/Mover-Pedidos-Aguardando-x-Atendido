@@ -8,8 +8,8 @@
   {
    "nome": "j1 o mesmo SKU das duas como um só",
    "arquivo": "lib/galpao-casa.js",
-   "de": "const chave = (id, sku) => id + '|' + sku;\n  const produtos = {}, ocupacao = {}, de = {};",
-   "para": "const chave = (id, sku) => sku;\n  const produtos = {}, ocupacao = {}, de = {};"
+   "de": "const chave = (id, sku) => id + '|' + sku;\n  const produtos = {}, ocupacao = {}, de = {}, pedidas = [];",
+   "para": "const chave = (id, sku) => sku;\n  const produtos = {}, ocupacao = {}, de = {}, pedidas = [];"
   },
   {
    "nome": "j2 o inventário de uma só valendo",
@@ -44,8 +44,8 @@
   {
    "nome": "j7 o que não cabe sugerido",
    "arquivo": "lib/galpao-casa.js",
-   "de": "  const r = sugerir({ produtos, posicoes, ocupacao, cabe });",
-   "para": "  const r = sugerir({ produtos, posicoes, ocupacao });"
+   "de": "  const r = sugerir({ produtos, posicoes, ocupacao, cabe, fixas });",
+   "para": "  const r = sugerir({ produtos, posicoes, ocupacao, fixas });"
   },
   {
    "nome": "j8 a área com casa sem conta",
@@ -152,8 +152,8 @@
   {
    "nome": "t5 a rota sem os nomes",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, nomes, caixas:",
-   "para": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, caixas:"
+   "de": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, nomes, fixas:",
+   "para": "json(res, 200, Object.assign({ ok: true, ocupacao, produtos, fixas:"
   },
   {
    "nome": "t6 os nomes de todo produto contado",
@@ -266,8 +266,8 @@
   {
    "nome": "k17 o sem casa sem o porquê",
    "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
-   "de": "'<div class=\"cs-av\">' + esc(c.motivo || '') + '</div></div></div>'",
-   "para": "'</div></div>'"
+   "de": "<span class=\"cs-av\">' + esc(c.motivo || '') + '</span>",
+   "para": "<span class=\"cs-av\"></span>"
   },
   {
    "nome": "k18 o nome sem esc",

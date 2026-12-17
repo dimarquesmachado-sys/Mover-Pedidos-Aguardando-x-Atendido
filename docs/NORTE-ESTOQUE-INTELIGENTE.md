@@ -109,7 +109,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
-| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ⬜ (6f2c2) fixar e trocar a casa · ⬜ (6f3) a separação tirando da casa |
+| 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ⬜ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ⬜ |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
 | 8b2 | Juntar e liberar espaço | ⬜ |
@@ -385,7 +385,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
     `congestiona`. Quem ficou onde já estava numa rua acima do limite junto com outros A também vai marcado (fica, mas dito);
   - a posição que se **sabe** pequena demais pro produto é pulada; a que não se sabe (sem medida) vale.
 
-  Falta (6f2c2): o admin fixando ou trocando a casa, gravada no produto por empresa (a tela é o 6f2c1, abaixo).
+  O admin fixando ou trocando a casa, gravada no produto por empresa: o 6f2c2, abaixo (a tela é o 6f2c1).
 - **Feito (6f2b, 16/12) — as casas do galpão** (`lib/galpao-casa › juntar` e a rota GET `/localizacao-casas`, só o admin). O galpão é
   um só: a escolha é UMA pras duas empresas, que disputam as mesmas posições boas. Cada empresa manda a parte dela (o giro, só A e B;
   o que está contado em cada posição, fora a área de defeito; as caixas master; se o inventário dela terminou). O mesmo SKU nas duas
@@ -399,6 +399,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   nome (a rota passa a mandar o nome e a foto do que está contado), a casa com o link pro 📍 Mapeamento, se já está lá ou é pra levar, o
   alvo, o mínimo, o que cabe, pra quantos dias dá e o que precisa de olho (pequena demais, o mínimo cortado, a rua cheia, o par perto).
   Os sem casa vão embaixo, com o porquê. O que não se sabe é "—".
+- **Feito (6f2c2, 17/12) — fixar e trocar a casa** (`lib/galpao-casas-fixas`, um arquivo por empresa; a rota POST
+  `/localizacao-casa-fixar`, só o admin). Na aba 🏠 Casas: **📌 Fixar** (a sugerida vira a casa dele), **🔁 Trocar** (digita a posição),
+  **Soltar** (volta a sugestão) e, no sem casa, **🏠 Escolher**. A fixada vale onde o admin pôs, em qualquer zona e mesmo com o
+  inventário andando — a decisão é dele —, e toma a posição (nenhum outro produto é sugerido nela). Antes de gravar, a rota confere
+  que a posição está na planta, que não é área de defeito, que o produto é A ou B no giro (o C não tem casa fixa) e que a posição não
+  é a casa fixada de outro produto **nas duas empresas** (sem a resposta da outra: não fixa, 502). A fixada que deixou de valer (a
+  posição saiu da planta ou virou defeito) é dita e o produto volta pra sugestão; fora da zona boa ou com outro produto contado, ela
+  vale e vai dita.
 - **Feito (16/12) — 📋 Inventário terminado** (`lib/galpao-configuracoes`, a chave nas ⚙️ Configurações de cada empresa; D18). O
   padrão é desligado: o inventário ainda anda, e a posição sem nada contado pode só não ter sido contada. Enquanto isso, a casa
   sugerida só usa as posições onde o produto já está. Ligada nas duas empresas do galpão, a posição sem nada contado vale como vazia.

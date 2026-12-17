@@ -308,7 +308,7 @@
   {
    "nome": "s27 a rua cheia de quem já estava calada",
    "arquivo": "lib/galpao-casa.js",
-   "de": "    if (c && c.ja_esta && visA(l) > 0 && nA[c.rua] > 1 && usoRua[c.rua] / totalA > limite) c.congestiona = true;",
+   "de": "    if (c && (c.ja_esta || c.fixa) && visA(l) > 0 && nA[c.rua] > 1 && usoRua[c.rua] / totalA > limite) c.congestiona = true;",
    "para": "    if (false) c.congestiona = true;"
   },
   {
@@ -320,8 +320,8 @@
   {
    "nome": "s29 o B marcado na rua cheia",
    "arquivo": "lib/galpao-casa.js",
-   "de": "if (c && c.ja_esta && visA(l) > 0 && nA[c.rua] > 1",
-   "para": "if (c && c.ja_esta && nA[c.rua] > 1"
+   "de": "if (c && (c.ja_esta || c.fixa) && visA(l) > 0 && nA[c.rua] > 1",
+   "para": "if (c && (c.ja_esta || c.fixa) && nA[c.rua] > 1"
   },
   {
    "nome": "s30 a rua cheia mais carregada",
