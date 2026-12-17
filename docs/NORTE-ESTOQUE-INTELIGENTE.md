@@ -516,7 +516,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   cada um, e a posição que o plano deu a um não vai pro seguinte: 🏠 quanto pra casa e quantas caixas abrir, 📦 as caixas em cada posição
   ("A-01-02-01 12 cx · A-02-02-01 10 cx"), 🧩 as soltas, o que fica sem lugar certo e os avisos de cada produto; embaixo, o total ("🏠 1
   casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas") e os avisos gerais, uma vez. O botão fecha (abrir de novo monta outro, com a
-  contagem de agora); o que falha no meio para o plano ali, dito. Leitura, como a sugestão: nada é reservado.
+  contagem de agora); o que falha no meio para o plano ali, dito (os avisos gerais do que já veio ficam). O mesmo produto em mais de uma
+  linha da nota é um plano só, com as linhas somadas (o Codex: senão cada linha mediria a casa vazia de novo). Passou de 300 posições já
+  planejadas (o limite da rota), o plano para, dito. Leitura, como a sugestão: nada é reservado.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

@@ -55,7 +55,7 @@
   {
    "nome": "q10 a quantidade em kg pede plano",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, pula: 'a quantidade não é em peças' }); continue; }",
+   "de": "    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }",
    "para": ""
   },
   {
@@ -79,8 +79,8 @@
   {
    "nome": "q14 os avisos do produto somem",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": " + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
-   "para": " + '</div>';"
+   "de": "'<div>sem plano pra este produto</div>') + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
+   "para": "'<div>sem plano pra este produto</div>') + '</div>';"
   },
   {
    "nome": "q15 as caixas viram peças",
@@ -99,6 +99,36 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "  if (!p.carregando && !p.parado) {",
    "para": "  if (!p.carregando) {"
+  },
+  {
+   "nome": "k1 o mesmo produto em duas linhas, dois planos (o Codex, #1387)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (g) { g.falta += f; g.linhas++; } else grupos.push({ k, it, falta: f, linhas: 1 });",
+   "para": "    grupos.push({ k, it, falta: f, linhas: 1 });"
+  },
+  {
+   "nome": "k2 os avisos gerais somem com o plano parado (o Codex, #1387)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  return h + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
+   "para": "  return h + (!p.carregando && !p.parado ? av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') : '') + '</div>';"
+  },
+  {
+   "nome": "k3 o plano passa do limite da rota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (usadas.length > 300) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "k4 as linhas somadas não são ditas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(l.linhas > 1 ? ' <span class=\"nw\">· '",
+   "para": "(false ? ' <span class=\"nw\">· '"
+  },
+  {
+   "nome": "k5 o mesmo SKU com outra maiúscula não junta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    const k = chave(it.codigo), g = grupos.find((x) => x.k === k);",
+   "para": "    const k = it.codigo, g = grupos.find((x) => x.k === k);"
   }
  ],
  "_nota": "o `!n.fora && !n.completa` do temPlano não tem mutação: o acoesNota já sai antes nessas notas (o botão não existe pra clicar) — equivalente"

@@ -1203,7 +1203,8 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       quebra = (sku) => sku === 'CUP';
       pl.clicar({ acao: 'plano', id: '12' }); await folga();
       h = pl.el('notas').innerHTML;
-      assert.ok(h.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: sem a resposta da GOOD Import</div></div>') && h.includes('· SKU LUM-P') && !h.includes('· SKU CUP') && !h.includes('pl-tot'), 'parou na CUP');
+      assert.ok(h.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: sem a resposta da GOOD Import</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>') &&
+        h.includes('· SKU LUM-P') && !h.includes('· SKU CUP') && !h.includes('pl-tot'), 'parou na CUP — e o aviso geral da LUM-P (que está na tela) fica (o Codex, #1387)');
       pl.clicar({ acao: 'plano', id: '12' }); quebra = null;
       /* as medidas que não leram: ditas uma vez, no fim */
       medErr = 'as medidas das posições não leram';
@@ -1218,6 +1219,22 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
         p9.clicar({ acao: 'ver', id: '12' }); p9.clicar({ acao: 'plano', id: '12' }); await folga();
         assert.deepStrictEqual([p9.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => new URL('http://x' + x.c).searchParams.get('sku')),
           p9.el('notas').innerHTML.includes('<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span></div><div>sem plano: a quantidade não é em peças</div></div>')], [['LUM-P'], true]); }
+      /* (o Codex, #1387) o MESMO produto em duas linhas da nota: um plano só, com as linhas somadas (senão cada linha mediria a casa vazia
+         de novo) — o SKU como o Bling escreve, sem diferença de maiúscula */
+      { const LISTA10 = () => { const l = LISTA8(); l.notas[0].itens.push({ codigo: 'lum-p', descricao: 'Luminária (2ª linha)', quantidade: 100, guardado: 0, guardas: [], onde: [] }); return l; };
+        const p10 = montar({ '/guardar-notas': LISTA10, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
+        await folga();
+        p10.clicar({ acao: 'ver', id: '12' }); p10.clicar({ acao: 'plano', id: '12' }); await folga();
+        const ped = p10.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => { const q = new URL('http://x' + x.c).searchParams; return q.get('sku') + '×' + q.get('qtd'); });
+        assert.deepStrictEqual([ped, p10.el('notas').innerHTML.includes('<b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.672</span> <span class="nw">· 2 linhas da nota</span>')], [['LUM-P×2672', 'CUP×84'], true]); }
+      /* passou de 300 posições já planejadas (o limite da rota): o plano para, dito — nunca o erro da rota */
+      { const muitas = Array.from({ length: 301 }, (x, i) => ({ codigo: 'Z-' + String(i).padStart(3, '0') + '-01-01', zona: 'empilhadeira', pecas: 1, caixas: 1 }));
+        const p11 = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => { const r = respPlano(u); if (r.reserva) r.reserva.encher = { posicoes: muitas, falta: 0 }; return r; } });
+        await folga();
+        p11.clicar({ acao: 'ver', id: '12' }); p11.clicar({ acao: 'plano', id: '12' }); await folga();
+        const h11 = p11.el('notas').innerHTML;
+        assert.deepStrictEqual([p11.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).length, h11.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele</div>')],
+          [1, true], 'a CUP não é pedida'); }
       /* a nota que saiu da lista do guardar (não vem — ou toda guardada) não mostra o plano velho */
       pl.clicar({ acao: 'plano', id: '12' }); await folga();
       assert.ok(pl.el('notas').innerHTML.includes('<div class="plano">'));

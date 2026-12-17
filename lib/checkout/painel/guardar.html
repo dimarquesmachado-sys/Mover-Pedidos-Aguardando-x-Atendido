@@ -366,16 +366,25 @@ async function abrirPlano(id){
   if (!n || !temPlano(n)) return;
   const p = { linhas: [], carregando: true, parado: null };
   planos[id] = p; mostrar(ultima);
-  const usadas = [];
+  /* (o Codex, #1387) a nota pode ter o MESMO produto em mais de uma linha (lib/galpao-entradas guarda cada linha): o plano é por produto,
+     com as linhas somadas — senão cada linha mediria a casa vazia de novo e o plano passaria da capacidade dela */
+  const grupos = [];
   for (const it of n.itens) {
-    const falta = faltaDe(it);
-    if (!guardavel(it) || !falta) continue;
-    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, pula: 'a quantidade não é em peças' }); continue; }
+    const f = faltaDe(it);
+    if (!guardavel(it) || !f) continue;
+    const k = chave(it.codigo), g = grupos.find((x) => x.k === k);
+    if (g) { g.falta += f; g.linhas++; } else grupos.push({ k, it, falta: f, linhas: 1 });
+  }
+  const usadas = [];
+  for (const { it, falta, linhas } of grupos) {
+    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }
+    /* (a rota aceita até 300 posições a evitar: passou disso, o plano para — dito — e cada produto se guarda pelo 📥 Guardar dele) */
+    if (usadas.length > 300) { p.parado = 'a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele'; p.carregando = false; mostrar(ultima); return; }
     let r;
     try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(it.codigo) + '&qtd=' + falta + '&encher=1' + (usadas.length ? '&evitar=' + encodeURIComponent(usadas.join(',')) : '')); }
     catch (e) { if (planos[id] === p) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }
     if (planos[id] !== p) return;   /* (fechado no meio: o resto não é pedido) */
-    p.linhas.push({ it, falta, r });
+    p.linhas.push({ it, falta, linhas, r });
     for (const c of usadasDe(r)) if (usadas.indexOf(c) < 0) usadas.push(c);
     mostrar(ultima);
   }
@@ -391,7 +400,8 @@ function planoParte(l, emCaixas){
   return h;
 }
 function planoItemHtml(l){
-  const nome = '<div><b>' + esc(l.it.descricao || l.it.codigo) + '</b> <span class="nw">· SKU ' + esc(l.it.codigo) + '</span>' + (l.falta ? ' <span class="nw">· ' + num(l.falta) + '</span>' : '') + '</div>';
+  const nome = '<div><b>' + esc(l.it.descricao || l.it.codigo) + '</b> <span class="nw">· SKU ' + esc(l.it.codigo) + '</span>' + (l.falta ? ' <span class="nw">· ' + num(l.falta) + '</span>' : '') +
+    (l.linhas > 1 ? ' <span class="nw">· ' + num(l.linhas) + ' linhas da nota</span>' : '') + '</div>';
   if (l.pula) return '<div class="pl-it">' + nome + '<div>sem plano: ' + esc(l.pula) + '</div></div>';
   const r = l.r || {}, d = r.divisao || {}, partes = [];
   if (d.casa && inteiroPos(d.casa.pecas)) partes.push('<div>🏠 <b>' + num(d.casa.pecas) + '</b> → <b class="nw">' + esc(d.casa.codigo) + '</b>' + (inteiroPos(d.casa.caixas_abertas) ? ' · abra ' + plural(d.casa.caixas_abertas, 'caixa', 'caixas') : '') + '</div>');
@@ -408,23 +418,27 @@ function planoHtml(n){
   let h = '<div class="plano"><div class="pl-tit">📋 Plano da NF ' + esc(n.numero || '—') + ' <span class="sub">· leitura: nada é reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
-  /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas; e os avisos gerais (o que não leu em
-     cada empresa, as medidas), cada um uma vez */
+  /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */
   if (!p.carregando && !p.parado) {
     let casas = 0, reservas = 0, caixas = 0, soltas = 0;
-    const av = [];
     for (const l of p.linhas) {
       if (!l.r) continue;
       const d = l.r.divisao || {};
       if (d.casa && inteiroPos(d.casa.pecas)) casas++;
       for (const x of (l.r.reserva && l.r.reserva.encher && l.r.reserva.encher.posicoes) || []) { reservas++; if (inteiroPos(x.caixas)) caixas += x.caixas; }
       soltas += ((l.r.solta && l.r.solta.encher && l.r.solta.encher.posicoes) || []).length;
-      for (const x of [].concat(l.r.avisos || [], l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
     }
     const tot = [casas ? '🏠 ' + plural(casas, 'casa', 'casas') : '', reservas ? '📦 ' + plural(caixas, 'caixa', 'caixas') + ' em ' + plural(reservas, 'posição', 'posições') : '', soltas ? '🧩 ' + plural(soltas, 'posição', 'posições') + ' de soltas' : ''].filter(Boolean);
-    h += '<div class="pl-tot">' + (tot.length ? 'Total: ' + tot.join(' · ') : 'Nada pra planejar') + '</div>' + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('');
+    h += '<div class="pl-tot">' + (tot.length ? 'Total: ' + tot.join(' · ') : 'Nada pra planejar') + '</div>';
   }
-  return h + '</div>';
+  /* os avisos gerais (o que não leu em cada empresa, as medidas) do que já veio, cada um uma vez — também montando, ou com o plano parado
+     (o Codex, #1387: o que já está na tela não fica sem o aviso de que o giro não leu) */
+  const av = [];
+  for (const l of p.linhas) {
+    if (!l.r) continue;
+    for (const x of [].concat(l.r.avisos || [], l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
+  }
+  return h + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
 }
 
 /* ═══ (v119) 📥 GUARDAR um produto da nota: 1) a etiqueta da posição (o servidor diz qual é — na área de defeito, não); 2) quantas
