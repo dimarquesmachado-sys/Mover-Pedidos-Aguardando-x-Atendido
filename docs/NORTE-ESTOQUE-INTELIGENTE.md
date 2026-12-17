@@ -477,7 +477,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produto está em caixa master fechada não recebe nada até as caixas dela serem abertas (dito). `lugares`: as travas (defeito, a casa de outro, um produto por palete, até 2
   por bandeja — D6, a posição das caixas com código do produto — a entrada recusa ali —, o produto em outra forma na posição — a caixa
   fechada onde ele está solto, a solta onde está em caixa master, a caixa com outras peças ou de outra medida (até 2 cm por lado é a
-  mesma) —, o que se SABE que não cabe, a caixa de 25 kg acima do nível 01 — D3, a zona: a
+  mesma) —, a casa dele (a parte da casa é do `dividir`), o que se SABE que não cabe — em caixas inteiras, na reserva —, a caixa de 25 kg acima do nível 01 — D3, a zona: a
   solta e tudo do A/B sem casa só 🟢/🟡; a reserva no alto, e no chão — dito — quando o alto não tem lugar) e as notas, nesta ordem: o
   mesmo produto, perto da casa, a medida conhecida, o menor que cabe, o peso desce (D19) e o caminho. Cada sugestão com o porquê em
   uma linha ("🔴 perto da casa (A-01-01-01) · cabe mais 100"). A casa de caixas fechadas (D11) fica pra quando o dono apontar uma.

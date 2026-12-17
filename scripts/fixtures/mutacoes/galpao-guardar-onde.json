@@ -115,14 +115,8 @@
   {
    "nome": "l8 o que não cabe sugerido",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (lv !== null && lv < minimo) continue;\n",
-   "para": ""
-  },
-  {
-   "nome": "l9 a reserva só precisa de uma peça",
-   "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const minimo = parte === 'reserva' && pc ? pc : 1;",
-   "para": "const minimo = 1;"
+   "de": "      if (lv === 0) continue;",
+   "para": "      if (false) continue;"
   },
   {
    "nome": "l10 o A sem casa no alto",
@@ -279,6 +273,24 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "(!it.medida || !med || MedidaCaixa.mesma(it.medida, med))",
    "para": "(MedidaCaixa.mesma(it.medida, med))"
+  },
+  {
+   "nome": "l33 a reserva com caixa partida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "parte === 'reserva' && pc ? Math.floor(lv / pc) * pc : Math.floor(lv)",
+   "para": "Math.floor(lv)"
+  },
+  {
+   "nome": "l34 a solta com peça partida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "Math.floor(lv / pc) * pc : Math.floor(lv));",
+   "para": "Math.floor(lv / pc) * pc : lv);"
+  },
+  {
+   "nome": "l35 a casa dele recebe a reserva",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      if (casa && codigo === casa.codigo) continue;",
+   "para": "      if (false) continue;"
   }
  ]
 }
