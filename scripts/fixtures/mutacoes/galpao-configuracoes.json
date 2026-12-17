@@ -9,8 +9,8 @@
   {
    "nome": "g1 sem arquivo, desligado",
    "arquivo": "lib/galpao-configuracoes.js",
-   "de": "const PADRAO = Object.freeze({ carrinho: true });",
-   "para": "const PADRAO = Object.freeze({ carrinho: false });"
+   "de": "const PADRAO = Object.freeze({ carrinho: true, inventario_terminado: false });",
+   "para": "const PADRAO = Object.freeze({ carrinho: false, inventario_terminado: false });"
   },
   {
    "nome": "g2 o arquivo que não lê vira o padrão",
@@ -521,6 +521,30 @@
    "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
    "de": "subirUm(f, !!forcar, li)",
    "para": "subirUm(f, false, li)"
+  },
+  {
+   "nome": "i1 o inventário terminado por padrão",
+   "arquivo": "lib/galpao-configuracoes.js",
+   "de": "const PADRAO = Object.freeze({ carrinho: true, inventario_terminado: false });",
+   "para": "const PADRAO = Object.freeze({ carrinho: true, inventario_terminado: true });"
+  },
+  {
+   "nome": "i2 a tela sem a chave do inventário",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "  ['swInventario', 'inventario_terminado', 'efeitoInventario',",
+   "para": "  ['swCarrinho', 'carrinho', 'efeitoInventario',"
+  },
+  {
+   "nome": "i3 a chave do inventário com o efeito trocado",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "$(efeito).textContent = !config ? '' : lig ? ligado : desligado;",
+   "para": "$(efeito).textContent = !config ? '' : lig ? desligado : ligado;"
+  },
+  {
+   "nome": "i4 a chave parada sem ler",
+   "arquivo": "lib/checkout/painel/configuracoes-galpao.html",
+   "de": "    sw.disabled = !config || ocupado;",
+   "para": "    sw.disabled = ocupado;"
   }
  ]
 }

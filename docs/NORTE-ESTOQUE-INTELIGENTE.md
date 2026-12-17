@@ -273,7 +273,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produto (o mesmo produto por dois kits no mesmo pedido = uma). Classe por visitas: A até 80%, B até 95%, C o resto; com menos de 14
   dias de conferidos, ninguém tem classe. O produto sem visita na janela não entra (não vira C). O fluxo (cm³/dia) usa o volume da
   peça pela caixa master contada (a medida ÷ as peças) ou pela tabela do Bling; sem volume, sem fluxo. O item que não dá pra desmontar
-  fica fora da conta e é dito (`nao_sabidos`). Falta: a sazonalidade (6d4, da previsão).
+  fica fora da conta e é dito (`nao_sabidos`). Falta: a sazonalidade (6d4).
+- **Decidido (6d4, 16/12) — de onde vem a temporada.** A previsão do dashboard não enxerga data comemorativa: ela mistura o ritmo
+  dos últimos 30 dias com a média do período (lib/checkout/historico › previsao-vendas), o que o giro já mostra. O sinal de temporada
+  é o MESMO PERÍODO DO ANO PASSADO. O dono: "Se vc quiser saber pra tratar janeiro, pega do dashboard da girassol e da good o q
+  vendeu de itens" — o histórico de vendas de cada empresa (o Supabase do dashboard, `vendas_historico`, que começa em jan/2026: o
+  "ano passado" existe a partir de janeiro de 2027). O histórico vem do pedido do Bling: o Full vai junto (não dá pra separar) e o
+  kit vem como kit (desmonta pela peça do 6d1). E só conta o produto que **ainda tem estoque** (o dono: "É só tem q ver se tem
+  estoque ainda"): o que vendeu no ano passado mas não tem nada contado no galpão não ganha casa por temporada.
 - **Feito (6d3, 16/12) — os que saem juntos** (`lib/galpao-giro`, na mesma etapa). Dos mesmos pedidos conferidos: cada par de produtos
   do mesmo pedido conta uma vez por pedido, depois de desmontar os kits (os produtos de um kit são separados juntos, então o kit é o
   par mais forte que existe). A afinidade = os pedidos com os dois ÷ os pedidos com um OU o outro. Só conta o par com 10 pedidos
@@ -380,6 +387,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 
   Falta (6f2b): a tela 🏠 Casas, com a sugestão, o tamanho (6f1, com o volume da área = o que as casas somam) e o admin fixando ou
   trocando a casa, gravada no produto por empresa.
+- **Feito (16/12) — 📋 Inventário terminado** (`lib/galpao-configuracoes`, a chave nas ⚙️ Configurações de cada empresa; D18). O
+  padrão é desligado: o inventário ainda anda, e a posição sem nada contado pode só não ter sido contada. Enquanto isso, a casa
+  sugerida só usa as posições onde o produto já está. Ligada nas duas empresas do galpão, a posição sem nada contado vale como vazia.
 
 ### 6g — Onde guardar: a sugestão no 📥 Guardar
 
@@ -593,6 +603,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D15 | Quantos pedidos juntos um par precisa pra contar como afinidade | 10 pedidos nos 30 dias dos conferidos (o que o checkout guarda — 6d3) |
 | D16 | **Até que altura de longarina a empilhadeira guarda palete**, e quanto ela levanta lá no alto. A máquina (o dono, 16/12): Paletrans PTL 1654 Fast, 1.600 kg, elevação máxima 5,40 m | longarina com o topo até 530 cm (5,40 m − 10 cm pra passar o palete por cima dela); acima, o nível não recebe palete. Quanto ela levanta no alto: até ver a tabela de carga (a placa da máquina), vale o D3 |
 | D17 | A casa sugerida pode ir pra uma posição que tem **outro produto** contado? | não: só posição vazia ou que já tem o produto; tirar o que está lá é a troca de lugar (8b2), com o dia e o limite dela (D8) |
+| D18 | A casa sugerida pode usar uma posição **sem nada contado** enquanto o inventário anda? | não (o dono, 16/12: "Esperar o fim do inventário"): só a posição onde o produto já está, até o admin ligar 📋 Inventário terminado nas ⚙️ Configurações — nas duas empresas do galpão (a posição que uma não contou pode ter o da outra) |
 
 ---
 
