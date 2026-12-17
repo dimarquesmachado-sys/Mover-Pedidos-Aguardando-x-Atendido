@@ -49,7 +49,8 @@
   (no quadro do mapa, que gruda na tela), no celular na linha de baixo (relatorio-estoque-galpao › predioDetalhe, detalheHtml).
   (17/12, passo 6f2c1 do norte do estoque) 🏠 AS CASAS: a posição 🟢/🟡 de onde a separação tira cada produto A e B, das duas empresas
   numa escolha só (GET <prefixo>/localizacao-casas → lib/galpao-casa › juntar), com o alvo, o mínimo, o que cabe e o que precisa de
-  olho; os sem casa com o porquê (as peças de desenhar: lib/checkout/painel/relatorio-casas-galpao). Fixar e trocar a casa: o 6f2c2.
+  olho; os sem casa com o porquê (as peças de desenhar: lib/checkout/painel/relatorio-casas-galpao). (17/12, 6f2c2) 📌 Fixar, 🔁 Trocar
+  (o campo da posição abre embaixo do produto) e Soltar, na linha da casa (POST <prefixo>/localizacao-casa-fixar — o admin).
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -277,6 +278,12 @@
   .cs-casa{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline} .cs-tam{color:var(--calmo);font-size:13px} .cs-tam b{color:var(--texto)}
   .cs-levar{color:var(--girassol);font-size:13px}
   .cs-av{font-size:12.5px;color:var(--calmo)} .cs-av.forte{color:var(--pedido)}
+  /* (6f2c2) os botões da casa: do tamanho do texto, logo depois dela na mesma linha (quebram pra baixo só quando não cabem — nunca soltos
+     na outra ponta da tela, longe do produto: visto no print do notebook); o campo da posição */
+  .cs-acoes{display:inline-flex;gap:4px;margin-left:4px} .cs-bt{flex:none;white-space:nowrap;padding:2px 8px;font-size:12px;font-weight:600}
+  .cs-fixa{font-size:12.5px;color:var(--girassol)}
+  .cs-troca{display:flex;gap:4px;align-items:center;margin:2px 0}
+  .cs-troca input{flex:1 1 auto;min-width:0;max-width:220px;padding:4px 8px;font:inherit;font-size:14px;color:var(--texto);background:var(--noite);border:1px solid var(--campo-borda);border-radius:7px;text-transform:uppercase}
   /* as quebras: as abas, a ordem (no celular) e a planilha — numa linha */
   .rl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
   .rl-barra [role="tablist"]{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -543,9 +550,12 @@ const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
 const GUARDA = 'galpao_relatorio_estoque';   /* o que estava marcado, a quebra e a ordem — lembrados neste aparelho */
 const LIMITE = 200;                          /* linhas na tela (a planilha leva todas) */
-async function api(caminho){
+async function api(caminho, corpo){   /* (17/12, 6f2c2: com `corpo`, um POST — o 📌 da casa) */
   let r;
-  try { r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store' }); } catch (e) { throw new Error(SEM_REDE); }
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { throw new Error(SEM_REDE); }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
   if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
   if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || ('HTTP ' + r.status));
@@ -690,6 +700,11 @@ document.addEventListener('click', (ev) => {
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
   if (d.acao === 'e-atualizar') { carregarEspaco(); return; }
   if (d.acao === 'k-atualizar') { carregarCasas(); return; }
+  if (d.acao === 'k-fixar') { fixarCasa(d.emp, d.sku, d.cod); return; }
+  if (d.acao === 'k-soltar') { fixarCasa(d.emp, d.sku, ''); return; }
+  if (d.acao === 'k-trocar') { kTrocando = CSA.chaveDe({ empresa: d.emp, sku: d.sku }); kMsg = ''; desenharCasas(); const i = $('kCod'); if (i && typeof i.focus === 'function') i.focus(); return; }
+  if (d.acao === 'k-fechar') { kTrocando = null; desenharCasas(); return; }
+  if (d.acao === 'k-ok') { okTroca(); return; }
   if ((aberto === 'caminho' ? tocarCaminho : aberto === 'parado' ? tocarParado : tocarSaidas)(d)) return;
   if (!ruas || !sel) return;
   /* (13/12) o prédio da tabela: abre o que tem nele (de novo, fecha); o ✕ do detalhe fecha */
@@ -1123,9 +1138,10 @@ function desenharEspaco(){
    desenha (lib/checkout/painel/relatorio-casas-galpao). Não carregou: sem números (não se sabe), com o motivo — o da rota (a outra
    empresa que não respondeu: nada sugerido) */
 let kResp = null, kErro = '', kCarregando = false, kLido = null, kVez = 0;
+let kTrocando = null, kSalvando = false, kMsg = '', kMsgErro = false;   /* (6f2c2) o produto com o campo da posição aberto; o 📌 gravando; o que ele disse */
 async function carregarCasas(){
   const vez = ++kVez;
-  kCarregando = true; kErro = ''; $('kAtualizar').disabled = true;
+  kCarregando = true; kErro = ''; kMsg = ''; $('kAtualizar').disabled = true;
   desenharCasas();
   try {
     const r = await api('/localizacao-casas');
@@ -1141,14 +1157,46 @@ async function carregarCasas(){
 }
 function desenharCasas(){
   const r = kResp;
-  $('kAviso').textContent = kCarregando ? 'Lendo o giro, o estoque contado e as medidas…' : kErro ? 'Não deu pra ler as casas: ' + kErro : '';
-  $('kAviso').className = 'msg' + (kErro ? ' erro' : '');
+  $('kAviso').textContent = kSalvando ? 'Gravando a casa…' : kMsg ? kMsg : kCarregando ? 'Lendo o giro, o estoque contado e as medidas…' : kErro ? 'Não deu pra ler as casas: ' + kErro : '';
+  $('kAviso').className = 'msg' + ((kMsg && kMsgErro) || (!kMsg && kErro) ? ' erro' : '');
   $('kLido').textContent = kLido ? 'lido às ' + kLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
   $('kNumeros').innerHTML = r ? CSA.numerosHtml(r) : '';
   $('kNotas').innerHTML = r ? CSA.notasHtml(r) : '';
-  $('kLista').innerHTML = r ? CSA.listaHtml(r, MOD) : '';
-  $('kSemCasa').innerHTML = r ? CSA.semCasaHtml(r) : '';
+  const digitado = $('kCod') ? $('kCod').value : '';   /* (o redesenho no meio da digitação não apaga o que foi digitado) */
+  const opc = { trocando: kTrocando, salvando: kSalvando };   /* (gravando: os botões vêm apagados — um 📌 por vez, o 2º toque não grava em dobro) */
+  $('kLista').innerHTML = r ? CSA.listaHtml(r, MOD, opc) : '';
+  $('kSemCasa').innerHTML = r ? CSA.semCasaHtml(r, opc) : '';
+  if (digitado && $('kCod')) $('kCod').value = digitado;
 }
+/* (6f2c2) 📌 fixar (codigo), trocar (a posição digitada) ou soltar ('') a casa de um produto — e ler as casas de novo (a escolha dos
+   outros muda com ela). O que o servidor recusou vai dito no alto, com o porquê dele */
+async function fixarCasa(emp, sku, codigo){
+  if (kSalvando || !sku) return;
+  kSalvando = true; kMsg = ''; desenharCasas();
+  let msg = '', erro = false;
+  try {
+    const r = await api('/localizacao-casa-fixar', { empresa: emp || '', sku, codigo });
+    msg = r.fixa ? '📌 A casa do ' + sku + ' agora é ' + r.fixa.codigo + '.' : r.antes ? 'A casa do ' + sku + ' foi solta: vale a sugestão.' : 'A casa do ' + sku + ' já estava solta.';
+    kTrocando = null;
+  } catch (e) { msg = 'Não gravou: ' + (e.message || 'erro'); erro = true; }
+  kSalvando = false;
+  if (!erro) {
+    await carregarCasas();
+    if (kErro) { msg += ' Mas não deu pra ler as casas de novo: ' + kErro + ' — toque em 🔄.'; erro = true; }   /* (gravou, e a lista não veio: os dois ditos) */
+  }
+  kMsg = msg; kMsgErro = erro; desenharCasas();
+}
+function okTroca(){
+  const i = $('kCod');
+  if (!i) return;
+  const cod = String(i.value || '').trim();
+  if (!cod) { kMsg = 'Digite a posição da casa (ex.: A-02-01-01).'; kMsgErro = true; desenharCasas(); const j = $('kCod'); if (j && typeof j.focus === 'function') j.focus(); return; }
+  fixarCasa(i.dataset.emp, i.dataset.sku, cod);
+}
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target && ev.target.id === 'kCod') { ev.preventDefault(); okTroca(); }
+  if (ev.key === 'Escape' && ev.target && ev.target.id === 'kCod') { kTrocando = null; desenharCasas(); }
+});
 /* o toque num botão do 4º relatório → true (era com ele) */
 function tocarParado(d){
   if (d.acao === 'p-atualizar') { carregarParado(true); return true; }

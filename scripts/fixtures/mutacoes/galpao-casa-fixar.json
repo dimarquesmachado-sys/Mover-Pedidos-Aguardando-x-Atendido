@@ -1,0 +1,399 @@
+{
+ "origem": "17/12/2026 — passo 6f2c2 do norte do estoque: a 🏠 casa fixada pelo admin (o arquivo, a escolha, a rota e a aba)",
+ "_nota": "as mutações da tela (h*) são vigiadas pelo teste da tela dos relatórios (a tela rodando, com o servidor de mentira)",
+ "testes": [
+  "scripts/teste-galpao-casa-fixar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 sem arquivo vira erro",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "if (e && e.code === 'ENOENT') return { ok: true, fixas: {} };",
+   "para": "if (false) return { ok: true, fixas: {} };"
+  },
+  {
+   "nome": "f2 a linha sem posição aceita",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "if (!f || typeof f !== 'object' || !textoOk(f.codigo) || !chave(s))",
+   "para": "if (!f || typeof f !== 'object')"
+  },
+  {
+   "nome": "f3 a casa de outro aceita",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "if (de) return { ok: false, status: 409,",
+   "para": "if (false) return { ok: false, status: 409,"
+  },
+  {
+   "nome": "f4 o mesmo produto conta como outro",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "find((s) => s !== sku && fixas[s].codigo === codigo)",
+   "para": "find((s) => fixas[s].codigo === codigo)"
+  },
+  {
+   "nome": "f5 o arquivo estragado vira vazio na gravação",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "  if (!atual.ok) return { ok: false, status: 500, erro: atual.erro + ' — nada foi mudado' };\n  const fixas = Object.assign({}, atual.fixas)",
+   "para": "  const fixas = Object.assign({}, atual.fixas || {})"
+  },
+  {
+   "nome": "f6 soltar o que não está grava",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "    if (!antes) return { ok: true, sku, fixa: null, antes: null, fixas };   /* (já estava solta: nada a gravar) */\n",
+   "para": ""
+  },
+  {
+   "nome": "f7 o SKU sem a chave do galpão",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();",
+   "para": "const chave = (s) => String(s == null ? '' : s);"
+  },
+  {
+   "nome": "f8 sem quem fixou",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "fixas[sku] = { codigo, por: String(x.quem || '').slice(0, 80) || null,",
+   "para": "fixas[sku] = { codigo, por: null,"
+  },
+  {
+   "nome": "f9 sem SKU aceito",
+   "arquivo": "lib/galpao-casas-fixas.js",
+   "de": "  if (!sku) return { ok: false, status: 400, erro: 'falta o SKU do produto' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s1 a fixada depois da sugestão",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (f && typeof f.codigo === 'string' && f.codigo && !tomada[f.codigo]) registra(",
+   "para": "    if (false) registra("
+  },
+  {
+   "nome": "s2 a fixada não toma a posição",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "  const registra = (l, q, extra) => {\n    tomada[q.codigo] = l.sku;",
+   "para": "  const registra = (l, q, extra) => {\n    if (!(extra && extra.fixa)) tomada[q.codigo] = l.sku;"
+  },
+  {
+   "nome": "s3 a fixada recalculada no 1º",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (escolhida[l.sku]) continue;   /* (a fixada já tem a dela) */\n",
+   "para": ""
+  },
+  {
+   "nome": "s4 a fixada sem o já está",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "registra(l, f, { ja_esta: (Array.isArray(ocup[f.codigo]) ? ocup[f.codigo] : []).indexOf(l.sku) >= 0, fixa: true });",
+   "para": "registra(l, f, { ja_esta: false, fixa: true });"
+  },
+  {
+   "nome": "s5 a fixada nunca congestiona",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (c && (c.ja_esta || c.fixa) && visA(l) > 0",
+   "para": "if (c && c.ja_esta && visA(l) > 0"
+  },
+  {
+   "nome": "j1 a fixada fora da planta vale",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (!q) fixaNaoVale[f.k] =",
+   "para": "    if (false) fixaNaoVale[f.k] ="
+  },
+  {
+   "nome": "j2 a fixada na área de defeito vale",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    else if (q.defeito) fixaNaoVale[f.k] =",
+   "para": "    else if (false) fixaNaoVale[f.k] ="
+  },
+  {
+   "nome": "j3 duas fixadas na mesma posição",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    else if (fixadaEm[f.codigo]) fixaNaoVale[f.k] =",
+   "para": "    else if (false) fixaNaoVale[f.k] ="
+  },
+  {
+   "nome": "j4 fica a mais nova",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "pedidas.sort((a, b) => (String(a.em || '') < String(b.em || '') ? -1 : String(a.em || '') > String(b.em || '') ? 1",
+   "para": "pedidas.sort((a, b) => (String(a.em || '') < String(b.em || '') ? 1 : String(a.em || '') > String(b.em || '') ? -1"
+  },
+  {
+   "nome": "j5 a fixada do C vale",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (pk && COM_CASA.indexOf(pk.classe) >= 0 && fx[s]",
+   "para": "if (pk && fx[s]"
+  },
+  {
+   "nome": "j6 a escolha sem as fixadas",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "const r = sugerir({ produtos, posicoes, ocupacao, cabe, fixas });",
+   "para": "const r = sugerir({ produtos, posicoes, ocupacao, cabe });"
+  },
+  {
+   "nome": "j7 sem quem fixou na casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "Object.assign(fora, { fixa: true, fixa_por: fixas[k].por, fixa_em: fixas[k].em });",
+   "para": "Object.assign(fora, { fixa: true });"
+  },
+  {
+   "nome": "j8 sem o outro produto contado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "      if (outros.length) fora.outros = outros.slice(0, 5);\n",
+   "para": ""
+  },
+  {
+   "nome": "j9 o aviso da que não vale some",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    if (fixaNaoVale[k]) fora.fixa_nao_vale = fixaNaoVale[k];\n",
+   "para": ""
+  },
+  {
+   "nome": "j10 o aviso some no sem casa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    fixaNaoVale[k] ? { fixa_nao_vale: fixaNaoVale[k] } : {}));",
+   "para": "    {}));"
+  },
+  {
+   "nome": "j11 o erro das fixadas calado",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    p.corpo.fixas_erro ? { fixas_erro: p.corpo.fixas_erro } : {}));",
+   "para": "    {}));"
+  },
+  {
+   "nome": "r1 o estoquista fixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!admAqui) { json(res, 403, { ok: false, erro: 'só o admin fixa a casa' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 a outra empresa do galpão não confere",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if (v) ler.push({ id: v.id, nome: v.nome, r: await daVizinha(v, quem, '/localizacao-casas', 'GET', {}), vz: true });\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 a vizinha fora: fixa no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "            if (!(l.r.st === 200 && c && c.ok === true) || c.fixas_erro) {",
+   "para": "            if (!(c && c.fixas) && false) {"
+  },
+  {
+   "nome": "r4 a casa de outro aceita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "            if (de) { json(res, 409,",
+   "para": "            if (false) { json(res, 409,"
+  },
+  {
+   "nome": "r5 o mesmo SKU das duas é o mesmo produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "!(s === sku && (l.vz ? daVz : !daVz))",
+   "para": "!(s === sku)"
+  },
+  {
+   "nome": "r6 o da vizinha gravado aqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      const r = daVz ? await daVizinha(v, quem, rota, 'POST', {}, corpo) : await atender(quem, rota, 'POST', {}, corpo);",
+   "para": "      const r = await atender(quem, rota, 'POST', {}, corpo);"
+  },
+  {
+   "nome": "r7 a posição fora da planta aceita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!b.endereco) { json(res, 400, { ok: false, erro: b.codigo + ' não está cadastrada na planta' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r8 a área de defeito aceita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (ehDefeito(b.endereco.codigo)) { json(res, 400, { ok: false, erro: b.endereco.codigo + ' é área de defeito: não é casa de produto' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r9 sem o giro, fixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!lg.ok || !lg.dados) { json(res, 409,",
+   "para": "        if (false) { json(res, 409,"
+  },
+  {
+   "nome": "r10 o C com casa fixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!pg || GCASA.COM_CASA.indexOf(pg.classe) < 0) { json(res, 400,",
+   "para": "if (!pg) { json(res, 400,"
+  },
+  {
+   "nome": "r11 a parte sem as fixadas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "nomes, fixas: fx.ok ? fx.fixas : {}, caixas:",
+   "para": "nomes, caixas:"
+  },
+  {
+   "nome": "r12 o erro das fixadas calado na parte",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "cfg.ok ? {} : { config_erro: cfg.erro }, fx.ok ? {} : { fixas_erro: fx.erro }));",
+   "para": "cfg.ok ? {} : { config_erro: cfg.erro }));"
+  },
+  {
+   "nome": "r13 grava o código digitado (sem o da planta)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        codigo = b.endereco.codigo;\n",
+   "para": "        codigo = pedido;\n"
+  },
+  {
+   "nome": "r14 a empresa estranha cai aqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (dn && dn !== EU && !daVz) { json(res, 400,",
+   "para": "      if (false) { json(res, 400,"
+  },
+  {
+   "nome": "r15 a resposta da vizinha sem o nome dela",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      json(res, r.st, daVz ? respostaDaVizinha(v, r) : r.corpo);",
+   "para": "      json(res, r.st, r.corpo);"
+  },
+  {
+   "nome": "k1 a fixada com o 📌 Fixar",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "      var acoes = c.fixa === true ? bt('k-trocar'",
+   "para": "      var acoes = false ? bt('k-trocar'"
+  },
+  {
+   "nome": "k2 sem o fixada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "      var fixa = c.fixa === true ? '<b class=\"cs-fixa\"",
+   "para": "      var fixa = false ? '<b class=\"cs-fixa\""
+  },
+  {
+   "nome": "k3 a fixada fora da zona calada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (c.fixa && c.zona !== 'ouro' && c.zona !== 'mao') h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "k4 o outro produto calado",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (Array.isArray(c.outros) && c.outros.length) h +=",
+   "para": "    if (false) h +="
+  },
+  {
+   "nome": "k5 a que não vale calada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (c.fixa_nao_vale) h += '<div class=\"cs-av forte\">⚠️ ' + esc(c.fixa_nao_vale) + '</div>';\n",
+   "para": ""
+  },
+  {
+   "nome": "k6 o campo em todo produto",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (!o || o.trocando !== chaveDe(c)) return '';",
+   "para": "    if (!o || !o.trocando) return '';"
+  },
+  {
+   "nome": "k7 gravando, botões acesos",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(o && o.salvando ? ' disabled' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "k8 o sem casa sem Escolher",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "<span class=\"cs-acoes\">' + bt('k-trocar', c, '🏠 Escolher'",
+   "para": "<span class=\"cs-acoes\">' + ('' && bt('k-trocar', c, '🏠 Escolher')"
+  },
+  {
+   "nome": "k9 o erro das fixadas calado na tela",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    emps.forEach(function (e) { if (e.fixas_erro) h +=",
+   "para": "    emps.forEach(function (e) { if (false) h +="
+  },
+  {
+   "nome": "k10 a chave sem a empresa",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "function chaveDe(c) { return (c.empresa || '') + '|' + c.sku; }",
+   "para": "function chaveDe(c) { return c.sku; }"
+  },
+  {
+   "nome": "h1 um toque por vez",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (kSalvando || !sku) return;",
+   "para": "  if (!sku) return;",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h2 o vazio grava",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (!cod) { kMsg = 'Digite a posição da casa (ex.: A-02-01-01).';",
+   "para": "  if (false) { kMsg = 'Digite a posição da casa (ex.: A-02-01-01).';",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h3 gravou e não relê",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    await carregarCasas();\n    if (kErro)",
+   "para": "    if (kErro)",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h4 a recusa relê e fecha",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    kTrocando = null;\n  } catch (e) { msg = 'Não gravou: '",
+   "para": "  } catch (e) { kTrocando = null; msg = 'Não gravou: '",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h5 o Enter não grava",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (ev.key === 'Enter' && ev.target && ev.target.id === 'kCod') { ev.preventDefault(); okTroca(); }",
+   "para": "  if (false) { ev.preventDefault(); okTroca(); }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h6 o Esc não fecha",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  if (ev.key === 'Escape' && ev.target && ev.target.id === 'kCod') { kTrocando = null; desenharCasas(); }",
+   "para": "  if (false) { kTrocando = null; desenharCasas(); }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h7 soltar manda a posição",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (d.acao === 'k-soltar') { fixarCasa(d.emp, d.sku, ''); return; }",
+   "para": "if (d.acao === 'k-soltar') { fixarCasa(d.emp, d.sku, d.cod || 'X'); return; }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h8 a lista que não veio calada",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "    if (kErro) { msg += ' Mas não deu pra ler",
+   "para": "    if (false) { msg += ' Mas não deu pra ler",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h9 o POST sem o corpo em JSON",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });\n  } catch (e) { throw new Error(SEM_REDE); }",
+   "para": "headers: {}, body: JSON.stringify(corpo) });\n  } catch (e) { throw new Error(SEM_REDE); }",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  },
+  {
+   "nome": "h10 o trocar sem limpar a mensagem",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "kTrocando = CSA.chaveDe({ empresa: d.emp, sku: d.sku }); kMsg = '';",
+   "para": "kTrocando = CSA.chaveDe({ empresa: d.emp, sku: d.sku });",
+   "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+   ]
+  }
+ ]
+}

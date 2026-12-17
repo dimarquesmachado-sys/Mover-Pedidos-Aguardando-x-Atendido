@@ -713,8 +713,8 @@
   {
    "nome": "h19 a leitura vai sem a sessão",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store' });",
-   "para": "r = await fetch(MOD + caminho);",
+   "de": "    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }",
+   "para": "    r = await fetch(MOD + caminho, corpo === undefined ? {}",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
    ]

@@ -179,11 +179,11 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
     /* a LISTA: a linha inteira do 1º (a foto, o nome, os códigos, a empresa com as duas, a casa com o link, o tamanho) */
     const li = K.listaHtml(rr, '/girassol-backup-offline');
     assert.ok(li.startsWith('<div class="cs-lin"><div class="foto rl-det-foto" style="background-image:url(&quot;https://f/d.jpg&quot;)"></div><div class="cs-txt"><b class="cs-nome">Disco de corte</b><small>DISCO · Magazine Girassol · A · 2,5 visitas/dia</small>' +
-      '<div class="cs-casa">🏠 <a class="rl-pos" href="/girassol-backup-offline/localizacao?pos=A-02-01-02" title="Abrir no 📍 Mapeamento">A-02-01-02</a> 🟢 <small>já está aqui</small></div>' +
+      '<div class="cs-casa">🏠 <a class="rl-pos" href="/girassol-backup-offline/localizacao?pos=A-02-01-02" title="Abrir no 📍 Mapeamento">A-02-01-02</a> 🟢 <small>já está aqui</small><span class="cs-acoes"><button type="button" class="cs-bt" data-acao="k-fixar" data-emp="girassol" data-sku="DISCO" data-cod="A-02-01-02" title="Fixar a casa aqui: fica até você soltar">📌 Fixar</button><button type="button" class="cs-bt" data-acao="k-trocar" data-emp="girassol" data-sku="DISCO" title="Fixar a casa em outra posição">🔁 Trocar</button></span></div>' +
       '<div class="cs-tam">alvo <b>40</b> (4 cx) · mínimo <b>8</b> · cabe <b>60</b> · ≈ 10 dias</div></div></div>'), li);
     /* o da GOOD: sem nome, o SKU; pra levar; o que não se sabe é "—"; peça solta (sem "cx"); a rua cheia e o par perto */
     assert.ok(li.includes('<div class="foto vazia rl-det-foto"></div><div class="cs-txt"><b class="cs-nome">BROCA</b><small>BROCA · GOOD Import · B · 1 visita/dia</small>'), li);
-    assert.ok(li.includes('B-04-01-01</a> 🟡 <b class="cs-levar">➡️ levar pra cá</b></div><div class="cs-tam">alvo <b>6</b> · mínimo <b>2</b> · cabe <b>—</b> · ≈ 1 dia</div>' +
+    assert.ok(li.includes('B-04-01-01</a> 🟡 <b class="cs-levar">➡️ levar pra cá</b><span class="cs-acoes"><button type="button" class="cs-bt" data-acao="k-fixar" data-emp="good" data-sku="BROCA" data-cod="B-04-01-01" title="Fixar a casa aqui: fica até você soltar">📌 Fixar</button><button type="button" class="cs-bt" data-acao="k-trocar" data-emp="good" data-sku="BROCA" title="Fixar a casa em outra posição">🔁 Trocar</button></span></div><div class="cs-tam">alvo <b>6</b> · mínimo <b>2</b> · cabe <b>—</b> · ≈ 1 dia</div>' +
       '<div class="cs-av">sem a medida da posição: sem máximo (—)</div><div class="cs-av forte">🚦 a rua B passa de ~40% das visitas da classe A</div><div class="cs-av">🤝 perto do TAMPA (saem juntos)</div>'), li);
     assert.ok(li.includes('<div class="cs-tam">alvo <b>—</b> · mínimo <b>8</b> · cabe <b>60</b></div><div class="cs-av forte">⚠️ casa pequena demais: o maior pedido comum (12) + 1 caixa (10) não cabem em 20 peças</div>' +
       '<div class="cs-av forte">⚠️ o mínimo de 30 peças passa da casa menos uma caixa: fica em 10</div>'), 'o que precisa de olho, forte: ' + li);
@@ -196,7 +196,7 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
     assert.strictEqual(K.listaHtml(null, ''), '');
     /* os SEM CASA, com o porquê */
     assert.strictEqual(K.semCasaHtml(rr), '<h3 class="rl-sub">❔ Sem casa</h3><div class="cs-lin"><div class="foto vazia rl-det-foto"></div><div class="cs-txt"><b class="cs-nome">Lixa 80</b><small>LIXA · GOOD Import · A · 0,5 visitas/dia</small>' +
-      '<div class="cs-av">nenhuma posição 🟢/🟡 livre onde ele caiba</div></div></div>');
+      '<div class="cs-casa"><span class="cs-av">nenhuma posição 🟢/🟡 livre onde ele caiba</span><span class="cs-acoes"><button type="button" class="cs-bt" data-acao="k-trocar" data-emp="good" data-sku="LIXA" title="Escolher a casa dele (fixada)">🏠 Escolher</button></span></div></div></div>');
     assert.strictEqual(K.semCasaHtml({ sem_casa: [] }), '');
     /* a lista longa corta e diz quantas ficaram */
     const muitas = []; for (let i = 0; i < K.MAX_LINHAS + 2; i++) muitas.push(casa({ sku: 'P' + i }));

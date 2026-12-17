@@ -249,7 +249,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
   const relogio = (ms) => class extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } };
   function abrir(o) {
     const op = o || {};
-    const els = {}, pedidos = [], baixadas = [], guardado = { v: op.guardado === undefined ? null : op.guardado };
+    const els = {}, pedidos = [], corpos = [], baixadas = [], guardado = { v: op.guardado === undefined ? null : op.guardado };
     /* (13/12, o mapa na planta) o que ela usa do navegador: o estilo (com as variáveis), os atributos, quem é o pai (o desenho muda de relatório) e a
        largura do quadro — `op.larguraPlanta` (px; 0 = fora da tela), a de um celular por padrão */
     const estilo = () => ({ vars: {}, setProperty(k, v) { this.vars[k] = v; } });
@@ -262,14 +262,17 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     const larguraPlanta = { v: op.larguraPlanta === undefined ? 340 : op.larguraPlanta };
     Object.defineProperty(el('plantaRolagem'), 'clientWidth', { get: () => larguraPlanta.v });
     el('plantaCaixa').hidden = true;   /* (a marcação traz o desenho escondido — conferido lá em cima, na tela montada) */
-    let ouvClique = null, recarregou = 0;
+    let ouvClique = null, ouvTecla = null, recarregou = 0;
     const ouvJanela = {};
     const blobs = [];
     const respostas = { planta: op.planta || (() => ({ ok: true, ruas })), tudo: op.tudo || (() => ({ ok: true, produtos: PRODUTOS, vizinha: { id: 'good', nome: 'GOOD' } })), logout: () => ({ ok: true }),
       saidas: op.saidas || ((u) => saidasDe(u)),   /* (13/12, 10b: o que saiu — a resposta da rota, pelo período pedido na URL) */
-      caminho: op.caminho || ((u) => caminhoDe(u)) };   /* (13/12, 10c: as viagens) */
+      caminho: op.caminho || ((u) => caminhoDe(u)),   /* (13/12, 10c: as viagens) */
+      /* (17/12, 6f2c: as 🏠 casas e o 📌 fixar — o corpo do POST vai em `corpos`) */
+      casas: op.casas || (() => ({ ok: true, inventario_terminado: true, empresas: [], casas: [], sem_casa: [], uso_rua: {}, area_cm3: null })),
+      fixar: op.fixar || ((c) => ({ ok: true, sku: c.sku, fixa: c.codigo ? { codigo: c.codigo, por: 'chefe', em: '2026-12-17T12:00:00.000Z' } : null, antes: c.codigo ? null : { codigo: 'X' } })) };
     const outros = Object.assign({}, op.outros);   /* (o que mais o aparelho lembra: o relatório aberto, o período das saídas) */   /* (`op.tudo`/`op.planta`: a resposta de quando a tela ABRE) */
-    const caixa = { document: { getElementById: el, createElement: (tag) => comTexto(no({ tag, dataset: {} })), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, body: no({}) },
+    const caixa = { document: { getElementById: el, createElement: (tag) => comTexto(no({ tag, dataset: {} })), addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; if (tp === 'keydown') ouvTecla = f; }, body: no({}) },
       location: { reload() { recarregou++; }, search: op.busca || '' },
       localStorage: op.semArmazenamento ? { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); }, removeItem() { throw new Error('bloqueado'); } }
         /* (o mapa: os testes de antes olham as FILEIRAS — o aparelho deles "lembra" 'ruas'; os do mapa na planta abrem com `mapa: null`, nada lembrado) */
@@ -282,7 +285,9 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       setTimeout: (f) => { f(); }, console, JSON, Date: op.agora === undefined ? Date : relogio(op.agora), String, Array, Object, Error, Number, Math, Promise, encodeURIComponent,
       fetch: async (u, opc) => {
         pedidos.push([u, (opc && opc.method) || 'GET', opc && opc.credentials, opc && opc.cache]);
-        const c = await (u === marca.PREFIXO + '/enderecos-planta' ? respostas.planta() : u === marca.PREFIXO + '/localizacao-tudo' ? respostas.tudo() : u === marca.PREFIXO + '/logout' ? respostas.logout()
+        if (opc && opc.body) corpos.push([u, opc.headers && opc.headers['Content-Type'], JSON.parse(opc.body)]);
+        const c = await (u === marca.PREFIXO + '/localizacao-casas' ? respostas.casas() : u === marca.PREFIXO + '/localizacao-casa-fixar' ? respostas.fixar(JSON.parse(opc.body))
+          : u === marca.PREFIXO + '/enderecos-planta' ? respostas.planta() : u === marca.PREFIXO + '/localizacao-tudo' ? respostas.tudo() : u === marca.PREFIXO + '/logout' ? respostas.logout()
           : u.indexOf(marca.PREFIXO + '/galpao-relatorios-saidas') === 0 ? respostas.saidas(u) : u.indexOf(marca.PREFIXO + '/galpao-relatorios-caminho') === 0 ? respostas.caminho(u) : { _st: 404, ok: false });
         if (c instanceof Error) throw c;
         return { ok: c.ok !== false && !c._st, status: c._st || 200, json: async () => c };
@@ -292,7 +297,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     for (const s of scripts) vm.runInContext(s, caixa);
     const botao = (dataset, classes) => ({ disabled: false, dataset, classList: { contains: (c) => (classes || []).indexOf(c) >= 0 } });
     const clicar = (b) => ouvClique({ target: { closest: (s) => { assert.strictEqual(s, 'button'); return b; } } });
-    return { caixa, el, pedidos, baixadas, blobs, guardado, outros, respostas, botao, clicar, recarregou: () => recarregou, larguraPlanta, ouvJanela,
+    return { caixa, el, pedidos, corpos, tecla: (ev) => ouvTecla(ev), baixadas, blobs, guardado, outros, respostas, botao, clicar, recarregou: () => recarregou, larguraPlanta, ouvJanela,
       /* (13/12) a planta: os botões que estão no desenho, em que relatório ele está e de que tamanho */
       plBotoes: () => el('plantaBotoes').innerHTML, plCasa: () => (el('plantaCaixa').parentNode ? el('plantaCaixa').parentNode.id : null),
       plTamanho: () => [el('planta').style.width, el('planta').style.height, el('plantaDesenho').style.vars['--k'], el('plantaDesenho').style.transform],
@@ -1592,6 +1597,62 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* a marcação e o estilo: na linha das abas, à direita (no celular, na de baixo); a escolhida acesa */
     const css = telaHtml.slice(telaHtml.indexOf('<style>'), telaHtml.indexOf('</style>'));
     assert.ok(css.includes('.rl-emp{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto} .rl-emp:empty{display:none}') && css.includes('.rl-emp button[aria-pressed="true"]{background:var(--girassol);') && css.includes('.rl-topo{display:flex;align-items:center;'));
+  }
+
+  { /* (17/12, 6f2c1-2) 🏠 AS CASAS: a aba pede as casas; 📌 Fixar, 🔁 Trocar (o campo, o OK e o Enter), Soltar; o recusado é dito e não
+       relê; um toque por vez */
+    const CASAS = { ok: true, inventario_terminado: true, area_cm3: 100, uso_rua: {}, empresas: [{ id: 'girassol', nome: 'Girassol', giro: { em: '2026-12-17T06:00:00.000Z', dias_de_dado: 30, com_classe: true } }],
+      casas: [{ empresa: 'girassol', sku: 'DISCO', nome: 'Disco', classe: 'A', visitas_dia: 2, codigo: 'A-02-01-02', zona: 'ouro', rua: 'A', andar: 1, ja_esta: true, caixa: 1, alvo: 4, alvo_caixas: 4, minimo: 2, maximo: 10, cobre_dias: 2, avisos: [] }], sem_casa: [] };
+    let recusa = null;
+    const t = abrir({ outros: { galpao_relatorio_aberto: 'casas' }, casas: () => CASAS, fixar: (c) => (recusa ? recusa : { ok: true, sku: c.sku, fixa: c.codigo ? { codigo: c.codigo.toUpperCase() } : null, antes: c.codigo ? null : { codigo: 'A-02-01-02' } }) });
+    await folga();
+    const lidas = () => t.pedidos.filter((x) => x[0] === marca.PREFIXO + '/localizacao-casas').length;
+    assert.deepStrictEqual([t.relAberto(), t.el('relCasas').hidden, lidas(), /data-acao="k-fixar" data-emp="girassol" data-sku="DISCO" data-cod="A-02-01-02"/.test(t.el('kLista').innerHTML)], ['casas', false, 1, true], 'a aba abre e lê as casas');
+    await t.toque({ acao: 'k-fixar', emp: 'girassol', sku: 'DISCO', cod: 'A-02-01-02' });
+    assert.deepStrictEqual(t.corpos, [[marca.PREFIXO + '/localizacao-casa-fixar', 'application/json', { empresa: 'girassol', sku: 'DISCO', codigo: 'A-02-01-02' }]]);
+    assert.deepStrictEqual(t.pedidos.filter((x) => x[1] === 'POST').map((x) => x.slice(2)), [['same-origin', 'no-store']], 'com a sessão');
+    assert.deepStrictEqual([lidas(), t.el('kAviso').textContent, t.el('kAviso').className], [2, '📌 A casa do DISCO agora é A-02-01-02.', 'msg'], 'gravou: lê as casas de novo e diz');
+    /* 🔁 Trocar: o campo abre embaixo do produto; vazio não grava; o OK grava o digitado e fecha o campo */
+    await t.toque({ acao: 'k-trocar', emp: 'girassol', sku: 'DISCO' });
+    assert.ok(t.el('kLista').innerHTML.includes('<div class="cs-troca"><input id="kCod"') && t.el('kAviso').textContent === '', 'o campo abre (e a mensagem de antes sai)');
+    t.el('kCod').dataset = { emp: 'girassol', sku: 'DISCO' }; t.el('kCod').value = '  ';
+    await t.toque({ acao: 'k-ok' });
+    assert.deepStrictEqual([t.corpos.length, t.el('kAviso').textContent, t.el('kAviso').className], [1, 'Digite a posição da casa (ex.: A-02-01-01).', 'msg erro'], 'sem a posição: nada gravado, dito');
+    t.el('kCod').value = 'b-04-01-01';
+    await t.toque({ acao: 'k-ok' });
+    assert.deepStrictEqual([t.corpos[1][2], t.el('kAviso').textContent, t.el('kLista').innerHTML.includes('id="kCod"'), lidas()], [{ empresa: 'girassol', sku: 'DISCO', codigo: 'b-04-01-01' }, '📌 A casa do DISCO agora é B-04-01-01.', false, 3]);
+    /* o Enter no campo também grava; o Esc fecha */
+    await t.toque({ acao: 'k-trocar', emp: 'girassol', sku: 'DISCO' });
+    t.el('kCod').dataset = { emp: 'girassol', sku: 'DISCO' }; t.el('kCod').value = 'A-03-01-01';
+    let parou = 0;
+    t.tecla({ key: 'Enter', target: { id: 'kCod' }, preventDefault() { parou++; } }); await folga();
+    assert.deepStrictEqual([t.corpos[2][2].codigo, parou], ['A-03-01-01', 1]);
+    await t.toque({ acao: 'k-trocar', emp: 'girassol', sku: 'DISCO' });
+    t.tecla({ key: 'Escape', target: { id: 'kCod' } }); await folga();
+    assert.ok(!t.el('kLista').innerHTML.includes('id="kCod"'), 'o Esc fecha o campo');
+    t.tecla({ key: 'Enter', target: { id: 'outro' }, preventDefault() { parou++; } }); await folga();
+    assert.deepStrictEqual([t.corpos.length, parou], [3, 1], 'o Enter fora do campo não é com ele');
+    /* o servidor recusa: dito com o porquê, o campo continua aberto (dá pra corrigir), as casas não são relidas */
+    recusa = { _st: 409, ok: false, erro: 'A-02-01-02 já é a casa fixada do X' };
+    await t.toque({ acao: 'k-trocar', emp: 'girassol', sku: 'DISCO' });
+    t.el('kCod').dataset = { emp: 'girassol', sku: 'DISCO' }; t.el('kCod').value = 'A-02-01-02';
+    const antes = lidas();
+    await t.toque({ acao: 'k-ok' });
+    assert.deepStrictEqual([t.el('kAviso').textContent, t.el('kAviso').className, t.el('kLista').innerHTML.includes('id="kCod"'), lidas()], ['Não gravou: A-02-01-02 já é a casa fixada do X', 'msg erro', true, antes]);
+    recusa = null;
+    /* Soltar: o código vazio */
+    await t.toque({ acao: 'k-soltar', emp: 'girassol', sku: 'DISCO' });
+    assert.deepStrictEqual([t.corpos[t.corpos.length - 1][2], t.el('kAviso').textContent], [{ empresa: 'girassol', sku: 'DISCO', codigo: '' }, 'A casa do DISCO foi solta: vale a sugestão.']);
+    /* gravou, mas a lista não veio de novo: os dois ditos (nunca o "agora é" sozinho com a lista vazia) */
+    { const t2 = abrir({ outros: { galpao_relatorio_aberto: 'casas' }, casas: () => CASAS }); await folga();
+      t2.respostas.casas = () => ({ _st: 500, ok: false, erro: 'caiu' });
+      await t2.toque({ acao: 'k-fixar', emp: 'girassol', sku: 'DISCO', cod: 'A-02-01-02' });
+      assert.deepStrictEqual([t2.el('kAviso').textContent, t2.el('kAviso').className], ['📌 A casa do DISCO agora é A-02-01-02. Mas não deu pra ler as casas de novo: caiu — toque em 🔄.', 'msg erro']); }
+    /* um toque por vez: o 2º, enquanto o 1º grava, não manda nada */
+    const n = t.corpos.length;
+    t.clicar(t.botao({ acao: 'k-fixar', emp: 'girassol', sku: 'DISCO', cod: 'A-02-01-02' })); t.clicar(t.botao({ acao: 'k-fixar', emp: 'girassol', sku: 'DISCO', cod: 'A-02-01-02' }));
+    await folga();
+    assert.strictEqual(t.corpos.length, n + 1, 'um 📌 só');
   }
 
   /* ═══ D — a ligação de verdade ═══ */
