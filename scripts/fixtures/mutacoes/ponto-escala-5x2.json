@@ -74,8 +74,8 @@
     {
       "nome": "p12 o relatório não passa a escala",
       "arquivo": "ponto/index.js",
-      "de": "todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP());",
-      "para": "todasDatas);"
+      "de": "todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP(), feriasPorFunc[fid]||new Set());",
+      "para": "todasDatas, undefined, undefined, feriasPorFunc[fid]||new Set());"
     },
     {
       "nome": "p13 a exceção nova apaga as de outros no mesmo dia",
@@ -188,8 +188,14 @@
     {
       "nome": "férias não contam os dias",
       "arquivo": "ponto/index.js",
-      "de": "    if(abono==='ferias'){ feriasDias++; }\n",
+      "de": "    if(feriasDatas ? feriasDatas.has(dia) : abono==='ferias'){ feriasDias++; }\n",
       "para": ""
+    },
+    {
+      "nome": "férias contadas pelo lançamento que venceu (feriado dentro das férias some)",
+      "arquivo": "ponto/index.js",
+      "de": "if(feriasDatas ? feriasDatas.has(dia) : abono==='ferias')",
+      "para": "if(abono==='ferias')"
     },
     {
       "nome": "férias da 5x2 sem as horas creditadas",

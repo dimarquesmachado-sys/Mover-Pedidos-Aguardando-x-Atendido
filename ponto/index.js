@@ -269,7 +269,7 @@ function juntarLanc(mapa, data, tipo){
 }
 /* progDe (opcional, 15/12/2026): dia → o programa da escala 5x2 (ou null). Dia com programa é apurado pela escala nova
    (ESCALA_5X2.apurarDia); dia sem programa — antes de 16/12, ou funcionário fora da lista — pelo cálculo de sempre, abaixo. */
-function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, progDe, hoje){
+function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, progDe, hoje, feriasDatas){
   const base = (todasDatas && todasDatas.length) ? todasDatas : [...new Set([...Object.keys(batidasPorDia), ...Object.keys(lancPorData)])].sort();
   let trabTotal=0, espTotal=0, extras=0, deficit=0, extrasSabado=0, feriadoTrab=0, almocosCurtos=0, abonos=0, folgaTrab=0, faltasDias=0, faltasMin=0, diasPendentes=0;
   /* 17/12/2026 (o dono: "qdo eu pegar o resumo do mês, a contabilidade vai conseguir entender"): as férias à parte — os dias
@@ -281,7 +281,9 @@ function agregar(batidasPorDia, lancPorData, escalaDe, almocoMin, todasDatas, pr
     const esc=escalaDe(dia); const esp=esc.jornada_min[String(dow)] ?? 0; const tol=esc.tolerancia_min ?? 0;
     const arr=batidasPorDia[dia]||[];
     const prog = progDe ? progDe(dia) : null;
-    if(abono==='ferias'){ feriasDias++; }
+    /* Codex #1378: os dias de férias contam pelos lançamentos CRUS (feriasDatas) — férias + feriado no mesmo dia: o dia vale pelo
+       feriado nas horas (juntarLanc), mas continua dentro do período de férias; sem o Set, vale o lançamento que venceu */
+    if(feriasDatas ? feriasDatas.has(dia) : abono==='ferias'){ feriasDias++; }
     if(prog){
       const mm=minutosDia(arr);
       const r=ESCALA_5X2.apurarDia(prog,{ trab:mm.trab, almoco:mm.almoco, completo:mm.completo, temBatida:arr.length>0 },abono||null,dia,hoje||dataSP(),tol);
@@ -661,7 +663,8 @@ function routes(readBody){
         const escDe=await montarEscalas([f.id]);
         const todasDatas=[]; let dd=new Date(inicio+'T12:00:00Z'); const fdd=new Date(fim+'T12:00:00Z');
         while(dd<=fdd){ todasDatas.push(dd.toISOString().slice(0,10)); dd.setUTCDate(dd.getUTCDate()+1); }
-        const r=agregar(porDia,lmap,(dia)=>escDe(f.id,dia,fb),cfg.almoco_minimo,todasDatas,(dia)=>escala5x2.programa(f.nome,dia),dataSP());
+        const feriasSet=new Set(lancs.filter(l=>l.tipo==='ferias').map(l=>l.data));
+        const r=agregar(porDia,lmap,(dia)=>escDe(f.id,dia,fb),cfg.almoco_minimo,todasDatas,(dia)=>escala5x2.programa(f.nome,dia),dataSP(),feriasSet);
         json(res,200,{inicio,fim,...r}); return true;
       }
 
@@ -1133,10 +1136,11 @@ function routes(readBody){
         const escDe=await montarEscalas([...fids]);
         const todasDatas=[]; let dd=new Date(inicio+'T12:00:00Z'); const fdd=new Date(fim+'T12:00:00Z');
         while(dd<=fdd){ todasDatas.push(dd.toISOString().slice(0,10)); dd.setUTCDate(dd.getUTCDate()+1); }
+        const feriasPorFunc={}; for(const l of lancs) if(l.tipo==='ferias') (feriasPorFunc[l.funcionario_id]=feriasPorFunc[l.funcionario_id]||new Set()).add(l.data);
         const relatorio=[];
         for(const fid of fids){
           const f=fmap[fid]||{nome:'(removido)',matricula:''};
-          const r=agregar(bat[fid]||{}, lmap[fid]||{}, (dia)=>escDe(fid,dia,fb), cfg.almoco_minimo, todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP());
+          const r=agregar(bat[fid]||{}, lmap[fid]||{}, (dia)=>escDe(fid,dia,fb), cfg.almoco_minimo, todasDatas, (dia)=>escala5x2.programa(f.nome,dia), dataSP(), feriasPorFunc[fid]||new Set());
           relatorio.push({funcionario_id:fid,nome:f.nome,matricula:f.matricula,...r});
         }
         relatorio.sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));

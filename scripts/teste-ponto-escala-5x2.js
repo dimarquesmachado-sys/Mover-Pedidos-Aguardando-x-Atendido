@@ -361,7 +361,11 @@ async function post(p, body) {
     assert.ok(rz.ferias_dias === 1 && rz.ferias_min === 528, 'férias fora da escala 5x2 (cálculo antigo): 1 dia, 8h48 (' + rz.ferias_dias + ', ' + rz.ferias_min + ')');
     const Dy = (await get('/ponto/admin/dias?funcionario_id=3&inicio=2027-02-01&fim=2027-02-14')).j.dias;
     assert.ok(Dy.every((d) => d.abono_tipo === 'ferias'), 'o tratamento das batidas mostra os 14 dias como férias');
-    db.lancamentos = db.lancamentos.filter((x) => x.tipo !== 'ferias'); db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 4 && x.data === '2027-02-04'));
+    /* Codex #1378: feriado lançado DENTRO do período de férias — o dia vale pelo feriado nas horas, mas os dias de férias seguem 14 */
+    db.lancamentos.push({ id: id++, funcionario_id: 3, data: '2027-02-02', tipo: 'feriado' });
+    const Rh = (await get('/ponto/admin/relatorio?ano=2027&mes=2')).j.relatorio.find((x) => x.funcionario_id === 3);
+    assert.strictEqual(Rh.ferias_dias, 14, 'férias com feriado dentro do período: continuam 14 dias (' + Rh.ferias_dias + ')');
+    db.lancamentos = db.lancamentos.filter((x) => x.tipo !== 'ferias' && x.tipo !== 'feriado'); db.batidas = db.batidas.filter((x) => !(x.funcionario_id === 4 && x.data === '2027-02-04'));
   }
   console.log('ok — escala 5x2 do ponto: os 20 testes do documento, o rodízio de jan/fev/mar dia a dia, a apuração, a configuração e o histórico antigo intacto');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });
