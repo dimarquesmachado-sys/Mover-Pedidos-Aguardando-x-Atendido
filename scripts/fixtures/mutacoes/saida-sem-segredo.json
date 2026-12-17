@@ -62,14 +62,14 @@
   {
    "nome": "r10 senha de usuário da lista não entra",
    "arquivo": "lib/http/saida-sem-segredo.js",
-   "de": "        if (i > 0) guardar(estado.fixos, par.slice(i + 1), nome);",
+   "de": "        if (i > 0) guardar(estado.fixos, par.slice(i + 1), nome, true);",
    "para": "        if (i > 0) void 0;"
   },
   {
-   "nome": "r11 chave cortada em URL passa",
+   "nome": "r11 a senha de usuário é procurada na resposta (oráculo de senha)",
    "arquivo": "lib/http/saida-sem-segredo.js",
-   "de": "  if (comp.total && !soValores) chavesCortadas(buf, comp, achados);\n",
-   "para": ""
+   "de": "        if (i > 0) guardar(estado.fixos, par.slice(i + 1), nome, true);",
+   "para": "        if (i > 0) guardar(estado.fixos, par.slice(i + 1), nome);"
   },
   {
    "nome": "r12 sem a regra do campo em JSON",
@@ -92,8 +92,8 @@
   {
    "nome": "r15 a liberação solta também o valor de variável",
    "arquivo": "lib/http/saida-sem-segredo.js",
-   "de": "[semTokens ? 'fixos' : 'tudo'];",
-   "para": "[semTokens ? 'nenhum' : 'tudo'] || { total: 0, mapa: new Uint8Array(65536), porPrefixo: new Map() };"
+   "de": "    respostaComToken: compilarDe([estado.fixos], true),",
+   "para": "    respostaComToken: compilarDe([], true),"
   },
   {
    "nome": "r16 o desligado não desliga",
@@ -122,8 +122,8 @@
   {
    "nome": "r20 binário passa pelas regras de campo",
    "arquivo": "lib/http/saida-sem-segredo.js",
-   "de": "  const r = cobrir(buf, st.semTokens, st.binario);\n  if (!r) return null;\n  avisar(st, r.rotulos);",
-   "para": "  const r = cobrir(buf, st.semTokens, false);\n  if (!r) return null;\n  avisar(st, r.rotulos);"
+   "de": "  const r = cobrir(buf, st.semTokens ? 'respostaComToken' : 'resposta', st.binario, st.daRequisicao);\n  if (!r) return null;\n  avisar(st, r.rotulos);",
+   "para": "  const r = cobrir(buf, st.semTokens ? 'respostaComToken' : 'resposta', false, st.daRequisicao);\n  if (!r) return null;\n  avisar(st, r.rotulos);"
   },
   {
    "nome": "r21 conteúdo comprimido é mexido",
@@ -146,7 +146,7 @@
   {
    "nome": "r24 o aviso escreve a chave que veio no caminho",
    "arquivo": "lib/http/saida-sem-segredo.js",
-   "de": "    const r = cobrir(Buffer.from(linha, 'utf8'), false);\n    if (r) linha = r.buf.toString('utf8');\n    (estado.escreverLog",
+   "de": "    const r = cobrir(Buffer.from(linha, 'utf8'), 'log');\n    if (r) linha = r.buf.toString('utf8');\n    (estado.escreverLog",
    "para": "    (estado.escreverLog"
   },
   {
@@ -154,6 +154,72 @@
    "arquivo": "lib/http/saida-sem-segredo.js",
    "de": "_HEADER$|_VAR$|VENCE",
    "para": "_HEADER$|VENCE"
+  },
+  {
+   "nome": "o1 a chave de menos de 16 é procurada na resposta (oráculo de chave curta)",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  if (!soNoLog && v.length >= TAM_RESPOSTA && !estado.daResposta.has(v)) {",
+   "para": "  if (!soNoLog && !estado.daResposta.has(v)) {"
+  },
+  {
+   "nome": "o2 a resposta procura tudo que o log procura",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "    resposta: compilarDe([estado.fixos, estado.moveis], true),",
+   "para": "    resposta: compilarDe([estado.fixos, estado.moveis], false),"
+  },
+  {
+   "nome": "o3 a chave que veio na requisição volta na resposta",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  try { st.daRequisicao = chavesDaRequisicao(req); } catch (e) { estado.contagem.falhas++; }\n",
+   "para": ""
+  },
+  {
+   "nome": "o4 a chave da requisição só é coberta se for segredo conhecido (oráculo)",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  for (const v of valores) if (forte(v)) for (const f of formasDe(v)) formas.add(f);",
+   "para": "  for (const v of valores) if (forte(v) && estado.fixos.has(v)) for (const f of formasDe(v)) formas.add(f);"
+  },
+  {
+   "nome": "o5 a chave no header x-admin-key volta na resposta",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "const CABECALHOS_DE_CHAVE = ['x-admin-key', ",
+   "para": "const CABECALHOS_DE_CHAVE = ["
+  },
+  {
+   "nome": "o6 a chave em ?key= volta na resposta",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "const RE_PARAMETRO_DE_CHAVE = /^(k|key)$/i;",
+   "para": "const RE_PARAMETRO_DE_CHAVE = /^(k)$/i;"
+  },
+  {
+   "nome": "o7 a forma codificada da chave da requisição volta",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "      valores.add(cru);\n",
+   "para": ""
+  },
+  {
+   "nome": "o8 a mensagem de erro de rede nasce com a chave",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  try { protegerErroDeRede(require('node-fetch').FetchError); } catch (e) { /* serviço sem node-fetch: não há essa mensagem */ }\n",
+   "para": ""
+  },
+  {
+   "nome": "o9 o k= fica na mensagem de erro de rede",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "const RE_CHAVE_EM_URL = /([?&;](?:k|key|chave|",
+   "para": "const RE_CHAVE_EM_URL = /([?&;](?:key|chave|"
+  },
+  {
+   "nome": "o10 a mensagem de rede só perde o valor conhecido",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "  const s = mensagem.replace(RE_CHAVE_EM_URL, '$1***');",
+   "para": "  const s = mensagem;"
+  },
+  {
+   "nome": "o11 a mensagem de erro deixa de ser propriedade comum do erro",
+   "arquivo": "lib/http/saida-sem-segredo.js",
+   "de": "{ value: limpa, writable: true, configurable: true, enumerable: true }",
+   "para": "{ value: limpa, writable: false, configurable: true, enumerable: false }"
   },
   {
    "nome": "s1 o servidor não protege a resposta",
@@ -280,6 +346,24 @@
    "para": "trecho_ao_redor: cookie.slice(Math.max(0, conf.posicao - 40), conf.posicao + 20) }); return true; }",
    "testes": [
     "scripts/teste-magalu-callback-sem-token.js"
+   ]
+  },
+  {
+   "nome": "f12 o /magalu/teste volta a mostrar o começo do token",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      json(res, 200, { ok: true, empresa: emp, access_token_len: tok.length, versao: VERSAO });",
+   "para": "      json(res, 200, { ok: true, empresa: emp, access_token_len: tok.length, preview: tok.slice(0, 12) + '…', versao: VERSAO });",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
+   ]
+  },
+  {
+   "nome": "f13 a sonda do Mercado Pago volta a mostrar o começo do token",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "        out.mp_token_comeca_com_APP_USR = /^APP_USR-/.test(String(mpTok));",
+   "para": "        out.mp_token_prefixo = String(mpTok).slice(0, 8);",
+   "testes": [
+    "scripts/teste-segredos-nao-saem.js"
    ]
   },
   {

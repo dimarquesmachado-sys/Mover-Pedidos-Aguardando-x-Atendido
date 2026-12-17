@@ -26,6 +26,7 @@ const { spawn } = require('child_process');
 const RAIZ = path.join(__dirname, '..');
 const S = { admin: 'S3NT-adminKey-9001x', leitura: 'S3NT-leitura-9002x', sync: 'S3NT-syncKey-9003x', gbo: 'S3NT-gboSync-9004x', toolbox: 'S3NT-toolbox-9005x',
   autoMsg: 'S3NT-automsg-acesso-0007', autoMsgRefresh: 'S3NT-automsg-refresh-0008', autoMsgSegredo: 'S3NT-automsg-segredo-0009',
+  magaluAcesso: 'S3NT-magalu-acesso-0010', magaluRefresh: 'S3NT-magalu-refresh-0011', mpGirassol: 'S3NT-mp-girassol-0012', mpAmb: 'S3NT-mp-amb-000000013', mpGood: 'S3NT-mp-good-00000014',
   blingAcesso: 'S3NT-bling-acesso-0001', blingRefresh: 'S3NT-bling-refresh-0002', mlAcesso: 'S3NT-ml-acesso-0003', mlRefresh: 'S3NT-ml-refresh-0004', nfAcesso: 'S3NT-nf-acesso-0005', nfRefresh: 'S3NT-nf-refresh-0006' };
 const TODAS = Object.values(S);
 const ID_AMB = '999001';
@@ -37,6 +38,8 @@ function semear(dir) {
   fs.writeFileSync(path.join(dir, 'tok', 'tokens.json'), JSON.stringify({ access_token: S.blingAcesso, refresh_token: S.blingRefresh, expira_em: fut }));
   fs.writeFileSync(path.join(dir, 'tok', 'ml_tokens.json'), JSON.stringify({ access_token: S.mlAcesso, refresh_token: S.mlRefresh, expira_em: fut }));
   fs.writeFileSync(path.join(dir, 'tok', 'nf_tokens.json'), JSON.stringify({ access_token: S.nfAcesso, refresh_token: S.nfRefresh, expira_em: fut }));
+  /* a conexão do Magalu da AMB, com o access ainda válido (o /magalu/teste devolve o que está guardado, sem ir à rede) */
+  fs.writeFileSync(path.join(dir, 'magalu', 'amb.json'), JSON.stringify({ access_token: S.magaluAcesso, access_exp: fut, refresh_token: S.magaluRefresh, conectado_em: '2026-12-01T00:00:00Z' }));
   /* um pacote do Magalu Full com 1 nota de saída NOVA pra AMB: é o que faz o estado devolver o link do ZIP */
   const AdmZip = require('adm-zip');
   const chave = '3526120000000000000055001000000001' + '1000000017';
@@ -53,7 +56,8 @@ function ambiente(dir, porta, extra) {
     SEGREDOS_PASTA: path.join(dir, 'tok'), ML_FULL_DIR: path.join(dir, 'mlf'), ML_FULL_CONF_ARQ: path.join(dir, 'mlf.json'),
     GIRABKP_CACHE_DIR: path.join(dir, 'g'), AMBBKP_CACHE_DIR: path.join(dir, 'a'), GOODBKP_CACHE_DIR: path.join(dir, 'o'),
     MAGALU_DATA_DIR: path.join(dir, 'magalu'), MAGALU_NF_DIR: path.join(dir, 'magalu', 'nf'), BLING_EMPRESA_AMB: ID_AMB, TIKTOK_CACHE_DIR: path.join(dir, 'tiktok'),
-    AUTO_MSG_DATA_DIR: path.join(dir, 'automsg'), AUTO_MSG_GIRASSOL_ML_CLIENT_ID: '123', AUTO_MSG_GIRASSOL_ML_CLIENT_SECRET: S.autoMsgSegredo }, extra || {});
+    AUTO_MSG_DATA_DIR: path.join(dir, 'automsg'), AUTO_MSG_GIRASSOL_ML_CLIENT_ID: '123', AUTO_MSG_GIRASSOL_ML_CLIENT_SECRET: S.autoMsgSegredo,
+    MP_ACCESS_TOKEN_GIRASSOL: S.mpGirassol, MP_ACCESS_TOKEN_AMB: S.mpAmb, MP_ACCESS_TOKEN_GOOD: S.mpGood }, extra || {});
 }
 
 function pedir(porta, caminho, headers) {
@@ -148,29 +152,52 @@ async function fontes(get, rotulo) {
   r = await get('/auto-mensagens/debug/token' + K); j = JSON.parse(r.b);
   assert.ok(r.st === 200 && j.ok === true && j.tem_token === true && j.tamanho === S.autoMsg.length && j.user_id === 4242 && !('prefixo' in j), rotulo + ': /auto-mensagens/debug/token diz que há token, sem pedaço dele: ' + r.b.replace(/S3NT-[^\s"]*/g, '«SEGREDO»'));
   semSentinela(r, rotulo + ' › /auto-mensagens/debug/token');
+
+  /* 7. /magalu/teste: devolvia os 12 primeiros caracteres do token ("preview") */
+  r = await get('/magalu/teste?empresa=amb' + KE); j = JSON.parse(r.b);
+  assert.ok(r.st === 200 && j.ok === true && j.empresa === 'amb' && j.access_token_len === S.magaluAcesso.length && !('preview' in j), rotulo + ': /magalu/teste diz que o token veio e o tamanho, sem pedaço dele: ' + r.b.replace(/S3NT-[^\s"…]*/g, '«SEGREDO»'));
+  semSentinela(r, rotulo + ' › /magalu/teste');
+
+  /* 8. a sonda do Mercado Pago (as três empresas): devolvia os 8 primeiros caracteres do token ("mp_token_prefixo") */
+  for (const mod of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
+    r = await get('/' + mod + '/sonda-mp' + K); j = JSON.parse(r.b);
+    assert.ok(r.st === 200 && j.mp_token_comeca_com_APP_USR === false && !('mp_token_prefixo' in j) && /passe \?pid=/.test(j.erro || ''), rotulo + ': /' + mod + '/sonda-mp diz só se o token tem o formato certo: ' + r.b.replace(/S3NT-[^\s"]*/g, '«SEGREDO»'));
+    semSentinela(r, rotulo + ' › /' + mod + '/sonda-mp');
+  }
 }
 
 (async () => {
   /* ── A) como em produção ── */
   const logA = await volta('A', {}, async (get, log) => {
-    assert.ok(/\[segredos\] saída protegida: \d+ valor\(es\) de variável e 6 de arquivo de token \(3 arquivo\(s\)\)/.test(log()), 'a rede da saída tinha que subir com o servidor e ler os 3 arquivos de token: ' + (/\[segredos\][^\n]*/.exec(log()) || ['(sem a linha)'])[0]);
+    assert.ok(/\[segredos\] saída protegida: \d+ valor\(es\) de variável e 8 de arquivo de token \(4 arquivo\(s\)\)/.test(log()), 'a rede da saída tinha que subir com o servidor e ler os 4 arquivos de token (os 3 do Bling/ML/NF e a conexão do Magalu): ' + (/\[segredos\][^\n]*/.exec(log()) || ['(sem a linha)'])[0]);
     await fontes(get, 'A');
 
-    /* a rota que AINDA monta a URL do serviço da Shopee com a chave e devolve o erro de rede: a rede da saída cobre */
+    /* a rota que AINDA monta a URL do serviço da Shopee com a chave e devolve o erro de rede: a mensagem do erro já NASCE
+       sem a chave (a rede limpa o erro do node-fetch na criação — o `k=` vira `***`, e o que é fatiado depois não tem chave) */
     let r = await get('/girassol-backup-offline/vendas-sync' + K);
     assert.ok(r.st === 200, 'vendas-sync respondeu ' + r.st);
     semSentinela(r, 'A › /girassol-backup-offline/vendas-sync');
-    /* a sincronização roda em segundo plano e escreve no LOG o erro de rede com a URL (…&k=<chave do serviço da Shopee>,
+    /* a sincronização roda em segundo plano e escreve no LOG o erro de rede com a URL (era …&k=<chave do serviço da Shopee>,
        cortada pelo meio); a 2ª chamada devolve o estado com esse erro */
     for (let i = 0; i < 120 && !/\[VENDAS-SYNC\][^\n]*shopee_direto falhou/.test(log()); i++) await new Promise((ok) => setTimeout(ok, 250));
-    assert.ok(/\[VENDAS-SYNC\][^\n]*shopee_direto falhou: request to https:\/\/[^\n]*[?&]k=\*+/.test(log()), 'o erro de rede da Shopee (com a URL) tinha que estar no log, e com a chave coberta: ' + (/\[VENDAS-SYNC\][^\n]*/.exec(log()) || ['(sem a linha)'])[0].replace(/S3NT-\S*/g, '«SEGREDO»'));
+    assert.ok(/\[VENDAS-SYNC\][^\n]*shopee_direto falhou: request to https:\/\/[^\n]*[?&]k=\*{3}( |$|\n)/.test(log()), 'o erro de rede da Shopee (com a URL) tinha que estar no log, e com a chave coberta: ' + (/\[VENDAS-SYNC\][^\n]*/.exec(log()) || ['(sem a linha)'])[0].replace(/S3NT-\S*/g, '«SEGREDO»'));
     /* o ESTADO (?status=1) — a rota de sonda que o dono abre e cola em conversa — traz o erro de rede com a URL INTEIRA, e a
-       chave do serviço da Shopee dentro dela: é a rede da saída que cobre (sem ela, este teste cai aqui) */
+       chave do serviço da Shopee ia dentro dela: é a rede que cobre (sem ela, este teste cai aqui) */
     r = await get('/girassol-backup-offline/vendas-sync?status=1' + KE);
-    assert.ok(r.st === 200 && /"shopee_direto":\{"erro":"request to https:\/\/[^"]*[?&]k=\*{6,}/.test(r.b), 'o estado tinha que trazer o erro de rede da Shopee com a chave COBERTA: ' + r.b.slice(0, 400).replace(/S3NT-[^\s"&]*/g, '«SEGREDO»'));
+    assert.ok(r.st === 200 && /"shopee_direto":\{"erro":"request to https:\/\/[^"]*[?&]k=\*{3} failed/.test(r.b), 'o estado tinha que trazer o erro de rede da Shopee com a chave COBERTA: ' + r.b.slice(0, 400).replace(/S3NT-[^\s"&]*/g, '«SEGREDO»'));
     semSentinela(r, 'A › /girassol-backup-offline/vendas-sync?status=1');
     r = await get('/girassol-backup-offline/varrer-cancelados-status' + K);
     semSentinela(r, 'A › /girassol-backup-offline/varrer-cancelados-status');
+
+    /* o 404 das rotas centrais REPETE o caminho de quem pediu (sem chave nenhuma): a chave inteira colada no caminho por
+       engano sai coberta — é a prova de que a resposta do servidor passa pela rede… */
+    r = await get('/debug/' + S.admin);
+    assert.ok(r.st === 404 && r.b.includes('"path":"/debug/' + '*'.repeat(S.admin.length) + '"'), 'o 404 que repete o caminho tinha que sair com a chave coberta: ' + r.b.slice(0, 200).replace(/S3NT-[^\s"&]*/g, '«SEGREDO»'));
+    semSentinela(r, 'A › 404 com a chave no caminho');
+    /* …e SEM ORÁCULO: o começo da chave (o palpite de quem está de fora) volta como veio — a resposta não muda conforme
+       o palpite acerta ou erra */
+    r = await get('/debug/apikey=' + S.admin.slice(0, 4) + '?k=' + S.admin.slice(0, 4));
+    assert.ok(r.st === 404 && r.b.includes('"path":"/debug/apikey=' + S.admin.slice(0, 4) + '"'), 'o começo de uma chave refletido não pode ser coberto (viraria oráculo): ' + r.b.slice(0, 200));
 
     /* rota que não existe, com a chave na URL: o 404 não devolve o que veio depois do `?` */
     r = await get('/nao-existe-xyz' + K);
@@ -197,6 +224,6 @@ async function fontes(get, rotulo) {
     await fontes(get, 'B (sem a rede)');
   });
 
-  console.log('ok — o servidor de verdade não devolve segredo: com a rede da saída, nada sai em resposta nem em log; sem ela, o estado do Magalu/ML Full, as telas do Magalu e do TikTok, o /dashboard-antigo e as /debug/token* já não devolvem nada na origem; o /interno/token segue entregando só com a chave dedicada no header');
+  console.log('ok — o servidor de verdade não devolve segredo: com a rede da saída, nada sai em resposta nem em log; sem ela, o estado do Magalu/ML Full, as telas do Magalu e do TikTok, o /dashboard-antigo, as /debug/token*, o /magalu/teste e a sonda do Mercado Pago já não devolvem nada na origem; o /interno/token segue entregando só com a chave dedicada no header');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });

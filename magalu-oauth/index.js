@@ -221,8 +221,9 @@ async function tratar(req, res, urlObj) {
     if (!EMPRESAS_VALIDAS.includes(emp)) { json(res, 400, { ok: false, erro: 'empresa inválida' }); return true; }
     try {
       const tok = await getAccessToken(emp);
-      json(res, 200, { ok: true, empresa: emp, access_token_len: tok.length,
-        preview: tok.slice(0, 12) + '…', versao: VERSAO });
+      /* 17/12: devolvia os 12 primeiros caracteres do token ("preview") — pedaço de credencial não sai em resposta. Fica o
+         que o teste quer saber: o token veio, e o tamanho dele */
+      json(res, 200, { ok: true, empresa: emp, access_token_len: tok.length, versao: VERSAO });
     } catch (e) {
       json(res, 502, { ok: false, empresa: emp, erro: String(e.message || e) });
     }
