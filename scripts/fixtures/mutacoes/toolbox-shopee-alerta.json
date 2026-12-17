@@ -58,6 +58,18 @@
       "arquivo": "toolbox-extensao/ct-nf.js",
       "de": "        msgR('Baixando ' + quantas",
       "para": "        msg('Baixando ' + quantas"
+    },
+    {
+      "nome": "a falha do ZIP sem o motivo do servidor",
+      "arquivo": "toolbox-extensao/tb-importacao.js",
+      "de": "(motivo ? ': ' + motivo : '')",
+      "para": "''"
+    },
+    {
+      "nome": "o download da Magalu volta à mensagem sem motivo",
+      "arquivo": "toolbox-extensao/ct-nf.js",
+      "de": "if (!rz.ok) throw await falhaDownloadZip(rz, rotulo);   // 17/12: com o motivo do servidor\n        const blob = await rz.blob();\n        if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');\n\n",
+      "para": "if (!rz.ok) throw new Error('não consegui baixar o ZIP de ' + rotulo + ' (HTTP ' + rz.status + ')');\n        const blob = await rz.blob();\n        if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');\n\n"
     }
   ]
 }

@@ -370,7 +370,7 @@
             msg('Baixando o lote de ' + lote.rotulo + ' (até ' + tam + ' notas)…');
             const url = /[?&]max=\d+/.test(lote.url) ? lote.url.replace(/([?&])max=\d+/, '$1max=' + tam) : lote.url + '&max=' + tam;
             rz = await fetch(cfg.servidor + url);
-            if (!rz.ok) throw new Error('não consegui baixar o ZIP de ' + lote.rotulo + ' (HTTP ' + rz.status + ')');
+            if (!rz.ok) throw await falhaDownloadZip(rz, lote.rotulo);   // 17/12: com o motivo do servidor
             if (!/zip/i.test(rz.headers.get('Content-Type') || '')) { blob = null; break; }   // o lote esvaziou entre o estado e o download
             chaves = String(rz.headers.get('X-Chaves') || '').split(',').map(s => s.trim()).filter(s => /^\d{44}$/.test(s));
             if (!chaves.length) throw new Error('o servidor não disse quais notas vieram no ZIP (X-Chaves) — nada foi registrado');

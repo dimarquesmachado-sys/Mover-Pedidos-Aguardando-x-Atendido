@@ -4,7 +4,7 @@
    Exercita a função DE PRODUÇÃO (a mesma que os blocos Magalu e Shopee usam).
    Rodar: node scripts/teste-ct-nf-contagem.js */
 const assert = require('assert');
-const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs } = require('../toolbox-extensao/tb-importacao.js');
+const { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip } = require('../toolbox-extensao/tb-importacao.js');
 
 const DUP = '<li>XML não importado. A nota fiscal com a chave 3526...86 já está registrada no sistema.</li>';
 const REAL = '<li>XML não importado. Motivo: certificado do emitente inválido.</li>';
@@ -76,4 +76,21 @@ const manif = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-ext
 const grupo = manif.content_scripts.find((c) => c.js.includes('ct-nf.js'));
 assert.ok(grupo && grupo.js.indexOf('tb-importacao.js') >= 0 && grupo.js.indexOf('tb-importacao.js') < grupo.js.indexOf('ct-nf.js'), 'tb-importacao.js carrega antes do ct-nf.js');
 
+/* 17/12/2026 (o dono, print da AMB: "não consegui baixar o ZIP de saída (HTTP 404)"): a falha do download leva o motivo do servidor */
+(async () => {
+  const resp = (status, corpo) => ({ status, ok: false, text: async () => corpo });
+  let e = await falhaDownloadZip(resp(404, JSON.stringify({ ok: false, erro: 'nenhuma nota nova nesse arquivo' })), 'saída');
+  assert.strictEqual(e.message, 'não consegui baixar o ZIP de saída (HTTP 404: nenhuma nota nova nesse arquivo)', e.message);
+  e = await falhaDownloadZip(resp(404, JSON.stringify({ error: 'not found', path: '/magalu/nf-full/arquivo' })), 'saída');
+  assert.ok(/HTTP 404: not found\)$/.test(e.message), 'a chave errada (404 genérico) também diz: ' + e.message);
+  e = await falhaDownloadZip(resp(502, '<html><body>Bad Gateway</body></html>'), 'entrada');
+  assert.ok(/HTTP 502: Bad Gateway\)$/.test(e.message), 'corpo que não é JSON vira texto: ' + e.message);
+  e = await falhaDownloadZip({ status: 500, ok: false, text: async () => { throw new Error('x'); } }, 'saída');
+  assert.strictEqual(e.message, 'não consegui baixar o ZIP de saída (HTTP 500)', 'sem corpo: como antes');
+  e = await falhaDownloadZip(resp(404, JSON.stringify({ erro: 'x'.repeat(500) })), 'saída');
+  assert.ok(e.message.length < 260, 'motivo longo é cortado');
+  const ml = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
+  assert.ok((ctnf.match(/throw await falhaDownloadZip\(rz, rotulo\)/g) || []).length === 2 && /throw await falhaDownloadZip\(rz, lote\.rotulo\)/.test(ml)
+    && !/não consegui baixar o ZIP de ' \+/.test(ctnf + ml), 'os três downloads de ZIP (Magalu, Shopee, ML Full) usam a falha com motivo');
+})().then(() => console.log('OK: a falha do download do ZIP diz o motivo do servidor'), (err) => { console.error(err); process.exit(1); });
 console.log('OK: 7 cenários — duplicada é presença, só falha real (ou corpo vazio) segura o registro; e a falha da última busca do Shopee Full aparece mesmo sem nota nova');
