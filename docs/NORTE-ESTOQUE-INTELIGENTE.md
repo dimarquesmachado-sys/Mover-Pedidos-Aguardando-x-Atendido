@@ -486,7 +486,10 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   sessão — é o estoquista). As duas empresas do galpão numa conta: a parte de cada uma (a da 🏠 Casas, com o detalhe de cada posição)
   lida UMA vez; a casa do produto (a fixada, ou a sugerida); a divisão; e, de cada parte fora da casa, a sugerida e 2 alternativas, com o
   que cabe em cada posição pela conta da caixa (a posição com outro produto contado: "confira se cabe"). Só as posições CADASTRADAS (a
-  da planta sem etiqueta não se bipa — vale também pra 🏠 Casas). Sem a resposta da vizinha, nada no escuro (502). É leitura.
+  da planta sem etiqueta não se bipa — vale também pra 🏠 Casas). Sem a resposta da vizinha, nada no escuro (502); com a planta que não
+  lê (as áreas de defeito somem), nada sugerido (409 — as casas também). A casa com outro produto contado não recebe (no palete) ou
+  recebe sem a conta do que sobra (na bandeja com 1 outro), dito; a peça solta não vai pra posição sugerida pra caixa fechada; e o que
+  não cabe nem na posição vazia fica fora, mesmo dividida. É leitura.
 
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 

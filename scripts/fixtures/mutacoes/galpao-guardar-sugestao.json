@@ -99,6 +99,30 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "        if (ali.length > dele.length) return null;\n        const tem =",
    "para": "        const tem ="
+  },
+  {
+   "nome": "m20 o catálogo procurado em maiúsculas (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ": { codigo: original }); } catch (e) { return null; } })() : null;",
+   "para": ": { codigo: sku }); } catch (e) { return null; } })() : null;"
+  },
+  {
+   "nome": "m21 a planta ilegível sugere (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (ep) return { ok: false, status: 409,",
+   "para": "    if (false) return { ok: false, status: 409,"
+  },
+  {
+   "nome": "m22 a casa com outro tratada como vazia (o Codex, #1380)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          outros: outrosNaCasa, tipo:",
+   "para": "          outros: [], tipo:"
+  },
+  {
+   "nome": "m23 a resposta sem quem está na casa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "outrosNaCasa.length ? { outros: outrosNaCasa.slice(0, 5) } : {}",
+   "para": "{}"
   }
  ]
 }

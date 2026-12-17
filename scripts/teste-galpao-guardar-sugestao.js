@@ -141,6 +141,26 @@ const CX = { l: 40, a: 30, p: 30 };
   ok(eg.definir({ endereco: 'G-03-02-01', sku: 'MIUDO', qtd: 5, master: true, por_caixa: 5, medida: { l: 20, a: 20, p: 20 }, quem: 'lucas', agora: AG }));
   r = await pedir('?sku=MIUDO&qtd=10');
   assert.deepStrictEqual([r.o.reserva.sugestoes[0].codigo, r.o.reserva.sugestoes[0].sem_medida, r.o.reserva.sugestoes[0].cabe_mais], ['G-03-02-01', true, null], JSON.stringify(r.o.reserva.sugestoes));
+  /* (o Codex, #1380) a CASA FIXADA com outro produto contado (a GOOD com o OUTRO no palete): nada vai pra lá, dito; a resposta diz quem */
+  ok(eo.definir({ endereco: 'A-02-01-02', sku: 'OUTRO', qtd: 100, master: false, quem: 'ana', agora: AG }));
+  ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'DISCO', codigo: 'A-02-01-02', quem: 'chefe', agora: AG }));
+  r = await pedir('?sku=DISCO&qtd=7');
+  assert.deepStrictEqual([r.o.casa.codigo, r.o.casa.outros, r.o.divisao.casa.pecas, r.o.divisao.avisos], ['A-02-01-02', ['OUTRO'], 0, ['na casa A-02-01-02 tem outro produto contado (OUTRO): nada vai pra lá — confira a casa']]);
+  fs.unlinkSync(GFIX.arquivo(gira));
+  ok(eo.definir({ endereco: 'A-02-01-02', sku: 'OUTRO', qtd: 0, quem: 'ana', agora: AG }));
+  /* (o Codex, #1380) a medida da peça pelo código COMO O BLING ESCREVE (a tabela procura na caixa exata): o "minusculo" de 60 cm não
+     cabe na bandeja de 45 de fundo — sai da lista (nunca "confira se cabe") */
+  assert.ok(require('../lib/galpao-catalogo').importar(gira, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['9001', 'minusculo', '60', '60', '60', 'Centímetro']], { quando: AG }).ok);
+  r = await pedir('?sku=minusculo&qtd=1');
+  assert.deepStrictEqual([r.st, r.o.sku, r.o.divisao.solta.pecas], [200, 'MINUSCULO', 1]);
+  assert.ok(!r.o.solta.sugestoes.some((x) => /^G-03/.test(x.codigo)), 'a peça de 60 cm não cabe nas bandejas: ' + JSON.stringify(r.o.solta.sugestoes));
+  /* (o Codex, #1380) a PLANTA que não lê (as áreas de defeito do admin somem): nada sugerido — nem as casas */
+  fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, '{x'); require('../lib/galpao-planta').recarregar();
+  r = await pedir('?sku=DISCO&qtd=35');
+  assert.deepStrictEqual([r.st, /^a planta do galpão não pôde ser lida \(.+\) — sem saber o que é área de defeito, nada é sugerido; chame o suporte$/.test(r.o.erro)], [409, true], JSON.stringify(r.o));
+  { const res = {}; await hGira({ headers: { cookie: 'ok' } }, res, new URL('http://x/girassol/localizacao-casas'), 'GET'); assert.strictEqual(res.st, 409, 'a 🏠 Casas também'); }
+  fs.unlinkSync(process.env.GALPAO_PLANTA_FILE); require('../lib/galpao-planta').recarregar();
+  assert.strictEqual((await pedir('?sku=DISCO&qtd=35')).st, 200);
   /* a vizinha fora do ar: nada sugerido no escuro */
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
   r = await pedir('?sku=DISCO&qtd=35');
