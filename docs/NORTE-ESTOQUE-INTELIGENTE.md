@@ -666,7 +666,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   2 outros nada; a casa vazia só com o 📋 inventário terminado (D18); a casa no alto não recebe solta de A/B. **Reserva:** as caixas fechadas de uma posição que só tem esse produto, mal usada (menos de 20%) ou com o produto em 3+
   posições, vão TODAS pra outra posição de reserva dele, na mesma forma (a caixa master da mesma medida e das mesmas peças por caixa,
   ou as com código da mesma medida pela conta do quanto cabe — até 0,5 cm por lado), a que já tem mais e as comporta (a ocupação exata,
-  sem arredondar). A casa nunca sai nem recebe caixa; a posição que vai ficar livre
+  sem arredondar); a casa de outro produto (das duas empresas) não recebe, mesmo sem nada dele lá ainda. A casa nunca sai nem recebe caixa; a posição que vai ficar livre
   não recebe e a que recebe não sai (sem corrente). Só o que nenhuma lista de separação escolheu, e só com a conta do quanto cabe (sem
   medida, fora). Cada proposta diz se deixa a posição livre e se tira do alto; as que liberam posição vêm primeiro.
 

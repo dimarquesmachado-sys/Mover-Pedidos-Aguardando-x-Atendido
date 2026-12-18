@@ -181,8 +181,8 @@
   {
    "nome": "r16 a que sai recebe",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "const dest = cand.filter((b) => b.X !== a.X && !saem.has(b.X) && igual(a, b))",
-   "para": "const dest = cand.filter((b) => b.X !== a.X && igual(a, b))"
+   "de": "const dest = cand.filter((b) => b.X !== a.X && !saem.has(b.X) && !casaDeOutro",
+   "para": "const dest = cand.filter((b) => b.X !== a.X && !casaDeOutro"
   },
   {
    "nome": "r17 a de outra empresa nas propostas",
@@ -243,6 +243,18 @@
    "arquivo": "lib/galpao-juntar.js",
    "de": "if (!c || c.caixas == null || tem == null || !(cabem > 0)) return null;",
    "para": "if (!c || c.caixas == null || !(cabem > 0)) return null;"
+  },
+  {
+   "nome": "e8 a casa de outro recebe caixa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "&& !casaDeOutro(s, b.X) && igual(a, b))",
+   "para": "&& igual(a, b))"
+  },
+  {
+   "nome": "e9 a casa do mesmo SKU da outra empresa conta como dele",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "some(([k, cs]) => k !== EU + '|' + s &&",
+   "para": "some(([k, cs]) => k.slice(k.indexOf('|') + 1) !== s &&"
   }
  ],
  "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto)."

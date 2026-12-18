@@ -133,6 +133,12 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
   const casaCx = Object.assign({}, so2, { casas: [{ empresa: EU, sku: 'DISCO', codigo: 'D-01-02-01', ja_esta: true, fixa: true }] });
   assert.deepStrictEqual(J.propor(casaCx).propostas, [], 'a casa (2 caixas, 10%) não se esvazia');
   assert.deepStrictEqual(J.propor(Object.assign({}, so2, { casas: [{ empresa: EU, sku: 'DISCO', codigo: 'D-01-03-01', ja_esta: true, fixa: true }] })).propostas, [], 'nem recebe');
+  /* (o Codex, #1400) a casa de outro produto (a fixada da GOOD, sem nada dela lá ainda) não recebe; sair dela pode */
+  assert.deepStrictEqual(J.propor(Object.assign({}, so2, { casas: [{ empresa: 'good', sku: 'BROCA', codigo: 'D-01-03-01', ja_esta: false, fixa: true }] })).propostas, [], 'não recebe');
+  assert.deepStrictEqual(J.propor(Object.assign({}, so2, { casas: [{ empresa: EU, sku: 'FITA', codigo: 'D-01-03-01', ja_esta: false, fixa: true }] })).propostas, [], 'nem a de outro produto desta empresa');
+  assert.deepStrictEqual(J.propor(Object.assign({}, so2, { casas: [{ empresa: 'good', sku: 'DISCO', codigo: 'D-01-03-01', ja_esta: false, fixa: true }] })).propostas, [], 'nem a do mesmo SKU da GOOD');
+  assert.deepStrictEqual(J.propor(Object.assign({}, so2, { casas: [{ empresa: 'good', sku: 'BROCA', codigo: 'D-01-02-01', ja_esta: false, fixa: true }] })).propostas.map((p) => [p.de, p.para]), [['D-01-02-01', 'D-01-03-01']],
+    'a casa da BROCA com as caixas do DISCO: elas saem (e a casa fica livre pra ela)');
   /* uma lista escolheu peça da que sairia: não sai */
   assert.deepStrictEqual(J.propor(Object.assign({}, so2, { livres: { DISCO: [{ endereco: 'D-01-02-01', livre: 19 }, { endereco: 'D-01-03-01', livre: 120 }] } })).propostas, []);
   /* com outro produto (da outra empresa) na origem ou no destino: nada fica livre / nada se mistura */
