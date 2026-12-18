@@ -4,14 +4,14 @@
    tudo, não faço ideia" … "checar" … "se alguma env var tem q mudar".
 
    Sobe três serviços de mentira (Shopee, Devoluções, Expedição) com o MESMO contrato dos de verdade e exercita a peça de
-   produção. Prova: cada variável cai no estado certo (ok / recusada / funciona mas troque / não configurada); resposta
+   produção. Prova: cada variável cai no estado certo (ok / recusada / tem espaço / funciona mas troque / não configurada); resposta
    torta, demora e rede fora são "não consegui conferir" — nunca "recusada"; a pergunta não grava nada no destino; a chave
    não vai pra endereço torto nem atrás de redirecionamento; e a resposta nunca leva chave. */
 const assert = require('assert');
 const http = require('http');
-const { criar, origemValida } = require('../lib/conferir-chaves');
+const { criar: criarDeVerdade, origemValida } = require('../lib/conferir-chaves');
 
-const SH_INTERNA = 'internaDaShopee-0001', SH_ADMIN = 'adminDaShopee-0002', DEV_ADMIN = 'adminDoDevolucoes-03', EXP_ADMIN = 'adminDaExpedicao-0004';
+const SH2_INTERNA = 'internaDaOutraShopee-9', SH_INTERNA = 'internaDaShopee-0001', SH_ADMIN = 'adminDaShopee-0002', DEV_ADMIN = 'adminDoDevolucoes-03', EXP_ADMIN = 'adminDaExpedicao-0004';
 const visto = { shopee: [], dev: [], exp: [], outro: [] };
 let modo = 'normal';
 
@@ -49,7 +49,12 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"ok":true,"pedidos":{}}');
   });
   const outro = await servidor((req, res) => { visto.outro.push(req.url); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"bate_internal":true}'); });
+  /* um SEGUNDO serviço da Shopee, em outro endereço, com outra INTERNAL_KEY (o checkout com endereço próprio) */
+  const shopee2 = await servidor((req, res) => { const u = new URL(req.url, 'http://x'); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, bate_internal: u.searchParams.get('k') === SH2_INTERNA, bate_admin: false })); });
   const U = (s) => 'http://127.0.0.1:' + s.address().port;
+  /* o "endereço de sempre" de produção é fixo no código; no teste ele aponta pro serviço de mentira (ou pro que o caso disser) */
+  const criar = (o) => criarDeVerdade(Object.assign({ urlShopeePadrao: (o.env && o.env.SHOPEE_SYNC_URL) || U(shopee) }, o));
+  const todos = (r, v) => r.itens.filter((i) => i.variavel === v).map((i) => i.estado).sort().join();
   const de = (r, v) => r.itens.find((i) => i.variavel === v);
   const semChave = (r, env) => { const t = JSON.stringify(r); for (const n of Object.keys(env)) if (/KEY/.test(n)) assert.ok(!t.includes(env[n]), 'a resposta levou o valor de ' + n); };
 
@@ -63,7 +68,7 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     };
     let r = await criar({ env: env1 }).conferir();
     assert.strictEqual(de(r, 'SHOPEE_SYNC_KEY').estado, 'ok');
-    assert.strictEqual(de(r, 'GOODBKP_SHOPEE_SYNC_KEY').estado, 'ok', 'espaço em volta do valor colado não vira "recusada"');
+    assert.ok(de(r, 'GOODBKP_SHOPEE_SYNC_KEY').estado === 'tem_espaco' && /sem espaço nas pontas/.test(de(r, 'GOODBKP_SHOPEE_SYNC_KEY').o_que_fazer), 'Codex #1394: valor com espaço nas pontas não é "ok" — parte do código manda como está e o destino recusa');
     assert.strictEqual(de(r, 'GBO_SHOPEE_SYNC_KEY').estado, 'funciona_mas_troque', 'igual à ADMIN_KEY de lá: funciona em quase tudo, mas o certo é a INTERNAL_KEY');
     assert.strictEqual(de(r, 'AMBBKP_SHOPEE_SYNC_KEY').estado, 'recusada');
     assert.ok(/INTERNAL_KEY do serviço 127\.0\.0\.1 .* cole em AMBBKP_SHOPEE_SYNC_KEY neste serviço \(mover-pedidos-aguardando-x-atendido\)/.test(de(r, 'AMBBKP_SHOPEE_SYNC_KEY').o_que_fazer), 'diz de onde copiar e onde colar, pelo nome: ' + de(r, 'AMBBKP_SHOPEE_SYNC_KEY').o_que_fazer);
@@ -73,13 +78,13 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     assert.strictEqual(de(r, 'EXPEDICAO_KEY_NOVA').estado, 'recusada', 'empresa nova entra sozinha (EXPEDICAO_KEY_<EMPRESA>)');
     assert.strictEqual(de(r, 'EXPEDICAO_KEY_SEMURL').estado, 'nao_configurada');
     assert.strictEqual(r.itens.length, 8);
-    assert.ok(r.ok === true && r.tudo_certo === false && r.resumo === 'TROCAR: AMBBKP_SHOPEE_SYNC_KEY, GBO_SHOPEE_SYNC_KEY, EXPEDICAO_KEY_NOVA — veja "o_que_fazer" de cada uma.', 'o resumo diz o que trocar, pelo nome: ' + r.resumo);
+    assert.ok(r.ok === true && r.tudo_certo === false && r.resumo === 'TROCAR: AMBBKP_SHOPEE_SYNC_KEY, GBO_SHOPEE_SYNC_KEY, GOODBKP_SHOPEE_SYNC_KEY, EXPEDICAO_KEY_NOVA — veja "o_que_fazer" de cada uma.', 'o resumo diz o que trocar, pelo nome: ' + r.resumo);
     assert.ok(Array.isArray(r.daqui_nao_da_pra_ver) && r.daqui_nao_da_pra_ver.some((t) => /MOVER_PEDIDOS_KEY/.test(t)) && r.daqui_nao_da_pra_ver.some((t) => /SHOPEE_PROXY_KEY/.test(t)), 'o que mora no ambiente dos outros serviços fica dito, não conferido');
     semChave(r, env1);
     for (const i of r.itens) assert.deepStrictEqual(Object.keys(i).sort(), ['destino', 'estado', 'o_que_fazer', 'servico', 'variavel', 'variavel_la'], 'o item só tem nomes e texto: ' + Object.keys(i));
     /* a pergunta não grava nada no destino, e é a rota barata de cada um */
     assert.strictEqual(gravados, 0, 'a conferência não pode gravar evento no Devoluções');
-    assert.ok(visto.shopee.length === 4 && visto.shopee.every((x) => x === 'GET /interno/ping'), 'Shopee: só o ping: ' + visto.shopee);
+    assert.ok(visto.shopee.length === 3 && visto.shopee.every((x) => x === 'GET /interno/ping'), 'Shopee: só o ping: ' + visto.shopee);
     assert.deepStrictEqual(visto.dev, ['POST /api/interno/evento-checkout']);
     assert.ok(visto.exp.length === 2 && visto.exp.every((x) => x === 'GET /info/expedido'), 'Expedição: sem ids e com a chave só no header (nada na URL): ' + visto.exp);
 
@@ -90,6 +95,13 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     /* a chave do Devoluções errada: 403 = recusada */
     r = await criar({ env: Object.assign({}, env2, { DEVOLUCOES_KEY: 'erradaDoDevolucoes-1' }) }).conferir();
     assert.ok(de(r, 'DEVOLUCOES_KEY').estado === 'recusada' && /ADMIN_KEY do serviço .* cole em DEVOLUCOES_KEY/.test(de(r, 'DEVOLUCOES_KEY').o_que_fazer) && r.tudo_certo === false);
+
+    /* Codex #1394: espaço nas pontas do valor — o aviso ao Devoluções manda a variável como está (lib/avisar-devolucoes.js) */
+    const antesDev = visto.dev.length, antesExp = visto.exp.length;
+    r = await criar({ env: Object.assign({}, env2, { DEVOLUCOES_KEY: DEV_ADMIN + ' ', EXPEDICAO_KEY_GIRASSOL: '\n' + EXP_ADMIN }) }).conferir();
+    assert.ok(de(r, 'DEVOLUCOES_KEY').estado === 'tem_espaco' && de(r, 'EXPEDICAO_KEY_GIRASSOL').estado === 'tem_espaco' && r.tudo_certo === false && /TROCAR: DEVOLUCOES_KEY, EXPEDICAO_KEY_GIRASSOL/.test(r.resumo), JSON.stringify(r.itens));
+    assert.ok(visto.dev.length === antesDev && visto.exp.length === antesExp, 'com espaço nas pontas nem pergunta ao destino');
+    semChave(r, { A_KEY: DEV_ADMIN, B_KEY: EXP_ADMIN });
 
     /* ── 3) NÃO SEI não é "recusada": deploy (502/500), demora, rede fora ── */
     modo = 'deploy';
@@ -107,7 +119,7 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     semChave(r, { A_KEY: SH_INTERNA, B_KEY: EXP_ADMIN });
     /* resposta 200 que não é o contrato do ping (outro serviço naquele endereço): não sei */
     r = await criar({ env: { SHOPEE_SYNC_URL: U(exp), SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
-    assert.strictEqual(de(r, 'SHOPEE_SYNC_KEY').estado, 'nao_consegui_conferir');
+    assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), 'nao_consegui_conferir');
 
     /* ── 4) a chave não segue redirecionamento, nem vai pra endereço torto ── */
     modo = 'redireciona';
@@ -116,17 +128,30 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     modo = 'normal';
     for (const torto of ['http://exemplo.com', 'ftp://x.onrender.com', 'https://usuario:senha@x.onrender.com', 'nada', '']) assert.strictEqual(origemValida(torto), null, 'endereço que não serve: ' + torto);
     assert.strictEqual(origemValida(' https://x.onrender.com/base/ '), 'https://x.onrender.com/base');
-    r = await criar({ env: { SHOPEE_SYNC_URL: 'http://exemplo.com', SHOPEE_SYNC_KEY: SH_INTERNA, DEVOLUCOES_URL: 'http://exemplo.com', DEVOLUCOES_KEY: DEV_ADMIN } }).conferir();
-    assert.ok(de(r, 'SHOPEE_SYNC_KEY').estado === 'nao_configurada' && de(r, 'DEVOLUCOES_KEY').estado === 'nao_configurada', 'endereço sem https: nem pergunta');
+    const antesSh = visto.shopee.length;
+    r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: 'http://exemplo.com', SHOPEE_SYNC_KEY: SH_INTERNA, DEVOLUCOES_URL: 'http://exemplo.com', DEVOLUCOES_KEY: DEV_ADMIN } }).conferir();
+    assert.ok(de(r, 'SHOPEE_SYNC_URL').estado === 'nao_configurada' && /não é um https válido/.test(de(r, 'SHOPEE_SYNC_URL').o_que_fazer) && de(r, 'DEVOLUCOES_KEY').estado === 'nao_configurada', 'endereço sem https: fica dito, e a chave não vai pra lá: ' + JSON.stringify(r.itens));
+    assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'ok' && visto.shopee.length === antesSh + 1, 'a chave só foi pro endereço de sempre');
 
     /* ── 5) nada configurado: diz, não inventa "ok" ── */
     r = await criar({ env: { PATH: '/x' } }).conferir();
     assert.ok(r.itens.length === 2 && de(r, 'SHOPEE_SYNC_KEY').estado === 'nao_configurada' && de(r, 'DEVOLUCOES_KEY').estado === 'nao_configurada' && r.tudo_certo === true, JSON.stringify(r.itens));
-    /* o prefixo da empresa usa o endereço do MESMO prefixo quando existe */
-    r = await criar({ env: { SHOPEE_SYNC_URL: 'http://127.0.0.1:1', AMBBKP_SHOPEE_SYNC_URL: U(shopee), AMBBKP_SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
-    assert.strictEqual(de(r, 'AMBBKP_SHOPEE_SYNC_KEY').estado, 'ok');
+    /* Codex #1394: endereço e chave são escolhidos SEPARADOS por quem usa — o checkout com endereço próprio (GBO_SHOPEE_SYNC_URL)
+       que herda a chave de todos (SHOPEE_SYNC_KEY) manda ESSA chave pro endereço DELE. Cada chave × cada endereço. */
+    r = await criar({ env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, GBO_SHOPEE_SYNC_URL: U(shopee2) } }).conferir();
+    assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), 'ok,recusada', 'a chave de todos bate no endereço de todos e NÃO bate no endereço próprio da empresa: ' + JSON.stringify(r.itens));
+    assert.ok(r.tudo_certo === false && r.resumo === 'TROCAR: SHOPEE_SYNC_KEY — veja "o_que_fazer" de cada uma.', 'a variável aparece uma vez só no resumo: ' + r.resumo);
+    r = await criar({ env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: 'chaveVelhaQueVazou-99', GBO_SHOPEE_SYNC_URL: U(shopee2) } }).conferir();
+    assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'recusada,recusada' && r.resumo === 'TROCAR: SHOPEE_SYNC_KEY — veja "o_que_fazer" de cada uma.', 'recusada nos dois endereços: a variável aparece UMA vez no resumo: ' + r.resumo);
+    r = await criar({ env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, GBO_SHOPEE_SYNC_URL: U(shopee2), GBO_SHOPEE_SYNC_KEY: SH2_INTERNA } }).conferir();
+    assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'ok,recusada' && todos(r, 'GBO_SHOPEE_SYNC_KEY') === 'ok,recusada', 'cada chave contra cada endereço: ' + JSON.stringify(r.itens));
+    /* o endereço de sempre entra mesmo com a SHOPEE_SYNC_URL de todos preenchida (há peça que cai nele: a AMB) — e, igual a outro, não repete */
+    r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: U(shopee2), SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
+    assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), 'ok,recusada');
+    r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: U(shopee) + '/', AMBBKP_SHOPEE_SYNC_URL: ' ' + U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
+    assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), 'ok', 'o mesmo endereço escrito de três jeitos é um só');
 
     console.log('ok — /diagnostico/chaves: cada chave que este serviço guarda dos outros é perguntada ao destino e cai em ok / recusada / funciona-mas-troque / não configurada, pelo nome; deploy, demora e rede fora são "não consegui conferir"; nada é gravado no destino; a chave não segue redirecionamento nem sai na resposta');
-  } finally { for (const s of [shopee, dev, exp, outro]) { if (s.closeAllConnections) s.closeAllConnections(); s.close(); } }
+  } finally { for (const s of [shopee, shopee2, dev, exp, outro]) { if (s.closeAllConnections) s.closeAllConnections(); s.close(); } }
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && (e.stack || e.message)); process.exit(1); });
