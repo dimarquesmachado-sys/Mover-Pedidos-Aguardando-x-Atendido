@@ -121,14 +121,14 @@
   {
    "nome": "r6 outra medida junta",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "a.f.forma === b.f.forma && MedidaCaixa.mesma(a.f.medida, b.f.medida) &&",
-   "para": "a.f.forma === b.f.forma &&"
+   "de": ": MedidaCaixa.mesma(a.f.medida, b.f.medida) && a.f.por_caixa === b.f.por_caixa);",
+   "para": ": a.f.por_caixa === b.f.por_caixa);"
   },
   {
    "nome": "r7 outras peças por caixa juntam",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "&& (a.f.forma === 'lpn' || a.f.por_caixa === b.f.por_caixa);",
-   "para": ";"
+   "de": "MedidaCaixa.mesma(a.f.medida, b.f.medida) && a.f.por_caixa === b.f.por_caixa);",
+   "para": "MedidaCaixa.mesma(a.f.medida, b.f.medida));"
   },
   {
    "nome": "r8 com código junta com sem",
@@ -201,6 +201,48 @@
    "arquivo": "lib/galpao-juntar.js",
    "de": "    posicoes_livres: propostas.filter((p) => p.libera).length } };",
    "para": "    posicoes_livres: propostas.length } };"
+  },
+  {
+   "nome": "e1 a ocupação arredondada",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (!ocup.has(c)) ocup.set(c, ocupacaoExata(ali(c)));",
+   "para": "    if (!ocup.has(c)) ocup.set(c, ali(c).length ? GPAL.ocupacaoDaPosicao(ali(c)).ocupacao : 0);"
+  },
+  {
+   "nome": "e2 a caixa com código pela regra de 2 cm",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "(a.f.forma === 'lpn' ? mesmaPelaConta(a.f.medida, b.f.medida) :",
+   "para": "(a.f.forma === 'lpn' ? MedidaCaixa.mesma(a.f.medida, b.f.medida) :"
+  },
+  {
+   "nome": "e3 a casa com outros recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (outros.size && (posicoes[C].tipo !== 'estante' || outros.size >= 2)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "e4 o palete com 1 outro recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "(posicoes[C].tipo !== 'estante' || outros.size >= 2)",
+   "para": "(outros.size >= 2)"
+  },
+  {
+   "nome": "e5 a bandeja com 2 outros recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "|| outros.size >= 2)) continue;",
+   "para": "|| outros.size >= 3)) continue;"
+  },
+  {
+   "nome": "e6 o mesmo SKU da outra empresa não é outro",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "ali(C).filter((it) => !(it.empresa === EU && it.sku === s))",
+   "para": "ali(C).filter((it) => it.sku !== s)"
+  },
+  {
+   "nome": "e7 sem quantas tem conta zero",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "if (!c || c.caixas == null || tem == null || !(cabem > 0)) return null;",
+   "para": "if (!c || c.caixas == null || !(cabem > 0)) return null;"
   }
  ],
  "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto)."

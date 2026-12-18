@@ -13,7 +13,7 @@ const master = (sku, caixas, pc, cabem, extra) => Object.assign({ empresa: EU, s
   capacidade: cabem == null ? null : { caixas: cabem, tem: caixas, fonte: 'posicao' } }, extra || {});
 const lpn = (sku, caixas, cabem, medida, extra) => Object.assign({ empresa: EU, sku, qtd: caixas * 6, master: true, lpn: true, caixa_medida: medida || CX,
   capacidade: { caixas: cabem, tem: caixas, fonte: 'caixas' } }, extra || {});
-const Z = (zona) => ({ zona });
+const Z = (zona, tipo) => ({ zona, tipo: tipo || (zona === 'empilhadeira' ? 'porta_palete' : 'estante') });
 const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está contado está livre) */
   const l = {};
   for (const c of Object.keys(itens)) for (const it of itens[c]) if (it.empresa === EU) (l[it.sku] || (l[it.sku] = [])).push({ endereco: c, livre: it.qtd });
@@ -40,9 +40,28 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
   /* a casa com produto da outra empresa: a ocupação é do galpão */
   r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, 20), { empresa: 'good', sku: 'BROCA', qtd: 5, master: false, capacidade: { caixas: 10, tem: 5, fonte: 'unidade' } }] }) }));
   assert.deepStrictEqual(r.propostas.map((p) => [p.de, p.qtd]), [['C-07-03-01', 4], ['B-02-02-01', 1]], 'a casa meio ocupada pela BROCA da GOOD: cabem 20 × (1 − 0,25 − 0,5) = 5');
+  /* (o Codex, #1400) D6: a casa no porta-palete com outro produto, ou a bandeja com 2 outros: nada vai pra lá */
+  { const comOutros = (outros, tipo) => J.propor(Object.assign({}, base, { posicoes: Object.assign({}, posicoes, { 'A-01-01-01': Z('ouro', tipo) }),
+      itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 1, 100)].concat(outros) }) })).propostas.length;
+    const outro = (empresa, sku) => ({ empresa, sku, qtd: 1, master: false, capacidade: { caixas: 100, tem: 1, fonte: 'unidade' } });
+    assert.strictEqual(comOutros([outro('good', 'BROCA')], 'porta_palete'), 0, 'o palete é de um produto (a BROCA da GOOD)');
+    assert.strictEqual(comOutros([outro(EU, 'FITA')], 'porta_palete'), 0, 'nem com o outro desta empresa');
+    assert.strictEqual(comOutros([outro('good', 'BROCA'), outro(EU, 'FITA')], 'estante'), 0, 'a bandeja já com 2 outros');
+    assert.strictEqual(comOutros([outro('good', 'LIXA'), outro(EU, 'FITA')], 'estante'), 0, 'o mesmo SKU da outra empresa é outro produto');
+    assert.strictEqual(comOutros([outro('good', 'BROCA')], 'estante'), 3, 'a bandeja com 1 outro: até o que a ocupação deixa');
+    assert.strictEqual(comOutros([], 'porta_palete'), 3, 'o palete só dele: vale'); }
+  /* (o Codex, #1400) a ocupação exata: 1 de 3000 deixa 2999 (a arredondada dava 0% e mandava as 3000); 1 de 6 deixa 5 (a arredondada, 4) */
+  { const ex = (tem, cabem, fonte) => J.propor({ empresa: EU, posicoes, casas, classes: {}, itens: { 'A-01-01-01': [solta('LIXA', tem, cabem)], 'B-02-02-01': [solta('LIXA', fonte, cabem)] },
+      livres: { LIXA: [{ endereco: 'B-02-02-01', livre: fonte }] } }).propostas.map((p) => [p.qtd, p.libera]);
+    assert.deepStrictEqual(ex(1, 3000, 3000), [[2999, false]]);
+    assert.deepStrictEqual(ex(1, 6, 9), [[5, false]]);
+    assert.deepStrictEqual(ex(1, 6, 5), [[5, true]]); }
   /* o da outra empresa sem a conta: não se sabe quanto sobra — nada */
   r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, 20), { empresa: 'good', sku: 'BROCA', qtd: 5, master: false, capacidade: null }] }) }));
   assert.deepStrictEqual(r.propostas, [], 'a casa sem a conta de tudo o que tem: nada');
+  /* o outro sem saber quantas caixas tem (a conta sem `tem`): nada */
+  r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, 20), { empresa: 'good', sku: 'BROCA', qtd: 5, master: true, capacidade: { caixas: 10, tem: null, fonte: 'produto' } }] }) }));
+  assert.deepStrictEqual(r.propostas, [], 'sem quantas caixas o outro tem');
   /* a casa sem a conta da peça solta: nada */
   r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, null)] }) }));
   assert.deepStrictEqual(r.propostas, []);
@@ -132,6 +151,13 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
     assert.deepStrictEqual(J.propor(o).propostas.map((p) => [p.de, p.para, p.caixas, p.qtd]), [['D-01-02-01', 'D-01-03-01', 2, 12]]);
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 60, a: 40, p: 40 })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'caixas com código de outra medida');
+    /* (o Codex, #1400) a da conta do quanto cabe: até 0,5 cm em cada lado, na ordem (a de 2 cm deixaria a posição sem conta) */
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 42, a: 30, p: 30 })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], '42 × 30 × 30 com 40 × 30 × 30: caixas diferentes');
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 30, a: 40, p: 30 })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'as mesmas medidas em outra ordem: a conta não aceita');
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 40.4, a: 29.6, p: 30.5 })];
+    assert.strictEqual(J.propor(o).propostas.length, 1, 'até 0,5 cm: a mesma');
     o.itens['D-01-03-01'] = [Object.assign(lpn('DISCO', 12, 20), { capacidade: { caixas: null, motivo: 'caixas_diferentes' } })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'o destino de caixas diferentes (sem conta)'); }
   /* (a outra mão) as com código não vão pra posição de caixa master sem código */
