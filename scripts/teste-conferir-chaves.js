@@ -96,7 +96,7 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     r = await criar({ env: Object.assign({}, env2, { DEVOLUCOES_KEY: 'erradaDoDevolucoes-1' }) }).conferir();
     assert.ok(de(r, 'DEVOLUCOES_KEY').estado === 'recusada' && /ADMIN_KEY do serviço .* cole em DEVOLUCOES_KEY/.test(de(r, 'DEVOLUCOES_KEY').o_que_fazer) && r.tudo_certo === false);
 
-    /* Codex #1394: espaço nas pontas do valor — o aviso ao Devoluções manda a variável como está (lib/avisar-devolucoes.js) */
+    /* Codex #1394: espaço nas pontas do valor — há chamada que manda a variável como está (a Shopee no ciclo, o Devoluções no magalu-oauth) */
     const antesDev = visto.dev.length, antesExp = visto.exp.length;
     r = await criar({ env: Object.assign({}, env2, { DEVOLUCOES_KEY: DEV_ADMIN + ' ', EXPEDICAO_KEY_GIRASSOL: '\n' + EXP_ADMIN }) }).conferir();
     assert.ok(de(r, 'DEVOLUCOES_KEY').estado === 'tem_espaco' && de(r, 'EXPEDICAO_KEY_GIRASSOL').estado === 'tem_espaco' && r.tudo_certo === false && /TROCAR: DEVOLUCOES_KEY, EXPEDICAO_KEY_GIRASSOL/.test(r.resumo), JSON.stringify(r.itens));
