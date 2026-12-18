@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ⬜ (8b1d) a tarefa na 📋 fila e o fazer |
+| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ⬜ (8b1d2) a tarefa na 📋 fila e a tela do fazer |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
@@ -607,8 +607,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   bipe; a peça solta, a pendente e a sem as peças por caixa, recusadas). A casa de caixas fechadas (D11 — vai fechada, pelo ➡️ Mover) e a
   das caixas com código recusam. O 🕘 Histórico (o mover, com o motivo "⬇️ reposição"), o envio repetido (não abre duas vezes) e o ↩️
   Desfazer (as duas posições e a caixa voltam). A capacidade física da casa quem confere é a rota (8b1d).
-- **Falta.** (8b1d) a tarefa na 📋 fila (🔴/🟡, D20) e o fazer (bipar a caixa e a casa — a rota confere a planta, a capacidade e que é a
-  casa do produto), em lote por rua.
+- **Feito (8b1d1, 18/12) — o fazer, no servidor** (`POST /localizacao-repor`): a caixa bipada (a com código, ou a master sem código da
+  posição) é aberta na casa (`abrirCaixa`) só se a REPOSIÇÃO DE AGORA a pede — a mesma conta da rota de leitura: a casa é a do produto,
+  ela precisa de caixa agora ('repor') e a caixa está entre as que a conta manda descer (a conta já respeitou a capacidade, o nível e o
+  que as listas reservaram). Como a conta se refaz a cada caixa, nunca desce o que já desceu (a mesma caixa de novo: "não precisa de
+  reposição agora"). As duas posições na planta e fora da área de defeito; a posse delas (a pessoa que está na casa), como o ➡️ Mover; o
+  envio repetido responde o que foi feito antes de conferir de novo; o produto da vizinha vai pra ela. A conta espera a vizinha, então
+  logo antes de abrir a conta DESTA casa é refeita com o estoque de agora, sem esperar nada até gravar (o Codex, #1393: duas reposições ao
+  mesmo tempo abriam duas caixas onde a conta pedia uma, passando da capacidade).
+- **Falta.** (8b1d2) a tarefa na 📋 fila (🔴/🟡, D20 — as do sistema eram só 🟡/🟢: a 🔴 entra só pra reposição) e a tela do fazer (bipar a
+  caixa e a casa), em lote por rua.
 
 ### 8b2 — Juntar e liberar espaço
 

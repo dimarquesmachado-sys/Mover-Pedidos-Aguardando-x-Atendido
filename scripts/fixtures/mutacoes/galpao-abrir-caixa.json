@@ -90,8 +90,8 @@
   {
    "nome": "a10 sem o histórico",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    const lancamento = registrarLinha(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12",
-   "para": "    const lancamento = resumoDoLancamento(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12",
+   "de": "    const lancamento = registrarLinha(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* (17/12, 8b1d1) a tela pergunta",
+   "para": "    const lancamento = resumoDoLancamento(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* (17/12, 8b1d1) a tela pergunta",
    "testes": [
     "scripts/teste-galpao-abrir-caixa.js"
    ]
