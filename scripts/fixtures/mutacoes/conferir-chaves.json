@@ -99,18 +99,6 @@
       "para": "doEstado('recusada', 'funciona_mas_troque');"
     },
     {
-      "nome": "c16 a chave herdada não é conferida no endereço próprio da empresa (só o endereço de todos)",
-      "arquivo": "lib/conferir-chaves.js",
-      "de": "const urlVar = tem(p + 'SHOPEE_SYNC_URL') ? p + 'SHOPEE_SYNC_URL' : (tem('SHOPEE_SYNC_URL') ? 'SHOPEE_SYNC_URL' : null);",
-      "para": "const urlVar = tem('SHOPEE_SYNC_URL') ? 'SHOPEE_SYNC_URL' : null;"
-    },
-    {
-      "nome": "c17 prefixo que só tem endereço fica de fora",
-      "arquivo": "lib/conferir-chaves.js",
-      "de": "SHOPEE_SYNC_(?:KEY|URL)$/.exec(n)",
-      "para": "SHOPEE_SYNC_(?:KEY)$/.exec(n)"
-    },
-    {
       "nome": "c18 o mesmo par é perguntado duas vezes",
       "arquivo": "lib/conferir-chaves.js",
       "de": "if (!pares.some((q) => q.chave === chave && q.url === url)) pares.push({ chave, url });",
@@ -129,12 +117,6 @@
       "para": "if (!url) continue;"
     },
     {
-      "nome": "c21 a chave do prefixo é perguntada no lugar da de todos (toda chave em todo endereço)",
-      "arquivo": "lib/conferir-chaves.js",
-      "de": "const chave = tem(p + 'SHOPEE_SYNC_KEY') ? p + 'SHOPEE_SYNC_KEY' : (tem('SHOPEE_SYNC_KEY') ? 'SHOPEE_SYNC_KEY' : null);",
-      "para": "const chave = tem('SHOPEE_SYNC_KEY') ? 'SHOPEE_SYNC_KEY' : (tem(p + 'SHOPEE_SYNC_KEY') ? p + 'SHOPEE_SYNC_KEY' : null);"
-    },
-    {
       "nome": "c22 não configurada sai como tudo certo",
       "arquivo": "lib/conferir-chaves.js",
       "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0,",
@@ -147,10 +129,46 @@
       "para": "if (false) partes.push("
     },
     {
+      "nome": "c16 só a regra sem prefixo é conferida (os pares das empresas ficam de fora)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "      for (const peca of [c.vendasDia, c.cancelados, c.faseDireta]) regras.push({ chave: peca.shopeeKey.envs, url: peca.shopeeUrl.envs });\n",
+      "para": ""
+    },
+    {
+      "nome": "c17 a venda do dia da AMB é conferida como se caísse na SHOPEE_SYNC_URL (convenção no lugar do produtor)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "for (const peca of [c.vendasDia, c.cancelados, c.faseDireta])",
+      "para": "for (const peca of [c.cancelados, c.faseDireta])"
+    },
+    {
+      "nome": "c21 variável só com espaço é pulada na escolha (cai na seguinte e sai ok)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const primeira = (nomes) => (nomes || []).find((n) => env[n]) || null;",
+      "para": "const primeira = (nomes) => (nomes || []).find((n) => String(env[n] || '').trim()) || null;"
+    },
+    {
       "nome": "c24 endereço torto cai no endereço de sempre",
       "arquivo": "lib/conferir-chaves.js",
       "de": "const url = urlVar ? origemValida(env[urlVar]) : PADRAO;",
       "para": "const url = (urlVar && origemValida(env[urlVar])) || PADRAO;"
+    },
+    {
+      "nome": "c25 DEVOLUCOES_KEY só com espaço sai como não configurada",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (!url || !env.DEVOLUCOES_KEY) return",
+      "para": "if (!url || !String(env.DEVOLUCOES_KEY || '').trim()) return"
+    },
+    {
+      "nome": "c26 EXPEDICAO_KEY só com espaço some da lista",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const nomes = Object.keys(env).filter((n) => env[n]);",
+      "para": "const nomes = Object.keys(env).filter((n) => String(env[n] || '').trim());"
+    },
+    {
+      "nome": "c27 as regras de fora (empresa nova) são ignoradas",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "    if (op.regrasShopee) return op.regrasShopee;\n",
+      "para": ""
     }
   ]
 }
