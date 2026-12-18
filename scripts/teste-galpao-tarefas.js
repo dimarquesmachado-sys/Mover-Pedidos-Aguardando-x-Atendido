@@ -433,7 +433,31 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
       relogio += 2 * 3600000; rep = comRep([R8()]);
       await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
-      assert.strictEqual(ID4 in JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).sumidas, false, 'a lembrança da que sumiu passa (uma hora)'); }
+      assert.strictEqual(ID4 in JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).sumidas, false, 'a lembrança da que sumiu passa (uma hora)');
+      /* (o Codex, #1396) a pega recusada (404: sumiu) grava o fim dela — a volta, antes de uma lista ver que sumiu, é outra vez */
+      tick(); rep = comRep([R4(), R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick(); rep = comRep([R8()]);
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'ana')).st, 404);
+      tick(); rep = comRep([R4(), R8()]);
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+      assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em], ['livre', new Date(relogio).toISOString()], 'a pega recusada gravou que ela sumiu');
+      /* (o Codex, #1396) a pega lenta, com a lista lida ANTES: não tira a pega que outro fez depois, nem acaba a vez que outro viu */
+      const nasceu6 = achar(y, ID4).criada_em;
+      tick(); rep = () => new Promise((r) => { solta = r; });
+      const pegaLenta = pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID8 }, 'ana');
+      await new Promise((r) => setImmediate(r));
+      tick(); rep = comRep([R4(), R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick();
+      solta(comRep([R8()]));   /* (a lenta não viu a P4) */
+      assert.strictEqual((await pegaLenta).st, 200);
+      tick();
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em], ['minha', nasceu6], 'a pega da Bia e a vez ficaram');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-soltar', { id: ID8 }, 'ana')).st, 200); }
     /* o nascimento que não grava: o aviso (o sinal pode acender de novo) — a lista sai */
     { const tmpT = GT.arquivo(dirE) + '.tmp-' + process.pid;
       tick(); rep = comRep([R4(), R8()]);

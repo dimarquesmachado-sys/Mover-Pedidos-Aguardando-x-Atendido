@@ -95,13 +95,13 @@
   {
    "nome": "(8a) pega a que está com outro",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "if (atual && !igual(atual.quem, quem)) return { ok: false, st: 409",
-   "para": "if (false) return { ok: false, st: 409"
+   "de": "if (atual && !igual(atual.quem, quem)) return sem({ ok: false, st: 409",
+   "para": "if (false) return sem({ ok: false, st: 409"
   },
   {
    "nome": "(8a) a pega velha do sistema fica",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "        if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete d.pegas[k];\n",
+   "de": "        if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0 && (!(lido > 0) || Date.parse((d.pegas[k] && d.pegas[k].em) || '') < lido)) delete d.pegas[k];\n",
    "para": ""
   },
   {
@@ -455,14 +455,14 @@
   {
    "nome": "(#1232) a fonte que não leu apaga a pega",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete",
-   "para": "if (v ? !pegaDoSistema(d, v) : true) delete"
+   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0 && (!(lido > 0)",
+   "para": "if (v ? !pegaDoSistema(d, v) : true && (!(lido > 0)"
   },
   {
    "nome": "(#1232) a pega velha da que voltou fica",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0) delete",
-   "para": "if (v ? false : fontes.indexOf(tipoSis(k)) >= 0) delete"
+   "de": "if (v ? !pegaDoSistema(d, v) : fontes.indexOf(tipoSis(k)) >= 0 && (!(lido > 0)",
+   "para": "if (v ? false : fontes.indexOf(tipoSis(k)) >= 0 && (!(lido > 0)"
   },
   {
    "nome": "(#1232) a fonte que não leu diz \"já foi feita\"",

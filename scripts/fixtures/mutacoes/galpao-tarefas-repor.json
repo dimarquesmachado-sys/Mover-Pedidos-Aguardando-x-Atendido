@@ -134,8 +134,8 @@
   {
    "nome": "n4 a lista lenta apaga o nascimento",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "if (!(lido > 0) || !(Date.parse(d.nascidas[id]) < lido)) continue;",
-   "para": "if (!(lido > 0)) continue;",
+   "de": "if (!lidoIso || !(lido > Date.parse(d.nascidas[id].visto || ''))) continue;",
+   "para": "if (!lidoIso) continue;",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
@@ -161,7 +161,7 @@
   {
    "nome": "n7 a que sumiu não é lembrada",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "delete d.nascidas[id]; d.sumidas[id] = em;",
+   "de": "delete d.nascidas[id]; d.sumidas[id] = lidoIso;",
    "para": "delete d.nascidas[id];",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
@@ -179,8 +179,8 @@
   {
    "nome": "n9 pegar a que a lista ainda não viu sem nascer",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "    nascer(d, o.sistema, o.fontes, o.lido_em);   /* (a que a lista ainda não viu",
-   "para": "    void 0;   /* (a que a lista ainda não viu",
+   "de": "    const mudou = nascer(d, o.sistema, o.fontes, o.lido_em);\n    const sem =",
+   "para": "    const mudou = false;\n    const sem =",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
@@ -238,7 +238,34 @@
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
+  },
+  {
+   "nome": "n16 a leitura que a viu viva não fica",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (lidoIso && !(Date.parse(n.visto || '') >= lido)) { n.visto = lidoIso; mudou = true; }",
+   "para": "if (false) { n.visto = lidoIso; mudou = true; }",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n17 a pega recusada não grava o que o nascimento mudou",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "const sem = (r) => { if (mudou) gravar(d); return r; };",
+   "para": "const sem = (r) => r;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n18 a pega lenta tira a pega de outro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "(!(lido > 0) || Date.parse((d.pegas[k] && d.pegas[k].em) || '') < lido)",
+   "para": "true",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
   }
  ],
- "_nota": "Sem mutação (equivalentes): o filtro da cor (a reposição sem cor vai pro doSistema, que já tira a que não é 🔴/🟡/🟢), o de `descer` vazio (a conta só dá cor a quem tem caixa pra descer) e o `.filter(Boolean)` das posições de onde descer (a conta sempre manda a posição). (18/12, o Codex no #1396) a data da tarefa deixou de vir do estoque (a última contagem do produto): ela nasce quando a lista a vê — m5/m6/m9 de antes saíram com o código delas."
+ "_nota": "Sem mutação (equivalentes): o filtro da cor (a reposição sem cor vai pro doSistema, que já tira a que não é 🔴/🟡/🟢), o de `descer` vazio (a conta só dá cor a quem tem caixa pra descer) e o `.filter(Boolean)` das posições de onde descer (a conta sempre manda a posição). (18/12, o Codex no #1396) a data da tarefa deixou de vir do estoque (a última contagem do produto): ela nasce quando a lista a vê — m5/m6/m9 de antes saíram com o código delas. O `visto` do nascimento começa na hora da leitura que a viu (`lidoIso || em`): com a hora do fim (`em`) só fica mais cautelosa — a lista que começou no meio não a apaga —, sem caso que os testes separem."
 }
