@@ -44,8 +44,8 @@
   input{min-height:42px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px;flex:1 1 auto;min-width:0}
   input:focus{outline:2px solid var(--girassol);outline-offset:1px}
   .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
-  #msg:empty,#avisos:empty{display:none}
-  #msg,#avisos{margin-top:6px}
+  #msg:empty,#avisos:empty,#bling:empty{display:none}
+  #msg,#avisos,#bling{margin-top:6px}
   .conta{font-size:13px;color:var(--calmo);white-space:nowrap}
   /* a lista e o detalhe: lado a lado no notebook (o detalhe fica à vista enquanto a lista rola); no celular, o detalhe embaixo do produto */
   .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:start}
@@ -120,6 +120,7 @@
     </div>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
     <div id="avisos" class="msg alerta"></div>
+    <div id="bling" class="msg" role="status" aria-live="polite"></div>
   </section>
 
   <div id="duas" class="duas sem-lado">
@@ -303,6 +304,27 @@ async function casaBipada(txt){
   const corpo = Object.assign({ sku: x.sku, de: caixa.de, para, envio: 'rep-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) }, caixa.caixa ? { caixa: caixa.caixa } : {});
   await enviar(corpo);
 }
+/* (o Codex, #1395) A caixa abriu mas a localização no Bling pode não ter subido (200 com bling.ok=false): a faixa avisa e o "Tentar de novo"
+   refaz SÓ a localização (POST /localizacao-bling) — nunca a abertura da caixa. Fica até subir (ou a próxima caixa aberta) */
+let vezBling = 0;
+function mostrarBling(sku, b){
+  vezBling++;
+  const el = $('bling');
+  if (!b || b.ok !== false) { el.className = 'msg'; el.textContent = ''; return; }
+  el.className = 'msg erro';
+  el.innerHTML = (b.pendente ? '⏳ ' : '⚠️ ') + 'Bling: a localização de ' + esc(sku) + (b.pendente ? ' ainda está subindo' : ' NÃO subiu') + ' (' + esc(b.erro || 'erro desconhecido') + ') ' +
+    '<button type="button" class="peq" data-acao="bling" data-sku="' + esc(sku) + '">Tentar de novo</button>';
+}
+async function resubirBling(sku){
+  const vz = ++vezBling, el = $('bling');
+  el.className = 'msg'; el.textContent = 'Bling: subindo a localização de ' + sku + '…';
+  let b;
+  try { b = (await api('/localizacao-bling', { sku })).bling; }
+  catch (e) { b = { ok: false, erro: e.message }; }
+  if (vz !== vezBling) return;   /* (outra caixa já mostrou o Bling dela: fica a mais nova) */
+  if (b && b.ok !== false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }
+  else mostrarBling(sku, b || { ok: false, erro: 'sem resposta do Bling' });
+}
 async function enviar(corpo){
   ocupado = true;
   pendentes[corpo.sku] = { corpo, em: (pendentes[corpo.sku] && pendentes[corpo.sku].em) || Date.now() }; guardarPendentes();   /* (sem resposta até a resposta chegar) */
@@ -311,6 +333,7 @@ async function enviar(corpo){
     const r = await api('/localizacao-repor', corpo);
     delete pendentes[corpo.sku]; guardarPendentes();
     som(true);
+    mostrarBling(corpo.sku, r.bling);
     dizer('✓ ' + (r.caixa || 'a caixa') + ' aberta na casa ' + r.para.endereco + ' — lá agora: ' + pecasTxt(r.para.qtd) + (r.repetido ? ' (já tinha sido aberta)' : ''), 'ok');
     caixa = null;
     ocupado = false;
@@ -354,6 +377,7 @@ document.addEventListener('click', (ev) => {
     const a = bt.dataset.acao;
     if (a === 'sair') { sair(); return; }
     if (a === 'atualizar') { dizer(''); carregar(); return; }
+    if (a === 'bling') { const k = bt.dataset && bt.dataset.sku; if (k) resubirBling(k); return; }
     if (ocupado) return;
     if (a === 'fechar') { aberta = null; caixa = null; dizer(''); desenhar(); }   /* (o sem resposta fica guardado: abrir de novo volta nele) */
     else if (a === 'outra') { if (aberta && pendenteDe(aberta)) { dizer('⚠️ ' + SEM_RESPOSTA, 'erro'); return; } caixa = null; dizer(''); desenhar(); }

@@ -218,6 +218,22 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     t.enviar('formCaixa', 'CXM-000301'); await folga();
     t.clicarAcao('outra'); await folga();
     assert.ok(t.lista().includes('id="formCaixa"') && !t.lista().includes('id="formCasa"')); }
+  /* (o Codex, #1395) a caixa abriu e o Bling NÃO subiu (200 com bling.ok=false): a faixa avisa e o "Tentar de novo" refaz SÓ a localização */
+  { let blingResp = { ok: true, bling: { ok: true, localizacao: 'A-02-01-02' } };
+    const ab = { ok: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301', bling: { ok: false, erro: 'Bling fora' } };
+    const t = montar(rotas({ '/localizacao-repor': () => ab, '/localizacao-bling': () => blingResp }));
+    await folga();
+    t.tocar('LUM'); await folga();
+    t.enviar('formCaixa', 'CXM-000301'); await folga();
+    t.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.ok(/NÃO subiu \(Bling fora\) <button type="button" class="peq" data-acao="bling" data-sku="LUM">Tentar de novo<\/button>/.test(t.el('bling').innerHTML) && t.el('bling').className === 'msg erro', t.el('bling').innerHTML);
+    const nRepor = quantos(t, '/localizacao-repor');
+    blingResp = { ok: true, bling: { ok: false, erro: 'ainda fora' } };
+    t.clicarAcao('bling', 'LUM'); await folga();
+    assert.ok(t.el('bling').innerHTML.includes('ainda fora') && quantos(t, '/localizacao-bling') === 1, 'falhou de novo: a faixa fica');
+    blingResp = { ok: true, bling: { ok: true, localizacao: 'A-02-01-02' } };
+    t.clicarAcao('bling', 'LUM'); await folga();
+    assert.deepStrictEqual([ultimo(t, '/localizacao-bling').corpo, quantos(t, '/localizacao-repor'), t.el('bling').textContent, t.el('bling').className], [{ sku: 'LUM' }, nRepor, '✓ Bling: a localização de LUM subiu', 'msg ok'], 'só a localização: a caixa não abre de novo'); }
   /* no NOTEBOOK: o detalhe ao lado (com o produto em cima), a lista sem ele */
   { const t = montar(rotas({}), { largo: true });
     await folga();
