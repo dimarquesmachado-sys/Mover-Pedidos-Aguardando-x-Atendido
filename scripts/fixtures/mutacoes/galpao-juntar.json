@@ -205,7 +205,7 @@
   {
    "nome": "e2 a caixa com código pela regra de 2 cm",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "(a.f.forma === 'lpn' ? mesmasPelaConta(a.f.medidas.concat(b.f.medidas, chegam.get(b.X) || [])) :",
+   "de": "(a.f.forma === 'lpn' ? mesmasMedidas(a.f.medidas.concat(b.f.medidas)) :",
    "para": "(a.f.forma === 'lpn' ? MedidaCaixa.mesma(a.f.medidas[0], b.f.medidas[0]) :"
   },
   {
@@ -253,8 +253,8 @@
   {
    "nome": "e10 só a 1ª caixa de cada lado",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "mesmasPelaConta(a.f.medidas.concat(b.f.medidas, chegam.get(b.X) || []))",
-   "para": "mesmasPelaConta([a.f.medidas[0], b.f.medidas[0]])"
+   "de": "mesmasMedidas(a.f.medidas.concat(b.f.medidas))",
+   "para": "mesmasMedidas([a.f.medidas[0], b.f.medidas[0]])"
   },
   {
    "nome": "e11 sem a medida de cada caixa",
@@ -265,14 +265,14 @@
   {
    "nome": "e12 o lado que falta vale",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "return v.every((n) => n > 0) && Math.max(...v)",
-   "para": "return Math.max(...v)"
+   "de": "return v.every((n) => n > 0 && n === v[0]);",
+   "para": "return v.every((n) => n === v[0]);"
   },
   {
-   "nome": "e13 o que já chegou no destino não conta na medida",
+   "nome": "e14 a parecida (0,5 cm) junta",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "      if (a.f.forma === 'lpn') chegam.set(dest.b.X, (chegam.get(dest.b.X) || []).concat(a.f.medidas));\n",
-   "para": "\n"
+   "de": "return v.every((n) => n > 0 && n === v[0]);",
+   "para": "return v.every((n) => n > 0 && Math.abs(n - v[0]) <= 0.5);"
   }
  ],
  "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto). O `a.f.forma === b.f.forma` do `igual` (r8 de antes) ficou equivalente: a caixa master não tem `medidas` e a com código não tem `medida`, então a comparação cruzada já dá falso — ele fica pela clareza."

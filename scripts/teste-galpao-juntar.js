@@ -157,23 +157,22 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
     assert.deepStrictEqual(J.propor(o).propostas.map((p) => [p.de, p.para, p.caixas, p.qtd]), [['D-01-02-01', 'D-01-03-01', 2, 12]]);
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 60, a: 40, p: 40 })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'caixas com código de outra medida');
-    /* (o Codex, #1400) a da conta do quanto cabe: até 0,5 cm em cada lado, na ordem (a de 2 cm deixaria a posição sem conta) */
+    /* (o Codex, #1400) só com a medida IGUAL: a conta usa uma caixa de referência (a parecida muda a conta da posição juntada) */
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 42, a: 30, p: 30 })];
     assert.deepStrictEqual(J.propor(o).propostas, [], '42 × 30 × 30 com 40 × 30 × 30: caixas diferentes');
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 30, a: 40, p: 30 })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'as mesmas medidas em outra ordem: a conta não aceita');
-    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 40.4, a: 29.6, p: 30.5 })];
-    assert.strictEqual(J.propor(o).propostas.length, 1, 'até 0,5 cm: a mesma');
-    /* (o Codex, #1400) cada caixa conta: a origem com 40,4 e 40,8 (a conta dela aceita) não vai pra das de 40 (juntas, a de 40,8 passa) */
-    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [{ l: 40.4, a: 30, p: 30 }, { l: 40.8, a: 30, p: 30 }] })];
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 40.4, a: 30, p: 30 })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'a de 40,4 (a conta da posição juntada pode mudar: a caixa de referência)');
+    /* cada caixa conta: uma diferente na origem ou no destino segura */
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20)];
-    assert.deepStrictEqual(J.propor(o).propostas, [], '40 e 40,8 juntas: caixas diferentes');
-    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [{ l: 40.2, a: 30, p: 30 }, { l: 40.5, a: 30.1, p: 29.9 }] })];
-    assert.strictEqual(J.propor(o).propostas.length, 1, 'todas em 0,5 cm: juntam');
-    /* (o Codex, #1400) as que já foram propostas pro destino contam: 40 e 40,8 indo pras de 40,4 — cada uma passa, juntas não */
-    { const o3 = Object.assign({}, so2, { itens: { 'D-01-02-01': [lpn('DISCO', 1, 20)], 'D-02-02-01': [lpn('DISCO', 2, 20, { l: 40.8, a: 30, p: 30 })], 'D-01-03-01': [lpn('DISCO', 10, 20, { l: 40.4, a: 30, p: 30 })] } });
-      o3.livres = tudoLivre(o3.itens);
-      assert.deepStrictEqual(J.propor(o3).propostas.map((p) => [p.de, p.para]), [['D-01-02-01', 'D-01-03-01']], 'a de 40,8 fica (com a de 40 que chegou, passaria de 0,5 cm)'); }
+    assert.strictEqual(J.propor(o).propostas.length, 1, 'todas iguais: juntam');
+    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [CX, { l: 40.2, a: 30, p: 30 }] })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'uma da origem diferente');
+    o.itens['D-01-02-01'] = [lpn('DISCO', 2, 20)];
+    o.itens['D-01-03-01'] = [Object.assign(lpn('DISCO', 12, 20), { caixas_medidas: Array.from({ length: 11 }, () => CX).concat([{ l: 40, a: 30, p: 30.3 }]) })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'uma do destino diferente');
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20)];
     o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [CX] })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'sem a medida de cada caixa: nada');
     o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [CX, { l: 40, a: 30 }] })];
