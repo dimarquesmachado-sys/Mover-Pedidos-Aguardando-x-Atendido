@@ -169,6 +169,18 @@
       "arquivo": "lib/conferir-chaves.js",
       "de": "    if (op.regrasShopee) return op.regrasShopee;\n",
       "para": ""
+    },
+    {
+      "nome": "c28 a peça sem chave nenhuma some quando outra chave da Shopee existe",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (falta && !semChave.includes(falta)) semChave.push(falta); continue; }",
+      "para": "continue; }"
+    },
+    {
+      "nome": "c29 a mesma falta repete",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (falta && !semChave.includes(falta)) semChave.push(falta);",
+      "para": "if (falta) semChave.push(falta);"
     }
   ]
 }

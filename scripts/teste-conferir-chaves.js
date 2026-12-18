@@ -152,7 +152,9 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
        endereço só com o prefixo dela e cai direto no de sempre — não na SHOPEE_SYNC_URL; os cancelados dela caem */
     r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: U(shopee2), AMBBKP_SHOPEE_SYNC_KEY: SH2_INTERNA } }).conferir();
     assert.strictEqual(todos(r, 'AMBBKP_SHOPEE_SYNC_KEY'), 'ok,recusada', 'a chave da AMB bate no endereço de todos (cancelados) e não no de sempre (venda do dia): ' + JSON.stringify(r.itens));
-    assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), '', 'sem a chave de todos, ninguém inventa pergunta');
+    assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'nao_configurada' && /SHOPEE_SYNC_KEY/.test(de(r, 'SHOPEE_SYNC_KEY').o_que_fazer) && r.tudo_certo === false && /Não configurada \(não conferida\): SHOPEE_SYNC_KEY/.test(r.resumo),
+      'Codex #1394 (4ª): só a chave do prefixo — o ciclo do checkout e a venda do dia da Girassol leem SÓ a SHOPEE_SYNC_KEY e ficam desligados: fica dito');
+    assert.strictEqual(r.itens.filter((i) => i.variavel === 'SHOPEE_SYNC_KEY').length, 1, 'a mesma falta uma vez só');
     /* a GOOD não tem essa exceção: com a SHOPEE_SYNC_URL preenchida, a chave dela nunca vai pro endereço de sempre */
     r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: U(shopee2), GOODBKP_SHOPEE_SYNC_KEY: SH2_INTERNA } }).conferir();
     assert.strictEqual(todos(r, 'GOODBKP_SHOPEE_SYNC_KEY'), 'ok');
@@ -162,6 +164,8 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     /* empresa nova: as regras vêm de fora (do contrato); aqui, uma de mentira */
     r = await criar({ regrasShopee: [{ chave: ['NOVABKP_SHOPEE_SYNC_KEY', 'SHOPEE_SYNC_KEY'], url: ['NOVABKP_SHOPEE_SYNC_URL', 'SHOPEE_SYNC_URL'] }], env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, NOVABKP_SHOPEE_SYNC_URL: U(shopee2), NOVABKP_SHOPEE_SYNC_KEY: SH2_INTERNA } }).conferir();
     assert.ok(todos(r, 'NOVABKP_SHOPEE_SYNC_KEY') === 'ok' && todos(r, 'SHOPEE_SYNC_KEY') === '', JSON.stringify(r.itens));
+    r = await criar({ regrasShopee: [{ chave: ['NOVABKP_SHOPEE_SYNC_KEY', 'SHOPEE_SYNC_KEY'], url: ['SHOPEE_SYNC_URL'] }], env: { SHOPEE_SYNC_URL: U(shopee) } }).conferir();
+    assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'nao_configurada' && /Crie SHOPEE_SYNC_KEY com o valor da INTERNAL_KEY/.test(de(r, 'SHOPEE_SYNC_KEY').o_que_fazer), JSON.stringify(r.itens));
     /* sem endereço em variável nenhuma: o endereço de sempre */
     const antes5 = visto.shopee.length;
     r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
