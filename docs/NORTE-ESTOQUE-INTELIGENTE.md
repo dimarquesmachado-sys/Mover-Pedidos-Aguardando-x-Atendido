@@ -107,7 +107,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6a | Como montar o palete (caixas por camada) | ✅ #1342 |
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
-| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ⬜ (6d4) a sazonalidade |
+| 6d | O giro e a classe de cada produto | 🔄 ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ✅ (6d4a) a temporada no giro (o ano passado) · ⬜ (6d4b) a 🏠 Casas dizer que é pela temporada |
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
@@ -273,7 +273,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produto (o mesmo produto por dois kits no mesmo pedido = uma). Classe por visitas: A até 80%, B até 95%, C o resto; com menos de 14
   dias de conferidos, ninguém tem classe. O produto sem visita na janela não entra (não vira C). O fluxo (cm³/dia) usa o volume da
   peça pela caixa master contada (a medida ÷ as peças) ou pela tabela do Bling; sem volume, sem fluxo. O item que não dá pra desmontar
-  fica fora da conta e é dito (`nao_sabidos`). Falta: a sazonalidade (6d4).
+  fica fora da conta e é dito (`nao_sabidos`). A sazonalidade: 6d4, abaixo.
 - **Decidido (6d4, 16/12) — de onde vem a temporada.** A previsão do dashboard não enxerga data comemorativa: ela mistura o ritmo
   dos últimos 30 dias com a média do período (lib/checkout/historico › previsao-vendas), o que o giro já mostra. O sinal de temporada
   é o MESMO PERÍODO DO ANO PASSADO. O dono: "Se vc quiser saber pra tratar janeiro, pega do dashboard da girassol e da good o q
@@ -281,6 +281,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   "ano passado" existe a partir de janeiro de 2027). O histórico vem do pedido do Bling: o Full vai junto (não dá pra separar) e o
   kit vem como kit (desmonta pela peça do 6d1). E só conta o produto que **ainda tem estoque** (o dono: "É só tem q ver se tem
   estoque ainda"): o que vendeu no ano passado mas não tem nada contado no galpão não ganha casa por temporada.
+- **Feito (6d4a, 18/12) — a temporada no giro** (`lib/galpao-temporada`, dentro da etapa do giro da madrugada). A janela: os próximos
+  30 dias, um ano antes (hoje 18/12/2026 → de 18/12/2025 a 16/01/2026). As vendas dela, do histórico de vendas da empresa, viram visitas
+  (um pedido com o produto = uma visita, o kit desmontado — os kits vendidos na temporada também são lidos pelo 6d1) e a classe ABC do ano
+  passado pela mesma conta do giro. O produto que lá era A ou B, **ainda tem estoque contado** (fora a área de defeito) e hoje está abaixo
+  disso passa a valer a classe do ano passado, com o maior de cada número (visitas, peças, o maior pedido comum, o fluxo), marcado
+  `temporada` — o arquivo do giro já leva a classe que vale, então as 🏠 casas, o 📌 fixar e o 📥 onde guardar a usam sem mudar nada.
+  **O ano passado tem que estar inteiro no histórico:** a janela que começa antes do 1º dia guardado não é calculada (pela metade, diria
+  que o produto vende menos do que vendeu) — o histórico começa em jan/2026, então a temporada passa a valer na virada pra 2027; até lá a
+  linha da madrugada diz "ainda sem o ano passado". A temporada que não lê não derruba o giro dos conferidos: vai dita na linha.
+- **Falta (6d4b).** A 🏠 Casas dizer que a classe é da temporada (📅, com a de hoje e a do ano passado).
 - **Feito (6d3, 16/12) — os que saem juntos** (`lib/galpao-giro`, na mesma etapa). Dos mesmos pedidos conferidos: cada par de produtos
   do mesmo pedido conta uma vez por pedido, depois de desmontar os kits (os produtos de um kit são separados juntos, então o kit é o
   par mais forte que existe). A afinidade = os pedidos com os dois ÷ os pedidos com um OU o outro. Só conta o par com 10 pedidos

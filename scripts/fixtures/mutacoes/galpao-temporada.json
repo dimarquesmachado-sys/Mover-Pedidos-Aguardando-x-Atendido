@@ -1,0 +1,249 @@
+{
+ "origem": "18/12/2026 — passo 6d4 do norte do estoque: a temporada (o mesmo período do ano passado) no giro — o dono: \"pega do dashboard da girassol e da good o q vendeu de itens\" e \"É só tem q ver se tem estoque ainda\"",
+ "testes": [
+  "scripts/teste-galpao-temporada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a janela é o ano de hoje",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "const de = String(y - 1).padStart(4, '0')",
+   "para": "const de = String(y).padStart(4, '0')"
+  },
+  {
+   "nome": "t2 o 29/02 fica 29",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "String(m === 2 && d === 29 ? 28 : d)",
+   "para": "String(d)"
+  },
+  {
+   "nome": "t3 a janela com um dia a mais",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "+ (n - 1) * DIA_MS",
+   "para": "+ n * DIA_MS"
+  },
+  {
+   "nome": "t4 a janela no dia de Greenwich",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "const diaSP = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });",
+   "para": "const diaSP = (t) => new Date(t).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "t5 a linha sem pedido vira pedido",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (!ped) { semPedido++; continue; }",
+   "para": "if (!ped) { semPedido++; }"
+  },
+  {
+   "nome": "t6 cada linha é uma visita",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "(porPedido.get(ped) || porPedido.set(ped, []).get(ped)).push(l);",
+   "para": "porPedido.set(ped + '|' + porPedido.size, [l]);"
+  },
+  {
+   "nome": "t7 o kit não desmontado",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "const x = GK.explodir(kits, l.sku, Number(l.quantidade) > 0 ? Number(l.quantidade) : 1);",
+   "para": "const x = { sabido: true, itens: [{ sku: chaveDe(l.sku), qtd: Number(l.quantidade) > 0 ? Number(l.quantidade) : 1 }] };"
+  },
+  {
+   "nome": "t8 o pedido sem nada sabido é visita",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "    if (!doPedido.size) continue;\n    pedidos++;",
+   "para": "    pedidos++;"
+  },
+  {
+   "nome": "t9 o ano passado pela metade é calculado",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (x.inicio > jan.de) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "t10 o histórico vazio é calculado",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (!x.inicio) return Object.assign(base, { sem_ano_passado: true, motivo: 'o histórico de vendas da empresa está vazio' });",
+   "para": ""
+  },
+  {
+   "nome": "t11 o C do ano passado entra",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "    if (p.classe !== 'A' && p.classe !== 'B') continue;\n    if (!comEstoque",
+   "para": "    if (!comEstoque"
+  },
+  {
+   "nome": "t12 sem estoque entra",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (!comEstoque.has(sku)) { semEstoque++; continue; }",
+   "para": "if (!comEstoque.has(sku)) { semEstoque++; }"
+  },
+  {
+   "nome": "t13 a temporada baixa a classe",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "|| rank(s.classe) >= rank(g && g.classe)) continue;",
+   "para": "|| false) continue;"
+  },
+  {
+   "nome": "t14 o C do ano passado muda a classe",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (!s || (s.classe !== 'A' && s.classe !== 'B') ||",
+   "para": "if (!s ||"
+  },
+  {
+   "nome": "t15 o número do ano passado sem o maior",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "visitas_dia: maior(g && g.visitas_dia, s.visitas_dia)",
+   "para": "visitas_dia: s.visitas_dia"
+  },
+  {
+   "nome": "t16 o produto novo com zero visitas",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "g || { visitas: null, pecas: null, afins: [] }",
+   "para": "g || { visitas: 0, pecas: 0, afins: [] }"
+  },
+  {
+   "nome": "t17 a temporada sem a marca",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "      temporada: { classe: s.classe, classe_hoje:",
+   "para": "      _t: { classe: s.classe, classe_hoje:"
+  },
+  {
+   "nome": "t18 mexe no giro que recebeu",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "const out = Object.assign({}, produtosDoGiro && typeof produtosDoGiro === 'object' ? produtosDoGiro : {});",
+   "para": "const out = produtosDoGiro && typeof produtosDoGiro === 'object' ? produtosDoGiro : {};"
+  },
+  {
+   "nome": "t19 o ano passado que não lê derruba os 90 dias",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "if (!t || t.ok !== true || !Array.isArray(t.linhas)) return Object.assign({}, v, { temporada_erro: (t && t.erro) || 'sem resposta' });",
+   "para": "if (!t || t.ok !== true || !Array.isArray(t.linhas)) return { ok: false, erro: (t && t.erro) || 'sem resposta' };"
+  },
+  {
+   "nome": "t20 o kit da temporada fica de fora",
+   "arquivo": "lib/galpao-temporada.js",
+   "de": "linhas: v.linhas.concat(t.linhas), temporada:",
+   "para": "linhas: v.linhas, temporada:"
+  },
+  {
+   "nome": "v1 o período do passado ignorado",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "const jan = periodo ? { de: op.de, hoje: op.ate } :",
+   "para": "const jan = false ? { de: op.de, hoje: op.ate } :"
+  },
+  {
+   "nome": "v2 o período ao contrário vale",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "!diaValido(op.ate) || op.de > op.ate ||",
+   "para": "!diaValido(op.ate) ||"
+  },
+  {
+   "nome": "v3 o período de mais de um ano vale",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": " || Date.parse(op.ate) - Date.parse(op.de) > 365 * 86400000)) return { ok: false, erro: 'período inválido",
+   "para": " || false)) return { ok: false, erro: 'período inválido"
+  },
+  {
+   "nome": "v4 o dia que não existe vale",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "&& new Date(s + 'T12:00:00Z').toISOString().slice(0, 10) === s;",
+   "para": ";"
+  },
+  {
+   "nome": "v5 o 1º dia pelo mais novo",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "&select=data_venda&order=data_venda.asc&limit=1",
+   "para": "&select=data_venda&order=data_venda.desc&limit=1"
+  },
+  {
+   "nome": "v6 o 1º dia com formato ruim vale",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "return diaValido(d) ? { ok: true, inicio: d } :",
+   "para": "return true ? { ok: true, inicio: d } :"
+  },
+  {
+   "nome": "v7 o histórico vazio sem dizer",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (!ln.length) return { ok: true, inicio: null };",
+   "para": "if (!ln.length) return { ok: false, erro: 'vazio' };"
+  },
+  {
+   "nome": "g1 a temporada lê sem a empresa",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    if (!o.empresa) return null;\n",
+   "para": "    if (!o.empresa) return { ok: false, janela: {}, erro: 'sem empresa' };\n"
+  },
+  {
+   "nome": "g2 lê as vendas do ano passado pela metade",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!ini.inicio || ini.inicio > jan.de) return { ok: true, janela: jan, inicio: ini.inicio || null, linhas: [] };",
+   "para": "if (!ini.inicio) return { ok: true, janela: jan, inicio: null, linhas: [] };"
+  },
+  {
+   "nome": "g3 a leitura que quebra derruba o giro",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    } catch (e) { return { ok: false, janela: jan, erro: String((e && e.message) || e).slice(0, 300) }; }\n  }",
+   "para": "    } finally { void 0; }\n  }"
+  },
+  {
+   "nome": "g4 o estoque na área de defeito conta",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "try { return ehDefeito(e) !== true; } catch (x) { return true; }",
+   "para": "return true;"
+  },
+  {
+   "nome": "g5 a contagem que não lê: todos com estoque",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (!ce) return { produtos, resumo: Object.assign(base, { erro: 'não consegui ler a contagem do galpão (quem ainda tem estoque)' }) };",
+   "para": "if (!ce) return { produtos, resumo: null };"
+  },
+  {
+   "nome": "g6 a temporada não vai pro arquivo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    r.produtos = tp.produtos;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "g7 o resumo da temporada some",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "r, tp.resumo ? { temporada: tp.resumo } : {})));",
+   "para": "r)));"
+  },
+  {
+   "nome": "g8 a linha sem a temporada",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    textoTemporada(r.temporada);\n}",
+   "para": "    '';\n}"
+  },
+  {
+   "nome": "g9 a linha do erro calada",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "if (t.erro) return ' · ⚠️ a temporada' + per + ' não leu: ' + t.erro;",
+   "para": "if (t.erro) return '';"
+  },
+  {
+   "nome": "k1 o kit sem os vendidos do ano passado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "() => require('./galpao-temporada').lerVendidos({ empresa: o.empresa, agora: agora() });",
+   "para": "() => require('./galpao-vendas').lerVendas({ empresa: o.empresa, agora: agora() });"
+  },
+  {
+   "nome": "k2 o erro da temporada calado no kit",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    if (v.temporada_erro) r.temporada_erro = String(v.temporada_erro).slice(0, 200);\n",
+   "para": ""
+  },
+  {
+   "nome": "v8 o 1º dia sem a configuração",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "if (!url || !key) return { ok: false, erro: 'o histórico de vendas da empresa não está configurado (SUPABASE_URL_VENDAS_' + empresa.toUpperCase() + ')' };\n  const H = require('./checkout/historico');\n  const fetchFn",
+   "para": "if (false) return { ok: false, erro: 'o histórico de vendas da empresa não está configurado (SUPABASE_URL_VENDAS_' + empresa.toUpperCase() + ')' };\n  const H = require('./checkout/historico');\n  const fetchFn"
+  },
+  {
+   "nome": "v9 o 1º dia de outra empresa",
+   "arquivo": "lib/galpao-vendas.js",
+   "de": "'/rest/v1/vendas_historico?empresa=eq.' + encodeURIComponent(empresa) + '&data_venda=not.is.null",
+   "para": "'/rest/v1/vendas_historico?' + '&data_venda=not.is.null"
+  }
+ ],
+ "_nota": "Sem mutação (equivalentes): o `numero()` do volume em `aplicar` (o volume que não é número vem null do giro e da temporada) e o `Math.max` do `maior` quando um lado é null (já coberto pelo `numero`)."
+}

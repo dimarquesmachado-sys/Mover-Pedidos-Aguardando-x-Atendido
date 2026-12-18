@@ -828,7 +828,7 @@ const _noturnaGood = require('../lib/checkout/noturna-empresa').criar({
     pesosGalpao: require('../lib/galpao-pesos').criar({ CACHE_DIR, blingGet }),   /* 12/12: o peso de cada produto contado no galpão (a etapa da madrugada) */
     jaCoubeGalpao: require('../lib/galpao-ja-coube').criar({ CACHE_DIR }),   /* 16/12 (passo 6c2): o que já coube em cada posição do galpão (a etapa da madrugada) */
     kitsGalpao: require('../lib/galpao-kits').criar({ CACHE_DIR, blingGet, empresa: 'good' }),   /* 16/12 (passo 6d): a composição dos kits vendidos (a etapa da madrugada) */
-    giroGalpao: require('../lib/galpao-giro').criar({ CACHE_DIR, CONFERIDOS_FILE }),   /* 16/12 (passo 6d): o giro e a classe de cada produto (a etapa da madrugada) */
+    giroGalpao: require('../lib/galpao-giro').criar({ CACHE_DIR, CONFERIDOS_FILE, empresa: 'good' }),   /* 16/12 (passo 6d): o giro e a classe de cada produto (a etapa da madrugada); 18/12 (6d4): com a empresa, a temporada (o mesmo período do ano passado, do histórico de vendas dela) */
     CACHE_DIR, readJson, writeJson, VERSAO, validarSessao, ehAdmin, json,
   },
   historico: {
