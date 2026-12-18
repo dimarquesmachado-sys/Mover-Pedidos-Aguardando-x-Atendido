@@ -131,12 +131,6 @@
    "para": "MedidaCaixa.mesma(a.f.medida, b.f.medida));"
   },
   {
-   "nome": "r8 com código junta com sem",
-   "arquivo": "lib/galpao-juntar.js",
-   "de": "const igual = (a, b) => a.f.forma === b.f.forma &&",
-   "para": "const igual = (a, b) =>"
-  },
-  {
    "nome": "r9 sai sem estar mal usada nem espalhado",
    "arquivo": "lib/galpao-juntar.js",
    "de": "cand.filter((a) => a.oc < limiar || onde.length >= ESPALHADO)",
@@ -211,8 +205,8 @@
   {
    "nome": "e2 a caixa com código pela regra de 2 cm",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "(a.f.forma === 'lpn' ? mesmaPelaConta(a.f.medida, b.f.medida) :",
-   "para": "(a.f.forma === 'lpn' ? MedidaCaixa.mesma(a.f.medida, b.f.medida) :"
+   "de": "(a.f.forma === 'lpn' ? mesmasPelaConta(a.f.medidas.concat(b.f.medidas)) :",
+   "para": "(a.f.forma === 'lpn' ? MedidaCaixa.mesma(a.f.medidas[0], b.f.medidas[0]) :"
   },
   {
    "nome": "e3 a casa com outros recebe",
@@ -255,7 +249,25 @@
    "arquivo": "lib/galpao-juntar.js",
    "de": "some(([k, cs]) => k !== EU + '|' + s &&",
    "para": "some(([k, cs]) => k.slice(k.indexOf('|') + 1) !== s &&"
+  },
+  {
+   "nome": "e10 só a 1ª caixa de cada lado",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "mesmasPelaConta(a.f.medidas.concat(b.f.medidas))",
+   "para": "mesmasPelaConta([a.f.medidas[0], b.f.medidas[0]])"
+  },
+  {
+   "nome": "e11 sem a medida de cada caixa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "&& ms.length === it.capacidade.tem ?",
+   "para": "&& ms.length > 0 ?"
+  },
+  {
+   "nome": "e12 o lado que falta vale",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "return v.every((n) => n > 0) && Math.max(...v)",
+   "para": "return Math.max(...v)"
   }
  ],
- "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto)."
+ "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto). O `a.f.forma === b.f.forma` do `igual` (r8 de antes) ficou equivalente: a caixa master não tem `medidas` e a com código não tem `medida`, então a comparação cruzada já dá falso — ele fica pela clareza."
 }

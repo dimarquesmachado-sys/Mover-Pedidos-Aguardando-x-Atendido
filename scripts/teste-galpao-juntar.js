@@ -11,7 +11,7 @@ const solta = (sku, qtd, cabem, extra) => Object.assign({ empresa: EU, sku, qtd,
 const CX = { l: 40, a: 30, p: 30 };
 const master = (sku, caixas, pc, cabem, extra) => Object.assign({ empresa: EU, sku, qtd: caixas * pc, master: true, por_caixa: pc, medida: CX,
   capacidade: cabem == null ? null : { caixas: cabem, tem: caixas, fonte: 'posicao' } }, extra || {});
-const lpn = (sku, caixas, cabem, medida, extra) => Object.assign({ empresa: EU, sku, qtd: caixas * 6, master: true, lpn: true, caixa_medida: medida || CX,
+const lpn = (sku, caixas, cabem, medida, extra) => Object.assign({ empresa: EU, sku, qtd: caixas * 6, master: true, lpn: true, caixas_medidas: Array.from({ length: caixas }, () => medida || CX),
   capacidade: { caixas: cabem, tem: caixas, fonte: 'caixas' } }, extra || {});
 const Z = (zona, tipo) => ({ zona, tipo: tipo || (zona === 'empilhadeira' ? 'porta_palete' : 'estante') });
 const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está contado está livre) */
@@ -164,6 +164,19 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
     assert.deepStrictEqual(J.propor(o).propostas, [], 'as mesmas medidas em outra ordem: a conta não aceita');
     o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 40.4, a: 29.6, p: 30.5 })];
     assert.strictEqual(J.propor(o).propostas.length, 1, 'até 0,5 cm: a mesma');
+    /* (o Codex, #1400) cada caixa conta: a origem com 40,4 e 40,8 (a conta dela aceita) não vai pra das de 40 (juntas, a de 40,8 passa) */
+    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [{ l: 40.4, a: 30, p: 30 }, { l: 40.8, a: 30, p: 30 }] })];
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20)];
+    assert.deepStrictEqual(J.propor(o).propostas, [], '40 e 40,8 juntas: caixas diferentes');
+    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [{ l: 40.2, a: 30, p: 30 }, { l: 40.5, a: 30.1, p: 29.9 }] })];
+    assert.strictEqual(J.propor(o).propostas.length, 1, 'todas em 0,5 cm: juntam');
+    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [CX] })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'sem a medida de cada caixa: nada');
+    o.itens['D-01-02-01'] = [Object.assign(lpn('DISCO', 2, 20), { caixas_medidas: [CX, { l: 40, a: 30 }] })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'uma caixa sem um lado: nada');
+    o.itens['D-01-02-01'] = [lpn('DISCO', 2, 20, { l: 0, a: 30, p: 30 })];
+    o.itens['D-01-03-01'] = [lpn('DISCO', 12, 20, { l: 0, a: 30, p: 30 })];
+    assert.deepStrictEqual(J.propor(o).propostas, [], 'o lado zero não é medida (mesmo igual nas duas)');
     o.itens['D-01-03-01'] = [Object.assign(lpn('DISCO', 12, 20), { capacidade: { caixas: null, motivo: 'caixas_diferentes' } })];
     assert.deepStrictEqual(J.propor(o).propostas, [], 'o destino de caixas diferentes (sem conta)'); }
   /* (a outra mão) as com código não vão pra posição de caixa master sem código */
