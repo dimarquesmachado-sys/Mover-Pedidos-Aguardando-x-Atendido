@@ -195,6 +195,36 @@
    "arquivo": "lib/checkout/painel/repor.html",
    "de": " || e.resposta.ocupada) dizer(",
    "para": ") dizer("
+  },
+  {
+   "nome": "b1 (o Codex, #1395) o Bling que não subiu fica calado",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "    mostrarBling(corpo.sku, r.bling);\n",
+   "para": "    void 0;\n"
+  },
+  {
+   "nome": "b2 o Tentar de novo do Bling não manda",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "    if (a === 'bling') { const k = bt.dataset && bt.dataset.sku; if (k) resubirBling(k); return; }",
+   "para": "    if (a === 'bling') { return; }"
+  },
+  {
+   "nome": "b3 o Bling que subiu no Tentar de novo não diz",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "  if (b && b.ok !== false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }",
+   "para": "  if (false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }"
+  },
+  {
+   "nome": "b4 o Bling que não subiu vira silêncio",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "  if (!b || b.ok !== false) { el.className = 'msg'; el.textContent = ''; return; }",
+   "para": "  if (true) { el.className = 'msg'; el.textContent = ''; return; }"
+  },
+  {
+   "nome": "b5 o Tentar de novo refaz a abertura",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "try { b = (await api('/localizacao-bling', { sku })).bling; }",
+   "para": "try { b = (await api('/localizacao-repor', { sku })).bling; }"
   }
  ],
  "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."
