@@ -275,8 +275,8 @@
   {
    "nome": "(8a) a do sistema sem a lista na pega",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "const s = String(body.id || '').indexOf('sis:') === 0 ? await sistema(quem) : { itens: null, fontes: null };",
-   "para": "const s = { itens: null, fontes: null };"
+   "de": "const s = String(body.id || '').indexOf('sis:') === 0 ? await sistema(quem) : { itens: null, fontes: null, lido_em: null };",
+   "para": "const s = { itens: null, fontes: null, lido_em: null };"
   },
   {
    "nome": "(8a) o admin não solta pela rota",
@@ -485,8 +485,8 @@
   {
    "nome": "(#1232) a rota pega sem as fontes",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: s.fontes })",
-   "para": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: ['rc', 'mp', 'sm'] })"
+   "de": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: s.fontes, lido_em: s.lido_em })",
+   "para": "tarefas().pegar({ id: body.id, quem, sistema: s.itens, fontes: ['rc', 'mp', 'sm'], lido_em: s.lido_em })"
   },
   {
    "nome": "(#1232) a atualização apaga o formulário",

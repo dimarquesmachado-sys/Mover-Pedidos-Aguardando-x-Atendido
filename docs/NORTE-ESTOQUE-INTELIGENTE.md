@@ -623,8 +623,10 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Feito (8b1d2b, 18/12) — a tarefa na 📋 fila** (`lib/checkout/rotas-galpao-tarefas`, a fonte `rp`, da mesma conta da tela): cada
   reposição com caixa pra descer vira "Repor X na casa (N caixas)" — 🔴 a urgente (a barra vermelha do checkout aparece na hora, D20 —
   a única 🔴 que o sistema manda; `lib/galpao-tarefas` › `doSistema` aceita só ela), 🟡 a abaixo do mínimo —, com o ↗ Abrir na tela ⬇️
-  Reposição no produto. Some sozinha quando a casa fica coberta. Nasce na última mexida do produto no galpão (a separação que tirou da
-  casa, a caixa aberta nela): a pega de uma vez anterior não vale. A conta que não lê (a vizinha fora) é aviso, nunca "nenhuma tarefa".
+  Reposição no produto. Some sozinha quando a casa fica coberta. Ela não deixa data no estoque (a casa que a separação esvaziou, os
+  pedidos que chegaram): nasce quando a 📋 lista a vê, e a que volta depois de feita é outra vez (a pega de antes não vale, o sinal das
+  novas acende — o Codex, #1396). A conta que não lê (a vizinha fora) é aviso, nunca "nenhuma tarefa"; a que veio pela metade (o giro
+  de uma empresa, a fila do checkout, as medidas) mostra o que deu, com o aviso, e não diz que a que falta foi feita.
 
 ### 8b2 — Juntar e liberar espaço
 
