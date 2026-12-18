@@ -27,15 +27,28 @@
      de tela e busca o código novo SEM recarregar: pra regra de cima a aba seguia "de ontem" e o código certo, na frente
      da pessoa, não ia (o servidor da AMB ficou sem o código do dia 18, e o do dia 17 só saiu às 23h48, quando as abas
      recarregaram). Agora o leitor GUARDA os códigos que esta aba já mostrou; depois que o dia vira, um código que ela
-     NUNCA mostrou é a prova de que a página se atualizou — a aba passa a ser de hoje e o código vai. O código velho
-     (já visto) continua barrado, e o servidor recusa o de outro dia (`codigo_de_outro_dia`). Continua passivo: só lê o
+     NUNCA mostrou — e que apareceu DEPOIS da primeira olhada do dia novo — é a prova de que a página se atualizou: a aba
+     passa a ser de hoje e o código vai. O código velho (já visto) continua barrado. Continua passivo: só lê o
      texto da tela, uma vez por minuto; não clica, não abre, não recarrega. */
   var vistos = {};
   function anotar(codigo) { if (codigo) vistos[codigo] = true; }
+  /* Codex #1399: "a aba nunca mostrou" só prova que o código é novo se o leitor JÁ OLHOU a tela depois que o dia virou. O
+     código de ontem que aparece nos últimos segundos antes da meia-noite (depois da última olhada) chegaria ao dia
+     seguinte sem estar anotado — e o servidor só recusa código que ele mesmo já enviou. Então a PRIMEIRA olhada de cada
+     dia novo só anota o que está na tela (é a base: o que estiver ali é tratado como velho); código novo é o que aparece
+     DEPOIS dela. `diaOlhado` é o dia da última olhada do vigia. */
+  var diaOlhado = diaDaCarga;
+  /* os códigos de dias anteriores desta aba: depois que ela vira "de hoje", eles NÃO voltam a ser enviáveis (o vigia do
+     motorista de ontem, ou a tela que volta a mostrar o velho) */
+  var velhos = {};
+  var geracao = 0;   /* muda a cada virada: o vigia do motorista de antes se encerra sozinho */
   function diaVirouComCodigoNovo(codigo) {
-    if (!codigo || paginaDeHoje() || vistos[codigo]) return false;
-    diaDaCarga = diaBR(Date.now());
-    mandouComMotorista = false;   /* o motorista de ontem não vale pro código de hoje */
+    var hoje = diaBR(Date.now());
+    if (!codigo || hoje === diaDaCarga || vistos[codigo] || diaOlhado !== hoje) return false;
+    for (var k in vistos) velhos[k] = true;
+    diaDaCarga = hoje;
+    /* o motorista e o vigia de ontem não valem pro código de hoje (Codex #1399: o vigia antigo seguia com o código velho) */
+    geracao++; vigiando = false; mandouComMotorista = false;
     return true;
   }
   var mandouComMotorista = false;
@@ -44,10 +57,9 @@
   function texto() { return (document.body && document.body.innerText) || ''; }
   function enviar(codigo) {
     diaVirouComCodigoNovo(codigo);
-    if (!paginaDeHoje()) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
+    if (!paginaDeHoje() || velhos[codigo]) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
     var det = LER.lerDetalhes(texto());
     if (det.motorista && det.placa) mandouComMotorista = true;
-    anotar(codigo);
     mandar({ tipo: 'COLETA_CODIGO', codigo: codigo, detalhes: det, url: location.href });
     return true;
   }
@@ -56,7 +68,9 @@
     if (vigiando || mandouComMotorista) return;
     vigiando = true;
     var t0 = Date.now();
+    var minha = geracao;
     var iv = setInterval(function () {
+      if (minha !== geracao) { clearInterval(iv); return; }   /* o dia virou: este vigia era do código de ontem */
       if (mandouComMotorista || Date.now() - t0 > 30 * 60000) { clearInterval(iv); vigiando = false; return; }
       var det = LER.lerDetalhes(texto());
       if (det.motorista && det.placa) { clearInterval(iv); vigiando = false; enviar(codigo); }
@@ -90,6 +104,8 @@
      (é o que, amanhã, distingue o código velho do novo); com o dia virado, manda o código que a aba nunca tinha mostrado. */
   setInterval(function () {
     var codigo = LER && LER.lerCodigo(texto());
+    var hoje = diaBR(Date.now());
+    if (diaOlhado !== hoje) { diaOlhado = hoje; anotar(codigo); return; }   /* a primeira olhada do dia: só a base */
     if (!codigo) return;
     if (paginaDeHoje()) { anotar(codigo); return; }
     if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);
