@@ -37,6 +37,13 @@ const disco = () => { const m = {}; return { m, readJson: (p, d) => (p in m ? JS
     process.env[envK] = 'chave-' + emp;
     assert.deepStrictEqual(await L.ctx.canceladosNoMarketplace(30), ['SN1']);
     assert.ok(urls[0].includes('/' + loja + '/interno/cancelados?dias=30&k=chave-' + emp), emp + ': Shopee consultada fora da loja/chave dela: ' + urls[0]);
+    /* 17/12/2026 (Codex A266): a lista incompleta chega marcada (os trechos) e o trecho é refeito sozinho por ini/fim */
+    const L2 = criarCanceladosDaEmpresa(emp, { deps: () => ({ CACHE_DIR: '/c', CONFERIDOS_FILE: '/c/conf.json', path, readJson: dk.readJson, writeJson: dk.writeJson,
+      fetch: async (u) => { urls.push(String(u)); return { ok: true, status: 200, json: async () => ({ ok: true, order_sns: ['SN2'], truncado: [{ de: 'x', ate: 'y', ini: 10, fim: 20, motivo: 'tem mais sem cursor' }] }) }; } }) });
+    const li = await L2.ctx.canceladosNoMarketplace(30);
+    assert.ok(li.length === 1 && Array.isArray(li.incompleto) && li.incompleto[0].ini === 10, emp + ': A266 — a marca de incompleta tem que chegar: ' + JSON.stringify(li.incompleto));
+    await L2.ctx.canceladosNoMarketplace(30, { ini: 10, fim: 20 });
+    assert.ok(/&ini=10&fim=20&k=/.test(urls[urls.length - 1]), emp + ': A266 — refazer o trecho manda ini/fim: ' + urls[urls.length - 1]);
     delete process.env[envK];
     dk.m['/c/_vendas_dia.json'] = { a: { numero_loja: 'SN1', numero: 1 }, b: { numero_loja: 'SN1', numero: 2 } };
     assert.strictEqual(L.ctx.indicePorNumeroLoja().SN1.length, 2, emp + ': duplicata sumiu do índice');
