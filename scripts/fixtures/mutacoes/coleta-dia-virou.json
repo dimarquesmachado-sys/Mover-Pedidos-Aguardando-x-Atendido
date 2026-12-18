@@ -1,0 +1,99 @@
+{
+  "origem": "PR — Toolbox 2.1.32: a aba de Vendas aberta de um dia pro outro manda o código novo (o dono, 18/12: \"mesmo assim, o código fica na página, deveria ter enviado\")",
+  "_nota": "O leitor (toolbox-extensao/ct-coleta.js) executado de verdade num navegador de mentira, com o relógio e o texto da tela na mão.",
+  "testes": [
+    "scripts/teste-ml-codigo-coleta.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "d1 volta ao de antes: a aba de ontem nunca manda o código novo",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!codigo || hoje === diaDaCarga || vistos[codigo] || diaOlhado !== hoje) return false;",
+      "para": "    if (true) return false;"
+    },
+    {
+      "nome": "d2 o código velho (já visto) vai como o de hoje",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!codigo || hoje === diaDaCarga || vistos[codigo] || diaOlhado !== hoje) return false;",
+      "para": "    if (!codigo || hoje === diaDaCarga || diaOlhado !== hoje) return false;"
+    },
+    {
+      "nome": "d3 o vigia do dia manda o código velho",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);",
+      "para": "    vistos = {}; if (enviar(codigo)) vigiarMotorista(codigo);"
+    },
+    {
+      "nome": "d4 o vigia do dia não manda nada (só o botão)",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);",
+      "para": "    return;"
+    },
+    {
+      "nome": "d5 no mesmo dia o vigia reenvia a cada minuto",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (paginaDeHoje()) { anotar(codigo); return; }",
+      "para": "    if (paginaDeHoje()) { enviar(codigo); return; }"
+    },
+    {
+      "nome": "d7 o motorista de ontem trava o de hoje",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "geracao++; vigiando = false; mandouComMotorista = false;",
+      "para": "geracao++; vigiando = false;"
+    },
+    {
+      "nome": "d8 a aba não vira de hoje (o código novo vai a cada minuto)",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    diaDaCarga = hoje;\n",
+      "para": ""
+    },
+    {
+      "nome": "d9 o vigia recarrega a página",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (paginaDeHoje()) { anotar(codigo); return; }",
+      "para": "    if (paginaDeHoje()) { anotar(codigo); return; }\n    if (vistos[codigo]) { location.reload(); return; }"
+    },
+    {
+      "nome": "d10 (Codex) a primeira olhada do dia manda o código que não estava anotado",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (diaOlhado !== hoje) { diaOlhado = hoje; anotar(codigo); return; }   /* a primeira olhada do dia: só a base */\n",
+      "para": "    diaOlhado = hoje;\n"
+    },
+    {
+      "nome": "d11 (Codex) o botão manda o código não anotado antes da primeira olhada do dia",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": " || vistos[codigo] || diaOlhado !== hoje) return false;",
+      "para": " || vistos[codigo]) return false;"
+    },
+    {
+      "nome": "d12 (Codex) o vigia do motorista de ontem segue vivo com o código velho",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "      if (minha !== geracao) { clearInterval(iv); return; }   /* o dia virou: este vigia era do código de ontem */\n",
+      "para": ""
+    },
+    {
+      "nome": "d13 (Codex) o vigia do motorista de hoje não liga (o de ontem segura a vaga)",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "geracao++; vigiando = false; mandouComMotorista = false;",
+      "para": "geracao++; mandouComMotorista = false;"
+    },
+    {
+      "nome": "d14 o código velho volta a ser enviável depois que a aba vira de hoje",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!paginaDeHoje() || velhos[codigo]) {",
+      "para": "    if (!paginaDeHoje()) {"
+    },
+    {
+      "nome": "d15 (Codex 2ª) o código lido pela busca inicial/pelo botão não é anotado",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!doVigia) diaVirouComCodigoNovo(codigo);\n    anotar(codigo);\n",
+      "para": "    if (!doVigia) diaVirouComCodigoNovo(codigo);\n"
+    },
+    {
+      "nome": "d16 (Codex 2ª) o vigia do motorista vira o dia com o código de quando foi ligado",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "enviar(codigo, true); }",
+      "para": "vistos = {}; enviar(codigo); }"
+    }
+  ]
+}

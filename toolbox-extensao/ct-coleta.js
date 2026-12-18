@@ -22,12 +22,46 @@
   }
   var diaDaCarga = diaBR(inicio);
   function paginaDeHoje() { return diaBR(Date.now()) === diaDaCarga; }
+  /* 2.1.32 (18/12 — o dono, com a aba de Vendas aberta de um dia pro outro e o código de hoje na tela: "olha ali em cima,
+     18 de dezembro, e o código ao lado" … "mesmo assim, o código fica na página, deveria ter enviado"). A página do ML troca
+     de tela e busca o código novo SEM recarregar: pra regra de cima a aba seguia "de ontem" e o código certo, na frente
+     da pessoa, não ia (o servidor da AMB ficou sem o código do dia 18, e o do dia 17 só saiu às 23h48, quando as abas
+     recarregaram). Agora o leitor GUARDA os códigos que esta aba já mostrou; depois que o dia vira, um código que ela
+     NUNCA mostrou — e que apareceu DEPOIS da primeira olhada do dia novo — é a prova de que a página se atualizou: a aba
+     passa a ser de hoje e o código vai. O código velho (já visto) continua barrado. Continua passivo: só lê o
+     texto da tela, uma vez por minuto; não clica, não abre, não recarrega. */
+  var vistos = {};
+  function anotar(codigo) { if (codigo) vistos[codigo] = true; }
+  /* Codex #1399: "a aba nunca mostrou" só prova que o código é novo se o leitor JÁ OLHOU a tela depois que o dia virou. O
+     código de ontem que aparece nos últimos segundos antes da meia-noite (depois da última olhada) chegaria ao dia
+     seguinte sem estar anotado — e o servidor só recusa código que ele mesmo já enviou. Então a PRIMEIRA olhada de cada
+     dia novo só anota o que está na tela (é a base: o que estiver ali é tratado como velho); código novo é o que aparece
+     DEPOIS dela. `diaOlhado` é o dia da última olhada do vigia. */
+  var diaOlhado = diaDaCarga;
+  /* os códigos de dias anteriores desta aba: depois que ela vira "de hoje", eles NÃO voltam a ser enviáveis (o vigia do
+     motorista de ontem, ou a tela que volta a mostrar o velho) */
+  var velhos = {};
+  var geracao = 0;   /* muda a cada virada: o vigia do motorista de antes se encerra sozinho */
+  function diaVirouComCodigoNovo(codigo) {
+    var hoje = diaBR(Date.now());
+    if (!codigo || hoje === diaDaCarga || vistos[codigo] || diaOlhado !== hoje) return false;
+    for (var k in vistos) velhos[k] = true;
+    diaDaCarga = hoje;
+    /* o motorista e o vigia de ontem não valem pro código de hoje (Codex #1399: o vigia antigo seguia com o código velho) */
+    geracao++; vigiando = false; mandouComMotorista = false;
+    return true;
+  }
   var mandouComMotorista = false;
   var vigiando = false;   /* Codex #837: um vigia só, mesmo com a releitura do botão chamando de novo */
   function mandar(msg) { try { chrome.runtime.sendMessage(msg, function () { void chrome.runtime.lastError; }); } catch (e) { /* extensão recarregada: a próxima abertura manda */ } }
   function texto() { return (document.body && document.body.innerText) || ''; }
-  function enviar(codigo) {
-    if (!paginaDeHoje()) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
+  /* Codex #1399 (2ª): todo código LIDO fica anotado (a busca inicial e o botão também, não só o vigia de 1 min) — senão o
+     que a aba mandou às 23h59 chegava ao dia seguinte como "nunca visto". E quem pode virar o dia é só a leitura da tela
+     de agora: o vigia do motorista carrega o código de quando foi ligado (`doVigia`) e não prova nada sobre hoje. */
+  function enviar(codigo, doVigia) {
+    if (!doVigia) diaVirouComCodigoNovo(codigo);
+    anotar(codigo);
+    if (!paginaDeHoje() || velhos[codigo]) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
     var det = LER.lerDetalhes(texto());
     if (det.motorista && det.placa) mandouComMotorista = true;
     mandar({ tipo: 'COLETA_CODIGO', codigo: codigo, detalhes: det, url: location.href });
@@ -38,10 +72,12 @@
     if (vigiando || mandouComMotorista) return;
     vigiando = true;
     var t0 = Date.now();
+    var minha = geracao;
     var iv = setInterval(function () {
+      if (minha !== geracao) { clearInterval(iv); return; }   /* o dia virou: este vigia era do código de ontem */
       if (mandouComMotorista || Date.now() - t0 > 30 * 60000) { clearInterval(iv); vigiando = false; return; }
       var det = LER.lerDetalhes(texto());
-      if (det.motorista && det.placa) { clearInterval(iv); vigiando = false; enviar(codigo); }
+      if (det.motorista && det.placa) { clearInterval(iv); vigiando = false; enviar(codigo, true); }
     }, 5000);
   }
   function procurar() {
@@ -68,5 +104,15 @@
       sendResponse({ ok: !!foi, motivo: codigo && !foi ? 'pagina_de_outro_dia' : (codigo ? '' : 'sem_codigo_na_pagina') });
     });
   } catch (e) { /* sem runtime: nada a ouvir */ }
+  /* o vigia do dia: uma leitura do texto por minuto enquanto a aba existir. No mesmo dia só ANOTA o que a tela mostra
+     (é o que, amanhã, distingue o código velho do novo); com o dia virado, manda o código que a aba nunca tinha mostrado. */
+  setInterval(function () {
+    var codigo = LER && LER.lerCodigo(texto());
+    var hoje = diaBR(Date.now());
+    if (diaOlhado !== hoje) { diaOlhado = hoje; anotar(codigo); return; }   /* a primeira olhada do dia: só a base */
+    if (!codigo) return;
+    if (paginaDeHoje()) { anotar(codigo); return; }
+    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);
+  }, 60000);
   procurar();
 })();

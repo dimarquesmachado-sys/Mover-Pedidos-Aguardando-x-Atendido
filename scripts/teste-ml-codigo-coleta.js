@@ -285,14 +285,14 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
       Date: { now: () => 0 }, setTimeout: (f, ms) => { tempos.push(ms); }, setInterval: (f, ms) => { intervalos.push(f); return intervalos.length; }, clearInterval: () => {},
       chrome: { runtime: { lastError: null, sendMessage: (m, cb) => { enviadas.push(m); if (cb) cb({}); }, onMessage: { addListener: (f) => { ouvinteCt = f; } } } } }));
     vm.runInContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-coleta.js'), 'utf8'), ctxCt);
-    assert.ok(enviadas.length === 0 && intervalos.length === 0, 'sem código na tela, nada pode ir');
+    assert.ok(enviadas.length === 0 && intervalos.length === 1, 'sem código na tela, nada pode ir (o único relógio é o vigia do dia, que só lê)');
     txt = 'Código de autorização para hoje: AB12CD34';
     let resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (r) => { resp = r; });
-    assert.ok(resp && resp.ok && enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.codigo === 'AB12CD34') && intervalos.length === 1, 'a releitura com o código tinha que mandar e começar a vigiar o motorista: ' + JSON.stringify([resp, enviadas.length, intervalos.length]));
+    assert.ok(resp && resp.ok && enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.codigo === 'AB12CD34') && intervalos.length === 2, 'a releitura com o código tinha que mandar e começar a vigiar o motorista: ' + JSON.stringify([resp, enviadas.length, intervalos.length]));
     ouvinteCt({ tipo: 'COLETA_RELER' }, {}, () => {});
-    assert.strictEqual(intervalos.length, 1, 'duas releituras não podem duplicar o vigia');
+    assert.strictEqual(intervalos.length, 2, 'duas releituras não podem duplicar o vigia');
     txt += '\nMotorista: Fulano\nPlaca: ABC1D23';
-    intervalos[0]();
+    intervalos[1]();
     assert.ok(enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.detalhes && m.detalhes.motorista === 'Fulano' && m.detalhes.placa === 'ABC1D23'), 'o vigia tinha que mandar o motorista quando ele aparece na tela'); }
   assert.ok(/coleta\.html/.test(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'popup.js'), 'utf8').split('\n').find((l) => /coleta\.html/.test(l)) || '') && /\{ html: '<a class="mod" href="coleta\.html"/.test(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'popup.js'), 'utf8')), 'o cartão do código da coleta não está no menu de TODAS as empresas (2.1.20: cartão sem `modulo` = de todas; com `modulo` a ficha decide)');
   /* 2.1.21: o prefixo de cada empresa vem da ficha (tb-empresas.js) — provado EXECUTANDO o fundo com a ficha carregada */
@@ -325,5 +325,113 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     agoraCt = Date.parse('2026-11-11T15:00:00Z');   /* o dia seguinte, com a página sem recarregar */
     ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
     assert.ok(resp.ok === false && resp.motivo === 'pagina_de_outro_dia' && enviadas.length === 3 && enviadas[2].tipo === 'COLETA_SEM_CODIGO' && enviadas[2].motivo === 'pagina_de_outro_dia', 'no dia SEGUINTE a página velha não pode mandar o código (e tem que dizer por quê): ' + JSON.stringify([resp, enviadas[2]])); }
+  /* 18/12 (2.1.32 — o dono, com a aba aberta de um dia pro outro e o código de hoje na tela: "mesmo assim, o código fica na
+     página, deveria ter enviado"): a página do ML busca o código novo SEM recarregar. O leitor de verdade, com o relógio e
+     o texto da tela na mão: o código VELHO continua barrado no dia seguinte; o código que a aba nunca mostrou vai sozinho
+     (pelo vigia de 1 min) e também pela releitura do botão; e o motorista de ontem não vai junto. */
+  { let agoraCt = Date.parse('2026-12-17T15:00:00Z'); let txt = 'Código de autorização para hoje: AAAA1111\nMotorista: Fulano de Ontem\nPlaca: ABC1D23';
+    const enviadas = []; let ouvinteCt = null; const relogios = [];
+    const DataCt = class extends Date { constructor(...a) { super(...(a.length ? a : [agoraCt])); } static now() { return agoraCt; } };
+    const win = {}; vm.runInNewContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'coleta-ler.js'), 'utf8'), win);
+    const ctxCt = vm.createContext(Object.assign(win, { window: win, document: { get body() { return { innerText: txt }; } }, location: { href: 'https://vendedores.mercadolivre.com.br/vendas/omni/lista' },
+      Date: DataCt, Intl, setTimeout: () => {}, setInterval: (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, clearInterval: () => {},
+      chrome: { runtime: { lastError: null, sendMessage: (m, cb) => { enviadas.push(m); if (cb) cb({}); }, onMessage: { addListener: (f) => { ouvinteCt = f; } } } } }));
+    const ctFonte = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-coleta.js'), 'utf8');
+    vm.runInContext(ctFonte, ctxCt);
+    const doDia = relogios.filter((r) => r.ms === 60000);
+    assert.ok(doDia.length === 1 && enviadas.length === 1 && enviadas[0].codigo === 'AAAA1111', 'no dia da carga manda o código, e há UM vigia do dia (1 min)');
+    const tique = () => doDia[0].f();
+    const codigos = () => enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').map((m) => m.codigo).join();
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111', 'no mesmo dia o vigia só anota: não manda de novo');
+    agoraCt = Date.parse('2026-12-18T12:00:00Z');   /* o dia seguinte, a aba sem recarregar e a tela ainda com o código de ontem */
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111', 'o código de ONTEM, na aba que ficou aberta, não vai como o de hoje');
+    let resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(resp.ok === false && resp.motivo === 'pagina_de_outro_dia' && codigos() === 'AAAA1111', 'nem pelo botão: ' + JSON.stringify(resp));
+    txt = 'Código de autorização para hoje: BBBB2222';   /* o ML trocou de tela e buscou o código de hoje, sem recarregar */
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111,BBBB2222', 'o código NOVO na aba aberta desde ontem vai sozinho');
+    const ultimo = enviadas[enviadas.length - 1];
+    assert.ok(!ultimo.detalhes.motorista && !ultimo.detalhes.placa, 'o motorista de ontem não vai com o código de hoje');
+    tique(); tique();
+    assert.strictEqual(codigos(), 'AAAA1111,BBBB2222', 'e vai UMA vez (a aba agora é de hoje)');
+    resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(resp.ok === true, 'a aba agora é de hoje: o botão relê e manda');
+    /* o motorista de HOJE, quando aparecer, vai (o de ontem tinha travado o vigia do motorista) */
+    txt += '\nMotorista: Beltrano de Hoje\nPlaca: XYZ9K88';
+    for (const r of relogios.filter((x) => x.ms === 5000)) r.f();
+    assert.ok(enviadas.some((m) => m.codigo === 'BBBB2222' && m.detalhes && m.detalhes.motorista === 'Beltrano de Hoje'), 'o motorista de hoje vai com o código de hoje');
+    /* dois dias depois, a tela volta a mostrar um código que a aba JÁ mostrou: é velho, não vai */
+    agoraCt = Date.parse('2026-12-19T12:00:00Z'); txt = 'Código de autorização para hoje: AAAA1111';
+    const antes = enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').length; tique();
+    assert.strictEqual(enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').length, antes, 'código que a aba já mostrou em outro dia não vai');
+    /* o código que apareceu DEPOIS da busca inicial num dia e ficou na tela até o outro: o vigia anotou — é velho */
+    agoraCt = Date.parse('2026-12-19T13:00:00Z'); txt = 'Código de autorização para hoje: CCCC3333'; tique();   /* dia 19: novo → vai */
+    agoraCt = Date.parse('2026-12-20T13:00:00Z'); const n19 = enviadas.filter((m) => m.codigo === 'CCCC3333').length; tique();
+    assert.strictEqual(enviadas.filter((m) => m.codigo === 'CCCC3333').length, n19, 'o de ontem, parado na tela, não vai de novo amanhã');
+    /* Codex #1399: o motorista de HOJE vai com o código de HOJE — o vigia do motorista de ontem (que no navegador de mentira
+       não morre: clearInterval não faz nada) não manda mais nada, nem o código velho com o motorista novo */
+    assert.ok(!enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.codigo === 'AAAA1111' && m.detalhes && m.detalhes.motorista === 'Beltrano de Hoje'), 'o vigia de ontem mandou o código velho com o motorista de hoje');
+    /* continua passivo: o vigia só lê texto */
+    assert.ok(!/\.click\(|dispatchEvent|location\.reload|\.reload\(/.test(ctFonte), 'o leitor não clica nem recarrega a página'); }
+  /* Codex #1399 — (1) a virada com o vigia do motorista de ontem ainda ligado (aba aberta às 23h55): o motorista de hoje vai com o
+     código de hoje; (2) o código de ONTEM que só apareceu nos últimos segundos antes da meia-noite (depois da última olhada)
+     não está anotado, mas a primeira olhada do dia novo é só a base: ele não vai como o de hoje — nem depois, nem pelo botão */
+  const navegador = (carga, txt0) => { const e = { agora: Date.parse(carga), txt: txt0, enviadas: [], relogios: [], ouvinte: null };
+    const DataCt = class extends Date { constructor(...a) { super(...(a.length ? a : [e.agora])); } static now() { return e.agora; } };
+    const win = {}; vm.runInNewContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'coleta-ler.js'), 'utf8'), win);
+    const cx = vm.createContext(Object.assign(win, { window: win, document: { get body() { return { innerText: e.txt }; } }, location: { href: 'https://vendedores.mercadolivre.com.br/vendas/omni/lista' },
+      Date: DataCt, Intl, setTimeout: () => {}, setInterval: (f, ms) => { e.relogios.push({ f, ms }); return e.relogios.length; }, clearInterval: () => {},
+      chrome: { runtime: { lastError: null, sendMessage: (m, cb) => { e.enviadas.push(m); if (cb) cb({}); }, onMessage: { addListener: (f) => { e.ouvinte = f; } } } } }));
+    vm.runInContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-coleta.js'), 'utf8'), cx);
+    e.tique = () => e.relogios.filter((r) => r.ms === 60000).forEach((r) => r.f());
+    e.motoristas = () => e.relogios.filter((r) => r.ms === 5000).forEach((r) => r.f());
+    e.codigos = () => e.enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').map((m) => m.codigo + (m.detalhes && m.detalhes.motorista ? '+' + m.detalhes.motorista : '')).join();
+    return e; };
+  { const e = navegador('2026-12-18T02:55:00Z', 'Código de autorização para hoje: AAAA1111');   /* 23h55 do dia 17 */
+    assert.ok(e.codigos() === 'AAAA1111' && e.relogios.filter((r) => r.ms === 5000).length === 1, 'manda o código e liga o vigia do motorista');
+    e.agora = Date.parse('2026-12-18T03:01:00Z'); e.tique();   /* 00h01 do dia 18: a primeira olhada do dia, ainda com o de ontem */
+    e.agora = Date.parse('2026-12-18T03:02:00Z'); e.txt = 'Código de autorização para hoje: BBBB2222'; e.tique();
+    assert.strictEqual(e.codigos(), 'AAAA1111,BBBB2222', 'o código de hoje vai');
+    e.txt += '\nMotorista: Beltrano de Hoje\nPlaca: XYZ9K88'; e.motoristas(); e.motoristas();
+    assert.strictEqual(e.codigos(), 'AAAA1111,BBBB2222,BBBB2222+Beltrano de Hoje', 'o motorista de hoje vai com o código de HOJE, uma vez — e o vigia de ontem não manda nada');
+    assert.ok(!e.enviadas.some((m) => m.tipo === 'COLETA_SEM_CODIGO'), 'o vigia de ontem se encerra calado: não acusa "página de outro dia" na telinha com a aba já em dia');
+    /* a tela volta a mostrar o código de ONTEM (o ML devolveu a tela antiga) e a pessoa clica no "Mandar agora": é velho, não vai */
+    e.txt = 'Código de autorização para hoje: AAAA1111';
+    let resp = null; e.ouvinte({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(resp.ok === false && e.codigos() === 'AAAA1111,BBBB2222,BBBB2222+Beltrano de Hoje', 'o código de ontem não volta a ser enviável depois que a aba virou de hoje: ' + JSON.stringify(resp)); }
+  { const e = navegador('2026-12-18T02:58:30Z', 'Vendas\nEnvios de hoje');   /* 23h58min30: a busca inicial não acha código */
+    e.agora = Date.parse('2026-12-18T02:59:30Z'); e.tique();                                               /* 23h59min30: nada na tela */
+    e.txt = 'Código de autorização para hoje: AAAA1111';                                                   /* 23h59min45: aparece o código do dia 17 */
+    e.agora = Date.parse('2026-12-18T03:00:30Z'); e.tique();                                               /* 00h00min30: a primeira olhada do dia 18 */
+    assert.strictEqual(e.codigos(), '', 'o código de ontem, que o leitor não tinha anotado, não vai como o de hoje');
+    e.agora = Date.parse('2026-12-18T03:01:30Z'); e.tique(); e.tique();
+    let resp = null; e.ouvinte({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(e.codigos() === '' && resp.ok === false && resp.motivo === 'pagina_de_outro_dia', 'nem nas olhadas seguintes, nem pelo botão: ' + JSON.stringify(resp));
+    e.txt = 'Código de autorização para hoje: BBBB2222'; e.tique();
+    assert.strictEqual(e.codigos(), 'BBBB2222', 'quando o ML troca pelo código de hoje, ele vai'); }
+  { /* Codex #1399 (2ª): a aba abre às 23h59min30 com o código A (vai, pela busca inicial); a primeira olhada do dia novo já
+       encontra o B na tela (é a base); o motorista aparece e o vigia de ANTES acorda com o A na mão: ele não manda o A como
+       novo, não vira o dia, e não estraga o que vem depois */
+    const e = navegador('2026-12-18T02:59:30Z', 'Código de autorização para hoje: AAAA1111');
+    assert.strictEqual(e.codigos(), 'AAAA1111');
+    e.agora = Date.parse('2026-12-18T03:00:30Z'); e.txt = 'Código de autorização para hoje: BBBB2222'; e.tique();
+    e.txt += '\nMotorista: Beltrano de Hoje\nPlaca: XYZ9K88'; e.motoristas(); e.motoristas();
+    assert.strictEqual(e.codigos(), 'AAAA1111', 'o vigia do motorista de ontem não manda o código de ontem como o de hoje: ' + e.codigos());
+    e.txt = 'Código de autorização para hoje: CCCC3333'; e.tique();
+    assert.strictEqual(e.codigos(), 'AAAA1111,CCCC3333', 'e a aba segue capaz de mandar o código novo que aparecer'); }
+  { /* o código que a aba MANDOU (pela busca inicial) fica anotado mesmo sem nenhuma olhada do vigia antes: no dia seguinte,
+       depois da base, ele parado na tela não é novo — nem pelo botão */
+    const e = navegador('2026-12-17T15:00:00Z', 'Código de autorização para hoje: AAAA1111');
+    e.agora = Date.parse('2026-12-18T12:00:00Z'); e.txt = 'Vendas'; e.tique();                    /* a base do dia 18: sem código na tela */
+    e.txt = 'Código de autorização para hoje: AAAA1111'; e.tique();                               /* a tela volta a mostrar o de ontem */
+    let resp = null; e.ouvinte({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(e.codigos() === 'AAAA1111' && resp.ok === false && resp.motivo === 'pagina_de_outro_dia', 'o código que a aba já mandou ontem não vai hoje: ' + e.codigos()); }
+  { /* o botão, com o dia virado e ANTES da primeira olhada do dia: não há base — não manda (o aviso pede o F5) */
+    const e = navegador('2026-12-17T15:00:00Z', 'Vendas');
+    e.agora = Date.parse('2026-12-18T12:00:00Z'); e.txt = 'Código de autorização para hoje: BBBB2222';
+    let resp = null; e.ouvinte({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(e.codigos() === '' && resp.ok === false && resp.motivo === 'pagina_de_outro_dia', 'sem a primeira olhada do dia não há como saber se o código é novo'); }
   console.log('ok — código da coleta: a função manda uma vez por dia (de Brasília) pro estoque certo e diz o motivo de cada saída; a Toolbox (modo passivo) só manda o que a pessoa viu na página que abriu — sem abrir aba, clicar ou alarme');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });
