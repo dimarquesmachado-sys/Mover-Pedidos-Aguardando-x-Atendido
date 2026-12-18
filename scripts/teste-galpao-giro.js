@@ -223,9 +223,9 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
     assert.deepStrictEqual([eta(n3).estado, eta(n3).detalhe], ['erro', '✗ sem resposta']);
     assert.deepStrictEqual([eta(nAmb).estado, eta(nAmb).detalhe, chamou], ['ok', 'o WMS está desligado pra esta empresa (a ficha) — sem giro', []]);
     assert.deepStrictEqual(n.contexto.giroGalpao.estado(), { ok: true }); }
-  /* as três empresas montam a peça com o CACHE_DIR e os conferidos delas */
-  for (const f of ['girassol-backup-offline/gbo-app.js', 'good-checkout-offline/index.js', 'amb-checkout-offline/index.js']) {
-    assert.ok(fs.readFileSync(path.join(raiz, f), 'utf8').includes("giroGalpao: require('../lib/galpao-giro').criar({ CACHE_DIR, CONFERIDOS_FILE }),"), f + ': a peça do giro não está montada');
+  /* as três empresas montam a peça com o CACHE_DIR, os conferidos e (18/12, 6d4 — a temporada) a empresa delas */
+  for (const [f, e] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good'], ['amb-checkout-offline/index.js', 'amb']]) {
+    assert.ok(fs.readFileSync(path.join(raiz, f), 'utf8').includes("giroGalpao: require('../lib/galpao-giro').criar({ CACHE_DIR, CONFERIDOS_FILE, empresa: '" + e + "' }),"), f + ': a peça do giro não está montada (com a empresa)');
   }
   for (const f of ['girassol-backup-offline/base.js', 'good-checkout-offline/base.js', 'amb-checkout-offline/base.js']) {
     assert.ok(fs.readFileSync(path.join(raiz, f), 'utf8').includes("const CONFERIDOS_FILE = path.join(CACHE_DIR, 'conferidos.json');"), f + ': os conferidos da empresa');
