@@ -31,6 +31,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/canario-conserto.js` — reimporta no Bling, uma a uma, as poucas vendas do ML que o canário achou fora dele.
 - `lib/canario-marketplace.js` — o canário: confere se as vendas de cada marketplace chegaram ao Bling.
 - `lib/canario-modulos.js` — canário dos módulos das extensões: registra o "sinal de vida" de cada um e aponta quem ficou mudo.
+- `lib/conferir-chaves.js` — `/diagnostico/chaves`: pergunta a cada serviço de destino (Shopee, Devoluções, Expedição) se a chave que este guarda ainda é aceita lá e responde pelo nome da variável (ok / recusada / não configurada), sem devolver chave.
 - `lib/canario-tokens.js` — canário dos tokens Bling dos módulos satélites (estoque, frágil…): avisa quando o refresh morreu.
 - `lib/cepResolver.js` — descobre a cidade oficial pelo CEP, tentando várias fontes (usado pra NF não ser recusada).
 - `lib/correcoesCidades.js` — correções de nome de município (grafias que a SEFAZ recusa) e cidade de reserva por CEP.

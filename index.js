@@ -217,6 +217,15 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, agora: new Date().toISOString(), trava_max_min: Number(process.env.FLUXOS_TRAVA_MAX_MIN || 30), empresas: out });
   }
 
+  /* 18/12 -- AS CHAVES QUE ESTE SERVIÇO GUARDA DOS OUTROS AINDA BATEM? (lib/conferir-chaves) O dono, depois de trocar a
+     ADMIN_KEY que vazou: "acho q troquei tudo, não faço ideia" … "checar" … "se alguma env var tem q mudar". Pergunta a
+     cada serviço de destino e responde pelo NOME da variável; nunca devolve chave. ADMIN_KEY. */
+  if (path === '/diagnostico/chaves') {
+    const ADMIN_KEY_C = process.env.ADMIN_KEY || '';
+    if (!ADMIN_KEY_C || lerChaveAdmin(req, urlObj) !== ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }
+    return require('./lib/conferir-chaves').criar().conferir().then((r) => json(res, 200, r)).catch((e) => json(res, 500, { ok: false, erro: String((e && e.message) || e) }));
+  }
+
   if (path === '/diagnostico/tokens') {
     const canario = require('./lib/canario-tokens');
     const ADMIN_KEY_D = process.env.ADMIN_KEY || '';

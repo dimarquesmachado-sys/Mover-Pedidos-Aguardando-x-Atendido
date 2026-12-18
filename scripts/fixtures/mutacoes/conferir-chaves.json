@@ -1,0 +1,22 @@
+{
+ "origem": "lib/conferir-chaves.js",
+ "_nota": "18/12/2026 — /diagnostico/chaves: as chaves que este serviço guarda dos outros ainda batem? O dono: \"acho q troquei tudo, não faço ideia\" … \"checar\" … \"se alguma env var tem q mudar\".",
+ "testes": [
+  "scripts/teste-conferir-chaves.js"
+ ],
+ "mutacoes": [
+  { "nome": "c1 a rota abre sem a chave de admin", "arquivo": "index.js", "de": "if (!ADMIN_KEY_C || lerChaveAdmin(req, urlObj) !== ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }", "para": "if (!ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }", "testes": ["scripts/teste-segredos-nao-saem.js"] },
+  { "nome": "c2 a página do deploy vira chave recusada (Shopee)", "arquivo": "lib/conferir-chaves.js", "de": "if (r.falha || r.status !== 200 || !r.json || typeof r.json.bate_internal !== 'boolean') return naoSei(item, r);", "para": "if (r.falha) return naoSei(item, r); if (!r.json) r.json = {};" },
+  { "nome": "c3 igual à ADMIN_KEY da Shopee passa como ok", "arquivo": "lib/conferir-chaves.js", "de": "if (r.json.bate_internal) return Object.assign(item, { estado: 'ok'", "para": "if (r.json.bate_internal || r.json.bate_admin) return Object.assign(item, { estado: 'ok'" },
+  { "nome": "c4 500 do Devoluções vira chave recusada", "arquivo": "lib/conferir-chaves.js", "de": "if (r.status === 403) return Object.assign(item, { estado: 'recusada',", "para": "if (r.status === 403 || r.status === 500) return Object.assign(item, { estado: 'recusada'," },
+  { "nome": "c5 a conferência grava um evento no Devoluções", "arquivo": "lib/conferir-chaves.js", "de": "body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY).trim() })", "para": "body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY).trim(), codigo: 'conferencia', tipo: 'conferencia' })" },
+  { "nome": "c6 a chave da Expedição vai na URL", "arquivo": "lib/conferir-chaves.js", "de": "const r = await pedir(url + '/info/expedido', { headers: { 'x-admin-key': String(env[nome]).trim() } });", "para": "const r = await pedir(url + '/info/expedido?k=' + encodeURIComponent(String(env[nome]).trim()), { headers: { 'x-admin-key': String(env[nome]).trim() } });" },
+  { "nome": "c7 a chave segue o redirecionamento", "arquivo": "lib/conferir-chaves.js", "de": "Object.assign({ redirect: 'manual', signal: ctl.signal }, opcoes || {})", "para": "Object.assign({ signal: ctl.signal }, opcoes || {})" },
+  { "nome": "c8 a chave vai pra endereço sem https", "arquivo": "lib/conferir-chaves.js", "de": "if (x.protocol !== 'https:' && !(x.protocol === 'http:' && local)) return null;", "para": "if (x.protocol !== 'https:' && x.protocol !== 'http:') return null;" },
+  { "nome": "c9 sem prazo pro serviço que não responde", "arquivo": "lib/conferir-chaves.js", "de": "const t = setTimeout(() => ctl.abort(), PRAZO);", "para": "const t = setTimeout(() => {}, PRAZO);" },
+  { "nome": "c10 sem resposta conta como tudo certo", "arquivo": "lib/conferir-chaves.js", "de": "tudo_certo: pendentes.length === 0 && semResposta === 0,", "para": "tudo_certo: pendentes.length === 0," },
+  { "nome": "c11 o espaço em volta do valor colado vira recusada", "arquivo": "lib/conferir-chaves.js", "de": "'/interno/ping?k=' + encodeURIComponent(String(env[nome]).trim())", "para": "'/interno/ping?k=' + encodeURIComponent(String(env[nome]))" },
+  { "nome": "c12 o item leva o valor da chave", "arquivo": "lib/conferir-chaves.js", "de": "const item = { variavel: nome, servico: SERVICO, destino: url ? nomeDoServico(url) : '?', variavel_la: 'INTERNAL_KEY' };", "para": "const item = { variavel: nome, servico: SERVICO, destino: url ? nomeDoServico(url) : '?', variavel_la: 'INTERNAL_KEY', valor: env[nome] };" },
+  { "nome": "c13 a chave errada da Expedição passa como não sei", "arquivo": "lib/conferir-chaves.js", "de": "if (r.status === 404) return Object.assign(item, { estado: 'recusada',", "para": "if (r.status === 999) return Object.assign(item, { estado: 'recusada'," }
+ ]
+}
