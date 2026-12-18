@@ -200,6 +200,19 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-t
   inicio = { ok: true, inicio: '2025-06-01' }; vendas = { ok: true, linhas: linhasAP };
   { const r2 = await GI.criar({ CACHE_DIR: dir, agora: () => AG, empresa: 'girassol', lerInicio, lerVendas, estoque: { resumo: () => ({ ok: false, erro: 'x' }), caixasDe: () => ({ ok: true, caixas: {} }) } }).rodar();
     assert.deepStrictEqual(r2.temporada, { de: '2025-12-18', ate: '2026-01-16', erro: 'não consegui ler a contagem do galpão (quem ainda tem estoque)' }); }
+  /* (o Codex, #1397) o produto que no ano passado só saiu DENTRO de um kit: o volume dele vem da caixa master medida (o fluxo, a casa) */
+  { const d3 = path.join(tmp, 'good');
+    fs.mkdirSync(d3, { recursive: true });
+    const e3 = GE.criar({ arquivo: path.join(d3, 'galpao-estoque.json') });
+    assert.ok(e3.definir({ endereco: 'A-02-01-01', sku: 'CAIXA-Z', qtd: 8, master: true, por_caixa: 2, medida: { l: 10, a: 10, p: 10 }, quem: 'lucas', agora: AG }).ok);   /* 1000 cm³ ÷ 2 = 500 */
+    fs.writeFileSync(path.join(d3, GK.ARQUIVO), JSON.stringify({ skus: { 'CAIXA-Z': { kit: false }, KITZ: { kit: true, comps: [{ sku: 'CAIXA-Z', qtd: 1 }] }, OUTRO: { kit: false } } }));
+    const c3 = {};
+    for (let k = 1; k <= 14; k++) c3['o' + k] = { conferido_em: '2026-12-' + String(k).padStart(2, '0') + 'T12:00:00Z', itens: [{ sku: 'OUTRO', qtd: 1 }] };
+    fs.writeFileSync(path.join(d3, 'conferidos.json'), JSON.stringify(c3));
+    const lz = Array.from({ length: 20 }, (_, k) => ({ numero_pedido: 'Z' + k, sku: 'KITZ', quantidade: 1 }));
+    const r3 = await GI.criar({ CACHE_DIR: d3, agora: () => AG, empresa: 'good', lerInicio: async () => ({ ok: true, inicio: '2025-01-01' }), lerVendas: async () => ({ ok: true, linhas: lz }), ehDefeito: () => false }).rodar();
+    const z = GI.lerArquivo(d3).dados.produtos['CAIXA-Z'];
+    assert.deepStrictEqual([r3.temporada.elevados, z.classe, z.pecas_dia, z.volume_peca_cm3, z.volume_fonte, z.fluxo_cm3_dia], [1, 'A', 0.667, 500, 'caixa', 333], 'a caixa master medida dá o volume do que saiu no kit'); }
   /* sem a empresa: sem temporada (nem a linha) */
   chamadas.length = 0;
   r = await GI.criar({ CACHE_DIR: dir, agora: () => AG, lerInicio, lerVendas }).rodar();

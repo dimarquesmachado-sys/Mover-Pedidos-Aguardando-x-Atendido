@@ -243,6 +243,12 @@
    "arquivo": "lib/galpao-vendas.js",
    "de": "'/rest/v1/vendas_historico?empresa=eq.' + encodeURIComponent(empresa) + '&data_venda=not.is.null",
    "para": "'/rest/v1/vendas_historico?' + '&data_venda=not.is.null"
+  },
+  {
+   "nome": "g10 o volume só de quem saiu hoje (o do kit da temporada some)",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "volumeDe: volumes([...ce].concat(Object.keys(produtos))) });",
+   "para": "volumeDe: volumes(Object.keys(produtos)) });"
   }
  ],
  "_nota": "Sem mutação (equivalentes): o `numero()` do volume em `aplicar` (o volume que não é número vem null do giro e da temporada) e o `Math.max` do `maior` quando um lado é null (já coberto pelo `numero`)."
