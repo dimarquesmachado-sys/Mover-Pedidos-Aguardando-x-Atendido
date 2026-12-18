@@ -11,7 +11,7 @@
   {
    "nome": "(8a) o sistema manda 🔴",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "if (s.prioridade !== 'amarela' && s.prioridade !== 'verde') return null;",
+   "de": "if (s.prioridade !== 'amarela' && s.prioridade !== 'verde' && !(s.prioridade === 'vermelha' && tipoSis(s.id) === 'rp')) return null;",
    "para": "if (!s.prioridade) return null;"
   },
   {
@@ -275,7 +275,7 @@
   {
    "nome": "(8a) a do sistema sem a lista na pega",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "const s = String(body.id || '').indexOf('sis:') === 0 ? sistema() : { itens: null, fontes: null };",
+   "de": "const s = String(body.id || '').indexOf('sis:') === 0 ? await sistema(quem) : { itens: null, fontes: null };",
    "para": "const s = { itens: null, fontes: null };"
   },
   {

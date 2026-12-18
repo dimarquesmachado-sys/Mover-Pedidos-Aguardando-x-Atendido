@@ -85,6 +85,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(L.tarefas.map((t) => [t.id, t.estado]), [[a2.id, 'de_outro'], ['sis:rc:A-01-01-02|P2', 'livre'], [a3.id, 'livre'], [a4.id, 'livre'], ['sis:mp:A-01-02-02', 'livre'], [a1.id, 'livre']],
     'a fila: 🔴, 🟡 (a do sistema é a mais velha), 🟢 (a do sistema de 01/12 antes); a malformada fica fora');
   assert.deepStrictEqual([L.tarefas[1].origem, L.tarefas[1].link, L.tarefas[0].pegou, L.novas, L.visto_em], ['sistema', '/x/localizacao?pos=A-01-01-02', { quem: 'Lucas', em: '2026-12-11T12:00:02.000Z' }, 5, null], 'as novas: as que não estão com outro');
+  /* (18/12, D20) a 🔴 do sistema: só a da ⬇️ reposição urgente ('sis:rp:') — outra 🔴 do sistema continua fora */
+  { const Lr = T.listar({ quem: 'ana', sistema: [{ id: 'sis:rp:A-09-01-01|P9', prioridade: 'vermelha', titulo: 'Repor P9 na A-09-01-01 (1 caixa)' }, { id: 'sis:mp:A-09-01-02', prioridade: 'vermelha', titulo: 'x' }] });
+    assert.deepStrictEqual(Lr.tarefas.filter((t) => t.origem === 'sistema').map((t) => [t.id, t.prioridade]), [['sis:rp:A-09-01-01|P9', 'vermelha']], 'só a reposição urgente é 🔴 do sistema'); }
   L = T.listar({ quem: 'LUCAS', sistema: SIS });
   assert.deepStrictEqual([L.tarefas[0].estado, L.novas], ['minha', 6], 'o nome sem diferença de maiúscula');
   /* dentro da mesma cor: a minha, a livre, a de outro — mesmo a de outro sendo a mais velha */
@@ -322,6 +325,59 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const y3 = await pedir('POST', '/emp/galpao-tarefas-criar', Object.assign({}, c, { envio: 'x' }), 'chefe');
     assert.deepStrictEqual([y3.st, y3.c.erro], [400, 'envio inválido']); }
 
+  /* ═══ G — (18/12, passo 8b1d2b) ⬇️ REPOR: a reposição com caixa pra descer vira tarefa (🔴 a urgente, 🟡 a abaixo do mínimo) ═══ */
+  { let rep = null, quemPediu = null;
+    const h2 = R.criar({ prefixo: '/emp', json, readBody: async (req) => req.corpo, validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+      souAdmin: (n) => n === 'chefe', CACHE_DIR: dirE, agora, ehDefeito: (e) => defeitos.has(e), reposicao: async (quem) => { quemPediu = quem; if (rep === 'ESTOURA') throw new Error('caiu'); return rep; } });
+    const pedir2 = async (method, rota, corpo, quem) => { const res = {}; await h2({ headers: { cookie: 'u=' + quem }, corpo }, res, new URL('http://x' + rota), method); return { st: res.st, c: res.corpo }; };
+    const R4 = (extra) => Object.assign({ sku: 'P4', nome: 'P4', casa: 'A-01-01-01', tem: 1, prioridade: 'vermelha', motivo: 'repor', urgente: true, descer: [{ posicao: 'A-01-02-01', lpn: null, pecas: 2 }, { posicao: 'A-01-02-01', lpn: null, pecas: 2 }], avisos: [] }, extra);
+    rep = { st: 200, corpo: { ok: true, reposicoes: [
+      R4(),
+      { sku: 'P8', casa: 'A-01-01-02', tem: 0, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'B-01-01-01', lpn: 'CXM-000001', pecas: 4 }], avisos: [] },
+      { sku: 'P7', casa: 'A-01-02-01', tem: 0, prioridade: null, motivo: 'sem_reserva', descer: [], avisos: ['nenhuma caixa do produto na reserva'] },
+      { sku: 'P6', casa: 'A-01-02-02', tem: 0, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'B-01-01-02', lpn: null, pecas: 1 }], avisos: [] }] } };
+    let y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    const rp = y.c.tarefas.filter((t) => t.id.indexOf('sis:rp:') === 0);
+    assert.deepStrictEqual([y.st, quemPediu, y.c.avisos, rp.map((t) => [t.id, t.prioridade, t.titulo, t.posicao, t.sku, t.link])], [200, 'ana', [], [
+      ['sis:rp:A-01-01-01|P4', 'vermelha', 'Repor P4 na A-01-01-01 (2 caixas)', 'A-01-01-01', 'P4', '/emp/localizacao-repor?sku=P4'],
+      ['sis:rp:A-01-01-02|P8', 'amarela', 'Repor P8 na A-01-01-02 (1 caixa)', 'A-01-01-02', 'P8', '/emp/localizacao-repor?sku=P8']]],
+      'a 🔴 e a 🟡 com caixa pra descer; a sem caixa não é tarefa; a casa na área de defeito fica fora');
+    { const i = y.c.tarefas.findIndex((t) => t.id === 'sis:rp:A-01-01-01|P4');
+      assert.ok(y.c.tarefas.slice(0, i).every((t) => t.prioridade === 'vermelha') && y.c.tarefas.slice(i + 1).every((t) => t.prioridade !== 'vermelha' || t.estado !== 'livre'), 'com as 🔴, antes das 🟡'); }
+    assert.deepStrictEqual([rp[0].detalhe, rp[1].detalhe, rp[0].tipo], ['na hora — os pedidos de agora precisam de mais do que a casa tem: desça de A-01-02-01 e abra na casa (a ⬇️ Reposição)',
+      'a casa está abaixo do mínimo: desça de B-01-01-01 e abra na casa (a ⬇️ Reposição)', 'repor']);
+    /* nasce na última mexida do produto no galpão (a contagem mais nova dele) */
+    const maisNova = E.ondeEsta('P4').locais.reduce((m, l) => (!m || l.contado_em > m ? l.contado_em : m), null);
+    assert.ok(maisNova && rp[0].criada_em === maisNova, rp[0].criada_em + ' × ' + maisNova);
+    /* pegar a reposição; o produto mexido DEPOIS (a separação tirou da casa de novo): é outra vez dela — a pega de antes não vale */
+    y = await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rp:A-01-01-01|P4' }, 'bia');
+    assert.deepStrictEqual([y.st, y.c.tarefa.estado], [200, 'minha']);
+    assert.strictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'bia')).c.tarefas.find((t) => t.id === 'sis:rp:A-01-01-01|P4').estado, 'minha');
+    assert.ok(E.definir({ endereco: 'A-01-01-01', sku: 'P4', qtd: 1, quem: 'ana', agora: relogio + 60000 }).ok);   /* (o relógio do teste: depois da pega) */
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.strictEqual(y.c.tarefas.find((t) => t.id === 'sis:rp:A-01-01-01|P4').estado, 'livre', 'mexido depois da pega: a pega não vale');
+    /* a casa coberta (a caixa aberta nela): a reposição some — pegar ela é "já foi feita" (404: a fonte leu, não é "não sei") */
+    rep = { st: 200, corpo: { ok: true, reposicoes: [] } };
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rp:A-01-01-01|P4' }, 'bia')).st, 404, 'feita: 404');
+    /* a conta que não lê (a vizinha fora, ou o erro): o aviso — as outras tarefas continuam; pegar a reposição: "não sei" (503) */
+    rep = { st: 502, corpo: { ok: false, erro: 'sem a resposta da GOOD Import (x): as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta' } };
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([y.st, y.c.avisos, y.c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0), y.c.tarefas.some((t) => t.id.indexOf('sis:mp:') === 0)],
+      [200, ['a ⬇️ reposição não carregou: sem a resposta da GOOD Import (x): as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta'], false, true]);
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: 'sis:rp:A-01-01-01|P4' }, 'ana')).st, 503, 'a fonte que não leu: "não sei"');
+    rep = 'ESTOURA';
+    assert.deepStrictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['a ⬇️ reposição não carregou: caiu']);
+    rep = { st: 200, corpo: { ok: true } };
+    assert.deepStrictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['a ⬇️ reposição não carregou: erro desconhecido'], 'a resposta sem a lista');
+    /* a contagem que não lê (a data de nascimento): o aviso, nunca a tarefa sem a vez dela */
+    rep = { st: 200, corpo: { ok: true, reposicoes: [R4()] } };
+    const EF = path.join(dirE, 'galpao-estoque.json'), bomE = fs.readFileSync(EF, 'utf8'); fs.writeFileSync(EF, '{ quebrado');
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.ok(y.c.avisos.indexOf('a ⬇️ reposição não carregou: não consegui ler a contagem do galpão') >= 0 && !y.c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0), JSON.stringify(y.c.avisos));
+    fs.writeFileSync(EF, bomE);
+    /* sem a conta ligada (a rota montada sem ela): nada de reposição, sem aviso */
+    assert.ok(!(await pedir('GET', '/emp/galpao-tarefas', null, 'ana')).c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0)); }
+
   _fim = true;
-  console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso');
+  console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso; (18/12) a ⬇️ reposição como tarefa — 🔴 a urgente, 🟡 a abaixo do mínimo, nascida na última mexida do produto');
 })().catch((e) => { console.error(e); process.exit(1); });

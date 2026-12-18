@@ -1,0 +1,136 @@
+{
+ "origem": "18/12/2026 — passo 8b1d2b do norte do estoque: a ⬇️ reposição vira tarefa na 📋 fila (🔴 a urgente — D20 —, 🟡 a abaixo do mínimo)",
+ "testes": [
+  "scripts/teste-galpao-tarefas.js",
+  "scripts/teste-rotas-operacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a 🔴 da reposição fica fora",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "!(s.prioridade === 'vermelha' && tipoSis(s.id) === 'rp')",
+   "para": "!(false)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m2 qualquer 🔴 do sistema entra",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "!(s.prioridade === 'vermelha' && tipoSis(s.id) === 'rp')",
+   "para": "!(s.prioridade === 'vermelha' && true)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m4 a casa na área de defeito vira tarefa",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "x.descer.length && !defeito(x.casa));",
+   "para": "x.descer.length && true);",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m5 a tarefa sem a vez dela",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "posicao: x.casa, sku: x.sku, criada_em: desde,",
+   "para": "posicao: x.casa, sku: x.sku, criada_em: null,",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m6 a vez pela mexida mais velha",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "(l && l.contado_em && (!m || l.contado_em > m) ? l.contado_em : m)",
+   "para": "(l && l.contado_em && (!m || l.contado_em < m) ? l.contado_em : m)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m7 a reposição não conta como fonte que leu",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "          fontes.push('rp');\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m8 a conta que não lê fica calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "!Array.isArray(rp.corpo.reposicoes)) avisos.push('a ⬇️ reposição não carregou: '",
+   "para": "!Array.isArray(rp.corpo.reposicoes)) [].push('a ⬇️ reposição não carregou: '",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m9 a contagem que não lê some com a reposição calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "        if (!oe || !oe.ok) avisos.push('a ⬇️ reposição não carregou: '",
+   "para": "        if (!oe || !oe.ok) [].push('a ⬇️ reposição não carregou: '",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m10 as tarefas sem a conta da reposição (a ligação)",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem) });",
+   "para": "    reposicao: undefined });",
+   "testes": [
+    "scripts/teste-rotas-operacao.js"
+   ]
+  },
+  {
+   "nome": "m11 o Mapeamento não entrega a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  rotasGalpaoLocal.reposicaoAgora = reposicaoAgora;",
+   "para": "  void 0;",
+   "testes": [
+    "scripts/teste-rotas-operacao.js"
+   ]
+  },
+  {
+   "nome": "m12 a conta sem quem pediu",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "try { rp = await o.reposicao(quem); }",
+   "para": "try { rp = await o.reposicao(); }",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m13 o link pra outra tela",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "link: prefixo + '/localizacao-repor?sku=' + encodeURIComponent(x.sku) });",
+   "para": "link: prefixo + '/localizacao-reposicao?sku=' + encodeURIComponent(x.sku) });",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m14 pegar sem esperar a lista de agora",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "? await sistema(quem) : { itens: null, fontes: null };",
+   "para": "? sistema(quem) : { itens: null, fontes: null };",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m15 a reposição que quebrou derruba a lista",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "      try { rp = await o.reposicao(quem); } catch (e) { rp = { st: 500, corpo: { ok: false, erro: String((e && e.message) || e) } }; }",
+   "para": "      rp = await o.reposicao(quem);",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  }
+ ],
+ "_nota": "Sem mutação (equivalentes): o filtro da cor (a reposição sem cor vai pro doSistema, que já tira a que não é 🔴/🟡/🟢) e o de `descer` vazio (a conta só dá cor a quem tem caixa pra descer)."
+}
