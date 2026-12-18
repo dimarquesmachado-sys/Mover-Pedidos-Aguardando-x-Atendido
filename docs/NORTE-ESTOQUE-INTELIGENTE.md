@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ⬜ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ⬜ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ⬜ (8b1d) a tarefa na 📋 fila e o fazer |
+| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ⬜ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ⬜ (8b1d) a tarefa na 📋 fila e o fazer |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
@@ -590,11 +590,17 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   posição com menos caixas, depois a mais antiga. A falta da onda (o que a casa não cobre nem com as caixas que cabem) é dita, em
   peças — a separação a tira da reserva pela regra 3b. Sem a medida da casa nenhuma caixa é proposta; a casa com caixa fechada (D11)
   fica de fora; tudo dito. Os casos do Codex (80/100/20/300/150 → 170; 80/150/90 e 250/300/280) são o teste.
-- **Falta.** (8b1b) a rota que monta a reposição de cada casa — as duas empresas, a demanda da fila (cada pedido uma vez, sem o já
-  separado), as caixas da reserva que nenhuma lista escolheu —, de leitura; (8b1c) abrir a caixa INTEIRA na casa (`lib/galpao-estoque`,
-  com histórico e desfazer; as peças da caixa bipada, a recusada se não é do produto); (8b1d) a tarefa na 📋 fila e o fazer (bipar a
-  caixa e a casa), em lote por rua. **O dono decide:** a reposição urgente entra 🔴 na fila? (Em 11/12: "As do sistema sempre verde e
-  amarelo"; o princípio 7 diz que a casa que não cobre a lista de agora é 🔴.) E a normal (abaixo do mínimo) é 🟡 ou 🟢?
+- **Feito (8b1b, 17/12) — a rota** (`GET /localizacao-reposicao`, qualquer sessão, leitura). As casas são a escolha das DUAS empresas
+  (sem a vizinha: 502, como as casas); de cada casa DESTA empresa, o que tem nela pela contagem (a casa com caixa master ou com código é
+  de caixa fechada, D11 — fica de fora); a **demanda de agora** — os pedidos da fila do checkout (o kit nos componentes, o conferido e o
+  Full fora) menos o que a separação já tirou pra eles (cada pedido UMA vez: a lista aberta e a fila são o mesmo pedido); a **reserva** só
+  com o que nenhuma lista vai pegar (`lib/galpao-separacao` › `livres`, a mesma regra da lista: a caixa que uma lista escolheu não desce).
+  A cor (D20): 🔴 a urgente com caixa pra descer, 🟡 a normal; a que não tem o que descer vai sem cor, dita. A fila que não lê vira "a
+  urgência não se sabe" (vale o mínimo) — lida a sério: o manifesto, os finalizados ou o pedido.json estragados não viram fila vazia (o Codex,
+  #1390); o livre que não lê, nada proposto (500). A casa fixada onde tem outro produto: a regra do 📥 Guardar (D6) — no porta-palete nada
+  desce; na bandeja com 1 outro, só até o nível, dito. A caixa com código desce só até somar o livre (a reserva da lista em peças fica).
+- **Falta.** (8b1c) abrir a caixa INTEIRA na casa (`lib/galpao-estoque`, com histórico e desfazer; as peças da caixa bipada, a recusada
+  se não é do produto); (8b1d) a tarefa na 📋 fila (🔴/🟡, D20) e o fazer (bipar a caixa e a casa), em lote por rua.
 
 ### 8b2 — Juntar e liberar espaço
 
@@ -695,6 +701,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D17 | A casa sugerida pode ir pra uma posição que tem **outro produto** contado? | não: só posição vazia ou que já tem o produto; tirar o que está lá é a troca de lugar (8b2), com o dia e o limite dela (D8) |
 | D18 | A casa sugerida pode usar uma posição **sem nada contado** enquanto o inventário anda? | não (o dono, 16/12: "Esperar o fim do inventário"): só a posição onde o produto já está, até o admin ligar 📋 Inventário terminado nas ⚙️ Configurações — nas duas empresas do galpão (a posição que uma não contou pode ter o da outra) |
 | D19 | **O peso desce**: a partir de quantos kg a caixa, entre duas posições boas, vai na mais baixa (a nota 5 do 6g) | caixa de 15 kg ou mais (o padrão, até o dono decidir) |
+| D20 | **A cor da reposição na 📋 fila** (8b1): as do sistema eram só 🟡 e 🟢 (11/12) | o dono, 17/12: a **urgente** (os pedidos da fila precisam de mais do que a casa tem e há caixa pra descer) é 🔴 — "se tiver q pegar mais caixas, durante a separação, aí tem q ser na hora sim"; a **normal** (a casa abaixo do mínimo, os pedidos de agora cobertos) é 🟡 |
 
 ---
 

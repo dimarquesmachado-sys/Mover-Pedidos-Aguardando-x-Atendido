@@ -92,8 +92,8 @@
   {
    "nome": "s7 a contagem que não lê não pára",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (!oe.ok) return { ok: false, erro: oe.erro || 'não consegui ler a contagem do galpão' };\n    const ct = typeof estoque.contagensDeVarios",
-   "para": "    const ct = typeof estoque.contagensDeVarios"
+   "de": "estoque.ondeEstao([...skus]) : { ok: false };\n    if (!oe.ok) return { ok: false, erro: oe.erro || 'não consegui ler a contagem do galpão' };\n    const ct = typeof estoque.contagensDeVarios",
+   "para": "estoque.ondeEstao([...skus]) : { ok: false };\n    const ct = typeof estoque.contagensDeVarios"
   },
   {
    "nome": "s8 a fila na ordem dela",
@@ -314,8 +314,8 @@
   {
    "nome": "s27 a classe conta o reservado por outra lista",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "livresDe(d, k, res, null,",
-   "para": "livresDe(d, k, new Map(), null,"
+   "de": "livresDe(d, k, res, null, oe.locais[k] || [],",
+   "para": "livresDe(d, k, new Map(), null, oe.locais[k] || [],"
   },
   {
    "nome": "s28 a contagem sem as datas não pára a onda",

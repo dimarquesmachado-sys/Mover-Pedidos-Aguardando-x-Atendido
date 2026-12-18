@@ -133,8 +133,8 @@
   {
    "nome": "m26 o giro que não leu calado (o Codex, #1380)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (e.giro_erro) avisos.push(",
-   "para": "        if (false) avisos.push("
+   "de": "if (e.giro_erro) avisos.push('o giro da ' + e.nome + ' não leu (' + String(e.giro_erro).slice(0, 120) + '): as classes e as casas dela ficam de fora — confira a sugestão');",
+   "para": "if (false) avisos.push('o giro da ' + e.nome + ' não leu (' + String(e.giro_erro).slice(0, 120) + '): as classes e as casas dela ficam de fora — confira a sugestão');"
   },
   {
    "nome": "m27 a resposta sem o giro_erro",
