@@ -158,10 +158,20 @@ async function api(caminho, corpo){
 function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 
 /* O ESTADO: as reposições de agora (`reps`), a aberta (`aberta`: o SKU), o passo do fazer (`caixa`: o que foi bipado como caixa — {
-   de, caixa } —, null antes), o pedido que ficou sem resposta (`pendente`: o mesmo corpo, com o mesmo envio, pro ↻ Enviar de novo) e o
-   pedido no ar (`ocupado`). `vez`: cada leitura da lista avança — a resposta de uma leitura de antes não escreve na de agora */
-let reps = [], aberta = null, caixa = null, pendente = null, ocupado = false, vez = 0, carregou = false;
+   de, caixa } —, null antes) e o pedido no ar (`ocupado`). `vez`: cada leitura da lista avança — a resposta de uma leitura de antes não
+   escreve na de agora.
+   (o Codex, #1395) O PEDIDO SEM RESPOSTA (`pendentes`, por produto): o que foi mandado e não teve resposta do servidor (a internet caiu,
+   o servidor fora) pode ter aberto a caixa. Até a resposta chegar, ELE é o pedido: bipar a mesma casa de novo, ou o ↻ Enviar de novo, manda
+   o MESMO corpo (o mesmo envio — o servidor responde o que fez, não abre outra caixa); outra caixa ou outra casa, não. Fica guardado no
+   aparelho (a tela recarregada não esquece) até a resposta — ou um dia (o servidor lembra o envio por dois) */
+let reps = [], aberta = null, caixa = null, ocupado = false, vez = 0, carregou = false;
 const daSku = (sku) => reps.find((x) => x.sku === sku) || null;
+const PEND_CHAVE = 'repor-pendentes:' + MOD, PEND_MS = 86400000;
+const pendentes = (() => { try { const o = JSON.parse(localStorage.getItem(PEND_CHAVE) || '{}') || {}, t = Date.now(), r = {};
+  for (const k of Object.keys(o)) if (o[k] && o[k].corpo && t - Number(o[k].em) < PEND_MS) r[k] = o[k]; return r; } catch (e) { return {}; } })();
+function guardarPendentes(){ try { localStorage.setItem(PEND_CHAVE, JSON.stringify(pendentes)); } catch (e) { /* (sem o armazenamento: fica só nesta tela) */ } }
+const pendenteDe = (sku) => (pendentes[sku] ? pendentes[sku].corpo : null);
+const SEM_RESPOSTA = 'a caixa de antes ficou sem resposta do servidor — bipe a mesma casa de novo ou toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)';
 
 async function carregar(){
   const minha = ++vez;
@@ -173,7 +183,7 @@ async function carregar(){
     const av = (j.avisos || []).concat(j.medidas_erro ? ['as medidas das posições não leram: ' + j.medidas_erro] : []);
     $('avisos').textContent = av.length ? '⚠️ ' + av.join(' · ') : '';
     /* a aberta que sumiu (feita, ou não precisa mais): fecha */
-    if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null; caixa = null; pendente = null; }
+    if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null; caixa = null; }
   } catch (e) {
     if (minha !== vez) return;
     dizer('⚠️ ' + e.message, 'erro');
@@ -191,7 +201,8 @@ function linhaHtml(x, comCor){
     '<div class="dados"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
     '<div class="ids">' + esc(x.sku) + ' · casa <span class="nw">' + esc(x.casa) + '</span> · tem ' + esc(x.tem == null ? '?' : x.tem) +
     (comCor && x.fica != null ? ' → fica ' + esc(x.fica) : '') + '</div>' +
-    (!comCor ? '<div class="motivo">' + esc((x.avisos || [])[(x.avisos || []).length - 1] || x.motivo) + '</div>' : '') + '</div>' +
+    (!comCor ? '<div class="motivo">' + esc((x.avisos || [])[(x.avisos || []).length - 1] || x.motivo) + '</div>'
+      : (x.avisos && x.avisos.length ? '<div class="motivo">⚠️ ' + esc(x.avisos.join(' · ')) + '</div>' : '') + (pendenteDe(x.sku) ? '<div class="motivo">⏳ uma caixa ficou sem resposta</div>' : '')) + '</div>' +
     (desce ? '<span class="desce">' + desce + '</span>' : '') + '</div>';
 }
 /* o fazer da aberta: as caixas que descem, bipar a caixa, bipar a casa. Ao lado (o notebook), com o produto em cima; embaixo dele (o
@@ -203,7 +214,10 @@ function fazHtml(x, lado){
     : '<b>Desça ' + esc(caixasTxt(x.descer.length)) + ' pra casa <span class="nw">' + esc(x.casa) + '</span></b>' + (falta ? '<div class="ids">' + falta + '</div>' : '')) + '</div>' +
     '<button type="button" class="peq" data-acao="fechar" aria-label="Fechar">✕</button></div>' +
     '<ul class="caixas">' + x.descer.map((d) => '<li><span>📦</span><span>' + (d.lpn ? '<b class="nw">' + esc(d.lpn) + '</b> · ' : 'caixa · ') + esc(pecasTxt(d.pecas)) +
-      ' · de <span class="nw">' + esc(d.posicao) + '</span></span></li>').join('') + '</ul>';
+      ' · de <span class="nw">' + esc(d.posicao) + '</span></span></li>').join('') + '</ul>' +
+    /* (o Codex, #1395) o que a conta pede pra conferir (a bandeja dividida com outro produto, a casa pequena demais): ANTES de bipar */
+    (x.avisos && x.avisos.length ? '<div class="msg alerta">⚠️ ' + esc(x.avisos.join(' · ')) + '</div>' : '');
+  const pend = pendenteDe(x.sku);
   if (!caixa) {
     h += '<label for="fCaixa">1. Bipe a caixa (a etiqueta CXM) — a caixa sem etiqueta: bipe a posição dela</label>' +
       '<form id="formCaixa" autocomplete="off"><input id="fCaixa" placeholder="Bipe a caixa ou a posição" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">OK</button></form>';
@@ -212,8 +226,8 @@ function fazHtml(x, lado){
       '<label for="fCasa">2. Leve até a casa e bipe a etiqueta dela (<span class="nw">' + esc(x.casa) + '</span>)</label>' +
       '<form id="formCasa" autocomplete="off"><input id="fCasa" placeholder="Bipe a casa" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">Abrir na casa</button></form>';
   }
-  h += '<div class="rodape">' + (pendente ? '<button type="button" class="principal" data-acao="reenviar">↻ Enviar de novo</button>' : '') +
-    (caixa ? '<button type="button" class="peq" data-acao="outra">Outra caixa</button>' : '') + '</div></div>';
+  h += '<div class="rodape">' + (pend ? '<button type="button" class="principal" data-acao="reenviar">↻ Enviar de novo</button>' : '') +
+    (caixa && !pend ? '<button type="button" class="peq" data-acao="outra">Outra caixa</button>' : '') + '</div></div>';
   return h;
 }
 function desenhar(){
@@ -246,7 +260,9 @@ function desenhar(){
 
 function abrirSku(sku){
   if (ocupado) return;
-  aberta = aberta === sku ? null : sku; caixa = null; pendente = null;
+  aberta = aberta === sku ? null : sku;
+  const p = aberta ? pendenteDe(aberta) : null;
+  caixa = p ? { de: p.de, caixa: p.caixa || null } : null;   /* (a que ficou sem resposta: já no 2º passo, com a mesma caixa) */
   dizer('');
   desenhar();
 }
@@ -254,6 +270,7 @@ function abrirSku(sku){
 function caixaBipada(txt){
   const x = aberta ? daSku(aberta) : null, c = limpo(txt);
   if (!x || !c) return;
+  if (pendenteDe(x.sku)) { dizer('⚠️ ' + SEM_RESPOSTA, 'erro'); som(false); desenhar(); return; }
   if (RE_CXM.test(c)) {
     const d = x.descer.find((y) => y.lpn === c);
     if (!d) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra ' + x.casa + (x.descer.some((y) => y.lpn) ? ' — desça ' + x.descer.filter((y) => y.lpn).map((y) => y.lpn).join(', ') : ''), 'erro'); som(false); desenhar(); return; }
@@ -262,21 +279,28 @@ function caixaBipada(txt){
     if (!x.descer.some((y) => !y.lpn)) { dizer('⚠️ as caixas que descem pra ' + x.casa + ' têm etiqueta — bipe a etiqueta CXM da caixa', 'erro'); som(false); desenhar(); return; }
     caixa = { de: c, caixa: null };   /* (a posição como foi bipada: o servidor conhece a etiqueta curta e a longa) */
   }
-  dizer(''); som(true); pendente = null;
+  dizer(''); som(true);
   desenhar();
 }
 /* 2. a casa bipada: abre (o mesmo envio enquanto se tenta a mesma caixa nesta casa) */
 async function casaBipada(txt){
   const x = aberta ? daSku(aberta) : null, para = limpo(txt);
   if (!x || !caixa || !para || ocupado) return;
+  const pend = pendenteDe(x.sku);
+  if (pend) {   /* (o Codex, #1395) a mesma casa de novo é o MESMO pedido; outra casa espera a resposta dele */
+    if (para === pend.para) { await enviar(pend); return; }
+    dizer('⚠️ ' + SEM_RESPOSTA.replace('a mesma casa', 'a mesma casa (' + pend.para + ')'), 'erro'); som(false); desenhar(); return;
+  }
   const corpo = Object.assign({ sku: x.sku, de: caixa.de, para, envio: 'rep-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) }, caixa.caixa ? { caixa: caixa.caixa } : {});
   await enviar(corpo);
 }
 async function enviar(corpo){
-  ocupado = true; pendente = null;
+  ocupado = true;
+  pendentes[corpo.sku] = { corpo, em: (pendentes[corpo.sku] && pendentes[corpo.sku].em) || Date.now() }; guardarPendentes();   /* (sem resposta até a resposta chegar) */
   dizer('abrindo a caixa na casa…');
   try {
     const r = await api('/localizacao-repor', corpo);
+    delete pendentes[corpo.sku]; guardarPendentes();
     som(true);
     dizer('✓ ' + (r.caixa || 'a caixa') + ' aberta na casa ' + r.para.endereco + ' — lá agora: ' + pecasTxt(r.para.qtd) + (r.repetido ? ' (já tinha sido aberta)' : ''), 'ok');
     caixa = null;
@@ -285,8 +309,11 @@ async function enviar(corpo){
     return;
   } catch (e) {
     som(false);
-    if (e.semRede) { pendente = corpo; dizer('⚠️ Não saiu: ' + SEM_REDE + ' — toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)', 'erro'); }
+    /* a resposta DO SERVIDOR (o JSON dele, ok:false) é a palavra final: nada foi aberto. Sem ela (sem rede, o servidor fora — um 502 sem
+       corpo), não se sabe: o pedido fica sem resposta */
+    if (!e.resposta) dizer('⚠️ Não saiu: ' + (e.semRede ? SEM_REDE : e.message) + ' — toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)', 'erro');
     else {
+      delete pendentes[corpo.sku]; guardarPendentes();
       dizer('⚠️ ' + e.message, 'erro');
       /* a conta mudou (outra caixa aberta, a separação, uma lista): a lista se refaz; a casa errada: bipa de novo a casa */
       if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }
@@ -317,9 +344,9 @@ document.addEventListener('click', (ev) => {
     if (a === 'sair') { sair(); return; }
     if (a === 'atualizar') { dizer(''); carregar(); return; }
     if (ocupado) return;
-    if (a === 'fechar') { aberta = null; caixa = null; pendente = null; dizer(''); desenhar(); }
-    else if (a === 'outra') { caixa = null; pendente = null; dizer(''); desenhar(); }
-    else if (a === 'reenviar' && pendente) enviar(pendente);
+    if (a === 'fechar') { aberta = null; caixa = null; dizer(''); desenhar(); }   /* (o sem resposta fica guardado: abrir de novo volta nele) */
+    else if (a === 'outra') { if (aberta && pendenteDe(aberta)) { dizer('⚠️ ' + SEM_RESPOSTA, 'erro'); return; } caixa = null; dizer(''); desenhar(); }
+    else if (a === 'reenviar' && aberta && pendenteDe(aberta)) enviar(pendenteDe(aberta));
     return;
   }
   const rep = ev.target && ev.target.closest ? ev.target.closest('.rep[data-sku]') : null;

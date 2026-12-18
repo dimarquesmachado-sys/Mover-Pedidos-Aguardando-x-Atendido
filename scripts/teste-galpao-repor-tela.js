@@ -48,12 +48,15 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       const f = rotas[p.rota];
       const resp = f ? await f(p) : { _st: 404, ok: false, erro: 'sem rota ' + p.rota };
       if (resp === 'sem-rede') throw new Error('Failed to fetch');
+      if (resp === 'sem-json') return { ok: false, status: 502, json: async () => { throw new Error('não é JSON'); } };   /* (o 502 do Render, sem o corpo do servidor) */
       const st = resp && resp._st ? resp._st : 200;
       return { ok: st >= 200 && st < 300, status: st, json: async () => resp };
     };
     const caixa = {
       document: { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; } },
-      fetch, location: { search: (op && op.busca) || '', reload() {} }, localStorage: { removeItem() {} }, console, setTimeout: (f) => { f(); return 1; }, URLSearchParams,
+      fetch, location: { search: (op && op.busca) || '', reload() {} }, console, setTimeout: (f) => { f(); return 1; }, URLSearchParams,
+      /* o armazenamento do aparelho (o mesmo entre duas telas abertas, quando o teste passa o mesmo) */
+      localStorage: (() => { const g = (op && op.guardado) || new Map(); return { getItem: (k) => (g.has(k) ? g.get(k) : null), setItem: (k, v) => g.set(k, String(v)), removeItem: (k) => g.delete(k), _g: g }; })(),
       matchMedia: () => ({ matches: !!(op && op.largo), addEventListener() {} }), Audio: undefined,
       Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set, Map, Promise, globalThis: null,
     };
@@ -64,7 +67,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const clicarAcao = (acao) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: { acao }, disabled: false } : null) } });
     const tocar = (sku) => ouv.click({ target: { closest: (s) => (s === '.rep[data-sku]' ? { dataset: { sku } } : null) } });
     const enviar = (form, v) => { el(form === 'formCaixa' ? 'fCaixa' : 'fCasa').value = v; ouv.submit({ target: { id: form }, preventDefault() {} }); };
-    return { el, pedidos, sons, clicarAcao, tocar, enviar, lista: () => el('lista').innerHTML, lado: () => el('lado'), msg: () => el('msg').textContent };
+    return { el, pedidos, sons, clicarAcao, tocar, enviar, lista: () => el('lista').innerHTML, lado: () => el('lado'), msg: () => el('msg').textContent, armazem: () => caixa.localStorage._g };
   }
   const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) => setImmediate(ok)); };
   const REPS = () => ({ ok: true, avisos: ['o giro da GOOD Import não leu (x): as casas dela ficam de fora'], cobertas: 1, reposicoes: [
@@ -72,7 +75,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       descer: [{ posicao: 'B-05-04-01', lpn: 'CXM-000301', pecas: 12 }, { posicao: 'B-05-03-01', lpn: null, pecas: 10 }] },
     { sku: 'DISCO', nome: 'Disco', img: null, prioridade: 'amarela', casa: 'A-02-01-01', tem: 3, nivel: null, fica: 13, falta_onda: 0, motivo: 'repor', avisos: [],
       descer: [{ posicao: 'C-01-02-02', lpn: null, pecas: 10 }] },
-    { sku: 'TAMPA', nome: 'Tampa', img: null, prioridade: 'amarela', casa: 'A-03-01-01', tem: 1, nivel: 20, fica: 21, falta_onda: 0, motivo: 'repor', avisos: [],
+    { sku: 'TAMPA', nome: 'Tampa', img: null, prioridade: 'amarela', casa: 'A-03-01-01', tem: 1, nivel: 20, fica: 21, falta_onda: 0, motivo: 'repor',
+      avisos: ['a casa A-03-01-01 divide a bandeja com BROCA: o lugar que sobra não se sabe — desce só até o nível, confira se cabe'],
       descer: [{ posicao: 'B-06-02-01', lpn: 'CXM-000400', pecas: 20 }] },
     { sku: 'FITA', nome: 'Fita', img: null, prioridade: null, casa: 'A-04-01-01', tem: 0, nivel: null, fica: 0, falta_onda: 5, motivo: 'sem_reserva', avisos: ['nenhuma caixa do produto na reserva'], descer: [] }] });
 
@@ -85,6 +89,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(L.indexOf('Rua B · 2 reposições') < L.indexOf('data-sku="LUM"') && L.indexOf('data-sku="LUM"') < L.indexOf('data-sku="TAMPA"') && L.indexOf('data-sku="TAMPA"') < L.indexOf('Rua C · 1 reposição') &&
       L.indexOf('Rua C · 1 reposição') < L.indexOf('data-sku="DISCO"'), L);
     assert.ok(L.includes('<span class="cor">🔴</span>') && L.includes('casa <span class="nw">A-02-01-02</span> · tem 2 → fica 24') && L.includes('⬇️ 2 caixas · 22 peças') && L.includes('lum.jpg'), 'a linha');
+    assert.ok(L.includes('<div class="motivo">⚠️ a casa A-03-01-01 divide a bandeja com BROCA: o lugar que sobra não se sabe — desce só até o nível, confira se cabe</div>'), 'o aviso da que desce, na linha (o Codex, #1395)');
     assert.ok(L.includes('1 casa precisa, mas não tem caixa pra descer') && L.includes('<div class="motivo">nenhuma caixa do produto na reserva</div>') && !L.includes('data-sku="FITA"'), 'as sem cor, dobradas e sem o toque');
     assert.strictEqual(t.el('avisos').textContent, '⚠️ o giro da GOOD Import não leu (x): as casas dela ficam de fora');
     assert.ok(!L.includes('id="faz"') && t.lado().hidden, 'nada aberto'); }
@@ -130,13 +135,35 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const p2 = ultimo(t, '/localizacao-repor').corpo;
     assert.ok(/Não saiu: .* toque ↻ Enviar de novo \(vai o mesmo: não abre duas vezes\)/.test(t.msg()) && t.lista().includes('data-acao="reenviar"'), t.msg());
     assert.notStrictEqual(p2.envio, p1.envio, 'outra tentativa (outra casa bipada), outro envio');
+    /* (o Codex, #1395) bipar a MESMA casa de novo é o MESMO pedido (o mesmo envio) — o servidor pode ter aberto */
+    t.enviar('formCasa', 'a-02-01-02'); await folga();
+    assert.deepStrictEqual(ultimo(t, '/localizacao-repor').corpo, p2, 'a mesma casa: o mesmo corpo');
+    /* outra casa, outra caixa: esperam a resposta dele (nada mandado) */
+    const nPost = quantos(t, '/localizacao-repor');
+    t.enviar('formCasa', 'A-09-09-09'); await folga();
+    assert.deepStrictEqual([quantos(t, '/localizacao-repor'), t.msg()], [nPost, '⚠️ a caixa de antes ficou sem resposta do servidor — bipe a mesma casa (A-02-01-02) de novo ou toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)']);
+    t.clicarAcao('outra'); await folga();
+    assert.ok(t.lista().includes('id="formCasa"') && /ficou sem resposta/.test(t.msg()) && !t.lista().includes('data-acao="outra"'), 'a Outra caixa espera');
+    /* o 502 do Render (sem o corpo do servidor): também sem resposta — fica o mesmo pedido */
+    resp = () => 'sem-json';
+    t.clicarAcao('reenviar'); await folga();
+    assert.ok(/^⚠️ Não saiu: HTTP 502 — toque ↻ Enviar de novo/.test(t.msg()) && t.lista().includes('data-acao="reenviar"'), t.msg());
+    /* a tela FECHADA e aberta de novo (recarregada — o mesmo aparelho): volta no sem resposta, no 2º passo, com a mesma caixa */
+    const t2 = montar(rotas({ '/localizacao-repor': (p) => resp(p) }), { guardado: t.armazem() });
+    await folga();
+    assert.ok(t2.lista().includes('<div class="motivo">⏳ uma caixa ficou sem resposta</div>'), 'a linha diz');
+    t2.tocar('LUM'); await folga();
+    assert.ok(t2.lista().includes('✓ CXM-000301 (de B-05-04-01)') && t2.lista().includes('data-acao="reenviar"') && t2.lista().includes('id="formCasa"'), t2.lista());
+    t2.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.deepStrictEqual(ultimo(t2, '/localizacao-repor').corpo, p2, 'a outra tela manda o mesmo');
     const nGet = quantos(t, '/localizacao-reposicao');
     resp = () => ({ ok: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301' });
     t.clicarAcao('reenviar'); await folga();
     assert.deepStrictEqual(ultimo(t, '/localizacao-repor').corpo, p2, 'o mesmo corpo');
     /* deu certo: a mensagem, o bipe, e a lista de novo */
     assert.deepStrictEqual([t.msg(), t.el('msg').className, quantos(t, '/localizacao-reposicao'), t.sons.slice(-1)[0]], ['✓ CXM-000301 aberta na casa A-02-01-02 — lá agora: 14 peças', 'msg ok', nGet + 1, true]);
-    assert.ok(t.lista().includes('id="formCaixa"'), 'a mesma ainda aberta (a lista de mentira ainda pede): de novo no 1º passo'); }
+    assert.ok(t.lista().includes('id="formCaixa"'), 'a mesma ainda aberta (a lista de mentira ainda pede): de novo no 1º passo');
+    assert.ok(!t.lista().includes('⏳ uma caixa ficou sem resposta') && !t.lista().includes('data-acao="reenviar"') && t.armazem().get('repor-pendentes:' + marca.PREFIXO) === '{}', 'a resposta chegou: o sem resposta sai'); }
   /* a caixa SEM ETIQUETA, pela posição; a conta que mudou (409 `mudou`): a lista de novo, de volta ao 1º passo */
   { let resp = null;
     const t = montar(rotas({ '/localizacao-repor': (p) => resp(p) }));
@@ -157,6 +184,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(!t.lista().includes('id="faz"'), 'o 2º toque fecha');
     /* a posição bipada quando TODAS as caixas que descem têm etiqueta: recusada (bipe a etiqueta) */
     t.tocar('TAMPA'); await folga();
+    { const L = t.lista(), i = L.indexOf('id="faz"');
+      assert.ok(L.indexOf('<div class="msg alerta">⚠️ a casa A-03-01-01 divide a bandeja com BROCA', i) > i && L.indexOf('<div class="msg alerta">⚠️', i) < L.indexOf('id="formCaixa"'), 'o aviso no detalhe, antes de bipar (o Codex, #1395)'); }
     t.enviar('formCaixa', 'B-06-02-01'); await folga();
     assert.deepStrictEqual([t.msg(), t.lista().includes('id="formCaixa"')], ['⚠️ as caixas que descem pra A-03-01-01 têm etiqueta — bipe a etiqueta CXM da caixa', true]);
     /* "Outra caixa": volta ao 1º passo */
