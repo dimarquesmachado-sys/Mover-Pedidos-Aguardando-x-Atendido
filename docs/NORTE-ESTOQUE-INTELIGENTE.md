@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ⬜ (8b1d2) a tarefa na 📋 fila e a tela do fazer |
+| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ⬜ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
@@ -615,8 +615,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   envio repetido responde o que foi feito antes de conferir de novo; o produto da vizinha vai pra ela. A conta espera a vizinha, então
   logo antes de abrir a conta DESTA casa é refeita com o estoque de agora, sem esperar nada até gravar (o Codex, #1393: duas reposições ao
   mesmo tempo abriam duas caixas onde a conta pedia uma, passando da capacidade).
-- **Falta.** (8b1d2) a tarefa na 📋 fila (🔴/🟡, D20 — as do sistema eram só 🟡/🟢: a 🔴 entra só pra reposição) e a tela do fazer (bipar a
-  caixa e a casa), em lote por rua.
+- **Feito (8b1d2a, 18/12) — a tela ⬇️ Reposição** (`/localizacao-repor`, no menu do WMS): as reposições de agora juntas pela RUA da
+  reserva (uma volta só de empilhadeira), 🔴 primeiro; as que precisam mas não têm caixa pra descer, dobradas, com o porquê. Tocar no
+  produto abre o fazer — embaixo dele no celular, ao lado no notebook: as caixas que descem, bipar a caixa (a etiqueta CXM, ou a posição
+  da caixa sem etiqueta) e bipar a casa. Deu certo: a lista se refaz (a casa coberta some). A conta que mudou: a lista de novo. Sem rede:
+  ↻ Enviar de novo com o mesmo envio (não abre duas vezes). `?sku=` abre direto o produto (o link da tarefa).
+- **Falta.** (8b1d2b) a tarefa na 📋 fila (🔴/🟡, D20 — as do sistema eram só 🟡/🟢: a 🔴 entra só pra reposição), com o link pra tela.
 
 ### 8b2 — Juntar e liberar espaço
 

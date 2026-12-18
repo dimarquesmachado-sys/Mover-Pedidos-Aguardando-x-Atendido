@@ -176,7 +176,7 @@ export default [
     languageOptions: { globals: { MedidaCaixa: "readonly" } }
   },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
-    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", "lib/checkout/painel/caixa-codigo.html", CAMERA_GALPAO],   /* (10/12, v144: e a 🔖 Caixas com código) */
+    files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", "lib/checkout/painel/caixa-codigo.html", CAMERA_GALPAO, "lib/checkout/painel/repor.html"],   /* (10/12, v144: e a 🔖 Caixas com código; 18/12: e a ⬇️ Reposição) */
     languageOptions: { globals: { somBipe: "readonly" } }
   },
   { // qz-conexao-painel usa o status da tela e, quando presente, a biblioteca sha256 do checkout

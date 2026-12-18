@@ -64,6 +64,10 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 10/12 (WMS v144): a 🔖 Caixas com código — a página e o que uma caixa tem (o produto, as peças, a medida e em que posição
      está); é o estoquista quem bipa e guarda. Nada de preço, pedido, cliente nem da referência da aprovação */
   '/localizacao-caixa-codigo', '/localizacao-caixa',
+  /* 18/12 (passo 8b1d2 do norte do estoque): a ⬇️ Reposição — a página (as reposições de agora e o fazer vêm das rotas dela: a casa, o
+     produto, as caixas que descem e de onde); é o estoquista quem desce e abre a caixa. Nada de preço, pedido, cliente nem da referência
+     da aprovação */
+  '/localizacao-repor',
   /* 10/12 (WMS v145): a 📏 caixa master sem medida, pro dia sem tarefa (posição, produto, nome, EAN, foto, quantidade, as peças por
      caixa e a medida conhecidas); é o estoquista quem mede. Nada de preço, pedido, cliente nem da referência da aprovação */
   '/localizacao-caixa-semmedida',
@@ -190,7 +194,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
         /* 01/12 — o WMS DESLIGADO (a AMB: "o estoque da ambtotal hoje não fica na good ou girassol. Precisa inutilizar pra lá
            o wms por hora"), no SERVIDOR DE VERDADE: as três telas dizem "desligado" (404, sem atalho nem tela do galpão), as
            rotas delas respondem 404 em JSON — inclusive as que gravam —, e o painel dela não tem os botões */
-        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas', '/localizacao-caixa-codigo']) {   /* (05/12: e a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código) */
+        for (const t of ['/localizacao', '/enderecos', '/galpao-aprovar', '/localizacao-caixas', '/localizacao-caixa-codigo', '/localizacao-repor']) {   /* (05/12: e a 🗃️ Caixa master pendente; 10/12: a 🔖 Caixas com código; 18/12: a ⬇️ Reposição) */
           const x = await pedir(porta, 'GET', pref + t, lg.cookie);
           assert.ok(x.st === 404 && /A Gestão de Estoque \(WMS\) está desligada pra AMBTotal/.test(x.corpo) && x.corpo.includes('href="' + pref + '/painel"') && !x.corpo.includes('<nav class="atalhos"') && !/pl-desenho|localizacao-ver|enderecos-gerar/.test(x.corpo), emp + ': ' + t + ' tinha que dizer que o galpão está desligado: HTTP ' + x.st + ' ' + x.corpo.slice(0, 120));
         }
