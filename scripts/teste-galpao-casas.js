@@ -48,6 +48,12 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
     assert.deepStrictEqual(rn.casas.map((c) => [c.empresa, c.sku, c.nome, c.img]), [['good', 'X', 'Disco GOOD', null], ['girassol', 'X', 'Disco Girassol', 'https://f/x.jpg'], ['girassol', 'Y', null, null]]);
     const rs = C.juntar([{ id: 'girassol', nome: 'Girassol', corpo: { produtos: { Z: pr({ classe: 'B', visitas_dia: 1.5 }) }, ocupacao: {}, nomes: { Z: { nome: 'Lixa', img: 'u' } } } }], { posicoes: pos });
     assert.deepStrictEqual(rs.sem_casa, [{ empresa: 'girassol', sku: 'Z', nome: 'Lixa', img: 'u', classe: 'B', visitas_dia: 1.5, motivo: 'nenhuma posição 🟢/🟡 livre onde ele caiba' }]); }
+  /* (18/12, 6d4b) a classe que veio da 📅 temporada vai com o produto (com casa e sem casa) — só a do A/B, com a de hoje que é classe */
+  { const rt = C.juntar([{ id: 'girassol', nome: 'Girassol', corpo: { inventario_terminado: false, ocupacao: { 'A-04-01-01': ['X'] }, produtos: {
+      X: pr({ temporada: { classe: 'A', classe_hoje: 'C', visitas_dia: 2, pecas_dia: 4 } }), Z: pr({ classe: 'B', temporada: { classe: 'B', classe_hoje: 'zz' } }),
+      W: pr({ temporada: { classe: 'C', classe_hoje: null } }), V: pr({ temporada: 'A' }) } } }], { posicoes: pos });
+    assert.deepStrictEqual(rt.casas.map((c) => [c.sku, c.temporada]), [['X', { classe: 'A', classe_hoje: 'C' }]]);
+    assert.deepStrictEqual(rt.sem_casa.map((c) => [c.sku, c.temporada]).sort(), [['V', undefined], ['W', undefined], ['Z', { classe: 'B', classe_hoje: null }]], 'a de hoje que não é classe: sem classe; a da temporada que não é A/B: nada'); }
   /* as duas terminaram: a posição sem nada contado vale; a capacidade pela caixa master; o par perto (o SKU, sem a empresa) */
   const terminou = (p) => Object.assign({}, p, { corpo: Object.assign({}, p.corpo, { inventario_terminado: true }) });
   const cap = (emp, sku, codigo, caixa) => { assert.ok(caixa && caixa.por_caixa === 10, 'a caixa dele'); return emp === 'girassol' && sku === 'X' ? (codigo === 'A-04-01-01' ? 6 : 4) : null; };
@@ -122,6 +128,13 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
   x = await pedir();
   assert.deepStrictEqual([x.o.casas, x.o.empresas[0].giro, x.o.empresas[0].giro_erro], [[], null, 'o arquivo do giro está ilegível']);
   giro({ DISCO: pr({ classe: 'A' }), PARADO: pr({ classe: 'C' }) });
+  /* (18/12, 6d4b) a 📅 temporada que não leu de madrugada vai no giro da empresa (a tela diz); a que leu (ou sem o ano passado), nada */
+  { const g = JSON.parse(fs.readFileSync(path.join(cache, GI.ARQUIVO), 'utf8'));
+    fs.writeFileSync(path.join(cache, GI.ARQUIVO), JSON.stringify(Object.assign({}, g, { temporada: { de: '2025-12-16', ate: '2026-01-14', erro: 'sem rede' } })));
+    assert.deepStrictEqual((await h.atender('chefe', '/localizacao-casas', 'GET', {})).corpo.giro, { em: '2026-12-16T06:00:00.000Z', de: '2026-11-17', ate: '2026-12-16', dias_de_dado: 30, com_classe: true, temporada_erro: 'sem rede' });
+    fs.writeFileSync(path.join(cache, GI.ARQUIVO), JSON.stringify(Object.assign({}, g, { temporada: { sem_ano_passado: true, motivo: 'x' } })));
+    assert.strictEqual('temporada_erro' in (await h.atender('chefe', '/localizacao-casas', 'GET', {})).corpo.giro, false);
+    giro({ DISCO: pr({ classe: 'A' }), PARADO: pr({ classe: 'C' }) }); }
   /* AS DUAS EMPRESAS: a posição com o produto da vizinha não é sugerida pra este; o inventário dela andando segura as duas */
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (quem, rota, method) => { chamouVizinha++; assert.deepStrictEqual([rota, method], ['/localizacao-casas', 'GET']);
     return { st: 200, corpo: { ok: true, inventario_terminado: true, produtos: { BROCA: pr({ visitas_dia: 9 }) }, ocupacao: { 'A-02-01-01': ['BROCA'] }, caixas: {}, giro: { em: 'x', dias_de_dado: 30, com_classe: true } } }; } } };
@@ -205,6 +218,19 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
     assert.ok(lm.endsWith('<div class="msg">e mais 2…</div>'));
     const sm = K.semCasaHtml({ sem_casa: muitas });
     assert.ok((sm.match(/<div class="cs-lin">/g) || []).length === K.MAX_LINHAS && sm.endsWith('<div class="msg">e mais 2…</div>'));
+    /* (18/12, 6d4b) 📅 a classe da temporada: junto da classe, com a de hoje; a nota conta; a que não leu, dita; a empresa sem dias bastantes ainda tem os dela */
+    { const tA = casa({ temporada: { classe: 'A', classe_hoje: 'C' } }), tB = casa({ empresa: 'good', sku: 'SAZ', nome: 'Pisca', classe: 'B', temporada: { classe: 'B', classe_hoje: null } });
+      const lt = K.listaHtml({ empresas: emp2, area_cm3: 10, casas: [tA, tB], sem_casa: [] }, '');
+      assert.ok(lt.includes('<small>DISCO · Magazine Girassol · A 📅 temporada (hoje C) · 2,5 visitas/dia</small>') && lt.includes('<small>SAZ · GOOD Import · B 📅 temporada (hoje sem classe) · 2,5 visitas/dia</small>'), lt);
+      assert.ok(K.semCasaHtml({ empresas: [emp2[0]], sem_casa: [Object.assign({ motivo: 'x' }, tA)] }).includes('<small>DISCO · A 📅 temporada (hoje C) · 2,5 visitas/dia</small>'));
+      const nt = K.notasHtml({ inventario_terminado: true, area_cm3: 10, empresas: [Object.assign({}, emp2[0], { giro: Object.assign({}, emp2[0].giro, { temporada_erro: 'sem <rede>' }) }), emp2[1]], casas: [tA, casa()], sem_casa: [tB], uso_rua: {} });
+      assert.ok(nt.includes('<div class="rl-nota">📅 2 produtos vendem muito nesta época (o mesmo período do ano passado): eles valem a classe de lá, pra casa vir antes de a venda subir.</div>'), nt);
+      assert.ok(nt.includes('<div class="rl-nota erro">⚠️ A 📅 temporada da Magazine Girassol não leu de madrugada (sem &lt;rede&gt;): só vale a classe dos últimos 30 dias.</div>') && !/temporada da GOOD/.test(nt), nt);
+      assert.ok(K.notasHtml({ inventario_terminado: true, empresas: [emp2[0]], casas: [tA], sem_casa: [] }).includes('📅 1 produto vende muito nesta época (o mesmo período do ano passado): ele vale a classe de lá'));
+      const nc = K.notasHtml({ inventario_terminado: true, empresas: [{ id: 'good', nome: 'GOOD Import', giro: { em: 'x', dias_de_dado: 5, com_classe: false } }, { id: 'girassol', nome: 'Magazine Girassol', giro: { em: 'x', dias_de_dado: 5, com_classe: false } }], casas: [tA], sem_casa: [tB] });
+      assert.ok(nc.includes('⏳ A GOOD Import ainda não tem dias de venda bastantes pra classe A, B e C: os produtos dela ficam de fora (menos 1 da 📅 temporada).</div>') &&
+        nc.includes('⏳ A Magazine Girassol ainda não tem dias de venda bastantes pra classe A, B e C: os produtos dela ficam de fora (menos 1 da 📅 temporada).</div>'), nc);
+      assert.ok(!K.notasHtml(rr).includes('📅') && !K.listaHtml(rr, '').includes('📅'), 'sem temporada: nada dela'); }
     /* o texto do produto passa pelo esc (o nome é do cadastro) */
     assert.ok(K.listaHtml({ empresas: [], casas: [casa({ nome: '<b>x</b>' })], sem_casa: [] }, '').includes('<b class="cs-nome">&lt;b&gt;x&lt;/b&gt;</b>'));
     /* a tela montada: a peça inteira, a aba, a rota, o abrir e o 🔄 */
