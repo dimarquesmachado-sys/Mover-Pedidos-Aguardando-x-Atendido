@@ -144,6 +144,15 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([quantos(t, '/localizacao-repor'), t.msg()], [nPost, '⚠️ a caixa de antes ficou sem resposta do servidor — bipe a mesma casa (A-02-01-02) de novo ou toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)']);
     t.clicarAcao('outra'); await folga();
     assert.ok(t.lista().includes('id="formCasa"') && /ficou sem resposta/.test(t.msg()) && !t.lista().includes('data-acao="outra"'), 'a Outra caixa espera');
+    /* (o Codex, #1395) o erro DO SERVIDOR (500 com o JSON dele — o arquivo que não leu na conferência da repetição): não se sabe se o de
+       antes abriu — fica o mesmo pedido */
+    resp = () => ({ _st: 500, ok: false, erro: 'não consegui ler a contagem do galpão — nada foi gravado' });
+    t.clicarAcao('reenviar'); await folga();
+    assert.ok(/^⚠️ Não saiu: não consegui ler a contagem do galpão — nada foi gravado — toque ↻ Enviar de novo/.test(t.msg()) && t.lista().includes('data-acao="reenviar"'), t.msg());
+    /* a casa com outra pessoa (409 `ocupada` — conferida antes da repetição): também não se sabe */
+    resp = () => ({ _st: 409, ok: false, ocupada: [{ codigo: 'A-02-01-02', quem: 'adriano', empresa: 'girassol' }], erro: 'A-02-01-02 está com adriano — pra lançar, tire ele da posição (nada foi gravado)' });
+    t.clicarAcao('reenviar'); await folga();
+    assert.ok(/^⚠️ Não saiu: A-02-01-02 está com adriano/.test(t.msg()) && t.lista().includes('data-acao="reenviar"'), t.msg());
     /* o 502 do Render (sem o corpo do servidor): também sem resposta — fica o mesmo pedido */
     resp = () => 'sem-json';
     t.clicarAcao('reenviar'); await folga();

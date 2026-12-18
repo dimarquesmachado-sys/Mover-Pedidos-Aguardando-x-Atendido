@@ -109,7 +109,7 @@
   {
    "nome": "t19 o 502 sem o corpo do servidor vira resposta final",
    "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (!e.resposta) dizer('⚠️ Não saiu: '",
+   "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer('⚠️ Não saiu: '",
    "para": "    if (e.semRede) dizer('⚠️ Não saiu: '"
   },
   {
@@ -183,6 +183,18 @@
    "arquivo": "lib/checkout/painel/repor.html",
    "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
    "para": "  if (carregou || orfaos.length) $('lista').innerHTML = h;"
+  },
+  {
+   "nome": "t32 (o Codex, #1395) o erro do servidor (5xx) encerra o sem resposta",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer(",
+   "para": "    if (!e.resposta || e.resposta.ocupada) dizer("
+  },
+  {
+   "nome": "t33 a posição ocupada encerra o sem resposta",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": " || e.resposta.ocupada) dizer(",
+   "para": ") dizer("
   }
  ],
  "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."

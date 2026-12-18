@@ -318,9 +318,11 @@ async function enviar(corpo){
     return;
   } catch (e) {
     som(false);
-    /* a resposta DO SERVIDOR (o JSON dele, ok:false) é a palavra final: nada foi aberto. Sem ela (sem rede, o servidor fora — um 502 sem
-       corpo), não se sabe: o pedido fica sem resposta */
-    if (!e.resposta) dizer('⚠️ Não saiu: ' + (e.semRede ? SEM_REDE : e.message) + ' — toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)', 'erro');
+    /* a RECUSA do servidor (o JSON dele, 4xx — a repetição já foi conferida antes dela: o de antes não tinha aberto) é a palavra final:
+       nada foi aberto. Sem ela (sem rede, o servidor fora — um 502 sem corpo) ou com o erro DELE (5xx: o arquivo que não leu, a vizinha
+       fora — o Codex, #1395: a conferência da repetição pode nem ter rodado), não se sabe: o pedido fica sem resposta. A posição com outra
+       pessoa (409 `ocupada`) também: ela é conferida ANTES da repetição */
+    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer('⚠️ Não saiu: ' + (e.semRede ? SEM_REDE : e.message) + ' — toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)', 'erro');
     else {
       delete pendentes[corpo.sku]; guardarPendentes();
       dizer('⚠️ ' + e.message, 'erro');
