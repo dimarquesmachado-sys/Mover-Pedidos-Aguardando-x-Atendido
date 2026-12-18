@@ -65,8 +65,8 @@
     {
       "nome": "c10 sem resposta conta como tudo certo",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0,",
-      "para": "tudo_certo: pendentes.length === 0,"
+      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0,",
+      "para": "tudo_certo: pendentes.length === 0 && semConfig.length === 0,"
     },
     {
       "nome": "c11 valor com espaço nas pontas passa como ok (Shopee)",
@@ -95,38 +95,62 @@
     {
       "nome": "c15 valor com espaço nas pontas não entra no \"TROCAR\"",
       "arquivo": "lib/conferir-chaves.js",
-      "de": " || i.estado === 'tem_espaco')",
-      "para": ")"
+      "de": "doEstado('recusada', 'funciona_mas_troque', 'tem_espaco');",
+      "para": "doEstado('recusada', 'funciona_mas_troque');"
     },
     {
-      "nome": "c16 a chave só é conferida contra o primeiro endereço da Shopee",
+      "nome": "c16 a chave herdada não é conferida no endereço próprio da empresa (só o endereço de todos)",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "for (const n of dasShopee) for (const u of ends.bons) tarefas.push(shopee(n, u));",
-      "para": "for (const n of dasShopee) for (const u of ends.bons.slice(0, 1)) tarefas.push(shopee(n, u));"
+      "de": "const urlVar = tem(p + 'SHOPEE_SYNC_URL') ? p + 'SHOPEE_SYNC_URL' : (tem('SHOPEE_SYNC_URL') ? 'SHOPEE_SYNC_URL' : null);",
+      "para": "const urlVar = tem('SHOPEE_SYNC_URL') ? 'SHOPEE_SYNC_URL' : null;"
     },
     {
-      "nome": "c17 o endereço de sempre fica de fora",
+      "nome": "c17 prefixo que só tem endereço fica de fora",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "    brutos.push({ nome: '(endereço de sempre)', url: PADRAO });\n",
-      "para": ""
+      "de": "SHOPEE_SYNC_(?:KEY|URL)$/.exec(n)",
+      "para": "SHOPEE_SYNC_(?:KEY)$/.exec(n)"
     },
     {
-      "nome": "c18 o mesmo endereço é perguntado duas vezes",
+      "nome": "c18 o mesmo par é perguntado duas vezes",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "else if (!vistos.has(b.url)) {",
-      "para": "else if (true) {"
+      "de": "if (!pares.some((q) => q.chave === chave && q.url === url)) pares.push({ chave, url });",
+      "para": "pares.push({ chave, url });"
     },
     {
       "nome": "c19 a variável repete no resumo",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "const pendentes = [...new Set(itens.filter(",
-      "para": "const pendentes = [...Array.from(itens.filter("
+      "de": "const doEstado = (...es) => [...new Set(itens.filter((i) => es.includes(i.estado)).map((i) => i.variavel))];",
+      "para": "const doEstado = (...es) => itens.filter((i) => es.includes(i.estado)).map((i) => i.variavel);"
     },
     {
       "nome": "c20 endereço torto da Shopee some sem aviso",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "if (!b.url) ruins.push(b.nome); else if",
-      "para": "if (!b.url) continue; else if"
+      "de": "if (!url) { if (!ruins.includes(urlVar)) ruins.push(urlVar); continue; }",
+      "para": "if (!url) continue;"
+    },
+    {
+      "nome": "c21 a chave do prefixo é perguntada no lugar da de todos (toda chave em todo endereço)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const chave = tem(p + 'SHOPEE_SYNC_KEY') ? p + 'SHOPEE_SYNC_KEY' : (tem('SHOPEE_SYNC_KEY') ? 'SHOPEE_SYNC_KEY' : null);",
+      "para": "const chave = tem('SHOPEE_SYNC_KEY') ? 'SHOPEE_SYNC_KEY' : (tem(p + 'SHOPEE_SYNC_KEY') ? p + 'SHOPEE_SYNC_KEY' : null);"
+    },
+    {
+      "nome": "c22 não configurada sai como tudo certo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0,",
+      "para": "tudo_certo: pendentes.length === 0 && semResposta === 0,"
+    },
+    {
+      "nome": "c23 não configurada some do resumo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (semConfig.length) partes.push(",
+      "para": "if (false) partes.push("
+    },
+    {
+      "nome": "c24 endereço torto cai no endereço de sempre",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const url = urlVar ? origemValida(env[urlVar]) : PADRAO;",
+      "para": "const url = (urlVar && origemValida(env[urlVar])) || PADRAO;"
     }
   ]
 }
