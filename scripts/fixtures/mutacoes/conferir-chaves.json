@@ -17,6 +17,8 @@
   { "nome": "c10 sem resposta conta como tudo certo", "arquivo": "lib/conferir-chaves.js", "de": "tudo_certo: pendentes.length === 0 && semResposta === 0,", "para": "tudo_certo: pendentes.length === 0," },
   { "nome": "c11 o espaço em volta do valor colado vira recusada", "arquivo": "lib/conferir-chaves.js", "de": "'/interno/ping?k=' + encodeURIComponent(String(env[nome]).trim())", "para": "'/interno/ping?k=' + encodeURIComponent(String(env[nome]))" },
   { "nome": "c12 o item leva o valor da chave", "arquivo": "lib/conferir-chaves.js", "de": "const item = { variavel: nome, servico: SERVICO, destino: url ? nomeDoServico(url) : '?', variavel_la: 'INTERNAL_KEY' };", "para": "const item = { variavel: nome, servico: SERVICO, destino: url ? nomeDoServico(url) : '?', variavel_la: 'INTERNAL_KEY', valor: env[nome] };" },
-  { "nome": "c13 a chave errada da Expedição passa como não sei", "arquivo": "lib/conferir-chaves.js", "de": "if (r.status === 404) return Object.assign(item, { estado: 'recusada',", "para": "if (r.status === 999) return Object.assign(item, { estado: 'recusada'," }
+  { "nome": "c13 a chave errada da Expedição passa como não sei", "arquivo": "lib/conferir-chaves.js", "de": "if (r.status === 404) return Object.assign(item, { estado: 'recusada',", "para": "if (r.status === 999) return Object.assign(item, { estado: 'recusada'," },
+  { "nome": "c14 o aviso do checkout manda a DEVOLUCOES_KEY com espaço", "arquivo": "lib/avisar-devolucoes.js", "de": "const KEY = String(process.env.DEVOLUCOES_KEY || '').trim();", "para": "const KEY = String(process.env.DEVOLUCOES_KEY || '');" },
+  { "nome": "c15 a chave herdada não é conferida no endereço do prefixo", "arquivo": "lib/conferir-chaves.js", "de": "if (m) prefixos.add(m[1] || '');", "para": "if (m && /KEY$/.test(n)) prefixos.add(m[1] || '');" }
  ]
 }

@@ -125,6 +125,30 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     /* o prefixo da empresa usa o endereço do MESMO prefixo quando existe */
     r = await criar({ env: { SHOPEE_SYNC_URL: 'http://127.0.0.1:1', AMBBKP_SHOPEE_SYNC_URL: U(shopee), AMBBKP_SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
     assert.strictEqual(de(r, 'AMBBKP_SHOPEE_SYNC_KEY').estado, 'ok');
+    /* Codex #1394: URL com prefixo + chave herdada da global (GBO_…_URL sem GBO_…_KEY) é um par que a produção usa:
+       a chave global é perguntada TAMBÉM no endereço do prefixo (aqui o endereço recusa a chave) */
+    const recusa = await servidor((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"bate_internal":false,"bate_admin":false}'); });
+    try {
+      r = await criar({ env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, GBO_SHOPEE_SYNC_URL: U(recusa) } }).conferir();
+      const gbo = r.itens.filter((i) => i.variavel === 'SHOPEE_SYNC_KEY');
+      assert.ok(gbo.length === 2 && gbo.some((i) => i.estado === 'ok') && gbo.some((i) => i.estado === 'recusada' && i.endereco_de === 'GBO_SHOPEE_SYNC_URL') && r.tudo_certo === false, 'o par herdado não foi conferido: ' + JSON.stringify(r.itens));
+    } finally { if (recusa.closeAllConnections) recusa.closeAllConnections(); recusa.close(); }
+    /* Codex #1394: o aviso do checkout manda a DEVOLUCOES_KEY aparada, igual à que o diagnóstico pergunta */
+    {
+      const guardado = { u: process.env.DEVOLUCOES_URL, k: process.env.DEVOLUCOES_KEY };
+      let corpo = null;
+      const alvo = await servidor((req, res) => { let t = ''; req.on('data', (c) => { t += c; }); req.on('end', () => { corpo = t; res.writeHead(200); res.end('{}'); }); });
+      process.env.DEVOLUCOES_URL = U(alvo); process.env.DEVOLUCOES_KEY = '  ' + DEV_ADMIN + ' ';
+      try {
+        require('../lib/avisar-devolucoes')('good', 'etiqueta', 'X1');
+        for (let i = 0; i < 50 && !corpo; i++) await new Promise((ok) => setTimeout(ok, 50));
+        assert.ok(corpo && JSON.parse(corpo).k === DEV_ADMIN, 'a produção mandou a chave com espaço: ' + corpo);
+      } finally {
+        if (guardado.u === undefined) delete process.env.DEVOLUCOES_URL; else process.env.DEVOLUCOES_URL = guardado.u;
+        if (guardado.k === undefined) delete process.env.DEVOLUCOES_KEY; else process.env.DEVOLUCOES_KEY = guardado.k;
+        if (alvo.closeAllConnections) alvo.closeAllConnections(); alvo.close();
+      }
+    }
 
     console.log('ok — /diagnostico/chaves: cada chave que este serviço guarda dos outros é perguntada ao destino e cai em ok / recusada / funciona-mas-troque / não configurada, pelo nome; deploy, demora e rede fora são "não consegui conferir"; nada é gravado no destino; a chave não segue redirecionamento nem sai na resposta');
   } finally { for (const s of [shopee, dev, exp, outro]) { if (s.closeAllConnections) s.closeAllConnections(); s.close(); } }
