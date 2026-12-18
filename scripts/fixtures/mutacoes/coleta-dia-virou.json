@@ -82,6 +82,18 @@
       "arquivo": "toolbox-extensao/ct-coleta.js",
       "de": "    if (!paginaDeHoje() || velhos[codigo]) {",
       "para": "    if (!paginaDeHoje()) {"
+    },
+    {
+      "nome": "d15 (Codex 2ª) o código lido pela busca inicial/pelo botão não é anotado",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "    if (!doVigia) diaVirouComCodigoNovo(codigo);\n    anotar(codigo);\n",
+      "para": "    if (!doVigia) diaVirouComCodigoNovo(codigo);\n"
+    },
+    {
+      "nome": "d16 (Codex 2ª) o vigia do motorista vira o dia com o código de quando foi ligado",
+      "arquivo": "toolbox-extensao/ct-coleta.js",
+      "de": "enviar(codigo, true); }",
+      "para": "vistos = {}; enviar(codigo); }"
     }
   ]
 }

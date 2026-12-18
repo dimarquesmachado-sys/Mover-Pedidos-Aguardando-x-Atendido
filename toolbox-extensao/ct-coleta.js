@@ -55,8 +55,12 @@
   var vigiando = false;   /* Codex #837: um vigia só, mesmo com a releitura do botão chamando de novo */
   function mandar(msg) { try { chrome.runtime.sendMessage(msg, function () { void chrome.runtime.lastError; }); } catch (e) { /* extensão recarregada: a próxima abertura manda */ } }
   function texto() { return (document.body && document.body.innerText) || ''; }
-  function enviar(codigo) {
-    diaVirouComCodigoNovo(codigo);
+  /* Codex #1399 (2ª): todo código LIDO fica anotado (a busca inicial e o botão também, não só o vigia de 1 min) — senão o
+     que a aba mandou às 23h59 chegava ao dia seguinte como "nunca visto". E quem pode virar o dia é só a leitura da tela
+     de agora: o vigia do motorista carrega o código de quando foi ligado (`doVigia`) e não prova nada sobre hoje. */
+  function enviar(codigo, doVigia) {
+    if (!doVigia) diaVirouComCodigoNovo(codigo);
+    anotar(codigo);
     if (!paginaDeHoje() || velhos[codigo]) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
     var det = LER.lerDetalhes(texto());
     if (det.motorista && det.placa) mandouComMotorista = true;
@@ -73,7 +77,7 @@
       if (minha !== geracao) { clearInterval(iv); return; }   /* o dia virou: este vigia era do código de ontem */
       if (mandouComMotorista || Date.now() - t0 > 30 * 60000) { clearInterval(iv); vigiando = false; return; }
       var det = LER.lerDetalhes(texto());
-      if (det.motorista && det.placa) { clearInterval(iv); vigiando = false; enviar(codigo); }
+      if (det.motorista && det.placa) { clearInterval(iv); vigiando = false; enviar(codigo, true); }
     }, 5000);
   }
   function procurar() {

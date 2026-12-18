@@ -411,6 +411,23 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     assert.ok(e.codigos() === '' && resp.ok === false && resp.motivo === 'pagina_de_outro_dia', 'nem nas olhadas seguintes, nem pelo botão: ' + JSON.stringify(resp));
     e.txt = 'Código de autorização para hoje: BBBB2222'; e.tique();
     assert.strictEqual(e.codigos(), 'BBBB2222', 'quando o ML troca pelo código de hoje, ele vai'); }
+  { /* Codex #1399 (2ª): a aba abre às 23h59min30 com o código A (vai, pela busca inicial); a primeira olhada do dia novo já
+       encontra o B na tela (é a base); o motorista aparece e o vigia de ANTES acorda com o A na mão: ele não manda o A como
+       novo, não vira o dia, e não estraga o que vem depois */
+    const e = navegador('2026-12-18T02:59:30Z', 'Código de autorização para hoje: AAAA1111');
+    assert.strictEqual(e.codigos(), 'AAAA1111');
+    e.agora = Date.parse('2026-12-18T03:00:30Z'); e.txt = 'Código de autorização para hoje: BBBB2222'; e.tique();
+    e.txt += '\nMotorista: Beltrano de Hoje\nPlaca: XYZ9K88'; e.motoristas(); e.motoristas();
+    assert.strictEqual(e.codigos(), 'AAAA1111', 'o vigia do motorista de ontem não manda o código de ontem como o de hoje: ' + e.codigos());
+    e.txt = 'Código de autorização para hoje: CCCC3333'; e.tique();
+    assert.strictEqual(e.codigos(), 'AAAA1111,CCCC3333', 'e a aba segue capaz de mandar o código novo que aparecer'); }
+  { /* o código que a aba MANDOU (pela busca inicial) fica anotado mesmo sem nenhuma olhada do vigia antes: no dia seguinte,
+       depois da base, ele parado na tela não é novo — nem pelo botão */
+    const e = navegador('2026-12-17T15:00:00Z', 'Código de autorização para hoje: AAAA1111');
+    e.agora = Date.parse('2026-12-18T12:00:00Z'); e.txt = 'Vendas'; e.tique();                    /* a base do dia 18: sem código na tela */
+    e.txt = 'Código de autorização para hoje: AAAA1111'; e.tique();                               /* a tela volta a mostrar o de ontem */
+    let resp = null; e.ouvinte({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(e.codigos() === 'AAAA1111' && resp.ok === false && resp.motivo === 'pagina_de_outro_dia', 'o código que a aba já mandou ontem não vai hoje: ' + e.codigos()); }
   { /* o botão, com o dia virado e ANTES da primeira olhada do dia: não há base — não manda (o aviso pede o F5) */
     const e = navegador('2026-12-17T15:00:00Z', 'Vendas');
     e.agora = Date.parse('2026-12-18T12:00:00Z'); e.txt = 'Código de autorização para hoje: BBBB2222';
