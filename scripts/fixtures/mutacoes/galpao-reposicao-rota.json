@@ -1,0 +1,209 @@
+{
+ "origem": "17/12/2026 — passo 8b1b do norte do estoque: a reposição de cada casa da empresa (a montagem pura e a rota: a fila, o livre das listas, a cor D20)",
+ "testes": [
+  "scripts/teste-galpao-reposicao.js",
+  "scripts/teste-galpao-reposicao-rota.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 a casa da outra empresa entra",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (!c || c.empresa !== empresa || typeof c.sku",
+   "para": "if (!c || typeof c.sku",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d2 o outro produto na casa conta",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": ".filter((it) => it && it.sku === c.sku);",
+   "para": ".filter((it) => it);",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d3 a caixa com código na casa não é caixa fechada",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "(it.master === true || it.lpn === true)",
+   "para": "(it.master === true)",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d4 a urgente não é vermelha",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "(r.urgente ? 'vermelha' : 'amarela')",
+   "para": "'amarela'",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js",
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "d5 a sem caixa pra descer ganha cor",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "const prioridade = r.motivo === 'repor' ?",
+   "para": "const prioridade = true ?",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d6 a casa que cobre aparece",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (r.motivo === 'ok') { cobertas++; continue; }",
+   "para": "if (r.motivo === 'ok') { cobertas++; }",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d7 sem a ordem da falta da onda",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "rank(a) - rank(b) || b.falta_onda - a.falta_onda ||",
+   "para": "rank(a) - rank(b) ||",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d8 o produto fora do mapa da fila vira não sei",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "demanda[c.sku] == null ? 0 :",
+   "para": "demanda[c.sku] == null ? null :",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d9 a fila que não leu vira zero",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "demanda: demanda === null ? null :",
+   "para": "demanda: demanda === null ? 0 :",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js",
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "d10 a caixa sem código pelo livre arredondado pra cima",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "Array.from({ length: Math.floor(livre / pc) }",
+   "para": "Array.from({ length: Math.ceil(livre / pc) }",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d11 a peça solta com peças por caixa vira reserva",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (c.master !== true || !pc || livre === null) return [];",
+   "para": "if (!pc || livre === null) return [];",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d12 a caixa com código perde o código",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": ".map((x) => ({ lpn: x.codigo, pecas: x.pecas }));",
+   "para": ".map((x) => ({ lpn: null, pecas: x.pecas }));",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "d13 empatando, a maior casa primeiro",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "(a.tem || 0) - (b.tem || 0) ||",
+   "para": "(b.tem || 0) - (a.tem || 0) ||",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "q1 o já separado conta na demanda",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "out[k] = Math.max(0, soma[k] - Math.min(soma[k], separadoDaFila(arqSeparacao(), k, ids, (kk) => estoque().recontagensDe(kk))));",
+   "para": "out[k] = Math.max(0, soma[k]);",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q2 o reservado pelas listas desce",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    const res = reservado(d), out = {};",
+   "para": "    const res = new Map(), out = {};",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q3 sem a vizinha, segue no escuro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta' });\n          return true;",
+   "para": "as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta' });",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q4 o livre que não leu vira reserva vazia",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!lv || !lv.ok) {\n        json(res, 500,",
+   "para": "      if (!lv) {\n        json(res, 500,",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q5 a fila que não leu fica calada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "catch (e) { avisos.push('a fila do checkout não leu (",
+   "para": "catch (e) { [].push('a fila do checkout não leu (",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q6 o livre sem quando foi contado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "out[k] = t.cand.map((c) => Object.assign({}, c, { contado_em: quando.get(c.endereco) || null }));",
+   "para": "out[k] = t.cand.map((c) => Object.assign({}, c, { contado_em: null }));",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q7 a reposição sem o livre (todas as posições)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "demanda, livres: lv.livres });",
+   "para": "demanda, livres: {} });",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q8 a demanda com o pedido conferido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (k && skus.has(k)) soma[k] = (soma[k] || 0) + Number(it.qtd || 0);",
+   "para": "      if (k && skus.has(k)) soma[k] = (soma[k] || 0) + Number(it.qtd || 0) + 50;",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "q9 o giro que não leu fica calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (e.giro_erro) avisos.push('o giro da ' + e.nome + ' não leu (' + String(e.giro_erro).slice(0, 120) + '): as casas dela ficam de fora');",
+   "para": "if (false) avisos.push('o giro da ' + e.nome + ' não leu (' + String(e.giro_erro).slice(0, 120) + '): as casas dela ficam de fora');",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  }
+ ]
+}
