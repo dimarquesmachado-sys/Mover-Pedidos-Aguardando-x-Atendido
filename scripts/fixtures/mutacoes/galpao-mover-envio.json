@@ -17,8 +17,8 @@
   {
    "nome": "v2 o envio não é guardado com o movimento",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:",
-   "para": "    if (false) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:"
+   "de": "na resposta repetida) */\n    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:",
+   "para": "na resposta repetida) */\n    if (false) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento:"
   },
   {
    "nome": "v3 o mesmo envio pra outro movimento passa",
@@ -119,20 +119,20 @@
   {
    "nome": "v19 o guardado nasce sem o aviso do Histórico",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }));",
-   "para": "if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: resumoDoLancamento(linha) }));"
+   "de": "na resposta repetida) */\n    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }));",
+   "para": "na resposta repetida) */\n    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: resumoDoLancamento(linha) }));"
   },
   {
    "nome": "v20 o Histórico registrou e o guardado continua com o aviso",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "{ delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }",
-   "para": "{ gravar(d); }"
+   "de": "{ delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }   /* (o Histórico registrou: a repetição fica sem o aviso) */",
+   "para": "{ gravar(d); }   /* (o Histórico registrou: a repetição fica sem o aviso) */"
   },
   {
    "nome": "v21 tira o aviso do guardado mesmo sem o Histórico",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (envio && !lancamento.sem_historico && d.envios[envio])",
-   "para": "if (envio && d.envios[envio])"
+   "de": "if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }   /* (o Histórico registrou: a repetição fica sem o aviso) */",
+   "para": "if (envio && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }   /* (o Histórico registrou: a repetição fica sem o aviso) */"
   }
  ]
 }

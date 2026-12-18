@@ -1320,7 +1320,7 @@ async function caixaCodigoBipada(cxm){
   if (pos !== posAtual || vez !== vezPos) return;   /* (bipou outra posição no meio) */
   const nao = (t) => { dizer('msgBipe', t + ' (nada foi separado)', 'erro'); somBipe(false); };
   if (!c || c.em_branco) return nao(cxm + ' está em branco — ela não entrou no estoque');
-  if (c.saiu) return nao(cxm + ' já saiu na separação — esta etiqueta não vale mais');
+  if (c.saiu) return nao(cxm + (c.saiu.reposicao ? ' foi aberta na casa ' + c.saiu.reposicao.casa + ' (⬇️ reposição)' : ' já saiu na separação') + ' — esta etiqueta não vale mais');   /* (17/12, 8b1c: a aberta na casa) */
   if (c.endereco !== pos) return nao(cxm + (c.endereco ? ' está em ' + c.endereco : ' não está em posição nenhuma') + ' — não em ' + pos);
   const x = daPosicao(pos).find((y) => chave(y.ln.sku) === chave(c.sku));
   if (!x) return nao(cxm + ' é de ' + c.sku + ' — a lista não manda separar ele daqui');

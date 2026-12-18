@@ -593,6 +593,12 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
   { const t = montar(base({ '/localizacao-caixa': () => ({ ok: true, caixa: { codigo: 'CXM-000004', sku: 'G1', chave: 'G1', pecas: 2, medida: M1, nome: 'Lixa 80', endereco: null, saiu: { em: 'x', lista: 'L1', aberta: { tirou: 2, sobra: 4, para: 'S-01-01-01' } } } }) }));
     t.el('fCaixa').value = 'CXM-000004'; t.enviar('formCaixa'); await folga();
     assert.ok(t.card().includes('saiu na separação</span>') && t.card().includes('🚫 Saiu na separação (aberta: 2 peças separadas, 4 peças pra S-01-01-01) — esta etiqueta não vale mais') && !t.card().includes('id="formPos"') && !t.card().includes('data-acao="corrigir"'), t.card()); }
+  /* (17/12, 8b1c) a caixa ABERTA NA CASA (⬇️ reposição — lib/galpao-estoque › abrirCaixa): a etiqueta não vale mais — o card diz onde
+     ela foi aberta, sem guardar nem corrigir (e não diz "separação") */
+  { const t = montar(base({ '/localizacao-caixa': () => ({ ok: true, caixa: { codigo: 'CXM-000006', sku: 'G1', chave: 'G1', pecas: 10, medida: M1, nome: 'Lixa 80', endereco: null, saiu: { em: 'x', reposicao: { casa: 'A-01-01-02' } } } }) }));
+    t.el('fCaixa').value = 'CXM-000006'; t.enviar('formCaixa'); await folga();
+    assert.ok(t.card().includes('<span class="onde nenhum">aberta na casa</span>') && t.card().includes('🚫 Aberta na casa A-01-01-02 (⬇️ reposição) — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.') &&
+      !t.card().includes('eparação') && !t.card().includes('id="formPos"') && !t.card().includes('data-acao="corrigir"'), t.card()); }
   /* a resposta velha (a pessoa já bipou outra caixa) não escreve por cima */
   { let soltar;
     const t = montar(base({ '/localizacao-caixa': (p) => (/000001/.test(p.caminho) ? new Promise((ok) => { soltar = () => ok({ ok: true, caixa: { codigo: 'CXM-000001', em_branco: true, endereco: null } }); }) : base()['/localizacao-caixa'](p)) }));

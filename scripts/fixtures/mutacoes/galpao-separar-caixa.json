@@ -364,7 +364,7 @@
   {
    "nome": "k2 a caixa que saiu sem o aviso",
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
-   "de": "(cx.saiu ? '<div class=\"junto\">🚫 Saiu",
+   "de": "(cx.saiu && !cx.saiu.reposicao ? '<div class=\"junto\">🚫 Saiu",
    "para": "(false ? '<div class=\"junto\">🚫 Saiu",
    "testes": [
     "scripts/teste-galpao-caixa-codigo.js"
@@ -382,8 +382,8 @@
   {
    "nome": "k4 a caixa que saiu sem dizer no topo",
    "arquivo": "lib/checkout/painel/caixa-codigo.html",
-   "de": "cx.saiu ? '<span class=\"onde nenhum\">saiu na separação</span>' :",
-   "para": "false ? '<span class=\"onde nenhum\">saiu na separação</span>' :",
+   "de": "cx.saiu ? '<span class=\"onde nenhum\">' + (cx.saiu.reposicao ? 'aberta na casa' : 'saiu na separação') + '</span>' :",
+   "para": "false ? '<span class=\"onde nenhum\">' + (cx.saiu.reposicao ? 'aberta na casa' : 'saiu na separação') + '</span>' :",
    "testes": [
     "scripts/teste-galpao-caixa-codigo.js"
    ]
