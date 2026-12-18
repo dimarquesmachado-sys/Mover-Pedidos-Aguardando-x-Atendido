@@ -68,6 +68,10 @@ const CX = { l: 40, a: 30, p: 30 };
   /* o pedido: a sessão; só GET */
   assert.strictEqual((await pedir('nao')).st, 401);
   assert.strictEqual((await pedir('est', 'POST')).st, 405);
+  /* (8b1d2) a tela ⬇️ Reposição: o GET do caminho do fazer */
+  { const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(b) { this.b = b; } };
+    await hGira({ headers: { cookie: 'est' } }, res, new URL('http://x/girassol/localizacao-repor'), 'GET');
+    assert.ok(res.st === 200 && /<h1>⬇️ Reposição<\/h1>/.test(res.b) && res.h['Cache-Control'] === 'no-store', 'a tela'); }
 
   /* ⬇️ a LUM: 2 na casa; a fila pede 12 (o 501 e o kit do 504; o conferido e o Full fora) → URGENTE (🔴): desce até 12 + o mínimo (12
      peças = 2 dias), a posição com MENOS caixas primeiro (A-02-03-01, 1 caixa), depois a outra. Qualquer sessão (o estoquista) */

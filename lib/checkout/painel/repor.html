@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reposição · {{AREA}} · {{NOME}}</title>
+<!--
+  ⬇️ REPOSIÇÃO (18/12/2026 — passo 8b1d2 do docs/NORTE-ESTOQUE-INTELIGENTE.md)
+  A casa de cada produto (a posição de picking, embaixo) é abastecida pela reserva (no alto): a caixa master desce e é ABERTA na
+  casa. O que descer vem da conta do servidor (GET /localizacao-reposicao — lib/galpao-reposicao): 🔴 a urgente (os pedidos da fila
+  precisam de mais do que a casa tem — o dono, 17/12: "se tiver q pegar mais caixas, durante a separação, aí tem q ser na hora sim"),
+  🟡 a normal (a casa abaixo do mínimo). As reposições vêm juntas pela RUA da reserva (uma volta só de empilhadeira).
+  O fazer: tocar no produto, bipar a caixa (a etiqueta CXM; a caixa master sem etiqueta: a posição dela) e bipar a casa — o servidor
+  confere contra a conta de agora e abre (POST /localizacao-repor). O `envio` é o mesmo enquanto se tenta a mesma caixa (a resposta
+  que se perdeu: o ↻ Enviar de novo não abre duas vezes). O detalhe abre ao lado no notebook e embaixo do produto no celular (o padrão
+  do dono, 02/12). `?sku=` abre direto o produto (o link da 📋 tarefa).
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:1100px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .intro{font-size:14px;color:var(--calmo);margin:0;flex:1 1 300px}
+  button,input{font:inherit}
+  button{font-weight:600;border-radius:9px;padding:7px 12px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:40px}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button.peq{min-height:32px;padding:4px 10px;font-size:13px}
+  button:disabled{opacity:.5;cursor:default}
+  input{min-height:42px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px;flex:1 1 auto;min-width:0}
+  input:focus{outline:2px solid var(--girassol);outline-offset:1px}
+  .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  #msg:empty,#avisos:empty{display:none}
+  #msg,#avisos{margin-top:6px}
+  .conta{font-size:13px;color:var(--calmo);white-space:nowrap}
+  /* a lista e o detalhe: lado a lado no notebook (o detalhe fica à vista enquanto a lista rola); no celular, o detalhe embaixo do produto */
+  .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:start}
+  .duas.sem-lado{grid-template-columns:minmax(0,1fr)}
+  #lado{position:sticky;top:10px}
+  .rua{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--calmo);margin:10px 0 2px}
+  .rua:first-child{margin-top:0}
+  .rep{display:flex;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--linha);cursor:pointer;border-radius:8px}
+  .rua+.rep{border-top:0}
+  .rep:hover{background:#10172a}
+  .rep.aberta{background:#18223a;outline:1px solid var(--girassol)}
+  .foto{width:40px;height:40px;border-radius:7px;flex:none;background:#fff center/contain no-repeat}
+  .foto.vazia{background:var(--carta2)}
+  .dados{flex:1 1 auto;min-width:0}
+  .nome{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+  .ids{font-size:12.5px;color:var(--calmo);overflow-wrap:anywhere}
+  .cor{font-size:15px;flex:none}
+  .desce{font-size:13px;white-space:nowrap;flex:none;color:var(--texto);font-variant-numeric:tabular-nums}
+  .nw{white-space:nowrap}
+  details.semcor{margin-top:10px;font-size:14px} details.semcor>summary{cursor:pointer;color:var(--calmo)}
+  .semcor .rep{cursor:default} .semcor .motivo{font-size:12.5px;color:var(--pedido)}
+  /* o detalhe (o fazer) */
+  .faz{background:var(--carta2);border:1px solid var(--girassol);border-radius:12px;padding:10px 12px}
+  .faz .topo{display:flex;gap:10px;align-items:center}
+  .faz .caixas{margin:8px 0 6px;padding:0;list-style:none;font-size:14px}
+  .faz .caixas li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px dashed var(--linha)}
+  .faz .caixas li:first-child{border-top:0}
+  .faz .caixas li.feita{color:var(--confere)}
+  .faz label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+  .faz form{display:flex;gap:6px} .faz form button{white-space:nowrap}
+  .faz .passo-ok{font-size:14px;color:var(--confere);margin-top:6px}
+  .faz .rodape{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+  .vazio{color:var(--calmo);padding:6px 0}
+  @media (max-width:899px){
+    .duas{grid-template-columns:minmax(0,1fr)}
+    #lado{display:none}
+    .faz{margin:4px 0 8px}
+  }
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:10px 10px;margin:10px 0}
+    .foto{width:36px;height:36px}
+    .rep{flex-wrap:wrap;padding:8px 2px}
+    .rep .dados{flex-basis:0}
+    .desce{flex:1 1 100%;padding-left:46px;white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>⬇️ Reposição</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <div class="cab">
+      <p class="intro">Desça a caixa da reserva e abra na casa do produto. 🔴 na hora (os pedidos de agora precisam) · 🟡 a casa abaixo do mínimo.</p>
+      <span class="conta" id="conta"></span>
+      <button type="button" class="peq" data-acao="atualizar">↻ Atualizar</button>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="avisos" class="msg alerta"></div>
+  </section>
+
+  <div id="duas" class="duas sem-lado">
+    <section class="carta" style="margin-top:0"><div id="lista" class="msg">carregando…</div></section>
+    <div id="lado" hidden></div>
+  </div>
+</div>
+<script>/*{{SOM_JS}}*/</script>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+const RE_CXM = /^CXM-\d{6}$/;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const som = (ok) => { if (typeof somBipe === 'function') somBipe(ok); };
+const limpo = (v) => String(v == null ? '' : v).trim().toUpperCase();
+const pecasTxt = (n) => n + (Number(n) === 1 ? ' peça' : ' peças');
+const caixasTxt = (n) => n + (n === 1 ? ' caixa' : ' caixas');
+const ruaDe = (cod) => String(cod || '').split('-')[0] || '?';
+/* o notebook (o detalhe ao lado) ou o celular (embaixo do produto) */
+const largo = () => { try { return typeof matchMedia === 'function' && matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } };
+
+/* o pedido ao servidor: a resposta (ok) ou um erro com a resposta junto. A sessão cai todo dia à meia-noite: a tela recarrega e abre a
+   de entrar ali mesmo, como as outras do WMS */
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* O ESTADO: as reposições de agora (`reps`), a aberta (`aberta`: o SKU), o passo do fazer (`caixa`: o que foi bipado como caixa — {
+   de, caixa } —, null antes), o pedido que ficou sem resposta (`pendente`: o mesmo corpo, com o mesmo envio, pro ↻ Enviar de novo) e o
+   pedido no ar (`ocupado`). `vez`: cada leitura da lista avança — a resposta de uma leitura de antes não escreve na de agora */
+let reps = [], aberta = null, caixa = null, pendente = null, ocupado = false, vez = 0, carregou = false;
+const daSku = (sku) => reps.find((x) => x.sku === sku) || null;
+
+async function carregar(){
+  const minha = ++vez;
+  try {
+    const j = await api('/localizacao-reposicao');
+    if (minha !== vez) return;
+    reps = Array.isArray(j.reposicoes) ? j.reposicoes : [];
+    carregou = true;
+    const av = (j.avisos || []).concat(j.medidas_erro ? ['as medidas das posições não leram: ' + j.medidas_erro] : []);
+    $('avisos').textContent = av.length ? '⚠️ ' + av.join(' · ') : '';
+    /* a aberta que sumiu (feita, ou não precisa mais): fecha */
+    if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null; caixa = null; pendente = null; }
+  } catch (e) {
+    if (minha !== vez) return;
+    dizer('⚠️ ' + e.message, 'erro');
+    if (!carregou) $('lista').textContent = '';
+  }
+  desenhar();
+}
+
+/* a reposição na lista: a foto, o produto, a casa e o que desce */
+function linhaHtml(x, comCor){
+  const desce = x.descer && x.descer.length ? '⬇️ ' + caixasTxt(x.descer.length) + ' · ' + esc(pecasTxt(x.descer.reduce((s, d) => s + d.pecas, 0))) : '';
+  return '<div class="rep' + (aberta === x.sku ? ' aberta' : '') + '"' + (comCor ? ' data-sku="' + esc(x.sku) + '" role="button" tabindex="0"' : '') + '>' +
+    (comCor ? '<span class="cor">' + (x.prioridade === 'vermelha' ? '🔴' : '🟡') + '</span>' : '') +
+    '<div class="foto' + (x.img ? '" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"' : ' vazia"') + '></div>' +
+    '<div class="dados"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
+    '<div class="ids">' + esc(x.sku) + ' · casa <span class="nw">' + esc(x.casa) + '</span> · tem ' + esc(x.tem == null ? '?' : x.tem) +
+    (comCor && x.fica != null ? ' → fica ' + esc(x.fica) : '') + '</div>' +
+    (!comCor ? '<div class="motivo">' + esc((x.avisos || [])[(x.avisos || []).length - 1] || x.motivo) + '</div>' : '') + '</div>' +
+    (desce ? '<span class="desce">' + desce + '</span>' : '') + '</div>';
+}
+/* o fazer da aberta: as caixas que descem, bipar a caixa, bipar a casa. Ao lado (o notebook), com o produto em cima; embaixo dele (o
+   celular), sem repetir o que a linha logo acima já diz */
+function fazHtml(x, lado){
+  const falta = x.falta_onda ? 'faltam ' + esc(pecasTxt(x.falta_onda)) + ' pra onda (saem da reserva)' : '';
+  let h = '<div class="faz" id="faz"><div class="topo"><div class="dados">' + (lado ? '<div class="nome">' + (x.prioridade === 'vermelha' ? '🔴 ' : '🟡 ') + esc(x.nome || x.sku) + '</div>' +
+    '<div class="ids">' + esc(x.sku) + ' · casa <b class="nw">' + esc(x.casa) + '</b> · tem ' + esc(x.tem) + ' → fica ' + esc(x.fica) + (falta ? ' · ' + falta : '') + '</div>'
+    : '<b>Desça ' + esc(caixasTxt(x.descer.length)) + ' pra casa <span class="nw">' + esc(x.casa) + '</span></b>' + (falta ? '<div class="ids">' + falta + '</div>' : '')) + '</div>' +
+    '<button type="button" class="peq" data-acao="fechar" aria-label="Fechar">✕</button></div>' +
+    '<ul class="caixas">' + x.descer.map((d) => '<li><span>📦</span><span>' + (d.lpn ? '<b class="nw">' + esc(d.lpn) + '</b> · ' : 'caixa · ') + esc(pecasTxt(d.pecas)) +
+      ' · de <span class="nw">' + esc(d.posicao) + '</span></span></li>').join('') + '</ul>';
+  if (!caixa) {
+    h += '<label for="fCaixa">1. Bipe a caixa (a etiqueta CXM) — a caixa sem etiqueta: bipe a posição dela</label>' +
+      '<form id="formCaixa" autocomplete="off"><input id="fCaixa" placeholder="Bipe a caixa ou a posição" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">OK</button></form>';
+  } else {
+    h += '<div class="passo-ok">✓ ' + (caixa.caixa ? esc(caixa.caixa) + ' (de ' + esc(caixa.de) + ')' : 'caixa de ' + esc(caixa.de)) + '</div>' +
+      '<label for="fCasa">2. Leve até a casa e bipe a etiqueta dela (<span class="nw">' + esc(x.casa) + '</span>)</label>' +
+      '<form id="formCasa" autocomplete="off"><input id="fCasa" placeholder="Bipe a casa" enterkeyhint="go" autocapitalize="characters" spellcheck="false"><button type="submit" class="principal">Abrir na casa</button></form>';
+  }
+  h += '<div class="rodape">' + (pendente ? '<button type="button" class="principal" data-acao="reenviar">↻ Enviar de novo</button>' : '') +
+    (caixa ? '<button type="button" class="peq" data-acao="outra">Outra caixa</button>' : '') + '</div></div>';
+  return h;
+}
+function desenhar(){
+  const comCor = reps.filter((x) => x.prioridade), semCor = reps.filter((x) => !x.prioridade);
+  const ab = aberta ? daSku(aberta) : null, lado = largo();
+  $('conta').textContent = carregou ? (comCor.length ? comCor.length + (comCor.length === 1 ? ' pra fazer' : ' pra fazer') : 'nada pra repor agora') : '';
+  /* juntas pela RUA da reserva (de onde a caixa desce — uma volta só de empilhadeira); as 🔴 primeiro em cada rua (a ordem do servidor) */
+  const ruas = [];
+  for (const x of comCor) {
+    const r = ruaDe(x.descer && x.descer[0] && x.descer[0].posicao);
+    let g = ruas.find((y) => y.rua === r);
+    if (!g) { g = { rua: r, itens: [] }; ruas.push(g); }
+    g.itens.push(x);
+  }
+  let h = '';
+  if (carregou && !comCor.length) h += '<div class="vazio">✓ Nenhuma casa precisa de caixa agora.</div>';
+  for (const g of ruas) {
+    h += '<div class="rua">Rua ' + esc(g.rua) + ' · ' + g.itens.length + (g.itens.length === 1 ? ' reposição' : ' reposições') + '</div>';
+    for (const x of g.itens) h += linhaHtml(x, true) + (!lado && ab && ab.sku === x.sku ? fazHtml(ab, false) : '');
+  }
+  if (semCor.length) h += '<details class="semcor"><summary>' + semCor.length + (semCor.length === 1 ? ' casa precisa, mas não tem caixa pra descer' : ' casas precisam, mas não têm caixa pra descer') + '</summary>' +
+    semCor.map((x) => linhaHtml(x, false)).join('') + '</details>';
+  if (carregou) $('lista').innerHTML = h;
+  $('lado').innerHTML = lado && ab ? fazHtml(ab, true) : '';
+  $('lado').hidden = !(lado && ab);
+  $('duas').className = 'duas' + (lado && ab ? '' : ' sem-lado');
+  const f = ab ? (caixa ? $('fCasa') : $('fCaixa')) : null;
+  if (f && typeof f.focus === 'function') f.focus();
+}
+
+function abrirSku(sku){
+  if (ocupado) return;
+  aberta = aberta === sku ? null : sku; caixa = null; pendente = null;
+  dizer('');
+  desenhar();
+}
+/* 1. a caixa bipada: a etiqueta CXM tem que ser uma das que descem (a de onde ela está); outra coisa é a posição da caixa sem etiqueta */
+function caixaBipada(txt){
+  const x = aberta ? daSku(aberta) : null, c = limpo(txt);
+  if (!x || !c) return;
+  if (RE_CXM.test(c)) {
+    const d = x.descer.find((y) => y.lpn === c);
+    if (!d) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra ' + x.casa + (x.descer.some((y) => y.lpn) ? ' — desça ' + x.descer.filter((y) => y.lpn).map((y) => y.lpn).join(', ') : ''), 'erro'); som(false); desenhar(); return; }
+    caixa = { de: d.posicao, caixa: c };
+  } else {
+    if (!x.descer.some((y) => !y.lpn)) { dizer('⚠️ as caixas que descem pra ' + x.casa + ' têm etiqueta — bipe a etiqueta CXM da caixa', 'erro'); som(false); desenhar(); return; }
+    caixa = { de: c, caixa: null };   /* (a posição como foi bipada: o servidor conhece a etiqueta curta e a longa) */
+  }
+  dizer(''); som(true); pendente = null;
+  desenhar();
+}
+/* 2. a casa bipada: abre (o mesmo envio enquanto se tenta a mesma caixa nesta casa) */
+async function casaBipada(txt){
+  const x = aberta ? daSku(aberta) : null, para = limpo(txt);
+  if (!x || !caixa || !para || ocupado) return;
+  const corpo = Object.assign({ sku: x.sku, de: caixa.de, para, envio: 'rep-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) }, caixa.caixa ? { caixa: caixa.caixa } : {});
+  await enviar(corpo);
+}
+async function enviar(corpo){
+  ocupado = true; pendente = null;
+  dizer('abrindo a caixa na casa…');
+  try {
+    const r = await api('/localizacao-repor', corpo);
+    som(true);
+    dizer('✓ ' + (r.caixa || 'a caixa') + ' aberta na casa ' + r.para.endereco + ' — lá agora: ' + pecasTxt(r.para.qtd) + (r.repetido ? ' (já tinha sido aberta)' : ''), 'ok');
+    caixa = null;
+    ocupado = false;
+    await carregar();
+    return;
+  } catch (e) {
+    som(false);
+    if (e.semRede) { pendente = corpo; dizer('⚠️ Não saiu: ' + SEM_REDE + ' — toque ↻ Enviar de novo (vai o mesmo: não abre duas vezes)', 'erro'); }
+    else {
+      dizer('⚠️ ' + e.message, 'erro');
+      /* a conta mudou (outra caixa aberta, a separação, uma lista): a lista se refaz; a casa errada: bipa de novo a casa */
+      if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }
+    }
+  }
+  ocupado = false;
+  desenhar();
+}
+
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+
+document.addEventListener('submit', (ev) => {
+  const f = ev.target;
+  if (!f || !f.id) return;
+  ev.preventDefault();
+  if (f.id === 'formCaixa') { const v = $('fCaixa').value; $('fCaixa').value = ''; caixaBipada(v); }
+  else if (f.id === 'formCasa') { const v = $('fCasa').value; $('fCasa').value = ''; casaBipada(v); }
+});
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (bt && !bt.disabled) {
+    const a = bt.dataset.acao;
+    if (a === 'sair') { sair(); return; }
+    if (a === 'atualizar') { dizer(''); carregar(); return; }
+    if (ocupado) return;
+    if (a === 'fechar') { aberta = null; caixa = null; pendente = null; dizer(''); desenhar(); }
+    else if (a === 'outra') { caixa = null; pendente = null; dizer(''); desenhar(); }
+    else if (a === 'reenviar' && pendente) enviar(pendente);
+    return;
+  }
+  const rep = ev.target && ev.target.closest ? ev.target.closest('.rep[data-sku]') : null;
+  if (rep) abrirSku(rep.dataset.sku);
+});
+/* o notebook que vira celular (a janela estreita) e o contrário: o detalhe muda de lugar */
+try { if (typeof matchMedia === 'function') { const mq = matchMedia('(min-width: 900px)'); if (mq && typeof mq.addEventListener === 'function') mq.addEventListener('change', () => desenhar()); } } catch (e) { /* (sem: fica onde está) */ }
+/* `?sku=`: o link da 📋 tarefa abre direto o produto */
+{ let s = null; try { s = new URLSearchParams(location.search || '').get('sku'); } catch (e) { s = null; } if (s) aberta = String(s).trim().toUpperCase(); }
+carregar();
+</script>
+</body>
+</html>
