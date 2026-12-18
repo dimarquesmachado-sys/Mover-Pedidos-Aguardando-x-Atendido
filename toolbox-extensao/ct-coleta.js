@@ -22,14 +22,32 @@
   }
   var diaDaCarga = diaBR(inicio);
   function paginaDeHoje() { return diaBR(Date.now()) === diaDaCarga; }
+  /* 2.1.32 (18/12 — o dono, com a aba de Vendas aberta de um dia pro outro e o código de hoje na tela: "olha ali em cima,
+     18 de dezembro, e o código ao lado" … "mesmo assim, o código fica na página, deveria ter enviado"). A página do ML troca
+     de tela e busca o código novo SEM recarregar: pra regra de cima a aba seguia "de ontem" e o código certo, na frente
+     da pessoa, não ia (o servidor da AMB ficou sem o código do dia 18, e o do dia 17 só saiu às 23h48, quando as abas
+     recarregaram). Agora o leitor GUARDA os códigos que esta aba já mostrou; depois que o dia vira, um código que ela
+     NUNCA mostrou é a prova de que a página se atualizou — a aba passa a ser de hoje e o código vai. O código velho
+     (já visto) continua barrado, e o servidor recusa o de outro dia (`codigo_de_outro_dia`). Continua passivo: só lê o
+     texto da tela, uma vez por minuto; não clica, não abre, não recarrega. */
+  var vistos = {};
+  function anotar(codigo) { if (codigo) vistos[codigo] = true; }
+  function diaVirouComCodigoNovo(codigo) {
+    if (!codigo || paginaDeHoje() || vistos[codigo]) return false;
+    diaDaCarga = diaBR(Date.now());
+    mandouComMotorista = false;   /* o motorista de ontem não vale pro código de hoje */
+    return true;
+  }
   var mandouComMotorista = false;
   var vigiando = false;   /* Codex #837: um vigia só, mesmo com a releitura do botão chamando de novo */
   function mandar(msg) { try { chrome.runtime.sendMessage(msg, function () { void chrome.runtime.lastError; }); } catch (e) { /* extensão recarregada: a próxima abertura manda */ } }
   function texto() { return (document.body && document.body.innerText) || ''; }
   function enviar(codigo) {
+    diaVirouComCodigoNovo(codigo);
     if (!paginaDeHoje()) { mandar({ tipo: 'COLETA_SEM_CODIGO', motivo: 'pagina_de_outro_dia', url: location.href }); return false; }
     var det = LER.lerDetalhes(texto());
     if (det.motorista && det.placa) mandouComMotorista = true;
+    anotar(codigo);
     mandar({ tipo: 'COLETA_CODIGO', codigo: codigo, detalhes: det, url: location.href });
     return true;
   }
@@ -68,5 +86,13 @@
       sendResponse({ ok: !!foi, motivo: codigo && !foi ? 'pagina_de_outro_dia' : (codigo ? '' : 'sem_codigo_na_pagina') });
     });
   } catch (e) { /* sem runtime: nada a ouvir */ }
+  /* o vigia do dia: uma leitura do texto por minuto enquanto a aba existir. No mesmo dia só ANOTA o que a tela mostra
+     (é o que, amanhã, distingue o código velho do novo); com o dia virado, manda o código que a aba nunca tinha mostrado. */
+  setInterval(function () {
+    var codigo = LER && LER.lerCodigo(texto());
+    if (!codigo) return;
+    if (paginaDeHoje()) { anotar(codigo); return; }
+    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);
+  }, 60000);
   procurar();
 })();

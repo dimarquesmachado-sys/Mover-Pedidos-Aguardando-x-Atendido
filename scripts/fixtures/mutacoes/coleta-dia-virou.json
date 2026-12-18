@@ -1,0 +1,16 @@
+{
+  "origem": "PR — Toolbox 2.1.32: a aba de Vendas aberta de um dia pro outro manda o código novo (o dono, 18/12: \"mesmo assim, o código fica na página, deveria ter enviado\")",
+  "_nota": "O leitor (toolbox-extensao/ct-coleta.js) executado de verdade num navegador de mentira, com o relógio e o texto da tela na mão.",
+  "testes": ["scripts/teste-ml-codigo-coleta.js"],
+  "mutacoes": [
+    { "nome": "d1 volta ao de antes: a aba de ontem nunca manda o código novo", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (!codigo || paginaDeHoje() || vistos[codigo]) return false;", "para": "    if (true) return false;" },
+    { "nome": "d2 o código velho (já visto) vai como o de hoje", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (!codigo || paginaDeHoje() || vistos[codigo]) return false;", "para": "    if (!codigo || paginaDeHoje()) return false;" },
+    { "nome": "d3 o vigia do dia manda o código velho", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);", "para": "    diaDaCarga = diaBR(Date.now()); if (enviar(codigo)) vigiarMotorista(codigo);" },
+    { "nome": "d4 o vigia do dia não manda nada (só o botão)", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (!vistos[codigo] && enviar(codigo)) vigiarMotorista(codigo);", "para": "    return;" },
+    { "nome": "d5 no mesmo dia o vigia reenvia a cada minuto", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (paginaDeHoje()) { anotar(codigo); return; }", "para": "    if (paginaDeHoje()) { enviar(codigo); return; }" },
+    { "nome": "d6 o código enviado não é anotado (amanhã ele iria de novo)", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    anotar(codigo);\n    mandar({ tipo: 'COLETA_CODIGO'", "para": "    mandar({ tipo: 'COLETA_CODIGO'" },
+    { "nome": "d7 o motorista de ontem trava o de hoje", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    mandouComMotorista = false;   /* o motorista de ontem não vale pro código de hoje */\n", "para": "" },
+    { "nome": "d8 a aba não vira de hoje (o código novo vai a cada minuto)", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    diaDaCarga = diaBR(Date.now());\n    mandouComMotorista = false;", "para": "    mandouComMotorista = false;" },
+    { "nome": "d9 o vigia recarrega a página", "arquivo": "toolbox-extensao/ct-coleta.js", "de": "    if (paginaDeHoje()) { anotar(codigo); return; }", "para": "    if (paginaDeHoje()) { anotar(codigo); return; }\n    if (vistos[codigo]) { location.reload(); return; }" }
+  ]
+}

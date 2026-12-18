@@ -285,14 +285,14 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
       Date: { now: () => 0 }, setTimeout: (f, ms) => { tempos.push(ms); }, setInterval: (f, ms) => { intervalos.push(f); return intervalos.length; }, clearInterval: () => {},
       chrome: { runtime: { lastError: null, sendMessage: (m, cb) => { enviadas.push(m); if (cb) cb({}); }, onMessage: { addListener: (f) => { ouvinteCt = f; } } } } }));
     vm.runInContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-coleta.js'), 'utf8'), ctxCt);
-    assert.ok(enviadas.length === 0 && intervalos.length === 0, 'sem código na tela, nada pode ir');
+    assert.ok(enviadas.length === 0 && intervalos.length === 1, 'sem código na tela, nada pode ir (o único relógio é o vigia do dia, que só lê)');
     txt = 'Código de autorização para hoje: AB12CD34';
     let resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (r) => { resp = r; });
-    assert.ok(resp && resp.ok && enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.codigo === 'AB12CD34') && intervalos.length === 1, 'a releitura com o código tinha que mandar e começar a vigiar o motorista: ' + JSON.stringify([resp, enviadas.length, intervalos.length]));
+    assert.ok(resp && resp.ok && enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.codigo === 'AB12CD34') && intervalos.length === 2, 'a releitura com o código tinha que mandar e começar a vigiar o motorista: ' + JSON.stringify([resp, enviadas.length, intervalos.length]));
     ouvinteCt({ tipo: 'COLETA_RELER' }, {}, () => {});
-    assert.strictEqual(intervalos.length, 1, 'duas releituras não podem duplicar o vigia');
+    assert.strictEqual(intervalos.length, 2, 'duas releituras não podem duplicar o vigia');
     txt += '\nMotorista: Fulano\nPlaca: ABC1D23';
-    intervalos[0]();
+    intervalos[1]();
     assert.ok(enviadas.some((m) => m.tipo === 'COLETA_CODIGO' && m.detalhes && m.detalhes.motorista === 'Fulano' && m.detalhes.placa === 'ABC1D23'), 'o vigia tinha que mandar o motorista quando ele aparece na tela'); }
   assert.ok(/coleta\.html/.test(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'popup.js'), 'utf8').split('\n').find((l) => /coleta\.html/.test(l)) || '') && /\{ html: '<a class="mod" href="coleta\.html"/.test(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'popup.js'), 'utf8')), 'o cartão do código da coleta não está no menu de TODAS as empresas (2.1.20: cartão sem `modulo` = de todas; com `modulo` a ficha decide)');
   /* 2.1.21: o prefixo de cada empresa vem da ficha (tb-empresas.js) — provado EXECUTANDO o fundo com a ficha carregada */
@@ -325,5 +325,52 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     agoraCt = Date.parse('2026-11-11T15:00:00Z');   /* o dia seguinte, com a página sem recarregar */
     ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
     assert.ok(resp.ok === false && resp.motivo === 'pagina_de_outro_dia' && enviadas.length === 3 && enviadas[2].tipo === 'COLETA_SEM_CODIGO' && enviadas[2].motivo === 'pagina_de_outro_dia', 'no dia SEGUINTE a página velha não pode mandar o código (e tem que dizer por quê): ' + JSON.stringify([resp, enviadas[2]])); }
+  /* 18/12 (2.1.32 — o dono, com a aba aberta de um dia pro outro e o código de hoje na tela: "mesmo assim, o código fica na
+     página, deveria ter enviado"): a página do ML busca o código novo SEM recarregar. O leitor de verdade, com o relógio e
+     o texto da tela na mão: o código VELHO continua barrado no dia seguinte; o código que a aba nunca mostrou vai sozinho
+     (pelo vigia de 1 min) e também pela releitura do botão; e o motorista de ontem não vai junto. */
+  { let agoraCt = Date.parse('2026-12-17T15:00:00Z'); let txt = 'Código de autorização para hoje: AAAA1111\nMotorista: Fulano de Ontem\nPlaca: ABC1D23';
+    const enviadas = []; let ouvinteCt = null; const relogios = [];
+    const DataCt = class extends Date { constructor(...a) { super(...(a.length ? a : [agoraCt])); } static now() { return agoraCt; } };
+    const win = {}; vm.runInNewContext(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'coleta-ler.js'), 'utf8'), win);
+    const ctxCt = vm.createContext(Object.assign(win, { window: win, document: { get body() { return { innerText: txt }; } }, location: { href: 'https://vendedores.mercadolivre.com.br/vendas/omni/lista' },
+      Date: DataCt, Intl, setTimeout: () => {}, setInterval: (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, clearInterval: () => {},
+      chrome: { runtime: { lastError: null, sendMessage: (m, cb) => { enviadas.push(m); if (cb) cb({}); }, onMessage: { addListener: (f) => { ouvinteCt = f; } } } } }));
+    const ctFonte = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-coleta.js'), 'utf8');
+    vm.runInContext(ctFonte, ctxCt);
+    const doDia = relogios.filter((r) => r.ms === 60000);
+    assert.ok(doDia.length === 1 && enviadas.length === 1 && enviadas[0].codigo === 'AAAA1111', 'no dia da carga manda o código, e há UM vigia do dia (1 min)');
+    const tique = () => doDia[0].f();
+    const codigos = () => enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').map((m) => m.codigo).join();
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111', 'no mesmo dia o vigia só anota: não manda de novo');
+    agoraCt = Date.parse('2026-12-18T12:00:00Z');   /* o dia seguinte, a aba sem recarregar e a tela ainda com o código de ontem */
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111', 'o código de ONTEM, na aba que ficou aberta, não vai como o de hoje');
+    let resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(resp.ok === false && resp.motivo === 'pagina_de_outro_dia' && codigos() === 'AAAA1111', 'nem pelo botão: ' + JSON.stringify(resp));
+    txt = 'Código de autorização para hoje: BBBB2222';   /* o ML trocou de tela e buscou o código de hoje, sem recarregar */
+    tique();
+    assert.strictEqual(codigos(), 'AAAA1111,BBBB2222', 'o código NOVO na aba aberta desde ontem vai sozinho');
+    const ultimo = enviadas[enviadas.length - 1];
+    assert.ok(!ultimo.detalhes.motorista && !ultimo.detalhes.placa, 'o motorista de ontem não vai com o código de hoje');
+    tique(); tique();
+    assert.strictEqual(codigos(), 'AAAA1111,BBBB2222', 'e vai UMA vez (a aba agora é de hoje)');
+    resp = null; ouvinteCt({ tipo: 'COLETA_RELER' }, {}, (x2) => { resp = x2; });
+    assert.ok(resp.ok === true, 'a aba agora é de hoje: o botão relê e manda');
+    /* o motorista de HOJE, quando aparecer, vai (o de ontem tinha travado o vigia do motorista) */
+    txt += '\nMotorista: Beltrano de Hoje\nPlaca: XYZ9K88';
+    for (const r of relogios.filter((x) => x.ms === 5000)) r.f();
+    assert.ok(enviadas.some((m) => m.codigo === 'BBBB2222' && m.detalhes && m.detalhes.motorista === 'Beltrano de Hoje'), 'o motorista de hoje vai com o código de hoje');
+    /* dois dias depois, a tela volta a mostrar um código que a aba JÁ mostrou: é velho, não vai */
+    agoraCt = Date.parse('2026-12-19T12:00:00Z'); txt = 'Código de autorização para hoje: AAAA1111';
+    const antes = enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').length; tique();
+    assert.strictEqual(enviadas.filter((m) => m.tipo === 'COLETA_CODIGO').length, antes, 'código que a aba já mostrou em outro dia não vai');
+    /* o código que apareceu DEPOIS da busca inicial num dia e ficou na tela até o outro: o vigia anotou — é velho */
+    agoraCt = Date.parse('2026-12-19T13:00:00Z'); txt = 'Código de autorização para hoje: CCCC3333'; tique();   /* dia 19: novo → vai */
+    agoraCt = Date.parse('2026-12-20T13:00:00Z'); const n19 = enviadas.filter((m) => m.codigo === 'CCCC3333').length; tique();
+    assert.strictEqual(enviadas.filter((m) => m.codigo === 'CCCC3333').length, n19, 'o de ontem, parado na tela, não vai de novo amanhã');
+    /* continua passivo: o vigia só lê texto */
+    assert.ok(!/\.click\(|dispatchEvent|location\.reload|\.reload\(/.test(ctFonte), 'o leitor não clica nem recarrega a página'); }
   console.log('ok — código da coleta: a função manda uma vez por dia (de Brasília) pro estoque certo e diz o motivo de cada saída; a Toolbox (modo passivo) só manda o que a pessoa viu na página que abriu — sem abrir aba, clicar ou alarme');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });
