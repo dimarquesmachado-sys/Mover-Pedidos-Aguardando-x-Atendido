@@ -1,0 +1,186 @@
+{
+  "origem": "lib/conferir-chaves.js",
+  "_nota": "18/12/2026 — /diagnostico/chaves: as chaves que este serviço guarda dos outros ainda batem? O dono: \"acho q troquei tudo, não faço ideia\" … \"checar\" … \"se alguma env var tem q mudar\".",
+  "testes": [
+    "scripts/teste-conferir-chaves.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "c1 a rota abre sem a chave de admin",
+      "arquivo": "index.js",
+      "de": "if (!ADMIN_KEY_C || lerChaveAdmin(req, urlObj) !== ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }",
+      "para": "if (!ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }",
+      "testes": [
+        "scripts/teste-segredos-nao-saem.js"
+      ]
+    },
+    {
+      "nome": "c2 a página do deploy vira chave recusada (Shopee)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (r.falha || r.status !== 200 || !r.json || typeof r.json.bate_internal !== 'boolean') return naoSei(item, r);",
+      "para": "if (r.falha) return naoSei(item, r); if (!r.json) r.json = {};"
+    },
+    {
+      "nome": "c3 igual à ADMIN_KEY da Shopee passa como ok",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (r.json.bate_internal) return Object.assign(item, { estado: 'ok'",
+      "para": "if (r.json.bate_internal || r.json.bate_admin) return Object.assign(item, { estado: 'ok'"
+    },
+    {
+      "nome": "c4 500 do Devoluções vira chave recusada",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (r.status === 403) return Object.assign(item, { estado: 'recusada',",
+      "para": "if (r.status === 403 || r.status === 500) return Object.assign(item, { estado: 'recusada',"
+    },
+    {
+      "nome": "c5 a conferência grava um evento no Devoluções",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY) })",
+      "para": "body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY), codigo: 'conferencia', tipo: 'conferencia' })"
+    },
+    {
+      "nome": "c6 a chave da Expedição vai na URL",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const r = await pedir(url + '/info/expedido', { headers: { 'x-admin-key': String(env[nome]) } });",
+      "para": "const r = await pedir(url + '/info/expedido?k=' + encodeURIComponent(String(env[nome])), { headers: { 'x-admin-key': String(env[nome]) } });"
+    },
+    {
+      "nome": "c7 a chave segue o redirecionamento",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "Object.assign({ redirect: 'manual', signal: ctl.signal }, opcoes || {})",
+      "para": "Object.assign({ signal: ctl.signal }, opcoes || {})"
+    },
+    {
+      "nome": "c8 a chave vai pra endereço sem https",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (x.protocol !== 'https:' && !(x.protocol === 'http:' && local)) return null;",
+      "para": "if (x.protocol !== 'https:' && x.protocol !== 'http:') return null;"
+    },
+    {
+      "nome": "c9 sem prazo pro serviço que não responde",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const t = setTimeout(() => ctl.abort(), PRAZO);",
+      "para": "const t = setTimeout(() => {}, PRAZO);"
+    },
+    {
+      "nome": "c10 sem resposta conta como tudo certo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0,",
+      "para": "tudo_certo: pendentes.length === 0 && semConfig.length === 0,"
+    },
+    {
+      "nome": "c11 valor com espaço nas pontas passa como ok (Shopee)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "    const esp = temEspaco(item, nome); if (esp) return esp;\n    const r = await pedir(url + '/interno/ping?k='",
+      "para": "    const r = await pedir(url + '/interno/ping?k='"
+    },
+    {
+      "nome": "c12 o item leva o valor da chave",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const item = { variavel: nome, servico: SERVICO, destino: nomeDoServico(url), variavel_la: 'INTERNAL_KEY' };",
+      "para": "const item = { variavel: nome, servico: SERVICO, destino: nomeDoServico(url), variavel_la: 'INTERNAL_KEY', valor: env[nome] };"
+    },
+    {
+      "nome": "c13 a chave errada da Expedição passa como não sei",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (r.status === 404) return Object.assign(item, { estado: 'recusada',",
+      "para": "if (r.status === 999) return Object.assign(item, { estado: 'recusada',"
+    },
+    {
+      "nome": "c14 valor com espaço nas pontas passa como ok (Devoluções: tira o espaço e pergunta)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "    const esp = temEspaco(item, 'DEVOLUCOES_KEY'); if (esp) return esp;\n    const r = await pedir(url + '/api/interno/evento-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY) }) });",
+      "para": "    const r = await pedir(url + '/api/interno/evento-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: String(env.DEVOLUCOES_KEY).trim() }) });"
+    },
+    {
+      "nome": "c15 valor com espaço nas pontas não entra no \"TROCAR\"",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "doEstado('recusada', 'funciona_mas_troque', 'tem_espaco');",
+      "para": "doEstado('recusada', 'funciona_mas_troque');"
+    },
+    {
+      "nome": "c18 o mesmo par é perguntado duas vezes",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (!pares.some((q) => q.chave === chave && q.url === url)) pares.push({ chave, url });",
+      "para": "pares.push({ chave, url });"
+    },
+    {
+      "nome": "c19 a variável repete no resumo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const doEstado = (...es) => [...new Set(itens.filter((i) => es.includes(i.estado)).map((i) => i.variavel))];",
+      "para": "const doEstado = (...es) => itens.filter((i) => es.includes(i.estado)).map((i) => i.variavel);"
+    },
+    {
+      "nome": "c20 endereço torto da Shopee some sem aviso",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (!url) { if (!ruins.includes(urlVar)) ruins.push(urlVar); continue; }",
+      "para": "if (!url) continue;"
+    },
+    {
+      "nome": "c22 não configurada sai como tudo certo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0,",
+      "para": "tudo_certo: pendentes.length === 0 && semResposta === 0,"
+    },
+    {
+      "nome": "c23 não configurada some do resumo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (semConfig.length) partes.push(",
+      "para": "if (false) partes.push("
+    },
+    {
+      "nome": "c16 só a regra sem prefixo é conferida (os pares das empresas ficam de fora)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "      for (const peca of [c.vendasDia, c.cancelados, c.faseDireta]) regras.push({ chave: peca.shopeeKey.envs, url: peca.shopeeUrl.envs });\n",
+      "para": ""
+    },
+    {
+      "nome": "c17 a venda do dia da AMB é conferida como se caísse na SHOPEE_SYNC_URL (convenção no lugar do produtor)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "for (const peca of [c.vendasDia, c.cancelados, c.faseDireta])",
+      "para": "for (const peca of [c.cancelados, c.faseDireta])"
+    },
+    {
+      "nome": "c21 variável só com espaço é pulada na escolha (cai na seguinte e sai ok)",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const primeira = (nomes) => (nomes || []).find((n) => env[n]) || null;",
+      "para": "const primeira = (nomes) => (nomes || []).find((n) => String(env[n] || '').trim()) || null;"
+    },
+    {
+      "nome": "c24 endereço torto cai no endereço de sempre",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "const url = urlVar ? origemValida(env[urlVar]) : PADRAO;",
+      "para": "const url = (urlVar && origemValida(env[urlVar])) || PADRAO;"
+    },
+    {
+      "nome": "c25 DEVOLUCOES_KEY só com espaço sai como não configurada",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (!url || !env.DEVOLUCOES_KEY) return",
+      "para": "if (!url || !String(env.DEVOLUCOES_KEY || '').trim()) return"
+    },
+    {
+      "nome": "c27 as regras de fora (empresa nova) são ignoradas",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "    if (op.regrasShopee) return op.regrasShopee;\n",
+      "para": ""
+    },
+    {
+      "nome": "c28 a peça sem chave nenhuma some quando outra chave da Shopee existe",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (falta && !semChave.includes(falta)) semChave.push(falta); continue; }",
+      "para": "continue; }"
+    },
+    {
+      "nome": "c29 a mesma falta repete",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "if (falta && !semChave.includes(falta)) semChave.push(falta);",
+      "para": "if (falta) semChave.push(falta);"
+    },
+    {
+      "nome": "c30 a Expedição com endereço e sem chave some",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "/^EXPEDICAO_(?:KEY|URL)_([A-Z0-9]+)$/",
+      "para": "/^EXPEDICAO_(?:KEY)_([A-Z0-9]+)$/"
+    }
+  ]
+}

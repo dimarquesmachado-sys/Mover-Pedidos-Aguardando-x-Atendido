@@ -164,6 +164,17 @@ async function fontes(get, rotulo) {
     assert.ok(r.st === 200 && j.mp_token_comeca_com_APP_USR === false && !('mp_token_prefixo' in j) && /passe \?pid=/.test(j.erro || ''), rotulo + ': /' + mod + '/sonda-mp diz só se o token tem o formato certo: ' + r.b.replace(/S3NT-[^\s"]*/g, '«SEGREDO»'));
     semSentinela(r, rotulo + ' › /' + mod + '/sonda-mp');
   }
+
+  /* 9. /diagnostico/chaves (18/12): confere as chaves que este serviço guarda dos outros — só com a ADMIN_KEY, e a resposta
+     tem o NOME das variáveis, nunca o valor (aqui a rede está cortada: cada uma cai em "não consegui conferir") */
+  r = await get('/diagnostico/chaves');
+  assert.ok(r.st === 404, rotulo + ': /diagnostico/chaves sem a chave de admin tinha que ser 404: ' + r.st);
+  r = await get('/diagnostico/chaves?k=chaveErrada-123456');
+  assert.ok(r.st === 404, rotulo + ': /diagnostico/chaves com a chave errada tinha que ser 404: ' + r.st);
+  r = await get('/diagnostico/chaves' + K); j = JSON.parse(r.b);
+  assert.ok(r.st === 200 && j.ok === true && j.tudo_certo === false && j.itens.some((i) => i.variavel === 'SHOPEE_SYNC_KEY' && i.estado === 'nao_consegui_conferir') && j.itens.some((i) => i.variavel === 'GBO_SHOPEE_SYNC_KEY') && j.itens.some((i) => i.variavel === 'DEVOLUCOES_KEY'),
+    rotulo + ': /diagnostico/chaves lista cada variável pelo nome: ' + r.b.replace(/S3NT-[^\s"]*/g, '«SEGREDO»').slice(0, 600));
+  semSentinela(r, rotulo + ' › /diagnostico/chaves');
 }
 
 (async () => {
