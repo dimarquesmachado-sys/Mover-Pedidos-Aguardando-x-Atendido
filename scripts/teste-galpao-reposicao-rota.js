@@ -158,6 +158,30 @@ const CX = { l: 40, a: 30, p: 30 };
   ok(eg.desfazer({ quem: 'lucas', id: lan.id, agora: AG + 7000 }));
   r = await pedir();
   assert.deepStrictEqual(r.o.reposicoes.map(resumo), [['LUM', 'amarela', 'repor', 'A-02-01-02', 2, ['A-02-03-02:10'], 0]]);
+  /* (o Codex, #1393) AO MESMO TEMPO: a conta espera a vizinha — o que acontece NO MEIO não passa. `noMeio` roda dentro da espera de
+     um pedido (a vizinha respondendo), antes de ele voltar */
+  let noMeio = null;
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => { if (noMeio) { const f = noMeio; noMeio = null; await f(); } return hGood.atender(...a); } } };
+  /* outra reposição abriu a caixa na casa no meio (2 → 12): a conta deste era da casa com 2 — refeita com o estoque de agora (síncrona
+     até gravar), a casa não precisa mais: recusado, nada aberto em dobro (nem passando da capacidade) */
+  let deOutro = null;
+  noMeio = async () => { deOutro = await repor(LUM({ envio: 'repor-000000002' })); };
+  x = await repor(LUM({ envio: 'repor-000000003' }));
+  assert.deepStrictEqual([deOutro.st, deOutro.o.para, x.st, x.o.mudou, x.o.erro], [200, { endereco: 'A-02-01-02', qtd: 12 }, 409, true,
+    'a casa A-02-01-02 ou a reserva mudou agora (outra caixa aberta nela, a separação, uma lista) — LUM não precisa mais dessa caixa (nada foi aberto)'], JSON.stringify([deOutro.o, x.o]));
+  assert.deepStrictEqual([eg.ondeEsta('LUM').locais.find((l) => l.endereco === 'A-02-01-02').qtd, eg.ondeEsta('LUM').locais.find((l) => l.endereco === 'A-02-03-02').qtd], [12, 10], 'uma caixa só');
+  ok(eg.desfazer({ quem: 'lucas', id: deOutro.o.lancamento.id, agora: AG + 8000 }));
+  /* uma LISTA de separação escolheu a caixa no meio (o pedido de 20: as 2 da casa e 18 das caixas de A-02-03-02): ela não desce (a
+     conta lê o livre depois da vizinha; e de novo, com o estoque de agora, logo antes de abrir) */
+  let L2 = null;
+  noMeio = async () => { L2 = ok(sep.criarLista({ pedidos: [{ id: '778', numero: 'N778', marketplace: 'ml', itens: [{ sku: 'LUM', qtd: 20 }] }], quem: 'ana', agora: AG + 8500 })).lista; };
+  x = await repor(LUM());
+  assert.deepStrictEqual([x.st, x.o.mudou, x.o.erro], [409, true, 'a casa A-02-01-02 não recebe caixa agora: nenhuma caixa do produto na reserva — nada foi aberto'], JSON.stringify(x.o));
+  assert.strictEqual(eg.ondeEsta('LUM').locais.find((l) => l.endereco === 'A-02-01-02').qtd, 2, 'nada aberto');
+  ok(sep.cancelar({ id: L2.id, quem: 'ana', agora: AG + 8600 }));
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
+  r = await pedir();
+  assert.deepStrictEqual(r.o.reposicoes.map(resumo), [['LUM', 'amarela', 'repor', 'A-02-01-02', 2, ['A-02-03-02:10'], 0]], 'tudo como antes');
 
   /* o que não lê: a vizinha fora (502 — as casas são das duas); o registro dos finalizados ilegível (o livre não lê: nada proposto) */
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'fora do ar' } }) } };

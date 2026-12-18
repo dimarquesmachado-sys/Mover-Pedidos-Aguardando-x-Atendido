@@ -612,7 +612,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   ela precisa de caixa agora ('repor') e a caixa está entre as que a conta manda descer (a conta já respeitou a capacidade, o nível e o
   que as listas reservaram). Como a conta se refaz a cada caixa, nunca desce o que já desceu (a mesma caixa de novo: "não precisa de
   reposição agora"). As duas posições na planta e fora da área de defeito; a posse delas (a pessoa que está na casa), como o ➡️ Mover; o
-  envio repetido responde o que foi feito antes de conferir de novo; o produto da vizinha vai pra ela.
+  envio repetido responde o que foi feito antes de conferir de novo; o produto da vizinha vai pra ela. A conta espera a vizinha, então
+  logo antes de abrir a conta DESTA casa é refeita com o estoque de agora, sem esperar nada até gravar (o Codex, #1393: duas reposições ao
+  mesmo tempo abriam duas caixas onde a conta pedia uma, passando da capacidade).
 - **Falta.** (8b1d2) a tarefa na 📋 fila (🔴/🟡, D20 — as do sistema eram só 🟡/🟢: a 🔴 entra só pra reposição) e a tela do fazer (bipar a
   caixa e a casa), em lote por rua.
 

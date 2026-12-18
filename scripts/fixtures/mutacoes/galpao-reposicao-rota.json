@@ -416,8 +416,8 @@
   {
    "nome": "r7 a caixa com código não confere o código",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(cxm ? x.lpn === cxm : !x.lpn)",
-   "para": "true",
+   "de": "      if (!ag.descer.some((x) => x.posicao === de.endereco.codigo && (cxm ? x.lpn === cxm : !x.lpn))) {",
+   "para": "      if (!ag.descer.some((x) => x.posicao === de.endereco.codigo && (true))) {",
    "testes": [
     "scripts/teste-galpao-reposicao-rota.js"
    ]
@@ -493,7 +493,43 @@
    "testes": [
     "scripts/teste-galpao-reposicao-rota.js"
    ]
+  },
+  {
+   "nome": "r16 (o Codex, #1393) a conta de agora não é conferida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!agora2 || agora2.motivo !== 'repor' || !agora2.descer.some((x) => x.posicao === de.endereco.codigo && (cxm ? x.lpn === cxm : !x.lpn))) {",
+   "para": "      if (false) {",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "r17 a conta de agora sem o que tem na casa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "itens: { [ag.casa]: naCasa.itens.map(itemDoDetalhe).filter((x) => x.sku) }, demanda: rp.interno.demanda",
+   "para": "itens: {}, demanda: rp.interno.demanda",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "r18 a casa que não precisa mais não é dita",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!agora2 || agora2.motivo !== 'repor' ||",
+   "para": "      if (agora2.motivo !== 'repor' ||",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
+  },
+  {
+   "nome": "r19 a conta de agora sem o livre",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "demanda: rp.interno.demanda, livres: lv2.livres }).reposicoes[0];",
+   "para": "demanda: rp.interno.demanda, livres: {} }).reposicoes[0];",
+   "testes": [
+    "scripts/teste-galpao-reposicao-rota.js"
+   ]
   }
  ],
- "_nota": "Sem mutação (equivalente): tirar o `if (livre === null) return [];` das caixas com código em caixasDoLivre — com o livre null a soma compara com null (0) e nenhuma caixa entra do mesmo jeito; a linha fica pela clareza. (8b1d1) Sem mutação: o `posseMudou` de novo antes de abrir (a posse é conferida na entrada; o de novo cobre a outra pessoa que entra no meio da espera — sem espera no teste) e o `avisarQueLancou` (o aviso aos que estão na posição)."
+ "_nota": "Sem mutação (equivalente): tirar o `if (livre === null) return [];` das caixas com código em caixasDoLivre — com o livre null a soma compara com null (0) e nenhuma caixa entra do mesmo jeito; a linha fica pela clareza. (8b1d1) Sem mutação: o `posseMudou` de novo antes de abrir (a posse é conferida na entrada; o de novo cobre a outra pessoa que entra no meio da espera — sem espera no teste) e o `avisarQueLancou` (o aviso aos que estão na posição). (o Codex, #1393) Sem mutação: o 500 da conta de agora que não lê (a casa sumiu, o arquivo que não lê — logo depois de a conta ter lido, no mesmo pedido) e o livre lido de NOVO logo antes de abrir (a lista que escolhe a caixa entre a leitura da conta e a de agora cai num salto de microtarefa, que o teste não reproduz; a lista que escolhe durante a espera da vizinha, o teste pega)."
 }
