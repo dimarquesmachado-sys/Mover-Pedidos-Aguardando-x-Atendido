@@ -146,8 +146,8 @@
   {
    "nome": "j10 o aviso some no sem casa",
    "arquivo": "lib/galpao-casa.js",
-   "de": "    fixaNaoVale[k] ? { fixa_nao_vale: fixaNaoVale[k] } : {}));",
-   "para": "    {}));"
+   "de": "    temporadaDe(produtos[k]), fixaNaoVale[k] ? { fixa_nao_vale: fixaNaoVale[k] } : {}));",
+   "para": "    temporadaDe(produtos[k]), {}));"
   },
   {
    "nome": "j11 o erro das fixadas calado",

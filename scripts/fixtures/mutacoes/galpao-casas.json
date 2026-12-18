@@ -310,6 +310,78 @@
    "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
    "de": "(c.visitas_dia === 1 ? ' visita/dia' : ' visitas/dia')",
    "para": "' visitas/dia'"
+  },
+  {
+   "nome": "t1 a casa sem a marca da temporada",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "visitas_dia: pr.visitas_dia }, temporadaDe(pr), fora, t);",
+   "para": "visitas_dia: pr.visitas_dia }, fora, t);"
+  },
+  {
+   "nome": "t2 o sem casa sem a marca da temporada",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "    temporadaDe(produtos[k]), fixaNaoVale[k] ?",
+   "para": "    fixaNaoVale[k] ?"
+  },
+  {
+   "nome": "t3 a temporada C marca",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "if (!t || typeof t !== 'object' || (t.classe !== 'A' && t.classe !== 'B')) return {};",
+   "para": "if (!t || typeof t !== 'object') return {};"
+  },
+  {
+   "nome": "t4 a de hoje que não é classe passa",
+   "arquivo": "lib/galpao-casa.js",
+   "de": "classe_hoje: t.classe_hoje === 'A' || t.classe_hoje === 'B' || t.classe_hoje === 'C' ? t.classe_hoje : null",
+   "para": "classe_hoje: t.classe_hoje || null"
+  },
+  {
+   "nome": "t5 a rota cala a temporada que não leu",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "lg.dados.temporada && typeof lg.dados.temporada === 'object' && lg.dados.temporada.erro ? { temporada_erro:",
+   "para": "false ? { temporada_erro:"
+  },
+  {
+   "nome": "t6 a tela sem a marca no produto",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(c.temporada ? ' 📅 temporada (hoje '",
+   "para": "(false ? ' 📅 temporada (hoje '"
+  },
+  {
+   "nome": "t7 a tela sem a classe de hoje",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(c.temporada.classe_hoje ? esc(c.temporada.classe_hoje) : 'sem classe')",
+   "para": "'sem classe'"
+  },
+  {
+   "nome": "t8 a nota da temporada some",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "    if (temp.length) h += '<div class=\"rl-nota\">📅 '",
+   "para": "    if (false) h += '<div class=\"rl-nota\">📅 '"
+  },
+  {
+   "nome": "t9 a nota conta só as com casa",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "temp = lista(r, 'casas').concat(lista(r, 'sem_casa')).filter(",
+   "para": "temp = lista(r, 'casas').filter("
+  },
+  {
+   "nome": "t10 a temporada que não leu calada na tela",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "if (e.giro && e.giro.temporada_erro) h +=",
+   "para": "if (false) h +="
+  },
+  {
+   "nome": "t11 a empresa sem dias: sem os da temporada",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "(daTemp ? ' (menos ' + milhar(daTemp) + ' da 📅 temporada)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t12 os da temporada de outra empresa",
+   "arquivo": "lib/checkout/painel/relatorio-casas-galpao.js",
+   "de": "return c.empresa === e.id; }).length;",
+   "para": "return true; }).length;"
   }
  ]
 }
