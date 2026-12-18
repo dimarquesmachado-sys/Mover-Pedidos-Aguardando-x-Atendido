@@ -112,7 +112,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
-| 8b2 | Juntar e liberar espaço | ⬜ |
+| 8b2 | Juntar e liberar espaço | 🔄 ✅ (8b2a) a conta · ⬜ (8b2b) a rota (as duas empresas, as listas) e a tarefa na 📋 fila · ⬜ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
@@ -659,6 +659,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produtos diferentes no mesmo palete; nunca junta caixas de medidas diferentes do mesmo produto sem conferir que cabem; nunca
   junta caixa com código e peça solta na mesma posição (o `levar`); o ganho de cada proposta é mostrado (quantas posições
   ficam livres).
+- **Feito (8b2a, 18/12) — a conta** (`lib/galpao-juntar › propor`, pura; pra uma empresa, olhando o galpão das duas). **Pra casa:** a
+  peça solta do produto fora da casa (a fixada, ou a sugerida onde ele já está) vai pra ela até o que cabe — a ocupação da casa com
+  tudo o que tem lá, das duas empresas; a do alto primeiro, depois a que deixa a posição livre. A casa com caixa fechada dele não
+  recebe solta (a reposição abre a caixa lá); a casa com outro produto, a regra do 📥 Guardar (D6): no porta-palete nada, na bandeja com
+  2 outros nada; a casa vazia só com o 📋 inventário terminado (D18); a casa no alto não recebe solta de A/B. **Reserva:** as caixas fechadas de uma posição que só tem esse produto, mal usada (menos de 20%) ou com o produto em 3+
+  posições, vão TODAS pra outra posição de reserva dele, na mesma forma (a caixa master da mesma medida e das mesmas peças por caixa,
+  ou as com código todas de medida igual — a conta do quanto cabe usa uma caixa de referência), a que já tem mais e as comporta (a ocupação exata,
+  sem arredondar); a casa de outro produto (das duas empresas) não recebe, mesmo sem nada dele lá ainda. A casa nunca sai nem recebe caixa; a posição que vai ficar livre
+  não recebe e a que recebe não sai (sem corrente). Só o que nenhuma lista de separação escolheu, e só com a conta do quanto cabe (sem
+  medida, fora). Cada proposta diz se deixa a posição livre e se tira do alto; as que liberam posição vêm primeiro.
 
 ### 8b3 — Troca de lugar (o que sobe, o que desce)
 

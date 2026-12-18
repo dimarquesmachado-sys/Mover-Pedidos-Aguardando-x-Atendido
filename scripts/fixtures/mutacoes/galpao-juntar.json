@@ -1,0 +1,279 @@
+{
+ "origem": "18/12/2026 — passo 8b2a do norte do estoque: 🧩 juntar e liberar espaço (a conta) — o norte: \"Perder espaço deixando uma caixa só onde cabem 20 acontece depois da separação ir tirando\"",
+ "testes": [
+  "scripts/teste-galpao-juntar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a casa sugerida onde ele não está recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "if (!c || c.empresa !== EU || typeof c.sku !== 'string' || !c.sku || typeof c.codigo !== 'string' || !(c.fixa === true || c.ja_esta === true)) continue;",
+   "para": "if (!c || c.empresa !== EU || typeof c.sku !== 'string' || !c.sku || typeof c.codigo !== 'string') continue;"
+  },
+  {
+   "nome": "c2 a casa fora das cadastradas recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (!posicoes[C] || saem.has(C)) continue;",
+   "para": "    if (saem.has(C)) continue;"
+  },
+  {
+   "nome": "c3 a solta de A sobe pra casa no alto",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (alto(C) && COM_CASA.indexOf(classes[s]) >= 0) continue;",
+   "para": ""
+  },
+  {
+   "nome": "c4 a solta se mistura com a caixa fechada da casa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (naCasa && !solta(naCasa)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "c5 a casa vazia com o inventário andando",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (!ali(C).length && x.inventario_terminado !== true) continue;",
+   "para": ""
+  },
+  {
+   "nome": "c6 a casa sem a conta de tudo",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (!(cabem > 0) || oc == null) continue;\n    let sobra",
+   "para": "    if (!(cabem > 0)) continue;\n    let sobra"
+  },
+  {
+   "nome": "c7 a casa sem a ocupação dos outros",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "let sobra = Math.floor((1 - oc) * cabem + EPS);",
+   "para": "let sobra = Math.floor(cabem + EPS) - (naCasa ? naCasa.qtd : 0);"
+  },
+  {
+   "nome": "c8 a solta da casa como origem",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (X === C || saem.has(X) || entram.has(X) || ehCasa(s, X)) continue;\n      const it = meu(X, s);\n      if (!it || !solta(it)) continue;",
+   "para": "      if (saem.has(X) || entram.has(X)) continue;\n      const it = meu(X, s);\n      if (!it || !solta(it)) continue;"
+  },
+  {
+   "nome": "c9 a caixa fechada vai pra casa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (!it || !solta(it)) continue;\n      const lv",
+   "para": "      if (!it) continue;\n      const lv"
+  },
+  {
+   "nome": "c10 a reservada pela lista sai",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "const lv = Math.min(livre(s, X), it.qtd);",
+   "para": "const lv = it.qtd;"
+  },
+  {
+   "nome": "c11 o alto sem vir primeiro",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "origens.sort((a, b) => (alto(b.X) ? 1 : 0) - (alto(a.X) ? 1 : 0) || ",
+   "para": "origens.sort((a, b) => "
+  },
+  {
+   "nome": "c12 passa do que cabe na casa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      const q = Math.min(g.lv, sobra);",
+   "para": "      const q = g.lv;"
+  },
+  {
+   "nome": "c13 a casa não conta o que já foi",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      somar(C, q, cabem);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "c14 libera sem ser sozinha",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "libera: g.so && q === g.it.qtd, do_alto",
+   "para": "libera: q === g.it.qtd, do_alto"
+  },
+  {
+   "nome": "c15 a cabeVazia que quebra derruba",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      try { cab = typeof x.cabeVazia === 'function' ? x.cabeVazia(C, s) : null; } catch (e) { cab = null; }",
+   "para": "      cab = x.cabeVazia(C, s);"
+  },
+  {
+   "nome": "r2 a master aberta é fechada",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "&& it.medida && it.qtd % it.por_caixa === 0) return",
+   "para": "&& it.medida) return"
+  },
+  {
+   "nome": "r3 a casa sai",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (ehCasa(s, X) || !posicoes[X]) continue;",
+   "para": "      if (!posicoes[X]) continue;"
+  },
+  {
+   "nome": "r4 com outro produto",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (ali(X).length !== 1) continue;",
+   "para": ""
+  },
+  {
+   "nome": "r5 sem a conta entra",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (!f || !(cabem > 0) || oc == null) continue;",
+   "para": "      if (!f) continue;"
+  },
+  {
+   "nome": "r6 outra medida junta",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": ": MedidaCaixa.mesma(a.f.medida, b.f.medida) && a.f.por_caixa === b.f.por_caixa);",
+   "para": ": a.f.por_caixa === b.f.por_caixa);"
+  },
+  {
+   "nome": "r7 outras peças por caixa juntam",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "MedidaCaixa.mesma(a.f.medida, b.f.medida) && a.f.por_caixa === b.f.por_caixa);",
+   "para": "MedidaCaixa.mesma(a.f.medida, b.f.medida));"
+  },
+  {
+   "nome": "r9 sai sem estar mal usada nem espalhado",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "cand.filter((a) => a.oc < limiar || onde.length >= ESPALHADO)",
+   "para": "cand.filter((a) => true)"
+  },
+  {
+   "nome": "r10 o espalhado com 2",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "onde.length >= ESPALHADO",
+   "para": "onde.length >= 2"
+  },
+  {
+   "nome": "r11 a reservada pela lista sai inteira",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (livre(s, a.X) < a.it.qtd) continue;   /* (uma lista",
+   "para": "      if (false) continue;   /* (uma lista"
+  },
+  {
+   "nome": "r12 passa do que cabe no destino",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": ".filter((y) => y.sobra >= a.f.caixas)",
+   "para": ".filter((y) => y.sobra >= 0)"
+  },
+  {
+   "nome": "r13 o destino com menos",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "sort((u, v) => v.b.f.caixas - u.b.f.caixas ||",
+   "para": "sort((u, v) => u.b.f.caixas - v.b.f.caixas ||"
+  },
+  {
+   "nome": "r14 o destino não conta o que já recebeu",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      somar(dest.b.X, a.f.caixas, dest.b.cabem);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "r15 corrente: a que recebe sai",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (saem.has(a.X) || entram.has(a.X)) continue;",
+   "para": "      if (saem.has(a.X)) continue;"
+  },
+  {
+   "nome": "r16 a que sai recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "const dest = cand.filter((b) => b.X !== a.X && !saem.has(b.X) && !casaDeOutro",
+   "para": "const dest = cand.filter((b) => b.X !== a.X && !casaDeOutro"
+  },
+  {
+   "nome": "r17 a de outra empresa nas propostas",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "const meu = (c, s) => ali(c).find((it) => it.empresa === EU && it.sku === s) || null;",
+   "para": "const meu = (c, s) => ali(c).find((it) => it.sku === s) || null;"
+  },
+  {
+   "nome": "o1 a ordem sem o que libera primeiro",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "const rk = (p) => (p.libera ? 0 : 2) + (p.do_alto ? 0 : 1);",
+   "para": "const rk = (p) => (p.do_alto ? 0 : 1);"
+  },
+  {
+   "nome": "o2 o resumo sem as livres",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    posicoes_livres: propostas.filter((p) => p.libera).length } };",
+   "para": "    posicoes_livres: propostas.length } };"
+  },
+  {
+   "nome": "e1 a ocupação arredondada",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (!ocup.has(c)) ocup.set(c, ocupacaoExata(ali(c)));",
+   "para": "    if (!ocup.has(c)) ocup.set(c, ali(c).length ? GPAL.ocupacaoDaPosicao(ali(c)).ocupacao : 0);"
+  },
+  {
+   "nome": "e2 a caixa com código pela regra de 2 cm",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "(a.f.forma === 'lpn' ? mesmasMedidas(a.f.medidas.concat(b.f.medidas)) :",
+   "para": "(a.f.forma === 'lpn' ? MedidaCaixa.mesma(a.f.medidas[0], b.f.medidas[0]) :"
+  },
+  {
+   "nome": "e3 a casa com outros recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (outros.size && (posicoes[C].tipo !== 'estante' || outros.size >= 2)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "e4 o palete com 1 outro recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "(posicoes[C].tipo !== 'estante' || outros.size >= 2)",
+   "para": "(outros.size >= 2)"
+  },
+  {
+   "nome": "e5 a bandeja com 2 outros recebe",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "|| outros.size >= 2)) continue;",
+   "para": "|| outros.size >= 3)) continue;"
+  },
+  {
+   "nome": "e6 o mesmo SKU da outra empresa não é outro",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "ali(C).filter((it) => !(it.empresa === EU && it.sku === s))",
+   "para": "ali(C).filter((it) => it.sku !== s)"
+  },
+  {
+   "nome": "e7 sem quantas tem conta zero",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "if (!c || c.caixas == null || tem == null || !(cabem > 0)) return null;",
+   "para": "if (!c || c.caixas == null || !(cabem > 0)) return null;"
+  },
+  {
+   "nome": "e8 a casa de outro recebe caixa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "&& !casaDeOutro(s, b.X) && igual(a, b))",
+   "para": "&& igual(a, b))"
+  },
+  {
+   "nome": "e9 a casa do mesmo SKU da outra empresa conta como dele",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "some(([k, cs]) => k !== EU + '|' + s &&",
+   "para": "some(([k, cs]) => k.slice(k.indexOf('|') + 1) !== s &&"
+  },
+  {
+   "nome": "e10 só a 1ª caixa de cada lado",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "mesmasMedidas(a.f.medidas.concat(b.f.medidas))",
+   "para": "mesmasMedidas([a.f.medidas[0], b.f.medidas[0]])"
+  },
+  {
+   "nome": "e11 sem a medida de cada caixa",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "&& ms.length === it.capacidade.tem ?",
+   "para": "&& ms.length > 0 ?"
+  },
+  {
+   "nome": "e12 o lado que falta vale",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "return v.every((n) => n > 0 && n === v[0]);",
+   "para": "return v.every((n) => n === v[0]);"
+  },
+  {
+   "nome": "e14 a parecida (0,5 cm) junta",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "return v.every((n) => n > 0 && n === v[0]);",
+   "para": "return v.every((n) => n > 0 && Math.abs(n - v[0]) <= 0.5);"
+  }
+ ],
+ "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto). O `a.f.forma === b.f.forma` do `igual` (r8 de antes) ficou equivalente: a caixa master não tem `medidas` e a com código não tem `medida`, então a comparação cruzada já dá falso — ele fica pela clareza."
+}
