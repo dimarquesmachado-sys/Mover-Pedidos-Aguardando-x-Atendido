@@ -1,0 +1,271 @@
+{
+ "origem": "18/12/2026 — passo 8b1d2b do norte do estoque: a ⬇️ reposição vira tarefa na 📋 fila (🔴 a urgente — D20 —, 🟡 a abaixo do mínimo)",
+ "testes": [
+  "scripts/teste-galpao-tarefas.js",
+  "scripts/teste-rotas-operacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a 🔴 da reposição fica fora",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "!(s.prioridade === 'vermelha' && tipoSis(s.id) === 'rp')",
+   "para": "!(false)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m2 qualquer 🔴 do sistema entra",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "!(s.prioridade === 'vermelha' && tipoSis(s.id) === 'rp')",
+   "para": "!(s.prioridade === 'vermelha' && true)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m4 a casa na área de defeito vira tarefa",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "|| !x.descer.length || defeito(x.casa)) continue;",
+   "para": "|| !x.descer.length || false) continue;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m7 a reposição não conta como fonte que leu",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "        if (!meio.length) fontes.push('rp');",
+   "para": "        if (!meio.length) void 0;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m8 a conta que não lê fica calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "!Array.isArray(rp.corpo.reposicoes)) avisos.push('a ⬇️ reposição não carregou: '",
+   "para": "!Array.isArray(rp.corpo.reposicoes)) [].push('a ⬇️ reposição não carregou: '",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m10 as tarefas sem a conta da reposição (a ligação)",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem) });",
+   "para": "    reposicao: undefined });",
+   "testes": [
+    "scripts/teste-rotas-operacao.js"
+   ]
+  },
+  {
+   "nome": "m11 o Mapeamento não entrega a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "  rotasGalpaoLocal.reposicaoAgora = reposicaoAgora;",
+   "para": "  void 0;",
+   "testes": [
+    "scripts/teste-rotas-operacao.js"
+   ]
+  },
+  {
+   "nome": "m12 a conta sem quem pediu",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "try { rp = await o.reposicao(quem); }",
+   "para": "try { rp = await o.reposicao(); }",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m13 o link pra outra tela",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "link: prefixo + '/localizacao-repor?sku=' + encodeURIComponent(x.sku) });",
+   "para": "link: prefixo + '/localizacao-reposicao?sku=' + encodeURIComponent(x.sku) });",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m14 pegar sem esperar a lista de agora",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "? await sistema(quem) : { itens: null, fontes: null, lido_em: null };",
+   "para": "? sistema(quem) : { itens: null, fontes: null, lido_em: null };",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "m15 a reposição que quebrou derruba a lista",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "      try { rp = await o.reposicao(quem); } catch (e) { rp = { st: 500, corpo: { ok: false, erro: String((e && e.message) || e) } }; }",
+   "para": "      rp = await o.reposicao(quem);",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n1 o nascimento não é gravado na lista",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "o && o.lido_em) && !gravar(d)) avisos.push(",
+   "para": "o && o.lido_em) && false) avisos.push(",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n2 o nascimento que não grava fica calado",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "&& !gravar(d)) avisos.push('não consegui gravar quando",
+   "para": "&& !gravar(d)) [].push('não consegui gravar quando",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n3 a tarefa sem a data de nascimento dela",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (t && nasceNaLista(t.id)) t.criada_em =",
+   "para": "if (false) t.criada_em =",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n4 a lista lenta apaga o nascimento",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (!lidoIso || !(lido > Date.parse(d.nascidas[id].visto || ''))) continue;",
+   "para": "if (!lidoIso) continue;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n5 a fonte pela metade diz que sumiu",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (vivas.has(id) || leu.indexOf(tipoSis(id)) < 0) continue;",
+   "para": "if (vivas.has(id)) continue;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n6 a lista lenta faz nascer de novo",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "      if (d.sumidas[t.id] && !(lido > Date.parse(d.sumidas[t.id]))) continue;",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n7 a que sumiu não é lembrada",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "delete d.nascidas[id]; d.sumidas[id] = lidoIso;",
+   "para": "delete d.nascidas[id];",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n8 a lembrança da que sumiu nunca passa",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (!(Date.parse(d.sumidas[id]) > agoraPadrao() - SUMIDA_MS))",
+   "para": "if (false)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n9 pegar a que a lista ainda não viu sem nascer",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "    const mudou = nascer(d, o.sistema, o.fontes, o.lido_em);\n    const sem =",
+   "para": "    const mudou = false;\n    const sem =",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n10 a hora da leitura é a do fim",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "    return { itens, avisos, fontes, lido_em };",
+   "para": "    return { itens, avisos, fontes, lido_em: new Date(agora()).toISOString() };",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n11 a lista sem as fontes e a hora",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "listar({ quem, sistema: s.itens, fontes: s.fontes, lido_em: s.lido_em });",
+   "para": "listar({ quem, sistema: s.itens });",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n12 pegar sem a hora da leitura",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "fontes: s.fontes, lido_em: s.lido_em }));",
+   "para": "fontes: s.fontes }));",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n13 o aviso da lista cai",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "avisos: s.avisos.concat(r.avisos || []) });",
+   "para": "avisos: s.avisos });",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n14 os avisos da conta ficam calados",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "for (const a of meio) avisos.push('a ⬇️ reposição: ' + String(a));",
+   "para": "for (const a of meio) [].push('a ⬇️ reposição: ' + String(a));",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n15 as medidas que não leram não contam",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": ".concat(rp.corpo.medidas_erro ? [rp.corpo.medidas_erro] : [])",
+   "para": ".concat([])",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n16 a leitura que a viu viva não fica",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "if (lidoIso && !(Date.parse(n.visto || '') >= lido)) { n.visto = lidoIso; mudou = true; }",
+   "para": "if (false) { n.visto = lidoIso; mudou = true; }",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n17 a pega recusada não grava o que o nascimento mudou",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "const sem = (r) => { if (mudou) gravar(d); return r; };",
+   "para": "const sem = (r) => r;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "n18 a pega lenta tira a pega de outro",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "(!(lido > 0) || Date.parse((d.pegas[k] && d.pegas[k].em) || '') < lido)",
+   "para": "true",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  }
+ ],
+ "_nota": "Sem mutação (equivalentes): o filtro da cor (a reposição sem cor vai pro doSistema, que já tira a que não é 🔴/🟡/🟢), o de `descer` vazio (a conta só dá cor a quem tem caixa pra descer) e o `.filter(Boolean)` das posições de onde descer (a conta sempre manda a posição). (18/12, o Codex no #1396) a data da tarefa deixou de vir do estoque (a última contagem do produto): ela nasce quando a lista a vê — m5/m6/m9 de antes saíram com o código delas. O `visto` do nascimento começa na hora da leitura que a viu (`lidoIso || em`): com a hora do fim (`em`) só fica mais cautelosa — a lista que começou no meio não a apaga —, sem caso que os testes separem."
+}

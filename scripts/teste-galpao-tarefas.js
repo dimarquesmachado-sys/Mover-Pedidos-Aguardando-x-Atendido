@@ -85,6 +85,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(L.tarefas.map((t) => [t.id, t.estado]), [[a2.id, 'de_outro'], ['sis:rc:A-01-01-02|P2', 'livre'], [a3.id, 'livre'], [a4.id, 'livre'], ['sis:mp:A-01-02-02', 'livre'], [a1.id, 'livre']],
     'a fila: 🔴, 🟡 (a do sistema é a mais velha), 🟢 (a do sistema de 01/12 antes); a malformada fica fora');
   assert.deepStrictEqual([L.tarefas[1].origem, L.tarefas[1].link, L.tarefas[0].pegou, L.novas, L.visto_em], ['sistema', '/x/localizacao?pos=A-01-01-02', { quem: 'Lucas', em: '2026-12-11T12:00:02.000Z' }, 5, null], 'as novas: as que não estão com outro');
+  /* (18/12, D20) a 🔴 do sistema: só a da ⬇️ reposição urgente ('sis:rp:') — outra 🔴 do sistema continua fora */
+  { const Lr = T.listar({ quem: 'ana', sistema: [{ id: 'sis:rp:A-09-01-01|P9', prioridade: 'vermelha', titulo: 'Repor P9 na A-09-01-01 (1 caixa)' }, { id: 'sis:mp:A-09-01-02', prioridade: 'vermelha', titulo: 'x' }] });
+    assert.deepStrictEqual(Lr.tarefas.filter((t) => t.origem === 'sistema').map((t) => [t.id, t.prioridade]), [['sis:rp:A-09-01-01|P9', 'vermelha']], 'só a reposição urgente é 🔴 do sistema'); }
   L = T.listar({ quem: 'LUCAS', sistema: SIS });
   assert.deepStrictEqual([L.tarefas[0].estado, L.novas], ['minha', 6], 'o nome sem diferença de maiúscula');
   /* dentro da mesma cor: a minha, a livre, a de outro — mesmo a de outro sendo a mais velha */
@@ -322,6 +325,161 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const y3 = await pedir('POST', '/emp/galpao-tarefas-criar', Object.assign({}, c, { envio: 'x' }), 'chefe');
     assert.deepStrictEqual([y3.st, y3.c.erro], [400, 'envio inválido']); }
 
+  /* ═══ G — (18/12, passo 8b1d2b) ⬇️ REPOR: a reposição com caixa pra descer vira tarefa (🔴 a urgente, 🟡 a abaixo do mínimo) ═══ */
+  { let rep = null, quemPediu = null;
+    const h2 = R.criar({ prefixo: '/emp', json, readBody: async (req) => req.corpo, validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+      souAdmin: (n) => n === 'chefe', CACHE_DIR: dirE, agora, ehDefeito: (e) => defeitos.has(e),
+      reposicao: async (quem) => { quemPediu = quem; if (rep === 'ESTOURA') throw new Error('caiu'); return typeof rep === 'function' ? rep() : rep; } });
+    const pedir2 = async (method, rota, corpo, quem) => { const res = {}; await h2({ headers: { cookie: 'u=' + quem }, corpo }, res, new URL('http://x' + rota), method); return { st: res.st, c: res.corpo }; };
+    const R4 = (extra) => Object.assign({ sku: 'P4', nome: 'P4', casa: 'A-01-01-01', tem: 1, prioridade: 'vermelha', motivo: 'repor', urgente: true, descer: [{ posicao: 'A-01-02-01', lpn: null, pecas: 2 }, { posicao: 'A-01-02-01', lpn: null, pecas: 2 }], avisos: [] }, extra);
+    const R8 = () => ({ sku: 'P8', casa: 'A-01-01-02', tem: 0, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'B-01-01-01', lpn: 'CXM-000001', pecas: 4 }], avisos: [] });
+    const comRep = (lista, extra) => ({ st: 200, corpo: Object.assign({ ok: true, reposicoes: lista, avisos: [] }, extra) });
+    const ID4 = 'sis:rp:A-01-01-01|P4', ID8 = 'sis:rp:A-01-01-02|P8';
+    const achar = (y, id) => y.c.tarefas.find((t) => t.id === id);
+    tick();
+    rep = comRep([R4(), R8(),
+      { sku: 'P7', casa: 'A-01-02-01', tem: 0, prioridade: null, motivo: 'sem_reserva', descer: [], avisos: ['nenhuma caixa do produto na reserva'] },
+      { sku: 'P6', casa: 'A-01-02-02', tem: 0, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'B-01-01-02', lpn: null, pecas: 1 }], avisos: [] }]);
+    const nasceu1 = new Date(relogio).toISOString();
+    let y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    const rp = y.c.tarefas.filter((t) => t.id.indexOf('sis:rp:') === 0);
+    assert.deepStrictEqual([y.st, quemPediu, y.c.avisos, rp.map((t) => [t.id, t.prioridade, t.titulo, t.posicao, t.sku, t.link])], [200, 'ana', [], [
+      [ID4, 'vermelha', 'Repor P4 na A-01-01-01 (2 caixas)', 'A-01-01-01', 'P4', '/emp/localizacao-repor?sku=P4'],
+      [ID8, 'amarela', 'Repor P8 na A-01-01-02 (1 caixa)', 'A-01-01-02', 'P8', '/emp/localizacao-repor?sku=P8']]],
+      'a 🔴 e a 🟡 com caixa pra descer; a sem caixa não é tarefa; a casa na área de defeito fica fora');
+    { const i = y.c.tarefas.findIndex((t) => t.id === ID4);
+      assert.ok(y.c.tarefas.slice(0, i).every((t) => t.prioridade === 'vermelha') && y.c.tarefas.slice(i + 1).every((t) => t.prioridade !== 'vermelha' || t.estado !== 'livre'), 'com as 🔴, antes das 🟡'); }
+    assert.deepStrictEqual([rp[0].detalhe, rp[1].detalhe, rp[0].tipo], ['na hora — os pedidos de agora precisam de mais do que a casa tem: desça de A-01-02-01 e abra na casa (a ⬇️ Reposição)',
+      'a casa está abaixo do mínimo: desça de B-01-01-01 e abra na casa (a ⬇️ Reposição)', 'repor']);
+    /* (o Codex, #1396) sem data própria: nasce quando a lista a vê (e fica nessa data enquanto ela existir) */
+    assert.deepStrictEqual([rp[0].criada_em, rp[1].criada_em], [nasceu1, nasceu1], 'nasce quando a lista a vê');
+    tick();
+    assert.deepStrictEqual([achar(await pedir2('GET', '/emp/galpao-tarefas', null, 'bia'), ID4).criada_em], [nasceu1], 'a mesma vez: a mesma data');
+    /* o sinal das novas: a Ana abriu a lista; a reposição que aparece DEPOIS acende (a casa que a separação esvaziou não deixa data no estoque) */
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-visto', {}, 'ana')).st, 200);
+    tick();
+    assert.strictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.novas, 0, 'nada novo depois do visto');
+    tick();
+    const R9 = { sku: 'P9', casa: 'A-01-02-02', tem: 0, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'B-01-01-01', lpn: null, pecas: 3 }], avisos: [] };
+    defeitos.delete('A-01-02-02');
+    rep = comRep([R4(), R8(), R9]);
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([y.c.novas, achar(y, 'sis:rp:A-01-02-02|P9').criada_em], [1, new Date(relogio).toISOString()], 'a reposição nova acende o sinal');
+    defeitos.add('A-01-02-02');
+    /* pegar a reposição; a casa coberta (some) e depois precisa de novo: é OUTRA vez dela — a pega de antes não vale, nasce de novo */
+    rep = comRep([R4(), R8()]);
+    y = await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia');
+    assert.deepStrictEqual([y.st, y.c.tarefa.estado], [200, 'minha']);
+    assert.strictEqual(achar(await pedir2('GET', '/emp/galpao-tarefas', null, 'bia'), ID4).estado, 'minha');
+    tick(); rep = comRep([R8()]);
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 404, 'a casa coberta: "já foi feita" (404: a fonte leu, não é "não sei")');
+    assert.ok(!(await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.tarefas.some((t) => t.id === ID4));
+    tick(); rep = comRep([R4(), R8()]);
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em, achar(y, ID8).criada_em], ['livre', new Date(relogio).toISOString(), nasceu1], 'voltou: outra vez dela (a pega de antes não vale); a P8, que não sumiu, fica na data dela');
+    /* (o Codex, #1396) a conta pela metade: os avisos dela vêm junto; o que deu aparece; a que falta não é "feita" (a pega e a data ficam) */
+    const nasceu4 = achar(y, ID4).criada_em;
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+    tick();
+    rep = comRep([R8()], { avisos: ['o giro da GOOD Import não leu (x): as casas dela ficam de fora', 'a fila do checkout não leu (y): a urgência não se sabe — só o mínimo vale'], medidas_erro: 'as medidas das posições não leram' });
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([y.c.avisos, !!achar(y, ID8), !!achar(y, ID4)], [['a ⬇️ reposição: o giro da GOOD Import não leu (x): as casas dela ficam de fora',
+      'a ⬇️ reposição: a fila do checkout não leu (y): a urgência não se sabe — só o mínimo vale', 'a ⬇️ reposição: as medidas das posições não leram'], true, false], 'os avisos da conta vêm junto');
+    assert.deepStrictEqual([(await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'ana')).st, (await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID8 }, 'ana')).st], [503, 200], 'a que falta na conta pela metade: "não sei"');
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-soltar', { id: ID8 }, 'ana')).st, 200);
+    tick(); rep = comRep([R4(), R8()], { medidas_erro: 'as medidas das posições não leram' });
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.deepStrictEqual([y.c.avisos, achar(y, ID4).estado, achar(y, ID4).criada_em], [['a ⬇️ reposição: as medidas das posições não leram'], 'minha', nasceu4], 'voltou inteira: a pega e a data ficaram');
+    tick(); rep = comRep([R8()], { medidas_erro: 'as medidas das posições não leram' });
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 503, 'só as medidas faltando: também "não sei"');
+    /* (o Codex, #1396) a lista lenta, lida ANTES: não apaga o nascimento que outra acabou de gravar, nem faz nascer de novo a que sumiu */
+    { let solta;
+      tick(); rep = () => new Promise((r) => { solta = r; });
+      const lenta = pedir2('GET', '/emp/galpao-tarefas', null, 'ana');   /* (vai chegar sem a P4) */
+      await new Promise((r) => setImmediate(r));
+      tick(); rep = comRep([R4(), R8()]);
+      assert.strictEqual(achar(await pedir2('GET', '/emp/galpao-tarefas', null, 'bia'), ID4).criada_em, nasceu4, 'ela nunca saiu (a conta pela metade não disse que foi feita)');
+      tick(); rep = comRep([R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');   /* sumiu (a casa coberta) */
+      tick(); rep = comRep([R4(), R8()]);
+      assert.strictEqual(achar(await pedir2('GET', '/emp/galpao-tarefas', null, 'bia'), ID4).criada_em, new Date(relogio).toISOString(), 'voltou: nasce de novo');
+      const nasceu5 = new Date(relogio).toISOString();
+      tick();
+      solta(comRep([R8()]));   /* a lenta chega agora, sem a P4 — mas começou ANTES de ela nascer de novo */
+      await lenta;
+      tick(); rep = comRep([R4(), R8()]);
+      assert.strictEqual(achar(await pedir2('GET', '/emp/galpao-tarefas', null, 'bia'), ID4).criada_em, nasceu5, 'a lenta não apagou o nascimento');
+      /* a lenta que viu a P4 antes de ela sumir não a faz nascer de novo */
+      tick(); rep = () => new Promise((r) => { solta = r; });
+      const lenta2 = pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+      await new Promise((r) => setImmediate(r));
+      tick(); rep = comRep([R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');   /* sumiu */
+      tick();
+      solta(comRep([R4(), R8()]));
+      y = await lenta2;
+      assert.strictEqual(achar(y, ID4).criada_em, null, 'a lenta mostra a que viu, sem nascer de novo');
+      tick(); rep = comRep([R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      const d = JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8'));
+      assert.deepStrictEqual([ID4 in d.nascidas, typeof d.sumidas[ID4]], [false, 'string'], 'a que sumiu fica lembrada, sem nascimento');
+      /* pegar a que voltou ANTES de a lista vê-la: nasce na pega (a pega é desta vez dela) */
+      tick(); rep = comRep([R4(), R8()]);
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick();
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em], ['minha', new Date(relogio - 1000).toISOString()], 'pegou antes de a lista ver: é dele');
+      tick(); rep = comRep([R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      relogio += 2 * 3600000; rep = comRep([R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.strictEqual(ID4 in JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).sumidas, false, 'a lembrança da que sumiu passa (uma hora)');
+      /* (o Codex, #1396) a pega recusada (404: sumiu) grava o fim dela — a volta, antes de uma lista ver que sumiu, é outra vez */
+      tick(); rep = comRep([R4(), R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick(); rep = comRep([R8()]);
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'ana')).st, 404);
+      tick(); rep = comRep([R4(), R8()]);
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+      assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em], ['livre', new Date(relogio).toISOString()], 'a pega recusada gravou que ela sumiu');
+      /* (o Codex, #1396) a pega lenta, com a lista lida ANTES: não tira a pega que outro fez depois, nem acaba a vez que outro viu */
+      const nasceu6 = achar(y, ID4).criada_em;
+      tick(); rep = () => new Promise((r) => { solta = r; });
+      const pegaLenta = pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID8 }, 'ana');
+      await new Promise((r) => setImmediate(r));
+      tick(); rep = comRep([R4(), R8()]);
+      await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick();
+      solta(comRep([R8()]));   /* (a lenta não viu a P4) */
+      assert.strictEqual((await pegaLenta).st, 200);
+      tick();
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.deepStrictEqual([achar(y, ID4).estado, achar(y, ID4).criada_em], ['minha', nasceu6], 'a pega da Bia e a vez ficaram');
+      assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-soltar', { id: ID8 }, 'ana')).st, 200); }
+    /* o nascimento que não grava: o aviso (o sinal pode acender de novo) — a lista sai */
+    { const tmpT = GT.arquivo(dirE) + '.tmp-' + process.pid;
+      tick(); rep = comRep([R4(), R8()]);
+      fs.mkdirSync(tmpT);
+      y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+      fs.rmdirSync(tmpT);
+      assert.deepStrictEqual([y.st, y.c.avisos, !!achar(y, ID4)], [200, ['não consegui gravar quando as tarefas do sistema apareceram: o sinal das novas pode acender de novo'], true]); }
+    assert.deepStrictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, [], 'gravou na próxima');
+    /* a conta que não lê (a vizinha fora, ou o erro): o aviso — as outras tarefas continuam; pegar a reposição: "não sei" (503) */
+    rep = { st: 502, corpo: { ok: false, erro: 'sem a resposta da GOOD Import (x): as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta' } };
+    y = await pedir2('GET', '/emp/galpao-tarefas', null, 'ana');
+    assert.deepStrictEqual([y.st, y.c.avisos, y.c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0), y.c.tarefas.some((t) => t.id.indexOf('sis:mp:') === 0)],
+      [200, ['a ⬇️ reposição não carregou: sem a resposta da GOOD Import (x): as casas são escolhidas com as duas empresas — sem ela, nenhuma reposição é proposta'], false, true]);
+    assert.strictEqual((await pedir2('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'ana')).st, 503, 'a fonte que não leu: "não sei"');
+    assert.ok(ID4 in JSON.parse(fs.readFileSync(GT.arquivo(dirE), 'utf8')).nascidas, 'a fonte que não leu não apaga o nascimento');
+    rep = 'ESTOURA';
+    assert.deepStrictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['a ⬇️ reposição não carregou: caiu']);
+    rep = { st: 200, corpo: { ok: true } };
+    assert.deepStrictEqual((await pedir2('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['a ⬇️ reposição não carregou: erro desconhecido'], 'a resposta sem a lista');
+    /* sem a conta ligada (a rota montada sem ela): nada de reposição, sem aviso */
+    assert.ok(!(await pedir('GET', '/emp/galpao-tarefas', null, 'ana')).c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0)); }
+
   _fim = true;
-  console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso');
+  console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso; (18/12) a ⬇️ reposição como tarefa — 🔴 a urgente, 🟡 a abaixo do mínimo, nascida quando a lista a vê (a lenta não apaga nem refaz), os avisos da conta junto');
 })().catch((e) => { console.error(e); process.exit(1); });

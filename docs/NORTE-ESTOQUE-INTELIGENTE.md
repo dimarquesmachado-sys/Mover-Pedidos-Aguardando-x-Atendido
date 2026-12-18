@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ⬜ (8b1d2b) a tarefa na 📋 fila |
+| 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
@@ -620,7 +620,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   produto abre o fazer — embaixo dele no celular, ao lado no notebook: as caixas que descem, bipar a caixa (a etiqueta CXM, ou a posição
   da caixa sem etiqueta) e bipar a casa. Deu certo: a lista se refaz (a casa coberta some). A conta que mudou: a lista de novo. Sem rede:
   ↻ Enviar de novo com o mesmo envio (não abre duas vezes). `?sku=` abre direto o produto (o link da tarefa).
-- **Falta.** (8b1d2b) a tarefa na 📋 fila (🔴/🟡, D20 — as do sistema eram só 🟡/🟢: a 🔴 entra só pra reposição), com o link pra tela.
+- **Feito (8b1d2b, 18/12) — a tarefa na 📋 fila** (`lib/checkout/rotas-galpao-tarefas`, a fonte `rp`, da mesma conta da tela): cada
+  reposição com caixa pra descer vira "Repor X na casa (N caixas)" — 🔴 a urgente (a barra vermelha do checkout aparece na hora, D20 —
+  a única 🔴 que o sistema manda; `lib/galpao-tarefas` › `doSistema` aceita só ela), 🟡 a abaixo do mínimo —, com o ↗ Abrir na tela ⬇️
+  Reposição no produto. Some sozinha quando a casa fica coberta. Ela não deixa data no estoque (a casa que a separação esvaziou, os
+  pedidos que chegaram): nasce quando a 📋 lista a vê, e a que volta depois de feita é outra vez (a pega de antes não vale, o sinal das
+  novas acende — o Codex, #1396). A conta que não lê (a vizinha fora) é aviso, nunca "nenhuma tarefa"; a que veio pela metade (o giro
+  de uma empresa, a fila do checkout, as medidas) mostra o que deu, com o aviso, e não diz que a que falta foi feita.
 
 ### 8b2 — Juntar e liberar espaço
 

@@ -18,7 +18,8 @@
      4. as cinco peças de rota DE VERDADE aceitam o que a peça entrega (nenhuma reclama de chave faltando);
      5. peça esquecida derruba o BOOT dizendo o nome dela (antes era ReferenceError no boot; numa lista viraria
         `undefined` calado, estourando só na 1ª requisição);
-     6. empresa NOVA: prefixo, pasta, env do depósito e id saem da convenção, sem escrever nada. */
+     6. empresa NOVA: prefixo, pasta, env do depósito e id saem da convenção, sem escrever nada;
+     7. (18/12) as 📋 tarefas recebem a conta da ⬇️ reposição do Mapeamento da empresa. */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -157,6 +158,21 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     for (const n of L.PECAS) assert.strictEqual(recebeu[n].prefixo, '/nova-checkout-offline', 'empresa nova: prefixo fora da convenção em ' + n);
     assert.deepStrictEqual(recebeu['rotas-contagem'].empresa, { pasta: 'nova-checkout-offline', envDeposito: 'NOVABKP_DEPOSITO_GERAL' }, 'empresa nova: pasta/env do depósito fora da convenção');
     assert.strictEqual(recebeu['rotas-nf-anexar'].empresaId, 'nova');
+  }
+
+  /* 7) (18/12, passo 8b1d2b do norte do estoque) as 📋 TAREFAS recebem a conta da ⬇️ reposição — a do Mapeamento DESTA empresa
+     (lib/checkout/rotas-galpao-local › reposicaoAgora, a mesma do GET /localizacao-reposicao): a tarefa de repor nasce dela */
+  {
+    const kt = require.resolve(path.join(L.RAIZ, 'lib', 'checkout', 'rotas-galpao-tarefas.js'));
+    const salvo = require.cache[kt];
+    let recebeu = null;
+    try {
+      require.cache[kt] = { id: kt, filename: kt, loaded: true, exports: { criar: (cfg) => { recebeu = cfg; return async () => false; } } };
+      criar('girassol', completo());
+    } finally { if (salvo) require.cache[kt] = salvo; else delete require.cache[kt]; }
+    assert.strictEqual(typeof (recebeu && recebeu.reposicao), 'function', 'as tarefas sem a conta da reposição');
+    const r = await recebeu.reposicao('ana');
+    assert.ok(r && Number.isInteger(r.st) && r.corpo && typeof r.corpo.ok === 'boolean', 'a conta da reposição respondeu { st, corpo }: ' + JSON.stringify(r).slice(0, 200));
   }
 
   console.log('ok — rotas da operação: uma ligação pras três; cada peça de rota recebe o que recebia do bloco escrito à mão (chave por chave), na mesma ordem e com os mesmos argumentos; peça esquecida derruba o boot pelo nome; empresa nova sai da convenção');
