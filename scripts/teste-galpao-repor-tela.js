@@ -64,7 +64,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     vm.createContext(caixa);
     for (const b of BLOCOS) vm.runInContext(b, caixa);
     caixa.somBipe = (ok) => sons.push(ok);
-    const clicarAcao = (acao) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: { acao }, disabled: false } : null) } });
+    const clicarAcao = (acao, sku) => ouv.click({ target: { closest: (s) => (s === 'button[data-acao]' ? { dataset: Object.assign({ acao }, sku ? { sku } : {}), disabled: false } : null) } });
     const tocar = (sku) => ouv.click({ target: { closest: (s) => (s === '.rep[data-sku]' ? { dataset: { sku } } : null) } });
     const enviar = (form, v) => { el(form === 'formCaixa' ? 'fCaixa' : 'fCasa').value = v; ouv.submit({ target: { id: form }, preventDefault() {} }); };
     return { el, pedidos, sons, clicarAcao, tocar, enviar, lista: () => el('lista').innerHTML, lado: () => el('lado'), msg: () => el('msg').textContent, armazem: () => caixa.localStorage._g };
@@ -156,6 +156,15 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(t2.lista().includes('✓ CXM-000301 (de B-05-04-01)') && t2.lista().includes('data-acao="reenviar"') && t2.lista().includes('id="formCasa"'), t2.lista());
     t2.enviar('formCasa', 'A-02-01-02'); await folga();
     assert.deepStrictEqual(ultimo(t2, '/localizacao-repor').corpo, p2, 'a outra tela manda o mesmo');
+    /* (o Codex, #1395) o produto SAIU da lista (a casa ficou coberta — talvez pela caixa que abriu): o sem resposta continua à vista, com o
+       ↻ Enviar de novo, até a resposta do servidor */
+    { const semLum = () => { const r = REPS(); r.reposicoes = r.reposicoes.filter((x) => x.sku !== 'LUM'); return r; };
+      const t3 = montar({ '/localizacao-reposicao': semLum, '/localizacao-repor': () => ({ ok: true, repetido: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301' }) },
+        { guardado: new Map(t.armazem()) });
+      await folga();
+      assert.ok(t3.lista().includes('<div class="pend"><span class="txt">⏳ <b>LUM</b>: CXM-000301 (de <span class="nw">B-05-04-01</span>) → casa <span class="nw">A-02-01-02</span> ficou sem resposta</span><button type="button" class="peq principal" data-acao="reenviar" data-sku="LUM">'), t3.lista().slice(0, 400));
+      t3.clicarAcao('reenviar', 'LUM'); await folga();
+      assert.deepStrictEqual([ultimo(t3, '/localizacao-repor').corpo, t3.msg(), t3.lista().includes('class="pend"')], [p2, '✓ CXM-000301 aberta na casa A-02-01-02 — lá agora: 14 peças (já tinha sido aberta)', false]); }
     const nGet = quantos(t, '/localizacao-reposicao');
     resp = () => ({ ok: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301' });
     t.clicarAcao('reenviar'); await folga();

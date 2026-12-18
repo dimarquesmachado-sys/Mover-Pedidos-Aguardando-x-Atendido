@@ -79,6 +79,7 @@
   .faz .passo-ok{font-size:14px;color:var(--confere);margin-top:6px}
   .faz .rodape{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
   .vazio{color:var(--calmo);padding:6px 0}
+  .pend{font-size:14px;color:var(--pedido);display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--linha);margin-bottom:6px} .pend .txt{flex:1 1 auto;min-width:0} .pend button{white-space:nowrap;flex:none}
   @media (max-width:899px){
     .duas{grid-template-columns:minmax(0,1fr)}
     #lado{display:none}
@@ -243,6 +244,14 @@ function desenhar(){
     g.itens.push(x);
   }
   let h = '';
+  /* (o Codex, #1395) o pedido SEM RESPOSTA de um produto que saiu da lista (a casa ficou coberta — talvez por ele mesmo — ou deixou de
+     receber caixa): continua à vista, com o ↻ Enviar de novo, até a resposta do servidor (que diz se abriu) */
+  const orfaos = Object.keys(pendentes).filter((k) => !comCor.some((x) => x.sku === k));
+  for (const k of orfaos) {
+    const pc = pendentes[k].corpo;
+    h += '<div class="pend"><span class="txt">⏳ <b>' + esc(k) + '</b>: ' + (pc.caixa ? esc(pc.caixa) + ' (de <span class="nw">' + esc(pc.de) + '</span>)' : 'caixa de <span class="nw">' + esc(pc.de) + '</span>') + ' → casa <span class="nw">' + esc(pc.para) +
+      '</span> ficou sem resposta</span><button type="button" class="peq principal" data-acao="reenviar" data-sku="' + esc(k) + '">↻ Enviar de novo</button></div>';
+  }
   if (carregou && !comCor.length) h += '<div class="vazio">✓ Nenhuma casa precisa de caixa agora.</div>';
   for (const g of ruas) {
     h += '<div class="rua">Rua ' + esc(g.rua) + ' · ' + g.itens.length + (g.itens.length === 1 ? ' reposição' : ' reposições') + '</div>';
@@ -346,7 +355,7 @@ document.addEventListener('click', (ev) => {
     if (ocupado) return;
     if (a === 'fechar') { aberta = null; caixa = null; dizer(''); desenhar(); }   /* (o sem resposta fica guardado: abrir de novo volta nele) */
     else if (a === 'outra') { if (aberta && pendenteDe(aberta)) { dizer('⚠️ ' + SEM_RESPOSTA, 'erro'); return; } caixa = null; dizer(''); desenhar(); }
-    else if (a === 'reenviar' && aberta && pendenteDe(aberta)) enviar(pendenteDe(aberta));
+    else if (a === 'reenviar') { const k = (bt.dataset && bt.dataset.sku) || aberta; if (k && pendenteDe(k)) enviar(pendenteDe(k)); }   /* (o do detalhe, ou o de um produto que saiu da lista) */
     return;
   }
   const rep = ev.target && ev.target.closest ? ev.target.closest('.rep[data-sku]') : null;

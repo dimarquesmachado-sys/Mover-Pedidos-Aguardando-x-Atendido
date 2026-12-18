@@ -31,8 +31,8 @@
   {
    "nome": "t5 o Enviar de novo com outro envio",
    "arquivo": "lib/checkout/painel/repor.html",
-   "de": "else if (a === 'reenviar' && aberta && pendenteDe(aberta)) enviar(pendenteDe(aberta));",
-   "para": "else if (a === 'reenviar' && aberta && pendenteDe(aberta)) enviar(Object.assign({}, pendenteDe(aberta), { envio: 'rep-outro00000' }));"
+   "de": "if (k && pendenteDe(k)) enviar(pendenteDe(k)); }",
+   "para": "if (k && pendenteDe(k)) enviar(Object.assign({}, pendenteDe(k), { envio: 'rep-outro00000' })); }"
   },
   {
    "nome": "t6 a conta que mudou não refaz a lista",
@@ -159,6 +159,18 @@
    "arquivo": "lib/checkout/painel/repor.html",
    "de": "    const r = await api('/localizacao-repor', corpo);\n    delete pendentes[corpo.sku]; guardarPendentes();",
    "para": "    const r = await api('/localizacao-repor', corpo);"
+  },
+  {
+   "nome": "t28 (o Codex, #1395) o sem resposta de quem saiu da lista some",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "  const orfaos = Object.keys(pendentes).filter((k) => !comCor.some((x) => x.sku === k));",
+   "para": "  const orfaos = [];"
+  },
+  {
+   "nome": "t29 o Enviar de novo de quem saiu da lista não manda",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "const k = (bt.dataset && bt.dataset.sku) || aberta;",
+   "para": "const k = aberta;"
   }
  ],
  "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."
