@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 8b1 | Reposição: descer caixa master do pulmão pro picking | ⬜ |
+| 8b1 | Reposição: descer caixa master do pulmão pro picking | 🔄 ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ⬜ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ⬜ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ⬜ (8b1d) a tarefa na 📋 fila e o fazer |
 | 8b2 | Juntar e liberar espaço | ⬜ |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
@@ -583,6 +583,18 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   que não é do produto
   é recusada; a casa nunca passa da capacidade física; com peça solta na casa abaixo do mínimo, sempre há uma caixa que cabe
   (6f); as peças repostas são as da caixa bipada (o registro dela), não a média do produto.
+
+- **Feito (8b1a, 17/12) — a conta** (`lib/galpao-reposicao` › `repor`, pura, de UMA casa). Nasce abaixo do mínimo, ou urgente quando
+  a demanda de agora passa do que a casa tem. Desce caixas inteiras (as peças de cada uma) até o alvo — na urgente, até a demanda + o
+  mínimo —, nunca passando da capacidade (a caixa que não cabe é pulada, vai a próxima que cabe); sem o alvo, UMA caixa. De onde: a
+  posição com menos caixas, depois a mais antiga. A falta da onda (o que a casa não cobre nem com as caixas que cabem) é dita, em
+  peças — a separação a tira da reserva pela regra 3b. Sem a medida da casa nenhuma caixa é proposta; a casa com caixa fechada (D11)
+  fica de fora; tudo dito. Os casos do Codex (80/100/20/300/150 → 170; 80/150/90 e 250/300/280) são o teste.
+- **Falta.** (8b1b) a rota que monta a reposição de cada casa — as duas empresas, a demanda da fila (cada pedido uma vez, sem o já
+  separado), as caixas da reserva que nenhuma lista escolheu —, de leitura; (8b1c) abrir a caixa INTEIRA na casa (`lib/galpao-estoque`,
+  com histórico e desfazer; as peças da caixa bipada, a recusada se não é do produto); (8b1d) a tarefa na 📋 fila e o fazer (bipar a
+  caixa e a casa), em lote por rua. **O dono decide:** a reposição urgente entra 🔴 na fila? (Em 11/12: "As do sistema sempre verde e
+  amarelo"; o princípio 7 diz que a casa que não cobre a lista de agora é 🔴.) E a normal (abaixo do mínimo) é 🟡 ou 🟢?
 
 ### 8b2 — Juntar e liberar espaço
 

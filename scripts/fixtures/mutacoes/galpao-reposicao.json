@@ -1,0 +1,122 @@
+{
+ "origem": "17/12/2026 — passo 8b1a do norte do estoque: a conta da reposição da casa (quando, quanto, de onde, a falta da onda)",
+ "testes": [
+  "scripts/teste-galpao-reposicao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 a demanda igual ao que tem vira urgente",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "demanda !== null && demanda > tem, abaixo",
+   "para": "demanda !== null && demanda >= tem, abaixo"
+  },
+  {
+   "nome": "r2 a urgente repõe só até o alvo",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  if (urgente) nivel = Math.max(alvo || 0, demanda + (minimo || 0));\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 a urgente sem o mínimo depois da onda",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "demanda + (minimo || 0));",
+   "para": "demanda);"
+  },
+  {
+   "nome": "r4 passa da capacidade",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "      if (fica + cx.pecas > cap) continue;",
+   "para": ""
+  },
+  {
+   "nome": "r5 não para no nível",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (nivel === null ? descer.length >= 1 : fica >= nivel) break fora;",
+   "para": "if (nivel === null ? descer.length >= 1 : fica >= nivel + 100000) break fora;"
+  },
+  {
+   "nome": "r6 a caixa que não cabe para tudo (não tenta a próxima)",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (fica + cx.pecas > cap) continue;",
+   "para": "if (fica + cx.pecas > cap) break fora;"
+  },
+  {
+   "nome": "r7 a reserva sem a ordem de menos caixas",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "return ps.sort((a, b) => a.caixas.length - b.caixas.length || (",
+   "para": "return ps.sort((a, b) => ("
+  },
+  {
+   "nome": "r8 a mais nova primeiro",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "a.desde && b.desde ? a.desde.localeCompare(b.desde)",
+   "para": "a.desde && b.desde ? b.desde.localeCompare(a.desde)"
+  },
+  {
+   "nome": "r9 a casa vira reserva de si mesma",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "!r.posicao || r.posicao === casa) continue;",
+   "para": "!r.posicao) continue;"
+  },
+  {
+   "nome": "r10 a caixa de peças desconhecidas desce",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": ".filter((c) => c && inteiroPos(c.pecas));",
+   "para": ".filter((c) => c);"
+  },
+  {
+   "nome": "r11 a falta da onda calada",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "const falta = urgente && demanda > fica ? demanda - fica : 0;",
+   "para": "const falta = 0;"
+  },
+  {
+   "nome": "r12 a casa de caixa fechada recebe caixa aberta",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  if (c.master === true) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "r13 sem a medida, propõe caixa",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  if (cap === null) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "r14 sem o alvo, desce várias",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "nivel === null ? descer.length >= 1 :",
+   "para": "nivel === null ? descer.length >= 5 :"
+  },
+  {
+   "nome": "r15 o alvo abaixo do que tem não desce nada",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  else if (nivel <= tem) { nivel = null;",
+   "para": "  else if (false) { nivel = null;"
+  },
+  {
+   "nome": "r16 sem o mínimo, diz que está tudo bem",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "    if (minimo === null) { avisos.push('sem o mínimo da casa (sem o giro): não se sabe se precisa repor'); return fim('sem_conta'); }\n",
+   "para": ""
+  },
+  {
+   "nome": "r17 sem a contagem da casa, segue a conta",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  if (tem === null) { avisos.push('sem a contagem da casa'); return fim('sem_conta'); }\n",
+   "para": ""
+  },
+  {
+   "nome": "r18 sem reserva vira não cabe",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  if (!ps.length) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "r19 a demanda estranha vira zero",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "    demanda = inteiroNaoNeg(x.demanda);",
+   "para": "    demanda = inteiroNaoNeg(x.demanda) || 0;"
+  }
+ ]
+}
