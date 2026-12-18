@@ -54,8 +54,11 @@ const CX = { l: 40, a: 30, p: 30 };
     readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
     readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'chefe' } : c === 'est' ? { nome: 'lucas' } : null), souAdmin: (q) => q === 'chefe',
     json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
-    ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => /^K-/.test(e), vizinha: viz });
-  let vizinha = null;
+    ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => /^K-/.test(e), vizinha: viz,
+    /* (8b1d1) a planta: a posição que saiu dela e a planta que não lê */
+    posicaoNaPlanta: (c) => (foraDaPlanta.has(c) ? { existe: false, erro: c + ' saiu da planta', certo: 'A-02-01-01' } : { existe: true }), erroDaPlanta: () => plantaErro });
+  let vizinha = null, plantaErro = null;
+  const foraDaPlanta = new Set();
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null));
   const hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
@@ -102,6 +105,59 @@ const CX = { l: 40, a: 30, p: 30 };
   /* (sem o alvo: a casa da GOOD fica no prédio sem medida, a área de picking não se sabe — 6f; a normal desce UMA caixa, dito) */
   assert.deepStrictEqual([r.o.reposicoes.map(resumo), r.o.reposicoes[0].avisos], [[['LUM', 'amarela', 'repor', 'A-02-01-02', 2, ['A-02-03-02:10'], 0]], ['sem o alvo da casa (sem o volume da peça): desce uma caixa só']],
     'o separado não conta: ' + JSON.stringify(r.o.reposicoes));
+
+  /* ═══ (8b1d1) ⬇️ FAZER A REPOSIÇÃO — POST /localizacao-repor: a caixa bipada aberta na casa, conferida contra a reposição de agora ═══ */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'K', predioDe: 1, predioAte: 1, nivelDe: 1, nivelAte: 1, aptos: 1 }).enderecos, 'x');   /* (a área de defeito: K) */
+  const repor = async (corpo, cookie) => { const res = {}; await hGira({ headers: { cookie: cookie || 'est' }, corpo }, res, new URL('http://x/girassol/localizacao-repor'), 'POST'); return res; };
+  const LUM = (extra) => Object.assign({ sku: 'LUM', de: 'A-02-03-02', para: 'A-02-01-02' }, extra || {});
+  const arqEst = path.join(gira, 'galpao-estoque.json'), estAntes = fs.readFileSync(arqEst, 'utf8');
+  assert.strictEqual((await repor(LUM(), 'nao')).st, 401);
+  /* as recusas — nada aberto */
+  const recusa = async (corpo, st, erro) => { const x = await repor(corpo); assert.deepStrictEqual([x.st, x.o.erro], [st, erro], JSON.stringify(x.o)); return x; };
+  await recusa(LUM({ para: 'Z-99-01-01' }), 400, 'Z-99-01-01 não está cadastrado — imprima a etiqueta em 🏷️ Endereços primeiro');
+  await recusa(LUM({ para: 'A-02-01-01' }), 400, 'A-02-01-01 não é a casa de LUM (a casa é A-02-01-02) — nada foi aberto');
+  let x = await recusa(LUM({ de: 'A-02-02-01' }), 409, 'a caixa de A-02-02-01 não está na reposição de agora — desça uma caixa de A-02-03-02 (nada foi aberto)');
+  assert.deepStrictEqual([x.o.mudou, x.o.descer.map((d) => d.posicao + ':' + d.pecas)], [true, ['A-02-03-02:10']], 'diz quais descer');
+  await recusa(LUM({ caixa: 'CXM-000123' }), 409, 'CXM-000123 não está na reposição de agora — desça uma caixa de A-02-03-02 (nada foi aberto)');
+  await recusa(LUM({ sku: 'BROCA' }), 409, 'BROCA não precisa de reposição agora (a casa cobre) — nada foi aberto');
+  await recusa(LUM({ sku: '' }), 400, 'falta o SKU do produto');
+  await recusa(LUM({ de: 'K-01-01-01' }), 400, 'K-01-01-01 é área de DEFEITO — a reposição é do estoque bom (nada foi aberto)');
+  foraDaPlanta.add('A-02-01-02');
+  x = await recusa(LUM(), 400, 'A-02-01-02 saiu da planta (a etiqueta do A-02-01-02 saiu de uso: lance no A-02-01-01)');
+  assert.strictEqual(x.o.fora, true);
+  foraDaPlanta.clear();
+  plantaErro = 'planta torta';
+  await recusa(LUM(), 409, 'a planta do galpão não pôde ser lida (planta torta) — sem saber o que é área de defeito, a reposição fica parada; chame o suporte');
+  plantaErro = null;
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'fora do ar' } }) } };
+  x = await repor(LUM());
+  assert.deepStrictEqual([x.st, /^a reposição de agora não leu \(sem a resposta da GOOD Import \(fora do ar\): .+\) — nada foi aberto$/.test(x.o.erro)], [502, true], JSON.stringify(x.o));
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
+  /* a casa que não recebe caixa agora (a da GOOD, pela vizinha — a dona: sem a medida da casa), dita */
+  x = await repor({ sku: 'BROCA', de: 'A-02-03-02', para: 'A-03-01-01', empresa: 'good' });
+  assert.deepStrictEqual([x.st, x.o.mudou, /^a casa A-03-01-01 não recebe caixa agora: .+ — nada foi aberto$/.test(x.o.erro), x.o.empresa], [409, true, true, 'good'], JSON.stringify(x.o));
+  /* a casa com OUTRA pessoa nela (a posse, como o ➡️ Mover): recusado até tirar */
+  const Pres = require('../lib/galpao-presenca');
+  Pres.estou({ codigo: 'A-02-01-02', empresa: 'girassol', quem: 'adriano', agora: AG });
+  x = await repor(LUM());
+  assert.deepStrictEqual([x.st, x.o.ocupada && x.o.ocupada.map((o) => o.codigo + ':' + o.quem)], [409, ['A-02-01-02:adriano']], JSON.stringify(x.o));
+  Pres.sai({ empresa: 'girassol', quem: 'adriano' });
+  assert.strictEqual(fs.readFileSync(arqEst, 'utf8'), estAntes, 'as recusas não mexeram na contagem');
+  /* ABRE a caixa de A-02-03-02 na casa: 2 → 12 soltas; a origem 20 → 10 (o envio guardado) */
+  x = await repor(LUM({ envio: 'repor-000000001' }));
+  assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.pecas, x.o.caixa, x.o.lancamento.motivo], [200, { endereco: 'A-02-03-02', qtd: 10 }, { endereco: 'A-02-01-02', qtd: 12 }, 10, null, '⬇️ reposição: 📦 caixa master aberta na casa'], JSON.stringify(x.o));
+  const lan = x.o.lancamento;
+  /* a reposição se refaz: a casa (12) não está mais abaixo do mínimo (12), e a fila (2) cobre → nada a descer — a mesma caixa de novo
+     é recusada (não desce o que já desceu); o mesmo envio, o que foi feito (a resposta que se perdeu) */
+  r = await pedir();
+  assert.deepStrictEqual([r.o.reposicoes, r.o.cobertas], [[], 1], JSON.stringify(r.o.reposicoes));
+  await recusa(LUM(), 409, 'LUM não precisa de reposição agora (a casa cobre) — nada foi aberto');
+  x = await repor(LUM({ envio: 'repor-000000001' }));
+  assert.deepStrictEqual([x.st, x.o.repetido, x.o.para], [200, true, { endereco: 'A-02-01-02', qtd: 12 }]);
+  /* o ↩️ Desfazer (o de quem fez) devolve: a casa 2, a reserva 20 — e a reposição volta */
+  ok(eg.desfazer({ quem: 'lucas', id: lan.id, agora: AG + 7000 }));
+  r = await pedir();
+  assert.deepStrictEqual(r.o.reposicoes.map(resumo), [['LUM', 'amarela', 'repor', 'A-02-01-02', 2, ['A-02-03-02:10'], 0]]);
 
   /* o que não lê: a vizinha fora (502 — as casas são das duas); o registro dos finalizados ilegível (o livre não lê: nada proposto) */
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'fora do ar' } }) } };
@@ -153,5 +209,5 @@ const CX = { l: 40, a: 30, p: 30 };
     [['LUM', null, 'casa_ocupada', 'A-02-01-02', 2, 0, ['na casa A-02-01-02 tem outro produto contado (BROCA): nada desce pra lá — confira a casa']]], JSON.stringify(r.o));
 
   _fim = true;
-  console.log('ok — ⬇️ reposição, a rota: a casa e o que tem nela, a demanda da fila (conferido e Full fora, o kit nos componentes, a lista e a fila uma vez, o separado sai), a reserva pelo livre (a caixa que a lista abriu não desce; menos caixas primeiro), 🔴 a urgente e 🟡 a normal, a outra empresa fora, a vizinha e o livre que não leem, e que é leitura');
+  console.log('ok — ⬇️ reposição, a rota: a casa e o que tem nela, a demanda da fila (conferido e Full fora, o kit nos componentes, a lista e a fila uma vez, o separado sai), a reserva pelo livre (a caixa que a lista abriu não desce; menos caixas primeiro), 🔴 a urgente e 🟡 a normal, a outra empresa fora, a vizinha e o livre que não leem, e que é leitura; (8b1d1) o ⬇️ fazer: a caixa da conta aberta na casa (a casa, a caixa e a planta conferidas; a posse; o envio; o desfazer)');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
