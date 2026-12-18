@@ -117,7 +117,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         <button id="nfmagalu-cfgbtn" class="cinza">Configurar</button>
         <div class="cfg">
           <label>Servidor</label><input id="nfmagalu-serv" placeholder="https://...onrender.com">
-          <label>ADMIN_KEY</label><input id="nfmagalu-chave" type="password" placeholder="cole a chave">
+          <label>ADMIN_KEY do Mover-Pedidos</label><input id="nfmagalu-chave" type="password" placeholder="cole a chave">
           <label style="display:flex;align-items:center;gap:6px;margin-top:10px">
             <input type="checkbox" id="nfmagalu-auto" style="width:auto;margin:0"> importar sozinho 1x por dia
           </label>
