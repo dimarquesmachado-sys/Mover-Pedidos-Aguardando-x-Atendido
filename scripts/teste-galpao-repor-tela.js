@@ -165,6 +165,13 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       assert.ok(t3.lista().includes('<div class="pend"><span class="txt">⏳ <b>LUM</b>: CXM-000301 (de <span class="nw">B-05-04-01</span>) → casa <span class="nw">A-02-01-02</span> ficou sem resposta</span><button type="button" class="peq principal" data-acao="reenviar" data-sku="LUM">'), t3.lista().slice(0, 400));
       t3.clicarAcao('reenviar', 'LUM'); await folga();
       assert.deepStrictEqual([ultimo(t3, '/localizacao-repor').corpo, t3.msg(), t3.lista().includes('class="pend"')], [p2, '✓ CXM-000301 aberta na casa A-02-01-02 — lá agora: 14 peças (já tinha sido aberta)', false]); }
+    /* (o Codex, #1395) a LISTA QUE NÃO LÊ (a vizinha fora: 502) não esconde o sem resposta — o reenvio responde antes de a conta ler */
+    { const t4 = montar({ '/localizacao-reposicao': () => ({ _st: 502, ok: false, erro: 'sem a resposta da GOOD Import (x)' }),
+      '/localizacao-repor': () => ({ ok: true, repetido: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301' }) }, { guardado: new Map(t.armazem()) });
+      await folga();
+      assert.ok(t4.lista().includes('data-acao="reenviar" data-sku="LUM"') && /sem a resposta da GOOD Import/.test(t4.msg()), t4.lista());
+      t4.clicarAcao('reenviar', 'LUM'); await folga();
+      assert.deepStrictEqual([ultimo(t4, '/localizacao-repor').corpo, t4.lista().includes('class="pend"')], [p2, false], 'respondido, sai (a lista ainda não lê)'); }
     const nGet = quantos(t, '/localizacao-reposicao');
     resp = () => ({ ok: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301' });
     t.clicarAcao('reenviar'); await folga();

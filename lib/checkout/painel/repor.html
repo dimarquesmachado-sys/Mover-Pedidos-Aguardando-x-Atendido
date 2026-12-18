@@ -259,7 +259,7 @@ function desenhar(){
   }
   if (semCor.length) h += '<details class="semcor"><summary>' + semCor.length + (semCor.length === 1 ? ' casa precisa, mas não tem caixa pra descer' : ' casas precisam, mas não têm caixa pra descer') + '</summary>' +
     semCor.map((x) => linhaHtml(x, false)).join('') + '</details>';
-  if (carregou) $('lista').innerHTML = h;
+  $('lista').innerHTML = carregou || orfaos.length ? h : '';   /* (o Codex, #1395: a lista que não leu não esconde o sem resposta — o reenvio dele pode responder; respondido, ele sai) */
   $('lado').innerHTML = lado && ab ? fazHtml(ab, true) : '';
   $('lado').hidden = !(lado && ab);
   $('duas').className = 'duas' + (lado && ab ? '' : ' sem-lado');

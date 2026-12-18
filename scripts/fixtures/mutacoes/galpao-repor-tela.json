@@ -171,6 +171,18 @@
    "arquivo": "lib/checkout/painel/repor.html",
    "de": "const k = (bt.dataset && bt.dataset.sku) || aberta;",
    "para": "const k = aberta;"
+  },
+  {
+   "nome": "t30 (o Codex, #1395) a lista que não leu esconde o sem resposta",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
+   "para": "  if (carregou) $('lista').innerHTML = h;"
+  },
+  {
+   "nome": "t31 o sem resposta respondido fica na tela",
+   "arquivo": "lib/checkout/painel/repor.html",
+   "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
+   "para": "  if (carregou || orfaos.length) $('lista').innerHTML = h;"
   }
  ],
  "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."
