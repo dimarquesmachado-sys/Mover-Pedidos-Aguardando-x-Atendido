@@ -596,7 +596,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   Full fora) menos o que a separação já tirou pra eles (cada pedido UMA vez: a lista aberta e a fila são o mesmo pedido); a **reserva** só
   com o que nenhuma lista vai pegar (`lib/galpao-separacao` › `livres`, a mesma regra da lista: a caixa que uma lista escolheu não desce).
   A cor (D20): 🔴 a urgente com caixa pra descer, 🟡 a normal; a que não tem o que descer vai sem cor, dita. A fila que não lê vira "a
-  urgência não se sabe" (vale o mínimo); o livre que não lê, nada proposto (500).
+  urgência não se sabe" (vale o mínimo) — lida a sério: o manifesto, os finalizados ou o pedido.json estragados não viram fila vazia (o Codex,
+  #1390); o livre que não lê, nada proposto (500). A casa fixada onde tem outro produto: a regra do 📥 Guardar (D6) — no porta-palete nada
+  desce; na bandeja com 1 outro, só até o nível, dito. A caixa com código desce só até somar o livre (a reserva da lista em peças fica).
 - **Falta.** (8b1c) abrir a caixa INTEIRA na casa (`lib/galpao-estoque`, com histórico e desfazer; as peças da caixa bipada, a recusada
   se não é do produto); (8b1d) a tarefa na 📋 fila (🔴/🟡, D20) e o fazer (bipar a caixa e a casa), em lote por rua.
 

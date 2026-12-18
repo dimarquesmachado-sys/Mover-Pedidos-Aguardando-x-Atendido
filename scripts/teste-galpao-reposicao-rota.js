@@ -50,11 +50,12 @@ const CX = { l: 40, a: 30, p: 30 };
   fs.writeFileSync(path.join(gira, 'manifest.json'), JSON.stringify(man));
   fs.writeFileSync(path.join(gira, 'conferidos.json'), JSON.stringify({ 502: { em: 'x' } }));
   const ctxDe = (dir, id, nome, viz) => ({ prefixo: '/' + id, marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: dir, empresaId: id, empresaNome: nome,
-    readJson: (f, d) => { if (quebraFila && /manifest\.json$/.test(f)) throw new Error('o manifesto não leu'); try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
+    /* (o readJson de produção — lib/checkout/base-funcoes: qualquer erro vira o padrão, calado) */
+    readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
     readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'chefe' } : c === 'est' ? { nome: 'lucas' } : null), souAdmin: (q) => q === 'chefe',
     json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
     ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => /^K-/.test(e), vizinha: viz });
-  let vizinha = null, quebraFila = false;
+  let vizinha = null;
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null));
   const hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
@@ -118,11 +119,38 @@ const CX = { l: 40, a: 30, p: 30 };
   r = await pedir();
   assert.deepStrictEqual([r.st, r.o.reposicoes.length, r.o.avisos.length === 1 && /^o giro da GOOD Import não leu \(.+\): as casas dela ficam de fora$/.test(r.o.avisos[0])], [200, 1, true], JSON.stringify(r.o.avisos));
   fs.writeFileSync(path.join(good, GI.ARQUIVO), giroGood);
-  /* a fila que não lê: a urgência não se sabe, dita — vale o mínimo (a casa de 2 abaixo de 12: 🟡) */
-  quebraFila = true;
+  /* (o Codex, #1390) A FILA QUE NÃO LÊ — os arquivos de verdade, estragados (o readJson devolveria a fila vazia, calado): a urgência não
+     se sabe, dita — vale o mínimo (a casa de 2 abaixo de 12: 🟡) */
+  const arqMan = path.join(gira, 'manifest.json'), arqConf = path.join(gira, 'conferidos.json'), arq501 = path.join(gira, '501', 'pedido.json'), arq504 = path.join(gira, '504', 'pedido.json');
+  const guardado = Object.fromEntries([arqMan, arqConf, arq501, arq504].map((f) => [f, fs.readFileSync(f, 'utf8')]));
+  const naoLe = async (mexe, porque) => {
+    mexe();
+    const rr = await pedir();
+    for (const f of Object.keys(guardado)) fs.writeFileSync(f, guardado[f]);
+    assert.deepStrictEqual([rr.st, rr.o.avisos, rr.o.reposicoes.map((x) => [x.prioridade, x.urgente])],
+      [200, ['a fila do checkout não leu (' + porque + '): a urgência não se sabe — só o mínimo vale'], [['amarela', false]]], porque + ' — ' + JSON.stringify(rr.o));
+  };
+  await naoLe(() => fs.writeFileSync(arqMan, '{ torto'), 'manifest.json com o conteúdo estragado');
+  await naoLe(() => fs.writeFileSync(arqMan, '[1]'), 'o manifesto não é um mapa de pedidos');
+  await naoLe(() => fs.writeFileSync(arqConf, 'null'), 'a lista de finalizados não é um mapa de pedidos');
+  await naoLe(() => fs.writeFileSync(arq501, '{ torto'), 'pedido.json com o conteúdo estragado');
+  await naoLe(() => fs.unlinkSync(arq504), 'o pedido 504 da fila sem o pedido.json com os itens');
+  await naoLe(() => fs.writeFileSync(arq504, JSON.stringify({ id: 504 })), 'o pedido 504 da fila sem o pedido.json com os itens');
+  /* o manifesto que AINDA NÃO EXISTE (o checkout novo) é a fila vazia, sem aviso — e o conferidos.json que não existe, nenhum finalizado */
+  fs.unlinkSync(arqMan); fs.unlinkSync(arqConf);
   r = await pedir();
-  assert.deepStrictEqual([r.st, r.o.avisos, r.o.reposicoes.map((x) => [x.prioridade, x.urgente])], [200, ['a fila do checkout não leu (o manifesto não leu): a urgência não se sabe — só o mínimo vale'], [['amarela', false]]], JSON.stringify(r.o));
-  quebraFila = false;
+  assert.deepStrictEqual([r.st, r.o.avisos, r.o.reposicoes.map((x) => [x.prioridade, x.urgente])], [200, [], [['amarela', false]]], JSON.stringify(r.o));
+  for (const f of Object.keys(guardado)) fs.writeFileSync(f, guardado[f]);
+
+  /* (o Codex, #1390) A CASA FIXADA ONDE TEM OUTRO PRODUTO: o admin fixa a LUM na A-02-01-02 e a GOOD guarda a BROCA ali — o porta-palete
+     é de um produto só: nada desce (a medida é a da posição inteira), dito */
+  const fixar = {};
+  await hGira({ headers: { cookie: 'ok' }, corpo: { sku: 'LUM', codigo: 'A-02-01-02' } }, fixar, new URL('http://x/girassol/localizacao-casa-fixar'), 'POST');
+  assert.strictEqual(fixar.st, 200, JSON.stringify(fixar.o));
+  ok(eo.definir({ endereco: 'A-02-01-02', sku: 'BROCA', qtd: 3, master: false, quem: 'ana', agora: AG + 9000 }));
+  r = await pedir();
+  assert.deepStrictEqual(r.o.reposicoes.map((x) => [x.sku, x.prioridade, x.motivo, x.casa, x.tem, x.descer.length, x.avisos.slice(-1)]),
+    [['LUM', null, 'casa_ocupada', 'A-02-01-02', 2, 0, ['na casa A-02-01-02 tem outro produto contado (BROCA): nada desce pra lá — confira a casa']]], JSON.stringify(r.o));
 
   _fim = true;
   console.log('ok — ⬇️ reposição, a rota: a casa e o que tem nela, a demanda da fila (conferido e Full fora, o kit nos componentes, a lista e a fila uma vez, o separado sai), a reserva pelo livre (a caixa que a lista abriu não desce; menos caixas primeiro), 🔴 a urgente e 🟡 a normal, a outra empresa fora, a vizinha e o livre que não leem, e que é leitura');

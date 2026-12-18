@@ -25,7 +25,7 @@
   {
    "nome": "r4 passa da capacidade",
    "arquivo": "lib/galpao-reposicao.js",
-   "de": "      if (fica + cx.pecas > cap) continue;",
+   "de": "      if (fica + cx.pecas > teto) continue;",
    "para": ""
   },
   {
@@ -37,8 +37,8 @@
   {
    "nome": "r6 a caixa que não cabe para tudo (não tenta a próxima)",
    "arquivo": "lib/galpao-reposicao.js",
-   "de": "if (fica + cx.pecas > cap) continue;",
-   "para": "if (fica + cx.pecas > cap) break fora;"
+   "de": "if (fica + cx.pecas > teto) continue;",
+   "para": "if (fica + cx.pecas > teto) break fora;"
   },
   {
    "nome": "r7 a reserva sem a ordem de menos caixas",
