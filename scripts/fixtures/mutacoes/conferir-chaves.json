@@ -159,12 +159,6 @@
       "para": "if (!url || !String(env.DEVOLUCOES_KEY || '').trim()) return"
     },
     {
-      "nome": "c26 EXPEDICAO_KEY só com espaço some da lista",
-      "arquivo": "lib/conferir-chaves.js",
-      "de": "const nomes = Object.keys(env).filter((n) => env[n]);",
-      "para": "const nomes = Object.keys(env).filter((n) => String(env[n] || '').trim());"
-    },
-    {
       "nome": "c27 as regras de fora (empresa nova) são ignoradas",
       "arquivo": "lib/conferir-chaves.js",
       "de": "    if (op.regrasShopee) return op.regrasShopee;\n",
@@ -181,6 +175,12 @@
       "arquivo": "lib/conferir-chaves.js",
       "de": "if (falta && !semChave.includes(falta)) semChave.push(falta);",
       "para": "if (falta) semChave.push(falta);"
+    },
+    {
+      "nome": "c30 a Expedição com endereço e sem chave some",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "/^EXPEDICAO_(?:KEY|URL)_([A-Z0-9]+)$/",
+      "para": "/^EXPEDICAO_(?:KEY)_([A-Z0-9]+)$/"
     }
   ]
 }

@@ -161,6 +161,9 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     /* a variável do prefixo preenchida SÓ com espaço é a que a produção escolhe (primeira preenchida): não cai na de todos */
     r = await criar({ env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, GBO_SHOPEE_SYNC_KEY: '   ', DEVOLUCOES_URL: U(dev), DEVOLUCOES_KEY: ' ', EXPEDICAO_URL_GIRASSOL: U(exp), EXPEDICAO_KEY_GIRASSOL: '  ' } }).conferir();
     assert.ok(todos(r, 'GBO_SHOPEE_SYNC_KEY') === 'tem_espaco' && todos(r, 'SHOPEE_SYNC_KEY') === 'ok' && de(r, 'DEVOLUCOES_KEY').estado === 'tem_espaco' && de(r, 'EXPEDICAO_KEY_GIRASSOL').estado === 'tem_espaco' && r.tudo_certo === false, 'só espaço não é "sem a variável": ' + JSON.stringify(r.itens));
+    /* Codex #1394 (5ª): endereço da Expedição preenchido e chave não — fica dito (a consulta está desligada), uma vez por empresa */
+    r = await criar({ env: Object.assign({}, env2, { EXPEDICAO_KEY_GIRASSOL: '', EXPEDICAO_URL_NOVA: U(exp) }) }).conferir();
+    assert.ok(de(r, 'EXPEDICAO_KEY_GIRASSOL').estado === 'nao_configurada' && de(r, 'EXPEDICAO_KEY_NOVA').estado === 'nao_configurada' && /falta EXPEDICAO_KEY_NOVA/.test(de(r, 'EXPEDICAO_KEY_NOVA').o_que_fazer) && r.tudo_certo === false && r.itens.length === 4, JSON.stringify(r.itens));
     /* empresa nova: as regras vêm de fora (do contrato); aqui, uma de mentira */
     r = await criar({ regrasShopee: [{ chave: ['NOVABKP_SHOPEE_SYNC_KEY', 'SHOPEE_SYNC_KEY'], url: ['NOVABKP_SHOPEE_SYNC_URL', 'SHOPEE_SYNC_URL'] }], env: { SHOPEE_SYNC_URL: U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA, NOVABKP_SHOPEE_SYNC_URL: U(shopee2), NOVABKP_SHOPEE_SYNC_KEY: SH2_INTERNA } }).conferir();
     assert.ok(todos(r, 'NOVABKP_SHOPEE_SYNC_KEY') === 'ok' && todos(r, 'SHOPEE_SYNC_KEY') === '', JSON.stringify(r.itens));
