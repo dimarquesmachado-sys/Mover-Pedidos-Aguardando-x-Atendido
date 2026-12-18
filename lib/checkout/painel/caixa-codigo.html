@@ -192,7 +192,7 @@ function desenhar(){
   const digitado = chaveTela === desenhado && $('fPecas') ? { pecas: $('fPecas').value, med: Array.from(q.querySelectorAll('.med-caixa input')).map((x) => x.value) } : null;
   desenhado = chaveTela;
   let h = '<div class="cx-topo"><span class="cod">' + esc(cx.codigo) + '</span>' +
-    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.apagada ? '<span class="onde nenhum">apagada</span>' : cx.saiu ? '<span class="onde nenhum">saiu na separação</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
+    (cx.em_branco ? '<span class="onde nenhum">nova (em branco)</span>' : cx.apagada ? '<span class="onde nenhum">apagada</span>' : cx.saiu ? '<span class="onde nenhum">' + (cx.saiu.reposicao ? 'aberta na casa' : 'saiu na separação') + '</span>' : cx.endereco ? '<span class="onde">📍 ' + esc(cx.endereco) + '</span>' : '<span class="onde nenhum">fora de posição</span>') + '</div>';
   if (cx.em_branco) {
     /* a caixa nova: 1) o produto, 2) as peças e a medida, 3) a posição */
     h += '<div class="passo"><label for="fProd">1. O produto que está na caixa</label>' +
@@ -203,7 +203,9 @@ function desenhar(){
     h += prodHtml(cx) + '<div class="conteudo"><span>📦 ' + esc(pecasTxt(cx.pecas)) + '</span><span>📏 ' + esc(MedidaCaixa.texto(cx.medida)) + '</span></div>' +
       /* (v146) a caixa que saiu na separação (inteira, ou aberta): a etiqueta não vale mais — nada a guardar nem corrigir */
       (cx.apagada ? '<div class="junto">🗑️ Apagada pelo admin' + (cx.apagada.quem ? ' (' + esc(cx.apagada.quem) + ')' : '') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +   /* (v148) */
-      (cx.saiu ? '<div class="junto">🚫 Saiu na separação' + (cx.saiu.aberta ? ' (aberta: ' + esc(pecasTxt(cx.saiu.aberta.tirou)) + ' separadas, ' + esc(pecasTxt(cx.saiu.aberta.sobra)) + ' pra ' + esc(cx.saiu.aberta.para) + ')' : ' (inteira)') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
+      /* (17/12, 8b1c) a caixa aberta na casa (⬇️ reposição — lib/galpao-estoque › abrirCaixa): as peças dela viraram soltas lá */
+      (cx.saiu && cx.saiu.reposicao ? '<div class="junto">🚫 Aberta na casa ' + esc(cx.saiu.reposicao.casa) + ' (⬇️ reposição) — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
+      (cx.saiu && !cx.saiu.reposicao ? '<div class="junto">🚫 Saiu na separação' + (cx.saiu.aberta ? ' (aberta: ' + esc(pecasTxt(cx.saiu.aberta.tirou)) + ' separadas, ' + esc(pecasTxt(cx.saiu.aberta.sobra)) + ' pra ' + esc(cx.saiu.aberta.para) + ')' : ' (inteira)') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
       (cx.junto && cx.junto.length ? '<div class="junto">Na mesma posição: ' + cx.junto.map((c) => '<span class="nw">' + esc(c) + '</span>').join(', ') + ' — ' + esc(pecasTxt(cx.na_posicao)) + ' no total</div>' : '');
     if (corrigindo) h += '<div class="passo"><label>✏️ Corrigir: as peças dentro e a medida (cm)</label>' + camposConteudo(cx.pecas) +
       (cx.endereco ? '<div class="acoes"><button type="button" class="principal" data-acao="salvar">💾 Salvar em ' + esc(cx.endereco) + '</button><button type="button" data-acao="nao-corrigir">Cancelar</button></div>' : '') + '</div>';

@@ -1636,7 +1636,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
      conta; a repetição sem resposta vai igual (a mesma caixa, a mesma posição das soltas) */
   { const LC = () => semExtras(LISTA({ linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [Object.assign(pos('A-01-01-01', 6), { caixas: [{ codigo: 'CXM-000001', pecas: 4 }, { codigo: 'CXM-000002', pecas: 5, abrir: 2 }] })] }), LISTA().linhas[2]] }));
     const caixas = { 'CXM-000001': { codigo: 'CXM-000001', sku: 'P1', chave: 'P1', pecas: 4, endereco: 'A-01-01-01' }, 'CXM-000002': { codigo: 'CXM-000002', sku: 'P1', chave: 'P1', pecas: 5, endereco: 'A-01-01-01' },
-      'CXM-000003': { codigo: 'CXM-000003', sku: 'P1', chave: 'P1', pecas: 4, endereco: 'B-01-01-01' }, 'CXM-000004': { codigo: 'CXM-000004', sku: 'P1', chave: 'P1', pecas: 3, endereco: 'A-01-01-01', saiu: { em: 'x' } } };
+      'CXM-000003': { codigo: 'CXM-000003', sku: 'P1', chave: 'P1', pecas: 4, endereco: 'B-01-01-01' }, 'CXM-000004': { codigo: 'CXM-000004', sku: 'P1', chave: 'P1', pecas: 3, endereco: 'A-01-01-01', saiu: { em: 'x' } },
+      'CXM-000005': { codigo: 'CXM-000005', sku: 'P1', chave: 'P1', pecas: 3, endereco: null, saiu: { em: 'x', reposicao: { casa: 'C-01-01-01' } } } };
     const tc = montar({ rotas: { '/separar-listas': () => ({ ok: true, listas: [] }), '/separacao-por-pedido': () => ({ ok: true, counts: {} }), '/separar-lista': () => ({ ok: true, lista: LC() }), '/localizacao-ver': ver,
       '/localizacao-caixa': (p) => ({ ok: true, caixa: caixas[new URL('http://x' + p.url).searchParams.get('c')] || { codigo: 'CXM-000009', em_branco: true } }) } });
     await folga();
@@ -1647,7 +1648,8 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     tc.enter('fProd', 'p1'); await folga();
     assert.deepStrictEqual([tc.el('msgBipe').textContent, tc.pedidos.some((p) => p.caminho === '/separar-bipar')], ['aqui as peças de P1 estão nas 📦 caixas com código — bipe a etiqueta da caixa (CXM), não a peça (nada foi contado)', false]);
     /* a de outra posição, a que saiu, a em branco: nada */
-    for (const [c, m] of [['CXM-000003', 'CXM-000003 está em B-01-01-01 — não em A-01-01-01 (nada foi separado)'], ['cxm-000004', 'CXM-000004 já saiu na separação — esta etiqueta não vale mais (nada foi separado)'], ['CXM-000009', 'CXM-000009 está em branco — ela não entrou no estoque (nada foi separado)']]) {
+    for (const [c, m] of [['CXM-000003', 'CXM-000003 está em B-01-01-01 — não em A-01-01-01 (nada foi separado)'], ['cxm-000004', 'CXM-000004 já saiu na separação — esta etiqueta não vale mais (nada foi separado)'],
+      ['CXM-000005', 'CXM-000005 foi aberta na casa C-01-01-01 (⬇️ reposição) — esta etiqueta não vale mais (nada foi separado)'],   /* (17/12, 8b1c) */ ['CXM-000009', 'CXM-000009 está em branco — ela não entrou no estoque (nada foi separado)']]) {
       tc.enter('fProd', c); await folga();
       assert.strictEqual(tc.el('msgBipe').textContent, m);
     }

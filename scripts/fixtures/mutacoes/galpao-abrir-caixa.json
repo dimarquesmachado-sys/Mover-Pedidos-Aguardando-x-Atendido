@@ -1,0 +1,253 @@
+{
+ "origem": "17/12/2026 — passo 8b1c do norte do estoque: abrir a caixa master da reserva na casa (lib/galpao-estoque › abrirCaixa) e a caixa aberta na casa nas telas",
+ "testes": [
+  "scripts/teste-galpao-abrir-caixa.js",
+  "scripts/teste-galpao-caixa-codigo.js",
+  "scripts/teste-galpao-separar-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a caixa de outro produto abre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (reg.chave !== k) return { ok: false, outro_produto: true,",
+   "para": "      if (false) return { ok: false, outro_produto: true,",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a2 a caixa que já saiu abre de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (reg.saiu) return { ok: false, saiu: true, erro: cxm + ' já saiu'",
+   "para": "      if (false) return { ok: false, saiu: true, erro: cxm + ' já saiu'",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a3 a caixa que não está ali abre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!comCodigo(origem) || origem.lpn.indexOf(cxm) < 0) { const at = ondeACaixa(d, cxm); return { ok: false, mudou: true, erro: cxm + (at ? ' está em ' + at.endereco : ' não está em posição nenhuma') + ' — não em ' + de }; }",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a4 as peças pela média, não as da caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      q = Number.isInteger(reg.pecas) && reg.pecas > 0 ? reg.pecas : null;",
+   "para": "      q = Number.isInteger(reg.pecas) && reg.pecas > 0 ? 10 : null;",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a5 a conta das caixas que não fecha passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (somaDasCaixas(d, origem.lpn.filter((c) => c !== cxm)) !== origem.qtd - q) return",
+   "para": "      if (false) return",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a6 a caixa continua na origem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (cxm && d.itens[de] && d.itens[de][k]) d.itens[de][k].lpn = d.itens[de][k].lpn.filter((c) => c !== cxm);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a7 a etiqueta continua valendo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (cxm) d.lpn[cxm] = Object.assign({}, reg, { saiu: { em: quando, reposicao: { casa: para } } });\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a8 o desfazer não devolve a caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      cxm ? { cxm, lpn: lpnAntes } : {}));",
+   "para": "      cxm ? { cxm } : {}));",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a9 a peça entra fechada (sem abrir)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const lv = levar(d, de, para, k, q, quando, quem, cxm, true);",
+   "para": "const lv = levar(d, de, para, k, q, quando, quem, cxm, false);",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a10 sem o histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const lancamento = registrarLinha(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12",
+   "para": "    const lancamento = resumoDoLancamento(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 03/12",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a11 o envio repetido abre de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const marca = marcaDaReposicao(de, para, k, cxm);\n    const repete = envio ? jaFeito(d, envio, marca) : null;\n    if (repete) return repete;",
+   "para": "    const marca = marcaDaReposicao(de, para, k, cxm);",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a12 o envio não fica guardado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (envio) guardarEnvio(d, envio, quando, marca, k, Object.assign({}, feito, { lancamento: Object.assign(resumoDoLancamento(linha), { sem_historico: true }) }));\n    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (envio && !lancamento.sem_historico && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });",
+   "para": "    if (!gravar(d)) return ERRO_GRAVAR;\n    const lancamento = registrarLinha(linha);\n    if (envio && !lancamento.sem_historico && d.envios && d.envios[envio]) { delete d.envios[envio].r.lancamento.sem_historico; gravar(d); }\n    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a13 a casa de caixas fechadas recebe",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (dest && dest.master === true) return { ok: false, erro: para + ' é de 📦 caixa master fechada desse produto (a casa de caixas fechadas)",
+   "para": "    if (false) return { ok: false, erro: para + ' é de 📦 caixa master fechada desse produto (a casa de caixas fechadas)",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a14 a posição das com código recebe solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (dest && comCodigo(dest)) return { ok: false, com_codigo: true, erro: 'em ' + para + ' estão as caixas com código deste produto — a casa recebe as peças soltas' };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a15 sem código na posição das com código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (comCodigo(origem)) return { ok: false, com_codigo: true, erro: 'em ' + de + ' as peças de ' + origem.sku + ' estão nas 📦 caixas com código (' + origem.lpn.join(', ') + ') — bipe a etiqueta da caixa (CXM)' };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a16 a peça solta abre como caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (origem.master !== true) return { ok: false, erro: 'em ' + de + ' o produto não está em 📦 caixa master fechada",
+   "para": "      if (false) return { ok: false, erro: 'em ' + de + ' o produto não está em 📦 caixa master fechada",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a17 sem as peças por caixa abre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      q = porCaixaValida(origem.por_caixa);\n      if (!q) return",
+   "para": "      q = porCaixaValida(origem.por_caixa) || 1;\n      if (!q) return",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a18 a master que não fecha uma caixa abre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (origem.qtd < q) return { ok: false, mudou: true,",
+   "para": "      if (false) return { ok: false, mudou: true,",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a19 sem a trava da aprovação",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDaReposicao(",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const marca = marcaDaReposicao(",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a20 a mesma posição passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (de === para) return { ok: false, erro: 'a caixa e a casa são a mesma posição' };\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a21 a caixa em branco abre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!reg) return { ok: false, erro: cxm + ' está em branco — não é uma caixa deste produto' };",
+   "para": "      if (!reg) return { ok: false, erro: 'x' };",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "a22 o motivo some do histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const motivo = '⬇️ reposição: 📦 caixa ' + (cxm || 'master') + ' aberta na casa';",
+   "para": "    const motivo = undefined;",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "g1 o guardar diz separação pra caixa aberta na casa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "cxm + (reg.saiu.reposicao ? ' foi aberta na casa ' + reg.saiu.reposicao.casa + ' (⬇️ reposição)' : ' saiu na separação'",
+   "para": "cxm + (false ? ' foi aberta na casa ' + reg.saiu.reposicao.casa + ' (⬇️ reposição)' : ' saiu na separação'",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "t1 a tela das caixas diz separação",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "(cx.saiu.reposicao ? 'aberta na casa' : 'saiu na separação')",
+   "para": "(false ? 'aberta na casa' : 'saiu na separação')",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "t2 a tela das caixas cala a casa",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "(cx.saiu && cx.saiu.reposicao ? '<div class=\"junto\">🚫 Aberta na casa '",
+   "para": "(false ? '<div class=\"junto\">🚫 Aberta na casa '",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "t3 a tela das caixas diz as duas",
+   "arquivo": "lib/checkout/painel/caixa-codigo.html",
+   "de": "(cx.saiu && !cx.saiu.reposicao ? '<div class=\"junto\">🚫 Saiu na separação'",
+   "para": "(cx.saiu ? '<div class=\"junto\">🚫 Saiu na separação'",
+   "testes": [
+    "scripts/teste-galpao-caixa-codigo.js"
+   ]
+  },
+  {
+   "nome": "t4 a separação diz separação pra caixa aberta na casa",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "(c.saiu.reposicao ? ' foi aberta na casa '",
+   "para": "(false ? ' foi aberta na casa '",
+   "testes": [
+    "scripts/teste-galpao-separar-tela.js"
+   ]
+  }
+ ]
+}
