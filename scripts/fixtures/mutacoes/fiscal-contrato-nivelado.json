@@ -1,0 +1,27 @@
+{
+ "origem": "19/12/2026 — nivelar por cima: o fiscal da empresa montada pelo contrato recebe as cinco peças da NF que as três entregam (robô do Consultar situação, detalhe da NF, IE, CEP e a vigia)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-fiscal-contrato-nivelado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 a empresa do contrato volta sem as cinco peças da NF",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "      getNFsSituacaoConsulta: nfBlingApi.getNFsSituacaoConsulta, nfEstaEmConsulta: nfBlingApi.nfEstaEmConsulta,\n      getNFDetalhe: nfBlingApi.getNFDetalhe, getIEPorCNPJ: nfBlingApi.getIEPorCNPJ, getCidadePorCEP: nfBlingApi.getCidadePorCEP,\n",
+   "para": ""
+  },
+  {
+   "nome": "f2 falta só a IE",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "getIEPorCNPJ: nfBlingApi.getIEPorCNPJ, ",
+   "para": ""
+  },
+  {
+   "nome": "f3 o robô do Consultar situação sem a listagem",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "getNFsSituacaoConsulta: nfBlingApi.getNFsSituacaoConsulta,",
+   "para": "getNFsSituacaoConsulta: undefined,"
+  }
+ ]
+}
