@@ -53,7 +53,9 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
   const shopee2 = await servidor((req, res) => { const u = new URL(req.url, 'http://x'); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, bate_internal: u.searchParams.get('k') === SH2_INTERNA, bate_admin: false })); });
   const U = (s) => 'http://127.0.0.1:' + s.address().port;
   /* o "endereço de sempre" de produção é fixo no código; no teste ele aponta pro serviço de mentira (ou pro que o caso disser) */
-  const criar = (o) => criarDeVerdade(Object.assign({ urlShopeePadrao: (o.env && o.env.SHOPEE_SYNC_URL) || U(shopee) }, o));
+  /* (19/12: a TOOLBOX_KEY por empresa vem da anotação da rota do código da coleta — aqui, a lista que o caso disser; vazia
+     por padrão, pros casos das chaves entre serviços) */
+  const criar = (o) => criarDeVerdade(Object.assign({ urlShopeePadrao: (o.env && o.env.SHOPEE_SYNC_URL) || U(shopee), toolbox: () => [] }, o));
   const todos = (r, v) => r.itens.filter((i) => i.variavel === v).map((i) => i.estado).sort().join();
   const de = (r, v) => r.itens.find((i) => i.variavel === v);
   const semChave = (r, env) => { const t = JSON.stringify(r); for (const n of Object.keys(env)) if (/KEY/.test(n)) assert.ok(!t.includes(env[n]), 'a resposta levou o valor de ' + n); };
@@ -175,6 +177,67 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     assert.ok(todos(r, 'SHOPEE_SYNC_KEY') === 'ok' && visto.shopee.length === antes5 + 1);
     r = await criar({ urlShopeePadrao: U(shopee), env: { SHOPEE_SYNC_URL: U(shopee) + '/', AMBBKP_SHOPEE_SYNC_URL: ' ' + U(shopee), SHOPEE_SYNC_KEY: SH_INTERNA } }).conferir();
     assert.strictEqual(todos(r, 'SHOPEE_SYNC_KEY'), 'ok', 'o mesmo par (a mesma chave no mesmo endereço, escrito de dois jeitos) só se pergunta uma vez');
+
+    /* ── 19/12 — A TOOLBOX_KEY, POR EMPRESA: o que a Toolbox de cada navegador mandou por último (a anotação da rota do código da
+       coleta — lib/checkout/ml-codigo-coleta). O dono criou uma TOOLBOX_KEY nova no Render e os navegadores seguiram com a
+       antiga: "se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?" ── */
+    const TBX = 'toolboxDoMover-0005';
+    const T = (nome, situacao, o) => Object.assign({ empresa: nome.toLowerCase(), nome, situacao, aceita: null, recusada: null, entrega: null }, o || {});
+    const lista = [
+      T('Alfa', 'sem_tentativa'),
+      T('Beta', 'recusada', { recusada: { em: '2026-12-19T03:23:00.000Z', vezes: 1 } }),
+      T('Delta', 'recusada', { recusada: { em: '2026-12-19T03:23:00.000Z', vezes: 5 }, aceita: { em: '2026-12-18T02:48:44.391Z' }, entrega: { em: '2026-12-18T02:48:44.391Z', via: 'enviado' } }),
+      T('Gama', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'enviado' } }),
+      T('Kapa', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, recusada: { em: '2026-12-18T10:00:00.000Z', vezes: 9 } }),   /* só a conferência da Central, depois de consertar */
+      T('Lambda', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'falha_envio', erro: 'o servidor de e-mail não aceitou: Invalid login: 535' } }),
+      T('Mi', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:04:00.000Z', via: 'sem_destino', erro: 'sem e-mail do estoque: crie a env MIBKP_EMAIL_CODIGO_COLETA' } }),
+      T('Ni', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'email_nao_configurado' } }),
+      T('Pi', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'codigo_de_outro_dia', erro: 'este é o código de 18/12/2026' } }),   /* a regra funcionando: não é falha */
+      T('Ro', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'limite_dia', erro: 'já foram 3 códigos' } }),
+      /* Codex #1412: a TOOLBOX_KEY DESTE serviço foi trocada depois da última anotação — o que se sabia era da chave de antes */
+      T('Sigma', 'chave_trocada', { aceita: { em: '2026-12-18T02:48:44.391Z' }, entrega: { em: '2026-12-18T02:48:44.391Z', via: 'enviado' } }),
+      T('Tau', 'chave_trocada', { recusada: { em: '2026-12-17T15:00:00.000Z', vezes: 3 } }),
+    ];
+    const tb = (r2, nome) => de(r2, 'TOOLBOX_KEY na Toolbox da ' + nome);
+    r = await criar({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), toolbox: () => lista }).conferir();
+    assert.strictEqual(r.itens.length, 3 + lista.length, 'um item por empresa, depois dos das chaves entre serviços');
+    for (const i of r.itens) assert.deepStrictEqual(Object.keys(i).sort(), ['destino', 'estado', 'o_que_fazer', 'servico', 'variavel', 'variavel_la'], 'o item só tem nomes e texto: ' + Object.keys(i));
+    assert.deepStrictEqual(lista.map((x) => tb(r, x.nome).estado), ['sem_tentativa', 'recusada', 'recusada', 'ok', 'ok', 'entrega_falhou', 'entrega_falhou', 'entrega_falhou', 'ok', 'ok', 'sem_tentativa', 'sem_tentativa']);
+    assert.ok(/^A TOOLBOX_KEY deste serviço foi TROCADA depois da última vez que a Toolbox desse navegador falou com ele \(aceita em 17\/12 às 23:48, com a chave de antes\): com a chave nova ela ainda não foi vista\./.test(tb(r, 'Sigma').o_que_fazer) && /cole no campo "TOOLBOX_KEY — código da coleta ML"/.test(tb(r, 'Sigma').o_que_fazer), 'a chave do serviço trocada NÃO sai como ok de herança: ' + tb(r, 'Sigma').o_que_fazer);
+    assert.ok(/\(recusada em 17\/12 às 12:00, com a chave de antes\)/.test(tb(r, 'Tau').o_que_fazer), tb(r, 'Tau').o_que_fazer);
+    assert.ok(tb(r, 'Beta').servico === 'Toolbox — navegador da Beta' && tb(r, 'Beta').destino === 'mover-pedidos-aguardando-x-atendido' && tb(r, 'Beta').variavel_la === 'TOOLBOX_KEY');
+    /* o horário é o de Brasília (o dono lê de outro fuso): 03:23Z = 00:23 do dia 19 */
+    assert.ok(/\(1 vez seguida; a última em 19\/12 às 00:23\)\. O código da coleta do Mercado Livre não chega ao estoque\. Copie o valor de TOOLBOX_KEY \(Render → mover-pedidos-aguardando-x-atendido → Environment\), cole no campo "TOOLBOX_KEY — código da coleta ML" da Central da Toolbox desse navegador, salve e recarregue a página de Vendas do Mercado Livre\.$/.test(tb(r, 'Beta').o_que_fazer), tb(r, 'Beta').o_que_fazer);
+    assert.ok(/\(5 vezes seguidas; a última em 19\/12 às 00:23\) — a última aceita foi em 17\/12 às 23:48\./.test(tb(r, 'Delta').o_que_fazer), tb(r, 'Delta').o_que_fazer);
+    assert.strictEqual(tb(r, 'Gama').o_que_fazer, 'Nada: a Toolbox desse navegador mandou a chave certa em 19/12 às 10:05.');
+    assert.strictEqual(tb(r, 'Kapa').estado, 'ok', 'recusas ANTIGAS não pesam depois que a chave foi aceita');
+    assert.ok(/^A chave está certa \(aceita em 19\/12 às 10:05\), mas a última tentativa de mandar o código da coleta pro estoque \(19\/12 às 10:05\) não saiu: o servidor de e-mail não aceitou: Invalid login: 535\./.test(tb(r, 'Lambda').o_que_fazer), tb(r, 'Lambda').o_que_fazer);
+    assert.ok(/não saiu: sem e-mail do estoque: crie a env MIBKP_EMAIL_CODIGO_COLETA\./.test(tb(r, 'Mi').o_que_fazer) && /não saiu: email_nao_configurado\./.test(tb(r, 'Ni').o_que_fazer), 'sem o texto do erro, vai o motivo');
+    assert.ok(/Ainda não vi a Toolbox desse navegador mandar a chave/.test(tb(r, 'Alfa').o_que_fazer));
+    assert.strictEqual(r.resumo, 'TROCAR: TOOLBOX_KEY na Toolbox da Beta, TOOLBOX_KEY na Toolbox da Delta — veja "o_que_fazer" de cada uma. Sem tentativa ainda (não conferida): TOOLBOX_KEY na Toolbox da Alfa, TOOLBOX_KEY na Toolbox da Sigma, TOOLBOX_KEY na Toolbox da Tau. Chave certa, mas o código da coleta NÃO saiu: TOOLBOX_KEY na Toolbox da Lambda, TOOLBOX_KEY na Toolbox da Mi, TOOLBOX_KEY na Toolbox da Ni — veja "o_que_fazer".');
+    assert.strictEqual(r.tudo_certo, false);
+    semChave(r, { TOOLBOX_KEY: TBX });
+    /* cada estado, sozinho, impede o "tudo certo"; só com todas aceitas (e a entrega saindo) fica tudo certo */
+    for (const [nome, certo] of [['Alfa', false], ['Beta', false], ['Lambda', false], ['Sigma', false], ['Tau', false], ['Gama', true], ['Kapa', true], ['Pi', true]]) {
+      r = await criar({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), toolbox: () => lista.filter((x) => x.nome === nome) }).conferir();
+      assert.strictEqual(r.tudo_certo, certo, nome + ': ' + r.resumo);
+      if (certo) assert.ok(/estão batendo/.test(r.resumo), r.resumo);
+    }
+    /* sem a TOOLBOX_KEY neste serviço: UM item, "não configurada" (não um por empresa) */
+    r = await criar({ env: env2, toolbox: () => lista }).conferir();
+    assert.ok(r.itens.length === 4 && de(r, 'TOOLBOX_KEY').estado === 'nao_configurada' && /Falta TOOLBOX_KEY neste serviço/.test(de(r, 'TOOLBOX_KEY').o_que_fazer) && r.tudo_certo === false && /Não configurada \(não conferida\): TOOLBOX_KEY\./.test(r.resumo), JSON.stringify(r.itens.slice(3)));
+    /* a TOOLBOX_KEY com espaço nas pontas: a chave chega do navegador sem espaço e a rota compara como está — nunca bate */
+    for (const ruim of [TBX + ' ', ' ' + TBX, TBX + '\n']) {
+      r = await criar({ env: Object.assign({}, env2, { TOOLBOX_KEY: ruim }), toolbox: () => lista }).conferir();
+      assert.ok(r.itens.length === 4 && de(r, 'TOOLBOX_KEY').estado === 'tem_espaco' && /nunca bate/.test(de(r, 'TOOLBOX_KEY').o_que_fazer) && /^TROCAR: TOOLBOX_KEY — /.test(r.resumo) && r.tudo_certo === false, JSON.stringify(r.itens.slice(3)));
+      semChave(r, { TOOLBOX_KEY: TBX });
+    }
+    /* nenhuma empresa na lista (serviço sem checkout): nada da Toolbox, nem com a variável faltando */
+    r = await criar({ env: env2, toolbox: () => [] }).conferir();
+    assert.ok(r.itens.length === 3 && r.tudo_certo === true);
+    /* quem não liga a lista (a peça sozinha) não ganha item da Toolbox inventado — quem liga é o index.js, com os checkouts de pé */
+    r = await criarDeVerdade({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), urlShopeePadrao: U(shopee) }).conferir();
+    assert.ok(r.itens.length === 3 && !r.itens.some((i) => /Toolbox/.test(i.variavel)));
 
     console.log('ok — /diagnostico/chaves: cada chave que este serviço guarda dos outros é perguntada ao destino e cai em ok / recusada / funciona-mas-troque / não configurada, pelo nome; deploy, demora e rede fora são "não consegui conferir"; nada é gravado no destino; a chave não segue redirecionamento nem sai na resposta');
   } finally { for (const s of [shopee, shopee2, dev, exp, outro]) { if (s.closeAllConnections) s.closeAllConnections(); s.close(); } }

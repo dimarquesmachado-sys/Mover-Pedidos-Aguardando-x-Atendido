@@ -1,0 +1,595 @@
+{
+ "origem": "PR — código da coleta: a última tentativa fica anotada no servidor e o conferidor de chaves diz por empresa se a Toolbox está com a chave certa (o dono, 19/12: \"pode ser, atualizei a tool box key, criei uma nova\" … \"se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?\") + Codex #1412: a era da chave e os checkouts de pé",
+ "_nota": "A peça (lib/checkout/ml-codigo-coleta) com o relógio e o disco na mão; a rota e o /diagnostico/chaves no servidor de verdade (index.js), com um servidor de e-mail de mentira; o conferidor (lib/conferir-chaves) com a lista na mão. (A chave que veio na RESPOSTA da recusa não está aqui: a rede da saída — lib/http/saida-sem-segredo — já a troca por asteriscos, e scripts/teste-segredos-nao-saem.js prova.)",
+ "testes": [
+  "scripts/teste-coleta-ultima-tentativa.js",
+  "scripts/teste-conferir-chaves.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a recusa não é anotada",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    m.recusada = { em, vezes: m.ultima === 'recusada' && m.recusada ? m.recusada.vezes + 1 : 1 };\n    m.ultima = 'recusada';",
+   "para": "    m.ultima = m.ultima;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a2 a conta das recusas não zera depois de uma aceita",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "vezes: m.ultima === 'recusada' && m.recusada ? m.recusada.vezes + 1 : 1 };",
+   "para": "vezes: m.recusada ? m.recusada.vezes + 1 : 1 };",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a3 a conta das recusas fica sempre em 1",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "vezes: m.ultima === 'recusada' && m.recusada ? m.recusada.vezes + 1 : 1 };",
+   "para": "vezes: 1 };",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a4 a conferência da Central apaga a última entrega",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    if (v !== VIA_CHAVE_CONFERIDA) m.entrega = erro ?",
+   "para": "    m.entrega = erro ?",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a5 a aceita não vira a última (segue recusada)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    m.aceita = { em };\n    m.ultima = 'aceita';",
+   "para": "    m.aceita = { em };",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a6 o erro da entrega não é guardado",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "m.entrega = erro ? { em, via: v, erro: String(erro).slice(0, 220) } : { em, via: v };",
+   "para": "m.entrega = { em, via: v };",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a7 toda recusa escreve no disco (quem não tem a chave faz o disco trabalhar)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  if (marca === m.marca && agora - m.gravadoEm < TENTATIVA_GRAVA_MS) return { novidade: false, vezes };",
+   "para": "",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a8 a mesma recusa nunca mais é novidade (10 min depois o disco não se atualiza)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  if (marca === m.marca && agora - m.gravadoEm < TENTATIVA_GRAVA_MS) return { novidade: false, vezes };",
+   "para": "  if (marca === m.marca) return { novidade: false, vezes };",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a10 as tentativas moram no MESMO arquivo do estado do dia",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "String(d.arquivo).replace(/\\.json$/, '') + '-tentativas.json';",
+   "para": "String(d.arquivo);",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a11 data torta do disco vira tentativa",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "const _dataBoa = (t) => typeof t === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(t);",
+   "para": "const _dataBoa = (t) => !!t;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a12 vezes torto do disco vira recusa",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "const recusada = r && _dataBoa(r.em) && Number.isInteger(r.vezes) && r.vezes > 0 ? { em: r.em, vezes: r.vezes } : null;",
+   "para": "const recusada = r && _dataBoa(r.em) ? { em: r.em, vezes: r.vezes } : null;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a13 do disco, a aceita mais nova perde pra recusa velha",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "ultima: recusada && (!aceita || recusada.em > aceita.em) ? 'recusada' : (aceita ? 'aceita' : null)",
+   "para": "ultima: recusada ? 'recusada' : (aceita ? 'aceita' : null)",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a14 do disco, a recusa mais nova perde pra aceita velha",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "ultima: recusada && (!aceita || recusada.em > aceita.em) ? 'recusada' : (aceita ? 'aceita' : null)",
+   "para": "ultima: aceita ? 'aceita' : (recusada ? 'recusada' : null)",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a15 quem lê recebe a própria anotação (mexer nela mexe na memória)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  const copia = (x) => (x ? Object.assign({}, x) : null);",
+   "para": "  const copia = (x) => x || null;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a16 a lista do conferidor fora de ordem",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  return saida.sort((a, b) => (a.nome < b.nome ? -1 : (a.nome > b.nome ? 1 : 0)));",
+   "para": "  return saida.reverse();",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a17 o conferidor lê de outro arquivo que não o da rota",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "return { arquivo: path.join(pecas.CACHE_DIR, '_ml-codigo-coleta.json'), readJson: pecas.readJson",
+   "para": "return { arquivo: path.join(pecas.CACHE_DIR, '_coleta.json'), readJson: pecas.readJson",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r1 a rota não anota a recusa",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        if (_veio) { const _t = _cc.anotarTentativa(_dT, _cc.VIA_CHAVE_ERRADA);",
+   "para": "        if (false) { const _t = _cc.anotarTentativa(_dT, _cc.VIA_CHAVE_ERRADA);",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r2 o pedido SEM o header conta como recusa da Toolbox",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        if (_veio) { const _t = _cc.anotarTentativa(_dT, _cc.VIA_CHAVE_ERRADA);",
+   "para": "        if (true) { const _t = _cc.anotarTentativa(_dT, _cc.VIA_CHAVE_ERRADA);",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r3 uma linha de log por recusa",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (_t.novidade) console.log('[COLETA ' + EMPRESA + '] chave_errada",
+   "para": "if (true) console.log('[COLETA ' + EMPRESA + '] chave_errada",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r4 nenhuma linha de log da recusa",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (_t.novidade) console.log('[COLETA ' + EMPRESA + '] chave_errada",
+   "para": "if (false) console.log('[COLETA ' + EMPRESA + '] chave_errada",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r5 a conferência não existe (cai no caminho do código)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (_corpo.conferir === true) {",
+   "para": "      if (false) {",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r6 qualquer `conferir` verdadeiro vira conferência",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (_corpo.conferir === true) {",
+   "para": "      if (_corpo.conferir) {",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r7 a conferência não anota a chave aceita",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (_corpo.conferir === true) { _cc.anotarTentativa(_dT, _cc.VIA_CHAVE_CONFERIDA); json(",
+   "para": "      if (_corpo.conferir === true) { json(",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r8 a chave errada passa (ninguém é recusado)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (_a.length !== _b.length || !_crypto.timingSafeEqual(_a, _b)) {\n        /* 19/12: a recusa fica anotada",
+   "para": "      if (false) {\n        /* 19/12: a recusa fica anotada",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r9 a entrega não é anotada",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      _cc.anotarTentativa(_dT, _r.via, _r.ok ? null : _r.erro);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r10 a entrega é anotada sem o motivo da falha",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      _cc.anotarTentativa(_dT, _r.via, _r.ok ? null : _r.erro);",
+   "para": "      _cc.anotarTentativa(_dT, _r.via, null);",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r11 o GET do admin não mostra as tentativas",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "chave_configurada: !!process.env.TOOLBOX_KEY, tentativas: _cc.lerTentativas(_dT) });",
+   "para": "chave_configurada: !!process.env.TOOLBOX_KEY });",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r12 o log da recusa leva a chave que veio",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "(_t.vezes === 1 ? '' : 's') + ')'); }",
+   "para": "(_t.vezes === 1 ? '' : 's') + ') ' + _veio); }",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "k1 o conferidor não mostra a Toolbox",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "    for (const i of toolbox()) itens.push(i);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k2 Toolbox recusada sai como ok",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "      if (t.situacao === 'recusada') return Object.assign(item, { estado: 'recusada',",
+   "para": "      if (t.situacao === 'recusada') return Object.assign(item, { estado: 'ok',",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k3 sem tentativa conta como tudo certo",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
+   "para": "semConfig.length === 0 && naoSaiu.length === 0,",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k4 e-mail que não saiu conta como tudo certo",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
+   "para": "semConfig.length === 0 && semTentativa.length === 0,",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k5 a falha do e-mail some (chave certa = ok)",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "        if (e && NAO_SAIU.indexOf(e.via) !== -1) return Object.assign(item, { estado: 'entrega_falhou',",
+   "para": "        if (false) return Object.assign(item, { estado: 'entrega_falhou',",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k6 a regra funcionando (código de outro dia, teto) vira falha de entrega",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "        if (e && NAO_SAIU.indexOf(e.via) !== -1) return Object.assign(item, { estado: 'entrega_falhou',",
+   "para": "        if (e && ['enviado', 'ja_enviado', 'atualizado', 'reenviado'].indexOf(e.via) === -1) return Object.assign(item, { estado: 'entrega_falhou',",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k7 sem destino não é falha de entrega",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "const NAO_SAIU = ['falha_envio', 'sem_destino', 'email_nao_configurado'];",
+   "para": "const NAO_SAIU = ['falha_envio', 'email_nao_configurado'];",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k8 conta de e-mail não configurada não é falha de entrega",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "const NAO_SAIU = ['falha_envio', 'sem_destino', 'email_nao_configurado'];",
+   "para": "const NAO_SAIU = ['falha_envio', 'sem_destino'];",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k9 TOOLBOX_KEY com espaço nas pontas passa",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "    if (String(env.TOOLBOX_KEY) !== String(env.TOOLBOX_KEY).trim()) return [",
+   "para": "    if (false) return [",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k10 sem TOOLBOX_KEY no serviço e ninguém diz",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "    if (!env.TOOLBOX_KEY) return [Object.assign({ variavel: 'TOOLBOX_KEY' }, base, { estado: 'nao_configurada',",
+   "para": "    if (false) return [Object.assign({ variavel: 'TOOLBOX_KEY' }, base, { estado: 'nao_configurada',",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k11 o horário sai em UTC (o dono lê 3 h a mais)",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day:",
+   "para": "toLocaleString('pt-BR', { timeZone: 'UTC', day:",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k12 a recusa não lembra a última aceita",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "          + (t.aceita ? ' — a última aceita foi em ' + quando(t.aceita.em) : '') + '. O código",
+   "para": "          + '. O código",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k13 o resumo não fala de quem não foi conferido",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "    if (semTentativa.length) partes.push('Sem tentativa ainda (não conferida): ' + semTentativa.join(', ') + '.');\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "k14 o resumo não fala do e-mail que não saiu",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "    if (naoSaiu.length) partes.push('Chave certa, mas o código da coleta NÃO saiu: ' + naoSaiu.join(', ') + ' — veja \"o_que_fazer\".');\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "a9 não grava no disco (some no reinício)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  if (d.writeJson(arquivoDasTentativas(d), { sal: m.sal, era: m.era, ultima: m.ultima, aceita: m.aceita, recusada: m.recusada, entrega: m.entrega }) === false) console.log(",
+   "para": "  if (false) console.log(",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "k15 o index não liga a Toolbox no conferidor (nenhum item dela)",
+   "arquivo": "index.js",
+   "de": "    return require('./lib/conferir-chaves').criar({ toolbox }).conferir()",
+   "para": "    return require('./lib/conferir-chaves').criar({}).conferir()",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c1 a aceita de antes vale pra chave nova (ok de herança)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "const _deOutraChave = (m, d) => !!(d.chave && (m.aceita || m.recusada) && m.era !== _eraDe(d.chave, m.sal));",
+   "para": "const _deOutraChave = (m, d) => false;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c2 sem chave neste serviço tudo vira chave trocada",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "const _deOutraChave = (m, d) => !!(d.chave && (m.aceita || m.recusada) && m.era !== _eraDe(d.chave, m.sal));",
+   "para": "const _deOutraChave = (m, d) => !!((m.aceita || m.recusada) && m.era !== _eraDe(d.chave || 'x', m.sal));",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c3 a era nova não começa do zero (a aceita antiga segue valendo depois da 1ª chegada)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "{ m.era = _eraDe(d.chave, m.sal); m.ultima = null; m.aceita = null; m.recusada = null; m.marca = ''; }",
+   "para": "{ m.era = _eraDe(d.chave, m.sal); }",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c4 a era nova apaga também a última entrega",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "{ m.era = _eraDe(d.chave, m.sal); m.ultima = null; m.aceita = null; m.recusada = null; m.marca = ''; }",
+   "para": "{ m.era = _eraDe(d.chave, m.sal); m.ultima = null; m.aceita = null; m.recusada = null; m.entrega = null; m.marca = ''; }",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c5 a era não vai pro disco (todo reinício perde a anotação)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "{ sal: m.sal, era: m.era, ultima: m.ultima, aceita: m.aceita,",
+   "para": "{ sal: m.sal, ultima: m.ultima, aceita: m.aceita,",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c6 anotação sem sal/era do disco vale (não se sabe de que chave é)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  const comEra = hex(disco.sal, 24) && hex(disco.era, 24);",
+   "para": "  const comEra = true;",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c7 a era é a própria chave (em hex) — a chave vai pro disco",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "e = crypto.scryptSync(String(chave), 'coleta-tentativas:' + sal, 12).toString('hex');",
+   "para": "e = Buffer.from(String(chave) + sal).toString('hex').slice(0, 24);",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c8 a era sem o sal do arquivo (a mesma em todos os arquivos)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "e = crypto.scryptSync(String(chave), 'coleta-tentativas:' + sal, 12).toString('hex');",
+   "para": "e = crypto.scryptSync(String(chave), 'coleta-tentativas:', 12).toString('hex');",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c9 o sal não é sorteado (o mesmo em todo arquivo novo)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "m = { sal: comEra ? disco.sal : crypto.randomBytes(12).toString('hex'),",
+   "para": "m = { sal: comEra ? disco.sal : '000000000000000000000000',",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c10 a rota não diz a chave de agora (não há era: a troca passa batida)",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      const _dT = _cc.estadoDaEmpresa({ CACHE_DIR, readJson, writeJson }, process.env.TOOLBOX_KEY);",
+   "para": "      const _dT = _cc.estadoDaEmpresa({ CACHE_DIR, readJson, writeJson });",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c11 o conferidor lê sem a chave de agora (a troca passa batida)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  const chave = 'chave' in o ? o.chave : process.env.TOOLBOX_KEY;",
+   "para": "  const chave = 'chave' in o ? o.chave : '';",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c12 quem lê recebe o sal e a era",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  return { situacao: _deOutraChave(m, d) ? 'chave_trocada' : (m.ultima || 'sem_tentativa'), aceita: copia(m.aceita),",
+   "para": "  return { sal: m.sal, era: m.era, situacao: _deOutraChave(m, d) ? 'chave_trocada' : (m.ultima || 'sem_tentativa'), aceita: copia(m.aceita),",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "c13 chave trocada sai como ok no conferidor",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "      if (t.situacao === 'chave_trocada') return Object.assign(item, { estado: 'sem_tentativa',",
+   "para": "      if (t.situacao === 'chave_trocada') return Object.assign(item, { estado: 'ok',",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "c14 chave trocada sem dizer que foi trocada (texto de quem nunca tentou)",
+   "arquivo": "lib/conferir-chaves.js",
+   "de": "      if (t.situacao === 'chave_trocada') return Object.assign(item, { estado: 'sem_tentativa',\n",
+   "para": "      if (false) return Object.assign(item, { estado: 'sem_tentativa',\n",
+   "testes": [
+    "scripts/teste-conferir-chaves.js"
+   ]
+  },
+  {
+   "nome": "d2 sem os módulos de pé, a lista sai assim mesmo",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  if (!o || !o.modulos || typeof o.modulos[Symbol.iterator] !== 'function') throw new Error(",
+   "para": "  if (!o) throw new Error(",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "d3 o index diz que os três checkouts estão sempre de pé",
+   "arquivo": "index.js",
+   "de": "tentativasDasEmpresas({ modulos: empresas.map((m) => m && m.id) });",
+   "para": "tentativasDasEmpresas({ modulos: ['girassol-backup-offline', 'good-checkout-offline', 'amb-checkout-offline'] });",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a18 a empresa nova montada pelo contrato (sem pasta) fica de fora",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    const pecas = fs.existsSync(arqBase) ? require(arqBase)\n",
+   "para": "    if (!fs.existsSync(arqBase)) continue;\n    const pecas = fs.existsSync(arqBase) ? require(arqBase)\n",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a19 a empresa nova é lida de uma pasta que não é a do cache dela",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "{ CACHE_DIR: require('./montar-checkout-empresa').cacheDirDe(e.id, { registro: reg }), readJson: _lerJson,",
+   "para": "{ CACHE_DIR: '/data/cache-offline/' + e.id, readJson: _lerJson,",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "a20 a empresa com pasta é lida pela regra da fábrica (não pelas peças da pasta)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    const pecas = fs.existsSync(arqBase) ? require(arqBase)\n",
+   "para": "    const pecas = false ? require(arqBase)\n",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "d1 a empresa com o checkout desligado continua na lista",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    if (!dePe.has(String(modulo).toLowerCase())) continue;\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "d4 os módulos comparados com maiúscula/minúscula ao pé da letra",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "    if (!dePe.has(String(modulo).toLowerCase())) continue;\n",
+   "para": "    if (![...o.modulos].includes(modulo)) continue;\n",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  }
+ ]
+}
