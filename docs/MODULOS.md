@@ -320,7 +320,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/contagem.html` — modelo da tela de contagem de estoque.
 - `lib/checkout/painel/contagem.js` — monta a tela de contagem com a marca da empresa.
 - `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas.
-- `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades).
+- `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades); a empresa nova (só no contrato) tem painel com a base mínima tirada do registro (Codex A332).
 - `lib/checkout/painel/etiqueta-produto.js` — gera e envia a etiqueta de código de barras 4 × 2,5 cm usada no checkout e no mapeamento.
 - `lib/checkout/painel/qz-conexao-painel.js` — configura a assinatura QZ da empresa nas duas telas.
 - `lib/checkout/painel/painel-atualiza-sozinho.js` — trecho do painel do galpão: percebe pela /lista que saiu versão nova e recarrega a página sozinho quando a tela está livre.

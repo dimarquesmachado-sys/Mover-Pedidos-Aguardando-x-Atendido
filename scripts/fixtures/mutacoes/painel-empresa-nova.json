@@ -1,0 +1,45 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A332 — o painel recusava a empresa do contrato sem uma entrada escrita à mão em PAINEL_EMPRESA",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-painel-empresa-nova.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 volta a exigir a entrada escrita à mão",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  const base = PAINEL_EMPRESA[id] || _baseDoRegistro(id, extra && extra.registro);",
+   "para": "  const base = PAINEL_EMPRESA[id]; if (!base) throw new Error('painelDaEmpresa: empresa sem painel configurado: ' + id);"
+  },
+  {
+   "nome": "n2 as rotas da empresa nova apontam pra AMB",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  return { prefixo: '/' + ck.modulo, nome,",
+   "para": "  return { prefixo: '/girassol-backup-offline', nome,"
+  },
+  {
+   "nome": "n3 anuncia manifesto sem ícone de instalação",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "manifesto: !!PWA_EMPRESA[e.id] };",
+   "para": "manifesto: true };"
+  },
+  {
+   "nome": "n4 empresa sem checkout no contrato passa",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  if (reg.temCapacidade(e.id, 'checkout') !== true) throw new Error('painelDaEmpresa: ' + e.id + ' não declara `checkout` no contrato');",
+   "para": ""
+  },
+  {
+   "nome": "n5 o link do Magalu de outra loja",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "slugMagalu: ck.loja,",
+   "para": "slugMagalu: 'good',"
+  },
+  {
+   "nome": "n6 o painel vira a identidade do modelo (as abas e o nome da AMB)",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  const selo = nome.split(",
+   "para": "  void 0; const selo = 'AM' || nome.split("
+  }
+ ]
+}
