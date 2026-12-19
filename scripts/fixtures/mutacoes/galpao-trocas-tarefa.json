@@ -1,0 +1,147 @@
+{
+  "origem": "19/12/2026 — passo 8b3c do norte do estoque: 🔁 a troca na 📋 fila e a casa gravada no lançamento que a termina",
+  "testes": [
+    "scripts/teste-galpao-trocas-tarefa.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "k1 o lançamento sem a casa da troca",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { await casasDasTrocas(quem); } catch (e)",
+      "para": "    try { await (async () => [])(); } catch (e)"
+    },
+    {
+      "nome": "k2 grava sem estar pronta",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (x.estado !== 'pronta') continue;",
+      "para": "      if (x.estado !== 'pronta' && x.estado !== 'falta_subir') continue;"
+    },
+    {
+      "nome": "k3 sem conferir a vizinha",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "const v = comVizinha && trocas.some((t) => t.estado === 'pronta') ? vizinha() : null;",
+      "para": "const v = null;"
+    },
+    {
+      "nome": "k4 a vizinha que falha deixa gravar",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) return { ok: false, erro: 'sem as casas fixadas da '",
+      "para": "if (false) return { ok: false, erro: 'sem as casas fixadas da '"
+    },
+    {
+      "nome": "k5 a casa de outro daqui tomada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) });",
+      "para": "outro_fixou: fixadaEm(fixasVz, p.para, null) });"
+    },
+    {
+      "nome": "k6 a casa da vizinha tomada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) });",
+      "para": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) });"
+    },
+    {
+      "nome": "k7 a casa dele ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      fixa_x: fx.fixas[chaveSku(p.sku)] ? fx.fixas[chaveSku(p.sku)].codigo : null,",
+      "para": "      fixa_x: null,"
+    },
+    {
+      "nome": "k8 as fixadas tortas viram vazias",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!fx.ok) return { ok: false, erro: 'as casas fixadas daqui não leram ('",
+      "para": "if (false) return { ok: false, erro: 'as casas fixadas daqui não leram ('"
+    },
+    {
+      "nome": "k9 sem quem lançou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "quem: (String(quem || '').slice(0, 60) || 'alguém') + ' (🔁 troca)'",
+      "para": "quem: 'sistema'"
+    },
+    {
+      "nome": "k10 quem sobe contado como quem desce",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "y_para: pecas(p.para, p.sobe.sku),",
+      "para": "y_para: pecas(p.para, p.sku),"
+    },
+    {
+      "nome": "k11 a proposta sem quem sobe entra",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "p.de && p.para && p.sobe && typeof p.sobe.sku === 'string' && p.sobe.sku) : [];",
+      "para": "p.de && p.para) : [];"
+    },
+    {
+      "nome": "r1 a fila sem as trocas",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "    if (typeof o.trocas === 'function') {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "r2 as trocas que falham caladas",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "avisos.push('as 🔁 trocas de lugar não carregaram: '",
+      "para": "String('as 🔁 trocas de lugar não carregaram: '"
+    },
+    {
+      "nome": "r3 a fonte das trocas não conta",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "        fontes.push('tr');",
+      "para": "        void 0;"
+    },
+    {
+      "nome": "r4 a tarefa na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "' sobe pra ' + x.de; pos = x.de; }",
+      "para": "' sobe pra ' + x.de; pos = x.para; }"
+    },
+    {
+      "nome": "r5 falta subir na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "subir pra ' + x.de; pos = x.para; }",
+      "para": "subir pra ' + x.de; pos = x.de; }"
+    },
+    {
+      "nome": "r6 a pronta vira tarefa",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "          else continue;\n          itens.push({ id: 'sis:tr:'",
+      "para": "          else { detalhe = 'x'; pos = x.de; }\n          itens.push({ id: 'sis:tr:'"
+    },
+    {
+      "nome": "r7 sem a data da lista",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "criada_em: typeof tr.em === 'string' ? tr.em : null,",
+      "para": "criada_em: null,"
+    },
+    {
+      "nome": "r8 a troca amarela",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "tipo: 'troca', prioridade: 'verde',",
+      "para": "tipo: 'troca', prioridade: 'amarela',"
+    },
+    {
+      "nome": "r9 a troca na área de defeito",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "!x.sobe.sku || defeito(x.de) || defeito(x.para)) continue;",
+      "para": "!x.sobe.sku) continue;"
+    },
+    {
+      "nome": "r10 o peso não dito",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "const peso = x.peso_nao_sabido ? 'confira o peso do '",
+      "para": "const peso = false ? 'confira o peso do '"
+    },
+    {
+      "nome": "r11 sem o ganho",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "const ganho = x.ganho_semana > 0 ?",
+      "para": "const ganho = false ?"
+    },
+    {
+      "nome": "r12 falta descer na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "descer pra ' + casa; pos = x.de; }",
+      "para": "descer pra ' + casa; pos = x.para; }"
+    }
+  ],
+  "_nota": "sem mutação: as tarefas lendo as trocas com a vizinha (`trocasDeAgora(quem, false)` → true) — a pronta e a 'mudou' pela vizinha somem as duas da fila (equivalente)."
+}

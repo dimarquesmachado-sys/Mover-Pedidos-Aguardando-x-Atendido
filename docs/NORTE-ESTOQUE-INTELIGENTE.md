@@ -113,7 +113,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
-| 8b3 | Troca de lugar (o que sobe, o que desce) | 🔄 ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ⬜ (8b3c) a tarefa e a casa gravada na troca |
+| 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ⬜ |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
@@ -719,6 +719,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   o arquivo) não grava nada — fica a lista da semana passada, e a etapa diz o erro. O GET devolve a lista
   guardada (qualquer sessão), com o nome de cada produto; nunca calculada: vazia, sem data; o arquivo torto: erro, nunca "nenhuma
   troca" calado. Ainda não aparece pro estoquista: a tarefa vem no 8b3c.
+- **Feito (8b3c, 19/12) — a tarefa e a casa gravada na troca.** Cada troca da semana vira uma tarefa 🟢 na 📋 fila (com a data da
+  lista), no estado de agora: "o X desce pra P (a casa nova dele) e o Y sobe pra D" com o ganho por semana (e "confira o peso do Y"
+  quando ele não se sabe); se um já foi, ela diz o que falta ("o X já desceu — falta o Y subir pra D", "o Y já saiu — falta o X descer
+  pra P") e abre no 📍 Mapeamento a posição de onde sai o que falta levar (o ➡️ Mover leva — nada de botão novo). **A casa nova
+  gravada no mesmo movimento:** depois de todo lançamento que mexe na contagem (o Mover, a contagem, a caixa, o desfazer), a troca que
+  ficou PRONTA (quem desce chegou na posição de quem sobe e quem sobe saiu de lá) ganha a casa fixada de quem desce, com quem lançou
+  ("lucas (🔁 troca)"), e a tarefa some. A posição que virou a casa fixada de outro produto na semana (das duas empresas) não é tomada;
+  a casa dele fixada em outro lugar, ou ele sumir dos dois lugares, tira a troca da fila (o 🏠 Casas segue o resto); a vizinha que não
+  responde segura a gravação e o próximo lançamento grava; o que não lê vira aviso na fila e nunca trava o lançamento.
 
 ### 8b4 — Contagem cíclica
 

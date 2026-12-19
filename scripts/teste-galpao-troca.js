@@ -314,4 +314,14 @@ assert.deepStrictEqual([T.kgDaUnidade(solta('F', 3), () => 2), T.kgDaUnidade(mas
   assert.strictEqual(T.texto({ propostas: [], resumo: { ganho_semana: 0, sem_casa_no_alto: 0, sem_par: 0 } }), 'nenhuma troca esta semana');
   assert.strictEqual(T.texto({ propostas: 'x', resumo: null }), 'nenhuma troca esta semana'); }
 
+/* ═══ 11. o estado de agora de uma troca da lista (8b3c) ═══ */
+{ const E = (x) => T.estado(Object.assign({ para: 'P', x_de: 6, x_para: 0, y_para: 3, fixa_x: null, outro_fixou: false }, x));
+  assert.deepStrictEqual([E({}), E({ x_de: 2, x_para: 4 }), E({ x_de: 0, x_para: 6 }), E({ y_para: 0 }), E({ x_de: 0, x_para: 6, y_para: 0 }), E({ x_de: 1, x_para: 5, y_para: 0 })],
+    ['a_fazer', 'falta_subir', 'falta_subir', 'falta_descer', 'pronta', 'pronta']);
+  assert.deepStrictEqual([E({ fixa_x: 'P' }), E({ fixa_x: 'P', x_de: null }), E({ fixa_x: 'Q' }), E({ fixa_x: 'Q', x_de: 0, x_para: 6, y_para: 0 })], ['feita', 'feita', 'mudou', 'mudou'], 'a casa fixada');
+  assert.deepStrictEqual([E({ outro_fixou: true }), E({ outro_fixou: true, x_de: 0, x_para: 6, y_para: 0 })], ['mudou', 'mudou'], 'a posição virou a casa de outro');
+  assert.deepStrictEqual([E({ x_de: 0, x_para: 0 }), E({ x_de: 0, x_para: 0, y_para: 0 })], ['mudou', 'mudou'], 'quem desce sumiu dos dois lugares');
+  for (const k of ['x_de', 'x_para', 'y_para']) for (const v of [null, undefined, -1, NaN, '6']) assert.strictEqual(E({ [k]: v }), 'mudou', k + '=' + String(v));
+  assert.strictEqual(T.estado(undefined), 'mudou'); }
+
 console.log('ok — 🔁 troca de lugar, a conta: desce o A/B sem casa pego no alto (a solta primeiro), sobe o C ou o sem visita de uma 🟢/🟡 que não é casa de ninguém; as duas só com ele e todo livre; cabe dos dois lados pela conta; o peso que não sobe (D3), o que não se sabe dito; o ganho em visitas por semana, o mais visitado escolhe primeiro, até o limite (D8); nada sem o inventário terminado (D18)');

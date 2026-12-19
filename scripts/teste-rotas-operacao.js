@@ -177,6 +177,10 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     assert.strictEqual(typeof recebeu.juntar, 'function', 'as tarefas sem a conta do juntar');
     const j = await recebeu.juntar('ana');
     assert.ok(j && Number.isInteger(j.st) && j.corpo && typeof j.corpo.ok === 'boolean' && typeof j.calculado_em === 'string', 'a conta do juntar respondeu { st, corpo, calculado_em }: ' + JSON.stringify(j).slice(0, 200));
+    /* (19/12, 8b3c) e as 🔁 trocas da semana no estado de agora (rotas-galpao-local › trocasParaTarefas) */
+    assert.strictEqual(typeof recebeu.trocas, 'function', 'as tarefas sem as trocas da semana');
+    const t = await recebeu.trocas('ana');
+    assert.ok(t && typeof t.ok === 'boolean' && (t.ok ? Array.isArray(t.trocas) : typeof t.erro === 'string'), 'as trocas responderam { ok, trocas } | { ok:false, erro }: ' + JSON.stringify(t).slice(0, 200));
   }
 
   console.log('ok — rotas da operação: uma ligação pras três; cada peça de rota recebe o que recebia do bloco escrito à mão (chave por chave), na mesma ordem e com os mesmos argumentos; peça esquecida derruba o boot pelo nome; empresa nova sai da convenção');
