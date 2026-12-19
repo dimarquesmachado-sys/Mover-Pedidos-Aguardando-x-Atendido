@@ -10,7 +10,14 @@
    B. a quebra só com o "carregou" 10 min ou mais depois do último "montou"; o "carregou" sem alvo do Respostas não conta;
       com alvo conta; o caso do dono não acusa nada; quebra de verdade continua acusando;
    C. o diagnóstico mostra os horários de cada fase;
-   D. a Toolbox manda alvo:true só no "carregou"; o Respostas só sinaliza "carregou" na página onde o painel monta. */
+   D. a Toolbox manda alvo:true só no "carregou"; o Respostas só sinaliza "carregou" na página onde o painel monta.
+   19/12 — O AVISO VELHO E O FALSO. O dono, com a Toolbox recém-instalada e tudo funcionando, viu "Extensão sem sinal:
+   devolucoes/amb, mm/girassol": "pq aparece isso de extensão sem sinal? será q é msg velha? se sim, remove dali".
+   E. o silêncio do módulo do NOSSO site (devolucoes) não alerta — a quebra dele, sim; o silêncio dos outros alerta de 7 a
+      21 dias e depois o módulo é dado como fora de uso (sai da barra, fica marcado no diagnóstico); voltou a aparecer,
+      volta a ser vigiado;
+   F. a rota do alerta manda o tipo, e a barra (public/comum/nav.js, a de produção) diz "sem uso" com os dias no
+      silêncio e "QUEBRADA" na quebra — antes dizia "sem sinal" pras duas. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -111,6 +118,65 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   const man = JSON.parse(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'manifest.json'), 'utf8'));
   { const v = man.version.split('.').map(Number); assert.ok(v[0] > 2 || (v[0] === 2 && (v[1] > 1 || (v[1] === 1 && v[2] >= 26))), 'a Toolbox precisa ir pra 2.1.26: ' + man.version); }
 
+  /* ═══ E — o aviso falso (o módulo do nosso site) e o aviso velho (fora de uso) ═══ */
+  assert.deepStrictEqual([C.DIAS_MUDO, C.DIAS_FORA_DE_USO, C.SITIO_PROPRIO], [7, 21, ['devolucoes']]);
+  const comDias = (estado) => { fs.writeFileSync(arq, JSON.stringify(estado)); return C.mudos().map((m) => m.modulo + ':' + m.empresa + ':' + m.tipo + ':' + m.dias).sort(); };
+  const calado = (modulo, empresa, dias) => ({ [modulo + ':' + empresa]: rotina({ modulo, empresa, ultimo: iso(agora - dias * D - H), ultimoMontou: iso(agora - dias * D - H) }) });
+  /* o caso do dono: devolucoes/amb calado (ninguém abre o painel no navegador da AMB) e mm/girassol parado há muito (férias) */
+  assert.deepStrictEqual(comDias(Object.assign({}, calado('devolucoes', 'amb', 12), calado('mm', 'girassol', 40))), [],
+    'o caso do dono: o silêncio do Devoluções (o nosso site) e o módulo parado há 40 dias NÃO vão pra barra (antes: "Extensão sem sinal: devolucoes/amb, mm/girassol")');
+  /* o silêncio dos outros: de 7 a 21 dias */
+  assert.deepStrictEqual([comDias(calado('mm', 'girassol', 6)), comDias(calado('mm', 'girassol', 7)), comDias(calado('mm', 'girassol', 21)), comDias(calado('mm', 'girassol', 22))],
+    [[], ['mm:girassol:silencio:7'], ['mm:girassol:silencio:21'], []], 'o silêncio alerta do 7º ao 21º dia; no 22º o módulo é dado como fora de uso');
+  /* o Devoluções calado não alerta com dia nenhum — mas a QUEBRA dele (a página abriu e a ponte não respondeu) continua */
+  assert.deepStrictEqual([comDias(calado('devolucoes', 'amb', 7)), comDias(calado('devolucoes', 'good', 21)), comDias(calado('devolucoes', 'girassol', 90))], [[], [], []], 'o silêncio do módulo do nosso site nunca alerta');
+  assert.deepStrictEqual(comDias({ 'devolucoes:amb': rotina({ modulo: 'devolucoes', empresa: 'amb', ultimo: iso(agora - 12 * D), ultimoMontou: iso(agora - 12 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['devolucoes:amb:quebra:12'],
+    'a quebra do Devoluções continua acusando no mesmo dia');
+  /* a quebra não tem prazo de validade por causa do silêncio: módulo parado há 40 dias que abriu hoje e não montou = quebra */
+  assert.deepStrictEqual(comDias({ 'mm:girassol': rotina({ modulo: 'mm', empresa: 'girassol', ultimo: iso(agora - 40 * D), ultimoMontou: iso(agora - 40 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['mm:girassol:quebra:40']);
+  /* o diagnóstico marca o fora de uso (e só ele) e diz as regras */
+  { fs.writeFileSync(arq, JSON.stringify(Object.assign({}, calado('mm', 'girassol', 40), calado('nf', 'amb', 21), calado('fragil', 'good', 2), { '_extensao:amb': { extensao: true, empresa: 'amb', ultimo: iso(agora - 60 * D) },
+      'esteira:good': { modulo: 'esteira', empresa: 'good', dias: ['2026-11-01'], visto: 1, ultimo: iso(agora - 60 * D) } })));
+    const ec2 = C.estadoCompleto();
+    assert.deepStrictEqual([Object.fromEntries(ec2.modulos.map((m) => [m.chave, m.foraDeUso])), ec2.regras],
+      [{ 'mm:girassol': true, 'nf:amb': false, 'fragil:good': false, '_extensao:amb': false, 'esteira:good': false }, { DIAS_PADRAO: 3, DIAS_MUDO: 7, DIAS_FORA_DE_USO: 21, SITIO_PROPRIO: ['devolucoes'] }],
+      'o diagnóstico diz quem está fora de uso (com rotina e mais de 21 dias) — o batimento da extensão e o módulo sem rotina não'); }
+  /* voltou a aparecer: volta a ser vigiado (o sinal de PRODUÇÃO — registrar — e o silêncio de novo) */
+  fs.writeFileSync(arq, JSON.stringify(calado('mm', 'girassol', 40)));
+  assert.strictEqual(C.registrar('mm', 'girassol', '2.1.33', 'montou'), true);
+  assert.deepStrictEqual([C.mudos(), C.estadoCompleto().modulos[0].foraDeUso], [[], false], 'voltou a aparecer: nem alerta, nem fora de uso');
+  { const e3 = ler(); e3['mm:girassol'].ultimo = e3['mm:girassol'].ultimoMontou = iso(agora - 9 * D); fs.writeFileSync(arq, JSON.stringify(e3));
+    assert.deepStrictEqual(C.mudos().map((m) => m.tipo + ':' + m.dias), ['silencio:9'], 'e, se parar de novo, o silêncio volta a alertar'); }
+
+  /* ═══ F — a rota do alerta manda o tipo, e a BARRA de produção diz o que é ═══ */
+  const linhaAlerta = (() => { const i = idx.indexOf("if (path === '/diagnostico/modulos/alerta') {"), f = idx.indexOf('\n  }', i); assert.ok(i >= 0 && f > i, 'não achei a rota do alerta no index.js');
+    const m = /return json\(res, 200, (\{ alerta:[^\n]+\})\);/.exec(idx.slice(i, f)); assert.ok(m, 'não achei a resposta da rota do alerta'); return m[1]; })();
+  const respostaDaRota = (estado) => { fs.writeFileSync(arq, JSON.stringify(estado)); return new Function('m', 'canario', 'return ' + linhaAlerta + ';')(C.mudos(), C); };
+  const nav = fs.readFileSync(path.join(raiz, 'public', 'comum', 'nav.js'), 'utf8');
+  const barra = async (alerta) => {
+    const filhos = [];
+    const elem = () => { const e = { style: {}, dataset: {}, _a: {}, children: [], setAttribute(k, v) { e._a[k] = v; }, getAttribute: (k) => e._a[k], appendChild(c) { e.children.push(c); filhos.push(c); return c; }, addEventListener() {}, insertBefore(c) { e.children.push(c); return c; }, parentNode: null, nextSibling: null }; return e; };
+    const body = elem(); body.firstChild = null;
+    const doc = { createElement: elem, getElementById: () => null, body, readyState: 'complete', addEventListener() {}, currentScript: { src: '', dataset: {} }, querySelector: () => null, querySelectorAll: () => [] };
+    const win = { location: { pathname: '/amb-checkout-offline/painel', origin: 'https://x' } };
+    const env = { window: win, document: doc, URL, console, fetch: async (u) => ({ json: async () => (/modulos\/alerta$/.test(u) ? alerta : { alerta: false }) }) };
+    vm.createContext(env); vm.runInContext(nav, env);
+    for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok));
+    return filhos.filter((c) => /^⚠️ Extensão/.test(String(c.textContent || ''))).map((c) => ({ texto: c.textContent, dica: c.title, cor: /background:(#[0-9a-f]+)/.exec(c.style.cssText)[1] }));
+  };
+  /* silêncio: "sem uso", com os dias de cada um — e a dica diz que some sozinho */
+  let rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), calado('nf', 'amb', 14), calado('devolucoes', 'amb', 12)));
+  assert.deepStrictEqual([rr.alerta, rr.mudos, rr.some_em_dias], [true, [{ modulo: 'mm', empresa: 'girassol', dias: 9, tipo: 'silencio' }, { modulo: 'nf', empresa: 'amb', dias: 14, tipo: 'silencio' }], 21], 'a rota manda o tipo e os dias (e o Devoluções calado não vai)');
+  let bb = await barra(rr);
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Extensão sem uso: mm/girassol (9 dias), nf/amb (14 dias)', '#b45309'], 'a barra diz "sem uso" e há quantos dias (antes: "Extensão sem sinal: …", sem os dias)');
+  assert.ok(/férias/.test(bb[0].dica) && /depois de 21 dias/.test(bb[0].dica), 'a dica explica e diz quando some: ' + bb[0].dica);
+  /* quebra: "QUEBRADA" (o tipo chega) — e ela passa na frente do silêncio */
+  rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), { 'nf:amb': rotina({ modulo: 'nf', empresa: 'amb', ultimo: iso(agora - 20 * H), ultimoMontou: iso(agora - 20 * H), ultimoCarregouAlvo: iso(agora - H) }) }));
+  bb = await barra(rr);
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor, /não conseguiu aparecer/.test(bb[0].dica)], [1, '⚠️ Extensão QUEBRADA: nf/amb', '#c2410c', true], 'a quebra aparece com o nome dela (antes a rota não mandava o tipo: saía "sem sinal")');
+  /* nada a avisar: nada na barra */
+  assert.deepStrictEqual(await barra(respostaDaRota(Object.assign({}, calado('devolucoes', 'amb', 12), calado('mm', 'girassol', 40)))), [], 'o caso do dono: a barra fica sem o aviso');
+
   _fim = true;
-  console.log('ok — canário dos módulos: a corrida de milissegundos e o Respostas fora da conversa não são quebra; quebra de verdade continua; a Toolbox 2.1.26 marca o carregou na página-alvo');
+  console.log('ok — canário dos módulos: a corrida de milissegundos e o Respostas fora da conversa não são quebra; quebra de verdade continua; a Toolbox 2.1.26 marca o carregou na página-alvo; o silêncio do módulo do nosso site não alerta, o dos outros alerta de 7 a 21 dias e depois sai da barra (fora de uso, no diagnóstico); a rota manda o tipo e a barra diz "sem uso" com os dias ou "QUEBRADA"');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

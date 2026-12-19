@@ -88,6 +88,96 @@
    "arquivo": "toolbox-extensao/manifest.json",
    "de": "\"version\": \"2.1.33\"",
    "para": "\"version\": \"2.1.25\""
+  },
+  {
+   "nome": "e1 (19/12) o silêncio do módulo do nosso site volta a alertar (o aviso falso do dono)",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  if (SITIO_PROPRIO.indexOf(r.modulo) >= 0) return false;",
+   "para": "  if (false) return false;"
+  },
+  {
+   "nome": "e2 (19/12) o silêncio alerta pra sempre (o aviso velho)",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  return d <= DIAS_FORA_DE_USO; ",
+   "para": "  return true; "
+  },
+  {
+   "nome": "e3 (19/12) o silêncio sai da barra um dia antes",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  return d <= DIAS_FORA_DE_USO; ",
+   "para": "  return d < DIAS_FORA_DE_USO; "
+  },
+  {
+   "nome": "e4 (19/12) o silêncio alerta um dia antes dos 7",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  if (d === null || d < DIAS_MUDO) return false;",
+   "para": "  if (d === null || d < DIAS_MUDO - 1) return false;"
+  },
+  {
+   "nome": "e5 (19/12) o silêncio nunca alerta",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  return d <= DIAS_FORA_DE_USO; ",
+   "para": "  return false; "
+  },
+  {
+   "nome": "e6 (19/12) o diagnóstico marca fora de uso o módulo sem rotina",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "foraDeUso: r.visto >= DIAS_PADRAO && diasSemSinal(r) !== null",
+   "para": "foraDeUso: diasSemSinal(r) !== null"
+  },
+  {
+   "nome": "e7 (19/12) o diagnóstico marca fora de uso no 21º dia (ainda está na barra)",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "diasSemSinal(r) > DIAS_FORA_DE_USO,",
+   "para": "diasSemSinal(r) >= DIAS_FORA_DE_USO,"
+  },
+  {
+   "nome": "e8 (19/12) o diagnóstico não diz as regras novas",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "regras: { DIAS_PADRAO, DIAS_MUDO, DIAS_FORA_DE_USO, SITIO_PROPRIO } };",
+   "para": "regras: { DIAS_PADRAO, DIAS_MUDO } };"
+  },
+  {
+   "nome": "e9 (19/12) a rota do alerta não manda o tipo (a QUEBRADA sai como sem uso)",
+   "arquivo": "index.js",
+   "de": "dias: x.dias, tipo: x.tipo })), some_em_dias",
+   "para": "dias: x.dias })), some_em_dias"
+  },
+  {
+   "nome": "e10 (19/12) a rota do alerta não diz quando o aviso some",
+   "arquivo": "index.js",
+   "de": ", some_em_dias: canario.DIAS_FORA_DE_USO });",
+   "para": " });"
+  },
+  {
+   "nome": "e11 (19/12) a barra volta a dizer \"sem sinal\"",
+   "arquivo": "public/comum/nav.js",
+   "de": "'⚠️ Extensão sem uso: ')",
+   "para": "'⚠️ Extensão sem sinal: ')"
+  },
+  {
+   "nome": "e12 (19/12) a barra não diz os dias",
+   "arquivo": "public/comum/nav.js",
+   "de": "(!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "e13 (19/12) a barra põe os dias na QUEBRADA também",
+   "arquivo": "public/comum/nav.js",
+   "de": "(!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
+   "para": "(m.dias != null ? ' (' + m.dias + ' dias)' : '')"
+  },
+  {
+   "nome": "e14 (19/12) a dica da quebra é a do sem uso",
+   "arquivo": "public/comum/nav.js",
+   "de": "      el.title = quebras.length\n",
+   "para": "      el.title = false\n"
+  },
+  {
+   "nome": "e15 (19/12) a dica não diz quando some",
+   "arquivo": "public/comum/nav.js",
+   "de": "(j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.')",
+   "para": "'.'"
   }
  ]
 }
