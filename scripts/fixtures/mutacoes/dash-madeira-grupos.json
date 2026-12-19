@@ -1,0 +1,267 @@
+{
+ "origem": "19/12/2026 — o dono colou a tabela de comissões do Portal do MadeiraMadeira e disse: \"é por produto. Luminárias caem no Iluminação. Tudo q é ferramentas, no grupo de ferramentas.\" O painel usava um % só pro canal (17,6% ou o da ⚙️) em todo produto.",
+ "_nota": "As funções de produção recortadas da tela gerada das três empresas: grupoMadeira, taxaMadeiraDoPedido, o cálculo do topo (MC), o do pedido (calcPL), a fonte da tarifa da planilha e a nota da ⚙️.",
+ "testes": [
+  "scripts/teste-dash-madeira-grupos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m01 o topo volta ao % único do canal (o achado)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      if(canalKey(h.marketplace)==='madeira') tx = taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6).pct;",
+   "para": "      if(canalKey(h.marketplace)==='madeira' && tx==null) tx = 17.6;"
+  },
+  {
+   "nome": "m02 o pedido volta ao % único do canal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(mmTaxa) tx = mmTaxa.pct;\n",
+   "para": "  if(mmTaxa && tx==null) tx = 17.6;\n"
+  },
+  {
+   "nome": "m03 o topo: o sem grupo perde o 17,6 de fábrica",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "tx = taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6).pct;",
+   "para": "tx = taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 0).pct;"
+  },
+  {
+   "nome": "m04 o pedido: o sem grupo perde o 17,6 de fábrica",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6) : null;",
+   "para": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 0) : null;"
+  },
+  {
+   "nome": "m05 o topo ignora o % da ⚙️ pro sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "tx = taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6).pct;",
+   "para": "tx = taxaMadeiraDoPedido(h, 17.6).pct;"
+  },
+  {
+   "nome": "m06 o pedido ignora o % da ⚙️ pro sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6) : null;",
+   "para": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, 17.6) : null;"
+  },
+  {
+   "nome": "m07 o % do canal passa por cima do grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "pct = g ? g.pct : txSemGrupo, w = _mmValorDoItem(it);",
+   "para": "pct = txSemGrupo, w = _mmValorDoItem(it);"
+  },
+  {
+   "nome": "m08 média simples em vez de pesada pelo valor",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(base > 0 ? com / base : soma / itens.length);",
+   "para": "(soma / itens.length);"
+  },
+  {
+   "nome": "m09 pedido sem itens não cai no % do canal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const pct = !itens.length ? txSemGrupo : (base > 0",
+   "para": "const pct = (base > 0"
+  },
+  {
+   "nome": "m10 sem valor nos itens a taxa some (divide por zero)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(base > 0 ? com / base : soma / itens.length);",
+   "para": "(com / base);"
+  },
+  {
+   "nome": "m11 o unitário não multiplica pela quantidade",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return u > 0 ? u * (Number(it.qtd) || 1) : 0; };",
+   "para": "return u > 0 ? u : 0; };"
+  },
+  {
+   "nome": "m12 o total do item é ignorado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if (isFinite(v) && v > 0) return v; const u =",
+   "para": "const u ="
+  },
+  {
+   "nome": "m13 o nome do cadastro não é usado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(it.descricao || (typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.titulo || it.nome)",
+   "para": "(it.descricao || it.titulo || it.nome)"
+  },
+  {
+   "nome": "m14 o nome do cadastro passa na frente do nome do pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(it.descricao || (typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.titulo || it.nome)",
+   "para": "((typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.descricao || it.titulo || it.nome)"
+  },
+  {
+   "nome": "m15 casa pedaço de palavra",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "new RegExp(' (?:' + g[2].map(t => t.split(' ').map(w => w + '(?:s|es)?').join(' ')).join('|') + ') ')",
+   "para": "new RegExp('(?:' + g[2].map(t => t.split(' ').map(w => w + '(?:s|es)?').join(' ')).join('|') + ')')"
+  },
+  {
+   "nome": "m16 o plural não casa",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".map(w => w + '(?:s|es)?').join(' ')",
+   "para": ".map(w => w).join(' ')"
+  },
+  {
+   "nome": "m17 o acento atrapalha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')",
+   "para": ".toLowerCase().replace(/[^a-z0-9]+/g, ' ')"
+  },
+  {
+   "nome": "m18 a maiúscula atrapalha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')",
+   "para": ".replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, ' ')"
+  },
+  {
+   "nome": "m19 o grupo mais genérico passa na frente",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t))",
+   "para": "for (let i = MM_GRUPOS.length - 1; i >= 0; i--) if (_MM_RE[i].test(t))"
+  },
+  {
+   "nome": "m20 Ferramentas com o % errado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['Ferramentas', 15, [",
+   "para": "['Ferramentas', 17.6, ["
+  },
+  {
+   "nome": "m21 Iluminação com o % errado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['Iluminação', 17.6, [",
+   "para": "['Iluminação', 15, ["
+  },
+  {
+   "nome": "m22 Móveis com o % errado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['Móveis', 19, [",
+   "para": "['Móveis', 17.6, ["
+  },
+  {
+   "nome": "m23 luminária fora da Iluminação",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['luminaria','lustre',",
+   "para": "['lustre',"
+  },
+  {
+   "nome": "m24 lixa fora de Ferramentas",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['ferramenta','lixa','lixadeira',",
+   "para": "['ferramenta','lixadeira',"
+  },
+  {
+   "nome": "m25 o topo sem os R$ 5 do Madeira Envios",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(rp*tx/100 + (canalKey(h.marketplace)==='madeira'?5:0))",
+   "para": "(rp*tx/100)"
+  },
+  {
+   "nome": "m26 o pedido sem os R$ 5 do Madeira Envios",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;",
+   "para": "if(false) tarifa += 5;"
+  },
+  {
+   "nome": "m27 os R$ 5 por cima da tarifa real",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;",
+   "para": "if(ck==='madeira' && tarifa!=null) tarifa += 5;"
+  },
+  {
+   "nome": "m28 os outros canais ganham a taxa por grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(",
+   "para": "const mmTaxa = (true) ? taxaMadeiraDoPedido("
+  },
+  {
+   "nome": "m29 o pedido não diz o grupo que usou",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "magFreteFonte,magFreteCopart,mmTaxa};",
+   "para": "magFreteFonte,magFreteCopart};"
+  },
+  {
+   "nome": "m30 a planilha não diz que foi pela tabela do MM",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(P.mmTaxa) return 'tabela MM por grupo'+(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'');\n",
+   "para": ""
+  },
+  {
+   "nome": "m31 a planilha não diz os itens sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'')",
+   "para": "('')"
+  },
+  {
+   "nome": "m32 a planilha: a tabela do MM na frente da tarifa real",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(P.feeReal!=null) return 'REAL (ML)';\n  if(P.feeBling!=null) return 'Bling';\n  if(P.mmTaxa) return",
+   "para": "  if(P.mmTaxa) return"
+  },
+  {
+   "nome": "m33 a ⚙️: o produto de outro canal entra na lista",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    if (!h || canalKey(h.marketplace) !== 'madeira') return;\n",
+   "para": "    if (!h) return;\n"
+  },
+  {
+   "nome": "m34 a ⚙️: o nome do produto sem escapar",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'</span><div class=\"desc\" style=\"max-width:none\">'+esc(String(x.nome||'').slice(0,70))+'</div></td><td>'",
+   "para": "'</span><div class=\"desc\" style=\"max-width:none\">'+String(x.nome||'').slice(0,70)+'</div></td><td>'"
+  },
+  {
+   "nome": "m35 a ⚙️: o sem grupo não vem primeiro",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".sort((a, b) => (a.grupo ? 1 : 0) - (b.grupo ? 1 : 0) || b.valor - a.valor);",
+   "para": ".sort((a, b) => b.valor - a.valor);"
+  },
+  {
+   "nome": "m36 a ⚙️: o mesmo SKU não é somado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      o.un += x.qtd; o.valor =",
+   "para": "      o.un = x.qtd; o.valor ="
+  },
+  {
+   "nome": "m37 a ⚙️: a lista fechada mesmo com produto sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(m.semGrupo?' open':'')",
+   "para": "('')"
+  },
+  {
+   "nome": "m38 a ⚙️: a lista aberta mesmo com tudo classificado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(m.semGrupo?' open':'')",
+   "para": "(' open')"
+  },
+  {
+   "nome": "m39 a ⚙️ não usa o % configurado pro sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  const txCanal = (CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;",
+   "para": "  const txCanal = 17.6;"
+  },
+  {
+   "nome": "m40 a ⚙️: 0 configurado vira 0%",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;",
+   "para": "(CFG.taxas.madeira!=null) ? Number(CFG.taxas.madeira) : 17.6;"
+  },
+  {
+   "nome": "m41 a ⚙️: sem venda do MM mostra tabela vazia",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(!m.produtos.length) return h+'</div>';\n",
+   "para": ""
+  },
+  {
+   "nome": "m42 a ⚙️ não conta os sem grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(m.semGrupo?' \\u00b7 <b class=\"warn\">'+N(m.semGrupo)+' sem grupo</b>':'')",
+   "para": "('')"
+  },
+  {
+   "nome": "m43 a ⚙️ some com a nota do MM",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "    notaMadeiraCfg();\n}",
+   "para": "    '';\n}"
+  }
+ ]
+}
