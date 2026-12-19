@@ -486,6 +486,7 @@ const MOD = '/amb-checkout-offline';
 })();
 const DASH_BUILD = 'a62';   /* a62 (09/12): 🔍 Buscar Pedido e Lucro — o cabeçalho da tabela no lugar (estava atravessado no meio do resultado) e a barra flutuante ao rolar · a61 (26/11): Plano de Compra — lançar o Pedido de Compra no Bling com os itens marcados · a60 (26/11): Previsão de vendas — o cabeçalho gruda ao rolar e as colunas ordenam no clique · a59 (26/11): clicar no nome da coluna ordena (Plano de Compra, Por Canal, Vendas por Estado), também pelo cabeçalho que acompanha a rolagem · a58: o cabeçalho acompanha a rolagem; curva em coluna própria */
 let DADOS = [];
+let _pedidosDaTela = [];   /* 19/12: as vendas do período que está na tela (o render guarda aqui) — a ⚙️ lista os produtos do MadeiraMadeira delas */
 let VENDAS = [];   // sincronizador do Bling: TODAS as vendas por data, qualquer situação
 let SINT = [];     // as ainda NÃO bipadas viram linhas sintéticas na Análise
 let periodo = 'dia', pDe = '', pAte = '';   // abre no DIA (pedido do Diego)
@@ -537,6 +538,7 @@ let chPed = null, chFat = null;
 let _plMLFee = {};   // tarifa real ML por pedido (sob demanda)
 let anPage=0, anCanal='', anSku='', anPer='dia', anPDe='', anPAte='', anLP='', anAg=true, _anLoading=false;   // 📋 análise de vendas (abre no DIA) · anAg: aguardando bipagem VISÍVEL por padrão (d54 — Diego quer a M.C. do dia inteiro, bipado ou não; o chip 🕐 esconde quando quiser)
 let _anTried = {};   // SKUs ja tentados no on-demand — evita loop de recarga que apagava seleção
+let _anMudouMM = false;   /* (Codex #1421) um nome que chegou mudou o grupo de um item do MadeiraMadeira: a tela inteira é refeita */
 let _anLP = [];   // última lista filtrada da Análise — fonte do export CSV
 
 const $ = id => document.getElementById(id);
@@ -691,7 +693,7 @@ async function garantirNomes(lista){
     const r = await fetch(MOD+'/sku-info', {method:'POST', credentials:'same-origin',
       headers:{'Content-Type':'application/json'}, body: JSON.stringify({skus: falta.slice(0,60)})});
     const d = await r.json().catch(()=>null);
-    if(d && d.skus && Object.keys(d.skus).length){ Object.assign(SKUINFO, d.skus); _nomesErro=null; renderAnalise(); }
+    if(d && d.skus && Object.keys(d.skus).length){ Object.assign(SKUINFO, d.skus); _nomesErro=null; if(nomesMudamMadeira(Object.keys(d.skus))) render(); else renderAnalise(); }   /* (Codex #1421) o nome que muda o grupo de um item do MM muda o topo também */
     else {
       // 29/07: essa busca falhava EM SILÊNCIO — o título simplesmente não vinha e não havia
       // como saber por quê. Agora o motivo aparece embaixo da lista.
@@ -2251,6 +2253,7 @@ function render(){
   // exatamente a mesma população do card "Faturamento Total". Antes só as bipadas
   // com vprod_nf entravam — por isso imposto/custo/margem não batiam com o faturamento.
   const TODOS = PER.concat(AGD);
+  _pedidosDaTela = TODOS;   /* (Codex #1421) o TODOS é daqui de dentro: a ⚙️ e a releitura dos nomes enxergam por esta cópia */
   const MC = (function(){
     let rec=0, imp=0, impMC=0, tar=0, cus=0, cusMC=0, pedOk=0, semCfg=0, cusUn=0, unTot=0, tReais=0, frV=0, fRecP=0, pedImp=0, semItens=0, semDados=0, credML=0;
     /* 18/11 — FORA DA CONTA: o pedido que sai da margem (sem valor, sem alíquota/taxa, sem custo fechado) segue no
@@ -3029,7 +3032,7 @@ function renderCfg(){
    (os SEM grupo primeiro: são os que o dono precisa dizer de que grupo são). Sem venda do MM na tela, só a linha da regra. */
 function notaMadeiraCfg(){
   const txCanal = (CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;
-  const m = madeiraNoPeriodo(typeof TODOS!=='undefined' ? TODOS : [], txCanal);
+  const m = madeiraNoPeriodo(_pedidosDaTela, txCanal);
   const pc = v => String(Math.round(v*10)/10).replace('.', ',')+'%';
   let h = '<div style="font-size:12px;color:var(--mut);margin:10px 0 4px">🪵 <b>MadeiraMadeira</b>: a comiss\u00e3o \u00e9 pelo <b>grupo do produto</b> (tabela do Portal) + R$ 5,00 por pedido; o % acima s\u00f3 vale pro produto <b>sem grupo</b> ('+pc(txCanal)+').';
   if(!m.produtos.length) return h+'</div>';
@@ -3221,14 +3224,33 @@ const MM_GRUPOS = [
   ['Móveis', 19, ['banqueta','cadeira','mesa','escrivaninha','estante','armario','guarda roupa','rack','painel para tv','painel tv','comoda','criado mudo','sapateira','prateleira','nicho','aparador','buffet','cristaleira','cama','beliche','berco','banco','penteadeira','gaveteiro','balcao']],
 ];
 const _mmTexto = t => ' ' + String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-/* cada termo vira "palavra inteira, com ou sem plural": 'disco de corte' casa "Discos de Corte" e não "discoteca" */
-const _MM_RE = MM_GRUPOS.map(g => new RegExp(' (?:' + g[2].map(t => t.split(' ').map(w => w + '(?:s|es)?').join(' ')).join('|') + ') '));
+/* cada termo vira "palavra inteira, com ou sem plural": 'disco de corte' casa "Discos de Corte" e não "discoteca".
+   (Codex #1421) O plural do português não é só "s/es": fogão → fogões, colchão → colchões, mão → mãos; painel → painéis,
+   varal → varais, lençol → lençóis; funil → funis; edredom → edredons. As palavrinhas de ligação (de, para…) ficam como estão. */
+const _MM_LIGA = { de: 1, da: 1, do: 1, para: 1, com: 1, a: 1, e: 1, d: 1 };
+const _mmPlural = w => _MM_LIGA[w] ? w
+  : /ao$/.test(w) ? w.slice(0, -2) + '(?:ao|aos|oes|aes)'
+  : /[aeou]l$/.test(w) ? w.slice(0, -1) + '(?:l|is)'
+  : /il$/.test(w) ? w.slice(0, -2) + '(?:il|is|eis)'
+  : /m$/.test(w) ? w.slice(0, -1) + '(?:m|ns)'
+  : w + '(?:s|es)?';
+const _MM_RE = MM_GRUPOS.map(g => new RegExp(' (?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ') '));
 function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com grupo nenhum (não adivinha)
   const t = _mmTexto(nome);
   for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t)) return { grupo: MM_GRUPOS[i][0], pct: MM_GRUPOS[i][1] };
   return null;
 }
-const _mmNomeDoItem = it => (it && (it.descricao || (typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.titulo || it.nome)) || '';
+const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';
+const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';
+/* (Codex #1421) O item que veio SEM nome no pedido depende do cadastro (SKUINFO), que chega depois e aos poucos. Quando o
+   nome que chegou põe um item do MM num grupo, a comissão dele muda — e com ela os cards do topo, não só a Análise: quem
+   busca os nomes pergunta aqui e, se mudou, refaz a tela inteira. → algum destes SKUs é de um item assim, nos pedidos da tela? */
+function nomesMudamMadeira(skus){
+  if (!skus || !skus.length) return false;
+  const novos = new Set(skus.map(String));
+  return (_pedidosDaTela || []).some(h => h && canalKey(h.marketplace) === 'madeira' && (h.itens || []).some(it =>
+    it && it.sku != null && novos.has(String(it.sku)) && !_mmNomeNoPedido(it) && !!grupoMadeira(_mmNomeDoItem(it))));
+}
 const _mmValorDoItem = it => { const v = Number(it && it.valor_total); if (isFinite(v) && v > 0) return v; const u = Number(it && (it.valor || it.preco)) || 0; return u > 0 ? u * (Number(it.qtd) || 1) : 0; };
 /* a taxa (%) de UM pedido do MM: a média dos itens pesada pelo valor; o item sem grupo entra com `txSemGrupo` (o % do canal).
    Sem valor em item nenhum (pedido antigo), a média simples. → { pct, semGrupo: quantos itens ficaram no % do canal, itens } */
@@ -4341,10 +4363,10 @@ function renderAnalise(){
       for(let i=0;i<faltam.length && i<40;i+=8){
         try{
           const r=await fetch(MOD+'/sku-info',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({skus:faltam.slice(i,i+8)})});
-          const d=await r.json(); if(d&&d.skus){ Object.assign(SKUINFO,d.skus); console.log('[AN] pedi',faltam.slice(i,i+8).length,'· veio',Object.keys(d.skus).length); }
+          const d=await r.json(); if(d&&d.skus){ Object.assign(SKUINFO,d.skus); if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; console.log('[AN] pedi',faltam.slice(i,i+8).length,'· veio',Object.keys(d.skus).length); }
         }catch(e){}
       }
-    })().finally(()=>{ _anLoading=false; renderAnalise(); });
+    })().finally(()=>{ _anLoading=false; if(_anMudouMM){ _anMudouMM=false; render(); } else renderAnalise(); });   /* (Codex #1421) idem: o topo acompanha */
   }
   const T={tot:0,rp:0,imp:0,tar:0,cus:0,frv:0,cre:0,mc:0,mcN:0};
   const cel=(v,cls)=>'<td class="num'+(cls?' '+cls:'')+'">'+(v!=null?BRL(v):'<span class="dim">—</span>')+'</td>';

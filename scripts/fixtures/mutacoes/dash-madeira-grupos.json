@@ -80,25 +80,25 @@
   {
    "nome": "m13 o nome do cadastro não é usado",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(it.descricao || (typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.titulo || it.nome)",
-   "para": "(it.descricao || it.titulo || it.nome)"
+   "de": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';",
+   "para": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || '';"
   },
   {
    "nome": "m14 o nome do cadastro passa na frente do nome do pedido",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(it.descricao || (typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.titulo || it.nome)",
-   "para": "((typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || it.descricao || it.titulo || it.nome)"
+   "de": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';",
+   "para": "const _mmNomeDoItem = it => (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || _mmNomeNoPedido(it) || '';"
   },
   {
    "nome": "m15 casa pedaço de palavra",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "new RegExp(' (?:' + g[2].map(t => t.split(' ').map(w => w + '(?:s|es)?').join(' ')).join('|') + ') ')",
-   "para": "new RegExp('(?:' + g[2].map(t => t.split(' ').map(w => w + '(?:s|es)?').join(' ')).join('|') + ')')"
+   "de": "new RegExp(' (?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ') ')",
+   "para": "new RegExp('(?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ')')"
   },
   {
    "nome": "m16 o plural não casa",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": ".map(w => w + '(?:s|es)?').join(' ')",
+   "de": ".map(_mmPlural).join(' ')",
    "para": ".map(w => w).join(' ')"
   },
   {
@@ -262,6 +262,126 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "    notaMadeiraCfg();\n}",
    "para": "    '';\n}"
+  },
+  {
+   "nome": "m44 (Codex) o plural em -ões/-ãos não casa (fogões, colchões, mãos)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  : /ao$/.test(w) ? w.slice(0, -2) + '(?:ao|aos|oes|aes)'\n",
+   "para": ""
+  },
+  {
+   "nome": "m45 (Codex) o -ão aceita o 's' grudado no radical errado (fogaoes)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "w.slice(0, -2) + '(?:ao|aos|oes|aes)'",
+   "para": "w + '(?:s|es)?' + '|' + w.slice(0, -2) + '(?:oes|aes)'"
+  },
+  {
+   "nome": "m46 (Codex) o plural em -éis/-ais/-óis não casa (painéis, varais, lençóis)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  : /[aeou]l$/.test(w) ? w.slice(0, -1) + '(?:l|is)'\n",
+   "para": ""
+  },
+  {
+   "nome": "m47 (Codex) o -l aceita o 's' grudado (painels)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "w.slice(0, -1) + '(?:l|is)'",
+   "para": "w.slice(0, -1) + '(?:l|ls|is)'"
+  },
+  {
+   "nome": "m48 (Codex) o plural de -il não casa (funis)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  : /il$/.test(w) ? w.slice(0, -2) + '(?:il|is|eis)'\n",
+   "para": ""
+  },
+  {
+   "nome": "m49 (Codex) o plural em -ns não casa (edredons)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  : /m$/.test(w) ? w.slice(0, -1) + '(?:m|ns)'\n",
+   "para": ""
+  },
+  {
+   "nome": "m50 (Codex) a palavrinha de ligação ganha plural (de → des)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const _mmPlural = w => _MM_LIGA[w] ? w\n",
+   "para": "const _mmPlural = w => false ? w\n"
+  },
+  {
+   "nome": "m51 (Codex) o render não guarda os pedidos da tela (a ⚙️ nunca lista os produtos do MM)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  _pedidosDaTela = TODOS;   /*",
+   "para": "  /*"
+  },
+  {
+   "nome": "m52 (Codex) a nota da ⚙️ volta a procurar o TODOS de dentro do render",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  const m = madeiraNoPeriodo(_pedidosDaTela, txCanal);",
+   "para": "  const m = madeiraNoPeriodo(typeof TODOS!=='undefined' ? TODOS : [], txCanal);"
+  },
+  {
+   "nome": "m53 (Codex) o nome que chega refaz só a Análise (o topo fica com a comissão velha)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(nomesMudamMadeira(Object.keys(d.skus))) render(); else renderAnalise(); }",
+   "para": "renderAnalise(); }"
+  },
+  {
+   "nome": "m54 (Codex) todo nome que chega refaz a tela inteira, mude ou não o grupo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(nomesMudamMadeira(Object.keys(d.skus))) render(); else renderAnalise(); }",
+   "para": "render(); }"
+  },
+  {
+   "nome": "m55 (Codex) o carregador da Análise não marca que o grupo mudou",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; ",
+   "para": ""
+  },
+  {
+   "nome": "m56 (Codex) o carregador da Análise refaz só a Análise mesmo quando mudou",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(_anMudouMM){ _anMudouMM=false; render(); } else renderAnalise(); });",
+   "para": "renderAnalise(); });"
+  },
+  {
+   "nome": "m57 (Codex) a marca do 1º lote se perde no 2º (o último lote decide)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; ",
+   "para": "_anMudouMM = nomesMudamMadeira(Object.keys(d.skus)); "
+  },
+  {
+   "nome": "m58 (Codex) nomesMudamMadeira: vale pra item de qualquer canal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(_pedidosDaTela || []).some(h => h && canalKey(h.marketplace) === 'madeira' && (h.itens || [])",
+   "para": "(_pedidosDaTela || []).some(h => h && (h.itens || [])"
+  },
+  {
+   "nome": "m59 (Codex) nomesMudamMadeira: vale pro item que já tinha nome no pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "novos.has(String(it.sku)) && !_mmNomeNoPedido(it) && !!grupoMadeira(",
+   "para": "novos.has(String(it.sku)) && !!grupoMadeira("
+  },
+  {
+   "nome": "m60 (Codex) nomesMudamMadeira: vale pro nome que não cai em grupo nenhum",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "!_mmNomeNoPedido(it) && !!grupoMadeira(_mmNomeDoItem(it))));",
+   "para": "!_mmNomeNoPedido(it) && !!_mmNomeDoItem(it)));"
+  },
+  {
+   "nome": "m61 (Codex) nomesMudamMadeira: não olha se o SKU é dos que chegaram",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "it && it.sku != null && novos.has(String(it.sku)) && ",
+   "para": "it && it.sku != null && "
+  },
+  {
+   "nome": "m62 (Codex) o título do item não vale como nome do pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';",
+   "para": "const _mmNomeNoPedido = it => (it && (it.descricao || it.nome)) || '';"
+  },
+  {
+   "nome": "m63 (Codex) o nome do item não vale como nome do pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';",
+   "para": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo)) || '';"
   }
  ]
 }

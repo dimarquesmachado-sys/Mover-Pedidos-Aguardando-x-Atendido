@@ -22,11 +22,11 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
 const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não achei ' + oQue + ' na tela'); return m[0]; };
 const r2 = (v) => Math.round(v * 100) / 100;
 
-for (const emp of ['girassol', 'good', 'ambtotal']) {
+function provar(emp) {
   const js = scriptDe(T.telaDaEmpresa(emp));
   const CANAIS = [linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey')].join('\n');
   const MM = recorte(js, '/* ═══ MADEIRA MADEIRA — A COMISSÃO É POR GRUPO DO PRODUTO', '/* 15/12 (Codex A094/A095) — O FRETE DO PEDIDO', 'o bloco do MadeiraMadeira');
-  const mm = (SKUINFO) => new Function('SKUINFO', CANAIS + '\n' + MM + '\nreturn { MM_GRUPOS, grupoMadeira, taxaMadeiraDoPedido, madeiraNoPeriodo };')(SKUINFO || {});
+  const mm = (SKUINFO, _pedidosDaTela) => new Function('SKUINFO', '_pedidosDaTela', CANAIS + '\n' + MM + '\nreturn { MM_GRUPOS, grupoMadeira, taxaMadeiraDoPedido, madeiraNoPeriodo, nomesMudamMadeira, _mmPlural };')(SKUINFO || {}, _pedidosDaTela || []);
   const M = mm();
   const g = (nome) => { const x = M.grupoMadeira(nome); return x ? x.grupo + ' ' + x.pct : null; };
 
@@ -47,6 +47,14 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
     /* um de cada grupo que faltou */
     ['Banqueta Alta Infantil', 'Móveis 19'], ['Sofá 3 Lugares Retrátil', 'Estofados 19'], ['Espelho Redondo 60cm', 'Decoração 19'], ['Ar-Condicionado Split 12000', 'Ar Condicionado 14.5'],
     ['Liquidificador 1200W', 'Eletroportáteis 15'], ['Geladeira Frost Free', 'Eletrodomésticos 14.5'], ['Caixa de Som Bluetooth', 'Áudio 16'], ['Argamassa AC3 20kg', 'Materiais Básicos de Construção 15'],
+    /* (Codex #1421) o plural do português: -ão → -ões/-ãos, -el/-al/-ol → -éis/-ais/-óis, -il → -is */
+    ['Fogões 4 Bocas', 'Eletrodomésticos 14.5'], ['Colchões Casal', 'Estofados 19'], ['Painéis para TV', 'Móveis 19'], ['Lençóis com Elástico', 'Moda Casa 19'], ['Varais de Chão', 'Moda Casa 19'],
+    ['Fechaduras Digitais', 'Acabamentos de Construção 17.6'], ['Mãos Francesas 30cm', 'Ferragens 17.6'], ['Televisões 32', 'TV e Vídeo 14.5'], ['Sifões Sanfonados', 'Acabamentos de Construção 17.6'], ['Formões 6 Peças', 'Ferramentas 15'],
+    ['Balcões de Cozinha', 'Móveis 19'], ['Ares-Condicionados Portáteis', 'Ar Condicionado 14.5'], ['Discos de Corte', 'Ferramentas 15'],
+    ['Edredons Casal', 'Moda Casa 19'], ['Caixas de Som Bluetooth', 'Áudio 16'], ['Cabos Flexíveis 2,5mm', 'Materiais Básicos de Construção 15'], ['Níveis a Laser', 'Ferramentas 15'], ['Liquidificadores 2L', 'Eletroportáteis 15'],
+    ['Edredoms', null], ['Painels', null], ['Funils', null],   /* a palavra que troca o final no plural não casa com o "s" grudado: não é a palavra */
+    /* …sem abrir a porta pro pedaço de palavra: a ligação fica como está, e o radical sozinho não casa */
+    ['Paineira Ornamental', null], ['Fogo de Chão', null], ['Disco das Cortes', null],
     /* palavra INTEIRA: um pedaço de palavra não casa; e o que não se sabe não se adivinha */
     ['Discoteca Globo Giratório', null], ['Spotify Gift Card', null], ['Mesada Semanal', null], ['Serralheria Artística', null], ['Cabo de Vassoura', null], ['Produto XYZ-123', null],
     ['', null], [null, null], [undefined, null], ['   ', null],
@@ -64,10 +72,61 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   assert.strictEqual(r2(t.pct), 17, emp + ': sem valor em item nenhum (pedido antigo): a média simples — (15 + 19) / 2');
   t = M.taxaMadeiraDoPedido({ itens: [{ sku: 'L', descricao: 'Lixa', valor: 10, qtd: 3 }, { sku: 'S', descricao: 'Sofá', valor_total: 30 }] }, 17.6);
   assert.strictEqual(r2(t.pct), 17, emp + ': sem o total do item, vale o unitário × a quantidade (10 × 3 = 30)');
-  /* o nome: o do pedido; sem ele, o do cadastro */
+  /* (Codex #1421) a regra do plural, palavra por palavra (a de PRODUÇÃO): o que casa e o que não casa */
+  { const casa = (w, t) => new RegExp('^' + M._mmPlural(w) + '$').test(t);
+    for (const [w, sim, nao] of [
+      ['fogao', ['fogao', 'fogoes', 'fogaos'], ['foga', 'fogoe', 'fogaoes', 'fogaoss']], ['painel', ['painel', 'paineis'], ['painels', 'paine', 'paineles']], ['varal', ['varal', 'varais'], ['varals', 'vara']],
+      ['lencol', ['lencol', 'lencois'], ['lencols']], ['funil', ['funil', 'funis', 'funeis'], ['funils', 'funi', 'funilis']], ['edredom', ['edredom', 'edredons'], ['edredoms', 'edredo']],
+      ['lixa', ['lixa', 'lixas'], ['lix', 'lixass']], ['liquidificador', ['liquidificador', 'liquidificadores'], ['liquidificadoris']], ['grill', ['grill', 'grills'], ['grilis', 'gris']],
+      ['de', ['de'], ['des', 'dees']], ['para', ['para'], ['paras']], ['a', ['a'], ['as']], ['com', ['com'], ['cons', 'coms']], ['da', ['da'], ['das']], ['do', ['do'], ['dos']], ['e', ['e'], ['es']], ['d', ['d'], ['ds']],
+    ]) { for (const t of sim) assert.ok(casa(w, t), emp + ': "' + w + '" tinha que casar com "' + t + '"'); for (const t of nao) assert.ok(!casa(w, t), emp + ': "' + w + '" NÃO pode casar com "' + t + '"'); } }
+
+  /* o nome: o do pedido (descrição, título ou nome); só o item que veio SEM nome usa o do cadastro */
   const comCad = mm({ K1: { nome: 'Luminária de Parede' }, K2: { nome: 'Lixa' } });
   assert.deepStrictEqual([comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K1', valor_total: 50 }] }, 10).pct, comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K2', descricao: 'Sofá Cama', valor_total: 50 }] }, 10).pct,
-    comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K9', valor_total: 50 }] }, 10).semGrupo], [17.6, 19, 1], emp + ': o nome vem do pedido; sem ele, do cadastro; sem nenhum, fica sem grupo');
+    comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K2', titulo: 'Sofá Cama', valor_total: 50 }] }, 10).pct, comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K2', nome: 'Sofá Cama', valor_total: 50 }] }, 10).pct,
+    comCad.taxaMadeiraDoPedido({ itens: [{ sku: 'K9', valor_total: 50 }] }, 10).semGrupo], [17.6, 19, 19, 19, 1], emp + ': o nome vem do pedido (descrição, título, nome); sem nenhum, do cadastro; sem cadastro, fica sem grupo');
+
+  /* ═══ 2b. (Codex #1421) O NOME QUE CHEGA DEPOIS: muda o grupo de um item do MM → a tela inteira tem que ser refeita ═══ */
+  {
+    const tela = [{ marketplace: 'madeira', itens: [{ sku: 'SEM-NOME', valor_total: 50 }, { sku: 'COM-NOME', descricao: 'Sofá', valor_total: 50 }, { sku: 'OUTRO', valor_total: 5 }] },
+      { marketplace: 'shopee', itens: [{ sku: 'DA-SHOPEE', valor_total: 50 }] }];
+    const cad = {};
+    const X = mm(cad, tela);
+    assert.strictEqual(X.nomesMudamMadeira(['SEM-NOME']), false, emp + ': o nome ainda não chegou: nada mudou');
+    Object.assign(cad, { 'SEM-NOME': { nome: 'Lixa Ferro' }, 'COM-NOME': { nome: 'Lixa' }, OUTRO: { nome: 'Produto XYZ' }, 'DA-SHOPEE': { nome: 'Lixa' } });
+    assert.deepStrictEqual([X.nomesMudamMadeira(['SEM-NOME']), X.nomesMudamMadeira(['COM-NOME']), X.nomesMudamMadeira(['OUTRO']), X.nomesMudamMadeira(['DA-SHOPEE']), X.nomesMudamMadeira(['NAO-ESTA-NA-TELA']), X.nomesMudamMadeira([]), X.nomesMudamMadeira(null), X.nomesMudamMadeira(['OUTRO', 'SEM-NOME'])],
+      [true, false, false, false, false, false, false, true],
+      emp + ': só muda quando o nome que chegou é de um item do MM SEM nome no pedido e cai num grupo (o que já tinha nome, o que não cai em grupo, o de outro canal e o que não está na tela: não)');
+    /* quem busca os nomes (o garantirNomes de PRODUÇÃO, com a rede de mentira) refaz a TELA quando muda — e só a Análise quando não */
+    const GN = recorte(js, 'async function garantirNomes(lista){', '\nfunction renderCardsVenda(lista){', 'o garantirNomes');
+    const buscar = async (pedidos, resposta) => {
+      const chamadas = [], cad2 = {};
+      const f = new Function('SKUINFO', '_pedidosDaTela', 'MOD', 'fetch', 'render', 'renderAnalise', CANAIS + '\n' + MM + '\nlet _nomesBuscando = false, _nomesErro = null;\n' + GN + '\nreturn garantirNomes;')(cad2, pedidos, '/x',
+        async () => ({ ok: true, status: 200, json: async () => resposta }), () => chamadas.push('render'), () => chamadas.push('renderAnalise'));
+      await f(pedidos);
+      return chamadas;
+    };
+    /* o carregador de nomes da Análise (o trecho de PRODUÇÃO de dentro do renderAnalise): idem */
+    const AN = recorte(js, '  const faltam=[...new Set(pag.flatMap(', '  const T={tot:0,rp:0,imp:0,tar:0,cus:0,frv:0,cre:0,mc:0,mcN:0};', 'o carregador de nomes da Análise');
+    const analise = (pedidos, respostas) => new Promise((ok) => {
+      const chamadas = [], cad2 = {}; let n = 0;
+      const fim = (qual) => () => { chamadas.push(qual); ok(chamadas); };
+      new Function('pag', 'SKUINFO', '_pedidosDaTela', 'MOD', 'fetch', 'render', 'renderAnalise', 'console', CANAIS + '\n' + MM + '\nlet _anTried = {}, _anLoading = false;\n' + linha(js, /^let _anMudouMM = [^\n]+$/m, 'a marca do carregador') + '\n' + AN)(
+        pedidos, cad2, pedidos, '/x', async () => ({ json: async () => respostas[n++] || { skus: {} } }), fim('render'), fim('renderAnalise'), { log() {} });
+    });
+    const muitos = { marketplace: 'madeira', itens: Array.from({ length: 12 }, (_, i) => ({ sku: 'S' + i, valor_total: 10 })) };
+    return Promise.all([
+      analise([tela[0]], [{ skus: { 'SEM-NOME': { nome: 'Lixa Ferro' } } }]).then((c) => assert.deepStrictEqual(c, ['render'], emp + ': Codex #1421 — o carregador da Análise refaz a TELA quando o nome que chegou muda o grupo de um item do MM')),
+      analise([tela[0]], [{ skus: { 'SEM-NOME': { nome: 'Produto XYZ' } } }]).then((c) => assert.deepStrictEqual(c, ['renderAnalise'], emp + ': o carregador da Análise, quando nada muda de grupo: só a Análise, como era')),
+      /* dois lotes de 8: o que mudou veio no PRIMEIRO, o segundo não muda nada — a marca não pode se perder no caminho */
+      analise([muitos], [{ skus: { S0: { nome: 'Sofá 3 Lugares' } } }, { skus: { S9: { nome: 'Produto XYZ' } } }]).then((c) => assert.deepStrictEqual(c, ['render'], emp + ': mudou no 1º lote e não no 2º: a tela é refeita do mesmo jeito')),
+      buscar(tela, { skus: { 'SEM-NOME': { nome: 'Lixa Ferro' } } }).then((c) => assert.deepStrictEqual(c, ['render'], emp + ': Codex #1421 — o nome que chegou pôs o item do MM num grupo: refaz a TELA (o topo acompanha), não só a Análise')),
+      buscar(tela, { skus: { 'SEM-NOME': { nome: 'Produto XYZ' } } }).then((c) => assert.deepStrictEqual(c, ['renderAnalise'], emp + ': o nome que não muda grupo nenhum: só a Análise, como era')),
+      buscar([tela[1]], { skus: { 'DA-SHOPEE': { nome: 'Lixa' } } }).then((c) => assert.deepStrictEqual(c, ['renderAnalise'], emp + ': nome de item de outro canal: só a Análise')),
+    ]).then(() => resto());
+  }
+  function resto() {
 
   /* ═══ 3. o topo (MC) e o pedido (calcPL): a mesma margem, com a comissão do grupo + R$ 5,00 ═══ */
   {
@@ -110,7 +169,13 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   /* ═══ 4. a ⚙️: a regra e o grupo de cada produto dos pedidos da tela ═══ */
   {
     const NOTA = recorte(js, 'function notaMadeiraCfg(){', '// 01/08 — acompanha o "reaplicar imposto"', 'a nota do MM na ⚙️');
-    const nota = (TODOS, taxas) => new Function('TODOS', 'CFG', 'SKUINFO', linha(js, /^const esc = [^\n]+$/m, 'o esc') + '\n' + linha(js, /^const N = [^\n]+$/m, 'o N') + '\n' + CANAIS + '\n' + MM + '\n' + NOTA + '\nreturn notaMadeiraCfg();')(TODOS, { taxas: taxas || {} }, {});
+    /* (Codex #1421) a nota lê os pedidos que o RENDER guardou: a variável do script e as duas linhas do render são as de
+       PRODUÇÃO (antes a nota procurava o `TODOS`, que é de dentro do render — e a lista nunca aparecia; o teste punha um
+       TODOS de mentira no mesmo escopo e escondia isso) */
+    const GUARDA = linha(js, /^let _pedidosDaTela = [^\n]+$/m, 'a variável dos pedidos da tela');
+    const NO_RENDER = recorte(js, '  const TODOS = PER.concat(AGD);', '  const MC = (function(){', 'as linhas do render que guardam os pedidos da tela');
+    const nota = (pedidos, taxas) => new Function('PER', 'AGD', 'CFG', 'SKUINFO', linha(js, /^const esc = [^\n]+$/m, 'o esc') + '\n' + linha(js, /^const N = [^\n]+$/m, 'o N') + '\n' + CANAIS + '\n' + GUARDA + '\n' + MM + '\n' + NOTA
+      + '\n(function(){\n' + NO_RENDER + '\n})();\nreturn notaMadeiraCfg();')(pedidos.slice(0, 1), pedidos.slice(1), { taxas: taxas || {} }, {});
     let h = nota([]);
     assert.ok(/MadeiraMadeira<\/b>: a comissão é pelo <b>grupo do produto<\/b>/.test(h) && /R\$ 5,00 por pedido/.test(h) && /sem grupo<\/b> \(17,6%\)/.test(h) && !/<table/.test(h) && !/<details/.test(h), emp + ': sem venda do MM na tela, só a regra (e o % de fábrica): ' + h);
     assert.ok(/sem grupo<\/b> \(12%\)/.test(nota([], { madeira: 12 })), emp + ': a regra diz o % da ⚙️ quando há');
@@ -134,5 +199,6 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
     /* os SEM grupo mostram o % que estão usando (o da ⚙️) */
     assert.ok(/<span class="sku">ZZ<\/span>[\s\S]*?<td class="num">12%<\/td>/.test(nota(peds, { madeira: 12 })), emp + ': o sem grupo mostra o % do canal que está usando');
   }
+  }   /* (resto) */
 }
-console.log('ok — MadeiraMadeira por grupo do produto (nas três): a tabela do Portal, o nome cai no grupo certo (palavra inteira, o mais específico na frente, sem adivinhar), a taxa do pedido é a média pesada dos itens, o topo e o pedido dão a mesma margem com o grupo + R$ 5, o % da ⚙️ só vale pro sem grupo, a tarifa real e a do Bling seguem na frente, e a ⚙️ lista o grupo de cada produto (os sem grupo primeiro)');
+(async () => { for (const emp of ['girassol', 'good', 'ambtotal']) await provar(emp); })().then(() => console.log('ok — MadeiraMadeira por grupo do produto (nas três): a tabela do Portal, o nome cai no grupo certo (palavra inteira, o mais específico na frente, sem adivinhar), a taxa do pedido é a média pesada dos itens, o topo e o pedido dão a mesma margem com o grupo + R$ 5, o % da ⚙️ só vale pro sem grupo, a tarifa real e a do Bling seguem na frente, a ⚙️ lista o grupo de cada produto dos pedidos da tela (os sem grupo primeiro), e o nome que chega depois refaz a tela quando muda o grupo')).catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });
