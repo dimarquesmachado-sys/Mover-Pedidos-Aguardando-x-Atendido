@@ -14,7 +14,7 @@
   {
    "nome": "n2 o token do ML e sempre o da Girassol",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "garantirTokenML: () => require(path.join(RAIZ, cfg.mlTokenManager)).garantirTokenML(),",
+   "de": "garantirTokenML: () => cfg.carregarMlTokenManager().garantirTokenML(),",
    "para": "garantirTokenML: () => require(path.join(RAIZ, 'girassol/mlTokenManager')).garantirTokenML(),"
   },
   {

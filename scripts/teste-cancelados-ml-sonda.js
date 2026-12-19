@@ -209,7 +209,7 @@ const M = require('../lib/checkout/rotas-cancelados-mkt');
 
   /* ═══ C. a cabeça comum passa o token do ML da empresa ═══ */
   const cab = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'cabeca-routes.js'), 'utf8');
-  assert.ok(cab.includes("garantirTokenML: cfg.mlTokenManager ? () => require(path.join(RAIZ, cfg.mlTokenManager)).garantirTokenML() : null }));"), 'a cabeça não passa o token do ML à sonda');
+  assert.ok(cab.includes("garantirTokenML: cfg.mlTokenManager ? () => cfg.carregarMlTokenManager().garantirTokenML() : null }));"), 'a cabeça não passa o token do ML à sonda');
   const { configCheckout } = require('../lib/checkout/config-empresa');
   for (const emp of ['girassol', 'amb', 'good']) { const c = configCheckout(emp); assert.ok(c.mlTokenManager && typeof require(path.join(raiz, c.mlTokenManager)).garantirTokenML === 'function', emp + ': o gerenciador do token do ML não tem garantirTokenML'); }
   console.log('ok — sonda dos cancelados antes da postagem (Mercado Livre): só leitura; cancelado com envio enviado/entregue é do Devoluções; etiqueta não é envio; falha, limite e teto são "não sei"; sem dado de gente; só admin');

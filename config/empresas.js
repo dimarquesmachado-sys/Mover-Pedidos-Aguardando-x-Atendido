@@ -157,6 +157,17 @@ const aplicacoes = APLICACOES.filter(m => {
   return true;
 });
 
+/* 18/12/2026 (Codex A331): o CHECKOUT da empresa que nasceu do contrato. A capacidade "checkout" declarava uma pasta
+   (`<loja>-checkout-offline`) que ninguém criava — a empresa nova ganhava o fiscal e ficava sem painel do galpão, dashboard e
+   rotinas de venda. Agora a fábrica (lib/checkout/montar-checkout-empresa) monta o mesmo checkout da AMB com a empresa como
+   parâmetro, usando os gerenciadores de token do fiscal dela (montado acima: `extras`). Só quem subiu (`extras` já respeita
+   EMPRESAS e SKIP_EMPRESAS) e declara a capacidade. Faltou o que é DELA (situação "atendido", lojas, emitente, alíquotas): o
+   boot cai dizendo o quê — a mesma regra do fiscal logo acima, empresa ligada não vira loja fantasma. */
+for (const l of extras) {
+  if (!_registro || _registro.temCapacidade(l.id, 'checkout') !== true) continue;
+  aplicacoes.push(require('../lib/checkout/montar-checkout-empresa').montarCheckoutEmpresa(l.id, { registro: _registro }));
+  console.log('[config] checkout de "' + l.id + '" montado a partir do contrato (sem pasta)');
+}
 console.log('[config] lojas: ' + (lojas.map(l => l.id).join(', ') || '(nenhuma)') + ' | aplicações: ' + aplicacoes.length);
 
 /* o orquestrador continua recebendo UMA lista — a separação é de leitura e de ativação, não

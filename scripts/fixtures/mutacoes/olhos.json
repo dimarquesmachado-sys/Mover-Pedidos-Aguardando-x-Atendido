@@ -295,7 +295,7 @@
   {
    "nome": "f5 a madrugada sem o token do ML",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "    garantirTokenML: () => require(path.join(RAIZ, cfg.mlTokenManager)).garantirTokenML(),\n",
+   "de": "    garantirTokenML: () => cfg.carregarMlTokenManager().garantirTokenML(),\n",
    "para": ""
   },
   {
