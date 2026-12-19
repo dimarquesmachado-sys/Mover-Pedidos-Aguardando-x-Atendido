@@ -368,8 +368,8 @@
   {
    "nome": "b2 aprovar ignora a referência",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "        let baseBling;\n        if (ref.ok) {",
-   "para": "        let baseBling;\n        if (false) {"
+   "de": "        let baseBling, idCalculo = null;\n        if (ref.ok) {",
+   "para": "        let baseBling, idCalculo = null;\n        if (false) {"
   },
   {
    "nome": "b3 fotos de horas diferentes valem",

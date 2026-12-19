@@ -834,7 +834,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     process.env[ENV] = '555';
     M.relogio.t += 1000;
     x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 3, produto: { id: 41 } });
-    assert.deepStrictEqual(ref('foto-1', 'A-01-01-01'), { endereco: 'A-01-01-01', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false }, deposito: '555' }, 'o saldo do depósito (e qual — 12/12) e a fila DAQUELA hora');
+    assert.deepStrictEqual(ref('foto-1', 'A-01-01-01'), { endereco: 'A-01-01-01', em: new Date(M.relogio.t).toISOString(), bling: 7, fila: { atendido: 2, aguardando: 0, incompleto: false }, deposito: '555', produto_id: '41' }, 'o saldo do depósito (e qual — 12/12), de qual CADASTRO do Bling ele é (19/12, A008) e a fila DAQUELA hora');
     assert.deepStrictEqual(saldos(), ['/estoques/saldos/555?idsProdutos[]=41'], 'com o id guardado: 1 chamada');
     /* (06/12) o que a 📦 separação pela posição já tirou pro pedido que ainda está na fila: a foto leva só o atendido que ainda
        pode estar na PRATELEIRA (a peça tirada pela lista é contagem nova — com o pedido dela na fila, o produto ficava "com
@@ -884,8 +884,12 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     saldo[42] = 0;
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-02', sku: 'foto-2', qtd: 1 });
     assert.strictEqual(ref('foto-2', 'A-01-01-02').bling, 0, 'zero é saldo (não é ausência)');
+    /* (19/12, auditoria A008) sem o id na contagem, a foto guarda o cadastro que ELA achou pelo código — a aprovação só grava nele;
+       a foto sem saldo não guarda cadastro nenhum */
+    assert.strictEqual(ref('foto-2', 'A-01-01-02').produto_id, '42', 'de qual cadastro do Bling é o saldo: ' + JSON.stringify(ref('foto-2', 'A-01-01-02')));
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-01', sku: 'foto-9', qtd: 1 });
     assert.ok(/não encontrado no Bling/.test(ref('foto-9', 'A-01-02-01').erro), 'produto que o Bling não tem: o motivo');
+    assert.strictEqual('produto_id' in ref('foto-9', 'A-01-02-01'), false, 'sem saldo, a foto não diz cadastro');
     est.falha = true;
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-01', sku: 'foto-1', qtd: 4 });
     assert.strictEqual(ref('foto-1', 'A-01-01-01').erro, 'não consegui ler o saldo no Bling (HTTP 503)', 'Bling fora: o motivo');

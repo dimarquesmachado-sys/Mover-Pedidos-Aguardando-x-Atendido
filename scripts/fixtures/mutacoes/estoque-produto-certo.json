@@ -1,0 +1,321 @@
+{
+ "origem": "PR — auditoria do Codex, A008 (P1): \"A busca por EAN pode direcionar a baixa a outro produto\". A peça que escreve no estoque do Bling levava o primeiro resultado da busca por EAN sem conferir o cadastro nem a unicidade, tratava a busca de código cortada nos 500 como \"não encontrado\", e a aprovação da contagem gravava \"pelo código\" a diferença calculada com o saldo de um id.",
+ "_nota": "A peça de produção contra um Bling de mentira (busca por código paginada, busca por EAN que devolve o que o teste mandar, cadastro pelo id) e a rota de aprovação de verdade nas três empresas.",
+ "testes": [
+  "scripts/teste-estoque-produto-certo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o EAN leva o primeiro da lista, sem conferir o cadastro (o achado da ficha)",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (temEsteEan(det, alvo) && !comEan.some(",
+   "para": "if (true && !comEan.some("
+  },
+  {
+   "nome": "a2 dois produtos com o EAN: usa o primeiro",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (comEan.length > 1) {\n        return { ean_repetido: true,",
+   "para": "      if (comEan.length > 99) {\n        return { ean_repetido: true,"
+  },
+  {
+   "nome": "a4 a página cheia da busca por EAN não é recusada",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (lg.length >= EAN_LIMITE) {\n",
+   "para": "      if (lg.length >= 999) {\n"
+  },
+  {
+   "nome": "a5 a busca por EAN volta a pedir só 3 (não vê se há mais)",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "const EAN_LIMITE = 5;",
+   "para": "const EAN_LIMITE = 3;"
+  },
+  {
+   "nome": "a6 cadastro ilegível vira \"não tem o EAN\" (e sobra o outro candidato)",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "        if (!det) {\n          return { falhou: true, erro: 'não consegui ler no Bling o cadastro do produto '",
+   "para": "        if (!det) continue;\n        if (!det) {\n          return { falhou: true, erro: 'não consegui ler no Bling o cadastro do produto '"
+  },
+  {
+   "nome": "a7 a falha da busca por EAN vira \"não encontrado\"",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (!rg || !rg.ok) {\n        return { falhou: true, erro: 'não consegui consultar o Bling pelo EAN '",
+   "para": "      if (false) {\n        return { falhou: true, erro: 'não consegui consultar o Bling pelo EAN '"
+  },
+  {
+   "nome": "a8 o código do produto do EAN que leva a OUTRO cadastro é aceito",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "          if (String(conf.produto.id) !== String(comEan[0].id)) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "a9 a reconferência do EAN volta a procurar por EAN",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "const conf = await acharProduto(comEan[0].codigo, signal, { soCodigo: true });",
+   "para": "const conf = await acharProduto(comEan[0].codigo, signal);"
+  },
+  {
+   "nome": "a10 o soCodigo não é respeitado",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (!(op && op.soCodigo) && /^\\d{12,14}$/.test(alvo)) {",
+   "para": "if (/^\\d{12,14}$/.test(alvo)) {"
+  },
+  {
+   "nome": "a11 a busca de código cortada nos 500 vira \"não encontrado\" / cai no EAN",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (pagina === 5) cortada = true;",
+   "para": "      if (pagina === 99) cortada = true;"
+  },
+  {
+   "nome": "a12 a busca cortada não diz que é incompleta",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      return { incompleta: true, erro: 'a busca pelo código '",
+   "para": "      return { erro: 'a busca pelo código '"
+  },
+  {
+   "nome": "a13 quatro páginas cheias já contam como cortada",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "      if (pagina === 5) cortada = true;",
+   "para": "      if (pagina === 4) cortada = true;"
+  },
+  {
+   "nome": "a14 o EAN tributário (gtinEmbalagem) não conta",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "[det && det.gtin, det && det.gtinEmbalagem].some(",
+   "para": "[det && det.gtin].some("
+  },
+  {
+   "nome": "a15 o gtin do cadastro não conta (só o tributário)",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "[det && det.gtin, det && det.gtinEmbalagem].some(",
+   "para": "[det && det.gtinEmbalagem].some("
+  },
+  {
+   "nome": "a16 o zero à esquerda faz o mesmo EAN não casar",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "replace(/\\D/g, '').replace(/^0+/, '');",
+   "para": "replace(/\\D/g, '');"
+  },
+  {
+   "nome": "a17 cadastro sem EAN casa com qualquer leitura",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "const a = soNumero(ean); return !!a && [",
+   "para": "const a = soNumero(ean); return ["
+  },
+  {
+   "nome": "a18 a resposta não diz que veio pelo EAN",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "return { produto: conf.produto, via: 'ean' };",
+   "para": "return { produto: conf.produto, via: 'codigo' };"
+  },
+  {
+   "nome": "a19 a resposta não diz que veio pelo código",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (exato && exato.id) return { produto: exato, via: 'codigo' };",
+   "para": "if (exato && exato.id) return { produto: exato };"
+  },
+  {
+   "nome": "a20 o mesmo produto repetido na resposta vira EAN repetido",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (temEsteEan(det, alvo) && !comEan.some(x => String(x.id) === String(c.id))) comEan.push(",
+   "para": "if (temEsteEan(det, alvo)) comEan.push("
+  },
+  {
+   "nome": "a21 o EAN repetido não diz quais produtos",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "' está em mais de um produto no Bling (' + comEan.map(x => x.codigo || ('id ' + x.id)).join(', ') + ')",
+   "para": "' está em mais de um produto no Bling (' + comEan.length + ')"
+  },
+  {
+   "nome": "a22 a busca incompleta da reconferência vira \"não encontrado\"",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "        if (conf.incompleta || conf.falhou) return conf;\n",
+   "para": ""
+  },
+  {
+   "nome": "a23 a falha na reconferência do EAN vira \"não encontrado\"",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (conf.incompleta || conf.falhou) return conf;",
+   "para": "if (conf.incompleta) return conf;"
+  },
+  {
+   "nome": "g1 a entrada não confere o id do cálculo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    { const outro = outroProduto(ach, produtoId, sku); if (outro) return { ok: false, erro: outro }; }\n\n    let chk;",
+   "para": "    let chk;"
+  },
+  {
+   "nome": "g2 a saída não confere o id do cálculo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    { const outro = outroProduto(ach, produtoId, sku); if (outro) return { ok: false, erro: outro }; }\n    let chk;",
+   "para": "    let chk;"
+  },
+  {
+   "nome": "g3 id diferente passa",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (String(ach.produto.id) === String(produtoId)) return null;",
+   "para": "if (ach.produto.id) return null;"
+  },
+  {
+   "nome": "g4 o mesmo id como número × texto é recusado",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (String(ach.produto.id) === String(produtoId)) return null;",
+   "para": "if (ach.produto.id === produtoId) return null;"
+  },
+  {
+   "nome": "g5 sem o id do cálculo, recusa tudo",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "if (produtoId == null || produtoId === '') return null;",
+   "para": "if (produtoId === undefined) return null;"
+  },
+  {
+   "nome": "g6 a recusa não diz que veio pelo EAN",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "(ach.via === 'ean' ? ', achado pelo EAN' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g7 a recusa sai como \"não sei se entrou\"",
+   "arquivo": "lib/checkout/estoque-entrada.js",
+   "de": "    { const outro = outroProduto(ach, produtoId, sku); if (outro) return { ok: false, erro: outro }; }\n    let chk;",
+   "para": "    { const outro = outroProduto(ach, produtoId, sku); if (outro) return { ok: false, ambiguo: true, erro: outro }; }\n    let chk;"
+  },
+  {
+   "nome": "p1 a aprovação não manda o id do cálculo pra gravação",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "depositoId: dep, produtoId: idCalculo || undefined });",
+   "para": "depositoId: dep });"
+  },
+  {
+   "nome": "p2 pelo Bling de agora, o id lido não vira o do cálculo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "          baseBling = agoraBling;\n          idCalculo = id;",
+   "para": "          baseBling = agoraBling;"
+  },
+  {
+   "nome": "p3 pela foto, o id não vira o do cálculo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "idCalculo = ref.id || (p.id && /^\\d+$/.test(String(p.id)) ? String(p.id) : null);",
+   "para": "idCalculo = null;"
+  },
+  {
+   "nome": "p4 pela foto, o cadastro que ELA guardou é ignorado (só o da contagem)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "idCalculo = ref.id || (p.id && /^\\d+$/.test(String(p.id)) ? String(p.id) : null);",
+   "para": "idCalculo = (p.id && /^\\d+$/.test(String(p.id)) ? String(p.id) : null);"
+  },
+  {
+   "nome": "p5 pela foto de antes, o id da contagem é ignorado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "idCalculo = ref.id || (p.id && /^\\d+$/.test(String(p.id)) ? String(p.id) : null);",
+   "para": "idCalculo = ref.id || null;"
+  },
+  {
+   "nome": "p6 a base não diz o cadastro da foto",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "return { ok: true, bling: Number(refs[0].bling), em, fila, id };",
+   "para": "return { ok: true, bling: Number(refs[0].bling), em, fila, id: null };"
+  },
+  {
+   "nome": "p7 fotos de cadastros diferentes servem de base",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (id && id !== String(r.produto_id)) return { ok: false,",
+   "para": "if (false) return { ok: false,"
+  },
+  {
+   "nome": "p8 a foto sem o cadastro derruba a base",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    if (r.produto_id != null && r.produto_id !== '') {\n      if (id &&",
+   "para": "    if (true) {\n      if (id &&"
+  },
+  {
+   "nome": "p9 a tela diz \"produto não achado\" da busca que ficou incompleta / do EAN repetido (lista)",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(_porque.get(x.chave) || 'produto não achado no Bling pelo código')",
+   "para": "('produto não achado no Bling pelo código')"
+  },
+  {
+   "nome": "p10 idem ao aprovar",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "erroId || _porque.get(p.chave) || ('produto não achado no Bling pelo código ' + p.sku)",
+   "para": "erroId || ('produto não achado no Bling pelo código ' + p.sku)"
+  },
+  {
+   "nome": "p11 o \"não existe\" limpo ganha um porquê",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!id && a && (a.falhou || a.incompleta || a.ean_repetido || a.divergente) && a.erro) _porque.set(",
+   "para": "if (!id && a && a.erro) _porque.set("
+  },
+  {
+   "nome": "p12 o porquê fica grudado depois que o produto é achado",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "_porque.set(p.chave, String(a.erro).slice(0, 300)); else _porque.delete(p.chave);",
+   "para": "_porque.set(p.chave, String(a.erro).slice(0, 300));"
+  },
+  {
+   "nome": "p13 a busca incompleta não marca o porquê",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(a.falhou || a.incompleta || a.ean_repetido || a.divergente)",
+   "para": "(a.falhou || a.ean_repetido || a.divergente)"
+  },
+  {
+   "nome": "p14 o EAN repetido não marca o porquê",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "(a.falhou || a.incompleta || a.ean_repetido || a.divergente)",
+   "para": "(a.falhou || a.incompleta || a.divergente)"
+  },
+  {
+   "nome": "e1 a foto não guarda de qual cadastro é o saldo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "valor.produto_id = String(o.produto_id);",
+   "para": "valor.produto_id = undefined;"
+  },
+  {
+   "nome": "e2 a foto guarda cadastro que não é número",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (valor.bling != null && /^\\d+$/.test(String(o.produto_id == null ? '' : o.produto_id))) valor.produto_id",
+   "para": "if (valor.bling != null && o.produto_id != null) valor.produto_id"
+  },
+  {
+   "nome": "e3 a foto sem saldo guarda cadastro",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (valor.bling != null && /^\\d+$/.test(String(o.produto_id == null ? '' : o.produto_id))) valor.produto_id",
+   "para": "if (/^\\d+$/.test(String(o.produto_id == null ? '' : o.produto_id))) valor.produto_id"
+  },
+  {
+   "nome": "e4 o mover junta fotos de cadastros diferentes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!orig.produto_id || String(dest.produto_id) === String(orig.produto_id);",
+   "para": "!orig.produto_id || true;"
+  },
+  {
+   "nome": "e5 o mover não junta a foto sem cadastro com a que tem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const mesmoCadastro = !dest || !orig || !dest.produto_id || !orig.produto_id || String(dest.produto_id) === String(orig.produto_id);",
+   "para": "const mesmoCadastro = !dest || !orig || String(dest.produto_id || '') === String(orig.produto_id || '');"
+  },
+  {
+   "nome": "e6 a junção perde o cadastro que uma das fotos dizia",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const pid = dest.produto_id || orig.produto_id;",
+   "para": "const pid = dest.produto_id;"
+  },
+  {
+   "nome": "l1 a leitura do saldo da contagem não diz o cadastro",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ bling: s.saldos[id], deposito: dep, produto_id: id };",
+   "para": "{ bling: s.saldos[id], deposito: dep };",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  },
+  {
+   "nome": "l2 a foto é gravada sem o cadastro que a leitura achou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "deposito: s.deposito, produto_id: s.produto_id,",
+   "para": "deposito: s.deposito,",
+   "testes": [
+    "scripts/teste-galpao-localizacao.js"
+   ]
+  }
+ ]
+}
