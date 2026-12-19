@@ -201,7 +201,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/email-docs.js` — envia documentos (NF, etiqueta) por e-mail.
 - `lib/checkout/emitente-descobrir.js` — descobre o emitente da empresa pelo XML de uma NF-e autorizada.
 - `lib/checkout/estado-rotinas.js` — estado das rotinas pesadas, por empresa.
-- `lib/checkout/estoque-entrada.js` — entrada de estoque no Bling (o caminho já provado no Devoluções).
+- `lib/checkout/estoque-entrada.js` — entrada e saída de estoque no Bling (o caminho já provado no Devoluções): acha o produto pelo código EXATO (busca cortada = incompleta, não "não encontrado") ou pela leitura de EAN — só com UM produto cujo cadastro traz esse EAN — e, com o id do cálculo (`produtoId`), só grava nele (auditoria A008).
 - `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).

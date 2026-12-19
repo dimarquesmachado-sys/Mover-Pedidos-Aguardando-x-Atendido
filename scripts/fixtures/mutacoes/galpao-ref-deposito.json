@@ -20,8 +20,8 @@
   {
    "nome": "d3 o mover junta o mesmo saldo de outro depósito",
    "arquivo": "lib/galpao-estoque.js",
-   "de": " && String(dest.deposito || '') === String(orig.deposito || '')) {",
-   "para": ") {"
+   "de": " && String(dest.deposito || '') === String(orig.deposito || '') && mesmoCadastro) {",
+   "para": " && mesmoCadastro) {"
   },
   {
    "nome": "d4 o aprovado não guarda o depósito",
@@ -32,8 +32,8 @@
   {
    "nome": "d5 a leitura do saldo não diz o depósito",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "{ bling: s.saldos[id], deposito: dep };",
-   "para": "{ bling: s.saldos[id] };"
+   "de": "{ bling: s.saldos[id], deposito: dep, produto_id: id };",
+   "para": "{ bling: s.saldos[id], produto_id: id };"
   },
   {
    "nome": "d6 a foto não leva o depósito",
