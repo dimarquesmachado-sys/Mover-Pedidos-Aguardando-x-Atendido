@@ -114,7 +114,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
-| 8b4 | Contagem cíclica | 🔄 ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e o histórico) · ⬜ (8b4c) logo depois da reposição |
+| 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
 
@@ -769,6 +769,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   Não espera o inventário terminar: o inventário conta tudo, então no começo só entram a divergência e a quase vazia. Ressalva: a
   contagem do ✏️ usada pra AUMENTAR o estoque (em vez da 📥 entrada) também conta como "mudou o número" — vira uma recontagem uma
   semana depois.
+
+- **Feito (8b4c, 19/12) — logo depois da reposição** ("na hora barata … logo depois de uma reposição, que já está aberta"). A caixa
+  aberta na casa pela ⬇️ Reposição: se a casa precisa de contagem AGORA (qualquer motivo — a divergência, a classe vencida, a quase
+  vazia; fora da fila de 10: a hora é esta), a tela diz "🔢 Aproveite que a casa Y está aberta: (o porquê) — Contar ↗", e o Contar
+  abre a casa no 📍 Mapeamento (a ✏️ de sempre). A resposta do POST `/localizacao-repor` traz `contar`
+  (`lib/checkout/rotas-galpao-local › contarNaReposicao`: a mesma conta da fila, só leitura — não mexe na fila); a repetição (o mesmo
+  envio) também. Abrir a caixa não é contar: o motivo é o de antes. Sem a conta (o giro que não leu…): a reposição segue, sem a linha
+  (vai `contar_erro`; a 📋 fila avisa o mesmo). O porquê é o mesmo texto da tarefa (`lib/galpao-ciclica › porque`).
 
 ### 6h — Os limites de peso como trava
 

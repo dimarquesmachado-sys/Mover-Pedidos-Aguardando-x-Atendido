@@ -18,6 +18,10 @@
   das reposições de cada rua, as juntadas que precisam da empilhadeira e passam por ela (a origem ou o destino na rua — GET
   /localizacao-juntar, `empilhadeira`), cada uma abrindo a posição de origem no 📍 Mapeamento (o ➡️ Mover leva). A que passa por duas
   ruas aparece na primeira. As juntadas que não leem: dito, a reposição segue.
+  🔢 A CASA ABERTA (19/12, passo 8b4c — o norte: "na hora barata … logo depois de uma reposição, que já está aberta"): a caixa aberta,
+  se a casa está pra contar agora (a resposta do POST traz `contar` — lib/checkout/rotas-galpao-local › contarNaReposicao), uma linha
+  diz o porquê e o "Contar ↗" abre a casa no 📍 Mapeamento (a ✏️ de sempre). Fica até a próxima caixa. Sem a conta: nada (a 📋 fila
+  avisa o mesmo).
 -->
 <style>
   :root{
@@ -48,8 +52,9 @@
   input{min-height:42px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px;flex:1 1 auto;min-width:0}
   input:focus{outline:2px solid var(--girassol);outline-offset:1px}
   .msg{font-size:14px;color:var(--calmo)} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
-  #msg:empty,#avisos:empty,#bling:empty{display:none}
-  #msg,#avisos,#bling{margin-top:6px}
+  #msg:empty,#avisos:empty,#bling:empty,#contar:empty{display:none}
+  #msg,#avisos,#bling,#contar{margin-top:6px}
+  a.peq{display:inline-block;font-weight:600;font-size:13px;border-radius:9px;padding:4px 10px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);text-decoration:none;white-space:nowrap}
   .conta{font-size:13px;color:var(--calmo);white-space:nowrap}
   /* a lista e o detalhe: lado a lado no notebook (o detalhe fica à vista enquanto a lista rola); no celular, o detalhe embaixo do produto */
   .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:start}
@@ -130,6 +135,7 @@
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
     <div id="avisos" class="msg alerta"></div>
     <div id="bling" class="msg" role="status" aria-live="polite"></div>
+    <div id="contar" class="msg alerta" role="status" aria-live="polite"></div>
   </section>
 
   <div id="duas" class="duas sem-lado">
@@ -352,8 +358,16 @@ async function resubirBling(sku){
   if (b && b.ok !== false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }
   else mostrarBling(sku, b || { ok: false, erro: 'sem resposta do Bling' });
 }
+/* (8b4c) a casa aberta está pra contar: o porquê e o "Contar ↗" (a casa no 📍 Mapeamento); sem `contar`, nada */
+function mostrarContar(c){
+  const el = $('contar');
+  if (!c || !c.codigo) { el.innerHTML = ''; return; }
+  el.innerHTML = '🔢 Aproveite que a casa ' + esc(c.codigo) + ' está aberta: ' + esc(c.porque || 'ela está pra contar') + ' ' +
+    '<a class="peq" href="' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(c.codigo)) + '" target="_blank" rel="noopener">Contar ↗</a>';
+}
 async function enviar(corpo){
   ocupado = true;
+  mostrarContar(null);
   pendentes[corpo.sku] = { corpo, em: (pendentes[corpo.sku] && pendentes[corpo.sku].em) || Date.now() }; guardarPendentes();   /* (sem resposta até a resposta chegar) */
   dizer('abrindo a caixa na casa…');
   try {
@@ -361,6 +375,7 @@ async function enviar(corpo){
     delete pendentes[corpo.sku]; guardarPendentes();
     som(true);
     mostrarBling(corpo.sku, r.bling);
+    mostrarContar(r.contar);
     dizer('✓ ' + (r.caixa || 'a caixa') + ' aberta na casa ' + r.para.endereco + ' — lá agora: ' + pecasTxt(r.para.qtd) + (r.repetido ? ' (já tinha sido aberta)' : ''), 'ok');
     caixa = null;
     ocupado = false;

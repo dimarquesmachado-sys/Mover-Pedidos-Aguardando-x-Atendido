@@ -1,0 +1,52 @@
+{
+  "origem": "19/12/2026 — passo 8b4c do norte do estoque: 🔢 a casa aberta na ⬇️ reposição está pra contar (o `contar` da resposta do POST /localizacao-repor e a linha da tela)",
+  "testes": [
+    "scripts/teste-galpao-repor-tela.js",
+    "scripts/teste-galpao-reposicao-rota.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "c1 a resposta sem o contar",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "json(res, 200, Object.assign(r, { bling: await blingDaResposta(b.sku, quem) }, contarNaReposicao(r.para.endereco)));",
+      "para": "json(res, 200, Object.assign(r, { bling: await blingDaResposta(b.sku, quem) }));"
+    },
+    {
+      "nome": "c2 a repetição sem o contar",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "        if (rj) { json(res, 200, Object.assign(rj, { bling: await blingDaResposta(b.sku, quem) }, contarNaReposicao(rj.para && rj.para.endereco))); return true; }",
+      "para": "        if (rj) { json(res, 200, Object.assign(rj, { bling: await blingDaResposta(b.sku, quem) })); return true; }"
+    },
+    {
+      "nome": "c3 a tela não mostra",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    mostrarContar(r.contar);\n",
+      "para": "\n"
+    },
+    {
+      "nome": "c4 a linha de antes fica na próxima caixa",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  ocupado = true;\n  mostrarContar(null);",
+      "para": "  ocupado = true;"
+    },
+    {
+      "nome": "c5 o texto do servidor sem escapar",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "está aberta: ' + esc(c.porque || 'ela está pra contar') + ' ' +",
+      "para": "está aberta: ' + (c.porque || 'ela está pra contar') + ' ' +"
+    },
+    {
+      "nome": "c6 o link sem a casa",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "'<a class=\"peq\" href=\"' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(c.codigo)) + '\"",
+      "para": "'<a class=\"peq\" href=\"' + esc(MOD + '/localizacao') + '\""
+    },
+    {
+      "nome": "c7 sem contar: a linha vazia não some",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  if (!c || !c.codigo) { el.innerHTML = ''; return; }",
+      "para": "  if (!c || !c.codigo) { el.innerHTML = '🔢'; return; }"
+    }
+  ],
+  "_nota": "O `#contar:empty{display:none}` (a linha vazia não ocupa espaço) é CSS: conferido no print do navegador (320/360/412 e notebook), não nesta caixa de areia."
+}

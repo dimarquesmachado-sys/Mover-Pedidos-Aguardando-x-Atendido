@@ -97,6 +97,20 @@ assert.deepStrictEqual(curto(C.propor({ agora: AG, posicoes: { P: [null, { sku: 
 assert.deepStrictEqual(C.propor({ agora: AG, posicoes: { P: [null, it('LUM', 2, 100)] } }).contar[0].pecas, 2, 'o item torto não conta');
 assert.deepStrictEqual([C.INTERVALO, C.SEM_CLASSE, C.DIVERGENCIA_DIAS, C.BARATA_PECAS, C.BARATA_DIAS], [{ A: 30, B: 60, C: 90 }, 'B', 7, 3, 7]);
 
+/* ═══ 6b. (8b4c) o porquê, em palavras do galpão (o mesmo na 📋 fila e na ⬇️ reposição) ═══ */
+assert.deepStrictEqual([
+  C.porque({ motivo: 'divergencia', dias: 8 }), C.porque({ motivo: 'divergencia', dias: 1 }), C.porque({ motivo: 'barata', pecas: 1, dias: 0 }),
+  C.porque({ motivo: 'barata', pecas: 3, dias: null }), C.porque({ motivo: 'classe', classe: 'C', dias: 95 }), C.porque({ motivo: 'classe', classe: 'B', dias: null }),
+  C.porque({ motivo: 'classe', classe: 'X', dias: 2 })], [
+  'a última contagem daqui mudou o número — conte de novo pra confirmar (contada há 8 dias)',
+  'a última contagem daqui mudou o número — conte de novo pra confirmar (contada há 1 dia)',
+  'quase vazia (1 peça): contar é rápido (contada hoje)',
+  'quase vazia (3 peças): contar é rápido (sem data da última contagem)',
+  'contagem de rotina: produto C (o C é a cada 90 dias), contada há 95 dias',
+  'contagem de rotina: produto B (o B é a cada 60 dias), sem data da última contagem',
+  'contagem de rotina: produto X (o X é a cada ? dias), contada há 2 dias']);
+assert.strictEqual(typeof C.porque(undefined), 'string', 'a entrada torta não quebra');
+
 /* ═══ 7. (8b4b) a fila que não se embaralha — o D21: contou uma, entra a próxima ═══ */
 { const t = (c) => ({ codigo: c, motivo: 'classe' });
   const M = (contar, fila, limite) => { const r = C.manter({ contar: contar.map(t), fila, limite }); return [r.contar.map((x) => x.codigo), r.fila]; };

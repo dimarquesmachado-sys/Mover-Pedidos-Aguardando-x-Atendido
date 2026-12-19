@@ -151,13 +151,15 @@ const CX = { l: 40, a: 30, p: 30 };
   x = await repor(LUM({ envio: 'repor-000000001' }));
   assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.pecas, x.o.caixa, x.o.lancamento.motivo], [200, { endereco: 'A-02-03-02', qtd: 10 }, { endereco: 'A-02-01-02', qtd: 12 }, 10, null, '⬇️ reposição: 📦 caixa master aberta na casa'], JSON.stringify(x.o));
   const lan = x.o.lancamento;
+  /* (19/12, 8b4c) a casa aberta não está pra contar (a LUM contada agora): `contar` null — a conta da 🔢 contagem cíclica, a mesma da 📋 fila */
+  assert.deepStrictEqual([x.o.contar, x.o.contar_erro], [null, undefined], 'contar: ' + JSON.stringify([x.o.contar, x.o.contar_erro]));
   /* a reposição se refaz: a casa (12) não está mais abaixo do mínimo (12), e a fila (2) cobre → nada a descer — a mesma caixa de novo
      é recusada (não desce o que já desceu); o mesmo envio, o que foi feito (a resposta que se perdeu) */
   r = await pedir();
   assert.deepStrictEqual([r.o.reposicoes, r.o.cobertas], [[], 1], JSON.stringify(r.o.reposicoes));
   await recusa(LUM(), 409, 'LUM não precisa de reposição agora (a casa cobre) — nada foi aberto');
   x = await repor(LUM({ envio: 'repor-000000001' }));
-  assert.deepStrictEqual([x.st, x.o.repetido, x.o.para], [200, true, { endereco: 'A-02-01-02', qtd: 12 }]);
+  assert.deepStrictEqual([x.st, x.o.repetido, x.o.para, x.o.contar], [200, true, { endereco: 'A-02-01-02', qtd: 12 }, null], 'a repetição também diz (8b4c)');
   /* o ↩️ Desfazer (o de quem fez) devolve: a casa 2, a reserva 20 — e a reposição volta */
   ok(eg.desfazer({ quem: 'lucas', id: lan.id, agora: AG + 7000 }));
   r = await pedir();

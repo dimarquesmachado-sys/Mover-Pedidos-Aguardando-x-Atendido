@@ -1,5 +1,5 @@
 {
-  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica) · 19/12 passo 8b4b: a divergência pela marca do item (divergiu_em — o Codex no #1420); a fila que não se embaralha (manter) e o arquivo dela (lerFila, gravarFila)",
+  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica) · 19/12 passo 8b4b: a divergência pela marca do item (divergiu_em — o Codex no #1420); a fila que não se embaralha (manter) e o arquivo dela (lerFila, gravarFila) · 19/12 passo 8b4c: o porquê (porque)",
   "testes": [
     "scripts/teste-galpao-ciclica.js"
   ],
@@ -267,6 +267,48 @@
       "arquivo": "lib/galpao-ciclica.js",
       "de": "(Number.isFinite(c) && c > m + 1000)) continue;",
       "para": "(!Number.isFinite(c) || c > m + 1000)) continue;"
+    },
+    {
+      "nome": "p1 o texto da barata sem as peças",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "'quase vazia (' + plural(y.pecas, 'peça', 'peças') + ')",
+      "para": "'quase vazia (' + 'poucas peças' + ')"
+    },
+    {
+      "nome": "p2 o prazo da classe errado",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "(INTERVALO[y.classe] || '?')",
+      "para": "(INTERVALO.A || '?')"
+    },
+    {
+      "nome": "p3 o plural sempre",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);",
+      "para": "const plural = (n, um, varios) => n + ' ' + varios;"
+    },
+    {
+      "nome": "p4 a de hoje como 0 dias",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "y.dias === 0 ? 'contada hoje' :",
+      "para": "false ? 'contada hoje' :"
+    },
+    {
+      "nome": "p5 a sem data como contada",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const ha = y.dias == null ? 'sem data da última contagem' :",
+      "para": "const ha = false ? 'sem data da última contagem' :"
+    },
+    {
+      "nome": "p6 a divergência com o texto da rotina",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  if (y.motivo === 'divergencia') return",
+      "para": "  if (false) return"
+    },
+    {
+      "nome": "p7 a entrada torta quebra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  const y = x || {};\n  const ha",
+      "para": "  const y = x;\n  const ha"
     }
   ]
 }

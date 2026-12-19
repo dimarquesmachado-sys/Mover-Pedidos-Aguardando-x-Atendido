@@ -1,5 +1,5 @@
 {
-  "origem": "19/12/2026 — passo 8b4b do norte do estoque: 🔢 a contagem cíclica na 📋 fila (lib/checkout/rotas-galpao-local › ciclicaParaTarefas, lib/checkout/rotas-galpao-tarefas, lib/galpao-tarefas)",
+  "origem": "19/12/2026 — passo 8b4b do norte do estoque: 🔢 a contagem cíclica na 📋 fila (lib/checkout/rotas-galpao-local › ciclicaParaTarefas, lib/checkout/rotas-galpao-tarefas, lib/galpao-tarefas) · 19/12 passo 8b4c: a casa da ⬇️ reposição está pra contar? (contarNaReposicao)",
   "testes": [
     "scripts/teste-galpao-ciclica-tarefa.js"
   ],
@@ -125,18 +125,6 @@
       "para": "prioridade: 'verde',"
     },
     {
-      "nome": "t8 o texto da barata sem as peças",
-      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-      "de": "'quase vazia (' + plural(x.pecas, 'peça', 'peças') + ')",
-      "para": "'quase vazia (' + 'poucas peças' + ')"
-    },
-    {
-      "nome": "t9 o prazo da classe errado",
-      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-      "de": "(GCIC.INTERVALO[x.classe] || '?')",
-      "para": "(GCIC.INTERVALO.A || '?')"
-    },
-    {
       "nome": "t10 o link sem a posição",
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
       "de": "            link: prefixo + '/localizacao?pos=' + encodeURIComponent(x.codigo) });",
@@ -147,6 +135,36 @@
       "arquivo": "lib/galpao-tarefas.js",
       "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc'];",
       "para": "const NASCE_NA_LISTA = ['rp', 'jt'];"
+    },
+    {
+      "nome": "t8 a tarefa sem o porquê",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "          const detalhe = GCIC.porque(x);",
+      "para": "          const detalhe = 'contar';"
+    },
+    {
+      "nome": "r1 a reposição: a posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const x = c.contar.find((y) => y.codigo === casa);",
+      "para": "    const x = c.contar[0];"
+    },
+    {
+      "nome": "r2 a reposição: a fila de 10 (e grava a fila)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { c = ciclicaTodas([]); } catch (e) {",
+      "para": "    try { c = ciclicaAgora([]); } catch (e) {"
+    },
+    {
+      "nome": "r3 a reposição: sem o porquê",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    return { contar: x ? Object.assign({}, x, { porque: GCIC.porque(x) }) : null };",
+      "para": "    return { contar: x || null };"
+    },
+    {
+      "nome": "r4 a reposição: sem a conta, sem o erro",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!c || !c.ok) return { contar: null, contar_erro: String((c && c.erro) || 'erro desconhecido').slice(0, 200) };",
+      "para": "    if (!c || !c.ok) return { contar: null };"
     }
   ],
   "_nota": "Não registradas: o fio de lib/checkout/rotas-operacao.js que deixasse de passar o `excluir`, e o filtro de novo das posições do recontar na 📋 fila (lib/checkout/rotas-galpao-tarefas) — os dois são a mesma proteção em dobro: sem um, o outro ainda tira a tarefa repetida (o teste-rotas-operacao confere que o fio existe e o formato da resposta; o propor que exclui é o l17). A área de defeito fica só na conta (ciclicaAgora, antes da fila — l10/l11): a 📋 fila não filtra de novo."
