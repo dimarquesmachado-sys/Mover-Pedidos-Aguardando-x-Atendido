@@ -312,8 +312,8 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');   // 30/09 - idem tokens/alerta
     const canario = require('./lib/canario-modulos');
     const m = canario.mudos();
-    /* 19/12: + o `tipo` ('quebra' | 'silencio') — a barra (public/comum/nav.js) escolhe o texto por ele, e sem ele dizia
-       "sem sinal" pra tudo (a "QUEBRADA" nunca aparecia com esse nome) */
+    /* 19/12: + o `tipo` ('quebra' | 'sem_leitura' | 'silencio') — a barra (public/comum/nav.js) escolhe o texto por ele, e
+       sem ele dizia "sem sinal" pra tudo (a "QUEBRADA" nunca aparecia com esse nome) */
     return json(res, 200, { alerta: m.length > 0, mudos: m.map(x => ({ modulo: x.modulo, empresa: x.empresa, dias: x.dias, tipo: x.tipo })), some_em_dias: canario.DIAS_FORA_DE_USO });
   }
 
