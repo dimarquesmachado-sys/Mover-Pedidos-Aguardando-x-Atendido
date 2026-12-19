@@ -327,6 +327,90 @@
       "arquivo": "lib/galpao-troca.js",
       "de": "if (ys.length) fontes.push({ d, ys });",
       "para": "fontes.push({ d, ys });"
+    },
+    {
+      "nome": "l1 o arquivo que falta é erro",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (e && e.code === 'ENOENT') return { ok: true, lista: null };",
+      "para": "if (false) return { ok: true, lista: null };"
+    },
+    {
+      "nome": "l2 sem conferir a data",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "typeof d.em !== 'string' || !Number.isFinite(Date.parse(d.em)) ||",
+      "para": "typeof d.em !== 'string' ||"
+    },
+    {
+      "nome": "l3 sem conferir as propostas",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "!Array.isArray(d.propostas) || !d.resumo",
+      "para": "!d.resumo"
+    },
+    {
+      "nome": "l4 sem conferir o resumo",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "|| !d.resumo || typeof d.resumo !== 'object') {",
+      "para": "|| typeof d.resumo !== 'object') {"
+    },
+    {
+      "nome": "l5 o arquivo do meio fica",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "    try { fs.unlinkSync(tmp); } catch (e2) { /* (não chegou a existir) */ }\n    return { ok: false, erro: 'não gravou a lista",
+      "para": "    return { ok: false, erro: 'não gravou a lista"
+    },
+    {
+      "nome": "l6 sem a pasta",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "    fs.mkdirSync(path.dirname(arq), { recursive: true });\n    fs.writeFileSync(tmp, JSON.stringify(Object.assign({ versao: VERSAO }, lista)));",
+      "para": "    fs.writeFileSync(tmp, JSON.stringify(Object.assign({ versao: VERSAO }, lista)));"
+    },
+    {
+      "nome": "l7 sem a versão",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "JSON.stringify(Object.assign({ versao: VERSAO }, lista))",
+      "para": "JSON.stringify(lista)"
+    },
+    {
+      "nome": "l8 o sábado de UTC",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date(t)) === 'Sat';",
+      "para": "timeZone: 'UTC', weekday: 'short' }).format(new Date(t)) === 'Sat';"
+    },
+    {
+      "nome": "l9 a espera do inventário calada",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (l.espera_inventario) return 'nenhuma troca: espera o 📋 inventário terminado (D18)';\n",
+      "para": ""
+    },
+    {
+      "nome": "l10 sem os sem par",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (r.sem_par) resto.push(",
+      "para": "  if (false) resto.push("
+    },
+    {
+      "nome": "l11 sem os avisos",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (Array.isArray(l.avisos) && l.avisos.length) resto.push(",
+      "para": "  if (false) resto.push("
+    },
+    {
+      "nome": "l12 sem as medidas",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (l.medidas_erro) resto.push(",
+      "para": "  if (false) resto.push("
+    },
+    {
+      "nome": "l13 o plural errado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "n + (n === 1 ? ' troca' : ' trocas')",
+      "para": "n + ' trocas'"
+    },
+    {
+      "nome": "l14 a vírgula",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "String(r.ganho_semana).replace('.', ',')",
+      "para": "String(r.ganho_semana)"
     }
   ],
   "_nota": "sem mutação: o `numero(p.visitas_dia)` de quem desce — sem ele, `p.visitas_dia > 0` já recusa o que não é número (equivalente)."

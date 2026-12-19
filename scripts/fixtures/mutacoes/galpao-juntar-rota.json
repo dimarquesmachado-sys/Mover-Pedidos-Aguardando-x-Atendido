@@ -55,8 +55,8 @@
     {
       "nome": "j10 as medidas que não leem caladas",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      mapa.aviso || !med || meuEsp.corpo.medidas_erro ? { medidas_erro:",
-      "para": "      false ? { medidas_erro:"
+      "de": "(g.mapa.aviso || !g.med || g.meuEsp.corpo.medidas_erro ? { medidas_erro:",
+      "para": "(false ? { medidas_erro:"
     },
     {
       "nome": "j11 o espaço sem a caixa master",
@@ -103,8 +103,8 @@
     {
       "nome": "(8b2c) a resposta sem a marca (as propostas cruas)",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "corpo: Object.assign({ ok: true, propostas, resumo: r.resumo,",
-      "para": "corpo: Object.assign({ ok: true, propostas: r.propostas, resumo: r.resumo,"
+      "de": "corpo: Object.assign({ ok: true, propostas, resumo: r.resumo, avisos, inventario_terminado: j.inventario_terminado }, medidasErro(g)) };",
+      "para": "corpo: Object.assign({ ok: true, propostas: r.propostas, resumo: r.resumo, avisos, inventario_terminado: j.inventario_terminado }, medidasErro(g)) };"
     }
   ],
   "_nota": "Sem mutação (equivalentes no teste): o carimbo da empresa nos itens da vizinha (sem ele o item da outra continua sendo de outra empresa pra lib/galpao-juntar), o filtro da área de defeito nas posições que recebem (os itens dela já saem antes, e a casa das duas nunca é na área de defeito) e as classes e o inventário terminado (o teste não tem casa no alto nem casa vazia). O filtro da área de defeito nos itens também: o 📏 espaço de cada empresa já tira a área de defeito dela."
