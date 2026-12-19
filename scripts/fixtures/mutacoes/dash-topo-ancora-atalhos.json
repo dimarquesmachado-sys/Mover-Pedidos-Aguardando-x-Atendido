@@ -1,0 +1,183 @@
+{
+ "origem": "PR — dashboard: os cards não entram mais embaixo do cabeçalho, o respiro dos botões e os atalhos 🏭 Estoque (WMS) e 📥 Devoluções ao lado do Checkout (o dono, 19/12: \"parece q as vezes os card superiores ficam pra dentro, como se tivesse rolado um pouco a página pra baixo\")",
+ "_nota": "As funções de produção tiradas da tela GERADA de cada empresa (a âncora, a atualização de fundo, os atalhos), com a janela e as seções na mão; as capacidades pela peça (lib/checkout/painel/empresas).",
+ "testes": [
+  "scripts/teste-dash-topo-ancora-atalhos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 volta ao de antes: no topo a âncora pega a 1ª seção e a página rola",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if((window.pageYOffset || document.documentElement.scrollTop || 0) < 4){ _ancEl=null; _ancTop=0; return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t2 no topo não marca, mas a âncora velha continua valendo",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if((window.pageYOffset || document.documentElement.scrollTop || 0) < 4){ _ancEl=null; _ancTop=0; return; }",
+   "para": "  if((window.pageYOffset || document.documentElement.scrollTop || 0) < 4){ return; }"
+  },
+  {
+   "nome": "t3 só o zero exato é topo (a fração do zoom rola)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "document.documentElement.scrollTop || 0) < 4){ _ancEl=null;",
+   "para": "document.documentElement.scrollTop || 0) <= 0){ _ancEl=null;"
+  },
+  {
+   "nome": "t4 o topo vai longe demais (a página pouco rolada perde a âncora)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "document.documentElement.scrollTop || 0) < 4){ _ancEl=null;",
+   "para": "document.documentElement.scrollTop || 0) < 400){ _ancEl=null;"
+  },
+  {
+   "nome": "t5 ninguém mais tem âncora (rolada, a seção sai do lugar)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "document.documentElement.scrollTop || 0) < 4){ _ancEl=null;",
+   "para": "document.documentElement.scrollTop || 0) < 1e9){ _ancEl=null;"
+  },
+  {
+   "nome": "t6 a atualização de fundo reaplica a âncora da última troca de período",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      marcarAncora();\n      prepararVendas(); render(); renderAnalise(); restaurarAncora();",
+   "para": "      prepararVendas(); render(); renderAnalise(); restaurarAncora();"
+  },
+  {
+   "nome": "t7 a atualização de fundo marca a âncora DEPOIS de redesenhar",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      marcarAncora();\n      prepararVendas(); render(); renderAnalise(); restaurarAncora();",
+   "para": "      prepararVendas(); render(); renderAnalise(); marcarAncora(); restaurarAncora();"
+  },
+  {
+   "nome": "b1 os atalhos saem do lado do Checkout",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "        atalhosDoTopo()+\n",
+   "para": ""
+  },
+  {
+   "nome": "b8 sem o respiro embaixo dos botões",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  @media(min-width:721px){ .hbot{margin-top:8px} }\n",
+   "para": ""
+  },
+  {
+   "nome": "b9 o atalho vira botão grande",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:5px 10px;",
+   "para": ".btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:12px 24px;"
+  },
+  {
+   "nome": "e1 o galpão ligado pra todas (não lê a ficha)",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  return { galpao: ficha.galpao === true, devolucoes:",
+   "para": "  return { galpao: true, devolucoes:"
+  },
+  {
+   "nome": "e2 as Devoluções de todas apontam pra da GOOD",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "devolucoes: require('./atalhos-galpao').DEVOLUCOES[prefixo] || null };",
+   "para": "devolucoes: require('./atalhos-galpao').DEVOLUCOES['/good-checkout-offline'] || null };"
+  },
+  {
+   "nome": "e3 os atalhos não chegam na tela",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "atalhosDoAlto(id, cfg.prefixo, extra && extra.registro), (extra && extra.capacidades) || {});",
+   "para": "(extra && extra.capacidades) || {});"
+  },
+  {
+   "nome": "e4 os atalhos passam por cima do que o teste declara",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "Object.assign(capacidadesDoContrato(id, extra && extra.registro), atalhosDoAlto(id, cfg.prefixo, extra && extra.registro), (extra && extra.capacidades) || {});",
+   "para": "Object.assign(capacidadesDoContrato(id, extra && extra.registro), (extra && extra.capacidades) || {}, atalhosDoAlto(id, cfg.prefixo, extra && extra.registro));"
+  },
+  {
+   "nome": "e5 a ficha da empresa nova é pedida ao contrato de verdade (que não a conhece): a tela dela cai",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  const ficha = require('../config-empresa').configCheckout(id, reg ? { registro: reg } : undefined);",
+   "para": "  const ficha = require('../config-empresa').configCheckout(id);"
+  },
+  {
+   "nome": "e6 o registro de teste que só sabe temCapacidade derruba a tela",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "  const reg = registro && typeof registro.obter === 'function' ? registro : null;",
+   "para": "  const reg = registro || null;"
+  },
+  {
+   "nome": "b2 o WMS aparece em toda empresa (a AMB, com o galpão desligado, ganha o botão)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(c.galpao === true) l.push({ rotulo: '🏭 Estoque (WMS)',",
+   "para": "  if(true) l.push({ rotulo: '🏭 Estoque (WMS)',"
+  },
+  {
+   "nome": "b3 qualquer valor liga o WMS",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(c.galpao === true) l.push({ rotulo: '🏭 Estoque (WMS)',",
+   "para": "  if(c.galpao) l.push({ rotulo: '🏭 Estoque (WMS)',"
+  },
+  {
+   "nome": "b4 o WMS abre a tela errada (sem a planta)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "url: MOD+'/localizacao?aba=planta', fora: false });",
+   "para": "url: MOD+'/localizacao', fora: false });"
+  },
+  {
+   "nome": "b5 as Devoluções abrem por cima do dashboard (sem outra aba)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: true });",
+   "para": "nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: false });"
+  },
+  {
+   "nome": "b6 o endereço entra sem escapar no botão",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'<a class=\"btnAtalho\" href=\"'+esc(a.url)+'\"'",
+   "para": "'<a class=\"btnAtalho\" href=\"'+a.url+'\"'"
+  },
+  {
+   "nome": "b7 as Devoluções aparecem sem endereço",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(c.devolucoes) l.push({ rotulo: '📥 Devoluções',",
+   "para": "  if(true) l.push({ rotulo: '📥 Devoluções',"
+  },
+  {
+   "nome": "b10 no celular os botões continuam lá (o cabeçalho cresce e a fileira quebra)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  @media(max-width:720px){ .btnAtalho{display:none} }\n",
+   "para": ""
+  },
+  {
+   "nome": "b11 no celular os atalhos somem de vez (nem no \"ir para\")",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      atalhosDoTopoCel()+\n",
+   "para": ""
+  },
+  {
+   "nome": "b12 o \"ir para\" do celular tenta rolar até o atalho de fora (não abre nada)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(v.indexOf('abrir:') === 0){ window.location.href = v.slice(6); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "b13 o atalho de fora abre o endereço com o prefixo junto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "window.location.href = v.slice(6); return; }",
+   "para": "window.location.href = v; return; }"
+  },
+  {
+   "nome": "b14 escolher uma seção no celular abre como endereço",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(v.indexOf('abrir:') === 0){ window.location.href = v.slice(6); return; }",
+   "para": "  if(v.indexOf('abrir:') !== -2){ window.location.href = v.slice(6); return; }"
+  },
+  {
+   "nome": "b15 o \"ir para\" do celular não chama quem trata o atalho",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "onchange=\"if(this.value){var v=this.value;this.selectedIndex=0;irPraOuAbrir(v)}\"",
+   "para": "onchange=\"if(this.value){var v=this.value;this.selectedIndex=0;irPra(v)}\""
+  },
+  {
+   "nome": "b16 a opção do celular sem o prefixo (rola em vez de abrir)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'<option value=\"abrir:'+esc(a.url)+'\">abrir '+a.rotulo+'</option>'",
+   "para": "'<option value=\"'+esc(a.url)+'\">abrir '+a.rotulo+'</option>'"
+  }
+ ]
+}

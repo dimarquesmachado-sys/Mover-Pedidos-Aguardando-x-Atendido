@@ -283,6 +283,15 @@
   /* botão de volta pro checkout — pedido do Diego 11/08: "não só o escrito" */
   .btnCheckout{display:inline-flex;align-items:center;gap:6px;background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:5px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
   .btnCheckout:hover{background:#1d4ed8;color:#fff}
+  /* 19/12 (o dono: "os botões de atualizar / checkout, eles precisam de uma leve separação, tão encostando embaixo. ao lado
+     deles, faz 1 botão atalho rápido pra admin, Movimentação de Estoque (Gestão de Estoque (WMS)) E outro pra Devoluções"):
+     o respiro entre a linha dos botões e a dos atalhos "ir para" (no celular a regra de lá já dava 8px), e os dois atalhos
+     pra FORA do dashboard — ação secundária, botão do tamanho do texto, mais discreto que o Checkout. */
+  @media(min-width:721px){ .hbot{margin-top:8px} }
+  .btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:5px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+  .btnAtalho:hover{background:#1d2748;color:#fff;border-color:#4b5a8f}
+  /* no celular os dois atalhos moram no "↓ ir para…" (ver atalhosDoTopoCel) — a regra vem DEPOIS da de cima, senão não vale */
+  @media(max-width:720px){ .btnAtalho{display:none} }
   /* indicador de cobertura: destaque roxo, colado no "← checkout" */
   #coverTopo .covResumo{background:#4c1d95;border:1px solid #6d28d9;color:#ddd6fe;white-space:nowrap}
   #coverTopo .covResumo:hover{background:#5b21b6;border-color:#7c3aed}
@@ -1213,6 +1222,9 @@ async function atualizarDados(motivo){
         /* Codex #723 r4: a lista paginada (HLIN) também carrega custo/margem por pedido -- derruba e limpa a falha dela;
            se havia busca em voo, marca pra descartar o resultado (a Análise pede a página 1 de novo com o HIST novo). */
         HLIN=null; _hlErro=null; if(_hlCarregando) _hlRefazer=true; }
+      /* 19/12: a âncora é a de AGORA (onde a pessoa está neste instante) — antes, a atualização de 3 em 3 min reaplicava a
+         da última troca de período, de onde quer que tivesse sido, e a página andava sozinha */
+      marcarAncora();
       prepararVendas(); render(); renderAnalise(); restaurarAncora();
       _ultAtualiz = Date.now();
       const el=document.getElementById('ultAtualiz');
@@ -1356,8 +1368,14 @@ function intervaloDe(periodo){
 // 28/07: a correção acontecia UMA vez, no quadro seguinte. Só que a tela ainda muda depois disso
 // (o histórico chega da rede, os detalhes entram, as tabelas mudam de altura) — e aí você era jogado
 // de volta pro topo. Agora a âncora fica guardada e é reaplicada algumas vezes, cobrindo o assíncrono.
+// 19/12 (o dono, com o print dos cards cortados pelo cabeçalho: "parece q as vezes os card superiores ficam pra dentro, como se
+// tivesse rolado um pouco a página pra baixo?"). Era a âncora: com a página NO TOPO ela pegava a primeira seção (a 🔍 Buscar,
+// logo abaixo dos cards) e, quando os cards mudavam de altura (trocar de Hoje pra Ontem, a atualização de 3 em 3 min), ROLAVA a
+// página esses pixels pra seção não sair do lugar — e os cards entravam embaixo do cabeçalho grudado. No topo não há seção
+// nenhuma pra segurar: quem está lá está olhando os cards, e a página não rola sozinha.
 let _ancEl=null, _ancTop=0;
 function marcarAncora(){
+  if((window.pageYOffset || document.documentElement.scrollTop || 0) < 4){ _ancEl=null; _ancTop=0; return; }
   const secs = Array.prototype.slice.call(document.querySelectorAll('div.sec'));
   let alvo=null, melhor=Infinity;
   for(const el of secs){ const r=el.getBoundingClientRect(); if(r.bottom>40){ const d=Math.abs(r.top-70); if(d<melhor){ melhor=d; alvo=el; } } }
@@ -1858,6 +1876,31 @@ function espelharPeriodoNaAnalise(){
   anPage=0;
 }
 
+/* 19/12 — os atalhos pra FORA do dashboard: a 🏭 Gestão de Estoque (WMS) — só na empresa com o galpão ligado na ficha (a AMB
+   está sem, por enquanto: volta sozinho quando religar) — e as 📥 Devoluções DESTA empresa (outro serviço). O que cada
+   empresa tem vem do servidor (window.__CAPAC: lib/checkout/painel/empresas). UMA lista, dois jeitos de mostrar:
+   · no computador, botões ao lado do Checkout (as Devoluções abrem em outra aba);
+   · no celular, duas linhas no fim do "↓ ir para uma seção…" — ali o alto da tela é grudado e cada linha a mais nele é
+     uma linha a menos de conteúdo (com os botões, o cabeçalho crescia 40px e a fileira quebrava em duas). */
+function atalhosDeFora(){
+  const c = window.__CAPAC || {}, l = [];
+  if(c.galpao === true) l.push({ rotulo: '🏭 Estoque (WMS)', nome: 'Gestão de Estoque (WMS)', url: MOD+'/localizacao?aba=planta', fora: false });
+  if(c.devolucoes) l.push({ rotulo: '📥 Devoluções', nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: true });
+  return l;
+}
+function atalhosDoTopo(){
+  return atalhosDeFora().map(a => '<a class="btnAtalho" href="'+esc(a.url)+'"'+(a.fora ? ' target="_blank" rel="noopener"' : '')+' title="'+a.nome+(a.fora ? ' (abre em outra aba)' : '')+'">'+a.rotulo+'</a>').join('');
+}
+function atalhosDoTopoCel(){
+  return atalhosDeFora().map(a => '<option value="abrir:'+esc(a.url)+'">abrir '+a.rotulo+'</option>').join('');
+}
+/* o "↓ ir para…" do celular: uma seção desta tela (rola até ela) ou um atalho pra fora (abre na mesma aba — o voltar do
+   navegador traz de volta; janela nova pedida de dentro de um <select> o celular costuma barrar) */
+function irPraOuAbrir(v){
+  if(!v) return;
+  if(v.indexOf('abrir:') === 0){ window.location.href = v.slice(6); return; }
+  irPra(v);
+}
 function montar(){
   $('app').innerHTML =
   '<div class="hdr"><div class="hrow">'+
@@ -1866,6 +1909,7 @@ function montar(){
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">'+
         '<button id="btnVivoTopo" class="btnVivo" onclick="sincVendas(this)" title="atualizar as vendas agora">\ud83d\udd04</button>'+
         '<a class="btnCheckout" href="'+MOD+'/painel">\ud83e\uddfe Checkout</a>'+
+        atalhosDoTopo()+
         '<span id="coverTopo"></span>'+
       '</div>'+
       '<div id="coverTopoDet" style="display:none"></div>'+
@@ -1879,7 +1923,7 @@ function montar(){
       'até <input type="date" id="pAte" onclick="this.showPicker&&this.showPicker()" onchange="pAte=this.value;setPeriodo(\'custom\')"></div>'+
       '<div class="cover" id="cover"></div>'+
     '</div>'+
-    '<select id="selAtalho" class="selPer selAt" onchange="if(this.value){irPra(this.value);this.selectedIndex=0}">'+
+    '<select id="selAtalho" class="selPer selAt" onchange="if(this.value){var v=this.value;this.selectedIndex=0;irPraOuAbrir(v)}">'+
       '<option value="">\u2193 ir para uma se\u00e7\u00e3o\u2026</option>'+
       '<option value="secBusca">🔍 Buscar Pedido</option>'+
       '<option value="secAnalise">📋 Análise de Vendas</option>'+
@@ -1892,6 +1936,7 @@ function montar(){
       '<option value="secProg">📉 Progressão do Período</option>'+
       '<option value="secUF">🗺️ Vendas por Estado</option>'+
       '<option value="secCustoHist">📈 Histórico de custo</option>'+'<option value="secCfg">⚙️ Impostos e Taxas</option>'+
+      atalhosDoTopoCel()+
     '</select>'+
     '<div class="atalhos">'+
       '<span style="color:var(--mut);font-size:12px;margin-right:2px">ir para:</span>'+

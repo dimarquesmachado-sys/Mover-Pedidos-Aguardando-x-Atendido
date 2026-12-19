@@ -26,7 +26,7 @@ assert.ok(!fs.existsSync(path.join(raiz, 'girassol-backup-offline', 'dashboard.h
   assert.ok(/require\('\.\.\/lib\/checkout\/painel\/empresas'\)\.painelDaEmpresa\('girassol', \{ defaultAliq: DEFAULT_ALIQ_BK \}\)/.test(gbo), 'a Girassol não sai do gerador');
   const { telaDaEmpresa, aliqDoBackend } = require('./_tela-empresa');
   const hG = telaDaEmpresa('girassol');
-  assert.ok(/const MOD = '\/girassol-backup-offline';\nwindow\.__CAPAC = \{"vendasSync":true,"shopeeResumo":true,"freteMagalu":true,"canario":true\};/.test(hG), 'Girassol: prefixo/capacidades errados (o canário é dela)');
+  assert.ok(/const MOD = '\/girassol-backup-offline';\nwindow\.__CAPAC = \{"vendasSync":true,"shopeeResumo":true,"freteMagalu":true,"canario":true,"galpao":true,"devolucoes":"https:\/\/good-devolucoes-x-marketplaces-x-nfsbling\.onrender\.com\/girassol\/"\};/.test(hG), 'Girassol: prefixo/capacidades errados (o canário é dela; 19/12: + os atalhos do alto — o WMS e as Devoluções dela)');
   assert.ok(/<title>Inteligência de Vendas · Girassol<\/title>/.test(hG) && /<span class="logo">🌻<\/span> Inteligência de Vendas · Girassol/.test(hG), 'Girassol: nome/logo');
   assert.ok(/h1 \.logo\{width:30px;height:30px;border-radius:9px;background:linear-gradient\(135deg,#fbbf24,#f59e0b\);/.test(hG), 'Girassol: perdeu o fundo amarelo do logo');
   assert.ok(/<link rel="icon" type="image\/png" sizes="32x32" href="data:image\/png;base64,/.test(hG) && /<link rel="apple-touch-icon" sizes="180x180" href="icone\.png">/.test(hG), 'Girassol: perdeu os ícones dela');
@@ -60,11 +60,11 @@ const pegar = (h, nome) => { const i = h.indexOf((nome.startsWith('async ') ? ''
   // 4) lançar custo: refaz na tela (sem recarregar) em QUALQUER período e reconsulta a projeção já carregada
   const srcAt = pegar(hAmb, 'async function atualizarDados(motivo){');
   const ctx = { periodo: 'mes', HIST: { velho: 1 }, DADOS: [], chamadas: [] };
-  const atualizar = new Function('ctx', 'fetch', 'MOD', 'prepararVendas', 'render', 'renderAnalise', 'restaurarAncora', 'document',
+  const atualizar = new Function('ctx', 'fetch', 'MOD', 'prepararVendas', 'render', 'renderAnalise', 'restaurarAncora', 'document', 'marcarAncora',   /* 19/12: + a âncora de agora, marcada antes de redesenhar */
     'let periodo = ctx.periodo, HIST = ctx.HIST, DADOS = ctx.DADOS, VENDAS = [], _ultAtualiz = 0, _recarregando = false, _histFalhou = { de: "a", ate: "b" }, _histFresh = false, HLIN = { velha: 1 }, _hlErro = { de: "a" }, _hlCarregando = false, _hlRefazer = false;\n' + srcAt +
     '\nreturn async (m) => { const r = await atualizarDados(m); ctx.HIST = HIST; ctx.DADOS = DADOS; ctx.falhou = _histFalhou; ctx.fresh = _histFresh; ctx.hlin = HLIN; ctx.hlErro = _hlErro; return r; };')(
     ctx, async (u) => { ctx.chamadas.push(u); return { json: async () => ({ itens: [{ id: 1 }], vendas_bling: [] }) }; }, '/x',
-    () => {}, () => { ctx.chamadas.push('render'); }, () => {}, () => {}, { getElementById: () => null });
+    () => {}, () => { ctx.chamadas.push('render'); }, () => {}, () => {}, { getElementById: () => null }, () => {});
   await atualizar('auto');
   assert.strictEqual(ctx.chamadas.length, 0, 'fora do Hoje, o refresh automático não pode buscar');
   assert.strictEqual(await atualizar('custo'), true, 'atualizarDados deve devolver true quando refez');
