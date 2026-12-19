@@ -134,7 +134,7 @@
   {
    "nome": "e8 (19/12) o diagnóstico não diz as regras novas",
    "arquivo": "lib/canario-modulos.js",
-   "de": "regras: { DIAS_PADRAO, DIAS_MUDO, DIAS_FORA_DE_USO, SITIO_PROPRIO } };",
+   "de": "regras: { DIAS_PADRAO, DIAS_MUDO, DIAS_FORA_DE_USO, SITIO_PROPRIO, LEITURA_COM_SESSAO: Object.keys(LEITURA_COM_SESSAO) } };",
    "para": "regras: { DIAS_PADRAO, DIAS_MUDO } };"
   },
   {
@@ -158,13 +158,13 @@
   {
    "nome": "e12 (19/12) a barra não diz os dias",
    "arquivo": "public/comum/nav.js",
-   "de": "(!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
+   "de": "(soSilencio && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
    "para": "''"
   },
   {
    "nome": "e13 (19/12) a barra põe os dias na QUEBRADA também",
    "arquivo": "public/comum/nav.js",
-   "de": "(!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
+   "de": "(soSilencio && m.dias != null ? ' (' + m.dias + ' dias)' : '')",
    "para": "(m.dias != null ? ' (' + m.dias + ' dias)' : '')"
   },
   {
@@ -178,6 +178,90 @@
    "arquivo": "public/comum/nav.js",
    "de": "(j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.')",
    "para": "'.'"
+  },
+  {
+   "nome": "g1 (19/12) o Madeira sem leitura volta a ser QUEBRA (o caso do dono)",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "tipo: semLeitura ? 'sem_leitura' : 'quebra'",
+   "para": "tipo: 'quebra'"
+  },
+  {
+   "nome": "g2 (19/12) todo módulo que não montou vira \"sem leitura\"",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "const semLeitura = semLeituraDe(r.modulo);",
+   "para": "const semLeitura = semLeituraDe('mm');"
+  },
+  {
+   "nome": "g3 (19/12) o detalhe do Madeira é o da quebra",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "detalhe: semLeitura || 'a página abriu e o módulo não conseguiu aparecer'",
+   "para": "detalhe: 'a página abriu e o módulo não conseguiu aparecer'"
+  },
+  {
+   "nome": "g4 (19/12) nenhum módulo é de leitura com sessão",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "const LEITURA_COM_SESSAO = { mm: 'o painel do Madeira Madeira abriu e a Toolbox não leu os lotes — confira se o painel está logado e a VPN ligada' };",
+   "para": "const LEITURA_COM_SESSAO = {};"
+  },
+  {
+   "nome": "g5 (19/12) o diagnóstico não diz quais módulos são de leitura com sessão",
+   "arquivo": "lib/canario-modulos.js",
+   "de": ", LEITURA_COM_SESSAO: Object.keys(LEITURA_COM_SESSAO) } };",
+   "para": " } };"
+  },
+  {
+   "nome": "g6 (19/12) nome herdado de objeto vira \"sem leitura\"",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "(Object.prototype.hasOwnProperty.call(LEITURA_COM_SESSAO, modulo) ? LEITURA_COM_SESSAO[modulo] : null)",
+   "para": "(LEITURA_COM_SESSAO[modulo] || null)"
+  },
+  {
+   "nome": "g7 (19/12) a barra chama o sem leitura de QUEBRADA",
+   "arquivo": "public/comum/nav.js",
+   "de": "var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra'; });",
+   "para": "var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra' || m.tipo === 'sem_leitura'; });"
+  },
+  {
+   "nome": "g8 (19/12) a barra não conhece o sem leitura (sai como sem uso)",
+   "arquivo": "public/comum/nav.js",
+   "de": "var semLeitura = j.mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });",
+   "para": "var semLeitura = [];"
+  },
+  {
+   "nome": "g9 (19/12) o sem leitura leva os dias",
+   "arquivo": "public/comum/nav.js",
+   "de": "var soSilencio = !quebras.length && !semLeitura.length;",
+   "para": "var soSilencio = !quebras.length;"
+  },
+  {
+   "nome": "g10 (19/12) o sem leitura passa na frente da quebra de verdade",
+   "arquivo": "public/comum/nav.js",
+   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);",
+   "para": "var lista = semLeitura.length ? semLeitura : (quebras.length ? quebras : j.mudos);"
+  },
+  {
+   "nome": "g11 (19/12) o sem uso passa na frente do sem leitura",
+   "arquivo": "public/comum/nav.js",
+   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);",
+   "para": "var lista = quebras.length ? quebras : j.mudos;"
+  },
+  {
+   "nome": "g12 (19/12) o texto do sem leitura é \"QUEBRADA\"",
+   "arquivo": "public/comum/nav.js",
+   "de": "(semLeitura.length ? '⚠️ Sem leitura (login? VPN?): ' : '⚠️ Extensão sem uso: ')",
+   "para": "(semLeitura.length ? '⚠️ Extensão QUEBRADA: ' : '⚠️ Extensão sem uso: ')"
+  },
+  {
+   "nome": "g13 (19/12) a dica do sem leitura é a do sem uso",
+   "arquivo": "public/comum/nav.js",
+   "de": "        : semLeitura.length\n        ? 'O painel do Madeira Madeira",
+   "para": "        : false\n        ? 'O painel do Madeira Madeira"
+  },
+  {
+   "nome": "g14 (19/12) a cor do sem leitura é a da quebra",
+   "arquivo": "public/comum/nav.js",
+   "de": "(quebras.length ? '#c2410c' : '#b45309')",
+   "para": "(quebras.length || semLeitura.length ? '#c2410c' : '#b45309')"
   }
  ]
 }

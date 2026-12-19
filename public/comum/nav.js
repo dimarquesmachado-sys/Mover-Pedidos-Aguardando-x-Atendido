@@ -205,15 +205,22 @@
       if (!j || !j.alerta || !j.mudos || !j.mudos.length) return;
       /* quebra confirmada (a página abriu e o módulo não apareceu) pesa mais que silêncio. */
       var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra'; });
-      var lista = quebras.length ? quebras : j.mudos;
+      /* 19/12 (o dono: "agora aparece assim: ⚠️ Extensão QUEBRADA: mm/girassol"): o painel do Madeira aberto SEM LOGIN (ou
+         sem a VPN) não é extensão quebrada — o servidor manda 'sem_leitura' e a barra diz o que conferir. A quebra de
+         verdade continua na frente; o silêncio ("sem uso") fica por último. */
+      var semLeitura = j.mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });
+      var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);
+      var soSilencio = !quebras.length && !semLeitura.length;
       /* 19/12 (o dono: "pq aparece isso de extensão sem sinal? será q é msg velha?"): o silêncio diz o que é — "sem uso" —
          e há quantos dias; a quebra continua com o nome dela. O servidor já não manda o que é velho nem o módulo do
          nosso site (lib/canario-modulos). */
-      var nomes = lista.map(function (m) { return m.modulo + (m.empresa ? '/' + m.empresa : '') + (!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : ''); }).join(', ');
+      var nomes = lista.map(function (m) { return m.modulo + (m.empresa ? '/' + m.empresa : '') + (soSilencio && m.dias != null ? ' (' + m.dias + ' dias)' : ''); }).join(', ');
       var el = document.createElement('span');
-      el.textContent = (quebras.length ? '⚠️ Extensão QUEBRADA: ' : '⚠️ Extensão sem uso: ') + nomes;
+      el.textContent = (quebras.length ? '⚠️ Extensão QUEBRADA: ' : (semLeitura.length ? '⚠️ Sem leitura (login? VPN?): ' : '⚠️ Extensão sem uso: ')) + nomes;
       el.title = quebras.length
         ? 'A página abriu e o módulo não conseguiu aparecer. Provável: o site mudou, ou a extensão precisa ser recarregada.'
+        : semLeitura.length
+        ? 'O painel do Madeira Madeira foi aberto no navegador dessa empresa e a Toolbox não conseguiu ler os lotes. Quase sempre é o painel sem login ou a VPN desligada: entre no painel e recarregue a página dele — o aviso some. Sem entrar, ele some sozinho em até 2 dias. Se o painel está logado e o aviso continua, o Madeira pode ter mudado: avise.'
         : 'Módulo que era usado todo dia e não aparece há esses dias no navegador dessa empresa. Se a loja parou de usar (férias), é só isso. Se alguém usa e ele não aparece, o site pode ter mudado de endereço. Some sozinho quando o módulo voltar a aparecer' + (j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.');
       el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:' + (quebras.length ? '#c2410c' : '#b45309') + ';';
       bar.appendChild(el);

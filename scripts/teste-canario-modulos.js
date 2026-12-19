@@ -17,7 +17,12 @@
       21 dias e depois o módulo é dado como fora de uso (sai da barra, fica marcado no diagnóstico); voltou a aparecer,
       volta a ser vigiado;
    F. a rota do alerta manda o tipo, e a barra (public/comum/nav.js, a de produção) diz "sem uso" com os dias no
-      silêncio e "QUEBRADA" na quebra — antes dizia "sem sinal" pras duas. */
+      silêncio e "QUEBRADA" na quebra — antes dizia "sem sinal" pras duas.
+   19/12 (2) — O PAINEL DO MADEIRA SEM LOGIN NÃO É "QUEBRADA". O dono, logo depois: "agora aparece assim: ⚠️ Extensão
+   QUEBRADA: mm/girassol". O `mm` "carrega" em qualquer página do painel do Madeira (a de login também) e só "monta" quando
+   a leitura dos lotes responde (painel logado, VPN): "carregou sem montar" ali não prova quebra.
+   G. o `mm` que abriu e não leu sai como 'sem_leitura', com o que conferir; os outros módulos continuam 'quebra'; leu de
+      novo, some; a barra diz "Sem leitura (login? VPN?)", atrás da quebra de verdade e na frente do "sem uso". */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -65,8 +70,8 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   /* o mais novo dos dois "carregou" é o que vale (alvo velho + antigo novo, num módulo injetado só onde monta) */
   assert.deepStrictEqual(casos({ 'fragil:girassol': rotina({ modulo: 'fragil', empresa: 'girassol', ultimo: iso(agora - 20 * H), ultimoMontou: iso(agora - 20 * H), ultimoCarregouAlvo: iso(agora - 21 * H), ultimoCarregou: iso(agora - H) }) }), ['fragil:girassol:quebra']);
   /* carregou que nunca montou também é quebra (com rotina); sem rotina, nada */
-  assert.deepStrictEqual(casos({ 'mm:good': rotina({ modulo: 'mm', empresa: 'good', ultimo: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['mm:good:quebra']);
-  assert.deepStrictEqual(casos({ 'mm:good': { modulo: 'mm', empresa: 'good', dias: ['2026-11-01'], visto: 1, ultimo: iso(agora - 2 * D), ultimoMontou: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) } }), []);
+  assert.deepStrictEqual(casos({ 'esteira:good': rotina({ modulo: 'esteira', empresa: 'good', ultimo: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['esteira:good:quebra']);
+  assert.deepStrictEqual(casos({ 'esteira:good': { modulo: 'esteira', empresa: 'good', dias: ['2026-11-01'], visto: 1, ultimo: iso(agora - 2 * D), ultimoMontou: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) } }), []);
   /* o silêncio longo segue igual (o Respostas antigo cai nele) */
   assert.deepStrictEqual(casos({ 'respostas:amb': rotina({ modulo: 'respostas', empresa: 'amb', ultimo: iso(agora - 8 * D), ultimoMontou: iso(agora - 8 * D), ultimoCarregou: iso(agora - H) }) }), ['respostas:amb:silencio']);
   /* data ilegível não vira quebra */
@@ -133,13 +138,13 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   assert.deepStrictEqual(comDias({ 'devolucoes:amb': rotina({ modulo: 'devolucoes', empresa: 'amb', ultimo: iso(agora - 12 * D), ultimoMontou: iso(agora - 12 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['devolucoes:amb:quebra:12'],
     'a quebra do Devoluções continua acusando no mesmo dia');
   /* a quebra não tem prazo de validade por causa do silêncio: módulo parado há 40 dias que abriu hoje e não montou = quebra */
-  assert.deepStrictEqual(comDias({ 'mm:girassol': rotina({ modulo: 'mm', empresa: 'girassol', ultimo: iso(agora - 40 * D), ultimoMontou: iso(agora - 40 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['mm:girassol:quebra:40']);
+  assert.deepStrictEqual(comDias({ 'nf:girassol': rotina({ modulo: 'nf', empresa: 'girassol', ultimo: iso(agora - 40 * D), ultimoMontou: iso(agora - 40 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['nf:girassol:quebra:40']);
   /* o diagnóstico marca o fora de uso (e só ele) e diz as regras */
   { fs.writeFileSync(arq, JSON.stringify(Object.assign({}, calado('mm', 'girassol', 40), calado('nf', 'amb', 21), calado('fragil', 'good', 2), { '_extensao:amb': { extensao: true, empresa: 'amb', ultimo: iso(agora - 60 * D) },
       'esteira:good': { modulo: 'esteira', empresa: 'good', dias: ['2026-11-01'], visto: 1, ultimo: iso(agora - 60 * D) } })));
     const ec2 = C.estadoCompleto();
     assert.deepStrictEqual([Object.fromEntries(ec2.modulos.map((m) => [m.chave, m.foraDeUso])), ec2.regras],
-      [{ 'mm:girassol': true, 'nf:amb': false, 'fragil:good': false, '_extensao:amb': false, 'esteira:good': false }, { DIAS_PADRAO: 3, DIAS_MUDO: 7, DIAS_FORA_DE_USO: 21, SITIO_PROPRIO: ['devolucoes'] }],
+      [{ 'mm:girassol': true, 'nf:amb': false, 'fragil:good': false, '_extensao:amb': false, 'esteira:good': false }, { DIAS_PADRAO: 3, DIAS_MUDO: 7, DIAS_FORA_DE_USO: 21, SITIO_PROPRIO: ['devolucoes'], LEITURA_COM_SESSAO: ['mm'] }],
       'o diagnóstico diz quem está fora de uso (com rotina e mais de 21 dias) — o batimento da extensão e o módulo sem rotina não'); }
   /* voltou a aparecer: volta a ser vigiado (o sinal de PRODUÇÃO — registrar — e o silêncio de novo) */
   fs.writeFileSync(arq, JSON.stringify(calado('mm', 'girassol', 40)));
@@ -162,7 +167,7 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
     const env = { window: win, document: doc, URL, console, fetch: async (u) => ({ json: async () => (/modulos\/alerta$/.test(u) ? alerta : { alerta: false }) }) };
     vm.createContext(env); vm.runInContext(nav, env);
     for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok));
-    return filhos.filter((c) => /^⚠️ Extensão/.test(String(c.textContent || ''))).map((c) => ({ texto: c.textContent, dica: c.title, cor: /background:(#[0-9a-f]+)/.exec(c.style.cssText)[1] }));
+    return filhos.filter((c) => /^⚠️ (Extensão|Sem leitura)/.test(String(c.textContent || ''))).map((c) => ({ texto: c.textContent, dica: c.title, cor: /background:(#[0-9a-f]+)/.exec(c.style.cssText)[1] }));
   };
   /* silêncio: "sem uso", com os dias de cada um — e a dica diz que some sozinho */
   let rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), calado('nf', 'amb', 14), calado('devolucoes', 'amb', 12)));
@@ -177,6 +182,54 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   /* nada a avisar: nada na barra */
   assert.deepStrictEqual(await barra(respostaDaRota(Object.assign({}, calado('devolucoes', 'amb', 12), calado('mm', 'girassol', 40)))), [], 'o caso do dono: a barra fica sem o aviso');
 
+  /* ═══ G — o painel do Madeira aberto SEM LOGIN não é "QUEBRADA" ═══ */
+  assert.deepStrictEqual(Object.keys(C.LEITURA_COM_SESSAO), ['mm']);
+  const abriuENaoMontou = (modulo, empresa, diasParado, haHoras) => ({ [modulo + ':' + empresa]: rotina({ modulo, empresa, ultimo: iso(agora - diasParado * D), ultimoMontou: iso(agora - diasParado * D), ultimoCarregouAlvo: iso(agora - haHoras * H) }) });
+  /* o caso do dono: a Girassol de férias (o mm parado há 9 dias), o painel do Madeira aberto hoje, sem leitura */
+  fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou('mm', 'girassol', 9, 1)));
+  let mg = C.mudos();
+  assert.deepStrictEqual(mg.map((m) => [m.modulo, m.empresa, m.tipo, m.dias]), [['mm', 'girassol', 'sem_leitura', 9]], 'o caso do dono: o mm que abriu e não leu NÃO é "quebra" (antes: tipo quebra → "Extensão QUEBRADA: mm/girassol")');
+  assert.ok(/não leu os lotes/.test(mg[0].detalhe) && /logado/.test(mg[0].detalhe) && /VPN/.test(mg[0].detalhe), 'e o detalhe diz o que conferir: ' + mg[0].detalhe);
+  /* os outros módulos, no mesmo estado: quebra, como sempre (e o detalhe de sempre) */
+  for (const outro of ['nf', 'fragil', 'respostas', 'esteira', 'devolucoes']) {
+    fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou(outro, 'good', 9, 1)));
+    assert.deepStrictEqual(C.mudos().map((m) => [m.tipo, m.detalhe]), [['quebra', 'a página abriu e o módulo não conseguiu aparecer']], outro + ': abriu e não montou continua sendo QUEBRA');
+  }
+  /* (um nome de módulo que coincide com coisa herdada de todo objeto não vira "sem leitura" por engano) */
+  fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou('toString', 'good', 9, 1)));
+  assert.deepStrictEqual(C.mudos().map((m) => [m.tipo, m.detalhe]), [['quebra', 'a página abriu e o módulo não conseguiu aparecer']]);
+  /* as mesmas réguas da quebra valem pro "sem leitura": o que nunca leu (com rotina) acusa, sem rotina não; a corrida de
+     milissegundos não acusa; passou de um dia, cai pro silêncio */
+  fs.writeFileSync(arq, JSON.stringify({ 'mm:good': rotina({ modulo: 'mm', empresa: 'good', ultimo: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) }) }));
+  assert.deepStrictEqual(C.mudos().map((m) => m.tipo), ['sem_leitura'], 'o mm com rotina que abriu e nunca leu: sem leitura');
+  fs.writeFileSync(arq, JSON.stringify({ 'mm:good': { modulo: 'mm', empresa: 'good', dias: ['2026-11-01'], visto: 1, ultimo: iso(agora - 2 * D), ultimoMontou: iso(agora - 2 * D), ultimoCarregouAlvo: iso(agora - H) } }));
+  assert.deepStrictEqual(C.mudos(), [], 'sem rotina: nada');
+  fs.writeFileSync(arq, JSON.stringify({ 'mm:good': rotina({ modulo: 'mm', empresa: 'good', ultimo: iso(agora - H), ultimoMontou: iso(agora - H), ultimoCarregouAlvo: iso(agora - H + 500) }) }));
+  assert.deepStrictEqual(C.mudos(), [], 'o mm que leu AGORA (o "carregou" da mesma abertura chegou meio segundo depois): nada');
+  fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou('mm', 'girassol', 9, 49)));
+  assert.deepStrictEqual(C.mudos().map((m) => m.tipo + ':' + m.dias), ['silencio:9'], 'o painel aberto há mais de 2 dias, sem abrir de novo: volta a ser só "sem uso"');
+  fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou('mm', 'girassol', 40, 49)));
+  assert.deepStrictEqual(C.mudos(), [], '…e, parado há mais de 21 dias, sai da barra');
+  /* leu de novo (o sinal de PRODUÇÃO — registrar): some na hora */
+  fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou('mm', 'girassol', 9, 1)));
+  assert.strictEqual(C.registrar('mm', 'girassol', '2.1.33', 'montou'), true);
+  assert.deepStrictEqual(C.mudos(), [], 'entrou no painel e a Toolbox leu os lotes: o aviso some');
+  /* o diagnóstico diz quais módulos são assim */
+  assert.deepStrictEqual(C.estadoCompleto().regras.LEITURA_COM_SESSAO, ['mm']);
+  /* a ROTA manda o tipo, e a BARRA de produção diz "Sem leitura (login? VPN?)" — sem os dias, e com a dica do que fazer */
+  rr = respostaDaRota(abriuENaoMontou('mm', 'girassol', 9, 1));
+  assert.deepStrictEqual(rr.mudos, [{ modulo: 'mm', empresa: 'girassol', dias: 9, tipo: 'sem_leitura' }]);
+  bb = await barra(rr);
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Sem leitura (login? VPN?): mm/girassol', '#b45309'], 'a barra NÃO diz "QUEBRADA" pro Madeira sem leitura (o dono: "agora aparece assim: ⚠️ Extensão QUEBRADA: mm/girassol")');
+  assert.ok(/sem login/.test(bb[0].dica) && /VPN/.test(bb[0].dica) && /some/.test(bb[0].dica) && !/não conseguiu aparecer/.test(bb[0].dica), 'e a dica diz o que conferir e que some: ' + bb[0].dica);
+  /* a ordem: a quebra de verdade na frente; depois o "sem leitura"; o "sem uso" por último */
+  rr = respostaDaRota(Object.assign({}, abriuENaoMontou('mm', 'girassol', 9, 1), abriuENaoMontou('nf', 'amb', 2, 1), calado('fragil', 'good', 10)));
+  bb = await barra(rr);
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Extensão QUEBRADA: nf/amb', '#c2410c'], 'com uma quebra de verdade junto, é ela que aparece');
+  rr = respostaDaRota(Object.assign({}, abriuENaoMontou('mm', 'girassol', 9, 1), calado('fragil', 'good', 10)));
+  bb = await barra(rr);
+  assert.deepStrictEqual([bb.length, bb[0].texto], [1, '⚠️ Sem leitura (login? VPN?): mm/girassol'], 'o "sem leitura" passa na frente do "sem uso" (e não leva os dias)');
+
   _fim = true;
-  console.log('ok — canário dos módulos: a corrida de milissegundos e o Respostas fora da conversa não são quebra; quebra de verdade continua; a Toolbox 2.1.26 marca o carregou na página-alvo; o silêncio do módulo do nosso site não alerta, o dos outros alerta de 7 a 21 dias e depois sai da barra (fora de uso, no diagnóstico); a rota manda o tipo e a barra diz "sem uso" com os dias ou "QUEBRADA"');
+  console.log('ok — canário dos módulos: a corrida de milissegundos e o Respostas fora da conversa não são quebra; quebra de verdade continua; a Toolbox 2.1.26 marca o carregou na página-alvo; o silêncio do módulo do nosso site não alerta, o dos outros alerta de 7 a 21 dias e depois sai da barra (fora de uso, no diagnóstico); a rota manda o tipo e a barra diz "sem uso" com os dias ou "QUEBRADA"; e o painel do Madeira aberto sem login é "sem leitura (login? VPN?)", não "QUEBRADA"');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
