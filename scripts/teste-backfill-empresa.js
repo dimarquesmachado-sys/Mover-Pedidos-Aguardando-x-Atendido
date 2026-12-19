@@ -80,7 +80,7 @@ const trocar = (mapa) => { const salvo = {}; for (const [n, exp] of Object.entri
       /* o token do ML: o do contrato, carregado NA CHAMADA (uma empresa sem o módulo estoura só ali) */
       const regQ = require('../lib/checkout/config-empresa');
       assert.strictEqual(regQ.configCheckout('amb').mlTokenManager, 'ambtotal/mlTokenManager');
-      assert.ok(/require\(path\.join\(RAIZ, cfg\.mlTokenManager\)\)\.garantirTokenML\(\)/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'backfill-empresa.js'), 'utf8')), 'o token do ML é o do contrato da empresa');
+      assert.ok(/cfg\.carregarMlTokenManager\(\)\.garantirTokenML\(\)/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'backfill-empresa.js'), 'utf8')), 'o token do ML é o do contrato da empresa');
       /* sem reserva declarada, o contexto não traz a chave (o motor usa a dele) */
       const G = BE.criar({ empresa: 'good', pecas: val });
       assert.ok(!('aliqReserva' in G.ctx()), 'sem reserva declarada, a chave não vai');

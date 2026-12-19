@@ -132,7 +132,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/lixas-a-combinar.js` — diz se o pedido tem lixa A-COMBINAR (não pode ganhar nota antes de acertar o grão).
 - `lib/fiscal/ml-api.js` — cliente do Mercado Livre usado pelo fiscal (envio, XML da NF-e).
 - `lib/fiscal/ml-token-manager.js` — token do Mercado Livre por empresa (cada uma com o próprio arquivo e a própria renovação).
-- `lib/fiscal/montar-empresa.js` — monta uma empresa a partir do registro, sem pasta própria.
+- `lib/fiscal/montar-empresa.js` — monta uma empresa a partir do registro, sem pasta própria (e entrega os gerenciadores de token dela ao checkout).
 - `lib/fiscal/nf-bling-api.js` — cliente da API de NF do Bling.
 - `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova.
 - `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes.
@@ -182,7 +182,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/comum.js` — utilidades comuns do checkout (serviço do pedido e afins).
 - `lib/checkout/conferidos-atualizar.js` — atualiza um conferido sobre o estado ATUAL (sem apagar o que outro pedido gravou durante a espera).
 - `lib/checkout/conferir-expedicao.js` — confere que a capacidade `expedicao` e a env de VERIFICADO concordam.
-- `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão).
+- `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão) e quem carrega o token do ML dela.
 - `lib/checkout/contexto-api.js` — a rota `/api/contexto`: quem é a empresa, pro painel se montar sozinho.
 - `lib/checkout/contexto-fundo.js` — rotinas de fundo: o que está rodando, janela fora do horário do galpão e o encerramento.
 - `lib/checkout/custo-diario.js` — o custo diário (23h): o que mudou de custo no Bling e o carimbo do dia.
@@ -233,6 +233,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ml-sync-fees.js` — pesca no ML a tarifa real, o frete e a logística dos pedidos recentes.
 - `lib/checkout/ml-tarifa-categoria.js` — classifica a descrição do faturamento do ML em categoria (peça pura).
 - `lib/checkout/mm-etiquetas.js` — etiquetas do Madeira Madeira: mapa dos lotes, sync da Toolbox e download.
+- `lib/checkout/montar-checkout-empresa.js` — o checkout offline da empresa que só existe no contrato (a montagem da AMB com a empresa como parâmetro; usa os tokens do fiscal dela).
 - `lib/checkout/nf-pedido.js` — as notas fiscais do pedido: buscar a NF, baixar DANFE/XML, ler o XML.
 - `lib/checkout/noturna-empresa.js` — a rotina noturna: encadeia billing, backfill, pescaria, cancelados, as devoluções (ML, Shopee, TikTok) e poda, uma etapa por vez; e as do galpão (o que já coube, a composição dos kits vendidos, o giro de cada produto, os pesos, as fotos do catálogo).
 - `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).

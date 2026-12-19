@@ -119,8 +119,26 @@ contra a conta do ML e devolve o valor pronto pra colar.
    botão de cada autorização pendente — hoje é preciso abrir três URLs separadas.
 4. **Gerar a entrada do contrato** por comando, escrevendo **nos dois repositórios**
    (o arquivo é espelhado byte a byte, e errar isso deixa a bateria vermelha dos dois lados).
-5. **Checkout declarativo** — bloqueador nº 2 da auditoria. Enquanto não existir, a empresa
-   nova ganha fiscal e histórico sem pasta, mas o checkout ainda precisa de uma.
+5. ~~**Checkout declarativo**~~ — feito em 18/12/2026 (auditoria do Codex, A331): a empresa
+   com a capacidade `checkout` ganha o checkout da AMB com os dados dela
+   (`lib/checkout/montar-checkout-empresa.js`), na rota `/<empresa>-checkout-offline`, usando os
+   tokens do fiscal dela. Ele pede o que é DELA e não tem padrão — sem isso o boot cai dizendo o
+   que falta (o prefixo é o do checkout: a empresa `aurora` → `AURORABKP_`):
+
+   | Env | O que é | Onde achar |
+   |---|---|---|
+   | `<P>SIT_ATENDIDO` | o id da situação "Atendido" no Bling dela | a situação padrão "Atendido" do Bling — nas três empresas é a `9`. Depois de subir, `/<empresa>-checkout-offline/descobrir-ids?k=SUA_ADMIN_KEY` confere |
+   | `<P>LOJA_MKT` | JSON `{ "id da loja no Bling": "canal" }` (`ml`, `shopee`, `magalu`, `tiktok`, `amazon`, …) | Bling dela → Integrações → lojas virtuais (o id de cada loja) |
+   | `<P>ALIQ` | JSON `{ "AAAA-MM": alíquota % }` — o imposto do mês no dashboard | a contabilidade |
+   | `<P>ALIQ_RESERVA` | a alíquota do mês que ainda não está na lista (nunca zero) | a contabilidade |
+
+   O emitente da DANFE simplificada não precisa: é aprendido do XML da 1ª NF (`<P>EMITENTE`, JSON
+   `{ "razao", "cnpj", "ie", "endereco" }`, só se quiser declarar). Opcionais, com o padrão das
+   três: `<P>CACHE_DIR` (`/data/cache-offline/<empresa>`),
+   `<P>ARQUIVO_DIR`, `<P>SIT_VERIFICADO`, `<P>SIT_DESPACHADOS` (0 = desligado), `<P>UNS_FULL_CASA`,
+   `<P>EMAIL_*`/`<P>SMTP_*`, `<P>SHOPEE_SYNC_*`. Ainda não pronto pra configurar tudo? Tire
+   `checkout` das capacidades dela no contrato, ou `SKIP_EMPRESAS=<empresa>-checkout-offline` no
+   Render — o fiscal sobe sozinho.
 6. **Painel por capacidades** — base pronta (`/api/contexto`); falta o shell comum.
 
 ## Sequência segura, quando for ligar de verdade

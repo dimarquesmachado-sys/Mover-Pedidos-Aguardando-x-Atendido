@@ -45,7 +45,17 @@ fs.writeFileSync(arq, JSON.stringify(contrato));
 
 /* ⚠️ as envs que a empresa nova precisa. Quando esta lista crescer, o teste falha e diz qual
    apareceu — é exatamente o aviso que se quer ter ANTES de plugar um CNPJ de verdade. */
-const ENVS_ESPERADAS = ['QUARTA_ME_LOJA_IDS'];
+/* 18/12/2026 (Codex A331): a capacidade "checkout" passou a SUBIR o checkout da empresa (lib/checkout/montar-checkout-empresa) —
+   e ele pede o que é DELA e não tem padrão (número errado é pior que ausente): a situação "atendido" no Bling dela, as lojas
+   e o canal de cada uma e as alíquotas (o emitente não: é aprendido da 1ª NF). Onde o dono acha cada valor: docs/embarque-empresa-nova.md. */
+const VALORES = {
+  QUARTA_ME_LOJA_IDS: '123456',
+  QUARTABKP_SIT_ATENDIDO: '9',
+  QUARTABKP_LOJA_MKT: JSON.stringify({ 203000001: 'ml' }),
+  QUARTABKP_ALIQ: JSON.stringify({ '2026-12': 6.5 }),
+  QUARTABKP_ALIQ_RESERVA: '7',
+};
+const ENVS_ESPERADAS = Object.keys(VALORES);
 
 /* ⚠️ Codex #619 (P1): os módulos que sobem no boot criam pasta em /data (respostas-rapidas, fragil,
    backups...) e num host limpo o usuário do CI não pode criar /data → EACCES derrubava o processo
@@ -54,7 +64,7 @@ const ENVS_ESPERADAS = ['QUARTA_ME_LOJA_IDS'];
 const ENVS_DIR = ['ML_FULL_DIR', 'RESPOSTAS_DATA_DIR', 'AUTO_MSG_DATA_DIR', 'BACKUP_DATA_DIR',
   'BLING_RITMO_DIR', 'TIKTOK_CACHE_DIR', 'FRAGIL_DATA_DIR', 'MAGALU_DATA_DIR',
   'AMBBKP_ARQUIVO_DIR', 'AMBBKP_CACHE_DIR', 'GIRABKP_ARQUIVO_DIR', 'GIRABKP_CACHE_DIR',
-  'GOODBKP_ARQUIVO_DIR', 'GOODBKP_CACHE_DIR'];
+  'GOODBKP_ARQUIVO_DIR', 'GOODBKP_CACHE_DIR', 'QUARTABKP_ARQUIVO_DIR', 'QUARTABKP_CACHE_DIR'];
 const ENVS_ARQ = ['AMB_TOKEN_FILE', 'AMB_NF_TOKEN_FILE', 'AMB_ML_TOKEN_FILE', 'GOOD_TOKEN_FILE',
   'GOOD_NF_TOKEN_FILE', 'GOOD_ML_TOKEN_FILE', 'ML_TOKEN_FILE', 'AMBIMG_TOKEN_FILE',
   'GOODIMG_TOKEN_FILE', 'LIXAS_TOKEN_FILE', 'ESTOQUE_TOKEN_FILE', 'ESTOQUE_GIRASSOL_TOKEN_FILE',
@@ -69,7 +79,7 @@ const env = Object.assign({}, process.env, {
 });
 for (const e of ENVS_DIR) env[e] = path.join(tmp, e.toLowerCase());
 for (const e of ENVS_ARQ) env[e] = path.join(tmp, e.toLowerCase() + '.json');
-for (const e of ENVS_ESPERADAS) env[e] = e.includes('IDS') ? '123456' : 'valor-de-teste';
+for (const e of ENVS_ESPERADAS) env[e] = VALORES[e];
 
 const r = spawnSync(process.execPath, ['-e',
   'require(' + JSON.stringify(path.join(raiz, 'index.js')) + ');' +
@@ -81,7 +91,8 @@ fs.rmSync(tmp, { recursive: true, force: true });
 
 /* ── o serviço tem que SUBIR ──────────────────────────────────────────────────────── */
 if (!saida.includes('SUBIU_OK')) {
-  const pedida = (saida.match(/precisa de ([A-Z0-9_]+)/) || [])[1];
+  const _p = saida.match(/precisa de ([A-Z0-9_]+)|pendente — falta: ([A-Z0-9_]+)/) || [];
+  const pedida = _p[1] || _p[2];
   if (pedida && !ENVS_ESPERADAS.includes(pedida)) {
     assert.fail('[EMPRESA-NOVA] plugar um CNPJ novo passou a exigir a env ' + pedida + ', que ' +
       'não era necessária. Isso AUMENTA o custo de embarcar empresa — e hoje só se descobriria ' +
@@ -111,5 +122,8 @@ assert.ok(/Empresas ativas:[^\n]*Quarta Loja/.test(saida),
   '[EMPRESA-NOVA] a quarta empresa não aparece entre as "Empresas ativas" do boot');
 assert.ok(/\[Quarta Loja\] cron F1/.test(saida),
   '[EMPRESA-NOVA] a quarta empresa subiu sem agendar os crons de pedido (F1)');
+/* 18/12/2026 (Codex A331): ela declara "checkout" — e agora o checkout sobe junto (antes era só um nome de pasta que não existia) */
+assert.ok(/checkout de "quartaloja" montado a partir do contrato/.test(saida),
+  '[EMPRESA-NOVA] a quarta empresa declara "checkout" e o checkout dela não subiu');
 
-console.log('OK: uma empresa nova sobe so com contrato + ' + ENVS_ESPERADAS.length + ' env, sem mexer em codigo');
+console.log('OK: uma empresa nova sobe so com contrato + ' + ENVS_ESPERADAS.length + ' envs (fiscal + checkout), sem mexer em codigo');

@@ -200,7 +200,7 @@
   {
    "nome": "o1 a cabeça não passa o token do ML",
    "arquivo": "lib/checkout/cabeca-routes.js",
-   "de": "garantirTokenML: cfg.mlTokenManager ? () => require(path.join(RAIZ, cfg.mlTokenManager)).garantirTokenML() : null }));",
+   "de": "garantirTokenML: cfg.mlTokenManager ? () => cfg.carregarMlTokenManager().garantirTokenML() : null }));",
    "para": "garantirTokenML: null }));"
   },
   {
