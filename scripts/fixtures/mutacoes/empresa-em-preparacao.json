@@ -1,0 +1,39 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A328 (P1) — a empresa que o contrato desliga no Mover (ficha recém-gerada, sem canal) entrava na seleção padrão e a montagem fiscal dela derrubava o boot das três",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-empresa-em-preparacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a seleção padrão volta a pegar todo o contrato",
+   "arquivo": "lib/empresas/registro.js",
+   "de": "    if (!bruto) return ids.filter(id => !_desligadaAqui(id)).map(obter);",
+   "para": "    if (!bruto) return ids.map(obter);"
+  },
+  {
+   "nome": "p2 qualquer ativa_em desliga (não só o false deste serviço)",
+   "arquivo": "lib/empresas/registro.js",
+   "de": "    return !!(a && typeof a === 'object' && a[servico] === false);",
+   "para": "    return !!(a && typeof a === 'object' && Object.values(a).includes(false));"
+  },
+  {
+   "nome": "p3 sem o campo vira desligada",
+   "arquivo": "lib/empresas/registro.js",
+   "de": "    return !!(a && typeof a === 'object' && a[servico] === false);",
+   "para": "    return !(a && typeof a === 'object' && a[servico] === true);"
+  },
+  {
+   "nome": "p4 o boot não diz que a empresa ficou de fora",
+   "arquivo": "config/empresas.js",
+   "de": "      if (!ativas.some(e => e.id === id)) console.log('[config] loja \"' + id + '\" está no contrato, mas DESLIGADA neste serviço (ativa_em.mover-pedidos: false) — não sobe');",
+   "para": "      if (!ativas.some(e => e.id === id)) void 0;"
+  },
+  {
+   "nome": "p5 a lista explícita também passa a respeitar o desligado (não dá pra ativar)",
+   "arquivo": "lib/empresas/registro.js",
+   "de": "    return pedidas.map(normalizar).filter(id => (vistos.has(id) ? false : vistos.add(id))).map(obter);",
+   "para": "    return pedidas.map(normalizar).filter(id => !_desligadaAqui(id)).filter(id => (vistos.has(id) ? false : vistos.add(id))).map(obter);"
+  }
+ ]
+}

@@ -105,7 +105,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/empresas/`
 
-- `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot.
+- `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot; a seleção padrão deixa de fora a empresa que o contrato desliga neste serviço (`ativa_em`, Codex A328).
 
 ## `lib/http/` — segurança das rotas
 

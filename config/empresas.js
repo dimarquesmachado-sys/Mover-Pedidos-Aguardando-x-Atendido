@@ -80,6 +80,11 @@ function _lojasAtivas() {
        pediu pra NÃO ligar. Falha alto e não se recupera: deixa o erro subir. */
     const ativas = _registro.ativas();
     escolhidas = ativas.map(e => e.id).filter(id => ids.includes(id));
+    /* 18/12 (Codex A328): a empresa que o contrato desliga neste serviço (a recém-cadastrada) fica de fora — dito no log,
+       pra ninguém procurar por que ela não subiu */
+    for (const id of _registro.desligadas()) {
+      if (!ativas.some(e => e.id === id)) console.log('[config] loja "' + id + '" está no contrato, mas DESLIGADA neste serviço (ativa_em.mover-pedidos: false) — não sobe');
+    }
     /* loja no contrato e ativa na env, mas sem pasta aqui: avisa ALTO em vez de sumir em
        silêncio — é exatamente o caso da "quarta empresa" enquanto a fábrica não existe. */
     /* 14/09 — loja no contrato SEM pasta agora é MONTADA a partir do registro, em vez de só
