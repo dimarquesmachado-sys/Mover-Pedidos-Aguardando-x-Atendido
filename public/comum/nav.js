@@ -206,10 +206,15 @@
       /* quebra confirmada (a página abriu e o módulo não apareceu) pesa mais que silêncio. */
       var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra'; });
       var lista = quebras.length ? quebras : j.mudos;
-      var nomes = lista.map(function (m) { return m.modulo + (m.empresa ? '/' + m.empresa : ''); }).join(', ');
+      /* 19/12 (o dono: "pq aparece isso de extensão sem sinal? será q é msg velha?"): o silêncio diz o que é — "sem uso" —
+         e há quantos dias; a quebra continua com o nome dela. O servidor já não manda o que é velho nem o módulo do
+         nosso site (lib/canario-modulos). */
+      var nomes = lista.map(function (m) { return m.modulo + (m.empresa ? '/' + m.empresa : '') + (!quebras.length && m.dias != null ? ' (' + m.dias + ' dias)' : ''); }).join(', ');
       var el = document.createElement('span');
-      el.textContent = (quebras.length ? '⚠️ Extensão QUEBRADA: ' : '⚠️ Extensão sem sinal: ') + nomes;
-      el.title = 'Estes módulos apareciam todo dia e pararam. Provável: o site mudou de URL, a extensão foi desativada ou precisa ser recarregada.';
+      el.textContent = (quebras.length ? '⚠️ Extensão QUEBRADA: ' : '⚠️ Extensão sem uso: ') + nomes;
+      el.title = quebras.length
+        ? 'A página abriu e o módulo não conseguiu aparecer. Provável: o site mudou, ou a extensão precisa ser recarregada.'
+        : 'Módulo que era usado todo dia e não aparece há esses dias no navegador dessa empresa. Se a loja parou de usar (férias), é só isso. Se alguém usa e ele não aparece, o site pode ter mudado de endereço. Some sozinho quando o módulo voltar a aparecer' + (j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.');
       el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:' + (quebras.length ? '#c2410c' : '#b45309') + ';';
       bar.appendChild(el);
     }).catch(function () { /* silencioso */ });
