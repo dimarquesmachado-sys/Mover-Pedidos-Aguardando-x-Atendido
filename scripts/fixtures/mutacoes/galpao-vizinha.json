@@ -471,7 +471,7 @@
     {
       "nome": "o2 rotas-operacao não apresenta a peça",
       "arquivo": "lib/checkout/rotas-operacao.js",
-      "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio, juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes, caixasAgora: _rotasGalpaoLocal.caixasAgora, lancamentosDesde: _rotasGalpaoLocal.lancamentosDesde, trocasDaNoite: _rotasGalpaoLocal.trocasDaNoite, resultadoDaNoite: _rotasGalpaoLocal.resultadoDaNoite });   /* (19/12, 8b3b: a lista das 🔁 trocas, pela madrugada da empresa; 10e1: e o 📈 resultado de ontem) */\n",
+      "de": "  if (!_galpaoDesligado) require('./galpao-vizinha').registrar(cfg.id, 'local', { atender: _rotasGalpaoLocal.atender, contadoNoPredio: _rotasGalpaoLocal.contadoNoPredio, juntarPosicoes: _rotasGalpaoLocal.juntarPosicoes, caixasAgora: _rotasGalpaoLocal.caixasAgora, lancamentosDesde: _rotasGalpaoLocal.lancamentosDesde, trocasDaNoite: _rotasGalpaoLocal.trocasDaNoite, resultadoDaNoite: _rotasGalpaoLocal.resultadoDaNoite, resultadoGuardado: _rotasGalpaoLocal.resultadoGuardado });   /* (19/12, 8b3b: a lista das 🔁 trocas, pela madrugada da empresa; 10e1: e o 📈 resultado de ontem; 10e3a: e o guardado, pros 📊 Relatórios da vizinha) */\n",
       "para": ""
     },
     {

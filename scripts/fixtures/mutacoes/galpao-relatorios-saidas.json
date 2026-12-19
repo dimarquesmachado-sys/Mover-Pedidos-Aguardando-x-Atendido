@@ -282,8 +282,8 @@
     {
       "nome": "r1 a rota das saídas responde sem sessão",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    const sess",
-      "para": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;\n    if (p === SAIDAS) return saidas(res, urlObj);\n    const sess"
+      "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO && p !== RESULTADO) return false;\n    const sess",
+      "para": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO && p !== RESULTADO) return false;\n    if (p === SAIDAS) return saidas(res, urlObj);\n    const sess"
     },
     {
       "nome": "r2 o período pedido não vai pro histórico",
