@@ -1,0 +1,45 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A333 — o embarque do histórico cobrava TikTok de quem o contrato diz que não se aplica e exigia a pasta do Bling da empresa montada pelo contrato",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-embarque-por-capacidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 o TikTok volta a ser cobrado de todo mundo",
+   "arquivo": "lib/embarcar-empresa.js",
+   "de": "  if (aplica(emp, 'tiktok')) {",
+   "para": "  if (true) {"
+  },
+  {
+   "nome": "e2 a env TIKTOK_LOJAS deixa de valer",
+   "arquivo": "lib/embarcar-empresa.js",
+   "de": "    return naEnv;",
+   "para": "    return false;"
+  },
+  {
+   "nome": "e3 o Bling volta a exigir a pasta",
+   "arquivo": "lib/embarcar-empresa.js",
+   "de": "  const temModulo = temPasta || (() => {",
+   "para": "  const temModulo = temPasta && (() => {"
+  },
+  {
+   "nome": "e4 o passo que não se aplica roda mesmo assim",
+   "arquivo": "lib/embarcar-empresa.js",
+   "de": "    if (p.integracao && !aplica(empresa, p.integracao)) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "e5 o Magalu deixa de barrar quem precisa dele",
+   "arquivo": "lib/embarcar-empresa.js",
+   "de": "  if (aplica(emp, 'magalu')) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "e6 o passo do TikTok sem a integração declarada",
+   "arquivo": "index.js",
+   "de": "      { nome: 'financeiro do TikTok', integracao: 'tiktok', rodar: async (e, d) => {",
+   "para": "      { nome: 'financeiro do TikTok', rodar: async (e, d) => {"
+  }
+ ]
+}
