@@ -54,8 +54,10 @@ const EM = '2026-12-19T06:40:00.000Z';
   const PROPOSTA = { empresa: 'girassol', sku: 'LUM', nome: 'Luminária', classe: 'A', visitas_semana: 42, de: 'A-02-03-01', de_zona: 'empilhadeira', para: 'A-02-01-02', para_zona: 'ouro',
     qtd: 6, solta: true, ganho_semana: 42, sobe: { qtd: 3, solta: true, sku: 'COLA', classe: null, visitas_semana: 0, nome: 'Cola' }, peso_nao_sabido: true };
   const lista = (props) => ok(GT.gravar(ARQ, { em: EM, propostas: props || [PROPOSTA], resumo: { trocas: 1, ganho_semana: 42, sem_casa_no_alto: 1, sem_par: 0 }, avisos: [], inventario_terminado: true }));
-  /* o galpão como a lista o viu: a LUM (6 soltas) no alto, a COLA (3 soltas) embaixo */
-  const montar = () => {
+  /* o galpão como a lista o viu: a LUM (6 soltas) no alto, a COLA (3 soltas) embaixo; e a lista de novo, sem as marcas (`props`: as
+     propostas; false: sem a lista) */
+  const montar = (props) => {
+    if (props === false) { try { fs.unlinkSync(ARQ); } catch (e) { /* (não tinha) */ } } else lista(props);
     for (const [e, s] of [['A-02-03-01', 'COLA'], ['A-02-01-02', 'LUM'], ['A-02-02-02', 'LUM']]) eg.definir({ endereco: e, sku: s, qtd: 0, quem: 'teste', agora: relogio++ });
     ok(eg.definir({ endereco: 'A-02-03-01', sku: 'LUM', qtd: 6, master: false, produto: { nome: 'Luminária', img: null }, quem: 'teste', agora: relogio++ }));
     ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 3, master: false, produto: { nome: 'Cola', img: null }, quem: 'teste', agora: relogio++ }));
@@ -63,7 +65,7 @@ const EM = '2026-12-19T06:40:00.000Z';
   };
 
   /* ═══ sem a lista: nenhuma troca, sem aviso ═══ */
-  montar();
+  montar(false);
   { const o = await fila(); assert.deepStrictEqual([daTroca(o), o.avisos], [[], []]); }
 
   /* ═══ 1. os dois por trocar: a tarefa 🟢, com a data da lista; o peso que não se sabe, dito ═══ */
@@ -90,6 +92,12 @@ const EM = '2026-12-19T06:40:00.000Z';
     assert.strictEqual(r.st, 200, JSON.stringify(r.o));
     const f = fixas(gira);
     assert.deepStrictEqual(f, { LUM: { codigo: 'A-02-01-02', por: 'lucas (🔁 troca)', em: new Date(relogio).toISOString() } });
+    /* (o Codex, #1417) a troca fica MARCADA como feita na lista: o admin que solta a casa depois não a vê voltar */
+    assert.deepStrictEqual(GT.ler(ARQ).lista.feitas, { 'A-02-03-01|LUM': { em: new Date(relogio).toISOString(), por: 'lucas (🔁 troca)', casa: 'A-02-01-02' } });
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'LUM', codigo: '', quem: 'chefe', agora: relogio }));
+    await hGira.depoisDaSeparacao({ sku: 'PRATO', quem: 'ana', esvaziou: false });
+    assert.deepStrictEqual([fixas(gira), (await hGira.trocasParaTarefas('x')).trocas.map((x) => x.estado)], [{}, ['feita']], 'solta: fica solta');
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'LUM', codigo: 'A-02-01-02', quem: 'chefe', agora: relogio }));
     const pegas = () => (JSON.parse(fs.readFileSync(require('../lib/galpao-tarefas').arquivo(gira), 'utf8')).pegas || {});
     assert.ok(pegas()['sis:tr:A-02-03-01|LUM'], 'a pega estava lá');
     assert.deepStrictEqual(daTroca(await fila()), []);
@@ -192,8 +200,7 @@ const EM = '2026-12-19T06:40:00.000Z';
     fs.writeFileSync(arqC, cad);
     assert.deepStrictEqual([t2.ok, /^o cadastro das posições não leu \(.+\)$/.test(t2.erro)], [false, true], JSON.stringify(t2)); }
   /* a proposta torta da lista não vira tarefa */
-  lista([PROPOSTA, null, Object.assign({}, PROPOSTA, { sku: '' }), Object.assign({}, PROPOSTA, { sobe: null }), Object.assign({}, PROPOSTA, { de: 'A-03-03-01', sobe: { sku: 5 } })]);
-  montar();
+  montar([PROPOSTA, null, Object.assign({}, PROPOSTA, { sku: '' }), Object.assign({}, PROPOSTA, { sobe: null }), Object.assign({}, PROPOSTA, { de: 'A-03-03-01', sobe: { sku: 5 } })]);
   { assert.strictEqual(daTroca(await fila()).length, 1); }
 
   /* ═══ 10. (o Codex, #1417) o admin fixa a casa enquanto a vizinha responde: a dele fica (tudo é lido de novo depois de esperar) ═══ */
@@ -255,6 +262,50 @@ const EM = '2026-12-19T06:40:00.000Z';
     assert.deepStrictEqual([n, fixas(gira).LUM && fixas(gira).LUM.codigo, fixas(gira).LUM && fixas(gira).LUM.por],
       [{ ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está · 🏠 a casa nova de 1 troca gravada' }, 'A-02-01-02', 'madrugada (🔁 troca)']);
     assert.deepStrictEqual(await hGira.trocasDaNoite(), { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' }, 'a outra noite: nada a gravar');
+    relogio = r0; }
+
+  /* ═══ 14. (o Codex, #1417) a troca que terminou pela casa que o admin fixou também fica marcada (soltar depois não a refaz) ═══ */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'LUM', codigo: 'A-02-01-02', quem: 'chefe', agora: relogio }));
+    await hGira.depoisDaSeparacao({ sku: 'PRATO', quem: 'ana', esvaziou: false });
+    assert.deepStrictEqual(GT.ler(ARQ).lista.feitas, { 'A-02-03-01|LUM': { em: new Date(relogio).toISOString(), por: null, casa: 'A-02-01-02' } });
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'LUM', codigo: '', quem: 'chefe', agora: relogio }));
+    await mover('A-02-01-02', 'A-02-03-01', 'COLA', 3);
+    assert.deepStrictEqual(fixas(gira), {}, 'a troca já estava feita: a casa solta fica'); }
+
+  /* ═══ 15. (o Codex, #1417) a casa que não gravou segura a lista no sábado; a madrugada seguinte grava e troca a lista atrasada ═══ */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
+    await mover('A-02-01-02', 'A-02-03-01', 'COLA', 3);
+    const r0 = relogio, antes = fs.readFileSync(ARQ, 'utf8');
+    relogio = Date.UTC(2026, 11, 26, 6, 40, 0);   /* (o sábado seguinte, 26/12) */
+    const n = await hGira.trocasDaNoite();
+    assert.deepStrictEqual(n, { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (sem as casas fixadas da GOOD Import (caiu)) — a lista da semana fica até dar certo' });
+    assert.strictEqual(fs.readFileSync(ARQ, 'utf8'), antes, 'a lista não trocou');
+    vizinha = vzOk;
+    relogio = Date.UTC(2026, 11, 27, 6, 40, 0);   /* (o domingo: a lista é da semana passada — troca agora, depois de gravar a casa) */
+    const n2 = await hGira.trocasDaNoite();
+    assert.deepStrictEqual([fixas(gira).LUM && fixas(gira).LUM.codigo, n2.ok, /^o giro da Magazine Girassol não leu/.test(n2.erro)], ['A-02-01-02', false, true], JSON.stringify(n2));
+    assert.ok(GT.ler(ARQ).lista.feitas['A-02-03-01|LUM'], 'marcada antes de tentar a lista nova');
+    relogio = r0; }
+
+  /* ═══ 16. a casa gravou mas a marca não (a lista não deu pra regravar): pendente — a lista fica; a madrugada seguinte marca ═══ */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 0, quem: 'outro', agora: relogio++ }));
+    const tranca = ARQ + '.tmp-' + process.pid;
+    fs.mkdirSync(tranca);
+    const r0 = relogio, antes = fs.readFileSync(ARQ, 'utf8');
+    relogio = Date.UTC(2026, 11, 26, 6, 40, 0);
+    const n = await hGira.trocasDaNoite();
+    fs.rmdirSync(tranca);
+    assert.deepStrictEqual([n.ok, /^as 🔁 trocas que terminaram não foram conferidas ou gravadas \(não gravou a lista das 🔁 trocas .+\) — a lista da semana fica até dar certo · 🏠 a casa nova de 1 troca gravada$/.test(n.erro),
+      fs.readFileSync(ARQ, 'utf8') === antes, fixas(gira).LUM && fixas(gira).LUM.codigo], [false, true, true, 'A-02-01-02'], JSON.stringify(n));
+    relogio = Date.UTC(2026, 11, 26, 12, 0, 0);
+    await hGira.depoisDaSeparacao({ sku: 'PRATO', quem: 'ana', esvaziou: false });
+    assert.deepStrictEqual(GT.ler(ARQ).lista.feitas['A-02-03-01|LUM'], { em: new Date(relogio).toISOString(), por: null, casa: 'A-02-01-02' }, 'a próxima vez marca');
     relogio = r0; }
 
   /* ═══ 9. a área de defeito fica fora ═══ */

@@ -31,7 +31,7 @@
     {
       "nome": "t5 calcula todo dia",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "if (!GTROCA.ehSabado(t)) return",
+      "de": "if (!GTROCA.ehSabado(t) && !atrasada) return",
       "para": "if (false) return"
     },
     {
@@ -183,6 +183,18 @@
       "arquivo": "lib/checkout/rotas-galpao-local.js",
       "de": "    if (me) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram (",
       "para": "    if (false) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram ("
+    },
+    {
+      "nome": "t25 a lista atrasada não troca (8b3c)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "const lg = GTROCA.ler(GTROCA.arquivo(CACHE_DIR)), atrasada = !!(lg.ok && lg.lista && Date.parse(lg.lista.em) < GTROCA.inicioDoSabado(t));",
+      "para": "const lg = GTROCA.ler(GTROCA.arquivo(CACHE_DIR)), atrasada = false;"
+    },
+    {
+      "nome": "t26 a nunca calculada troca fora do sábado",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "atrasada = !!(lg.ok && lg.lista && Date.parse(lg.lista.em) < GTROCA.inicioDoSabado(t));",
+      "para": "atrasada = !!(lg.ok && (!lg.lista || Date.parse(lg.lista.em) < GTROCA.inicioDoSabado(t)));"
     }
   ],
   "_nota": "a leitura do galpão das duas (galpaoDasDuas: as casas e o espaço da vizinha, um de cada vez) é a mesma do 🧩 juntar — as mutações dela estão em galpao-juntar-rota (j3, j4, j5, j13)."

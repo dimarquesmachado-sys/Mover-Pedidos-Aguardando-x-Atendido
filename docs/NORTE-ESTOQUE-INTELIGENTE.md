@@ -729,7 +729,10 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   e a gravação são feitas com o que está no disco naquele instante (depois de esperar a outra empresa, tudo é lido de novo). A posição
   que virou a casa fixada de outro produto na semana (das duas empresas), que virou área de defeito ou saiu da planta não é tomada; a
   casa dele fixada em outro lugar, ou ele sumir dos dois lugares, tira a troca da fila (o 🏠 Casas segue o resto); a vizinha que não
-  responde segura a gravação e a próxima vez grava; o que não lê vira aviso na fila e nunca trava o lançamento.
+  responde segura a gravação e a próxima vez grava; o que não lê vira aviso na fila e nunca trava o lançamento. A troca que terminou
+  fica MARCADA na lista da semana (a casa fixada sozinha não basta: o admin que solta a casa depois não a vê voltar). A casa que não
+  gravou (ou a marca) segura a lista no sábado — trocá-la perderia a troca —, e a lista que ficou da semana passada troca na
+  madrugada seguinte em que der certo.
 
 ### 8b4 — Contagem cíclica
 

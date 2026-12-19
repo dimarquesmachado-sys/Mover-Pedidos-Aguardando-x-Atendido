@@ -322,6 +322,35 @@ assert.deepStrictEqual([T.kgDaUnidade(solta('F', 3), () => 2), T.kgDaUnidade(mas
   assert.deepStrictEqual([E({ outro_fixou: true }), E({ outro_fixou: true, x_de: 0, x_para: 6, y_para: 0 })], ['mudou', 'mudou'], 'a posição virou a casa de outro');
   assert.deepStrictEqual([E({ x_de: 0, x_para: 0 }), E({ x_de: 0, x_para: 0, y_para: 0 })], ['mudou', 'mudou'], 'quem desce sumiu dos dois lugares');
   for (const k of ['x_de', 'x_para', 'y_para']) for (const v of [null, undefined, -1, NaN, '6']) assert.strictEqual(E({ [k]: v }), 'mudou', k + '=' + String(v));
-  assert.strictEqual(T.estado(undefined), 'mudou'); }
+  assert.strictEqual(T.estado(undefined), 'mudou');
+  /* a marcada como feita na lista: feita, seja o que for o resto (o admin soltou a casa depois) */
+  assert.deepStrictEqual([E({ feita: true }), E({ feita: true, fixa_x: null, x_de: 0, x_para: 6, y_para: 0 }), E({ feita: true, fixa_x: 'Q' }), E({ feita: 'sim', x_de: 0, x_para: 6, y_para: 0 })], ['feita', 'feita', 'feita', 'pronta']); }
+
+/* ═══ 12. a marca da troca feita e o começo da semana (8b3c) ═══ */
+{ const fs = require('fs'), os = require('os'), path = require('path');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-troca-feitas-')), arq = T.arquivo(d);
+  try {
+    assert.strictEqual(T.chave({ de: 'A-02-03-01', sku: 'LUM' }), 'A-02-03-01|LUM');
+    const EM = '2026-12-19T06:40:00.000Z';
+    assert.deepStrictEqual([T.marcarFeitas(arq, EM, {}).ok, /^o arquivo|mudou de semana/.test(T.marcarFeitas(arq, EM, {}).erro)], [false, true], 'sem a lista');
+    T.gravar(arq, { em: EM, propostas: [{ sku: 'LUM' }], resumo: {}, avisos: [] });
+    assert.deepStrictEqual(T.marcarFeitas(arq, EM, { 'A|LUM': { em: 'x', por: 'a', casa: 'P' } }), { ok: true });
+    assert.deepStrictEqual(T.marcarFeitas(arq, EM, { 'B|COLA': { em: 'y', por: null, casa: 'Q' } }), { ok: true });
+    assert.deepStrictEqual(T.ler(arq).lista.feitas, { 'A|LUM': { em: 'x', por: 'a', casa: 'P' }, 'B|COLA': { em: 'y', por: null, casa: 'Q' } }, 'as marcas se somam');
+    assert.deepStrictEqual(T.ler(arq).lista.propostas, [{ sku: 'LUM' }], 'o resto da lista fica');
+    const m = T.marcarFeitas(arq, '2026-12-26T06:40:00.000Z', { 'C|X': {} });
+    assert.deepStrictEqual([m.ok, m.erro, Object.keys(T.ler(arq).lista.feitas)], [false, 'a lista das 🔁 trocas mudou de semana no meio — a marca não foi gravada', ['A|LUM', 'B|COLA']]);
+    for (const torto of [[], 'x', 5]) {
+      fs.writeFileSync(arq, JSON.stringify({ em: EM, propostas: [], resumo: {}, feitas: torto }));
+      assert.deepStrictEqual(T.ler(arq), { ok: false, erro: 'o arquivo das 🔁 trocas está estragado (as feitas)' }, JSON.stringify(torto));
+      assert.strictEqual(T.marcarFeitas(arq, EM, {}).ok, false);
+    }
+    fs.writeFileSync(arq, JSON.stringify({ em: EM, propostas: [], resumo: {}, feitas: null }));
+    assert.strictEqual(T.ler(arq).ok, true, 'sem as feitas (null): a lista vale');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  /* o começo do último sábado (00:00 de São Paulo) */
+  const ini = (t) => new Date(T.inicioDoSabado(t)).toISOString();
+  assert.deepStrictEqual([ini(Date.UTC(2026, 11, 19, 6, 40)), ini(Date.UTC(2026, 11, 19, 3, 0)), ini(Date.UTC(2026, 11, 19, 2, 59)), ini(Date.UTC(2026, 11, 20, 12)), ini(Date.UTC(2026, 11, 26, 2, 59)), ini(Date.UTC(2026, 11, 26, 3, 0))],
+    ['2026-12-19T03:00:00.000Z', '2026-12-19T03:00:00.000Z', '2026-12-12T03:00:00.000Z', '2026-12-19T03:00:00.000Z', '2026-12-19T03:00:00.000Z', '2026-12-26T03:00:00.000Z']); }
 
 console.log('ok — 🔁 troca de lugar, a conta: desce o A/B sem casa pego no alto (a solta primeiro), sobe o C ou o sem visita de uma 🟢/🟡 que não é casa de ninguém; as duas só com ele e todo livre; cabe dos dois lados pela conta; o peso que não sobe (D3), o que não se sabe dito; o ganho em visitas por semana, o mais visitado escolhe primeiro, até o limite (D8); nada sem o inventário terminado (D18)');

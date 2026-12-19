@@ -441,6 +441,54 @@
       "arquivo": "lib/galpao-troca.js",
       "de": "const n = (v) => (Number.isFinite(v) && v >= 0 ? v : null);",
       "para": "const n = (v) => Number(v);"
+    },
+    {
+      "nome": "f1 a marca não manda",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (x.feita === true) return 'feita';\n",
+      "para": ""
+    },
+    {
+      "nome": "f2 a marca torta vale",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (x.feita === true) return 'feita';",
+      "para": "  if (x.feita) return 'feita';"
+    },
+    {
+      "nome": "f3 a marca na lista de outra semana",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (!l.lista || l.lista.em !== em) return",
+      "para": "  if (!l.lista) return"
+    },
+    {
+      "nome": "f4 as marcas não se somam",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "feitas: Object.assign({}, l.lista.feitas || {}, marcas) }));",
+      "para": "feitas: Object.assign({}, marcas) }));"
+    },
+    {
+      "nome": "f5 as feitas tortas valem",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  if (d.feitas != null && (typeof d.feitas !== 'object' || Array.isArray(d.feitas))) return",
+      "para": "  if (false) return"
+    },
+    {
+      "nome": "f6 o sábado sem o fuso",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "timeZone: 'America/Sao_Paulo', year: 'numeric'",
+      "para": "timeZone: 'UTC', year: 'numeric'"
+    },
+    {
+      "nome": "f7 o sábado de antes",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "{ Sat: 0, Sun: 1, Mon: 2, Tue: 3, Wed: 4, Thu: 5, Fri: 6 }[p.weekday];",
+      "para": "{ Sat: 7, Sun: 1, Mon: 2, Tue: 3, Wed: 4, Thu: 5, Fri: 6 }[p.weekday];"
+    },
+    {
+      "nome": "f8 a chave sem a origem",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const chave = (p) => String(p.de) + '|' + String(p.sku);",
+      "para": "const chave = (p) => String(p.sku);"
     }
   ],
   "_nota": "sem mutação: o `numero(p.visitas_dia)` de quem desce — sem ele, `p.visitas_dia > 0` já recusa o que não é número (equivalente)."
