@@ -137,7 +137,8 @@ contra a conta do ML e devolve o valor pronto pra colar.
    três: `<P>CACHE_DIR` (`/data/cache-offline/<empresa>`),
    `<P>ARQUIVO_DIR`, `<P>SIT_VERIFICADO`, `<P>SIT_DESPACHADOS` (0 = desligado), `<P>UNS_FULL_CASA`,
    `<P>EMAIL_*`/`<P>SMTP_*`, `<P>SHOPEE_SYNC_*`. Ainda não pronto pra configurar tudo? Tire
-   `checkout` das capacidades dela no contrato — o fiscal sobe sozinho.
+   `checkout` das capacidades dela no contrato, ou `SKIP_EMPRESAS=<empresa>-checkout-offline` no
+   Render — o fiscal sobe sozinho.
 6. **Painel por capacidades** — base pronta (`/api/contexto`); falta o shell comum.
 
 ## Sequência segura, quando for ligar de verdade

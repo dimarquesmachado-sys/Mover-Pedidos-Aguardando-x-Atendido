@@ -148,7 +148,11 @@ function chamar(handle, caminho, headers) {
     assert.ok(r.tratou && r.status === 200, '[CHECKOUT-EMPRESA-NOVA] o dashboard dela não abriu: ' + String(r.corpo || '').slice(0, 200));
     assert.ok(r.corpo.includes("const MOD = '/aurora-checkout-offline';") && r.corpo.includes('Aurora Comercio'), '[CHECKOUT-EMPRESA-NOVA] o dashboard é o DELA (rotas e nome)');
     assert.ok(!r.corpo.includes("const MOD = '/amb-checkout-offline';"), '[CHECKOUT-EMPRESA-NOVA] o dashboard dela não aponta pra AMB');
-    assert.ok(r.corpo.includes('const DEFAULT_ALIQ = {"2026-11":6.5,"2026-12":6.5};'), '[CHECKOUT-EMPRESA-NOVA] as alíquotas do dashboard são as DELA (' + CONFIG.AURORABKP_ALIQ + ')');
+    { const m = r.corpo.match(/const DEFAULT_ALIQ = (\{[^;]*\});/);
+      assert.ok(m, '[CHECKOUT-EMPRESA-NOVA] o dashboard não traz as alíquotas');
+      const al = JSON.parse(m[1]), prox = (new Date().getFullYear() + 1) + '-01';
+      assert.deepStrictEqual([al['2026-11'], al['2026-12'], al['2026-01'], al[prox]], [6.5, 6.5, 7, 7],
+        '[CHECKOUT-EMPRESA-NOVA] as alíquotas do dashboard são as DELA, e o mês fora da lista leva a RESERVA (a mesma que o backfill grava), não o último mês: ' + m[1].slice(0, 200)); }
     r = await chamar(handle, '/amb-checkout-offline/api/contexto');
     assert.strictEqual(r.tratou, false, '[CHECKOUT-EMPRESA-NOVA] o checkout dela não atende rota da AMB');
 
@@ -185,6 +189,12 @@ function chamar(handle, caminho, headers) {
     assert.notStrictEqual(x.cod, 0, '[CHECKOUT-EMPRESA-NOVA] empresa ligada com checkout sem configuração não pode subir como loja fantasma');
     assert.ok(/pendente — falta: AURORABKP_SIT_ATENDIDO/.test(x.saida) && /SKIP_EMPRESAS=aurora/.test(x.saida) && /tire "checkout" das capacidades de aurora/.test(x.saida),
       '[CHECKOUT-EMPRESA-NOVA] o boot tem que dizer o que falta e as saídas: ' + x.saida.slice(-500));
+
+    x = rodar(Object.assign({}, semSit, { SKIP_EMPRESAS: 'aurora-checkout-offline' }));
+    assert.strictEqual(x.cod, 0, '[CHECKOUT-EMPRESA-NOVA] SKIP_EMPRESAS com o id do checkout desliga só ele (nem pede a configuração dele): ' + x.saida.slice(-400));
+    assert.ok(ids(x.saida).includes('aurora') && !ids(x.saida).includes('aurora-checkout-offline'), '[CHECKOUT-EMPRESA-NOVA] SKIP do checkout: o fiscal fica, o checkout sai');
+    assert.ok(/aplicação "aurora-checkout-offline" pulada \(SKIP_EMPRESAS\)/.test(x.saida));
+    assert.ok(/só o checkout: SKIP_EMPRESAS=aurora-checkout-offline/.test(rodar(semSit).saida), '[CHECKOUT-EMPRESA-NOVA] a recusa ensina a desligar só o checkout');
 
     x = rodar(Object.assign({}, semSit, { SKIP_EMPRESAS: 'aurora' }));
     assert.strictEqual(x.cod, 0, '[CHECKOUT-EMPRESA-NOVA] SKIP_EMPRESAS tira a empresa inteira (o rollback do embarque): ' + x.saida.slice(-400));

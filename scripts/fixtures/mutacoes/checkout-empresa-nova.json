@@ -74,8 +74,8 @@
   {
    "nome": "c12 o dashboard sai com as alíquotas da AMB",
    "arquivo": "lib/checkout/montar-checkout-empresa.js",
-   "de": "painelDaEmpresa(ID, Object.assign({ defaultAliq: DEFAULT_ALIQ_BK }",
-   "para": "painelDaEmpresa(ID, Object.assign({ defaultAliq: { '2026-12': 8.82 } }"
+   "de": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK, aliqPadrao: C.ALIQ_RESERVA },",
+   "para": "Object.assign({ defaultAliq: { '2026-12': 8.82 }, aliqPadrao: C.ALIQ_RESERVA },"
   },
   {
    "nome": "c13 o checkout responde nas rotas da AMB",
@@ -100,6 +100,18 @@
    "arquivo": "lib/checkout/versao-checkout.js",
    "de": "  const daEmpresa = fs.existsSync(path.join(RAIZ, pasta)) ? [[pasta, /\\.js$/]] : [];",
    "para": "  const daEmpresa = [[pasta, /\\.js$/]];"
+  },
+  {
+   "nome": "c17 o dashboard herda o último mês em vez da reserva (Codex #1410)",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK, aliqPadrao: C.ALIQ_RESERVA },",
+   "para": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK },"
+  },
+  {
+   "nome": "c18 SKIP_EMPRESAS com o id do checkout não desliga o checkout (Codex #1410)",
+   "arquivo": "config/empresas.js",
+   "de": "  if (SKIP.has(_moduloCk)) {",
+   "para": "  if (false) {"
   }
  ]
 }
