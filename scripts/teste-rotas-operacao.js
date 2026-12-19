@@ -173,6 +173,10 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     assert.strictEqual(typeof (recebeu && recebeu.reposicao), 'function', 'as tarefas sem a conta da reposição');
     const r = await recebeu.reposicao('ana');
     assert.ok(r && Number.isInteger(r.st) && r.corpo && typeof r.corpo.ok === 'boolean', 'a conta da reposição respondeu { st, corpo }: ' + JSON.stringify(r).slice(0, 200));
+    /* (18/12, 8b2b2) e a do 🧩 juntar (rotas-galpao-local › juntarParaTarefas, guardada por 2 minutos) */
+    assert.strictEqual(typeof recebeu.juntar, 'function', 'as tarefas sem a conta do juntar');
+    const j = await recebeu.juntar('ana');
+    assert.ok(j && Number.isInteger(j.st) && j.corpo && typeof j.corpo.ok === 'boolean' && typeof j.calculado_em === 'string', 'a conta do juntar respondeu { st, corpo, calculado_em }: ' + JSON.stringify(j).slice(0, 200));
   }
 
   console.log('ok — rotas da operação: uma ligação pras três; cada peça de rota recebe o que recebia do bloco escrito à mão (chave por chave), na mesma ordem e com os mesmos argumentos; peça esquecida derruba o boot pelo nome; empresa nova sai da convenção');

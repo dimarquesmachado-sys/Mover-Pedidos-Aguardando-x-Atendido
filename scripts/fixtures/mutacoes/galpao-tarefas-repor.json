@@ -53,8 +53,8 @@
   {
    "nome": "m10 as tarefas sem a conta da reposição (a ligação)",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem) });",
-   "para": "    reposicao: undefined });",
+   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem),",
+   "para": "    reposicao: undefined,",
    "testes": [
     "scripts/teste-rotas-operacao.js"
    ]
