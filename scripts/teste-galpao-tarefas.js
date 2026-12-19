@@ -538,7 +538,30 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* a conta sem a hora (calculado_em): a leitura é a da lista */
     jt = Object.assign({}, com([PC]), { calculado_em: undefined });
     assert.strictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).st, 200);
-    assert.deepStrictEqual(GT.NASCE_NA_LISTA, ['rp', 'jt']); }
+    assert.deepStrictEqual(GT.NASCE_NA_LISTA, ['rp', 'jt']);
+    /* (o Codex, #1403) a hora velha da conta guardada do juntar é SÓ das juntadas: a reposição (conta de agora) que some e volta dentro
+       dos 2 minutos da guardada é outra vez dela (livre, data nova) */
+    { const dirH2 = path.join(tmp, 'emp-h2'); fs.mkdirSync(dirH2);
+      let rep = null;
+      const velha = new Date(relogio - 60000).toISOString();
+      const h4 = R.criar({ prefixo: '/emp', json, readBody: async (req) => req.corpo, validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+        souAdmin: (n) => n === 'chefe', CACHE_DIR: dirH2, agora, ehDefeito: (e) => defeitos.has(e),
+        reposicao: async () => rep, juntar: async () => ({ st: 200, corpo: { ok: true, propostas: [PC], avisos: [] }, calculado_em: velha }) });
+      const pedir4 = async (method, rota, corpo, quem) => { const res = {}; await h4({ headers: { cookie: 'u=' + quem }, corpo }, res, new URL('http://x' + rota), method); return { st: res.st, c: res.corpo }; };
+      const P4 = { sku: 'P4', casa: 'A-01-01-01', tem: 1, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'A-01-02-01', lpn: null, pecas: 2 }], avisos: [] };
+      const ID4 = 'sis:rp:A-01-01-01|P4';
+      const comRep = (l) => ({ st: 200, corpo: { ok: true, reposicoes: l, avisos: [] } });
+      tick(); rep = comRep([P4]);
+      let z = await pedir4('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.ok(z.c.tarefas.some((t) => t.id === ID4) && z.c.tarefas.some((t) => t.id === IDPC));
+      assert.strictEqual((await pedir4('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick(); rep = comRep([]);
+      await pedir4('GET', '/emp/galpao-tarefas', null, 'bia');   /* a casa coberta: a reposição some */
+      tick(); rep = comRep([P4]);
+      z = await pedir4('GET', '/emp/galpao-tarefas', null, 'ana');
+      const t4 = z.c.tarefas.find((t) => t.id === ID4);
+      assert.deepStrictEqual([t4.estado, t4.criada_em, z.c.novas > 0], ['livre', new Date(relogio).toISOString(), true], 'a reposição que voltou: outra vez (a hora velha do juntar não a segura)');
+      assert.strictEqual(z.c.tarefas.find((t) => t.id === IDPC).criada_em !== null, true, 'a juntada segue'); } }
 
   _fim = true;
   console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso; (18/12) a ⬇️ reposição como tarefa — 🔴 a urgente, 🟡 a abaixo do mínimo, nascida quando a lista a vê (a lenta não apaga nem refaz), os avisos da conta junto');

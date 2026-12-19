@@ -61,7 +61,7 @@
   {
    "nome": "t7 a leitura sem a hora da conta guardada",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "        if (cal > 0 && cal < Date.parse(lido_em)) lido_em = new Date(cal).toISOString();\n",
+   "de": "        lidos.jt = cal > 0 && cal < Date.parse(lido_em) ? new Date(cal).toISOString() : lido_em;\n",
    "para": "\n",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
@@ -156,7 +156,25 @@
    "testes": [
     "scripts/teste-rotas-operacao.js"
    ]
+  },
+  {
+   "nome": "t13 a hora velha do juntar vale pra todas",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "const lidoDe = (id, lidoEm, lidos) => Date.parse((lidos && typeof lidos === 'object' && typeof lidos[tipoSis(id)] === 'string' ? lidos[tipoSis(id)] : lidoEm) || '');",
+   "para": "const lidoDe = (id, lidoEm, lidos) => Date.parse((lidos && typeof lidos === 'object' && typeof lidos.jt === 'string' ? lidos.jt : lidoEm) || '');",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t14 a lista sem a hora de cada fonte",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "fontes: s.fontes, lido_em: s.lido_em, lidos: s.lidos });\n      if (!r.ok)",
+   "para": "fontes: s.fontes, lido_em: s.lido_em });\n      if (!r.ok)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
   }
  ],
- "_nota": "Sem mutação (equivalente no teste): `calculado_em` como a hora do começo da conta (o relógio do teste não anda durante ela)."
+ "_nota": "Sem mutação (equivalente no teste): `calculado_em` como a hora do começo da conta (o relógio do teste não anda durante ela). E os `lidos` que o pegar recebe: a conta do juntar que ele usa é a mesma guardada que a lista acabou de ler, e sumir dela com a hora da lista ou a da conta dá no mesmo aqui — eles vão pela consistência com a lista."
 }
