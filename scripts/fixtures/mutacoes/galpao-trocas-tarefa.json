@@ -1,0 +1,256 @@
+{
+  "origem": "19/12/2026 — passo 8b3c do norte do estoque: 🔁 a troca na 📋 fila e a casa gravada no lançamento que a termina",
+  "testes": [
+    "scripts/teste-galpao-trocas-rota.js",
+    "scripts/teste-galpao-trocas-tarefa.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "k1 o lançamento sem a casa da troca",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { await casasDasTrocas(quem); } catch (e)",
+      "para": "    try { await (async () => [])(); } catch (e)"
+    },
+    {
+      "nome": "k2 grava sem estar pronta",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (x.estado !== 'pronta') continue;",
+      "para": "      if (x.estado !== 'pronta' && x.estado !== 'falta_subir') continue;"
+    },
+    {
+      "nome": "k3 sem conferir a vizinha",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const v = e0.trocas.some((t) => t.estado === 'pronta') ? vizinha() : null;",
+      "para": "    const v = null;"
+    },
+    {
+      "nome": "k4 a vizinha que falha deixa gravar",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) {\n        const porque = 'sem as casas fixadas da '",
+      "para": "if (false) {\n        const porque = 'sem as casas fixadas da '"
+    },
+    {
+      "nome": "k5 a casa de outro daqui tomada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) }) }));",
+      "para": "outro_fixou: fixadaEm(fixasVz, p.para, null) }) }));"
+    },
+    {
+      "nome": "k6 a casa da vizinha tomada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) }) }));",
+      "para": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) }) }));"
+    },
+    {
+      "nome": "k7 a casa dele ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      fixa_x: fx.fixas[chaveSku(p.sku)] ? fx.fixas[chaveSku(p.sku)].codigo : null,",
+      "para": "      fixa_x: null,"
+    },
+    {
+      "nome": "k8 as fixadas tortas viram vazias",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!fx.ok) return { ok: false, erro: 'as casas fixadas daqui não leram ('",
+      "para": "if (false) return { ok: false, erro: 'as casas fixadas daqui não leram ('"
+    },
+    {
+      "nome": "k9 sem quem lançou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "por = (String(quem || '').slice(0, 60) || 'alguém') + ' (🔁 troca)';",
+      "para": "por = 'sistema';"
+    },
+    {
+      "nome": "k10 quem sobe contado como quem desce",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "y_para: pecas(p.para, p.sobe.sku),",
+      "para": "y_para: pecas(p.para, p.sku),"
+    },
+    {
+      "nome": "k11 a proposta sem quem sobe entra",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "p.de && p.para && p.sobe && typeof p.sobe.sku === 'string' && p.sobe.sku) : [];",
+      "para": "p.de && p.para) : [];"
+    },
+    {
+      "nome": "r1 a fila sem as trocas",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "    if (typeof o.trocas === 'function') {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "r2 as trocas que falham caladas",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "avisos.push('as 🔁 trocas de lugar não carregaram: '",
+      "para": "String('as 🔁 trocas de lugar não carregaram: '"
+    },
+    {
+      "nome": "r3 a fonte das trocas não conta",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "        fontes.push('tr');",
+      "para": "        void 0;"
+    },
+    {
+      "nome": "r4 a tarefa na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "' sobe pra ' + x.de; pos = x.de; }",
+      "para": "' sobe pra ' + x.de; pos = x.para; }"
+    },
+    {
+      "nome": "r5 falta subir na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "subir pra ' + x.de; pos = x.para; }",
+      "para": "subir pra ' + x.de; pos = x.de; }"
+    },
+    {
+      "nome": "r6 a pronta vira tarefa",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "          else continue;\n          itens.push({ id: 'sis:tr:'",
+      "para": "          else { detalhe = 'x'; pos = x.de; }\n          itens.push({ id: 'sis:tr:'"
+    },
+    {
+      "nome": "r7 sem a data da lista",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "criada_em: typeof tr.em === 'string' ? tr.em : null,",
+      "para": "criada_em: null,"
+    },
+    {
+      "nome": "r8 a troca amarela",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "tipo: 'troca', prioridade: 'verde',",
+      "para": "tipo: 'troca', prioridade: 'amarela',"
+    },
+    {
+      "nome": "r10 o peso não dito",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "const peso = x.peso_nao_sabido ? 'confira o peso do '",
+      "para": "const peso = false ? 'confira o peso do '"
+    },
+    {
+      "nome": "r11 sem o ganho",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "const ganho = x.ganho_semana > 0 ?",
+      "para": "const ganho = false ?"
+    },
+    {
+      "nome": "r12 falta descer na posição errada",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "descer pra ' + casa; pos = x.de; }",
+      "para": "descer pra ' + casa; pos = x.para; }"
+    },
+    {
+      "nome": "k12 sem ler de novo depois da vizinha (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const l = listaDasTrocas(), e = l.ok ? estadosDasTrocas(l.props, fixasVz, l.feitas) : l;",
+      "para": "    const l = l0, e = l.ok ? Object.assign({}, e0, { trocas: e0.trocas.map((t) => Object.assign({}, t, fixasVz && Object.keys(fixasVz).some((s) => fixasVz[s].codigo === t.para) ? { estado: 'mudou' } : {})) }) : l;"
+    },
+    {
+      "nome": "k13 a área de defeito ignorada (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco || !!foraDaPlanta(c) });",
+      "para": "      lugares.set(c, { itens: r.itens, fora: !b.ok || !b.endereco || !!foraDaPlanta(c) });"
+    },
+    {
+      "nome": "k14 a posição fora da planta ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco || !!foraDaPlanta(c) });",
+      "para": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco });"
+    },
+    {
+      "nome": "k15 a planta ilegível segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (ep) return { ok: false, erro: 'a planta do galpão não leu (",
+      "para": "    if (false) return { ok: false, erro: 'a planta do galpão não leu ("
+    },
+    {
+      "nome": "k16 a origem na área de defeito ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "estado: marcada(p) ? 'feita' : foraDoLugar(p.de) || foraDoLugar(p.para) ? 'mudou'",
+      "para": "estado: marcada(p) ? 'feita' : foraDoLugar(p.para) ? 'mudou'"
+    },
+    {
+      "nome": "k17 a separação não grava a casa (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { await casasDasTrocas(o && o.quem); } catch (e)",
+      "para": "    try { await (async () => [])(); } catch (e)"
+    },
+    {
+      "nome": "k18 a madrugada não grava o que escapou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { cs = await casasDasTrocas('madrugada'); } catch (e)",
+      "para": "    try { cs = { gravadas: [], pendente: null }; } catch (e)"
+    },
+    {
+      "nome": "k19 a madrugada não diz o que gravou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' + casas };",
+      "para": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' };"
+    },
+    {
+      "nome": "k21 a contagem que não lê vira 'mudou' (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!r.ok) return { ok: false, erro: 'a contagem do galpão não leu (' + String(r.erro || '').slice(0, 120) + ')' };",
+      "para": "      if (!r.ok) { lugares.set(c, { itens: [], fora: true }); continue; }"
+    },
+    {
+      "nome": "k22 o cadastro que não lê vira 'mudou'",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!b.ok && !/inválido/.test(b.erro || '')) return { ok: false, erro: 'o cadastro das posições não leu (",
+      "para": "      if (false) return { ok: false, erro: 'o cadastro das posições não leu ("
+    },
+    {
+      "nome": "k23 a marca da troca ignorada (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const marcada = (p) => !!(feitas && feitas[GTROCA.chave(p)]);",
+      "para": "    const marcada = () => false;"
+    },
+    {
+      "nome": "k24 a troca gravada sem a marca",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      marcas[GTROCA.chave(x)] = { em: quando, por, casa: x.para };\n",
+      "para": "\n"
+    },
+    {
+      "nome": "k25 a feita pela casa do admin sem a marca",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    for (const x of semMarca(e, l)) if (!marcas[GTROCA.chave(x)]) marcas[GTROCA.chave(x)] = { em: quando, por: null, casa: x.para };\n",
+      "para": "\n"
+    },
+    {
+      "nome": "k26 a casa que não gravou não segura a lista (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (cs.pendente) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (",
+      "para": "    if (false) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas ("
+    },
+    {
+      "nome": "k27 a vizinha fora não fica pendente",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "        return { gravadas: [], pendente: porque };",
+      "para": "        return { gravadas: [], pendente: null };"
+    },
+    {
+      "nome": "k28 a marca que não gravou não fica pendente",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!m.ok) { console.log('[WMS] 🔁 a marca da troca terminada não gravou: ' + m.erro); falhas.push(m.erro); }",
+      "para": "      if (!m.ok) { console.log('[WMS] 🔁 a marca da troca terminada não gravou: ' + m.erro); }"
+    },
+    {
+      "nome": "k29 sem reconferir depois da conta nova (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { cs2 = await casasDasTrocas('madrugada'); } catch (e) {",
+      "para": "    try { cs2 = { gravadas: [], pendente: null }; } catch (e) {"
+    },
+    {
+      "nome": "k30 a pendência da reconferência ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (cs2.pendente) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (' + String(cs2.pendente)",
+      "para": "    if (false) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (' + String(cs2.pendente)"
+    },
+    {
+      "nome": "k31 as casas da reconferência não contadas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const todas = cs.gravadas.length + cs2.gravadas.length;",
+      "para": "    const todas = cs.gravadas.length;"
+    }
+  ],
+  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura)."
+}
