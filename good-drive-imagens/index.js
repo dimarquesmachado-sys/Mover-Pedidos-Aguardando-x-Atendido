@@ -28,6 +28,7 @@ const auth     = require('./auth');
 const drive    = require('./driveApi');
 const blingProdutos  = require('./blingProdutos');
 const imagensService = require('./imagensService');
+const lotes = require('../lib/drive-imagens-lotes');   /* 18/12 (Codex A338): os laços das rotas, comuns às duas empresas */
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'good-drive-imagens');
 
@@ -183,14 +184,8 @@ function routes(readBody) {
         const body = await readBody(req);
         const skus = body && body.skus;
         if (!Array.isArray(skus) || skus.length === 0) { json(res, 400, { erro: 'Envie array de SKUs' }); return true; }
-        const resultados = {};
-        for (let i = 0; i < skus.length; i += 5) {
-          const lote = skus.slice(i, i + 5);
-          await Promise.all(lote.map(async (sku) => {
-            try { resultados[sku] = await blingProdutos.buscarProdutoPorCodigo(sku); }
-            catch (e) { resultados[sku] = { erro: e.message }; }
-          }));
-        }
+        /* 18/12 (Codex A338): o laço é a peça comum às duas empresas; o Bling é o DESTA */
+        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);
         json(res, 200, { resultados });
         return true;
       }
@@ -200,8 +195,7 @@ function routes(readBody) {
         const body = await readBody(req);
         const items = body && body.items;
         if (!Array.isArray(items) || items.length === 0) { json(res, 400, { erro: 'Envie array items' }); return true; }
-        const resultados = {};
-        for (const item of items) resultados[item.sku || '(sem nome)'] = await imagensService.processarUm(item);
+        const resultados = await lotes.porItem(items, (item) => imagensService.processarUm(item), { chave: (item) => item.sku || '(sem nome)' });
         console.log(`[good-drive-imagens PROCESSAR] ${quem}: ${items.length} item(s)`);
         json(res, 200, { resultados });
         return true;
@@ -212,8 +206,7 @@ function routes(readBody) {
         const body = await readBody(req);
         const items = body && body.items;
         if (!Array.isArray(items) || items.length === 0) { json(res, 400, { erro: 'Envie array items' }); return true; }
-        const resultados = {};
-        for (const it of items) resultados[it.sku] = await imagensService.enviarUm(it);
+        const resultados = await lotes.porItem(items, (it) => imagensService.enviarUm(it));
         console.log(`[good-drive-imagens ENVIAR] ${quem}: ${items.length} item(s)`);
         json(res, 200, { resultados });
         return true;
@@ -224,11 +217,7 @@ function routes(readBody) {
         const body = await readBody(req);
         const items = body && body.items;
         if (!Array.isArray(items) || items.length === 0) { json(res, 400, { erro: 'Envie array items' }); return true; }
-        const resultados = {};
-        for (const item of items) {
-          try { resultados[item.sku] = await imagensService.processarEEnviarUm(item); }
-          catch (e) { resultados[item.sku] = { erro: e.message }; }
-        }
+        const resultados = await lotes.porItem(items, (item) => imagensService.processarEEnviarUm(item), { segurarErro: true });
         console.log(`[good-drive-imagens DIRETO] ${quem}: ${items.length} item(s)`);
         json(res, 200, { resultados });
         return true;
