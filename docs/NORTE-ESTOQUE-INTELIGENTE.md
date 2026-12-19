@@ -113,7 +113,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
-| 8b3 | Troca de lugar (o que sobe, o que desce) | 🔄 ✅ (8b3a) a conta · ⬜ (8b3b) a rota e a lista de sábado de madrugada · ⬜ (8b3c) a tarefa e a casa gravada na troca |
+| 8b3 | Troca de lugar (o que sobe, o que desce) | 🔄 ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ⬜ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ⬜ |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
@@ -710,6 +710,15 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   muda a casa pra onde o produto não está — o D18 segura isso até o 📋 Inventário terminado; até lá, nenhuma. **Por empresa:** os dois
   produtos da troca são da mesma empresa (o C da outra empresa numa posição boa fica pra depois: a troca entre as duas precisa das
   listas e do bipe das duas) e o limite de 10 vale pra cada uma.
+- **Feito (8b3b, 19/12) — a lista da semana** (`rotas-galpao-local › trocasAgora / trocasDaNoite`, `GET /localizacao-trocas`). A
+  madrugada de cada empresa ganhou a etapa "as 🔁 trocas de lugar da semana", logo depois do giro (a classe nova): só no **sábado** (D8,
+  o horário de São Paulo) ela calcula a conta e guarda a lista (`galpao-trocas.json`, na pasta da empresa); nos outros dias a lista da
+  semana fica. A conta lê o galpão das duas (a mesma leitura do 🧩 juntar — agora uma peça só, `galpaoDasDuas`), o giro da empresa com
+  todas as classes (quem sobe é o C), os pesos (o da caixa com código: a mais pesada) e as listas abertas. O que não lê (a outra
+  empresa; as casas de qualquer uma das duas — o giro ou as fixadas: sem elas a troca tomaria a casa de alguém; as medidas; as listas;
+  o arquivo) não grava nada — fica a lista da semana passada, e a etapa diz o erro. O GET devolve a lista
+  guardada (qualquer sessão), com o nome de cada produto; nunca calculada: vazia, sem data; o arquivo torto: erro, nunca "nenhuma
+  troca" calado. Ainda não aparece pro estoquista: a tarefa vem no 8b3c.
 
 ### 8b4 — Contagem cíclica
 

@@ -1,0 +1,189 @@
+{
+  "origem": "19/12/2026 — passo 8b3b do norte do estoque: 🔁 a lista das trocas da semana (a rota, a madrugada do sábado, o WMS da empresa pela madrugada)",
+  "testes": [
+    "scripts/teste-galpao-trocas-rota.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "t1 a rota sem as trocas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (rota === '/localizacao-trocas') {",
+      "para": "    if (rota === '/localizacao-trocas-x') {"
+    },
+    {
+      "nome": "t2 as trocas aceitam POST",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (method !== 'GET') { json(res, 405, { ok: false, erro: 'só GET' }); return true; }\n      const l = GTROCA.ler(",
+      "para": "      const l = GTROCA.ler("
+    },
+    {
+      "nome": "t3 a lista torta vira vazia",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!l.ok) { json(res, 500, { ok: false, erro: l.erro }); return true; }\n      json(res, 200, l.lista",
+      "para": "      if (!l.ok) { json(res, 200, { ok: true, em: null, propostas: [], resumo: null }); return true; }\n      json(res, 200, l.lista"
+    },
+    {
+      "nome": "t4 a nunca calculada sem o em",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": ": { ok: true, em: null, propostas: [], resumo: null });",
+      "para": ": { ok: true, propostas: [] });"
+    },
+    {
+      "nome": "t5 calcula todo dia",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!GTROCA.ehSabado(t)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "t6 a conta que falha grava",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (r.st !== 200 || !r.corpo || r.corpo.ok !== true) return { ok: false, erro: String((r.corpo && r.corpo.erro) || 'a conta não respondeu') };",
+      "para": "if (!r.corpo) return { ok: false, erro: 'a conta não respondeu' };"
+    },
+    {
+      "nome": "t7 o que não gravou calado",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!gv.ok) return { ok: false, erro: gv.erro };\n",
+      "para": "\n"
+    },
+    {
+      "nome": "t8 sem o nome",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "Object.assign({}, p, { nome: nomes[p.sku] || null,",
+      "para": "Object.assign({}, p, { nome: null,"
+    },
+    {
+      "nome": "t9 sem o nome de quem sobe",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "sobe: Object.assign({}, p.sobe, { nome: nomes[p.sobe.sku] || null }) }));",
+      "para": "sobe: Object.assign({}, p.sobe) }));"
+    },
+    {
+      "nome": "t10 o giro que nunca rodou segue vazio",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (!lg.ok || !lg.dados) {   /* (o que lê vem com os produtos",
+      "para": "if (!lg.ok) {   /* (o que lê vem com os produtos"
+    },
+    {
+      "nome": "t11 sem os pesos",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "const kgPeca = (s) => (pz.ok ? GPESOS.kgDaPeca(pz.skus[s], ids[s]) : null);",
+      "para": "const kgPeca = () => null;"
+    },
+    {
+      "nome": "t12 os pesos que não leem calados",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!pz.ok) avisos.push('os pesos dos produtos não leram (",
+      "para": "    if (false) avisos.push('os pesos dos produtos não leram ("
+    },
+    {
+      "nome": "t13 sem as peças de cada caixa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "return b && Array.isArray(b.caixas) ? Object.assign({}, x, { pecas_caixas:",
+      "para": "return false ? Object.assign({}, x, { pecas_caixas:"
+    },
+    {
+      "nome": "t14 o livre que não lê segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "sem saber o que as listas reservaram, nenhuma troca' } };",
+      "para": "sem saber o que as listas reservaram, nenhuma troca' } } && null;"
+    },
+    {
+      "nome": "t15 sem o livre das listas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "sem_casa: j.sem_casa, produtos, livres: lv.livres, capacidade,",
+      "para": "sem_casa: j.sem_casa, produtos, livres: {}, capacidade,"
+    },
+    {
+      "nome": "t16 a conta da troca sem a peça contada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!med || !b) return null;\n      return GPAL.capacidadeDoItem(med, codigo, b,",
+      "para": "      if (!med || !b) return null;\n      return GPAL.capacidadeDoItem(med, codigo, {},"
+    },
+    {
+      "nome": "t17 o inventário não conta",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "livres: lv.livres, capacidade, kgPeca, inventario_terminado: j.inventario_terminado });",
+      "para": "livres: lv.livres, capacidade, kgPeca, inventario_terminado: true });"
+    },
+    {
+      "nome": "t18 o espera do inventário não vai",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      r.espera_inventario ? { espera_inventario: true } : {}) };",
+      "para": "      {}) };"
+    },
+    {
+      "nome": "t19 a vizinha fora com a frase do juntar",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "await galpaoDasDuas(quem, 'nenhuma troca');",
+      "para": "await galpaoDasDuas(quem, 'nada é juntado');"
+    },
+    {
+      "nome": "n1 a madrugada roda no WMS desligado",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        if (ctx.galpao === false) return 'o WMS está desligado pra esta empresa (a ficha) — sem troca';\n",
+      "para": ""
+    },
+    {
+      "nome": "n2 o WMS não montado vira erro",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (typeof f !== 'function') return { ok: true, texto: 'o WMS desta empresa não está montado neste processo — sem troca' };",
+      "para": "if (typeof f !== 'function') return null;"
+    },
+    {
+      "nome": "n3 o erro da conta calado",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        if (!r || r.ok !== true) throw new Error((r && r.erro) || 'sem resposta');\n        return String(r.texto || '');",
+      "para": "        if (!r) throw new Error('sem resposta');\n        return String(r.texto || '');"
+    },
+    {
+      "nome": "n4 a madrugada sem a etapa",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "    if (ctx && ctx.trocasGalpao) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "v1 a empresa sem as peças dela",
+      "arquivo": "lib/checkout/galpao-vizinha.js",
+      "de": "function propria(id) { return pecas.get(String(id || '')) || null; }",
+      "para": "function propria(id) { return null; }"
+    },
+    {
+      "nome": "v2 a peça da vizinha no lugar",
+      "arquivo": "lib/checkout/galpao-vizinha.js",
+      "de": "function propria(id) { return pecas.get(String(id || '')) || null; }",
+      "para": "function propria(id) { return pecas.get('good') || null; }"
+    },
+    {
+      "nome": "t20 as fixadas que não leram seguem (o Codex, #1415)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (e.fixas_erro) semCasas.push(",
+      "para": "      if (false) semCasas.push("
+    },
+    {
+      "nome": "t21 o giro da vizinha que não leu segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (e.giro_erro) semCasas.push('o giro da ' + e.nome + ' não leu: '",
+      "para": "      if (false) semCasas.push('o giro da ' + e.nome + ' não leu: '"
+    },
+    {
+      "nome": "t22 o giro que nunca rodou segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      else if (!e.giro) semCasas.push(",
+      "para": "      else if (false) semCasas.push("
+    },
+    {
+      "nome": "t23 as casas que faltam caladas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (semCasas.length) return { st: 500,",
+      "para": "    if (false) return { st: 500,"
+    },
+    {
+      "nome": "t24 as medidas que não leram gravam vazia",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (me) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram (",
+      "para": "    if (false) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram ("
+    }
+  ],
+  "_nota": "a leitura do galpão das duas (galpaoDasDuas: as casas e o espaço da vizinha, um de cada vez) é a mesma do 🧩 juntar — as mutações dela estão em galpao-juntar-rota (j3, j4, j5, j13)."
+}

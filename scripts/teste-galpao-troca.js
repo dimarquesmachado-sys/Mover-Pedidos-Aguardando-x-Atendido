@@ -279,4 +279,39 @@ assert.deepStrictEqual([T.caixasDe(master('F', 3, 10)), T.caixasDe(master('F', 3
 assert.deepStrictEqual([T.kgDaUnidade(solta('F', 3), () => 2), T.kgDaUnidade(master('F', 3, 10), () => 2), T.kgDaUnidade(lpn('F', [3, 7]), () => 2), T.kgDaUnidade(lpn('F', [3, 0]), () => 2),
   T.kgDaUnidade(master('F', 3, 10), () => null)], [2, 20, 14, null, null]);
 
+/* ═══ 10. a lista da semana (8b3b): guardar, ler, o sábado de São Paulo, a linha da madrugada ═══ */
+{ const fs = require('fs'), os = require('os'), path = require('path');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-troca-')), arq = T.arquivo(d);
+  try {
+    assert.strictEqual(path.basename(arq), 'galpao-trocas.json');
+    assert.deepStrictEqual(T.ler(arq), { ok: true, lista: null }, 'nunca calculada');
+    const lista = { em: '2026-12-19T06:40:00.000Z', propostas: [{ sku: 'LUM' }], resumo: { trocas: 1 }, avisos: [] };
+    assert.deepStrictEqual(T.gravar(arq, lista), { ok: true });
+    assert.deepStrictEqual(T.ler(arq), { ok: true, lista: Object.assign({ versao: 1 }, lista) });
+    assert.ok(!fs.readdirSync(d).some((f) => /\.tmp-/.test(f)), 'sem o arquivo do meio');
+    for (const torto of ['{ x', 'null', '[]', '{}', JSON.stringify({ em: 5, propostas: [], resumo: {} }), JSON.stringify({ em: 'ontem', propostas: [], resumo: {} }),
+      JSON.stringify({ em: '2026-12-19T06:40:00.000Z', propostas: {}, resumo: {} }), JSON.stringify({ em: '2026-12-19T06:40:00.000Z', propostas: [], resumo: null }), JSON.stringify({ em: '2026-12-19T06:40:00.000Z', propostas: [], resumo: 1 })]) {
+      fs.writeFileSync(arq, torto);
+      const r = T.ler(arq);
+      assert.deepStrictEqual([r.ok, /^o arquivo das 🔁 trocas está estragado/.test(r.erro), 'lista' in r], [false, true, false], torto);
+    }
+    fs.unlinkSync(arq); fs.mkdirSync(arq);
+    const r = T.ler(arq);
+    assert.deepStrictEqual([r.ok, /^não consegui ler a lista das 🔁 trocas/.test(r.erro)], [false, true], 'a pasta no lugar do arquivo');
+    const g = T.gravar(arq, lista);
+    assert.deepStrictEqual([g.ok, /^não gravou a lista das 🔁 trocas \(.+\) — fica a da semana passada$/.test(g.erro)], [false, true]);
+    assert.ok(!fs.readdirSync(d).some((f) => /\.tmp-/.test(f)), 'o do meio apagado');
+    fs.rmdirSync(arq);
+    assert.deepStrictEqual(T.gravar(path.join(d, 'nova', 'pasta', 'galpao-trocas.json'), lista), { ok: true }, 'a pasta que não existe nasce');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  /* o sábado de São Paulo (de madrugada é sábado; sexta 23h lá, não) */
+  assert.deepStrictEqual([Date.UTC(2026, 11, 19, 3, 0), Date.UTC(2026, 11, 19, 2, 59), Date.UTC(2026, 11, 20, 2, 59), Date.UTC(2026, 11, 20, 3, 0)].map(T.ehSabado), [true, false, true, false]);
+  /* a linha da madrugada */
+  assert.deepStrictEqual([T.texto(null), T.texto(5), T.texto({ espera_inventario: true, propostas: [], resumo: {} })], ['sem a lista', 'sem a lista', 'nenhuma troca: espera o 📋 inventário terminado (D18)']);
+  assert.strictEqual(T.texto({ propostas: [{}, {}], resumo: { ganho_semana: 102.9, sem_casa_no_alto: 3, sem_par: 1 }, avisos: ['a', 'b'] }),
+    '2 trocas pra esta semana — 102,9 idas ao alto a menos por semana (3 A/B sem casa no alto; 1 sem posição boa onde caiba; ⚠️ a · b)');
+  assert.strictEqual(T.texto({ propostas: [{}], resumo: { ganho_semana: 42, sem_casa_no_alto: 1, sem_par: 0 }, avisos: [] }), '1 troca pra esta semana — 42 idas ao alto a menos por semana (1 A/B sem casa no alto)');
+  assert.strictEqual(T.texto({ propostas: [], resumo: { ganho_semana: 0, sem_casa_no_alto: 0, sem_par: 0 } }), 'nenhuma troca esta semana');
+  assert.strictEqual(T.texto({ propostas: 'x', resumo: null }), 'nenhuma troca esta semana'); }
+
 console.log('ok — 🔁 troca de lugar, a conta: desce o A/B sem casa pego no alto (a solta primeiro), sobe o C ou o sem visita de uma 🟢/🟡 que não é casa de ninguém; as duas só com ele e todo livre; cabe dos dois lados pela conta; o peso que não sobe (D3), o que não se sabe dito; o ganho em visitas por semana, o mais visitado escolhe primeiro, até o limite (D8); nada sem o inventário terminado (D18)');
