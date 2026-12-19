@@ -419,6 +419,33 @@
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
    ]
+  },
+  {
+   "nome": "m1 o que veio do disco vale como conferido depois do reinício (Codex #1412)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "situacao: m.restaurada ? 'sem_tentativa' : (m.ultima || 'sem_tentativa')",
+   "para": "situacao: (m.ultima || 'sem_tentativa')",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "m2 a chegada nova não tira a marca de restaurada",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  m.restaurada = false;   /* chegada nova",
+   "para": "  /* chegada nova",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "m3 o SKIP_EMPRESAS não tira o checkout da lista (Codex #1412)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "if (skip.has(String(e.id).toLowerCase()) || skip.has(String(modulo).toLowerCase())) continue;",
+   "para": "",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
   }
  ]
 }
