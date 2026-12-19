@@ -14,6 +14,10 @@
   confere contra a conta de agora e abre (POST /localizacao-repor). O `envio` é o mesmo enquanto se tenta a mesma caixa (a resposta
   que se perdeu: o ↻ Enviar de novo não abre duas vezes). O detalhe abre ao lado no notebook e embaixo do produto no celular (o padrão
   do dono, 02/12). `?sku=` abre direto o produto (o link da 📋 tarefa).
+  🧩 EM LOTE (18/12, passo 8b2c — o norte: "Se a empilhadeira já vai à rua por uma reposição, as juntadas da rua vão juntas"): embaixo
+  das reposições de cada rua, as juntadas que precisam da empilhadeira e passam por ela (a origem ou o destino na rua — GET
+  /localizacao-juntar, `empilhadeira`), cada uma abrindo a posição de origem no 📍 Mapeamento (o ➡️ Mover leva). A que passa por duas
+  ruas aparece na primeira. As juntadas que não leem: dito, a reposição segue.
 -->
 <style>
   :root{
@@ -79,6 +83,11 @@
   .faz .passo-ok{font-size:14px;color:var(--confere);margin-top:6px}
   .faz .rodape{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
   .vazio{color:var(--calmo);padding:6px 0}
+  /* (8b2c) as juntadas da mesma rua, embaixo das reposições dela */
+  .juntas{margin:2px 0 8px 6px;padding:4px 8px;border-left:2px solid var(--linha);font-size:13.5px}
+  .juntas .tit{font-size:12.5px;color:var(--calmo)}
+  .junta{display:block;color:var(--texto);text-decoration:none;padding:3px 0;overflow-wrap:anywhere}
+  .junta:hover{color:var(--girassol)}
   .pend{font-size:14px;color:var(--pedido);display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--linha);margin-bottom:6px} .pend .txt{flex:1 1 auto;min-width:0} .pend button{white-space:nowrap;flex:none}
   @media (max-width:899px){
     .duas{grid-template-columns:minmax(0,1fr)}
@@ -167,6 +176,7 @@ function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.
    o MESMO corpo (o mesmo envio — o servidor responde o que fez, não abre outra caixa); outra caixa ou outra casa, não. Fica guardado no
    aparelho (a tela recarregada não esquece) até a resposta — ou um dia (o servidor lembra o envio por dois) */
 let reps = [], aberta = null, caixa = null, ocupado = false, vez = 0, carregou = false;
+let juntas = [];   /* (8b2c) as juntadas que precisam da empilhadeira (a mesma volta da reposição da rua) */
 const daSku = (sku) => reps.find((x) => x.sku === sku) || null;
 const PEND_CHAVE = 'repor-pendentes:' + MOD, PEND_MS = 86400000;
 const pendentes = (() => { try { const o = JSON.parse(localStorage.getItem(PEND_CHAVE) || '{}') || {}, t = Date.now(), r = {};
@@ -177,12 +187,18 @@ const SEM_RESPOSTA = 'a caixa de antes ficou sem resposta do servidor — bipe a
 
 async function carregar(){
   const minha = ++vez;
+  /* (8b2c) as juntadas, pedidas ao mesmo tempo (a conta é do próprio servidor, sem o Bling); a que falha não derruba a reposição — dita
+     nos avisos. Uma tela só desenhada quando as duas chegam: desenhar de novo apagaria o que a pessoa está bipando */
+  const pj = api('/localizacao-juntar').then((x) => ({ ok: true, x }), (e) => ({ ok: false, e }));
   try {
     const j = await api('/localizacao-reposicao');
+    const jj = await pj;
     if (minha !== vez) return;
     reps = Array.isArray(j.reposicoes) ? j.reposicoes : [];
+    juntas = jj.ok && Array.isArray(jj.x.propostas) ? jj.x.propostas.filter((p) => p && p.empilhadeira === true && p.de && p.para && p.sku) : [];
     carregou = true;
-    const av = (j.avisos || []).concat(j.medidas_erro ? ['as medidas das posições não leram: ' + j.medidas_erro] : []);
+    const av = (j.avisos || []).concat(j.medidas_erro ? ['as medidas das posições não leram: ' + j.medidas_erro] : [])
+      .concat(jj.ok ? [] : ['as 🧩 juntadas da mesma rua não leram: ' + ((jj.e && jj.e.message) || 'sem resposta')]);
     $('avisos').textContent = av.length ? '⚠️ ' + av.join(' · ') : '';
     /* a aberta que sumiu (feita, ou não precisa mais): fecha */
     if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null; caixa = null; }
@@ -232,6 +248,12 @@ function fazHtml(x, lado){
     (caixa && !pend ? '<button type="button" class="peq" data-acao="outra">Outra caixa</button>' : '') + '</div></div>';
   return h;
 }
+/* (8b2c) a juntada da mesma volta: o que leva, de onde pra onde, o ganho; abre a origem no 📍 Mapeamento */
+function juntaHtml(p){
+  const oque = p.tipo === 'reserva' ? caixasTxt(p.caixas) : (p.qtd === 1 ? '1 peça solta' : p.qtd + ' peças soltas');
+  return '<a class="junta" href="' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(p.de)) + '" target="_blank" rel="noopener">Juntar <b>' + esc(p.sku) + '</b>: ' + esc(oque) +
+    ' da <span class="nw">' + esc(p.de) + '</span> pra ' + (p.tipo === 'pra_casa' ? 'a casa ' : '') + '<span class="nw">' + esc(p.para) + '</span>' + (p.libera ? ' · fica livre' : '') + ' ↗</a>';
+}
 function desenhar(){
   const comCor = reps.filter((x) => x.prioridade), semCor = reps.filter((x) => !x.prioridade);
   const ab = aberta ? daSku(aberta) : null, lado = largo();
@@ -254,9 +276,14 @@ function desenhar(){
       '</span> ficou sem resposta</span><button type="button" class="peq principal" data-acao="reenviar" data-sku="' + esc(k) + '">↻ Enviar de novo</button></div>';
   }
   if (carregou && !comCor.length) h += '<div class="vazio">✓ Nenhuma casa precisa de caixa agora.</div>';
+  const mostradas = new Set();
   for (const g of ruas) {
     h += '<div class="rua">Rua ' + esc(g.rua) + ' · ' + g.itens.length + (g.itens.length === 1 ? ' reposição' : ' reposições') + '</div>';
     for (const x of g.itens) h += linhaHtml(x, true) + (!lado && ab && ab.sku === x.sku ? fazHtml(ab, false) : '');
+    /* (8b2c) as juntadas que passam por esta rua com a empilhadeira: a mesma volta (a que passa por duas ruas, na primeira) */
+    const jr = juntas.filter((p) => !mostradas.has(p.de + '|' + p.sku) && (ruaDe(p.de) === g.rua || ruaDe(p.para) === g.rua));
+    for (const p of jr) mostradas.add(p.de + '|' + p.sku);
+    if (jr.length) h += '<div class="juntas"><div class="tit">🧩 Na mesma volta, junte também:</div>' + jr.map(juntaHtml).join('') + '</div>';
   }
   if (semCor.length) h += '<details class="semcor"><summary>' + semCor.length + (semCor.length === 1 ? ' casa precisa, mas não tem caixa pra descer' : ' casas precisam, mas não têm caixa pra descer') + '</summary>' +
     semCor.map((x) => linhaHtml(x, false)).join('') + '</details>';

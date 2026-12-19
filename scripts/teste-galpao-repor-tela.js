@@ -45,7 +45,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const fetch = async (u, o) => {
       const caminho = String(u).slice(marca.PREFIXO.length), p = { caminho, rota: caminho.replace(/\?.*/, ''), corpo: o && o.body ? JSON.parse(o.body) : null };
       pedidos.push(p);
-      const f = rotas[p.rota];
+      const f = rotas[p.rota] || (p.rota === '/localizacao-juntar' ? () => ({ ok: true, propostas: [] }) : null);   /* (8b2c: sem juntada, por padrão) */
       const resp = f ? await f(p) : { _st: 404, ok: false, erro: 'sem rota ' + p.rota };
       if (resp === 'sem-rede') throw new Error('Failed to fetch');
       if (resp === 'sem-json') return { ok: false, status: 502, json: async () => { throw new Error('não é JSON'); } };   /* (o 502 do Render, sem o corpo do servidor) */
@@ -93,6 +93,40 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(L.includes('1 casa precisa, mas não tem caixa pra descer') && L.includes('<div class="motivo">nenhuma caixa do produto na reserva</div>') && !L.includes('data-sku="FITA"'), 'as sem cor, dobradas e sem o toque');
     assert.strictEqual(t.el('avisos').textContent, '⚠️ o giro da GOOD Import não leu (x): as casas dela ficam de fora');
     assert.ok(!L.includes('id="faz"') && t.lado().hidden, 'nada aberto'); }
+  /* ═══ (18/12, 8b2c) 🧩 EM LOTE: embaixo das reposições da rua, as juntadas da empilhadeira que passam por ela ═══ */
+  { const JT = (extra) => Object.assign({ empresa: 'girassol', tipo: 'reserva', qtd: 10, caixas: 1, libera: true, do_alto: false, para_tem: 3, para_cabem: 20, empilhadeira: true }, extra);
+    const t = montar({ '/localizacao-reposicao': REPS, '/localizacao-juntar': () => ({ ok: true, avisos: ['x'], propostas: [
+      JT({ sku: 'DISCO', de: 'B-05-02-01', para: 'B-05-02-02' }),
+      JT({ sku: 'PRATO<b>', de: 'B-06-03-01', para: 'C-01-03-01', caixas: 2 }),                                   /* (passa pelas duas ruas: na primeira) */
+      JT({ sku: 'LUM', tipo: 'pra_casa', de: 'C-01-04-01', para: 'A-02-01-02', qtd: 3, caixas: undefined, do_alto: true }),
+      JT({ sku: 'UMA', tipo: 'pra_casa', de: 'C-01-04-02', para: 'A-02-01-02', qtd: 1, caixas: undefined, libera: false }),
+      JT({ sku: 'CHAO', de: 'B-01-01-01', para: 'B-01-01-02', empilhadeira: false }),                               /* (sem a empilhadeira: fica na 📋 fila) */
+      JT({ sku: 'LONGE', de: 'F-01-02-01', para: 'F-01-02-02' }),                                                    /* (rua sem reposição) */
+      JT({ sku: 'VEM', de: 'F-02-01-01', para: 'C-01-05-01', libera: false }),                                       /* (vem de rua sem reposição pra a C) */
+      null, JT({ sku: 'SEMDE', de: '', para: 'B-05-02-02' })] }) });
+    await folga();
+    const L = t.lista(), iB = L.indexOf('Rua B'), iC = L.indexOf('Rua C');
+    const jB = L.slice(iB, iC), jC = L.slice(iC);
+    assert.ok(jB.includes('<div class="juntas"><div class="tit">🧩 Na mesma volta, junte também:</div>' +
+      '<a class="junta" href="' + marca.PREFIXO + '/localizacao?pos=B-05-02-01" target="_blank" rel="noopener">Juntar <b>DISCO</b>: 1 caixa da <span class="nw">B-05-02-01</span> pra <span class="nw">B-05-02-02</span> · fica livre ↗</a>' +
+      '<a class="junta" href="' + marca.PREFIXO + '/localizacao?pos=B-06-03-01" target="_blank" rel="noopener">Juntar <b>PRATO&lt;b&gt;</b>: 2 caixas da <span class="nw">B-06-03-01</span> pra <span class="nw">C-01-03-01</span> · fica livre ↗</a></div>'), jB);
+    assert.ok(jC.includes('Juntar <b>LUM</b>: 3 peças soltas da <span class="nw">C-01-04-01</span> pra a casa <span class="nw">A-02-01-02</span> · fica livre ↗') &&
+      jC.includes('Juntar <b>UMA</b>: 1 peça solta da <span class="nw">C-01-04-02</span> pra a casa <span class="nw">A-02-01-02</span> ↗') && !jC.includes('PRATO') &&
+      jC.includes('Juntar <b>VEM</b>: 1 caixa da <span class="nw">F-02-01-01</span> pra <span class="nw">C-01-05-01</span> ↗'), jC);
+    assert.ok(!L.includes('CHAO') && !L.includes('LONGE') && !L.includes('SEMDE'), 'sem a empilhadeira, a rua sem reposição e a torta: fora');
+    assert.ok(jB.indexOf('data-sku="TAMPA"') < jB.indexOf('class="juntas"'), 'depois das reposições da rua');
+    assert.strictEqual(t.el('avisos').textContent, '⚠️ o giro da GOOD Import não leu (x): as casas dela ficam de fora', 'os avisos da conta do juntar não se repetem');
+    /* as juntadas que não leem: dito; a reposição segue */
+    const t2 = montar({ '/localizacao-reposicao': REPS, '/localizacao-juntar': () => ({ _st: 502, ok: false, erro: 'sem a resposta da GOOD Import (y)' }) });
+    await folga();
+    assert.deepStrictEqual([t2.el('avisos').textContent, t2.el('conta').textContent, t2.lista().includes('class="juntas"')],
+      ['⚠️ o giro da GOOD Import não leu (x): as casas dela ficam de fora · as 🧩 juntadas da mesma rua não leram: sem a resposta da GOOD Import (y)', '3 pra fazer', false]);
+    const t3 = montar({ '/localizacao-reposicao': REPS, '/localizacao-juntar': () => 'sem-rede' });
+    await folga();
+    assert.ok(/as 🧩 juntadas da mesma rua não leram: sem resposta do servidor/.test(t3.el('avisos').textContent));
+    const t4 = montar({ '/localizacao-reposicao': REPS, '/localizacao-juntar': () => ({ ok: true }) });
+    await folga();
+    assert.ok(!t4.lista().includes('class="juntas"') && !/juntadas/.test(t4.el('avisos').textContent), 'a resposta sem a lista: nada'); }
   { const t = montar({ '/localizacao-reposicao': () => ({ ok: true, reposicoes: [], cobertas: 4, avisos: [] }) });
     await folga();
     assert.ok(t.lista().includes('✓ Nenhuma casa precisa de caixa agora.') && t.el('conta').textContent === 'nada pra repor agora');
@@ -252,5 +286,5 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.ok(t3.lado().hidden && !t3.lado().innerHTML, 'nem ao lado'); }
 
   _fim = true;
-  console.log('ok — ⬇️ a tela da reposição: a montagem (a marca, os atalhos, a sessão, o desligado, a versão), a lista pela rua da reserva (🔴/🟡; as sem cor dobradas), o fazer (embaixo no celular, ao lado no notebook; a caixa CXM da conta ou a posição da sem etiqueta; a casa; deu certo, mudou, casa errada, sem rede com o mesmo envio; ?sku=)');
+  console.log('ok — ⬇️ a tela da reposição: a montagem (a marca, os atalhos, a sessão, o desligado, a versão), a lista pela rua da reserva (🔴/🟡; as sem cor dobradas; as 🧩 juntadas da rua na mesma volta — a que não lê, dita), o fazer (embaixo no celular, ao lado no notebook; a caixa CXM da conta ou a posição da sem etiqueta; a casa; deu certo, mudou, casa errada, sem rede com o mesmo envio; ?sku=)');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
