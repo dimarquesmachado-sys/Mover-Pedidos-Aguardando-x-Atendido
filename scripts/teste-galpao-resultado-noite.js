@@ -56,6 +56,10 @@ const M = { l: 40, a: 30, p: 20 };
   assert.ok(ab.lancamento, 'a linha da caixa aberta');
   { const l = ok(eg.lancamentosDesde({ tipos: ['mover'], desde: '' })).linhas.find((x) => /reposição/.test(x.motivo || ''));
     assert.strictEqual(l && l.prioridade, 'vermelha', 'a cor da reposição vai pro histórico: ' + JSON.stringify(l)); }
+  /* (o Codex, #1424) a 📦 caixa com código ABERTA na separação, no aéreo: a separação e a sobra (o 'mover' "sobra da …") — UMA descida */
+  ok(eg.guardarCaixa({ caixa: 'CXM-000002', endereco: 'A-02-02-02', de: '', conteudo: { sku: 'R', pecas: 12, medida: M }, quem: 'ana', agora: sp('2026-12-10', '11:00') }));
+  const sc = ok(eg.separar({ endereco: 'A-02-02-02', sku: 'R', qtd: 2, caixa: 'CXM-000002', para: 'A-02-01-02', quem: 'lucas', agora: sp(ONTEM, '12:00'), envio: 'sep-cx-0001' }));
+  assert.ok(ok(eg.lancamentosDesde({ tipos: ['mover'], desde: '' })).linhas.some((l) => /^sobra da 📦 caixa CXM-000002/.test(l.motivo || '')), 'a sobra gravada: ' + JSON.stringify(sc).slice(0, 200));
   conferidos({ a: { conferido_em: new Date(sp(ONTEM, '10:00')).toISOString() }, b: { conferido_em: new Date(sp(ONTEM, '20:00')).toISOString() },
     c: { conferido_em: new Date(sp(ONTEM, '12:00')).toISOString(), full_ml: true }, d: { conferido_em: new Date(sp(ANTEONTEM, '12:00')).toISOString() } });
 
@@ -68,8 +72,8 @@ const M = { l: 40, a: 30, p: 20 };
   assert.deepStrictEqual([Object.keys(r.gravados).sort(), r.faltou], [[ANTEONTEM, ONTEM], []]);
   const o = r.gravados[ONTEM];
   assert.deepStrictEqual(o, { dia: ONTEM,
-    visitas: { total: 2, ouro: 1, mao: 0, escada: 0, empilhadeira: 1, fora: 0, sem_zona: 0 },
-    descidas: 2,   /* (a separação no aéreo e a caixa que desceu do aéreo pra casa) */
+    visitas: { total: 3, ouro: 1, mao: 0, escada: 0, empilhadeira: 2, fora: 0, sem_zona: 0 },
+    descidas: 3,   /* (as duas separações no aéreo — a da caixa aberta é UMA, sem a sobra — e a caixa que desceu do aéreo pra casa) */
     pedidos: 2,    /* (o Full fora) */
     reposicoes: { total: 1, vermelha: 1, amarela: 0, sem_cor: 0 },
     guardadas: { total: 0, fora_da_sugestao: 0, motivos: {} },
@@ -78,7 +82,7 @@ const M = { l: 40, a: 30, p: 20 };
   const g = GR.ler(arq);
   assert.deepStrictEqual([g.ok, Object.keys(g.dados.dias).sort(), g.dados.dias['2026-12-01'], g.dados.dias[ONTEM].velho, g.dados.em],
     [true, ['2026-12-01', ANTEONTEM, ONTEM], { dia: '2026-12-01', guardado: true }, undefined, new Date(relogio).toISOString()], 'o de antes fica; ontem refeito por cima');
-  assert.strictEqual(GR.texto(r), 'gravado: 2026-12-17 (1 visita, 0 descidas, 0 reposições) · 2026-12-18 (2 visitas, 2 descidas, 1 reposição)');
+  assert.strictEqual(GR.texto(r), 'gravado: 2026-12-17 (1 visita, 0 descidas, 0 reposições) · 2026-12-18 (3 visitas, 3 descidas, 1 reposição)');
 
   /* ═══ 2. sem os conferidos: pedidos null (sem dado, nunca zero) ═══ */
   fs.unlinkSync(ctx.CONFERIDOS_FILE);
@@ -95,6 +99,11 @@ const M = { l: 40, a: 30, p: 20 };
   r = await h.resultadoDaNoite();
   assert.deepStrictEqual([r.ok, /a planta do galpão não pôde ser lida \(ilegível\)/.test(r.erro)], [false, true], JSON.stringify(r));
   plantaErro = null;
+  /* (o Codex, #1424) as medidas que não leem (o ponto de partida com aviso): a zona não se sabe — erro, nada gravado */
+  fs.writeFileSync(process.env.GALPAO_MEDIDAS_FILE, '{estragado');
+  r = await h.resultadoDaNoite();
+  assert.deepStrictEqual([r.ok, /^as medidas do galpão não leram \(.+\) — sem a zona de verdade, nada gravado$/.test(r.erro), fs.readFileSync(arq, 'utf8')], [false, true, guardado], JSON.stringify(r));
+  fs.unlinkSync(process.env.GALPAO_MEDIDAS_FILE);
   fs.writeFileSync(arq, '{estragado');
   r = await h.resultadoDaNoite();
   assert.deepStrictEqual([r.ok, r.erro, fs.readFileSync(arq, 'utf8')], [false, 'o arquivo do resultado está estragado', '{estragado'], 'o guardado estragado não é apagado');
@@ -138,7 +147,7 @@ const M = { l: 40, a: 30, p: 20 };
       nGood = await NE.criar({ empresa: 'good', pecas: pecasFalsas() }).rotinaNoturna('teste');
       nAmb = await NE.criar({ empresa: 'amb', pecas: pecasFalsas() }).rotinaNoturna('teste');
     } finally { solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; GV._limpar(); }
-    assert.deepStrictEqual([etapa(n1).estado, /^gravado: 2026-12-17 .* · 2026-12-18 \(2 visitas, 2 descidas, 1 reposição\)$/.test(etapa(n1).detalhe)], ['ok', true], etapa(n1).detalhe);
+    assert.deepStrictEqual([etapa(n1).estado, /^gravado: 2026-12-17 .* · 2026-12-18 \(3 visitas, 3 descidas, 1 reposição\)$/.test(etapa(n1).detalhe)], ['ok', true], etapa(n1).detalhe);
     assert.deepStrictEqual([etapa(n2).estado, etapa(n2).detalhe], ['erro', 'o resultado do dia não foi gravado: o histórico do galpão não leu (x)']);
     assert.deepStrictEqual([etapa(nGood).estado, etapa(nGood).detalhe], ['ok', 'nenhum dia gravado · ficou de fora: — — o WMS desta empresa não está montado neste processo'], 'a GOOD sem o WMS montado aqui');
     assert.deepStrictEqual([etapa(nAmb).estado, etapa(nAmb).detalhe], ['ok', 'o WMS está desligado pra esta empresa (a ficha) — sem resultado']);
@@ -154,7 +163,7 @@ const M = { l: 40, a: 30, p: 20 };
     const enche = JSON.stringify({ id: 'enche', tipo: 'contagem', quando: corte, quem: 'ana', sku: 'Z', chave: 'Z', nome: 'enchimento '.repeat(30), celulas: [{ endereco: 'A-03-01-01', antes: 0, depois: 1 }] }) + '\n';
     fs.writeFileSync(hist, antes.join('\n') + '\n' + enche.repeat(Math.ceil((GH.MAX_LER + 50000) / enche.length)) + depois.join('\n') + '\n');
     r = await h.resultadoDaNoite();
-    assert.deepStrictEqual([r.ok, Object.keys(r.gravados), r.faltou.map((f) => f.dia), r.gravados[ONTEM] && r.gravados[ONTEM].visitas.total], [true, [ONTEM], [ANTEONTEM], 2], JSON.stringify(r.faltou));
+    assert.deepStrictEqual([r.ok, Object.keys(r.gravados), r.faltou.map((f) => f.dia), r.gravados[ONTEM] && r.gravados[ONTEM].visitas.total], [true, [ONTEM], [ANTEONTEM], 3], JSON.stringify(r.faltou));
     assert.ok(/ficou de fora: 2026-12-17 — o histórico lido não chega no começo do dia/.test(GR.texto(r)), GR.texto(r)); }
   /* as três empresas se apresentam com o resultado da madrugada (a peça única das rotas de operação) */
   assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('resultadoDaNoite: _rotasGalpaoLocal.resultadoDaNoite });'), 'o WMS da empresa não entrega o resultado da madrugada');

@@ -34,10 +34,12 @@ assert.strictEqual(R.inicioDoDia('2026-12-18'), '2026-12-18T03:00:00.000Z');
     mov('m2', 'C-01', 'A-02', { motivo: '⬇️ reposição: 📦 caixa master aberta na casa', prioridade: 'amarela' }),
     mov('m3', 'B-01', 'A-01', { motivo: '⬇️ reposição: 📦 caixa master aberta na casa' }),   /* (a de antes: sem cor) */
     mov('m6', 'B-01', 'A-01', { motivo: '⬇️ reposição: 📦 caixa master aberta na casa', prioridade: 'roxa' }),   /* (a cor torta: sem cor) */
-    mov('m4', 'A-01', 'C-01'), mov('m5', 'C-02', 'A-02', { motivo: 'sobra' }),   /* (sobe: não é descida; tira do fora: é) */
+    mov('m4', 'A-01', 'C-01'), mov('m5', 'C-02', 'A-02', { motivo: 'junta' }),   /* (sobe: não é descida; tira do fora: é) */
+    mov('m7', 'C-01', 'A-02', { motivo: 'sobra da 📦 caixa CXM-000001 aberta na separação' }), mov('m8', 'C-01', 'A-02', { motivo: 'sobra da caixa master aberta' }),   /* (o Codex, #1424: a sobra da caixa aberta na separação — a descida é a da separação) */
     ent('e1'), ent('e2', 'fora da sugestão (A-01, A-02): estava ocupada'), ent('e3', 'fora da sugestão: estava ocupada'), ent('e4', 'fora da sugestão (A-01): não coube'),
     ent('e5', 'outra coisa'), ent('e6', 'fora da sugestão'),
     cnt('c1', 0, 5), cnt('c2', 5, 5), cnt('c3', 5, 3), cnt('c4', 2, 0), cnt('c5', null, 4), cnt('c6', 5, null),
+    Object.assign(cnt('c7', 12, 10), { motivo: 'a caixa master aberta tinha 10' }),   /* (o Codex, #1424: o acerto da caixa aberta não é recontagem) */
     { id: 'd1', tipo: 'desfazer', quando: em('16:00'), desfez: { id: 'desf' } }, null, 'x'];
   const r = R.doDia({ dia: DIA, linhas, desfeitas: ['desf'], zonaDe, pedidos: 40 });
   assert.deepStrictEqual(r, { dia: DIA,
