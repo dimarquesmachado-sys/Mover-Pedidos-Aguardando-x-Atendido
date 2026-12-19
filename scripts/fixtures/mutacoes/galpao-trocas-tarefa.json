@@ -1,6 +1,7 @@
 {
   "origem": "19/12/2026 — passo 8b3c do norte do estoque: 🔁 a troca na 📋 fila e a casa gravada no lançamento que a termina",
   "testes": [
+    "scripts/teste-galpao-trocas-rota.js",
     "scripts/teste-galpao-trocas-tarefa.js"
   ],
   "mutacoes": [
@@ -231,7 +232,25 @@
       "arquivo": "lib/checkout/rotas-galpao-local.js",
       "de": "      if (!m.ok) { console.log('[WMS] 🔁 a marca da troca terminada não gravou: ' + m.erro); falhas.push(m.erro); }",
       "para": "      if (!m.ok) { console.log('[WMS] 🔁 a marca da troca terminada não gravou: ' + m.erro); }"
+    },
+    {
+      "nome": "k29 sem reconferir depois da conta nova (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { cs2 = await casasDasTrocas('madrugada'); } catch (e) {",
+      "para": "    try { cs2 = { gravadas: [], pendente: null }; } catch (e) {"
+    },
+    {
+      "nome": "k30 a pendência da reconferência ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const pend = cs2.pendente || (",
+      "para": "    const pend = ("
+    },
+    {
+      "nome": "k31 as casas da reconferência não contadas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const todas = cs.gravadas.length + cs2.gravadas.length;",
+      "para": "    const todas = cs.gravadas.length;"
     }
   ],
-  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura)."
+  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura). E a pronta sem pendência no fim da madrugada (o `ev`): é a rede pro instante entre o fim da reconferência e a gravação — sem await no meio, não acontece nos testes."
 }
