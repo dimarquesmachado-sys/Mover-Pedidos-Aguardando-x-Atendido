@@ -34,13 +34,15 @@ assert.throws(() => criarModuloFiscal({ id: 'x', nome: 'X', prefixo: '/x', rotul
   /está sem a\(s\) peça/, 'peça faltando tem que derrubar na fábrica, não em produção');
 
 const mod = criarModuloFiscal({ id: 'x', nome: 'X', prefixo: '/x', rotulo: 'X', crons: { a: '* * * * *' }, pecas: pecasFalsas });
-assert.deepStrictEqual(Object.keys(mod).sort(), ['crons', 'id', 'nome', 'rotinas', 'routes']);
+assert.deepStrictEqual(Object.keys(mod).sort(), ['crons', 'id', 'nome', 'prefixo', 'rotinas', 'routes']);
+assert.strictEqual(mod.prefixo, '/x');
 assert.strictEqual(typeof mod.routes, 'function');
 
 /* as três empresas, como o orquestrador as vê */
 for (const [pasta, id, prefixo] of [['ambtotal', 'amb', '/amb'], ['good', 'good', '/good'], ['girassol', 'girassol', '']]) {
   const m = require('../' + pasta);
   assert.strictEqual(m.id, id, pasta + ': id mudou — o orquestrador identifica a empresa por ele');
+  assert.strictEqual(m.prefixo, prefixo, pasta + ': o prefixo das rotas que o módulo diz tem que ser o das rotas dele (o /embarque usa)');
   assert.ok(m.nome, pasta + ': falta nome');
   assert.strictEqual(typeof m.routes, 'function', pasta + ': routes tem que ser função');
   assert.deepStrictEqual(Object.keys(m.rotinas).sort(),

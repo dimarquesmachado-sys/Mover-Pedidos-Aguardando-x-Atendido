@@ -158,6 +158,13 @@ Da auditoria de prontidão, mantida na íntegra porque está certa:
 
 Cada etapa com rollback por `EMPRESAS` / `SKIP_EMPRESAS`, e observação por empresa.
 
+> **A ficha entra desligada, e o Mover sobe sem ela** (18/12/2026, auditoria do Codex A328). O gerador do Devoluções
+> escreve `ativa_em: { devolucoes: false, "mover-pedidos": false }`. Sem `EMPRESAS` no Render, a seleção padrão deixa de
+> fora quem o contrato desliga neste serviço (o boot diz no log: "está no contrato, mas DESLIGADA neste serviço") — antes,
+> a ficha recém-espelhada, ainda sem `<PREFIXO>_ME_LOJA_IDS`, derrubava o boot das três. Ligar é virar
+> `"mover-pedidos": true` (ou citar a empresa em `EMPRESAS`); sem o canal, a montagem recusa, como sempre. Só o `false`
+> explícito desliga: GOOD e AMB não têm `ativa_em` e seguem ligadas. Prova: `scripts/teste-empresa-em-preparacao.js`.
+
 > ⚠️ **Os aplicativos do ML e do Bling da empresa nova — a regra que substitui a "Fase 0"**
 > (medido em 14/11/2026; até então este aviso dizia que a Fase 0 precisava fechar antes da quarta
 > empresa). O refresh do ML é de uso único, e dois serviços renovando com o **mesmo app** deixam

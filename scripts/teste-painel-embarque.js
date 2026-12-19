@@ -64,7 +64,8 @@ console.log('OK: página de embarque — token ausente nunca aparece autorizado,
   const fsE = require('fs');
   const pathE = require('path');
   const raiz = pathE.join(__dirname, '..');
-  const idx = fsE.readFileSync(pathE.join(raiz, 'index.js'), 'utf8');
+  /* 18/12 (Codex A335): a lista do painel saiu do index.js pra peça que a monta a partir da seleção fiscal efetiva */
+  const idx = fsE.readFileSync(pathE.join(raiz, 'lib', 'fiscal', 'embarque-empresas.js'), 'utf8');
 
   const PARES = [
     ['ambtotal/tokenManager.js', 'AMB_TOKEN_FILE'],

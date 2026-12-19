@@ -31,6 +31,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/canario-conserto.js` — reimporta no Bling, uma a uma, as poucas vendas do ML que o canário achou fora dele.
 - `lib/canario-marketplace.js` — o canário: confere se as vendas de cada marketplace chegaram ao Bling.
 - `lib/canario-modulos.js` — canário dos módulos das extensões: registra o "sinal de vida" de cada um e aponta quem ficou mudo.
+- `lib/coletas-diarias.js` — a coleta diária por empresa (cancelados do Magalu): cada empresa da lista uma vez, só quem tem Magalu no contrato (Codex A330).
 - `lib/conferir-chaves.js` — `/diagnostico/chaves`: pergunta a cada serviço de destino (Shopee, Devoluções, Expedição) se a chave que este guarda ainda é aceita lá e responde pelo nome da variável (ok / recusada / não configurada), sem devolver chave.
 - `lib/canario-tokens.js` — canário dos tokens Bling dos módulos satélites (estoque, frágil…): avisa quando o refresh morreu.
 - `lib/cepResolver.js` — descobre a cidade oficial pelo CEP, tentando várias fontes (usado pra NF não ser recusada).
@@ -105,7 +106,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/empresas/`
 
-- `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot.
+- `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot; a seleção padrão deixa de fora a empresa que o contrato desliga neste serviço (`ativa_em`, Codex A328).
 
 ## `lib/http/` — segurança das rotas
 
@@ -137,7 +138,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
 - `lib/fiscal/nfe-ml-fluxo.js` — F3: manda a NF-e pro Mercado Livre quando o envio pede a nota.
 - `lib/fiscal/oauth-codigo-uma-vez.js` — garante que o código de autorização do OAuth vai ao Bling uma vez só.
-- `lib/fiscal/painel-embarque.js` — página de embarque: o que falta autorizar pra ligar uma empresa.
+- `lib/fiscal/embarque-empresas.js` — quem aparece no painel de embarque: a seleção fiscal efetiva (as três com os caminhos históricos do token, a nova com os da montagem) e, à parte, quem ficou fora (Codex A335).
+- `lib/fiscal/painel-embarque.js` — página de embarque: o que falta autorizar pra ligar uma empresa. Quem ficou fora deste deploy aparece à parte, nunca como pendência.
 - `lib/fiscal/porteiro-fiscal.js` — faz cada chamada da fábrica fiscal pedir a vez ao porteiro do Bling (nunca segura mais de 20 s).
 - `lib/fiscal/situacao-vigia.js` — vigia das notas em "Consultar situação": memória e alarme do que a Toolbox não resolveu.
 - `lib/fiscal/token-manager.js` — token do Bling (app principal) por empresa, com renovação antes de vencer.
