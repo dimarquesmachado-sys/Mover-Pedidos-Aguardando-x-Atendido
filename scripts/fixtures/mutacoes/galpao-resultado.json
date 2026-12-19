@@ -1,0 +1,245 @@
+{
+  "origem": "19/12/2026 — passo 10e1 do norte do estoque: 📈 o resultado de cada dia (lib/galpao-resultado), gravado de madrugada (lib/checkout/rotas-galpao-local › resultadoDaNoite, lib/checkout/noturna-empresa) e a cor da reposição no histórico (lib/galpao-estoque › abrirCaixa)",
+  "testes": [
+    "scripts/teste-galpao-resultado.js",
+    "scripts/teste-galpao-resultado-noite.js",
+    "scripts/teste-galpao-reposicao-rota.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "r1 o dia em UTC",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "const diaSP = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });",
+      "para": "const diaSP = (t) => new Date(t).toISOString().slice(0, 10);"
+    },
+    {
+      "nome": "r2 o desfeito conta",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "diaSP(Date.parse(l.quando)) !== dia || desfeitas.has(String(l.id))) continue;",
+      "para": "diaSP(Date.parse(l.quando)) !== dia) continue;"
+    },
+    {
+      "nome": "r3 a zona que não existe vale",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "return ZONAS.indexOf(z) >= 0 ? z : null; };",
+      "para": "return z; };"
+    },
+    {
+      "nome": "r4 a mesma lista na mesma aérea: uma descida por bipe",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "        if (l.lista) descidasSep.add(c0.endereco + '|' + l.lista);",
+      "para": "        if (l.lista) descidas++;"
+    },
+    {
+      "nome": "r5 o fora não é aéreo",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "const AEREAS = ['empilhadeira', 'fora'];",
+      "para": "const AEREAS = ['empilhadeira'];"
+    },
+    {
+      "nome": "r6 o Mover que tira do alto não é descida",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (c0 && c0.endereco && AEREAS.indexOf(zona(c0.endereco)) >= 0) descidas++;",
+      "para": "      void c0;"
+    },
+    {
+      "nome": "r7 o Mover que SOBE é descida",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (c0 && c0.endereco && AEREAS.indexOf(zona(c0.endereco)) >= 0) descidas++;",
+      "para": "      if (l.celulas && l.celulas[1] && AEREAS.indexOf(zona(l.celulas[1].endereco)) >= 0) descidas++;"
+    },
+    {
+      "nome": "r8 qualquer Mover é reposição",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (typeof l.motivo === 'string' && l.motivo.indexOf(REPOSICAO) === 0) {",
+      "para": "      if (true) {"
+    },
+    {
+      "nome": "r9 a cor torta vira cor",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "reposicoes[l.prioridade === 'vermelha' || l.prioridade === 'amarela' ? l.prioridade : 'sem_cor']++;",
+      "para": "reposicoes[l.prioridade || 'sem_cor']++;"
+    },
+    {
+      "nome": "r10 qualquer motivo é fora da sugestão",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (typeof l.motivo === 'string' && l.motivo.indexOf(FORA_DA_SUGESTAO) === 0) {",
+      "para": "      if (typeof l.motivo === 'string') {"
+    },
+    {
+      "nome": "r11 o motivo inteiro (sem juntar pelo porquê)",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "qual = m ? m[1].trim().slice(0, 60) : 'sem o porquê';",
+      "para": "qual = l.motivo;"
+    },
+    {
+      "nome": "r12 a 1ª contagem é recontagem",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (!c0 || !(Number(c0.antes) > 0) || c0.depois == null",
+      "para": "      if (!c0 || c0.depois == null"
+    },
+    {
+      "nome": "r13 a recontagem igual mudou",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      if (Number(c0.antes) !== Number(c0.depois)) recontagens.mudou++;",
+      "para": "      recontagens.mudou++;"
+    },
+    {
+      "nome": "r14 os pedidos tortos viram número",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  const pedidos = Number.isInteger(x.pedidos) && x.pedidos >= 0 ? x.pedidos : null;",
+      "para": "  const pedidos = Number(x.pedidos) || 0;"
+    },
+    {
+      "nome": "r15 o Full conta como pedido",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    if (c.full_ml === true || c.sync_resolvido === 'full-ml-despachado') continue;\n    n++;",
+      "para": "    n++;"
+    },
+    {
+      "nome": "r16 sem os conferidos: zero",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "function pedidosDoDia(conferidos, dia) {\n  if (!objeto(conferidos)) return null;",
+      "para": "function pedidosDoDia(conferidos, dia) {\n  if (!objeto(conferidos)) return 0;"
+    },
+    {
+      "nome": "r17 o pedido de outro dia conta",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    if (!Number.isFinite(t) || diaSP(t) !== dia) continue;",
+      "para": "    if (!Number.isFinite(t)) continue;"
+    },
+    {
+      "nome": "r18 o dia sem o histórico inteiro é gravado",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    if (x.inteiro !== true && !(typeof x.antiga === 'string' && x.antiga && x.antiga <= inicioDoDia(dia))) {",
+      "para": "    if (false) {"
+    },
+    {
+      "nome": "r19 o histórico que começa no meio do dia vale",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "x.antiga <= inicioDoDia(dia))) {",
+      "para": "x.antiga <= dia + 'T23:59:59.999Z')) {"
+    },
+    {
+      "nome": "r20 o desfazer de outro dia não tira",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  for (const l of linhas) if (objeto(l) && l.tipo === 'desfazer' && objeto(l.desfez) && l.desfez.id) desfeitas.add(String(l.desfez.id));",
+      "para": "  void desfeitas;"
+    },
+    {
+      "nome": "r21 o refeito não vale",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  const dias = Object.assign({}, objeto(guardado) && objeto(guardado.dias) ? guardado.dias : {}, objeto(novos) ? novos : {});",
+      "para": "  const dias = Object.assign({}, objeto(novos) ? novos : {}, objeto(guardado) && objeto(guardado.dias) ? guardado.dias : {});"
+    },
+    {
+      "nome": "r22 os velhos não saem",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  for (const d of Object.keys(dias)) if (d < corte) delete dias[d];",
+      "para": "  void corte;"
+    },
+    {
+      "nome": "r23 sem o arquivo é erro",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "catch (e) { return e && e.code === 'ENOENT' ? { ok: true, dados: { em: null, dias: {} } } :",
+      "para": "catch (e) { return false ? { ok: true, dados: { em: null, dias: {} } } :"
+    },
+    {
+      "nome": "r24 o estragado vira vazio",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  try { d = JSON.parse(txt); } catch (e) { return { ok: false, erro: 'o arquivo do resultado está estragado' }; }",
+      "para": "  try { d = JSON.parse(txt); } catch (e) { return { ok: true, dados: { dias: {} } }; }"
+    },
+    {
+      "nome": "r25 sem os dias passa",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  if (!objeto(d) || !objeto(d.dias)) return { ok: false,",
+      "para": "  if (!objeto(d)) return { ok: false,"
+    },
+    {
+      "nome": "r26 o temporário fica",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    try { fs.unlinkSync(tmp); } catch (e2) { /* (não chegou a existir) */ }\n    return { ok: false, erro: 'não gravou o resultado",
+      "para": "    return { ok: false, erro: 'não gravou o resultado"
+    },
+    {
+      "nome": "r27 o que ficou de fora não é dito",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    ((r.faltou || []).length ? ' · ficou de fora: '",
+      "para": "    (false ? ' · ficou de fora: '"
+    },
+    {
+      "nome": "n1 só ontem (anteontem não refeito)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const c = GRES.calcular({ dias: [anteontem, ontem],",
+      "para": "    const c = GRES.calcular({ dias: [ontem],"
+    },
+    {
+      "nome": "n2 o histórico sem o desfazer",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "tipos: ['separacao', 'mover', 'entrada', 'contagem', 'desfazer'], desde: GRES.inicioDoDia(anteontem)",
+      "para": "tipos: ['separacao', 'mover', 'entrada', 'contagem'], desde: GRES.inicioDoDia(anteontem)"
+    },
+    {
+      "nome": "n3 a planta que não lê passa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const mp = mapaCadastrado();\n    if (!mp.ok) return { ok: false, erro: mp.erro };\n    const h = estoque()",
+      "para": "    const mp = mapaCadastrado();\n    if (!mp.ok) mp.posicoes = {};\n    const h = estoque()"
+    },
+    {
+      "nome": "n4 os conferidos estragados viram sem dado",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, null); } catch (e) { return { ok: false, erro: String((e && e.message) || e) }; }",
+      "para": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, null); } catch (e) { conferidos = null; }"
+    },
+    {
+      "nome": "n5 o guardado estragado é apagado",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const arq = path.join(CACHE_DIR, GRES.ARQUIVO), lg = GRES.ler(arq);\n    if (!lg.ok) return { ok: false, erro: lg.erro };",
+      "para": "    const arq = path.join(CACHE_DIR, GRES.ARQUIVO), lg0 = GRES.ler(arq), lg = lg0.ok ? lg0 : { ok: true, dados: { dias: {} } };"
+    },
+    {
+      "nome": "n6 o histórico que não lê vira nada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!h || !h.ok || !Array.isArray(h.linhas)) return { ok: false, erro: 'o histórico do galpão não leu (",
+      "para": "    if (!h || !h.ok || !Array.isArray(h.linhas)) return { ok: true, gravados: {}, faltou: [], erro: 'o histórico do galpão não leu ("
+    },
+    {
+      "nome": "n7 o histórico como se fosse inteiro",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "linhas: h.linhas, inteiro: h.inteiro, antiga: h.antiga, zonaDe, conferidos });",
+      "para": "linhas: h.linhas, inteiro: true, antiga: h.antiga, zonaDe, conferidos });"
+    },
+    {
+      "nome": "n8 a gravação que falhou passa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      const g = GRES.gravar(arq, GRES.juntar(lg.dados, c.dias, t));\n      if (!g.ok) return { ok: false, erro: g.erro };",
+      "para": "      GRES.gravar(arq, GRES.juntar(lg.dados, c.dias, t));"
+    },
+    {
+      "nome": "e1 a cor não vai pro histórico",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": ", cxm ? { cxm } : {}, prioridade ? { prioridade } : {}, { celulas: celulas(tinha, ja) });",
+      "para": ", cxm ? { cxm } : {}, { celulas: celulas(tinha, ja) });"
+    },
+    {
+      "nome": "e2 a rota não passa a cor",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "agora: agora(), prioridade: agora2.prioridade });",
+      "para": "agora: agora() });"
+    },
+    {
+      "nome": "t1 a etapa sem a empresa desligada",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        if (ctx.galpao === false) return 'o WMS está desligado pra esta empresa (a ficha) — sem resultado';\n",
+      "para": "\n"
+    },
+    {
+      "nome": "t2 a etapa que falhou passa",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        const R = require('../galpao-resultado'), r = await ctx.resultadoGalpao.rodar();\n        if (!r || r.ok !== true) throw new Error(R.texto(r));",
+      "para": "        const R = require('../galpao-resultado'), r = await ctx.resultadoGalpao.rodar();"
+    }
+  ],
+  "_nota": "e2 (a rota não passa a cor): a rota da reposição é coberta por scripts/teste-galpao-reposicao-rota.js (a linha da caixa aberta com a cor de agora)."
+}

@@ -217,7 +217,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-g
       nAmb = await nA.rotinaNoturna('teste');
     } finally { solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
     const eta = (no) => no.etapas.find((x) => x.nome === 'o giro de cada produto');
-    assert.deepStrictEqual(n1.etapas.map((x) => x.nome).slice(-6), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'pesos dos produtos do galpão', 'fotos do catálogo'], 'depois da composição dos kits (que ele usa)');
+    assert.deepStrictEqual(n1.etapas.map((x) => x.nome).slice(-7), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'o 📈 resultado do galpão (ontem)', 'pesos dos produtos do galpão', 'fotos do catálogo'], 'depois da composição dos kits (que ele usa)');
     assert.deepStrictEqual([eta(n1).estado, eta(n1).detalhe], ['ok', GI.texto(r)]);
     assert.deepStrictEqual([eta(n2).estado, eta(n2).detalhe], ['erro', '✗ ainda não há pedido conferido nesta empresa']);
     assert.deepStrictEqual([eta(n3).estado, eta(n3).detalhe], ['erro', '✗ sem resposta']);

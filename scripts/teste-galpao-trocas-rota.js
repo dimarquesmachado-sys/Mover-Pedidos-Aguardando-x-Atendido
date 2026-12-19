@@ -290,7 +290,7 @@ const CX = { l: 40, a: 30, p: 30 };
     const nomes = n1.etapas.map((x) => x.nome);
     assert.strictEqual(nomes.indexOf('as 🔁 trocas de lugar da semana'), nomes.indexOf('o giro de cada produto') + 1, nomes.join(' | ')); }
   /* as três empresas se apresentam com a lista da madrugada (a peça única das rotas de operação) */
-  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes("lancamentosDesde: _rotasGalpaoLocal.lancamentosDesde, trocasDaNoite: _rotasGalpaoLocal.trocasDaNoite });"), 'o WMS da empresa não entrega a lista da madrugada');
+  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes("lancamentosDesde: _rotasGalpaoLocal.lancamentosDesde, trocasDaNoite: _rotasGalpaoLocal.trocasDaNoite,"), 'o WMS da empresa não entrega a lista da madrugada');
 
   _fim = true;
   console.log('ok — 🔁 as trocas da semana: o GET lê a guardada (qualquer sessão, só GET, nunca calculada vazia, a torta é erro); a madrugada só no sábado de São Paulo calcula e guarda (a semana lê a guardada); o C sem visita antes do C; o peso de quem sobe; a lista aberta; o da outra empresa na posição; o inventário que não terminou; o que não lê (a vizinha, o giro, as listas, o arquivo) não grava; a etapa da madrugada pelo WMS da empresa');
