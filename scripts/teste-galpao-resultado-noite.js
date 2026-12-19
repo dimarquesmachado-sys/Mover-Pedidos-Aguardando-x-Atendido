@@ -94,6 +94,11 @@ const M = { l: 40, a: 30, p: 20 };
   fs.writeFileSync(ctx.CONFERIDOS_FILE, '{estragado');
   r = await h.resultadoDaNoite();
   assert.deepStrictEqual([r.ok, /conferidos\.json com o conteúdo estragado/.test(r.erro)], [false, true], JSON.stringify(r));
+  for (const torto of ['[]', '7', 'null']) {   /* (o Codex, #1424: lê, mas não é o mapa dos pedidos — estragado, nada gravado por cima) */
+    fs.writeFileSync(ctx.CONFERIDOS_FILE, torto);
+    r = await h.resultadoDaNoite();
+    assert.deepStrictEqual([r.ok, r.erro, fs.readFileSync(arq, 'utf8')], [false, 'conferidos.json com o conteúdo estragado (não é o mapa dos pedidos)', guardado], torto + ': ' + JSON.stringify(r));
+  }
   fs.unlinkSync(ctx.CONFERIDOS_FILE);
   plantaErro = 'ilegível';
   r = await h.resultadoDaNoite();

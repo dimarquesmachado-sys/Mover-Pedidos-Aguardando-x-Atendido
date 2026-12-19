@@ -39,8 +39,8 @@
     {
       "nome": "n4 os conferidos estragados viram sem dado",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, null); } catch (e) { return { ok: false, erro: String((e && e.message) || e) }; }",
-      "para": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, null); } catch (e) { conferidos = null; }"
+      "de": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, SEM_ARQUIVO); } catch (e) { return { ok: false, erro: String((e && e.message) || e) }; }",
+      "para": "    try { conferidos = lerEstrito(CONFERIDOS_FILE, SEM_ARQUIVO); } catch (e) { conferidos = SEM_ARQUIVO; }"
     },
     {
       "nome": "n5 o guardado estragado é apagado",
@@ -257,6 +257,18 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "        const R = require('../galpao-resultado'), r = await ctx.resultadoGalpao.rodar();\n        if (!r || r.ok !== true) throw new Error(R.texto(r));",
       "para": "        const R = require('../galpao-resultado'), r = await ctx.resultadoGalpao.rodar();"
+    },
+    {
+      "nome": "n10 os conferidos que não são o mapa passam",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    else if (!ehMapa(conferidos)) return { ok: false,",
+      "para": "    else if (false) return { ok: false,"
+    },
+    {
+      "nome": "n11 sem o arquivo dos conferidos: estragado",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (conferidos === SEM_ARQUIVO) conferidos = null;\n    else if",
+      "para": "    if (false) conferidos = null;\n    else if"
     }
   ],
   "_nota": "e2 (a rota não passa a cor): a rota da reposição é coberta por scripts/teste-galpao-reposicao-rota.js (a linha da caixa aberta com a cor de agora)."
