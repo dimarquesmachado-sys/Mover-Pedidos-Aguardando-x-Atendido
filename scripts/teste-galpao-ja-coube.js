@@ -312,7 +312,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-j
       n3 = await n.rotinaNoturna('teste');
     } finally { solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
     const nomes = n1.etapas.map((x) => x.nome), e1 = n1.etapas.find((x) => x.nome === 'o que já coube no galpão');
-    assert.deepStrictEqual(nomes.slice(-6), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'pesos dos produtos do galpão', 'fotos do catálogo'], 'antes das etapas que usam o Bling: ' + nomes.join(' | '));
+    assert.deepStrictEqual(nomes.slice(-7), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'o 📈 resultado do galpão (ontem)', 'pesos dos produtos do galpão', 'fotos do catálogo'], 'antes das etapas que usam o Bling: ' + nomes.join(' | '));
     assert.deepStrictEqual([e1.estado, e1.detalhe], ['ok', J.texto({ ok: true, posicoes: 3, itens: 4, conferir: 0, observadas: 2, novas: 1, subiram: 1, mantidas: 0, nao_fecham: 0, impossiveis: [], produtos: 1 })]);
     const e2 = n2.etapas.find((x) => x.nome === 'o que já coube no galpão'), e3 = n3.etapas.find((x) => x.nome === 'o que já coube no galpão');
     assert.deepStrictEqual([e2.estado, e2.detalhe], ['erro', '✗ as medidas do galpão não leram'], 'o que não leu: a etapa diz o erro');

@@ -355,7 +355,7 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
     } finally { solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
     const eta = (no) => no.etapas.find((x) => x.nome === 'a composição dos kits vendidos');
     const nomes = n1.etapas.map((x) => x.nome);
-    assert.deepStrictEqual(nomes.slice(-6), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'pesos dos produtos do galpão', 'fotos do catálogo'], nomes.join(' | '));
+    assert.deepStrictEqual(nomes.slice(-7), ['o que já coube no galpão', 'a composição dos kits vendidos', 'o giro de cada produto', 'as 🔁 trocas de lugar da semana', 'o 📈 resultado do galpão (ontem)', 'pesos dos produtos do galpão', 'fotos do catálogo'], nomes.join(' | '));
     assert.deepStrictEqual([eta(n1).estado, eta(n1).detalhe], ['ok', K.texto(OK)]);
     assert.deepStrictEqual([eta(n2).estado, eta(n2).detalhe], ['erro', K.texto(Object.assign({}, OK, { parou: 'o Bling não respondeu o código X (HTTP 429) — o resto fica pra próxima noite' }))], 'o Bling que parou: erro (o lido ficou)');
     assert.deepStrictEqual([eta(n3).estado, eta(n3).detalhe], ['erro', '✗ leitura do histórico INCOMPLETA: x']);

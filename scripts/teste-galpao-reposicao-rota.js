@@ -151,6 +151,8 @@ const CX = { l: 40, a: 30, p: 30 };
   x = await repor(LUM({ envio: 'repor-000000001' }));
   assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.pecas, x.o.caixa, x.o.lancamento.motivo], [200, { endereco: 'A-02-03-02', qtd: 10 }, { endereco: 'A-02-01-02', qtd: 12 }, 10, null, '⬇️ reposição: 📦 caixa master aberta na casa'], JSON.stringify(x.o));
   const lan = x.o.lancamento;
+  /* (19/12, 10e1) a cor da reposição na hora (aqui 🟡: a casa abaixo do mínimo, a fila coberta) vai na linha do histórico */
+  assert.strictEqual(ok(eg.lancamentosDesde({ tipos: ['mover'], desde: '' })).linhas.filter((l) => l.id === lan.id).map((l) => l.prioridade).join(), 'amarela', 'a cor no histórico');
   /* (19/12, 8b4c) a casa aberta não está pra contar (a LUM contada agora): `contar` null — a conta da 🔢 contagem cíclica, a mesma da 📋 fila */
   assert.deepStrictEqual([x.o.contar, x.o.contar_erro], [null, undefined], 'contar: ' + JSON.stringify([x.o.contar, x.o.contar_erro]));
   /* a reposição se refaz: a casa (12) não está mais abaixo do mínimo (12), e a fila (2) cobre → nada a descer — a mesma caixa de novo
