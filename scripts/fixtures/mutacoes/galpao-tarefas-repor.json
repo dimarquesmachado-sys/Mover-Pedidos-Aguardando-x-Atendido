@@ -53,8 +53,8 @@
   {
    "nome": "m10 as tarefas sem a conta da reposição (a ligação)",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem) });",
-   "para": "    reposicao: undefined });",
+   "de": "    reposicao: (quem) => _rotasGalpaoLocal.reposicaoAgora(quem),",
+   "para": "    reposicao: undefined,",
    "testes": [
     "scripts/teste-rotas-operacao.js"
    ]
@@ -89,8 +89,8 @@
   {
    "nome": "m14 pegar sem esperar a lista de agora",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "? await sistema(quem) : { itens: null, fontes: null, lido_em: null };",
-   "para": "? sistema(quem) : { itens: null, fontes: null, lido_em: null };",
+   "de": "? await sistema(quem) : { itens: null, fontes: null, lido_em: null, lidos: null };",
+   "para": "? sistema(quem) : { itens: null, fontes: null, lido_em: null, lidos: null };",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
@@ -107,8 +107,8 @@
   {
    "nome": "n1 o nascimento não é gravado na lista",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "o && o.lido_em) && !gravar(d)) avisos.push(",
-   "para": "o && o.lido_em) && false) avisos.push(",
+   "de": "o && o.lidos) && !gravar(d)) avisos.push(",
+   "para": "o && o.lidos) && false) avisos.push(",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
@@ -179,7 +179,7 @@
   {
    "nome": "n9 pegar a que a lista ainda não viu sem nascer",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "    const mudou = nascer(d, o.sistema, o.fontes, o.lido_em);\n    const sem =",
+   "de": "    const mudou = nascer(d, o.sistema, o.fontes, o.lido_em, o.lidos);\n    const sem =",
    "para": "    const mudou = false;\n    const sem =",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
@@ -188,8 +188,8 @@
   {
    "nome": "n10 a hora da leitura é a do fim",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "    return { itens, avisos, fontes, lido_em };",
-   "para": "    return { itens, avisos, fontes, lido_em: new Date(agora()).toISOString() };",
+   "de": "    return { itens, avisos, fontes, lido_em, lidos };",
+   "para": "    return { itens, avisos, fontes, lido_em: new Date(agora()).toISOString(), lidos };",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
    ]
@@ -197,7 +197,7 @@
   {
    "nome": "n11 a lista sem as fontes e a hora",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "listar({ quem, sistema: s.itens, fontes: s.fontes, lido_em: s.lido_em });",
+   "de": "listar({ quem, sistema: s.itens, fontes: s.fontes, lido_em: s.lido_em, lidos: s.lidos });",
    "para": "listar({ quem, sistema: s.itens });",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
@@ -206,7 +206,7 @@
   {
    "nome": "n12 pegar sem a hora da leitura",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "fontes: s.fontes, lido_em: s.lido_em }));",
+   "de": "fontes: s.fontes, lido_em: s.lido_em, lidos: s.lidos }));",
    "para": "fontes: s.fontes }));",
    "testes": [
     "scripts/teste-galpao-tarefas.js"
