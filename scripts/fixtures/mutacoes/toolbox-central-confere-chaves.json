@@ -1,0 +1,459 @@
+{
+ "origem": "PR — Toolbox 2.1.33: a Central CONFERE cada chave no servidor, por empresa (o dono, 19/12, depois de dois dias com o código da coleta parado por uma TOOLBOX_KEY trocada no Render e a Central dizendo \"chave salva\": \"se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?\" … \"as outras chaves tb precisam dizer se tão certas e foi tudo OK ou se erro por conta de chave incorreta, pra cada chave e pra cada loja\")",
+ "_nota": "As perguntas (tb-acoes.js › conferirChaves) contra um servidor de mentira que responde com os contratos de verdade (o de agora e o de antes das rotas de conferência); a tela (central.js) num DOM de mentira; a rota do Madeira no servidor de verdade (lib/checkout/mm-etiquetas).",
+ "testes": [
+  "scripts/teste-toolbox-central.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 ADMIN_KEY: a recusa (404 sem path) vira \"não sei\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "return (r.st === 401 || r.st === 403 || r.st === 404) ? chaveRecusada('admin', emp) : chaveNaoSei(r);",
+   "para": "return (r.st === 401 || r.st === 403) ? chaveRecusada('admin', emp) : chaveNaoSei(r);"
+  },
+  {
+   "nome": "k2 ADMIN_KEY: o checkout fora do ar (404 com path) vira chave recusada",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (r.st === 404 && r.d && r.d.path) return { estado: 'nao_sei',",
+   "para": "if (r.st === 999 && r.d && r.d.path) return { estado: 'nao_sei',"
+  },
+  {
+   "nome": "k3 ADMIN_KEY: qualquer resposta vira \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "      if (r.st === 200) return chaveOk();\n      /* o servidor esconde a rota de admin",
+   "para": "      if (r.st) return chaveOk();\n      /* o servidor esconde a rota de admin"
+  },
+  {
+   "nome": "k4 ADMIN_KEY vai na URL da conferência",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "perguntar(HOST + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { headers: { 'X-Admin-Key': k } });",
+   "para": "perguntar(HOST + '/' + CHECKOUT[emp] + '/ml-codigo-coleta?k=' + encodeURIComponent(k), { headers: { 'X-Admin-Key': k } });"
+  },
+  {
+   "nome": "k5 ADMIN_KEY conferida no checkout de outra empresa",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "perguntar(HOST + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { headers: { 'X-Admin-Key': k } });",
+   "para": "perguntar(HOST + '/' + CHECKOUT.good + '/ml-codigo-coleta', { headers: { 'X-Admin-Key': k } });"
+  },
+  {
+   "nome": "k6 TOOLBOX_KEY conferida num servidor que não é o da coleta",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const base = String(l.tb_servidor || l.renderBase || HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { method: 'POST'",
+   "para": "const base = String(HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { method: 'POST'"
+  },
+  {
+   "nome": "k7 TOOLBOX_KEY: um 200 qualquer vale como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if ((r.st === 200 && via === 'chave_conferida') || (r.st === 400",
+   "para": "if ((r.st === 200) || (r.st === 400"
+  },
+  {
+   "nome": "k8 TOOLBOX_KEY: o servidor de antes (400 código inválido) não é entendido",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "(r.st === 200 && via === 'chave_conferida') || (r.st === 400 && via === 'codigo_invalido')",
+   "para": "(r.st === 200 && via === 'chave_conferida')"
+  },
+  {
+   "nome": "k9 TOOLBOX_KEY: um 400 qualquer vale como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "(r.st === 400 && via === 'codigo_invalido')",
+   "para": "(r.st === 400)"
+  },
+  {
+   "nome": "k10 TOOLBOX_KEY: a recusa (401) vira \"não sei\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "      if (r.st === 401) return chaveRecusada('toolbox', emp);\n",
+   "para": ""
+  },
+  {
+   "nome": "k11 TOOLBOX_KEY: o servidor sem a variável não diz o que criar",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (r.st === 503 && via === 'sem_chave_no_servidor') return",
+   "para": "if (r.st === 999 && via === 'sem_chave_no_servidor') return"
+  },
+  {
+   "nome": "k12 TOOLBOX_KEY: a conferência manda um código junto (e-mail pro estoque)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "body: JSON.stringify({ conferir: true }) });",
+   "para": "body: JSON.stringify({ conferir: true, codigo: 'ABCD1234' }) });"
+  },
+  {
+   "nome": "k13 TOOLBOX_KEY: a pergunta vai sem o \"conferir\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "body: JSON.stringify({ conferir: true }) });",
+   "para": "body: JSON.stringify({}) });"
+  },
+  {
+   "nome": "k14 TOOLBOX_KEY vai na URL da conferência",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Toolbox-Key': k }",
+   "para": "base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta?tk=' + encodeURIComponent(k), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Toolbox-Key': k }"
+  },
+  {
+   "nome": "k15 Madeira: um 200 qualquer vale como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if ((r.st === 200 && r.d && r.d.ok === true) || (r.st === 404",
+   "para": "if ((r.st === 200) || (r.st === 404"
+  },
+  {
+   "nome": "k16 Madeira: o servidor de antes (404 rota não encontrada) não é entendido",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "(r.st === 200 && r.d && r.d.ok === true) || (r.st === 404 && r.d && /rota n[ãa]o encontrada/i.test(String(r.d.erro || '')))",
+   "para": "(r.st === 200 && r.d && r.d.ok === true)"
+  },
+  {
+   "nome": "k17 Madeira: qualquer 404 (o módulo fora do ar) vale como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "(r.st === 404 && r.d && /rota n[ãa]o encontrada/i.test(String(r.d.erro || '')))",
+   "para": "(r.st === 404)"
+  },
+  {
+   "nome": "k18 Madeira: a recusa (401) vira \"não sei\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "return r.st === 401 ? chaveRecusada('mm', emp) : chaveNaoSei(r);",
+   "para": "return chaveNaoSei(r);"
+  },
+  {
+   "nome": "k19 Madeira: conferida num servidor que não é o dos lotes",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const base = String(l.renderBase || HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/' + emp + '-mm-etiquetas/conferir-chave'",
+   "para": "const base = String(HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/' + emp + '-mm-etiquetas/conferir-chave'"
+  },
+  {
+   "nome": "k20 Madeira: conferida no módulo de outra empresa",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "perguntar(base + '/' + emp + '-mm-etiquetas/conferir-chave'",
+   "para": "perguntar(base + '/good-mm-etiquetas/conferir-chave'"
+  },
+  {
+   "nome": "k21 Madeira: o nome da variável não é o da empresa",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "mm: (emp) => String(emp).toUpperCase() + '_MM_SYNC_KEY (Render",
+   "para": "mm: (emp) => 'GOOD_MM_SYNC_KEY (Render"
+  },
+  {
+   "nome": "k22 Respostas: a recusa (401/403) vira \"não sei\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (r.st === 401 || r.st === 403) return (r.d && /n[ãa]o configurada no servidor/i",
+   "para": "if (r.st === 999) return (r.d && /n[ãa]o configurada no servidor/i"
+  },
+  {
+   "nome": "k23 Respostas: o servidor sem a variável vira chave recusada",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "return (r.d && /n[ãa]o configurada no servidor/i.test(String(r.d.erro || '')))\n        ?",
+   "para": "return (r.d && /n[ãa]o configurada no servidor/i.test(String(r.d.erro || '')) && false)\n        ?"
+  },
+  {
+   "nome": "k24 Respostas: conferida num servidor que não é o das respostas",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const base = String(s.apiUrl || HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/respostas-rapidas/api/respostas?loja='",
+   "para": "const base = String(HOST).replace(/\\/+$/, '');\n      const r = await perguntar(base + '/respostas-rapidas/api/respostas?loja='"
+  },
+  {
+   "nome": "k25 Respostas: a loja da pergunta não é a guardada",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "'/respostas-rapidas/api/respostas?loja=' + encodeURIComponent(s.loja || LOJA_RESPOSTAS[emp] || '')",
+   "para": "'/respostas-rapidas/api/respostas?loja=' + encodeURIComponent(LOJA_RESPOSTAS[emp] || '')"
+  },
+  {
+   "nome": "k26 Respostas: a chave vai na URL da conferência",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "encodeURIComponent(s.loja || LOJA_RESPOSTAS[emp] || ''), { headers: { 'X-API-Key': k } });",
+   "para": "encodeURIComponent(s.loja || LOJA_RESPOSTAS[emp] || '') + '&key=' + encodeURIComponent(k), { headers: { 'X-API-Key': k } });"
+  },
+  {
+   "nome": "k27 servidor fora do ar vira \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "} catch (e) { return { st: 0, d: null }; } finally { if (tm) clearTimeout(tm); }",
+   "para": "} catch (e) { return { st: 200, d: { ok: true, via: 'chave_conferida' } }; } finally { if (tm) clearTimeout(tm); }"
+  },
+  {
+   "nome": "k28 \"não deu pra conferir\" sai como recusada",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const chaveNaoSei = (r) => ({ estado: 'nao_sei',",
+   "para": "const chaveNaoSei = (r) => ({ estado: 'recusada',"
+  },
+  {
+   "nome": "k29 a recusa não diz de onde copiar a chave",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "msg: 'o servidor RECUSOU esta chave: copie o valor de ' + ONDE_ESTA[id](emp) + ' e cole aqui' });",
+   "para": "msg: 'o servidor RECUSOU esta chave' });"
+  },
+  {
+   "nome": "k30 a recusa sai como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const chaveRecusada = (id, emp) => ({ estado: 'recusada',",
+   "para": "const chaveRecusada = (id, emp) => ({ estado: 'ok',"
+  },
+  {
+   "nome": "k31 toda empresa ganha a chave do Madeira",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": ".concat(tbTem(emp, 'mm') ? ['mm'] : [])",
+   "para": ".concat(['mm'])"
+  },
+  {
+   "nome": "k32 empresa que não existe ganha chaves pra conferir",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "function chavesDa(emp) { return tbFicha(emp) ? ['admin', 'toolbox']",
+   "para": "function chavesDa(emp) { return true ? ['admin', 'toolbox']"
+  },
+  {
+   "nome": "k33 chave vazia sai como \"confere\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (!k) { saida[id] = { estado: 'vazia', msg: 'falta preencher' }; return; }",
+   "para": "if (!k) { saida[id] = { estado: 'ok', msg: 'falta preencher' }; return; }"
+  },
+  {
+   "nome": "k34 chave vazia é perguntada ao servidor",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (!k) { saida[id] = { estado: 'vazia', msg: 'falta preencher' }; return; }",
+   "para": ""
+  },
+  {
+   "nome": "k35 o \"só estas\" não é respeitado",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": ".filter((id) => !so || so.indexOf(id) !== -1);",
+   "para": ".filter(() => true);"
+  },
+  {
+   "nome": "k39 sem a permissão de site, pergunta mesmo assim (e o \"sem resposta\" esconde o motivo)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (!(await temPermissao([HOST + '/*']))) { for (const id of ids)",
+   "para": "if (false) { for (const id of ids)"
+  },
+  {
+   "nome": "k40 a conferência PEDE a permissão fora do clique",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (!(await temPermissao([HOST + '/*']))) { for (const id of ids)",
+   "para": "if (!(await garantirPermissao([HOST + '/*']))) { for (const id of ids)"
+  },
+  {
+   "nome": "k41 sem a permissão de site as chaves saem como recusadas",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "saida[id] = { estado: 'nao_sei', msg: 'o navegador não deu à extensão a permissão de acessar o servidor",
+   "para": "saida[id] = { estado: 'recusada', msg: 'o navegador não deu à extensão a permissão de acessar o servidor"
+  },
+  {
+   "nome": "k36 a chave conferida não é a guardada no campo dela (ADMIN no lugar da TOOLBOX)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.coleta_key || '',",
+   "para": "const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.sceKey || '',"
+  },
+  {
+   "nome": "k37 a do Madeira conferida é a da Toolbox",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '' };",
+   "para": "toolbox: l.coleta_key || '', mm: l.coleta_key || '', respostas: s.apiKey || '' };"
+  },
+  {
+   "nome": "k38 a das Respostas conferida é a ADMIN_KEY",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "mm: l.syncKey || '', respostas: s.apiKey || '' };",
+   "para": "mm: l.syncKey || '', respostas: l.sceKey || '' };"
+  },
+  {
+   "nome": "c1 coleta: a chave não é conferida (o \"chave salva\" de antes)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const ch = (await conferirChaves(emp, ['toolbox'])).toolbox;",
+   "para": "const ch = { estado: 'ok', msg: '' };"
+  },
+  {
+   "nome": "c2 coleta: confere todas as chaves em vez de só a dela",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "const ch = (await conferirChaves(emp, ['toolbox'])).toolbox;",
+   "para": "const ch = (await conferirChaves(emp)).toolbox;"
+  },
+  {
+   "nome": "c3 coleta: chave recusada não sai como \"chave\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (ch.estado === 'recusada') return { estado: 'chave', msg: 'a TOOLBOX_KEY foi RECUSADA",
+   "para": "if (ch.estado === 'recusada') return { estado: 'erro', msg: 'a TOOLBOX_KEY foi RECUSADA"
+  },
+  {
+   "nome": "c4 coleta: chave recusada sai verde",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (ch.estado === 'recusada') return { estado: 'chave', msg: 'a TOOLBOX_KEY foi RECUSADA",
+   "para": "if (ch.estado === 'recusada') return { estado: 'ok', msg: 'a TOOLBOX_KEY foi RECUSADA"
+  },
+  {
+   "nome": "c5 coleta: chave que não deu pra conferir sai verde",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (ch.estado !== 'ok') return { estado: 'erro', msg: 'TOOLBOX_KEY: ' + ch.msg",
+   "para": "if (ch.estado === 'nunca') return { estado: 'erro', msg: 'TOOLBOX_KEY: ' + ch.msg"
+  },
+  {
+   "nome": "c6 coleta: a última tentativa que não saiu fica verde",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas",
+   "para": "if (s && s.ok === 'nunca' && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas"
+  },
+  {
+   "nome": "c7 coleta: sem a TOOLBOX_KEY guardada segue adiante",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (!c.coleta_key) return { estado: 'chave', msg: 'falta a TOOLBOX_KEY' };",
+   "para": ""
+  },
+  {
+   "nome": "c8 coleta: a recusa não diz o que fazer",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "o código da coleta NÃO está chegando ao estoque. Copie o valor de ' + ONDE_ESTA.toolbox() + ', cole no campo da TOOLBOX_KEY, salve e recarregue a página de Vendas do ML · ' + ultimo };",
+   "para": "o código da coleta NÃO está chegando ao estoque · ' + ultimo };"
+  },
+  {
+   "nome": "t1 tela: o campo da chave recusada não fica vermelho",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "$('k_' + id).className = c && c.estado === 'recusada' ? 'recusada' : '';",
+   "para": "$('k_' + id).className = '';"
+  },
+  {
+   "nome": "t2 tela: o resultado da chave sai sem o texto",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "$('st_' + id).textContent = c ? (SINAL[c.estado] || '') + c.msg : '';",
+   "para": "$('st_' + id).textContent = c ? (SINAL[c.estado] || '') : '';"
+  },
+  {
+   "nome": "t3 tela: o resultado da chave sai sem a cor do estado",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "$('st_' + id).className = 'kst' + (c ? ' ' + c.estado : '');",
+   "para": "$('st_' + id).className = 'kst';"
+  },
+  {
+   "nome": "t4 tela: a conferência que estoura deixa as chaves como \"certas\"",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "let r; try { r = await T.conferirChaves(emp0); } catch (e) { r = null; }",
+   "para": "let r; try { r = await T.conferirChaves(emp0); } catch (e) { r = Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'ok', msg: 'confere com a do servidor' }])); }"
+  },
+  {
+   "nome": "t5 tela: sem resposta da conferência, as chaves ficam sem aviso nenhum",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "CHAVES = r || Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'nao_sei', msg: 'não deu pra conferir agora — clique de novo em instantes' }]));",
+   "para": "CHAVES = r || {};"
+  },
+  {
+   "nome": "t6 tela: o resultado da empresa de antes entra na tela da nova",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "  if (EMP !== emp0) return;   /* a empresa mudou no meio: o resultado era da outra */\n",
+   "para": ""
+  },
+  {
+   "nome": "t7 tela: \"salvas e conferidas\" com uma só certa",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "es.every((e) => e === 'ok') ? 'chaves salvas e conferidas ✔'",
+   "para": "es.some((e) => e === 'ok') ? 'chaves salvas e conferidas ✔'"
+  },
+  {
+   "nome": "t8 tela: a recusada não é dita ao lado do botão",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "es.some((e) => e === 'recusada') ? 'chave recusada pelo servidor — veja acima'",
+   "para": "es.some((e) => e === 'nunca') ? 'chave recusada pelo servidor — veja acima'"
+  },
+  {
+   "nome": "t9 resumo: a chave recusada não aparece",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "return (rec.length ? '<div style=\"color:#fca5a5;font-weight:600\">❌ chave RECUSADA",
+   "para": "return (rec.length > 99 ? '<div style=\"color:#fca5a5;font-weight:600\">❌ chave RECUSADA"
+  },
+  {
+   "nome": "t10 resumo: a chave sem preencher não aparece",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "+ (falta.length ? '<div style=\"color:#fcd34d\">⚠️ chave sem preencher",
+   "para": "+ (falta.length > 99 ? '<div style=\"color:#fcd34d\">⚠️ chave sem preencher"
+  },
+  {
+   "nome": "t11 resumo: a que não deu pra conferir não aparece",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "+ (ns.length ? '<div style=\"color:#fcd34d\">⚠️ não deu pra conferir agora",
+   "para": "+ (ns.length > 99 ? '<div style=\"color:#fcd34d\">⚠️ não deu pra conferir agora"
+  },
+  {
+   "nome": "t12 resumo: \"tudo certo\" com chave recusada",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "const chavesCertas = () => !CHAVES || Object.keys(CHAVES).every((k) => CHAVES[k].estado === 'ok');",
+   "para": "const chavesCertas = () => true;"
+  },
+  {
+   "nome": "t13 resumo: o nome da chave recusada não é dito",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map((k) => NOME_CHAVE[k] || k);",
+   "para": "const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map(() => 'uma chave');"
+  },
+  {
+   "nome": "t14 o \"atualizar e validar tudo\" não confere as chaves",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "    await conferirChaves();   /* 2.1.33: as chaves primeiro — cada uma com o seu \"confere\" ou \"recusada\" */\n",
+   "para": ""
+  },
+  {
+   "nome": "t15 o Salvar não confere (só grava)",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "try { await _perm; await salvarChaves(); await conferirChaves(); } finally",
+   "para": "try { await _perm; await salvarChaves(); } finally"
+  },
+  {
+   "nome": "t16 o Salvar confere sem gravar antes (confere a chave velha)",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "try { await _perm; await salvarChaves(); await conferirChaves(); } finally",
+   "para": "try { await _perm; await conferirChaves(); await salvarChaves(); } finally"
+  },
+  {
+   "nome": "t17 mexer no campo não apaga o resultado dele",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "addEventListener('input', () => { if (CHAVES && CHAVES[id]) { delete CHAVES[id]; desenharChaves(); } });",
+   "para": "addEventListener('input', () => {});"
+  },
+  {
+   "nome": "t18 trocar a empresa não apaga a conferência da anterior",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "  CHAVES = null; desenharChaves(); $('salvo').textContent = '';   /* a conferência era pela empresa de antes */\n",
+   "para": ""
+  },
+  {
+   "nome": "t19 a empresa trocada em outra tela não apaga a conferência",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "    CHAVES = null; desenharChaves(); $('salvo').textContent = '';\n    $('resumo').textContent = 'a empresa foi trocada em outra tela",
+   "para": "    $('resumo').textContent = 'a empresa foi trocada em outra tela"
+  },
+  {
+   "nome": "t20 sem empresa escolhida, confere mesmo assim",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "if (!EMP) { CHAVES = null; desenharChaves(); $('salvo').textContent = 'chaves salvas — escolha a empresa pra conferir'; return; }",
+   "para": ""
+  },
+  {
+   "nome": "m1 Madeira: a conferência responde a qualquer método",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "if (p === '/' + MOD + '/conferir-chave' && req.method === 'GET') { json(res, 200, { ok: true }); return true; }",
+   "para": "if (p === '/' + MOD + '/conferir-chave') { json(res, 200, { ok: true }); return true; }",
+   "testes": [
+    "scripts/teste-mm-zpl-pela-extensao.js"
+   ]
+  },
+  {
+   "nome": "m2 Madeira: a conferência não responde o \"ok\"",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "'/conferir-chave' && req.method === 'GET') { json(res, 200, { ok: true }); return true; }",
+   "para": "'/conferir-chave' && req.method === 'GET') { json(res, 200, {}); return true; }",
+   "testes": [
+    "scripts/teste-mm-zpl-pela-extensao.js"
+   ]
+  },
+  {
+   "nome": "m3 Madeira: a rota da conferência some",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "      if (p === '/' + MOD + '/conferir-chave' && req.method === 'GET') { json(res, 200, { ok: true }); return true; }\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-mm-zpl-pela-extensao.js"
+   ]
+  },
+  {
+   "nome": "m4 Madeira: a conferência responde sem a chave",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "      if (!autorizado(req, urlObj)) { json(res, 401, { erro: 'chave inválida ou ausente (?k=)' }); return true; }\n\n      /* 19/12 (Toolbox 2.1.33",
+   "para": "      if (!autorizado(req, urlObj) && !/conferir-chave$/.test(p)) { json(res, 401, { erro: 'chave inválida ou ausente (?k=)' }); return true; }\n\n      /* 19/12 (Toolbox 2.1.33",
+   "testes": [
+    "scripts/teste-mm-zpl-pela-extensao.js"
+   ]
+  }
+ ]
+}

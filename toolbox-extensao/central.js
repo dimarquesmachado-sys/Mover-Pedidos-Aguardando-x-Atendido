@@ -38,16 +38,59 @@ function desenhar() {
 
 async function salvarChaves() {
   await T.gravarChaves({ admin: $('k_admin').value, toolbox: $('k_toolbox').value, mm: $('k_mm').value, respostas: $('k_respostas').value }, EMP);
-  $('salvo').textContent = 'chaves salvas ✔'; setTimeout(() => { $('salvo').textContent = ''; }, 2500);
+  $('salvo').textContent = 'chaves salvas ✔'; setTimeout(() => { if ($('salvo').textContent === 'chaves salvas ✔') $('salvo').textContent = ''; }, 2500);
 }
+
+/* 2.1.33 (19/12 — o dono, depois de dois dias com o código da coleta parado por uma chave trocada no Render e a Central
+   dizendo "chave salva": "se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?" …
+   "as outras chaves tb precisam dizer se tão certas e foi tudo OK ou se erro por conta de chave incorreta, pra cada chave e
+   pra cada loja"). Salvar (e o "atualizar e validar tudo") CONFERE cada chave no servidor que a usa, pela empresa desta
+   instalação (tb-acoes.js › conferirChaves), e o resultado fica embaixo do campo dela: confere / recusada (com de onde
+   copiar) / não deu pra conferir. Mexer num campo apaga o resultado dele (o que está escrito já não é o que foi conferido). */
+const CAMPOS = ['admin', 'toolbox', 'mm', 'respostas'];
+const NOME_CHAVE = { admin: 'ADMIN_KEY', toolbox: 'TOOLBOX_KEY', mm: 'Madeira Madeira', respostas: 'Respostas Rápidas' };
+const SINAL = { ok: '✅ ', recusada: '❌ ', nao_sei: '⚠️ ', vazia: '⚠️ ' };
+let CHAVES = null;   /* id → { estado, msg } da última conferência desta tela (null = ainda não conferidas) */
+function desenharChaves() {
+  for (const id of CAMPOS) {
+    const c = CHAVES && CHAVES[id];
+    $('st_' + id).className = 'kst' + (c ? ' ' + c.estado : '');
+    $('st_' + id).textContent = c ? (SINAL[c.estado] || '') + c.msg : '';
+    $('k_' + id).className = c && c.estado === 'recusada' ? 'recusada' : '';
+  }
+}
+async function conferirChaves() {
+  if (!EMP) { CHAVES = null; desenharChaves(); $('salvo').textContent = 'chaves salvas — escolha a empresa pra conferir'; return; }
+  const emp0 = EMP;
+  $('salvo').textContent = 'conferindo as chaves no servidor…';
+  let r; try { r = await T.conferirChaves(emp0); } catch (e) { r = null; }
+  if (EMP !== emp0) return;   /* a empresa mudou no meio: o resultado era da outra */
+  /* sem resposta da conferência, cada chave fica "não deu pra conferir" — nunca "certa" por falta de resposta */
+  CHAVES = r || Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'nao_sei', msg: 'não deu pra conferir agora — clique de novo em instantes' }]));
+  desenharChaves();
+  const es = Object.keys(CHAVES).map((k) => CHAVES[k].estado);
+  $('salvo').textContent = !r ? 'não consegui conferir as chaves agora' : es.every((e) => e === 'ok') ? 'chaves salvas e conferidas ✔' : es.some((e) => e === 'recusada') ? 'chave recusada pelo servidor — veja acima' : 'chaves salvas — veja acima o que falta';
+}
+/* a linha das chaves no resumo: quem foi recusada, pelo nome ('' = nada a dizer) */
+function resumoDasChaves() {
+  if (!CHAVES) return '';
+  const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map((k) => NOME_CHAVE[k] || k);
+  const rec = de('recusada'), falta = de('vazia'), ns = de('nao_sei');
+  return (rec.length ? '<div style="color:#fca5a5;font-weight:600">❌ chave RECUSADA pelo servidor: ' + esc(rec.join(', ')) + ' — veja no quadro das chaves de onde copiar.</div>' : '')
+    + (falta.length ? '<div style="color:#fcd34d">⚠️ chave sem preencher: ' + esc(falta.join(', ')) + '.</div>' : '')
+    + (ns.length ? '<div style="color:#fcd34d">⚠️ não deu pra conferir agora: ' + esc(ns.join(', ')) + ' — clique de novo em instantes.</div>' : '');
+}
+const chavesCertas = () => !CHAVES || Object.keys(CHAVES).every((k) => CHAVES[k].estado === 'ok');
 
 function resumir() {
   const itens = T.itensDa(EMP).map((i) => ESTADO[i.id]).filter(Boolean);
-  if (!itens.length) { $('resumo').textContent = ''; return; }
+  const dasChaves = resumoDasChaves();
+  if (!itens.length) { $('resumo').innerHTML = dasChaves || (CHAVES && Object.keys(CHAVES).length ? '<span style="color:#86efac">✅ as ' + Object.keys(CHAVES).length + ' chaves conferem com o servidor.</span>' : ''); return; }
   const pend = itens.filter((e) => !ehOk(e.estado));
-  $('resumo').innerHTML = pend.length
+  $('resumo').innerHTML = dasChaves + (pend.length
     ? '<span style="color:#fcd34d">' + (itens.length - pend.length) + ' de ' + itens.length + ' certos — falta resolver ' + pend.length + ' (veja acima o que cada um pede) e clicar de novo.</span>'
-    : '<span style="color:#86efac">✅ tudo certo: ' + itens.length + ' módulos conferidos.</span>';
+    : chavesCertas() ? '<span style="color:#86efac">✅ tudo certo: ' + itens.length + ' módulos conferidos' + (CHAVES ? ' e as chaves conferem com o servidor' : '') + '.</span>'
+      : '<span style="color:#fcd34d">os ' + itens.length + ' módulos responderam, mas há chave pra acertar (acima).</span>');
 }
 
 /* 2.1.16: as permissões de site são pedidas NO CLIQUE, antes de qualquer espera — o Firefox só aceita o pedido dentro do
@@ -84,6 +127,7 @@ async function rodarTudo() {
     await _perm;
     if (!contaCerta()) return;
     await salvarChaves();
+    await conferirChaves();   /* 2.1.33: as chaves primeiro — cada uma com o seu "confere" ou "recusada" */
     $('resumo').textContent = 'conferindo os módulos, um por vez…';
     const emp0 = EMP, vezes = {};
     for (const i of T.itensDa(emp0)) vezes[i.id] = novaVez(i.id);
@@ -111,6 +155,7 @@ $('emp').addEventListener('change', async () => {
   if (EMP) await chrome.storage.local.set({ tb_empresa: EMP }); else await chrome.storage.local.remove('tb_empresa');
   for (const k of Object.keys(ESTADO)) delete ESTADO[k];
   for (const k of Object.keys(VEZ)) VEZ[k]++;   /* resultado atrasado da empresa anterior não entra na tela da nova */
+  CHAVES = null; desenharChaves(); $('salvo').textContent = '';   /* a conferência era pela empresa de antes */
   $('resumo').textContent = '';
   desenhar();
 });
@@ -124,10 +169,20 @@ try {
     for (const k of Object.keys(ESTADO)) delete ESTADO[k];
     for (const k of Object.keys(VEZ)) VEZ[k]++;
     for (const k of Object.keys(ANDANDO)) delete ANDANDO[k];
+    CHAVES = null; desenharChaves(); $('salvo').textContent = '';
     $('resumo').textContent = 'a empresa foi trocada em outra tela — os módulos agora são os desta empresa; confira de novo';
     desenhar();
   });
 } catch (e) { /* fora da extensão */ }
-$('salvar').addEventListener('click', salvarChaves);
+/* Salvar: grava e CONFERE (a permissão de site é pedida no clique — o Firefox só aceita dentro do gesto) */
+async function salvarEConferir() {
+  if (RODANDO) return;
+  const _perm = pedirPermissoesNoClique();
+  RODANDO = true; desenhar();
+  try { await _perm; await salvarChaves(); await conferirChaves(); } finally { RODANDO = false; desenhar(); resumir(); }
+}
+$('salvar').addEventListener('click', salvarEConferir);
+/* mexeu no campo: o resultado que estava embaixo dele já não vale pro que está escrito */
+for (const id of CAMPOS) $('k_' + id).addEventListener('input', () => { if (CHAVES && CHAVES[id]) { delete CHAVES[id]; desenharChaves(); } });
 $('tudo').addEventListener('click', rodarTudo);
 iniciar();
