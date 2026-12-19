@@ -1,0 +1,117 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A331 — a capacidade de checkout declarava uma pasta que o embarque não instalava; a empresa do contrato ganha o checkout da AMB com os dados dela e os tokens do fiscal dela",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-checkout-empresa-nova.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o resolvedor esquece a instância do fiscal (vai direto na pasta que não existe)",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "  if (montada && montada.mlTokenManager) return montada.mlTokenManager;\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 uma peça volta a dar require no caminho do token do ML",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "garantirTokenML: () => cfg.carregarMlTokenManager().garantirTokenML(),",
+   "para": "garantirTokenML: () => require(path.join(RAIZ, cfg.mlTokenManager)).garantirTokenML(),"
+  },
+  {
+   "nome": "c3 o fiscal do contrato não entrega as peças",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "  _montadas.set(e.id, pecas);",
+   "para": ""
+  },
+  {
+   "nome": "c4 o checkout cria um SEGUNDO gerenciador do token do Bling",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "  const garantirToken = (...a) => c.fiscais.tokenManager.garantirToken(...a);",
+   "para": "  const _tmSegundo = Object.assign({}, c.fiscais.tokenManager); const garantirToken = (...a) => _tmSegundo.garantirToken(...a);"
+  },
+  {
+   "nome": "c5 o F3 grava as travadas fora da pasta do checkout",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "    rotulo, pecas, dirTravadas,",
+   "para": "    rotulo, pecas,"
+  },
+  {
+   "nome": "c6 a pasta das travadas vale até pra quem não tem checkout",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "  const dirTravadas = registro.temCapacidade(e.id, 'checkout') === true",
+   "para": "  const dirTravadas = true"
+  },
+  {
+   "nome": "c7 a pasta do cache ignora a env da empresa",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "  return (v != null && String(v).trim() !== '') ? v : '/data/cache-offline/' + ck.id;",
+   "para": "  return '/data/cache-offline/' + ck.id;"
+  },
+  {
+   "nome": "c8 sobe sem a situação atendido",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "  if (!(Number.isInteger(sit) && sit > 0)) faltam.push(",
+   "para": "  if (false) faltam.push("
+  },
+  {
+   "nome": "c9 aceita canal que não existe",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "!/^\\d+$/.test(String(id)) || !CANAIS.has(String(c))",
+   "para": "!/^\\d+$/.test(String(id))"
+  },
+  {
+   "nome": "c10 aceita alíquota de reserva zero",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "  if (!(reserva > 0)) faltam.push(",
+   "para": "  if (!(reserva >= 0)) faltam.push("
+  },
+  {
+   "nome": "c11 volta a exigir o emitente (que é aprendido da 1ª NF)",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "  if (em.vazio) emitente = undefined;",
+   "para": "  if (em.vazio) faltam.push(P + 'EMITENTE');"
+  },
+  {
+   "nome": "c12 o dashboard sai com as alíquotas da AMB",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK, aliqPadrao: C.ALIQ_RESERVA },",
+   "para": "Object.assign({ defaultAliq: { '2026-12': 8.82 }, aliqPadrao: C.ALIQ_RESERVA },"
+  },
+  {
+   "nome": "c13 o checkout responde nas rotas da AMB",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "const EMP = C.emp, ID = C.id, TAG = C.tag, P = C.P, MODULO = C.modulo,",
+   "para": "const EMP = C.emp, ID = C.id, TAG = C.tag, P = C.P, MODULO = 'amb-checkout-offline',"
+  },
+  {
+   "nome": "c14 checkout sem configuração vira loja fantasma (o boot engole o erro)",
+   "arquivo": "config/empresas.js",
+   "de": "  aplicacoes.push(require('../lib/checkout/montar-checkout-empresa').montarCheckoutEmpresa(l.id, { registro: _registro }));",
+   "para": "  try { aplicacoes.push(require('../lib/checkout/montar-checkout-empresa').montarCheckoutEmpresa(l.id, { registro: _registro })); } catch (e) { console.warn(e.message); continue; }"
+  },
+  {
+   "nome": "c15 monta checkout pra quem não declara a capacidade",
+   "arquivo": "config/empresas.js",
+   "de": "  if (!_registro || _registro.temCapacidade(l.id, 'checkout') !== true) continue;",
+   "para": "  if (!_registro) continue;"
+  },
+  {
+   "nome": "c16 a versão volta a exigir a pasta da empresa",
+   "arquivo": "lib/checkout/versao-checkout.js",
+   "de": "  const daEmpresa = fs.existsSync(path.join(RAIZ, pasta)) ? [[pasta, /\\.js$/]] : [];",
+   "para": "  const daEmpresa = [[pasta, /\\.js$/]];"
+  },
+  {
+   "nome": "c17 o dashboard herda o último mês em vez da reserva (Codex #1410)",
+   "arquivo": "lib/checkout/montar-checkout-empresa.js",
+   "de": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK, aliqPadrao: C.ALIQ_RESERVA },",
+   "para": "Object.assign({ defaultAliq: DEFAULT_ALIQ_BK },"
+  },
+  {
+   "nome": "c18 SKIP_EMPRESAS com o id do checkout não desliga o checkout (Codex #1410)",
+   "arquivo": "config/empresas.js",
+   "de": "  if (SKIP.has(_moduloCk)) {",
+   "para": "  if (false) {"
+  }
+ ]
+}

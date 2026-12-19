@@ -148,7 +148,10 @@ const reg = carregar({ caminho: arqContrato, servico: 'mover-pedidos' });
     'ML_TOKEN_FILE', 'AMBIMG_TOKEN_FILE', 'GOODIMG_TOKEN_FILE', 'LIXAS_TOKEN_FILE', 'ESTOQUE_TOKEN_FILE', 'ESTOQUE_GIRASSOL_TOKEN_FILE',
     'ESTOQUE_GIRASSOL_INDICE_EAN_FILE', 'FRAGIL_TOKEN_FILE', 'FRAGIL_INDICE_EAN_FILE', 'CANARIO_MODULOS_FILE', 'CANARIO_TOKENS_FILE'];
   const env = Object.assign({}, process.env, { ADMIN_KEY: 'chave-do-teste', ML_FULL_CONF_ARQ: path.join(tmp, 'conf.json'),
-    CONTRATO_EMPRESAS_ARQ: arqContrato, PORT: String(porta), EMPRESAS: 'girassol,good,aurora', AURORA_ME_LOJA_IDS: '123456' });
+    CONTRATO_EMPRESAS_ARQ: arqContrato, PORT: String(porta), EMPRESAS: 'girassol,good,aurora', AURORA_ME_LOJA_IDS: '123456',
+    /* 18/12/2026 (Codex A331, #1410): a aurora declara "checkout" — o checkout dela sobe junto e pede o que é DELA */
+    AURORABKP_SIT_ATENDIDO: '9', AURORABKP_LOJA_MKT: JSON.stringify({ 203000001: 'ml' }), AURORABKP_ALIQ: JSON.stringify({ '2026-12': 6.5 }),
+    AURORABKP_ALIQ_RESERVA: '7', AURORABKP_CACHE_DIR: path.join(tmp, 'aurorabkp_cache_dir'), AURORABKP_ARQUIVO_DIR: path.join(tmp, 'aurorabkp_arquivo_dir') });
   delete env.SKIP_EMPRESAS;
   for (const e of ENVS_DIR) env[e] = path.join(tmp, e.toLowerCase());
   for (const e of ENVS_ARQ) env[e] = path.join(tmp, e.toLowerCase() + '.json');

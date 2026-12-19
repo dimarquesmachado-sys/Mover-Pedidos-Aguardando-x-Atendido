@@ -79,12 +79,16 @@ const ENVS_ARQ = ['AMB_TOKEN_FILE', 'AMB_NF_TOKEN_FILE', 'AMB_ML_TOKEN_FILE', 'G
   'GOODIMG_TOKEN_FILE', 'LIXAS_TOKEN_FILE', 'ESTOQUE_TOKEN_FILE', 'ESTOQUE_GIRASSOL_TOKEN_FILE',
   'ESTOQUE_GIRASSOL_INDICE_EAN_FILE', 'FRAGIL_TOKEN_FILE', 'FRAGIL_INDICE_EAN_FILE',
   'CANARIO_MODULOS_FILE', 'CANARIO_TOKENS_FILE'];
+/* 18/12/2026 (Codex A331, #1410): ela declara "checkout" — ativada, o checkout dela sobe junto e pede o que é DELA */
+const CHECKOUT_AURORA = { AURORABKP_SIT_ATENDIDO: '9', AURORABKP_LOJA_MKT: JSON.stringify({ 203000001: 'ml' }),
+  AURORABKP_ALIQ: JSON.stringify({ '2026-12': 6.5 }), AURORABKP_ALIQ_RESERVA: '7' };
 function envDoTeste(extra) {
   const env = Object.assign({}, process.env, {
     ADMIN_KEY: 'teste-ci', ML_FULL_CONF_ARQ: path.join(tmp, 'conf.json'), CONTRATO_EMPRESAS_ARQ: arq, PORT: '0',
   });
   /* a env do processo que roda a bateria não pode escolher o cenário por este teste */
-  for (const k of ['EMPRESAS', 'SKIP_EMPRESAS', 'AURORA_ME_LOJA_IDS']) delete env[k];
+  for (const k of ['EMPRESAS', 'SKIP_EMPRESAS', 'AURORA_ME_LOJA_IDS'].concat(Object.keys(CHECKOUT_AURORA))) delete env[k];
+  env.AURORABKP_CACHE_DIR = path.join(tmp, 'aurorabkp_cache_dir'); env.AURORABKP_ARQUIVO_DIR = path.join(tmp, 'aurorabkp_arquivo_dir');
   for (const e of ENVS_DIR) env[e] = path.join(tmp, e.toLowerCase());
   for (const e of ENVS_ARQ) env[e] = path.join(tmp, e.toLowerCase() + '.json');
   return Object.assign(env, extra || {});
@@ -123,11 +127,16 @@ const CFG = 'require(' + JSON.stringify(path.join(raiz, 'config', 'empresas.js')
     '[EMPRESA-EM-PREPARACAO] ativada de propósito SEM o canal, a montagem tem que RECUSAR (como sempre) — saída: ' +
     (semCanal.match(/Error:[^\n]{0,160}/) || [semCanal.slice(-160)])[0]);
 
-  const comCanal = rodar(CFG, { EMPRESAS: 'girassol,good,amb,aurora', AURORA_ME_LOJA_IDS: '123456' });
+  const semCheckout = rodar(CFG, { EMPRESAS: 'girassol,good,amb,aurora', AURORA_ME_LOJA_IDS: '123456' });
+  assert.ok(!semCheckout.includes('CONFIG_OK') && /checkout de "aurora" pendente — falta: AURORABKP_SIT_ATENDIDO/.test(semCheckout),
+    '[EMPRESA-EM-PREPARACAO] ativada com o canal mas sem a configuração do checkout, a montagem tem que RECUSAR dizendo o quê — saída: ' +
+    (semCheckout.match(/Error:[^\n]{0,160}/) || [semCheckout.slice(-160)])[0]);
+
+  const comCanal = rodar(CFG, Object.assign({ EMPRESAS: 'girassol,good,amb,aurora', AURORA_ME_LOJA_IDS: '123456' }, CHECKOUT_AURORA));
   assert.ok(comCanal.includes('CONFIG_OK') && /loja "aurora" montada a partir do contrato/.test(comCanal),
     '[EMPRESA-EM-PREPARACAO] ativada com o canal, a empresa tem que ser montada');
 
-  const retirada = rodar(CFG, { EMPRESAS: 'girassol,good,amb,aurora', AURORA_ME_LOJA_IDS: '123456', SKIP_EMPRESAS: 'aurora' });
+  const retirada = rodar(CFG, Object.assign({ EMPRESAS: 'girassol,good,amb,aurora', AURORA_ME_LOJA_IDS: '123456', SKIP_EMPRESAS: 'aurora' }, CHECKOUT_AURORA));
   assert.ok(retirada.includes('CONFIG_OK') && !/loja "aurora" montada/.test(retirada) && /"aurora" .*pulada/.test(retirada),
     '[EMPRESA-EM-PREPARACAO] SKIP_EMPRESAS tem que retirar a empresa mesmo citada em EMPRESAS');
 }

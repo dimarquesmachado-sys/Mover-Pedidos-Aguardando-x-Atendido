@@ -42,8 +42,8 @@
   {
    "nome": "v6 o token do ML carregado na montagem",
    "arquivo": "lib/checkout/vendas-dia-empresa.js",
-   "de": "  const tokenML = () => require(path.join(RAIZ, cfg.mlTokenManager));",
-   "para": "  const _tk = (() => { try { return require(path.join(RAIZ, cfg.mlTokenManager)); } catch (e) { return null; } })(); const tokenML = () => _tk;"
+   "de": "  const tokenML = () => cfg.carregarMlTokenManager();",
+   "para": "  const _tk = (() => { try { return cfg.carregarMlTokenManager(); } catch (e) { return null; } })(); const tokenML = () => _tk;"
   },
   {
    "nome": "v7 o gravador do frete de outra instancia",

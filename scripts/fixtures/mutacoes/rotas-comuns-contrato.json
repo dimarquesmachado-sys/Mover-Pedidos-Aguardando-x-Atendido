@@ -20,7 +20,7 @@
   {
    "nome": "k3 o token do ML da Girassol pra todas",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "  const mlTokenManager = o.mlTokenManager || (() => require(path.join(_RAIZ, _cfg.mlTokenManager)));\n",
+   "de": "  const mlTokenManager = o.mlTokenManager || (() => _cfg.carregarMlTokenManager());\n",
    "para": "  const mlTokenManager = o.mlTokenManager || (() => require(path.join(_RAIZ, 'girassol/mlTokenManager')));\n"
   },
   {

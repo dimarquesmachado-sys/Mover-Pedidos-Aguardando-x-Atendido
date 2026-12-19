@@ -26,14 +26,14 @@
   {
    "nome": "k4 a hora sem a pasta da empresa",
    "arquivo": "lib/checkout/versao-checkout.js",
-   "de": "pastas: SERVIDOR.concat([[pasta, /\\.js$/]]) }",
+   "de": "pastas: SERVIDOR.concat(daEmpresa) }",
    "para": "pastas: SERVIDOR }"
   },
   {
    "nome": "k5 a hora com as pastas de todas",
    "arquivo": "lib/checkout/versao-checkout.js",
-   "de": "pastas: SERVIDOR.concat([[pasta, /\\.js$/]]) }",
-   "para": "pastas: SERVIDOR.concat([[pasta, /\\.js$/], ['amb-checkout-offline', /\\.js$/]]) }"
+   "de": "pastas: SERVIDOR.concat(daEmpresa) }",
+   "para": "pastas: SERVIDOR.concat(daEmpresa, [['amb-checkout-offline', /\\.js$/]]) }"
   },
   {
    "nome": "k6 pasta invalida passa",

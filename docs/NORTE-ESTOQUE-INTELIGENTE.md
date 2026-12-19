@@ -113,7 +113,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
-| 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
+| 8b3 | Troca de lugar (o que sobe, o que desce) | 🔄 ✅ (8b3a) a conta · ⬜ (8b3b) a rota e a lista de sábado de madrugada · ⬜ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ⬜ |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
@@ -699,6 +699,17 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Aceite (Codex).** O ganho estimado é dito em visitas (e subidas de empilhadeira) por semana; a troca não passa do peso nem
   da medida dos dois lados; a casa só muda pela troca, com o papel gravado junto; peça solta de A/B não vai pro aéreo; a lista é
   de madrugada, nunca no horário do galpão.
+- **Feito (8b3a, 19/12) — a conta** (`lib/galpao-troca › propor`, pura; pra uma empresa, olhando o galpão das duas). **Desce** o produto
+  A ou B SEM casa (o 🏠 Casas não achou posição 🟢/🟡 livre pra ele) que hoje é pego no alto (🟠 escada, 🔴 empilhadeira): uma posição
+  dele lá, só dele — a da peça solta primeiro. **Sobe** o C (ou o que não teve visita na janela do giro; o do giro sem classe, não: vale
+  B) de uma posição 🟢/🟡 que não é casa de ninguém (das duas empresas). As duas posições só com aquele produto e todo livre (nada escolhido por lista aberta); cada lado
+  cabe no outro pela conta do quanto cabe (sem a conta, a troca não entra); a unidade que sobe de 25 kg ou mais não vai acima do nível
+  01 (D3) e o peso que não se sabe vai dito. O ganho: (as visitas por dia de quem desce − as de quem sobe) × 7, por semana. A lista,
+  uma troca de cada vez: a de mais ganho (de cada um, a posição da peça solta antes da de caixa), cada produto e cada posição numa
+  troca só, até 10 (D8). **Espera o inventário:** a troca
+  muda a casa pra onde o produto não está — o D18 segura isso até o 📋 Inventário terminado; até lá, nenhuma. **Por empresa:** os dois
+  produtos da troca são da mesma empresa (o C da outra empresa numa posição boa fica pra depois: a troca entre as duas precisa das
+  listas e do bipe das duas) e o limite de 10 vale pra cada uma.
 
 ### 8b4 — Contagem cíclica
 
@@ -753,7 +764,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D5 | **O tamanho da área de picking** (o volume que as casas somam, dividido pela raiz quadrada) e a folga do mínimo | as casas que existirem (a soma do que cabe nelas); mínimo = 2 dias de peças, nunca menos que o maior pedido comum |
 | D6 | Estante: **pode dividir bandeja** entre produtos? | sim, na estante (até 2 produtos por bandeja); no porta-palete, nunca |
 | D7 | O que é **posição mal usada** (o % do que cabe) | menos de 20% |
-| D8 | **Quantas trocas de lugar** por semana, e em que dia | 10, no sábado |
+| D8 | **Quantas trocas de lugar** por semana, e em que dia | 10 por empresa, no sábado (de madrugada) |
 | D9 | A **frequência da contagem cíclica** por classe | A 30 dias, B 60, C 90 |
 | D10 | A **meta** das visitas em 🟢/🟡 | 90% |
 | D11 | Produto que sai em **caixa fechada inteira** (atacado) tem casa de caixas fechadas? Quais? | não; toda casa é de peças soltas até o dono apontar um |
