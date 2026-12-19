@@ -1,0 +1,170 @@
+{
+  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica)",
+  "testes": [
+    "scripts/teste-galpao-ciclica.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "c1 o A a cada 60",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const INTERVALO = { A: 30, B: 60, C: 90 };",
+      "para": "const INTERVALO = { A: 60, B: 60, C: 90 };"
+    },
+    {
+      "nome": "c2 o C a cada 60",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const INTERVALO = { A: 30, B: 60, C: 90 };",
+      "para": "const INTERVALO = { A: 30, B: 60, C: 60 };"
+    },
+    {
+      "nome": "c3 o sem classe vale C",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const SEM_CLASSE = 'B';",
+      "para": "const SEM_CLASSE = 'C';"
+    },
+    {
+      "nome": "c4 a classe torta vale",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  return INTERVALO[c] ? c : SEM_CLASSE;",
+      "para": "  return c || SEM_CLASSE;"
+    },
+    {
+      "nome": "c5 sem hora segue",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  if (!Number.isFinite(agora)) return { contar: [], resumo };",
+      "para": "  if (false) return { contar: [], resumo };"
+    },
+    {
+      "nome": "c6 a excluída entra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    if (excluir.has(codigo)) continue;\n",
+      "para": "\n"
+    },
+    {
+      "nome": "c7 o item zerado conta",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "&& it.sku && Number(it.qtd) > 0);",
+      "para": "&& it.sku);"
+    },
+    {
+      "nome": "c8 a sem data vira recente",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "return Number.isFinite(t) ? (agora - t) / DIA_MS : Infinity; });",
+      "para": "return Number.isFinite(t) ? (agora - t) / DIA_MS : 0; });"
+    },
+    {
+      "nome": "c9 a classe menos exigente",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "      if (classe === null || prazo < INTERVALO[classe]) classe = c;",
+      "para": "      if (classe === null || prazo > INTERVALO[classe]) classe = c;"
+    },
+    {
+      "nome": "c10 o atraso pelo menor",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "      atraso = Math.max(atraso, (idades[i] - prazo) / prazo);",
+      "para": "      atraso = Math.min(atraso === -Infinity ? Infinity : atraso, (idades[i] - prazo) / prazo);"
+    },
+    {
+      "nome": "c11 o atraso sem o tamanho do prazo",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "      atraso = Math.max(atraso, (idades[i] - prazo) / prazo);",
+      "para": "      atraso = Math.max(atraso, idades[i] - prazo);"
+    },
+    {
+      "nome": "c12 a divergência contada depois vale",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const contadaDepois = Number.isFinite(td) && its.some(",
+      "para": "const contadaDepois = false && its.some("
+    },
+    {
+      "nome": "c13 a divergência sem a tolerância do segundo",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "return Number.isFinite(t) && t > td + 1000; });",
+      "para": "return Number.isFinite(t) && t > td; });"
+    },
+    {
+      "nome": "c14 a divergência na hora",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "!contadaDepois && agora - td >= DIVERGENCIA_DIAS * DIA_MS)",
+      "para": "!contadaDepois)"
+    },
+    {
+      "nome": "c15 a divergência de 6 dias",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const DIVERGENCIA_DIAS = 7;",
+      "para": "const DIVERGENCIA_DIAS = 6;"
+    },
+    {
+      "nome": "c16 a vencida no último dia não entra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    if (atraso >= 0) { todas.push(Object.assign({ motivo: 'classe'",
+      "para": "    if (atraso > 0) { todas.push(Object.assign({ motivo: 'classe'"
+    },
+    {
+      "nome": "c17 a barata com 4",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const BARATA_PECAS = 3;",
+      "para": "const BARATA_PECAS = 4;"
+    },
+    {
+      "nome": "c18 a barata contada ontem",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "&& maisNova >= BARATA_DIAS) todas.push(",
+      "para": "&& maisVelha >= BARATA_DIAS) todas.push("
+    },
+    {
+      "nome": "c19 a barata com 6 dias",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const BARATA_DIAS = 7;",
+      "para": "const BARATA_DIAS = 6;"
+    },
+    {
+      "nome": "c20 a divergência mais nova primeiro",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "{ motivo: 'divergencia', _ordem: [0, td] }",
+      "para": "{ motivo: 'divergencia', _ordem: [0, -td] }"
+    },
+    {
+      "nome": "c21 a classe menos atrasada primeiro",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "{ motivo: 'classe', _ordem: [1, -atraso] }",
+      "para": "{ motivo: 'classe', _ordem: [1, atraso] }"
+    },
+    {
+      "nome": "c22 a barata mais nova primeiro",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "{ motivo: 'barata', _ordem: [2, -maisVelha] }",
+      "para": "{ motivo: 'barata', _ordem: [2, maisVelha] }"
+    },
+    {
+      "nome": "c23 a barata antes da classe",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "{ motivo: 'barata', _ordem: [2, -maisVelha] }",
+      "para": "{ motivo: 'barata', _ordem: [0.5, -maisVelha] }"
+    },
+    {
+      "nome": "c24 o limite ignorado",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "contar: todas.slice(0, limite).map(",
+      "para": "contar: todas.slice(0).map("
+    },
+    {
+      "nome": "c25 o limite torto aceito",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;",
+      "para": "const limite = Number(x.limite) || LIMITE;"
+    },
+    {
+      "nome": "c26 o resumo depois do limite",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const t of todas) resumo[t.motivo]++;\n  resumo.total = todas.length;",
+      "para": "  for (const t of todas.slice(0, limite)) resumo[t.motivo]++;\n  resumo.total = Math.min(todas.length, limite);"
+    },
+    {
+      "nome": "c27 sem as peças",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    const pecas = its.reduce((s, it) => s + Number(it.qtd), 0);",
+      "para": "    const pecas = its.length;"
+    }
+  ]
+}
