@@ -1,0 +1,255 @@
+{
+ "origem": "19/12/2026 — Codex no #1421: o Mês/Ano não aplicavam a tabela de comissão do MadeiraMadeira por grupo (o pedido sem a comissão do Bling ficava fora da conta da margem, enquanto os dias recentes a estimavam). O dono: \"já ajusta pra resolver em qqer marketplace e pra todos e sempre\".",
+ "_nota": "A rota de produção (lib/checkout/historico) com o Supabase simulado, as três empresas: o agregado, a lista e a busca; a regra do servidor comparada letra por letra com a da tela; e a margem comparada com o calcPL da tela.",
+ "testes": [
+  "scripts/teste-historico-madeira-grupos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h01 a tabela do servidor diverge da tela (Estofados a 18%)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "  ['Estofados', 19, [",
+   "para": "  ['Estofados', 18, ["
+  },
+  {
+   "nome": "h02 a taxa fixa do Madeira Envios some",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "const FIXA_POR_PEDIDO = 5;",
+   "para": "const FIXA_POR_PEDIDO = 0;"
+  },
+  {
+   "nome": "h03 o padrão do sem grupo deixa de ser o da tela",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "const TAXA_SEM_GRUPO = 17.6;",
+   "para": "const TAXA_SEM_GRUPO = 19;"
+  },
+  {
+   "nome": "h04 o % da ⚙️ é ignorado",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "  return (t != null && Number.isFinite(Number(t)) && Number(t) > 0) ? Number(t) : TAXA_SEM_GRUPO;",
+   "para": "  return TAXA_SEM_GRUPO;"
+  },
+  {
+   "nome": "h05 o zero da ⚙️ vale como % (0 = não configurado)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "Number.isFinite(Number(t)) && Number(t) > 0) ? Number(t) : TAXA_SEM_GRUPO;",
+   "para": "Number.isFinite(Number(t)) && Number(t) >= 0) ? Number(t) : TAXA_SEM_GRUPO;"
+  },
+  {
+   "nome": "h06 a taxa fixa é cobrada por LINHA, não por pedido",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "/ 100 + FIXA_POR_PEDIDO * vps[i] / vpTot; });",
+   "para": "/ 100 + FIXA_POR_PEDIDO; });"
+  },
+  {
+   "nome": "h07 o item sem grupo fica sem comissão",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "vps[i] * (g ? g.pct : tx) / 100",
+   "para": "vps[i] * (g ? g.pct : 0) / 100"
+  },
+  {
+   "nome": "h08 o grupo é ignorado (tudo no % do canal)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "vps[i] * (g ? g.pct : tx) / 100",
+   "para": "vps[i] * tx / 100"
+  },
+  {
+   "nome": "h09 a última linha não leva a sobra do centavo",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "const p = (i === ls.length - 1) ? sobra : _r2(b);",
+   "para": "const p = _r2(b);"
+  },
+  {
+   "nome": "h10 o % inválido que chega não cai no padrão",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "const tx = (Number.isFinite(Number(txSemGrupo)) && Number(txSemGrupo) > 0) ? Number(txSemGrupo) : TAXA_SEM_GRUPO;",
+   "para": "const tx = Number(txSemGrupo) || 0;"
+  },
+  {
+   "nome": "h11 o canal com maiúscula não é reconhecido",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "String((l && l.canal) || '').toLowerCase() === 'madeira'",
+   "para": "String((l && l.canal) || '') === 'madeira'"
+  },
+  {
+   "nome": "h12 o mesmo número em outro dia vira o mesmo pedido",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "return n ? String(l.data_venda || '').slice(0, 10) + '|' + n : ''; };",
+   "para": "return n; };"
+  },
+  {
+   "nome": "h13 o pedido com a comissão do Bling é estimado por cima",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "  if (ls.some((l) => Number(l.comissao) > 0)) return { linhas: ls, estimou: false };",
+   "para": "  if (false) return { linhas: ls, estimou: false };"
+  },
+  {
+   "nome": "h14 a decisão é por linha (uma linha zerada do pedido real ganha estimativa)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "  if (ls.some((l) => Number(l.comissao) > 0)) return",
+   "para": "  if (ls.every((l) => Number(l.comissao) > 0)) return"
+  },
+  {
+   "nome": "h15 a comissão estimada não é marcada como estimada",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "Object.assign({}, l, { comissao: t.partes[i], comissao_fonte: 'estimado' });",
+   "para": "Object.assign({}, l, { comissao: t.partes[i] });"
+  },
+  {
+   "nome": "h16 o frete ausente não vira zero (a margem segue fora da conta)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "    if (!(Number(l.frete_vendedor) > 0)) { n.frete_vendedor = 0; n.frete_fonte = 'estimado'; }",
+   "para": "    if (false) { n.frete_vendedor = 0; n.frete_fonte = 'estimado'; }"
+  },
+  {
+   "nome": "h17 o frete que veio do Bling é zerado",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "    if (!(Number(l.frete_vendedor) > 0)) { n.frete_vendedor = 0;",
+   "para": "    if (true) { n.frete_vendedor = 0;"
+  },
+  {
+   "nome": "h18 o frete zerado não é marcado como estimado",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "{ n.frete_vendedor = 0; n.frete_fonte = 'estimado'; }",
+   "para": "{ n.frete_vendedor = 0; }"
+  },
+  {
+   "nome": "h19 a margem gravada (linha antiga) não perde a comissão",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "    if (l.margem != null && Number.isFinite(Number(l.margem))) n.margem = _r2(Number(l.margem) - t.partes[i]);",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "h20 a margem nula vira número (menos a comissão)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "    if (l.margem != null && Number.isFinite(Number(l.margem))) n.margem =",
+   "para": "    if (true) n.margem ="
+  },
+  {
+   "nome": "h21 linha de outro canal entra na conta do MM",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "if (!_ehMadeira(l)) return; const k = _pedidoDe(l);",
+   "para": "const k = _pedidoDe(l);"
+  },
+  {
+   "nome": "h22 linha sem número de pedido é estimada",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "const k = _pedidoDe(l); if (!k) return; if (!grupos.has(k))",
+   "para": "const k = _pedidoDe(l) || 'x'; if (!grupos.has(k))"
+  },
+  {
+   "nome": "h23 a contagem dos pedidos estimados não sobe",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "    if (!r.estimou) continue;\n    pedidos++;",
+   "para": "    if (!r.estimou) continue;"
+  },
+  {
+   "nome": "h24 páginas: nada espera a página seguinte (o pedido cortado vira dois)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "      if (!ultima && ls.length) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "h25 páginas: espera mesmo na última (o pedido do fim se perde)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "      if (!ultima && ls.length) {",
+   "para": "      if (ls.length) {"
+  },
+  {
+   "nome": "h26 páginas: só a última LINHA espera, não o pedido inteiro",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "          while (i > 0 && _ehMadeira(ls[i - 1]) && _pedidoDe(ls[i - 1]) === kFim) i--;\n",
+   "para": ""
+  },
+  {
+   "nome": "h27 páginas: o pedido anterior do MM também espera (outro número)",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "while (i > 0 && _ehMadeira(ls[i - 1]) && _pedidoDe(ls[i - 1]) === kFim) i--;",
+   "para": "while (i > 0 && _ehMadeira(ls[i - 1])) i--;"
+  },
+  {
+   "nome": "h28 páginas: o que esperava é esquecido",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "      let ls = espera.concat(pagina || []);",
+   "para": "      let ls = (pagina || []).slice();"
+  },
+  {
+   "nome": "h29 páginas: o fluxo não conta os pedidos estimados",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "      pedidos += r.pedidos;\n",
+   "para": ""
+  },
+  {
+   "nome": "h30 a LISTA não completa o MM",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "      linhas = _madeira.completarLinhas(linhas, _cfgR).linhas;\n",
+   "para": ""
+  },
+  {
+   "nome": "h31 a LISTA ignora o % da ⚙️",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_madeira.completarLinhas(linhas, _cfgR).linhas;",
+   "para": "_madeira.completarLinhas(linhas, null).linhas;"
+  },
+  {
+   "nome": "h32 a BUSCA não completa o MM",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "      linhasB = _madeira.completarLinhas(linhasB, _cfgB).linhas;",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "h33 a BUSCA ignora o % da ⚙️",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_madeira.completarLinhas(linhasB, _cfgB).linhas;",
+   "para": "_madeira.completarLinhas(linhasB, null).linhas;"
+  },
+  {
+   "nome": "h34 o AGREGADO não completa o MM",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const linhas = _mmFluxo.passar(_pagL, _pagL.length < 1000 || offset + 1000 >= 60000);",
+   "para": "const linhas = _pagL;"
+  },
+  {
+   "nome": "h35 o AGREGADO ignora o % da ⚙️",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "const _mmFluxo = _madeira.fluxo(_cfgL);",
+   "para": "const _mmFluxo = _madeira.fluxo(null);"
+  },
+  {
+   "nome": "h36 o AGREGADO nunca avisa que é a última página",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_mmFluxo.passar(_pagL, _pagL.length < 1000 || offset + 1000 >= 60000);",
+   "para": "_mmFluxo.passar(_pagL, false);"
+  },
+  {
+   "nome": "h37 o AGREGADO esquece o teto de 60 mil linhas",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_mmFluxo.passar(_pagL, _pagL.length < 1000 || offset + 1000 >= 60000);",
+   "para": "_mmFluxo.passar(_pagL, _pagL.length < 1000);"
+  },
+  {
+   "nome": "h38 o AGREGADO trata toda página como a última (o pedido cortado vira dois)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_mmFluxo.passar(_pagL, _pagL.length < 1000 || offset + 1000 >= 60000);",
+   "para": "_mmFluxo.passar(_pagL, true);"
+  },
+  {
+   "nome": "h39 o AGREGADO para pela contagem das linhas somadas (perde a página seguinte)",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (_pagL.length < 1000) break;",
+   "para": "          if (linhas.length < 1000) break;"
+  },
+  {
+   "nome": "h40 a página vazia conta como página lida",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          if (_pagL.length) paginas++;",
+   "para": "          paginas++;"
+  },
+  {
+   "nome": "h41 o período não diz quantos pedidos do MM foram estimados",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "madeira_tarifa_estimada: _mmFluxo.pedidos(),",
+   "para": "madeira_tarifa_estimada: 0,"
+  }
+ ]
+}

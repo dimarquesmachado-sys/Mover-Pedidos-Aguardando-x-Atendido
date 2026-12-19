@@ -223,6 +223,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/inferir-canal.js` — de que marketplace é um pedido, pelo número na loja.
 - `lib/checkout/limpeza-expedicao.js` — poda do bucket de expedição no Supabase Storage (guarda 45 dias).
 - `lib/checkout/localizacoes-bling.js` — a relação das localizações do Bling por empresa: a foto que a varredura profunda do catálogo guarda, o que o painel grava depois e a planilha (por localização e por produto); (12/12) `textoDoWms` — o texto que o WMS grava no campo do Bling: as posições separadas por "/", até 50 caracteres (o que não cabe: "+N"), e "SEM ESTOQUE" quando o produto zerou em todos os lugares.
+- `lib/checkout/madeira-comissao.js` — a comissão do MadeiraMadeira pelo grupo do produto (a tabela do Portal + R$ 5 do Madeira Envios), completada na leitura do histórico quando o Bling não trouxe a dele; a regra é cópia fiel da tela (o teste compara letra por letra).
 - `lib/checkout/magalu-caca.js` — caça de vendas da Magalu: grava no histórico só o que falta (Magalu Full).
 - `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.

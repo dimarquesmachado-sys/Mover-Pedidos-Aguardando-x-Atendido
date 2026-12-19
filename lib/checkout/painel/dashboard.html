@@ -3206,7 +3206,10 @@ function tarifaEstimadaTikTok(valorProdutos, itens){
    A ordem dos grupos importa — fica o PRIMEIRO que casar, o mais específico na frente ("luminária de mesa" é Iluminação, não
    Móveis; "mesa de serra" é Ferramentas). Os termos são nomes de produto inteiros (nunca um pedaço de palavra), sem acento.
    Madeira Envios (taxa fixa): R$ 5,00 por pedido leve e R$ 15,00 por pedido pesado. A tabela não diz onde o leve vira pesado:
-   segue R$ 5,00 por pedido (como era) até o dono mandar o critério. */
+   segue R$ 5,00 por pedido (como era) até o dono mandar o critério.
+   ⚠️ O Mês e o Ano (o histórico, no servidor) usam a MESMA regra: de `const MM_GRUPOS` até o fim do `grupoMadeira` há uma
+   cópia fiel em lib/checkout/madeira-comissao.js — mudou aqui, mude lá (scripts/teste-historico-madeira-grupos.js compara
+   letra por letra e diz a linha que divergiu). O 17,6 e os R$ 5,00 também moram lá (TAXA_SEM_GRUPO, FIXA_POR_PEDIDO). */
 const MM_GRUPOS = [
   ['Iluminação', 17.6, ['luminaria','lustre','pendente','arandela','plafon','spot','refletor','lampada','abajur','balizador','fita led','fita de led','painel led','painel de led','luz de emergencia','trilho eletrificado','cordao de luz','mangueira led','mangueira de led']],
   ['Ar Condicionado', 14.5, ['ar condicionado']],
