@@ -9,7 +9,9 @@
      C. o fazer: tocar no produto abre o detalhe (embaixo dele no celular, ao lado no notebook); a caixa bipada (a CXM entre as que
         descem; a sem etiqueta pela posição — a CXM fora da conta e a posição quando todas têm etiqueta, recusadas); a casa bipada vai
         pro POST com o envio; deu certo: a mensagem e a lista de novo; a conta que mudou (409 `mudou`): a lista de novo; a casa errada
-        (400): bipa a casa de novo; sem rede: ↻ Enviar de novo com o MESMO corpo (o mesmo envio); `?sku=` abre direto o produto. */
+        (400): bipa a casa de novo; sem rede: ↻ Enviar de novo com o MESMO corpo (o mesmo envio); `?sku=` abre direto o produto;
+     D. (19/12, 8b4c) a caixa aberta e a casa está pra 🔢 contar (o `contar` da resposta): a linha com o porquê (escapado) e o "Contar ↗"
+        na casa; a próxima caixa limpa. */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -268,6 +270,31 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     blingResp = { ok: true, bling: { ok: true, localizacao: 'A-02-01-02' } };
     t.clicarAcao('bling', 'LUM'); await folga();
     assert.deepStrictEqual([ultimo(t, '/localizacao-bling').corpo, quantos(t, '/localizacao-repor'), t.el('bling').textContent, t.el('bling').className], [{ sku: 'LUM' }, nRepor, '✓ Bling: a localização de LUM subiu', 'msg ok'], 'só a localização: a caixa não abre de novo'); }
+  /* (19/12, 8b4c) a caixa aberta e a CASA ESTÁ PRA CONTAR (o `contar` da resposta): a linha diz o porquê e o "Contar ↗" abre a casa no
+     📍 Mapeamento; a próxima caixa limpa (e sem `contar`, nada) */
+  { let resp = { ok: true, de: { endereco: 'B-05-04-01', qtd: 0 }, para: { endereco: 'A-02-01-02', qtd: 14 }, pecas: 12, caixa: 'CXM-000301', bling: { ok: true },
+      contar: { codigo: 'A-02-01-02', motivo: 'classe', classe: 'A', dias: 35, skus: ['LUM'], pecas: 14, porque: 'contagem de rotina: produto A (o A é a cada 30 dias), contada há 35 dias' } };
+    const t = montar(rotas({ '/localizacao-repor': () => resp }));
+    await folga();
+    t.tocar('LUM'); await folga();
+    t.enviar('formCaixa', 'CXM-000301'); await folga();
+    t.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.strictEqual(t.el('contar').innerHTML, '🔢 Aproveite que a casa A-02-01-02 está aberta: contagem de rotina: produto A (o A é a cada 30 dias), contada há 35 dias ' +
+      '<a class="peq" href="' + marca.PREFIXO + '/localizacao?pos=A-02-01-02" target="_blank" rel="noopener">Contar ↗</a>');
+    const nPost = quantos(t, '/localizacao-repor');
+    resp = Object.assign({}, resp, { contar: null });   /* (o produto continua aberto: a próxima caixa) */
+    t.enviar('formCaixa', 'CXM-000301'); await folga();
+    t.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.deepStrictEqual([quantos(t, '/localizacao-repor'), t.el('contar').innerHTML], [nPost + 1, ''], 'a próxima caixa limpa; sem `contar`, nada');
+    resp = Object.assign({}, resp, { contar: { codigo: 'A-02-01-02', motivo: 'barata', porque: '<b>x</b>' } });
+    t.enviar('formCaixa', 'CXM-000301'); await folga();
+    t.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.ok(t.el('contar').innerHTML.includes('está aberta: &lt;b&gt;x&lt;/b&gt; <a'), 'o texto do servidor escapado: ' + t.el('contar').innerHTML);
+    resp = 'sem-rede';
+    t.enviar('formCaixa', 'CXM-000301'); await folga();
+    t.enviar('formCasa', 'A-02-01-02'); await folga();
+    assert.strictEqual(quantos(t, '/localizacao-repor'), nPost + 3);
+    assert.strictEqual(t.el('contar').innerHTML, '', 'a caixa sem resposta: a linha de antes não fica'); }
   /* no NOTEBOOK: o detalhe ao lado (com o produto em cima), a lista sem ele */
   { const t = montar(rotas({}), { largo: true });
     await folga();

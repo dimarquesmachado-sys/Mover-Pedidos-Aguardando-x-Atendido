@@ -6,7 +6,8 @@
    a recontagem que mudou o número vira 🟡 uma semana depois; a 1ª contagem do produto na posição e a recontagem desfeita não são
    divergência; a quase vazia entra; a contada some; a área de defeito e a posição excluída ficam fora; a fila de 10 não se embaralha
    (quem está fica até ser contada, a vaga é da próxima) e o arquivo dela; a caixa com código fica fora; o que não lê (a planta
-   também) vira aviso, nunca "nenhuma tarefa" calado. */
+   também) vira aviso, nunca "nenhuma tarefa" calado. (8b4c) a casa da ⬇️ reposição está pra contar? — a mesma conta, fora da fila
+   de 10, só leitura; sem a conta, `contar_erro`. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -73,6 +74,14 @@ const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
     assert.deepStrictEqual([r.resumo, r.aviso], [{ divergencia: 1, classe: 2, barata: 1, total: 4 }, undefined]);
     assert.deepStrictEqual(GC.lerFila(path.join(gira, GC.ARQUIVO)), { ok: true, fila: ['A-02-02-02', 'A-02-01-01', 'A-02-02-01', 'A-03-01-01'] }, 'a fila gravada'); }
 
+  /* ═══ 1b. (8b4c) a casa da ⬇️ reposição está pra contar? — a mesma conta, com o porquê; a que não precisa: null ═══ */
+  { const filaAntes = fs.readFileSync(path.join(gira, GC.ARQUIVO), 'utf8');
+    assert.deepStrictEqual(await hGira.contarNaReposicao('A-02-01-01'), { contar: { codigo: 'A-02-01-01', motivo: 'classe', classe: 'A', dias: 31, skus: ['AAA'], pecas: 10,
+      porque: 'contagem de rotina: produto A (o A é a cada 30 dias), contada há 31 dias' } });
+    assert.strictEqual((await hGira.contarNaReposicao('A-02-02-02')).contar.porque, 'a última contagem daqui mudou o número — conte de novo pra confirmar (contada há 8 dias)');
+    assert.deepStrictEqual([await hGira.contarNaReposicao('A-02-01-02'), await hGira.contarNaReposicao('Z-99'), await hGira.contarNaReposicao(undefined)], [{ contar: null }, { contar: null }, { contar: null }], 'o B no prazo, a que não existe');
+    assert.strictEqual(fs.readFileSync(path.join(gira, GC.ARQUIVO), 'utf8'), filaAntes, 'só leitura: a fila não mexe'); }
+
   /* ═══ 2. a tarefa na 📋 fila: 🟡 a divergência, 🟢 as outras; o texto, a posição e o link ═══ */
   { const o = await fila(), t = porId(o);
     assert.deepStrictEqual(o.avisos || [], []);
@@ -121,6 +130,8 @@ const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
   assert.deepStrictEqual(await codigos(), ['R11', 'R10', 'R9', 'R8', 'R7', 'R6', 'R5', 'R4', 'R3', 'R2'], 'as 10 que mais precisam');
   conta(ruaB[11], 'R12', 10, 200, 'teste', eo);   /* a nova, a mais atrasada de todas */
   assert.deepStrictEqual(await codigos(), ['R11', 'R10', 'R9', 'R8', 'R7', 'R6', 'R5', 'R4', 'R3', 'R2'], 'a nova não toma a vaga de quem está');
+  /* (8b4c) a casa aberta na reposição conta mesmo FORA da fila de 10 (a hora é esta): a R1 ficou de fora, e precisa */
+  assert.deepStrictEqual([(await hGood.contarNaReposicao(ruaB[0])).contar.skus, (await hGood.contarNaReposicao(ruaB[11])).contar.skus], [['R1'], ['R12']]);
   conta(ruaB[4], 'R5', 10, 0, 'teste', eo);   /* contou a R5 */
   assert.deepStrictEqual(await codigos(), ['R12', 'R11', 'R10', 'R9', 'R8', 'R7', 'R6', 'R4', 'R3', 'R2'], 'contou uma: a vaga é da próxima (a R12, não a R1)');
   /* o arquivo da fila estragado: só reordena — vai como aviso, e é gravado de novo */
@@ -132,6 +143,8 @@ const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
   /* ═══ 6. o que não lê vira aviso (nunca "nenhuma tarefa" calado) ═══ */
   fs.writeFileSync(path.join(gira, 'galpao-giro.json'), '{estragado');
   { const r = await hGira.ciclicaParaTarefas([]); assert.deepStrictEqual([r.ok, /o giro da Magazine Girassol não leu/.test(r.erro)], [false, true], JSON.stringify(r));
+    const rc = await hGira.contarNaReposicao('A-03-01-01');   /* (8b4c) na reposição: sem a conta, null com o porquê */
+    assert.deepStrictEqual([rc.contar, /^o giro da Magazine Girassol não leu/.test(rc.contar_erro)], [null, true], JSON.stringify(rc));
     const o = await fila();
     assert.deepStrictEqual([contar(o), o.avisos.some((a) => /as 🔢 contagens de rotina não carregaram: o giro da Magazine Girassol não leu/.test(a))], [[], true], JSON.stringify(o.avisos)); }
   /* o giro que nunca rodou: sem classe — vale B (a A no prazo de B: fora) */
