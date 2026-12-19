@@ -39,7 +39,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/correcoesCidades.js` — correções de nome de município (grafias que a SEFAZ recusa) e cidade de reserva por CEP.
 - `lib/custo-composicao.js` — decide o custo de um produto quando há mais de uma fonte (kit, composição, fornecedor, banco).
 - `lib/custo.js` — custo manual por planilha, de-para de SKU e vigência dos custos — as regras de custo do dono.
-- `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico).
+- `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico); segue o contrato da empresa — o que não se aplica (TikTok, Magalu) é pulado e o Bling da empresa montada pelo contrato vale sem pasta (Codex A333).
 - `lib/empresas.js` — a lista de empresas, vinda de env, e os nomes de env/loja de cada uma.
 - `lib/estoque-celular-descontinuado.js` — o 📱 Estoque (celular) desligado (04/12): o aviso que fica no lugar da tela (leva pro 📍 Mapeamento de Estoque da empresa) e a recusa do salvar — nada mais vai pro campo Localização do Bling por ele.
 - `lib/encerramento.js` — encerramento com drenagem: no SIGTERM do deploy, espera a rotina em curso terminar e registra o que ficou pela metade.
