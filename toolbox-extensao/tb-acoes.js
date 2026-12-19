@@ -33,7 +33,7 @@
     { id: 'respostas', nome: '💬 Respostas Rápidas ML', oque: 'confere a conexão com o servidor das respostas', chave: 'respostas' },
     { id: 'fragil', nome: '⚠️ Alerta Frágil', oque: 'baixa a lista de SKUs frágeis' },
     { id: 'situacao', nome: '📄 NF em "Consultar situação"', oque: 'destrava sozinha as notas paradas (com o Bling aberto)', chave: 'toolbox', site: 'https://www.bling.com.br/notas.fiscais.php' },
-    { id: 'coleta', nome: '🔐 Código da coleta ML', oque: 'chave e último envio (não reenvia)', chave: 'toolbox' },
+    { id: 'coleta', nome: '🔐 Código da coleta ML', oque: 'confere a chave no servidor e mostra o último envio (não reenvia)', chave: 'toolbox' },
   ];
   function itensDa(emp) { if (!tbFicha(emp)) return []; return ITENS.filter((i) => !i.modulo || tbTem(emp, i.modulo)); }
 
@@ -70,6 +70,10 @@
       return !!(await chrome.permissions.request({ origins }));
     } catch (e) { return true; }
   }
+  /* só consulta (não pede): pra quem roda fora do clique */
+  async function temPermissao(origins) {
+    try { return (!chrome.permissions || !chrome.permissions.contains) ? true : !!(await chrome.permissions.contains({ origins })); } catch (e) { return true; }
+  }
   async function postJson(url, corpo, cabecalhos) {
     const r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, cabecalhos || {}), body: JSON.stringify(corpo) });
     let d = null; try { d = await r.json(); } catch (e) { d = null; }
@@ -93,6 +97,97 @@
       /* a loja que já estava salva (escolhida na tela das Respostas) NÃO é sobrescrita; só preenche a que falta */
       await new Promise((ok) => chrome.storage.sync.set({ apiKey: String(c.respostas).trim(), apiUrl: atual.apiUrl || HOST, loja: atual.loja || LOJA_RESPOSTAS[emp] || '' }, ok));
     }
+  }
+
+  /* ── 2.1.33 (19/12) — A CENTRAL CONFERE CADA CHAVE NO SERVIDOR, NA HORA ──
+     O dono criou uma TOOLBOX_KEY nova no Render, os três navegadores seguiram com a antiga, o código da coleta ficou dois
+     dias sem chegar ao estoque — e a Central dizia "chave salva": ela guardava a chave e não testava. "se esse é o problema,
+     ali na hora tinha q falar não se a chave funciona, se tá com erro não?" … "as outras chaves tb precisam dizer se tão
+     certas e foi tudo OK ou se erro por conta de chave incorreta, pra cada chave e pra cada loja".
+     Cada chave é PERGUNTADA ao servidor que a usa, na rota da empresa desta instalação, com a pergunta mais barata que
+     existe — nenhuma grava nada, manda e-mail nem mexe em sessão:
+       · admin     GET  <checkout da empresa>/ml-codigo-coleta, chave no header   200 = aceita · 404 = recusada
+                   (404 COM `path` é o servidor sem o checkout da empresa no ar: "não deu pra conferir", não "recusada")
+       · toolbox   POST <checkout da empresa>/ml-codigo-coleta {conferir:true}     200 = aceita · 401 = recusada
+                   (o servidor de antes da conferência responde 400 "código inválido" pra chave certa: também é aceita)
+       · mm        GET  <empresa>-mm-etiquetas/conferir-chave, chave no header     200 = aceita · 401 = recusada
+                   (o servidor de antes responde 404 "rota não encontrada" DEPOIS de aceitar a chave: também é aceita)
+       · respostas GET  /respostas-rapidas/api/respostas?loja=, chave no header    200 = aceita · 401/403 = recusada
+     Qualquer outra resposta (servidor acordando, rede) é "não deu pra conferir" — NÃO SEI não vira "recusada".
+     Devolve, por chave que a empresa usa: { estado: 'ok' | 'recusada' | 'vazia' | 'nao_sei', msg }. Nunca devolve chave. */
+  const ONDE_ESTA = {
+    admin: () => 'ADMIN_KEY (Render → mover-pedidos → Environment)',
+    toolbox: () => 'TOOLBOX_KEY (Render → mover-pedidos → Environment)',
+    mm: (emp) => String(emp).toUpperCase() + '_MM_SYNC_KEY (Render → mover-pedidos → Environment)',
+    respostas: () => 'RESPOSTAS_API_KEY (Render → mover-pedidos → Environment)',
+  };
+  /* nunca rejeita: { st, d } — st 0 = sem resposta (rede, servidor acordando, prazo) */
+  async function perguntar(url, opt) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const tm = ctl ? setTimeout(() => ctl.abort(), 25000) : null;
+    try {
+      const r = await fetch(url, Object.assign(ctl ? { signal: ctl.signal } : {}, opt || {}));
+      let d = null; try { d = await r.json(); } catch (e) { d = null; }
+      return { st: Number(r.status) || 0, d };
+    } catch (e) { return { st: 0, d: null }; } finally { if (tm) clearTimeout(tm); }
+  }
+  const chaveOk = () => ({ estado: 'ok', msg: 'confere com a do servidor' });
+  const chaveRecusada = (id, emp) => ({ estado: 'recusada', msg: 'o servidor RECUSOU esta chave: copie o valor de ' + ONDE_ESTA[id](emp) + ' e cole aqui' });
+  const chaveNaoSei = (r) => ({ estado: 'nao_sei', msg: 'não deu pra conferir agora (' + (r.st ? 'o servidor respondeu ' + r.st : 'sem resposta do servidor') + ') — clique de novo em instantes' });
+  const CONFERIR = {
+    async admin(emp, k) {
+      const r = await perguntar(HOST + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { headers: { 'X-Admin-Key': k } });
+      if (r.st === 200) return chaveOk();
+      /* o servidor esconde a rota de admin de quem erra a chave com um 404 SEM `path`; o 404 de "essa rota não existe em
+         módulo nenhum" (o checkout desta empresa fora do ar) vem COM `path` — esse não é chave recusada, é "não sei" */
+      if (r.st === 404 && r.d && r.d.path) return { estado: 'nao_sei', msg: 'o servidor não está com o checkout da ' + NOME[emp] + ' no ar (respondeu 404) — não deu pra conferir' };
+      return (r.st === 401 || r.st === 403 || r.st === 404) ? chaveRecusada('admin', emp) : chaveNaoSei(r);
+    },
+    async toolbox(emp, k, l) {
+      /* o MESMO servidor pra onde o código da coleta vai (bg-coleta.js) */
+      const base = String(l.tb_servidor || l.renderBase || HOST).replace(/\/+$/, '');
+      const r = await perguntar(base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Toolbox-Key': k }, body: JSON.stringify({ conferir: true }) });
+      const via = r.d && r.d.via;
+      if ((r.st === 200 && via === 'chave_conferida') || (r.st === 400 && via === 'codigo_invalido')) return chaveOk();
+      if (r.st === 401) return chaveRecusada('toolbox', emp);
+      if (r.st === 503 && via === 'sem_chave_no_servidor') return { estado: 'nao_sei', msg: 'o servidor está SEM a TOOLBOX_KEY: crie a variável no Render (mover-pedidos → Environment) com este mesmo valor' };
+      return chaveNaoSei(r);
+    },
+    async mm(emp, k, l) {
+      /* o MESMO servidor pra onde os lotes vão (bg-mm.js) */
+      const base = String(l.renderBase || HOST).replace(/\/+$/, '');
+      const r = await perguntar(base + '/' + emp + '-mm-etiquetas/conferir-chave', { headers: { 'X-MM-Key': k } });
+      if ((r.st === 200 && r.d && r.d.ok === true) || (r.st === 404 && r.d && /rota n[ãa]o encontrada/i.test(String(r.d.erro || '')))) return chaveOk();
+      return r.st === 401 ? chaveRecusada('mm', emp) : chaveNaoSei(r);
+    },
+    async respostas(emp, k, l, s) {
+      const base = String(s.apiUrl || HOST).replace(/\/+$/, '');
+      const r = await perguntar(base + '/respostas-rapidas/api/respostas?loja=' + encodeURIComponent(s.loja || LOJA_RESPOSTAS[emp] || ''), { headers: { 'X-API-Key': k } });
+      if (r.st === 200) return chaveOk();
+      if (r.st === 401 || r.st === 403) return (r.d && /n[ãa]o configurada no servidor/i.test(String(r.d.erro || '')))
+        ? { estado: 'nao_sei', msg: 'o servidor está SEM a RESPOSTAS_API_KEY: crie a variável no Render (mover-pedidos → Environment) com este mesmo valor' } : chaveRecusada('respostas', emp);
+      return chaveNaoSei(r);
+    },
+  };
+  /* as chaves que a empresa usa (a do Madeira só quem tem o módulo) */
+  function chavesDa(emp) { return tbFicha(emp) ? ['admin', 'toolbox'].concat(tbTem(emp, 'mm') ? ['mm'] : []).concat(['respostas']) : []; }
+  /* confere as chaves GUARDADAS (salve antes). `so`: só estas (ids). → { admin: {estado,msg}, toolbox: …, mm?: …, respostas: … } */
+  async function conferirChaves(emp, so) {
+    const ids = chavesDa(emp).filter((id) => !so || so.indexOf(id) !== -1);
+    const saida = {};
+    if (!ids.length) return saida;
+    /* sem a permissão de site o navegador nem deixa a pergunta sair (no Firefox ela nasce desligada): isso não é chave
+       recusada nem servidor fora — diz o que falta. Só CONSULTA a permissão: o pedido é feito no clique, pela tela */
+    if (!(await temPermissao([HOST + '/*']))) { for (const id of ids) saida[id] = { estado: 'nao_sei', msg: 'o navegador não deu à extensão a permissão de acessar o servidor — clique de novo e aceite o pedido da extensão' }; return saida; }
+    const l = await local(['sceKey', 'tbBlingKey', 'coleta_key', 'syncKey', 'renderBase', 'tb_servidor']);
+    const s = await sync(['apiUrl', 'apiKey', 'loja']);
+    const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '' };
+    await Promise.all(ids.map(async (id) => {
+      const k = String(valor[id] || '').trim();
+      if (!k) { saida[id] = { estado: 'vazia', msg: 'falta preencher' }; return; }
+      try { saida[id] = await CONFERIR[id](emp, k, l, s); } catch (e) { saida[id] = { estado: 'nao_sei', msg: 'não deu pra conferir agora (' + curto((e && e.message) || e) + ')' }; }
+    }));
+    return saida;
   }
 
   /* ── as ações ── */
@@ -250,12 +345,24 @@
     return { estado: 'ok', msg: 'sincronizado: ' + base };
   }
 
-  /* o código da coleta NÃO é reenviado pelo "atualizar tudo" (cada reenvio manda e-mail pro estoque): só o estado */
+  /* o código da coleta NÃO é reenviado pelo "atualizar tudo" (cada reenvio manda e-mail pro estoque): só o estado.
+     2.1.33: a chave é CONFERIDA no servidor (antes era só "chave salva": a chave errada ficava verde) e a última tentativa
+     que NÃO saiu aparece com o motivo — o que o fundo guardou (bg-coleta.js › coleta_status), que a Central escondia. */
+  const COLETA_NAO_SAIU = ['falha_envio', 'sem_destino', 'email_nao_configurado', 'sem_chave_no_servidor', 'resposta_ilegivel', 'rede'];
   async function coleta(emp) {
     const c = await local(['coleta_key', 'coleta_ok', 'coleta_status']);
     if (!c.coleta_key) return { estado: 'chave', msg: 'falta a TOOLBOX_KEY' };
     const ok = c.coleta_ok && c.coleta_ok.empresa === emp ? c.coleta_ok : null;
-    return { estado: 'info', msg: 'chave salva · último código entregue: ' + (ok ? ok.dia.split('-').reverse().join('/') : 'nenhum ainda') + ' (vai sozinho quando alguém abre a página de Vendas do ML)' };
+    const ultimo = 'último código entregue: ' + (ok ? ok.dia.split('-').reverse().join('/') : 'nenhum ainda');
+    const ch = (await conferirChaves(emp, ['toolbox'])).toolbox;
+    if (!ch) return { estado: 'erro', msg: 'escolha a empresa desta instalação' };
+    if (ch.estado === 'recusada') return { estado: 'chave', msg: 'a TOOLBOX_KEY foi RECUSADA pelo servidor — o código da coleta NÃO está chegando ao estoque. Copie o valor de ' + ONDE_ESTA.toolbox() + ', cole no campo da TOOLBOX_KEY, salve e recarregue a página de Vendas do ML · ' + ultimo };
+    if (ch.estado !== 'ok') return { estado: 'erro', msg: 'TOOLBOX_KEY: ' + ch.msg + ' · ' + ultimo };
+    const s = c.coleta_status;
+    /* Codex #1416: só a tentativa DESTA empresa (bg-coleta.js grava de quem foi o envio) — a falha da empresa de antes, ou
+       uma tentativa sem dono (gravada por versão anterior), não decide o estado do módulo desta */
+    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
+    return { estado: 'ok', msg: 'chave conferida no servidor · ' + ultimo + ' (vai sozinho quando alguém abre a página de Vendas do ML)' };
   }
 
   /* 2.1.17 — NF em "Consultar situação": a rodada acontece DENTRO da página do Bling (ct-situacao.js); aqui a Central pede
@@ -303,5 +410,5 @@
     return saida;
   }
 
-  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, lerStatusSituacao, itensDa, lerChaves, gravarChaves, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite };
+  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, lerStatusSituacao, itensDa, lerChaves, gravarChaves, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite, conferirChaves, chavesDa };
 })(typeof self !== 'undefined' ? self : this);

@@ -24,6 +24,10 @@
   .acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
   #resumo{font-size:13px;margin-top:10px;min-height:18px}
   .dim{font-size:11px;color:#9aa3b5;margin-top:8px;line-height:1.45}
+  /* 2.1.33: o resultado da conferência de cada chave, logo abaixo do campo dela */
+  .kst{font-size:11.5px;line-height:1.35;margin-top:4px} .kst:empty{display:none}
+  .kst.ok{color:#86efac} .kst.recusada{color:#fca5a5;font-weight:600} .kst.nao_sei,.kst.vazia,.kst.mudou{color:#fcd34d}
+  input.recusada{border-color:#ef4444}
 </style>
 <div class="caixa">
   <h2>⚡ Toolbox — Central <span id="versao" style="font-size:12px;font-weight:400;opacity:.65"></span></h2>
@@ -40,13 +44,13 @@
   <div class="bloco">
     <h3>Chaves (uma vez)</h3>
     <div class="linha2">
-      <div><label title="Usada pela Sessão Shopee e pelo Cookie Bling">ADMIN_KEY do Mover-Pedidos</label><input id="k_admin" type="password" autocomplete="off"></div>
-      <div><label>TOOLBOX_KEY — código da coleta ML</label><input id="k_toolbox" type="password" autocomplete="off"></div>
-      <div id="cx_mm"><label>Chave do Madeira Madeira (sincronização)</label><input id="k_mm" type="password" autocomplete="off"></div>
-      <div><label>Chave das Respostas Rápidas</label><input id="k_respostas" type="password" autocomplete="off"></div>
+      <div><label title="Usada pela Sessão Shopee e pelo Cookie Bling">ADMIN_KEY do Mover-Pedidos</label><input id="k_admin" type="password" autocomplete="off"><div class="kst" id="st_admin"></div></div>
+      <div><label>TOOLBOX_KEY — código da coleta ML</label><input id="k_toolbox" type="password" autocomplete="off"><div class="kst" id="st_toolbox"></div></div>
+      <div id="cx_mm"><label>Chave do Madeira Madeira (sincronização)</label><input id="k_mm" type="password" autocomplete="off"><div class="kst" id="st_mm"></div></div>
+      <div><label>Chave das Respostas Rápidas</label><input id="k_respostas" type="password" autocomplete="off"><div class="kst" id="st_respostas"></div></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
-      <button id="salvar" class="sec">Salvar chaves</button><span id="salvo" class="dim" style="margin:0"></span>
+      <button id="salvar" class="sec">Salvar e conferir as chaves</button><span id="salvo" class="dim" style="margin:0"></span>
     </div>
   </div>
 

@@ -62,6 +62,18 @@ function chamar(metodo, url, corpo, headers) {
   const d = await chamar('GET', '/good-mm-etiquetas/teste-zpl?batch=306783&k=k-adm', null, {});
   assert.ok(d.code === 200 && d.body.guardado_pela_extensao === true && d.body.publico.statusCode === 403, 'o diagnóstico (com a ADMIN_KEY) tinha que mostrar o guardado e o 403 do público: ' + JSON.stringify(d));
   assert.strictEqual((await chamar('GET', '/good-mm-etiquetas/mapa?k=errada', null, {})).code, 401, 'chave errada tinha que ser recusada');
+  /* 19/12 (Toolbox 2.1.33) — A CONFERÊNCIA DA CHAVE: a Central pergunta se a chave do Madeira que ela guarda é aceita aqui. Com a
+     chave certa (no header) responde que sim; errada ou sem chave, 401; e não lê nem grava nada (o mapa fica como estava) */
+  { const antes = JSON.stringify((await chamar('GET', '/good-mm-etiquetas/mapa', null, { 'x-mm-key': 'k-mm' })).body);
+    const ok = await chamar('GET', '/good-mm-etiquetas/conferir-chave', null, { 'x-mm-key': 'k-mm' });
+    assert.deepStrictEqual([ok.code, ok.body], [200, { ok: true }], 'a chave certa confere: ' + JSON.stringify(ok));
+    assert.strictEqual((await chamar('GET', '/good-mm-etiquetas/conferir-chave', null, { 'x-mm-key': 'k-adm' })).code, 200, 'a ADMIN_KEY abre tudo neste módulo — a conferência também');
+    for (const h of [{ 'x-mm-key': 'errada' }, {}, { 'x-mm-key': '' }]) assert.strictEqual((await chamar('GET', '/good-mm-etiquetas/conferir-chave', null, h)).code, 401, 'chave errada ou ausente é recusada: ' + JSON.stringify(h));
+    assert.strictEqual((await chamar('POST', '/good-mm-etiquetas/conferir-chave', {}, { 'x-mm-key': 'k-mm' })).code, 404, 'a conferência é só de leitura (GET)');
+    assert.strictEqual(JSON.stringify((await chamar('GET', '/good-mm-etiquetas/mapa', null, { 'x-mm-key': 'k-mm' })).body), antes, 'conferir a chave não mexe no mapa');
+    /* o que a Toolbox entende do servidor de ANTES desta rota: depois de aceitar a chave, "rota não encontrada" */
+    const velho = await chamar('GET', '/good-mm-etiquetas/rota-que-nao-existe', null, { 'x-mm-key': 'k-mm' });
+    assert.ok(velho.code === 404 && /rota não encontrada/.test(velho.body.erro), JSON.stringify(velho)); }
 
   /* EXTENSÃO — a página do Madeira */
   const mensagens = [], fetches = [];
