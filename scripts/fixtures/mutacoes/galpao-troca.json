@@ -1,0 +1,333 @@
+{
+  "origem": "19/12/2026 — passo 8b3a do norte do estoque: 🔁 troca de lugar, a conta (lib/galpao-troca)",
+  "testes": [
+    "scripts/teste-galpao-troca.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "sem esperar o inventário",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (x.inventario_terminado !== true) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "o inventário verdadeiro por qualquer valor",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (x.inventario_terminado !== true) return",
+      "para": "if (!x.inventario_terminado) return"
+    },
+    {
+      "nome": "o limite de 10 trocado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const LIMITE = 10;",
+      "para": "const LIMITE = 11;"
+    },
+    {
+      "nome": "o limite torto aceito",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;",
+      "para": "const limite = x.limite != null ? Number(x.limite) || LIMITE : LIMITE;"
+    },
+    {
+      "nome": "o item zerado conta",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& it.sku && it.qtd > 0);",
+      "para": "&& it.sku);"
+    },
+    {
+      "nome": "a posição com dois itens é só dele",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return a.length === 1 && a[0].empresa === EU &&",
+      "para": "return a.length >= 1 && a[0].empresa === EU &&"
+    },
+    {
+      "nome": "o da outra empresa vale",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return a.length === 1 && a[0].empresa === EU && livre",
+      "para": "return a.length === 1 && livre"
+    },
+    {
+      "nome": "sem conferir o livre",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& livre(a[0].sku, c) === a[0].qtd ? a[0] : null;",
+      "para": "? a[0] : null;"
+    },
+    {
+      "nome": "a casa de alguém pode subir",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (ZONAS_BAIXO.indexOf(zona(c)) < 0 || ehCasa.has(c)) continue;",
+      "para": "if (ZONAS_BAIXO.indexOf(zona(c)) < 0) continue;"
+    },
+    {
+      "nome": "a casa de alguém pode descer",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "filter((c) => ZONAS_ALTO.indexOf(zona(c)) >= 0 && !ehCasa.has(c))",
+      "para": "filter((c) => ZONAS_ALTO.indexOf(zona(c)) >= 0)"
+    },
+    {
+      "nome": "quem sobe de qualquer zona",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (ZONAS_BAIXO.indexOf(zona(c)) < 0 || ehCasa.has(c)) continue;",
+      "para": "if (ehCasa.has(c)) continue;"
+    },
+    {
+      "nome": "quem desce de qualquer zona",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "filter((c) => ZONAS_ALTO.indexOf(zona(c)) >= 0 && !ehCasa.has(c))",
+      "para": "filter((c) => !ehCasa.has(c))"
+    },
+    {
+      "nome": "o sem visita não sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!p) return 0;",
+      "para": "if (!p) return null;"
+    },
+    {
+      "nome": "a visita torta vale zero",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return numero(p.visitas_dia) && p.visitas_dia >= 0 ? p.visitas_dia : null;",
+      "para": "return numero(p.visitas_dia) ? p.visitas_dia : 0;"
+    },
+    {
+      "nome": "o sem casa de outra empresa desce",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "filter((p) => p && p.empresa === EU && typeof p.sku",
+      "para": "filter((p) => p && typeof p.sku"
+    },
+    {
+      "nome": "o C sem casa desce",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& p.sku && COM_CASA.indexOf(p.classe) >= 0 && numero",
+      "para": "&& p.sku && numero"
+    },
+    {
+      "nome": "o sem visita desce",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& numero(p.visitas_dia) && p.visitas_dia > 0)",
+      "para": "&& numero(p.visitas_dia))"
+    },
+    {
+      "nome": "o menos visitado escolhe primeiro",
+      "arquivo": "lib/galpao-troca.js",
+      "de": ".sort((a, b) => b.visitas_dia - a.visitas_dia ||",
+      "para": ".sort((a, b) => a.visitas_dia - b.visitas_dia ||"
+    },
+    {
+      "nome": "a da caixa antes da solta",
+      "arquivo": "lib/galpao-troca.js",
+      "de": ".sort((a, b) => (solta(b.it) ? 1 : 0) - (solta(a.it) ? 1 : 0) ||",
+      "para": ".sort((a, b) => (solta(a.it) ? 1 : 0) - (solta(b.it) ? 1 : 0) ||"
+    },
+    {
+      "nome": "troca sem ganho",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "!(y.v < p.visitas_dia)) continue;",
+      "para": "!(y.v <= p.visitas_dia)) continue;"
+    },
+    {
+      "nome": "o peso ignorado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (kg !== null && kg >= PESO_NAO_SOBE_KG && !(Number.isInteger(nivelDe) && nivelDe <= 1)) continue;",
+      "para": "if (false) continue;"
+    },
+    {
+      "nome": "o peso no limite sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "kg >= PESO_NAO_SOBE_KG && !(Number.isInteger(nivelDe)",
+      "para": "kg > PESO_NAO_SOBE_KG && !(Number.isInteger(nivelDe)"
+    },
+    {
+      "nome": "o peso trava no nível 01",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& !(Number.isInteger(nivelDe) && nivelDe <= 1)) continue;",
+      "para": ") continue;"
+    },
+    {
+      "nome": "o nível que não se sabe é o chão",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& !(Number.isInteger(nivelDe) && nivelDe <= 1)) continue;",
+      "para": "&& !(Number(nivelDe) <= 1)) continue;"
+    },
+    {
+      "nome": "o peso que não se sabe trava",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (kg !== null && kg >= PESO_NAO_SOBE_KG",
+      "para": "if ((kg === null || kg >= PESO_NAO_SOBE_KG)"
+    },
+    {
+      "nome": "quem desce sem conferir se cabe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!cabe(y.codigo, d.it) || !cabe(d.c, y.it)) continue;",
+      "para": "if (!cabe(d.c, y.it)) continue;"
+    },
+    {
+      "nome": "quem sobe sem conferir se cabe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!cabe(y.codigo, d.it) || !cabe(d.c, y.it)) continue;",
+      "para": "if (!cabe(y.codigo, d.it)) continue;"
+    },
+    {
+      "nome": "cabe sem a conta",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return Number.isInteger(cabem) && Number.isInteger(tem) && tem > 0 && cabem >= tem;",
+      "para": "return !(cabem < tem);"
+    },
+    {
+      "nome": "cabe com o que passa",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "&& tem > 0 && cabem >= tem;",
+      "para": "&& tem > 0 && cabem + 1 >= tem;"
+    },
+    {
+      "nome": "a conta que falha vale",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "try { cap = capacidade(c, it); } catch (e) { cap = null; }",
+      "para": "try { cap = capacidade(c, it); } catch (e) { cap = { caixas: 999, tem: 1 }; }"
+    },
+    {
+      "nome": "a semana de 5 dias",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const DIAS_SEMANA = 7;",
+      "para": "const DIAS_SEMANA = 5;"
+    },
+    {
+      "nome": "o no alto não contado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "    resumo.sem_casa_no_alto++;\n",
+      "para": "\n"
+    },
+    {
+      "nome": "o peso que não se sabe não é dito",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "melhor.kg === null ? { peso_nao_sabido: true } : {}",
+      "para": "{}"
+    },
+    {
+      "nome": "o peso da caixa com código pela menor",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "kp * Math.max(...ps) : null;",
+      "para": "kp * Math.min(...ps) : null;"
+    },
+    {
+      "nome": "a caixa com código sem as peças vale",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return ps.length && ps.every((n) => Number.isInteger(n) && n > 0) ? kp",
+      "para": "return ps.every((n) => Number.isInteger(n) && n > 0) ? kp"
+    },
+    {
+      "nome": "a solta pesa como a caixa",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (solta(it)) return kp;",
+      "para": "if (solta(it)) return kp * Number(it.qtd);"
+    },
+    {
+      "nome": "o peso zero vale",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!numero(kp) || kp <= 0) return null;",
+      "para": "if (!numero(kp)) return null;"
+    },
+    {
+      "nome": "caixas da master sem conferir inteira",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "return pc > 0 && Number.isInteger(q / pc) && q / pc > 0 ? q / pc : null;",
+      "para": "return pc > 0 ? Math.round(q / pc) : null;"
+    },
+    {
+      "nome": "o peso que falha vira pesado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "try { kp = kgPeca(it.sku); } catch (e) { kp = null; }",
+      "para": "try { kp = kgPeca(it.sku); } catch (e) { kp = 30; }"
+    },
+    {
+      "nome": "o limite ignorado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "while (propostas.length < limite) {",
+      "para": "while (propostas.length < 1e9) {"
+    },
+    {
+      "nome": "o sem classe sobe (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (p.classe !== 'C') return null;",
+      "para": "if (p.classe === 'A' || p.classe === 'B') return null;"
+    },
+    {
+      "nome": "o B sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (p.classe !== 'C') return null;",
+      "para": "if (p.classe !== 'C' && p.classe !== 'B') return null;"
+    },
+    {
+      "nome": "o mesmo C sobe duas vezes (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const z = f.ys.find((q) => !usadoSku.has(q.y.it.sku));",
+      "para": "const z = f.ys[0];"
+    },
+    {
+      "nome": "quem desce troca duas vezes",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "      if (usadoSku.has(c.p.sku)) continue;\n",
+      "para": "\n"
+    },
+    {
+      "nome": "a de caixa passa na frente da solta (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "melhor = Object.assign({ p: c.p, d: f.d }, z);\n        break;",
+      "para": "melhor = Object.assign({ p: c.p, d: f.d }, z);"
+    },
+    {
+      "nome": "o repetido conta duas vezes",
+      "arquivo": "lib/galpao-troca.js",
+      "de": ".filter((p) => !vistos.has(p.sku) && vistos.add(p.sku));",
+      "para": ";"
+    },
+    {
+      "nome": "o ganho sem tirar quem sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.push({ y, ganho: p.visitas_dia - y.v, kg });",
+      "para": "ys.push({ y, ganho: p.visitas_dia, kg });"
+    },
+    {
+      "nome": "a zona pior no empate (o par)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.sort((a, b) => b.ganho - a.ganho || E.comparar(a.y, b.y));",
+      "para": "ys.sort((a, b) => b.ganho - a.ganho || E.comparar(b.y, a.y));"
+    },
+    {
+      "nome": "o menor ganho (o par)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.sort((a, b) => b.ganho - a.ganho ||",
+      "para": "ys.sort((a, b) => a.ganho - b.ganho ||"
+    },
+    {
+      "nome": "a zona pior no empate (a rodada)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "(z.ganho === melhor.ganho && E.comparar(z.y, melhor.y) < 0)",
+      "para": "(z.ganho === melhor.ganho && E.comparar(z.y, melhor.y) > 0)"
+    },
+    {
+      "nome": "o menor ganho (a rodada)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!melhor || z.ganho > melhor.ganho ||",
+      "para": "if (!melhor || z.ganho < melhor.ganho ||"
+    },
+    {
+      "nome": "a lista sem ordem do ganho",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  propostas.sort((a, b) => b.ganho_semana - a.ganho_semana);\n",
+      "para": "\n"
+    },
+    {
+      "nome": "o sem par não contado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!fontes.length) { resumo.sem_par++; continue; }",
+      "para": "if (!fontes.length) { continue; }"
+    },
+    {
+      "nome": "a posição sem par entra",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (ys.length) fontes.push({ d, ys });",
+      "para": "fontes.push({ d, ys });"
+    }
+  ],
+  "_nota": "sem mutação: o `numero(p.visitas_dia)` de quem desce — sem ele, `p.visitas_dia > 0` já recusa o que não é número (equivalente)."
+}
