@@ -109,8 +109,8 @@
     {
       "nome": "t18 o espera do inventário não vai",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      r.espera_inventario ? { espera_inventario: true } : {}, medidasErro(g)) };",
-      "para": "      medidasErro(g)) };"
+      "de": "      r.espera_inventario ? { espera_inventario: true } : {}) };",
+      "para": "      {}) };"
     },
     {
       "nome": "t19 a vizinha fora com a frase do juntar",
@@ -153,6 +153,36 @@
       "arquivo": "lib/checkout/galpao-vizinha.js",
       "de": "function propria(id) { return pecas.get(String(id || '')) || null; }",
       "para": "function propria(id) { return pecas.get('good') || null; }"
+    },
+    {
+      "nome": "t20 as fixadas que não leram seguem (o Codex, #1415)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (e.fixas_erro) semCasas.push(",
+      "para": "      if (false) semCasas.push("
+    },
+    {
+      "nome": "t21 o giro da vizinha que não leu segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (e.giro_erro) semCasas.push('o giro da ' + e.nome + ' não leu: '",
+      "para": "      if (false) semCasas.push('o giro da ' + e.nome + ' não leu: '"
+    },
+    {
+      "nome": "t22 o giro que nunca rodou segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      else if (!e.giro) semCasas.push(",
+      "para": "      else if (false) semCasas.push("
+    },
+    {
+      "nome": "t23 as casas que faltam caladas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (semCasas.length) return { st: 500,",
+      "para": "    if (false) return { st: 500,"
+    },
+    {
+      "nome": "t24 as medidas que não leram gravam vazia",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (me) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram (",
+      "para": "    if (false) return { st: 500, corpo: { ok: false, erro: 'as medidas das posições não leram ("
     }
   ],
   "_nota": "a leitura do galpão das duas (galpaoDasDuas: as casas e o espaço da vizinha, um de cada vez) é a mesma do 🧩 juntar — as mutações dela estão em galpao-juntar-rota (j3, j4, j5, j13)."

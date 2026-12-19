@@ -395,12 +395,6 @@
       "para": "  if (false) resto.push("
     },
     {
-      "nome": "l12 sem as medidas",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "  if (l.medidas_erro) resto.push(",
-      "para": "  if (false) resto.push("
-    },
-    {
       "nome": "l13 o plural errado",
       "arquivo": "lib/galpao-troca.js",
       "de": "n + (n === 1 ? ' troca' : ' trocas')",

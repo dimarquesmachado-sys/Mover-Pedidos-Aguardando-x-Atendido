@@ -145,6 +145,27 @@ const CX = { l: 40, a: 30, p: 30 };
   n = await hGira.trocasDaNoite();
   assert.strictEqual((await pedir()).o.propostas.length, 1);
 
+  /* ═══ (o Codex, #1415) as casas que não leram (as fixadas, o giro — das duas empresas): nenhuma troca, a lista da semana fica ═══ */
+  { const GFIX = require('../lib/galpao-casas-fixas');
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'PRATO', codigo: 'A-02-01-02', quem: 'chefe', agora: SABADO }));
+    n = await hGira.trocasDaNoite();
+    assert.deepStrictEqual(curto((await pedir()).o).map((x) => x[3]), ['A-02-01-01'], 'a casa fixada do PRATO (com a COLA lá) não entra');
+    const guardada2 = fs.readFileSync(ARQ, 'utf8');
+    for (const [arq, txt, re] of [
+      [GFIX.arquivo(gira), '{ torto', /^sem as casas das duas empresas \(as casas fixadas da Magazine Girassol não leram: .+\): sem saber quais posições são casa, nenhuma troca$/],
+      [GFIX.arquivo(good), '{ torto', /^sem as casas das duas empresas \(as casas fixadas da GOOD Import não leram: .+\): sem saber/],
+      [path.join(good, GI.ARQUIVO), '{x', /^sem as casas das duas empresas \(o giro da GOOD Import não leu: .+\): sem saber/],
+      [path.join(good, GI.ARQUIVO), null, /^sem as casas das duas empresas \(o giro da GOOD Import ainda não foi calculado\): sem saber/]]) {
+      const bom = fs.existsSync(arq) ? fs.readFileSync(arq, 'utf8') : null;
+      if (txt === null) fs.unlinkSync(arq); else fs.writeFileSync(arq, txt);
+      n = await hGira.trocasDaNoite();
+      if (bom === null) fs.unlinkSync(arq); else fs.writeFileSync(arq, bom);
+      assert.deepStrictEqual([n.ok, re.test(n.erro), fs.readFileSync(ARQ, 'utf8') === guardada2], [false, true, true], JSON.stringify(n));
+    }
+    ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'PRATO', codigo: '', quem: 'chefe', agora: SABADO }));
+    n = await hGira.trocasDaNoite();
+    assert.deepStrictEqual(curto((await pedir()).o).map((x) => x[3]), ['A-02-01-02'], 'solta: a posição da COLA volta'); }
+
   /* ═══ o que não lê não grava nada: a lista da semana passada fica ═══ */
   const guardada = fs.readFileSync(ARQ, 'utf8');
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu' } }) } };
@@ -160,6 +181,12 @@ const CX = { l: 40, a: 30, p: 30 };
   fs.unlinkSync(path.join(gira, GI.ARQUIVO));
   assert.deepStrictEqual(await hGira.trocasDaNoite(), { ok: false, erro: 'o giro da Magazine Girassol não leu (ainda não foi calculado): sem saber quem quase não sai, nenhuma troca' }, 'o giro que nunca rodou');
   fs.writeFileSync(path.join(gira, GI.ARQUIVO), JSON.stringify(giroGira));
+  /* as medidas que não leem: sem a conta do quanto cabe — nenhuma (a lista vazia tomaria o lugar da semana passada) */
+  { const arqM = process.env.GALPAO_MEDIDAS_FILE, bom = fs.readFileSync(arqM, 'utf8');
+    fs.writeFileSync(arqM, '{ torto');
+    n = await hGira.trocasDaNoite();
+    fs.writeFileSync(arqM, bom);
+    assert.deepStrictEqual([n.ok, /^as medidas das posições não leram \(.+\): sem a conta do quanto cabe, nenhuma troca$/.test(n.erro), fs.readFileSync(ARQ, 'utf8') === guardada], [false, true, true], JSON.stringify(n)); }
   /* o arquivo que não grava (no lugar dele, uma pasta): dito, e a de antes... não há o que ficar */
   { fs.renameSync(ARQ, ARQ + '.bak'); fs.mkdirSync(ARQ);
     n = await hGira.trocasDaNoite();

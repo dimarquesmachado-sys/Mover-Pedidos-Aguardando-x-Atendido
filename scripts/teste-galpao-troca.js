@@ -308,8 +308,8 @@ assert.deepStrictEqual([T.kgDaUnidade(solta('F', 3), () => 2), T.kgDaUnidade(mas
   assert.deepStrictEqual([Date.UTC(2026, 11, 19, 3, 0), Date.UTC(2026, 11, 19, 2, 59), Date.UTC(2026, 11, 20, 2, 59), Date.UTC(2026, 11, 20, 3, 0)].map(T.ehSabado), [true, false, true, false]);
   /* a linha da madrugada */
   assert.deepStrictEqual([T.texto(null), T.texto(5), T.texto({ espera_inventario: true, propostas: [], resumo: {} })], ['sem a lista', 'sem a lista', 'nenhuma troca: espera o 📋 inventário terminado (D18)']);
-  assert.strictEqual(T.texto({ propostas: [{}, {}], resumo: { ganho_semana: 102.9, sem_casa_no_alto: 3, sem_par: 1 }, avisos: ['a', 'b'], medidas_erro: 'm' }),
-    '2 trocas pra esta semana — 102,9 idas ao alto a menos por semana (3 A/B sem casa no alto; 1 sem posição boa onde caiba; ⚠️ a · b; ⚠️ m)');
+  assert.strictEqual(T.texto({ propostas: [{}, {}], resumo: { ganho_semana: 102.9, sem_casa_no_alto: 3, sem_par: 1 }, avisos: ['a', 'b'] }),
+    '2 trocas pra esta semana — 102,9 idas ao alto a menos por semana (3 A/B sem casa no alto; 1 sem posição boa onde caiba; ⚠️ a · b)');
   assert.strictEqual(T.texto({ propostas: [{}], resumo: { ganho_semana: 42, sem_casa_no_alto: 1, sem_par: 0 }, avisos: [] }), '1 troca pra esta semana — 42 idas ao alto a menos por semana (1 A/B sem casa no alto)');
   assert.strictEqual(T.texto({ propostas: [], resumo: { ganho_semana: 0, sem_casa_no_alto: 0, sem_par: 0 } }), 'nenhuma troca esta semana');
   assert.strictEqual(T.texto({ propostas: 'x', resumo: null }), 'nenhuma troca esta semana'); }

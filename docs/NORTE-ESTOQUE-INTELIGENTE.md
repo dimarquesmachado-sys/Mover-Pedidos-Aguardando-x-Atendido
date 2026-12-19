@@ -715,7 +715,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   o horário de São Paulo) ela calcula a conta e guarda a lista (`galpao-trocas.json`, na pasta da empresa); nos outros dias a lista da
   semana fica. A conta lê o galpão das duas (a mesma leitura do 🧩 juntar — agora uma peça só, `galpaoDasDuas`), o giro da empresa com
   todas as classes (quem sobe é o C), os pesos (o da caixa com código: a mais pesada) e as listas abertas. O que não lê (a outra
-  empresa, o giro, as listas, o arquivo) não grava nada — fica a lista da semana passada, e a etapa diz o erro. O GET devolve a lista
+  empresa; as casas de qualquer uma das duas — o giro ou as fixadas: sem elas a troca tomaria a casa de alguém; as medidas; as listas;
+  o arquivo) não grava nada — fica a lista da semana passada, e a etapa diz o erro. O GET devolve a lista
   guardada (qualquer sessão), com o nome de cada produto; nunca calculada: vazia, sem data; o arquivo torto: erro, nunca "nenhuma
   troca" calado. Ainda não aparece pro estoquista: a tarefa vem no 8b3c.
 
