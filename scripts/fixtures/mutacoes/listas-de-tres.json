@@ -82,6 +82,24 @@
    "arquivo": "index.js",
    "de": "return json(res, 200, { ok: true, empresas: painel.estado(), fora: painel.fora() });",
    "para": "return json(res, 200, { ok: true, empresas: painel.estado() });"
+  },
+  {
+   "nome": "l14 o módulo fiscal sem a rota dele",
+   "arquivo": "lib/fiscal/criar-modulo.js",
+   "de": "  return { id, nome, prefixo, rotinas: {",
+   "para": "  return { id, nome, rotinas: {"
+  },
+  {
+   "nome": "l15 sem a rota no módulo, cai no '' da Girassol",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "      : (Object.prototype.hasOwnProperty.call(ROTA_HISTORICA, id) ? ROTA_HISTORICA[id]\n",
+   "para": "      : (true ? ''\n"
+  },
+  {
+   "nome": "l16 a rota da GOOD trocada",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "const ROTA_HISTORICA = { amb: '/amb', good: '/good', girassol: '' };",
+   "para": "const ROTA_HISTORICA = { amb: '/amb', good: '', girassol: '' };"
   }
  ]
 }

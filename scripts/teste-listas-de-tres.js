@@ -102,8 +102,8 @@ const reg = carregar({ caminho: arqContrato, servico: 'mover-pedidos' });
 
   /* ── 3. O PAINEL, a partir da seleção ───────────────────────────────────────────────────────── */
   const { listar } = require('../lib/fiscal/embarque-empresas');
-  const lojas = [{ id: 'girassol', nome: 'Magazine Girassol', prefixo: '' }, { id: 'aurora', nome: 'Aurora Comercio', prefixo: '/aurora' },
-    { id: 'good', nome: 'GOOD Import', prefixo: '/good' }];
+  /* como os módulos de antes do #1404 vinham: SEM `prefixo` (a rota tem que ser resolvida, nunca cair no '' da Girassol) */
+  const lojas = [{ id: 'girassol', nome: 'Magazine Girassol' }, { id: 'aurora', nome: 'Aurora Comercio' }, { id: 'good', nome: 'GOOD Import' }];
   const r = listar({ lojas, registro: reg, raiz, env: { TOKEN_FILE: '/data/gira/t.json', AURORA_ML_TOKEN_FILE: '/x/aurora-ml.json' } });
   assert.deepStrictEqual(r.empresas.map(e => e.id), ['good', 'girassol', 'aurora'],
     '[LISTAS-DE-TRES] o painel mostra quem foi MONTADO (as históricas na ordem de sempre, a nova depois) — veio ' + r.empresas.map(e => e.id));
@@ -114,6 +114,16 @@ const reg = carregar({ caminho: arqContrato, servico: 'mover-pedidos' });
   assert.deepStrictEqual([au.slug, au.arquivoBling, au.arquivoBlingNF, au.arquivoML],
     ['/aurora', '/data/aurora/bling-tokens.json', '/data/aurora/nf-tokens.json', '/x/aurora-ml.json'],
     '[LISTAS-DE-TRES] a empresa nova usa os caminhos da montagem fiscal (e a env dela)');
+  assert.deepStrictEqual(r.empresas.map(e => e.slug), ['/good', '', '/aurora'],
+    '[LISTAS-DE-TRES] sem `prefixo` no módulo, a rota é a da empresa (Codex #1404: todo link caía na Girassol) — veio ' + r.empresas.map(e => JSON.stringify(e.slug)));
+  {
+    /* e o módulo fiscal montado de verdade expõe a rota dele (criar-modulo devolve `prefixo`) */
+    const antesIds = process.env.AURORA_ME_LOJA_IDS; process.env.AURORA_ME_LOJA_IDS = '123456';
+    try {
+      const mod = require('../lib/fiscal/montar-empresa').montarEmpresa('aurora', { registro: reg });
+      assert.strictEqual(mod.prefixo, '/aurora', '[LISTAS-DE-TRES] o módulo fiscal montado tem que dizer a rota dele — veio ' + JSON.stringify(mod.prefixo));
+    } finally { if (antesIds == null) delete process.env.AURORA_ME_LOJA_IDS; else process.env.AURORA_ME_LOJA_IDS = antesIds; }
+  }
   /* 19/12 (Codex, #1404): com os módulos fiscais REAIS o prefixo tem que vir do módulo (antes ficava undefined → '' e o
      /embarque mandava AMB e GOOD pros /callback da Girassol) */
   const reais = ['girassol', 'good', 'ambtotal'].map(d => require(path.join(raiz, d, 'index.js')));
@@ -158,6 +168,12 @@ const reg = carregar({ caminho: arqContrato, servico: 'mover-pedidos' });
     assert.ok(j, '[LISTAS-DE-TRES] o serviço não respondeu /embarque — ' + (saida.match(/Error:[^\n]{0,160}/) || [saida.slice(-200)])[0]);
     assert.deepStrictEqual(j.empresas.map(e => e.id), ['good', 'girassol', 'aurora'],
       '[LISTAS-DE-TRES] /embarque?json=1 tem que listar o que o deploy MONTOU — veio ' + j.empresas.map(e => e.id));
+    /* Codex #1404 (P1): o link de autorizar de cada empresa vai pras rotas DELA — com os módulos de verdade */
+    const link = (id, conta) => ((j.empresas.find(e => e.id === id) || {}).contas || []).find(c => c.conta === conta).autorizar;
+    assert.ok(/\/good\/callback$/.test(link('good', 'Bling (pedidos)')) && /\/good\/callback-nf$/.test(link('good', 'Bling (NF-e)')),
+      '[LISTAS-DE-TRES] a GOOD autoriza nas rotas dela — veio ' + link('good', 'Bling (pedidos)'));
+    assert.ok(/\/aurora\/callback-ml$/.test(link('aurora', 'Mercado Livre')), '[LISTAS-DE-TRES] a nova autoriza nas rotas dela — veio ' + link('aurora', 'Mercado Livre'));
+    assert.ok(/onrender\.com\/callback$/.test(link('girassol', 'Bling (pedidos)')), '[LISTAS-DE-TRES] a Girassol nas dela (sem prefixo) — veio ' + link('girassol', 'Bling (pedidos)'));
     const foraJ = (j.fora || []).map(f => f.id).sort();
     assert.deepStrictEqual(foraJ, ['ambtotal', 'borealis', 'cetus'], '[LISTAS-DE-TRES] e à parte quem ficou fora — veio ' + foraJ);
     const html = await pedir('/embarque');

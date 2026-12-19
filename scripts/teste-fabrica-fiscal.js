@@ -42,6 +42,7 @@ assert.strictEqual(typeof mod.routes, 'function');
 for (const [pasta, id, prefixo] of [['ambtotal', 'amb', '/amb'], ['good', 'good', '/good'], ['girassol', 'girassol', '']]) {
   const m = require('../' + pasta);
   assert.strictEqual(m.id, id, pasta + ': id mudou — o orquestrador identifica a empresa por ele');
+  assert.strictEqual(m.prefixo, prefixo, pasta + ': o prefixo das rotas que o módulo diz tem que ser o das rotas dele (o /embarque usa)');
   assert.ok(m.nome, pasta + ': falta nome');
   assert.strictEqual(typeof m.routes, 'function', pasta + ': routes tem que ser função');
   assert.deepStrictEqual(Object.keys(m.rotinas).sort(),
