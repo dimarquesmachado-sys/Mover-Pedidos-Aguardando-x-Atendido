@@ -33,7 +33,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/canario-marketplace.js` — o canário: confere se as vendas de cada marketplace chegaram ao Bling.
 - `lib/canario-modulos.js` — canário dos módulos das extensões: registra o "sinal de vida" de cada um e aponta quem ficou mudo.
 - `lib/coletas-diarias.js` — a coleta diária por empresa (cancelados do Magalu): cada empresa da lista uma vez, só quem tem Magalu no contrato (Codex A330).
-- `lib/conferir-chaves.js` — `/diagnostico/chaves`: pergunta a cada serviço de destino (Shopee, Devoluções, Expedição) se a chave que este guarda ainda é aceita lá e responde pelo nome da variável (ok / recusada / não configurada), sem devolver chave.
+- `lib/conferir-chaves.js` — `/diagnostico/chaves`: pergunta a cada serviço de destino (Shopee, Devoluções, Expedição) se a chave que este guarda ainda é aceita lá e responde pelo nome da variável (ok / recusada / não configurada), sem devolver chave. E diz, por empresa, se a Toolbox daquele navegador está mandando a TOOLBOX_KEY certa (pela anotação da rota do código da coleta) — e se, com a chave certa, o e-mail do código não saiu.
 - `lib/canario-tokens.js` — canário dos tokens Bling dos módulos satélites (estoque, frágil…): avisa quando o refresh morreu.
 - `lib/cepResolver.js` — descobre a cidade oficial pelo CEP, tentando várias fontes (usado pra NF não ser recusada).
 - `lib/correcoesCidades.js` — correções de nome de município (grafias que a SEFAZ recusa) e cidade de reserva por CEP.
@@ -226,7 +226,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
 - `lib/checkout/medida-produto.js` — a medida do produto do Bling (`dimensoes`, como veio) que o ciclo guarda no item, no componente do kit e no kit guardado (o 2º passo das ondas do WMS).
 - `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa.
-- `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque.
+- `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque. Anota a última tentativa de cada empresa (chave aceita / recusada / no que deu a entrega — nunca a chave nem o código), que o GET da rota e o conferidor de chaves mostram.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.
 - `lib/checkout/ml-nota-venda.js` — escreve "OK" nas observações da venda no ML depois de tratar a nota de uma cancelada.
 - `lib/checkout/ml-sync-fees.js` — pesca no ML a tarifa real, o frete e a logística dos pedidos recentes.
