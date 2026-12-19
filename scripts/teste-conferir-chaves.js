@@ -194,12 +194,17 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
       T('Ni', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'email_nao_configurado' } }),
       T('Pi', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'codigo_de_outro_dia', erro: 'este é o código de 18/12/2026' } }),   /* a regra funcionando: não é falha */
       T('Ro', 'aceita', { aceita: { em: '2026-12-19T13:05:00.000Z' }, entrega: { em: '2026-12-19T13:05:00.000Z', via: 'limite_dia', erro: 'já foram 3 códigos' } }),
+      /* Codex #1412: a TOOLBOX_KEY DESTE serviço foi trocada depois da última anotação — o que se sabia era da chave de antes */
+      T('Sigma', 'chave_trocada', { aceita: { em: '2026-12-18T02:48:44.391Z' }, entrega: { em: '2026-12-18T02:48:44.391Z', via: 'enviado' } }),
+      T('Tau', 'chave_trocada', { recusada: { em: '2026-12-17T15:00:00.000Z', vezes: 3 } }),
     ];
     const tb = (r2, nome) => de(r2, 'TOOLBOX_KEY na Toolbox da ' + nome);
     r = await criar({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), toolbox: () => lista }).conferir();
     assert.strictEqual(r.itens.length, 3 + lista.length, 'um item por empresa, depois dos das chaves entre serviços');
     for (const i of r.itens) assert.deepStrictEqual(Object.keys(i).sort(), ['destino', 'estado', 'o_que_fazer', 'servico', 'variavel', 'variavel_la'], 'o item só tem nomes e texto: ' + Object.keys(i));
-    assert.deepStrictEqual(lista.map((x) => tb(r, x.nome).estado), ['sem_tentativa', 'recusada', 'recusada', 'ok', 'ok', 'entrega_falhou', 'entrega_falhou', 'entrega_falhou', 'ok', 'ok']);
+    assert.deepStrictEqual(lista.map((x) => tb(r, x.nome).estado), ['sem_tentativa', 'recusada', 'recusada', 'ok', 'ok', 'entrega_falhou', 'entrega_falhou', 'entrega_falhou', 'ok', 'ok', 'sem_tentativa', 'sem_tentativa']);
+    assert.ok(/^A TOOLBOX_KEY deste serviço foi TROCADA depois da última vez que a Toolbox desse navegador falou com ele \(aceita em 17\/12 às 23:48, com a chave de antes\): com a chave nova ela ainda não foi vista\./.test(tb(r, 'Sigma').o_que_fazer) && /cole no campo "TOOLBOX_KEY — código da coleta ML"/.test(tb(r, 'Sigma').o_que_fazer), 'a chave do serviço trocada NÃO sai como ok de herança: ' + tb(r, 'Sigma').o_que_fazer);
+    assert.ok(/\(recusada em 17\/12 às 12:00, com a chave de antes\)/.test(tb(r, 'Tau').o_que_fazer), tb(r, 'Tau').o_que_fazer);
     assert.ok(tb(r, 'Beta').servico === 'Toolbox — navegador da Beta' && tb(r, 'Beta').destino === 'mover-pedidos-aguardando-x-atendido' && tb(r, 'Beta').variavel_la === 'TOOLBOX_KEY');
     /* o horário é o de Brasília (o dono lê de outro fuso): 03:23Z = 00:23 do dia 19 */
     assert.ok(/\(1 vez seguida; a última em 19\/12 às 00:23\)\. O código da coleta do Mercado Livre não chega ao estoque\. Copie o valor de TOOLBOX_KEY \(Render → mover-pedidos-aguardando-x-atendido → Environment\), cole no campo "TOOLBOX_KEY — código da coleta ML" da Central da Toolbox desse navegador, salve e recarregue a página de Vendas do Mercado Livre\.$/.test(tb(r, 'Beta').o_que_fazer), tb(r, 'Beta').o_que_fazer);
@@ -209,11 +214,11 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     assert.ok(/^A chave está certa \(aceita em 19\/12 às 10:05\), mas a última tentativa de mandar o código da coleta pro estoque \(19\/12 às 10:05\) não saiu: o servidor de e-mail não aceitou: Invalid login: 535\./.test(tb(r, 'Lambda').o_que_fazer), tb(r, 'Lambda').o_que_fazer);
     assert.ok(/não saiu: sem e-mail do estoque: crie a env MIBKP_EMAIL_CODIGO_COLETA\./.test(tb(r, 'Mi').o_que_fazer) && /não saiu: email_nao_configurado\./.test(tb(r, 'Ni').o_que_fazer), 'sem o texto do erro, vai o motivo');
     assert.ok(/Ainda não vi a Toolbox desse navegador mandar a chave/.test(tb(r, 'Alfa').o_que_fazer));
-    assert.strictEqual(r.resumo, 'TROCAR: TOOLBOX_KEY na Toolbox da Beta, TOOLBOX_KEY na Toolbox da Delta — veja "o_que_fazer" de cada uma. Sem tentativa ainda (não conferida): TOOLBOX_KEY na Toolbox da Alfa. Chave certa, mas o código da coleta NÃO saiu: TOOLBOX_KEY na Toolbox da Lambda, TOOLBOX_KEY na Toolbox da Mi, TOOLBOX_KEY na Toolbox da Ni — veja "o_que_fazer".');
+    assert.strictEqual(r.resumo, 'TROCAR: TOOLBOX_KEY na Toolbox da Beta, TOOLBOX_KEY na Toolbox da Delta — veja "o_que_fazer" de cada uma. Sem tentativa ainda (não conferida): TOOLBOX_KEY na Toolbox da Alfa, TOOLBOX_KEY na Toolbox da Sigma, TOOLBOX_KEY na Toolbox da Tau. Chave certa, mas o código da coleta NÃO saiu: TOOLBOX_KEY na Toolbox da Lambda, TOOLBOX_KEY na Toolbox da Mi, TOOLBOX_KEY na Toolbox da Ni — veja "o_que_fazer".');
     assert.strictEqual(r.tudo_certo, false);
     semChave(r, { TOOLBOX_KEY: TBX });
     /* cada estado, sozinho, impede o "tudo certo"; só com todas aceitas (e a entrega saindo) fica tudo certo */
-    for (const [nome, certo] of [['Alfa', false], ['Beta', false], ['Lambda', false], ['Gama', true], ['Kapa', true], ['Pi', true]]) {
+    for (const [nome, certo] of [['Alfa', false], ['Beta', false], ['Lambda', false], ['Sigma', false], ['Tau', false], ['Gama', true], ['Kapa', true], ['Pi', true]]) {
       r = await criar({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), toolbox: () => lista.filter((x) => x.nome === nome) }).conferir();
       assert.strictEqual(r.tudo_certo, certo, nome + ': ' + r.resumo);
       if (certo) assert.ok(/estão batendo/.test(r.resumo), r.resumo);
@@ -230,6 +235,9 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     /* nenhuma empresa na lista (serviço sem checkout): nada da Toolbox, nem com a variável faltando */
     r = await criar({ env: env2, toolbox: () => [] }).conferir();
     assert.ok(r.itens.length === 3 && r.tudo_certo === true);
+    /* quem não liga a lista (a peça sozinha) não ganha item da Toolbox inventado — quem liga é o index.js, com os checkouts de pé */
+    r = await criarDeVerdade({ env: Object.assign({}, env2, { TOOLBOX_KEY: TBX }), urlShopeePadrao: U(shopee) }).conferir();
+    assert.ok(r.itens.length === 3 && !r.itens.some((i) => /Toolbox/.test(i.variavel)));
 
     console.log('ok — /diagnostico/chaves: cada chave que este serviço guarda dos outros é perguntada ao destino e cai em ok / recusada / funciona-mas-troque / não configurada, pelo nome; deploy, demora e rede fora são "não consegui conferir"; nada é gravado no destino; a chave não segue redirecionamento nem sai na resposta');
   } finally { for (const s of [shopee, shopee2, dev, exp, outro]) { if (s.closeAllConnections) s.closeAllConnections(); s.close(); } }

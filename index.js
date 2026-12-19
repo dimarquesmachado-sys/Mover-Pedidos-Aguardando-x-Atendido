@@ -223,7 +223,10 @@ const server = http.createServer(async (req, res) => {
   if (path === '/diagnostico/chaves') {
     const ADMIN_KEY_C = process.env.ADMIN_KEY || '';
     if (!ADMIN_KEY_C || lerChaveAdmin(req, urlObj) !== ADMIN_KEY_C) { res.writeHead(404); return res.end('not found'); }
-    return require('./lib/conferir-chaves').criar().conferir().then((r) => json(res, 200, r)).catch((e) => json(res, 500, { ok: false, erro: String((e && e.message) || e) }));
+    /* 19/12: + a TOOLBOX_KEY que a Toolbox de cada navegador manda (a anotação da rota do código da coleta), só das empresas
+       com o checkout DE PÉ — os módulos que este processo carregou (config/empresas, com EMPRESAS / SKIP_EMPRESAS aplicados) */
+    const toolbox = () => require('./lib/checkout/ml-codigo-coleta').tentativasDasEmpresas({ modulos: empresas.map((m) => m && m.id) });
+    return require('./lib/conferir-chaves').criar({ toolbox }).conferir().then((r) => json(res, 200, r)).catch((e) => json(res, 500, { ok: false, erro: String((e && e.message) || e) }));
   }
 
   if (path === '/diagnostico/tokens') {

@@ -14,7 +14,10 @@
       daquela rota, UMA linha no log; pedido sem o header não conta; a conferência ({conferir:true}) responde sem mandar
       e-mail nem tocar no estado do dia; e-mail fora → falha_envio anotada; e-mail de pé → enviado; e o /diagnostico/chaves
       diz por empresa: sem tentativa / recusada (com o que fazer) / ok / chave certa mas o código não saiu. Depois de
-      reiniciar, a anotação continua lá. Em nenhuma resposta nem no log aparece a chave certa nem a que veio errada. */
+      reiniciar, a anotação continua lá. Em nenhuma resposta nem no log aparece a chave certa nem a que veio errada.
+   3) Codex #1412: a anotação vale pra chave que o serviço tinha quando foi feita — trocada a TOOLBOX_KEY (o caso do dono),
+      a "aceita" de antes vira "chave trocada, ainda não vista com a nova" (não "ok"), sem a chave ir pro disco; e a
+      empresa com o checkout desligado (SKIP_EMPRESAS) não é cobrada. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -33,7 +36,8 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     let agora = Date.parse('2026-12-19T03:23:00.000Z'), escritas = 0, discoRuim = false;
     const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
     const writeJson = (f, o) => { if (discoRuim) return false; escritas++; fs.writeFileSync(f, JSON.stringify(o)); return true; };
-    const d = { arquivo: path.join(dir, '_ml-codigo-coleta.json'), readJson, writeJson, agora: () => agora };
+    const CHAVE1 = 'TBX-chave-da-era-UM-0123456789', CHAVE2 = 'TBX-chave-da-era-DOIS-98765432';
+    const d = { arquivo: path.join(dir, '_ml-codigo-coleta.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 };
     const ARQ = cc.arquivoDasTentativas(d);
     assert.strictEqual(ARQ, path.join(dir, '_ml-codigo-coleta-tentativas.json'), 'o arquivo das tentativas mora ao lado do estado da coleta (não é o mesmo)');
     assert.deepStrictEqual(cc.lerTentativas(d), { situacao: 'sem_tentativa', aceita: null, recusada: null, entrega: null }, 'sem nada anotado: sem tentativa');
@@ -46,7 +50,8 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.deepStrictEqual(cc.lerTentativas(d), { situacao: 'recusada', aceita: null, recusada: { em: '2026-12-19T03:23:02.000Z', vezes: 3 }, entrega: null }, 'a memória tem a conta certa, mesmo sem ter ido pro disco');
     agora += cc.TENTATIVA_GRAVA_MS; assert.deepStrictEqual(cc.anotarTentativa(d, 'chave_errada'), { novidade: true, vezes: 4 }, '10 min depois a mesma recusa volta a ser novidade (o disco e o log se atualizam)');
     assert.strictEqual(escritas, 2);
-    assert.deepStrictEqual(readJson(ARQ, null), { ultima: 'recusada', aceita: null, recusada: { em: new Date(agora).toISOString(), vezes: 4 }, entrega: null });
+    { const z = readJson(ARQ, null);
+      assert.deepStrictEqual([z.ultima, z.aceita, z.recusada, z.entrega], ['recusada', null, { em: new Date(agora).toISOString(), vezes: 4 }, null]); }
 
     /* a conferência da Central: a chave foi aceita; a entrega não é tocada */
     agora += 5000; assert.deepStrictEqual(cc.anotarTentativa(d, 'chave_conferida'), { novidade: true, vezes: 0 }, 'recusada → aceita é novidade na hora');
@@ -74,32 +79,71 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.deepStrictEqual(cc.anotarTentativa(d, null), { novidade: false, vezes: 0 });
     assert.strictEqual(cc.lerTentativas(d).situacao, 'recusada');
 
-    /* o disco: só nomes, datas e motivos — nunca chave nem código */
+    /* o disco: só nomes, datas, motivos e a ERA (o sal e a chave passada por função de mão única) — nunca a chave nem o código */
     const noDisco = readJson(ARQ, null);
-    assert.deepStrictEqual(Object.keys(noDisco).sort(), ['aceita', 'entrega', 'recusada', 'ultima']);
+    assert.deepStrictEqual(Object.keys(noDisco).sort(), ['aceita', 'entrega', 'era', 'recusada', 'sal', 'ultima']);
     assert.deepStrictEqual([Object.keys(noDisco.aceita), Object.keys(noDisco.recusada).sort(), Object.keys(noDisco.entrega).sort()], [['em'], ['em', 'vezes'], ['em', 'via']]);
+    { const txt = fs.readFileSync(ARQ, 'utf8'), em = (c) => [CHAVE1, Buffer.from(CHAVE1).toString(c)].some((v) => txt.includes(v.slice(0, 16)) || txt.includes(v.slice(4, 20)));
+      assert.ok(/^[0-9a-f]{24}$/.test(noDisco.sal) && /^[0-9a-f]{24}$/.test(noDisco.era) && !em('hex') && !em('base64'), 'o arquivo não leva a chave, nem pedaço, nem ela escrita de outro jeito (hex, base64)'); }
+    /* quem lê recebe só situação, datas e motivos — o sal e a era não saem da peça */
+    assert.deepStrictEqual(Object.keys(cc.lerTentativas(d)).sort(), ['aceita', 'entrega', 'recusada', 'situacao']);
 
-    /* REINÍCIO: outra cópia da peça (memória vazia) lê do disco o que a anterior deixou */
-    delete require.cache[ARQ_PECA];
-    const cc2 = require(ARQ_PECA);
-    assert.deepStrictEqual(cc2.lerTentativas(d), Object.assign({}, cc.lerTentativas(d), { situacao: 'sem_tentativa', restaurada: true, anterior: 'recusada' }),
-      'depois do reinício o histórico é o mesmo, mas NÃO vale como conferido (a TOOLBOX_KEY pode ter mudado) — Codex #1412');
-    /* disco SEM o campo "ultima" (ou com ele torto): vale a data mais nova */
-    const d3 = { arquivo: path.join(dir, 'b.json'), readJson, writeJson, agora: () => agora };
-    fs.writeFileSync(cc2.arquivoDasTentativas(d3), JSON.stringify({ ultima: 'qualquer', aceita: { em: '2026-12-18T02:48:44.391Z' }, recusada: { em: '2026-12-19T03:23:00.000Z', vezes: 7 }, entrega: { em: '2026-12-18T02:48:44.391Z', via: 'enviado' } }));
-    assert.strictEqual(cc2.lerTentativas(d3).anterior, 'recusada','recusa mais nova que a aceita = recusada');
-    const d4 = { arquivo: path.join(dir, 'c.json'), readJson, writeJson, agora: () => agora };
-    fs.writeFileSync(cc2.arquivoDasTentativas(d4), JSON.stringify({ aceita: { em: '2026-12-19T03:23:00.000Z' }, recusada: { em: '2026-12-18T02:48:44.391Z', vezes: 2 } }));
-    assert.strictEqual(cc2.lerTentativas(d4).anterior, 'aceita','aceita mais nova que a recusa = aceita');
-    /* arquivo torto: nada vira tentativa inventada (data que não é data, vezes que não é número, lixo) */
-    for (const [n, torto] of [['lixo', 'isto não é json'], ['datas', JSON.stringify({ ultima: 'recusada', recusada: { em: 'ontem', vezes: 3 }, aceita: { em: 12345 }, entrega: { em: '2026-12-19', via: 'enviado' } })],
-      ['vezes', JSON.stringify({ ultima: 'recusada', recusada: { em: '2026-12-19T03:23:00.000Z', vezes: '3' } })], ['lista', '[1,2]'], ['nulo', 'null']]) {
-      const dx = { arquivo: path.join(dir, 'torto-' + n + '.json'), readJson, writeJson, agora: () => agora };
-      fs.writeFileSync(cc2.arquivoDasTentativas(dx), torto);
-      assert.deepStrictEqual(cc2.lerTentativas(dx), { situacao: 'sem_tentativa', aceita: null, recusada: null, entrega: null }, 'arquivo torto (' + n + ') não vira tentativa');
+    /* REINÍCIO com a MESMA chave (o deploy de todo dia): outra cópia da peça (memória vazia) lê do disco o que a anterior deixou */
+    const outraPeca = () => { delete require.cache[ARQ_PECA]; return require(ARQ_PECA); };
+    let cc2 = outraPeca();
+    assert.deepStrictEqual(cc2.lerTentativas(d), cc.lerTentativas(d), 'depois do reinício com a mesma chave, a anotação é a mesma (o deploy não vira aviso)');
+
+    /* A CHAVE DESTE SERVIÇO FOI TROCADA (Codex #1412 — o caso do dono): a "aceita" de antes não vale pra chave nova. Num
+       arquivo só dele: aceita com a chave 1; reinicia com a chave 2 → "chave trocada" (as datas ficam, como história) */
+    const dE = { arquivo: path.join(dir, 'era.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 };
+    cc2.anotarTentativa(dE, 'enviado'); const aceitaEm = new Date(agora).toISOString();
+    assert.strictEqual(cc2.lerTentativas(dE).situacao, 'aceita');
+    const eraUm = readJson(cc2.arquivoDasTentativas(dE), null).era;
+    cc2 = outraPeca();
+    const dE2 = Object.assign({}, dE, { chave: CHAVE2 });
+    assert.deepStrictEqual(cc2.lerTentativas(dE2), { situacao: 'chave_trocada', aceita: { em: aceitaEm }, recusada: null, entrega: { em: aceitaEm, via: 'enviado' } }, 'a chave deste serviço mudou: a aceita de antes vira história, não "ok"');
+    assert.strictEqual(cc2.lerTentativas(dE).situacao, 'aceita', 'com a chave de antes (voltou atrás na troca), a anotação volta a valer');
+    assert.strictEqual(cc2.lerTentativas(Object.assign({}, dE, { chave: '' })).situacao, 'aceita', 'sem chave neste serviço não há era pra comparar: fica o que está anotado');
+    /* a 1ª chegada com a chave nova começa a era do zero: a Toolbox com a chave ANTIGA é recusada — 1 vez, sem "última aceita" */
+    agora += 60000; assert.deepStrictEqual(cc2.anotarTentativa(dE2, 'chave_errada'), { novidade: true, vezes: 1 });
+    assert.deepStrictEqual(cc2.lerTentativas(dE2), { situacao: 'recusada', aceita: null, recusada: { em: new Date(agora).toISOString(), vezes: 1 }, entrega: { em: aceitaEm, via: 'enviado' } }, 'era nova: a aceita antiga saiu; a última entrega (que é do e-mail, não da chave) fica');
+    const eraDois = readJson(cc2.arquivoDasTentativas(dE2), null).era;
+    assert.ok(eraDois !== eraUm && /^[0-9a-f]{24}$/.test(eraDois) && readJson(cc2.arquivoDasTentativas(dE2), null).sal === readJson(cc2.arquivoDasTentativas(dE), null).sal, 'a era gravada é a da chave nova (o sal do arquivo é o mesmo)');
+    agora += 1000; cc2.anotarTentativa(dE2, 'chave_conferida');
+    assert.strictEqual(cc2.lerTentativas(dE2).situacao, 'aceita', 'colada a chave nova na Toolbox, a conferência resolve');
+    /* duas empresas com a MESMA chave não têm a mesma era no disco (o sal é de cada arquivo) */
+    const dF = { arquivo: path.join(dir, 'era-outra.json'), readJson, writeJson, agora: () => agora, chave: CHAVE2 };
+    cc2.anotarTentativa(dF, 'chave_conferida');
+    assert.notStrictEqual(readJson(cc2.arquivoDasTentativas(dF), null).era, readJson(cc2.arquivoDasTentativas(dE2), null).era);
+
+    /* o que veio do disco mexido à mão (com o sal e a era certos — o resto torto). Cada caso: anota pela peça, mexe no
+       arquivo, e outra cópia da peça lê */
+    const doDisco = (nome, mexer) => {
+      const dx = { arquivo: path.join(dir, 'disco-' + nome + '.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 };
+      cc2.anotarTentativa(dx, 'enviado'); agora += 1000; cc2.anotarTentativa(dx, 'chave_errada'); agora += 1000;
+      const z = readJson(cc2.arquivoDasTentativas(dx), null); mexer(z);
+      fs.writeFileSync(cc2.arquivoDasTentativas(dx), typeof z.cru === 'string' ? z.cru : JSON.stringify(z));
+      return outraPeca().lerTentativas(dx);
+    };
+    const NADA = { situacao: 'sem_tentativa', aceita: null, recusada: null, entrega: null };
+    /* sem o campo "ultima" (ou com ele torto): vale a data mais nova */
+    assert.strictEqual(doDisco('rec-nova', (z) => { z.ultima = 'qualquer'; z.aceita.em = '2026-12-18T02:48:44.391Z'; z.recusada = { em: '2026-12-19T03:23:00.000Z', vezes: 7 }; }).situacao, 'recusada', 'recusa mais nova que a aceita = recusada');
+    assert.strictEqual(doDisco('ace-nova', (z) => { delete z.ultima; z.aceita.em = '2026-12-19T03:23:00.000Z'; z.recusada = { em: '2026-12-18T02:48:44.391Z', vezes: 2 }; }).situacao, 'aceita', 'aceita mais nova que a recusa = aceita');
+    /* arquivo torto: nada vira tentativa inventada */
+    assert.deepStrictEqual(doDisco('lixo', (z) => { z.cru = 'isto não é json'; }), NADA);
+    assert.deepStrictEqual(doDisco('lista', (z) => { z.cru = '[1,2]'; }), NADA);
+    assert.deepStrictEqual(doDisco('nulo', (z) => { z.cru = 'null'; }), NADA);
+    assert.deepStrictEqual(doDisco('datas', (z) => { z.recusada.em = 'ontem'; z.aceita.em = 12345; z.entrega.em = '2026-12-19'; }), NADA, 'data que não é data não vale');
+    { const r = doDisco('vezes', (z) => { z.recusada.vezes = '3'; }); assert.ok(r.recusada === null && r.situacao === 'aceita', 'vezes que não é número: a recusa não vale (a aceita, boa, fica)'); }
+    /* sem o sal ou sem a era não se sabe de que chave é a anotação: a aceita e a recusa não valem (a entrega, que é do e-mail, fica) */
+    for (const [n, mexer] of [['sem-era', (z) => { delete z.era; }], ['sem-sal', (z) => { delete z.sal; }], ['era-torta', (z) => { z.era = 'zz'; }], ['sal-torto', (z) => { z.sal = 12; }]]) {
+      const r = doDisco(n, mexer);
+      assert.ok(r.situacao === 'sem_tentativa' && r.aceita === null && r.recusada === null && r.entrega && r.entrega.via === 'enviado', n + ': ' + JSON.stringify(r));
     }
+    cc2 = outraPeca();
+
     /* disco que não grava: a anotação segue na memória e ninguém cai */
-    const d5 = { arquivo: path.join(dir, 'd.json'), readJson, writeJson, agora: () => agora };
+    const d5 = { arquivo: path.join(dir, 'd.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 };
     discoRuim = true;
     const logs = []; const logDeAntes = console.log; console.log = (...a) => logs.push(a.join(' '));
     let r5; try { r5 = cc2.anotarTentativa(d5, 'chave_errada'); } finally { console.log = logDeAntes; }
@@ -108,47 +152,65 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
 
     /* onde mora o estado de uma empresa: a peça é quem diz (a rota e o conferidor leem do mesmo lugar) */
     const pecas = { CACHE_DIR: dir, readJson, writeJson };
-    const de = cc2.estadoDaEmpresa(pecas);
-    assert.ok(de.arquivo === path.join(dir, '_ml-codigo-coleta.json') && de.readJson === readJson && de.writeJson === writeJson);
+    const de = cc2.estadoDaEmpresa(pecas, CHAVE1);
+    assert.ok(de.arquivo === path.join(dir, '_ml-codigo-coleta.json') && de.readJson === readJson && de.writeJson === writeJson && de.chave === CHAVE1 && cc2.estadoDaEmpresa(pecas).chave === '');
     assert.deepStrictEqual(cc2.lerTentativas(de), cc2.lerTentativas(d), 'o estado montado pela peça é o mesmo arquivo que a rota sempre usou');
-    /* a lista do conferidor: TODA empresa ativa do contrato, pelo nome, em ordem — mesmo sem a rota dela ter sido chamada */
-    const lista = cc2.tentativasDasEmpresas();
+    /* a lista do conferidor: as empresas do contrato com o checkout DE PÉ, pelo nome, em ordem — mesmo sem a rota delas ter
+       sido chamada. Quem está de pé, quem diz é quem chama (os módulos que o processo carregou): sem isso, recusa */
+    const CE = require('../lib/checkout/config-empresa');
     const ativas = require('../lib/empresas/registro').carregar({ servico: 'mover-pedidos' }).ativas();
-    assert.deepStrictEqual(lista.map((x) => x.nome), ativas.map((e) => e.nome).sort(), 'uma entrada por empresa ativa do contrato, em ordem de nome');
-    for (const x of lista) assert.ok(['sem_tentativa', 'aceita', 'recusada'].includes(x.situacao) && x.empresa && 'aceita' in x && 'recusada' in x && 'entrega' in x, JSON.stringify(x));
-    /* EMPRESA NOVA só no contrato (sem a pasta do checkout neste serviço): não tem a rota, não há Toolbox dela pra conferir —
-       fica de fora, e as outras continuam saindo (o conferidor não cai) */
+    const modulos = ativas.map((e) => CE.configCheckout(e.id).modulo);
+    assert.throws(() => cc2.tentativasDasEmpresas(), /faltam os módulos de pé/);
+    assert.throws(() => cc2.tentativasDasEmpresas({}), /faltam os módulos de pé/);
+    const lista = cc2.tentativasDasEmpresas({ modulos, chave: CHAVE1 });
+    assert.deepStrictEqual(lista.map((x) => x.nome), ativas.map((e) => e.nome).sort(), 'uma entrada por empresa com o checkout de pé, em ordem de nome');
+    for (const x of lista) assert.ok(['sem_tentativa', 'aceita', 'recusada', 'chave_trocada'].includes(x.situacao) && x.empresa && 'aceita' in x && 'recusada' in x && 'entrega' in x, JSON.stringify(x));
+    /* CHECKOUT DESLIGADO (Codex #1412 — SKIP_EMPRESAS=good, ou o checkout dela pulado): a empresa segue no contrato e a pasta
+       segue no disco, mas a rota não existe — ela não entra na lista (não se manda o dono atrás de uma rota desligada) */
+    const semUma = modulos.filter((m) => m !== 'good-checkout-offline');
+    assert.deepStrictEqual(cc2.tentativasDasEmpresas({ modulos: semUma, chave: CHAVE1 }).map((x) => x.empresa).sort(), ativas.map((e) => e.id).filter((id) => id !== 'good').sort(), 'o checkout desligado fica de fora');
+    assert.deepStrictEqual(cc2.tentativasDasEmpresas({ modulos: [], chave: CHAVE1 }), []);
+    assert.deepStrictEqual(cc2.tentativasDasEmpresas({ modulos: new Set(modulos.map((m) => m.toUpperCase()).concat([null, 'ponto'])), chave: CHAVE1 }).length, ativas.length, 'os módulos chegam como o orquestrador tem (qualquer lista; outros módulos no meio)');
+    /* EMPRESA NOVA, só no contrato (o checkout dela é montado pela fábrica — lib/checkout/montar-checkout-empresa —, sem pasta):
+       com o checkout de pé, ela entra sozinha, lida da pasta do cache DELA (a regra única da fábrica: <PREFIXO>CACHE_DIR);
+       com o checkout dela fora dos módulos de pé, fica de fora; e as outras continuam saindo do mesmo jeito */
     const real = require('../lib/empresas/registro').carregar({ servico: 'mover-pedidos' });
     const comQuarta = Object.assign(Object.create(real), {
       ativas: () => real.ativas().concat([{ id: 'quartaloja', nome: 'Quarta Loja', prefixoEnv: 'QUARTA_' }]),
       normalizar: (x) => (x === 'quartaloja' ? 'quartaloja' : real.normalizar(x)),
       obter: (x) => (x === 'quartaloja' ? { id: 'quartaloja', nome: 'Quarta Loja', prefixoEnv: 'QUARTA_' } : real.obter(x)),
     });
-    assert.deepStrictEqual(cc2.tentativasDasEmpresas({ registro: comQuarta }).map((x) => x.nome), ativas.map((e) => e.nome).sort(), 'a empresa sem a pasta do checkout fica de fora; as outras saem');
-    /* …e quando a pasta dela existir (com o base.js), ela entra sozinha, lida do disco DELA */
+    const moduloDaQuarta = CE.configCheckout('quartaloja', { registro: comQuarta }).modulo;
+    const modulos4 = modulos.concat([moduloDaQuarta]);
+    const cacheDaQuarta = fs.mkdtempSync(path.join(os.tmpdir(), 'coleta-quarta-'));
+    const envAntes = process.env.QUARTABKP_CACHE_DIR; process.env.QUARTABKP_CACHE_DIR = cacheDaQuarta;
+    try {
+      assert.strictEqual(require('../lib/checkout/montar-checkout-empresa').cacheDirDe('quartaloja', { registro: comQuarta }), cacheDaQuarta, 'a pasta do cache da empresa nova é a da regra da fábrica');
+      const nomes = (l) => l.map((x) => [x.nome, x.situacao]);
+      const esperado = (sit) => ativas.map((e) => e.nome).concat(['Quarta Loja']).sort().map((n) => [n, n === 'Quarta Loja' ? sit : 'sem_tentativa']);
+      /* as três: como o teste roda sem o disco delas, todas "sem tentativa" (o que importa aqui é quem entra na lista) */
+      assert.deepStrictEqual(nomes(cc2.tentativasDasEmpresas({ registro: comQuarta, modulos: modulos4, chave: CHAVE1 })), esperado('sem_tentativa'), 'com o checkout de pé, a empresa nova entra (sem pasta nenhuma)');
+      cc2.anotarTentativa({ arquivo: path.join(cacheDaQuarta, '_ml-codigo-coleta.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 }, 'chave_errada');
+      assert.deepStrictEqual(nomes(cc2.tentativasDasEmpresas({ registro: comQuarta, modulos: modulos4, chave: CHAVE1 })), esperado('recusada'), 'a anotação que a rota dela fizer é a que o conferidor lê (o mesmo arquivo)');
+      cc2 = outraPeca();
+      assert.deepStrictEqual(nomes(cc2.tentativasDasEmpresas({ registro: comQuarta, modulos: modulos4, chave: CHAVE1 })), esperado('recusada'), '…e depois do reinício, lida do disco dela');
+      assert.deepStrictEqual(cc2.tentativasDasEmpresas({ registro: comQuarta, modulos, chave: CHAVE1 }).map((x) => x.nome), ativas.map((e) => e.nome).sort(), 'com o checkout dela fora dos módulos de pé, ela fica de fora');
+    } finally { if (envAntes == null) delete process.env.QUARTABKP_CACHE_DIR; else process.env.QUARTABKP_CACHE_DIR = envAntes; }
+    /* …e a empresa COM pasta é lida pelas peças da pasta dela (o `base.js`), não pela regra da fábrica */
     const raizFalsa = fs.mkdtempSync(path.join(os.tmpdir(), 'coleta-raiz-'));
-    for (const e of real.ativas().concat([{ id: 'quartaloja' }])) {
-      const mod = require('../lib/checkout/config-empresa').configCheckout(e.id, { registro: comQuarta }).modulo;
-      fs.mkdirSync(path.join(raizFalsa, mod), { recursive: true });
-      const cache = path.join(raizFalsa, mod, 'cache'); fs.mkdirSync(cache);
-      if (e.id === 'quartaloja') fs.writeFileSync(path.join(cache, '_ml-codigo-coleta-tentativas.json'), JSON.stringify({ ultima: 'recusada', aceita: null, recusada: { em: '2026-12-19T03:23:00.000Z', vezes: 2 }, entrega: null }));
-      fs.writeFileSync(path.join(raizFalsa, mod, 'base.js'), "const fs = require('fs');\nmodule.exports = { CACHE_DIR: " + JSON.stringify(cache) + ", readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, writeJson: () => true };\n");
-    }
-    const comPasta = cc2.tentativasDasEmpresas({ registro: comQuarta, raiz: raizFalsa });
-    assert.deepStrictEqual(comPasta.map((x) => [x.nome, x.situacao]), ativas.map((e) => e.nome).concat(['Quarta Loja']).sort().map((n) => [n, 'sem_tentativa']), 'com a pasta, a empresa nova entra sozinha (lida do disco dela: histórico de antes do reinício, não conferida)');
-    assert.strictEqual(cc2.tentativasDasEmpresas({ registro: comQuarta, raiz: raizFalsa }).find((x) => x.nome === 'Quarta Loja').anterior, 'recusada');
-    /* Codex #1412: SKIP_EMPRESAS tira a empresa e o checkout dela (pelo id, pelo apelido ou pelo módulo) */
-    const semGood = cc2.tentativasDasEmpresas({ skip: 'good' }).map((x) => x.empresa);
-    assert.ok(!semGood.includes('good') && semGood.length === ativas.length - 1, 'SKIP_EMPRESAS=good: a GOOD sai da lista: ' + semGood);
-    assert.strictEqual(cc2.tentativasDasEmpresas({ skip: 'good-checkout-offline' }).length, ativas.length - 1, 'pelo nome do módulo do checkout também');
-    assert.strictEqual(cc2.tentativasDasEmpresas({ skip: 'amb' }).length, ativas.length - 1, 'pelo apelido (amb = ambtotal)');
+    { const cache = path.join(raizFalsa, moduloDaQuarta, 'cache-proprio'); fs.mkdirSync(cache, { recursive: true });
+      cc2.anotarTentativa({ arquivo: path.join(cache, '_ml-codigo-coleta.json'), readJson, writeJson, agora: () => agora, chave: CHAVE1 }, 'chave_conferida');
+      fs.writeFileSync(path.join(raizFalsa, moduloDaQuarta, 'base.js'), "const fs = require('fs');\nmodule.exports = { CACHE_DIR: " + JSON.stringify(cache) + ", readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, writeJson: () => true };\n");
+      cc2 = outraPeca();
+      const l = cc2.tentativasDasEmpresas({ registro: comQuarta, raiz: raizFalsa, modulos: [moduloDaQuarta], chave: CHAVE1 });
+      assert.deepStrictEqual(l.map((x) => [x.empresa, x.situacao]), [['quartaloja', 'aceita']], 'com a pasta, valem as peças da pasta'); }
     delete require.cache[ARQ_PECA];
   }
 
   /* ── 2) o servidor de verdade ── */
   const PORTA = 39000 + Math.floor(Math.random() * 500), PSMTP = PORTA + 600;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'coleta-tent-srv-'));
-  const ADM = 'adm-teste-coleta-0123456789', CERTA = 'tbx-CERTA-coleta-0123456789', ERRADA = 'tbx-ERRADA-coleta-987654321';
+  const ADM = 'adm-teste-coleta-0123456789', CERTA = 'tbx-CERTA-coleta-0123456789', ERRADA = 'tbx-ERRADA-coleta-987654321', NOVA = 'tbx-NOVA-coleta-5544332211';
   const env = Object.assign({}, process.env, { PORT: String(PORTA), ADMIN_KEY: ADM, TOOLBOX_KEY: CERTA, ML_FULL_DIR: tmp + '/mlf', ML_FULL_CONF_ARQ: tmp + '/mlf.json',
     GIRABKP_CACHE_DIR: tmp + '/g', AMBBKP_CACHE_DIR: tmp + '/a', GOODBKP_CACHE_DIR: tmp + '/o',
     AMBBKP_SMTP_HOST: '127.0.0.1', AMBBKP_SMTP_PORT: String(PSMTP), AMBBKP_EMAIL_USER: 'loja@teste.local', AMBBKP_EMAIL_PASS: 'senha-do-email-coleta-0123', AMBBKP_EMAIL_DEST: 'estoque@teste.local' });
@@ -165,7 +227,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
   const parar = () => new Promise((ok) => { if (!srv) return ok(); srv.once('exit', () => ok()); try { srv.kill('SIGKILL'); } catch (e) { ok(); } });
   function pedir(metodo, caminho, headers, corpo) {
     return new Promise((ok) => {
-      const dados = corpo == null ? null : Buffer.from(JSON.stringify(corpo));
+      const dados = corpo == null ? null : Buffer.from(typeof corpo === 'string' ? corpo : JSON.stringify(corpo));   /* texto = o corpo cru (pra mandar um torto) */
       const h = Object.assign({}, headers || {}, dados ? { 'Content-Type': 'application/json', 'Content-Length': dados.length } : {});
       const rq = http.request({ host: '127.0.0.1', port: PORTA, path: caminho, method: metodo, headers: h }, (r) => { let b = ''; r.on('data', (c) => { b += c; }); r.on('end', () => { let j = null; try { j = JSON.parse(b); } catch (e) { j = null; } ok({ st: r.statusCode, b, j }); }); });
       rq.on('error', () => ok({ st: 0, b: '', j: null })); rq.setTimeout(30000, () => { rq.destroy(); ok({ st: 0, b: 'timeout', j: null }); });
@@ -256,6 +318,10 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.ok(e.tentativas.entrega.via === 'enviado' && !('erro' in e.tentativas.entrega) && e.estado.enviados.length === 1);
     r = await chaves();
     assert.strictEqual(daToolbox(r, 'AMBTotal').estado, 'ok');
+    /* um corpo que não é JSON, com a chave certa: o servidor lê como vazio — código inválido, nada enviado, e-mails na mesma */
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, '{"codigo": "AB12'));
+    assert.ok(r.st === 400 && r.j.via === 'codigo_invalido' && caixa.length === 1, 'corpo torto: ' + r.st + ' ' + r.b);
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { codigo: 'AB12CD34', origem: 'pagina_vendas' })); assert.ok(r.st === 200 && r.j.via === 'ja_enviado', r.b);
 
     /* a chave volta a ser recusada: a conta recomeça, e o texto lembra quando foi a última aceita. A Girassol tem a dela. */
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': ERRADA }, { codigo: 'ZZ99YY88' })); assert.strictEqual(r.st, 401);
@@ -270,28 +336,45 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     /* REINÍCIO (o deploy): a anotação continua lá */
     await parar(); await subir();
     e = await estado(A);
-    /* Codex #1412: o histórico fica, mas NÃO vale como conferido — a TOOLBOX_KEY pode ter mudado no reinício */
-    assert.deepStrictEqual(e.tentativas, Object.assign({}, antes, { situacao: 'sem_tentativa', restaurada: true, anterior: 'recusada' }), 'depois de reiniciar, o histórico da AMB é o mesmo, mas sem valer como conferido');
-    assert.strictEqual((await estado(G)).tentativas.situacao, 'sem_tentativa');
-    r = await chaves(); amb = daToolbox(r, 'AMBTotal');
-    assert.ok(amb.estado === 'sem_tentativa' && /reiniciou/.test(amb.o_que_fazer) && /recusada/.test(amb.o_que_fazer) && r.tudo_certo === false, JSON.stringify(amb));
-    /* uma chegada nova (aceita) depois do reinício volta a valer */
-    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true }));
+    assert.deepStrictEqual(e.tentativas, antes, 'depois de reiniciar, a última tentativa da AMB é a mesma');
+    assert.strictEqual((await estado(G)).tentativas.situacao, 'recusada');
+    assert.strictEqual(daToolbox(await chaves(), 'AMBTotal').estado, 'recusada');
+
+    /* A TOOLBOX_KEY DESTE SERVIÇO É TROCADA (o que o dono fez — Codex #1412): reinicia com a chave NOVA. O que estava
+       anotado era da chave de antes: ninguém fica "ok" de herança, e o aviso sai ANTES de qualquer Toolbox tentar */
+    await parar(); env.TOOLBOX_KEY = NOVA; await subir();
+    e = await estado(A); vistas.push(JSON.stringify(e));
+    assert.ok(e.tentativas.situacao === 'chave_trocada' && e.tentativas.aceita && e.tentativas.entrega.via === 'ja_enviado', 'depois da troca da chave: ' + JSON.stringify(e.tentativas));
+    r = await chaves(); vistas.push(JSON.stringify(r)); amb = daToolbox(r, 'AMBTotal');
+    assert.ok(amb.estado === 'sem_tentativa' && /foi TROCADA depois da última vez que a Toolbox desse navegador falou com ele \(aceita em \d\d\/\d\d às \d\d:\d\d, com a chave de antes\)/.test(amb.o_que_fazer) && /Render → mover-pedidos-aguardando-x-atendido → Environment/.test(amb.o_que_fazer), 'a AMB, que estava aceita com a chave de antes: ' + JSON.stringify(amb));
+    assert.ok(/\(recusada em \d\d\/\d\d às \d\d:\d\d, com a chave de antes\)/.test(daToolbox(r, 'Magazine Girassol').o_que_fazer) && /Ainda não vi a Toolbox/.test(daToolbox(r, 'GOOD Import (GIMPO)').o_que_fazer), 'a Girassol (só recusas, com a chave de antes) e a GOOD (nunca tentou)');
+    assert.ok(r.tudo_certo === false && /Sem tentativa ainda \(não conferida\): TOOLBOX_KEY na Toolbox da AMBTotal, TOOLBOX_KEY na Toolbox da GOOD Import \(GIMPO\), TOOLBOX_KEY na Toolbox da Magazine Girassol\./.test(r.resumo) && !/TROCAR/.test(r.resumo), r.resumo);
+    /* a Toolbox da AMB ainda com a chave ANTIGA (a que era a certa): recusada — a conta começa do 1, sem "última aceita" */
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { codigo: 'QQ11WW22' })); assert.ok(r.st === 401 && r.j.via === 'chave_errada');
+    amb = daToolbox(await chaves(), 'AMBTotal');
+    assert.ok(amb.estado === 'recusada' && /\(1 vez seguida; a última em /.test(amb.o_que_fazer) && !/a última aceita/.test(amb.o_que_fazer), JSON.stringify(amb));
+    /* colada a chave nova na Toolbox: a conferência resolve */
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': NOVA }, { conferir: true })); assert.ok(r.st === 200 && r.j.via === 'chave_conferida');
     assert.strictEqual(daToolbox(await chaves(), 'AMBTotal').estado, 'ok');
+
+    /* O CHECKOUT DE UMA EMPRESA DESLIGADO (SKIP_EMPRESAS=good — Codex #1412): ela não entra na conferência; as outras, sim */
+    await parar(); env.SKIP_EMPRESAS = 'good'; await subir();
+    r = await chaves(); vistas.push(JSON.stringify(r));
+    assert.ok(daToolbox(r, 'GOOD Import (GIMPO)') === undefined && daToolbox(r, 'AMBTotal').estado === 'ok' && daToolbox(r, 'Magazine Girassol').estado === 'sem_tentativa' && !/GOOD/.test(r.resumo), 'empresa desligada não é cobrada: ' + r.resumo);
 
     /* o log: UMA linha por empresa pra sequência de recusas (não uma por pedido), e nada de chave em lugar nenhum */
     await parar(); srv = null;
     const log = fs.readFileSync(LOG, 'utf8');
     const linhas = log.split('\n').filter((l) => /\[COLETA (amb|girassol)\] chave_errada/.test(l));
-    assert.deepStrictEqual(linhas.map((l) => /\[COLETA (\w+)\] chave_errada — a Toolbox mandou uma chave diferente da TOOLBOX_KEY deste serviço \((\d+) seguidas?\)/.exec(l).slice(1, 3).join(':')), ['amb:1', 'amb:1', 'amb:1', 'girassol:1'],
-      'recusas no log: a 1ª de cada SEQUÊNCIA (a AMB teve três sequências em cinco recusas; a Girassol, uma em duas), não uma linha por pedido: ' + JSON.stringify(linhas));
-    for (const [nome, v] of [['a TOOLBOX_KEY', CERTA], ['a chave errada que veio', ERRADA], ['a ADMIN_KEY', ADM], ['a senha do e-mail', env.AMBBKP_EMAIL_PASS]]) {
+    assert.deepStrictEqual(linhas.map((l) => /\[COLETA (\w+)\] chave_errada — a Toolbox mandou uma chave diferente da TOOLBOX_KEY deste serviço \((\d+) seguidas?\)/.exec(l).slice(1, 3).join(':')), ['amb:1', 'amb:1', 'amb:1', 'girassol:1', 'amb:1'],
+      'recusas no log: a 1ª de cada SEQUÊNCIA (a AMB teve quatro sequências em seis recusas; a Girassol, uma em duas), não uma linha por pedido: ' + JSON.stringify(linhas));
+    for (const [nome, v] of [['a TOOLBOX_KEY', CERTA], ['a TOOLBOX_KEY nova', NOVA], ['a chave errada que veio', ERRADA], ['a ADMIN_KEY', ADM], ['a senha do e-mail', env.AMBBKP_EMAIL_PASS]]) {
       assert.ok(!log.includes(v), 'o log levou ' + nome);
       for (const b of vistas) assert.ok(!b.includes(v), 'uma resposta levou ' + nome + ': ' + b.slice(0, 160));
     }
     for (const arq of [tmp + '/a/_ml-codigo-coleta-tentativas.json', tmp + '/g/_ml-codigo-coleta-tentativas.json']) {
       const t = fs.readFileSync(arq, 'utf8');
-      assert.ok(!t.includes(CERTA) && !t.includes(ERRADA) && !/ZZ99YY88|AB12CD34/.test(t), 'o arquivo das tentativas levou chave ou código: ' + arq);
+      assert.ok(!t.includes(CERTA) && !t.includes(NOVA) && !t.includes(ERRADA) && !t.includes(CERTA.slice(4, 16)) && !t.includes(NOVA.slice(4, 16)) && !/ZZ99YY88|AB12CD34|QQ11WW22/.test(t), 'o arquivo das tentativas levou chave ou código: ' + arq);
     }
     console.log('ok — código da coleta: cada chegada à rota fica anotada (chave aceita / recusada / no que deu a entrega), sem chave nem código, com o disco e o log poupados; a conferência da Central responde sem mandar e-mail; e o /diagnostico/chaves diz por empresa se a Toolbox está com a chave certa — e se o e-mail não saiu');
   } finally { await parar(); try { smtp.close(); } catch (e2) { /* nunca ouviu */ } }
