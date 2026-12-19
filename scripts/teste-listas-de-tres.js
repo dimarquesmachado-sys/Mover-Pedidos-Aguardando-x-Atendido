@@ -114,6 +114,13 @@ const reg = carregar({ caminho: arqContrato, servico: 'mover-pedidos' });
   assert.deepStrictEqual([au.slug, au.arquivoBling, au.arquivoBlingNF, au.arquivoML],
     ['/aurora', '/data/aurora/bling-tokens.json', '/data/aurora/nf-tokens.json', '/x/aurora-ml.json'],
     '[LISTAS-DE-TRES] a empresa nova usa os caminhos da montagem fiscal (e a env dela)');
+  /* 19/12 (Codex, #1404): com os módulos fiscais REAIS o prefixo tem que vir do módulo (antes ficava undefined → '' e o
+     /embarque mandava AMB e GOOD pros /callback da Girassol) */
+  const reais = ['girassol', 'good', 'ambtotal'].map(d => require(path.join(raiz, d, 'index.js')));
+  const rr = listar({ lojas: reais, registro: reg, raiz, env: {} });
+  assert.deepStrictEqual(rr.empresas.map(e => [e.id, e.slug]).sort(), reais.map(m => [m.id, m.prefixo]).sort(),
+    '[LISTAS-DE-TRES] o slug do painel vem do prefixo real do módulo fiscal');
+  assert.ok(rr.empresas.some(e => e.slug === '/good') && rr.empresas.some(e => e.slug === '/amb'), '[LISTAS-DE-TRES] GOOD e AMB não caem no prefixo da Girassol');
   const fora = Object.fromEntries(r.fora.map(f => [f.id, f.motivo]));
   assert.ok(/desligada no contrato/.test(fora.borealis || ''), '[LISTAS-DE-TRES] a desligada aparece À PARTE, com o motivo');
   assert.ok(/fora deste deploy/.test(fora.ambtotal || '') && /fora deste deploy/.test(fora.cetus || ''), '[LISTAS-DE-TRES] quem o deploy deixou de fora também — ' + JSON.stringify(fora));
