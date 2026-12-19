@@ -486,6 +486,7 @@ const MOD = '/amb-checkout-offline';
 })();
 const DASH_BUILD = 'a62';   /* a62 (09/12): 🔍 Buscar Pedido e Lucro — o cabeçalho da tabela no lugar (estava atravessado no meio do resultado) e a barra flutuante ao rolar · a61 (26/11): Plano de Compra — lançar o Pedido de Compra no Bling com os itens marcados · a60 (26/11): Previsão de vendas — o cabeçalho gruda ao rolar e as colunas ordenam no clique · a59 (26/11): clicar no nome da coluna ordena (Plano de Compra, Por Canal, Vendas por Estado), também pelo cabeçalho que acompanha a rolagem · a58: o cabeçalho acompanha a rolagem; curva em coluna própria */
 let DADOS = [];
+let _pedidosDaTela = [];   /* 19/12: as vendas do período que está na tela (o render guarda aqui) — a ⚙️ lista os produtos do MadeiraMadeira delas */
 let VENDAS = [];   // sincronizador do Bling: TODAS as vendas por data, qualquer situação
 let SINT = [];     // as ainda NÃO bipadas viram linhas sintéticas na Análise
 let periodo = 'dia', pDe = '', pAte = '';   // abre no DIA (pedido do Diego)
@@ -537,6 +538,7 @@ let chPed = null, chFat = null;
 let _plMLFee = {};   // tarifa real ML por pedido (sob demanda)
 let anPage=0, anCanal='', anSku='', anPer='dia', anPDe='', anPAte='', anLP='', anAg=true, _anLoading=false;   // 📋 análise de vendas (abre no DIA) · anAg: aguardando bipagem VISÍVEL por padrão (d54 — Diego quer a M.C. do dia inteiro, bipado ou não; o chip 🕐 esconde quando quiser)
 let _anTried = {};   // SKUs ja tentados no on-demand — evita loop de recarga que apagava seleção
+let _anMudouMM = false;   /* (Codex #1421) um nome que chegou mudou o grupo de um item do MadeiraMadeira: a tela inteira é refeita */
 let _anLP = [];   // última lista filtrada da Análise — fonte do export CSV
 
 const $ = id => document.getElementById(id);
@@ -691,7 +693,7 @@ async function garantirNomes(lista){
     const r = await fetch(MOD+'/sku-info', {method:'POST', credentials:'same-origin',
       headers:{'Content-Type':'application/json'}, body: JSON.stringify({skus: falta.slice(0,60)})});
     const d = await r.json().catch(()=>null);
-    if(d && d.skus && Object.keys(d.skus).length){ Object.assign(SKUINFO, d.skus); _nomesErro=null; renderAnalise(); }
+    if(d && d.skus && Object.keys(d.skus).length){ Object.assign(SKUINFO, d.skus); _nomesErro=null; if(nomesMudamMadeira(Object.keys(d.skus))) render(); else renderAnalise(); }   /* (Codex #1421) o nome que muda o grupo de um item do MM muda o topo também */
     else {
       // 29/07: essa busca falhava EM SILÊNCIO — o título simplesmente não vinha e não havia
       // como saber por quê. Agora o motivo aparece embaixo da lista.
@@ -2251,6 +2253,7 @@ function render(){
   // exatamente a mesma população do card "Faturamento Total". Antes só as bipadas
   // com vprod_nf entravam — por isso imposto/custo/margem não batiam com o faturamento.
   const TODOS = PER.concat(AGD);
+  _pedidosDaTela = TODOS;   /* (Codex #1421) o TODOS é daqui de dentro: a ⚙️ e a releitura dos nomes enxergam por esta cópia */
   const MC = (function(){
     let rec=0, imp=0, impMC=0, tar=0, cus=0, cusMC=0, pedOk=0, semCfg=0, cusUn=0, unTot=0, tReais=0, frV=0, fRecP=0, pedImp=0, semItens=0, semDados=0, credML=0;
     /* 18/11 — FORA DA CONTA: o pedido que sai da margem (sem valor, sem alíquota/taxa, sem custo fechado) segue no
@@ -2325,7 +2328,7 @@ function render(){
                   : ((h.taxa_mkt!=null && isFinite(Number(h.taxa_mkt)) && Number(h.taxa_mkt)>0) ? Number(h.taxa_mkt) : null));
       let tx = CFG.taxas[canalKey(h.marketplace)];
       if(tx != null && !(Number(tx) > 0)) tx = null;   // 05/08: 0% nao existe em marketplace nenhum — 0 salvo no ⚙️ e "nao configurado", nao "sem comissao"
-      if(canalKey(h.marketplace)==='madeira' && tx==null) tx = 17.6;
+      if(canalKey(h.marketplace)==='madeira') tx = taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6).pct;   // 19/12: por GRUPO do produto (o sem grupo: o % do canal, 17,6 de fábrica)
       const rCan = (h.renda_canal!=null && isFinite(Number(h.renda_canal)) && Number(h.renda_canal)>0) ? Number(h.renda_canal) : null;
       /* 15/12 (Codex A096): o repasse oficial válido basta como fonte (o calcPL já aceitava) — sem tarifa destacada nem % do
          canal, o pedido de repasse conhecido ficava fora do topo e dentro do detalhe */
@@ -3022,7 +3025,23 @@ function renderCfg(){
        '. Preencha o valor certo aqui embaixo \u2014 sen\u00e3o o imposto sai aproximado.</div>' : '')+
     '<div style="font-size:12px;color:var(--mut);margin:14px 0 6px">🏪 Tarifa por canal (% sobre produtos) — estimativa p/ o agregado; na busca, ML usa a REAL. <b>Deixar 0 = n\u00e3o configurado</b> (o pedido sem comiss\u00e3o real fica fora da margem, em vez de entrar com tarifa zero e inflar o lucro)</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+ CANAIS_CFG.map(c=>
-      '<label style="font-size:12px;color:var(--mut)">'+NOMEC[c]+'<br><input type="number" step="0.1" min="0" max="50" data-taxa="'+c+'" value="'+(CFG.taxas[c]!=null?CFG.taxas[c]:'')+'" placeholder="%" style="width:86px"></label>').join('')+'</div>';
+      '<label style="font-size:12px;color:var(--mut)">'+NOMEC[c]+'<br><input type="number" step="0.1" min="0" max="50" data-taxa="'+c+'" value="'+(CFG.taxas[c]!=null?CFG.taxas[c]:'')+'" placeholder="%" style="width:86px"></label>').join('')+'</div>'+
+    notaMadeiraCfg();
+}
+/* 19/12 — a ⚙️ diz como o MadeiraMadeira é calculado e mostra, dos pedidos que estão na tela, que grupo cada produto pegou
+   (os SEM grupo primeiro: são os que o dono precisa dizer de que grupo são). Sem venda do MM na tela, só a linha da regra. */
+function notaMadeiraCfg(){
+  const txCanal = (CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;
+  const m = madeiraNoPeriodo(_pedidosDaTela, txCanal);
+  const pc = v => String(Math.round(v*10)/10).replace('.', ',')+'%';
+  let h = '<div style="font-size:12px;color:var(--mut);margin:10px 0 4px">🪵 <b>MadeiraMadeira</b>: a comiss\u00e3o \u00e9 pelo <b>grupo do produto</b> (tabela do Portal) + R$ 5,00 por pedido; o % acima s\u00f3 vale pro produto <b>sem grupo</b> ('+pc(txCanal)+').';
+  if(!m.produtos.length) return h+'</div>';
+  h += ' Nos pedidos da tela: <b>'+N(m.comGrupo)+'</b> produto(s) com grupo'+(m.semGrupo?' \u00b7 <b class="warn">'+N(m.semGrupo)+' sem grupo</b>':'')+'.</div>';
+  return h+'<details style="font-size:12px"'+(m.semGrupo?' open':'')+'><summary style="cursor:pointer;color:var(--mut)">ver os produtos do MadeiraMadeira e o grupo de cada um</summary>'+
+    /* (tabela enxuta, fora do .tw: no celular o .tw alarga a tabela e o grupo — o que interessa aqui — ficava fora da tela) */
+    '<table style="margin-top:6px;max-width:760px"><thead><tr><th>Produto</th><th>Grupo</th><th class="num">Comiss\u00e3o</th><th class="num">Un</th></tr></thead><tbody>'+
+    m.produtos.slice(0,200).map(x=>'<tr><td><span class="sku">'+esc(x.sku)+'</span><div class="desc" style="max-width:none">'+esc(String(x.nome||'').slice(0,70))+'</div></td><td>'+(x.grupo?esc(x.grupo):'<span class="warn">sem grupo</span>')+'</td><td class="num">'+pc(x.pct)+'</td><td class="num">'+N(x.un)+'</td></tr>').join('')+
+    '</tbody></table>'+(m.produtos.length>200?'<div class="dim">\u2026 e mais '+N(m.produtos.length-200)+'</div>':'')+'</details>';
 }
 // 01/08 — acompanha o "reaplicar imposto" e mostra o progresso ao lado do botão Salvar.
 // Sem isso o Diego salvava e não tinha como saber se o histórico já tinha sido acertado.
@@ -3176,6 +3195,93 @@ function tarifaEstimadaTikTok(valorProdutos, itens){
   const pte = TIKTOK_PTE ? v * 0.06 : 0;
   return Math.round((comissao + fixa + pte) * 100) / 100;
 }
+/* ═══ MADEIRA MADEIRA — A COMISSÃO É POR GRUPO DO PRODUTO (19/12/2026) ═══
+   O dono colou a tabela do Portal do MM (Termos › Comissões) e disse: "é por produto. Luminárias caem no Iluminação. Tudo q é
+   ferramentas, no grupo de ferramentas. É fácil. Só analisar os nossos itens e conseguirá saber o que é o que".
+   Antes o painel usava UM % pro canal inteiro (17,6%, ou o da ⚙️): a lixa (Ferramentas, 15%) pagava como luminária, e o
+   móvel (19%) também — a margem do MM saía errada nos dois sentidos.
+   Agora cada item do pedido é classificado pelo NOME (o do pedido, senão o do cadastro) num dos grupos da tabela, e a taxa do
+   pedido é a média dos itens pesada pelo valor de cada um. O item que não casa com grupo nenhum NÃO é adivinhado: usa o % do
+   canal (o da ⚙️, senão 17,6%, como era) e aparece na lista da ⚙️ pra o dono dizer de que grupo é.
+   A ordem dos grupos importa — fica o PRIMEIRO que casar, o mais específico na frente ("luminária de mesa" é Iluminação, não
+   Móveis; "mesa de serra" é Ferramentas). Os termos são nomes de produto inteiros (nunca um pedaço de palavra), sem acento.
+   Madeira Envios (taxa fixa): R$ 5,00 por pedido leve e R$ 15,00 por pedido pesado. A tabela não diz onde o leve vira pesado:
+   segue R$ 5,00 por pedido (como era) até o dono mandar o critério. */
+const MM_GRUPOS = [
+  ['Iluminação', 17.6, ['luminaria','lustre','pendente','arandela','plafon','spot','refletor','lampada','abajur','balizador','fita led','fita de led','painel led','painel de led','luz de emergencia','trilho eletrificado','cordao de luz','mangueira led','mangueira de led']],
+  ['Ar Condicionado', 14.5, ['ar condicionado']],
+  ['Ferramentas', 15, ['ferramenta','lixa','lixadeira','disco de corte','disco de desbaste','disco flap','disco diamantado','disco de lixa','disco de polimento','cinta abrasiva','cinta de lixa','folha de lixa','rebolo','broca','serra','serrote','furadeira','parafusadeira','esmerilhadeira','retifica','tupia','plaina','politriz','martelete','martelo','marreta','alicate','chave de fenda','chave philips','chave phillips','chave allen','chave inglesa','chave de boca','chave combinada','chave catraca','chave de grifo','jogo de chave','jogo de soquete','soquete','trena','esquadro','paquimetro','estilete','formao','serra copo','pistola de pintura','pistola de cola','soprador termico','ferro de solda','maquina de solda','inversora de solda','compressor de ar','lavadora de alta pressao','rebitadeira','rebitador','grampeador','morsa','sargento','torques','escova de aco','pedra de afiar','nivel a laser','nivel de bolha','caixa de ferramenta','maleta de ferramenta','fresa','desempenadeira','colher de pedreiro','espatula','pe de cabra','arco de serra','macarico']],
+  ['Eletroportáteis', 15, ['liquidificador','batedeira','ventilador','circulador de ar','ferro de passar','aspirador','sanduicheira','air fryer','fritadeira','cafeteira','mixer','espremedor','multiprocessador','processador de alimento','torradeira','chaleira eletrica','secador de cabelo','chapinha','umidificador','purificador de agua','panela eletrica','panela de arroz','grill eletrico']],
+  ['Eletrodomésticos', 14.5, ['geladeira','refrigerador','freezer','frigobar','fogao','cooktop','micro ondas','microondas','maquina de lavar','lava e seca','lava louca','secadora de roupa','coifa','depurador','adega climatizada']],
+  ['Áudio', 16, ['caixa de som','caixa acustica','soundbar','fone de ouvido','headphone','headset','microfone','amplificador','home theater','subwoofer','toca disco','vitrola']],
+  ['TV e Vídeo', 14.5, ['televisao','televisor','smart tv','projetor','tv box','conversor digital']],
+  ['Acabamentos de Construção', 17.6, ['torneira','ducha','chuveiro','cuba','vaso sanitario','bacia sanitaria','assento sanitario','porcelanato','revestimento','rodape','azulejo','sifao','valvula de descarga','ralo','tinta','verniz','massa corrida','papel de parede','fechadura digital']],
+  ['Materiais Básicos de Construção', 15, ['cimento','argamassa','rejunte','tubo pvc','tubo de pvc','eletroduto','disjuntor','fio eletrico','cabo flexivel','caixa d agua','telha','tijolo','vergalhao','manta asfaltica','impermeabilizante']],
+  ['Ferragens', 17.6, ['dobradica','fechadura','puxador','corredica','cadeado','trinco','ferrolho','rodizio','parafuso','prego','arruela','mao francesa','cantoneira','olho magico','macaneta','abracadeira']],
+  ['Estofados', 19, ['sofa','poltrona','puff','pufe','recamier','namoradeira','colchao']],
+  ['Moda Casa', 19, ['jogo de cama','roupa de cama','lencol','edredom','cobertor','travesseiro','toalha','colcha','fronha','panela','frigideira','faqueiro','talher','garrafa termica','lixeira','varal','tabua de passar','escorredor','organizador','cortina','tapete','almofada']],
+  ['Decoração', 19, ['quadro decorativo','espelho','relogio de parede','porta retrato','planta artificial','vaso decorativo','enfeite','adesivo de parede','persiana']],
+  ['Móveis', 19, ['banqueta','cadeira','mesa','escrivaninha','estante','armario','guarda roupa','rack','painel para tv','painel tv','comoda','criado mudo','sapateira','prateleira','nicho','aparador','buffet','cristaleira','cama','beliche','berco','banco','penteadeira','gaveteiro','balcao']],
+];
+const _mmTexto = t => ' ' + String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+/* cada termo vira "palavra inteira, com ou sem plural": 'disco de corte' casa "Discos de Corte" e não "discoteca".
+   (Codex #1421) O plural do português não é só "s/es": fogão → fogões, colchão → colchões, mão → mãos; painel → painéis,
+   varal → varais, lençol → lençóis; funil → funis; edredom → edredons. As palavrinhas de ligação (de, para…) ficam como estão. */
+const _MM_LIGA = { de: 1, da: 1, do: 1, para: 1, com: 1, a: 1, e: 1, d: 1 };
+const _mmPlural = w => _MM_LIGA[w] ? w
+  : /ao$/.test(w) ? w.slice(0, -2) + '(?:ao|aos|oes|aes)'
+  : /[aeou]l$/.test(w) ? w.slice(0, -1) + '(?:l|is)'
+  : /il$/.test(w) ? w.slice(0, -2) + '(?:il|is|eis)'
+  : /m$/.test(w) ? w.slice(0, -1) + '(?:m|ns)'
+  : w + '(?:s|es)?';
+const _MM_RE = MM_GRUPOS.map(g => new RegExp(' (?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ') '));
+function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com grupo nenhum (não adivinha)
+  const t = _mmTexto(nome);
+  for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t)) return { grupo: MM_GRUPOS[i][0], pct: MM_GRUPOS[i][1] };
+  return null;
+}
+const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';
+const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';
+/* (Codex #1421) O item que veio SEM nome no pedido depende do cadastro (SKUINFO), que chega depois e aos poucos. Quando o
+   nome que chegou põe um item do MM num grupo, a comissão dele muda — e com ela os cards do topo, não só a Análise: quem
+   busca os nomes pergunta aqui e, se mudou, refaz a tela inteira. → algum destes SKUs é de um item assim, nos pedidos da tela? */
+function nomesMudamMadeira(skus){
+  if (!skus || !skus.length) return false;
+  const novos = new Set(skus.map(String));
+  return (_pedidosDaTela || []).some(h => h && canalKey(h.marketplace) === 'madeira' && (h.itens || []).some(it =>
+    it && it.sku != null && novos.has(String(it.sku)) && !_mmNomeNoPedido(it) && !!grupoMadeira(_mmNomeDoItem(it))));
+}
+const _mmValorDoItem = it => { const v = Number(it && it.valor_total); if (isFinite(v) && v > 0) return v; const u = Number(it && (it.valor || it.preco)) || 0; return u > 0 ? u * (Number(it.qtd) || 1) : 0; };
+/* a taxa (%) de UM pedido do MM: a média dos itens pesada pelo valor; o item sem grupo entra com `txSemGrupo` (o % do canal).
+   Sem valor em item nenhum (pedido antigo), a média simples. → { pct, semGrupo: quantos itens ficaram no % do canal, itens } */
+function taxaMadeiraDoPedido(h, txSemGrupo){
+  const itens = (h && h.itens) || [];
+  let base = 0, com = 0, soma = 0, semGrupo = 0;
+  const det = itens.map(it => {
+    const g = grupoMadeira(_mmNomeDoItem(it)), pct = g ? g.pct : txSemGrupo, w = _mmValorDoItem(it);
+    if (!g) semGrupo++;
+    base += w; com += w * pct; soma += pct;
+    return { sku: it && it.sku, nome: _mmNomeDoItem(it), grupo: g ? g.grupo : null, pct: pct, valor: w, qtd: Number(it && it.qtd) || 1 };
+  });
+  const pct = !itens.length ? txSemGrupo : (base > 0 ? com / base : soma / itens.length);
+  return { pct: pct, semGrupo: semGrupo, itens: det };
+}
+/* pra ⚙️: os produtos do MM nos pedidos que estão na tela, cada um com o grupo que pegou — os sem grupo primeiro */
+function madeiraNoPeriodo(pedidos, txSemGrupo){
+  const por = new Map();
+  (pedidos || []).forEach(h => {
+    if (!h || canalKey(h.marketplace) !== 'madeira') return;
+    taxaMadeiraDoPedido(h, txSemGrupo).itens.forEach(x => {
+      const k = String(x.sku || x.nome || '?');
+      const o = por.get(k) || { sku: x.sku || '', nome: x.nome, grupo: x.grupo, pct: x.pct, un: 0, valor: 0 };
+      if (!o.nome && x.nome) { o.nome = x.nome; o.grupo = x.grupo; o.pct = x.pct; }
+      o.un += x.qtd; o.valor = Math.round((o.valor + x.valor) * 100) / 100;
+      por.set(k, o);
+    });
+  });
+  const todos = Array.from(por.values()).sort((a, b) => (a.grupo ? 1 : 0) - (b.grupo ? 1 : 0) || b.valor - a.valor);
+  return { produtos: todos, semGrupo: todos.filter(x => !x.grupo).length, comGrupo: todos.filter(x => x.grupo).length };
+}
 /* 15/12 (Codex A094/A095) — O FRETE DO PEDIDO, UMA DECISÃO SÓ pro card do topo (MC) e pra linha do pedido (calcPL). Cada um
    tinha a sua cascata, e elas discordavam: (1) na Magalu de coparticipação PROVISÓRIA (sem o repasse líquido) o pedido
    descontava o frete estimado e o topo não (venda 100, imposto 10, custo 40, comissão 10, frete previsto 8: topo 40,
@@ -3242,7 +3348,10 @@ function calcPL(h){
   const feeBling = (h.taxa_mkt!=null&&isFinite(Number(h.taxa_mkt))&&Number(h.taxa_mkt)>0)?Number(h.taxa_mkt):null;   // 💎 comissão importada pelo Bling (TikTok/Shopee/Magalu)
   let tx = CFG.taxas[ck];
   if(tx != null && !(Number(tx) > 0)) tx = null;   // idem: 0 salvo = nao configurado
-  if(ck==='madeira' && tx==null) tx = 17.6;   // d50: tabela oficial MM (Diego 22/07) — padrão 17,6%; categorias variam 14,5–19%
+  /* d50: tabela oficial MM (Diego 22/07) — padrão 17,6%. 19/12: a comissão é por GRUPO do produto (taxaMadeiraDoPedido); o
+     item sem grupo fica no % do canal (o da ⚙️, senão 17,6) */
+  const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6) : null;
+  if(mmTaxa) tx = mmTaxa.pct;
   /* No TikTok a taxa do Bling é ~12% cravados, sem a fixa por item — sempre otimista. A regra
      oficial é melhor que ela em todo pedido, então entra na frente. O extrato (feeReal) continua
      mandando quando existe. */
@@ -3288,7 +3397,14 @@ function calcPL(h){
   const magFreteCopart = (ck==='magalu' && h.mag_frete_copart!=null && isFinite(Number(h.mag_frete_copart))) ? Number(h.mag_frete_copart) : null;
   const frVparaMC = _fr.paraMC;   // o frete que já vem descontado no repasse (Magalu liquidada, Shopee fechada) não sai de novo — freteDoPedido
   const mc = completo? (rendaCanal!=null ? (rendaCanal-imposto-custo-frVparaMC+(credito||0)) : (rpEf-imposto-tarifa-custo-frVparaMC+(credito||0)+(freteRec||0))) : null;
-  return {mes,ck,rp,feeEstTk,rpEf,desconto,freteRec,rendaCanal,tot,frete,aliq,imposto,feeReal,feeBling,tx,tarifa,custo,cusUn,unTot,custoOk,frV,frFonte,credito,completo,mc,magFreteFonte,magFreteCopart};
+  return {mes,ck,rp,feeEstTk,rpEf,desconto,freteRec,rendaCanal,tot,frete,aliq,imposto,feeReal,feeBling,tx,tarifa,custo,cusUn,unTot,custoOk,frV,frFonte,credito,completo,mc,magFreteFonte,magFreteCopart,mmTaxa};
+}
+/* de onde veio a tarifa do pedido — a coluna da planilha da Análise (19/12: o MM diz que foi pela tabela de grupos) */
+function fonteDaTarifa(P){
+  if(P.feeReal!=null) return 'REAL (ML)';
+  if(P.feeBling!=null) return 'Bling';
+  if(P.mmTaxa) return 'tabela MM por grupo'+(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'');
+  return P.tx!=null ? '% configurada' : '';
 }
 let _bqTimer=null, _bqSeq=0;
 window._bhHist = {};
@@ -3937,7 +4053,7 @@ async function baixarCSV(){
       txt(h.numero||h.id), txt(h.nf_numero||''), txt(h.numero_loja||''), txt(h.ml_pack||''), txt(h.ml_order||''),
       txt(nomeCanal(P.ck)), txt(h._sit||(h.sintetico?'nao bipada':'bipada')), txt(skus), unid,
       num(P.tot), num(P.rp), num(P.custoOk?P.custo:null), num(P.imposto), num(P.tarifa),
-      txt(P.feeReal!=null?'REAL (ML)':(P.feeBling!=null?'Bling':(P.tx!=null?'% configurada':''))),
+      txt(fonteDaTarifa(P)),
       num(P.frV), txt(P.frFonte==='ml'?'real ML':(P.frFonte==='magalu'?('Magalu '+(P.magFreteFonte==='prov'?'previsto':'real')):(P.frFonte==='bling'?'Bling':(P.frFonte==='flex'?'FLEX (config)':'')))),
       num(P.credito),
       num(P.mc), (P.mc!=null&&P.rp)?Math.round(P.mc/P.rp*100):''
@@ -4247,10 +4363,10 @@ function renderAnalise(){
       for(let i=0;i<faltam.length && i<40;i+=8){
         try{
           const r=await fetch(MOD+'/sku-info',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({skus:faltam.slice(i,i+8)})});
-          const d=await r.json(); if(d&&d.skus){ Object.assign(SKUINFO,d.skus); console.log('[AN] pedi',faltam.slice(i,i+8).length,'· veio',Object.keys(d.skus).length); }
+          const d=await r.json(); if(d&&d.skus){ Object.assign(SKUINFO,d.skus); if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; console.log('[AN] pedi',faltam.slice(i,i+8).length,'· veio',Object.keys(d.skus).length); }
         }catch(e){}
       }
-    })().finally(()=>{ _anLoading=false; renderAnalise(); });
+    })().finally(()=>{ _anLoading=false; if(_anMudouMM){ _anMudouMM=false; render(); } else renderAnalise(); });   /* (Codex #1421) idem: o topo acompanha */
   }
   const T={tot:0,rp:0,imp:0,tar:0,cus:0,frv:0,cre:0,mc:0,mcN:0};
   const cel=(v,cls)=>'<td class="num'+(cls?' '+cls:'')+'">'+(v!=null?BRL(v):'<span class="dim">—</span>')+'</td>';
