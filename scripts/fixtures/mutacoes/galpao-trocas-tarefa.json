@@ -145,14 +145,14 @@
     {
       "nome": "k13 a área de defeito ignorada (o Codex, #1417)",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "const foraDoLugar = (c) => ehDefeito(c) === true || !!foraDaPlanta(c) || !G.ler(c);",
-      "para": "const foraDoLugar = (c) => !!foraDaPlanta(c) || !G.ler(c);"
+      "de": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco || !!foraDaPlanta(c) });",
+      "para": "      lugares.set(c, { itens: r.itens, fora: !b.ok || !b.endereco || !!foraDaPlanta(c) });"
     },
     {
       "nome": "k14 a posição fora da planta ignorada",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "const foraDoLugar = (c) => ehDefeito(c) === true || !!foraDaPlanta(c) || !G.ler(c);",
-      "para": "const foraDoLugar = (c) => ehDefeito(c) === true || !G.ler(c);"
+      "de": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco || !!foraDaPlanta(c) });",
+      "para": "      lugares.set(c, { itens: r.itens, fora: def || !b.ok || !b.endereco });"
     },
     {
       "nome": "k15 a planta ilegível segue",
@@ -183,6 +183,18 @@
       "arquivo": "lib/checkout/rotas-galpao-local.js",
       "de": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' + casas };",
       "para": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' };"
+    },
+    {
+      "nome": "k21 a contagem que não lê vira 'mudou' (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!r.ok) return { ok: false, erro: 'a contagem do galpão não leu (' + String(r.erro || '').slice(0, 120) + ')' };",
+      "para": "      if (!r.ok) { lugares.set(c, { itens: [], fora: true }); continue; }"
+    },
+    {
+      "nome": "k22 o cadastro que não lê vira 'mudou'",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (!b.ok && !/inválido/.test(b.erro || '')) return { ok: false, erro: 'o cadastro das posições não leu (",
+      "para": "      if (false) return { ok: false, erro: 'o cadastro das posições não leu ("
     }
   ],
   "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura)."

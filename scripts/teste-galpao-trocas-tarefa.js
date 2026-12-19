@@ -171,6 +171,26 @@ const EM = '2026-12-19T06:40:00.000Z';
   { const o = await fila();
     assert.deepStrictEqual(o.avisos.filter((a) => /trocas/.test(a)).map((a) => /^as 🔁 trocas de lugar não carregaram: o arquivo das 🔁 trocas está estragado/.test(a)), [true]);
     assert.strictEqual((await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6)).st, 200); }
+  /* (o Codex, #1417) a contagem que não lê é erro (nunca "a troca mudou"): a fila avisa e a pega fica */
+  lista();
+  montar();
+  { const res = {}; await hTar({ headers: { cookie: 'est' }, corpo: { id: 'sis:tr:A-02-03-01|LUM' } }, res, new URL('http://x/girassol/galpao-tarefas-pegar'), 'POST');
+    assert.strictEqual(res.st, 200, JSON.stringify(res.o));
+    const arqE = path.join(gira, 'galpao-estoque.json'), bom = fs.readFileSync(arqE, 'utf8');
+    fs.writeFileSync(arqE, '{ torto');
+    const t = await hGira.trocasParaTarefas('x');
+    const o = await fila();
+    fs.writeFileSync(arqE, bom);
+    assert.deepStrictEqual([t.ok, /^a contagem do galpão não leu \(.+\)$/.test(t.erro)], [false, true], JSON.stringify(t));
+    assert.deepStrictEqual(o.avisos.filter((a) => /trocas/.test(a)).map((a) => /^as 🔁 trocas de lugar não carregaram: a contagem do galpão não leu/.test(a)), [true], JSON.stringify(o.avisos));
+    /* (de volta a contagem: a tarefa volta, ainda com quem pegou) */
+    assert.deepStrictEqual(daTroca(await fila()).map((x) => x.estado), ['minha']);
+    /* (o cadastro das posições que não lê, também) */
+    const arqC = process.env.GALPAO_ENDERECOS_FILE, cad = fs.readFileSync(arqC, 'utf8');
+    fs.writeFileSync(arqC, '{ torto');
+    const t2 = await hGira.trocasParaTarefas('x');
+    fs.writeFileSync(arqC, cad);
+    assert.deepStrictEqual([t2.ok, /^o cadastro das posições não leu \(.+\)$/.test(t2.erro)], [false, true], JSON.stringify(t2)); }
   /* a proposta torta da lista não vira tarefa */
   lista([PROPOSTA, null, Object.assign({}, PROPOSTA, { sku: '' }), Object.assign({}, PROPOSTA, { sobe: null }), Object.assign({}, PROPOSTA, { de: 'A-03-03-01', sobe: { sku: 5 } })]);
   montar();
