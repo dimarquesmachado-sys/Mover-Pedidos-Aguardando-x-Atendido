@@ -242,8 +242,8 @@
     {
       "nome": "k30 a pendência da reconferência ignorada",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    const pend = cs2.pendente || (",
-      "para": "    const pend = ("
+      "de": "    if (cs2.pendente) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (' + String(cs2.pendente)",
+      "para": "    if (false) return { ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (' + String(cs2.pendente)"
     },
     {
       "nome": "k31 as casas da reconferência não contadas",
@@ -252,5 +252,5 @@
       "para": "    const todas = cs.gravadas.length;"
     }
   ],
-  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura). E a pronta sem pendência no fim da madrugada (o `ev`): é a rede pro instante entre o fim da reconferência e a gravação — sem await no meio, não acontece nos testes."
+  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura)."
 }

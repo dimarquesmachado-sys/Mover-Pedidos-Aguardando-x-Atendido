@@ -308,6 +308,18 @@ const EM = '2026-12-19T06:40:00.000Z';
     assert.deepStrictEqual(GT.ler(ARQ).lista.feitas['A-02-03-01|LUM'], { em: new Date(relogio).toISOString(), por: null, casa: 'A-02-01-02' }, 'a próxima vez marca');
     relogio = r0; }
 
+  /* ═══ 17. (o Codex, #1417) a troca que virou 'mudou' pela casa fixada da vizinha não segura a lista da semana ═══ */
+  montar();
+  ok(GFIX.gravar(GFIX.arquivo(good), { sku: 'BROCA', codigo: 'A-02-01-02', quem: 'chefe', agora: relogio }));
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    await mover('A-02-01-02', 'A-02-03-01', 'COLA', 3);
+    const r0 = relogio;
+    relogio = Date.UTC(2026, 11, 26, 6, 40, 0);
+    const n = await hGira.trocasDaNoite();
+    relogio = r0;
+    try { fs.unlinkSync(GFIX.arquivo(good)); } catch (e) { /* (não tinha) */ }
+    assert.deepStrictEqual([n.ok, /^o giro da Magazine Girassol não leu/.test(n.erro || ''), fixas(gira)], [false, true, {}], 'não segura: vai até a conta nova (que aqui para no giro) — ' + JSON.stringify(n)); }
+
   /* ═══ 9. a área de defeito fica fora ═══ */
   defeitos = ['A-02-01-02'];
   { assert.deepStrictEqual(daTroca(await fila()), []); }
