@@ -701,11 +701,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   de madrugada, nunca no horário do galpão.
 - **Feito (8b3a, 19/12) — a conta** (`lib/galpao-troca › propor`, pura; pra uma empresa, olhando o galpão das duas). **Desce** o produto
   A ou B SEM casa (o 🏠 Casas não achou posição 🟢/🟡 livre pra ele) que hoje é pego no alto (🟠 escada, 🔴 empilhadeira): uma posição
-  dele lá, só dele — a da peça solta primeiro. **Sobe** o C (ou o que não teve visita na janela do giro) de uma posição 🟢/🟡 que não é
-  casa de ninguém (das duas empresas). As duas posições só com aquele produto e todo livre (nada escolhido por lista aberta); cada lado
+  dele lá, só dele — a da peça solta primeiro. **Sobe** o C (ou o que não teve visita na janela do giro; o do giro sem classe, não: vale
+  B) de uma posição 🟢/🟡 que não é casa de ninguém (das duas empresas). As duas posições só com aquele produto e todo livre (nada escolhido por lista aberta); cada lado
   cabe no outro pela conta do quanto cabe (sem a conta, a troca não entra); a unidade que sobe de 25 kg ou mais não vai acima do nível
-  01 (D3) e o peso que não se sabe vai dito. O ganho: (as visitas por dia de quem desce − as de quem sobe) × 7, por semana; o mais
-  visitado escolhe primeiro, cada produto e cada posição numa troca só, as de mais ganho até 10 (D8). **Espera o inventário:** a troca
+  01 (D3) e o peso que não se sabe vai dito. O ganho: (as visitas por dia de quem desce − as de quem sobe) × 7, por semana. A lista,
+  uma troca de cada vez: a de mais ganho (de cada um, a posição da peça solta antes da de caixa), cada produto e cada posição numa
+  troca só, até 10 (D8). **Espera o inventário:** a troca
   muda a casa pra onde o produto não está — o D18 segura isso até o 📋 Inventário terminado; até lá, nenhuma. **Por empresa:** os dois
   produtos da troca são da mesma empresa (o C da outra empresa numa posição boa fica pra depois: a troca entre as duas precisa das
   listas e do bipe das duas) e o limite de 10 vale pra cada uma.

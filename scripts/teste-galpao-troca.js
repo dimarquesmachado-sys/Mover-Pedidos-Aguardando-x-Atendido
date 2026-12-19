@@ -59,7 +59,8 @@ for (const inv of [false, undefined, 'sim']) {
   const r = T.propor(o);
   assert.deepStrictEqual([curto(r), r.propostas[0].sobe.classe, r.propostas[0].sobe.visitas_semana], [[['LUM', 'B-05-03-01', 'A-02-01-01', 'FITA', 42]], null, 0]); }
 /* A ou B não sobe (a posição boa de um A/B é dele); o C sem a visita sabida, também não */
-for (const fita of [{ classe: 'A', visitas_dia: 0.1 }, { classe: 'B', visitas_dia: 0.1 }, { classe: 'C' }, { classe: 'C', visitas_dia: -1 }]) {
+/* (o Codex, #1411) o do giro sem classe (pouco dado: vale B, como no 📥 Guardar), com visita, também não */
+for (const fita of [{ classe: 'A', visitas_dia: 0.1 }, { classe: 'B', visitas_dia: 0.1 }, { classe: 'C' }, { classe: 'C', visitas_dia: -1 }, { classe: null, visitas_dia: 0.1 }, { visitas_dia: 0.1 }, { classe: 'c', visitas_dia: 0.1 }]) {
   const o = base(); o.produtos.FITA = fita;
   const r = T.propor(o);
   assert.deepStrictEqual([r.propostas, r.resumo.sem_par], [[], 1], JSON.stringify(fita));
@@ -185,7 +186,8 @@ for (const tab of [{ 'A-02-01-01|LUM': 40 }, { 'B-05-03-01|FITA': 20 }, { 'A-02-
   o.livres = tudoLivre(o.itens);
   o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-02-01-01|PRATO': 40, 'B-05-04-01|FITA': 20 });
   let r = T.propor(o);
-  assert.deepStrictEqual([curto(r), r.resumo], [[['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 62.3]], { trocas: 1, ganho_semana: 62.3, sem_casa_no_alto: 2, sem_par: 1 }], 'uma posição boa só: o mais visitado');
+  /* (a LUM tinha par — perdeu a posição pro PRATO: não é "sem par") */
+  assert.deepStrictEqual([curto(r), r.resumo], [[['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 62.3]], { trocas: 1, ganho_semana: 62.3, sem_casa_no_alto: 2, sem_par: 0 }], 'uma posição boa só: o mais visitado');
   /* com outra posição boa: os dois, o de mais ganho primeiro */
   o.itens['A-03-01-01'] = [solta('COLA', 2)]; o.produtos.COLA = { classe: 'C', visitas_dia: 0.2 }; o.livres = tudoLivre(o.itens);
   o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-02-01-01|PRATO': 40, 'B-05-04-01|FITA': 20, 'A-03-01-01|LUM': 40, 'B-05-03-01|COLA': 9 });
@@ -212,11 +214,56 @@ for (const tab of [{ 'A-02-01-01|LUM': 40 }, { 'B-05-03-01|FITA': 20 }, { 'A-02-
   const r = T.propor(o);
   assert.deepStrictEqual([r.propostas.length, r.propostas[0].sku, r.propostas[9].sku, r.resumo.trocas], [10, 'X10', 'X1', 10]); }
 
+/* (o Codex, #1411) o mesmo C em duas posições boas sobe UMA vez: o segundo que desce fica sem */
+{ const o = base();
+  o.itens['B-05-04-01'] = [solta('PRATO', 4)]; o.itens['A-03-01-01'] = [master('FITA', 1, 10)];
+  o.sem_casa.push({ empresa: EU, sku: 'PRATO', classe: 'B', visitas_dia: 9 }); o.produtos.PRATO = { classe: 'B', visitas_dia: 9 };
+  o.livres = tudoLivre(o.itens);
+  o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|PRATO': 40, 'B-05-04-01|FITA': 20, 'A-02-01-01|PRATO': 40, 'A-03-01-01|LUM': 40 });
+  const r = T.propor(o);
+  assert.deepStrictEqual([curto(r), r.resumo.sem_par], [[['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 62.3]], 0], JSON.stringify(curto(r)));
+  /* com outro C embaixo, o segundo pega ele */
+  o.itens['A-02-01-02'] = [solta('COLA', 2)]; o.produtos.COLA = { classe: 'C', visitas_dia: 0.2 }; o.livres = tudoLivre(o.itens);
+  o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|PRATO': 40, 'B-05-04-01|FITA': 20, 'A-02-01-01|PRATO': 40, 'A-03-01-01|LUM': 40, 'A-02-01-02|LUM': 40, 'B-05-03-01|COLA': 9 });
+  assert.deepStrictEqual(curto(T.propor(o)), [['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 62.3], ['LUM', 'B-05-03-01', 'A-02-01-02', 'COLA', 40.6]]); }
+/* (o Codex, #1411) a posição da solta antes da de caixa, mesmo que a de caixa tivesse um par de mais ganho */
+{ const o = base(); o.itens['B-05-04-01'] = [master('LUM', 3, 2)]; o.itens['A-03-01-01'] = [solta('COLA', 2)];
+  o.produtos.COLA = { classe: 'C', visitas_dia: 0 }; o.livres = tudoLivre(o.itens);
+  /* a solta (B-05-03-01) só troca com a FITA (0,1/dia); a de caixa (B-05-04-01) trocaria com a COLA (0/dia) */
+  o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|LUM': 40, 'B-05-04-01|COLA': 9 });
+  assert.deepStrictEqual(curto(T.propor(o)), [['LUM', 'B-05-03-01', 'A-02-01-01', 'FITA', 41.3]]);
+  /* a solta sem par (a FITA tomada por outro que ganha mais): a de caixa */
+  o.itens['C-02-05-01'] = [solta('PRATO', 4)]; o.sem_casa.push({ empresa: EU, sku: 'PRATO', classe: 'B', visitas_dia: 9 }); o.produtos.PRATO = { classe: 'B', visitas_dia: 9 };
+  o.livres = tudoLivre(o.itens);
+  o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|LUM': 40, 'B-05-04-01|COLA': 9, 'A-02-01-01|PRATO': 40, 'C-02-05-01|FITA': 20 });
+  assert.deepStrictEqual(curto(T.propor(o)), [['PRATO', 'C-02-05-01', 'A-02-01-01', 'FITA', 62.3], ['LUM', 'B-05-04-01', 'A-03-01-01', 'COLA', 42]]); }
+/* entre dois que descem com o mesmo ganho, a melhor zona de quem sobe; e o limite pára a lista antes (as primeiras são as de mais ganho) */
+{ const o = base(); o.itens['B-05-04-01'] = [solta('PRATO', 4)]; o.itens['A-02-01-02'] = [solta('COLA', 2)];
+  o.sem_casa.push({ empresa: EU, sku: 'PRATO', classe: 'B', visitas_dia: 6 }); o.produtos.PRATO = { classe: 'B', visitas_dia: 6 }; o.produtos.COLA = { classe: 'C', visitas_dia: 0.1 };
+  o.livres = tudoLivre(o.itens);
+  o.capacidade = capDe({ 'A-02-01-02|LUM': 40, 'B-05-03-01|COLA': 20, 'A-02-01-02|PRATO': 40, 'B-05-04-01|COLA': 20, 'A-02-01-01|PRATO': 40, 'B-05-04-01|FITA': 20 });
+  /* a LUM só troca com a COLA (🟡); o PRATO com as duas: quem pega a 🟢 primeiro é o PRATO, e a LUM fica com a COLA */
+  const r = T.propor(o);
+  assert.deepStrictEqual(curto(r), [['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 41.3], ['LUM', 'B-05-03-01', 'A-02-01-02', 'COLA', 41.3]], JSON.stringify(curto(r)));
+  assert.deepStrictEqual(curto(T.propor(Object.assign({}, o, { limite: 1 }))), [['PRATO', 'B-05-04-01', 'A-02-01-01', 'FITA', 41.3]]); }
+
 /* o sem casa repetido: uma troca só (a posição dele já foi) */
 { const o = base(); o.sem_casa.push(o.sem_casa[0]);
   o.itens['A-03-01-01'] = [solta('COLA', 2)]; o.produtos.COLA = { classe: 'C', visitas_dia: 0.2 }; o.livres = tudoLivre(o.itens);
   o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|LUM': 40, 'B-05-03-01|COLA': 9 });
-  assert.deepStrictEqual(curto(T.propor(o)), [['LUM', 'B-05-03-01', 'A-02-01-01', 'FITA', 41.3]]); }
+  const r = T.propor(o);
+  assert.deepStrictEqual([curto(r), r.resumo], [[['LUM', 'B-05-03-01', 'A-02-01-01', 'FITA', 41.3]], { trocas: 1, ganho_semana: 41.3, sem_casa_no_alto: 1, sem_par: 0 }]); }
+/* o repetido com visitas diferentes: vale o de mais visita */
+{ const r = T.propor(base({ sem_casa: [{ empresa: EU, sku: 'LUM', classe: 'A', visitas_dia: 3 }, { empresa: EU, sku: 'LUM', classe: 'A', visitas_dia: 6 }] }));
+  assert.deepStrictEqual(curto(r), [['LUM', 'B-05-03-01', 'A-02-01-01', 'FITA', 41.3]]); }
+/* a que caiu pra posição de caixa pode ganhar mais que a escolhida antes: a lista sai pelo ganho */
+{ const o = base(); o.itens['B-05-04-01'] = [master('LUM', 3, 2)]; o.itens['A-03-01-01'] = [solta('COLA', 2)]; o.itens['C-02-05-01'] = [solta('PRATO', 4)];
+  o.produtos.COLA = { classe: 'C', visitas_dia: 0 }; o.produtos.PRATO = { classe: 'B', visitas_dia: 6.05 };
+  o.sem_casa.push({ empresa: EU, sku: 'PRATO', classe: 'B', visitas_dia: 6.05 }); o.livres = tudoLivre(o.itens);
+  o.capacidade = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 20, 'A-03-01-01|LUM': 40, 'B-05-04-01|COLA': 9, 'A-02-01-01|PRATO': 40, 'C-02-05-01|FITA': 20 });
+  /* 1ª rodada: o PRATO (41,65) leva a FITA da solta da LUM (41,3); 2ª: a LUM cai pra caixa com a COLA (42) */
+  const r = T.propor(o);
+  assert.deepStrictEqual(curto(r), [['LUM', 'B-05-04-01', 'A-03-01-01', 'COLA', 42], ['PRATO', 'C-02-05-01', 'A-02-01-01', 'FITA', 41.7]], JSON.stringify(curto(r))); }
 
 /* ═══ 8. a entrada torta: nada, sem quebrar ═══ */
 assert.deepStrictEqual(T.propor(undefined).propostas, []);

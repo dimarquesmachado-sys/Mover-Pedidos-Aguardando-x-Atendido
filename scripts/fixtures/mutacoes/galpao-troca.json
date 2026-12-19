@@ -17,12 +17,6 @@
       "para": "if (!x.inventario_terminado) return"
     },
     {
-      "nome": "o limite ignorado",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "const lista = propostas.slice(0, limite);",
-      "para": "const lista = propostas.slice(0);"
-    },
-    {
       "nome": "o limite de 10 trocado",
       "arquivo": "lib/galpao-troca.js",
       "de": "const LIMITE = 10;",
@@ -89,12 +83,6 @@
       "para": "if (!p) return null;"
     },
     {
-      "nome": "o A/B sobe",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "if (COM_CASA.indexOf(p.classe) >= 0) return null;",
-      "para": "if (p.classe === 'A') return null;"
-    },
-    {
       "nome": "a visita torta vale zero",
       "arquivo": "lib/galpao-troca.js",
       "de": "return numero(p.visitas_dia) && p.visitas_dia >= 0 ? p.visitas_dia : null;",
@@ -129,18 +117,6 @@
       "arquivo": "lib/galpao-troca.js",
       "de": ".sort((a, b) => (solta(b.it) ? 1 : 0) - (solta(a.it) ? 1 : 0) ||",
       "para": ".sort((a, b) => (solta(a.it) ? 1 : 0) - (solta(b.it) ? 1 : 0) ||"
-    },
-    {
-      "nome": "a posição usada de novo (quem desce)",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "      if (usada.has(d.c)) continue;\n",
-      "para": "\n"
-    },
-    {
-      "nome": "a posição usada de novo (quem sobe)",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "if (usada.has(y.codigo) || !(y.v < p.visitas_dia)) continue;",
-      "para": "if (!(y.v < p.visitas_dia)) continue;"
     },
     {
       "nome": "troca sem ganho",
@@ -209,40 +185,10 @@
       "para": "try { cap = capacidade(c, it); } catch (e) { cap = { caixas: 999, tem: 1 }; }"
     },
     {
-      "nome": "o ganho sem tirar quem sobe",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "const ganho = p.visitas_dia - y.v;",
-      "para": "const ganho = p.visitas_dia;"
-    },
-    {
-      "nome": "a zona pior escolhida no empate",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "(ganho === m.ganho && E.comparar(y, m.y) < 0)",
-      "para": "(ganho === m.ganho && E.comparar(y, m.y) > 0)"
-    },
-    {
-      "nome": "o menor ganho escolhido",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "const melhorQue = (m) => ganho > m.ganho ||",
-      "para": "const melhorQue = (m) => ganho < m.ganho ||"
-    },
-    {
-      "nome": "a lista sem ordem do ganho",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "propostas.sort((a, b) => b.ganho_semana - a.ganho_semana ||",
-      "para": "propostas.sort((a, b) => 0 ||"
-    },
-    {
       "nome": "a semana de 5 dias",
       "arquivo": "lib/galpao-troca.js",
       "de": "const DIAS_SEMANA = 7;",
       "para": "const DIAS_SEMANA = 5;"
-    },
-    {
-      "nome": "o sem par não contado",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "if (!melhor) { resumo.sem_par++; continue; }",
-      "para": "if (!melhor) { continue; }"
     },
     {
       "nome": "o no alto não contado",
@@ -291,6 +237,96 @@
       "arquivo": "lib/galpao-troca.js",
       "de": "try { kp = kgPeca(it.sku); } catch (e) { kp = null; }",
       "para": "try { kp = kgPeca(it.sku); } catch (e) { kp = 30; }"
+    },
+    {
+      "nome": "o limite ignorado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "while (propostas.length < limite) {",
+      "para": "while (propostas.length < 1e9) {"
+    },
+    {
+      "nome": "o sem classe sobe (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (p.classe !== 'C') return null;",
+      "para": "if (p.classe === 'A' || p.classe === 'B') return null;"
+    },
+    {
+      "nome": "o B sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (p.classe !== 'C') return null;",
+      "para": "if (p.classe !== 'C' && p.classe !== 'B') return null;"
+    },
+    {
+      "nome": "o mesmo C sobe duas vezes (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "const z = f.ys.find((q) => !usadoSku.has(q.y.it.sku));",
+      "para": "const z = f.ys[0];"
+    },
+    {
+      "nome": "quem desce troca duas vezes",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "      if (usadoSku.has(c.p.sku)) continue;\n",
+      "para": "\n"
+    },
+    {
+      "nome": "a de caixa passa na frente da solta (o Codex, #1411)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "melhor = Object.assign({ p: c.p, d: f.d }, z);\n        break;",
+      "para": "melhor = Object.assign({ p: c.p, d: f.d }, z);"
+    },
+    {
+      "nome": "o repetido conta duas vezes",
+      "arquivo": "lib/galpao-troca.js",
+      "de": ".filter((p) => !vistos.has(p.sku) && vistos.add(p.sku));",
+      "para": ";"
+    },
+    {
+      "nome": "o ganho sem tirar quem sobe",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.push({ y, ganho: p.visitas_dia - y.v, kg });",
+      "para": "ys.push({ y, ganho: p.visitas_dia, kg });"
+    },
+    {
+      "nome": "a zona pior no empate (o par)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.sort((a, b) => b.ganho - a.ganho || E.comparar(a.y, b.y));",
+      "para": "ys.sort((a, b) => b.ganho - a.ganho || E.comparar(b.y, a.y));"
+    },
+    {
+      "nome": "o menor ganho (o par)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "ys.sort((a, b) => b.ganho - a.ganho ||",
+      "para": "ys.sort((a, b) => a.ganho - b.ganho ||"
+    },
+    {
+      "nome": "a zona pior no empate (a rodada)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "(z.ganho === melhor.ganho && E.comparar(z.y, melhor.y) < 0)",
+      "para": "(z.ganho === melhor.ganho && E.comparar(z.y, melhor.y) > 0)"
+    },
+    {
+      "nome": "o menor ganho (a rodada)",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!melhor || z.ganho > melhor.ganho ||",
+      "para": "if (!melhor || z.ganho < melhor.ganho ||"
+    },
+    {
+      "nome": "a lista sem ordem do ganho",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "  propostas.sort((a, b) => b.ganho_semana - a.ganho_semana);\n",
+      "para": "\n"
+    },
+    {
+      "nome": "o sem par não contado",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (!fontes.length) { resumo.sem_par++; continue; }",
+      "para": "if (!fontes.length) { continue; }"
+    },
+    {
+      "nome": "a posição sem par entra",
+      "arquivo": "lib/galpao-troca.js",
+      "de": "if (ys.length) fontes.push({ d, ys });",
+      "para": "fontes.push({ d, ys });"
     }
   ],
   "_nota": "sem mutação: o `numero(p.visitas_dia)` de quem desce — sem ele, `p.visitas_dia > 0` já recusa o que não é número (equivalente)."
