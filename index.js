@@ -362,32 +362,18 @@ const server = http.createServer(async (req, res) => {
     const painel = require('./lib/fiscal/painel-embarque').criar({
       base: process.env.HOST_PUBLICO || 'https://mover-pedidos-aguardando-x-atendido.onrender.com',
       html: true,
-      /* 15/09 — a ENV precede o padrão do código, e eu tinha cravado só o padrão: a Girassol
-         apareceu com "2 pendentes" na primeira rodada, sendo que o Bling dela roda todo dia.
-         Ela guarda os tokens onde TOKEN_FILE / NF_TOKEN_FILE mandam (o padrão dela é relativo
-         ao módulo, que no Render é efêmero). Resolver aqui igual ao código é obrigatório:
-         "pendente" falso manda o dono reautorizar uma conta que está funcionando — e a
-         reautorização do Bling invalida o refresh anterior. */
-      empresas: (() => {
-        const p = require('path');
-        const onde = (env, padrao) => (process.env[env] && String(process.env[env]).trim()) || padrao;
-        return [
-          { id: 'amb', nome: 'AMBTotal', slug: '/amb',
-            arquivoBling: onde('AMB_TOKEN_FILE', '/data/ambtotal/bling-tokens.json'),
-            arquivoBlingNF: onde('AMB_NF_TOKEN_FILE', '/data/ambtotal/nf-tokens.json'),
-            arquivoML: onde('AMB_ML_TOKEN_FILE', '/data/ambtotal/ml-tokens.json') },
-          { id: 'good', nome: 'GOOD Import', slug: '/good',
-            arquivoBling: onde('GOOD_TOKEN_FILE', '/data/good/bling-tokens.json'),
-            arquivoBlingNF: onde('GOOD_NF_TOKEN_FILE', '/data/good/nf-tokens.json'),
-            arquivoML: onde('GOOD_ML_TOKEN_FILE', '/data/good/ml-tokens.json') },
-          { id: 'girassol', nome: 'Magazine Girassol', slug: '',
-            arquivoBling: onde('TOKEN_FILE', p.join(__dirname, 'girassol', 'data', 'tokens.json')),
-            arquivoBlingNF: onde('NF_TOKEN_FILE', p.join(__dirname, 'girassol', 'data', 'nf_tokens.json')),
-            arquivoML: onde('ML_TOKEN_FILE', '/data/ml_tokens.json') },
-        ];
+      /* 18/12/2026 (auditoria do Codex, A335) — a lista era escrita aqui à mão com as três históricas: a quarta empresa
+         ATIVA ficava sem diagnóstico e a DESLIGADA de propósito aparecia como pendente. Agora sai da seleção fiscal efetiva
+         (os módulos que o config/empresas montou), com os caminhos históricos das três preservados (15/09: a ENV precede
+         o padrão do código — "pendente" falso manda o dono reautorizar uma conta que funciona, e a reautorização do Bling
+         invalida o refresh anterior) e quem ficou fora deste deploy À PARTE. lib/fiscal/embarque-empresas.js. */
+      ...(() => {
+        let regE = null;
+        try { regE = require('./lib/empresas/registro').carregar({ servico: 'mover-pedidos' }); } catch (e) { regE = null; }
+        return require('./lib/fiscal/embarque-empresas').listar({ lojas: empresas.lojas || [], registro: regE, raiz: __dirname });
       })(),
     });
-    if (urlObj.searchParams && urlObj.searchParams.get('json') === '1') return json(res, 200, { ok: true, empresas: painel.estado() });
+    if (urlObj.searchParams && urlObj.searchParams.get('json') === '1') return json(res, 200, { ok: true, empresas: painel.estado(), fora: painel.fora() });
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(painel.pagina());
   }
@@ -621,19 +607,18 @@ server.listen(PORT, () => {
   /* Codex #307: coletas diárias por EMPRESA (não por checkout) — sem isto, empresa nova
      ficava sem coleta depois do embarque. Roda 10 min após o boot e a cada 24h. */
   try {
+    /* 18/12 (Codex A330): a coleta é a peça lib/coletas-diarias — a lista da empresa nova e sem repetição (lib/empresas) */
     const rodarColetas = async () => {
-      const empresas = require('./lib/empresas').lista();
-      const feito = { em: new Date().toISOString(), empresas: {} };
-      for (const emp of empresas) {
-        const r = {};
-        try {
-          const mag = require('./magalu-oauth');
-          const x = await mag.coletarCancelados(emp, Number(process.env.MAGALU_CANCELADOS_DIAS) || 120, { seller: require('./lib/empresas').sellerMagalu(emp) });
-          r.magalu = x.ok ? (x.vistos + ' visto(s)') : ('falhou: ' + x.erro);
-        } catch (e) { r.magalu = 'erro: ' + String(e.message || e).slice(0, 80); }
-        feito.empresas[emp] = r;
-        await new Promise(s => setTimeout(s, 1000));
-      }
+      const emps = require('./lib/empresas');
+      let regC = null;   /* contrato ilegível não para a coleta: aí todas as da lista são chamadas, como era */
+      try { regC = require('./lib/empresas/registro').carregar({ servico: 'mover-pedidos' }); } catch (e) { regC = null; }
+      const feito = await require('./lib/coletas-diarias').rodar({
+        empresas: emps.lista(),
+        magalu: () => require('./magalu-oauth'),
+        sellerMagalu: emps.sellerMagalu,
+        dias: Number(process.env.MAGALU_CANCELADOS_DIAS) || 120,
+        temMagalu: regC ? (e) => regC.temCapacidade(e, 'magalu') : null,
+      });
       global.__coletasDiarias = feito;
       console.log('[coletas diarias]', JSON.stringify(feito).slice(0, 200));
     };
