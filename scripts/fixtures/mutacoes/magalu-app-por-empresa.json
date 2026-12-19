@@ -1,0 +1,51 @@
+{
+ "origem": "NORTE-2026-11 item C — o app do Magalu por empresa no Mover (o compartilhado é da conta da GOOD): a troca não pode derrubar quem já está conectado, porque o refresh só vale no app que o emitiu",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-magalu-app-por-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 a renovação passa a usar o app de agora (derruba a conexão antiga)",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  const res = await trocarToken({ grant_type: 'refresh_token', refresh_token: st.refresh_token }, credsDaConexao(emp, st));",
+   "para": "  const res = await trocarToken({ grant_type: 'refresh_token', refresh_token: st.refresh_token }, credsDaEmpresa(emp));"
+  },
+  {
+   "nome": "g2 conectar sempre com o compartilhado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    const { id, secret } = credsDaEmpresa(emp);",
+   "para": "    const { id, secret } = creds();"
+  },
+  {
+   "nome": "g3 o callback troca o code com o compartilhado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    const appCb = credsDaEmpresa(emp);",
+   "para": "    const appCb = Object.assign(creds(), { app: 'compartilhado' });"
+  },
+  {
+   "nome": "g4 a conexão não guarda qual app a emitiu",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      app: appCb.app, app_client_id: appCb.id,",
+   "para": ""
+  },
+  {
+   "nome": "g5 sem as envs do app próprio, renova calado com o compartilhado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!p) throw new Error('a conexão Magalu de ' + emp + ' foi feita com o app PRÓPRIO dela, mas ' + _envDaEmpresa(emp, 'CLIENT_ID') +",
+   "para": "    if (!p) return Object.assign(creds(), { app: 'compartilhado' }); if (false) throw new Error('' + _envDaEmpresa(emp, 'CLIENT_ID') +"
+  },
+  {
+   "nome": "g6 o app próprio trocado renova com o novo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (st.app_client_id && p.id !== st.app_client_id) throw",
+   "para": "    if (false) throw"
+  },
+  {
+   "nome": "g7 o status não avisa que falta reconectar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "            aviso: (propria && appConexao !== 'proprio')",
+   "para": "            aviso: (false)"
+  }
+ ]
+}

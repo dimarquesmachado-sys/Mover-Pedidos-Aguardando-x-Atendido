@@ -76,12 +76,45 @@ function creds() {
   };
 }
 
+/* 18/12/2026 — O APP DO MAGALU POR EMPRESA (NORTE-2026-11, item C; a regra do dono de 30/09: "cada CNPJ com app próprio nos
+   marketplaces, sem dependência entre empresas" e de 06/11: "e se amanhã a GOOD fechar?"). Até aqui o Mover tinha UM app só
+   (MAGALU_CLIENT_ID, criado na conta da GOOD) pras três: se a conta da GOOD sair do ar na incorporação, a Magalu da Girassol e
+   da AMB cai junto. Agora cada empresa pode ter o DELA: `<EMPRESA>_MAGALU_CLIENT_ID` / `_SECRET` / `_UUID` (o nome de guarda
+   em maiúsculas — GIRASSOL_, AMB_, GOOD_ —, a mesma convenção do `<EMPRESA>_MAGALU_SELLER`). Sem eles, o compartilhado, como era.
+   ⚠️ O refresh só vale no app que o emitiu: renovar um token do app compartilhado com o app próprio (ou o contrário) seria
+   recusado e a empresa cairia. Por isso a conexão guarda QUAL app a emitiu (`app`: 'proprio' | 'compartilhado' e o client_id,
+   que não é segredo) e a renovação usa sempre aquele. Conexão antiga, sem a marca, veio do compartilhado. Passar pro app próprio
+   = pôr as envs e reconectar em /magalu/conectar?empresa=<empresa> — o status diz quando isso falta. */
+function _envDaEmpresa(emp, suf) { return String(emp || '').trim().toUpperCase() + '_MAGALU_' + suf; }
+function credsProprias(emp) {
+  const id = String(process.env[_envDaEmpresa(emp, 'CLIENT_ID')] || '').trim();
+  const secret = String(process.env[_envDaEmpresa(emp, 'CLIENT_SECRET')] || '').trim();
+  if (!id || !secret) return null;
+  return { id, secret, uuid: String(process.env[_envDaEmpresa(emp, 'CLIENT_UUID')] || '').trim(), app: 'proprio' };
+}
+/* o app pra CONECTAR a empresa agora: o dela, se configurado; senão o compartilhado */
+function credsDaEmpresa(emp) {
+  return credsProprias(emp) || Object.assign(creds(), { app: 'compartilhado' });
+}
+/* o app que EMITIU a conexão gravada (é com ele que o refresh vale) */
+function credsDaConexao(emp, st) {
+  if (st && st.app === 'proprio') {
+    const p = credsProprias(emp);
+    if (!p) throw new Error('a conexão Magalu de ' + emp + ' foi feita com o app PRÓPRIO dela, mas ' + _envDaEmpresa(emp, 'CLIENT_ID') +
+      ' / ' + _envDaEmpresa(emp, 'CLIENT_SECRET') + ' sumiram do Render — sem eles o refresh não renova');
+    if (st.app_client_id && p.id !== st.app_client_id) throw new Error('a conexão Magalu de ' + emp + ' foi feita com OUTRO app próprio (o ' +
+      _envDaEmpresa(emp, 'CLIENT_ID') + ' mudou) — reconecte em /magalu/conectar?empresa=' + emp);
+    return p;
+  }
+  return Object.assign(creds(), { app: 'compartilhado' });
+}
+
 // ── troca de code/refresh por tokens ─────────────────────────────────
 // authorization_code: a doc do Magalu usa Content-Type application/json.
 // refresh_token: a doc usa application/x-www-form-urlencoded.
 // Mandamos cada um no formato que a doc especifica.
-async function trocarToken(params) {
-  const { id, secret } = creds();
+async function trocarToken(params, app) {
+  const { id, secret } = app || creds();
   const ehCode = params.grant_type === 'authorization_code';
   let headers, body;
   if (ehCode) {
@@ -109,7 +142,7 @@ async function getAccessToken(emp) {
     return st.access_token; // cache ainda válido (margem de 1 min)
   }
 
-  const res = await trocarToken({ grant_type: 'refresh_token', refresh_token: st.refresh_token });
+  const res = await trocarToken({ grant_type: 'refresh_token', refresh_token: st.refresh_token }, credsDaConexao(emp, st));
   if (!res.ok || !res.json || !res.json.access_token) {
     throw new Error('falha ao renovar token de ' + emp + ': HTTP ' + res.status + ' ' + res.corpo);
   }
@@ -136,9 +169,10 @@ async function tratar(req, res, urlObj) {
       json(res, 400, { ok: false, erro: 'empresa inválida', validas: EMPRESAS_VALIDAS });
       return true;
     }
-    const { id, secret } = creds();
+    const { id, secret } = credsDaEmpresa(emp);
     if (!id || !secret) {
-      json(res, 500, { ok: false, erro: 'faltam env MAGALU_CLIENT_ID / MAGALU_CLIENT_SECRET no Render' });
+      json(res, 500, { ok: false, erro: 'faltam env ' + _envDaEmpresa(emp, 'CLIENT_ID') + ' / ' + _envDaEmpresa(emp, 'CLIENT_SECRET') +
+        ' (o app desta empresa) ou MAGALU_CLIENT_ID / MAGALU_CLIENT_SECRET (o compartilhado) no Render' });
       return true;
     }
     const auth = OAUTH_AUTHORIZE
@@ -169,11 +203,14 @@ async function tratar(req, res, urlObj) {
       return true;
     }
 
+    /* o code foi emitido pro app com que a empresa foi mandada ao consentimento (o dela, se configurado) — a troca e a marca
+       da conexão usam o MESMO app */
+    const appCb = credsDaEmpresa(emp);
     const res2 = await trocarToken({
       grant_type: 'authorization_code',
       code: code,
       redirect_uri: REDIRECT_URI
-    });
+    }, appCb);
     if (!res2.ok || !res2.json || !res2.json.refresh_token) {
       /* 17/12: o corpo cru do Magalu pode trazer access_token (resposta sem refresh_token cai aqui) — e esta rota é
          PÚBLICA (o Magalu redireciona pra ela). Passa pelo semSegredos antes de ir pra tela. */
@@ -188,6 +225,7 @@ async function tratar(req, res, urlObj) {
       access_token: j.access_token || null,
       access_exp: j.access_token ? (Date.now() + Number(j.expires_in || 7200) * 1000) : 0,
       escopo: j.scope || SCOPES,
+      app: appCb.app, app_client_id: appCb.id,   /* QUAL app emitiu (o client_id não é segredo): o refresh usa sempre ele */
       conectado_em: new Date().toISOString(),
       atualizado: new Date().toISOString()
     });
@@ -203,10 +241,17 @@ async function tratar(req, res, urlObj) {
     const out = {};
     for (const emp of EMPRESAS_VALIDAS) {
       const st = lerJson(arqEmpresa(emp), null);
+      const propria = !!credsProprias(emp);
+      const appConexao = st ? (st.app === 'proprio' ? 'proprio' : 'compartilhado') : null;
       out[emp] = st
         ? { conectado: true, conectado_em: st.conectado_em || null, atualizado: st.atualizado || null,
-            tem_refresh: !!st.refresh_token, escopo: st.escopo || null }
-        : { conectado: false };
+            tem_refresh: !!st.refresh_token, escopo: st.escopo || null,
+            app: appConexao, app_proprio_configurado: propria,
+            aviso: (propria && appConexao !== 'proprio')
+              ? 'o app próprio está configurado, mas a conexão ainda é do compartilhado — reconecte em /magalu/conectar?empresa=' + emp
+              : (appConexao === 'compartilhado' ? 'usando o app COMPARTILHADO (o da conta da GOOD): ponha ' + _envDaEmpresa(emp, 'CLIENT_ID') +
+                ' / ' + _envDaEmpresa(emp, 'CLIENT_SECRET') + ' e reconecte pra não depender dela' : null) }
+        : { conectado: false, app_proprio_configurado: propria };
     }
     const c = creds();
     const mask = s => !s ? null : (s.length <= 8 ? '…' : s.slice(0, 4) + '…' + s.slice(-4));
