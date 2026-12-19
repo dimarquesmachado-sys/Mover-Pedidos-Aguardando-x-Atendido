@@ -1,231 +1,315 @@
 {
- "origem": "18/12/2026 — passo 8b1d2a do norte do estoque: a tela ⬇️ Reposição (a lista pela rua da reserva e o fazer: bipar a caixa e a casa)",
- "testes": [
-  "scripts/teste-galpao-repor-tela.js"
- ],
- "mutacoes": [
-  {
-   "nome": "t1 sem a rua da reserva",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "const r = ruaDe(x.descer && x.descer[0] && x.descer[0].posicao);",
-   "para": "const r = 'B';"
-  },
-  {
-   "nome": "t2 o detalhe nunca ao lado",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "const ab = aberta ? daSku(aberta) : null, lado = largo();",
-   "para": "const ab = aberta ? daSku(aberta) : null, lado = false;"
-  },
-  {
-   "nome": "t3 a CXM fora da conta passa",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (!d) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra '",
-   "para": "    if (false) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra '"
-  },
-  {
-   "nome": "t4 a posição quando todas têm etiqueta passa",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (!x.descer.some((y) => !y.lpn)) { dizer(",
-   "para": "    if (false) { dizer("
-  },
-  {
-   "nome": "t5 o Enviar de novo com outro envio",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "if (k && pendenteDe(k)) enviar(pendenteDe(k)); }",
-   "para": "if (k && pendenteDe(k)) enviar(Object.assign({}, pendenteDe(k), { envio: 'rep-outro00000' })); }"
-  },
-  {
-   "nome": "t6 a conta que mudou não refaz a lista",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "      if (e.resposta && e.resposta.mudou) {",
-   "para": "      if (false) {"
-  },
-  {
-   "nome": "t7 deu certo e a lista não se refaz",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    caixa = null;\n    ocupado = false;\n    await carregar();\n    return;",
-   "para": "    caixa = null;\n    ocupado = false;\n    desenhar();\n    return;"
-  },
-  {
-   "nome": "t9 o ?sku= não abre",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "if (s) aberta = String(s).trim().toUpperCase();",
-   "para": "if (false) aberta = String(s).trim().toUpperCase();"
-  },
-  {
-   "nome": "t10 a sem cor tocável",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "semCor.map((x) => linhaHtml(x, false)).join('')",
-   "para": "semCor.map((x) => linhaHtml(x, true)).join('')"
-  },
-  {
-   "nome": "t11 a caixa não vai no pedido",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "}, caixa.caixa ? { caixa: caixa.caixa } : {});",
-   "para": "}, {});"
-  },
-  {
-   "nome": "t12 a aberta que sumiu fica aberta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null;",
-   "para": "    if (false) { aberta = null;"
-  },
-  {
-   "nome": "t13 o celular repete o produto no detalhe",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "$('lado').innerHTML = lado && ab ? fazHtml(ab, true) : '';",
-   "para": "$('lado').innerHTML = lado && ab ? fazHtml(ab, false) : '';"
-  },
-  {
-   "nome": "t14 a casa errada volta ao 1º passo",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "      if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }\n    }\n  }\n  ocupado = false;",
-   "para": "      if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }\n    }\n    caixa = null;\n  }\n  ocupado = false;"
-  },
-  {
-   "nome": "t15 o segundo toque não fecha",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  aberta = aberta === sku ? null : sku;\n  const p = aberta ? pendenteDe(aberta) : null;",
-   "para": "  aberta = sku;\n  const p = aberta ? pendenteDe(aberta) : null;"
-  },
-  {
-   "nome": "t16 a leitura que falha fica calada",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    dizer('⚠️ ' + e.message, 'erro');\n    if (!carregou) $('lista').textContent = '';",
-   "para": "    if (!carregou) $('lista').textContent = '';"
-  },
-  {
-   "nome": "t17 (o Codex, #1395) a mesma casa de novo manda outro envio",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (para === pend.para) { await enviar(pend); return; }",
-   "para": "    if (false) { await enviar(pend); return; }"
-  },
-  {
-   "nome": "t18 o pedido sem resposta não fica guardado",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  pendentes[corpo.sku] = { corpo, em: (pendentes[corpo.sku] && pendentes[corpo.sku].em) || Date.now() }; guardarPendentes();",
-   "para": "  void 0;"
-  },
-  {
-   "nome": "t19 o 502 sem o corpo do servidor vira resposta final",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer('⚠️ Não saiu: '",
-   "para": "    if (e.semRede) dizer('⚠️ Não saiu: '"
-  },
-  {
-   "nome": "t20 a resposta do servidor não encerra o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    else {\n      delete pendentes[corpo.sku]; guardarPendentes();",
-   "para": "    else {\n      void 0;"
-  },
-  {
-   "nome": "t21 o sem resposta não fica no aparelho",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "function guardarPendentes(){ try { localStorage.setItem(PEND_CHAVE, JSON.stringify(pendentes)); }",
-   "para": "function guardarPendentes(){ try { void 0; }"
-  },
-  {
-   "nome": "t22 o aviso da que desce some da linha",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "(x.avisos && x.avisos.length ? '<div class=\"motivo\">⚠️ '",
-   "para": "(false ? '<div class=\"motivo\">⚠️ '"
-  },
-  {
-   "nome": "t23 o aviso some do detalhe",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "(x.avisos && x.avisos.length ? '<div class=\"msg alerta\">⚠️ '",
-   "para": "(false ? '<div class=\"msg alerta\">⚠️ '"
-  },
-  {
-   "nome": "t24 a Outra caixa com o sem resposta passa",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "else if (a === 'outra') { if (aberta && pendenteDe(aberta)) {",
-   "para": "else if (a === 'outra') { if (false) {"
-  },
-  {
-   "nome": "t25 abrir de novo esquece a caixa do sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  caixa = p ? { de: p.de, caixa: p.caixa || null } : null;",
-   "para": "  caixa = null;"
-  },
-  {
-   "nome": "t26 a linha não diz o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "(pendenteDe(x.sku) ? '<div class=\"motivo\">⏳ uma caixa ficou sem resposta</div>' : '')",
-   "para": "''"
-  },
-  {
-   "nome": "t27 a resposta que chegou não encerra o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    const r = await api('/localizacao-repor', corpo);\n    delete pendentes[corpo.sku]; guardarPendentes();",
-   "para": "    const r = await api('/localizacao-repor', corpo);"
-  },
-  {
-   "nome": "t28 (o Codex, #1395) o sem resposta de quem saiu da lista some",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  const orfaos = Object.keys(pendentes).filter((k) => !comCor.some((x) => x.sku === k));",
-   "para": "  const orfaos = [];"
-  },
-  {
-   "nome": "t29 o Enviar de novo de quem saiu da lista não manda",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "const k = (bt.dataset && bt.dataset.sku) || aberta;",
-   "para": "const k = aberta;"
-  },
-  {
-   "nome": "t30 (o Codex, #1395) a lista que não leu esconde o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
-   "para": "  if (carregou) $('lista').innerHTML = h;"
-  },
-  {
-   "nome": "t31 o sem resposta respondido fica na tela",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
-   "para": "  if (carregou || orfaos.length) $('lista').innerHTML = h;"
-  },
-  {
-   "nome": "t32 (o Codex, #1395) o erro do servidor (5xx) encerra o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer(",
-   "para": "    if (!e.resposta || e.resposta.ocupada) dizer("
-  },
-  {
-   "nome": "t33 a posição ocupada encerra o sem resposta",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": " || e.resposta.ocupada) dizer(",
-   "para": ") dizer("
-  },
-  {
-   "nome": "b1 (o Codex, #1395) o Bling que não subiu fica calado",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    mostrarBling(corpo.sku, r.bling);\n",
-   "para": "    void 0;\n"
-  },
-  {
-   "nome": "b2 o Tentar de novo do Bling não manda",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "    if (a === 'bling') { const k = bt.dataset && bt.dataset.sku; if (k) resubirBling(k); return; }",
-   "para": "    if (a === 'bling') { return; }"
-  },
-  {
-   "nome": "b3 o Bling que subiu no Tentar de novo não diz",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  if (b && b.ok !== false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }",
-   "para": "  if (false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }"
-  },
-  {
-   "nome": "b4 o Bling que não subiu vira silêncio",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "  if (!b || b.ok !== false) { el.className = 'msg'; el.textContent = ''; return; }",
-   "para": "  if (true) { el.className = 'msg'; el.textContent = ''; return; }"
-  },
-  {
-   "nome": "b5 o Tentar de novo refaz a abertura",
-   "arquivo": "lib/checkout/painel/repor.html",
-   "de": "try { b = (await api('/localizacao-bling', { sku })).bling; }",
-   "para": "try { b = (await api('/localizacao-repor', { sku })).bling; }"
-  }
- ],
- "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."
+  "origem": "18/12/2026 — passo 8b1d2a do norte do estoque: a tela ⬇️ Reposição (a lista pela rua da reserva e o fazer: bipar a caixa e a casa)",
+  "testes": [
+    "scripts/teste-galpao-repor-tela.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "t1 sem a rua da reserva",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const r = ruaDe(x.descer && x.descer[0] && x.descer[0].posicao);",
+      "para": "const r = 'B';"
+    },
+    {
+      "nome": "t2 o detalhe nunca ao lado",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const ab = aberta ? daSku(aberta) : null, lado = largo();",
+      "para": "const ab = aberta ? daSku(aberta) : null, lado = false;"
+    },
+    {
+      "nome": "t3 a CXM fora da conta passa",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (!d) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra '",
+      "para": "    if (false) { dizer('⚠️ ' + c + ' não está entre as caixas que descem pra '"
+    },
+    {
+      "nome": "t4 a posição quando todas têm etiqueta passa",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (!x.descer.some((y) => !y.lpn)) { dizer(",
+      "para": "    if (false) { dizer("
+    },
+    {
+      "nome": "t5 o Enviar de novo com outro envio",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "if (k && pendenteDe(k)) enviar(pendenteDe(k)); }",
+      "para": "if (k && pendenteDe(k)) enviar(Object.assign({}, pendenteDe(k), { envio: 'rep-outro00000' })); }"
+    },
+    {
+      "nome": "t6 a conta que mudou não refaz a lista",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "      if (e.resposta && e.resposta.mudou) {",
+      "para": "      if (false) {"
+    },
+    {
+      "nome": "t7 deu certo e a lista não se refaz",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    caixa = null;\n    ocupado = false;\n    await carregar();\n    return;",
+      "para": "    caixa = null;\n    ocupado = false;\n    desenhar();\n    return;"
+    },
+    {
+      "nome": "t9 o ?sku= não abre",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "if (s) aberta = String(s).trim().toUpperCase();",
+      "para": "if (false) aberta = String(s).trim().toUpperCase();"
+    },
+    {
+      "nome": "t10 a sem cor tocável",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "semCor.map((x) => linhaHtml(x, false)).join('')",
+      "para": "semCor.map((x) => linhaHtml(x, true)).join('')"
+    },
+    {
+      "nome": "t11 a caixa não vai no pedido",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "}, caixa.caixa ? { caixa: caixa.caixa } : {});",
+      "para": "}, {});"
+    },
+    {
+      "nome": "t12 a aberta que sumiu fica aberta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (aberta && !(daSku(aberta) && daSku(aberta).prioridade)) { aberta = null;",
+      "para": "    if (false) { aberta = null;"
+    },
+    {
+      "nome": "t13 o celular repete o produto no detalhe",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "$('lado').innerHTML = lado && ab ? fazHtml(ab, true) : '';",
+      "para": "$('lado').innerHTML = lado && ab ? fazHtml(ab, false) : '';"
+    },
+    {
+      "nome": "t14 a casa errada volta ao 1º passo",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "      if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }\n    }\n  }\n  ocupado = false;",
+      "para": "      if (e.resposta && e.resposta.mudou) { caixa = null; ocupado = false; await carregar(); return; }\n    }\n    caixa = null;\n  }\n  ocupado = false;"
+    },
+    {
+      "nome": "t15 o segundo toque não fecha",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  aberta = aberta === sku ? null : sku;\n  const p = aberta ? pendenteDe(aberta) : null;",
+      "para": "  aberta = sku;\n  const p = aberta ? pendenteDe(aberta) : null;"
+    },
+    {
+      "nome": "t16 a leitura que falha fica calada",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    dizer('⚠️ ' + e.message, 'erro');\n    if (!carregou) $('lista').textContent = '';",
+      "para": "    if (!carregou) $('lista').textContent = '';"
+    },
+    {
+      "nome": "t17 (o Codex, #1395) a mesma casa de novo manda outro envio",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (para === pend.para) { await enviar(pend); return; }",
+      "para": "    if (false) { await enviar(pend); return; }"
+    },
+    {
+      "nome": "t18 o pedido sem resposta não fica guardado",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  pendentes[corpo.sku] = { corpo, em: (pendentes[corpo.sku] && pendentes[corpo.sku].em) || Date.now() }; guardarPendentes();",
+      "para": "  void 0;"
+    },
+    {
+      "nome": "t19 o 502 sem o corpo do servidor vira resposta final",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer('⚠️ Não saiu: '",
+      "para": "    if (e.semRede) dizer('⚠️ Não saiu: '"
+    },
+    {
+      "nome": "t20 a resposta do servidor não encerra o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    else {\n      delete pendentes[corpo.sku]; guardarPendentes();",
+      "para": "    else {\n      void 0;"
+    },
+    {
+      "nome": "t21 o sem resposta não fica no aparelho",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "function guardarPendentes(){ try { localStorage.setItem(PEND_CHAVE, JSON.stringify(pendentes)); }",
+      "para": "function guardarPendentes(){ try { void 0; }"
+    },
+    {
+      "nome": "t22 o aviso da que desce some da linha",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(x.avisos && x.avisos.length ? '<div class=\"motivo\">⚠️ '",
+      "para": "(false ? '<div class=\"motivo\">⚠️ '"
+    },
+    {
+      "nome": "t23 o aviso some do detalhe",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(x.avisos && x.avisos.length ? '<div class=\"msg alerta\">⚠️ '",
+      "para": "(false ? '<div class=\"msg alerta\">⚠️ '"
+    },
+    {
+      "nome": "t24 a Outra caixa com o sem resposta passa",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "else if (a === 'outra') { if (aberta && pendenteDe(aberta)) {",
+      "para": "else if (a === 'outra') { if (false) {"
+    },
+    {
+      "nome": "t25 abrir de novo esquece a caixa do sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  caixa = p ? { de: p.de, caixa: p.caixa || null } : null;",
+      "para": "  caixa = null;"
+    },
+    {
+      "nome": "t26 a linha não diz o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(pendenteDe(x.sku) ? '<div class=\"motivo\">⏳ uma caixa ficou sem resposta</div>' : '')",
+      "para": "''"
+    },
+    {
+      "nome": "t27 a resposta que chegou não encerra o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    const r = await api('/localizacao-repor', corpo);\n    delete pendentes[corpo.sku]; guardarPendentes();",
+      "para": "    const r = await api('/localizacao-repor', corpo);"
+    },
+    {
+      "nome": "t28 (o Codex, #1395) o sem resposta de quem saiu da lista some",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  const orfaos = Object.keys(pendentes).filter((k) => !comCor.some((x) => x.sku === k));",
+      "para": "  const orfaos = [];"
+    },
+    {
+      "nome": "t29 o Enviar de novo de quem saiu da lista não manda",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const k = (bt.dataset && bt.dataset.sku) || aberta;",
+      "para": "const k = aberta;"
+    },
+    {
+      "nome": "t30 (o Codex, #1395) a lista que não leu esconde o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
+      "para": "  if (carregou) $('lista').innerHTML = h;"
+    },
+    {
+      "nome": "t31 o sem resposta respondido fica na tela",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  $('lista').innerHTML = carregou || orfaos.length ? h : '';",
+      "para": "  if (carregou || orfaos.length) $('lista').innerHTML = h;"
+    },
+    {
+      "nome": "t32 (o Codex, #1395) o erro do servidor (5xx) encerra o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (!e.resposta || !(e.status >= 400 && e.status < 500) || e.resposta.ocupada) dizer(",
+      "para": "    if (!e.resposta || e.resposta.ocupada) dizer("
+    },
+    {
+      "nome": "t33 a posição ocupada encerra o sem resposta",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": " || e.resposta.ocupada) dizer(",
+      "para": ") dizer("
+    },
+    {
+      "nome": "b1 (o Codex, #1395) o Bling que não subiu fica calado",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    mostrarBling(corpo.sku, r.bling);\n",
+      "para": "    void 0;\n"
+    },
+    {
+      "nome": "b2 o Tentar de novo do Bling não manda",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "    if (a === 'bling') { const k = bt.dataset && bt.dataset.sku; if (k) resubirBling(k); return; }",
+      "para": "    if (a === 'bling') { return; }"
+    },
+    {
+      "nome": "b3 o Bling que subiu no Tentar de novo não diz",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  if (b && b.ok !== false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }",
+      "para": "  if (false) { el.className = 'msg ok'; el.textContent = '✓ Bling: a localização de ' + sku + ' subiu'; }"
+    },
+    {
+      "nome": "b4 o Bling que não subiu vira silêncio",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "  if (!b || b.ok !== false) { el.className = 'msg'; el.textContent = ''; return; }",
+      "para": "  if (true) { el.className = 'msg'; el.textContent = ''; return; }"
+    },
+    {
+      "nome": "b5 o Tentar de novo refaz a abertura",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "try { b = (await api('/localizacao-bling', { sku })).bling; }",
+      "para": "try { b = (await api('/localizacao-repor', { sku })).bling; }"
+    },
+    {
+      "nome": "(8b2c) as juntadas não são pedidas",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const pj = api('/localizacao-juntar').then(",
+      "para": "const pj = Promise.resolve({ ok: true, propostas: [] }).then("
+    },
+    {
+      "nome": "(8b2c) a juntada sem a empilhadeira também entra",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "p && p.empilhadeira === true && p.de",
+      "para": "p && p.de"
+    },
+    {
+      "nome": "(8b2c) a juntada torta (sem a origem) entra",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "p.empilhadeira === true && p.de && p.para && p.sku)",
+      "para": "p.empilhadeira === true && p.para && p.sku)"
+    },
+    {
+      "nome": "(8b2c) a falha das juntadas não é dita",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": ".concat(jj.ok ? [] : ['as 🧩 juntadas da mesma rua não leram: '",
+      "para": ".concat(true ? [] : ['as 🧩 juntadas da mesma rua não leram: '"
+    },
+    {
+      "nome": "(8b2c) a falha das juntadas derruba a reposição",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(e) => ({ ok: false, e }));",
+      "para": "(e) => { throw e; });"
+    },
+    {
+      "nome": "(8b2c) a juntada só pela origem",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(ruaDe(p.de) === g.rua || ruaDe(p.para) === g.rua)",
+      "para": "(ruaDe(p.de) === g.rua)"
+    },
+    {
+      "nome": "(8b2c) a juntada só pelo destino",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(ruaDe(p.de) === g.rua || ruaDe(p.para) === g.rua)",
+      "para": "(ruaDe(p.para) === g.rua)"
+    },
+    {
+      "nome": "(8b2c) a juntada de duas ruas repetida",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const jr = juntas.filter((p) => !mostradas.has(p.de + '|' + p.sku) && ",
+      "para": "const jr = juntas.filter((p) => "
+    },
+    {
+      "nome": "(8b2c) a juntada sem escapar o SKU",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "Juntar <b>' + esc(p.sku) + '</b>: '",
+      "para": "Juntar <b>' + p.sku + '</b>: '"
+    },
+    {
+      "nome": "(8b2c) as caixas da reserva contadas como peças",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "const oque = p.tipo === 'reserva' ? caixasTxt(p.caixas) :",
+      "para": "const oque = p.tipo === 'reserva' ? (p.qtd + ' peças soltas') :"
+    },
+    {
+      "nome": "(8b2c) 1 peça no plural",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(p.qtd === 1 ? '1 peça solta' :",
+      "para": "(p.qtd === 0 ? '1 peça solta' :"
+    },
+    {
+      "nome": "(8b2c) a casa sem o \"a casa\"",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "pra ' + (p.tipo === 'pra_casa' ? 'a casa ' : '')",
+      "para": "pra ' + ''"
+    },
+    {
+      "nome": "(8b2c) o fica livre sempre",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "(p.libera ? ' · fica livre' : '')",
+      "para": "' · fica livre'"
+    },
+    {
+      "nome": "(8b2c) o link pro destino",
+      "arquivo": "lib/checkout/painel/repor.html",
+      "de": "'/localizacao?pos=' + encodeURIComponent(p.de))",
+      "para": "'/localizacao?pos=' + encodeURIComponent(p.para))"
+    }
+  ],
+  "_nota": "Sem mutação: a caixa bipada com um pedido sem resposta (`caixaBipada` recusa) — na tela, o sem resposta já abre no 2º passo (a casa) e a Outra caixa espera: o 1º passo não aparece com ele (a guarda fica, por defesa)."
 }

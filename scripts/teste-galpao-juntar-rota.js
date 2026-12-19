@@ -80,6 +80,11 @@ const CX = { l: 40, a: 30, p: 30 };
   assert.strictEqual(r.st, 200, JSON.stringify(r.o));
   assert.deepStrictEqual(r.o.propostas.map(resumo), [['pra_casa', 'LUM', 'A-02-03-01', 'A-02-01-02', 3, undefined, true, true], ['reserva', 'DISCO', 'A-03-02-01', 'A-03-02-02', 10, 1, true, false]], JSON.stringify(r.o));
   assert.deepStrictEqual([r.o.resumo, r.o.avisos, r.o.inventario_terminado, 'medidas_erro' in r.o, r.o.propostas.every((p) => p.empresa === 'girassol')], [{ pra_casa: 1, reserva: 1, posicoes_livres: 2 }, [], false, false, true]);
+  /* (18/12, 8b2c) a que precisa da empilhadeira (a origem ou o destino no nível dela — a zona da planta): a ⬇️ Reposição mostra na
+     mesma volta. Aqui as duas saem do nível 2 e 3 do porta-palete */
+  const zona = (c) => { const p = require('../lib/galpao-esforco').doGalpao().posicoes[c]; return p ? p.zona : null; };
+  assert.deepStrictEqual(r.o.propostas.map((p) => [p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['A-02-03-01', 'empilhadeira', 'A-02-01-02', 'ouro', true], ['A-03-02-01', 'empilhadeira', 'A-03-02-02', 'empilhadeira', true]]);
   assert.strictEqual(fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8'), antes, 'leitura: a contagem não muda');
   /* a GOOD pede a dela: nada (a BROCA está numa posição só) */
   { const res = {};
@@ -180,6 +185,22 @@ const CX = { l: 40, a: 30, p: 30 };
     const f2 = await hGira.juntarParaTarefas('lucas');
     assert.deepStrictEqual([f1.st, f2.st], [502, 200], 'a que falhou não fica: a próxima conta de novo'); }
   vizinha = vzOk;
+
+  /* (18/12, 8b2c) a que fica toda no chão (1 caixa do PRATO no A-03-01-02 pra as 3 do A-02-01-01): sem a empilhadeira — fica só na
+     📋 fila */
+  ok(eg.definir({ endereco: 'A-03-01-02', sku: 'PRATO', qtd: 10, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9000 }));
+  ok(eg.definir({ endereco: 'A-02-01-01', sku: 'PRATO', qtd: 30, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9001 }));
+  relogio = AG + 900000;
+  r = await pedir();
+  assert.deepStrictEqual(r.o.propostas.map((p) => [p.sku, p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['DISCO', 'A-03-02-01', 'empilhadeira', 'A-03-02-02', 'empilhadeira', true], ['PRATO', 'A-03-01-02', 'ouro', 'A-02-01-01', 'ouro', false],
+      ['TAMPA', 'A-03-03-01', 'empilhadeira', 'A-03-03-02', 'empilhadeira', true], ['LUM', 'A-02-03-01', 'empilhadeira', 'A-02-01-02', 'ouro', true]], JSON.stringify(r.o.propostas));
+  /* e a que sai do chão e SOBE (as 3 caixas do PRATO no A-02-02-01): só o destino é da empilhadeira — vai na volta também */
+  ok(eg.definir({ endereco: 'A-02-01-01', sku: 'PRATO', qtd: 0, quem: 'lucas', agora: AG + 9100 }));
+  ok(eg.definir({ endereco: 'A-02-02-01', sku: 'PRATO', qtd: 30, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9101 }));
+  r = await pedir();
+  assert.deepStrictEqual(r.o.propostas.filter((p) => p.sku === 'PRATO').map((p) => [p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['A-03-01-02', 'ouro', 'A-02-02-01', 'empilhadeira', true]], JSON.stringify(r.o.propostas));
 
   _fim = true;
   console.log('ok — 🧩 juntar, a rota: qualquer sessão, só GET; o 📏 espaço das duas com a forma de cada item; a solta do alto pra casa e a caixa sozinha pra que tem mais; o produto da outra empresa segura; a lista aberta (o livre); a área de defeito fora; a vizinha fora e o livre que não lê: nada; o giro que não lê, dito; leitura');
