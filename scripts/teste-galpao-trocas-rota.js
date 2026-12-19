@@ -102,6 +102,11 @@ const CX = { l: 40, a: 30, p: 30 };
   assert.strictEqual((await hGira.trocasDaNoite()).texto, 'só no sábado (D8) — a lista da semana fica como está');
   assert.deepStrictEqual((await pedir()).o.em, new Date(SABADO).toISOString());
   ok(eg.definir({ endereco: 'A-02-03-01', sku: 'LUM', qtd: 6, master: false, quem: 'lucas', agora: relogio + 1 }));
+  /* (8b3c) a lista que ficou da semana passada (o sábado passou sem trocá-la): a madrugada seguinte troca */
+  { const l = GT.ler(ARQ).lista;
+    ok(GT.gravar(ARQ, Object.assign({}, l, { em: new Date(SABADO - 7 * 86400000).toISOString() })));
+    const n3 = await hGira.trocasDaNoite();
+    assert.deepStrictEqual([n3.ok, GT.ler(ARQ).lista.em], [true, new Date(relogio).toISOString()], JSON.stringify(n3)); }
   relogio = SABADO;
 
   /* ═══ o peso de quem sobe (D3): a COLA de 30 kg a peça não vai pro nível 03 — vai a FITA (o peso dela não se sabe: dito) ═══ */
@@ -152,7 +157,8 @@ const CX = { l: 40, a: 30, p: 30 };
     assert.deepStrictEqual(curto((await pedir()).o).map((x) => x[3]), ['A-02-01-01'], 'a casa fixada do PRATO (com a COLA lá) não entra');
     const guardada2 = fs.readFileSync(ARQ, 'utf8');
     for (const [arq, txt, re] of [
-      [GFIX.arquivo(gira), '{ torto', /^sem as casas das duas empresas \(as casas fixadas da Magazine Girassol não leram: .+\): sem saber quais posições são casa, nenhuma troca$/],
+      /* (as daqui tortas: nem dá pra conferir se uma troca da semana terminou — a lista fica, 8b3c) */
+      [GFIX.arquivo(gira), '{ torto', /^as 🔁 trocas que terminaram não foram conferidas ou gravadas \(as casas fixadas daqui não leram \(.+\)\) — a lista da semana fica até dar certo$/],
       [GFIX.arquivo(good), '{ torto', /^sem as casas das duas empresas \(as casas fixadas da GOOD Import não leram: .+\): sem saber/],
       [path.join(good, GI.ARQUIVO), '{x', /^sem as casas das duas empresas \(o giro da GOOD Import não leu: .+\): sem saber/],
       [path.join(good, GI.ARQUIVO), null, /^sem as casas das duas empresas \(o giro da GOOD Import ainda não foi calculado\): sem saber/]]) {
@@ -206,6 +212,42 @@ const CX = { l: 40, a: 30, p: 30 };
     r = await pedir();
     assert.deepStrictEqual([curto(r.o).map((x) => x[4]), r.o.propostas[0].sobe.caixas, r.o.propostas[0].sobe.qtd, 'peso_nao_sabido' in r.o.propostas[0]], [['COPO'], 2, 16, false], JSON.stringify(r.o));
     fs.unlinkSync(arqP); }
+
+  /* ═══ (o Codex, #1417) a troca da lista velha que termina ENQUANTO a conta nova roda: a casa grava antes de a lista trocar; e, se não
+     grava, a lista fica ═══ */
+  { const GFIX = require('../lib/galpao-casas-fixas');
+    const velha = { em: new Date(SABADO - 7 * 86400000).toISOString(), propostas: [{ empresa: 'girassol', sku: 'LUM', de: 'A-02-03-01', para: 'A-02-01-01', sobe: { sku: 'FITA', qtd: 20 } }], resumo: { trocas: 1 }, avisos: [] };
+    const guarda = fs.readFileSync(ARQ, 'utf8'), arqEst = path.join(gira, 'galpao-estoque.json'), estAntes = fs.readFileSync(arqEst, 'utf8');
+    for (const falha of [false, true]) {
+      ok(GT.gravar(ARQ, velha));
+      fs.writeFileSync(arqEst, estAntes);
+      ok(eg.definir({ endereco: 'A-02-01-01', sku: 'LUM', qtd: 1, master: false, quem: 'lucas', agora: SABADO + 20 }));   /* (a LUM já desceu) */
+      try { fs.unlinkSync(GFIX.arquivo(gira)); } catch (e) { /* (não tinha) */ }
+      /* no meio da conta nova (a leitura da vizinha), a FITA sai: a troca da lista velha termina (e, na falha, a vizinha cai: a casa
+         dela não dá pra conferir) */
+      let caiu = false;
+      vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => {
+        if (caiu) return { st: 500, corpo: { ok: false, erro: 'caiu' } };
+        if (a[1] === '/localizacao-espaco') {
+          ok(eg.definir({ endereco: 'A-02-01-01', sku: 'FITA', qtd: 0, quem: 'lucas', agora: SABADO + 21 }));
+          const r = await hGood.atender(...a);
+          caiu = falha;
+          return r;
+        }
+        return hGood.atender(...a);
+      } } };
+      n = await hGira.trocasDaNoite();
+      vizinha = vzOk;
+      if (falha) {
+        assert.deepStrictEqual([n, GT.ler(ARQ).lista.em, GFIX.ler(GFIX.arquivo(gira)).fixas], [{ ok: false, erro: 'as 🔁 trocas que terminaram não foram conferidas ou gravadas (sem as casas fixadas da GOOD Import (caiu)) — a lista da semana fica até dar certo' }, velha.em, {}]);
+      } else {
+        assert.deepStrictEqual([n.ok, / · 🏠 a casa nova de 1 troca gravada$/.test(n.texto), GFIX.ler(GFIX.arquivo(gira)).fixas.LUM && GFIX.ler(GFIX.arquivo(gira)).fixas.LUM.codigo, GT.ler(ARQ).lista.em],
+          [true, true, 'A-02-01-01', new Date(SABADO).toISOString()], JSON.stringify(n));
+      }
+    }
+    fs.writeFileSync(arqEst, estAntes);
+    try { fs.unlinkSync(GFIX.arquivo(gira)); } catch (e) { /* (não tinha) */ }
+    fs.writeFileSync(ARQ, guarda); }
 
   /* ═══ o GET com o arquivo torto: erro (nunca "nenhuma troca" calado) ═══ */
   for (const torto of ['{ x', '{}', JSON.stringify({ em: 'ontem', propostas: [], resumo: {} }), JSON.stringify({ em: '2026-12-19T06:40:00.000Z', propostas: {}, resumo: {} }), JSON.stringify({ em: '2026-12-19T06:40:00.000Z', propostas: [] }), 'null']) {
