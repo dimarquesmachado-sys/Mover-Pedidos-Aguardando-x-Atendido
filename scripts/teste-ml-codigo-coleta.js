@@ -259,6 +259,12 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   x.setResposta({ ok: false, via: 'sem_destino', erro: 'sem e-mail do estoque' });
   await x.msg({ tipo: 'COLETA_CODIGO', codigo: 'AB12CD34', detalhes: {}, url: 'x' }, 5);
   assert.ok(/\/girassol-backup-offline\/ml-codigo-coleta$/.test(x.chamadas[0].url) && !x.st.coleta_ok && x.st.coleta_status.ok === false && /sem e-mail/.test(x.st.coleta_status.msg), 'a falha tinha que ficar na telinha sem marcar o dia');
+  /* 2.1.33 (Codex #1416): a tentativa leva a EMPRESA do envio — a Central só acusa a falha pra empresa de quem ela foi */
+  assert.strictEqual(x.st.coleta_status.empresa, 'girassol', 'a falha do envio tem que dizer de qual empresa foi: ' + JSON.stringify(x.st.coleta_status));
+  x = montar({ tb_empresa: 'good', coleta_key: 'kk' }, '2026-11-10T12:00:00Z'); await espera();
+  x.setResposta({ ok: false, via: 'rede', erro: 'rede: caiu' });
+  await x.msg({ tipo: 'COLETA_CODIGO', codigo: 'AB12CD34', detalhes: {}, url: 'x' }, 5);
+  assert.deepStrictEqual([x.st.coleta_status.ok, x.st.coleta_status.via, x.st.coleta_status.empresa], [false, 'rede', 'good']);
   /* o texto do fundo não pode ter nada de automação: abrir/fechar aba, alarme do código, endereço da página */
   for (const proib of ['tabs.create', 'tabs.remove', "alarms.create('tb-coleta'", 'COLETA_URL', 'COLETA_QUEM_ABRIU']) assert.ok(!BG.includes(proib), 'o fundo voltou a ter automação: ' + proib);
 

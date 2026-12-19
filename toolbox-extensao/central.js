@@ -37,7 +37,11 @@ function desenhar() {
 }
 
 async function salvarChaves() {
-  await T.gravarChaves({ admin: $('k_admin').value, toolbox: $('k_toolbox').value, mm: $('k_mm').value, respostas: $('k_respostas').value }, EMP);
+  /* o que vai ser gravado (e depois conferido) é o que está nos campos NESTE instante — a revisão de cada campo fica
+     anotada junto: quem for mexido daqui pra frente já não é o que o servidor conferiu (ver conferirChaves) */
+  const valores = { admin: $('k_admin').value, toolbox: $('k_toolbox').value, mm: $('k_mm').value, respostas: $('k_respostas').value };
+  REV_SALVA = Object.assign({}, REV);
+  await T.gravarChaves(valores, EMP);
   $('salvo').textContent = 'chaves salvas ✔'; setTimeout(() => { if ($('salvo').textContent === 'chaves salvas ✔') $('salvo').textContent = ''; }, 2500);
 }
 
@@ -49,8 +53,15 @@ async function salvarChaves() {
    copiar) / não deu pra conferir. Mexer num campo apaga o resultado dele (o que está escrito já não é o que foi conferido). */
 const CAMPOS = ['admin', 'toolbox', 'mm', 'respostas'];
 const NOME_CHAVE = { admin: 'ADMIN_KEY', toolbox: 'TOOLBOX_KEY', mm: 'Madeira Madeira', respostas: 'Respostas Rápidas' };
-const SINAL = { ok: '✅ ', recusada: '❌ ', nao_sei: '⚠️ ', vazia: '⚠️ ' };
+const SINAL = { ok: '✅ ', recusada: '❌ ', nao_sei: '⚠️ ', vazia: '⚠️ ', mudou: '⚠️ ' };
 let CHAVES = null;   /* id → { estado, msg } da última conferência desta tela (null = ainda não conferidas) */
+/* Codex #1416: o resultado vale pro VALOR que foi conferido. Cada campo tem uma revisão que sobe a cada tecla; o Salvar
+   anota a revisão do que gravou. Campo mexido depois disso (no meio da conferência ou depois dela) NÃO fica sem estado —
+   fica "mudou, ainda não conferida", e enquanto houver uma assim não existe "as chaves conferem" */
+const REV = { admin: 0, toolbox: 0, mm: 0, respostas: 0 };
+let REV_SALVA = Object.assign({}, REV);
+const MUDOU = () => ({ estado: 'mudou', msg: 'mudou e ainda não foi conferida — clique em "Salvar e conferir as chaves"' });
+const NAO_SEI = () => ({ estado: 'nao_sei', msg: 'não deu pra conferir agora — clique de novo em instantes' });
 function desenharChaves() {
   for (const id of CAMPOS) {
     const c = CHAVES && CHAVES[id];
@@ -65,27 +76,34 @@ async function conferirChaves() {
   $('salvo').textContent = 'conferindo as chaves no servidor…';
   let r; try { r = await T.conferirChaves(emp0); } catch (e) { r = null; }
   if (EMP !== emp0) return;   /* a empresa mudou no meio: o resultado era da outra */
-  /* sem resposta da conferência, cada chave fica "não deu pra conferir" — nunca "certa" por falta de resposta */
-  CHAVES = r || Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'nao_sei', msg: 'não deu pra conferir agora — clique de novo em instantes' }]));
+  /* TODA chave que a empresa usa sai com um estado: sem resposta da conferência (ou faltando uma chave nela), fica "não deu
+     pra conferir" — nunca "certa" por falta de resposta; e a que foi mexida depois do Salvar fica "mudou" (o resultado que
+     chegou era do valor de antes) */
+  CHAVES = {};
+  for (const id of T.chavesDa(emp0)) CHAVES[id] = REV[id] !== REV_SALVA[id] ? MUDOU() : ((r && r[id] && r[id].estado) ? r[id] : NAO_SEI());
   desenharChaves();
   const es = Object.keys(CHAVES).map((k) => CHAVES[k].estado);
   $('salvo').textContent = !r ? 'não consegui conferir as chaves agora' : es.every((e) => e === 'ok') ? 'chaves salvas e conferidas ✔' : es.some((e) => e === 'recusada') ? 'chave recusada pelo servidor — veja acima' : 'chaves salvas — veja acima o que falta';
 }
+/* o estado de cada chave QUE A EMPRESA USA (Codex #1416: a que não tem resultado conta como "mudou", nunca como certa) */
+const estadoDaChave = (id) => (CHAVES && CHAVES[id] && CHAVES[id].estado) || 'mudou';
 /* a linha das chaves no resumo: quem foi recusada, pelo nome ('' = nada a dizer) */
 function resumoDasChaves() {
   if (!CHAVES) return '';
-  const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map((k) => NOME_CHAVE[k] || k);
-  const rec = de('recusada'), falta = de('vazia'), ns = de('nao_sei');
+  const de = (estado) => T.chavesDa(EMP).filter((k) => estadoDaChave(k) === estado).map((k) => NOME_CHAVE[k] || k);
+  const rec = de('recusada'), falta = de('vazia'), ns = de('nao_sei'), mud = de('mudou');
   return (rec.length ? '<div style="color:#fca5a5;font-weight:600">❌ chave RECUSADA pelo servidor: ' + esc(rec.join(', ')) + ' — veja no quadro das chaves de onde copiar.</div>' : '')
     + (falta.length ? '<div style="color:#fcd34d">⚠️ chave sem preencher: ' + esc(falta.join(', ')) + '.</div>' : '')
+    + (mud.length ? '<div style="color:#fcd34d">⚠️ chave alterada e ainda NÃO conferida: ' + esc(mud.join(', ')) + ' — clique em "Salvar e conferir as chaves".</div>' : '')
     + (ns.length ? '<div style="color:#fcd34d">⚠️ não deu pra conferir agora: ' + esc(ns.join(', ')) + ' — clique de novo em instantes.</div>' : '');
 }
-const chavesCertas = () => !CHAVES || Object.keys(CHAVES).every((k) => CHAVES[k].estado === 'ok');
+/* sem conferência nesta tela (CHAVES null) nada é dito sobre as chaves; com ela, TODAS as da empresa têm que estar "ok" */
+const chavesCertas = () => !CHAVES || T.chavesDa(EMP).every((k) => estadoDaChave(k) === 'ok');
 
 function resumir() {
   const itens = T.itensDa(EMP).map((i) => ESTADO[i.id]).filter(Boolean);
   const dasChaves = resumoDasChaves();
-  if (!itens.length) { $('resumo').innerHTML = dasChaves || (CHAVES && Object.keys(CHAVES).length ? '<span style="color:#86efac">✅ as ' + Object.keys(CHAVES).length + ' chaves conferem com o servidor.</span>' : ''); return; }
+  if (!itens.length) { $('resumo').innerHTML = dasChaves || (CHAVES && Object.keys(CHAVES).length && chavesCertas() ? '<span style="color:#86efac">✅ as ' + Object.keys(CHAVES).length + ' chaves conferem com o servidor.</span>' : ''); return; }
   const pend = itens.filter((e) => !ehOk(e.estado));
   $('resumo').innerHTML = dasChaves + (pend.length
     ? '<span style="color:#fcd34d">' + (itens.length - pend.length) + ' de ' + itens.length + ' certos — falta resolver ' + pend.length + ' (veja acima o que cada um pede) e clicar de novo.</span>'
@@ -182,7 +200,11 @@ async function salvarEConferir() {
   try { await _perm; await salvarChaves(); await conferirChaves(); } finally { RODANDO = false; desenhar(); resumir(); }
 }
 $('salvar').addEventListener('click', salvarEConferir);
-/* mexeu no campo: o resultado que estava embaixo dele já não vale pro que está escrito */
-for (const id of CAMPOS) $('k_' + id).addEventListener('input', () => { if (CHAVES && CHAVES[id]) { delete CHAVES[id]; desenharChaves(); } });
+/* mexeu no campo: o resultado que estava embaixo dele já não vale pro que está escrito — fica "mudou, ainda não conferida"
+   (Codex #1416: não some da conta — senão as que sobraram davam "as chaves conferem" com uma sem conferir) */
+for (const id of CAMPOS) $('k_' + id).addEventListener('input', () => {
+  REV[id]++;
+  if (CHAVES && CHAVES[id]) { CHAVES[id] = MUDOU(); desenharChaves(); if (!RODANDO) resumir(); }
+});
 $('tudo').addEventListener('click', rodarTudo);
 iniciar();

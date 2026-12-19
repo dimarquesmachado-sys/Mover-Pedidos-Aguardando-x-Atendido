@@ -1,6 +1,6 @@
 {
- "origem": "PR — Toolbox 2.1.33: a Central CONFERE cada chave no servidor, por empresa (o dono, 19/12, depois de dois dias com o código da coleta parado por uma TOOLBOX_KEY trocada no Render e a Central dizendo \"chave salva\": \"se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?\" … \"as outras chaves tb precisam dizer se tão certas e foi tudo OK ou se erro por conta de chave incorreta, pra cada chave e pra cada loja\")",
- "_nota": "As perguntas (tb-acoes.js › conferirChaves) contra um servidor de mentira que responde com os contratos de verdade (o de agora e o de antes das rotas de conferência); a tela (central.js) num DOM de mentira; a rota do Madeira no servidor de verdade (lib/checkout/mm-etiquetas).",
+ "origem": "PR #1416 — Toolbox 2.1.33: a Central CONFERE cada chave no servidor, por empresa (o dono, 19/12, depois de dois dias com o código da coleta parado por uma TOOLBOX_KEY trocada no Render e a Central dizendo \"chave salva\": \"se esse é o problema, ali na hora tinha q falar não se a chave funciona, se tá com erro não?\" … \"as outras chaves tb precisam dizer se tão certas e foi tudo OK ou se erro por conta de chave incorreta, pra cada chave e pra cada loja\")",
+ "_nota": "As perguntas (tb-acoes.js › conferirChaves) contra um servidor de mentira que responde com os contratos de verdade (o de agora e o de antes das rotas de conferência); a tela (central.js) num DOM de mentira; a rota do Madeira no servidor de verdade (lib/checkout/mm-etiquetas). Codex #1416: o resultado vale pro valor conferido (campo mexido fica \"mudou\"), todas as chaves da empresa têm que estar certas, e a falha do envio é da empresa de quem ela foi.",
  "testes": [
   "scripts/teste-toolbox-central.js"
  ],
@@ -284,8 +284,23 @@
   {
    "nome": "c6 coleta: a última tentativa que não saiu fica verde",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": "if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas",
-   "para": "if (s && s.ok === 'nunca' && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas"
+   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas",
+   "para": "if (s && s.ok === 'nunca' && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas"
+  },
+  {
+   "nome": "c9 coleta: a falha do envio de OUTRA empresa (ou sem dono) pinta o módulo desta (Codex #1416)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return",
+   "para": "if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return"
+  },
+  {
+   "nome": "c10 coleta: a falha do envio não leva a empresa de quem foi (Codex #1416)",
+   "arquivo": "toolbox-extensao/bg-coleta.js",
+   "de": "msg: (r && r.erro) || 'falha ao enviar', empresa: empresaDoEnvio });",
+   "para": "msg: (r && r.erro) || 'falha ao enviar' });",
+   "testes": [
+    "scripts/teste-ml-codigo-coleta.js"
+   ]
   },
   {
    "nome": "c7 coleta: sem a TOOLBOX_KEY guardada segue adiante",
@@ -324,10 +339,46 @@
    "para": "let r; try { r = await T.conferirChaves(emp0); } catch (e) { r = Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'ok', msg: 'confere com a do servidor' }])); }"
   },
   {
-   "nome": "t5 tela: sem resposta da conferência, as chaves ficam sem aviso nenhum",
+   "nome": "t5 tela: chave sem resposta na conferência sai como certa",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "CHAVES = r || Object.fromEntries(T.chavesDa(emp0).map((id) => [id, { estado: 'nao_sei', msg: 'não deu pra conferir agora — clique de novo em instantes' }]));",
-   "para": "CHAVES = r || {};"
+   "de": "((r && r[id] && r[id].estado) ? r[id] : NAO_SEI());",
+   "para": "((r && r[id] && r[id].estado) ? r[id] : { estado: 'ok', msg: 'confere com a do servidor' });"
+  },
+  {
+   "nome": "t21 tela: campo mexido NO MEIO da conferência recebe o resultado do valor de antes (Codex #1416)",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "CHAVES[id] = REV[id] !== REV_SALVA[id] ? MUDOU() : (",
+   "para": "CHAVES[id] = false ? MUDOU() : ("
+  },
+  {
+   "nome": "t22 tela: o Salvar não anota a revisão do que gravou",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "  REV_SALVA = Object.assign({}, REV);\n  await T.gravarChaves(valores, EMP);",
+   "para": "  await T.gravarChaves(valores, EMP);"
+  },
+  {
+   "nome": "t23 tela: mexer no campo não sobe a revisão dele",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "  REV[id]++;\n  if (CHAVES && CHAVES[id]) { CHAVES[id] = MUDOU();",
+   "para": "  if (CHAVES && CHAVES[id]) { CHAVES[id] = MUDOU();"
+  },
+  {
+   "nome": "t24 tela: mexer no campo não atualiza o resumo (o \"tudo certo\" fica na tela)",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "CHAVES[id] = MUDOU(); desenharChaves(); if (!RODANDO) resumir(); }",
+   "para": "CHAVES[id] = MUDOU(); desenharChaves(); }"
+  },
+  {
+   "nome": "t25 resumo: a chave alterada e não conferida não aparece",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "+ (mud.length ? '<div style=\"color:#fcd34d\">⚠️ chave alterada e ainda NÃO conferida",
+   "para": "+ (mud.length > 99 ? '<div style=\"color:#fcd34d\">⚠️ chave alterada e ainda NÃO conferida"
+  },
+  {
+   "nome": "t26 a chave mexida conta como certa no \"tudo certo\" (Codex #1416)",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "const estadoDaChave = (id) => (CHAVES && CHAVES[id] && CHAVES[id].estado) || 'mudou';",
+   "para": "const estadoDaChave = (id) => { const e = (CHAVES && CHAVES[id] && CHAVES[id].estado) || 'mudou'; return e === 'mudou' ? 'ok' : e; };"
   },
   {
    "nome": "t6 tela: o resultado da empresa de antes entra na tela da nova",
@@ -368,14 +419,14 @@
   {
    "nome": "t12 resumo: \"tudo certo\" com chave recusada",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "const chavesCertas = () => !CHAVES || Object.keys(CHAVES).every((k) => CHAVES[k].estado === 'ok');",
+   "de": "const chavesCertas = () => !CHAVES || T.chavesDa(EMP).every((k) => estadoDaChave(k) === 'ok');",
    "para": "const chavesCertas = () => true;"
   },
   {
    "nome": "t13 resumo: o nome da chave recusada não é dito",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map((k) => NOME_CHAVE[k] || k);",
-   "para": "const de = (estado) => Object.keys(CHAVES).filter((k) => CHAVES[k].estado === estado).map(() => 'uma chave');"
+   "de": "const de = (estado) => T.chavesDa(EMP).filter((k) => estadoDaChave(k) === estado).map((k) => NOME_CHAVE[k] || k);",
+   "para": "const de = (estado) => T.chavesDa(EMP).filter((k) => estadoDaChave(k) === estado).map(() => 'uma chave');"
   },
   {
    "nome": "t14 o \"atualizar e validar tudo\" não confere as chaves",
@@ -396,10 +447,10 @@
    "para": "try { await _perm; await conferirChaves(); await salvarChaves(); } finally"
   },
   {
-   "nome": "t17 mexer no campo não apaga o resultado dele",
+   "nome": "t17 mexer no campo deixa o resultado antigo embaixo dele",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "addEventListener('input', () => { if (CHAVES && CHAVES[id]) { delete CHAVES[id]; desenharChaves(); } });",
-   "para": "addEventListener('input', () => {});"
+   "de": "  if (CHAVES && CHAVES[id]) { CHAVES[id] = MUDOU(); desenharChaves(); if (!RODANDO) resumir(); }",
+   "para": "  if (false) { CHAVES[id] = MUDOU(); desenharChaves(); if (!RODANDO) resumir(); }"
   },
   {
    "nome": "t18 trocar a empresa não apaga a conferência da anterior",

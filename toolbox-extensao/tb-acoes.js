@@ -359,7 +359,9 @@
     if (ch.estado === 'recusada') return { estado: 'chave', msg: 'a TOOLBOX_KEY foi RECUSADA pelo servidor — o código da coleta NÃO está chegando ao estoque. Copie o valor de ' + ONDE_ESTA.toolbox() + ', cole no campo da TOOLBOX_KEY, salve e recarregue a página de Vendas do ML · ' + ultimo };
     if (ch.estado !== 'ok') return { estado: 'erro', msg: 'TOOLBOX_KEY: ' + ch.msg + ' · ' + ultimo };
     const s = c.coleta_status;
-    if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
+    /* Codex #1416: só a tentativa DESTA empresa (bg-coleta.js grava de quem foi o envio) — a falha da empresa de antes, ou
+       uma tentativa sem dono (gravada por versão anterior), não decide o estado do módulo desta */
+    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
     return { estado: 'ok', msg: 'chave conferida no servidor · ' + ultimo + ' (vai sozinho quando alguém abre a página de Vendas do ML)' };
   }
 

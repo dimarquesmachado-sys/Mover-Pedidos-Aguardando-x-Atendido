@@ -284,8 +284,14 @@ function montar(o) {
     assert.ok(r.estado === 'erro' && /^TOOLBOX_KEY: não deu pra conferir agora/.test(r.msg), r.msg);
     /* a chave certa, mas a última tentativa do fundo NÃO saiu (o e-mail falhou): fica dito, com o motivo que a Central escondia */
     for (const via of ['falha_envio', 'sem_destino', 'email_nao_configurado', 'rede', 'resposta_ilegivel']) {
-      x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() })); x.st.coleta_status = { ok: false, via, msg: 'motivo-' + via, quando: 1 };
+      x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() })); x.st.coleta_status = { ok: false, via, msg: 'motivo-' + via, quando: 1, empresa: 'amb' };
       r = await x.T.ACOES.coleta('amb'); assert.ok(r.estado === 'erro' && r.msg.includes('a chave confere, mas a última tentativa de mandar o código NÃO saiu: motivo-' + via), via + ': ' + r.msg);
+    }
+    /* Codex #1416 (3): a falha é DA EMPRESA do envio — a da empresa de antes (a instalação trocou de empresa) e a tentativa sem
+       dono (gravada pela versão anterior) não pintam o módulo desta */
+    for (const dona of ['good', undefined, '']) {
+      x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() })); x.st.coleta_status = Object.assign({ ok: false, via: 'sem_destino', msg: 'configure GOOD_EMAIL_CODIGO_COLETA', quando: 1 }, dona === undefined ? {} : { empresa: dona });
+      r = await x.T.ACOES.coleta('amb'); assert.ok(r.estado === 'ok' && !/GOOD_EMAIL/.test(r.msg), 'falha de ' + JSON.stringify(dona) + ' não é da AMB: ' + JSON.stringify(r));
     }
     /* …e o que NÃO é falha de entrega (a chave errada de ANTES de consertar, a página velha, o já entregue) não deixa vermelho */
     for (const st of [{ ok: false, via: 'chave_errada', msg: 'a chave não confere' }, { ok: false, via: 'pagina_de_outro_dia', msg: 'recarregue' }, { ok: true, via: 'enviado', msg: 'foi' }, { ok: false, via: 'codigo_de_outro_dia', msg: 'velho' }]) {
@@ -364,14 +370,39 @@ function montar(o) {
     assert.deepStrictEqual([els.st_toolbox.className, els.k_toolbox.className, els.st_admin.className, els.k_admin.className, els.st_respostas.className], ['kst recusada', 'recusada', 'kst ok', '', 'kst nao_sei']);
     assert.ok(/^❌ o servidor RECUSOU esta chave: copie o valor de TOOLBOX_KEY/.test(els.st_toolbox.textContent) && /^⚠️ não deu pra conferir agora/.test(els.st_respostas.textContent) && els.salvo.textContent === 'chave recusada pelo servidor — veja acima');
     assert.ok(/❌ chave RECUSADA pelo servidor: TOOLBOX_KEY — /.test(els.resumo.innerHTML) && /não deu pra conferir agora: Respostas Rápidas/.test(els.resumo.innerHTML) && !/tudo certo/.test(els.resumo.innerHTML) && /há chave pra acertar/.test(els.resumo.innerHTML), 'com chave recusada não existe "tudo certo": ' + els.resumo.innerHTML);
-    /* mexeu no campo: o resultado dele some (o que está escrito já não é o que foi conferido); o dos outros fica */
+    /* mexeu no campo: o resultado que estava embaixo já não vale pro que está escrito — fica "mudou, ainda não conferida"
+       (Codex #1416: não some da conta); o dos outros fica */
     els.k_toolbox._ev.input();
-    assert.deepStrictEqual([els.st_toolbox.textContent, els.k_toolbox.className, els.st_admin.textContent], ['', '', '✅ confere com a do servidor']);
+    assert.deepStrictEqual([els.st_toolbox.textContent, els.st_toolbox.className, els.k_toolbox.className, els.st_admin.textContent], ['⚠️ mudou e ainda não foi conferida — clique em "Salvar e conferir as chaves"', 'kst mudou', '', '✅ confere com a do servidor']);
+    assert.ok(/chave alterada e ainda NÃO conferida: TOOLBOX_KEY/.test(els.resumo.innerHTML) && !/RECUSADA pelo servidor: TOOLBOX_KEY/.test(els.resumo.innerHTML), 'o resumo acompanha na hora: ' + els.resumo.innerHTML);
     /* a conferência que não volta (quebrou): cada chave fica "não deu pra conferir" — nunca certa por falta de resposta */
     respChaves = () => { throw new Error('quebrou'); };
     els.salvar._ev.click(); await new Promise((s2) => setTimeout(s2, 40));
     assert.ok(['admin', 'toolbox', 'respostas'].every((id) => els['st_' + id].className === 'kst nao_sei') && els.salvo.textContent === 'não consegui conferir as chaves agora' && !/tudo certo/.test(els.resumo.innerHTML), els.resumo.innerHTML);
     /* consertou: tudo certo de novo */
+    respChaves = { admin: { estado: 'ok', msg: 'confere com a do servidor' }, toolbox: { estado: 'ok', msg: 'confere com a do servidor' }, respostas: { estado: 'ok', msg: 'confere com a do servidor' } };
+    els.salvar._ev.click(); await new Promise((s2) => setTimeout(s2, 40));
+    assert.ok(els.salvo.textContent === 'chaves salvas e conferidas ✔' && /tudo certo: 6 módulos conferidos e as chaves conferem com o servidor/.test(els.resumo.innerHTML), els.resumo.innerHTML);
+    /* Codex #1416 (2): depois de tudo certo, MEXER numa chave tira o "tudo certo" na hora — e o "só este" (que grava a chave
+       nova sem conferir) NÃO devolve o "as chaves conferem": a chave mexida segue "alterada e ainda não conferida" */
+    els.k_admin._ev.input();
+    assert.ok(!/tudo certo|chaves conferem/.test(els.resumo.innerHTML) && /chave alterada e ainda NÃO conferida: ADMIN_KEY/.test(els.resumo.innerHTML) && /há chave pra acertar/.test(els.resumo.innerHTML), 'mexeu na chave: ' + els.resumo.innerHTML);
+    { const conf0 = conferidas; vm.runInContext("rodarUm('fragil')", ctxTela); await new Promise((s2) => setTimeout(s2, 30));
+      assert.ok(conferidas === conf0 && !/tudo certo|chaves conferem/.test(els.resumo.innerHTML) && /chave alterada e ainda NÃO conferida: ADMIN_KEY/.test(els.resumo.innerHTML) && els.st_admin.className === 'kst mudou', 'o "só este" não confere as chaves — e não pode dizer que conferem: ' + els.resumo.innerHTML); }
+    /* Codex #1416 (1): mexer num campo COM A CONFERÊNCIA EM ANDAMENTO — o resultado que chega era do valor de antes: aquele campo
+       fica "mudou" (nunca "confere"), os outros recebem o resultado, e não há "salvas e conferidas" */
+    { let soltarC = null; respChaves = () => new Promise((ok) => { soltarC = ok; });
+      els.salvar._ev.click(); await new Promise((s2) => setTimeout(s2, 20));
+      assert.strictEqual(typeof soltarC, 'function', 'a conferência tinha que estar em andamento');
+      els.k_toolbox._ev.input();
+      soltarC({ admin: { estado: 'ok', msg: 'confere com a do servidor' }, toolbox: { estado: 'ok', msg: 'confere com a do servidor' }, respostas: { estado: 'ok', msg: 'confere com a do servidor' } }); await new Promise((s2) => setTimeout(s2, 40));
+      assert.deepStrictEqual([els.st_admin.className, els.st_toolbox.className, els.st_respostas.className, els.salvo.textContent], ['kst ok', 'kst mudou', 'kst ok', 'chaves salvas — veja acima o que falta'], 'campo mexido no meio da conferência');
+      assert.ok(!/tudo certo|chaves conferem/.test(els.resumo.innerHTML) && /ainda NÃO conferida: TOOLBOX_KEY/.test(els.resumo.innerHTML), els.resumo.innerHTML); }
+    /* a conferência que volta SEM uma das chaves da empresa: a que faltou fica "não deu pra conferir" — nunca certa por omissão */
+    respChaves = { admin: { estado: 'ok', msg: 'confere com a do servidor' }, toolbox: { estado: 'ok', msg: 'confere com a do servidor' } };
+    els.salvar._ev.click(); await new Promise((s2) => setTimeout(s2, 40));
+    assert.ok(els.st_respostas.className === 'kst nao_sei' && els.st_toolbox.className === 'kst ok' && els.salvo.textContent !== 'chaves salvas e conferidas ✔' && /não deu pra conferir agora: Respostas Rápidas/.test(els.resumo.innerHTML) && !/tudo certo|chaves conferem/.test(els.resumo.innerHTML), els.salvo.textContent + ' | ' + els.resumo.innerHTML);
+    /* tudo conferido de novo */
     respChaves = { admin: { estado: 'ok', msg: 'confere com a do servidor' }, toolbox: { estado: 'ok', msg: 'confere com a do servidor' }, respostas: { estado: 'ok', msg: 'confere com a do servidor' } };
     els.salvar._ev.click(); await new Promise((s2) => setTimeout(s2, 40));
     assert.ok(els.salvo.textContent === 'chaves salvas e conferidas ✔' && /tudo certo: 6 módulos conferidos e as chaves conferem com o servidor/.test(els.resumo.innerHTML), els.resumo.innerHTML);

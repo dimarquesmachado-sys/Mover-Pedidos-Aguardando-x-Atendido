@@ -84,9 +84,11 @@ async function coletaRecebeuCodigo(codigo, detalhes, tabId, url) {
     const msg = r.via === 'reenviado' ? 'código reenviado pro estoque' : r.via === 'atualizado' ? 'motorista e placa enviados pro estoque'
       : r.via === 'enviado' ? ('código enviado pro estoque' + (r.completo ? ', com motorista e placa' : ' — motorista e placa vão quando alguém abrir "Detalhes das coletas" e o ML já mostrar'))
         : 'o estoque já tinha recebido este código hoje';
-    await coletaStatus({ ok: true, via: r.via, codigo, para: r.para || null, msg });
+    await coletaStatus({ ok: true, via: r.via, codigo, para: r.para || null, msg, empresa: empresaDoEnvio });
   } else {
-    await coletaStatus({ ok: false, via: (r && r.via) || 'erro', codigo, msg: (r && r.erro) || 'falha ao enviar' });
+    /* 2.1.33 (Codex #1416): a tentativa leva a EMPRESA do envio — a Central só acusa "a última tentativa não saiu" pra
+       empresa de quem ela foi (trocar a empresa da instalação não pode pintar a nova com a falha da anterior) */
+    await coletaStatus({ ok: false, via: (r && r.via) || 'erro', codigo, msg: (r && r.erro) || 'falha ao enviar', empresa: empresaDoEnvio });
   }
 }
 
