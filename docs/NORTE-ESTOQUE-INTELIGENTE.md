@@ -114,7 +114,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
-| 8b4 | Contagem cíclica | ⬜ |
+| 8b4 | Contagem cíclica | 🔄 ✅ (8b4a) a conta · ⬜ (8b4b) a tarefa na 📋 fila (a contagem, o giro e o histórico) · ⬜ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
 
@@ -745,6 +745,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   falta.
 - **Aceite (Codex).** A contagem da tarefa é a mesma ✏️ de hoje (com histórico e desfazer); uma tarefa por posição; a frequência
   vem de 6d (o produto sem classe entra como B).
+- **Feito (8b4a, 19/12) — a conta** (`lib/galpao-ciclica › propor`, pura). Quais posições desta empresa contar agora, e por
+  quê, nesta ordem: **a divergência** — a posição cuja última recontagem MUDOU o número (o histórico: `antes` ≠ `depois`), de novo
+  7 dias depois se ninguém contou desde então (o "voltou a dar contagem diferente"); **a classe** — vencida pelo D9 (A 30, B 60, C
+  90 dias; o sem classe vale B; a posição com vários produtos vence pelo que vencer primeiro), a mais atrasada pro tamanho do prazo
+  dela primeiro; **a barata** — a quase vazia (até 3 peças no total) que ninguém contou na última semana. A contagem sem data conta
+  como nunca feita. No máximo 10 ao mesmo tempo (D21): contou uma, entra a próxima. A posição que já tem a tarefa de recontar do
+  "não tem aqui" fica de fora (uma tarefa por posição). A "diferença numa reposição" do sinal ainda não tem de onde vir (a reposição
+  não guarda diferença): entra a recontagem que mudou o número; e o "logo depois de uma reposição" é o 8b4c.
 
 ### 6h — Os limites de peso como trava
 
@@ -800,6 +808,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D18 | A casa sugerida pode usar uma posição **sem nada contado** enquanto o inventário anda? | não (o dono, 16/12: "Esperar o fim do inventário"): só a posição onde o produto já está, até o admin ligar 📋 Inventário terminado nas ⚙️ Configurações — nas duas empresas do galpão (a posição que uma não contou pode ter o da outra) |
 | D19 | **O peso desce**: a partir de quantos kg a caixa, entre duas posições boas, vai na mais baixa (a nota 5 do 6g) | caixa de 15 kg ou mais (o padrão, até o dono decidir) |
 | D20 | **A cor da reposição na 📋 fila** (8b1): as do sistema eram só 🟡 e 🟢 (11/12) | o dono, 17/12: a **urgente** (os pedidos da fila precisam de mais do que a casa tem e há caixa pra descer) é 🔴 — "se tiver q pegar mais caixas, durante a separação, aí tem q ser na hora sim"; a **normal** (a casa abaixo do mínimo, os pedidos de agora cobertos) é 🟡 |
+| D21 | **Quantas contagens cíclicas na 📋 fila ao mesmo tempo** (8b4) | 10 (as que mais precisam): contou uma, entra a próxima — a fila não vira um inventário inteiro |
 
 ---
 

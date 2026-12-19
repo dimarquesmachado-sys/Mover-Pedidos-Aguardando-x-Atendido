@@ -1,0 +1,95 @@
+'use strict';
+/* 19/12 — 🔢 A CONTAGEM CÍCLICA: A CONTA (passo 8b4a do docs/NORTE-ESTOQUE-INTELIGENTE.md), pela peça de produção
+   (lib/galpao-ciclica › propor): pela classe (D9: A 30 dias, B 60, C 90; sem classe = B), pela recontagem que mudou o número
+   (7 dias depois, se ninguém contou), a quase vazia (até 3 peças, sem contar há uma semana); a ordem (divergência, classe pelo atraso
+   relativo, barata), o limite, a posição excluída (uma tarefa por posição) e a entrada torta. */
+const assert = require('assert');
+const C = require('../lib/galpao-ciclica');
+
+const DIA = 86400000;
+const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
+const dias = (n) => new Date(AG - n * DIA).toISOString();
+const it = (sku, qtd, d) => ({ sku, qtd, contado_em: d === null ? null : dias(d) });
+const curto = (r) => r.contar.map((t) => [t.codigo, t.motivo]);
+
+/* ═══ 1. pela classe (D9) ═══ */
+{ const classes = { LUM: 'A', FITA: 'B', COLA: 'C' };
+  const r = C.propor({ agora: AG, classes, posicoes: {
+    'A-01': [it('LUM', 10, 30)], 'A-02': [it('LUM', 10, 29)],      /* (o A: 30 dias) */
+    'B-01': [it('FITA', 10, 60)], 'B-02': [it('FITA', 10, 59)],    /* (o B: 60) */
+    'C-01': [it('COLA', 10, 90)], 'C-02': [it('COLA', 10, 89)],    /* (o C: 90) */
+  } });
+  assert.deepStrictEqual(curto(r).sort(), [['A-01', 'classe'], ['B-01', 'classe'], ['C-01', 'classe']]);
+  assert.deepStrictEqual(r.contar.find((t) => t.codigo === 'A-01'), { codigo: 'A-01', motivo: 'classe', classe: 'A', dias: 30, skus: ['LUM'], pecas: 10 });
+  assert.deepStrictEqual(r.resumo, { divergencia: 0, classe: 3, barata: 0, total: 3 }); }
+/* o sem classe (fora do giro, ou com classe torta) vale B */
+{ const r = C.propor({ agora: AG, classes: { X: null, Y: 'Z' }, posicoes: { P1: [it('X', 9, 60)], P2: [it('Y', 9, 60)], P3: [it('W', 9, 60)], P4: [it('W', 9, 59)] } });
+  assert.deepStrictEqual(r.contar.map((t) => [t.codigo, t.classe]).sort(), [['P1', 'B'], ['P2', 'B'], ['P3', 'B']]);
+  assert.deepStrictEqual(C.propor({ agora: AG, posicoes: { P: [it('W', 9, 60)] } }).contar.length, 1, 'sem o giro: todos B'); }
+/* a posição com vários produtos: vence pelo que vencer primeiro; a classe dela é a mais exigente */
+{ const r = C.propor({ agora: AG, classes: { LUM: 'A', COLA: 'C' }, posicoes: { P: [it('COLA', 5, 10), it('LUM', 5, 31)], Q: [it('COLA', 5, 91), it('LUM', 5, 1)], S: [it('COLA', 5, 80), it('LUM', 5, 20)] } });
+  /* (P: o A passou 1 dia de 30 — 3,3%; Q: o C passou 1 de 90 — 1,1%: a P primeiro) */
+  assert.deepStrictEqual(r.contar.map((t) => [t.codigo, t.classe, t.dias, t.skus, t.pecas]), [['P', 'A', 31, ['COLA', 'LUM'], 10], ['Q', 'A', 91, ['COLA', 'LUM'], 10]]); }
+/* a contagem sem data: nunca contada — vence */
+{ const r = C.propor({ agora: AG, classes: { LUM: 'C' }, posicoes: { P: [it('LUM', 9, null)], Q: [{ sku: 'LUM', qtd: 9, contado_em: 'ontem' }], R: [{ sku: 'LUM', qtd: 9 }] } });
+  assert.deepStrictEqual(r.contar.map((t) => [t.codigo, t.dias]), [['P', null], ['Q', null], ['R', null]]); }
+
+/* ═══ 2. a recontagem que mudou o número: de novo 7 dias depois, se ninguém contou ═══ */
+{ const classes = { LUM: 'C' };
+  const r = C.propor({ agora: AG, classes, divergencias: { P: dias(7), Q: dias(6), S: dias(9), T: 'torta' },
+    posicoes: { P: [it('LUM', 9, 7)], Q: [it('LUM', 9, 6)], S: [it('LUM', 9, 2)], T: [it('LUM', 9, 7)] } });
+  assert.deepStrictEqual(curto(r), [['P', 'divergencia']], 'a de 6 dias espera; a contada depois sai; a data torta não conta');
+  assert.deepStrictEqual(r.resumo, { divergencia: 1, classe: 0, barata: 0, total: 1 });
+  /* (a contagem do mesmo segundo é a própria divergência; contada um segundo e pouco depois: saiu) */
+  const td = AG - 8 * DIA;
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, divergencias: { P: new Date(td).toISOString() }, posicoes: { P: [{ sku: 'LUM', qtd: 9, contado_em: new Date(td + 1000).toISOString() }] } })), [['P', 'divergencia']]);
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, divergencias: { P: new Date(td).toISOString() }, posicoes: { P: [{ sku: 'LUM', qtd: 9, contado_em: new Date(td + 1001).toISOString() }] } })), []);
+  /* (um dos produtos contado depois: a posição foi contada) */
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, divergencias: { P: dias(8) }, posicoes: { P: [it('LUM', 9, 8), it('COLA', 2, 1)] } })), []);
+  /* a divergência vem antes da classe, mesmo vencida */
+  const r2 = C.propor({ agora: AG, classes: { LUM: 'A' }, divergencias: { P: dias(40) }, posicoes: { P: [it('LUM', 9, 40)] } });
+  assert.deepStrictEqual([curto(r2), r2.resumo], [[['P', 'divergencia']], { divergencia: 1, classe: 0, barata: 0, total: 1 }]); }
+
+/* ═══ 3. a barata: quase vazia (até 3 peças no total), sem contar há uma semana ═══ */
+{ const classes = { LUM: 'C' };
+  const r = C.propor({ agora: AG, classes, posicoes: { P: [it('LUM', 3, 7)], Q: [it('LUM', 4, 7)], R: [it('LUM', 3, 6)], S: [it('LUM', 1, 10), it('COLA', 2, 8)], T: [it('LUM', 1, 10), it('COLA', 1, 6)] } });
+  assert.deepStrictEqual(curto(r), [['S', 'barata'], ['P', 'barata']], 'a mais antiga primeiro; 4 peças não; contada há 6 dias não');
+  assert.deepStrictEqual(r.resumo, { divergencia: 0, classe: 0, barata: 2, total: 2 }); }
+
+/* ═══ 4. a ordem e o limite ═══ */
+{ const classes = { A1: 'A', B1: 'B', C1: 'C' };
+  const r = C.propor({ agora: AG, classes, divergencias: { D1: dias(20), D2: dias(10) }, posicoes: {
+    D1: [it('C1', 9, 20)], D2: [it('C1', 9, 10)],
+    A: [it('A1', 9, 45)],      /* (50% atrasado) */
+    B: [it('B1', 9, 120)],     /* (100% atrasado) */
+    C: [it('C1', 9, 99)],      /* (10%) */
+    X: [it('C1', 2, 30)], Y: [it('C1', 1, 40)],
+  } });
+  assert.deepStrictEqual(curto(r), [['D1', 'divergencia'], ['D2', 'divergencia'], ['B', 'classe'], ['A', 'classe'], ['C', 'classe'], ['Y', 'barata'], ['X', 'barata']]);
+  const r2 = C.propor({ agora: AG, classes, divergencias: { D1: dias(20), D2: dias(10) }, limite: 3, posicoes: { D1: [it('C1', 9, 20)], D2: [it('C1', 9, 10)], A: [it('A1', 9, 45)], B: [it('B1', 9, 120)], X: [it('C1', 2, 30)] } });
+  assert.deepStrictEqual([curto(r2), r2.resumo], [[['D1', 'divergencia'], ['D2', 'divergencia'], ['B', 'classe']], { divergencia: 2, classe: 2, barata: 1, total: 5 }], 'o resumo conta todas');
+  /* o padrão: 10 */
+  const muitas = {};
+  for (let i = 0; i < 15; i++) muitas['P' + String(i).padStart(2, '0')] = [it('A1', 9, 31 + i)];
+  const r3 = C.propor({ agora: AG, classes, posicoes: muitas });
+  assert.deepStrictEqual([r3.contar.length, r3.contar[0].codigo, r3.contar[9].codigo, r3.resumo.total, C.LIMITE], [10, 'P14', 'P05', 15, 10]);
+  for (const lim of [0, -1, 1.5, '3', null]) assert.strictEqual(C.propor({ agora: AG, classes, posicoes: muitas, limite: lim }).contar.length, 10, String(lim));
+  /* o atraso é pelo TAMANHO do prazo: o A com 15 dias a mais (50%) antes do C com 20 a mais (22%) */
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, posicoes: { A: [it('A1', 9, 45)], C: [it('C1', 9, 110)] } })), [['A', 'classe'], ['C', 'classe']]);
+  /* o empate: pela posição */
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, posicoes: { Z: [it('A1', 9, 40)], M: [it('A1', 9, 40)] } })), [['M', 'classe'], ['Z', 'classe']]);
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, classes, posicoes: { Z: [it('A1', 9, null)], M: [it('A1', 9, null)], K: [it('A1', 9, 40)] } })), [['M', 'classe'], ['Z', 'classe'], ['K', 'classe']], 'a nunca contada primeiro'); }
+
+/* ═══ 5. a posição excluída (a que já tem o recontar do "não tem aqui") ═══ */
+{ const p = { P: [it('LUM', 9, 100)], Q: [it('LUM', 9, 100)] };
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, posicoes: p, excluir: ['P'] })), [['Q', 'classe']]);
+  assert.deepStrictEqual(curto(C.propor({ agora: AG, posicoes: p, excluir: new Set(['Q']) })), [['P', 'classe']]); }
+
+/* ═══ 6. a entrada torta ═══ */
+assert.deepStrictEqual(C.propor(undefined), { contar: [], resumo: { divergencia: 0, classe: 0, barata: 0, total: 0 } });
+assert.deepStrictEqual(C.propor({ agora: 'x', posicoes: { P: [it('LUM', 9, 100)], Q: [it('LUM', 9, null)] } }).contar, [], 'sem a hora: nada (nem a sem data)');
+assert.deepStrictEqual(curto(C.propor({ agora: AG, posicoes: { P: [null, { sku: '', qtd: 9 }, { sku: 'X', qtd: 0, contado_em: null }, { sku: 'Y', qtd: -2 }], Q: 'x', R: [] } })), []);
+assert.deepStrictEqual(C.propor({ agora: AG, posicoes: { P: [null, it('LUM', 2, 100)] } }).contar[0].pecas, 2, 'o item torto não conta');
+assert.deepStrictEqual([C.INTERVALO, C.SEM_CLASSE, C.DIVERGENCIA_DIAS, C.BARATA_PECAS, C.BARATA_DIAS], [{ A: 30, B: 60, C: 90 }, 'B', 7, 3, 7]);
+
+console.log('ok — 🔢 a contagem cíclica, a conta: pela classe (A 30 dias, B 60, C 90; sem classe = B; a posição vence pelo primeiro produto), a recontagem que mudou o número (7 dias depois, se ninguém contou), a quase vazia (até 3 peças, uma semana sem contar); a ordem (divergência, classe pelo atraso relativo, barata), o limite de 10, a posição excluída e a entrada torta');
