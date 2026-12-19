@@ -28,14 +28,14 @@
   {
    "nome": "c4 extra.capacidades nao ganha por cima",
    "arquivo": "lib/checkout/painel/empresas.js",
-   "de": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id, extra && extra.registro), (extra && extra.capacidades) || {});",
-   "para": "  cfg.capacidades = capacidadesDoContrato(id, extra && extra.registro);"
+   "de": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id, extra && extra.registro), atalhosDoAlto(id, cfg.prefixo, extra && extra.registro), (extra && extra.capacidades) || {});",
+   "para": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id, extra && extra.registro), atalhosDoAlto(id, cfg.prefixo, extra && extra.registro));"
   },
   {
    "nome": "c5 o registro de teste e ignorado (sempre o real)",
    "arquivo": "lib/checkout/painel/empresas.js",
-   "de": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id, extra && extra.registro), (extra && extra.capacidades) || {});",
-   "para": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id), (extra && extra.capacidades) || {});"
+   "de": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id, extra && extra.registro), atalhosDoAlto(id, cfg.prefixo, extra && extra.registro), (extra && extra.capacidades) || {});",
+   "para": "  cfg.capacidades = Object.assign(capacidadesDoContrato(id), atalhosDoAlto(id, cfg.prefixo, extra && extra.registro), (extra && extra.capacidades) || {});"
   }
  ]
 }
