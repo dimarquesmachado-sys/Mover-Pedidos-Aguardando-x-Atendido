@@ -1,12 +1,12 @@
 'use strict';
 /* 19/12 — 🔢 A CONTAGEM CÍCLICA NA 📋 FILA (passo 8b4b do docs/NORTE-ESTOQUE-INTELIGENTE.md), com as peças de produção: a contagem
-   de verdade (lib/galpao-estoque — definir e o ↩️ desfazer, com o histórico), o giro gravado (galpao-giro.json), a conta
+   de verdade (lib/galpao-estoque — definir e o ↩️ desfazer, com a marca da contagem que mudou o número), o giro gravado (galpao-giro.json), a conta
    (lib/galpao-ciclica), a rota (lib/checkout/rotas-galpao-local › ciclicaParaTarefas) e a tarefa (lib/checkout/rotas-galpao-tarefas
    + lib/galpao-tarefas). Confere: o produto A vencido (30 dias) e o sem classe vencido como B (60) viram 🟢, o B ainda no prazo não;
    a recontagem que mudou o número vira 🟡 uma semana depois; a 1ª contagem do produto na posição e a recontagem desfeita não são
    divergência; a quase vazia entra; a contada some; a área de defeito e a posição excluída ficam fora; a fila de 10 não se embaralha
-   (quem está fica até ser contada, a vaga é da próxima) e o arquivo dela; o histórico guardado por 10 minutos; o que não lê vira
-   aviso, nunca "nenhuma tarefa" calado. */
+   (quem está fica até ser contada, a vaga é da próxima) e o arquivo dela; a caixa com código fica fora; o que não lê (a planta
+   também) vira aviso, nunca "nenhuma tarefa" calado. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -144,22 +144,10 @@ const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
   { const o = await fila(); assert.ok(o.avisos.some((a) => /as 🔢 contagens de rotina não carregaram/.test(a)), 'a resposta torta também'); }
   ciclica = async () => ({ ok: true, contar: [{ codigo: 'A-02-02-01', motivo: 'classe', classe: 'B', dias: 61, skus: ['SEM'], pecas: 10 }], aviso: 'a fila recomeçou' });
   { const o = await fila(); assert.deepStrictEqual([contar(o).length, o.avisos.indexOf('a fila recomeçou') >= 0], [1, true], 'o aviso do arquivo da fila chega na fila'); }
-  /* o histórico: guardado por 10 minutos (a fila é pedida a cada minuto; o histórico é o arquivo grande) — e o que não lê é erro (sem
-     ele, a divergência sumiria calada) */
-  const hist = path.join(gira, fs.readdirSync(gira).find((f) => /hist/.test(f)) || 'x');
-  assert.ok(fs.existsSync(hist), 'o histórico da contagem está ao lado: ' + fs.readdirSync(gira).join(','));
-  relogio = AG + 30 * DIA;
-  ok(await hGira.ciclicaParaTarefas([]));   /* (leu agora) */
-  const guarda = hist + '.guarda'; fs.renameSync(hist, guarda); fs.mkdirSync(hist);
-  relogio += 9 * 60000;
-  ok(await hGira.ciclicaParaTarefas([]));   /* 9 minutos: a guardada */
-  relogio += 60000;
-  { const r = await hGira.ciclicaParaTarefas([]); assert.deepStrictEqual([r.ok, /o histórico da contagem não leu/.test(r.erro)], [false, true], '10 minutos: lê de novo — e não leu: ' + JSON.stringify(r)); }
-  fs.rmdirSync(hist); fs.renameSync(guarda, hist);
-  ok(await hGira.ciclicaParaTarefas([]));   /* (a que falhou não ficou guardada: no mesmo minuto, leu) */
-  conta('A-03-01-02', 'VOL', 5, 20); conta('A-03-01-02', 'VOL', 6, 8);   /* (uma recontagem que mudou o número, gravada agora) */
-  relogio = AG;
-  { const r = await hGira.ciclicaParaTarefas([]); assert.deepStrictEqual(r.ok && r.contar.filter((x) => x.codigo === 'A-03-01-02').map((x) => x.motivo), ['divergencia'], 'o relógio que voltou lê de novo: ' + JSON.stringify(r)); }
+  /* a planta que não leu (o ehDefeito não falha: cai na planta de fábrica — o Codex, #1420): erro, sem saber o que é área de defeito */
+  const hPl = R.criar(Object.assign(ctxDe(gira, 'girassol', 'Magazine Girassol'), { erroDaPlanta: () => 'ilegível' }));
+  { const r = await hPl.ciclicaParaTarefas([]); assert.deepStrictEqual([r.ok, r.erro], [false, 'a planta do galpão não leu (ilegível): sem saber o que é área de defeito, nenhuma contagem'], JSON.stringify(r)); }
+
   /* ═══ 7. numa empresa só pra isso: o ➡️ Mover não é contagem; o arquivo da fila estragado é gravado de novo mesmo sem nada a
      contar; a contagem que não lê é erro ═══ */
   { const amb = path.join(tmp, 'amb'), ea = GE.criar({ arquivo: path.join(amb, 'galpao-estoque.json') });
@@ -172,6 +160,12 @@ const AG = Date.UTC(2026, 11, 19, 12, 0, 0);
     conta('A-02-01-01', 'MOV', 10, 61, 'teste', ea);
     ok(ea.mover({ de: 'A-02-01-01', para: 'A-02-01-02', sku: 'MOV', qtd: 10, quem: 'teste', agora: AG }));
     { const r = await hAmb.ciclicaParaTarefas([]); assert.deepStrictEqual(r.contar.map((x) => [x.codigo, x.motivo, x.dias]), [['A-02-01-02', 'classe', 61]], 'o Mover leva a data da última contagem: ' + JSON.stringify(r)); }
+    /* (o Codex, #1420) a 📦 caixa com código fica fora (a ✏️ não conta o número dela e bipar a caixa que já está lá não muda a data:
+       a tarefa nunca sairia da fila); a posição com caixa com código e peças soltas de outro produto entra pelas soltas */
+    ok(ea.guardarCaixa({ caixa: 'CXM-000201', endereco: 'A-02-02-01', conteudo: { sku: 'CXA', pecas: 6, medida: { l: 30, a: 20, p: 10 } }, quem: 'ana', agora: AG - 100 * DIA }));
+    ok(ea.guardarCaixa({ caixa: 'CXM-000202', endereco: 'A-02-02-02', conteudo: { sku: 'CXA', pecas: 6, medida: { l: 30, a: 20, p: 10 } }, quem: 'ana', agora: AG - 100 * DIA }));
+    conta('A-02-02-02', 'SOL', 10, 61, 'teste', ea);
+    { const r = await hAmb.ciclicaParaTarefas([]); assert.deepStrictEqual(r.contar.map((x) => [x.codigo, x.skus]), [['A-02-01-02', ['MOV']], ['A-02-02-02', ['SOL']]], 'a caixa com código fora: ' + JSON.stringify(r)); }
     const arqE = path.join(amb, 'galpao-estoque.json'), g2 = arqE + '.guarda';
     fs.renameSync(arqE, g2); fs.mkdirSync(arqE);
     { const r = await hAmb.ciclicaParaTarefas([]); assert.deepStrictEqual([r.ok, typeof r.erro], [false, 'string'], 'a contagem que não lê: ' + JSON.stringify(r)); }

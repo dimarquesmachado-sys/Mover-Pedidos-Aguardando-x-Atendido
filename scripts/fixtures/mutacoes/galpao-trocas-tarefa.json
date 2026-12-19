@@ -158,8 +158,8 @@
     {
       "nome": "k15 a planta ilegível segue",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (ep) return { ok: false, erro: 'a planta do galpão não leu (",
-      "para": "    if (false) return { ok: false, erro: 'a planta do galpão não leu ("
+      "de": "    if (ep) return { ok: false, erro: 'a planta do galpão não leu (' + String(ep).slice(0, 120) + '): sem saber o que é área de defeito, nenhuma troca' };",
+      "para": "    if (false) return { ok: false, erro: 'a planta do galpão não leu (' + String(ep).slice(0, 120) + '): sem saber o que é área de defeito, nenhuma troca' };"
     },
     {
       "nome": "k16 a origem na área de defeito ignorada",

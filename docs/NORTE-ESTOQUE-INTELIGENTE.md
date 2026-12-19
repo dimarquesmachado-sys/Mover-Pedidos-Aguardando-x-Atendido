@@ -756,10 +756,14 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Feito (8b4b, 19/12) — a tarefa na 📋 fila** (fonte `cc`, id `sis:cc:POSIÇÃO`; `lib/checkout/rotas-galpao-local › ciclicaParaTarefas`
   → `lib/checkout/rotas-galpao-tarefas`). "🔢 Contar a posição Y (os produtos)": 🟡 a recontagem que mudou o número, 🟢 a de rotina e
   a quase vazia; o ↗ Abrir leva à posição no 📍 Mapeamento (a ✏️ contagem de sempre, com histórico e desfazer); some quando a posição
-  é contada. A conta lê a contagem (a última contagem DE VERDADE de cada item — o Mover e a separação guardam a de antes), a classe do
-  giro desta empresa e as divergências do histórico (120 dias; guardadas por 10 minutos — o histórico é o arquivo grande e a fila é
-  pedida a cada minuto). Não é divergência: a 1ª contagem do produto na posição (o inventário colocando) e a recontagem que o ↩️
-  Desfazer desfez. **A fila não se embaralha** (o D21 ao pé da letra): a posição que está na fila fica até ser contada; a vaga que abre
+  é contada. A conta lê a contagem (a última contagem DE VERDADE de cada item — o Mover e a separação guardam a de antes) e a classe
+  do giro desta empresa. **A divergência é uma marca no item** (`divergiu_em`, lib/galpao-estoque — o Codex no #1420: o histórico é lido
+  só pelo fim e a recontagem velha sumia): a ✏️ contagem que muda o número marca; a que confere tira; a 1ª contagem do produto na
+  posição (o inventário colocando) não marca; a separação, a entrada e a caixa com código levam a marca de antes; o ↩️ Desfazer volta a
+  de antes; o ➡️ Mover deixa a de cada posição onde está. Cada produto com a sua: o outro produto da posição contado depois não tira.
+  As recontagens de antes deste passo não têm a marca (entram pela classe). **Fora, até ter como confirmar: o produto em 📦 caixas com
+  código** — a ✏️ não conta o número dele e bipar a caixa que já está lá não muda a data da contagem (a tarefa nunca sairia da fila);
+  a posição só com elas não entra. A planta que não lê é erro (sem saber o que é área de defeito). **A fila não se embaralha** (o D21 ao pé da letra): a posição que está na fila fica até ser contada; a vaga que abre
   é da próxima da ordem de agora — a nova mais urgente (mesmo a 🟡) espera a vaga, e a tarefa que alguém pegou não some sem ser feita.
   O arquivo da fila (`galpao-ciclica.json`) só guarda quem está nela: perdido, a fila recomeça pela ordem de agora (vai como aviso).
   Não espera o inventário terminar: o inventário conta tudo, então no começo só entram a divergência e a quase vazia. Ressalva: a

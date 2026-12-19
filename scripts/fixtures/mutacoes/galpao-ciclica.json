@@ -1,5 +1,5 @@
 {
-  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica) · 19/12 passo 8b4b: a fila que não se embaralha (manter) e o arquivo dela (lerFila, gravarFila)",
+  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica) · 19/12 passo 8b4b: a divergência pela marca do item (divergiu_em — o Codex no #1420); a fila que não se embaralha (manter) e o arquivo dela (lerFila, gravarFila)",
   "testes": [
     "scripts/teste-galpao-ciclica.js"
   ],
@@ -71,22 +71,22 @@
       "para": "      atraso = Math.max(atraso, idades[i] - prazo);"
     },
     {
-      "nome": "c12 a divergência contada depois vale",
+      "nome": "c12 a marca contada depois vale",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "const contadaDepois = Number.isFinite(td) && its.some(",
-      "para": "const contadaDepois = false && its.some("
+      "de": "      if (!Number.isFinite(m) || (Number.isFinite(c) && c > m + 1000)) continue;",
+      "para": "      if (!Number.isFinite(m)) continue;"
     },
     {
       "nome": "c13 a divergência sem a tolerância do segundo",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "return Number.isFinite(t) && t > td + 1000; });",
-      "para": "return Number.isFinite(t) && t > td; });"
+      "de": "(Number.isFinite(c) && c > m + 1000)) continue;",
+      "para": "(Number.isFinite(c) && c > m)) continue;"
     },
     {
       "nome": "c14 a divergência na hora",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "!contadaDepois && agora - td >= DIVERGENCIA_DIAS * DIA_MS)",
-      "para": "!contadaDepois)"
+      "de": "    if (Number.isFinite(td) && agora - td >= DIVERGENCIA_DIAS * DIA_MS) {",
+      "para": "    if (Number.isFinite(td)) {"
     },
     {
       "nome": "c15 a divergência de 6 dias",
@@ -255,6 +255,18 @@
       "arquivo": "lib/galpao-ciclica.js",
       "de": "    fs.mkdirSync(path.dirname(arq), { recursive: true });\n    fs.writeFileSync(tmp, JSON.stringify({ em: em",
       "para": "    fs.writeFileSync(tmp, JSON.stringify({ em: em"
+    },
+    {
+      "nome": "c28 a marca mais nova da posição vale",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "      if (!Number.isFinite(td) || m < td) td = m;",
+      "para": "      if (!Number.isFinite(td) || m > td) td = m;"
+    },
+    {
+      "nome": "c29 sem a data da contagem: a marca some",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "(Number.isFinite(c) && c > m + 1000)) continue;",
+      "para": "(!Number.isFinite(c) || c > m + 1000)) continue;"
     }
   ]
 }

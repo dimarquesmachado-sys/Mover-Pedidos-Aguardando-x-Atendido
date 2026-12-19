@@ -5,6 +5,90 @@
   ],
   "mutacoes": [
     {
+      "nome": "l9 o giro que não leu vira sem classe",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!lg.ok) return { ok: false, erro: 'o giro da ' + String(ctx.empresaNome || EU) + ' não leu (' + String(lg.erro || '').slice(0, 120) + ')' };\n    const classes = {};",
+      "para": "    const classes = {};"
+    },
+    {
+      "nome": "l10 o defeito entra na conta",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (def) continue;\n      const its = r.posicoes[e]",
+      "para": "      const its = r.posicoes[e]"
+    },
+    {
+      "nome": "l11 o defeito que não lê vira fora da área",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      try { def = ehDefeito(e) === true; } catch (err) { return { ok: false, erro: 'a área de defeito não leu (' + String((err && err.message) || err).slice(0, 120) + ')' }; }",
+      "para": "      try { def = ehDefeito(e) === true; } catch (err) { def = false; }"
+    },
+    {
+      "nome": "l12 a data do Mover vale como contagem",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "qtd: it.qtd, contado_em: it.contagem_em || it.contado_em || null, divergiu_em:",
+      "para": "qtd: it.qtd, contado_em: it.contado_em || null, divergiu_em:"
+    },
+    {
+      "nome": "l13 sem a fila (as 10 de agora)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const m = GCIC.manter({ contar: p.contar, fila: lf.fila });",
+      "para": "    const m = GCIC.manter({ contar: p.contar, fila: [] });"
+    },
+    {
+      "nome": "l14 a fila não é gravada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      const g = GCIC.gravarFila(arq, m.fila, new Date(t).toISOString());",
+      "para": "      const g = { ok: true };"
+    },
+    {
+      "nome": "l15 o arquivo estragado não avisa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    let aviso = lf.ok ? null : lf.erro + ' — a fila recomeçou pela ordem de agora';",
+      "para": "    let aviso = null;"
+    },
+    {
+      "nome": "l16 o arquivo estragado não é gravado de novo",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (!lf.ok || m.fila.join('\\n') !== lf.fila.join('\\n')) {",
+      "para": "    if (m.fila.join('\\n') !== lf.fila.join('\\n')) {"
+    },
+    {
+      "nome": "l17 a posição excluída entra",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const p = GCIC.propor({ posicoes, classes, excluir, agora: t,",
+      "para": "    const p = GCIC.propor({ posicoes, classes, agora: t,"
+    },
+    {
+      "nome": "l18 a classe do giro ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "if (gp[s] && typeof gp[s] === 'object') classes[chaveSku(s)] = gp[s].classe || null;",
+      "para": "if (gp[s] && typeof gp[s] === 'object') classes[chaveSku(s)] = null;"
+    },
+    {
+      "nome": "l19 a contagem que não lê vira nada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const r = estoque().porPosicao();\n    if (!r.ok) return { ok: false, erro: r.erro };\n    const lg",
+      "para": "    const r = estoque().porPosicao();\n    if (!r.ok) return { ok: true, contar: [], resumo: {} };\n    const lg"
+    },
+    {
+      "nome": "l20 sem a marca da contagem que mudou o número",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": ", divergiu_em: it.divergiu_em || null }));",
+      "para": ", divergiu_em: null }));"
+    },
+    {
+      "nome": "l21 a caixa com código entra (a tarefa que nunca sai)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      const its = r.posicoes[e].filter((it) => !(Array.isArray(it.lpn) && it.lpn.length));",
+      "para": "      const its = r.posicoes[e];"
+    },
+    {
+      "nome": "l22 a planta que não leu passa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (ep) return { ok: false, erro: 'a planta do galpão não leu (' + String(ep).slice(0, 120) + '): sem saber o que é área de defeito, nenhuma contagem' };",
+      "para": "    void ep;"
+    },
+    {
       "nome": "t1 sem a fonte na fila",
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
       "de": "    if (typeof o.ciclica === 'function') {",
@@ -63,120 +147,6 @@
       "arquivo": "lib/galpao-tarefas.js",
       "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc'];",
       "para": "const NASCE_NA_LISTA = ['rp', 'jt'];"
-    },
-    {
-      "nome": "l1 a 1ª contagem vira divergência",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "!(Number(c.antes) > 0) || Number(c.antes) === Number(c.depois)) continue;",
-      "para": "Number(c.antes) === Number(c.depois)) continue;"
-    },
-    {
-      "nome": "l2 a recontagem desfeita vale",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      if (!l || l.tipo !== 'contagem' || desfeitas.has(String(l.id))) continue;",
-      "para": "      if (!l || l.tipo !== 'contagem') continue;"
-    },
-    {
-      "nome": "l3 o histórico sem o desfazer",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "tipos: ['contagem', 'desfazer'], desde: new Date(t - DIVERGENCIA_JANELA_DIAS",
-      "para": "tipos: ['contagem'], desde: new Date(t - DIVERGENCIA_JANELA_DIAS"
-    },
-    {
-      "nome": "l4 a divergência mais velha vence",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      if (!mapa[c.endereco] || String(l.quando) > mapa[c.endereco]) mapa[c.endereco] = String(l.quando);",
-      "para": "      if (!mapa[c.endereco]) mapa[c.endereco] = String(l.quando);"
-    },
-    {
-      "nome": "l5 o histórico guardado pra sempre",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (_divergencias && t >= _divergencias.em && t - _divergencias.em < DIVERGENCIAS_MS) return",
-      "para": "    if (_divergencias && t >= _divergencias.em) return"
-    },
-    {
-      "nome": "l6 o relógio que voltou usa a guardada",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (_divergencias && t >= _divergencias.em && t - _divergencias.em < DIVERGENCIAS_MS) return",
-      "para": "    if (_divergencias && t - _divergencias.em < DIVERGENCIAS_MS) return"
-    },
-    {
-      "nome": "l7 sem guardar (lê o histórico a cada minuto)",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    _divergencias = { em: t, mapa };",
-      "para": "    void mapa;"
-    },
-    {
-      "nome": "l8 o histórico que não leu vira nada a contar",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (!dv.ok) return { ok: false, erro: dv.erro };",
-      "para": "    if (!dv.ok) dv.mapa = {};"
-    },
-    {
-      "nome": "l9 o giro que não leu vira sem classe",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (!lg.ok) return { ok: false, erro: 'o giro da ' + String(ctx.empresaNome || EU) + ' não leu (' + String(lg.erro || '').slice(0, 120) + ')' };\n    const classes = {};",
-      "para": "    const classes = {};"
-    },
-    {
-      "nome": "l10 o defeito entra na conta",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      if (def) continue;\n      posicoes[e] =",
-      "para": "      posicoes[e] ="
-    },
-    {
-      "nome": "l11 o defeito que não lê vira fora da área",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      try { def = ehDefeito(e) === true; } catch (err) { return { ok: false, erro: 'a área de defeito não leu (' + String((err && err.message) || err).slice(0, 120) + ')' }; }",
-      "para": "      try { def = ehDefeito(e) === true; } catch (err) { def = false; }"
-    },
-    {
-      "nome": "l12 a data do Mover vale como contagem",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "qtd: it.qtd, contado_em: it.contagem_em || it.contado_em || null }));",
-      "para": "qtd: it.qtd, contado_em: it.contado_em || null }));"
-    },
-    {
-      "nome": "l13 sem a fila (as 10 de agora)",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    const m = GCIC.manter({ contar: p.contar, fila: lf.fila });",
-      "para": "    const m = GCIC.manter({ contar: p.contar, fila: [] });"
-    },
-    {
-      "nome": "l14 a fila não é gravada",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      const g = GCIC.gravarFila(arq, m.fila, new Date(t).toISOString());",
-      "para": "      const g = { ok: true };"
-    },
-    {
-      "nome": "l15 o arquivo estragado não avisa",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    let aviso = lf.ok ? null : lf.erro + ' — a fila recomeçou pela ordem de agora';",
-      "para": "    let aviso = null;"
-    },
-    {
-      "nome": "l16 o arquivo estragado não é gravado de novo",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    if (!lf.ok || m.fila.join('\\n') !== lf.fila.join('\\n')) {",
-      "para": "    if (m.fila.join('\\n') !== lf.fila.join('\\n')) {"
-    },
-    {
-      "nome": "l17 a posição excluída entra",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    const p = GCIC.propor({ posicoes, classes, divergencias, excluir, agora: t,",
-      "para": "    const p = GCIC.propor({ posicoes, classes, divergencias, agora: t,"
-    },
-    {
-      "nome": "l18 a classe do giro ignorada",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "if (gp[s] && typeof gp[s] === 'object') classes[chaveSku(s)] = gp[s].classe || null;",
-      "para": "if (gp[s] && typeof gp[s] === 'object') classes[chaveSku(s)] = null;"
-    },
-    {
-      "nome": "l19 a contagem que não lê vira nada",
-      "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    const r = estoque().porPosicao();\n    if (!r.ok) return { ok: false, erro: r.erro };\n    const lg",
-      "para": "    const r = estoque().porPosicao();\n    if (!r.ok) return { ok: true, contar: [], resumo: {} };\n    const lg"
     }
   ],
   "_nota": "Não registradas: o fio de lib/checkout/rotas-operacao.js que deixasse de passar o `excluir`, e o filtro de novo das posições do recontar na 📋 fila (lib/checkout/rotas-galpao-tarefas) — os dois são a mesma proteção em dobro: sem um, o outro ainda tira a tarefa repetida (o teste-rotas-operacao confere que o fio existe e o formato da resposta; o propor que exclui é o l17). A área de defeito fica só na conta (ciclicaAgora, antes da fila — l10/l11): a 📋 fila não filtra de novo."
