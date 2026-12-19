@@ -52,10 +52,10 @@ const CX = { l: 40, a: 30, p: 30 };
   const ctxDe = (dir, id, nome, viz) => ({ prefixo: '/' + id, marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: dir, empresaId: id, empresaNome: nome,
     readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
     readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'chefe' } : c === 'est' ? { nome: 'lucas' } : null), souAdmin: (q) => q === 'chefe',
-    json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
+    json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => relogio, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
     ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => defeitos.has(e), vizinha: viz,
     posicaoNaPlanta: () => ({ existe: true }), erroDaPlanta: () => plantaErro });
-  let vizinha = null, plantaErro = null;
+  let vizinha = null, plantaErro = null, relogio = AG;
   const defeitos = new Set();
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null));
   const hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
@@ -80,6 +80,11 @@ const CX = { l: 40, a: 30, p: 30 };
   assert.strictEqual(r.st, 200, JSON.stringify(r.o));
   assert.deepStrictEqual(r.o.propostas.map(resumo), [['pra_casa', 'LUM', 'A-02-03-01', 'A-02-01-02', 3, undefined, true, true], ['reserva', 'DISCO', 'A-03-02-01', 'A-03-02-02', 10, 1, true, false]], JSON.stringify(r.o));
   assert.deepStrictEqual([r.o.resumo, r.o.avisos, r.o.inventario_terminado, 'medidas_erro' in r.o, r.o.propostas.every((p) => p.empresa === 'girassol')], [{ pra_casa: 1, reserva: 1, posicoes_livres: 2 }, [], false, false, true]);
+  /* (18/12, 8b2c) a que precisa da empilhadeira (a origem ou o destino no nível dela — a zona da planta): a ⬇️ Reposição mostra na
+     mesma volta. Aqui as duas saem do nível 2 e 3 do porta-palete */
+  const zona = (c) => { const p = require('../lib/galpao-esforco').doGalpao().posicoes[c]; return p ? p.zona : null; };
+  assert.deepStrictEqual(r.o.propostas.map((p) => [p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['A-02-03-01', 'empilhadeira', 'A-02-01-02', 'ouro', true], ['A-03-02-01', 'empilhadeira', 'A-03-02-02', 'empilhadeira', true]]);
   assert.strictEqual(fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8'), antes, 'leitura: a contagem não muda');
   /* a GOOD pede a dela: nada (a BROCA está numa posição só) */
   { const res = {};
@@ -152,6 +157,50 @@ const CX = { l: 40, a: 30, p: 30 };
   fs.writeFileSync(path.join(gira, GI.ARQUIVO), '{x');
   r = await pedir();
   assert.deepStrictEqual([r.st, r.o.propostas.map((p) => p.tipo), r.o.avisos], [200, ['reserva', 'reserva'], ['o giro da Magazine Girassol não leu (o arquivo do giro está ilegível): as casas dela ficam de fora']], JSON.stringify(r.o));
+
+  /* (18/12, 8b2b2) a conta das 📋 TAREFAS (juntarParaTarefas): a mesma, guardada por 2 minutos; quem pede junto espera a mesma; a que
+     falhou não fica; `calculado_em` é quando ela começou */
+  fs.writeFileSync(path.join(gira, GI.ARQUIVO), JSON.stringify({ versao: 1, em: '2026-12-18T06:00:00.000Z', dias_de_dado: 30, com_classe: true, produtos: { LUM: pr(), DISCO: pr({ classe: 'B' }) } }));
+  { let chamadas = 0;
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => { chamadas++; return hGood.atender(...a); } } };
+    relogio = AG + 100000;
+    const [a, b] = await Promise.all([hGira.juntarParaTarefas('lucas'), hGira.juntarParaTarefas('ana')]);
+    assert.strictEqual(a, b, 'quem pede junto espera a mesma');
+    assert.deepStrictEqual([a.st, a.calculado_em, chamadas], [200, new Date(AG + 100000).toISOString(), 2], 'uma conta só (as casas e o espaço da vizinha)');
+    assert.deepStrictEqual(a.corpo.propostas.map((p) => p.sku).sort(), ['DISCO', 'LUM', 'TAMPA']);
+    relogio += 119000;
+    assert.strictEqual(await hGira.juntarParaTarefas('lucas'), a, 'dentro dos 2 minutos: a guardada');
+    assert.strictEqual(chamadas, 2);
+    relogio += 1000;
+    const c = await hGira.juntarParaTarefas('lucas');
+    assert.deepStrictEqual([c === a, c.calculado_em, chamadas], [false, new Date(AG + 220000).toISOString(), 4], 'passou: conta de novo');
+    /* o relógio que voltou (outra máquina, o ajuste): conta de novo */
+    relogio -= 5000;
+    assert.notStrictEqual(await hGira.juntarParaTarefas('lucas'), c);
+    /* a que falha não fica guardada */
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => { chamadas++; return { st: 500, corpo: { ok: false, erro: 'caiu' } }; } } };
+    relogio += 200000;
+    const f1 = await hGira.juntarParaTarefas('lucas');
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a2) => { chamadas++; return hGood.atender(...a2); } } };
+    const f2 = await hGira.juntarParaTarefas('lucas');
+    assert.deepStrictEqual([f1.st, f2.st], [502, 200], 'a que falhou não fica: a próxima conta de novo'); }
+  vizinha = vzOk;
+
+  /* (18/12, 8b2c) a que fica toda no chão (1 caixa do PRATO no A-03-01-02 pra as 3 do A-02-01-01): sem a empilhadeira — fica só na
+     📋 fila */
+  ok(eg.definir({ endereco: 'A-03-01-02', sku: 'PRATO', qtd: 10, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9000 }));
+  ok(eg.definir({ endereco: 'A-02-01-01', sku: 'PRATO', qtd: 30, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9001 }));
+  relogio = AG + 900000;
+  r = await pedir();
+  assert.deepStrictEqual(r.o.propostas.map((p) => [p.sku, p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['DISCO', 'A-03-02-01', 'empilhadeira', 'A-03-02-02', 'empilhadeira', true], ['PRATO', 'A-03-01-02', 'ouro', 'A-02-01-01', 'ouro', false],
+      ['TAMPA', 'A-03-03-01', 'empilhadeira', 'A-03-03-02', 'empilhadeira', true], ['LUM', 'A-02-03-01', 'empilhadeira', 'A-02-01-02', 'ouro', true]], JSON.stringify(r.o.propostas));
+  /* e a que sai do chão e SOBE (as 3 caixas do PRATO no A-02-02-01): só o destino é da empilhadeira — vai na volta também */
+  ok(eg.definir({ endereco: 'A-02-01-01', sku: 'PRATO', qtd: 0, quem: 'lucas', agora: AG + 9100 }));
+  ok(eg.definir({ endereco: 'A-02-02-01', sku: 'PRATO', qtd: 30, master: true, por_caixa: 10, medida: CX, quem: 'lucas', agora: AG + 9101 }));
+  r = await pedir();
+  assert.deepStrictEqual(r.o.propostas.filter((p) => p.sku === 'PRATO').map((p) => [p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
+    [['A-03-01-02', 'ouro', 'A-02-02-01', 'empilhadeira', true]], JSON.stringify(r.o.propostas));
 
   _fim = true;
   console.log('ok — 🧩 juntar, a rota: qualquer sessão, só GET; o 📏 espaço das duas com a forma de cada item; a solta do alto pra casa e a caixa sozinha pra que tem mais; o produto da outra empresa segura; a lista aberta (o livre); a área de defeito fora; a vizinha fora e o livre que não lê: nada; o giro que não lê, dito; leitura');

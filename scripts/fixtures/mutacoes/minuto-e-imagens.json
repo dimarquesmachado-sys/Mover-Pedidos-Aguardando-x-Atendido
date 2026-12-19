@@ -1,0 +1,57 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A334 (duas empresas novas no mesmo minuto do F3) e A338 (os laços das rotas de imagens copiados entre AMB e GOOD)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-minuto-e-imagens.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a montagem não reserva o minuto dela",
+   "arquivo": "config/empresas.js",
+   "de": "        if (!isNaN(minuto)) ocupadosF3.push(minuto);",
+   "para": "        if (!isNaN(minuto)) void minuto;"
+  },
+  {
+   "nome": "m2 a reserva recalculada a cada volta (só as pastas antigas)",
+   "arquivo": "config/empresas.js",
+   "de": "        if (!ocupadosF3) {",
+   "para": "        if (true) {"
+  },
+  {
+   "nome": "i1 lote de seis",
+   "arquivo": "lib/drive-imagens-lotes.js",
+   "de": "  const n = tamanho > 0 ? tamanho : 5;",
+   "para": "  const n = 6;"
+  },
+  {
+   "nome": "i2 a falha de um SKU derruba o lote",
+   "arquivo": "lib/drive-imagens-lotes.js",
+   "de": "      try { resultados[sku] = await buscar(sku); }\n      catch (e) { resultados[sku] = { erro: e.message }; }",
+   "para": "      resultados[sku] = await buscar(sku);"
+  },
+  {
+   "nome": "i3 a chave padrão do item muda",
+   "arquivo": "lib/drive-imagens-lotes.js",
+   "de": "  const chave = (o && o.chave) || ((it) => it.sku);",
+   "para": "  const chave = ((it) => it.sku);"
+  },
+  {
+   "nome": "i4 o 'segura o erro' some",
+   "arquivo": "lib/drive-imagens-lotes.js",
+   "de": "    if (o && o.segurarErro) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "i5 a AMB com lote maior que a GOOD",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);",
+   "para": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 8);"
+  },
+  {
+   "nome": "i6 a GOOD consulta pelo cliente errado",
+   "arquivo": "good-drive-imagens/index.js",
+   "de": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);",
+   "para": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => require('../amb-drive-imagens/blingProdutos').buscarProdutoPorCodigo(sku), 5);"
+  }
+ ]
+}

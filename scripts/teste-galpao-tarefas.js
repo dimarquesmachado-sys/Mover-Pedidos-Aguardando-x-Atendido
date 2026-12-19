@@ -480,6 +480,89 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* sem a conta ligada (a rota montada sem ela): nada de reposição, sem aviso */
     assert.ok(!(await pedir('GET', '/emp/galpao-tarefas', null, 'ana')).c.tarefas.some((t) => t.id.indexOf('sis:rp:') === 0)); }
 
+  /* ═══ H — (18/12, passo 8b2b2) 🧩 JUNTAR: a juntada que libera espaço vira tarefa 🟢 (a conta guardada do Mapeamento) ═══ */
+  { const dirH = path.join(tmp, 'emp-h'); fs.mkdirSync(dirH);
+    let jt = null, chamou = 0;
+    const h3 = R.criar({ prefixo: '/emp', json, readBody: async (req) => req.corpo, validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+      souAdmin: (n) => n === 'chefe', CACHE_DIR: dirH, agora, ehDefeito: (e) => defeitos.has(e),
+      juntar: async () => { chamou++; if (jt === 'ESTOURA') throw new Error('caiu'); return typeof jt === 'function' ? jt() : jt; } });
+    const pedir3 = async (method, rota, corpo, quem) => { const res = {}; await h3({ headers: { cookie: 'u=' + quem }, corpo }, res, new URL('http://x' + rota), method); return { st: res.st, c: res.corpo }; };
+    const PC = { empresa: 'emp', sku: 'LUM', tipo: 'pra_casa', de: 'C-07-03-01', para: 'A-01-01-01', qtd: 3, libera: true, do_alto: true, para_tem: 2, para_cabem: 20 };
+    const RS = { empresa: 'emp', sku: 'DISCO', tipo: 'reserva', de: 'D-01-02-01', para: 'D-01-03-01', qtd: 10, caixas: 1, libera: true, do_alto: false, para_tem: 3, para_cabem: 20 };
+    const PB = { empresa: 'emp', sku: 'FITA', tipo: 'pra_casa', de: 'B-02-01-01', para: 'A-01-01-02', qtd: 1, libera: false, do_alto: false, para_tem: 0, para_cabem: 10 };
+    const com = (ps, extra) => Object.assign({ st: 200, corpo: Object.assign({ ok: true, propostas: ps, resumo: {}, avisos: [] }, extra || {}) }, { calculado_em: new Date(relogio).toISOString() });
+    const IDPC = 'sis:jt:C-07-03-01|LUM', IDRS = 'sis:jt:D-01-02-01|DISCO', IDPB = 'sis:jt:B-02-01-01|FITA';
+    const achar = (y, id) => y.c.tarefas.find((t) => t.id === id);
+    tick();
+    jt = com([PC, RS, PB, Object.assign({}, PB, { de: 'K-01-01-01', sku: 'X' }), Object.assign({}, PB, { para: 'K-01-01-02', sku: 'Y' }), Object.assign({}, PB, { tipo: 'outra', sku: 'Z' }), Object.assign({}, PB, { qtd: 0, sku: 'W' }), null]);
+    defeitos.add('K-01-01-01'); defeitos.add('K-01-01-02');
+    const nasceu = new Date(relogio).toISOString();
+    let y = await pedir3('GET', '/emp/galpao-tarefas', null, 'ana');
+    const jts = y.c.tarefas.filter((t) => t.id.indexOf('sis:jt:') === 0);
+    assert.deepStrictEqual([y.st, y.c.avisos, jts.map((t) => [t.id, t.prioridade, t.tipo, t.titulo, t.detalhe, t.posicao, t.sku, t.link, t.criada_em])], [200, [], [
+      [IDPB, 'verde', 'juntar', 'Juntar FITA: 1 peça solta da B-02-01-01 pra a casa A-01-01-02', 'a peça solta vai pra casa — leve com o ➡️ Mover no 📍 Mapeamento', 'B-02-01-01', 'FITA', '/emp/localizacao?pos=B-02-01-01', nasceu],
+      [IDPC, 'verde', 'juntar', 'Juntar LUM: 3 peças soltas da C-07-03-01 pra a casa A-01-01-01', 'a C-07-03-01 fica livre e tira a peça solta do alto — leve com o ➡️ Mover no 📍 Mapeamento', 'C-07-03-01', 'LUM', '/emp/localizacao?pos=C-07-03-01', nasceu],
+      [IDRS, 'verde', 'juntar', 'Juntar DISCO: 1 caixa da D-01-02-01 pra D-01-03-01', 'a D-01-02-01 fica livre — leve com o ➡️ Mover no 📍 Mapeamento', 'D-01-02-01', 'DISCO', '/emp/localizacao?pos=D-01-02-01', nasceu]].sort((a, b) => (a[0] < b[0] ? -1 : 1))
+      .sort((a, b) => y.c.tarefas.findIndex((t) => t.id === a[0]) - y.c.tarefas.findIndex((t) => t.id === b[0]))], 'as juntadas: 🟢, uma por posição de origem; a área de defeito (origem ou destino), o tipo estranho e a sem peça fora');
+    defeitos.delete('K-01-01-01'); defeitos.delete('K-01-01-02');
+    assert.strictEqual(chamou, 1);
+    /* a feita some e volta como outra vez (a mesma regra da reposição): a pega de antes não vale */
+    assert.strictEqual((await pedir3('POST', '/emp/galpao-tarefas-pegar', { id: IDRS }, 'bia')).st, 200);
+    tick(); jt = com([PC, PB]);
+    assert.strictEqual(achar(await pedir3('GET', '/emp/galpao-tarefas', null, 'bia'), IDRS), undefined, 'feita: some');
+    tick(); jt = com([PC, RS, PB]);
+    y = await pedir3('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.deepStrictEqual([achar(y, IDRS).estado, achar(y, IDRS).criada_em], ['livre', new Date(relogio).toISOString()], 'voltou: outra vez');
+    /* (a conta GUARDADA) a lista que usa a conta feita ANTES de a juntada sumir não a faz nascer de novo — a leitura vale da hora da conta */
+    tick(); jt = com([PC, PB]);
+    const semRS = jt;
+    await pedir3('GET', '/emp/galpao-tarefas', null, 'bia');   /* sumiu (a conta de agora) */
+    const antiga = Object.assign({}, com([PC, RS, PB]), { calculado_em: new Date(relogio - 30000).toISOString() });
+    tick(); jt = antiga;
+    y = await pedir3('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.deepStrictEqual([!!achar(y, IDRS), achar(y, IDRS) && achar(y, IDRS).criada_em], [true, null], 'a conta guardada de antes mostra a que viu, sem nascer de novo');
+    tick(); jt = semRS;
+    /* a conta pela metade: os avisos dela, e a que falta não é feita (pegar: "não sei") */
+    tick(); jt = com([PC], { avisos: ['o giro da GOOD Import não leu (x): as casas dela ficam de fora'], medidas_erro: 'as medidas das posições não leram' });
+    y = await pedir3('GET', '/emp/galpao-tarefas', null, 'bia');
+    assert.deepStrictEqual(y.c.avisos, ['o 🧩 juntar: o giro da GOOD Import não leu (x): as casas dela ficam de fora', 'o 🧩 juntar: as medidas das posições não leram']);
+    assert.deepStrictEqual([(await pedir3('POST', '/emp/galpao-tarefas-pegar', { id: IDPB }, 'bia')).st, (await pedir3('POST', '/emp/galpao-tarefas-pegar', { id: IDPC }, 'bia')).st], [503, 200], 'a que falta: "não sei"');
+    /* a que não carrega: o aviso; a que estoura; a resposta sem a lista */
+    jt = { st: 502, corpo: { ok: false, erro: 'sem a resposta da GOOD Import (x)' } };
+    assert.deepStrictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['o 🧩 juntar não carregou: sem a resposta da GOOD Import (x)']);
+    assert.strictEqual((await pedir3('POST', '/emp/galpao-tarefas-pegar', { id: IDPC }, 'ana')).st, 503);
+    jt = 'ESTOURA';
+    assert.deepStrictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['o 🧩 juntar não carregou: caiu']);
+    jt = { st: 200, corpo: { ok: true } };
+    assert.deepStrictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).c.avisos, ['o 🧩 juntar não carregou: erro desconhecido']);
+    /* a conta sem a hora (calculado_em): a leitura é a da lista */
+    jt = Object.assign({}, com([PC]), { calculado_em: undefined });
+    assert.strictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).st, 200);
+    assert.deepStrictEqual(GT.NASCE_NA_LISTA, ['rp', 'jt']);
+    /* (o Codex, #1403) a hora velha da conta guardada do juntar é SÓ das juntadas: a reposição (conta de agora) que some e volta dentro
+       dos 2 minutos da guardada é outra vez dela (livre, data nova) */
+    { const dirH2 = path.join(tmp, 'emp-h2'); fs.mkdirSync(dirH2);
+      let rep = null;
+      const velha = new Date(relogio - 60000).toISOString();
+      const h4 = R.criar({ prefixo: '/emp', json, readBody: async (req) => req.corpo, validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; },
+        souAdmin: (n) => n === 'chefe', CACHE_DIR: dirH2, agora, ehDefeito: (e) => defeitos.has(e),
+        reposicao: async () => rep, juntar: async () => ({ st: 200, corpo: { ok: true, propostas: [PC], avisos: [] }, calculado_em: velha }) });
+      const pedir4 = async (method, rota, corpo, quem) => { const res = {}; await h4({ headers: { cookie: 'u=' + quem }, corpo }, res, new URL('http://x' + rota), method); return { st: res.st, c: res.corpo }; };
+      const P4 = { sku: 'P4', casa: 'A-01-01-01', tem: 1, prioridade: 'amarela', motivo: 'repor', descer: [{ posicao: 'A-01-02-01', lpn: null, pecas: 2 }], avisos: [] };
+      const ID4 = 'sis:rp:A-01-01-01|P4';
+      const comRep = (l) => ({ st: 200, corpo: { ok: true, reposicoes: l, avisos: [] } });
+      tick(); rep = comRep([P4]);
+      let z = await pedir4('GET', '/emp/galpao-tarefas', null, 'bia');
+      assert.ok(z.c.tarefas.some((t) => t.id === ID4) && z.c.tarefas.some((t) => t.id === IDPC));
+      assert.strictEqual((await pedir4('POST', '/emp/galpao-tarefas-pegar', { id: ID4 }, 'bia')).st, 200);
+      tick(); rep = comRep([]);
+      await pedir4('GET', '/emp/galpao-tarefas', null, 'bia');   /* a casa coberta: a reposição some */
+      tick(); rep = comRep([P4]);
+      z = await pedir4('GET', '/emp/galpao-tarefas', null, 'ana');
+      const t4 = z.c.tarefas.find((t) => t.id === ID4);
+      assert.deepStrictEqual([t4.estado, t4.criada_em, z.c.novas > 0], ['livre', new Date(relogio).toISOString(), true], 'a reposição que voltou: outra vez (a hora velha do juntar não a segura)');
+      assert.strictEqual(z.c.tarefas.find((t) => t.id === IDPC).criada_em !== null, true, 'a juntada segue'); } }
+
   _fim = true;
   console.log('ok — 📋 as tarefas do estoquista (passo 8): a fila única (o admin cria 🔴🟡🟢, o sistema só 🟡🟢), pegar/soltar/feito (a com posição pelo bipe dela), o sinal das novas, o "não tem aqui" sem recontagem, as rotas com a área de defeito fora e a fonte ilegível como aviso; (18/12) a ⬇️ reposição como tarefa — 🔴 a urgente, 🟡 a abaixo do mínimo, nascida quando a lista a vê (a lenta não apaga nem refaz), os avisos da conta junto');
 })().catch((e) => { console.error(e); process.exit(1); });

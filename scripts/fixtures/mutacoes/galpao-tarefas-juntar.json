@@ -1,0 +1,180 @@
+{
+ "origem": "18/12/2026 — passo 8b2b2 do norte do estoque: o 🧩 juntar vira tarefa 🟢 na 📋 fila (a conta do Mapeamento guardada por 2 minutos)",
+ "testes": [
+  "scripts/teste-galpao-tarefas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a fonte do juntar não liga",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "    if (typeof o.juntar === 'function') {",
+   "para": "    if (false) {",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t2 o juntar amarelo",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "tipo: 'juntar', prioridade: 'verde',",
+   "para": "tipo: 'juntar', prioridade: 'amarela',",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t3 a área de defeito no juntar",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "|| !(x.qtd > 0) || defeito(x.de) || defeito(x.para)) continue;",
+   "para": "|| !(x.qtd > 0)) continue;",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t4 a conta pela metade conta como lida",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "        if (!meio.length) fontes.push('jt');",
+   "para": "        fontes.push('jt');",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t5 os avisos da conta calados",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "for (const a of meio) avisos.push('o 🧩 juntar: ' + String(a));",
+   "para": "for (const a of meio) [].push('o 🧩 juntar: ' + String(a));",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t6 as medidas que não leram não contam",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": ".concat(jt.corpo.medidas_erro ? [jt.corpo.medidas_erro] : [])",
+   "para": ".concat([])",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t7 a leitura sem a hora da conta guardada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "        lidos.jt = cal > 0 && cal < Date.parse(lido_em) ? new Date(cal).toISOString() : lido_em;\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t8 o juntar com data própria",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "const NASCE_NA_LISTA = ['rp', 'jt'];",
+   "para": "const NASCE_NA_LISTA = ['rp'];",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t9 uma por destino",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "id: 'sis:jt:' + x.de + '|'",
+   "para": "id: 'sis:jt:' + x.para + '|'",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t10 o link pro destino",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "link: prefixo + '/localizacao?pos=' + encodeURIComponent(x.de) });",
+   "para": "link: prefixo + '/localizacao?pos=' + encodeURIComponent(x.para) });",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t11 o juntar que não carrega calado",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "avisos.push('o 🧩 juntar não carregou: '",
+   "para": "[].push('o 🧩 juntar não carregou: '",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t12 a do tipo estranho entra",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "if (!x || (x.tipo !== 'pra_casa' && x.tipo !== 'reserva') ||",
+   "para": "if (!x ||",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "c1 sem guardar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (_juntarTarefas && t - _juntarTarefas.em >= 0 && t - _juntarTarefas.em < JUNTAR_TAREFAS_MS) return _juntarTarefas.p;\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-juntar-rota.js"
+   ]
+  },
+  {
+   "nome": "c2 a que falhou fica guardada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    ent.p.then((r) => { if (r.st !== 200) larga(); }, larga);\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-galpao-juntar-rota.js"
+   ]
+  },
+  {
+   "nome": "c3 o relógio que voltou usa a guardada",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (_juntarTarefas && t - _juntarTarefas.em >= 0 && t",
+   "para": "if (_juntarTarefas && t",
+   "testes": [
+    "scripts/teste-galpao-juntar-rota.js"
+   ]
+  },
+  {
+   "nome": "c4 guardada pra sempre",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "t - _juntarTarefas.em < JUNTAR_TAREFAS_MS) return",
+   "para": "true) return",
+   "testes": [
+    "scripts/teste-galpao-juntar-rota.js"
+   ]
+  },
+  {
+   "nome": "o1 as tarefas sem o juntar",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    juntar: (quem) => _rotasGalpaoLocal.juntarParaTarefas(quem) });",
+   "para": "    });",
+   "testes": [
+    "scripts/teste-rotas-operacao.js"
+   ]
+  },
+  {
+   "nome": "t13 a hora velha do juntar vale pra todas",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "const lidoDe = (id, lidoEm, lidos) => Date.parse((lidos && typeof lidos === 'object' && typeof lidos[tipoSis(id)] === 'string' ? lidos[tipoSis(id)] : lidoEm) || '');",
+   "para": "const lidoDe = (id, lidoEm, lidos) => Date.parse((lidos && typeof lidos === 'object' && typeof lidos.jt === 'string' ? lidos.jt : lidoEm) || '');",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  },
+  {
+   "nome": "t14 a lista sem a hora de cada fonte",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "fontes: s.fontes, lido_em: s.lido_em, lidos: s.lidos });\n      if (!r.ok)",
+   "para": "fontes: s.fontes, lido_em: s.lido_em });\n      if (!r.ok)",
+   "testes": [
+    "scripts/teste-galpao-tarefas.js"
+   ]
+  }
+ ],
+ "_nota": "Sem mutação (equivalente no teste): `calculado_em` como a hora do começo da conta (o relógio do teste não anda durante ela). E os `lidos` que o pegar recebe: a conta do juntar que ele usa é a mesma guardada que a lista acabou de ler, e sumir dela com a hora da lista ou a da conta dá no mesmo aqui — eles vão pela consistência com a lista."
+}

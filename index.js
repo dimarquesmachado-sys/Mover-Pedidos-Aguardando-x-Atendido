@@ -453,19 +453,19 @@ const server = http.createServer(async (req, res) => {
     };
     /* a loja no TikTok é o próprio nome da empresa (env TIKTOK_LOJAS) */
     const passos = [
-      { nome: 'cancelamentos do Magalu', rodar: async (e, d) => {
+      { nome: 'cancelamentos do Magalu', integracao: 'magalu', rodar: async (e, d) => {   /* Codex A333: segue a capacidade */
           const m = require('./magalu-oauth');
           /* Codex #307: passa o seller da empresa — o <EMPRESA>_MAGALU_SELLER que criei não
              tinha efeito nenhum porque ninguém o usava. */
           const r = await m.coletarCancelados(e, d, { seller: require('./lib/empresas').sellerMagalu(e) });
           return { ok: r.ok, erro: r.erro, resumo: r.vistos + ' visto(s), ' + r.novos + ' novo(s)' };
       } },
-      { nome: 'financeiro do TikTok', rodar: async (e, d) => {
+      { nome: 'financeiro do TikTok', integracao: 'tiktok', rodar: async (e, d) => {
           const fin = require('./lib/tiktok-financeiro');
           const r = await fin.coletarFinanceiro(ctxTk, e, d, {});
           return { ok: !r.erro, erro: r.erro, resumo: r.pedidos_novos + ' pedido(s) novo(s)' };
       } },
-      { nome: 'devoluções do TikTok', rodar: async (e, d) => {
+      { nome: 'devoluções do TikTok', integracao: 'tiktok', rodar: async (e, d) => {
           const fin = require('./lib/tiktok-financeiro');
           const r = await fin.coletarDevolucoesTikTok(ctxTk, e, d);
           return { ok: !r.erro, erro: r.erro, resumo: r.vistas + ' vista(s), ' + r.novas + ' nova(s)' };
