@@ -19,26 +19,26 @@
     {
       "nome": "k3 sem conferir a vizinha",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "const v = comVizinha && trocas.some((t) => t.estado === 'pronta') ? vizinha() : null;",
-      "para": "const v = null;"
+      "de": "      const o = await daVizinha(v, quem, '/localizacao-casas', 'GET', {});\n      if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) {\n        console.log('[WMS] 🔁 sem as casas fixadas da '",
+      "para": "      const o = { st: 200, corpo: { ok: true, fixas: {} } };\n      if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) {\n        console.log('[WMS] 🔁 sem as casas fixadas da '"
     },
     {
       "nome": "k4 a vizinha que falha deixa gravar",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) return { ok: false, erro: 'sem as casas fixadas da '",
-      "para": "if (false) return { ok: false, erro: 'sem as casas fixadas da '"
+      "de": "if (!(o.st === 200 && o.corpo && o.corpo.ok === true) || o.corpo.fixas_erro) {\n        console.log('[WMS] 🔁 sem as casas fixadas da '",
+      "para": "if (false) {\n        console.log('[WMS] 🔁 sem as casas fixadas da '"
     },
     {
       "nome": "k5 a casa de outro daqui tomada",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) });",
-      "para": "outro_fixou: fixadaEm(fixasVz, p.para, null) });"
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) }) }));",
+      "para": "outro_fixou: fixadaEm(fixasVz, p.para, null) }) }));"
     },
     {
       "nome": "k6 a casa da vizinha tomada",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) });",
-      "para": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) });"
+      "de": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) || fixadaEm(fixasVz, p.para, null) }) }));",
+      "para": "outro_fixou: fixadaEm(fx.fixas, p.para, chaveSku(p.sku)) }) }));"
     },
     {
       "nome": "k7 a casa dele ignorada",
@@ -119,12 +119,6 @@
       "para": "tipo: 'troca', prioridade: 'amarela',"
     },
     {
-      "nome": "r9 a troca na área de defeito",
-      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-      "de": "!x.sobe.sku || defeito(x.de) || defeito(x.para)) continue;",
-      "para": "!x.sobe.sku) continue;"
-    },
-    {
       "nome": "r10 o peso não dito",
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
       "de": "const peso = x.peso_nao_sabido ? 'confira o peso do '",
@@ -141,7 +135,55 @@
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
       "de": "descer pra ' + casa; pos = x.de; }",
       "para": "descer pra ' + casa; pos = x.para; }"
+    },
+    {
+      "nome": "k12 sem ler de novo depois da vizinha (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    const l = listaDasTrocas(), e = l.ok ? estadosDasTrocas(l.props, fixasVz) : l;",
+      "para": "    const l = l0, e = l.ok ? Object.assign({}, e0, { trocas: e0.trocas.map((t) => Object.assign({}, t, fixasVz && Object.keys(fixasVz).some((s) => fixasVz[s].codigo === t.para) ? { estado: 'mudou' } : {})) }) : l;"
+    },
+    {
+      "nome": "k13 a área de defeito ignorada (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "const foraDoLugar = (c) => ehDefeito(c) === true || !!foraDaPlanta(c) || !G.ler(c);",
+      "para": "const foraDoLugar = (c) => !!foraDaPlanta(c) || !G.ler(c);"
+    },
+    {
+      "nome": "k14 a posição fora da planta ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "const foraDoLugar = (c) => ehDefeito(c) === true || !!foraDaPlanta(c) || !G.ler(c);",
+      "para": "const foraDoLugar = (c) => ehDefeito(c) === true || !G.ler(c);"
+    },
+    {
+      "nome": "k15 a planta ilegível segue",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (ep) return { ok: false, erro: 'a planta do galpão não leu (",
+      "para": "    if (false) return { ok: false, erro: 'a planta do galpão não leu ("
+    },
+    {
+      "nome": "k16 a origem na área de defeito ignorada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "estado: foraDoLugar(p.de) || foraDoLugar(p.para) ? 'mudou'",
+      "para": "estado: foraDoLugar(p.para) ? 'mudou'"
+    },
+    {
+      "nome": "k17 a separação não grava a casa (o Codex, #1417)",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { await casasDasTrocas(o && o.quem); } catch (e)",
+      "para": "    try { await (async () => [])(); } catch (e)"
+    },
+    {
+      "nome": "k18 a madrugada não grava o que escapou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    try { gravadas = await casasDasTrocas('madrugada'); } catch (e)",
+      "para": "    try { gravadas = []; } catch (e)"
+    },
+    {
+      "nome": "k19 a madrugada não diz o que gravou",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' + casas };",
+      "para": "return { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' };"
     }
   ],
-  "_nota": "sem mutação: as tarefas lendo as trocas com a vizinha (`trocasDeAgora(quem, false)` → true) — a pronta e a 'mudou' pela vizinha somem as duas da fila (equivalente)."
+  "_nota": "sem mutação (equivalentes): as tarefas lendo as trocas com a vizinha — a pronta e a 'mudou' pela vizinha somem as duas da fila; o filtro da área de defeito na fila (rotas-galpao-tarefas) — a troca com posição na área de defeito já chega 'mudou' (estadosDasTrocas, k13/k16), e a 'mudou' não vira tarefa; e a volta cedo do casasDasTrocas sem nenhuma pronta — sem ela, a vizinha é lida à toa e nada é gravado do mesmo jeito (só poupa a leitura)."
 }

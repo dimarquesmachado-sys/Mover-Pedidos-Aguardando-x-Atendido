@@ -32,13 +32,13 @@ const EM = '2026-12-19T06:40:00.000Z';
   const gira = path.join(tmp, 'girassol'), good = path.join(tmp, 'good');
   const eg = GE.criar({ arquivo: path.join(gira, 'galpao-estoque.json') }), eo = GE.criar({ arquivo: path.join(good, 'galpao-estoque.json') });
   const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r)); return r; };
-  let relogio = AG, defeitos = [];
+  let relogio = AG, defeitos = [], foraPlanta = [], plantaErro = null;
   const ctxDe = (dir, id, nome, viz) => ({ prefixo: '/' + id, marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: dir, empresaId: id, empresaNome: nome,
     readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
     readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'chefe' } : c === 'est' ? { nome: 'lucas' } : null), souAdmin: (q) => q === 'chefe',
     json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => relogio, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }),
     ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (e) => defeitos.indexOf(e) >= 0, vizinha: viz,
-    posicaoNaPlanta: () => ({ existe: true }), erroDaPlanta: () => null });
+    posicaoNaPlanta: (c) => (foraPlanta.indexOf(c) >= 0 ? { existe: false, erro: c + ' saiu da planta' } : { existe: true }), erroDaPlanta: () => plantaErro });
   let vizinha = null;
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null));
   const hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
@@ -175,6 +175,67 @@ const EM = '2026-12-19T06:40:00.000Z';
   lista([PROPOSTA, null, Object.assign({}, PROPOSTA, { sku: '' }), Object.assign({}, PROPOSTA, { sobe: null }), Object.assign({}, PROPOSTA, { de: 'A-03-03-01', sobe: { sku: 5 } })]);
   montar();
   { assert.strictEqual(daTroca(await fila()).length, 1); }
+
+  /* ═══ 10. (o Codex, #1417) o admin fixa a casa enquanto a vizinha responde: a dele fica (tudo é lido de novo depois de esperar) ═══ */
+  lista();
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => {
+      if (a[1] === '/localizacao-casas') ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'LUM', codigo: 'A-03-01-01', quem: 'chefe', agora: relogio }));
+      return hGood.atender(...a);
+    } } };
+    assert.strictEqual((await mover('A-02-01-02', 'A-02-03-01', 'COLA', 3)).st, 200);
+    vizinha = vzOk;
+    assert.deepStrictEqual(fixas(gira), { LUM: { codigo: 'A-03-01-01', por: 'chefe', em: new Date(relogio).toISOString() } }, 'a do admin, que chegou no meio, fica'); }
+  /* e alguém lança no meio (quem sobe volta pra lá): nada gravado */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => {
+      if (a[1] === '/localizacao-casas') ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 1, master: false, quem: 'teste', agora: relogio++ }));
+      return hGood.atender(...a);
+    } } };
+    assert.strictEqual((await mover('A-02-01-02', 'A-02-03-01', 'COLA', 3)).st, 200);
+    vizinha = vzOk;
+    assert.deepStrictEqual(fixas(gira), {}, 'a COLA voltou no meio: não está pronta'); }
+
+  /* ═══ 11. (o Codex, #1417) a posição que virou área de defeito, saiu da planta, ou a planta que não lê: a casa não vai pra lá ═══ */
+  for (const [nome, antes, depois] of [['defeito', () => { defeitos = ['A-02-01-02']; }, () => { defeitos = []; }],
+    ['fora da planta', () => { foraPlanta = ['A-02-01-02']; }, () => { foraPlanta = []; }], ['a planta ilegível', () => { plantaErro = 'ilegível'; }, () => { plantaErro = null; }]]) {
+    montar();
+    await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    antes();
+    ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 0, quem: 'teste', agora: relogio++ }));
+    await hGira.depoisDaSeparacao({ sku: 'COLA', quem: 'lucas', esvaziou: false });
+    const t = await hGira.trocasParaTarefas('x');
+    depois();
+    assert.deepStrictEqual(fixas(gira), {}, nome);
+    if (nome === 'a planta ilegível') assert.deepStrictEqual(t, { ok: false, erro: 'a planta do galpão não leu (ilegível): sem saber o que é área de defeito, nenhuma troca' });
+    else assert.deepStrictEqual(t.trocas.map((x) => x.estado), ['mudou'], nome);
+  }
+  /* (a de origem também: quem sobe não vai pra área de defeito) */
+  montar();
+  defeitos = ['A-02-03-01'];
+  assert.deepStrictEqual((await hGira.trocasParaTarefas('x')).trocas.map((x) => x.estado), ['mudou']);
+  defeitos = [];
+
+  /* ═══ 12. (o Codex, #1417) a separação (e a entrada) que termina a troca também grava ═══ */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    /* a separação tirou as 3 da COLA (a contagem, sem a rota da 📍 Localização) e chama o depois dela */
+    ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 0, quem: 'separacao', agora: relogio++ }));
+    assert.deepStrictEqual(fixas(gira), {});
+    await hGira.depoisDaSeparacao({ sku: 'COLA', quem: 'ana', esvaziou: true });
+    assert.deepStrictEqual(fixas(gira).LUM, { codigo: 'A-02-01-02', por: 'ana (🔁 troca)', em: new Date(relogio).toISOString() }); }
+  /* ═══ 13. e o que escapou, a madrugada grava (antes de a lista do sábado trocar) ═══ */
+  montar();
+  { await mover('A-02-03-01', 'A-02-01-02', 'LUM', 6);
+    ok(eg.definir({ endereco: 'A-02-01-02', sku: 'COLA', qtd: 0, quem: 'outro', agora: relogio++ }));
+    const r0 = relogio; relogio = Date.UTC(2026, 11, 25, 6, 30, 0);   /* (a madrugada de sexta 25/12) */
+    const n = await hGira.trocasDaNoite();
+    assert.deepStrictEqual([n, fixas(gira).LUM && fixas(gira).LUM.codigo, fixas(gira).LUM && fixas(gira).LUM.por],
+      [{ ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está · 🏠 a casa nova de 1 troca gravada' }, 'A-02-01-02', 'madrugada (🔁 troca)']);
+    assert.deepStrictEqual(await hGira.trocasDaNoite(), { ok: true, texto: 'só no sábado (D8) — a lista da semana fica como está' }, 'a outra noite: nada a gravar');
+    relogio = r0; }
 
   /* ═══ 9. a área de defeito fica fora ═══ */
   defeitos = ['A-02-01-02'];

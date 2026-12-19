@@ -723,11 +723,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   lista), no estado de agora: "o X desce pra P (a casa nova dele) e o Y sobe pra D" com o ganho por semana (e "confira o peso do Y"
   quando ele não se sabe); se um já foi, ela diz o que falta ("o X já desceu — falta o Y subir pra D", "o Y já saiu — falta o X descer
   pra P") e abre no 📍 Mapeamento a posição de onde sai o que falta levar (o ➡️ Mover leva — nada de botão novo). **A casa nova
-  gravada no mesmo movimento:** depois de todo lançamento que mexe na contagem (o Mover, a contagem, a caixa, o desfazer), a troca que
-  ficou PRONTA (quem desce chegou na posição de quem sobe e quem sobe saiu de lá) ganha a casa fixada de quem desce, com quem lançou
-  ("lucas (🔁 troca)"), e a tarefa some. A posição que virou a casa fixada de outro produto na semana (das duas empresas) não é tomada;
-  a casa dele fixada em outro lugar, ou ele sumir dos dois lugares, tira a troca da fila (o 🏠 Casas segue o resto); a vizinha que não
-  responde segura a gravação e o próximo lançamento grava; o que não lê vira aviso na fila e nunca trava o lançamento.
+  gravada no mesmo movimento:** depois de todo lançamento que mexe na contagem (o Mover, a contagem, a caixa, o desfazer), de cada peça
+  que a separação tira ou a entrada guarda, e toda madrugada (o que escapou), a troca que ficou PRONTA (quem desce chegou na posição de
+  quem sobe e quem sobe saiu de lá) ganha a casa fixada de quem desce, com quem lançou ("lucas (🔁 troca)"), e a tarefa some. A decisão
+  e a gravação são feitas com o que está no disco naquele instante (depois de esperar a outra empresa, tudo é lido de novo). A posição
+  que virou a casa fixada de outro produto na semana (das duas empresas), que virou área de defeito ou saiu da planta não é tomada; a
+  casa dele fixada em outro lugar, ou ele sumir dos dois lugares, tira a troca da fila (o 🏠 Casas segue o resto); a vizinha que não
+  responde segura a gravação e a próxima vez grava; o que não lê vira aviso na fila e nunca trava o lançamento.
 
 ### 8b4 — Contagem cíclica
 
