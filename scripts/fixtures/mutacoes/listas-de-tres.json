@@ -1,0 +1,87 @@
+{
+ "origem": "Auditoria do Codex de 14/12/2026, A330 e A335 — a coleta diária e o painel de embarque com as três empresas fixas: a nova ficava de fora, a mesma conta era coletada duas vezes e a desligada aparecia como pendente",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-listas-de-tres.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 sem EMPRESAS volta a lista fixa das três",
+   "arquivo": "lib/empresas.js",
+   "de": "    base = doContrato ? _ordemHistorica(doContrato) : ['girassol', 'good', 'amb'];",
+   "para": "    base = ['girassol', 'good', 'amb'];"
+  },
+  {
+   "nome": "l2 a mesma conta entra duas vezes",
+   "arquivo": "lib/empresas.js",
+   "de": "    if (vistos.has(ident)) continue;",
+   "para": "    if (vistos.has(guarda)) continue;"
+  },
+  {
+   "nome": "l3 o id canônico sai em vez do nome de guarda",
+   "arquivo": "lib/empresas.js",
+   "de": "  for (const hist of Object.keys(COMPAT_BLING)) if (hist === x || (_registro && _canon(hist) === id)) return hist;",
+   "para": "  for (const hist of Object.keys(COMPAT_BLING)) if (hist === x) return hist;"
+  },
+  {
+   "nome": "l4 a coleta chama quem não tem Magalu",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "    if (o.temMagalu && o.temMagalu(emp) === false) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "l5 o mesmo nome coletado duas vezes",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "    if (Object.prototype.hasOwnProperty.call(feito.empresas, emp)) continue;   /* o mesmo nome, uma vez */",
+   "para": ""
+  },
+  {
+   "nome": "l6 o boot volta a coletar sem a peça",
+   "arquivo": "index.js",
+   "de": "      const feito = await require('./lib/coletas-diarias').rodar({\n        empresas: emps.lista(),",
+   "para": "      const feito = await require('./lib/coletas-diarias').rodar({\n        empresas: ['girassol', 'good', 'amb'],"
+  },
+  {
+   "nome": "l7 a nova empresa com o caminho de token de outra",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "    const dir = '/data/' + canon(id);",
+   "para": "    const dir = '/data/good';"
+  },
+  {
+   "nome": "l8 a env não precede mais o padrão",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "  const onde = (env, padrao) => (env && E[env] && String(E[env]).trim()) || padrao;",
+   "para": "  const onde = (env, padrao) => padrao;"
+  },
+  {
+   "nome": "l9 a desligada some (sem a seção de fora)",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "      if (ligadas.has(id)) continue;",
+   "para": "      continue;"
+  },
+  {
+   "nome": "l10 a desligada sem o motivo",
+   "arquivo": "lib/fiscal/embarque-empresas.js",
+   "de": "        motivo: desligadas.has(id) ? 'desligada no contrato (ativa_em.mover-pedidos: false)' : 'fora deste deploy (EMPRESAS / SKIP_EMPRESAS)' });",
+   "para": "        motivo: 'fora deste deploy (EMPRESAS / SKIP_EMPRESAS)' });"
+  },
+  {
+   "nome": "l11 a página não mostra quem ficou fora",
+   "arquivo": "lib/fiscal/painel-embarque.js",
+   "de": "    }).join('') + (fora.length",
+   "para": "    }).join('') + (false"
+  },
+  {
+   "nome": "l12 a rota volta às três escritas à mão",
+   "arquivo": "index.js",
+   "de": "        return require('./lib/fiscal/embarque-empresas').listar({ lojas: empresas.lojas || [], registro: regE, raiz: __dirname });",
+   "para": "        return require('./lib/fiscal/embarque-empresas').listar({ lojas: [{ id: 'amb', nome: 'AMBTotal', prefixo: '/amb' }, { id: 'good', nome: 'GOOD Import', prefixo: '/good' }, { id: 'girassol', nome: 'Magazine Girassol', prefixo: '' }], registro: regE, raiz: __dirname });"
+  },
+  {
+   "nome": "l13 o JSON da rota sem quem ficou fora",
+   "arquivo": "index.js",
+   "de": "return json(res, 200, { ok: true, empresas: painel.estado(), fora: painel.fora() });",
+   "para": "return json(res, 200, { ok: true, empresas: painel.estado() });"
+  }
+ ]
+}
