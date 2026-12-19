@@ -326,7 +326,7 @@ const EM = '2026-12-19T06:40:00.000Z';
   defeitos = [];
 
   /* as três empresas recebem as trocas nas tarefas (a peça única das rotas de operação) */
-  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('trocas: (quem) => _rotasGalpaoLocal.trocasParaTarefas(quem) });'), 'as tarefas sem as trocas');
+  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('trocas: (quem) => _rotasGalpaoLocal.trocasParaTarefas(quem),'), 'as tarefas sem as trocas');
 
   _fim = true;
   console.log('ok — 🔁 a troca na 📋 fila: a tarefa 🟢 com a data da lista e o que falta (subir, descer); o lançamento que termina (o Mover ou a contagem) grava a casa nova com quem lançou e a tarefa some; a casa de outro produto (daqui ou da vizinha) não é tomada; a vizinha que não responde segura e o próximo grava; a casa dele fixada em outro lugar e quem sumiu tiram a troca; o que não lê é aviso e não trava o lançamento; a área de defeito fica fora');

@@ -1,0 +1,57 @@
+{
+  "origem": "19/12/2026 — passo 8b4b do norte do estoque (o Codex no #1420): 🔢 a marca da contagem que mudou o número no item (lib/galpao-estoque › definir e mover — divergiu_em)",
+  "testes": [
+    "scripts/teste-galpao-estoque-divergiu.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "d1 a separação e a entrada marcam",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "    const divergiu = !o[SEP] && !o[ENT] && !cx ? (antes > 0",
+      "para": "    const divergiu = !cx ? (antes > 0"
+    },
+    {
+      "nome": "d2 a caixa com código marca",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "    const divergiu = !o[SEP] && !o[ENT] && !cx ? (antes > 0",
+      "para": "    const divergiu = !o[SEP] && !o[ENT] ? (antes > 0"
+    },
+    {
+      "nome": "d3 a 1ª contagem marca",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "(antes > 0 && q > 0 && antes !== q ? quando : null)",
+      "para": "(q > 0 && antes !== q ? quando : null)"
+    },
+    {
+      "nome": "d4 a que confere marca",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "(antes > 0 && q > 0 && antes !== q ? quando : null)",
+      "para": "(antes > 0 && q > 0 ? quando : null)"
+    },
+    {
+      "nome": "d5 a separação perde a marca",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": ": (itemAntes && typeof itemAntes.divergiu_em === 'string' ? itemAntes.divergiu_em : null);",
+      "para": ": null;"
+    },
+    {
+      "nome": "d6 a marca não é gravada",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "semEan ? { sem_ean: semEan } : {}, divergiu ? { divergiu_em: divergiu } : {});",
+      "para": "semEan ? { sem_ean: semEan } : {});"
+    },
+    {
+      "nome": "d7 o Mover tira a marca do destino",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "      destino[k] && typeof destino[k].divergiu_em === 'string' ? { divergiu_em: destino[k].divergiu_em } : {});",
+      "para": "      {});"
+    },
+    {
+      "nome": "d8 o Mover passa a marca da origem pro destino",
+      "arquivo": "lib/galpao-estoque.js",
+      "de": "      destino[k] && typeof destino[k].divergiu_em === 'string' ? { divergiu_em: destino[k].divergiu_em } : {});",
+      "para": "      origem.divergiu_em ? { divergiu_em: origem.divergiu_em } : {});"
+    }
+  ],
+  "_nota": "Não registrada: o q > 0 da marca — a contagem zero apaga o item (não há onde a marca ficar)."
+}

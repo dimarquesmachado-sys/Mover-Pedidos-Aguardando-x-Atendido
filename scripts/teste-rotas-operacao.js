@@ -181,6 +181,10 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     assert.strictEqual(typeof recebeu.trocas, 'function', 'as tarefas sem as trocas da semana');
     const t = await recebeu.trocas('ana');
     assert.ok(t && typeof t.ok === 'boolean' && (t.ok ? Array.isArray(t.trocas) : typeof t.erro === 'string'), 'as trocas responderam { ok, trocas } | { ok:false, erro }: ' + JSON.stringify(t).slice(0, 200));
+    /* (19/12, 8b4b) e as 🔢 contagens cíclicas (rotas-galpao-local › ciclicaParaTarefas), com as posições excluídas */
+    assert.strictEqual(typeof recebeu.ciclica, 'function', 'as tarefas sem as contagens cíclicas');
+    const c = await recebeu.ciclica('ana', []);
+    assert.ok(c && typeof c.ok === 'boolean' && (c.ok ? Array.isArray(c.contar) : typeof c.erro === 'string'), 'as contagens responderam { ok, contar } | { ok:false, erro }: ' + JSON.stringify(c).slice(0, 200));
   }
 
   console.log('ok — rotas da operação: uma ligação pras três; cada peça de rota recebe o que recebia do bloco escrito à mão (chave por chave), na mesma ordem e com os mesmos argumentos; peça esquecida derruba o boot pelo nome; empresa nova sai da convenção');
