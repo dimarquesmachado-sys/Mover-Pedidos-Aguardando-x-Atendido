@@ -1,5 +1,5 @@
 {
-  "origem": "19/12/2026 — passo 10e1 do norte do estoque: 📈 o resultado de cada dia (lib/galpao-resultado), gravado de madrugada (lib/checkout/rotas-galpao-local › resultadoDaNoite, lib/checkout/noturna-empresa) e a cor da reposição no histórico (lib/galpao-estoque › abrirCaixa)",
+  "origem": "19/12/2026 — passo 10e1 do norte do estoque: 📈 o resultado de cada dia (lib/galpao-resultado), gravado de madrugada (lib/checkout/rotas-galpao-local › resultadoDaNoite, lib/checkout/noturna-empresa) e a cor da reposição no histórico (lib/galpao-estoque › abrirCaixa) · 19/12 passo 10e2: as viagens do 🚶 caminho e a foto do espaço (espacoDe, espacoDaNoite)",
   "testes": [
     "scripts/teste-galpao-resultado.js",
     "scripts/teste-galpao-resultado-noite.js",
@@ -195,8 +195,8 @@
     {
       "nome": "r21 o refeito não vale",
       "arquivo": "lib/galpao-resultado.js",
-      "de": "  const dias = Object.assign({}, objeto(guardado) && objeto(guardado.dias) ? guardado.dias : {}, objeto(novos) ? novos : {});",
-      "para": "  const dias = Object.assign({}, objeto(novos) ? novos : {}, objeto(guardado) && objeto(guardado.dias) ? guardado.dias : {});"
+      "de": "  const dias = Object.assign({}, velhos, objeto(novos) ? novos : {});",
+      "para": "  const dias = Object.assign({}, objeto(novos) ? novos : {}, velhos);"
     },
     {
       "nome": "r22 os velhos não saem",
@@ -269,7 +269,127 @@
       "arquivo": "lib/checkout/rotas-galpao-local.js",
       "de": "    if (conferidos === SEM_ARQUIVO) conferidos = null;\n    else if",
       "para": "    if (false) conferidos = null;\n    else if"
+    },
+    {
+      "nome": "v1 a viagem sem as separações do dia",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "      doCaminho.push(l);\n",
+      "para": "\n"
+    },
+    {
+      "nome": "v2 as trocas não somam",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "viagens.trocas += p.trocas; viagens.voltas += p.voltas; }",
+      "para": "viagens.voltas += p.voltas; }"
+    },
+    {
+      "nome": "v3 as voltas não somam",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "viagens.trocas += p.trocas; viagens.voltas += p.voltas; }",
+      "para": "viagens.trocas += p.trocas; }"
+    },
+    {
+      "nome": "v4 a ignorada não é dita",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "voltas: 0, ignoradas: cam.ignoradas };",
+      "para": "voltas: 0, ignoradas: 0 };"
+    },
+    {
+      "nome": "x2 o espalhado a partir de 2",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "const ESPALHADO = 3;",
+      "para": "const ESPALHADO = 2;"
+    },
+    {
+      "nome": "x3 o mal usada sem a vizinha",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    mal_usadas: r && r.vizinha_ok === true && Array.isArray(r.mal_usadas)",
+      "para": "    mal_usadas: r && Array.isArray(r.mal_usadas)"
+    },
+    {
+      "nome": "x4 o número torto passa",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "  const num = (v) => (Number.isInteger(v) && v >= 0 ? v : null);",
+      "para": "  const num = (v) => v;"
+    },
+    {
+      "nome": "x5 o SKU sem caixa alta conta dobrado",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    const k = objeto(it) && it.sku != null ? String(it.sku).trim().toUpperCase() : '';",
+      "para": "    const k = objeto(it) && it.sku != null ? String(it.sku) : '';"
+    },
+    {
+      "nome": "x6 sem as posições: zero espalhado",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "espalhados: Array.isArray(x.itens) ? espalhados : null };",
+      "para": "espalhados };"
+    },
+    {
+      "nome": "j1 o refeito apaga a foto",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    dias[d] = Object.assign({}, dias[d], { espaco: velhos[d].espaco }",
+      "para": "    dias[d] = Object.assign({}, dias[d]"
+    },
+    {
+      "nome": "j2 a foto velha por cima da nova",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    if (!objeto(dias[d]) || dias[d].espaco !== undefined || !objeto(velhos[d])",
+      "para": "    if (!objeto(dias[d]) || !objeto(velhos[d])"
+    },
+    {
+      "nome": "j3 a foto que não saiu perde o porquê",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": ", velhos[d].espaco_erro !== undefined ? { espaco_erro: velhos[d].espaco_erro } : {});",
+      "para": ");"
+    },
+    {
+      "nome": "k1 a madrugada não diz a foto que faltou",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    (r.espaco_erro ? ' · sem a foto do espaço: ' + r.espaco_erro : '');",
+      "para": "    '';"
+    },
+    {
+      "nome": "s1 a foto também no anteontem",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (c.dias[ontem]) Object.assign(c.dias[ontem], esp.ok ?",
+      "para": "    for (const dd of Object.keys(c.dias)) Object.assign(c.dias[dd], esp.ok ?"
+    },
+    {
+      "nome": "s2 a foto que não saiu some calada",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "esp.ok ? { espaco: esp.espaco } : { espaco: null, espaco_erro: esp.erro });",
+      "para": "esp.ok ? { espaco: esp.espaco } : {});"
+    },
+    {
+      "nome": "s3 sem a vizinha, como se tivesse respondido",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "      if (vizOk) itens = itens.concat(o.corpo.itens.map((x) => carimbar(x, v)));",
+      "para": "      vizOk = true;"
+    },
+    {
+      "nome": "s5 o espaço que não lê vira vazio",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    if (meu.st !== 200 || !meu.corpo || meu.corpo.ok !== true || !Array.isArray(meu.corpo.itens)) return { ok: false, erro: 'o espaço das posições não leu (",
+      "para": "    if (false) return { ok: false, erro: 'o espaço das posições não leu ("
+    },
+    {
+      "nome": "s6 o erro da foto não volta",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "    return Object.assign({ ok: true, gravados: c.dias, faltou: c.faltou }, esp.ok ? {} : { espaco_erro: esp.erro });",
+      "para": "    return Object.assign({ ok: true, gravados: c.dias, faltou: c.faltou });"
+    },
+    {
+      "nome": "x7 a mesma posição duas vezes conta como duas",
+      "arquivo": "lib/galpao-resultado.js",
+      "de": "    (onde.get(k) || onde.set(k, new Set()).get(k)).add(String(it.endereco));",
+      "para": "    (onde.get(k) || onde.set(k, new Set()).get(k)).add(String(it.endereco) + Math.random());"
+    },
+    {
+      "nome": "s7 o espalhado com os itens da vizinha",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "itens: daqui }); }",
+      "para": "itens }); }"
     }
   ],
-  "_nota": "e2 (a rota não passa a cor): a rota da reposição é coberta por scripts/teste-galpao-reposicao-rota.js (a linha da caixa aberta com a cor de agora)."
+  "_nota": "e2 (a rota não passa a cor): a rota da reposição é coberta por scripts/teste-galpao-reposicao-rota.js (a linha da caixa aberta com a cor de agora). Não registrada: o `medidas_erro` do espaço daqui (espacoDaNoite) — só vem quando a leitura das medidas ESTOURA (o arquivo estragado vira o ponto de partida com aviso, e esse já é erro do dia inteiro: n9)."
 }

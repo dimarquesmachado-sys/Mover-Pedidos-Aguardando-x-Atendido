@@ -116,7 +116,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
-| 10e | O painel do resultado: o galpão está melhorando? | 🔄 ✅ (10e1) o resultado de cada dia, gravado de madrugada · ⬜ (10e2) os números do espaço e o 🚶 caminho · ⬜ (10e3) a aba 📈 no 📊 Relatórios (a semana contra a anterior) |
+| 10e | O painel do resultado: o galpão está melhorando? | 🔄 ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · ⬜ (10e3) a aba 📈 no 📊 Relatórios (a semana contra a anterior) · ⬜ (10e4) a ocupação por VOLUME |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
 que o galpão já mostrou (6c), quem sai muito (6d) e quanto custa cada lugar (6e). Cada um usa só os de antes. 6f dá a cada
@@ -815,6 +815,14 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
   conferidos, sem dado); as **reposições** pela cor da hora (a cor agora vai na linha do histórico; as de antes, "sem cor"); o
   📥 **guardado fora da sugestão** e os motivos; as **recontagens** (a 1ª contagem não) e as que mudaram o número. O dia que o
   histórico lido não cobre inteiro fica de fora, dito. O que não lê é erro, e nada é gravado por cima.
+- **Feito (10e2, 19/12) — o 🚶 caminho e a foto do espaço**, no mesmo registro do dia. **As viagens** da separação do dia (a mesma
+  conta do relatório 🚶 O caminho — `lib/galpao-caminho` e o `percurso` dele): quantas, as TROCAS de rua e as VOLTAS (entrou de novo
+  numa rua em que já tinha passado). **A foto do espaço** de cada madrugada (vai no dia de ontem; o anteontem refeito fica com a foto
+  dele): as posições contadas, as com a conta e as MAL USADAS (menos de 20% do que cabe — o retrato do 📏 Espaço, as duas empresas;
+  sem a vizinha, não se diz) — estes três são do GALPÃO, o mesmo nas duas empresas (o painel não soma); e os produtos DESTA empresa
+  em 3 posições ou mais. A foto que não sai deixa o dia sem ela, com o porquê. **A ocupação por VOLUME** (o volume das caixas ÷ o
+  das posições — "espaço de verdade, não só posição com algo") fica pro 10e4: precisa do volume de cada posição e de cada item, e
+  durante o inventário a posição sem contagem não é vazia.
 
 ---
 

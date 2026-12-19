@@ -48,7 +48,8 @@ assert.strictEqual(R.inicioDoDia('2026-12-18'), '2026-12-18T03:00:00.000Z');
     pedidos: 40,
     reposicoes: { total: 4, vermelha: 1, amarela: 1, sem_cor: 2 },
     guardadas: { total: 6, fora_da_sugestao: 4, motivos: { 'estava ocupada': 2, 'não coube': 1, 'sem o porquê': 1 } },
-    recontagens: { total: 3, mudou: 2 } }, JSON.stringify(r));
+    recontagens: { total: 3, mudou: 2 },
+    viagens: { total: 0, trocas: 0, voltas: 0, ignoradas: 10 } }, JSON.stringify(r));   /* (as posições curtas do teste não são do caminho: contadas, não somem) */
   /* (os desfeitos num Set também; a zona que quebra vira sem zona; os pedidos tortos: null) */
   const r2 = R.doDia({ dia: DIA, linhas: [sep('a', 'A-01'), sep('b', 'A-02')], desfeitas: new Set(['b']), zonaDe: () => { throw new Error('x'); }, pedidos: -1 });
   assert.deepStrictEqual([r2.visitas.total, r2.visitas.sem_zona, r2.pedidos], [1, 1, null]);
@@ -56,6 +57,27 @@ assert.strictEqual(R.inicioDoDia('2026-12-18'), '2026-12-18T03:00:00.000Z');
   assert.deepStrictEqual(R.doDia({ dia: DIA, linhas: [sep('a', 'A-01')] }).visitas.sem_zona, 1, 'sem a conta da zona: sem zona');
   assert.deepStrictEqual(R.doDia({ dia: DIA, pedidos: 1.5 }).pedidos, null);
   assert.deepStrictEqual(R.doDia(undefined).visitas.total, 0); }
+
+/* ═══ 2b. (10e2) o 🚶 caminho do dia: as viagens, as trocas de rua e as voltas (a mesma conta do relatório 🚶) ═══ */
+{ const b = (id, quem, lista, e, hhmm) => ({ id, tipo: 'separacao', quando: em(hhmm), quem, lista, celulas: [{ endereco: e, antes: 5, depois: 4 }], qtd: 1 });
+  const r = R.doDia({ dia: DIA, zonaDe, linhas: [
+    b('v1', 'ana', 'L9', 'A-02-01-01', '10:00'), b('v2', 'ana', 'L9', 'B-03-01-01', '10:05'), b('v3', 'ana', 'L9', 'A-02-02-01', '10:10'),   /* A → B → A: 2 trocas, 1 volta */
+    b('v4', 'bia', '', 'C-01-01-01', '10:00'), b('v5', 'bia', '', 'C-02-01-01', '10:02'),   /* só a C: 0 trocas */
+    b('v6', 'ana', 'L9', 'B-03-01-01', '11:00'),   /* (mais de 30 min parada: outra viagem) */
+    b('v7', 'ana', 'L9', 'D-01-01-01', '10:20'),   /* (a 1ª viagem segue: A → B → A → D — 3 trocas, 1 volta) */
+    Object.assign(b('v9', 'ana', 'L9', 'E-01-01-01', '10:30'), { quando: '2026-12-19T13:00:00.000Z' }),   /* (de outro dia: fora) */
+    b('v10', 'ana', 'L9', 'E-01-01-01', '10:40')], desfeitas: ['v10'] });   /* (desfeita: fora) */
+  assert.deepStrictEqual(r.viagens, { total: 3, trocas: 3, voltas: 1, ignoradas: 0 }, JSON.stringify(r.viagens)); }
+
+/* ═══ 2c. (10e2) a foto do espaço: as do galpão (do retrato das duas) e o produto desta empresa em 3+ posições ═══ */
+{ const it = (endereco, sku) => ({ endereco, sku });
+  const itens = [it('A', 'p'), it('B', 'P '), it('C', 'p'), it('C', 'q'), it('E', 'q'), it('C', 'q'), null, it('F', ''), it('', 'q'), it('G', 'r'), it('H', 'r')];
+  assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: 10, com_conta: 8, mal_usadas: [1, 2], vizinha_ok: true }, itens }),
+    { posicoes: 10, com_conta: 8, mal_usadas: 2, espalhados: 1 }, 'o p em A, B e C (a caixa do SKU não separa); o q em C e E (a C duas vezes é uma); o r em 2');
+  assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: 10, com_conta: 8, mal_usadas: [1], vizinha_ok: false }, itens }).mal_usadas, null, 'sem a vizinha: o mal usada não se diz');
+  assert.deepStrictEqual(R.espacoDe({ retrato: null, itens }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: 1 });
+  assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: -1, com_conta: 'x', mal_usadas: 'x', vizinha_ok: true } }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: null });
+  assert.strictEqual(R.ESPALHADO, 3); }
 
 /* ═══ 3. os pedidos conferidos do dia (o Full fora; sem os conferidos: null) ═══ */
 assert.strictEqual(R.pedidosDoDia({ a: { conferido_em: em('08:00') }, b: { conferido_em: em('23:00') }, c: { conferido_em: '2026-12-19T04:00:00Z' },
@@ -97,11 +119,18 @@ assert.deepStrictEqual([R.pedidosDoDia(null, DIA), R.pedidosDoDia([], DIA), R.pe
   const j = R.juntar({ dias: { [velho]: 'v', [limite]: 'l', [DIA]: 'antes' } }, { [DIA]: 'novo', '2026-12-17': 'n17' }, agora);
   assert.deepStrictEqual([j.em, Object.keys(j.dias).sort(), j.dias[DIA]], ['2026-12-19T09:00:00.000Z', [limite, '2026-12-17', DIA].sort(), 'novo'], 'o refeito vale; o de mais de MAX_DIAS sai');
   assert.deepStrictEqual(R.juntar(null, null, agora).dias, {});
+  /* (10e2) o dia refeito sem a foto do espaço fica com a que tinha; com foto (mesmo null), vale a nova */
+  const jj = R.juntar({ dias: { [DIA]: { dia: DIA, v: 1, espaco: { espalhados: 4 } }, '2026-12-17': { dia: '2026-12-17', espaco: null, espaco_erro: 'caiu' } } },
+    { [DIA]: { dia: DIA, v: 2 }, '2026-12-17': { dia: '2026-12-17', espaco: { espalhados: 1 } }, '2026-12-16': { dia: '2026-12-16' } }, agora);
+  assert.deepStrictEqual([jj.dias[DIA], jj.dias['2026-12-17'], jj.dias['2026-12-16']], [{ dia: DIA, v: 2, espaco: { espalhados: 4 } }, { dia: '2026-12-17', espaco: { espalhados: 1 } }, { dia: '2026-12-16' }]);
+  const j3 = R.juntar({ dias: { [DIA]: { dia: DIA, espaco: null, espaco_erro: 'caiu' } } }, { [DIA]: { dia: DIA, v: 3 } }, agora);
+  assert.deepStrictEqual(j3.dias[DIA], { dia: DIA, v: 3, espaco: null, espaco_erro: 'caiu' }, 'a foto que não saiu também fica (com o porquê)');
   const reg = (v, d, rp) => ({ visitas: { total: v }, descidas: d, reposicoes: { total: rp } });
   assert.strictEqual(R.texto({ ok: true, gravados: { [DIA]: reg(1, 1, 1), '2026-12-17': reg(10, 2, 0) }, faltou: [] }),
     'gravado: 2026-12-17 (10 visitas, 2 descidas, 0 reposições) · 2026-12-18 (1 visita, 1 descida, 1 reposição)');
   assert.strictEqual(R.texto({ ok: true, gravados: {}, faltou: [{ dia: '2026-12-17', motivo: 'não chega' }] }), 'nenhum dia gravado · ficou de fora: 2026-12-17 — não chega');
   assert.strictEqual(R.texto({ ok: false, erro: 'caiu' }), 'o resultado do dia não foi gravado: caiu');
+  assert.strictEqual(R.texto({ ok: true, gravados: {}, faltou: [], espaco_erro: 'o espaço das posições não leu (x)' }), 'nenhum dia gravado · sem a foto do espaço: o espaço das posições não leu (x)');
   assert.strictEqual(R.texto(null), 'o resultado do dia não foi gravado: erro desconhecido'); }
 
 console.log('ok — 📈 o resultado de cada dia: o dia de São Paulo; as visitas por zona; as descidas (a mesma lista na mesma aérea é uma; o Mover que tira do alto); as reposições pela cor; o guardado fora da sugestão e os motivos; as recontagens; o desfeito fora; os pedidos (o Full fora; sem conferidos, null); o dia sem o histórico inteiro de fora; o arquivo e a linha da madrugada');
