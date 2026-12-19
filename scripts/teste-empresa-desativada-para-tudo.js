@@ -62,10 +62,14 @@ function listaCom(empresas, skip) {
 /* ── 2) a empresa SEM PASTA (declarativa) também é desligada ──────────────────────── */
 {
   const fonte = require('fs').readFileSync(path.join(raiz, 'config', 'empresas.js'), 'utf8');
-  const iExtras = fonte.indexOf('extras.push(montarEmpresa(');
-  assert.ok(iExtras > 0, '[DESATIVADA] não achei a montagem das empresas sem pasta');
+  /* 18/12 (Codex A334): a montagem virou `const montada = montarEmpresa(e.id, …)` (o minuto dela entra na reserva do laço) e o
+     recorte por janela fixa de 1.200 caracteres antes de `extras.push(montarEmpresa(` deixou de achar o trecho. Agora o recorte
+     vai de um marcador estável a outro: do começo do laço das ativas até a montagem — o SKIP tem que estar ANTES dela. */
+  const iLaco = fonte.indexOf('for (const e of ativas) {');
+  const iExtras = fonte.indexOf('montarEmpresa(e.id, {', iLaco);
+  assert.ok(iLaco > 0 && iExtras > iLaco, '[DESATIVADA] não achei a montagem das empresas sem pasta (laço das ativas → montarEmpresa)');
 
-  const bloco = fonte.slice(Math.max(0, iExtras - 1200), iExtras);
+  const bloco = fonte.slice(iLaco, iExtras);
   assert.ok(/SKIP\.has\(e\.id\)/.test(bloco),
     '[DESATIVADA] a empresa DECLARATIVA (sem pasta) é montada sem consultar o SKIP — e é ' +
     'justamente a forma que a empresa NOVA vai ter. Sem isto, não há rollback ao plugar um CNPJ.');

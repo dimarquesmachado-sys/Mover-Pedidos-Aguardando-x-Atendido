@@ -95,6 +95,7 @@ function _lojasAtivas() {
        de a empresa ignorar todos os pedidos em silêncio". Empresa ativa e no contrato que
        não consegue montar é configuração quebrada: deixa o erro subir e derrubar o boot,
        não vira loja fantasma sem rotas nem crons. */
+    let ocupadosF3 = null;   /* Codex A334: os minutos do F3 já reservados — as pastas antigas + as novas montadas neste laço */
     for (const e of ativas) {
       /* ⚠️ 04/10 — O SKIP NÃO ALCANÇAVA A EMPRESA SEM PASTA (auditoria do Codex, achado D).
          Estes `extras` são montados AQUI e concatenados lá embaixo DEPOIS do filtro — então
@@ -108,9 +109,18 @@ function _lojasAtivas() {
       }
       if (!ids.includes(e.id)) {
         const { montarEmpresa } = require('../lib/fiscal/montar-empresa');
-        const ocupados = ids.map(k => { try { return Number(String(LOJAS[k]().crons.nfeMl).split(',')[0]); } catch (e2) { return null; } })
-                            .filter(n => n != null && !isNaN(n));
-        extras.push(montarEmpresa(e.id, { registro: _registro, ocupadosF3: ocupados }));
+        /* 18/12/2026 (auditoria do Codex, A334) — os minutos ocupados eram recalculados a cada volta SÓ com as pastas antigas:
+           a empresa nova montada na volta anterior ficava fora da reserva, e duas empresas novas recebiam o MESMO minuto do F3
+           (disputando a cota do Bling na mesma hora). Agora a reserva é uma só pro laço e cada montagem acrescenta o minuto dela.
+           Com 0–9 todos ocupados, a montagem cai no 0 (lib/fiscal/montar-empresa › _minutoF3) — definido, não aleatório. */
+        if (!ocupadosF3) {
+          ocupadosF3 = ids.map(k => { try { return Number(String(LOJAS[k]().crons.nfeMl).split(',')[0]); } catch (e2) { return null; } })
+                          .filter(n => n != null && !isNaN(n));
+        }
+        const montada = montarEmpresa(e.id, { registro: _registro, ocupadosF3 });
+        extras.push(montada);
+        const minuto = Number(String(montada && montada.crons && montada.crons.nfeMl).split(',')[0]);
+        if (!isNaN(minuto)) ocupadosF3.push(minuto);
         console.log('[config] loja "' + e.id + '" montada a partir do contrato (sem pasta)');
       }
     }
