@@ -538,7 +538,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* a conta sem a hora (calculado_em): a leitura é a da lista */
     jt = Object.assign({}, com([PC]), { calculado_em: undefined });
     assert.strictEqual((await pedir3('GET', '/emp/galpao-tarefas', null, 'ana')).st, 200);
-    assert.deepStrictEqual(GT.NASCE_NA_LISTA, ['rp', 'jt']);
+    assert.deepStrictEqual(GT.NASCE_NA_LISTA, ['rp', 'jt', 'cc']);   /* (19/12, 8b4b: a 🔢 contagem cíclica também nasce na lista) */
     /* (o Codex, #1403) a hora velha da conta guardada do juntar é SÓ das juntadas: a reposição (conta de agora) que some e volta dentro
        dos 2 minutos da guardada é outra vez dela (livre, data nova) */
     { const dirH2 = path.join(tmp, 'emp-h2'); fs.mkdirSync(dirH2);

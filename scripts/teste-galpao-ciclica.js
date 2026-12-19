@@ -92,4 +92,41 @@ assert.deepStrictEqual(curto(C.propor({ agora: AG, posicoes: { P: [null, { sku: 
 assert.deepStrictEqual(C.propor({ agora: AG, posicoes: { P: [null, it('LUM', 2, 100)] } }).contar[0].pecas, 2, 'o item torto não conta');
 assert.deepStrictEqual([C.INTERVALO, C.SEM_CLASSE, C.DIVERGENCIA_DIAS, C.BARATA_PECAS, C.BARATA_DIAS], [{ A: 30, B: 60, C: 90 }, 'B', 7, 3, 7]);
 
-console.log('ok — 🔢 a contagem cíclica, a conta: pela classe (A 30 dias, B 60, C 90; sem classe = B; a posição vence pelo primeiro produto), a recontagem que mudou o número (7 dias depois, se ninguém contou), a quase vazia (até 3 peças, uma semana sem contar); a ordem (divergência, classe pelo atraso relativo, barata), o limite de 10, a posição excluída e a entrada torta');
+/* ═══ 7. (8b4b) a fila que não se embaralha — o D21: contou uma, entra a próxima ═══ */
+{ const t = (c) => ({ codigo: c, motivo: 'classe' });
+  const M = (contar, fila, limite) => { const r = C.manter({ contar: contar.map(t), fila, limite }); return [r.contar.map((x) => x.codigo), r.fila]; };
+  assert.deepStrictEqual(M(['A', 'B', 'C', 'D'], [], 2), [['A', 'B'], ['A', 'B']], 'sem fila: as primeiras da ordem');
+  assert.deepStrictEqual(M(['N', 'A', 'B', 'C'], ['A', 'B'], 2), [['A', 'B'], ['A', 'B']], 'a nova mais urgente não toma a vaga de quem está na fila');
+  assert.deepStrictEqual(M(['N', 'A', 'C'], ['A', 'B'], 2), [['N', 'A'], ['N', 'A']], 'B contada (não precisa mais): a vaga é da próxima da ordem — e a lista sai na ordem de agora');
+  assert.deepStrictEqual(M(['A', 'B'], ['X', 'A', 'B', 'C'], 2), [['A', 'B'], ['A', 'B']], 'quem saiu da conta (contada, defeito, recontar) sai da fila');
+  assert.deepStrictEqual(M(['C', 'B', 'A'], ['A', 'B', 'C'], 2), [['B', 'A'], ['B', 'A']], 'fila maior que o limite (o limite baixou): ficam as primeiras dela');
+  assert.deepStrictEqual(M(['A', 'B', 'C'], ['A', 'A'], 3), [['A', 'B', 'C'], ['A', 'B', 'C']], 'repetida na fila conta uma vez');
+  assert.strictEqual(C.manter({ contar: Array.from({ length: 12 }, (x, i) => t('P' + i)), fila: [] }).contar.length, C.LIMITE, 'sem limite: o LIMITE');
+  assert.deepStrictEqual(C.manter(undefined), { contar: [], fila: [] });
+  assert.deepStrictEqual(M(['A'], 'x', 2), [['A'], ['A']]);
+  assert.deepStrictEqual(C.manter({ contar: [null, { codigo: '' }, t('A')], fila: [] }).fila, ['A'], 'a torta não entra'); }
+
+/* ═══ 8. (8b4b) o arquivo da fila ═══ */
+{ const fs = require('fs'), os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-ciclica-'));
+  try {
+    const arq = path.join(dir, 'sub', C.ARQUIVO);
+    assert.deepStrictEqual(C.lerFila(arq), { ok: true, fila: [] }, 'sem o arquivo: fila vazia');
+    assert.deepStrictEqual(C.gravarFila(arq, ['A-01', 'B-02'], '2026-12-19T12:00:00.000Z'), { ok: true });
+    assert.deepStrictEqual(C.lerFila(arq), { ok: true, fila: ['A-01', 'B-02'] });
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(arq, 'utf8')).em, '2026-12-19T12:00:00.000Z');
+    fs.writeFileSync(arq, '{estragado');
+    const r = C.lerFila(arq);
+    assert.deepStrictEqual([r.ok, r.fila, /estragado/.test(r.erro)], [false, [], true], 'estragado: o erro, e fila vazia (só reordena)');
+    fs.writeFileSync(arq, JSON.stringify({ em: null, fila: 'x' }));
+    assert.strictEqual(C.lerFila(arq).ok, false, 'sem a fila: estragado');
+    fs.writeFileSync(arq, JSON.stringify({ fila: ['A', 3, null, '', 'B'] }));
+    assert.deepStrictEqual(C.lerFila(arq).fila, ['A', 'B'], 'o código torto não entra');
+    fs.mkdirSync(path.join(dir, 'pasta.json'));
+    const g = C.gravarFila(path.join(dir, 'pasta.json'), ['A'], null);
+    assert.deepStrictEqual([g.ok, /não gravou/.test(g.erro), fs.readdirSync(dir).filter((f) => /\.tmp-/.test(f))], [false, true, []], 'não gravou: o erro, e o temporário apagado');
+    const l = C.lerFila(path.join(dir, 'pasta.json'));
+    assert.deepStrictEqual([l.ok, /não consegui ler/.test(l.erro)], [false, true], 'não leu (não é o "não existe"): o erro');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); } }
+
+console.log('ok — 🔢 a contagem cíclica, a conta: pela classe (A 30 dias, B 60, C 90; sem classe = B; a posição vence pelo primeiro produto), a recontagem que mudou o número (7 dias depois, se ninguém contou), a quase vazia (até 3 peças, uma semana sem contar); a ordem (divergência, classe pelo atraso relativo, barata), o limite de 10, a posição excluída e a entrada torta; (8b4b) a fila que não se embaralha (quem está fica até ser contada, a vaga é da próxima) e o arquivo dela');

@@ -114,7 +114,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
-| 8b4 | Contagem cíclica | 🔄 ✅ (8b4a) a conta · ⬜ (8b4b) a tarefa na 📋 fila (a contagem, o giro e o histórico) · ⬜ (8b4c) logo depois da reposição |
+| 8b4 | Contagem cíclica | 🔄 ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e o histórico) · ⬜ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
 | 10e | O painel do resultado: o galpão está melhorando? | ⬜ |
 
@@ -753,6 +753,18 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   como nunca feita. No máximo 10 ao mesmo tempo (D21): contou uma, entra a próxima. A posição que já tem a tarefa de recontar do
   "não tem aqui" fica de fora (uma tarefa por posição). A "diferença numa reposição" do sinal ainda não tem de onde vir (a reposição
   não guarda diferença): entra a recontagem que mudou o número; e o "logo depois de uma reposição" é o 8b4c.
+- **Feito (8b4b, 19/12) — a tarefa na 📋 fila** (fonte `cc`, id `sis:cc:POSIÇÃO`; `lib/checkout/rotas-galpao-local › ciclicaParaTarefas`
+  → `lib/checkout/rotas-galpao-tarefas`). "🔢 Contar a posição Y (os produtos)": 🟡 a recontagem que mudou o número, 🟢 a de rotina e
+  a quase vazia; o ↗ Abrir leva à posição no 📍 Mapeamento (a ✏️ contagem de sempre, com histórico e desfazer); some quando a posição
+  é contada. A conta lê a contagem (a última contagem DE VERDADE de cada item — o Mover e a separação guardam a de antes), a classe do
+  giro desta empresa e as divergências do histórico (120 dias; guardadas por 10 minutos — o histórico é o arquivo grande e a fila é
+  pedida a cada minuto). Não é divergência: a 1ª contagem do produto na posição (o inventário colocando) e a recontagem que o ↩️
+  Desfazer desfez. **A fila não se embaralha** (o D21 ao pé da letra): a posição que está na fila fica até ser contada; a vaga que abre
+  é da próxima da ordem de agora — a nova mais urgente (mesmo a 🟡) espera a vaga, e a tarefa que alguém pegou não some sem ser feita.
+  O arquivo da fila (`galpao-ciclica.json`) só guarda quem está nela: perdido, a fila recomeça pela ordem de agora (vai como aviso).
+  Não espera o inventário terminar: o inventário conta tudo, então no começo só entram a divergência e a quase vazia. Ressalva: a
+  contagem do ✏️ usada pra AUMENTAR o estoque (em vez da 📥 entrada) também conta como "mudou o número" — vira uma recontagem uma
+  semana depois.
 
 ### 6h — Os limites de peso como trava
 

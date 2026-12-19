@@ -1,5 +1,5 @@
 {
-  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica)",
+  "origem": "19/12/2026 — passo 8b4a do norte do estoque: 🔢 a contagem cíclica, a conta (lib/galpao-ciclica) · 19/12 passo 8b4b: a fila que não se embaralha (manter) e o arquivo dela (lerFila, gravarFila)",
   "testes": [
     "scripts/teste-galpao-ciclica.js"
   ],
@@ -151,8 +151,8 @@
     {
       "nome": "c25 o limite torto aceito",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;",
-      "para": "const limite = Number(x.limite) || LIMITE;"
+      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;\n  const todas = [];",
+      "para": "const limite = Number(x.limite) || LIMITE;\n  const todas = [];"
     },
     {
       "nome": "c26 o resumo depois do limite",
@@ -165,6 +165,96 @@
       "arquivo": "lib/galpao-ciclica.js",
       "de": "    const pecas = its.reduce((s, it) => s + Number(it.qtd), 0);",
       "para": "    const pecas = its.length;"
+    },
+    {
+      "nome": "m1 a nova toma a vaga de quem está (sem lembrar a fila)",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const c of Array.isArray(x.fila) ? x.fila : []) if (ficam.size < limite && precisa.has(c)) ficam.add(c);",
+      "para": "  for (const c of Array.isArray(x.fila) ? [] : []) if (ficam.size < limite && precisa.has(c)) ficam.add(c);"
+    },
+    {
+      "nome": "m2 quem não precisa mais fica na fila",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const c of Array.isArray(x.fila) ? x.fila : []) if (ficam.size < limite && precisa.has(c)) ficam.add(c);",
+      "para": "  for (const c of Array.isArray(x.fila) ? x.fila : []) if (ficam.size < limite) ficam.add(c);"
+    },
+    {
+      "nome": "m3 a fila passa do limite",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const c of Array.isArray(x.fila) ? x.fila : []) if (ficam.size < limite && precisa.has(c)) ficam.add(c);",
+      "para": "  for (const c of Array.isArray(x.fila) ? x.fila : []) if (precisa.has(c)) ficam.add(c);"
+    },
+    {
+      "nome": "m4 a vaga que abre não é preenchida",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const t of todas) { if (ficam.size >= limite) break; ficam.add(t.codigo); }",
+      "para": "  for (const t of todas) { if (ficam.size >= limite || ficam.size) break; ficam.add(t.codigo); }"
+    },
+    {
+      "nome": "m5 a vaga vai pra menos urgente",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  for (const t of todas) { if (ficam.size >= limite) break; ficam.add(t.codigo); }",
+      "para": "  for (const t of todas.slice().reverse()) { if (ficam.size >= limite) break; ficam.add(t.codigo); }"
+    },
+    {
+      "nome": "m6 a lista sai na ordem da fila, não na de agora",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  const contar = todas.filter((t) => ficam.has(t.codigo));",
+      "para": "  const contar = [...ficam].map((c) => todas.find((t) => t.codigo === c));"
+    },
+    {
+      "nome": "m7 a torta entra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  const todas = (Array.isArray(x.contar) ? x.contar : []).filter((t) => t && typeof t.codigo === 'string' && t.codigo);",
+      "para": "  const todas = (Array.isArray(x.contar) ? x.contar : []).filter((t) => t);"
+    },
+    {
+      "nome": "m8 sem limite: sem teto",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;\n  const precisa",
+      "para": "  const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : 1000;\n  const precisa"
+    },
+    {
+      "nome": "m9 sem o arquivo vira erro",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  catch (e) { return e && e.code === 'ENOENT' ? { ok: true, fila: [] } :",
+      "para": "  catch (e) { return false ? { ok: true, fila: [] } :"
+    },
+    {
+      "nome": "m10 o estragado passa como lido",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  try { d = JSON.parse(txt); } catch (e) { return { ok: false, fila: [], erro: 'o arquivo da fila das 🔢 contagens está estragado' }; }",
+      "para": "  try { d = JSON.parse(txt); } catch (e) { return { ok: true, fila: [] }; }"
+    },
+    {
+      "nome": "m11 sem a fila passa como lido",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  if (!d || typeof d !== 'object' || !Array.isArray(d.fila)) return { ok: false,",
+      "para": "  if (!d || typeof d !== 'object') return { ok: false,"
+    },
+    {
+      "nome": "m12 o código torto entra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "  return { ok: true, fila: d.fila.filter((c) => typeof c === 'string' && c).slice(0, MAX_FILA) };",
+      "para": "  return { ok: true, fila: d.fila.slice(0, MAX_FILA) };"
+    },
+    {
+      "nome": "m13 o temporário fica quando não grava",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    try { fs.unlinkSync(tmp); } catch (e2) { /* (não chegou a existir) */ }\n    return { ok: false, erro: 'não gravou a fila",
+      "para": "    return { ok: false, erro: 'não gravou a fila"
+    },
+    {
+      "nome": "m14 grava sem a data",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    fs.writeFileSync(tmp, JSON.stringify({ em: em || null, fila:",
+      "para": "    fs.writeFileSync(tmp, JSON.stringify({ em: null, fila:"
+    },
+    {
+      "nome": "m15 não cria a pasta",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "    fs.mkdirSync(path.dirname(arq), { recursive: true });\n    fs.writeFileSync(tmp, JSON.stringify({ em: em",
+      "para": "    fs.writeFileSync(tmp, JSON.stringify({ em: em"
     }
   ]
 }
