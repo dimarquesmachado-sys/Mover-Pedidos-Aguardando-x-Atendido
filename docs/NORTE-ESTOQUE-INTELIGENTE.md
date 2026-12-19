@@ -112,7 +112,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
-| 8b2 | Juntar e liberar espaço | 🔄 ✅ (8b2a) a conta · ⬜ (8b2b) a rota (as duas empresas, as listas) e a tarefa na 📋 fila · ⬜ (8b2c) em lote com a reposição |
+| 8b2 | Juntar e liberar espaço | 🔄 ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ⬜ (8b2b2) a tarefa na 📋 fila · ⬜ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ⬜ |
 | 8b4 | Contagem cíclica | ⬜ |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
@@ -669,6 +669,11 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   sem arredondar); a casa de outro produto (das duas empresas) não recebe, mesmo sem nada dele lá ainda. A casa nunca sai nem recebe caixa; a posição que vai ficar livre
   não recebe e a que recebe não sai (sem corrente). Só o que nenhuma lista de separação escolheu, e só com a conta do quanto cabe (sem
   medida, fora). Cada proposta diz se deixa a posição livre e se tira do alto; as que liberam posição vêm primeiro.
+- **Feito (8b2b1, 18/12) — a rota** (`GET /localizacao-juntar`, qualquer sessão, leitura; `rotas-galpao-local › juntarAgora`). As casas
+  das duas empresas (a mesma escolha da ⬇️ reposição), o que está em cada posição com a conta do quanto cabe (o 📏 espaço das duas, que
+  passa a mandar a forma de cada item: as peças, a caixa master e a medida dela, e a medida de cada caixa com código) e só o que nenhuma
+  lista escolheu. Sem a outra empresa, nada (502: a posição pode ter o dela); a planta, as listas ou as medidas que não leem: parado ou
+  dito, nunca proposta no escuro.
 
 ### 8b3 — Troca de lugar (o que sobe, o que desce)
 

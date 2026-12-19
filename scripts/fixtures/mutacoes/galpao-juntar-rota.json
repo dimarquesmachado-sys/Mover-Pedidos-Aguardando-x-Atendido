@@ -1,0 +1,81 @@
+{
+ "origem": "18/12/2026 — passo 8b2b1 do norte do estoque: 🧩 juntar, a rota (GET /localizacao-juntar) — o galpão das duas empresas, a forma de cada item no 📏 espaço e o livre das listas",
+ "testes": [
+  "scripts/teste-galpao-juntar-rota.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a rota sem o juntar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-juntar') {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "j2 o juntar aceita POST",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (rota === '/localizacao-juntar') {\n      if (method !== 'GET') { json(res, 405,",
+   "para": "    if (rota === '/localizacao-juntar') {\n      if (false) { json(res, 405,"
+  },
+  {
+   "nome": "j3 sem a vizinha nas casas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!(o.st === 200 && o.corpo && o.corpo.ok === true && o.corpo.itens)) return semVz(o);\n      const oe",
+   "para": "      if (false) return semVz(o);\n      const oe"
+  },
+  {
+   "nome": "j4 sem o espaço da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (!(oe.st === 200 && oe.corpo && oe.corpo.ok === true && Array.isArray(oe.corpo.itens))) return semVz(oe);",
+   "para": "      if (!(oe.st === 200 && oe.corpo && oe.corpo.ok === true && Array.isArray(oe.corpo.itens))) oe.corpo = { itens: [] };"
+  },
+  {
+   "nome": "j5 os daqui sem a empresa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "meuEsp.corpo.itens.map((y) => Object.assign({}, y, { empresa: EU })).concat(itensVz)",
+   "para": "meuEsp.corpo.itens.concat(itensVz)"
+  },
+  {
+   "nome": "j7 sem o livre das listas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "casas: j.casas, livres: lv.livres, classes,",
+   "para": "casas: j.casas, livres: null, classes,"
+  },
+  {
+   "nome": "j8 o livre que não lê segue",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!lv || !lv.ok) return { st: 500, corpo: { ok: false, erro: 'o que está livre em cada posição não leu (' + String((lv && lv.erro) || 'erro desconhecido').slice(0, 160) + '): sem saber o que as listas reservaram, nada é juntado' } };",
+   "para": "    if (!lv || !lv.ok) lv = { livres: {} };"
+  },
+  {
+   "nome": "j9 o giro que não leu calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (e.giro_erro) avisos.push('o giro da ' + e.nome + ' não leu (' + String(e.giro_erro).slice(0, 120) + '): as casas dela ficam de fora');",
+   "para": "      if (e.giro_erro) avisos.push('x');"
+  },
+  {
+   "nome": "j10 as medidas que não leem caladas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      mapa.aviso || !med || meuEsp.corpo.medidas_erro ? { medidas_erro:",
+   "para": "      false ? { medidas_erro:"
+  },
+  {
+   "nome": "j11 o espaço sem a caixa master",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const forma = itemDoDetalhe(it), cxs",
+   "para": "        const forma = { qtd: it.qtd }, cxs"
+  },
+  {
+   "nome": "j12 o espaço sem a medida de cada caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (forma.lpn) forma.caixas_medidas = cxs.map((c) => (c && c.medida) || null);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "j13 a contagem da vizinha sem o espaço",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      itensVz = oe.corpo.itens.map((x) => Object.assign({}, x, { empresa: v.id }));\n",
+   "para": "\n"
+  }
+ ],
+ "_nota": "Sem mutação (equivalentes no teste): o carimbo da empresa nos itens da vizinha (sem ele o item da outra continua sendo de outra empresa pra lib/galpao-juntar), o filtro da área de defeito nas posições que recebem (os itens dela já saem antes, e a casa das duas nunca é na área de defeito) e as classes e o inventário terminado (o teste não tem casa no alto nem casa vazia). O filtro da área de defeito nos itens também: o 📏 espaço de cada empresa já tira a área de defeito dela."
+}
