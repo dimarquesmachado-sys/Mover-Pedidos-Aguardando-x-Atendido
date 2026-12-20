@@ -1,0 +1,87 @@
+{
+  "origem": "20/12/2026 — passo 10e3b do norte do estoque: a aba 📈 Resultado dos 📊 Relatórios (lib/checkout/painel/relatorios-galpao.html, relatorios-galpao.js, relatorio-saidas-galpao › RELATORIOS)",
+  "testes": [
+    "scripts/teste-galpao-relatorios-tela.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "t1 a peça não vai pra tela",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.js",
+      "de": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-resultado-galpao.js']];",
+      "para": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-casas-galpao.js']];"
+    },
+    {
+      "nome": "t2 sem a aba",
+      "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+      "de": ", ['casas', '🏠 Casas'], ['resultado', '📈 Resultado']];",
+      "para": ", ['casas', '🏠 Casas']];"
+    },
+    {
+      "nome": "t3 a aba aberta escondida",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  $('relResultado').hidden = aberto !== 'resultado';",
+      "para": "  $('relResultado').hidden = true;"
+    },
+    {
+      "nome": "t4 abrir a aba não lê",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  if (aberto === 'resultado') { if (!rResp && !rCarregando) carregarResultado(); else desenharResultado(); }",
+      "para": "  if (aberto === 'resultado') desenharResultado();"
+    },
+    {
+      "nome": "t5 o 🔄 não lê",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  if (d.acao === 'r-atualizar') { carregarResultado(); return; }",
+      "para": "  if (d.acao === 'r-atualizar') { return; }"
+    },
+    {
+      "nome": "t6 a escolha não refaz",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "desenharParado(); desenharResultado();\n}",
+      "para": "desenharParado();\n}"
+    },
+    {
+      "nome": "t7 sempre as duas",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  const m = rResp ? RES.montar(rResp, empresaVale() || null) : null;",
+      "para": "  const m = rResp ? RES.montar(rResp, null) : null;"
+    },
+    {
+      "nome": "t8 a resposta sem o resultado passa",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "    if (!RES.montar(r, null)) throw new Error('o servidor respondeu sem o resultado guardado');",
+      "para": "    void r;"
+    },
+    {
+      "nome": "t9 o erro sem o motivo",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "rErro ? 'Não deu pra ler o resultado: ' + rErro : '';",
+      "para": "rErro ? 'Não deu pra ler o resultado.' : '';"
+    },
+    {
+      "nome": "t10 o erro guarda a tabela velha",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "    rResp = null; rErro = e.message || 'erro';\n  }\n  rCarregando = false; $('rAtualizar').disabled = false;",
+      "para": "    rErro = e.message || 'erro';\n  }\n  rCarregando = false; $('rAtualizar').disabled = false;"
+    },
+    {
+      "nome": "t11 o botão fica travado",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  rCarregando = false; $('rAtualizar').disabled = false;",
+      "para": "  rCarregando = false;"
+    },
+    {
+      "nome": "t12 sem as notas",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  $('rNotas').innerHTML = m ? RES.notasHtml(m) : '';",
+      "para": "  $('rNotas').innerHTML = '';"
+    },
+    {
+      "nome": "t13 o aviso de erro sem a cor",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  $('rAviso').className = 'msg' + (rErro ? ' erro' : '');",
+      "para": "  $('rAviso').className = 'msg';"
+    }
+  ],
+  "_nota": "O CSS da tabela (a largura no notebook, a seta ao lado no notebook e embaixo no celular) é conferido no print do navegador (320/360/412 e notebook), não nesta caixa de areia."
+}

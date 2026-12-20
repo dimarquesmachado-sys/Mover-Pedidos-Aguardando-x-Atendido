@@ -51,6 +51,9 @@
   numa escolha só (GET <prefixo>/localizacao-casas → lib/galpao-casa › juntar), com o alvo, o mínimo, o que cabe e o que precisa de
   olho; os sem casa com o porquê (as peças de desenhar: lib/checkout/painel/relatorio-casas-galpao). (17/12, 6f2c2) 📌 Fixar, 🔁 Trocar
   (o campo da posição abre embaixo do produto) e Soltar, na linha da casa (POST <prefixo>/localizacao-casa-fixar — o admin).
+  (20/12, passo 10e3b do norte do estoque) 📈 O RESULTADO: o galpão está melhorando? — cada medida do norte (10e), a semana até ontem
+  contra a anterior, com ▲ melhor / ▼ pior pelo "bom é" (GET <prefixo>/galpao-relatorios-resultado: o que a madrugada de cada empresa
+  guardou; a conta: lib/checkout/painel/relatorio-resultado-galpao). A empresa escolhida refaz a conta (as duas: o galpão).
   Os relatórios são abas no alto (um aberto por vez; o último fica lembrado no aparelho; ?r=saidas abre direto nele).
   As telas (o padrão do dono, 02/12): sem exagero de espaço; no notebook o resultado fica AO LADO do que se marca; no celular, embaixo
   — e, com o mapa aberto (ele é comprido: o resultado fica longe), um pé grudado na beira de baixo diz o total do que está marcado e,
@@ -278,6 +281,16 @@
   .cs-casa{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline} .cs-tam{color:var(--calmo);font-size:13px} .cs-tam b{color:var(--texto)}
   .cs-levar{color:var(--girassol);font-size:13px}
   .cs-av{font-size:12.5px;color:var(--calmo)} .cs-av.forte{color:var(--pedido)}
+  /* 20/12 (📈 Resultado) — a tabela da semana: a medida (com o "bom é" embaixo), esta semana (com a seta) e a anterior */
+  #relResultado{grid-template-columns:minmax(0,1fr)}
+  .rr-tab{width:100%;max-width:760px;border-collapse:collapse;font-size:14px;line-height:1.35}
+  .rr-tab th{text-align:left;font-size:12px;font-weight:600;color:var(--calmo);padding:0 6px 5px}
+  .rr-tab td{padding:7px 6px;border-top:1px solid var(--linha);vertical-align:top}
+  .rr-tab th:first-child,.rr-tab td:first-child{padding-left:0}
+  .rr-tab th:not(:first-child),.rr-tab td:not(:first-child){text-align:right;white-space:nowrap}
+  .rr-tab td small{display:block;color:var(--calmo);font-size:12px}
+  .rr-t{display:block;font-size:12px;font-weight:600} .rr-melhor{color:var(--confere)} .rr-pior{color:var(--difere)} .rr-igual{color:var(--calmo)}
+  @media (min-width:700px){ .rr-t{display:inline;margin-left:6px} }   /* (no notebook a seta cabe ao lado do número: uma linha só) */
   /* (6f2c2) os botões da casa: do tamanho do texto, logo depois dela na mesma linha (quebram pra baixo só quando não cabem — nunca soltos
      na outra ponta da tela, longe do produto: visto no print do notebook); o campo da posição */
   .cs-acoes{display:inline-flex;gap:4px;margin-left:4px} .cs-bt{flex:none;white-space:nowrap;padding:2px 8px;font-size:12px;font-weight:600}
@@ -504,6 +517,16 @@
       <div id="kSemCasa"></div>
     </section>
   </div>
+  <!-- 20/12 (passo 10e3b do norte do estoque) — 📈 O RESULTADO: o galpão está melhorando? A semana até ontem contra a anterior
+       (lib/checkout/painel/relatorio-resultado-galpao) -->
+  <div class="rel" id="relResultado" hidden>
+    <section class="carta res" aria-label="O resultado do galpão">
+      <div class="tit"><h2>📈 Resultado</h2><small id="rLido" class="so-largo"></small><span class="fim"><button type="button" id="rAtualizar" data-acao="r-atualizar" aria-label="Atualizar" title="Ler de novo o resultado guardado">🔄<span class="so-largo"> Atualizar</span></button></span></div>
+      <div id="rAviso" class="msg" role="status" aria-live="polite"></div>
+      <div id="rTabela"></div>
+      <div class="rl-notas" id="rNotas"></div>
+    </section>
+  </div>
   <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
   <div class="pl-caixa" id="plantaCaixa" hidden>
     <div class="pl-moldura">
@@ -541,9 +564,12 @@
 /*{{RELATORIO_CASAS_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_RESULTADO_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco, CSA = window.RelatorioCasas;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco, CSA = window.RelatorioCasas, RES = window.RelatorioResultado;
 const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
@@ -699,6 +725,7 @@ document.addEventListener('click', (ev) => {
   if (d.rel) { abrir(d.rel); return; }
   /* (as teclas do período, as abas e o título da coluna têm o mesmo nome em mais de um relatório: vale o que está aberto) */
   if (d.acao === 'e-atualizar') { carregarEspaco(); return; }
+  if (d.acao === 'r-atualizar') { carregarResultado(); return; }
   if (d.acao === 'k-atualizar') { carregarCasas(); return; }
   if (d.acao === 'k-fixar') { fixarCasa(d.emp, d.sku, d.cod); return; }
   if (d.acao === 'k-soltar') { fixarCasa(d.emp, d.sku, ''); return; }
@@ -1134,6 +1161,34 @@ function desenharEspaco(){
   $('eMal').innerHTML = r ? ESP.malUsadasHtml(r, MOD) : '';
   $('eNaoFecham').innerHTML = r ? ESP.naoFechamHtml(r, MOD) : '';
 }
+/* 20/12 (passo 10e3b do norte do estoque) — 📈 O RESULTADO: o que a madrugada de cada empresa guardou (GET …/galpao-relatorios-resultado)
+   e a conta da semana até ontem contra a anterior (lib/checkout/painel/relatorio-resultado-galpao › montar), da escolhida ('' = as
+   duas: o galpão). Não carregou: sem tabela (não se sabe), com o motivo */
+let rResp = null, rErro = '', rCarregando = false, rLido = null, rVez = 0;
+async function carregarResultado(){
+  const vez = ++rVez;
+  rCarregando = true; rErro = ''; $('rAtualizar').disabled = true;
+  desenharResultado();
+  try {
+    const r = await api('/galpao-relatorios-resultado');
+    if (vez !== rVez) return;
+    if (!RES.montar(r, null)) throw new Error('o servidor respondeu sem o resultado guardado');
+    rResp = r; rLido = new Date();
+  } catch (e) {
+    if (vez !== rVez) return;
+    rResp = null; rErro = e.message || 'erro';
+  }
+  rCarregando = false; $('rAtualizar').disabled = false;
+  desenharResultado();
+}
+function desenharResultado(){
+  const m = rResp ? RES.montar(rResp, empresaVale() || null) : null;
+  $('rAviso').textContent = rCarregando ? 'Lendo o resultado que a madrugada guardou…' : rErro ? 'Não deu pra ler o resultado: ' + rErro : '';
+  $('rAviso').className = 'msg' + (rErro ? ' erro' : '');
+  $('rLido').textContent = rLido ? 'lido às ' + rLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('rTabela').innerHTML = m ? RES.tabelaHtml(m) : '';
+  $('rNotas').innerHTML = m ? RES.notasHtml(m) : '';
+}
 /* 17/12 (passo 6f2c1) — 🏠 AS CASAS: a escolha vem pronta da rota (as duas empresas juntas — lib/galpao-casa › juntar); a tela só
    desenha (lib/checkout/painel/relatorio-casas-galpao). Não carregou: sem números (não se sabe), com o motivo — o da rota (a outra
    empresa que não respondeu: nada sugerido) */
@@ -1237,7 +1292,7 @@ function indiceVer(emp){
 function escolherEmpresa(id){
   empresaSel = id; predioAberto = null; sFiltro = null; cQuem = null; cOnde = null; pFiltro = null;   /* (o filtro de antes pode não existir na outra) */
   try { localStorage.setItem(GUARDA_E, empresaSel); } catch (e) { /* segue sem lembrar */ }
-  desenhar(); desenharSaidas(); desenharCaminho(); desenharParado();
+  desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); desenharResultado();
 }
 /* "O estoque contado da GOOD não carregou — …" (o que não veio não vira zero) */
 function semEmpresaTexto(oque, nome){ return oque + ' da ' + nome + ' não ' + (/^As /.test(oque) ? 'carregaram' : 'carregou') + ' — o aviso no alto da tela (ou o do relatório) diz por quê. Escolha "as duas" pra ver o resto.'; }
@@ -1253,6 +1308,7 @@ function abrir(qual, semLembrar){
   $('relParado').hidden = aberto !== 'parado';
   $('relEspaco').hidden = aberto !== 'espaco';
   $('relCasas').hidden = aberto !== 'casas';
+  $('relResultado').hidden = aberto !== 'resultado';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
@@ -1260,6 +1316,7 @@ function abrir(qual, semLembrar){
   if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }
   if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }
   if (aberto === 'casas') { if (!kResp && !kCarregando) carregarCasas(); else desenharCasas(); }
+  if (aberto === 'resultado') { if (!rResp && !rCarregando) carregarResultado(); else desenharResultado(); }
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;
