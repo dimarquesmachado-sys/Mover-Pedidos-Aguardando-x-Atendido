@@ -113,6 +113,11 @@
   input:focus{outline:2px solid var(--girassol);outline-offset:0}
   .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .linha input.grande{flex:1;min-width:200px;font-size:18px}
+  /* 20/12 — a ordem e o recorte do 📦 Todo o estoque: do tamanho do texto, na linha do filtro; o valor do produto embaixo do total */
+  .tudo-ctl select{padding:8px 10px;font-size:15px;max-width:44vw}
+  /* no celular: o filtro na linha dele, os dois menus lado a lado embaixo (meio a meio, alinhados) */
+  @media (max-width:560px){ .tudo-ctl{gap:6px} .tudo-ctl input.grande{flex:1 1 100%} .tudo-ctl select{flex:1 1 0;max-width:none;min-width:0;padding:7px 8px;font-size:14px} }
+  .rk-rs{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap}
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   button.perigo{border-color:var(--difere);color:var(--difere)}
@@ -861,7 +866,16 @@
     </div>
   </div>
   <div class="carta" data-painel="tudo" hidden>
-    <div class="linha"><input id="fTudo" class="grande" placeholder="Filtrar por nome, SKU ou EAN" autocomplete="off"></div>
+    <!-- 20/12 — o dono: "um filtro, menu, pra mostrar produto com mais qtdade, produto com maior valor em R$ … A a Z por prédios, R$ por
+         prédio". Na mesma linha do filtro (sem exagero de espaço): a ordem e o recorte (galpão todo / rua / prédio) -->
+    <div class="linha tudo-ctl"><input id="fTudo" class="grande" placeholder="Filtrar por nome, SKU ou EAN" autocomplete="off">
+      <select id="oTudo" aria-label="Ordem">
+        <option value="az">A → Z</option><option value="za">Z → A</option>
+        <option value="qtd-">Mais unidades</option><option value="qtd+">Menos unidades</option>
+        <option value="rs-" data-rs>Maior valor R$</option><option value="rs+" data-rs>Menor valor R$</option>
+      </select>
+      <select id="pTudo" aria-label="Onde"><option value="">Galpão todo</option></select>
+    </div>
     <div id="resumoTudo" class="msg"></div>
     <div id="tudo"></div>
   </div>
@@ -2739,9 +2753,16 @@ function desenharTudo(){
     $('resumoTudo').textContent = erroTudo ? '' : 'carregando…';   /* o erro está no aviso de cima */
     return;
   }
-  const r = INV.tudoHtml(indice, $('fTudo').value, 300);
+  /* 20/12 — a ordem e o recorte (o prédio escolhido some da lista se ficou sem nada contado: volta pro galpão todo) */
+  const oT = $('oTudo'), pT = $('pTudo'), comRs = INV.temCusto(indice);
+  if (typeof oT.querySelectorAll === 'function') oT.querySelectorAll('option[data-rs]').forEach((o) => { o.hidden = !comRs; o.disabled = !comRs; });
+  if (!comRs && /^rs/.test(oT.value)) oT.value = 'az';
+  const ondeAntes = pT.value;
+  pT.innerHTML = INV.opcoesRecorte(indice, ondeAntes);
+  if (pT.value !== ondeAntes) pT.value = '';
+  const r = INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: oT.value, onde: pT.value });
   $('tudo').innerHTML = r.html;
-  $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '') + (ADMIN_TELA ? '\n📊 Contado (fora a área de defeito):\n' + INV.resumoEmpresas(indice, CASA_TELA, vizinhaTudo, '\n') : '');   /* (11/12: só o admin) */
+  $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (pT.value ? ' em ' + pT.value + (r.totalRecorte ? ' · ' + r.totalRecorte : '') : '') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '') + (r.porValor && r.semCusto ? ' · ' + r.semCusto + (r.semCusto === 1 ? ' sem custo (no fim)' : ' sem custo (no fim)') : '') + (ADMIN_TELA ? '\n📊 Contado (fora a área de defeito):\n' + INV.resumoEmpresas(indice, CASA_TELA, vizinhaTudo, '\n') : '');   /* (11/12: só o admin) */
 }
 
 /* a planta é UMA só: mora no painel 🗺️ Planta e, na busca de um produto (fora do modo planta), desce pra dentro do
@@ -2907,6 +2928,7 @@ function acenderTopo(){
 window.addEventListener('scroll', acenderTopo, { passive: true });
 acenderTopo();
 $('fTudo').addEventListener('input', desenharTudo);
+$('oTudo').addEventListener('change', desenharTudo); $('pTudo').addEventListener('change', desenharTudo);   /* 20/12 — a ordem e o recorte */
 window.addEventListener('resize', ajustarPlanta);
 window.addEventListener('resize', folgaDaBarra);
 folgaDaBarra();

@@ -1,0 +1,141 @@
+{
+ "origem": "📦 Todo o estoque ordenado e recortado (20/12/2026) — o dono: mais quantidade, maior valor, A a Z, por prédio",
+ "_nota": "lib/checkout/painel/inventario-galpao.js (tudoHtml, opcoesRecorte, temCusto) e a tela localizacao.html — fora da lista por serem equivalentes: o empate sem A→Z (a lista já chega em A→Z e a ordem do JS é estável), o sem custo no fim do MAIOR valor (como 0 já iria pro fim), os prédios por texto (o número tem dois dígitos) e o prédio sem nada (o índice só tem prédio com peça)",
+ "testes": [
+  "scripts/teste-galpao-estoque-ordem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 sem ordem por unidades",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'qtd-': function (a, b) { return b.tot - a.tot || az(a, b); },",
+   "para": "'qtd-': function (a, b) { return a.tot - b.tot || az(a, b); },"
+  },
+  {
+   "nome": "o3 menos unidades invertido",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'qtd+': function (a, b) { return a.tot - b.tot || az(a, b); },",
+   "para": "'qtd+': function (a, b) { return b.tot - a.tot || az(a, b); },"
+  },
+  {
+   "nome": "o4 Z→A igual a A→Z",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'za': function (a, b) { return az(b, a); },",
+   "para": "'za': az,"
+  },
+  {
+   "nome": "o6 sem custo vem primeiro no menor valor",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'rs+': function (a, b) { return (a.valor == null) - (b.valor == null) || ",
+   "para": "'rs+': function (a, b) { return "
+  },
+  {
+   "nome": "o7 maior valor invertido",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(b.valor || 0) - (a.valor || 0) || az(a, b); },",
+   "para": "(a.valor || 0) - (b.valor || 0) || az(a, b); },"
+  },
+  {
+   "nome": "o8 custo 0 vira valor 0",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "valor: ('custo' in p) && p.custo > 0 ? tot * p.custo : null",
+   "para": "valor: ('custo' in p) ? tot * (p.custo || 0) : null"
+  },
+  {
+   "nome": "o9 o recorte não corta os lugares",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var locais = p.locais.filter(function (l) { return l.qtd > 0 && lugarNoRecorte(l.endereco, onde); });",
+   "para": "var locais = p.locais.filter(function (l) { return l.qtd > 0; });"
+  },
+  {
+   "nome": "o10 quem não tem nada no recorte aparece",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "}).filter(function (x) { return !onde || x.tot > 0; });",
+   "para": "});"
+  },
+  {
+   "nome": "o11 rua vira prefixo de texto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return onde.indexOf('-') >= 0 ? pr === onde : pr.split('-')[0] === onde;",
+   "para": "return pr.indexOf(onde) === 0;"
+  },
+  {
+   "nome": "o12 prédio inexistente vira o galpão todo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!onde) return true;\n    var pr = predioDe(endereco);\n    if (!pr) return false;",
+   "para": "    if (!onde) return true;\n    var pr = predioDe(endereco);\n    if (!pr) return true;"
+  },
+  {
+   "nome": "o13 minúscula não vale",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "onde = opc && opc.onde ? String(opc.onde).toUpperCase() : '';",
+   "para": "onde = opc && opc.onde ? String(opc.onde) : '';"
+  },
+  {
+   "nome": "o14 R$ aparece sem custo na tela",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var verValor = temCusto(indice);",
+   "para": "var verValor = true;"
+  },
+  {
+   "nome": "o15 a contagem de sem custo some",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var semCusto = verValor ? lista.filter(function (x) { return x.valor == null; }).length : 0;",
+   "para": "var semCusto = 0;"
+  },
+  {
+   "nome": "o18 o escolhido não fica marcado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(v === (atual || '') ? ' selected' : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "o19 rua de duas letras antes",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(ra[0].length - rb[0].length || (ra[0] < rb[0] ? -1 : 1))",
+   "para": "(ra[0] < rb[0] ? -1 : 1)"
+  },
+  {
+   "nome": "o20 a tela não passa o recorte",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "300, { ordem: oT.value, onde: pT.value });",
+   "para": "300, { ordem: oT.value });"
+  },
+  {
+   "nome": "o21 o menu de recorte não redesenha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('pTudo').addEventListener('change', desenharTudo);",
+   "para": ""
+  },
+  {
+   "nome": "o22 sem custo somado como zero (sem o + ?)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(valor > 0 && semCusto ? ' + ?' : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "o23 o total do recorte só dos mostrados",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var un = lista.reduce(",
+   "para": "var un = lista.slice(0, max).reduce("
+  },
+  {
+   "nome": "o24 o total sem custo vira R$ 0",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(valor > 0 ? reais(valor) : 'sem custo')",
+   "para": "('R$ ' + valor)"
+  },
+  {
+   "nome": "o25 o total fala de R$ sem custo na tela",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' un.' + (verValor ? ' · 💰 '",
+   "para": "' un.' + (true ? ' · 💰 '"
+  },
+  {
+   "nome": "o26 a tela não mostra o total do recorte",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(r.totalRecorte ? ' · ' + r.totalRecorte : '')",
+   "para": "('')"
+  }
+ ]
+}
