@@ -337,8 +337,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   rua, mas não foi feito em escala certinha em todas as direções), o dono escolheu "Aproximado pelo desenho". A escala sai das medidas
   da equipe: de cada prédio medido (vão + coluna) até o vizinho do mesmo lado, no desenho — a média das amostras a até 15% da mediana
   (o A-15→A-17 e o B-01, desenhados tortos, saem e são contados; com as ruas A e B medidas dá ~3,97 cm por px). O caminho é o mais
-  curto da bancada até a frente do prédio andando pelo corredor (uma grade de 4 px; os prédios são parede, inclusive a fresta entre
-  dois; a diagonal não corta quina). Cada posição ganha `metros` no mapa do esforço (`lib/galpao-esforco`) e, na mesma zona,
+  curto da bancada até a FRENTE do prédio (o lado virado pro corredor da rua dele) andando pelo corredor (uma grade de 4 px; os
+  prédios e as paredes desenhadas — atrás do E, da J par e da K — são parede, inclusive a fresta entre dois prédios; a diagonal não
+  corta quina). Cada posição ganha `metros` no mapa do esforço (`lib/galpao-esforco`) e, na mesma zona,
   `comparar` põe a de menos metros primeiro — é o que a casa (6f) e o 📥 Guardar (6g) usam. Nos 🏷️ Endereços, tocar num prédio
   mostra "🚶 ≈ X m da bancada", e o cartão do ✏️ Editar planta mostra do mais perto ao mais longe. Sem a bancada marcada, sem
   escala (menos de 3 vizinhos medidos, ou mais de um terço torto) ou sem caminho = sem metros, com o motivo — e a ordem de antes.

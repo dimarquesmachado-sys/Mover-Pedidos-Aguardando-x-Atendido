@@ -86,6 +86,32 @@ const med = (vao, montante) => ({ vao, montante });
   const aberto = D.caminhos({ geo: { moldura: [0, 0, 400, 400], predios: [['Y-01', 300, 300, 40, 40]], ruas: [] }, de: { x: 20, y: 20 } });
   assert.ok(aberto.px['Y-01'] > 360 && aberto.px['Y-01'] < 400, 'a diagonal: ' + aberto.px['Y-01']); }
 
+/* ═══ B2 — a frente do prédio e as paredes (Codex #1431) ═══ */
+{ /* uma rua X deitada: o lado ímpar embaixo do corredor, o par em cima; o nome no corredor */
+  const geo = { moldura: [0, 0, 600, 400], predios: [['X-01', 100, 250, 80, 60], ['X-03', 200, 250, 80, 60], ['X-02', 100, 90, 80, 60], ['X-04', 200, 90, 80, 60],
+    ['Y-01', 420, 100, 60, 200], ['Z-01', 10, 10, 30, 30]], ruas: [['X', 300, 180, 80, 30], ['Y', 500, 150, 20, 80]] };
+  const ruas = [{ rua: 'X', impar: [pr('X-01'), pr('X-03')], par: [pr('X-02'), pr('X-04')] }, { rua: 'Y', impar: [pr('Y-01')], par: [] }, { rua: 'Z', impar: [pr('Z-01')], par: [] }];
+  assert.deepStrictEqual(D.frentes({ geo, ruas }), { 'X-01': 'cima', 'X-03': 'cima', 'X-02': 'baixo', 'X-04': 'baixo', 'Y-01': 'dir', 'Z-01': null },
+    'a rua deitada (os prédios se espalham de lado): ímpar com a frente pra cima, par pra baixo; a rua de um prédio só pelo formato do nome; sem o nome, não se sabe');
+  /* um corredor que ESTÁ só na frente: a bancada atrás do X-01 (embaixo dele) — chegar à frente é dar a volta na fileira */
+  const fr = D.frentes({ geo, ruas });
+  const atras = D.caminhos({ geo, de: { x: 140, y: 360 }, frentes: fr }), qualquer = D.caminhos({ geo, de: { x: 140, y: 360 } });
+  assert.ok(qualquer.px['X-01'] < 50, 'sem a frente, por trás: só os ~45 px até ele: ' + qualquer.px['X-01']);
+  assert.ok(atras.px['X-01'] > 120, 'pela frente, dando a volta: ' + atras.px['X-01']);
+  assert.deepStrictEqual([qualquer.sem_frente, atras.sem_frente], [6, 1], 'sem a frente: qualquer lado, contado (o Z-01, rua sem nome no desenho)');
+  const m = D.caminhos({ geo, de: { x: 140, y: 360 }, frentes: fr });
+  assert.strictEqual(m.ok, true);
+  /* a parede desenhada é parede: com ela, o Y-01 (frente à direita) só se alcança dando a volta por baixo dela */
+  const comParede = Object.assign({}, geo, { paredes: [[540, 0, 5, 380]] });
+  const sem = D.caminhos({ geo, de: { x: 580, y: 200 }, frentes: fr }), com = D.caminhos({ geo: comParede, de: { x: 580, y: 200 }, frentes: fr });
+  assert.ok(sem.px['Y-01'] < 100 && com.px['Y-01'] > sem.px['Y-01'] + 200, 'a parede faz dar a volta: ' + sem.px['Y-01'] + ' → ' + com.px['Y-01']);
+  const torta = Object.assign({}, geo, { paredes: [[540, 0, 5], 'x', [540, 'a', 5, 380]] });
+  assert.strictEqual(D.caminhos({ geo: torta, de: { x: 580, y: 200 }, frentes: fr }).px['Y-01'], sem.px['Y-01'], 'parede fora do formato não entra');
+  /* as paredes do desenho de verdade */
+  const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8');
+  assert.deepStrictEqual(D.paredes(html), [[1000, 264, 4, 809], [226, 922, 5, 140], [226, 140, 5, 698]], 'atrás do E, da K e da J par');
+  assert.deepStrictEqual(D.paredes(''), []); }
+
 /* ═══ C — os metros ═══ */
 { const geo = { moldura: [0, 0, 1000, 400], predios: [0, 1, 2, 3, 4].map((i) => ['X-0' + (2 * i + 1), 50 + i * 100, 100, 90, 60]), ruas: [] };
   const ruas = [{ rua: 'X', impar: [1, 3, 5, 7, 9].map((n) => pr('X-0' + n)), par: [pr('X-02')] }];   /* o X-02 não está no desenho */
@@ -117,6 +143,16 @@ const ruasDe = P.ruas(), medidasDe = M.todas().medidas;
   assert.strictEqual(D.doGalpao(), d, 'guardada enquanto nada muda');
   const semMetro = Object.keys(d.predios).filter((c) => !Number.isFinite(d.predios[c]));
   assert.deepStrictEqual(semMetro, [], 'todo prédio do desenho alcançado pelo corredor');
+  assert.strictEqual(d.sem_frente, 0, 'todo prédio do desenho com a frente sabida');
+  const fr = D.frentes({ geo, ruas: ruasDe });
+  assert.deepStrictEqual(['A-01', 'A-02', 'B-01', 'E-01', 'E-02', 'F-01', 'G-01', 'G-02', 'J-01', 'J-02', 'K-01', 'L-01', 'M-02'].map((c) => fr[c]),
+    ['cima', 'baixo', 'cima', 'esq', 'dir', 'dir', 'baixo', 'cima', 'dir', 'esq', 'esq', 'cima', 'baixo'], 'a frente de cada um, virada pro corredor');
+  /* Codex #1431: a bancada atrás do A-08 (entre ele e a parede de cima) — a frente dele é na rua A: dá a volta na fileira */
+  const geoP = Object.assign({}, geo, { paredes: D.paredes(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8')) });
+  assert.ok(D.caminhos({ geo: geoP, de: { x: 600, y: 140 }, frentes: fr }).px['A-08'] > 400, 'por trás do A-08 não chega');
+  /* Codex #1431: da bancada (960, 450) até o H-02 tem que passar pela portinha de cima (a parede atrás do E) */
+  const semParede = D.caminhos({ geo, de: { x: 960, y: 450 }, frentes: fr }).px['H-02'], comParede = D.caminhos({ geo: geoP, de: { x: 960, y: 450 }, frentes: fr }).px['H-02'];
+  assert.ok(comParede > semParede + 80 && Math.abs(d.predios['H-02'] - comParede * d.cm_px / 100) < 0.1, 'a parede atrás do E: ' + semParede + ' → ' + comParede);
   /* 5 prédios adiante na mesma rua, do mesmo lado: ~5 × 2,37 m a mais */
   const dif = d.predios['B-13'] - d.predios['B-03'];
   assert.ok(dif > 10.5 && dif < 13, 'B-03 → B-13: ' + dif);

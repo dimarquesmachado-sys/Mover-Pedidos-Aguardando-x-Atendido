@@ -1,6 +1,6 @@
 {
  "origem": "Os metros (≈) da 🧰 bancada até cada prédio pelo corredor do desenho (20/12 — passo 6e2b do norte do estoque, D1; o dono escolheu \"Aproximado pelo desenho\")",
- "_nota": "lib/galpao-distancia.js (escala, caminhos, metros, a conta guardada), lib/galpao-esforco.js (metros nas posições e no comparar), a rota da planta e a tela dos Endereços. Equivalentes, fora da lista: tirar o 'menos de MIN_AMOSTRAS' do começo da escala (a conta das que ficam dá o mesmo recado, com o mesmo número) e tirar o '!parede[k]' da procura do prédio (a célula de parede nunca é alcançada: a distância dela fica infinita).",
+ "_nota": "lib/galpao-distancia.js (escala, caminhos, metros, a conta guardada), lib/galpao-esforco.js (metros nas posições e no comparar), a rota da planta e a tela dos Endereços. Equivalentes, fora da lista: tirar o 'menos de MIN_AMOSTRAS' do começo da escala (a conta das que ficam dá o mesmo recado, com o mesmo número) e tirar o '!parede[k]' da procura do prédio (a célula de parede nunca é alcançada: a distância dela fica infinita); e afrouxar o filtro das paredes passadas (a fora do formato vira NaN na conta e não marca célula nenhuma — o filtro é pra deixar isso claro, não muda o resultado).",
  "testes": [
   "scripts/teste-galpao-distancia.js",
   "scripts/teste-galpao-esforco.js"
@@ -41,6 +41,20 @@
   { "nome": "d17 a planta da tela sem os metros", "arquivo": "lib/checkout/rotas-enderecos.js",
     "de": "marcos: P.marcos(), distancia });", "para": "marcos: P.marcos() });" },
   { "nome": "d18 os metros com dois prédios marcados", "arquivo": "lib/checkout/painel/enderecos.html",
-    "de": "const dm = selecao.length === 1 && distanciaPlanta", "para": "const dm = distanciaPlanta" }
+    "de": "const dm = selecao.length === 1 && distanciaPlanta", "para": "const dm = distanciaPlanta" },
+  { "nome": "d19 o prédio por qualquer lado", "arquivo": "lib/galpao-distancia.js",
+    "de": "    const lado = fr[r[0]];", "para": "    const lado = null;" },
+  { "nome": "d20 as paredes não são parede", "arquivo": "lib/galpao-distancia.js",
+    "de": "const blocos = geo.predios.map((r) => r.slice(1)).concat((Array.isArray(geo.paredes) ? geo.paredes : [])", "para": "const blocos = geo.predios.map((r) => r.slice(1)).concat(([])" },
+  { "nome": "d21 o desenho de verdade sem as paredes", "arquivo": "lib/galpao-distancia.js",
+    "de": "{ paredes: paredes(html) }", "para": "{ paredes: [] }" },
+  { "nome": "d22 a frente virada pro lado de trás", "arquivo": "lib/galpao-distancia.js",
+    "de": "(cn[1] < c[1] ? 'cima' : 'baixo')", "para": "(cn[1] < c[1] ? 'baixo' : 'cima')" },
+  { "nome": "d23 a rua de um prédio só sem sentido", "arquivo": "lib/galpao-distancia.js",
+    "de": "    else if (n && n[3] !== n[4]) eixo", "para": "    else if (false) eixo" },
+  { "nome": "d24 os metros sem as frentes", "arquivo": "lib/galpao-distancia.js",
+    "de": "frentes: frentes({ geo: x.geo, ruas: x.ruas }) });", "para": "frentes: {} });" },
+  { "nome": "d25 a frente da rua em pé trocada", "arquivo": "lib/galpao-distancia.js",
+    "de": "(cn[0] < c[0] ? 'esq' : 'dir')", "para": "(cn[0] < c[0] ? 'dir' : 'esq')" }
  ]
 }
