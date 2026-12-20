@@ -81,6 +81,30 @@
       "arquivo": "lib/checkout/painel/relatorios-galpao.html",
       "de": "  $('rAviso').className = 'msg' + (rErro ? ' erro' : '');",
       "para": "  $('rAviso').className = 'msg';"
+    },
+    {
+      "nome": "t14 a outra empresa do resultado não conta",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "pTudo && pTudo.vizinha, doResultado]) if (r && r.id)",
+      "para": "pTudo && pTudo.vizinha]) if (r && r.id)"
+    },
+    {
+      "nome": "t15 o estoque que chega depois não refaz o resultado",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "  desenharResultado();   /* (20/12, o Codex no #1429: a outra empresa pode ter chegado agora",
+      "para": "  void 0;   /* (20/12, o Codex no #1429: a outra empresa pode ter chegado agora"
+    },
+    {
+      "nome": "t16 o resultado não redesenha as empresas",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "function desenharResultado(){\n  desenharEmpresas();",
+      "para": "function desenharResultado(){\n  void 0;"
+    },
+    {
+      "nome": "t17 a outra empresa é a daqui",
+      "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+      "de": "(e) => e && e.id && (!CASA || String(e.id) !== String(CASA.id))) : null;",
+      "para": "(e) => e && e.id) : null;"
     }
   ],
   "_nota": "O CSS da tabela (a largura no notebook, a seta ao lado no notebook e embaixo no celular) é conferido no print do navegador (320/360/412 e notebook), não nesta caixa de areia."

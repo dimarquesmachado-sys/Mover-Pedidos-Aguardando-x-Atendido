@@ -1697,6 +1697,19 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     /* ?r=resultado abre direto nele */
     const t2 = abrir({ busca: '?r=resultado', resultado: () => RESP }); await folga();
     assert.deepStrictEqual([t2.relAberto(), t2.pedidos.filter((x) => x[0] === marca.PREFIXO + '/galpao-relatorios-resultado').length], ['resultado', 1]);
+    /* (o Codex, #1429) a GOOD lembrada no aparelho e o estoque contado que chega DEPOIS do resultado: a escolha vale já pelo resultado
+       (ele diz quem é a outra empresa) — e, quando o resultado não diz, vale assim que o estoque contado chega */
+    { let solta = null;
+      const tudoTarde = () => new Promise((ok) => { solta = () => ok({ ok: true, produtos: [], vizinha: { id: 'good', nome: 'GOOD' } }); });
+      const t3 = abrir({ busca: '?r=resultado', outros: { galpao_relatorio_empresa: 'good' }, tudo: tudoTarde, resultado: () => RESP }); await folga();
+      assert.deepStrictEqual([typeof solta, t3.el('rTabela').innerHTML === RR.tabelaHtml(RR.montar(RESP, 'good')), /data-rel-empresa="good"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-rel-empresa="good"/.test(t3.el('empresas').innerHTML)],
+        ['function', true, true], 'a GOOD já pelo resultado: ' + t3.el('empresas').innerHTML);
+      solta(); await folga();
+      const SÓ = { ok: true, hoje: '2026-12-19', empresas: [RESP.empresas[0]] };
+      const t4 = abrir({ busca: '?r=resultado', outros: { galpao_relatorio_empresa: 'good' }, tudo: tudoTarde, resultado: () => SÓ }); await folga();
+      assert.strictEqual(t4.el('rTabela').innerHTML, RR.tabelaHtml(RR.montar(SÓ, null)), 'sem saber da GOOD ainda: as duas');
+      solta(); await folga();
+      assert.strictEqual(t4.el('rTabela').innerHTML, RR.tabelaHtml(RR.montar(SÓ, 'good')), 'o estoque contado chegou: a GOOD lembrada vale'); }
   }
 
   /* ═══ D — a ligação de verdade ═══ */

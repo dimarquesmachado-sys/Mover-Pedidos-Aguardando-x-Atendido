@@ -655,6 +655,7 @@ async function carregar(){
   desenharSaidas();   /* (o mapa de calor é desenhado em cima da planta) */
   desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */
   desenharParado();    /* (o parado e o espaço são contas em cima do estoque contado e da planta) */
+  desenharResultado();   /* (20/12, o Codex no #1429: a outra empresa pode ter chegado agora — a escolha lembrada passa a valer) */
 }
 function desenhar(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
@@ -1182,6 +1183,7 @@ async function carregarResultado(){
   desenharResultado();
 }
 function desenharResultado(){
+  desenharEmpresas();   /* (a outra empresa pode ter vindo só pelo resultado) */
   const m = rResp ? RES.montar(rResp, empresaVale() || null) : null;
   $('rAviso').textContent = rCarregando ? 'Lendo o resultado que a madrugada guardou…' : rErro ? 'Não deu pra ler o resultado: ' + rErro : '';
   $('rAviso').className = 'msg' + (rErro ? ' erro' : '');
@@ -1276,7 +1278,9 @@ $('pOrdenar').addEventListener('change', (ev) => {
 /* ═══════════════════════════════════ (13/12) A EMPRESA DOS RELATÓRIOS ═══════════════════════════════════ */
 /* a outra empresa do galpão: a que o estoque contado disse — ou, sem ele, a que as saídas e as viagens disseram */
 function vizinhaConhecida(){
-  for (const r of [vizinhaEstoque, sResp && sResp.vizinha, cResp && cResp.vizinha, pTudo && pTudo.vizinha]) if (r && r.id) return { id: String(r.id), nome: String(r.nome || r.id) };
+  /* (20/12, o Codex no #1429) e a que o 📈 resultado disse: aberta direto nele, a escolha lembrada vale antes do estoque contado chegar */
+  const doResultado = rResp && Array.isArray(rResp.empresas) ? rResp.empresas.find((e) => e && e.id && (!CASA || String(e.id) !== String(CASA.id))) : null;
+  for (const r of [vizinhaEstoque, sResp && sResp.vizinha, cResp && cResp.vizinha, pTudo && pTudo.vizinha, doResultado]) if (r && r.id) return { id: String(r.id), nome: String(r.nome || r.id) };
   return null;
 }
 function empresas(){ return REL.empresasDoGalpao(CASA, vizinhaConhecida()); }
