@@ -116,7 +116,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
-| 10e | O painel do resultado: o galpão está melhorando? | 🔄 ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · ⬜ (10e3) a aba 📈 no 📊 Relatórios (a semana contra a anterior) · ⬜ (10e4) a ocupação por VOLUME |
+| 10e | O painel do resultado: o galpão está melhorando? | 🔄 ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ⬜ (10e3b) a aba 📈 no 📊 Relatórios · ⬜ (10e4) a ocupação por VOLUME |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
 que o galpão já mostrou (6c), quem sai muito (6d) e quanto custa cada lugar (6e). Cada um usa só os de antes. 6f dá a cada
@@ -823,6 +823,12 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
   em 3 posições ou mais. A foto que não sai deixa o dia sem ela, com o porquê. **A ocupação por VOLUME** (o volume das caixas ÷ o
   das posições — "espaço de verdade, não só posição com algo") fica pro 10e4: precisa do volume de cada posição e de cada item, e
   durante o inventário a posição sem contagem não é vazia.
+- **Feito (10e3a, 19/12) — a rota e a conta da semana.** `GET <prefixo>/galpao-relatorios-resultado` (só admin): o resultado guardado
+  das duas empresas do galpão (a vizinha fora: dita, nunca como "nenhum dia"). A conta (`lib/checkout/painel/relatorio-resultado-galpao`,
+  pura): ESTA semana são os 7 dias até ontem e a ANTERIOR, os 7 de antes; só o dia que TODAS as empresas da conta gravaram vale (o de
+  uma só seria o galpão pela metade); a % é soma ÷ soma, o "por dia" é soma ÷ dias; a medida que um dia não tem, ou sem de onde dividir,
+  fica "—"; o 🔴 da semana com reposição sem a cor fica "—"; a foto do espaço é a do dia mais novo da semana que todas têm; ▲ melhor / ▼
+  pior pelo "bom é" de cada medida. As duas empresas (o galpão) ou uma escolhida; a que não respondeu deixa o galpão sem número (dito).
 
 ---
 

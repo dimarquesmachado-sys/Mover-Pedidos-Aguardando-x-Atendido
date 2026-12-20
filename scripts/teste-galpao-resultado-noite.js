@@ -201,7 +201,7 @@ const M = { l: 40, a: 30, p: 20 };
     assert.deepStrictEqual([r.ok, Object.keys(r.gravados), r.faltou.map((f) => f.dia), r.gravados[ONTEM] && r.gravados[ONTEM].visitas.total], [true, [ONTEM], [ANTEONTEM], 3], JSON.stringify(r.faltou));
     assert.ok(/ficou de fora: 2026-12-17 — o histórico lido não chega no começo do dia/.test(GR.texto(r)), GR.texto(r)); }
   /* as três empresas se apresentam com o resultado da madrugada (a peça única das rotas de operação) */
-  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('resultadoDaNoite: _rotasGalpaoLocal.resultadoDaNoite });'), 'o WMS da empresa não entrega o resultado da madrugada');
+  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('resultadoDaNoite: _rotasGalpaoLocal.resultadoDaNoite,'), 'o WMS da empresa não entrega o resultado da madrugada');
 
   _fim = true;
   console.log('ok — 📈 o resultado do dia, de madrugada: ontem e anteontem gravados (o de antes fica); o desfazer da manhã tira o de ontem; a cor da reposição no histórico; sem os conferidos, pedidos null; o que não lê é erro, nada gravado por cima; a etapa pelo WMS da empresa (a GOOD sem ele, a AMB desligada)');

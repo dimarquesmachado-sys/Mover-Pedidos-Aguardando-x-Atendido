@@ -1,0 +1,231 @@
+{
+  "origem": "19/12/2026 — passo 10e3a do norte do estoque: 📈 o resultado nos 📊 Relatórios — a conta da semana (lib/checkout/painel/relatorio-resultado-galpao) e a rota (lib/checkout/rotas-galpao-relatorios › resultado)",
+  "testes": [
+    "scripts/teste-galpao-relatorio-resultado.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 a semana inclui hoje",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    for (var i = 7; i >= 1; i--) atual.push(diaMais(hoje, -i));",
+      "para": "    for (var i = 6; i >= 0; i--) atual.push(diaMais(hoje, -i));"
+    },
+    {
+      "nome": "a2 a anterior encosta errado",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    for (var j = 14; j >= 8; j--) anterior.push(diaMais(hoje, -j));",
+      "para": "    for (var j = 13; j >= 7; j--) anterior.push(diaMais(hoje, -j));"
+    },
+    {
+      "nome": "a4 o dia de uma empresa só vale",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "      if (!emps.length || !emps.every(function (e) { return objeto(e.dias[d]); })) return;",
+      "para": "      if (!emps.length || !emps.some(function (e) { return objeto(e.dias[d]); })) return;"
+    },
+    {
+      "nome": "a5 a zona não sabida no denominador",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "var b = s.visitas - s.sem_zona;",
+      "para": "var b = s.visitas;"
+    },
+    {
+      "nome": "a6 a % como média das %",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "return s.tem.visitas && b > 0 ? (s.ouro + s.mao) / b : null;",
+      "para": "return s.tem.visitas && b > 0 ? (s.ouro) / b : null;"
+    },
+    {
+      "nome": "a7 o por dia sem dividir",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "return s.tem.descidas && s.dias > 0 ? s.descidas / s.dias : null;",
+      "para": "return s.tem.descidas && s.dias > 0 ? s.descidas : null;"
+    },
+    {
+      "nome": "a8 por 100 pedidos com os dias sem pedido",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "if (n(r.pedidos) !== null) { s.descidas_com_pedido += r.descidas; s.pedidos += r.pedidos; }",
+      "para": "s.descidas_com_pedido += r.descidas; s.pedidos += n(r.pedidos) || 0;"
+    },
+    {
+      "nome": "a9 o 🔴 com reposição sem cor",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "s.dias > 0 && s.sem_cor === 0 ? s.vermelha / s.dias : null;",
+      "para": "s.dias > 0 ? s.vermelha / s.dias : null;"
+    },
+    {
+      "nome": "a10 o registro sem o campo vira zero",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "} else s.tem.viagens = false;",
+      "para": "}"
+    },
+    {
+      "nome": "a11 a viagem: trocas por bipe",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "return s.tem.viagens && s.viagens > 0 ? s.trocas / s.viagens : null; } },\n    { id: 'voltas'",
+      "para": "return s.tem.viagens && s.viagens > 0 ? s.trocas / s.dias : null; } },\n    { id: 'voltas'"
+    },
+    {
+      "nome": "a12 o número torto conta",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "  var n = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; };",
+      "para": "  var n = function (v) { return typeof v === 'number' ? v : null; };"
+    },
+    {
+      "nome": "a13 a foto de um dia em que uma não tem",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "      if (emps.every(function (e) { return objeto(e.dias[d].espaco); })) {",
+      "para": "      if (emps.some(function (e) { return objeto(e.dias[d].espaco); })) {"
+    },
+    {
+      "nome": "a14 as mal usadas somadas",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "          if (mal === null && n(f.mal_usadas) !== null) mal = f.mal_usadas;",
+      "para": "          if (n(f.mal_usadas) !== null) mal = (mal || 0) + f.mal_usadas;"
+    },
+    {
+      "nome": "a15 os espalhados de uma só",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "          if (n(f.espalhados) !== null) esp += f.espalhados; else temEsp = false;",
+      "para": "          if (n(f.espalhados) !== null) esp = f.espalhados; else temEsp = false;"
+    },
+    {
+      "nome": "a16 o melhor ao contrário",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "(m.bom === 'subir' ? d > 0 : d < 0) ? 'melhor' : 'pior';",
+      "para": "(m.bom === 'subir' ? d < 0 : d > 0) ? 'melhor' : 'pior';"
+    },
+    {
+      "nome": "a17 sem o igual",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "t = Math.abs(d) < 1e-9 ? 'igual' :",
+      "para": "t = false ? 'igual' :"
+    },
+    {
+      "nome": "a18 a empresa que não respondeu: o galpão pela metade",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    var emps = falta.length ? [] : daConta;",
+      "para": "    var emps = daConta.filter(function (e) { return objeto(e.dias); });"
+    },
+    {
+      "nome": "a19 a escolhida não filtra",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    var daConta = escolha ? todas.filter(function (e) { return String(e.id) === String(escolha); }) : todas;",
+      "para": "    var daConta = todas;"
+    },
+    {
+      "nome": "a20 o motivo menos comum",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "if (!motivo || atual.motivos[k] > motivo.vezes) motivo =",
+      "para": "if (!motivo || atual.motivos[k] < motivo.vezes) motivo ="
+    },
+    {
+      "nome": "a21 a % sem arredondar",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    if (fmt === 'pct') return Math.round(v * 100) + '%';",
+      "para": "    if (fmt === 'pct') return (v * 100) + '%';"
+    },
+    {
+      "nome": "a22 o decimal com ponto",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    return v.toFixed(casas).replace('.', ',');",
+      "para": "    return v.toFixed(casas);"
+    },
+    {
+      "nome": "a23 o não se sabe vira zero",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    if (typeof v !== 'number' || !isFinite(v)) return '—';",
+      "para": "    if (typeof v !== 'number' || !isFinite(v)) return '0';"
+    },
+    {
+      "nome": "a24 sem a seta",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "      var t = l.tendencia ? ' <span class=\"rr-t rr-' + l.tendencia + '\">' + esc(TENDENCIA[l.tendencia]) + '</span>' : '';",
+      "para": "      var t = '';"
+    },
+    {
+      "nome": "a25 as notas sem escapar",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    return n.map(function (t) { return '<div class=\"rl-nota\">' + esc(t) + '</div>'; }).join('');",
+      "para": "    return n.map(function (t) { return '<div class=\"rl-nota\">' + t + '</div>'; }).join('');"
+    },
+    {
+      "nome": "a26 sem o aviso da que não carregou",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "    if (m.falta.length) n.push('⚠️ O resultado da '",
+      "para": "    if (false) n.push('⚠️ O resultado da '"
+    },
+    {
+      "nome": "a27 sem o aviso da cor",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "      if (m.atual.sem_cor > 0 || m.anterior.sem_cor > 0) n.push(",
+      "para": "      if (false) n.push("
+    },
+    {
+      "nome": "a28 a soma das guardadas sem o campo vira zero",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "        } else s.tem.guardadas = false;",
+      "para": "        }"
+    },
+    {
+      "nome": "a29 as recontagens sem o campo viram zero",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "} else s.tem.recontagens = false;",
+      "para": "}"
+    },
+    {
+      "nome": "a30 as visitas tortas viram zero",
+      "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+      "de": "s.sem_zona += vi.sem_zona; } else s.tem.visitas = false;",
+      "para": "s.sem_zona += vi.sem_zona; }"
+    },
+    {
+      "nome": "b1 a rota responde sem sessão",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO && p !== RESULTADO) return false;\n    const sess",
+      "para": "    if (p !== TELA && p !== SAIDAS && p !== CAMINHO && p !== RESULTADO) return false;\n    if (p === RESULTADO) return resultado(res);\n    const sess"
+    },
+    {
+      "nome": "b2 a rota fora da lista",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "p !== TELA && p !== SAIDAS && p !== CAMINHO && p !== RESULTADO) return false;",
+      "para": "p !== TELA && p !== SAIDAS && p !== CAMINHO) return false;"
+    },
+    {
+      "nome": "b3 a vizinha fora some calada",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "      empresas.push(Object.assign({ id: String(v.id), nome, dias: dela.ok ? dela.dados.dias : null }, dela.ok ? {} : { erro: dela.erro }));",
+      "para": "      if (dela.ok) empresas.push({ id: String(v.id), nome, dias: dela.dados.dias });"
+    },
+    {
+      "nome": "b4 a vizinha fora como nenhum dia",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "nome, dias: dela.ok ? dela.dados.dias : null }",
+      "para": "nome, dias: dela.ok ? dela.dados.dias : {} }"
+    },
+    {
+      "nome": "b5 o daqui que não lê vira vazio",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "    if (!meu.ok) { json(res, 500, { ok: false, erro: meu.erro }); return true; }\n    const empresas",
+      "para": "    if (!meu.ok) meu.dados = { dias: {} };\n    const empresas"
+    },
+    {
+      "nome": "b6 o guardado torto passa",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "return r && r.ok === true && r.dados && typeof r.dados.dias === 'object' && r.dados.dias && !Array.isArray(r.dados.dias) ? r :",
+      "para": "return r && r.ok === true && r.dados ? r :"
+    },
+    {
+      "nome": "b7 hoje em UTC",
+      "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+      "de": "    json(res, 200, { ok: true, hoje: GRES.diaSP(agora), empresas });",
+      "para": "    json(res, 200, { ok: true, hoje: new Date(agora).toISOString().slice(0, 10), empresas });"
+    },
+    {
+      "nome": "b8 a peça lê outro arquivo",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "  rotasGalpaoLocal.resultadoGuardado = () => GRES.ler(path.join(CACHE_DIR, GRES.ARQUIVO));",
+      "para": "  rotasGalpaoLocal.resultadoGuardado = () => GRES.ler(path.join(CACHE_DIR, 'x-' + GRES.ARQUIVO));"
+    }
+  ],
+  "_nota": "Não registrada: o formato do `hoje` (a3 — o /AAAA-MM-DD/ de semanas): no Node o Date.parse de 'AAAA-MM-DDT12:00:00Z' já recusa o torto, então a mutação não muda nada aqui; fica pelo navegador, que pode ser mais frouxo."
+}
