@@ -157,6 +157,7 @@
   .conf-caixa h3{margin:0 0 8px;font-size:18px} .conf-caixa p{margin:0 0 16px;font-size:15px;color:var(--calmo);overflow-wrap:anywhere}
   .conf-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px} .conf-bts > button{flex:1 1 auto;white-space:nowrap}   /* (o texto do botão não quebra: não cabendo os dois, um desce — cada um na largura toda) */
   button.apaga{background:var(--difere);border-color:var(--difere);color:#1c0606}
+  button.pequeno{padding:5px 10px;font-size:13px;min-height:0}   /* (20/12) ação secundária: o botão do tamanho do texto */
   .previas{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
   /* 01/12 — o quadro branco é SÓ a etiqueta (o canvas, com a moldura dele); a legenda fica fora, na cor da tela, do
      tamanho do quadro. Era tudo num quadro branco só, e o dono leu a legenda como rodapé impresso: "ali no rodapé da
@@ -248,6 +249,12 @@
     .pl-zoom{right:6px;bottom:14px} }
   .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}   /* a planta no meio do card */
   .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
+  /* 20/12 (6e2a) — a 🧰 bancada e a 🚚 doca no desenho (mapa-galpao.marcarMarcos): a etiqueta no ponto, sem pegar o toque.
+     Marcando, o desenho mostra a mira */
+  .pl-desenho .pl-marco{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-size:13px;font-weight:700;
+       line-height:1;padding:3px 7px;border-radius:9px;background:var(--girassol);color:#1a1406;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .pl-quadro.marcando,.pl-quadro.marcando button{cursor:crosshair}
+  .marco-aviso{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .marco-aviso[hidden]{display:none}
   .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
        border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
   /* 01/12 — a planta escura (opção 3, contorno): o escolhido em amarelo VIVO ("deixa o amarelo mais brilhante") */
@@ -413,6 +420,7 @@
         <span id="msgMapa" class="msg"></span>
       </div>
     </div>
+    <div id="marcoAviso" class="msg alerta marco-aviso" hidden><span id="marcoTexto"></span> <button type="button" class="pequeno" onclick="marcoParar()">Cancelar</button></div>
     <div id="casaPlanta"><div id="plantaRolagem" class="pl-rolagem" hidden><div id="planta" class="pl-quadro">{{PLANTA}}</div></div><div class="pl-zoom" id="zoomBarra" role="group" aria-label="Zoom da planta" hidden><button type="button" id="zoomMenos" onclick="zoomPlanta('menos')" aria-label="Diminuir a planta" title="Diminuir">−</button><button type="button" id="zoomMais" onclick="zoomPlanta('mais')" aria-label="Aumentar a planta" title="Aumentar">+</button><button type="button" id="zoomInteira" onclick="zoomPlanta('inteira')" aria-pressed="false" aria-label="Ver a planta inteira" title="O galpão todo na largura da tela">⤢</button></div></div>
     <div id="plantaNovos"></div>
     <div id="mapa" class="mapa" hidden></div>
@@ -714,6 +722,8 @@ async function carregarMapa(){
     M.marcarDefeito($('planta'), planta); M.marcarDefeito($('mapa'), planta);   /* 02/12: a área de defeito marcada */
     $('plantaNovos').innerHTML = M.novosHtml(planta, selecao);
     ultimaMudanca = j.ajustes || null;
+    marcosPlanta = j.marcos || null;   /* 20/12 (6e2a): a 🧰 bancada e a 🚚 doca no desenho */
+    M.marcarMarcos($('planta'), marcosPlanta && marcosPlanta.ok ? marcosPlanta : null);
     selecaoMudou();
     primMontar();
     editarMontar();
@@ -736,6 +746,7 @@ function selecaoMudou(){
   $('btMapaImprimir').disabled = true; $('btMapaImprimir').textContent = '🖨️ Imprimir'; $('btMapaPdf').disabled = true;
 }
 function tocarNoMapa(ev){
+  if (marcando) { tocarMarco(ev); return; }   /* (20/12) marcando a 🧰 bancada ou a 🚚 doca: o toque vira o ponto, não escolhe o prédio */
   const b = ev.target.closest('button');
   if (!b || !planta || b.disabled) return;
   if (b.dataset.predio) selecao = M.alternar(selecao, b.dataset.predio);
@@ -770,9 +781,73 @@ function editarMontar(){
   ePl('eDefeitos').textContent = 'Área de defeito hoje: ' + (defs.length ? defs.join(', ') : 'nenhuma') + '. O que for contado nela é produto com defeito: fica fora do estoque bom (o GERAL) na ✅ Aprovação.';
   const nivelU = u.ultima && u.ultima.nivel ? 'nível ' + String(u.ultima.nivel).padStart(2, '0') : 'nível';
   ePl('eUltima').textContent = u.erro ? '⚠️ ' + u.erro : u.ultima ? 'Última mudança: ' + u.ultima.codigo + ' (' + ({ editar: 'medidas', novo: 'acrescentado', tirar: 'tirado', defeito: u.ultima.para && u.ultima.para.defeito ? 'virou área de defeito' : 'deixou de ser área de defeito',
-    chapa: nivelU + (u.ultima.para && u.ultima.para.chapa ? ' virou chapa' : ' deixou de ser chapa') }[u.ultima.acao] || u.ultima.acao) + ')' + (u.ultima.por ? ' por ' + u.ultima.por : '') + ' em ' + new Date(u.ultima.em).toLocaleString('pt-BR') : '';
+    chapa: nivelU + (u.ultima.para && u.ultima.para.chapa ? ' virou chapa' : ' deixou de ser chapa'), marco: u.ultima.para ? 'marcada no desenho' : 'marca tirada' }[u.ultima.acao] || u.ultima.acao) + ')' + (u.ultima.por ? ' por ' + u.ultima.por : '') + ' em ' + new Date(u.ultima.em).toLocaleString('pt-BR') : '';
   ePl('eUltima').className = 'msg' + (u.erro ? ' erro' : '');
+  marcosMontar();
   editarEscolheu(); novoMudou();
+}
+/* ── 20/12 (passo 6e2a do docs/NORTE-ESTOQUE-INTELIGENTE.md, D1) — 🧰 A BANCADA de embalagem e 🚚 A DOCA de entrada. O dono:
+   "Você marca uma vez no desenho da planta onde ficam a bancada de embalagem e a doca. Aí a distância de cada posição vira
+   metros e a escolha da casa melhora." O admin toca em "Marcar a bancada": a tela vai pro desenho e o PRÓXIMO toque nele
+   vira o ponto (no lugar de escolher o prédio). Marcar de novo muda o lugar; "tirar" apaga a marca. ── */
+let marcosPlanta = null, marcando = null;
+const NOME_MARCO = { bancada: 'a bancada de embalagem', doca: 'a doca de entrada' };
+function marcosMontar(){
+  const m = marcosPlanta;
+  if (!ePl('eMarcos')) return;
+  const sabe = !!(m && m.ok);
+  ePl('eMarcos').textContent = !m ? '' : !sabe ? '⚠️ Não deu pra ler as marcas: ' + (m.erro || 'sem resposta') :
+    '🧰 Bancada: ' + (m.bancada ? 'marcada' : 'ainda não marcada') + ' · 🚚 Doca: ' + (m.doca ? 'marcada' : 'ainda não marcada') + '.';
+  ePl('eMarcos').className = 'msg' + (m && !sabe ? ' erro' : '');
+  ['bancada', 'doca'].forEach((k) => {
+    const nome = k === 'bancada' ? 'Bancada' : 'Doca', tem = sabe && !!m[k];
+    ePl('btMarco' + nome).textContent = (k === 'bancada' ? '🧰 ' : '🚚 ') + (tem ? 'Mudar' : 'Marcar') + ' a ' + k;
+    ePl('btMarco' + nome).disabled = !sabe || mudandoPlanta;
+    ePl('btMarco' + nome + 'Tirar').hidden = !tem; ePl('btMarco' + nome + 'Tirar').disabled = mudandoPlanta;
+  });
+}
+function marcoComecar(tipo){
+  if (!comEditor() || mudandoPlanta || !NOME_MARCO[tipo]) return;
+  marcando = tipo;
+  verAba('mapa'); verMapa('planta');
+  $('marcoTexto').textContent = (tipo === 'bancada' ? '🧰' : '🚚') + ' Toque no desenho onde fica ' + NOME_MARCO[tipo] + '.';
+  $('marcoAviso').hidden = false; $('planta').classList.add('marcando');
+  $('marcoAviso').scrollIntoView({ block: 'nearest' });
+}
+function marcoParar(){
+  marcando = null;
+  $('marcoAviso').hidden = true; $('planta').classList.remove('marcando');
+}
+/* o toque no desenho, marcando (o tocarNoMapa manda pra cá, no lugar de escolher o prédio): vira o ponto */
+function tocarMarco(ev){
+  if (!marcando) return;
+  if (ev.preventDefault) ev.preventDefault();
+  const d = document.querySelector('#planta .pl-desenho');
+  if (!d) return;
+  const ex = Number(d.style.getPropertyValue('--ex')) || 1, ey = Number(d.style.getPropertyValue('--ey')) || 1;
+  const pt = M.pontoDoToque(ev.clientX, ev.clientY, d.getBoundingClientRect(), d.offsetWidth / ex, d.offsetHeight / ey);
+  if (!pt) { $('marcoTexto').textContent = '⚠️ Esse toque ficou fora do desenho. Toque dentro do galpão, onde fica ' + NOME_MARCO[marcando] + '.'; return; }
+  const tipo = marcando;
+  if (!confirm('Marcar aqui ' + NOME_MARCO[tipo] + '?')) return;
+  marcoParar();
+  mudarMarco({ acao: 'marco', tipo, x: pt.x, y: pt.y });
+}
+function marcoTirar(tipo){
+  if (!NOME_MARCO[tipo] || !confirm('Tirar a marca d' + NOME_MARCO[tipo] + ' do desenho?\n\nSem ela, a distância de cada posição volta a ser só a ordem da rua.')) return;
+  mudarMarco({ acao: 'marco', tipo, tirar: true });
+}
+async function mudarMarco(corpo){
+  if (mudandoPlanta) return;
+  mudandoPlanta = true; marcosMontar();
+  const onde = comEditor() && !ePl('cartaEditar').hidden ? 'msgEditar' : 'msgMapa';
+  msg(onde, 'gravando…');
+  try {
+    const j = await api('/enderecos-planta-mudar', corpo);
+    const nome = NOME_MARCO[j.tipo] || 'a marca';
+    await carregarMapa();   /* (antes da mensagem: o mapa recarregado limpa a linha do 🗺️ Mapa) */
+    msg(onde, j.igual ? 'Nada mudou: ' + nome + ' já está assim.' : '✅ ' + nome.charAt(0).toUpperCase() + nome.slice(1) + (j.marco ? ' marcada no desenho.' : ' tirada do desenho.'), 'ok');
+  } catch (e) { msg(onde, '⚠️ ' + e.message, 'erro'); }
+  finally { mudandoPlanta = false; marcosMontar(); }
 }
 /* o prédio escolhido: as medidas dele nos campos; o 🗑️ só pro último que o painel acrescentou num lado */
 function editarEscolheu(){
@@ -912,6 +987,7 @@ const ABAS = ['mapa', 'faixa', 'um', 'lista', 'prim', 'car', 'cxm', 'editar'];
 const comEditor = () => !!document.querySelector('#cartaEditar');   /* a aba ✏️ Planta só vem na página do admin */
 function verAba(qual){
   const a = ABAS.indexOf(qual) >= 0 && (qual !== 'editar' || comEditor()) ? qual : 'mapa';   /* a ✏️ Planta só existe pro admin */
+  if (a !== 'mapa' && marcando) marcoParar();   /* (20/12) saiu do desenho: o toque não vira mais a marca */
   document.querySelectorAll('[data-painel]').forEach((q) => { q.hidden = q.dataset.painel !== a; });
   document.querySelectorAll('.modos [data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === a)));
   try { localStorage.setItem('enderecos_aba', a); } catch (e) { /* sem armazenamento: só não lembra */ }
@@ -937,6 +1013,7 @@ function verImpressoras(){ abrirFechar('btImp', 'painelImp'); }
    no celular */
 function verMapa(qual){
   const ehPlanta = qual === 'planta';
+  if (!ehPlanta && marcando) marcoParar();
   $('plantaRolagem').hidden = !ehPlanta; $('mapa').hidden = ehPlanta;
   $('zoomBarra').hidden = !ehPlanta;   /* o − + Inteira é da planta: na lista some */
   $('vPlanta').setAttribute('aria-pressed', String(ehPlanta)); $('vLista').setAttribute('aria-pressed', String(!ehPlanta));
