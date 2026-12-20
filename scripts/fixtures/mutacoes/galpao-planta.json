@@ -172,8 +172,8 @@
   {
    "nome": "r4 planta sem os totais",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "json(res, 200, { ok: true, ruas: P.ruas(), totais: P.totais(), ajustes: P.ajustesInfo() });",
-   "para": "json(res, 200, { ok: true, ruas: P.ruas(), ajustes: P.ajustesInfo() });"
+   "de": "json(res, 200, { ok: true, ruas: P.ruas(), totais: P.totais(), ajustes: P.ajustesInfo(), marcos: P.marcos() });",
+   "para": "json(res, 200, { ok: true, ruas: P.ruas(), ajustes: P.ajustesInfo(), marcos: P.marcos() });"
   },
   {
    "nome": "m1 esquerda marca a direita",

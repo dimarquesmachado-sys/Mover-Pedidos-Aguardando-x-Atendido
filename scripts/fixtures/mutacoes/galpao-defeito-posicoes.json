@@ -51,8 +51,8 @@
   {
    "nome": "n8 gravar perde as posições marcadas",
    "arquivo": "lib/galpao-planta-ajustes.js",
-   "de": "defeitoPos: aj.defeitoPos || {}, chapas: aj.chapas || {}, historico: (aj.historico",
-   "para": "chapas: aj.chapas || {}, historico: (aj.historico"
+   "de": "defeitoPos: aj.defeitoPos || {}, chapas: aj.chapas || {}, marcos:",
+   "para": "chapas: aj.chapas || {}, marcos:"
   },
   {
    "nome": "n9 a rota exige o prédio inteiro vazio pra uma posição",

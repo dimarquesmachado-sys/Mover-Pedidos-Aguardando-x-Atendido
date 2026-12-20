@@ -93,7 +93,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | O caminho do estoquista (ordem das ruas, voltas) | ✅ | `lib/galpao-caminho` |
 | Vendas por produto de antes do WMS e previsão de vendas | ✅ por empresa | o histórico de vendas (Supabase) e a previsão do dashboard (`lib/checkout/historico`) |
 | Produto frágil | ✅ | `fragil/` |
-| **Onde fica a bancada de embalagem e a doca de entrada** | ⬜ **falta** (o 🚶 do 10c já diz que sem isso não há distância) | o dono marca no mapa (D1) |
+| **Onde fica a bancada de embalagem e a doca de entrada** | ✅ o admin marca no desenho (6e2a, 20/12); ⬜ **falta** o dono marcar | ✏️ Editar planta, nos 🏷️ Endereços (`lib/galpao-planta › marcos`) |
 | **Até onde se alcança sem empilhadeira e sem escada** | ⬜ **falta** | o dono decide (D2) |
 | A empilhadeira: até onde ela sobe e quanto levanta | ✅ Paletrans PTL 1654 Fast: 1.600 kg, até 5,40 m (o dono, 16/12); ⬜ **falta** quanto ela levanta lá no alto (a tabela de carga) | `CLAUDE.md` ("A empilhadeira e o palete"); D16 |
 | **Quantas camadas a caixa aguenta empilhada; se pode deitar** | ⬜ **falta** (6a mostra a deitada só como "se pode deitar") | por produto, aprendido ou marcado (D4) |
@@ -108,7 +108,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ✅ (6d4a) a temporada no giro (o ano passado) · ✅ (6d4b) a 🏠 Casas dizer que é pela temporada |
-| 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ⬜ (6e2) a distância em metros, com a bancada marcada (D1) |
+| 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ⬜ (6e2b) a distância em metros, da bancada |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
@@ -328,6 +328,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   trás; rua de menos de 4 prédios não tem fundo). A área de defeito não tem zona nem andar. **Sem inventar peso** entre andar e
   subir: até a bancada ser marcada e as ruas medidas (6e2, os metros), `comparar` põe as posições em ordem — a melhor zona primeiro
   e, nela, a mais perto da entrada. É o que o 6f e o 6g usam pra escolher.
+- **Feito (6e2a, 20/12) — a 🧰 bancada e a 🚚 doca no desenho** (D1). Na aba ✏️ Editar planta dos 🏷️ Endereços (só o admin), "🧰 Marcar
+  a bancada" e "🚚 Marcar a doca" levam pro desenho da planta: o próximo toque nele vira o ponto (no lugar de escolher o prédio), com o
+  zoom e o esticar descontados (`mapa-galpao › pontoDoToque`). O ponto fica nos ajustes da planta (`lib/galpao-planta-ajustes`,
+  `marcos`, em px do desenho), com quem marcou no histórico; marcar de novo muda o lugar e "tirar" apaga. O desenho mostra as duas
+  marcas pra todos (`marcarMarcos`). Ajustes ilegíveis = "não sei onde está", nunca "não marcada".
+- **Falta (6e2b) — os metros.** Da 🧰 bancada até cada posição pelo corredor (o desenho dá o caminho; as medidas — vão + coluna — dão
+  a escala). Depende de o dono marcar a bancada.
 
 ### 6f — Picking × pulmão: a casa de cada produto e o mínimo/máximo
 
