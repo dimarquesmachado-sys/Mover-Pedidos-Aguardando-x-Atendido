@@ -235,7 +235,7 @@ const AG = Date.UTC(2026, 11, 16, 15, 0, 0);
     assert.ok(K.listaHtml({ empresas: [], casas: [casa({ nome: '<b>x</b>' })], sem_casa: [] }, '').includes('<b class="cs-nome">&lt;b&gt;x&lt;/b&gt;</b>'));
     /* a tela montada: a peça inteira, a aba, a rota, o abrir e o 🔄 */
     const html = require('../lib/checkout/painel/relatorios-galpao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
-    assert.ok(html.includes('raiz.RelatorioCasas = api') && !html.includes('{{RELATORIO_CASAS_JS}}') && html.includes('CSA = window.RelatorioCasas;'), 'a peça entra inteira na tela');
+    assert.ok(html.includes('raiz.RelatorioCasas = api') && !html.includes('{{RELATORIO_CASAS_JS}}') && html.includes('CSA = window.RelatorioCasas'), 'a peça entra inteira na tela');
     assert.ok(html.includes('#relCasas{grid-template-columns:minmax(0,1fr)}'), 'no notebook, a lista na largura toda (sem o quadro do mapa ao lado)');
     assert.ok(html.includes('<div class="rel" id="relCasas" hidden>') && html.includes("await api('/localizacao-casas')") && html.includes("$('relCasas').hidden = aberto !== 'casas';"), 'a aba, a rota e o abrir');
     assert.ok(html.includes("if (aberto === 'casas') { if (!kResp && !kCarregando) carregarCasas(); else desenharCasas(); }") && html.includes("if (d.acao === 'k-atualizar') { carregarCasas(); return; }"));
