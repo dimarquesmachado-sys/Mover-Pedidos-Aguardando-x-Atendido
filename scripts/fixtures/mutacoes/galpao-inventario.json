@@ -63,8 +63,8 @@
   {
    "nome": "i10 lugar com 0 no todo o estoque",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "p.locais.filter(function (l) { return l.qtd > 0; }).map(",
-   "para": "p.locais.map("
+   "de": "var locais = p.locais.filter(function (l) { return l.qtd > 0 && lugarNoRecorte(l.endereco, onde); });",
+   "para": "var locais = p.locais.filter(function (l) { return lugarNoRecorte(l.endereco, onde); });"
   },
   {
    "nome": "i11 prédio que não existe abre",
