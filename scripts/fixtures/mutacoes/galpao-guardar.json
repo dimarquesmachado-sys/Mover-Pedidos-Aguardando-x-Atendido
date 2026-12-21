@@ -127,14 +127,14 @@
   {
    "nome": "n5 completa sem produto que dá pra guardar",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "gs.length > 0 && gs.every(",
-   "para": "gs.every("
+   "de": "itens.length > 0 && itens.every(",
+   "para": "itens.every("
   },
   {
    "nome": "n6 completa conta o frete",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "const gs = itens.filter(guardavel)",
-   "para": "const gs = itens"
+   "de": "(it.pendencia ? !!it.dispensa : it.guardado >= it.quantidade)",
+   "para": "(it.pendencia ? true : it.guardado >= it.quantidade)"
   },
   {
    "nome": "n7 os guardados ilegíveis viram nada guardado",
@@ -415,8 +415,8 @@
   {
    "nome": "h19 o sem SKU sem aviso",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (!guardavel(it)) return '<div class=\"gu\">",
-   "para": "  if (false) return '<div class=\"gu\">"
+   "de": "  if (!guardavel(it)) return semDestinoHtml(n, it, i);",
+   "para": "  if (false) return semDestinoHtml(n, it, i);"
   },
   {
    "nome": "h20 abre o quadro do todo guardado",
@@ -439,8 +439,8 @@
   {
    "nome": "h23 sem o guardado da nota",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  return g ? '<div class=\"prog\">📥 Guardado <b>' + num(g) + '</b> de ' + num(q) + '</div>' : '';",
-   "para": "  return '';"
+   "de": "'📥 Guardado <b>' + num(g) + '</b> de ' + num(q) : '📥 Nada guardado') + presas",
+   "para": "'' : '📥 Nada guardado') + presas"
   },
   {
    "nome": "h24 o cancelar no meio do pedido",
@@ -723,6 +723,96 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "else localStorage.removeItem(chaveP(k));",
    "para": "else void 0;"
+  },
+  {
+   "nome": "a004-1 a sem quantidade não segura",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const pendenciaDe = (it) => (guardavel(it) ? null : !(it && it.codigo) ? 'sem_identificacao' : 'qtd_desconhecida');",
+   "para": "const pendenciaDe = (it) => (guardavel(it) || (it && it.codigo) ? null : 'sem_identificacao');"
+  },
+  {
+   "nome": "a004-2 a dispensa não é lida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "dispensa: pendenciaDe(it) ? dispensaDe(g, n.id, i) : null",
+   "para": "dispensa: null"
+  },
+  {
+   "nome": "a004-3 o voltar não volta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (op.voltar === true) delete d[i];\n",
+   "para": "    if (op.voltar === true) {}\n"
+  },
+  {
+   "nome": "a004-4 dispensa a linha que se guarda",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (guardavel(n.itens[i])) return { ok: false, erro: 'esse produto tem SKU e quantidade — ele se guarda numa posição' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a004-5 sem quem",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    else d[i] = { quem: String(op.quem || '').slice(0, 60) || null,",
+   "para": "    else d[i] = { quem: null,"
+  },
+  {
+   "nome": "a004-6 a contagem sem os sem SKU",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "sem_identificacao: presas.filter((it) => it.pendencia === 'sem_identificacao').length",
+   "para": "sem_identificacao: 0"
+  },
+  {
+   "nome": "a004-7 a rota não passa a contagem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        sem_identificacao: n.sem_identificacao, qtd_desconhecida: n.qtd_desconhecida,",
+   "para": "        qtd_desconhecida: n.qtd_desconhecida,"
+  },
+  {
+   "nome": "a004-8 a rota do dispensar some",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " || p === prefixo + '/guardar-dispensar')) {",
+   "para": ")) {"
+  },
+  {
+   "nome": "a004-9 a linha que se guarda vira 400",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ": /se guarda/.test(r.erro) ? 409 : 500, r);",
+   "para": ": 500, r);"
+  },
+  {
+   "nome": "a004-10 a tela sem o ✋",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    (n.fora ? '' : '<button type=\"button\" data-acao=\"dispensar\" data-id=",
+   "para": "    (true ? '' : '<button type=\"button\" data-acao=\"dispensar\" data-id="
+  },
+  {
+   "nome": "a004-11 a tela sem a dispensa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (it.dispensa) return '<div class=\"gu\">",
+   "para": "  if (false) return '<div class=\"gu\">"
+  },
+  {
+   "nome": "a004-12 a nota sem a linha presa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(si ? ' · ⚠️ ' + si + ' sem SKU' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "a004-13 o voltar manda dispensar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "dispensar(bt.dataset.id, Number(bt.dataset.i), true);",
+   "para": "dispensar(bt.dataset.id, Number(bt.dataset.i), false);"
+  },
+  {
+   "nome": "a004-14 o porquê da sem quantidade",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "it.pendencia === 'qtd_desconhecida' ? 'Sem a quantidade na nota' : 'Sem o SKU no Bling'",
+   "para": "'Sem o SKU no Bling'"
+  },
+  {
+   "nome": "a004-15 a quantidade que não veio vira 0",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(it.quantidade == null ? '?' : num(it.quantidade))",
+   "para": "num(it.quantidade)"
   }
  ]
 }
