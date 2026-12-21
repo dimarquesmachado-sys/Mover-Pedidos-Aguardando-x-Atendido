@@ -113,8 +113,8 @@
   {
    "nome": "r3 a tela não leva a última mudança",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "totais: P.totais(), ajustes: P.ajustesInfo(), marcos: P.marcos() });",
-   "para": "totais: P.totais(), marcos: P.marcos() });"
+   "de": "totais: P.totais(), ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia });",
+   "para": "totais: P.totais(), marcos: P.marcos(), distancia });"
   },
   {
    "nome": "m1 o nível no singular some",

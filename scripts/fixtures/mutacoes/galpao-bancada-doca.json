@@ -31,7 +31,7 @@
   { "nome": "m12 ilegível vira sem marca", "arquivo": "lib/galpao-planta.js",
     "de": "  if (!lido.ok) return { ok: false, erro: lido.erro };\n  const m = lido.ajustes.marcos || {};", "para": "  const m = lido.ok ? lido.ajustes.marcos || {} : {};" },
   { "nome": "m13 a planta da tela sem as marcas", "arquivo": "lib/checkout/rotas-enderecos.js",
-    "de": "ajustes: P.ajustesInfo(), marcos: P.marcos() }", "para": "ajustes: P.ajustesInfo() }" },
+    "de": "ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia });", "para": "ajustes: P.ajustesInfo(), distancia });" },
   { "nome": "m14 toque fora do desenho vira ponto", "arquivo": "lib/checkout/painel/mapa-galpao.js",
     "de": "x < 0 || y < 0 || x > larg || y > alt", "para": "false" },
   { "nome": "m15 a altura sem o achatar", "arquivo": "lib/checkout/painel/mapa-galpao.js",
