@@ -31,7 +31,7 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   const d = path.join(tmp, 'a');
   assert.deepStrictEqual([VOL.ler(d).skus, VOL.volumesDe(d, 'GH1T'), VOL.parteDe(d, 'GH1T-parte2')], [{}, 1, null], 'sem arquivo: nenhum marcado');
   fs.mkdirSync(d, { recursive: true });
-  for (const conteudo of ['{', '[]', '{"skus":[]}', '{"skus":{"gh1t":{"volumes":2,"fonte":"bling"}}}', '{"skus":{"GH1T":{"volumes":1,"fonte":"bling"}}}', '{"skus":{"GH1T":{"volumes":2}}}', '{"skus":{"GH1T":{"volumes":10,"fonte":"painel"}}}', '{"skus":{"GH1T":{"volumes":"2","fonte":"painel"}}}']) {
+  for (const conteudo of ['{', '[]', '{"skus":[]}', '{"skus":{"gh1t":{"volumes":2,"fonte":"bling"}}}', '{"skus":{"GH1T":{"volumes":2}}}', '{"skus":{"GH1T":{"volumes":10,"fonte":"painel"}}}', '{"skus":{"GH1T":{"volumes":"2","fonte":"painel"}}}']) {
     fs.writeFileSync(VOL.arquivo(d), conteudo);
     assert.deepStrictEqual([VOL.ler(d).ok, VOL.volumesDe(d, 'GH1T'), VOL.parteDe(d, 'GH1T-parte2')], [false, null, null], 'ilegível, não se sabe: ' + conteudo);
     assert.strictEqual(VOL.marcar(d, 'GH1T', 2, 'chefe', T0).st, 409, 'e não grava por cima');
@@ -55,7 +55,11 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   VOL.doBling(d, 'GH1T', 3, T0 + 2);
   assert.strictEqual(VOL.volumesDe(d, 'GH1T'), 3, 'o Bling mudou: segue o Bling');
   VOL.doBling(d, 'GH1T', 0, T0 + 3);
-  assert.deepStrictEqual([VOL.volumesDe(d, 'GH1T'), VOL.ler(d).skus], [1, {}], 'voltou pra 1 no Bling: sai daqui');
+  assert.deepStrictEqual([VOL.volumesDe(d, 'GH1T'), VOL.ler(d).skus.GH1T.volumes, VOL.ler(d).skus.GH1T.fonte, VOL.parteDe(d, 'GH1T-parte2')], [1, 1, 'bling', null],
+    'voltou pra 1 no Bling: fica o "1" (Codex #1438: o valor velho de um kit não o traz de volta)');
+  assert.deepStrictEqual([VOL.doBling(d, 'GH1T', 2, T0 + 3, { soSeNovo: true }), VOL.volumesDe(d, 'GH1T')], [{ ok: true, mudou: false }, 1], 'o guardado (soSeNovo) não desfaz a leitura nova');
+  assert.deepStrictEqual([VOL.doBling(d, 'SO1', 1, T0 + 3), VOL.ler(d).skus.SO1], [{ ok: true, mudou: false }, undefined], 'o produto de um volume que nunca teve mais: nada gravado (o arquivo não cresce com o catálogo)');
+  assert.deepStrictEqual([VOL.doBling(d, 'NOVO2', 2, T0 + 3, { soSeNovo: true }), VOL.volumesDe(d, 'NOVO2')], [{ ok: true, mudou: true }, 2], 'o guardado preenche o produto sem registro');
   assert.strictEqual(VOL.doBling(d, 'GH1T', 99, T0 + 4).mudou, true);
   assert.strictEqual(VOL.volumesDe(d, 'GH1T'), 9, 'o Bling com um número enorme: o teto');
   /* o admin manda */

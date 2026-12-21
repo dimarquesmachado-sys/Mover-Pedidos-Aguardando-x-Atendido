@@ -172,6 +172,19 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* fora do galpão: relê, grava, e o kit passa a guardar o Volumes */
   x = await ir({ ped: pedG, kc, dir: dD, galpao: false });
   assert.deepStrictEqual([x.lidos.includes(11), VOL.volumesDe(dD, 'MESA'), kc[2][0].volumes_bling], [true, 3, 3], 'fora do galpão: relê o kit de antes e grava');
+  /* (Codex #1438) o guardado com o kit NÃO desfaz uma leitura nova: o registro com 2 (a busca do produto) e o kit guardado com 1 → 2;
+     e o "1" de quando o Bling voltou pra 1, com o kit guardado com 2 → 1 */
+  dD = path.join(tmp, 'd4');
+  VOL.doBling(dD, 'MESA', 2, Date.now());
+  await ir({ ped: pedG, kc: { 2: [{ sku: 'MESA', qtd: 1, dim: { l: 1, a: 1, p: 1, u: 1 }, volumes_bling: 1 }] }, dir: dD, galpao: true });
+  assert.strictEqual(VOL.volumesDe(dD, 'MESA'), 2, 'o 1 guardado no kit não apaga o 2 lido depois');
+  VOL.doBling(dD, 'MESA', 1, Date.now());
+  await ir({ ped: pedG, kc: { 2: [{ sku: 'MESA', qtd: 1, dim: { l: 1, a: 1, p: 1, u: 1 }, volumes_bling: 3 }] }, dir: dD, galpao: true });
+  assert.strictEqual(VOL.volumesDe(dD, 'MESA'), 1, 'o 3 guardado no kit não volta depois de o Bling dizer 1');
+  /* e o kit LIDO AGORA vale por cima: o registro com 2, o Bling agora diz 3 (MESA) → 3 */
+  dD = path.join(tmp, 'd5'); VOL.doBling(dD, 'MESA', 2, Date.now());
+  await ir({ ped: pedG, kc: {}, dir: dD, galpao: true });
+  assert.strictEqual(VOL.volumesDe(dD, 'MESA'), 3, 'o componente lido agora: o Volumes de agora');
   const Pr = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x',
     blingGet: async (p) => /\/produtos\/7$/.test(p) ? { ok: true, data: { data: { id: 7, codigo: 'GH1T', nome: 'G', volumes: 2 } } } : /\/produtos\/8$/.test(p) ? { ok: true, data: { data: { id: 8, codigo: 'SEM', nome: 'S' } } } : { ok: false } } });
   assert.deepStrictEqual([(await Pr.infoProduto(7, {})).volumes_bling, (await Pr.infoProduto(8, {})).volumes_bling], [2, null], 'o infoProduto: o Volumes do componente (sem o campo: null)');

@@ -166,6 +166,9 @@
   "require('../escrita-atomica').gravarAtomico(_etqPath, conteudoEtiqueta); temEtiqueta = true;",
   "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { require('../escrita-atomica').gravarAtomico(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}",
   "if (sku && prod && prod.volumes != null && Number.isFinite(Number(prod.volumes))) require('../produto-volumes').doBling(CACHE_DIR, sku, Math.floor(Number(prod.volumes)));",
-  "base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling); });"
+  "let _baseLidaAgora = false;",
+  "else if (_kitSemMedida) { base = _kitSemMedida; _baseLidaAgora = false; }",
+  "base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling, Date.now(), { soSeNovo: !_baseLidaAgora }); });",
+  "_baseLidaAgora = true;"
  ]
 }

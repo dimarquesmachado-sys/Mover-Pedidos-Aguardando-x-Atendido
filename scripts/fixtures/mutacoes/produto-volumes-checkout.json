@@ -122,7 +122,7 @@
   {
    "nome": "c2 o componente não grava",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "        base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling); });\n",
+   "de": "        base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling, Date.now(), { soSeNovo: !_baseLidaAgora }); });\n",
    "para": "\n"
   },
   {
@@ -136,6 +136,18 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "base.some(c => !c.dim || !('volumes_bling' in c))",
    "para": "base.some(c => !c.dim)"
+  },
+  {
+   "nome": "c5 o guardado do kit passa por cima (Codex #1438)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "{ soSeNovo: !_baseLidaAgora }",
+   "para": "{ soSeNovo: false }"
+  },
+  {
+   "nome": "c6 o kit lido agora vale como guardado",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "          _baseLidaAgora = true;\n",
+   "para": "\n"
   }
  ]
 }

@@ -50,7 +50,7 @@
   {
    "nome": "a8 a releitura que falha troca o kit bom pelo pela metade (Codex #1206)",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "          else if (_kitSemMedida) base = _kitSemMedida;   /* (Codex #1206: a releitura da medida falhou — segue o kit guardado) */\n",
+   "de": "          else if (_kitSemMedida) { base = _kitSemMedida; _baseLidaAgora = false; }   /* (Codex #1206: a releitura da medida falhou — segue o kit guardado) */\n",
    "para": ""
   },
   {
