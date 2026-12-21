@@ -12,18 +12,6 @@
    "para": "function _recontar(u){ u.bipado = Math.max.apply(null, u.vb); }"
   },
   {
-   "nome": "k2 o EAN conta o volume 1 de novo",
-   "arquivo": "lib/checkout/painel/painel-volumes.js",
-   "de": "      if(x.vb[0] < x.qtd){ alvo = x; vol = 1; break; }",
-   "para": "      { alvo = x; vol = 1; break; }"
-  },
-  {
-   "nome": "k3 a parte além dos volumes conta",
-   "arquivo": "lib/checkout/painel/painel-volumes.js",
-   "de": "      if(normSku(x.sku)!==sku || n > x.vb.length) continue;",
-   "para": "      if(normSku(x.sku)!==sku) continue;"
-  },
-  {
    "nome": "k4 a parte sem o Caps Lock",
    "arquivo": "lib/checkout/painel/painel-volumes.js",
    "de": "const RX_PARTE_VOL = /^(.+)-parte([2-9])$/i;",
@@ -34,12 +22,6 @@
    "arquivo": "lib/checkout/painel/painel-volumes.js",
    "de": "  const add = Math.min(q, alvo.qtd - alvo.vb[vol-1]);",
    "para": "  const add = q;"
-  },
-  {
-   "nome": "k6 sem dizer o que falta",
-   "arquivo": "lib/checkout/painel/painel-volumes.js",
-   "de": "      beep(false); toast('📦 Esse é o VOLUME 1 do '+achouPeca.sku+' (já bipado) — bipe a etiqueta '+falta.join(' / ')); return true;",
-   "para": "      return false;"
   },
   {
    "nome": "k7 o null vira peça de vários volumes",
@@ -108,16 +90,52 @@
    "para": "\n"
   },
   {
-   "nome": "c2 o componente não grava",
-   "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "            if (info.sku && info.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, info.sku, info.volumes_bling);   /* (21/12: o Volumes do componente) */\n",
-   "para": "\n"
-  },
-  {
    "nome": "p1 o infoProduto sem o Volumes",
    "arquivo": "lib/checkout/produtos.js",
    "de": ", volumes_bling: (prod && prod.volumes != null && Number.isFinite(Number(prod.volumes))) ? Math.floor(Number(prod.volumes)) : null };",
    "para": " };"
+  },
+  {
+   "nome": "k2 o volume conta de novo na linha pronta",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "  const alvo = linhas.find(x=> x.vb[vol-1] < x.qtd);",
+   "para": "  const alvo = linhas[0];"
+  },
+  {
+   "nome": "k3 a parte além dos volumes conta",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "    linhas = multi.filter(x=> normSku(x.sku)===sku && n <= x.vb.length); vol = n;",
+   "para": "    linhas = multi.filter(x=> normSku(x.sku)===sku); vol = n;"
+  },
+  {
+   "nome": "k6 sem dizer o que falta",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "    beep(false); toast('📦 O volume '+vol+' do '+linhas[0].sku+' já foi bipado — bipe '+falta.join(' / ')); return true;",
+   "para": "    return false;"
+  },
+  {
+   "nome": "k11 só a 1ª linha decide (Codex #1438)",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "    for(const x of linhas) for(let i=0;i<x.vb.length;i++) if(x.vb[i] < x.qtd){",
+   "para": "    for(const x of linhas.slice(0, 1)) for(let i=0;i<x.vb.length;i++) if(x.vb[i] < x.qtd){"
+  },
+  {
+   "nome": "c2 o componente não grava",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling); });\n",
+   "para": "\n"
+  },
+  {
+   "nome": "c3 o kit não guarda o Volumes do componente",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "dim: info.dim || null, volumes_bling: info.volumes_bling });",
+   "para": "dim: info.dim || null });"
+  },
+  {
+   "nome": "c4 o kit de antes não relê (Codex #1438)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "base.some(c => !c.dim || !('volumes_bling' in c))",
+   "para": "base.some(c => !c.dim)"
   }
  ]
 }

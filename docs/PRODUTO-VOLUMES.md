@@ -61,6 +61,9 @@ Funções (todas recebem a pasta da empresa):
   conferir a caixa — o checkout do dia não para por um arquivo ilegível.
   O ciclo do checkout (`lib/checkout/ciclo-empresa` › `cachearPedido`) grava o Volumes do Bling de cada produto que o pedido lê (o
   item e os componentes do kit): o produto vendido não precisa ter sido aberto no 🔎 Buscar produto pra o checkout saber.
+  O kit guardado (o `KIT_CACHE_FILE`) leva o Volumes de cada componente; o kit guardado ANTES disto (sem o campo) relê os
+  componentes uma vez, fora do horário do galpão (como a medida) — até lá, o componente vendido só dentro de um kit antigo conta
+  como 1 volume. O mesmo produto em mais de uma linha do pedido (dois kits com o GH1T): cada linha espera os volumes dela.
 - [ ] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`): o mesmo do checkout — a conferência espera os N bipes.
 - [ ] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`): o produto devolvido de N volumes espera os N bipes; chegou só uma
   caixa → "1 de N" (como a devolução em vários pacotes, `/areas/devolucao-parcial-multipacote`), sem fechar a triagem.

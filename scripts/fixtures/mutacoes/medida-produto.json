@@ -20,8 +20,8 @@
   {
    "nome": "a3 o kit guardado sem a medida",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "qtd: Number(c.quantidade || 1), dim: info.dim || null });",
-   "para": "qtd: Number(c.quantidade || 1) });"
+   "de": "qtd: Number(c.quantidade || 1), dim: info.dim || null, volumes_bling",
+   "para": "qtd: Number(c.quantidade || 1), volumes_bling"
   },
   {
    "nome": "a4 o kit guardado antes nunca relê",
@@ -38,14 +38,14 @@
   {
    "nome": "a6 o kit com medida relê sempre à noite",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "(base && base.some(c => !c.dim) && !(Date.now()",
+   "de": "(base && base.some(c => !c.dim || !('volumes_bling' in c)) && !(Date.now()",
    "para": "(base && !(Date.now()"
   },
   {
    "nome": "a7 o componente sem medida no Bling não relê à noite",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "base.some(c => !c.dim) && !(Date.now()",
-   "para": "base.some(c => !('dim' in c)) && !(Date.now()"
+   "de": "base.some(c => !c.dim || !('volumes_bling' in c)) && !(Date.now()",
+   "para": "base.some(c => !('dim' in c) || !('volumes_bling' in c)) && !(Date.now()"
   },
   {
    "nome": "a8 a releitura que falha troca o kit bom pelo pela metade (Codex #1206)",

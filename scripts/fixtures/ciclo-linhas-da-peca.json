@@ -138,11 +138,11 @@
   "const _embs = codigosDaEmbalagem(_alvo);",
   "if (_embs.has(e)) novo[e].emb = true;",
   "const { dimDoBling } = require('../lib/checkout/medida-produto');",
-  "base.push({ sku: info.sku, ean: info.ean, descricao: info.descricao, img: info.img, loc: info.loc, qtd: Number(c.quantidade || 1), dim: info.dim || null });",
+  "base.push({ sku: info.sku, ean: info.ean, descricao: info.descricao, img: info.img, loc: info.loc, qtd: Number(c.quantidade || 1), dim: info.dim || null, volumes_bling: info.volumes_bling });",
   "const componentes = base.map(c => ({ sku: c.sku, ean: c.ean, descricao: c.descricao, img: c.img, qtd: c.qtd * (itemQty || 1), dim: c.dim || null }));",
   "itens.push({ sku, ean: eanItem, descricao: descr, img: imgItem, qtd: itemQty, valor_unit: (it.valor != null ? Number(it.valor) : null), valor_total: (it.valor != null ? Number(it.valor) * (itemQty || 1) : null), tipo, dim: dimDoBling(prod) });",
   "const _kitMedidaRelida = new Map();",
-  "const _kitSemMedida = (base && base.some(c => !c.dim) && !(Date.now() - (_kitMedidaRelida.get(prodId) || 0) < 20 * 3600 * 1000) &&",
+  "const _kitSemMedida = (base && base.some(c => !c.dim || !('volumes_bling' in c)) && !(Date.now() - (_kitMedidaRelida.get(prodId) || 0) < 20 * 3600 * 1000) &&",
   "require('../lib/checkout/contexto-fundo').janelaRotinaPesada().ok) ? base : null;",
   "if (_kitSemMedida) { _kitMedidaRelida.set(prodId, Date.now()); base = null; }",
   "else if (_kitSemMedida) base = _kitSemMedida;",
@@ -166,6 +166,6 @@
   "require('../escrita-atomica').gravarAtomico(_etqPath, conteudoEtiqueta); temEtiqueta = true;",
   "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { require('../escrita-atomica').gravarAtomico(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}",
   "if (sku && prod && prod.volumes != null && Number.isFinite(Number(prod.volumes))) require('../produto-volumes').doBling(CACHE_DIR, sku, Math.floor(Number(prod.volumes)));",
-  "if (info.sku && info.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, info.sku, info.volumes_bling);"
+  "base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling); });"
  ]
 }

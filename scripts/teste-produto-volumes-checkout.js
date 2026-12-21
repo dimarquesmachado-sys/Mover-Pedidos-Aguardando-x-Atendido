@@ -43,14 +43,32 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([gh.vb, gh.bipado, P.bips.slice(-1)[0]], [[1, 0], 0, true], 'o EAN: o volume 1 — a peça ainda não está pronta');
   assert.ok(/Volume 1 de 2 do GH1T ✓ — falta GH1T-parte2/.test(P.toasts.slice(-1)[0]), P.toasts.slice(-1)[0]);
   assert.strictEqual(P.bipeDeVolume('7908840168092', 1), true, 'o EAN de novo: é desta peça (avisa)');
-  assert.deepStrictEqual([gh.vb, P.bips.slice(-1)[0], /Esse é o VOLUME 1 do GH1T \(já bipado\) — bipe a etiqueta GH1T-parte2/.test(P.toasts.slice(-1)[0])], [[1, 0], false, true], 'não conta de novo — diz qual código bipar');
+  assert.deepStrictEqual([gh.vb, P.bips.slice(-1)[0], /O volume 1 do GH1T já foi bipado — bipe GH1T-parte2/.test(P.toasts.slice(-1)[0])], [[1, 0], false, true], 'não conta de novo — diz qual código bipar');
   assert.strictEqual(P.bipeDeVolume('GH1T-parte3', 1), false, 'o volume 3 de uma peça de 2: o bipe de sempre (não confere)');
   assert.strictEqual(P.bipeDeVolume('OUTRO-parte2', 1), false, 'a parte de um produto que não é do pedido: o bipe de sempre');
   assert.strictEqual(P.bipeDeVolume('gh1t-PARTE2', 1), true, 'com o Caps Lock do leitor');
   assert.deepStrictEqual([gh.vb, gh.bipado, P.renders > 0], [[1, 1], 1, true], 'o EAN + o GH1T-parte2: a peça pronta');
-  assert.strictEqual(P.bipeDeVolume('GH1T-parte2', 1), true);
-  assert.ok(/O volume 2 do GH1T já foi bipado/.test(P.toasts.slice(-1)[0]) && P.bips.slice(-1)[0] === false, 'a parte já bipada: avisa, não conta');
+  assert.strictEqual(P.bipeDeVolume('GH1T-parte2', 1), false, 'a peça pronta: a parte de novo segue pro bipe de sempre (não confere)');
   assert.strictEqual(P.bipeDeVolume('7908840168092', 1), false, 'a peça pronta: o bipe de sempre trata (não confere)');
+  /* (Codex #1438) o mesmo produto em DUAS linhas (dois kits com o GH1T): EAN, parte2, EAN, EAN — a 2ª linha não fica pronta sem a parte 2 dela */
+  P = montar();
+  const l1 = P.prepararVolumesDaPeca(peca({ _id: 1, volumes: 2 })), l2 = P.prepararVolumesDaPeca(peca({ _id: 2, volumes: 2 }));
+  P.set({ unidades: [l1, l2] });
+  P.bipeDeVolume('7908840168092', 1); P.bipeDeVolume('GH1T-parte2', 1);
+  assert.deepStrictEqual([l1.vb, l1.bipado, l2.vb], [[1, 1], 1, [0, 0]]);
+  assert.strictEqual(P.bipeDeVolume('7908840168092', 1), true);
+  assert.deepStrictEqual([l2.vb, l2.bipado], [[1, 0], 0], 'o EAN de novo: o volume 1 da 2ª linha');
+  assert.strictEqual(P.bipeDeVolume('7908840168092', 1), true, 'o EAN mais uma vez: avisa (a 2ª linha ainda espera a parte 2) — NÃO vai pro bipe de sempre');
+  assert.deepStrictEqual([l2.vb, l2.bipado, /bipe GH1T-parte2/.test(P.toasts.slice(-1)[0])], [[1, 0], 0, true]);
+  P.bipeDeVolume('GH1T-parte2', 1);
+  assert.deepStrictEqual([l1.bipado, l2.vb, l2.bipado], [1, [1, 1], 1], 'a parte 2 vai pra linha que falta');
+  assert.strictEqual(P.bipeDeVolume('GH1T-parte2', 1), false, 'as duas prontas: o bipe de sempre');
+  /* a parte 2 antes do EAN, numa linha só ainda sem nada: a parte vai, e o EAN depois completa */
+  P = montar();
+  const l3 = P.prepararVolumesDaPeca(peca({ _id: 3, volumes: 2 })); P.set({ unidades: [l3] });
+  P.bipeDeVolume('GH1T-parte2', 1);
+  assert.strictEqual(P.bipeDeVolume('GH1T-parte2', 1), true, 'a parte 2 de novo, com o volume 1 faltando: avisa');
+  assert.ok(/O volume 2 do GH1T já foi bipado — bipe o volume 1 \(EAN\)/.test(P.toasts.slice(-1)[0]), P.toasts.slice(-1)[0]);
   /* a Qtd vale pro volume bipado; a peça com 3 de 3 volumes */
   P = montar();
   const tres = P.prepararVolumesDaPeca(peca({ qtd: 3, volumes: 3 }));
@@ -116,13 +134,44 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   ped = await pedido();
   assert.deepStrictEqual([ped.itens[0].volumes, ped.itens[1].volumes, ped.itens[2].componentes[0].volumes], [null, null, null], 'o registro ilegível: não se sabe');
 
-  /* ═══ D ═══ o ciclo grava o Volumes do Bling de cada produto que o pedido lê */
-  const ciclo = fs.readFileSync(path.join(raiz, 'lib/checkout/ciclo-empresa.js'), 'utf8');
-  const iCache = ciclo.indexOf('async function cachearPedido('), iFimItens = ciclo.indexOf('let nf = acharNFnaLista(', iCache);
-  assert.ok(iCache > 0 && iFimItens > iCache);
-  const trecho = ciclo.slice(iCache, iFimItens);
-  assert.ok(trecho.includes("if (sku && prod && prod.volumes != null && Number.isFinite(Number(prod.volumes))) require('../produto-volumes').doBling(CACHE_DIR, sku, Math.floor(Number(prod.volumes)));"), 'o item: o Volumes do produto');
-  assert.ok(trecho.includes("if (info.sku && info.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, info.sku, info.volumes_bling);"), 'o componente do kit: o Volumes dele');
+  /* ═══ D ═══ o ciclo: o trecho dos itens do cachearPedido (entre dois marcadores), rodado como no ciclo, com o Bling de mentira */
+  const SRC = fs.readFileSync(path.join(raiz, 'lib/checkout/ciclo-empresa.js'), 'utf8');
+  const ini = SRC.indexOf('    const itens = [];\n    let temKit = false;\n'), fimT = SRC.indexOf('    let nf = acharNFnaLista(', ini);
+  assert.ok(ini >= 0 && fimT > ini, 'os marcadores do trecho dos itens');
+  const rodar = new Function('ped', 'produtoDetalhe', 'sleep', 'PAUSA_MS', 'primeiroEan', 'eanDoItem', 'cacheEan', 'locC', 'localizacaoDeProduto', 'primeiraImagem',
+    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'CACHE_DIR', 'return (async () => {\n' + SRC.slice(ini, fimT) + '\nreturn { itens, temKit };\n})();');
+  const MD = { largura: 10, altura: 10, profundidade: 10, unidadeMedida: 1 };
+  const PROD = {
+    1: { id: 1, codigo: 'GH1T', nome: 'guincho', volumes: 2, dimensoes: MD },
+    2: { id: 2, codigo: 'KITG', nome: 'kit', estrutura: { componentes: [{ produto: { id: 11 }, quantidade: 1 }] } },
+    11: { id: 11, codigo: 'MESA', nome: 'mesa em 3 caixas', volumes: 3, dimensoes: MD },
+    3: { id: 3, codigo: 'UM', nome: 'um volume', volumes: 1, dimensoes: MD } };
+  const { dimDoBling } = require('../lib/checkout/medida-produto');
+  const ir = async (o) => {
+    const lidos = [];
+    const det = async (id) => { lidos.push(id); return PROD[id] || null; };
+    const Pk = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x',
+      blingGet: async (u) => { const id = Number(u.split('/').pop()); lidos.push(id); return { ok: true, data: { data: PROD[id] } }; } } });
+    const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : m === '../produto-volumes' ? VOL : require(m));
+    const r = await rodar(o.ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', o.kc, Pk.infoProduto, dimDoBling, req, new Map(), o.dir);
+    return { r, lidos };
+  };
+  const pedG = { itens: [{ produto: { id: 1 }, codigo: 'GH1T', quantidade: 1 }, { produto: { id: 2 }, codigo: 'KITG', quantidade: 1 }, { produto: { id: 3 }, codigo: 'UM', quantidade: 1 }] };
+  let dD = path.join(tmp, 'd1'), kc = {};
+  await ir({ ped: pedG, kc, dir: dD, galpao: true });
+  assert.deepStrictEqual([VOL.volumesDe(dD, 'GH1T'), VOL.volumesDe(dD, 'MESA'), VOL.volumesDe(dD, 'UM'), kc[2].map((c) => [c.sku, c.volumes_bling])], [2, 3, 1, [['MESA', 3]]], 'o item e o componente do kit lido agora: gravados; o kit guarda o Volumes do componente');
+  /* o kit JÁ guardado (com o Volumes): grava do guardado, sem reler o componente */
+  dD = path.join(tmp, 'd2');
+  let x = await ir({ ped: pedG, kc, dir: dD, galpao: true });
+  assert.deepStrictEqual([x.lidos.includes(11), VOL.volumesDe(dD, 'MESA')], [false, 3], 'o kit guardado: grava do guardado, sem ler o Bling');
+  /* (Codex #1438) o kit guardado ANTES do Volumes (o componente sem `volumes_bling`): no galpão, não relê (a cota é da operação) */
+  const antigo = () => ({ 2: [{ sku: 'MESA', ean: '', descricao: 'mesa', img: '', loc: '', qtd: 1, dim: { l: 10, a: 10, p: 10, u: 1 } }] });
+  dD = path.join(tmp, 'd3'); kc = antigo();
+  x = await ir({ ped: pedG, kc, dir: dD, galpao: true });
+  assert.deepStrictEqual([x.lidos.includes(11), VOL.volumesDe(dD, 'MESA')], [false, 1], 'no galpão: o guardado, sem reler');
+  /* fora do galpão: relê, grava, e o kit passa a guardar o Volumes */
+  x = await ir({ ped: pedG, kc, dir: dD, galpao: false });
+  assert.deepStrictEqual([x.lidos.includes(11), VOL.volumesDe(dD, 'MESA'), kc[2][0].volumes_bling], [true, 3, 3], 'fora do galpão: relê o kit de antes e grava');
   const Pr = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x',
     blingGet: async (p) => /\/produtos\/7$/.test(p) ? { ok: true, data: { data: { id: 7, codigo: 'GH1T', nome: 'G', volumes: 2 } } } : /\/produtos\/8$/.test(p) ? { ok: true, data: { data: { id: 8, codigo: 'SEM', nome: 'S' } } } : { ok: false } } });
   assert.deepStrictEqual([(await Pr.infoProduto(7, {})).volumes_bling, (await Pr.infoProduto(8, {})).volumes_bling], [2, null], 'o infoProduto: o Volumes do componente (sem o campo: null)');
