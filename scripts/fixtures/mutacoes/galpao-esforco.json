@@ -116,13 +116,13 @@
   {
    "nome": "e19 a ordem sem a zona",
    "arquivo": "lib/galpao-esforco.js",
-   "de": "return z(a) - z(b) || (n(a)",
-   "para": "return (n(a)"
+   "de": "return z(a) - z(b) || ordem(m(a), m(b))",
+   "para": "return ordem(m(a), m(b))"
   },
   {
    "nome": "e20 a ordem sem o andar",
    "arquivo": "lib/galpao-esforco.js",
-   "de": "|| (n(a) === n(b) ? 0 : n(a) < n(b) ? -1 : 1) ||",
+   "de": "|| ordem(n(a), n(b)) ||",
    "para": "||"
   },
   {
@@ -134,8 +134,8 @@
   {
    "nome": "e22 a medida da tela fora",
    "arquivo": "lib/galpao-esforco.js",
-   "de": "mapa({ ruas: P.ruas(), medidas: t.medidas,",
-   "para": "mapa({ ruas: P.ruas(), medidas: {},"
+   "de": "const r = mapa({ ruas, medidas: t.medidas,",
+   "para": "const r = mapa({ ruas, medidas: {},"
   }
  ]
 }

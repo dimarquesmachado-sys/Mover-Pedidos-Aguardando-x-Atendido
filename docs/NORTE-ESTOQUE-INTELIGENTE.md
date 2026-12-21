@@ -108,7 +108,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6b | Quanto cabe em cada posição, por produto | ✅ (6b1) a conta, `lib/galpao-palete › capacidade` · ✅ (6b2) o selo 🧱 no card da posição do 📍 Mapeamento |
 | 6c | O retrato de hoje: o que já coube e o espaço mal usado — com tudo o que está na posição (o dono, 16/12: "checar c cada produto, seja cxa master, caixa solta, e ate ambos juntos, e ate produtos misturados de diferentes SKUs") | 🔄 ✅ (6c1) a aba 📏 Espaço: mal usadas e não fecham · ✅ (6c2) o "já coube" guardado toda madrugada · ✅ (6c3) a conta usa o "já coube" |
 | 6d | O giro e a classe de cada produto | ✅ (6d1) a composição dos kits vendidos · ✅ (6d2) as visitas, as peças, a classe e o fluxo · ✅ (6d3) a afinidade · ✅ (6d4a) a temporada no giro (o ano passado) · ✅ (6d4b) a 🏠 Casas dizer que é pela temporada |
-| 6e | O custo de cada posição (o mapa do esforço) | 🔄 ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ⬜ (6e2b) a distância em metros, da bancada |
+| 6e | O custo de cada posição (o mapa do esforço) | ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ✅ (6e2b) os metros (≈) da bancada até cada posição |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
@@ -333,8 +333,17 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   zoom e o esticar descontados (`mapa-galpao › pontoDoToque`). O ponto fica nos ajustes da planta (`lib/galpao-planta-ajustes`,
   `marcos`, em px do desenho), com quem marcou no histórico; marcar de novo muda o lugar e "tirar" apaga. O desenho mostra as duas
   marcas pra todos (`marcarMarcos`). Ajustes ilegíveis = "não sei onde está", nunca "não marcada".
-- **Falta (6e2b) — os metros.** Da 🧰 bancada até cada posição pelo corredor (o desenho dá o caminho; as medidas — vão + coluna — dão
-  a escala). Depende de o dono marcar a bancada.
+- **Feito (6e2b, 20/12) — os metros (≈) da bancada** (`lib/galpao-distancia`). Perguntado (o desenho bate com as medidas ao longo da
+  rua, mas não foi feito em escala certinha em todas as direções), o dono escolheu "Aproximado pelo desenho". A escala sai das medidas
+  da equipe: de cada prédio medido (vão + coluna) até o vizinho do mesmo lado, no desenho — a média das amostras a até 15% da mediana
+  (o A-15→A-17 e o B-01, desenhados tortos, saem e são contados; com as ruas A e B medidas dá ~3,97 cm por px). O caminho é o mais
+  curto da bancada até a FRENTE do prédio (o lado virado pro corredor da rua dele) andando pelo corredor (uma grade de 4 px; os
+  prédios e as paredes desenhadas — atrás do E, da J par e da K — são parede, inclusive a fresta entre dois prédios; a diagonal não
+  corta quina). Cada posição ganha `metros` no mapa do esforço (`lib/galpao-esforco`) e, na mesma zona,
+  `comparar` põe a de menos metros primeiro — é o que a casa (6f) e o 📥 Guardar (6g) usam. Nos 🏷️ Endereços, tocar num prédio
+  mostra "🚶 ≈ X m da bancada", e o cartão do ✏️ Editar planta mostra do mais perto ao mais longe. Sem a bancada marcada, sem
+  escala (menos de 3 vizinhos medidos, ou mais de um terço torto) ou sem caminho = sem metros, com o motivo — e a ordem de antes.
+  O que o desenho não tem (o mezanino, uma parede, uma pilha no chão), o caminho não vê.
 
 ### 6f — Picking × pulmão: a casa de cada produto e o mínimo/máximo
 

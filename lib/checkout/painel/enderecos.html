@@ -723,6 +723,7 @@ async function carregarMapa(){
     $('plantaNovos').innerHTML = M.novosHtml(planta, selecao);
     ultimaMudanca = j.ajustes || null;
     marcosPlanta = j.marcos || null;   /* 20/12 (6e2a): a 🧰 bancada e a 🚚 doca no desenho */
+    distanciaPlanta = j.distancia || null;   /* 20/12 (6e2b): os metros (≈) da bancada até cada prédio */
     M.marcarMarcos($('planta'), marcosPlanta && marcosPlanta.ok ? marcosPlanta : null);
     selecaoMudou();
     primMontar();
@@ -739,7 +740,9 @@ function selecaoMudou(){
   document.querySelectorAll('#mapa .cel, #planta .pl').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));
   document.querySelectorAll('#plantaNovos .pl-novo').forEach((b) => b.setAttribute('aria-pressed', String(selecao.indexOf(b.dataset.predio) >= 0)));   /* 02/12: os acrescentados pelo painel */
   const r = M.resumo(planta || [], selecao);
-  $('resumoMapa').textContent = M.texto(r);
+  /* (20/12, 6e2b) um prédio só: os metros (≈) da 🧰 bancada até ele, pelo corredor */
+  const dm = selecao.length === 1 && distanciaPlanta && distanciaPlanta.ok && distanciaPlanta.predios ? distanciaPlanta.predios[selecao[0]] : null;
+  $('resumoMapa').textContent = M.texto(r) + (Number.isFinite(dm) ? ' · 🚶 ≈ ' + Math.round(dm) + ' m da bancada' : '');
   if (!tamanhoManual) $('mTam').value = M.tamanhoPadrao(planta || [], selecao);
   mapaAtual = null; $('previasMapa').innerHTML = ''; msg('msgMapa', '');
   $('btMapaVer').disabled = !r.predios || imprimindoMapa;
@@ -790,14 +793,18 @@ function editarMontar(){
    "Você marca uma vez no desenho da planta onde ficam a bancada de embalagem e a doca. Aí a distância de cada posição vira
    metros e a escolha da casa melhora." O admin toca em "Marcar a bancada": a tela vai pro desenho e o PRÓXIMO toque nele
    vira o ponto (no lugar de escolher o prédio). Marcar de novo muda o lugar; "tirar" apaga a marca. ── */
-let marcosPlanta = null, marcando = null;
+let marcosPlanta = null, marcando = null, distanciaPlanta = null;
 const NOME_MARCO = { bancada: 'a bancada de embalagem', doca: 'a doca de entrada' };
 function marcosMontar(){
   const m = marcosPlanta;
   if (!ePl('eMarcos')) return;
   const sabe = !!(m && m.ok);
+  /* (20/12, 6e2b) os metros da bancada: o mais perto e o mais longe, ou por que não tem */
+  const d = distanciaPlanta, vals = d && d.ok && d.predios ? Object.values(d.predios).filter(Number.isFinite) : [];
+  const dTxt = !sabe || !m.bancada || !d ? '' : vals.length ? ' 🚶 Da bancada até os prédios, pelo corredor: ≈ ' + Math.round(Math.min.apply(null, vals)) + ' a ' + Math.round(Math.max.apply(null, vals)) +
+    ' m (aproximado pelo desenho; toque num prédio no 🗺️ Mapa pra ver o dele).' : ' 🚶 Sem os metros: ' + (d.motivo || 'nenhum prédio alcançado') + '.';
   ePl('eMarcos').textContent = !m ? '' : !sabe ? '⚠️ Não deu pra ler as marcas: ' + (m.erro || 'sem resposta') :
-    '🧰 Bancada: ' + (m.bancada ? 'marcada' : 'ainda não marcada') + ' · 🚚 Doca: ' + (m.doca ? 'marcada' : 'ainda não marcada') + '.';
+    '🧰 Bancada: ' + (m.bancada ? 'marcada' : 'ainda não marcada') + ' · 🚚 Doca: ' + (m.doca ? 'marcada' : 'ainda não marcada') + '.' + dTxt;
   ePl('eMarcos').className = 'msg' + (m && !sabe ? ' erro' : '');
   ['bancada', 'doca'].forEach((k) => {
     const nome = k === 'bancada' ? 'Bancada' : 'Doca', tem = sabe && !!m[k];
