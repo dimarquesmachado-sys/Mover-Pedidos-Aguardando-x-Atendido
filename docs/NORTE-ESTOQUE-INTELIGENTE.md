@@ -810,7 +810,8 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   empresas (a estrutura é uma só) e do peso do cadastro do Bling (`lib/galpao-pesos`): o maior palete de cada nível do porta-palete e
   a maior bandeja da estante (o nível do prédio, as posições somadas) contra o limite, quantos passaram, a lista do que passou e do
   que está perto (mais de 85%), com o link da posição. O produto sem peso deixa o número como MÍNIMO ("pelo menos") — passou do
-  limite mesmo assim, está acima; senão fica "sem saber", contado. A outra empresa que não carregou: não se diz.
+  limite mesmo assim, está acima; e um só sem o peso inteiro no nível faz o maior dele virar "pelo menos" (Codex #1434: ele pode ser o
+  mais pesado). O limite compara o peso sem arredondar. A outra empresa que não carregou: não se diz.
 - **Falta (6h2) — a trava.** O 📥 Guardar e o ➡️ Mover recusam pôr na posição o que passaria do limite (com o porquê) e as sugestões
   (6g, 8b) deixam de oferecer essa posição; o peso não sabido avisa, nunca dá a posição por livre de peso.
 

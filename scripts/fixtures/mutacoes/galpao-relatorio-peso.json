@@ -1,33 +1,111 @@
 {
  "origem": "O ⚖️ peso contra os limites do dono (21/12 — passo 6h do norte do estoque; o dono, sem plaqueta: o chão sem limite, o 02 até 1.200 kg, o 03 até 800, do 04 pra cima 600 — por palete — e a bandeja até 50 kg; \"Vc consegue me pegar o máximo de quilos q tem hj dos níveis de 2 a 6?\")",
  "_nota": "lib/checkout/painel/relatorio-peso-galpao.js (o limite, o peso, a conta, o HTML) e a aba ⚖️ da tela dos 📊 Relatórios.",
- "testes": ["scripts/teste-galpao-relatorio-peso.js"],
+ "testes": [
+  "scripts/teste-galpao-relatorio-peso.js"
+ ],
  "mutacoes": [
-  { "nome": "p1 o chão com limite", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      if (n === 1) return null;\n", "para": "" },
-  { "nome": "p2 o 03 com o limite do 02", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "n === 3 ? LIMITES.palete[3] :", "para": "n === 3 ? LIMITES.palete[2] :" },
-  { "nome": "p3 o sem peso vira peso completo", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      else { r.sem_peso++; r.completo = false; }", "para": "      else { r.sem_peso++; }" },
-  { "nome": "p4 os pesos que não leram viram zero", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      if (!('kg' in x)) { r.sem_dado = true; r.completo = false; return; }", "para": "      if (!('kg' in x)) { return; }" },
-  { "nome": "p5 a bandeja por posição", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "chave = ehBandeja ? p.codigo + '-' + dois(n) : end;", "para": "chave = end;" },
-  { "nome": "p6 o apartamento da chapa entra", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": " || Number(m[3]) > INV.aptosNoNivel(p, n)) { fora++; return; }", "para": ") { fora++; return; }" },
-  { "nome": "p7 o mínimo acima do limite não está acima", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      if (w.kg > u.lim.kg) { g.acima++; acima.push(linha); }", "para": "      if (w.kg > u.lim.kg && w.completo) { g.acima++; acima.push(linha); }" },
-  { "nome": "p8 o incompleto vira o maior", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      else if (!w.completo) { g.sem_saber++; return; }\n", "para": "" },
-  { "nome": "p9 sem o perto", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "      else if (w.kg > u.lim.kg * PERTO) { g.perto++; perto.push(linha); }", "para": "      else if (false) { g.perto++; perto.push(linha); }" },
-  { "nome": "p10 sem a outra empresa diz assim mesmo", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "    if (o.falta) return null;\n", "para": "" },
-  { "nome": "p11 o pelo menos some da tabela", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "    return (g.completo ? '' : 'pelo menos ') + kg(g.maior);", "para": "    return kg(g.maior);" },
-  { "nome": "p12 a tela pela empresa escolhida", "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-    "de": "PSO.analisar(ruas, indice, { falta: faltaEstoque })", "para": "PSO.analisar(ruas, indiceVer(empresaVale()), { falta: faltaEstoque })" },
-  { "nome": "p13 o 04 pra cima com 800", "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-    "de": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 600 }, bandeja: 50 };", "para": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 800 }, bandeja: 50 };" }
+  {
+   "nome": "p1 o chão com limite",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (n === 1) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 o 03 com o limite do 02",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "n === 3 ? LIMITES.palete[3] :",
+   "para": "n === 3 ? LIMITES.palete[2] :"
+  },
+  {
+   "nome": "p3 o sem peso vira peso completo",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      else { r.sem_peso++; r.completo = false; }",
+   "para": "      else { r.sem_peso++; }"
+  },
+  {
+   "nome": "p4 os pesos que não leram viram zero",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (!('kg' in x)) { r.sem_dado = true; r.completo = false; return; }",
+   "para": "      if (!('kg' in x)) { return; }"
+  },
+  {
+   "nome": "p5 a bandeja por posição",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "chave = ehBandeja ? p.codigo + '-' + dois(n) : end;",
+   "para": "chave = end;"
+  },
+  {
+   "nome": "p6 o apartamento da chapa entra",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": " || Number(m[3]) > INV.aptosNoNivel(p, n)) { fora++; return; }",
+   "para": ") { fora++; return; }"
+  },
+  {
+   "nome": "p7 o mínimo acima do limite não está acima",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (w.kg > u.lim.kg) { g.acima++; acima.push(linha); }",
+   "para": "      if (w.kg > u.lim.kg && w.completo) { g.acima++; acima.push(linha); }"
+  },
+  {
+   "nome": "p8 o maior fica exato com um sem peso no nível",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (!w.completo) { g.sem_saber++; g.completo = false; }",
+   "para": "      if (!w.completo) { g.sem_saber++; }"
+  },
+  {
+   "nome": "p9 sem o perto",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      else if (w.completo && w.kg > u.lim.kg * PERTO) { g.perto++; perto.push(linha); }",
+   "para": "      else if (false) { g.perto++; perto.push(linha); }"
+  },
+  {
+   "nome": "p10 sem a outra empresa diz assim mesmo",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    if (o.falta) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "p11 o pelo menos some da tabela",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    return (g.completo ? '' : 'pelo menos ') + kg(g.maior);",
+   "para": "    return kg(g.maior);"
+  },
+  {
+   "nome": "p12 a tela pela empresa escolhida",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "PSO.analisar(ruas, indice, { falta: faltaEstoque })",
+   "para": "PSO.analisar(ruas, indiceVer(empresaVale()), { falta: faltaEstoque })"
+  },
+  {
+   "nome": "p13 o 04 pra cima com 800",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 600 }, bandeja: 50 };",
+   "para": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 800 }, bandeja: 50 };"
+  },
+  {
+   "nome": "p14 o incompleto entra no perto",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      else if (w.completo && w.kg > u.lim.kg * PERTO)",
+   "para": "      else if (w.kg > u.lim.kg * PERTO)"
+  },
+  {
+   "nome": "p15 o peso arredondado antes do limite",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    return r;   /* (sem arredondar: Codex #1434 — quem escreve arredonda) */",
+   "para": "    r.kg = Math.round(r.kg * 10) / 10;\n    return r;"
+  },
+  {
+   "nome": "p16 o que passou aparece como 100%",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "return (x.kg > x.limite && p <= 100 ? '>100' : String(p)) + '%';",
+   "para": "return String(p) + '%';"
+  },
+  {
+   "nome": "p17 o peso que não leu não deixa o maior como mínimo",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (w.sem_dado) { semDado++; return; }",
+   "para": "      if (w.sem_dado) { semDado++; g.completo = true; return; }"
+  }
  ]
 }
