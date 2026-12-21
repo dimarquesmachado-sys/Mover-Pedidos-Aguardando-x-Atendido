@@ -305,8 +305,8 @@
   {
    "nome": "e26 arquivo de antes do desfazer quebra",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      if (!d.desfaz || typeof d.desfaz !== 'object' || Array.isArray(d.desfaz)) d.desfaz = {};   /* arquivo de antes do desfazer */\n",
-   "para": ""
+   "de": "      for (const c of ['zerados', 'refZero', 'desfaz', 'caixas', 'recontado', 'lpn']) {",
+   "para": "      for (const c of ['zerados', 'refZero', 'caixas', 'recontado', 'lpn']) {"
   },
   {
    "nome": "e27 o histórico sem os lançamentos de antes dele",

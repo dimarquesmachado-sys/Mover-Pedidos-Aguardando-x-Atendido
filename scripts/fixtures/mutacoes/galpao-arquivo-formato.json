@@ -1,0 +1,45 @@
+{
+ "origem": "21/12/2026 — auditoria do Codex A007: cadastro e contagem confirmavam gravações que desapareciam na releitura (coleção em lista, nula ou ausente)",
+ "_nota": "lib/galpao-enderecos › lerCadastro; lib/galpao-estoque › ler",
+ "testes": [
+  "scripts/teste-galpao-arquivo-formato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 cadastro: a lista passa",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "const mapa = (v) => !!v && typeof v === 'object' && !Array.isArray(v);\n    return mapa(d) && mapa(d.enderecos) ? d : null;",
+   "para": "const mapa = (v) => !!v && typeof v === 'object';\n    return mapa(d) && mapa(d.enderecos) ? d : null;"
+  },
+  {
+   "nome": "f2 cadastro: sem a coleção vira novo",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "    return mapa(d) && mapa(d.enderecos) ? d : null;",
+   "para": "    return mapa(d) && mapa(d.enderecos) ? d : { enderecos: {} };"
+  },
+  {
+   "nome": "f3 contagem: os itens em lista passam",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!mapa(d) || !mapa(d.itens) || !Array.isArray(d.mov)) return null;",
+   "para": "      if (!d || typeof d.itens !== 'object' || !Array.isArray(d.mov)) return null;"
+  },
+  {
+   "nome": "f4 contagem: a posição torta passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!Object.keys(d.itens).every((end) => mapa(d.itens[end]))) return null;",
+   "para": ""
+  },
+  {
+   "nome": "f5 contagem: a coleção nova torta vira vazia",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        else if (!mapa(d[c])) return null;",
+   "para": "        else if (!mapa(d[c])) d[c] = {};"
+  },
+  {
+   "nome": "f6 contagem: a coleção ausente recusa (o arquivo de antes)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (d[c] === undefined) d[c] = {};\n        else if",
+   "para": "        if"
+  }
+ ]
+}
