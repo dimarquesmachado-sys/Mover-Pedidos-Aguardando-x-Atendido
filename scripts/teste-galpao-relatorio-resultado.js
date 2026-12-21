@@ -98,9 +98,28 @@ const val = (m, id) => { const l = m.linhas.find((x) => x.id === id); return [l.
     const n = RR.notasHtml(m);
     assert.ok(n.includes('Esta semana (12/12 a 18/12): 2 de 7 dias gravados · a anterior (05/12 a 11/12): 1 de 7 dias gravados. O dia conta quando as empresas do galpão gravaram ele (de madrugada).'), n);
     assert.ok(n.includes('O motivo mais comum de guardar fora da sugestão nesta semana: estava ocupada (4 vezes).'));
-    assert.ok(n.includes('📉 e 🧩: a foto do espaço da madrugada de 18/12.'));
-    assert.ok(n.includes('Ainda não medidos: a ocupação por volume'));
-    assert.ok(RR.notasHtml(sóG).includes('(as posições mal usadas são do galpão: as duas empresas)') && RR.notasHtml(sóG).includes('quando a empresa gravou ele'));
+    assert.ok(n.includes('📦, 📉 e 🧩: a foto do espaço da madrugada de 18/12.'));
+    assert.ok(n.includes('Ainda não medido: o peso perto do limite') && !n.includes('ocupação por volume do galpão (passo próprio)'));
+    assert.ok(n.includes('a que falta contar não é vazia'), 'a ocupação: só as contadas');
+    assert.ok(!n.includes('📦 Por rua'), 'sem a ocupação por rua na foto: nenhuma linha');
+    assert.ok(RR.notasHtml(sóG).includes('(a ocupação e as posições mal usadas são do galpão: as duas empresas)') && RR.notasHtml(sóG).includes('quando a empresa gravou ele'));
+    /* (20/12, 10e4) a ocupação: do galpão (a 1ª que tem), por rua nas notas, e acima do teto de 85% subir é pior */
+    { const esp = (ocupacao, rua) => ({ posicoes: 50, com_conta: 40, mal_usadas: 7, espalhados: 3, ocupacao, ocupacao_rua: rua });
+      const oc = (a, b, rua) => RR.montar({ ok: true, hoje: '2026-12-19', empresas: [{ id: 'g', nome: 'G', dias: { '2026-12-18': dia({ espaco: esp(a, rua) }), '2026-12-11': dia({ espaco: esp(b, null) }) } },
+        { id: 'o', nome: 'O', dias: { '2026-12-18': dia({ espaco: esp(0.1, null) }), '2026-12-11': dia({ espaco: esp(null, null) }) } }] });
+      assert.deepStrictEqual(val(oc(0.6, 0.5, null), 'ocupacao'), [0.6, 0.5, 'melhor'], 'subiu até o teto: melhor (vale a da 1ª empresa)');
+      assert.deepStrictEqual(val(oc(0.4, 0.5, null), 'ocupacao'), [0.4, 0.5, 'pior']);
+      assert.deepStrictEqual(val(oc(0.95, 0.9, null), 'ocupacao'), [0.95, 0.9, 'pior'], 'acima de 85%, subir é pior');
+      assert.deepStrictEqual(val(oc(0.88, 0.95, null), 'ocupacao'), [0.88, 0.95, 'melhor'], 'acima de 85%, descer é melhor');
+      /* Codex #1433: chegar no teto vindo de cima é melhor; cruzar o teto pra cima é pior; descer pra baixo do teto, vindo de cima, é melhor */
+      assert.deepStrictEqual(val(oc(0.85, 0.95, null), 'ocupacao'), [0.85, 0.95, 'melhor'], '95% → 85%');
+      assert.deepStrictEqual(val(oc(0.80, 0.95, null), 'ocupacao'), [0.8, 0.95, 'melhor'], '95% → 80%');
+      assert.deepStrictEqual(val(oc(0.90, 0.80, null), 'ocupacao'), [0.9, 0.8, 'pior'], '80% → 90%: passou do teto');
+      assert.deepStrictEqual(val(oc(0.85, 0.80, null), 'ocupacao'), [0.85, 0.8, 'melhor'], '80% → 85%: chegou no teto');
+      assert.deepStrictEqual(val(oc(1.2, 0.5, null), 'ocupacao')[0], 0.1, 'fora de 0 a 1 não vale: a da outra');
+      assert.ok(RR.tabelaHtml(oc(0.6, 0.5, null)).includes('bom é subir até 85%'));
+      const nr = RR.notasHtml(oc(0.6, 0.5, { B: 0.5, A: 0.725, C: 1.4, D: 'x' }));
+      assert.ok(nr.includes('📦 Por rua: A 73% · B 50%.'), nr); }
     const mot = RR.montar({ ok: true, hoje: '2026-12-19', empresas: [{ id: 'g', nome: 'G', dias: { '2026-12-18': dia({ guardadas: { total: 2, fora_da_sugestao: 1, motivos: { '<i>x</i>': 1 } } }) } }] });
     assert.ok(RR.notasHtml(mot).includes('&lt;i&gt;x&lt;/i&gt; (1 vez)'), 'o motivo escapado');
     assert.ok(RR.notasHtml(RR.montar({ ok: true, hoje: '2026-12-19', empresas: [{ id: 'g', nome: 'G', dias: {} }] })).includes('nenhum dia gravado ainda'));

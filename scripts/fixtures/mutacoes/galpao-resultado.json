@@ -303,7 +303,7 @@
     {
       "nome": "x3 o mal usada sem a vizinha",
       "arquivo": "lib/galpao-resultado.js",
-      "de": "    mal_usadas: r && r.vizinha_ok === true && Array.isArray(r.mal_usadas)",
+      "de": "    mal_usadas: comViz && Array.isArray(r.mal_usadas)",
       "para": "    mal_usadas: r && Array.isArray(r.mal_usadas)"
     },
     {
@@ -321,8 +321,8 @@
     {
       "nome": "x6 sem as posições: zero espalhado",
       "arquivo": "lib/galpao-resultado.js",
-      "de": "espalhados: Array.isArray(x.itens) ? espalhados : null };",
-      "para": "espalhados };"
+      "de": "espalhados: Array.isArray(x.itens) ? espalhados : null,",
+      "para": "espalhados,"
     },
     {
       "nome": "j1 o refeito apaga a foto",

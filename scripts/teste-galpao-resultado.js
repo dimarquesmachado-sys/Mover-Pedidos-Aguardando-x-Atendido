@@ -73,10 +73,15 @@ assert.strictEqual(R.inicioDoDia('2026-12-18'), '2026-12-18T03:00:00.000Z');
 { const it = (endereco, sku) => ({ endereco, sku });
   const itens = [it('A', 'p'), it('B', 'P '), it('C', 'p'), it('C', 'q'), it('E', 'q'), it('C', 'q'), null, it('F', ''), it('', 'q'), it('G', 'r'), it('H', 'r')];
   assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: 10, com_conta: 8, mal_usadas: [1, 2], vizinha_ok: true }, itens }),
-    { posicoes: 10, com_conta: 8, mal_usadas: 2, espalhados: 1 }, 'o p em A, B e C (a caixa do SKU não separa); o q em C e E (a C duas vezes é uma); o r em 2');
+    { posicoes: 10, com_conta: 8, mal_usadas: 2, espalhados: 1, ocupacao: null, ocupacao_rua: null }, 'o p em A, B e C (a caixa do SKU não separa); o q em C e E (a C duas vezes é uma); o r em 2');
   assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: 10, com_conta: 8, mal_usadas: [1], vizinha_ok: false }, itens }).mal_usadas, null, 'sem a vizinha: o mal usada não se diz');
-  assert.deepStrictEqual(R.espacoDe({ retrato: null, itens }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: 1 });
-  assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: -1, com_conta: 'x', mal_usadas: 'x', vizinha_ok: true } }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: null });
+  assert.deepStrictEqual(R.espacoDe({ retrato: null, itens }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: 1, ocupacao: null, ocupacao_rua: null });
+  assert.deepStrictEqual(R.espacoDe({ retrato: { posicoes: -1, com_conta: 'x', mal_usadas: 'x', vizinha_ok: true } }), { posicoes: null, com_conta: null, mal_usadas: null, espalhados: null, ocupacao: null, ocupacao_rua: null });
+  /* (20/12, 10e4) a ocupação das posições contadas: do galpão e por rua — só com a vizinha; fora de 0 a 1, ou a rua estranha, não entra */
+  const oc = { posicoes: 10, com_conta: 8, mal_usadas: [], vizinha_ok: true, ocupacao: 0.625, ocupacao_rua: { A: 0.5, B: 1, C: 1.2, D: -0.1, 'a b': 0.3, E: 'x' } };
+  assert.deepStrictEqual([R.espacoDe({ retrato: oc }).ocupacao, R.espacoDe({ retrato: oc }).ocupacao_rua], [0.625, { A: 0.5, B: 1 }]);
+  assert.deepStrictEqual([R.espacoDe({ retrato: Object.assign({}, oc, { vizinha_ok: false }) }).ocupacao, R.espacoDe({ retrato: Object.assign({}, oc, { vizinha_ok: false }) }).ocupacao_rua], [null, null], 'sem a vizinha: não se diz');
+  for (const v of [1.01, -0.2, '0.5', null]) assert.strictEqual(R.espacoDe({ retrato: Object.assign({}, oc, { ocupacao: v }) }).ocupacao, null, String(v));
   assert.strictEqual(R.ESPALHADO, 3); }
 
 /* ═══ 3. os pedidos conferidos do dia (o Full fora; sem os conferidos: null) ═══ */
