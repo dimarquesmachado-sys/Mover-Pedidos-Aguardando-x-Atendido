@@ -175,8 +175,8 @@
     {
       "nome": "c33 o arquivo de antes sem o lpn",
       "arquivo": "lib/galpao-estoque.js",
-      "de": "      if (!d.lpn || typeof d.lpn !== 'object' || Array.isArray(d.lpn)) d.lpn = {};",
-      "para": ""
+      "de": "      for (const c of ['zerados', 'refZero', 'desfaz', 'caixas', 'recontado', 'lpn']) {",
+      "para": "      for (const c of ['zerados', 'refZero', 'desfaz', 'caixas', 'recontado']) {"
     },
     {
       "nome": "l1 a caixa da outra empresa é tomada",
