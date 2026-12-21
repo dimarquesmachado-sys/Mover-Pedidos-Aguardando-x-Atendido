@@ -63,6 +63,13 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   P.bipeDeVolume('GH1T-parte2', 1);
   assert.deepStrictEqual([l1.bipado, l2.vb, l2.bipado], [1, [1, 1], 1], 'a parte 2 vai pra linha que falta');
   assert.strictEqual(P.bipeDeVolume('GH1T-parte2', 1), false, 'as duas prontas: o bipe de sempre');
+  /* (Codex #1438) o SKU de verdade que termina em "-parte2" (sem EAN), de 2 volumes, sem o "pai" no pedido: o volume 1 DELE */
+  P = montar();
+  const lit = P.prepararVolumesDaPeca(peca({ sku: 'PECA-parte2', ean: null, volumes: 2 })); P.set({ unidades: [lit] });
+  assert.strictEqual(P.bipeDeVolume('PECA-parte2', 1), true, 'o SKU dela: conta, não vai pro bipe de sempre');
+  assert.deepStrictEqual([lit.vb, lit.bipado], [[1, 0], 0]);
+  P.bipeDeVolume('PECA-parte2-parte2', 1);
+  assert.deepStrictEqual([lit.vb, lit.bipado], [[1, 1], 1], 'e o volume 2 dela: PECA-parte2-parte2');
   /* a parte 2 antes do EAN, numa linha só ainda sem nada: a parte vai, e o EAN depois completa */
   P = montar();
   const l3 = P.prepararVolumesDaPeca(peca({ _id: 3, volumes: 2 })); P.set({ unidades: [l3] });

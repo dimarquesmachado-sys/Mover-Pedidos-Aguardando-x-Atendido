@@ -70,6 +70,12 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('./contexto-fundo').janelaRotinaPesada().ok) {",
    "para": "if (!require('../produto-volumes-varredura').feito(CACHE_DIR)) {"
+  },
+  {
+   "nome": "w12 da lista do Bling desta rodada (Codex #1438)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "ids: Object.keys(man).filter(id => man[id] && man[id].tem_etiqueta),",
+   "para": "ids: atendidos.map(p => p.id),"
   }
  ]
 }

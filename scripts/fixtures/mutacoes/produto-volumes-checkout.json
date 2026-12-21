@@ -148,6 +148,12 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "          _baseLidaAgora = true;\n",
    "para": "\n"
+  },
+  {
+   "nome": "k12 o SKU que termina em -parteN não é o volume 1 dele (Codex #1438)",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "  if(!linhas.length){\n    linhas = multi.filter(",
+   "para": "  if(!m && !linhas.length){\n    linhas = multi.filter("
   }
  ]
 }

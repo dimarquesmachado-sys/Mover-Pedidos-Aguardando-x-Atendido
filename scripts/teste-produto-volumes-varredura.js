@@ -69,7 +69,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* o ciclo: chama só fora do galpão, com os pedidos da fila que não vão ser baixados de novo */
   const ciclo = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/ciclo-empresa.js'), 'utf8');
   assert.ok(ciclo.includes("if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('./contexto-fundo').janelaRotinaPesada().ok) {"), 'fora do horário do galpão, até ficar feito');
-  assert.ok(ciclo.includes("ids: atendidos.filter(p => man[p.id] && !aProcessar.includes(p)).map(p => p.id),"), 'os da fila já baixados (os que vão ser baixados agora gravam sozinhos)');
+  assert.ok(ciclo.includes("ids: Object.keys(man).filter(id => man[id] && man[id].tem_etiqueta),"), 'os pedidos do cache (o manifesto), não da lista do Bling desta rodada (Codex #1438: a lista pela metade marcaria feita sem olhar todos)');
 
   _fim = true;
   console.log('ok — 📦 a varredura dos pedidos já baixados: só os SKUs sem registro das peças bipadas, uma vez; o que falhou fica pra próxima; feito, não roda mais; só fora do galpão');

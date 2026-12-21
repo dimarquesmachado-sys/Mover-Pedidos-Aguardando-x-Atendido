@@ -171,7 +171,7 @@
   "base.forEach(c => { if (c.sku && c.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, c.sku, c.volumes_bling, Date.now(), { soSeNovo: !_baseLidaAgora }); });",
   "_baseLidaAgora = true;",
   "try {",
-  "const _vv = await require('../produto-volumes-varredura').varrerJaCacheados({ CACHE_DIR, ids: atendidos.filter(p => man[p.id] && !aProcessar.includes(p)).map(p => p.id),",
+  "const _vv = await require('../produto-volumes-varredura').varrerJaCacheados({ CACHE_DIR, ids: Object.keys(man).filter(id => man[id] && man[id].tem_etiqueta),",
   "readJson, blingGet, produtoDetalhe, sleep, PAUSA_MS });",
   "if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('../lib/checkout/contexto-fundo').janelaRotinaPesada().ok) {",
   "console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: ${JSON.stringify(_vv).slice(0, 300)}`);",
