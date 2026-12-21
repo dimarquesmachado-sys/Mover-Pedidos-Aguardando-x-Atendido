@@ -53,7 +53,7 @@ assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da e
   const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>')), cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
   const mapa = require('../lib/checkout/painel/localizacao').renderizar(marca);
   assert.ok(cel(mapa).includes('<a href="' + marca.PREFIXO + '/localizacao">') === false && cel(mapa).includes('<span aria-current="page">📍 Mapeamento de Estoque</span><a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a>'), 'no celular do Mapeamento, logo depois dele');
-  assert.ok(!barra(mapa).includes('/separar'), 'na barra do Mapeamento (tela larga), não');
+  assert.ok(barra(mapa).includes('<a href="' + marca.PREFIXO + '/separar" aria-label="Separar pela posição" title="📦 Separar pela posição">📦</a>'), '(21/12: o mesmo menu no celular e no notebook) na barra do Mapeamento (tela larga), o ícone');
   assert.ok(barra(HTML).includes('<span aria-current="page">📦 Separar pela posição</span>') && cel(HTML).includes('<span aria-current="page">📦 Separar pela posição</span>'), 'na própria tela: acesa na barra e no celular');
   assert.strictEqual(A.TELAS.find((t) => t[0] === 'separar')[2], '/separar');
   assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/separar'], '📦 Separar pela posição', 'a sessão que caiu abre a tela de entrar'); }

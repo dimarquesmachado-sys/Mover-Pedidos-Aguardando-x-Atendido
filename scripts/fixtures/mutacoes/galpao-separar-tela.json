@@ -133,20 +133,8 @@
   {
    "nome": "m1 o Separar fora do menu (e da tela de entrar)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['separar', '📦 Separar pela posição', '/separar', null, 'cel'],\n",
+   "de": "  ['separar', '📦 Separar pela posição', '/separar', null, 'icone'],\n",
    "para": ""
-  },
-  {
-   "nome": "m2 o Separar na barra de toda tela",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "itensDe(telas.filter((t) => t[4] !== 'cel' || t[0] === atual), true)",
-   "para": "itensDe(telas, true)"
-  },
-  {
-   "nome": "m3 o Separar nunca na barra, nem na tela dele",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "t[4] !== 'cel' || t[0] === atual",
-   "para": "t[4] !== 'cel'"
   },
   {
    "nome": "c1 criar mostra o resumo (sem a foto e o local do Bling)",
@@ -1011,6 +999,12 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "sub: 'Use quando já começaram a separar e <b>não vão terminar</b> esta lista.',",
    "para": ""
+  },
+  {
+   "nome": "m2 (21/12) a barra larga sem as telas de ícone",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "itensDe(telas, true)",
+   "para": "itensDe(telas.filter((t) => t[4] !== 'icone' || t[0] === atual), true)"
   }
  ]
 }

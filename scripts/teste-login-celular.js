@@ -215,12 +215,12 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(x.st === 200 && x.h['Cache-Control'] === 'no-store' && x.html.includes('<h1>🔓 Logins abertos</h1>') && x.html.includes("const MOD = '" + marca.PREFIXO + "';") && !/\{\{[A-Z_]+\}\}/.test(x.html) &&
     x.html.includes('<span aria-current="page">🔓 Logins abertos</span>') && x.html.includes('data-acao="sair"') && x.html.includes("<div class=\"nome\">' + esc(c.nome)"), 'a tela');
   assert.strictEqual((await chamar('GET', '/logins-abertos', 'bkp_sess=lucas')).st, 403);
-  /* o item no menu: só pra admin, e (como as telas do celular) na barra larga só quando é a tela */
+  /* o item no menu: só pra admin (21/12: na barra larga, o ícone — o mesmo menu no celular e no notebook) */
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((t) => t[0] === 'logins'), ['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'cel']);
+    assert.deepStrictEqual(A.TELAS.find((t) => t[0] === 'logins'), ['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'icone']);   /* (21/12: o mesmo menu no celular e no notebook — na barra larga, o ícone) */
     const mapaAdm = A.html(marca.PREFIXO, 'localizacao', true), mapa = A.html(marca.PREFIXO, 'localizacao', false);
     assert.ok(mapaAdm.includes('<a href="' + marca.PREFIXO + '/logins-abertos">🔓 Logins abertos</a>') && !mapa.includes('/logins-abertos'), 'o admin vê; o estoquista não');
-    assert.ok(!mapaAdm.slice(0, mapaAdm.indexOf('</nav>')).includes('/logins-abertos'), 'na barra larga de outra tela: não');
+    assert.ok(mapaAdm.slice(0, mapaAdm.indexOf('</nav>')).includes('<a href="' + marca.PREFIXO + '/logins-abertos" aria-label="Logins abertos" title="🔓 Logins abertos">🔓</a>'), '(21/12: o mesmo menu no celular e no notebook) na barra larga de outra tela: o ícone');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/logins-abertos'], '🔓 Logins abertos', 'a sessão que caiu abre a tela de entrar'); }
   /* a tela rodando: a lista e o Liberar */
   { const vm = require('vm');

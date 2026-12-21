@@ -397,7 +397,7 @@
     {
       "nome": "a1 o menu sem a tela das caixas",
       "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'cel'],",
+      "de": "  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'icone'],",
       "para": ""
     },
     {
