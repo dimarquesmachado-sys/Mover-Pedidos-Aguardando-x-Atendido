@@ -6,49 +6,137 @@
   "scripts/teste-galpao-planta-mudar.js"
  ],
  "mutacoes": [
-  { "nome": "m1 número em texto vira ponto", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;", "para": "const ok = (v) => Number.isInteger(Number(v)) && v >= 0 && v <= MAX_COORD;" },
-  { "nome": "m2 o zero não vale", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;", "para": "const ok = (v) => Number.isInteger(v) && v > 0 && v <= MAX_COORD;" },
-  { "nome": "m3 passa do teto", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;", "para": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD + 1;" },
-  { "nome": "m4 marca de outro nome é lida", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "const pt = MARCOS.indexOf(k) >= 0 ? ponto(marcos[k]) : null;", "para": "const pt = ponto(marcos[k]);" },
-  { "nome": "m5 marca inválida vira sem marca", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "if (!pt) return { ok: false, erro: 'a planta mudada pelo painel tem uma marca inválida: ' + String(k).slice(0, 12) };", "para": "if (!pt) continue;" },
-  { "nome": "m6 gravar perde as marcas", "arquivo": "lib/galpao-planta-ajustes.js",
-    "de": "chapas: aj.chapas || {}, marcos: aj.marcos || {}, historico:", "para": "chapas: aj.chapas || {}, historico:" },
-  { "nome": "m7 o mudar recusa a marca", "arquivo": "lib/galpao-planta.js",
-    "de": " && acao !== 'chapa' && acao !== 'marco') return falha(", "para": " && acao !== 'chapa') return falha(" },
-  { "nome": "m8 qualquer tipo marca", "arquivo": "lib/galpao-planta.js",
-    "de": "if (A.MARCOS.indexOf(tipo) < 0) return falha('diga o que marcar", "para": "if (!tipo) return falha('diga o que marcar" },
-  { "nome": "m9 igual grava de novo", "arquivo": "lib/galpao-planta.js",
-    "de": "if (era && era.x === novo.x && era.y === novo.y) return", "para": "if (false) return" },
-  { "nome": "m10 tirar não apaga", "arquivo": "lib/galpao-planta.js",
-    "de": "      delete aj.marcos[tipo];", "para": "      void 0;" },
-  { "nome": "m11 sem histórico da marca", "arquivo": "lib/galpao-planta.js",
-    "de": "aj.historico = (aj.historico || []).concat([{ em: quando, por: quem, acao, codigo: tipo, de: era, para: novo }]);", "para": "void 0;" },
-  { "nome": "m12 ilegível vira sem marca", "arquivo": "lib/galpao-planta.js",
-    "de": "  if (!lido.ok) return { ok: false, erro: lido.erro };\n  const m = lido.ajustes.marcos || {};", "para": "  const m = lido.ok ? lido.ajustes.marcos || {} : {};" },
-  { "nome": "m13 a planta da tela sem as marcas", "arquivo": "lib/checkout/rotas-enderecos.js",
-    "de": "ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia });", "para": "ajustes: P.ajustesInfo(), distancia });" },
-  { "nome": "m14 toque fora do desenho vira ponto", "arquivo": "lib/checkout/painel/mapa-galpao.js",
-    "de": "x < 0 || y < 0 || x > larg || y > alt", "para": "false" },
-  { "nome": "m15 a altura sem o achatar", "arquivo": "lib/checkout/painel/mapa-galpao.js",
-    "de": "y = Math.round((cy - caixa.top) * alt / caixa.height);", "para": "y = Math.round((cy - caixa.top) * larg / caixa.width);" },
-  { "nome": "m16 a marca tirada fica no desenho", "arquivo": "lib/checkout/painel/mapa-galpao.js",
-    "de": "if (el) el.parentNode.removeChild(el); return;", "para": "return;" },
-  { "nome": "m17 a marca não acompanha o achatar", "arquivo": "lib/checkout/painel/mapa-galpao.js",
-    "de": "el.style.top = 'calc(var(--ey, 1) * '", "para": "el.style.top = 'calc(var(--ex, 1) * '" },
-  { "nome": "m18 marcando, o toque escolhe o prédio também", "arquivo": "lib/checkout/painel/enderecos.html",
-    "de": "  if (marcando) { tocarMarco(ev); return; }", "para": "  if (marcando) { tocarMarco(ev); }" },
-  { "nome": "m19 o toque não passa pela marca", "arquivo": "lib/checkout/painel/enderecos.html",
-    "de": "  if (marcando) { tocarMarco(ev); return; }", "para": "  if (0) { tocarMarco(ev); return; }" },
-  { "nome": "m20 o mapa desenha a marca sem saber", "arquivo": "lib/checkout/painel/enderecos.html",
-    "de": "M.marcarMarcos($('planta'), marcosPlanta && marcosPlanta.ok ? marcosPlanta : null);", "para": "M.marcarMarcos($('planta'), marcosPlanta);" },
-  { "nome": "m21 a etiqueta pega o toque", "arquivo": "lib/checkout/painel/enderecos.html",
-    "de": "transform:translate(-50%,-50%);pointer-events:none;", "para": "transform:translate(-50%,-50%);" },
-  { "nome": "m22 o cartão do estoquista tem os botões", "arquivo": "lib/checkout/painel/enderecos.js",
-    "de": "html = html.split('{{ABA_PLANTA}}').join(admin ? ABA_PLANTA : '').split('{{CARTA_PLANTA}}').join(admin ? CARTA_PLANTA : '');", "para": "html = html.split('{{ABA_PLANTA}}').join(admin ? ABA_PLANTA : '').split('{{CARTA_PLANTA}}').join(CARTA_PLANTA);" }
+  {
+   "nome": "m1 número em texto vira ponto",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;",
+   "para": "const ok = (v) => Number.isInteger(Number(v)) && v >= 0 && v <= MAX_COORD;"
+  },
+  {
+   "nome": "m2 o zero não vale",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;",
+   "para": "const ok = (v) => Number.isInteger(v) && v > 0 && v <= MAX_COORD;"
+  },
+  {
+   "nome": "m3 passa do teto",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD;",
+   "para": "const ok = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_COORD + 1;"
+  },
+  {
+   "nome": "m4 marca de outro nome é lida",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const pt = MARCOS.indexOf(k) >= 0 ? ponto(marcos[k]) : null;",
+   "para": "const pt = ponto(marcos[k]);"
+  },
+  {
+   "nome": "m5 marca inválida vira sem marca",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "if (!pt) return { ok: false, erro: 'a planta mudada pelo painel tem uma marca inválida: ' + String(k).slice(0, 12) };",
+   "para": "if (!pt) continue;"
+  },
+  {
+   "nome": "m6 gravar perde as marcas",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "chapas: aj.chapas || {}, marcos: aj.marcos || {}, pesos:",
+   "para": "chapas: aj.chapas || {}, pesos:"
+  },
+  {
+   "nome": "m7 o mudar recusa a marca",
+   "arquivo": "lib/galpao-planta.js",
+   "de": " && acao !== 'chapa' && acao !== 'marco' && acao !== 'peso') return falha(",
+   "para": " && acao !== 'chapa' && acao !== 'peso') return falha("
+  },
+  {
+   "nome": "m8 qualquer tipo marca",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "if (A.MARCOS.indexOf(tipo) < 0) return falha('diga o que marcar",
+   "para": "if (!tipo) return falha('diga o que marcar"
+  },
+  {
+   "nome": "m9 igual grava de novo",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "if (era && era.x === novo.x && era.y === novo.y) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m10 tirar não apaga",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "      delete aj.marcos[tipo];",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "m11 sem histórico da marca",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "aj.historico = (aj.historico || []).concat([{ em: quando, por: quem, acao, codigo: tipo, de: era, para: novo }]);",
+   "para": "void 0;"
+  },
+  {
+   "nome": "m12 ilegível vira sem marca",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (!lido.ok) return { ok: false, erro: lido.erro };\n  const m = lido.ajustes.marcos || {};",
+   "para": "  const m = lido.ok ? lido.ajustes.marcos || {} : {};"
+  },
+  {
+   "nome": "m13 a planta da tela sem as marcas",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia, limites_peso });",
+   "para": "ajustes: P.ajustesInfo(), distancia, limites_peso });"
+  },
+  {
+   "nome": "m14 toque fora do desenho vira ponto",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "x < 0 || y < 0 || x > larg || y > alt",
+   "para": "false"
+  },
+  {
+   "nome": "m15 a altura sem o achatar",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "y = Math.round((cy - caixa.top) * alt / caixa.height);",
+   "para": "y = Math.round((cy - caixa.top) * larg / caixa.width);"
+  },
+  {
+   "nome": "m16 a marca tirada fica no desenho",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "if (el) el.parentNode.removeChild(el); return;",
+   "para": "return;"
+  },
+  {
+   "nome": "m17 a marca não acompanha o achatar",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "el.style.top = 'calc(var(--ey, 1) * '",
+   "para": "el.style.top = 'calc(var(--ex, 1) * '"
+  },
+  {
+   "nome": "m18 marcando, o toque escolhe o prédio também",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (marcando) { tocarMarco(ev); return; }",
+   "para": "  if (marcando) { tocarMarco(ev); }"
+  },
+  {
+   "nome": "m19 o toque não passa pela marca",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (marcando) { tocarMarco(ev); return; }",
+   "para": "  if (0) { tocarMarco(ev); return; }"
+  },
+  {
+   "nome": "m20 o mapa desenha a marca sem saber",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "M.marcarMarcos($('planta'), marcosPlanta && marcosPlanta.ok ? marcosPlanta : null);",
+   "para": "M.marcarMarcos($('planta'), marcosPlanta);"
+  },
+  {
+   "nome": "m21 a etiqueta pega o toque",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "transform:translate(-50%,-50%);pointer-events:none;",
+   "para": "transform:translate(-50%,-50%);"
+  },
+  {
+   "nome": "m22 o cartão do estoquista tem os botões",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "html = html.split('{{ABA_PLANTA}}').join(admin ? ABA_PLANTA : '').split('{{CARTA_PLANTA}}').join(admin ? CARTA_PLANTA : '');",
+   "para": "html = html.split('{{ABA_PLANTA}}').join(admin ? ABA_PLANTA : '').split('{{CARTA_PLANTA}}').join(CARTA_PLANTA);"
+  }
  ]
 }

@@ -74,8 +74,8 @@
   {
    "nome": "p12 a tela pela empresa escolhida",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "PSO.analisar(ruas, indice, { falta: faltaEstoque })",
-   "para": "PSO.analisar(ruas, indiceVer(empresaVale()), { falta: faltaEstoque })"
+   "de": "PSO.analisar(ruas, indice, { falta: faltaEstoque, limites: L })",
+   "para": "PSO.analisar(ruas, indiceVer(empresaVale()), { falta: faltaEstoque, limites: L })"
   },
   {
    "nome": "p13 o 05 com o limite do alto",
@@ -110,8 +110,8 @@
   {
    "nome": "p18 do 06 pra cima com o limite do 05",
    "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-   "de": "      return { kg: LIMITES.palete[n] || LIMITES.palete.alto, por: 'palete' };",
-   "para": "      return { kg: LIMITES.palete[n] || LIMITES.palete[5], por: 'palete' };"
+   "de": "      return { kg: L.palete[n] || L.palete.alto, por: 'palete' };",
+   "para": "      return { kg: L.palete[n] || L.palete[5], por: 'palete' };"
   }
  ]
 }

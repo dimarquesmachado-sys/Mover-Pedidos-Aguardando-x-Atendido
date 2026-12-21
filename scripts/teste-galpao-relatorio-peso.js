@@ -100,7 +100,7 @@ const tela = T.renderizar({ LOGO: 'l', PREFIXO: '/girassol', NOME: 'G' });
 assert.ok(tela.includes('raiz.RelatorioPeso = api') && tela.includes('id="relPeso"') && tela.includes("PSO = window.RelatorioPeso"));
 assert.ok(require('../lib/checkout/painel/relatorio-saidas-galpao').relatoriosHtml('peso').includes('data-rel="peso" aria-selected="true">⚖️ Peso</button>'));
 const modelo = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'relatorios-galpao.html'), 'utf8');
-assert.ok(modelo.includes('PSO.analisar(ruas, indice, { falta: faltaEstoque })'), 'a conta é das duas empresas (o índice de todos) e não se diz sem a outra');
+assert.ok(modelo.includes('PSO.analisar(ruas, indice, { falta: faltaEstoque, limites: L })'), 'a conta é das duas empresas (o índice de todos) e não se diz sem a outra');
 assert.ok(modelo.includes("$('relPeso').hidden = aberto !== 'peso';") && modelo.includes("if (aberto === 'peso') desenharPeso();"));
 
 console.log('ok — ⚖️ o peso contra os limites do dono: o maior palete de cada nível (02 até 1.300, 03 até 900, 04 até 800, 05 até 700, 06+ até 600) e a maior bandeja (50), as duas empresas juntas; o sem peso é um mínimo; o que não se sabe fica dito; a lista do que passou e do que está perto');
