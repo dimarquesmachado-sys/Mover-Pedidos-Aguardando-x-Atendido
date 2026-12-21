@@ -80,32 +80,14 @@
   {
    "nome": "c2 o Volumes do Bling não grava",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "    if (tabelaDir && prod.volumes != null && Number.isFinite(vb)) VOL.doBling(tabelaDir, prod.codigo, Math.floor(vb));\n",
+   "de": "    if (tabelaDir && prod.volumes != null && Number.isFinite(vb)) gravou = VOL.doBling(tabelaDir, prod.codigo, Math.floor(vb));\n",
    "para": ""
-  },
-  {
-   "nome": "c3 a busca ignora a parte",
-   "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      if (VOL.lerCodigo(q)) {\n        let pt = await acharParte(q, op);",
-   "para": "      if (false) {\n        let pt = await acharParte(q, op);"
-  },
-  {
-   "nome": "c4 a parte sem conferir de novo",
-   "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      pt = VOL.parteDe(tabelaDir, q);\n      if (!pt) return null;",
-   "para": "      pt = VOL.lerCodigo(q);\n      if (!pt) return null;"
   },
   {
    "nome": "c5 a parte sem o número",
    "arquivo": "lib/checkout/rotas-catalogo.js",
    "de": "    return Object.assign(r, { parte: pt.parte, volumes: pt.volumes, codigo_lido: String(q).trim() });",
    "para": "    return Object.assign(r, { volumes: pt.volumes, codigo_lido: String(q).trim() });"
-  },
-  {
-   "nome": "c6 a parte errada sem erro",
-   "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (pt && pt.erro) { json(res, 200, { ok: false, erro: pt.erro }); return true; }\n",
-   "para": ""
   },
   {
    "nome": "r1 qualquer um marca",
@@ -160,6 +142,72 @@
    "arquivo": "lib/checkout/painel/painel-galpao.html",
    "de": "  if(souAdmin()) h += '<div class=\"bvol\"><small>Volumes:</small>",
    "para": "  if(true) h += '<div class=\"bvol\"><small>Volumes:</small>"
+  },
+  {
+   "nome": "c3 a busca ignora a parte",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (VOL.lerCodigo(q)) {\n        const soDela",
+   "para": "      if (false) {\n        const soDela"
+  },
+  {
+   "nome": "c4 a parte conferida com o registro de antes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    const pt = VOL.parteDe(tabelaDir, q);\n    if (!pt) return null;",
+   "para": "    const pt = antes;\n    if (!pt) return null;"
+  },
+  {
+   "nome": "c6 a parte errada sem erro",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (erro) { json(res, 200, { ok: false, erro }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 nas duas sem perguntar",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (bom(daqui) && bom(dela)) { json(res, 200, { ok: true, produto: daqui, ambas: [daqui, dela] }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "c8 o empresa=good ignorado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        const daqui = soDela ? null : await acharParte(q, op);",
+   "para": "        const daqui = await acharParte(q, op);"
+  },
+  {
+   "nome": "c9 o empresa=girassol ignorado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        const soAqui = !viz || (!!_eu && String(urlObj.searchParams.get('empresa') || '') === _eu);",
+   "para": "        const soAqui = !viz;"
+  },
+  {
+   "nome": "c10 a da vizinha sem o nome",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "          if (dela && !dela.erro) dela = Object.assign({}, dela, { empresa: viz.id, empresa_nome: viz.nome });\n",
+   "para": ""
+  },
+  {
+   "nome": "c11 não gravou vira 1",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      const n = gravou && gravou.ok === false ? null : VOL.volumesDe(tabelaDir, prod.codigo);",
+   "para": "      const n = VOL.volumesDe(tabelaDir, prod.codigo);"
+  },
+  {
+   "nome": "c12 o não se sabe dá a parte",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    if (r.volumes === null) return { erro: 'os volumes do ' + c.sku + ' não deram pra ler agora — tente de novo' };\n",
+   "para": ""
+  },
+  {
+   "nome": "c13 a vizinha sem catálogo quebra",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (!soAqui && viz.catalogo && typeof viz.catalogo.parte === 'function') {",
+   "para": "        if (!soAqui && typeof viz.catalogo.parte === 'function') {"
+  },
+  {
+   "nome": "e4 imprime barras cortadas",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "  if(parte && wBar > 284) return null;",
+   "para": "  if(false) return null;"
   }
  ]
 }

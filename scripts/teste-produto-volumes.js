@@ -87,6 +87,27 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   assert.deepStrictEqual([r.st, r.o, VOL.ler(dB).skus.GH1T.por], [200, { ok: true, sku: 'GH1T', volumes: 2 }, 'Diego']);
 
   /* ═══ C ═══ a busca */
+  const blingDe = (BLING) => async (p) => {
+    const dd = /^\/produtos\/(\d+)$/.exec(p);
+    if (dd) { const x = BLING.find((y) => String(y.id) === dd[1]); return x ? { ok: true, data: { data: JSON.parse(JSON.stringify(x)) } } : { ok: false }; }
+    const m = /^\/produtos\?codigo=([^&]+)/.exec(p);
+    if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+    const g = /^\/produtos\?gtins\[\]=(\d+)/.exec(p);
+    if (g) return { ok: true, data: { data: BLING.filter((x) => x.gtin === g[1]).map((x) => ({ id: x.id })) } };
+    if (/^\/produtos\?/.test(p)) return { ok: true, data: { data: [] } };
+    return { ok: false };
+  };
+  /* o catálogo de uma empresa, com as peças de produção (o detalhe do Bling lido de novo a cada busca: `fresco`) */
+  const montarCat = (empresa, BLING, dir) => {
+    const bg = blingDe(BLING);
+    const Pe = require('../lib/checkout/produtos').criar({ tag: 'T' + empresa, base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: bg, lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x' } });
+    const hh = CAT.criar({ empresa, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, blingGet: bg, ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => ({}), salvarNoIndiceEan: () => {},
+      getPossiveisGtins: Pe.getPossiveisGtins, produtoDetalhe: Pe.produtoDetalhe, esquecerDetalhe: Pe.esquecerDetalhe, primeiraImagem: () => '',
+      locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}),
+      primeiroEan: Pe.primeiroEan, codigosDaEmbalagem: Pe.codigosDaEmbalagem, CACHE_DIR: dir });
+    const pre = require('../lib/checkout/config-empresa').prefixoDe(empresa);
+    return async (q, extra) => { const res = {}; await hh({ headers: {} }, res, new URL('http://x' + pre + '/buscar-produto?q=' + encodeURIComponent(q) + '&fresco=1' + (extra || '')), 'GET'); return res.corpo; };
+  };
   const BLING = [
     { id: 1, codigo: 'GH1T', nome: 'Guincho', gtin: '7908840168092', volumes: 2 },
     { id: 2, codigo: 'FORN', nome: 'Do fornecedor, nunca aberto aqui', gtin: '7900000000002', volumes: 3 },
@@ -136,6 +157,49 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   b = await busca('GH1T-parte2');
   assert.strictEqual(b.ok, false, 'ilegível: o código não vira parte de nada no escuro');
 
+  /* ═══ F ═══ (Codex #1437) */
+  /* F1 a parte é conferida DEPOIS de ler o produto: o Volumes do Bling que caiu pra 1 fecha a parte; o que subiu abre */
+  const B2 = [{ id: 1, codigo: 'GH1T', nome: 'Guincho', gtin: '7908840168092', volumes: 2 }];
+  const dF = path.join(tmp, 'f'), buscaF = montarCat('ambtotal', B2, dF);
+  assert.strictEqual((await buscaF('GH1T-parte2')).produto.parte, 2);
+  B2[0].volumes = 1;
+  b = await buscaF('GH1T-parte2');
+  assert.deepStrictEqual([b.ok, VOL.volumesDe(dF, 'GH1T')], [false, 1], 'o Bling caiu pra 1: a parte 2 não vale mais (nem com o registro de antes)');
+  B2[0].volumes = 3;
+  b = await buscaF('GH1T-parte3');
+  assert.deepStrictEqual([b.ok, b.produto && b.produto.parte, b.produto && b.produto.volumes], [true, 3, 3], 'subiu pra 3: a parte 3 vale na hora');
+  /* F2 o Volumes do Bling que não deu pra gravar: não se sabe (null), nunca o 1 — e a parte não é dada */
+  const dF2 = path.join(tmp, 'f2'), buscaF2 = montarCat('ambtotal', [{ id: 7, codigo: 'NOVO', nome: 'Novo', gtin: '7900000000007', volumes: 2 }], dF2);
+  const renomear = fs.renameSync;
+  fs.renameSync = () => { throw new Error('disco cheio'); };
+  try {
+    b = await buscaF2('7900000000007');
+    assert.deepStrictEqual([b.ok, b.produto.volumes, b.produto.volumes_bling], [true, null, 2], 'não gravou: não se sabe');
+    b = await buscaF2('NOVO-parte2');
+    assert.deepStrictEqual([b.ok, /não deram pra ler agora/.test(b.erro)], [false, true]);
+  } finally { fs.renameSync = renomear; }
+  /* F3 a escolha da empresa vale pro código do volume: o mesmo SKU de 2 volumes nas duas (a Girassol e a GOOD do galpão) */
+  const V = require('../lib/checkout/galpao-vizinha');
+  V._limpar();
+  const dGi = path.join(tmp, 'gi'), dGo = path.join(tmp, 'go');
+  const buscaGi = montarCat('girassol', [{ id: 1, codigo: 'GH1T', nome: 'Guincho da Girassol', gtin: '7908840168092', volumes: 2 }], dGi);
+  const buscaGo = montarCat('good', [{ id: 9, codigo: 'GH1T', nome: 'Guincho da GOOD', gtin: '7908840168092', volumes: 2 }, { id: 8, codigo: 'SO-GOOD', nome: 'Só da GOOD', gtin: '7900000000008', volumes: 2 }], dGo);
+  assert.ok(buscaGo);
+  b = await buscaGi('GH1T-parte2', '&vizinha=1');
+  assert.deepStrictEqual([b.ok, b.produto.nome, b.produto.parte, (b.ambas || []).map((x) => [x.nome, x.parte, x.empresa || null])],
+    [true, 'Guincho da Girassol', 2, [['Guincho da Girassol', 2, null], ['Guincho da GOOD', 2, 'good']]], 'nas duas: `ambas` (a tela pergunta de quem é)');
+  b = await buscaGi('GH1T-parte2', '&vizinha=1&empresa=good');
+  assert.deepStrictEqual([b.ok, b.produto.nome, b.produto.empresa, b.ambas], [true, 'Guincho da GOOD', 'good', undefined], 'empresa=good: só a GOOD');
+  b = await buscaGi('GH1T-parte2', '&vizinha=1&empresa=girassol');
+  assert.deepStrictEqual([b.ok, b.produto.nome, b.produto.empresa, b.ambas], [true, 'Guincho da Girassol', undefined, undefined], 'empresa=girassol: só a daqui');
+  b = await buscaGi('SO-GOOD-parte2', '&vizinha=1');
+  assert.deepStrictEqual([b.ok, b.produto.nome, b.produto.empresa, b.produto.parte], [true, 'Só da GOOD', 'good', 2], 'só na vizinha: o dela, com o nome');
+  b = await buscaGi('GH1T-parte2');
+  assert.deepStrictEqual([b.ok, b.produto.nome, b.ambas], [true, 'Guincho da Girassol', undefined], 'sem a vizinha: só a daqui');
+  V._limpar();
+  b = await buscaGi('GH1T-parte2', '&vizinha=1');
+  assert.deepStrictEqual([b.ok, b.produto.nome], [true, 'Guincho da Girassol'], 'a vizinha sem catálogo: a daqui, sem quebrar');
+
   /* ═══ D ═══ a etiqueta */
   const zpl = new Function(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/etiqueta-produto.js'), 'utf8') + ';return montarZplEtiqueta')();
   const v1 = zpl({ nome: 'Guincho', sku: 'GH1T', ean: '7908840168092', volumes: 2 }, 1);
@@ -145,6 +209,11 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   assert.ok(!v2.includes('7908840168092'), 'o volume 2 não leva o EAN (senão o bipe dele seria o volume 1)');
   assert.ok(zpl({ nome: 'G', sku: 'GH1T', parte: 3 }, 1).includes('^FDVOLUME 3 · G^FS'), 'sem o total: só o número');
   assert.ok(zpl({ nome: 'G', sku: 'GH1T', parte: 1, ean: '7908840168092' }, 1).includes('^FD7908840168092^FS'), 'parte 1: a de sempre');
+  /* (Codex #1437) o código que não cabe nem com a barra fina: nada de barras cortadas — e quem imprime avisa por quê */
+  assert.deepStrictEqual([!!zpl({ nome: 'G', sku: 'ABCDEFGHIJKLMNO', parte: 2 }, 1), zpl({ nome: 'G', sku: 'ABCDEFGHIJKLMNOP', parte: 2 }, 1), zpl({ nome: 'G', sku: 'ABCDEFGHIJKLMNOPQRSTUVWX', parte: 9 }, 1)], [true, null, null]);
+  assert.ok(!!zpl({ nome: 'G', sku: 'ABCDEFGHIJKLMNOPQRSTUVWX', ean: '7908840168092' }, 1), 'o volume 1 de um SKU comprido: a de sempre (o EAN)');
+  const etq = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/etiqueta-produto.js'), 'utf8');
+  assert.ok(etq.includes("é comprido demais pra etiqueta 4x2,5 (as barras sairiam cortadas) — encurte o SKU"), 'o aviso de quem imprime');
 
   /* ═══ E ═══ o painel */
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-galpao.html'), 'utf8');
