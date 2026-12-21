@@ -68,8 +68,8 @@
   {
    "nome": "p1 o infoProduto sem a medida",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "localizacaoDeProduto(prod), dim: dimDoBling(prod) };",
-   "para": "localizacaoDeProduto(prod) };"
+   "de": "localizacaoDeProduto(prod), dim: dimDoBling(prod), volumes_bling:",
+   "para": "localizacaoDeProduto(prod), volumes_bling:"
   },
   {
    "nome": "m1 a medida zero vale",

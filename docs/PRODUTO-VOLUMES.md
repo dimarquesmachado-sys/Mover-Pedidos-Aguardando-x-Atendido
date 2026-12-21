@@ -53,8 +53,14 @@ Funções (todas recebem a pasta da empresa):
 - [x] **Cadastro e etiqueta** (checkout, 🔎 Buscar produto): a linha "📦 N volumes" com 🏷️ Vol 1 (o EAN de sempre) … 🏷️ Vol N
   (`SKU-parteN`); o admin marca quantos. A etiqueta 4×2,5 do volume N: título "VOLUME N/M · nome", o código `SKU-parteN` e as barras
   dele (`lib/checkout/painel/etiqueta-produto.js`).
-- [ ] **Checkout offline (bipe do pedido)**: produto com `volumes ≥ 2` só fica conferido depois de bipar **todos** os volumes de cada
-  unidade — o EAN (volume 1) e o `SKU-parteN` de cada um. Avisar na tela, em destaque, que são N volumes.
+- [x] **Checkout offline (bipe do pedido)** (21/12, parte 2): o pedido (`GET <prefixo>/pedido/:id`) leva em cada peça bipada os
+  `volumes` (o item simples; no kit, cada componente). A peça de N volumes só fica pronta com o bipe de **todos**: o EAN (volume 1)
+  e o `SKU-parteN` de cada um, na quantidade da peça (`lib/checkout/painel/painel-volumes.js`). A linha da peça mostra "📦 N
+  volumes" com o que já foi bipado de cada um; o EAN bipado de novo, com o volume 1 completo, avisa qual código falta (não conta).
+  O +1 do admin é a unidade inteira. **`volumes: null`** (o registro não leu) conta como 1 volume, **com o aviso** na linha pra
+  conferir a caixa — o checkout do dia não para por um arquivo ilegível.
+  O ciclo do checkout (`lib/checkout/ciclo-empresa` › `cachearPedido`) grava o Volumes do Bling de cada produto que o pedido lê (o
+  item e os componentes do kit): o produto vendido não precisa ter sido aberto no 🔎 Buscar produto pra o checkout saber.
 - [ ] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`): o mesmo do checkout — a conferência espera os N bipes.
 - [ ] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`): o produto devolvido de N volumes espera os N bipes; chegou só uma
   caixa → "1 de N" (como a devolução em vários pacotes, `/areas/devolucao-parcial-multipacote`), sem fechar a triagem.

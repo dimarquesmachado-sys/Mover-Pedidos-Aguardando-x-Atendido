@@ -164,6 +164,8 @@
   "if (fs.existsSync(_etqPath)) { try { const _t = fs.readFileSync(_etqPath, 'utf8'); if (_t.indexOf('^XA') >= 0 && !_valida.zplCompleto(_t).ok) _valida.separarDefeito(_etqPath); } catch (e) {} }",
   "if (mkt !== 'madeira' && fs.existsSync(_etqPdfPath)) { try { if (!(await _valida.pdfValido(fs.readFileSync(_etqPdfPath))).ok) _valida.separarDefeito(_etqPdfPath); } catch (e) {} }",
   "require('../escrita-atomica').gravarAtomico(_etqPath, conteudoEtiqueta); temEtiqueta = true;",
-  "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { require('../escrita-atomica').gravarAtomico(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}"
+  "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { require('../escrita-atomica').gravarAtomico(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}",
+  "if (sku && prod && prod.volumes != null && Number.isFinite(Number(prod.volumes))) require('../produto-volumes').doBling(CACHE_DIR, sku, Math.floor(Number(prod.volumes)));",
+  "if (info.sku && info.volumes_bling != null) require('../produto-volumes').doBling(CACHE_DIR, info.sku, info.volumes_bling);"
  ]
 }

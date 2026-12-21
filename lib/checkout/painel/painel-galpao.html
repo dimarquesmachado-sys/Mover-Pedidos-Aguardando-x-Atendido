@@ -349,6 +349,11 @@
   .bcard .bsku{font-size:13px;font-weight:700;color:#cfe0ff;font-family:ui-monospace,monospace}
   .bcard .bsub{font-size:12px;color:var(--mut);font-family:ui-monospace,monospace;margin-top:2px}
   /* 21/12 — 📦 o produto em mais de um volume: uma linha, botões do tamanho do texto */
+  /* 21/12 — 📦 a peça do pedido em mais de um volume: uma linha pequena, o volume bipado em verde */
+  .pvol{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;margin-top:3px}
+  .pvol span{padding:1px 6px;border-radius:6px;background:rgba(255,200,80,.14);color:#ffd27a} .pvol span.ok{background:rgba(16,185,129,.16);color:#10b981}
+  .pvol.aviso{color:#ffd27a}
+  @media(max-width:720px){ .item .idesc .pvol{grid-column:1 / -1} .item.full .idesc .pvol{display:none} }   /* (no celular a peça é uma grade: a linha dos volumes, a largura toda; a conferida, encolhida) */
   .bvol{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;margin:6px 0 0}
   .bvol .btn{padding:3px 8px;font-size:12px} .bvol input{width:52px;padding:3px 6px;font-size:13px} .bvol small{color:var(--mut)}
   .bvol.parte{color:#ffd27a;font-weight:700}
@@ -1770,7 +1775,7 @@ async function reimprimir(id){
 function prepararPedido(ped){
   const grupos = [], unidades = [];
   let uid = 0;
-  const novaUnid = (o)=>{ const u={ _id:uid++, sku:o.sku||'', ean:o.ean||null, descricao:o.descricao||'', img:o.img||null, qtd:Number(o.qtd||0), bipado:0, loc:o.loc||'', fragil: FRAGEIS.has(normSku(o.sku)) }; unidades.push(u); return u; };
+  const novaUnid = (o)=>{ const u={ _id:uid++, sku:o.sku||'', ean:o.ean||null, descricao:o.descricao||'', img:o.img||null, qtd:Number(o.qtd||0), bipado:0, loc:o.loc||'', fragil: FRAGEIS.has(normSku(o.sku)), volumes: o.volumes===undefined ? 1 : o.volumes }; prepararVolumesDaPeca(u); unidades.push(u); return u; };   /* (21/12: `volumes` — o produto em mais de um volume, painel-volumes.js) */
   for(const it of (ped.itens||[])){
     if(it.tipo==='kit' && Array.isArray(it.componentes) && it.componentes.length){
       const comps = it.componentes.map(c=>novaUnid(c));
@@ -1883,7 +1888,7 @@ function unitRow(u, isComp){
     '<div class="icount"><span class="'+(full?'b':'')+'">'+u.bipado+'</span>/'+u.qtd+'</div>'+
     '<div class="idesc"><div class="d">'+(u.fragil?'<span class="fragilTag">\u26a0\ufe0f FR\u00c1GIL</span> ':'')+esc(u.descricao||u.sku||'item')+'</div>'+
       '<div class="e">SKU '+esc(u.sku||'—')+' · EAN '+(u.ean?esc(u.ean):'<span class="noean">sem EAN</span>')+' · '+((u.loc||'').trim()?'<span class="loctag">📍 '+esc(u.loc)+'</span>':'<span class="locsem">📍 sem local</span>')+'</div>'+
-      '<div class="estoque">'+estTags(u.sku)+'</div></div>'+
+      '<div class="estoque">'+estTags(u.sku)+'</div>'+volumesDaPecaHtml(u)+'</div>'+
     ((full||!souAdmin())?'':'<button class="miniok" onclick="manualUnit('+u._id+')">+1</button>')+
   '</div>';
 }
@@ -1924,7 +1929,7 @@ function renderItens(){
   const fb2 = $('bFinalizarA4'); if(fb2) fb2.disabled = !pronto;
 }
 
-function manualUnit(id){ if(!souAdmin()) return; const u=pedidoAtual.unidades.find(x=>x._id===id); if(u && u.bipado<u.qtd){ u.bipado++; beep(true); renderItens(); } }
+function manualUnit(id){ if(!souAdmin()) return; const u=pedidoAtual.unidades.find(x=>x._id===id); if(u && u.bipado<u.qtd){ if(!maisUmComVolumes(u)) u.bipado++; beep(true); renderItens(); } }   /* (21/12: na peça de vários volumes, o +1 é a unidade inteira) */
 
 function modalAberto(){ const md=$('modal'); return md && md.classList.contains('show'); }
 
@@ -1933,6 +1938,7 @@ function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe
   code = norm(code);
   if(!code || !pedidoAtual || caixaNoBipe(code)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */
   let q = doBling ? doBling.q : parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;
+  if(bipeDeVolume(code, q)){ qtdDepoisDoVolume(doBling); return; }   /* (21/12: o volume de um produto em mais de uma caixa — painel-volumes.js) */
   let u = pedidoAtual.unidades.find(x=> x.ean && norm(x.ean)===code && x.bipado<x.qtd);
   if(!u) u = pedidoAtual.unidades.find(x=> x.sku && norm(x.sku).toUpperCase()===code.toUpperCase() && x.bipado<x.qtd);
   if(u){
