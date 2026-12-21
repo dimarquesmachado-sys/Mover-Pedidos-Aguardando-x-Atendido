@@ -80,4 +80,24 @@ assert.ok(tela.includes("INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: oT
 assert.ok(tela.includes("(pT.value ? ' em ' + pT.value + (r.totalRecorte ? ' · ' + r.totalRecorte : '') : '')"), 'a tela mostra o total do recorte');
 assert.ok(tela.includes("$('oTudo').addEventListener('change', desenharTudo); $('pTudo').addEventListener('change', desenharTudo);"), 'mudar o menu redesenha');
 assert.ok(/oT\.querySelectorAll\('option\[data-rs\]'\)\.forEach\(\(o\) => \{ o\.hidden = !comRs; o\.disabled = !comRs; \}\)/.test(tela), 'sem custo, a ordem por R$ some do menu');
+/* ═══ 7 — 20/12 (2), o dono: "Faz barrinha de menu invés de selecionar no desktop" — a função de PRODUÇÃO, tirada da tela ═══ */
+{ const vm = require('vm');
+  const ini = tela.indexOf('function barrinhasTudo(oT, pT){'), fim = tela.indexOf('\n}\n', ini) + 3;
+  assert.ok(ini > 0 && fim > ini, 'a função das barrinhas existe');
+  const opcao = (value, textContent, extra) => Object.assign({ value, textContent, hidden: false, disabled: false }, extra || {});
+  const barra = { innerHTML: '', hidden: true };
+  const ctx = { $: (id) => (id === 'barTudo' ? barra : null), INV };
+  vm.createContext(ctx); vm.runInContext(tela.slice(ini, fim), ctx);
+  const oT = { value: 'rs-', options: [opcao('az', 'A → Z'), opcao('za', 'Z → A'), opcao('rs-', 'Maior valor R$', { hidden: true, disabled: true })] };
+  const pT = { value: 'B-02', options: [opcao('', 'Galpão todo'), opcao('A', 'Rua A inteira'), opcao('A-02', 'Prédio A-02'), opcao('B', 'Rua B inteira'), opcao('B-02', 'Prédio B-02'), opcao('B-04', 'Prédio B-04')] };
+  ctx.barrinhasTudo(oT, pT);
+  const bts = [...barra.innerHTML.matchAll(/data-tudo="(\w)" data-v="([^"]*)" aria-pressed="(\w+)">([^<]*)</g)].map((m) => m[1] + ':' + m[2] + (m[3] === 'true' ? '*' : '') + ':' + m[4]);
+  assert.deepStrictEqual(bts, ['o:az:A → Z', 'o:za:Z → A', 'p::Galpão todo', 'p:A:Rua A', 'p:B*:Rua B', 'p:B-02*:B-02', 'p:B-04:B-04'],
+    'as barrinhas: a ordem (sem a escondida — o R$ sem custo), o galpão e as ruas (a rua do prédio escolhido acesa), e os prédios DA RUA escolhida');
+  assert.strictEqual(barra.hidden, false);
+  pT.value = ''; ctx.barrinhasTudo(oT, pT);
+  assert.ok(!/bt-rot">Prédio/.test(barra.innerHTML) && /data-v="" aria-pressed="true">Galpão todo/.test(barra.innerHTML), 'no galpão todo: sem a linha dos prédios, e o "Galpão todo" aceso');
+  assert.ok(/@media screen and \(min-width:901px\)\{ \.tudo-ctl select\{display:none\} \.bar-tudo:not\(\[hidden\]\)\{display:flex\} \}/.test(tela) && /\.bar-tudo\{display:none;/.test(tela), 'no notebook as barrinhas no lugar dos menus; no celular, os menus');
+  assert.ok(tela.includes("sel.value = x.dataset.tudo === 'p' && x.getAttribute('aria-pressed') === 'true' && x.dataset.v.indexOf('-') > 0 ? x.dataset.v.split('-')[0] : x.dataset.v;"), 'tocar de novo no prédio volta pra rua');
+  assert.ok(tela.includes("  barrinhasTudo(oT, pT);"), 'o desenho monta as barrinhas'); }
 console.log('ok — 📦 Todo o estoque: A→Z, Z→A, unidades e R$ nos dois sentidos, por rua e por prédio (o valor e a quantidade do recorte); sem custo nunca é R$ 0 — vai pro fim; sem custo na tela, sem R$');

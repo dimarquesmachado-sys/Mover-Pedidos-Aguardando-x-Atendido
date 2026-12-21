@@ -115,6 +115,13 @@
   .linha input.grande{flex:1;min-width:200px;font-size:18px}
   /* 20/12 — a ordem e o recorte do 📦 Todo o estoque: do tamanho do texto, na linha do filtro; o valor do produto embaixo do total */
   .tudo-ctl select{padding:8px 10px;font-size:15px;max-width:44vw}
+  /* 20/12 (2) — as barrinhas do notebook: botão do tamanho do texto, o escolhido em amarelo; uma linha por grupo, com o rótulo na frente */
+  .bar-tudo{display:none;flex-direction:column;gap:6px;margin:8px 0 2px}
+  .bar-tudo .bt-linha{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .bar-tudo .bt-rot{font-size:12px;opacity:.7;min-width:44px}
+  .bar-tudo button{padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer;line-height:1.3}
+  .bar-tudo button[aria-pressed="true"]{background:#f5b731;color:#1a1a1a;border-color:#f5b731;font-weight:700}
+  @media screen and (min-width:901px){ .tudo-ctl select{display:none} .bar-tudo:not([hidden]){display:flex} }
   /* no celular: o filtro na linha dele, os dois menus lado a lado embaixo (meio a meio, alinhados) */
   @media (max-width:560px){ .tudo-ctl{gap:6px} .tudo-ctl input.grande{flex:1 1 100%} .tudo-ctl select{flex:1 1 0;max-width:none;min-width:0;padding:7px 8px;font-size:14px} }
   .rk-rs{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap}
@@ -876,6 +883,9 @@
       </select>
       <select id="pTudo" aria-label="Onde"><option value="">Galpão todo</option></select>
     </div>
+    <!-- 20/12 (2) — o dono: "Faz barrinha de menu invés de selecionar no desktop". No notebook, os dois menus viram barrinhas de botões
+         (a ordem; o galpão / as ruas; e os prédios da rua escolhida). Os <select> continuam sendo o valor (e são o que o celular usa) -->
+    <div id="barTudo" class="bar-tudo" hidden></div>
     <div id="resumoTudo" class="msg"></div>
     <div id="tudo"></div>
   </div>
@@ -2747,6 +2757,28 @@ function desenharGrupo(){
   listaDoPredio('');
   $('predio').innerHTML = INV.vistaGrupo(grupoAberto.titulo, grupoAberto.codigos.map((c) => porCodigo[c]).filter(Boolean), indice, avisoTudo());
 }
+/* 20/12 (2) — as barrinhas do notebook, montadas das opções dos dois <select> (o valor mora neles): a ordem; o galpão todo e as ruas; e,
+   com uma rua (ou um prédio dela) escolhida, os prédios dela. Tocar = escolher no <select> e redesenhar */
+function barrinhasTudo(oT, pT){
+  const b = $('barTudo');
+  if (!b || !oT || !pT || !oT.options || !pT.options) return;
+  const ops = (sel) => Array.prototype.slice.call(sel.options).filter((o) => !o.hidden && !o.disabled);
+  const bt = (alvo, v, t, ativo) => '<button type="button" data-tudo="' + alvo + '" data-v="' + INV.esc(v) + '" aria-pressed="' + (ativo ? 'true' : 'false') + '">' + INV.esc(t) + '</button>';
+  const onde = pT.value, rua = onde ? onde.split('-')[0] : '';
+  const todos = ops(pT), ruas = todos.filter((o) => o.value && o.value.indexOf('-') < 0), predios = todos.filter((o) => rua && o.value.split('-')[0] === rua && o.value.indexOf('-') > 0);
+  b.innerHTML = '<div class="bt-linha"><span class="bt-rot">Ordem</span>' + ops(oT).map((o) => bt('o', o.value, o.textContent, o.value === oT.value)).join('') + '</div>' +
+    '<div class="bt-linha"><span class="bt-rot">Onde</span>' + bt('p', '', 'Galpão todo', !onde) + ruas.map((o) => bt('p', o.value, 'Rua ' + o.value, o.value === rua)).join('') + '</div>' +
+    (predios.length ? '<div class="bt-linha"><span class="bt-rot">Prédio</span>' + predios.map((o) => bt('p', o.value, o.value, o.value === onde)).join('') + '</div>' : '');
+  b.hidden = false;
+}
+$('barTudo').addEventListener('click', (e) => {
+  const x = e.target && e.target.closest ? e.target.closest('button[data-tudo]') : null;
+  if (!x) return;
+  const sel = x.dataset.tudo === 'o' ? $('oTudo') : $('pTudo');
+  /* tocar de novo no prédio escolhido volta pra rua inteira */
+  sel.value = x.dataset.tudo === 'p' && x.getAttribute('aria-pressed') === 'true' && x.dataset.v.indexOf('-') > 0 ? x.dataset.v.split('-')[0] : x.dataset.v;
+  desenharTudo();
+});
 function desenharTudo(){
   if (!indice) {
     $('tudo').innerHTML = '';
@@ -2761,6 +2793,7 @@ function desenharTudo(){
   pT.innerHTML = INV.opcoesRecorte(indice, ondeAntes);
   if (pT.value !== ondeAntes) pT.value = '';
   const r = INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: oT.value, onde: pT.value });
+  barrinhasTudo(oT, pT);
   $('tudo').innerHTML = r.html;
   $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (pT.value ? ' em ' + pT.value + (r.totalRecorte ? ' · ' + r.totalRecorte : '') : '') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '') + (r.porValor && r.semCusto ? ' · ' + r.semCusto + (r.semCusto === 1 ? ' sem custo (no fim)' : ' sem custo (no fim)') : '') + (ADMIN_TELA ? '\n📊 Contado (fora a área de defeito):\n' + INV.resumoEmpresas(indice, CASA_TELA, vizinhaTudo, '\n') : '');   /* (11/12: só o admin) */
 }

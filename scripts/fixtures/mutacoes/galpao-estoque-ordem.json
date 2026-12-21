@@ -136,6 +136,48 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "(r.totalRecorte ? ' · ' + r.totalRecorte : '')",
    "para": "('')"
+  },
+  {
+   "nome": "o27 a barrinha mostra a ordem escondida (R$ sem custo)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Array.prototype.slice.call(sel.options).filter((o) => !o.hidden && !o.disabled)",
+   "para": "Array.prototype.slice.call(sel.options)"
+  },
+  {
+   "nome": "o28 os prédios de todas as ruas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "predios = todos.filter((o) => rua && o.value.split('-')[0] === rua && o.value.indexOf('-') > 0)",
+   "para": "predios = todos.filter((o) => o.value.indexOf('-') > 0)"
+  },
+  {
+   "nome": "o29 a rua do prédio escolhido não acende",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "bt('p', o.value, 'Rua ' + o.value, o.value === rua)",
+   "para": "bt('p', o.value, 'Rua ' + o.value, o.value === onde)"
+  },
+  {
+   "nome": "o30 o galpão todo não acende",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "bt('p', '', 'Galpão todo', !onde)",
+   "para": "bt('p', '', 'Galpão todo', false)"
+  },
+  {
+   "nome": "o31 a barrinha não aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  b.hidden = false;\n}",
+   "para": "  b.hidden = true;\n}"
+  },
+  {
+   "nome": "o32 no notebook os menus ficam",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "@media screen and (min-width:901px){ .tudo-ctl select{display:none}",
+   "para": "@media screen and (min-width:901px){ .tudo-ctl select{display:inline-block}"
+  },
+  {
+   "nome": "o33 o desenho não monta as barrinhas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  barrinhasTudo(oT, pT);",
+   "para": "  "
   }
  ]
 }
