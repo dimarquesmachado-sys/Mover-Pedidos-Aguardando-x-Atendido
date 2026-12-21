@@ -77,18 +77,29 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   const dB = path.join(tmp, 'b');
   const rota = R.criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, CACHE_DIR: dB,
     validarSessao: (c) => (c === 'admin' ? { nome: 'Diego' } : c === 'joao' ? { nome: 'Joao' } : null), souAdmin: (n) => n === 'Diego', agora: () => T0 });
-  const pedir = async (cookie, metodo, corpo, headers, caminho) => {
+  const pedir = async (cookie, metodo, corpo, headers, caminho, admKey) => {
     const res = {};
-    const tratou = await rota({ headers: Object.assign({ cookie }, headers || {}), corpo }, res, new URL('http://h' + (caminho || '/x/produto-volumes')), metodo);
+    const tratou = await rota({ headers: Object.assign({ cookie }, headers || {}), corpo, _admKey: admKey }, res, new URL('http://h' + (caminho || '/x/produto-volumes')), metodo);
     return Object.assign(res, { tratou });
   };
   assert.strictEqual((await pedir('admin', 'POST', {}, {}, '/x/outra')).tratou, false, 'outra rota: não é dela');
-  assert.deepStrictEqual([(await pedir(undefined, 'POST', { sku: 'A', volumes: 2 })).st, (await pedir('admin', 'GET')).st, (await pedir('joao', 'POST', { sku: 'A', volumes: 2 })).st], [401, 405, 403]);
+  assert.deepStrictEqual([(await pedir(undefined, 'POST', { sku: 'A', volumes: 2 })).st, (await pedir('admin', 'PUT')).st, (await pedir('joao', 'POST', { sku: 'A', volumes: 2 })).st], [401, 405, 403]);
   let r = await pedir('admin', 'POST', { sku: 'A', volumes: 2 }, { 'sec-fetch-site': 'cross-site' });
   assert.deepStrictEqual([r.st, /CSRF/.test(r.o.erro)], [403, true], 'de outro site: recusado');
   assert.deepStrictEqual([(await pedir('admin', 'POST', { sku: 'A', volumes: 'muitos' })).st, (await pedir('admin', 'POST', null)).st, VOL.ler(dB).skus], [400, 400, {}]);
   r = await pedir('admin', 'POST', { sku: 'gh1t', volumes: 2 });
   assert.deepStrictEqual([r.st, r.o, VOL.ler(dB).skus.GH1T.por], [200, { ok: true, sku: 'GH1T', volumes: 2 }, 'Diego']);
+  /* (21/12, parte 4) a LEITURA — o Devoluções pergunta pela ponte (a chave de admin) e o operador logado também */
+  const L = (q) => '/x/produto-volumes?skus=' + encodeURIComponent(q);
+  assert.strictEqual((await pedir(undefined, 'GET', null, {}, L('GH1T'))).st, 401, 'sem sessão nem chave: não');
+  r = await pedir(undefined, 'GET', null, {}, L('GH1T,gh1t, CABO'), true);
+  assert.deepStrictEqual([r.st, r.o], [200, { ok: true, volumes: { GH1T: 2, gh1t: 2, CABO: 1 } }], 'pela chave (a ponte): cada SKU, na grafia pedida; 1 = um volume');
+  r = await pedir('joao', 'GET', null, {}, L('GH1T'));
+  assert.deepStrictEqual([r.st, r.o.volumes], [200, { GH1T: 2 }], 'o estoquista logado também lê');
+  for (const q of ['', ',,', Array.from({ length: 51 }, (_, i) => 'S' + i).join(','), 'X'.repeat(61)]) assert.strictEqual((await pedir('joao', 'GET', null, {}, L(q))).st, 400, JSON.stringify(q).slice(0, 30));
+  fs.writeFileSync(VOL.arquivo(dB), '{');
+  r = await pedir('joao', 'GET', null, {}, L('GH1T'));
+  assert.deepStrictEqual([r.st, r.o.ok, r.o.nao_sei, r.o.volumes], [409, false, true, undefined], 'o registro ilegível: "não sei", nunca tudo 1');
 
   /* ═══ C ═══ a busca */
   const blingDe = (BLING) => async (p) => {
