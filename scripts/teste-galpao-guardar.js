@@ -175,7 +175,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const tr = () => (relogio += 1000);
   const defeitos = new Set(['K-09-01-01']), forasDaPlanta = new Set();
   let plantaErro = null, defeitoQuebra = false;
-  let pesoResp = null; const pesoPedidos = [];   /* (21/12, 6h2: a trava do peso de mentira — null: passa) */
+  let pesoResp = null, pesoConta = 0; const pesoPedidos = [];   /* (21/12, 6h2: a trava do peso de mentira — null: passa) */
   const empresa = async (id, bg) => {   /* (`bg`: o Bling de mentira dela — sem ele, o das notas 12 e 13) */
     const cache = path.join(dir, id), depois = [];
     fs.mkdirSync(cache);
@@ -185,7 +185,14 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       depoisDaEntrada: async (o) => { depois.push(o); if (falharDepois) throw new Error('o Bling caiu'); return o.novaPosicao ? { ok: true, localizacao: 'x' } : null; },
       ehDefeito: (c) => { if (defeitoQuebra) throw new Error('planta'); return defeitos.has(c); }, erroDaPlanta: () => plantaErro,
       posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }),
-      conferirPeso: async (quem, cod, o) => { pesoPedidos.push([quem, cod, o]); return pesoResp || { passa: true }; } });
+      conferirPeso: async (quem, cod, o) => {
+        pesoPedidos.push([quem, cod, o]);
+        /* (o modo "conta": a posição aguenta `pesoConta` peças — lê a contagem ANTES de esperar, como a de verdade lê antes da vizinha) */
+        const ja = pesoConta ? (GEst.criar({ arquivo: path.join(cache, 'galpao-estoque.json') }).ondeEsta(o.sku).locais.find((l) => l.endereco === cod) || { qtd: 0 }).qtd : 0;
+        await new Promise((r) => setTimeout(r, 5));
+        if (pesoConta) return ja + o.qtd > pesoConta ? { passa: false, erro: 'Em ' + cod + ' passaria', kg: ja + o.qtd, limite: pesoConta } : { passa: true };
+        return pesoResp || { passa: true };
+      } });
     const pedir = async (metodo, caminho, corpo, o) => {
       const op = o || {}, res = {};
       const pegou = await rota({ headers: op.semSessao ? {} : { cookie: 'u=' + (op.quem || 'lucas') }, corpo, ruim: op.ruim }, res, new URL('http://x/' + id + caminho), metodo);
@@ -211,11 +218,15 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const recusa = async (corpo, st, re, msg) => { const r = await guardar(gi, corpo); assert.ok(r.st === st && r.o.ok === false && re.test(r.o.erro), (msg || '') + ' ' + JSON.stringify([r.st, r.o])); return r; };
   /* (21/12, 6h2) ⚖️ a trava do peso recusa: 409, nada guardado (a posição e a nota como estavam); ela recebe quem, a posição e o que entra */
   { const antes = gi.onde('LUM-P');
-    pesoResp = { passa: false, erro: 'Em A-01-01-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição', kg: 1300, limite: 1200 };
-    const r = await guardar(gi, { qtd: 5 });
-    assert.deepStrictEqual([r.st, r.o.peso, r.o.erro, r.o.kg, r.o.limite], [409, true, 'Em A-01-01-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição (nada foi guardado)', 1300, 1200]);
-    assert.deepStrictEqual([gi.onde('LUM-P'), (await gi.nota(12)).itens[0].guardado, pesoPedidos.pop()], [antes, 0, ['lucas', 'A-01-01-01', { sku: 'LUM-P', qtd: 5 }]], 'nada guardado');
-    pesoResp = null; }
+    pesoResp = { passa: false, erro: 'Em A-01-02-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição', kg: 1300, limite: 1200 };
+    const r = await guardar(gi, { qtd: 5, codigo: 'A-01-02-01' });
+    assert.deepStrictEqual([r.st, r.o.peso, r.o.erro, r.o.kg, r.o.limite], [409, true, 'Em A-01-02-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição (nada foi guardado)', 1300, 1200]);
+    assert.deepStrictEqual([gi.onde('LUM-P'), (await gi.nota(12)).itens[0].guardado, pesoPedidos.pop()], [antes, 0, ['lucas', 'A-01-02-01', { sku: 'LUM-P', qtd: 5 }]], 'nada guardado');
+    pesoResp = null;
+    /* o chão do porta-palete não tem limite: não confere */
+    const n0 = pesoPedidos.length;
+    await guardar(gi, { qtd: 0, codigo: 'A-01-01-01' });
+    assert.strictEqual(pesoPedidos.length, n0, 'o chão: sem a conferência'); }
   await recusa({ nota: '99' }, 404, /^essa nota não está na lista/, 'a nota que não está');
   await recusa({ nota: undefined }, 404, /^essa nota não está na lista/);
   await recusa({ item: 2 }, 400, /^esse produto não dá pra guardar por aqui/, 'o item sem código (o frete)');
@@ -348,7 +359,6 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.deepStrictEqual([x.st, x.o.na_posicao, x.o.bling, go.onde('LUM-P'), gi.onde('LUM-P')], [200, 3, { ok: true, localizacao: 'x' }, 'A-01-02-01:3', 'A-01-01-01:1442 A-01-02-01:1536 A-01-02-02:100'],
     'na contagem da GOOD a posição é nova (a localização no Bling dela) — e a da Girassol não muda');
   assert.deepStrictEqual([(await go.nota(12)).itens[0].guardado, (await gi.nota(12)).itens[0].guardado], [3, 3072]);
-  for (const p of ['/guardar-posicao', '/guardar-fora']) assert.strictEqual((await gi.pedir('GET', p)).st, 404, 'GET ' + p + ': não');
   /* ═══ (17/12, passo 6g2b2) O MOTIVO de guardar FORA DA SUGESTÃO: o que não é dos da tela, 400 (nada vai) — conferido DEPOIS da repetição
      (o mesmo envio responde o de antes, com o motivo da 1ª vez); o que é, na linha da entrada no 🕘 Histórico ═══ */
   { const INV = require('../lib/checkout/painel/inventario-galpao');
@@ -442,6 +452,35 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     }
   }
 
+  /* Codex #1435: dois pedidos com o MESMO envio ao mesmo tempo (a conferência do peso espera) — a posição soma uma vez só, e a nota também.
+     (um produto de nota que ainda tem o que guardar, de uma das duas empresas) */
+  { let alvo = null;
+    for (const emp of [gi, go]) for (const nid of ['12', '13']) {
+      const nt = await emp.nota(nid);
+      if (alvo || !nt) continue;
+      nt.itens.forEach((it, k) => { if (!alvo && it.codigo && it.quantidade - it.guardado >= 1) alvo = { emp, nid, k, sku: it.codigo }; });
+    }
+    assert.ok(alvo, 'tem o que guardar');
+    const qtdEm = () => (alvo.emp.est.ondeEsta(alvo.sku).locais.find((l) => l.endereco === 'A-01-02-02') || { qtd: 0 }).qtd;
+    const qa = qtdEm(), ga = (await alvo.emp.nota(alvo.nid)).itens[alvo.k].guardado, ev = novoEnvio();
+    const um = () => guardar(alvo.emp, { nota: alvo.nid, item: alvo.k, qtd: 1, codigo: 'A-01-02-02', envio: ev });
+    const [ra, rb] = await Promise.all([um(), um()]);
+    assert.deepStrictEqual([ra.st, rb.st, [ra.o.repetido, rb.o.repetido].filter(Boolean).length], [200, 200, 1], JSON.stringify([ra.o, rb.o]));
+    assert.deepStrictEqual([qtdEm(), (await alvo.emp.nota(alvo.nid)).itens[alvo.k].guardado], [qa + 1, ga + 1], 'somou uma vez só');
+    /* a repetição do que já foi não é conferida (o peso dela já está lá): mesmo com a trava recusando tudo, responde o de antes */
+    pesoResp = { passa: false, erro: 'x', kg: 1, limite: 1 };
+    const rr = await um();
+    assert.deepStrictEqual([rr.st, rr.o.repetido], [200, true], JSON.stringify(rr.o));
+    pesoResp = null;
+    /* Codex #1435: dois guardar (envios diferentes) ao mesmo tempo na mesma posição, cada um cabendo sozinho e os dois juntos não:
+       um de cada vez (a fila da unidade) — o 2º vê o 1º e é recusado */
+    const ja = qtdEm();
+    pesoConta = ja + 1;
+    const um2 = () => guardar(alvo.emp, { nota: alvo.nid, item: alvo.k, qtd: 1, codigo: 'A-01-02-02', envio: novoEnvio() });
+    const [x1, x2] = await Promise.all([um2(), um2()]);
+    pesoConta = 0;
+    assert.deepStrictEqual([[x1.st, x2.st].sort(), qtdEm()], [[200, 409], ja + 1], JSON.stringify([x1.o, x2.o])); }
+  for (const p of ['/guardar-posicao', '/guardar-fora']) assert.strictEqual((await gi.pedir('GET', p)).st, 404, 'GET ' + p + ': não');
   /* ═══ C — a tela ═══ */
   const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
   const HTML = require('../lib/checkout/painel/guardar').renderizar(marca);

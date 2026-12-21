@@ -44,8 +44,8 @@
   {
    "nome": "p7 o mínimo acima do limite não está acima",
    "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-   "de": "      if (w.kg > u.lim.kg) { g.acima++; acima.push(linha); }",
-   "para": "      if (w.kg > u.lim.kg && w.completo) { g.acima++; acima.push(linha); }"
+   "de": "      if (w.kg > u.lim.kg + 0.000001) { g.acima++; acima.push(linha); }",
+   "para": "      if (w.kg > u.lim.kg + 0.000001 && w.completo) { g.acima++; acima.push(linha); }"
   },
   {
    "nome": "p8 o maior fica exato com um sem peso no nível",
