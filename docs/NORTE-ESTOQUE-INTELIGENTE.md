@@ -116,7 +116,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
 | 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
-| 10e | O painel do resultado: o galpão está melhorando? | 🔄 ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ⬜ (10e4) a ocupação por VOLUME |
+| 10e | O painel do resultado: o galpão está melhorando? | ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ✅ (10e4) a ocupação das posições contadas, do galpão e por rua |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
 que o galpão já mostrou (6c), quem sai muito (6d) e quanto custa cada lugar (6e). Cada um usa só os de antes. 6f dá a cada
@@ -850,6 +850,13 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
   mais comum de guardar fora da sugestão, de quando é a foto do espaço, o que ainda não é medido). A escolha "as duas / Girassol / GOOD"
   do alto refaz a conta sem ler de novo; o 🔄 lê de novo. Não carregou: sem tabela, com o motivo. No celular a seta fica embaixo do
   número; no notebook, ao lado (a tabela com no máximo 760 px).
+- **Feito (10e4, 20/12) — a ocupação das posições contadas** (o norte: "Ocupação por VOLUME do galpão e por rua … subir sem passar de
+  ~85%"). Da mesma foto do espaço da madrugada (`lib/galpao-palete › retratoDoEspaco`, as duas empresas): a média da ocupação das
+  posições que têm a conta — o "cabem" já é a conta do volume da caixa dentro do da posição, do jeito que cabe mais, melhor que
+  dividir volume por volume (que daria por cheia a posição com o vão que nenhuma caixa usa). Cada posição conta até 100% (a que não
+  fecha tem a conta errada e não puxa a média). Do galpão e de cada rua, guardada no dia (`ocupacao`, `ocupacao_rua`); sem a vizinha,
+  não se diz. Na aba 📈 Resultado: a linha "📦 Ocupação das posições contadas", bom é subir ATÉ 85% (acima, subir é pior), e a de cada
+  rua nas notas. Só as contadas e com a medida: durante o inventário, a que falta contar não é vazia.
 
 ---
 

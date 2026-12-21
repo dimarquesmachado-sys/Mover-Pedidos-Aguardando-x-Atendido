@@ -91,8 +91,8 @@
     {
       "nome": "a16 o melhor ao contrário",
       "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
-      "de": "(m.bom === 'subir' ? d > 0 : d < 0) ? 'melhor' : 'pior';",
-      "para": "(m.bom === 'subir' ? d < 0 : d > 0) ? 'melhor' : 'pior';"
+      "de": "(sobe ? d > 0 : d < 0) ? 'melhor' : 'pior';",
+      "para": "(sobe ? d < 0 : d > 0) ? 'melhor' : 'pior';"
     },
     {
       "nome": "a17 sem o igual",

@@ -1,0 +1,31 @@
+{
+ "origem": "A ocupação das posições contadas, do galpão e por rua, no 📈 Resultado (20/12 — passo 10e4 do norte do estoque: \"Ocupação por VOLUME do galpão e por rua — espaço de verdade, não só posição com algo — subir sem passar de ~85%\")",
+ "_nota": "lib/galpao-palete.js (retratoDoEspaco: a média, cada posição até 100%, por rua, só com a vizinha), lib/galpao-resultado.js (espacoDe guarda no dia) e lib/checkout/painel/relatorio-resultado-galpao.js (a medida, o teto de 85% e a linha por rua).",
+ "testes": [
+  "scripts/teste-galpao-retrato-espaco.js",
+  "scripts/teste-galpao-resultado.js",
+  "scripts/teste-galpao-relatorio-resultado.js"
+ ],
+ "mutacoes": [
+  { "nome": "o1 a posição que não fecha passa de 100%", "arquivo": "lib/galpao-palete.js",
+    "de": "const ate1 = Math.min(1, ocupacao), rua", "para": "const ate1 = ocupacao, rua" },
+  { "nome": "o2 a ocupação sem a vizinha", "arquivo": "lib/galpao-palete.js",
+    "de": "ocupacao: vizOk && comConta ? tres(soma / comConta) : null", "para": "ocupacao: comConta ? tres(soma / comConta) : null" },
+  { "nome": "o3 a rua divide por uma posição só", "arquivo": "lib/galpao-palete.js",
+    "de": "q[0] += ate1; q[1]++;", "para": "q[0] += ate1; q[1] = 1;" },
+  { "nome": "o4 o dia guarda ocupação acima de 100%", "arquivo": "lib/galpao-resultado.js",
+    "de": "v >= 0 && v <= 1 ? v : null);", "para": "v >= 0 && v <= 2 ? v : null);" },
+  { "nome": "o5 o dia guarda a ocupação sem a vizinha", "arquivo": "lib/galpao-resultado.js",
+    "de": "ocupacao: comViz ? fracao(r.ocupacao) : null", "para": "ocupacao: fracao(r.ocupacao)" },
+  { "nome": "o6 a rua com nome estranho entra", "arquivo": "lib/galpao-resultado.js",
+    "de": "if (/^[A-Z]{1,2}$/.test(k) && fracao(r.ocupacao_rua[k]) !== null)", "para": "if (fracao(r.ocupacao_rua[k]) !== null)" },
+  { "nome": "o7 acima do teto, subir ainda é melhor", "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+    "de": "sobe = m.bom === 'subir' && !(m.teto != null && a > m.teto);", "para": "sobe = m.bom === 'subir';" },
+  { "nome": "o8 a semana aceita ocupação acima de 100%", "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+    "de": "if (ocup === null && n(f.ocupacao) !== null && f.ocupacao <= 1)", "para": "if (ocup === null && n(f.ocupacao) !== null)" },
+  { "nome": "o9 a rua acima de 100% na nota", "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+    "de": "ru[k] >= 0 && ru[k] <= 1; }).sort()", "para": "ru[k] >= 0; }).sort()" },
+  { "nome": "o10 sem a medida na tabela", "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
+    "de": "    { id: 'ocupacao', nome: '📦 Ocupação das posições contadas (pelo que cabe)', bom: 'subir', fmt: 'pct', teto: 0.85, foto: true },\n", "para": "" }
+ ]
+}

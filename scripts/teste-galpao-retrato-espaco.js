@@ -68,7 +68,18 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
     /* o limiar de outro jeito (D7 do dono) */
     assert.strictEqual(PL.retratoDoEspaco(itens, { limiar: 0.3 }).mal_usadas.length, 6);
     for (const lx of [0, 1, -1, 'x']) assert.strictEqual(PL.retratoDoEspaco(itens, { limiar: lx }).limiar, 0.2, 'limiar inválido: o padrão');
-    assert.deepStrictEqual(PL.retratoDoEspaco(null), { limiar: 0.2, vizinha_ok: true, posicoes: 0, com_conta: 0, sem_conta: {}, mal_usadas: [], nao_fecham: [] }); }
+    /* (20/12, 10e4) a ocupação das posições contadas: a média das que têm a conta, cada uma até 100%; do galpão e por rua; sem a
+       vizinha, não se diz; a posição sem a conta (e a sem nada contado) não entra */
+    { const cap2 = (cabem, tem) => ({ caixas: cabem, tem });
+      const its = [{ endereco: 'A-01-01-01', sku: 'X', capacidade: cap2(10, 5) }, { endereco: 'A-01-01-01', sku: 'Y', capacidade: cap2(4, 1) },
+        { endereco: 'A-03-01-01', sku: 'X', capacidade: cap2(10, 15) }, { endereco: 'B-02-01-01', sku: 'Z', capacidade: cap2(20, 2) },
+        { endereco: 'B-04-01-01', sku: 'Z', capacidade: null }];
+      const ro = PL.retratoDoEspaco(its);
+      /* A-01: 0,5 + 0,25 = 0,75 · A-03: 1,5 → 1 · B-02: 0,1 · B-04: sem a conta */
+      assert.deepStrictEqual([ro.com_conta, ro.ocupacao, ro.ocupacao_rua], [3, Math.round((0.75 + 1 + 0.1) / 3 * 1000) / 1000, { A: 0.875, B: 0.1 }]);
+      assert.deepStrictEqual([PL.retratoDoEspaco(its, { vizinha_ok: false }).ocupacao, PL.retratoDoEspaco(its, { vizinha_ok: false }).ocupacao_rua], [null, null]);
+      assert.deepStrictEqual([PL.retratoDoEspaco([its[4]]).ocupacao, PL.retratoDoEspaco([its[4]]).ocupacao_rua], [null, {}], 'nenhuma com a conta: não se diz'); }
+    assert.deepStrictEqual(PL.retratoDoEspaco(null), { limiar: 0.2, vizinha_ok: true, posicoes: 0, com_conta: 0, sem_conta: {}, mal_usadas: [], nao_fecham: [], ocupacao: null, ocupacao_rua: {} }); }
   assert.strictEqual(PL.cabemDe(null), null);
   assert.strictEqual(PL.cabemDe({ caixas: null, motivo: 'chapa' }), null);
   assert.strictEqual(PL.cabemDe({ caixas: 0 }), 0);

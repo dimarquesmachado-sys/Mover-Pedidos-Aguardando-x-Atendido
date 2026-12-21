@@ -81,7 +81,7 @@ const M = { l: 40, a: 30, p: 20 };
     guardadas: { total: 0, fora_da_sugestao: 0, motivos: {} },
     recontagens: { total: 1, mudou: 1 },
     viagens: { total: 2, trocas: 0, voltas: 0, ignoradas: 0 },   /* (o lucas sem lista: 09:00 e 09:10 na rua A — uma viagem; 12:00, depois de 30 min: outra) */
-    espaco: { posicoes: 3, com_conta: 0, mal_usadas: 0, espalhados: 0 } }, JSON.stringify(o));   /* (10e2: a foto da madrugada — A-02-01-01, A-02-02-01 e a A-02-01-02 da sobra; sem as medidas das posições, nada tem a conta) */
+    espaco: { posicoes: 3, com_conta: 0, mal_usadas: 0, espalhados: 0, ocupacao: null, ocupacao_rua: {} } }, JSON.stringify(o));   /* (10e2: a foto da madrugada — A-02-01-01, A-02-02-01 e a A-02-01-02 da sobra; sem as medidas das posições, nada tem a conta — e a ocupação, 10e4, não se diz) */
   assert.deepStrictEqual([r.gravados[ANTEONTEM].visitas.total, r.gravados[ANTEONTEM].pedidos, 'espaco' in r.gravados[ANTEONTEM]], [1, 1, false], 'a foto do espaço só em ontem');
   const g = GR.ler(arq);
   assert.deepStrictEqual([g.ok, Object.keys(g.dados.dias).sort(), g.dados.dias['2026-12-01'], g.dados.dias[ONTEM].velho, g.dados.em],
@@ -92,16 +92,16 @@ const M = { l: 40, a: 30, p: 20 };
      sai (o dia vale pelo resto, com o porquê); a madrugada seguinte refaz este dia sem apagar a foto dele ═══ */
   conta('A-03-01-01', 'Q', 1, sp(ONTEM, '17:00')); conta('A-03-01-02', 'Q', 1, sp(ONTEM, '17:01'));   /* (a Q em 3 posições) */
   r = await h.resultadoDaNoite();
-  assert.deepStrictEqual(r.gravados[ONTEM].espaco, { posicoes: 5, com_conta: 0, mal_usadas: 0, espalhados: 1 }, JSON.stringify(r.gravados[ONTEM].espaco));
+  assert.deepStrictEqual(r.gravados[ONTEM].espaco, { posicoes: 5, com_conta: 0, mal_usadas: 0, espalhados: 1, ocupacao: null, ocupacao_rua: {} }, JSON.stringify(r.gravados[ONTEM].espaco));
   const hV = R.criar(Object.assign({}, ctx, { vizinha: () => ({ id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'fora do ar' } }) } }) }));
   r = await hV.resultadoDaNoite();
-  assert.deepStrictEqual([r.ok, r.gravados[ONTEM].espaco], [true, { posicoes: 5, com_conta: 0, mal_usadas: null, espalhados: 1 }], 'sem a vizinha: o mal usada não se diz');
+  assert.deepStrictEqual([r.ok, r.gravados[ONTEM].espaco], [true, { posicoes: 5, com_conta: 0, mal_usadas: null, espalhados: 1, ocupacao: null, ocupacao_rua: null }], 'sem a vizinha: o mal usada (e a ocupação) não se diz');
   /* a vizinha que responde: os itens dela entram no retrato (as posições do galpão), mas o espalhado é só desta empresa (o P dela
      em mais duas posições não faz o P daqui espalhado) */
   const daVz = [{ endereco: 'A-03-02-01', sku: 'P', capacidade: null }, { endereco: 'A-03-02-02', sku: 'P', capacidade: null }];
   const hV2 = R.criar(Object.assign({}, ctx, { vizinha: () => ({ id: 'good', nome: 'GOOD Import', local: { atender: async (q, rota) => (rota === '/localizacao-espaco' ? { st: 200, corpo: { ok: true, itens: daVz.map((x) => Object.assign({}, x)) } } : { st: 404, corpo: { ok: false } }) } }) }));
   r = await hV2.resultadoDaNoite();
-  assert.deepStrictEqual([r.ok, r.gravados[ONTEM].espaco], [true, { posicoes: 7, com_conta: 0, mal_usadas: 0, espalhados: 1 }], JSON.stringify(r.gravados[ONTEM].espaco));
+  assert.deepStrictEqual([r.ok, r.gravados[ONTEM].espaco], [true, { posicoes: 7, com_conta: 0, mal_usadas: 0, espalhados: 1, ocupacao: null, ocupacao_rua: {} }], JSON.stringify(r.gravados[ONTEM].espaco));
   const arqEst = path.join(gira, 'galpao-estoque.json'), est = fs.readFileSync(arqEst, 'utf8');
   fs.writeFileSync(arqEst, '{estragado');
   r = await h.resultadoDaNoite();
