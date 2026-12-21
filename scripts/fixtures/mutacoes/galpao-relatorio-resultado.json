@@ -91,14 +91,14 @@
     {
       "nome": "a16 o melhor ao contrário",
       "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
-      "de": "(sobe ? d > 0 : d < 0) ? 'melhor' : 'pior';",
-      "para": "(sobe ? d < 0 : d > 0) ? 'melhor' : 'pior';"
+      "de": "else t = (m.bom === 'subir' ? d > 0 : d < 0) ? 'melhor' : 'pior';",
+      "para": "else t = (m.bom === 'subir' ? d < 0 : d > 0) ? 'melhor' : 'pior';"
     },
     {
       "nome": "a17 sem o igual",
       "arquivo": "lib/checkout/painel/relatorio-resultado-galpao.js",
-      "de": "t = Math.abs(d) < 1e-9 ? 'igual' :",
-      "para": "t = false ? 'igual' :"
+      "de": "        if (Math.abs(d) < 1e-9) t = 'igual';\n        else if",
+      "para": "        if"
     },
     {
       "nome": "a18 a empresa que não respondeu: o galpão pela metade",

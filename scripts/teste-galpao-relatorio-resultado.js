@@ -111,6 +111,11 @@ const val = (m, id) => { const l = m.linhas.find((x) => x.id === id); return [l.
       assert.deepStrictEqual(val(oc(0.4, 0.5, null), 'ocupacao'), [0.4, 0.5, 'pior']);
       assert.deepStrictEqual(val(oc(0.95, 0.9, null), 'ocupacao'), [0.95, 0.9, 'pior'], 'acima de 85%, subir é pior');
       assert.deepStrictEqual(val(oc(0.88, 0.95, null), 'ocupacao'), [0.88, 0.95, 'melhor'], 'acima de 85%, descer é melhor');
+      /* Codex #1433: chegar no teto vindo de cima é melhor; cruzar o teto pra cima é pior; descer pra baixo do teto, vindo de cima, é melhor */
+      assert.deepStrictEqual(val(oc(0.85, 0.95, null), 'ocupacao'), [0.85, 0.95, 'melhor'], '95% → 85%');
+      assert.deepStrictEqual(val(oc(0.80, 0.95, null), 'ocupacao'), [0.8, 0.95, 'melhor'], '95% → 80%');
+      assert.deepStrictEqual(val(oc(0.90, 0.80, null), 'ocupacao'), [0.9, 0.8, 'pior'], '80% → 90%: passou do teto');
+      assert.deepStrictEqual(val(oc(0.85, 0.80, null), 'ocupacao'), [0.85, 0.8, 'melhor'], '80% → 85%: chegou no teto');
       assert.deepStrictEqual(val(oc(1.2, 0.5, null), 'ocupacao')[0], 0.1, 'fora de 0 a 1 não vale: a da outra');
       assert.ok(RR.tabelaHtml(oc(0.6, 0.5, null)).includes('bom é subir até 85%'));
       const nr = RR.notasHtml(oc(0.6, 0.5, { B: 0.5, A: 0.725, C: 1.4, D: 'x' }));
