@@ -163,8 +163,8 @@
   {
    "nome": "a1 o 🔓 Logins abertos pra todos",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'cel']",
-   "para": "['logins', '🔓 Logins abertos', '/logins-abertos', null, 'cel']"
+   "de": "['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'icone']",
+   "para": "['logins', '🔓 Logins abertos', '/logins-abertos', null, 'icone']"
   },
   {
    "nome": "pn1 o ⎋ Sair do painel que não soltou não avisa",

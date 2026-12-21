@@ -359,7 +359,7 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     assert.ok(end.includes('<div class="msg">Toda caixa master leva um código só dela:') && !end.includes('as iguais seguem como hoje'), 'o 📦 Caixas master ainda diz que só a caixa diferente leva código'); }
   assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /caixa-codigo: a marca da empresa não tem NOME/);
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'codigos'), ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'cel'], 'no "opções" do celular');
+    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'codigos'), ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'icone'], 'no "opções" do celular (e, 21/12, o ícone na barra larga)');
     const cel = HTML.slice(HTML.indexOf('<details class="atalhos-cel"'), HTML.indexOf('</details>'));
     assert.ok(cel.includes('<span aria-current="page">🔖 Caixas com código</span>'), 'na própria tela, acesa');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/localizacao-caixa-codigo'], '🔖 Caixas com código', 'a sessão que caiu abre a tela de entrar'); }

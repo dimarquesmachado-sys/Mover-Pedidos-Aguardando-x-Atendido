@@ -434,7 +434,7 @@
   {
    "nome": "a1 a tela fora do menu do celular",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'cel'],   /* 05/12 (passo 3b) */\n",
+   "de": "  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'icone'],   /* 05/12 (passo 3b) */\n",
    "para": ""
   },
   {
