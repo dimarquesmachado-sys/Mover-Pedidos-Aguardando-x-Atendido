@@ -1,0 +1,159 @@
+{
+ "origem": "⚖️ Os limites de peso digitados no painel e a conta de cada posição (21/12 — passo 6h4 do norte do estoque; o dono: \"Ou tem lugar no wms pra eu informar la dentro?\" e \"O peso trm q ser o q o estoquista marcou agora ali na posicao\")",
+ "_nota": "lib/galpao-planta-ajustes.js (pesos), lib/galpao-planta.js (mudar 'peso', limitesPeso), lib/checkout/rotas-enderecos.js (limites_peso), lib/checkout/painel/relatorio-peso-galpao.js (limitesDe, textoLimites, lerForm, a conta), lib/galpao-peso-trava.js e lib/checkout/rotas-galpao-local.js (a trava com os limites do painel).",
+ "testes": [
+  "scripts/teste-galpao-peso-limites.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 falta um nível e vale",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "  if (Object.keys(pl).length !== NIVEIS_PESO.length || !ok(x.bandeja, MAX_KG_BANDEJA)) return null;",
+   "para": "  if (!ok(x.bandeja, MAX_KG_BANDEJA)) return null;"
+  },
+  {
+   "nome": "a2 o decimal vale",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "  const ok = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;\n  const pl = x && x.palete;",
+   "para": "  const ok = (v, max) => typeof v === 'number' && v >= 1 && v <= max;\n  const pl = x && x.palete;"
+  },
+  {
+   "nome": "a3 o arquivo estranho vira os do código",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "    if (!v) return { ok: false, erro: 'a planta mudada pelo painel tem limites de peso inválidos' };\n    aj.pesos = v;",
+   "para": "    if (v) aj.pesos = v;"
+  },
+  {
+   "nome": "a4 gravar perde os limites",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "marcos: aj.marcos || {}, pesos: aj.pesos || {}, historico:",
+   "para": "marcos: aj.marcos || {}, historico:"
+  },
+  {
+   "nome": "a5 sem teto",
+   "arquivo": "lib/galpao-planta-ajustes.js",
+   "de": "const MAX_KG_PALETE = 5000, MAX_KG_BANDEJA = 500;",
+   "para": "const MAX_KG_PALETE = 50000, MAX_KG_BANDEJA = 500;"
+  },
+  {
+   "nome": "b1 igual grava",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (iguais(era, novo)) return { ok: true, acao, igual: true, codigo: 'peso', limites: era, saiu: [], entrou: [] };\n",
+   "para": ""
+  },
+  {
+   "nome": "b2 igual ao do código fica no arquivo",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (iguais(novo, PESO().LIMITES)) aj.pesos = {}; else aj.pesos = novo;",
+   "para": "    aj.pesos = novo;"
+  },
+  {
+   "nome": "b3 sem histórico",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    aj.historico = (aj.historico || []).concat([{ em: quando, por: quem, acao, codigo: 'peso', de: era, para: novo }]);\n",
+   "para": ""
+  },
+  {
+   "nome": "b4 ilegível sem aviso",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "  if (!lido.ok) return { ok: false, erro: lido.erro, limites: PESO().LIMITES };",
+   "para": "  if (!lido.ok) return { ok: true, limites: PESO().LIMITES, mudado: false };"
+  },
+  {
+   "nome": "b5 a ação peso recusada",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "&& acao !== 'marco' && acao !== 'peso') return falha(",
+   "para": "&& acao !== 'marco') return falha("
+  },
+  {
+   "nome": "b6 sem quem mudou",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (h) { r.por = h.por || null; r.em = h.em || null; }",
+   "para": "    if (h) { r.em = h.em || null; }"
+  },
+  {
+   "nome": "c1 a tela sem os limites",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "distancia, limites_peso });",
+   "para": "distancia });"
+  },
+  {
+   "nome": "d1 o relatório ignora os do painel",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    var L = limitesDe(o.limites);\n    var porCodigo",
+   "para": "    var L = LIMITES;\n    var porCodigo"
+  },
+  {
+   "nome": "d2 o limite ignora os do painel",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    var L = lims ? limitesDe(lims) : LIMITES, n = Number(nivel);",
+   "para": "    var L = LIMITES, n = Number(nivel);"
+  },
+  {
+   "nome": "d3 metade vale",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "    for (var i = 0; i < CHAVES.length; i++) { if (!inteiro(x.palete[CHAVES[i]], MAX_KG_PALETE)) return LIMITES; r.palete[CHAVES[i]] = x.palete[CHAVES[i]]; }",
+   "para": "    for (var i = 0; i < CHAVES.length; i++) { r.palete[CHAVES[i]] = x.palete[CHAVES[i]]; }"
+  },
+  {
+   "nome": "d4 a bandeja com o do código",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "var niveis = {}, bandeja = { limite: L.bandeja,",
+   "para": "var niveis = {}, bandeja = { limite: LIMITES.bandeja,"
+  },
+  {
+   "nome": "d5 o texto do 05 errado",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      ', o 05 até ' + kg(p['5']) + ' e do 06",
+   "para": "      ', o 05 até ' + kg(p['4']) + ' e do 06"
+  },
+  {
+   "nome": "d6 o form aceita decimal",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      if (!/^\\d+$/.test(t) || !inteiro(n, max))",
+   "para": "      if (!(n >= 1) || n > max)"
+  },
+  {
+   "nome": "d7 sem dizer que mudou no painel",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "(o.limitesInfo && o.limitesInfo.mudado ? ' (mudados no painel'",
+   "para": "(false ? ' (mudados no painel'"
+  },
+  {
+   "nome": "e1 a conta some",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "limite: u.lim.kg, conta: conta(u.itens) };",
+   "para": "limite: u.lim.kg, conta: [] };"
+  },
+  {
+   "nome": "e2 a conta sem o peso",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      r.push({ sku: x.sku, nome: x.nome || null, qtd: x.qtd, kg: x.kg > 0 ? x.kg : null,",
+   "para": "      r.push({ sku: x.sku, nome: x.nome || null, qtd: x.qtd, kg: null,"
+  },
+  {
+   "nome": "e3 o SKU sem escapar",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      return '<li><b>' + esc(y.sku) + '</b>' + quem",
+   "para": "      return '<li><b>' + y.sku + '</b>' + quem"
+  },
+  {
+   "nome": "e4 a conta multiplica errado",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "' = <b>' + esc(kg(y.qtd * y.kg)) + '</b>'",
+   "para": "' = <b>' + esc(kg(y.kg)) + '</b>'"
+  },
+  {
+   "nome": "f1 a trava ignora os do painel",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "  const lim = PS.limite(p, n, limites);",
+   "para": "  const lim = PS.limite(p, n);"
+  },
+  {
+   "nome": "f2 o mover sem os do painel",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    const u = require('../galpao-peso-trava').unidade(pr, para, lims);",
+   "para": "    const u = require('../galpao-peso-trava').unidade(pr, para);"
+  }
+ ]
+}

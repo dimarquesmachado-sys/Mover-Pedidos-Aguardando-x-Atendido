@@ -115,7 +115,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
-| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ✅ (6h2) a trava no 📥 Guardar e no ➡️ Mover · ⬜ (6h3) as sugestões deixam de oferecer a posição que passaria |
+| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ✅ (6h2) a trava no 📥 Guardar e no ➡️ Mover · ✅ (6h4) os limites digitados no painel e a conta de cada posição · ⬜ (6h3) as sugestões deixam de oferecer a posição que passaria |
 | 10e | O painel do resultado: o galpão está melhorando? | ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ✅ (10e4) a ocupação das posições contadas, do galpão e por rua |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
@@ -820,6 +820,12 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   movido"); o que não se sabe inteiro (produto sem peso, os pesos que não leram, a outra empresa fora do ar) vai, com o aviso ⚖️ na
   tela. O chão do porta-palete não confere; mover dentro da mesma unidade também não; a repetição de um movimento já feito não é
   travada. A CONTAGEM (✏️) nunca é travada — ela diz o que já está lá. O que JÁ passa hoje não sai sozinho: a aba ⚖️ Peso mostra.
+- **✅ (6h4) — os limites digitados no painel e a conta de cada posição** (o dono, 21/12: "Ou tem lugar no wms pra eu informar la
+  dentro?"). No ⚖️ Peso, o ✏️ Limites abre um campo pra cada número (o palete do nível 02, 03, 04, 05 e do 06 pra cima, e a bandeja),
+  kg inteiros. Só o admin salva; fica gravado com a planta mudada (lib/galpao-planta-ajustes › pesos, com quem mudou no histórico), e o
+  relatório e a trava passam a usar esses. Igual ao do código, a mudança sai do arquivo; o arquivo ilegível faz valer os do código, com
+  o aviso. E o dono perguntou se o peso vinha do estoque do Bling: não — é a quantidade CONTADA na posição × o peso de uma peça do
+  cadastro do Bling. A lista do que passou (e do que está perto) mostra "a conta", produto a produto, pra ele ver de onde sai o número.
 - **Falta (6h3) — as sugestões.** O 📥 Guardar (6g), a ⬇️ reposição (8b1) e as 🔁 trocas deixam de oferecer a posição que passaria.
 
 ### 10e — O painel do resultado: o galpão está melhorando?
