@@ -271,8 +271,8 @@
   {
    "nome": "q16 o Bling que cai derruba a resposta",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    json(res, 200, { ok: true, endereco",
-   "para": "    catch (e) { throw e; }\n    json(res, 200, { ok: true, endereco"
+   "de": "    catch (e) { bling = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n    json(res, 200, Object.assign({ ok: true, endereco",
+   "para": "    catch (e) { throw e; }\n    json(res, 200, Object.assign({ ok: true, endereco"
   },
   {
    "nome": "q17 a nota no histórico pelo id",

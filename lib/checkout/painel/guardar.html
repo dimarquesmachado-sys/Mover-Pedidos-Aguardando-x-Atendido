@@ -722,7 +722,8 @@ async function guEnviar(tirarPessoa){
     let aviso = '✓ Guardou ' + num(n) + ' × ' + g0.sku + ' em ' + g0.pos + (g0.defeito ? ' (área de defeito)' : '') + (r.repetido ? ' (já tinha ido — não somou de novo)' : '') +
       (r.falta > 0 ? ' — desta nota faltam ' + num(r.falta) : ' — ' + g0.sku + ' desta nota está todo guardado');
     if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
-    dizer(aviso, r.bling && r.bling.ok === false ? 'alerta' : 'ok', 'msgAcao');
+    if (r.peso_aviso) aviso += ' — ⚖️ ' + r.peso_aviso;   /* (21/12, 6h2: o peso da posição que não se sabe inteiro) */
+    dizer(aviso, (r.bling && r.bling.ok === false) || r.peso_aviso ? 'alerta' : 'ok', 'msgAcao');
     perguntas = 0; carregar();
   } catch (e) {
     const j = e.resposta || {};

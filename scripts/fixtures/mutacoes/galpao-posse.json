@@ -251,8 +251,8 @@
     {
       "nome": "p43 o mover não avisa que gravou",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "      await avisarQueLancou(posse, quem);\n      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));",
-      "para": "      json(res, 200, Object.assign(r, { bling: await blingDaResposta(body.sku, quem) }));"
+      "de": "      await avisarQueLancou(posse, quem);\n      json(res, 200, Object.assign(r, pw.aviso ?",
+      "para": "      json(res, 200, Object.assign(r, pw.aviso ?"
     },
     {
       "nome": "p44 o desfazer não avisa que gravou",

@@ -158,7 +158,7 @@ const val = (m, id) => { const l = m.linhas.find((x) => x.id === id); return [l.
   }
   /* o fio: as três empresas entregam o guardado (a rota dos relatórios e a peça da vizinha) */
   const op = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-operacao.js'), 'utf8');
-  assert.ok(op.includes('resultadoGuardado: () => _rotasGalpaoLocal.resultadoGuardado(),') && op.includes('resultadoGuardado: _rotasGalpaoLocal.resultadoGuardado });'), 'o fio do resultado guardado');
+  assert.ok(op.includes('resultadoGuardado: () => _rotasGalpaoLocal.resultadoGuardado(),') && op.includes('resultadoGuardado: _rotasGalpaoLocal.resultadoGuardado, conferirPesoGuardar: _rotasGalpaoLocal.conferirPesoGuardar });'), 'o fio do resultado guardado');
   /* a peça do WMS lê o arquivo da empresa (lib/galpao-resultado › ler) */
   { const os = require('os'), GRES = require('../lib/galpao-resultado'), L = require('../lib/checkout/rotas-galpao-local');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-resultado-rota-'));
