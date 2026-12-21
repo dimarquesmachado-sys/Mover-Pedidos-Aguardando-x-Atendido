@@ -84,7 +84,7 @@ assert.strictEqual(dimDoBling({}), null);
   assert.deepStrictEqual([t.lidos.filter((id) => id >= 11), r.itens[1].componentes.map((c) => c.dim), kc[2].map((c) => c.dim)], [[11, 12], [M(11), M(12)], [M(11), M(12)]], 'fora do galpão: relê e guarda');
 
   /* o componente que estava sem medida no Bling (dim null): relê à noite, não no galpão */
-  const semMed = () => ({ 2: [{ sku: 'C11', qtd: 2, dim: null }, { sku: 'C12', qtd: 1, dim: M(12) }] });
+  const semMed = () => ({ 2: [{ sku: 'C11', qtd: 2, dim: null, volumes_bling: null }, { sku: 'C12', qtd: 1, dim: M(12), volumes_bling: null }] });   /* (21/12: com o Volumes — o kit de depois do 📦; o de antes relê por ele, docs/PRODUTO-VOLUMES.md) */
   t = montar({ galpao: true }); kc = semMed(); await t.ir(ped, kc);
   assert.deepStrictEqual(t.lidos.filter((id) => id >= 11), [], 'no galpão, não relê');
   t = montar({ galpao: false }); kc = semMed(); r = await t.ir(ped, kc);
@@ -96,7 +96,7 @@ assert.strictEqual(dimDoBling({}), null);
   assert.deepStrictEqual([r.itens[1].componentes.map((c) => [c.sku, c.qtd, c.dim]), kc[2].map((c) => c.sku + ':' + ('dim' in c))], [[['C11', 6, null], ['C12', 3, null]], ['C11:false', 'C12:false']], 'a releitura falhou: o kit guardado');
   /* uma vez por dia por kit: o 2º pedido da noite com o mesmo kit (componente sem medida no Bling) não relê */
   { const rel = new Map(), ped2 = { itens: [{ produto: { id: 4 }, codigo: 'KIT2', quantidade: 1 }] };
-    kc = { 4: [{ sku: 'C13', qtd: 1, dim: null }] };
+    kc = { 4: [{ sku: 'C13', qtd: 1, dim: null, volumes_bling: null }] };
     const t1 = montar({ galpao: false, relidos: rel }); await t1.ir(ped2, kc);
     const t2 = montar({ galpao: false, relidos: rel }); r = await t2.ir(ped2, kc);   /* (outra rodada do ciclo: o cache de produto zerado) */
     assert.deepStrictEqual([t1.lidos.filter((id) => id >= 11), t2.lidos.filter((id) => id >= 11), [...rel.keys()], r.itens[0].componentes.map((c) => [c.sku, c.dim])], [[13], [], [4], [['C13', null]]],

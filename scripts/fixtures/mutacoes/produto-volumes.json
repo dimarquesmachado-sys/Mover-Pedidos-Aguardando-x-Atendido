@@ -42,10 +42,10 @@
    "para": ""
   },
   {
-   "nome": "v7 o Bling em 1 não tira",
+   "nome": "v7 o Bling em 1 apaga (o kit velho traz de volta)",
    "arquivo": "lib/produto-volumes.js",
-   "de": "  if (v === 1) delete l.skus[k]; else l.skus[k] = { volumes: v, fonte: 'bling'",
-   "para": "  if (v === 1) return { ok: true, mudou: false }; else l.skus[k] = { volumes: v, fonte: 'bling'"
+   "de": "  l.skus[k] = { volumes: v, fonte: 'bling', por: 'Bling', em: quando };   /* (o 1 só",
+   "para": "  if (v === 1) delete l.skus[k]; else l.skus[k] = { volumes: v, fonte: 'bling', por: 'Bling', em: quando };   /* (o 1 só"
   },
   {
    "nome": "v8 o 1 do admin some",
@@ -208,6 +208,12 @@
    "arquivo": "lib/checkout/painel/etiqueta-produto.js",
    "de": "  if(parte && wBar > 284) return null;",
    "para": "  if(false) return null;"
+  },
+  {
+   "nome": "v12 o guardado muda o que a leitura gravou (Codex #1438)",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (at && op && op.soSeNovo) return { ok: true, mudou: false };",
+   "para": ""
   }
  ]
 }

@@ -242,6 +242,12 @@ for (const [emp, pasta, tag, arq] of EMP) {
        pedidos só pelo lote inteiro, ZPL inteiro (fixture rotas-comuns-etiqueta-madeira-trocas.json; trocas revisadas, nas três) */
     { const _TM = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-etiqueta-madeira-trocas.json'), 'utf8'));
       if (_TM[k]) r = _trocar(r, _TM[k][emp]); }   /* por empresa: o módulo da Madeira de cada uma (a AMB, tolerante; GOOD e Girassol, exigido) */
+    /* 21/12 — 📦 o produto em mais de um volume (docs/PRODUTO-VOLUMES.md): o pedido leva, em cada peça bipada, quantos volumes
+       ela tem — ACRÉSCIMO de propósito, nas três (provado em scripts/teste-produto-volumes-checkout.js) */
+    if (k === 'GET /pedido/') r = _trocar(r, [[['{', "const VOL = require('../lib/produto-volumes');",
+      "const marcar = (x) => { if (x && x.sku) { const n = VOL.volumesDe(CACHE_DIR, x.sku); if (n !== 1) x.volumes = n; } };",
+      '(ped.itens || []).forEach(it => {', "if (it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) it.componentes.forEach(marcar);",
+      'else marcar(it);', '});', '}', 'json(res, 200, ped);'], ['json(res, 200, ped);']]]);
     if (k === 'GET /pedido/') r = _trocar(r, TROCAS_PEDIDO);
     /* 01/11 (auditoria Codex F02): o reenvio direto marca o pedido sobre a lista ATUAL de conferidos depois da espera do
        e-mail (antes regravava a lista lida antes do envio) — a troca de propósito, revisada, nas três */
