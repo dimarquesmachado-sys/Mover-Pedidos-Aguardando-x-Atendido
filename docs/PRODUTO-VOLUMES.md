@@ -48,6 +48,12 @@ Funções (todas recebem a pasta da empresa):
   do fornecedor funciona de primeira). Com a vizinha do galpão (`vizinha=1`), a parte de um produto marcado NELA também é achada.
 - `GH1T-parte3` num produto de 2 volumes: `ok:false` com o erro ("o GH1T tem 2 volumes — não existe a parte 3").
 
+## Quem está fora do Mover-Pedidos (o Devoluções) pergunta assim
+
+`GET /<pasta-do-checkout>/produto-volumes?skus=A,B,C` (até 50 SKUs; a ponte de sempre, a mesma chave do `/buscar-produto`) →
+`{ ok: true, volumes: { A: 2, B: 1, C: 1 } }` — só do registro, sem chamar o Bling (rápido, sem cota). O registro ilegível responde
+**409 `{ ok:false, nao_sei: true }`**: "não sei" não é "1 volume".
+
 ## O que cada app TEM que fazer (o combinado — o que já foi feito está marcado)
 
 - [x] **Cadastro e etiqueta** (checkout, 🔎 Buscar produto): a linha "📦 N volumes" com 🏷️ Vol 1 (o EAN de sempre) … 🏷️ Vol N
