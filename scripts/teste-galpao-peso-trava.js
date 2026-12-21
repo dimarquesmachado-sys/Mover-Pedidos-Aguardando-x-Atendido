@@ -132,6 +132,30 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-02', sku: 'X', qtd: 1 });
   assert.deepStrictEqual([r.st, /ficariam 1.210 kg/.test(r.corpo.erro)], [409, true], 'e a Girassol vê o W da GOOD que acabou de entrar');
 
+  /* Codex #1435 (2ª rodada) — no prédio A-02, do zero */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 2, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  gira.pesos({ X: { bruto: 10 }, Y: { bruto: 10 } }); good.pesos({ W: { bruto: 5 }, W2: { bruto: 5 } });
+  /* (a) o MESMO envio duas vezes ao mesmo tempo (a 2ª passa pela repetição antes da 1ª gravar): a 2ª responde o da 1ª — nunca 409 */
+  { await contar(good, 'A-02-02-02', 'W2', 100); await contar(gira, 'A-02-01-02', 'Y', 100);
+    goodDevagar = 10;
+    const um = () => gira.pedir('/localizacao-mover', { de: 'A-02-01-02', para: 'A-02-02-02', sku: 'Y', qtd: 60, envio: 'mv-peso-mesmo-envio-01' });
+    const [m1, m2] = await Promise.all([um(), um()]);
+    goodDevagar = 0;
+    assert.deepStrictEqual([m1.st, m2.st, [m1.corpo.repetido, m2.corpo.repetido].filter(Boolean).length], [200, 200, 1], JSON.stringify([m1.corpo, m2.corpo]));
+    assert.deepStrictEqual((await ver('A-02-02-02')).itens.filter((x) => !x.empresa).map((x) => [x.sku, x.qtd]), [['Y', 60]], 'moveu uma vez'); }
+  /* (b) o "mover tudo" (sem qtd) e, enquanto a conferência espera, outro lançamento põe mais em `de`: o que se move é o que se conferiu
+     (ou confere de novo) — o palete nunca passa do limite */
+  { await contar(good, 'A-02-02-01', 'W2', 100); await contar(gira, 'A-02-01-01', 'Y', 50);
+    await contar(gira, 'A-01-01-02', 'Y', 30);
+    goodDevagar = 10;
+    const [m1, m2] = await Promise.all([gira.pedir('/localizacao-mover', { de: 'A-02-01-01', para: 'A-02-02-01', sku: 'Y' }),
+      (async () => { await new Promise((r) => setTimeout(r, 3)); return gira.pedir('/localizacao-mover', { de: 'A-01-01-02', para: 'A-02-01-01', sku: 'Y', qtd: 30 }); })()]);
+    goodDevagar = 0;
+    assert.strictEqual(m2.st, 200, 'o lançamento no chão vai');
+    const y = ((await ver('A-02-02-01')).itens.find((x) => x.sku === 'Y' && !x.empresa) || { qtd: 0 }).qtd;
+    assert.ok(500 + y * 10 <= 1200, 'o palete não passa do limite: ' + (500 + y * 10) + ' kg (' + JSON.stringify(m1.corpo).slice(0, 200) + ')');
+    assert.ok((m1.st === 409 && y === 0) || (m1.st === 200 && y === 50), JSON.stringify([m1.st, y])); }
+
   /* ═══ C — o 📥 Guardar ═══ */
   let c = await gira.h.conferirPesoGuardar('joao', 'A-01-03-01', { sku: 'X', qtd: 11 });
   assert.deepStrictEqual([c.passa, /ficariam pelo menos 810 kg/.test(c.erro)], [false, true], 'a peça local confere o guardar com o peso do X');

@@ -131,6 +131,18 @@
    "arquivo": "lib/galpao-peso-trava.js",
    "de": "  if (!u || !u.limite) return null;\n  return p.tipo",
    "para": "  if (!u) return null;\n  return p.tipo"
+  },
+  {
+   "nome": "w22 a repetição dentro da fila é conferida de novo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if (rj) return rj;\n",
+   "para": ""
+  },
+  {
+   "nome": "w23 o mover tudo leva o que mudou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if ((ent ? ent.qtd : null) !== (ent2 ? ent2.qtd : null)) continue;\n",
+   "para": ""
   }
  ]
 }
