@@ -88,7 +88,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | Medidas das posições: vão, coluna, altura de cada longarina, folga até o teto, profundidade da estante; a altura livre e a CARGA de cada nível | 🔄 a rua A medida; o resto a equipe mede pela 📏 | `lib/galpao-medidas` |
 | Como montar o palete (caixas por camada, em pé e deitada) | ✅ 6a (#1342) | `lib/galpao-palete` |
 | Peso de cada produto (bruto/líquido, do Bling) e peso de cada posição, nível e prédio | ✅ | `lib/galpao-pesos` |
-| Limites de peso (posição, nível, módulo, bandeja) | ✅ o dono deu (21/12, sem plaqueta de carga): por palete, o chão sem limite, o 02 até 1.200 kg, o 03 até 800 kg, do 04 pra cima 600 kg; a bandeja da estante até 50 kg. O módulo não tem número | `lib/checkout/painel/relatorio-peso-galpao` › LIMITES |
+| Limites de peso (posição, nível, módulo, bandeja) | ✅ o dono deu (21/12, sem plaqueta de carga; ajustados na mesma manhã): por palete, o chão sem limite, o 02 até 1.300 kg, o 03 até 900, o 04 até 800, o 05 até 700, do 06 pra cima 600 kg; a bandeja da estante até 50 kg. O módulo não tem número | `lib/checkout/painel/relatorio-peso-galpao` › LIMITES |
 | Saídas da separação (vezes e peças por produto e posição, por dia), curva ABC, "fundo da rua" | ✅ desde 05/12 | `lib/galpao-saidas` |
 | O caminho do estoquista (ordem das ruas, voltas) | ✅ | `lib/galpao-caminho` |
 | Vendas por produto de antes do WMS e previsão de vendas | ✅ por empresa | o histórico de vendas (Supabase) e a previsão do dashboard (`lib/checkout/historico`) |
@@ -805,7 +805,9 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
 - **Até lá (a regra segura).** O produto com caixa acima de X kg (D3) não é sugerido acima do nível 01.
 - **Os números (o dono, 21/12).** Não há plaqueta de carga nos porta-paletes ("Nao tem plaqueta d carga nos porta paletes"); o dono deu um
   limite conservador: "piso primeiro chao tanto faz o peso, depois 2o nivel maximo nao pode ter mais q 1200kg. Depois 3o nivel max 800kg.,
-  4o nivel ou mais maximo 600kg" (por palete — "Hj sei q tem palete de mais de 1000kg"); "Bandeja maximo 50kg"; "Estantes td igual".
+  4o nivel ou mais maximo 600kg" (por palete — "Hj sei q tem palete de mais de 1000kg"); "Bandeja maximo 50kg"; "Estantes td igual". Depois de ver a aba ⚖️ Peso, ajustou (21/12 de manhã): "Ok ajusta maior peso pra nivel 2 ate 1300kg. Maior peso pra nivel 3 (900 kg).
+  Nivel 4 800kg, nivel 5 ou mais 700kg, nicel 6 ou mais altos ate 600kg" — o 02 até 1.300, o 03 até 900, o 04 até 800, o 05 até 700 e do
+  06 pra cima 600 kg.
 - **Feito (6h1, 21/12) — os limites e a aba ⚖️ Peso** (`lib/checkout/painel/relatorio-peso-galpao`). Do estoque contado das DUAS
   empresas (a estrutura é uma só) e do peso do cadastro do Bling (`lib/galpao-pesos`): o maior palete de cada nível do porta-palete e
   a maior bandeja da estante (o nível do prédio, as posições somadas) contra o limite, quantos passaram, a lista do que passou e do
@@ -814,7 +816,7 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   mais pesado). O limite compara o peso sem arredondar. A outra empresa que não carregou: não se diz.
 - **Feito (6h2, 21/12) — a trava no 📥 Guardar e no ➡️ Mover** (`lib/galpao-peso-trava`; `rotas-galpao-local › conferirPeso`). O que
   entra soma com o que já está no palete (ou na bandeja inteira) das DUAS empresas — o /localizacao-ver de cada uma leva o peso de uma
-  peça. O que se SABE passar do limite é recusado (409, "Em A-01-02-01 ficariam 1.300 kg — o limite é 1.200 kg por palete… nada foi
+  peça. O que se SABE passar do limite é recusado (409, "Em A-01-02-01 ficariam 1.400 kg — o limite é 1.300 kg por palete… nada foi
   movido"); o que não se sabe inteiro (produto sem peso, os pesos que não leram, a outra empresa fora do ar) vai, com o aviso ⚖️ na
   tela. O chão do porta-palete não confere; mover dentro da mesma unidade também não; a repetição de um movimento já feito não é
   travada. A CONTAGEM (✏️) nunca é travada — ela diz o que já está lá. O que JÁ passa hoje não sai sozinho: a aba ⚖️ Peso mostra.

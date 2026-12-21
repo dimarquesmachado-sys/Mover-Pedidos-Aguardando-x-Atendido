@@ -1,5 +1,5 @@
 {
- "origem": "O ⚖️ peso contra os limites do dono (21/12 — passo 6h do norte do estoque; o dono, sem plaqueta: o chão sem limite, o 02 até 1.200 kg, o 03 até 800, do 04 pra cima 600 — por palete — e a bandeja até 50 kg; \"Vc consegue me pegar o máximo de quilos q tem hj dos níveis de 2 a 6?\")",
+ "origem": "O ⚖️ peso contra os limites do dono (21/12 — passo 6h do norte do estoque; o dono, sem plaqueta: o chão sem limite, o 02 até 1.300 kg, o 03 até 900, o 04 até 800, o 05 até 700, do 06 pra cima 600 — por palete — e a bandeja até 50 kg; \"Vc consegue me pegar o máximo de quilos q tem hj dos níveis de 2 a 6?\")",
  "_nota": "lib/checkout/painel/relatorio-peso-galpao.js (o limite, o peso, a conta, o HTML) e a aba ⚖️ da tela dos 📊 Relatórios.",
  "testes": [
   "scripts/teste-galpao-relatorio-peso.js"
@@ -14,8 +14,8 @@
   {
    "nome": "p2 o 03 com o limite do 02",
    "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-   "de": "n === 3 ? LIMITES.palete[3] :",
-   "para": "n === 3 ? LIMITES.palete[2] :"
+   "de": "var LIMITES = { palete: { 2: 1300, 3: 900, 4: 800, 5: 700, alto: 600 }, bandeja: 50 };",
+   "para": "var LIMITES = { palete: { 2: 1300, 3: 1300, 4: 800, 5: 700, alto: 600 }, bandeja: 50 };"
   },
   {
    "nome": "p3 o sem peso vira peso completo",
@@ -78,10 +78,10 @@
    "para": "PSO.analisar(ruas, indiceVer(empresaVale()), { falta: faltaEstoque })"
   },
   {
-   "nome": "p13 o 04 pra cima com 800",
+   "nome": "p13 o 05 com o limite do alto",
    "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
-   "de": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 600 }, bandeja: 50 };",
-   "para": "var LIMITES = { palete: { 2: 1200, 3: 800, alto: 800 }, bandeja: 50 };"
+   "de": "var LIMITES = { palete: { 2: 1300, 3: 900, 4: 800, 5: 700, alto: 600 }, bandeja: 50 };",
+   "para": "var LIMITES = { palete: { 2: 1300, 3: 900, 4: 800, alto: 600 }, bandeja: 50 };"
   },
   {
    "nome": "p14 o incompleto entra no perto",
@@ -106,6 +106,12 @@
    "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
    "de": "      if (w.sem_dado) { semDado++; return; }",
    "para": "      if (w.sem_dado) { semDado++; g.completo = true; return; }"
+  },
+  {
+   "nome": "p18 do 06 pra cima com o limite do 05",
+   "arquivo": "lib/checkout/painel/relatorio-peso-galpao.js",
+   "de": "      return { kg: LIMITES.palete[n] || LIMITES.palete.alto, por: 'palete' };",
+   "para": "      return { kg: LIMITES.palete[n] || LIMITES.palete[5], por: 'palete' };"
   }
  ]
 }
