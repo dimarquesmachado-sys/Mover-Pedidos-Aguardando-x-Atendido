@@ -259,9 +259,18 @@ function paleteHtml(it){
 /* (v119) o produto que dá pra guardar: com o SKU e a quantidade */
 const guardavel = (it) => !!(it && it.codigo && Number(it.quantidade) > 0);
 const faltaDe = (it) => Math.max(0, (Number(it.quantidade) || 0) - (Number(it.guardado) || 0));
+/* 21/12 (auditoria do Codex A004) a linha que não dá pra guardar (sem o SKU no Bling, ou sem a quantidade): segura a nota em
+   "A guardar" até alguém dizer que ela não vai pro estoque (✋, com quem e quando) — e dá pra voltar atrás */
+function semDestinoHtml(n, it, i){
+  const porque = it.pendencia === 'qtd_desconhecida' ? 'Sem a quantidade na nota' : 'Sem o SKU no Bling';
+  if (it.dispensa) return '<div class="gu"><div class="prog">✋ Não vai pro estoque · ' + esc(it.dispensa.quem || '—') + ' · ' + esc(horaDe(it.dispensa.em)) + '</div>' +
+    (n.fora ? '' : '<button type="button" data-acao="dispensar-voltar" data-id="' + esc(n.id) + '" data-i="' + i + '">↩ Voltar</button>') + '</div>';
+  return '<div class="gu"><div class="prog">⚠️ ' + porque + ' — não dá pra guardar por aqui</div>' +
+    (n.fora ? '' : '<button type="button" data-acao="dispensar" data-id="' + esc(n.id) + '" data-i="' + i + '">✋ Não vai pro estoque</button>') + '</div>';
+}
 /* (v119) o guardado do produto: quanto, onde (quem, quando) e o 📥 Guardar do que falta (não na nota que não vem pro galpão) */
 function guHtml(n, it, i){
-  if (!guardavel(it)) return '<div class="gu"><div class="prog">Sem o SKU no Bling — não dá pra guardar por aqui</div></div>';
+  if (!guardavel(it)) return semDestinoHtml(n, it, i);
   const g = Number(it.guardado) || 0, falta = faltaDe(it);
   const prog = !falta ? '<div class="prog ok">✅ Tudo guardado</div>' : g ? '<div class="prog">📥 Guardado <b>' + num(g) + '</b> de ' + num(it.quantidade) + ' · faltam <b>' + num(falta) + '</b></div>' : '<div class="prog">📥 Nada guardado ainda</div>';
   const bt = falta && !n.fora ? '<button type="button" class="principal" data-acao="guardar" data-id="' + esc(n.id) + '" data-i="' + i + '">📥 Guardar</button>' : '';
@@ -272,14 +281,17 @@ function itemHtml(n, it, i){
   const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   return '<div class="item">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + num(it.quantidade) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
+    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 function progNota(n){
   if (n.fora) return '<div class="prog">🚫 Não vem pro galpão · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
   if (n.completa) return '<div class="prog ok">✅ Tudo guardado</div>';
   const gs = n.itens.filter(guardavel), q = gs.reduce((s, it) => s + Number(it.quantidade), 0), g = gs.reduce((s, it) => s + (Number(it.guardado) || 0), 0);
-  return g ? '<div class="prog">📥 Guardado <b>' + num(g) + '</b> de ' + num(q) + '</div>' : '';
+  /* (A004) as linhas que seguram a nota, pelo porquê */
+  const si = Number(n.sem_identificacao) || 0, sq = Number(n.qtd_desconhecida) || 0;
+  const presas = (si ? ' · ⚠️ ' + si + ' sem SKU' : '') + (sq ? ' · ⚠️ ' + sq + ' sem quantidade' : '');
+  return g || presas ? '<div class="prog">' + (g ? '📥 Guardado <b>' + num(g) + '</b> de ' + num(q) : '📥 Nada guardado') + presas + '</div>' : '';
 }
 /* (v119) embaixo dos produtos: o "não vem pro galpão" (com a pergunta antes) — ou, na que não vem, o voltar */
 function acoesNota(n){
@@ -761,6 +773,19 @@ async function marcarFora(id, voltar){
   finally { ocupado = false; }
 }
 
+/* (A004) a linha sem SKU ou sem quantidade: "não vai pro estoque" (ou volta a segurar a nota) */
+async function dispensar(id, i, voltar){
+  if (ocupado) return;
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  ocupado = true;
+  try {
+    await api('/guardar-dispensar', voltar ? { nota: id, item: i, voltar: true } : { nota: id, item: i });
+    dizer(voltar ? '↩ A linha voltou a segurar a ' + nf : '✋ A linha da ' + nf + ' não vai pro estoque', 'ok', 'msgAcao');
+    perguntas = 0; carregar();
+  } catch (e) { dizer('⚠️ ' + e.message, 'erro', 'msgAcao'); }
+  finally { ocupado = false; }
+}
+
 async function sair(){
   let r = null;
   try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
@@ -789,6 +814,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
   else if (a === 'fora-sim') marcarFora(bt.dataset.id, false);
   else if (a === 'voltar') marcarFora(bt.dataset.id, true);
+  else if (a === 'dispensar') dispensar(bt.dataset.id, Number(bt.dataset.i), false);
+  else if (a === 'dispensar-voltar') dispensar(bt.dataset.id, Number(bt.dataset.i), true);
 });
 $('fGuPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guPosBipada(); } });
 $('fGuQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guEnviar(false); } });

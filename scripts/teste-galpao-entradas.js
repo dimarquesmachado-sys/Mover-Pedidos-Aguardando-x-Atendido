@@ -77,8 +77,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.deepStrictEqual(l.notas.map((n) => [n.id, n.numero, n.tipo, n.data_emissao]), [['14', '014', 'importacao', '2026-12-06 09:00:00'], ['11', '011', 'devolucao', '2026-12-05 08:00:00'], ['12', '012', 'importacao', '2026-12-03 20:26:02']],
     'a mais nova primeiro; a de saída (13) não entra');
   assert.deepStrictEqual(l.notas[2], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', situacao: 6, tipo: 'importacao', cfops: ['3101'], lida_em: '2026-12-07T13:00:00.000Z',
-    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [] },
-      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [] }], completa: false, fora: null },
+    itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null },
+      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null }], completa: false, fora: null,
+    sem_identificacao: 0, qtd_desconhecida: 0 },
     'a nota: o código com o acento (o da API), quantas peças, sem o valor (v119: nada guardado — scripts/teste-galpao-guardar.js)');
   { const cru = fs.readFileSync(arqA, 'utf8');
     for (const x of ['FORNECEDOR', '11222333000144', 'ALGUÉM', '99999', 'valor']) assert.ok(!cru.includes(x), 'saiu no arquivo: ' + x); }
@@ -226,10 +227,11 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       emp + ': dentro dos 10 min, não lê de novo; a leitura deu certo');
     const { em_pe: { blocos: EM_PE }, deitada: { blocos: DEITADA } } = require('../lib/galpao-palete').montar({ l: 35, a: 25, p: 45 });
     assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null,
-      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }],
+      sem_identificacao: 0, qtd_desconhecida: 0,
+      itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null, img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }],
         palete: { medida: { l: 35, a: 25, p: 45 }, por_caixa: 40, em_pe: { altura: 25, por_camada: 6, blocos: EM_PE }, deitada: { altura: 45, por_camada: 13, blocos: DEITADA },
           area: { largura: 103, fundo: 125 }, caixas: 77 } },
-        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], img: null, onde: [], palete: null }] },
+        { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null, img: null, onde: [], palete: null }] },
       emp + ': os produtos, com a foto e onde já estão (fora a área de defeito); o que não está, []; a montagem do palete pela caixa '
         + 'master medida (3.072 peças ÷ 40 = 76,8 → 77 caixas; em pé 6 por camada; deitada 13, cabe mais) — sem a caixa medida, null (nunca um número inventado)');
     /* (16/12) O PRODUTO SEM CAIXA MÃE (o dono: "Da pra paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras"): sem

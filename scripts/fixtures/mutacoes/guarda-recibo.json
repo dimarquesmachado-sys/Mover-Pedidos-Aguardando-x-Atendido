@@ -56,8 +56,8 @@
   {
    "nome": "g9 a rota do recibo some",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": " || p === prefixo + '/guardar-recibo')) {",
-   "para": ")) {"
+   "de": " || p === prefixo + '/guardar-recibo' || p === prefixo + '/guardar-dispensar')) {",
+   "para": " || p === prefixo + '/guardar-dispensar')) {"
   },
   {
    "nome": "g10 a tela não volta na tentativa do servidor",

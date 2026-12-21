@@ -118,8 +118,10 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   { const arq = path.join(dir, 'a2-entradas.json'), arqG = path.join(dir, 'galpao-guardados.json');
     const en = GEntr.criar({ arquivo: arq, agora: () => Date.parse('2026-12-07T13:00:00Z') });
     const det = { 41: { id: 41, tipo: 0, itens: [{ codigo: 'P1', quantidade: 10, cfop: '3101' }, { codigo: 'P2', quantidade: 5, cfop: '3101' }, { codigo: '', descricao: 'Frete', quantidade: 1, cfop: '3101' }] },
-      42: { id: 42, tipo: 0, itens: [{ codigo: '', descricao: 'Serviço', quantidade: 1, cfop: '1949' }] } };
-    const ler = async (c) => (/situacao=6&/.test(c) ? { ok: true, status: 200, data: { data: [41, 42].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-03 20:00:00' })) } }
+      42: { id: 42, tipo: 0, itens: [{ codigo: '', descricao: 'Serviço', quantidade: 1, cfop: '1949' }] },
+      43: { id: 43, tipo: 0, itens: [{ codigo: 'P3', quantidade: 1, cfop: '3101' }, { codigo: 'P4', cfop: '3101' }] },   /* (A004: a sem quantidade) */
+      44: { id: 44, tipo: 0, itens: [] } };   /* (a nota sem produto nenhum) */
+    const ler = async (c) => (/situacao=6&/.test(c) ? { ok: true, status: 200, data: { data: [41, 42, 43, 44].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-03 20:00:00' })) } }
       : /^\/nfe\/\d+$/.test(c) ? { ok: true, status: 200, data: { data: det[c.split('/')[2]] } } : { ok: true, status: 200, data: { data: [] } });
     ok(await en.atualizar({ ler, leituras: 10 }));
     const nota = (id) => en.lista().notas.find((n) => n.id === String(id));
@@ -135,7 +137,30 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     assert.deepStrictEqual([reg({ nota: '99', envio: 'gua-a2-00003' }).erro, reg({ item: 2, envio: 'gua-a2-00003' }).erro, reg({ nota: '42', envio: 'gua-a2-00003' }).erro, reg({ qtd: 0, envio: 'gua-a2-00003' }).erro, reg({ envio: 'x' }).erro, reg({ nota: 'abc' }).erro],
       ['esse produto não está na nota (ou não tem código no Bling)', 'esse produto não está na nota (ou não tem código no Bling)', 'esse produto não está na nota (ou não tem código no Bling)', 'quantidade inválida', 'envio inválido', 'nota ou item inválido']);
     ok(reg({ item: 1, qtd: 5, envio: 'gua-a2-00004' }));
-    assert.deepStrictEqual([nota(41).completa, nota(41).itens.map((it) => it.guardado)], [true, [10, 5, 0]], 'completa: todo produto com SKU guardado (o frete não conta)');
+    /* 21/12 (auditoria do Codex A004) a linha sem SKU (o "Frete") SEGURA a nota: tudo com SKU guardado não basta */
+    assert.deepStrictEqual([nota(41).completa, nota(41).itens.map((it) => it.guardado), nota(41).itens.map((it) => it.pendencia), nota(41).sem_identificacao, nota(41).qtd_desconhecida],
+      [false, [10, 5, 0], [null, null, 'sem_identificacao'], 1, 0], 'Codex A004: com a linha sem SKU, a nota continua a guardar (antes: "completa")');
+    /* a justificativa explícita, por linha: quem e quando; com ela, completa; o voltar segura de novo */
+    const dsp = (o) => en.dispensarItem(Object.assign({ nota: '41', item: 2, quem: 'chefe', agora: Date.parse('2026-12-07T14:30:00Z') }, o));
+    assert.deepStrictEqual(dsp({}), { ok: true, dispensa: { quem: 'chefe', em: '2026-12-07T14:30:00.000Z' } });
+    assert.deepStrictEqual([nota(41).completa, nota(41).itens[2].dispensa, nota(41).sem_identificacao], [true, { quem: 'chefe', em: '2026-12-07T14:30:00.000Z' }, 0], 'completa: todo produto com SKU guardado e a linha sem SKU dispensada');
+    assert.deepStrictEqual([dsp({ voltar: true }), nota(41).completa, nota(41).sem_identificacao], [{ ok: true, dispensa: null }, false, 1], 'o voltar: a linha segura a nota de novo');
+    ok(dsp({}));
+    /* o que não se dispensa: a linha que dá pra guardar, a que não existe, a nota fora da lista, o corpo torto */
+    assert.deepStrictEqual([dsp({ item: 0 }).erro, dsp({ item: 3 }).erro, dsp({ nota: '99' }).erro, dsp({ nota: 'x' }).erro, dsp({ item: -1 }).erro, dsp({ item: 1.5 }).erro],
+      ['esse produto tem SKU e quantidade — ele se guarda numa posição', 'esse produto não está na nota', 'essa nota não está na lista', 'nota ou item inválido', 'nota ou item inválido', 'nota ou item inválido']);
+    /* a nota só com a linha sem SKU (o "Serviço"): a guardar até dispensar — e aí completa */
+    assert.deepStrictEqual([nota(42).completa, nota(42).sem_identificacao], [false, 1]);
+    ok(en.dispensarItem({ nota: '42', item: 0, quem: 'chefe' }));
+    assert.deepStrictEqual([nota(42).completa, nota(42).sem_identificacao], [true, 0], 'só linha sem SKU, dispensada: completa');
+    ok(en.dispensarItem({ nota: '42', item: 0, voltar: true }));
+    /* o caso do Codex com a quantidade AUSENTE: a linha com SKU e sem quantidade segura a nota guardada no resto */
+    ok(en.registrarGuarda({ nota: '43', item: 0, endereco: 'A-01-01-01', qtd: 1, envio: 'gua-a2-00043', quem: 'lucas' }));
+    assert.deepStrictEqual([nota(43).completa, nota(43).itens.map((it) => it.pendencia), nota(43).qtd_desconhecida, nota(43).sem_identificacao, en.registrarGuarda({ nota: '43', item: 1, endereco: 'A-01-01-01', qtd: 1, envio: 'gua-a2-00044', quem: 'lucas' }).erro],
+      [false, [null, 'qtd_desconhecida'], 1, 0, 'esse produto não está na nota (ou não tem código no Bling)'], 'Codex A004: a sem quantidade também segura (e não se guarda)');
+    ok(en.dispensarItem({ nota: '43', item: 1, quem: 'chefe' }));
+    assert.strictEqual(nota(43).completa, true, 'dispensada: completa');
+    assert.strictEqual(nota(44).completa, false, 'a nota sem produto nenhum nunca fica "completa"');
     /* 14/12 (revisão do Codex de 14/12, R01) O RECIBO: o guardado nasce sem recibo (com o envio e quem); o recibo da tela tira a
        marca; o envio que não está ali, ou que já tinha o recibo, não muda nada; a repetição não põe a marca de volta */
     assert.deepStrictEqual(nota(41).itens.map((it) => it.sem_recibo.map((x) => [x.envio, x.endereco, x.qtd, x.quem])),
@@ -342,6 +367,14 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   x = await guardar(gi, { item: 1, codigo: 'A-01-01-02', qtd: 84, tirar: x.o.ocupada });
   assert.deepStrictEqual([x.st, x.o.falta, JSON.parse(fs.readFileSync(path.join(gi.cache, 'galpao-estoque.json'), 'utf8')).itens['A-01-01-02'].CUP.ean], [200, 0, null], 'o "SEM GTIN" da nota não vira EAN');
   n = await gi.nota(12);
+  /* (21/12, A004) a linha sem SKU segura a nota até a ROTA /guardar-dispensar (a sessão, o corpo, a nota, a linha que se guarda) */
+  assert.deepStrictEqual([n.completa, n.itens.map((it) => it.guardado), n.sem_identificacao], [false, [3072, 84, 0], 1], 'Codex A004: tudo com SKU guardado, a linha sem SKU segura');
+  const dispensa = (corpo, o) => gi.pedir('POST', '/guardar-dispensar', corpo, o);
+  assert.deepStrictEqual([(await dispensa({ nota: '12', item: 2 }, { semSessao: true })).st, (await dispensa({ nota: 'x', item: 2 })).st, (await dispensa({ nota: '99', item: 2 })).st,
+    (await dispensa({ nota: '12', item: 0 })).st, (await dispensa({}, { ruim: true })).st, (await gi.pedir('GET', '/guardar-dispensar')).st], [401, 400, 404, 409, 400, 404], 'a rota do dispensar: com sessão, o corpo certo, só a linha sem SKU, POST');
+  x = await dispensa({ nota: '12', item: 2 }, { quem: 'chefe' });
+  assert.deepStrictEqual([x.st, x.o.dispensa.quem, (await go.nota(12)).itens[2].dispensa], [200, 'chefe', null], 'dispensada por quem — e só na empresa que dispensou');
+  n = await gi.nota(12);
   assert.deepStrictEqual([n.completa, n.itens.map((it) => it.guardado)], [true, [3072, 84, 0]], 'completa');
   await recusa({ qtd: 1 }, 409, /^já foi tudo guardado de LUM-P desta nota$/);
   /* "NÃO VEM PRO GALPÃO": sai da lista (e não guarda); voltar */
@@ -510,25 +543,25 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   }
   const EM = '2026-12-07T14:03:00.000Z';
   const NOTAS = () => [
-    { id: '12', numero: '012648', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null, itens: [
+    { id: '12', numero: '012648', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null, sem_identificacao: 1, qtd_desconhecida: 0, itens: [
       { codigo: 'LUM-P', descricao: 'Luminária', quantidade: 3072, unidade: 'PC', guardado: 500, guardas: [{ endereco: 'A-01-01-01', qtd: 500, quem: 'lucas', em: EM }], onde: [] },
       { codigo: 'CUP', descricao: 'Cúpula', quantidade: 84, guardado: 84, guardas: [{ endereco: 'A-01-01-02', qtd: 84, quem: 'ana', em: EM }], onde: [] },
-      { codigo: null, descricao: 'Frete', quantidade: 1, guardado: 0, guardas: [], onde: null }] },
+      { codigo: null, descricao: 'Frete', quantidade: 1, guardado: 0, guardas: [], onde: null, pendencia: 'sem_identificacao', dispensa: null }] },
     { id: '13', numero: '012700', data_emissao: '2026-12-02 10:00:00', tipo: 'importacao', cfops: ['3101'], completa: true, fora: null, itens: [{ codigo: 'X', descricao: 'X', quantidade: 2, guardado: 2, guardas: [], onde: [] }] },
     { id: '14', numero: '001213', data_emissao: '2026-12-01 10:00:00', tipo: 'outra', cfops: ['1949'], completa: false, fora: { quem: 'chefe', em: EM }, itens: [{ codigo: 'Y', descricao: 'Y', quantidade: 5, guardado: 0, guardas: [], onde: [] }] }];
   const LISTA = () => ({ ok: true, notas: NOTAS(), atualizado_em: EM, atualizando: false, leitura: null });
   let resp = {};
-  let p = montar({ '/guardar-notas': LISTA, '/localizacao-ver': (c, u) => resp.ver(u), '/guardar-posicao': (c) => resp.pos(c), '/guardar-fora': (c) => resp.fora(c) });
+  let p = montar({ '/guardar-notas': LISTA, '/localizacao-ver': (c, u) => resp.ver(u), '/guardar-posicao': (c) => resp.pos(c), '/guardar-fora': (c) => resp.fora(c), '/guardar-dispensar': (c) => resp.dispensar(c) });
   await folga();
   let h = p.el('notas').innerHTML;
-  assert.ok(h.includes('· 3 produtos · 3.157 peças</div><div class="prog">📥 Guardado <b>584</b> de 3.156</div></div>'), 'a nota: quanto já foi guardado (dos produtos com SKU)');
+  assert.ok(h.includes('· 3 produtos · 3.157 peças</div><div class="prog">📥 Guardado <b>584</b> de 3.156 · ⚠️ 1 sem SKU</div></div>'), 'a nota: quanto já foi guardado (dos produtos com SKU) e (A004) a linha que segura');
   assert.ok(h.endsWith('<button type="button" class="secao" data-acao="secao" data-s="g" aria-expanded="false">✅ Guardadas (1) ▾</button><button type="button" class="secao" data-acao="secao" data-s="f" aria-expanded="false">🚫 Não vêm pro galpão (1) ▾</button>') &&
     !h.includes('012700') && !h.includes('001213'), 'a guardada e a que não vem: nas seções, fechadas');
   p.clicar({ acao: 'ver', id: '12' });
   h = p.el('notas').innerHTML;
   assert.ok(new RegExp('<div class="gu"><div class="prog">📥 Guardado <b>500</b> de 3\\.072 · faltam <b>2\\.572</b></div><button type="button" class="principal" data-acao="guardar" data-id="12" data-i="0">📥 Guardar</button><ul class="guardas"><li>500 em <b>A-01-01-01</b> · lucas · 07/12, \\d\\d:03</li></ul></div></div>').test(h), 'o produto: o guardado, onde, o 📥 Guardar');
   assert.ok(h.includes('<div class="gu"><div class="prog ok">✅ Tudo guardado</div><ul class="guardas">') && !h.includes('data-i="1"'), 'o produto todo guardado: sem o botão');
-  assert.ok(h.includes('<div class="gu"><div class="prog">Sem o SKU no Bling — não dá pra guardar por aqui</div></div>') && !h.includes('data-i="2"'), 'o sem SKU');
+  assert.ok(h.includes('<div class="gu"><div class="prog">⚠️ Sem o SKU no Bling — não dá pra guardar por aqui</div><button type="button" data-acao="dispensar" data-id="12" data-i="2">✋ Não vai pro estoque</button></div>') && !h.includes('data-acao="guardar" data-id="12" data-i="2"'), 'o sem SKU: o aviso e (A004) o ✋, nunca o 📥');
   assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); p.clicar({ acao: 'ver', id: '14' });
   h = p.el('notas').innerHTML;
@@ -618,6 +651,26 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   resp.fora = () => ({ ok: true, fora: null });
   p.clicar({ acao: 'voltar', id: '14' }); await folga();
   assert.deepStrictEqual([p.posts()[nPosts + 2].corpo, p.el('msgAcao').textContent], [{ nota: '14', voltar: true }, '↩ A NF 001213 voltou pra lista']);
+  /* (21/12, A004) o ✋ "não vai pro estoque" da linha sem SKU: o POST com a nota e a linha; o erro dito; o voltar; a linha dispensada mostra quem */
+  resp.dispensar = () => ({ _st: 500, ok: false, erro: 'não consegui gravar' });
+  p.clicar({ acao: 'dispensar', id: '12', i: '2' }); await folga();
+  assert.deepStrictEqual([p.posts()[nPosts + 3].c, p.posts()[nPosts + 3].corpo, p.el('msgAcao').textContent], ['/guardar-dispensar', { nota: '12', item: 2 }, '⚠️ não consegui gravar']);
+  resp.dispensar = () => ({ ok: true, dispensa: { quem: 'lucas', em: EM } });
+  p.clicar({ acao: 'dispensar', id: '12', i: '2' }); await folga();
+  assert.strictEqual(p.el('msgAcao').textContent, '✋ A linha da NF 012648 não vai pro estoque');
+  p.clicar({ acao: 'dispensar-voltar', id: '12', i: '2' }); await folga();
+  assert.deepStrictEqual([p.posts()[nPosts + 5].corpo, p.el('msgAcao').textContent], [{ nota: '12', item: 2, voltar: true }, '↩ A linha voltou a segurar a NF 012648']);
+  { const L2 = NOTAS(); L2[0].itens[2].dispensa = { quem: 'lucas', em: EM }; L2[0].sem_identificacao = 0;
+    const p2 = montar({ '/guardar-notas': () => ({ ok: true, notas: L2, atualizado_em: EM, atualizando: false, leitura: null }) });
+    await folga(); p2.clicar({ acao: 'ver', id: '12' });
+    const h2 = p2.el('notas').innerHTML;
+    assert.ok(/<div class="gu"><div class="prog">✋ Não vai pro estoque · lucas · 07\/12, \d\d:\d\d<\/div><button type="button" data-acao="dispensar-voltar" data-id="12" data-i="2">↩ Voltar<\/button><\/div>/.test(h2) && !h2.includes('sem SKU</div>'), 'a linha dispensada: quem, quando e o voltar; a nota sem o aviso');
+    /* a sem quantidade */
+    const L3 = NOTAS(); Object.assign(L3[0].itens[2], { codigo: 'Q1', quantidade: null, pendencia: 'qtd_desconhecida' }); Object.assign(L3[0], { sem_identificacao: 0, qtd_desconhecida: 1 });
+    const p3 = montar({ '/guardar-notas': () => ({ ok: true, notas: L3, atualizado_em: EM, atualizando: false, leitura: null }) });
+    await folga(); const h3a = p3.el('notas').innerHTML; p3.clicar({ acao: 'ver', id: '12' });
+    assert.ok(h3a.includes('📥 Guardado <b>584</b> de 3.156 · ⚠️ 1 sem quantidade</div>') && p3.el('notas').innerHTML.includes('<div class="prog">⚠️ Sem a quantidade na nota — não dá pra guardar por aqui</div><button type="button" data-acao="dispensar" data-id="12" data-i="2">')
+      && p3.el('notas').innerHTML.includes('<div class="qq" title="peças que entraram">?</div>'), 'a linha sem quantidade: dita pelo porquê (e "?", nunca 0)'); }
   /* ═══ (v122) O GUARDADO SEM RESPOSTA NÃO VIRA OUTRO — a revisão de 08/12: 10 guardados, o servidor registra, a resposta se perde,
      fecha, abre de novo e manda os mesmos 10: somava 20 (o quadro novo nascia com outro envio). O servidor de mentira registra
      por envio, como o de verdade (o mesmo envio: "já tinha ido") ═══ */
