@@ -41,7 +41,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   let r = await rodar([1, 2, 3, '../x', 'abc']);
   assert.deepStrictEqual([r.feito, r.faltou.sort(), VOL.volumesDe(D, 'GH1T'), VOL.volumesDe(D, 'JA'), VV.feito(D)], [false, ['CABO', 'MESA'], 2, 2, false],
     'o GH1T gravado; o JA (o admin marcou) nem relido; o que falhou fica pra próxima');
-  assert.deepStrictEqual(consultas.slice().sort(), ['CABO', 'GH1T', 'MESA', 'SUMIU'], 'só as peças bipadas (o KIT não, os componentes sim), uma vez cada (o gh1t do pedido 2 é o mesmo GH1T)');
+  assert.deepStrictEqual(consultas.slice().sort(), ['CABO', 'GH1T', 'MESA', 'SUMIU', 'sumiu'], 'só as peças bipadas (o KIT não, os componentes sim), uma vez cada (o gh1t do pedido 2 é o mesmo GH1T; o que não existe, nas duas grafias)');
   /* 2ª noite: só o que faltou */
   fora = new Set(); outro = new Set(); consultas.length = 0;
   r = await rodar([1, 2, 3]);
@@ -65,6 +65,12 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const D4 = path.join(tmp, 'cache4'); fs.mkdirSync(path.join(D4, '8'), { recursive: true }); fs.writeFileSync(path.join(D4, '8', 'pedido.json'), JSON.stringify({ itens: [{ sku: 'GH1T' }] }));
   r = await VV.varrerJaCacheados({ CACHE_DIR: D4, ids: [8], readJson, blingGet, produtoDetalhe: async (id) => { VOL.doBling(D4, 'GH1T', 3, Date.now()); return produtoDetalhe(id); } });
   assert.deepStrictEqual([r.feito, VOL.volumesDe(D4, 'GH1T')], [true, 3], 'o 3 lido no meio fica (o 2 da varredura só preencheria o vazio)');
+
+  /* (Codex #1438) o pedido com "gh1t" e o Bling com "GH1T" (o ?codigo= diferencia maiúscula): acha pela outra grafia */
+  const D5 = path.join(tmp, 'cache5'); fs.mkdirSync(path.join(D5, '9'), { recursive: true }); fs.writeFileSync(path.join(D5, '9', 'pedido.json'), JSON.stringify({ itens: [{ sku: 'gh1t' }] }));
+  consultas.length = 0;
+  r = await VV.varrerJaCacheados({ CACHE_DIR: D5, ids: [9], readJson, blingGet, produtoDetalhe });
+  assert.deepStrictEqual([r.feito, VOL.volumesDe(D5, 'GH1T'), consultas], [true, 2, ['gh1t', 'GH1T']], 'a grafia do pedido, depois a maiúscula');
 
   /* o ciclo: chama só fora do galpão, com os pedidos da fila que não vão ser baixados de novo */
   const ciclo = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/ciclo-empresa.js'), 'utf8');

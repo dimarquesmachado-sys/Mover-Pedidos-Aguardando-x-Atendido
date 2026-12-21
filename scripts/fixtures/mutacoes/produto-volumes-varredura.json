@@ -48,12 +48,6 @@
    "para": "  if (!lido.ok) lido.skus = {};"
   },
   {
-   "nome": "w8 o Bling fora conta como lido",
-   "arquivo": "lib/produto-volumes-varredura.js",
-   "de": "      if (!r || !r.ok) { faltou.push(sku); continue; }",
-   "para": "      if (!r || !r.ok) { lidos++; continue; }"
-  },
-  {
    "nome": "w9 o Volumes que não gravou passa",
    "arquivo": "lib/produto-volumes-varredura.js",
    "de": "      if (!g.ok) { faltou.push(sku); continue; }\n      if (g.mudou) gravados++;",
@@ -76,6 +70,18 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "ids: Object.keys(man).filter(id => man[id] && man[id].tem_etiqueta),",
    "para": "ids: atendidos.map(p => p.id),"
+  },
+  {
+   "nome": "w8 o Bling fora conta como lido",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "      if (falhou) { faltou.push(sku); continue; }",
+   "para": "      if (falhou) { lidos++; continue; }"
+  },
+  {
+   "nome": "w13 só a grafia do pedido (Codex #1438)",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "for (const g of [...new Set([sku, sku.toUpperCase(), sku.toLowerCase()])]) {",
+   "para": "for (const g of [sku]) {"
   }
  ]
 }
