@@ -7,14 +7,14 @@
     {
       "nome": "t1 a peça não vai pra tela",
       "arquivo": "lib/checkout/painel/relatorios-galpao.js",
-      "de": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-resultado-galpao.js']];",
-      "para": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-casas-galpao.js']];"
+      "de": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-resultado-galpao.js'],",
+      "para": "  ['/*{{RELATORIO_RESULTADO_JS}}*/', 'relatorio-casas-galpao.js'],"
     },
     {
       "nome": "t2 sem a aba",
       "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-      "de": ", ['casas', '🏠 Casas'], ['resultado', '📈 Resultado']];",
-      "para": ", ['casas', '🏠 Casas']];"
+      "de": ", ['casas', '🏠 Casas'], ['resultado', '📈 Resultado'], ['peso',",
+      "para": ", ['casas', '🏠 Casas'], ['peso',"
     },
     {
       "nome": "t3 a aba aberta escondida",

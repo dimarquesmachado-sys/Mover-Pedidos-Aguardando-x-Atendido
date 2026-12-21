@@ -283,6 +283,12 @@
   .cs-av{font-size:12.5px;color:var(--calmo)} .cs-av.forte{color:var(--pedido)}
   /* 20/12 (📈 Resultado) — a tabela da semana: a medida (com o "bom é" embaixo), esta semana (com a seta) e a anterior */
   #relResultado{grid-template-columns:minmax(0,1fr)}
+  /* 21/12 (⚖️ Peso) — a mesma tabela do 📈; o número acima do limite em vermelho; a lista do que passou */
+  #relPeso{grid-template-columns:minmax(0,1fr)}
+  .pw-acima{color:var(--difere);font-weight:700}
+  .pw-tab td:first-child{white-space:nowrap} .pw-tab td small{white-space:normal}   /* (onde está e os sem saber quebram embaixo do número — no celular de 320 a linha não vaza) */
+  #relPeso h3{font-size:14px;margin:12px 0 4px}
+  .pw-lista{margin:0;padding-left:18px;font-size:14px;line-height:1.45} .pw-lista a{color:var(--girassol)}
   .rr-tab{width:100%;max-width:760px;border-collapse:collapse;font-size:14px;line-height:1.35}
   .rr-tab th{text-align:left;font-size:12px;font-weight:600;color:var(--calmo);padding:0 6px 5px}
   .rr-tab td{padding:7px 6px;border-top:1px solid var(--linha);vertical-align:top}
@@ -527,6 +533,17 @@
       <div class="rl-notas" id="rNotas"></div>
     </section>
   </div>
+  <!-- 21/12 (passo 6h do norte do estoque) — ⚖️ O PESO: o maior palete de cada nível e a maior bandeja hoje, contra os limites que o
+       dono deu, e o que passou (lib/checkout/painel/relatorio-peso-galpao). Do estoque contado já lido (as duas empresas) -->
+  <div class="rel" id="relPeso" hidden>
+    <section class="carta res" aria-label="O peso contra os limites">
+      <div class="tit"><h2>⚖️ Peso</h2></div>
+      <div id="wAviso" class="msg" role="status" aria-live="polite"></div>
+      <div id="wTabela"></div>
+      <div id="wLista"></div>
+      <div class="rl-notas" id="wNotas"></div>
+    </section>
+  </div>
   <!-- 🗺️ a planta do galpão: UM desenho só na página — vai pra dentro do relatório aberto (porPlanta) -->
   <div class="pl-caixa" id="plantaCaixa" hidden>
     <div class="pl-moldura">
@@ -567,9 +584,12 @@
 /*{{RELATORIO_RESULTADO_JS}}*/
 </script>
 <script>
+/*{{RELATORIO_PESO_JS}}*/
+</script>
+<script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco, CSA = window.RelatorioCasas, RES = window.RelatorioResultado;
+const M = window.MapaGalpao, INV = window.InventarioGalpao, REL = window.RelatorioEstoque, SAI = window.RelatorioSaidas, CAM = window.RelatorioCaminho, PL = window.RelatorioPlanta, PAR = window.RelatorioParado, ESP = window.RelatorioEspaco, CSA = window.RelatorioCasas, RES = window.RelatorioResultado, PSO = window.RelatorioPeso;
 const GEO = /*{{PLANTA_GEO}}*/null;   /* os retângulos dos prédios e das ruas no desenho da planta — quem monta a página põe */
 const CASA = /*{{CASA}}*/null;   /* de quem é esta tela (o galpão dividido: o produto sem carimbo é dela) — a rota põe */
 const $ = (id) => document.getElementById(id);
@@ -594,6 +614,7 @@ function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, que
 /* ruas: a planta; indice: o estoque contado (null = não chegou: NÃO SE SABE); sel: os prédios marcados; avisos: o que o servidor disse que faltou */
 let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
 let predioAberto = null;   /* (13/12) o prédio da tabela que está aberto (o que tem nele) — é de cada olhada: não fica lembrado */
+let pesosErro = '';   /* (21/12, ⚖️: o que o servidor disse dos pesos que não leram) */
 let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado não veio — o 🧊 não diz o que está livre: Codex #1291) */
 /* (13/12) A EMPRESA: produtosLidos = o estoque contado como veio (o índice de uma só é feito dele); vizinhaEstoque = a outra empresa do galpão
    que o estoque contado disse ({ id, nome, erro? }); empresaSel = a escolhida ('' = as duas) — lembrada no aparelho */
@@ -640,6 +661,7 @@ async function carregar(){
     vizinhaEstoque = tudo.j.vizinha && tudo.j.vizinha.id ? { id: String(tudo.j.vizinha.id), nome: String(tudo.j.vizinha.nome || tudo.j.vizinha.id), erro: Boolean(tudo.j.vizinha.erro) } : null;
     /* o que o servidor disse que faltou: a outra empresa do galpão que não carregou, os pesos, a tabela do Bling */
     faltaEstoque = tudo.j.vizinha && tudo.j.vizinha.erro ? String(tudo.j.vizinha.nome || 'outra empresa do galpão') : '';
+    pesosErro = tudo.j.pesos_erro ? String(tudo.j.pesos_erro) : '';
     avisos = [].concat(tudo.j.vizinha && tudo.j.vizinha.erro ? ['⚠️ O estoque contado da ' + (tudo.j.vizinha.nome || 'outra empresa do galpão') + ' não carregou: o relatório está SEM os produtos dela.'] : [],
       tudo.j.pesos_erro ? ['⚖️ ' + tudo.j.pesos_erro] : [], tudo.j.tabela_erro ? ['📦 ' + tudo.j.tabela_erro] : []);
     lidoEm = new Date();
@@ -656,6 +678,7 @@ async function carregar(){
   desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */
   desenharParado();    /* (o parado e o espaço são contas em cima do estoque contado e da planta) */
   desenharResultado();   /* (20/12, o Codex no #1429: a outra empresa pode ter chegado agora — a escolha lembrada passa a valer) */
+  desenharPeso();   /* (21/12: o peso é conta em cima do estoque contado e da planta) */
 }
 function desenhar(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
@@ -1191,6 +1214,17 @@ function desenharResultado(){
   $('rTabela').innerHTML = m ? RES.tabelaHtml(m) : '';
   $('rNotas').innerHTML = m ? RES.notasHtml(m) : '';
 }
+/* 21/12 (passo 6h do norte do estoque) — ⚖️ O PESO: do estoque contado já lido (as DUAS empresas — a estrutura é uma só: a escolha de
+   empresa não muda esta conta) e da planta, o maior palete de cada nível e a maior bandeja contra os limites do dono
+   (lib/checkout/painel/relatorio-peso-galpao). A outra empresa que não carregou: não se diz (o peso dela falta nas posições) */
+function desenharPeso(){
+  const r = indice && Array.isArray(ruas) ? PSO.analisar(ruas, indice, { falta: faltaEstoque }) : null;
+  $('wAviso').textContent = carregando && !indice ? 'Lendo o estoque contado…' : !indice ? 'Sem o estoque contado (o aviso no alto da tela diz por quê).' : '';
+  $('wAviso').className = 'msg' + (!indice && !carregando ? ' erro' : '');
+  $('wTabela').innerHTML = PSO.tabelaHtml(r);
+  $('wLista').innerHTML = PSO.acimaHtml(r, MOD);
+  $('wNotas').innerHTML = indice ? PSO.notasHtml(r, { falta: faltaEstoque, pesosErro: pesosErro }) : '';
+}
 /* 17/12 (passo 6f2c1) — 🏠 AS CASAS: a escolha vem pronta da rota (as duas empresas juntas — lib/galpao-casa › juntar); a tela só
    desenha (lib/checkout/painel/relatorio-casas-galpao). Não carregou: sem números (não se sabe), com o motivo — o da rota (a outra
    empresa que não respondeu: nada sugerido) */
@@ -1313,6 +1347,7 @@ function abrir(qual, semLembrar){
   $('relEspaco').hidden = aberto !== 'espaco';
   $('relCasas').hidden = aberto !== 'casas';
   $('relResultado').hidden = aberto !== 'resultado';
+  $('relPeso').hidden = aberto !== 'peso';
   if (!semLembrar) { try { localStorage.setItem(GUARDA_R, aberto); } catch (e) { /* segue sem lembrar */ } }
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
@@ -1321,6 +1356,7 @@ function abrir(qual, semLembrar){
   if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }
   if (aberto === 'casas') { if (!kResp && !kCarregando) carregarCasas(); else desenharCasas(); }
   if (aberto === 'resultado') { if (!rResp && !rCarregando) carregarResultado(); else desenharResultado(); }
+  if (aberto === 'peso') desenharPeso();
 }
 /* no notebook o mapa já vem aberto (cabe ao lado do resultado); no celular, fechado — as teclas das ruas resolvem quase tudo */
 if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) $('mapaBox').open = true;

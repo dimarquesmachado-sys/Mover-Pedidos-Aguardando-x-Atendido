@@ -88,7 +88,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | Medidas das posições: vão, coluna, altura de cada longarina, folga até o teto, profundidade da estante; a altura livre e a CARGA de cada nível | 🔄 a rua A medida; o resto a equipe mede pela 📏 | `lib/galpao-medidas` |
 | Como montar o palete (caixas por camada, em pé e deitada) | ✅ 6a (#1342) | `lib/galpao-palete` |
 | Peso de cada produto (bruto/líquido, do Bling) e peso de cada posição, nível e prédio | ✅ | `lib/galpao-pesos` |
-| Limites de peso (posição, nível, módulo, bandeja) | ⬜ o dono fecha os números (NORTE-WMS, "Peso") | — |
+| Limites de peso (posição, nível, módulo, bandeja) | ✅ o dono deu (21/12, sem plaqueta de carga): por palete, o chão sem limite, o 02 até 1.200 kg, o 03 até 800 kg, do 04 pra cima 600 kg; a bandeja da estante até 50 kg. O módulo não tem número | `lib/checkout/painel/relatorio-peso-galpao` › LIMITES |
 | Saídas da separação (vezes e peças por produto e posição, por dia), curva ABC, "fundo da rua" | ✅ desde 05/12 | `lib/galpao-saidas` |
 | O caminho do estoquista (ordem das ruas, voltas) | ✅ | `lib/galpao-caminho` |
 | Vendas por produto de antes do WMS e previsão de vendas | ✅ por empresa | o histórico de vendas (Supabase) e a previsão do dashboard (`lib/checkout/historico`) |
@@ -115,7 +115,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
-| 6h | Os limites de peso como trava | ⬜ (depende do dono, D3) |
+| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ⬜ (6h2) a trava no 📥 Guardar, no ➡️ Mover e nas sugestões |
 | 10e | O painel do resultado: o galpão está melhorando? | ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ✅ (10e4) a ocupação das posições contadas, do galpão e por rua |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
@@ -803,6 +803,16 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   limite, com o porquê. O produto sem peso conta como "peso não sabido": a posição fica com o aviso e nunca é dada como livre de
   peso.
 - **Até lá (a regra segura).** O produto com caixa acima de X kg (D3) não é sugerido acima do nível 01.
+- **Os números (o dono, 21/12).** Não há plaqueta de carga nos porta-paletes ("Nao tem plaqueta d carga nos porta paletes"); o dono deu um
+  limite conservador: "piso primeiro chao tanto faz o peso, depois 2o nivel maximo nao pode ter mais q 1200kg. Depois 3o nivel max 800kg.,
+  4o nivel ou mais maximo 600kg" (por palete — "Hj sei q tem palete de mais de 1000kg"); "Bandeja maximo 50kg"; "Estantes td igual".
+- **Feito (6h1, 21/12) — os limites e a aba ⚖️ Peso** (`lib/checkout/painel/relatorio-peso-galpao`). Do estoque contado das DUAS
+  empresas (a estrutura é uma só) e do peso do cadastro do Bling (`lib/galpao-pesos`): o maior palete de cada nível do porta-palete e
+  a maior bandeja da estante (o nível do prédio, as posições somadas) contra o limite, quantos passaram, a lista do que passou e do
+  que está perto (mais de 85%), com o link da posição. O produto sem peso deixa o número como MÍNIMO ("pelo menos") — passou do
+  limite mesmo assim, está acima; senão fica "sem saber", contado. A outra empresa que não carregou: não se diz.
+- **Falta (6h2) — a trava.** O 📥 Guardar e o ➡️ Mover recusam pôr na posição o que passaria do limite (com o porquê) e as sugestões
+  (6g, 8b) deixam de oferecer essa posição; o peso não sabido avisa, nunca dá a posição por livre de peso.
 
 ### 10e — O painel do resultado: o galpão está melhorando?
 
