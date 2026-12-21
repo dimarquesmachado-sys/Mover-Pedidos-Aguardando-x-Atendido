@@ -142,6 +142,30 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   def('J-03-01-02', 'J3', 10, { master: true, por_caixa: 10 });
   ok(e.juntar({ de: ['J-03-01-01'], para: 'J-03-01-02', quem: 'lucas', agora: agora() }));
   assert.deepStrictEqual([item('J-03-01-02', 'J3').qtd, 'medida' in item('J-03-01-02', 'J3'), semMedida().filter((x) => /J3/.test(x))], [20, false, ['J-03-01-02:J3:20:medida']], 'juntar: idem');
+  /* 21/12 (auditoria do Codex A006) O CASO DO CODEX: 6 por caixa SEM medida e 12 por caixa MEDIDA. Antes: juntar dava 18, master
+     falso e o 📏 Medir vazio (a tarefa sumia sem ninguém medir). Agora: recusado — pelo ➡️ Mover nas duas direções e pelo juntar da
+     chapa —, nada muda e a tarefa continua; ela só sai medindo (ou abrindo a caixa de verdade) */
+  { const arq = path.join(dir, 'e' + n + '.json');
+    def('K-06-01-01', 'K6', 6, { master: true, por_caixa: 6 });
+    def('K-06-01-02', 'K6', 12, { master: true, por_caixa: 12, medida: M1 });
+    const tarefa = () => semMedida().filter((x) => /K6/.test(x));
+    assert.deepStrictEqual(tarefa(), ['K-06-01-01:K6:6:medida'], 'antes: uma tarefa');
+    const antes = fs.readFileSync(arq, 'utf8');
+    const rs = [e.juntar({ de: ['K-06-01-01'], para: 'K-06-01-02', quem: 'lucas', agora: agora() }), e.juntar({ de: ['K-06-01-02'], para: 'K-06-01-01', quem: 'lucas', agora: agora() }),
+      e.mover({ de: 'K-06-01-01', para: 'K-06-01-02', sku: 'K6', qtd: 6, quem: 'lucas', agora: agora() }), e.mover({ de: 'K-06-01-02', para: 'K-06-01-01', sku: 'K6', qtd: 12, quem: 'lucas', agora: agora() })];
+    assert.deepStrictEqual(rs.map((x) => [x.ok, /cada capacidade numa posição/.test(x.erro || '')]), [[false, true], [false, true], [false, true], [false, true]], 'Codex A006: recusado — a chapa e o ➡️ Mover, nas duas direções');
+    assert.strictEqual(rs[0].erro, 'K6: em K-06-01-02 a 📦 caixa master deste produto tem 12 peças por caixa (a de K-06-01-01: 6 peças por caixa) — cada capacidade numa posição: leve pra outra, ou dê código às caixas (🔖)');
+    assert.deepStrictEqual([fs.readFileSync(arq, 'utf8') === antes, tarefa()], [true, ['K-06-01-01:K6:6:medida']], 'nada gravado; a tarefa continua');
+    /* a SEM a quantidade por caixa com a que tem: também recusado (a composição não se sabe) */
+    def('K-07-01-01', 'K7', 6, { master: true });
+    def('K-07-01-02', 'K7', 12, { master: true, por_caixa: 12, medida: M1 });
+    const r7 = e.mover({ de: 'K-07-01-01', para: 'K-07-01-02', sku: 'K7', qtd: 6, quem: 'lucas', agora: agora() });
+    assert.deepStrictEqual([r7.ok, r7.erro], [false, 'em K-07-01-02 a 📦 caixa master deste produto tem 12 peças por caixa (a de K-07-01-01: sem a quantidade por caixa informada) — cada capacidade numa posição: leve pra outra, ou dê código às caixas (🔖)']);
+    /* a tarefa sai MEDINDO (a mesma posição) — ou abrindo a caixa de verdade (a separação) */
+    def('K-06-01-01', 'K6', 6, { master: true, por_caixa: 6, medida: M2 });
+    assert.deepStrictEqual(tarefa(), [], 'medida: a tarefa sai');
+    ok(e.separar({ endereco: 'K-07-01-01', sku: 'K7', qtd: 1, quem: 'ana', agora: agora() }));
+    assert.deepStrictEqual(semMedida().filter((x) => /K7/.test(x)), [], 'a caixa aberta de verdade: sai'); }
   /* e o que NÃO muda: as duas SEM medida continuam sem (uma pendência só); as duas com a MESMA medida ficam com a do destino; o
      destino sem o produto recebe a medida da que chegou; as peças SOLTAS (caixa aberta) que chegam não mexem na medida de lá */
   def('J-04-01-01', 'J4', 10, { master: true, por_caixa: 10 });

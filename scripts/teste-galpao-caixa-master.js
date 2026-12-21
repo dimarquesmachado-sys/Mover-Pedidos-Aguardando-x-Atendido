@@ -107,8 +107,14 @@ assert.deepStrictEqual(marcasPc('C1').filter((x) => /^(F-01-01-01|H-01-01-0[12])
 mov('H-01-01-01', 'F-02-01-01', 'C1', 10);
 assert.deepStrictEqual(marcasPc('C1').filter((x) => /^F-02-01-01/.test(x)), ['F-02-01-01:10 📦10'], 'pro destino sem o produto (o desfeito acima)');
 ok(comPc('H-02-01-01', 'C1', 24, 12));
-mov('F-02-01-01', 'H-02-01-01', 'C1', 10);
-assert.deepStrictEqual(marcasPc('C1').filter((x) => /^H-02-01-01/.test(x)), ['H-02-01-01:34'], 'caixas de 10 com caixas de 12: não é mais uma caixa só');
+/* 21/12 (auditoria do Codex A006) caixas de 10 com caixas de 12: RECUSADO, nas duas direções (antes: a junção virava 34 peças soltas
+   e a tarefa de medir sumia) — cada capacidade numa posição */
+{ const ant = marcasPc('C1').filter((x) => /^(F|H)-02-01-01/.test(x));
+  let rr = e.mover({ de: 'F-02-01-01', para: 'H-02-01-01', sku: 'C1', qtd: 10, quem: 'adriano', agora: agora() });
+  assert.deepStrictEqual([rr.ok, rr.erro], [false, 'em H-02-01-01 a 📦 caixa master deste produto tem 12 peças por caixa (a de F-02-01-01: 10 peças por caixa) — cada capacidade numa posição: leve pra outra, ou dê código às caixas (🔖)'], 'caixas de 10 com caixas de 12: recusado');
+  rr = e.mover({ de: 'H-02-01-01', para: 'F-02-01-01', sku: 'C1', qtd: 12, quem: 'adriano', agora: agora() });
+  assert.deepStrictEqual([rr.ok, rr.erro], [false, 'em F-02-01-01 a 📦 caixa master deste produto tem 10 peças por caixa (a de H-02-01-01: 12 peças por caixa) — cada capacidade numa posição: leve pra outra, ou dê código às caixas (🔖)'], 'e na outra direção');
+  assert.deepStrictEqual(marcasPc('C1').filter((x) => /^(F|H)-02-01-01/.test(x)), ant, 'nada mudou'); }
 ok(comPc('H-03-01-01', 'C3', 20, 5)); ok(comPc('H-03-01-02', 'C3', 5, 5));
 mov('H-03-01-01', 'H-03-01-02', 'C3', 10);
 assert.deepStrictEqual(marcasPc('C3'), ['H-03-01-01:10 📦5', 'H-03-01-02:15 📦5'], 'com a mesma quantidade por caixa: continua');
