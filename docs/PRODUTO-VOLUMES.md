@@ -64,6 +64,9 @@ Funções (todas recebem a pasta da empresa):
   O kit guardado (o `KIT_CACHE_FILE`) leva o Volumes de cada componente; o kit guardado ANTES disto (sem o campo) relê os
   componentes uma vez, fora do horário do galpão (como a medida) — até lá, o componente vendido só dentro de um kit antigo conta
   como 1 volume. O mesmo produto em mais de uma linha do pedido (dois kits com o GH1T): cada linha espera os volumes dela.
+  Os pedidos que já estavam baixados quando isto entrou (o pedido com etiqueta não é baixado de novo): UMA varredura, à noite,
+  lê o Volumes dos produtos deles que ainda não têm registro (`lib/produto-volumes-varredura.js`). Até ela rodar, um pedido
+  antigo com um produto de vários volumes que ninguém abriu no 🔎 Buscar produto conta como 1.
 - [ ] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`): o mesmo do checkout — a conferência espera os N bipes.
 - [ ] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`): o produto devolvido de N volumes espera os N bipes; chegou só uma
   caixa → "1 de N" (como a devolução em vários pacotes, `/areas/devolucao-parcial-multipacote`), sem fechar a triagem.

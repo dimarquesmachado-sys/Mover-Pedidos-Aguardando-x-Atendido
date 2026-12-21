@@ -1,0 +1,75 @@
+{
+ "origem": "📦 A varredura do Volumes dos pedidos que já estavam na fila (21/12 — Codex #1438; docs/PRODUTO-VOLUMES.md)",
+ "_nota": "lib/produto-volumes-varredura.js e a chamada no ciclo (lib/checkout/ciclo-empresa).",
+ "testes": [
+  "scripts/teste-produto-volumes-varredura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 relê o que já tem registro",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "!lido.skus[k] && !jaLidos.has(k)) { vistos.add(k); skus.push(s); } };",
+   "para": "!jaLidos.has(k)) { vistos.add(k); skus.push(s); } };"
+  },
+  {
+   "nome": "w2 o kit lido em vez dos componentes",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "      if (it && it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) it.componentes.forEach((c) => juntar(c && c.sku));\n      else juntar(it && it.sku);",
+   "para": "      juntar(it && it.sku);"
+  },
+  {
+   "nome": "w3 marca feito com falha",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "  if (faltou.length) { gravarMarca(CACHE_DIR, { feito: false, em, lidos_skus: [...jaLidos] }); return { ok: true, feito: false, lidos, gravados, faltou }; }\n",
+   "para": ""
+  },
+  {
+   "nome": "w4 relê o que já leu",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "  const jaLidos = new Set(Array.isArray(marca.lidos_skus) ? marca.lidos_skus.map((x) => String(x).toUpperCase()) : []);",
+   "para": "  const jaLidos = new Set();"
+  },
+  {
+   "nome": "w5 o detalhe de outro produto vale",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "    if (!prod || String(prod.codigo || '').trim().toUpperCase() !== sku.toUpperCase()) { faltou.push(sku); continue; }",
+   "para": "    if (!prod) { faltou.push(sku); continue; }"
+  },
+  {
+   "nome": "w6 não para depois de feito",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "  if (marca.feito === true) return { ok: true, jaFeito: true };",
+   "para": "  if (false) return { ok: true, jaFeito: true };"
+  },
+  {
+   "nome": "w7 o ilegível varre",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "  if (!lido.ok) return { ok: false, erro: lido.erro };",
+   "para": "  if (!lido.ok) lido.skus = {};"
+  },
+  {
+   "nome": "w8 o Bling fora conta como lido",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "      if (!r || !r.ok) { faltou.push(sku); continue; }",
+   "para": "      if (!r || !r.ok) { lidos++; continue; }"
+  },
+  {
+   "nome": "w9 o Volumes que não gravou passa",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "      if (!g.ok) { faltou.push(sku); continue; }\n      if (g.mudou) gravados++;",
+   "para": "      if (g.mudou) gravados++;"
+  },
+  {
+   "nome": "w10 o guardado passa por cima",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "Math.floor(n), agora(), { soSeNovo: true });",
+   "para": "Math.floor(n), agora());"
+  },
+  {
+   "nome": "w11 o ciclo varre no horário do galpão",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('./contexto-fundo').janelaRotinaPesada().ok) {",
+   "para": "if (!require('../produto-volumes-varredura').feito(CACHE_DIR)) {"
+  }
+ ]
+}
