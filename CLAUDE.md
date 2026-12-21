@@ -11,6 +11,8 @@ faz, testa no ar e mergeia os PRs.
 - `docs/MODULOS.md` — **pra que serve cada arquivo do `lib/`** (uma linha por módulo).
 - `docs/NORTE-2026-11.md` — o rumo atual da consolidação multiempresa; `docs/embarque-empresa-nova.md` — ligar um CNPJ novo.
 - `docs/NORTE-WMS.md` — o norte do WMS do galpão: os passos, o que o dono decidiu e o desenho de cada um.
+- `docs/PRODUTO-VOLUMES.md` — **o produto em mais de um volume** (o GH1T em 2 caixas, o mesmo EAN): 1 SKU no Bling, o volume 2 em
+  diante é o código `SKU-parteN`. Toda tela que bipa, procura, separa, confere, guarda ou recebe produto tem que tratar.
 - `docs/NORTE-ESTOQUE-INTELIGENTE.md` — a inteligência do estoque (onde guardar, picking × pulmão, reposição, juntar, troca de
   lugar, contagem cíclica): o porquê, a regra e o critério de aceite de cada passo, e o que o dono ainda decide.
 - `docs/NORTE-2026-12.md` — **a fila de agora**: os 11 passos do parecer do Codex de 13/12 (Mover, Expedição, Devoluções e

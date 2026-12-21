@@ -1,0 +1,68 @@
+# 📦 Produto em mais de um volume (21/12/2026)
+
+**Leia isto antes de mexer em qualquer tela ou rota que bipa, procura, separa, confere, guarda ou recebe produto** — checkout
+offline, WMS (Mapeamento, Guardar, separação), Expedição (repositório `GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`) e
+Devoluções (repositório `GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`). É uma regra nova: daqui a uns meses ninguém vai lembrar dela.
+
+## O caso
+
+O **GH1T** (guincho hidráulico, Girassol) chega e sai em **2 caixas**, com o **mesmo EAN** nas duas. O Bling tem o campo **Volumes**
+no cadastro do produto, mas **não dá um código pra cada caixa** (o EAN é único por SKU), nem um cadastro à parte pro 2º volume.
+
+## O que o dono decidiu (21/12)
+
+- O produto continua **UM SKU no Bling**: um custo, um estoque em unidades (1 guincho = 1). **Nada de kit/composição**: o
+  fornecedor fatura 1 item, o custo entra inteiro no SKU, e o dashboard não duplica nada ("não são tipo 2 custos duas vezes, não
+  duplicar nada, pois é 1 produto só, apenas 2 ou mais volumes").
+- **O volume 1 é o código de sempre** (o EAN; sem EAN, o SKU). **Do 2º em diante, o código é `<SKU>-parte<N>`**: `GH1T-parte2`,
+  `GH1T-parte3`… — impresso pelo nosso sistema numa etiqueta com código de barras que o leitor lê.
+- **Nas próximas compras da China**, quando o produto for de 2 ou mais volumes, o dono pede ao fornecedor que a caixa do volume 2
+  já venha com `SKU-parte2` (e `-parte3`… nas demais). Chegando sem, a etiqueta sai pelo painel.
+- **Na NF de compra/venda**, o dono confere se constam os volumes; senão, ajusta o campo **Volumes** no cadastro do produto no Bling.
+  "Se atualizar o sistema nosso tem q pegar essa informação de volumes e dar o devido tratamento pros demais apps nossos."
+- **Frete**: o Volumes do Bling vai na NF; postagem própria (Melhor Envio, centraldofrete) leva assim. Nada a fazer no nosso lado.
+
+## Onde mora a informação
+
+`lib/produto-volumes.js` — um arquivo por empresa (`produto-volumes.json` na pasta de cache dela). Cada SKU com mais de um volume
+tem `{ volumes, fonte }`:
+
+| fonte | de onde vem |
+|---|---|
+| `bling` | o campo **Volumes** do cadastro do Bling (≥ 2), gravado **sozinho** quando o produto é lido (`doBling`, chamado pela busca do produto em `lib/checkout/rotas-catalogo.js`). O Volumes que volta pra 1 no Bling tira daqui. |
+| `painel` | o **admin marcou** na tela de produto (🔎 Buscar produto do checkout: "Volumes do produto" + Salvar → `POST <prefixo>/produto-volumes`). Vale **por cima** do Bling — inclusive "1", quando o Volumes do Bling está errado. |
+
+Funções (todas recebem a pasta da empresa):
+- `volumesDe(dir, sku)` → `N` (1 = normal) | `null` (o arquivo não lê: **não se sabe** — nunca tratar como 1 calado).
+- `lerCodigo(codigo)` → `{ sku, parte }` se o código tem a forma `<SKU>-parte<N>` (N de 2 a 9) — sem conferir o cadastro.
+- `parteDe(dir, codigo)` → `{ sku, parte, volumes }` só se o SKU está **marcado** com pelo menos N volumes; `{ erro }` se está
+  marcado mas não tem aquele volume; `null` se não é parte de nada marcado (um SKU que por acaso termine em "-parte2" não vira volume
+  de outro).
+- `codigoDaParte(sku, n)` → `"GH1T-parte2"` (n ≥ 2) ou o SKU (n = 1).
+
+## Como a busca responde (`GET <prefixo>/buscar-produto?q=`)
+
+- O produto normal: a resposta leva `volumes` (só quando não é 1; `null` = não se sabe) e `volumes_bling` (o campo do Bling, ≥ 2).
+- O código bipado é `GH1T-parte2`: a resposta é o **produto GH1T** com `parte: 2`, `volumes: 2` e `codigo_lido`. Se o SKU ainda não
+  estava marcado, a busca lê o produto no Bling e, se o Volumes dele cobre aquela parte, grava e responde (o código que veio na caixa
+  do fornecedor funciona de primeira). Com a vizinha do galpão (`vizinha=1`), a parte de um produto marcado NELA também é achada.
+- `GH1T-parte3` num produto de 2 volumes: `ok:false` com o erro ("o GH1T tem 2 volumes — não existe a parte 3").
+
+## O que cada app TEM que fazer (o combinado — o que já foi feito está marcado)
+
+- [x] **Cadastro e etiqueta** (checkout, 🔎 Buscar produto): a linha "📦 N volumes" com 🏷️ Vol 1 (o EAN de sempre) … 🏷️ Vol N
+  (`SKU-parteN`); o admin marca quantos. A etiqueta 4×2,5 do volume N: título "VOLUME N/M · nome", o código `SKU-parteN` e as barras
+  dele (`lib/checkout/painel/etiqueta-produto.js`).
+- [ ] **Checkout offline (bipe do pedido)**: produto com `volumes ≥ 2` só fica conferido depois de bipar **todos** os volumes de cada
+  unidade — o EAN (volume 1) e o `SKU-parteN` de cada um. Avisar na tela, em destaque, que são N volumes.
+- [ ] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`): o mesmo do checkout — a conferência espera os N bipes.
+- [ ] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`): o produto devolvido de N volumes espera os N bipes; chegou só uma
+  caixa → "1 de N" (como a devolução em vários pacotes, `/areas/devolucao-parcial-multipacote`), sem fechar a triagem.
+- [ ] **WMS** (Mapeamento, Guardar, separação): o estoquista guarda dizendo **qual volume** vai em qual posição (o bipe do
+  `SKU-parteN` já diz); o peso e a medida de cada volume (o Bling só tem o total).
+
+Regras pra quem for fazer qualquer um desses:
+- **Ler os volumes pela busca do produto** (a mesma rota, ou `lib/produto-volumes` dentro deste repositório) — nunca copiar a regra.
+- **`null` é "não se sabe"**: não liberar a conferência como se fosse 1 volume; avisar.
+- **O estoque e o custo são do SKU**, em unidades: o volume 2 bipado não soma unidade nem custo nenhum.
+- Vale pras **três empresas** e as que vierem (a regra está no `lib/`, a empresa é a pasta).

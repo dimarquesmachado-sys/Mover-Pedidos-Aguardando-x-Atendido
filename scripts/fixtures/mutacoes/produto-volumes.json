@@ -1,0 +1,165 @@
+{
+ "origem": "📦 O produto em mais de um volume (21/12 — docs/PRODUTO-VOLUMES.md; o dono: \"criar um gerar um código interno GH1T-parte2 e q imprimisse isso num cód d barras\" e \"se atualizar o sistema nosso tem q pegar essa informação de volumes\")",
+ "_nota": "lib/produto-volumes.js (o registro, o código SKU-parteN, o Volumes do Bling e o que o admin marca), lib/checkout/rotas-catalogo.js (a busca: volumes e a parte), lib/checkout/rotas-produto-volumes.js (o admin marca), a etiqueta e o card do painel.",
+ "testes": [
+  "scripts/teste-produto-volumes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a parte 1 vale",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "const RX = /^(.+)-parte([2-9])$/i;",
+   "para": "const RX = /^(.+)-parte([1-9])$/i;"
+  },
+  {
+   "nome": "v2 o código sem caixa",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "const RX = /^(.+)-parte([2-9])$/i;",
+   "para": "const RX = /^(.+)-parte([2-9])$/;"
+  },
+  {
+   "nome": "v3 o ilegível vira 1",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  const l = ler(dir);\n  if (!l.ok) return null;\n  const v = l.skus[chave(sku)];",
+   "para": "  const l = ler(dir);\n  if (!l.ok) return 1;\n  const v = l.skus[chave(sku)];"
+  },
+  {
+   "nome": "v4 o ilegível vira nenhum",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "    if (e && e.code === 'ENOENT') return { ok: true, skus: {}, historico: [] };",
+   "para": "    return { ok: true, skus: {}, historico: [] };"
+  },
+  {
+   "nome": "v5 a parte além dos volumes vale",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (c.parte > v.volumes) return {",
+   "para": "  if (false) return {"
+  },
+  {
+   "nome": "v6 o Bling passa por cima do admin",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (at && at.fonte === 'painel') return { ok: true, mudou: false };   /* (o admin manda) */\n",
+   "para": ""
+  },
+  {
+   "nome": "v7 o Bling em 1 não tira",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (v === 1) delete l.skus[k]; else l.skus[k] = { volumes: v, fonte: 'bling'",
+   "para": "  if (v === 1) return { ok: true, mudou: false }; else l.skus[k] = { volumes: v, fonte: 'bling'"
+  },
+  {
+   "nome": "v8 o 1 do admin some",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  l.skus[k] = { volumes: n, fonte: 'painel', por: quem, em: quando };",
+   "para": "  if (n === 1) delete l.skus[k]; else l.skus[k] = { volumes: n, fonte: 'painel', por: quem, em: quando };"
+  },
+  {
+   "nome": "v9 sem teto do Bling",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  const v = Number.isInteger(n) && n >= 2 ? Math.min(n, MAX_VOLUMES) : 1;",
+   "para": "  const v = Number.isInteger(n) && n >= 2 ? n : 1;"
+  },
+  {
+   "nome": "v10 marcar o código da parte",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (RX.test(k)) return { ok: false, st: 400,",
+   "para": "  if (false) return { ok: false, st: 400,"
+  },
+  {
+   "nome": "v11 grava por cima do ilegível",
+   "arquivo": "lib/produto-volumes.js",
+   "de": "  if (!l.ok) return { ok: false, st: 409, erro: l.erro + ' — nada foi mudado' };",
+   "para": "  if (!l.ok) l.skus = {}, l.historico = [];"
+  },
+  {
+   "nome": "c1 a resposta sem volumes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (n !== 1) r.volumes = n;",
+   "para": "      if (n > 1) r.volumes = n;"
+  },
+  {
+   "nome": "c2 o Volumes do Bling não grava",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    if (tabelaDir && prod.volumes != null && Number.isFinite(vb)) VOL.doBling(tabelaDir, prod.codigo, Math.floor(vb));\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 a busca ignora a parte",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      if (VOL.lerCodigo(q)) {\n        let pt = await acharParte(q, op);",
+   "para": "      if (false) {\n        let pt = await acharParte(q, op);"
+  },
+  {
+   "nome": "c4 a parte sem conferir de novo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "      pt = VOL.parteDe(tabelaDir, q);\n      if (!pt) return null;",
+   "para": "      pt = VOL.lerCodigo(q);\n      if (!pt) return null;"
+  },
+  {
+   "nome": "c5 a parte sem o número",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    return Object.assign(r, { parte: pt.parte, volumes: pt.volumes, codigo_lido: String(q).trim() });",
+   "para": "    return Object.assign(r, { volumes: pt.volumes, codigo_lido: String(q).trim() });"
+  },
+  {
+   "nome": "c6 a parte errada sem erro",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        if (pt && pt.erro) { json(res, 200, { ok: false, erro: pt.erro }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r1 qualquer um marca",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    if (souAdmin(quem) !== true) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "r2 sem a proteção de outro site",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 sem sessão passa",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "e1 o volume 2 com o EAN",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "  const ean = parte ? '' : String(p.ean||'').replace(/\\D/g,'');",
+   "para": "  const ean = String(p.ean||'').replace(/\\D/g,'');"
+  },
+  {
+   "nome": "e2 a barra grossa não cabe",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "  const modulo = parte && (11*simbolos + 13)*2 > 284 ? 1 : 2;",
+   "para": "  const modulo = 2;"
+  },
+  {
+   "nome": "e3 sem o VOLUME no título",
+   "arquivo": "lib/checkout/painel/etiqueta-produto.js",
+   "de": "  const titulo = clean((parte ? 'VOLUME '+parte",
+   "para": "  const titulo = clean((false ? 'VOLUME '+parte"
+  },
+  {
+   "nome": "h1 o kit com volumes",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!p || p.pai || p.kit) return '';\n  const n = p.volumes",
+   "para": "  if(!p) return '';\n  const n = p.volumes"
+  },
+  {
+   "nome": "h2 o não sabe vira 1",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  const n = p.volumes === undefined ? 1 : p.volumes;   /* (null:",
+   "para": "  const n = p.volumes == null ? 1 : p.volumes;   /* (null:"
+  },
+  {
+   "nome": "h3 o campo pra todo mundo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(souAdmin()) h += '<div class=\"bvol\"><small>Volumes:</small>",
+   "para": "  if(true) h += '<div class=\"bvol\"><small>Volumes:</small>"
+  }
+ ]
+}
