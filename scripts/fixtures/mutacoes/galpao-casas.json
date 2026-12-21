@@ -278,8 +278,8 @@
     {
       "nome": "k19 a aba fora da lista",
       "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-      "de": ", ['casas', '🏠 Casas'], ['resultado', '📈 Resultado']];",
-      "para": ", ['resultado', '📈 Resultado']];"
+      "de": ", ['casas', '🏠 Casas'], ['resultado', '📈 Resultado'], ['peso',",
+      "para": ", ['resultado', '📈 Resultado'], ['peso',"
     },
     {
       "nome": "k20 a peça fora da tela",
