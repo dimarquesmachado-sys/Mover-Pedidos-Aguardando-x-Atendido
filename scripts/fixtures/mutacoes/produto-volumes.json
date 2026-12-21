@@ -214,6 +214,30 @@
    "arquivo": "lib/produto-volumes.js",
    "de": "  if (at && op && op.soSeNovo) return { ok: true, mudou: false };",
    "para": ""
+  },
+  {
+   "nome": "r4 a leitura sem sessão nem chave",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "      if (!sess && !(req && req._admKey === true)) { json(res, 401,",
+   "para": "      if (false) { json(res, 401,"
+  },
+  {
+   "nome": "r5 o ilegível responde tudo 1",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "      if (!reg.ok) { json(res, 409, { ok: false, erro: reg.erro, nao_sei: true }); return true; }\n",
+   "para": "      if (!reg.ok) reg.skus = {};\n"
+  },
+  {
+   "nome": "r6 a grafia do pedido sem a maiúscula",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "const v = reg.skus[sku.toUpperCase()];",
+   "para": "const v = reg.skus[sku];"
+  },
+  {
+   "nome": "r7 sem limite de SKUs",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "if (!lista.length || lista.length > 50 ||",
+   "para": "if (!lista.length ||"
   }
  ]
 }
