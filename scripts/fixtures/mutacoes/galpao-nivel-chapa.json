@@ -34,14 +34,14 @@
   {
    "nome": "k5 gravar perde as chapas",
    "arquivo": "lib/galpao-planta-ajustes.js",
-   "de": "chapas: aj.chapas || {}, marcos: aj.marcos || {}, historico: (aj.historico",
-   "para": "marcos: aj.marcos || {}, historico: (aj.historico"
+   "de": "chapas: aj.chapas || {}, marcos: aj.marcos || {}, pesos: aj.pesos || {}, historico: (aj.historico",
+   "para": "marcos: aj.marcos || {}, pesos: aj.pesos || {}, historico: (aj.historico"
   },
   {
    "nome": "k6 o vazio sem as chapas",
    "arquivo": "lib/galpao-planta-ajustes.js",
-   "de": "defeito: {}, defeitoPos: {}, chapas: {}, marcos: {}, historico: [] }; }",
-   "para": "defeito: {}, defeitoPos: {}, marcos: {}, historico: [] }; }"
+   "de": "defeito: {}, defeitoPos: {}, chapas: {}, marcos: {}, pesos: {}, historico: [] }; }",
+   "para": "defeito: {}, defeitoPos: {}, marcos: {}, pesos: {}, historico: [] }; }"
   },
   {
    "nome": "k7 a planta não aplica as chapas",

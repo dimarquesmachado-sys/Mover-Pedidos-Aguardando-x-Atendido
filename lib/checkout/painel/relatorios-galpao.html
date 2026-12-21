@@ -286,9 +286,18 @@
   /* 21/12 (⚖️ Peso) — a mesma tabela do 📈; o número acima do limite em vermelho; a lista do que passou */
   #relPeso{grid-template-columns:minmax(0,1fr)}
   .pw-acima{color:var(--difere);font-weight:700}
-  .pw-tab td:first-child{white-space:nowrap} .pw-tab td small{white-space:normal}   /* (onde está e os sem saber quebram embaixo do número — no celular de 320 a linha não vaza) */
+  .pw-tab td:first-child{white-space:nowrap} .pw-tab td small{white-space:normal}
+  @media (max-width:360px){.rr-tab.pw-tab td:nth-child(2){white-space:normal}}   /* (21/12: no de 320, "pelo menos 1.311 kg" empurrava a coluna Acima pra fora) */   /* (onde está e os sem saber quebram embaixo do número — no celular de 320 a linha não vaza) */
   #relPeso h3{font-size:14px;margin:12px 0 4px}
   .pw-lista{margin:0;padding-left:18px;font-size:14px;line-height:1.45} .pw-lista a{color:var(--girassol)}
+  /* 21/12 (6h4) — a conta da posição (fechada, abre ao tocar) e o quadro de mudar os limites: pequenos, um campo por linha no celular */
+  .pw-conta{display:inline;font-size:13px;color:var(--calmo)} .pw-conta[open]{display:block} .pw-conta summary{cursor:pointer;display:inline;margin-left:6px}
+  .pw-conta ul{margin:2px 0 4px;padding-left:16px} .pw-conta b{color:var(--texto);font-weight:600}
+  .pw-limites{margin:0 0 10px;padding:8px;border:1px solid var(--campo-borda);border-radius:8px;max-width:560px}
+  .pw-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px} .pw-form span{white-space:nowrap}
+  .pw-form label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+  .pw-form input{width:72px;padding:3px 6px;font:inherit;font-size:14px;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--campo-borda);border-radius:6px}
+  .pw-bts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px} .pw-bts button{padding:4px 10px;font-size:13px}
   .rr-tab{width:100%;max-width:760px;border-collapse:collapse;font-size:14px;line-height:1.35}
   .rr-tab th{text-align:left;font-size:12px;font-weight:600;color:var(--calmo);padding:0 6px 5px}
   .rr-tab td{padding:7px 6px;border-top:1px solid var(--linha);vertical-align:top}
@@ -537,7 +546,9 @@
        dono deu, e o que passou (lib/checkout/painel/relatorio-peso-galpao). Do estoque contado já lido (as duas empresas) -->
   <div class="rel" id="relPeso" hidden>
     <section class="carta res" aria-label="O peso contra os limites">
-      <div class="tit"><h2>⚖️ Peso</h2></div>
+      <div class="tit"><h2>⚖️ Peso</h2><span class="fim"><button type="button" id="wMudar" data-acao="w-mudar" title="Mudar os limites de peso">✏️ Limites</button></span></div>
+      <!-- 21/12 (6h4) o quadro de mudar os limites (o dono: "Ou tem lugar no wms pra eu informar la dentro?") — fechado até tocar no ✏️ -->
+      <div class="pw-limites" id="wLimites" hidden></div>
       <div id="wAviso" class="msg" role="status" aria-live="polite"></div>
       <div id="wTabela"></div>
       <div id="wLista"></div>
@@ -614,6 +625,8 @@ function lembrar(){ try { localStorage.setItem(GUARDA, JSON.stringify({ sel, que
 /* ruas: a planta; indice: o estoque contado (null = não chegou: NÃO SE SABE); sel: os prédios marcados; avisos: o que o servidor disse que faltou */
 let ruas = null, indice = null, sel = null, quebra = null, ordem = null;   /* (quebra null: ninguém escolheu ainda — a tela escolhe pela seleção) */
 let predioAberto = null;   /* (13/12) o prédio da tabela que está aberto (o que tem nele) — é de cada olhada: não fica lembrado */
+let limitesPeso = null;   /* (21/12, 6h4: os limites que valem — GET /enderecos-planta › limites_peso; null = os do código) */
+let wEditando = false, wSalvando = false, wMsg = '', wMsgErro = false;
 let pesosErro = '';   /* (21/12, ⚖️: o que o servidor disse dos pesos que não leram) */
 let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado não veio — o 🧊 não diz o que está livre: Codex #1291) */
 /* (13/12) A EMPRESA: produtosLidos = o estoque contado como veio (o índice de uma só é feito dele); vizinhaEstoque = a outra empresa do galpão
@@ -646,6 +659,7 @@ async function carregar(){
   const [pl, tudo] = await Promise.all([pedir('/enderecos-planta', 'ruas', 'a planta do galpão'), pedir('/localizacao-tudo', 'produtos', 'o estoque contado')]);
   if (pl.j) {
     ruas = pl.j.ruas;
+    limitesPeso = pl.j.limites_peso && typeof pl.j.limites_peso === 'object' ? pl.j.limites_peso : null;
     const existe = {};
     todosOsPredios().forEach((c) => { existe[c] = 1; });
     if (!sel) {   /* a 1ª vez: o que estava marcado neste aparelho (os prédios que ainda existem) — ou o galpão todo */
@@ -741,6 +755,9 @@ document.addEventListener('click', (ev) => {
   const d = bt.dataset;
   if (d.acao === 'sair') { sair(); return; }
   if (d.acao === 'atualizar') { carregar(); return; }
+  if (d.acao === 'w-mudar') { if (wEditando) fecharLimites(); else { wEditando = true; desenharLimites(); } return; }
+  if (d.acao === 'w-cancelar') { fecharLimites(); return; }
+  if (d.acao === 'w-salvar') { salvarLimites(); return; }
   if (d.acao === 'planilha') { baixarPlanilha(); return; }
   if (d.acao === 'ver') { $('mapaBox').open = false; const r = $('resultado'); if (typeof r.scrollIntoView === 'function') r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (d.mapa) { modoMapa = PL.modoDe(d.mapa); try { localStorage.setItem(GUARDA_M, modoMapa); } catch (e) { /* segue sem lembrar */ } desenhar(); desenharSaidas(); desenharCaminho(); desenharParado(); return; }
@@ -1218,12 +1235,45 @@ function desenharResultado(){
    empresa não muda esta conta) e da planta, o maior palete de cada nível e a maior bandeja contra os limites do dono
    (lib/checkout/painel/relatorio-peso-galpao). A outra empresa que não carregou: não se diz (o peso dela falta nas posições) */
 function desenharPeso(){
-  const r = indice && Array.isArray(ruas) ? PSO.analisar(ruas, indice, { falta: faltaEstoque }) : null;
+  const L = limitesPeso && limitesPeso.limites ? limitesPeso.limites : null;
+  const r = indice && Array.isArray(ruas) ? PSO.analisar(ruas, indice, { falta: faltaEstoque, limites: L }) : null;
+  desenharLimites();
   $('wAviso').textContent = carregando && !indice ? 'Lendo o estoque contado…' : !indice ? 'Sem o estoque contado (o aviso no alto da tela diz por quê).' : '';
   $('wAviso').className = 'msg' + (!indice && !carregando ? ' erro' : '');
   $('wTabela').innerHTML = PSO.tabelaHtml(r);
   $('wLista').innerHTML = PSO.acimaHtml(r, MOD);
-  $('wNotas').innerHTML = indice ? PSO.notasHtml(r, { falta: faltaEstoque, pesosErro: pesosErro }) : '';
+  $('wNotas').innerHTML = indice ? PSO.notasHtml(r, { falta: faltaEstoque, pesosErro: pesosErro, limites: L, limitesInfo: limitesPeso }) +
+    (limitesPeso && limitesPeso.ok === false && limitesPeso.erro ? '<div class="rl-nota">⚠️ ' + escHtml(limitesPeso.erro) + ' — valem os limites de antes.</div>' : '') : '';
+}
+function escHtml(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+/* 21/12 (6h4) — ✏️ o quadro dos limites: os que valem agora num campo cada; Salvar grava (o servidor confere se é admin) */
+function desenharLimites(){
+  const box = $('wLimites');
+  box.hidden = !wEditando;
+  if (!wEditando) return;
+  if (!box.dataset.aberto) {   /* (desenha os campos uma vez por abertura: redesenhar apagaria o que está sendo digitado) */
+    box.innerHTML = PSO.formLimitesHtml(limitesPeso && limitesPeso.limites) +
+      '<div class="pw-bts"><button type="button" data-acao="w-salvar">Salvar</button><button type="button" data-acao="w-cancelar">Cancelar</button><span id="wMsg" class="msg"></span></div>';
+    box.dataset.aberto = '1';
+  }
+  box.querySelectorAll('button').forEach((b) => { b.disabled = wSalvando; });
+  const m = $('wMsg'); m.textContent = wSalvando ? 'Salvando…' : wMsg; m.className = 'msg' + (wMsgErro ? ' erro' : '');
+}
+function fecharLimites(){ wEditando = false; wMsg = ''; wMsgErro = false; delete $('wLimites').dataset.aberto; desenharPeso(); }
+async function salvarLimites(){
+  if (wSalvando) return;
+  const v = {};
+  $('wLimites').querySelectorAll('input[data-lim]').forEach((i) => { v[i.dataset.lim] = i.value; });
+  const f = PSO.lerForm(v);
+  if (!f.ok) { wMsg = f.erro; wMsgErro = true; desenharLimites(); return; }
+  wSalvando = true; wMsg = ''; wMsgErro = false; desenharLimites();
+  try {
+    const j = await api('/enderecos-planta-mudar', { acao: 'peso', limites: f.limites });
+    limitesPeso = { ok: true, limites: j.limites, mudado: true };
+    wSalvando = false;
+    fecharLimites();
+    carregar();   /* (lê de novo: quem mudou e quando, como o servidor gravou) */
+  } catch (e) { wSalvando = false; wMsg = '⚠️ Não salvou: ' + e.message; wMsgErro = true; desenharLimites(); }
 }
 /* 17/12 (passo 6f2c1) — 🏠 AS CASAS: a escolha vem pronta da rota (as duas empresas juntas — lib/galpao-casa › juntar); a tela só
    desenha (lib/checkout/painel/relatorio-casas-galpao). Não carregou: sem números (não se sabe), com o motivo — o da rota (a outra

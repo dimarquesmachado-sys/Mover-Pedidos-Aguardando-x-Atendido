@@ -23,8 +23,8 @@
   {
    "nome": "e3 número em texto passa",
    "arquivo": "lib/galpao-planta-ajustes.js",
-   "de": "const ok = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;",
-   "para": "const ok = (v, max) => Number.isInteger(Number(v)) && v >= 1 && v <= max;"
+   "de": "  const ok = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;\n  return ok(n, MAX_NIVEIS)",
+   "para": "  const ok = (v, max) => Number.isInteger(Number(v)) && v >= 1 && v <= max;\n  return ok(n, MAX_NIVEIS)"
   },
   {
    "nome": "e4 ilegível vira sem ajuste",
@@ -113,8 +113,8 @@
   {
    "nome": "r3 a tela não leva a última mudança",
    "arquivo": "lib/checkout/rotas-enderecos.js",
-   "de": "totais: P.totais(), ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia });",
-   "para": "totais: P.totais(), marcos: P.marcos(), distancia });"
+   "de": "totais: P.totais(), ajustes: P.ajustesInfo(), marcos: P.marcos(), distancia, limites_peso });",
+   "para": "totais: P.totais(), marcos: P.marcos(), distancia, limites_peso });"
   },
   {
    "nome": "m1 o nível no singular some",
