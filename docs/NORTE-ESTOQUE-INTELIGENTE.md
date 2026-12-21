@@ -115,7 +115,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
-| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ⬜ (6h2) a trava no 📥 Guardar, no ➡️ Mover e nas sugestões |
+| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ✅ (6h2) a trava no 📥 Guardar e no ➡️ Mover · ⬜ (6h3) as sugestões deixam de oferecer a posição que passaria |
 | 10e | O painel do resultado: o galpão está melhorando? | ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ✅ (10e4) a ocupação das posições contadas, do galpão e por rua |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
@@ -812,8 +812,13 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   que está perto (mais de 85%), com o link da posição. O produto sem peso deixa o número como MÍNIMO ("pelo menos") — passou do
   limite mesmo assim, está acima; e um só sem o peso inteiro no nível faz o maior dele virar "pelo menos" (Codex #1434: ele pode ser o
   mais pesado). O limite compara o peso sem arredondar. A outra empresa que não carregou: não se diz.
-- **Falta (6h2) — a trava.** O 📥 Guardar e o ➡️ Mover recusam pôr na posição o que passaria do limite (com o porquê) e as sugestões
-  (6g, 8b) deixam de oferecer essa posição; o peso não sabido avisa, nunca dá a posição por livre de peso.
+- **Feito (6h2, 21/12) — a trava no 📥 Guardar e no ➡️ Mover** (`lib/galpao-peso-trava`; `rotas-galpao-local › conferirPeso`). O que
+  entra soma com o que já está no palete (ou na bandeja inteira) das DUAS empresas — o /localizacao-ver de cada uma leva o peso de uma
+  peça. O que se SABE passar do limite é recusado (409, "Em A-01-02-01 ficariam 1.300 kg — o limite é 1.200 kg por palete… nada foi
+  movido"); o que não se sabe inteiro (produto sem peso, os pesos que não leram, a outra empresa fora do ar) vai, com o aviso ⚖️ na
+  tela. O chão do porta-palete não confere; mover dentro da mesma unidade também não; a repetição de um movimento já feito não é
+  travada. A CONTAGEM (✏️) nunca é travada — ela diz o que já está lá. O que JÁ passa hoje não sai sozinho: a aba ⚖️ Peso mostra.
+- **Falta (6h3) — as sugestões.** O 📥 Guardar (6g), a ⬇️ reposição (8b1) e as 🔁 trocas deixam de oferecer a posição que passaria.
 
 ### 10e — O painel do resultado: o galpão está melhorando?
 

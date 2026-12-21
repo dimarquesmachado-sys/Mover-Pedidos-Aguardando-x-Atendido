@@ -1,0 +1,33 @@
+{
+ "origem": "A ⚖️ trava do peso no ➡️ Mover e no 📥 Guardar (21/12 — passo 6h2 do norte do estoque; o norte: \"O 📥 Guardar e o ➡️ Mover RECUSAM passar do limite, com o porquê. O produto sem peso conta como 'peso não sabido': a posição fica com o aviso e nunca é dada como livre de peso.\")",
+ "_nota": "lib/galpao-peso-trava.js (a unidade, a conferência), lib/checkout/rotas-galpao-local.js (conferirPeso, entraDoMover, o kg do /localizacao-ver, a trava no mover, conferirPesoGuardar) e lib/checkout/rotas-galpao-entradas.js (a trava no guardar).",
+ "testes": ["scripts/teste-galpao-peso-trava.js", "scripts/teste-galpao-guardar.js"],
+ "mutacoes": [
+  { "nome": "w1 a bandeja vira posição", "arquivo": "lib/galpao-peso-trava.js",
+    "de": "  if (p.tipo === 'estante') {", "para": "  if (false) {" },
+  { "nome": "w2 o mínimo que passa não recusa", "arquivo": "lib/galpao-peso-trava.js",
+    "de": "  if (w.kg > lim.kg) {", "para": "  if (w.kg > lim.kg && completo) {" },
+  { "nome": "w3 chegar no limite recusa", "arquivo": "lib/galpao-peso-trava.js",
+    "de": "  if (w.kg > lim.kg) {", "para": "  if (w.kg >= lim.kg) {" },
+  { "nome": "w4 a vizinha fora vira peso inteiro", "arquivo": "lib/galpao-peso-trava.js",
+    "de": "const w = PS.pesoDe(itens), completo = w.completo && !x.faltou;", "para": "const w = PS.pesoDe(itens), completo = w.completo;" },
+  { "nome": "w5 sem o aviso", "arquivo": "lib/galpao-peso-trava.js",
+    "de": "  if (!completo) {\n    r.aviso", "para": "  if (false) {\n    r.aviso" },
+  { "nome": "w6 a conta sem a vizinha", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "        for (const it of o.corpo.itens) itens.push('kg' in it ? { qtd: it.qtd, kg: it.kg } : { qtd: it.qtd });", "para": "        void 0;" },
+  { "nome": "w7 a vizinha fora não avisa", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "{ faltou = v.nome; break; }", "para": "{ break; }" },
+  { "nome": "w8 a posição sem o peso da peça", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "        if (pzVer.ok) it.kg = GPESOS.kgDaPeca(pzVer.skus[chaveSku(it.sku)], it.id);\n", "para": "" },
+  { "nome": "w9 o mover sem a trava", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "      if (!pw.passa) { json(res, 409, { ok: false, peso: true, erro: pw.erro + ' (nada foi movido)', kg: pw.kg, limite: pw.limite }); return true; }", "para": "" },
+  { "nome": "w10 o mover sem qtd conta só uma", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "    const q = qtd == null || qtd === '' ? it.qtd : Number(qtd);", "para": "    const q = qtd == null || qtd === '' ? 1 : Number(qtd);" },
+  { "nome": "w11 o mover não diz o aviso", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "Object.assign(r, pw.aviso ? { peso_aviso: pw.aviso } : {}, { bling:", "para": "Object.assign(r, {}, { bling:" },
+  { "nome": "w12 o guardar sem a trava", "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+    "de": "    if (!pw.passa) return falha(409, { peso: true, erro: pw.erro + ' (nada foi guardado)', kg: pw.kg, limite: pw.limite });\n", "para": "" },
+  { "nome": "w13 o guardar confere sem a quantidade", "arquivo": "lib/checkout/rotas-galpao-local.js",
+    "de": "return conferirPeso(quem, para, pz.ok ? { qtd: q, kg: GPESOS.kgDaPeca(pz.skus[k], id) } : { qtd: q });", "para": "return conferirPeso(quem, para, pz.ok ? { qtd: 1, kg: GPESOS.kgDaPeca(pz.skus[k], id) } : { qtd: 1 });" }
+ ]
+}

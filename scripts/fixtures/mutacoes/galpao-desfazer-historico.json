@@ -593,8 +593,8 @@
   {
    "nome": "t3 o Mover não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j), vez, cod);",
-   "para": "': ' + j.de.endereco + ' → ' + j.para.endereco, vez, cod);"
+   "de": "' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);",
+   "para": "' → ' + j.para.endereco + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);"
   },
   {
    "nome": "t4 o deletar não leva o lançamento pra barra",
@@ -605,8 +605,8 @@
   {
    "nome": "t5 o Mover daqui (produto) não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "j.de.endereco + ' → ' + j.para.endereco + lancou(j);",
-   "para": "j.de.endereco + ' → ' + j.para.endereco;"
+   "de": "j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */",
+   "para": "j.de.endereco + ' → ' + j.para.endereco + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */"
   },
   {
    "nome": "t6 ao abrir a tela não pergunta o último lançamento",

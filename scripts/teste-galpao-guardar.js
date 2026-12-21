@@ -175,6 +175,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const tr = () => (relogio += 1000);
   const defeitos = new Set(['K-09-01-01']), forasDaPlanta = new Set();
   let plantaErro = null, defeitoQuebra = false;
+  let pesoResp = null; const pesoPedidos = [];   /* (21/12, 6h2: a trava do peso de mentira — null: passa) */
   const empresa = async (id, bg) => {   /* (`bg`: o Bling de mentira dela — sem ele, o das notas 12 e 13) */
     const cache = path.join(dir, id), depois = [];
     fs.mkdirSync(cache);
@@ -183,7 +184,8 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet: bg || blingGet, empresaId: id, agora: tr,
       depoisDaEntrada: async (o) => { depois.push(o); if (falharDepois) throw new Error('o Bling caiu'); return o.novaPosicao ? { ok: true, localizacao: 'x' } : null; },
       ehDefeito: (c) => { if (defeitoQuebra) throw new Error('planta'); return defeitos.has(c); }, erroDaPlanta: () => plantaErro,
-      posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }) });
+      posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }),
+      conferirPeso: async (quem, cod, o) => { pesoPedidos.push([quem, cod, o]); return pesoResp || { passa: true }; } });
     const pedir = async (metodo, caminho, corpo, o) => {
       const op = o || {}, res = {};
       const pegou = await rota({ headers: op.semSessao ? {} : { cookie: 'u=' + (op.quem || 'lucas') }, corpo, ruim: op.ruim }, res, new URL('http://x/' + id + caminho), metodo);
@@ -207,6 +209,13 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   x = await guardar(gi, {}, { ruim: true });
   assert.deepStrictEqual([x.st, x.o.erro], [400, 'corpo inválido']);
   const recusa = async (corpo, st, re, msg) => { const r = await guardar(gi, corpo); assert.ok(r.st === st && r.o.ok === false && re.test(r.o.erro), (msg || '') + ' ' + JSON.stringify([r.st, r.o])); return r; };
+  /* (21/12, 6h2) ⚖️ a trava do peso recusa: 409, nada guardado (a posição e a nota como estavam); ela recebe quem, a posição e o que entra */
+  { const antes = gi.onde('LUM-P');
+    pesoResp = { passa: false, erro: 'Em A-01-01-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição', kg: 1300, limite: 1200 };
+    const r = await guardar(gi, { qtd: 5 });
+    assert.deepStrictEqual([r.st, r.o.peso, r.o.erro, r.o.kg, r.o.limite], [409, true, 'Em A-01-01-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição (nada foi guardado)', 1300, 1200]);
+    assert.deepStrictEqual([gi.onde('LUM-P'), (await gi.nota(12)).itens[0].guardado, pesoPedidos.pop()], [antes, 0, ['lucas', 'A-01-01-01', { sku: 'LUM-P', qtd: 5 }]], 'nada guardado');
+    pesoResp = null; }
   await recusa({ nota: '99' }, 404, /^essa nota não está na lista/, 'a nota que não está');
   await recusa({ nota: undefined }, 404, /^essa nota não está na lista/);
   await recusa({ item: 2 }, 400, /^esse produto não dá pra guardar por aqui/, 'o item sem código (o frete)');

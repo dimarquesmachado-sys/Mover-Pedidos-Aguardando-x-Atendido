@@ -1,0 +1,128 @@
+'use strict';
+/* ⚖️ A TRAVA DO PESO (21/12/2026 — passo 6h2 do docs/NORTE-ESTOQUE-INTELIGENTE.md, D3). Os limites do dono (por palete: o chão sem limite,
+   o 02 até 1.200 kg, o 03 até 800, do 04 pra cima 600; a bandeja até 50 kg) e o norte: "O 📥 Guardar e o ➡️ Mover RECUSAM passar do
+   limite, com o porquê. O produto sem peso conta como 'peso não sabido': a posição fica com o aviso e nunca é dada como livre de peso."
+   A. a peça pura (lib/galpao-peso-trava): a unidade (o palete; a bandeja inteira; o chão sem limite) e a conferência (o que se sabe
+      passar recusa; o que não se sabe inteiro passa com o aviso; a vizinha que não respondeu)
+   B. o ➡️ Mover de verdade (rotas-galpao-local, Girassol e GOOD no mesmo galpão): soma o que as DUAS têm no palete; recusa sem mover
+      nada; o que cabe vai; a vizinha fora do ar passa com o aviso; mover dentro do chão não confere; a repetição não é travada
+   C. o 📥 Guardar: a conta da peça 'local' (conferirPesoGuardar) e o pedido recusado sem guardar (rotas-galpao-entradas) */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'peso-trava-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta.json');
+const T = require('../lib/galpao-peso-trava');
+const P = require('../lib/galpao-planta');
+const G = require('../lib/galpao-enderecos');
+const V = require('../lib/checkout/galpao-vizinha');
+const R = require('../lib/checkout/rotas-galpao-local');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+
+(async () => {
+  /* ═══ A ═══ */
+  const a01 = P.predio('A-01');
+  assert.deepStrictEqual(T.unidade(a01, 'A-01-02-01'), { codigos: ['A-01-02-01'], nivel: 2, limite: { kg: 1200, por: 'palete' }, nome: 'A-01-02-01' });
+  assert.deepStrictEqual(T.unidade(a01, 'A-01-01-02').limite, null, 'o chão não tem limite');
+  assert.deepStrictEqual(T.unidade(a01, 'A-01-04-02').limite, { kg: 600, por: 'palete' });
+  const est = { codigo: 'J-01', tipo: 'estante', niveis: 4, aptos: 3 };
+  assert.deepStrictEqual(T.unidade(est, 'J-01-02-02'), { codigos: ['J-01-02-01', 'J-01-02-02', 'J-01-02-03'], nivel: 2, limite: { kg: 50, por: 'bandeja' }, nome: 'a bandeja 02 do J-01' }, 'a bandeja soma o nível');
+  assert.deepStrictEqual([T.unidade(a01, 'A-02-02-01'), T.unidade(a01, 'A-01-09-01'), T.unidade(null, 'A-01-02-01'), T.unidade(a01, 'x')], [null, null, null, null]);
+  const lim = { kg: 1200, por: 'palete' };
+  assert.deepStrictEqual(T.conferir({ limite: lim, itens: [{ qtd: 100, kg: 5 }], entra: { qtd: 70, kg: 10 }, nome: 'A-01-02-01' }), { passa: true, kg: 1200, completo: true }, 'chegar no limite passa');
+  const r1 = T.conferir({ limite: lim, itens: [{ qtd: 100, kg: 5 }], entra: { qtd: 71, kg: 10 }, nome: 'A-01-02-01' });
+  assert.deepStrictEqual([r1.passa, r1.kg, r1.erro], [false, 1210, 'Em A-01-02-01 ficariam 1.210 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição']);
+  const r2 = T.conferir({ limite: lim, itens: [{ qtd: 100, kg: null }, { qtd: 130, kg: 10 }], entra: { qtd: 1, kg: 0.5 }, nome: 'A-01-02-01' });
+  assert.deepStrictEqual([r2.passa, r2.completo, /ficariam pelo menos 1.300,5 kg/.test(r2.erro)], [false, false, true], 'o mínimo já passa: recusa');
+  const r3 = T.conferir({ limite: lim, itens: [{ qtd: 100, kg: null }], entra: { qtd: 10, kg: 10 }, nome: 'A-01-02-01' });
+  assert.deepStrictEqual([r3.passa, r3.aviso], [true, 'O peso em A-01-02-01 não se sabe inteiro (tem produto sem peso no cadastro do Bling): com o que se sabe, ficam 100 kg de 1.200 kg.']);
+  assert.ok(/a GOOD não respondeu/.test(T.conferir({ limite: lim, itens: [], entra: { qtd: 1, kg: 1 }, faltou: 'GOOD' }).aviso));
+  assert.ok(/os pesos não leram/.test(T.conferir({ limite: lim, itens: [{ qtd: 1 }], entra: { qtd: 1, kg: 1 } }).aviso));
+  assert.deepStrictEqual(T.conferir({ limite: null, itens: [{ qtd: 1, kg: 9999 }] }), { passa: true, kg: null, completo: true });
+
+  /* ═══ B — o ➡️ Mover de verdade ═══ */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 3, aptos: 2 }).enderecos, 'x');
+  const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
+  let relogio = Date.parse('2026-12-21T10:00:00Z');
+  let goodFora = false;
+  const empresa = (id) => {
+    const dir = path.join(tmp, id);
+    fs.mkdirSync(dir, { recursive: true });
+    const h = R.criar({ prefixo: '/' + id, json, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'joao' }), marca: { nome: id },
+      readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } },
+      CACHE_DIR: dir, MANIFEST_FILE: path.join(dir, 'man.json'), CONFERIDOS_FILE: path.join(dir, 'conf.json'),
+      ehKitNoBling: async () => ({ kit: false, sabido: true }), salvarLocalizacao: async () => ({ ok: true }),
+      agora: () => (relogio += 1000), empresaId: id, vizinha: () => V.de(id) });
+    const pedir = async (rota, corpo) => { const res = {}; await h({ headers: { cookie: 'u=joao' }, corpo }, res, new URL('http://x/' + id + rota), 'POST'); return res; };
+    const pesos = (skus) => fs.writeFileSync(path.join(dir, 'galpao-pesos.json'), JSON.stringify({ skus }));
+    return { h, pedir, pesos, dir };
+  };
+  const gira = empresa('girassol'), good = empresa('good');
+  V._limpar();
+  V.registrar('girassol', 'local', { atender: gira.h.atender });
+  V.registrar('good', 'local', { atender: async (...a) => { if (goodFora) throw new Error('fora do ar'); return good.h.atender(...a); } });
+  const contar = async (e, codigo, sku, qtd) => { const r = await e.pedir('/localizacao-definir', { codigo, sku, qtd }); assert.strictEqual(r.st, 200, JSON.stringify(r.corpo)); };
+  await contar(gira, 'A-01-01-01', 'X', 200);
+  await contar(good, 'A-01-02-01', 'W', 100);
+  gira.pesos({ X: { bruto: 10 } }); good.pesos({ W: { bruto: 5 } });
+  /* 500 (o W da GOOD) + 80 × 10 = 1.300 > 1.200: recusado, nada movido */
+  let r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'X', qtd: 80 });
+  assert.deepStrictEqual([r.st, r.corpo.peso, r.corpo.kg, r.corpo.limite], [409, true, 1300, 1200], JSON.stringify(r.corpo));
+  assert.strictEqual(r.corpo.erro, 'Em A-01-02-01 ficariam 1.300 kg — o limite é 1.200 kg por palete (o dono, 21/12). Escolha outra posição (nada foi movido)');
+  const ver = async (codigo) => { const res = {}; await gira.h({ headers: { cookie: 'u=joao' } }, res, new URL('http://x/girassol/localizacao-ver?codigo=' + codigo), 'GET'); return res.corpo; };
+  assert.deepStrictEqual((await ver('A-01-01-01')).itens.map((x) => [x.sku, x.qtd, x.kg]), [['X', 200, 10]], 'nada saiu; a posição diz o peso da peça');
+  /* 60 × 10 + 500 = 1.100: vai */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'X', qtd: 60 });
+  assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.peso_aviso], [200, true, undefined]);
+  /* mais 11 passaria (1.210): recusado — a conta pega as duas empresas e o que já entrou */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'X', qtd: 11 });
+  assert.strictEqual(r.st, 409);
+  /* sem qtd = tudo o que está em `de` (140 × 10 = 1.400 a mais): recusado */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'X' });
+  assert.deepStrictEqual([r.st, r.corpo.kg], [409, 2500]);
+  /* a GOOD fora do ar: o que se sabe (1.100 + 10) não passa — vai, com o aviso */
+  goodFora = true;
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-02-01', sku: 'X', qtd: 1 });
+  assert.deepStrictEqual([r.st, /GOOD não respondeu/.test(r.corpo.peso_aviso || '')], [200, true], JSON.stringify(r.corpo));
+  goodFora = false;
+  /* pro chão (sem limite), e entre o chão e o chão: não confere */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-01-02', sku: 'X', qtd: 100 });
+  assert.deepStrictEqual([r.st, r.corpo.peso_aviso], [200, undefined]);
+  /* a repetição do que já foi (o mesmo envio): responde o de antes, sem travar (o peso já está lá) */
+  const envio = 'mv-peso-1234567890ab';
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-02', para: 'A-01-03-01', sku: 'X', qtd: 70, envio });
+  assert.deepStrictEqual([r.st, r.corpo.ok], [200, true], JSON.stringify(r.corpo));   /* (700 de 800 no 03) */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-02', para: 'A-01-03-01', sku: 'X', qtd: 70, envio });
+  assert.deepStrictEqual([r.st, r.corpo.repetido], [200, true], 'a repetição não é travada');
+  /* o produto sem peso (o Z): o que se sabe (700) + nada não passa — vai, com o aviso, e nunca como "livre de peso" */
+  await contar(gira, 'A-01-01-01', 'Z', 5);
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-03-01', sku: 'Z', qtd: 5 });
+  assert.deepStrictEqual([r.st, /produto sem peso/.test(r.corpo.peso_aviso || '')], [200, true]);
+  /* e daí, qualquer coisa que passe dos 800 com o que se sabe: recusa ("pelo menos") */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-01', para: 'A-01-03-01', sku: 'X', qtd: 11 });
+  assert.deepStrictEqual([r.st, /ficariam pelo menos 810 kg/.test(r.corpo.erro)], [409, true], r.corpo.erro);
+  /* o produto da GOOD movido pela tela da Girassol: a trava é a do WMS dela, com o que a Girassol tem lá (1.100 + 10 da Girassol) */
+  r = await gira.pedir('/localizacao-mover', { de: 'A-01-02-01', para: 'A-01-03-02', sku: 'W', qtd: 100, empresa: 'good' });
+  assert.deepStrictEqual([r.st, r.corpo.ok], [200, true], '500 kg no 03: cabe');
+
+  /* ═══ C — o 📥 Guardar ═══ */
+  let c = await gira.h.conferirPesoGuardar('joao', 'A-01-03-01', { sku: 'X', qtd: 11 });
+  assert.deepStrictEqual([c.passa, /ficariam pelo menos 810 kg/.test(c.erro)], [false, true], 'a peça local confere o guardar com o peso do X');
+  c = await gira.h.conferirPesoGuardar('joao', 'A-01-03-01', { sku: 'X', qtd: 9 });
+  assert.deepStrictEqual([c.passa, /produto sem peso/.test(c.aviso)], [true, true]);
+  c = await gira.h.conferirPesoGuardar('joao', 'A-01-03-01', { sku: 'NOVO', qtd: 3 });
+  assert.deepStrictEqual(c.passa, true, 'o produto nunca contado e sem peso: passa (com o aviso)');
+  assert.deepStrictEqual(await gira.h.conferirPesoGuardar('joao', 'A-01-01-01', { sku: 'X', qtd: 9999 }), { passa: true }, 'o chão: sem limite');
+  /* a rota do Guardar: recusada pela trava, nada guardado (lib/checkout/rotas-galpao-entradas — o fonte, a ordem: antes de gravar) */
+  const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-galpao-entradas.js'), 'utf8');
+  const iTrava = fonte.indexOf("if (!pw.passa) return falha(409, { peso: true, erro: pw.erro + ' (nada foi guardado)'"), iGrava = fonte.indexOf('const r = estoque().guardar({');
+  assert.ok(iTrava > 0 && iGrava > iTrava, 'a trava vem antes de guardar');
+  assert.ok(fonte.includes("pc.local.conferirPesoGuardar"), 'pela peça local desta empresa');
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('conferirPesoGuardar: _rotasGalpaoLocal.conferirPesoGuardar'), 'a peça local se apresenta com a trava');
+
+  _fim = true;
+  console.log('ok — ⚖️ a trava do peso: o ➡️ Mover e o 📥 Guardar recusam o que se sabe passar do limite do dono (as duas empresas somadas no palete), o que não se sabe vai com o aviso, o chão não tem limite e a repetição não é travada');
+})().catch((e) => { console.error(e); process.exit(1); });

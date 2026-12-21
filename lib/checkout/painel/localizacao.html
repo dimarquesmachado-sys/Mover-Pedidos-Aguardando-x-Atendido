@@ -1985,7 +1985,7 @@ async function salvarMover(i){
         const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x)));
         enviosMover.delete(ev.chave);
         mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j), vez, cod);
+        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);   /* (21/12, 6h2: o peso que não se sabe inteiro) */
       } catch (e) { falhouLonge(vez, m, cod, e); }
     });
   });
@@ -2910,7 +2910,7 @@ async function salvarMoverProduto(i){
         const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));
         enviosMover.delete(ev.chave);
         mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
-        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j);
+        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
         const r = await ondeEsta(consulta, escolhido0);
         if (r.ok || r.velha) msg('msgIr', feito, 'ok');
