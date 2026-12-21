@@ -348,6 +348,10 @@
   .bcard .bnome{font-size:14px;font-weight:700;color:var(--tx);line-height:1.25;margin-bottom:3px}
   .bcard .bsku{font-size:13px;font-weight:700;color:#cfe0ff;font-family:ui-monospace,monospace}
   .bcard .bsub{font-size:12px;color:var(--mut);font-family:ui-monospace,monospace;margin-top:2px}
+  /* 21/12 — 📦 o produto em mais de um volume: uma linha, botões do tamanho do texto */
+  .bvol{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;margin:6px 0 0}
+  .bvol .btn{padding:3px 8px;font-size:12px} .bvol input{width:52px;padding:3px 6px;font-size:13px} .bvol small{color:var(--mut)}
+  .bvol.parte{color:#ffd27a;font-weight:700}
   .bloc-atual{display:flex;align-items:center;gap:9px;margin-bottom:12px;padding:12px 15px;border-radius:12px;background:#13243f;border:1px solid var(--ac);font-size:15px;color:#cfe0ff}
   .bloc-atual b{font-family:ui-monospace,monospace;font-weight:800;font-size:20px;letter-spacing:.5px}
   .bloc-atual .semloc{color:var(--mut);font-style:italic;font-weight:600;font-size:14px}
@@ -2722,6 +2726,7 @@ async function fazerBusca(){
         '<div class="bsub">EAN '+esc(p.ean||'—')+' · estoque <b>'+(p.estoque!=null?p.estoque:'?')+'</b></div>'+
       '</div>'+
     '</div>'+
+    volumesHtml(p)+
     '<div class="bloc-atual" id="blocAtual">📍 Localização atual: '+
       (p.localizacao ? '<b>'+esc(p.localizacao)+'</b>' : '<span class="semloc">sem localização cadastrada</span>')+
     '</div>'+
@@ -2736,6 +2741,40 @@ async function fazerBusca(){
       '</div>'+
     '</div>');
   const b=$('buscaInp'); if(b) b.select();
+}
+/* 21/12 — 📦 O PRODUTO EM MAIS DE UM VOLUME (docs/PRODUTO-VOLUMES.md — o dono: "me liberar pra escolher se quero imprimir a etiqueta
+   do volume 1 (no caso o 1 é sempre o EAN já próprio) e o restante … SKU-parte2"): quantos volumes ele tem (o Volumes do Bling entra
+   sozinho; o admin marca por cima), a etiqueta de cada volume, e o aviso quando o código bipado é o de um volume */
+function volumesHtml(p){
+  if(!p || p.pai || p.kit) return '';
+  const n = p.volumes === undefined ? 1 : p.volumes;   /* (null: o registro não leu — não se sabe) */
+  let h = '';
+  if(p.parte) h += '<div class="bvol parte">📦 Este código é o VOLUME '+esc(String(p.parte))+' de '+esc(String(p.volumes))+' do '+esc(p.sku||'')+'</div>';
+  if(n === null) h += '<div class="bvol">📦 Volumes: não se sabe agora (o registro não leu)</div>';
+  else if(n > 1){
+    let bts = '';
+    for(let i=1;i<=n;i++) bts += '<button class="btn sec sm" onclick="imprimirVolume('+i+')" title="'+(i===1?'a etiqueta de sempre (EAN)':esc((p.sku||'')+'-parte'+i))+'">🏷️ Vol '+i+'</button>';
+    h += '<div class="bvol">📦 <b>'+n+' volumes</b>'+bts+'</div>';
+  }
+  if(souAdmin()) h += '<div class="bvol"><small>Volumes:</small><input id="volQtd" type="number" inputmode="numeric" min="1" max="9" step="1" value="'+(n===null?'':n)+'">'+
+    '<button class="btn ok sm" onclick="salvarVolumes()">Salvar</button>'+(p.volumes_bling?'<small>(no Bling: '+esc(String(p.volumes_bling))+')</small>':'')+'</div>';
+  return h;
+}
+function imprimirVolume(i){
+  if(!buscaProd){ toast('Busca um produto primeiro'); return; }
+  const n = buscaProd.volumes;
+  if(!(i >= 1 && i <= n)){ toast('Esse produto não tem o volume '+i); return; }
+  imprimirEtiquetaProduto(Object.assign({}, buscaProd, { parte: i > 1 ? i : undefined, volumes: n }));
+}
+async function salvarVolumes(){
+  if(!buscaProd || !buscaProd.sku){ toast('Busca um produto primeiro'); return; }
+  const v = Number((($('volQtd')||{}).value||'').trim());
+  if(!(Number.isInteger(v) && v >= 1 && v <= 9)){ toast('Volumes: um número de 1 a 9'); return; }
+  const r = await postJson('{{PREFIXO}}/produto-volumes', { sku: buscaProd.sku, volumes: v }).catch(()=>null);
+  if(!r || !r.ok){ toast('Não salvou: '+((r&&r.erro)||'erro')); return; }
+  toast('✓ '+buscaProd.sku+': '+v+(v===1?' volume':' volumes'));
+  if($('buscaInp')) $('buscaInp').value = buscaProd.sku;
+  fazerBusca();
 }
 async function salvarLocBusca(){
   if(!buscaProd || !buscaProd.sku){ toast('Busca um produto primeiro'); return; }

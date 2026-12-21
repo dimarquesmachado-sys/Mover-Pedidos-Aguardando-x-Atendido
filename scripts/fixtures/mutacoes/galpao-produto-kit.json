@@ -11,8 +11,8 @@
   {
    "nome": "k1 o kit sem a marca",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "      ...(ehPai(prod) ? { pai: true } : ehKit(prod) ? { kit: true } : {})\n",
-   "para": "      ...(ehPai(prod) ? { pai: true } : {})\n"
+   "de": "      ...(ehPai(prod) ? { pai: true } : ehKit(prod) ? { kit: true } : {}),\n",
+   "para": "      ...(ehPai(prod) ? { pai: true } : {}),\n"
   },
   {
    "nome": "k2 o kit só pela composição (o formato E esquecido)",
