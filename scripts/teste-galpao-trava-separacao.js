@@ -351,7 +351,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     x = await pedir('POST', '/separar-liberar', corpo); assert.deepStrictEqual([x.st, x.o.erro], [st, erro]);
   }
   x = await pedir('POST', '/separar-liberar', { id: '110', motivo: '  cliente buscou no balcão  ' });
-  assert.deepStrictEqual([x.st, x.o.liberado], [200, { por: 'diego', em: new Date(t).toISOString(), motivo: 'cliente buscou no balcão' }]);
+  assert.deepStrictEqual([x.st, x.o.liberado], [200, { por: 'diego', em: new Date(t).toISOString(), motivo: 'cliente buscou no balcão', composicao: '' }]);   /* (A012: com a composição liberada — o 110 sem item) */
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(ARQ_T, 'utf8')).liberados, { 110: x.o.liberado }, 'fica no arquivo da empresa');
   x = await pedir('GET', '/separar-do-pedido?id=110');
   assert.deepStrictEqual([x.o.pode, x.o.liberado.por], [true, 'diego']);
@@ -360,6 +360,41 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.strictEqual(x.st, 401, 'sem sessão'); sessao = 'ana';
   /* a trava da finalização */
   const tv = (o) => h.travaDaFinalizacao(Object.assign({ visto_em: depois(), full_ml: false, finalizados: [] }, o));
+  /* ═══ 21/12 (auditoria do Codex A012) A LIBERAÇÃO VALE PRA COMPOSIÇÃO LIBERADA: o caso do Codex — liberar com X, reabrir e o cache
+     virar X + Y. Antes: a liberação de antes seguia valendo (terminava sem retirar o Y) ═══ */
+  { snap(130, { visto_em: depois(), itens: [{ sku: 'LX', qtd: 1 }] });
+    sessao = 'diego'; x = await pedir('POST', '/separar-liberar', { id: '130', motivo: 'cliente buscou no balcão' }); sessao = 'ana';
+    assert.deepStrictEqual([x.st, x.o.liberado.composicao], [200, 'LX×1'], 'a liberação grava a composição');
+    x = await pedir('GET', '/separar-do-pedido?id=130');
+    assert.deepStrictEqual([x.o.pode, !!x.o.liberado, tv({ id: '130' })], [true, true, null], 'a mesma composição (a reimpressão do ciclo original): liberado');
+    snap(130, { visto_em: depois(), itens: [{ tipo: 'kit', sku: 'K-LX', qtd: 1, componentes: [{ sku: 'LX', qtd: 1 }] }] });
+    x = await pedir('GET', '/separar-do-pedido?id=130');
+    assert.deepStrictEqual([x.o.pode, !!x.o.liberado], [true, true], 'o mesmo conteúdo por outro caminho (o kit no componente): a mesma régua, liberado');
+    snap(130, { visto_em: depois(), itens: [{ sku: 'LX', qtd: 1 }, { sku: 'LY', qtd: 1 }] });
+    x = await pedir('GET', '/separar-do-pedido?id=130');
+    assert.deepStrictEqual([x.o.pode, x.o.liberado, x.o.sem_lista, x.o.liberado_antes], [false, undefined, true, { por: 'diego', em: new Date(t).toISOString(), motivo: 'cliente buscou no balcão', mudou: true }],
+      'Codex A012: com o Y a mais, a liberação de antes NÃO vale — a separação de sempre decide; a de antes vem junto (o motivo, pra nova análise)');
+    assert.strictEqual(tv({ id: '130' }).st, 409, 'e a finalização trava');
+    snap(130, { visto_em: depois(), itens: [{ sku: 'LX', qtd: 2 }] });
+    assert.strictEqual((await pedir('GET', '/separar-do-pedido?id=130')).o.pode, false, 'outra quantidade também');
+    snap(130, { visto_em: depois(), itens: [] });
+    assert.strictEqual((await pedir('GET', '/separar-do-pedido?id=130')).o.pode, false, 'sem o produto também');
+    fs.rmSync(path.join(dirB, '130'), { recursive: true });
+    assert.strictEqual((await pedir('GET', '/separar-do-pedido?id=130')).o.pode, false, 'sem o cache do pedido (a composição não se sabe): não vale');
+    /* a nova análise: o admin libera de novo com a composição de agora; a de antes fica no histórico do pedido */
+    snap(130, { visto_em: depois(), itens: [{ sku: 'LX', qtd: 1 }, { sku: 'LY', qtd: 1 }] });
+    sessao = 'diego'; x = await pedir('POST', '/separar-liberar', { id: '130', motivo: 'o Y também sai do balcão' }); sessao = 'ana';
+    assert.deepStrictEqual([x.o.liberado.composicao, x.o.liberado.anteriores], ['LX×1|LY×1', [{ por: 'diego', em: new Date(t).toISOString(), motivo: 'cliente buscou no balcão' }]], 'a nova liberação: a composição de agora, e a de antes no histórico');
+    assert.deepStrictEqual([(await pedir('GET', '/separar-do-pedido?id=130')).o.pode, tv({ id: '130' })], [true, null], 'liberado de novo');
+    /* o pedido liberado sem produto nenhum no cache (composição vazia) e depois sem o cache: a liberação não vale (vazio ≠ não sei) */
+    snap(132, { visto_em: depois(), itens: [] });
+    sessao = 'diego'; ok((await pedir('POST', '/separar-liberar', { id: '132', motivo: 'vazio' })).o); sessao = 'ana';
+    fs.rmSync(path.join(dirB, '132'), { recursive: true });
+    { const r132 = (await pedir('GET', '/separar-do-pedido?id=132')).o; assert.deepStrictEqual([r132.liberado, !!(r132.liberado_antes && r132.liberado_antes.mudou)], [undefined, true], 'liberado vazio, sem o cache depois: a liberação não vale (a separação de sempre decide) ' + JSON.stringify(r132)); }
+    /* a liberação de ANTES desta versão (sem a composição gravada): sem com o que comparar, segue valendo */
+    const T0 = JSON.parse(fs.readFileSync(ARQ_T, 'utf8')); T0.liberados['131'] = { por: 'diego', em: new Date(t).toISOString(), motivo: 'antigo' }; fs.writeFileSync(ARQ_T, JSON.stringify(T0));
+    snap(131, { visto_em: depois(), itens: [{ sku: 'LZ', qtd: 9 }] });
+    assert.deepStrictEqual([(await pedir('GET', '/separar-do-pedido?id=131')).o.pode, tv({ id: '131' })], [true, null], 'a liberação antiga (sem composição): segue'); }
   assert.deepStrictEqual([tv({ id: '102' }), tv({ id: '110' }), tv({ id: '108', visto_em: antes }), tv({ id: '111', full_ml: true })], [null, null, null, null], 'separado, liberado, de antes da trava, Full');
   assert.deepStrictEqual(tv({ id: '111' }), { st: 409, ok: false, trava_wms: true, sem_lista: true, falta: [],
     erro: 'este pedido não foi separado pelo WMS (não está em nenhuma lista de separação) — separe pelo 📍 Pela posição' });
