@@ -14,14 +14,14 @@
   {
    "nome": "s2 a linha da caixa 2 com a medida do produto",
    "arquivo": "lib/galpao-volume.js",
-   "de": "qtd: it.qtd, dim: null, do_volume: sku",
+   "de": "qtd: it.qtd, dim: dimDe(VOL.codigoDaParte(sku, i).toUpperCase()), do_volume: sku",
    "para": "qtd: it.qtd, dim: it.dim || null, do_volume: sku"
   },
   {
    "nome": "s3 a caixa 2 sempre 1",
    "arquivo": "lib/galpao-volume.js",
-   "de": "qtd: it.qtd, dim: null, do_volume: sku",
-   "para": "qtd: 1, dim: null, do_volume: sku"
+   "de": "qtd: it.qtd, dim: dimDe(VOL.codigoDaParte(sku, i).toUpperCase()), do_volume: sku",
+   "para": "qtd: 1, dim: dimDe(VOL.codigoDaParte(sku, i).toUpperCase()), do_volume: sku"
   },
   {
    "nome": "s4 só a caixa 2 (a 3 some)",
@@ -38,8 +38,8 @@
   {
    "nome": "s6 o item do pedido some (só a caixa)",
    "arquivo": "lib/galpao-volume.js",
-   "de": "  for (const it of lista) {\n    r.push(it);\n    const sku = it && it.sku != null",
-   "para": "  for (const it of lista) {\n    const sku = it && it.sku != null"
+   "de": "    r.push(d1 ? Object.assign({}, it, { dim: d1 }) : it);\n",
+   "para": ""
   },
   {
    "nome": "t1 a lista sem as caixas 2",
@@ -118,6 +118,30 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "quem, agora: agora(), semVolumes: !!fh.aviso_volumes,",
    "para": "quem, agora: agora(),"
+  },
+  {
+   "nome": "s7 a caixa 2 sem a medida informada dela",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "qtd: it.qtd, dim: dimDe(VOL.codigoDaParte(sku, i).toUpperCase()), do_volume: sku",
+   "para": "qtd: it.qtd, dim: null, do_volume: sku"
+  },
+  {
+   "nome": "s8 a caixa 1 informada segue com a medida do produto inteiro",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "r.push(d1 ? Object.assign({}, it, { dim: d1 }) : it);",
+   "para": "r.push(it);"
+  },
+  {
+   "nome": "s9 a medida da caixa sem dizer que é em cm",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "p: m.medida.p, u: 1 } : null; };",
+   "para": "p: m.medida.p } : null; };"
+  },
+  {
+   "nome": "s10 o item do pedido mexido",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "r.push(d1 ? Object.assign({}, it, { dim: d1 }) : it);",
+   "para": "if (d1) it.dim = d1; r.push(it);"
   }
  ]
 }
