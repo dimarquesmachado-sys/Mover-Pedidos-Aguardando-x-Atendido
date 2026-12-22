@@ -69,7 +69,7 @@ const cena = (respostas, confirma) => {
 
   /* ═══ 3. o quadro está na aba ✏️ Editar planta (a do admin), com os ids que as funções usam ═══ */
   const tela = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/enderecos.js'), 'utf8');
-  for (const id of ['id="eVarias"', 'id="eVariasTxt"', 'id="btVarias" class="pequeno" onclick="plantaDefeitoVarias()" disabled', 'id="eVariasQtd"', 'id="eVariasRes"', 'oninput="plantaVariasMudou()"']) assert.ok(tela.includes(id), 'falta ' + id);
+  for (const id of ['id="eVarias"', 'id="eVariasTxt"', 'id="btVarias" class="principal" onclick="plantaDefeitoVarias()" disabled', 'id="eVariasQtd"', 'id="eVariasRes"', 'oninput="plantaVariasMudou()"']) assert.ok(tela.includes(id), 'falta ' + id);
   const iCarta = tela.indexOf("id=\"cartaEditar\""), iVarias = tela.indexOf('id="eVarias"'), iFim = tela.indexOf("].join('\\n');", iCarta);
   assert.ok(iCarta > 0 && iVarias > iCarta && iVarias < iFim, 'o quadro fica dentro da carta do admin (o estoquista nem recebe)');
   console.log('ok — área de defeito: a lista colada (do WhatsApp, com LOC-, com ou sem traço) marca várias posições de uma vez, cada uma conferida pelo servidor, e o resultado diz uma por uma');
