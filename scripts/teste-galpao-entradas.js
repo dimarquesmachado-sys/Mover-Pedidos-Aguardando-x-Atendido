@@ -111,7 +111,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     'a mais nova primeiro; a de saída (13) não entra');
   assert.deepStrictEqual(l.notas[2], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', situacao: 6, tipo: 'importacao', cfops: ['3101'], lida_em: '2026-12-07T13:00:00.000Z',
     itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null },
-      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null }], completa: false, fora: null,
+      { codigo: 'CÚPULA-MAIOR', descricao: 'Cúpula maior', quantidade: 84, unidade: 'PC', gtin: null, cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null }], completa: false, fora: null, pedido_fora: null,
     sem_identificacao: 0, qtd_desconhecida: 0 },
     'a nota: o código com o acento (o da API), quantas peças, sem o valor (v119: nada guardado — scripts/teste-galpao-guardar.js)');
   { const cru = fs.readFileSync(arqA, 'utf8');
@@ -259,7 +259,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.deepStrictEqual([x.o.atualizando, x.o.atualizado_em, x.o.notas.length, x.o.nao_lidas, x.o.leitura], [false, '2026-12-07T13:00:00.000Z', 1, [], { em: '2026-12-07T13:00:00.000Z', inteira: true, ficaram_pra_proxima: 0, mais: false }],
       emp + ': dentro dos 10 min, não lê de novo; a leitura deu certo');
     const { em_pe: { blocos: EM_PE }, deitada: { blocos: DEITADA } } = require('../lib/galpao-palete').montar({ l: 35, a: 25, p: 45 });
-    assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null,
+    assert.deepStrictEqual(x.o.notas[0], { id: '12', numero: '012', serie: '1', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], completa: false, fora: null, pedido_fora: null,
       sem_identificacao: 0, qtd_desconhecida: 0,
       itens: [{ codigo: '3933398010054', descricao: 'Luminária Preta', quantidade: 3072, unidade: 'PC', gtin: '7898978766010', cfop: '3101', guardado: 0, guardas: [], sem_recibo: [], pendencia: null, dispensa: null, img: 'https://img/lum.jpg', onde: [{ endereco: 'A-01-01-01', qtd: 6 }, { endereco: 'B-02-01-01', qtd: 120 }],
         palete: { medida: { l: 35, a: 25, p: 45 }, por_caixa: 40, em_pe: { altura: 25, por_camada: 6, blocos: EM_PE }, deitada: { altura: 45, por_camada: 13, blocos: DEITADA },

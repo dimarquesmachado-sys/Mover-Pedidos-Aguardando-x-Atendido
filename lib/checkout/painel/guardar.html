@@ -355,11 +355,20 @@ function acoesNota(n){
   /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz.
      (22/12 — o dono: "Nao vem pro galpao, ainda ta dificil entender … E pq nao guardaria no galpao? E deixE, muda pra voltar. E ao
      inves de tirar do aguardar, coloca Remover do A GUARDAR") o nome é o que o botão faz: REMOVER DO A GUARDAR; e diz pra quê */
+  /* 22/12 — SÓ O ADMIN REMOVE (o dono: "só o admin pode tirar. Se estoquista. Tem q ir email pro admin. Pq nao é pra ele remover. Nf
+     devolucao tem q ser guardada"): quem é admin vem do servidor (`admin` da lista — a rota recusa o resto). O estoquista PEDE (vai
+     um e-mail pro admin e a nota continua na lista, com "✉️ pediu pra remover"); o admin vê o pedido e remove — ou deixa na lista */
+  const adm = !!(ultima && ultima.admin === true), ped = n.pedido_fora || null;
+  const pedTxt = ped ? '<div class="prog">✉️ ' + esc(ped.quem || '—') + ' pediu pra remover · ' + esc(horaDe(ped.em)) + (adm ? '' : ' · esperando o admin') + '</div>' : '';
+  if (perguntaFora === n.id && !adm) return '<div class="nota-acoes"><div class="pergunta">Só o admin remove nota do A guardar — a mercadoria tem que ser guardada. Pedir pro admin remover a NF ' + esc(n.numero || '—') + '? Vai um e-mail pra ele; a nota continua aqui até ele decidir.' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="fora-pedir" data-id="' + esc(n.id) + '">✉️ Pedir pro admin</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
   if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Remover a NF ' + esc(n.numero || '—') + ' do A guardar? Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão. Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.' +
     '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
   /* 21/12 — o dono: "O que é PLANO DA NOTA? É Dados da Nota Fiscal?": é a sugestão de onde guardar cada produto */
   const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📍 Onde guardar</button>' : '';   /* (17/12, 6g3b) */
-  return '<div class="nota-acoes">' + pl + og + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button></div>';
+  const tirar = adm ? '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button>' + (ped ? '<button type="button" data-acao="fora-deixar" data-id="' + esc(n.id) + '">↩ Deixar na lista</button>' : '')
+    : ped ? '' : '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">✉️ Pedir pro admin remover</button>';
+  return '<div class="nota-acoes">' + pl + og + tirar + pedTxt + '</div>';
 }
 function notaHtml(n){
   const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
@@ -1046,6 +1055,24 @@ async function marcarFora(id, voltar){
   finally { ocupado = false; }
 }
 
+/* 22/12 — o estoquista pede a remoção (o e-mail vai pro admin); `desistir`: o admin deixa a nota na lista */
+async function pedirRemocao(id, desistir){
+  if (ocupado) return;
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  ocupado = true;
+  try {
+    const r = await api('/guardar-pedir-remocao', desistir ? { nota: id, desistir: true } : { nota: id });
+    perguntaFora = null;
+    const em = r && r.email;
+    if (desistir) dizer('↩ A ' + nf + ' fica na lista', 'ok', 'msgAcao');
+    else if (r && r.repetido) dizer('✉️ A remoção da ' + nf + ' já tinha sido pedida ao admin', 'ok', 'msgAcao');
+    else if (em && em.ok) dizer('✉️ Pedido enviado ao admin por e-mail — a ' + nf + ' continua na lista até ele decidir', 'ok', 'msgAcao');
+    else dizer('⚠️ O pedido da ' + nf + ' ficou anotado pro admin, mas o e-mail NÃO saiu (' + ((em && em.erro) || 'sem resposta') + '). Avise o admin.', 'erro', 'msgAcao');
+    perguntas = 0; carregar();
+  } catch (e) { dizer('⚠️ ' + e.message, 'erro', 'msgAcao'); }
+  finally { ocupado = false; }
+}
+
 /* (A004) a linha sem SKU ou sem quantidade: "não vai pro estoque" (ou volta a segurar a nota) */
 async function dispensar(id, i, voltar){
   if (ocupado) return;
@@ -1090,6 +1117,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'atualizar') atualizarAgora(bt);   /* (22/12) */
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
   else if (a === 'fora-sim') marcarFora(bt.dataset.id, false);
+  else if (a === 'fora-pedir') pedirRemocao(bt.dataset.id, false);   /* (22/12) */
+  else if (a === 'fora-deixar') pedirRemocao(bt.dataset.id, true);
   else if (a === 'voltar') marcarFora(bt.dataset.id, true);
   else if (a === 'dispensar') dispensar(bt.dataset.id, Number(bt.dataset.i), false);
   else if (a === 'dispensar-voltar') dispensar(bt.dataset.id, Number(bt.dataset.i), true);

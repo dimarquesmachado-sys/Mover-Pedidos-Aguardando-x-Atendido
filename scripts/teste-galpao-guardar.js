@@ -201,12 +201,14 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   const defeitos = new Set(['K-09-01-01']), forasDaPlanta = new Set();
   let plantaErro = null, defeitoQuebra = false;
   let pesoResp = null, pesoConta = 0; const pesoPedidos = [];   /* (21/12, 6h2: a trava do peso de mentira — null: passa) */
+  const avisos = []; let avisoResp = { ok: true, via: 'enviado' };   /* (22/12) o e-mail pro admin, de mentira */
   const empresa = async (id, bg) => {   /* (`bg`: o Bling de mentira dela — sem ele, o das notas 12 e 13) */
     const cache = path.join(dir, id), depois = [];
     fs.mkdirSync(cache);
     let falharDepois = false;
     const rota = RE.criar({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => { if (req.ruim) throw new Error('json'); return req.corpo; },
       validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet: bg || blingGet, empresaId: id, agora: tr,
+      souAdmin: (n) => n === 'chefe', marca: { NOME: 'Empresa ' + id }, avisarAdmin: async (o) => { avisos.push(o); if (avisoResp instanceof Error) throw avisoResp; return avisoResp; },
       depoisDaEntrada: async (o) => { depois.push(o); if (falharDepois) throw new Error('o Bling caiu'); return o.novaPosicao ? { ok: true, localizacao: 'x' } : null; },
       ehDefeito: (c) => { if (defeitoQuebra) throw new Error('planta'); return defeitos.has(c); }, erroDaPlanta: () => plantaErro,
       posicaoNaPlanta: (c) => (forasDaPlanta.has(c) ? { existe: false, erro: c + ' não existe mais na planta', certo: 'A-01-02-02' } : { existe: true }),
@@ -379,13 +381,46 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   await recusa({ qtd: 1 }, 409, /^já foi tudo guardado de LUM-P desta nota$/);
   /* "NÃO VEM PRO GALPÃO": sai da lista (e não guarda); voltar */
   const fora = (corpo, o) => gi.pedir('POST', '/guardar-fora', corpo, o);
-  assert.deepStrictEqual([(await fora({ nota: '13' }, { semSessao: true })).st, (await fora({ nota: 'x' })).st, (await fora({ nota: '99' })).st, (await fora({}, { ruim: true })).st], [401, 400, 404, 400]);
+  assert.deepStrictEqual([(await fora({ nota: '13' }, { semSessao: true })).st, (await fora({ nota: 'x' }, { quem: 'chefe' })).st, (await fora({ nota: '99' }, { quem: 'chefe' })).st, (await fora({}, { ruim: true })).st], [401, 400, 404, 400]);
+  /* 22/12 — SÓ O ADMIN REMOVE (o dono: "só o admin pode tirar. Se estoquista. Tem q ir email pro admin. Pq nao é pra ele remover. Nf
+     devolucao tem q ser guardada"): o estoquista é recusado (a nota fica); ele PEDE — fica anotado quem pediu, vai UM e-mail pro
+     admin (sem dado da nota além do número), e o 2º pedido não manda outro */
+  x = await fora({ nota: '13' });
+  assert.deepStrictEqual([x.st, x.o.ok, x.o.so_admin, (await gi.nota(13)).fora], [403, false, true, null], 'o estoquista não remove: 403 e a nota continua na lista');
+  assert.strictEqual((await gi.pedir('GET', '/guardar-notas')).o.admin, false, 'a lista diz que quem pediu não é admin');
+  assert.strictEqual((await gi.pedir('GET', '/guardar-notas', undefined, { quem: 'chefe' })).o.admin, true, 'e ao admin, que é');
+  const pedirRem = (corpo, o) => gi.pedir('POST', '/guardar-pedir-remocao', corpo, o);
+  assert.deepStrictEqual([(await pedirRem({ nota: '13' }, { semSessao: true })).st, (await pedirRem({ nota: 'x' })).st, (await pedirRem({ nota: '99' })).st, avisos.length], [401, 400, 404, 0], 'o pedido recusado não manda e-mail');
+  x = await pedirRem({ nota: '13' });
+  assert.deepStrictEqual([x.st, x.o.ok, x.o.pedido.quem, x.o.email, avisos.length], [200, true, 'lucas', { ok: true }, 1], 'pediu: anotado e o e-mail foi');
+  assert.deepStrictEqual([avisos[0].assunto, /^lucas pediu pra REMOVER a NF 013 do A guardar\./.test(avisos[0].texto), /só o admin remove/.test(avisos[0].texto)], ['WMS Empresa gira — pedido pra remover a NF 013 do A guardar', true, true], 'o e-mail: a empresa, a nota e quem pediu: ' + JSON.stringify(avisos[0]));
+  n = await gi.nota(13);
+  assert.deepStrictEqual([n.fora, n.pedido_fora.quem, (await go.nota(13)).pedido_fora], [null, 'lucas', null], 'a nota continua na lista, com quem pediu — só nesta empresa');
+  x = await pedirRem({ nota: '13' }, { quem: 'adriano' });
+  assert.deepStrictEqual([x.st, x.o.repetido, x.o.pedido.quem, x.o.email, avisos.length], [200, true, 'lucas', undefined, 1], 'o 2º pedido: o 1º vale, sem outro e-mail');
+  /* só o admin decide: o estoquista não desfaz o pedido; o admin deixa na lista (some o pedido) */
+  x = await pedirRem({ nota: '13', desistir: true });
+  assert.deepStrictEqual([x.st, x.o.so_admin, (await gi.nota(13)).pedido_fora.quem], [403, true, 'lucas'], 'o estoquista não apaga o pedido');
+  x = await pedirRem({ nota: '13', desistir: true }, { quem: 'chefe' });
+  assert.deepStrictEqual([x.st, x.o.pedido, (await gi.nota(13)).pedido_fora, (await gi.nota(13)).fora, avisos.length], [200, null, null, null, 1], 'o admin deixou na lista: o pedido some, a nota fica, sem e-mail');
+  /* o e-mail que não sai: o pedido fica anotado do mesmo jeito, e a resposta DIZ (nunca "enviado") — sem destino, falhou, lançou */
+  avisoResp = { ok: false, via: 'sem_destino', erro: 'falta o e-mail do admin: crie a env X_EMAIL_ADMIN no Render' };
+  x = await pedirRem({ nota: '13' });
+  assert.deepStrictEqual([x.st, x.o.ok, x.o.email, (await gi.nota(13)).pedido_fora.quem], [200, true, { ok: false, via: 'sem_destino', erro: 'falta o e-mail do admin: crie a env X_EMAIL_ADMIN no Render' }, 'lucas'], 'sem o e-mail do admin: dito, e o pedido anotado');
+  await pedirRem({ nota: '13', desistir: true }, { quem: 'chefe' });
+  avisoResp = new Error('smtp usuario:senha');
+  x = await pedirRem({ nota: '13' });
+  assert.deepStrictEqual([x.st, x.o.email], [200, { ok: false, via: 'falhou', erro: 'o e-mail pro admin não saiu' }], 'o aviso que lança: dito, sem o texto do erro');
+  avisoResp = { ok: true, via: 'enviado' };
+  /* o admin remove: o pedido atendido some junto */
   x = await fora({ nota: '13' }, { quem: 'chefe' });
   assert.deepStrictEqual([x.st, x.o.ok, x.o.fora.quem], [200, true, 'chefe']);
   assert.deepStrictEqual((await gi.nota(13)).fora.quem, 'chefe', 'a lista mostra quem tirou');
   assert.strictEqual((await recusa({ nota: '13' }, 409, /^essa nota está como "não vem pro galpão"/)).o.fora, true, '(v122) a tela sabe que a repetição não foi conferida');
+  assert.strictEqual((await gi.nota(13)).pedido_fora, null, 'removida pelo admin: o pedido do estoquista some');
+  assert.strictEqual((await pedirRem({ nota: '13' })).st, 409, 'pedir a remoção da que já foi removida: não');
   x = await fora({ nota: '13', voltar: true });
-  assert.deepStrictEqual([x.st, x.o.fora, (await gi.nota(13)).fora], [200, null, null], 'voltou pra lista');
+  assert.deepStrictEqual([x.st, x.o.fora, (await gi.nota(13)).fora, (await gi.nota(13)).pedido_fora], [200, null, null, null], 'voltou pra lista (qualquer um traz de volta), sem pedido velho');
   /* a OUTRA empresa: a mesma nota (o id é do Bling dela), a contagem e a nota dela — nada do que a Girassol guardou */
   assert.deepStrictEqual([(await go.nota(12)).itens[0].guardado, go.onde('LUM-P')], [0, ''], 'a GOOD não viu nada');
   x = await guardar(go, { codigo: 'A-01-02-01', qtd: 3 });
@@ -552,7 +587,8 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       { codigo: null, descricao: 'Frete', quantidade: 1, guardado: 0, guardas: [], onde: null, pendencia: 'sem_identificacao', dispensa: null }] },
     { id: '13', numero: '012700', data_emissao: '2026-12-02 10:00:00', tipo: 'importacao', cfops: ['3101'], completa: true, fora: null, itens: [{ codigo: 'X', descricao: 'X', quantidade: 2, guardado: 2, guardas: [], onde: [] }] },
     { id: '14', numero: '001213', data_emissao: '2026-12-01 10:00:00', tipo: 'outra', cfops: ['1949'], completa: false, fora: { quem: 'chefe', em: EM }, itens: [{ codigo: 'Y', descricao: 'Y', quantidade: 5, guardado: 0, guardas: [], onde: [] }] }];
-  const LISTA = () => ({ ok: true, notas: NOTAS(), atualizado_em: EM, atualizando: false, leitura: null });
+  /* (22/12) `admin`: quem abriu a tela é admin — o 🚫 Remover do A guardar é só dele (o estoquista: mais abaixo, 'SÓ O ADMIN REMOVE') */
+  const LISTA = () => ({ ok: true, admin: true, notas: NOTAS(), atualizado_em: EM, atualizando: false, leitura: null });
   let resp = {};
   let p = montar({ '/guardar-notas': LISTA, '/localizacao-ver': (c, u) => resp.ver(u), '/guardar-posicao': (c) => resp.pos(c), '/guardar-fora': (c) => resp.fora(c), '/guardar-dispensar': (c) => resp.dispensar(c) });
   await folga();
@@ -647,6 +683,44 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.strictEqual(p.el('guardar').hidden, true);
   p.clicar({ acao: 'guardar', id: '12', i: '1' }); p.clicar({ acao: 'guardar', id: '14', i: '0' }); p.clicar({ acao: 'guardar', id: '12', i: '2' });
   assert.strictEqual(p.el('guardar').hidden, true, 'o todo guardado, o da nota que não vem e o sem SKU não abrem');
+  /* 22/12 — SÓ O ADMIN REMOVE, NA TELA (o dono: "só o admin pode tirar. Se estoquista. Tem q ir email pro admin"): o estoquista não
+     vê o 🚫 Remover — vê o ✉️ Pedir pro admin remover, com a pergunta que diz o que acontece; pedido feito, a nota mostra quem pediu
+     e o botão some; o admin vê o pedido, o 🚫 Remover e o ↩ Deixar na lista */
+  {
+    let pedido = null, respPedir = () => ({ ok: true, pedido: (pedido = { quem: 'lucas', em: EM }), email: { ok: true } });
+    const pedidos = [];
+    const lista = (adm) => () => { const l = LISTA(); l.admin = adm; if (pedido) l.notas[0].pedido_fora = pedido; return l; };
+    const pe = montar({ '/guardar-notas': lista(false), '/guardar-pedir-remocao': (c) => { pedidos.push(c); return respPedir(c); }, '/guardar-fora': () => { throw new Error('o estoquista não chama o remover'); } });
+    await folga();
+    let he = pe.el('notas').innerHTML;
+    assert.ok(!he.includes('🚫 Remover do A guardar') && he.includes('<button type="button" data-acao="fora" data-id="12">✉️ Pedir pro admin remover</button></div>'), 'o estoquista: sem o 🚫 Remover; com o ✉️ Pedir: ' + he.slice(he.indexOf('nota-acoes'), he.indexOf('nota-acoes') + 400));
+    pe.clicar({ acao: 'fora', id: '12' });
+    he = pe.el('notas').innerHTML;
+    assert.ok(he.includes('<div class="pergunta">Só o admin remove nota do A guardar — a mercadoria tem que ser guardada. Pedir pro admin remover a NF 012648? Vai um e-mail pra ele; a nota continua aqui até ele decidir.<div class="botoes"><button type="button" class="principal" data-acao="fora-pedir" data-id="12">✉️ Pedir pro admin</button><button type="button" data-acao="fora-nao">Voltar</button></div></div>')
+      && !he.includes('data-acao="fora-sim"'), 'a pergunta do estoquista: diz que é pedido, sem o botão de remover');
+    pe.clicar({ acao: 'fora-sim', id: '12' }); await folga();
+    assert.strictEqual(pedidos.length, 0, '(o fora-sim que não está na tela não pede nada por conta)');
+    pe.clicar({ acao: 'fora-pedir', id: '12' }); await folga();
+    he = pe.el('notas').innerHTML;
+    assert.deepStrictEqual([pedidos, pe.el('msgAcao').textContent, pe.el('msgAcao').className], [[{ nota: '12' }], '✉️ Pedido enviado ao admin por e-mail — a NF 012648 continua na lista até ele decidir', 'msg ok']);
+    assert.ok(he.includes('<div class="prog">✉️ lucas pediu pra remover · ') && he.includes(' · esperando o admin</div>') && !he.includes('data-acao="fora"') && !he.includes('class="pergunta"'), 'pedido feito: a nota diz quem pediu e o botão some: ' + he.slice(he.indexOf('nota-acoes'), he.indexOf('nota-acoes') + 500));
+    /* o e-mail que não saiu: dito em vermelho (nunca "enviado"); o pedido repetido: dito */
+    pedido = null; respPedir = () => ({ ok: true, pedido: (pedido = { quem: 'lucas', em: EM }), email: { ok: false, via: 'sem_destino', erro: 'falta o e-mail do admin: crie a env GOOD_EMAIL_ADMIN no Render' } });
+    const p2 = montar({ '/guardar-notas': lista(false), '/guardar-pedir-remocao': (c) => respPedir(c) });
+    await folga();
+    p2.clicar({ acao: 'fora', id: '12' }); p2.clicar({ acao: 'fora-pedir', id: '12' }); await folga();
+    assert.deepStrictEqual([p2.el('msgAcao').textContent, p2.el('msgAcao').className], ['⚠️ O pedido da NF 012648 ficou anotado pro admin, mas o e-mail NÃO saiu (falta o e-mail do admin: crie a env GOOD_EMAIL_ADMIN no Render). Avise o admin.', 'msg erro']);
+    /* o admin: vê o pedido, remove ou deixa na lista */
+    const desist = [];
+    const pa = montar({ '/guardar-notas': lista(true), '/guardar-pedir-remocao': (c) => { desist.push(c); pedido = null; return { ok: true, pedido: null }; } });
+    await folga();
+    let ha = pa.el('notas').innerHTML;
+    assert.ok(ha.includes('<button type="button" data-acao="fora" data-id="12">🚫 Remover do A guardar</button><button type="button" data-acao="fora-deixar" data-id="12">↩ Deixar na lista</button><div class="prog">✉️ lucas pediu pra remover · ') && !ha.includes('esperando o admin'),
+      'o admin: o pedido, o 🚫 Remover e o ↩ Deixar na lista: ' + ha.slice(ha.indexOf('nota-acoes'), ha.indexOf('nota-acoes') + 600));
+    pa.clicar({ acao: 'fora-deixar', id: '12' }); await folga();
+    ha = pa.el('notas').innerHTML;
+    assert.deepStrictEqual([desist, pa.el('msgAcao').textContent, ha.includes('pediu pra remover'), ha.includes('data-acao="fora-deixar"')], [[{ nota: '12', desistir: true }], '↩ A NF 012648 fica na lista', false, false], 'deixou na lista: o pedido some');
+  }
   /* "NÃO VEM PRO GALPÃO": pergunta antes; o voltar */
   p.clicar({ acao: 'fora', id: '12' });
   assert.ok(p.el('notas').innerHTML.includes('<div class="pergunta">Remover a NF 012648 do A guardar? Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão. Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="12">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div>'));
