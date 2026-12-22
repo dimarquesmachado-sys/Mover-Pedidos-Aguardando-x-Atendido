@@ -513,13 +513,13 @@
   {
    "nome": "a012-1 a liberação vale pra qualquer composição",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "|| lib.composicao === composicaoDe(snap)) return",
+   "de": "|| (typeof lib.composicao === 'string' && lib.composicao === composicaoDe(snap))) return",
    "para": "|| true) return"
   },
   {
    "nome": "a012-2 a liberação nova sem a composição",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "motivo, composicao: composicaoDe(lerJson(path.join(CACHE_DIR, id, 'pedido.json'), null)) }",
+   "de": "motivo, composicao }",
    "para": "motivo }"
   },
   {
@@ -555,8 +555,20 @@
   {
    "nome": "a012-8 a antiga (sem composição) não vale",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "if (!Object.prototype.hasOwnProperty.call(lib, 'composicao') || lib.composicao",
-   "para": "if (lib.composicao"
+   "de": "if (!Object.prototype.hasOwnProperty.call(lib, 'composicao') || (typeof",
+   "para": "if ((typeof"
+  },
+  {
+   "nome": "a012-9 (Codex #1444) null com null casa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(typeof lib.composicao === 'string' && lib.composicao === composicaoDe(snap))",
+   "para": "(lib.composicao === composicaoDe(snap))"
+  },
+  {
+   "nome": "a012-10 (Codex #1444) libera sem o cache",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (composicao === null) { json(res, 409,",
+   "para": "      if (false) { json(res, 409,"
   }
  ]
 }

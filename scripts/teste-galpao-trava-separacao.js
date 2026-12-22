@@ -391,6 +391,12 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     sessao = 'diego'; ok((await pedir('POST', '/separar-liberar', { id: '132', motivo: 'vazio' })).o); sessao = 'ana';
     fs.rmSync(path.join(dirB, '132'), { recursive: true });
     { const r132 = (await pedir('GET', '/separar-do-pedido?id=132')).o; assert.deepStrictEqual([r132.liberado, !!(r132.liberado_antes && r132.liberado_antes.mudou)], [undefined, true], 'liberado vazio, sem o cache depois: a liberação não vale (a separação de sempre decide) ' + JSON.stringify(r132)); }
+    /* (Codex #1444) sem o cache do pedido a composição não se sabe: NÃO libera (nada gravado); e a composição null no arquivo nunca casa */
+    { const antesB = fs.readFileSync(ARQ_T, 'utf8');
+      sessao = 'diego'; const r0 = await pedir('POST', '/separar-liberar', { id: '133', motivo: 'sem cache' }); sessao = 'ana';
+      assert.deepStrictEqual([r0.st, r0.o.ok, fs.readFileSync(ARQ_T, 'utf8') === antesB], [409, false, true], 'sem o cache: recusa, nada gravado — ' + r0.o.erro);
+      const T1 = JSON.parse(antesB); T1.liberados['133'] = { por: 'diego', em: new Date(t).toISOString(), motivo: 'x', composicao: null }; fs.writeFileSync(ARQ_T, JSON.stringify(T1));
+      assert.deepStrictEqual([(await pedir('GET', '/separar-do-pedido?id=133')).o.liberado, tv({ id: '133' }) === null], [undefined, false], 'a composição null (não sei) nunca casa — nem sem o cache (null com null)'); }
     /* a liberação de ANTES desta versão (sem a composição gravada): sem com o que comparar, segue valendo */
     const T0 = JSON.parse(fs.readFileSync(ARQ_T, 'utf8')); T0.liberados['131'] = { por: 'diego', em: new Date(t).toISOString(), motivo: 'antigo' }; fs.writeFileSync(ARQ_T, JSON.stringify(T0));
     snap(131, { visto_em: depois(), itens: [{ sku: 'LZ', qtd: 9 }] });
