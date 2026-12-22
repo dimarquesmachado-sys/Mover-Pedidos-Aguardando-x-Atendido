@@ -154,8 +154,11 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   caixa forte grande e produto repetido, no máximo uns 3 diferentes só nesse lugar … Coisa fácil, grande e leve, com caixa boa" …
   "C-00 é especial … tem q ter tratamento diferente". Quem escolhe o que vai pra lá é a EQUIPE (bipando a posição). A posição leva a
   marca `avulso` (`lib/galpao-esforco`) e toda escolha automática a respeita: **nunca é casa de separação** (nem fixada —
-  `lib/galpao-casa`); o **onde guardar e o roteiro nunca a sugerem sozinhos** — só com o produto JÁ LÁ (mais do mesmo, mesmo com outro
-  produto junto — `lib/galpao-guardar-onde`); o **🧩 juntar e a 🔁 troca não mexem nela** (`rotas-galpao-local` › `galpaoDasDuas`). A
+  `lib/galpao-casa`); o **onde guardar e o roteiro só a sugerem em dois casos** — o produto JÁ ESTÁ LÁ (mais do mesmo, mesmo com outro
+  produto junto) ou o produto COMBINA com ela ("algum sistema de sugestão e o funcionário aceita ou não. Senão o funcionário vai sempre
+  esperar o sistema dizer e vai deixar lá vazio"): caixa FECHADA, grande (60 litros pra cima), leve (até 15 kg), repetida (4 caixas ou
+  mais chegando), com menos de 3 produtos diferentes lá — aí ela é a 1ª sugestão; o que não se sabe (sem medida, sem peso) não combina
+  (`lib/galpao-guardar-onde` › `ESPECIAL_*`: os números são o ponto de partida mostrado ao dono, mudam ali); o **🧩 juntar e a 🔁 troca não mexem nela** (`rotas-galpao-local` › `galpaoDasDuas`). A
   reposição pode buscar caixa lá (é reserva). `scripts/teste-galpao-posicao-especial.js`. Engine novo que escolhe posição: respeitar a marca.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
