@@ -65,6 +65,19 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.strictEqual((await ver(good, 'C-00-01-01')).especial.produtos, 3, 'o que zerou não conta');
   assert.strictEqual('especial' in (await ver(good, 'C-01-01-01')), false, 'a comum com produto: continua sem a marca');
 
+  /* (Codex #1476) o produto em mais de um volume é UM produto — a caixa 2 dele (`CESTO-parte2`) não é outro —, seja da empresa de quem
+     olha, seja da vizinha (quem sabe que é caixa é a DONA: a rota dela marca o item — `do_volume`) */
+  { const VOL = require('../lib/produto-volumes');
+    VOL.marcar(path.join(tmp, 'girassol'), 'CESTO', 2, 'Diego', 1); VOL.marcar(path.join(tmp, 'good'), 'PUFE', 2, 'Diego', 1);
+    await contar(gira, 'C-00-01-01', 'CESTO-parte2', 4); await contar(good, 'C-00-01-01', 'PUFE-parte2', 12);
+    const dg = await ver(good, 'C-00-01-01'), dr = await ver(gira, 'C-00-01-01');
+    assert.deepStrictEqual([dg.especial.produtos, dr.especial.produtos], [3, 3], 'a caixa 2 de cada um não vira produto novo — dos dois lados o mesmo número: ' + JSON.stringify([dg.especial, dr.especial]));
+    assert.deepStrictEqual(dg.itens.filter((x) => x.do_volume).map((x) => [x.sku.toUpperCase(), x.do_volume, x.empresa || 'good']).sort(), [['CESTO-PARTE2', 'CESTO', 'girassol'], ['PUFE-PARTE2', 'PUFE', 'good']], 'cada caixa diz de quem é');
+    /* só a caixa 2 na posição (a caixa 1 em outro lugar): é o produto */
+    await contar(good, 'C-00-01-01', 'BANQUETA', 0); await contar(good, 'C-00-01-01', 'PUFE', 0);
+    assert.strictEqual((await ver(gira, 'C-00-01-01')).especial.produtos, 2, 'o PUFE (pela caixa 2) e o CESTO');
+    await contar(good, 'C-00-01-01', 'PUFE', 12); await contar(good, 'C-00-01-01', 'BANQUETA', 8); }
+
   /* ═══ B — a vizinha fora do ar ═══ */
   V._limpar(); V.registrar('good', 'local', { atender: good.h.atender });   /* (a Girassol não se apresentou) */
   r = await ver(good, 'C-00-01-01');

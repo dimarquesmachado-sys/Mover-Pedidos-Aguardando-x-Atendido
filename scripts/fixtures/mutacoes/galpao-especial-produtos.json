@@ -88,6 +88,18 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  if (e.produtos == null) return '<div class=\"msg alerta\">📦 Posição de volume (até '",
    "para": "  if (e.produtos === undefined) return '<div class=\"msg alerta\">📦 Posição de volume (até '"
+  },
+  {
+   "nome": "p16 (Codex #1476) a caixa 2 conta como outro produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const base = it.do_volume ? String(it.do_volume) : String(it.sku);",
+   "para": "const base = String(it.sku);"
+  },
+  {
+   "nome": "p17 a dona não marca a caixa dela (a vizinha conta a mais)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", cap ? { capacidade: cap } : {}, cxv ? { do_volume: cxv.base } : {}));",
+   "para": ", cap ? { capacidade: cap } : {}));"
   }
  ]
 }
