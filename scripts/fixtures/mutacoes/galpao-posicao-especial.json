@@ -154,6 +154,24 @@
    "arquivo": "lib/galpao-guardar-onde.js",
    "de": "&& kg !== null && kg > 0 && kg <= ESPECIAL_KG_MAX",
    "para": "&& kg !== null && kg <= ESPECIAL_KG_MAX"
+  },
+  {
+   "nome": "e26 (Codex #1477) o C-00 sozinho conta como 'tem lugar no alto'",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (!cand.some((q) => q.avulso !== true) && parte === 'reserva' && !soBaixo) {",
+   "para": "if (!cand.length && parte === 'reserva' && !soBaixo) {"
+  },
+  {
+   "nome": "e27 o C-00 duas vezes na lista",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "const chao = travadas(ZONAS_BAIXO).filter((q) => q.avulso !== true);",
+   "para": "const chao = travadas(ZONAS_BAIXO);"
+  },
+  {
+   "nome": "e28 as do chão tiram o C-00",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    cand = cand.concat(chao);",
+   "para": "    cand = chao;"
   }
  ]
 }

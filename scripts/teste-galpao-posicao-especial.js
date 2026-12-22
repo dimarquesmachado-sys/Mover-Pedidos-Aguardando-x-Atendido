@@ -130,6 +130,23 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   /* sem lugar pra nenhuma caixa, o evitar do plano e a casa de outro produto: as travas de sempre valem */
   fora({ livre: (c) => (c === 'C-00-01-01' ? 0 : 500) }, 'não cabe nem uma caixa');
   fora({ evitar: ['C-00-01-01'] }, 'já dada a outro produto do plano');
+  /* (Codex #1477) SEM posição no alto: o C-00 na lista não tira as do chão — elas entram como sempre (e ele aparece uma vez só) */
+  { const semAlto = { 'C-00-01-01': POS['C-00-01-01'], 'C-01-01-01': POS['C-01-01-01'], 'C-01-01-02': POS['C-01-01-02'] };
+    r = vol({ posicoes: semAlto });
+    assert.deepStrictEqual([cods(r), r.avisos, r.sugestoes.map((x) => x.no_chao)], [['C-00-01-01', 'C-01-01-01', 'C-01-01-02'], ['nenhuma posição no alto com lugar: a reserva vai no chão'], [true, true, true]], JSON.stringify(r).slice(0, 300));
+    /* o caso do Codex: o C-00 dividido (o que cabe ali não se sabe) — o plano enche a posição comum do chão, nada fica sem lugar */
+    const dois = [cx('good', 'A'), cx('girassol', 'B')];
+    r = vol({ posicoes: semAlto, ocupacao: { 'C-00-01-01': dois }, livre: (c) => (c === 'C-00-01-01' ? null : 500), quantas: W.QUANTAS_PLANO });
+    const pl = W.encher(r.sugestoes, 60, 10);
+    assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].sem_medida, pl.posicoes.map((x) => [x.codigo, x.pecas]), pl.falta], ['C-00-01-01', true, [['C-01-01-01', 60]], 0], 'o C-00 continua sugerido (confira se cabe) e o plano vai no chão comum: ' + JSON.stringify(pl));
+    /* e com o produto JÁ no C-00 (mais do mesmo), o mesmo */
+    r = vol({ posicoes: semAlto, ocupacao: { 'C-00-01-01': [{ empresa: 'good', sku: 'PUFE', qtd: 30, master: true, por_caixa: 10 }] } });
+    assert.deepStrictEqual(cods(r), ['C-00-01-01', 'C-01-01-01', 'C-01-01-02']);
+    /* só o C-00 no galpão inteiro: ele, sem "vai no chão" (não há outra) */
+    r = vol({ posicoes: { 'C-00-01-01': POS['C-00-01-01'] } });
+    assert.deepStrictEqual([cods(r), r.avisos, r.sugestoes[0].no_chao], [['C-00-01-01'], [], undefined]);
+    /* com posição no alto, nada do chão entra (a regra de sempre) */
+    assert.deepStrictEqual(cods(vol()), ['C-00-01-01', 'C-01-04-01']); }
   /* o plano (encher): enche o C-00 com o que cabe e o resto vai pro alto */
   r = vol({ livre: (c) => (c === 'C-00-01-01' ? 40 : 500), quantas: W.QUANTAS_PLANO });
   const e = W.encher(r.sugestoes, 60, 10);

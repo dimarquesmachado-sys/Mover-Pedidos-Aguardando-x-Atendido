@@ -133,8 +133,8 @@
   {
    "nome": "l12 a reserva sem o chão quando o alto não tem",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "  if (!cand.length && parte === 'reserva' && !soBaixo) {",
-   "para": "  if (false) {"
+   "de": "if (!cand.some((q) => q.avulso !== true) && parte === 'reserva' && !soBaixo) {",
+   "para": "if (false) {"
   },
   {
    "nome": "l13 o chão calado",
