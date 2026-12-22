@@ -113,9 +113,18 @@ assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'endereco
   const g = E.doGalpao(), pz = g.posicoes['C-00-01-01'];
   assert.ok(pz && E.ZONAS.indexOf(pz.zona) >= 0 && pz.metros === d.predios['C-00'], 'o esforço do C-00-01-01: zona e metros — ' + JSON.stringify(pz)); }
 
-/* ═══ F — as medidas ═══ */
+/* ═══ F — as medidas: a madeira do C-00 (o Lucas, 22/12: "47cm largura", "640cm altura", "120cm profundidade") ═══ */
 { const m = MED.todas().medidas['C-00'];
-  assert.deepStrictEqual([m.codigo, m.tipo, m.niveis, m.aptos, m.vao, m.niveis_med.length, m.niveis_med[0].chao, m.niveis_med[0].largura], ['C-00', 'palete', 1, 1, null, 1, true, null], 'o C-00 na 📏 Medidas, sem medida inventada (a equipe mede)'); }
+  assert.deepStrictEqual([m.codigo, m.avulso, m.vao, m.prof, m.prof_fixa, m.folga, m.montante, m.situacao, m.faltam, m.total, m.iniciais.slice().sort(), m.origem_inicial],
+    ['C-00', true, 47, 120, false, 640, null, 'completo', 0, 3, ['folga', 'prof', 'vao'], 'medição do Lucas, 22/12'], 'o C-00 na 📏 Medidas com a medição do Lucas (o ponto de partida, pra conferir)');
+  assert.deepStrictEqual(m.niveis_med, [{ nivel: 1, altura: 0, perfil: null, chao: true, livre: 640, largura: 47, aptos: 1, carga: { largura: 47, fundo: 120, altura: 640, cabe_largura: true, cabe_altura: true } }],
+    'a carga é a da MADEIRA: 47 × 120, até 640 — sem a base do palete, sem folga dos lados, sem a folga da empilhadeira');
+  assert.deepStrictEqual(MED.camposDe(P.predio('C-00')), [{ campo: 'vao' }, { campo: 'prof' }, { campo: 'folga' }], 'o que se mede nele: a largura, o fundo e a altura (não tem coluna nem longarina)');
+  assert.deepStrictEqual(MED.cargaAvulso(null, 120, 640), { largura: null, fundo: 120, altura: 640, cabe_largura: null, cabe_altura: true }, 'sem a largura: sem número (nunca zero)');
+  assert.deepStrictEqual(MED.cargaAvulso(0, -1, 0), { largura: null, fundo: null, altura: null, cabe_largura: null, cabe_altura: null });
+  /* o C-01, do lado, continua porta-palete: o fundo fixo do palete e a conta do palete */
+  const m1 = MED.todas().medidas['C-01'];
+  assert.deepStrictEqual([m1.avulso, m1.prof, m1.prof_fixa, m1.niveis_med[0].carga.fundo], [undefined, 120, true, 125]); }
 
 /* (Codex #1463) a ROTA da faixa (a prévia dos 🏷️ Endereços) diz o lado da planta: C 00–04 do lado esquerdo sai com o C-00; do direito, sem */
 const _rotaFaixa = (async () => {
@@ -128,18 +137,31 @@ const _rotaFaixa = (async () => {
   assert.deepStrictEqual([soZero.st, /não gerou nenhum endereço/.test(soZero.o.erro)], [400, true], 'só o C-00, pelo lado direito: nada');
 })();
 
-/* (Codex #1463) "cabem N": o C-00 não é a posição de um palete PBR inteiro — MESMO medido, a conta do palete não vale ali (dava 0, ou
-   um palete cheio): sem número, com o motivo. O C-01, do lado, continua com a conta dele */
+/* "cabem N" no C-00 (Codex #1463 + a medida do Lucas): o lugar é a madeira (47 × 120 × a altura), NUNCA a régua do palete PBR (que dava 0:
+   o palete de 1 m "não entra" em 47 cm). Sem alguma medida: sem número. O C-01, do lado, continua com a conta do palete */
 { const PAL = require('../lib/galpao-palete');
-  const r = MED.salvar({ codigo: 'C-00', mudancas: [{ campo: 'vao', valor: 100 }, { campo: 'folga', valor: 150 }] }, 'chefe', Date.UTC(2026, 11, 22, 1));
-  assert.ok(r.ok, 'a equipe mediu o C-00: ' + JSON.stringify(r).slice(0, 200));
-  const m0 = MED.todas().medidas['C-00'], m1 = MED.todas().medidas['C-01'];
-  assert.deepStrictEqual([m0.avulso, m1.avulso], [true, undefined], 'a medida diz que o C-00 é avulso');
-  const caixa = { l: 20, a: 20, p: 20 };
-  assert.deepStrictEqual(PAL.capacidade(m0, m0.niveis_med[0], caixa), { caixas: null, motivo: 'avulso' }, 'sem número no C-00 — nunca 0, nunca o palete cheio');
-  const semMarca = Object.assign({}, m0); delete semMarca.avulso;
-  const c1 = PAL.capacidade(semMarca, semMarca.niveis_med[0], caixa);
-  assert.deepStrictEqual([c1.caixas, c1.limitado_por], [0, 'largura'], 'sem a marca, a régua do palete inteiro respondia 0 (o caso do Codex): ' + JSON.stringify(c1).slice(0, 160)); }
+  const m0 = MED.todas().medidas['C-00'], n0 = m0.niveis_med[0];
+  assert.deepStrictEqual(PAL.lugarDoNivel(m0, n0), { tipo: 'avulso', largura: 47, fundo: 120, altura: 640 });
+  const c = PAL.capacidade(m0, n0, { l: 20, a: 20, p: 20 });
+  assert.deepStrictEqual([c.por_camada, c.camadas, c.caixas], [12, 32, 384], 'caixa de 20 cm: 2 × 6 por camada na madeira de 47 × 120, 32 camadas em 640 cm — ' + JSON.stringify(c).slice(0, 160));
+  assert.deepStrictEqual([PAL.capacidade(m0, n0, { l: 60, a: 60, p: 130 }).caixas], [0], 'a caixa maior que a madeira (de qualquer lado) não cabe — 0 é de caixa medida que não cabe');
+  /* a equipe corrige a altura pra onde empilha de verdade: a conta segue a medida */
+  let r = MED.salvar({ codigo: 'C-00', mudancas: [{ campo: 'folga', valor: 180 }] }, 'lucas', Date.UTC(2026, 11, 22, 19));
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 160));
+  let m = MED.todas().medidas['C-00'];
+  assert.deepStrictEqual([m.folga, m.iniciais.slice().sort(), PAL.capacidade(m, m.niveis_med[0], { l: 20, a: 20, p: 20 }).caixas], [180, ['prof', 'vao'], 108], 'com 180 cm: 9 camadas de 12');
+  /* o que ele não tem não se grava (a coluna, a longarina) */
+  r = MED.salvar({ codigo: 'C-00', mudancas: [{ campo: 'montante', valor: 9 }] }, 'lucas', Date.UTC(2026, 11, 22, 19, 1));
+  assert.deepStrictEqual([r.ok, /não tem a medida/.test(r.erro)], [false, true]);
+  /* apagada a largura: sem número, com o motivo — nunca 0 */
+  r = MED.salvar({ codigo: 'C-00', mudancas: [{ campo: 'vao', valor: '' }] }, 'lucas', Date.UTC(2026, 11, 22, 19, 2));
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 160));
+  m = MED.todas().medidas['C-00'];
+  assert.deepStrictEqual([m.vao, m.situacao, PAL.capacidade(m, m.niveis_med[0], { l: 20, a: 20, p: 20 })], [null, 'parcial', { caixas: null, motivo: 'sem_medida' }]);
+  /* sem a marca de avulso, a régua do palete inteiro respondia 0 (o caso do Codex) */
+  const semMarca = Object.assign({}, m0, { niveis_med: [Object.assign({}, n0, { carga: MED.cargaPalete(100, 1, 150) })] }); delete semMarca.avulso;
+  const c1 = PAL.capacidade(semMarca, semMarca.niveis_med[0], { l: 20, a: 20, p: 20 });
+  assert.deepStrictEqual([c1.caixas, c1.limitado_por], [0, 'largura'], JSON.stringify(c1).slice(0, 160)); }
 
 /* ═══ G — o admin muda pelo painel ═══ */
 { let r = P.mudar({ acao: 'defeito', codigo: 'C-00', defeito: true }, 'chefe', Date.UTC(2026, 11, 22, 1));
