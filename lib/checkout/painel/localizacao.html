@@ -1000,6 +1000,7 @@ const RE_END = /^(?:(LOC-)?[A-Z]{1,2}-\d{1,2}-\d{1,2}-\d{1,2}|LOC-[A-Z]{1,2}\d{6
 const RE_ANTIGO = /^(LOC-)?[A-Z]{1,2}\d{2}-\d(-[1-9])?$/i;
 const ehPosicao = (t) => RE_END.test(t) || RE_ANTIGO.test(t);
 const RE_ETIQUETA_NO_FIM = /LOC-(?:[A-Z]{1,2}-\d{2}-\d{2}-\d{2}|[A-Z]{1,2}\d{6}|[A-Z]{1,2}\d{2}-\d(?:-[1-9])?)$/i;   /* a etiqueta de uma posição bipada DEPOIS do número */
+let especialAtual = null;   /* (22/12) a posição aberta é a ESPECIAL (o C-00): { limite, produtos | null, lista } — senão null */
 let atual = null;          /* { endereco, itens, vizinha, defeito, ocupacao } — a posição aberta (16/12: e o quanto ela está cheia) */
 let escolhido = null;      /* produto escolhido pra lançar na posição aberta */
 /* ── 01/12 — o INVENTÁRIO: a planta em dados (GET /enderecos-planta), o que está contado (GET /localizacao-tudo, indexado
@@ -1285,6 +1286,7 @@ async function abrirLocal(cod, rolar){
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) return;   /* o estoquista já foi pra outro lugar */
     if (!j.endereco) { msg('msgIr', '⚠️ ' + j.codigo + ' não está cadastrado — imprima a etiqueta em 🏷️ Endereços e etiquetas', 'erro'); return false; }
+    especialAtual = j.especial || null;   /* (22/12: a posição especial — o C-00) */
     atual = { endereco: j.endereco, itens: j.itens, vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;
     msg('msgIr', '');
     $('produto').hidden = true; produtoAtual = null; plantaEm('casa');
@@ -1339,7 +1341,7 @@ function desenharLocal(){
   h += '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div>' +
        '<div id="msgAdd" class="msg"></div><div id="desfAqui" class="desf-aqui" hidden></div><div id="escolha"></div></div>';
   h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + '</span></div>' +
-       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
+       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila)) + especialTag(especialAtual);
   if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
@@ -1667,6 +1669,15 @@ const capTag = (c, varios) => {
 /* 16/12 — 🧱 QUANTO A POSIÇÃO ESTÁ CHEIA pela conta das medidas (a rota manda `ocupacao`, com todos os produtos dela, das duas empresas
    do galpão — lib/galpao-palete › ocupacaoDaPosicao): "🧱 13% cheia"; passou de 100%, o mesmo selo em vermelho (a medida da posição ou de
    alguma caixa está errada, ou a contagem — o porquê no toque; curto pra caber numa linha no celular de 320 px). Sem a conta de algum produto, ou sem a resposta da outra empresa: nada (nunca um chute) */
+/* 22/12 — A POSIÇÃO ESPECIAL (o C-00, a de volume — o dono: "produto repetido, no máximo uns 3 diferentes só nesse lugar" … "C-00 é
+   especial"): a posição aberta diz quantos produtos diferentes tem, das duas empresas (a rota manda `especial`); passou do combinado,
+   em alerta; sem saber o da outra empresa, diz que não sabe */
+const especialTag = (e) => {
+  if (!e || typeof e !== 'object') return '';
+  const lim = Number(e.limite) || 3;
+  if (e.produtos == null) return '<div class="msg alerta">📦 Posição de volume (até ' + lim + ' produtos diferentes): não deu pra ver o que a outra empresa tem nela.</div>';
+  return '<div class="msg' + (e.produtos > lim ? ' alerta' : '') + '">' + (e.produtos > lim ? '⚠️' : '📦') + ' Posição de volume: <b>' + e.produtos + ' de ' + lim + '</b> produtos diferentes' + (e.produtos > lim ? ' — passou do combinado' : '') + '.</div>';
+};
 const ocupacaoTag = (o) => {
   if (!o || typeof o.ocupacao !== 'number' || !(o.ocupacao >= 0)) return '';
   const pct = Math.round(o.ocupacao * 100);
@@ -1838,6 +1849,7 @@ async function recarregar(feito, vez, cod, semRolar){
   try {
     const j = await api('/localizacao-ver?codigo=' + encodeURIComponent(cod));
     if (vez !== vezTela) { gravouLonge(feito); return; }
+    especialAtual = j.especial || null;   /* (22/12: a posição especial — o C-00) */
     atual = { endereco: j.endereco || atual.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.endereco ? j.defeito === true : atual.defeito, ocupacao: j.ocupacao || null }; escolhido = null;
     desenharLocal();
     msg('msgAdd', feito || '', 'ok');
@@ -3171,6 +3183,7 @@ async function atualizarPosicao(cod){
   try {
     const j = await posicaoSemRecarregar(cod);
     if (vez !== vezTela || posicaoAberta() !== cod || telaOcupada() || !j.endereco) return;   /* (ficou ocupada enquanto vinha: pendente) */
+    especialAtual = j.especial || null;   /* (22/12: a posição especial — o C-00) */
     atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;
     desenharLocal();
     atualizou = true;

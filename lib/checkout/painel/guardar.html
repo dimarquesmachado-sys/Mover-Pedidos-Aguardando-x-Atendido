@@ -927,8 +927,12 @@ async function guPosBipada(){
       dizer('', '', 'msgGuardar'); som(false);
       return;
     }
+    /* 22/12 — A POSIÇÃO ESPECIAL (o C-00 — o dono: "produto repetido, no máximo uns 3 diferentes só nesse lugar" … "C-00 é especial …
+       tem q ter tratamento diferente"): quem escolhe o que vai pra lá é a equipe — o sistema nunca a sugere, então NÃO pergunta "por que
+       aqui?"; e, quando o produto é novo nela, diz quantos diferentes já estão lá (avisa no 4º, sem travar) */
+    const esp = r.especial && typeof r.especial === 'object' ? r.especial : null;
     /* (17/12, 6g2b2) fora da sugestão: pergunta o porquê antes da quantidade (a resposta: guMotivo) */
-    const fora = foraDaSugestao(g0, cod);
+    const fora = esp ? null : foraDaSugestao(g0, cod);
     if (fora) {
       g0.perguntaMot = { pos: cod, ja: it ? it.qtd : null, sugeridas: fora.primeiras };
       const sugs = fora.primeiras.map((c) => '<b class="nw">' + esc(c) + '</b>').join(' · ');
@@ -945,9 +949,22 @@ async function guPosBipada(){
     $('fGuQtd').value = '';
     dizer('', '', 'msgGuardar');
     mostrarGuardar();
+    /* (Codex #1476) "já está lá" é o PRODUTO, não a linha: a caixa 2 dele na posição (`PUFE-parte2`, com `do_volume: 'PUFE'`) é ele —
+       guardar a caixa 1 não é um produto novo. Só os desta empresa (o da vizinha com o mesmo código é outro) */
+    { const jaLa = (r.itens || []).some((x) => !x.empresa && chave(x.do_volume || x.sku) === chave(g0.sku));
+      const av = avisoEspecial(esp, cod, jaLa); if (av) dizer(av.t, av.tipo, 'msgGuardar'); }
     som(true);
   } catch (e) { if (gu === g0) { dizer(e.message, 'erro', 'msgGuardar'); $('fGuPos').select(); som(false); } }
   finally { ocupado = false; }
+}
+/* (22/12) o que dizer ao bipar a posição especial com um produto que AINDA NÃO está nela → { t, tipo } | null. Com o produto já lá,
+   nada (mais do mesmo é o uso dela). Sem saber o que a outra empresa tem (`produtos: null`), diz que não sabe — nunca "cabe mais um" */
+function avisoEspecial(esp, cod, jaTem){
+  if (!esp || jaTem) return null;
+  const lim = Number(esp.limite) || 3;
+  if (esp.produtos == null) return { t: '⚠️ ' + cod + ' é a posição de volume (até ' + lim + ' produtos diferentes): não deu pra ver o que a outra empresa tem nela — confira antes de pôr mais um.', tipo: 'alerta' };
+  if (esp.produtos >= lim) return { t: '⚠️ ' + cod + ' já tem ' + esp.produtos + ' produtos diferentes — o combinado é até ' + lim + '. Pode guardar, se for o caso.', tipo: 'alerta' };
+  return { t: '📦 ' + cod + ' é a posição de volume: ' + esp.produtos + ' de ' + lim + ' produtos diferentes.', tipo: '' };
 }
 /* (13/12) a resposta da pergunta da área de defeito. Sim: segue pra quantidade, com a marca que vai no envio. Não: volta ao bipe
    (nada foi guardado). Toda entrada na quantidade diz a marca: esta (sim), a posição boa (não — guPosBipada) e a tentativa sem
