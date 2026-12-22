@@ -236,16 +236,17 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
   for (const f of ['function volumesHtml(', 'function imprimirVolume(', 'async function salvarVolumes(']) assert.ok(html.includes(f), f);
   assert.ok(html.includes("postJson('{{PREFIXO}}/produto-volumes', { sku: buscaProd.sku, volumes: v })"), 'o Salvar vai na rota da empresa');
   assert.ok(html.includes("imprimirEtiquetaProduto(Object.assign({}, buscaProd, { parte: i > 1 ? i : undefined, volumes: n }))"), 'o botão de cada volume imprime aquela parte');
-  const doPainel = new Function('esc', 'souAdmin', html.slice(html.indexOf('function volumesHtml('), html.indexOf('function imprimirVolume(')) + ';return volumesHtml;');
+  /* (22/12: a linha do peso e da medida de cada caixa é do painel-volumes.js — provada em scripts/teste-produto-volumes-caixas.js) */
+  const doPainel = new Function('esc', 'souAdmin', 'volumesCaixasHtml', html.slice(html.indexOf('function volumesHtml('), html.indexOf('function imprimirVolume(')) + ';return volumesHtml;');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const vh = doPainel(esc, () => false);
+  const vh = doPainel(esc, () => false, () => '');
   assert.strictEqual(vh({ sku: 'X' }), '', 'um volume, sem admin: nada');
   const dois = vh({ sku: 'GH1T', volumes: 2 });
   assert.ok(dois.includes('<b>2 volumes</b>') && dois.includes('imprimirVolume(1)') && dois.includes('imprimirVolume(2)') && !dois.includes('imprimirVolume(3)') && !dois.includes('volQtd'), dois);
   assert.ok(vh({ sku: 'GH1T', volumes: 2, parte: 2 }).includes('Este código é o VOLUME 2 de 2 do GH1T'));
   assert.ok(vh({ sku: 'GH1T', volumes: null }).includes('não se sabe agora'));
   assert.strictEqual(vh({ sku: 'K', kit: true, volumes: 2 }), '', 'kit e pai: os volumes são dos produtos deles');
-  const adm = doPainel(esc, () => true)({ sku: 'GH1T', volumes_bling: 2 });
+  const adm = doPainel(esc, () => true, () => '')({ sku: 'GH1T', volumes_bling: 2 });
   assert.ok(adm.includes('id="volQtd"') && adm.includes('value="1"') && adm.includes('(no Bling: 2)') && adm.includes('salvarVolumes()'), adm);
 
   _fim = true;
