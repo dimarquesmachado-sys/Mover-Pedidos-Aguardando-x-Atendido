@@ -19,8 +19,8 @@
   {
    "nome": "o3 o que a pessoa fechou reabre na lista atualizada",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "      planoJaVeio.add(n.id);\n",
-   "para": "      void 0;\n"
+   "de": "  planoJaVeio.add(id);   /* (o Codex, #1474)",
+   "para": "  void 0;   /* (o Codex, #1474)"
   },
   {
    "nome": "o4 a nota que reabre não ganha o plano",
@@ -31,8 +31,8 @@
   {
    "nome": "o5 todas as notas pedidas juntas",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "      await abrirPlano(n.id);\n    }\n  } finally { abrindoPlanos = false; }",
-   "para": "      abrirPlano(n.id);\n    }\n  } finally { abrindoPlanos = false; }"
+   "de": "      await abrirPlano(n.id);   /* (marca a nota como vista) */",
+   "para": "      abrirPlano(n.id);   /* (marca a nota como vista) */"
   },
   {
    "nome": "o6 a fila trava depois da 1ª rodada",
@@ -43,8 +43,8 @@
   {
    "nome": "o8 só a 1ª nota ganha o plano",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "      await abrirPlano(n.id);\n    }\n  } finally",
-   "para": "      await abrirPlano(n.id); break;\n    }\n  } finally"
+   "de": "      await abrirPlano(n.id);   /* (marca a nota como vista) */\n    }",
+   "para": "      await abrirPlano(n.id); break;\n    }"
   }
  ]
 }

@@ -623,12 +623,12 @@ async function abrirPlanosSozinho(){
     for (;;) {
       const n = ultima && Array.isArray(ultima.notas) ? ultima.notas.find((x) => !planoJaVeio.has(x.id) && !planos[x.id] && !fechadas.has(x.id) && temPlano(x)) : null;
       if (!n) break;
-      planoJaVeio.add(n.id);
-      await abrirPlano(n.id);
+      await abrirPlano(n.id);   /* (marca a nota como vista) */
     }
   } finally { abrindoPlanos = false; }
 }
 async function abrirPlano(id){
+  planoJaVeio.add(id);   /* (o Codex, #1474) quem mexeu no plano desta nota — abriu ou fechou, no botão ou sozinho — decidiu: a fila não volta nela */
   if (planos[id]) { delete planos[id]; mostrar(ultima); return; }   /* (aberto: o botão fecha — abrir de novo monta outro, com a contagem de agora) */
   const n = ultima && ultima.notas.find((x) => x.id === id);
   if (!n || !temPlano(n)) return;

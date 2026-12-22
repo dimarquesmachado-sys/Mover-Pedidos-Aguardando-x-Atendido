@@ -91,6 +91,21 @@ function montar(estado) {
   s2.shift()(); await folga();
   assert.ok(p.aberto('81') && p.aberto('82'));
 
+  /* (o Codex, #1474) com a 1ª ainda montando, a pessoa ABRE e FECHA o plano da 2ª no botão: quando a 1ª termina, a fila não reabre a 2ª */
+  notas = [nota(85, [it('G1', 4)]), nota(86, [it('H1', 6)])];
+  const s3 = []; p = montar({ lista: est.lista, onde: (sku, qtd) => new Promise((ok) => s3.push(() => ok(plano(sku, qtd)))) }); await folga();
+  await p.clicar({ acao: 'plano', id: '86' });   /* abriu no botão (pede o H1) */
+  assert.deepStrictEqual(p.pedidos, ['G1×4', 'H1×6']);
+  await p.clicar({ acao: 'plano', id: '86' });   /* e fechou */
+  s3.shift()(); await folga(); s3.shift()(); await folga();
+  assert.deepStrictEqual([p.pedidos, p.aberto('86'), p.aberto('85')], [['G1×4', 'H1×6'], false, true], 'o plano que a pessoa fechou no botão, no meio da fila, fica fechado e não é pedido de novo');
+  /* e o que a pessoa abriu no botão antes da vez dele não é fechado nem pedido duas vezes pela fila */
+  notas = [nota(87, [it('I1', 4)]), nota(88, [it('J1', 6)])];
+  const s4 = []; p = montar({ lista: est.lista, onde: (sku, qtd) => new Promise((ok) => s4.push(() => ok(plano(sku, qtd)))) }); await folga();
+  await p.clicar({ acao: 'plano', id: '88' });
+  while (s4.length) { s4.shift()(); await folga(); }
+  assert.deepStrictEqual([p.pedidos, p.aberto('87'), p.aberto('88')], [['I1×4', 'J1×6'], true, true], 'aberto no botão antes da vez: segue aberto, pedido uma vez só');
+
   /* ═══ E ═══ */
   notas = [nota(91, [it('E1', 1)])];
   p = montar(est); await folga();
