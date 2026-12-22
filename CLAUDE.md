@@ -150,6 +150,13 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   `lib/galpao-medidas` › `cargaAvulso`, `lib/galpao-palete` › `lugarDoNivel`). Sem alguma das três, sem número. A altura é a medida
   (640 cm, quase o teto): se na prática empilha menos, quem corrige é a equipe, na 📏 Medidas.
 - O lado dele é o DITO na planta (esquerdo), não o par/ímpar da conta — a faixa dos 🏷️ Endereços pergunta à planta.
+- **É uma posição ESPECIAL** (o dono, 22/12): "a gente tá usando umas caixas grandes e volumosas, pq como só tem 1 nível, precisa ser
+  caixa forte grande e produto repetido, no máximo uns 3 diferentes só nesse lugar … Coisa fácil, grande e leve, com caixa boa" …
+  "C-00 é especial … tem q ter tratamento diferente". Quem escolhe o que vai pra lá é a EQUIPE (bipando a posição). A posição leva a
+  marca `avulso` (`lib/galpao-esforco`) e toda escolha automática a respeita: **nunca é casa de separação** (nem fixada —
+  `lib/galpao-casa`); o **onde guardar e o roteiro nunca a sugerem sozinhos** — só com o produto JÁ LÁ (mais do mesmo, mesmo com outro
+  produto junto — `lib/galpao-guardar-onde`); o **🧩 juntar e a 🔁 troca não mexem nela** (`rotas-galpao-local` › `galpaoDasDuas`). A
+  reposição pode buscar caixa lá (é reserva). `scripts/teste-galpao-posicao-especial.js`. Engine novo que escolhe posição: respeitar a marca.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 
