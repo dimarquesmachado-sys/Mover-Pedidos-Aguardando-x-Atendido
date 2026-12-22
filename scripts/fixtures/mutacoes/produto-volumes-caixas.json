@@ -1,0 +1,267 @@
+{
+ "origem": "22/12/2026 — ⚖️📏 o peso e a medida de cada caixa do produto em mais de um volume (docs/PRODUTO-VOLUMES.md; o dono: \"Os dois … Entao os 2 podem.\")",
+ "_nota": "lib/produto-volumes-caixas, a rota /produto-volumes-caixa, vol_caixas na busca, o peso e o volume no WMS e as duas telas",
+ "testes": [
+  "scripts/teste-produto-volumes-caixas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o peso zero é aceito",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "return n >= 0.01 && n <= MAX_KG ? n : null;",
+   "para": "return n <= MAX_KG ? n : null;"
+  },
+  {
+   "nome": "m2 o produto de 1 volume ganha caixa",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (!(vols >= 2)) return { ok: false, st: 409,",
+   "para": "if (false) return { ok: false, st: 409,"
+  },
+  {
+   "nome": "m3 a caixa além dos volumes",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (n > vols) return { ok: false, st: 409,",
+   "para": "if (false) return { ok: false, st: 409,"
+  },
+  {
+   "nome": "m4 grava por cima do arquivo ilegível",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "  const l = ler(dir);\n  if (!l.ok) return { ok: false, st: 409, erro: l.erro + ' — nada foi mudado' };\n  const era",
+   "para": "  const l0 = ler(dir), l = l0.ok ? l0 : { ok: true, skus: {}, historico: [] };\n  const era"
+  },
+  {
+   "nome": "m5 o igual regrava",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if ((era ? era.kg : undefined) === nova.kg && mesma(",
+   "para": "if (false && mesma("
+  },
+  {
+   "nome": "m6 o peso que não veio apaga o de antes",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (temKg ? kg != null : era && era.kg != null) nova.kg = temKg ? kg : era.kg;",
+   "para": "if (temKg && kg != null) nova.kg = kg;"
+  },
+  {
+   "nome": "m7 a medida que não veio apaga a de antes",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (temMed ? !!med : era && era.medida) nova.medida = temMed ? med : Object.assign({}, era.medida);",
+   "para": "if (temMed && med) nova.medida = med;"
+  },
+  {
+   "nome": "m8 a caixa 2 sem peso leva o do produto",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "for (let i = 2; i <= n; i++) if (cx[i] && cx[i].kg != null) skus[VOL.codigoDaParte(k, i).toUpperCase()] = { bruto: cx[i].kg, liquido: null, da_caixa: true };",
+   "para": "for (let i = 2; i <= n; i++) skus[VOL.codigoDaParte(k, i).toUpperCase()] = pz.skus[k];"
+  },
+  {
+   "nome": "m9 o peso do Bling guardado é mexido",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "const skus = Object.create(pz.skus);",
+   "para": "const skus = pz.skus;"
+  },
+  {
+   "nome": "m10 o registro ilegível sem dizer",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (!l.ok) return Object.assign({}, pz, { caixas_erro: l.erro });",
+   "para": "if (!l.ok) return pz;"
+  },
+  {
+   "nome": "m11 o m³ da caixa errado",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "Math.round(m.l * m.a * m.p * 1e3) / 1e9",
+   "para": "Math.round(m.l * m.a * m.p * 1e2) / 1e9"
+  },
+  {
+   "nome": "m12 a tela recebe o nome de quem informou",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "o[i] = Object.assign({}, caixas[i].kg != null",
+   "para": "o[i] = Object.assign({ por: caixas[i].por }, caixas[i].kg != null"
+  },
+  {
+   "nome": "m13 a caixa 1 informada não vale no peso",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (cx[1] && cx[1].kg != null) skus[k] =",
+   "para": "if (false) skus[k] ="
+  },
+  {
+   "nome": "m14 a caixa 1 informada perde o ID do produto",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "Object.assign({}, pz.skus[k] && pz.skus[k].id != null ? { id: pz.skus[k].id } : {}, { bruto: cx[1].kg,",
+   "para": "Object.assign({}, { bruto: cx[1].kg,"
+  },
+  {
+   "nome": "m15 a caixa lida no produto que deixou de ter volumes",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "for (let i = 1; i <= n; i++) if (cx[i]) caixas[i] = copia(cx[i]);",
+   "para": "for (const i of Object.keys(cx)) caixas[i] = copia(cx[i]);"
+  },
+  {
+   "nome": "r1 sem sessão grava",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    if (!sess) { json(res, 401, { ok: false, erro: 'precisa estar logado pra informar o peso e a medida da caixa' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 de outro site grava",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    if (csrfCx) { json(res, 403, { ok: false, erro: csrfCx }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 só o admin informa",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "    const dados = Object.assign({}, 'kg' in body",
+   "para": "    if (souAdmin(quem) !== true) { json(res, 403, { ok: false, erro: 'só o admin' }); return true; }\n    const dados = Object.assign({}, 'kg' in body"
+  },
+  {
+   "nome": "r4 o produto da vizinha grava aqui",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "if (dona && dona !== EU) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r5 qualquer empresa passa pela vizinha",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "if (!viz || viz.id !== dona || !viz.catalogo",
+   "para": "if (!viz || !viz.catalogo"
+  },
+  {
+   "nome": "r6 a resposta leva quem informou",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "caixa: enxuta(r.caixa) }",
+   "para": "caixa: r.caixa }"
+  },
+  {
+   "nome": "r7 o peso que não veio vira apagar",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "'kg' in body ? { kg: body.kg } : {}",
+   "para": "{ kg: body.kg == null ? null : body.kg }"
+  },
+  {
+   "nome": "c1 o registro ilegível vira ninguém informou (por código)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        r.vol_caixas = null;\n        if (cx.ok)",
+   "para": "        r.vol_caixas = {};\n        if (cx.ok)"
+  },
+  {
+   "nome": "c2 o registro ilegível vira ninguém informou (por nome)",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const caixasDo = (k, n) => { if (!cxs.ok) return null;",
+   "para": "const caixasDo = (k, n) => { if (!cxs.ok) return {};"
+  },
+  {
+   "nome": "c3 a busca por código sem as caixas",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (cx.ok) r.vol_caixas = PVC.paraTela(cx.caixas);",
+   "para": "if (cx.ok) r.vol_caixas = {};"
+  },
+  {
+   "nome": "c4 a caixa da vizinha gravada sem conferir",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "definirCaixa: (sku, parte, dados, por, agora) => (tabelaDir ? PVC.definir(tabelaDir, sku, parte, dados, por, agora) :",
+   "para": "definirCaixa: (sku, parte, dados, por, agora) => (false ? PVC.definir(tabelaDir, sku, parte, dados, por, agora) :"
+  },
+  {
+   "nome": "l1 o WMS pesa sem as caixas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const pesosDoGalpao = () => PVC.pesoComCaixas(CACHE_DIR, GPESOS.lerArquivo(CACHE_DIR));",
+   "para": "const pesosDoGalpao = () => GPESOS.lerArquivo(CACHE_DIR);"
+  },
+  {
+   "nome": "l2 a medida da caixa 2 não entra no mapa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign({ m3: mcx ? mcx.m3 : null }, adm",
+   "para": "Object.assign({ m3: null }, adm"
+  },
+  {
+   "nome": "l3 a caixa 1 informada segue com o volume do produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ": mcx ? Object.assign(daTabela(x), { m3: mcx.m3 }) : daTabela(x);",
+   "para": ": daTabela(x);"
+  },
+  {
+   "nome": "i1 o kit e o pai ganham caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!p || !p.sku || p.pai || p.kit) return null;\n    var cx = ehLinhaDeCaixa(p), de",
+   "para": "if (!p || !p.sku) return null;\n    var cx = ehLinhaDeCaixa(p), de"
+  },
+  {
+   "nome": "i2 o produto de 1 volume ganha caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!cx && !(de >= 2)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "i3 o registro que não leu deixa gravar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!c.sabe) return '<div class=\"cx-pm\" id=\"cxPM\">",
+   "para": "if (false) return '<div class=\"cx-pm\" id=\"cxPM\">"
+  },
+  {
+   "nome": "i4 os campos já abertos",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<span class=\"cx-pm-campos\" hidden><span class=\"pm-g\">'",
+   "para": "'<span class=\"cx-pm-campos\"><span class=\"pm-g\">'"
+  },
+  {
+   "nome": "i5 a medida pela metade passa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!l && !a && !p) corpo.medida = null;\n    else {\n      var tres",
+   "para": "if (!l || !a || !p) corpo.medida = null;\n    else {\n      var tres"
+  },
+  {
+   "nome": "i6 gravar mexe no que veio da busca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var o = {}, reg = {}, k;",
+   "para": "var o = {}, reg = p.vol_caixas || {}, k;"
+  },
+  {
+   "nome": "i7 o peso acima do limite passa na tela",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "|| Number(kg.replace(',', '.')) > 2000) return { erro: 'Peso da caixa",
+   "para": ") return { erro: 'Peso da caixa"
+  },
+  {
+   "nome": "v1 os campos do painel já abertos",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "'<span class=\"campos\" hidden>'",
+   "para": "'<span class=\"campos\">'"
+  },
+  {
+   "nome": "v2 o vazio do painel não apaga",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "  if(!kg) corpo.kg = null;\n  else if(!/^\\d{1,4}",
+   "para": "  if(!kg) corpo.kg = undefined;\n  else if(!/^\\d{1,4}"
+  },
+  {
+   "nome": "v3 a medida pela metade passa no painel",
+   "arquivo": "lib/checkout/painel/painel-volumes.js",
+   "de": "  if(!l && !a && !p) corpo.medida = null;\n  else {\n    for(const [x, nome]",
+   "para": "  if(!l || !a || !p) corpo.medida = null;\n  else {\n    for(const [x, nome]"
+  },
+  {
+   "nome": "h1 o 📍 Mapeamento sem a linha da caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    INV.caixaPMHtml(p) +   /*",
+   "para": "    '' +   /*"
+  },
+  {
+   "nome": "h2 o produto da vizinha gravado sem a dona",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p))",
+   "para": "Object.assign({ sku: c.base, parte: c.n }, l.corpo)"
+  },
+  {
+   "nome": "h3 a 🔎 Buscar produto sem as caixas",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    h += volumesCaixasHtml(p, n);",
+   "para": "    h += '';"
+  },
+  {
+   "nome": "o1 a rota montada sem dizer a empresa",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "souAdmin: _souAdminGalpao, empresa: cfg.id });",
+   "para": "souAdmin: _souAdminGalpao });"
+  }
+ ]
+}
