@@ -1,0 +1,105 @@
+{
+ "origem": "📦 A caixa 2+ do produto em mais de um volume no WMS (22/12; o dono: \"Cada caixa na sua posição\")",
+ "_nota": "lib/galpao-volume.js, o 📍 Mapeamento (rotas-galpao-local + inventario-galpao + localizacao.html) e o ✅ Aprovar (rotas-galpao-aprovar).",
+ "testes": [
+  "scripts/teste-galpao-volume.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 a parte com erro (parte3 de 2) vira caixa",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "  if (!p || p.erro) return null;",
+   "para": "  if (!p) return null;"
+  },
+  {
+   "nome": "g2 o produto do Bling da caixa é a própria caixa",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "function skuDoBling(dir, sku) { const p = parte(dir, sku); return p ? p.base : sku; }",
+   "para": "function skuDoBling(dir, sku) { return sku; }"
+  },
+  {
+   "nome": "l1 a caixa grava localização no Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (caixaDe(k)) return { ok: true, mantida: true, caixa: true };",
+   "para": "    if (false) return { ok: true, mantida: true, caixa: true };"
+  },
+  {
+   "nome": "l2 a caixa pergunta de kit ao Bling",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (caixaDe(sku)) return {};   /* (22/12) a caixa 2+ de um produto marcado",
+   "para": "    if (false) return {};   /* (22/12) a caixa 2+ de um produto marcado"
+  },
+  {
+   "nome": "l3 a fila da caixa não é a do produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    sku = GVOL.skuDoBling(CACHE_DIR, sku);\n",
+   "para": "    ;\n"
+  },
+  {
+   "nome": "a1 a caixa entra na lista de lançar",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      if (cx) {\n        const b = r.produtos.find((x) => x.chave === cx.base);",
+   "para": "      if (false) {\n        const b = r.produtos.find((x) => x.chave === cx.base);"
+  },
+  {
+   "nome": "a2 a caixa pedida à mão é lançada",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "        if (cx) { fim({ ok: false, erro: 'é a caixa '",
+   "para": "        if (false) { fim({ ok: false, erro: 'é a caixa '"
+  },
+  {
+   "nome": "a3 o bate não compara",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "bate: (b ? b.total : 0) === p.total });",
+   "para": "bate: true });"
+  },
+  {
+   "nome": "a4 sem a caixa 2 contada não avisa",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "      for (let k = 2; n && k <= n; k++) if (!caixas.some(",
+   "para": "      for (let k = 2; false && k <= n; k++) if (!caixas.some("
+  },
+  {
+   "nome": "i1 a linha da caixa fica com o SKU do produto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    o.sku = p.sku + '-parte' + n;",
+   "para": "    o.sku = p.sku;"
+  },
+  {
+   "nome": "i2 a linha da caixa fica com o EAN",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    o.ean = ''; if ('ean_bling' in o) o.ean_bling = '';",
+   "para": "    ;"
+  },
+  {
+   "nome": "i3 a caixa 1 (parte ausente) vira caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!(n >= 2) || !p.sku) return p;",
+   "para": "    if (!p.sku) return p;"
+  },
+  {
+   "nome": "i4 as duas empresas não viram caixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (Array.isArray(o.ambas)) o.ambas = o.ambas.map(caixaDaBusca);",
+   "para": "    ;"
+  },
+  {
+   "nome": "h1 a busca da página sem a linha da caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);",
+   "para": "  ;"
+  },
+  {
+   "nome": "l4 o saldo do card pergunta pela caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "acharProduto(GVOL.skuDoBling(CACHE_DIR, codigo), sinal);",
+   "para": "acharProduto(codigo, sinal);"
+  },
+  {
+   "nome": "l5 a referência pergunta pela caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "acharProduto(GVOL.skuDoBling(CACHE_DIR, codigo), ctl.signal);",
+   "para": "acharProduto(codigo, ctl.signal);"
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+'use strict';
+/* scripts/teste-galpao-volume.js — 22/12/2026 — A CAIXA 2 EM DIANTE DO PRODUTO EM MAIS DE UM VOLUME, NO WMS (docs/PRODUTO-VOLUMES.md).
+   O dono: "Cada caixa na sua posição" — o EAN = caixa 1; GH1T-parte2 = caixa 2, cada uma com a quantidade dela na posição dela; o
+   estoque que vai pro Bling são as caixas 1, e o sistema avisa se as caixas 2 não baterem. Com as peças de produção:
+   A. lib/galpao-volume: qual SKU é caixa (só de produto marcado com 2+ volumes NESTA empresa), e de qual produto;
+   B. a tela (lib/checkout/painel/inventario-galpao): a busca que devolve o produto com `parte` vira a LINHA da caixa; o aviso da caixa 1;
+   C. o 📍 Mapeamento (rotas-galpao-local): contar a caixa 2 na posição dela — sem perguntar de kit ao Bling, sem gravar localização
+      no Bling, com a fila de pedidos do PRODUTO; a caixa 1 segue como sempre;
+   D. o ✅ Aprovar (rotas-galpao-aprovar): a caixa 2 sai da lista de lançar e vai pra carta dela (bate / não bate com a caixa 1);
+      pedida à mão, é recusada — nada vai pro Bling; e o produto com a caixa 1 contada e nenhuma caixa 2: não bate;
+   E. a página: usa a busca com as caixas e mostra o aviso.
+   Roda com: node scripts/teste-galpao-volume.js */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'galpao-vol-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+const G = require('../lib/galpao-enderecos');
+const GE = require('../lib/galpao-estoque');
+const VOL = require('../lib/produto-volumes');
+const GVOL = require('../lib/galpao-volume');
+const INV = require('../lib/checkout/painel/inventario-galpao');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+const T0 = Date.parse('2026-12-22T12:00:00Z');
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+
+(async () => {
+  /* ═══ A — qual SKU é caixa ═══ */
+  const dA = path.join(tmp, 'a'); fs.mkdirSync(dA, { recursive: true });
+  VOL.marcar(dA, 'GH1T', 2, 'Diego', T0); VOL.marcar(dA, 'TRIO', 3, 'Diego', T0); VOL.marcar(dA, 'UM', 1, 'Diego', T0);
+  assert.deepStrictEqual(GVOL.parte(dA, ' gh1t-PARTE2 '), { base: 'GH1T', parte: 2, volumes: 2 }, 'a caixa 2 do GH1T (sem diferença de maiúscula e espaço)');
+  assert.deepStrictEqual(GVOL.parte(dA, 'TRIO-parte3'), { base: 'TRIO', parte: 3, volumes: 3 });
+  for (const s of ['GH1T', 'GH1T-parte3', 'UM-parte2', 'OUTRO-parte2', 'GH1T-parte1', '', null, undefined]) assert.strictEqual(GVOL.parte(dA, s), null, 'não é caixa de nada: ' + s);
+  assert.deepStrictEqual([GVOL.skuDoBling(dA, 'GH1T-parte2'), GVOL.skuDoBling(dA, 'GH1T'), GVOL.skuDoBling(dA, 'OUTRO-parte2')], ['GH1T', 'GH1T', 'OUTRO-parte2'], 'o produto do Bling: o da caixa; o resto, o próprio');
+  fs.writeFileSync(VOL.arquivo(dA), '{');
+  assert.strictEqual(GVOL.parte(dA, 'GH1T-parte2'), null, 'o registro ilegível: "não sei" não vira caixa de nada');
+
+  /* ═══ B — a tela: a busca vira a linha da caixa ═══ */
+  const daBusca = { sku: 'GH1T', nome: 'Guincho', ean: '789', ean_bling: '789', img: 'https://x/i.png', id: 11, parte: 2, volumes: 2, volumes_bling: 2, codigo_lido: 'gh1t-parte2', empresa: 'good' };
+  const cx = INV.caixaDaBusca(daBusca);
+  assert.deepStrictEqual(cx, { sku: 'GH1T-parte2', nome: '📦 CAIXA 2/2 · Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', id: 11, empresa: 'good', caixa: { n: 2, de: 2, base: 'GH1T' } }, 'a linha da caixa: o código no SKU, sem o EAN, o id e a dona do produto');
+  assert.strictEqual(daBusca.sku, 'GH1T', 'o que veio da busca não é mexido');
+  assert.strictEqual(INV.caixaDaBusca(cx), cx, 'a linha da caixa não vira caixa de novo');
+  for (const p of [{ sku: 'GH1T', volumes: 2 }, { sku: 'X', parte: 1, volumes: 2 }, { parte: 2, volumes: 2 }, null, 'x']) assert.strictEqual(INV.caixaDaBusca(p), p, 'não é a caixa 2+: passa igual');
+  const j = INV.caixasNaBusca({ ok: true, produto: daBusca, ambas: [daBusca, { sku: 'GH1T', parte: 2, volumes: 3, empresa: 'girassol' }], mesmo_sku_aqui: 1 });
+  assert.deepStrictEqual([j.produto.sku, j.ambas.map((x) => x.sku + '|' + x.nome), j.mesmo_sku_aqui], ['GH1T-parte2', ['GH1T-parte2|📦 CAIXA 2/2 · Guincho', 'GH1T-parte2|📦 CAIXA 2/3 · GH1T'], 1], 'a resposta inteira: o produto e as duas empresas');
+  assert.deepStrictEqual([INV.caixasNaBusca(null), INV.caixasNaBusca({ ok: false }).ok], [null, false]);
+  assert.strictEqual(INV.avisoCaixaUm({ sku: 'GH1T', volumes: 2 }), '📦 GH1T vem em 2 caixas: aqui conte só a CAIXA 1. A caixa 2 se conta na posição dela, pelo código GH1T-parte2.');
+  assert.ok(/As outras se contam.*TRIO-parte2, TRIO-parte3\./.test(INV.avisoCaixaUm({ sku: 'TRIO', volumes: 3 })));
+  for (const p of [{ sku: 'UM', volumes: 1 }, { sku: 'X' }, cx, null]) assert.strictEqual(INV.avisoCaixaUm(p), '', 'sem aviso: ' + JSON.stringify(p));
+
+  /* ═══ C — o 📍 Mapeamento ═══ */
+  G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
+  const cache = path.join(tmp, 'good-checkout-offline'); fs.mkdirSync(cache, { recursive: true });
+  VOL.marcar(cache, 'GH1T', 2, 'Diego', T0);
+  fs.writeFileSync(path.join(cache, 'manifest.json'), JSON.stringify({ 7001: { tem_etiqueta: true, numero: 1 } }));
+  fs.mkdirSync(path.join(cache, '7001'), { recursive: true });
+  fs.writeFileSync(path.join(cache, '7001', 'pedido.json'), JSON.stringify({ id: 7001, numero: 1, itens: [{ sku: 'GH1T', qtd: 3 }] }));
+  const kit = [], locBling = [], chamadas = [];
+  process.env.TESTE_VOL_DEPOSITO = '55';
+  const RL = require('../lib/checkout/rotas-galpao-local');
+  const hL = RL.criar({
+    prefixo: '/good-checkout-offline', marca: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')), readJson, CACHE_DIR: cache,
+    MANIFEST_FILE: path.join(cache, 'manifest.json'), CONFERIDOS_FILE: path.join(cache, 'conferidos.json'),
+    readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'ok' ? { nome: 'joao' } : null), json: (res, st, obj) => { res.st = st; res.o = obj; },
+    agora: () => T0, sleep: async () => {}, PAUSA_MS: 0, sitAguardando: null,
+    ehKitNoBling: async (sku) => { kit.push(sku); return { kit: false, sabido: true }; },
+    blingGet: async (p) => { chamadas.push(p); return { ok: false, status: 404 }; },
+    produtoDetalhe: async () => null,
+    salvarLocalizacao: async (sku, loc) => { locBling.push([sku, loc]); return { ok: true, sku, localizacao: loc }; },
+    blingEsperaMs: 300, blingPrazoMs: 2000, refEsperaMs: 50, refPrazoMs: 200, envDeposito: 'TESTE_VOL_DEPOSITO',
+  });
+  const chamaL = async (method, caminho, corpo) => { const res = { writeHead(st) { this.st = st; }, end() {} }; await hL({ headers: { cookie: 'ok' }, corpo }, res, new URL('http://x/good-checkout-offline' + caminho), method); return res; };
+  let r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GH1T', qtd: 4, produto: { nome: 'Guincho', id: 11 }, master: false });
+  assert.deepStrictEqual([r.st, r.o.ok, kit, locBling.length], [200, true, ['GH1T'], 1], 'a caixa 1 (o SKU): como sempre — a pergunta de kit e a localização no Bling');
+  r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GH1T-parte2', qtd: 4, produto: { nome: '📦 CAIXA 2/2 · Guincho', id: 11 }, master: false });
+  assert.deepStrictEqual([r.st, r.o.ok, r.o.item.sku, r.o.item.qtd, r.o.item.nome], [200, true, 'GH1T-parte2', 4, '📦 CAIXA 2/2 · Guincho'], 'a caixa 2 contada na posição DELA, como linha própria');
+  assert.deepStrictEqual([kit, locBling.length, r.o.bling], [['GH1T'], 1, { ok: true, mantida: true, caixa: true }], 'a caixa 2: sem pergunta de kit ao Bling e sem gravar localização lá');
+  r = await chamaL('GET', '/localizacao-produto?sku=GH1T-parte2');
+  assert.deepStrictEqual([r.st, r.o.total, r.o.locais.map((l) => l.endereco), r.o.fila.atendido], [200, 4, ['A-01-02-01'], 3], 'onde está a caixa 2 — e a fila de pedidos é a do PRODUTO (3 do GH1T)');
+  r = await chamaL('GET', '/localizacao-produto?sku=GH1T');
+  assert.deepStrictEqual([r.o.total, r.o.locais.map((l) => l.endereco), r.o.fila.atendido], [4, ['A-01-01-01'], 3], 'a caixa 1 não soma a caixa 2 (cada uma na sua posição)');
+  /* o saldo no Bling (o card de lançar) e a referência da contagem sem o id guardado: perguntam pelo PRODUTO, nunca pelo código da caixa */
+  chamadas.length = 0;
+  await chamaL('GET', '/localizacao-saldo?sku=GH1T-parte2');
+  const procurados = chamadas.filter((c) => /^\/produtos\?/.test(c)).map((c) => decodeURIComponent((/codigo=([^&]+)/.exec(c) || [])[1] || ''));
+  assert.deepStrictEqual(procurados.map((c) => c.toUpperCase()), ['GH1T'], 'o saldo do card: o Bling é perguntado pelo GH1T, nunca por GH1T-parte2: ' + JSON.stringify(chamadas));
+  /* o SKU que TERMINA em -parte2 de verdade (não é de produto marcado): um produto como outro qualquer */
+  r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'KIT-parte2', qtd: 1, master: false });
+  assert.deepStrictEqual([r.st, kit, locBling.length], [200, ['GH1T', 'KIT-parte2'], 2], 'o SKU que termina em -parte2 de verdade: pergunta de kit e localização, como sempre');
+  /* mover a caixa 2 de lugar: como qualquer linha */
+  r = await chamaL('POST', '/localizacao-mover', { de: 'A-01-02-01', para: 'A-01-02-02', sku: 'GH1T-parte2', qtd: 1 });
+  assert.deepStrictEqual([r.st, r.o.ok, locBling.length], [200, true, 2], 'mover a caixa 2: move, sem tocar a localização do Bling');
+
+  /* ═══ D — o ✅ Aprovar ═══ */
+  const RA = require('../lib/checkout/rotas-galpao-aprovar');
+  const ENV = 'TESTE_VOL_DEPOSITO'; process.env[ENV] = '55';
+  const escritas = [];
+  const hA = RA.criar({
+    prefixo: '/good-checkout-offline', marca: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')), CACHE_DIR: cache, envDeposito: ENV,
+    readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'adm' ? { nome: 'diego' } : null), json: (res, st, obj) => { res.st = st; res.o = obj; },
+    ehAdmin: (n) => n === 'diego', lerAdmins: () => ['diego'],
+    blingGet: async (p) => {
+      if (/^\/estoques\/saldos\/55\?/.test(p)) return { ok: true, status: 200, data: { data: [{ produto: { id: 11 }, saldoFisicoTotal: 4, saldoVirtualTotal: 4, depositos: [{ id: 55, saldoFisico: 4, saldoVirtual: 4 }] }] } };
+      return { ok: false, status: 404 };
+    },
+    blingWrite: async (...a) => { escritas.push(a); return { ok: true, status: 201, data: { data: { id: 1 } } }; }, PAUSA_MS: 0, sleep: async () => {}, agora: () => T0, blingPrazoMs: 2000,
+    filaDe: async () => ({ atendido: 0, aguardando: 0, pedidos: 0 }),
+  });
+  const chamaA = async (method, caminho, corpo) => { const res = { writeHead(st) { this.st = st; }, end() {} }; await hA({ headers: { cookie: 'adm' }, corpo }, res, new URL('http://x/good-checkout-offline' + caminho), method); return res; };
+  r = await chamaA('GET', '/galpao-aprovar-lista');
+  assert.strictEqual(r.st, 200, JSON.stringify(r.o).slice(0, 200));
+  const chaves = (l) => l.map((x) => x.chave).sort();
+  assert.deepStrictEqual(chaves(r.o.produtos.concat(r.o.aprovados)), ['GH1T', 'KIT-PARTE2'], 'a lista de lançar no Bling: a caixa 1 (o SKU) e o SKU de verdade — a caixa 2 NÃO');
+  assert.deepStrictEqual(r.o.caixas.map((c) => [c.chave, c.base, c.parte, c.volumes, c.total, c.total_base, c.bate, c.locais.map((l) => l.endereco + ':' + l.qtd).join(',')]),
+    [['GH1T-PARTE2', 'GH1T', 2, 2, 4, 4, true, 'A-01-02-01:3,A-01-02-02:1']], 'a carta das caixas: a caixa 2 com o contado da caixa 1 ao lado — bate');
+  /* a caixa 2 pedida à mão: recusada, nada vai pro Bling */
+  r = await chamaA('POST', '/galpao-aprovar-aplicar', { itens: [{ chave: 'GH1T-PARTE2', contado: 4 }] });
+  const res0 = (r.o.resultados || r.o.itens || r.o.saida || [])[0];
+  assert.ok(res0 && res0.ok === false && /é a caixa 2 do GH1T/.test(res0.erro) && escritas.length === 0, 'a caixa 2 pedida à mão: recusada, nada lançado — ' + JSON.stringify(r.o).slice(0, 300));
+  /* as caixas que NÃO batem */
+  const est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
+  est.definir({ endereco: 'A-01-02-02', sku: 'GH1T-parte2', qtd: 0, quem: 'joao', agora: T0 + 1000 });
+  r = await chamaA('GET', '/galpao-aprovar-lista');
+  assert.deepStrictEqual(r.o.caixas.map((c) => [c.chave, c.total, c.total_base, c.bate]), [['GH1T-PARTE2', 3, 4, false]], '3 caixas 2 pra 4 caixas 1: não bate');
+  est.definir({ endereco: 'A-01-02-01', sku: 'GH1T-parte2', qtd: 0, quem: 'joao', agora: T0 + 2000 });
+  r = await chamaA('GET', '/galpao-aprovar-lista');
+  assert.deepStrictEqual(r.o.caixas.map((c) => [c.chave, c.sku, c.total, c.total_base, c.bate, c.locais.length]), [['GH1T-PARTE2', 'GH1T-parte2', 0, 4, false, 0]], 'a caixa 1 contada e NENHUMA caixa 2: aparece, e não bate');
+
+  /* outro produto de 3 caixas, só com a caixa 1 contada: as DUAS que faltam aparecem */
+  VOL.marcar(cache, 'TRIO', 3, 'Diego', T0);
+  est.definir({ endereco: 'A-01-01-01', sku: 'TRIO', qtd: 2, quem: 'joao', agora: T0 + 3000 });
+  r = await chamaA('GET', '/galpao-aprovar-lista');
+  assert.deepStrictEqual(r.o.caixas.filter((c) => c.base === 'TRIO').map((c) => [c.chave, c.sku, c.parte, c.volumes, c.total, c.total_base, c.bate]),
+    [['TRIO-PARTE2', 'TRIO-parte2', 2, 3, 0, 2, false], ['TRIO-PARTE3', 'TRIO-parte3', 3, 3, 0, 2, false]], 'a caixa 1 contada e as outras nunca: aparecem as que faltam, com o código de cada uma');
+
+  /* a REFERÊNCIA da contagem da caixa sem o id do produto guardado: também pergunta ao Bling pelo PRODUTO */
+  VOL.marcar(cache, 'DUO', 2, 'Diego', T0);
+  chamadas.length = 0;
+  await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-01-02', sku: 'DUO-parte2', qtd: 1, produto: { nome: '📦 CAIXA 2/2 · Duo' }, master: false });
+  await new Promise((ok) => setTimeout(ok, 150));
+  assert.deepStrictEqual(chamadas.filter((c) => /^\/produtos\?/.test(c)).map((c) => decodeURIComponent((/codigo=([^&]+)/.exec(c) || [])[1] || '').toUpperCase()), ['DUO'], 'a referência da contagem da caixa: o saldo do DUO, nunca de DUO-parte2: ' + JSON.stringify(chamadas));
+
+  /* ═══ E — a página ═══ */
+  const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
+  assert.ok(html.includes("if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);"), 'toda busca de produto da página passa pela linha da caixa');
+  assert.ok(html.includes("const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx);"), 'quem escolhe a caixa 1 vê o aviso');
+  const apv = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'galpao-aprovar.html'), 'utf8');
+  assert.ok(apv.includes('id="cartaCaixas"') && apv.includes("$('cartaCaixas').hidden = !cxs.length;"), 'o ✅ Aprovar tem a carta das caixas');
+  _fim = true;
+  console.log('ok — 📦 a caixa 2+ do produto em mais de um volume no WMS: linha própria na posição dela (sem kit nem localização no Bling, a fila do produto), fora do lançamento no Bling, com o "bate / não bate" no ✅ Aprovar');
+})().catch((e) => { console.error(e); process.exit(1); });

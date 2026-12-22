@@ -84,11 +84,22 @@ de novo.
   Os pedidos que já estavam baixados quando isto entrou (o pedido com etiqueta não é baixado de novo): UMA varredura, à noite,
   lê o Volumes dos produtos deles que ainda não têm registro (`lib/produto-volumes-varredura.js`). Até ela rodar, um pedido
   antigo com um produto de vários volumes que ninguém abriu no 🔎 Buscar produto conta como 1.
-- [ ] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`): o mesmo do checkout — a conferência espera os N bipes.
-- [ ] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`): o produto devolvido de N volumes espera os N bipes; chegou só uma
+- [x] **Expedição** (`GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling`, 21 e 22/12): uma foto por volume na coleta, e as caixas do
+  pedido pelo produto (a seção "As caixas de cada pedido", acima).
+- [x] **Devoluções** (`GOOD-Devolucoes-x-Marketplaces-x-NFsBLING`, 21/12): o produto devolvido de N volumes espera os N bipes; chegou só uma
   caixa → "1 de N" (como a devolução em vários pacotes, `/areas/devolucao-parcial-multipacote`), sem fechar a triagem.
-- [ ] **WMS** (Mapeamento, Guardar, separação): o estoquista guarda dizendo **qual volume** vai em qual posição (o bipe do
-  `SKU-parteN` já diz); o peso e a medida de cada volume (o Bling só tem o total).
+- [ ] **WMS** — o dono decidiu (22/12): **"Cada caixa na sua posição"**; o peso e a medida de cada caixa informados **pelos dois**
+  (o estoquista na contagem e o admin na busca de produto); a separação **manda buscar as 2 caixas**.
+  - [x] **A contagem (22/12)**: a caixa 1 é o SKU (`GH1T`, o EAN); a caixa 2 em diante é uma LINHA própria no estoque do galpão, com
+    o código dela no lugar do SKU (`GH1T-parte2`) — contar, mover, desfazer e o histórico como qualquer linha. `lib/galpao-volume.js`
+    diz qual SKU é caixa (só de produto marcado com 2+ volumes NAQUELA empresa) e de qual produto. O que muda por ser caixa: **não vai
+    pro Bling** (nem a contagem — sai da lista do ✅ Aprovar e vai pra carta "📦 Caixas…", com o "bate / ⚠️ não bate" contra a caixa 1 —,
+    nem a localização, nem a pergunta de kit); o saldo e a fila de pedidos dela são os **do produto**. Na tela, a busca do código da
+    caixa vira a linha dela (`inventario-galpao.js` › `caixaDaBusca`), e quem escolhe a caixa 1 vê o aviso de onde contar as outras.
+  - [ ] O peso e a medida de cada caixa (a ⚖️ trava do peso e o 📏 espaço ainda não sabem os da caixa 2+: "não sei").
+  - [ ] A separação: a lista mandar buscar cada caixa na posição dela (hoje ela baixa só o SKU, a caixa 1).
+  - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
+  - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
 
 Regras pra quem for fazer qualquer um desses:
 - **Ler os volumes pela busca do produto** (a mesma rota, ou `lib/produto-volumes` dentro deste repositório) — nunca copiar a regra.
