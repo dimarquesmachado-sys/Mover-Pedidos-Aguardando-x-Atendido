@@ -358,6 +358,8 @@
   .bvol .btn{padding:3px 8px;font-size:12px} .bvol input{width:52px;padding:3px 6px;font-size:13px} .bvol small{color:var(--mut)}
   .bvol.parte{color:#ffd27a;font-weight:700}
   .bloc-atual{display:flex;align-items:center;gap:9px;margin-bottom:12px;padding:12px 15px;border-radius:12px;background:#13243f;border:1px solid var(--ac);font-size:15px;color:#cfe0ff}
+  /* 22/12 — ⚖️📏 o peso e a medida de cada caixa do volume: uma linha pequena por caixa; os campos só quando a pessoa pede */
+  .bvol.cxpm{margin-top:3px} .bvol.cxpm input{width:46px;text-align:center} .bvol.cxpm input.pm-kg{width:60px} .bvol.cxpm .campos{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px} .bvol.cxpm .campos[hidden]{display:none}
   .bloc-atual b{font-family:ui-monospace,monospace;font-weight:800;font-size:20px;letter-spacing:.5px}
   .bloc-atual .semloc{color:var(--mut);font-style:italic;font-weight:600;font-size:14px}
   .bloc label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
@@ -2761,6 +2763,7 @@ function volumesHtml(p){
     let bts = '';
     for(let i=1;i<=n;i++) bts += '<button class="btn sec sm" onclick="imprimirVolume('+i+')" title="'+(i===1?'a etiqueta de sempre (EAN)':esc((p.sku||'')+'-parte'+i))+'">🏷️ Vol '+i+'</button>';
     h += '<div class="bvol">📦 <b>'+n+' volumes</b>'+bts+'</div>';
+    h += volumesCaixasHtml(p, n);   /* (22/12: ⚖️📏 o peso e a medida de cada caixa — painel-volumes.js) */
   }
   if(souAdmin()) h += '<div class="bvol"><small>Volumes:</small><input id="volQtd" type="number" inputmode="numeric" min="1" max="9" step="1" value="'+(n===null?'':n)+'">'+
     '<button class="btn ok sm" onclick="salvarVolumes()">Salvar</button>'+(p.volumes_bling?'<small>(no Bling: '+esc(String(p.volumes_bling))+')</small>':'')+'</div>';
