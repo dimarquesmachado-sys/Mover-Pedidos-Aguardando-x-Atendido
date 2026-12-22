@@ -107,7 +107,15 @@ de novo.
     informado dela (sem informar, o do Bling, que é o produto inteiro — pesa a mais, o lado seguro da ⚖️ trava). O volume (m³) no
     🗺️ Mapa segue a mesma regra, pela medida.
     - Falta: a capacidade da posição ("cabem N") ainda não usa a medida da caixa do volume.
-  - [ ] A separação: a lista mandar buscar cada caixa na posição dela (hoje ela baixa só o SKU, a caixa 1).
+  - [x] **A separação (22/12)** — o dono: "Mandar buscar as 2 caixas". Ao criar a lista (e a onda), cada caixa 2+ entra no pedido como
+    uma linha a mais, na mesma quantidade (`lib/galpao-volume.js` › `itensComCaixas`, em `rotas-galpao-separacao.js` › `filaDeHoje`):
+    a lista manda buscar na posição DELA, o bipe é o da etiqueta DELA (`GH1T-parte2` — o EAN, que é o da caixa 1, não vale nessa
+    linha) e a baixa é na linha DELA do estoque. A lista só fecha com as duas; a caixa 2 que ninguém contou fica "sem posição" (dito,
+    não escondido). A trava da finalização do checkout espera a caixa 2 dos pedidos cuja lista a levou. O pedido que já estava
+    numa lista quando o produto foi marcado: a próxima lista criada leva a caixa 2 dele como diferença (`mudou`). O registro dos
+    volumes que não lê não para a separação: a lista sai sem as caixas 2+, fica marcada (`sem_volumes`) e
+    a tela diz no cabeçalho dela, pra quem abrir a qualquer hora.
+    - Falta: o lugar do 🛒 carrinho pela medida da caixa (a linha da caixa vai sem medida: o maior lugar livre, marcado).
   - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
   - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
 
