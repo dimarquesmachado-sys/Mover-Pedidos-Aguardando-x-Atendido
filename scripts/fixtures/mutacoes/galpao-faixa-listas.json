@@ -75,8 +75,8 @@
   {
    "nome": "f12 o lado da rua trocado",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "if ((lado === 'impar' && p % 2 === 0) || (lado === 'par' && p % 2 === 1)) continue;",
-   "para": "if ((lado === 'impar' && p % 2 === 1) || (lado === 'par' && p % 2 === 0)) continue;"
+   "de": "p % 2 === 0 ? 'par' : 'impar') !== lado) continue;",
+   "para": "p % 2 === 0 ? 'par' : 'impar') === lado) continue;"
   },
   {
    "nome": "f13 o lado da rua não entra na conta",

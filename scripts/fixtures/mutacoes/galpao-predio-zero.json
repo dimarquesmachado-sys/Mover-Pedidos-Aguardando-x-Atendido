@@ -70,6 +70,42 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de', 0);",
    "para": "M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de');"
+  },
+  {
+   "nome": "z12 (Codex #1463) a faixa do servidor pelo par/ímpar da conta (o C-00 sai no lado direito)",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "return l === 'impar' || l === 'par' ? l : p % 2 === 0 ? 'par' : 'impar'; };",
+   "para": "return p % 2 === 0 ? 'par' : 'impar'; };"
+  },
+  {
+   "nome": "z13 a rota não diz o lado da planta",
+   "arquivo": "lib/checkout/rotas-enderecos.js",
+   "de": "return pr ? pr.lado : null; } }));",
+   "para": "return null; } }));"
+  },
+  {
+   "nome": "z14 a faixa da tela pelo par/ímpar da conta",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "(q ? q.lado : p % 2 === 0 ? 'par' : 'impar') !== lado) continue;",
+   "para": "(p % 2 === 0 ? 'par' : 'impar') !== lado) continue;"
+  },
+  {
+   "nome": "z15 o C-00 com a conta do palete inteiro",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (predio.avulso === true) return { motivo: 'avulso' };",
+   "para": "if (predio.avulso === null) return { motivo: 'avulso' };"
+  },
+  {
+   "nome": "z16 a medida não diz que o prédio é avulso",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "if (p.avulso === true) r.avulso = true;",
+   "para": "if (p.avulso === null) r.avulso = true;"
+  },
+  {
+   "nome": "z17 a planta não marca o 00 como avulso",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "if (x.zero) p.avulso = true;",
+   "para": "if (x.novo) p.avulso = true;"
   }
  ]
 }

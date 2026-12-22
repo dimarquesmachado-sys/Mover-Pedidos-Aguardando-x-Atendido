@@ -50,7 +50,7 @@
   {
    "nome": "g4 só ímpares ignora",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "    if (lado === 'impar' && p % 2 === 0) continue;\n",
+   "de": "    if (lado !== 'todos' && ladoDe(p) !== lado) continue;\n",
    "para": ""
   },
   {

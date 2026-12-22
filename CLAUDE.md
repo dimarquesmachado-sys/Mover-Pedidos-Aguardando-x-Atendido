@@ -143,6 +143,9 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   1 lugar, o 1º do lado esquerdo da rua C — ninguém mudou de número. É o único prédio 00: o número do prédio vai de **00** a 99
   (nível e lugar continuam de 01 em diante), e a rua que tem um diz isso na linha dela da `PLANTA` (`lib/galpao-planta.js`, `zero`).
   Não é porta-palete: a medida da madeira e a altura que dá pra empilhar quem informa é a equipe, na 📏 Medidas.
+- É **avulso** (`avulso: true` na planta e na medida): não é porta-palete, então a conta de "cabem N" do palete inteiro não vale ali
+  (`lib/galpao-palete`: sem número, motivo `avulso`) até a madeira ter modelo próprio. O lado dele é o DITO na planta (esquerdo), não o
+  par/ímpar da conta — a faixa dos 🏷️ Endereços pergunta à planta.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 
