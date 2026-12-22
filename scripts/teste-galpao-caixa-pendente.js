@@ -270,9 +270,9 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     assert.ok(HTML.includes('  .posicao{border:1px solid var(--linha);border-radius:12px;') && HTML.includes('  .posicao .prod+.prod{border-top:1px dashed var(--linha)}'), 'a posição é um cartão');
     assert.ok(HTML.includes('  .sim{display:grid;grid-template-columns:1fr 1fr;') && HTML.includes('  .sim label{grid-column:1 / -1;') && cel.includes('    .sim{margin-left:0}'), 'as peças por caixa: o campo numa linha, os botões embaixo'); }
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
-    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'caixas'), ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'icone'], 'no "opções" do celular, como a Separar (e, 21/12, o ícone na barra larga)');
-    assert.ok(cel(require('../lib/checkout/painel/localizacao').renderizar(marca)).includes('<a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a><a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a>'), 'no Mapeamento, logo depois da Separar');
+    const cel = (h) => h.slice(h.indexOf('<details class=\"atalhos-cel\"'), h.indexOf('</details>', h.indexOf('<details class=\"atalhos-cel\"')));
+    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'caixas'), ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas'], 'no "opções" do celular, como a Separar (e, 21/12, o ícone na barra larga)');
+    assert.ok(cel(require('../lib/checkout/painel/localizacao').renderizar(marca)).includes('<em>Caixas</em><a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a><a href="' + marca.PREFIXO + '/localizacao-caixa-codigo">🔖 Caixas com código</a>'), 'no Mapeamento: (22/12) no grupo Caixas do menu');
     assert.ok(cel(HTML).includes('<span aria-current="page">🗃️ Caixa master pendente</span>'), 'na própria tela, acesa');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/localizacao-caixas'], '🗃️ Caixa master pendente', 'a sessão que caiu abre a tela de entrar'); }
 

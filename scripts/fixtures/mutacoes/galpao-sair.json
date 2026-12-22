@@ -44,20 +44,20 @@
   {
    "nome": "s7 o menu ignora o pedido do Sair",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
+   "de": "  if (opc && opc.sair === true) botoes.push(botaoSair(admin === true));\n",
    "para": ""
   },
   {
    "nome": "s8 o Sair sem pedir",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
-   "para": "  if (!opc || opc.sair !== false) itens.push(botaoSair(admin === true));\n"
+   "de": "  if (opc && opc.sair === true) botoes.push(botaoSair(admin === true));\n",
+   "para": "  if (!opc || opc.sair !== false) botoes.push(botaoSair(admin === true));\n"
   },
   {
    "nome": "s9 o Sair antes das Instruções",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "    if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n    if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n",
-   "para": "    if (opc && opc.sair === true) itens.push(botaoSair(admin === true));\n    if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);\n"
+   "de": "instrucoes ? [LARGO(instrucoes)] : [], botoes).filter(Boolean);",
+   "para": "botoes, instrucoes ? [LARGO(instrucoes)] : []).filter(Boolean);"
   },
   {
    "nome": "s10 o Mapeamento sem o Sair",
@@ -144,18 +144,6 @@
    "para": "  location.reload(); try { r = await fetch(MOD + '/logout',"
   },
   {
-   "nome": "s24 na barra o nome sempre (a barra do estoquista desce de linha a 1366 px)",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n",
-   "para": ""
-  },
-  {
-   "nome": "s25 o nome do estoquista antes de caber",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "'@media (min-width:1440px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"][data-rotulo=\"1440\"]",
-   "para": "'@media (min-width:1366px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"][data-rotulo=\"1440\"]"
-  },
-  {
    "nome": "s26 o admin com o nome na largura do estoquista",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "(admin ? 1600 : 1440)",
@@ -164,14 +152,8 @@
   {
    "nome": "s27 no opções do celular também sem o nome",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n",
+   "de": "  /* (22/12) o nome do 🚪 Sair sempre escrito (a barra agora desce pra linha de baixo em vez de esconder nome) */\n",
    "para": "  '[data-barra=\"galpao\"] [data-acao=\"sair\"] .sair-rotulo{display:none}' +\n"
-  },
-  {
-   "nome": "s28 o nome nunca volta na janela larga",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  '@media (min-width:1600px){.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:inline}}' +\n",
-   "para": ""
   },
   {
    "nome": "s29 o Sair sem o nome pro leitor de tela",

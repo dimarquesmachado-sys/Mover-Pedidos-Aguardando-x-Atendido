@@ -521,15 +521,25 @@ function canvasFalso(W, H) {
     /* a BARRA (tela larga) e o BOTÃO do celular (<details>) levam as mesmas telas, na mesma ordem: hrefs olha a barra,
        hrefsCel a lista do botão */
     const barra = (h) => h.slice(h.indexOf('<nav class="atalhos"'), h.indexOf('</nav>'));
-    const cel = (h) => h.slice(h.indexOf('<details class="atalhos-cel"'), h.indexOf('</details>'));
+    const cel = (h) => h.slice(h.indexOf('<details class=\"atalhos-cel\"'), h.indexOf('</details>', h.indexOf('<details class=\"atalhos-cel\"')));
     /* (só os links das TELAS: o 📥 Devoluções, que é de outro serviço, tem o teste dele logo abaixo) */
     const links = (h) => [...h.matchAll(/<a href="(\/[^"]+)"/g)].map((m) => m[1]);
     const hrefs = (h) => links(barra(h)), hrefsCel = (h) => links(cel(h));
     const atual = (h) => (/<span aria-current="page"[^>]*>([^<]+)<\/span>/.exec(barra(h)) || [])[1];
     let h = A.html('/girassol-backup-offline', 'localizacao', false);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/separar', '/girassol-backup-offline/localizacao-caixas', '/girassol-backup-offline/localizacao-caixa-codigo', '/girassol-backup-offline/guardar', '/girassol-backup-offline/localizacao-repor', '/girassol-backup-offline/galpao-medidas', '/girassol-backup-offline/enderecos', '/girassol-backup-offline/painel'], '📍 Mapeamento de Estoque'], 'estoquista: o 📏 (15/12), Endereços e Checkout, o Mapeamento de Estoque (a tela do inventário, ex-Localização) destacado, sem Aprovar');
+    /* 22/12 — O MENU EM GRUPOS, TUDO COM NOME (o dono: "tem mta coisa, alguns só o GIF tem q ficar passando o mouse em cima" … "tudo tem q ter em
+       ambos"): na barra, o dia a dia escrito; o resto no "Mais ▾"; o admin no "🔐 Admin ▾"; no celular, a mesma lista com um título por grupo */
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/guardar', '/girassol-backup-offline/separar', '/girassol-backup-offline/localizacao-repor', '/girassol-backup-offline/localizacao-caixas', '/girassol-backup-offline/localizacao-caixa-codigo', '/girassol-backup-offline/enderecos', '/girassol-backup-offline/galpao-medidas', '/girassol-backup-offline/painel'], '📍 Mapeamento'], 'estoquista: o dia a dia, as caixas e o galpão (no Mais ▾) e o Checkout; o Mapeamento aceso; sem Aprovar');
     h = A.html('/amb-checkout-offline', 'enderecos', true);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/separar', '/amb-checkout-offline/localizacao-caixas', '/amb-checkout-offline/localizacao-caixa-codigo', '/amb-checkout-offline/guardar', '/amb-checkout-offline/localizacao-repor', '/amb-checkout-offline/galpao-medidas', '/amb-checkout-offline/painel', '/amb-checkout-offline/galpao-aprovar', '/amb-checkout-offline/logins-abertos', '/amb-checkout-offline/galpao-relatorios', '/amb-checkout-offline/galpao-configuracoes'], '🏷️ Endereços'], 'admin: com o ✅ Aprovar (e, 09/12, a ⚙️ das Configurações; 13/12, os 📊 Relatórios)');
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/guardar', '/amb-checkout-offline/separar', '/amb-checkout-offline/localizacao-repor', '/amb-checkout-offline/localizacao-caixas', '/amb-checkout-offline/localizacao-caixa-codigo', '/amb-checkout-offline/galpao-medidas', '/amb-checkout-offline/painel', '/amb-checkout-offline/galpao-aprovar', '/amb-checkout-offline/galpao-relatorios', '/amb-checkout-offline/galpao-configuracoes', '/amb-checkout-offline/logins-abertos'], '🏷️ Endereços'], 'admin: o grupo 🔐 Admin (✅ Aprovar, 📊 Relatórios, ⚙️ Configurações, 🔓 Logins) depois do Checkout; os Endereços acesos dentro do Mais ▾');
+    { const b = barra(h);   /* a tela em que se está dentro de um grupo: o botão do grupo aceso, com o nome dela */
+      assert.ok(b.includes('<details data-grupo="mais" data-aqui="1"') && b.includes('<summary>🏷️ Endereços ▾</summary>') && b.includes('<details data-grupo="admin" ontoggle=') && b.includes('<summary>🔐 Admin ▾</summary>'), 'o Mais ▾ aceso com o nome da tela; o Admin, não');
+      assert.ok(!/aria-label="[^"]*" title="/.test(b), 'NENHUM item só de ícone na barra (o nome sempre escrito)');
+      const e = A.html('/amb-checkout-offline', 'enderecos', false);
+      assert.ok(!e.slice(e.indexOf('<nav')).includes('data-grupo="admin"') && !/Admin|galpao-aprovar|galpao-relatorios|galpao-configuracoes|logins-abertos/.test(e.slice(e.indexOf('<nav'))), 'o estoquista não recebe NADA do grupo Admin (nem o título)');
+      assert.deepStrictEqual(A.GRUPOS.map((g) => g[0]), ['dia', 'caixas', 'galpao', 'admin', 'outros']);
+      assert.deepStrictEqual([].concat(...A.GRUPOS.map((g) => g[2])).sort(), A.TELAS.map((t) => t[0]).sort(), 'toda tela está em um grupo, uma vez');
+      assert.deepStrictEqual(A.GRUPOS.find((g) => g[0] === 'admin')[2].slice().sort(), A.TELAS.filter((t) => t[3] === 'admin').map((t) => t[0]).sort(), 'o grupo Admin é exatamente as telas de admin'); }
     assert.ok(!links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-configuracoes'), 'as ⚙️ Configurações só pro admin de verdade (na barra e no botão)');
     assert.ok(!links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-relatorios') && links(A.html('/x', 'enderecos', true)).includes('/x/galpao-relatorios'), 'os 📊 Relatórios também (13/12)');
     assert.deepStrictEqual(links(A.html('/x', 'enderecos', 'sim')).includes('/x/galpao-aprovar'), false, 'admin só com true de verdade (na barra e no botão)');
@@ -547,11 +557,11 @@ function canvasFalso(W, H) {
         for (const admin of [false, true]) {
           const t = A.html(pre, 'localizacao', admin, { instrucoes: true }), link = '<a href="' + url + '" target="_blank" rel="noopener" data-fora="devolucoes">📥 Devoluções</a>';
           assert.deepStrictEqual([barra(t).split(link).length, cel(t).split(link).length, (t.match(/onrender\.com/g) || []).length], [2, 2, 2], nome + ': um link na barra e um na lista do celular, só o da empresa');
-          assert.strictEqual(ordem(barra(t)), admin ? '📍 🏷️ 🛒 📥 ✅ 📖' : '📍 🏷️ 🛒 📥 📖', 'depois do Checkout Offline');
-          assert.strictEqual(ordem(cel(t).slice(cel(t).indexOf('<div>'))), admin ? '📍 🏷️ 🛒 📥 ✅ 📖' : '📍 🏷️ 🛒 📥 📖');
+          assert.strictEqual(ordem(barra(t)), admin ? '📍 🏷️ 📖 🛒 📥 ✅ 📖' : '📍 🏷️ 📖 🛒 📥 📖', 'depois do Checkout Offline (22/12: as 📖 Instruções duas vezes na barra — dentro do Mais ▾, pro notebook comum, e por último, pra janela larga)');
+          assert.strictEqual(ordem(cel(t).slice(cel(t).indexOf('<div>'))), admin ? '📍 🏷️ ✅ 🛒 📥 📖' : '📍 🏷️ 🛒 📥 📖', '(22/12) no celular, o grupo Admin antes do Outros (Checkout, Devoluções, Instruções)');
         }
         /* estando no próprio Checkout Offline não existe (a barra é das telas do galpão), mas nas outras duas telas o link fica no mesmo lugar */
-        assert.strictEqual(ordem(barra(A.html(pre, 'enderecos', true))), '📍 🏷️ 🛒 📥 ✅');
+        assert.strictEqual(ordem(barra(A.html(pre, 'enderecos', true))), '📍 🏷️ 🏷️ 🛒 📥 ✅', '(22/12: os Endereços duas vezes — o botão do Mais ▾ aceso com o nome da tela, e ela na lista de dentro)');
       }
       for (const pre of ['/x', '/girassol', '/good-checkout-offline-2', '/constructor']) assert.ok(!/Devoluções|onrender|undefined|function/.test(A.html(pre, 'enderecos', true)), 'empresa sem endereço das Devoluções: sem link — ' + pre);
       /* 04/12 — o dono: "o menu devoluções e o desfazer lançamento, no menu desktop, tão com o mesmo ícone. muda pra ficar
@@ -559,65 +569,66 @@ function canvasFalso(W, H) {
          o ícone dele — o 📥 nas Devoluções, o ↩️ no Desfazer */
       for (const pre of Object.keys(A.DEVOLUCOES)) {
         const icones = [...barra(A.html(pre, 'localizacao', true, { instrucoes: true, desfazer: true, sair: true })).matchAll(/<(?:a|span|button)\b[^>]*>([^\s<]+)/g)].map((m) => m[1]);   /* (13/12: o ícone vai até o espaço ou a próxima etiqueta — o 📊 e a ⚙️ ficam colados, sem o tracinho entre eles) */
-        assert.deepStrictEqual([icones.length, new Set(icones).size, icones.includes('📥'), icones.includes('↩️')], [17, 17, true, true], pre + ': um ícone diferente em cada item do menu: ' + icones.join(' '));   /* (09/12: e a ⚙️ das Configurações; 13/12: e o 📊 dos Relatórios; 15/12: e o 📏 das Medidas; 21/12: e o 📦 🗃️ 🔖 🚚 ⬇️ 🔓 — o mesmo menu no celular e no notebook) */
+        assert.deepStrictEqual([icones.length, new Set(icones).size, icones.includes('📥'), icones.includes('↩️'), icones.filter((x) => x === '📖').length], [18, 17, true, true, 2],   /* (22/12: as 📖 Instruções duas vezes — no Mais ▾ e, na janela larga, na barra) */ pre + ': um ícone diferente em cada item do menu: ' + icones.join(' '));   /* (09/12: e a ⚙️ das Configurações; 13/12: e o 📊 dos Relatórios; 15/12: e o 📏 das Medidas; 21/12: e o 📦 🗃️ 🔖 🚚 ⬇️ 🔓 — o mesmo menu no celular e no notebook) */
       }
       /* o ALTO DA TELA numa linha na tela larga (logo · empresa · área · menu), nas três telas: o estilo vem da barra */
       const est = A.html('/g', 'enderecos', true).split('</style>')[0];
       for (const r of ['@media (min-width:901px){.top{display:flex;flex-wrap:wrap;padding:10px 0 6px}', '.top>.atalhos[data-barra="galpao"]{flex:0 0 auto;max-width:100%;margin:0}',
         '.top .logo{order:-2}.top .empresa{order:-1;font-size:15px;font-weight:700;color:#e8ecf5}', '.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}',
         '.top>.bt-imp{margin-left:auto}', '@media (max-width:1439px){.top>.bt-imp span{display:none}}',
-        '.top>.atalhos[data-barra="galpao"]>a,.top>.atalhos[data-barra="galpao"]>span,.top>.atalhos[data-barra="galpao"]>button{padding:6px 8px;font-size:13px}', '.top>.atalhos[data-barra="galpao"]>i{margin:6px 2px}',
-        /* (13/12) com o 📊 a barra do admin não cresce: os itens só de ícone com menos espaço dos lados e, na barra que os tem, os tracinhos mais perto */
-        '.top>.atalhos[data-barra="galpao"]>a[aria-label]{padding:6px 3px}', '.top>.atalhos[data-barra="galpao"]:has(>a[aria-label])>i{margin:6px 1px}']) {
+        /* (22/12) o menu em grupos: o botão do grupo (Mais ▾, 🔐 Admin ▾) do tamanho dos outros itens; os tracinhos mais perto */
+        '.top>.atalhos[data-barra="galpao"]>a,.top>.atalhos[data-barra="galpao"]>span,.top>.atalhos[data-barra="galpao"]>button,.top>.atalhos[data-barra="galpao"]>details>summary{padding:6px 7px;font-size:13px}', '.top>.atalhos[data-barra="galpao"]>i{margin:6px 1px}']) {
         assert.ok(est.includes(r) && est.indexOf(r) > est.indexOf('@media (max-width:600px){'), 'o alto da tela numa linha, falta: ' + r);
       }
-      /* (13/12) as duas regras do item só de ícone vêm DEPOIS das gerais (a do espaço dos itens e a do tracinho) e dentro da tela larga */
-      assert.ok(est.indexOf('>a[aria-label]{padding:6px 3px}') > est.indexOf('>button{padding:6px 8px;font-size:13px}') && est.indexOf(':has(>a[aria-label])>i{margin:6px 1px}') > est.indexOf('.top>.atalhos[data-barra="galpao"]>i{margin:6px 2px}') &&
-        est.indexOf('>a[aria-label]{padding:6px 3px}') > est.indexOf('@media (min-width:901px){'), 'as regras do item só de ícone depois das gerais, na tela larga');
-      /* O TRACINHO entre os itens: um entre cada dois — menos entre dois itens SÓ DE ÍCONE (o 📊 e a ⚙️), que ficam colados. Quem
-         não é link só de ícone (a tela em que se está, que mostra o nome; o 🚪 Sair, que é um botão) tem o tracinho dos dois lados */
-      { const TR = '<i aria-hidden="true"></i>', IC = (id, ic, nome) => '<a href="/g/galpao-' + id + '" aria-label="' + nome + '" title="' + ic + ' ' + nome + '">' + ic + '</a>';
-        const miolo = (x) => barra(x).slice(barra(x).indexOf('>') + 1), tracos = (x) => miolo(x).split(TR).length - 1, itens = (x) => (miolo(x).match(/<(?:a|span|button)\b[^>]*>(?!\s*Sair)/g) || []).filter((e) => !/class="sair-rotulo"/.test(e)).length;
-        assert.ok(barra(A.html('/g', 'relatorios', true)).endsWith('✅ Aprovar contagem</a>' + TR + '<a href="/g/logins-abertos" aria-label="Logins abertos" title="🔓 Logins abertos">🔓</a>' + TR + '<span aria-current="page">📊 Relatórios</span>' + TR + IC('configuracoes', '⚙️', 'Configurações')), 'nos 📊 Relatórios: o nome da tela aceso, o tracinho e a ⚙️ (21/12: e o 🔓 antes)');
-        assert.ok(barra(A.html('/g', 'configuracoes', true)).endsWith('✅ Aprovar contagem</a>' + TR + '<a href="/g/logins-abertos" aria-label="Logins abertos" title="🔓 Logins abertos">🔓</a>' + IC('relatorios', '📊', 'Relatórios') + TR + '<span aria-current="page">⚙️ Configurações</span>'), 'nas ⚙️ Configurações: o 🔓 e o 📊 colados, o tracinho e o nome da tela aceso');
-        assert.ok(barra(A.html('/g', 'enderecos', true, { sair: true })).endsWith(IC('relatorios', '📊', 'Relatórios') + IC('configuracoes', '⚙️', 'Configurações') + TR + '<button type="button" data-acao="sair" data-rotulo="1600" aria-label="Sair"' + A.BOTAO_SAIR.split('aria-label="Sair"')[1]), 'o 📊 e a ⚙️ colados; o 🚪 Sair (um botão) continua com o tracinho antes');
-        for (const [tela, adm, o] of [['enderecos', false, { sair: true }], ['localizacao', false, { instrucoes: true, desfazer: true, sair: true }], ['separar', false, { sair: true }], ['enderecos', 'sim', {}]]) {
+      /* (22/12) não sobrou regra de item só de ícone (nem o nome do 🚪 Sair escondido): a barra que não cabe DESCE pra linha de baixo */
+      assert.ok(!est.includes('a[aria-label]') && !est.includes('.sair-rotulo{display:none}') && est.includes('.atalhos[data-barra="galpao"]{display:flex;') && /\.atalhos\[data-barra="galpao"\]\{display:flex;[^}]*flex-wrap:wrap\}/.test(est) && !/\.atalhos\[data-barra="galpao"\]\{[^}]*overflow/.test(est), 'a barra quebra a linha (sem rolar de lado: o quadro do grupo não fica cortado)');
+      /* O TRACINHO entre os itens DE CIMA da barra: um entre cada dois (os de dentro do quadro de um grupo não têm) */
+      { const TR = '<i aria-hidden="true"></i>';
+        const miolo = (x) => barra(x).slice(barra(x).indexOf('>') + 1), semQuadros = (x) => miolo(x).replace(/<details[\s\S]*?<\/details>/g, '<details></details>');
+        const tracos = (x) => (semQuadros(x).match(/<i aria-hidden="true"(?: class="m-largo")?><\/i>/g) || []).length,   /* (o das 📖 Instruções da janela larga leva a classe dela) */
+          itens = (x) => (semQuadros(x).match(/<(?:a|span|button|details)\b[^>]*>/g) || []).filter((e) => !/class="sair-rotulo"/.test(e)).length;
+        for (const [tela, adm, o] of [['enderecos', false, { sair: true }], ['localizacao', false, { instrucoes: true, desfazer: true, sair: true }], ['separar', false, { sair: true }], ['enderecos', 'sim', {}], ['enderecos', true, {}], ['localizacao', true, { instrucoes: true, desfazer: true, sair: true }], ['logins', true, { sair: true }], ['relatorios', true, { sair: true }]]) {
           const x = A.html('/girassol-backup-offline', tela, adm, o);
-          /* (21/12) o 📦 🗃️ 🔖 🚚 ⬇️ 📏, seis só de ícone, ficam colados: cinco tracinhos a menos (na 📦 Separar, ela é o nome aceso: quatro) */
-          assert.ok(itens(x) >= 3 && tracos(x) === itens(x) - (tela === 'separar' ? 5 : 6) && miolo(x).includes('title="🚚 A guardar">🚚</a><a href=') && !miolo(x).startsWith(TR) && !miolo(x).endsWith(TR) && !miolo(x).includes(TR + TR), 'o estoquista: um tracinho entre cada dois itens (os seis ícones colados) — ' + tela + ': ' + itens(x) + ' itens, ' + tracos(x) + ' tracinhos');
+          assert.ok(itens(x) >= 6 && tracos(x) === itens(x) - 1 && !miolo(x).startsWith(TR) && !miolo(x).endsWith(TR) && !miolo(x).includes(TR + TR) && !/<details[^>]*>(?:(?!<\/details>)[\s\S])*<i aria-hidden/.test(miolo(x)), 'um tracinho entre cada dois itens de cima — ' + tela + ' (admin=' + adm + '): ' + itens(x) + ' itens, ' + tracos(x) + ' tracinhos');
         }
-        for (const [tela, o] of [['enderecos', {}], ['localizacao', { instrucoes: true, desfazer: true, sair: true }], ['separar', { sair: true }], ['logins', { sair: true }]]) {
-          const x = A.html('/girassol-backup-offline', tela, true, o);
-          assert.ok(tracos(x) === itens(x) - (tela === 'separar' || tela === 'logins' ? 7 : 8) && !miolo(x).startsWith(TR) && !miolo(x).endsWith(TR) && !miolo(x).includes(TR + TR), 'o admin: sete tracinhos a menos (os seis ícones do 📦 ao 📏; 21/12: e o 🔓 colado no 📊 e na ⚙️) — ' + tela + ': ' + itens(x) + ' itens, ' + tracos(x) + ' tracinhos');
+        /* o 🚪 Sair por último, com o nome escrito */
+        assert.ok(barra(A.html('/g', 'enderecos', true, { sair: true })).endsWith('</details>' + TR + '<button type="button" data-acao="sair" data-rotulo="1600" aria-label="Sair"' + A.BOTAO_SAIR.split('aria-label="Sair"')[1]), 'o 🚪 Sair depois do grupo do admin');
+        /* nas telas do grupo Admin: o botão do grupo aceso com o nome da tela, e ela marcada lá dentro */
+        for (const [id, nome] of [['relatorios', '📊 Relatórios'], ['configuracoes', '⚙️ Configurações'], ['logins', '🔓 Logins abertos'], ['galpao-aprovar', '✅ Aprovar contagem']]) {
+          const b = barra(A.html('/g', id, true));
+          assert.ok(b.includes('<details data-grupo="admin" data-aqui="1"') && b.includes('<summary>' + nome + ' ▾</summary>') && b.includes('<span aria-current="page">' + nome + '</span>') && b.includes('<details data-grupo="mais" ontoggle='), id + ': o grupo Admin aceso com o nome da tela');
         }
-        for (const tela of ['relatorios', 'configuracoes']) { const x = A.html('/girassol-backup-offline', tela, true, { sair: true }); assert.ok(tracos(x) === itens(x) - (tela === 'relatorios' ? 6 : 7), 'na tela de um dos dois ícones (21/12: o 🔓 colado no que sobrou, e os seis do 📦 ao 📏) — ' + tela); }
+        /* o ↩️ Desfazer lançamento: no notebook, dentro do Mais ▾ ("Esta tela"); no celular, na lista */
+        { const x = A.html('/g', 'localizacao', false, { desfazer: true, instrucoes: true });
+          assert.ok(barra(x).split('data-acao="painel-desfazer"').length === 2 && cel(x).split('data-acao="painel-desfazer"').length === 2 && barra(x).includes('<em>Esta tela</em>' + A.BOTAO_DESFAZER + '<button type="button" class="m-estreito" data-acao="instrucoes"'), 'o Desfazer no Mais ▾ (com as Instruções do notebook comum logo depois) e na lista do celular');
+          assert.ok(barra(x).includes(`onclick="if(event.target.closest('a,button'))this.open=false"`), 'o toque num item de dentro fecha o quadro'); }
       }
       assert.ok(!/\.top h1\{[^}]*display:none/.test(est), 'o título some da vista sem display:none (o leitor de tela continua lendo)'); }
     /* 01/12 — o dono: "coloca eles numa barrinha, tipo de menu": a barra leva o próprio estilo (faixa única, rola de lado no
        celular), a tela atual acesa e o ✅ Aprovar do admin na ponta direita */
     h = A.html('/g', 'enderecos', true);
-    assert.ok(/^<style>[^<]*\.atalhos\[data-barra="galpao"\]\{display:flex[^<]*overflow-x:auto[^<]*\[aria-current="page"\]\{background:#f2b33d[^<]*>i\{flex:0 0 1px[^<]*<\/style><nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão">/.test(h), 'a barra com o estilo dela: ' + h.slice(0, 120));
-    /* "painel é o Checkout Offline… então não mude nome"; um depois do outro, com um tracinho entre eles */
-    /* 01/12 (2) — "a ordem: Localização 1º, depois Endereços, depois Checkout Offline e por último o Aprovar" */
-    assert.strictEqual(barra(h) + '</nav>', '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/localizacao">📍 Mapeamento de Estoque</a><i aria-hidden="true"></i>' +
-      /* (15/12) a 📏 Medidas do galpão, na barra SÓ o ícone (o dono, do notebook: "cade o caminho no desktop?") */
-      /* (21/12 — o mesmo menu no celular e no notebook) as telas que eram só do celular, na barra SÓ o ícone, coladas no 📏 */
-      '<a href="/g/separar" aria-label="Separar pela posição" title="📦 Separar pela posição">📦</a><a href="/g/localizacao-caixas" aria-label="Caixa master pendente" title="🗃️ Caixa master pendente">🗃️</a>' +
-      '<a href="/g/localizacao-caixa-codigo" aria-label="Caixas com código" title="🔖 Caixas com código">🔖</a><a href="/g/guardar" aria-label="A guardar" title="🚚 A guardar">🚚</a>' +
-      '<a href="/g/localizacao-repor" aria-label="Reposição" title="⬇️ Reposição">⬇️</a>' +
-      '<a href="/g/galpao-medidas" aria-label="Medidas do galpão" title="📏 Medidas do galpão">📏</a><i aria-hidden="true"></i>' +
-      '<span aria-current="page">🏷️ Endereços</span><i aria-hidden="true"></i><a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><i aria-hidden="true"></i>' +
-      /* (09/12) as ⚙️ Configurações, na barra SÓ a engrenagem (o nome no title e no leitor de tela) */
-      /* (13/12) os 📊 Relatórios, também só o ícone — e, entre os dois ícones, sem o tracinho (juntos: a barra do admin não cresce à toa) */
-      /* (21/12) o 🔓 Logins abertos do admin, também só o ícone, colado no 📊 */
-      '<a href="/g/logins-abertos" aria-label="Logins abertos" title="🔓 Logins abertos">🔓</a>' +
-      '<a href="/g/galpao-relatorios" aria-label="Relatórios" title="📊 Relatórios">📊</a>' +
-      '<a href="/g/galpao-configuracoes" aria-label="Configurações" title="⚙️ Configurações">⚙️</a></nav>');
-    /* … e "deixa esse menu meio que drop down ou um botão pra selecionar as opções": no celular, UM botão com o nome da tela
-       atual que abre a lista das mesmas telas (a atual marcada, sem link); o estilo esconde a barra até 600 px e o botão
-       acima disso */
-    assert.strictEqual(h.slice(h.indexOf('<details')), '<details class="atalhos-cel" data-barra="galpao" ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
-      '<div><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a><a href="/g/guardar">🚚 A guardar</a><a href="/g/localizacao-repor">⬇️ Reposição</a><a href="/g/galpao-medidas">📏 Medidas do galpão</a><span aria-current="page">🏷️ Endereços</span><a href="/g/painel">🛒 Checkout Offline</a><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/logins-abertos">🔓 Logins abertos</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
+    assert.ok(/^<style>[^<]*\.atalhos\[data-barra="galpao"\]\{display:flex[^<]*flex-wrap:wrap[^<]*\[aria-current="page"\]\{background:#f2b33d[^<]*>i\{flex:0 0 1px[^<]*<\/style><nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão">/.test(h), 'a barra com o estilo dela: ' + h.slice(0, 120));
+    assert.ok(h.includes('.atalhos[data-barra="galpao"]>[aria-current="page"]{background:#f2b33d;color:#1a1406}') && h.includes('.atalhos[data-barra="galpao"]>details>div>[aria-current="page"]{background:#f2b33d;color:#1a1406}') && h.includes('.atalhos[data-barra="galpao"]>details[data-aqui]>summary{background:#f2b33d;color:#1a1406}'), 'a tela em que se está acesa: na barra, dentro do quadro do grupo, e o botão do grupo');
+    /* 22/12 — a barra INTEIRA do admin nos 🏷️ Endereços: o dia a dia com o nome, o Mais ▾ (aceso, com o nome da tela), o Checkout, o
+       Admin ▾ — um tracinho entre cada dois de cima */
+    { const TG = ' ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '" onclick="if(event.target.closest(\'a,button\'))this.open=false">', TR = '<i aria-hidden="true"></i>';
+      assert.strictEqual(barra(h) + '</nav>', '<nav class="atalhos" data-barra="galpao" aria-label="Telas do galpão"><a href="/g/localizacao">📍 Mapeamento</a>' + TR +
+        '<a href="/g/guardar">🚚 A guardar</a>' + TR + '<a href="/g/separar">📦 Separar</a>' + TR + '<a href="/g/localizacao-repor">⬇️ Reposição</a>' + TR +
+        '<details data-grupo="mais" data-aqui="1"' + TG + '<summary>🏷️ Endereços ▾</summary><div><em>Caixas</em><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a>' +
+        '<em>Galpão</em><span aria-current="page">🏷️ Endereços</span><a href="/g/galpao-medidas">📏 Medidas do galpão</a></div></details>' + TR +
+        '<a href="/g/painel">🛒 Checkout</a>' + TR +
+        '<details data-grupo="admin"' + TG + '<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a></div></details></nav>');
+      /* … e a do celular: UM botão com o nome da tela, que abre a MESMA lista, com um título em cada grupo */
+      assert.strictEqual(h.slice(h.indexOf('<details class="atalhos-cel"')), '<details class="atalhos-cel" data-barra="galpao" ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
+        '<div><em>Dia a dia</em><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/guardar">🚚 A guardar</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-repor">⬇️ Reposição</a>' +
+        '<em>Caixas</em><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a>' +
+        '<em>Galpão</em><span aria-current="page">🏷️ Endereços</span><a href="/g/galpao-medidas">📏 Medidas do galpão</a>' +
+        '<em>🔐 Admin</em><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a>' +
+        '<em>Outros</em><a href="/g/painel">🛒 Checkout Offline</a><small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>');
+      /* as mesmas telas na barra e no celular, pros dois papéis (o dono: "tudo tem q ter em ambos") */
+      for (const adm of [false, true]) for (const tl of A.TELAS.filter((t) => !t[3] || adm).map((t) => t[0])) { const x = A.html('/g', tl, adm, { sair: true, instrucoes: true, desfazer: true });
+        const nomes = (t) => [...new Set([...t.matchAll(/<(?:a href="([^"]+)"|span aria-current="page"|button type="button" (?:class="m-(?:largo|estreito)" )?data-acao="([a-z-]+)")/g)].map((m) => m[1] || m[2] || 'aqui'))].sort();   /* (as 📖 Instruções estão duas vezes na barra: contam uma) */
+        assert.deepStrictEqual(nomes(barra(x)), nomes(cel(x)), 'a barra e o celular com os mesmos comandos — ' + tl + ' (admin=' + adm + ')'); } }
     /* (06/12, o dono: "o dropdown do menu só volta a ficar pequeno, recolhe, se eu bato o dedo em cima dele de novo … não tem
        como clicar fora e já sair?") aberto, o toque fora fecha; o de dentro não; fechado, o ouvinte sai */
     { const codigo = /<details class="atalhos-cel" data-barra="galpao" ontoggle="([^"]*)">/.exec(h)[1].replace(/&gt;/g, '>');
@@ -639,16 +650,22 @@ function canvasFalso(W, H) {
     /* 05/12 — o dono: "O Separar pode colocar no dropdown do layout no celular, q tem em mapeamento": a 📦 Separar pela posição
        entra na lista do "opções" (logo depois do Mapeamento) — na barra da tela larga, só quando é a tela em que se está */
     { const hs = A.html('/g', 'separar', false);
-      assert.deepStrictEqual([barra(h).includes('/g/separar'), barra(hs).includes('<span aria-current="page">📦 Separar pela posição</span>'), hrefs(hs), hrefsCel(hs)],
-        [true, true, ['/g/localizacao', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/localizacao-repor', '/g/galpao-medidas', '/g/enderecos', '/g/painel'], ['/g/localizacao', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/localizacao-repor', '/g/galpao-medidas', '/g/enderecos', '/g/painel']], '(21/12: o mesmo menu no celular e no notebook) na barra, o ícone — e na tela dela, o nome aceso; no celular, em todas (07/12: e o 🚚 A guardar; 10/12: e a 🔖 Caixas com código; 15/12: e a 📏 Medidas do galpão; 18/12: e a ⬇️ Reposição)');
+      const ORD = ['/g/localizacao', '/g/guardar', '/g/localizacao-repor', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/enderecos', '/g/galpao-medidas', '/g/painel'];
+      assert.deepStrictEqual([barra(h).includes('/g/separar'), barra(hs).includes('<span aria-current="page">📦 Separar</span>'), hrefs(hs), hrefsCel(hs)],
+        [true, true, ORD, ORD], '(21/12: o mesmo menu no celular e no notebook; 22/12: com o nome, em grupos) na barra o nome curto aceso na tela dela; as mesmas telas, na mesma ordem, na barra e no celular');
       assert.ok(cel(hs).includes('<summary><span>📦 Separar pela posição</span>') && cel(A.html('/g', 'localizacao', false)).includes('<a href="/g/separar">📦 Separar pela posição</a>')); }
     assert.ok(h.endsWith('</details>') && !/<details[^>]* open/.test(h), 'o botão nasce fechado e é a última coisa do trecho');
     /* 02/12 — o 📖 Instruções na barra, POR ÚLTIMO (o dono: "esse botão, joga lá pra cima, por último ali… depois de Checkout
        Offline"): só entra pra tela que pede (opc.instrucoes === true); é um <button> (quem abre o quadro é a tela) */
     { const hi = A.html('/g', 'localizacao', true, { instrucoes: true }), he = A.html('/g', 'localizacao', false, { instrucoes: true });
       assert.strictEqual(A.BOTAO_INSTRUCOES, '<button type="button" data-acao="instrucoes" aria-controls="instrucoes" aria-expanded="false">📖 Instruções</button>');
-      assert.ok(barra(hi).endsWith('<a href="/g/galpao-configuracoes" aria-label="Configurações" title="⚙️ Configurações">⚙️</a><i aria-hidden="true"></i>' + A.BOTAO_INSTRUCOES) && hi.endsWith('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/logins-abertos">🔓 Logins abertos</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'admin: depois do Aprovar e da ⚙️ (e, no celular, do 🔓 Logins abertos e das ⚙️ Configurações), por último');
-      assert.ok(barra(he).endsWith('<a href="/g/painel">🛒 Checkout Offline</a><i aria-hidden="true"></i>' + A.BOTAO_INSTRUCOES) && he.endsWith('<a href="/g/painel">🛒 Checkout Offline</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'estoquista: depois do Checkout Offline');
+      const LARGO = A.BOTAO_INSTRUCOES.replace('<button type="button" ', '<button type="button" class="m-largo" '), ESTREITO = A.BOTAO_INSTRUCOES.replace('<button type="button" ', '<button type="button" class="m-estreito" ');
+      /* (22/12) na barra: por último só na janela larga (1500 px ou mais — a classe m-largo, com o tracinho dela); no notebook comum, dentro do
+         Mais ▾ (Esta tela), pra barra caber na linha do título a 1366 px */
+      assert.ok(barra(hi).includes('<em class="m-estreito">Esta tela</em>' + ESTREITO + '</div></details>') && barra(he).includes('<em class="m-estreito">Esta tela</em>' + ESTREITO + '</div></details>') && hi.includes('.atalhos[data-barra="galpao"]>.m-largo{display:none}') &&
+        hi.includes('@media (min-width:1500px){.atalhos[data-barra="galpao"]>button.m-largo{display:inline-block}.atalhos[data-barra="galpao"]>i.m-largo{display:block}.atalhos[data-barra="galpao"]>details>div>.m-estreito{display:none}}'), 'as Instruções no Mais ▾ (notebook) e na barra (janela larga): uma some quando a outra aparece');
+      assert.ok(barra(hi).endsWith('<a href="/g/logins-abertos">🔓 Logins abertos</a></div></details><i aria-hidden="true" class="m-largo"></i>' + LARGO) && hi.endsWith('<em>Outros</em><a href="/g/painel">🛒 Checkout Offline</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'admin: na barra depois do grupo 🔐 Admin, por último; no celular, no fim do Outros');
+      assert.ok(barra(he).endsWith('<a href="/g/painel">🛒 Checkout</a><i aria-hidden="true" class="m-largo"></i>' + LARGO) && he.endsWith('<a href="/g/painel">🛒 Checkout Offline</a>' + A.BOTAO_INSTRUCOES + '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>'), 'estoquista: depois do Checkout Offline');
       for (const o of [undefined, {}, { instrucoes: false }, { instrucoes: 'sim' }, { instrucoes: 1 }]) assert.ok(!/data-acao="instrucoes"/.test(A.html('/g', 'localizacao', true, o)), 'sem pedir, sem botão');
       assert.ok(/\.atalhos\[data-barra="galpao"\]>button\{flex:0 0 auto;white-space:nowrap;font-size:14px;line-height:1\.2;padding:8px 14px;border-radius:8px\}/.test(hi) && /\.atalhos-cel\[data-barra="galpao"\]>div>button\{display:flex;align-items:center;width:100%;min-height:46px;padding:10px 12px;border-radius:8px;font-size:16px\}/.test(hi), 'o botão com a cara dos outros itens');
       /* o Mapeamento e (02/12) os Endereços têm o quadro das instruções; o Aprovar não ganha o botão */
@@ -670,11 +687,13 @@ function canvasFalso(W, H) {
       css.indexOf('.top>.atalhos[data-barra="galpao"]{') < css.indexOf('@media (max-width:600px)'), 'a barra dentro do título');
     assert.ok(/\.atalhos-cel\[data-barra="galpao"\]>div\{position:absolute;[^}]*z-index:60/.test(celular) && /\.atalhos-cel\[data-barra="galpao"\]>div>\[aria-current="page"\]\{background:#f2b33d/.test(celular) &&
       /\.atalhos-cel\[data-barra="galpao"\]>div>a,[^{]*\{[^}]*min-height:46px/.test(celular), 'a lista por cima da tela, a atual acesa, toque de 46 px');
-    for (const [adm, esperado] of [[false, ['/g/localizacao', '/g/separar', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/localizacao-repor', '/g/galpao-medidas', '/g/painel']], [true, ['/g/localizacao', '/g/separar', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/localizacao-repor', '/g/galpao-medidas', '/g/painel', '/g/galpao-aprovar', '/g/logins-abertos', '/g/galpao-relatorios', '/g/galpao-configuracoes']]]) {
+    for (const adm of [false, true]) {
       const x = A.html('/g', 'enderecos', adm);
-      /* (05/12: o botão do celular tem também a 📦 Separar pela posição e a 🗃️ Caixa master pendente, logo depois do Mapeamento — a barra, só na tela delas) */
-      /* (06/12: e, pro admin, o 🔓 Logins abertos no fim — só no celular; 15/12: e a 📏 Medidas do galpão, depois do 🚚 A guardar) */
-      assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [esperado, [esperado[0], '/g/separar', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/guardar', '/g/localizacao-repor', '/g/galpao-medidas'].concat(['/g/painel'], adm ? ['/g/galpao-aprovar', '/g/logins-abertos', '/g/galpao-relatorios', '/g/galpao-configuracoes'] : [])], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');   /* (07/12: e o 🚚 A guardar; 09/12: as ⚙️ Configurações, depois do 🔓 Logins abertos; 10/12: a 🔖 Caixas com código; 18/12: a ⬇️ Reposição, depois do 🚚 A guardar) */
+      /* (22/12) o menu em grupos: a barra e o botão do celular com as MESMAS telas (nos Endereços, a tela em que se está não tem link). Na
+         barra o 🛒 Checkout vem antes do grupo do admin; no celular, o Outros (com ele) fica no fim */
+      const base = ['/g/localizacao', '/g/guardar', '/g/separar', '/g/localizacao-repor', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/galpao-medidas'];
+      const doAdmin = adm ? ['/g/galpao-aprovar', '/g/galpao-relatorios', '/g/galpao-configuracoes', '/g/logins-abertos'] : [];
+      assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [base.concat(['/g/painel'], doAdmin), base.concat(doAdmin, ['/g/painel'])], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');
     }
     assert.ok(A.html('/g', 'galpao-aprovar', false).includes('<summary><span>☰ Telas do galpão</span>'), 'tela que não está na lista de quem vê: o botão diz o que é');
     /* nas três telas, com a marca de cada empresa */
@@ -753,7 +772,8 @@ function canvasFalso(W, H) {
         assert.ok(css.includes('input::placeholder{color:var(--calmo);opacity:1}') && razao(cor('calmo'), campo) >= 4.5, quem + 'o texto de exemplo do campo apagado');
         assert.ok(razao(cor('texto'), campo) >= 7, quem + 'o texto digitado com pouco contraste');
       }
-      assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [[P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/guardar', P + '/localizacao-repor', P + '/galpao-medidas', P + '/enderecos', P + '/painel', P + '/logins-abertos', P + '/galpao-relatorios', P + '/galpao-configuracoes'], [P + '/localizacao', P + '/separar', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/guardar', P + '/localizacao-repor', P + '/galpao-medidas', P + '/enderecos', P + '/painel', P + '/logins-abertos', P + '/galpao-relatorios', P + '/galpao-configuracoes'], '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (no celular, também pra 📦 Separar e pra 🗃️ Caixa master pendente — 05/12; e pro 🔓 Logins abertos — 06/12)');
+      { const base = [P + '/localizacao', P + '/guardar', P + '/separar', P + '/localizacao-repor', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/enderecos', P + '/galpao-medidas'], adm = [P + '/galpao-relatorios', P + '/galpao-configuracoes', P + '/logins-abertos'];
+        assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [base.concat([P + '/painel'], adm), base.concat(adm, [P + '/painel']), '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (22/12: o menu em grupos — as mesmas telas na barra e no celular)'); }
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */
     const Rl = require('../lib/checkout/rotas-galpao-local');

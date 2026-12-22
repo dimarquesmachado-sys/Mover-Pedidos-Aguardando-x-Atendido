@@ -29,8 +29,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(HTML.includes('function somBipe(ok)'), 'o som do bipe entra inteiro');
   assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /repor: a marca da empresa não tem NOME/);
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'repor'), ['repor', '⬇️ Reposição', '/localizacao-repor', null, 'icone'], 'no "opções" do celular (e, 21/12, o ícone na barra larga)');
-    const cel = HTML.slice(HTML.indexOf('<details class="atalhos-cel"'), HTML.indexOf('</details>'));
+    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'repor'), ['repor', '⬇️ Reposição', '/localizacao-repor'], 'no "opções" do celular (e, 21/12, o ícone na barra larga)');
+    const cel = HTML.slice(HTML.indexOf('<details class=\"atalhos-cel\"'), HTML.indexOf('</details>', HTML.indexOf('<details class=\"atalhos-cel\"')));
     assert.ok(cel.includes('<span aria-current="page">⬇️ Reposição</span>'), 'na própria tela, acesa');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/localizacao-repor'], '⬇️ Reposição', 'a sessão que caiu abre a tela de entrar');
     const des = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-galpao-desligado.js'), 'utf8');

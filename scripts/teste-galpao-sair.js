@@ -65,15 +65,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const m = A.html('/girassol-backup-offline', 'localizacao', admin, { instrucoes: true, desfazer: true, sair: true });
     const bt = A.BOTAO_SAIR.replace('data-acao="sair"', 'data-acao="sair" data-rotulo="' + largo + '"');
     const barra = /<nav class="atalhos"[^>]*>([\s\S]*?)<\/nav>/.exec(m)[1], lista = /<details class="atalhos-cel"[^>]*>[\s\S]*?<div>([\s\S]*?)<\/div><\/details>/.exec(m)[1];
-    assert.ok(barra.endsWith(A.BOTAO_INSTRUCOES + '<i aria-hidden="true"></i>' + bt), (admin ? 'admin' : 'estoquista') + ', na barra: por último, depois das 📖 Instruções, com o nome a partir de ' + largo + ' px');
+    assert.ok(barra.endsWith(A.BOTAO_INSTRUCOES.replace('<button type="button" ', '<button type="button" class="m-largo" ') + '<i aria-hidden="true"></i>' + bt), (admin ? 'admin' : 'estoquista') + ', na barra: por último, depois das 📖 Instruções, com o nome a partir de ' + largo + ' px');
     assert.ok(lista.endsWith(A.BOTAO_INSTRUCOES + bt + '<small>WMS ' + A.VERSAO_TEXTO + '</small>'), (admin ? 'admin' : 'estoquista') + ', no "opções" do celular: no fim da lista, antes da versão');
     assert.strictEqual(m.split('<button type="button" data-acao="sair"').length - 1, 2, 'um na barra, um no "opções"');
     /* o estilo: na barra só a porta; o nome volta na largura em que cabe na linha do título; no "opções" sempre com ele */
     const css = m.slice(0, m.indexOf('</style>'));
-    assert.ok(css.includes('.atalhos[data-barra="galpao"]>[data-acao="sair"] .sair-rotulo{display:none}') && !/\.atalhos-cel[^{]*sair-rotulo/.test(css), 'na barra só a porta; no "opções" o nome');
-    assert.ok(css.includes('@media (min-width:1440px){.atalhos[data-barra="galpao"]>[data-acao="sair"][data-rotulo="1440"] .sair-rotulo{display:inline}}') &&
-      css.includes('@media (min-width:1600px){.atalhos[data-barra="galpao"]>[data-acao="sair"] .sair-rotulo{display:inline}}'), 'o nome a partir de 1440 px (estoquista) e 1600 px (todos)');
-    assert.ok(css.indexOf('.sair-rotulo{display:none}') < css.indexOf('@media (min-width:1440px){.atalhos[data-barra="galpao"]>[data-acao="sair"]'), 'o "mostra" vem depois do "esconde"');
+    /* (22/12 — o menu em grupos, tudo com nome: o dono, "alguns só o GIF tem q ficar passando o mouse em cima") o nome do 🚪 Sair fica
+       SEMPRE escrito, na barra e no "opções": nenhuma regra o esconde mais (a barra que não cabe desce pra linha de baixo) */
+    assert.ok(!css.includes('sair-rotulo') && bt.includes('<span class="sair-rotulo"> Sair</span>'), 'o nome do Sair sempre à vista');
   }
   for (const opc of [undefined, {}, { instrucoes: true }, { sair: 1 }, { sair: 'sim' }]) {
     assert.ok(!A.html('/girassol-backup-offline', 'localizacao', true, opc).includes('<button type="button" data-acao="sair"'), 'sem pedir (' + JSON.stringify(opc) + '): sem o Sair');

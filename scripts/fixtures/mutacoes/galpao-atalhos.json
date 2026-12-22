@@ -21,8 +21,8 @@
   {
    "nome": "t3 a tela atual vira link",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "(id === atual\n",
-   "para": "(false\n"
+   "de": "return id === atual ? '<span aria-current=\"page\">'",
+   "para": "return false ? '<span aria-current=\"page\">'"
   },
   {
    "nome": "t4 prefixo sem conferir",
@@ -69,8 +69,8 @@
   {
    "nome": "t11 sem a divisória entre os botões",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": ": '<i aria-hidden=\"true\"></i>') + it, '');",
-   "para": ": '') + it, '');"
+   "de": "(i === 0 ? '' : '<i aria-hidden=\"true\"' + (/^<button type=\"button\" class=\"m-largo\"/.test(it) ? ' class=\"m-largo\"' : '') + '></i>') + it, '');",
+   "para": "(i === 0 ? '' : '') + it, '');"
   },
   {
    "nome": "t12 o Checkout Offline vira Painel de novo",
@@ -87,14 +87,14 @@
   {
    "nome": "u1 a ordem velha (Endereços antes do Mapeamento de Estoque)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'icone'],\n  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'icone'],   /* 05/12 (passo 3b) */\n  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'icone'],   /* 10/12 (v144): a caixa master de tamanho diferente, com a etiqueta CXM- (LPN) */\n  /* 07/12 (passo 4): as notas de entrada a guardar.\n     21/12 — O MESMO MENU NO CELULAR E NO NOTEBOOK. O dono, do notebook, depois de emitir uma NF de devolução: \"aonde tá o A guardar?\" …\n     \"Achei so no celular. Tinha q ter os mesmos comandos menus submenus celular e no desktop\". As telas que eram 'cel' (só no\n     \"opções\" do celular; na barra larga, só quando era a tela em que se estava) — 📦 Separar, 🗃️ Caixa master pendente, 🔖 Caixas\n     com código, 🚚 A guardar, ⬇️ Reposição e o 🔓 Logins abertos do admin — passam a 'icone': na barra larga, o ícone (o nome no\n     title e no leitor de tela), como o 📏, o 📊 e a ⚙️; no celular, o nome inteiro, como antes */\n  ['guardar', '🚚 A guardar', '/guardar', null, 'icone'],\n  ['repor', '⬇️ Reposição', '/localizacao-repor', null, 'icone'],   /* 18/12 (passo 8b1d2 do norte do estoque): descer a caixa da reserva e abrir na casa */\n  /* 15/12 — 📏 Medidas do galpão (o dono: \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario\n     clica em algum no mapa … onde ele preenche as medidas\"): a equipe mede pelo celular — no \"opções\" do celular sempre. Na barra\n     da tela larga, SÓ o ícone 📏 (o nome no title e no leitor de tela), como o 📊 e a ⚙️ — 15/12, o dono, do notebook: \"cade o\n     caminho no desktop? falei pra focar no layout, mas não precisava excluir a rota desktop\" (antes, 'cel': a barra larga só\n     mostrava a tela quando já se estava nela); o ícone não faz a barra descer pra 2ª linha */\n  ['medidas', '📏 Medidas do galpão', '/galpao-medidas', null, 'icone'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n",
-   "para": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['separar', '📦 Separar pela posição', '/separar', null, 'icone'],\n  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'icone'],   /* 05/12 (passo 3b) */\n  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'icone'],   /* 10/12 (v144): a caixa master de tamanho diferente, com a etiqueta CXM- (LPN) */\n  /* 07/12 (passo 4): as notas de entrada a guardar.\n     21/12 — O MESMO MENU NO CELULAR E NO NOTEBOOK. O dono, do notebook, depois de emitir uma NF de devolução: \"aonde tá o A guardar?\" …\n     \"Achei so no celular. Tinha q ter os mesmos comandos menus submenus celular e no desktop\". As telas que eram 'cel' (só no\n     \"opções\" do celular; na barra larga, só quando era a tela em que se estava) — 📦 Separar, 🗃️ Caixa master pendente, 🔖 Caixas\n     com código, 🚚 A guardar, ⬇️ Reposição e o 🔓 Logins abertos do admin — passam a 'icone': na barra larga, o ícone (o nome no\n     title e no leitor de tela), como o 📏, o 📊 e a ⚙️; no celular, o nome inteiro, como antes */\n  ['guardar', '🚚 A guardar', '/guardar', null, 'icone'],\n  ['repor', '⬇️ Reposição', '/localizacao-repor', null, 'icone'],   /* 18/12 (passo 8b1d2 do norte do estoque): descer a caixa da reserva e abrir na casa */\n  /* 15/12 — 📏 Medidas do galpão (o dono: \"criar uma tela no sistema, q copie exatamente os porta paletes e estantes … e o funcionario\n     clica em algum no mapa … onde ele preenche as medidas\"): a equipe mede pelo celular — no \"opções\" do celular sempre. Na barra\n     da tela larga, SÓ o ícone 📏 (o nome no title e no leitor de tela), como o 📊 e a ⚙️ — 15/12, o dono, do notebook: \"cade o\n     caminho no desktop? falei pra focar no layout, mas não precisava excluir a rota desktop\" (antes, 'cel': a barra larga só\n     mostrava a tela quando já se estava nela); o ícone não faz a barra descer pra 2ª linha */\n  ['medidas', '📏 Medidas do galpão', '/galpao-medidas', null, 'icone'],\n  ['localizacao', '📍 Mapeamento de Estoque', '/localizacao'],\n"
+   "de": "  ['dia', 'Dia a dia', ['localizacao', 'guardar', 'separar', 'repor']],",
+   "para": "  ['dia', 'Dia a dia', ['guardar', 'localizacao', 'separar', 'repor']],"
   },
   {
    "nome": "u2 o Checkout Offline antes dos Endereços",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['enderecos', '🏷️ Endereços', '/enderecos'],\n  ['painel', '🛒 Checkout Offline', '/painel'],\n",
-   "para": "  ['painel', '🛒 Checkout Offline', '/painel'],\n  ['enderecos', '🏷️ Endereços', '/enderecos'],\n"
+   "de": "['galpao', 'Galpão', ['enderecos', 'medidas']],",
+   "para": "['galpao', 'Galpão', ['medidas', 'enderecos']],"
   },
   {
    "nome": "u3 celular sem o botão",
@@ -117,7 +117,7 @@
   {
    "nome": "u6 o botão sem a lista das telas",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "    '<div>' + itensDe(telas).join('') + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
+   "de": "    '<div>' + lista + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
    "para": "    '<div><small>WMS ' + VERSAO_TEXTO + '</small></div></details>';"
   },
   {
@@ -141,8 +141,8 @@
   {
    "nome": "u10 a tela atual apagada na lista do celular",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": ">div>[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}' +",
-   "para": ">div>[aria-current=\"page\"]{color:#1a1406}' +"
+   "de": "'.atalhos-cel[data-barra=\"galpao\"]>div>[aria-current=\"page\"]{background:#f2b33d;color:#1a1406}' +",
+   "para": "'.atalhos-cel[data-barra=\"galpao\"]>div>[aria-current=\"page\"]{color:#1a1406}' +"
   },
   {
    "nome": "u11 o botão do celular volta a dizer trocar de tela",
@@ -171,8 +171,8 @@
   {
    "nome": "f4 o > cru no atributo",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "FECHA_FORA.replace(/>/g, '&gt;')",
-   "para": "FECHA_FORA"
+   "de": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" ontoggle=\"' + FECHA_FORA.replace(/>/g, '&gt;') + '\">",
+   "para": "'<details class=\"atalhos-cel\" data-barra=\"galpao\" ontoggle=\"' + FECHA_FORA + '\">"
   },
   {
    "nome": "f5 a Caixa master com o mesmo emoji da Separar",
@@ -183,14 +183,14 @@
   {
    "nome": "u12 o 📏 Medidas some da barra larga (volta a ser só do celular)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['medidas', '📏 Medidas do galpão', '/galpao-medidas', null, 'icone'],",
-   "para": "  ['medidas', '📏 Medidas do galpão', '/galpao-medidas', null, 'cel'],"
+   "de": "[abre('mais', 'Mais', [grupo('caixas'), grupo('galpao')].filter((g) => g.ids.length),",
+   "para": "[abre('mais', 'Mais', [grupo('caixas')].filter((g) => g.ids.length),"
   },
   {
    "nome": "g1 o 🚚 A guardar só no celular (21/12)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "['guardar', '🚚 A guardar', '/guardar', null, 'icone'],",
-   "para": "['guardar', '🚚 A guardar', '/guardar', null, 'cel'],"
+   "de": "  ['guardar', '🚚 A guardar', '/guardar'],\n",
+   "para": ""
   }
  ]
 }

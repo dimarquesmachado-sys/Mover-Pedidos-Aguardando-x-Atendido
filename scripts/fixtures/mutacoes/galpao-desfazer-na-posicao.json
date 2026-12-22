@@ -80,8 +80,8 @@
   {
    "nome": "d13 o Desfazer no opções de todas as telas",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.desfazer === true) itens.push(BOTAO_DESFAZER);",
-   "para": "  itens.push(BOTAO_DESFAZER);"
+   "de": "const desfazer = opc && opc.desfazer === true ? BOTAO_DESFAZER : '';",
+   "para": "const desfazer = BOTAO_DESFAZER;"
   },
   {
    "nome": "d14 não desfez e a posição não diz",

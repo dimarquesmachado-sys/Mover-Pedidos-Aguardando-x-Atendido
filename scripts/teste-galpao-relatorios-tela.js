@@ -1744,11 +1744,11 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.ok(require('../lib/checkout/rotas-galpao-desligado').TELAS.indexOf('/galpao-relatorios') >= 0);
     /* o menu do WMS: o 📊 só pro admin (na barra larga, só o ícone; o nome no "opções" do celular), antes das ⚙️ Configurações */
     const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'relatorios'), ['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin', 'icone']);
+    assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'relatorios'), ['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin']);
     assert.deepStrictEqual(A.TELAS.map((tt) => tt[0]).slice(-2), ['relatorios', 'configuracoes']);
     const adm = A.html('/g', 'localizacao', true), est = A.html('/g', 'localizacao', false);
-    assert.ok(adm.slice(0, adm.indexOf('</nav>')).includes('<a href="/g/galpao-relatorios" aria-label="Relatórios" title="📊 Relatórios">📊</a>') &&
-      adm.slice(adm.indexOf('<details')).includes('<a href="/g/galpao-relatorios">📊 Relatórios</a>') && !est.includes('galpao-relatorios'), 'o admin vê (o ícone na barra, o nome no celular); o estoquista não recebe o link');
+    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a>') &&
+      adm.slice(adm.indexOf('<details class="atalhos-cel"')).includes('<a href="/g/galpao-relatorios">📊 Relatórios</a>') && !est.includes('galpao-relatorios'), 'o admin vê (22/12: com o nome, no grupo 🔐 Admin da barra e do celular); o estoquista não recebe o link');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-relatorios'], '📊 Relatórios', 'a sessão que caiu abre a tela de entrar dela');
     /* a versão do WMS: os arquivos novos entram na conta (mexeu num deles, a versão muda) */
     const arquivos = require('../lib/galpao-versao').arquivos().map((a) => String(a.arquivo || a).split(path.sep).join('/'));

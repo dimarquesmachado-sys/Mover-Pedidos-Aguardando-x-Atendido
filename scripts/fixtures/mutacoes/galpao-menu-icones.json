@@ -8,8 +8,8 @@
   {
    "nome": "d1 as Devoluções com o mesmo ícone do Desfazer",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "data-fora=\"devolucoes\">📥 Devoluções</a>');",
-   "para": "data-fora=\"devolucoes\">↩️ Devoluções</a>');"
+   "de": "data-fora=\"devolucoes\">📥 Devoluções</a>' : '';",
+   "para": "data-fora=\"devolucoes\">↩️ Devoluções</a>' : '';"
   },
   {
    "nome": "d2 o Desfazer com o ícone das Devoluções",

@@ -397,8 +397,8 @@
     {
       "nome": "a1 o menu sem a tela das caixas",
       "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "  ['codigos', '🔖 Caixas com código', '/localizacao-caixa-codigo', null, 'icone'],",
-      "para": ""
+      "de": "['caixas', 'Caixas', ['caixas', 'codigos']],",
+      "para": "['caixas', 'Caixas', ['caixas']],"
     },
     {
       "nome": "d1 a AMB (WMS desligado) sem a página do desligado nas Caixas com código",

@@ -393,10 +393,11 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   assert.ok(HTML.includes('<span aria-current="page">🚚 A guardar</span>') && HTML.includes('data-acao="sair"') && !HTML.includes('/galpao-aprovar"') && tela.renderizar(marca, { admin: true }).includes('/galpao-aprovar"'), 'os atalhos (o ✅ Aprovar só pro admin)');
   assert.throws(() => tela.renderizar({ LOGO: 'x', PREFIXO: '/p' }), /a marca da empresa não tem NOME/);
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'guardar'), ['guardar', '🚚 A guardar', '/guardar', null, 'icone'], 'no "opções" do celular; na barra larga, o ícone 🚚 (21/12)');
+    assert.deepStrictEqual(A.TELAS.find((x) => x[0] === 'guardar'), ['guardar', '🚚 A guardar', '/guardar'], 'no "opções" do celular; na barra larga, o ícone 🚚 (21/12)');
     const mapa = require('../lib/checkout/painel/localizacao').renderizar(marca);
-    const cel = mapa.slice(mapa.indexOf('<details class="atalhos-cel"'), mapa.indexOf('</details>'));
-    assert.ok(cel.includes('<a href="' + marca.PREFIXO + '/localizacao-caixas">🗃️ Caixa master pendente</a><a href="' + marca.PREFIXO + '/localizacao-caixa-codigo">🔖 Caixas com código</a><a href="' + marca.PREFIXO + '/guardar">🚚 A guardar</a><a href="' + marca.PREFIXO + '/localizacao-repor">⬇️ Reposição</a><a href="' + marca.PREFIXO + '/galpao-medidas">📏 Medidas do galpão</a><a href="' + marca.PREFIXO + '/enderecos">'), 'no celular, depois do Separar e das Caixas (a pendente e as com código — v144), antes dos Endereços');
+    const cel = mapa.slice(mapa.indexOf('<details class=\"atalhos-cel\"'), mapa.indexOf('</details>', mapa.indexOf('<details class=\"atalhos-cel\"')));
+    assert.ok(cel.includes('<em>Dia a dia</em><span aria-current="page">📍 Mapeamento de Estoque</span><a href="' + marca.PREFIXO + '/guardar">🚚 A guardar</a><a href="' + marca.PREFIXO + '/separar">📦 Separar pela posição</a><a href="' + marca.PREFIXO + '/localizacao-repor">⬇️ Reposição</a><em>Caixas</em>'), 'no celular: (22/12) no grupo "Dia a dia", logo depois do Mapeamento');
+    assert.ok(mapa.slice(mapa.indexOf('<nav class="atalhos"'), mapa.indexOf('</nav>')).includes('<a href="' + marca.PREFIXO + '/guardar">🚚 A guardar</a>'), 'na barra do notebook: (22/12) com o NOME escrito (o dono: "alguns só o GIF tem q ficar passando o mouse em cima")');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/guardar'], '🚚 A guardar', 'a sessão que caiu abre a tela de entrar'); }
   /* a página rodando com um documento de mentira */
   const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
