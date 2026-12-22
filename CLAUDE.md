@@ -142,10 +142,14 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   favor. só vai ter 1 nível só. lado esquerdo então, ok C-00-01-01". O **C-00** é meio palete no chão (70% de um palete), 1 nível ×
   1 lugar, o 1º do lado esquerdo da rua C — ninguém mudou de número. É o único prédio 00: o número do prédio vai de **00** a 99
   (nível e lugar continuam de 01 em diante), e a rua que tem um diz isso na linha dela da `PLANTA` (`lib/galpao-planta.js`, `zero`).
-  Não é porta-palete: a medida da madeira e a altura que dá pra empilhar quem informa é a equipe, na 📏 Medidas.
-- É **avulso** (`avulso: true` na planta e na medida): não é porta-palete, então a conta de "cabem N" do palete inteiro não vale ali
-  (`lib/galpao-palete`: sem número, motivo `avulso`) até a madeira ter modelo próprio. O lado dele é o DITO na planta (esquerdo), não o
-  par/ímpar da conta — a faixa dos 🏷️ Endereços pergunta à planta.
+  Não é porta-palete. No desenho fica NA FILEIRA, antes do C-01, estreito e da mesma altura ("teria q ta ANTES do c-01 … A altura do
+  c-00 é igual a todos os outros … uns 30% so da largura"); os 9 daquele lado foram espremidos de leve.
+- É **avulso** (`avulso: true` na planta e na medida): não é porta-palete, então a conta de "cabem N" NÃO usa a régua do palete PBR.
+  O lugar dele é a **madeira**: a medição do Lucas (22/12) — "47cm largura", "640cm altura", "120cm profundidade" — é o ponto de partida
+  na 📏 Medidas (largura, fundo e altura do chão pra cima; sem coluna, sem longarina, sem folga dos lados nem da empilhadeira:
+  `lib/galpao-medidas` › `cargaAvulso`, `lib/galpao-palete` › `lugarDoNivel`). Sem alguma das três, sem número. A altura é a medida
+  (640 cm, quase o teto): se na prática empilha menos, quem corrige é a equipe, na 📏 Medidas.
+- O lado dele é o DITO na planta (esquerdo), não o par/ímpar da conta — a faixa dos 🏷️ Endereços pergunta à planta.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 
