@@ -1,0 +1,75 @@
+{
+ "origem": "22/12/2026 — o mostrador do que falta guardar, no topo do 🚚 A guardar (o dono: \"criar um mostrador de quantas Devoluções produtos tem ainda pra guardar. No topo\")",
+ "_nota": "lib/checkout/painel/guardar.html › faltamHtml e a chamada dela em mostrar",
+ "testes": [
+  "scripts/teste-galpao-guardar-mostrador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 número sem lista lida",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!lida) return '';\n  let dev = 0, prod = 0, pecas = 0, semDestino = 0;",
+   "para": "  let dev = 0, prod = 0, pecas = 0, semDestino = 0;"
+  },
+  {
+   "nome": "m2 a linha dispensada contada como pendente",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!guardavel(it)) { if (!it.dispensa) semDestino++; continue; }",
+   "para": "if (!guardavel(it)) { semDestino++; continue; }"
+  },
+  {
+   "nome": "m3 a linha sem SKU somada como produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!guardavel(it)) { if (!it.dispensa) semDestino++; continue; }",
+   "para": "if (!guardavel(it)) { if (!it.dispensa) semDestino++; }"
+  },
+  {
+   "nome": "m4 o produto todo guardado contado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (f > 0) { prod++; pecas += f; }",
+   "para": "if (f >= 0) { prod++; pecas += f; }"
+  },
+  {
+   "nome": "m5 as peças pela quantidade da nota (sem descontar o guardado)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (f > 0) { prod++; pecas += f; }",
+   "para": "if (f > 0) { prod++; pecas += Number(it.quantidade); }"
+  },
+  {
+   "nome": "m6 as notas por ler caladas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const mais = faltamLer > 0 ?",
+   "para": "const mais = faltamLer > 99 ?"
+  },
+  {
+   "nome": "m7 'nada' com nota por ler vira vazio",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!aGuardar.length) return mais ? '📥 Nada a guardar nas notas já lidas' + mais : '';",
+   "para": "if (!aGuardar.length) return '';"
+  },
+  {
+   "nome": "m8 as devoluções sem contar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (ehDevolucaoNota(n)) dev++;\n    for (const it of n.itens) {\n      if (!guardavel(it))",
+   "para": "    for (const it of n.itens) {\n      if (!guardavel(it))"
+  },
+  {
+   "nome": "m9 o mostrador conta a nota guardada e a removida",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);",
+   "para": "$('faltam').innerHTML = faltamHtml(r.notas, faltam, !!r.atualizado_em);"
+  },
+  {
+   "nome": "m10 o mostrador sem as notas por ler",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);",
+   "para": "$('faltam').innerHTML = faltamHtml(aGuardar, 0, !!r.atualizado_em);"
+  },
+  {
+   "nome": "m11 as linhas sem SKU caladas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(semDestino ? ' · <span class=\"nw\">⚠️ ' + plural(semDestino, 'linha', 'linhas')",
+   "para": "(semDestino > 99 ? ' · <span class=\"nw\">⚠️ ' + plural(semDestino, 'linha', 'linhas')"
+  }
+ ]
+}
