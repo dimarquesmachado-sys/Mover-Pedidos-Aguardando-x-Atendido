@@ -1,0 +1,242 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A057 — “O teto de páginas corta pedidos antes do rodízio” (+ Codex #1460: a faixa anda com o rodízio do fluxo)",
+ "testes": [
+  "scripts/teste-paginas-continuam.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 (A057) a faixa seguinte nunca é lida (sempre da página 1)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "return (m && m.janela === janela && m.de > 1) ? m.de : 1; }",
+   "para": "return 1; }"
+  },
+  {
+   "nome": "g2 (A057) a marca não respeita a janela de datas",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "return (m && m.janela === janela && m.de > 1) ? m.de : 1; }",
+   "para": "return (m && m.de > 1) ? m.de : 1; }"
+  },
+  {
+   "nome": "g5 (A057) cobertura dita completa mesmo começando no meio",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const completa = de === 1 && chegouAoFim;",
+   "para": "const completa = chegouAoFim;"
+  },
+  {
+   "nome": "g6 (A057) cobertura dita completa mesmo cortada",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const completa = de === 1 && chegouAoFim;",
+   "para": "const completa = de === 1;"
+  },
+  {
+   "nome": "g7 (A057) a cobertura entra na lista (enumerável)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "Object.defineProperty(todos, 'cobertura', { value: cobertura, enumerable: false });",
+   "para": "todos.cobertura = cobertura;"
+  },
+  {
+   "nome": "g8 (A057) pedidos: o teto sobe na continuação",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS; pag++) {",
+   "para": "for (let pag = _de; pag < _de + MAX_PAGINAS + 3; pag++) {"
+  },
+  {
+   "nome": "g9 (A057) pedidos: a continuação lê só até o teto absoluto (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS; pag++) {",
+   "para": "for (let pag = _de; pag <= MAX_PAGINAS; pag++) {"
+  },
+  {
+   "nome": "g10 (A057) pedidos: o fim não é marcado",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (bruto.length < 100) { _fim = true; break; }",
+   "para": "if (bruto.length < 100) { break; }"
+  },
+  {
+   "nome": "g11 (A057) pedidos: sem o aviso de cobertura parcial",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ lista status=",
+   "para": "  if (false) {\n    console.warn(`[${rotulo} blingApi] ⚠️ lista status="
+  },
+  {
+   "nome": "g12 (A057) pedidos: a marca não separa a situação",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _chave = 'pedidos:' + statusId, _janela",
+   "para": "const _chave = 'pedidos', _janela"
+  },
+  {
+   "nome": "g13 (A057) NFs: a marca misturada com a dos pedidos",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _chave = 'nfe:5', _janela = dataInicial + '|' + dataFinal;",
+   "para": "const _chave = 'pedidos:9', _janela = dataInicial + '|' + dataFinal;"
+  },
+  {
+   "nome": "g14 (A057) NFs: a continuação lê só até o teto absoluto (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS_NFE; pag++) {",
+   "para": "for (let pag = _de; pag <= MAX_PAGINAS_NFE; pag++) {"
+  },
+  {
+   "nome": "g15 (A057) NFs: o fim tratado como corte",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _cob = _fecharCobertura(todos, _chave, _janela, _de, _ate, !truncado);\n  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs",
+   "para": "const _cob = _fecharCobertura(todos, _chave, _janela, _de, _ate, false);\n  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs"
+  },
+  {
+   "nome": "g16 (A057) NFs: sem o aviso de cobertura parcial",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs autorizadas: cobertura PARCIAL",
+   "para": "  if (false) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs autorizadas: cobertura PARCIAL"
+  },
+  {
+   "nome": "g18 (A057) o F1 não leva a cobertura pro diagnóstico",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "mercadoEnvios: _elegF1.length, processando: batch.length, cobertura: lista.cobertura || null });",
+   "para": "mercadoEnvios: _elegF1.length, processando: batch.length });"
+  },
+  {
+   "nome": "g19 (A057) o F3 não leva a cobertura pro diagnóstico",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "_trava.anotar('F3', { cobertura: lista.cobertura || null, autorizadas",
+   "para": "_trava.anotar('F3', { autorizadas"
+  },
+  {
+   "nome": "g3 (A057) a última faixa fechada não volta pra página 1",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "_ondeParou.set(chave, _novaMarca(janela, chegouAoFim ? 1 : ate + 1));",
+   "para": "_ondeParou.set(chave, _novaMarca(janela, ate + 1));"
+  },
+  {
+   "nome": "g4 (A057) a continuação repete a última página",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "_ondeParou.set(chave, _novaMarca(janela, chegouAoFim ? 1 : ate + 1));",
+   "para": "_ondeParou.set(chave, _novaMarca(janela, chegouAoFim ? 1 : ate));"
+  },
+  {
+   "nome": "g17 (A057) a marca é do módulo (as empresas dividem)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  const _ondeParou = new Map();   // chave da lista → { janela, de, vistos:Set, rodadas, maiorFila, maiorLote }",
+   "para": "  const _ondeParou = (criarBlingApi._op || (criarBlingApi._op = new Map()));"
+  },
+  {
+   "nome": "h1 (Codex #1460) a faixa anda a cada rodada, com gente sem vez (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "        if (m.rodadas < valvula) return false;",
+   "para": "        if (false) return false;"
+  },
+  {
+   "nome": "h2 (Codex #1460) quem teve a vez não é lembrado",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "      for (const id of lote) m.vistos.add(String(id));",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "h3 (Codex #1460) a vez é lembrada só da última rodada",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "      for (const id of lote) m.vistos.add(String(id));",
+   "para": "      m.vistos = new Set(lote.map(String));"
+  },
+  {
+   "nome": "h4 (Codex #1460) o id em número e em texto são pedidos diferentes",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const semVez = fila.filter((id) => !m.vistos.has(String(id))).length;",
+   "para": "const semVez = fila.filter((id) => !m.vistos.has(id)).length;"
+  },
+  {
+   "nome": "h5 (Codex #1460) sem a válvula (a faixa presa pra sempre)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "        if (m.rodadas < valvula) return false;",
+   "para": "        if (true) return false;"
+  },
+  {
+   "nome": "h6 (Codex #1460) a lista inteira também anda",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (completa || _ondeParou.get(chave) !== m) return false;",
+   "para": "if (_ondeParou.get(chave) !== m) return false;"
+  },
+  {
+   "nome": "h7 (Codex #1460) a cobertura velha anda a faixa atual",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (completa || _ondeParou.get(chave) !== m) return false;",
+   "para": "if (completa) return false;"
+  },
+  {
+   "nome": "h8 (Codex #1460) a memória da faixa zera a cada leitura dela",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (!m || m.janela !== janela || m.de !== de) { m = _novaMarca(janela, de); _ondeParou.set(chave, m); }",
+   "para": "m = _novaMarca(janela, de); _ondeParou.set(chave, m);"
+  },
+  {
+   "nome": "h9 (Codex #1460) rodadaFeita vai pro diagnóstico",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "Object.defineProperty(cobertura, 'rodadaFeita', { enumerable: false, value:",
+   "para": "Object.defineProperty(cobertura, 'rodadaFeita', { enumerable: true, value:"
+  },
+  {
+   "nome": "h10 (Codex #1460) a válvula curta demais",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const valvula = 3 * Math.ceil(m.maiorFila / Math.max(1, m.maiorLote)) + 10;",
+   "para": "const valvula = 1 * Math.ceil(m.maiorFila / Math.max(1, m.maiorLote)) + 10;"
+  },
+  {
+   "nome": "h11 (Codex #1460) a válvula anda sem avisar",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "        console.warn(`[${rotulo} blingApi] ⚠️ lista ${chave}: a faixa das páginas",
+   "para": "        void (`[${rotulo} blingApi] ⚠️ lista ${chave}: a faixa das páginas"
+  },
+  {
+   "nome": "h12 (Codex #1460) o F1 avisa na escolha do lote (a rodada que estoura conta)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  const _vezF1 = [];   /* (22/12, A057)",
+   "para": "  if (lista.cobertura) lista.cobertura.rodadaFeita(batch.map((x) => x.id), _pendF1.map((x) => x.id));\n  const _vezF1 = [];   /* (22/12, A057)"
+  },
+  {
+   "nome": "h13 (Codex #1460) o F2 avisa na escolha do lote (a rodada que estoura conta)",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  const _vezF2 = [];   /* (22/12, A057) idem no F2 */",
+   "para": "  if (lista.cobertura) lista.cobertura.rodadaFeita(batch.map((x) => x.id), _lista2.map((x) => x.id));\n  const _vezF2 = [];   /* (22/12, A057) idem no F2 */"
+  },
+  {
+   "nome": "h14 (Codex #1460) o F1 não avisa a rodada",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  if (lista.cobertura && _trava.vigente('F1')) lista.cobertura.rodadaFeita(_vezF1, _pendF1.map((x) => x.id));",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h15 (Codex #1460) o F2 não avisa a rodada",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  if (lista.cobertura && _trava.vigente('F2')) lista.cobertura.rodadaFeita(_vezF2, _lista2.map((x) => x.id));",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h16 (Codex #1460) o F1 não anota quem teve a vez",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "    _vezF1.push(p.id);\n",
+   "para": "    void 0;\n"
+  },
+  {
+   "nome": "h17 (Codex #1460) o F1 da Girassol não avisa a rodada",
+   "arquivo": "girassol/fluxos.js",
+   "de": "  if (lista.cobertura && _trava.vigente('F1')) lista.cobertura.rodadaFeita(_vezF1, _pendF1.map((x) => x.id));",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h18 (Codex #1460) o F2 da Girassol não avisa a rodada",
+   "arquivo": "girassol/fluxos.js",
+   "de": "  if (lista.cobertura && _trava.vigente('F2')) lista.cobertura.rodadaFeita(_vezF2, _lista2.map((x) => x.id));",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h19 (Codex #1460) o F3 não avisa a rodada",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "  if (lista.cobertura) lista.cobertura.rodadaFeita(_vezF3, pendentes.map((x) => x.id));",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h20 (Codex #1460) o F3 avisa o lote inteiro em vez de quem teve a vez",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "    _vezF3.push(nfeId);\n",
+   "para": "    void 0;\n"
+  }
+ ]
+}
