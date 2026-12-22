@@ -136,10 +136,20 @@
   /* 02/12 — os prédios acrescentados pelo painel (fora do desenho) e a aba ✏️ Planta (só admin) */
   .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
   .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
-  #cartaEditar h3{font-size:14px;margin:16px 0 8px}
+  /* 22/12 — a aba ✏️ Editar planta em QUADROS (o dono: "cada coisa numa caixinha, delimitado"): dois por linha no notebook, um no celular */
+  .ep-quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:12px;margin:10px 0;align-items:start}
+  .ep-q{background:var(--carta2);border:1px solid var(--linha);border-radius:11px;padding:12px 14px;min-width:0}
+  #cartaEditar .ep-q h3{font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--linha)}
+  #cartaEditar .ep-q h3 small{display:block;font-size:12px;font-weight:600;color:var(--calmo);margin-top:2px}
+  .ep-q .grade{grid-template-columns:repeat(2,minmax(0,1fr))} .ep-q .grade .larga{grid-column:1/-1}
+  .ep-q .ep-sub,.ep-q #eChapas{margin-top:12px;padding-top:10px;border-top:1px dashed var(--linha)}
+  .ep-q .ep-nota{font-size:12px;color:var(--calmo);line-height:1.45;margin-top:8px}
+  .ep-q .ep-rot{display:block;font-size:13px;color:var(--calmo);margin:8px 0 4px}
+  #msgEditar:empty,#eUltima:empty,.ep-q .msg:empty{display:none}
+  #msgEditar{margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--linha);font-weight:600}
   /* 05/12 — a grade das posições de área de defeito do prédio escolhido: um nível por linha (o mais alto em cima) */
   .pos-def{display:flex;flex-direction:column;gap:5px;margin-top:6px}
-  #eVarias{margin:8px 0;font-size:13px} #eVariasQtd{font-size:12px;color:var(--calmo)} #eVarias .acoes{align-items:center} #eVarias summary{cursor:pointer;color:var(--calmo)} #eVarias textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:13px;padding:8px;border-radius:9px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  #eVariasQtd{font-size:13px;color:var(--calmo)} #eVarias textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border-radius:9px;background:var(--campo);border:1px solid var(--campo-borda);color:var(--texto)}
   .pos-def .nv{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pos-def .nv>span{width:58px;flex:none;font-size:12px;font-weight:700;color:var(--calmo)}
   .pos-def button{padding:5px 9px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
