@@ -14,13 +14,13 @@
   {
    "nome": "s2 sem a barra entre a caixa de lançar e os produtos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  h += '<div class=\"ja-esta\"><div class=\"na-posicao\"><span class=\"np-tit\">📦 Já está nesta posição</span><span class=\"np-n\">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + '</span></div>' +",
+   "de": "  h += '<div class=\"ja-esta\"><div class=\"na-posicao\"><span class=\"np-tit\">📦 Já está nesta posição</span><span class=\"np-n\">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + especialTag(especialAtual) + '</span></div>' +",
    "para": "  h += '<div class=\"ja-esta\">' +"
   },
   {
    "nome": "s3 a barra sem a conta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<span class=\"np-tit\">📦 Já está nesta posição</span><span class=\"np-n\">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + '</span></div>' +",
+   "de": "<span class=\"np-tit\">📦 Já está nesta posição</span><span class=\"np-n\">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + especialTag(especialAtual) + '</span></div>' +",
    "para": "<span class=\"np-tit\">📦 Já está nesta posição</span></div>' +"
   },
   {

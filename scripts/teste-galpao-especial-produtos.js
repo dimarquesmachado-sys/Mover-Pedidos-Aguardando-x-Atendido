@@ -151,12 +151,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.ok(i > 0 && f > i);
     const tag = vm.runInNewContext('(' + tela.slice(i + 'const especialTag = '.length, f).trim().replace(/;$/, '') + ')');
     assert.deepStrictEqual([tag(null), tag(undefined)], ['', ''], 'a posição comum: nada');
-    assert.strictEqual(tag({ limite: 3, produtos: 2 }), '<div class="msg">📦 Posição de volume: <b>2 de 3</b> produtos diferentes.</div>');
-    assert.strictEqual(tag({ limite: 3, produtos: 3 }), '<div class="msg">📦 Posição de volume: <b>3 de 3</b> produtos diferentes.</div>', 'no combinado: sem alerta');
-    assert.strictEqual(tag({ limite: 3, produtos: 4 }), '<div class="msg alerta">⚠️ Posição de volume: <b>4 de 3</b> produtos diferentes — passou do combinado.</div>');
-    assert.strictEqual(tag({ limite: 3, produtos: null }), '<div class="msg alerta">📦 Posição de volume (até 3 produtos diferentes): não deu pra ver o que a outra empresa tem nela.</div>');
+    /* um SELO na linha do "Já está nesta posição" (sem gastar uma linha só pra isso — o padrão do dono) */
+    assert.strictEqual(tag({ limite: 3, produtos: 2 }), '<span class="tag-cap" title="posição de volume: o combinado é até 3 produtos diferentes">📦 2 de 3 produtos</span>');
+    assert.strictEqual(tag({ limite: 3, produtos: 3 }), '<span class="tag-cap" title="posição de volume: o combinado é até 3 produtos diferentes">📦 3 de 3 produtos</span>', 'no combinado: sem alerta');
+    assert.strictEqual(tag({ limite: 3, produtos: 4 }), '<span class="tag-cap nao" title="posição de volume: o combinado é até 3 produtos diferentes — passou">⚠️ 4 de 3 produtos</span>');
+    assert.strictEqual(tag({ limite: 3, produtos: null }), '<span class="tag-cap nao" title="posição de volume (até 3 produtos diferentes): não deu pra ver o que a outra empresa tem nela">📦 ? de 3 produtos</span>', 'sem saber: "?" — nunca um número');
     assert.strictEqual((tela.match(/especialAtual = j\.especial \|\| null;/g) || []).length, 3, 'as três vezes que a posição é lida guardam a marca (abrir, recarregar, atualizar sozinha)');
-    assert.ok(tela.includes('avisoAguardando(it.map((x) => x.fila)) + especialTag(especialAtual);'), 'e a posição aberta mostra'); }
+    assert.ok(tela.includes("(it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + especialTag(especialAtual) + '</span></div>'"), 'e a posição aberta mostra, na linha do título'); }
   _fim = true;
   console.log('ok — a posição especial (o C-00): quantos produtos diferentes ela tem (das duas empresas; sem a vizinha, não se sabe), o aviso no 📥 Guardar e o selo no 📍 Mapeamento');
 })().catch((e) => { console.error(e); process.exit(1); });

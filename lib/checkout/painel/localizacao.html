@@ -1340,8 +1340,8 @@ function desenharLocal(){
      com o que está lá */
   h += '<div class="zona-lancar"><div class="zona-tit"><span>➕ Lançar produto nesta posição</span><span id="nAdd" class="zona-n"></span></div>' +
        '<div id="msgAdd" class="msg"></div><div id="desfAqui" class="desf-aqui" hidden></div><div id="escolha"></div></div>';
-  h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + '</span></div>' +
-       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila)) + especialTag(especialAtual);
+  h += '<div class="ja-esta"><div class="na-posicao"><span class="np-tit">📦 Já está nesta posição</span><span class="np-n">' + it.length + (it.length === 1 ? ' produto' : ' produtos') + ' · ' + total + ' un.' + (it.length > 1 ? ocupacaoTag(atual.ocupacao) : '') + especialTag(especialAtual) + '</span></div>' +
+       avisoVizinha(atual.vizinha) + avisoAguardando(it.map((x) => x.fila));
   if (!it.length) h += '<div class="msg">Nenhum produto nesta posição.</div>';
   it.forEach((x, i) => {
     const f = textoFila(x.fila);
@@ -1673,10 +1673,12 @@ const capTag = (c, varios) => {
    especial"): a posição aberta diz quantos produtos diferentes tem, das duas empresas (a rota manda `especial`); passou do combinado,
    em alerta; sem saber o da outra empresa, diz que não sabe */
 const especialTag = (e) => {
+  /* (22/12, depois do print no celular: uma linha inteira só pra isso gastava espaço — "Faça as coisas sem exagerar espaço") um SELO na
+     linha do "Já está nesta posição", do lado do 🧱 % cheia; o porquê fica no toque (title) */
   if (!e || typeof e !== 'object') return '';
   const lim = Number(e.limite) || 3;
-  if (e.produtos == null) return '<div class="msg alerta">📦 Posição de volume (até ' + lim + ' produtos diferentes): não deu pra ver o que a outra empresa tem nela.</div>';
-  return '<div class="msg' + (e.produtos > lim ? ' alerta' : '') + '">' + (e.produtos > lim ? '⚠️' : '📦') + ' Posição de volume: <b>' + e.produtos + ' de ' + lim + '</b> produtos diferentes' + (e.produtos > lim ? ' — passou do combinado' : '') + '.</div>';
+  if (e.produtos == null) return '<span class="tag-cap nao" title="posição de volume (até ' + lim + ' produtos diferentes): não deu pra ver o que a outra empresa tem nela">📦 ? de ' + lim + ' produtos</span>';
+  return '<span class="tag-cap' + (e.produtos > lim ? ' nao' : '') + '" title="posição de volume: o combinado é até ' + lim + ' produtos diferentes' + (e.produtos > lim ? ' — passou' : '') + '">' + (e.produtos > lim ? '⚠️' : '📦') + ' ' + e.produtos + ' de ' + lim + ' produtos</span>';
 };
 const ocupacaoTag = (o) => {
   if (!o || typeof o.ocupacao !== 'number' || !(o.ocupacao >= 0)) return '';
