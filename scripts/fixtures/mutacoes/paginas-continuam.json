@@ -1,0 +1,122 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A057 — “O teto de páginas corta pedidos antes do rodízio”",
+ "testes": [
+  "scripts/teste-paginas-continuam.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 (A057) a rodada seguinte não continua (sempre da página 1)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "return (m && m.janela === janela && m.proxima > 1) ? m.proxima : 1; }",
+   "para": "return 1; }"
+  },
+  {
+   "nome": "g2 (A057) a marca não respeita a janela de datas",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "return (m && m.janela === janela && m.proxima > 1) ? m.proxima : 1; }",
+   "para": "return (m && m.proxima > 1) ? m.proxima : 1; }"
+  },
+  {
+   "nome": "g3 (A057) chegou ao fim e não recomeça da 1",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (chegouAoFim) _ondeParou.delete(chave); else _ondeParou.set(chave, { janela, proxima: ate + 1 });",
+   "para": "_ondeParou.set(chave, { janela, proxima: ate + 1 });"
+  },
+  {
+   "nome": "g4 (A057) a continuação repete a última página",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "else _ondeParou.set(chave, { janela, proxima: ate + 1 });",
+   "para": "else _ondeParou.set(chave, { janela, proxima: ate });"
+  },
+  {
+   "nome": "g5 (A057) cobertura dita completa mesmo começando no meio",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "completa: de === 1 && chegouAoFim,",
+   "para": "completa: chegouAoFim,"
+  },
+  {
+   "nome": "g6 (A057) cobertura dita completa mesmo cortada",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "completa: de === 1 && chegouAoFim,",
+   "para": "completa: de === 1,"
+  },
+  {
+   "nome": "g7 (A057) a cobertura entra na lista (enumerável)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "Object.defineProperty(todos, 'cobertura', { value: cobertura, enumerable: false });",
+   "para": "todos.cobertura = cobertura;"
+  },
+  {
+   "nome": "g8 (A057) pedidos: o teto sobe na continuação",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS; pag++) {",
+   "para": "for (let pag = _de; pag < _de + MAX_PAGINAS + 3; pag++) {"
+  },
+  {
+   "nome": "g9 (A057) pedidos: a continuação lê só até o teto absoluto (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS; pag++) {",
+   "para": "for (let pag = _de; pag <= MAX_PAGINAS; pag++) {"
+  },
+  {
+   "nome": "g10 (A057) pedidos: o fim não é marcado",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (bruto.length < 100) { _fim = true; break; }",
+   "para": "if (bruto.length < 100) { break; }"
+  },
+  {
+   "nome": "g11 (A057) pedidos: sem o aviso de cobertura parcial",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ lista status=",
+   "para": "  if (false) {\n    console.warn(`[${rotulo} blingApi] ⚠️ lista status="
+  },
+  {
+   "nome": "g12 (A057) pedidos: a marca não separa a situação",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _chave = 'pedidos:' + statusId, _janela",
+   "para": "const _chave = 'pedidos', _janela"
+  },
+  {
+   "nome": "g13 (A057) NFs: a marca misturada com a dos pedidos",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _chave = 'nfe:5', _janela = dataInicial + '|' + dataFinal;",
+   "para": "const _chave = 'pedidos:9', _janela = dataInicial + '|' + dataFinal;"
+  },
+  {
+   "nome": "g14 (A057) NFs: a continuação lê só até o teto absoluto (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "for (let pag = _de; pag < _de + MAX_PAGINAS_NFE; pag++) {",
+   "para": "for (let pag = _de; pag <= MAX_PAGINAS_NFE; pag++) {"
+  },
+  {
+   "nome": "g15 (A057) NFs: o fim tratado como corte",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "const _cob = _fecharCobertura(todos, _chave, _janela, _de, _ate, !truncado);\n  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs",
+   "para": "const _cob = _fecharCobertura(todos, _chave, _janela, _de, _ate, false);\n  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs"
+  },
+  {
+   "nome": "g16 (A057) NFs: sem o aviso de cobertura parcial",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  if (!_cob.completa) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs autorizadas: cobertura PARCIAL",
+   "para": "  if (false) {\n    console.warn(`[${rotulo} blingApi] ⚠️ NFs autorizadas: cobertura PARCIAL"
+  },
+  {
+   "nome": "g17 (A057) a marca é do módulo (as empresas dividem)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "  const _ondeParou = new Map();   // chave da lista → { janela, proxima }",
+   "para": "  const _ondeParou = (criarBlingApi._op || (criarBlingApi._op = new Map()));"
+  },
+  {
+   "nome": "g18 (A057) o F1 não leva a cobertura pro diagnóstico",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "mercadoEnvios: _elegF1.length, processando: batch.length, cobertura: lista.cobertura || null });",
+   "para": "mercadoEnvios: _elegF1.length, processando: batch.length });"
+  },
+  {
+   "nome": "g19 (A057) o F3 não leva a cobertura pro diagnóstico",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "_trava.anotar('F3', { cobertura: lista.cobertura || null, autorizadas",
+   "para": "_trava.anotar('F3', { autorizadas"
+  }
+ ]
+}
