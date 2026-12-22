@@ -1,0 +1,32 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A040 — “Falha de uma conta do Madeira suspende outra se o lote tem o mesmo número”",
+ "testes": [
+  "scripts/teste-etiqueta-madeira-ciclo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 (A040) a espera só pelo lote (a conta A segura a B)",
+   "arquivo": "lib/checkout/etiqueta-madeira.js",
+   "de": "const chaveDaEspera = (dir, batch) => path.dirname(path.resolve(String(dir))) + '|' + String(batch);",
+   "para": "const chaveDaEspera = (dir, batch) => String(batch);"
+  },
+  {
+   "nome": "b2 (A040) a espera por pedido (outro pedido do mesmo lote tenta de novo)",
+   "arquivo": "lib/checkout/etiqueta-madeira.js",
+   "de": "const chaveDaEspera = (dir, batch) => path.dirname(path.resolve(String(dir))) + '|' + String(batch);",
+   "para": "const chaveDaEspera = (dir, batch) => path.resolve(String(dir)) + '|' + String(batch);"
+  },
+  {
+   "nome": "b3 (A040) a falha não é marcada (sem espera)",
+   "arquivo": "lib/checkout/etiqueta-madeira.js",
+   "de": "  falhouEm.set(espera, Date.now());",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "b4 (A040) a espera só pela conta (um lote que falha segura os outros lotes dela)",
+   "arquivo": "lib/checkout/etiqueta-madeira.js",
+   "de": "const chaveDaEspera = (dir, batch) => path.dirname(path.resolve(String(dir))) + '|' + String(batch);",
+   "para": "const chaveDaEspera = (dir, batch) => path.dirname(path.resolve(String(dir)));"
+  }
+ ]
+}
