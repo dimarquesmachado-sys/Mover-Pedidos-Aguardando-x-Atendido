@@ -68,6 +68,11 @@
   "const componentes = base.map(c => ({ sku: c.sku, ean: c.ean, descricao: c.descricao, img: c.img, qtd: c.qtd * (itemQty || 1) }));",
   "itens.push({ sku, ean: eanItem, descricao: descr, img: imgItem, qtd: itemQty, valor_unit: (it.valor != null ? Number(it.valor) : null), valor_total: (it.valor != null ? Number(it.valor) * (itemQty || 1) : null), tipo });",
   "fs.writeFileSync(_etqPath, conteudoEtiqueta); temEtiqueta = true;",
-  "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { fs.writeFileSync(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}"
+  "try { const pdf = await baixarEtiquetaPDF(id); await sleep(PAUSA_MS); if (pdf && pdf.length) { fs.writeFileSync(_etqPdfPath, pdf); temEtiqueta = true; etqEhPdf = true; } } catch (e) {}",
+  "let situAtual = null, sumiu = false;",
+  "const ped = g && g.data && (g.data.data || g.data);",
+  "situAtual = ped && ped.situacao && Number(ped.situacao.id);",
+  "if (!situAtual && Number(r.status) === 404) sumiu = true;",
+  "console.log(`[GIRABKP] sync ${id} FALHOU (${r.status}) ${r.raw || ''}`);"
  ]
 }
