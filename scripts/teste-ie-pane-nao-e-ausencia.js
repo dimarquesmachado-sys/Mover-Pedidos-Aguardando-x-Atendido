@@ -12,7 +12,7 @@ const fakeFetch = async (url) => {
   const fonte = /cnpja/.test(url) ? 'cnpja' : 'sintegra'; chamadas.push(fonte);
   const r = responder(fonte);
   if (r.rede) throw new Error('ECONNRESET');
-  return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => { if (r.corpoRuim) throw new Error('Unexpected token <'); return r.corpo; } };
+  return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => (r.corpoRuim ? '<html>erro</html>' : JSON.stringify(r.corpo === undefined ? null : r.corpo)) };
 };
 const _load = Module._load;
 Module._load = function (req) { return req === 'node-fetch' ? fakeFetch : _load.apply(this, arguments); };

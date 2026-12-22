@@ -33,7 +33,8 @@ require.cache[require.resolve('node-fetch')] = { id: 'nf', filename: 'nf', loade
   const depois = (P.estado('girassol').por_servico['girassol.f3'] || { permitidas: 0 }).permitidas;
   ok(depois === antes + 1 && urls.length >= 1, '⚠️ a fabrica de producao (bling-api) pede a vez antes de chamar o Bling');
   const nf = fs.readFileSync(path.join(__dirname, '..', 'lib', 'fiscal', 'nf-bling-api.js'), 'utf8');
-  ok((nf.match(/_porteiro\.chamar\(\(\) => fetch\(url/g) || []).length === 2 && /const _ficha = await _porteiro\.vez\(\);/.test(nf), '  a fabrica de NF tambem (fetchComRetryNF + PUT da NF + enviar NF)');
+  /* 22/12 (A077): o PUT e o enviar da NF passam por `_escreverNF`, que pede a vez no porteiro e põe o prazo na chamada */
+  ok((nf.match(/_porteiro\.chamar\(\(\) => _fetchComPrazo\(url, options\)\)/g) || []).length === 1 && (nf.match(/const resp = await _escreverNF\('(salvar|enviar)', idNF, url, \{/g) || []).length === 2 && /const _ficha = await _porteiro\.vez\(\);/.test(nf), '  a fabrica de NF tambem (fetchComRetryNF + PUT da NF + enviar NF)');
   console.log('');
   console.log(falhas === 0 ? '=== TODOS OS CASOS PASSARAM' : '=== ' + falhas + ' FALHA(S)');
   process.exit(falhas ? 1 : 0);
