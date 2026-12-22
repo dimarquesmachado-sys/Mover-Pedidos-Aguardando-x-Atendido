@@ -63,8 +63,8 @@
   {
    "nome": "t10 o liberado nao passa",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    if (t.liberados[id]) return { ok: true, pode: true, liberado: t.liberados[id], falta: [] };\n",
-   "para": ""
+   "de": "    const lib = t.liberados[id];\n",
+   "para": "    const lib = null;\n"
   },
   {
    "nome": "t11 o Full trava",
@@ -509,6 +509,66 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "l.pedidos.filter((p) => p && !p.mudou && ",
    "para": "l.pedidos.filter((p) => p && "
+  },
+  {
+   "nome": "a012-1 a liberação vale pra qualquer composição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "|| (typeof lib.composicao === 'string' && lib.composicao === composicaoDe(snap))) return",
+   "para": "|| true) return"
+  },
+  {
+   "nome": "a012-2 a liberação nova sem a composição",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "motivo, composicao }",
+   "para": "motivo }"
+  },
+  {
+   "nome": "a012-3 a composição sem a quantidade",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": ".map((k) => k + '×' + q[k]).join('|');",
+   "para": ".join('|');"
+  },
+  {
+   "nome": "a012-4 a composição sem o kit nos componentes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    for (const it of itensDoPedido(snap)) q[it.sku]",
+   "para": "    for (const it of (snap.itens || [])) q[it.sku]"
+  },
+  {
+   "nome": "a012-5 sem o cache vale",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    if (!snap) return null;\n    const q = {};",
+   "para": "    if (!snap) return '';\n    const q = {};"
+  },
+  {
+   "nome": "a012-6 sem o motivo de antes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "liberadoAntes ? { liberado_antes: liberadoAntes } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "a012-7 sem o histórico",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "anteriores.length ? { anteriores } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "a012-8 a antiga (sem composição) não vale",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!Object.prototype.hasOwnProperty.call(lib, 'composicao') || (typeof",
+   "para": "if ((typeof"
+  },
+  {
+   "nome": "a012-9 (Codex #1444) null com null casa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(typeof lib.composicao === 'string' && lib.composicao === composicaoDe(snap))",
+   "para": "(lib.composicao === composicaoDe(snap))"
+  },
+  {
+   "nome": "a012-10 (Codex #1444) libera sem o cache",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      if (composicao === null) { json(res, 409,",
+   "para": "      if (false) { json(res, 409,"
   }
  ]
 }
