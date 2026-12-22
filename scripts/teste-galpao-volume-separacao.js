@@ -125,14 +125,33 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   pedidos = [{ id: 503, numero: 'N503', marketplace: 'ml', itens: [{ sku: 'P1', ean: '', descricao: 'Parafuso', qtd: 1, dim: null }] }];
   r = await pedir('POST', '/separar-criar', {});
   assert.deepStrictEqual([r.st, r.corpo.ok, /SEM a caixa 2/.test(r.corpo.aviso_volumes), r.corpo.lista.produtos != null || Array.isArray(r.corpo.lista.linhas)], [200, true, true, true], 'os volumes não leram: a lista SAI (a separação não para) e a resposta avisa — ' + JSON.stringify(r.corpo).slice(0, 200));
-  VOL.marcar(path.join(tmp, 'limpo'), 'X', 2, 'x', 1);
-  fs.copyFileSync(VOL.arquivo(path.join(tmp, 'limpo')), VOL.arquivo(dir));
+  /* (Codex #1456) o aviso fica NA LISTA: quem abrir ela — agora ou depois, com o registro já de volta — vê */
+  { const id3 = r.corpo.lista.id;
+    assert.strictEqual(r.corpo.lista.sem_volumes, true, 'a lista criada sem os volumes fica marcada');
+    VOL.marcar(path.join(tmp, 'limpo0'), 'X', 2, 'x', 1); fs.copyFileSync(VOL.arquivo(path.join(tmp, 'limpo0')), VOL.arquivo(dir));
+    const ab = await pedir('GET', '/separar-lista?id=' + id3);
+    assert.deepStrictEqual([ab.st, ab.corpo.lista.sem_volumes], [200, true], 'aberta depois: a marca continua');
+    assert.strictEqual((await pedir('GET', '/separar-lista?id=' + id2)).corpo.lista.sem_volumes, undefined, 'a lista criada com os volumes lidos: sem a marca'); }
+  /* a onda (lib/galpao-separacao › criarOnda, de produção): a lista de cada carrinho e a de fora do carrinho também ficam marcadas */
+  { const dO = path.join(tmp, 'onda'); fs.mkdirSync(dO, { recursive: true });
+    G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'B', predioDe: 1, nivelDe: 1, nivelAte: 1, aptos: 1 }).enderecos, 'x');
+    const eO = GE.criar({ arquivo: path.join(dO, 'galpao-estoque.json') });
+    assert.ok(eO.definir({ endereco: 'A-01-01-01', sku: 'PA', qtd: 9, quem: 'c', agora: agora() }).ok && eO.definir({ endereco: 'B-01-01-01', sku: 'PB', qtd: 9, quem: 'c', agora: agora() }).ok);
+    const LS = require('../lib/galpao-separacao').criar({ arquivo: path.join(dO, 'galpao-separacao.json'), estoque: eO, ehDefeito: () => false });
+    const fila = [{ id: '701', numero: 'N701', marketplace: 'ml', itens: [{ sku: 'PA', qtd: 1 }] }, { id: '702', numero: 'N702', marketplace: 'ml', itens: [{ sku: 'PB', qtd: 1 }] }];
+    const carro = [{ numero: 1, caixas: 2, medidas: null, ruas: ['A'], volumosos: false }];
+    const on = LS.criarOnda({ pedidos: fila, pendentes: ['701', '702'], quem: 'ana', agora: agora(), carrinhos: carro, semVolumes: true });
+    assert.deepStrictEqual([on.ok, on.listas.map((l) => [l.carrinho.numero, l.sem_volumes]), on.fora && on.fora.sem_volumes], [true, [[1, true]], true], 'a onda sem os volumes: a lista do carrinho e a de fora dele, marcadas — ' + JSON.stringify(on).slice(0, 300));
+    const on2 = LS.criarLista({ pedidos: [{ id: '703', numero: 'N703', marketplace: 'ml', itens: [{ sku: 'PA', qtd: 1 }] }], pendentes: ['701', '702', '703'], quem: 'ana', agora: agora() });
+    assert.deepStrictEqual([on2.ok, on2.lista.sem_volumes], [true, undefined], 'sem o `semVolumes`: sem a marca'); }
 
   /* ═══ D — a tela ═══ */
   const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'separar.html'), 'utf8');
-  assert.ok(tela.includes("if (r.aviso_volumes) dizer('msgListas', r.aviso_volumes, 'alerta');") && tela.includes("textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : '')"), 'a tela diz o aviso dos volumes (na lista e na onda)');
+  assert.ok(tela.includes("(l.sem_volumes ? ' · ⚠️ os volumes dos produtos não deram pra ler quando esta lista foi criada") && tela.includes("textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : '')"), 'a tela diz o aviso dos volumes: no cabeçalho da lista ABERTA (visível pra quem abrir) e na mensagem da onda');
+  assert.ok(!tela.includes("dizer('msgListas', r.aviso_volumes"), '(Codex #1456: nada de avisar num quadro escondido)');
   const rotas = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-galpao-separacao.js'), 'utf8');
   assert.ok(rotas.includes('if (r.ok && fh.aviso_volumes) r.aviso_volumes = fh.aviso_volumes;'), 'a onda leva o aviso');
+  assert.ok(rotas.includes('quem, agora: agora(), semVolumes: !!fh.aviso_volumes,'), 'a rota da onda diz à lista que os volumes não leram (a marca na lista: provada acima, no criarOnda de produção)');
   _fim = true;
   console.log('ok — 📦 a separação do produto em mais de um volume: a lista manda buscar cada caixa na posição dela, o bipe é o da etiqueta dela, a baixa é na linha dela; "não sei" avisa e não para');
 })().catch((e) => { console.error(e); process.exit(1); });

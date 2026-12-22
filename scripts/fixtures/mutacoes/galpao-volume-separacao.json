@@ -74,14 +74,50 @@
   {
    "nome": "h1 a tela não diz o aviso",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (r.aviso_volumes) dizer('msgListas', r.aviso_volumes, 'alerta');",
-   "para": ""
+   "de": "    (l.sem_volumes ? ' · ⚠️ os volumes dos produtos",
+   "para": "    (false ? ' · ⚠️ os volumes dos produtos"
   },
   {
    "nome": "h2 a onda não diz o aviso",
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : '')",
    "para": "textoDaOnda(r)"
+  },
+  {
+   "nome": "t6 a lista criada sem os volumes não fica marcada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "criarLista({ pedidos: fh.pedidos, presasFora, semVolumes: !!fh.aviso_volumes,",
+   "para": "criarLista({ pedidos: fh.pedidos, presasFora,"
+  },
+  {
+   "nome": "g1 a marca não é guardada na lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "o && o.semVolumes === true ? { sem_volumes: true } : {},",
+   "para": "{},"
+  },
+  {
+   "nome": "g2 toda lista marcada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "o && o.semVolumes === true ? { sem_volumes: true } : {},",
+   "para": "{ sem_volumes: true },"
+  },
+  {
+   "nome": "g3 a lista do carrinho da onda sem a marca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "quem, agora, semVolumes: o.semVolumes, presasFora: presasFora[c.numero],",
+   "para": "quem, agora, presasFora: presasFora[c.numero],"
+  },
+  {
+   "nome": "g4 a lista fora do carrinho da onda sem a marca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "foraDoCarrinho: true, semVolumes: o.semVolumes });",
+   "para": "foraDoCarrinho: true });"
+  },
+  {
+   "nome": "t7 a onda criada sem dizer que os volumes não leram",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "quem, agora: agora(), semVolumes: !!fh.aviso_volumes,",
+   "para": "quem, agora: agora(),"
   }
  ]
 }
