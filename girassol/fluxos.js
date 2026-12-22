@@ -144,6 +144,7 @@ async function _fluxo1(token) {
   const _feitosF1 = _elegF1.filter(p => jaProcessado('F1', p.id) && !_movidosPorNos.has(String(p.id)));
   const batch = _etq.loteRodizio(_pendF1, MAX_F1, _cursorF1).concat(_feitosF1).slice(0, MAX_F1);
   _cursorF1 += MAX_F1;
+  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F1, _pendF1.length);   /* (22/12, A057) a faixa de páginas só anda quando o rodízio deu a vez a todos os pendentes dela */
   console.log(`[F1] ${lista.length} encontrados (${_elegF1.length} do Mercado Envios) | processando ${batch.length}`);
   _trava.anotar('F1', { encontrados: lista.length, mercadoEnvios: _elegF1.length, processando: batch.length, cobertura: lista.cobertura || null });   /* (22/12, A057) a lista veio inteira ou só um pedaço? */
   let mlToken = null;
@@ -308,6 +309,7 @@ async function _fluxo2(token) {
   const _ini2 = _lista2.length > MAX_F2 ? (_cursorF2 % _lista2.length) : 0;
   const batch = _lista2.length > MAX_F2 ? _lista2.slice(_ini2, _ini2 + MAX_F2).concat(_lista2.slice(0, Math.max(0, _ini2 + MAX_F2 - _lista2.length))) : _lista2;
   _cursorF2 += MAX_F2;
+  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F2, _lista2.length);   /* (22/12, A057) idem no F2 */
   /* 19/10 (Codex #712): pedido ADIADO pelo ML que já saiu da janela de 15 dias não vem na lista (e a lista é paginada) —
      busca pelo id: no máximo a cada 30 min por pedido e até 20 por rodada. Só sai da lista de adiados quando o detalhe
      CONFIRMA que não está mais no AGUARDANDO (foi pro ATENDIDO, cancelou...) — nunca só porque o PATCH respondeu. */

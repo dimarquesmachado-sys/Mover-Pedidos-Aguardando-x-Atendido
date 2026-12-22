@@ -1,44 +1,44 @@
 {
- "origem": "Auditoria do Codex de 12/2026, A057 — “O teto de páginas corta pedidos antes do rodízio”",
+ "origem": "Auditoria do Codex de 12/2026, A057 — “O teto de páginas corta pedidos antes do rodízio” (+ Codex #1460: a faixa anda com o rodízio do fluxo)",
  "testes": [
   "scripts/teste-paginas-continuam.js"
  ],
  "mutacoes": [
   {
-   "nome": "g1 (A057) a rodada seguinte não continua (sempre da página 1)",
+   "nome": "g1 (A057) a faixa seguinte nunca é lida (sempre da página 1)",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "return (m && m.janela === janela && m.proxima > 1) ? m.proxima : 1; }",
+   "de": "return (m && m.janela === janela && m.de > 1) ? m.de : 1; }",
    "para": "return 1; }"
   },
   {
    "nome": "g2 (A057) a marca não respeita a janela de datas",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "return (m && m.janela === janela && m.proxima > 1) ? m.proxima : 1; }",
-   "para": "return (m && m.proxima > 1) ? m.proxima : 1; }"
+   "de": "return (m && m.janela === janela && m.de > 1) ? m.de : 1; }",
+   "para": "return (m && m.de > 1) ? m.de : 1; }"
   },
   {
-   "nome": "g3 (A057) chegou ao fim e não recomeça da 1",
+   "nome": "g3 (A057) a última faixa fechada não volta pra página 1",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "if (chegouAoFim) _ondeParou.delete(chave); else _ondeParou.set(chave, { janela, proxima: ate + 1 });",
-   "para": "_ondeParou.set(chave, { janela, proxima: ate + 1 });"
+   "de": "_ondeParou.set(chave, { janela, de: chegouAoFim ? 1 : ate + 1, andou: 0, filaInicial: null });",
+   "para": "_ondeParou.set(chave, { janela, de: ate + 1, andou: 0, filaInicial: null });"
   },
   {
    "nome": "g4 (A057) a continuação repete a última página",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "else _ondeParou.set(chave, { janela, proxima: ate + 1 });",
-   "para": "else _ondeParou.set(chave, { janela, proxima: ate });"
+   "de": "_ondeParou.set(chave, { janela, de: chegouAoFim ? 1 : ate + 1, andou: 0, filaInicial: null });",
+   "para": "_ondeParou.set(chave, { janela, de: chegouAoFim ? 1 : ate, andou: 0, filaInicial: null });"
   },
   {
    "nome": "g5 (A057) cobertura dita completa mesmo começando no meio",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "completa: de === 1 && chegouAoFim,",
-   "para": "completa: chegouAoFim,"
+   "de": "const completa = de === 1 && chegouAoFim;",
+   "para": "const completa = chegouAoFim;"
   },
   {
    "nome": "g6 (A057) cobertura dita completa mesmo cortada",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "completa: de === 1 && chegouAoFim,",
-   "para": "completa: de === 1,"
+   "de": "const completa = de === 1 && chegouAoFim;",
+   "para": "const completa = de === 1;"
   },
   {
    "nome": "g7 (A057) a cobertura entra na lista (enumerável)",
@@ -103,8 +103,62 @@
   {
    "nome": "g17 (A057) a marca é do módulo (as empresas dividem)",
    "arquivo": "lib/fiscal/bling-api.js",
-   "de": "  const _ondeParou = new Map();   // chave da lista → { janela, proxima }",
+   "de": "  const _ondeParou = new Map();   // chave da lista → { janela, de, andou, filaInicial }",
    "para": "  const _ondeParou = (criarBlingApi._op || (criarBlingApi._op = new Map()));"
+  },
+  {
+   "nome": "h1 (Codex #1460) a faixa anda a cada rodada, sem esperar o rodízio (o defeito)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (F > L && m.andou < m.filaInicial) return false;",
+   "para": "void 0;"
+  },
+  {
+   "nome": "h2 (Codex #1460) a faixa só fecha quando tudo cabe (fila estável nunca anda)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (F > L && m.andou < m.filaInicial) return false;",
+   "para": "if (F > L) return false;"
+  },
+  {
+   "nome": "h3 (Codex #1460) a fila que encolheu não fecha a faixa",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (F > L && m.andou < m.filaInicial) return false;",
+   "para": "if (m.andou < m.filaInicial) return false;"
+  },
+  {
+   "nome": "h4 (Codex #1460) o andado não acumula",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "m.andou += L;",
+   "para": "m.andou = L;"
+  },
+  {
+   "nome": "h5 (Codex #1460) a fila que cresce não alonga a volta (só a do começo conta)",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "m.filaInicial = Math.max(m.filaInicial || 0, F);",
+   "para": "if (!m.filaInicial) m.filaInicial = F;"
+  },
+  {
+   "nome": "h6 (Codex #1460) a lista inteira também anda",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (completa || _ondeParou.get(chave) !== m) return false;",
+   "para": "if (_ondeParou.get(chave) !== m) return false;"
+  },
+  {
+   "nome": "h7 (Codex #1460) a cobertura velha anda a faixa atual",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (completa || _ondeParou.get(chave) !== m) return false;",
+   "para": "if (completa) return false;"
+  },
+  {
+   "nome": "h8 (Codex #1460) o andado zera a cada leitura da mesma faixa",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "if (!m || m.janela !== janela || m.de !== de) { m = { janela, de, andou: 0, filaInicial: null }; _ondeParou.set(chave, m); }",
+   "para": "m = { janela, de, andou: 0, filaInicial: null }; _ondeParou.set(chave, m);"
+  },
+  {
+   "nome": "h9 (Codex #1460) rodadaFeita vai pro diagnóstico",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "Object.defineProperty(cobertura, 'rodadaFeita', { enumerable: false, value:",
+   "para": "Object.defineProperty(cobertura, 'rodadaFeita', { enumerable: true, value:"
   },
   {
    "nome": "g18 (A057) o F1 não leva a cobertura pro diagnóstico",
@@ -117,6 +171,36 @@
    "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
    "de": "_trava.anotar('F3', { cobertura: lista.cobertura || null, autorizadas",
    "para": "_trava.anotar('F3', { autorizadas"
+  },
+  {
+   "nome": "h10 (Codex #1460) o F1 não avisa a rodada",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F1, _pendF1.length);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h11 (Codex #1460) o F2 não avisa a rodada",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F2, _lista2.length);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h12 (Codex #1460) o F1 da Girassol não avisa a rodada",
+   "arquivo": "girassol/fluxos.js",
+   "de": "  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F1, _pendF1.length);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h13 (Codex #1460) o F3 não avisa a rodada",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "  if (lista.cobertura) lista.cobertura.rodadaFeita(LIMITE_LOTE > 0 ? LIMITE_LOTE : pendentes.length, pendentes.length);",
+   "para": "  void 0;"
+  },
+  {
+   "nome": "h14 (Codex #1460) a fila que encolhe encurta a volta",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "m.filaInicial = Math.max(m.filaInicial || 0, F);",
+   "para": "m.filaInicial = F;"
   }
  ]
 }
