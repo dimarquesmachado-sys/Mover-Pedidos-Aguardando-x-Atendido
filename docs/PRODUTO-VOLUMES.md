@@ -96,7 +96,17 @@ de novo.
     pro Bling** (nem a contagem — sai da lista do ✅ Aprovar e vai pra carta "📦 Caixas…", com o "bate / ⚠️ não bate" contra a caixa 1 —,
     nem a localização, nem a pergunta de kit); o saldo e a fila de pedidos dela são os **do produto**. Na tela, a busca do código da
     caixa vira a linha dela (`inventario-galpao.js` › `caixaDaBusca`), e quem escolhe a caixa 1 vê o aviso de onde contar as outras.
-  - [ ] O peso e a medida de cada caixa (a ⚖️ trava do peso e o 📏 espaço ainda não sabem os da caixa 2+: "não sei").
+  - [x] **O peso e a medida de cada caixa (22/12)** — o dono, perguntado se quem informa é o estoquista ou o admin: "Os dois. Pq ppr
+    exemplo, eu ja tenho aqui o peso e a medida, entao dessa vez posso preencher. Mas deixa tb pra ele preencher la … Entao os 2
+    podem." O Bling só tem o peso e a medida do produto INTEIRO; os de cada caixa ficam em `<CACHE_DIR>/produto-volumes-caixas.json`
+    (`lib/produto-volumes-caixas.js`), com quem informou, quando e o histórico. Informa-se em dois lugares, por qualquer pessoa
+    logada (`POST <prefixo>/produto-volumes-caixa { sku, parte, kg?, medida? }`; o produto da empresa vizinha grava no registro
+    dela): no 📍 Mapeamento, na linha "⚖️ caixa n/N" do produto escolhido (✏️ abre os campos), e na 🔎 Buscar produto do checkout,
+    uma linha por volume. A busca do produto manda o que se sabe em `vol_caixas`. No WMS, todo peso passa por
+    `pesoComCaixas`: a linha da caixa 2+ pesa o informado dela (sem informar, **sem peso** — nunca o do produto); a da caixa 1, o
+    informado dela (sem informar, o do Bling, que é o produto inteiro — pesa a mais, o lado seguro da ⚖️ trava). O volume (m³) no
+    🗺️ Mapa segue a mesma regra, pela medida.
+    - Falta: a capacidade da posição ("cabem N") ainda não usa a medida da caixa do volume.
   - [ ] A separação: a lista mandar buscar cada caixa na posição dela (hoje ela baixa só o SKU, a caixa 1).
   - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
   - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.

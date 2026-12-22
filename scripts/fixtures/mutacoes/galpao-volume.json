@@ -116,8 +116,8 @@
   {
    "nome": "l6 a caixa 2 leva o custo e o volume do produto",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const t = !tb.ok ? null : cxv ? Object.assign({ m3: null }, adm ? { custo: null } : {}) : daTabela(x);",
-   "para": "const t = !tb.ok ? null : daTabela(x);"
+   "de": "const t = !tb.ok ? null : cxv ? Object.assign(",
+   "para": "const t = !tb.ok ? null : false ? Object.assign("
   },
   {
    "nome": "i7 o aviso da caixa 1 some com o caixa da busca",
@@ -182,7 +182,7 @@
   {
    "nome": "c2 a busca por nome marca o produto de 1 volume",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "return v && v.volumes >= 2 ? Object.assign({}, it, { volumes: v.volumes }) : it; });",
+   "de": "return v && v.volumes >= 2 ? Object.assign({}, it, { volumes: v.volumes, vol_caixas: caixasDo(k, v.volumes) }) : it; });",
    "para": "return v ? Object.assign({}, it, { volumes: v.volumes }) : Object.assign({}, it, { volumes: 1 }); });"
   },
   {

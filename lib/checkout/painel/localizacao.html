@@ -274,6 +274,10 @@
   .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}
   /* 10/12 (v149) — 🔖 a caixa de tamanho diferente, cadastrada aqui (o código nasce no servidor; a etiqueta sai no notebook) */
   .cx-dif{margin-top:8px} .cx-dif button{font-size:14px;min-height:38px;padding:6px 12px}
+  /* 22/12 — ⚖️📏 o peso e a medida da caixa do produto em mais de um volume: uma linha pequena; os campos só quando a pessoa pede */
+  .cx-pm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;line-height:1.3;margin-top:4px;color:var(--texto)}
+  .cx-pm button{font-size:12px;min-height:0;padding:3px 9px;margin:0;width:auto} .cx-pm-campos{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px} .cx-pm-campos[hidden]{display:none} .cx-pm .pm-g{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .cx-pm input{width:48px;padding:4px 5px;margin:0;text-align:center;font-size:14px} .cx-pm input.pm-kg{width:62px}
   .lancar-prod>#cxNova{flex-basis:100%} .lancar-prod>#cxNova:empty{display:none}
   .cx-nova{border:1px dashed var(--girassol);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
   .cx-nova-tit{font-size:14px;font-weight:700;line-height:1.3} .cx-nova .linha{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;font-size:14px;white-space:nowrap} .cx-nova .linha.conv{flex-wrap:wrap} .cx-nova .linha .junto{display:inline-flex;gap:8px;align-items:center}
@@ -1469,6 +1473,7 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span>' +
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
+    INV.caixaPMHtml(p) +   /* (22/12: ⚖️📏 o peso e a medida da CAIXA do produto em mais de um volume — o estoquista e o admin informam) */
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
     /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
@@ -2434,6 +2439,23 @@ function imprimirPeloCelular(p){
 window.addEventListener('afterprint', () => {
   document.body.classList.remove('imprimindo'); $('folhaEtiqueta').textContent = '';
 });
+/* 22/12 — ⚖️📏 grava o peso e a medida da CAIXA do produto em mais de um volume (lib/produto-volumes-caixas; o produto da vizinha
+   vai com a dona — o registro é o dela). O que não vale é dito e o foco vai pro campo; gravou, a linha mostra o novo */
+async function salvarCaixaPM(){
+  const p = escolhido, b = $('cxPM'), c = INV.caixaPM(p);
+  if (!p || !b || !c) return;
+  const v = (k) => (b.querySelector('.pm-' + k) || {}).value;
+  const l = INV.caixaPMLer({ kg: v('kg'), l: v('l'), a: v('a'), p: v('p') });
+  if (l.erro) { msg('msgAdd', l.erro, 'erro'); const x = b.querySelector('.pm-' + l.campo); if (x) x.focus(); return; }
+  try {
+    const j = await api('/produto-volumes-caixa', Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p)));
+    if (escolhido !== p) return;
+    escolhido = INV.caixaPMGravada(p, c.n, j.caixa);
+    const tmp = document.createElement('div'); tmp.innerHTML = INV.caixaPMHtml(escolhido);
+    if ($('cxPM') && tmp.firstChild) $('cxPM').replaceWith(tmp.firstChild);
+    msg('msgAdd', '⚖️ Caixa ' + c.n + ' do ' + c.base + ': gravado.');
+  } catch (e) { msg('msgAdd', 'O peso e a medida da caixa não gravaram: ' + e.message, 'erro'); }
+}
 async function imprimirDoMapa(bt){
   if (bt.disabled) return;
   bt.disabled = true;
@@ -2473,6 +2495,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'lancar') campoQtd($('fQtd'), escolhido, $('msgQtd'), () => lancar());
   else if (a === 'cancelar') { escolhido = null; $('escolha').innerHTML = ''; vezLista++; $('fAdd').focus(); }
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
+  else if (a === 'cxpm') { const c = $('cxPM') && $('cxPM').querySelector('.cx-pm-campos'); if (c) { c.hidden = !c.hidden; if (!c.hidden) c.querySelector('.pm-kg').focus(); } }   /* (22/12: ⚖️📏 da caixa do volume) */
+  else if (a === 'cxpm-salvar') salvarCaixaPM();
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
   else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */ else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);   /* (v155: ✅ Etiquetei o EAN) */
