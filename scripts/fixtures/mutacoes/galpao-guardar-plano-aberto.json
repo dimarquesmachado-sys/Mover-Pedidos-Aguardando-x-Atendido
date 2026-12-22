@@ -1,0 +1,50 @@
+{
+ "origem": "22/12 — o 📍 Onde guardar já vem aberto no A guardar (o dono: 'ele sempre vai clicar')",
+ "testes": [
+  "scripts/teste-galpao-guardar-plano-aberto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 o plano não vem sozinho ao carregar (como era)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    abrirPlanosSozinho();   /* (22/12: o 📍 Onde guardar já vem aberto) */",
+   "para": "    void 0;   /* (22/12: o 📍 Onde guardar já vem aberto) */"
+  },
+  {
+   "nome": "o2 a nota fechada pede o plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "&& !fechadas.has(x.id) && temPlano(x)) : null;",
+   "para": "&& temPlano(x)) : null;"
+  },
+  {
+   "nome": "o3 o que a pessoa fechou reabre na lista atualizada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      planoJaVeio.add(n.id);\n",
+   "para": "      void 0;\n"
+  },
+  {
+   "nome": "o4 a nota que reabre não ganha o plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else fechadas.add(id); mostrar(ultima); abrirPlanosSozinho(); }",
+   "para": "else fechadas.add(id); mostrar(ultima); }"
+  },
+  {
+   "nome": "o5 todas as notas pedidas juntas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      await abrirPlano(n.id);\n    }\n  } finally { abrindoPlanos = false; }",
+   "para": "      abrirPlano(n.id);\n    }\n  } finally { abrindoPlanos = false; }"
+  },
+  {
+   "nome": "o6 a fila trava depois da 1ª rodada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  } finally { abrindoPlanos = false; }\n}\nasync function abrirPlano(id){",
+   "para": "  } finally { void 0; }\n}\nasync function abrirPlano(id){"
+  },
+  {
+   "nome": "o8 só a 1ª nota ganha o plano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      await abrirPlano(n.id);\n    }\n  } finally",
+   "para": "      await abrirPlano(n.id); break;\n    }\n  } finally"
+  }
+ ]
+}

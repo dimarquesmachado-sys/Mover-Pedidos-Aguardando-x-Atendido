@@ -536,6 +536,9 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, console };
     vm.createContext(caixa);
     vm.runInContext(bloco, caixa);
+    /* (22/12) o 📍 Onde guardar agora vem ABERTO sozinho (scripts/teste-galpao-guardar-plano-aberto.js prova). Estes testes seguem
+       tocando no botão: aqui a fila do "sozinho" fica ocupada, pra cada pedido contado ser o do toque */
+    vm.runInContext('abrindoPlanos = true', caixa);
     const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });
     const enter = (id) => el(id).ouv.keydown({ key: 'Enter', preventDefault() {} });
     /* (14/12, R01: o recibo — "a tela recebeu a resposta" — vai à parte; `posts` são os que mudam alguma coisa) */

@@ -110,6 +110,7 @@ const UMA = { marketplace: 'ml', pedido: '2000012345678901', pedido_bling: '5521
     const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, fetch, location: { reload() {} }, localStorage: { removeItem() {} },
       setTimeout: () => 1, console, Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set };
     vm.createContext(caixa); vm.runInContext(bloco, caixa);
+    vm.runInContext('abrindoPlanos = true', caixa);   /* (22/12) o 📍 Onde guardar vem aberto sozinho — tem o teste dele (teste-galpao-guardar-plano-aberto.js); aqui só o 🧾 De onde veio pede */
     return { el, pedidos, clicar: (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } }) };
   }
   const prod = (extra) => Object.assign({ codigo: 'P', descricao: 'Produto', quantidade: 1, guardado: 0, guardas: [], onde: [], sem_recibo: [] }, extra || {});

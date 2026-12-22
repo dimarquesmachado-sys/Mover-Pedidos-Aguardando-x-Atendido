@@ -37,6 +37,7 @@ function montar(estado) {
   const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} },
     localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} }, setTimeout: () => 0, console, URLSearchParams };
   vm.createContext(caixa); vm.runInContext(bloco, caixa);
+  vm.runInContext('abrindoPlanos = true', caixa);   /* (22/12) o 📍 Onde guardar vem aberto sozinho — tem o teste dele (teste-galpao-guardar-plano-aberto.js); aqui só o roteiro pede */
   const clicar = async (dados) => { ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } }); await folga(); };
   return { el, pedidos, clicar, recarregar: async () => { vm.runInContext('carregar()', caixa); await folga(); } };
 }

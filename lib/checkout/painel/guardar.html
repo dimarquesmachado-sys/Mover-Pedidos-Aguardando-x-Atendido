@@ -571,6 +571,7 @@ async function carregar(){
     const r = await api('/guardar-notas');
     if (v !== vez) return;
     mostrar(r);
+    abrirPlanosSozinho();   /* (22/12: o 📍 Onde guardar já vem aberto) */
     if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(carregar, r.atualizando ? 8000 : 65000); else perguntas = 0;
   } catch (e) {
     if (v !== vez) return;
@@ -608,6 +609,24 @@ function usadasDe(r){
   if (d.casa && inteiroPos(d.casa.pecas) && typeof d.casa.codigo === 'string') u.push(d.casa.codigo);
   for (const l of [r && r.reserva, r && r.solta]) for (const x of (l && l.encher && Array.isArray(l.encher.posicoes) ? l.encher.posicoes : [])) if (x && typeof x.codigo === 'string' && x.codigo) u.push(x.codigo);
   return u;
+}
+/* 22/12 — O 📍 ONDE GUARDAR JÁ VEM ABERTO (o dono, com o print do A guardar: "faz o botão ONDE GUARDAR já vir explodido, pq o
+   funcionário VAI ter q clicar lá, não é um opcional, ele sempre vai clicar. então facilita, faz vir aberto"). Cada nota aberta que tem
+   o que planejar ganha o plano sozinha, UMA POR VEZ (uma fila: o servidor não recebe tudo junto), uma vez só: a que a pessoa fechou no
+   botão fica fechada, e a lista que se atualiza sozinha não monta de novo. A nota fechada (▴ Fechar) ganha quando for aberta. */
+const planoJaVeio = new Set();
+let abrindoPlanos = false;
+async function abrirPlanosSozinho(){
+  if (abrindoPlanos) return;
+  abrindoPlanos = true;
+  try {
+    for (;;) {
+      const n = ultima && Array.isArray(ultima.notas) ? ultima.notas.find((x) => !planoJaVeio.has(x.id) && !planos[x.id] && !fechadas.has(x.id) && temPlano(x)) : null;
+      if (!n) break;
+      planoJaVeio.add(n.id);
+      await abrirPlano(n.id);
+    }
+  } finally { abrindoPlanos = false; }
 }
 async function abrirPlano(id){
   if (planos[id]) { delete planos[id]; mostrar(ultima); return; }   /* (aberto: o botão fecha — abrir de novo monta outro, com a contagem de agora) */
@@ -1034,7 +1053,7 @@ document.addEventListener('click', (ev) => {
   if (!bt || bt.disabled) return;
   const a = bt.dataset.acao;
   if (a === 'sair') sair();
-  else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (fechadas.has(id)) fechadas.delete(id); else fechadas.add(id); mostrar(ultima); }
+  else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (fechadas.has(id)) fechadas.delete(id); else fechadas.add(id); mostrar(ultima); abrirPlanosSozinho(); }
   else if (a === 'secao' && ultima) { const s = bt.dataset.s; if (secoes.has(s)) secoes.delete(s); else secoes.add(s); mostrar(ultima); }
   else if (a === 'guardar') abrirGuardar(bt.dataset.id, Number(bt.dataset.i));
   else if (a === 'gu-ok') guEnviar(false);
