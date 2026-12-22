@@ -1,0 +1,33 @@
+{
+ "origem": "22/12/2026 — o desenho do palete só quando é caso de palete (o dono: \"aquele mapa … q mostra o palete de cima e de frente, ta meio confuso ainda\")",
+ "_nota": "lib/checkout/painel/guardar.html › paleteHtml: o que não enche uma camada não mostra o palete",
+ "testes": [
+  "scripts/teste-galpao-entradas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o palete pra uma peça só",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (pl.caixas != null && Number.isFinite(Number(pl.caixas)) && porCamada > 0 && Number(pl.caixas) < porCamada) return '';\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 a camada cheia também some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "&& Number(pl.caixas) < porCamada) return '';",
+   "para": "&& Number(pl.caixas) <= porCamada) return '';"
+  },
+  {
+   "nome": "c3 sem saber quantas caixas, some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (pl.caixas != null && Number.isFinite(Number(pl.caixas)) && porCamada > 0",
+   "para": "if (Number.isFinite(Number(pl.caixas)) && porCamada > 0"
+  },
+  {
+   "nome": "c4 a régua pela camada que não é a do desenho",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const porCamada = Number((em.por_camada > 0 ? em : dt || {}).por_camada) || 0;",
+   "para": "const porCamada = Math.max(Number(em.por_camada) || 0, dt ? Number(dt.por_camada) || 0 : 0);"
+  }
+ ]
+}
