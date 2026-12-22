@@ -546,6 +546,19 @@ const server = http.createServer(async (req, res) => {
     return json(res, 404, { error: 'not found', path });
   }
 
+  // ── AS CAIXAS DOS PEDIDOS, PROS SERVIÇOS IRMÃOS (22/12) — a Expedição pede uma foto por volume e pergunta aqui quais pedidos têm
+  // produto em mais de uma caixa; só leitura do registro, com a chave dedicada dos serviços (x-ritmo-key).
+  // Contrato: lib/pedidos-volumes-servico.js.
+  if (path === '/servico/pedidos-volumes') {
+    try {
+      if (require('./lib/pedidos-volumes-servico').tratar(req, res, urlObj, json)) return;
+    } catch (e) {
+      console.error('[pedidos-volumes-servico] erro:', e.message);
+      return json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 200) });
+    }
+    return json(res, 404, { error: 'not found', path });
+  }
+
   // ── LEITURA DE TOKEN (08/09) — passo 2 do contrato de empresas ────────────────
   // O Devoluções LÊ o token vigente aqui em vez de renovar (dono eleito: este serviço;
   // o refresh do ML é de uso único). Chave PRÓPRIA (ADMIN_TOKEN_LEITURA_KEY), nunca a

@@ -39,8 +39,9 @@ assert.strictEqual(dimDoBling({}), null);
   const fim = SRC.indexOf('    let nf = acharNFnaLista(', ini);
   assert.ok(ini >= 0 && fim > ini, 'os marcadores do trecho dos itens existem e estão na ordem esperada');
   const trecho = SRC.slice(ini, fim);
+  const _dirCaixas = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'medida-caixas-'));   /* (22/12) a pasta do registro das caixas do pedido */
   const rodar = new Function('ped', 'produtoDetalhe', 'sleep', 'PAUSA_MS', 'primeiroEan', 'eanDoItem', 'cacheEan', 'locC', 'localizacaoDeProduto', 'primeiraImagem',
-    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'return (async () => {\n' + trecho + '\nreturn { itens, temKit };\n})();');
+    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'CACHE_DIR', 'id', 'LOG', 'return (async () => {\n' + trecho + '\nreturn { itens, temKit };\n})();');
   const MED = { 1: { largura: 40, altura: 30, profundidade: 20, unidadeMedida: 1 }, 11: { largura: 10, altura: 5, profundidade: 2, unidadeMedida: 1 }, 12: { largura: 8, altura: 8, profundidade: 8, unidadeMedida: 1 } };
   const PROD = {
     1: { id: 1, codigo: 'SIMPLES', nome: 'simples', dimensoes: MED[1] },
@@ -56,8 +57,8 @@ assert.strictEqual(dimDoBling({}), null);
     const det = async (id) => { lidos.push(id); return PROD[id] || null; };
     const Pk = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, blingGet: async (u) => { const id = Number(u.split('/').pop()); lidos.push(id);
       return (o.falha || []).includes(id) ? { ok: false, status: 429 } : { ok: true, data: { data: PROD[id] } }; } } });
-    const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : require(m));
-    return { lidos, relidos, ir: (ped, kitCache) => rodar(ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', kitCache, Pk.infoProduto, dimDoBling, req, relidos) };
+    const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : m === '../pedidos-volumes' ? require('../lib/pedidos-volumes') : require(m));   /* (22/12: o trecho anota as caixas do pedido) */
+    return { lidos, relidos, ir: (ped, kitCache) => rodar(ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', kitCache, Pk.infoProduto, dimDoBling, req, relidos, _dirCaixas, 700, 'T') };
   };
   const ped = { itens: [{ produto: { id: 1 }, codigo: 'SIMPLES', quantidade: 1 }, { produto: { id: 2 }, codigo: 'KIT', quantidade: 3 }, { produto: { id: 3 }, codigo: 'SEMMEDIDA', quantidade: 1 }] };
   const M = (id) => ({ l: MED[id].largura, a: MED[id].altura, p: MED[id].profundidade, u: 1 });

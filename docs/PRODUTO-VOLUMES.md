@@ -54,6 +54,17 @@ Funções (todas recebem a pasta da empresa):
 `{ ok: true, volumes: { A: 2, B: 1, C: 1 } }` — só do registro, sem chamar o Bling (rápido, sem cota). O registro ilegível responde
 **409 `{ ok:false, nao_sei: true }`**: "não sei" não é "1 volume".
 
+## As caixas de cada pedido (pra Expedição) — 22/12/2026
+
+O pedido de 1 GH1T pode vir do Bling com 1 volume no transporte, e a Expedição pediria 1 foto só. A lista de pedidos do Bling não
+traz os itens (ler o detalhe de todo pedido lá gastaria a cota). Quem já lê os itens é o ciclo do checkout daqui: ao guardar o
+pedido ele anota em `<CACHE_DIR>/pedidos-volumes.json` quantas **caixas** o pedido tem pelos produtos de 2+ volumes (unidades ×
+volumes; o kit pelos componentes) — `lib/pedidos-volumes.js`. A Expedição consulta `GET /servico/pedidos-volumes?conta=girassol`
+(`lib/pedidos-volumes-servico.js`; a chave dedicada dos serviços no header `x-ritmo-key`, a mesma do porteiro do Bling) e usa o
+**maior** entre isso e os volumes do Bling. É o mínimo: os outros itens do pedido podem ir em mais caixas. O registro ilegível
+responde 409 "não sei". O produto marcado como 2+ volumes DEPOIS de o pedido ser guardado só entra quando o ciclo guardar o pedido
+de novo.
+
 ## O que cada app TEM que fazer (o combinado — o que já foi feito está marcado)
 
 - [x] **Cadastro e etiqueta** (checkout, 🔎 Buscar produto): a linha "📦 N volumes" com 🏷️ Vol 1 (o EAN de sempre) … 🏷️ Vol N

@@ -146,7 +146,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const ini = SRC.indexOf('    const itens = [];\n    let temKit = false;\n'), fimT = SRC.indexOf('    let nf = acharNFnaLista(', ini);
   assert.ok(ini >= 0 && fimT > ini, 'os marcadores do trecho dos itens');
   const rodar = new Function('ped', 'produtoDetalhe', 'sleep', 'PAUSA_MS', 'primeiroEan', 'eanDoItem', 'cacheEan', 'locC', 'localizacaoDeProduto', 'primeiraImagem',
-    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'CACHE_DIR', 'return (async () => {\n' + SRC.slice(ini, fimT) + '\nreturn { itens, temKit };\n})();');
+    'kitCache', 'infoProduto', 'dimDoBling', 'require', '_kitMedidaRelida', 'CACHE_DIR', 'id', 'LOG', 'return (async () => {\n' + SRC.slice(ini, fimT) + '\nreturn { itens, temKit };\n})();');
   const MD = { largura: 10, altura: 10, profundidade: 10, unidadeMedida: 1 };
   const PROD = {
     1: { id: 1, codigo: 'GH1T', nome: 'guincho', volumes: 2, dimensoes: MD },
@@ -159,14 +159,18 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const det = async (id) => { lidos.push(id); return PROD[id] || null; };
     const Pk = require('../lib/checkout/produtos').criar({ tag: 'T', base: { sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan: () => ({}), writeJson: () => {}, EAN_INDEX_FILE: 'x',
       blingGet: async (u) => { const id = Number(u.split('/').pop()); lidos.push(id); return { ok: true, data: { data: PROD[id] } }; } } });
-    const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : m === '../produto-volumes' ? VOL : require(m));
-    const r = await rodar(o.ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', o.kc, Pk.infoProduto, dimDoBling, req, new Map(), o.dir);
+    const req = (m) => (m === './contexto-fundo' ? { janelaRotinaPesada: () => ({ ok: !o.galpao }) } : m === '../produto-volumes' ? VOL : m === '../pedidos-volumes' ? require('../lib/pedidos-volumes') : require(m));
+    const r = await rodar(o.ped, det, async () => {}, 0, () => '789', async () => null, {}, {}, () => '', () => '', o.kc, Pk.infoProduto, dimDoBling, req, new Map(), o.dir, o.id || 900, 'T');
     return { r, lidos };
   };
   const pedG = { itens: [{ produto: { id: 1 }, codigo: 'GH1T', quantidade: 1 }, { produto: { id: 2 }, codigo: 'KITG', quantidade: 1 }, { produto: { id: 3 }, codigo: 'UM', quantidade: 1 }] };
   let dD = path.join(tmp, 'd1'), kc = {};
   await ir({ ped: pedG, kc, dir: dD, galpao: true });
   assert.deepStrictEqual([VOL.volumesDe(dD, 'GH1T'), VOL.volumesDe(dD, 'MESA'), VOL.volumesDe(dD, 'UM'), kc[2].map((c) => [c.sku, c.volumes_bling])], [2, 3, 1, [['MESA', 3]]], 'o item e o componente do kit lido agora: gravados; o kit guarda o Volumes do componente');
+  /* (22/12) e as CAIXAS do pedido ficam anotadas pra Expedição (lib/pedidos-volumes): 1 GH1T (2) + o kit com 1 MESA (3) = 5 */
+  assert.deepStrictEqual(Object.assign({}, require('../lib/pedidos-volumes').ler(dD).pedidos[900], { em: 0 }), { caixas: 5, numero: null, em: 0 }, 'o ciclo anota as caixas do pedido (o item e o componente do kit)');
+  await ir({ ped: { itens: [{ produto: { id: 3 }, codigo: 'UM', quantidade: 4 }] }, kc: {}, dir: dD, galpao: true, id: 901 });
+  assert.strictEqual(require('../lib/pedidos-volumes').ler(dD).pedidos[901], undefined, 'o pedido só com produto de 1 volume não é anotado');
   /* o kit JÁ guardado (com o Volumes): grava do guardado, sem reler o componente */
   dD = path.join(tmp, 'd2');
   let x = await ir({ ped: pedG, kc, dir: dD, galpao: true });
