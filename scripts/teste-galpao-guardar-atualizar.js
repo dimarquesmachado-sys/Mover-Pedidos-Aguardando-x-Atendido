@@ -111,6 +111,21 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     r = await pedir('POST', 'guardar-atualizar', padrao);
     assert.strictEqual(r.o.leu, true, 'com o Bling respondendo, a espera padrão não atrasa'); }
 
+  /* ═══ (Codex #1465) mais notas novas do que uma rodada lê: terminou bem, e NÃO é "lida" — diz quantas faltam ═══ */
+  { const muitas = criar({ CACHE_DIR: fs.mkdtempSync(path.join(dir, 'muitas-')) });
+    const guardadas = notas; notas = []; for (let i = 0; i < RE.LEITURAS + 1; i++) notas.push(1000 + i);
+    r = await pedir('POST', 'guardar-atualizar', muitas);
+    let v = (await pedir('GET', 'guardar-notas', muitas)).o;
+    assert.deepStrictEqual([r.st, r.o.leu, r.o.faltam_ler, r.o.problema, v.notas.length, v.leitura.ficaram_pra_proxima], [200, false, 1, undefined, RE.LEITURAS, 1], 'a 41ª ficou pra próxima: ' + JSON.stringify(r.o));
+    /* o toque logo em seguida (não vai ao Bling) repete que falta */
+    tr += 1000; r = await pedir('POST', 'guardar-atualizar', muitas);
+    assert.deepStrictEqual([r.o.recente, r.o.leu, r.o.faltam_ler], [true, false, 1]);
+    /* passado o piso, o botão lê a que faltava: agora sim */
+    tr += RE.AGORA_MS; r = await pedir('POST', 'guardar-atualizar', muitas);
+    v = (await pedir('GET', 'guardar-notas', muitas)).o;
+    assert.deepStrictEqual([r.o.leu, r.o.faltam_ler, v.notas.length], [true, undefined, RE.LEITURAS + 1], 'a rodada seguinte completa');
+    notas = guardadas; }
+
   /* ═══ F — sem sessão ═══ */
   logado = false; n0 = idas.length; tr += RE.ATUALIZAR_MS;
   r = await pedir('POST', 'guardar-atualizar');
@@ -122,6 +137,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   /* ═══ G — a tela ═══ */
   const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'guardar.html'), 'utf8');
   assert.ok(tela.includes('<div class="tit-linha"><h2>Notas de entrada</h2><button type="button" data-acao="atualizar" id="btAtualizar">🔄 Atualizar agora</button></div>'), 'o botão na linha do título');
+  assert.ok(tela.includes(": r.faltam_ler > 0 ? '🔄 Leu o Bling, mas ainda faltam ler '") && tela.indexOf("r.problema ? '⚠️ O Bling não respondeu") < tela.indexOf(": r.faltam_ler > 0 ?") && tela.indexOf(": r.faltam_ler > 0 ?") < tela.indexOf(": r.recente ?"), 'a tela diz as que faltam ler, antes do "acabou de ser lido"');
   assert.ok(tela.includes("else if (a === 'atualizar') atualizarAgora(bt);") && tela.includes("await api('/guardar-atualizar', {});"), 'ligado à rota');
   _fim = true;
   console.log('ok — 🔄 Atualizar agora no A guardar: lê o Bling já e espera a leitura, a cota (uma rodada a cada ' + (RE.AGORA_MS / 1000) + ' s), uma por vez, o Bling que falha ou demora, a sessão e a tela');

@@ -455,8 +455,9 @@ async function atualizarAgora(bt){
     const r = await api('/guardar-atualizar', {});
     dizer(r.leu ? '✓ Lista lida no Bling agora'
       : r.problema ? '⚠️ O Bling não respondeu direito (' + r.problema + ') — toque de novo em meio minuto'
+      : r.faltam_ler > 0 ? '🔄 Leu o Bling, mas ainda faltam ler ' + r.faltam_ler + (r.faltam_ler === 1 ? ' nota' : ' notas') + ' — vêm em seguida (a lista se atualiza sozinha em 1 min)'
       : r.recente ? '🔄 O Bling acabou de ser lido (há menos de meio minuto) — a lista abaixo já é a de agora'
-      : '🔄 O Bling ainda está respondendo — a lista se atualiza sozinha em seguida', r.leu ? 'ok' : r.problema ? 'alerta' : '', 'msgAcao');
+      : '🔄 O Bling ainda está respondendo — a lista se atualiza sozinha em seguida', r.leu ? 'ok' : r.problema || r.faltam_ler > 0 ? 'alerta' : '', 'msgAcao');
     perguntas = 0; await carregar();
   } catch (e) { dizer('⚠️ Não atualizou: ' + e.message, 'erro', 'msgAcao'); }
   finally { bt.disabled = false; bt.textContent = '🔄 Atualizar agora'; }

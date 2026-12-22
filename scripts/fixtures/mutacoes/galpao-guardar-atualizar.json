@@ -32,20 +32,20 @@
   {
    "nome": "a5 a leitura que falhou vira 'leu'",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "leu: !!fim && !problema,",
-   "para": "leu: !!fim,"
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !!fim && !faltamLer,"
   },
   {
    "nome": "a6 ainda lendo vira 'leu'",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "leu: !!fim && !problema,",
-   "para": "leu: !problema,"
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !problema && !faltamLer,"
   },
   {
    "nome": "a7 o toque repetido cala o problema da última",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "const problema = problemaDe(fim || (!rd ? ultimo : null));",
-   "para": "const problema = problemaDe(fim);"
+   "de": "const u = fim || (!rd ? ultimo : null), problema = problemaDe(u);",
+   "para": "const u = fim, problema = problemaDe(u);"
   },
   {
    "nome": "a8 sem o `recente`",
@@ -76,6 +76,24 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "else if (a === 'atualizar') atualizarAgora(bt);",
    "para": "else if (a === 'atualizar!') atualizarAgora(bt);"
+  },
+  {
+   "nome": "a13 (Codex #1465) notas pra próxima rodada viram 'leu'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !!fim && !problema,"
+  },
+  {
+   "nome": "a14 as que faltam ler caladas",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "faltamLer ? { faltam_ler: faltamLer } : {}));",
+   "para": "{}));"
+  },
+  {
+   "nome": "a15 a tela cala as que faltam ler",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": r.faltam_ler > 0 ? '🔄 Leu o Bling, mas ainda faltam ler '",
+   "para": ": r.faltam_ler > 99999 ? '🔄 Leu o Bling, mas ainda faltam ler '"
   }
  ]
 }
