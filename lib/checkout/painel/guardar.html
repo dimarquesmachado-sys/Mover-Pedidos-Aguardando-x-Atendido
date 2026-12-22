@@ -580,11 +580,11 @@ const semAcento = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\
 function buscarGuardados(notas, texto){
   const q = semAcento(texto);
   if (q.length < 2) return null;
-  const qn = /^\d+$/.test(q) ? q.replace(/^0+/, '') : null;
+  const qn = /^\d+$/.test(q) ? q.replace(/^0+/, '') : '';   /* só zeros ("00") dá '': não casa a nota (Codex #1484) */
   const tem = (t) => semAcento(t).includes(q);
   const r = [];
   for (const n of notas || []) {
-    const daNota = (qn !== null && String(n.numero || '').replace(/^0+/, '').includes(qn)) || (n.fora && tem(n.fora.quem));
+    const daNota = (qn !== '' && String(n.numero || '').replace(/^0+/, '').includes(qn)) || (n.fora && tem(n.fora.quem));
     const itens = (n.itens || []).filter((it) => daNota || tem(it.codigo) || tem(it.descricao) || tem(it.gtin) || (it.guardas || []).some((g) => tem(g.endereco) || tem(g.quem)));
     if (itens.length || daNota) r.push({ n, itens });
   }

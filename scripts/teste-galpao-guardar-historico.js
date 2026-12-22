@@ -49,6 +49,7 @@ const hora = new Date(EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-di
   assert.strictEqual(t.digitar('082754'), A, 'pelo número da NF: a nota, o produto, onde, quantas, quem e quando');
   assert.strictEqual(t.digitar('82754'), A, 'sem o zero da frente: a mesma');
   assert.strictEqual(t.digitar(' 82754 '), A, 'com espaço em volta: a mesma');
+  assert.ok(t.digitar('00').includes('Nenhuma nota'), 'só zeros: não casa todas as notas (Codex #1484)');
   /* ═══ B ═══ */
   assert.strictEqual(t.digitar('ltj40'), A, 'pelo SKU, sem maiúscula');
   assert.strictEqual(t.digitar('7898680308553'), A, 'pelo EAN');

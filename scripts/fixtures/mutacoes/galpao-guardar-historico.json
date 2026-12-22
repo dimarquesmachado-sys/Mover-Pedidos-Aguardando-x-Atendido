@@ -8,8 +8,8 @@
   {
    "nome": "h1 o zero da frente da NF atrapalha",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "const qn = /^\\d+$/.test(q) ? q.replace(/^0+/, '') : null;",
-   "para": "const qn = /^\\d+$/.test(q) ? q : null;"
+   "de": "const qn = /^\\d+$/.test(q) ? q.replace(/^0+/, '') : '';",
+   "para": "const qn = /^\\d+$/.test(q) ? q : '';"
   },
   {
    "nome": "h2 não acha por quem guardou",
@@ -76,6 +76,12 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "(n.itens || []).filter((it) => daNota || tem(it.codigo)",
    "para": "(n.itens || []).filter((it) => true || tem(it.codigo)"
+  },
+  {
+   "nome": "h13 só zeros casa todas as notas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(qn !== '' && String(n.numero",
+   "para": "(String(n.numero"
   }
  ]
 }
