@@ -435,9 +435,10 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     const larg = (x) => (frente(x).match(/<i style="left:[\d.]+px;top:0;width:[\d.]+px/g) || []).map((t) => t.replace(/<i style="|;top:0;width:/g, ' ').trim());
     assert.deepStrictEqual(larg(ia), ['left:0px 24.8px', 'left:24.8px 18.6px', 'left:43.4px 18.6px'], 'de frente: a caixa da frente de cada pedaço da largura (as 3 da fileira da frente)');
     /* a camada em dois blocos, um atrás do outro (20 × 35: 15 de um jeito atrás, 2 giradas na frente): de frente, as 2 da frente e, onde
-       elas não cobrem, a de trás */
+       elas não cobrem, a de trás — inteira ou o pedaço dela que se vê */
     const ig = itemDe('Dois blocos');
-    assert.deepStrictEqual(larg(ig), ['left:0px 21.7px', 'left:21.7px 21.7px', 'left:49.6px 12.4px'], 'de frente: as 2 giradas da frente e a de trás que aparece no vão: ' + larg(ig));
+    assert.deepStrictEqual(larg(ig), ['left:0px 21.7px', 'left:21.7px 21.7px', 'left:43.4px 6.2px', 'left:49.6px 12.4px'],
+      'de frente: as 2 giradas da frente (0–70 cm) e, de trás, o pedaço que aparece (70–80, a caixa meio escondida — Codex #1445) e a inteira (80–100): ' + larg(ig));
     assert.strictEqual((cima(ig).match(/<i style=/g) || []).length, 17, 'de cima, as 17');
     assert.ok(ia.includes('<i style="left:0px;top:0px;width:24.8px;height:18.6px"></i>') && ia.includes('<i style="left:24.8px;top:0px;width:18.6px;height:24.8px"></i>'), 'as caixas nos dois sentidos (a 40 × 30 e a girada)');
     const ib = itemDe('Deita melhor');

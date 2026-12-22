@@ -255,16 +255,17 @@ const BASE_PAL = 14.4;
 function desenhoFrente(o, area){
   if (!o || !Array.isArray(o.blocos) || !o.blocos.length || !area || !(Number(o.altura) > 0)) return '';
   const k = ESCALA_PAL, px = (cm) => Math.round(cm * k * 10) / 10;
-  /* de frente, cada pedaço da largura mostra a caixa mais perto do corredor: o bloco que chega mais na frente primeiro; o de trás
-     só aparece onde a frente não tem caixa (as camadas montadas em dois blocos, um atrás do outro) */
+  /* de frente, cada pedaço da largura mostra a caixa mais perto do corredor: o bloco que chega mais na frente primeiro; do de trás
+     aparece só o pedaço que a frente não cobre (as camadas montadas em dois blocos, um atrás do outro) — a caixa de trás meio
+     escondida aparece pela metade que se vê, não some (Codex #1445) */
   const blocos = o.blocos.filter((b) => b.rows > 0 && b.cols > 0).sort((a, b) => (b.y0 + b.rows * b.d) - (a.y0 + a.rows * a.d));
   const vistos = [];
   let caixas = '';
   for (const b of blocos) for (let c = 0; c < b.cols; c++) {
-    const x0 = b.x0 + c * b.w, x1 = x0 + b.w;
-    if (vistos.some(([a, z]) => x0 < z - 0.01 && x1 > a + 0.01)) continue;
-    vistos.push([x0, x1]);
-    caixas += '<i style="left:' + px(x0) + 'px;top:0;width:' + px(b.w) + 'px;height:' + px(o.altura) + 'px"></i>';
+    let partes = [[b.x0 + c * b.w, b.x0 + (c + 1) * b.w]];
+    for (const [a, z] of vistos) partes = partes.flatMap(([p0, p1]) => (p1 <= a + 0.01 || p0 >= z - 0.01) ? [[p0, p1]] : [[p0, a], [z, p1]].filter(([q0, q1]) => q1 - q0 > 0.01));
+    for (const [p0, p1] of partes) caixas += '<i style="left:' + px(p0) + 'px;top:0;width:' + px(p1 - p0) + 'px;height:' + px(o.altura) + 'px"></i>';
+    vistos.push([b.x0 + c * b.w, b.x0 + (c + 1) * b.w]);
   }
   return '<div class="pal-vista"><div class="pal-des pal-frente" style="width:' + px(area.largura) + 'px;height:' + px(Number(o.altura) + BASE_PAL) + 'px;background:none;border-color:transparent" title="uma camada vista de frente (do corredor): ' + num(o.altura) + ' cm de caixas em cima do palete">' + caixas +
     '<span class="base" style="height:' + px(BASE_PAL) + 'px"></span></div>de frente</div>';
