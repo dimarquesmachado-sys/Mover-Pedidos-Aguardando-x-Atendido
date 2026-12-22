@@ -1,0 +1,163 @@
+'use strict';
+/* scripts/teste-galpao-predio-zero.js — 22/12/2026 — O PRÉDIO 00: O C-00, MEIO PALETE NO CHÃO ANTES DO C-01.
+   O dono: "a gente conseguiu colocar meio palete atrás do porta paletes da rua F, na verdade, seria uma posição antes do C-01. como
+   tá tudo etiquetado etc, tem como a gente criar 1 espaço específico ali?" … "faz C-00 por favor. só vai ter 1 nível só. lado esquerdo
+   então, ok C-00-01-01, perfeito. aparecendo antes do C-01. sim, mexe na planta e atenção pra todas as pontas q isso alcança".
+   As pontas, com o código de PRODUÇÃO:
+     A  a planta (lib/galpao-planta): o C-00 é o 1º do lado esquerdo da C, 1 nível × 1 lugar, e NINGUÉM muda de número;
+     B  o endereço (lib/galpao-enderecos): lê nas três formas (digitado, etiqueta grande, etiqueta pequena), cadastra e ordena antes do C-01;
+     C  o estoque do galpão: conta e acha o produto no C-00-01-01;
+     D  as telas: o desenho da planta tem o C-00; os vizinhos (◀ ▶), o que se digita no 📍 Mapeamento, a faixa dos 🏷️ Endereços;
+     E  a distância e o esforço: o C-00 tem a frente pro corredor da C, metros desde a 🧰 bancada e zona;
+     F  as medidas (📏): o C-00 aparece pra equipe medir, sem número inventado;
+     G  o admin muda o C-00 pelo painel como qualquer prédio, e o prédio novo continua indo pro FIM do lado, sem furar a conta. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'predio-zero-'));
+process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
+process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta-ajustes.json');
+process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json');
+const P = require('../lib/galpao-planta');
+const G = require('../lib/galpao-enderecos');
+const GE = require('../lib/galpao-estoque');
+const D = require('../lib/galpao-distancia');
+const E = require('../lib/galpao-esforco');
+const MED = require('../lib/galpao-medidas');
+const INV = require('../lib/checkout/painel/inventario-galpao');
+const MAPA = require('../lib/checkout/painel/mapa-galpao');
+const RP = require('../lib/checkout/painel/relatorio-planta-galpao');
+let _fim = false;
+process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!c && !_fim) { console.error('✗ teste-galpao-predio-zero: terminou sem chegar ao fim'); process.exitCode = 1; } });
+
+/* ═══ A — a planta ═══ */
+const ruas = P.ruas(), C = ruas.find((r) => r.rua === 'C');
+assert.deepStrictEqual(C.impar.slice(0, 3).map((p) => [p.codigo, p.predio, p.lado, p.niveis, p.aptos, p.posicoes, p.tipo]),
+  [['C-00', 0, 'impar', 1, 1, 1, 'palete'], ['C-01', 1, 'impar', 4, 2, 8, 'palete'], ['C-03', 3, 'impar', 4, 2, 8, 'palete']], 'o C-00 antes do C-01, à esquerda — e o C-01 continua C-01, com os 4 níveis dele');
+assert.deepStrictEqual(ruas.reduce((l, r) => l.concat(r.impar.concat(r.par).filter((p) => p.avulso).map((p) => p.codigo)), []), ['C-00'], 'só o C-00 é avulso (não é porta-palete)');
+assert.deepStrictEqual([C.par[0].codigo, C.par[0].predio, C.impar.length, C.par.length], ['C-02', 2, 10, 10], 'o lado direito da C não mudou');
+assert.deepStrictEqual(ruas.filter((r) => r.impar.concat(r.par).some((p) => p.predio === 0)).map((r) => r.rua), ['C'], 'só a rua C tem o prédio 00');
+assert.deepStrictEqual(P.predio('C-00'), { codigo: 'C-00', rua: 'C', predio: 0, lado: 'impar', tipo: 'palete', niveis: 1, aptos: 1, posicoes: 1, avulso: true });
+assert.deepStrictEqual([P.predio('c-0').codigo, P.predio('D-00'), P.predio('A-00')], ['C-00', null, null], 'as outras ruas não ganharam um 00');
+assert.deepStrictEqual(P.enderecosDosPredios(['C-00']).enderecos.map((e) => [e.codigo, e.tipo, e.nivel, e.apto]), [['C-00-01-01', 'palete', 1, 1]], 'uma posição só: C-00-01-01');
+assert.deepStrictEqual([P.posicaoNaPlanta('C-00-01-01'), P.posicaoNaPlanta('C-00-02-01').existe, P.posicaoNaPlanta('C-00-01-02').existe, P.posicaoNaPlanta('A-00-01-01'), P.ehDefeito('C-00-01-01')],
+  [{ existe: true }, false, false, null, false], 'só o nível 01, lugar 01; não é área de defeito');
+assert.deepStrictEqual(P.enderecosDosCodigos(['C-00-01-01']).enderecos.map((e) => e.codigo), ['C-00-01-01'], 'o endereço avulso da tela');
+
+/* ═══ B — o endereço ═══ */
+assert.deepStrictEqual([G.ler('C-00-01-01'), G.ler(' c-0-1-1 ').codigo, G.ler('LOC-C-00-01-01').codigo, G.ler('LOC-C000101').codigo],
+  [{ rua: 'C', predio: 0, nivel: 1, apto: 1, codigo: 'C-00-01-01' }, 'C-00-01-01', 'C-00-01-01', 'C-00-01-01'], 'digitado, a etiqueta grande e a pequena');
+assert.deepStrictEqual([G.ler('C-00-00-01'), G.ler('C-00-01-00'), G.ler('C000101')], [null, null, null], 'nível e lugar continuam de 01 em diante; o código curto só com o LOC-');
+assert.deepStrictEqual(G.buscar('C-00-01-01'), { ok: true, endereco: null, codigo: 'C-00-01-01' }, 'antes de cadastrar: o código vale, a etiqueta ainda não existe');
+{ const r = G.registrar(P.enderecosDosPredios(['C-00', 'C-01']).enderecos, 'chefe');
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 200));
+  assert.deepStrictEqual([G.buscar('LOC-C000101').ok, G.buscar('C-00-01-01').endereco.codigo, G.buscar('C-00-01-01').endereco.predio], [true, 'C-00-01-01', 0], 'cadastrado: o bipe da etiqueta acha');
+  assert.deepStrictEqual(G.listar('C').enderecos.slice(0, 2).map((e) => e.codigo), ['C-00-01-01', 'C-01-01-01'], 'na lista dos cadastrados, antes do C-01'); }
+
+/* ═══ C — o estoque do galpão ═══ */
+{ const est = GE.criar({ arquivo: path.join(tmp, 'galpao-estoque.json') });
+  const r = est.definir({ endereco: 'C-00-01-01', sku: 'PROD-X', qtd: 30, quem: 'lucas', agora: Date.UTC(2026, 11, 22, 15) });
+  assert.strictEqual(r.ok, true, JSON.stringify(r).slice(0, 200));
+  assert.deepStrictEqual([est.ondeEsta('PROD-X').locais.map((l) => l.endereco + ':' + l.qtd), Object.keys(est.porPosicao().posicoes)], [['C-00-01-01:30'], ['C-00-01-01']], 'conta e acha no C-00-01-01'); }
+
+/* ═══ D — as telas ═══ */
+const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'planta-galpao.html'), 'utf8');
+const geo = RP.geometria(html), ret = {}; for (const p of geo.predios) ret[p[0]] = p;
+assert.ok(ret['C-00'] && /data-rotulo="C-00"/.test(html), 'o desenho da planta tem o C-00 (o botão e o rótulo)');
+assert.deepStrictEqual(geo.predios.map((p) => p[0]).sort(), ruas.reduce((l, r) => l.concat(r.impar.concat(r.par).map((p) => p.codigo)), []).sort(), 'um botão no desenho por prédio da planta, e vice-versa');
+/* no canto do começo da rua C, encostado na ponta do porta-palete da F, sem tapar a frente do C-01 */
+assert.ok(ret['C-00'][1] >= ret['C-01'][1] + ret['C-01'][3] && ret['C-00'][1] >= ret['F-01'][1] && ret['C-00'][1] + ret['C-00'][3] <= ret['F-01'][1] + ret['F-01'][3] && ret['C-00'][2] + ret['C-00'][4] <= ret['F-01'][2] && ret['C-00'][2] >= ret['C-02'][2] + ret['C-02'][4], 'desenhado no começo da rua C: depois do C-01, em cima da ponta da F — ' + JSON.stringify([ret['C-00'], ret['C-01'], ret['F-01']]));
+{ const rot = (html.match(/data-rotulo="C-00">(.*?)<\/div>/) || [])[1];
+  assert.strictEqual(MAPA.rotuloHtml(rot, P.predio('C-00')), rot, 'o rótulo do desenho já é o que a tela escreveria (1 nív, 1 palete)'); }
+assert.deepStrictEqual([INV.vizinhos(ruas, 'C-00'), INV.vizinhos(ruas, 'C-01')], [{ anterior: null, proximo: 'C-01', frente: null }, { anterior: 'C-00', proximo: 'C-03', frente: 'C-02' }], 'os vizinhos: ◀ do C-01 é o C-00; a frente do C-01 continua o C-02');
+assert.deepStrictEqual([INV.interpretar('C-00', ruas), INV.interpretar('c-0', ruas), INV.interpretar('A-00', ruas), INV.predioDe('C-00-01-01')], [{ tipo: 'predio', codigo: 'C-00' }, { tipo: 'predio', codigo: 'C-00' }, null, 'C-00'], 'digitado no 📍 Mapeamento: o prédio C-00 (o A-00 não existe)');
+/* a faixa dos 🏷️ Endereços: na rua C o 00 é escolha; nas outras, 0 continua sendo "vazio" */
+{ let L = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: 0, predioAte: 0, lado: 'todos' });
+  assert.deepStrictEqual([L.predioDe, L.predioAte, L.padrao, L.predios.planta[0], L.predios.fora.indexOf(0), /o C-00 tem 1 nível e 1 palete por nível/.test(L.dica)], [0, 0, { nivelAte: 1, aptos: 1 }, 0, -1, true], 'a faixa só com o C-00: ' + L.dica);
+  assert.ok(MAPA.opcoesFaixa(L.predios).indexOf('<optgroup label="Na planta"><option value="0">00</option><option value="1">01</option>') === 0, 'a lista dos prédios da C começa no 00');
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: L.tipo, rua: 'C', predioDe: L.predioDe, predioAte: L.predioAte, lado: 'todos', nivelDe: 1, nivelAte: L.padrao.nivelAte, aptos: L.padrao.aptos }).enderecos, P.enderecosDosPredios(['C-00']).enderecos, 'a faixa com o padrão das listas = a posição do C-00 na planta');
+  L = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: '', predioAte: '' });
+  assert.deepStrictEqual([L.predioDe, L.predioAte], [0, 0], 'rua C sem escolher: o 1º prédio dela, o 00');
+  L = MAPA.listasFaixa(ruas, { rua: 'A', predioDe: 0, predioAte: 0 });
+  assert.deepStrictEqual([L.predioDe, L.predioAte, L.predios.planta[0]], [1, 1, 1], 'na rua A o 0 não é prédio: o 1º dela');
+  /* (Codex #1463) O LADO É O DA PLANTA: o C-00 é do lado ESQUERDO (ímpar) — e 0 é par na conta. Na tela e no servidor */
+  const daFaixa = (lado, de, ate, comPlanta) => { const g = G.gerarFaixa(Object.assign({ tipo: 'palete', rua: 'C', predioDe: de, predioAte: ate, lado, nivelDe: 1, nivelAte: 1, aptos: 1 }, comPlanta ? { ladoDe: (rua, n) => { const pr = P.predio(rua + '-' + String(n).padStart(2, '0')); return pr ? pr.lado : null; } } : {})); return g.ok ? g.enderecos.map((e) => e.predio) : g.erro; };
+  assert.deepStrictEqual([daFaixa('impar', 0, 4, true), daFaixa('par', 0, 4, true), daFaixa('todos', 0, 2, true)], [[0, 1, 3], [2, 4], [0, 1, 2]], 'com a planta: o 00 sai no lado esquerdo, não no direito');
+  assert.ok(/não gerou nenhum endereço/.test(daFaixa('par', 0, 0, true)) && daFaixa('impar', 0, 0, true).join() === '0', 'a faixa só com o C-00: no esquerdo sim, no direito nada');
+  assert.deepStrictEqual([daFaixa('impar', 0, 4, false), daFaixa('par', 0, 4, false)], [[1, 3], [0, 2, 4]], 'sem a planta (o prédio que ela não conhece): pela conta, como sempre');
+  /* a função que estoura ou responde bobagem não derruba a faixa: pela conta */
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'C', predioDe: 1, predioAte: 2, lado: 'impar', nivelDe: 1, nivelAte: 1, aptos: 1, ladoDe: () => { throw new Error('x'); } }).enderecos.map((e) => e.predio), [1]);
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'C', predioDe: 1, predioAte: 2, lado: 'impar', nivelDe: 1, nivelAte: 1, aptos: 1, ladoDe: () => 'esquerdo' }).enderecos.map((e) => e.predio), [1]);
+  { const esq = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: 0, predioAte: 0, lado: 'impar' }), dir = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: 0, predioAte: 0, lado: 'par' });
+    assert.deepStrictEqual([esq.padrao, /o C-00 tem 1 nível e 1 palete por nível/.test(esq.dica), /^Nenhum prédio nessa faixa/.test(dir.dica)], [{ nivelAte: 1, aptos: 1 }, true, true],
+      'na tela: a faixa só com o C-00 — do lado esquerdo é ele (com o padrão dele); do direito, nenhum prédio: ' + esq.dica + ' | ' + dir.dica);
+    const varios = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: 0, predioAte: 4, lado: 'impar' }), pares = MAPA.listasFaixa(ruas, { rua: 'C', predioDe: 0, predioAte: 4, lado: 'par' });
+    assert.ok(/os 3 prédios escolhidos não são iguais \(de 1 a 4 níveis/.test(varios.dica) && /C-02 a C-04 \(2 prédios\)/.test(pares.dica), 'do 00 ao 04: 3 do lado esquerdo (00, 01, 03), 2 do direito (02, 04) — ' + varios.dica + ' | ' + pares.dica); }
+  assert.deepStrictEqual([MAPA.parFaixa('0', '0', 'de'), MAPA.parFaixa('0', '0', 'de', 0), MAPA.parFaixa('3', '0', 'ate', 0), MAPA.parFaixa(-1, 2, 'de', 0)], [[1, 1], [0, 0], [0, 0], [1, 2]], 'o par de/até: o 0 só vale pra quem pede (o prédio); nível e lugar, de 1 em diante'); }
+assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'enderecos.html'), 'utf8').includes("M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de', 0);"), 'a tela dos 🏷️ Endereços aceita o prédio 00 na faixa');
+
+/* ═══ E — a distância e o esforço ═══ */
+{ const fr = D.frentes({ geo, ruas });
+  assert.deepStrictEqual([fr['C-00'], fr['C-01']], ['cima', 'cima'], 'a frente do C-00 é pro corredor da C, como a do C-01');
+  assert.ok(P.mudar({ acao: 'marco', tipo: 'bancada', x: 960, y: 450 }, 'chefe', Date.UTC(2026, 11, 22)).ok);
+  const d = D.doGalpao();
+  assert.ok(d.ok, JSON.stringify(d).slice(0, 200));
+  assert.ok(Number.isFinite(d.predios['C-00']) && d.predios['C-00'] > 0 && d.predios['C-00'] <= d.predios['C-01'] + 0.5 && d.predios['C-00'] < d.predios['C-05'], 'metros até o C-00: perto do começo da rua C — ' + JSON.stringify([d.predios['C-00'], d.predios['C-01'], d.predios['C-05']]));
+  assert.deepStrictEqual(Object.keys(d.predios).filter((c) => !Number.isFinite(d.predios[c])), [], 'o C-00 no corredor não fechou o caminho de ninguém');
+  /* e não mandou ninguém dar a volta: o C-01 continua a ~1 m do C-00 (com o C-00 desenhado na frente dele eram 13,2 m contra 9,8) */
+  assert.ok(d.predios['C-01'] - d.predios['C-00'] < 3.2 && d.predios['C-01'] < d.predios['C-03'], 'o C-01 sem volta: ' + JSON.stringify([d.predios['C-00'], d.predios['C-01'], d.predios['C-03']]));
+  const g = E.doGalpao(), pz = g.posicoes['C-00-01-01'];
+  assert.ok(pz && E.ZONAS.indexOf(pz.zona) >= 0 && pz.metros === d.predios['C-00'], 'o esforço do C-00-01-01: zona e metros — ' + JSON.stringify(pz)); }
+
+/* ═══ F — as medidas ═══ */
+{ const m = MED.todas().medidas['C-00'];
+  assert.deepStrictEqual([m.codigo, m.tipo, m.niveis, m.aptos, m.vao, m.niveis_med.length, m.niveis_med[0].chao, m.niveis_med[0].largura], ['C-00', 'palete', 1, 1, null, 1, true, null], 'o C-00 na 📏 Medidas, sem medida inventada (a equipe mede)'); }
+
+/* (Codex #1463) a ROTA da faixa (a prévia dos 🏷️ Endereços) diz o lado da planta: C 00–04 do lado esquerdo sai com o C-00; do direito, sem */
+const _rotaFaixa = (async () => {
+  const marca = require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js'));
+  const rota = require('../lib/checkout/rotas-enderecos').criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'chefe' }), marca });
+  const previa = async (lado, ate) => { const res = {}; await rota({ method: 'POST', headers: {}, corpo: { faixa: { tipo: 'palete', rua: 'C', predioDe: 0, predioAte: ate, lado, nivelDe: 1, nivelAte: 1, aptos: 1 }, registrar: false } }, res, new URL('http://x/p/enderecos-gerar'), 'POST'); return res; };
+  const esq = await previa('impar', 3), dir = await previa('par', 3), soZero = await previa('par', 0);
+  const cods = (r) => (r.o && (r.o.enderecos || r.o.etiquetas || [])).map((e) => e.codigo);
+  assert.deepStrictEqual([esq.st, cods(esq), dir.st, cods(dir)], [200, ['C-00-01-01', 'C-01-01-01', 'C-03-01-01'], 200, ['C-02-01-01']], 'a rota: ' + JSON.stringify([esq.o, dir.o]).slice(0, 300));
+  assert.deepStrictEqual([soZero.st, /não gerou nenhum endereço/.test(soZero.o.erro)], [400, true], 'só o C-00, pelo lado direito: nada');
+})();
+
+/* (Codex #1463) "cabem N": o C-00 não é a posição de um palete PBR inteiro — MESMO medido, a conta do palete não vale ali (dava 0, ou
+   um palete cheio): sem número, com o motivo. O C-01, do lado, continua com a conta dele */
+{ const PAL = require('../lib/galpao-palete');
+  const r = MED.salvar({ codigo: 'C-00', mudancas: [{ campo: 'vao', valor: 100 }, { campo: 'folga', valor: 150 }] }, 'chefe', Date.UTC(2026, 11, 22, 1));
+  assert.ok(r.ok, 'a equipe mediu o C-00: ' + JSON.stringify(r).slice(0, 200));
+  const m0 = MED.todas().medidas['C-00'], m1 = MED.todas().medidas['C-01'];
+  assert.deepStrictEqual([m0.avulso, m1.avulso], [true, undefined], 'a medida diz que o C-00 é avulso');
+  const caixa = { l: 20, a: 20, p: 20 };
+  assert.deepStrictEqual(PAL.capacidade(m0, m0.niveis_med[0], caixa), { caixas: null, motivo: 'avulso' }, 'sem número no C-00 — nunca 0, nunca o palete cheio');
+  const semMarca = Object.assign({}, m0); delete semMarca.avulso;
+  const c1 = PAL.capacidade(semMarca, semMarca.niveis_med[0], caixa);
+  assert.deepStrictEqual([c1.caixas, c1.limitado_por], [0, 'largura'], 'sem a marca, a régua do palete inteiro respondia 0 (o caso do Codex): ' + JSON.stringify(c1).slice(0, 160)); }
+
+/* ═══ G — o admin muda pelo painel ═══ */
+{ let r = P.mudar({ acao: 'defeito', codigo: 'C-00', defeito: true }, 'chefe', Date.UTC(2026, 11, 22, 1));
+  assert.ok(r.ok && P.ehDefeito('C-00-01-01') === true, 'o C-00 marcado como área de defeito: ' + JSON.stringify(r).slice(0, 160));
+  r = P.mudar({ acao: 'defeito', codigo: 'C-00', defeito: false }, 'chefe', Date.UTC(2026, 11, 22, 2));
+  assert.ok(r.ok && P.ehDefeito('C-00-01-01') === false);
+  /* empilhou mais um nível ali: o admin muda como em qualquer prédio — e desfaz */
+  r = P.mudar({ acao: 'editar', codigo: 'C-00', niveis: 2, aptos: 1 }, 'chefe', Date.UTC(2026, 11, 22, 2, 10));
+  assert.deepStrictEqual([r.ok, r.entrou, P.predio('C-00').niveis, P.predio('C-01').niveis], [true, ['C-00-02-01'], 2, 4], JSON.stringify(r).slice(0, 200));
+  r = P.mudar({ acao: 'editar', codigo: 'C-00', niveis: 1, aptos: 1 }, 'chefe', Date.UTC(2026, 11, 22, 2, 20));
+  assert.deepStrictEqual([r.ok, r.saiu, P.predio('C-00').posicoes], [true, ['C-00-02-01'], 1]);
+  r = P.mudar({ acao: 'tirar', codigo: 'C-00' }, 'chefe', Date.UTC(2026, 11, 22, 3));
+  assert.strictEqual(r.ok, false, 'o C-00 é da planta: não sai pelo "tirar" (só o prédio acrescentado pelo painel)');
+  /* o prédio novo vai pro FIM do lado, com o número seguinte — o 00 não entra na conta */
+  r = P.mudar({ acao: 'novo', rua: 'C', lado: 'impar', niveis: 2, aptos: 2 }, 'chefe', Date.UTC(2026, 11, 22, 4));
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 200));
+  const c2 = P.ruas().find((x) => x.rua === 'C');
+  assert.deepStrictEqual([c2.impar[0].codigo, c2.impar[1].codigo, c2.impar[c2.impar.length - 1].codigo, c2.impar[c2.impar.length - 1].novo, c2.impar.length], ['C-00', 'C-01', 'C-19', true, 11], 'o novo é o C-19, no fim; o C-00 e o C-01 onde estavam');
+  assert.ok(P.mudar({ acao: 'tirar', codigo: 'C-19' }, 'chefe', Date.UTC(2026, 11, 22, 5)).ok, 'e o novo sai'); }
+_rotaFaixa.then(() => {
+_fim = true;
+console.log('ok — o prédio 00 (o C-00, meio palete no chão antes do C-01): a planta, o endereço, o estoque, o desenho, os vizinhos, a faixa, a distância, o esforço, as medidas e o painel');
+}).catch((e) => { console.error(e); process.exit(1); });

@@ -31,15 +31,19 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 (async () => {
   /* ═══ A ═══ */
   const t = P.totais();
-  assert.deepStrictEqual([t.palete, t.estante, t.predios], [706, 165, 133], 'os totais da legenda da planta'   /* 02/12: + o D-22, a estante fina da rua D (6 bandejas); as ruas L, M e N (o L-01 novo, a bandeja no chão) */);
-  assert.deepStrictEqual(t.porRua, { A: 168, B: 149, C: 124, D: 139, E: 36, F: 10, G: 34, H: 32, J: 86, K: 18, L: 9, M: 31, N: 35 });
+  assert.deepStrictEqual([t.palete, t.estante, t.predios], [707, 165, 134], 'os totais da legenda da planta'   /* 02/12: + o D-22, a estante fina da rua D (6 bandejas); as ruas L, M e N (o L-01 novo, a bandeja no chão) */);
+  assert.deepStrictEqual(t.porRua, { A: 168, B: 149, C: 125, D: 139, E: 36, F: 10, G: 34, H: 32, J: 86, K: 18, L: 9, M: 31, N: 35 });
   const ruas = P.ruas();
   assert.deepStrictEqual(ruas.map((r) => r.rua + ':' + r.tipo).join(' '), 'A:palete B:palete C:palete D:palete E:palete F:palete G:estante H:estante J:palete K:estante L:estante M:estante N:estante', 'sem a rua I');
   for (const r of ruas) {
-    r.impar.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo, p.rua, p.tipo], [1 + 2 * i, 'impar', r.rua + '-' + String(1 + 2 * i).padStart(2, '0'), r.rua, r.tipo], 'ímpares em sequência: ' + p.codigo));
+    /* 22/12 — o PRÉDIO 00 (o C-00: o palete no chão ANTES do C-01, à esquerda): só a rua C tem, é o primeiro do lado ímpar e NÃO empurra
+       a numeração — o C-01 continua C-01 (o galpão já está etiquetado) */
+    const zero = r.impar.concat(r.par).filter((p) => p.predio === 0);
+    assert.deepStrictEqual(zero.map((p) => [p.codigo, p.lado, p.niveis, p.aptos, p.posicoes, p.tipo, r.impar[0].codigo]), r.rua === 'C' ? [['C-00', 'impar', 1, 1, 1, 'palete', 'C-00']] : [], 'o prédio 00 da rua ' + r.rua);
+    r.impar.filter((p) => p.predio !== 0).forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo, p.rua, p.tipo], [1 + 2 * i, 'impar', r.rua + '-' + String(1 + 2 * i).padStart(2, '0'), r.rua, r.tipo], 'ímpares em sequência: ' + p.codigo));
     r.par.forEach((p, i) => assert.deepStrictEqual([p.predio, p.lado, p.codigo], [2 + 2 * i, 'par', r.rua + '-' + String(2 + 2 * i).padStart(2, '0')], 'pares em sequência: ' + p.codigo));
     for (const p of r.impar.concat(r.par)) {
-      const aptos = ['B-01', 'D-01', 'J-02', 'J-08', 'J-10', 'J-15'].includes(p.codigo) ? 1 : p.codigo === 'J-13' ? 3 : P.APTOS_PADRAO[p.tipo];   /* 02/12: o J-02, o J-10 e os paletes no chão J-08 e J-15 têm 1 palete; o J-13, 3 */
+      const aptos = ['B-01', 'C-00', 'D-01', 'J-02', 'J-08', 'J-10', 'J-15'].includes(p.codigo) ? 1 : p.codigo === 'J-13' ? 3 : P.APTOS_PADRAO[p.tipo];   /* 02/12: o J-02, o J-10 e os paletes no chão J-08 e J-15 têm 1 palete; o J-13, 3 */
       assert.deepStrictEqual([p.aptos, p.posicoes], [aptos, p.niveis * aptos], p.codigo + ': apartamentos');
     }
   }
@@ -48,7 +52,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const niveis = (rua, lado) => ruas.find((r) => r.rua === rua)[lado].map((p) => p.niveis).join(',');
   assert.deepStrictEqual([niveis('A', 'impar'), niveis('A', 'par')], ['5,5,5,5,5,5,5,5,3', '6,6,5,5,5,5,2,2,2,3']);   /* 02/12: A-14, A-16 e A-18 com 2 níveis, A-20 com 3 (o dono) */
   assert.deepStrictEqual([niveis('B', 'impar'), niveis('B', 'par')], ['5,5,5,5,5,3,4,3,3,3', '6,6,5,5,5,3,3,3']   /* 02/12: o lado ímpar como o dono conferiu ("Coluna 1 5 níveis … Coluna 10 3 niveis") e o B-04 com 6 níveis (era 7) */);
-  assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
+  assert.deepStrictEqual([niveis('C', 'impar'), niveis('C', 'par')], ['1,4,4,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3']);
   assert.deepStrictEqual([niveis('D', 'impar'), niveis('D', 'par')], ['5,4,3,3,3,3,3,3,3,3,3', '4,4,4,3,3,3,3,3,3,3,6']);   /* 02/12: o D-22 (estante, 6 bandejas) */
   assert.deepStrictEqual([niveis('E', 'impar'), niveis('E', 'par'), niveis('F', 'impar'), niveis('F', 'par')], ['6,6', '6', '5', '']);
   /* a seta da E desce (01/12): a fileira do banheiro é a esquerda de quem desce — E-01 e E-03; o porta-palete é o E-02 */
@@ -189,7 +193,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     M.tamanhoPadrao(pr, []), M.tamanhoPadrao(pr, ['G-01', 'Z-01']), M.tamanhoPadrao(null, ['G-01'])], ['4x2.5', '10x15', '10x15', '10x15', '10x15', '10x15']);
   const hm = M.html(pr, ['A-02', 'B-01']);
   const botoes = [...hm.matchAll(/data-predio="([^"]+)" aria-pressed="(true|false)"/g)];
-  assert.deepStrictEqual(botoes.length, 133, 'um botão por prédio');
+  assert.deepStrictEqual(botoes.length, 134, 'um botão por prédio');   /* (22/12: + o C-00, o palete no chão antes do C-01) */
   assert.deepStrictEqual(botoes.filter((b) => b[2] === 'true').map((b) => b[1]), ['A-02', 'B-01'], 'aceso só o que está marcado');
   assert.deepStrictEqual([...hm.matchAll(/data-grupo="([^"]+)"/g)].map((m) => m[1]).filter((g) => g[0] === 'F' || g[0] === 'E'), ['E:todos', 'E:impar', 'E:par', 'F:todos', 'F:impar'], 'lado vazio não tem botão');
   assert.ok(/direita · pares: sem estrutura deste lado/.test(hm.slice(hm.indexOf('data-rua="F"'), hm.indexOf('data-rua="G"'))), 'a rua F avisa o lado vazio');
@@ -305,8 +309,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [463, 464, 463, 464], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta; 03/12: a parede da frente) */);
-        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [927, 927, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [465, 466, 465, 466], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta; 03/12: a parede da frente) */);
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [931, 931, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
         assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1146 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
@@ -431,7 +435,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         const L = M.listasFaixa(ruas, { rua: r.rua, tipo: r.tipo === 'palete' ? 'estante' : 'palete', predioDe: p.predio, predioAte: p.predio, lado: 'todos' });
         assert.deepStrictEqual([L.rua, L.naPlanta, L.tipo, L.predioDe, L.predioAte, L.padrao, L.predios.planta, L.niveis.planta, L.aptos.planta],
           [r.rua, true, p.tipo, p.predio, p.predio, { nivelAte: p.niveis, aptos: p.aptos }, nums, T99.slice(0, p.niveis), T99.slice(0, p.aptos)], p.codigo + ': as listas pela planta (a estrutura é a do prédio — a da rua, salvo o D-22 —, não a que veio do formulário)');
-        for (const l of [L.predios, L.niveis, L.aptos]) assert.deepStrictEqual(l.planta.concat(l.fora).sort((x, y) => x - y), T99, p.codigo + ': cada lista tem de 1 a 99, uma vez cada (planta + fora)');
+        /* (22/12) a lista dos PRÉDIOS da rua que tem o prédio 00 (a C) começa no 00 — só o que está na planta; o nível e quantos por nível, de 1 em diante */
+        for (const l of [L.predios, L.niveis, L.aptos]) assert.deepStrictEqual(l.planta.concat(l.fora).sort((x, y) => x - y), l === L.predios && nums[0] === 0 ? [0].concat(T99) : T99, p.codigo + ': cada lista tem de 1 a 99, uma vez cada (planta + fora)');
         const g = G.gerarFaixa({ tipo: L.tipo, rua: L.rua, predioDe: L.predioDe, predioAte: L.predioAte, lado: 'todos', nivelDe: 1, nivelAte: L.padrao.nivelAte, aptos: L.padrao.aptos });
         assert.deepStrictEqual(g.enderecos, P.enderecosDosPredios([p.codigo]).enderecos, p.codigo + ': a faixa com o padrão das listas = as posições do prédio na planta');
         const u = p.tipo === 'estante' ? [' bandeja', ' bandejas', ' lugar por bandeja', ' lugares por bandeja'] : [' nível', ' níveis', ' palete por nível', ' paletes por nível'];
@@ -443,7 +448,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     /* VÁRIOS prédios: o padrão é o que TODOS têm (nunca gera posição que algum deles não tem); a lista mostra até o maior */
     for (const r of ruas) for (const lado of ['todos', 'impar', 'par']) {
       const todos = r.impar.concat(r.par).sort((x, y) => x.predio - y.predio), ult = todos[todos.length - 1].predio;
-      const sel = todos.filter((p) => lado === 'todos' || (lado === 'impar') === (p.predio % 2 === 1));
+      const sel = todos.filter((p) => p.predio >= 1 && (lado === 'todos' || (lado === 'impar') === (p.predio % 2 === 1)));   /* (22/12: a faixa aqui é do 01 em diante — o prédio 00, o C-00, fica fora dela) */
       const L = M.listasFaixa(ruas, { rua: r.rua, predioDe: 1, predioAte: ult, lado });
       if (!sel.length) {   /* nenhum prédio DA PLANTA desse lado (ex.: a K só tem ímpares): os números da faixa são de fora — a frase diz quais */
         const nums = Array.from({ length: ult }, (z, i) => i + 1).filter((n) => lado === 'todos' || (lado === 'impar') === (n % 2 === 1)).map((n) => r.rua + '-' + String(n).padStart(2, '0'));
@@ -523,7 +528,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     for (const r of P.ruas()) for (const p of r.impar.concat(r.par)) pr[p.codigo] = p;
     const larg = { 1: [], 2: [] };
     for (const m of tela.matchAll(/data-predio="([A-D]-\d\d)"[^>]*width: (\d+)px/g)) larg[pr[m[1]].aptos].push(+m[2]);
-    assert.deepStrictEqual([larg[2].length, larg[1].length], [75, 3], 'os prédios das fileiras A a D');
+    assert.deepStrictEqual([larg[2].length, larg[1].length], [75, 4], 'os prédios das fileiras A a D (22/12: + o C-00, de 1 palete)');
     const mx = Math.max(...larg[2]), mn = Math.min(...larg[2]);
     assert.ok(mx - mn <= 2 && Math.max(...larg[1]) <= mn - 6 && Math.min(...larg[1]) >= 0.7 * mn, 'os de 2 paletes do mesmo tamanho, os de 1 um pouco mais estreitos: ' + JSON.stringify([mn, mx, larg[1]])); }
   /* 02/12 — o dono: "depois do B-16 e do C-17 coloca como área sombreada, riscadinha, pq tem uma construção lá" e, logo depois,
@@ -547,8 +552,11 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(mz.x <= bt['A-17'].x && mz.y >= baixo('A-17') && mz.y <= bt['B-16'].y && mz.y + mz.h >= baixo('C-17') && mz.y + mz.h <= bt['D-22'].y, 'o mezanino vai de baixo do A-17 até o C-17 (o D-22 fica fora): ' + JSON.stringify(mz));
     const fimMz = mz.x + mz.w;
     assert.ok(['B-16', 'B-19', 'C-20', 'C-17'].every((c) => bt[c].x >= fimMz && bt[c].x <= fimMz + 6), 'a B (os dois lados) e a C (os dois lados) começam depois do mezanino, mais pra frente: ' + JSON.stringify([fimMz, ['B-16', 'B-19', 'C-20', 'C-17'].map((c) => bt[c].x)]));
-    const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c)).map((c) => bt[c].h);
-    assert.ok(Math.max(...alt) <= 1.25 * Math.min(...alt), 'os porta-paletes das fileiras A a D na mesma proporção (nenhum comprido demais): ' + JSON.stringify([Math.min(...alt), Math.max(...alt)]));
+    /* (22/12) fora o C-00: ele não é porta-palete — é meio palete no chão, antes do C-01, desenhado pequeno de propósito */
+    const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c) && c !== 'C-00').map((c) => bt[c].h);
+    /* no canto do começo da rua C, encostado na ponta do porta-palete da F ("atrás do porta paletes da rua F … antes do C-01"), SEM tapar
+       a frente do C-01 (tapando, a conta dos metros dava a volta por trás dele: 10,6 m → 13,2 m) */
+    assert.ok(bt['C-00'] && bt['C-00'].h < Math.min(...alt) && bt['C-00'].x >= dir('C-01') && bt['C-00'].x >= bt['F-01'].x && dir('C-00') <= dir('F-01') && baixo('C-00') <= bt['F-01'].y && bt['C-00'].y >= baixo('C-02'), 'o C-00 pequeno, no começo da rua C: depois do C-01, em cima da ponta da F: ' + JSON.stringify([bt['C-00'], bt['C-01'], bt['F-01']]));
     const d = /aria-label="Rua D: [^"]*"[^>]*>(?:(?!<\/svg>).)*?<path d="M (\d+) (\d+) L (\d+) (\d+)" marker-end/.exec(tela);
     assert.ok(d && d[2] === d[4] && +d[3] < +d[1], 'a seta da rua D reta pro fundo do galpão, sem virar: ' + (d && d[0].slice(-60)));
     /* 02/12 (depois da prévia) — "reduz um pouco o E-03 e o E-01, ficaram mto compridos e não deixa a seta da Rua E quase
@@ -582,5 +590,5 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const pt = /left: 1005px; top: (\d+)px; width: 34px; height: (\d+)px;[^>]*><span[^>]*>PORTÃO</.exec(tela);
     assert.ok(pt && +pt[2] <= 70 && +pt[1] >= baixo('E-03') && +pt[1] + +pt[2] <= baixo('C-02') + 2, 'o portão da frente do B-01/C-02 com metade do tamanho, depois do E-03: ' + (pt && pt.slice(1)));
   }
-  console.log('ok — mapa do galpão: a planta medida (706 de palete, 165 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
+  console.log('ok — mapa do galpão: a planta medida (707 de palete, 165 de estante), prédios → todas as posições no formato da faixa, o avulso que existe na planta, rotas com sessão e conflito nas três empresas; o mapa na tela marca/desmarca e a página o leva inteiro');
 })().catch((e) => { console.error(e); process.exit(1); });

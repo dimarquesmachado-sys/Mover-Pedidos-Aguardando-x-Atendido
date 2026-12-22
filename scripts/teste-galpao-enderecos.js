@@ -94,7 +94,7 @@ function canvasFalso(W, H) {
   assert.deepStrictEqual(G.ler('a-3-2-1'), { rua: 'A', predio: 3, nivel: 2, apto: 1, codigo: 'A-03-02-01' }, 'quem digita sem o zero');
   assert.deepStrictEqual(G.ler('AB-99-12-10').codigo, 'AB-99-12-10');
   /* o formato ANTIGO não é lido (o nível mudou de sentido: ler A03-2-1 como novo apontaria outra posição) */
-  for (const x of ['A03-2-1', 'A03-0-1', 'E05-3', 'LOC-A03-2-1', 'A-03-02', 'A-00-01-01', 'A-01-00-01', 'A-01-01-00', 'A-1-1-100', 'ABC-01-01-01', '1A-01-01-01', 'A-01-01-01-01', 'A 01 01 01', '', null, 'LOC-'])
+  for (const x of ['A03-2-1', 'A03-0-1', 'E05-3', 'LOC-A03-2-1', 'A-03-02', 'A-01-00-01', 'A-01-01-00', 'A-1-1-100', 'ABC-01-01-01', '1A-01-01-01', 'A-01-01-01-01', 'A 01 01 01', '', null, 'LOC-'])
     assert.strictEqual(G.ler(x), null, 'devia recusar ' + JSON.stringify(x));
   assert.strictEqual(G.codigoBarras('a-3-2-1'), 'LOC-A-03-02-01'); assert.strictEqual(G.codigoBarras('torto'), null);
   assert.deepStrictEqual([G.seta('palete', 1), G.seta('palete', 2), G.seta('estante', 1), G.seta('estante', 3)], ['baixo', 'cima', 'cima', 'cima'], 'o nível 01 do porta-palete é o chão: etiqueta na viga de cima, ▼');
@@ -111,8 +111,11 @@ function canvasFalso(W, H) {
   const erro = (o) => G.gerarFaixa(o).erro;
   assert.ok(/porta-palete ou estante/.test(erro({ tipo: 'x', rua: 'A', predioDe: 1, nivelDe: 1 })));
   assert.ok(/1 ou 2 letras/.test(erro({ tipo: 'palete', rua: 'A1', predioDe: 1, nivelDe: 1 })));
-  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 5, predioAte: 2, nivelDe: 1 })));
-  assert.ok(/prédio de 01 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 0, nivelDe: 1 })));
+  assert.ok(/prédio de 00 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 5, predioAte: 2, nivelDe: 1 })));
+  assert.ok(/prédio de 00 a 99/.test(erro({ tipo: 'palete', rua: 'A', predioDe: -1, nivelDe: 1 })));
+  /* 22/12 — o PRÉDIO 00 vale (o C-00, o palete no chão antes do C-01): a faixa aceita, e o endereço dele se lê nas três formas */
+  assert.deepStrictEqual(G.gerarFaixa({ tipo: 'palete', rua: 'C', predioDe: 0, nivelDe: 1, aptos: 1 }).enderecos.map((e) => e.codigo), ['C-00-01-01']);
+  assert.deepStrictEqual([G.ler('C-00-01-01'), G.ler('c-0-1-1').codigo, G.ler('LOC-C000101').codigo, G.ler('LOC-C-00-01-01').predio], [{ rua: 'C', predio: 0, nivel: 1, apto: 1, codigo: 'C-00-01-01' }, 'C-00-01-01', 'C-00-01-01', 0]);
   assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 3, nivelAte: 1 })));
   assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 0, nivelAte: 2 })), 'o chão é 01, não 0');
   assert.ok(/nível de 01/.test(erro({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 100 })));
@@ -455,7 +458,7 @@ function canvasFalso(W, H) {
         assert.ok(g2.every((x) => x.niveis.length <= 3 && x.niveis.every((n) => n.codigos.length === 1)), pr.codigo);
         assert.deepStrictEqual(g2.flatMap((x) => x.niveis.map((n) => n.codigos[0])).sort(), en.map((e) => e.codigo).sort(), pr.codigo);
       }
-      assert.strictEqual(placas, 336, 'o galpão inteiro: 336 placas de coluna'   /* 02/12: L-08 e L-10 viraram L-03 e L-05 na rua L nova (4 níveis = 2 placas cada, como antes) + o L-01, a bandeja no chão (1 placa) */); } }
+      assert.strictEqual(placas, 337, 'o galpão inteiro: 337 placas de coluna (22/12: + a do C-00)'   /* 02/12: L-08 e L-10 viraram L-03 e L-05 na rua L nova (4 níveis = 2 placas cada, como antes) + o L-01, a bandeja no chão (1 placa) */); } }
 
   /* ═══ H ═══ */
   const R = require('../lib/checkout/rotas-enderecos');

@@ -137,6 +137,18 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   (`lib/galpao-medidas` › `cargaPalete`).
 - Até onde a empilhadeira guarda palete: `docs/NORTE-ESTOQUE-INTELIGENTE.md`, D16.
 
+**O prédio 00 (o dono — 22/12/2026)**
+- "a gente conseguiu colocar meio palete atrás do porta paletes da rua F, na verdade, seria uma posição antes do C-01" … "faz C-00 por
+  favor. só vai ter 1 nível só. lado esquerdo então, ok C-00-01-01". O **C-00** é meio palete no chão (70% de um palete), 1 nível ×
+  1 lugar, o 1º do lado esquerdo da rua C — ninguém mudou de número. É o único prédio 00: o número do prédio vai de **00** a 99
+  (nível e lugar continuam de 01 em diante), e a rua que tem um diz isso na linha dela da `PLANTA` (`lib/galpao-planta.js`, `zero`).
+  Não é porta-palete: a medida da madeira e a altura que dá pra empilhar quem informa é a equipe, na 📏 Medidas.
+- É **avulso** (`avulso: true` na planta e na medida): não é porta-palete, então a conta de "cabem N" do palete inteiro não vale ali
+  (`lib/galpao-palete`: sem número, motivo `avulso`) até a madeira ter modelo próprio. O lado dele é o DITO na planta (esquerdo), não o
+  par/ímpar da conta — a faixa dos 🏷️ Endereços pergunta à planta.
+- `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
+  esforço, medidas, painel).
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.

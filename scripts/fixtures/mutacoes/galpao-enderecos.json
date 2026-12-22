@@ -6,22 +6,22 @@
  ],
  "mutacoes": [
   {
-   "nome": "g1 prédio 00 passa",
+   "nome": "g1 o prédio 00 recusado (22/12: o C-00 vale)",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
-   "para": "  if (e.nivel < 1 || e.apto < 1) return null;\n"
+   "de": "  if (e.predio < 0 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n"
   },
   {
    "nome": "g14 nível 00 passa (o chão é 01)",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
-   "para": "  if (e.predio < 1 || e.apto < 1) return null;\n"
+   "de": "  if (e.predio < 0 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.predio < 0 || e.apto < 1) return null;\n"
   },
   {
    "nome": "g15 apartamento 00 passa",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "  if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;\n",
-   "para": "  if (e.predio < 1 || e.nivel < 1) return null;\n"
+   "de": "  if (e.predio < 0 || e.nivel < 1 || e.apto < 1) return null;\n",
+   "para": "  if (e.predio < 0 || e.nivel < 1) return null;\n"
   },
   {
    "nome": "g2 o LOC- do leitor não sai",
@@ -50,7 +50,7 @@
   {
    "nome": "g4 só ímpares ignora",
    "arquivo": "lib/galpao-enderecos.js",
-   "de": "    if (lado === 'impar' && p % 2 === 0) continue;\n",
+   "de": "    if (lado !== 'todos' && ladoDe(p) !== lado) continue;\n",
    "para": ""
   },
   {

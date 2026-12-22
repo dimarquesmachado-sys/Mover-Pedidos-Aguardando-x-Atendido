@@ -47,8 +47,8 @@
   {
    "nome": "p2 os novos não entram",
    "arquivo": "lib/galpao-planta.js",
-   "de": "      lista.concat(novos).forEach((x, i) => {",
-   "para": "      lista.forEach((x, i) => {"
+   "de": "      antes.concat(lista, novos).forEach((x, j) => {",
+   "para": "      antes.concat(lista).forEach((x, j) => {"
   },
   {
    "nome": "p3 ilegível não trava o salvar",
@@ -83,8 +83,8 @@
   {
    "nome": "p8 o novo pula um número",
    "arquivo": "lib/galpao-planta.js",
-   "de": "num = l.length ? l[l.length - 1].predio + 2 : (lado === 'impar' ? 1 : 2);",
-   "para": "num = l.length ? l[l.length - 1].predio + 4 : (lado === 'impar' ? 1 : 2);"
+   "de": "num = l.length && l[l.length - 1].predio > 0 ? l[l.length - 1].predio + 2 : (lado === 'impar' ? 1 : 2);",
+   "para": "num = l.length && l[l.length - 1].predio > 0 ? l[l.length - 1].predio + 4 : (lado === 'impar' ? 1 : 2);"
   },
   {
    "nome": "p9 o saiu não sai",
