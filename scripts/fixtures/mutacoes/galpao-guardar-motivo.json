@@ -330,6 +330,24 @@
     "scripts/teste-galpao-guardar-onde.js",
     "scripts/teste-galpao-guardar-sugestao.js"
    ]
+  },
+  {
+   "nome": "nf1 a nota sem o quadro dela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return '<section class=\"nf' + (aberta ? ' aberta' : '') + '\"><div class=\"nota\">",
+   "para": "return '<div class=\"nota\">"
+  },
+  {
+   "nome": "nf2 o quadro fecha antes dos produtos e dos botões",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "acoesNota(n) + planoHtml(n) + origemHtml(n) : '') + '</section>';",
+   "para": "'</section>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '</section>');"
+  },
+  {
+   "nome": "nf3 o quadro sem a borda forte",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".nf{border:2px solid #40507a;border-left:5px solid var(--girassol);",
+   "para": ".nf{"
   }
  ],
  "_nota": "o ↩ Outra posição também limpa o motivo, mas sem mutação aqui: todo caminho até a quantidade (o bipe, o Sim do defeito, o toque do motivo, a tentativa que volta) define o motivo de novo — a mutação dele é equivalente"

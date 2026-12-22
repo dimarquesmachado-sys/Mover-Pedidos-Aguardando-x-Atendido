@@ -65,6 +65,13 @@
   .vazio{color:var(--calmo);padding:6px 0}
   /* uma nota: o número, a data e o tipo em cima; quantos produtos e peças embaixo; o Ver do lado */
   .nota{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--carta2)}
+  /* 22/12 — CADA NOTA NUM QUADRO SÓ (o dono, com o print de três devoluções abertas uma embaixo da outra: "faz uma divisão melhor entre
+     os cards de cada devolução, mais forte, ficar mas destaque entre o q eé uma e outra"): o cabeçalho, os produtos, os botões e o
+     que eles abrem ficam DENTRO do mesmo quadro, com a borda mais clara e a faixa amarela do lado; entre uma nota e outra, o fundo */
+  .nf{border:2px solid #40507a;border-left:5px solid var(--girassol);border-radius:12px;margin:16px 0;padding:8px 10px;background:var(--carta2)}
+  .nf>.nota{margin:0;border:0;border-radius:0;padding:2px 2px;background:none}
+  .nf.aberta>.nota{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #40507a}
+  .nf>.nota-acoes:last-child{margin-bottom:2px} .nf>.plano:last-child{margin-bottom:2px} .nf .plano{background:var(--carta)}
   .nota .dados{min-width:0;flex:1 1 auto}
   .nota .tit{font-weight:700}
   .nota>button{flex:none;white-space:nowrap}
@@ -342,10 +349,10 @@ function notaHtml(n){
   const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
-  return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
+  return '<section class="nf' + (aberta ? ' aberta' : '') + '"><div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
     '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
-    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '');
+    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '') + '</section>';   /* (22/12: a nota inteira num quadro só — .nf) */
 }
 /* ═══ 21/12 — 🧾 DE ONDE VEIO A DEVOLUÇÃO (o dono: "clicar em cima pra ver algum dado extra … o nome do cliente, alguma informação da
    origem tipo marketplace, se MLivre, Magalu … NF de venda original, número do pedido"). Só na nota de devolução; quem sabe é o
