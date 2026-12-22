@@ -41,9 +41,10 @@ const brt = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 19).replac
   /* ── 2) a vigia ── */
   d = pasta(); let agora = Date.parse('2026-11-12T15:00:00Z'), listou = 0, listaAgora = [], erroLista = null;
   /* a conferência individual (Codex #856): true = segue parada (fora da janela da lista), false = saiu mesmo, null = não sei */
-  const seguemParadas = new Set(), naoSei = new Set(), conferiu = [];
+  const seguemParadas = new Set(), naoSei = new Set(), conferiu = [], sitDaNota = {};
   const V = criarVigia({ dirTravadas: d, agora: () => agora, maxConfirmar: 3, listar: async () => { listou++; if (erroLista) throw new Error(erroLista); return listaAgora; },
-    confirmar: async (id, emissao) => { conferiu.push([id, emissao]); if (naoSei.has(id)) return null; return seguemParadas.has(id); } });
+    confirmar: async (id, emissao) => { conferiu.push([id, emissao]); if (naoSei.has(id)) return null; return seguemParadas.has(id); },
+    situacaoDaNota: async (id) => sitDaNota[id] || null });   /* 22/12 (A078): a nota sem a data de emissão é perguntada pelo detalhe */
   const nf = (id, numero, minAtras) => ({ id, numero, dataEmissao: brt(agora - minAtras * 60000) });
   listaAgora = [nf(1, '130428', 5)];
   let x = await V.reconciliar(listaAgora);
@@ -99,9 +100,10 @@ const brt = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 19).replac
   seguemParadas.clear(); await V.reconciliar(listaAgora); await V.reconciliar(listaAgora);
   assert.ok(!nfT.lista(d).some((t) => Number(t.nfe_id) >= 41 && Number(t.nfe_id) <= 45), 'resolvidas, saem');
   /* aviso órfão (memória perdida) também sai quando a nota não está mais parada */
-  nfT.registrarAviso(d, { tipo: 'consultar_situacao', nfeId: '999', numero: '1', motivo: 'm', comoResolver: 'c' });   /* sem a data de emissão: não há como conferir nunca → sai */
+  nfT.registrarAviso(d, { tipo: 'consultar_situacao', nfeId: '999', numero: '1', motivo: 'm', comoResolver: 'c' });   /* sem a data de emissão: (22/12, A078) não sai mais "porque não dá pra conferir" — sai pela PROVA: o detalhe diz que ela está autorizada */
+  sitDaNota['999'] = { situacao: 5, dataEmissao: '2026-10-01 10:00:00' };
   nfT.registrarAviso(d, { tipo: 'consultar_situacao', nfeId: '998', numero: '2', motivo: 'm', comoResolver: 'c', detalhe: 'emitida em 2026-10-01 10:00:00' }); seguemParadas.add('998');
-  await V.reconciliar(listaAgora); assert.ok(!nfT.lista(d).some((t) => t.nfe_id === '999') && nfT.lista(d).some((t) => t.nfe_id === '998'), 'aviso órfão COM data é conferido (e fica se a nota segue parada); sem data, sai');
+  await V.reconciliar(listaAgora); assert.ok(!nfT.lista(d).some((t) => t.nfe_id === '999') && nfT.lista(d).some((t) => t.nfe_id === '998'), 'aviso órfão COM data é conferido (e fica se a nota segue parada); sem data, sai quando o detalhe prova que saiu');
   seguemParadas.delete('998'); await V.reconciliar(listaAgora); assert.ok(!nfT.lista(d).some((t) => t.nfe_id === '998'));
   /* a idade conta da EMISSÃO (Brasília): nota emitida há 50 min, vista agora pela 1ª vez → já avisa */
   listaAgora.push(nf(7, '130500', 50)); await V.reconciliar(listaAgora);

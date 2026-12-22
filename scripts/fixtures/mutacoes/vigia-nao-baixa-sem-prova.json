@@ -1,0 +1,81 @@
+{
+ "origem": "22/12 (Codex A078) — a vigia baixava aviso com página sem coleção e com nota sem data de emissão",
+ "testes": [
+  "scripts/teste-vigia-nao-baixa-sem-prova.js",
+  "scripts/teste-nf-situacao-aviso.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 (A078) página sem a coleção vira 'a nota saiu' (o defeito)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "      if (!data || !Array.isArray(data.data)) return null;   /* 22/12 (A078)",
+   "para": "      if (!data || !Array.isArray(data.data)) return false;   /* 22/12 (A078)"
+  },
+  {
+   "nome": "v2 a listagem sem a coleção vira lista vazia",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "      if (!data || !Array.isArray(data.data)) throw new Error(`API Bling NF ${rotulo} (${ctx} pag=${pag}) resposta sem a lista de notas`);\n      const lista = data.data;",
+   "para": "      const lista = (data && Array.isArray(data.data)) ? data.data : [];"
+  },
+  {
+   "nome": "v3 sem a data, a nota sai (o defeito)",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "          aindaParada = null;\n          if (typeof cfg.situacaoDaNota === 'function') {",
+   "para": "          aindaParada = false;\n          if (typeof cfg.situacaoDaNota === 'function') {"
+  },
+  {
+   "nome": "v4 o detalhe com erro baixa o aviso",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "            } catch (e) { aindaParada = null; }\n          }\n        }",
+   "para": "            } catch (e) { aindaParada = false; }\n          }\n        }"
+  },
+  {
+   "nome": "v5 detalhe sem a situação baixa o aviso",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "if (d && d.situacao != null && isFinite(Number(d.situacao))) aindaParada = Number(d.situacao) === 10;",
+   "para": "if (d) aindaParada = Number(d.situacao) === 10;"
+  },
+  {
+   "nome": "v6 a nota em 10 é tida como fora",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "aindaParada = Number(d.situacao) === 10;",
+   "para": "aindaParada = Number(d.situacao) !== 10 ? false : false;"
+  },
+  {
+   "nome": "v7 a prova de saída não baixa",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "aindaParada = Number(d.situacao) === 10;",
+   "para": "aindaParada = Number(d.situacao) === 10 ? true : null;"
+  },
+  {
+   "nome": "v8 a data que veio do detalhe não é guardada",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "              if (d && d.dataEmissao && est.nfs[id]) est.nfs[id].dataEmissao = d.dataEmissao;",
+   "para": "              void 0;"
+  },
+  {
+   "nome": "v9 a pergunta do detalhe fora da cota",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "            conferidas++; est.conferida[id] = agoraISO;\n            try {\n              const d = await cfg.situacaoDaNota(id);",
+   "para": "            est.conferida[id] = agoraISO;\n            try {\n              const d = await cfg.situacaoDaNota(id);"
+  },
+  {
+   "nome": "v10 a pergunta do detalhe fora do rodízio",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "            conferidas++; est.conferida[id] = agoraISO;\n            try {\n              const d = await cfg.situacaoDaNota(id);",
+   "para": "            conferidas++;\n            try {\n              const d = await cfg.situacaoDaNota(id);"
+  },
+  {
+   "nome": "v11 a montagem não entrega a pergunta à vigia",
+   "arquivo": "lib/fiscal/criar-modulo.js",
+   "de": "      situacaoDaNota: typeof cfg.pecas.getNFDetalhe === 'function'",
+   "para": "      situacaoDaNotaX: typeof cfg.pecas.getNFDetalhe === 'function'"
+  },
+  {
+   "nome": "v12 a cota estourada baixa nota sem data",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "        if (conferidas >= maxConfirmar) aindaParada = null;       /* fica pra próxima rodada */\n        else if (!emissao) {",
+   "para": "        if (!emissao && conferidas >= maxConfirmar) aindaParada = false;\n        else if (conferidas >= maxConfirmar) aindaParada = null;\n        else if (!emissao) {"
+  }
+ ]
+}
