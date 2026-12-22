@@ -65,6 +65,12 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.strictEqual((await ver(good, 'C-00-01-01')).especial.produtos, 3, 'o que zerou não conta');
   assert.strictEqual('especial' in (await ver(good, 'C-01-01-01')), false, 'a comum com produto: continua sem a marca');
 
+  /* o Codex #1476: o produto em 2 volumes da vizinha (CESTO + CESTO-parte2) é UM só, dos dois lados */
+  require('../lib/produto-volumes').marcar(path.join(tmp, 'girassol'), 'CESTO', 2, 'Diego', Date.parse('2026-12-22T12:00:00Z'));
+  await contar(gira, 'C-00-01-01', 'CESTO-parte2', 4);
+  assert.strictEqual((await ver(good, 'C-00-01-01')).especial.produtos, 3, 'o volume 2 da vizinha não é outro produto (lado GOOD)');
+  assert.strictEqual((await ver(gira, 'C-00-01-01')).especial.produtos, 3, 'o volume 2 não é outro produto (lado Girassol)');
+
   /* ═══ B — a vizinha fora do ar ═══ */
   V._limpar(); V.registrar('good', 'local', { atender: good.h.atender });   /* (a Girassol não se apresentou) */
   r = await ver(good, 'C-00-01-01');
