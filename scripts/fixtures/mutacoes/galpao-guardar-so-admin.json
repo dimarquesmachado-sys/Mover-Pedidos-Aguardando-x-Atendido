@@ -73,10 +73,10 @@
    "para": "else if (true) dizer('✉️ Pedido enviado"
   },
   {
-   "nome": "s12 o aviso cai no e-mail do estoque",
+   "nome": "s12 o aviso não usa o e-mail do pedido de reimpressão",
    "arquivo": "lib/checkout/galpao-aviso-admin.js",
-   "de": "process.env[tag + '_EMAIL_ADMIN'] || '').trim();",
-   "para": "process.env[tag + '_EMAIL_ADMIN'] || ((d.email && d.email()) || {}).EMAIL_DEST || '').trim();"
+   "de": "process.env[tag + '_EMAIL_ADMIN'] || process.env[tag + '_EMAIL_DEST'] || '').trim();",
+   "para": "process.env[tag + '_EMAIL_ADMIN'] || '').trim();"
   },
   {
    "nome": "s13 a falha leva o texto do servidor de e-mail",
@@ -89,6 +89,12 @@
    "arquivo": "lib/checkout/galpao-aviso-admin.js",
    "de": "if (!email || !email.SMTP_HOST || !email.EMAIL_USER || !email.EMAIL_PASS) {",
    "para": "if (!email) {"
+  },
+  {
+   "nome": "s15 o e-mail só do admin não vale na frente",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "process.env[tag + '_EMAIL_ADMIN'] || process.env[tag + '_EMAIL_DEST'] || '').trim();",
+   "para": "process.env[tag + '_EMAIL_DEST'] || process.env[tag + '_EMAIL_ADMIN'] || '').trim();"
   }
  ]
 }
