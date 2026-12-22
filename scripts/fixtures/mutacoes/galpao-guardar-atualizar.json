@@ -1,0 +1,99 @@
+{
+ "origem": "22/12/2026 — 🔄 Atualizar agora no 🚚 A guardar (o dono: \"teria como criar um botão de Atualizar Agora, ao invés de esperar\")",
+ "_nota": "lib/checkout/rotas-galpao-entradas.js (POST guardar-atualizar, talvezAtualizar com o piso do botão) e a tela guardar.html",
+ "testes": [
+  "scripts/teste-galpao-guardar-atualizar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o botão espera os 10 min como a lista",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const rd = talvezAtualizar(true);",
+   "para": "const rd = talvezAtualizar();"
+  },
+  {
+   "nome": "a2 o botão sem piso (gasta cota a cada toque)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "jaAgora === true ? AGORA_MS :",
+   "para": "jaAgora === true ? 0 :"
+  },
+  {
+   "nome": "a3 o botão não espera a leitura",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "fim = await Promise.race([rd, prazo]);",
+   "para": "fim = await Promise.race([null, prazo]);"
+  },
+  {
+   "nome": "a4 o botão espera pra sempre o Bling lento",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "fim = await Promise.race([rd, prazo]);",
+   "para": "fim = await rd;"
+  },
+  {
+   "nome": "a5 a leitura que falhou vira 'leu'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !!fim && !faltamLer,"
+  },
+  {
+   "nome": "a6 ainda lendo vira 'leu'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !problema && !faltamLer,"
+  },
+  {
+   "nome": "a7 o toque repetido cala o problema da última",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const u = fim || (!rd ? ultimo : null), problema = problemaDe(u);",
+   "para": "const u = fim, problema = problemaDe(u);"
+  },
+  {
+   "nome": "a8 sem o `recente`",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "!rd ? { recente: true } : {},",
+   "para": "{},"
+  },
+  {
+   "nome": "a9 o piso do botão do tamanho dos 10 min",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const AGORA_MS = 30 * 1000;",
+   "para": "const AGORA_MS = 10 * 60 * 1000;"
+  },
+  {
+   "nome": "a10 a espera do contexto ignorada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "ctx.esperaAgoraMs >= 0 ? ctx.esperaAgoraMs : ESPERA_AGORA_MS;",
+   "para": "ctx.esperaAgoraMs >= 0 ? ESPERA_AGORA_MS : ESPERA_AGORA_MS;"
+  },
+  {
+   "nome": "a11 o botão por GET",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (method === 'POST' && p === prefixo + '/guardar-atualizar') {",
+   "para": "if (p === prefixo + '/guardar-atualizar') {"
+  },
+  {
+   "nome": "a12 a tela sem ligar o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else if (a === 'atualizar') atualizarAgora(bt);",
+   "para": "else if (a === 'atualizar!') atualizarAgora(bt);"
+  },
+  {
+   "nome": "a13 (Codex #1465) notas pra próxima rodada viram 'leu'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leu: !!fim && !problema && !faltamLer,",
+   "para": "leu: !!fim && !problema,"
+  },
+  {
+   "nome": "a14 as que faltam ler caladas",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "faltamLer ? { faltam_ler: faltamLer } : {}));",
+   "para": "{}));"
+  },
+  {
+   "nome": "a15 a tela cala as que faltam ler",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": r.faltam_ler > 0 ? '🔄 Leu o Bling, mas ainda faltam ler '",
+   "para": ": r.faltam_ler > 99999 ? '🔄 Leu o Bling, mas ainda faltam ler '"
+  }
+ ]
+}

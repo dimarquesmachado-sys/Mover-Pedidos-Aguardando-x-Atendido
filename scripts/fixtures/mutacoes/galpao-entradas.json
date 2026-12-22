@@ -217,8 +217,8 @@
   {
    "nome": "r3 sem o 1 min com nota pra próxima",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "espera = deNovoLogo(ultimo) ? PROXIMA_MS : ATUALIZAR_MS",
-   "para": "espera = ATUALIZAR_MS"
+   "de": ": deNovoLogo(ultimo) ? PROXIMA_MS : ATUALIZAR_MS;",
+   "para": ": ATUALIZAR_MS;"
   },
   {
    "nome": "r9 a leitura sem o problema",
