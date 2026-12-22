@@ -121,7 +121,7 @@ const UMA = { marketplace: 'ml', pedido: '2000012345678901', pedido_bling: '5521
     { id: '81', numero: '000081', data_emissao: '2026-12-18 10:00:00', tipo: 'devolucao', cfops: ['1202'], completa: true, fora: null, itens: [prod({ devolucao: true, guardado: 1, guardas: [{ endereco: 'A-01-01-01', qtd: 1, quem: 'lucas', em: '2026-12-18T12:00:00Z' }] })] },
     { id: '82', numero: '000082', data_emissao: '2026-12-17 10:00:00', tipo: 'devolucao', cfops: ['1202'], completa: false, fora: { quem: 'diego', em: '2026-12-18T12:00:00Z' }, itens: [prod({ devolucao: true })] }];
   let origem = () => ({ ok: true, origens: [UMA, { marketplace: 'tiktok', pedido: null, pedido_bling: null, nf_venda: '082002', nf_venda_serie: null, cliente: null }, { marketplace: 'canalnovo', pedido: '9', pedido_bling: '7', nf_venda: null, nf_venda_serie: null, cliente: 'Zé' }] });
-  const p = montar({ '/guardar-notas': () => ({ ok: true, notas: NOTAS, atualizado_em: '2026-12-21T13:00:00.000Z', atualizando: false }), '/guardar-origem?nota=77': () => origem(), '/guardar-origem?nota=79': () => ({ ok: true, origens: [] }) });
+  const p = montar({ '/guardar-notas': () => ({ ok: true, admin: true, notas: NOTAS, atualizado_em: '2026-12-21T13:00:00.000Z', atualizando: false }), '/guardar-origem?nota=77': () => origem(), '/guardar-origem?nota=79': () => ({ ok: true, origens: [] }) });
   await folga();
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' });
   const notaDe = (id) => { const hh = p.el('notas').innerHTML, i = hh.indexOf('data-acao="ver" data-id="' + id + '"'), f = hh.indexOf('<div class="nota">', i); return hh.slice(hh.lastIndexOf('<div class="nota">', i), f > 0 ? f : hh.length); };

@@ -1,0 +1,94 @@
+{
+ "origem": "22/12/2026 — só o admin remove do A guardar; o estoquista pede e vai e-mail pro admin (o dono: \"só o admin pode tirar. Se estoquista. Tem q ir email pro admin\")",
+ "_nota": "rota /guardar-fora e /guardar-pedir-remocao, lib/galpao-entradas › pedirRemocao, a tela e lib/checkout/galpao-aviso-admin",
+ "testes": [
+  "scripts/teste-galpao-guardar.js",
+  "scripts/teste-galpao-aviso-admin.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o estoquista remove",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (body.voltar !== true && !souAdmin(quem)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s2 o estoquista apaga o pedido",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (body.desistir === true && !souAdmin(quem)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s3 o pedido repetido manda outro e-mail",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (body.desistir === true || r.repetido) { json(res, 200, r); return true; }",
+   "para": "if (body.desistir === true) { json(res, 200, r); return true; }"
+  },
+  {
+   "nome": "s4 o e-mail que não saiu vira enviado",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "{ email: av && av.ok ? { ok: true } :",
+   "para": "{ email: true ? { ok: true } :"
+  },
+  {
+   "nome": "s5 a lista não diz quem é admin",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "{ ok: true, admin: souAdmin(quem), notas,",
+   "para": "{ ok: true, notas,"
+  },
+  {
+   "nome": "s6 o 2º pedido troca quem pediu",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (nota.pedido_fora) return { ok: true, pedido: nota.pedido_fora, repetido: true };\n",
+   "para": ""
+  },
+  {
+   "nome": "s7 removida pelo admin, o pedido fica",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (op.voltar !== true) delete nota.pedido_fora;   /* (22/12) removida: o pedido do estoquista foi atendido */\n",
+   "para": ""
+  },
+  {
+   "nome": "s8 pedir a remoção da já removida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (nota.fora) return { ok: false, erro: 'essa nota já foi removida do A guardar' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s9 a tela mostra o remover ao estoquista",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const adm = !!(ultima && ultima.admin === true), ped",
+   "para": "const adm = true, ped"
+  },
+  {
+   "nome": "s10 pedido feito, o botão de pedir continua",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    : ped ? '' : '<button type=\"button\" data-acao=\"fora\"",
+   "para": "    : false ? '' : '<button type=\"button\" data-acao=\"fora\""
+  },
+  {
+   "nome": "s11 a tela diz enviado sem o e-mail ter saído",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else if (em && em.ok) dizer('✉️ Pedido enviado",
+   "para": "else if (true) dizer('✉️ Pedido enviado"
+  },
+  {
+   "nome": "s12 o aviso cai no e-mail do estoque",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "process.env[tag + '_EMAIL_ADMIN'] || '').trim();",
+   "para": "process.env[tag + '_EMAIL_ADMIN'] || ((d.email && d.email()) || {}).EMAIL_DEST || '').trim();"
+  },
+  {
+   "nome": "s13 a falha leva o texto do servidor de e-mail",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "return { ok: false, via: 'falhou', erro: 'o e-mail pro admin não saiu' };",
+   "para": "return { ok: false, via: 'falhou', erro: String(e.message) };"
+  },
+  {
+   "nome": "s14 envia sem a conta configurada",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "if (!email || !email.SMTP_HOST || !email.EMAIL_USER || !email.EMAIL_PASS) {",
+   "para": "if (!email) {"
+  }
+ ]
+}

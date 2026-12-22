@@ -211,8 +211,8 @@
   {
    "nome": "t11 o botão fora da linha dos outros",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "return '<div class=\"nota-acoes\">' + pl + og + '<button type=\"button\" data-acao=\"fora\"",
-   "para": "return '<div class=\"nota-acoes\">' + og + '</div><div class=\"nota-acoes\">' + pl + '<button type=\"button\" data-acao=\"fora\""
+   "de": "return '<div class=\"nota-acoes\">' + pl + og + tirar + pedTxt + '</div>';",
+   "para": "return '<div class=\"nota-acoes\">' + og + '</div><div class=\"nota-acoes\">' + pl + tirar + pedTxt + '</div>';"
   },
   {
    "nome": "t12 a que não é devolução pergunta",
