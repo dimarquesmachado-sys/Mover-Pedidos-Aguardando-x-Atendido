@@ -176,6 +176,14 @@
   "if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('../lib/checkout/contexto-fundo').janelaRotinaPesada().ok) {",
   "console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: ${JSON.stringify(_vv).slice(0, 300)}`);",
   "} catch (e) { console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: falhou (${e && e.message}) — tenta na próxima`); }",
-  "try { require('../pedidos-volumes').registrarDoPedido(CACHE_DIR, { id, numero: ped.numero, itens }); } catch (e) { console.warn(`[<ENV>] caixas do pedido ${id}: ${e.message}`); }"
+  "try { require('../pedidos-volumes').registrarDoPedido(CACHE_DIR, { id, numero: ped.numero, itens }); } catch (e) { console.warn(`[<ENV>] caixas do pedido ${id}: ${e.message}`); }",
+  "let situAtual = null, sumiu = false, consulta = 'sem resposta';",
+  "if (g && Number(g.status)) consulta = String(Number(g.status));",
+  "const ped = g && g.ok && g.data && (g.data.data || g.data);",
+  "if (ped && String(ped.id) === String(id)) situAtual = ped.situacao && Number(ped.situacao.id);",
+  "else if (ped) consulta = 'outro pedido';",
+  "const semConfirmar = !situAtual && consulta !== '200';",
+  "_marcar(id, (e) => { e.sync_erro = String(r.status || 'err') + (semConfirmar ? ' · consulta do pedido: ' + consulta : ''); }, geracao);",
+  "console.log(`[<ENV>] sync ${id} FALHOU (${r.status}) ${r.raw || ''}` + (semConfirmar ? ` — consulta do pedido: ${consulta}; fica na fila, tenta no próximo ciclo` : ''));"
  ]
 }

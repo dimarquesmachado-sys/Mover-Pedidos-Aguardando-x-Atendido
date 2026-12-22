@@ -173,7 +173,8 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
   {
     const CF = '/s/c4.json'; disco[CF] = { 4: { geracao: 'q' } };
     const res = await montar(CF, async () => ({ ok: false, status: 500 }))();
-    assert.deepStrictEqual([disco[CF]['4'].sync_erro, res.falhas], ['500', 1]);
+    /* (22/12, auditoria A024) a consulta do pedido aqui não responde: a causa vai junto do erro da troca */
+    assert.deepStrictEqual([disco[CF]['4'].sync_erro, res.falhas], ['500 · consulta do pedido: sem resposta', 1]);
   }
   clearTimeout(vigia);
   console.log('ok — conferido: gravação recusada = 503 e nada acontece (sem Bling, sem arquivo, sem reserva); a finalização tem geração; o sync relê a fila antes de cada movimento (pedido reaberto não vai pro Bling) e um resultado atrasado não marca a finalização nova');
