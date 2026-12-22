@@ -15,7 +15,7 @@
       REPETIÇÃO (o mesmo envio: o de antes, sem somar), a nota que não gravou (500 `na_posicao`; mandado de novo, soma uma vez
       só e a nota grava), a nota completa, o "não vem pro galpão" e o voltar, a trava da aprovação, o que a lista mostra.
    C. a tela (lib/checkout/painel/guardar.html, com um documento de mentira): o guardado de cada produto e da nota, as seções
-      (✅ Guardadas, 🚫 Não vêm pro galpão), o quadro do 📥 Guardar (a etiqueta, a área de defeito, quantas — no máximo o que
+      (✅ Guardadas, 🚫 Removidas do A guardar), o quadro do 📥 Guardar (a etiqueta, a área de defeito, quantas — no máximo o que
       falta —, a pessoa na posição, a resposta que não veio e o MESMO envio de novo, a nota que não gravou, o Bling que caiu), o
       "não vem pro galpão" com a pergunta antes e o voltar. (v122) O guardado sem resposta não vira outro: fechar e abrir de novo
       (e recarregar a tela) volta nele com o MESMO envio — a mesma posição e quantidade; outra só depois da decisão do servidor.
@@ -555,18 +555,18 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   await folga();
   let h = p.el('notas').innerHTML;
   assert.ok(h.includes('· 3 produtos · 3.157 peças</div><div class="prog">📥 Guardado <b>584</b> de 3.156 · ⚠️ 1 sem SKU</div></div>'), 'a nota: quanto já foi guardado (dos produtos com SKU) e (A004) a linha que segura');
-  assert.ok(h.endsWith('<button type="button" class="secao" data-acao="secao" data-s="g" aria-expanded="false">✅ Guardadas (1) ▾</button><button type="button" class="secao" data-acao="secao" data-s="f" aria-expanded="false">🚫 Não vêm pro galpão (1) ▾</button>') &&
+  assert.ok(h.endsWith('<button type="button" class="secao" data-acao="secao" data-s="g" aria-expanded="false">✅ Guardadas (1) ▾</button><button type="button" class="secao" data-acao="secao" data-s="f" aria-expanded="false">🚫 Removidas do A guardar (1) ▾</button>') &&
     !h.includes('012700') && !h.includes('001213'), 'a guardada e a que não vem: nas seções, fechadas');
   /* (21/12: a nota já vem aberta) */
   h = p.el('notas').innerHTML;
   assert.ok(new RegExp('<div class="gu"><div class="prog">📥 Guardado <b>500</b> de 3\\.072 · faltam <b>2\\.572</b></div><button type="button" class="principal" data-acao="guardar" data-id="12" data-i="0">📥 Guardar</button><ul class="guardas"><li>500 em <b>A-01-01-01</b> · lucas · 07/12, \\d\\d:03</li></ul></div></div>').test(h), 'o produto: o guardado, onde, o 📥 Guardar');
   assert.ok(h.includes('<div class="gu"><div class="prog ok">✅ Tudo guardado</div><ul class="guardas">') && !h.includes('data-i="1"'), 'o produto todo guardado: sem o botão');
   assert.ok(h.includes('<div class="gu"><div class="prog">⚠️ Sem o SKU no Bling — não dá pra guardar por aqui</div><button type="button" data-acao="dispensar" data-id="12" data-i="2">✋ Não vai pro estoque</button></div>') && !h.includes('data-acao="guardar" data-id="12" data-i="2"'), 'o sem SKU: o aviso e (A004) o ✋, nunca o 📥');
-  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
+  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Remover do A guardar</button></div>'));
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); /* (21/12: a nota já vem aberta) */
   h = p.el('notas').innerHTML;
-  assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · 02/12</div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
-  assert.ok(/<div class="prog">🚫 Não vem pro galpão · chefe · 07\/12, \d\d:03<\/div><\/div><button type="button" data-acao="ver" data-id="14"/.test(h) && h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="14">↩ Voltar pra lista</button></div>') &&
+  assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · <span class="nw">Data 02/12/2026</span></div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
+  assert.ok(/<div class="prog">🚫 Removida do A guardar · chefe · 07\/12, \d\d:03<\/div><\/div><button type="button" data-acao="ver" data-id="14"/.test(h) && h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="14">↩ Voltar pra lista</button></div>') &&
     h.includes('<div class="gu"><div class="prog">📥 Nada guardado ainda</div></div>') && !h.includes('data-id="14" data-i'), 'a que não vem: quem tirou, o voltar, sem o 📥 Guardar');
   /* o 📥 GUARDAR: a etiqueta da posição */
   p.clicar({ acao: 'guardar', id: '12', i: '0' });
@@ -638,7 +638,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.strictEqual(p.el('guardar').hidden, true, 'o todo guardado, o da nota que não vem e o sem SKU não abrem');
   /* "NÃO VEM PRO GALPÃO": pergunta antes; o voltar */
   p.clicar({ acao: 'fora', id: '12' });
-  assert.ok(p.el('notas').innerHTML.includes('<div class="pergunta">Tirar a NF 012648 do A guardar? É pra nota que não traz mercadoria pro galpão — ela vai pra 🚫 Não vêm pro galpão, e dá pra voltar.<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="12">🚫 Tirar do A guardar</button><button type="button" data-acao="fora-nao">Deixar</button></div></div>'));
+  assert.ok(p.el('notas').innerHTML.includes('<div class="pergunta">Remover a NF 012648 do A guardar? Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão. Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="12">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div>'));
   p.clicar({ acao: 'fora-nao' });
   const nPosts = p.posts().length;
   assert.ok(!p.el('notas').innerHTML.includes('class="pergunta"'), 'cancelou');
@@ -647,7 +647,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.deepStrictEqual([p.posts().length, p.posts()[nPosts].corpo, p.el('msgAcao').textContent, p.el('msgAcao').className], [nPosts + 1, { nota: '12' }, '⚠️ não consegui gravar', 'msg erro']);
   resp.fora = () => ({ ok: true, fora: { quem: 'lucas', em: EM } });
   p.clicar({ acao: 'fora-sim', id: '12' }); await folga();
-  assert.deepStrictEqual([p.el('msgAcao').textContent, p.el('notas').innerHTML.includes('class="pergunta"')], ['🚫 A NF 012648 saiu da lista (não vem pro galpão)', false]);
+  assert.deepStrictEqual([p.el('msgAcao').textContent, p.el('notas').innerHTML.includes('class="pergunta"')], ['🚫 A NF 012648 foi removida do A guardar', false]);
   resp.fora = () => ({ ok: true, fora: null });
   p.clicar({ acao: 'voltar', id: '14' }); await folga();
   assert.deepStrictEqual([p.posts()[nPosts + 2].corpo, p.el('msgAcao').textContent], [{ nota: '14', voltar: true }, '↩ A NF 001213 voltou pra lista']);
@@ -1261,7 +1261,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       const planos8 = () => pl.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
       /* (21/12: a nota já vem aberta) */
       let h = pl.el('notas').innerHTML;
-      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Remover do A guardar</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
       pl.clicar({ acao: 'secao', s: 'g' }); /* (21/12: a nota já vem aberta) */ pl.clicar({ acao: 'secao', s: 'f' }); /* (21/12: a nota já vem aberta) */
       h = pl.el('notas').innerHTML;
       assert.strictEqual((h.match(/data-acao="plano"/g) || []).length, 1, 'a guardada e a que não vem: sem o botão');

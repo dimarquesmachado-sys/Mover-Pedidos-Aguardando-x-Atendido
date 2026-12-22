@@ -433,8 +433,8 @@
   {
    "nome": "h22 a que não vem sem quem",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (n.fora) return '<div class=\"prog\">🚫 Não vem pro galpão · '",
-   "para": "  if (false) return '<div class=\"prog\">🚫 Não vem pro galpão · '"
+   "de": "  if (n.fora) return '<div class=\"prog\">🚫 Removida do A guardar · '",
+   "para": "  if (false) return '<div class=\"prog\">🚫 Removida do A guardar · '"
   },
   {
    "nome": "h23 sem o guardado da nota",
