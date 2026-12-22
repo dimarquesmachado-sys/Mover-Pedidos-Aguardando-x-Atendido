@@ -1,0 +1,110 @@
+{
+ "origem": "22/12 (Codex A079) — o arquivo das notas travadas: escrita atômica, leitura estrita, resolução e aviso só com o registro gravado",
+ "testes": [
+  "scripts/teste-nf-travadas-arquivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 arquivo cortado vira lista vazia",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  try { j = JSON.parse(txt); } catch (e) { throw ilegivel(e); }",
+   "para": "  try { j = JSON.parse(txt); } catch (e) { return {}; }"
+  },
+  {
+   "nome": "m2 erro de leitura qualquer vira lista vazia",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "if (e && e.code === 'ENOENT') return {}; throw ilegivel(e); }",
+   "para": "return {}; }"
+  },
+  {
+   "nome": "m3 arquivo que não existe lança",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "if (e && e.code === 'ENOENT') return {}; throw ilegivel(e); }",
+   "para": "throw ilegivel(e); }"
+  },
+  {
+   "nome": "m4 conteúdo que não é a lista passa",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  if (!j || typeof j !== 'object' || Array.isArray(j)) throw ilegivel(new Error('o conteúdo não é a lista'));",
+   "para": "  if (!j || typeof j !== 'object') return {};"
+  },
+  {
+   "nome": "m5 lista em forma de array passa",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "typeof j !== 'object' || Array.isArray(j)) throw",
+   "para": "typeof j !== 'object') throw"
+  },
+  {
+   "nome": "m6 o erro sem a marca ilegivel",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  err.ilegivel = true;",
+   "para": "  err.ilegivel = false;"
+  },
+  {
+   "nome": "m7 gravação direta (trunca) no lugar da atômica",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  require('./escrita-atomica').gravarAtomico(arquivo(cacheDir), JSON.stringify(todas, null, 2));",
+   "para": "  fs.writeFileSync(arquivo(cacheDir), JSON.stringify(todas, null, 2));"
+  },
+  {
+   "nome": "m8 registrar grava por cima da lista ilegível",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  catch (e) { return { permanente: true, nova: false, gravou: false, registro:",
+   "para": "  catch (e) { todas = {}; } if (0) { return { permanente: true, nova: false, gravou: false, registro:"
+  },
+  {
+   "nome": "m9 registrar diz que gravou sem gravar",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  try { gravar(cacheDir, todas); gravou = true; } catch (e) {}\n  return { permanente: true, nova, registro: todas[chave], gravou };",
+   "para": "  try { gravar(cacheDir, todas); gravou = true; } catch (e) { gravou = true; }\n  return { permanente: true, nova, registro: todas[chave], gravou };"
+  },
+  {
+   "nome": "m10 resolver engole a falha de gravação",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  delete todas[String(nfeId)];\n  gravar(cacheDir, todas);\n  return true;",
+   "para": "  delete todas[String(nfeId)];\n  try { gravar(cacheDir, todas); } catch (e) {}\n  return true;"
+  },
+  {
+   "nome": "m11 registrarAviso grava por cima da lista ilegível",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "catch (e) { return { nova: false, gravou: false }; }   /* A079: ilegível = não grava por cima */",
+   "para": "catch (e) { todas = {}; }"
+  },
+  {
+   "nome": "m12 resolverAviso lança com a lista ilegível",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "catch (e) { return false; }   /* A079: ilegível = não saiu (quem mantém confere de novo) */",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "m13 a anotação do envio grava por cima da lista ilegível",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "catch (e) { return; }   /* A079: ilegível no meio da rodada = não anota (não grava por cima) */",
+   "para": "catch (e) { todas = {}; mexeu = true; }"
+  },
+  {
+   "nome": "m14 a rodada de envios cai quando a lista some no meio",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "let n = 0; try { n = resolverPorPedido(cacheDir, ped); } catch (e) { n = 0; }",
+   "para": "let n = 0; n = resolverPorPedido(cacheDir, ped);"
+  },
+  {
+   "nome": "m15 a vigia conta o aviso que não gravou",
+   "arquivo": "lib/fiscal/situacao-vigia.js",
+   "de": "    return !!(r && r.gravou);",
+   "para": "    return !!r;"
+  },
+  {
+   "nome": "m16 a rota não diz que a lista está ilegível",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "ilegivel: !!(e && e.ilegivel) || undefined, ",
+   "para": ""
+  },
+  {
+   "nome": "m17 a tela esconde o quadro com a lista ilegível",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "    if(d && d.ilegivel){ el.innerHTML=",
+   "para": "    if(0){ el.innerHTML="
+  }
+ ]
+}
