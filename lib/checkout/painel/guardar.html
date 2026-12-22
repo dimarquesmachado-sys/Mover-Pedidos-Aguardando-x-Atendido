@@ -68,6 +68,13 @@
   .faltam b, .faltam .nw{white-space:nowrap} .faltam .dev{color:var(--pedido);white-space:nowrap}
   /* (22/12) 🧭 o roteiro de guardar: o botão na linha do mostrador; as paradas, uma por linha, com o 🗺️ Mapa de cada uma */
   .topo-g{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .topo-g .faltam{flex:1 1 200px} .topo-g>#rotBt:empty{display:none}
+  /* 22/12 — 🔎 a pesquisa do que foi guardado (o histórico): o campo numa linha só, baixo; o resultado, linhas pequenas com divisão */
+  .busca-g{margin:6px 0 2px} .busca-g input{width:100%;min-height:38px;padding:6px 10px;font-size:14px}
+  .hist{margin:4px 0 8px;border:1px solid var(--linha);border-radius:10px;background:var(--carta2);padding:2px 10px} .hist:empty{display:none}
+  .hist .h-nf{padding:7px 0;border-top:2px solid var(--linha);font-size:13px} .hist .h-nf:first-child{border-top:0}
+  .hist .h-tit{font-weight:700} .hist .h-tit small{font-weight:400;color:var(--suave)}
+  .hist .h-it{margin-top:3px;color:var(--suave)} .hist .h-it b{color:var(--texto)}
+  .hist .h-gu{margin:1px 0 0 12px} .hist .h-vazio{padding:8px 0;color:var(--suave);font-size:13px}
   .topo-g button{flex:none;min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}
   #roteiro:empty{display:none} #roteiro .plano{margin:6px 0 4px}
   .rot-p{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--linha);padding:6px 0 4px;margin-top:6px}
@@ -191,6 +198,8 @@
     <div class="tit-linha"><h2>Notas de entrada</h2><button type="button" data-acao="atualizar" id="btAtualizar">🔄 Atualizar agora</button></div>
     <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
     <div class="topo-g"><div id="faltam" class="faltam" role="status"></div><span id="rotBt"></span></div>
+    <div class="busca-g"><input id="busca" type="search" autocomplete="off" placeholder="🔎 Pesquisar: NF, SKU, produto, posição ou quem guardou" aria-label="Pesquisar o que foi guardado"></div>
+    <div id="hist" class="hist" role="status"></div>
     <div id="roteiro"></div>
     <div id="msg" class="msg" role="status"></div>
     <div id="msgAcao" class="msg" role="status" aria-live="polite"></div>
@@ -565,6 +574,7 @@ function mostrar(r){
     : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
   $('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);
   $('rotBt').innerHTML = roteiroBotaoHtml(aGuardar); $('roteiro').innerHTML = roteiroHtml();   /* (22/12) */
+  mostrarHist();   /* (22/12) a pesquisa aberta acompanha a lista nova */
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
     (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
@@ -575,6 +585,42 @@ function mostrar(r){
   if (r.planta_erro) avisos.push('⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.');
   dizer(avisos.join(' '), avisos.length ? 'erro' : '');
 }
+/* 22/12 — 🔎 A PESQUISA DO QUE FOI GUARDADO (o dono: "tem q ter uma pesquisa pra ver nf devolucao onde guardou e por quem, tipo um
+   historico"). A lista que a tela já tem traz TODAS as notas de entrada desde o começo do WMS — as por guardar, as ✅ guardadas e as
+   🚫 removidas — com cada guarda (onde, quantas, quem, quando): a pesquisa procura nelas pelo número da NF, SKU, EAN, nome do
+   produto, posição ou quem guardou, e responde nota por nota, produto por produto: onde foi guardado e por quem. Sem acento e sem
+   maiúscula; o número da NF vale sem os zeros da frente. O que não foi guardado é dito ("ainda não guardado") — nunca some */
+const HIST_MAX = 30;
+const semAcento = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function buscarGuardados(notas, texto){
+  const q = semAcento(texto);
+  if (q.length < 2) return null;
+  const qn = /^\d+$/.test(q) ? q.replace(/^0+/, '') : null;
+  const tem = (t) => semAcento(t).includes(q);
+  const r = [];
+  for (const n of notas || []) {
+    /* (Codex #1484) só zeros ("00"): sem os zeros da frente sobra NADA — e todo texto "contém" o nada (casava com todas as notas).
+       Aí vale o número como está escrito (a NF 082700 tem "00"; a 082754 não) */
+    const daNota = (qn ? String(n.numero || '').replace(/^0+/, '').includes(qn) : qn === '' && String(n.numero || '').includes(q)) || (n.fora && tem(n.fora.quem));
+    const itens = (n.itens || []).filter((it) => daNota || tem(it.codigo) || tem(it.descricao) || tem(it.gtin) || (it.guardas || []).some((g) => tem(g.endereco) || tem(g.quem)));
+    if (itens.length || daNota) r.push({ n, itens });
+  }
+  return r;
+}
+function histHtml(){
+  const cp = $('busca'), achados = ultima ? buscarGuardados(ultima.notas, cp ? cp.value : '') : null;
+  if (!achados) return '';
+  if (!achados.length) return '<div class="h-vazio">Nenhuma nota de entrada com isso desde 01/12.</div>';
+  return achados.slice(0, HIST_MAX).map(({ n, itens }) => {
+    const st = n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) : n.completa ? '✅ tudo guardado' : '📥 falta guardar';
+    return '<div class="h-nf"><div class="h-tit">NF ' + esc(n.numero || '—') + ' <small>· ' + esc(dataNota(n.data_emissao).replace(/^Data /, '')) + ' · ' + (TIPO[n.tipo] || TIPO.outra) + ' · ' + st + '</small></div>' +
+      itens.map((it) => '<div class="h-it"><b>' + esc(it.codigo || 'sem SKU') + '</b> · ' + esc(it.descricao || '') + ' · ' + (Number.isFinite(Number(it.quantidade)) && it.quantidade !== null ? num(it.quantidade) : '?') +
+        ((it.guardas || []).length ? it.guardas.map((g) => '<div class="h-gu">📍 ' + num(g.qtd) + ' em <b>' + esc(g.endereco) + '</b>' + (g.defeito === true ? ' (defeito)' : '') + ' · ' + esc(g.quem || '—') + ' · ' + esc(horaDe(g.em)) + '</div>').join('')
+          : '<div class="h-gu">' + (it.dispensa ? '✋ não vai pro estoque · ' + esc(it.dispensa.quem || '—') : 'ainda não guardado') + '</div>') + '</div>').join('') + '</div>';
+  }).join('') + (achados.length > HIST_MAX ? '<div class="h-vazio">… e mais ' + (achados.length - HIST_MAX) + ' notas: escreva mais pra afinar.</div>' : '');
+}
+function mostrarHist(){ $('hist').innerHTML = histHtml(); }
+
 /* a lista; lendo o Bling por trás, pergunta de novo em alguns segundos; com notas pra próxima rodada (ou a última que não deu
    certo), de novo em pouco mais de 1 min — é quando o servidor deixa a próxima (Codex #1179: parar ali deixava as que faltavam
    sem ler com a tela aberta). Até PERGUNTAS_MAX vezes seguidas */
@@ -1129,6 +1175,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'dispensar') dispensar(bt.dataset.id, Number(bt.dataset.i), false);
   else if (a === 'dispensar-voltar') dispensar(bt.dataset.id, Number(bt.dataset.i), true);
 });
+$('busca').addEventListener('input', mostrarHist);   /* (22/12) */
 $('fGuPos').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guPosBipada(); } });
 $('fGuQtd').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guEnviar(false); } });
 /* o foco que a TELA põe no campo da etiqueta NÃO chama o teclado do celular (quem escreve ali é o leitor) — o da separação */

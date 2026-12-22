@@ -1,0 +1,93 @@
+{
+ "origem": "22/12/2026 — a pesquisa do que foi guardado no A guardar (o dono: \"tem q ter uma pesquisa pra ver nf devolucao onde guardou e por quem, tipo um historico\")",
+ "_nota": "lib/checkout/painel/guardar.html › buscarGuardados, histHtml, mostrarHist",
+ "testes": [
+  "scripts/teste-galpao-guardar-historico.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h1 o zero da frente da NF atrapalha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const qn = /^\\d+$/.test(q) ? q.replace(/^0+/, '') : null;",
+   "para": "const qn = /^\\d+$/.test(q) ? q : null;"
+  },
+  {
+   "nome": "h2 não acha por quem guardou",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(it.guardas || []).some((g) => tem(g.endereco) || tem(g.quem))",
+   "para": "(it.guardas || []).some((g) => tem(g.endereco))"
+  },
+  {
+   "nome": "h3 não acha pela posição",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(it.guardas || []).some((g) => tem(g.endereco) || tem(g.quem))",
+   "para": "(it.guardas || []).some((g) => tem(g.quem))"
+  },
+  {
+   "nome": "h4 o acento atrapalha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();",
+   "para": ".toLowerCase().trim();"
+  },
+  {
+   "nome": "h5 uma letra já pesquisa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (q.length < 2) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "h6 o não guardado some em branco",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": 'ainda não guardado') + '</div>'",
+   "para": ": '') + '</div>'"
+  },
+  {
+   "nome": "h7 quem guardou não aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(g.defeito === true ? ' (defeito)' : '') + ' · ' + esc(g.quem || '—') + ' · ' + esc(horaDe(g.em)) + '</div>').join('')\n",
+   "para": "(g.defeito === true ? ' (defeito)' : '') + ' · ' + esc(horaDe(g.em)) + '</div>').join('')\n"
+  },
+  {
+   "nome": "h8 a removida não diz quem removeu",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const st = n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) :",
+   "para": "const st = n.fora ? '🚫 removida do A guardar' :"
+  },
+  {
+   "nome": "h9 a lista nova não atualiza a pesquisa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  mostrarHist();   /* (22/12) a pesquisa aberta acompanha a lista nova */\n",
+   "para": ""
+  },
+  {
+   "nome": "h10 sem o corte das muitas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "achados.slice(0, HIST_MAX).map(",
+   "para": "achados.map("
+  },
+  {
+   "nome": "h11 não acha pelo EAN",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "|| tem(it.descricao) || tem(it.gtin) ||",
+   "para": "|| tem(it.descricao) ||"
+  },
+  {
+   "nome": "h12 por pessoa, traz a nota inteira",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(n.itens || []).filter((it) => daNota || tem(it.codigo)",
+   "para": "(n.itens || []).filter((it) => true || tem(it.codigo)"
+  },
+  {
+   "nome": "h13 só zeros casa com todas as notas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const daNota = (qn ? String(n.numero || '').replace(/^0+/, '').includes(qn) : qn === '' && String(n.numero || '').includes(q))",
+   "para": "const daNota = (qn !== null && String(n.numero || '').replace(/^0+/, '').includes(qn))"
+  },
+  {
+   "nome": "h14 só zeros não acha a NF que tem os zeros",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": qn === '' && String(n.numero || '').includes(q))",
+   "para": ": false)"
+  }
+ ]
+}
