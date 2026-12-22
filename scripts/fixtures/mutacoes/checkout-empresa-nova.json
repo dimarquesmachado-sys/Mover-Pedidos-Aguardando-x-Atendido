@@ -38,8 +38,8 @@
   {
    "nome": "c6 a pasta das travadas vale até pra quem não tem checkout",
    "arquivo": "lib/fiscal/montar-empresa.js",
-   "de": "  const dirTravadas = registro.temCapacidade(e.id, 'checkout') === true",
-   "para": "  const dirTravadas = true"
+   "de": "  const dirTravadas = excecoes.dirTravadas || (registro.temCapacidade(e.id, 'checkout') === true",
+   "para": "  const dirTravadas = excecoes.dirTravadas || (true"
   },
   {
    "nome": "c7 a pasta do cache ignora a env da empresa",

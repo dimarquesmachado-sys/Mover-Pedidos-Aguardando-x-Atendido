@@ -1,0 +1,50 @@
+{
+ "origem": "22/12 (Codex A080) — a empresa do contrato sem checkout tem a fila de recusas e a vigia do Consultar situação na pasta dela",
+ "testes": [
+  "scripts/teste-fiscal-contrato-avisos-isolados.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 sem checkout volta a ficar sem pasta (raiz comum)",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": ".cacheDirDe(e.id, { registro }) : (dir + '/nf-avisos'));",
+   "para": ".cacheDirDe(e.id, { registro }) : undefined);"
+  },
+  {
+   "nome": "m2 a pasta de avisos igual pra todas",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": ": (dir + '/nf-avisos'));",
+   "para": ": ('/data/nf-avisos'));"
+  },
+  {
+   "nome": "m3 o F3 não recebe a pasta",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "    rotulo, pecas, dirTravadas,\n",
+   "para": "    rotulo, pecas,\n"
+  },
+  {
+   "nome": "m4 a fábrica do módulo não recebe a pasta",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "  return criarModuloFiscal({\n    dirTravadas,\n",
+   "para": "  return criarModuloFiscal({\n"
+  },
+  {
+   "nome": "m5 o pedido de desligar a vigia é ignorado",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "    vigiaSituacao: excecoes.vigiaSituacao === false ? false : undefined,",
+   "para": "    vigiaSituacao: undefined,"
+  },
+  {
+   "nome": "m6 a vigia nasce desligada",
+   "arquivo": "lib/fiscal/montar-empresa.js",
+   "de": "    vigiaSituacao: excecoes.vigiaSituacao === false ? false : undefined,",
+   "para": "    vigiaSituacao: false,"
+  },
+  {
+   "nome": "m7 a fábrica ignora a vigia desligada",
+   "arquivo": "lib/fiscal/criar-modulo.js",
+   "de": "    if (cfg.vigiaSituacao === false) return null;",
+   "para": "    if (cfg.vigiaSituacao === 0) return null;"
+  }
+ ]
+}

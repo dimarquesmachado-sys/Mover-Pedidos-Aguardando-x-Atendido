@@ -112,7 +112,8 @@ function chamar(handle, caminho, headers) {
     assert.strictEqual(pecasDaEmpresa('amb'), null, '[CHECKOUT-EMPRESA-NOVA] empresa de pasta não passa pelo montador');
     assert.strictEqual(f3Recebeu.AURORA && f3Recebeu.AURORA.dirTravadas, process.env.AURORABKP_CACHE_DIR,
       '[CHECKOUT-EMPRESA-NOVA] o F3 da empresa com checkout grava as travadas na pasta do checkout dela');
-    assert.strictEqual(f3Recebeu.BOREALIS && f3Recebeu.BOREALIS.dirTravadas, undefined, '[CHECKOUT-EMPRESA-NOVA] sem checkout, o F3 segue como era');
+    /* 22/12 (Codex A080): sem checkout a pasta deixou de ser a raiz comum — é a da própria empresa (scripts/teste-fiscal-contrato-avisos-isolados.js) */
+    assert.strictEqual(f3Recebeu.BOREALIS && f3Recebeu.BOREALIS.dirTravadas, '/data/borealis/nf-avisos', '[CHECKOUT-EMPRESA-NOVA] sem checkout, as recusas do F3 ficam na pasta da própria empresa (não na do checkout de ninguém)');
     assert.strictEqual(MC.cacheDirDe('aurora', { registro: reg }), process.env.AURORABKP_CACHE_DIR);
     { const v = process.env.AURORABKP_CACHE_DIR; delete process.env.AURORABKP_CACHE_DIR;
       assert.strictEqual(MC.cacheDirDe('aurora', { registro: reg }), '/data/cache-offline/aurora', '[CHECKOUT-EMPRESA-NOVA] a pasta padrão é a da empresa');
