@@ -63,6 +63,9 @@
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   input{font:inherit;min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px}
   .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  /* (22/12) o mostrador do que falta guardar, no topo: uma linha, só quando há o que dizer */
+  .faltam{font-size:15px;margin:6px 0 2px;padding:6px 10px;border-radius:9px;background:var(--carta2);border:1px solid var(--linha)} .faltam:empty{display:none}
+  .faltam b, .faltam .nw{white-space:nowrap} .faltam .dev{color:var(--pedido);white-space:nowrap}
   #msgAcao:empty{display:none}   /* (o que o 📥 Guardar e o "não vem" disseram: só quando há o que dizer) */
   .sub{font-size:13px;color:var(--calmo)}
   .vazio{color:var(--calmo);padding:6px 0}
@@ -179,6 +182,7 @@
   <section class="carta">
     <div class="tit-linha"><h2>Notas de entrada</h2><button type="button" data-acao="atualizar" id="btAtualizar">🔄 Atualizar agora</button></div>
     <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
+    <div id="faltam" class="faltam" role="status"></div>
     <div id="msg" class="msg" role="status"></div>
     <div id="msgAcao" class="msg" role="status" aria-live="polite"></div>
     <div id="notas" class="msg">carregando…</div>
@@ -401,6 +405,28 @@ function secaoHtml(s, titulo, notas){
   const aberta = secoes.has(s);
   return '<button type="button" class="secao" data-acao="secao" data-s="' + s + '" aria-expanded="' + aberta + '">' + titulo + ' (' + notas.length + ') ' + (aberta ? '▴' : '▾') + '</button>' + (aberta ? notas.map(notaHtml).join('') : '');
 }
+/* 22/12 — O MOSTRADOR DO QUE FALTA GUARDAR, no topo (o dono: "criar um mostrador de quantas Devoluções produtos tem ainda pra guardar.
+   No topo. Pois hj não mostra nada quantos tem pra fazer"). Das notas que estão em "A guardar": quantas notas (e quantas são devolução),
+   quantos produtos e quantas peças faltam — as mesmas contas de cada nota (guardavel, faltaDe). O que não dá pra contar é DITO, nunca
+   somado como zero: a linha sem SKU ou sem quantidade (segura a nota, não tem peças pra somar) e as notas que o Bling ainda não deixou
+   ler (`faltamLer`). Sem nenhuma lista inteira lida ainda, não há número pra mostrar */
+function faltamHtml(aGuardar, faltamLer, lida){
+  if (!lida) return '';
+  let dev = 0, prod = 0, pecas = 0, semDestino = 0;
+  for (const n of aGuardar) {
+    if (ehDevolucaoNota(n)) dev++;
+    for (const it of n.itens) {
+      if (!guardavel(it)) { if (!it.dispensa) semDestino++; continue; }
+      const f = faltaDe(it);
+      if (f > 0) { prod++; pecas += f; }
+    }
+  }
+  const mais = faltamLer > 0 ? ' · <span class="nw">⚠️ + ' + plural(faltamLer, 'nota', 'notas') + ' que o Bling ainda não leu</span>' : '';
+  if (!aGuardar.length) return mais ? '📥 Nada a guardar nas notas já lidas' + mais : '';
+  return '📥 Faltam: <b>' + plural(aGuardar.length, 'nota', 'notas') + '</b>' + (dev ? ' <span class="dev">(↩️ ' + plural(dev, 'devolução', 'devoluções') + ')</span>' : '') +
+    ' · <b>' + plural(prod, 'produto', 'produtos') + '</b> · <b>' + plural(pecas, 'peça', 'peças') + '</b>' +
+    (semDestino ? ' · <span class="nw">⚠️ ' + plural(semDestino, 'linha', 'linhas') + ' sem SKU ou sem quantidade</span>' : '') + mais;
+}
 function mostrar(r){
   ultima = r;
   /* (Codex #1179) a lista que ainda não veio inteira nenhuma vez não é "nenhuma nota"; a última leitura que falhou é dita */
@@ -416,6 +442,7 @@ function mostrar(r){
     : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
     : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>'
     : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
+  $('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
     (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
