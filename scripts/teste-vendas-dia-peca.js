@@ -88,6 +88,12 @@ const CENARIOS = {
   },
 };
 
+/* 22/12 (auditoria A043): a ÚNICA diferença nova da peça pro original — cada venda guarda de onde veio o canal (`canal_fonte`:
+   'loja' = o mapa oficial das lojas · 'inferido' = o formato do número). O comportamento é provado em
+   scripts/teste-canal-oficial-substitui.js; aqui o campo sai da comparação (e tem que ter aparecido). */
+let viuFonte = false;
+const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'canal_fonte') { viuFonte = true; return undefined; } return v; });
+
 (async () => {
   for (const [nome, cen] of Object.entries(CENARIOS)) {
     for (const env of [{}, { SHOPEE_SYNC_KEY: 'chave', ADMIN_KEY: 'adm' }]) {
@@ -97,7 +103,7 @@ const CENARIOS = {
       const rot = nome + (Object.keys(env).length ? ' (com Shopee e Magalu ligados)' : '');
       assert.strictEqual(b.erro, a.erro, rot + ': erro diferente: ' + b.erro + ' x ' + a.erro);
       assert.deepStrictEqual(b.log, a.log, rot + ': as chamadas externas mudaram');
-      assert.deepStrictEqual(b.disco, a.disco, rot + ': o que foi gravado mudou');
+      assert.deepStrictEqual(semFonte(b.disco), a.disco, rot + ': o que foi gravado mudou (além da origem do canal)');
       assert.deepStrictEqual(b.vsy, a.vsy, rot + ': o estado da rodada (_vsy) mudou');
       assert.ok(a.log.length > 0, rot + ': o cenário não exercitou nada');
     }
@@ -131,11 +137,12 @@ const CENARIOS = {
       const norm = (d) => JSON.parse(JSON.stringify(d).replace(/"ml_real":2/g, () => { viuMelhoria = true; return '"ml_real":1'; }));
       assert.strictEqual(b.erro, a.erro, rot + ': erro diferente');
       assert.deepStrictEqual(b.log, a.log, rot + ': as chamadas externas mudaram');
-      assert.deepStrictEqual(norm(b.disco), a.disco, rot + ': o que foi gravado mudou além da versão do custo real do ML');
+      assert.deepStrictEqual(semFonte(norm(b.disco)), a.disco, rot + ': o que foi gravado mudou além da versão do custo real do ML (e da origem do canal)');
       assert.deepStrictEqual(b.vsy, a.vsy, rot + ': o estado da rodada mudou');
     }
   }
   assert.ok(viuMelhoria, 'o cenário com pedido do ML não mostrou a melhoria do custo real (ml_real 2)');
+  assert.ok(viuFonte, 'a peça não gravou a origem do canal (canal_fonte) — auditoria A043');
   const am = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   /* 16/11 (montarCheckout, passo 8): as três montam a venda do dia pela peça lib/checkout/vendas-dia-empresa (a mesma montagem,
      com a empresa de cada uma) */
