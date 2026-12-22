@@ -262,9 +262,22 @@ function desenhoFrente(o, area){
   let caixas = '';
   for (const b of blocos) for (let c = 0; c < b.cols; c++) {
     const x0 = b.x0 + c * b.w, x1 = x0 + b.w;
-    if (vistos.some(([a, z]) => x0 < z - 0.01 && x1 > a + 0.01)) continue;
+    /* o que a frente já cobre sai do intervalo; sobra só o pedaço de trás que aparece (caixa de trás tapada em parte) */
+    let pedacos = [[x0, x1]];
+    for (const [a, z] of vistos) {
+      const resto = [];
+      for (const [p0, p1] of pedacos) {
+        if (z <= p0 || a >= p1) { resto.push([p0, p1]); continue; }
+        if (a > p0) resto.push([p0, a]);
+        if (z < p1) resto.push([z, p1]);
+      }
+      pedacos = resto;
+    }
+    for (const [p0, p1] of pedacos) {
+      if (p1 - p0 < 0.01) continue;
+      caixas += '<i style="left:' + px(p0) + 'px;top:0;width:' + px(p1 - p0) + 'px;height:' + px(o.altura) + 'px"></i>';
+    }
     vistos.push([x0, x1]);
-    caixas += '<i style="left:' + px(x0) + 'px;top:0;width:' + px(b.w) + 'px;height:' + px(o.altura) + 'px"></i>';
   }
   return '<div class="pal-vista"><div class="pal-des pal-frente" style="width:' + px(area.largura) + 'px;height:' + px(Number(o.altura) + BASE_PAL) + 'px;background:none;border-color:transparent" title="uma camada vista de frente (do corredor): ' + num(o.altura) + ' cm de caixas em cima do palete">' + caixas +
     '<span class="base" style="height:' + px(BASE_PAL) + 'px"></span></div>de frente</div>';

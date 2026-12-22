@@ -357,8 +357,8 @@
   {
    "nome": "v2 (21/12) a de frente desenha a caixa de trás por cima da da frente",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (vistos.some(([a, z]) => x0 < z - 0.01 && x1 > a + 0.01)) continue;",
-   "para": ""
+   "de": "      pedacos = resto;",
+   "para": "      pedacos = [[x0, x1]];"
   },
   {
    "nome": "v3 (21/12) a de cima sem o nome",
