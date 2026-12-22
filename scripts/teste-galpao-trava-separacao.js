@@ -417,6 +417,31 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.deepStrictEqual([x.o.pode, x.o.falta], [false, [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }]], 'o pedido que passou pra 4: trava');
   assert.deepStrictEqual(tv({ id: '105' }), { st: 409, ok: false, trava_wms: true, sem_lista: false, falta: [{ sku: 'P3', descricao: '', precisa: 4, pego: 3, mudou: true }],
     erro: 'falta separar pelo WMS: P3 (3 de 4) — o pedido mudou depois da lista: crie uma lista nova no 📍 Pela posição (a diferença entra nela)' }, 'a finalização também');
+  /* (22/12 — auditoria A013) O DISCO ENCHE NO MEIO DA GRAVAÇÃO: os primeiros bytes entram e a escrita falha. O arquivo da trava fica
+     IDÊNTICO ao de antes (a hora e as liberações), a liberação nova falha, os outros pedidos seguem; e a 1ª gravação que falha não
+     deixa arquivo cortado pra trás (a pergunta seguinte grava de novo) */
+  { const discoCheio = (f) => { const ws = fs.writeSync, wf = fs.writeFileSync;
+      const cheio = () => Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' });
+      fs.writeSync = (fd, buf, ...r) => { ws(fd, Buffer.from(buf).subarray(0, 5)); throw cheio(); };
+      fs.writeFileSync = (arq, c, ...r) => { if (!String(arq).includes('galpao-trava-separacao')) return wf(arq, c, ...r); const fd = fs.openSync(arq, 'w'); ws(fd, Buffer.from(String(c)).subarray(0, 5)); fs.closeSync(fd); throw cheio(); };
+      return Promise.resolve().then(f).finally(() => { fs.writeSync = ws; fs.writeFileSync = wf; }); };
+    const antesA = fs.readFileSync(ARQ_T, 'utf8');
+    snap(140, { visto_em: depois(), itens: [{ sku: 'LZ', qtd: 1 }] });
+    sessao = 'diego'; const rA = await discoCheio(() => pedir('POST', '/separar-liberar', { id: '140', motivo: 'disco cheio' })); sessao = 'ana';
+    assert.deepStrictEqual([rA.st, rA.o, fs.readFileSync(ARQ_T, 'utf8') === antesA], [500, { ok: false, erro: 'não consegui gravar a liberação' }, true], 'a liberação que não gravou falha e o arquivo fica idêntico');
+    assert.deepStrictEqual(fs.readdirSync(dirB).filter((n) => n.includes('.tmp-')), [], 'sem temporário pra trás');
+    assert.deepStrictEqual([tv({ id: '102' }), tv({ id: '110' }), (await pedir('GET', '/separar-do-pedido?id=140')).o.liberado], [null, null, undefined], 'os outros pedidos seguem finalizando; o 140 não ficou liberado');
+    /* a 1ª gravação (a hora da trava) com o disco cheio: erro, e nenhum arquivo cortado — a pergunta seguinte grava */
+    const dirC = path.join(dir, 'c'); fs.mkdirSync(dirC); fs.copyFileSync(arqS, path.join(dirC, 'galpao-separacao.json')); fs.copyFileSync(arqE, path.join(dirC, 'galpao-estoque.json'));
+    fs.writeFileSync(path.join(dirC, 'conferidos.json'), '{}');
+    const hC = RS.criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (q) => q.corpo, validarSessao: () => ({ nome: 'ana' }), fullJaDespachado: () => false, FULL_VAI_DESPACHADOS: true,
+      CACHE_DIR: dirC, empresaId: 'girassol', montarSeparacaoPorPedido: async () => ({ pedidos: [] }), depoisDaSeparacao: async () => ({}), contarNaPosicao: async () => ({ st: 500 }),
+      CONFERIDOS_FILE: path.join(dirC, 'conferidos.json'), souAdmin: () => false, agora: () => t, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }) });
+    const tvC = (o) => hC.travaDaFinalizacao(Object.assign({ visto_em: depois(), full_ml: false, finalizados: [] }, o));
+    const ARQ_C = path.join(dirC, 'galpao-trava-separacao.json');
+    const rC = await discoCheio(() => tvC({ id: '102' }));
+    assert.deepStrictEqual([rC.st, rC.erro, fs.existsSync(ARQ_C), fs.readdirSync(dirC).filter((n) => n.includes('.tmp-'))], [503, 'não consegui gravar a trava da separação — o pedido não foi finalizado', false, []], 'a 1ª gravação falhou: não finaliza, e não fica arquivo cortado');
+    assert.deepStrictEqual([tvC({ id: '102' }), Date.parse(JSON.parse(fs.readFileSync(ARQ_C, 'utf8')).desde) > 0], [null, true], 'com o disco de volta, a pergunta seguinte grava a hora e segue'); }
   /* o arquivo da trava ilegível: não libera e não é recriado (a hora e os liberados se perderiam) */
   fs.writeFileSync(ARQ_T, '{ quebrado');
   assert.deepStrictEqual(tv({ id: '102' }), { st: 503, ok: false, trava_wms: true, erro: 'não consegui ler a trava da separação (galpao-trava-separacao.json) — o pedido não foi finalizado' });

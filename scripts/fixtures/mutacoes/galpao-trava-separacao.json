@@ -111,7 +111,7 @@
   {
    "nome": "t18 a liberacao nao fica gravada",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      try { fs.writeFileSync(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
+   "de": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
    "para": "      void 0;"
   },
   {
@@ -569,6 +569,24 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "      if (composicao === null) { json(res, 409,",
    "para": "      if (false) { json(res, 409,"
+  },
+  {
+   "nome": "a013-1 (A013) a liberação gravada direto no arquivo (o disco cheio corta a trava)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
+   "para": "      try { fs.writeFileSync(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }"
+  },
+  {
+   "nome": "a013-2 (A013) a hora da trava gravada direto no arquivo (fica o arquivo cortado)",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { return { erro: 'não consegui gravar a trava da separação' }; }",
+   "para": "    try { fs.writeFileSync(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { return { erro: 'não consegui gravar a trava da separação' }; }"
+  },
+  {
+   "nome": "a013-3 (A013) a liberação que não gravou responde que gravou",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
+   "para": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { void 0; }"
   }
  ]
 }
