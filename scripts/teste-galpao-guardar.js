@@ -565,7 +565,15 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Remover do A guardar</button></div>'));
   p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); /* (21/12: a nota já vem aberta) */
   h = p.el('notas').innerHTML;
-  assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · <span class="nw">Data 02/12/2026</span></div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
+  assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><section class="nf aberta"><div class="nota"><div class="dados"><div class="tit">NF 012700 · <span class="nw">Data 02/12/2026</span></div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
+  /* (22/12 — o dono: "faz uma divisão melhor entre os cards de cada devolução, mais forte") cada nota inteira num quadro só (.nf): o
+     cabeçalho, os produtos, os botões e o que eles abrem dentro dele — nada de uma nota solto entre dois quadros */
+  { const hh = p.el('notas').innerHTML, abre = (hh.match(/<section class="nf( aberta)?">/g) || []).length, fecha = (hh.match(/<\/section>/g) || []).length;
+    assert.ok(abre >= 1 && abre === fecha && abre === (hh.match(/<div class="nota">/g) || []).length, 'um quadro por nota, aberto e fechado: ' + abre + ' × ' + fecha);
+    const soltos = hh.replace(/<section class="nf( aberta)?">[^]*?<\/section>/g, '');
+    assert.ok(!/class="(itens|nota-acoes|plano|nota)"/.test(soltos), 'nada da nota fica fora do quadro dela: ' + soltos.slice(0, 200));
+    const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'checkout', 'painel', 'guardar.html'), 'utf8');
+    assert.ok(/\.nf\{border:2px solid #40507a;border-left:5px solid var\(--girassol\)/.test(css), 'o quadro com a borda forte e a faixa do lado'); }
   assert.ok(/<div class="prog">🚫 Removida do A guardar · chefe · 07\/12, \d\d:03<\/div><\/div><button type="button" data-acao="ver" data-id="14"/.test(h) && h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="14">↩ Voltar pra lista</button></div>') &&
     h.includes('<div class="gu"><div class="prog">📥 Nada guardado ainda</div></div>') && !h.includes('data-id="14" data-i'), 'a que não vem: quem tirou, o voltar, sem o 📥 Guardar');
   /* o 📥 GUARDAR: a etiqueta da posição */

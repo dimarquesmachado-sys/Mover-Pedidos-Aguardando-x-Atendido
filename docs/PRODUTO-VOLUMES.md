@@ -118,7 +118,13 @@ de novo.
     a tela diz no cabeçalho dela, pra quem abrir a qualquer hora.
     - (22/12) O lugar do 🛒 carrinho: a linha de cada caixa vai com a medida informada dela (`dim`, em cm); sem informar, sem medida
       (o maior lugar livre, marcado). O produto com a caixa 1 informada entra com a medida dela, não a do produto inteiro.
-  - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
+  - [x] **O giro (22/12)**: cada pedido com o produto é uma visita também a cada caixa 2+ dele, com as mesmas peças
+    (`lib/galpao-giro.js` › `contar`, `volumesDe`) — a caixa fica com a classe do produto (não vira "sem visita", que a 🔁 troca
+    mandaria subir) e sai junto dele (a afinidade: as casas perto). O volume da caixa no fluxo é o da medida informada dela; sem
+    informar, sem fluxo. Quem lê o giro pela linha do estoque (casa, reposição, troca, guardar) acha a caixa pelo código dela.
+    Os volumes que não leram: o giro sai sem as caixas e a etapa da madrugada diz.
+    - Falta: a 🌦️ temporada (as vendas do ano passado) não eleva a caixa junto com o produto.
+  - [ ] Conferir na prática o 📥 Guardar, a casa, o juntar e a reposição com a linha da caixa (agora com giro e medida).
   - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
 
 Regras pra quem for fazer qualquer um desses:
