@@ -56,6 +56,15 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   /* ═══ A — as notas de entrada ═══ */
   assert.deepStrictEqual([['3101'], ['3102', '1102'], ['1102'], ['2102'], ['2202'], ['1202', '1949'], ['1411'], ['1949'], ['5102'], [], ['x']].map(GE.tipoDoCfop),
     ['importacao', 'importacao', 'compra', 'compra', 'devolucao', 'devolucao', 'devolucao', 'outra', 'outra', 'outra', 'outra'], 'o tipo pelo CFOP: a importação vale mais');
+  /* 21/12 — o RETORNO SIMBÓLICO do fulfillment da Amazon (série 3, todo item no CFOP 1949) não entra na lista do 🚚 A guardar; o 1949 de
+     outra série, ou junto de outro CFOP, entra */
+  assert.deepStrictEqual([{ serie: '3', cfops: ['1949'] }, { serie: '003', cfops: ['1949'] }, { serie: 3, cfops: ['1949'] }, { serie: '1', cfops: ['1949'] }, { serie: '3', cfops: ['1949', '1202'] },
+    { serie: '3', cfops: [] }, { serie: '3', cfops: ['3101'] }, {}].map(GE.retornoSimbolicoAmazon), [true, true, true, false, false, false, false, false], 'o retorno simbólico da Amazon: série 3 e só 1949');
+  { const arq = path.join(dir, 'simbolica.json'), it = [{ codigo: 'P', quantidade: 1, cfop: '1949' }];
+    fs.writeFileSync(arq, JSON.stringify({ notas: { 1: { numero: '014814', serie: '3', data_emissao: '2026-12-17', cfops: ['1949'], tipo: 'outra', itens: it },
+      2: { numero: '000002', serie: '1', data_emissao: '2026-12-16', cfops: ['1949'], tipo: 'outra', itens: it }, 3: { numero: '082738', serie: '1', data_emissao: '2026-12-21', cfops: ['1202'], tipo: 'devolucao', itens: it } } }));
+    const l = GE.criar({ arquivo: arq, guardados: path.join(dir, 'simbolica-g.json') }).lista();
+    assert.deepStrictEqual(l.notas.map((n) => n.numero), ['082738', '000002'], 'a lista sem o retorno simbólico da Amazon (o arquivo guarda a nota)'); }
   assert.deepStrictEqual(GE.itemDaNota({ produto: { codigo: 'P5', nome: 'Pê' }, quantidade: '3' }), { codigo: 'P5', descricao: 'Pê', quantidade: 3, unidade: null, gtin: null, cfop: null });
   assert.deepStrictEqual([GE.itemDaNota({ quantidade: 'x' }).quantidade, GE.itemDaNota({ quantidade: -1 }).quantidade, GE.itemDaNota({ codigo: '  ' }).codigo], [null, null, null], 'quantidade que não é número: sem número (nunca 0)');
   assert.throws(() => GE.criar({}), /falta o arquivo/);
@@ -389,12 +398,11 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   await folga();
   let h = p.el('notas').innerHTML;
   const notaDe = (hh, id) => { const i = hh.indexOf('data-id="' + id + '"'); return hh.slice(hh.lastIndexOf('<div class="nota">', i), hh.indexOf('<div class="nota">', i) > 0 ? hh.indexOf('<div class="nota">', i) : hh.length); };
-  assert.ok(notaDe(h, '12').startsWith('<div class="nota"><div class="dados"><div class="tit">NF 012648 · 03/12</div><div class="sub"><span class="tipo importacao">🌏 Importação</span> · 3 produtos · 3.075 peças</div></div><button type="button" data-acao="ver" data-id="12" aria-expanded="false">▾ Ver</button></div>'),
-    'a nota: o número, a data, o tipo, quantos produtos e quantas peças; os produtos fechados');
+  assert.ok(notaDe(h, '12').startsWith('<div class="nota"><div class="dados"><div class="tit">NF 012648 · 03/12</div><div class="sub"><span class="tipo importacao">🌏 Importação</span> · 3 produtos · 3.075 peças</div></div><button type="button" data-acao="ver" data-id="12" aria-expanded="true">▴ Fechar</button></div>'),
+    'a nota: o número, a data, o tipo, quantos produtos e quantas peças; (21/12) os produtos abertos');
   assert.ok(notaDe(h, '13').includes('<span class="tipo outra">📄 Outra entrada</span> · CFOP 1949 · 1 produto · 1 peça</div>') && notaDe(h, '14').includes('<span class="tipo devolucao">↩️ Devolução</span> · 0 produtos · 0 peças'), 'a outra entrada com o CFOP; a devolução');
-  assert.ok(!h.includes('class="item"'), 'fechadas');
+  assert.ok(h.includes('class="item"'), '(21/12 — "vista explodida sempre") abertas');
   assert.ok(/^As notas de entrada do Bling desde 01\/12, a mais nova primeiro · lidas às \d\d\/12, \d\d:00\.$/.test(p.el('sobre').textContent), p.el('sobre').textContent);
-  p.clicar({ acao: 'ver', id: '12' });
   h = p.el('notas').innerHTML;
   assert.ok(notaDe(h, '12').includes('aria-expanded="true">▴ Fechar</button></div><div class="itens"><div class="item"><div class="foto" style="background-image:url(&quot;https://img/lum.jpg&quot;)"></div><div class="nome">Luminária &lt;Preta&gt;</div><div class="sku">SKU 3933398010054</div><div class="ean">EAN 7898978766010</div><div class="qq" title="peças que entraram">3.072<small>PC</small></div><div class="onde">📍 Já está em <b>A-01-01-01</b> (6), <b>B-02-01-01</b> (1.200)</div><div class="gu">'),
     'o Ver: a foto, o nome (escapado), o SKU, o EAN, quantas peças e onde já está');
@@ -411,27 +419,37 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       { codigo: 'C1', descricao: 'Só deitada', quantidade: 5, onde: [], palete: pal({ l: 110, a: 30, p: 130 }, { por_caixa: null }) },
       { codigo: 'D1', descricao: 'Sem medida', quantidade: 5, onde: [], palete: { medida: null } },
       { codigo: 'E1', descricao: 'Martelete', quantidade: 12, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 12 }) },
-      { codigo: 'F1', descricao: 'Uma peça', quantidade: 1, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 1 }) }] }];
+      { codigo: 'F1', descricao: 'Uma peça', quantidade: 1, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 1 }) },
+      { codigo: 'G1', descricao: 'Dois blocos', quantidade: 17, onde: [], palete: pal({ l: 20, a: 30, p: 35 }, { por_caixa: 1, caixas: 17 }) }] }];
     const pp = montar({ '/guardar-notas': () => ({ ok: true, notas: NP, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false }) });
-    await folga(); pp.clicar({ acao: 'ver', id: '21' });
+    await folga();   /* (21/12: a nota já vem aberta) */
     const hp = pp.el('notas').innerHTML, itemDe = (nome) => { const i = hp.indexOf('<div class="nome">' + nome + '</div>'); return hp.slice(i, hp.indexOf('<div class="item">', i) > 0 ? hp.indexOf('<div class="item">', i) : hp.length); };
     const ia = itemDe('Em pé');
-    assert.ok(ia.includes('<div class="pal"><div class="pal-des" style="width:63.9px;height:77.5px" title="a camada vista de cima (o palete com as caixas: 103 × 125 cm)">')
+    /* (21/12 — o dono: "a vista é de cima? pq não fala … e como é a vista de frente também") os dois desenhos, com o nome embaixo */
+    assert.ok(ia.includes('<div class="pal"><div class="pal-vistas"><div class="pal-vista"><div class="pal-des" style="width:63.9px;height:77.5px" title="a camada vista de cima (o palete com as caixas: 103 × 125 cm) — a frente do palete é a de baixo">')
+      && /<\/div>de cima<\/div><div class="pal-vista"><div class="pal-des pal-frente" style="width:63\.9px;height:27\.5px;[^"]*" title="uma camada vista de frente \(do corredor\): 30 cm de caixas em cima do palete">(<i [^>]*><\/i>)+<span class="base" style="height:8\.9px"><\/span><\/div>de frente<\/div><\/div>/.test(ia)
       && ia.includes('</div><div class="pal-txt"><div>📦 <b>128</b> caixas master de 24 peças · 40 × 30 × 30 cm</div><div>🧱 No palete: <b>10 por camada</b>, em pé · camada de 30 cm</div></div></div><div class="gu">'),
       'em pé: o desenho do palete (103 × 125 em escala), quantas caixas (de quantas peças), a medida, quantas por camada e a altura da camada; antes do 📥 Guardar: ' + ia);
-    assert.strictEqual((ia.match(/<i style=/g) || []).length, 10, 'o desenho tem as 10 caixas da camada');
+    const cima = (x) => x.slice(x.indexOf('<div class="pal-des"'), x.indexOf('de cima</div>')), frente = (x) => x.slice(x.indexOf('pal-frente'), x.indexOf('de frente</div>'));
+    assert.strictEqual((cima(ia).match(/<i style=/g) || []).length, 10, 'o desenho de cima tem as 10 caixas da camada');
+    const larg = (x) => (frente(x).match(/<i style="left:[\d.]+px;top:0;width:[\d.]+px/g) || []).map((t) => t.replace(/<i style="|;top:0;width:/g, ' ').trim());
+    assert.deepStrictEqual(larg(ia), ['left:0px 24.8px', 'left:24.8px 18.6px', 'left:43.4px 18.6px'], 'de frente: a caixa da frente de cada pedaço da largura (as 3 da fileira da frente)');
+    /* a camada em dois blocos, um atrás do outro (20 × 35: 15 de um jeito atrás, 2 giradas na frente): de frente, as 2 da frente e, onde
+       elas não cobrem, a de trás */
+    const ig = itemDe('Dois blocos');
+    assert.deepStrictEqual(larg(ig), ['left:0px 21.7px', 'left:21.7px 21.7px', 'left:49.6px 12.4px'], 'de frente: as 2 giradas da frente e a de trás que aparece no vão: ' + larg(ig));
+    assert.strictEqual((cima(ig).match(/<i style=/g) || []).length, 17, 'de cima, as 17');
     assert.ok(ia.includes('<i style="left:0px;top:0px;width:24.8px;height:18.6px"></i>') && ia.includes('<i style="left:24.8px;top:0px;width:18.6px;height:24.8px"></i>'), 'as caixas nos dois sentidos (a 40 × 30 e a girada)');
     const ib = itemDe('Deita melhor');
     assert.ok(ib.includes('📦 <b>1</b> caixa master de 24 peças · 35 × 25 × 45 cm</div><div>🧱 No palete: <b>6 por camada</b>, em pé · camada de 25 cm</div><div class="pal-dt">Se a caixa pode deitar: <b>13 por camada</b> · camada de 45 cm — cabe mais</div>')
-      && (ib.match(/<i style=/g) || []).length === 6, 'deitada cabe mais: diz "se a caixa pode deitar" (nem toda caixa pode); o desenho é o da em pé: ' + ib);
+      && (cima(ib).match(/<i style=/g) || []).length === 6, 'deitada cabe mais: diz "se a caixa pode deitar" (nem toda caixa pode); o desenho é o da em pé: ' + ib);
     const ic = itemDe('Só deitada');
     assert.ok(ic.includes('📦 Caixa master · 110 × 30 × 130 cm</div><div>🧱 Em pé, a caixa não cabe no palete</div><div class="pal-dt">Deitada: <b>3 por camada</b> · camada de 130 cm</div>')
-      && (ic.match(/<i style=/g) || []).length === 3, 'em pé não cabe: diz, e o desenho é o da deitada; sem as peças por caixa, sem "quantas caixas": ' + ic);
+      && (cima(ic).match(/<i style=/g) || []).length === 3, 'em pé não cabe: diz, e o desenho é o da deitada; sem as peças por caixa, sem "quantas caixas": ' + ic);
     assert.ok(!itemDe('Sem medida').includes('class="pal"'), 'sem a medida, nada');
     /* (16/12) sem caixa mãe: as unidades, na caixa do produto, com a medida do Bling */
     assert.ok(itemDe('Martelete').includes('📦 <b>12</b> unidades, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div><div>🧱 No palete: <b>10 por camada</b>, em pé · camada de 20 cm</div>'), itemDe('Martelete'));
     assert.ok(itemDe('Uma peça').includes('📦 <b>1</b> unidade, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div>'), itemDe('Uma peça')); }
-  p.clicar({ acao: 'ver', id: '14' });
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });
   assert.ok(!notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'fechou');

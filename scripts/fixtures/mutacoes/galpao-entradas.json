@@ -175,8 +175,8 @@
   {
    "nome": "e16 a lista mostra a cancelada",
    "arquivo": "lib/galpao-entradas.js",
-   "de": ".filter((n) => Array.isArray(n.itens) && !n.fora_da_lista)",
-   "para": ".filter((n) => Array.isArray(n.itens))"
+   "de": ".filter((n) => Array.isArray(n.itens) && !n.fora_da_lista && !retornoSimbolicoAmazon(n))",
+   "para": ".filter((n) => Array.isArray(n.itens) && !retornoSimbolicoAmazon(n))"
   },
   {
    "nome": "e17 a mais velha primeiro",
@@ -397,8 +397,8 @@
   {
    "nome": "p8 o Ver não fecha",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (abertas.has(id)) abertas.delete(id); else abertas.add(id);",
-   "para": "abertas.add(id);"
+   "de": "if (fechadas.has(id)) fechadas.delete(id); else fechadas.add(id);",
+   "para": "fechadas.delete(id);"
   },
   {
    "nome": "p9 a planta sem o aviso",
@@ -411,6 +411,30 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "(n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '')",
    "para": "''"
+  },
+  {
+   "nome": "s1 (21/12) o retorno simbólico da Amazon aparece",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && !n.fora_da_lista && !retornoSimbolicoAmazon(n))",
+   "para": " && !n.fora_da_lista)"
+  },
+  {
+   "nome": "s2 (21/12) qualquer série",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "return String((n && n.serie) == null ? '' : n.serie).replace(/^0+/, '') === '3' && cs.length",
+   "para": "return cs.length"
+  },
+  {
+   "nome": "s3 (21/12) o 1949 junto de outro CFOP some",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "cs.length > 0 && cs.every((c) => c === '1949')",
+   "para": "cs.some((c) => c === '1949')"
+  },
+  {
+   "nome": "s4 (21/12) a nota vem fechada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "aberta = !fechadas.has(n.id);",
+   "para": "aberta = fechadas.has(n.id);"
   }
  ]
 }

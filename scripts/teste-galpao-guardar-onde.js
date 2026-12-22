@@ -52,12 +52,12 @@ const div = (o) => W.dividir(Object.assign({ classe: 'A', chegam: 100, por_caixa
   let r = W.dividir({ classe: 'C', chegam: 25, por_caixa: 10, casa: casa() });
   assert.deepStrictEqual(r, { casa: null, reserva: { caixas: 2, pecas: 20 }, solta: { pecas: 5 }, avisos: [] }, 'o C não tem casa, mesmo que venha uma');
   r = W.dividir({ classe: 'A', chegam: 25, por_caixa: 10, casa: null });
-  assert.deepStrictEqual([r.casa, r.reserva.caixas, r.avisos], [null, 2, ['o produto é A e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)']]);
+  assert.deepStrictEqual([r.casa, r.reserva.caixas, r.avisos], [null, 2, ['produto que vende muito e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada']]);
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 25, por_caixa: 10, casa: { codigo: '' } }).casa, null);
   /* (o Codex, #1376) o produto SEM CLASSE (menos de 14 dias de venda) vale como B: com casa, a casa recebe; sem casa, dito */
   for (const cl of [null, undefined, '—']) {
     assert.strictEqual(W.dividir({ classe: cl, chegam: 100, por_caixa: 100, casa: casa() }).casa.caixas_abertas, 1, String(cl));
-    assert.deepStrictEqual(W.dividir({ classe: cl, chegam: 25, por_caixa: 10, casa: null }).avisos, ['o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)']);
+    assert.deepStrictEqual(W.dividir({ classe: cl, chegam: 25, por_caixa: 10, casa: null }).avisos, ['produto que vende e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada']);
   }
   /* (o Codex, #1380) a casa com OUTRO produto contado: no palete (ou na bandeja com 2 outros) nada vai pra lá; na bandeja com 1 outro, a
      capacidade vira "não se sabe" (as soltas vão, ditas; a caixa só abre se não passa da meta) */
@@ -76,7 +76,7 @@ const div = (o) => W.dividir(Object.assign({ classe: 'A', chegam: 100, por_caixa
   /* a casa com o produto em caixa master FECHADA: nada vai pra lá (a peça solta apagaria a marca das caixas), dito */
   r = W.dividir({ classe: 'A', chegam: 105, por_caixa: 10, casa: casa({ tem: 20, master: true }) });
   assert.deepStrictEqual([r.casa.pecas, r.reserva.caixas, r.solta.pecas, r.avisos], [0, 10, 5, ['na casa A-01-01-01 o produto está em 📦 caixa master fechada: nada vai pra lá até as caixas dela serem abertas (peça solta ali apagaria a marca das caixas)']]);
-  assert.deepStrictEqual(W.dividir(), { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: ['o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)'] });
+  assert.deepStrictEqual(W.dividir(), { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: ['produto que vende e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada'] });
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 2.5, por_caixa: 10, casa: casa() }).casa.pecas, 0, 'quantidade quebrada: 0');
   assert.deepStrictEqual(W.dividir({ classe: 'A', chegam: 20, por_caixa: 0, casa: casa({ tem: 0, capacidade: 50 }) }).casa.soltas, 20, 'por caixa 0: sem caixa — tudo solto'); }
 

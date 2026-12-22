@@ -91,6 +91,12 @@
   .pal-des{flex:none;position:relative;background:#6b4f2c;border:1px solid #a07a48;border-radius:2px}
   .pal-des i{position:absolute;background:#d9a866;border:1px solid #4a3418;box-sizing:border-box}
   .pal-txt{min-width:0} .pal-txt>div+div{margin-top:2px} .pal-dt{font-size:12px}
+  /* 21/12 — o dono: "a vista é de cima? pq não fala … se tiver como dizer como é a vista de cima, e como é a vista de frente também
+     do palete, seria perfeito da visão do estoquista de frente": os dois desenhos, cada um com o nome embaixo */
+  .pal-vistas{flex:none;display:flex;gap:8px;align-items:flex-end}
+  .pal-vista{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--calmo)}
+  .pal-frente{position:relative;border-bottom:none}
+  .pal-frente .base{position:absolute;left:0;right:0;bottom:0;background:#6b4f2c;border:1px solid #a07a48;box-sizing:border-box}
   /* (v119) o guardado: quanto já foi (e onde), o 📥 Guardar do que falta */
   .prog{font-size:13px;color:var(--calmo)} .prog b{color:var(--texto)} .prog.ok{color:var(--confere)}
   .item .gu{grid-area:g;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
@@ -217,8 +223,8 @@ const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
 /* o som do bipe (som-bipe.js): o lido e o com erro */
 const som = (ok) => { if (typeof somBipe === 'function') somBipe(ok); };
 
-/* as notas abertas (o Ver de cada uma), pelo id; as seções abertas (✅ Guardadas, 🚫 Não vêm); a nota perguntando o "não vem" */
-const abertas = new Set(), secoes = new Set();
+/* as notas fechadas (o ▴ Fechar de cada uma), pelo id; as seções abertas (✅ Guardadas, 🚫 Não vêm); a nota perguntando o "não vem" */
+const fechadas = new Set(), secoes = new Set();   /* 21/12 — a nota vem ABERTA (o dono: "Faz aparecer vista explodida sempre de tudo"): guarda-se a que a pessoa fechou */
 let ultima = null, perguntaFora = null;
 
 /* onde o produto já está no WMS: as posições (com quantas), "ainda não está" — e, sem a planta, nada (nunca "não está" no escuro) */
@@ -240,7 +246,28 @@ function desenhoCamada(o, area){
   for (const b of o.blocos) for (let c = 0; c < b.cols; c++) for (let r = 0; r < b.rows; r++) {
     caixas += '<i style="left:' + px(b.x0 + c * b.w) + 'px;top:' + px(b.y0 + r * b.d) + 'px;width:' + px(b.w) + 'px;height:' + px(b.d) + 'px"></i>';
   }
-  return '<div class="pal-des" style="width:' + px(area.largura) + 'px;height:' + px(area.fundo) + 'px" title="a camada vista de cima (o palete com as caixas: ' + num(area.largura) + ' × ' + num(area.fundo) + ' cm)">' + caixas + '</div>';
+  return '<div class="pal-vista"><div class="pal-des" style="width:' + px(area.largura) + 'px;height:' + px(area.fundo) + 'px" title="a camada vista de cima (o palete com as caixas: ' + num(area.largura) + ' × ' + num(area.fundo) + ' cm) — a frente do palete é a de baixo">' + caixas + '</div>de cima</div>';
+}
+/* 21/12 — A VISTA DE FRENTE (o que o estoquista vê parado no corredor): uma camada em cima do palete — as caixas da fileira da frente
+   (a de baixo no desenho de cima), na largura de cada uma e na altura da camada, e a base do palete (14,4 cm). Quantas camadas vão
+   depende do nível (a carga dele): aqui, uma */
+const BASE_PAL = 14.4;
+function desenhoFrente(o, area){
+  if (!o || !Array.isArray(o.blocos) || !o.blocos.length || !area || !(Number(o.altura) > 0)) return '';
+  const k = ESCALA_PAL, px = (cm) => Math.round(cm * k * 10) / 10;
+  /* de frente, cada pedaço da largura mostra a caixa mais perto do corredor: o bloco que chega mais na frente primeiro; o de trás
+     só aparece onde a frente não tem caixa (as camadas montadas em dois blocos, um atrás do outro) */
+  const blocos = o.blocos.filter((b) => b.rows > 0 && b.cols > 0).sort((a, b) => (b.y0 + b.rows * b.d) - (a.y0 + a.rows * a.d));
+  const vistos = [];
+  let caixas = '';
+  for (const b of blocos) for (let c = 0; c < b.cols; c++) {
+    const x0 = b.x0 + c * b.w, x1 = x0 + b.w;
+    if (vistos.some(([a, z]) => x0 < z - 0.01 && x1 > a + 0.01)) continue;
+    vistos.push([x0, x1]);
+    caixas += '<i style="left:' + px(x0) + 'px;top:0;width:' + px(b.w) + 'px;height:' + px(o.altura) + 'px"></i>';
+  }
+  return '<div class="pal-vista"><div class="pal-des pal-frente" style="width:' + px(area.largura) + 'px;height:' + px(Number(o.altura) + BASE_PAL) + 'px;background:none;border-color:transparent" title="uma camada vista de frente (do corredor): ' + num(o.altura) + ' cm de caixas em cima do palete">' + caixas +
+    '<span class="base" style="height:' + px(BASE_PAL) + 'px"></span></div>de frente</div>';
 }
 function paleteHtml(it){
   const pl = it.palete;
@@ -250,7 +277,8 @@ function paleteHtml(it){
      paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras" */
   const quantas = pl.unidade ? (pl.caixas ? '<b>' + num(pl.caixas) + '</b> ' + (pl.caixas === 1 ? 'unidade' : 'unidades') + ', na caixa do produto' : 'Na caixa do produto')
     : pl.caixas ? '<b>' + num(pl.caixas) + (pl.caixas === 1 ? '</b> caixa master' : '</b> caixas master') + (pl.por_caixa ? ' de ' + num(pl.por_caixa) + ' peças' : '') : 'Caixa master';
-  let h = '<div class="pal">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div class="pal-txt"><div>📦 ' + quantas + ' · ' + num(m.l) + ' × ' + num(m.a) + ' × ' + num(m.p) + ' cm' + (pl.unidade ? ' (medida do Bling)' : '') + '</div>';
+  const camada = em.por_camada > 0 ? em : dt;
+  let h = '<div class="pal"><div class="pal-vistas">' + desenhoCamada(camada, pl.area) + desenhoFrente(camada, pl.area) + '</div><div class="pal-txt"><div>📦 ' + quantas + ' · ' + num(m.l) + ' × ' + num(m.a) + ' × ' + num(m.p) + ' cm' + (pl.unidade ? ' (medida do Bling)' : '') + '</div>';
   h += em.por_camada > 0 ? '<div>🧱 No palete: <b>' + num(em.por_camada) + ' por camada</b>, em pé · camada de ' + num(em.altura) + ' cm</div>'
     : '<div>🧱 Em pé, a caixa não cabe no palete</div>';
   if (dt) h += '<div class="pal-dt">' + (em.por_camada > 0 ? 'Se a caixa pode deitar: ' : 'Deitada: ') + '<b>' + num(dt.por_camada) + ' por camada</b> · camada de ' + num(dt.altura) + ' cm' + (em.por_camada > 0 ? ' — cabe mais' : '') + '</div>';
@@ -297,13 +325,15 @@ function progNota(n){
 function acoesNota(n){
   if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button></div>';
   if (n.completa) return '';
-  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">A NF ' + esc(n.numero || '—') + ' sai da lista do A guardar (dá pra voltar depois, em 🚫 Não vêm pro galpão).' +
-    '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">Sim, não vem pro galpão</button><button type="button" data-acao="fora-nao">Cancelar</button></div></div></div>';
-  const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📋 Plano da nota</button>' : '';   /* (17/12, 6g3b) */
+  /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz */
+  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Tirar a NF ' + esc(n.numero || '—') + ' do A guardar? É pra nota que não traz mercadoria pro galpão — ela vai pra 🚫 Não vêm pro galpão, e dá pra voltar.' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Tirar do A guardar</button><button type="button" data-acao="fora-nao">Deixar</button></div></div></div>';
+  /* 21/12 — o dono: "O que é PLANO DA NOTA? É Dados da Nota Fiscal?": é a sugestão de onde guardar cada produto */
+  const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📍 Onde guardar</button>' : '';   /* (17/12, 6g3b) */
   return '<div class="nota-acoes">' + pl + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Não vem pro galpão</button></div>';
 }
 function notaHtml(n){
-  const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = abertas.has(n.id);
+  const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
   return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · ' + esc(dataDe(n.data_emissao)) + '</div>' +
@@ -427,7 +457,7 @@ function planoItemHtml(l){
 function planoHtml(n){
   const p = planos[n.id];
   if (!p || n.fora || n.completa) return '';   /* (a nota que saiu da lista do guardar — não vem, ou toda guardada — não mostra o plano velho) */
-  let h = '<div class="plano"><div class="pl-tit">📋 Plano da NF ' + esc(n.numero || '—') + ' <span class="sub">· leitura: nada é reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
+  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· sugestão: nada fica reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
   /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */
@@ -797,7 +827,7 @@ document.addEventListener('click', (ev) => {
   if (!bt || bt.disabled) return;
   const a = bt.dataset.acao;
   if (a === 'sair') sair();
-  else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (abertas.has(id)) abertas.delete(id); else abertas.add(id); mostrar(ultima); }
+  else if (a === 'ver' && ultima) { const id = bt.dataset.id; if (fechadas.has(id)) fechadas.delete(id); else fechadas.add(id); mostrar(ultima); }
   else if (a === 'secao' && ultima) { const s = bt.dataset.s; if (secoes.has(s)) secoes.delete(s); else secoes.add(s); mostrar(ultima); }
   else if (a === 'guardar') abrirGuardar(bt.dataset.id, Number(bt.dataset.i));
   else if (a === 'gu-ok') guEnviar(false);
