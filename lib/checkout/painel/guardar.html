@@ -299,6 +299,12 @@ function paleteHtml(it){
   const pl = it.palete;
   if (!pl || !pl.medida || !pl.em_pe) return '';
   const m = pl.medida, em = pl.em_pe, dt = pl.deitada;
+  /* 22/12 — SÓ QUANDO É CASO DE PALETE (o dono, com o print de duas devoluções de 1 peça: "aquele mapa da devolução onde guardar, q
+     mostra o palete de cima e de frente, ta meio confuso ainda"): o que chega e não enche nem UMA camada (a devolução de 1 peça, 3
+     caixas soltas) não se monta em palete — o desenho de uma camada de 20 pra guardar 1 só confunde. Aí, nada. Sem saber quantas
+     caixas são, o quadro fica (não se esconde no escuro) */
+  const porCamada = Number((em.por_camada > 0 ? em : dt || {}).por_camada) || 0;   /* (a camada que o desenho mostra: a em pé; se não cabe, a deitada) */
+  if (pl.caixas != null && Number.isFinite(Number(pl.caixas)) && porCamada > 0 && Number(pl.caixas) < porCamada) return '';
   /* (16/12) o produto sem caixa master conhecida (`unidade`): cada peça na caixa dela, pela medida do Bling — o dono: "Da pra
      paletizar tb produto sem estar na caixa mae. Marteletes, plantadeiras" */
   const quantas = pl.unidade ? (pl.caixas ? '<b>' + num(pl.caixas) + '</b> ' + (pl.caixas === 1 ? 'unidade' : 'unidades') + ', na caixa do produto' : 'Na caixa do produto')

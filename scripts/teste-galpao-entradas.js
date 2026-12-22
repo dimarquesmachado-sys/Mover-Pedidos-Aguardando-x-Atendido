@@ -439,11 +439,13 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     const pal = (medida, extra) => { const m = Palete.montar(medida); return Object.assign({ medida, em_pe: m.em_pe, deitada: m.deitada, area: m.area }, extra); };
     const NP = [{ id: '21', numero: '000021', data_emissao: '2026-12-03 20:26:02', tipo: 'importacao', cfops: ['3101'], itens: [
       { codigo: 'A1', descricao: 'Em pé', quantidade: 3072, unidade: 'PC', onde: [], palete: pal({ l: 40, a: 30, p: 30 }, { por_caixa: 24, caixas: 128 }) },
-      { codigo: 'B1', descricao: 'Deita melhor', quantidade: 24, onde: [], palete: pal({ l: 35, a: 25, p: 45 }, { por_caixa: 24, caixas: 1 }) },
-      { codigo: 'C1', descricao: 'Só deitada', quantidade: 5, onde: [], palete: pal({ l: 110, a: 30, p: 130 }, { por_caixa: null }) },
+      { codigo: 'B1', descricao: 'Deita melhor', quantidade: 144, onde: [], palete: pal({ l: 35, a: 25, p: 45 }, { por_caixa: 24, caixas: 6 }) },
+      { codigo: 'C1', descricao: 'Só deitada', quantidade: 5, onde: [], palete: pal({ l: 110, a: 30, p: 130 }, { por_caixa: null, caixas: null }) },
       { codigo: 'D1', descricao: 'Sem medida', quantidade: 5, onde: [], palete: { medida: null } },
       { codigo: 'E1', descricao: 'Martelete', quantidade: 12, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 12 }) },
       { codigo: 'F1', descricao: 'Uma peça', quantidade: 1, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 1 }) },
+      { codigo: 'H1', descricao: 'Nove de dez', quantidade: 9, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 9 }) },
+      { codigo: 'I1', descricao: 'Dez de dez', quantidade: 10, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 10 }) },
       { codigo: 'G1', descricao: 'Dois blocos', quantidade: 17, onde: [], palete: pal({ l: 20, a: 30, p: 35 }, { por_caixa: 1, caixas: 17 }) }] }];
     const pp = montar({ '/guardar-notas': () => ({ ok: true, notas: NP, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false }) });
     await folga();   /* (21/12: a nota já vem aberta) */
@@ -466,7 +468,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.strictEqual((cima(ig).match(/<i style=/g) || []).length, 17, 'de cima, as 17');
     assert.ok(ia.includes('<i style="left:0px;top:0px;width:24.8px;height:18.6px"></i>') && ia.includes('<i style="left:24.8px;top:0px;width:18.6px;height:24.8px"></i>'), 'as caixas nos dois sentidos (a 40 × 30 e a girada)');
     const ib = itemDe('Deita melhor');
-    assert.ok(ib.includes('📦 <b>1</b> caixa master de 24 peças · 35 × 25 × 45 cm</div><div>🧱 No palete: <b>6 por camada</b>, em pé · camada de 25 cm</div><div class="pal-dt">Se a caixa pode deitar: <b>13 por camada</b> · camada de 45 cm — cabe mais</div>')
+    assert.ok(ib.includes('📦 <b>6</b> caixas master de 24 peças · 35 × 25 × 45 cm</div><div>🧱 No palete: <b>6 por camada</b>, em pé · camada de 25 cm</div><div class="pal-dt">Se a caixa pode deitar: <b>13 por camada</b> · camada de 45 cm — cabe mais</div>')
       && (cima(ib).match(/<i style=/g) || []).length === 6, 'deitada cabe mais: diz "se a caixa pode deitar" (nem toda caixa pode); o desenho é o da em pé: ' + ib);
     const ic = itemDe('Só deitada');
     assert.ok(ic.includes('📦 Caixa master · 110 × 30 × 130 cm</div><div>🧱 Em pé, a caixa não cabe no palete</div><div class="pal-dt">Deitada: <b>3 por camada</b> · camada de 130 cm</div>')
@@ -474,7 +476,13 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.ok(!itemDe('Sem medida').includes('class="pal"'), 'sem a medida, nada');
     /* (16/12) sem caixa mãe: as unidades, na caixa do produto, com a medida do Bling */
     assert.ok(itemDe('Martelete').includes('📦 <b>12</b> unidades, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div><div>🧱 No palete: <b>10 por camada</b>, em pé · camada de 20 cm</div>'), itemDe('Martelete'));
-    assert.ok(itemDe('Uma peça').includes('📦 <b>1</b> unidade, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div>'), itemDe('Uma peça')); }
+    /* 22/12 — SÓ QUANDO É CASO DE PALETE (o dono, com o print de devoluções de 1 peça: "aquele mapa … q mostra o palete de cima e de
+       frente, ta meio confuso ainda"): o que não enche nem UMA camada não mostra o palete — a peça sozinha, e as 9 de uma camada de 10;
+       a camada cheia (10 de 10) mostra; e sem saber quantas caixas são, o quadro fica (o 'Só deitada', acima) */
+    assert.ok(!itemDe('Uma peça').includes('class="pal"') && !itemDe('Uma peça').includes('por camada'), 'uma peça: sem o palete — ' + itemDe('Uma peça').slice(0, 300));
+    assert.ok(!itemDe('Nove de dez').includes('class="pal"'), '9 numa camada de 10: sem o palete');
+    assert.ok(itemDe('Dez de dez').includes('📦 <b>10</b> unidades, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div><div>🧱 No palete: <b>10 por camada</b>'), 'a camada cheia: mostra — ' + itemDe('Dez de dez').slice(0, 300));
+    assert.ok(itemDe('Uma peça').includes('class="gu"') && itemDe('Nove de dez').includes('data-acao="guardar"'), 'e o 📥 Guardar continua lá'); }
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });
   assert.ok(!notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'fechou');
