@@ -60,6 +60,27 @@ function mapa(o) {
   assert.ok(m.log.some(l => l[0] === 'zpl'), 'limparBackoff não liberou nova tentativa');
   limparBackoff();
 
+  /* 22/12/2026 (auditoria do Codex de 12/2026, A040): A ESPERA É POR CONTA E LOTE. A conta A falha no lote Q; logo depois a conta B
+     (outra pasta de checkout, outro adaptador) tem o MESMO número de lote, com o arquivo disponível: a B recebe na hora — e a A
+     segue respeitando a espera (inclusive em OUTRO pedido do mesmo lote dela) */
+  { const raizA = path.join(novoDir(), 'conta-a'), raizB = path.join(novoDir(), 'conta-b');
+    const ped = (raiz, id) => { const d = path.join(raiz, id); fs.mkdirSync(d, { recursive: true }); return d; };
+    const mA = mapa({ lote: 'Q777', pedidos: ['A1', 'A2'], zpl: null, pdf: null }), mB = mapa({ lote: 'Q777', pedidos: ['B1'], zpl: ZPL2, pdf: PDF2 });
+    let x = await etiquetaMadeiraNoCiclo({ dir: ped(raizA, '901'), ped: { numeroLoja: 'A1' }, nf: null, mmEtq: mA });
+    assert.ok(!x.ok && /achei o lote Q777/.test(x.motivo) && mA.log.length === 2, 'a conta A falhou no lote Q777 (ZPL e PDF tentados): ' + JSON.stringify([x, mA.log]));
+    x = await etiquetaMadeiraNoCiclo({ dir: ped(raizB, '901'), ped: { numeroLoja: 'B1' }, nf: null, mmEtq: mB });
+    assert.deepStrictEqual([x.ok, x.via, x.volumes, mB.log], [true, 'zpl', 2, [['zpl', 'Q777']]], 'a conta B, com o MESMO número de lote, recebe o arquivo na hora (a espera da A não é dela): ' + JSON.stringify(x));
+    mA.log.length = 0;
+    x = await etiquetaMadeiraNoCiclo({ dir: ped(raizA, '901'), ped: { numeroLoja: 'A1' }, nf: null, mmEtq: mA });
+    assert.ok(!x.ok && /achei o lote Q777/.test(x.motivo) && mA.log.length === 0, 'a conta A segue na espera (não tenta de novo na hora)');
+    x = await etiquetaMadeiraNoCiclo({ dir: ped(raizA, '902'), ped: { numeroLoja: 'A2' }, nf: null, mmEtq: mA });
+    assert.ok(!x.ok && mA.log.length === 0, 'outro pedido da conta A no MESMO lote também espera (a espera é do lote na conta, não do pedido)');
+    /* e OUTRO lote da mesma conta A não espera por causa do Q777 */
+    const mA2 = mapa({ lote: 'Q778', pedidos: ['A3'], zpl: ZPL2, pdf: PDF2 });
+    x = await etiquetaMadeiraNoCiclo({ dir: ped(raizA, '903'), ped: { numeroLoja: 'A3' }, nf: null, mmEtq: mA2 });
+    assert.deepStrictEqual([x.ok, x.via, mA2.log], [true, 'zpl', [['zpl', 'Q778']]], 'outro lote da conta A baixa na hora');
+    limparBackoff(); }
+
   // fora do mapa → motivo da Toolbox
   dir = novoDir(); m = mapa({ lote: null });
   r = await etiquetaMadeiraNoCiclo({ dir, ped: { numeroLoja: '1' }, nf: { numero: '1' }, mmEtq: m });
