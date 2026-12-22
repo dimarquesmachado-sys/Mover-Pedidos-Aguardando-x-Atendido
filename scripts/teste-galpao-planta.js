@@ -309,8 +309,8 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       }
       /* o desenho que ESTICA e ACHATA: posição e tamanho na horizontal × --ex, na vertical × --ey; o resto igual */
       { const e = M2.esticavel(des), n = (s, re) => (s.match(re) || []).length;
-        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [465, 466, 465, 466], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta; 03/12: a parede da frente) */);
-        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [931, 931, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
+        assert.deepStrictEqual([n(des, /[\s;"]left: -?\d+px/g), n(des, /[\s;"]width: \d+px/g), n(des, /[\s;"]top: -?\d+px/g), n(des, /[\s;"]height: \d+px/g)], [466, 467, 466, 467], 'o desenho gerado tem tudo em px'   /* 02/12: o B-19 (a divisória, o rótulo e o botão); o J-13 e o J-15 (duas divisórias, dois rótulos, dois botões); as ruas L/M/N (+3 divisórias −4, +3 rótulos −2, o corredor da L nova com faixa, seta e nome, o botão do L-01 e o da rua N; a parede de trás da J par; o mezanino, o corredor do A-17, a 2ª estrutura da A ímpar −1 divisória, a passagem pra G/H, rótulo e seta; 03/12: a parede da frente) */);
+        assert.deepStrictEqual([n(e, /(?:left|width): calc\(var\(--ex, 1\) \* -?\d+px\)/g), n(e, /(?:top|height): calc\(var\(--ey, 1\) \* -?\d+px\)/g), n(e, /[\s;"](?:left|width|top|height): -?\d/g)], [933, 933, 0], 'cada posição e cada tamanho, no eixo certo; nenhum px fixo sobrou');
         assert.strictEqual(e.replace(/calc\(var\(--e[xy], 1\) \* (-?\d+px)\)/g, '$1'), des, 'tirando o multiplicador, é o MESMO desenho (nada mais mudou)');
         assert.deepStrictEqual([n(e, /stroke-width: \d/g), n(e, /(?:padding-(?:left|top|right|bottom)|line-height|stroke-width|font-size|border-radius): calc/g), M2.esticavel(e) === e], [n(des, /stroke-width: \d/g), 0, true], 'traço, letra, espaçamento e raio ficam como são; passar duas vezes não muda');
         assert.ok(e.includes('<div class="pl-desenho" style="width: calc(var(--ex, 1) * 1587px); height: calc(var(--ey, 1) * 1123px);') && e.includes('data-moldura="48 128 1146 947"'), 'a folha do desenho também; a moldura continua nas medidas naturais');
@@ -526,11 +526,15 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
      mais estreito */
   { const tela = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8'), pr = {};
     for (const r of P.ruas()) for (const p of r.impar.concat(r.par)) pr[p.codigo] = p;
-    const larg = { 1: [], 2: [] };
-    for (const m of tela.matchAll(/data-predio="([A-D]-\d\d)"[^>]*width: (\d+)px/g)) larg[pr[m[1]].aptos].push(+m[2]);
-    assert.deepStrictEqual([larg[2].length, larg[1].length], [75, 4], 'os prédios das fileiras A a D (22/12: + o C-00, de 1 palete)');
+    /* (22/12) o C-00 (avulso: a madeira no chão, "uns 30% so da largura") não é dessa régua; e a fileira dele — o lado esquerdo da C — foi
+       ESPREMIDA de leve pra ele caber ("da uma leve espremida em todos os outros porta paletes pra caber tudo na fileira"): os 9 dela iguais
+       entre si e no máximo 4 px mais estreitos que os das outras fileiras */
+    const larg = { 1: [], 2: [] }, espremida = [];
+    for (const m of tela.matchAll(/data-predio="([A-D]-\d\d)"[^>]*width: (\d+)px/g)) { const q = pr[m[1]]; if (q.avulso) continue; if (q.rua === 'C' && q.lado === 'impar') espremida.push(+m[2]); else larg[q.aptos].push(+m[2]); }
+    assert.deepStrictEqual([larg[2].length, espremida.length, larg[1].length], [66, 9, 3], 'os prédios das fileiras A a D (o C-00 fora; a fileira dele à parte)');
     const mx = Math.max(...larg[2]), mn = Math.min(...larg[2]);
-    assert.ok(mx - mn <= 2 && Math.max(...larg[1]) <= mn - 6 && Math.min(...larg[1]) >= 0.7 * mn, 'os de 2 paletes do mesmo tamanho, os de 1 um pouco mais estreitos: ' + JSON.stringify([mn, mx, larg[1]])); }
+    assert.ok(mx - mn <= 2 && Math.max(...larg[1]) <= mn - 6 && Math.min(...larg[1]) >= 0.7 * mn, 'os de 2 paletes do mesmo tamanho, os de 1 um pouco mais estreitos: ' + JSON.stringify([mn, mx, larg[1]]));
+    assert.ok(Math.max(...espremida) - Math.min(...espremida) <= 1 && Math.min(...espremida) >= mn - 4 && Math.max(...espremida) <= mx, 'a fileira do C-00: espremida de leve, por igual — ' + JSON.stringify([mn, mx, espremida])); }
   /* 02/12 — o dono: "depois do B-16 e do C-17 coloca como área sombreada, riscadinha, pq tem uma construção lá" e, logo depois,
      "descobri o q é. onde seria entre o A-17 e o A-15 tem um corredozinho. coisa de 1,5m de largura. daí o B-16 fica na
      altura do A-15. Embaixo do A-17 até o C-17 é um mezanino. Já o D-22, D-21 são iguais ao A-20 e o A-17 pq eles encostam
@@ -544,7 +548,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const dir = (c) => bt[c].x + bt[c].w, baixo = (c) => bt[c].y + bt[c].h;
     const caixa = (rotulo) => { const m = new RegExp('aria-label="' + rotulo + '[^"]*" style="position: absolute; left: (\\d+)px; top: (\\d+)px; width: (\\d+)px; height: (\\d+)px;([^"]*)"').exec(tela); return m && { x: +m[1], y: +m[2], w: +m[3], h: +m[4], estilo: m[5] }; };
     assert.deepStrictEqual(['A-20', 'A-17', 'D-22', 'D-21'].map((c) => bt[c].x), [234, 234, 234, 234], 'o A-20, o A-17, o D-22 e o D-21 encostam na parede do fundo');
-    assert.deepStrictEqual([bt['B-16'].x - bt['A-15'].x, bt['C-17'].x - bt['D-18'].x, dir('B-02') - dir('A-01'), dir('C-01') - dir('D-02')].map((d) => Math.abs(d) <= 2), [true, true, true, true], 'costas com costas, prédio com prédio (± a divisória): o B-16 na altura do A-15, o C-17 na do D-18; o B-02 com o A-01, o C-01 com o D-02');
+    assert.deepStrictEqual([bt['B-16'].x - bt['A-15'].x, bt['C-17'].x - bt['D-18'].x, dir('B-02') - dir('A-01'), dir('C-00') - dir('D-02')].map((d) => Math.abs(d) <= 2), [true, true, true, true], 'costas com costas, fileira com fileira (± a divisória): o B-16 na altura do A-15, o C-17 na do D-18; o B-02 com o A-01, e a ponta da fileira da C (22/12: agora o C-00, com os 9 espremidos) com o D-02');
     const co = caixa('Corredor estreito');
     assert.ok(co && co.x >= dir('A-17') && co.x + co.w <= bt['A-15'].x && co.w >= 30, 'o corredorzinho entre o A-17 e o A-15: ' + JSON.stringify([co, bt['A-17'], bt['A-15']]));
     const mz = caixa('Mezanino');
@@ -552,11 +556,18 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(mz.x <= bt['A-17'].x && mz.y >= baixo('A-17') && mz.y <= bt['B-16'].y && mz.y + mz.h >= baixo('C-17') && mz.y + mz.h <= bt['D-22'].y, 'o mezanino vai de baixo do A-17 até o C-17 (o D-22 fica fora): ' + JSON.stringify(mz));
     const fimMz = mz.x + mz.w;
     assert.ok(['B-16', 'B-19', 'C-20', 'C-17'].every((c) => bt[c].x >= fimMz && bt[c].x <= fimMz + 6), 'a B (os dois lados) e a C (os dois lados) começam depois do mezanino, mais pra frente: ' + JSON.stringify([fimMz, ['B-16', 'B-19', 'C-20', 'C-17'].map((c) => bt[c].x)]));
-    /* (22/12) fora o C-00: ele não é porta-palete — é meio palete no chão, antes do C-01, desenhado pequeno de propósito */
-    const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c) && c !== 'C-00').map((c) => bt[c].h);
-    /* no canto do começo da rua C, encostado na ponta do porta-palete da F ("atrás do porta paletes da rua F … antes do C-01"), SEM tapar
-       a frente do C-01 (tapando, a conta dos metros dava a volta por trás dele: 10,6 m → 13,2 m) */
-    assert.ok(bt['C-00'] && bt['C-00'].h < Math.min(...alt) && bt['C-00'].x >= dir('C-01') && bt['C-00'].x >= bt['F-01'].x && dir('C-00') <= dir('F-01') && baixo('C-00') <= bt['F-01'].y && bt['C-00'].y >= baixo('C-02'), 'o C-00 pequeno, no começo da rua C: depois do C-01, em cima da ponta da F: ' + JSON.stringify([bt['C-00'], bt['C-01'], bt['F-01']]));
+    /* (22/12) O C-00 NA FILEIRA (o dono, com o print: "teria q ta ANTES do c-01, da uma leve espremida em todos os outros porta paletes pra
+       caber tudo na fileira. No F-01 vc nao mexe em nada. A altura do c-00 é igual a todos os outros prédios do c01 em diante. ele só é
+       mais … fino, uns 30% so da largura"): na mesma fileira e da mesma altura do C-01, entre ele e o F-01, estreito; os 9 da fileira
+       espremidos por igual, sem sair do lugar onde a fileira começa (o C-17 depois do mezanino); o F-01 onde estava */
+    const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c)).map((c) => bt[c].h);
+    const fil = ['C-17', 'C-15', 'C-13', 'C-11', 'C-09', 'C-07', 'C-05', 'C-03', 'C-01', 'C-00'].map((c) => bt[c]);
+    assert.ok(fil.every((r) => r && r.y === bt['C-01'].y && r.h === bt['C-01'].h), 'a fileira inteira (com o C-00) na mesma linha e da mesma altura: ' + JSON.stringify(fil));
+    assert.ok(fil.every((r, i) => !i || (r.x >= fil[i - 1].x + fil[i - 1].w && r.x <= fil[i - 1].x + fil[i - 1].w + 6)), 'um depois do outro, do C-17 ao C-00, sem buraco nem um em cima do outro');
+    assert.ok(bt['C-00'].x >= dir('C-01') && dir('C-00') <= bt['F-01'].x, 'o C-00 entre o C-01 e o F-01');
+    assert.ok(bt['C-00'].w <= 0.5 * bt['C-01'].w && bt['C-00'].w >= 0.25 * bt['C-01'].w, 'o C-00 estreito (uns 30 a 45% de um prédio): ' + bt['C-00'].w + ' de ' + bt['C-01'].w);
+    { const ls = fil.slice(0, 9).map((r) => r.w); assert.ok(Math.max(...ls) - Math.min(...ls) <= 1 && Math.min(...ls) >= 0.9 * bt['D-02'].w, 'os 9 espremidos por igual, e pouco (perto do tamanho dos da fileira de baixo): ' + ls.join()); }
+    assert.deepStrictEqual([bt['F-01'].x, bt['F-01'].y, bt['F-01'].w, bt['F-01'].h], [885, 694, 54, 138], 'o F-01 onde estava');
     const d = /aria-label="Rua D: [^"]*"[^>]*>(?:(?!<\/svg>).)*?<path d="M (\d+) (\d+) L (\d+) (\d+)" marker-end/.exec(tela);
     assert.ok(d && d[2] === d[4] && +d[3] < +d[1], 'a seta da rua D reta pro fundo do galpão, sem virar: ' + (d && d[0].slice(-60)));
     /* 02/12 (depois da prévia) — "reduz um pouco o E-03 e o E-01, ficaram mto compridos e não deixa a seta da Rua E quase
@@ -570,7 +581,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(seta('E').y + seta('E').h <= seta('B').y - 30, 'a seta da rua E acaba longe da seta da rua B: ' + JSON.stringify([seta('E'), seta('B')]));
     /* "O F-01 é da medida do C-01 ao D-02 … o porta palete E-02 ele pode ser mais encostado aos A-01 e B-02, tipo como vc
        deixou encostado o F-01 no C-01 e D-02" */
-    assert.ok(bt['F-01'].y === bt['C-01'].y && Math.abs(baixo('F-01') - baixo('D-02')) <= 2 && bt['F-01'].x - dir('C-01') <= 6, 'o F-01 do C-01 ao D-02, encostado neles: ' + JSON.stringify([bt['F-01'], bt['C-01'], bt['D-02']]));
+    assert.ok(bt['F-01'].y === bt['C-01'].y && Math.abs(baixo('F-01') - baixo('D-02')) <= 2 && bt['F-01'].x - dir('C-00') <= 6 && bt['F-01'].x - dir('C-00') >= 0 && bt['F-01'].x - dir('D-02') <= 6, 'o F-01 da fileira da C (22/12: a ponta dela é o C-00) ao D-02, encostado neles: ' + JSON.stringify([bt['F-01'], bt['C-00'], bt['D-02']]));
     assert.ok(bt['E-02'].y === bt['A-01'].y && Math.abs(baixo('E-02') - baixo('B-02')) <= 2 && bt['E-02'].x - dir('A-01') <= 6, 'o E-02 do A-01 ao B-02, encostado neles: ' + JSON.stringify([bt['E-02'], bt['A-01'], bt['B-02']]));
     /* 03/12 — o dono: "a parte debaixo do expedição e de insumos … e coloquei a parede tb. essa parede vem do banheiro lá de
        cima, passando atrás do E-01, E-03, aí passa atrás do primeiro portão, depois 2o portão, e desce até embaixo" */

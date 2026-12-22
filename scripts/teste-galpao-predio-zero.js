@@ -67,8 +67,10 @@ const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'plant
 const geo = RP.geometria(html), ret = {}; for (const p of geo.predios) ret[p[0]] = p;
 assert.ok(ret['C-00'] && /data-rotulo="C-00"/.test(html), 'o desenho da planta tem o C-00 (o botão e o rótulo)');
 assert.deepStrictEqual(geo.predios.map((p) => p[0]).sort(), ruas.reduce((l, r) => l.concat(r.impar.concat(r.par).map((p) => p.codigo)), []).sort(), 'um botão no desenho por prédio da planta, e vice-versa');
-/* no canto do começo da rua C, encostado na ponta do porta-palete da F, sem tapar a frente do C-01 */
-assert.ok(ret['C-00'][1] >= ret['C-01'][1] + ret['C-01'][3] && ret['C-00'][1] >= ret['F-01'][1] && ret['C-00'][1] + ret['C-00'][3] <= ret['F-01'][1] + ret['F-01'][3] && ret['C-00'][2] + ret['C-00'][4] <= ret['F-01'][2] && ret['C-00'][2] >= ret['C-02'][2] + ret['C-02'][4], 'desenhado no começo da rua C: depois do C-01, em cima da ponta da F — ' + JSON.stringify([ret['C-00'], ret['C-01'], ret['F-01']]));
+/* na fileira do C-01, da mesma altura, entre ele e o porta-palete da F — estreito (o dono, 22/12: "ANTES do c-01 … A altura do c-00 é
+   igual … uns 30% so da largura") */
+assert.ok(ret['C-00'][2] === ret['C-01'][2] && ret['C-00'][4] === ret['C-01'][4] && ret['C-00'][1] >= ret['C-01'][1] + ret['C-01'][3] && ret['C-00'][1] + ret['C-00'][3] <= ret['F-01'][1] && ret['C-00'][3] <= 0.5 * ret['C-01'][3],
+  'desenhado na fileira, antes do C-01 — ' + JSON.stringify([ret['C-00'], ret['C-01'], ret['F-01']]));
 { const rot = (html.match(/data-rotulo="C-00">(.*?)<\/div>/) || [])[1];
   assert.strictEqual(MAPA.rotuloHtml(rot, P.predio('C-00')), rot, 'o rótulo do desenho já é o que a tela escreveria (1 nív, 1 palete)'); }
 assert.deepStrictEqual([INV.vizinhos(ruas, 'C-00'), INV.vizinhos(ruas, 'C-01')], [{ anterior: null, proximo: 'C-01', frente: null }, { anterior: 'C-00', proximo: 'C-03', frente: 'C-02' }], 'os vizinhos: ◀ do C-01 é o C-00; a frente do C-01 continua o C-02');
@@ -107,7 +109,7 @@ assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'endereco
   assert.ok(Number.isFinite(d.predios['C-00']) && d.predios['C-00'] > 0 && d.predios['C-00'] <= d.predios['C-01'] + 0.5 && d.predios['C-00'] < d.predios['C-05'], 'metros até o C-00: perto do começo da rua C — ' + JSON.stringify([d.predios['C-00'], d.predios['C-01'], d.predios['C-05']]));
   assert.deepStrictEqual(Object.keys(d.predios).filter((c) => !Number.isFinite(d.predios[c])), [], 'o C-00 no corredor não fechou o caminho de ninguém');
   /* e não mandou ninguém dar a volta: o C-01 continua a ~1 m do C-00 (com o C-00 desenhado na frente dele eram 13,2 m contra 9,8) */
-  assert.ok(d.predios['C-01'] - d.predios['C-00'] < 3.2 && d.predios['C-01'] < d.predios['C-03'], 'o C-01 sem volta: ' + JSON.stringify([d.predios['C-00'], d.predios['C-01'], d.predios['C-03']]));
+  assert.ok(d.predios['C-00'] <= d.predios['C-01'] && d.predios['C-01'] - d.predios['C-00'] < 3.2 && d.predios['C-01'] < d.predios['C-03'], 'o C-00 o 1º da fileira, e o C-01 logo depois, sem volta: ' + JSON.stringify([d.predios['C-00'], d.predios['C-01'], d.predios['C-03']]));
   const g = E.doGalpao(), pz = g.posicoes['C-00-01-01'];
   assert.ok(pz && E.ZONAS.indexOf(pz.zona) >= 0 && pz.metros === d.predios['C-00'], 'o esforço do C-00-01-01: zona e metros — ' + JSON.stringify(pz)); }
 
