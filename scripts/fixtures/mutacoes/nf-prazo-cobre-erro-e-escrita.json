@@ -1,0 +1,105 @@
+{
+ "origem": "22/12 (Codex A077) — o prazo da correção de NF terminava antes do corpo de erro; escritas e inscrição sem prazo",
+ "testes": [
+  "scripts/teste-nf-prazo-cobre-erro-e-escrita.js",
+  "scripts/teste-ie-pane-nao-e-ausencia.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 (A077) o corpo de erro fora do prazo (o defeito)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "    const txt = await r.text();\n    return { ok: r.ok, status: r.status, headers: r.headers, text: async () => txt, json: async () => JSON.parse(txt) };",
+   "para": "    const txt = (r.status >= 200 && r.status < 300) ? await r.text() : null;\n    return { ok: r.ok, status: r.status, headers: r.headers, text: async () => (txt != null ? txt : r.text()), json: async () => JSON.parse(txt != null ? txt : await r.text()) };"
+  },
+  {
+   "nome": "p2 o prazo estourado não é contado",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "if (ac.signal.aborted) { _prazosEstourados++; throw",
+   "para": "if (ac.signal.aborted) { throw"
+  },
+  {
+   "nome": "p3 a chamada não leva o sinal de cancelar",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "const r = await fetch(url, Object.assign({}, options, { signal: ac.signal }));",
+   "para": "const r = await fetch(url, Object.assign({}, options));"
+  },
+  {
+   "nome": "p4 a escrita sem resposta não é marcada incerta",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "{ incerto: true, operacao });",
+   "para": "{ operacao });"
+  },
+  {
+   "nome": "p5 a escrita incerta perde a operação",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "{ incerto: true, operacao });",
+   "para": "{ incerto: true });"
+  },
+  {
+   "nome": "p6 salvar sem prazo",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "  const resp = await _escreverNF('salvar', idNF, url, {",
+   "para": "  const resp = await _porteiro.chamar(() => fetch(url, {\n    method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body }));\n  if (false) await _escreverNF('salvar', idNF, url, {"
+  },
+  {
+   "nome": "p7 enviar sem prazo",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "  const resp = await _escreverNF('enviar', idNF, url, {",
+   "para": "  const resp = await _porteiro.chamar(() => fetch(url, {\n    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body }));\n  if (false) await _escreverNF('enviar', idNF, url, {"
+  },
+  {
+   "nome": "p8 a CNPJá sem prazo",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "const resp = await _fetchComPrazo(`https://open.cnpja.com/office/${cnpjLimpo}`, {",
+   "para": "const resp = await fetch(`https://open.cnpja.com/office/${cnpjLimpo}`, {"
+  },
+  {
+   "nome": "p9 o SintegraWS sem prazo",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "const resp = await _fetchComPrazo(url, {});",
+   "para": "const resp = await fetch(url);"
+  },
+  {
+   "nome": "p10 o envio incerto da nota corrigida não conta tentativa",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "try { await enviarNF(token, nf.id); } catch (e) { if (e && e.incerto) _registrarTentativaSEFAZ(nf.id); throw e; }",
+   "para": "await enviarNF(token, nf.id);"
+  },
+  {
+   "nome": "p11 a pendência não vai pro estado",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (e && e.incerto && incertas.length < 20) incertas.push({ nf: nf.id, operacao: e.operacao || null });",
+   "para": "void 0;"
+  },
+  {
+   "nome": "p12 o estado da rodada sem as pendências",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "bloqueadasFull, sem_confirmacao: incertas });",
+   "para": "bloqueadasFull });"
+  },
+  {
+   "nome": "p13 o reenvio manual incerto estoura",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
+   "para": "if (false) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,"
+  },
+  {
+   "nome": "p14 o reenvio manual incerto não conta tentativa",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
+   "para": "if (e && e.incerto) { return { ok: false, incerto: true, idNF,"
+  },
+  {
+   "nome": "p15 toda falha do reenvio manual vira incerta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
+   "para": "if (e) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,"
+  },
+  {
+   "nome": "p16 a escrita incerta é repetida sozinha",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "  try { return await _porteiro.chamar(() => _fetchComPrazo(url, options)); }   // 13/10: vez no porteiro",
+   "para": "  try { return await _porteiro.chamar(() => _fetchComPrazo(url, options).catch(() => _fetchComPrazo(url, options))); }   // 13/10: vez no porteiro"
+  }
+ ]
+}
