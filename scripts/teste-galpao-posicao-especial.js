@@ -6,8 +6,11 @@
    Quem escolhe o que vai pro C-00 é a EQUIPE. Com o código de PRODUÇÃO:
      A  a marca (lib/galpao-esforco): só a posição do prédio avulso é `avulso`;
      B  a casa (lib/galpao-casa): o C-00 nunca é casa de separação — nem escolhida, nem fixada;
-     C  o onde guardar (lib/galpao-guardar-onde): nunca sugerido sozinho; com o produto JÁ LÁ, sim (mais do mesmo) — mesmo com outro
-        produto junto e em qualquer zona pedida; o plano (encher) segue a mesma regra;
+     C  o onde guardar (lib/galpao-guardar-onde): com o produto JÁ LÁ, sim (mais do mesmo) — mesmo com outro produto junto e em qualquer
+        zona pedida; o plano (encher) segue a mesma regra; o produto que NÃO combina com ela nunca é mandado pra lá;
+     C2 a SUGESTÃO (o dono, depois: "algum sistema de sugestão e o funcionário aceita ou não. Senão o funcionário vai sempre esperar o
+        sistema dizer e vai deixar lá vazio"): a caixa fechada grande, leve e repetida é sugerida pro C-00, em primeiro — enquanto ele
+        tem menos de 3 produtos diferentes; o que não se sabe (sem medida, sem peso) não combina;
      D  o 🧩 juntar e a 🔁 troca (lib/checkout/rotas-galpao-local › galpaoDasDuas): a posição fica fora dos dois lados. */
 const assert = require('assert');
 const fs = require('fs');
@@ -90,6 +93,65 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   const e = W.encher(r.sugestoes, 12, null);
   assert.deepStrictEqual([e.posicoes[0].codigo, e.posicoes[0].pecas, e.posicoes.length, e.falta], ['C-00-01-01', 8, 2, 0], JSON.stringify(e)); }
 
+/* ═══ C2 — a sugestão: o produto que combina com a posição de volume ═══ */
+{ assert.deepStrictEqual([W.ESPECIAL_LITROS_MIN, W.ESPECIAL_KG_MAX, W.ESPECIAL_CAIXAS_MIN, W.ESPECIAL_PRODUTOS], [60, 15, 4, 3], 'o ponto de partida mostrado ao dono (22/12)');
+  /* o pufe: caixa de 50 × 40 × 40 (80 litros), 8 kg, chegando 6 caixas de 10 */
+  const vol = (o) => lug(Object.assign({ parte: 'reserva', pecas: 60, por_caixa: 10, classe: 'C', medida_caixa: { l: 50, a: 40, p: 40 }, kg_caixa: 8 }, o));
+  let r = vol();
+  assert.deepStrictEqual([cods(r), r.sugestoes[0].volume, /📦 posição de volume: caixa grande e leve, produto repetido/.test(r.sugestoes[0].porque), r.sugestoes[1].volume],
+    [['C-00-01-01', 'C-01-04-01'], true, true, undefined], 'o C-00 vazio é a 1ª sugestão pro que combina: ' + JSON.stringify(r.sugestoes[0]));
+  /* no limite de cada régua: 60 litros, 15 kg, 4 caixas */
+  assert.strictEqual(cods(vol({ medida_caixa: { l: 40, a: 40, p: 37.5 }, kg_caixa: 15, pecas: 40 }))[0], 'C-00-01-01', 'no limite: combina');
+  /* o que NÃO combina — cada régua sozinha tira */
+  const fora = (o, porque) => assert.deepStrictEqual(cods(vol(o)), ['C-01-04-01'], porque);
+  fora({ medida_caixa: { l: 30, a: 30, p: 30 } }, 'a caixa pequena (27 litros)');
+  fora({ medida_caixa: { l: 40, a: 40, p: 37 } }, 'um fio abaixo dos 60 litros');
+  fora({ kg_caixa: 15.1 }, 'a caixa pesada');
+  fora({ pecas: 30 }, 'só 3 caixas chegando (não é o "repetido")');
+  fora({ medida_caixa: null }, 'a caixa sem medida: não se sabe se é grande');
+  fora({ medida_caixa: { l: 50, a: 40 } }, 'a medida incompleta');
+  fora({ kg_caixa: null }, 'a caixa sem peso: não se sabe se é leve');
+  fora({ kg_caixa: 0 }, 'o peso zero é "não sei"');
+  assert.ok(cods(vol({ parte: 'solta', pecas: 60 })).indexOf('C-00-01-01') < 0, 'a peça solta nunca (só caixa fechada)');
+  /* quantos produtos diferentes já estão lá: até 2, ainda cabe um; com 3, não */
+  const cx = (empresa, sku) => ({ empresa, sku, qtd: 10, master: true, por_caixa: 5 });
+  r = vol({ ocupacao: { 'C-00-01-01': [cx('good', 'A'), cx('girassol', 'B')] } });
+  assert.strictEqual(cods(r)[0], 'C-00-01-01', 'com 2 produtos lá: ainda é sugerido (seria o 3º)');
+  r = vol({ ocupacao: { 'C-00-01-01': [cx('good', 'A'), cx('girassol', 'B'), cx('good', 'C')] } });
+  assert.deepStrictEqual(cods(r), ['C-01-04-01'], 'com 3 produtos lá: não (seria o 4º)');
+  /* o mesmo produto em duas linhas conta uma vez; o mesmo código nas duas empresas são dois */
+  r = vol({ ocupacao: { 'C-00-01-01': [cx('good', 'A'), cx('good', 'A'), cx('girassol', 'B')] } });
+  assert.strictEqual(cods(r)[0], 'C-00-01-01', '2 diferentes em 3 linhas');
+  r = vol({ ocupacao: { 'C-00-01-01': [cx('good', 'A'), cx('girassol', 'A'), cx('good', 'B')] } });
+  assert.deepStrictEqual(cods(r), ['C-01-04-01'], 'o A de cada empresa é um produto: 3');
+  /* a posição que já tem ELE continua na frente (mais do mesmo) — e não leva a marca de sugestão de volume */
+  r = vol({ ocupacao: { 'C-00-01-01': [{ empresa: 'good', sku: 'PUFE', qtd: 30, master: true, por_caixa: 10 }], 'C-01-04-01': [] } });
+  assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].volume, /completa a posição que já tem 30/.test(r.sugestoes[0].porque)], ['C-00-01-01', undefined, true]);
+  /* sem lugar pra nenhuma caixa, o evitar do plano e a casa de outro produto: as travas de sempre valem */
+  fora({ livre: (c) => (c === 'C-00-01-01' ? 0 : 500) }, 'não cabe nem uma caixa');
+  fora({ evitar: ['C-00-01-01'] }, 'já dada a outro produto do plano');
+  /* (Codex #1477) SEM posição no alto: o C-00 na lista não tira as do chão — elas entram como sempre (e ele aparece uma vez só) */
+  { const semAlto = { 'C-00-01-01': POS['C-00-01-01'], 'C-01-01-01': POS['C-01-01-01'], 'C-01-01-02': POS['C-01-01-02'] };
+    r = vol({ posicoes: semAlto });
+    assert.deepStrictEqual([cods(r), r.avisos, r.sugestoes.map((x) => x.no_chao)], [['C-00-01-01', 'C-01-01-01', 'C-01-01-02'], ['nenhuma posição no alto com lugar: a reserva vai no chão'], [true, true, true]], JSON.stringify(r).slice(0, 300));
+    /* o caso do Codex: o C-00 dividido (o que cabe ali não se sabe) — o plano enche a posição comum do chão, nada fica sem lugar */
+    const dois = [cx('good', 'A'), cx('girassol', 'B')];
+    r = vol({ posicoes: semAlto, ocupacao: { 'C-00-01-01': dois }, livre: (c) => (c === 'C-00-01-01' ? null : 500), quantas: W.QUANTAS_PLANO });
+    const pl = W.encher(r.sugestoes, 60, 10);
+    assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].sem_medida, pl.posicoes.map((x) => [x.codigo, x.pecas]), pl.falta], ['C-00-01-01', true, [['C-01-01-01', 60]], 0], 'o C-00 continua sugerido (confira se cabe) e o plano vai no chão comum: ' + JSON.stringify(pl));
+    /* e com o produto JÁ no C-00 (mais do mesmo), o mesmo */
+    r = vol({ posicoes: semAlto, ocupacao: { 'C-00-01-01': [{ empresa: 'good', sku: 'PUFE', qtd: 30, master: true, por_caixa: 10 }] } });
+    assert.deepStrictEqual(cods(r), ['C-00-01-01', 'C-01-01-01', 'C-01-01-02']);
+    /* só o C-00 no galpão inteiro: ele, sem "vai no chão" (não há outra) */
+    r = vol({ posicoes: { 'C-00-01-01': POS['C-00-01-01'] } });
+    assert.deepStrictEqual([cods(r), r.avisos, r.sugestoes[0].no_chao], [['C-00-01-01'], [], undefined]);
+    /* com posição no alto, nada do chão entra (a regra de sempre) */
+    assert.deepStrictEqual(cods(vol()), ['C-00-01-01', 'C-01-04-01']); }
+  /* o plano (encher): enche o C-00 com o que cabe e o resto vai pro alto */
+  r = vol({ livre: (c) => (c === 'C-00-01-01' ? 40 : 500), quantas: W.QUANTAS_PLANO });
+  const e = W.encher(r.sugestoes, 60, 10);
+  assert.deepStrictEqual(e.posicoes.map((x) => [x.codigo, x.pecas, x.caixas]).concat([[e.falta]]), [['C-00-01-01', 40, 4], ['C-01-04-01', 20, 2], [0]], JSON.stringify(e)); }
+
 /* ═══ D — o juntar e a troca: a posição fora dos dois lados (a rota) ═══ */
 { const rota = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-galpao-local.js'), 'utf8');
   const i = rota.indexOf('async function galpaoDasDuas('), f = rota.indexOf('const medidasErro = (g) =>', i);
@@ -99,4 +161,4 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.ok(bloco.includes('if (!x || !x.endereco || ehDefeito(x.endereco) || especial(x.endereco)) continue;'), 'o que está no C-00 não entra no juntar nem na troca (ninguém tira de lá)');
   assert.ok(bloco.includes('mapa.posicoes[c].defeito !== true && !ehDefeito(c) && !especial(c)) posicoes[c] = mapa.posicoes[c];'), 'e o C-00 não é destino de nenhum dos dois'); }
 _fim = true;
-console.log('ok — a posição especial (o C-00): só ela tem a marca; nunca é casa (nem fixada); o onde guardar só com o produto já lá; o juntar e a troca não mexem nela');
+console.log('ok — a posição especial (o C-00): só ela tem a marca; nunca é casa (nem fixada); o onde guardar com o produto já lá ou com o que combina (caixa grande, leve, repetida, até 3 produtos); o juntar e a troca não mexem nela');
