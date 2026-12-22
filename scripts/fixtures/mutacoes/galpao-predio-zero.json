@@ -2,7 +2,8 @@
  "origem": "22/12/2026 — o prédio 00: o C-00, meio palete no chão antes do C-01 (o dono: \"faz C-00 por favor … atenção pra todas as pontas q isso alcança\")",
  "_nota": "lib/galpao-enderecos (ler, gerarFaixa), lib/galpao-planta (montar: o prédio 00 de uma rua), lib/checkout/painel/mapa-galpao.js (a faixa) e enderecos.html. O `predio > 0` do prédio novo (mudar) não tem mutação: só muda num lado que tenha SÓ o prédio 00, e a planta não tem um",
  "testes": [
-  "scripts/teste-galpao-predio-zero.js"
+  "scripts/teste-galpao-predio-zero.js",
+  "scripts/teste-galpao-medidas.js"
  ],
  "mutacoes": [
   {
@@ -90,12 +91,6 @@
    "para": "(p % 2 === 0 ? 'par' : 'impar') !== lado) continue;"
   },
   {
-   "nome": "z15 o C-00 com a conta do palete inteiro",
-   "arquivo": "lib/galpao-palete.js",
-   "de": "if (predio.avulso === true) return { motivo: 'avulso' };",
-   "para": "if (predio.avulso === null) return { motivo: 'avulso' };"
-  },
-  {
    "nome": "z16 a medida não diz que o prédio é avulso",
    "arquivo": "lib/galpao-medidas.js",
    "de": "if (p.avulso === true) r.avulso = true;",
@@ -106,6 +101,90 @@
    "arquivo": "lib/galpao-planta.js",
    "de": "if (x.zero) p.avulso = true;",
    "para": "if (x.novo) p.avulso = true;"
+  },
+  {
+   "nome": "z15 o C-00 com a conta do palete inteiro",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (predio.avulso === true) {\n    const c = nivel.carga;",
+   "para": "  if (predio.avulso === null) {\n    const c = nivel.carga;"
+  },
+  {
+   "nome": "z18 o C-00 sem medida vira número",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "if (!c || !(c.largura > 0) || !(c.fundo > 0) || !(c.altura > 0)) return { motivo: 'sem_medida' };\n    return { tipo: 'avulso'",
+   "para": "if (!c) return { motivo: 'sem_medida' };\n    return { tipo: 'avulso'"
+  },
+  {
+   "nome": "z19 a carga do C-00 pela régua do palete",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "if (avulso) item.carga = cargaAvulso(vao, prof, livre);\n    else if",
+   "para": "if"
+  },
+  {
+   "nome": "z20 o fundo do C-00 fixo no do palete",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const profFixa = p.tipo === 'palete' && !avulso;",
+   "para": "const profFixa = p.tipo === 'palete';"
+  },
+  {
+   "nome": "z21 o C-00 pede a coluna e a longarina",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (p.avulso === true) return [{ campo: 'vao' }, { campo: 'prof' }, { campo: 'folga' }];",
+   "para": ""
+  },
+  {
+   "nome": "z22 a medição do Lucas trocada (a largura)",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "{ vao: 47, prof: 120, folga: 640 }",
+   "para": "{ vao: 120, prof: 47, folga: 640 }"
+  },
+  {
+   "nome": "z23 a medida que falta vira zero",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const pos = (x) => (x == null || !(x > 0) ? null : x);",
+   "para": "const pos = (x) => (x == null || !(x > 0) ? 0 : x);"
+  },
+  {
+   "nome": "z24 a origem da medida do C-00 dita como a de 15/12",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "r.origem_inicial = avulso ? ORIGEM_AVULSO : p.tipo",
+   "para": "r.origem_inicial = p.tipo"
+  },
+  {
+   "nome": "z25 a ficha do C-00 com as medidas do porta-palete",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (m.avulso) {\n    const a = [{ campo: 'vao'",
+   "para": "  if (m.avulso === null) {\n    const a = [{ campo: 'vao'"
+  },
+  {
+   "nome": "z26 a legenda do C-00 com coluna e vão",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "if (m.avulso) { itens.push(['f', 'Seta verde', 'do chão até onde dá pra empilhar']);",
+   "para": "if (m.avulso === null) { itens.push(['f', 'Seta verde', 'do chão até onde dá pra empilhar']);"
+  },
+  {
+   "nome": "z27 a explicação do C-00 com a régua do palete",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (m.avulso) {\n    const c0 = m.niveis_med[0]",
+   "para": "  if (m.avulso === null) {\n    const c0 = m.niveis_med[0]"
+  },
+  {
+   "nome": "z28 o C-00 copia de outro prédio",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "  if (m.avulso) return [];   /* (22/12",
+   "para": "  if (m.avulso === null) return [];   /* (22/12"
+  },
+  {
+   "nome": "z29 outro prédio copia do C-00",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "med[p.codigo] && !med[p.codigo].avulso && med[p.codigo].tipo === m.tipo",
+   "para": "med[p.codigo] && med[p.codigo].tipo === m.tipo"
+  },
+  {
+   "nome": "z30 o título do C-00 como porta-palete × 1 palete",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "(m.avulso ? 'no chão (sem porta-palete)' : estante ?",
+   "para": "(estante ?"
   }
  ]
 }

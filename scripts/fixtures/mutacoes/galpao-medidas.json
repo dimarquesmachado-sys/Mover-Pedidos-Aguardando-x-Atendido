@@ -477,8 +477,8 @@
   {
    "nome": "m79 o nível sem a carga",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "    if (p.tipo === 'palete') item.carga = cargaPalete(vao, a, livre);",
-   "para": "    if (false) item.carga = cargaPalete(vao, a, livre);"
+   "de": "    else if (p.tipo === 'palete') item.carga = cargaPalete(vao, a, livre);",
+   "para": "    else if (false) item.carga = cargaPalete(vao, a, livre);"
   },
   {
    "nome": "m80 o desenho sem a carga do lado do livre",

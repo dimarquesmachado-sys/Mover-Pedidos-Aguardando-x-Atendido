@@ -65,6 +65,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   assert.ok(t.medidas['B-02'].niveis_med.every((n) => n.perfil === null), 'a rua B: as longarinas não vieram (só o vão e a coluna da 1ª medição)');
   for (const c of todos) {
     const m = t.medidas[c];
+    if (m.avulso) { assert.deepStrictEqual([c, m.folga], ['C-00', 640], 'o avulso é o C-00, com a altura que o Lucas mediu (22/12)'); continue; }   /* (a madeira no chão: scripts/teste-galpao-predio-zero.js) */
     assert.ok(m.niveis_med.every((n) => n.altura === null || n.chao) && m.folga === null, c + ': nenhuma altura de longarina veio da medição de 15/12 (o dono: "deixa as alturas das longarinas pra eles preencherem d novo")');
     assert.ok(m.niveis_med.every((n) => n.livre === null), c + ': sem altura, a altura livre fica SEM número (nunca zero)');
   }
@@ -513,7 +514,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
       delete retangulos.ed; vv.height = 780; caixa.document.activeElement = null; vv.ouvintes.resize();
     }
     /* o porta-palete de um nível só (sem longarina): a folga é do chão até o ferro; o vão, a coluna e a folga no mesmo nível */
-    { const um = P.ruas().reduce((l, r) => l.concat(r.impar, r.par), []).find((x) => x.tipo === 'palete' && x.niveis === 1);
+    { const um = P.ruas().reduce((l, r) => l.concat(r.impar, r.par), []).find((x) => x.tipo === 'palete' && x.niveis === 1 && !x.avulso);   /* (22/12: o C-00, avulso, tem a ficha dele — mais abaixo) */
       assert.ok(um, 'há porta-palete de um nível só na planta');
       vm.runInContext("abrir('" + um.codigo + "')", caixa);
       assert.deepStrictEqual(nums().map((b) => b.attrs['aria-label'].replace(/: (falta medir|[\d,]+ cm)$/, '')), ['Vão livre', 'Largura da coluna', 'Folga: do chão até o ferro do telhado'], um.codigo + ': o vão, a coluna e a folga (do chão)');
@@ -539,6 +540,22 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     vm.runInContext("modoMapa = 'ruas'; desenharMapa()", caixa);
     const ra = /<section class="rua" data-rua="A">[\s\S]*?<\/section>/.exec(els.ruas.innerHTML)[0];
     assert.ok(ra.indexOf('data-grupo="A:par"') < ra.indexOf('data-grupo="A:impar"') && /class="cels inv"/.test(ra) && ra.includes('<span>◀ ENTRADA</span>'), 'a rua A: o par em cima, da direita pra esquerda, a entrada à direita');
+    /* 22/12 — O C-00 (o prédio avulso: a madeira no chão, com a medição do Lucas — 47 de largura, 120 de fundo, 640 de altura): a ficha
+       fala de madeira, não de porta-palete; três medidas só (sem coluna, sem longarina); a legenda e a explicação são as dele */
+    vm.runInContext("abrir('C-00')", caixa);
+    { const h0 = html(), pts = vm.runInContext('pontos(med["C-00"]).map((x) => [x.campo, x.rot, x.v])', caixa);
+      assert.deepStrictEqual(JSON.parse(JSON.stringify(pts)), [['vao', 'Largura da madeira', 47], ['prof', 'Fundo da madeira', 120], ['folga', 'Altura: do chão até onde dá pra empilhar', 640]], 'as três medidas do C-00, com os nomes dele');
+      assert.ok(h0.includes('<h2>C-00</h2><small>no chão (sem porta-palete) · 1 nível</small>'), 'o título: no chão, sem "× 1 palete"');
+      assert.ok(h0.includes('É uma madeira no chão, sem porta-palete: as caixas ocupam <b>47 cm</b> de largura por <b>120 cm</b> de fundo, empilhadas até <b>640 cm</b>. Se na prática empilha menos que isso, coloque na altura o que empilha.'), 'a explicação com os números da madeira');
+      assert.ok(!h0.includes('7,5 cm de folga') && !h0.includes('o palete de 1 m não cabe') && !h0.includes('base do palete'), 'nada da régua do palete PBR');
+      assert.ok(h0.includes('<b>Seta verde:</b> do chão até onde dá pra empilhar') && h0.includes('<b>Seta branca:</b> a largura da madeira') && !h0.includes('largura da coluna'), 'a legenda sem coluna nem vão');
+      assert.ok(h0.includes('As medidas já preenchidas vieram da medição do Lucas, 22/12 — confira.') && !h0.includes('Copiar de outro prédio'), 'de onde vieram; sem "copiar de outro igual"');
+      /* o outro porta-palete de um nível só (o de verdade), com medida: o C-00 não copia dele, nem ele do C-00 (as medidas são outra coisa) */
+      const copia = JSON.parse(JSON.stringify(vm.runInContext(`(() => { const um = predios().find((p) => med[p.codigo] && med[p.codigo].tipo === 'palete' && med[p.codigo].niveis === 1 && !med[p.codigo].avulso);
+        if (!um) return null; med[um.codigo].situacao = 'parcial'; med['C-00'].situacao = 'completo';
+        sel = 'C-00'; const doC00 = iguais().map((p) => p.codigo); sel = um.codigo; const doOutro = iguais().map((p) => p.codigo); return { um: um.codigo, doC00, temC00: doOutro.indexOf('C-00') >= 0 }; })()`, caixa)));
+      assert.ok(copia && copia.um, 'há outro porta-palete de um nível só');
+      assert.deepStrictEqual([copia.doC00, copia.temC00], [[], false], 'o C-00 não copia de ninguém e ninguém copia dele: ' + JSON.stringify(copia)); }
   }
 
   /* ═══ E — o sentido de cada rua, lido do desenho da planta (15/12) ═══ */

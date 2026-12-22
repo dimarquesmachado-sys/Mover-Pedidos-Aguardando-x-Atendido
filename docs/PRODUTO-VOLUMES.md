@@ -123,9 +123,11 @@ de novo.
     mandaria subir) e sai junto dele (a afinidade: as casas perto). O volume da caixa no fluxo é o da medida informada dela; sem
     informar, sem fluxo. Quem lê o giro pela linha do estoque (casa, reposição, troca, guardar) acha a caixa pelo código dela.
     Os volumes que não leram: o giro sai sem as caixas e a etapa da madrugada diz.
-    - Falta: a 🌦️ temporada (as vendas do ano passado) não eleva a caixa junto com o produto.
+    - A 🌦️ temporada (as vendas do ano passado) eleva a caixa junto com o produto (`herdarClasse`, depois da temporada).
   - [ ] Conferir na prática o 📥 Guardar, a casa, o juntar e a reposição com a linha da caixa (agora com giro e medida).
-  - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
+  - **Decidido (o dono, 22/12): a caixa 2 CONTA nos totais** — "GH1T, como sao 2 partes, tem q entender q cada parte é uma coisa. e elas
+    podem estar juntas ou separadas no estoque". O resumo da posição, do prédio, da rua e do galpão ("N SKUs · M un.") soma a linha da
+    caixa 2 como a coisa que ela é (10 GH1T = 10 na caixa 1 + 10 na caixa 2). Não tirar da soma. (O custo continua o da caixa 1: não dobra.)
 
 Regras pra quem for fazer qualquer um desses:
 - **Ler os volumes pela busca do produto** (a mesma rota, ou `lib/produto-volumes` dentro deste repositório) — nunca copiar a regra.
