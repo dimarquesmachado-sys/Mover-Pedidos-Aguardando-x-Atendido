@@ -1,0 +1,104 @@
+{
+ "origem": "22/12 — marcar várias posições de área de defeito de uma vez (a lista de 24 do estoquista)",
+ "testes": [
+  "scripts/teste-galpao-defeito-varias.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o código curto (LOC-A170302) não é lido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "|(?:^|[^A-Z0-9-])LOC-([A-Z]{1,2})(\\d{2})(\\d{2})(\\d{2})(?![A-Z0-9-])/g;",
+   "para": "|(?:^|[^A-Z0-9-])LOC-([A-Z]{1,2})-(\\d{2})(\\d{2})(\\d{2})(?![A-Z0-9-])/g;"
+  },
+  {
+   "nome": "d2 o curto vale sem o LOC- (SKU vira endereço)",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "|(?:^|[^A-Z0-9-])LOC-([A-Z]{1,2})(\\d{2})(\\d{2})(\\d{2})(?![A-Z0-9-])/g;",
+   "para": "|(?:^|[^A-Z0-9-])(?:LOC-)?([A-Z]{1,2})(\\d{2})(\\d{2})(\\d{2})(?![A-Z0-9-])/g;"
+  },
+  {
+   "nome": "d3 pedaço de código maior vira endereço",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(\\d{1,2})-(\\d{1,2})-(\\d{1,2})(?![A-Z0-9-])|",
+   "para": "(\\d{1,2})-(\\d{1,2})-(\\d{1,2})|"
+  },
+  {
+   "nome": "d4 repete o mesmo endereço",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (l.indexOf(c) < 0) l.push(c);",
+   "para": "    l.push(c);"
+  },
+  {
+   "nome": "d6 a recusada para a fila",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "      catch (e) { nao.push([lista[i], e.message]); }",
+   "para": "      catch (e) { nao.push([lista[i], e.message]); break; }"
+  },
+  {
+   "nome": "d7 marca sem perguntar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'\\n\\nO que for contado nelas fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só marca a que estiver vazia.')) return;",
+   "para": "'\\n\\nO que for contado nelas fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só marca a que estiver vazia.') && false) return;"
+  },
+  {
+   "nome": "d8 a que já era conta como marcada agora",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "(j.igual ? ja : ok).push(lista[i]);",
+   "para": "ok.push(lista[i]);"
+  },
+  {
+   "nome": "d9 o motivo da recusa some",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "'</b> — ' + esc(x[1])",
+   "para": "'</b>'"
+  },
+  {
+   "nome": "d10 as que faltam não ficam no campo",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    else ePl('eVariasTxt').value = nao.map((x) => x[0]).join('\\n');",
+   "para": "    else ePl('eVariasTxt').value = '';"
+  },
+  {
+   "nome": "d11 a trava não liga durante a fila",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  mudandoPlanta = true; ePl('btVarias').disabled = true;\n  const ok = [], ja = [], nao = [];",
+   "para": "  ePl('btVarias').disabled = true;\n  const ok = [], ja = [], nao = [];"
+  },
+  {
+   "nome": "d12 a trava não solta",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  } finally { mudandoPlanta = false; plantaVariasMudou(); editarEscolheu(); }",
+   "para": "  } finally { plantaVariasMudou(); editarEscolheu(); }"
+  },
+  {
+   "nome": "d13 desmarca em vez de marcar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "{ acao: 'defeito', codigo: lista[i], defeito: true }",
+   "para": "{ acao: 'defeito', codigo: lista[i], defeito: false }"
+  },
+  {
+   "nome": "d14 o mapa não recarrega depois de marcar",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "    if (ok.length) { try { await carregarMapa(); }",
+   "para": "    if (false) { try { await carregarMapa(); }"
+  },
+  {
+   "nome": "d15 roda com outra mudança em andamento",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "  if (!lista.length || mudandoPlanta) return;\n  if (!confirm('Marcar '",
+   "para": "  if (!lista.length) return;\n  if (!confirm('Marcar '"
+  },
+  {
+   "nome": "d16 o quadro sem o botão ligado à função",
+   "arquivo": "lib/checkout/painel/enderecos.js",
+   "de": "onclick=\"plantaDefeitoVarias()\" disabled",
+   "para": "onclick=\"plantaDefeitoPos()\" disabled"
+  },
+  {
+   "nome": "d17 o prédio 00 não é lido",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "const dois = (n) => String(Number(n)).padStart(2, '0'), l = []",
+   "para": "const dois = (n) => String(Number(n) || 1).padStart(2, '0'), l = []"
+  }
+ ]
+}

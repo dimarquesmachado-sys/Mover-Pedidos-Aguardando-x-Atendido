@@ -139,6 +139,7 @@
   #cartaEditar h3{font-size:14px;margin:16px 0 8px}
   /* 05/12 — a grade das posições de área de defeito do prédio escolhido: um nível por linha (o mais alto em cima) */
   .pos-def{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+  #eVarias{margin:8px 0;font-size:13px} #eVariasQtd{font-size:12px;color:var(--calmo)} #eVarias .acoes{align-items:center} #eVarias summary{cursor:pointer;color:var(--calmo)} #eVarias textarea{width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:13px;padding:8px;border-radius:9px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   .pos-def .nv{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pos-def .nv>span{width:58px;flex:none;font-size:12px;font-weight:700;color:var(--calmo)}
   .pos-def button{padding:5px 9px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -973,6 +974,48 @@ function plantaDefeito(){
     : 'O ' + p.codigo + ' deixa de ser área de defeito?\n\nO que for contado nele volta pra conta do estoque bom (o GERAL) na ✅ Aprovação. Só dá com o prédio vazio.';
   if (!confirm(pergunta)) { ePl('eDefeito').checked = !v; return; }
   mudarPlanta({ acao: 'defeito', codigo: p.codigo, defeito: v });
+}
+/* 22/12 — VÁRIAS POSIÇÕES DE ÁREA DE DEFEITO DE UMA VEZ (o dono, com a lista de 24 endereços do estoquista no WhatsApp:
+   "adiciona essas áreas como defeito"). O texto colado vem com data, nome e o código como está na etiqueta (LOC-A-06-01-01,
+   ou o curto LOC-A170302): daqui saem só os endereços, sem repetir, na ordem. O curto só vale com o LOC- (sem ele é SKU). */
+function lerEnderecosColados(txt){
+  const re = /(?:^|[^A-Z0-9-])(?:LOC-)?([A-Z]{1,2})-(\d{1,2})-(\d{1,2})-(\d{1,2})(?![A-Z0-9-])|(?:^|[^A-Z0-9-])LOC-([A-Z]{1,2})(\d{2})(\d{2})(\d{2})(?![A-Z0-9-])/g;
+  const dois = (n) => String(Number(n)).padStart(2, '0'), l = [], s = String(txt == null ? '' : txt).toUpperCase();
+  let m;
+  while ((m = re.exec(s))) {
+    const c = (m[1] || m[5]) + '-' + dois(m[2] || m[6]) + '-' + dois(m[3] || m[7]) + '-' + dois(m[4] || m[8]);
+    if (l.indexOf(c) < 0) l.push(c);
+  }
+  return l;
+}
+function plantaVariasMudou(){
+  const n = lerEnderecosColados(ePl('eVariasTxt').value).length;
+  ePl('btVarias').disabled = !n || mudandoPlanta;
+  ePl('eVariasQtd').textContent = n ? n + (n === 1 ? ' posição lida' : ' posições lidas') : '';
+}
+/* uma por uma, pela mesma rota do toque na grade: o servidor confere cada posição (só vazia, nas duas empresas do galpão).
+   A que não der não para as outras; no fim, o que foi marcado, o que já era e o motivo de cada uma que ficou de fora */
+async function plantaDefeitoVarias(){
+  const lista = lerEnderecosColados(ePl('eVariasTxt').value);
+  if (!lista.length || mudandoPlanta) return;
+  if (!confirm('Marcar ' + lista.length + (lista.length === 1 ? ' posição' : ' posições') + ' como ÁREA DE DEFEITO?\n\n' + lista.slice(0, 8).join(', ') + (lista.length > 8 ? '… e mais ' + (lista.length - 8) : '') +
+    '\n\nO que for contado nelas fica fora da conta do estoque bom (o GERAL) na ✅ Aprovação. Só marca a que estiver vazia.')) return;
+  mudandoPlanta = true; ePl('btVarias').disabled = true;
+  const ok = [], ja = [], nao = [];
+  try {
+    for (let i = 0; i < lista.length; i++) {
+      msg('eVariasRes', 'marcando ' + (i + 1) + ' de ' + lista.length + '…');
+      try { const j = await api('/enderecos-planta-mudar', { acao: 'defeito', codigo: lista[i], defeito: true }); (j.igual ? ja : ok).push(lista[i]); }
+      catch (e) { nao.push([lista[i], e.message]); }
+    }
+    ePl('eVariasRes').className = 'msg' + (nao.length ? '' : ' ok');   /* (com recusa: só a parte dela em vermelho) */
+    ePl('eVariasRes').innerHTML = (ok.length ? '✅ ' + ok.length + (ok.length === 1 ? ' marcada' : ' marcadas') + ': ' + esc(ok.join(', ')) + '<br>' : '') +
+      (ja.length ? ja.length + (ja.length === 1 ? ' já era' : ' já eram') + ' área de defeito: ' + esc(ja.join(', ')) + '<br>' : '') +
+      (nao.length ? '<span style="color:var(--difere,#ff6b6b)">⚠️ ' + nao.length + (nao.length === 1 ? ' não foi marcada' : ' não foram marcadas') + ':<br>' + nao.map((x) => '· <b>' + esc(x[0]) + '</b> — ' + esc(x[1])).join('<br>') + '</span>' : '');
+    if (!nao.length) ePl('eVariasTxt').value = '';
+    else ePl('eVariasTxt').value = nao.map((x) => x[0]).join('\n');   /* ficam só as que faltam, pra tentar de novo depois de esvaziar */
+    if (ok.length) { try { await carregarMapa(); } catch (e) { /* o resultado já está na tela */ } }
+  } finally { mudandoPlanta = false; plantaVariasMudou(); editarEscolheu(); }
 }
 function plantaNovo(){
   const r = (planta || []).find((x) => x.rua === ePl('nRua').value);
