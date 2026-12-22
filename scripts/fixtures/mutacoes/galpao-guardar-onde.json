@@ -73,8 +73,8 @@
   {
    "nome": "l1 a área de defeito sugerida",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (!q || q.defeito || zonas.indexOf(q.zona) < 0) continue;",
-   "para": "      if (!q || zonas.indexOf(q.zona) < 0) continue;"
+   "de": "      if (!q || q.defeito) continue;\n",
+   "para": "      if (!q) continue;\n"
   },
   {
    "nome": "l2 a casa de outro sugerida",
