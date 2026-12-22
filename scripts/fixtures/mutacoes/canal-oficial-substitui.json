@@ -1,0 +1,98 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A043 — “O canal inferido pode prevalecer sobre a identificação oficial recebida depois”",
+ "testes": [
+  "scripts/teste-canal-oficial-substitui.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 (A043) o oficial só entra se o canal estava vazio ou outro (o defeito)",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "  if (oficial) {\n    const trocou",
+   "para": "  if (oficial && (!v.marketplace || v.marketplace === 'outro')) {\n    const trocou"
+  },
+  {
+   "nome": "c2 (A043) a origem oficial não é guardada",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "v.marketplace = oficial; v.canal_fonte = 'loja';",
+   "para": "v.marketplace = oficial;"
+  },
+  {
+   "nome": "c3 (A043) a inferência não é marcada",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "(numeroLoja); v.canal_fonte = 'inferido'; }",
+   "para": "(numeroLoja); }"
+  },
+  {
+   "nome": "c4 (A043) a troca não limpa as métricas do canal antigo",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "if (trocou) for (const c of CAMPOS_DO_CANAL) delete v[c];",
+   "para": "void 0;"
+  },
+  {
+   "nome": "c5 (A043) limpa as métricas mesmo sem troca",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "if (trocou) for (const c of CAMPOS_DO_CANAL) delete v[c];",
+   "para": "for (const c of CAMPOS_DO_CANAL) delete v[c];"
+  },
+  {
+   "nome": "c6 (A043) sem a loja, o canal confirmado volta a ser inferido",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "if (!v.marketplace || v.marketplace === 'outro') { v.marketplace = (typeof inferir",
+   "para": "if (true) { v.marketplace = (typeof inferir"
+  },
+  {
+   "nome": "c7 (A043) outro → oficial conta como troca",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "const trocou = !!v.marketplace && v.marketplace !== 'outro' && v.marketplace !== oficial;",
+   "para": "const trocou = !!v.marketplace && v.marketplace !== oficial;"
+  },
+  {
+   "nome": "c8 (A043) a inferência da empresa ignorada",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "(typeof inferir === 'function' ? inferir : inferirCanal)(numeroLoja)",
+   "para": "inferirCanal(numeroLoja)"
+  },
+  {
+   "nome": "c9 (A043) a listagem não decide o canal",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "          _definirCanal(atual[String(p.id)], LOJA_MKT[ljId], nl, _inferCanal);",
+   "para": "          void 0;"
+  },
+  {
+   "nome": "c10 (A043) a listagem ignora a loja oficial",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "          _definirCanal(atual[String(p.id)], LOJA_MKT[ljId], nl, _inferCanal);",
+   "para": "          _definirCanal(atual[String(p.id)], null, nl, _inferCanal);"
+  },
+  {
+   "nome": "c11 (A043) o detalhe da venda do dia não corrige o canal",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "            _definirCanal(v, LOJA_MKT[String((det.loja && det.loja.id) || '')], v.numero_loja, _inferCanal);",
+   "para": "            void 0;"
+  },
+  {
+   "nome": "c12 (A043) o detalhe ignora a loja oficial",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "            _definirCanal(v, LOJA_MKT[String((det.loja && det.loja.id) || '')], v.numero_loja, _inferCanal);",
+   "para": "            _definirCanal(v, null, v.numero_loja, _inferCanal);"
+  },
+  {
+   "nome": "c13 (A043) /completar-detalhes ignora a loja oficial",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "require('./inferir-canal').definirCanal(v, LOJA_MKT[String((det.loja && det.loja.id) || '')], v.numero_loja,",
+   "para": "require('./inferir-canal').definirCanal(v, null, v.numero_loja,"
+  },
+  {
+   "nome": "c14 (A043) /completar-detalhes não decide o canal",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "require('./inferir-canal').definirCanal(v, LOJA_MKT[String((det.loja && det.loja.id) || '')], v.numero_loja, typeof _inferCanal === 'function' ? _inferCanal : null);",
+   "para": "void 0;"
+  },
+  {
+   "nome": "c15 (A043) a renda do canal antigo fica na troca",
+   "arquivo": "lib/checkout/inferir-canal.js",
+   "de": "'mag_fin', 'mag_frete_fonte', 'mag_frete_copart', 'mag_refund', 'renda_canal'];",
+   "para": "'mag_fin', 'mag_frete_fonte', 'mag_frete_copart', 'mag_refund'];"
+  }
+ ]
+}
