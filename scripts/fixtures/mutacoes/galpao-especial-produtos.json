@@ -74,20 +74,20 @@
   {
    "nome": "p13 o selo do Mapeamento sem alerta ao passar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "return '<div class=\"msg' + (e.produtos > lim ? ' alerta' : '') + '\">'",
-   "para": "return '<div class=\"msg' + '\">'"
+   "de": "return '<span class=\"tag-cap' + (e.produtos > lim ? ' nao' : '') + '\" title=",
+   "para": "return '<span class=\"tag-cap' + '\" title="
   },
   {
    "nome": "p14 o Mapeamento não mostra o selo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " + especialTag(especialAtual);",
-   "para": ";"
+   "de": " + especialTag(especialAtual) + '</span></div>' +",
+   "para": " + '</span></div>' +"
   },
   {
    "nome": "p15 o Mapeamento sem saber diz zero",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (e.produtos == null) return '<div class=\"msg alerta\">📦 Posição de volume (até '",
-   "para": "  if (e.produtos === undefined) return '<div class=\"msg alerta\">📦 Posição de volume (até '"
+   "de": "  if (e.produtos == null) return '<span class=\"tag-cap nao\" title=\"posição de volume (até '",
+   "para": "  if (e.produtos === undefined) return '<span class=\"tag-cap nao\" title=\"posição de volume (até '"
   },
   {
    "nome": "p16 (Codex #1476) a caixa 2 conta como outro produto",
