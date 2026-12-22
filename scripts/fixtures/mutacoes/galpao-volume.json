@@ -14,8 +14,8 @@
   {
    "nome": "g2 o produto do Bling da caixa é a própria caixa",
    "arquivo": "lib/galpao-volume.js",
-   "de": "function skuDoBling(dir, sku) { const p = parte(dir, sku); return p ? p.base : sku; }",
-   "para": "function skuDoBling(dir, sku) { return sku; }"
+   "de": "function skuDoBling(dir, sku) { if (!parte(dir, sku)) return sku; const",
+   "para": "function skuDoBling(dir, sku) { if (true) return sku; const"
   },
   {
    "nome": "l1 a caixa grava localização no Bling",
@@ -160,6 +160,54 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    p = INV.paraEtiqueta(p);",
    "para": "    ;"
+  },
+  {
+   "nome": "g3 o SKU do Bling em maiúsculas (a grafia perdida)",
+   "arquivo": "lib/galpao-volume.js",
+   "de": "const c = VOL.lerCodigo(sku); return c ? c.sku : sku; }",
+   "para": "return parte(dir, sku).base; }"
+  },
+  {
+   "nome": "l8 os saldos da posição perguntam pela caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "acharProduto(GVOL.skuDoBling(CACHE_DIR, x.sku), sinal).catch(",
+   "para": "acharProduto(x.sku, sinal).catch("
+  },
+  {
+   "nome": "c1 a busca por nome sem os volumes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "function itensPorNome(q, idx) { return comVolumes(itensPorNomeCru(q, idx)); }",
+   "para": "function itensPorNome(q, idx) { return itensPorNomeCru(q, idx); }"
+  },
+  {
+   "nome": "c2 a busca por nome marca o produto de 1 volume",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "return v && v.volumes >= 2 ? Object.assign({}, it, { volumes: v.volumes }) : it; });",
+   "para": "return v ? Object.assign({}, it, { volumes: v.volumes }) : Object.assign({}, it, { volumes: 1 }); });"
+  },
+  {
+   "nome": "i10 a etiqueta do celular com o EAN do produto na caixa 2",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (n >= 2 && p.sku) { var cod = p.sku + '-parte' + n;",
+   "para": "if (false) { var cod = p.sku + '-parte' + n;"
+  },
+  {
+   "nome": "h3 o celular imprime sem a peça do volume",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const et = INV.etiquetaCelular(p), dados = et.dados;",
+   "para": "const et = { titulo: p.nome, sku: p.sku }, dados = String(p.ean || '').replace(/\\D/g, '') || p.sku;"
+  },
+  {
+   "nome": "c3 o par daqui sem os volumes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "marcados(extra.filter((x) => !x.empresa), comVolumes);",
+   "para": "extra.filter((x) => !x.empresa);"
+  },
+  {
+   "nome": "c4 o par dela com o registro daqui",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(l) => (typeof viz.catalogo.comVolumes === 'function' ? viz.catalogo.comVolumes(l) : l));",
+   "para": "comVolumes);"
   }
  ]
 }

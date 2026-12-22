@@ -2422,11 +2422,11 @@ async function conectarQZ(){
 }
 /* 02/12 — o celular imprime a mesma identificação pelo serviço de impressão do aparelho. */
 function imprimirPeloCelular(p){
-  const dados = String(p.ean || '').replace(/\D/g, '') || p.sku;
+  const et = INV.etiquetaCelular(p), dados = et.dados;   /* (22/12, Codex #1452: o volume 2+ leva o código dele nas barras, não o EAN do produto) */
   const bits = window.EtiquetaEndereco.code128(dados, true);
   const barras = Array.from(bits.matchAll(/1+/g), m => '<rect x="' + (10 + m.index) + '" width="' + m[0].length + '" height="1"/>').join('');
   const folha = $('folhaEtiqueta');
-  folha.innerHTML = '<span class="titulo">' + esc(p.nome) + '</span><b>' + esc(p.sku) + '</b>' +
+  folha.innerHTML = '<span class="titulo">' + esc(et.titulo) + '</span><b>' + esc(et.sku) + '</b>' +
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (bits.length + 20) + ' 1" preserveAspectRatio="none">' + barras + '</svg><span>' + esc(dados) + '</span>';
   document.body.classList.add('imprimindo');
   window.print();

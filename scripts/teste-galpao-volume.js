@@ -188,11 +188,53 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     const pz2 = require('../lib/galpao-pesos').lerArquivo(cache);
     assert.ok(pz2.ok && !('TRIO-PARTE2' in pz2.skus) && pz2.skus.GH1T && pz2.skus.GH1T.bruto === 60, 'o peso da madrugada não dá à caixa o peso do produto do ID: ' + JSON.stringify(Object.keys(pz2.skus))); }
 
+  /* ═══ D2 — a 4ª rodada do Codex #1452 ═══ */
+  /* a grafia de quem perguntou vai pro Bling (o filtro `codigo` de lá distingue maiúscula de minúscula) */
+  assert.deepStrictEqual([GVOL.skuDoBling(cache, 'Gh1t-parte2'), GVOL.skuDoBling(cache, ' gh1t-PARTE2 '), GVOL.skuDoBling(cache, 'Gh1t'), GVOL.parte(cache, 'Gh1t-parte2').base], ['Gh1t', 'gh1t', 'Gh1t', 'GH1T'], 'o SKU do Bling com a grafia de quem perguntou; o `base` (pra comparar) em maiúsculas');
+  /* os saldos da POSIÇÃO inteira ("Já está nesta posição"): a caixa 2 pergunta ao Bling pelo produto dela; a chave da resposta é a caixa */
+  chamadas.length = 0;
+  r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-02-02', sku: 'GH1T-parte2', qtd: 1, produto: { nome: '📦 CAIXA 2/2 · Guincho' }, master: false });
+  assert.strictEqual(r.o.ok, true, JSON.stringify(r.o));
+  chamadas.length = 0;
+  r = await chamaL('GET', '/localizacao-saldos?endereco=A-01-02-02');
+  { const perguntados = chamadas.filter((c) => /^\/produtos\?/.test(c)).map((c) => decodeURIComponent((/codigo=([^&]+)/.exec(c) || [])[1] || ''));
+    assert.ok(perguntados.length >= 1 && perguntados.every((c) => c === 'GH1T'), 'os saldos da posição: o Bling é perguntado pelo GH1T, nunca por GH1T-parte2: ' + JSON.stringify(chamadas) + JSON.stringify(r.o));
+    assert.ok(r.o.saldos && 'GH1T-parte2' in r.o.saldos && !('GH1T' in r.o.saldos), 'a resposta continua com a chave da caixa: ' + JSON.stringify(r.o)); }
+  /* a busca por NOME (rotas-catalogo, de produção) diz os volumes — é o que acende o aviso da caixa 1 pra quem escolhe pelo nome */
+  { const CAT = require('../lib/checkout/rotas-catalogo');
+    const idxC = { 789: { sku: 'GH1T', nome: 'Guincho hidráulico', id: 11 }, 'sku:UM': { sku: 'UM', nome: 'Guincho pequeno', id: 12 } };
+    const hC = CAT.criar({ prefixo: '/good-checkout-offline', json: (res, st, obj) => { res.st = st; res.o = obj; }, blingGet: async () => ({ ok: false }), ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => idxC, salvarNoIndiceEan: () => {}, getPossiveisGtins: () => [], produtoDetalhe: async () => null,
+      primeiraImagem: () => '', locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}), CACHE_DIR: cache });
+    const rc = { writeHead() {}, end() {} };
+    await hC({ headers: {} }, rc, new URL('http://x/good-checkout-offline/buscar-produto-nome?q=guincho'), 'GET');
+    const porSku = {}; for (const it of rc.o.itens) porSku[it.sku] = it;
+    assert.deepStrictEqual([rc.st, porSku.GH1T.volumes, 'volumes' in porSku.UM, porSku.GH1T.ean], [200, 2, false, '789'], 'a busca por nome: o GH1T com volumes 2; o de 1 volume sem o campo — ' + JSON.stringify(rc.o.itens));
+    assert.ok(/conte só a CAIXA 1/.test(INV.avisoCaixaUm(porSku.GH1T)) && INV.avisoCaixaUm(porSku.UM) === '', 'e o aviso da caixa 1 acende com o que a busca por nome mandou');
+    /* com a vizinha: o PAR que vem pelo SKU (a `contraparte`) diz os volumes pelo registro da DONA dele — o daqui pelo daqui, o dela pelo dela */
+    const cacheG = path.join(tmp, 'girassol-backup-offline'); fs.mkdirSync(cacheG, { recursive: true });
+    VOL.marcar(cacheG, 'DUPLA', 3, 'Diego', T0);
+    const idxG = { 111: { sku: 'GH1T', nome: 'Talha da Girassol', id: 21 }, 222: { sku: 'DUPLA', nome: 'Bancada', id: 22 } };
+    idxC[333] = { sku: 'DUPLA', nome: 'Guincho duplo', id: 13 };
+    CAT.criar({ prefixo: '/girassol-backup-offline', json: () => {}, blingGet: async () => ({ ok: false }), ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => idxG, salvarNoIndiceEan: () => {}, getPossiveisGtins: () => [], produtoDetalhe: async () => null,
+      primeiraImagem: () => '', locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}), CACHE_DIR: cacheG });
+    const nome = async (q) => { const rr = { writeHead() {}, end() {} }; await hC({ headers: {} }, rr, new URL('http://x/good-checkout-offline/buscar-produto-nome?vizinha=1&q=' + q), 'GET'); return rr.o.itens.map((it) => [it.sku, it.empresa || 'good', it.contraparte === true, it.volumes]); };
+    assert.deepStrictEqual((await nome('talha')).sort(), [['GH1T', 'girassol', false, undefined], ['GH1T', 'good', true, 2]].sort(), 'o nome só dela: o par DAQUI vem com os 2 volumes daqui (lá o GH1T não é marcado)');
+    assert.deepStrictEqual((await nome('duplo')).sort(), [['DUPLA', 'girassol', true, 3], ['DUPLA', 'good', false, undefined]].sort(), 'o nome só daqui: o par DELA vem com os 3 volumes dela (aqui a DUPLA não é marcada)');
+    require('../lib/checkout/galpao-vizinha')._limpar(); }
+  /* a etiqueta pelo CELULAR: o volume 2 leva o código dele nas barras (nunca o EAN do produto), com as barras de produção */
+  { const etC = INV.etiquetaCelular(INV.paraEtiqueta(Object.assign({}, cx, { ean: '789' })));
+    assert.deepStrictEqual(etC, { dados: 'GH1T-parte2', titulo: 'VOLUME 2/2 · Guincho', sku: 'GH1T-parte2' }, 'a etiqueta da caixa 2 pelo celular');
+    assert.deepStrictEqual(INV.etiquetaCelular({ sku: 'GH1T', nome: 'Guincho', ean: '7.89', volumes: 2 }), { dados: '789', titulo: 'Guincho', sku: 'GH1T' }, 'a caixa 1 e o produto comum: o EAN, como sempre');
+    assert.deepStrictEqual(INV.etiquetaCelular({ sku: 'SEMEAN', nome: 'N' }), { dados: 'SEMEAN', titulo: 'N', sku: 'SEMEAN' }, 'sem EAN: o SKU');
+    const EE = require('../lib/checkout/painel/etiqueta-endereco');
+    assert.ok(/^1[01]+1$/.test(EE.code128(etC.dados, true)) && EE.code128(etC.dados, true) !== EE.code128('GH1T', true), 'as barras (de produção) aceitam o código da caixa'); }
+
   /* ═══ E — a página ═══ */
   const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
   assert.ok(html.includes("if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);"), 'toda busca de produto da página passa pela linha da caixa');
   assert.ok(html.includes("const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx);"), 'quem escolhe a caixa 1 vê o aviso');
   assert.ok(html.includes("    p = INV.paraEtiqueta(p);"), 'a etiqueta do 📍 Mapeamento passa pela forma da caixa');
+  assert.ok(html.includes("const et = INV.etiquetaCelular(p), dados = et.dados;") && html.includes("esc(et.titulo) + '</span><b>' + esc(et.sku) + '</b>'"), 'a etiqueta pelo celular usa o código e o título do volume');
   assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'galpao-kits.js'), 'utf8').includes("&& !require('./galpao-volume').parte(dir, p.chave)) idsContados.set("), 'a composição dos kits não acha produto pelo ID numa linha de caixa');
   const apv = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'galpao-aprovar.html'), 'utf8');
   assert.ok(apv.includes('id="cartaCaixas"') && apv.includes("$('cartaCaixas').hidden = !cxs.length;"), 'o ✅ Aprovar tem a carta das caixas');
