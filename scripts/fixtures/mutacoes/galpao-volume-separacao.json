@@ -74,7 +74,7 @@
   {
    "nome": "h1 a tela não diz o aviso",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "    if (r.aviso_volumes) dizer('msgListas', r.aviso_volumes, 'alerta');",
+   "de": "    if (r.aviso_volumes) dizer('msgBipe', r.aviso_volumes, 'alerta');",
    "para": ""
   },
   {

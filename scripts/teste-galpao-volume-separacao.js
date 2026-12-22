@@ -130,7 +130,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
 
   /* ═══ D — a tela ═══ */
   const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'separar.html'), 'utf8');
-  assert.ok(tela.includes("if (r.aviso_volumes) dizer('msgListas', r.aviso_volumes, 'alerta');") && tela.includes("textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : '')"), 'a tela diz o aviso dos volumes (na lista e na onda)');
+  assert.ok(tela.includes("if (r.aviso_volumes) dizer('msgBipe', r.aviso_volumes, 'alerta');") && tela.includes("textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : '')"), 'a tela diz o aviso dos volumes (na lista e na onda)');
   const rotas = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-galpao-separacao.js'), 'utf8');
   assert.ok(rotas.includes('if (r.ok && fh.aviso_volumes) r.aviso_volumes = fh.aviso_volumes;'), 'a onda leva o aviso');
   _fim = true;
