@@ -63,6 +63,14 @@
   /* (22/12) o mostrador do que falta guardar, no topo: uma linha, só quando há o que dizer */
   .faltam{font-size:15px;margin:6px 0 2px;padding:6px 10px;border-radius:9px;background:var(--carta2);border:1px solid var(--linha)} .faltam:empty{display:none}
   .faltam b, .faltam .nw{white-space:nowrap} .faltam .dev{color:var(--pedido);white-space:nowrap}
+  /* (22/12) 🧭 o roteiro de guardar: o botão na linha do mostrador; as paradas, uma por linha, com o 🗺️ Mapa de cada uma */
+  .topo-g{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .topo-g .faltam{flex:1 1 200px} .topo-g>#rotBt:empty{display:none}
+  .topo-g button{flex:none;min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}
+  #roteiro:empty{display:none} #roteiro .plano{margin:6px 0 4px}
+  .rot-p{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--linha);padding:6px 0 4px;margin-top:6px}
+  .rot-n{flex:none;min-width:22px;font-weight:700;color:var(--girassol)} .rot-c{flex:1;min-width:0} .rot-c b.pos{color:var(--texto);font-size:15px;white-space:nowrap}
+  .rot-c .lin{color:var(--texto)} .rot-c .lin .sub{font-size:12px}
+  a.rot-m{flex:none;font-size:12px;color:var(--calmo);text-decoration:none;border:1px solid var(--linha);border-radius:8px;padding:4px 8px;white-space:nowrap}
   #msgAcao:empty{display:none}   /* (o que o 📥 Guardar e o "não vem" disseram: só quando há o que dizer) */
   .sub{font-size:13px;color:var(--calmo)}
   .vazio{color:var(--calmo);padding:6px 0}
@@ -179,7 +187,8 @@
   <section class="carta">
     <h2>Notas de entrada</h2>
     <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
-    <div id="faltam" class="faltam" role="status"></div>
+    <div class="topo-g"><div id="faltam" class="faltam" role="status"></div><span id="rotBt"></span></div>
+    <div id="roteiro"></div>
     <div id="msg" class="msg" role="status"></div>
     <div id="msgAcao" class="msg" role="status" aria-live="polite"></div>
     <div id="notas" class="msg">carregando…</div>
@@ -424,6 +433,103 @@ function faltamHtml(aGuardar, faltamLer, lida){
     ' · <b>' + plural(prod, 'produto', 'produtos') + '</b> · <b>' + plural(pecas, 'peça', 'peças') + '</b>' +
     (semDestino ? ' · <span class="nw">⚠️ ' + plural(semDestino, 'linha', 'linhas') + ' sem SKU ou sem quantidade</span>' : '') + mais;
 }
+/* 22/12 — 🧭 O ROTEIRO DE GUARDAR (o dono: "será q já tem uma lógica? pro funcinoário ir guardando sem fazer muito ping pong e andar
+   desnecessariamente no galpão? … o roteiro tb seria legal … (ou melhor, 1 botão Mapa, caso o funcionário queira ver onde é). senão fica
+   muita informação na tela do celular"). O plano de TODAS as notas que faltam guardar numa lista só: cada PARADA é uma posição, com o que
+   vai nela, na ORDEM DE ANDAR da casa (a do endereço — a mesma da lista de separação, lib/galpao-separacao). Nenhuma conta é feita aqui:
+   cada posição e cada quantidade é a do servidor (/localizacao-guardar-onde, a mesma do 📍 Onde guardar de cada nota); o mesmo produto em
+   mais de uma nota é pedido UMA vez, somado (senão cada nota mediria a casa vazia de novo). O que o plano não deu lugar é DITO no fim
+   (nunca some). É sugestão: nada fica reservado — e, guardou alguma coisa, o roteiro avisa que ficou velho (🔄 Refazer).
+   `roteiro`: null | { linhas: [{ g, r } | { g, pula }], carregando, parado, de (a assinatura do que faltava quando foi montado) } */
+let roteiro = null;
+function gruposDoRoteiro(notas){
+  const grupos = [];
+  for (const n of notas) {
+    if (!temPlano(n)) continue;
+    for (const it of n.itens) {
+      const f = faltaDe(it);
+      if (!guardavel(it) || !f) continue;
+      const k = chave(it.codigo), nf = String(n.numero || '—'), g = grupos.find((x) => x.k === k);
+      if (g) { g.falta += f; if (g.nfs.indexOf(nf) < 0) g.nfs.push(nf); } else grupos.push({ k, it, falta: f, nfs: [nf] });
+    }
+  }
+  return grupos;
+}
+const assinaturaDe = (grupos) => grupos.map((g) => g.k + ':' + g.falta).sort().join('|');
+async function abrirRoteiro(refazer){
+  if (roteiro && !refazer) { roteiro = null; mostrar(ultima); return; }
+  if (!ultima) return;
+  const grupos = gruposDoRoteiro(ultima.notas);
+  const rt = { linhas: [], carregando: true, parado: null, de: assinaturaDe(grupos), total: grupos.length };
+  roteiro = rt; mostrar(ultima);
+  const dadas = [];
+  for (const g of grupos) {
+    if (!Number.isInteger(g.falta) || g.falta > 1000000) { rt.linhas.push({ g, pula: 'a quantidade não é em peças' }); continue; }
+    if (dadas.length > 300) { rt.parado = 'é muita coisa pra um roteiro só (mais de 300 posições) — guarde uma parte e refaça'; break; }
+    let r;
+    try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g.it.codigo) + '&qtd=' + g.falta + '&encher=1' + (dadas.length ? '&evitar=' + encodeURIComponent(dadas.join(',')) : '')); }
+    catch (e) { if (roteiro === rt) { rt.parado = e.message; rt.carregando = false; mostrar(ultima); } return; }
+    if (roteiro !== rt) return;   /* (fechado, ou refeito, no meio) */
+    rt.linhas.push({ g, r });
+    for (const c of usadasDe(r)) if (dadas.indexOf(c) < 0) dadas.push(c);
+    mostrar(ultima);
+  }
+  if (roteiro !== rt) return;
+  rt.carregando = false; mostrar(ultima);
+}
+/* as paradas (posição → o que vai nela) na ordem de andar, e o que ficou sem lugar. De cada produto: a 🏠 casa, as 📦 caixas da reserva e
+   as 🧩 soltas — cada posição com as peças que o servidor pôs nela; o que ele não pôs em lugar nenhum vai pro `sem` com o tamanho sabido */
+function paradasDoRoteiro(rt){
+  const mapa = {}, sem = [];
+  const por = (codigo, x) => { (mapa[codigo] || (mapa[codigo] = [])).push(x); };
+  for (const l of rt.linhas) {
+    const g = l.g;
+    if (l.pula) { sem.push({ g, texto: l.pula }); continue; }
+    const r = l.r || {}, d = r.divisao || {};
+    let posto = 0, dito = false;
+    if (d.casa && inteiroPos(d.casa.pecas) && typeof d.casa.codigo === 'string' && d.casa.codigo) { por(d.casa.codigo, { g, tipo: '🏠', pecas: d.casa.pecas, abrir: inteiroPos(d.casa.caixas_abertas) ? d.casa.caixas_abertas : 0 }); posto += d.casa.pecas; }
+    for (const [parte, tipo, tem] of [[r.reserva, '📦', d.reserva && inteiroPos(d.reserva.caixas)], [r.solta, '🧩', d.solta && inteiroPos(d.solta.pecas)]]) {
+      if (!tem) continue;
+      const e = parte && parte.encher;
+      if (!e) { sem.push({ g, texto: tipo === '📦' ? plural(d.reserva.caixas, 'caixa fechada', 'caixas fechadas') + ' sem posição sugerida' : plural(d.solta.pecas, 'peça solta', 'peças soltas') + ' sem posição sugerida' }); dito = true; continue; }
+      for (const x of (Array.isArray(e.posicoes) ? e.posicoes : [])) {
+        if (!x || typeof x.codigo !== 'string' || !x.codigo || !inteiroPos(x.pecas)) continue;
+        por(x.codigo, { g, tipo, pecas: x.pecas, caixas: inteiroPos(x.caixas) ? x.caixas : 0 }); posto += x.pecas;
+      }
+      if (inteiroPos(e.falta)) { sem.push({ g, texto: plural(e.falta, 'peça', 'peças') + ' sem lugar certo (sem medida, ou sem posição livre)' }); dito = true; }
+    }
+    /* (o que o plano não pôs em posição nenhuma e ninguém disse: dito pelo que falta — nunca some) */
+    if (posto < g.falta && !dito) sem.push({ g, texto: posto ? plural(g.falta - posto, 'peça', 'peças') + ' sem posição sugerida' : 'sem posição sugerida' });
+  }
+  return { paradas: Object.keys(mapa).sort().map((codigo) => ({ codigo, itens: mapa[codigo] })), sem };
+}
+function roteiroBotaoHtml(aGuardar){
+  if (!roteiro && !aGuardar.some(temPlano)) return '';
+  return '<button type="button" data-acao="roteiro" aria-expanded="' + !!roteiro + '">' + (roteiro ? '▴ Fechar roteiro' : '🧭 Roteiro') + '</button>';
+}
+function roteiroHtml(){
+  const rt = roteiro;
+  if (!rt || !ultima) return '';
+  const nomeDe = (g) => '<b>' + esc(g.it.descricao || g.it.codigo) + '</b> <span class="sub">· SKU ' + esc(g.it.codigo) + ' · NF ' + g.nfs.map(esc).join(', ') + '</span>';
+  const { paradas, sem } = paradasDoRoteiro(rt);
+  let h = '<div class="plano"><div class="pl-tit">🧭 Roteiro de guardar <span class="sub">· na ordem de andar · sugestão: nada fica reservado</span></div>';
+  if (rt.de !== assinaturaDe(gruposDoRoteiro(ultima.notas))) h += '<div class="pl-it pl-av">⚠️ A lista mudou depois deste roteiro (alguma coisa foi guardada, ou chegou nota). <button type="button" data-acao="roteiro-refazer">🔄 Refazer</button></div>';
+  h += paradas.map((p, i) => '<div class="rot-p"><span class="rot-n">' + (i + 1) + '.</span><div class="rot-c"><b class="pos">' + esc(p.codigo) + '</b>' +
+    p.itens.map((x) => '<div class="lin">' + x.tipo + ' <b>' + (x.caixas ? plural(x.caixas, 'cx', 'cx') + ' (' + num(x.pecas) + ')' : num(x.pecas)) + '</b> × ' + nomeDe(x.g) + (x.abrir ? ' <span class="sub">· abra ' + plural(x.abrir, 'caixa', 'caixas') + '</span>' : '') + '</div>').join('') +
+    '</div><a class="rot-m" href="' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(p.codigo)) + '" target="_blank" rel="noopener" title="Ver onde fica no mapa do galpão">🗺️ Mapa</a></div>').join('');
+  if (rt.carregando) h += '<div class="pl-it">montando o roteiro… (' + rt.linhas.length + ' de ' + rt.total + (rt.total === 1 ? ' produto' : ' produtos') + ')</div>';
+  if (rt.parado) h += '<div class="pl-it pl-av">⚠️ O roteiro parou aqui: ' + esc(rt.parado) + '</div>';
+  if (sem.length) h += '<div class="pl-it"><div class="pl-av">⚠️ Sem lugar no roteiro — escolha na hora, pelo 📥 Guardar de cada um:</div>' + sem.map((x) => '<div class="lin">' + nomeDe(x.g) + ' — ' + esc(x.texto) + '</div>').join('') + '</div>';
+  if (!rt.carregando && !rt.parado) h += '<div class="pl-tot">' + (paradas.length ? 'Total: ' + plural(paradas.length, 'parada', 'paradas') + ' · ' + plural(rt.linhas.length, 'produto', 'produtos') : 'Nenhuma posição sugerida') + '</div>';
+  /* os avisos do servidor (o que não leu em cada empresa, as medidas, os de cada produto), cada um uma vez */
+  const avs = [];
+  for (const l of rt.linhas) {
+    if (!l.r) continue;
+    const d = l.r.divisao || {};
+    for (const x of [].concat(l.r.avisos || [], d.avisos || [], (l.r.reserva && l.r.reserva.avisos) || [], (l.r.solta && l.r.solta.avisos) || [], l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x && avs.indexOf(x) < 0) avs.push(x);
+  }
+  return h + avs.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
+}
 function mostrar(r){
   ultima = r;
   /* (Codex #1179) a lista que ainda não veio inteira nenhuma vez não é "nenhuma nota"; a última leitura que falhou é dita */
@@ -440,6 +546,7 @@ function mostrar(r){
     : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>'
     : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
   $('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);
+  $('rotBt').innerHTML = roteiroBotaoHtml(aGuardar); $('roteiro').innerHTML = roteiroHtml();   /* (22/12) */
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
     (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
@@ -919,6 +1026,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
   else if (a === 'plano' && ultima) abrirPlano(bt.dataset.id);   /* (17/12, 6g3b) */
+  else if (a === 'roteiro' && ultima) abrirRoteiro(false);   /* (22/12) */
+  else if (a === 'roteiro-refazer' && ultima) abrirRoteiro(true);
   else if (a === 'origem' && ultima) abrirOrigem(bt.dataset.id);   /* (21/12) */
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
   else if (a === 'fora-sim') marcarFora(bt.dataset.id, false);
