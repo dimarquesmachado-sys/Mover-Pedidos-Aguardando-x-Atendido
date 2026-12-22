@@ -134,7 +134,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/fiscal/` — Bling, NF-e e os fluxos fiscais
 
-- `lib/fiscal/bling-api.js` — cliente da API do Bling, com as pausas por empresa (a cota é da conta).
+- `lib/fiscal/bling-api.js` — cliente da API do Bling, com as pausas por empresa (a cota é da conta). (22/12, auditoria A057) As listas do F1/F2/F3 mantêm o teto de páginas por rodada, mas andam por FAIXAS: a lista leva a `cobertura` (inteira × pedaço) e a faixa passa pra seguinte quando o fluxo avisa (`cobertura.rodadaFeita(idsAvaliados, idsDaFila)`) que o rodízio deu a vez a todos dela.
 - `lib/fiscal/classificar-full-ml.js` — diz se um pedido do ML é Full (quem emite a nota é o ML) — sim, não ou "não deu pra saber".
 - `lib/fiscal/criar-modulo.js` — fábrica do módulo fiscal de uma empresa (rotinas, rotas e crons a partir da configuração).
 - `lib/fiscal/f2-adiados.js` — lista durável dos pedidos que o ML adiou, pro F2 não perdê-los fora da janela.

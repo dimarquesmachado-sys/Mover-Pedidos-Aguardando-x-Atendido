@@ -1,0 +1,38 @@
+{
+ "origem": "22/12 — a nota do Lucro Bruto dizia 'despesas do ML' com a Shopee somada",
+ "testes": [
+  "scripts/teste-dash-nota-despesas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a nota chama o ML + Shopee de 'ML' (o defeito)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const quais = (dMl && dShp) ?",
+   "para": "const quais = (false) ?"
+  },
+  {
+   "nome": "n2 só Shopee é chamada de ML",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(dShp ? 'da Shopee' : 'do ML')",
+   "para": "('do ML')"
+  },
+  {
+   "nome": "n3 o total perde a Shopee",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const d = Math.round((dMl + dShp)*100)/100;",
+   "para": "const d = Math.round((dMl)*100)/100;"
+  },
+  {
+   "nome": "n4 as partes trocadas",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'</b> (ML '+BRL(dMl)+' + Shopee '+BRL(dShp)+')'",
+   "para": "'</b> (ML '+BRL(dShp)+' + Shopee '+BRL(dMl)+')'"
+  },
+  {
+   "nome": "n5 a explicação não cita a carteira da Shopee",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "impostos e os d\\u00e9bitos na carteira da Shopee s\\u00e3o",
+   "para": "e impostos s\\u00e3o"
+  }
+ ]
+}
