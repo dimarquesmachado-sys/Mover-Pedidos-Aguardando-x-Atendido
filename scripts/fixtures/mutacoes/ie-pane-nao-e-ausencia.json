@@ -1,0 +1,116 @@
+{
+ "origem": "22/12 (Codex A067) — pane na consulta da IE virava 'sem IE' por 24 h",
+ "testes": [
+  "scripts/teste-ie-pane-nao-e-ausencia.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 (A067) HTTP fora do ar da CNPJá vira ausência (o defeito)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "return resp.status === 404 ? null : _PANE; }",
+   "para": "return null; }"
+  },
+  {
+   "nome": "i2 o 404 da CNPJá vira pane",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "return resp.status === 404 ? null : _PANE; }",
+   "para": "return _PANE; }"
+  },
+  {
+   "nome": "i3 rede caída na CNPJá vira ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "console.error(`[${rotulo} nfBlingApi] Erro CNPJá:`, e.message);\n    return _PANE;",
+   "para": "console.error(`[${rotulo} nfBlingApi] Erro CNPJá:`, e.message);\n    return null;"
+  },
+  {
+   "nome": "i4 HTTP fora do ar do Sintegra vira ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "console.log(`[${rotulo} nfBlingApi] SintegraWS HTTP ${resp.status}`); return _PANE; }",
+   "para": "console.log(`[${rotulo} nfBlingApi] SintegraWS HTTP ${resp.status}`); return null; }"
+  },
+  {
+   "nome": "i5 rede caída no Sintegra vira ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "console.error(`[${rotulo} nfBlingApi] Erro SintegraWS:`, e.message);\n    return _PANE;",
+   "para": "console.error(`[${rotulo} nfBlingApi] Erro SintegraWS:`, e.message);\n    return null;"
+  },
+  {
+   "nome": "i6 corpo de erro do Sintegra vira ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": " || String(data.status || '').toUpperCase() === 'ERROR') return _PANE;",
+   "para": ") return _PANE;"
+  },
+  {
+   "nome": "i7 a pane usa o prazo longo",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "((hit && hit.pane) ? IE_PANE_TTL_MS : IE_CACHE_NEG_TTL_MS)",
+   "para": "IE_CACHE_NEG_TTL_MS"
+  },
+  {
+   "nome": "i8 sem teto de tentativas (gasta consulta sem fim)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "if (!resultado && pane && _vezes <= IE_PANE_MAX) {",
+   "para": "if (!resultado && pane) {"
+  },
+  {
+   "nome": "i9 a contagem das panes não anda",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "const _vezes = (hit && hit.pane) ? hit.pane + 1 : 1;",
+   "para": "const _vezes = 1;"
+  },
+  {
+   "nome": "i10 a pane da CNPJá não é lembrada quando o Sintegra não existe",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "let pane = resultado === _PANE;",
+   "para": "let pane = false;"
+  },
+  {
+   "nome": "i11 o Sintegra em pane vale como ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "if (sint === _PANE) pane = true;",
+   "para": "if (sint === _PANE) pane = false;"
+  },
+  {
+   "nome": "i12 o Sintegra respondendo sem IE não conclui",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "else if (SINTEGRA_TOKEN) pane = false;",
+   "para": "else if (false) pane = false;"
+  },
+  {
+   "nome": "i13 sem Sintegra configurado, a pane da CNPJá some",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "else if (SINTEGRA_TOKEN) pane = false;",
+   "para": "else pane = false;"
+  },
+  {
+   "nome": "i14 a ausência comprovada vira pane",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "cache[chave] = { ts: Date.now(), resultado: resultado || null };\n  }",
+   "para": "cache[chave] = { ts: Date.now(), resultado: resultado || null, pane: resultado ? undefined : 1 };\n  }"
+  },
+  {
+   "nome": "i15 corpo que não é objeto na CNPJá vira ausência",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "    if (!data || typeof data !== 'object' || Array.isArray(data)) return _PANE;\n    const regs",
+   "para": "    if (!data) return null;\n    const regs"
+  },
+  {
+   "nome": "i16 o intervalo curto ignora o ambiente",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "_num(process.env.IE_PANE_MIN, 30, 1) * 60 * 1000",
+   "para": "30 * 60 * 1000"
+  },
+  {
+   "nome": "i17 o teto ignora o ambiente",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "Math.floor(_num(process.env.IE_PANE_MAX, 4, 0))",
+   "para": "4"
+  },
+  {
+   "nome": "i18 a desistência não avisa",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "if (!resultado && pane) console.warn(",
+   "para": "if (false) console.warn("
+  }
+ ]
+}
