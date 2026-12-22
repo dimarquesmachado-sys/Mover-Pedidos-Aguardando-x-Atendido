@@ -8,20 +8,20 @@
   {
    "nome": "v1 a caixa sem as visitas do produto",
    "arquivo": "lib/galpao-giro.js",
-   "de": "for (let i = 2; i <= n; i++) doPedido.set(sku + '-PARTE' + i, q); }",
-   "para": "for (let i = 2; i <= 0; i++) doPedido.set(sku + '-PARTE' + i, q); }"
+   "de": "for (let i = 2; i <= n; i++) { doPedido.set(sku + '-PARTE' + i, q); caixas[sku + '-PARTE' + i] = sku; } }",
+   "para": "for (let i = 2; i <= 0; i++) { doPedido.set(sku + '-PARTE' + i, q); caixas[sku + '-PARTE' + i] = sku; } }"
   },
   {
    "nome": "v2 a caixa sempre com 1 peça",
    "arquivo": "lib/galpao-giro.js",
-   "de": "doPedido.set(sku + '-PARTE' + i, q); }",
-   "para": "doPedido.set(sku + '-PARTE' + i, 1); }"
+   "de": "doPedido.set(sku + '-PARTE' + i, q); caixas[",
+   "para": "doPedido.set(sku + '-PARTE' + i, 1); caixas["
   },
   {
    "nome": "v3 só a caixa 2 (a 3 some)",
    "arquivo": "lib/galpao-giro.js",
-   "de": "if (Number.isInteger(n) && n >= 2 && n <= 9) for (let i = 2; i <= n; i++) doPedido.set(",
-   "para": "if (Number.isInteger(n) && n >= 2 && n <= 9) for (let i = 2; i <= 2; i++) doPedido.set("
+   "de": "if (Number.isInteger(n) && n >= 2 && n <= 9) for (let i = 2; i <= n; i++) { doPedido.set(",
+   "para": "if (Number.isInteger(n) && n >= 2 && n <= 9) for (let i = 2; i <= 2; i++) { doPedido.set("
   },
   {
    "nome": "v4 volumes fora de 2 a 9 viram caixas",
@@ -64,6 +64,48 @@
    "arquivo": "lib/galpao-giro.js",
    "de": "const textoVolumes = (r) => (r && r.ok && r.volumes_erro ?",
    "para": "const textoVolumes = (r) => (r && r.volumes_erro ?"
+  },
+  {
+   "nome": "k1 a caixa classificada pela conta dela (o Codex #1459)",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const cxs = objeto(cont.caixas) ? cont.caixas : {}, ehCaixa",
+   "para": "const cxs = {}, ehCaixa"
+  },
+  {
+   "nome": "k2 a caixa anda o acumulado do ABC",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    if (cx) antes -= p.visitas;   /* (a caixa não anda",
+   "para": "    if (false) antes -= p.visitas;   /* (a caixa não anda"
+  },
+  {
+   "nome": "k3 a caixa soma no total de visitas",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "s + (ehCaixa(sku) ? 0 : p.visitas), 0);",
+   "para": "s + p.visitas, 0);"
+  },
+  {
+   "nome": "k4 a caixa sem herdar a classe",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    c.classe = b.classe == null ? null : b.classe;\n",
+   "para": ""
+  },
+  {
+   "nome": "k5 a temporada do produto não vai pra caixa",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "    herdarClasse(r.produtos, r.caixas);   /* (22/12: a 🌦️ temporada",
+   "para": "    /* (22/12: a 🌦️ temporada"
+  },
+  {
+   "nome": "k6 a caixa conta nas classes do resumo",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "const classe = cx || !temDado || !total ? null :",
+   "para": "const classe = !temDado || !total ? null :"
+  },
+  {
+   "nome": "k7 o contar não diz quem é caixa de quem",
+   "arquivo": "lib/galpao-giro.js",
+   "de": "Object.keys(caixas).length ? { caixas } : {});",
+   "para": "{});"
   }
  ]
 }

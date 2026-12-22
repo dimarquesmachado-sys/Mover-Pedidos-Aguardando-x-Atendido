@@ -42,6 +42,29 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([Object.keys(sem.produtos).sort(), sem.juntos.GH1T], [['GH1T', 'P1', 'TRIO'], { P1: 2 }], 'sem `volumesDe`: como antes desta regra');
   for (const ruim of [() => 'x', () => 1.5, () => 10, () => null, () => 0]) assert.deepStrictEqual(Object.keys(GI.contar(conf, kits, { agora: AG, volumesDe: ruim }).produtos).sort(), ['GH1T', 'P1', 'TRIO'], 'volumes que não são de 2 a 9: nenhuma caixa');
 
+  assert.deepStrictEqual([c.caixas, 'caixas' in sem], [{ 'GH1T-PARTE2': 'GH1T', 'TRIO-PARTE2': 'TRIO', 'TRIO-PARTE3': 'TRIO' }, false], 'o contar diz quem é caixa de quem');
+  /* (Codex #1459) A CLASSE DA CAIXA É A DO PRODUTO — o caso do Codex: 20 dias, 90 pedidos do FAST e 5 do MID (2 volumes). Pela conta,
+     com as mesmas visitas, o MID dava B e a caixa dele C. E a caixa não muda a classe de ninguém nem o total de visitas */
+  { const prod = (v) => ({ visitas: v, pecas: v, pecas_visita: [1] });
+    const base = { de: '2026-11-27', ate: '2026-12-16', dias: 30, dias_de_dado: 20, pedidos: 95, nao_sabidos: { pedidos: 0, itens: 0, por_motivo: {}, exemplos: [] }, juntos: {} };
+    const semCx = GI.classificar(Object.assign({}, base, { produtos: { FAST: prod(90), MID: prod(5) } }));
+    const comCx = GI.classificar(Object.assign({}, base, { produtos: { FAST: prod(90), MID: prod(5), 'MID-PARTE2': prod(5) }, caixas: { 'MID-PARTE2': 'MID' } }));
+    assert.deepStrictEqual([semCx.produtos.MID.classe, comCx.produtos.MID.classe, comCx.produtos['MID-PARTE2'].classe, comCx.produtos['MID-PARTE2'].do_volume, comCx.produtos.FAST.classe], ['B', 'B', 'B', 'MID', 'A'], 'a caixa com a classe do produto dela');
+    assert.deepStrictEqual([comCx.visitas, comCx.classes, semCx.visitas, semCx.classes], [95, { A: 1, B: 1, C: 0 }, 95, { A: 1, B: 1, C: 0 }], 'o total de visitas e as classes do resumo são os dos PRODUTOS (a caixa não conta de novo)');
+    /* a caixa não empurra os outros: três produtos de 2 volumes na frente não mudam a classe de quem vem depois */
+    const ps = { A1: prod(40), A2: prod(40), Z: prod(20) }, pc = Object.assign({}, ps, { 'A1-PARTE2': prod(40), 'A2-PARTE2': prod(40) });
+    const s1 = GI.classificar(Object.assign({}, base, { produtos: ps })), s2 = GI.classificar(Object.assign({}, base, { produtos: pc, caixas: { 'A1-PARTE2': 'A1', 'A2-PARTE2': 'A2' } }));
+    assert.deepStrictEqual(['A1', 'A2', 'Z'].map((k) => s2.produtos[k].classe), ['A1', 'A2', 'Z'].map((k) => s1.produtos[k].classe), 'com as caixas, a classe dos produtos é a mesma de sem elas');
+    /* a caixa cujo produto não está na conta: entra na conta como um código qualquer (não some, não herda de ninguém) */
+    const orf = GI.classificar(Object.assign({}, base, { produtos: { FAST: prod(90), 'X-PARTE2': prod(5) }, caixas: { 'X-PARTE2': 'X' } }));
+    assert.deepStrictEqual([orf.produtos['X-PARTE2'].classe, orf.visitas], ['B', 95]);
+    /* a 🌦️ temporada: o produto elevado leva a caixa junto; sem temporada no produto, a caixa não fica com marca velha */
+    const pr = { MID: { classe: 'A', temporada: { classe: 'A', classe_hoje: 'C' } }, 'MID-PARTE2': { classe: 'C' }, OUT: { classe: 'B' }, 'OUT-PARTE2': { classe: 'C', temporada: { classe: 'A' } } };
+    GI.herdarClasse(pr, { 'MID-PARTE2': 'MID', 'OUT-PARTE2': 'OUT', 'SUMIU-PARTE2': 'SUMIU' });
+    assert.deepStrictEqual([pr['MID-PARTE2'], pr['OUT-PARTE2']], [{ classe: 'A', do_volume: 'MID', temporada: { classe: 'A', classe_hoje: 'C' } }, { classe: 'B', do_volume: 'OUT' }], 'a classe e a marca da temporada do produto');
+    assert.deepStrictEqual([GI.herdarClasse(null, {}), GI.herdarClasse(pr, null)], [null, pr]);
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'lib', 'galpao-giro.js'), 'utf8').includes("    r.produtos = tp.produtos;\n    herdarClasse(r.produtos, r.caixas);"), 'a rodada herda de novo DEPOIS da temporada (a peça que herda: provada acima)'); }
+
   /* ═══ B — a rodada da empresa ═══ */
   const dir = path.join(tmp, 'good'); fs.mkdirSync(dir, { recursive: true });
   /* 20 dias de pedidos: o guincho em 30 (A), o P1 em 6, o raro em 1 */
@@ -58,6 +81,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual([r.ok, r.com_classe, r.produtos, 'volumes_erro' in r], [true, true, 4, false], JSON.stringify(r));
   let g = GG.ler().dados.produtos;
   assert.deepStrictEqual([g.GH1T.classe, g['GH1T-PARTE2'].classe, g['GH1T-PARTE2'].visitas, g.GH1T.visitas], ['A', 'A', 30, 30], 'a caixa 2 com a classe e as visitas do produto');
+  assert.deepStrictEqual([r.visitas, r.classes.A + r.classes.B + r.classes.C, g['GH1T-PARTE2'].do_volume], [37, 3, 'GH1T'], 'o resumo da madrugada conta os 3 PRODUTOS e as 37 visitas deles (a caixa não entra de novo)');
   assert.deepStrictEqual([g.GH1T.volume_peca_cm3, g.GH1T.volume_fonte, g['GH1T-PARTE2'].volume_peca_cm3, g['GH1T-PARTE2'].fluxo_cm3_dia], [100000, 'peca', null, null],
     'sem nada informado: a caixa 1 com o volume do Bling (o produto inteiro); a caixa 2 SEM volume e sem fluxo (null) — nunca o do produto');
   assert.deepStrictEqual(g.GH1T.afins.map((x) => [x.sku, x.afinidade, x.juntos]), [['GH1T-PARTE2', 1, 30]], 'o produto e a caixa dele saem sempre juntos');
