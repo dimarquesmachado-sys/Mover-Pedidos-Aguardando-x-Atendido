@@ -1,0 +1,74 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A024 — “Uma tentativa sem resposta conclusiva pode encerrar a fila como pedido excluído”",
+ "testes": [
+  "scripts/teste-sync-excluido-so-confirmado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 (A024) o 404 da troca volta a dar o pedido por excluído",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        } catch (e) {}\n        if (situAtual && situAtual !== SIT_ATENDIDO) {",
+   "para": "        } catch (e) {}\n        if (!situAtual && Number(r.status) === 404) sumiu = true;\n        if (situAtual && situAtual !== SIT_ATENDIDO) {"
+  },
+  {
+   "nome": "x2 (A024) o 404 da consulta não encerra mais",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (g && Number(g.status) === 404) sumiu = true;",
+   "para": "void 0;"
+  },
+  {
+   "nome": "x3 (A024) qualquer erro da consulta encerra",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (g && Number(g.status) === 404) sumiu = true;",
+   "para": "if (g && !g.ok) sumiu = true;"
+  },
+  {
+   "nome": "x4 (A024) a situação lida de resposta de erro",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "const ped = g && g.ok && g.data && (g.data.data || g.data);",
+   "para": "const ped = g && g.data && (g.data.data || g.data);"
+  },
+  {
+   "nome": "x5 (A024) a situação de outro pedido vale",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (ped && String(ped.id) === String(id)) situAtual = ped.situacao && Number(ped.situacao.id);",
+   "para": "if (ped) situAtual = ped.situacao && Number(ped.situacao.id);"
+  },
+  {
+   "nome": "x6 (A024) a causa não fica dita",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "e.sync_erro = String(r.status || 'err') + (semConfirmar ? ' · consulta do pedido: ' + consulta : ''); }, geracao);",
+   "para": "e.sync_erro = String(r.status || 'err'); }, geracao);"
+  },
+  {
+   "nome": "x7 (A024) a causa dita mesmo com a consulta respondida",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "const semConfirmar = !situAtual && consulta !== '200';",
+   "para": "const semConfirmar = true;"
+  },
+  {
+   "nome": "x8 (A024) o log sem a causa",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "` — consulta do pedido: ${consulta}; fica na fila, tenta no próximo ciclo` : ''));",
+   "para": "`` : ''));"
+  },
+  {
+   "nome": "x9 (A024) outro pedido no lugar sem dizer",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "else if (ped) consulta = 'outro pedido';",
+   "para": "void 0;"
+  },
+  {
+   "nome": "x10 (A024) a consulta sem resposta marca sincronizado",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "e.sync_erro = String(r.status || 'err') + (semConfirmar ? ' · consulta do pedido: ' + consulta : ''); }, geracao);",
+   "para": "e.sincronizado = true; e.sync_erro = String(r.status || 'err') + (semConfirmar ? ' · consulta do pedido: ' + consulta : ''); }, geracao);"
+  },
+  {
+   "nome": "x11 (A024) o status da consulta não entra na causa",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (g && Number(g.status)) consulta = String(Number(g.status));",
+   "para": "void 0;"
+  }
+ ]
+}

@@ -70,6 +70,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
       const _n3 = _p.length;
       _p = _p.replace(/\n[ \t]*painel_versao: versaoDoPainelServido\(\),[^\n]*/, '');
       assert.ok(_p.length < _n3 && !/painel_versao/.test(_p), emp + ': o acréscimo da impressão digital do painel não está na /lista da peça como registrado');
+      /* 22/12 (auditoria A018): TROCA de propósito nas três — o "finalizados hoje" conta pelo dia do GALPÃO (São Paulo), o mesmo
+         do 🕘 Histórico; em UTC ele virava às 21h de Brasília (provado em scripts/teste-finalizados-hoje.js). Volta pro que a empresa tinha. */
+      const _a18 = "      /* (22/12 — auditoria A018) o dia do GALPÃO (São Paulo), o mesmo do 🕘 Histórico — em UTC o contador virava às 21h */\n      const finalizadosHoje = require('../dia-operacional').finalizadosNoDia(conf, Date.now());";
+      assert.strictEqual(_p.split(_a18).length, 2, emp + ': a troca do "finalizados hoje" pelo dia do galpão não está na /lista da peça como registrada');
+      _p = _p.split(_a18).join("      const hoje = new Date().toISOString().slice(0, 10);\n      const finalizadosHoje = Object.values(conf).filter(c => c && String(c.conferido_em || '').slice(0, 10) === hoje).length;");
     }
     if (emp === 'amb') _p = _p.split('mmEtq = mmEtiquetas();').join("mmEtq = require('../amb-mm-etiquetas');");
     else _p = _p.replace(/let mmEtq = null;\n[ \t]*try \{ mmEtq = mmEtiquetas\(\); \} catch \(e\) \{ mmEtq = null; \}[^\n]*/, "const mmEtq = require('../" + emp + "-mm-etiquetas');").split('if (mmEtq) for (const c of').join('for (const c of');
