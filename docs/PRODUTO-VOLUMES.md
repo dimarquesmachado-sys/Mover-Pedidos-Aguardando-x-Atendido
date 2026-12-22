@@ -97,7 +97,14 @@ de novo.
     nem a localização, nem a pergunta de kit); o saldo e a fila de pedidos dela são os **do produto**. Na tela, a busca do código da
     caixa vira a linha dela (`inventario-galpao.js` › `caixaDaBusca`), e quem escolhe a caixa 1 vê o aviso de onde contar as outras.
   - [ ] O peso e a medida de cada caixa (a ⚖️ trava do peso e o 📏 espaço ainda não sabem os da caixa 2+: "não sei").
-  - [ ] A separação: a lista mandar buscar cada caixa na posição dela (hoje ela baixa só o SKU, a caixa 1).
+  - [x] **A separação (22/12)** — o dono: "Mandar buscar as 2 caixas". Ao criar a lista (e a onda), cada caixa 2+ entra no pedido como
+    uma linha a mais, na mesma quantidade (`lib/galpao-volume.js` › `itensComCaixas`, em `rotas-galpao-separacao.js` › `filaDeHoje`):
+    a lista manda buscar na posição DELA, o bipe é o da etiqueta DELA (`GH1T-parte2` — o EAN, que é o da caixa 1, não vale nessa
+    linha) e a baixa é na linha DELA do estoque. A lista só fecha com as duas; a caixa 2 que ninguém contou fica "sem posição" (dito,
+    não escondido). A trava da finalização do checkout espera a caixa 2 dos pedidos cuja lista a levou. O pedido que já estava
+    numa lista quando o produto foi marcado: a próxima lista criada leva a caixa 2 dele como diferença (`mudou`). O registro dos
+    volumes que não lê não para a separação: a lista sai sem as caixas 2+ e a tela avisa (`aviso_volumes`).
+    - Falta: o lugar do 🛒 carrinho pela medida da caixa (a linha da caixa vai sem medida: o maior lugar livre, marcado).
   - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
   - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
 

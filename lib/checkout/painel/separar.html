@@ -564,6 +564,7 @@ async function criarLista(){
     if (vez !== vezLista) return;   /* (abriu outra lista enquanto esta era criada: vale a outra) */
     parteAtual = null;   /* (06/12, passo 9: dividida, a tela pergunta qual parte é a sua) */
     mostrarLista(l);
+    if (r.aviso_volumes) dizer('msgListas', r.aviso_volumes, 'alerta');   /* (22/12: os volumes dos produtos não leram — a lista saiu sem a caixa 2) */
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
     if (e.resposta && (e.resposta.em_uso || e.resposta.desligado)) carregarCarrinhos();   /* (08/12: o carrinho que alguém pegou antes sai da escolha; 09/12: o carrinho desligado nas ⚙️ Configurações, a escolha sai) */
@@ -600,7 +601,7 @@ async function criarOnda(){
   dizer('msgListas', 'criando a onda…');
   try {
     const r = await api('/separar-onda', { mkt: mktEscolhido });
-    dizer('msgListas', textoDaOnda(r), r.erro ? 'alerta' : '');
+    dizer('msgListas', textoDaOnda(r) + (r.aviso_volumes ? ' ' + r.aviso_volumes : ''), r.erro || r.aviso_volumes ? 'alerta' : '');   /* (22/12: os volumes que não leram) */
   } catch (e) {
     dizer('msgListas', (e.resposta && e.resposta.vazio ? '' : 'Não criou: ') + e.message, e.resposta && e.resposta.vazio ? 'alerta' : 'erro');
   } finally { bt.disabled = false; carregarListas(); }
