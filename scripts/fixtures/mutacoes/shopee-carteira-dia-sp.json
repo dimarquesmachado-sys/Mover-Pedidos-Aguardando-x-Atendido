@@ -1,0 +1,26 @@
+{
+ "origem": "22/12 — recarga de Ads de 20/12 22:35 caía no dia 21 (corte em UTC)",
+ "testes": [
+  "scripts/teste-shopee-carteira-dia-sp.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o dia começa em UTC (o defeito)",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "Date.parse(de + 'T00:00:00-03:00')",
+   "para": "Date.parse(de + 'T00:00:00Z')"
+  },
+  {
+   "nome": "s2 o dia termina em UTC",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "Date.parse(ate + 'T23:59:59-03:00')",
+   "para": "Date.parse(ate + 'T23:59:59Z')"
+  },
+  {
+   "nome": "s3 a recarga volta ao nome cru",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  SVS_PAYMENT_DEDUCT: '📢 Recarga de Ads (paga da carteira)',",
+   "para": "  SVS_X: '',"
+  }
+ ]
+}
