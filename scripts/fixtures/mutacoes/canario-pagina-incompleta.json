@@ -1,0 +1,74 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A050 — “O canário aceita páginas incompletas como fim das vendas”",
+ "testes": [
+  "scripts/teste-canario-pagina-incompleta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 (A050) Shopee: tem mais sem cursor encerra como fim",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (resp.more && !resp.next_cursor) return { incompleto: true, motivo: 'a Shopee avisou que há mais pedidos e não mandou o cursor da página seguinte' };",
+   "para": "void 0;"
+  },
+  {
+   "nome": "i2 (A050) Shopee: a lista que não é lista passa",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (resp.order_list != null && !Array.isArray(resp.order_list)) return { incompleto: true, motivo: 'a Shopee devolveu a lista de pedidos num formato que não é lista' };",
+   "para": "if (resp.order_list != null && !Array.isArray(resp.order_list)) resp.order_list = [];"
+  },
+  {
+   "nome": "i3 (A050) Shopee: vazio conclusivo vira incompleto",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (resp.order_list != null && !Array.isArray(resp.order_list)) return",
+   "para": "if (!Array.isArray(resp.order_list)) return"
+  },
+  {
+   "nome": "i4 (A050) TikTok: sem a coleção passa como vazio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (!Array.isArray(d.orders) && !(d.orders == null && d.total_count != null && Number(d.total_count) === 0)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "i5 (A050) TikTok: total 0 dito vira incompleto",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (!Array.isArray(d.orders) && !(d.orders == null && d.total_count != null && Number(d.total_count) === 0)) {",
+   "para": "if (!Array.isArray(d.orders)) {"
+  },
+  {
+   "nome": "i6 (A050) TikTok: sem coleção e sem total passa",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "d.orders == null && d.total_count != null && Number(d.total_count) === 0)) {",
+   "para": "d.orders == null && Number(d.total_count || 0) === 0)) {"
+  },
+  {
+   "nome": "i7 (A050) ML: sem o total vira zero",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (!d.paging || d.paging.total == null || !Number.isFinite(_tot) || _tot < 0 || !Array.isArray(d.results)) return { incompleto: true, motivo: 'o ML respondeu sem o total ou sem a lista de pedidos da página' };\n          totalML = _tot;\n          const arr = d.results;",
+   "para": "totalML = (d.paging && Number(d.paging.total)) || 0;\n          const arr = d.results || [];"
+  },
+  {
+   "nome": "i8 (A050) ML: sem a lista passa",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "|| _tot < 0 || !Array.isArray(d.results)) return",
+   "para": "|| _tot < 0) return"
+  },
+  {
+   "nome": "i9 (A050) ML: a página vazia antes do total encerra como fim",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (off < Math.min(totalML, 1000)) return { incompleto: true, motivo: 'o ML devolveu uma página vazia antes de chegar ao total (' + off + ' de ' + totalML + ')' };",
+   "para": "void 0;"
+  },
+  {
+   "nome": "i10 (A050) ML: total 0 vira incompleto",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (off < Math.min(totalML, 1000)) return { incompleto: true,",
+   "para": "if (true) return { incompleto: true,"
+  },
+  {
+   "nome": "i11 (A050) TikTok: a coleção que não é lista passa",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (!Array.isArray(d.orders) && !(d.orders == null && d.total_count != null && Number(d.total_count) === 0)) {",
+   "para": "if (d.orders == null && !(d.total_count != null && Number(d.total_count) === 0)) {"
+  }
+ ]
+}
