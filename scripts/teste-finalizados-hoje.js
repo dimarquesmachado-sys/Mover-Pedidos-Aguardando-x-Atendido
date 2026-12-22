@@ -32,6 +32,25 @@ assert.strictEqual(finalizadosNoDia(CONF, T('2026-12-15T12:00:00Z')), 1, 'a manh
 assert.strictEqual(finalizadosNoDia(CONF, T('2026-12-14T02:40:00Z')), 1, '23h40 do dia 13: a do dia 13');
 assert.deepStrictEqual([finalizadosNoDia(null, T('2026-12-15T01:00:00Z')), finalizadosNoDia({}, T('2026-12-15T01:00:00Z')), finalizadosNoDia(CONF, NaN), finalizadosNoDia('x', 1)], [0, 0, 0, 0], 'sem registro, ou sem a hora de agora: zero');
 
+/* (Codex #1450) a conta não segura o servidor: 30 mil finalizados guardados (a /lista é pedida a cada 20 s) contam em bem menos de
+   um segundo e meio — com um formatador de data montado a cada registro levava segundos — e dão o MESMO resultado da conta registro a registro */
+{ const muitos = {}, base = T('2026-12-15T01:00:00Z');
+  /* (de 3 em 3 s: 25 h pra trás — o dia cheio, todo dentro da janela, e um pedaço do dia anterior) */
+  for (let k = 0; k < 30000; k++) muitos['p' + k] = { conferido_em: new Date(base - k * 3 * 1000).toISOString() };
+  const esperado = Object.values(muitos).filter((c) => diaSP(c.conferido_em) === diaSP(base)).length;
+  const t0 = process.hrtime.bigint();
+  const veio = finalizadosNoDia(muitos, base);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  assert.ok(esperado > 100 && esperado < 30000, 'o caso tem registros de hoje e de outros dias: ' + esperado);
+  assert.strictEqual(veio, esperado, 'a conta rápida dá o mesmo que a registro a registro');
+  assert.ok(ms < 1500, 'contar 30 mil finalizados levou ' + ms.toFixed(0) + ' ms'); }
+/* a fronteira do dia, de minuto em minuto por dois dias: a conta rápida (com a janela) nunca perde nem inventa registro */
+{ const dois = {}, ini = T('2026-12-13T12:00:00Z');
+  for (let m = 0; m < 2 * 24 * 60; m += 7) dois['m' + m] = { conferido_em: new Date(ini + m * 60000).toISOString() };
+  for (const ag of ['2026-12-14T02:59:00Z', '2026-12-14T03:00:00Z', '2026-12-14T15:00:00Z', '2026-12-15T02:59:59Z', '2026-12-15T03:00:00Z'])
+    assert.strictEqual(finalizadosNoDia(dois, T(ag)), Object.values(dois).filter((c) => diaSP(c.conferido_em) === diaSP(ag)).length, 'a fronteira em ' + ag); }
+assert.strictEqual(finalizadosNoDia({ a: { conferido_em: T('2026-12-14T17:00:00Z') } }, '2026-12-15T01:00:00Z'), 1, 'a hora em número e o agora em texto também');
+
 /* ═══ B — a rota /lista de produção, com o relógio fixado ═══ */
 (async () => {
   const { criarRotasComuns, PECAS } = require('../lib/checkout/rotas-comuns');

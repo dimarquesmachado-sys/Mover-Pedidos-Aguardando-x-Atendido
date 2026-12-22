@@ -13,14 +13,14 @@
   {
    "nome": "d2 (A018) o dia em UTC",
    "arquivo": "lib/dia-operacional.js",
-   "de": "d.toLocaleDateString('sv-SE', { timeZone: FUSO })",
-   "para": "d.toISOString().slice(0, 10)"
+   "de": "return isNaN(d) ? null : FORMATO.format(d);",
+   "para": "return isNaN(d) ? null : d.toISOString().slice(0, 10);"
   },
   {
    "nome": "d3 (A018) o registro pelos dez primeiros caracteres",
    "arquivo": "lib/dia-operacional.js",
-   "de": "if (c && c.conferido_em && diaSP(c.conferido_em) === hoje) n++;",
-   "para": "if (c && c.conferido_em && String(c.conferido_em).slice(0, 10) === hoje) n++;"
+   "de": "if (t > ag - JANELA_MS && t < ag + JANELA_MS && diaSP(t) === hoje) n++;",
+   "para": "if (String(c.conferido_em).slice(0, 10) === hoje) n++;"
   },
   {
    "nome": "d4 (A018) outro fuso",
@@ -31,20 +31,32 @@
   {
    "nome": "d5 (A018) o registro sem a hora conta",
    "arquivo": "lib/dia-operacional.js",
-   "de": "if (c && c.conferido_em && diaSP(c.conferido_em) === hoje) n++;",
-   "para": "if (c && (!c.conferido_em || diaSP(c.conferido_em) === hoje)) n++;"
-  },
-  {
-   "nome": "d6 (A018) sem a hora de agora conta tudo",
-   "arquivo": "lib/dia-operacional.js",
-   "de": "if (!hoje || !conf || typeof conf !== 'object') return 0;",
-   "para": "if (!conf || typeof conf !== 'object') return 0;"
+   "de": "if (!c || !c.conferido_em) continue;",
+   "para": "if (!c) continue; if (!c.conferido_em) { n++; continue; }"
   },
   {
    "nome": "d7 (A018) a data ilegível estoura",
    "arquivo": "lib/dia-operacional.js",
-   "de": "return isNaN(d) ? null : d.toLocaleDateString(",
-   "para": "return d.toLocaleDateString("
+   "de": "return isNaN(d) ? null : FORMATO.format(d);",
+   "para": "return FORMATO.format(d);"
+  },
+  {
+   "nome": "d8 (Codex #1450) um formatador por registro (a conta segura o servidor)",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "return isNaN(d) ? null : FORMATO.format(d);",
+   "para": "return isNaN(d) ? null : d.toLocaleDateString('sv-SE', { timeZone: FUSO });"
+  },
+  {
+   "nome": "d9 (Codex #1450) a janela curta demais perde registro do dia",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "const JANELA_MS = 26 * 3600 * 1000;",
+   "para": "const JANELA_MS = 6 * 3600 * 1000;"
+  },
+  {
+   "nome": "d10 (Codex #1450) só a janela, sem conferir o dia",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "t < ag + JANELA_MS && diaSP(t) === hoje) n++;",
+   "para": "t < ag + JANELA_MS) n++;"
   }
  ]
 }
