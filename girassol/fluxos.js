@@ -144,7 +144,6 @@ async function _fluxo1(token) {
   const _feitosF1 = _elegF1.filter(p => jaProcessado('F1', p.id) && !_movidosPorNos.has(String(p.id)));
   const batch = _etq.loteRodizio(_pendF1, MAX_F1, _cursorF1).concat(_feitosF1).slice(0, MAX_F1);
   _cursorF1 += MAX_F1;
-  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F1, _pendF1.length);   /* (22/12, A057) a faixa de páginas só anda quando o rodízio deu a vez a todos os pendentes dela */
   console.log(`[F1] ${lista.length} encontrados (${_elegF1.length} do Mercado Envios) | processando ${batch.length}`);
   _trava.anotar('F1', { encontrados: lista.length, mercadoEnvios: _elegF1.length, processando: batch.length, cobertura: lista.cobertura || null });   /* (22/12, A057) a lista veio inteira ou só um pedaço? */
   let mlToken = null;
@@ -154,8 +153,10 @@ async function _fluxo1(token) {
   }
   let movidos = 0, pulados = 0, ignorados = 0;
   let naoAplicados = 0, desfeitos = 0;   // 30/07: Bling aceitou mas não aplicou / desfez depois
+  const _vezF1 = [];   /* (22/12, A057) quem teve a vez nesta rodada — a faixa de páginas só anda quando todos os pendentes dela tiveram */
   for (const p of batch) {
     if (!_trava.vigente('F1')) { console.warn(`[F1] rodada superada (a trava foi liberada e outra assumiu) — parando sem mexer em mais pedidos`); break; }
+    _vezF1.push(p.id);
     const _rm = _tentativas(p.id);
     // 30/07: se ESTE pedido já foi movido por nós e está de volta na lista de ATENDIDO,
     // alguém desfez. Registramos com os dois horários — é a prova pro ticket do Bling.
@@ -277,6 +278,9 @@ async function _fluxo1(token) {
       console.error(`[F1] Erro ao mover ${p.id}:`, e.message);
     }
   }
+  /* (22/12, A057 · Codex #1460) só a rodada que chegou ao FIM avisa quem teve a vez: a que estoura no meio (token vencido) ou
+     foi superada não conta — a mesma faixa de páginas volta e ninguém é pulado */
+  if (lista.cobertura && _trava.vigente('F1')) lista.cobertura.rodadaFeita(_vezF1, _pendF1.map((x) => x.id));
   _trava.anotar('F1', { movidos, ignorados, pulados });
   console.log(`[F1] movidos=${movidos} | ignorados=${ignorados} | já processados=${pulados}` +
     (naoAplicados ? ` | \u26a0\ufe0f BLING N\u00c3O APLICOU=${naoAplicados}` : '') +
@@ -309,7 +313,6 @@ async function _fluxo2(token) {
   const _ini2 = _lista2.length > MAX_F2 ? (_cursorF2 % _lista2.length) : 0;
   const batch = _lista2.length > MAX_F2 ? _lista2.slice(_ini2, _ini2 + MAX_F2).concat(_lista2.slice(0, Math.max(0, _ini2 + MAX_F2 - _lista2.length))) : _lista2;
   _cursorF2 += MAX_F2;
-  if (lista.cobertura) lista.cobertura.rodadaFeita(MAX_F2, _lista2.length);   /* (22/12, A057) idem no F2 */
   /* 19/10 (Codex #712): pedido ADIADO pelo ML que já saiu da janela de 15 dias não vem na lista (e a lista é paginada) —
      busca pelo id: no máximo a cada 30 min por pedido e até 20 por rodada. Só sai da lista de adiados quando o detalhe
      CONFIRMA que não está mais no AGUARDANDO (foi pro ATENDIDO, cancelou...) — nunca só porque o PATCH respondeu. */
@@ -345,8 +348,10 @@ async function _fluxo2(token) {
     console.warn('[F2] Sem token ML:', e.message);
   }
   let movidos = 0;
+  const _vezF2 = [];   /* (22/12, A057) idem no F2 */
   for (const p of batch) {
     if (!_trava.vigente('F2')) { console.warn(`[F2] rodada superada (a trava foi liberada e outra assumiu) — parando sem mexer em mais pedidos`); break; }
+    _vezF2.push(p.id);
     { const marca = _atendidosPorNos.get(String(p.id));
       if (marca) {
         _atendidosPorNos.delete(String(p.id)); _desfeitosF2++;
@@ -444,6 +449,7 @@ async function _fluxo2(token) {
       marcarProcessado('F2', p.id);
     }
   }
+  if (lista.cobertura && _trava.vigente('F2')) lista.cobertura.rodadaFeita(_vezF2, _lista2.map((x) => x.id));   /* (22/12, A057 · Codex #1460) no fim da rodada, como no F1 */
   _trava.anotar('F2', { movidos, foraDoMercadoEnvios: _naoME, comEtiqueta: _comEtq, semEtiqueta: _semEtq, etiquetaDesconhecida: _desconhecido, flex: _flexN, comRastreio: _rastN,
     envioEncerrado: _encerradoN, semDetalhe: _semDetalhe, barradosNaReleitura: _barradosF2, aceitosENaoAplicados: _naoAplicadosF2, desfeitos: _desfeitosF2 });
   console.log(`[F2] movidos=${movidos}` + (_naoAplicadosF2 ? ` | \u26a0\ufe0f ACEITOS E NÃO APLICADOS=${_naoAplicadosF2}` : '') + (_desfeitosF2 ? ` | \u21a9\ufe0f DESFEITOS PELO BLING=${_desfeitosF2}` : ''));
