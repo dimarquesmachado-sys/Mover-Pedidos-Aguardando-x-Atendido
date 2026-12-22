@@ -42,7 +42,16 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   /* (Codex #1452) como a busca de PRODUÇÃO manda: o produto já tem `caixa` — a lista dos códigos de barras da embalagem dele (mesmo vazia) */
   const daBusca = { sku: 'GH1T', nome: 'Guincho', ean: '789', ean_bling: '789', img: 'https://x/i.png', id: 11, caixa: ['17890000000018'], parte: 2, volumes: 2, volumes_bling: 2, codigo_lido: 'gh1t-parte2', empresa: 'good' };
   const cx = INV.caixaDaBusca(daBusca);
-  assert.deepStrictEqual(cx, { sku: 'GH1T-parte2', nome: '📦 CAIXA 2/2 · Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', id: 11, caixa: ['17890000000018'], empresa: 'good', vol: { n: 2, de: 2, base: 'GH1T' } }, 'a linha da caixa: o código no SKU, sem o EAN, o id e a dona do produto');
+  assert.deepStrictEqual(cx, { sku: 'GH1T-parte2', nome: '📦 CAIXA 2/2 · Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', caixa: ['17890000000018'], empresa: 'good', vol: { n: 2, de: 2, base: 'GH1T', nome: 'Guincho' } }, 'a linha da caixa: o código no SKU, sem o EAN e SEM o id do produto (Codex #1452), com a dona');
+  /* (Codex #1452) a ETIQUETA: a linha da caixa volta à forma que a peça da etiqueta desenha (o produto com `parte`) — sem dobrar o sufixo */
+  assert.deepStrictEqual(INV.paraEtiqueta(cx), { sku: 'GH1T', nome: 'Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', caixa: ['17890000000018'], empresa: 'good', parte: 2, volumes: 2 }, 'a etiqueta da caixa: o produto com parte 2 de 2');
+  { const semTotal = INV.paraEtiqueta(INV.caixaDaBusca({ sku: 'X', nome: 'N', parte: 3, volumes: 0 })); assert.deepStrictEqual([semTotal.sku, semTotal.parte, semTotal.volumes], ['X', 3, 3], 'sem saber o total: a parte'); }
+  for (const p of [{ sku: 'GH1T', volumes: 2, caixa: [] }, null]) assert.strictEqual(INV.paraEtiqueta(p), p, 'o que não é caixa: a etiqueta de sempre');
+  { const vmE = require('vm'), cxE = { console };
+    vmE.createContext(cxE); vmE.runInContext(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'etiqueta-produto.js'), 'utf8') + ';this.__zpl = montarZplEtiqueta;', cxE);
+    const zCx = cxE.__zpl(INV.paraEtiqueta(cx)), zLinha = cxE.__zpl(cx);
+    assert.ok(/\^BY1/.test(zCx) && /GH1T-parte2/.test(zCx) && !/parte2-parte2/.test(zCx) && /VOLUME 2\/2/.test(zCx), 'a peça da etiqueta (de produção) com a forma certa: barras finas, o código GH1T-parte2, "VOLUME 2/2" — ' + String(zCx).slice(0, 160));
+    assert.ok(!/\^BY1/.test(String(zLinha)), '(a linha crua sairia com as barras largas — o que o Codex apontou)'); }
   assert.strictEqual(INV.caixaDaBusca(Object.assign({}, daBusca, { caixa: [] })).sku, 'GH1T-parte2', 'Codex #1452: o `caixa: []` da busca de produção não impede a linha da caixa');
   assert.strictEqual(daBusca.sku, 'GH1T', 'o que veio da busca não é mexido');
   assert.strictEqual(INV.caixaDaBusca(cx), cx, 'a linha da caixa não vira caixa de novo');
@@ -79,7 +88,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   let r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GH1T', qtd: 4, produto: { nome: 'Guincho', id: 11 }, master: false });
   assert.deepStrictEqual([r.st, r.o.ok, kit, locBling.length], [200, true, ['GH1T'], 1], 'a caixa 1 (o SKU): como sempre — a pergunta de kit e a localização no Bling');
   r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-02-01', sku: 'GH1T-parte2', qtd: 4, produto: { nome: '📦 CAIXA 2/2 · Guincho', id: 11 }, master: false });
-  assert.deepStrictEqual([r.st, r.o.ok, r.o.item.sku, r.o.item.qtd, r.o.item.nome], [200, true, 'GH1T-parte2', 4, '📦 CAIXA 2/2 · Guincho'], 'a caixa 2 contada na posição DELA, como linha própria');
+  assert.deepStrictEqual([r.st, r.o.ok, r.o.item.sku, r.o.item.qtd, r.o.item.nome, r.o.item.id], [200, true, 'GH1T-parte2', 4, '📦 CAIXA 2/2 · Guincho', null], 'a caixa 2 contada na posição DELA, como linha própria — SEM o id do produto, mesmo que a tela mande (Codex #1452)');
   assert.deepStrictEqual([kit, locBling.length, r.o.bling], [['GH1T'], 1, { ok: true, mantida: true, caixa: true }], 'a caixa 2: sem pergunta de kit ao Bling e sem gravar localização lá');
   r = await chamaL('GET', '/localizacao-produto?sku=GH1T-parte2');
   assert.deepStrictEqual([r.st, r.o.total, r.o.locais.map((l) => l.endereco), r.o.fila.atendido], [200, 4, ['A-01-02-01'], 3], 'onde está a caixa 2 — e a fila de pedidos é a do PRODUTO (3 do GH1T)');
@@ -92,6 +101,17 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   const linha = (sku) => r.o.produtos.find((p) => p.sku === sku);
   assert.deepStrictEqual([linha('GH1T').custo, linha('GH1T').m3 > 0, linha('GH1T').do_volume], [100, true, undefined], 'a caixa 1 (o produto): o custo e o volume dele');
   assert.deepStrictEqual([linha('GH1T-parte2').do_volume, linha('GH1T-parte2').custo, linha('GH1T-parte2').m3, linha('GH1T-parte2').total], ['GH1T', null, null, 4], 'a caixa 2: marcada, sem o custo e sem o volume do produto de novo');
+  /* (Codex #1452) o ⚖️ peso da madrugada (lib/galpao-pesos, de produção): a caixa 2 fica FORA — o Bling não é perguntado por ela e ela não ganha o peso do produto */
+  { const perg = [];
+    const GP = require('../lib/galpao-pesos').criar({ CACHE_DIR: cache, dorme: async () => {}, pausaMs: 0, blingGet: async (p) => {
+      perg.push(p);
+      if (/^\/produtos\/11$/.test(p)) return { ok: true, status: 200, data: { data: { id: 11, codigo: 'GH1T', pesoBruto: 60, pesoLiquido: 55 } } };
+      if (/^\/produtos\?/.test(p) && /codigo=GH1T(&|$)/.test(p)) return { ok: true, status: 200, data: { data: [{ id: 11, codigo: 'GH1T' }] } };
+      return { ok: true, status: 200, data: { data: [] } }; } });
+    await GP.rodar();
+    const pz = require('../lib/galpao-pesos').lerArquivo(cache);
+    assert.ok(pz.ok && !('GH1T-PARTE2' in pz.skus) && !perg.some((p) => /parte2/i.test(p)), 'o peso da madrugada: nada da caixa 2 (perguntas: ' + JSON.stringify(perg).slice(0, 200) + ')');
+    assert.ok(pz.skus.GH1T && pz.skus.GH1T.bruto === 60, 'o do produto (a caixa 1), como sempre: ' + JSON.stringify(pz.skus.GH1T)); }
   { const ind = INV.indexar(r.o.produtos), tab = INV.somarTabela(ind, ['A-01-01-01', 'A-01-02-01']);
     assert.deepStrictEqual([tab.valor, tab.semCusto, tab.semDadoV], [400, 0, 0], 'o valor parado: 4 × R$ 100 (não 800), e a caixa 2 não é "produto sem custo"'); }
   /* o saldo no Bling (o card de lançar) e a referência da contagem sem o id guardado: perguntam pelo PRODUTO, nunca pelo código da caixa */
@@ -155,10 +175,25 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   await new Promise((ok) => setTimeout(ok, 150));
   assert.deepStrictEqual(chamadas.filter((c) => /^\/produtos\?/.test(c)).map((c) => decodeURIComponent((/codigo=([^&]+)/.exec(c) || [])[1] || '').toUpperCase()), ['DUO'], 'a referência da contagem da caixa: o saldo do DUO, nunca de DUO-parte2: ' + JSON.stringify(chamadas));
 
+  /* (Codex #1452) a linha de caixa que GUARDOU o ID do produto por outro caminho (direto no estoque, sem passar pelo ✏️ lançar): quem
+     acha produto pelo ID não a lê como o produto — nem o custo e o volume do 🗺️ Mapa, nem o ⚖️ peso da madrugada */
+  est.definir({ endereco: 'A-01-01-02', sku: 'TRIO-parte2', qtd: 2, produto: { nome: 'cx', id: 11 }, quem: 'joao', agora: T0 + 9000 });
+  r = await chamaL('GET', '/localizacao-tudo');
+  { const cxId = r.o.produtos.find((p) => p.sku === 'TRIO-parte2');
+    assert.deepStrictEqual([cxId.do_volume, cxId.custo, cxId.m3], ['TRIO', null, null], 'a caixa com o ID do produto guardado: sem o custo e o volume dele (' + JSON.stringify(cxId).slice(0, 160) + ')');
+    const perg2 = [];
+    const GP2 = require('../lib/galpao-pesos').criar({ CACHE_DIR: cache, dorme: async () => {}, pausaMs: 0, blingGet: async (p) => { perg2.push(p); return /^\/produtos\/11$/.test(p) ? { ok: true, status: 200, data: { data: { id: 11, codigo: 'GH1T', pesoBruto: 60, pesoLiquido: 55 } } } : { ok: true, status: 200, data: { data: [] } }; } });
+    fs.rmSync(path.join(cache, require('../lib/galpao-pesos').ARQUIVO), { force: true });
+    await GP2.rodar();
+    const pz2 = require('../lib/galpao-pesos').lerArquivo(cache);
+    assert.ok(pz2.ok && !('TRIO-PARTE2' in pz2.skus) && pz2.skus.GH1T && pz2.skus.GH1T.bruto === 60, 'o peso da madrugada não dá à caixa o peso do produto do ID: ' + JSON.stringify(Object.keys(pz2.skus))); }
+
   /* ═══ E — a página ═══ */
   const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
   assert.ok(html.includes("if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);"), 'toda busca de produto da página passa pela linha da caixa');
   assert.ok(html.includes("const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx);"), 'quem escolhe a caixa 1 vê o aviso');
+  assert.ok(html.includes("    p = INV.paraEtiqueta(p);"), 'a etiqueta do 📍 Mapeamento passa pela forma da caixa');
+  assert.ok(fs.readFileSync(path.join(raiz, 'lib', 'galpao-kits.js'), 'utf8').includes("&& !require('./galpao-volume').parte(dir, p.chave)) idsContados.set("), 'a composição dos kits não acha produto pelo ID numa linha de caixa');
   const apv = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'galpao-aprovar.html'), 'utf8');
   assert.ok(apv.includes('id="cartaCaixas"') && apv.includes("$('cartaCaixas').hidden = !cxs.length;"), 'o ✅ Aprovar tem a carta das caixas');
   _fim = true;

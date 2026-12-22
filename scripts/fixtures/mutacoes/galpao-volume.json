@@ -124,6 +124,42 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "    var n = p && !ehLinhaDeCaixa(p) ? Number(p.volumes) : 0;",
    "para": "    var n = p && !p.caixa ? Number(p.volumes) : 0;"
+  },
+  {
+   "nome": "z1 o peso da madrugada lê a caixa 2",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": ".filter((p) => !GVOL.parte(o.CACHE_DIR, p.chave)).map(",
+   "para": ".map("
+  },
+  {
+   "nome": "z2 o kit acha o produto pelo ID da caixa",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "String(p.id).trim() && !require('./galpao-volume').parte(dir, p.chave)) idsContados.set(",
+   "para": "String(p.id).trim()) idsContados.set("
+  },
+  {
+   "nome": "l7 a caixa 2 guarda o id do produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "body.produto = Object.assign({}, body.produto, { id: undefined });",
+   "para": ";"
+  },
+  {
+   "nome": "i8 a linha da caixa leva o id",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "k !== 'codigo_lido' && k !== 'id') o[k] = p[k];",
+   "para": "k !== 'codigo_lido') o[k] = p[k];"
+  },
+  {
+   "nome": "i9 a etiqueta da caixa fica na forma da linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!ehLinhaDeCaixa(p)) return p;\n    var o = {}; for (var k in p)",
+   "para": "    if (true) return p;\n    var o = {}; for (var k in p)"
+  },
+  {
+   "nome": "h2 a etiqueta do mapa sem a forma da caixa",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    p = INV.paraEtiqueta(p);",
+   "para": "    ;"
   }
  ]
 }

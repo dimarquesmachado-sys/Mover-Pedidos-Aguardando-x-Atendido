@@ -2447,6 +2447,7 @@ async function imprimirDoMapa(bt){
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
       p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai || p.kit) throw new Error(p.sku + (p.kit ? ' é KIT — a etiqueta é a dos produtos dele' : ' é PRODUTO PAI (grade) — a etiqueta é a da variação'));   /* (10/12, v139) */
     }
+    p = INV.paraEtiqueta(p);   /* (22/12, Codex #1452) a 📦 caixa 2+: a etiqueta quer o produto com `parte` (o "VOLUME 2/2" e as barras finas) */
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
     else { if (!nomeImpEtq()) { await conectarQZ(); await escolherImpressoraEtiqueta(); if (!nomeImpEtq()) throw new Error('a impressora da etiqueta pequena (4×2,5 cm) não foi escolhida neste computador — é no 🖨️ lá em cima'); } await imprimirEtiquetaProduto(p); }   /* (10/12, v142: sem a PEQUENA escolhida aqui, pergunta antes — nada de cair na Zebra das grandes) */
   } catch (e) { toast('Falha ao imprimir: ' + e.message); }
