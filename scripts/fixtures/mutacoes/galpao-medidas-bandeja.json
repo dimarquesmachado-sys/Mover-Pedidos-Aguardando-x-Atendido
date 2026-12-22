@@ -26,8 +26,8 @@
   {
    "nome": "b4 a estante diz que veio da medição da equipe",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "r.origem_inicial = p.tipo === 'estante' ? ORIGEM_BANDEJA : ORIGEM_INICIAL;",
-   "para": "r.origem_inicial = ORIGEM_INICIAL;"
+   "de": ": p.tipo === 'estante' ? ORIGEM_BANDEJA : ORIGEM_INICIAL;",
+   "para": ": ORIGEM_INICIAL;"
   },
   {
    "nome": "b5 o porta-palete também ganha a bandeja de 3,2 cm",
