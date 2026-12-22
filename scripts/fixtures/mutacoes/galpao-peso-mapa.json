@@ -233,8 +233,8 @@
   {
    "nome": "v3 (12/12) a tabela torta com volume",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "t = tb.ok ? daTabela(x) : null",
-   "para": "t = tb.ok ? daTabela(x) : { m3: null }"
+   "de": "const t = !tb.ok ? null : cxv ?",
+   "para": "const t = !tb.ok ? { m3: null } : cxv ?"
   },
   {
    "nome": "v4 (12/12) a tabela torta sem dizer",

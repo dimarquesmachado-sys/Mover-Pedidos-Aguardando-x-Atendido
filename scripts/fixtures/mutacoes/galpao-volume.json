@@ -100,6 +100,30 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "acharProduto(GVOL.skuDoBling(CACHE_DIR, codigo), ctl.signal);",
    "para": "acharProduto(codigo, ctl.signal);"
+  },
+  {
+   "nome": "i5 o caixa da busca de produção impede a linha",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (!p || typeof p !== 'object' || ehLinhaDeCaixa(p)) return p;",
+   "para": "    if (!p || typeof p !== 'object' || p.caixa) return p;"
+  },
+  {
+   "nome": "i6 a caixa 2 soma o custo de novo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "        if (x.do_volume) { /* nada: o valor é o da caixa 1 */ }\n        else if",
+   "para": "        if (false) { /* nada: o valor é o da caixa 1 */ }\n        else if"
+  },
+  {
+   "nome": "l6 a caixa 2 leva o custo e o volume do produto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const t = !tb.ok ? null : cxv ? Object.assign({ m3: null }, adm ? { custo: null } : {}) : daTabela(x);",
+   "para": "const t = !tb.ok ? null : daTabela(x);"
+  },
+  {
+   "nome": "i7 o aviso da caixa 1 some com o caixa da busca",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    var n = p && !ehLinhaDeCaixa(p) ? Number(p.volumes) : 0;",
+   "para": "    var n = p && !p.caixa ? Number(p.volumes) : 0;"
   }
  ]
 }

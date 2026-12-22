@@ -39,16 +39,18 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.strictEqual(GVOL.parte(dA, 'GH1T-parte2'), null, 'o registro ilegível: "não sei" não vira caixa de nada');
 
   /* ═══ B — a tela: a busca vira a linha da caixa ═══ */
-  const daBusca = { sku: 'GH1T', nome: 'Guincho', ean: '789', ean_bling: '789', img: 'https://x/i.png', id: 11, parte: 2, volumes: 2, volumes_bling: 2, codigo_lido: 'gh1t-parte2', empresa: 'good' };
+  /* (Codex #1452) como a busca de PRODUÇÃO manda: o produto já tem `caixa` — a lista dos códigos de barras da embalagem dele (mesmo vazia) */
+  const daBusca = { sku: 'GH1T', nome: 'Guincho', ean: '789', ean_bling: '789', img: 'https://x/i.png', id: 11, caixa: ['17890000000018'], parte: 2, volumes: 2, volumes_bling: 2, codigo_lido: 'gh1t-parte2', empresa: 'good' };
   const cx = INV.caixaDaBusca(daBusca);
-  assert.deepStrictEqual(cx, { sku: 'GH1T-parte2', nome: '📦 CAIXA 2/2 · Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', id: 11, empresa: 'good', caixa: { n: 2, de: 2, base: 'GH1T' } }, 'a linha da caixa: o código no SKU, sem o EAN, o id e a dona do produto');
+  assert.deepStrictEqual(cx, { sku: 'GH1T-parte2', nome: '📦 CAIXA 2/2 · Guincho', ean: '', ean_bling: '', img: 'https://x/i.png', id: 11, caixa: ['17890000000018'], empresa: 'good', vol: { n: 2, de: 2, base: 'GH1T' } }, 'a linha da caixa: o código no SKU, sem o EAN, o id e a dona do produto');
+  assert.strictEqual(INV.caixaDaBusca(Object.assign({}, daBusca, { caixa: [] })).sku, 'GH1T-parte2', 'Codex #1452: o `caixa: []` da busca de produção não impede a linha da caixa');
   assert.strictEqual(daBusca.sku, 'GH1T', 'o que veio da busca não é mexido');
   assert.strictEqual(INV.caixaDaBusca(cx), cx, 'a linha da caixa não vira caixa de novo');
   for (const p of [{ sku: 'GH1T', volumes: 2 }, { sku: 'X', parte: 1, volumes: 2 }, { parte: 2, volumes: 2 }, null, 'x']) assert.strictEqual(INV.caixaDaBusca(p), p, 'não é a caixa 2+: passa igual');
-  const j = INV.caixasNaBusca({ ok: true, produto: daBusca, ambas: [daBusca, { sku: 'GH1T', parte: 2, volumes: 3, empresa: 'girassol' }], mesmo_sku_aqui: 1 });
+  const j = INV.caixasNaBusca({ ok: true, produto: daBusca, ambas: [daBusca, { sku: 'GH1T', caixa: [], parte: 2, volumes: 3, empresa: 'girassol' }], mesmo_sku_aqui: 1 });
   assert.deepStrictEqual([j.produto.sku, j.ambas.map((x) => x.sku + '|' + x.nome), j.mesmo_sku_aqui], ['GH1T-parte2', ['GH1T-parte2|📦 CAIXA 2/2 · Guincho', 'GH1T-parte2|📦 CAIXA 2/3 · GH1T'], 1], 'a resposta inteira: o produto e as duas empresas');
   assert.deepStrictEqual([INV.caixasNaBusca(null), INV.caixasNaBusca({ ok: false }).ok], [null, false]);
-  assert.strictEqual(INV.avisoCaixaUm({ sku: 'GH1T', volumes: 2 }), '📦 GH1T vem em 2 caixas: aqui conte só a CAIXA 1. A caixa 2 se conta na posição dela, pelo código GH1T-parte2.');
+  assert.strictEqual(INV.avisoCaixaUm({ sku: 'GH1T', volumes: 2, caixa: [] }), '📦 GH1T vem em 2 caixas: aqui conte só a CAIXA 1. A caixa 2 se conta na posição dela, pelo código GH1T-parte2.');
   assert.ok(/As outras se contam.*TRIO-parte2, TRIO-parte3\./.test(INV.avisoCaixaUm({ sku: 'TRIO', volumes: 3 })));
   for (const p of [{ sku: 'UM', volumes: 1 }, { sku: 'X' }, cx, null]) assert.strictEqual(INV.avisoCaixaUm(p), '', 'sem aviso: ' + JSON.stringify(p));
 
@@ -71,7 +73,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     blingGet: async (p) => { chamadas.push(p); return { ok: false, status: 404 }; },
     produtoDetalhe: async () => null,
     salvarLocalizacao: async (sku, loc) => { locBling.push([sku, loc]); return { ok: true, sku, localizacao: loc }; },
-    blingEsperaMs: 300, blingPrazoMs: 2000, refEsperaMs: 50, refPrazoMs: 200, envDeposito: 'TESTE_VOL_DEPOSITO',
+    blingEsperaMs: 300, blingPrazoMs: 2000, refEsperaMs: 50, refPrazoMs: 200, envDeposito: 'TESTE_VOL_DEPOSITO', souAdmin: () => true,
   });
   const chamaL = async (method, caminho, corpo) => { const res = { writeHead(st) { this.st = st; }, end() {} }; await hL({ headers: { cookie: 'ok' }, corpo }, res, new URL('http://x/good-checkout-offline' + caminho), method); return res; };
   let r = await chamaL('POST', '/localizacao-definir', { codigo: 'A-01-01-01', sku: 'GH1T', qtd: 4, produto: { nome: 'Guincho', id: 11 }, master: false });
@@ -83,6 +85,15 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   assert.deepStrictEqual([r.st, r.o.total, r.o.locais.map((l) => l.endereco), r.o.fila.atendido], [200, 4, ['A-01-02-01'], 3], 'onde está a caixa 2 — e a fila de pedidos é a do PRODUTO (3 do GH1T)');
   r = await chamaL('GET', '/localizacao-produto?sku=GH1T');
   assert.deepStrictEqual([r.o.total, r.o.locais.map((l) => l.endereco), r.o.fila.atendido], [4, ['A-01-01-01'], 3], 'a caixa 1 não soma a caixa 2 (cada uma na sua posição)');
+  /* (Codex #1452) o 🗺️ Mapa: a caixa 2 leva o ID do produto, mas NÃO o custo nem o volume dele de novo — o valor parado é o das caixas 1 */
+  assert.strictEqual(require('../lib/galpao-catalogo').importar(cache, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida', 'Preço de custo'],
+    ['11', 'GH1T', '100,00', '50,00', '20,00', 'Centímetro', '100,00']], { quando: T0 - 1000 }).ok, true);
+  r = await chamaL('GET', '/localizacao-tudo');
+  const linha = (sku) => r.o.produtos.find((p) => p.sku === sku);
+  assert.deepStrictEqual([linha('GH1T').custo, linha('GH1T').m3 > 0, linha('GH1T').do_volume], [100, true, undefined], 'a caixa 1 (o produto): o custo e o volume dele');
+  assert.deepStrictEqual([linha('GH1T-parte2').do_volume, linha('GH1T-parte2').custo, linha('GH1T-parte2').m3, linha('GH1T-parte2').total], ['GH1T', null, null, 4], 'a caixa 2: marcada, sem o custo e sem o volume do produto de novo');
+  { const ind = INV.indexar(r.o.produtos), tab = INV.somarTabela(ind, ['A-01-01-01', 'A-01-02-01']);
+    assert.deepStrictEqual([tab.valor, tab.semCusto, tab.semDadoV], [400, 0, 0], 'o valor parado: 4 × R$ 100 (não 800), e a caixa 2 não é "produto sem custo"'); }
   /* o saldo no Bling (o card de lançar) e a referência da contagem sem o id guardado: perguntam pelo PRODUTO, nunca pelo código da caixa */
   chamadas.length = 0;
   await chamaL('GET', '/localizacao-saldo?sku=GH1T-parte2');
