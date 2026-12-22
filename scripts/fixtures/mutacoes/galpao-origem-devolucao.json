@@ -1,0 +1,224 @@
+{
+ "origem": "🧾 De onde veio a devolução no 🚚 A guardar (21/12 — o dono: “colocar o nome do cliente, alguma informação da origem tipo marketplace … NF de venda original, número do pedido”)",
+ "testes": [
+  "scripts/teste-galpao-origem-devolucao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 a chave no corpo, não no cabeçalho",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "headers: { 'Content-Type': 'application/json', 'x-admin-key': chave }, body: JSON.stringify({ empresa, ids: [nota] })",
+   "para": "headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa, ids: [nota], k: chave })"
+  },
+  {
+   "nome": "o2 a chave com o espaço das pontas",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "chave = String(op.chave == null ? '' : op.chave).trim();",
+   "para": "chave = String(op.chave == null ? '' : op.chave);"
+  },
+  {
+   "nome": "o3 a URL inteira (com o caminho) em vez da origem",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "? x.origin : null; }",
+   "para": "? String(u).trim() : null; }"
+  },
+  {
+   "nome": "o4 o HTTP de erro vira sem origem",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!r || r.status !== 200) return naoSei(",
+   "para": "if (!r) return naoSei("
+  },
+  {
+   "nome": "o5 a resposta sem ok vira sem origem",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!j || j.ok !== true || !j.origens",
+   "para": "if (!j || !j.origens"
+  },
+  {
+   "nome": "o6 a origem de outra nota serve",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "Object.prototype.hasOwnProperty.call(j.origens, nota) ? j.origens[nota] : [];",
+   "para": "Object.values(j.origens)[0] || [];"
+  },
+  {
+   "nome": "o7 a lista que não é lista vira sem origem",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!Array.isArray(lista)) return naoSei('resposta fora do combinado');",
+   "para": "if (!Array.isArray(lista)) return { ok: true, origens: [] };"
+  },
+  {
+   "nome": "o8 passa o que veio a mais",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "const lim = {};\n      for (const c of Object.keys(CAMPOS)) lim[c] = texto(x[c], CAMPOS[c]);",
+   "para": "const lim = Object.assign({}, x);\n      for (const c of Object.keys(CAMPOS)) lim[c] = texto(x[c], CAMPOS[c]);"
+  },
+  {
+   "nome": "o9 a linha toda vazia entra",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (Object.keys(lim).some((c) => lim[c] !== null)) origens.push(lim);",
+   "para": "origens.push(lim);"
+  },
+  {
+   "nome": "o10 sem prazo",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "r = await Promise.race([pedido, prazo]);",
+   "para": "r = await pedido;"
+  },
+  {
+   "nome": "o11 sem as variáveis pergunta assim mesmo",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!base || !chave || !buscar) return",
+   "para": "if (!buscar) return"
+  },
+  {
+   "nome": "o12 a nota que não é id passa",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!/^\\d{1,20}$/.test(nota) || !empresa) return { ok: false, erro: 'nota inválida' };",
+   "para": "if (!empresa) return { ok: false, erro: 'nota inválida' };"
+  },
+  {
+   "nome": "o13 o texto sem corte",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "return s ? s.slice(0, n) : null; };",
+   "para": "return s ? s : null; };"
+  },
+  {
+   "nome": "o14 a mensagem da rede no erro",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "return naoSei(e && e.message === 'prazo' ? 'passou do prazo' : 'sem resposta');",
+   "para": "return naoSei(e && e.message === 'prazo' ? 'passou do prazo' : String(e && e.message));"
+  },
+  {
+   "nome": "o15 a linha que não é objeto é pulada calada",
+   "arquivo": "lib/galpao-origem-devolucao.js",
+   "de": "if (!x || typeof x !== 'object' || Array.isArray(x)) return naoSei('resposta fora do combinado');",
+   "para": "if (!x || typeof x !== 'object' || Array.isArray(x)) continue;"
+  },
+  {
+   "nome": "q1 a nota que não é devolução pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (n.tipo !== 'devolucao' && !n.itens.some((it) => ehDevolucao(it.cfop))) { json(res, 409,",
+   "para": "if (false) { json(res, 409,"
+  },
+  {
+   "nome": "q2 a nota mista com devolução é recusada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (n.tipo !== 'devolucao' && !n.itens.some((it) => ehDevolucao(it.cfop))) {",
+   "para": "if (n.tipo !== 'devolucao') {"
+  },
+  {
+   "nome": "q3 a nota fora da lista pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!n) { json(res, 404, { ok: false, erro: 'a nota não está na lista do A guardar' }); return true; }\n      if (n.tipo",
+   "para": "if (n.tipo"
+  },
+  {
+   "nome": "q4 a empresa errada na pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "origem().origemDe({ empresa: EU, nota: id })",
+   "para": "origem().origemDe({ empresa: 'good', nota: id })"
+  },
+  {
+   "nome": "q5 o não sei responde sem origem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!r || !r.ok) { json(res, r && r.sem_config ? 503 : r && r.erro === 'nota inválida' ? 400 : 502, { ok: false, erro: (r && r.erro) || 'não consegui perguntar ao Devoluções — tente de novo' }); return true; }",
+   "para": "if (!r || !r.ok) { json(res, 200, { ok: true, origens: [] }); return true; }"
+  },
+  {
+   "nome": "q6 a peça que estoura devolve a mensagem dela",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "catch (e) { r = { ok: false, erro: 'não consegui perguntar ao Devoluções — tente de novo' }; }",
+   "para": "catch (e) { r = { ok: false, erro: String(e && e.message) }; }"
+  },
+  {
+   "nome": "q7 sem as variáveis responde 502",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "r && r.sem_config ? 503 :",
+   "para": "r && r.sem_config ? 502 :"
+  },
+  {
+   "nome": "q8 o id inválido passa",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!/^\\d{1,20}$/.test(id)) { json(res, 400, { ok: false, erro: 'nota inválida' }); return true; }\n      const l = entradas().lista();\n      if (!l.ok) { json(res, 500, { ok: false, erro: l.erro }); return true; }\n      const n = l.notas.find((x) => x.id === id);\n      if (!n) { json(res, 404,",
+   "para": "const l = entradas().lista();\n      if (!l.ok) { json(res, 500, { ok: false, erro: l.erro }); return true; }\n      const n = l.notas.find((x) => x.id === id);\n      if (!n) { json(res, 404,"
+  },
+  {
+   "nome": "q9 a montagem não usa as variáveis do serviço",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "require('../galpao-origem-devolucao').criar({ url: process.env.DEVOLUCOES_URL, chave: process.env.DEVOLUCOES_KEY })",
+   "para": "require('../galpao-origem-devolucao').criar({ url: 'https://x.test', chave: 'x' })"
+  },
+  {
+   "nome": "t1 o botão em toda nota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const ehDevolucaoNota = (n) => n.tipo === 'devolucao' || n.itens.some((it) => it.devolucao === true);",
+   "para": "const ehDevolucaoNota = (n) => true;"
+  },
+  {
+   "nome": "t2 a nota mista sem o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const ehDevolucaoNota = (n) => n.tipo === 'devolucao' || n.itens.some((it) => it.devolucao === true);",
+   "para": "const ehDevolucaoNota = (n) => n.tipo === 'devolucao';"
+  },
+  {
+   "nome": "t3 a toda guardada sem o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (n.completa) return og ? '<div class=\"nota-acoes\">' + og + '</div>' : '';",
+   "para": "if (n.completa) return '';"
+  },
+  {
+   "nome": "t4 a removida sem o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "data-id=\"' + esc(n.id) + '\">↩ Voltar pra lista</button>' + og + '</div>';",
+   "para": "data-id=\"' + esc(n.id) + '\">↩ Voltar pra lista</button></div>';"
+  },
+  {
+   "nome": "t5 o botão não fecha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (origens[id]) { delete origens[id]; mostrar(ultima); return; }   /* (aberto: o botão fecha) */",
+   "para": "if (origens[id]) { return; }"
+  },
+  {
+   "nome": "t6 o erro vira sem triagem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "origens[id] = erro || !r || !Array.isArray(r.origens) ? { erro: erro || 'resposta que não entendi' } : { lista: r.origens };",
+   "para": "origens[id] = erro || !r || !Array.isArray(r.origens) ? { lista: [] } : { lista: r.origens };"
+  },
+  {
+   "nome": "t7 o cliente sem escapar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(x.cliente ? '<div>👤 ' + esc(x.cliente) + '</div>' : '')",
+   "para": "(x.cliente ? '<div>👤 ' + x.cliente + '</div>' : '')"
+  },
+  {
+   "nome": "t8 o canal sem o nome",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const canal = x.marketplace ? (CANAL[String(x.marketplace).toLowerCase()] || x.marketplace) : null;",
+   "para": "const canal = x.marketplace ? x.marketplace : null;"
+  },
+  {
+   "nome": "t9 sem a série da NF de venda",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(x.nf_venda_serie ? ' (série ' + esc(x.nf_venda_serie) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t10 a resposta fechada no meio aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (origens[id] !== o) return;   /* (fechado no meio) */",
+   "para": "void 0;"
+  },
+  {
+   "nome": "t11 o botão fora da linha dos outros",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return '<div class=\"nota-acoes\">' + pl + og + '<button type=\"button\" data-acao=\"fora\"",
+   "para": "return '<div class=\"nota-acoes\">' + og + '</div><div class=\"nota-acoes\">' + pl + '<button type=\"button\" data-acao=\"fora\""
+  },
+  {
+   "nome": "t12 a que não é devolução pergunta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!n || !ehDevolucaoNota(n)) return;\n  const o = { carregando: true };",
+   "para": "if (!n) return;\n  const o = { carregando: true };"
+  }
+ ]
+}

@@ -119,6 +119,7 @@
   .q-carta .linha-campo input{flex:1 1 auto;min-width:0;width:100%;font-size:17px}
   .q-carta .q-pos{margin:14px 0 0;font-weight:700;color:var(--girassol);overflow-wrap:anywhere}
   .q-carta .nw{white-space:nowrap}
+  .nota .tit .nw{white-space:nowrap}   /* (22/12) "Data 17/12/2026" não quebra no meio (a marca estava posta, faltava a regra) */
   .q-carta .pergunta{margin:10px 0 0}
   /* 17/12 (passo 6g2b1) — 💡 onde guardar: a sugestão, embaixo do produto; só na etiqueta (na quantidade, ela sai) */
   .q-carta .q-sug{margin:10px 0 0;padding:8px 10px;border:1px solid var(--linha);border-radius:10px;background:var(--carta2);font-size:13px;color:var(--calmo)}
@@ -325,8 +326,9 @@ function progNota(n){
 }
 /* (v119) embaixo dos produtos: o "não vem pro galpão" (com a pergunta antes) — ou, na que não vem, o voltar */
 function acoesNota(n){
-  if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button></div>';
-  if (n.completa) return '';
+  const og = origemBotao(n);   /* (21/12) 🧾 De onde veio — só a nota de devolução */
+  if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button>' + og + '</div>';
+  if (n.completa) return og ? '<div class="nota-acoes">' + og + '</div>' : '';
   /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz.
      (22/12 — o dono: "Nao vem pro galpao, ainda ta dificil entender … E pq nao guardaria no galpao? E deixE, muda pra voltar. E ao
      inves de tirar do aguardar, coloca Remover do A GUARDAR") o nome é o que o botão faz: REMOVER DO A GUARDAR; e diz pra quê */
@@ -334,7 +336,7 @@ function acoesNota(n){
     '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
   /* 21/12 — o dono: "O que é PLANO DA NOTA? É Dados da Nota Fiscal?": é a sugestão de onde guardar cada produto */
   const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📍 Onde guardar</button>' : '';   /* (17/12, 6g3b) */
-  return '<div class="nota-acoes">' + pl + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button></div>';
+  return '<div class="nota-acoes">' + pl + og + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button></div>';
 }
 function notaHtml(n){
   const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
@@ -343,7 +345,45 @@ function notaHtml(n){
   return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
     '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
-    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) : '');
+    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '');
+}
+/* ═══ 21/12 — 🧾 DE ONDE VEIO A DEVOLUÇÃO (o dono: "clicar em cima pra ver algum dado extra … o nome do cliente, alguma informação da
+   origem tipo marketplace, se MLivre, Magalu … NF de venda original, número do pedido"). Só na nota de devolução; quem sabe é o
+   serviço de Devoluções (a rota /guardar-origem). `origens`: id da nota → { carregando } | { erro } | { lista } ═══ */
+const origens = {};
+const CANAL = { ml: 'Mercado Livre', mercadolivre: 'Mercado Livre', shopee: 'Shopee', magalu: 'Magalu', amazon: 'Amazon', tiktok: 'TikTok Shop', madeiramadeira: 'Madeira Madeira' };
+const ehDevolucaoNota = (n) => n.tipo === 'devolucao' || n.itens.some((it) => it.devolucao === true);
+async function abrirOrigem(id){
+  if (origens[id]) { delete origens[id]; mostrar(ultima); return; }   /* (aberto: o botão fecha) */
+  const n = ultima && ultima.notas.find((x) => x.id === id);
+  if (!n || !ehDevolucaoNota(n)) return;
+  const o = { carregando: true };
+  origens[id] = o; mostrar(ultima);
+  let r = null, erro = null;
+  try { r = await api('/guardar-origem?nota=' + encodeURIComponent(id)); } catch (e) { erro = e.message; }
+  if (origens[id] !== o) return;   /* (fechado no meio) */
+  origens[id] = erro || !r || !Array.isArray(r.origens) ? { erro: erro || 'resposta que não entendi' } : { lista: r.origens };
+  mostrar(ultima);
+}
+/* (o botão vai na MESMA linha dos outros da nota — acoesNota; a nota removida e a toda guardada também têm) */
+function origemBotao(n){
+  return ehDevolucaoNota(n) ? '<button type="button" data-acao="origem" data-id="' + esc(n.id) + '" aria-expanded="' + !!origens[n.id] + '">🧾 De onde veio</button>' : '';
+}
+function origemHtml(n){
+  const o = origens[n.id];
+  if (!o || !ehDevolucaoNota(n)) return '';
+  let h = '<div class="plano"><div class="pl-tit">🧾 De onde veio a devolução da NF ' + esc(n.numero || '—') + '</div>';
+  if (o.carregando) h += '<div class="pl-it">perguntando ao Devoluções…</div>';
+  else if (o.erro) h += '<div class="pl-av">⚠️ ' + esc(o.erro) + '</div>';
+  else if (!o.lista.length) h += '<div class="pl-it">O Devoluções não tem triagem ligada a esta nota.</div>';
+  else h += o.lista.map((x) => {
+    const canal = x.marketplace ? (CANAL[String(x.marketplace).toLowerCase()] || x.marketplace) : null;
+    const l1 = [canal ? '🛒 <b>' + esc(canal) + '</b>' : '', x.pedido ? '<span class="nw">Pedido <b>' + esc(x.pedido) + '</b></span>' : ''].filter(Boolean).join(' · ');
+    const l2 = [x.nf_venda ? '<span class="nw">NF de venda <b>' + esc(x.nf_venda) + '</b>' + (x.nf_venda_serie ? ' (série ' + esc(x.nf_venda_serie) + ')' : '') + '</span>' : '',
+      x.pedido_bling ? '<span class="nw">Pedido no Bling <b>' + esc(x.pedido_bling) + '</b></span>' : ''].filter(Boolean).join(' · ');
+    return '<div class="pl-it">' + (l1 ? '<div>' + l1 + '</div>' : '') + (l2 ? '<div>' + l2 + '</div>' : '') + (x.cliente ? '<div>👤 ' + esc(x.cliente) + '</div>' : '') + '</div>';
+  }).join('');
+  return h + '</div>';
 }
 /* (v119) uma seção que abre e fecha (as ✅ Guardadas, as 🚫 Não vêm pro galpão) */
 function secaoHtml(s, titulo, notas){
@@ -845,6 +885,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
   else if (a === 'plano' && ultima) abrirPlano(bt.dataset.id);   /* (17/12, 6g3b) */
+  else if (a === 'origem' && ultima) abrirOrigem(bt.dataset.id);   /* (21/12) */
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
   else if (a === 'fora-sim') marcarFora(bt.dataset.id, false);
   else if (a === 'voltar') marcarFora(bt.dataset.id, true);
