@@ -1168,6 +1168,8 @@ async function api(caminho, corpo){
      (lib/checkout/painel/entrar-galpao) — não precisa mais passar pelo checkout */
   if (r.status === 401) { setTimeout(() => { if (typeof location !== 'undefined') location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
   if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; x.status = r.status; throw x; }   /* (04/12 (2): a resposta junto — a posição com outra pessoa, apiComPosse; Codex #1244: e o status — o 5xx não diz se o de antes gravou) */
+  /* 22/12 — a busca do produto: o código da CAIXA 2+ de um produto em mais de um volume (GH1T-parte2) vira a LINHA dela (INV.caixasNaBusca) */
+  if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);
   return j;
 }
 
@@ -1458,6 +1460,7 @@ async function escolherDaLista(r){
 }
 function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = (p.kit ? htmlProdutoCaixa(p, true) : '') + (gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''); $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false; v141: nem o KIT — ele em cima, com a foto, o SKU e o EAN, e os produtos dele) */
   escolhido = p;
+  { const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx); }   /* (22/12) o produto de 2+ caixas: aqui é a caixa 1 */
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
   /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
      etiqueta; à direita a quantidade, o Lançar e o Cancelar (o dono: "esse botão embaixo, traz ele mais linha de cima") */
@@ -2419,11 +2422,11 @@ async function conectarQZ(){
 }
 /* 02/12 — o celular imprime a mesma identificação pelo serviço de impressão do aparelho. */
 function imprimirPeloCelular(p){
-  const dados = String(p.ean || '').replace(/\D/g, '') || p.sku;
+  const et = INV.etiquetaCelular(p), dados = et.dados;   /* (22/12, Codex #1452: o volume 2+ leva o código dele nas barras, não o EAN do produto) */
   const bits = window.EtiquetaEndereco.code128(dados, true);
   const barras = Array.from(bits.matchAll(/1+/g), m => '<rect x="' + (10 + m.index) + '" width="' + m[0].length + '" height="1"/>').join('');
   const folha = $('folhaEtiqueta');
-  folha.innerHTML = '<span class="titulo">' + esc(p.nome) + '</span><b>' + esc(p.sku) + '</b>' +
+  folha.innerHTML = '<span class="titulo">' + esc(et.titulo) + '</span><b>' + esc(et.sku) + '</b>' +
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (bits.length + 20) + ' 1" preserveAspectRatio="none">' + barras + '</svg><span>' + esc(dados) + '</span>';
   document.body.classList.add('imprimindo');
   window.print();
@@ -2444,6 +2447,7 @@ async function imprimirDoMapa(bt){
       if (!j.produto || String(j.produto.sku).toUpperCase() !== sku || !mesmoDono(j.produto, p)) throw new Error('O SKU não confere com o cadastro.');
       p = Object.assign({}, j.produto, typeof j.produto.ean_bling === 'string' ? { ean: j.produto.ean_bling } : {}); if (p.pai || p.kit) throw new Error(p.sku + (p.kit ? ' é KIT — a etiqueta é a dos produtos dele' : ' é PRODUTO PAI (grade) — a etiqueta é a da variação'));   /* (10/12, v139) */
     }
+    p = INV.paraEtiqueta(p);   /* (22/12, Codex #1452) a 📦 caixa 2+: a etiqueta quer o produto com `parte` (o "VOLUME 2/2" e as barras finas) */
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) imprimirPeloCelular(p);
     else { if (!nomeImpEtq()) { await conectarQZ(); await escolherImpressoraEtiqueta(); if (!nomeImpEtq()) throw new Error('a impressora da etiqueta pequena (4×2,5 cm) não foi escolhida neste computador — é no 🖨️ lá em cima'); } await imprimirEtiquetaProduto(p); }   /* (10/12, v142: sem a PEQUENA escolhida aqui, pergunta antes — nada de cair na Zebra das grandes) */
   } catch (e) { toast('Falha ao imprimir: ' + e.message); }

@@ -104,6 +104,13 @@
 
   <!-- 02/12 — a ÁREA DE DEFEITO (o J-13, e o que o admin ligar na ✏️ Planta dos Endereços): o que está contado nela é produto
        com defeito — não soma no contado de cima (o GERAL) nem é lançado; aqui só pra ver (o lançamento no DEFEITO vem depois) -->
+  <!-- 22/12 — 📦 o produto em MAIS DE UMA CAIXA (o GH1T): a caixa 2 em diante é contada na posição dela (GH1T-parte2), mas NÃO é
+       lançada no Bling — o estoque é o da caixa 1 (o SKU). Aqui só pra ver, com o aviso de quando as caixas não batem -->
+  <div class="carta" id="cartaCaixas" hidden>
+    <h2>📦 Caixas dos produtos em mais de um volume <small class="msg">não são lançadas no Bling — o estoque é o da caixa 1</small></h2>
+    <div id="caixasVolume" class="msg"></div>
+  </div>
+
   <div class="carta" id="cartaDefeito" hidden>
     <h2>🛠️ Contado em área de defeito <small class="msg">fora do estoque bom (o GERAL) — ainda não é lançado no Bling</small></h2>
     <div id="defeito" class="msg"></div>
@@ -221,6 +228,11 @@ function desenhar(){
   $('lista').innerHTML = vis.length ? vis.map(([x, i]) => linha(x, i)).join('') : '<tr><td colspan="8" class="msg">Nada pendente' + (so ? ' com diferença' : '') + '.</td></tr>';
   $('fTodos').checked = false;
   $('btTodos').disabled = !document.querySelector('.sel:checked');
+  /* 22/12 — 📦 as caixas 2+ dos produtos em mais de um volume: só pra ver; a que não bate com a caixa 1 vem primeiro, em vermelho */
+  const cxs = dados.caixas || [];
+  $('cartaCaixas').hidden = !cxs.length;
+  $('caixasVolume').innerHTML = cxs.map((x) => (x.bate ? '✅ ' : '<b style="color:var(--erro,#c62828)">⚠️ não bate</b> · ') + '<b style="color:var(--texto)">' + esc(x.base) + '</b> · caixa ' + x.parte + ' de ' + x.volumes + ': <b>' + x.total + '</b>' +
+    ' · caixa 1: <b>' + x.total_base + '</b>' + (x.locais.length ? ' · ' + esc(x.locais.map((l) => l.endereco + ' (' + l.qtd + ')').join(', ')) : ' · nenhuma contada (o código é ' + esc(x.sku) + ')')).join('<br>');
   /* 02/12 — a área de defeito, à parte (o servidor manda `defeito`: null = não conseguiu ler) */
   const def = dados.defeito || [];
   $('cartaDefeito').hidden = !def.length && !dados.erro_defeito;

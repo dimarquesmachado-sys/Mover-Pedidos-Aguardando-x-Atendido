@@ -74,8 +74,8 @@
   {
    "nome": "w12 o custo de quem não é admin vira zero",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "        if (!('custo' in x)) r.semDadoV++;",
-   "para": "        if (false) r.semDadoV++;"
+   "de": "        else if (!('custo' in x)) r.semDadoV++;",
+   "para": "        else if (false) r.semDadoV++;"
   },
   {
    "nome": "w13 o volume sem a quantidade",
