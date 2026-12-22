@@ -182,14 +182,14 @@
   {
    "nome": "s6 o alto como casa",
    "arquivo": "lib/galpao-casa.js",
-   "de": "!q.defeito && ZONAS_CASA.indexOf(q.zona) >= 0",
-   "para": "!q.defeito && q.zona"
+   "de": "!q.avulso && ZONAS_CASA.indexOf(q.zona) >= 0",
+   "para": "!q.avulso && q.zona"
   },
   {
    "nome": "s7 o defeito como casa",
    "arquivo": "lib/galpao-casa.js",
-   "de": "(q) => !q.defeito && ZONAS_CASA",
-   "para": "(q) => ZONAS_CASA"
+   "de": "(q) => !q.defeito && !q.avulso && ZONAS_CASA",
+   "para": "(q) => !q.avulso && ZONAS_CASA"
   },
   {
    "nome": "s8 a casa de dois produtos",
