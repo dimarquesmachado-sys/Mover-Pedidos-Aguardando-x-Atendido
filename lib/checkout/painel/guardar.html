@@ -584,7 +584,9 @@ function buscarGuardados(notas, texto){
   const tem = (t) => semAcento(t).includes(q);
   const r = [];
   for (const n of notas || []) {
-    const daNota = (qn !== null && String(n.numero || '').replace(/^0+/, '').includes(qn)) || (n.fora && tem(n.fora.quem));
+    /* (Codex #1484) só zeros ("00"): sem os zeros da frente sobra NADA — e todo texto "contém" o nada (casava com todas as notas).
+       Aí vale o número como está escrito (a NF 082700 tem "00"; a 082754 não) */
+    const daNota = (qn ? String(n.numero || '').replace(/^0+/, '').includes(qn) : qn === '' && String(n.numero || '').includes(q)) || (n.fora && tem(n.fora.quem));
     const itens = (n.itens || []).filter((it) => daNota || tem(it.codigo) || tem(it.descricao) || tem(it.gtin) || (it.guardas || []).some((g) => tem(g.endereco) || tem(g.quem)));
     if (itens.length || daNota) r.push({ n, itens });
   }

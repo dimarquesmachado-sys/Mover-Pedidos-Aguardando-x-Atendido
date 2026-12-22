@@ -76,6 +76,18 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "(n.itens || []).filter((it) => daNota || tem(it.codigo)",
    "para": "(n.itens || []).filter((it) => true || tem(it.codigo)"
+  },
+  {
+   "nome": "h13 só zeros casa com todas as notas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const daNota = (qn ? String(n.numero || '').replace(/^0+/, '').includes(qn) : qn === '' && String(n.numero || '').includes(q))",
+   "para": "const daNota = (qn !== null && String(n.numero || '').replace(/^0+/, '').includes(qn))"
+  },
+  {
+   "nome": "h14 só zeros não acha a NF que tem os zeros",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": qn === '' && String(n.numero || '').includes(q))",
+   "para": ": false)"
   }
  ]
 }

@@ -67,6 +67,10 @@ const hora = new Date(EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-di
   assert.ok(t.digitar('diego').includes('NF 082709'), 'e acha por quem removeu');
   h = t.digitar('lustre');
   assert.ok(h.indexOf('NF 082754') >= 0 && h.indexOf('NF 082754') < h.indexOf('NF 082738') && !h.includes('001213'), 'por nome: as duas, na ordem da lista: ' + h);
+  /* (Codex #1484) só zeros: não é "todas as notas" — vale o número como está escrito (nenhuma destas tem "000"; "00" só a 001213) */
+  assert.strictEqual(t.digitar('000'), '<div class="h-vazio">Nenhuma nota de entrada com isso desde 01/12.</div>', '"000": nenhuma — nunca a lista inteira');
+  h = t.digitar('00');
+  assert.ok(h.includes('NF 001213') && !h.includes('082754') && !h.includes('082738') && !h.includes('082709'), '"00": só a NF que tem 00 no número: ' + h);
   /* ═══ D ═══ */
   assert.strictEqual(t.digitar('l'), '', 'uma letra só: nada');
   assert.strictEqual(t.digitar(''), '', 'apagou: some');
