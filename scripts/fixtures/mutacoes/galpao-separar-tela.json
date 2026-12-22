@@ -133,7 +133,7 @@
   {
    "nome": "m1 o Separar fora do menu (e da tela de entrar)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['separar', '📦 Separar pela posição', '/separar', null, 'icone'],\n",
+   "de": "  ['separar', '📦 Separar pela posição', '/separar'],\n",
    "para": ""
   },
   {
@@ -1003,8 +1003,8 @@
   {
    "nome": "m2 (21/12) a barra larga sem as telas de ícone",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "itensDe(telas, true)",
-   "para": "itensDe(telas.filter((t) => t[4] !== 'icone' || t[0] === atual), true)"
+   "de": "const barra = [].concat(grupo('dia').ids.map((x) => item(x, true)),",
+   "para": "const barra = [].concat(grupo('dia').ids.filter((x) => x === 'localizacao' || x === atual).map((x) => item(x, true)),"
   }
  ]
 }

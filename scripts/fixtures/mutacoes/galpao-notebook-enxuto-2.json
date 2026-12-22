@@ -129,20 +129,20 @@
   {
    "nome": "f21 o botão das instruções entra em qualquer tela (sem pedir)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
-   "para": "  itens.push(BOTAO_INSTRUCOES);"
+   "de": "const instrucoes = opc && opc.instrucoes === true ? BOTAO_INSTRUCOES : '';",
+   "para": "const instrucoes = BOTAO_INSTRUCOES;"
   },
   {
    "nome": "f22 o botão das instruções entra com qualquer valor",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
-   "para": "  if (opc && opc.instrucoes) itens.push(BOTAO_INSTRUCOES);"
+   "de": "const instrucoes = opc && opc.instrucoes === true ? BOTAO_INSTRUCOES : '';",
+   "para": "const instrucoes = opc && opc.instrucoes ? BOTAO_INSTRUCOES : '';"
   },
   {
    "nome": "f23 o botão das instruções em primeiro (não por último)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  if (opc && opc.instrucoes === true) itens.push(BOTAO_INSTRUCOES);",
-   "para": "  if (opc && opc.instrucoes === true) itens.unshift(BOTAO_INSTRUCOES);"
+   "de": "instrucoes ? [LARGO(instrucoes)] : [], botoes).filter(Boolean);",
+   "para": "botoes, instrucoes ? [LARGO(instrucoes)] : []).filter(Boolean);"
   },
   {
    "nome": "f24 o botão das instruções sem dizer o que controla",
@@ -519,8 +519,8 @@
   {
    "nome": "f86 Devoluções antes do Checkout Offline",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "t[0] === 'painel') + 1, 0,",
-   "para": "t[0] === 'painel'), 0,"
+   "de": "grupo('outros').ids.map((x) => item(x, true)), [DEV, abre('admin',",
+   "para": "[DEV], grupo('outros').ids.map((x) => item(x, true)), [abre('admin',"
   },
   {
    "nome": "f87 Devoluções sempre o da Girassol",
@@ -573,8 +573,8 @@
   {
    "nome": "f95 o menu largo demais (sem o aperto)",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "{padding:6px 8px;font-size:13px}' +\n  '.top>.atalhos[data-barra=\"galpao\"]>i{margin:6px 2px}' +\n",
-   "para": "{padding:6px 8px}' +\n"
+   "de": ">details>summary{padding:6px 7px;font-size:13px}' +\n  '.top>.atalhos[data-barra=\"galpao\"]>i{margin:6px 1px}' +\n",
+   "para": ">details>summary{padding:6px 7px}' +\n"
   },
   {
    "nome": "f96 a empresa não vem antes do nome da área",

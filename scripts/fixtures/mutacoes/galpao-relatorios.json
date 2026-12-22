@@ -911,89 +911,17 @@
     {
       "nome": "a1 os Relatórios no menu do estoquista",
       "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin', 'icone'],",
-      "para": "['relatorios', '📊 Relatórios', '/galpao-relatorios', null, 'icone'],",
+      "de": "['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin'],",
+      "para": "['relatorios', '📊 Relatórios', '/galpao-relatorios', null],",
       "testes": [
         "scripts/teste-galpao-relatorios-tela.js"
-      ]
-    },
-    {
-      "nome": "a2 os Relatórios com o nome inteiro na barra do notebook",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin', 'icone'],",
-      "para": "['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin'],",
-      "testes": [
-        "scripts/teste-galpao-relatorios-tela.js"
-      ]
-    },
-    {
-      "nome": "a3 o tracinho some entre QUALQUER item e um ícone (não só entre os dois ícones)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "(SO_ICONE.test(it) && SO_ICONE.test(itens[i - 1]))",
-      "para": "(SO_ICONE.test(it) || SO_ICONE.test(itens[i - 1]))",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a4 o tracinho volta pro meio do 📊 e da ⚙️ (a barra do admin cresce)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "(i === 0 || (SO_ICONE.test(it) && SO_ICONE.test(itens[i - 1])) ? '' : '<i aria-hidden=\"true\"></i>')",
-      "para": "(i === 0 ? '' : '<i aria-hidden=\"true\"></i>')",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
       ]
     },
     {
       "nome": "a5 um tracinho antes do 1º item da barra",
       "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "(i === 0 || (SO_ICONE.test(it) && SO_ICONE.test(itens[i - 1])) ? ''",
-      "para": "((SO_ICONE.test(it) && SO_ICONE.test(itens[i - 1])) ? ''",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a6 o 🚪 Sair (um botão com aria-label) tratado como item só de ícone: perde o tracinho",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "const SO_ICONE = /^<a [^>]*aria-label=\"/;",
-      "para": "const SO_ICONE = /aria-label=\"/;",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a7 o item só de ícone com o espaço dos outros (a barra do admin cresce)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": ">a[aria-label]{padding:6px 3px}' +",
-      "para": ">a[aria-label]{padding:6px 8px}' +",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a8 sem os tracinhos mais perto na barra do admin (ela cresce 16 px)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "  '.top>.atalhos[data-barra=\"galpao\"]:has(>a[aria-label])>i{margin:6px 1px}' +\n",
-      "para": "",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a9 os tracinhos mais perto em TODA barra (a do estoquista muda de tamanho)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": ":has(>a[aria-label])>i{margin:6px 1px}' +",
-      "para": ">i{margin:6px 1px}' +",
-      "testes": [
-        "scripts/teste-galpao-enderecos.js"
-      ]
-    },
-    {
-      "nome": "a10 sem o item só de ícone mais apertado (a regra apagada: a barra do admin cresce)",
-      "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-      "de": "  '.top>.atalhos[data-barra=\"galpao\"]>a[aria-label]{padding:6px 3px}' +\n",
-      "para": "",
+      "de": "h + (i === 0 ? '' : '<i aria-hidden=\"true\"' + (/^<button",
+      "para": "h + (false ? '' : '<i aria-hidden=\"true\"' + (/^<button",
       "testes": [
         "scripts/teste-galpao-enderecos.js"
       ]

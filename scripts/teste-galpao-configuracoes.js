@@ -454,10 +454,10 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     assert.ok(!fs.existsSync(GC.arquivo(path.join(tmp, 'op-amb'))), 'nada gravado na AMB');
     /* o menu do WMS: as ⚙️ Configurações só pro admin (na barra larga, só a engrenagem); a sessão que caiu abre a tela de entrar */
     const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'configuracoes'), ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin', 'icone']);
+    assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'configuracoes'), ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin']);
     const adm = A.html('/g', 'localizacao', true), est = A.html('/g', 'localizacao', false);
-    assert.ok(adm.slice(0, adm.indexOf('</nav>')).includes('<a href="/g/galpao-configuracoes" aria-label="Configurações" title="⚙️ Configurações">⚙️</a>') &&
-      adm.slice(adm.indexOf('<details')).includes('<a href="/g/galpao-configuracoes">⚙️ Configurações</a>') && !est.includes('galpao-configuracoes'), 'o admin vê (a engrenagem na barra, o nome no celular); o estoquista não');
+    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a>') &&
+      adm.slice(adm.indexOf('<details class="atalhos-cel"')).includes('<a href="/g/galpao-configuracoes">⚙️ Configurações</a>') && !est.includes('galpao-configuracoes'), 'o admin vê (22/12: com o nome, no grupo 🔐 Admin da barra e do celular); o estoquista não');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-configuracoes'], '⚙️ Configurações');
     V._limpar(); }
 

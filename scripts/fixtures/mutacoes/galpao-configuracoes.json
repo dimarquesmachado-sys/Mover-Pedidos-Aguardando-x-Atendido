@@ -183,14 +183,8 @@
   {
    "nome": "a1 o estoquista vê as configurações",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin', 'icone'],",
-   "para": "  ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', null, 'icone'],"
-  },
-  {
-   "nome": "a2 a barra com o nome inteiro",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "      : barra === true && onde === 'icone'",
-   "para": "      : false"
+   "de": "['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin'],",
+   "para": "['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', null],"
   },
   {
    "nome": "o1 a operação não liga as rotas",

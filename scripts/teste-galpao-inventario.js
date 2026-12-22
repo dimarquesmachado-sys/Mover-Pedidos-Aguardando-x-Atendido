@@ -2737,7 +2737,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(!HTML.includes('id="ultimo"') && !/\.ultimo\{position:fixed/.test(HTML) && !HTML.includes('body:has(#ultimo'), 'o botão preso no canto da tela saiu');
     { const ATL = require('../lib/checkout/painel/atalhos-galpao'), marcaG = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js'));
       assert.strictEqual(ATL.BOTAO_DESFAZER, '<button type="button" data-acao="painel-desfazer" aria-controls="painelDesfazer" aria-expanded="false">↩️ Desfazer lançamento</button>');
-      assert.ok(HTML.split(ATL.BOTAO_DESFAZER + '<i aria-hidden="true"></i>' + ATL.BOTAO_INSTRUCOES).length === 2 && HTML.split(ATL.BOTAO_DESFAZER + ATL.BOTAO_INSTRUCOES).length === 2, 'no "opções" (a barra do notebook e a lista do celular), logo antes das Instruções');
+      assert.ok(HTML.split('<em>Esta tela</em>' + ATL.BOTAO_DESFAZER + '<button type="button" class="m-estreito" data-acao="instrucoes"').length === 2 && HTML.split(ATL.BOTAO_DESFAZER + ATL.BOTAO_INSTRUCOES).length === 2, '(22/12, o menu em grupos) no notebook dentro do "Mais ▾" (Esta tela); na lista do celular, logo antes das Instruções');
       assert.ok(!require('../lib/checkout/painel/enderecos').renderizar(marcaG).includes('painel-desfazer'), 'só no Mapeamento (os Endereços não lançam)'); }
     /* o botãozinho da posição: embaixo do "✅ …" do campo do produto, discreto */
     assert.ok(HTML.includes('  .desf-aqui{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--calmo)}\n  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n'), 'o botãozinho');
@@ -3142,7 +3142,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
        fechado; o toque abre e fecha, fecha a lista do celular, e os botões dizem se está aberto; Esc fecha (menos com a caixa de
        confirmação na frente) */
     const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.ok(HTML.split(A.BOTAO_INSTRUCOES).length === 3 && HTML.includes(A.BOTAO_INSTRUCOES + '<i aria-hidden="true"></i><button type="button" data-acao="sair" data-rotulo="1440"') &&
+    /* (22/12 — o menu em grupos) três botões das instruções: o da lista do celular, o do Mais ▾ (notebook comum) e o da barra (janela larga) */
+    assert.ok(HTML.split('data-acao="instrucoes" aria-controls="instrucoes"').length === 4 && HTML.split(A.BOTAO_INSTRUCOES).length === 2 && HTML.includes(A.BOTAO_INSTRUCOES.replace('<button type="button" ', '<button type="button" class="m-largo" ') + '<i aria-hidden="true"></i><button type="button" data-acao="sair" data-rotulo="1440"') &&
       HTML.includes(A.BOTAO_INSTRUCOES + '<button type="button" data-acao="sair" data-rotulo="1440"'), 'o botão das instruções por último (antes do Sair), na barra e na lista do celular');
     const t = montar(); await folga();
     const ins = t.el('instrucoes'), menu = { open: true };

@@ -434,8 +434,8 @@
   {
    "nome": "a1 a tela fora do menu do celular",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  ['caixas', '🗃️ Caixa master pendente', '/localizacao-caixas', null, 'icone'],   /* 05/12 (passo 3b) */\n",
-   "para": ""
+   "de": "['caixas', 'Caixas', ['caixas', 'codigos']],",
+   "para": "['caixas', 'Caixas', ['codigos']],"
   },
   {
    "nome": "c4 o 'nenhum é master' na posição de 1 produto",

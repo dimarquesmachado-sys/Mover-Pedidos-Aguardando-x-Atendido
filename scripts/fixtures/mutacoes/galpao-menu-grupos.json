@@ -1,0 +1,87 @@
+{
+ "origem": "22/12 — o menu do WMS em grupos, tudo com nome (o dono: 'alguns só o GIF tem q ficar passando o mouse em cima')",
+ "testes": [
+  "scripts/teste-galpao-enderecos.js",
+  "scripts/teste-galpao-sair.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 o grupo do admin vaza pro estoquista",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  const telas = TELAS.filter((t) => !t[3] || admin === true);",
+   "para": "  const telas = TELAS;"
+  },
+  {
+   "nome": "g2 o Desfazer some da lista do celular",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "+ DEV + desfazer + instrucoes + botoes.join('');",
+   "para": "+ DEV + instrucoes + botoes.join('');"
+  },
+  {
+   "nome": "g3 as Instruções sem a versão do notebook comum (no Mais ▾)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "desfazer + (instrucoes ? ESTREITO(instrucoes) : ''), !desfazer)],",
+   "para": "desfazer, !desfazer)],"
+  },
+  {
+   "nome": "g4 o grupo aceso sem o nome da tela",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(aqui ? porId[atual][1] : rotulo) + ' ▾</summary>",
+   "para": "rotulo + ' ▾</summary>"
+  },
+  {
+   "nome": "g5 o quadro do grupo não fecha no toque de dentro",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": " onclick=\"if(event.target.closest(\\'a,button\\'))this.open=false\"><summary>",
+   "para": "><summary>"
+  },
+  {
+   "nome": "g6 o nome curto vai pro celular também",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "const rotulo = (curto && CURTO[id]) || t[1];",
+   "para": "const rotulo = CURTO[id] || t[1];"
+  },
+  {
+   "nome": "g7 a barra volta a rolar de lado (o quadro do grupo cortado)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'border-radius:11px;flex-wrap:wrap}' +",
+   "para": "'border-radius:11px;overflow-x:auto}' +"
+  },
+  {
+   "nome": "g8 a ordem do grupo Admin trocada",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "['galpao-aprovar', 'relatorios', 'configuracoes', 'logins']",
+   "para": "['logins', 'galpao-aprovar', 'relatorios', 'configuracoes']"
+  },
+  {
+   "nome": "g9 a lista do celular sem os títulos dos grupos",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": ".map((g) => '<em>' + g.titulo + '</em>' + g.ids.map((x) => item(x)).join('')).join('') +\n    '<em>Outros</em>'",
+   "para": ".map((g) => g.ids.map((x) => item(x)).join('')).join('') +\n    '<em>Outros</em>'"
+  },
+  {
+   "nome": "g10 o dia a dia sai da barra (vai tudo pro Mais ▾)",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "const barra = [].concat(grupo('dia').ids.map((x) => item(x, true)),",
+   "para": "const barra = [].concat(grupo('dia').ids.slice(0, 1).map((x) => item(x, true)),"
+  },
+  {
+   "nome": "g11 as Instruções da janela larga sem o tracinho dela escondido",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(/^<button type=\"button\" class=\"m-largo\"/.test(it) ? ' class=\"m-largo\"' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "g12 o Sair volta a esconder o nome",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "  /* (22/12) o nome do 🚪 Sair sempre escrito (a barra agora desce pra linha de baixo em vez de esconder nome) */\n",
+   "para": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n"
+  },
+  {
+   "nome": "g13 o Admin na barra antes do Checkout",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "grupo('outros').ids.map((x) => item(x, true)), [DEV, abre('admin', '🔐 Admin', [grupo('admin')].filter((g) => g.ids.length))],",
+   "para": "[abre('admin', '🔐 Admin', [grupo('admin')].filter((g) => g.ids.length))], grupo('outros').ids.map((x) => item(x, true)), [DEV],"
+  }
+ ]
+}

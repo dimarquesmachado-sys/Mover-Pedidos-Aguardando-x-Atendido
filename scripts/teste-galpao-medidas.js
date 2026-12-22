@@ -577,9 +577,9 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
 
   /* ═══ C — a ligação ═══ */
   const TELAS = require('../lib/checkout/painel/atalhos-galpao').TELAS;
-  assert.ok(TELAS.some((tl) => tl[0] === 'medidas' && tl[2] === '/galpao-medidas' && !tl[3] && tl[4] === 'icone'), 'no menu do WMS, pra todos (no celular o nome; na barra larga o ícone 📏 — 15/12, o dono: "cade o caminho no desktop?")');
+  assert.ok(TELAS.some((tl) => tl[0] === 'medidas' && tl[2] === '/galpao-medidas' && !tl[3]), 'no menu do WMS, pra todos (no celular o nome; na barra larga o ícone 📏 — 15/12, o dono: "cade o caminho no desktop?")');
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    for (const adm of [false, true]) { const b = A.html('/g', 'localizacao', adm); assert.ok(b.slice(0, b.indexOf('</nav>')).includes('<a href="/g/galpao-medidas" aria-label="Medidas do galpão" title="📏 Medidas do galpão">📏</a>'), 'o 📏 na barra larga de todas as telas (admin=' + adm + ')'); } }
+    for (const adm of [false, true]) { const b = A.html('/g', 'localizacao', adm); assert.ok(b.slice(0, b.indexOf('</nav>')).includes('<em>Galpão</em><a href="/g/enderecos">🏷️ Endereços</a><a href="/g/galpao-medidas">📏 Medidas do galpão</a>'), 'o 📏 na barra larga de todas as telas: (22/12) com o nome, no "Mais ▾" (admin=' + adm + ')'); } }
   const arqs = require('../lib/galpao-versao').arquivos().map((a) => a.replace(/\\/g, '/'));
   for (const a of ['lib/galpao-medidas.js', 'lib/checkout/rotas-galpao-medidas.js', 'lib/checkout/painel/medidas-galpao.html', 'lib/checkout/painel/medidas-galpao.js']) {
     assert.ok(arqs.some((f) => f.endsWith(a)), a + ' entra na conta da versão do WMS');

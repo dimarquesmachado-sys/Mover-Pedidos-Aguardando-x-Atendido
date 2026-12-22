@@ -217,10 +217,10 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.strictEqual((await chamar('GET', '/logins-abertos', 'bkp_sess=lucas')).st, 403);
   /* o item no menu: só pra admin (21/12: na barra larga, o ícone — o mesmo menu no celular e no notebook) */
   { const A = require('../lib/checkout/painel/atalhos-galpao');
-    assert.deepStrictEqual(A.TELAS.find((t) => t[0] === 'logins'), ['logins', '🔓 Logins abertos', '/logins-abertos', 'admin', 'icone']);   /* (21/12: o mesmo menu no celular e no notebook — na barra larga, o ícone) */
+    assert.deepStrictEqual(A.TELAS.find((t) => t[0] === 'logins'), ['logins', '🔓 Logins abertos', '/logins-abertos', 'admin']);   /* (21/12: o mesmo menu no celular e no notebook — na barra larga, o ícone) */
     const mapaAdm = A.html(marca.PREFIXO, 'localizacao', true), mapa = A.html(marca.PREFIXO, 'localizacao', false);
     assert.ok(mapaAdm.includes('<a href="' + marca.PREFIXO + '/logins-abertos">🔓 Logins abertos</a>') && !mapa.includes('/logins-abertos'), 'o admin vê; o estoquista não');
-    assert.ok(mapaAdm.slice(0, mapaAdm.indexOf('</nav>')).includes('<a href="' + marca.PREFIXO + '/logins-abertos" aria-label="Logins abertos" title="🔓 Logins abertos">🔓</a>'), '(21/12: o mesmo menu no celular e no notebook) na barra larga de outra tela: o ícone');
+    assert.ok(mapaAdm.slice(mapaAdm.indexOf('<nav'), mapaAdm.indexOf('</nav>')).includes('<a href="' + marca.PREFIXO + '/logins-abertos">🔓 Logins abertos</a></div></details>'), '(21/12: o mesmo menu no celular e no notebook; 22/12: com o nome) na barra larga de outra tela: no grupo 🔐 Admin');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/logins-abertos'], '🔓 Logins abertos', 'a sessão que caiu abre a tela de entrar'); }
   /* a tela rodando: a lista e o Liberar */
   { const vm = require('vm');
