@@ -100,6 +100,24 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": ", cap ? { capacidade: cap } : {}, cxv ? { do_volume: cxv.base } : {}));",
    "para": ", cap ? { capacidade: cap } : {}));"
+  },
+  {
+   "nome": "p18 (Codex #1476) 'já está lá' só pela linha exata (a caixa 2 dele vira produto novo)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "chave(x.do_volume || x.sku) === chave(g0.sku));",
+   "para": "chave(x.sku) === chave(g0.sku));"
+  },
+  {
+   "nome": "p19 o produto da vizinha passa por 'já está lá'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "some((x) => !x.empresa && chave(x.do_volume || x.sku) === chave(g0.sku));",
+   "para": "some((x) => chave(x.do_volume || x.sku) === chave(g0.sku));"
+  },
+  {
+   "nome": "p20 o Guardar não diz o aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const av = avisoEspecial(esp, cod, jaLa); if (av) dizer(av.t, av.tipo, 'msgGuardar'); }",
+   "para": "const av = avisoEspecial(esp, cod, jaLa); if (!av) dizer('', '', 'msgGuardar'); }"
   }
  ]
 }

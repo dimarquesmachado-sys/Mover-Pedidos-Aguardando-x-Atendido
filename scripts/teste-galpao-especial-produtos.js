@@ -104,8 +104,46 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.deepStrictEqual(av({ limite: 3, produtos: null, lista: [] }, false), { t: '⚠️ C-00-01-01 é a posição de volume (até 3 produtos diferentes): não deu pra ver o que a outra empresa tem nela — confira antes de pôr mais um.', tipo: 'alerta' }, 'sem saber: diz que não sabe');
     /* o bipe da posição especial não pergunta "por que aqui?", e o aviso vai depois do quadro da quantidade (não é apagado por ele) */
     assert.ok(bloco.includes('const fora = esp ? null : foraDaSugestao(g0, cod);'), 'a posição especial não é "fora da sugestão"');
-    const i = bloco.indexOf("Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false, motivo: null });"), j = bloco.indexOf('{ const av = avisoEspecial(esp, cod, !!it); if (av) dizer(av.t, av.tipo, \'msgGuardar\'); }', i), k = bloco.indexOf('mostrarGuardar();', i);
+    const i = bloco.indexOf("Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false, motivo: null });"), j = bloco.indexOf("const av = avisoEspecial(esp, cod, jaLa); if (av) dizer(av.t, av.tipo, 'msgGuardar'); }", i), k = bloco.indexOf('mostrarGuardar();', i);
     assert.ok(i > 0 && k > i && j > k, 'o aviso é dito depois de montar o quadro da quantidade'); }
+
+  /* ═══ D2 — o 📥 Guardar DE VERDADE (a tela inteira, pelo clique e pelo bipe): o que ela diz ao bipar o C-00 (Codex #1476: "já está lá" é
+     o PRODUTO — a caixa 2 dele na posição conta; o mesmo código da vizinha, não) ═══ */
+  { const marca = require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js'));
+    const HTML = require('../lib/checkout/painel/guardar').renderizar(marca);
+    const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
+    const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((s) => setImmediate(s)); };
+    const bipar = async (itensDaPosicao, produtos) => {
+      const els = {}; let ouvClique = null;
+      const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', value: '', hidden: false, ouv: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute() {}, getAttribute() { return null; }, focus() {}, select() {} });
+      const nota = { id: '1', numero: '082757', data_emissao: '2026-12-22 10:00:00', tipo: 'devolucao', cfops: ['1202'], completa: false, fora: null, itens: [{ codigo: 'PUFE', descricao: 'Pufe', quantidade: 2, guardado: 0, guardas: [], onde: [], devolucao: true }] };
+      const fetch = async (u) => {
+        const c = String(u).slice(marca.PREFIXO.length).split('?')[0];
+        const corpo = c === '/guardar-notas' ? { ok: true, notas: [nota], atualizado_em: '2026-12-22T19:00:00.000Z', atualizando: false, leitura: null }
+          : c === '/localizacao-ver' ? { ok: true, endereco: { codigo: 'C-00-01-01', tipo: 'palete' }, codigo: 'C-00-01-01', itens: itensDaPosicao, ocupacao: { ocupacao: null, motivo: 'x' }, especial: { limite: 3, produtos, lista: [] } }
+            : c === '/localizacao-guardar-onde' ? { ok: true, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 2 }, avisos: [] }, reserva: null, solta: { sugestoes: [{ codigo: 'E-01-01-02', zona: 'ouro', porque: 'x', cabe_mais: 5, cobre: true }], avisos: [] }, avisos: [], alto: [] } : { ok: true };
+        return { ok: true, status: 200, json: async () => corpo };
+      };
+      const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} }, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} }, setTimeout: () => 0, console };
+      vm.createContext(caixa); vm.runInContext(bloco, caixa);
+      await folga();
+      ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: { acao: 'guardar', id: '1', i: '0' }, disabled: false } : null) } });
+      await folga();
+      el('fGuPos').value = 'C-00-01-01';
+      el('fGuPos').ouv.keydown({ key: 'Enter', preventDefault() {} });
+      await folga();
+      return { msg: el('msgGuardar').textContent, tipo: el('msgGuardar').className, pergunta: el('guPergunta').hidden };
+    };
+    let b = await bipar([{ sku: 'A', qtd: 1 }, { sku: 'B', qtd: 1 }, { sku: 'C', qtd: 1, empresa: 'girassol' }], 3);
+    assert.deepStrictEqual([b.msg, b.tipo, b.pergunta], ['⚠️ C-00-01-01 já tem 3 produtos diferentes — o combinado é até 3. Pode guardar, se for o caso.', 'msg alerta', true], 'produto novo, com 3 lá: avisa — e sem a pergunta do "por que aqui?"');
+    b = await bipar([{ sku: 'PUFE', qtd: 4 }, { sku: 'B', qtd: 1 }, { sku: 'C', qtd: 1, empresa: 'girassol' }], 3);
+    assert.strictEqual(b.msg, '', 'o PUFE já está lá: nada');
+    b = await bipar([{ sku: 'PUFE-parte2', qtd: 4, do_volume: 'PUFE' }, { sku: 'B', qtd: 1 }, { sku: 'C', qtd: 1, empresa: 'girassol' }], 3);
+    assert.strictEqual(b.msg, '', '(Codex #1476) só a CAIXA 2 do PUFE lá: é o PUFE — nada (não é um 4º produto)');
+    b = await bipar([{ sku: 'PUFE', qtd: 4, empresa: 'girassol' }, { sku: 'B', qtd: 1 }, { sku: 'C', qtd: 1 }], 3);
+    assert.strictEqual(b.tipo, 'msg alerta', 'o PUFE da vizinha é outro produto: avisa');
+    b = await bipar([{ sku: 'X-parte2', qtd: 4, do_volume: 'X' }, { sku: 'B', qtd: 1 }], 2);
+    assert.strictEqual(b.msg, '📦 C-00-01-01 é a posição de volume: 2 de 3 produtos diferentes.', 'a caixa 2 de OUTRO produto não é ele'); }
 
   /* ═══ E — o 📍 Mapeamento ═══ */
   { const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
