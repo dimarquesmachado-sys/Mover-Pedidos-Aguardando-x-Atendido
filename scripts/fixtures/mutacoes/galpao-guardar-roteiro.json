@@ -1,0 +1,111 @@
+{
+ "origem": "22/12/2026 — 🧭 o roteiro de guardar no 🚚 A guardar (o dono: \"pro funcinoário ir guardando sem fazer muito ping pong\" … \"1 botão Mapa, caso o funcionário queira ver onde é\")",
+ "_nota": "lib/checkout/painel/guardar.html › gruposDoRoteiro, abrirRoteiro, paradasDoRoteiro, roteiroHtml",
+ "testes": [
+  "scripts/teste-galpao-guardar-roteiro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 as paradas na ordem das notas (ping-pong)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return { paradas: Object.keys(mapa).sort().map(",
+   "para": "return { paradas: Object.keys(mapa).map("
+  },
+  {
+   "nome": "r2 o mesmo produto de duas notas pedido duas vezes",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (g) { g.falta += f; if (g.nfs.indexOf(nf) < 0) g.nfs.push(nf); } else grupos.push({ k, it, falta: f, nfs: [nf] });",
+   "para": "grupos.push({ k, it, falta: f, nfs: [nf] });"
+  },
+  {
+   "nome": "r3 a 2ª nota do produto calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (g) { g.falta += f; if (g.nfs.indexOf(nf) < 0) g.nfs.push(nf); }",
+   "para": "if (g) { g.falta += f; }"
+  },
+  {
+   "nome": "r4 a nota guardada/removida entra no roteiro",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (!temPlano(n)) continue;\n    for (const it of n.itens) {\n      const f = faltaDe(it);\n      if (!guardavel(it) || !f) continue;\n      const k = chave(it.codigo), nf",
+   "para": "    for (const it of n.itens) {\n      const f = faltaDe(it);\n      if (!guardavel(it) || !f) continue;\n      const k = chave(it.codigo), nf"
+  },
+  {
+   "nome": "r5 sem evitar as posições já dadas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    rt.linhas.push({ g, r });\n    for (const c of usadasDe(r)) if (dadas.indexOf(c) < 0) dadas.push(c);",
+   "para": "    rt.linhas.push({ g, r });"
+  },
+  {
+   "nome": "r6 as peças que não couberam caladas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (inteiroPos(e.falta)) { sem.push({ g, texto: plural(e.falta, 'peça', 'peças') + ' sem lugar certo (sem medida, ou sem posição livre)' }); dito = true; }",
+   "para": "if (inteiroPos(e.falta)) { dito = true; }"
+  },
+  {
+   "nome": "r7 a parte sem posição calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!e) { sem.push({ g, texto: tipo === '📦' ?",
+   "para": "if (!e) { dito = true; continue; } if (!e) { sem.push({ g, texto: tipo === '📦' ?"
+  },
+  {
+   "nome": "r8 o produto sem plano some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (posto < g.falta && !dito) sem.push(",
+   "para": "if (posto > g.falta && !dito) sem.push("
+  },
+  {
+   "nome": "r9 a quantidade que não é em peças vai ao servidor",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!Number.isInteger(g.falta) || g.falta > 1000000) { rt.linhas.push({ g, pula: 'a quantidade não é em peças' }); continue; }",
+   "para": "if (g.falta > 1000000) { rt.linhas.push({ g, pula: 'a quantidade não é em peças' }); continue; }"
+  },
+  {
+   "nome": "r10 o servidor que falhou vira roteiro inteiro",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "catch (e) { if (roteiro === rt) { rt.parado = e.message; rt.carregando = false; mostrar(ultima); } return; }\n    if (roteiro !== rt) return;   /* (fechado, ou refeito, no meio) */",
+   "para": "catch (e) { if (roteiro === rt) { rt.carregando = false; mostrar(ultima); } return; }\n    if (roteiro !== rt) return;   /* (fechado, ou refeito, no meio) */"
+  },
+  {
+   "nome": "r11 o roteiro velho calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (rt.de !== assinaturaDe(gruposDoRoteiro(ultima.notas))) h +=",
+   "para": "if (rt.de === null) h +="
+  },
+  {
+   "nome": "r12 o Mapa aponta pra outra tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "MOD + '/localizacao?pos=' + encodeURIComponent(p.codigo)) + '\" target=\"_blank\" rel=\"noopener\" title=\"Ver onde fica",
+   "para": "MOD + '/localizacao?aba=' + encodeURIComponent(p.codigo)) + '\" target=\"_blank\" rel=\"noopener\" title=\"Ver onde fica"
+  },
+  {
+   "nome": "r13 o botão não fecha (pede de novo)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (roteiro && !refazer) { roteiro = null; mostrar(ultima); return; }",
+   "para": "if (roteiro && refazer) { roteiro = null; mostrar(ultima); return; }"
+  },
+  {
+   "nome": "r14 o refazer só fecha",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "else if (a === 'roteiro-refazer' && ultima) abrirRoteiro(true);",
+   "para": "else if (a === 'roteiro-refazer' && ultima) abrirRoteiro(false);"
+  },
+  {
+   "nome": "r15 o roteiro aberto sozinho (enche o celular)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "let roteiro = null;\nfunction gruposDoRoteiro",
+   "para": "let roteiro = { linhas: [], carregando: false, parado: null, de: '', total: 0 };\nfunction gruposDoRoteiro"
+  },
+  {
+   "nome": "r16 a casa sem a caixa pra abrir",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "abrir: inteiroPos(d.casa.caixas_abertas) ? d.casa.caixas_abertas : 0 }); posto += d.casa.pecas; }",
+   "para": "abrir: 0 }); posto += d.casa.pecas; }"
+  },
+  {
+   "nome": "r17 o aviso do servidor repetido",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x && avs.indexOf(x) < 0) avs.push(x);\n  }\n  return h + avs.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';\n}\nfunction mostrar(r){",
+   "para": "l.r.medidas_erro ? [String(l.r.medidas_erro) + ': o que cabe em cada posição não se sabe — confira'] : [])) if (typeof x === 'string' && x) avs.push(x);\n  }\n  return h + avs.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';\n}\nfunction mostrar(r){"
+  }
+ ]
+}
