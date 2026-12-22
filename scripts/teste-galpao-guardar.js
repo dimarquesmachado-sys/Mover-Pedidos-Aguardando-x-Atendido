@@ -557,13 +557,13 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.ok(h.includes('· 3 produtos · 3.157 peças</div><div class="prog">📥 Guardado <b>584</b> de 3.156 · ⚠️ 1 sem SKU</div></div>'), 'a nota: quanto já foi guardado (dos produtos com SKU) e (A004) a linha que segura');
   assert.ok(h.endsWith('<button type="button" class="secao" data-acao="secao" data-s="g" aria-expanded="false">✅ Guardadas (1) ▾</button><button type="button" class="secao" data-acao="secao" data-s="f" aria-expanded="false">🚫 Não vêm pro galpão (1) ▾</button>') &&
     !h.includes('012700') && !h.includes('001213'), 'a guardada e a que não vem: nas seções, fechadas');
-  p.clicar({ acao: 'ver', id: '12' });
+  /* (21/12: a nota já vem aberta) */
   h = p.el('notas').innerHTML;
   assert.ok(new RegExp('<div class="gu"><div class="prog">📥 Guardado <b>500</b> de 3\\.072 · faltam <b>2\\.572</b></div><button type="button" class="principal" data-acao="guardar" data-id="12" data-i="0">📥 Guardar</button><ul class="guardas"><li>500 em <b>A-01-01-01</b> · lucas · 07/12, \\d\\d:03</li></ul></div></div>').test(h), 'o produto: o guardado, onde, o 📥 Guardar');
   assert.ok(h.includes('<div class="gu"><div class="prog ok">✅ Tudo guardado</div><ul class="guardas">') && !h.includes('data-i="1"'), 'o produto todo guardado: sem o botão');
   assert.ok(h.includes('<div class="gu"><div class="prog">⚠️ Sem o SKU no Bling — não dá pra guardar por aqui</div><button type="button" data-acao="dispensar" data-id="12" data-i="2">✋ Não vai pro estoque</button></div>') && !h.includes('data-acao="guardar" data-id="12" data-i="2"'), 'o sem SKU: o aviso e (A004) o ✋, nunca o 📥');
-  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
-  p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); p.clicar({ acao: 'ver', id: '14' });
+  assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'));
+  p.clicar({ acao: 'secao', s: 'g' }); p.clicar({ acao: 'secao', s: 'f' }); /* (21/12: a nota já vem aberta) */
   h = p.el('notas').innerHTML;
   assert.ok(h.includes('aria-expanded="true">✅ Guardadas (1) ▴</button><div class="nota"><div class="dados"><div class="tit">NF 012700 · 02/12</div>') && h.includes('<div class="prog ok">✅ Tudo guardado</div></div><button type="button" data-acao="ver" data-id="13"'), 'as guardadas');
   assert.ok(/<div class="prog">🚫 Não vem pro galpão · chefe · 07\/12, \d\d:03<\/div><\/div><button type="button" data-acao="ver" data-id="14"/.test(h) && h.includes('<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="14">↩ Voltar pra lista</button></div>') &&
@@ -638,7 +638,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.strictEqual(p.el('guardar').hidden, true, 'o todo guardado, o da nota que não vem e o sem SKU não abrem');
   /* "NÃO VEM PRO GALPÃO": pergunta antes; o voltar */
   p.clicar({ acao: 'fora', id: '12' });
-  assert.ok(p.el('notas').innerHTML.includes('<div class="pergunta">A NF 012648 sai da lista do A guardar (dá pra voltar depois, em 🚫 Não vêm pro galpão).<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="12">Sim, não vem pro galpão</button><button type="button" data-acao="fora-nao">Cancelar</button></div></div>'));
+  assert.ok(p.el('notas').innerHTML.includes('<div class="pergunta">Tirar a NF 012648 do A guardar? É pra nota que não traz mercadoria pro galpão — ela vai pra 🚫 Não vêm pro galpão, e dá pra voltar.<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="12">🚫 Tirar do A guardar</button><button type="button" data-acao="fora-nao">Deixar</button></div></div>'));
   p.clicar({ acao: 'fora-nao' });
   const nPosts = p.posts().length;
   assert.ok(!p.el('notas').innerHTML.includes('class="pergunta"'), 'cancelou');
@@ -662,13 +662,13 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
   assert.deepStrictEqual([p.posts()[nPosts + 5].corpo, p.el('msgAcao').textContent], [{ nota: '12', item: 2, voltar: true }, '↩ A linha voltou a segurar a NF 012648']);
   { const L2 = NOTAS(); L2[0].itens[2].dispensa = { quem: 'lucas', em: EM }; L2[0].sem_identificacao = 0;
     const p2 = montar({ '/guardar-notas': () => ({ ok: true, notas: L2, atualizado_em: EM, atualizando: false, leitura: null }) });
-    await folga(); p2.clicar({ acao: 'ver', id: '12' });
+    await folga(); /* (21/12: a nota já vem aberta) */
     const h2 = p2.el('notas').innerHTML;
     assert.ok(/<div class="gu"><div class="prog">✋ Não vai pro estoque · lucas · 07\/12, \d\d:\d\d<\/div><button type="button" data-acao="dispensar-voltar" data-id="12" data-i="2">↩ Voltar<\/button><\/div>/.test(h2) && !h2.includes('sem SKU</div>'), 'a linha dispensada: quem, quando e o voltar; a nota sem o aviso');
     /* a sem quantidade */
     const L3 = NOTAS(); Object.assign(L3[0].itens[2], { codigo: 'Q1', quantidade: null, pendencia: 'qtd_desconhecida' }); Object.assign(L3[0], { sem_identificacao: 0, qtd_desconhecida: 1 });
     const p3 = montar({ '/guardar-notas': () => ({ ok: true, notas: L3, atualizado_em: EM, atualizando: false, leitura: null }) });
-    await folga(); const h3a = p3.el('notas').innerHTML; p3.clicar({ acao: 'ver', id: '12' });
+    await folga(); const h3a = p3.el('notas').innerHTML; /* (21/12: a nota já vem aberta) */
     assert.ok(h3a.includes('📥 Guardado <b>584</b> de 3.156 · ⚠️ 1 sem quantidade</div>') && p3.el('notas').innerHTML.includes('<div class="prog">⚠️ Sem a quantidade na nota — não dá pra guardar por aqui</div><button type="button" data-acao="dispensar" data-id="12" data-i="2">')
       && p3.el('notas').innerHTML.includes('<div class="qq" title="peças que entraram">?</div>'), 'a linha sem quantidade: dita pelo porquê (e "?", nunca 0)'); }
   /* ═══ (v122) O GUARDADO SEM RESPOSTA NÃO VIRA OUTRO — a revisão de 08/12: 10 guardados, o servidor registra, a resposta se perde,
@@ -957,7 +957,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     const bipar = async (cod, r) => { ver = r; d.el('fGuPos').value = cod; d.enter('fGuPos'); await folga(); };
     await folga();
     /* a lista: o que foi pra área de defeito diz "(defeito)"; o outro, não */
-    d.clicar({ acao: 'ver', id: '15' });
+    /* (21/12: a nota já vem aberta) */
     assert.ok(/<li>1 em <b>K-09-01-01<\/b> \(defeito\) · lucas · 07\/12, \d\d:03<\/li><li>2 em <b>A-01-01-01<\/b> · lucas · 07\/12, \d\d:03<\/li>/.test(d.el('notas').innerHTML), d.el('notas').innerHTML);
     /* o produto de devolução: a dica; a área de defeito PERGUNTA (nada vai, a quantidade não aparece) */
     d.clicar({ acao: 'guardar', id: '15', i: '0' });
@@ -1259,24 +1259,24 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       const pl = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => (segura ? segura(u) : respPlano(u)), '/guardar-fora': () => { fora8 = { quem: 'chefe', em: EM }; return { ok: true, fora: fora8 }; } });
       await folga();
       const planos8 = () => pl.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => x.c);
-      pl.clicar({ acao: 'ver', id: '12' });
+      /* (21/12: a nota já vem aberta) */
       let h = pl.el('notas').innerHTML;
-      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📋 Plano da nota</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
-      pl.clicar({ acao: 'secao', s: 'g' }); pl.clicar({ acao: 'ver', id: '13' }); pl.clicar({ acao: 'secao', s: 'f' }); pl.clicar({ acao: 'ver', id: '14' });
+      assert.ok(h.includes('<div class="nota-acoes"><button type="button" data-acao="plano" data-id="12" aria-expanded="false">📍 Onde guardar</button><button type="button" data-acao="fora" data-id="12">🚫 Não vem pro galpão</button></div>'), 'o botão, pequeno, ao lado do "não vem"');
+      pl.clicar({ acao: 'secao', s: 'g' }); /* (21/12: a nota já vem aberta) */ pl.clicar({ acao: 'secao', s: 'f' }); /* (21/12: a nota já vem aberta) */
       h = pl.el('notas').innerHTML;
       assert.strictEqual((h.match(/data-acao="plano"/g) || []).length, 1, 'a guardada e a que não vem: sem o botão');
       /* o plano: a LUM-P (2.572 que faltam) e a CUP (84); a posição de uma não vai pra outra */
       pl.clicar({ acao: 'plano', id: '12' });
-      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>'), 'o plano abre');
+      assert.ok(pl.el('notas').innerHTML.includes('<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF 012648 <span class="sub">· sugestão: nada fica reservado</span></div>'), 'o plano abre');
       await folga();
       assert.deepStrictEqual(planos8(), ['/localizacao-guardar-onde?sku=LUM-P&qtd=2572&encher=1', '/localizacao-guardar-onde?sku=CUP&qtd=84&encher=1&evitar=' + encodeURIComponent('A-01-01-01,A-01-02-01,A-02-02-01')],
         'produto por produto, com o que falta; a CUP evita a casa, as posições da LUM-P');
       h = pl.el('notas').innerHTML;
       const bloco = h.slice(h.indexOf('<div class="plano">'), h.indexOf('</div></div>', h.indexOf('<div class="pl-tot">')) + 12);
-      assert.strictEqual(bloco, '<div class="plano"><div class="pl-tit">📋 Plano da NF 012648 <span class="sub">· leitura: nada é reservado</span></div>' +
+      assert.strictEqual(bloco, '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF 012648 <span class="sub">· sugestão: nada fica reservado</span></div>' +
         '<div class="pl-it"><div><b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.572</span></div><div>🏠 <b>372</b> → <b class="nw">A-01-01-01</b> · abra 3 caixas</div>' +
         '<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 12 cx · <b class="nw">A-02-02-01</b> 10 cx</div></div>' +
-        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ o produto é A e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)</div></div>' +
+        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ produto que vende muito e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada</div></div>' +
         '<div class="pl-tot">Total: 🏠 1 casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>', bloco);
       assert.ok(h.includes('data-acao="plano" data-id="12" aria-expanded="true"'), 'o botão aberto');
       /* o botão fecha; abrir de novo monta outro (pede de novo) */
@@ -1317,7 +1317,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       { const LISTA9 = () => { const l = LISTA8(); Object.assign(l.notas[0].itens[1], { quantidade: 8.5 }); return l; };
         const p9 = montar({ '/guardar-notas': LISTA9, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
         await folga();
-        p9.clicar({ acao: 'ver', id: '12' }); p9.clicar({ acao: 'plano', id: '12' }); await folga();
+        /* (21/12: a nota já vem aberta) */ p9.clicar({ acao: 'plano', id: '12' }); await folga();
         assert.deepStrictEqual([p9.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => new URL('http://x' + x.c).searchParams.get('sku')),
           p9.el('notas').innerHTML.includes('<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span></div><div>sem plano: a quantidade não é em peças</div></div>')], [['LUM-P'], true]); }
       /* (o Codex, #1387) o MESMO produto em duas linhas da nota: um plano só, com as linhas somadas (senão cada linha mediria a casa vazia
@@ -1325,14 +1325,14 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       { const LISTA10 = () => { const l = LISTA8(); l.notas[0].itens.push({ codigo: 'lum-p', descricao: 'Luminária (2ª linha)', quantidade: 100, guardado: 0, guardas: [], onde: [] }); return l; };
         const p10 = montar({ '/guardar-notas': LISTA10, '/localizacao-guardar-onde': (c, u) => respPlano(u) });
         await folga();
-        p10.clicar({ acao: 'ver', id: '12' }); p10.clicar({ acao: 'plano', id: '12' }); await folga();
+        /* (21/12: a nota já vem aberta) */ p10.clicar({ acao: 'plano', id: '12' }); await folga();
         const ped = p10.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).map((x) => { const q = new URL('http://x' + x.c).searchParams; return q.get('sku') + '×' + q.get('qtd'); });
         assert.deepStrictEqual([ped, p10.el('notas').innerHTML.includes('<b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.672</span> <span class="nw">· 2 linhas da nota</span>')], [['LUM-P×2672', 'CUP×84'], true]); }
       /* passou de 300 posições já planejadas (o limite da rota): o plano para, dito — nunca o erro da rota */
       { const muitas = Array.from({ length: 301 }, (x, i) => ({ codigo: 'Z-' + String(i).padStart(3, '0') + '-01-01', zona: 'empilhadeira', pecas: 1, caixas: 1 }));
         const p11 = montar({ '/guardar-notas': LISTA8, '/localizacao-guardar-onde': (c, u) => { const r = respPlano(u); if (r.reserva) r.reserva.encher = { posicoes: muitas, falta: 0 }; return r; } });
         await folga();
-        p11.clicar({ acao: 'ver', id: '12' }); p11.clicar({ acao: 'plano', id: '12' }); await folga();
+        /* (21/12: a nota já vem aberta) */ p11.clicar({ acao: 'plano', id: '12' }); await folga();
         const h11 = p11.el('notas').innerHTML;
         assert.deepStrictEqual([p11.pedidos.filter((x) => x.c.indexOf('/localizacao-guardar-onde') === 0).length, h11.includes('<div class="pl-it pl-av">⚠️ O plano parou aqui: a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele</div>')],
           [1, true], 'a CUP não é pedida'); }

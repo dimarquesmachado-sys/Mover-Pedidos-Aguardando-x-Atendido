@@ -259,8 +259,8 @@
   {
    "nome": "d14 o aviso do sem classe como se fosse B",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "(classe === x.classe ? 'o produto é ' + classe : 'o produto ainda não tem classe (vale como B)')",
-   "para": "'o produto é ' + classe"
+   "de": "(classe === 'A' && classe === x.classe ? 'produto que vende muito' : 'produto que vende')",
+   "para": "'produto que vende'"
   },
   {
    "nome": "l31 a caixa de outra medida junta",

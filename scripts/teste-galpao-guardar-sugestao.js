@@ -138,7 +138,7 @@ const CX = { l: 40, a: 30, p: 30 };
   r = await pedir('?sku=NOVO&qtd=6');
   assert.deepStrictEqual([r.st, r.o.classe, r.o.casa, r.o.por_caixa, r.o.divisao.solta.pecas, r.o.reserva, r.o.embaixo], [200, null, null, null, 6, null, 'tudo']);
   assert.ok(r.o.solta.sugestoes.length > 0 && r.o.solta.sugestoes.every((x) => W.ZONAS_BAIXO.includes(x.zona) && x.sem_medida), JSON.stringify(r.o.solta));
-  assert.ok(r.o.divisao.avisos.includes('o produto ainda não tem classe (vale como B) e ainda não tem casa: tudo vai pro 🟢/🟡 (a separação vai buscar ali)'));
+  assert.ok(r.o.divisao.avisos.includes('produto que vende e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada'));
   assert.ok(r.o.solta.avisos.includes('nenhuma das posições tem a medida: confira se cabe'));
   assert.ok(r.o.solta.sugestoes.every((x) => /^A-0[23]-01-0[12]$/.test(x.codigo)), 'só as posições CADASTRADAS (a planta tem a A-01, sem etiqueta: não se bipa): ' + JSON.stringify(r.o.solta.sugestoes.map((x) => x.codigo)));
 

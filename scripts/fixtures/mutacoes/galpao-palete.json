@@ -141,14 +141,14 @@
   {
    "nome": "p25 a tela sem o desenho",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "let h = '<div class=\"pal\">' + desenhoCamada(em.por_camada > 0 ? em : dt, pl.area) + '<div",
-   "para": "let h = '<div class=\"pal\">' + '<div"
+   "de": "'<div class=\"pal\"><div class=\"pal-vistas\">' + desenhoCamada(camada, pl.area) + desenhoFrente(camada, pl.area) + '</div><div",
+   "para": "'<div class=\"pal\"><div class=\"pal-vistas\">' + '</div><div"
   },
   {
    "nome": "p26 o desenho da em pé mesmo quando ela não cabe",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "desenhoCamada(em.por_camada > 0 ? em : dt, pl.area)",
-   "para": "desenhoCamada(em, pl.area)"
+   "de": "const camada = em.por_camada > 0 ? em : dt;",
+   "para": "const camada = em;"
   },
   {
    "nome": "p27 o desenho sem girar a caixa (só o 1º bloco)",
@@ -347,6 +347,42 @@
    "arquivo": "lib/galpao-palete.js",
    "de": "{ sentido: deitada ? 'deitada' : 'em_pe', lugar }",
    "para": "{ sentido: 'em_pe', lugar }"
+  },
+  {
+   "nome": "v1 (21/12) sem a vista de frente",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "desenhoCamada(camada, pl.area) + desenhoFrente(camada, pl.area)",
+   "para": "desenhoCamada(camada, pl.area)"
+  },
+  {
+   "nome": "v2 (21/12) a de frente desenha a caixa de trás por cima da da frente",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "for (const [a, z] of vistos) partes = partes.flatMap(",
+   "para": "for (const [a, z] of []) partes = partes.flatMap("
+  },
+  {
+   "nome": "v3 (21/12) a de cima sem o nome",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "+ caixas + '</div>de cima</div>';",
+   "para": "+ caixas + '</div></div>';"
+  },
+  {
+   "nome": "v4 (21/12) a de frente na ordem errada (o bloco de trás primeiro)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".sort((a, b) => (b.y0 + b.rows * b.d) - (a.y0 + a.rows * a.d))",
+   "para": ".sort((a, b) => (a.y0 + a.rows * a.d) - (b.y0 + b.rows * b.d))"
+  },
+  {
+   "nome": "v5 (Codex #1445) a caixa de trás meio escondida some inteira",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": [[p0, a], [z, p1]].filter(",
+   "para": ": [].filter("
+  },
+  {
+   "nome": "v6 (Codex #1445) a de trás meio escondida aparece inteira",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": [[p0, a], [z, p1]].filter(",
+   "para": ": [[p0, p1]].filter("
   }
  ]
 }
