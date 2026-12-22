@@ -14,7 +14,7 @@
   (v119) O 📥 GUARDAR de cada produto: 1) a etiqueta da posição onde ele pôs (o cadastro diz qual é; na área de defeito, não);
   2) quantas peças dele pôs ali — a posição soma (uma contagem dela) e a nota conta: "guardado 1.500 de 3.072". O que faltou
   continua com o 📥 Guardar (outra posição, outra hora). A nota com tudo guardado vai pra ✅ Guardadas; a que "não vem pro
-  galpão" (o botão dela), pra 🚫 Não vêm pro galpão — e volta de lá com o ↩ Voltar pra lista.
+  galpão" (o botão dela — desde 22/12 "🚫 Remover do A guardar"), pra 🚫 Removidas do A guardar — e volta de lá com o ↩ Voltar pra lista.
   (13/12 — revisão do Codex de 13/12, 2.1) A DEVOLUÇÃO QUE VOLTOU COM DEFEITO vai pra área de defeito: a área de defeito recusava
   toda nota, e a peça devolvida com defeito só tinha a posição boa pra entrar — de onde a separação tira pra vender. No produto
   de devolução (o CFOP dele: `devolucao` na lista), bipar uma posição da área de defeito PERGUNTA se a peça voltou com defeito;
@@ -203,7 +203,8 @@ const TIPO = { importacao: '🌏 Importação', compra: '🛒 Compra', devolucao
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const num = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('pt-BR') : '—');
 /* a data da nota ("2026-12-03 20:26:02" → "03/12"), sem fuso: é a do Bling (o ano não cabia na linha do celular de 320) */
-function dataDe(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] : ''; }
+/* (22/12 — o dono: "Onde aparece a data, coloca Data 17/12 ou 17/12/2026") a data da nota, com o nome e o ano */
+function dataNota(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? 'Data ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }
 function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 
 /* o pedido ao servidor. A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como as outras do WMS */
@@ -314,7 +315,7 @@ function itemHtml(n, it, i){
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 function progNota(n){
-  if (n.fora) return '<div class="prog">🚫 Não vem pro galpão · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
+  if (n.fora) return '<div class="prog">🚫 Removida do A guardar · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
   if (n.completa) return '<div class="prog ok">✅ Tudo guardado</div>';
   const gs = n.itens.filter(guardavel), q = gs.reduce((s, it) => s + Number(it.quantidade), 0), g = gs.reduce((s, it) => s + (Number(it.guardado) || 0), 0);
   /* (A004) as linhas que seguram a nota, pelo porquê */
@@ -326,18 +327,20 @@ function progNota(n){
 function acoesNota(n){
   if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button></div>';
   if (n.completa) return '';
-  /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz */
-  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Tirar a NF ' + esc(n.numero || '—') + ' do A guardar? É pra nota que não traz mercadoria pro galpão — ela vai pra 🚫 Não vêm pro galpão, e dá pra voltar.' +
-    '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Tirar do A guardar</button><button type="button" data-acao="fora-nao">Deixar</button></div></div></div>';
+  /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz.
+     (22/12 — o dono: "Nao vem pro galpao, ainda ta dificil entender … E pq nao guardaria no galpao? E deixE, muda pra voltar. E ao
+     inves de tirar do aguardar, coloca Remover do A GUARDAR") o nome é o que o botão faz: REMOVER DO A GUARDAR; e diz pra quê */
+  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Remover a NF ' + esc(n.numero || '—') + ' do A guardar? Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão. Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.' +
+    '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
   /* 21/12 — o dono: "O que é PLANO DA NOTA? É Dados da Nota Fiscal?": é a sugestão de onde guardar cada produto */
   const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📍 Onde guardar</button>' : '';   /* (17/12, 6g3b) */
-  return '<div class="nota-acoes">' + pl + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Não vem pro galpão</button></div>';
+  return '<div class="nota-acoes">' + pl + '<button type="button" data-acao="fora" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button></div>';
 }
 function notaHtml(n){
   const pecas = n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
-  return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · ' + esc(dataDe(n.data_emissao)) + '</div>' +
+  return '<div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
     '<div class="sub">' + tipo + ' · ' + n.itens.length + (n.itens.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
     (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => itemHtml(n, it, i)).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) : '');
@@ -362,7 +365,7 @@ function mostrar(r){
     : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'
     : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
     : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>'
-    : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Não vêm pro galpão', foras);
+    : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
     (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
   const avisos = [];
@@ -798,7 +801,7 @@ async function marcarFora(id, voltar){
   try {
     await api('/guardar-fora', voltar ? { nota: id, voltar: true } : { nota: id });
     perguntaFora = null;
-    dizer(voltar ? '↩ A ' + nf + ' voltou pra lista' : '🚫 A ' + nf + ' saiu da lista (não vem pro galpão)', 'ok', 'msgAcao');
+    dizer(voltar ? '↩ A ' + nf + ' voltou pra lista' : '🚫 A ' + nf + ' foi removida do A guardar', 'ok', 'msgAcao');
     perguntas = 0; carregar();
   } catch (e) { dizer('⚠️ ' + e.message, 'erro', 'msgAcao'); }
   finally { ocupado = false; }

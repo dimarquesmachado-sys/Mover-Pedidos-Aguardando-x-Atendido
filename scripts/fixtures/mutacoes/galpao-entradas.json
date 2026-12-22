@@ -43,8 +43,8 @@
   {
    "nome": "e7 sem o teto de leituras",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (parou || gastas >= teto)",
-   "para": "if (parou)"
+   "de": "resumo.novas++;\n      if (parou || gastas >= teto)",
+   "para": "resumo.novas++;\n      if (parou)"
   },
   {
    "nome": "e8 lê de novo a já lida",
@@ -275,12 +275,6 @@
    "para": "img: null, onde:"
   },
   {
-   "nome": "p1 a data com o ano",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "return m ? m[3] + '/' + m[2] : '';",
-   "para": "return m ? m[3] + '/' + m[2] + '/' + m[1] : '';"
-  },
-  {
    "nome": "p2 as peças contadas por produto",
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0)",
@@ -421,8 +415,8 @@
   {
    "nome": "s2 (21/12) qualquer série",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "return String((n && n.serie) == null ? '' : n.serie).replace(/^0+/, '') === '3' && cs.length",
-   "para": "return cs.length"
+   "de": "return String((n && n.serie) == null ? '' : n.serie).replace(/^0+/, '') === '3' && so1949(n);",
+   "para": "return so1949(n);"
   },
   {
    "nome": "s3 (21/12) o 1949 junto de outro CFOP some",
@@ -435,6 +429,54 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "aberta = !fechadas.has(n.id);",
    "para": "aberta = fechadas.has(n.id);"
+  },
+  {
+   "nome": "r1 (22/12) a nota nova sem a série do detalhe",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (base.serie == null) base.serie = curto(det.serie, 5);",
+   "para": ""
+  },
+  {
+   "nome": "r2 (22/12) a gravada sem série não é completada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (ant && Array.isArray(ant.itens) && ant.serie == null && !ant.serie_conferida && so1949(ant)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r3 (22/12) completa a série de toda nota (gasta leitura na de outro CFOP)",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "ant.serie == null && !ant.serie_conferida && so1949(ant)) {",
+   "para": "ant.serie == null && !ant.serie_conferida) {"
+  },
+  {
+   "nome": "r4 (22/12) a conferida sem série é lida de novo toda rodada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "ant.serie = curto(dets.serie, 5); ant.serie_conferida = true; }",
+   "para": "ant.serie = curto(dets.serie, 5); }"
+  },
+  {
+   "nome": "r5 (22/12) a leitura que falhou marca conferida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "        else resumo.ficaram_pra_proxima++;\n        continue;",
+   "para": "        else ant.serie_conferida = true;\n        continue;"
+  },
+  {
+   "nome": "r6 (22/12) a série fura o teto da rodada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "        if (parou || gastas >= teto) { resumo.ficaram_pra_proxima++; continue; }\n        gastas++;\n        let ds",
+   "para": "        gastas++;\n        let ds"
+  },
+  {
+   "nome": "r7 (22/12) a série da lista ignorada (gasta leitura)",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (curto(n.serie, 5)) { ant.serie = curto(n.serie, 5); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "r8 (22/12) a data da nota sem o nome e o ano",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return m ? 'Data ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }",
+   "para": "return m ? m[3] + '/' + m[2] : ''; }"
   }
  ]
 }

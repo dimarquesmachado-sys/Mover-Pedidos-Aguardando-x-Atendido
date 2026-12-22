@@ -65,6 +65,30 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       2: { numero: '000002', serie: '1', data_emissao: '2026-12-16', cfops: ['1949'], tipo: 'outra', itens: it }, 3: { numero: '082738', serie: '1', data_emissao: '2026-12-21', cfops: ['1202'], tipo: 'devolucao', itens: it } } }));
     const l = GE.criar({ arquivo: arq, guardados: path.join(dir, 'simbolica-g.json') }).lista();
     assert.deepStrictEqual(l.notas.map((n) => n.numero), ['082738', '000002'], 'a lista sem o retorno simbólico da Amazon (o arquivo guarda a nota)'); }
+  /* 22/12 — A SÉRIE QUE A LISTA DO BLING NÃO TRAZ (o dono mandou o print: a NF 014814, CFOP 1949, seguia na lista): a nota nova pega
+     a série do DETALHE; a que já estava gravada sem a série (só as de 1949) é completada com UMA leitura do detalhe, dentro do teto
+     — e aí o retorno simbólico da Amazon sai da lista. A leitura que falha tenta de novo; a que veio sem série não se repete */
+  { const arq = path.join(dir, 'serie.json'), it = [{ codigo: 'P', descricao: 'P', quantidade: 4, cfop: '1949' }], d = '2026-12-05 08:00:00';
+    const gravada = (num, extra) => Object.assign({ numero: num, serie: null, data_emissao: d, situacao: 6, tipo: 'outra', cfops: ['1949'], itens: it, lida_em: 'x' }, extra || {});
+    fs.writeFileSync(arq, JSON.stringify({ notas: { 21: gravada('014814'), 22: gravada('014813'), 23: gravada('000023'), 24: gravada('000024', { cfops: ['3101'] }) } }));
+    const semSerie = (id, extra) => { const o = lista(id, d, extra); delete o.serie; return o; };
+    const es = GE.criar({ arquivo: arq, guardados: path.join(dir, 'serie-g.json'), agora: () => AGORA });
+    const det = (id, serie, cfop) => { const o = NOTA(id, { dataEmissao: d, itens: [{ codigo: 'P', descricao: 'P', quantidade: 4, cfop: cfop || '1949' }] }); if (serie == null) delete o.serie; else o.serie = serie; return o; };
+    let bs = bling({ listas: { 6: [[semSerie(21), semSerie(22), semSerie(23), semSerie(24), semSerie(25)]] }, detalhes: { 21: det(21, 3), 22: det(22, '3'), 23: det(23, null), 24: det(24, 3, '3101'), 25: det(25, 3) }, falha: /^\/nfe\/22$/ });
+    let rs = await es.atualizar({ ler: bs.ler, leituras: 10 });
+    assert.deepStrictEqual(idasDe(bs, /^\/nfe\/\d+$/), ['/nfe/21', '/nfe/22', '/nfe/23', '/nfe/25'], 'lê o detalhe das de 1949 sem série (e da nova); a de outro CFOP (24) não gasta leitura');
+    assert.deepStrictEqual([rs.ok, rs.ficaram_pra_proxima, es.lista().notas.map((n) => n.numero).sort()], [true, 1, ['000023', '000024', '014813']],
+      'a 21 (série 3, só 1949) saiu; a nova 25 já nasce com a série do detalhe (fora); a 22 (a leitura falhou) segue e fica pra próxima; a 23 (o detalhe sem série) segue');
+    const J = JSON.parse(fs.readFileSync(arq, 'utf8')).notas;
+    assert.deepStrictEqual([[J[21].serie, J[21].serie_conferida], [J[22].serie, J[22].serie_conferida], [J[23].serie, J[23].serie_conferida], J[25].serie, J[21].itens.length], [['3', true], [null, undefined], [null, true], '3', 1], 'a série gravada; os itens da nota intactos');
+    bs = bling({ listas: { 6: [[semSerie(21), semSerie(22), semSerie(23), semSerie(24), semSerie(25)]] }, detalhes: { 22: det(22, '3'), 23: det(23, null) } });
+    rs = await es.atualizar({ ler: bs.ler, leituras: 10 });
+    assert.deepStrictEqual([idasDe(bs, /^\/nfe\/\d+$/), es.lista().notas.map((n) => n.numero).sort()], [['/nfe/22'], ['000023', '000024']], 'a rodada seguinte lê só a que tinha falhado (a conferida não se repete)');
+    /* o teto da rodada vale pra série também; e a série que a lista traz não gasta leitura */
+    fs.writeFileSync(arq, JSON.stringify({ notas: { 21: gravada('014814'), 22: gravada('014813'), 23: gravada('000023') } }));
+    bs = bling({ listas: { 6: [[semSerie(21), semSerie(22), lista(23, d, { serie: 3 })]] }, detalhes: { 21: det(21, 3), 22: det(22, 3) } });
+    rs = await GE.criar({ arquivo: arq, guardados: path.join(dir, 'serie-g.json'), agora: () => AGORA }).atualizar({ ler: bs.ler, leituras: 1 });
+    assert.deepStrictEqual([idasDe(bs, /^\/nfe\/\d+$/), rs.ficaram_pra_proxima, JSON.parse(fs.readFileSync(arq, 'utf8')).notas[23].serie], [['/nfe/21'], 1, '3'], 'o teto de 1 leitura: uma agora, a outra na próxima; a série da lista entra sem leitura'); }
   assert.deepStrictEqual(GE.itemDaNota({ produto: { codigo: 'P5', nome: 'Pê' }, quantidade: '3' }), { codigo: 'P5', descricao: 'Pê', quantidade: 3, unidade: null, gtin: null, cfop: null });
   assert.deepStrictEqual([GE.itemDaNota({ quantidade: 'x' }).quantidade, GE.itemDaNota({ quantidade: -1 }).quantidade, GE.itemDaNota({ codigo: '  ' }).codigo], [null, null, null], 'quantidade que não é número: sem número (nunca 0)');
   assert.throws(() => GE.criar({}), /falta o arquivo/);
@@ -398,7 +422,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
   await folga();
   let h = p.el('notas').innerHTML;
   const notaDe = (hh, id) => { const i = hh.indexOf('data-id="' + id + '"'); return hh.slice(hh.lastIndexOf('<div class="nota">', i), hh.indexOf('<div class="nota">', i) > 0 ? hh.indexOf('<div class="nota">', i) : hh.length); };
-  assert.ok(notaDe(h, '12').startsWith('<div class="nota"><div class="dados"><div class="tit">NF 012648 · 03/12</div><div class="sub"><span class="tipo importacao">🌏 Importação</span> · 3 produtos · 3.075 peças</div></div><button type="button" data-acao="ver" data-id="12" aria-expanded="true">▴ Fechar</button></div>'),
+  assert.ok(notaDe(h, '12').startsWith('<div class="nota"><div class="dados"><div class="tit">NF 012648 · <span class="nw">Data 03/12/2026</span></div><div class="sub"><span class="tipo importacao">🌏 Importação</span> · 3 produtos · 3.075 peças</div></div><button type="button" data-acao="ver" data-id="12" aria-expanded="true">▴ Fechar</button></div>'),
     'a nota: o número, a data, o tipo, quantos produtos e quantas peças; (21/12) os produtos abertos');
   assert.ok(notaDe(h, '13').includes('<span class="tipo outra">📄 Outra entrada</span> · CFOP 1949 · 1 produto · 1 peça</div>') && notaDe(h, '14').includes('<span class="tipo devolucao">↩️ Devolução</span> · 0 produtos · 0 peças'), 'a outra entrada com o CFOP; a devolução');
   assert.ok(h.includes('class="item"'), '(21/12 — "vista explodida sempre") abertas');
