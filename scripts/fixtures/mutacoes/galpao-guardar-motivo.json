@@ -225,8 +225,8 @@
   {
    "nome": "s17 a pergunta não abre (vai direto pra quantidade)",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    const fora = foraDaSugestao(g0, cod);\n    if (fora) {",
-   "para": "    const fora = foraDaSugestao(g0, cod);\n    if (false) {",
+   "de": "    const fora = esp ? null : foraDaSugestao(g0, cod);\n    if (fora) {",
+   "para": "    const fora = esp ? null : foraDaSugestao(g0, cod);\n    if (false) {",
    "testes": [
     "scripts/teste-galpao-guardar.js"
    ]

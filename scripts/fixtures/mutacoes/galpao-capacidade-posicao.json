@@ -218,8 +218,8 @@
   {
    "nome": "o9 a rota sem a ocupação",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": ": { ocupacao: { ocupacao: oc.ocupacao, motivo: oc.motivo } }));",
-   "para": ": {}));"
+   "de": ": { ocupacao: { ocupacao: oc.ocupacao, motivo: oc.motivo } }, esp ? { especial: esp } : {}));",
+   "para": ": {}, esp ? { especial: esp } : {}));"
   },
   {
    "nome": "o10 a ocupação esquecida ao atualizar sozinha",

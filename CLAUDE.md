@@ -157,6 +157,10 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   `lib/galpao-casa`); o **onde guardar e o roteiro nunca a sugerem sozinhos** — só com o produto JÁ LÁ (mais do mesmo, mesmo com outro
   produto junto — `lib/galpao-guardar-onde`); o **🧩 juntar e a 🔁 troca não mexem nela** (`rotas-galpao-local` › `galpaoDasDuas`). A
   reposição pode buscar caixa lá (é reserva). `scripts/teste-galpao-posicao-especial.js`. Engine novo que escolhe posição: respeitar a marca.
+- Quantos produtos diferentes ela tem: a posição (`/localizacao-ver`) responde `especial: { limite: 3, produtos, lista }` com os das DUAS
+  empresas do galpão (sem a vizinha: `produtos: null` — não se sabe). O 📥 Guardar avisa quando o produto é novo nela (alerta do 3º em
+  diante, sem travar; e não pergunta "por que aqui?") e o 📍 Mapeamento mostra "N de 3" na posição aberta.
+  `scripts/teste-galpao-especial-produtos.js`.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 

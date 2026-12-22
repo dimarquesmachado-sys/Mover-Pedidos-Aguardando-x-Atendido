@@ -1,0 +1,93 @@
+{
+ "origem": "22/12/2026 — quantos produtos diferentes a posição especial (o C-00) tem (o dono: \"no máximo uns 3 diferentes só nesse lugar\")",
+ "_nota": "rotas-galpao-local › especialDe (e a junção com a vizinha), guardar.html › avisoEspecial, localizacao.html › especialTag (a guarda do item zerado em especialDe não tem mutação: a posição só lista o que tem estoque — o zerado nem chega; equivalente. O teste confere que o produto zerado sai da conta)",
+ "testes": [
+  "scripts/teste-galpao-especial-produtos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 toda posição diz a marca",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!av) return null;\n    if (completo !== true)",
+   "para": "    if (completo !== true)"
+  },
+  {
+   "nome": "p2 sem a vizinha, o número de uma empresa só",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (completo !== true) return { limite: LIMITE_ESPECIAL, produtos: null, lista: [] };",
+   "para": ""
+  },
+  {
+   "nome": "p4 o mesmo código das duas empresas vira um",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const k = String(it.empresa || '') + '|' + chaveSku(base);",
+   "para": "const k = chaveSku(base);"
+  },
+  {
+   "nome": "p5 a junção com a vizinha não refaz a conta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (rota === '/localizacao-ver') { const esp = especialDe(m.endereco.codigo, m.itens, okO); if (esp) m.especial = esp; else delete m.especial; }",
+   "para": ""
+  },
+  {
+   "nome": "p6 a junção conta mesmo sem a vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const esp = especialDe(m.endereco.codigo, m.itens, okO);",
+   "para": "const esp = especialDe(m.endereco.codigo, m.itens, true);"
+  },
+  {
+   "nome": "p7 o limite errado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const LIMITE_ESPECIAL = 3;",
+   "para": "const LIMITE_ESPECIAL = 4;"
+  },
+  {
+   "nome": "p8 a rota de uma empresa só sem a marca",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", esp ? { especial: esp } : {}));",
+   "para": "));"
+  },
+  {
+   "nome": "p9 o Guardar avisa com o produto já lá",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!esp || jaTem) return null;",
+   "para": "  if (!esp) return null;"
+  },
+  {
+   "nome": "p10 o 4º produto sem alerta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (esp.produtos >= lim) return {",
+   "para": "if (esp.produtos > lim + 9) return {"
+  },
+  {
+   "nome": "p11 sem saber vira 'cabe mais um'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (esp.produtos == null) return { t: '⚠️ ' + cod + ' é a posição de volume (até '",
+   "para": "  if (esp.produtos === undefined) return { t: '⚠️ ' + cod + ' é a posição de volume (até '"
+  },
+  {
+   "nome": "p12 a posição especial pergunta 'por que aqui?'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const fora = esp ? null : foraDaSugestao(g0, cod);",
+   "para": "const fora = foraDaSugestao(g0, cod);"
+  },
+  {
+   "nome": "p13 o selo do Mapeamento sem alerta ao passar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return '<div class=\"msg' + (e.produtos > lim ? ' alerta' : '') + '\">'",
+   "para": "return '<div class=\"msg' + '\">'"
+  },
+  {
+   "nome": "p14 o Mapeamento não mostra o selo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + especialTag(especialAtual);",
+   "para": ";"
+  },
+  {
+   "nome": "p15 o Mapeamento sem saber diz zero",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (e.produtos == null) return '<div class=\"msg alerta\">📦 Posição de volume (até '",
+   "para": "  if (e.produtos === undefined) return '<div class=\"msg alerta\">📦 Posição de volume (até '"
+  }
+ ]
+}
