@@ -1,0 +1,50 @@
+{
+ "origem": "Auditoria do Codex de 12/2026, A018 — “A contagem de finalizados do dia muda às 21h de Brasília”",
+ "testes": [
+  "scripts/teste-finalizados-hoje.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 (A018) a rota conta pelo dia em UTC",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const finalizadosHoje = require('../dia-operacional').finalizadosNoDia(conf, Date.now());",
+   "para": "const finalizadosHoje = Object.values(conf).filter(c => c && String(c.conferido_em || '').slice(0, 10) === new Date(Date.now()).toISOString().slice(0, 10)).length;"
+  },
+  {
+   "nome": "d2 (A018) o dia em UTC",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "d.toLocaleDateString('sv-SE', { timeZone: FUSO })",
+   "para": "d.toISOString().slice(0, 10)"
+  },
+  {
+   "nome": "d3 (A018) o registro pelos dez primeiros caracteres",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "if (c && c.conferido_em && diaSP(c.conferido_em) === hoje) n++;",
+   "para": "if (c && c.conferido_em && String(c.conferido_em).slice(0, 10) === hoje) n++;"
+  },
+  {
+   "nome": "d4 (A018) outro fuso",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "const FUSO = 'America/Sao_Paulo';",
+   "para": "const FUSO = 'America/Manaus';"
+  },
+  {
+   "nome": "d5 (A018) o registro sem a hora conta",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "if (c && c.conferido_em && diaSP(c.conferido_em) === hoje) n++;",
+   "para": "if (c && (!c.conferido_em || diaSP(c.conferido_em) === hoje)) n++;"
+  },
+  {
+   "nome": "d6 (A018) sem a hora de agora conta tudo",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "if (!hoje || !conf || typeof conf !== 'object') return 0;",
+   "para": "if (!conf || typeof conf !== 'object') return 0;"
+  },
+  {
+   "nome": "d7 (A018) a data ilegível estoura",
+   "arquivo": "lib/dia-operacional.js",
+   "de": "return isNaN(d) ? null : d.toLocaleDateString(",
+   "para": "return d.toLocaleDateString("
+  }
+ ]
+}

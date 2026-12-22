@@ -9,6 +9,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
+- `lib/dia-operacional.js` — (22/12, auditoria A018) o DIA DO GALPÃO em `America/Sao_Paulo`: `diaSP(t)` e `finalizadosNoDia(conf, agora)` — o "finalizados hoje" do painel do checkout conta pelo mesmo dia do 🕘 Histórico (em UTC ele virava às 21h de Brasília).
 - `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), comuns à AMB e à GOOD, com o cliente de cada empresa (Codex A338).
 - `lib/vendedor-diario.js` — Girassol Ads (15/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): o DIÁRIO do Vendedor Piloto (com a origem de cada recomendação: algoritmo ou IA) — eventos só acrescentados, ligados pelo id da recomendação (RECOMENDACAO do cartão final, DECISAO do dono, EXECUCAO, RESULTADO), por empresa canônica; recusa execução em sombra e ganho sem execução real contra o Controle; `placar()` separa aceitação do dono, acerto de direção, erro em reais, calibração e ganho incremental (só executado de verdade).
 - `lib/vendedor-gaiola.js` — Girassol Ads (15/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): a GAIOLA UNIFICADA do Vendedor Piloto — a porta única entre o vendedor e o dono: uma mudança por produto e ciclo (preço/promoção × verba a mais), os orçamentos FINAIS dos cartões pela gaiola da verba (`lib/ads-gaiola.js`) e o corte devolvido ao cartão (manchete, texto, ação e risco refeitos); a proposta com validade e a foto da base, e `reconferir()` antes de qualquer aplicação; só sombra com IA desligada.
