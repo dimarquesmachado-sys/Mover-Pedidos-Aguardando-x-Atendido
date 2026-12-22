@@ -77,7 +77,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.strictEqual(rel.parados[2].valor, null, 'o produto sem custo fica SEM valor (não zero)');
   /* o total: os 7 produtos com estoque (o da área de defeito não conta); o custo parado é a soma dos que têm custo — o que não tem é contado */
   assert.deepStrictEqual(rel.total, { produtos: 7, parados: 4, unParadas: 152, valorParado: 324, semCusto: 1, posParadas: 4, nunca: 3, espalhados: 2, cobertura: 4, acabando: 1,
-    posicoes: 865, ocupadas: 10, livres: 855, defeitoLivres: 5, defeito: { unidades: 6, posicoes: 1 }, semProva: 0, semRitmo: 0 });
+    posicoes: 866, ocupadas: 10, livres: 856, defeitoLivres: 5, defeito: { unidades: 6, posicoes: 1 }, semProva: 0, semRitmo: 0 });
   /* 🧩 ESPALHADO (3 posições ou mais): o mais espalhado primeiro; no empate, o de menos peças (o mais fácil de juntar). As posições, da
      maior pra menor — a menor é a que dá pra juntar */
   assert.deepStrictEqual(rel.espalhados.map((r) => [r.sku, r.empresa, r.posTodo, r.predios, r.ruas, r.aoTodo, r.menor, r.onde.map((d) => d.endereco + '=' + d.qtd).join(' ')]),
@@ -90,13 +90,13 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.deepStrictEqual([rel.parados.every((r) => r.saiu === 0 || r.sku === 'LX-2'), rel.parados[0].porDia, rel.parados[0].cobre], [true, null, null], 'o que não saiu na janela não tem ritmo nem cobertura (não é "infinito")');
   /* 🟩 LIVRE: as posições da planta sem estoque — as da área de defeito não contam (nem como posição, nem como livre) */
   assert.deepStrictEqual([rel.livres.length, rel.livresPredio.length, rel.livresRua.length, rel.livres[0], rel.livres.some((l) => l.predio === 'J-13' || l.endereco === 'D-01-01-01'), rel.livresPredio.some((l) => l.codigo === 'J-13')],
-    [855, 132, 13, { endereco: 'A-01-01-02', predio: 'A-01', rua: 'A', nivel: 1, tipo: 'porta-palete' }, false, false]);
+    [856, 133, 13, { endereco: 'A-01-01-02', predio: 'A-01', rua: 'A', nivel: 1, tipo: 'porta-palete' }, false, false]);
   assert.deepStrictEqual([rel.porPredio['D-01'], rel.porPredio['A-01'], rel.porPredio['J-13'], rel.porRua.D, rel.porRua.A, rel.max],
     [{ codigo: 'D-01', rua: 'D', posicoes: 5, ocupadas: 3, livres: 2, parado: 0 }, { codigo: 'A-01', rua: 'A', posicoes: 10, ocupadas: 2, livres: 8, parado: 100 },
       { codigo: 'J-13', rua: 'J', posicoes: 0, ocupadas: 0, livres: 0, parado: 0, soDefeito: true }, { rua: 'D', predios: 22, posicoes: 139, ocupadas: 5, livres: 134, parado: 0 },
       { rua: 'A', predios: 19, posicoes: 168, ocupadas: 2, livres: 166, parado: 100 }, { parado: 100, livres: 12 }]);
   assert.deepStrictEqual([rel.livres.filter((l) => l.tipo === 'estante').length > 0, rel.livres.filter((l) => l.predio === 'D-01').map((l) => l.endereco + ':' + l.nivel)], [true, ['D-01-04-01:4', 'D-01-05-01:5']]);
-  assert.strictEqual(rel.livresRua.reduce((a, l) => a + l.livres, 0), 855, 'a soma por rua é o total');
+  assert.strictEqual(rel.livresRua.reduce((a, l) => a + l.livres, 0), 856, 'a soma por rua é o total');
 
   /* O FILTRO de uma RUA: as peças, as posições e o custo são os de DENTRO dela (o KJ-1 tem 70 das 75 na D); o espalhado e a cobertura
      continuam do produto inteiro; o espaço é o da rua */
@@ -123,7 +123,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   /* O REGISTRO CURTO (hoje é 09/12: 4 dias): NÃO SE SABE o que está parado — nem lista, nem número; o resto continua */
   const curto = M({ agora: Date.parse('2026-12-09T15:00:00.000Z') });
   assert.deepStrictEqual([curto.alcance, curto.limiar, curto.parados, curto.total.parados, curto.total.unParadas, curto.limiares.some((l) => l.pode), curto.espalhados.length, curto.livres.length, curto.janela],
-    [4, null, null, null, 0, false, 2, 855, { dias: 5, de: '2026-12-05' }]);
+    [4, null, null, null, 0, false, 2, 856, { dias: 5, de: '2026-12-05' }]);
   /* …e as peças paradas de cada prédio e de cada rua também não se sabem: null (não zero — a tabela mostra "—" e a planilha, vazio) */
   assert.deepStrictEqual([curto.porPredio['A-01'], curto.porRua.A.parado, curto.livresRua.every((l) => l.parado === null), curto.max, M({}).porRua.D.parado],
     [{ codigo: 'A-01', rua: 'A', posicoes: 10, ocupadas: 2, livres: 8, parado: null }, null, true, { parado: 0, livres: 12 }, 0]);
@@ -135,7 +135,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
      período — a cobertura NÃO SE SABE (null), e o "acabando" também; o resto continua */
   const meia = M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }), Object.assign({}, JANELA, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }));
   assert.deepStrictEqual([meia.cobertura, meia.total.cobertura, meia.total.acabando, meia.parados.every((r) => r.porDia === null && r.cobre === null), meia.espalhados.length, meia.total.livres, R.quebrasDe(meia)],
-    [null, null, null, true, 2, 855, ['parados', 'espalhados', 'livresRua', 'livresPredio', 'livres']]);
+    [null, null, null, true, 2, 856, ['parados', 'espalhados', 'livresRua', 'livresPredio', 'livres']]);
   assert.ok(R.numerosHtml(meia).includes('<div class="rl-n nao-sei"><small>⏳ Acabando</small><b>—</b><i>o histórico das saídas não foi lido inteiro</i></div>') &&
     R.notasHtml(meia, TUDO, JANELA).includes('<div class="rl-nota fora"><b>⚠️ O histórico das saídas não foi lido inteiro</b> — a cobertura não se sabe (o que saiu de cada empresa não é do mesmo período).</div>') &&
     !/não foi lido inteiro/.test(R.notasHtml(M({}), TUDO, JANELA)) && R.tabelaHtml(meia, 'cobertura', null, 50).html === '');
@@ -150,7 +150,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   const sv = M({ faltaEstoque: 'GOOD' });
   assert.deepStrictEqual([sv.livres, sv.livresPredio, sv.livresRua, sv.faltaEstoque, [sv.total.livres, sv.total.ocupadas, sv.total.defeitoLivres, sv.total.posicoes], sv.porPredio['A-01'], sv.porRua.A, sv.max.livres,
     sv.parados.length, sv.espalhados.length, sv.cobertura.length, R.quebrasDe(sv), M({}).faltaEstoque],
-  [null, null, null, 'GOOD', [null, null, null, 865], { codigo: 'A-01', rua: 'A', posicoes: 10, ocupadas: null, livres: null, parado: 100 }, { rua: 'A', predios: 19, posicoes: 168, ocupadas: null, livres: null, parado: 100 }, 0,
+  [null, null, null, 'GOOD', [null, null, null, 866], { codigo: 'A-01', rua: 'A', posicoes: 10, ocupadas: null, livres: null, parado: 100 }, { rua: 'A', predios: 19, posicoes: 168, ocupadas: null, livres: null, parado: 100 }, 0,
     4, 2, 4, ['parados', 'espalhados', 'cobertura'], '']);
   assert.ok(R.numerosHtml(sv).endsWith('<div class="rl-n nao-sei"><small>🟩 Posições livres</small><b>—</b><i>falta o estoque contado da GOOD</i></div>') &&
     R.notasHtml(sv, TUDO, JANELA).includes('<div class="rl-nota fora"><b>⚠️ Faltou o estoque contado da GOOD</b> — os produtos dela não estão aqui, e o que está livre não se sabe (a posição dela pareceria vazia).</div>') &&
@@ -171,9 +171,9 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
      está livre); o mapa do parado também só dela */
   { const g = M({ empresa: 'good' }), z = M({ empresa: 'girassol' });
     assert.deepStrictEqual([g.parados.map((r) => r.sku + ':' + r.empresa), g.espalhados, g.cobertura.map((r) => r.sku + ':' + r.empresa), g.total.produtos, g.total.livres, g.total.defeito, g.porPredio['A-01'].parado, g.porPredio['C-01'].parado, g.livres.length],
-      [['GO-1:good'], [], ['KJ-1:good'], 2, 855, { unidades: 0, posicoes: 0 }, 0, 40, 855]);
+      [['GO-1:good'], [], ['KJ-1:good'], 2, 856, { unidades: 0, posicoes: 0 }, 0, 40, 856]);
     assert.deepStrictEqual([z.parados.map((r) => r.sku), z.espalhados.map((r) => r.sku), z.total.produtos, z.total.livres, z.total.defeito, z.total.valorParado],
-      [['FP-7', 'GD-9', 'LX-2'], ['AC-3', 'KJ-1'], 5, 855, { unidades: 6, posicoes: 1 }, 44]);
+      [['FP-7', 'GD-9', 'LX-2'], ['AC-3', 'KJ-1'], 5, 856, { unidades: 6, posicoes: 1 }, 44]);
     assert.deepStrictEqual(M({ empresa: '' }).total, M({}).total, "'' é as duas"); }
   /* a janela mais curta que o registro (a rota mandou os últimos 5 dias): o ritmo é o dela */
   assert.deepStrictEqual(M({}, null, Object.assign({}, JANELA, { desde: '2026-12-16T03:00:00.000Z' })).janela, { dias: 5, de: '2026-12-16' });
@@ -200,7 +200,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
     R.montar(ruas, indice, { ok: true }, JANELA, {}), R.montar(ruas, indice, TUDO, { ok: true, saidas: 'x' }, {})], [null, null, null, null, null, null, null]);
   /* galpão vazio (nada contado, nada saiu): tudo livre, nada parado — e a planta sem prédio nenhum: zero posição */
   const vazio = R.montar(ruas, INV.indexar([]), Object.assign({}, TUDO, { saidas: [] }), Object.assign({}, JANELA, { saidas: [] }), { casa: CASA, agora: AGORA, dias: 7 });
-  assert.deepStrictEqual([vazio.parados, vazio.espalhados, vazio.cobertura, vazio.total.livres, vazio.total.posicoes, vazio.total.defeitoLivres, vazio.max], [[], [], [], 865, 865, 6, { parado: 0, livres: 12 }]);
+  assert.deepStrictEqual([vazio.parados, vazio.espalhados, vazio.cobertura, vazio.total.livres, vazio.total.posicoes, vazio.total.defeitoLivres, vazio.max], [[], [], [], 866, 866, 6, { parado: 0, livres: 12 }]);
   assert.deepStrictEqual(R.montar([], indice, TUDO, JANELA, { casa: CASA, agora: AGORA }).total.posicoes, 0);
 }
 
@@ -247,13 +247,13 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
     '<button type="button" class="cl-p q0" data-parado-predio="A-03" aria-pressed="false" title="A-03: nada parado · 10 de 10 posições livres"><b>03</b><small></small></button>'));
   assert.deepStrictEqual([(fil.match(/class="cl-rua"/g) || []).length, (fil.match(/class="cl-p q\d" data-parado-predio="/g) || []).length, (fil.match(/class="cl-lado"/g) || []).length, R.calorHtml(ruas, null, 'parado'),
     /data-parado-rua="D" aria-pressed="true"/.test(R.calorHtml(ruas, M({ filtro: { rua: 'D' } }), 'livres')), /data-parado-predio="A-02" aria-pressed="false" title="[^"]*"><b>02<\/b><small>12<\/small>/.test(R.calorHtml(ruas, rel, 'livres'))],
-  [13, 133, 26, '', true, true]);
+  [13, 134, 26, '', true, true]);
   /* os números do alto */
   assert.strictEqual(limpo(R.numerosHtml(rel)), '|🧊 Parados|4 produtos|de 7 com estoque · 3 sem saída registrada|Peças paradas|152|em 4 posições|💰 Custo parado|R$ 324|+ 1 produto sem custo|🧩 Espalhados|2|em 3 posições ou mais|' +
-    '⏳ Acabando|1|dão pra 7 dias ou menos|🟩 Posições livres|855 de 865|99% livre|');
+    '⏳ Acabando|1|dão pra 7 dias ou menos|🟩 Posições livres|856 de 866|99% livre|');
   assert.ok(R.numerosHtml(rel).startsWith('<div class="rl-n"><small>🧊 Parados</small><b>4 produtos</b><i>de 7 com estoque · 3 sem saída registrada</i></div>'));
   /* o registro curto: o parado fica "—" e diz por quê (nunca zero); as peças e o custo parado nem aparecem */
-  assert.strictEqual(limpo(R.numerosHtml(curto)), '|🧊 Parados|—|o registro das saídas só tem 4 dias|🧩 Espalhados|2|em 3 posições ou mais|⏳ Acabando|1|dão pra 7 dias ou menos|🟩 Posições livres|855 de 865|99% livre|');
+  assert.strictEqual(limpo(R.numerosHtml(curto)), '|🧊 Parados|—|o registro das saídas só tem 4 dias|🧩 Espalhados|2|em 3 posições ou mais|⏳ Acabando|1|dão pra 7 dias ou menos|🟩 Posições livres|856 de 866|99% livre|');
   assert.ok(R.numerosHtml(curto).startsWith('<div class="rl-n nao-sei"><small>🧊 Parados</small><b>—</b>'));
   /* nenhum dos parados com custo: "—" (não "R$ 0"); um parado só: "1 produto"; nada parado: o custo "—" sem recado */
   assert.ok(limpo(R.numerosHtml(M({ dias: 15, filtro: { predio: 'A-01' } }))).startsWith('|🧊 Parados|1 produto|de 2 com estoque · 1 sem saída registrada|Peças paradas|100|em 1 posição|💰 Custo parado|—|nenhum dos parados tem custo|'));
@@ -261,7 +261,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.ok(limpo(R.numerosHtml(M({ filtro: { rua: 'D' } }))).endsWith('|🟩 Posições livres|134 de 139|96% livre|') && R.numerosHtml(null) === '');
   /* a posição livre que é menos de 1%: "1% livre" (não 0%); a planta sem posição: sem a porcentagem */
   const cheio = EST.prediosDaPlanta(ruas).filter((p) => p.defeito !== true).reduce((l, p) => l.concat(INV.posicoesDe(p)), []).slice(1);
-  assert.ok(limpo(R.numerosHtml(M({}, null, null, INV.indexar([prod('CH-1', 1, cheio.map((c) => [c, 1]))])))).endsWith('|🟩 Posições livres|1 de 865|1% livre|'));
+  assert.ok(limpo(R.numerosHtml(M({}, null, null, INV.indexar([prod('CH-1', 1, cheio.map((c) => [c, 1]))])))).endsWith('|🟩 Posições livres|1 de 866|1% livre|'));
   assert.ok(limpo(R.numerosHtml(R.montar([], indice, TUDO, JANELA, { casa: CASA, agora: AGORA }))).endsWith('|🟩 Posições livres|0 de 0|'));
   /* as notas: de quando é o registro; a área de defeito de fora; e o que FALTOU é dito — a outra empresa que não carregou, as saídas ilegíveis */
   assert.strictEqual(R.notasHtml(rel, TUDO, JANELA), '<div class="rl-nota"><b>📅 O registro das saídas</b> — começa em 05/12 (15 dias até hoje). O produto que nunca saiu aparece como &quot;15+ dias&quot;: de antes disso não se sabe.</div>' +
@@ -280,7 +280,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.ok(!/Área de defeito/.test(R.notasHtml(R.montar([{ rua: 'U', impar: [{ codigo: 'U-01', niveis: 1, posicoes: 2 }], par: [] }], INV.indexar([]), TUDO, JANELA, { agora: AGORA }), TUDO, JANELA)), 'sem área de defeito, sem a nota dela');
   /* o pé da tela estreita, o prazo em palavras, a frase da cobertura */
   assert.deepStrictEqual([R.resumoCurtoHtml(rel), R.resumoCurtoHtml(M({ dias: 15, filtro: { predio: 'A-01' } })), R.resumoCurtoHtml(curto), R.resumoCurtoHtml(null)],
-    ['<span>o galpão todo</span><span>4 parados</span><span>855 posições livres</span>', '<span>prédio A-01</span><span>1 parado</span><span>8 posições livres</span>', '<span>o galpão todo</span><span>parados: —</span><span>855 posições livres</span>', '']);
+    ['<span>o galpão todo</span><span>4 parados</span><span>856 posições livres</span>', '<span>prédio A-01</span><span>1 parado</span><span>8 posições livres</span>', '<span>o galpão todo</span><span>parados: —</span><span>856 posições livres</span>', '']);
   assert.deepStrictEqual([R.limiarTexto(rel), R.limiarTexto(curto), R.limiarTexto(null), R.comoTexto(rel), R.comoTexto(null)],
     ['sem saída há 7 dias ou mais', '', '', '⏳ A cobertura é o estoque dividido pelo que saiu por dia de 05/12 até hoje (16 dias). 🧩 Espalhado é o produto em 3 posições ou mais.', '']);
   /* as abas: o parado só quando o registro alcança um prazo; livre por rua só sem filtro; livre por prédio, sem um prédio filtrado */
@@ -288,8 +288,8 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
     [['parados', 'espalhados', 'cobertura', 'livresRua', 'livresPredio', 'livres'], ['espalhados', 'cobertura', 'livresRua', 'livresPredio', 'livres'], ['parados', 'espalhados', 'cobertura', 'livresPredio', 'livres'], ['parados', 'espalhados', 'cobertura', 'livres'], [], 'parados', 'espalhados', 'espalhados']);
   assert.strictEqual(R.quebrasHtml(rel, 'cobertura'), '<button type="button" role="tab" data-quebra="parados" aria-selected="false" aria-label="Parado">🧊 Parado <small>4</small></button>' +
     '<button type="button" role="tab" data-quebra="espalhados" aria-selected="false" aria-label="Espalhado">🧩 Espalhado <small>2</small></button><button type="button" role="tab" data-quebra="cobertura" aria-selected="true" aria-label="Cobertura">⏳ Cobertura <small>4</small></button>' +
-    '<button type="button" role="tab" data-quebra="livresRua" aria-selected="false" aria-label="Livre por rua">🟩 Por rua <small>13</small></button><button type="button" role="tab" data-quebra="livresPredio" aria-selected="false" aria-label="Livre por prédio">🟩 Por prédio <small>132</small></button>' +
-    '<button type="button" role="tab" data-quebra="livres" aria-selected="false" aria-label="Posições livres">🟩 Posições <small>855</small></button>');
+    '<button type="button" role="tab" data-quebra="livresRua" aria-selected="false" aria-label="Livre por rua">🟩 Por rua <small>13</small></button><button type="button" role="tab" data-quebra="livresPredio" aria-selected="false" aria-label="Livre por prédio">🟩 Por prédio <small>133</small></button>' +
+    '<button type="button" role="tab" data-quebra="livres" aria-selected="false" aria-label="Posições livres">🟩 Posições <small>856</small></button>');
   assert.strictEqual(R.quebrasHtml(null, 'parados'), '');
   /* AS TABELAS (a peça é a do relatório de estoque): cada quebra com as colunas e o que a tela estreita põe na frente/atrás do número */
   const linha = (q, i, o) => { const t = R.tabelaHtml(o || rel, q, null, 50), m = t.html.split('<tr').slice(2)[i]; return [...m.matchAll(/<td class="([^"]*)" data-l="([^"]*)"(?: data-p="([^"]*)" data-u="([^"]*)")?>([^<]*)<\/td>/g)].map((c) => (c[3] || '') + c[5] + (c[4] || '')).join(' ; '); };
@@ -381,7 +381,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   const nA = limpo(R.numerosHtml(a));
   assert.ok(nA.startsWith('|🧊 Parados|—|faltou o histórico das saídas da GOOD (3 produtos dela sem prova)|🧩 Espalhados|') && !/Peças paradas|Custo parado/.test(nA) && /⏳ Acabando\|2\|/.test(nA), nA);
   assert.ok(!/(^|\n)[^\n]*;X;/.test(R.csv('parados', R.tabelaHtml(a, 'parados', null, 50).linhas)) && !/GOOD/.test(R.csv('parados', R.tabelaHtml(a, 'parados', null, 50).linhas)), 'a planilha do parado não leva o produto sem prova (nem "nunca saiu")');
-  assert.strictEqual(R.resumoCurtoHtml(a), '<span>o galpão todo</span><span>parados: —</span><span>855 posições livres</span>'.replace('855', '854'));
+  assert.strictEqual(R.resumoCurtoHtml(a), '<span>o galpão todo</span><span>parados: —</span><span>856 posições livres</span>'.replace('856', '855'));
   /* só a rua C (só GOOD): o parado vazio diz por quê */
   const c = M({ filtro: { rua: 'C' } }, tudoSemGood, janelaComX, idx);
   assert.deepStrictEqual([c.parados.length, R.vazioTexto(c, 'parados')], [0, 'Nenhum produto com estoque está sem saída há 7 dias ou mais aqui — fora os da GOOD, cujas saídas não vieram.']);

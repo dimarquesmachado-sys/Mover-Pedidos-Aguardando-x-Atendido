@@ -583,7 +583,7 @@ function faixaMudou(oQue){
   if (oQue === 'nde' || oQue === 'nate' || oQue === 'aptos') faixaAMao = true;
   /* rua nova: começa do zero — os prédios voltam pro 1º dela e o lado pra "todos"; senão, o par que estava (quem foi mexido manda) */
   if (oQue === 'rua') $('fLado').value = 'todos';
-  const pr = oQue === 'rua' ? ['', ''] : M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de');
+  const pr = oQue === 'rua' ? ['', ''] : M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de', 0);   /* (22/12: o prédio 00 vale — o C-00) */
   const L = M.listasFaixa(planta, { rua: ruaDaFaixa(), tipo: $('fTipo').value, predioDe: pr[0], predioAte: pr[1], lado: $('fLado').value });
   const por = (id, lista, valor, semZero) => { $(id).innerHTML = M.opcoesFaixa(lista, semZero); $(id).value = String(valor); };
   /* rua da planta: a estrutura é a que a planta diz (travada); rua de fora: o estoquista escolhe */

@@ -58,7 +58,7 @@ assert.throws(() => E.code128(''), /texto vazio/);
 /* ═══ B ═══ cabe: a barra de 2 pontos, na área útil x 20…304 da etiqueta de 320, com 10 módulos (20 pontos) de folga */
 assert.deepStrictEqual(E.TAMANHOS['4x2.5'], { W: 320, H: 200, girar: false });
 const todos = P.ruas().flatMap((r) => r.impar.concat(r.par)).flatMap((p) => P.enderecosDosPredios([p.codigo]).enderecos);
-assert.strictEqual(todos.length, 871, 'todos os endereços da planta');   /* 02/12: + o L-01, a bandeja no chão da rua L nova */
+assert.strictEqual(todos.length, 872, 'todos os endereços da planta');   /* (22/12: + o C-00, o palete no chão antes do C-01) */   /* 02/12: + o L-01, a bandeja no chão da rua L nova */
 const naoCabem = todos.filter((e) => {
   const bw = E.code128(E.barrasCurto(e.codigo), true).length * 2, bx = 20 + Math.floor((284 - bw) / 2);
   return bw > 284 || bx < 20 || 320 - (bx + bw) < 20;
@@ -71,8 +71,9 @@ assert.throws(() => E.desenhar({}, { codigo: 'AB-12-03-04', nivel: 3, apto: 4, t
 /* ═══ C ═══ a leitura do código curto */
 assert.strictEqual(E.barrasCurto('G-03-02-01'), 'LOC-G030201');
 assert.deepStrictEqual(G.ler('LOC-G030201'), { rua: 'G', predio: 3, nivel: 2, apto: 1, codigo: 'G-03-02-01' });
-assert.deepStrictEqual([G.ler(' loc-ab120304 ').codigo, G.ler('G030201'), G.ler('AB123456'), G.ler('LOC-G03020'), G.ler('LOC-G13020'), G.ler('LOC-G0302011'), G.ler('LOC-G000101'), G.ler('LOC-ABC030201')],
-  ['AB-12-03-04', null, null, null, null, null, null, null], 'só com o LOC-, 2 dígitos em cada parte, prédio 00 não');
+assert.deepStrictEqual([G.ler(' loc-ab120304 ').codigo, G.ler('G030201'), G.ler('AB123456'), G.ler('LOC-G03020'), G.ler('LOC-G13020'), G.ler('LOC-G0302011'), G.ler('LOC-G030001'), G.ler('LOC-ABC030201')],
+  ['AB-12-03-04', null, null, null, null, null, null, null], 'só com o LOC-, 2 dígitos em cada parte, nível 00 não');
+assert.strictEqual(G.ler('LOC-C000101').codigo, 'C-00-01-01', '(22/12) o prédio 00 vale: o C-00, o palete no chão antes do C-01');
 assert.deepStrictEqual(todos.filter((e) => (G.ler(E.barrasCurto(e.codigo)) || {}).codigo !== e.codigo).map((e) => e.codigo), [], 'ida e volta de todos');
 assert.deepStrictEqual(G.buscar('LOC-G030201').ok, true, 'a busca da Localização aceita');
 

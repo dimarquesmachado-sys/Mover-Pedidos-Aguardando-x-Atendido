@@ -34,8 +34,8 @@
   {
    "nome": "p4 prédios em sequência (sem zigue-zague)",
    "arquivo": "lib/galpao-planta.js",
-   "de": "const predio = primeiro + 2 * i, codigo = rua + '-' + dois(predio);",
-   "para": "const predio = primeiro + i, codigo = rua + '-' + dois(predio);"
+   "de": "const predio = x.zero ? 0 : primeiro + 2 * i, codigo = rua + '-' + dois(predio);",
+   "para": "const predio = x.zero ? 0 : primeiro + i, codigo = rua + '-' + dois(predio);"
   },
   {
    "nome": "p5 palete com 1 palete por nível",

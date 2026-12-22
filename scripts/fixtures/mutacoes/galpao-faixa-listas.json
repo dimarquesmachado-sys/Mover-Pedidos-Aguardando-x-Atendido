@@ -33,14 +33,14 @@
   {
    "nome": "f5 número quebrado vale",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "return n >= 1 && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
-   "para": "return n >= 1 && n <= FAIXA_MAX ? n : padrao; }"
+   "de": "return n >= (min === 0 ? 0 : 1) && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
+   "para": "return n >= (min === 0 ? 0 : 1) && n <= FAIXA_MAX ? n : padrao; }"
   },
   {
    "nome": "f6 número acima do teto vale",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "return n >= 1 && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
-   "para": "return n >= 1 && Math.floor(n) === n ? n : padrao; }"
+   "de": "return n >= (min === 0 ? 0 : 1) && n <= FAIXA_MAX && Math.floor(n) === n ? n : padrao; }",
+   "para": "return n >= (min === 0 ? 0 : 1) && Math.floor(n) === n ? n : padrao; }"
   },
   {
    "nome": "f7 mexeu no \"até\": quem acompanha é o \"até\"",
@@ -321,8 +321,8 @@
   {
    "nome": "t18 mexeu no \"prédio até\": o \"de\" não acompanha",
    "arquivo": "lib/checkout/painel/enderecos.html",
-   "de": "$('fPAte').value, oQue === 'pate' ? 'ate' : 'de');",
-   "para": "$('fPAte').value, 'de');"
+   "de": "$('fPAte').value, oQue === 'pate' ? 'ate' : 'de', 0);",
+   "para": "$('fPAte').value, 'de', 0);"
   },
   {
    "nome": "t19 mexeu no \"nível até\": o \"de\" não acompanha",

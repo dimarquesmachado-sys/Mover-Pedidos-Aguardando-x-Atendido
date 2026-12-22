@@ -1,0 +1,75 @@
+{
+ "origem": "22/12/2026 — o prédio 00: o C-00, meio palete no chão antes do C-01 (o dono: \"faz C-00 por favor … atenção pra todas as pontas q isso alcança\")",
+ "_nota": "lib/galpao-enderecos (ler, gerarFaixa), lib/galpao-planta (montar: o prédio 00 de uma rua), lib/checkout/painel/mapa-galpao.js (a faixa) e enderecos.html. O `predio > 0` do prédio novo (mudar) não tem mutação: só muda num lado que tenha SÓ o prédio 00, e a planta não tem um",
+ "testes": [
+  "scripts/teste-galpao-predio-zero.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "z1 o endereço do prédio 00 recusado",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (e.predio < 0 || e.nivel < 1 || e.apto < 1) return null;",
+   "para": "if (e.predio < 1 || e.nivel < 1 || e.apto < 1) return null;"
+  },
+  {
+   "nome": "z2 a faixa não gera o prédio 00",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (!(pDe >= 0 && pAte <= 99 && pDe <= pAte))",
+   "para": "if (!(pDe >= 1 && pAte <= 99 && pDe <= pAte))"
+  },
+  {
+   "nome": "z3 o C-00 do lado direito",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ zero: { lado: 'impar', n: 1, a: 1 } }],",
+   "para": "{ zero: { lado: 'par', n: 1, a: 1 } }],"
+  },
+  {
+   "nome": "z4 o C-00 com 2 níveis",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "{ zero: { lado: 'impar', n: 1, a: 1 } }],",
+   "para": "{ zero: { lado: 'impar', n: 2, a: 1 } }],"
+  },
+  {
+   "nome": "z5 o prédio 00 empurra o número dos outros (o C-01 vira C-03)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const i = j - antes.length;",
+   "para": "const i = j;"
+  },
+  {
+   "nome": "z6 o prédio 00 numerado pela conta (vira C--1)",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const predio = x.zero ? 0 : primeiro + 2 * i,",
+   "para": "const predio = primeiro + 2 * i,"
+  },
+  {
+   "nome": "z7 o prédio 00 no outro lado da rua",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "const antes = zero && zero.lado === lado ?",
+   "para": "const antes = zero && zero.lado !== lado ?"
+  },
+  {
+   "nome": "z8 a faixa da rua C não aceita o 00",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var min = nums.length && nums[0] === 0 ? 0 : 1;",
+   "para": "var min = 1;"
+  },
+  {
+   "nome": "z9 o 00 vale em toda rua na faixa",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "var min = nums.length && nums[0] === 0 ? 0 : 1;",
+   "para": "var min = 0;"
+  },
+  {
+   "nome": "z10 o par de/até aceita 0 sem pedir",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "return n >= (min === 0 ? 0 : 1) && n <= FAIXA_MAX",
+   "para": "return n >= 0 && n <= FAIXA_MAX"
+  },
+  {
+   "nome": "z11 a tela dos Endereços sem o 00 na faixa",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de', 0);",
+   "para": "M.parFaixa($('fPDe').value, $('fPAte').value, oQue === 'pate' ? 'ate' : 'de');"
+  }
+ ]
+}
