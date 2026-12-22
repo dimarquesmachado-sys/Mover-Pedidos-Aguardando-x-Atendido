@@ -262,6 +262,42 @@
    "arquivo": "lib/checkout/rotas-operacao.js",
    "de": "souAdmin: _souAdminGalpao, empresa: cfg.id });",
    "para": "souAdmin: _souAdminGalpao });"
+  },
+  {
+   "nome": "e1 a caixa 2 sem medida leva a do produto inteiro",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "  if (p && !p.erro) return null;   /* (a caixa 2+ de um produto marcado",
+   "para": "  if (false) return null;   /* (a caixa 2+ de um produto marcado"
+  },
+  {
+   "nome": "e2 a medida informada da caixa não vale",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (m.ok && m.porChave[k]) return Object.assign({}, m.porChave[k].medida);",
+   "para": "if (false) return Object.assign({}, m.porChave[k].medida);"
+  },
+  {
+   "nome": "e3 o guardado não se refaz",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (g && g.marca === marca) return g.m;",
+   "para": "if (g) return g.m;"
+  },
+  {
+   "nome": "e4 quem recebe mexe no guardado",
+   "arquivo": "lib/produto-volumes-caixas.js",
+   "de": "if (m.ok && m.porChave[k]) return Object.assign({}, m.porChave[k].medida);",
+   "para": "if (m.ok && m.porChave[k]) return m.porChave[k].medida;"
+  },
+  {
+   "nome": "e5 a capacidade da posição sem a medida da caixa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "try { return PVC.medidaDaPeca(CACHE_DIR, it.sku, () => pecaDoBling(it)); } catch (e) { return null; } };",
+   "para": "return pecaDoBling(it); };"
+  },
+  {
+   "nome": "e6 o 📥 Guardar sem a medida da caixa 1",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "try { return PVC.medidaDaPeca(CACHE_DIR, original, () => pecaBling); } catch (e) { return pecaBling; } })();",
+   "para": "return pecaBling; })();"
   }
  ]
 }
