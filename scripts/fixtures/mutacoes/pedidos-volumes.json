@@ -1,0 +1,94 @@
+{
+ "origem": "📦 As caixas de cada pedido, pra Expedição pedir uma foto por volume (22/12; o dono: \"Pra Expedição = é precisa pedir 2 fotos então pra o pedido com 2 volumes. 3 fotos ser forem 3 volumes\")",
+ "_nota": "lib/pedidos-volumes.js (o registro, anotado pelo ciclo ao guardar o pedido) e lib/pedidos-volumes-servico.js (GET /servico/pedidos-volumes, só com a chave dedicada no header).",
+ "testes": [
+  "scripts/teste-pedidos-volumes.js",
+  "scripts/teste-produto-volumes-checkout.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o produto de 1 volume soma",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "if (sku && v >= 2 && Number.isFinite(q) && q > 0)",
+   "para": "if (sku && Number.isFinite(q) && q > 0)"
+  },
+  {
+   "nome": "p2 os volumes ilegíveis viram 0",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "  if (!reg.ok) return null;\n  const volumesDe",
+   "para": "  if (!reg.ok) return 0;\n  const volumesDe"
+  },
+  {
+   "nome": "p3 o kit conta pelo SKU do kit",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "if (Array.isArray(it.componentes) && it.componentes.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p4 o não sei apaga o anotado",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "  if (caixas === null) return { ok: true, nao_sei: true };\n",
+   "para": "  if (false) return { ok: true, nao_sei: true };\n"
+  },
+  {
+   "nome": "p5 o ilegível é sobrescrito",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "  if (!l.ok) return { ok: false, erro: l.erro };",
+   "para": "  if (!l.ok) l.pedidos = {};"
+  },
+  {
+   "nome": "p6 o velho não sai",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "if (t - l.pedidos[k].em > VALIDADE_MS) delete l.pedidos[k];",
+   "para": "if (false) delete l.pedidos[k];"
+  },
+  {
+   "nome": "p7 o que deixou de ter fica",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "  else delete l.pedidos[id];\n",
+   "para": "  else return { ok: true, mudou: true, caixas: 0 };\n"
+  },
+  {
+   "nome": "p8 a quantidade não multiplica",
+   "arquivo": "lib/pedidos-volumes.js",
+   "de": "caixas += Math.ceil(q) * v;",
+   "para": "caixas += v;"
+  },
+  {
+   "nome": "s1 a chave errada passa",
+   "arquivo": "lib/pedidos-volumes-servico.js",
+   "de": "  if (req.headers['x-ritmo-key'] !== CHAVE) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "s2 sem a env a rota abre",
+   "arquivo": "lib/pedidos-volumes-servico.js",
+   "de": "  if (!CHAVE) { json(res, 503,",
+   "para": "  if (false) { json(res, 503,"
+  },
+  {
+   "nome": "s3 a credencial na URL é aceita",
+   "arquivo": "lib/pedidos-volumes-servico.js",
+   "de": "  if (urlObj.searchParams.get('k')) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "s4 o ilegível responde nenhum",
+   "arquivo": "lib/pedidos-volumes-servico.js",
+   "de": "  if (!reg.ok) { json(res, 409, { ok: false, erro: reg.erro, nao_sei: true }); return true; }\n",
+   "para": "  if (!reg.ok) reg.pedidos = {};\n"
+  },
+  {
+   "nome": "s5 outro método passa",
+   "arquivo": "lib/pedidos-volumes-servico.js",
+   "de": "  if (req.method !== 'GET') {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "c1 o ciclo não anota as caixas",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "    try { require('../pedidos-volumes').registrarDoPedido(CACHE_DIR, { id, numero: ped.numero, itens }); } catch (e) {",
+   "para": "    try { } catch (e) {"
+  }
+ ]
+}

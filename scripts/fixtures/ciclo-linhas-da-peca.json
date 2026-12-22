@@ -175,6 +175,7 @@
   "readJson, blingGet, produtoDetalhe, sleep, PAUSA_MS });",
   "if (!require('../produto-volumes-varredura').feito(CACHE_DIR) && require('../lib/checkout/contexto-fundo').janelaRotinaPesada().ok) {",
   "console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: ${JSON.stringify(_vv).slice(0, 300)}`);",
-  "} catch (e) { console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: falhou (${e && e.message}) — tenta na próxima`); }"
+  "} catch (e) { console.log(`[<ENV>] 📦 volumes dos pedidos já baixados: falhou (${e && e.message}) — tenta na próxima`); }",
+  "try { require('../pedidos-volumes').registrarDoPedido(CACHE_DIR, { id, numero: ped.numero, itens }); } catch (e) { console.warn(`[<ENV>] caixas do pedido ${id}: ${e.message}`); }"
  ]
 }
