@@ -106,7 +106,8 @@ de novo.
     `pesoComCaixas`: a linha da caixa 2+ pesa o informado dela (sem informar, **sem peso** — nunca o do produto); a da caixa 1, o
     informado dela (sem informar, o do Bling, que é o produto inteiro — pesa a mais, o lado seguro da ⚖️ trava). O volume (m³) no
     🗺️ Mapa segue a mesma regra, pela medida.
-    - Falta: a capacidade da posição ("cabem N") ainda não usa a medida da caixa do volume.
+    - (22/12) A capacidade da posição ("cabem N") e o 📥 Guardar usam a medida da caixa (`medidaDaPeca`): a informada dela; a
+      caixa 2+ sem informar fica sem conta (nunca a do produto inteiro); a caixa 1 sem informar, a do Bling.
   - [x] **A separação (22/12)** — o dono: "Mandar buscar as 2 caixas". Ao criar a lista (e a onda), cada caixa 2+ entra no pedido como
     uma linha a mais, na mesma quantidade (`lib/galpao-volume.js` › `itensComCaixas`, em `rotas-galpao-separacao.js` › `filaDeHoje`):
     a lista manda buscar na posição DELA, o bipe é o da etiqueta DELA (`GH1T-parte2` — o EAN, que é o da caixa 1, não vale nessa
@@ -115,7 +116,8 @@ de novo.
     numa lista quando o produto foi marcado: a próxima lista criada leva a caixa 2 dele como diferença (`mudou`). O registro dos
     volumes que não lê não para a separação: a lista sai sem as caixas 2+, fica marcada (`sem_volumes`) e
     a tela diz no cabeçalho dela, pra quem abrir a qualquer hora.
-    - Falta: o lugar do 🛒 carrinho pela medida da caixa (a linha da caixa vai sem medida: o maior lugar livre, marcado).
+    - (22/12) O lugar do 🛒 carrinho: a linha de cada caixa vai com a medida informada dela (`dim`, em cm); sem informar, sem medida
+      (o maior lugar livre, marcado). O produto com a caixa 1 informada entra com a medida dela, não a do produto inteiro.
   - [ ] O 📥 Guardar e as contas do estoque inteligente (giro, casa, juntar, reposição): a caixa 2+ ainda é um código sem venda.
   - Sabido: o resumo da posição ("N produtos · M un.") soma a caixa 2 como unidade.
 

@@ -35,6 +35,21 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     'cada caixa 2+ logo depois do produto, na mesma quantidade, SEM o EAN (é o da caixa 1) e sem a medida (é a do produto inteiro); o de 1 volume e o resto, como vieram');
   assert.strictEqual(c.itens[0], itens[0], 'o item do pedido não é mexido');
   assert.deepStrictEqual([GVOL.itensComCaixas(dA, []), GVOL.itensComCaixas(dA, null)], [{ itens: [] }, { itens: [] }]);
+  /* (22/12) a MEDIDA de cada caixa (lib/produto-volumes-caixas) vai na linha — é o que põe o pedido num lugar do 🛒 carrinho (lib/galpao-onda, de produção) */
+  { const PVC = require('../lib/produto-volumes-caixas'), ONDA = require('../lib/galpao-onda');
+    assert.ok(PVC.definir(dA, 'GH1T', 2, { medida: { l: 100, a: 30.5, p: 20 } }, 'x', 1).ok);
+    let m = GVOL.itensComCaixas(dA, itens).itens;
+    assert.deepStrictEqual([m[0], m[1].dim], [itens[0], { l: 100, a: 30.5, p: 20, u: 1 }], 'só a caixa 2 informada: ela com a medida dela (cm); a caixa 1 como veio');
+    assert.strictEqual(ONDA.tamanhoDoPedido([m[1]]).sem_medida, undefined, 'a onda de produção lê a medida da caixa 2: ' + JSON.stringify(ONDA.tamanhoDoPedido([m[1]])));
+    assert.ok(PVC.definir(dA, 'GH1T', 1, { medida: { l: 90, a: 40, p: 30 } }, 'x', 1).ok);
+    m = GVOL.itensComCaixas(dA, itens).itens;
+    assert.deepStrictEqual([m[0].dim, m[0].sku, m[0].qtd, m[0] === itens[0], itens[0].dim], [{ l: 90, a: 40, p: 30, u: 1 }, 'GH1T', 2, false, { l: 1 }], 'a caixa 1 informada: o produto vai com a medida DELA, numa cópia (o item do pedido não é mexido)');
+    assert.deepStrictEqual(ONDA.tamanhoDoPedido([m[0], m[1]]).lados, [1000, 400, 300], 'o tamanho do pedido pelas duas caixas (mm)');
+    assert.deepStrictEqual([m[4].dim, m[5].dim, m[3] === itens[2]], [null, null, true], 'o TRIO sem nada informado: as caixas sem medida, o produto como veio');
+    fs.writeFileSync(PVC.arquivo(dA), 'x');
+    m = GVOL.itensComCaixas(dA, itens);
+    assert.deepStrictEqual([m.erro, m.itens[0], m.itens[1].dim], [undefined, itens[0], null], 'o registro das medidas ilegível: as caixas saem na lista (os volumes leram), sem medida');
+    fs.rmSync(PVC.arquivo(dA)); }
   fs.writeFileSync(VOL.arquivo(dA), 'x');
   c = GVOL.itensComCaixas(dA, itens);
   assert.deepStrictEqual([c.itens, typeof c.erro], [itens, 'string'], 'o registro que não lê: os itens como vieram e o erro — "não sei" não inventa caixa');

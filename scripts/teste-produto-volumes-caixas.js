@@ -107,6 +107,22 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   PVC.definir(dA, 'GH1T', 1, { medida: { l: 90, a: 40, p: 30 } }, 'Diego', T0 + 9);
   assert.deepStrictEqual(PVC.medidasDasLinhas(dA), { ok: true, porChave: { GH1T: { medida: { l: 90, a: 40, p: 30 }, m3: 0.108 }, 'GH1T-PARTE2': { medida: { l: 100, a: 30.5, p: 20 }, m3: 0.061 } } }, 'a medida de cada LINHA do estoque, em m³');
 
+  /* a medida de UMA peça pras contas de espaço (a capacidade da posição): a informada da caixa; a 2+ sem informar, nenhuma; o resto, a do Bling */
+  { const doBling = { l: 100, a: 50, p: 20 }; let chamou = 0; const tab = () => { chamou++; return doBling; };
+    assert.deepStrictEqual([PVC.medidaDaPeca(dA, 'gh1t', tab), PVC.medidaDaPeca(dA, 'GH1T-parte2', tab), chamou], [{ l: 90, a: 40, p: 30 }, { l: 100, a: 30.5, p: 20 }, 0], 'as duas caixas informadas: a de cada uma (a tabela nem é lida)');
+    assert.deepStrictEqual([PVC.medidaDaPeca(dA, 'UM', tab), PVC.medidaDaPeca(dA, 'UM-parte2', tab), PVC.medidaDaPeca(dA, 'UM', null), chamou], [doBling, doBling, null, 2], 'o produto comum (e o SKU que termina em -parte2 de verdade): a do Bling');
+    VOL.marcar(dA, 'TRIO', 3, 'Diego', T0 + 20);
+    chamou = 0;
+    assert.deepStrictEqual([PVC.medidaDaPeca(dA, 'TRIO', tab), PVC.medidaDaPeca(dA, 'TRIO-parte2', tab), PVC.medidaDaPeca(dA, 'trio-PARTE3', tab), chamou], [doBling, null, null, 1], 'marcado e sem nada informado: a caixa 1 com a do Bling; as caixas 2+ SEM medida — nunca a do produto inteiro');
+    PVC.definir(dA, 'TRIO', 2, { medida: { l: 10, a: 10, p: 10 } }, 'x', T0 + 21);
+    assert.deepStrictEqual(PVC.medidaDaPeca(dA, 'TRIO-parte2', tab), { l: 10, a: 10, p: 10 }, 'informada depois: o guardado se refaz quando o arquivo muda');
+    const g = PVC.medidaDaPeca(dA, 'TRIO-parte2', tab); g.l = 999;
+    assert.strictEqual(PVC.medidaDaPeca(dA, 'TRIO-parte2', tab).l, 10, 'quem recebe não mexe no guardado');
+    assert.deepStrictEqual([PVC.medidaDaPeca(dI, 'GH1T', tab), PVC.medidaDaPeca(dI, 'GH1T-parte2', tab)], [doBling, null], 'o registro das caixas ilegível: a caixa 1 com a do Bling, a 2 sem');
+    VOL.marcar(dA, 'TRIO', 1, 'Diego', T0 + 22); }
+  { const rl = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-galpao-local.js'), 'utf8');
+    assert.ok(rl.includes("try { return PVC.medidaDaPeca(CACHE_DIR, it.sku, () => pecaDoBling(it)); } catch (e) { return null; } };") && rl.includes("try { return PVC.medidaDaPeca(CACHE_DIR, original, () => pecaBling); } catch (e) { return pecaBling; } })();"), 'a capacidade da posição e o 📥 Guardar leem a medida da peça por aqui'); }
+
   /* ═══ C — a rota ═══ */
   const R = require('../lib/checkout/rotas-produto-volumes');
   const CAT = require('../lib/checkout/rotas-catalogo');
