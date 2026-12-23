@@ -174,7 +174,7 @@ const CX = { l: 40, a: 30, p: 30 };
   /* (o Codex, #1380) a bandeja da estante dividida com OUTRO produto: o que sobra não se sabe, mas a caixa que não cabe nem na bandeja
      VAZIA continua fora (nunca "confira se cabe" pro impossível) */
   G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, predioAte: 3, nivelDe: 1, nivelAte: 2, aptos: 1 }).enderecos, 'x');
-  assert.ok(require('../lib/galpao-medidas').salvar({ codigo: 'G-03', mudancas: [{ campo: 'vao', valor: '90' }, { campo: 'prof', valor: '45' }, { campo: 'altura', nivel: 1, valor: '8' },
+  assert.ok(require('../lib/galpao-medidas').salvar({ codigo: 'G-03', mudancas: [{ campo: 'vao', valor: '90' }, { campo: 'prof', valor: '45' },
     { campo: 'altura', nivel: 2, valor: '55' }, { campo: 'altura', nivel: 3, valor: '100' }, { campo: 'altura', nivel: 4, valor: '185' }] }, 'teste', AG).ok);
   ok(eo.definir({ endereco: 'G-03-02-01', sku: 'FITA', qtd: 2, master: false, quem: 'ana', agora: AG }));
   ok(eg.definir({ endereco: 'A-03-03-01', sku: 'GRANDE', qtd: 4, master: true, por_caixa: 2, medida: { l: 500, a: 500, p: 500 }, quem: 'lucas', agora: AG }));

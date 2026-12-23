@@ -52,6 +52,12 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": " || _deQ > _ateQ || _ateQ > _ontemSP)) {",
       "para": ")) {"
+    },
+    {
+      "nome": "r9 refazer sem o dia passa",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (_refazer && _diaQ == null && _deQ == null) {",
+      "para": "if (false) {"
     }
   ]
 }

@@ -77,6 +77,7 @@ async function chamar(n, prefixo, q, chave) {
     for (const q of ['&de=' + diaAntes(8), '&ate=' + diaAntes(8), '&de=' + diaAntes(6) + '&ate=' + diaAntes(8), '&de=' + diaAntes(8) + '&ate=' + hojeSP, '&dia=' + diaAntes(8) + '&de=' + diaAntes(8) + '&ate=' + diaAntes(7), '&de=' + diaAntes(95) + '&ate=' + diaAntes(7)]) {
       assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1' + q, 'adm-ads')).c, 400, q);
     }
+    assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&refazer=1', 'adm-ads')).c, 400, 'refazer sem o dia');
     assert.strictEqual(f.vistos.length, 6, 'um período inválido foi ao ML');
     assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&de=' + diaAntes(8) + '&ate=' + diaAntes(6), 'adm-ads')).c, 202);
     for (let i = 0; i < 100; i++) { await espera(100); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
