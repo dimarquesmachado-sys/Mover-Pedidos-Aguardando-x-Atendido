@@ -32,7 +32,7 @@
   {
    "nome": "j5 a reserva no chão diz 'fica embaixo' da posição do chão",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "  const zonasQueValeram = noChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;",
+   "de": "  const zonasQueValeram = tentouChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;",
    "para": "  const zonasQueValeram = zonas;"
   },
   {
@@ -136,6 +136,18 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "    for (const x of Array.isArray(pt.onde_esta) ? pt.onde_esta : []) {",
    "para": "    for (const x of pt.onde_esta || []) {"
+  },
+  {
+   "nome": "j14 o chão tentado sem achar lugar diz 'fica embaixo' (Codex #1556)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  const zonasQueValeram = tentouChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;",
+   "para": "  const zonasQueValeram = noChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;"
+  },
+  {
+   "nome": "j15 o chão dito tentado quando havia lugar no alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    tentouChao = true;   /* (o Codex, #1556",
+   "para": "    tentouChao = true; } { tentouChao = true;  /* (o Codex, #1556"
   }
  ]
 }

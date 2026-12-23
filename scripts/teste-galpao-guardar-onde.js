@@ -257,6 +257,9 @@ assert.deepStrictEqual([['solta', 'C', true], ['solta', 'A', true], ['reserva', 
   const soChao = Object.fromEntries([pos('A-01-01-01', 'ouro'), pos('A-02-01-01', 'ouro'), pos('A-03-01-01', 'mao')]);
   r = lug({ posicoes: soChao, ocupacao: { 'A-02-01-01': [meu(10, { master: true, por_caixa: 10 })], 'A-03-01-01': [meu(3)] } });
   assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].no_chao, mot(r)], ['A-02-01-01', true, { 'A-03-01-01': 'lá ele está em peça solta: a caixa fechada junto se misturaria' }], 'sem posição no alto, a reserva vai no chão: a do chão com a caixa dele ENTRA (não é "fica embaixo")');
+  /* (o Codex, #1556) o chão TENTADO sem nenhuma posição servir: a do chão com a caixa dele diz a trava de verdade (não "fica embaixo") */
+  r = lug({ posicoes: soChao, livre: () => 0, ocupacao: { 'A-02-01-01': [meu(10, { master: true, por_caixa: 10 })] } });
+  assert.deepStrictEqual([cods(r), mot(r)], [[], { 'A-02-01-01': 'pela medida, não cabe mais nenhuma caixa lá' }]);
   /* de outra empresa com o mesmo SKU: não é "onde ele está" */
   r = lug({ parte: 'solta', pecas: 1, por_caixa: null, ocupacao: { 'A-01-02-01': [{ empresa: 'good', sku: 'DISCO', qtd: 5 }] } });
   assert.strictEqual(r.onde_esta, undefined); }
