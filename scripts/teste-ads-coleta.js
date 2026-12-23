@@ -46,7 +46,7 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
   {
     const f = ml([ANUNCIANTE]);
     /* a própria coleta recusa (além do cliente) */
-    for (const empresa of ['good', 'amb']) await erro(C.coletarDia(base({ empresa, CACHE_DIR: pasta(), fetch: f })), /ads-coleta: leitura real de Ads não autorizada/);
+    for (const empresa of ['good', 'gimpo']) await erro(C.coletarDia(base({ empresa, CACHE_DIR: pasta(), fetch: f })), /ads-coleta: leitura real de Ads não autorizada/);
     process.env.ADS_LEITURA_REAL = 'desligada';
     try { await erro(C.coletarDia(base({ CACHE_DIR: pasta(), fetch: f })), /não autorizada/); } finally { delete process.env.ADS_LEITURA_REAL; }
     assert.strictEqual(f.vistos.length, 0, 'nenhuma chamada saiu');
@@ -81,6 +81,13 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.deepStrictEqual(await C.coletarDia(base({ CACHE_DIR: dir, fetch: f })), { dia: DIA, pulado: true });
     assert.strictEqual(f.vistos.length, 0);
     assert.ok(/já gravada/.test(await C.fotoDaMadrugada(base({ CACHE_DIR: dir, fetch: f }))));
+  }
+  /* 3b. a AMBTotal (autorizada em 23/12) lê do mesmo jeito, na pasta dela e com a marca dela na foto */
+  {
+    const d = pasta();
+    const foto = await C.coletarDia(base({ empresa: 'amb', CACHE_DIR: d, fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
+    assert.strictEqual(foto.empresa, 'ambtotal');
+    assert.ok(fs.existsSync(path.join(d, C.PASTA, DIA + '.json')));
   }
   /* 4. erro no meio (429, 5xx, results faltando, grupo sem id, anunciante sem Product Ads): para e NÃO grava foto pela metade;
         e a tentativa do dia fica anotada: rodar de novo no mesmo dia não vai ao ML, e a falha segue aparecendo (Codex #1507) */
