@@ -27,10 +27,11 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
   const a = novo('a');
   { const r = DC.ler(a);
     assert.deepStrictEqual([r.ok, r.configurado, r.revisao, r.config.regimes, r.config.tributos, r.config.socios], [true, false, 0, [], [], []]);
-    assert.strictEqual(r.config.categorias.length, 40);
+    assert.strictEqual(r.config.categorias.length, 41);
     assert.strictEqual(r.config.categorias.find((c) => c.id === 'motoboy-flex').tipo, 'conferencia', 'o motoboy do Flex já sai da margem nos pedidos: não é despesa');
     /* o que o DRE já traz de outro lugar não é categoria de lançar (contaria duas vezes) */
-    for (const fora of [/ADS|Publicidade Online/i, /Comiss/i, /Devolu|Estorno|Chargeback/i, /DAS\b|Simples/i]) assert.ok(!r.config.categorias.some((c) => fora.test(c.nome)), String(fora));
+    for (const fora of [/ADS|Publicidade Online/i, /Comiss/i, /Devolu|Estorno|Chargeback/i]) assert.ok(!r.config.categorias.some((c) => fora.test(c.nome)), String(fora));
+    assert.deepStrictEqual(r.config.categorias.filter((c) => /DAS\b|Simples/i.test(c.nome)).map((c) => c.tipo), ['imposto'], 'a DAS é guia: troca o estimado, não é despesa (D5)');
     assert.ok(r.config.categorias.some((c) => c.nome === 'Honorários Contábeis') && r.config.categorias.every((c) => c.ativa));
     const m = DC.regimeDoMes(r.config, '2026-12');
     assert.ok(!m.ok && m.configure === true && !m.regime, 'sem configuração não inventa regime');
@@ -49,6 +50,8 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
     recusa(muda(a, (x) => { x.regimes.push({ regime: 'simples', de: '2027-01' }); }), 400, /dois começando em 01\/2027/);
     recusa(muda(a, (x) => { x.regimes[0].regime = 'toString'; }), 400, /escolha o regime/);
     recusa(muda(a, (x) => { x.regimes[0].de = '2026-1'; }), 400, /a partir de que mês/); }
+
+  recusa(muda(novo('das'), (c) => { c.categorias.push({ nome: 'Outra guia', tipo: 'imposto', contabil: '', ativa: true }); }), 400, /DAS\) é uma só/);
 
   /* ═══ C ═══ */
   { let r = muda(a, (c) => { c.tributos = [trib({ nome: 'A' }), trib({ nome: 'B', base: 'lucro_presumido', percentual: 10, periodo: 'trimestral' }), trib({ nome: 'C', base: 'guia', percentual: 9, presuncao: 9 })]; });

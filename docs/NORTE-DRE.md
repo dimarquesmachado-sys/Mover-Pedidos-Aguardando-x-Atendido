@@ -167,7 +167,7 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D2b | **O que se repete, numa lista, e as categorias** | o dono, 23/12, com o print dos Cadastros do Jodda: "é legal poder cadastrar tb pagamentos Recorrentes, igual tem lá no jodda … ó como eles categorizam, veja o q vale ou não a pena pra gente". A lista ↻ Repetem com o total do mês, "repete até", mudar o valor daqui em diante sem mexer no confirmado, parar; as categorias do padrão deles que valem aqui, mais as que ele pediu (13º, férias, bônus, pensão do funcionário, IPTU, licenciamento, limpeza, insumos) | o modelo trocado não volta por cima do novo (contaria duas vezes); o que o DRE já traz de outro lugar não é categoria de lançar: ADS, comissões, devoluções, estornos (D4) e a DAS (D5) | **entregue** (o PR que traz "↻ Repetem") |
 | D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | **entregue** (o PR que traz `lib/dre-anexos.js`) |
 | D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | **entregue** (o PR que traz `lib/dre-mes.js`; os números saem em `/dre-mes-ler?mes=`, a tela é o D7) |
-| D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | a fazer |
+| D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | **Simples: entregue** (a guia paga, na categoria "Simples Nacional (DAS)", troca o estimado). Presumido: espera a contabilidade |
 | D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança; o lucro só com o confirmado E com o previsto, cada um dito (o Jodda mistura) | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | a fazer |
 | D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
@@ -199,6 +199,13 @@ lucro.. aí depois eu pago o motoboy quinzenalmente"). A margem já tira um valo
 pagamento quinzenal é lançado na categoria **Motoboy (Flex)**, do tipo "já descontada nos pedidos": guarda o recibo e tem total à parte,
 fora das despesas. No D6, a DRE compara o pago com o descontado no mês e só a DIFERENÇA entra no resultado, numa linha própria — sem o
 total descontado de alguma loja, a linha diz "sem dado", nunca zero.
+
+### O D5 na prática: a guia do Simples no lugar do estimado
+
+A DAS é um lançamento da categoria **Simples Nacional (DAS)** (tipo "guia do imposto das vendas", uma só), com o anexo. **O mês de referência é
+o das VENDAS**, não o do pagamento: a que vence no próprio mês, ou a paga de mês que não acabou, é recusada. Prevista não troca nada; confirmada,
+entra no lugar do estimado (`lib/dre-mes` › `imposto`) e a margem do DRE se afasta da do dashboard exatamente pela diferença — as duas saem na
+resposta. Não se repete, não soma nas despesas. O arquivo que não lê não vira "sem guia". Falta o Lucro Presumido: até lá, sem margem.
 
 ### O D4 na prática: por que a margem é a do dashboard
 

@@ -4,7 +4,9 @@
  "testes": [
   "scripts/teste-dre-mes.js",
   "scripts/teste-ml-billing-peca.js",
-  "scripts/teste-shopee-empresa-peca.js"
+  "scripts/teste-shopee-empresa-peca.js",
+  "scripts/teste-dre-lancamentos.js",
+  "scripts/teste-dre-config.js"
  ],
  "mutacoes": [
   {
@@ -114,6 +116,72 @@
    "arquivo": "lib/checkout/shopee-empresa.js",
    "de": "Date.parse(a.ok_ate || a.ok_em)",
    "para": "Date.parse(a.ok_em)"
+  },
+  {
+   "nome": "d5-1 a guia soma por cima do estimado",
+   "arquivo": "lib/dre-mes.js",
+   "de": "margemPedidos += imp - apurado;",
+   "para": "margemPedidos -= apurado;"
+  },
+  {
+   "nome": "d5-2 a linha troca e a margem não",
+   "arquivo": "lib/dre-mes.js",
+   "de": "margemPedidos += imp - apurado;",
+   "para": "margemPedidos += 0;"
+  },
+  {
+   "nome": "d5-3 sem ler as guias, vale o estimado",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (!g || !g.ok) fontes.imposto",
+   "para": "else if (false) fontes.imposto"
+  },
+  {
+   "nome": "d5-4 a margem do dashboard vira a do DRE",
+   "arquivo": "lib/dre-mes.js",
+   "de": "margem + (imposto.diferenca || 0)",
+   "para": "margem"
+  },
+  {
+   "nome": "d5-5 a guia prevista já troca",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "g.filter((l) => l.status === 'confirmado').map",
+   "para": "g.map"
+  },
+  {
+   "nome": "d5-6 a guia com o mês do pagamento entra",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (venc !== null && venc.slice(0, 7) <= d.mes) recusar",
+   "para": "if (false) recusar"
+  },
+  {
+   "nome": "d5-7 a guia do mês que não acabou entra",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "d.status === 'confirmado' && d.mes >= mesDe(agora)",
+   "para": "false"
+  },
+  {
+   "nome": "d5-8 o mês pelo relógio de Londres",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "new Date(ms - 3 * 3600000)",
+   "para": "new Date(ms)"
+  },
+  {
+   "nome": "d5-9 a guia repete",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (p.repete === true) semRepetir(campos);",
+   "para": ""
+  },
+  {
+   "nome": "d5-10 a guia repete pelos próximos",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (p.acao === 'mudar' && (p.proximos === true || p.repete === true)) semRepetir(campos);",
+   "para": ""
+  },
+  {
+   "nome": "d5-11 duas categorias de guia",
+   "arquivo": "lib/dre-config.js",
+   "de": "categorias.filter((k) => k.tipo === 'imposto').length > 1",
+   "para": "false"
   }
  ]
 }
