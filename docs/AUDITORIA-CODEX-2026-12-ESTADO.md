@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **133 de 354 fichas** têm PR; **221 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **134 de 354 fichas** têm PR; **220 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 221 fichas
+## Sem PR ainda — 220 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -219,7 +219,6 @@
 | A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
 | A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
-| A300 | P2 | Devoluções | A busca de reparo da GOOD descarta a nota que o próprio cliente encontrou |  |
 | A311 | P2 | Devoluções | A GOOD pode contar uma caixa capturada por outra empresa |  |
 | A314 | P2 | Devoluções | Um novo registro entre páginas repete quantidade e valor |  |
 | A315 | P2 | Devoluções | Devolução de canal desconhecido entra na conta do Mercado Livre |  |
@@ -245,7 +244,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 133 fichas
+## Tratadas — 134 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -350,6 +349,7 @@
 | A297 | P1 | Devoluções | A mesma NF pode comandar dois lançamentos de estoque em cartões irmãos | [Devoluções #699](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/699) (22/12) |
 | A298 | P1 | Devoluções | Registro tardio pode apagar um vínculo mais recente ou confirmar um cartão ausente | [Devoluções #698](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/698) (22/12) |
 | A299 | P2 | Devoluções | A esteira declara o cartão concluído quando o servidor recusou a baixa | [Devoluções #714](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/714) (23/12) |
+| A300 | P2 | Devoluções | A busca de reparo da GOOD descarta a nota que o próprio cliente encontrou | [Devoluções #715](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/715) (23/12) |
 | A301 | P1 | Devoluções | Uma caixa dividida é anunciada como duas caixas recebidas | [Devoluções #683](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/683) (19/12) |
 | A302 | P1 | Devoluções | Dois produtos com defeito viram uma ficha e uma etiqueta do primeiro SKU | [Devoluções #676](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/676) (17/12) |
 | A303 | P1 | Devoluções | Concluir na AMB e Girassol faz o defeito desaparecer da consulta e do indicador | [Devoluções #685](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/685) (19/12) |
