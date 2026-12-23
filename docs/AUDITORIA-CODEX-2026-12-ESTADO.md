@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **135 de 354 fichas** têm PR; **219 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **136 de 354 fichas** têm PR; **218 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 219 fichas
+## Sem PR ainda — 218 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -219,7 +219,6 @@
 | A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
 | A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
-| A314 | P2 | Devoluções | Um novo registro entre páginas repete quantidade e valor |  |
 | A315 | P2 | Devoluções | Devolução de canal desconhecido entra na conta do Mercado Livre |  |
 | A316 | P2 | Devoluções | A planilha pode exibir dia diferente do intervalo de São Paulo |  |
 | A318 | P2 | Devoluções | O vigia de FULL no navegador não reconhece os botões que procura |  |
@@ -243,7 +242,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 135 fichas
+## Tratadas — 136 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -362,6 +361,7 @@
 | A311 | P2 | Devoluções | A GOOD pode contar uma caixa capturada por outra empresa | [Devoluções #716](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/716) (23/12) |
 | A312 | P1 | Devoluções | O relatório reclassifica uma devolução com defeito ao filtrar por aprovadas | [Devoluções #705](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/705) (22/12) |
 | A313 | P1 | Devoluções | Filtro por produto perde o segundo SKU e a planilha atribui o total ao primeiro | [Devoluções #706](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/706) (23/12) |
+| A314 | P2 | Devoluções | Um novo registro entre páginas repete quantidade e valor | [Devoluções #717](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/717) (23/12) |
 | A317 | P1 | Devoluções | Estorno sem retorno aumenta a contagem de peças aprovadas | [Devoluções #708](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/708) (23/12) |
 | A320 | P1 | Devoluções | A ficha da GOOD usa identificadores incompatíveis com as tabelas de apoio | [Devoluções #710](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/710) (23/12) |
 | A321 | P1 | Devoluções | O registro de estorno sem retorno da GOOD omite um campo obrigatório | [Devoluções #709](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/709) (23/12) |
