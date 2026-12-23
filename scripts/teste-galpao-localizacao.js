@@ -1001,7 +1001,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));
   const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   /* 01/12: o mapa e o inventário entram antes, inteiros (os arquivos de produção); o da tela é o que tem o MOD */
-  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length, blocos.filter((b) => b.includes('function botaoCamera(campo, opc){')).length, blocos.filter((b) => b.includes('function somBipe(ok){')).length, blocos.filter((b) => b.includes('raiz.EanBling = api')).length, blocos.filter((b) => b.includes('raiz.MedidaCaixa = api')).length, blocos.filter((b) => b.includes('raiz.Etiquetar = api0')).length, blocos.filter((b) => b.includes('raiz.SemEan = api0')).length, blocos.filter((b) => b.includes('raiz.Pendente = api0')).length, blocos.filter((b) => b.includes('raiz.OcupacaoMapa = api')).length], [12, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);   /* (11/12: e a 🥛/🎨 ocupação do 🗺️ Mapa — ocupacao-mapa-galpao.js) */   /* (11/12, Codex: o 🔖 cadastro pendente — cadastro-pendente-galpao.js) */   /* (03/12: e a câmera do celular — camera-galpao.js; 06/12: o som do bipe — som-bipe.js; 07/12, v120: o EAN que a expedição aceita — ean-bling-galpao.js; 09/12, v138: a 📏 da caixa master — caixa-medida-galpao.js; 11/12, v153: o 🏷️ Etiquetar — etiquetar-caixas-galpao.js; v155: o 🏷️ sem etiqueta EAN — sem-etiqueta-ean-galpao.js) */
+  assert.deepStrictEqual([blocos.length, blocos.filter((b) => b.includes('raiz.MapaGalpao = api')).length, blocos.filter((b) => b.includes('raiz.InventarioGalpao = api')).length, blocos.filter((b) => b.includes('raiz.EtiquetaEndereco = api')).length, blocos.filter((b) => b.includes('function botaoCamera(campo, opc){')).length, blocos.filter((b) => b.includes('function somBipe(ok){')).length, blocos.filter((b) => b.includes('raiz.EanBling = api')).length, blocos.filter((b) => b.includes('raiz.MedidaCaixa = api')).length, blocos.filter((b) => b.includes('raiz.Etiquetar = api0')).length, blocos.filter((b) => b.includes('raiz.SemEan = api0')).length, blocos.filter((b) => b.includes('raiz.Pendente = api0')).length, blocos.filter((b) => b.includes('raiz.OcupacaoMapa = api')).length, blocos.filter((b) => b.includes('raiz.OQueVai = api0')).length], [13, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);   /* (11/12: e a 🥛/🎨 ocupação do 🗺️ Mapa — ocupacao-mapa-galpao.js) */   /* (11/12, Codex: o 🔖 cadastro pendente — cadastro-pendente-galpao.js) */   /* (03/12: e a câmera do celular — camera-galpao.js; 06/12: o som do bipe — som-bipe.js; 07/12, v120: o EAN que a expedição aceita — ean-bling-galpao.js; 09/12, v138: a 📏 da caixa master — caixa-medida-galpao.js; 11/12, v153: o 🏷️ Etiquetar — etiquetar-caixas-galpao.js; v155: o 🏷️ sem etiqueta EAN — sem-etiqueta-ean-galpao.js) */   /* (23/12, 6g4: o "o que vai" do ➡️ Mover — soltas-mover-galpao.js) */
   const scripts = blocos.filter((b) => b.includes("const MOD = '"));
   assert.strictEqual(scripts.length, 1);
   const el = () => ({ addEventListener() {}, focus() {}, select() { this.sel = true; }, setSelectionRange(a, b) { this.sel = a === 0 && b > 0 && b === this.value.length; },
@@ -1014,7 +1014,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   const janela = { MapaGalpao: require('../lib/checkout/painel/mapa-galpao'), InventarioGalpao: require('../lib/checkout/painel/inventario-galpao'), innerWidth: 1280, addEventListener() {}, location: { search: '' } };
   let respostaFetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
   const SONS = [];   /* (06/12: o som do bipe que a tela pediu — true o lido, false o com erro; o som mesmo: scripts/teste-galpao-som-bipe.js) */
-  const F = new Function('document', 'fetch', 'window', 'localStorage', 'somBipe', 'EanBling', 'MedidaCaixa', 'Etiquetar', 'SemEan', 'Pendente', 'OcupacaoMapa', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo, escolherDaLista };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} }, (v) => SONS.push(v), require('../lib/checkout/painel/ean-bling-galpao'), require('../lib/checkout/painel/caixa-medida-galpao'), require('../lib/checkout/painel/etiquetar-caixas-galpao'), require('../lib/checkout/painel/sem-etiqueta-ean-galpao'), require('../lib/checkout/painel/cadastro-pendente-galpao'), require('../lib/checkout/painel/ocupacao-mapa-galpao'));   /* (11/12, v153: o 🏷️ Etiquetar — a peça de produção) */   /* (07/12, v120: o EAN que a expedição aceita — a peça de produção; 09/12, v138: a 📏 da caixa master) */
+  const F = new Function('document', 'fetch', 'window', 'localStorage', 'somBipe', 'EanBling', 'MedidaCaixa', 'Etiquetar', 'SemEan', 'Pendente', 'OcupacaoMapa', 'OQueVai', scripts[0] + '\nreturn { campoQtd, textoFila, avisoAguardando, foto, RE_END, ehPosicao, saldoAoVivo, saldoDepositos, abrirLocal, abrirMover, abrirContar, salvarMover, escolher, lancar, fecharCaixa, tirar, gravarContei, ir, buscarProduto, caberNoCampo, escolherDaLista };')(doc, (...a) => respostaFetch(...a), janela, { getItem: () => null, setItem() {} }, (v) => SONS.push(v), require('../lib/checkout/painel/ean-bling-galpao'), require('../lib/checkout/painel/caixa-medida-galpao'), require('../lib/checkout/painel/etiquetar-caixas-galpao'), require('../lib/checkout/painel/sem-etiqueta-ean-galpao'), require('../lib/checkout/painel/cadastro-pendente-galpao'), require('../lib/checkout/painel/ocupacao-mapa-galpao'), require('../lib/checkout/painel/soltas-mover-galpao'));   /* (11/12, v153: o 🏷️ Etiquetar — a peça de produção) */   /* (07/12, v120: o EAN que a expedição aceita — a peça de produção; 09/12, v138: a 📏 da caixa master) */
   const campo = (v, p) => { const q = Object.assign(el(), { value: v }), m = el(); let salvou = 0; F.campoQtd(q, p, m, () => { salvou++; }); return { q, m, salvou: () => salvou }; };
   const prod = { ean: '7891234567895', sku: 'ABC-1' };
   let c = campo('7891234567895', prod);
@@ -1155,6 +1155,54 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const l1 = F.lancar(), l2 = F.lancar(); await new Promise((ok) => setTimeout(ok, 10));
     assert.deepStrictEqual(pedidos.slice(2).filter((p) => !p.endsWith('/localizacao-saldo')), ['/girassol-backup-offline/localizacao-definir'], 'Enter duas vezes, um lançamento');
     soltar.forEach((s) => s()); await Promise.all([l1, l2]); }
+  /* 23/12 (6g4 — D22) — O ➡️ MOVER DA POSIÇÃO COM 📦 CAIXAS FECHADAS E SOLTAS: o quadro pergunta O QUE VAI (lib/checkout/painel/
+     soltas-mover-galpao, a peça de produção); sem escolher, não pergunta nem manda; as caixas e as soltas vão com a `forma`; "tudo"
+     vai com a quantidade da posição e SEM `forma`; a recusa do servidor de quem mudou (`tem`) recarrega a posição */
+  { const partes = {}, subEl = Object.assign(el(), { querySelector: (s) => partes[s] || (partes[s] = el()) });
+    elems.local = Object.assign(el(), { querySelector: () => subEl });
+    const env = []; let item = { sku: 'X1', qtd: 32, master: true, por_caixa: 10, soltas: 2, fila: {} }, recusa = null, vistas = 0;
+    respostaFetch = async (u, o) => {
+      const caminho = String(u).replace(/\?.*/, '').replace(/^\/[a-z-]+/, ''), r = (x, st) => ({ ok: !st, status: st || 200, json: async () => x });
+      if (caminho === '/localizacao-ver') { vistas++; return r({ ok: true, endereco: { codigo: 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens: [item] }); }
+      if (caminho === '/localizacao-mover') { env.push(JSON.parse(o.body)); if (recusa) return r(recusa, 400); return r({ ok: true, de: { endereco: 'A-01-01-01', qtd: 1 }, para: { endereco: 'A-01-01-02', qtd: 1 }, locais: [], bling: { ok: true, mantida: true } }); }
+      return r({ ok: true, produtos: [], itens: [], locais: [], saldos: {}, outros: [], posicoes: null });
+    };
+    const espera = () => new Promise((ok) => setTimeout(ok, 5));
+    const mover = async (oque, qtd, sim) => { partes['.para'].value = 'A-01-01-02'; partes['.oque'].value = oque; partes['.qm'].value = qtd; env.length = 0; elems.caixaTxt.innerHTML = ''; F.salvarMover(0); await espera(); if (sim && !elems.caixa.hidden) { await F.fecharCaixa(true); await espera(); } else if (!elems.caixa.hidden) F.fecharCaixa(false); };
+    await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
+    assert.ok(partes['.mv'].innerHTML.includes('<label class="quem oque-mover"><span>O que vai:</span><select class="oque"') && partes['.mv'].innerHTML.includes('<option value="caixas">📦 caixas (3 de 10)</option><option value="soltas">🧩 soltas (2)</option><option value="tudo">tudo (32)</option>') &&
+      partes['.mv'].innerHTML.indexOf('class="oque"') < partes['.mv'].innerHTML.indexOf('class="qm"'), 'a posição mista: o "O que vai" antes da quantidade — ' + partes['.mv'].innerHTML.slice(0, 900));
+    /* sem escolher: o aviso, nada perguntado nem mandado */
+    await mover('', '10', true);
+    assert.deepStrictEqual([env, elems.caixa.hidden, /escolha o que vai: 📦 caixas fechadas, 🧩 soltas ou tudo \(aqui são 3 caixas de 10 e 2 soltas\)/.test(partes['[data-mm]'].textContent)], [[], true, true], partes['[data-mm]'].textContent);
+    /* o que não vale de cada um: avisa, não manda */
+    for (const [o, q, re] of [['soltas', '3', /digite quantas soltas vai mover \(1 a 2\)/], ['caixas', '15', /caixa fechada vai inteira: digite as peças em caixas de 10 \(10 a 30, de 10 em 10\)/], ['caixas', '40', /caixa fechada vai inteira/], ['tudo', '10', /"tudo" são as 32 peças da posição/]]) {
+      await mover(o, q, true);
+      assert.deepStrictEqual([env, re.test(partes['[data-mm]'].textContent)], [[], true], o + ' ' + q + ': ' + partes['[data-mm]'].textContent);
+    }
+    /* as soltas: a pergunta diz o que vai, e o pedido leva a forma */
+    partes['.para'].value = 'A-01-01-02'; partes['.oque'].value = 'soltas'; partes['.qm'].value = '2'; env.length = 0; F.salvarMover(0); await espera();
+    assert.ok(elems.caixaTxt.innerHTML.includes('<p>Vai tirar <b>2 un.</b> (🧩 2 soltas) de <b>A-01-01-01</b> (ficam 30) e pôr em <b>A-01-01-02</b>.</p>') && elems.caixaSim.textContent === '➡️ Sim, mover 2', elems.caixaTxt.innerHTML);
+    await F.fecharCaixa(true); await espera();
+    assert.deepStrictEqual(env.map((b) => [b.de, b.para, b.sku, b.qtd, b.forma, typeof b.envio]), [['A-01-01-01', 'A-01-01-02', 'X1', 2, 'soltas', 'string']], 'as soltas: com a forma');
+    assert.ok(/✅ 2 de X1 \(🧩 2 soltas\): A-01-01-01 → A-01-01-02/.test(elems.msgAdd.textContent), elems.msgAdd.textContent);
+    const envSoltas = env[0].envio;
+    /* as caixas: outra forma, outro envio (não é o mesmo movimento) */
+    F.abrirMover(0); await mover('caixas', '20', true);
+    assert.deepStrictEqual([env.map((b) => [b.qtd, b.forma]), env[0].envio !== envSoltas], [[[20, 'caixas']], true], 'as caixas: com a forma');
+    F.abrirMover(0); partes['.para'].value = 'A-01-01-02'; partes['.oque'].value = 'caixas'; partes['.qm'].value = '10'; F.salvarMover(0); await espera();
+    assert.ok(elems.caixaTxt.innerHTML.includes('<b>10 un.</b> (📦 1 caixa de 10) de <b>A-01-01-01</b>'), elems.caixaTxt.innerHTML); F.fecharCaixa(false);
+    /* tudo: a quantidade é a da posição (mesmo com o campo vazio) e NÃO vai a forma */
+    F.abrirMover(0); await mover('tudo', '', true);
+    assert.deepStrictEqual(env.map((b) => [b.qtd, 'forma' in b]), [[32, false]], 'tudo: sem a forma');
+    /* a tela atrasada: a posição NÃO era mista na tela e o servidor diz que é (`tem`) — a posição recarrega (o quadro reabre com a pergunta) */
+    item = { sku: 'X1', qtd: 32, fila: {} }; await F.abrirLocal('A-01-01-01'); F.abrirMover(0);
+    assert.ok(!partes['.mv'].innerHTML.includes('class="oque"'), 'a posição de sempre: sem o "O que vai"');
+    recusa = { ok: false, erro: 'em A-01-01-01 este produto está em 3 📦 caixa(s) fechada(s) de 10 e 2 solta(s) — diga o que vai: caixas fechadas ou soltas (ou mova tudo)', tem: { caixas: 3, por_caixa: 10, soltas: 2 } };
+    item = { sku: 'X1', qtd: 32, master: true, por_caixa: 10, soltas: 2, fila: {} };
+    const v0 = vistas; partes['.para'].value = 'A-01-01-02'; partes['.qm'].value = '10'; env.length = 0; F.salvarMover(0); await espera(); await F.fecharCaixa(true); await espera(); await espera();
+    assert.deepStrictEqual([env.map((b) => [b.qtd, 'forma' in b]), vistas - v0, /⚠️ X1: em A-01-01-01 este produto está em 3 📦 caixa\(s\)/.test(elems.msgAdd.textContent)], [[[10, false]], 1, true], 'a recusa com `tem`: a posição de novo, com o aviso — ' + elems.msgAdd.textContent);
+    recusa = null; }
   /* 03/12 — ACIMA DO BLING, PERGUNTA ANTES (o dono: "testei aqui no sku dizia Bling 184. aí testei inserir 200 e deixou mesmo
      assim. Nesse caso, é legal aparecer uma mensagem pra confirmar, pedir um OK"): o Lançar e a ✏️ Contagem Total comparam o
      TOTAL do produto no WMS (esta posição + as outras, fora da área de defeito) com o Bling GERAL; passou, a caixa pergunta e

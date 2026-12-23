@@ -635,6 +635,40 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     s5.querySelector('.q').value = '1';
     t5.caixa.salvarMoverProduto(0); await t5.sim(); await folga();
     assert.deepStrictEqual([t5v.length, t5v[0] !== t5v[1]], [2, true], 'mudou a quantidade: é outro movimento');
+    /* 23/12 (6g4 — D22) — o "Mover daqui" do lugar com 📦 CAIXAS FECHADAS E SOLTAS do produto: o quadro pergunta O QUE VAI (lib/checkout/
+       painel/soltas-mover-galpao); sem escolher não manda; o pedido leva a `forma`; caixas e soltas (a mesma quantidade) não são o mesmo
+       movimento — o envio de um que falhou não serve pro outro; "tudo" vai com a quantidade do lugar e sem `forma`; a recusa de quem
+       mudou (`tem`) busca o produto de novo */
+    { const mistos = [{ endereco: 'A-03-01-01', qtd: 42, master: true, por_caixa: 10, soltas: 12 }, { endereco: 'A-03-01-02', qtd: 4 }];
+      const t6v = []; let falha = true, recusa = null, buscas = 0;
+      const t6 = montar({ rotas: Object.assign({}, rotasProduto, { '/localizacao-produto': () => { buscas++; return { ok: true, sku: 'LIXA-80', total: 46, locais: mistos, fila: {} }; },
+        '/localizacao-mover': (p) => { t6v.push(p.corpo); if (recusa) return Object.assign({ _st: 400 }, recusa); if (falha) throw new Error('Failed to fetch'); return rotasProduto['/localizacao-mover'](p); } }) });
+      await folga(); t6.clicar({ modo: 'bipar' }); t6.el('fIr').value = 'LIXA-80'; t6.caixa.ir(); await folga();
+      const abrir = (l) => { t6.clicar({ acao: 'mover-prod', l: String(l) }); return t6.el('produto').querySelector('.lugar[data-l="' + l + '"] .sub'); };
+      let s6 = abrir(1);
+      assert.ok(!s6.innerHTML.includes('class="oque"'), 'o lugar de sempre: sem o "O que vai"');
+      s6 = abrir(0);
+      assert.ok(s6.innerHTML.includes('<label class="quem oque-mover"><span>O que vai:</span><select class="oque"') && s6.innerHTML.includes('<option value="caixas">📦 caixas (3 de 10)</option><option value="soltas">🧩 soltas (12)</option><option value="tudo">tudo (42)</option>') &&
+        s6.innerHTML.indexOf('class="oque"') < s6.innerHTML.indexOf('class="q"'), 'o lugar misto: o "O que vai" antes da quantidade');
+      s6.querySelector('.para').value = 'G-03-04-01'; s6.querySelector('.q').value = '10';
+      await t6.caixa.salvarMoverProduto(0);
+      assert.ok(/escolha o que vai: 📦 caixas fechadas, 🧩 soltas ou tudo \(aqui são 3 caixas de 10 e 12 soltas\)/.test(s6.querySelector('[data-m]').textContent) && !t6v.length && !t6.caixaAberta(), 'sem escolher: não pergunta nem manda — ' + s6.querySelector('[data-m]').textContent);
+      /* dez SOLTAS: falha (sem resposta); depois a CAIXA de dez — outro movimento, outro envio */
+      s6.querySelector('.oque').value = 'soltas';
+      t6.caixa.salvarMoverProduto(0); await t6.sim(); await folga();
+      s6.querySelector('.oque').value = 'caixas';
+      t6.caixa.salvarMoverProduto(0); await t6.sim(); await folga();
+      assert.deepStrictEqual([t6v.map((c) => [c.de, c.qtd, c.forma]), t6v[0].envio !== t6v[1].envio], [[['A-03-01-01', 10, 'soltas'], ['A-03-01-01', 10, 'caixas']], true], 'a forma vai no pedido; caixas e soltas não usam o mesmo envio');
+      /* tudo: a quantidade do lugar (o campo vazio), sem a forma */
+      falha = false; t6v.length = 0; s6.querySelector('.oque').value = 'tudo'; s6.querySelector('.q').value = '';
+      t6.caixa.salvarMoverProduto(0); await t6.sim(); await folga();
+      assert.deepStrictEqual([t6v.map((c) => [c.qtd, 'forma' in c]), /^✅ 42 de LIXA-80 \(tudo: 📦 3 caixas de 10 e 🧩 12 soltas\)/.test(t6.el('msgIr').textContent)], [[[42, false]], true], t6.el('msgIr').textContent);
+      /* a recusa de quem mudou: o produto de novo, com o aviso */
+      s6 = abrir(1); s6.querySelector('.para').value = 'G-03-04-01'; s6.querySelector('.q').value = '2'; t6v.length = 0;
+      recusa = { ok: false, erro: 'em A-03-01-02 este produto está em 1 📦 caixa(s) fechada(s) de 2 e 2 solta(s) — diga o que vai: caixas fechadas ou soltas (ou mova tudo)', tem: { caixas: 1, por_caixa: 2, soltas: 2 } };
+      const b0 = buscas;
+      t6.caixa.salvarMoverProduto(1); await t6.sim(); await folga();
+      assert.deepStrictEqual([t6v.length, buscas - b0, /^⚠️ LIXA-80: em A-03-01-02 este produto está em 1 📦 caixa/.test(t6.el('msgIr').textContent)], [1, 1, true], 'a recusa com `tem`: o produto de novo — ' + t6.el('msgIr').textContent); }
     /* (Codex #1135) a posição como o servidor lê: a etiqueta pequena, o código com ou sem zero e o LOC- são a mesma posição */
     assert.deepStrictEqual(['LOC-G030401', 'loc-g-3-4-1', ' G-3-04-1 ', 'g-03-04-01', 'LOC-AB120305', 'xyz 9'].map((x) => t5.caixa.posicaoCanonica(x)),
       ['G-03-04-01', 'G-03-04-01', 'G-03-04-01', 'G-03-04-01', 'AB-12-03-05', 'XYZ 9']);

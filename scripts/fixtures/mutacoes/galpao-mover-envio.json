@@ -71,14 +71,14 @@
   {
    "nome": "v11 a tela guarda o envio depois de dar certo",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));\n        enviosMover.delete(ev.chave);\n",
-   "para": "        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));\n"
+   "de": "        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, forma, dono(dele)));\n        enviosMover.delete(ev.chave);\n",
+   "para": "        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, forma, dono(dele)));\n"
   },
   {
    "nome": "v12 a tela não manda o envio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x))",
-   "para": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, dono(x))"
+   "de": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, forma, dono(x))",
+   "para": "Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v) }, forma, dono(x))"
   },
   {
    "nome": "v13 a chave da tela não tira o LOC- do destino",
@@ -107,14 +107,14 @@
   {
    "nome": "v17 o Mover do card da posição não passa a dona pra chave",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa)",
-   "para": "envioDoMover(cod, para, x.sku, Number(v))"
+   "de": "envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa, forma.forma)",
+   "para": "envioDoMover(cod, para, x.sku, Number(v), undefined, forma.forma)"
   },
   {
    "nome": "v18 o Mover do produto não passa a dona pra chave",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa)",
-   "para": "envioDoMover(l.endereco, para, sku, Number(v))"
+   "de": "envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa, forma.forma)",
+   "para": "envioDoMover(l.endereco, para, sku, Number(v), undefined, forma.forma)"
   },
   {
    "nome": "v19 o guardado nasce sem o aviso do Histórico",
