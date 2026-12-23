@@ -94,7 +94,9 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
   for (const [caso, grupos, re] of [
     ['429', ['/ad_groups/metrics', { status: 429, body: {} }], /NAO_SEI/],
     ['500', ['/ad_groups/metrics', { status: 500, body: {} }], /NAO_SEI/],
-    ['sem results', ['/ad_groups/metrics', { date: DIA }], /NAO_SEI.*results/],
+    ['sem results', ['/ad_groups/metrics', { date: DIA, paging: { total: 0 } }], /NAO_SEI.*results — o ML mandou os campos date,paging$/],
+    ['lista solta', ['/ad_groups/metrics', [{ ad_group_id: 1, metrics: { cost: 2 } }]], /o ML mandou uma lista de 1 item\(ns\) com os campos ad_group_id,metrics$/],
+    ['objeto vazio', ['/ad_groups/metrics', {}], /o ML mandou um objeto vazio$/],
     ['grupo sem id', ['/ad_groups/metrics', { results: [{ metrics: {} }] }], /NAO_SEI.*ad_group_id/],
   ]) {
     const d = pasta();
