@@ -10,6 +10,8 @@ uma tela. Um PR por passo; o estado de cada passo é atualizado neste arquivo.
 
 ## As regras deste norte
 
+- **Margem de anúncio nunca por média** (o dono, 23/12/2026): as cobranças do ML — tarifa por tipo e categoria, Custo dos Envios por peso e preço, tarifa fixa e o que o ML paga no Flex, o motoboy — e de onde cada uma vem pela API estão em `docs/ML-COBRANCAS.md`.
+
 - **Só leitura.** Nada aqui altera preço, promoção, campanha ou orçamento no ML. O que o Jodda *executa* (entrar em
   promoção sozinho, "desfazer" rodada) é a fase do executor, que só existe com a autorização do dono por escrito.
 - **Número errado é pior que número ausente.** O que a API não devolveu fica "sem dado" com o motivo, nunca zero. O que
