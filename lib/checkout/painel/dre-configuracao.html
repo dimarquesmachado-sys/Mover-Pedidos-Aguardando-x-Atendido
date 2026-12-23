@@ -158,7 +158,7 @@ const LINHA = {
   socios: (s, i, c) => '<div class="linha socio' + (s.ativo ? '' : ' fora') + '">' + campo(c + 'nome', s.nome, 'Nome do sócio', 'placeholder="nome do sócio" maxlength="60"') + (s.id ? liga(c + 'ativo', s.ativo) : tirar('socios', i)) + '</div>',
   categorias: (k, i, c) => '<div class="linha categoria' + (k.ativa ? '' : ' fora') + '">' + campo(c + 'nome', k.nome, 'Categoria', 'placeholder="nome da categoria" maxlength="60"') +
     '<div class="contabil">' + campo(c + 'contabil', k.contabil, 'Nome na contabilidade', 'placeholder="nome na contabilidade" maxlength="80"') + '</div>' +
-    (k.id || k.tipo === 'conferencia' ? '<span class="tipo so-largo">' + esc(OP.tipos[k.tipo]) + '</span>' : '<div class="tipo">' + lista(c + 'tipo', k.tipo, { despesa: OP.tipos.despesa, receita: OP.tipos.receita }, 'Tipo') + '</div>') +
+    (k.id || !['despesa', 'receita'].includes(k.tipo) ? '<span class="tipo so-largo">' + esc(OP.tipos[k.tipo]) + '</span>' : '<div class="tipo">' + lista(c + 'tipo', k.tipo, { despesa: OP.tipos.despesa, receita: OP.tipos.receita }, 'Tipo') + '</div>') +
     (k.tipo === 'retirada' ? '<span class="msg">fixa</span>' : k.id ? liga(c + 'ativa', k.ativa) : tirar('categorias', i)) + '</div>',
   tributos: (t, i, c) => '<div class="linha tributo"><div class="nome">' + campo(c + 'nome', t.nome, 'Tributo', 'placeholder="nome do tributo" maxlength="60"') + tirar('tributos', i, 'so-estreito') + '</div>' +
     '<div class="base">' + lista(c + 'base', t.base, OP.bases, 'Cobrado sobre') + '</div>' +

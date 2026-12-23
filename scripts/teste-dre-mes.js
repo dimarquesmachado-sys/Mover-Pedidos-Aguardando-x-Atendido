@@ -16,7 +16,8 @@ const vendas = () => ({ status: 200, corpo: { ok: true, truncado: false, aliquot
   fora_da_conta: { faturamento: 20.2, imposto: 2.02, custo: 6.06, frete: 1.01, linhas: 1, pedidos: 1 }, financeiro: { linhas: 9, completo: true, pedidos_nao_reais: 0 } } } });
 const ml = () => ({ status: 200, corpo: { ok: true, atualizado: 'x', periodo_primeiro: null, periodos_ok: { '2026-11-01': '2026-11-20T07:00:00Z', '2026-12-01': '2026-12-23T07:00:00Z' }, categorias: { comissao: 99, frete: 10, credito: -7.7, ads: 28.47, full: 5.88, devolucao: 2, assinatura: 99, imposto: 0.23 } } });
 const shopee = () => ({ status: 200, corpo: { ok: true, atualizado: { carteira: 'x' }, carteira_cobre: { de: '2026-03-01', ate: '2026-12-22' }, ads: { gasto: 75.83 }, carteira: { sai_do_bolso: 61.5, ads_pago_no_repasse: 12, por_tipo: { A: 1 }, custo_por_tipo: { SPM_DEDUCT: 30, ADS_TOPUP: 10, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 15, FBS_FEE: 4, TIPO_NOVO: 2.5 } } } });
-const monta = (x) => DM.montar(Object.assign({ mes: '2026-11', hoje: '2026-12-23', regime: { ok: true, regime: 'simples' }, vendas: vendas(), ml: ml(), shopee: shopee() }, x));
+const guia = (pagas, previstas) => ({ ok: true, pagas: pagas || [], previstas: previstas || 0 });
+const monta = (x) => DM.montar(Object.assign({ mes: '2026-11', hoje: '2026-12-23', regime: { ok: true, regime: 'simples' }, guias: guia(), vendas: vendas(), ml: ml(), shopee: shopee() }, x));
 const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l ? l.centavos : undefined; };
 
 (async () => {
@@ -70,6 +71,18 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   for (const [x, re] of [[{ regime: { ok: false, configure: true, erro: 'configure o regime tributário de 11/2026' } }, /imposto \(configure o regime/], [{ regime: undefined }, /configure/], [{ regime: { ok: true, regime: 'presumido' } }, /Presumido/]]) {
     const y = semNumero(x, re); assert.ok(linha(y, 'impostos') === null && y.margem_pedidos === null && linha(y, 'custo_mercadoria') === 29401 && linha(y, 'tarifas') === 15838); }
   { const x = vendas(); x.corpo.aliquotas_usadas['2026-11'] = { valor: null, fonte: 'padrao' }; assert.strictEqual(semNumero({ vendas: x }, /alíquota do Simples/).fontes.imposto.estado, 'configure'); }
+  /* ═══ D5: a guia do Simples paga entra NO LUGAR do estimado ═══ */
+  { const e = monta(), p = { id: 'L1', centavos: 12000, anexos: 1 }, y = monta({ guias: guia([p]) });
+    assert.deepStrictEqual([e.imposto.estado, e.imposto.estimado, e.imposto.apurado, e.margem_dashboard], ['estimado', 9801, null, noDashboard]);
+    assert.deepStrictEqual(y.imposto, { estado: 'apurado', estimado: 9801, apurado: 12000, diferenca: 2199, aliquota: 9.8, efetiva_pct: 12, guias: 1, guias_sem_anexo: 0 });
+    assert.deepStrictEqual([linha(y, 'impostos'), y.margem_pedidos, y.margem_contribuicao, y.margem_dashboard, linha(y, 'tarifas')], [12000, 38040 - 2199, noDashboard - 2199, noDashboard, linha(e, 'tarifas')], 'troca, não soma; a diferença não vaza pra tarifa');
+    assert.strictEqual(y.linhas.reduce((s, l) => s + l.sinal * l.centavos, 0), y.margem_contribuicao, 'a cascata continua fechando');
+    assert.ok(y.avisos.some((t) => /cobra o mês inteiro/.test(t)) && !y.avisos.some((t) => /sem anexo|elas somam/.test(t)));
+    const m = monta({ guias: guia([{ id: 'L1', centavos: 5000, anexos: 0 }, p]) }); assert.ok(linha(m, 'impostos') === 17000 && m.avisos.some((t) => /2 guias.*elas somam/.test(t)) && m.avisos.some((t) => /1 guia\(s\) do imposto sem anexo/.test(t)));
+    const b = monta({ guias: guia([{ id: 'L1', centavos: 5000, anexos: 1 }]) }); assert.strictEqual(b.margem_contribuicao, noDashboard + 4801, 'guia menor que o estimado: a margem sobe');
+    const v = monta({ guias: guia([], 1) }); assert.ok(v.imposto.estado === 'estimado' && v.margem_contribuicao === noDashboard && v.avisos.some((t) => /prevista/.test(t)));
+    semNumero({ guias: { ok: false, erro: 'estragado' } }, /imposto \(estragado\)/); semNumero({ guias: undefined }, /não li as guias/);
+    const q = semNumero({ regime: { ok: true, regime: 'presumido' }, guias: guia([p]) }, /Presumido/); assert.ok(q.imposto === null && q.margem_dashboard === null && linha(q, 'impostos') === null && q.avisos.some((t) => /DAS.*não entrou/.test(t))); }
   /* a coleta da carteira: `ok_desde`/`ok_em` só na rodada boa; emenda sem buraco */
   { const { coletarCarteira } = require('../lib/shopee-devolucoes'); let arq = {}; const ctx = { ARQ_CAR: () => 'c', readJson: () => c(arq), writeJson: (f, d) => { arq = c(d); } }, dia = 86400000, agora = Date.now();
     const boa = async () => ({ dados: { resposta: { response: { transaction_list: [] } } } }), ruim = async () => null, faz = (n) => Math.round((agora - Date.parse(arq.ok_desde)) / dia);
@@ -88,6 +101,8 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   { const y = await pede('?mes=2026-11', 'chefe'); assert.ok(y.st === 200 && y.corpo.margem_contribuicao === null && /configure o regime/.test(y.corpo.avisos[0]), 'empresa sem a 1ª configuração: diz configure'); pedidos.length = 0; }
   { const DC = require('../lib/dre-config'), arqC = DC.arquivo(dir), k = DC.ler(arqC); k.config.regimes = [{ regime: 'simples', de: '2026-01' }]; assert.ok(DC.salvar(arqC, { revisao: 0, config: k.config }, 'chefe').ok); }
   let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento, x.corpo.margem_contribuicao], [200, '2026-12', true, noDashboard], 'ainda é dezembro em São Paulo');
+  { const DL = require('../lib/dre-lancamentos'), DC = require('../lib/dre-config'), r2 = DL.agir(DL.arquivo(dir), DC.ler(DC.arquivo(dir)).config, { acao: 'criar', pedido: 'guia-da-rota', dados: { categoria: 'simples-nacional-das', descricao: 'DAS', centavos: 12000, mes: '2026-11', vencimento: '2026-12-20', status: 'confirmado' } }, 'chefe', Date.parse('2027-01-01T01:00:00Z')); assert.ok(r2.ok, r2.erro);
+    const y = await pede('?mes=2026-11', 'chefe'); assert.deepStrictEqual([y.corpo.imposto.apurado, y.corpo.margem_contribuicao], [12000, noDashboard - 2199], 'a rota leva a guia lançada'); pedidos.splice(3); }
   assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31']);
   for (const m of ['2027-01', '2026-13', 'x', '']) { x = await pede('?mes=' + m, 'chefe'); assert.strictEqual(x.st, 400, m); }
   assert.strictEqual(pedidos.length, 3);
