@@ -98,7 +98,8 @@ if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0;
+let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null;
+/* alvo: o mês que está vindo (null = nenhum): enquanto ele vem, a lista que está na tela é a do mês velho e não se mexe nela (Codex #1524) */
 /* aberto: null | { novo:true, pedido } | { id } — o que está no formulário */
 
 async function api(caminho, corpo){
@@ -192,11 +193,13 @@ const podeSair = () => !mexeu || confirm('Sair sem salvar o que você digitou?')
 
 async function carregar(m, depois){
   const eu = ++vez;
+  alvo = m || 'atual'; $('lista').inert = true; $('novo').disabled = true; if (m) $('mes').textContent = mesBR(m);
   try {
     const r = await api('/dre-lancamentos-ler' + (m ? '?mes=' + m : ''));
     if (eu !== vez) return;   /* outro mês foi pedido enquanto este vinha */
-    guardarLado(); D = r; mes = r.mes; dizer(''); desenhar(); if (depois) depois();
-  } catch (e) { if (eu === vez) { dizer('Não carregou: ' + e.message, 'erro'); } }
+    guardarLado(); D = r; mes = r.mes; alvo = null; dizer(''); desenhar(); if (depois) depois();
+  } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } }
+  finally { if (eu === vez) { $('lista').inert = false; $('novo').disabled = !D; } }
 }
 async function gravar(corpo, feito){
   if (ocupado) return;
@@ -219,13 +222,14 @@ function salvar(){
     vencimento: f.vencimento.value || null, status: f.confirmado.checked ? 'confirmado' : 'previsto', obs: f.obs.value };
   if (aberto.novo) { gravar({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, 'lançado'); return; }
   const l = achar(aberto.id);
+  if (!l) { $('msg-form').textContent = 'este lançamento não está mais na lista — recarregue a tela'; $('msg-form').className = 'msg toda erro'; return; }
   gravar({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, 'salvo');
 }
 const numeroDoPedido = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
 function acao(a, id){
   if (ocupado) return;
-  if (a === 'antes' || a === 'depois') { if (!mes) { carregar(); return; } if (podeSair()) { const m = andar(mes, a === 'antes' ? -1 : 1); fechar(); carregar(m); } return; }
-  if (!D) return;
+  if (a === 'antes' || a === 'depois') { if (!mes) { carregar(); return; } if (podeSair()) { const m = andar(alvo && alvo !== 'atual' ? alvo : mes, a === 'antes' ? -1 : 1); fechar(); carregar(m); } return; }
+  if (!D || alvo) return;
   if (a === 'novo') { if (podeSair()) { guardarLado(); abrir({ novo: true, pedido: numeroDoPedido() }); } return; }
   if (a === 'fechar') { if (podeSair()) fechar(); return; }
   const l = achar(id || (aberto && aberto.id)); if (!l) return;

@@ -124,6 +124,24 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "cache: 'no-store', headers: COM_CHAVE }",
    "para": "cache: 'no-store', headers: {} }"
+  },
+  {
+   "nome": "l21 o dia 31 vira 28 pra sempre",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (campos.vencimento === vencimentoDe(modelo, l.ocorre)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "l22 a lista velha se mexe enquanto o mês vem",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "  if (!D || alvo) return;",
+   "para": "  if (!D) return;"
+  },
+  {
+   "nome": "l23 a resposta atrasada entra",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "    if (eu !== vez) return;",
+   "para": "    if (false) return;"
   }
  ]
 }
