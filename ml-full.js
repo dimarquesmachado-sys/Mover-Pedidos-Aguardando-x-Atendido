@@ -1217,6 +1217,18 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
   };
   recontar();
   _salvarSerie(empresa, st);   // b5: ja nasce no disco
+  /* 22/12 (Codex A085): a série AUTOMÁTICA (a vigia, ou a retomada depois de um reinício) não faz trabalho pesado no
+     expediente do galpão — espera as 18h, com o prazo no checkpoint (se o processo morrer esperando, a retomada honra).
+     A série que o dono manda rodar à mão segue quando ele mandar. */
+  const _foraDoExpediente = async () => {
+    if (!(st.origem === 'vigia' || opcoes.retomada)) return;
+    const _alvoExp = _proximaVezDoFundo(Date.now());
+    if (_alvoExp <= Date.now()) return;
+    st.proxima_passada_em = new Date(_alvoExp).toISOString(); st.aguardando_expediente = true;
+    _salvarSerie(empresa, st);
+    await _serieDeps.sleep(_alvoExp - Date.now());
+    st.proxima_passada_em = null; st.aguardando_expediente = false;
+  };
   (async () => {
     try {
       // na retomada, os pedacos ja fechados nao voltam ao Bling
@@ -1239,29 +1251,21 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
         }
         for (let i = 0; i < alvo.length; i++) {
           if (st.parar) break;   // b7: para ANTES do proximo pedaco (o atual ja terminou)
-          /* 22/12 (Codex A085): a série AUTOMÁTICA (a vigia, ou a retomada depois de um reinício) não começa pedaço no
-             expediente do galpão — espera as 18h, com o prazo no checkpoint (se o processo morrer esperando, a retomada
-             honra). A série que o dono manda rodar à mão segue quando ele mandar. */
-          if (st.origem === 'vigia' || opcoes.retomada) {
-            const _alvoExp = _proximaVezDoFundo(Date.now());
-            if (_alvoExp > Date.now()) {
-              st.proxima_passada_em = new Date(_alvoExp).toISOString(); st.aguardando_expediente = true;
-              _salvarSerie(empresa, st);
-              await _serieDeps.sleep(_alvoExp - Date.now());
-              st.proxima_passada_em = null; st.aguardando_expediente = false;
-              if (st.parar) break;
-            }
-          }
           const pc = alvo[i];
           let r = null;
           /* Codex #370: so TRANSITORIO ganha nova tentativa aqui (ML limitando, ou outra varredura
              da mesma empresa em andamento); falha deterministica nao — esperar nao resolve. */
           for (let t = 1; t <= 3; t++) {
+            /* Codex #1489: o expediente é conferido antes de CADA varredura — inclusive a nova tentativa depois da espera
+               de um erro passageiro (a das 6h59 que falha não pode voltar às 7h01) */
+            await _foraDoExpediente();
+            if (st.parar) break;
             r = await _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null);
             const transiente = !r.ok && (r.resultado === 'transitorio_tente_de_novo' || r.resultado === 'ja_ha_varredura_em_andamento');
             if (r.ok || !transiente) break;
             if (t < 3) await _serieDeps.sleep(Math.max(t * 120000, (r.retryAfterS || 0) * 1000));
           }
+          if (st.parar && !r) break;   /* parada pedida durante a espera do expediente: o pedaço nem começou */
           const entrada = (r && r.ok)
             ? { de: pc.de, ate: pc.ate, ok: true, ja_no_bling: r.ja_no_bling, pendentes_novas: r.pendentes_novas, ja_baixadas: Number(r.ja_baixadas || 0), nao_conferidas: r.nao_conferidas, novas: (r.novas || []).length, passada,
                 canceladas_ausentes: (r.canceladas_ausentes || []).length, canceladas_vivas: (r.canceladas_vivas_no_bling || []).length,
@@ -1279,6 +1283,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
       }
       st.completa = alvo.length === 0;
       /* Codex #570 (P2): a vigia tambem reconfere os XMLs ja salvos que sairam da janela (ver reconciliarSalvas) */
+      if (st.origem === 'vigia' && !st.parar) await _foraDoExpediente();   /* a revisão dos salvos também é trabalho de fundo */
       if (st.origem === 'vigia' && !st.parar && !_varrendo.has(empresa)) {
         try { st.reconciliadas = await _serieDeps.reconciliarSalvas(empresa, 60); } catch (e) { st.reconciliadas = { erro: String(e.message || e).slice(0, 120) }; }
       }

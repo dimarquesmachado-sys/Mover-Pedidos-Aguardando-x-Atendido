@@ -135,6 +135,27 @@ const servico = (conta, nome) => (R.estado(conta).por_servico || {})[nome] || { 
         assert.strictEqual(dormiu, 9 * 3600000, M + 'D: às 9h a série da vigia espera 9 h (até as 18h) antes do pedaço (dormiu ' + dormiu + ')');
         assert.strictEqual(varreu, 1, M + 'D: e só então varre o pedaço');
       } finally { Date.now = agoraReal; I._serieDeps.sleep = sleepReal; }
+      /* Codex #1489: a tentativa das 6h59 que dá erro passageiro NÃO volta às 7h01 — espera as 18h; e a revisão dos salvos,
+         no fim da série da vigia, também não roda no expediente */
+      {
+        let agora = sp(22, 6, 59); const horas = []; let revisou = null;
+        const vl = I._serieDeps.varrerLote, rs0 = I._serieDeps.reconciliarSalvas;
+        I._serieDeps.varrerLote = async () => { horas.push(agora); return horas.length === 1 ? { ok: false, resultado: 'transitorio_tente_de_novo' } : { ok: true, ja_no_bling: 0, pendentes_novas: 0, nao_conferidas: 0, novas: [] }; };
+        I._serieDeps.reconciliarSalvas = async () => { revisou = agora; return { salvas: 0 }; };
+        I._serieDeps.sleep = async (ms) => { agora += ms; };
+        try {
+          Date.now = () => agora;
+          I.iniciarSerie('girassol', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0, origem: 'vigia' });
+          for (let k = 0; k < 200 && I._serie.girassol && I._serie.girassol.rodando; k++) await new Promise((ok) => espera(ok, 5));
+          assert.deepStrictEqual(horas, [sp(22, 6, 59), sp(22, 18)], M + 'D: a 2ª tentativa (depois do erro passageiro das 6h59) só às 18h — veio ' + horas.map((h) => new Date(h).toISOString()).join(', '));
+          /* a série termina às 6h59 de quarta: a revisão dos salvos ainda cabe; terminando às 7h, espera */
+          agora = sp(23, 6, 59); revisou = null;
+          I._serieDeps.varrerLote = async () => { agora = sp(23, 7, 5); return { ok: true, ja_no_bling: 0, pendentes_novas: 0, nao_conferidas: 0, novas: [] }; };
+          I.iniciarSerie('girassol', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0, origem: 'vigia' });
+          for (let k = 0; k < 200 && I._serie.girassol && I._serie.girassol.rodando; k++) await new Promise((ok) => espera(ok, 5));
+          assert.strictEqual(revisou, sp(23, 18), M + 'D: a série que termina às 7h05 deixa a revisão dos salvos pras 18h (rodou ' + (revisou && new Date(revisou).toISOString()) + ')');
+        } finally { Date.now = agoraReal; I._serieDeps.sleep = sleepReal; I._serieDeps.varrerLote = vl; I._serieDeps.reconciliarSalvas = rs0; }
+      }
       /* a série que o DONO manda rodar à mão não espera */
       dormiu = null; varreu = 0;
       I._serieDeps.sleep = async (ms) => { if (ms > 3600000) dormiu = ms; };

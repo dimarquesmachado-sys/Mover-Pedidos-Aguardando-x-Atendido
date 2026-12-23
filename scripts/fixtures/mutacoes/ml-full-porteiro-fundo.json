@@ -157,14 +157,14 @@
   {
    "nome": "m26 a série automática começa pedaço no expediente",
    "arquivo": "ml-full.js",
-   "de": "          if (st.origem === 'vigia' || opcoes.retomada) {",
-   "para": "          if (false) {"
+   "de": "    if (!(st.origem === 'vigia' || opcoes.retomada)) return;",
+   "para": "    if (true) return;"
   },
   {
    "nome": "m27 a série manual do dono também espera",
    "arquivo": "ml-full.js",
-   "de": "          if (st.origem === 'vigia' || opcoes.retomada) {",
-   "para": "          if (true) {"
+   "de": "    if (!(st.origem === 'vigia' || opcoes.retomada)) return;",
+   "para": "    if (false) return;"
   },
   {
    "nome": "m28 a espera do expediente não tem desligamento",
@@ -175,8 +175,20 @@
   {
    "nome": "m29 a série espera o tempo errado",
    "arquivo": "ml-full.js",
-   "de": "              await _serieDeps.sleep(_alvoExp - Date.now());",
-   "para": "              await _serieDeps.sleep(3600001);"
+   "de": "    await _serieDeps.sleep(_alvoExp - Date.now());",
+   "para": "    await _serieDeps.sleep(3600001);"
+  },
+  {
+   "nome": "m30 a nova tentativa depois do erro passageiro não confere o expediente",
+   "arquivo": "ml-full.js",
+   "de": "            await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote(",
+   "para": "            if (t === 1) await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote("
+  },
+  {
+   "nome": "m31 a revisão dos salvos roda no expediente",
+   "arquivo": "ml-full.js",
+   "de": "      if (st.origem === 'vigia' && !st.parar) await _foraDoExpediente();   /* a revisão dos salvos também é trabalho de fundo */\n",
+   "para": ""
   }
  ]
 }
