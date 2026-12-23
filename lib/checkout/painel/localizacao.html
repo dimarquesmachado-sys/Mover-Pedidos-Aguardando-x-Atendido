@@ -998,7 +998,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1906,15 +1906,18 @@ function ligarEscolhaDestino(s, para, q, origem, predio){
    puxando a quantidade total do apartamento para o produto. deixa a pessoa digitar. não faça vir já puxando um número" */
 function abrirMover(i){
   const x = atual.itens[i], s = sub(i), f = s.querySelector('.mv'), cod = atual.endereco.codigo;
+  /* (23/12, 6g4 — D22) na posição com 📦 caixas fechadas E soltas do produto, o campo "O que vai" entra antes da quantidade (OQueVai —
+     lib/checkout/painel/soltas-mover-galpao); na de sempre, nada */
   /* 05/12 — o dono: "Nova Localização (bipar ou digitar), escreve só isso … Quantidade total a ser movida: e pronto, cabendo tudo
      numa única linha": os rótulos numa linha só (no celular, a quantidade, o Mover e o Fechar na linha de baixo do rótulo) */
   f.innerHTML = '<b>➡️ Mover</b><label class="quem">Nova localização (bipar ou digitar)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
-    htmlEscolhaDestino() +
+    htmlEscolhaDestino() + OQueVai.html(x) +
     '<label class="quem qtd-mover"><span>Quantidade total a ser movida:</span><input class="qm" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
     '<button class="principal" data-acao="salvarm">Mover</button><button data-acao="fecharm">Fechar</button><div class="msg" data-mm></div>';
   fecharForma(s, 'ct', 'bt-contar');   /* um de cada vez */
   f.hidden = false; s.querySelector('.bt-mover').hidden = true;
   const para = s.querySelector('.para');
+  if (OQueVai.misto(x)) OQueVai.ligar(s.querySelector('.oque'), x, s.querySelector('.qm'));   /* (23/12, 6g4: "tudo" já põe a quantidade da posição) */
   ligarEscolhaDestino(s, para, s.querySelector('.qm'), cod, INV.predioDe(cod));
   semTeclado(para);
   para.focus();
@@ -2005,8 +2008,13 @@ async function gravarContei(i){
 async function salvarMover(i){
   if (!atual) return;   /* a posição saiu da tela (não recarregou depois de gravar): nada de mover sobre o número velho */
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mm]');
-  const para = s.querySelector('.para').value.trim(), v = s.querySelector('.qm').value.trim();
+  const para = s.querySelector('.para').value.trim(), v0 = s.querySelector('.qm').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
+  /* 23/12 (6g4 — D22) a posição com 📦 caixas fechadas E soltas: a tela pergunta o que vai (lib/checkout/painel/soltas-mover-galpao);
+     na de sempre (`oq` null), a quantidade como sempre. `v`: a quantidade que vale (a de "tudo" é a da posição) */
+  const oq = OQueVai.ler(x, OQueVai.misto(x) ? s.querySelector('.oque') : null, v0);
+  if (oq && oq.erro) { aviso(m, '⚠️ ' + oq.erro, 'erro'); return; }
+  const v = oq ? String(oq.qtd) : v0, forma = oq && oq.forma ? { forma: oq.forma } : {};
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + x.qtd + ')', 'erro'); return; }
   const vez = vezTela, cod = atual.endereco.codigo;
   perguntarMover(x, cod, para, Number(v), x.qtd, async () => {
@@ -2014,14 +2022,19 @@ async function salvarMover(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const ev = envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa);
-        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, dono(x)));
+        const ev = envioDoMover(cod, para, x.sku, Number(v), dono(x).empresa, forma.forma);
+        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: cod, para, sku: x.sku, qtd: Number(v), envio: ev.envio }, forma, dono(x)));
         enviosMover.delete(ev.chave);
         mostrarBling(x.sku, j.bling, j);   /* primeiro o Bling: a posição já foi gravada, recarregar a tela não pode impedir */
-        await recarregar('✅ ' + v + ' de ' + x.sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);   /* (21/12, 6h2: o peso que não se sabe inteiro) */
-      } catch (e) { falhouLonge(vez, m, cod, e); }
+        await recarregar('✅ ' + v + ' de ' + x.sku + (oq ? ' (' + oq.nota + ')' : '') + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);   /* (21/12, 6h2: o peso que não se sabe inteiro) */
+      } catch (e) {
+        /* (23/12, 6g4) a posição mudou desde que a tela abriu (virou mista, ou deixou de ser): a posição de novo, com o aviso — o quadro
+           do Mover reabre com a pergunta certa */
+        if (vez === vezTela && e.resposta && (e.resposta.tem || e.resposta.mudou)) { await recarregar('', vez, cod); if (vez === vezTela) { msg('msgAdd', '⚠️ ' + x.sku + ': ' + e.message, 'erro'); return; } }
+        falhouLonge(vez, m, cod, e);
+      }
     });
-  });
+  }, oq ? oq.nota : '');
 }
 /* o Enter nos campos do produto (um ouvinte só, no card da posição): no Contei grava (ou soma o bipe); com o Mover aberto,
    na "Nova localização" pula pra "Quantidade" e na "Quantidade" move */
@@ -2088,10 +2101,10 @@ async function apagar(x, cod, vez){
 }
 /* 01/12 (9) — o ➡️ Mover também pergunta antes (o dono: "mesma ideia pro deletar do mover produto"): de onde, pra onde,
    quantas e quanto fica — e, quando leva TUDO, que a posição de origem fica sem o produto. Vale pros dois Mover da tela */
-function perguntarMover(p, de, para, n, tinha, feito){
+function perguntarMover(p, de, para, n, tinha, feito, nota){   /* (`nota`, 23/12: o que vai da posição com caixas fechadas e soltas) */
   const resto = tinha - n;
   perguntar({ tipo: 'atencao', titulo: '➡️ Mover este produto?',
-    html: htmlProdutoCaixa(p) + '<p>Vai tirar <b>' + n + ' un.</b> de <b>' + esc(de) + '</b> (' + (resto ? (resto === 1 ? 'fica 1' : 'ficam ' + resto) : 'não fica nenhuma') + ') e pôr em <b>' + esc(para.toUpperCase()) + '</b>.</p>' +
+    html: htmlProdutoCaixa(p) + '<p>Vai tirar <b>' + n + ' un.</b>' + (nota ? ' (' + esc(nota) + ')' : '') + ' de <b>' + esc(de) + '</b> (' + (resto ? (resto === 1 ? 'fica 1' : 'ficam ' + resto) : 'não fica nenhuma') + ') e pôr em <b>' + esc(para.toUpperCase()) + '</b>.</p>' +
       (resto ? '' : '<p><b>⚠️ ' + esc(de) + ' fica SEM este produto.</b></p>'),
     sim: '➡️ Sim, mover ' + n, feito });
 }
@@ -2187,8 +2200,8 @@ function posicaoCanonica(t){
   m = /^([A-Z]{1,2})(\d{2})(\d{2})(\d{2})$/.exec(s);
   return m ? m[1] + '-' + m[2] + '-' + m[3] + '-' + m[4] : s;
 }
-function envioDoMover(de, para, sku, qtd, empresa){
-  const k = [String(empresa || ''), posicaoCanonica(de), posicaoCanonica(para), String(sku || '').trim().toUpperCase(), qtd].join('|');
+function envioDoMover(de, para, sku, qtd, empresa, forma){
+  const k = [String(empresa || ''), posicaoCanonica(de), posicaoCanonica(para), String(sku || '').trim().toUpperCase(), qtd].concat(forma ? [forma] : []).join('|');   /* (23/12, 6g4: caixas e soltas não são o mesmo movimento) */
   if (!enviosMover.has(k)) enviosMover.set(k, Date.now().toString(36) + Math.random().toString(36).slice(2, 10).padEnd(8, '0'));
   return { chave: k, envio: enviosMover.get(k) };
 }
@@ -2971,10 +2984,11 @@ function abrirMoverProduto(i){
   const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
   if (!l || !s) return;
   s.innerHTML = '<div class="painel"><div class="linha"><label class="quem">Nova localização (bipar ou digitar)<br><input class="para" autocomplete="off" autocapitalize="characters" placeholder="ex.: A-04-01-02"></label>' +
-    htmlEscolhaDestino() +
+    htmlEscolhaDestino() + OQueVai.html(l) +
     '<label class="quem">Quantidade total a ser movida:<br><input class="q" inputmode="numeric" autocomplete="off" placeholder="digite"></label>' +
     '<button class="principal" data-acao="salvar-mp" data-l="' + i + '">Mover</button></div><div class="msg" data-m></div></div>';
   const para = s.querySelector('.para'), q = s.querySelector('.q');
+  if (OQueVai.misto(l)) OQueVai.ligar(s.querySelector('.oque'), l, q);   /* (23/12, 6g4) */
   ligarEscolhaDestino(s, para, q, l.endereco);
   para.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); somBipe(ehPosicao(String(para.value || '').trim())); q.focus(); q.select(); } });   /* (Codex #1164: o som do destino) */
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvarMoverProduto(i); } });
@@ -2984,8 +2998,11 @@ function abrirMoverProduto(i){
 async function salvarMoverProduto(i){
   const l = produtoAtual && produtoAtual.locais[i], s = lugarSub(i);
   if (!l || !s) return;
-  const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v = s.querySelector('.q').value.trim();
+  const m = s.querySelector('[data-m]'), para = s.querySelector('.para').value.trim(), v0 = s.querySelector('.q').value.trim();
   if (!ehPosicao(para)) { aviso(m, '⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }
+  const oq = OQueVai.ler(l, OQueVai.misto(l) ? s.querySelector('.oque') : null, v0);   /* (23/12, 6g4: o que vai da posição com caixas fechadas e soltas) */
+  if (oq && oq.erro) { aviso(m, '⚠️ ' + oq.erro, 'erro'); return; }
+  const v = oq ? String(oq.qtd) : v0, forma = oq && oq.forma ? { forma: oq.forma } : {};   /* (`v`: a quantidade que vale — a de "tudo" é a da posição) */
   if (!/^\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > l.qtd) { aviso(m, '⚠️ digite a quantidade que vai mover (1 a ' + l.qtd + ')', 'erro'); return; }
   const sku = produtoAtual.sku, consulta = produtoAtual.consulta, vez = vezTela, dele = produtoAtual, escolhido0 = produtoAtual.escolhido;
   perguntarMover(produtoAtual, l.endereco, para, Number(v), l.qtd, async () => {
@@ -2993,11 +3010,11 @@ async function salvarMoverProduto(i){
     await umEnvio(async () => {
       aviso(m, 'movendo…');
       try {
-        const ev = envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa);
-        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, dono(dele)));
+        const ev = envioDoMover(l.endereco, para, sku, Number(v), dono(dele).empresa, forma.forma);
+        const j = await apiComPosse('/localizacao-mover', Object.assign({ de: l.endereco, para, sku, qtd: Number(v), envio: ev.envio }, forma, dono(dele)));
         enviosMover.delete(ev.chave);
         mostrarBling(sku, j.bling, j);   /* primeiro o Bling: já foi gravado, recarregar a tela não pode impedir */
-        const feito = '✅ ' + v + ' de ' + sku + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */
+        const feito = '✅ ' + v + ' de ' + sku + (oq ? ' (' + oq.nota + ')' : '') + ': ' + j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */
         if (vez !== vezTela) { gravouLonge(feito); return; }   /* já saiu do produto: não puxa ele de volta */
         const r = await ondeEsta(consulta, escolhido0);
         if (r.ok || r.velha) msg('msgIr', feito, 'ok');
@@ -3006,9 +3023,13 @@ async function salvarMoverProduto(i){
           msg('msgIr', feito + ' · ⚠️ não consegui atualizar as quantidades (' + r.erro + ') — bipe o produto de novo pra ver como ficou', 'erro');
         }
         carregarTudo();
-      } catch (e) { falhouLonge(vez, m, l.endereco, e); }
+      } catch (e) {
+        /* (23/12, 6g4) a posição mudou desde que o produto abriu (virou mista, ou deixou de ser): o produto de novo, com o aviso */
+        if (vez === vezTela && e.resposta && (e.resposta.tem || e.resposta.mudou)) { await ondeEsta(dele.consulta, escolhido0); msg('msgIr', '⚠️ ' + sku + ': ' + e.message, 'erro'); return; }   /* (o ondeEsta é a tela nova do produto: o aviso vai nela) */
+        falhouLonge(vez, m, l.endereco, e);
+      }
     });
-  });
+  }, oq ? oq.nota : '');
 }
 
 $('btIr').addEventListener('click', ir);

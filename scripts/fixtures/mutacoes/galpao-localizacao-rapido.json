@@ -117,8 +117,8 @@
   {
    "nome": "t2 o Mover sem o campo do destino na tela",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem qtd-mover\">",
-   "para": "</label>' +\n    htmlEscolhaDestino() +\n    '<label class=\"quem qtd-mover\">"
+   "de": "<input class=\"para\" autocomplete=\"off\" autocapitalize=\"characters\" placeholder=\"ex.: A-04-01-02\"></label>' +\n    htmlEscolhaDestino() + OQueVai.html(x) +\n    '<label class=\"quem qtd-mover\">",
+   "para": "</label>' +\n    htmlEscolhaDestino() + OQueVai.html(x) +\n    '<label class=\"quem qtd-mover\">"
   },
   {
    "nome": "t4 o botão de deletar sem dizer Deletar",
@@ -213,8 +213,8 @@
   {
    "nome": "t19 o Mover leva a quantidade do campo do Contei",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "v = s.querySelector('.qm').value.trim();\n  if (!ehPosicao(para))",
-   "para": "v = s.querySelector('.qc').value.trim();\n  if (!ehPosicao(para))"
+   "de": "v0 = s.querySelector('.qm').value.trim();\n  if (!ehPosicao(para))",
+   "para": "v0 = s.querySelector('.qc').value.trim();\n  if (!ehPosicao(para))"
   },
   {
    "nome": "t20 o aviso do Mover aparece no do Contei",

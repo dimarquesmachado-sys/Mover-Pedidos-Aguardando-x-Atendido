@@ -180,8 +180,8 @@ const folga = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =>
       enter('A-04-01-02'); enter('7891234567895'); enter(' LOC-A-04-01-02 ');
       assert.deepStrictEqual([sons, qm.focos], [[true, false, true], 3], 'o Mover da posição: a posição, o lido; o código de produto, o com erro (e a quantidade sempre)'); }
     { const sons = [], para = campo('', 'para'), q = campo('', 'q');
-      const mover = new Function('produtoAtual', 'lugarSub', 'htmlEscolhaDestino', 'ligarEscolhaDestino', 'semTeclado', 'salvarMoverProduto', 'ehPosicao', 'somBipe', MOVER + '\nreturn abrirMoverProduto;')(
-        { locais: [{ endereco: 'A-01-01-01' }] }, () => ({ set innerHTML(v) {}, querySelector: (sel) => (sel === '.para' ? para : q) }), () => '', () => {}, () => {}, () => sons.push('salvar'), ehPos, (v) => sons.push(v));
+      const mover = new Function('produtoAtual', 'lugarSub', 'htmlEscolhaDestino', 'ligarEscolhaDestino', 'semTeclado', 'salvarMoverProduto', 'ehPosicao', 'somBipe', 'OQueVai', MOVER + '\nreturn abrirMoverProduto;')(
+        { locais: [{ endereco: 'A-01-01-01' }] }, () => ({ set innerHTML(v) {}, querySelector: (sel) => (sel === '.para' ? para : q) }), () => '', () => {}, () => {}, () => sons.push('salvar'), ehPos, (v) => sons.push(v), require('../lib/checkout/painel/soltas-mover-galpao'));   /* (23/12, 6g4: a peça de produção) */
       mover(0);
       for (const v of ['B-02-03-04', 'abc']) { para.value = v; para.ouv.keydown({ key: 'Enter', preventDefault() {} }); }
       assert.deepStrictEqual([sons, q.focos], [[true, false], 2], 'o Mover do produto: idem'); } }
