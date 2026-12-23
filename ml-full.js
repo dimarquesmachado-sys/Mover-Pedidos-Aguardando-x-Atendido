@@ -1335,7 +1335,23 @@ function _resolverCancelada(arqAus, empresa, cc, numero, b) {
 /* Codex #574 (P2): cancelada ausente salva que saiu da janela da vigia nunca mais volta no lote do ML —
    reconfere as de canceladas-ausentes/ (Bling ja tem: sai; valida: vira marcador de viva) e as vivas
    persistidas (cancelada no Bling: limpa). Mesmo teto/contagem da reconciliarSalvas. */
-async function _reconciliarCanceladas(empresa, token, teto, r) {
+async function _reconciliarCanceladas(empresa, token, teto, r, rod) {
+  const itens = _itensCancelados(empresa);
+  if (rod) _ordenarPorVez(itens, rod, (it) => it.chave);
+  for (const it of itens) {
+    if (r.consultas >= teto) { r.nao_conferidas++; continue; }
+    const b = await blingTemChave(token, it.chave, teto - r.consultas, it.tipo);
+    r.consultas += b.chamadas || 1;
+    if (rod && !b.teto) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */
+    if (!b.verificada) { r.nao_conferidas++; continue; }
+    if (!b.esta_no_bling) continue;   // ausente segue ausente; viva que sumiu do Bling: nada a acertar sozinho
+    const numero = String(Number(it.chave.slice(25, 34)));
+    if (_resolverCancelada(it.arq, empresa, it, numero, b)) r.nao_conferidas++;
+    else if (b.cancelada) r.canceladas_resolvidas = (r.canceladas_resolvidas || 0) + 1;
+  }
+}
+/* as canceladas ausentes salvas (canceladas-ausentes/) e as vivas persistidas de uma empresa */
+function _itensCancelados(empresa) {
   const itens = [];
   try {
     for (const n of fs.readdirSync(path.join(DIR, 'canceladas-ausentes'))) {
@@ -1347,16 +1363,30 @@ async function _reconciliarCanceladas(empresa, token, teto, r) {
     }
   } catch (e) {}
   for (const v of _lerVivasCanceladas(empresa)) itens.push({ chave: v.chave, tipo: v.tipo || 'saida', invoice_id: v.invoice_id, arq: null });
-  for (const it of itens) {
-    if (r.consultas >= teto) { r.nao_conferidas++; continue; }
-    const b = await blingTemChave(token, it.chave, teto - r.consultas, it.tipo);
-    r.consultas += b.chamadas || 1;
-    if (!b.verificada) { r.nao_conferidas++; continue; }
-    if (!b.esta_no_bling) continue;   // ausente segue ausente; viva que sumiu do Bling: nada a acertar sozinho
-    const numero = String(Number(it.chave.slice(25, 34)));
-    if (_resolverCancelada(it.arq, empresa, it, numero, b)) r.nao_conferidas++;
-    else if (b.cancelada) r.canceladas_resolvidas = (r.canceladas_resolvidas || 0) + 1;
-  }
+  return itens;
+}
+/* 22/12 (Codex A084) — O RODÍZIO da revisão diária dos XMLs salvos, por empresa. Antes a revisão percorria sempre os XMLs
+   mais novos primeiro e as canceladas por último: 30 notas normais que seguem ausentes gastavam as 60 consultas do teto
+   (duas listas cada) e a mesma cauda — as canceladas antigas — nunca tinha vez. Agora cada chave guarda quando teve a vez
+   (arquivo por empresa) e a rodada começa por quem está há mais tempo sem ela (quem nunca teve vai primeiro); e uma parte
+   do teto fica RESERVADA pras canceladas (um terço, no mínimo as 4 chamadas que uma cancelada confirmada custa). O que a
+   reserva não usar volta pras notas normais. Com o conjunto parado, todo mundo é conferido sem subir o teto. */
+function _arqRodizio(empresa) { return path.join(DIR, 'reconciliar-rodizio-' + String(empresa || '').replace(/[^a-z0-9_-]/gi, '') + '.json'); }
+function _lerRodizio(empresa) {
+  try { const j = JSON.parse(fs.readFileSync(_arqRodizio(empresa), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { return {}; }
+}
+/* só as chaves que ainda existem (o arquivo não cresce pra sempre); falha ao gravar não derruba a revisão — só repete a ordem */
+function _salvarRodizio(empresa, rod, vivas) {
+  const so = {}; for (const ch of vivas) if (rod[ch]) so[ch] = rod[ch];
+  try { require('./lib/escrita-atomica').gravarAtomico(_arqRodizio(empresa), JSON.stringify(so)); } catch (e) {}
+}
+function _ordenarPorVez(lista, rod, chaveDe) {
+  const vez = (x) => Number(rod[chaveDe(x)]) || 0;
+  return lista.map((x, i) => [x, i]).sort((a, b) => (vez(a[0]) - vez(b[0])) || (a[1] - b[1])).map((p, i) => { lista[i] = p[0]; return p[0]; });
+}
+function _reservaCanceladas(teto, temCanceladas, temSalvas) {
+  if (!temCanceladas || !temSalvas) return 0;
+  return Math.min(teto, Math.max(4, Math.floor(teto / 3)));
 }
 /** Codex #570 (P2): XML salvo cuja nota ja saiu da janela da vigia nunca mais aparece no lote do ML —
     sem isto, importada depois no Bling ficaria no /zip pra sempre e seria oferecida em duplicidade.
@@ -1376,19 +1406,34 @@ async function reconciliarSalvas(empresa, teto) {
   if (!porChave.size && !temCanc) return r;
   let token;
   try { token = await garantirTokenBling(empresa); } catch (e) { return { ...r, erro: 'sem_token_bling' }; }
-  for (const [chave, { tipo, caminhos }] of porChave) {
-    if (r.consultas >= teto) { r.nao_conferidas++; continue; }
-    const b = await blingTemChave(token, chave, teto - r.consultas, tipo);
-    r.consultas += b.chamadas || 1;
-    if (!(b.verificada && b.esta_no_bling)) { if (!b.verificada) r.nao_conferidas++; continue; }
-    _confirmadasNoBling.set(chave, Date.now());
-    const dest = path.join(DIR, 'importadas');
-    let falhou = false;
-    try { fs.mkdirSync(dest, { recursive: true }); } catch (e) {}
-    for (const cam of caminhos) { try { fs.renameSync(cam, path.join(dest, path.basename(cam))); } catch (e) { falhou = true; } }
-    if (falhou) r.nao_conferidas++; else r.arquivadas++;
-  }
-  await _reconciliarCanceladas(empresa, token, teto, r);
+  /* A084: a ordem é a do rodízio, e as canceladas têm a parte delas do teto */
+  const rod = _lerRodizio(empresa);
+  const cancs = _itensCancelados(empresa);
+  const fila = _ordenarPorVez([...porChave], rod, (x) => x[0]);
+  const reserva = _reservaCanceladas(teto, cancs.length > 0, fila.length > 0);
+  const vistas = new Set();
+  const conferirSalvas = async (limite) => {
+    for (const [chave, { tipo, caminhos }] of fila) {
+      if (vistas.has(chave)) continue;
+      if (r.consultas >= limite) continue;
+      vistas.add(chave);
+      const b = await blingTemChave(token, chave, limite - r.consultas, tipo);
+      r.consultas += b.chamadas || 1;
+      if (!b.teto) rod[chave] = Date.now();
+      if (!(b.verificada && b.esta_no_bling)) { if (!b.verificada) r.nao_conferidas++; continue; }
+      _confirmadasNoBling.set(chave, Date.now());
+      const dest = path.join(DIR, 'importadas');
+      let falhou = false;
+      try { fs.mkdirSync(dest, { recursive: true }); } catch (e) {}
+      for (const cam of caminhos) { try { fs.renameSync(cam, path.join(dest, path.basename(cam))); } catch (e) { falhou = true; } }
+      if (falhou) r.nao_conferidas++; else r.arquivadas++;
+    }
+  };
+  await conferirSalvas(teto - reserva);
+  await _reconciliarCanceladas(empresa, token, teto, r, rod);
+  await conferirSalvas(teto);   /* o que a reserva não usou volta pras notas normais */
+  r.nao_conferidas += fila.filter((x) => !vistas.has(x[0])).length;   /* as que ficaram sem vez nesta rodada */
+  _salvarRodizio(empresa, rod, new Set([...porChave.keys(), ...cancs.map((c) => c.chave)]));
   _salvarConferidas(true);
   return r;
 }
@@ -1929,7 +1974,7 @@ module.exports = {
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
-    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
+    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _reservaCanceladas, _arqRodizio, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },
     _limparCacheConfirmadasParaTeste() { _confirmadasNoBling.clear(); }, comPrazo,
