@@ -1,0 +1,200 @@
+{
+ "origem": "23/12 — o 📍 Onde guardar aberto se refaz sozinho (o dono: 'enquanto não guardar, o sistema precisa tá lendo e se precisar, muda o local de onde guardar')",
+ "testes": [
+  "scripts/teste-galpao-guardar-plano-refaz.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o relógio não refaz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  setTimeout(() => { if (!document.hidden) refrescar(); vigiarPlanos(); }, PLANO_REFAZ_MS);",
+   "para": "  setTimeout(() => { vigiarPlanos(); }, PLANO_REFAZ_MS);"
+  },
+  {
+   "nome": "r2 o relógio refaz com a tela escondida",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  setTimeout(() => { if (!document.hidden) refrescar(); vigiarPlanos(); }, PLANO_REFAZ_MS);",
+   "para": "  setTimeout(() => { refrescar(); vigiarPlanos(); }, PLANO_REFAZ_MS);"
+  },
+  {
+   "nome": "r3 o vigia não se agenda de novo",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  setTimeout(() => { if (!document.hidden) refrescar(); vigiarPlanos(); }, PLANO_REFAZ_MS);",
+   "para": "  setTimeout(() => { if (!document.hidden) refrescar(); }, PLANO_REFAZ_MS);"
+  },
+  {
+   "nome": "r4 o vigia nunca começa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "\nvigiarPlanos();\n",
+   "para": "\nvoid 0;\n"
+  },
+  {
+   "nome": "r5 o prazo vira 20 min",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const PLANO_REFAZ_MS = 120000,",
+   "para": "const PLANO_REFAZ_MS = 1200000,"
+  },
+  {
+   "nome": "r6 voltar pra tela não refaz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - planoRefeitoEm > PLANO_VOLTA_MS) refrescar(); });",
+   "para": "document.addEventListener('visibilitychange', () => { void 0; });"
+  },
+  {
+   "nome": "r7 voltar pra tela refaz toda vez (sem o meio minuto)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!document.hidden && Date.now() - planoRefeitoEm > PLANO_VOLTA_MS) refrescar(); });",
+   "para": "if (!document.hidden) refrescar(); });"
+  },
+  {
+   "nome": "r8 esconder a tela refaz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!document.hidden && Date.now() - planoRefeitoEm > PLANO_VOLTA_MS) refrescar(); });",
+   "para": "if (Date.now() - planoRefeitoEm > PLANO_VOLTA_MS) refrescar(); });"
+  },
+  {
+   "nome": "r9 o 🔄 Atualizar agora não refaz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    refazerPlanos();   /* (23/12: os planos abertos, com a planta e a contagem de agora) */",
+   "para": "    void 0;   /* (23/12: os planos abertos, com a planta e a contagem de agora) */"
+  },
+  {
+   "nome": "r10 a lista sozinha refaz sempre",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (refazDepois) { refazDepois = false; refazerPlanos(); }",
+   "para": "    if (true) { refazDepois = false; refazerPlanos(); }"
+  },
+  {
+   "nome": "r11 depois de guardar não refaz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    refazDepois = true;   /* (23/12: o que foi guardado muda o que falta e o lugar que sobra) */",
+   "para": "    void 0;   /* (23/12: o que foi guardado muda o que falta e o lugar que sobra) */"
+  },
+  {
+   "nome": "r12 depois de guardar refaz a cada lista (a marca não baixa)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (refazDepois) { refazDepois = false; refazerPlanos(); }",
+   "para": "    if (refazDepois) { refazerPlanos(); }"
+  },
+  {
+   "nome": "r13 o plano some enquanto refaz (pisca)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "        await montarPlano(n, p, () => planos[id] === velho);",
+   "para": "        planos[id] = p; mostrar(ultima); await montarPlano(n, p, () => planos[id] === p);"
+  },
+  {
+   "nome": "r15 o novo nunca troca o velho",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "        if (!p.carregando) { planos[id] = p; mostrar(ultima); }",
+   "para": "        if (!p.carregando) { mostrar(ultima); }"
+  },
+  {
+   "nome": "r17 dois refazeres correm juntos",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (refazendo) { refazerDeNovo = true; return; }",
+   "para": "  if (false) { refazerDeNovo = true; return; }"
+  },
+  {
+   "nome": "r18 o pedido que chega no meio se perde",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (refazendo) { refazerDeNovo = true; return; }",
+   "para": "  if (refazendo) { return; }"
+  },
+  {
+   "nome": "r19 o refeito não diz a hora",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão')",
+   "para": "'sugestão'"
+  },
+  {
+   "nome": "r20 o refazer que falha deixa o plano velho na tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    catch (e) { if (vivo()) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }",
+   "para": "    catch (e) { if (vivo() && !p.refeito) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }"
+  },
+  {
+   "nome": "r21 a ordem dos planos é a do número da nota (não a da tela)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      for (const id of (ultima && Array.isArray(ultima.notas) ? ultima.notas : []).map((x) => x.id)) {",
+   "para": "      for (const id of Object.keys(planos)) {"
+  },
+  {
+   "nome": "r22 o plano fechado no meio do refazer volta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "        if (!p.carregando) { planos[id] = p; mostrar(ultima); }",
+   "para": "        { planos[id] = p; mostrar(ultima); }"
+  },
+  {
+   "nome": "r23 o plano que ainda está montando é pedido de novo por cima",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "        if (!velho || velho.carregando || !n) continue;",
+   "para": "        if (!velho || !n) continue;"
+  },
+  {
+   "nome": "r24 o relógio não lê a lista (só os planos)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "async function refrescar(){ await carregar(true); refazerPlanos(); }",
+   "para": "async function refrescar(){ refazerPlanos(); }"
+  },
+  {
+   "nome": "r25 o relógio lê a lista e não refaz os planos",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "async function refrescar(){ await carregar(true); refazerPlanos(); }",
+   "para": "async function refrescar(){ await carregar(true); }"
+  },
+  {
+   "nome": "r26 a leitura sozinha que falha apaga a lista",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "async function refrescar(){ await carregar(true); refazerPlanos(); }",
+   "para": "async function refrescar(){ await carregar(); refazerPlanos(); }"
+  },
+  {
+   "nome": "r27 a leitura pedida que falha fica calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (calado === true && ultima) return;",
+   "para": "    if (ultima) return;"
+  },
+  {
+   "nome": "r28 os planos são refeitos antes de a lista chegar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "async function refrescar(){ await carregar(true); refazerPlanos(); }",
+   "para": "async function refrescar(){ carregar(true); refazerPlanos(); }"
+  },
+  {
+   "nome": "r29 cada leitura sozinha abre mais uma fila de perguntas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { carregar(calado === true ? true : undefined); }"
+  },
+  {
+   "nome": "r30 a pergunta da leitura calada perde o calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (v === vez) carregar(); }"
+  },
+  {
+   "nome": "r31 a pergunta da leitura pedida vira calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (v === vez) carregar(true); }"
+  },
+  {
+   "nome": "r32 a fila de perguntas nunca roda",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (false) carregar(calado === true ? true : undefined); }"
+  },
+  {
+   "nome": "r33 a tela não diz quando se atualizou",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (calado === true) telaEm = new Date().toISOString();",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "r34 a tela diz 'atualizada' já ao abrir",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (calado === true) telaEm = new Date().toISOString();",
+   "para": "    telaEm = new Date().toISOString();"
+  }
+ ]
+}
