@@ -155,7 +155,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/oauth-codigo-uma-vez.js` — garante que o código de autorização do OAuth vai ao Bling uma vez só.
 - `lib/fiscal/embarque-empresas.js` — quem aparece no painel de embarque: a seleção fiscal efetiva (as três com os caminhos históricos do token, a nova com os da montagem) e, à parte, quem ficou fora (Codex A335).
 - `lib/fiscal/painel-embarque.js` — página de embarque: o que falta autorizar pra ligar uma empresa. Quem ficou fora deste deploy aparece à parte, nunca como pendência.
-- `lib/fiscal/porteiro-fiscal.js` — faz cada chamada da fábrica fiscal pedir a vez ao porteiro do Bling (nunca segura mais de 20 s).
+- `lib/fiscal/porteiro-fiscal.js` — faz cada chamada da fábrica fiscal (e do importador de pedidos) pedir a vez ao porteiro do Bling (nunca segura mais de 20 s); com `prioridade: 'fundo'` serve à varredura do ML Full, que espera em vez de furar a pausa.
 - `lib/fiscal/situacao-vigia.js` — vigia das notas em "Consultar situação": memória e alarme do que a Toolbox não resolveu.
 - `lib/fiscal/token-manager.js` — token do Bling (app principal) por empresa, com renovação antes de vencer.
 - `lib/fiscal/trava-fluxos.js` — trava e estado do F1/F2 (rodada que nunca termina não prende a trava pra sempre).

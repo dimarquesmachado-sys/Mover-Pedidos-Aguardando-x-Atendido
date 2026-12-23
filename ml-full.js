@@ -328,7 +328,39 @@ const SITUACAO_CANCELADA_BLING = 2;
    a LISTA é representação resumida (sem chaveAcesso confiável) e o filtro já foi
    visto sendo IGNORADO — então lista vazia absolve, lista com item só condena
    depois que o DETALHE confirmar a chave. Qualquer outra coisa: verificada:false. */
-async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo) {
+/* 22/12 (Codex A085) — A VARREDURA PEDE A VEZ AO PORTEIRO DA CONTA, COMO FUNDO. Antes cada consulta saía direto, só com a
+   pausa local de 350 ms: até duzentas por trecho, na mesma conta do galpão, sem contar no porteiro e sem avisar o 429 —
+   e a retomada depois de um deploy pode cair no expediente. Agora cada GET pede a vez na classe do FUNDO (a operação tem
+   a reserva dela), avisa ok/429 com a ficha, e quando o porteiro NEGA (a conta em pausa pro fundo, cota diária do fundo)
+   a consulta não sai: a nota fica "não conferida" e a série volta nela na passada seguinte. A pausa negada vale pro resto
+   da rodada daquela empresa (`_fundoNegadoAte`) — as outras contas seguem normais. A pausa de 350 ms e o teto continuam. */
+const _porteirosFundo = new Map();
+const _fundoNegadoAte = new Map();
+function _porteiroFundo(empresa) {
+  const e = String(empresa || '').toLowerCase();
+  if (!e) return null;
+  if (!_porteirosFundo.has(e)) _porteirosFundo.set(e, require('./lib/fiscal/porteiro-fiscal').criarPorteiroFiscal(e, { prioridade: 'fundo', negarEmPausa: true, servico: 'ml-full.varredura', esperaMs: 15000 }));
+  return _porteirosFundo.get(e);
+}
+/* pede a vez; devolve { ficha, porteiro } ou lança `adiadaPorteiro` (a conta não está aceitando fundo agora) */
+async function _vezFundo(empresa) {
+  const p = _porteiroFundo(empresa);
+  if (!p) return { ficha: null, porteiro: null };
+  const e = String(empresa).toLowerCase();
+  const adiar = () => { const err = new Error('conta do Bling sem vez pro trabalho de fundo agora — consulta adiada'); err.adiadaPorteiro = true; return err; };
+  if ((_fundoNegadoAte.get(e) || 0) > Date.now()) throw adiar();
+  const ficha = await p.vez();
+  if (p.negado(ficha)) { _fundoNegadoAte.set(e, Date.now() + Math.min(Math.max((ficha.pausa_s || 15) * 1000, 15000), 10 * 60000)); throw adiar(); }
+  return { ficha, porteiro: p };
+}
+function _avisarFundo(v, r) {
+  if (!v || !v.porteiro || !r) return;
+  if (r.status === 429) v.porteiro.aviso429(v.ficha, r);
+  else if (r.status >= 200 && r.status < 300) v.porteiro.ok(v.ficha);
+}
+/* quantas consultas a resposta gastou: a adiada pelo porteiro conta só as que SAÍRAM (pode ser zero) */
+function _gastas(b) { return b && b.adiada_porteiro ? (b.chamadas || 0) : ((b && b.chamadas) || 1); }
+async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo, empresa) {
   /* Conserto da CEGUEIRA (provada em 07-08/09 com 7 falso-ausentes) + #352 r1:
      a lista padrão não devolve CANCELADAS (situacao=2, cravado pela sonda) nem,
      pela evidência das entradas 8150/8086, notas de ENTRADA (tipo=0 quando o
@@ -342,19 +374,23 @@ async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo) {
   const sufTipo = tipo === 'entrada' ? '&tipo=0' : '';
   const listar = async (extra) => {
     await sleep(350);
+    const vz = await _vezFundo(empresa);   /* A085: antes de contar — consulta que o porteiro adiou não saiu */
     feitas++;
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 20000);
     try {
       const r = await _fetchRef.fn(BLING_BASE + '/nfe?chaveAcesso=' + chave + sufTipo + extra, { headers: { Authorization: 'Bearer ' + tokenBling, Accept: 'application/json' }, signal: ac.signal, timeout: 20000 });
+      _avisarFundo(vz, r);
       return { r, corpo: await r.text() };
     } finally { clearTimeout(t); }
   };
   const detalhar = async (id) => {
     await sleep(350);
+    const vz = await _vezFundo(empresa);
     feitas++;
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 20000);
     try {
       const r = await _fetchRef.fn(BLING_BASE + '/nfe/' + id, { headers: { Authorization: 'Bearer ' + tokenBling, Accept: 'application/json' }, signal: ac.signal, timeout: 20000 });
+      _avisarFundo(vz, r);
       return { r, corpo: await r.text() };
     } finally { clearTimeout(t); }
   };
@@ -415,6 +451,8 @@ async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo) {
     if (String(det2.data.chaveAcesso || '') === chave) return { verificada: true, esta_no_bling: true, cancelada: true, id: cand2.id, chamadas: feitas };
     return { verificada: false, erro: 'detalhes com outra chave nas duas listas (filtro ignorado?)', chamadas: feitas };
   } catch (e) {
+    /* A085: adiada pelo porteiro — não é erro do Bling nem gastou consulta além das que já saíram */
+    if (e && e.adiadaPorteiro) return { verificada: false, adiada_porteiro: true, erro: String(e.message).slice(0, 160), chamadas: feitas };
     return { verificada: false, erro: String(e.message || e).slice(0, 160), chamadas: feitas || 1 };
   }
 }
@@ -654,8 +692,8 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
          aquisição acontece no máximo 1× por varredura e a resposta avisa em nota_cota. */
     }
     if (jaSalva) {
-      const b0 = await blingTemChave(tokenBling, c.chave, tetoCand - consultasBling, tipo);
-      consultasBling += b0.chamadas || 1;
+      const b0 = await blingTemChave(tokenBling, c.chave, tetoCand - consultasBling, tipo, empresa);
+      consultasBling += _gastas(b0);
       if (b0.verificada && b0.esta_no_bling) {
         _confirmadasNoBling.set(c.chave, Date.now());
         _salvarConferidas();
@@ -664,7 +702,7 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
         else { jaBaixadas++; naoConferidas.push({ chave: c.chave, tipo, motivo: 'no Bling, mas arquivamento parcial (' + mv.falhas + ' cópia(s)) — segue no ZIP até mover' }); }
       }
       else if (!b0.verificada) {
-        if (b0.teto && primeiroCorte === null) primeiroCorte = idxFila;
+        if ((b0.teto || b0.adiada_porteiro) && primeiroCorte === null) primeiroCorte = idxFila;
         /* Codex #349 r4: reconferência que falhou NÃO pode sumir como ja_baixada — o
            relatório pareceria completo com status jamais verificado. O arquivo fica,
            e a pendência aparece nomeada. */
@@ -674,11 +712,11 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
       else jaBaixadas++;
       continue;
     }
-    const b = await blingTemChave(tokenBling, c.chave, tetoCand - consultasBling, tipo);
-    consultasBling += b.chamadas || 1;
+    const b = await blingTemChave(tokenBling, c.chave, tetoCand - consultasBling, tipo, empresa);
+    consultasBling += _gastas(b);
 
     if (!b.verificada) {
-      if (b.teto && primeiroCorte === null) primeiroCorte = idxFila;
+      if ((b.teto || b.adiada_porteiro) && primeiroCorte === null) primeiroCorte = idxFila;
       naoConferidas.push({ chave: c.chave, tipo, motivo: b.erro });
       continue;
     }
@@ -716,8 +754,8 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
   for (const cc of filaC) {
     idxC++;
     if (consultasBling >= teto) { if (corteC === null) corteC = idxC; naoConferidas.push({ chave: cc.chave, tipo: cc.tipo, motivo: 'cancelada: teto de ' + teto + ' consultas ao Bling — rode de novo' }); continue; }
-    const b = await blingTemChave(tokenBling, cc.chave, teto - consultasBling, cc.tipo);
-    consultasBling += b.chamadas || 1;
+    const b = await blingTemChave(tokenBling, cc.chave, teto - consultasBling, cc.tipo, empresa);
+    consultasBling += _gastas(b);
     if (!b.verificada) { if (corteC === null) corteC = idxC; naoConferidas.push({ chave: cc.chave, tipo: cc.tipo, motivo: 'cancelada: ' + (b.erro || 'nao conferida') }); continue; }
     const numero = String(Number(cc.chave.slice(25, 34)));
     const arqAus = path.join(pastaCancAus, empresa + '-' + cc.invoice_id + '-' + cc.chave + '.xml');
@@ -1179,6 +1217,18 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
   };
   recontar();
   _salvarSerie(empresa, st);   // b5: ja nasce no disco
+  /* 22/12 (Codex A085): a série AUTOMÁTICA (a vigia, ou a retomada depois de um reinício) não faz trabalho pesado no
+     expediente do galpão — espera as 18h, com o prazo no checkpoint (se o processo morrer esperando, a retomada honra).
+     A série que o dono manda rodar à mão segue quando ele mandar. */
+  const _foraDoExpediente = async () => {
+    if (!(st.origem === 'vigia' || opcoes.retomada)) return;
+    const _alvoExp = _proximaVezDoFundo(Date.now());
+    if (_alvoExp <= Date.now()) return;
+    st.proxima_passada_em = new Date(_alvoExp).toISOString(); st.aguardando_expediente = true;
+    _salvarSerie(empresa, st);
+    await _serieDeps.sleep(_alvoExp - Date.now());
+    st.proxima_passada_em = null; st.aguardando_expediente = false;
+  };
   (async () => {
     try {
       // na retomada, os pedacos ja fechados nao voltam ao Bling
@@ -1206,11 +1256,16 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
           /* Codex #370: so TRANSITORIO ganha nova tentativa aqui (ML limitando, ou outra varredura
              da mesma empresa em andamento); falha deterministica nao — esperar nao resolve. */
           for (let t = 1; t <= 3; t++) {
+            /* Codex #1489: o expediente é conferido antes de CADA varredura — inclusive a nova tentativa depois da espera
+               de um erro passageiro (a das 6h59 que falha não pode voltar às 7h01) */
+            await _foraDoExpediente();
+            if (st.parar) break;
             r = await _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null);
             const transiente = !r.ok && (r.resultado === 'transitorio_tente_de_novo' || r.resultado === 'ja_ha_varredura_em_andamento');
             if (r.ok || !transiente) break;
             if (t < 3) await _serieDeps.sleep(Math.max(t * 120000, (r.retryAfterS || 0) * 1000));
           }
+          if (st.parar && !r) break;   /* parada pedida durante a espera do expediente: o pedaço nem começou */
           const entrada = (r && r.ok)
             ? { de: pc.de, ate: pc.ate, ok: true, ja_no_bling: r.ja_no_bling, pendentes_novas: r.pendentes_novas, ja_baixadas: Number(r.ja_baixadas || 0), nao_conferidas: r.nao_conferidas, novas: (r.novas || []).length, passada,
                 canceladas_ausentes: (r.canceladas_ausentes || []).length, canceladas_vivas: (r.canceladas_vivas_no_bling || []).length,
@@ -1228,6 +1283,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
       }
       st.completa = alvo.length === 0;
       /* Codex #570 (P2): a vigia tambem reconfere os XMLs ja salvos que sairam da janela (ver reconciliarSalvas) */
+      if (st.origem === 'vigia' && !st.parar) await _foraDoExpediente();   /* a revisão dos salvos também é trabalho de fundo */
       if (st.origem === 'vigia' && !st.parar && !_varrendo.has(empresa)) {
         try { st.reconciliadas = await _serieDeps.reconciliarSalvas(empresa, 60); } catch (e) { st.reconciliadas = { erro: String(e.message || e).slice(0, 120) }; }
       }
@@ -1340,9 +1396,9 @@ async function _reconciliarCanceladas(empresa, token, teto, r, rod) {
   if (rod) _ordenarPorVez(itens, rod, (it) => it.chave);
   for (const it of itens) {
     if (r.consultas >= teto) { r.nao_conferidas++; continue; }
-    const b = await blingTemChave(token, it.chave, teto - r.consultas, it.tipo);
-    r.consultas += b.chamadas || 1;
-    if (rod && !b.teto) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */
+    const b = await blingTemChave(token, it.chave, teto - r.consultas, it.tipo, empresa);
+    r.consultas += _gastas(b);
+    if (rod && !b.teto && !b.adiada_porteiro) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */
     if (!b.verificada) { r.nao_conferidas++; continue; }
     if (!b.esta_no_bling) continue;   // ausente segue ausente; viva que sumiu do Bling: nada a acertar sozinho
     const numero = String(Number(it.chave.slice(25, 34)));
@@ -1417,9 +1473,9 @@ async function reconciliarSalvas(empresa, teto) {
       if (vistas.has(chave)) continue;
       if (r.consultas >= limite) continue;
       vistas.add(chave);
-      const b = await blingTemChave(token, chave, limite - r.consultas, tipo);
-      r.consultas += b.chamadas || 1;
-      if (!b.teto) rod[chave] = Date.now();
+      const b = await blingTemChave(token, chave, limite - r.consultas, tipo, empresa);
+      r.consultas += _gastas(b);
+      if (!b.teto && !b.adiada_porteiro) rod[chave] = Date.now();
       if (!(b.verificada && b.esta_no_bling)) { if (!b.verificada) r.nao_conferidas++; continue; }
       _confirmadasNoBling.set(chave, Date.now());
       const dest = path.join(DIR, 'importadas');
@@ -1516,6 +1572,17 @@ function pararSerie(empresa) {
 }
 
 /** b6 — chamada pelo index.js alguns minutos apos o boot: relanca, por empresa, a serie que um reinicio matou. */
+/* 22/12 (Codex A085) — o EXPEDIENTE do galpão: segunda a sexta, das 7h às 18h de São Paulo (o Brasil não tem horário de
+   verão: UTC-3 fixo). Devolve QUANDO o trabalho pesado de fundo pode rodar: agora, se está fora do expediente; senão, as
+   18h de hoje. `ML_FULL_EXPEDIENTE=off` desliga a espera (lida na hora, não na carga). */
+const EXPEDIENTE = { de: 7, ate: 18 };
+function _proximaVezDoFundo(agoraMs) {
+  if (String(process.env.ML_FULL_EXPEDIENTE || '').trim().toLowerCase() === 'off') return agoraMs;
+  const sp = new Date(agoraMs - 3 * 3600000);
+  const dia = sp.getUTCDay(), h = sp.getUTCHours();
+  if (dia === 0 || dia === 6 || h < EXPEDIENTE.de || h >= EXPEDIENTE.ate) return agoraMs;
+  return Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth(), sp.getUTCDate(), EXPEDIENTE.ate + 3, 0, 0);
+}
 function retomarSeriesInterrompidas() {
   const feitas = [];
   // MANAGERS e um Proxy sem ownKeys — Object.keys() devolve []; a lista real vive em _mlManagersRef.map
@@ -1566,20 +1633,30 @@ function retomarSeriesInterrompidas() {
       /* Codex #565 (P2): se morreu ESPERANDO a proxima passada (backoff de 10/20/30 min), o
          checkpoint traz proxima_passada_em no futuro — relancar antes repetiria a chamada
          que o ML/Bling acabou de limitar. Espera ate la. */
-      const esperaMs = j.proxima_passada_em ? (Date.parse(j.proxima_passada_em) - Date.now()) : 0;
+      /* 22/12 (Codex A085): e a retomada depois de um deploy NÃO roda no expediente do galpão — espera as 18h (a vigia
+         nasce às 3h justamente por isso; o reinício no meio do dia trazia a varredura pesada pra hora da operação). */
+      /* Codex #1489: o expediente vale na hora em que a série VAI COMEÇAR — o backoff que vence às 7h10 de uma terça não
+         pode lançar às 7h10; a regra é aplicada sobre o que for mais tarde (agora ou o fim do backoff), e conferida de
+         novo quando o timer dispara (e a própria série confere antes de cada pedaço — ver iniciarSerie). */
+      const _backoffMs = j.proxima_passada_em ? (Date.parse(j.proxima_passada_em) || 0) : 0;
+      const _semExpMs = Math.max(Date.now(), _backoffMs);
+      let alvoMs = _proximaVezDoFundo(_semExpMs);
+      const _porExpediente = alvoMs > _semExpMs;
+      const esperaMs = alvoMs - Date.now();
+      const _alvoISO = new Date(alvoMs).toISOString();
       if (esperaMs > 0) {
         /* Codex #565 r3 (P2): sem teto de 1h — o timer longo e quebrado em fatias que REVERIFICAM
            o prazo persistido, entao o Retry-After inteiro e honrado. */
-        const alvoMs = Date.parse(j.proxima_passada_em);
         const agendar = () => {
-          const resta = alvoMs - Date.now();
+          let resta = alvoMs - Date.now();
+          if (resta <= 0) { alvoMs = _proximaVezDoFundo(Date.now()); resta = alvoMs - Date.now(); }   /* venceu: ainda é hora de fundo? */
           if (resta > 0) { const tm = setTimeout(agendar, Math.min(resta, 60 * 60000)); if (tm && tm.unref) tm.unref(); }
           else lancar();
         };
         agendar();
-        console.log('[ml-full] serie da ' + empresa + ': retomada agendada pra ' + j.proxima_passada_em + ' (backoff persistido)');
+        console.log('[ml-full] serie da ' + empresa + ': retomada agendada pra ' + _alvoISO + (_porExpediente ? ' (fora do expediente do galpao)' : ' (backoff persistido)'));
       } else lancar();
-      feitas.push({ empresa, de: deOriginal, ate: ateOriginal, a_partir_de: j.retomar_de, agendada_para: esperaMs > 0 ? j.proxima_passada_em : null });
+      feitas.push({ empresa, de: deOriginal, ate: ateOriginal, a_partir_de: j.retomar_de, agendada_para: esperaMs > 0 ? _alvoISO : null });
     } catch (e) { console.warn('[ml-full] retomada da ' + empresa + ' falhou:', e && e.message); }
   }
   return feitas;
@@ -1974,7 +2051,7 @@ module.exports = {
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
-    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _reservaCanceladas, _arqRodizio, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
+    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },
     _limparCacheConfirmadasParaTeste() { _confirmadasNoBling.clear(); }, comPrazo,

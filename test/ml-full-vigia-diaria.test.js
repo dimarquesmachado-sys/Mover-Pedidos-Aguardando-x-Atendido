@@ -1,4 +1,5 @@
 'use strict';
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 // b8 — VIGIA DIARIA do Full do ML. Exercita vigiaJanela/vigiaDiaria/vigiaEmpresas DE
 // PRODUCAO (iniciarSerie com varrerLote falso e sleep que nao espera).
 const fs = require('fs');
@@ -9,6 +10,7 @@ const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-full-vigia-'));
 process.env.ML_FULL_DIR = dir;
 delete require.cache[require.resolve('../ml-full.js')];
+require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full.js');
 const I = mf._interno;
 const esperarFim = async (e) => { for (let i = 0; i < 4000 && I._serie[e] && I._serie[e].rodando; i++) await new Promise((r) => setImmediate(r)); return I._serie[e]; };

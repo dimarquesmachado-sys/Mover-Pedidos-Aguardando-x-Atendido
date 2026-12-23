@@ -1,3 +1,4 @@
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 /* 04/10 — DESATIVAR UMA EMPRESA NÃO PARAVA TODO O TRABALHO DELA.
 
    Achado D da auditoria do Codex. Três caminhos escapavam do `SKIP_EMPRESAS`:

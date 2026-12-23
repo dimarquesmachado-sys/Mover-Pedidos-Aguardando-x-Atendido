@@ -1,0 +1,194 @@
+{
+ "origem": "22/12 (Codex A085) — a varredura do ML Full e o importador de pedidos passam pelo porteiro da conta; a retomada espera o fim do expediente",
+ "testes": [
+  "scripts/teste-ml-full-porteiro-fundo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a varredura pede a vez como operação",
+   "arquivo": "ml-full.js",
+   "de": "{ prioridade: 'fundo', negarEmPausa: true, servico: 'ml-full.varredura', esperaMs: 15000 }",
+   "para": "{ prioridade: 'operacao', negarEmPausa: true, servico: 'ml-full.varredura', esperaMs: 15000 }"
+  },
+  {
+   "nome": "m2 a varredura fura a pausa (não nega)",
+   "arquivo": "ml-full.js",
+   "de": "{ prioridade: 'fundo', negarEmPausa: true, servico: 'ml-full.varredura', esperaMs: 15000 }",
+   "para": "{ prioridade: 'fundo', negarEmPausa: false, servico: 'ml-full.varredura', esperaMs: 50 }"
+  },
+  {
+   "nome": "m3 a lista não pede a vez",
+   "arquivo": "ml-full.js",
+   "de": "    const vz = await _vezFundo(empresa);   /* A085: antes de contar — consulta que o porteiro adiou não saiu */",
+   "para": "    const vz = null;"
+  },
+  {
+   "nome": "m4 o 429 da lista não é avisado",
+   "arquivo": "ml-full.js",
+   "de": "      _avisarFundo(vz, r);\n      return { r, corpo: await r.text() };\n    } finally { clearTimeout(t); }\n  };\n  const detalhar",
+   "para": "      return { r, corpo: await r.text() };\n    } finally { clearTimeout(t); }\n  };\n  const detalhar"
+  },
+  {
+   "nome": "m5 o 429 não chega ao porteiro",
+   "arquivo": "ml-full.js",
+   "de": "  if (r.status === 429) v.porteiro.aviso429(v.ficha, r);",
+   "para": "  if (r.status === 429) return;"
+  },
+  {
+   "nome": "m6 o sucesso não chega ao porteiro… e o 429 vira ok",
+   "arquivo": "ml-full.js",
+   "de": "  if (r.status === 429) v.porteiro.aviso429(v.ficha, r);\n  else if",
+   "para": "  if"
+  },
+  {
+   "nome": "m7 a adiada conta como consulta feita",
+   "arquivo": "ml-full.js",
+   "de": "function _gastas(b) { return b && b.adiada_porteiro ? (b.chamadas || 0) : ((b && b.chamadas) || 1); }",
+   "para": "function _gastas(b) { return (b && b.chamadas) || 1; }"
+  },
+  {
+   "nome": "m8 a adiada vira erro comum",
+   "arquivo": "ml-full.js",
+   "de": "    if (e && e.adiadaPorteiro) return { verificada: false, adiada_porteiro: true, erro: String(e.message).slice(0, 160), chamadas: feitas };\n",
+   "para": ""
+  },
+  {
+   "nome": "m9 a nota adiada perde a vez no rodízio",
+   "arquivo": "ml-full.js",
+   "de": "      if (!b.teto && !b.adiada_porteiro) rod[chave] = Date.now();",
+   "para": "      if (!b.teto) rod[chave] = Date.now();"
+  },
+  {
+   "nome": "m10 a pausa negada não vale pro resto da rodada… nem é negada",
+   "arquivo": "ml-full.js",
+   "de": "  if (p.negado(ficha)) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "m11 o porteiro é o mesmo pra todas as empresas",
+   "arquivo": "ml-full.js",
+   "de": "  if (!_porteirosFundo.has(e)) _porteirosFundo.set(e, require('./lib/fiscal/porteiro-fiscal').criarPorteiroFiscal(e,",
+   "para": "  if (!_porteirosFundo.has(e)) _porteirosFundo.set(e, require('./lib/fiscal/porteiro-fiscal').criarPorteiroFiscal('girassol',"
+  },
+  {
+   "nome": "m12 a revisão dos salvos não informa a empresa",
+   "arquivo": "ml-full.js",
+   "de": "const b = await blingTemChave(token, chave, limite - r.consultas, tipo, empresa);",
+   "para": "const b = await blingTemChave(token, chave, limite - r.consultas, tipo);"
+  },
+  {
+   "nome": "m13 expediente até as 17h",
+   "arquivo": "ml-full.js",
+   "de": "const EXPEDIENTE = { de: 7, ate: 18 };",
+   "para": "const EXPEDIENTE = { de: 7, ate: 17 };"
+  },
+  {
+   "nome": "m14 expediente começa às 8h",
+   "arquivo": "ml-full.js",
+   "de": "const EXPEDIENTE = { de: 7, ate: 18 };",
+   "para": "const EXPEDIENTE = { de: 8, ate: 18 };"
+  },
+  {
+   "nome": "m15 sábado é expediente",
+   "arquivo": "ml-full.js",
+   "de": "  if (dia === 0 || dia === 6 || h < EXPEDIENTE.de",
+   "para": "  if (dia === 0 || h < EXPEDIENTE.de"
+  },
+  {
+   "nome": "m16 domingo é expediente",
+   "arquivo": "ml-full.js",
+   "de": "  if (dia === 0 || dia === 6 || h < EXPEDIENTE.de",
+   "para": "  if (dia === 6 || h < EXPEDIENTE.de"
+  },
+  {
+   "nome": "m17 o fuso errado (UTC)",
+   "arquivo": "ml-full.js",
+   "de": "  const sp = new Date(agoraMs - 3 * 3600000);\n  const dia = sp.getUTCDay(), h = sp.getUTCHours();",
+   "para": "  const sp = new Date(agoraMs);\n  const dia = sp.getUTCDay(), h = sp.getUTCHours();"
+  },
+  {
+   "nome": "m18 a retomada ignora o expediente",
+   "arquivo": "ml-full.js",
+   "de": "      let alvoMs = _proximaVezDoFundo(_semExpMs);",
+   "para": "      let alvoMs = _semExpMs;"
+  },
+  {
+   "nome": "m19 o porteiro ignora a prioridade pedida",
+   "arquivo": "lib/fiscal/porteiro-fiscal.js",
+   "de": "  const prioridade = o.prioridade === 'fundo' ? 'fundo' : 'operacao';",
+   "para": "  const prioridade = 'operacao';"
+  },
+  {
+   "nome": "m20 a pausa longa não é negada",
+   "arquivo": "lib/fiscal/porteiro-fiscal.js",
+   "de": "      if (o.negarEmPausa && r && r.pausa_s && r.pausa_s * 1000 > ate - agora()) return Object.assign({ pausa_s: r.pausa_s }, NEGADO);",
+   "para": ""
+  },
+  {
+   "nome": "m21 o 429 é avisado como operação",
+   "arquivo": "lib/fiscal/porteiro-fiscal.js",
+   "de": "p.aviso429(c, ra || '', prioridade, servico(),",
+   "para": "p.aviso429(c, ra || '', 'operacao', servico(),"
+  },
+  {
+   "nome": "m22 o nome do serviço pedido é ignorado",
+   "arquivo": "lib/fiscal/porteiro-fiscal.js",
+   "de": "if (o.servico) return o.servico; ",
+   "para": ""
+  },
+  {
+   "nome": "m23 a leitura do importador sai direto",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    const resp = await _porteiro.chamar(() => fetch(`${BLING_API}${path}`, {\n      headers: { Authorization: `Bearer ${token}` }\n    }));",
+   "para": "    const resp = await fetch(`${BLING_API}${path}`, {\n      headers: { Authorization: `Bearer ${token}` }\n    });"
+  },
+  {
+   "nome": "m24 o importador pede a vez na conta errada",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "criarPorteiroFiscal(o.rotulo, { servico:",
+   "para": "criarPorteiroFiscal('girassol', { servico:"
+  },
+  {
+   "nome": "m25 o expediente olha só a hora do reinício (não o fim do backoff)",
+   "arquivo": "ml-full.js",
+   "de": "      let alvoMs = _proximaVezDoFundo(_semExpMs);",
+   "para": "      let alvoMs = Math.max(_backoffMs, _proximaVezDoFundo(Date.now()));"
+  },
+  {
+   "nome": "m26 a série automática começa pedaço no expediente",
+   "arquivo": "ml-full.js",
+   "de": "    if (!(st.origem === 'vigia' || opcoes.retomada)) return;",
+   "para": "    if (true) return;"
+  },
+  {
+   "nome": "m27 a série manual do dono também espera",
+   "arquivo": "ml-full.js",
+   "de": "    if (!(st.origem === 'vigia' || opcoes.retomada)) return;",
+   "para": "    if (false) return;"
+  },
+  {
+   "nome": "m28 a espera do expediente não tem desligamento",
+   "arquivo": "ml-full.js",
+   "de": "  if (String(process.env.ML_FULL_EXPEDIENTE || '').trim().toLowerCase() === 'off') return agoraMs;\n",
+   "para": ""
+  },
+  {
+   "nome": "m29 a série espera o tempo errado",
+   "arquivo": "ml-full.js",
+   "de": "    await _serieDeps.sleep(_alvoExp - Date.now());",
+   "para": "    await _serieDeps.sleep(3600001);"
+  },
+  {
+   "nome": "m30 a nova tentativa depois do erro passageiro não confere o expediente",
+   "arquivo": "ml-full.js",
+   "de": "            await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote(",
+   "para": "            if (t === 1) await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote("
+  },
+  {
+   "nome": "m31 a revisão dos salvos roda no expediente",
+   "arquivo": "ml-full.js",
+   "de": "      if (st.origem === 'vigia' && !st.parar) await _foraDoExpediente();   /* a revisão dos salvos também é trabalho de fundo */\n",
+   "para": ""
+  }
+ ]
+}

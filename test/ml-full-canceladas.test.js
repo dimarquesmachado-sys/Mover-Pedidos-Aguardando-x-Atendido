@@ -5,6 +5,7 @@
 const os = require('os'); const fs = require('fs'); const path = require('path');
 process.env.ML_FULL_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mlf-canc-'));   // diretorio PROPRIO (nunca /data)
 const AdmZip = require('adm-zip');
+require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full');
 const { varrerLote, _trocarFetchParaTeste } = mf._interno;
 let falhas = 0;

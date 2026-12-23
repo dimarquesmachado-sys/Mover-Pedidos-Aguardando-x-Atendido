@@ -1,3 +1,4 @@
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 /* 04/10 — A VIGIA DO ML FULL DA AMB NUNCA RODAVA: alias × id canônico.
 
    Achado E da auditoria, e o efeito é a vigia não existir pra AMB:

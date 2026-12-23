@@ -1,4 +1,5 @@
 'use strict';
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 // A serie encadeada do motor ML Full aceita ate UM ANO (era 31 dias). Pedido do
 // dono (02/10): "temos como fazer essa puxada da Girassol do ano todo?". O teto
 // segurava so a duracao; pedacos, retry e respiro ja aguentam. Serie longa vive
