@@ -15,7 +15,8 @@
   código, no repositório onde o trabalho vai acontecer (ficha de dois repositórios = um rascunho em cada):
   - branch com o número da ficha (`codex-a123-…`), um commit vazio, e o título **`PR #N — [EM ANDAMENTO] Codex A123: …`**;
   - o corpo diz em duas linhas o que vai ser feito e em quais arquivos — é o que a outra conversa lê pra saber se o trabalho dela encosta;
-  - o trabalho sobe NESSE mesmo PR; pronto, o `[EM ANDAMENTO]` sai do título e o PR deixa de ser rascunho (só aí o dono é chamado pro merge);
+  - o trabalho sobe NESSE mesmo PR; pronto, o `[EM ANDAMENTO]` sai do título e o PR deixa de ser rascunho (só aí o dono é chamado pro merge) —
+    numa conversa do Claude Code: `gh api -X POST repos/<dono>/<repo>/pulls/<N>/ccr/ready_for_review`;
   - desistiu ou vai demorar: feche o rascunho dizendo por quê — rascunho parado segura a ficha à toa.
   Ficha com rascunho aberto de outra conversa: **não mexa**; pegue outra. Serve pra qualquer trabalho, não só pra auditoria: quem lista os
   PRs abertos dos quatro repositórios vê tudo o que está sendo feito agora.
