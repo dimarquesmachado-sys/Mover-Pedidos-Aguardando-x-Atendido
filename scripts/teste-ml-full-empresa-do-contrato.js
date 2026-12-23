@@ -66,6 +66,12 @@ const vigia = setTimeout(() => { console.error('✗ o teste não terminou em 60 
     assert.strictEqual(await I.garantirToken('aurora'), 'ml-da-aurora', M + 'A: o token do ML é o do fiscal DELA');
     assert.ok(pediuML === 1 && pediuBling === 1, M + 'A: cada gerenciador da aurora foi chamado uma vez (ML ' + pediuML + ', Bling ' + pediuBling + ')');
 
+    /* A — UMA identidade: o apelido vira o id canônico na entrada (série, trava e checkpoint ficam num nome só) — Codex #1491 */
+    for (const pedido of ['aurora-loja', 'AURORA', ' Aurora-Loja ']) assert.strictEqual(I._empresaCanonica(pedido), 'aurora', M + 'A: "' + pedido + '" tem que virar aurora');
+    assert.strictEqual(I._empresaCanonica('ambtotal'), 'amb', M + 'A: o apelido das três também');
+    assert.strictEqual(I._empresaCanonica('amb'), 'amb');
+    assert.strictEqual(I._empresaCanonica(''), '', M + 'A: vazio segue vazio');
+
     /* B — a vigia diária inicia a série dela */
     let varreu = [];
     I._serieDeps.varrerLote = async (emp) => { varreu.push(emp); return { ok: true, ja_no_bling: 0, pendentes_novas: 0, nao_conferidas: 0, novas: [] }; };

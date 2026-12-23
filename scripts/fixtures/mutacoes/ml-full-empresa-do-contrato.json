@@ -57,6 +57,12 @@
    "arquivo": "ml-full.js",
    "de": "  if (Object.prototype.hasOwnProperty.call(_blingTokensRef.map, empresa)) return _blingTokensRef.map[empresa];",
    "para": "  if (false) return _blingTokensRef.map[empresa];"
+  },
+  {
+   "nome": "m10 o apelido do contrato não vira o id canônico na entrada",
+   "arquivo": "ml-full.js",
+   "de": "    const id = reg.normalizar(e) || e;\n",
+   "para": "    const id = e;\n"
   }
  ]
 }
