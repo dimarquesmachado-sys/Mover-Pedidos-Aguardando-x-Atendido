@@ -23,11 +23,12 @@ const cli = (t, m) => L.criar(Object.assign({ empresa: 'gira', site: 'MLB', adve
 const erro = async (p, codigo) => { try { await p; } catch (e) { assert.strictEqual(e.codigo, codigo, e.message); return e; } assert.fail('devia falhar com ' + codigo); };
 
 (async () => {
-  /* 1. a trava: modo desconhecido nada cria; o REAL só na empresa autorizada (23/12: a Girassol) e com a chave geral ligada */
+  /* 1. a trava: modo desconhecido nada cria; o REAL só nas empresas autorizadas (23/12: Girassol e AMBTotal) e com a chave geral ligada */
   for (const modo of [undefined, 'producao', 'SIMULADO', 'REAL']) assert.throws(() => cli(simulado([]), { modo }), /modo desconhecido/);
   assert.strictEqual(cli(simulado([]), { modo: 'real' }).empresa, 'girassol');
-  for (const empresa of ['good', 'amb']) assert.throws(() => cli(simulado([]), { modo: 'real', empresa }), /leitura REAL não autorizada/);
-  assert.deepStrictEqual(L.LEITURA_REAL_AUTORIZADA, ['girassol'], 'empresa nova só com a autorização dela no documento');
+  assert.strictEqual(cli(simulado([]), { modo: 'real', empresa: 'amb' }).empresa, 'ambtotal');
+  for (const empresa of ['good', 'gimpo']) assert.throws(() => cli(simulado([]), { modo: 'real', empresa }), /leitura REAL não autorizada/);
+  assert.deepStrictEqual(L.LEITURA_REAL_AUTORIZADA, ['girassol', 'ambtotal'], 'empresa nova só com a autorização dela no documento');
   process.env.ADS_LEITURA_REAL = 'desligada';
   try { assert.throws(() => cli(simulado([]), { modo: 'real' }), /desligada/); } finally { delete process.env.ADS_LEITURA_REAL; }
   assert.throws(() => cli(simulado([]), { empresa: 'xpto' }), /fora do cadastro/);

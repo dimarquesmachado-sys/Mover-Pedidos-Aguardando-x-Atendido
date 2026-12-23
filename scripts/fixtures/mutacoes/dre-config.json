@@ -1,0 +1,129 @@
+{
+ "origem": "A configuração do DRE por empresa (23/12): o dono, \"Faz uma 1a configuração cada empresa, marca qual o regime tributário\"",
+ "_nota": "lib/dre-config (vigência, pendência, ids, revisão, arquivo estragado), lib/checkout/rotas-dre (só admin, empresa sem DRE, outro site) e a ficha",
+ "testes": [
+  "scripts/teste-dre-config.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 sem configuração vira Simples",
+   "arquivo": "lib/dre-config.js",
+   "de": "return r ? { ok: true, regime: r.regime, de: r.de } : {",
+   "para": "return r || { ok: true, regime: 'simples', de: mes } ? { ok: true, regime: (r || { regime: 'simples' }).regime, de: mes } : {"
+  },
+  {
+   "nome": "d2 o regime novo vale antes da hora",
+   "arquivo": "lib/dre-config.js",
+   "de": "config.regimes.filter((x) => x.de <= mes).pop()",
+   "para": "config.regimes.slice(-1)[0]"
+  },
+  {
+   "nome": "d3 percentual em branco vira zero",
+   "arquivo": "lib/dre-config.js",
+   "de": "if (v == null || v === '') return null;",
+   "para": "if (v == null || v === '') return 0;"
+  },
+  {
+   "nome": "d4 dois do mesmo tributo no mesmo mês",
+   "arquivo": "lib/dre-config.js",
+   "de": "if (chaveNome(a.nome) === chaveNome(b.nome) &&",
+   "para": "if (false &&"
+  },
+  {
+   "nome": "d5 a categoria some",
+   "arquivo": "lib/dre-config.js",
+   "de": "if (!ficou.has(x.id)) recusar(",
+   "para": "if (!ficou.has(x.id)) continue; if (false) recusar("
+  },
+  {
+   "nome": "d6 o id de fora entra",
+   "arquivo": "lib/dre-config.js",
+   "de": "|| !existentes.has(id)) recusar(",
+   "para": ") recusar("
+  },
+  {
+   "nome": "d7 salva por cima do outro admin",
+   "arquivo": "lib/dre-config.js",
+   "de": "if (p.revisao !== atual.revisao) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "d8 o estragado vira o padrão",
+   "arquivo": "lib/dre-config.js",
+   "de": "    return { ok: false, erro: 'o arquivo da configuração do DRE está estragado ('",
+   "para": "    return { ok: true, configurado: false, revisao: 0, config: padrao(), erro: '('"
+  },
+  {
+   "nome": "d9 a guia guarda percentual",
+   "arquivo": "lib/dre-config.js",
+   "de": "percentual: t.base === 'guia' ? null : porcento(",
+   "para": "percentual: porcento("
+  },
+  {
+   "nome": "d10 a retirada desativa",
+   "arquivo": "lib/dre-config.js",
+   "de": "|| !ret[0].ativa) recusar(",
+   "para": ") recusar("
+  },
+  {
+   "nome": "d11 o mês seguinte não é conferido",
+   "arquivo": "lib/dre-config.js",
+   "de": "for (const m of [mes, mesSeguinte(mes)]) {",
+   "para": "for (const m of [mes]) {"
+  },
+  {
+   "nome": "d12 qualquer logado entra",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (nome && souAdmin(nome) === true) return nome;",
+   "para": "if (nome) return nome;"
+  },
+  {
+   "nome": "d13 a empresa sem DRE responde",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "const quem = ligado ? quemE(req, urlObj) : null;",
+   "para": "const quem = quemE(req, urlObj);"
+  },
+  {
+   "nome": "d14 chave vazia abre",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "return process.env.ADMIN_KEY && k === process.env.ADMIN_KEY ?",
+   "para": "return k === process.env.ADMIN_KEY ?"
+  },
+  {
+   "nome": "d15 grava de outro site",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "      if (csrf) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "d16 o mês em UTC",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "timeZone: 'America/Sao_Paulo'",
+   "para": "timeZone: 'UTC'"
+  },
+  {
+   "nome": "d17 a GOOD com DRE",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    dre: h.dre !== false,",
+   "para": "    dre: true,"
+  },
+  {
+   "nome": "d18 a chave não vai no ler",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "cache: 'no-store', headers: COM_CHAVE }",
+   "para": "cache: 'no-store', headers: {} }"
+  },
+  {
+   "nome": "d19 a chave não vai no salvar",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "Object.assign({ 'Content-Type': 'application/json' }, COM_CHAVE)",
+   "para": "Object.assign({ 'Content-Type': 'application/json' }, {})"
+  },
+  {
+   "nome": "d20 a chave fica no endereço",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "if (CHAVE) history.replaceState(null, '', location.pathname);\n",
+   "para": ""
+  }
+ ]
+}

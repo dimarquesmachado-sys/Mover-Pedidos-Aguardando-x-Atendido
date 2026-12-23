@@ -17,7 +17,7 @@ passo 16 de `docs/NORTE-INDICADORES-ML.md`. Um PR por passo; o estado de cada pa
 - **Só admin.** Nenhuma rota, tela ou item de menu do DRE chega ao estoquista — nem o título. Quem decide é o servidor
   (a sessão de admin ou a chave no header), e o `scripts/teste-acesso-estoquista.js` tem que cobrir as rotas novas.
 - **Multiempresa desde o 1º PR:** peça única no `lib/`, a empresa como parâmetro (Girassol, GOOD, AMBTotal e as próximas).
-  Cada empresa tem o DRE DELA; não existe DRE somado de empresas (são CNPJs independentes).
+  A GOOD fica DESLIGADA na configuração (o dono, 23/12: só Girassol e AMBTotal). Cada empresa tem o DRE DELA; não existe DRE somado de empresas (são CNPJs independentes).
 - **Regra fiscal não mora no código.** O regime e os percentuais são CONFIGURAÇÃO da empresa, com vigência, conferida com a
   contabilidade (Blanco). A lei está mudando (ver "Os regimes"): número cravado no código envelhece calado.
 - **Número errado é pior que número ausente.** Fonte que falhou = "sem dado" com o motivo, nunca zero. Imposto estimado
@@ -107,7 +107,7 @@ de cima da cascata, não as despesas.
 O regime é da EMPRESA e tem vigência — a Girassol é Simples até 31/12/2026 e, incorporando a GOOD, passa ao Lucro
 Presumido em 01/01/2027 (o dono, 12/12). O mês de dezembro continua Simples no DRE dela; janeiro já nasce Presumido.
 
-- **Simples Nacional (AMBTotal; Girassol e GOOD até 2026):** UMA guia por mês (DAS), alíquota efetiva que muda todo mês com
+- **Simples Nacional (AMBTotal; Girassol até 2026):** UMA guia por mês (DAS), alíquota efetiva que muda todo mês com
   o faturamento dos 12 meses. Já existe no sistema: a alíquota por mês em `_config-fiscal.json` de cada empresa (é a que o
   dashboard usa). No DRE: imposto do mês = estimado pela alíquota → vira "apurado" quando o dono lança a DAS paga.
 - **Lucro Presumido (Girassol a partir de 2027):** vários tributos, com ritmos diferentes — sobre a venda, todo mês
@@ -140,7 +140,7 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 
 | # | Passo | Entra | Aceite | Estado |
 |---|---|---|---|---|
-| D0 | **Decisões do dono e da contabilidade** | as perguntas do fim deste arquivo respondidas; o plano de contas aprovado | o dono respondeu por escrito | a fazer |
+| D0 | **Decisões do dono e da contabilidade** | as decisões do fim deste arquivo; o plano de contas aprovado | o dono respondeu por escrito | **respondido em 23/12** (ver "As decisões do D0"); faltam os itens 7 e 8, da contabilidade |
 | D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | a fazer |
 | D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | a fazer |
 | D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | a fazer |
@@ -155,15 +155,24 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 **Ordem do valor:** D1 → D2 → D4 já mostram um DRE honesto (com o imposto estimado). D3 e D5 fecham o que a contabilidade
 precisa. D8 é o que sai todo mês.
 
-## Perguntas pro dono (D0)
+## As decisões do D0 (o dono, 23/12/2026)
 
-1. **Plano de contas:** começar pelas categorias do Jodda (lista acima) ou a contabilidade tem o dela? A exportação fica
-   mais útil se usar os nomes dela.
-2. **Regime de caixa ou de competência?** O Jodda usa o mês de referência do lançamento (competência) e marca previsto ×
-   confirmado. Sugestão: igual.
-3. **GOOD:** entra com DRE próprio (Simples) até a incorporação, ou só Girassol e AMBTotal agora?
-4. **Lucro Presumido da Girassol (2027):** quais tributos e percentuais a contabilidade vai usar, e o ICMS entra como
-   débito − crédito ou como uma alíquota efetiva? (É a 1ª configuração dela.)
-5. **Saque de sócio:** uma linha só ("Retirada de Lucro") ou por sócio?
-6. **Anexos:** teto de tamanho por arquivo (sugestão: 10 MB) e por quanto tempo guardar.
-7. **Quem lança:** só o dono, ou o admin de cada empresa (a Angélica tem acesso de admin no Devoluções)?
+Respondidas por ele nesta data, escolhendo entre as opções mostradas:
+
+1. **Plano de contas:** começa pelas categorias do Jodda (lista acima), **editáveis**. Cada categoria pode guardar também o
+   nome que a contabilidade usa, pra exportação (D8).
+2. **GOOD:** **não entra** — só Girassol e AMBTotal. A peça continua multiempresa: a GOOD fica desligada na configuração (não
+   é código diferente), e ligar uma empresa nova é configurar.
+3. **Saque de sócio:** **separado por sócio** — a linha "Retirada de Lucro" mostra o total e abre por sócio.
+4. **Quem vê e lança:** **todo admin da empresa** (a sessão de admin de hoje, sem trava a mais). Estoquista: nada.
+
+Assumido pela sugestão deste arquivo, sem resposta dele ainda (muda se ele disser):
+
+5. **Competência**, igual ao Jodda: vale o mês de referência do lançamento, com previsto × confirmado.
+6. **Anexos:** até 10 MB por arquivo; sem prazo pra apagar (nada é apagado sozinho).
+
+Ainda aberto, com a contabilidade:
+
+7. **Lucro Presumido da Girassol (2027):** quais tributos, percentuais e periodicidade; e o ICMS como débito − crédito ou como
+   alíquota efetiva. Não trava o D1 a D4: até ela informar, janeiro/2027 mostra "configure", nunca um percentual inventado.
+8. **CMV (D9):** pelo custo da venda ou por compras + variação de estoque.
