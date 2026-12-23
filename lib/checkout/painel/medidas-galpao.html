@@ -405,7 +405,12 @@ function pontos(m){
   l.push({ campo: 'montante', cor: 'branca', v: m.montante, rot: 'Largura da coluna', como: 'De frente: a face da coluna azul onde fica a etiqueta do prédio.' });
   m.niveis_med.slice().reverse().forEach((n) => {
     if (n.chao) return;
-    l.push({ campo: 'altura', nivel: n.nivel, cor: 'laranja', v: n.altura, rot: 'Nível ' + dois(n.nivel) + ': do chão até o TOPO da ' + peca, como: 'Trena no chão, até a parte de CIMA da ' + peca + ' onde o nível ' + dois(n.nivel) + ' apoia.' });
+    /* 23/12 — A BANDEJA DO CHÃO DA ESTANTE (o dono, com a G-03 dando "livre: -132,2 cm": o funcionário lançou nela a medida da bandeja de
+       cima): "a medida da estante teria q tá em 3,2cm do lado direito em roxo" … "a 1a setinha laranja, era pra ta pedindo a altura do
+       nível 1". Ela não tem a laranja (o topo dela é a altura dela): só a roxa, como as outras; a 1ª laranja é a da bandeja do 02 */
+    const doChao = estante && n.nivel === 1;
+    if (!doChao) l.push({ campo: 'altura', nivel: n.nivel, cor: 'laranja', v: n.altura, rot: 'Nível ' + dois(n.nivel) + ': do chão até o TOPO da ' + peca, como: 'Trena no chão, até a parte de CIMA da ' + peca + ' onde o nível ' + dois(n.nivel) + ' apoia.' });
+    if (doChao) l.push({ campo: 'perfil', nivel: 1, cor: 'roxa', v: n.perfil, rot: 'Nível 01: a altura da própria bandeja (a do chão)', como: 'De frente, de baixo até em cima da bandeja que fica no chão (só a altura dela, não a do nível).' });
     if (n.nivel >= 2) l.push({ campo: 'perfil', nivel: n.nivel, cor: 'roxa', v: n.perfil, rot: 'Nível ' + dois(n.nivel) + ': a altura da própria ' + peca, como: 'De frente, de baixo até em cima da ' + peca + ' laranja do nível ' + dois(n.nivel) + '.' });
   });
   /* (15/12 — o dono: "E onde é o FOlga, é a medida do topo da última longarina, até o teto (onde tá ferro do telhado = topo do galpão)") */
@@ -446,10 +451,10 @@ function desenhoPredio(m, lista){
   const estante = m.tipo === 'estante', ach = (c, n) => lista.find((y) => y.campo === c && (y.nivel || null) === (n || null));
   const comCampo = (...xs) => xs.some((x) => mesmo(x, aberto)) ? campoAberto(lista) : '';
   /* as SETAS DO N (15/12 — o dono: "onde seria o q chama de N1, N2, tb uma setinha do chão até eles" … "até o topo da longarina"):
-     `k` a ordem da longarina de baixo pra cima (a do N1/E1: a do nível 02 no porta-palete, a bandeja do 01 na estante), B quantas.
+     `k` a ordem da longarina de baixo pra cima (a do N1/E1: a do nível 02 — 23/12: na estante também, a bandeja do chão não tem seta), B quantas.
      Cada linha do desenho leva o pedaço de cada seta: `comeca` a que começa nela (a ponta, no topo da longarina), da `passam` em
      diante as que passam inteiras; da de fora (a mais alta) pra de dentro (a N1, colada no prédio). A da medida aberta: branca */
-  const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));
+  const k = (nivel) => nivel - 1, B = Math.max(0, k(m.niveis));
   const abN = aberto && aberto.campo === 'altura' ? k(aberto.nivel) : 0;
   const lado = (rot, comeca, passam, chao) => {
     let s = '';

@@ -1,6 +1,6 @@
 {
  "origem": "📏 Medidas do galpão — a bandeja da estante de 3,2 cm (15/12): o dono, \"aproveita e sobe essa informação pra todas alturas de bandejas de estantes no nosso galpão, pq são padrões\" … \"era 3,2cm a altura das bandejas no galpão das estantes\"",
- "_nota": "toda estante começa com a bandeja de 3,2 cm do 02 pra cima, com o de-onde-veio dela; o porta-palete não; a medida da tela vale por cima",
+ "_nota": "toda estante começa com a bandeja de 3,2 cm do 02 pra cima, com o de-onde-veio dela; o porta-palete não; a medida da tela vale por cima; 23/12: a bandeja do chão (a do 01) tem só a altura dela — o topo dela é essa altura, e a laranja começa no 02",
  "testes": [
   "scripts/teste-galpao-medidas.js"
  ],
@@ -20,8 +20,8 @@
   {
    "nome": "b3 a bandeja de cima fica sem os 3,2 cm",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "for (let n = 2; n <= p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };",
-   "para": "for (let n = 2; n < p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };"
+   "de": "for (let n = 1; n <= p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };",
+   "para": "for (let n = 1; n < p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };"
   },
   {
    "nome": "b4 a estante diz que veio da medição da equipe",
@@ -34,6 +34,54 @@
    "arquivo": "lib/galpao-medidas.js",
    "de": "  if (p.tipo === 'estante') {\n    const r = { niveis: {} };",
    "para": "  if (p.tipo !== 'nada' && !/^[AB]-/.test(codigo)) {\n    const r = { niveis: {} };"
+  },
+  {
+   "nome": "b6 a bandeja do chão fica sem os 3,2 cm",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "for (let n = 1; n <= p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };",
+   "para": "for (let n = 2; n <= p.niveis; n++) r.niveis[String(n)] = { perfil: BANDEJA_CM };"
+  },
+  {
+   "nome": "b7 a estante não pede a altura da bandeja do chão",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (p.tipo === 'estante') l.push({ campo: 'perfil', nivel: 1 });",
+   "para": "  if (false) l.push({ campo: 'perfil', nivel: 1 });"
+  },
+  {
+   "nome": "b8 o topo da bandeja do chão volta a ser a altura medida (os 53,5 do print)",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "doChao ? perfil[n] : pega('altura', n);",
+   "para": "pega('altura', n);"
+  },
+  {
+   "nome": "b9 a bandeja do chão sem a altura dela na conta",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "perfil[n] = n === 1 && !doChao ? null : pega('perfil', n);",
+   "para": "perfil[n] = n === 1 ? null : pega('perfil', n);"
+  },
+  {
+   "nome": "b10 a bandeja do chão de 0 cm fica verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  for (let n = 1; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push(",
+   "para": "  for (let n = 2; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push("
+  },
+  {
+   "nome": "b11 a tela volta a pedir a laranja na bandeja do chão",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    if (!doChao) l.push({ campo: 'altura', nivel: n.nivel, cor: 'laranja',",
+   "para": "    if (true) l.push({ campo: 'altura', nivel: n.nivel, cor: 'laranja',"
+  },
+  {
+   "nome": "b12 a bandeja do chão sem a roxa de 3,2",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    if (doChao) l.push({ campo: 'perfil', nivel: 1, cor: 'roxa',",
+   "para": "    if (false) l.push({ campo: 'perfil', nivel: 1, cor: 'roxa',"
+  },
+  {
+   "nome": "b13 o porta-palete perde a laranja do nível 02 pra cima",
+   "arquivo": "lib/checkout/painel/medidas-galpao.html",
+   "de": "    const doChao = estante && n.nivel === 1;",
+   "para": "    const doChao = n.nivel === 2;"
   }
  ]
 }
