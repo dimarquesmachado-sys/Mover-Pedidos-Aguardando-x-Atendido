@@ -13,8 +13,8 @@ Pasta a carregar: `toolbox-extensao` (baixe o repositório em Code → Download 
 
 ## Módulos por empresa
 - **Todas**: Respostas Rápidas ML · Sessão Shopee · Alerta Frágil (config nas opções) · NF-e Fulfillment Magalu+Shopee (config dentro do Bling — Ctrl+Alt+S força o cartão da Shopee) · Devoluções Bridge
-- **Girassol e GOOD**: Etiquetas Madeira Madeira (a rota segue a empresa escolhida)
-- **Girassol e GOOD/AMB**: Cookie Bling → importador NF Magalu Full (cartão nas instâncias GOOD/AMB). **As três (2.1.35)**: Esteira do Bling (botão flutuante em produtos.php — automática, sem cartão; exporta os produtos pros marketplaces e cuida dos preços por loja). No quadro dela, **📖 Ajuda** abre as instruções e a **conferência da tela do Bling** (diz qual peça da tela a Esteira não acha mais — pra quando o Bling mudar).
+- **Só Girassol**: Etiquetas Madeira Madeira (a GOOD encerrou o contrato lá — saiu na 2.1.36, 23/12/2026)
+- **Girassol e GOOD/AMB**: Cookie Bling → importador NF Magalu Full (cartão nas instâncias GOOD/AMB). **As três (2.1.35)**: Esteira do Bling (botão flutuante em produtos.php — automática, sem cartão; exporta os produtos pros marketplaces e cuida dos preços por loja). No quadro dela, **📖 Ajuda** abre as instruções e a **conferência da tela do Bling** (diz qual peça da tela a Esteira não acha mais — pra quando o Bling mudar). **2.1.36** (pedidos da equipe): o quadro encolhe bem mais (220×110) e ROLA em vez de cortar os botões; abrir a grade minimiza o quadro; na grade, a foto do produto (a miniatura da lista do Bling), reajuste começando em R$ e vazio, o card de opções antes do "copiar", **✕ tirar origem**, **✕ cancelar tudo** e **▽ Ver a lista do Bling** (recolhe a grade sem perder nada).
 
 ## Configurar (1x por navegador — nada migra sozinho)
 Popup → cada cartão pede a própria chave: MM (…_MM_SYNC_KEY da empresa), Respostas
