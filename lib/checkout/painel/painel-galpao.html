@@ -2364,18 +2364,21 @@ function setHistPer(p){ histPer=p; filtrarHist(); }
 
 // ↗ dos marketplaces (admin) — abre o pedido direto no seller center. Usado nos cards
 // ativos E no histórico. 'o' precisa ter .marketplace e .numero_loja.
+// 23/12 — COM O NOME DO CANAL. O dono, com o print do histórico: "tem lá NF setinha (link) e depois já outra setinha. Teria q ter
+// algum dizer MKTPlace algo assim, Shopee". A seta sozinha não dizia pra onde ia: agora é "Shopee↗", "ML↗", "Magalu↗"… do
+// tamanho do "NF↗" do lado, com um respiro antes (as duas ficam coladas na mesma linha).
 function linksMkt(o){
   if(!souAdmin() || !o || !o.numero_loja) return '';
   var nl = String(o.numero_loja).trim();
   var nld = nl.replace(/\D/g,'');
   var mk = String(o.marketplace||'');
-  var st = 'text-decoration:none;font-size:13px;color:#38bdf8';
-  var a = function(href,titulo){ return '<a href="'+href+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="'+titulo+'" style="'+st+'">↗</a>'; };
-  if(/amazon/i.test(mk)) return a('https://sellercentral.amazon.com.br/orders-v3/order/'+encodeURIComponent(nl),'abrir a venda no Seller Central da Amazon (admin)');
-  if(/magalu/i.test(mk)) return a('/magalu/ir/{{EMPRESA}}?n='+encodeURIComponent(nl),'abrir o pedido direto no seller da Magalu (admin)');
-  if(/tiktok/i.test(mk)) return a('https://seller-br.tiktok.com/order/detail?order_no='+nld+'&shop_region=BR','abrir a venda no seller center do TikTok (admin)');
-  if(/shopee/i.test(mk)) return a('{{PREFIXO}}/ir-shopee?sn='+encodeURIComponent(nl),'abrir esta venda direto no seller center da Shopee (admin)');
-  if(/ml|merc/i.test(mk)) return a('https://www.mercadolivre.com.br/vendas/'+nld+'/detalhe','abrir a venda no Mercado Livre (admin)');
+  var st = 'text-decoration:none;font-size:11px;font-weight:700;color:#38bdf8;margin-left:6px;white-space:nowrap';
+  var a = function(href,titulo,nome){ return '<a href="'+href+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="'+titulo+'" style="'+st+'">'+nome+'↗</a>'; };
+  if(/amazon/i.test(mk)) return a('https://sellercentral.amazon.com.br/orders-v3/order/'+encodeURIComponent(nl),'abrir a venda no Seller Central da Amazon (admin)','Amazon');
+  if(/magalu/i.test(mk)) return a('/magalu/ir/{{EMPRESA}}?n='+encodeURIComponent(nl),'abrir o pedido direto no seller da Magalu (admin)','Magalu');
+  if(/tiktok/i.test(mk)) return a('https://seller-br.tiktok.com/order/detail?order_no='+nld+'&shop_region=BR','abrir a venda no seller center do TikTok (admin)','TikTok');
+  if(/shopee/i.test(mk)) return a('{{PREFIXO}}/ir-shopee?sn='+encodeURIComponent(nl),'abrir esta venda direto no seller center da Shopee (admin)','Shopee');
+  if(/ml|merc/i.test(mk)) return a('https://www.mercadolivre.com.br/vendas/'+nld+'/detalhe','abrir a venda no Mercado Livre (admin)','ML');
   return '';
 }
 function renderHist(lista){
