@@ -17,6 +17,9 @@ faz, testa no ar e mergeia os PRs.
   lugar, contagem cíclica): o porquê, a regra e o critério de aceite de cada passo, e o que o dono ainda decide.
 - `docs/NORTE-2026-12.md` — **a fila de agora**: os 11 passos do parecer do Codex de 13/12 (Mover, Expedição, Devoluções e
   dashboard), na ordem dele, com o critério de aceite e o estado de cada um. Um PR por passo; o estado é atualizado lá.
+- `docs/AUDITORIA-CODEX-2026-12-ESTADO.md` — **o que já foi feito da auditoria do Codex de dezembro** (A001–A354, os quatro
+  repositórios): qual PR tratou cada ficha e quais seguem sem PR. Leia antes de escolher uma ficha; fechou uma, o número dela vai
+  no título do PR e a linha dela é atualizada lá (o dono, 23/12/2026: "Assim outra conversa consegue ler, saber o q foi feito").
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
 - O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
