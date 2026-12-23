@@ -68,8 +68,8 @@
   {
    "nome": "r11 o roteiro velho calado",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (rt.de !== assinaturaDe(gruposDoRoteiro(ultima.notas))) h +=",
-   "para": "if (rt.de === null) h +="
+   "de": "  if (roteiroVelho(rt, paradas, agora)) h +=",
+   "para": "  if (false) h +="
   },
   {
    "nome": "r12 o Mapa aponta pra outra tela",

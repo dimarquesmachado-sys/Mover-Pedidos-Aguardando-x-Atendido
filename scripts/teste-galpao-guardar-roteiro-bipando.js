@@ -13,7 +13,11 @@
      F  outra pessoa guardou (a lista mudou sem o roteiro): o aviso de refazer aparece;
      G  guardado em outra posição (com o porquê): a linha da parada fica "já guardado", sem aviso de lista mudada;
      H  parar é fechar: abrir de novo monta só com o que falta;
-     I  tudo guardado: o total diz. */
+     I  tudo guardado: o total diz;
+     J  (o Codex, #1571) guardado em OUTRA parada do mesmo produto: conta na parada em que foi (o que já foi é o `guardas` do servidor);
+     K  a tentativa antiga confirmada (`repetido`) não vira guardado do roteiro;
+     L  "tudo guardado" só com tudo guardado: as paradas feitas com peça ainda sem lugar é dito;
+     M  o que já estava na parada antes do roteiro não é "feito" dele. */
 const assert = require('assert');
 const path = require('path');
 const vm = require('vm');
@@ -53,7 +57,9 @@ function montar(est) {
     if (rota === '/guardar-posicao') {
       pedidos.push('guardar ' + JSON.stringify([corpo.nota, corpo.item, corpo.codigo, corpo.qtd, corpo.motivo || null]));
       const n = est.notas.find((x) => x.id === corpo.nota), i = n.itens[corpo.item];
-      est.notas = est.notas.map((x) => (x !== n ? x : Object.assign({}, n, { itens: n.itens.map((y, k) => (k !== corpo.item ? y : Object.assign({}, y, { guardado: y.guardado + corpo.qtd }))) })));
+      /* (a tentativa antiga confirmada: o servidor diz `repetido` e NÃO guarda de novo) */
+      if (est.repetido) return ok({ ok: true, repetido: true, endereco: corpo.codigo, guardado: corpo.qtd, falta: i.quantidade - i.guardado });
+      est.notas = est.notas.map((x) => (x !== n ? x : Object.assign({}, n, { itens: n.itens.map((y, k) => (k !== corpo.item ? y : Object.assign({}, y, { guardado: y.guardado + corpo.qtd, guardas: y.guardas.concat([{ endereco: corpo.codigo, qtd: corpo.qtd, quem: 'lucas', em: EM }]) }))) })));
       return ok({ ok: true, endereco: corpo.codigo, guardado: corpo.qtd, falta: i.quantidade - i.guardado - corpo.qtd });
     }
     if (rota === '/guardar-recibo') return ok({ ok: true });
@@ -70,7 +76,8 @@ function montar(est) {
     paradas: () => (rot().match(/<div class="rot-p[^"]*">.*?🗺️ Mapa<\/a><\/div>/g) || []).map((x) => ({ classe: x.match(/^<div class="(rot-p[^"]*)"/)[1], pos: x.match(/<b class="pos">([^<]+)</)[1], botoes: (x.match(/data-acao="rot-guardar"/g) || []).length, texto: x.replace(/<[^>]+>/g, '').replace('🗺️ Mapa', '').trim() })),
     recarregar: async () => { vm.runInContext('carregar()', caixa); await folga(); } };
 }
-const ONDE = { KJDD: [['A-13-01-02', 1]], KJTD: [['A-15-01-02', 1]], LTJ40: [['B-08-01-01', 2]], GLOBO: [['C-01-01-01', 3]], DUAS: [['D-01-01-01', 4], ['D-02-01-01', 2]] };
+const ONDE = { KJDD: [['A-13-01-02', 1]], KJTD: [['A-15-01-02', 1]], LTJ40: [['B-08-01-01', 2]], GLOBO: [['C-01-01-01', 3]], DUAS: [['D-01-01-01', 4], ['D-02-01-01', 2]], MEIO: [['E-01-01-01', 4]], VELHO: [['F-01-01-01', 4]] };
+const guardou = (n, i, endereco, qtd) => Object.assign({}, n, { itens: n.itens.map((y, k) => (k !== i ? y : Object.assign({}, y, { guardado: y.guardado + qtd, guardas: y.guardas.concat([{ endereco, qtd, quem: 'ana', em: EM }]) }))) });
 
 (async () => {
   const est = { notas: [nota(54, [it('LTJ40', 2)]), nota(44, [it('KJDD', 1), it('GLOBO', 2)]), nota(42, [it('KJTD', 1), it('GLOBO', 1)])], plano: (sku, qtd) => planoSolta(sku, qtd, ONDE[sku]), segura: [] };
@@ -103,6 +110,7 @@ const ONDE = { KJDD: [['A-13-01-02', 1]], KJTD: [['A-15-01-02', 1]], LTJ40: [['B
   assert.strictEqual(p.el('guardar').hidden, true, 'a parada já guardada não abre o quadro de novo');
   /* ═══ D ═══ */
   est.notas = est.notas.concat([nota(40, [it('DUAS', 6)])]); await p.recarregar();
+  assert.ok(p.rot().includes('⚠️ A lista mudou depois deste roteiro'), 'chegou nota com um produto que o roteiro não tem: avisa (🔄 Refazer)');
   await p.clicar({ acao: 'roteiro-refazer' });
   assert.deepStrictEqual(p.paradas().map((x) => x.pos), ['A-13-01-02', 'B-08-01-01', 'C-01-01-01', 'D-01-01-01', 'D-02-01-01'], 'refeito com a nota nova: o DUAS em duas posições');
   await p.clicar({ acao: 'rot-guardar', k: 'DUAS', pos: 'D-01-01-01' });
@@ -141,21 +149,52 @@ const ONDE = { KJDD: [['A-13-01-02', 1]], KJTD: [['A-15-01-02', 1]], LTJ40: [['B
   assert.strictEqual(p.pedidos[p.pedidos.length - 1], 'guardar ["42",1,"C-01-01-01",1,null]');
   assert.deepStrictEqual([p.paradas()[2].classe, p.paradas()[2].botoes, p.rot().includes('A lista mudou')], ['rot-p feita', 0, false]);
   /* ═══ F — outra pessoa guardou ═══ */
-  est.notas = est.notas.map((n) => (n.id !== '54' ? n : Object.assign({}, n, { itens: [it('LTJ40', 2, 1)] }))); await p.recarregar();
-  assert.ok(p.rot().includes('⚠️ A lista mudou depois deste roteiro'), 'F — a lista mudou sem o roteiro (outra pessoa guardou): o aviso de refazer aparece');
-  assert.ok(p.paradas()[1].texto.startsWith('2.B-08-01-01🧩 1 × Produto LTJ40'), 'e a linha já não pede mais do que falta: ' + p.paradas()[1].texto);
+  est.notas = est.notas.map((n) => (n.id !== '54' ? n : guardou(n, 0, 'B-08-01-01', 1))); await p.recarregar();
+  assert.ok(!p.rot().includes('A lista mudou') && p.paradas()[1].texto.startsWith('2.B-08-01-01🧩 1 × Produto LTJ40') && p.paradas()[1].texto.includes('· já foram 1'), 'F — outra pessoa guardou NA parada do roteiro: a linha anda (o servidor diz), sem aviso: ' + p.paradas()[1].texto);
+  est.notas = est.notas.map((n) => (n.id !== '44' ? n : guardou(n, 0, 'Q-07-01-01', 1))); await p.recarregar();
+  assert.ok(p.rot().includes('⚠️ A lista mudou depois deste roteiro'), 'outra pessoa guardou em OUTRO lugar (fora do roteiro): o aviso de refazer aparece');
+  assert.deepStrictEqual([p.paradas()[0].classe, p.paradas()[0].botoes], ['rot-p feita', 0], 'e a parada do que já não tem o que guardar fecha');
+  await p.clicar({ acao: 'roteiro-refazer' });
   /* ═══ H — parar é fechar; abrir de novo monta com o que falta ═══ */
   await p.clicar({ acao: 'roteiro' });
   assert.strictEqual(p.rot(), '', 'H — fechado');
   const antes = p.pedidos.length;
   await p.clicar({ acao: 'roteiro' });
-  assert.deepStrictEqual(p.pedidos.slice(antes), ['plano LTJ40×1', 'plano KJDD×1'], 'abrir de novo: só o que falta (na ordem das notas)');
-  assert.deepStrictEqual(p.paradas().map((x) => [x.pos, x.classe, x.botoes]), [['A-13-01-02', 'rot-p prox', 1], ['B-08-01-01', 'rot-p', 1]]);
+  assert.deepStrictEqual(p.pedidos.slice(antes), ['plano LTJ40×1'], 'abrir de novo: só o que falta');
+  assert.deepStrictEqual(p.paradas().map((x) => [x.pos, x.classe, x.botoes]), [['B-08-01-01', 'rot-p prox', 1]]);
+  assert.ok(p.paradas()[0].texto.startsWith('1.B-08-01-01🧩 1 × Produto LTJ40') && !p.paradas()[0].texto.includes('já foram'), 'o que já estava guardado ANTES deste roteiro não conta como feito por ele: ' + p.paradas()[0].texto);
   /* ═══ I — tudo guardado ═══ */
-  await p.clicar({ acao: 'rot-guardar', k: 'KJDD', pos: 'A-13-01-02' }); await p.enter('fGuPos', 'A-13-01-02'); await p.enter('fGuQtd');
-  assert.deepStrictEqual(p.paradas().map((x) => x.classe), ['rot-p feita', 'rot-p prox'], 'a 1ª foi: a próxima passa a ser a 2ª');
   await p.clicar({ acao: 'rot-guardar', k: 'LTJ40', pos: 'B-08-01-01' }); await p.enter('fGuPos', 'B-08-01-01'); await p.enter('fGuQtd');
-  assert.ok(p.rot().includes('Total: 2 paradas · 2 produtos · ✅ tudo guardado</div>') && !p.rot().includes('data-acao="rot-guardar"') && !p.rot().includes('A lista mudou'), 'I — tudo guardado, dito: ' + p.rot().slice(-200));
+  assert.ok(p.rot().includes('Total: 1 parada · 1 produto · ✅ tudo guardado</div>') && !p.rot().includes('data-acao="rot-guardar"') && !p.rot().includes('A lista mudou'), 'I — tudo guardado, dito: ' + p.rot().slice(-200));
+
+  /* ═══ J — (o Codex, #1571) guardado em OUTRA parada do mesmo produto: conta na parada em que FOI ═══ */
+  { const e2 = { notas: [nota(40, [it('DUAS', 6)])], plano: (sku, qtd) => planoSolta(sku, qtd, ONDE[sku]), segura: null };
+    const q = montar(e2); await folga(); await q.clicar({ acao: 'roteiro' });
+    await q.clicar({ acao: 'rot-guardar', k: 'DUAS', pos: 'D-01-01-01' });   /* o botão da 1ª parada… */
+    await q.enter('fGuPos', 'D-02-01-01'); await q.enter('fGuQtd', '2');      /* …mas ele bipou a 2ª e pôs 2 lá */
+    assert.deepStrictEqual(q.paradas().map((x) => [x.pos, x.classe, x.botoes]), [['D-01-01-01', 'rot-p prox', 1], ['D-02-01-01', 'rot-p feita', 0]], 'J — a 2ª parada (onde foi) fecha; a 1ª continua com as 4 dela');
+    assert.ok(q.paradas()[0].texto.includes('🧩 4 × Produto DUAS') && !q.rot().includes('A lista mudou'), q.paradas()[0].texto);
+    /* ═══ K — a tentativa antiga confirmada (`repetido`): nada foi guardado agora — a linha e o aviso não mudam ═══ */
+    e2.repetido = true; const antesK = q.rot();
+    await q.clicar({ acao: 'rot-guardar', k: 'DUAS', pos: 'D-01-01-01' }); await q.enter('fGuPos', 'Z-09-01-01'); await q.clicar({ acao: 'gu-motivo', m: 'outro' }); await q.enter('fGuQtd', '3');
+    assert.strictEqual(q.el('guardar').hidden, true);
+    e2.repetido = false; await q.recarregar();
+    assert.strictEqual(q.rot(), antesK, 'K — o repetido fora das paradas não vira "guardado do roteiro": o roteiro fica como estava');
+    e2.notas = e2.notas.map((n) => guardou(n, 0, 'Q-07-01-01', 1)); await q.recarregar();
+    assert.ok(q.rot().includes('⚠️ A lista mudou depois deste roteiro'), 'e o que entrar depois fora das paradas continua avisando (o repetido não deixou crédito)'); }
+
+  /* ═══ L — (o Codex, #1571) "tudo guardado" só com tudo guardado: o plano que só deu lugar a uma parte ═══ */
+  { const e3 = { notas: [nota(41, [it('MEIO', 6)])], segura: null, plano: (sku, qtd) => Object.assign(planoSolta(sku, qtd, [['E-01-01-01', Math.min(4, qtd)]]), { solta: Object.assign(planoSolta(sku, qtd, [['E-01-01-01', Math.min(4, qtd)]]).solta, { encher: { posicoes: [{ codigo: 'E-01-01-01', zona: 'ouro', pecas: Math.min(4, qtd) }], falta: Math.max(0, qtd - 4) } }) }) };
+    const q = montar(e3); await folga(); await q.clicar({ acao: 'roteiro' });
+    assert.ok(q.rot().includes('Sem lugar no roteiro') && q.rot().includes('2 peças sem lugar certo'), 'o que não teve lugar é dito');
+    await q.clicar({ acao: 'rot-guardar', k: 'MEIO', pos: 'E-01-01-01' }); await q.enter('fGuPos', 'E-01-01-01'); await q.enter('fGuQtd');
+    assert.ok(q.rot().includes('Total: 1 parada · 1 produto · ✅ as paradas foram · ⚠️ 2 peças ainda por guardar (sem lugar no roteiro)</div>') && !q.rot().includes('tudo guardado'), 'L — as paradas foram, mas faltam 2: dito (nunca "tudo guardado"): ' + q.rot().slice(-220)); }
+
+  /* ═══ M — o que já estava guardado numa parada ANTES do roteiro não é "feito" dele ═══ */
+  { const e4 = { notas: [Object.assign(nota(43, [it('VELHO', 6, 2)]), {})], segura: null, plano: (sku, qtd) => planoSolta(sku, qtd, [['F-01-01-01', qtd]]) };
+    e4.notas[0].itens[0].guardas = [{ endereco: 'F-01-01-01', qtd: 2, quem: 'ana', em: EM }];
+    const q = montar(e4); await folga(); await q.clicar({ acao: 'roteiro' });
+    assert.ok(q.paradas()[0].texto.startsWith('1.F-01-01-01🧩 4 × Produto VELHO') && !q.paradas()[0].texto.includes('já foram') && q.paradas()[0].botoes === 1 && !q.rot().includes('A lista mudou'), 'M — ' + q.paradas()[0].texto); }
 
   _fim = true;
   console.log('ok — 🧭 o roteiro como lista de trabalho: o 📥 Guardar de cada parada, o quadro com a posição dela, ✅ no que foi, sem refazer, o produto em duas notas, parar e remontar');

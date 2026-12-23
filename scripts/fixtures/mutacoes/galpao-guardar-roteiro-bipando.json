@@ -71,48 +71,6 @@
    "para": "    $('fGuQtd').value = g0.rot ? String(g0.rot.pecas) : '';"
   },
   {
-   "nome": "b12 a linha não anda depois de guardar",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    roteiroGuardou(g0, n);   /* (23/12: a linha do roteiro anda) */",
-   "para": "    void 0;   /* (23/12: a linha do roteiro anda) */"
-  },
-  {
-   "nome": "b13 guardado em outra posição marca a parada como feita ali",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  if (g0.pos === g0.rot.pos) rt.feito[chaveRot(",
-   "para": "  if (true) rt.feito[chaveRot("
-  },
-  {
-   "nome": "b14 o roteiro acusa 'a lista mudou' com o próprio guardado",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    abaterDoRoteiro();   /* (23/12: o que o roteiro guardou, descontado com a lista nova na mão) */",
-   "para": "    void 0;   /* (23/12: o que o roteiro guardou, descontado com a lista nova na mão) */"
-  },
-  {
-   "nome": "b15 o que outro guardou é engolido (nunca avisa)",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  rt.de = Object.keys(rt.esp).filter((k) => rt.esp[k] > 0).map((k) => k + ':' + rt.esp[k]).sort().join('|');",
-   "para": "  rt.de = assinaturaDe(gruposDoRoteiro(ultima.notas));"
-  },
-  {
-   "nome": "b16 a quantidade é a da parada inteira, não a que falta na nota",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "pecas: Math.min(restaNaLinha(rt, x, pos), alvo.falta), r: l.r });",
-   "para": "pecas: restaNaLinha(rt, x, pos), r: l.r });"
-  },
-  {
-   "nome": "b17 a linha pede mais do que falta do produto",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "Math.max(0, Math.min(x.pecas - (rt.feito[chaveRot(x.g.k, pos)] || 0), faltaDoProduto(x.g.k)));",
-   "para": "Math.max(0, x.pecas - (rt.feito[chaveRot(x.g.k, pos)] || 0));"
-  },
-  {
-   "nome": "b18 a linha não desconta o que já foi",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "Math.max(0, Math.min(x.pecas - (rt.feito[chaveRot(x.g.k, pos)] || 0), faltaDoProduto(x.g.k)));",
-   "para": "Math.max(0, Math.min(x.pecas, faltaDoProduto(x.g.k)));"
-  },
-  {
    "nome": "b19 o alvo é a nota já guardada",
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "if (guardavel(it) && chave(it.codigo) === k && faltaDe(it) > 0) return { id: n.id, i, falta: faltaDe(it) }; }",
@@ -131,18 +89,6 @@
    "para": "(proxima === i ? ' prox' : '')"
   },
   {
-   "nome": "b22 o total não diz o progresso",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "return f ? ' · ✅ ' + num(f) + ' de ' + num(paradas.length) : ''; })()",
-   "para": "return ''; })()"
-  },
-  {
-   "nome": "b23 nunca diz 'tudo guardado'",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "(proxima < 0 ? ' · ✅ tudo guardado' :",
-   "para": "(false ? ' · ✅ tudo guardado' :"
-  },
-  {
    "nome": "b25 o 'já foram' some",
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "(resta && feito ? ' <span class=\"sub\">· já foram ' + num(feito) + '</span>' : '')",
@@ -153,6 +99,90 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "(!resta && !feito ? ' <span class=\"sub\">· já guardado</span>' : '')",
    "para": "''"
+  },
+  {
+   "nome": "b12 o que a parada recebeu não conta (a linha nunca anda)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0) - (rt.base[chaveRot(k, pos)] || 0));",
+   "para": "const feitoNa = (rt, k, pos, agora) => 0;"
+  },
+  {
+   "nome": "b13 o que já estava guardado ANTES do roteiro conta como feito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0) - (rt.base[chaveRot(k, pos)] || 0));",
+   "para": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0));"
+  },
+  {
+   "nome": "b14 o guardado fora das paradas (com o porquê) acusa 'a lista mudou'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  for (const x of rt.abater.splice(0)) rt.fora[x.k] = (rt.fora[x.k] || 0) + x.n;",
+   "para": "  rt.abater.splice(0);"
+  },
+  {
+   "nome": "b15 o que outro guardou em outro lugar é engolido (nunca avisa)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if ((atual[k] || 0) !== Math.max(0, esp)) return true;",
+   "para": "    if ((atual[k] || 0) > Math.max(0, esp)) return true;"
+  },
+  {
+   "nome": "b16 a quantidade é a da parada inteira, não a que falta na nota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "pecas: Math.min(restaNaLinha(rt, x, pos, agora), alvo.falta), r: l.r });",
+   "para": "pecas: restaNaLinha(rt, x, pos, agora), r: l.r });"
+  },
+  {
+   "nome": "b17 a linha pede mais do que falta do produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Math.max(0, Math.min(x.pecas - feitoNa(rt, x.g.k, pos, agora), faltaDoProduto(x.g.k)));",
+   "para": "Math.max(0, x.pecas - feitoNa(rt, x.g.k, pos, agora));"
+  },
+  {
+   "nome": "b18 a linha não desconta o que a parada recebeu",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Math.max(0, Math.min(x.pecas - feitoNa(rt, x.g.k, pos, agora), faltaDoProduto(x.g.k)));",
+   "para": "Math.max(0, Math.min(x.pecas, faltaDoProduto(x.g.k)));"
+  },
+  {
+   "nome": "b22 o total não diz o progresso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return proxima >= 0 ? (f ? ' · ✅ ' + num(f) + ' de ' + num(paradas.length) : '') :",
+   "para": "return proxima >= 0 ? '' :"
+  },
+  {
+   "nome": "b23 'tudo guardado' com peça ainda por guardar (Codex #1571)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": pend ? ' · ✅ as paradas foram · ⚠️ '",
+   "para": ": false ? ' · ✅ as paradas foram · ⚠️ '"
+  },
+  {
+   "nome": "b24 nunca diz 'tudo guardado'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " ainda por guardar (sem lugar no roteiro)' : ' · ✅ tudo guardado';",
+   "para": " ainda por guardar (sem lugar no roteiro)' : '';"
+  },
+  {
+   "nome": "b28 a tentativa antiga confirmada (repetido) entra como guardado do roteiro (Codex #1571)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!rt || repetido || ehParadaDe(",
+   "para": "  if (!rt || ehParadaDe("
+  },
+  {
+   "nome": "b29 o guardado NA parada também vai pro 'fora' (conta duas vezes)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!rt || repetido || ehParadaDe(paradasDoRoteiro(rt).paradas, g0.rot.k, g0.pos)) return;",
+   "para": "  if (!rt || repetido) return;"
+  },
+  {
+   "nome": "b30 a nota nova (produto que o roteiro não tem) não avisa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  for (const k of Object.keys(Object.assign({}, rt.falta0, atual))) {",
+   "para": "  for (const k of Object.keys(rt.falta0)) {"
+  },
+  {
+   "nome": "b31 o guardado de outro produto na mesma posição conta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    for (const p of paradas) if (ehParadaDe([p], k, p.codigo)) esp -= feitoNa(rt, k, p.codigo, agora);",
+   "para": "    for (const p of paradas) esp -= feitoNa(rt, p.itens[0].g.k, p.codigo, agora);"
   }
  ]
 }
