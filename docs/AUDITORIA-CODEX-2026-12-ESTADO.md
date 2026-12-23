@@ -10,16 +10,9 @@
 - **"Tratada por"** = PR **mergeado** cujo título ou branch cita a ficha (`A123`). É o registro de que alguém mexeu — o que exatamente
   mudou e o que ficou de fora está no texto do PR. Ficha com PR pode ter ficado **parcial**: leia o PR antes de dar por encerrada.
 - **Antes de começar uma ficha**: olhe a linha dela aqui **e** os PRs abertos dos quatro repositórios (outra conversa pode estar nela agora).
-- **Começou, RESERVE — pra duas conversas não fazerem a mesma coisa** (o dono, 23/12/2026: "de um jeito de fazer q as conversas nao colidam
-  e q vc consiga ler e outras consigam ler o q se esta fazendo aqui"). A reserva é um **PR em rascunho (draft)** aberto ANTES de escrever
-  código, no repositório onde o trabalho vai acontecer (ficha de dois repositórios = um rascunho em cada):
-  - branch com o número da ficha (`codex-a123-…`), um commit vazio, e o título **`PR #N — [EM ANDAMENTO] Codex A123: …`**;
-  - o corpo diz em duas linhas o que vai ser feito e em quais arquivos — é o que a outra conversa lê pra saber se o trabalho dela encosta;
-  - o trabalho sobe NESSE mesmo PR; pronto, o `[EM ANDAMENTO]` sai do título e o PR deixa de ser rascunho (só aí o dono é chamado pro merge) —
-    numa conversa do Claude Code: `gh api -X POST repos/<dono>/<repo>/pulls/<N>/ccr/ready_for_review`;
-  - desistiu ou vai demorar: feche o rascunho dizendo por quê — rascunho parado segura a ficha à toa.
-  Ficha com rascunho aberto de outra conversa: **não mexa**; pegue outra. Serve pra qualquer trabalho, não só pra auditoria: quem lista os
-  PRs abertos dos quatro repositórios vê tudo o que está sendo feito agora.
+- **Começou, RESERVE — pelo quadro das conversas** (`node scripts/quadro.js ver` e `pegar`, no Mover-Pedidos; a regra está no
+  `CLAUDE.md`, "O quadro das conversas"). Ele mostra o que cada conversa está fazendo nos quatro repositórios e acusa a colisão
+  sozinho. (A reserva por PR em rascunho `[EM ANDAMENTO]`, que este arquivo descrevia na manhã de 23/12, foi trocada por ele.)
 - **Ao fechar uma ficha**: o PR leva o número dela no título (`Codex A123: …`) e a linha dela aqui é atualizada — no mesmo PR quando ele é
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
