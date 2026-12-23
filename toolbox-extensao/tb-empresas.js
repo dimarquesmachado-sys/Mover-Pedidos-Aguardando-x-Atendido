@@ -30,8 +30,8 @@
 'use strict';
 const TB_EMPRESAS = {
   girassol: { nome: 'Magazine Girassol', curto: 'Girassol', emoji: '🌻', canonico: 'girassol', aliases: ['gira'], checkout: 'girassol-backup-offline', devolucoes: '/girassol', fiscal: '', respostas: { loja: 'GIRASSOL', instancia: 'girassol' }, sem: ['bling', 'mlfull'] },
-  good:     { nome: 'GOOD Import',       curto: 'GOOD',     emoji: '📦', canonico: 'good',     aliases: ['gimpo'], checkout: 'good-checkout-offline',    devolucoes: '',          fiscal: '/good', respostas: { loja: 'GIMPO',    instancia: 'gimpo' },    blingFull: { magalu: { loja: '203381869', unidade: '1726045' } }, sem: ['esteira'] },
-  amb:      { nome: 'AMBTotal',          curto: 'AMBTotal', emoji: '🔧', canonico: 'ambtotal', aliases: ['ambtotal'], checkout: 'amb-checkout-offline',     devolucoes: '/amb',      fiscal: '/amb',  respostas: { loja: 'AMBTOTAL', instancia: 'ambtotal' }, blingFull: { magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, sem: ['mm', 'esteira'] },
+  good:     { nome: 'GOOD Import',       curto: 'GOOD',     emoji: '📦', canonico: 'good',     aliases: ['gimpo'], checkout: 'good-checkout-offline',    devolucoes: '',          fiscal: '/good', respostas: { loja: 'GIMPO',    instancia: 'gimpo' },    blingFull: { magalu: { loja: '203381869', unidade: '1726045' } }, sem: [] },
+  amb:      { nome: 'AMBTotal',          curto: 'AMBTotal', emoji: '🔧', canonico: 'ambtotal', aliases: ['ambtotal'], checkout: 'amb-checkout-offline',     devolucoes: '/amb',      fiscal: '/amb',  respostas: { loja: 'AMBTOTAL', instancia: 'ambtotal' }, blingFull: { magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, sem: ['mm'] },
 };
 /* a ordem em que aparecem nas telas */
 const TB_ORDEM = ['girassol', 'good', 'amb'];

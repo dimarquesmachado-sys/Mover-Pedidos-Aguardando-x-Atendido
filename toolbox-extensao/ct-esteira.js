@@ -19,7 +19,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 (function () {
   'use strict';
 
-  var VERSAO = 'esteira v0.24.2';
+  var VERSAO = 'esteira v0.25.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
   var TIMEOUT_RESULTADO_MS = 240000;
   var TIMEOUT_MODAL_MS = 20000;
   var PAUSA_ENTRE_MS = 1500;
@@ -1994,7 +1994,18 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     btnRelTopo.title = 'Baixa o resultado integral da ultima esteira em arquivo JSON';
     btnRelTopo.style.cssText = 'cursor:pointer;border:0;border-radius:5px;background:#30363d;color:#fff;padding:2px 8px;font-size:10px;';
     btnRelTopo.addEventListener('click', baixarRelatorio);
+    /* Toolbox 2.1.35 — 📖 Ajuda: as instrucoes e a conferencia da tela do Bling (ct-esteira-ajuda.js; o dono: "cria um botao nele com
+       Instrucoes tb, pq se precisar de Ajuda, da pra dar um confere") */
+    var btnAjuda = document.createElement('button');
+    btnAjuda.textContent = '\uD83D\uDCD6 Ajuda';
+    btnAjuda.title = 'Instrucoes da Esteira e a conferencia da tela do Bling (o Bling mudou?)';
+    btnAjuda.style.cssText = 'cursor:pointer;border:0;border-radius:5px;background:#30363d;color:#fff;padding:2px 8px;font-size:10px;';
+    btnAjuda.addEventListener('click', function () {
+      if (typeof window.esteiraAjudaAbrir !== 'function') { log('A ajuda da Esteira nao carregou — recarregue a pagina do Bling.', 'aviso'); return; }
+      window.esteiraAjudaAbrir({ versao: VERSAO, empresa: _empresaDaToolbox, hookAtivo: function () { return hookAtivo; } });
+    });
     cabecalho.appendChild(titulo);
+    cabecalho.appendChild(btnAjuda);
     cabecalho.appendChild(btnRelTopo);
     cabecalho.appendChild(btnMin);
 
@@ -3519,9 +3530,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     });
   }
 
-  /* Toolbox 2.0: a Esteira e ferramenta da GIRASSOL — noutra instancia o script nao acorda
-     (nem botao flutuante, nem listeners). Codigo original da bling-esteira-recorder v0.24.2,
-     byte a byte acima desta linha; o gate e o unico acrescimo. */
+  /* Toolbox 2.0: a Esteira nasceu ferramenta da GIRASSOL — noutra instancia o script nao acordava
+     (nem botao flutuante, nem listeners). Toolbox 2.1.35 (23/12/2026 — o dono: "E q funcione pra Girassol,
+     pra AMBTotal, enfim, lib"): acorda nas TRES; quem diz quem tem e a ficha (tb-empresas.js › `sem`).
+     Ela le as lojas e os depositos da conta em que esta — nao ha nome de empresa no codigo. */
+  var _empresaDaToolbox = '';
   function _bootEsteira() {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', function () { setTimeout(iniciar, 1200); });
@@ -3531,6 +3544,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   }
   try {
     chrome.storage.local.get(['tb_empresa'], function (v) {
+      _empresaDaToolbox = (v && v.tb_empresa) ? String(v.tb_empresa) : '';
       if (!v || !v.tb_empresa || tbTem(v.tb_empresa, 'esteira')) _bootEsteira();   // sem escolha ainda: comporta como sempre; 2.1.21: a ficha diz quem tem a Esteira
     });
   } catch (e) { _bootEsteira(); }
