@@ -132,7 +132,15 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
       assert.ok(!e7.erro && x.log.some((l) => /^supa DELETE .*numero_loja=eq\.C9/.test(l)), 'a cancelada gravada no dia UTC tem que ser apagada: ' + JSON.stringify(e7));
       /* a cancelada que não é de nenhum dos dois dias da janela continua de fora */
       r = await montar([C], []).m.magaluLinhas('2026-12-25', '2026-12-25', 'amb', new Set());
-      assert.deepStrictEqual(r.cancelados, []); }
+      assert.deepStrictEqual(r.cancelados, []);
+      /* a rota devolve até o dia seguinte em UTC: a cancelada do dia 21 (nos dois relógios) não é da janela do dia 20 */
+      r = await montar([ped('K3', '2026-12-21T12:00:00Z', { status: 'cancelled' })], []).m.magaluLinhas('2026-12-20', '2026-12-20', 'amb', new Set(['K3']));
+      assert.deepStrictEqual(r.cancelados, [], 'cancelada de outro dia (devolvida pela rota por causa da folga de UTC) não entra');
+      /* …a da janela do dia de Brasília também sai; e a venda VIVA da noite continua sem virar linha do dia 20 */
+      r = await montar([C], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['C9']));
+      assert.deepStrictEqual(r.cancelados, ['C9']);
+      r = await montar([ped('K2', '2026-12-20T00:30:00Z')], []).m.magaluLinhas('2026-12-20', '2026-12-20', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), [], 'a folga do cancelado não vale pra venda viva'); }
     /* 8. (Codex #1618) itens que faltam na Magalu: o Bling datou a venda da noite em outro dia (UTC ou vizinho) — acha, e grava no dia de Brasília */
     for (const diaBling of ['2026-12-19', '2026-12-20', '2026-12-18']) {
       const N2 = ped('N2', '2026-12-20T00:30:00Z', { itens: [] });
@@ -146,6 +154,9 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
       r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
       assert.deepStrictEqual(dias(r), ['N2@2026-12-19'], 'Bling em ' + diaBling + ': ' + JSON.stringify({ s: r.sem_no_bling })); assert.strictEqual(r.enriquecidos_bling, 1);
     }
+    /* sem o pedido no Bling em dia nenhum: pendência, não linha fantasma */
+    r = await montar([ped('N3', '2026-12-20T00:30:00Z', { itens: [] })], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
+    assert.ok(r.linhas.length === 0 && r.sem_no_bling === 1);
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }

@@ -93,6 +93,42 @@
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "      if (viz.size) {\n        for (let i2 = vivos.length - 1; i2 >= 0; i2--)",
    "para": "      if (false) {\n        for (let i2 = vivos.length - 1; i2 >= 0; i2--)"
+  },
+  {
+   "nome": "c16 a cancelada só é vista pelo dia de Brasília (Codex #1618)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (cancelado && (noDia || (/^\\d{4}-\\d{2}-\\d{2}$/.test(dUtc) && dUtc >= de && dUtc <= ate))) { out.cancelados.push(cod); continue; }",
+   "para": "if (cancelado && noDia) { out.cancelados.push(cod); continue; }"
+  },
+  {
+   "nome": "c17 qualquer cancelada entra, de qualquer dia",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (cancelado && (noDia || (/^\\d{4}-\\d{2}-\\d{2}$/.test(dUtc) && dUtc >= de && dUtc <= ate))) { out.cancelados.push(cod); continue; }",
+   "para": "if (cancelado) { out.cancelados.push(cod); continue; }"
+  },
+  {
+   "nome": "c18 a venda viva entra pela janela do dia UTC",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (!noDia) continue;",
+   "para": "      if (!noDia && !(dUtc >= de && dUtc <= ate)) continue;"
+  },
+  {
+   "nome": "c19 os itens do Bling só no dia de Brasília (Codex #1618)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const diasBling = [dv, /^\\d{4}-\\d{2}-\\d{2}$/.test(dUtcP) ? dUtcP : null, _diaMl.diaSeguinte(dv), _diaMl.diaAnterior(dv)]",
+   "para": "const diasBling = [dv]"
+  },
+  {
+   "nome": "c20 os itens do Bling sem a véspera",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "_diaMl.diaSeguinte(dv), _diaMl.diaAnterior(dv)].filter(",
+   "para": "_diaMl.diaSeguinte(dv)].filter("
+  },
+  {
+   "nome": "c21 achou os itens e continua procurando (o último dia vazio apaga o achado)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "          if (doBling && doBling.length) break;\n",
+   "para": ""
   }
  ]
 }
