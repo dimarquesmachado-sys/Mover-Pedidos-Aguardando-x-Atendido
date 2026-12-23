@@ -358,7 +358,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.tipo === 'BLING_FALHAS_REGISTRO_LIMPAR') {
     (async () => {
       const fora = new Set((msg.chaves || []).map(String));
-      const fica = (f) => !fora.has(String(f.empresa) + ':' + String(f.devolucaoId));
+      /* a chave do painel: `empresa:devolucao` (todas as notas daquele card — o painel antigo) ou, 2.1.34,
+         `empresa:devolucao:idDaNota` (so aquela nota: com duas notas pendentes do mesmo card, gravar uma nao limpa a outra) */
+      const fica = (f) => !fora.has(String(f.empresa) + ':' + String(f.devolucaoId)) && !fora.has(String(f.empresa) + ':' + String(f.devolucaoId) + ':' + String(f.id));
       /* 2.1.34: a limpeza que nao conseguiu ler/gravar a fila NAO responde "restam 0" — diz que nao limpou */
       try {
         const resto = await mutarFila((fila) => fila.filter(fica));

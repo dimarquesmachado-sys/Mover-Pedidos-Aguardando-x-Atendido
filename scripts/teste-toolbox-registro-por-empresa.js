@@ -215,6 +215,10 @@ const NF = () => ({ ok: true, resultado: { idNotaDevolucao: '555', numero: '1279
     await dd.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '90' } });
     await dd.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '90' } });
     assert.deepStrictEqual((dd.storage.reg_pendentes || []).map(x => x.id), ['900', '901'], '[A325] outra nota do mesmo card NAO e descartada (e a mesma nota nao duplica)');
+    const l1 = await dd.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:90:900'] });
+    assert.deepStrictEqual([l1.ok, l1.restam, (dd.storage.reg_pendentes || []).map(x => x.id).join(',')], [true, 1, '901'], '[A325] o painel limpa SO a nota que gravou (chave com a nota): a outra do mesmo card fica');
+    const l2 = await dd.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:90'] });
+    assert.deepStrictEqual([l2.ok, l2.restam], [true, 0], '  (a chave antiga, sem a nota, segue limpando o card inteiro)');
   }
   /* 4. empresa desconhecida: nada e feito, nem no Bling nem no servidor */
   {

@@ -108,6 +108,18 @@
    "para": "  return String(a.devolucaoId) === String(b.devolucaoId) && String(a.empresa) === String(b.empresa);"
   },
   {
+   "nome": "b11 limpar pela nota nao limpa",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": " && !fora.has(String(f.empresa) + ':' + String(f.devolucaoId) + ':' + String(f.id));",
+   "para": ";"
+  },
+  {
+   "nome": "b12 limpar pela nota limpa o card inteiro",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "String(f.devolucaoId) + ':' + String(f.id));",
+   "para": "String(f.devolucaoId) + ':' + String(f.id).slice(0, 0) + '900');"
+  },
+  {
    "nome": "c1 a versao nao subiu",
    "arquivo": "toolbox-extensao/manifest.json",
    "de": "\"version\": \"2.1.34\"",
