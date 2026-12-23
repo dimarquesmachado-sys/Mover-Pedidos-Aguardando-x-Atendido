@@ -17,6 +17,9 @@ faz, testa no ar e mergeia os PRs.
   lugar, contagem cíclica): o porquê, a regra e o critério de aceite de cada passo, e o que o dono ainda decide.
 - `docs/NORTE-2026-12.md` — **a fila de agora**: os 11 passos do parecer do Codex de 13/12 (Mover, Expedição, Devoluções e
   dashboard), na ordem dele, com o critério de aceite e o estado de cada um. Um PR por passo; o estado é atualizado lá.
+- `docs/AUDITORIA-CODEX-2026-12-ESTADO.md` — **o que já foi feito da auditoria do Codex de dezembro** (A001–A354, os quatro
+  repositórios): qual PR tratou cada ficha e quais seguem sem PR. Leia antes de escolher uma ficha; fechou uma, o número dela vai
+  no título do PR e a linha dela é atualizada lá (o dono, 23/12/2026: "Assim outra conversa consegue ler, saber o q foi feito").
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
 - `docs/NORTE-DRE.md` — o DRE de cada empresa (só do admin): o regime tributário por empresa, lançamentos com anexo, a
@@ -68,6 +71,11 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   A bateria roda dois testes de cada vez (`scripts/verifica-bateria.js` — de ~25 pra ~6 min); um teste que só falha junto de
   outro se caça com `VERIFICA_PARALELO=1` (um por vez, como antes).
 - `git add` arquivo por arquivo, pelo nome — **nunca `git add -A`**. `git status --short` antes de cada commit.
+- **Reserve o trabalho antes de escrever** (o dono, 23/12/2026: "de um jeito de fazer q as conversas nao colidam"): várias conversas
+  trabalham ao mesmo tempo nos quatro repositórios. Liste os PRs abertos deles (rascunhos inclusive) e, se ninguém estiver no assunto,
+  abra um **PR em rascunho** com um commit vazio e o título `PR #N — [EM ANDAMENTO] …` (o corpo diz o que vai mudar e onde). O trabalho
+  sobe nesse PR; pronto, sai o `[EM ANDAMENTO]` e o rascunho. Assunto com rascunho aberto de outra conversa: não mexa. O passo a passo
+  está em `docs/AUDITORIA-CODEX-2026-12-ESTADO.md`.
 - Pedido novo com PR aberto = PR novo. Resolveu o que motivou o PR, parou: melhoria vista no caminho vira anotação, não
   commit no mesmo PR.
 - Revisão do Codex: o 1º apontamento numa função é sintoma — revise a função inteira e suba o conserto uma vez.
