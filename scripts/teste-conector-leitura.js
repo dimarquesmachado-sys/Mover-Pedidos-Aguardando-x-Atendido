@@ -315,7 +315,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       let responde = () => ({ status: 200, corpo: { ok: true, consulta: 'x', hoje: '2026-12-23', resultado: { totais: { faturamento: 10 } } } });
       const empresas = () => [{ id: 'girassol', nome: 'Magazine Girassol', prefixo: '/girassol-backup-offline', aliases: ['girassol', 'gira'] },
         { id: 'ambtotal', nome: 'AMBTotal', prefixo: '/amb-checkout-offline', aliases: ['ambtotal', 'amb'] }, { id: 'sem-checkout', nome: 'X', prefixo: null }];
-      const K = CONS.criar({ empresas, chamar: async (metodo, caminho, corpo) => { pedidos.push([metodo, caminho, corpo]); return responde(metodo, caminho, corpo); }, saude: async () => ({ bloco: 1 }) });
+      const K = CONS.criar({ empresas, chamar: async (metodo, caminho, corpo) => { pedidos.push([metodo, caminho, corpo]); return responde(metodo, caminho, corpo); }, saude: async () => ({ bloco: 1 }), hoje: () => '2026-12-23' });
 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
@@ -392,12 +392,22 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
           unidades_sem_custo: 0, comissao: 0, frete_do_vendedor: 0, imposto: 13.87, margem: 0, margem_incompleta: true, fonte_da_comissao_e_frete: 'ausente' }]);
         assert.ok(!JSON.stringify(r).includes('João') && !JSON.stringify(r).includes('123.456'), 'campo que a rota mandasse a mais (cliente, documento) saiu pelo conector');
         assert.deepStrictEqual([r.ok, r.empresa, r.periodo, r.canal, r.pagina, r.total_paginas, r.total_pedidos], [true, 'ambtotal', { de: '2026-12-03', ate: '2026-12-03', dias: 1 }, 'magalu', 1, 3, 412]);
+        assert.deepStrictEqual(r.avisos, []);
         /* Codex #1544: fonte ausente NÃO é margem fora do total — a venda antiga com valor gravado vem "ausente" com a margem inteira.
            Os dois campos saem como a rota mandou, e a explicação não pode juntar os dois. */
         responde = () => ({ status: 200, corpo: { ok: true, pedidos: [Object.assign({}, linha, { comissao: 25.22, margem: 44.1, margem_incompleta: false, financeiro: 'ausente' })], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
         { const y = await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' });
           assert.deepStrictEqual([y.pedidos[0].fonte_da_comissao_e_frete, y.pedidos[0].margem_incompleta, y.pedidos[0].margem, y.pedidos[0].comissao], ['ausente', false, 44.1, 25.22]);
           assert.ok(/margem_incompleta/.test(y.leia) && /mesmo com a fonte ausente/.test(y.leia) && !/margem dele fica fora do total/.test(y.leia), 'a explicação diz que toda fonte ausente tira a margem do total'); }
+        /* Codex #1544 (2): a lista é da base histórica — hoje incompleto e dias recentes provisórios são DITOS */
+        { const av = async (de, ate) => (await K.executar('pedidos_do_periodo', { empresa: 'amb', de, ate })).avisos;
+          assert.deepStrictEqual(await av('2026-12-01', '2026-12-19'), [], 'período antigo com aviso de dia recente');
+          const rec = await av('2026-12-10', '2026-12-20');
+          assert.strictEqual(rec.length, 1); assert.ok(/^DIAS RECENTES: de 2026-12-20 em diante/.test(rec[0]), rec[0]);
+          assert.ok(/^DIAS RECENTES: de 2026-12-22 em diante/.test((await av('2026-12-22', '2026-12-22'))[0]));
+          const hj = await av('2026-12-20', '2026-12-23');
+          assert.strictEqual(hj.length, 2); assert.ok(/inclui hoje \(2026-12-23\)/.test(hj[0]) && /NÃO é pedido faltando/.test(hj[0])); }
+        assert.strictEqual(require('../lib/checkout/chat-analise').DIAS_RECENTES, 3, 'o teste foi escrito com 3 dias recentes');
         /* o valor que não é número não vira zero */
         responde = () => ({ status: 200, corpo: { ok: true, pedidos: [{ numero: '1', comissao: null, frete: 'x' }], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
         { const x = (await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' })).pedidos[0]; assert.strictEqual(x.comissao, null); assert.strictEqual(x.frete_do_vendedor, null); assert.strictEqual(x.margem, null); assert.strictEqual(x.pedido_no_marketplace, null); }

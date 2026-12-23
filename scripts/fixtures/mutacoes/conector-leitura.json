@@ -345,6 +345,24 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "margem_incompleta: !!(p && p.margem_incompleta),",
    "para": "margem_incompleta: !!(p && (p.margem_incompleta || p.financeiro === 'ausente')),"
+  },
+  {
+   "nome": "h11 o período com hoje sai sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (ate >= hoje) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "h12 os dias recentes saem sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (ate >= recente) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "h13 os avisos não saem na resposta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "canal: canal || 'todos', pagina, avisos, total_paginas:",
+   "para": "canal: canal || 'todos', pagina, avisos: [], total_paginas:"
   }
  ]
 }
