@@ -166,6 +166,36 @@
    "arquivo": "scripts/quadro.js",
    "de": "(m.branch && p.daqui && p.branch === m.branch)) continue;",
    "para": "(m.branch && p.branch === m.branch)) continue;"
+  },
+  {
+   "nome": "q29 lib/./a.js não é lib/a.js (Codex #1505, 4ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!parte || parte === '.') continue;",
+   "para": "    if (!parte) continue;"
+  },
+  {
+   "nome": "q30 lib//a.js não é lib/a.js",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!parte || parte === '.') continue;",
+   "para": "    if (parte === '.') continue;"
+  },
+  {
+   "nome": "q31 lib/x/../a.js não é lib/a.js",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (partes.length && partes[partes.length - 1] !== '..') partes.pop(); else partes.push('..'); continue; }",
+   "para": "partes.push('..'); continue; }"
+  },
+  {
+   "nome": "q32 a barra do fim (pasta) se perde",
+   "arquivo": "scripts/quadro.js",
+   "de": "partes.join('/') + (pasta ? '/' : '')",
+   "para": "partes.join('/')"
+  },
+  {
+   "nome": "q33 a pasta sem barra vira ficha",
+   "arquivo": "scripts/quadro.js",
+   "de": "const ehFicha = (item) => /^[A-Za-z]{1,3}\\d{1,4}$/.test(item);",
+   "para": "const ehFicha = (item) => !/[/.]/.test(item);"
   }
  ]
 }
