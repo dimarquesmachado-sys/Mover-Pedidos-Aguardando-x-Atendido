@@ -2,7 +2,8 @@
  "origem": "O DRE do mês, da receita à margem (D4) — o dono: \"não deixar duplicar\"",
  "_nota": "lib/dre-mes, a rota e o pedido por dentro",
  "testes": [
-  "scripts/teste-dre-mes.js"
+  "scripts/teste-dre-mes.js",
+  "scripts/teste-ml-billing-peca.js"
  ],
  "mutacoes": [
   {
@@ -32,7 +33,7 @@
   {
    "nome": "m5 fatura pela metade passa por inteira",
    "arquivo": "lib/dre-mes.js",
-   "de": "else if (cobre && cobre.de > de && vendeu('ml'))",
+   "de": "else if (fechado && mlAte < ate)",
    "para": "else if (false)"
   },
   {
@@ -58,6 +59,30 @@
    "arquivo": "lib/http/chamar-por-dentro.js",
    "de": "const relogio = setTimeout(() => req.destroy(new Error('a loja não respondeu a tempo')), prazoMs || 170000);",
    "para": "const relogio = 0; req.setTimeout(prazoMs || 170000, () => req.destroy(new Error('a loja não respondeu a tempo')));"
+  },
+  {
+   "nome": "m10 a carteira que parou no meio do mês vale",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (fechado && cobreS.ate < ate)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m11 a coleta com buraco emenda",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "antes && antes >= ini && era",
+   "para": "antes && era"
+  },
+  {
+   "nome": "m12 a coleta que falhou anda a marca",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "  if (!erro) {\n    const ini =",
+   "para": "  if (true) {\n    const ini ="
+  },
+  {
+   "nome": "m13 a rodada da fatura que falhou anda a marca",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (!_mlb.erros && periodos.length) base.ok_em",
+   "para": "if (periodos.length) base.ok_em"
   }
  ]
 }

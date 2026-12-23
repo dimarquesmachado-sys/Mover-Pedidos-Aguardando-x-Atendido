@@ -15,7 +15,8 @@ const { criarMlBillingDaEmpresa } = require('../lib/checkout/ml-billing');
 const { _mlbCategoria, _mlbAssuntoDoCredito } = require('../lib/checkout/ml-tarifa-categoria');
 
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
-const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x).replace(ISO, '<ts>'));
+/* `ok_em` (23/12): acréscimo de propósito nas três, a marca da rodada que leu tudo — conferido na parte da GOOD */
+const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (k === 'ok_em' ? undefined : v)).replace(ISO, '<ts>'));
 const hoje = new Date().toISOString().slice(0, 10);
 
 function ambiente() {
@@ -93,6 +94,14 @@ function original(arquivo, amb, tokenMod) {
   await comRelogioCurto(async () => { await pd.mlBillingSync(3); await aguardarFlex(() => pd._mlcred); });
   assert.ok(d2.disco['/c/_ml_billing.json'] && Object.keys(d2.disco['/c/_ml_billing.json'].tarifas).length === 3, 'GOOD: o faturamento não gravou');
   assert.ok(d2.log.some(l => l[0] === 'supa' && l[1] === 'good' && /empresa=eq\.good&/.test(l[3])), 'GOOD: os créditos do Flex não foram pro Supabase da GOOD');
+
+  /* 23/12 (Codex #1581): `ok_em` anda na rodada inteira; a que falhou num período guarda o que veio, mas não anda a marca */
+  { const marca = d2.disco['/c/_ml_billing.json'].ok_em; assert.ok(Date.parse(marca) > 0, 'a rodada boa não marcou');
+    const normal = d2.d.fetch; d2.disco['/c/_ml_billing.json'].ok_em = '2026-01-01T00:00:00.000Z';
+    d2.d.fetch = async (u) => (/details/.test(String(u)) ? { ok: false, status: 500, text: async () => 'x' } : normal(u));
+    await comRelogioCurto(async () => { await pd.mlBillingSync(3); await aguardarFlex(() => pd._mlcred); });
+    assert.ok(pd._mlb.erros > 0 && d2.disco['/c/_ml_billing.json'].ok_em === '2026-01-01T00:00:00.000Z' && d2.disco['/c/_ml_billing.json'].atualizado > '2026-01-01T00:00:00.000Z', 'a rodada que falhou andou a marca de sucesso');
+    d2.d.fetch = normal; }
 
   // ligação nas três: sem cópia sobrando; GOOD entrega as peças à fábrica
   for (const [arq, emp] of [['amb-checkout-offline/index.js', 'amb'], ['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {

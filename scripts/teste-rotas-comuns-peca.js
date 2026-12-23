@@ -59,7 +59,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
          um mês pela metade por inteiro (provado em scripts/teste-dre-mes.js). Volta pro que a empresa tinha. */
       const _l = _p.split('\n'), _n = _l.filter((x) => !/^\s*\/\* 23\/12: de quando a quando/.test(x) && !/^\s*const diasB = /.test(x));
       assert.strictEqual(_l.length - _n.length, 2, emp + ': o acréscimo do /ml-billing-resumo mudou');
-      _p = _n.join('\n').replace(' cobre: diasB.length ? { de: diasB[0], ate: diasB[diasB.length - 1] } : null,', '');
+      _p = _n.join('\n').replace(' cobre: diasB.length ? { de: diasB[0], ate: diasB[diasB.length - 1], ok_em: b.ok_em || null } : null,', '');
     }
     if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
       /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
