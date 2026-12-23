@@ -172,6 +172,30 @@
       "arquivo": "lib/ads-coleta.js",
       "de": ".sort((a, b) => (a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : 0)).pop() || null;",
       "para": ".pop() || null;"
+    },
+    {
+      "nome": "c29 período lê de novo o dia já lido",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    (f.pulado ? r.ja_tinha : r.lidos).push(dias[i]);",
+      "para": "    r.lidos.push(dias[i]);"
+    },
+    {
+      "nome": "c30 período insiste depois do erro",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "      r.nao_lidos = dias.slice(i + 1);\n      break;",
+      "para": "      r.nao_lidos = dias.slice(i + 1);\n      continue;"
+    },
+    {
+      "nome": "c31 período invertido passa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": " || x.de > x.ate) throw new L.ErroLeitura('PARAMETRO_INVALIDO', 'de e ate:",
+      "para": ") throw new L.ErroLeitura('PARAMETRO_INVALIDO', 'de e ate:"
+    },
+    {
+      "nome": "c32 o resumo por dia soma o gasto que faltou",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "cs.every((c) => c && c.metricas && typeof c.metricas[k] === 'number') ?",
+      "para": "true ?"
     }
   ]
 }
