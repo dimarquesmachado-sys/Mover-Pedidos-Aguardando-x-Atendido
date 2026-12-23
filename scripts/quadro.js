@@ -1,0 +1,234 @@
+'use strict';
+/* ============================================================================
+   scripts/quadro.js — O QUADRO DAS CONVERSAS (23/12/2026)
+
+   O dono: "De um jeito de fazer q nao colida e q sempre as conversas se leiam, e saibam o q uma fez no projeto ou esta
+   fazendo, antes de avançar. Tem como?"
+
+   As conversas do Claude não se enxergam — o que TODAS enxergam é o GitHub. O quadro mora lá:
+     · O QUE ESTÁ SENDO FEITO AGORA: uma issue aberta com a etiqueta `em-andamento`, neste repositório (o Mover), pra
+       qualquer um dos repositórios do dono — quem pegou, o quê, em qual repositório, em quais arquivos (ou fichas). É o que
+       faltava: o PR só aparece no FIM do trabalho (depois do verifica), e até lá ninguém via que alguém estava mexendo ali.
+     · O QUE ESTÁ PRA ENTRAR: os PRs abertos de cada repositório, com os arquivos que cada um toca.
+     · O QUE ACABOU DE ENTRAR: os PRs mergeados nas últimas 24 h.
+
+   Uso (de dentro do clone de qualquer um dos repositórios, ou com --repo):
+     node scripts/quadro.js ver [arquivo|ficha …]          o quadro; com arquivos, diz se COLIDE (sai com 2)
+     node scripts/quadro.js pegar --o-que "…" [--conversa "…"] [--branch x] [--mesmo-assim "por quê"] arquivo|ficha …
+                                                           confere e, sem colisão, registra (a issue); colidiu: NÃO pega — a não
+                                                           ser com --mesmo-assim e o motivo (fica escrito no registro)
+     node scripts/quadro.js soltar <nº> [--pr N] [--motivo "…"]   terminou (ou desistiu): fecha o registro
+
+   Um item é um ARQUIVO (lib/checkout/painel/guardar.html), uma PASTA (lib/checkout/painel/ — colide com tudo dentro) ou
+   uma FICHA/assunto sem barra nem ponto (A086, R08 — colide com a igual; a ficha que está no TÍTULO de um PR aberto ou
+   mergeado há pouco também conta: é o "já fizeram" que a lista de pendências desatualizada esconde). Registro parado há mais de 12 h é dito "parado":
+   continua valendo (quem decide soltar é o dono ou quem pegou), mas o aviso diz que pode estar esquecido.
+
+   Nada aqui leva segredo: o repositório é público. O texto não aceita "@" (acordaria o robô do repositório).
+   As funções de conta são puras e exportadas — scripts/teste-quadro.js roda elas sem rede.
+   ============================================================================ */
+const { execFileSync } = require('child_process');
+
+const DONO = 'dimarquesmachado-sys';
+const REPOS = {
+  mover: 'Mover-Pedidos-Aguardando-x-Atendido',
+  expedicao: 'GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling',
+  devolucoes: 'GOOD-Devolucoes-x-Marketplaces-x-NFsBLING',
+  shopee: 'ambtotal-shopee-nf-sync-x-bling',
+};
+const QUADRO = 'mover';            /* o repositório onde os registros (issues) moram */
+const ETIQUETA = 'em-andamento';
+const MARCA = '<!-- quadro v1 -->';
+const PARADO_MS = 12 * 3600000, RECENTE_MS = 24 * 3600000, MOSTRAR = 15;
+
+/* ───── as contas (puras) ───── */
+const limpo = (t, max) => String(t == null ? '' : t).replace(/@/g, '(a)').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
+const ehFicha = (item) => !/[/.]/.test(item);
+function normalizar(item) {
+  const t = String(item == null ? '' : item).trim().replace(/\\/g, '/').replace(/^\.\//, '');
+  if (!t) return '';
+  return ehFicha(t) ? t.toUpperCase() : t;
+}
+/* dois itens colidem: a mesma ficha; o mesmo arquivo; ou um é a pasta do outro */
+function itensColidem(a, b) {
+  const x = normalizar(a), y = normalizar(b);
+  if (!x || !y) return false;
+  if (ehFicha(x) || ehFicha(y)) return ehFicha(x) && ehFicha(y) && x === y;
+  if (x === y) return true;
+  const pasta = (p, q) => p.endsWith('/') ? q.startsWith(p) : q.startsWith(p + '/');
+  return pasta(x, y) || pasta(y, x);
+}
+function repoDe(nome) {
+  const t = String(nome || '').trim().toLowerCase();
+  if (REPOS[t]) return t;
+  const achado = Object.keys(REPOS).find((k) => REPOS[k].toLowerCase() === t.replace(/^.*\//, '').replace(/\.git$/, ''));
+  return achado || null;
+}
+/* o corpo do registro: texto que gente lê e a máquina relê */
+function corpoDoRegistro(r) {
+  const itens = (r.itens || []).map(normalizar).filter(Boolean);
+  return [MARCA, 'repo: ' + r.repo, 'conversa: ' + (limpo(r.conversa, 80) || 'não dita'), 'branch: ' + (limpo(r.branch, 120) || 'ainda sem'),
+    'o que: ' + limpo(r.oQue, 300)].concat(r.mesmoAssim ? ['mesmo assim: ' + limpo(r.mesmoAssim, 300)] : [], ['itens:']).concat(itens.map((i) => '- ' + limpo(i, 200))).join('\n') + '\n';
+}
+function lerRegistro(issue) {
+  const corpo = String((issue && issue.body) || '');
+  if (!corpo.includes(MARCA)) return null;
+  const campo = (n) => { const m = corpo.match(new RegExp('^' + n + ': (.*)$', 'm')); return m ? m[1].trim() : ''; };
+  const repo = repoDe(campo('repo'));
+  if (!repo) return null;
+  const depois = corpo.split(/^itens:\s*$/m)[1] || '';
+  const itens = depois.split('\n').map((l) => (l.match(/^- (.+)$/) || [])[1]).filter(Boolean).map(normalizar).filter(Boolean);
+  return { numero: issue.number, repo, conversa: campo('conversa'), branch: campo('branch'), oQue: campo('o que'), itens,
+    desde: issue.created_at || null, mexido: issue.updated_at || issue.created_at || null, url: issue.html_url || null };
+}
+/* o quadro: { registros, prs, entraram } — cada coisa com o repositório e os itens */
+function montarQuadro(d, agora) {
+  const t = Number(agora) || Date.now();
+  const registros = (d.issues || []).map(lerRegistro).filter(Boolean).map((r) => {
+    const idade = t - Date.parse(r.mexido || r.desde || 0);
+    return Object.assign(r, { parado: !(idade >= 0) || idade > PARADO_MS, horas: idade >= 0 ? Math.floor(idade / 3600000) : null });
+  });
+  const prs = [], entraram = [];
+  for (const repo of Object.keys(d.repos || {})) {
+    const x = d.repos[repo] || {};
+    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
+    for (const p of x.fechados || []) {
+      const em = Date.parse(p.merged_at || '');
+      if (!em) continue;   /* (fechado sem merge: não entrou) */
+      entraram.push({ repo, numero: p.number, titulo: limpo(p.title, 140), em: p.merged_at, fichas: fichasDoTitulo(p.title), recente: t - em >= 0 && t - em <= RECENTE_MS });
+    }
+  }
+  entraram.sort((a, b) => String(b.em).localeCompare(String(a.em)));
+  return { registros, prs, entraram, falhas: d.falhas || [] };
+}
+/* o que colide com os itens que eu quero, no repositório em que vou mexer. `meu`: o nº do meu próprio registro e a minha branch
+   (não colido comigo). O PR cujos arquivos não deram pra ler conta como colisão POSSÍVEL (não se sabe: confira) */
+function colisoes(quadro, repo, itens, meu) {
+  const quero = (itens || []).map(normalizar).filter(Boolean), m = meu || {};
+  const bate = (lista) => quero.filter((q) => (lista || []).some((i) => itensColidem(q, i)));
+  const fora = [];
+  for (const r of quadro.registros) {
+    if (r.repo !== repo || (m.registro && r.numero === m.registro) || (m.branch && r.branch === m.branch)) continue;
+    const em = bate(r.itens);
+    if (em.length) fora.push({ tipo: 'registro', numero: r.numero, quem: r.conversa, oQue: r.oQue, parado: r.parado, horas: r.horas, em });
+  }
+  for (const p of quadro.prs) {
+    if (p.repo !== repo || (m.branch && p.branch === m.branch)) continue;
+    const em = bate(p.itens);
+    if (em.length) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, em });
+    else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, incerto: true, em: [] });
+  }
+  /* a ficha que JÁ ENTROU (o título de um PR mergeado dos últimos lidos): não é pra fazer de novo */
+  for (const p of quadro.entraram) {
+    if (p.repo !== repo) continue;
+    const em = quero.filter((q) => ehFicha(q) && (p.fichas || []).includes(q));
+    if (em.length) fora.push({ tipo: 'entrou', numero: p.numero, oQue: p.titulo, em });
+  }
+  return fora;
+}
+/* as fichas ditas num título de PR ("auditoria A090", "Codex A324 + A325", "R08") */
+const fichasDoTitulo = (t) => Array.from(new Set((String(t || '').match(/\b[AR]\d{2,3}\b/g) || []).map((x) => x.toUpperCase())));
+const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+function textoDoQuadro(q) {
+  const L = ['🚦 QUADRO DAS CONVERSAS', ''];
+  L.push('EM ANDAMENTO (alguém pegou e ainda não entregou): ' + (q.registros.length || 'nada'));
+  for (const r of q.registros) L.push('  #' + r.numero + ' [' + r.repo + '] ' + r.oQue + ' — ' + r.conversa + ' · desde ' + hora(r.desde) + (r.parado ? ' · ⏳ PARADO há ' + (r.horas == null ? '?' : r.horas) + ' h (pode estar esquecido)' : '') + (r.branch && r.branch !== 'ainda sem' ? ' · branch ' + r.branch : '') + '\n      ' + (r.itens.join(', ') || '(sem itens)'));
+  L.push('', 'PRs ABERTOS (pra entrar): ' + (q.prs.length || 'nenhum'));
+  for (const p of q.prs) L.push('  [' + p.repo + '] #' + p.numero + (p.rascunho ? ' (rascunho)' : '') + ' ' + p.titulo + '\n      ' + (p.arquivosLidos ? p.itens.slice(0, 12).join(', ') + (p.itens.length > 12 ? ' … +' + (p.itens.length - 12) : '') : 'os arquivos não deram pra ler'));
+  const rec = q.entraram.filter((p) => p.recente);
+  L.push('', 'ENTRARAM NAS ÚLTIMAS 24 h: ' + (rec.length || 'nada') + (rec.length > MOSTRAR ? ' (os ' + MOSTRAR + ' mais novos)' : ''));
+  for (const p of rec.slice(0, MOSTRAR)) L.push('  [' + p.repo + '] #' + p.numero + ' ' + p.titulo + ' · ' + hora(p.em));
+  if (q.falhas.length) L.push('', '⚠️ NÃO DEU PRA LER (o quadro está incompleto nessa parte): ' + q.falhas.map((f) => f === 'registros' ? 'os registros em andamento' : 'os PRs de ' + f).join('; '));
+  return L.join('\n');
+}
+function textoDasColisoes(lista) {
+  return lista.map((c) => c.tipo === 'registro'
+    ? '  ✋ registro #' + c.numero + ' — ' + c.oQue + ' (' + c.quem + ')' + (c.parado ? ' · ⏳ parado há ' + (c.horas == null ? '?' : c.horas) + ' h: pergunte ao dono antes de passar por cima' : '') + ' · em: ' + c.em.join(', ')
+    : c.tipo === 'entrou' ? '  ✅ JÁ ENTROU no PR #' + c.numero + ' — ' + c.oQue + ' · ficha: ' + c.em.join(', ') + ' (confira antes de refazer)'
+    : c.incerto ? '  ❓ PR #' + c.numero + ' — ' + c.oQue + ' · os arquivos dele não deram pra ler: confira antes'
+      : '  ✋ PR aberto #' + c.numero + ' — ' + c.oQue + ' · em: ' + c.em.join(', ')).join('\n');
+}
+
+/* ───── a rede (o `gh` do ambiente) ───── */
+function gh(args, corpo) {
+  const out = execFileSync('gh', ['api'].concat(args), { encoding: 'utf8', input: corpo == null ? undefined : JSON.stringify(corpo), stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 });
+  return out.trim() ? JSON.parse(out) : null;
+}
+function lerTudo() {
+  const d = { issues: [], repos: {}, falhas: [] };
+  try { d.issues = gh(['repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA + '&per_page=100']).filter((i) => !i.pull_request); }
+  catch (e) { d.falhas.push('registros'); }
+  for (const repo of Object.keys(REPOS)) {
+    const base = 'repos/' + DONO + '/' + REPOS[repo], x = { abertos: [], fechados: [] };
+    try {
+      x.abertos = gh([base + '/pulls?state=open&per_page=100']);
+      for (const p of x.abertos) { try { p.arquivos = gh([base + '/pulls/' + p.number + '/files?per_page=100']).map((f) => f.filename); } catch (e) { /* fica sem: "não deram pra ler" */ } }
+      x.fechados = gh([base + '/pulls?state=closed&sort=updated&direction=desc&per_page=40']);
+    } catch (e) { d.falhas.push(repo); }
+    d.repos[repo] = x;
+  }
+  return d;
+}
+function repoDaqui() {
+  try { return repoDe(execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch (e) { return null; }
+}
+function branchDaqui() {
+  try { const b = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); return b && b !== 'HEAD' ? b : ''; } catch (e) { return ''; }
+}
+function argumentos(v) {
+  const o = { _: [] };
+  for (let i = 0; i < v.length; i++) {
+    const m = String(v[i]).match(/^--([a-z-]+)$/);
+    if (m) o[m[1]] = i + 1 < v.length && !/^--/.test(v[i + 1]) ? v[++i] : true; else o._.push(v[i]);
+  }
+  return o;
+}
+
+function principal(argv) {
+  const cmd = argv[0] || 'ver', a = argumentos(argv.slice(1));
+  const repo = a.repo ? repoDe(a.repo) : repoDaqui();
+  if (cmd === 'ver' || cmd === 'pegar') {
+    const q = montarQuadro(lerTudo(), Date.now());
+    console.log(textoDoQuadro(q));
+    const itens = a._.map(normalizar).filter(Boolean);
+    if (!itens.length && cmd === 'ver') return 0;
+    if (!repo) { console.error('\n✗ em qual repositório? rode de dentro do clone ou diga --repo ' + Object.keys(REPOS).join('|')); return 1; }
+    const branch = a.branch === true ? '' : a.branch || branchDaqui();
+    const col = colisoes(q, repo, itens, { branch });
+    console.log('\nVOU MEXER em [' + repo + ']: ' + itens.join(', '));
+    /* só o que não leu DESTE repositório (ou os registros) impede dizer "livre": outro repositório fora do alcance não trava este */
+    const cego = q.falhas.includes('registros') || q.falhas.includes(repo);
+    const assim = a['mesmo-assim'] && a['mesmo-assim'] !== true ? limpo(a['mesmo-assim'], 200) : '';
+    if (col.length) {
+      console.log('✗ COLIDE — não avance sem resolver:\n' + textoDasColisoes(col));
+      if (cmd !== 'pegar' || !assim) return 2;
+      console.log('… pegando MESMO ASSIM: ' + assim);
+    }
+    if (cego) { console.log('✗ o quadro não leu ' + (q.falhas.includes('registros') ? 'os registros' : 'os PRs de ' + repo) + ': não dá pra dizer que está livre. Tente de novo.'); return 3; }
+    if (!col.length)
+console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e nenhuma dessas fichas entrou há pouco.');
+    if (cmd === 'ver') return 0;
+    if (!itens.length || !a['o-que'] || a['o-que'] === true) { console.error('✗ pegar precisa de --o-que "…" e de pelo menos um arquivo ou ficha'); return 1; }
+    const base = 'repos/' + DONO + '/' + REPOS[QUADRO];
+    try { gh([base + '/labels', '--method', 'POST', '--input', '-'], { name: ETIQUETA, color: 'fbca04', description: 'Quadro das conversas: trabalho em andamento' }); } catch (e) { /* já existe */ }
+    const i = gh([base + '/issues', '--method', 'POST', '--input', '-'], { title: limpo('🚧 [' + repo + '] ' + a['o-que'], 120), labels: [ETIQUETA], body: corpoDoRegistro({ repo, conversa: a.conversa === true ? '' : a.conversa, branch, oQue: a['o-que'], itens, mesmoAssim: col.length ? assim + ' (colidia com ' + col.map((c) => '#' + c.numero).join(', ') + ')' : '' }) });
+    console.log('✓ PEGO: registro #' + i.number + ' — ' + i.html_url + '\n  Ao abrir o PR, ponha "Quadro: #' + i.number + '" no corpo; ao terminar (ou desistir): node scripts/quadro.js soltar ' + i.number);
+    return 0;
+  }
+  if (cmd === 'soltar') {
+    const n = Number(a._[0]);
+    if (!Number.isInteger(n) || n <= 0) { console.error('✗ soltar <nº do registro>'); return 1; }
+    const base = 'repos/' + DONO + '/' + REPOS[QUADRO];
+    const i = gh([base + '/issues/' + n]);
+    if (!lerRegistro(i) || !(i.labels || []).some((l) => l.name === ETIQUETA)) { console.error('✗ a #' + n + ' não é um registro do quadro'); return 1; }
+    gh([base + '/issues/' + n + '/comments', '--method', 'POST', '--input', '-'], { body: limpo('Solto' + (a.pr && a.pr !== true ? ' — entregue no PR #' + limpo(a.pr, 10) : '') + (a.motivo && a.motivo !== true ? ' — ' + a.motivo : '') + '.', 300) });
+    gh([base + '/issues/' + n, '--method', 'PATCH', '--input', '-'], { state: 'closed' });
+    console.log('✓ solto: registro #' + n);
+    return 0;
+  }
+  console.error('uso: node scripts/quadro.js ver|pegar|soltar … (o cabeçalho do arquivo explica)');
+  return 1;
+}
+
+module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, textoDoQuadro, textoDasColisoes, argumentos };
+if (require.main === module) { try { process.exitCode = principal(process.argv.slice(2)); } catch (e) { console.error('✗ o quadro não rodou: ' + String(e.message || e).split('\n')[0].slice(0, 200)); process.exitCode = 3; } }

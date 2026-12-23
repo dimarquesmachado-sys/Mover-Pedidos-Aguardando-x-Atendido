@@ -1,0 +1,87 @@
+{
+ "origem": "23/12/2026 — o quadro das conversas (o dono: \"De um jeito de fazer q nao colida e q sempre as conversas se leiam … antes de avançar\")",
+ "_nota": "scripts/quadro.js — as contas puras: itensColidem, lerRegistro, montarQuadro, colisoes",
+ "testes": [
+  "scripts/teste-quadro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 a pasta não pega o arquivo de dentro",
+   "arquivo": "scripts/quadro.js",
+   "de": "  return pasta(x, y) || pasta(y, x);",
+   "para": "  return false;"
+  },
+  {
+   "nome": "q2 pedaço de nome vira pasta",
+   "arquivo": "scripts/quadro.js",
+   "de": "p.endsWith('/') ? q.startsWith(p) : q.startsWith(p + '/')",
+   "para": "q.startsWith(p)"
+  },
+  {
+   "nome": "q3 colide com outro repositório",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (r.repo !== repo || (m.registro && r.numero === m.registro)",
+   "para": "if ((m.registro && r.numero === m.registro)"
+  },
+  {
+   "nome": "q4 colido comigo (a minha branch)",
+   "arquivo": "scripts/quadro.js",
+   "de": "|| (m.branch && r.branch === m.branch)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "q5 a ficha que já entrou não é dita",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (em.length) fora.push({ tipo: 'entrou',",
+   "para": "if (false) fora.push({ tipo: 'entrou',"
+  },
+  {
+   "nome": "q6 o fechado sem merge conta como entregue",
+   "arquivo": "scripts/quadro.js",
+   "de": "      if (!em) continue;   /* (fechado sem merge: não entrou) */\n",
+   "para": ""
+  },
+  {
+   "nome": "q7 o registro parado deixa de valer",
+   "arquivo": "scripts/quadro.js",
+   "de": "    const em = bate(r.itens);\n    if (em.length) fora.push({ tipo: 'registro',",
+   "para": "    const em = r.parado ? [] : bate(r.itens);\n    if (em.length) fora.push({ tipo: 'registro',"
+  },
+  {
+   "nome": "q8 o parado não é dito",
+   "arquivo": "scripts/quadro.js",
+   "de": "parado: !(idade >= 0) || idade > PARADO_MS,",
+   "para": "parado: false,"
+  },
+  {
+   "nome": "q9 a issue qualquer vira registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "  if (!corpo.includes(MARCA)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "q10 o @ passa (acorda o robô)",
+   "arquivo": "scripts/quadro.js",
+   "de": ".replace(/@/g, '(a)')",
+   "para": ""
+  },
+  {
+   "nome": "q11 o PR sem arquivos lidos conta como livre",
+   "arquivo": "scripts/quadro.js",
+   "de": "else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push(",
+   "para": "else if (false) fora.push("
+  },
+  {
+   "nome": "q12 a ficha do título do PR aberto não conta",
+   "arquivo": "scripts/quadro.js",
+   "de": ".filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos:",
+   "para": ".filter(Boolean), arquivosLidos:"
+  },
+  {
+   "nome": "q13 ficha colide com arquivo de nome parecido",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (ehFicha(x) || ehFicha(y)) return ehFicha(x) && ehFicha(y) && x === y;",
+   "para": "if (ehFicha(x) && ehFicha(y)) return x === y;\n  if (ehFicha(x) || ehFicha(y)) return y.toUpperCase().includes(x.toUpperCase());"
+  }
+ ]
+}

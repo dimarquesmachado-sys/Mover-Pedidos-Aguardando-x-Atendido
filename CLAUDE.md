@@ -169,6 +169,25 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 
+## O quadro das conversas — antes de avançar (o dono — 23/12/2026)
+
+"De um jeito de fazer q nao colida e q sempre as conversas se leiam, e saibam o q uma fez no projeto ou esta fazendo, antes de
+avançar." Várias conversas trabalham ao mesmo tempo nos mesmos repositórios e não se enxergam; o que todas enxergam é o GitHub.
+O quadro (`scripts/quadro.js`, com `gh`) mostra o que está **em andamento** (registros: issues `em-andamento` neste
+repositório, valendo pra todos os repositórios do dono), o que está **pra entrar** (PRs abertos, com os arquivos) e o que
+**entrou** nas últimas 24 h. Vale pra Mover, Expedição, Devoluções e Shopee — de qualquer conversa.
+
+- **Ao começar a conversa e antes de cada tarefa:** `node scripts/quadro.js ver` — leia o que as outras fizeram e estão fazendo.
+- **Antes de escrever a 1ª linha:** `node scripts/quadro.js pegar --o-que "…" --conversa "o nome desta conversa" <arquivos e fichas>`
+  (`--repo expedicao|devolucoes|shopee` se o trabalho é em outro repositório). Arquivo, pasta (`lib/checkout/`) ou ficha (`A150`,
+  `R08`). **Colidiu, não avance:** pegue outra coisa, espere o PR do outro entrar, ou diga ao dono. A ficha que aparece como
+  "✅ JÁ ENTROU" é trabalho feito — confira no código antes de refazer (a lista de pendências pode estar atrasada).
+  `--mesmo-assim "por quê"` só quando o encontro é sabido e não atrapalha (trechos diferentes do mesmo arquivo) — fica escrito.
+- **No PR:** `Quadro: #N` no corpo. **Terminou ou desistiu:** `node scripts/quadro.js soltar N [--pr NNN]`. Registro esquecido
+  trava os outros — o quadro o chama de "parado" depois de 12 h, mas só quem pegou ou o dono o solta.
+- Antes de TODO push em PR: `git ls-remote` da branch — se outro empurrou, leia o que entrou e junte por cima; nunca force-push.
+- O quadro não substitui ler o código: ele diz QUEM está onde; o que foi feito está nos PRs e nos arquivos.
+
 ## Documentação viva
 
 - Mexeu num módulo do `lib/` e o papel dele mudou → corrija a linha dele em `docs/MODULOS.md`.
