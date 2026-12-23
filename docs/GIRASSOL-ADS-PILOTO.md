@@ -475,7 +475,7 @@ novo. O diário guarda o `proposta_id`. Mutações da gaiola unificada: 22/22.
 ### Etapa 3 — o cliente de leitura do Product Ads (`lib/ads-leitura.js`, 15/12)
 
 Só as rotas vigentes da documentação (campanhas e Ad Groups, `ad_group_id`, `api-version: 2`); a família desligada em
-27-30/05/2026 numa lista negra conferida em toda URL; a rota do anunciante marcada A CONFIRMAR (recusada). Só o
+27-30/05/2026 numa lista negra conferida em toda URL; a rota do anunciante marcada A CONFIRMAR (recusada) — conferida e liberada em 22/12/2026 (`Api-Version: 1`, mutações 26/26). Só o
 transporte SIMULADO existe — a leitura real espera o dono autorizar `docs/PRODUCT-ADS-LEITURA-AUTORIZACAO.md` (rotas,
 finalidade, volume, campos, retenção, pendências contratuais e técnicas). Mutações 21/21.
 
