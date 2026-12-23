@@ -86,6 +86,8 @@
   .rot-p{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--linha);padding:6px 0 4px;margin-top:6px}
   .rot-n{flex:none;min-width:22px;font-weight:700;color:var(--girassol)} .rot-c{flex:1;min-width:0} .rot-c b.pos{color:var(--texto);font-size:15px;white-space:nowrap}
   .rot-c .lin{color:var(--texto)} .rot-c .lin .sub{font-size:12px}
+  .rot-p.prox{border-left:3px solid var(--girassol);padding-left:6px;margin-left:-9px} .rot-p.feita,.rot-c .lin.feita{opacity:.55}
+  .rot-c .lin{margin-top:2px} button.rot-g{font-size:13px;min-height:32px;padding:3px 10px;margin:2px 0 0 4px;white-space:nowrap;border-color:var(--girassol)}
   a.rot-m{flex:none;font-size:12px;color:var(--calmo);text-decoration:none;border:1px solid var(--linha);border-radius:8px;padding:4px 8px;white-space:nowrap}
   #msgAcao:empty{display:none}   /* (o que o 📥 Guardar e o "não vem" disseram: só quando há o que dizer) */
   .sub{font-size:13px;color:var(--calmo)}
@@ -495,7 +497,7 @@ async function abrirRoteiro(refazer){
   if (roteiro && !refazer) { roteiro = null; mostrar(ultima); return; }
   if (!ultima) return;
   const grupos = gruposDoRoteiro(ultima.notas);
-  const rt = { linhas: [], carregando: true, parado: null, de: assinaturaDe(grupos), total: grupos.length };
+  const rt = { linhas: [], carregando: true, parado: null, de: assinaturaDe(grupos), total: grupos.length, esp: Object.fromEntries(grupos.map((g) => [g.k, g.falta])), feito: {}, abater: [] };   /* (23/12: `esp`, `feito`, `abater` — o roteiro como lista de trabalho, abaixo) */
   roteiro = rt; mostrar(ultima);
   const dadas = [];
   for (const g of grupos) {
@@ -538,6 +540,51 @@ function paradasDoRoteiro(rt){
   }
   return { paradas: Object.keys(mapa).sort().map((codigo) => ({ codigo, itens: mapa[codigo] })), sem };
 }
+/* ═══ 23/12 — O ROTEIRO É A LISTA DE TRABALHO. O dono, com o roteiro aberto em cima e os cards das notas embaixo: "o estoquista cria o
+   roteiro, depois embaixo tem q ficar caçando procurando o produto, aí sim bipar, depois subir de novo pro roteiro, ver qual o próximo
+   item, depois descer e buscar nos cards onde q tá... enfim, complicado. olha como é o fluxo do separação de produtos do checkout … o
+   estoquista vai caminhando e só bipando e separando... no devoluções tinha q ser parecido … q ele também consiga parar … qqer coisa
+   remonta numa próxima lista". Cada linha de cada parada tem o 📥 Guardar DELA: abre o mesmo quadro do 📥 Guardar da nota (bipa a posição,
+   diz quantas — o servidor é o mesmo, com as mesmas travas), já sabendo a posição do roteiro (ela não é "fora da sugestão") e com a
+   quantidade da parada no campo. Guardou: a linha vira ✅, a próxima fica marcada, e o roteiro NÃO é refeito (as paradas que ele já leu não
+   mudam de lugar no caminho). Parar é fechar: abrir de novo monta com o que falta.
+   `rt.feito`: 'SKU|posição' → peças guardadas ali por este roteiro; `rt.esp`: SKU → o que o roteiro espera que falte (o que faltava quando
+   foi montado, menos o que ele guardou): a lista que não bate com isso é a que "mudou" (outra pessoa guardou, chegou nota) — `rt.de`;
+   `rt.abater`: o guardado que ainda espera a lista nova pra descontar do `esp` (senão o aviso de "mudou" piscaria entre os dois) ═══ */
+const chaveRot = (k, pos) => k + '|' + pos;
+/* a linha da nota que ainda tem este produto pra guardar (a 1ª, na ordem da tela) → { id, i, falta } | null; e o total que falta dele */
+function alvoDoRoteiro(k){
+  for (const n of (ultima && Array.isArray(ultima.notas) ? ultima.notas : [])) {
+    if (!temPlano(n)) continue;
+    for (let i = 0; i < n.itens.length; i++) { const it = n.itens[i]; if (guardavel(it) && chave(it.codigo) === k && faltaDe(it) > 0) return { id: n.id, i, falta: faltaDe(it) }; }
+  }
+  return null;
+}
+const faltaDoProduto = (k) => { const g = ultima ? gruposDoRoteiro(ultima.notas).find((x) => x.k === k) : null; return g ? g.falta : 0; };
+/* quanto ainda falta pôr NESTA linha da parada: o da parada menos o que o roteiro já guardou ali, nunca mais do que falta do produto */
+const restaNaLinha = (rt, x, pos) => Math.max(0, Math.min(x.pecas - (rt.feito[chaveRot(x.g.k, pos)] || 0), faltaDoProduto(x.g.k)));
+function guardarDoRoteiro(k, pos){
+  const rt = roteiro;
+  if (!rt || rt.carregando || ocupado || gu) return;
+  const p = paradasDoRoteiro(rt).paradas.find((y) => y.codigo === pos), x = p && p.itens.find((y) => y.g.k === k && restaNaLinha(rt, y, pos) > 0);
+  const alvo = alvoDoRoteiro(k), l = rt.linhas.find((y) => y.g.k === k);
+  if (!x || !alvo || !l || !l.r) return;
+  abrirGuardar(alvo.id, alvo.i, { rt, k, pos, tipo: x.tipo, pecas: Math.min(restaNaLinha(rt, x, pos), alvo.falta), r: l.r });
+}
+/* o guardado que saiu do roteiro: na posição da parada, a linha anda; em outra (ele bipou outra, com o porquê), só o que falta muda */
+function roteiroGuardou(g0, n){
+  const rt = g0.rot && g0.rot.rt;
+  if (!rt) return;   /* (o roteiro fechado ou refeito no meio: o guardado anda o DELE, que ninguém mais mostra — o novo vê a lista mudada e avisa) */
+  if (g0.pos === g0.rot.pos) rt.feito[chaveRot(g0.rot.k, g0.rot.pos)] = (rt.feito[chaveRot(g0.rot.k, g0.rot.pos)] || 0) + n;
+  rt.abater.push({ k: g0.rot.k, n });
+}
+/* com a lista nova na mão: o que o roteiro guardou sai do que ele espera que falte */
+function abaterDoRoteiro(){
+  const rt = roteiro;
+  if (!rt || !rt.abater.length) return;
+  for (const x of rt.abater.splice(0)) rt.esp[x.k] = Math.max(0, (rt.esp[x.k] || 0) - x.n);
+  rt.de = Object.keys(rt.esp).filter((k) => rt.esp[k] > 0).map((k) => k + ':' + rt.esp[k]).sort().join('|');
+}
 function roteiroBotaoHtml(aGuardar){
   if (!roteiro && !aGuardar.some(temPlano)) return '';
   return '<button type="button" data-acao="roteiro" aria-expanded="' + !!roteiro + '">' + (roteiro ? '▴ Fechar roteiro' : '🧭 Guardar tudo (roteiro)') + '</button>';   /* (23/12, o dono: "só roteiro não diz mta coisa … algo mais objetivo mas q contemple toda ideia de agrupar todos produtos devoluções e aí sim guardar todos de uma vez nesse roteiro") */
@@ -549,13 +596,25 @@ function roteiroHtml(){
   const { paradas, sem } = paradasDoRoteiro(rt);
   let h = '<div class="plano"><div class="pl-tit">🧭 Guardar tudo de uma vez <span class="sub">· todas as notas, na ordem de andar · nada fica reservado</span></div>';
   if (rt.de !== assinaturaDe(gruposDoRoteiro(ultima.notas))) h += '<div class="pl-it pl-av">⚠️ A lista mudou depois deste roteiro (alguma coisa foi guardada, ou chegou nota). <button type="button" data-acao="roteiro-refazer">🔄 Refazer</button></div>';
-  h += paradas.map((p, i) => '<div class="rot-p"><span class="rot-n">' + (i + 1) + '.</span><div class="rot-c"><b class="pos">' + esc(p.codigo) + '</b>' +
-    p.itens.map((x) => '<div class="lin">' + x.tipo + ' <b>' + (x.caixas ? plural(x.caixas, 'cx', 'cx') + ' (' + num(x.pecas) + ')' : num(x.pecas)) + '</b> × ' + nomeDe(x.g) + (x.abrir ? ' <span class="sub">· abra ' + plural(x.abrir, 'caixa', 'caixas') + '</span>' : '') + '</div>').join('') +
-    '</div><a class="rot-m" href="' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(p.codigo)) + '" target="_blank" rel="noopener" title="Ver onde fica no mapa do galpão">🗺️ Mapa</a></div>').join('');
+  /* (23/12) cada linha com o que FALTA pôr nela e o 📥 Guardar dela; a que o roteiro já guardou, ✅; a 1ª parada com o que fazer é a próxima */
+  let proxima = -1;
+  const linhaHtml = (p, x) => {
+    const resta = restaNaLinha(rt, x, p.codigo), feito = rt.feito[chaveRot(x.g.k, p.codigo)] || 0;
+    const quanto = !resta ? num(x.pecas) : x.caixas && resta === x.pecas ? plural(x.caixas, 'cx', 'cx') + ' (' + num(x.pecas) + ')' : num(resta);
+    const bt = resta && !rt.carregando && alvoDoRoteiro(x.g.k) ? ' <button type="button" class="rot-g" data-acao="rot-guardar" data-k="' + esc(x.g.k) + '" data-pos="' + esc(p.codigo) + '">📥 Guardar</button>' : '';
+    return '<div class="lin' + (resta ? '' : ' feita') + '">' + (resta ? x.tipo : '✅') + ' <b>' + quanto + '</b> × ' + nomeDe(x.g) + (resta && x.abrir ? ' <span class="sub">· abra ' + plural(x.abrir, 'caixa', 'caixas') + '</span>' : '') +
+      (resta && feito ? ' <span class="sub">· já foram ' + num(feito) + '</span>' : '') + (!resta && !feito ? ' <span class="sub">· já guardado</span>' : '') + bt + '</div>';
+  };
+  h += paradas.map((p, i) => {
+    const aberta = p.itens.some((x) => restaNaLinha(rt, x, p.codigo) > 0);
+    if (aberta && proxima < 0) proxima = i;
+    return '<div class="rot-p' + (!aberta ? ' feita' : proxima === i ? ' prox' : '') + '"><span class="rot-n">' + (i + 1) + '.</span><div class="rot-c"><b class="pos">' + esc(p.codigo) + '</b>' + p.itens.map((x) => linhaHtml(p, x)).join('') +
+      '</div><a class="rot-m" href="' + esc(MOD + '/localizacao?pos=' + encodeURIComponent(p.codigo)) + '" target="_blank" rel="noopener" title="Ver onde fica no mapa do galpão">🗺️ Mapa</a></div>';
+  }).join('');
   if (rt.carregando) h += '<div class="pl-it">montando o roteiro… (' + rt.linhas.length + ' de ' + rt.total + (rt.total === 1 ? ' produto' : ' produtos') + ')</div>';
   if (rt.parado) h += '<div class="pl-it pl-av">⚠️ O roteiro parou aqui: ' + esc(rt.parado) + '</div>';
   if (sem.length) h += '<div class="pl-it"><div class="pl-av">⚠️ Sem lugar no roteiro — escolha na hora, pelo 📥 Guardar de cada um:</div>' + sem.map((x) => '<div class="lin">' + nomeDe(x.g) + ' — ' + esc(x.texto) + '</div>').join('') + '</div>';
-  if (!rt.carregando && !rt.parado) h += '<div class="pl-tot">' + (paradas.length ? 'Total: ' + plural(paradas.length, 'parada', 'paradas') + ' · ' + plural(rt.linhas.length, 'produto', 'produtos') : 'Nenhuma posição sugerida') + '</div>';
+  if (!rt.carregando && !rt.parado) h += '<div class="pl-tot">' + (paradas.length ? 'Total: ' + plural(paradas.length, 'parada', 'paradas') + ' · ' + plural(rt.linhas.length, 'produto', 'produtos') + (proxima < 0 ? ' · ✅ tudo guardado' : (() => { const f = paradas.filter((p) => !p.itens.some((x) => restaNaLinha(rt, x, p.codigo) > 0)).length; return f ? ' · ✅ ' + num(f) + ' de ' + num(paradas.length) : ''; })()) : 'Nenhuma posição sugerida') + '</div>';
   /* os avisos do servidor (o que não leu em cada empresa, as medidas, os de cada produto), cada um uma vez */
   const avs = [];
   for (const l of rt.linhas) {
@@ -641,6 +700,7 @@ async function carregar(calado){
     const r = await api('/guardar-notas');
     if (v !== vez) return;
     if (calado === true) telaEm = new Date().toISOString();
+    abaterDoRoteiro();   /* (23/12: o que o roteiro guardou, descontado com a lista nova na mão) */
     mostrar(r);
     abrirPlanosSozinho();   /* (22/12: o 📍 Onde guardar já vem aberto) */
     if (refazDepois) { refazDepois = false; refazerPlanos(); }   /* (23/12: depois do guardado, com a lista nova) */
@@ -1001,7 +1061,7 @@ function sugeridasDe(r){
 function foraDaSugestao(g0, cod){
   const r = g0 && g0.sug;
   if (!r) return null;
-  const s = sugeridasDe(r);
+  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: [g0.rot.pos] } : sugeridasDe(r);   /* (23/12: pelo roteiro, valem a parada e as outras posições que ele deu a este produto) */
   if (!s.todas.length || s.todas.indexOf(cod) >= 0) return null;
   const embaixo = r.embaixo === 'tudo' || r.embaixo === 'parte' ? r.embaixo : null;
   return { primeiras: s.primeiras.slice(0, 3), alto: embaixo && Array.isArray(r.alto) && r.alto.indexOf(cod) >= 0 ? embaixo : null };
@@ -1022,16 +1082,19 @@ function guMotivoVoltar(){
   mostrarGuardar();
   $('fGuPos').focus();
 }
-function abrirGuardar(id, i){
+function abrirGuardar(id, i, rot){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
   /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
      defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null };
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null, rot: rot || null };
   /* (17/12, 6g2b1) 💡 onde guardar o que falta: pedida agora, entra quando chega (a quantidade que não é um número inteiro de peças — a
      unidade do Bling em kg, metro — não tem sugestão: a conta é de peças) */
-  if (Number.isInteger(gu.falta) && gu.falta >= 1 && gu.falta <= 1000000) { gu.sugHtml = '<div class="sg-tit">💡 Procurando onde guardar…</div>'; carregarSugestao(gu); }
+  /* (23/12) aberto pelo 🧭 roteiro: a posição é a da parada — a resposta do servidor é a que o roteiro já tem (nada é pedido de novo, e o
+     que o roteiro deu a este produto não é "fora da sugestão") */
+  if (gu.rot) { gu.sug = gu.rot.r; gu.sugHtml = '<div class="sg-tit">🧭 Do roteiro</div><div class="sg-parte">' + gu.rot.tipo + ' <b>' + num(gu.rot.pecas) + '</b> → <span class="sg-pos">📍 ' + esc(gu.rot.pos) + '</span></div>'; }
+  else if (Number.isInteger(gu.falta) && gu.falta >= 1 && gu.falta <= 1000000) { gu.sugHtml = '<div class="sg-tit">💡 Procurando onde guardar…</div>'; carregarSugestao(gu); }
   $('guDica').hidden = !gu.dev;
   $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
   $('fGuPos').value = ''; $('fGuQtd').value = '';
@@ -1112,7 +1175,7 @@ async function guPosBipada(){
       return;
     }
     Object.assign(g0, { passo: 'qtd', pos: cod, ja: it ? it.qtd : null, tirar: null, defeito: false, motivo: null });
-    $('fGuQtd').value = '';
+    $('fGuQtd').value = g0.rot && cod === g0.rot.pos ? String(g0.rot.pecas) : '';   /* (23/12: na posição da parada, a quantidade dela já vem — é só confirmar) */
     dizer('', '', 'msgGuardar');
     mostrarGuardar();
     /* (Codex #1476) "já está lá" é o PRODUTO, não a linha: a caixa 2 dele na posição (`PUFE-parte2`, com `do_volume: 'PUFE'`) é ele —
@@ -1175,6 +1238,7 @@ async function guEnviar(tirarPessoa){
     if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     if (r.peso_aviso) aviso += ' — ⚖️ ' + r.peso_aviso;   /* (21/12, 6h2: o peso da posição que não se sabe inteiro) */
     dizer(aviso, (r.bling && r.bling.ok === false) || r.peso_aviso ? 'alerta' : 'ok', 'msgAcao');
+    roteiroGuardou(g0, n);   /* (23/12: a linha do roteiro anda) */
     refazDepois = true;   /* (23/12: o que foi guardado muda o que falta e o lugar que sobra) */
     perguntas = 0; carregar();
   } catch (e) {
@@ -1271,6 +1335,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'plano' && ultima) abrirPlano(bt.dataset.id);   /* (17/12, 6g3b) */
   else if (a === 'roteiro' && ultima) abrirRoteiro(false);   /* (22/12) */
   else if (a === 'roteiro-refazer' && ultima) abrirRoteiro(true);
+  else if (a === 'rot-guardar' && ultima) guardarDoRoteiro(bt.dataset.k, bt.dataset.pos);   /* (23/12) */
   else if (a === 'origem' && ultima) abrirOrigem(bt.dataset.id);   /* (21/12) */
   else if (a === 'atualizar') atualizarAgora(bt);   /* (22/12) */
   else if (a === 'fora-nao' && ultima) { perguntaFora = null; mostrar(ultima); }
