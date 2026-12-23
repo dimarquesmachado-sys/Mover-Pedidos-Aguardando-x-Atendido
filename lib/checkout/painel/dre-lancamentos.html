@@ -138,7 +138,8 @@ const cat = (id) => D.categorias.find((c) => c.id === id) || { nome: id, tipo: '
 const socio = (id) => (D.socios.find((s) => s.id === id) || { nome: '' }).nome;
 const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const tamanho = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
-const achar = (id) => D.lancamentos.concat(D.apagados).find((l) => l.id === id);
+/* D.salvo: o que o servidor acabou de devolver quando a lista não conseguiu se atualizar depois — vale mais que a linha velha (Codex #1534) */
+const achar = (id) => (D.salvo ? [D.salvo] : []).concat(D.lancamentos, D.apagados).find((l) => l.id === id);
 
 function linha(l){
   const c = cat(l.categoria), atrasado = !l.apagado && l.status === 'previsto' && l.vencimento && l.vencimento < hoje();
@@ -258,6 +259,7 @@ async function carregar(m, depois){
     const r = await api('/dre-lancamentos-ler' + (m ? '?mes=' + m : ''));
     if (eu !== vez) return;   /* outro mês foi pedido enquanto este vinha */
     guardarLado(); D = r; mes = r.mes; alvo = null; dizer(''); desenhar(); if (depois) depois();
+    return true;
   } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } }
   finally { if (eu === vez) { $('lista').inert = false; $('novo').disabled = !D; } }
 }
@@ -276,9 +278,10 @@ async function gravar(corpo, feito, arquivos, reabrir){
       try { l = await enviarAnexo(l, faltam[0]); faltam.shift(); } catch (e) { falha = e; break; }
     }
     fechar();
-    await carregar(falha ? l.mes : mes);
+    const atualizou = await carregar(falha ? l.mes : mes);
+    if (!atualizou) D.salvo = l;   /* sem isso o formulário não acharia o lançamento e o arquivo escolhido se perderia */
     if (falha || reabrir) abrir({ id: l.id, arquivos: faltam });
-    if (falha) { const t = 'O lançamento está salvo, mas "' + faltam[0].arquivo.name + '" não subiu: ' + falha.message; if ($('msg-form')) diz(t, 'erro'); else dizer(t, 'erro'); }
+    if (falha) { const t = 'O lançamento está salvo, mas "' + faltam[0].arquivo.name + '" não subiu: ' + falha.message + (atualizou ? '' : ' (a lista também não atualizou)') + ' — o arquivo continua aqui'; if ($('msg-form')) diz(t, 'erro'); else dizer(t, 'erro'); }
     else if (!$('msg').textContent) dizer('✓ ' + feito + (l.mes !== mes ? ' em ' + mesBR(l.mes) : ''), 'ok');
   } catch (e) { diz('Não salvou: ' + e.message, 'erro'); }
   finally { ocupado = false; $('corpo').inert = false; $('novo').disabled = !D; if (D) { guardarLado(); desenhar(); lugar(); } }
