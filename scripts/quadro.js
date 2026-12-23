@@ -13,7 +13,8 @@
      · O QUE ACABOU DE ENTRAR: os PRs mergeados nas últimas 24 h.
 
    Uso (de dentro do clone de qualquer um dos repositórios, ou com --repo):
-     node scripts/quadro.js ver [arquivo|ficha …]          o quadro; com arquivos, diz se COLIDE (sai com 2)
+     node scripts/quadro.js ver [--registro N] [arquivo|ficha …]   o quadro; com arquivos, diz se COLIDE (sai com 2);
+                                                           --registro N: o MEU registro (não colido com ele)
      node scripts/quadro.js pegar --o-que "…" [--conversa "…"] [--branch x] [--mesmo-assim "por quê"] arquivo|ficha …
                                                            confere e, sem colisão, registra (a issue); colidiu: NÃO pega — a não
                                                            ser com --mesmo-assim e o motivo (fica escrito no registro)
@@ -101,14 +102,16 @@ function montarQuadro(d, agora) {
   entraram.sort((a, b) => String(b.em).localeCompare(String(a.em)));
   return { registros, prs, entraram, falhas: d.falhas || [] };
 }
-/* o que colide com os itens que eu quero, no repositório em que vou mexer. `meu`: o nº do meu próprio registro e a minha branch
-   (não colido comigo). O PR cujos arquivos não deram pra ler conta como colisão POSSÍVEL (não se sabe: confira) */
+/* o que colide com os itens que eu quero, no repositório em que vou mexer. `meu`: o NÚMERO do meu próprio registro (`--registro N`)
+   e a minha branch. Não colido com o MEU registro — que é o do número, nunca "o da mesma branch" (Codex #1505: outra conversa pode
+   estar na mesma branch, e o registro dela vale) — nem com o PR da minha branch (é o PR em que estou trabalhando). O PR cujos
+   arquivos não deram pra ler conta como colisão POSSÍVEL (não se sabe: confira) */
 function colisoes(quadro, repo, itens, meu) {
   const quero = (itens || []).map(normalizar).filter(Boolean), m = meu || {};
   const bate = (lista) => quero.filter((q) => (lista || []).some((i) => itensColidem(q, i)));
   const fora = [];
   for (const r of quadro.registros) {
-    if (r.repo !== repo || (m.registro && r.numero === m.registro) || (m.branch && r.branch === m.branch)) continue;
+    if (r.repo !== repo || (m.registro && r.numero === m.registro)) continue;
     const em = bate(r.itens);
     if (em.length) fora.push({ tipo: 'registro', numero: r.numero, quem: r.conversa, oQue: r.oQue, parado: r.parado, horas: r.horas, em });
   }
@@ -128,6 +131,15 @@ function colisoes(quadro, repo, itens, meu) {
 }
 /* as fichas ditas num título de PR ("auditoria A090", "Codex A324 + A325", "R08") */
 const fichasDoTitulo = (t) => Array.from(new Set((String(t || '').match(/\b[AR]\d{2,3}\b/g) || []).map((x) => x.toUpperCase())));
+/* DOIS PEGARAM JUNTO (Codex #1505): as duas conversas leem o quadro vazio e as duas registram. Depois de criar o meu registro, o
+   quadro é relido: o registro que NÃO estava na leitura de antes, é do mesmo repositório e colide com o meu, é de quem pegou junto —
+   vale o de número MENOR (o GitHub numera na ordem em que criou; as duas conversas fazem a mesma conta e chegam à mesma resposta).
+   → os registros que ganham de mim (vazio: é meu) */
+function quemPegouAntes(meuNumero, numerosDeAntes, registrosDepois, repo, itens) {
+  const antes = new Set(numerosDeAntes || []);
+  return (registrosDepois || []).filter((r) => r.repo === repo && r.numero !== meuNumero && !antes.has(r.numero) && r.numero < meuNumero
+    && (itens || []).some((q) => (r.itens || []).some((i) => itensColidem(q, i))));
+}
 const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
 function textoDoQuadro(q) {
   const L = ['🚦 QUADRO DAS CONVERSAS', ''];
@@ -154,15 +166,29 @@ function gh(args, corpo) {
   const out = execFileSync('gh', ['api'].concat(args), { encoding: 'utf8', input: corpo == null ? undefined : JSON.stringify(corpo), stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 });
   return out.trim() ? JSON.parse(out) : null;
 }
+/* TODAS as páginas (Codex #1505): a 1ª página sozinha diria "livre" pro arquivo que está na 2ª. Passou do teto de páginas: não se
+   sabe o resto → lança (quem chama trata como "não deu pra ler", nunca como lista completa) */
+const POR_PAGINA = 100, PAGINAS_MAX = 30;
+function ghTodas(caminho, pedir) {
+  const ler = pedir || gh, tudo = [];
+  for (let pg = 1; pg <= PAGINAS_MAX; pg++) {
+    const parte = ler([caminho + (caminho.includes('?') ? '&' : '?') + 'per_page=' + POR_PAGINA + '&page=' + pg]);
+    if (!Array.isArray(parte)) throw new Error('resposta que não é lista');
+    for (const x of parte) tudo.push(x);
+    if (parte.length < POR_PAGINA) return tudo;
+  }
+  throw new Error('lista longa demais: não deu pra ler até o fim');
+}
+function lerRegistros() { return ghTodas('repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA).filter((i) => !i.pull_request); }
 function lerTudo() {
   const d = { issues: [], repos: {}, falhas: [] };
-  try { d.issues = gh(['repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA + '&per_page=100']).filter((i) => !i.pull_request); }
+  try { d.issues = lerRegistros(); }
   catch (e) { d.falhas.push('registros'); }
   for (const repo of Object.keys(REPOS)) {
     const base = 'repos/' + DONO + '/' + REPOS[repo], x = { abertos: [], fechados: [] };
     try {
-      x.abertos = gh([base + '/pulls?state=open&per_page=100']);
-      for (const p of x.abertos) { try { p.arquivos = gh([base + '/pulls/' + p.number + '/files?per_page=100']).map((f) => f.filename); } catch (e) { /* fica sem: "não deram pra ler" */ } }
+      x.abertos = ghTodas(base + '/pulls?state=open');
+      for (const p of x.abertos) { try { p.arquivos = ghTodas(base + '/pulls/' + p.number + '/files').map((f) => f.filename); } catch (e) { /* fica sem: "não deram pra ler" */ } }
       x.fechados = gh([base + '/pulls?state=closed&sort=updated&direction=desc&per_page=40']);
     } catch (e) { d.falhas.push(repo); }
     d.repos[repo] = x;
@@ -194,7 +220,8 @@ function principal(argv) {
     if (!itens.length && cmd === 'ver') return 0;
     if (!repo) { console.error('\n✗ em qual repositório? rode de dentro do clone ou diga --repo ' + Object.keys(REPOS).join('|')); return 1; }
     const branch = a.branch === true ? '' : a.branch || branchDaqui();
-    const col = colisoes(q, repo, itens, { branch });
+    const meuReg = Number(a.registro) > 0 ? Number(a.registro) : null;
+    const col = colisoes(q, repo, itens, { branch, registro: meuReg });
     console.log('\nVOU MEXER em [' + repo + ']: ' + itens.join(', '));
     /* só o que não leu DESTE repositório (ou os registros) impede dizer "livre": outro repositório fora do alcance não trava este */
     const cego = q.falhas.includes('registros') || q.falhas.includes(repo);
@@ -212,7 +239,18 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
     const base = 'repos/' + DONO + '/' + REPOS[QUADRO];
     try { gh([base + '/labels', '--method', 'POST', '--input', '-'], { name: ETIQUETA, color: 'fbca04', description: 'Quadro das conversas: trabalho em andamento' }); } catch (e) { /* já existe */ }
     const i = gh([base + '/issues', '--method', 'POST', '--input', '-'], { title: limpo('🚧 [' + repo + '] ' + a['o-que'], 120), labels: [ETIQUETA], body: corpoDoRegistro({ repo, conversa: a.conversa === true ? '' : a.conversa, branch, oQue: a['o-que'], itens, mesmoAssim: col.length ? assim + ' (colidia com ' + col.map((c) => '#' + c.numero).join(', ') + ')' : '' }) });
-    console.log('✓ PEGO: registro #' + i.number + ' — ' + i.html_url + '\n  Ao abrir o PR, ponha "Quadro: #' + i.number + '" no corpo; ao terminar (ou desistir): node scripts/quadro.js soltar ' + i.number);
+    /* quem pegou junto? (relê os registros; sem conseguir reler, o meu fica — segura o lugar — mas não digo que é meu) */
+    let depois;
+    try { depois = lerRegistros().map(lerRegistro).filter(Boolean); }
+    catch (e) { console.log('✗ registrei (#' + i.number + '), mas não consegui reler o quadro pra ver se alguém pegou junto. Rode: node scripts/quadro.js ver --registro ' + i.number + ' ' + itens.join(' ')); return 3; }
+    const ganhou = quemPegouAntes(i.number, q.registros.map((r) => r.numero), depois, repo, itens);
+    if (ganhou.length) {
+      gh([base + '/issues/' + i.number + '/comments', '--method', 'POST', '--input', '-'], { body: 'Solto — outra conversa pegou junto e registrou antes (' + ganhou.map((r) => '#' + r.numero).join(', ') + ').' });
+      gh([base + '/issues/' + i.number, '--method', 'PATCH', '--input', '-'], { state: 'closed' });
+      console.log('✗ OUTRA CONVERSA PEGOU JUNTO e registrou antes — o meu registro (#' + i.number + ') foi solto:\n' + ganhou.map((r) => '  ✋ registro #' + r.numero + ' — ' + r.oQue + ' (' + r.conversa + ')').join('\n'));
+      return 2;
+    }
+    console.log('✓ PEGO: registro #' + i.number + ' — ' + i.html_url + '\n  Ao abrir o PR, ponha "Quadro: #' + i.number + '" no corpo; pra conferir de novo sem colidir comigo: ver --registro ' + i.number + ' …; ao terminar (ou desistir): node scripts/quadro.js soltar ' + i.number);
     return 0;
   }
   if (cmd === 'soltar') {
@@ -230,5 +268,5 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
   return 1;
 }
 
-module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, textoDoQuadro, textoDasColisoes, argumentos };
+module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, quemPegouAntes, ghTodas, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
 if (require.main === module) { try { process.exitCode = principal(process.argv.slice(2)); } catch (e) { console.error('✗ o quadro não rodou: ' + String(e.message || e).split('\n')[0].slice(0, 200)); process.exitCode = 3; } }

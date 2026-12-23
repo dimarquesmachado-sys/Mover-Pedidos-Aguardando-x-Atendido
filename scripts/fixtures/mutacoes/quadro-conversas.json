@@ -24,12 +24,6 @@
    "para": "if ((m.registro && r.numero === m.registro)"
   },
   {
-   "nome": "q4 colido comigo (a minha branch)",
-   "arquivo": "scripts/quadro.js",
-   "de": "|| (m.branch && r.branch === m.branch)) continue;",
-   "para": ") continue;"
-  },
-  {
    "nome": "q5 a ficha que já entrou não é dita",
    "arquivo": "scripts/quadro.js",
    "de": "if (em.length) fora.push({ tipo: 'entrou',",
@@ -82,6 +76,60 @@
    "arquivo": "scripts/quadro.js",
    "de": "if (ehFicha(x) || ehFicha(y)) return ehFicha(x) && ehFicha(y) && x === y;",
    "para": "if (ehFicha(x) && ehFicha(y)) return x === y;\n  if (ehFicha(x) || ehFicha(y)) return y.toUpperCase().includes(x.toUpperCase());"
+  },
+  {
+   "nome": "q4 a mesma branch isenta o registro de outra conversa (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (r.repo !== repo || (m.registro && r.numero === m.registro)) continue;",
+   "para": "    if (r.repo !== repo || (m.registro && r.numero === m.registro) || (m.branch && r.branch === m.branch)) continue;"
+  },
+  {
+   "nome": "q14 o meu número não isenta o meu registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (r.repo !== repo || (m.registro && r.numero === m.registro)) continue;",
+   "para": "    if (r.repo !== repo) continue;"
+  },
+  {
+   "nome": "q15 dois pegaram junto e os dois ficam (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "&& !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "&& !antes.has(r.numero) && r.numero < 0"
+  },
+  {
+   "nome": "q16 quem registrou primeiro perde pro de depois",
+   "arquivo": "scripts/quadro.js",
+   "de": "&& !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "&& !antes.has(r.numero) && r.numero > meuNumero"
+  },
+  {
+   "nome": "q17 o registro que eu já tinha lido me derruba",
+   "arquivo": "scripts/quadro.js",
+   "de": "r.numero !== meuNumero && !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "r.numero !== meuNumero && r.numero < meuNumero"
+  },
+  {
+   "nome": "q18 o de junto que não colide me derruba",
+   "arquivo": "scripts/quadro.js",
+   "de": "\n    && (itens || []).some((q) => (r.itens || []).some((i) => itensColidem(q, i))));",
+   "para": ");"
+  },
+  {
+   "nome": "q19 só a 1ª página (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (parte.length < POR_PAGINA) return tudo;\n",
+   "para": "    return tudo;\n"
+  },
+  {
+   "nome": "q20 passou do teto e diz que leu tudo",
+   "arquivo": "scripts/quadro.js",
+   "de": "  throw new Error('lista longa demais: não deu pra ler até o fim');",
+   "para": "  return tudo;"
+  },
+  {
+   "nome": "q21 o erro em forma de objeto vira lista vazia",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!Array.isArray(parte)) throw new Error('resposta que não é lista');\n",
+   "para": "    if (!Array.isArray(parte)) return tudo;\n"
   }
  ]
 }

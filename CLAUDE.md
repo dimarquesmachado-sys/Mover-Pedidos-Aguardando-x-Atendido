@@ -183,6 +183,8 @@ repositório, valendo pra todos os repositórios do dono), o que está **pra ent
   `R08`). **Colidiu, não avance:** pegue outra coisa, espere o PR do outro entrar, ou diga ao dono. A ficha que aparece como
   "✅ JÁ ENTROU" é trabalho feito — confira no código antes de refazer (a lista de pendências pode estar atrasada).
   `--mesmo-assim "por quê"` só quando o encontro é sabido e não atrapalha (trechos diferentes do mesmo arquivo) — fica escrito.
+- Pra conferir de novo no meio do trabalho sem colidir com o próprio registro: `ver --registro N <itens>`. Dois que pegam no mesmo
+  instante: o quadro relê depois de registrar e fica o de número menor — o outro é avisado e solto.
 - **No PR:** `Quadro: #N` no corpo. **Terminou ou desistiu:** `node scripts/quadro.js soltar N [--pr NNN]`. Registro esquecido
   trava os outros — o quadro o chama de "parado" depois de 12 h, mas só quem pegou ou o dono o solta.
 - Antes de TODO push em PR: `git ls-remote` da branch — se outro empurrou, leia o que entrou e junte por cima; nunca force-push.

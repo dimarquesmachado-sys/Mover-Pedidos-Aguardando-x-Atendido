@@ -64,11 +64,31 @@ assert.deepStrictEqual(col('mover', ['A086', 'R08', 'a150']), [['registro', 10, 
 assert.deepStrictEqual(col('mover', ['A151', 'A999']), [], 'ficha livre; a do PR fechado sem merge não entrou');
 assert.deepStrictEqual(col('devolucoes', ['lib/checkout/painel/guardar.html', 'A090', 'A086']), [], 'outro repositório: não colide');
 assert.deepStrictEqual(col('devolucoes', ['server.js']), [['registro', 12, ['server.js'], false, false]]);
-assert.deepStrictEqual(col('mover', ['lib/checkout/painel/guardar.html', 'magalu-oauth/index.js'], { branch: 'minha' }), [['pr', 1499, ['magalu-oauth/index.js'], false, false], ['pr', 1502, [], true, false]], 'não colido com o MEU registro (a minha branch)');
-assert.deepStrictEqual(col('mover', ['magalu-oauth/index.js'], { branch: 'audit-a090' }), [['pr', 1502, [], true, false]], 'nem com o MEU PR');
+/* (Codex #1505) o MEU registro é o do NÚMERO — o da mesma branch pode ser de outra conversa, e vale */
+assert.deepStrictEqual(col('mover', ['lib/checkout/painel/guardar.html', 'magalu-oauth/index.js'], { branch: 'minha' }), [['registro', 10, ['lib/checkout/painel/guardar.html'], false, false], ['pr', 1499, ['magalu-oauth/index.js'], false, false], ['pr', 1502, [], true, false]], 'a mesma branch NÃO isenta o registro');
+assert.deepStrictEqual(col('mover', ['lib/checkout/painel/guardar.html', 'magalu-oauth/index.js'], { branch: 'minha', registro: 10 }), [['pr', 1499, ['magalu-oauth/index.js'], false, false], ['pr', 1502, [], true, false]], 'o número isenta: não colido com o MEU registro');
+assert.deepStrictEqual(col('mover', ['magalu-oauth/index.js'], { branch: 'audit-a090' }), [['pr', 1502, [], true, false]], 'com o PR da MINHA branch não colido (é o PR em que estou)');
 assert.deepStrictEqual(col('mover', ['lib/galpao-planta.js'], { registro: 11 }).filter((c) => c[0] === 'registro'), [], 'nem com o meu registro pelo número');
 const tc = Q.textoDasColisoes(Q.colisoes(q, 'mover', ['lib/galpao-planta.js', 'A086']));
 assert.ok(tc.includes('✋ registro #11') && tc.includes('parado há 16 h: pergunte ao dono') && tc.includes('✅ JÁ ENTROU no PR #1491') && tc.includes('❓ PR #1502'), tc);
+/* (Codex #1505) DOIS PEGARAM JUNTO: vale o registro de número menor, e as duas conversas chegam à mesma resposta */
+{ const r = (numero, repo, itens) => ({ numero, repo, itens, oQue: 'x', conversa: 'c' });
+  const depois = [r(10, 'mover', ['index.js']), r(20, 'mover', ['index.js']), r(21, 'mover', ['index.js']), r(22, 'devolucoes', ['index.js']), r(23, 'mover', ['outro.js'])];
+  const nums = (l) => l.map((x) => x.numero);
+  assert.deepStrictEqual(nums(Q.quemPegouAntes(21, [10], depois, 'mover', ['index.js'])), [20], 'eu sou o 21: o 20 pegou junto e antes — perco (o 10 já estava no quadro que eu li: foi sabido)');
+  assert.deepStrictEqual(nums(Q.quemPegouAntes(20, [10], depois, 'mover', ['index.js'])), [], 'eu sou o 20: o 21 veio depois — é meu (ele é quem perde)');
+  assert.deepStrictEqual(nums(Q.quemPegouAntes(24, [10], depois, 'mover', ['lib/x.js'])), [], 'os de junto que não colidem comigo (outro arquivo, outro repositório): é meu');
+  assert.deepStrictEqual(nums(Q.quemPegouAntes(24, [], depois, 'mover', ['index.js'])), [10, 20, 21], 'sem a leitura de antes, todo menor que colide ganha');
+  assert.deepStrictEqual(nums(Q.quemPegouAntes(24, [10], depois, 'mover', ['./'.concat('index.js')])), [20, 21]); }
+/* (Codex #1505) TODAS AS PÁGINAS: a lista que passa de 100 é lida até o fim; a que não acaba no teto NÃO é dita completa */
+{ const pag = (total) => { const pedidos = []; return { pedidos, pedir: (args) => { pedidos.push(args[0]); const pg = Number(args[0].match(/[?&]page=(\d+)/)[1]); const de = (pg - 1) * Q.POR_PAGINA; return Array.from({ length: Math.max(0, Math.min(Q.POR_PAGINA, total - de)) }, (_, k) => 'f' + (de + k)); } }; };
+  let f = pag(250);
+  const l = Q.ghTodas('repos/x/pulls/1/files', f.pedir);
+  assert.deepStrictEqual([l.length, l[0], l[249], f.pedidos], [250, 'f0', 'f249', ['repos/x/pulls/1/files?per_page=100&page=1', 'repos/x/pulls/1/files?per_page=100&page=2', 'repos/x/pulls/1/files?per_page=100&page=3']], 'as 3 páginas');
+  f = pag(100); assert.deepStrictEqual([Q.ghTodas('repos/x/pulls?state=open', f.pedir).length, f.pedidos.length, f.pedidos[0]], [100, 2, 'repos/x/pulls?state=open&per_page=100&page=1'], '100 justos: pede a 2ª pra saber que acabou');
+  f = pag(7); assert.deepStrictEqual([Q.ghTodas('a', f.pedir).length, f.pedidos.length], [7, 1]);
+  assert.throws(() => Q.ghTodas('a', pag(Q.POR_PAGINA * Q.PAGINAS_MAX + 1).pedir), /não deu pra ler até o fim/, 'passou do teto: não é lista completa');
+  assert.throws(() => Q.ghTodas('a', () => ({ message: 'Not Found' })), /não é lista/, 'o erro que vem como objeto não vira lista vazia'); }
 /* os argumentos da linha de comando */
 assert.deepStrictEqual(Q.argumentos(['--o-que', 'fazer x', 'lib/a.js', '--mesmo-assim', 'seção nova', 'A150', '--branch']), { _: ['lib/a.js', 'A150'], 'o-que': 'fazer x', 'mesmo-assim': 'seção nova', branch: true });
 console.log('ok — o quadro das conversas: o que colide, o registro que se relê, o parado, o PR aberto, a ficha que já entrou, e não colido comigo');
