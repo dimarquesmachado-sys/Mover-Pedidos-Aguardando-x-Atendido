@@ -122,8 +122,16 @@ async function api(caminho, corpo){
   } catch (e) { throw new Error('sem resposta do servidor (a internet caiu?) — tente de novo'); }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
   if (r.status === 401 || (r.status === 404 && !(j && j.erro))) throw new Error(CHAVE ? 'a chave não foi aceita' : 'a sessão caiu — entre de novo pelo painel');
-  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  if (!r.ok || !j || j.ok !== true) throw Object.assign(new Error((j && j.erro) || ('HTTP ' + r.status)), { duplica: (j && j.duplica) || null });
   return j;
+}
+/* a despesa que o sistema já conta sozinho: diz por quê e só entra se a pessoa confirmar (lib/dre-ja-contado) */
+async function gravarLancamento(corpo){
+  try { return await api('/dre-lancamentos-gravar', corpo); }
+  catch (e) {
+    if (!e.duplica || !confirm(e.message + '\n\nLançar como despesa mesmo assim? (Cancelar: volte e escolha uma categoria de “Já contados pelo sistema”, que guarda o recibo e não soma)')) throw e;
+    return api('/dre-lancamentos-gravar', Object.assign({}, corpo, { ciente: e.duplica }));
+  }
 }
 function dizer(t, tipo){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
 const mesBR = (m) => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
@@ -165,7 +173,7 @@ function linhaRepete(r){
 }
 function desenharRepetem(q){
   const vistos = D.recorrentes.filter((r) => !q || simples([r.descricao, r.fornecedor, r.obs, cat(r.categoria).nome, r.socio ? socio(r.socio) : '', reais(r.centavos)].join(' ')).includes(q));
-  $('lista').innerHTML = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já descontados nos pedidos']].map(([tipo, nome]) => {
+  $('lista').innerHTML = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já contados pelo sistema']].map(([tipo, nome]) => {
     const g = vistos.filter((r) => cat(r.categoria).tipo === tipo);
     /* o total é o do mês na tela: o que só começa depois aparece na lista, mas não soma */
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + ' · todo mês</span><b>' + reais(g.reduce((s, r) => s + (r.de <= mes ? r.centavos : 0), 0)) + '</b></div>' + g.map(linhaRepete).join('') : '';
@@ -174,13 +182,13 @@ function desenharRepetem(q){
 function desenhar(){
   $('mes').textContent = mesBR(mes);
   const t = D.totais, um = (nome, x) => '<span>' + nome + ' <b>' + reais(x.confirmado) + '</b>' + (x.previsto ? ' + ' + reais(x.previsto) + ' previstos' : '') + '</span>';
-  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já descontados nos pedidos', t.conferencia) : '');
+  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já contados pelo sistema', t.conferencia) : '');
   $('vista').disabled = false; $('vista').textContent = '↻ Repetem' + (D.recorrentes.length ? ' (' + D.recorrentes.length + ')' : ''); $('vista').setAttribute('aria-pressed', String(repetem)); $('status').hidden = repetem;
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
   const q = simples($('busca').value), st = $('status').value;
   if (repetem) { desenharRepetem(q); $('lista').hidden = false; $('novo').disabled = false; return; }
   const vistos = D.lancamentos.filter((l) => (!st || l.status === st) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
-  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já descontados nos pedidos']].map(([tipo, nome]) => {
+  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já contados pelo sistema']].map(([tipo, nome]) => {
     const g = vistos.filter((l) => cat(l.categoria).tipo === tipo);
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + '</span><b>' + reais(g.reduce((s, l) => s + l.centavos, 0)) + '</b></div>' + g.map(linha).join('') : '';
   }).join('') || '<div class="vazio">' + (D.lancamentos.length ? 'Nada com esse filtro' : 'Nada lançado') + ' em ' + mesBR(mes) + '.</div>') +
@@ -245,7 +253,7 @@ function abrir(o){
     '<label class="toda">O que é<input type="text" name="descricao" maxlength="120" value="' + esc(l.descricao) + '"></label>' +
     '<label>Valor (R$)<input type="text" name="valor" inputmode="decimal" placeholder="0,00" value="' + (l.centavos ? reais(l.centavos) : '') + '"></label>' +
     '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
-    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Já descontados nos pedidos (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
+    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
     '<label>Mês de referência<span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="aa" aria-label="Ano">' + anos.map((a) => '<option' + (a === +l.mes.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' +
@@ -300,7 +308,7 @@ async function gravar(corpo, feito, arquivos, reabrir){
   diz('salvando…');
   try {
     const faltam = (arquivos || []).slice(); let falha = null;
-    let l = corpo ? (await api('/dre-lancamentos-gravar', corpo)).lancamento : achar(aberto.id);
+    let l = corpo ? (await gravarLancamento(corpo)).lancamento : achar(aberto.id);
     while (faltam.length) {
       diz('enviando ' + faltam[0].arquivo.name + '…');
       try { l = await enviarAnexo(l, faltam[0]); faltam.shift(); } catch (e) { falha = e; break; }

@@ -174,6 +174,26 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
 | D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |
 
+### O que já é contado (e por isso não se lança à mão)
+
+O dono, 23/12: "Tem q ver tudo q o dashboard contabiliza e não deixar duplicar". Levantado no código do dashboard e conferido com os
+lançamentos da AMBTotal no Jodda. A trava é `lib/dre-ja-contado.js`: para, diz por quê, e só entra com confirmação.
+
+| O gasto | Onde já é contado | No DRE |
+|---|---|---|
+| imposto da venda (Simples) | a alíquota do mês, em cada pedido | a DAS substitui o estimado (D5); nunca soma |
+| comissão, tarifas, parcelamento, antecipação, afiliados | em cada pedido | não se lança |
+| frete da venda e motoboy do Flex | em cada pedido (Flex: o valor por entrega da configuração) | o pago vai em "Motoboy (Flex)"; só a diferença entra (D6) |
+| custo da mercadoria | em cada pedido, pelo custo do SKU | compra e contêiner não são despesa (D9) |
+| Ads, Full, Minha página, Decola, DIFAL e tarifa de devolução do ML | a fatura do ML (`lib/checkout/ml-tarifa-categoria`) | uma linha cada (D4) |
+| Ads da Shopee | três leituras do MESMO dinheiro: o consumo (`shopee-ads`), a recarga paga da carteira e a recarga tirada do repasse (`ads_escrow`, que já baixou a margem do pedido) | **uma só entra** — escolher no D4 e tirar as outras duas |
+| estorno de devolução, ajuste e FBS da Shopee | a carteira (`sai_do_bolso`) | uma linha (D4); sem a recarga de Ads junto |
+| frete e coleta do Full da Magalu, MelhorEnvio avulso, Ads do TikTok | **não são contados hoje** | lançam-se à mão |
+
+**A conferir no D4:** o reembolso parcial pago ao cliente no ML (erro de expedição) — se a devolução do ML já o traz, também não se
+lança. **Pergunta pro dono/contabilidade:** o ICMS pago na compra de outro estado (DARE) já está no custo cadastrado do produto?
+O Jodda não tem essa trava: num dos meses, o frete do Full aparece igual ao centavo na linha do Full e nas despesas.
+
 **O motoboy do Flex não pode descontar duas vezes** (o dono, 23/12: "nos pedidos no dashboard já desconta pra calcular a margem de
 lucro.. aí depois eu pago o motoboy quinzenalmente"). A margem já tira um valor por entrega (o configurado no dashboard, por canal). O
 pagamento quinzenal é lançado na categoria **Motoboy (Flex)**, do tipo "já descontada nos pedidos": guarda o recibo e tem total à parte,
