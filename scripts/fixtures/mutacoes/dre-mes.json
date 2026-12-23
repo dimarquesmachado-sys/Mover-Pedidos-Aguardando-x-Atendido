@@ -25,10 +25,10 @@
    "para": "v.receita - imp"
   },
   {
-   "nome": "m4 o canal que vende e não tem fatura lida passa",
+   "nome": "m4 a Shopee sem dado vira não se aplica",
    "arquivo": "lib/dre-mes.js",
-   "de": "else if (!Object.keys(cml).length && !vendeu('ml'))",
-   "para": "else if (!Object.keys(cml).length)"
+   "de": "if (o.semShopee === true) fontes.shopee",
+   "para": "if (o.semShopee === true || !cobreS) fontes.shopee"
   },
   {
    "nome": "m5 o período que não foi lido inteiro passa",

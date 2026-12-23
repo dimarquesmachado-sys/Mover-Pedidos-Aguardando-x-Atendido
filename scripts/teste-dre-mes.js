@@ -59,7 +59,11 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
     assert.ok(monta({ ml: p({ '2026-11-01': '2026-11-13T07:00:00Z', '2026-12-01': '2026-12-01T07:00:00Z' }) }).margem_contribuicao !== null, 'os dois lidos logo depois de responder pelo pedaço deles');
     assert.ok(monta({ mes: '2026-12', ml: p({ '2026-12-01': '2026-12-05T07:00:00Z', '2027-01-01': bom }) }).avisos.some((t) => /lida só até 2026-12-04/.test(t)), 'no mês em andamento, o buraco do meio é dito');
     const q = shopee(); q.corpo.carteira_cobre.ate = '2026-12-18'; assert.ok(monta({ mes: '2026-12', shopee: q }).avisos.some((t) => /inteira só até 2026-12-18/.test(t)), 'no mês em andamento, avisa'); }
-  { const v = vendas(); v.corpo.canais = { ml: { pedidos: 5 } }; const s = shopee(); s.corpo.carteira.por_tipo = {}; const y = monta({ vendas: v, shopee: s }); assert.ok(y.fontes.shopee.estado === 'nao_se_aplica' && y.margem_contribuicao !== null && !y.linhas.some((l) => l.grupo === 'shopee'), 'quem não vende na Shopee não tem falta'); }
+  /* sem venda no canal não é sem cobrança: a falta de coleta continua falta. Só o contrato sem Shopee tira a linha */
+  { const v = vendas(); v.corpo.canais = { magalu: { pedidos: 5 } }; const s = shopee(); s.corpo.carteira = { sai_do_bolso: 0, por_tipo: {}, custo_por_tipo: {} }; s.corpo.carteira_cobre = null; semNumero({ vendas: v, shopee: s }, /nenhuma vez sem erro/);
+    const m0 = ml(); m0.corpo.categorias = {}; m0.corpo.periodos_ok = {}; semNumero({ vendas: v, ml: m0 }, /não está inteira/);
+    const y = monta({ semShopee: true, shopee: { status: 404, corpo: null } }); assert.ok(y.fontes.shopee.estado === 'nao_se_aplica' && y.margem_contribuicao === 38040 - 13558 && !y.linhas.some((l) => l.grupo === 'shopee'));
+    const reg = require('../lib/empresas/registro').carregar({ servico: 'mover-pedidos' }); for (const e of ['amb', 'girassol']) assert.strictEqual(reg.temCapacidade(e, 'shopee'), true, e + ' tem Shopee no contrato'); }
   assert.ok(monta({ mes: '2026-12' }).em_andamento && monta({ mes: '2026-12' }).completa === false);
 
   /* Codex #1581: sem o regime do mês, sem a alíquota, ou no Presumido (D5): nem imposto nem margem — e a receita, o custo e o frete continuam */
