@@ -257,7 +257,7 @@ function abrir(o){
     '<div class="toda" id="anexos"></div>' +
     '<div class="msg toda" id="msg-form" role="status" aria-live="polite"></div>' +
     '<div class="botoes">' + (l.apagado ? '<button type="button" class="principal" data-acao="restaurar">Restaurar</button>' : '<button type="submit" class="principal">Salvar</button>' +
-      (o.novo ? '' : (l.repete ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + (daqui ? '' : '<button type="button" class="perigo" data-acao="apagar">Apagar</button>'))) + '</div>' +
+      (o.novo ? '' : (l.repete || daqui ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + (daqui ? '' : '<button type="button" class="perigo" data-acao="apagar">Apagar</button>'))) + '</div>' +
     (l.historico.length ? '<div class="hist">' + l.historico.slice(-6).reverse().map((h) => '<div>' + esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + h.por + ' ' + h.acao + (h.anexo ? ': ' + h.anexo : '') + (h.antes && h.antes.centavos ? ' (era ' + reais(h.antes.centavos) + ')' : '')) + '</div>').join('') + '</div>' : '') + '</form>';
   if (l.apagado) for (const e of $('form').elements) if (e.name) e.disabled = true;
   desenharAnexos(l); socioAparece(); ateAparece();
@@ -325,7 +325,7 @@ function salvar(){
   if (aberto.novo) { gravar(Object.assign({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, fim), 'lançado', aberto.arquivos); return; }
   const l = achar(aberto.id);
   if (!l) { $('msg-form').textContent = 'este lançamento não está mais na lista — recarregue a tela'; $('msg-form').className = 'msg toda erro'; return; }
-  gravar(Object.assign({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, fim), 'salvo', aberto.arquivos);
+  gravar(Object.assign({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, fim, segue && l.serie ? { ate_lido: l.serie.ate } : {}), 'salvo', aberto.arquivos);
 }
 const numeroDoPedido = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
 function acao(a, id){

@@ -132,18 +132,18 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.strictEqual(mes(x, '2026-11').recorrentes[0].de, '2026-12', 'o que começa depois também aparece');
     assert.deepStrictEqual(mes(x, '2027-04').recorrentes, [], 'o que já terminou não');
     /* só o fim: o mesmo modelo, e o confirmado não muda */
-    vai({ acao: 'mudar', id: 'R1@2027-01', rev: 0, proximos: true, ate: null, dados: d({ centavos: 100, mes: '2027-01', vencimento: '2027-01-31' }) });
+    vai({ acao: 'mudar', id: 'R1@2027-01', rev: 0, proximos: true, ate: null, ate_lido: '2027-03', dados: d({ centavos: 100, mes: '2027-01', vencimento: '2027-01-31' }) });
     r = mes(x, '2027-01').recorrentes;
     assert.ok(r.length === 1 && r[0].id === 'R1' && r[0].ate === null && r[0].abrir.id === 'R1@2027-02');
     /* o valor daqui em diante, com fim: modelo novo; os de trás como estavam */
-    vai({ acao: 'mudar', id: 'R1@2027-02', rev: 0, proximos: true, ate: '2027-05', dados: d({ centavos: 150, mes: '2027-02', vencimento: '2027-02-28' }) });
+    vai({ acao: 'mudar', id: 'R1@2027-02', rev: 0, proximos: true, ate: '2027-05', ate_lido: null, dados: d({ centavos: 150, mes: '2027-02', vencimento: '2027-02-28' }) });
     assert.deepStrictEqual(['2026-12', '2027-01', '2027-02', '2027-03', '2027-05', '2027-06'].map((m) => mes(x, m).lancamentos.map((y) => y.centavos)), [[100], [100], [150], [150], [150], []]);
     assert.strictEqual(mes(x, '2027-03').lancamentos[0].vencimento, '2027-03-31');
     /* o velho não volta a andar por cima do novo: a despesa contaria duas vezes */
     const jan = mes(x, '2027-01').lancamentos[0];
     assert.deepStrictEqual([jan.repete, jan.serie], [false, { ate: '2027-01', trocada: true }]);
-    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: null, dados: d({ mes: '2027-01', centavos: 100, vencimento: '2027-01-31' }) }), 400, /trocado por outro/);
-    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: '2027-02', dados: d({ mes: '2027-01', centavos: 777 }) }), 400, /trocado por outro/);
+    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: null, ate_lido: '2027-01', dados: d({ mes: '2027-01', centavos: 100, vencimento: '2027-01-31' }) }), 400, /trocado por outro/);
+    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: '2027-02', ate_lido: '2027-01', dados: d({ mes: '2027-01', centavos: 777 }) }), 400, /trocado por outro/);
     /* o fim que não vale */
     const bruto = fs.readFileSync(x, 'utf8');
     recusa(agir(x, { acao: 'criar', pedido: 'pedido-rep-2', repete: true, ate: '2026-11', dados: d() }), 400, /do mês do lançamento em diante/);
@@ -158,8 +158,21 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     const z = arq('volta'); const c1 = criar(z, {}, true); const p1 = agir(z, { acao: 'parar', id: c1.id, rev: c1.rev }).lancamento;
     assert.deepStrictEqual([p1.repete, p1.serie], [false, { ate: '2026-12', trocada: false }]);
     assert.strictEqual(mes(z, '2026-12').recorrentes[0].abrir.id, c1.id, 'sem mês livre: abre o último');
-    const v = agir(z, { acao: 'mudar', id: c1.id, rev: p1.rev, proximos: true, ate: null, dados: d() }); assert.ok(v.ok && v.lancamento.repete === true, v.erro);
-    assert.strictEqual(mes(z, '2027-01').lancamentos.length, 1); }
+    const v = agir(z, { acao: 'mudar', id: c1.id, rev: p1.rev, proximos: true, ate: null, ate_lido: '2026-12', dados: d() }); assert.ok(v.ok && v.lancamento.repete === true, v.erro);
+    assert.strictEqual(mes(z, '2027-01').lancamentos.length, 1);
+    /* Codex #1554: outro admin encerrou em março; o formulário de fevereiro, aberto antes, não faz a série voltar */
+    const w = arq('dois'); criar(w, {}, true);
+    assert.ok(agir(w, { acao: 'mudar', id: 'R1@2027-01', rev: 0, proximos: true, ate: '2027-03', ate_lido: null, dados: d({ mes: '2027-01' }) }).ok);
+    const antesW = fs.readFileSync(w, 'utf8');
+    for (const lido of [{ ate_lido: null }, {}]) recusa(agir(w, Object.assign({ acao: 'mudar', id: 'R1@2027-02', rev: 0, proximos: true, ate: null, dados: d({ mes: '2027-02', centavos: 5 }) }, lido)), 409, /recarregue/);
+    assert.strictEqual(fs.readFileSync(w, 'utf8'), antesW);
+    /* Codex #1554: o arquivo de antes do trocado_por: o modelo já trocado é reconhecido, o parado sem sucessor continua podendo voltar */
+    const k = arq('velho'), c2 = criar(k, { centavos: 100 }, true);
+    assert.ok(agir(k, { acao: 'mudar', id: 'R1@2027-02', rev: 0, proximos: true, dados: d({ mes: '2027-02', centavos: 200 }) }).ok);
+    const jan2 = agir(k, { acao: 'status', id: 'R1@2027-01', rev: 0, status: 'confirmado' }).lancamento;
+    { const j = JSON.parse(fs.readFileSync(k, 'utf8')); for (const r of j.recorrentes) delete r.trocado_por; fs.writeFileSync(k, JSON.stringify(j)); }
+    recusa(agir(k, { acao: 'mudar', id: jan2.id, rev: jan2.rev, proximos: true, ate: null, ate_lido: '2027-01', dados: d({ mes: '2027-01', centavos: 100, status: 'confirmado' }) }), 400, /trocado por outro/);
+    assert.strictEqual(mes(k, '2027-01').lancamentos[0].serie.trocada, true); assert.ok(c2.id && mes(k, '2027-02').lancamentos.length === 1); }
 
   /* ═══ E ═══ */
     const bom = fs.readFileSync(b, 'utf8');
@@ -266,8 +279,10 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     t.acao('abrir', 'R1@2027-01'); assert.ok(/mes=2027-01$/.test(espera[1].u)); espera[1].ok(resp('2027-01', [item])); await volta();
     assert.ok(t.ver().aberto.id === 'R1@2027-01' && t.ver().aberto.daqui && /name="proximos" checked>De jan\/2027 em diante/.test(els.lado.innerHTML) && !/data-acao="apagar"/.test(els.lado.innerHTML));
     t.mexe(); t.salvar();
-    { const p = JSON.parse(espera[2].o.body); assert.deepStrictEqual([p.acao, p.id, p.proximos, p.ate, p.dados.centavos], ['mudar', 'R1@2027-01', true, '2027-06', 200]); }
+    { const p = JSON.parse(espera[2].o.body); assert.deepStrictEqual([p.acao, p.id, p.proximos, p.ate, p.ate_lido, p.dados.centavos], ['mudar', 'R1@2027-01', true, '2027-06', null, 200]); }
     espera[2].nao(new Error('caiu')); await volta(); await volta();
+    /* no último mês da série não há "próximos", e mesmo assim dá pra parar por aqui (Codex #1554) */
+    item.repete = false; t.ver().aberto.id = null; t.acao('abrir', 'R1@2027-01'); assert.ok(/data-acao="parar"/.test(els.lado.innerHTML), 'o último mês também para'); item.repete = true;
     t.acao('parar'); assert.ok(/jan\/2027 em diante/.test(perguntas[perguntas.length - 1]));
     assert.deepStrictEqual(JSON.parse(espera[3].o.body), { acao: 'apagar', parar: true, id: 'R1@2027-01', rev: 0 }); }
   fs.rmSync(dir, { recursive: true, force: true });
