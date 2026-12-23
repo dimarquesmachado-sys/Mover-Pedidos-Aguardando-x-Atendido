@@ -11,11 +11,15 @@ const A = require('../lib/checkout/galpao-aviso-admin');
   const email = () => ({ SMTP_HOST: 'smtp.x', SMTP_PORT: 465, EMAIL_USER: 'conta@x', EMAIL_PASS: 'segredo-da-conta', EMAIL_DEST: 'estoque@x' });
   const enviar = (e) => async (m) => { idos.push([e.EMAIL_USER, m]); };
   assert.throws(() => A.criar({}), /falta a tag/);
-  /* sem o e-mail do admin: não vai — e NÃO cai no e-mail do estoque (o aviso iria pra quem pediu) */
-  delete process.env.TST_EMAIL_ADMIN;
+  /* sem nenhum e-mail de destino: não vai, e diz qual variável criar */
+  delete process.env.TST_EMAIL_ADMIN; delete process.env.TST_EMAIL_DEST;
   let r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'a', texto: 't' });
-  assert.deepStrictEqual([r, idos.length], [{ ok: false, via: 'sem_destino', erro: 'falta o e-mail do admin: crie a env TST_EMAIL_ADMIN no Render' }, 0], 'sem a env do admin: dito, nada enviado');
-  /* com a env: vai pra ela, pela conta da empresa */
+  assert.deepStrictEqual([r, idos.length], [{ ok: false, via: 'sem_destino', erro: 'falta o e-mail que recebe o aviso: crie a env TST_EMAIL_DEST (a do pedido de reimpressão) no Render' }, 0], 'sem destino: dito, nada enviado');
+  /* o dono (22/12): "Email usa o mm da girassol q ja usava qdo o estoquista pedia pra reimprimir pedido" — o <TAG>_EMAIL_DEST */
+  process.env.TST_EMAIL_DEST = ' reimpressao@x ';
+  r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'pedido', texto: 'lucas pediu' });
+  assert.deepStrictEqual([r, idos.pop()[1].to], [{ ok: true, via: 'enviado' }, 'reimpressao@x'], 'vai pro e-mail do pedido de reimpressão');
+  /* com a env só do admin: ela vale na frente */
   process.env.TST_EMAIL_ADMIN = ' dono@x ';
   r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'pedido pra remover a NF 013', texto: 'lucas pediu' });
   assert.deepStrictEqual([r, idos], [{ ok: true, via: 'enviado' }, [['conta@x', { to: 'dono@x', subject: 'pedido pra remover a NF 013', text: 'lucas pediu' }]]], 'enviado pro admin');
@@ -33,6 +37,6 @@ const A = require('../lib/checkout/galpao-aviso-admin');
   assert.ok(!JSON.stringify(r).includes('segredo') && !JSON.stringify(r).includes('conta@x'), 'a falha não leva a conta nem a senha');
   r = await A.criar({ tag: 'TST', email, enviar: () => () => new Promise(() => {}), prazoMs: 20 }).avisar({ assunto: 'a', texto: 't' });
   assert.deepStrictEqual(r, { ok: false, via: 'falhou', erro: 'o e-mail pro admin não saiu' }, 'o servidor de e-mail que não responde: passa do prazo e diz');
-  delete process.env.TST_EMAIL_ADMIN;
+  delete process.env.TST_EMAIL_ADMIN; delete process.env.TST_EMAIL_DEST;
   console.log('✓ galpao-aviso-admin: o e-mail do WMS pro admin');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
