@@ -8,8 +8,8 @@
     {
       "nome": "l1 outro modo além do simulado é aceito",
       "arquivo": "lib/ads-leitura.js",
-      "de": "  if (x.modo !== 'simulado') throw",
-      "para": "  if (false) throw"
+      "de": "  } else if (x.modo !== 'simulado') throw",
+      "para": "  } else if (false) throw"
     },
     {
       "nome": "l2 a rota A_CONFIRMAR é chamada",
@@ -160,6 +160,24 @@
       "arquivo": "lib/ads-leitura.js",
       "de": "      if (!Array.isArray(corpo.advertisers)) throw new ErroLeitura('NAO_SEI', 'resposta sem a lista advertisers');\n",
       "para": ""
+    },
+    {
+      "nome": "l27 modo real sem conferir a autorização",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "    if (!leituraRealAutorizada(empresa)) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "l28 a chave geral ADS_LEITURA_REAL não desliga",
+      "arquivo": "lib/ads-leitura.js",
+      "de": " && process.env.ADS_LEITURA_REAL !== 'desligada';",
+      "para": ";"
+    },
+    {
+      "nome": "l29 outra empresa autorizada sem o documento",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "const LEITURA_REAL_AUTORIZADA = ['girassol'];",
+      "para": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'good'];"
     }
   ]
 }
