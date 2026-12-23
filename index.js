@@ -184,6 +184,14 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  /* 23/12 — CONECTOR DE LEITURA (lib/conector-leitura): o Claude consulta o dashboard, a fila do galpão e a saúde das
+     rotinas, sem editar nada. O dono: "Nao é melhor criar um acesso ao dashboard checkout etc tudo nosso só com visao sem
+     edição?". Nasce DESLIGADO (sem a env CONECTOR_LEITURA_SENHA a peça devolve false e o caminho segue pro 404 de sempre). */
+  if (path.startsWith('/conector-leitura') || path.startsWith('/.well-known/oauth-')) {
+    try { if (await require('./lib/conector-leitura').doServico().tratar(req, res, urlObj)) return; }
+    catch (e) { console.error('[conector-leitura] erro:', e && e.message); return json(res, 500, { error: 'erro no conector de leitura' }); }
+  }
+
   /* Estáticos COMUNS a todos os painéis (28/08): /comum/<arquivo> — hoje a barra de
      navegação (nav.js), peça ÚNICA que cada painel carrega com uma linha de <script>.
      Só serve arquivos existentes dentro de public/comum, sem path traversal. */

@@ -1,0 +1,290 @@
+{
+ "origem": "PR do conector de leitura (23/12/2026) — o dono: \"Nao é melhor criar um acesso ao dashboard checkout etc tudo nosso só com visao sem edição?\"",
+ "testes": [
+  "scripts/teste-conector-leitura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 conector liga sem a senha",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "const ligado = () => senha().length >= SENHA_MIN;",
+   "para": "const ligado = () => senha().length >= 0;"
+  },
+  {
+   "nome": "b1 o documento do recurso sem o caminho do MCP",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "resource: base(req) + CAMINHO_MCP,",
+   "para": "resource: base(req),"
+  },
+  {
+   "nome": "b2 o 401 sem o realm na frente (a rede cobre)",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "'Bearer realm=\"mover\", resource_metadata=\"'",
+   "para": "'Bearer resource_metadata=\"'"
+  },
+  {
+   "nome": "c1 registra qualquer endereço de retorno",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "!uris.every((u) => RETORNOS.includes(u))",
+   "para": "!uris.every((u) => true)"
+  },
+  {
+   "nome": "c2 a tela aceita retorno que não é do Claude",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (!RETORNOS.includes(String(p.redirect_uri || ''))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c3 aceita PKCE que não é S256",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "String(p.code_challenge_method || '') !== 'S256' || ",
+   "para": ""
+  },
+  {
+   "nome": "c4 o state entra cru na tela",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "value=\"' + esc(p[k]) + '\">'",
+   "para": "value=\"' + p[k] + '\">'"
+  },
+  {
+   "nome": "c5 com o freio fechado a senha certa entra",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (freado()) return tela(res, 429, p,",
+   "para": "if (false) return tela(res, 429, p,"
+  },
+  {
+   "nome": "c6 o erro de senha não conta no freio",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "      errosDeSenha.push(agora());\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 qualquer senha libera",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (!igual(sha(informada), sha(senha()))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "d1 o código serve mais de uma vez",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "      codigos.delete(String(p.code || ''));   /* um código vale UMA tentativa */\n",
+   "para": ""
+  },
+  {
+   "nome": "d2 troca o código sem conferir o PKCE",
+   "arquivo": "lib/conector-leitura.js",
+   "de": " || !igual(desafio, c.desafio)) return json(res, 400, { error: 'invalid_grant' });",
+   "para": ") return json(res, 400, { error: 'invalid_grant' });"
+  },
+  {
+   "nome": "d3 troca o código pra outro cliente",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "c.cliente !== String(p.client_id || '') || ",
+   "para": ""
+  },
+  {
+   "nome": "d4 troca o código com outro retorno",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "c.retorno !== String(p.redirect_uri || '') || ",
+   "para": ""
+  },
+  {
+   "nome": "d5 código vencido vira crachá",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "!(c.exp > agora()) || c.cliente",
+   "para": "c.cliente"
+  },
+  {
+   "nome": "d6 crachá de acesso sem conferir a assinatura",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "    if (!igual(esperado, m[3])) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "d7 crachá de acesso não vence",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "return Number.isFinite(exp) && exp > agora();",
+   "para": "return Number.isFinite(exp);"
+  },
+  {
+   "nome": "d8 trocar a senha não derruba o acesso",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "crypto.createHmac('sha256', senha()).update('conector-leitura/acesso')",
+   "para": "crypto.createHmac('sha256', 'fixa').update('conector-leitura/acesso')"
+  },
+  {
+   "nome": "d9 trocar a senha não derruba a renovação",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "j.marca !== marca() || ",
+   "para": ""
+  },
+  {
+   "nome": "d10 o crachá trocado vale pra sempre",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "(x.trocado && t - x.trocado > TROCA_TOLERANCIA_MS)",
+   "para": "(false)"
+  },
+  {
+   "nome": "d11 o crachá de renovação não vence",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (!x || !(x.exp > t) || ",
+   "para": "if (!x || "
+  },
+  {
+   "nome": "d12 o arquivo guarda o crachá em vez do resumo",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "j.r[sha(renovacao)] = ",
+   "para": "j.r[renovacao] = "
+  },
+  {
+   "nome": "d13 o crachá sai sem liberar na rede (asteriscos)",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "return json(liberarTokens(res), 200, emitir(null));",
+   "para": "return json(res, 200, emitir(null));"
+  },
+  {
+   "nome": "d14 os crachás não vão pra rede da saída",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "    registrarSegredo(renovacao, 'conector de leitura › crachá de renovação');\n",
+   "para": ""
+  },
+  {
+   "nome": "e1 o MCP responde sem crachá válido",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (!m || !acessoVale(m[1])) return naoAutorizado(req, res);",
+   "para": "if (!m) return naoAutorizado(req, res);"
+  },
+  {
+   "nome": "e2 executa consulta fora do catálogo",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (!consultas.catalogo().some((f) => f.name === nome)) return erroRpc(m.id, -32602,",
+   "para": "if (false) return erroRpc(m.id, -32602,"
+  },
+  {
+   "nome": "e3 sem teto de consultas por minuto",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (chamadas.length >= TETO_CONSULTAS.n) return texto(",
+   "para": "if (false) return texto("
+  },
+  {
+   "nome": "e4 entrega resposta de qualquer tamanho",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "if (JSON.stringify(r).length > MAX_RESPOSTA) return texto(",
+   "para": "if (false) return texto("
+  },
+  {
+   "nome": "e5 consulta sem a marca de só leitura",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "annotations: { readOnlyHint: true,",
+   "para": "annotations: { readOnlyHint: false,"
+  },
+  {
+   "nome": "e6 a consulta que falha sai como certa",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "return texto(r, r.ok === false);",
+   "para": "return texto(r, false);"
+  },
+  {
+   "nome": "f1 a consulta do Bling entra no catálogo",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ".filter((f) => !SEM_BLING.includes(f.name));",
+   "para": ".filter((f) => true);"
+  },
+  {
+   "nome": "f2 o pedido ao chat vai sem o veto do Bling",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "{ consulta: nome, entrada, sem: SEM_BLING }",
+   "para": "{ consulta: nome, entrada, sem: [] }"
+  },
+  {
+   "nome": "f3 a empresa vai dentro da entrada da consulta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "const entrada = Object.assign({}, args); delete entrada.empresa;",
+   "para": "const entrada = Object.assign({}, args);"
+  },
+  {
+   "nome": "f4 o texto do marketplace sai na nota travada",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "motivo: (t && t.motivo) || null, como_resolver:",
+   "para": "motivo: (t && t.motivo) || null, erro_do_ml: t && t.erro_do_ml, como_resolver:"
+  },
+  {
+   "nome": "f5 lista ilegível sem dizer que é ilegível",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "erro: r.ilegivel ? 'a lista",
+   "para": "erro: false ? 'a lista"
+  },
+  {
+   "nome": "f6 empresa sem checkout entra na lista",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ".filter((e) => e && e.id && e.prefixo);",
+   "para": ".filter((e) => e && e.id);"
+  },
+  {
+   "nome": "f7 o erro da loja vira resultado",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (r.corpo.ok !== true) return { ok: false, empresa: loja.id, erro: String(r.corpo.erro",
+   "para": "if (false) return { ok: false, empresa: loja.id, erro: String(r.corpo.erro"
+  },
+  {
+   "nome": "g1 o texto do erro do canário sai na saúde",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "estado: (mods[id] && mods[id].estado) || null, em:",
+   "para": "estado: (mods[id] && mods[id].estado) || null, erro: mods[id] && mods[id].erro, em:"
+  },
+  {
+   "nome": "g2 a peça que quebra some calada",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "catch (e) { return { disponivel: false, motivo: 'não deu pra ler: ' + String((e && e.message) || e).slice(0, 120) }; } };",
+   "para": "catch (e) { return {}; } };"
+  },
+  {
+   "nome": "g3 a consulta vetada roda",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": ".filter((n) => !fora.has(n));",
+   "para": ".filter((n) => true);"
+  },
+  {
+   "nome": "g4 a consulta que erra devolve resultado vazio",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "catch (e) { return { ok: false, consulta: nome, erro: String((e && e.message) || e).slice(0, 300) }; }\n}",
+   "para": "catch (e) { return { ok: true, consulta: nome, resultado: {} }; }\n}"
+  },
+  {
+   "nome": "g5 a rota não atende a consulta direta",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "    if (corpo && corpo.consulta != null) {",
+   "para": "    if (false && corpo && corpo.consulta != null) {"
+  },
+  {
+   "nome": "g6 o total de 429 do dia pela lista dos últimos (para em 20)",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "avisos_429_hoje: total429,",
+   "para": "avisos_429_hoje: u.length,"
+  },
+  {
+   "nome": "g7 a rodada do Magalu cortada pelo reinício sai em andamento",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "em_andamento: e.fim ? false : rodando,",
+   "para": "em_andamento: !e.fim,"
+  },
+  {
+   "nome": "g8 a vigia do Full lida pelo id do contrato",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "M._lerVigia((typeof M._empresaCanonica === 'function' && M._empresaCanonica(id)) || id)",
+   "para": "M._lerVigia(id)"
+  },
+  {
+   "nome": "g9 a rodada interrompida não é dita",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "(rodando === null ? null : !rodando)",
+   "para": "(false)"
+  },
+  {
+   "nome": "g10 sem contador, o total de 429 vira zero",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ": (u.length ? null : 0);",
+   "para": ": 0;"
+  }
+ ]
+}

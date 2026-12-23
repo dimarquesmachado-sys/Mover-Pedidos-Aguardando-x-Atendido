@@ -1,0 +1,50 @@
+# Conector de leitura — o Claude consulta o que é nosso, sem editar
+
+**O pedido do dono (23/12/2026):** "Nao é melhor criar um acesso ao dashboard checkout etc tudo nosso só com visao sem
+edição? Assim vc acessa e nao fica me pedindo." … "As env var vc nao vai conseguir ler certo? As 3 d uma vez".
+
+É um conector do Claude (servidor MCP, o mesmo tipo do conector do Jodda) dentro do Mover-Pedidos. Ligado uma vez, as
+conversas do Claude passam a consultar sozinhas — sem print, sem JSON colado.
+
+## O que ele lê
+
+| Grupo | Consultas |
+|---|---|
+| Dashboard | `resumo_periodo`, `comparar_periodos`, `comparar_mesmo_dia_da_semana`, `ranking_itens`, `buscar_item`, `evolucao_item`, `calendario_comercial`, `gasto_anuncios`, `reputacao_mercado_livre`, `anuncios_mercado_livre`, `saude_conta_shopee`, `anuncios_do_item` |
+| Checkout | `expedicao_do_galpao` (fila, sem etiqueta, conferidos por dia), `notas_travadas` |
+| Saúde | `saude_do_sistema` (porteiro do Bling, canário de tokens, notas do Magalu Full, vigia do ML Full) |
+
+Cada consulta pede a `empresa` (`empresas` lista os ids). Os números do dashboard são os do chat de análise: o mesmo
+agregado da tela, com as contas feitas em código e os avisos de cada período.
+
+## O que ele NÃO faz
+
+- **Não grava nada**: não existe consulta que mova pedido, emita nota, resolva aviso ou dispare rotina.
+- **Não lê variável do Render**, chave, senha nem token — não há consulta pra isso, e toda resposta passa pela rede da
+  saída (`lib/http/saida-sem-segredo.js`).
+- **Não gasta cota do Bling**: a única consulta do chat que vai ao Bling (`estoque_atual`) fica de fora.
+- **Não devolve dado de cliente** nem número de pedido.
+
+## Como ligar (o dono, uma vez)
+
+1. No Render, serviço **Mover-Pedidos-Aguardando-x-Atendido** → Environment → criar a variável
+   `CONECTOR_LEITURA_SENHA` com uma senha nova de **16 caracteres ou mais** (não use a ADMIN_KEY). Salvar e esperar o
+   deploy.
+2. No Claude: Configurações → Conectores → adicionar conector personalizado, com o endereço
+   `https://mover-pedidos-aguardando-x-atendido.onrender.com/conector-leitura/mcp`
+3. Clicar em conectar: abre uma tela **do nosso serviço** pedindo a senha do conector. Digitar ali — nunca na conversa.
+
+Sem a variável (ou com ela curta) o conector fica desligado: os endereços dele respondem 404.
+
+## Como desligar ou revogar
+
+- **Revogar tudo na hora:** trocar o valor de `CONECTOR_LEITURA_SENHA` no Render (todo crachá emitido deixa de valer).
+- **Desligar:** apagar a variável.
+
+## Pra quem mexe no código
+
+- A porta e os crachás: `lib/conector-leitura.js`. As consultas: `lib/conector-leitura-consultas.js`.
+- Consulta nova = de leitura, sem dado de cliente, sem segredo, sem Bling ao vivo. Entra no catálogo de
+  `conector-leitura-consultas.js`; se chamar rota por dentro, o caminho entra em `CAMINHOS_PERMITIDOS` (e a rota não
+  pode gravar).
+- Teste: `scripts/teste-conector-leitura.js`; mutações: `scripts/fixtures/mutacoes/conector-leitura.json`.
