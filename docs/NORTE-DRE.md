@@ -1,0 +1,169 @@
+# NORTE — o DRE de cada empresa (só do admin)
+
+**De onde vem (o dono, 23/12/2026):** "instalar um sistema DRE, sendo simples nacional pra ambtotal. E outro pra Girassol,
+Lucro Presumido … esse DRE acessível só pra admin em todas empresas lib. Faz uma 1a configuração cada empresa, marca qual o
+regime tributário … e começa interligando tudo, igual é hoje no Jodda, onde é possível subir já despesa, informar o nome da
+empresa ou o q é o gasto, alguma observação, subir boleto, comprovante, alguma NF, enfim, uma área de anexo pra aquela linha
+de despesa … e no final ter a visão perfeita do DRE mensal da empresa com todas contas lançadas, gastos fretes, ads,
+compras, saques sócio … um DRE de verdade fácil e layout inteligente … q possa ser exportado mensalmente pra mandarmos pra
+nossa contabilidade … sempre layout pra desktop e celular … Gosto bastante do Jodda … se conseguir fazer bem no modelo
+deles, seria legal."
+
+Este arquivo é o contexto inteiro da frente: quem pegar o DRE (nesta ou noutra conversa) começa por aqui. Ele desdobra o
+passo 16 de `docs/NORTE-INDICADORES-ML.md`. Um PR por passo; o estado de cada passo é atualizado na tabela.
+
+## As regras deste norte
+
+- **Só admin.** Nenhuma rota, tela ou item de menu do DRE chega ao estoquista — nem o título. Quem decide é o servidor
+  (a sessão de admin ou a chave no header), e o `scripts/teste-acesso-estoquista.js` tem que cobrir as rotas novas.
+- **Multiempresa desde o 1º PR:** peça única no `lib/`, a empresa como parâmetro (Girassol, GOOD, AMBTotal e as próximas).
+  Cada empresa tem o DRE DELA; não existe DRE somado de empresas (são CNPJs independentes).
+- **Regra fiscal não mora no código.** O regime e os percentuais são CONFIGURAÇÃO da empresa, com vigência, conferida com a
+  contabilidade (Blanco). A lei está mudando (ver "Os regimes"): número cravado no código envelhece calado.
+- **Número errado é pior que número ausente.** Fonte que falhou = "sem dado" com o motivo, nunca zero. Imposto estimado
+  aparece como ESTIMADO até a guia paga ser lançada (o ritual do dono: ele estima a alíquota e por volta do dia 20 a
+  contabilidade manda a apuração).
+- **O DRE não muda o dashboard.** A margem de contribuição do dashboard de hoje continua como está; o DRE lê as MESMAS
+  fontes e, na linha em que os dois se encontram, o número tem que ser igual (aceite de cada passo).
+- **Anexo é documento da empresa:** boleto, comprovante e NF ficam no disco `/data` da empresa, entram no backup
+  (`backup-github`, cifrado), só saem por rota de admin, com teto de tamanho e tipo conferido (PDF e imagem). Nome de
+  arquivo que vem de fora nunca vira caminho.
+- **Nada de segredo nem dado pessoal** em rota, log ou exportação além do que o documento anexado já traz.
+- **Telas no padrão do dono:** sem exagero de espaço, celular e desktop com o mesmo menu, print em 320/360/412 px e no
+  notebook antes do PR; testes no código de produção; proteção nova provada por mutação (CLAUDE.md).
+- **O Jodda é a régua, não a fonte.** O sistema não depende do conector: ele serve pra conferir a AMBTotal (o Jodda é só
+  dela) — e SÓ leitura (as ferramentas de escrita do conector nunca são usadas).
+
+## O que o Jodda entrega (medido pelo conector em 23/12/2026, AMBTotal)
+
+### A cascata do DRE (`consultar_financas`, visão `dre`), mês a mês
+
+| Linha | O que é |
+|---|---|
+| `receita_bruta` | tudo que foi vendido no mês |
+| − `devolucoes_cancelamentos` | o que voltou ou foi cancelado |
+| − `impostos` | estimado pela alíquota cadastrada, ou a DAS paga (`imposto_origem`: estimado · das_aplicada · parcial · sem_vendas) |
+| − `promocoes_frete` | descontos e frete bancados pela loja |
+| − `envios_flex` | o custo das entregas Flex |
+| + `outras_receitas` | receitas lançadas à mão |
+| = **`receita_liquida`** | |
+| − `taxas_marketplaces` | comissões e tarifas |
+| − `custo_mercadoria` | CMV |
+| − `publicidade_ml` / `_shopee` / `_amazon` / `_tiktok` | Ads de cada canal (TikTok = a recarga do saldo) |
+| − `full_ml` | o custo do Full do ML (a cobrança mensal) |
+| ± `resultado_devolucoes` | o saldo econômico das devoluções já finalizadas (`devolucoes_em_transito` fica de fora, à vista) |
+| = **`margem_contribuicao`** (e o %) | |
+| − `despesas_operacionais` (confirmadas) e `despesas_previstas`; + `receitas_previstas` | os lançamentos |
+| = **`lucro_operacional`** | |
+| − `retirada_de_lucro` | os saques dos sócios (categoria própria) |
+| = **`lucro_liquido`** (e o %) | |
+| `ponto_equilibrio`, `indice_cobertura`, `margem_seguranca_pct` | "sem dado" (nunca zero) quando a margem de contribuição é ≤ 0 |
+
+Cada resposta traz `fontes` (vendas, movimentações, Ads de cada canal, Full, imposto, devoluções: ok/falhou/sem conta) e
+`avisos` em texto — o que NÃO entrou fica dito ("12 pedidos cancelados sem registro do canal ficaram fora"). Copiar isso.
+
+### O lançamento (`movimentacoes`)
+
+Campos: tipo (despesa/receita) · categoria · descrição · valor · data de referência (o mês do DRE) · data de vencimento ·
+status (**previsto** → **confirmado**) · observações · **modelo recorrente** (nome + frequência mensal: o aluguel nasce
+"previsto" todo mês e o dono só confirma). Categorias em uso na AMBTotal: Aluguel · Honorários Contábeis · Licenças e
+Assinaturas SaaS · Sistemas e Software · Telefone e Internet · Frete e Logística · Combustível e Transporte · Impostos e
+Taxas · Prestação de Serviços · Outras Despesas Operacionais · Retirada de Lucro. O conector não mostra os anexos (existem na
+tela do Jodda; aqui é requisito do dono).
+
+### Três lucros diferentes — cada tela diz qual é
+
+Produto (sem Ads) · dashboard (com Ads) · DRE (com Ads, Full e despesas). No mesmo período (01–21/12): R$ 31.428,41 ·
+R$ 26.076,88 · (o DRE é por mês inteiro).
+
+### A conta por pedido (21/12/2026, 34 linhas conferidas uma a uma)
+
+- `lucro = total − custo − comissão − frete − imposto` fecha ao centavo em 29 das 34 linhas.
+- **Não fecha** em 2 linhas do Magalu Full (sobra R$ 16,91 e R$ 16,63, com `desconto` de R$ 20,91 e R$ 19,52) e em 3 da
+  Shopee Entrega Direta (o lucro informado é R$ 4,00, R$ 8,00 e R$ 4,00 MAIOR que a conta). A regra por trás não está no glossário — NÃO deduzir: perguntar ao
+  Jodda ou conferir com o extrato do canal antes de copiar.
+- `repasse = lucro + imposto + custo`, mais o frete quando a entrega é própria (Flex do ML: R$ 12,00 por pedido; Shopee
+  Entrega Direta: R$ 9,00 — valores cadastrados lá).
+- A comissão do ML inclui o rateio do frete subsidiado (33,5% numa luminária de R$ 136,00; 11,4% no Flex).
+- O imposto está com alíquota velha (o dono avisou): 10% no ML, 8,5% no Magalu, 6,17% a 10% na Shopee. **Lucro e imposto
+  do Jodda não batem com os nossos por isso** — faturamento, comissão, frete, custo e Ads são os comparáveis.
+
+### Foto de referência — DRE do Jodda, AMBTotal (imposto ESTIMADO em todos os meses)
+
+| Mês | Receita bruta | Devol./cancel. | Impostos | Receita líquida | Tarifas | CMV | Ads ML | Ads Shopee | Full ML | Margem de contrib. | Despesas | Lucro líquido |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 07/2026 | 218.611,51 | 9.821,25 | 16.606,58 | 184.290,32 | 51.997,29 | 49.391,72 | 3.221,64 | 100,01 | 666,36 | 78.913,30 | 8.155,23 | 70.758,07 |
+| 08/2026 | 215.668,57 | 9.758,76 | 13.150,42 | 186.794,44 | 53.784,44 | 49.401,20 | 4.234,44 | 1.177,90 | 836,69 | 77.359,77 | 17.795,69 | 59.564,08 |
+| 09/2026 | 243.283,21 | 12.190,02 | 22.405,34 | 202.505,07 | 65.358,32 | 67.733,05 | 3.765,92 | 3.260,13 | 588,99 | 61.865,90 | 8.223,00 | 53.642,90 |
+| 10/2026 | 205.063,55 | 12.558,22 | 19.084,43 | 167.638,64 | 50.814,27 | 62.957,59 | 2.519,14 | 11.821,29 | 702,06 | 38.146,24 | 7.653,08 | 30.493,16 |
+| 11/2026 | 177.417,59 | 15.721,64 | 15.918,26 | 138.338,53 | 44.560,70 | 50.257,29 | 2.026,26 | 7.583,22 | 494,59 | 33.750,26 | 1.065,00 (+ 6.100,00 previstas) | 26.585,26 |
+| 12/2026 (até 23/12) | 122.515,37 | 4.814,40 | 11.528,73 | 100.918,29 | 33.698,32 | 33.493,86 | 1.977,49 | 3.453,73 | 633,99 | 27.642,66 | 0,00 | 27.642,66 |
+
+Dezembro não tem despesa lançada no Jodda (o lucro líquido de lá está igual à margem): a foto serve pra conferir a parte
+de cima da cascata, não as despesas.
+
+## Os regimes (o que o DRE precisa saber de cada empresa)
+
+O regime é da EMPRESA e tem vigência — a Girassol é Simples até 31/12/2026 e, incorporando a GOOD, passa ao Lucro
+Presumido em 01/01/2027 (o dono, 12/12). O mês de dezembro continua Simples no DRE dela; janeiro já nasce Presumido.
+
+- **Simples Nacional (AMBTotal; Girassol e GOOD até 2026):** UMA guia por mês (DAS), alíquota efetiva que muda todo mês com
+  o faturamento dos 12 meses. Já existe no sistema: a alíquota por mês em `_config-fiscal.json` de cada empresa (é a que o
+  dashboard usa). No DRE: imposto do mês = estimado pela alíquota → vira "apurado" quando o dono lança a DAS paga.
+- **Lucro Presumido (Girassol a partir de 2027):** vários tributos, com ritmos diferentes — sobre a venda, todo mês
+  (PIS e Cofins; ICMS, que tem crédito na compra); sobre o lucro presumido, por trimestre (IRPJ e CSLL). A configuração
+  guarda cada componente (nome, base, percentual, mensal ou trimestral, vigência) e o DRE mostra cada um na linha dele,
+  estimado → apurado pela guia.
+- **Atenção — a lei está em movimento** (pesquisado em 23/12/2026, fontes divergem entre si): a reforma do consumo troca
+  PIS/Cofins pela CBS a partir de 2027 e vai trocando ICMS/ISS pelo IBS até 2033 (2026 foi o ano de teste, com alíquotas
+  simbólicas); e houve discussão sobre aumentar a presunção do IRPJ/CSLL. **Nenhum percentual entra no código por
+  pesquisa de internet:** a 1ª configuração de cada empresa é preenchida com o que a contabilidade informar (a conta
+  dela pra Girassol em 2027: de uns 15% pra uns 22%, já com crédito, débito, importação e ICMS).
+
+## O que já temos (pra não refazer)
+
+| Linha do DRE | De onde sai hoje |
+|---|---|
+| Receita bruta, tarifas, frete, CMV, imposto pela alíquota do mês | o histórico de vendas no Supabase (`lib/checkout/historico.js`) e o `_config-fiscal.json` de cada empresa |
+| Cancelados | a varredura dos cancelados (`lib/imposto-cancelados.js`) |
+| Ads e Full do ML | a fatura oficial (`ml-billing`) |
+| Ads da Shopee | a carteira (recarga paga do saldo) e o Ads no repasse — `lib/shopee-ads.js`, `lib/shopee-devolucoes.js` |
+| TikTok | `lib/tiktok-financeiro.js`, `lib/tiktok-custo-devolucoes.js` |
+| Devoluções do ML | `lib/ml-devolucoes.js` |
+| "Despesas do período" no dashboard | o bloco de despesas por canal (ML + Shopee) |
+| Menu e sessão de admin × estoquista | as rotas comuns do checkout e o teste de acesso |
+
+**Não existe ainda:** lançamento manual de despesa/receita, categoria, recorrência, anexo, guia de imposto paga, a cascata
+montada por mês, os indicadores de equilíbrio e a exportação.
+
+## A fila (um PR por passo)
+
+| # | Passo | Entra | Aceite | Estado |
+|---|---|---|---|---|
+| D0 | **Decisões do dono e da contabilidade** | as perguntas do fim deste arquivo respondidas; o plano de contas aprovado | o dono respondeu por escrito | a fazer |
+| D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | a fazer |
+| D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | a fazer |
+| D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | a fazer |
+| D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | a fazer |
+| D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | a fazer |
+| D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | a fazer |
+| D7 | **A tela do DRE** | o mês em cascata, mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
+| D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
+| D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
+| D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |
+
+**Ordem do valor:** D1 → D2 → D4 já mostram um DRE honesto (com o imposto estimado). D3 e D5 fecham o que a contabilidade
+precisa. D8 é o que sai todo mês.
+
+## Perguntas pro dono (D0)
+
+1. **Plano de contas:** começar pelas categorias do Jodda (lista acima) ou a contabilidade tem o dela? A exportação fica
+   mais útil se usar os nomes dela.
+2. **Regime de caixa ou de competência?** O Jodda usa o mês de referência do lançamento (competência) e marca previsto ×
+   confirmado. Sugestão: igual.
+3. **GOOD:** entra com DRE próprio (Simples) até a incorporação, ou só Girassol e AMBTotal agora?
+4. **Lucro Presumido da Girassol (2027):** quais tributos e percentuais a contabilidade vai usar, e o ICMS entra como
+   débito − crédito ou como uma alíquota efetiva? (É a 1ª configuração dela.)
+5. **Saque de sócio:** uma linha só ("Retirada de Lucro") ou por sócio?
+6. **Anexos:** teto de tamanho por arquivo (sugestão: 10 MB) e por quanto tempo guardar.
+7. **Quem lança:** só o dono, ou o admin de cada empresa (a Angélica tem acesso de admin no Devoluções)?

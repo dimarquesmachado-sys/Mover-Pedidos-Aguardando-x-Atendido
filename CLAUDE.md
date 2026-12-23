@@ -19,6 +19,8 @@ faz, testa no ar e mergeia os PRs.
   dashboard), na ordem dele, com o critério de aceite e o estado de cada um. Um PR por passo; o estado é atualizado lá.
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
+- `docs/NORTE-DRE.md` — o DRE de cada empresa (só do admin): o regime tributário por empresa, lançamentos com anexo, a
+  cascata do mês, a exportação pra contabilidade — a fila de PRs (D0 a D10) e o que o Jodda entrega, medido.
 - O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
   armadilhas já encontradas. Leia o arquivo inteiro antes de escrever — trabalhe sobre o que está no repositório, nunca
   de memória.
