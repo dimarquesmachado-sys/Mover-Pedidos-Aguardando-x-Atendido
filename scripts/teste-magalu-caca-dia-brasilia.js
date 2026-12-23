@@ -175,6 +175,11 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
       /* a caça refeita pelo dia do meio da janela não mexe nisso (só o 1º dia da janela tem o caso) */
       r = await montar([L1], [{ numero_loja: 'L1', numero_pedido: 'MG-L1', data_venda: '2026-12-01' }]).m.magaluLinhas('2026-12-02', '2026-12-31', 'amb', new Set());
       assert.deepStrictEqual(dias(r), []); }
+    /* 10. (Codex #1618, 4ª) o Bling grava o UUID da Magalu no numeroPedidoLoja: a venda da noite com a linha do Bling (por UUID) no
+          dia vizinho não pode ser gravada de novo */
+    { const U1 = ped('U1', '2026-12-20T00:30:00Z');   // 19/12 21:30 em Brasília
+      r = await montar([U1], [{ numero_loja: 'uuid-U1', numero_pedido: '8300', data_venda: '2026-12-20' }]).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), [], 'linha do Bling com o UUID no dia vizinho: não duplica'); assert.strictEqual(r.ja_no_bling_vizinho, 1); }
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }

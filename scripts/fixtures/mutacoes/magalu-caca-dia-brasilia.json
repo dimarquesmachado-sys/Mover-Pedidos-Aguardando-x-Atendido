@@ -85,8 +85,8 @@
   {
    "nome": "c14 lote único (pedido demais numa URL)",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "for (let i1 = 0; i1 < vivos.length; i1 += 40) {\n        const cods = vivos.slice(i1, i1 + 40)",
-   "para": "for (let i1 = 0; i1 < vivos.length; i1 += 4000) {\n        const cods = vivos.slice(i1, i1 + 4000)"
+   "de": "for (let i1 = 0; i1 < vivos.length; i1 += 40) {",
+   "para": "for (let i1 = 0; i1 < vivos.length; i1 += 4000) {"
   },
   {
    "nome": "c15 o financeiro é pedido antes de tirar os vizinhos",
@@ -141,6 +141,18 @@
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "if (dL === diaCertoLegado[String(l.numero_loja)]) viz.add(String(l.numero_loja));",
    "para": ""
+  },
+  {
+   "nome": "c25 a conferência dos vizinhos só pelo code (Codex #1618, 4ª)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "for (const ch of [v._cod, v._uuid]) if (ch)",
+   "para": "for (const ch of [v._cod]) if (ch)"
+  },
+  {
+   "nome": "c26 a linha achada pelo UUID não volta pro code",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (l && l.numero_loja && uuidParaCod[String(l.numero_loja)]) l =",
+   "para": "if (false && l && l.numero_loja && uuidParaCod[String(l.numero_loja)]) l ="
   }
  ]
 }
