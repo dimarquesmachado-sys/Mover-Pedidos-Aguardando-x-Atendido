@@ -89,6 +89,15 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     const f = mlFalso((c) => (c.includes('P-MLB18441154') ? [200, DEAL1] : null));
     await erro(P.lerDia(base({ CACHE_DIR: d, fetch: f })), /repetiu a página/);
   }
+  /* 4b. (Codex #1589) a paginação que para antes do total (sem cursor, ou o mesmo cursor com anúncio novo) é erro, sem foto */
+  {
+    const semCursor = { results: [DEAL1.results[0]], paging: { total: 3 } };
+    const d1 = pasta();
+    await erro(P.lerDia(base({ CACHE_DIR: d1, fetch: mlFalso((c) => (c.includes('P-MLB18441154') ? [200, semCursor] : null)) })), /parou em 1 de 3/);
+    assert.ok(!fs.existsSync(path.join(d1, P.PASTA, '2026-12-23.json')));
+    const mesmo = { results: [DEAL2.results[0]], paging: { total: 3, searchAfter: 'abc123' } };
+    await erro(P.lerDia(base({ CACHE_DIR: pasta(), fetch: mlFalso((c) => (c.includes('search_after=abc123') ? [200, mesmo] : null)) })), /parou em 2 de 3/);
+  }
   /* 5. lista sem results e desligada: recusa */
   {
     const f = mlFalso((c) => (c.startsWith('/seller-promotions/users/') ? [200, { paging: {} }] : null));
