@@ -1,0 +1,87 @@
+# NORTE — os indicadores do Mercado Livre pros agentes (e pro dono)
+
+**De onde vem (o dono, 22/12/2026, com 17 prints do painel do Jodda):** "tem mtos dados q o jodda consegue pegar via API
+do MLivre. Nossos agentes precisam ter isso. Faz um apanhado geral e cria um norte a seguir, pra ir fazendo os PR e
+incluindo esses indicadores todos q o Jodda faz hj, pra gente ter."
+
+O Jodda é a **régua do QUE medir**, não um modelo de tela a copiar. Cada indicador aqui nasce como peça do `lib/`
+(multiempresa: Girassol, GOOD, AMBTotal e as próximas), alimenta os agentes (o Vendedor Piloto e os de preço) e, depois,
+uma tela. Um PR por passo; o estado de cada passo é atualizado neste arquivo.
+
+## As regras deste norte
+
+- **Só leitura.** Nada aqui altera preço, promoção, campanha ou orçamento no ML. O que o Jodda *executa* (entrar em
+  promoção sozinho, "desfazer" rodada) é a fase do executor, que só existe com a autorização do dono por escrito.
+- **Número errado é pior que número ausente.** O que a API não devolveu fica "sem dado" com o motivo, nunca zero. O que
+  depende de custo só aparece com custo cadastrado ("sem custo" é uma situação, não um lucro).
+- **Formato lido de documentação não é formato conferido** (a lição da reputação, 14/11): toda rota nova passa antes pela
+  sonda (`lib/checkout/sondas-marketplace.js`) numa conta real, e o leitor é escrito em cima do JSON que voltou.
+- **Aceite contra o Jodda:** pra mesma conta e o mesmo período, o número nosso bate com o do Jodda ou a diferença é
+  explicada (como em `docs/`/memória da reconciliação Jodda de 25/07: lá o dashboard estava mais certo). A foto de
+  referência está no fim deste arquivo.
+- **Multiempresa desde o 1º PR**, testes no código de produção e proteção nova provada por mutação (regras do CLAUDE.md).
+
+## O que o Jodda mostra × o que já temos
+
+| Bloco do Jodda | Indicadores | Fonte no ML | O que JÁ temos | Falta |
+|---|---|---|---|---|
+| **Custos e vínculos** | anúncios vinculados ao cadastro, sem vínculo, para corrigir, produtos sem anúncio, "vincular SKUs iguais" | `GET /users/{id}/items/search` + multiget (`seller_custom_field`, `user_product_id`) | custo por SKU (`lib/custo.js`, `custo-sync`), leitura de anúncios por SKU (`anuncio-produto.js`) | o MAPA anúncio (MLB) → SKU → produto do cadastro → custo, da conta inteira, com as quatro situações |
+| **Anúncios** | ativos, em promoção, margem negativa, abaixo da mínima, sem custo; preço hoje, custo, lucro/un, margem estimada, próxima ação; alertas do ML e pausados | itens (status, sub_status, health), promoções do item | contagens da conta por situação (`anuncios-ml.js`), margem de uma unidade (`agente-preco-margem.js`) | a margem POR ANÚNCIO no preço de hoje e a margem mínima/ideal por empresa e por anúncio |
+| **Resultados** | faturamento, unidades, Ads, lucro realizado e margem real por anúncio, por categoria, Clássico × Premium | pedidos (já no histórico), tipo de anúncio, categoria | histórico de vendas com custo, tarifa, frete e imposto (Supabase + `historico.js`) | o recorte por ANÚNCIO, categoria e tipo; o Ads por anúncio (depende do passo 0) |
+| **Dashboard de Ads** | faturamento Ads, orgânico dos itens com Ads, orgânico sem Ads, gasto, unidades Ads/orgânicas, ACOS, TACOS, ROAS, lucro e margem pós-Ads, % cancelados, gráfico diário; alertas: "queimando verba" (gasto sem venda Ads), ROAS < 1, oportunidade (sem Ads, ≥ 5 un e margem ≥ 10%) | Product Ads (métricas por anúncio/campanha) | gasto de Ads da fatura (`ml-billing`), cliente de leitura SIMULADO (`ads-leitura.js`), otimizador e gaiola | a leitura real (passo 0) e a conta dos indicadores |
+| **Anúncios patrocinados** | investido, receita Ads, ACOS, ROAS, lucro e margem pós-Ads por anúncio; saúde: crítico (prejuízo depois do Ads), atenção (ACOS > 1,5× o da conta), top | Product Ads por anúncio + custo | o Vendedor Piloto já classifica (desperdício, margem paga) com dado fictício | ligar no dado real |
+| **Campanhas** | ativas, investimento, ROAS e ACOS médios, saúde por campanha, distribuição do investimento | Product Ads campanhas | rotas de campanha no cliente simulado | idem |
+| **Promoções** | campanhas e cupons (tipo, status, período, quantos participam, termina em 7 dias); produtos com convite, preço, custo, margem na oferta, melhor opção; resultados: receita em promoção, margem realizada × fora de promoção, desconto médio, melhores e piores campanhas | `/seller-promotions/users/{id}`, `/seller-promotions/items/{id}`, desconto por pedido | promoções abertas da conta (`anuncios-ml.js`) e do item (`anuncio-produto.js`) | a lista completa com itens, a margem NA OFERTA e o resultado por campanha (precisa do desconto por pedido — rota a sondar) |
+| **Qualidade e alertas** | com algo a melhorar, para corrigir (exigido pelo ML), risco/revisão (venda ameaçada), ficha incompleta; os atributos que mais faltam | `/item/{id}/performance`, `reputation_health_gauge`, atributos da categoria | qualidade de UM anúncio (`anuncio-produto.js`), contagem de "perdendo exposição" | a varredura da conta inteira e o ranking dos atributos faltando |
+| **Full** | perda estimada por dia (ruptura), sem estoque, acabando (< 7 dias), atenção (7–30), estoque OK; cobertura em dias, vendas 30 dias com variação, em trânsito, valor em estoque, plano de envio, capacidade | `/user-products/{id}/stock`, estoque do Full, envios de entrada | estoque por local (`anuncio-produto.js`), previsão de vendas (`painel-previsao-vendas.js`), giro do galpão | a visão da conta, a perda estimada e o "em trânsito" (rota de envios a sondar) |
+| **Reputação** | o termômetro e as métricas | `GET /users/me` → `seller_reputation` | `reputacao-ml.js` com foto diária | só a tela |
+
+## A fila (um PR por passo)
+
+Cada passo diz o que entra, de onde vem e o aceite. O estado fica na coluna da direita.
+
+| # | Passo | Entra | Aceite | Estado |
+|---|---|---|---|---|
+| 0 | **Resolver as rotas de Product Ads e a autorização** | Há um conflito a esclarecer ANTES de qualquer leitura nova: o pacote do piloto (`docs/GIRASSOL-ADS-PILOTO.md`, `lib/ads-leitura.js`) diz que a família `/marketplace/advertising/…` foi desligada em 27–30/05/2026, mas a sonda e a ficha de produto do chat (`sondas-marketplace.js`, `anuncio-produto.js`, 15/11) usam justamente `/marketplace/advertising/{site}/product_ads/ads/…`, e a 1ª rodada da sonda teve resposta. Também: a consulta do anunciante, que no cliente novo está "a confirmar", a sonda já usa como `/advertising/advertisers?product_id=PADS`. **Não decidir no escuro:** o dono roda a sonda de Ads numa conta e manda o JSON; junto, os 4 passos da autorização (`docs/PRODUCT-ADS-LEITURA-AUTORIZACAO.md`). | o JSON da sonda mostra qual família responde hoje; o cliente (`ads-leitura.js`) e a ficha do chat passam a usar a MESMA lista de rotas, conferida; autorização marcada pelo dono | aberto — espera o dono |
+| 1 | **Vínculos e custo por anúncio** (`lib/ml-vinculos.js`) | todos os anúncios da conta → SKU → produto do cadastro → custo vigente; situações: vinculado, sem vínculo, para corrigir (produto removido ou sem custo), produto do cadastro sem anúncio; sugestão de "SKU igual" | as quatro contagens batem com a lista; kit resolve pelo custo da composição; anúncio sem SKU é "sem vínculo", nunca custo zero | a fazer |
+| 2 | **Margem por anúncio no preço de hoje** | preço hoje, custo, tarifa, frete, imposto → lucro/un e margem estimada (a mesma conta de `agente-preco-margem.js`); margem MÍNIMA e IDEAL por empresa e por anúncio (no `_agentes-preco.json`); situações: negativa, abaixo da mínima, sem custo | a margem de um anúncio aqui = a margem do agente de preço no mesmo preço; sem a mínima configurada, "abaixo da mínima" fica "configure", não zero | a fazer |
+| 3 | **Resultados por anúncio no período** | unidades, faturamento, lucro realizado, margem real por anúncio, por categoria e Clássico × Premium, do histórico de vendas | o total do recorte fecha com o faturamento do período no dashboard | a fazer |
+| 4 | **Ads: os indicadores da conta e por anúncio** | faturamento Ads, orgânico dos itens com Ads, orgânico sem Ads, gasto, unidades Ads e orgânicas, ACOS, TACOS, ROAS, lucro e margem pós-Ads, % cancelados, a série diária; saúde por anúncio (crítico, atenção, top) e os três alertas | com o passo 0 resolvido; o gasto bate com a fatura do ML (`ml-billing`) do mesmo período; os números da conta batem com a foto de referência ou a diferença é explicada | depende do 0 |
+| 5 | **Ads: campanhas** | campanhas ativas, investimento, ROAS e ACOS médios, saúde e distribuição | idem 4 | depende do 0 |
+| 6 | **Promoções: campanhas, convites e margem na oferta** | a lista completa de campanhas e cupons da conta com período e quantos participam; por produto: os convites, o preço da oferta e a margem NELA (passo 2), a "melhor opção" (a que fecha a margem ideal, senão a mínima) | paginação sem lista incompleta; margem na oferta = margem do agente no preço da oferta | a fazer |
+| 7 | **Promoções: resultados** | receita em promoção, margem realizada dentro × fora, desconto médio, por campanha (pedidos, unidades, receita, margem, desconto, participação) | rota do desconto por pedido passada pela sonda primeiro; cobertura informada ("X de Y itens com detalhe de promoção") | sonda primeiro |
+| 8 | **Qualidade e alertas da conta** | varredura dos anúncios ativos: nota, o que o ML exige corrigir, risco/revisão, atributos faltando (ranking dos que mais faltam); pausados e com alerta | ritmo de leitura com teto (a conta da Girassol tem milhares de anúncios: rotina da madrugada, não a cada clique) | a fazer |
+| 9 | **Full: risco de ruptura e plano de envio** | por SKU no Full: estoque, cobertura em dias, vendas 30 dias e a variação, valor em estoque, classificação (sem estoque, < 7 dias, 7–30, OK), perda estimada por dia; depois "em trânsito" e o plano de envio | a cobertura usa a mesma previsão do painel; "em trânsito" só depois da sonda da rota de envios | a fazer |
+| 10 | **Os agentes passam a ler daqui** | as fichas do Vendedor Piloto (`vendedor-piloto.js`) deixam o fictício e passam a vir dos passos 1–9 (em SOMBRA, como hoje) | a ficha de um produto real tem os mesmos números das telas | depois do 4 |
+| 11 | **As telas** | uma aba "Mercado Livre" no dashboard de cada empresa com os blocos acima (padrão de telas do dono: sem exagero de espaço, celular e desktop com o mesmo menu) | print no celular (320/360/412 px) e no notebook antes do PR | por último |
+
+**Ordem do valor:** 1 → 2 → 3 não dependem de nada novo e já respondem "quais anúncios dão prejuízo". 4 e 5 esperam o
+passo 0. 6 a 9 podem ir em paralelo depois do 2.
+
+**Fora deste norte, de propósito:** a automação de promoções que o Jodda roda (entrar sozinho em campanha, desconto
+máximo, criar campanha própria, desfazer rodada). É execução comercial: vira recomendação no Vendedor Piloto e só
+executa na fase do executor, com autorização.
+
+## Foto de referência — Jodda, AMBTotal, 01 a 21/12/2026 (prints do dono, 22/12)
+
+Pra conferir os passos 3 e 4 contra o Jodda no mesmo período e conta.
+
+| Indicador (Jodda) | Valor |
+|---|---|
+| Faturamento Ads | R$ 26.141,70 |
+| Faturamento orgânico (itens com Ads) | R$ 38.716,00 |
+| Faturamento orgânico sem Ads | R$ 11.727,98 |
+| Gasto com Ads | R$ 1.977,49 |
+| Unidades Ads / orgânicas | 203 / 513 |
+| ACOS / TACOS | 7,56% / 2,58% |
+| Lucro pós-Ads / margem pós-Ads | R$ 20.234,57 / 26,42% (27,6% na aba de anúncios patrocinados) |
+| % pedidos cancelados | 6,28% |
+| Faturamento do período (aba Resultados) | R$ 73.677,17 · 671 unidades · 35 anúncios com venda |
+| Campanhas de Ads ativas / investimento / ROAS médio | 4 / R$ 1.820,28 / 14,36x |
+| Anúncios ativos / sem custo / com alerta / pausados | 52 / 52 / 28 / 6 |
+| Full | 4 SKUs, 542 unidades, R$ 18.683,24 em estoque |
+
+Notas pra comparar sem se enganar: o próprio Jodda mostra dois números pra margem pós-Ads (26,42% e 27,6%) e dois pro
+investimento (R$ 1.977,49 no painel, R$ 1.820,28 nas campanhas); os dados de Ads chegam com 1 dia de atraso (o dia
+anterior depois das 10h30); e o custo no Jodda vem do cadastro DELE ("sem vínculo no cadastro" em todos os anúncios
+patrocinados) — o nosso vem do Bling. Diferença de custo explica diferença de lucro.
