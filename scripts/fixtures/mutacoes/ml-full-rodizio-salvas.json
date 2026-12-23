@@ -1,0 +1,116 @@
+{
+ "origem": "22/12 (Codex A084) — ML Full: a revisão diária dos XMLs salvos com rodízio por empresa e reserva pras canceladas",
+ "testes": [
+  "scripts/teste-ml-full-rodizio-salvas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 sem reserva pras canceladas",
+   "arquivo": "ml-full.js",
+   "de": "  return Math.min(teto, Math.max(4, Math.floor(teto / 3)));",
+   "para": "  return 0;"
+  },
+  {
+   "nome": "m2 a reserva passa do teto",
+   "arquivo": "ml-full.js",
+   "de": "  return Math.min(teto, Math.max(4, Math.floor(teto / 3)));",
+   "para": "  return Math.max(4, Math.floor(teto / 3));"
+  },
+  {
+   "nome": "m3 reserva sem o mínimo de uma cancelada",
+   "arquivo": "ml-full.js",
+   "de": "Math.max(4, Math.floor(teto / 3))",
+   "para": "Math.floor(teto / 3)"
+  },
+  {
+   "nome": "m4 reserva mesmo sem cancelada",
+   "arquivo": "ml-full.js",
+   "de": "  if (!temCanceladas || !temSalvas) return 0;",
+   "para": "  if (!temSalvas) return 0;"
+  },
+  {
+   "nome": "m5 reserva mesmo sem nota normal",
+   "arquivo": "ml-full.js",
+   "de": "  if (!temCanceladas || !temSalvas) return 0;",
+   "para": "  if (!temCanceladas) return 0;"
+  },
+  {
+   "nome": "m6 a sobra da reserva não volta pras normais",
+   "arquivo": "ml-full.js",
+   "de": "  await conferirSalvas(teto);   /* o que a reserva não usou volta pras notas normais */",
+   "para": "  /* sem a 2ª passada */"
+  },
+  {
+   "nome": "m7 a 1ª passada come a reserva",
+   "arquivo": "ml-full.js",
+   "de": "  await conferirSalvas(teto - reserva);",
+   "para": "  await conferirSalvas(teto);"
+  },
+  {
+   "nome": "m8 as normais não vão pro fim da fila",
+   "arquivo": "ml-full.js",
+   "de": "      if (!b.teto) rod[chave] = Date.now();",
+   "para": "      /* não anota a vez */"
+  },
+  {
+   "nome": "m9 a ordem das normais ignora o rodízio",
+   "arquivo": "ml-full.js",
+   "de": "  const fila = _ordenarPorVez([...porChave], rod, (x) => x[0]);",
+   "para": "  const fila = [...porChave];"
+  },
+  {
+   "nome": "m10 o rodízio não é gravado",
+   "arquivo": "ml-full.js",
+   "de": "  try { require('./lib/escrita-atomica').gravarAtomico(_arqRodizio(empresa), JSON.stringify(so)); } catch (e) {}",
+   "para": "  void so;"
+  },
+  {
+   "nome": "m11 o rodízio é um arquivo só pra todas",
+   "arquivo": "ml-full.js",
+   "de": "'reconciliar-rodizio-' + String(empresa || '').replace(/[^a-z0-9_-]/gi, '') + '.json'",
+   "para": "'reconciliar-rodizio.json'"
+  },
+  {
+   "nome": "m12 o rodízio guarda chave que já saiu",
+   "arquivo": "ml-full.js",
+   "de": "  const so = {}; for (const ch of vivas) if (rod[ch]) so[ch] = rod[ch];",
+   "para": "  const so = Object.assign({}, rod); void vivas;"
+  },
+  {
+   "nome": "m13 a ordem invertida (quem acabou de ter a vez vai primeiro)",
+   "arquivo": "ml-full.js",
+   "de": ".sort((a, b) => (vez(a[0]) - vez(b[0])) || (a[1] - b[1]))",
+   "para": ".sort((a, b) => (vez(b[0]) - vez(a[0])) || (a[1] - b[1]))"
+  },
+  {
+   "nome": "m14 as sem vez não contam como não conferidas",
+   "arquivo": "ml-full.js",
+   "de": "  r.nao_conferidas += fila.filter((x) => !vistas.has(x[0])).length;",
+   "para": "  r.nao_conferidas += 0;"
+  },
+  {
+   "nome": "m15 a 2ª passada repete quem já teve a vez",
+   "arquivo": "ml-full.js",
+   "de": "      if (vistas.has(chave)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "m16 as canceladas não vão pro fim da fila",
+   "arquivo": "ml-full.js",
+   "de": "    if (rod && !b.teto) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */",
+   "para": "    /* não anota a vez */"
+  },
+  {
+   "nome": "m17 a ordem das canceladas ignora o rodízio",
+   "arquivo": "ml-full.js",
+   "de": "  if (rod) _ordenarPorVez(itens, rod, (it) => it.chave);",
+   "para": "  void rod;"
+  },
+  {
+   "nome": "m18 a revisão das canceladas não recebe o rodízio",
+   "arquivo": "ml-full.js",
+   "de": "  await _reconciliarCanceladas(empresa, token, teto, r, rod);",
+   "para": "  await _reconciliarCanceladas(empresa, token, teto, r);"
+  }
+ ]
+}
