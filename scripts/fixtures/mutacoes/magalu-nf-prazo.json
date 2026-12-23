@@ -1,0 +1,86 @@
+{
+ "origem": "23/12 (Codex A090) — notas da Magalu: prazo por tentativa, no download (com o corpo) e por empresa; a rodada segue pra próxima",
+ "testes": [
+  "scripts/teste-magalu-nf-prazo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o download sem prazo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  }, NF_PRAZOS.downloadMs, 'o download do pacote da Magalu', sinal);",
+   "para": "  }, 2147483647, 'o download do pacote da Magalu', sinal);"
+  },
+  {
+   "nome": "m2 o prazo do download não cobre o corpo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    return Buffer.from(await rz.arrayBuffer());\n  }, NF_PRAZOS.downloadMs, 'o download do pacote da Magalu', sinal);",
+   "para": "    return rz;\n  }, NF_PRAZOS.downloadMs, 'o download do pacote da Magalu', sinal).then(async (rz) => Buffer.from(await rz.arrayBuffer()));"
+  },
+  {
+   "nome": "m3 a chamada presa não é abortada",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    const estourar = (motivo) => { const e = new Error(motivo); e.prazo = true; try { ac.abort(); } catch (x) {} rej(e); };",
+   "para": "    const estourar = (motivo) => { const e = new Error(motivo); e.prazo = true; rej(e); };"
+  },
+  {
+   "nome": "m4 o prazo depende de a chamada respeitar o sinal",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  return Promise.race([trabalho, corte]).finally(",
+   "para": "  return Promise.race([trabalho, corte.catch(() => trabalho)]).finally("
+  },
+  {
+   "nome": "m5 o erro de prazo sem a marca",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const e = new Error(motivo); e.prazo = true;",
+   "para": "const e = new Error(motivo); e.prazo = false;"
+  },
+  {
+   "nome": "m6 a tentativa do link sem prazo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "signal: s }); return { x, t: await x.text() }; }, NF_PRAZOS.tentativaMs, 'a resposta da Magalu', sinal);",
+   "para": "signal: s }); return { x, t: await x.text() }; }, 2147483647, 'a resposta da Magalu', sinal);"
+  },
+  {
+   "nome": "m7 tentativa sem resposta aborta a empresa (não tenta de novo)",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      historico.push('sem resposta');\n      continue;",
+   "para": "      throw e;"
+  },
+  {
+   "nome": "m9 a empresa sem teto",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    const tmEmp = setTimeout(() => { try { acEmp.abort(); } catch (x) {} }, NF_PRAZOS.empresaMs);",
+   "para": "    const tmEmp = setTimeout(() => {}, NF_PRAZOS.empresaMs);"
+  },
+  {
+   "nome": "m10 o teto da empresa não chega ao download",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      const buf = await nfBaixarZip(emp, de, ate, acEmp.signal);",
+   "para": "      const buf = await nfBaixarZip(emp, de, ate);"
+  },
+  {
+   "nome": "m11 o sinal de fora é ignorado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      aoAbortar = () => estourar(oQue + ' interrompido (o prazo da empresa acabou)'); sinalDeFora.addEventListener('abort', aoAbortar, { once: true });",
+   "para": "      aoAbortar = () => {};"
+  },
+  {
+   "nome": "m12 a falha por prazo não é marcada no resultado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "erro: String(e.message || e), prazo: (e && e.prazo) ? true : undefined });",
+   "para": "erro: String(e.message || e) });"
+  },
+  {
+   "nome": "m13 a espera entre empresas volta a ser fixa",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "await _nfDeps.dormir(NF_PRAZOS.entreEmpresasMs);",
+   "para": "await new Promise(r => setTimeout(r, 120000));"
+  },
+  {
+   "nome": "m14 com o teto estourado a chamada ainda começa",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "e.prazo = true; return Promise.reject(e); }   /* nem começa */",
+   "para": "e.prazo = true; void e; }"
+  }
+ ]
+}
