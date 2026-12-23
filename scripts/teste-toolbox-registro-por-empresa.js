@@ -19,7 +19,8 @@ const vm = require('vm');
 const raiz = path.join(__dirname, '..');
 const SRC = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'bg-devolucoes.js'), 'utf8');
 
-function montar({ respostaRegistro, respostaPagina, storageInicial }) {
+function montar({ respostaRegistro, respostaPagina, storageInicial, storageFalha, atrasoPaginaMs, relogioCurto }) {
+  const falhaSt = storageFalha || {};   // 2.1.34: { get: () => bool, set: () => bool } — o storage que falha na hora que o teste mandar
   const chamadas = { fetch: [], exec: [] };
   const storage = Object.assign({}, storageInicial || {});
   const listeners = [];
@@ -28,7 +29,8 @@ function montar({ respostaRegistro, respostaPagina, storageInicial }) {
     webRequest: { onSendHeaders: { addListener() {} }, onBeforeSendHeaders: { addListener() {} } },
     storage: {
       session: { get: async () => ({}), set: async () => {} },
-      local: { get: async (k) => { const ks = Array.isArray(k) ? k : [k]; const o = {}; for (const x of ks) o[x] = storage[x]; return o; }, set: async (o) => Object.assign(storage, o) },
+      local: { get: async (k) => { if (falhaSt.get && falhaSt.get()) throw new Error('storage: leitura falhou'); const ks = Array.isArray(k) ? k : [k]; const o = {}; for (const x of ks) o[x] = storage[x]; return o; },
+               set: async (o) => { if (falhaSt.set && falhaSt.set()) throw new Error('storage: gravacao falhou'); Object.assign(storage, JSON.parse(JSON.stringify(o))); } },
     },
     tabs: { query: async () => [{ id: 7, url: 'https://www.bling.com.br/notas.php', windowId: 1 }], update: async () => {}, get: async () => ({ id: 7 }) },
     windows: { update: async () => {} },
@@ -36,14 +38,16 @@ function montar({ respostaRegistro, respostaPagina, storageInicial }) {
       executeScript: async (opts) => {
         const arg = opts.args[0];
         chamadas.exec.push(arg);
-        setTimeout(() => { for (const l of listeners) l({ tipo: 'BLING_DEVOLUCAO_RESULTADO_PAGINA', execId: arg.execId, ...respostaPagina(arg) }, {}, () => {}); }, 5);
+        setTimeout(() => { for (const l of listeners) l({ tipo: 'BLING_DEVOLUCAO_RESULTADO_PAGINA', execId: arg.execId, ...respostaPagina(arg) }, {}, () => {}); }, atrasoPaginaMs || 5);
         return [{ result: null }];
       },
     },
   };
   const IDS = { good: { idEmpresaControl: '4956030980', idNaturezaOperacao: '5776118802' }, girassol: { idEmpresaControl: '933846821', idNaturezaOperacao: '1044537822' }, ambtotal: { idEmpresaControl: '14901993834', idNaturezaOperacao: '15110128838' } };
   const ctx = {
-    chrome, console: { log() {}, warn() {}, error() {} }, Date, String, Number, JSON, Promise, Map, Set, Math, Array, Object, Error, setTimeout, clearTimeout, encodeURIComponent,
+    chrome, console: { log() {}, warn() {}, error() {} }, Date, String, Number, JSON, Promise, Map, Set, Math, Array, Object, Error, clearTimeout, encodeURIComponent,
+    /* 2.1.34: `relogioCurto` encolhe as esperas longas (o limite da operacao na aba do Bling) pra testar o resultado TARDIO */
+    setTimeout: relogioCurto ? ((fn, ms) => (ms >= 600000 ? setTimeout(fn, ms).unref() : setTimeout(fn, ms > 20000 ? 1000 : ms))) : setTimeout,   // (os 15 min do consumidor tardio ficam, sem segurar o processo)
     fetch: async (url, opts) => {
       chamadas.fetch.push({ url: String(url).replace(/^https:\/\/[^/]+/, ''), method: (opts && opts.method) || 'GET' });
       const u = String(url);
@@ -57,7 +61,7 @@ function montar({ respostaRegistro, respostaPagina, storageInicial }) {
   const mensagem = (msg) => new Promise((resolve) => { for (const l of listeners) { if (l(msg, { tab: { id: 1 } }, resolve) === true) return; } resolve(null); });
   return { chamadas, storage, mensagem };
 }
-const OK200 = async () => ({ ok: true, status: 200 });
+const OK200 = async () => ({ ok: true, status: 200, json: async () => ({ ok: true }) });   // 2.1.34: a confirmacao e o `ok: true` do corpo
 const NF = () => ({ ok: true, resultado: { idNotaDevolucao: '555', numero: '127999', emitida: true } });
 
 (async () => {
@@ -121,6 +125,101 @@ const NF = () => ({ ok: true, resultado: { idNotaDevolucao: '555', numero: '1279
     const ids = (t.storage.reg_pendentes || []).map(x => String(x.empresa) + ':' + x.devolucaoId).sort();
     assert.strictEqual(ids.join(','), 'girassol:77', 'a 1 foi limpa pelo painel; a pendencia nova (girassol:77) NAO foi apagada pelo limpar concorrente — fila: ' + ids.join(','));
   }
+  /* 3c. 2.1.34 (Codex A324): HTTP 200 NAO basta — sem `ok: true` no corpo a pendencia FICA, em todo caminho */
+  {
+    const NF8 = () => ({ ok: true, resultado: { idNotaDevolucao: '888', numero: '128100' } });
+    const RECUSAS = {
+      '200 com ok:false (card que nao existe)': async () => ({ ok: true, status: 200, json: async () => ({ ok: false, erro: 'o card 60 nao existe mais' }) }),
+      '200 com corpo ilegivel': async () => ({ ok: true, status: 200, json: async () => { throw new Error('Unexpected token <'); } }),
+      '200 sem o ok': async () => ({ ok: true, status: 200, json: async () => ({}) }),
+      '409 com a instrucao de conciliacao': async () => ({ ok: false, status: 409, json: async () => ({ ok: false, conflito: true, erro: 'o card ja esta ligado a NF de devolucao 127000' }) }),
+    };
+    for (const nome of Object.keys(RECUSAS)) {
+      /* (a) o registro logo depois de gerar a NF */
+      const t = montar({ respostaRegistro: RECUSAS[nome], respostaPagina: NF8 });
+      const r = await t.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'ambtotal', devolucaoId: '60' } });
+      assert.strictEqual(r.resultado.auto_registro.ok, false, '[A324] ' + nome + ': o resultado NAO diz ao painel que a extensao gravou');
+      const f = (await t.mensagem({ tipo: 'BLING_FALHAS_REGISTRO' })).falhas;
+      assert.deepStrictEqual(f.map(x => [x.empresa, x.devolucaoId, x.idNotaDevolucao]), [['ambtotal', '60', '888']], '[A324] ' + nome + ': a pendencia entrou na fila');
+      if (/card|ligado/.test(nome)) assert.ok(/nao existe mais|ja esta ligado/.test(f[0].erro), '[A324] ' + nome + ': com o motivo que o SERVIDOR deu — veio: ' + f[0].erro);
+      /* (b) a drenagem (subida do worker) */
+      const d = montar({ respostaRegistro: RECUSAS[nome], respostaPagina: NF8, storageInicial: { reg_pendentes: [{ devolucaoId: '61', empresa: 'girassol', id: '5', numero: '6', quando: Date.now() }] } });
+      await new Promise(res => setTimeout(res, 30));
+      assert.strictEqual(d.chamadas.fetch.filter(c => c.method === 'PUT').length, 1, '[A324] ' + nome + ': a drenagem tentou');
+      assert.deepStrictEqual((d.storage.reg_pendentes || []).map(x => x.devolucaoId), ['61'], '[A324] ' + nome + ': a drenagem NAO tira a pendencia da fila');
+      /* (c) a NF que saiu como rascunho (a emissao foi recusada): o registro do rascunho tambem so vale confirmado */
+      const e = montar({ respostaRegistro: RECUSAS[nome], respostaPagina: () => ({ ok: false, erro: 'SEFAZ recusou', resultado: { idNotaDevolucao: '889', numero: '' } }) });
+      const re = await e.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '62', emitir: true } });
+      assert.strictEqual(re.ok, false);
+      assert.ok(/JA FOI CRIADA no Bling/.test(re.erro), '[A324] ' + nome + ': o erro avisa que a nota existe e nao foi vinculada — veio: ' + re.erro);
+      assert.deepStrictEqual((e.storage.reg_pendentes || []).map(x => [x.empresa, x.devolucaoId, x.id]), [['good', '62', '889']], '[A324] ' + nome + ': o rascunho sem registro confirmado fica na fila');
+    }
+    /* (d) o resultado TARDIO (a aba do Bling respondeu depois do limite): o mesmo criterio */
+    for (const nome of ['200 com ok:false (card que nao existe)', '200 com corpo ilegivel']) {
+      const td = montar({ respostaRegistro: RECUSAS[nome], respostaPagina: NF8, atrasoPaginaMs: 1100, relogioCurto: true });
+      const rt = await td.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'girassol', devolucaoId: '63' } });
+      assert.ok(rt.ok === false && rt.codigo === 'TIMEOUT' && td.chamadas.exec.length === 1 && !td.chamadas.fetch.some(c => c.method === 'PUT'), '[A324] tardio: o limite estourou DEPOIS de a aba do Bling comecar e antes de ela responder — ' + JSON.stringify([rt.codigo, td.chamadas.exec.length]));
+      await new Promise(res => setTimeout(res, 1900));
+      assert.ok(td.chamadas.fetch.some(c => c.method === 'PUT' && c.url === '/girassol/api/admin/registrar-devolucao-gerada/63'), '[A324] tardio: a extensao tentou registrar quando o resultado chegou');
+      assert.deepStrictEqual((td.storage.reg_pendentes || []).map(x => [x.empresa, x.devolucaoId, x.id]), [['girassol', '63', '888']], '[A324] tardio, ' + nome + ': a pendencia fica na fila');
+    }
+    /* e o confirmado continua saindo (nao virou "nunca sai") */
+    const okd = montar({ respostaRegistro: OK200, respostaPagina: NF8, storageInicial: { reg_pendentes: [{ devolucaoId: '61', empresa: 'girassol', id: '5', numero: '6', quando: Date.now() }] } });
+    await new Promise(res => setTimeout(res, 30));
+    assert.strictEqual((okd.storage.reg_pendentes || []).length, 0, '[A324] com `ok: true` no corpo a pendencia sai');
+  }
+  /* 3d. 2.1.34 (Codex A325): a fila NAO perde pendencia — nem por volume, nem por idade, nem por storage que falha */
+  {
+    const FALHA500 = async () => ({ ok: false, status: 500, json: async () => ({}) });
+    const nf = (n) => () => ({ ok: true, resultado: { idNotaDevolucao: String(n), numero: String(n) } });
+    /* volume: 31 pendencias com o servidor fora — a 1a continua la */
+    const pend = []; for (let i = 1; i <= 30; i++) pend.push({ devolucaoId: String(i), empresa: 'girassol', id: 'n' + i, numero: String(i), quando: Date.now() });
+    const v = montar({ respostaRegistro: FALHA500, respostaPagina: nf(9031), storageInicial: { reg_pendentes: pend } });
+    await new Promise(res => setTimeout(res, 40));
+    await v.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'girassol', devolucaoId: '31' } });
+    const ids = (v.storage.reg_pendentes || []).map(x => x.devolucaoId);
+    assert.strictEqual(ids.length, 31, '[A325] a 31a pendencia NAO expulsa nenhuma: ' + ids.length);
+    assert.ok(ids.includes('1') && ids.includes('31'), '[A325] a primeira e a nova estao na fila');
+    /* idade: a de mais de 7 dias para de ser re-tentada, mas FICA na fila e chega ao painel */
+    const velha = { devolucaoId: '70', empresa: 'ambtotal', id: '700', numero: '7', quando: Date.now() - 8 * 86400000 };
+    const a = montar({ respostaRegistro: FALHA500, respostaPagina: nf(1), storageInicial: { reg_pendentes: [velha, { devolucaoId: '71', empresa: 'ambtotal', id: '701', numero: '8', quando: Date.now() }] } });
+    await new Promise(res => setTimeout(res, 30));
+    assert.deepStrictEqual(a.chamadas.fetch.filter(c => c.method === 'PUT').map(c => c.url), ['/amb/api/admin/registrar-devolucao-gerada/71'], '[A325] a vencida nao e mais re-tentada pela extensao');
+    assert.deepStrictEqual((a.storage.reg_pendentes || []).map(x => x.devolucaoId), ['70', '71'], '[A325] mas NAO e jogada fora: segue na fila');
+    assert.ok((await a.mensagem({ tipo: 'BLING_FALHAS_REGISTRO' })).falhas.some(x => x.devolucaoId === '70' && x.idNotaDevolucao === '700'), '[A325] e o painel a recebe');
+    /* leitura que falha: a gravacao seguinte NAO deixa so a pendencia nova */
+    let lerFalha = false, gravarFalha = false;
+    const antigas = [{ devolucaoId: '80', empresa: 'good', id: '800', numero: '1', quando: Date.now() }, { devolucaoId: '81', empresa: 'good', id: '801', numero: '2', quando: Date.now() }];
+    const l = montar({ respostaRegistro: FALHA500, respostaPagina: nf(802), storageInicial: { reg_pendentes: antigas }, storageFalha: { get: () => lerFalha, set: () => gravarFalha } });
+    await new Promise(res => setTimeout(res, 30));
+    lerFalha = true;
+    await l.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '82' } });
+    assert.deepStrictEqual((l.storage.reg_pendentes || []).map(x => x.devolucaoId), ['80', '81'], '[A325] leitura falhou: NADA foi gravado por cima (as duas antigas seguem la)');
+    assert.ok((await l.mensagem({ tipo: 'BLING_FALHAS_REGISTRO' })).falhas.some(x => x.devolucaoId === '82' && x.idNotaDevolucao === '802'), '[A325] e a nova nao se perdeu: o painel ja a recebe (esta na memoria)');
+    lerFalha = false;
+    await l.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '83' } });
+    assert.deepStrictEqual((l.storage.reg_pendentes || []).map(x => x.devolucaoId).sort(), ['80', '81', '82', '83'], '[A325] com o storage de volta, a da memoria entra junto: as 4 na fila');
+    /* gravacao que falha: a nova fica na memoria e entra depois */
+    gravarFalha = true;
+    await l.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '84' } });
+    assert.strictEqual((l.storage.reg_pendentes || []).length, 4, '[A325] gravacao falhou: o storage segue com as 4');
+    assert.strictEqual((await l.mensagem({ tipo: 'BLING_FALHAS_REGISTRO' })).falhas.length, 5, '[A325] e a 5a aparece pro painel');
+    const lz = await l.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:80'] });
+    assert.strictEqual(lz.ok, false, '[A325] limpar com o storage falhando NAO responde "limpei"');
+    gravarFalha = false;
+    const lz2 = await l.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:80'] });
+    assert.deepStrictEqual([lz2.ok, lz2.restam, (l.storage.reg_pendentes || []).map(x => x.devolucaoId).sort().join(',')], [true, 4, '81,82,83,84'], '[A325] com o storage de volta: limpa a pedida e a da memoria entra');
+    /* duas notas do MESMO card sao duas pendencias */
+    const dd = montar({ respostaRegistro: FALHA500, respostaPagina: nf(901), storageInicial: { reg_pendentes: [{ devolucaoId: '90', empresa: 'good', id: '900', numero: '1', quando: Date.now() }] } });
+    await new Promise(res => setTimeout(res, 30));
+    await dd.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '90' } });
+    await dd.mensagem({ tipo: 'BLING_DEVOLUCAO_CRIAR', payload: { idNFOriginal: '1', empresa: 'good', devolucaoId: '90' } });
+    assert.deepStrictEqual((dd.storage.reg_pendentes || []).map(x => x.id), ['900', '901'], '[A325] outra nota do mesmo card NAO e descartada (e a mesma nota nao duplica)');
+    const l1 = await dd.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:90:900'] });
+    assert.deepStrictEqual([l1.ok, l1.restam, (dd.storage.reg_pendentes || []).map(x => x.id).join(',')], [true, 1, '901'], '[A325] o painel limpa SO a nota que gravou (chave com a nota): a outra do mesmo card fica');
+    const l2 = await dd.mensagem({ tipo: 'BLING_FALHAS_REGISTRO_LIMPAR', chaves: ['good:90'] });
+    assert.deepStrictEqual([l2.ok, l2.restam], [true, 0], '  (a chave antiga, sem a nota, segue limpando o card inteiro)');
+  }
   /* 4. empresa desconhecida: nada e feito, nem no Bling nem no servidor */
   {
     const t = montar({ respostaRegistro: OK200, respostaPagina: NF });
@@ -145,7 +244,8 @@ const NF = () => ({ ok: true, resultado: { idNotaDevolucao: '555', numero: '1279
   const CT = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'ct-devolucoes.js'), 'utf8');
   assert.ok(/BLING_FALHAS_REGISTRO/.test(CT) && /GOOD_BRIDGE_FALHAS_REGISTRO/.test(CT) && /GOOD_BRIDGE_FALHAS_LIMPAR/.test(CT), 'ct-devolucoes entrega as pendencias a pagina e repassa o limpar');
   const manifesto = JSON.parse(fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'manifest.json'), 'utf8'));
-  assert.ok(manifesto.version.split('.').map(Number) >= [2, 1, 19] && manifesto.version !== '2.1.18', 'manifest subiu (2.1.19+): ' + manifesto.version);
+  assert.ok(manifesto.version.split('.').map(Number) >= [2, 1, 19] && manifesto.version !== '2.1.18' && !/^2\.1\.(19|2\d|3[0-3])$/.test(manifesto.version), 'manifest subiu (2.1.34+: a confirmacao pelo corpo e a fila que nao perde): ' + manifesto.version);
 
   console.log('OK: Toolbox — a empresa manda em todas as etapas da ponte (ids, registro, pendencias, identidade da conta)');
+  process.exit(0);   // (os limites de 90 s da ponte ficam armados no processo: sem isto o teste esperava todos vencerem)
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });

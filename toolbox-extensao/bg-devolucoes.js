@@ -103,15 +103,33 @@ function prefixoDaEmpresa(empresa) {
 /* Codex #904 (P2): enfileirar, limpar e drenar faziam ler→filtrar→gravar o array INTEIRO sem coordenacao — um limpar
    do painel no meio de um enfileirar apagava a pendencia nova. Toda mutacao da fila passa por UMA corrente de
    promessas (mutarFila): le, transforma, grava, uma por vez. */
+/* 2.1.34 (23/12/2026 — auditoria do Codex de 14/12, A325: "A fila da extensao descarta vinculos fiscais ainda pendentes").
+   Cada pendencia e uma NF que JA EXISTE no Bling e ainda nao esta no card: perder uma = nota sem card. A fila perdia de
+   tres jeitos, e nenhum avisava:
+     · a 31a pendencia expulsava a 1a (`slice(-30)`)                          → agora nao ha teto: todas ficam;
+     · a leitura do storage falhava, virava "fila vazia" e a gravacao seguinte
+       deixava SO a pendencia nova                                             → leitura que falha NAO grava nada: a
+       pendencia nova espera na memoria (_regNaMemoria) e entra na proxima mutacao que conseguir ler;
+     · depois de 7 dias a drenagem jogava fora                                 → ela so para de insistir sozinha; a
+       pendencia FICA na lista, e o painel da empresa dela mostra e regrava (ver drenarRegPendentes).
+   E duas notas do MESMO card sao duas pendencias (a identidade passa a incluir a nota). */
 let _filaReg = Promise.resolve();
+let _regNaMemoria = [];   // pendencias que ainda nao chegaram ao storage (a leitura ou a gravacao falhou)
+function mesmaPendencia(a, b) {
+  return String(a.devolucaoId) === String(b.devolucaoId) && String(a.empresa) === String(b.empresa) && String(a.id) === String(b.id);
+}
 function mutarFila(transformar) {
   const passo = _filaReg.then(async () => {
     const kP = 'reg_pendentes';
-    let atu = [];
-    try { atu = (await chrome.storage.local.get([kP]))[kP] || []; } catch (e) { atu = []; }
+    const lido = (await chrome.storage.local.get([kP]))[kP];   // falhou: LANCA — nada e gravado por cima do que nao se leu
+    if (lido != null && !Array.isArray(lido)) throw new Error('fila de registros ilegivel');
+    const atu = (lido || []).slice();
+    for (const m of _regNaMemoria) { if (!atu.some(x => mesmaPendencia(x, m))) atu.push(m); }
     const nova = await transformar(atu.slice());
-    if (Array.isArray(nova)) { try { await chrome.storage.local.set({ [kP]: nova }); } catch (e) { /* sem storage: fica so no log */ } }
-    return Array.isArray(nova) ? nova : atu;
+    if (!Array.isArray(nova)) return atu;
+    await chrome.storage.local.set({ [kP]: nova });   // falhou: LANCA — o que estava na memoria continua la
+    _regNaMemoria = [];
+    return nova;
   });
   _filaReg = passo.catch(() => {});   // uma falha nao trava as seguintes
   return passo;
@@ -119,10 +137,26 @@ function mutarFila(transformar) {
 async function enfileirarRegistro(item) {
   try {
     await mutarFila((atu) => {
-      if (!atu.some(x => String(x.devolucaoId) === String(item.devolucaoId) && String(x.empresa) === String(item.empresa))) atu.push(item);
-      return atu.slice(-30);
+      if (!atu.some(x => mesmaPendencia(x, item))) atu.push(item);
+      return atu;
     });
-  } catch (eP) { /* sem storage: fica so no log */ }
+  } catch (eP) {
+    /* o storage nao leu ou nao gravou: a pendencia fica na memoria e entra na proxima mutacao (e o painel ja a ve) */
+    if (!_regNaMemoria.some(x => mesmaPendencia(x, item))) _regNaMemoria.push(item);
+    console.log('[Bridge] pendencia de registro guardada so na memoria (storage falhou):', eP && eP.message || eP);
+  }
+}
+/* 2.1.34 (23/12/2026 — auditoria do Codex A324: "A Toolbox remove um registro pendente mesmo quando a empresa informa
+   falha"). A extensao decidia so pelo HTTP: 200 com `ok:false` no corpo (card que nao existe, banco que recusou) ou um
+   corpo ilegivel contavam como "registrado" — a pendencia saia da fila e o painel recebia "a extensao gravou". Agora so
+   vale a confirmacao INEQUIVOCA: HTTP 2xx E o corpo dizendo `ok: true` (o servidor so diz isso com a nota no card).
+   Qualquer outra coisa lanca, com o motivo que o servidor deu — e quem chama mantem a pendencia. */
+async function exigirRegistroConfirmado(r) {
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  if (r && r.ok && j && j.ok === true) return;
+  const motivo = (j && j.erro) ? String(j.erro).slice(0, 300) : ((r && r.ok) ? 'o servidor respondeu sem confirmar o registro' : '');
+  throw new Error('HTTP ' + (r && r.status) + (motivo ? ' — ' + motivo : ''));
 }
 
 async function idsFiscaisDaEmpresa(empresa) {
@@ -316,15 +350,25 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     /* 2.1.23: painel do Devolucoes aberto = boa hora de renovar os ids fiscais guardados da empresa dele */
     aquecerIdsFiscais(sender && sender.tab && sender.tab.url);
     (async () => { let fila = []; try { fila = (await chrome.storage.local.get(['reg_pendentes'])).reg_pendentes || []; } catch (e) {}
+      if (!Array.isArray(fila)) fila = [];
+      for (const m of _regNaMemoria) { if (!fila.some(x => mesmaPendencia(x, m))) fila.push(m); }   // 2.1.34: as que ainda nao chegaram ao storage tambem aparecem
       sendResponse({ ok: true, falhas: fila.map(f => ({ empresa: f.empresa, devolucaoId: f.devolucaoId, idNotaDevolucao: f.id, numero: f.numero, quando: f.quando, erro: f.erro || null })) }); })();
     return true;
   }
   if (msg && msg.tipo === 'BLING_FALHAS_REGISTRO_LIMPAR') {
     (async () => {
       const fora = new Set((msg.chaves || []).map(String));
-      let resto = [];
-      try { resto = await mutarFila((fila) => fila.filter(f => !fora.has(String(f.empresa) + ':' + String(f.devolucaoId)))); } catch (e) {}
-      sendResponse({ ok: true, restam: resto.length }); })();
+      /* a chave do painel: `empresa:devolucao` (todas as notas daquele card — o painel antigo) ou, 2.1.34,
+         `empresa:devolucao:idDaNota` (so aquela nota: com duas notas pendentes do mesmo card, gravar uma nao limpa a outra) */
+      const fica = (f) => !fora.has(String(f.empresa) + ':' + String(f.devolucaoId)) && !fora.has(String(f.empresa) + ':' + String(f.devolucaoId) + ':' + String(f.id));
+      /* 2.1.34: a limpeza que nao conseguiu ler/gravar a fila NAO responde "restam 0" — diz que nao limpou */
+      try {
+        const resto = await mutarFila((fila) => fila.filter(fica));
+        sendResponse({ ok: true, restam: resto.length });
+      } catch (e) {
+        _regNaMemoria = _regNaMemoria.filter(fica);
+        sendResponse({ ok: false, erro: 'nao consegui gravar a fila de registros: ' + String((e && e.message) || e).slice(0, 150) });
+      } })();
     return true;
   }
 
@@ -466,7 +510,7 @@ async function gerarDevolucao(payload, painelTab) {
             method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nf_devolucao_id_bling: String(resposta.resultado.idNotaDevolucao), nf_devolucao_numero: String(resposta.resultado.numero || '') }),
           });
-          if (!rR2.ok) throw new Error('HTTP ' + rR2.status);   // Codex #236 r5: 401/500 aqui NAO e recuperacao — cai no catch como falha
+          await exigirRegistroConfirmado(rR2);   // Codex #236 r5: 401/500 aqui NAO e recuperacao — cai no catch como falha (2.1.34: e o 200 sem `ok:true` tambem)
           console.log('[Bridge] rascunho registrado apesar da falha de emissao: ok (' + rR2.status + ')');
           _rascunhoRegistrado = true;
         } catch (e2) {
@@ -506,7 +550,7 @@ async function gerarDevolucao(payload, painelTab) {
             nf_devolucao_numero: String(resposta.resultado.numero || ''),
           }),
         });
-        if (!rReg.ok) throw new Error('auto-registro recusado: HTTP ' + rReg.status);   // Codex #236 r3: nao-2xx e FALHA, nao um numero no log
+        await exigirRegistroConfirmado(rReg);   // Codex #236 r3: nao-2xx e FALHA, nao um numero no log (2.1.34: e o 200 sem `ok:true` tambem)
         console.log('[Bridge] auto-registro no sistema (' + chaveReg + '): ok (' + rReg.status + ')');
         resposta.resultado.auto_registro = { ok: true, status: rReg.status, empresa: chaveReg };   // 2.1.19: o painel sabe
       } catch (e) {
@@ -550,7 +594,7 @@ async function gerarDevolucao(payload, painelTab) {
               method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ nf_devolucao_id_bling: String(rTard.idNotaDevolucao), nf_devolucao_numero: String(rTard.numero || '') }),
             });
-            if (!rT.ok) throw new Error('HTTP ' + rT.status);
+            await exigirRegistroConfirmado(rT);   // 2.1.34 (A324)
             console.log('[Bridge] resultado TARDIO (pos-timeout) registrado: ok');
           } catch (eT) {
             /* Codex #236 r6 (P1): falha aqui deixava o rascunho orfao pra sempre (e a proxima
@@ -1053,7 +1097,8 @@ chrome.runtime.onInstalled.addListener(() => {
 
 /* Codex #236 r6: re-tenta os registros de rascunho que falharam (401/500) — chamada no load
    do worker (o MV3 acorda em qualquer evento) e apos cada falha, com espera. Cada item so
-   sai da fila quando o PUT confirmar 2xx; para de insistir apos 7 dias (vincular manualmente). */
+   sai da fila quando o servidor CONFIRMAR (2xx com `ok: true` no corpo); apos 7 dias para de insistir, e a pendencia
+   fica na lista pro painel (vincular manualmente). */
 async function drenarRegPendentes(esperaMs) {
   if (esperaMs) await new Promise(r => setTimeout(r, esperaMs));
   /* Codex #904 (P2): a drenagem e uma mutacao da fila como as outras — passa pela mesma corrente. Os PUTs rodam
@@ -1064,7 +1109,9 @@ async function drenarRegPendentes(esperaMs) {
       if (!fila.length) return fila;
       const resto = [];
       for (const it of fila) {
-        if (Date.now() - (it.quando || 0) > 604800000) continue;   // 7 dias: desiste (vinculo manual)
+        /* 7 dias: para de insistir SOZINHA — mas a pendencia FICA (2.1.34, A325: antes era jogada fora, e a NF ficava no
+           Bling sem card e sem aviso). O painel da empresa dela continua mostrando e tentando gravar a cada abertura. */
+        if (Date.now() - (it.quando || 0) > 604800000) { resto.push(it); continue; }
         try {
           const pref = prefixoDaEmpresa(it.empresa);   // 2.1.19: por empresa; desconhecida fica na fila (vinculo manual)
           if (pref === null) throw new Error('empresa sem area de registro: ' + chaveDaEmpresa(it.empresa));
@@ -1072,9 +1119,9 @@ async function drenarRegPendentes(esperaMs) {
             method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nf_devolucao_id_bling: it.id, nf_devolucao_numero: it.numero }),
           });
-          if (!r.ok) throw new Error('HTTP ' + r.status);
+          await exigirRegistroConfirmado(r);   // 2.1.34 (A324): so sai da fila com `ok: true` no corpo
           console.log('[Bridge] pendencia de registro resolvida:', it.devolucaoId);
-        } catch (e) { resto.push(it); }
+        } catch (e) { resto.push(Object.assign({}, it, { erro: String((e && e.message) || e).slice(0, 300) })); }
       }
       return resto;
     });

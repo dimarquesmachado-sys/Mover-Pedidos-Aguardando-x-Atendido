@@ -1,7 +1,7 @@
 # Product Ads — o pedido de autorização pra LEITURA real (Girassol)
 
-**Estado: NÃO AUTORIZADO.** Este documento é o que o dono lê antes de decidir. Até ele autorizar por escrito, o cliente
-(`lib/ads-leitura.js`) só aceita o transporte SIMULADO — nenhuma chamada sai pro Mercado Livre. Pedido da revisão
+**Estado: AUTORIZADO pelo dono em 23/12/2026** (seção 8). A leitura real ainda precisa do PR que liga o transporte de
+verdade (`lib/ads-leitura.js` segue só SIMULADO até lá); este documento é o limite que esse PR tem que respeitar. Pedido da revisão
 consolidada do ChatGPT (14/12/2026), etapa 3: "Nenhuma primeira consulta real deverá acontecer sem apresentação prévia ao
 proprietário e sua autorização específica."
 
@@ -82,11 +82,21 @@ chamada (`chamadas()`), pra conferir contra este número.
 
 ## 8. O que o dono autoriza (preencher)
 
-- [ ] a leitura das rotas **vigentes** da seção 2, só na conta da Girassol, 1 vez por dia;
-- [ ] guardar os campos da seção 4 por 13 meses no disco do serviço;
-- [ ] a decisão sobre a cláusula 5.4 (enviar ou não a pergunta ao ML antes).
+- [x] a leitura das rotas **vigentes** da seção 2, só na conta da Girassol, 1 vez por dia;
+- [x] guardar os campos da seção 4 por 13 meses no disco do serviço;
+- [x] a decisão sobre a cláusula 5.4: **seguir sem enviar a pergunta ao ML** — o dado fica onde já ficam as vendas, as
+  tarifas e as devoluções do ML (Render e Supabase), como hoje.
 
-Autorizado por: ________ em ____/____/2026.
+Autorizado por: Diego (o dono), no chat, em 23/12/2026 — "Sem problemas ler dados ads. Pq teria problema?" … "Sem
+problemas. Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem, pois este ano ficaram rígidos qto a
+IAs operando no sistema e tiveram ate casos de conta derrubad[a]".
+
+**A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
+- usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;
+- só GET — nada cria, muda ou pausa campanha, orçamento, preço ou anúncio; nenhuma IA age na conta;
+- 1 vez por dia, poucas chamadas (seção 3), com ritmo e parada no 429 — nunca varredura em massa;
+- não usa navegador, raspagem de tela nem rota não documentada;
+- qualquer passo que ESCREVA no ML (executar uma recomendação) é outra autorização, à parte.
 
 ## Fontes
 

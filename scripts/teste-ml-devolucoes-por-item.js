@@ -240,10 +240,15 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     r = await ML.coletarDevolucoesML(w.ctx, 60);
     assert.deepStrictEqual([r.ok, r.erro, r.vistas, w.arquivo.v.ok_em], [false, 'claims/search opened: resposta que não dá pra ler', 1, '2026-12-01T03:00:00.000Z'], 'o 200 com um corpo ' + como + ' não é "acabaram as reclamações" (as fechadas seguem sendo lidas)');
   }
-  /* o objeto sem a lista (`data`) continua sendo "nenhuma" — só o que não é objeto é que não deu pra ler */
-  w = mundo({ reclamacoes: [], retornos: {}, pedidos: {}, busca: () => ({}) });
+  /* 23/12 (auditoria do Codex de 14/12, A114) — o objeto SEM a lista (`data`) NÃO é "nenhuma": o ML sempre manda a lista, nem que
+     vazia. Antes a coleta saía boa com zero vistas (e esta mesma linha do teste dizia que era pra ser assim) */
+  w = mundo({ reclamacoes: [reclamacao('G2', 'OG2')], retornos: {}, pedidos: {}, busca: (st, off) => (st === 'opened' && off === 0 ? {} : undefined) }, { devolucoes: {}, atualizado: null, ok_em: '2026-12-01T03:00:00.000Z' });
   r = await ML.coletarDevolucoesML(w.ctx, 60);
-  assert.deepStrictEqual([r.ok, r.erro, r.vistas], [true, null, 0]);
+  assert.deepStrictEqual([r.ok, r.erro, r.vistas, w.arquivo.v.ok_em], [false, 'claims/search opened: resposta sem a lista de reclamações', 1, '2026-12-01T03:00:00.000Z'],
+    '[A114] o 200 com objeto vazio na busca reprova a coleta e o "atualizado com sucesso" não anda (as fechadas seguem sendo lidas)');
+  w = mundo({ reclamacoes: [], retornos: {}, pedidos: {}, busca: () => [] });
+  r = await ML.coletarDevolucoesML(w.ctx, 60);
+  assert.deepStrictEqual([r.ok, r.erro, r.vistas], [true, null, 0], '(a lista VAZIA continua sendo "nenhuma": coleta boa)');
   { const pagina = (st, off, n, velha) => Array.from({ length: n }, (_, i) => reclamacao('P' + off + '_' + i, 'OP', velha && i === n - 1 ? { date_created: '2020-01-01T00:00:00.000Z' } : {}));
     /* 40 páginas cheias de fechadas (2.000) e a janela não acabou: tem mais, e não foi visto */
     w = mundo({ retornos: {}, pedidos: {}, busca: (st, off) => (st === 'closed' ? pagina(st, off, 50) : []) });
@@ -493,6 +498,51 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     '0 novas de 9 vistas · 7 detalhadas · 400 no total · 7 refeitas da regra antiga: R$ 700,00 → R$ 250,00 (1 sem valor; 2 fora da comparação: o valor de antes vinha do histórico de vendas)');
   assert.strictEqual(ML.textoDaColeta({ novas: 0, vistas: 9, detalhados_agora: 7, guardadas: 400, recalculo: { refeitas: 7, valor_antes: 700, valor_depois: 250, ficaram_sem_valor: 0, sem_comparacao: 2 }, na_regra_antiga: 0 }),
     '0 novas de 9 vistas · 7 detalhadas · 400 no total · 7 refeitas da regra antiga: R$ 700,00 → R$ 250,00 (2 fora da comparação: o valor de antes vinha do histórico de vendas)');
+  /* ═══ H — (23/12, auditoria do Codex de 14/12, A114) A RESPOSTA VAZIA DO ML NÃO APAGA O QUE ESTAVA GUARDADO. O caso dele: R$ 100
+     retidos; a reclamação é encerrada e o detalhe volta 200 com um objeto vazio — a coleta dizia "sucesso", tirava a retenção e a
+     marca de reler; na rodada seguinte, com o cancelamento de verdade, nem consultava o detalhe ═══ */
+  for (const vazio of [{}, { orders: [] }, { status: '  ', status_money: 'available', orders: [] }]) {
+    const MLH = { reclamacoes: [reclamacao('H1', 'OH1', { status: 'opened', last_updated: '2026-12-10T10:00:00.000Z' })],
+      retornos: { H1: retorno([linha('OH1', 'MLB-H1', 1, 1)], { status: 'label_generated', status_money: 'retained' }) },
+      pedidos: { OH1: pedido('OH1', [item('MLB-H1', 100, 1, 'SKU-H1')]) } };
+    const h = mundo(MLH);
+    let rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    let sh = await resumoDe(h);
+    assert.deepStrictEqual([rh.ok, sh.valor_devolvido, sh.ainda_com_dinheiro_retido], [true, 100, 1], '[A114] o ponto de partida: R$ 100 retidos');
+    const okEm = h.arquivo.v.ok_em, detalheEm = h.dev('H1').detalhe_em;
+    /* a reclamação é encerrada e o detalhe volta vazio */
+    MLH.reclamacoes[0] = reclamacao('H1', 'OH1', { status: 'closed', last_updated: '2026-12-11T09:00:00.000Z' });
+    MLH.retornos.H1 = vazio;
+    rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    sh = await resumoDe(h);
+    const d = h.dev('H1');
+    assert.deepStrictEqual([rh.ok, rh.detalhados_agora, rh.detalhes_falharam, /reclamação H1 — o retorno: resposta sem o estado do retorno/.test(rh.erro || ''), h.arquivo.v.ok_em === okEm],
+      [false, 0, 1, true, true], '[A114] o retorno vazio (' + JSON.stringify(vazio) + ') é FALHA de leitura: a coleta não sai como boa — veio: ' + rh.erro);
+    assert.deepStrictEqual([d.status_retorno, d.dinheiro, d.valor_item, d.itens.length, d.detalhe_em === detalheEm, d.reconsultar, sh.valor_devolvido, sh.ainda_com_dinheiro_retido],
+      ['label_generated', 'retained', 100, 1, true, true, 100, 1], '[A114] e NADA do que estava guardado é apagado: o estado, a retenção, o item, o valor — e fica marcada pra reler');
+    /* a rodada seguinte, com o cancelamento de verdade: o detalhe É consultado e a retenção sai */
+    MLH.retornos.H1 = retorno([linha('OH1', 'MLB-H1', 1, 1)], { status: 'cancelled', status_money: 'available' });
+    const nh = h.idas.length;
+    rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    sh = await resumoDe(h);
+    assert.deepStrictEqual([h.idas.slice(nh).filter((u) => /returns$/.test(u)), rh.ok, h.dev('H1').status_retorno, h.dev('H1').reconsultar, sh.valor_devolvido, sh.ainda_com_dinheiro_retido, sh.nao_concretizadas],
+      [['/post-purchase/v2/claims/H1/returns'], true, 'cancelled', undefined, 0, 0, 1], '[A114] na rodada seguinte o detalhe é relido e os R$ 100 saem do total');
+  }
+  /* o PEDIDO vazio (200 com objeto vazio, ou sem os itens) também não é o pedido: os itens e o valor guardados ficam */
+  for (const pedidoVazio of [{}, { id: 'OH2' }, { order_items: [] }]) {
+    const MLH = { reclamacoes: [reclamacao('H2', 'OH2', { status: 'opened' })], retornos: { H2: retorno([linha('OH2', 'MLB-H2', 1, 1)], { status: 'shipped', status_money: 'retained' }) }, pedidos: { OH2: pedido('OH2', [item('MLB-H2', 70, 1, 'SKU-H2')]) } };
+    const h = mundo(MLH);
+    await ML.coletarDevolucoesML(h.ctx, 60);
+    MLH.pedidos.OH2 = pedidoVazio;
+    const rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual([rh.ok, rh.detalhes_falharam, /o pedido OH2: resposta sem o pedido/.test(rh.erro || ''), h.dev('H2').valor_item, h.dev('H2').sku, h.dev('H2').reconsultar],
+      [false, 1, true, 70, 'SKU-H2', true], '[A114] o pedido vazio (' + JSON.stringify(pedidoVazio) + ') é falha de leitura: o item e os R$ 70 guardados ficam — veio: ' + rh.erro);
+  }
+  /* os tratamentos de 404 documentados seguem: sem retorno (reclamação nova) e pedido que não existe pra conta */
+  { const h = mundo({ reclamacoes: [reclamacao('H3', 'OH3')], retornos: {}, pedidos: {} });
+    const rh = await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual([rh.ok, rh.detalhados_agora, h.dev('H3').sem_retorno], [true, 1, true], '[A114] o 404 do retorno (reclamação sem devolução) e o do pedido continuam sendo resposta, não falha'); }
+
   assert.strictEqual(ML.textoDaColeta(null), 'sem resposta');
 
   _chegouAoFim = true;
