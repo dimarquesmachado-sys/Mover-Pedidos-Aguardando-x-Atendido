@@ -85,8 +85,8 @@
   {
    "nome": "r15 o novo nunca troca o velho",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "        if (!p.carregando) { planos[id] = p; mostrar(ultima); }",
-   "para": "        if (!p.carregando) { mostrar(ultima); }"
+   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
+   "para": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); mostrar(ultima); }"
   },
   {
    "nome": "r17 dois refazeres correm juntos",
@@ -121,8 +121,8 @@
   {
    "nome": "r22 o plano fechado no meio do refazer volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "        if (!p.carregando) { planos[id] = p; mostrar(ultima); }",
-   "para": "        { planos[id] = p; mostrar(ultima); }"
+   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
+   "para": "        { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }"
   },
   {
    "nome": "r23 o plano que ainda está montando é pedido de novo por cima",
@@ -195,6 +195,48 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "    if (calado === true) telaEm = new Date().toISOString();",
    "para": "    telaEm = new Date().toISOString();"
+  },
+  {
+   "nome": "r35 a posição que mudou não é avisada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "{ p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
+   "para": "{ p.mudou = null; planos[id] = p; mostrar(ultima); }"
+  },
+  {
+   "nome": "r36 avisa mesmo sem mudar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".filter((k) => a[k] && a[k].pos !== b[k].pos)",
+   "para": ".filter((k) => a[k])"
+  },
+  {
+   "nome": "r37 o aviso some na atualização seguinte",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  return itens.length ? { em: novo.refeito, itens } : antes;",
+   "para": "  return itens.length ? { em: novo.refeito, itens } : null;"
+  },
+  {
+   "nome": "r38 o aviso diz a posição nova como se fosse a de antes",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "era: a[k].pos }));",
+   "para": "era: b[k].pos }));"
+  },
+  {
+   "nome": "r39 o aviso não aparece na tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!p.mudou) return '';",
+   "para": "  if (true) return '';"
+  },
+  {
+   "nome": "r40 o plano de vários produtos não diz qual mudou",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const varios = p.linhas.length > 1;",
+   "para": "  const varios = false;"
+  },
+  {
+   "nome": "r41 o plano de um produto só repete o SKU (linha a mais no celular)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const varios = p.linhas.length > 1;",
+   "para": "  const varios = true;"
   }
  ]
 }
