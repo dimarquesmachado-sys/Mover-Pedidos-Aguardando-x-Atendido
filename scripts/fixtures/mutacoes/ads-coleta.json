@@ -202,6 +202,12 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "  if (x.refazer === true && fs.existsSync(arqTent)) fs.unlinkSync(arqTent);",
       "para": "  if (fs.existsSync(arqTent)) fs.unlinkSync(arqTent);"
+    },
+    {
+      "nome": "c34 refazer atropela a leitura em andamento",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (_rodando.has(chave)) throw",
+      "para": "  if (false) throw"
     }
   ]
 }

@@ -238,6 +238,17 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     const f2 = ml([ANUNCIANTE]);
     assert.deepStrictEqual(await C.coletarDia(base({ CACHE_DIR: d, fetch: f2, dia: '2026-12-18', refazer: true })), { dia: '2026-12-18', pulado: true });
     assert.strictEqual(f2.vistos.length, 0, 'refez o dia que já tinha foto');
+    /* (Codex #1591) com a leitura do dia rodando, o refazer não começa outra nem apaga a anotação de quem lê */
+    let solta;
+    const trava = new Promise((r) => { solta = r; });
+    const lento = ml([['/advertising/advertisers', async () => { await trava; return ANUNCIANTE[1]; }], CAMPANHAS, ['/ad_groups/metrics', (url) => ({ date: '2026-12-17', results: [{ ad_group_id: url.includes('/campaigns/11/') ? 901 : 902, metrics: { cost: 1 } }] })]]);
+    const primeira = C.coletarDia(base({ CACHE_DIR: d, fetch: lento, dia: '2026-12-17' }));
+    await new Promise((r) => setTimeout(r, 20));
+    const f3 = ml([ANUNCIANTE]);
+    await erro(C.coletarDia(base({ CACHE_DIR: d, fetch: f3, dia: '2026-12-17', refazer: true })), /EM_ANDAMENTO/);
+    assert.ok(fs.existsSync(path.join(d, C.PASTA, '2026-12-17.tentativa.json')) && f3.vistos.length === 0, 'apagou a anotação de quem está lendo');
+    solta();
+    assert.ok(!(await primeira).pulado);
   }
   /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
   {
