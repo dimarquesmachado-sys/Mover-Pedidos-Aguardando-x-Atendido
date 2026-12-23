@@ -1670,16 +1670,16 @@ function desenharDespesasML(d){
   const el = document.getElementById('mlbCards'); if(!el) return;
   const c = d.categorias || {};
   const linhas = [
-    ['\ud83d\udce2 Publicidade (Ads)', c.ads||0,        '#f59e0b', 'tarifas de campanha de an\u00fancios no per\u00edodo'],
-    ['\ud83d\udce6 Armazenagem Full',  c.full||0,        '#a78bfa', 'custo de guardar seu estoque no Full'],
-    ['\u21a9\ufe0f Devolu\u00e7\u00f5es',       c.devolucao||0,   '#f87171', 'tarifa de devolu\u00e7\u00e3o e frete de retorno'],
+    ['\ud83d\udce2 Publicidade (Ads)', c.ads||0,        '#f59e0b', 'tarifas de campanha de an\u00fancios no per\u00edodo, j\u00e1 sem o que o ML devolveu'],
+    ['\ud83d\udce6 Armazenagem Full',  c.full||0,        '#a78bfa', 'coleta e armazenagem do seu estoque no Full, j\u00e1 sem o que o ML devolveu'],
+    ['\u21a9\ufe0f Devolu\u00e7\u00f5es',       c.devolucao||0,   '#f87171', 'tarifa de devolu\u00e7\u00e3o e frete de retorno, j\u00e1 sem o que o ML devolveu'],
     /* 02/09: conferido contra a fatura de agosto da AMB — estas duas linhas existiam na
        cobrança e caíam em 'outros', então não apareciam na tela. São pequenas hoje, mas o
        imposto (ICMS-DIFAL) tende a crescer e é dinheiro que sai do bolso igual. */
     ['\ud83d\udcc4 Minha p\u00e1gina',    c.assinatura||0,  '#60a5fa', 'assinatura da p\u00e1gina do vendedor no ML'],
     ['\ud83c\udfdb\ufe0f Impostos (DIFAL)', c.imposto||0,     '#fb923c', 'ICMS-DIFAL e outros impostos cobrados pelo ML'],
     ['\ud83d\ude80 Programa Decola',  c.decola||0,      '#94a3b8', 'garantia do Programa Decola que o ML n\u00e3o reembolsou'],
-    ['\ud83d\udcb5 Tarifas devolvidas', c.credito||0,    '#34d399', 'cobran\u00e7as que o ML estornou \u2014 quase todas de venda CANCELADA, que j\u00e1 est\u00e1 fora do faturamento. Por isso ficam FORA da soma: cont\u00e1-las seria ganhar duas vezes.']
+    ['\ud83d\udcb5 Tarifas devolvidas', c.credito||0,    '#34d399', 'tarifas de venda que o ML estornou \u2014 quase todas de venda CANCELADA, que j\u00e1 est\u00e1 fora do faturamento. Por isso ficam FORA da soma: cont\u00e1-las seria ganhar duas vezes. O estorno de Ads, Full e devolu\u00e7\u00e3o n\u00e3o est\u00e1 aqui: ele j\u00e1 abate a despesa dele.']
   ];
   // 02/08 — CONSERTO: o crédito (tarifas que o ML estornou) NÃO entra na soma. Ele é quase todo
   // estorno de comissão/frete de venda CANCELADA — e a venda cancelada já está fora do

@@ -13,8 +13,8 @@ const path = require('path');
 const { _mlbCategoria } = require('../lib/checkout/ml-tarifa-categoria');
 
 /* os dois achados que motivaram as regras — em espanhol, como o ML manda */
-assert.strictEqual(_mlbCategoria('Anulación del cargo por campaña de publicidad'), 'credito',
-  'estorno de ads em ESPANHOL tem que virar crédito — foram R$ 849 a favor do dono sumindo de card');
+assert.strictEqual(_mlbCategoria('Anulación del cargo por campaña de publicidad'), 'ads',
+  'estorno de ads em ESPANHOL tem que abater os Ads (23/12) — foram R$ 849 a favor do dono sumindo de card');
 assert.strictEqual(_mlbCategoria('Cargo por venta con afiliados'), 'comissao',
   'afiliados é custo por venda — entra como comissão');
 
@@ -39,4 +39,4 @@ for (const arq of ['amb-checkout-offline/index.js', 'girassol-backup-offline/gbo
 const lib = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'ml-tarifa-categoria.js'), 'utf8');
 assert.ok(!/require\(/.test(lib.replace(/\/\*[\s\S]*?\*\//g, '')), 'a lib ganhou dependência — ela precisa continuar pura');
 
-console.log('OK: categoria da tarifa do ML — estorno em espanhol vira crédito, afiliados vira comissão, e as empresas usam a MESMA classificação');
+console.log('OK: categoria da tarifa do ML — estorno em espanhol abate os Ads, afiliados vira comissão, e as empresas usam a MESMA classificação');
