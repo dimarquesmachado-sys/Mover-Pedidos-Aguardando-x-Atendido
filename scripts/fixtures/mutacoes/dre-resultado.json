@@ -1,0 +1,87 @@
+{
+ "origem": "Da margem ao lucro líquido (D6) — o dono: \"não deixar duplicar\"",
+ "_nota": "lib/dre-resultado e a rota",
+ "testes": [
+  "scripts/teste-dre-resultado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a despesa soma no lucro",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "margem + r - d,",
+   "para": "margem + r + d,"
+  },
+  {
+   "nome": "m2 a receita some",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "margem + r - d,",
+   "para": "margem - d,"
+  },
+  {
+   "nome": "m3 o saque não sai do líquido",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "operacional - s;",
+   "para": "operacional;"
+  },
+  {
+   "nome": "m4 o previsto entra no confirmado",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "(comPrevisto ? x.previsto : 0)",
+   "para": "x.previsto"
+  },
+  {
+   "nome": "m5 o previsto nunca entra",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "(comPrevisto ? x.previsto : 0)",
+   "para": "0"
+  },
+  {
+   "nome": "m6 sem margem o lucro vira conta",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "const operacional = margem === null ? null :",
+   "para": "const operacional = false ? null :"
+  },
+  {
+   "nome": "m7 equilíbrio com margem negativa",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "margem !== null && margem > 0 && temReceita",
+   "para": "margem !== null && temReceita"
+  },
+  {
+   "nome": "m8 cobertura sem despesa",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "positiva && d > 0 ?",
+   "para": "positiva ?"
+  },
+  {
+   "nome": "m9 o já contado vira despesa",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "porCategoria('despesa'), receitas",
+   "para": "porCategoria('conferencia'), receitas"
+  },
+  {
+   "nome": "m10 a diferença do motoboy vira zero",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "descontado: null, diferenca: null",
+   "para": "descontado: 0, diferenca: 0"
+  },
+  {
+   "nome": "m11 o previsto do motoboy pede confirmação",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "&& ['despesa', 'receita', 'retirada'].includes(cat.get(l.categoria).tipo)",
+   "para": ""
+  },
+  {
+   "nome": "m12 sem despesa, calado",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "if (!despesas.length) avisos",
+   "para": "if (false) avisos"
+  },
+  {
+   "nome": "m13 lançamentos que não leem, calados",
+   "arquivo": "lib/dre-mes.js",
+   "de": "r.resultado = f.ok ? f.resultado : null;",
+   "para": "r.resultado = f.ok ? f.resultado : {};"
+  }
+ ]
+}
