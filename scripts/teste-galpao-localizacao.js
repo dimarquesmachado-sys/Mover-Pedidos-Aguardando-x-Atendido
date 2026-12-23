@@ -580,6 +580,24 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([x.st, x.o.erro], [400, 'em A-01-01-01 estão contados 2 — não dá pra mover 9']);
     x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'LOC-A-01-01-01', para: 'e-05-03-01', sku: 'novo', qtd: 1 });
     assert.deepStrictEqual([x.st, x.o.de, x.o.para, x.o.bling], [200, { endereco: 'A-01-01-01', qtd: 1 }, { endereco: 'E-05-03-01', qtd: 1 }, { ok: true, localizacao: 'A-01-01-01/A-01-02-02/E-05-03-01' }]);
+    /* 23/12 (6g4a2 — D22) — o ➡️ Mover da posição com 📦 caixas fechadas E soltas, pela rota: sem dizer o que vai, 400 com o que a posição
+       tem (`tem`, pra tela perguntar); com a `forma`, move. (Nenhuma tela grava soltas ainda: a posição mista é posta no arquivo.) Ao
+       fim, o produto sai da contagem (o resto do teste não o conhece) */
+    { x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'sol-1', qtd: 30, master: true, por_caixa: 10, medida: { l: 40, a: 30, p: 20 } });
+      assert.strictEqual(x.st, 200, JSON.stringify(x.o).slice(0, 200));
+      const arqS = path.join(M.cache, 'galpao-estoque.json'), dS = JSON.parse(fs.readFileSync(arqS, 'utf8'));
+      Object.assign(dS.itens['A-01-02-02'][GE.chaveSku('sol-1')], { qtd: 32, soltas: 2 });
+      fs.writeFileSync(arqS, JSON.stringify(dS));
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'sol-1', qtd: 10 });
+      assert.deepStrictEqual([x.st, x.o.ok, x.o.tem, /diga o que vai: caixas fechadas ou soltas/.test(x.o.erro)], [400, false, { caixas: 3, por_caixa: 10, soltas: 2 }, true], 'sem dizer o que vai: ' + JSON.stringify(x.o).slice(0, 200));
+      const envS = 'tela-sol1a2b3c4d5';
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'sol-1', qtd: 2, forma: 'soltas', envio: envS });
+      assert.deepStrictEqual([x.st, x.o.de, x.o.para], [200, { endereco: 'A-01-02-02', qtd: 30 }, { endereco: 'E-05-02-01', qtd: 2 }], 'as soltas: ' + JSON.stringify(x.o).slice(0, 200));
+      x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'sol-1', qtd: 2, forma: 'soltas', envio: envS });
+      assert.deepStrictEqual([x.st, x.o.repetido, x.o.de], [200, true, { endereco: 'A-01-02-02', qtd: 30 }], 'a repetição, com a forma, devolve o de antes');
+      const itS = JSON.parse(fs.readFileSync(arqS, 'utf8')).itens['A-01-02-02'][GE.chaveSku('sol-1')];
+      assert.deepStrictEqual([itS.qtd, itS.master, itS.soltas], [30, true, undefined], 'na origem ficam só as caixas');
+      for (const c of ['A-01-02-02', 'E-05-02-01']) assert.strictEqual((await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: c, sku: 'sol-1', qtd: 0 })).st, 200); }
     /* 05/12 — O MOVER NÃO SE REPETE (achado da revisão do GPT: a resposta se perdeu, a tela mandou de novo e moveu outra vez).
        O mesmo `envio` com o mesmo movimento devolve o de antes (repetido) e não move; com outro movimento, recusa; vale depois
        de reiniciar (está no arquivo); sem envio, como sempre */
