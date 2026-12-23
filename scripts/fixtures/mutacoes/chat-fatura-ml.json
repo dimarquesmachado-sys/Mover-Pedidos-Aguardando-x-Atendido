@@ -1,0 +1,45 @@
+{
+ "origem": "O dono (23/12): \"um a um … chegar no centavo e fechar a conta\"",
+ "_nota": "lib/checkout/chat-fatura-ml: a fatura do ML por descrição e onde cada cobrança é contada",
+ "testes": [
+  "scripts/teste-chat-fatura-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o que ninguém conta passa por contado",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "DO_PEDIDO.includes(categoria) && temVenda ? 'ligado_a_uma_venda' : 'NAO_CONTADO'",
+   "para": "DO_PEDIDO.includes(categoria) ? 'ligado_a_uma_venda' : 'NAO_CONTADO'"
+  },
+  {
+   "nome": "f2 soma fora do período",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "if (d >= per.de && d <= per.ate) {",
+   "para": "if (d >= per.de) {"
+  },
+  {
+   "nome": "f3 o número do envio sai na resposta",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": ".replace(/\\d{5,}/g, '#')",
+   "para": ""
+  },
+  {
+   "nome": "f4 ilegível vira nada cobrado",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "if (!b || !b.tarifas ||",
+   "para": "if (false && !b ||"
+  },
+  {
+   "nome": "f5 a fatura nova não entra",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "if (c && c.mtimeMs === st.mtimeMs && c.tam === st.size) return c.v;",
+   "para": "if (c) return c.v;"
+  },
+  {
+   "nome": "f6 o número do envio passa por venda (Codex #1572)",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "venda = ehVenda(t.o) || ehVenda(t.p)",
+   "para": "venda = !!(t.o || t.p)"
+  }
+ ]
+}
