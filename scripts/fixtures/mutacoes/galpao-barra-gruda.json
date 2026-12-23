@@ -98,8 +98,8 @@
   {
    "nome": "g16 o prédio não encolhe o que a barra ocupa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px))",
-   "para": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px)"
+   "de": ".pp-duas.palete{--alt:clamp(66px,calc((100vh - 210px - var(--alt-barra,0px))",
+   "para": ".pp-duas.palete{--alt:clamp(66px,calc((100vh - 210px)"
   }
  ]
 }
