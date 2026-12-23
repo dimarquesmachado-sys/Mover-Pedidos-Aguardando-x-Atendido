@@ -31,6 +31,8 @@ for (const emp of ['girassol', 'good']) {
   for (const f of ['galpao-entradas.json', 'galpao-trava-separacao.json', 'galpao-aprovacoes.json', 'reservas.json', 'resgates-parados.json',
     'sku-localizacao.json', '_custos.json', '_config-fiscal.json', 'ean-indice.json'])
     ESTADO.push(grava(c + f, { de: emp, arquivo: f }));
+  /* 23/12: o DRE (docs/NORTE-DRE.md) — a configuração, os lançamentos e os ANEXOS (boleto, comprovante, NF) */
+  for (const f of ['dre-config.json', 'dre-lancamentos.json', 'dre-anexos/A1.pdf', 'dre-anexos/A12.jpg']) ESTADO.push(grava(c + f, { de: emp, arquivo: f }));
   /* o cache dos pedidos (o que o ciclo rebaixa do Bling/ML): a pasta de um pedido E o manifesto, o índice delas — o ciclo pula
      o pedido que o manifesto diz pronto sem olhar a pasta (Codex #1187): os dois vão juntos, nos dois tipos */
   PEDIDOS.push(grava(c + '9001/pedido.json', { id: '9001', itens: [{ sku: 'P-' + emp, qtd: 3 }] }));

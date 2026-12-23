@@ -174,7 +174,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];
     const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, querySelector: () => null, append() {}, prepend() {} });
-    const item = (id) => ({ id, rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'x', centavos: 1, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', historico: [], apagado: null });
+    const item = (id) => ({ id, rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'x', centavos: 1, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null });
     const resp = (m) => ({ ok: true, status: 200, json: async () => ({ ok: true, mes: m, lancamentos: [item('L-' + m)], apagados: [], totais: { despesa: { previsto: 1, confirmado: 0 }, receita: { previsto: 0, confirmado: 0 }, retirada: { previsto: 0, confirmado: 0 } }, categorias: cfg.categorias, socios: [] }) });
     const volta = () => new Promise((s) => setImmediate(s));
     const T1 = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { acao, ver: () => ({ mes, aberto, alvo }) };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })));
@@ -188,6 +188,24 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.ok(T1.ver().mes === '2026-10' && T1.ver().alvo === null && !els.lista.inert && !els.novo.disabled, 'a resposta atrasada não entra');
     T1.acao('depois'); espera[3].nao(new Error('caiu')); await volta();
     assert.ok(T1.ver().mes === '2026-10' && els.mes.textContent === 'out/2026' && !els.lista.inert && /Não carregou/.test(els.msg.textContent), 'falhou: continua no mês que está na tela'); }
+  /* salvou o lançamento, o anexo não subiu E a lista não atualizou: o arquivo escolhido continua no formulário do lançamento salvo, e salvar
+     de novo manda só ele, com o id e a rev que o servidor devolveu (Codex #1534) */
+  { const els = {}, espera = [], volta = () => new Promise((s) => setImmediate(s));
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, value: '', querySelector: () => null, append() {}, prepend() {} });
+    const campo = (value) => ({ value, checked: false, focus() {} });
+    el('form').elements = { descricao: campo('Energia'), valor: campo('10'), categoria: campo('aluguel'), socio: campo(''), fornecedor: campo(''), mm: campo('12'), aa: campo('2026'), vencimento: campo(''), confirmado: campo(''), obs: campo(''), repete: campo('') };
+    const resp = (st, j) => ({ ok: st === 200, status: st, json: async () => j }), zero = { previsto: 0, confirmado: 0 };
+    const t = new Function('document', 'window', 'location', 'history', 'fetch', 'confirm', js(html) + '\nreturn { acao, salvar, ver: () => aberto };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })), () => true);
+    espera[0].ok(resp(200, { ok: true, mes: '2026-12', lancamentos: [], apagados: [], totais: { despesa: zero, receita: zero, retirada: zero }, categorias: cfg.categorias, socios: [], tipos_anexo: { nf: 'NF', outro: 'Outro' } })); await volta();
+    t.acao('novo'); const arquivo = { name: 'nota.pdf', size: 9 }; t.ver().arquivos.push({ arquivo, tipo: 'nf' });
+    t.salvar(); espera[1].ok(resp(200, { ok: true, lancamento: { id: 'L7', rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'Energia', centavos: 1000, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null } })); await volta(); await volta();
+    assert.ok(/dre-anexo-enviar$/.test(espera[2].u)); espera[2].nao(new Error('caiu')); await volta(); await volta();
+    assert.ok(/dre-lancamentos-ler/.test(espera[3].u)); espera[3].nao(new Error('caiu')); await volta(); await volta();
+    assert.ok(t.ver() && t.ver().id === 'L7' && t.ver().arquivos.length === 1 && t.ver().arquivos[0].arquivo === arquivo, 'o arquivo escolhido continua no formulário');
+    assert.ok(/"nota.pdf" não subiu.*também não atualizou/.test(els['msg-form'].textContent), els['msg-form'].textContent);
+    t.salvar();
+    assert.ok(espera.length === 5 && /dre-anexo-enviar$/.test(espera[4].u) && espera[4].o.body === arquivo, 'salvar de novo manda só o arquivo');
+    assert.deepStrictEqual(JSON.parse(decodeURIComponent(espera[4].o.headers['x-dre-anexo'])), { id: 'L7', rev: 1, tipo: 'nf', nome: 'nota.pdf' }); }
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — os lançamentos do DRE: centavos inteiros, o clique duplo não dobra, apagar deixa rastro, o que se repete não nasce duas vezes nem muda o passado, só admin');
 })().catch((e) => { console.error(e); process.exit(1); });
