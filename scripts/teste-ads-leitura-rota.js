@@ -1,0 +1,78 @@
+'use strict';
+/* 23/12/2026 — a rota `<prefixo>/ads-leitura` (o dono: "bora tentar agora, sem esperar madrugada"): roda SÓ a leitura de Ads
+   da empresa autorizada, em segundo plano, com as mesmas regras da madrugada (uma tentativa por dia lido); sem `?agora=1`
+   só mostra o que já foi lido, sem ir ao ML; só admin; empresa não autorizada é recusada; o token nunca aparece. Testa a
+   madrugada de verdade (lib/checkout/noturna-empresa) com o ML falso. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const N = require('../lib/checkout/noturna-empresa');
+
+const TOKEN = 'TOKEN-DA-ROTA-XYZ';
+process.env.ADMIN_KEY = 'adm-ads';
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+function mlFalso(trava) {
+  const vistos = [];
+  const f = async (url) => {
+    vistos.push(url);
+    if (trava) await trava;
+    let corpo = { message: 'sem resposta' }, st = 500;
+    if (url.includes('/advertising/advertisers')) { st = 200; corpo = { advertisers: [{ advertiser_id: 55, site_id: 'MLB', advertiser_name: 'AMB' }] }; }
+    else if (url.includes('campaigns/search')) { st = 200; corpo = { paging: { total: 1 }, results: [{ id: 7, name: 'Luminárias', status: 'active', budget: 55, metrics: { cost: 9.9, clicks: 4 } }] }; }
+    else if (url.includes('/ad_groups/metrics')) { st = 200; corpo = { results: [{ ad_group_id: 70, metrics: { cost: 9.9 } }] }; }
+    return { status: st, json: async () => corpo };
+  };
+  f.vistos = vistos;
+  return f;
+}
+const ctxDe = (empresa, prefixo, cacheDir, fetch) => ({ empresa, prefixo, cacheDir, fetch, garantirTokenML: async () => TOKEN,
+  VERSAO: 'v', validarSessao: () => null, ehAdmin: () => false, json: (res, c, b) => { res.c = c; res.b = b; } });
+async function chamar(n, prefixo, q, chave) {
+  const res = { c: 0, b: null };
+  const tratou = await n.rotas({ method: 'GET', headers: chave ? { 'x-admin-key': chave } : {} }, res, new URL('http://h' + prefixo + '/ads-leitura' + (q || '')));
+  assert.strictEqual(tratou, true);
+  return res;
+}
+
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-rota-'));
+  try {
+    const f = mlFalso();
+    const n = N.criarNoturna(ctxDe('amb', '/amb-checkout-offline', dir, f));
+    /* só admin: sem a chave, 404 e nada vai ao ML */
+    assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1')).c, 404);
+    /* empresa não autorizada: recusada */
+    const ng = N.criarNoturna(ctxDe('good', '/good-checkout-offline', dir, f));
+    assert.strictEqual((await chamar(ng, '/good-checkout-offline', '?agora=1', 'adm-ads')).c, 403);
+    /* sem ?agora=1: só o estado, nada vai ao ML */
+    let r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads');
+    assert.deepStrictEqual([r.c, r.b.foto, r.b.tentativa, r.b.agora], [200, null, null, null]);
+    assert.strictEqual(f.vistos.length, 0);
+    /* ?agora=1: dispara em segundo plano (202) e a foto aparece no estado */
+    r = await chamar(n, '/amb-checkout-offline', '?agora=1', 'adm-ads');
+    assert.strictEqual(r.c, 202);
+    for (let i = 0; i < 60; i++) { await espera(100); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (r.b.agora && !r.b.agora.rodando) break; }
+    assert.ok(r.b.agora && r.b.agora.rodando === false && /1 campanha\(s\), 1 grupo\(s\) · gasto R\$ 9\.90 · 3 chamada\(s\)/.test(r.b.agora.resultado), JSON.stringify(r.b.agora));
+    assert.deepStrictEqual([r.b.foto.campanhas.map((c) => c.campanha), r.b.foto.grupos, r.b.foto.chamadas, r.b.fotos_guardadas], [['7'], 1, 3, 1]);
+    assert.ok(!JSON.stringify(r.b).includes(TOKEN), 'o token apareceu na rota');
+    assert.strictEqual(f.vistos.length, 3);
+    /* de novo no mesmo dia: não vai ao ML (uma tentativa por dia lido) */
+    await chamar(n, '/amb-checkout-offline', '?agora=1', 'adm-ads');
+    for (let i = 0; i < 30; i++) { await espera(50); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
+    assert.ok(/já gravada/.test(r.b.agora.resultado), JSON.stringify(r.b.agora));
+    assert.strictEqual(f.vistos.length, 3, 'uma segunda rodada no mesmo dia foi ao ML');
+    /* enquanto roda, outro disparo é recusado (409) */
+    let soltar; const trava = new Promise((s) => { soltar = s; });
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-rota2-'));
+    const n2 = N.criarNoturna(ctxDe('amb', '/amb-checkout-offline', dir2, mlFalso(trava)));
+    assert.strictEqual((await chamar(n2, '/amb-checkout-offline', '?agora=1', 'adm-ads')).c, 202);
+    await espera(20);
+    assert.strictEqual((await chamar(n2, '/amb-checkout-offline', '?agora=1', 'adm-ads')).c, 409);
+    soltar();
+    for (let i = 0; i < 60; i++) { await espera(100); r = await chamar(n2, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
+    fs.rmSync(dir2, { recursive: true, force: true });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  console.log('ok — /ads-leitura: só admin, só a empresa autorizada, ?agora=1 roda só a leitura de Ads em segundo plano (uma por dia lido), o estado sem ?agora não vai ao ML e o token nunca aparece');
+  process.exit(0);
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
