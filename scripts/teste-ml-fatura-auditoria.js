@@ -117,14 +117,14 @@ assert.strictEqual(aud.escolherCiclo(soAndamento, '2026-10-01', '2026-09-30').re
    publicidad" vira `credito` e PERDE o "publicidade". Ou seja: minha quebra devolveria um
    balde só, chamado `credito`, e não responderia nada.
 
-   O conserto NÃO mudou a categoria — `credito` é o que o card de "Tarifas devolvidas" soma, e
+   (23/12: hoje o estorno de despesa do período leva a categoria dela.) O conserto de então NÃO mudou a categoria — `credito` é o que o card de "Tarifas devolvidas" soma, e
    mexer nela quebraria aquele número. O que faltava era o ASSUNTO do crédito, por fora. */
 {
   const cat = require(path.join(__dirname, '..', 'lib', 'checkout', 'ml-tarifa-categoria'));
 
   /* textos REAIS que já apareceram nas faturas das duas empresas */
-  assert.strictEqual(cat._mlbCategoria('Anulación del cargo por campaña de publicidad'), 'credito',
-    'a categoria do crédito mudou — o card de Tarifas devolvidas soma por ela');
+  assert.strictEqual(cat._mlbCategoria('Anulación del cargo por campaña de publicidad'), 'ads',
+    '23/12: o estorno de Ads abate os Ads (scripts/teste-ml-estorno-abate.js); o card de Tarifas devolvidas fica com o que é de venda');
   assert.strictEqual(cat._mlbAssuntoDoCredito('Anulación del cargo por campaña de publicidad'), 'ads',
     'o estorno de Ads não se identifica como Ads — sem isso não dá pra casar a cobrança com o ' +
     'estorno dela, e o estorno some da fatura do cartão');
@@ -174,7 +174,7 @@ assert.strictEqual(aud.escolherCiclo(soAndamento, '2026-10-01', '2026-09-30').re
     assert.ok(/else if \(t\.a\) \{ delete t\.a; \}/.test(src),
       arq + ': o assunto não é removido quando a linha deixa de ser crédito');
     /* usado E importado — o erro que já custou caro aqui */
-    assert.ok(/_mlbCategoria, _mlbAssuntoDoCredito \} = require/.test(src),
+    assert.ok(/_mlbCategoria, _mlbAssuntoDoCredito(, \w+)* \} = require/.test(src),
       arq + ': usa `_mlbAssuntoDoCredito` sem importar');
   }
 }

@@ -1,0 +1,57 @@
+{
+ "origem": "O estorno do ML abate a despesa dele — o dono, 23/12: \"não pode sumir dinheiro do nada\"",
+ "_nota": "lib/checkout/ml-tarifa-categoria, ml-billing, chat-fatura-ml",
+ "testes": [
+  "scripts/teste-ml-estorno-abate.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o estorno volta a ficar à parte",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "if (DESPESAS_DO_PERIODO.includes(a)) return a;",
+   "para": ""
+  },
+  {
+   "nome": "m2 o estorno de venda cancelada abate",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "if (DESPESAS_DO_PERIODO.includes(a)) return a;",
+   "para": "if (a) return a;"
+  },
+  {
+   "nome": "m3 o bônus do Flex abate de novo",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": " && !(/bonifica/.test(t) && /envio|env[ií]o|flex/.test(t))",
+   "para": ""
+  },
+  {
+   "nome": "m4 o estorno fica no dia em que chegou",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "if (o && o.d && o.c === t.c && Number(o.v) > 0) return o.d;",
+   "para": ""
+  },
+  {
+   "nome": "m5 vai pro dia de outra categoria",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": " && o.c === t.c",
+   "para": ""
+  },
+  {
+   "nome": "m6 não guarda a cobrança estornada",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "e: ci.charge_bonified_id ? String(ci.charge_bonified_id) : undefined,",
+   "para": ""
+  },
+  {
+   "nome": "m7 o resumo do dia ignora a origem",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "        const dc = _mlbDiaDaConta(t, base.tarifas);\n",
+   "para": "        const dc = t.d;\n"
+  },
+  {
+   "nome": "m8 a consulta mostra outro dia",
+   "arquivo": "lib/checkout/chat-fatura-ml.js",
+   "de": "_mlbDiaDaConta(t, b.tarifas) || ''",
+   "para": "t.d || ''"
+  }
+ ]
+}
