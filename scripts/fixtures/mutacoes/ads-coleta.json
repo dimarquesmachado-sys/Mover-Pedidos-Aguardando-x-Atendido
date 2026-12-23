@@ -142,6 +142,12 @@
       "arquivo": "lib/ads-coleta.js",
       "de": " vieram sem a lista results — o ML mandou ' + _formato(g));",
       "para": " vieram sem a lista results');"
+    },
+    {
+      "nome": "c24 dia ruim gasta a tentativa e vai ao ML",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (!L.diaLegivel(dia, agora)) throw",
+      "para": "  if (false) throw"
     }
   ]
 }
