@@ -1,0 +1,128 @@
+{
+ "origem": "22/12/2026 — auditoria do Codex A001/A308: o 📥 Guardar obedece a triagem (boa em posição boa, defeito na área de defeito, sem triagem só o admin)",
+ "testes": [
+  "scripts/teste-galpao-guardar-triagem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a rota não aplica a regra da triagem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      if (!cg.pode) return falha(409, Object.assign({ triagem: true, erro: cg.erro }, cg.sem_triagem ? { sem_triagem: true } : {}));",
+   "para": "      if (!cg.pode && false) return falha(409, Object.assign({ triagem: true, erro: cg.erro }, cg.sem_triagem ? { sem_triagem: true } : {}));"
+  },
+  {
+   "nome": "m2 a rota não pergunta pela triagem (a peça fica sem resposta)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      if (itDev) { try { tri = await triagem().triagemDe({ empresa: EU, nota: String(body.nota) }); }",
+   "para": "      if (itDev) { try { tri = { ok: false, sem_config: true, erro: 'x' }; }"
+  },
+  {
+   "nome": "m3 o que já está guardado não conta (a 3ª entra em posição boa)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "jaBoa: ja.filter((g) => !noDef(g.endereco)).reduce((t, g) => t + (Number(g.qtd) || 0), 0),",
+   "para": "jaBoa: 0,"
+  },
+  {
+   "nome": "m3b só a linha atual conta (a 2ª linha do mesmo SKU gasta a franquia de novo)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (x && chv(x.codigo) === chv(it.codigo) && ehDevolucao(x.cfop)) mesmas.add(k); });",
+   "para": "if (k === i) mesmas.add(k); });"
+  },
+  {
+   "nome": "m3c o SKU da outra linha é comparado sem normalizar a caixa (dev-e ≠ DEV-E)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "chv(x.codigo) === chv(it.codigo) && ehDevolucao",
+   "para": "x.codigo === it.codigo && ehDevolucao"
+  },
+  {
+   "nome": "m4 todo mundo é admin pra regra",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "defeito: def, qtd: q, admin: souAdmin(quem),",
+   "para": "defeito: def, qtd: q, admin: true,"
+  },
+  {
+   "nome": "m5 a nota de compra também pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    return it && it.codigo && ehDevolucao(it.cfop) ? it : null;",
+   "para": "    return it && it.codigo ? it : null;"
+  },
+  {
+   "nome": "m6 a peça que estoura vira 'sem as variáveis' (guarda no escuro)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "catch (e) { tri = { ok: false, erro: 'não consegui perguntar ao Devoluções o que a triagem decidiu — tente de novo' }; } }",
+   "para": "catch (e) { tri = { ok: false, sem_config: true, erro: 'x' }; } }"
+  },
+  {
+   "nome": "m7 não sei guarda mesmo assim",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "  if (!tri || (!tri.ok && !tri.sem_config)) return { pode: false,",
+   "para": "  if (!tri) return { pode: false,"
+  },
+  {
+   "nome": "m8 sem triagem, posição boa liberada pra todo mundo",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (o && o.admin === true) return { pode: true, aviso: porque + ' — guardado em posição boa pelo admin' };",
+   "para": "    if (o) return { pode: true, aviso: porque + ' — guardado em posição boa pelo admin' };"
+  },
+  {
+   "nome": "m9 posição boa sem teto das boas",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "  if (!def && jaBoa + n > p.boas + p.indefinido) {",
+   "para": "  if (!def && jaBoa + n > recebidas) {"
+  },
+  {
+   "nome": "m10 área de defeito sem teto",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "  if (def && jaDef + n > p.defeito + p.indefinido) {",
+   "para": "  if (def && jaDef + n > recebidas) {"
+  },
+  {
+   "nome": "m11 a estornada sem retorno conta como recebida",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "  const recebidas = p.boas + p.defeito + p.indefinido;",
+   "para": "  const recebidas = p.boas + p.defeito + p.indefinido + p.sem_chegada;"
+  },
+  {
+   "nome": "m12 sem o teto do que a triagem recebeu",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "  if (jaBoa + jaDef + n > recebidas) return { pode: false,",
+   "para": "  if (jaBoa + jaDef + n > recebidas + 99) return { pode: false,"
+  },
+  {
+   "nome": "m13 a triagem de outra nota vale pra esta",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (!Object.prototype.hasOwnProperty.call(j.triagens, nota)) resp = { ok: true, triada: false, itens: [] };",
+   "para": "    if (!Object.keys(j.triagens).length) resp = { ok: true, triada: false, itens: [] };"
+  },
+  {
+   "nome": "m14 o não sei fica guardado",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "      if (!r || r.status !== 200) return naoSei(",
+   "para": "      if (!r || r.status !== 200) return guardadas.set(k, { em: agora(), r: naoSei('HTTP 500') }) && naoSei("
+  },
+  {
+   "nome": "m15 a resposta boa nunca é guardada",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    guardadas.set(k, { em: agora(), r: resp });",
+   "para": ""
+  },
+  {
+   "nome": "m16 a guardada vale pra outra empresa",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    const k = empresa + '|' + nota, g = guardadas.get(k);",
+   "para": "    const k = nota, g = guardadas.get(k);"
+  },
+  {
+   "nome": "m17 quantidade em texto passa",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "const qtd = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);",
+   "para": "const qtd = (v) => (Number(v) >= 0 ? Number(v) : null);"
+  },
+  {
+   "nome": "m18 o SKU sensível à maiúscula",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (String(x.sku || '').toUpperCase() !== alvo) continue;",
+   "para": "    if (String(x.sku || '') !== String(codigo)) continue;"
+  }
+ ]
+}
