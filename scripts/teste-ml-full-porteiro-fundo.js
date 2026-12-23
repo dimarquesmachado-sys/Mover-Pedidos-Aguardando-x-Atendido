@@ -18,6 +18,7 @@ const path = require('path');
 const M = '[ML-FULL-PORTEIRO] ';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mlfull-porteiro-'));
 process.env.ML_FULL_DIR = dir;
+delete process.env.ML_FULL_EXPEDIENTE;
 process.env.BLING_RITMO_DIR = path.join(dir, 'ritmo');
 fs.mkdirSync(process.env.BLING_RITMO_DIR, { recursive: true });
 const relogio = require('./_porteiro-relogio-de-teste');   /* o porteiro de verdade, com o relógio dele andando sozinho (o fundo é 1 a cada 2 s) */
@@ -106,6 +107,45 @@ const servico = (conta, nome) => (R.estado(conta).por_servico || {})[nome] || { 
     assert.ok(f, M + 'D: a série interrompida da GOOD tinha que ser vista: ' + JSON.stringify(feitas));
     assert.strictEqual(f.agendada_para, new Date(sp(22, 18)).toISOString(), M + 'D: retomada às 10h30 de terça fica pras 18h (veio ' + f.agendada_para + ')');
     assert.ok(!(I._serie.good && I._serie.good.rodando) && varreu === 0 && timers.length === 1 && timers[0] <= 60 * 60000, M + 'D: a série NÃO começa no expediente (um timer em fatias de até 1 h; veio ' + JSON.stringify(timers) + ')');
+    /* Codex #1489: reinício ANTES do expediente (terça 6h55) com o backoff vencendo DENTRO dele (7h10) — não lança às 7h10: 18h */
+    I._salvarSerie('good', Object.assign(JSON.parse(fs.readFileSync(I._arqSerie('good'), 'utf8')), { rodando: true, proxima_passada_em: new Date(sp(22, 7, 10)).toISOString() }));
+    global.setTimeout = (cb, ms, ...a) => { timers.push(ms); return { unref() {} }; };
+    try { Date.now = () => sp(22, 6, 55); feitas = I.retomarSeriesInterrompidas(); } finally { Date.now = agoraReal; global.setTimeout = (cb, ms, ...a) => espera(cb, ms === 350 ? 0 : ms, ...a); }
+    assert.strictEqual(feitas.find((x) => x.empresa === 'good').agendada_para, new Date(sp(22, 18)).toISOString(), M + 'D: backoff que vence às 7h10 de terça não lança no expediente — fica pras 18h');
+    /* e o backoff que vence FORA do expediente vale como está (terça 19h30) */
+    I._salvarSerie('good', Object.assign(JSON.parse(fs.readFileSync(I._arqSerie('good'), 'utf8')), { rodando: true, proxima_passada_em: new Date(sp(22, 19, 30)).toISOString() }));
+    global.setTimeout = (cb, ms, ...a) => { timers.push(ms); return { unref() {} }; };
+    try { Date.now = () => sp(22, 10, 0); feitas = I.retomarSeriesInterrompidas(); } finally { Date.now = agoraReal; global.setTimeout = (cb, ms, ...a) => espera(cb, ms === 350 ? 0 : ms, ...a); }
+    assert.strictEqual(feitas.find((x) => x.empresa === 'good').agendada_para, new Date(sp(22, 19, 30)).toISOString(), M + 'D: backoff que vence às 19h30 vale (é depois das 18h)');
+    assert.ok(varreu === 0 && !(I._serie.good && I._serie.good.rodando), M + 'D: nada começou no expediente');
+    I._salvarSerie('good', Object.assign(JSON.parse(fs.readFileSync(I._arqSerie('good'), 'utf8')), { rodando: true, proxima_passada_em: null }));
+    /* desligar a espera é explícito (ML_FULL_EXPEDIENTE=off) */
+    process.env.ML_FULL_EXPEDIENTE = 'off';
+    assert.strictEqual(I._proximaVezDoFundo(sp(22, 10)), sp(22, 10), M + 'D: com ML_FULL_EXPEDIENTE=off não há espera');
+    delete process.env.ML_FULL_EXPEDIENTE;
+    /* a série automática que JÁ está rodando não começa pedaço no expediente: espera as 18h, com o prazo no checkpoint */
+    {
+      let dormiu = null; const sleepReal = I._serieDeps.sleep;
+      I._serieDeps.sleep = async (ms) => { if (ms > 3600000) { dormiu = ms; Date.now = () => sp(22, 18, 0); } };
+      try {
+        Date.now = () => sp(22, 9, 0);
+        const rs = I.iniciarSerie('girassol', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0, origem: 'vigia' });
+        assert.ok(rs.ok, M + 'D: a série da vigia às 9h tinha que ser aceita: ' + JSON.stringify(rs).slice(0, 200));
+        for (let k = 0; k < 200 && I._serie.girassol && I._serie.girassol.rodando; k++) await new Promise((ok) => espera(ok, 5));
+        assert.strictEqual(dormiu, 9 * 3600000, M + 'D: às 9h a série da vigia espera 9 h (até as 18h) antes do pedaço (dormiu ' + dormiu + ')');
+        assert.strictEqual(varreu, 1, M + 'D: e só então varre o pedaço');
+      } finally { Date.now = agoraReal; I._serieDeps.sleep = sleepReal; }
+      /* a série que o DONO manda rodar à mão não espera */
+      dormiu = null; varreu = 0;
+      I._serieDeps.sleep = async (ms) => { if (ms > 3600000) dormiu = ms; };
+      try {
+        Date.now = () => sp(22, 9, 0);
+        I.iniciarSerie('girassol', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0 });
+        for (let k = 0; k < 200 && I._serie.girassol && I._serie.girassol.rodando; k++) await new Promise((ok) => espera(ok, 5));
+        assert.ok(dormiu === null && varreu === 1, M + 'D: a série manual do dono roda na hora (dormiu ' + dormiu + ', varreu ' + varreu + ')');
+      } finally { Date.now = agoraReal; I._serieDeps.sleep = sleepReal; }
+      varreu = 0;
+    }
     /* fora do expediente, retoma na hora */
     try { Date.now = () => sp(22, 19, 0); feitas = I.retomarSeriesInterrompidas(); } finally { Date.now = agoraReal; }
     assert.strictEqual(feitas.find((x) => x.empresa === 'good').agendada_para, null, M + 'D: às 19h a retomada começa na hora');

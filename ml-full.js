@@ -1239,6 +1239,19 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
         }
         for (let i = 0; i < alvo.length; i++) {
           if (st.parar) break;   // b7: para ANTES do proximo pedaco (o atual ja terminou)
+          /* 22/12 (Codex A085): a série AUTOMÁTICA (a vigia, ou a retomada depois de um reinício) não começa pedaço no
+             expediente do galpão — espera as 18h, com o prazo no checkpoint (se o processo morrer esperando, a retomada
+             honra). A série que o dono manda rodar à mão segue quando ele mandar. */
+          if (st.origem === 'vigia' || opcoes.retomada) {
+            const _alvoExp = _proximaVezDoFundo(Date.now());
+            if (_alvoExp > Date.now()) {
+              st.proxima_passada_em = new Date(_alvoExp).toISOString(); st.aguardando_expediente = true;
+              _salvarSerie(empresa, st);
+              await _serieDeps.sleep(_alvoExp - Date.now());
+              st.proxima_passada_em = null; st.aguardando_expediente = false;
+              if (st.parar) break;
+            }
+          }
           const pc = alvo[i];
           let r = null;
           /* Codex #370: so TRANSITORIO ganha nova tentativa aqui (ML limitando, ou outra varredura
@@ -1556,9 +1569,10 @@ function pararSerie(empresa) {
 /** b6 — chamada pelo index.js alguns minutos apos o boot: relanca, por empresa, a serie que um reinicio matou. */
 /* 22/12 (Codex A085) — o EXPEDIENTE do galpão: segunda a sexta, das 7h às 18h de São Paulo (o Brasil não tem horário de
    verão: UTC-3 fixo). Devolve QUANDO o trabalho pesado de fundo pode rodar: agora, se está fora do expediente; senão, as
-   18h de hoje. */
+   18h de hoje. `ML_FULL_EXPEDIENTE=off` desliga a espera (lida na hora, não na carga). */
 const EXPEDIENTE = { de: 7, ate: 18 };
 function _proximaVezDoFundo(agoraMs) {
+  if (String(process.env.ML_FULL_EXPEDIENTE || '').trim().toLowerCase() === 'off') return agoraMs;
   const sp = new Date(agoraMs - 3 * 3600000);
   const dia = sp.getUTCDay(), h = sp.getUTCHours();
   if (dia === 0 || dia === 6 || h < EXPEDIENTE.de || h >= EXPEDIENTE.ate) return agoraMs;
@@ -1616,21 +1630,26 @@ function retomarSeriesInterrompidas() {
          que o ML/Bling acabou de limitar. Espera ate la. */
       /* 22/12 (Codex A085): e a retomada depois de um deploy NÃO roda no expediente do galpão — espera as 18h (a vigia
          nasce às 3h justamente por isso; o reinício no meio do dia trazia a varredura pesada pra hora da operação). */
+      /* Codex #1489: o expediente vale na hora em que a série VAI COMEÇAR — o backoff que vence às 7h10 de uma terça não
+         pode lançar às 7h10; a regra é aplicada sobre o que for mais tarde (agora ou o fim do backoff), e conferida de
+         novo quando o timer dispara (e a própria série confere antes de cada pedaço — ver iniciarSerie). */
       const _backoffMs = j.proxima_passada_em ? (Date.parse(j.proxima_passada_em) || 0) : 0;
-      const _foraExpMs = _proximaVezDoFundo(Date.now());
-      const alvoMs = Math.max(_backoffMs, _foraExpMs);
+      const _semExpMs = Math.max(Date.now(), _backoffMs);
+      let alvoMs = _proximaVezDoFundo(_semExpMs);
+      const _porExpediente = alvoMs > _semExpMs;
       const esperaMs = alvoMs - Date.now();
       const _alvoISO = new Date(alvoMs).toISOString();
       if (esperaMs > 0) {
         /* Codex #565 r3 (P2): sem teto de 1h — o timer longo e quebrado em fatias que REVERIFICAM
            o prazo persistido, entao o Retry-After inteiro e honrado. */
         const agendar = () => {
-          const resta = alvoMs - Date.now();
+          let resta = alvoMs - Date.now();
+          if (resta <= 0) { alvoMs = _proximaVezDoFundo(Date.now()); resta = alvoMs - Date.now(); }   /* venceu: ainda é hora de fundo? */
           if (resta > 0) { const tm = setTimeout(agendar, Math.min(resta, 60 * 60000)); if (tm && tm.unref) tm.unref(); }
           else lancar();
         };
         agendar();
-        console.log('[ml-full] serie da ' + empresa + ': retomada agendada pra ' + _alvoISO + (_foraExpMs > _backoffMs ? ' (fora do expediente do galpao)' : ' (backoff persistido)'));
+        console.log('[ml-full] serie da ' + empresa + ': retomada agendada pra ' + _alvoISO + (_porExpediente ? ' (fora do expediente do galpao)' : ' (backoff persistido)'));
       } else lancar();
       feitas.push({ empresa, de: deOriginal, ate: ateOriginal, a_partir_de: j.retomar_de, agendada_para: esperaMs > 0 ? _alvoISO : null });
     } catch (e) { console.warn('[ml-full] retomada da ' + empresa + ' falhou:', e && e.message); }

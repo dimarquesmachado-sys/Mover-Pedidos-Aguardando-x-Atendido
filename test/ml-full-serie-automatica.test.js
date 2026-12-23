@@ -1,4 +1,5 @@
 'use strict';
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 // b6 — A SERIE SE CUIDA SOZINHA: refaz em passadas os pedacos que nao fecharam
 // (cota/429/transitorio), e um reinicio no meio e retomado no boot. Pedido do
 // dono (02/10): "faz um jeito de chamar o ano todo, e se der erro, ja dar retry

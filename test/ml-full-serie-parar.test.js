@@ -1,4 +1,5 @@
 'use strict';
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 // b7 — a serie PARA quando o dono pede (&parar=1). Com a retomada automatica do
 // b6, nem um deploy a parava: rodando de madrugada e invadindo o horario do galpao,
 // nao havia botao. Exercita pararSerie e iniciarSerie DE PRODUCAO com varrerLote

@@ -109,8 +109,8 @@
   {
    "nome": "m18 a retomada ignora o expediente",
    "arquivo": "ml-full.js",
-   "de": "      const _foraExpMs = _proximaVezDoFundo(Date.now());",
-   "para": "      const _foraExpMs = 0;"
+   "de": "      let alvoMs = _proximaVezDoFundo(_semExpMs);",
+   "para": "      let alvoMs = _semExpMs;"
   },
   {
    "nome": "m19 o porteiro ignora a prioridade pedida",
@@ -147,6 +147,36 @@
    "arquivo": "lib/importar-pedido-ml.js",
    "de": "criarPorteiroFiscal(o.rotulo, { servico:",
    "para": "criarPorteiroFiscal('girassol', { servico:"
+  },
+  {
+   "nome": "m25 o expediente olha só a hora do reinício (não o fim do backoff)",
+   "arquivo": "ml-full.js",
+   "de": "      let alvoMs = _proximaVezDoFundo(_semExpMs);",
+   "para": "      let alvoMs = Math.max(_backoffMs, _proximaVezDoFundo(Date.now()));"
+  },
+  {
+   "nome": "m26 a série automática começa pedaço no expediente",
+   "arquivo": "ml-full.js",
+   "de": "          if (st.origem === 'vigia' || opcoes.retomada) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "m27 a série manual do dono também espera",
+   "arquivo": "ml-full.js",
+   "de": "          if (st.origem === 'vigia' || opcoes.retomada) {",
+   "para": "          if (true) {"
+  },
+  {
+   "nome": "m28 a espera do expediente não tem desligamento",
+   "arquivo": "ml-full.js",
+   "de": "  if (String(process.env.ML_FULL_EXPEDIENTE || '').trim().toLowerCase() === 'off') return agoraMs;\n",
+   "para": ""
+  },
+  {
+   "nome": "m29 a série espera o tempo errado",
+   "arquivo": "ml-full.js",
+   "de": "              await _serieDeps.sleep(_alvoExp - Date.now());",
+   "para": "              await _serieDeps.sleep(3600001);"
   }
  ]
 }

@@ -1,4 +1,5 @@
 'use strict';
+require('./_porteiro-relogio-de-teste');   /* (A085) o importador pede a vez ao porteiro do Bling: estado isolado e relógio de teste */
 /* 25/10 — o IMPORTADOR DO ML (recoloca no Bling a venda que não chegou — o conserto do canário) virou PEÇA ÚNICA
    (lib/importar-pedido-ml): era só da Girassol (girassol/importarPedido.js); a AMB e a GOOD ganham. Prova:
    · EQUIVALÊNCIA da Girassol com o código de antes (fixture), com o ML e o Bling de mentira (fetch e tokens falsos no

@@ -1,4 +1,5 @@
 'use strict';
+process.env.ML_FULL_EXPEDIENTE = 'off';   /* (A085) a série automática espera o fim do expediente do galpão — aqui não se mede a hora (isso é do scripts/teste-ml-full-porteiro-fundo.js) */
 // b8 — VIGIA DIARIA do Full do ML. Exercita vigiaJanela/vigiaDiaria/vigiaEmpresas DE
 // PRODUCAO (iniciarSerie com varrerLote falso e sleep que nao espera).
 const fs = require('fs');
