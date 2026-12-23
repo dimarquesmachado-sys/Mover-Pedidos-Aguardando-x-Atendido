@@ -425,7 +425,16 @@ const SEP_WMS = [
      scripts/teste-conector-claude-botao.js */
   ["<button class=\"btn sec sm\" id=\"btnConectorClaude\" onclick=\"conectorClaudeTrocar()\" style=\"display:none\">🔌 Claude</button>", ""],
   ["/* (23/12: o botão 🔌 ON/OFF do conector do Claude — conectorClaudeLer/Trocar — está em painel-conector-claude.js) */\n", ""],
-  ["\n  conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */", ""]
+  ["\n  conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */", ""],
+  /* 23/12 — a setinha do marketplace com o NOME do canal (o dono: "Teria q ter algum dizer MKTPlace algo assim, Shopee") — provado em
+     scripts/teste-painel-seta-marketplace.js */
+  ["// ↗ dos marketplaces (admin) — abre o pedido direto no seller center. Usado nos cards\n// ativos E no histórico. 'o' precisa ter .marketplace e .numero_loja.\n// 23/12 — COM O NOME DO CANAL. O dono, com o print do histórico: \"tem lá NF setinha (link) e depois já outra setinha. Teria q ter\n// algum dizer MKTPlace algo assim, Shopee\". A seta sozinha não dizia pra onde ia: agora é \"Shopee↗\", \"ML↗\", \"Magalu↗\"… do\n// tamanho do \"NF↗\" do lado, com um respiro antes (as duas ficam coladas na mesma linha).\n", "// ↗ dos marketplaces (admin) — abre o pedido direto no seller center. Usado nos cards\n// ativos E no histórico. 'o' precisa ter .marketplace e .numero_loja.\n"],
+  ["  var st = 'text-decoration:none;font-size:11px;font-weight:700;color:#38bdf8;margin-left:6px;white-space:nowrap';\n  var a = function(href,titulo,nome){ return '<a href=\"'+href+'\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\" title=\"'+titulo+'\" style=\"'+st+'\">'+nome+'↗</a>'; };", "  var st = 'text-decoration:none;font-size:13px;color:#38bdf8';\n  var a = function(href,titulo){ return '<a href=\"'+href+'\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\" title=\"'+titulo+'\" style=\"'+st+'\">↗</a>'; };"],
+  ["'abrir a venda no Seller Central da Amazon (admin)','Amazon');", "'abrir a venda no Seller Central da Amazon (admin)');"],
+  ["'abrir o pedido direto no seller da Magalu (admin)','Magalu');", "'abrir o pedido direto no seller da Magalu (admin)');"],
+  ["'abrir a venda no seller center do TikTok (admin)','TikTok');", "'abrir a venda no seller center do TikTok (admin)');"],
+  ["'abrir esta venda direto no seller center da Shopee (admin)','Shopee');", "'abrir esta venda direto no seller center da Shopee (admin)');"],
+  ["'abrir a venda no Mercado Livre (admin)','ML');", "'abrir a venda no Mercado Livre (admin)');"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
