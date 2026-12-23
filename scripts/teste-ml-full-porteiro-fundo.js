@@ -92,7 +92,7 @@ const servico = (conta, nome) => (R.estado(conta).por_servico || {})[nome] || { 
       assert.strictEqual(I._proximaVezDoFundo(sp(dia, h, m)), sp(dia, h, m), M + 'D: ' + nome + ' → agora');
     }
     /* a retomada de uma série interrompida por deploy, em pleno expediente: fica agendada pras 18h e NÃO começa */
-    I._trocarManagersMLParaTeste({ good: () => ({ garantirToken: async () => 'ml' }) });
+    I._trocarManagersMLParaTeste({ good: () => ({ garantirToken: async () => 'ml' }), girassol: () => ({ garantirToken: async () => 'ml' }) });
     I._salvarSerie('good', { rodando: true, origem: 'vigia', comecou: '2026-12-22T06:00:00.000Z', janela: { de: '20261213', ate: '20261219' }, passo: 2, teto: 200, respiro_s: 0, passada: 1,
       resultados: [{ de: '20261213', ate: '20261214', ok: true, ja_no_bling: 1, pendentes_novas: 0, nao_conferidas: 0 }] });
     let varreu = 0;

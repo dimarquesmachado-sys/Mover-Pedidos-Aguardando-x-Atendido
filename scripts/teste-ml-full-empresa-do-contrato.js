@@ -66,6 +66,14 @@ const vigia = setTimeout(() => { console.error('✗ o teste não terminou em 60 
     assert.strictEqual(await I.garantirToken('aurora'), 'ml-da-aurora', M + 'A: o token do ML é o do fiscal DELA');
     assert.ok(pediuML === 1 && pediuBling === 1, M + 'A: cada gerenciador da aurora foi chamado uma vez (ML ' + pediuML + ', Bling ' + pediuBling + ')');
 
+    /* Codex #1491: o APELIDO não vira chave de estado — só a seleção da vigia o resolve; direto, é recusado (senão `aurora`
+       e `aurora-loja` abririam duas séries da mesma conta, cada uma com o checkpoint dela) */
+    await assert.rejects(I.garantirTokenBling('aurora-loja'), /empresa desconhecida/, M + 'o apelido direto não empresta token');
+    await assert.rejects(I.garantirToken('aurora-loja'), /empresa desconhecida/, M + 'nem o do ML');
+    assert.strictEqual(I.iniciarSerie('aurora-loja', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0 }).ok, false, M + 'a série pelo apelido é recusada');
+    assert.ok(!I._serie['aurora-loja'] && !fs.existsSync(I._arqSerie('aurora-loja')), M + 'e não nasce estado nem checkpoint com o nome do apelido');
+    assert.strictEqual(I.vigiaDiaria(['aurora-loja'], Date.UTC(2026, 11, 22, 6, 0), { uptimeS: 3600 })[0].resultado, 'empresa_desconhecida', M + 'a vigia chamada direto com o apelido recusa');
+
     /* B — a vigia diária inicia a série dela */
     let varreu = [];
     I._serieDeps.varrerLote = async (emp) => { varreu.push(emp); return { ok: true, ja_no_bling: 0, pendentes_novas: 0, nao_conferidas: 0, novas: [] }; };

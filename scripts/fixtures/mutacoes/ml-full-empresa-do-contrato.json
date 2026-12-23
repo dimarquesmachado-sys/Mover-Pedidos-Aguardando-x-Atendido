@@ -7,8 +7,8 @@
   {
    "nome": "m1 a empresa do contrato entra sem a capacidade ml-full",
    "arquivo": "ml-full.js",
-   "de": "  if (!id || reg.temCapacidade(id, 'ml-full') !== true) return null;",
-   "para": "  if (!id) return null;"
+   "de": "  if (reg.temCapacidade(id, 'ml-full') !== true) return null;",
+   "para": "  void 0;"
   },
   {
    "nome": "m2 o token do ML da empresa do contrato não é achado",
@@ -57,6 +57,18 @@
    "arquivo": "ml-full.js",
    "de": "  if (Object.prototype.hasOwnProperty.call(_blingTokensRef.map, empresa)) return _blingTokensRef.map[empresa];",
    "para": "  if (false) return _blingTokensRef.map[empresa];"
+  },
+  {
+   "nome": "m10 o apelido vira chave de estado",
+   "arquivo": "ml-full.js",
+   "de": "  if (!id || id !== empresa) return null;",
+   "para": "  if (!id) return null;"
+  },
+  {
+   "nome": "m11 a série nasce com qualquer nome",
+   "arquivo": "ml-full.js",
+   "de": "  if (!_managerML(empresa)) return { ok: false, resultado: 'empresa_desconhecida', erro:",
+   "para": "  if (false) return { ok: false, resultado: 'empresa_desconhecida', erro:"
   }
  ]
 }

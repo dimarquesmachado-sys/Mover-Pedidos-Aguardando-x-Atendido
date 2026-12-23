@@ -55,13 +55,18 @@ const _mlManagersRef = { map: {
 /* 22/12 (Codex A086) — A EMPRESA NOVA NÃO PRECISA DE CÓDIGO AQUI. Os dois mapas (o do ML acima, o do Bling abaixo) são as
    três com pasta. A empresa montada pelo CONTRATO (lib/fiscal/montar-empresa) com a capacidade `ml-full` entra sozinha:
    os clientes dela são os MESMOS gerenciadores de token do fiscal dela (uma instância só — o refresh é de uso único), e
-   a chave é o id canônico do contrato (qualquer apelido dela resolve nele). Sem a capacidade, ou sem ter sido montada
+   a chave é o id canônico do contrato (o apelido é resolvido nele pela seleção da vigia). Sem a capacidade, ou sem ter sido montada
    neste processo, ela continua desconhecida — a vigia não acorda empresa que ninguém ligou. */
 function _pecasDoContrato(empresa) {
   const reg = _registroEmpresas();
   if (!reg) return null;
   let id = null; try { id = reg.normalizar(empresa); } catch (e) { return null; }
-  if (!id || reg.temCapacidade(id, 'ml-full') !== true) return null;
+  /* Codex #1491: aqui só entra o ID CANÔNICO. O nome que chega vira chave do estado da série, da trava da varredura e do
+     arquivo de checkpoint — aceitar o apelido abriria DUAS séries da mesma conta (`aurora` e `aurora-loja`) e deixaria o
+     checkpoint do apelido sem retomada. O apelido é resolvido ANTES, na seleção da vigia (`vigiaSelecionar`), como o das
+     três (`ambtotal` → `amb`); nas rotas, o apelido é recusado como sempre foi. */
+  if (!id || id !== empresa) return null;
+  if (reg.temCapacidade(id, 'ml-full') !== true) return null;
   let pecas = null; try { pecas = require('./lib/fiscal/montar-empresa').pecasDaEmpresa(id); } catch (e) { pecas = null; }
   return (pecas && pecas.mlTokenManager && pecas.tokenManager) ? { id, pecas } : null;
 }
@@ -1200,6 +1205,9 @@ const _pedacoFechado = (r) => !!(r && r.ok && !(Number(r.nao_conferidas) > 0));
    vao ao Bling. Antes eu relancava "de onde parou" como serie nova: o status dizia
    completa:true com janela/pedacos/totais encurtados. */
 function iniciarSerie(empresa, de, ate, opcoes = {}) {
+  /* Codex #1491: a série só nasce com o nome de uma empresa que o ML Full atende (as três, ou o id canônico da do contrato)
+     — é esse nome que vira o estado, a trava e o arquivo de checkpoint; apelido ou nome solto não abre série */
+  if (!_managerML(empresa)) return { ok: false, resultado: 'empresa_desconhecida', erro: 'empresa desconhecida: ' + String(empresa).slice(0, 40) };
   const tDe = dataValida(de), tAte = dataValida(ate);
   const MAX_DIAS_SERIE = 366;
   if (!tDe || !tAte || tAte < tDe || (tAte - tDe) >= MAX_DIAS_SERIE * 86400000) {
