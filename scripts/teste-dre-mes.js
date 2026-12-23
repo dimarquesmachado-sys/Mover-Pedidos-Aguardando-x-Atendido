@@ -74,8 +74,9 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   { const { coletarCarteira } = require('../lib/shopee-devolucoes'); let arq = {}; const ctx = { ARQ_CAR: () => 'c', readJson: () => c(arq), writeJson: (f, d) => { arq = c(d); } }, dia = 86400000, agora = Date.now();
     const boa = async () => ({ dados: { resposta: { response: { transaction_list: [] } } } }), ruim = async () => null, faz = (n) => Math.round((agora - Date.parse(arq.ok_desde)) / dia);
     arq = { transacoes: { a: { quando: (agora - 90 * dia) / 1000 } }, ok_em: new Date(agora - dia).toISOString() }; await coletarCarteira(ctx, 10, boa); assert.strictEqual(faz(), 90, 'o arquivo de antes vale desde a 1ª transação');
+    { const real = Date.now; let h = Date.parse('2026-12-01T02:59:30Z'); Date.now = () => h; try { await coletarCarteira(ctx, 10, async () => { h += 60000; return boa(); }); } finally { Date.now = real; } assert.strictEqual(arq.ok_ate, '2026-12-01T02:59:30.000Z', 'atravessou a meia-noite: vale até onde perguntou (Codex #1581)'); delete arq.ok_ate; arq.ok_em = new Date(agora - dia).toISOString(); }
     const guardado = arq.ok_em; await coletarCarteira(ctx, 1, ruim); assert.strictEqual(arq.ok_em, guardado, 'a que falhou não anda a marca');
-    arq.ok_em = new Date(agora - 40 * dia).toISOString(); await coletarCarteira(ctx, 10, boa); assert.strictEqual(faz(), 10, 'ficou um mês sem coletar: a cobertura recomeça'); }
+    arq.ok_em = arq.ok_ate = new Date(agora - 40 * dia).toISOString(); await coletarCarteira(ctx, 10, boa); assert.strictEqual(faz(), 10, 'ficou um mês sem coletar: a cobertura recomeça'); }
 
   /* ═══ D ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dremes-')), pedidos = [];

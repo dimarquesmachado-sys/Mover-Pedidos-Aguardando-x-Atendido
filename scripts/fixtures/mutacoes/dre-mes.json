@@ -3,7 +3,8 @@
  "_nota": "lib/dre-mes, a rota e o pedido por dentro",
  "testes": [
   "scripts/teste-dre-mes.js",
-  "scripts/teste-ml-billing-peca.js"
+  "scripts/teste-ml-billing-peca.js",
+  "scripts/teste-shopee-empresa-peca.js"
  ],
  "mutacoes": [
   {
@@ -107,6 +108,12 @@
    "arquivo": "lib/dre-mes.js",
    "de": "else if (cobreS.de > de)",
    "para": "else if (false)"
+  },
+  {
+   "nome": "m18 a carteira vale até quando a rodada acabou",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "Date.parse(a.ok_ate || a.ok_em)",
+   "para": "Date.parse(a.ok_em)"
   }
  ]
 }

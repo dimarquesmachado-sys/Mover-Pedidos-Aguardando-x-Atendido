@@ -70,6 +70,7 @@ const raiz = path.join(__dirname, '..');
     assert.deepStrictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z' }), { de: '2026-10-03', ate: '2026-10-08' });
     assert.deepStrictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T09:00:00Z' }), { de: '2026-09-02', ate: '2026-10-08' }, 'o dia em que ela começou no meio não está inteiro');
     assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T03:00:00.000Z' }).de, '2026-09-01');
+    assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-12-01T03:01:00Z', ok_ate: '2026-12-01T02:59:00Z' }).ate, '2026-11-29', 'começou no dia 30 às 23:59: o dia 30 não está inteiro');
     if (tinha) fs.writeFileSync(arqC, tinha); else fs.unlinkSync(arqC); }
   // Girassol: igual ao de antes, a não ser o que GANHA no resumo (o gasto de Ads)
   process.env.SHOPEE_SYNC_KEY = 'k-gir'; delete process.env.SHOPEE_SYNC_LOJA; delete process.env.SHOPEE_SYNC_URL;
