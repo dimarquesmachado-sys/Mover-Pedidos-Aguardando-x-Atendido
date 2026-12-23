@@ -47,8 +47,8 @@
   {
    "nome": "v7 a marca do movimento ignora a quantidade (\"tudo\", 2 e 3 viram o mesmo)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const marcaDoMover = (de, para, k, qtd) => de + '>' + para + '|' + k + '|' + (qtd == null || qtd === '' ? '*' : String(Number(qtd)));",
-   "para": "const marcaDoMover = (de, para, k, qtd) => de + '>' + para + '|' + k;"
+   "de": "k + '|' + (qtd == null || qtd === '' ? '*' : String(Number(qtd))) + (forma === 'caixas'",
+   "para": "k + (forma === 'caixas'"
   },
   {
    "nome": "v8 a rota não pergunta antes de conferir a planta",
@@ -59,8 +59,8 @@
   {
    "nome": "v9 a rota não passa o envio pro mover",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "agora: agora(), envio: body.envio });",
-   "para": "agora: agora() });"
+   "de": "quem, conta, agora: agora(), envio: body.envio, forma: body.forma });",
+   "para": "quem, conta, agora: agora(), forma: body.forma });"
   },
   {
    "nome": "v10 a tela manda um envio novo a cada tentativa",

@@ -1,0 +1,161 @@
+{
+ "origem": "WMS 6g4a2 (23/12) — o ➡️ Mover da posição com 📦 caixas fechadas e soltas do produto (D22, o dono: \"pede pra colocar junto sim, é melhor\"): quem move diz o que vai (caixas ou soltas); sem dizer, só tudo",
+ "_nota": "o mover mantém a posição mista (a origem que fica, o destino que já era, a posição inteira que muda de lugar) e não cria uma onde não havia (o 6g4d)",
+ "testes": [
+  "scripts/teste-galpao-soltas-mover.js",
+  "scripts/teste-galpao-forma-item.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 uma parte da posição mista sai sem dizer o que vai",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (q !== origem.qtd) return { tem, erro:",
+   "para": "        if (false) return { tem, erro:"
+  },
+  {
+   "nome": "x2 saem mais soltas do que há",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (q > sO) return { tem,",
+   "para": "        if (false) return { tem,"
+  },
+  {
+   "nome": "x3 a caixa fechada sai pela metade",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (q % fO.por_caixa || q > emCaixa) return { tem,",
+   "para": "        if (q > emCaixa) return { tem,"
+  },
+  {
+   "nome": "x4 saem mais caixas do que há",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (q % fO.por_caixa || q > emCaixa) return { tem,",
+   "para": "        if (q % fO.por_caixa) return { tem,"
+  },
+  {
+   "nome": "x5 a forma que não existe passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "forma !== 'caixas' && forma !== 'soltas') return { erro: 'diga o que vai",
+   "para": "forma !== 'caixas' && forma !== 'soltas' && false) return { erro: 'diga o que vai"
+  },
+  {
+   "nome": "x6 a forma na origem que não é mista move pela conta de sempre",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (forma && !sO) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "x7 a solta cria a mistura na posição só de caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (vai && vai.soltas && dk0 && dk0.master === true && !sD && !comCodigo(dk0)) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "x8 a recusa vai sem o que a posição tem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "lv.tem ? { tem: lv.tem } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "x9 a solta que chega no destino misto não soma",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const soltasD = sD ? sD + chegamSoltas :",
+   "para": "const soltasD = sD ? sD :"
+  },
+  {
+   "nome": "x10 o destino perde as soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      soltasD > 0 ? { soltas: soltasD } : {},",
+   "para": "      {},"
+  },
+  {
+   "nome": "x11 a posição mista inteira chega sem as soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "master && !destino[k] && vai ? vai.soltas : 0;",
+   "para": "0;"
+  },
+  {
+   "nome": "x12 a solta que chega derruba a marca do destino misto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "master ? marcaDoDestino() : mistoFica ? marcaMaster(destino[k]) : nao",
+   "para": "master ? marcaDoDestino() : nao"
+  },
+  {
+   "nome": "x13 a caixa inteira que chega soma às soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const chegamSoltas = vai ? vai.soltas : caixasInteiras && !solta ? 0 : q;",
+   "para": "const chegamSoltas = vai ? vai.soltas : q;"
+  },
+  {
+   "nome": "x14 a origem continua com as soltas que saíram",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o2.soltas = fica.soltas; else delete o2.soltas;",
+   "para": "o2.soltas = fica.soltas;"
+  },
+  {
+   "nome": "x15 a origem sem caixa nenhuma continua de caixa master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (fica.master !== true) { o2.master = false;",
+   "para": "        if (false) { o2.master = false;"
+  },
+  {
+   "nome": "x16 a origem mista cai na regra da caixa aberta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (pc && !vai && (origem.qtd - q) % pc) {",
+   "para": "      if (pc && (origem.qtd - q) % pc) {"
+  },
+  {
+   "nome": "x17 o envio ignora o que vai (caixas e soltas viram o mesmo movimento)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "String(Number(qtd))) + (forma === 'caixas' || forma === 'soltas' ? '|' + forma : '');",
+   "para": "String(Number(qtd)));"
+  },
+  {
+   "nome": "x18 a pergunta de antes (moverJaFeito) ignora a forma",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "chaveSku(o.sku), o.qtd, o.forma));",
+   "para": "chaveSku(o.sku), o.qtd));"
+  },
+  {
+   "nome": "x19 a rota não passa a forma pro mover",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "quem, conta, agora: agora(), envio: body.envio, forma: body.forma });",
+   "para": "quem, conta, agora: agora(), envio: body.envio });"
+  },
+  {
+   "nome": "x20 a rota pergunta a repetição sem a forma",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "lp ? lp.codigo : String(body.para || ''), sku: body.sku, qtd: body.qtd, envio: body.envio, forma: body.forma });",
+   "para": "lp ? lp.codigo : String(body.para || ''), sku: body.sku, qtd: body.qtd, envio: body.envio });"
+  },
+  {
+   "nome": "x21 o que fica na origem esquece as soltas que saíram",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "return depoisDe(it, -pecasEmCaixa, -soltas); }",
+   "para": "return depoisDe(it, -pecasEmCaixa, 0); }"
+  },
+  {
+   "nome": "x22 a origem mista que não fecha move assim mesmo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (emCaixa === null) return {",
+   "para": "      if (false) return {"
+  },
+  {
+   "nome": "x23 o destino misto que não fecha recebe assim mesmo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sD && FormaItem.formaDoItem(dk0).caixas === null) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "x24 a caixa leva as soltas junto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        vai = { caixa: q, soltas: 0 };",
+   "para": "        vai = { caixa: q, soltas: sO };"
+  },
+  {
+   "nome": "x25 a solta leva caixa junto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        vai = { caixa: 0, soltas: q };",
+   "para": "        vai = { caixa: fO.por_caixa, soltas: q };"
+  }
+ ]
+}
