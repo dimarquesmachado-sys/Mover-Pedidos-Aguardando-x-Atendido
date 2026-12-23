@@ -191,6 +191,12 @@ const mlDeMentira = (extra) => {
       const md = mlDeMentira((c) => (c.startsWith('/items?ids=') ? J([{ code: 200, body: { id: 'MLB1', price: 10, category_id: '../x', listing_type_id: 'gold_special', shipping: {} } }]) : undefined));
       const rd = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: md.fetch, hoje: '2026-12-23', oque: 'custos', item: 'MLB1' });
       assert.ok(!md.vistos.some((v) => /listing_prices|shipping_options/.test(v.url)) && rd.passos.some((x) => x.pulado && /categoria ou o tipo/.test(x.pulado)));
+      /* (Codex #1602) &item= fora do formato (dois anúncios, caminho) é recusado antes de pedir qualquer coisa */
+      for (const ruim of ['MLB1,MLB2', '../x']) {
+        const mr = mlDeMentira();
+        const rr = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: mr.fetch, hoje: '2026-12-23', oque: 'custos', item: ruim });
+        assert.ok(rr.ok === false && mr.vistos.length === 0, ruim);
+      }
       const me = mlDeMentira();
       const re = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: me.fetch, hoje: '2026-12-23', oque: 'custos' });
       assert.ok(re.passos.some((x) => x.grupo === 'custos' && /falta o &item=/.test(x.pulado || '')) && me.vistos.length === 1);

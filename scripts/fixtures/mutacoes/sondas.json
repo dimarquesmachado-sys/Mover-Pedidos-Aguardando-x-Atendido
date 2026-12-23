@@ -321,6 +321,12 @@
       "arquivo": "lib/checkout/sondas-marketplace.js",
       "de": "todos.filter((g) => g !== 'produto' && g !== 'custos');",
       "para": "todos.filter((g) => g !== 'produto');"
+    },
+    {
+      "nome": "custos: item fora do formato passa",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "if ((grupos.includes('produto') || grupos.includes('custos')) && pedido",
+      "para": "if (grupos.includes('produto') && pedido"
     }
   ]
 }
