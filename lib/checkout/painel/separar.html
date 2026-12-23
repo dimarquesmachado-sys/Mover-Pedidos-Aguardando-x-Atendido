@@ -668,6 +668,12 @@ function caixaTxt(p){
   const pc = p && p.por_caixa, r = p && p.resta;
   /* (v146) a posição das 📦 caixas com código: as que a lista escolheu (bipe a etiqueta CXM de cada uma) */
   if (p && Array.isArray(p.caixas) && p.caixas.length && r > 0) return '📦 ' + p.caixas.map((c) => (c.abrir ? 'abrir ' + c.codigo + ' e separar ' + c.abrir : c.codigo + ' inteira')).join(' + ');
+  /* 23/12 (6g4c — D22) a posição com 📦 caixas fechadas E soltas do produto: a lista manda a SOLTA primeiro (`soltas_resta`: as que falta
+     pegar soltas ali) — "🧩 2 soltas + 📦 1 fechada de 10"; só soltas: "(não abra caixa)", pra ninguém abrir uma à toa */
+  if (p && p.soltas_resta > 0 && r > 0) {
+    const sl = Math.min(p.soltas_resta, r), cx = caixaTxt(Object.assign({}, p, { soltas_resta: 0, resta: r - sl }));
+    return '🧩 ' + sl + (sl === 1 ? ' solta' : ' soltas') + (cx ? ' + ' + cx : ' (não abra caixa)');
+  }
   if (!(pc >= 2) || !(r > 0)) return '';
   const n = Math.floor(r / pc), a = r % pc, s = n > 1;
   /* (curto, pra caber numa linha no celular de 320: "📦 2 fechadas de 10 + abrir 1 e separar 5") */
