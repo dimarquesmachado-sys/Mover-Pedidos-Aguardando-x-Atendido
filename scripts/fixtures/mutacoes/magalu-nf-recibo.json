@@ -1,0 +1,68 @@
+{
+ "origem": "23/12 (Codex A089) — notas da Magalu: o recibo da importação só sai depois de gravado; leitura estrita e gravação atômica da lista das importadas",
+ "testes": [
+  "scripts/teste-magalu-nf-recibo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 lista cortada vira nada importado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  try { j = JSON.parse(txt); } catch (e) { throw nfImportadasIlegivel(emp, e); }",
+   "para": "  try { j = JSON.parse(txt); } catch (e) { j = {}; }"
+  },
+  {
+   "nome": "m2 conteúdo que não é a lista passa",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  if (!j || typeof j !== 'object' || Array.isArray(j)) throw nfImportadasIlegivel(emp, new Error('o conteúdo não é a lista'));",
+   "para": "  if (!j || typeof j !== 'object' || Array.isArray(j)) j = {};"
+  },
+  {
+   "nome": "m3 arquivo que não existe lança",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (e && e.code === 'ENOENT') return { quando: null, arquivo: null, resumo: null, saida: [], entrada: [] }; throw nfImportadasIlegivel(emp, e); }",
+   "para": "throw nfImportadasIlegivel(emp, e); }"
+  },
+  {
+   "nome": "m4 gravação direta (trunca) no lugar da atômica",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  require('../lib/escrita-atomica').gravarAtomico(nfArquivoImportadas(emp), JSON.stringify(reg));",
+   "para": "  fs.writeFileSync(nfArquivoImportadas(emp), JSON.stringify(reg));"
+  },
+  {
+   "nome": "m5 a falha de gravação é engolida",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      try { nfGravarImportadas(emp4, reg); } catch (e) { return semRecibo('a lista das importadas não pôde ser gravada', e); }",
+   "para": "      try { nfGravarImportadas(emp4, reg); } catch (e) {}"
+  },
+  {
+   "nome": "m6 a lista ilegível vira vazia na confirmação",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      let antes; try { antes = nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }",
+   "para": "      let antes; try { antes = nfLerImportadas(emp4); } catch (e) { antes = { saida: [], entrada: [] }; }"
+  },
+  {
+   "nome": "m7 o lote ausente é ignorado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      } catch (e) { return semRecibo('o arquivo do lote não pôde ser aberto', e); }",
+   "para": "      } catch (e) {}"
+  },
+  {
+   "nome": "m8 sem recibo responde 200",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "json(res, 500, { ok: false, recibo: false, empresa: emp4,",
+   "para": "json(res, 200, { ok: false, recibo: false, empresa: emp4,"
+  },
+  {
+   "nome": "m9 o estado trata a lista ilegível como vazia",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      let ultimo; try { ultimo = nfLerImportadas(emp3); } catch (e) { json(res, 500, { ok: false, empresa: emp3, erro: String(e.message || e).slice(0, 200) }); return true; }",
+   "para": "      let ultimo; try { ultimo = nfLerImportadas(emp3); } catch (e) { ultimo = { quando: null, saida: [], entrada: [] }; }"
+  },
+  {
+   "nome": "m10 o ZIP das novas sai inteiro com a lista ilegível",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "          let impx; try { impx = nfLerImportadas(soNovas); } catch (e) { json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 200) }); return true; }",
+   "para": "          let impx; try { impx = nfLerImportadas(soNovas); } catch (e) { impx = { saida: [], entrada: [] }; }"
+  }
+ ]
+}
