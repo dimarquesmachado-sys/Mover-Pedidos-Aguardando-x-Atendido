@@ -904,7 +904,35 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     for (const resp of [() => ({ ok: true, posicoes: null, erro: 'as medidas das posições não leram' }), () => { throw new Error('caiu'); }]) {
       const t2 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': resp } }); await folga();
       const b = t2.plBotoes.find((x) => x.dataset.predio === 'A-02');
-      assert.deepStrictEqual([b.style['--ocup'], b.title.replace(/ — ⚖️.*$/, '')], ['25%', 'A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque (25% · bastante espaço)'], 'sem a conta por medida: como era'); } }
+      assert.deepStrictEqual([b.style['--ocup'], b.title.replace(/ — ⚖️.*$/, '')], ['25%', 'A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque (25% · bastante espaço)'], 'sem a conta por medida: como era'); }
+    /* (Codex #1494) PEDIR DE NOVO não depende de o estoque ter mudado: a que não veio volta a ser pedida (depois de 15 s, não a cada
+       toque); a que veio, depois de 1 min (a medida do vão muda sem o estoque mudar); o estoque que mudou, na hora; e o estoque que
+       não carrega leva a ocupação junto (a resposta velha que chega depois não vale) */
+    { let resp = () => { throw new Error('caiu'); }, produtos = PRODUTOS, tudoCai = false, agora = 1000000;
+      const t3 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': () => resp(), '/localizacao-tudo': () => { if (tudoCai) throw new Error('fora'); return { ok: true, produtos }; } } });
+      require('vm').runInContext('Date.now = () => __agora()', Object.assign(t3.caixa, { __agora: () => agora }));
+      await folga();
+      const a02 = () => t3.plBotoes.find((x) => x.dataset.predio === 'A-02'), n = () => t3.pedidos.filter((q) => q.caminho === '/localizacao-ocupacao').length;
+      const volta = async (ms) => { agora += ms; t3.caixa.carregarTudo('toque'); await folga(); };
+      const n0 = n();
+      assert.ok(n0 >= 1 && a02().style['--ocup'] === '25%', 'a 1ª não veio: como era');
+      resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 40, 'A-02-01-02': 20, 'A-02-05-02': 0 } });
+      await volta(14000); assert.deepStrictEqual([n() - n0, a02().style['--ocup']], [0, '25%'], '14 s depois, o toque NÃO pede de novo');
+      await volta(2000); assert.deepStrictEqual([n() - n0, a02().style['--ocup']], [1, '5%'], '16 s: pede de novo, e o prédio passa pra medida — com o estoque igual');
+      resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 100, 'A-02-01-02': 100, 'A-02-05-02': 100 } });   /* (a medida do vão mudou; o estoque não) */
+      await volta(59000); assert.deepStrictEqual([n() - n0, a02().style['--ocup']], [1, '5%'], 'dentro de 1 min: não pede');
+      await volta(2000); assert.deepStrictEqual([n() - n0, a02().style['--ocup']], [2, '25%'], 'passou 1 min: pede, e a medida nova aparece');
+      produtos = PRODUTOS.concat([{ sku: 'NOVO', nome: 'Novo', total: 1, locais: [{ endereco: 'A-02-06-01', qtd: 1 }] }]);
+      resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 100, 'A-02-01-02': 100, 'A-02-05-02': 100, 'A-02-06-01': 50 } });
+      await volta(1000); assert.deepStrictEqual([n() - n0, a02().style['--ocup']], [3, '29%'], 'o estoque mudou: pede na hora (350 ÷ 12 = 29%)');
+      /* o estoque que não carrega: a ocupação sai junto — e a resposta dela que chega DEPOIS não volta a valer */
+      let solta; resp = () => new Promise((ok) => { solta = () => ok({ ok: true, posicoes: { 'A-02-03-01': 1 } }); });
+      await volta(61000); assert.strictEqual(n() - n0, 4, 'pediu (está no ar)');
+      tudoCai = true; t3.caixa.carregarTudo(); await folga();
+      solta(); await folga();
+      tudoCai = false; resp = () => new Promise(() => {});   /* (a ocupação nova ainda não respondeu) */
+      await volta(1000);
+      assert.deepStrictEqual([a02().style['--ocup'], /pelas medidas/.test(a02().title)], ['33%', false], 'o estoque voltou e a ocupação não: como era (4 de 12), sem a medida velha'); } }
   /* 11/12 — 🥛 / 🎨 QUANTO CADA PRÉDIO ESTÁ CHEIO (ocupacao-mapa-galpao): a planta e o ☰ Mapa pintados com o estoque contado (as
      posições com estoque ÷ as do prédio); a barra do modo em cima do mapa; o toque troca e fica lembrado; aberto de novo, o lembrado */
   { const t = montar({ guardado: { localizacao_modo: 'planta' } }); await folga();

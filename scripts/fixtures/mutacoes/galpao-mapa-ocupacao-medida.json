@@ -56,18 +56,6 @@
    "para": "if (Number.isFinite(oc.ocupacao) || oc.motivo) posicoes[e]"
   },
   {
-   "nome": "m9 o que não leu fica guardado",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "ent.p.then((r) => { if (!r.posicoes && _ocupMapa === ent) _ocupMapa = null; });",
-   "para": "ent.p.then(() => {});"
-  },
-  {
-   "nome": "m10 sem guardar: lê a cada pedido",
-   "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (_ocupMapa && t - _ocupMapa.em >= 0 && t - _ocupMapa.em < OCUPACAO_MAPA_MS) return _ocupMapa.p;",
-   "para": ""
-  },
-  {
    "nome": "m11 as medidas daqui sem ler, diz assim mesmo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "    if (meu.corpo.medidas_erro) return { ok: true, posicoes: null, erro: String(meu.corpo.medidas_erro).slice(0, 160) };\n    let itens = meu.corpo.itens;",
@@ -82,8 +70,38 @@
   {
    "nome": "m13 a tela não pede a ocupação",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (!indice) ocupMedida = null; else carregarOcupacao();   /* (22/12) o estoque mudou",
-   "para": "  if (!indice) ocupMedida = null;   /* (22/12) o estoque mudou"
+   "de": "    refrescarOcupacao(mudou);   /* (22/12) a ocupação por medida",
+   "para": "    /* (22/12) a ocupação por medida"
+  },
+  {
+   "nome": "m14 só pede quando o estoque muda (Codex #1494)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (mudou || !(idade >= 0) || idade > (ocupMedida ? OCUP_VELHA_MS : OCUP_DE_NOVO_MS)) carregarOcupacao();",
+   "para": "if (mudou) carregarOcupacao();"
+  },
+  {
+   "nome": "m15 pede a cada toque",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (mudou || !(idade >= 0) || idade > (ocupMedida ? OCUP_VELHA_MS : OCUP_DE_NOVO_MS)) carregarOcupacao();",
+   "para": "carregarOcupacao();"
+  },
+  {
+   "nome": "m16 a que não veio espera 1 min como a que veio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "idade > (ocupMedida ? OCUP_VELHA_MS : OCUP_DE_NOVO_MS)",
+   "para": "idade > OCUP_VELHA_MS"
+  },
+  {
+   "nome": "m17 o estoque mudou e não pede na hora",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (mudou || !(idade >= 0) || idade >",
+   "para": "if (!(idade >= 0) || idade >"
+  },
+  {
+   "nome": "m18 sem o estoque, a resposta velha da ocupação volta a valer",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    ocupMedida = null; vezOcup++;   /* (22/12) sem o estoque",
+   "para": "    ocupMedida = null;   /* (22/12) sem o estoque"
   }
  ]
 }
