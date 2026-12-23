@@ -257,10 +257,10 @@ async function carregar(m, depois){
   alvo = m || 'atual'; $('lista').inert = true; $('novo').disabled = true; if (m) $('mes').textContent = mesBR(m);
   try {
     const r = await api('/dre-lancamentos-ler' + (m ? '?mes=' + m : ''));
-    if (eu !== vez) return;   /* outro mês foi pedido enquanto este vinha */
+    if (eu !== vez) return false;   /* outro mês foi pedido enquanto este vinha */
     guardarLado(); D = r; mes = r.mes; alvo = null; dizer(''); desenhar(); if (depois) depois();
     return true;
-  } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } }
+  } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } return false; }
   finally { if (eu === vez) { $('lista').inert = false; $('novo').disabled = !D; } }
 }
 /* grava o lançamento (corpo null = só há anexo novo) e sobe os arquivos, um de cada vez: cada um leva a rev que o anterior deixou. O que
