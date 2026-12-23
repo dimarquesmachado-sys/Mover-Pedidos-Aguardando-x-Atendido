@@ -434,7 +434,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       /* a saúde: só estado, campo a campo; a peça que quebra diz que não deu pra ler */
       const S = CONS.criarSaude({
         ritmo: () => ({ _interno: { estado: (id) => ({ ok: true, conta: id, dia: '2026-12-23', usadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, pausa_s: 0, pausa_fundo_s: 30, degrau: 1,
-          por_servico: { 'girassol.f1': 100 }, ultimos_429: [{ em: 'a', servico: 's1' }, { em: 'b', servico: 's2', fichas_no_segundo: 3 }], avisos_429_com_porteiro_folgado: 2 }) } }),
+          por_servico: { 'girassol.f1': { permitidas: 100, negadas: 0, avisos_429: 30 }, 'girassol.f2': { avisos_429: 5 } }, ultimos_429: [{ em: 'a', servico: 's1' }, { em: 'b', servico: 's2', fichas_no_segundo: 3 }], avisos_429_com_porteiro_folgado: 2 }) } }),
         canario: () => ({ temAlerta: () => true, lerEstado: () => ({ verificadoEm: 'v', modulos: { good: { nome: 'GOOD', estado: 'quebrado', em: 'e', erro: 'request to https://bling/x?k=SEGREDO failed' } } }) }),
         magalu: () => ({ _interno: { nfLerEstado: () => ({ origem: 'cron', inicio: 'i', fim: null, resultado: [{ empresa: 'good', ok: false, erro: 'sem resposta', prazo: true, link: 'https://x/zip?k=SEGREDO' }] }) } }),
         mlFull: () => { throw new Error('módulo não carregou'); },
@@ -443,7 +443,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const s = await S([{ id: 'girassol' }]);
       assert.strictEqual(s.processo_no_ar_desde, 'desde');
       assert.deepStrictEqual(s.porteiro_do_bling.por_empresa.girassol, { dia: '2026-12-23', chamadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, em_pausa_por_429_s: 0, fundo_em_pausa_s: 30, degrau: 1,
-        por_servico_hoje: { 'girassol.f1': 100 }, avisos_429_hoje: 2, ultimo_429: { em: 'b', servico: 's2' }, avisos_429_com_porteiro_folgado: 2 });
+        por_servico_hoje: { 'girassol.f1': { permitidas: 100, negadas: 0, avisos_429: 30 }, 'girassol.f2': { avisos_429: 5 } }, avisos_429_hoje: 35, ultimo_429: { em: 'b', servico: 's2' }, avisos_429_com_porteiro_folgado: 2 });
       assert.deepStrictEqual(s.canario_dos_tokens.modulos, [{ id: 'good', nome: 'GOOD', estado: 'quebrado', em: 'e' }]); assert.strictEqual(s.canario_dos_tokens.tem_alerta, true);
       assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, erro: 'sem resposta' }]); assert.strictEqual(s.notas_do_magalu_full.em_andamento, true);
       assert.strictEqual(s.vigia_do_ml_full.disponivel, false); assert.ok(/módulo não carregou/.test(s.vigia_do_ml_full.motivo));
