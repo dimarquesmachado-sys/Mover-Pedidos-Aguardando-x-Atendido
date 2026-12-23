@@ -68,7 +68,7 @@
     {
       "nome": "c11 a poda apaga arquivo de outro nome",
       "arquivo": "lib/ads-coleta.js",
-      "de": "    const m = /^(\\d{4}-\\d{2}-\\d{2})\\.json$/.exec(f);",
+      "de": "    const m = /^(\\d{4}-\\d{2}-\\d{2})(\\.tentativa)?\\.json$/.exec(f);",
       "para": "    const m = /^(.*)$/.exec(f);"
     },
     {
@@ -100,6 +100,42 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "typeof ctx.garantirTokenML === 'function' && require('../ads-leitura').leituraRealAutorizada(EMP)) {",
       "para": "typeof ctx.garantirTokenML === 'function') {"
+    },
+    {
+      "nome": "c17 tentativa que falhou é refeita no mesmo dia",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (fs.existsSync(arqTent)) {",
+      "para": "  if (false) {"
+    },
+    {
+      "nome": "c18 a tentativa é anotada depois de chamar",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  _anotar({ dia, inicio: new Date(agora).toISOString(), erro: null });\n",
+      "para": ""
+    },
+    {
+      "nome": "c19 a falha não fica anotada",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    try { _anotar({ dia, inicio: new Date(agora).toISOString(), erro: String(",
+      "para": "    try { if (false) _anotar({ dia, inicio: new Date(agora).toISOString(), erro: String("
+    },
+    {
+      "nome": "c20 a repetição da falha some do resumo",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (f.pulado && f.falhou) throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "c21 sem pausa entre as chamadas",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (feitas++ > 0) await dorme(pausa);",
+      "para": "    feitas++;"
+    },
+    {
+      "nome": "c22 a poda esquece as anotações de tentativa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "(\\.tentativa)?\\.json$/.exec(f);",
+      "para": "\\.json$/.exec(f);"
     }
   ]
 }

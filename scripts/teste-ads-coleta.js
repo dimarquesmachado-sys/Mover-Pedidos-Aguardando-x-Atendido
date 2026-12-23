@@ -55,8 +55,11 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
   const dir = pasta();
   {
     const f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
-    const foto = await C.coletarDia(base({ CACHE_DIR: dir, fetch: f }));
+    const pausas = [];
+    const foto = await C.coletarDia(base({ CACHE_DIR: dir, fetch: f, dorme: async (ms) => { pausas.push([ms, f.vistos.length]); } }));
     assert.strictEqual(foto.dia, DIA);
+    /* o ritmo (Codex #1507): uma pausa ANTES de cada chamada depois da 1ª — no transporte, paginação incluída */
+    assert.deepStrictEqual(pausas, [[400, 1], [400, 2], [400, 3]]);
     assert.deepStrictEqual(f.vistos.map((v) => v.opt.method), ['GET', 'GET', 'GET', 'GET']);
     assert.ok(f.vistos.every((v) => v.url.startsWith('https://api.mercadolibre.com/') && v.opt.headers.Authorization === 'Bearer ' + TOKEN));
     assert.deepStrictEqual(f.vistos.map((v) => v.opt.headers['api-version']), ['1', '2', '2', '2']);
@@ -79,7 +82,8 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.strictEqual(f.vistos.length, 0);
     assert.ok(/já gravada/.test(await C.fotoDaMadrugada(base({ CACHE_DIR: dir, fetch: f }))));
   }
-  /* 4. erro no meio (429, 5xx, results faltando, grupo sem id, anunciante sem Product Ads): para e NÃO grava foto pela metade */
+  /* 4. erro no meio (429, 5xx, results faltando, grupo sem id, anunciante sem Product Ads): para e NÃO grava foto pela metade;
+        e a tentativa do dia fica anotada: rodar de novo no mesmo dia não vai ao ML, e a falha segue aparecendo (Codex #1507) */
   for (const [caso, grupos, re] of [
     ['429', ['/ad_groups/metrics', { status: 429, body: {} }], /NAO_SEI/],
     ['500', ['/ad_groups/metrics', { status: 500, body: {} }], /NAO_SEI/],
@@ -91,12 +95,33 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     await erro(C.coletarDia(base({ CACHE_DIR: d, fetch: f })), re);
     assert.ok(!fs.existsSync(path.join(d, C.PASTA, DIA + '.json')), caso + ': foto pela metade gravada');
     assert.strictEqual(f.vistos.length, 3, caso + ': insistiu depois do erro');
+    const tent = JSON.parse(fs.readFileSync(path.join(d, C.PASTA, DIA + '.tentativa.json'), 'utf8'));
+    assert.ok(/NAO_SEI/.test(tent.erro), caso + ': a falha não ficou anotada');
+    const f2 = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    assert.strictEqual((await C.coletarDia(base({ CACHE_DIR: d, fetch: f2 }))).falhou, tent.erro);
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d, fetch: f2 })), /já falhou.*só amanhã/);
+    assert.strictEqual(f2.vistos.length, 0, caso + ': uma segunda rodada no mesmo dia foi ao ML');
   }
+  /* a tentativa é anotada ANTES da 1ª chamada: um reinício no meio (anotação sem erro e sem foto) também não refaz o dia */
   {
     const d = pasta();
-    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d, fetch: ml([['/advertising/advertisers', { status: 404, body: { message: 'No permissions found for user_id' } }]]) })), /SEM_PRODUTO_ADS/);
-    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, ['campaigns/search', { results: [{ id: 'x1' }], paging: { total: 1 } }]]) })), /campanha sem id/);
-    await erro(C.coletarDia(base({ CACHE_DIR: d, garantirTokenML: async () => { throw new Error('token não configurado'); }, fetch: ml([ANUNCIANTE]) })), /NAO_SEI/);
+    const p = path.join(d, C.PASTA);
+    let anotadaAntes = null;
+    const f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    const espia = async (url, opt) => { if (anotadaAntes === null) anotadaAntes = fs.existsSync(path.join(p, DIA + '.tentativa.json')); return f(url, opt); };
+    await C.coletarDia(base({ CACHE_DIR: d, fetch: espia }));
+    assert.strictEqual(anotadaAntes, true, 'a 1ª chamada saiu antes de anotar a tentativa');
+    const d2 = pasta();
+    fs.mkdirSync(path.join(d2, C.PASTA), { recursive: true });
+    fs.writeFileSync(path.join(d2, C.PASTA, DIA + '.tentativa.json'), JSON.stringify({ dia: DIA, erro: null }));
+    const f3 = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d2, fetch: f3 })), /já falhou \(a tentativa de hoje não terminou\)/);
+    assert.strictEqual(f3.vistos.length, 0);
+  }
+  {
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([['/advertising/advertisers', { status: 404, body: { message: 'No permissions found for user_id' } }]]) })), /SEM_PRODUTO_ADS/);
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, ['campaigns/search', { results: [{ id: 'x1' }], paging: { total: 1 } }]]) })), /campanha sem id/);
+    await erro(C.coletarDia(base({ CACHE_DIR: pasta(), garantirTokenML: async () => { throw new Error('token não configurado'); }, fetch: ml([ANUNCIANTE]) })), /NAO_SEI/);
   }
   /* 5. teto de chamadas: conta com campanhas demais para antes de passar do teto */
   {
@@ -124,10 +149,10 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     const d = pasta();
     const p = path.join(d, C.PASTA);
     fs.mkdirSync(p, { recursive: true });
-    for (const f of ['2025-11-01.json', '2025-11-21.json', '2025-11-22.json', '2026-06-01.json', 'leia-me.txt', '0-notas.txt']) fs.writeFileSync(path.join(p, f), '{}');
+    for (const f of ['2025-11-01.json', '2025-11-01.tentativa.json', '2025-11-21.json', '2025-11-22.json', '2026-06-01.json', 'leia-me.txt', '0-notas.txt']) fs.writeFileSync(path.join(p, f), '{}');
     const foto = await C.coletarDia(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
-    assert.strictEqual(foto.podadas, 2);
-    assert.deepStrictEqual(fs.readdirSync(p).sort(), ['0-notas.txt', '2025-11-22.json', '2026-06-01.json', DIA + '.json', 'leia-me.txt']);
+    assert.strictEqual(foto.podadas, 3);
+    assert.deepStrictEqual(fs.readdirSync(p).sort(), ['0-notas.txt', '2025-11-22.json', '2026-06-01.json', DIA + '.json', DIA + '.tentativa.json', 'leia-me.txt']);
   }
   /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
   {
@@ -142,5 +167,5 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.ok(/typeof ctx\.garantirTokenML === 'function' && require\('\.\.\/ads-leitura'\)\.leituraRealAutorizada\(EMP\)\) \{\s*await etapa\('Product Ads do Mercado Livre/.test(src), 'a etapa sem a guarda da autorização');
   }
   chegouAoFim = true;
-  console.log('ok — leitura real de Product Ads: só a empresa autorizada, só GET na API oficial com o token dela, D-2, uma por dia, teto de chamadas, para no erro sem foto pela metade, sem token no arquivo, 13 meses e null nunca vira zero');
+  console.log('ok — leitura real de Product Ads: só a empresa autorizada, só GET na API oficial com o token dela, D-2, uma tentativa por dia (anotada antes), pausa entre todas as chamadas, teto de chamadas, para no erro sem foto pela metade, sem token no arquivo, 13 meses e null nunca vira zero');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
