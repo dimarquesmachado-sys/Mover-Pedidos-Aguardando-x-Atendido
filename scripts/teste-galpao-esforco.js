@@ -87,7 +87,7 @@ assert.deepStrictEqual([E.OURO_DE, E.OURO_ATE, E.MAO_ATE, E.ALCANCE_CM, E.MIN_RU
   assert.strictEqual(g.posicoes['D-22-01-01'].tipo, 'estante', 'o D-22 é estante na rua de porta-palete');
   assert.strictEqual(g.posicoes['J-13-01-01'].defeito, true, 'o J-13 é área de defeito');
   /* a equipe mede: a bandeja e a longarina passam a ter zona */
-  assert.ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'altura', nivel: 1, valor: '8' }, { campo: 'altura', nivel: 2, valor: '55' }, { campo: 'altura', nivel: 4, valor: '185' }] }, 'adriano', Date.now()).ok);
+  assert.ok(GM.salvar({ codigo: 'G-01', mudancas: [{ campo: 'altura', nivel: 2, valor: '55' }, { campo: 'altura', nivel: 4, valor: '185' }] }, 'adriano', Date.now()).ok);
   assert.ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'altura', nivel: 2, valor: '150' }, { campo: 'altura', nivel: 6, valor: '545' }] }, 'adriano', Date.now()).ok);
   g = E.doGalpao();
   assert.deepStrictEqual(['G-01-01-01', 'G-01-02-01', 'G-01-03-01', 'G-01-04-01'].map((c) => g.posicoes[c].zona), ['mao', 'ouro', null, 'escada']);

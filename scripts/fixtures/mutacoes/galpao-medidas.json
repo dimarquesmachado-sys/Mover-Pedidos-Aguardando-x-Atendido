@@ -39,8 +39,8 @@
   {
    "nome": "m6 o chão do porta-palete ganha campo",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "  for (let n = p.tipo === 'estante' ? 1 : 2; n <= p.niveis; n++) {",
-   "para": "  for (let n = 1; n <= p.niveis; n++) {"
+   "de": "  for (let n = 2; n <= p.niveis; n++) {\n    l.push({ campo: 'altura', nivel: n });",
+   "para": "  for (let n = 1; n <= p.niveis; n++) {\n    l.push({ campo: 'altura', nivel: n });"
   },
   {
    "nome": "m7 a rota sem sessão",
@@ -63,8 +63,8 @@
   {
    "nome": "m10 a longarina de altura zero fica verde",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "  for (let n = 2; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push(",
-   "para": "  for (let n = 2; n <= p.niveis; n++) if (false) conferir.push("
+   "de": "  for (let n = 1; n <= p.niveis; n++) if (zero(perfil[n])) conferir.push(",
+   "para": "  for (let n = 1; n <= p.niveis; n++) if (false) conferir.push("
   },
   {
    "nome": "m11 a largura de 0 cm vira número",
@@ -177,14 +177,14 @@
   {
    "nome": "m29 as setas do N contam do nível (não da longarina)",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));",
+   "de": "const k = (nivel) => nivel - 1, B = Math.max(0, k(m.niveis));",
    "para": "const k = (nivel) => nivel, B = Math.max(0, k(m.niveis));"
   },
   {
-   "nome": "m30 a estante conta as setas como o porta-palete",
+   "nome": "m30 a bandeja do chão da estante volta a ter seta laranja",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));",
-   "para": "const k = (nivel) => estante ? nivel - 1 : nivel - 1, B = Math.max(0, k(m.niveis));"
+   "de": "const k = (nivel) => nivel - 1, B = Math.max(0, k(m.niveis));",
+   "para": "const k = (nivel) => estante ? nivel : nivel - 1, B = Math.max(0, k(m.niveis));"
   },
   {
    "nome": "m31 o botão volta a ter o nome (polui)",
