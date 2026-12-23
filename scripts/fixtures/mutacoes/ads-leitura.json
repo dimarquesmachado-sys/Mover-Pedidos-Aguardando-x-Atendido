@@ -32,7 +32,7 @@
     {
       "nome": "l5 sem api-version 2",
       "arquivo": "lib/ads-leitura.js",
-      "de": "cabecalhos: { 'api-version': '2' }",
+      "de": "cabecalhos: { 'api-version': r.versao_api || '2' }",
       "para": "cabecalhos: {}"
     },
     {
@@ -116,8 +116,8 @@
     {
       "nome": "l19 falha de rede escapa sem código",
       "arquivo": "lib/ads-leitura.js",
-      "de": "    try { resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': '2' } }); } catch (e) { throw new ErroLeitura('NAO_SEI', 'falha no transporte: ' + (e && e.message || e)); }",
-      "para": "    resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': '2' } });"
+      "de": "    try { resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': r.versao_api || '2' } }); } catch (e) { throw new ErroLeitura('NAO_SEI', 'falha no transporte: ' + (e && e.message || e)); }",
+      "para": "    resp = await x.transporte({ metodo: 'GET', url, cabecalhos: { 'api-version': r.versao_api || '2' } });"
     },
     {
       "nome": "l20 item fora do formato passa no filtro",
@@ -129,6 +129,36 @@
       "nome": "l21 a chamada não é contada",
       "arquivo": "lib/ads-leitura.js",
       "de": "    chamadas.push({ rota: nome, url });\n",
+      "para": ""
+    },
+    {
+      "nome": "l22 o anunciante vai na api-version 2",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "query: { product_id: 'PADS' }, versao_api: '1' }",
+      "para": "query: { product_id: 'PADS' } }"
+    },
+    {
+      "nome": "l23 anunciante de outro site é aceito",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "corpo.advertisers.filter((a) => a && a.site_id === site)",
+      "para": "corpo.advertisers.filter((a) => a)"
+    },
+    {
+      "nome": "l24 mais de um anunciante: escolhe o primeiro",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (doSite.length > 1) throw",
+      "para": "      if (false) throw"
+    },
+    {
+      "nome": "l25 advertiser_id fora do formato passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (!/^[1-9]\\d*$/.test(String(a.advertiser_id))) throw",
+      "para": "      if (false) throw"
+    },
+    {
+      "nome": "l26 resposta sem a lista advertisers passa",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "      if (!Array.isArray(corpo.advertisers)) throw new ErroLeitura('NAO_SEI', 'resposta sem a lista advertisers');\n",
       "para": ""
     }
   ]

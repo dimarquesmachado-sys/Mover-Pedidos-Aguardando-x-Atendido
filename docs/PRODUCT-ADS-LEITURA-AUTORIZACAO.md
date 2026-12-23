@@ -22,7 +22,7 @@ fictício — ainda em SOMBRA (o vendedor recomenda, o dono decide, nada é exec
 | `adGroupsDaCampanha` | `/advertising/MLB/product_ads/campaigns/{campaign_id}/ad_groups/metrics` | as métricas de cada grupo da campanha | vigente |
 | `adGroup` | `/advertising/MLB/product_ads/ad_groups/{ad_group_id}` | o detalhe de um grupo (tipo ITEM, FAMILY ou CATALOG) | vigente |
 | `anunciosDoAdGroup` | `/advertising/MLB/product_ads/ad_groups/{ad_group_id}/ads` | separar por anúncio os grupos FAMILY/CATALOG | vigente |
-| `anunciante` | consultar o `advertiser_id` (`product_id=PADS`) | descobrir o id do anunciante | **A CONFIRMAR** — o caminho exato não foi lido; o cliente recusa até o dono conferir |
+| `anunciante` | `/advertising/advertisers?product_id=PADS` (**`Api-Version: 1`**) | descobrir o id do anunciante da conta no MLB | vigente — conferido na página oficial colada pelo dono em 22/12/2026 (atualizada em 15/12) |
 
 **Desligadas — o cliente recusa montar (lista negra):** toda a família `/marketplace/advertising/…`;
 `/advertising/product_ads/ads/search`; `…/campaigns/{id}/ads/metrics`; `…/product_ads/items`; `/advertising/product_ads_2/…`.
@@ -61,9 +61,10 @@ chamada (`chamadas()`), pra conferir contra este número.
   pergunta pronta do anexo C do pacote, que o dono decide se envia ao Mercado Livre.
 
 **Técnicas (a conferir antes da primeira leitura real):**
-- O caminho exato da consulta do anunciante (`anunciante`).
-- A permissão de Product Ads no aplicativo do ML que vai ler (qual app e qual token: o da Girassol). A documentação diz
-  que a função é só para desenvolvedores autorizados.
+- ~~O caminho exato da consulta do anunciante~~ — conferido em 22/12/2026 (a página oficial que o dono colou).
+- ~~A permissão de Product Ads no aplicativo do ML que vai ler~~ — conferida em 22/12/2026 (print do dono): o app
+  **Envio NFe Bling x MLivre** (o `ML_CLIENT_ID` da Girassol no Render) tem "Publicidade de um produto" em leitura e
+  escrita. O cliente só faz GET; a permissão do app não é mexida (é o mesmo app do envio de NF).
 - Se a conta não tiver Product Ads habilitado, a resposta é 404 "No permissions found for user_id". O cliente devolve
   `SEM_PRODUTO_ADS`; habilita-se em Mercado Livre > Meu perfil > Publicidade.
 - O tamanho máximo de página e de `filters[item_ids]`. O cliente usa 50 por página e para em 40 páginas: lista

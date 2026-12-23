@@ -1,6 +1,6 @@
 'use strict';
 /* Teste do cliente de LEITURA do Product Ads (lib/ads-leitura.js, 15/12/2026) — Etapa 3 da revisão consolidada do ChatGPT
-   (14/12): só o transporte SIMULADO existe, só as rotas vigentes (campanhas e Ad Groups, api-version 2), a família
+   (14/12): só o transporte SIMULADO existe, só as rotas vigentes (campanhas e Ad Groups, api-version 2; o anunciante na 1, 22/12), a família
    desligada nunca é montada, a paginação não devolve lista incompleta como completa, e "não sei" nunca vira zero. */
 
 const assert = require('assert');
@@ -98,13 +98,28 @@ const erro = async (p, codigo) => { try { await p; } catch (e) { assert.strictEq
     assert.strictEqual(t.vistos.length, antes, 'nada saiu');
     await erro(cli(t, { advertiser_id: 'abc' }).campanhas(D), 'PARAMETRO_INVALIDO');
   }
-  /* 7. a rota do anunciante não está confirmada: não sai chamada nenhuma; e nenhuma rota do catálogo cai na lista negra */
+  /* 7. o anunciante (22/12, conferido na documentação): Api-Version 1, o do site da empresa; nenhum, mais de um ou id
+     fora do formato nunca vira "escolhi um"; uma rota A_CONFIRMAR não sai; e nenhuma rota do catálogo cai na lista negra */
   {
-    const t = simulado([]);
-    const c = cli(t);
-    await erro(c.anunciante(), 'ROTA_A_CONFIRMAR');
-    assert.strictEqual(t.vistos.length, 0, 'a rota a confirmar não sai');
-    assert.strictEqual(L.ROTAS.anunciante.estado, 'A_CONFIRMAR');
+    const resp = (lista) => [['/advertising/advertisers', { status: 200, body: { advertisers: lista } }]];
+    const t = simulado(resp([{ advertiser_id: 555, site_id: 'MLB', advertiser_name: 'Loja', account_name: 'MLB - X' }, { advertiser_id: 9, site_id: 'MLA' }]));
+    const a = await cli(t, { advertiser_id: undefined }).anunciante();
+    assert.deepStrictEqual(a, { advertiser_id: '555', site_id: 'MLB', nome: 'Loja' });
+    const u = new URL(t.vistos[0].url);
+    assert.deepStrictEqual([u.pathname, u.searchParams.get('product_id'), t.vistos[0].cabecalhos['api-version'], t.vistos[0].metodo], ['/advertising/advertisers', 'PADS', '1', 'GET']);
+    await erro(cli(simulado(resp([{ advertiser_id: 9, site_id: 'MLA' }]))).anunciante(), 'NAO_ENCONTRADO');
+    await erro(cli(simulado(resp([]))).anunciante(), 'NAO_ENCONTRADO');
+    await erro(cli(simulado(resp([{ advertiser_id: 1, site_id: 'MLB' }, { advertiser_id: 2, site_id: 'MLB' }]))).anunciante(), 'AMBIGUO');
+    for (const id of [0, 'abc', null, '12/3']) await erro(cli(simulado(resp([{ advertiser_id: id, site_id: 'MLB' }]))).anunciante(), 'NAO_SEI');
+    await erro(cli(simulado([['/advertising/advertisers', { status: 200, body: {} }]])).anunciante(), 'NAO_SEI');
+    await erro(cli(simulado([['/advertising/advertisers', { status: 404, body: { message: 'No permissions found for user_id' } }]])).anunciante(), 'SEM_PRODUTO_ADS');
+    /* as outras rotas seguem na 2 */
+    assert.ok(Object.entries(L.ROTAS).every(([n, r]) => (n === 'anunciante') === (r.versao_api === '1')));
+    /* uma rota marcada A_CONFIRMAR não sai */
+    const t2 = simulado(resp([{ advertiser_id: 555, site_id: 'MLB' }]));
+    L.ROTAS.anunciante.estado = 'A_CONFIRMAR';
+    try { await erro(cli(t2).anunciante(), 'ROTA_A_CONFIRMAR'); } finally { L.ROTAS.anunciante.estado = 'VIGENTE'; }
+    assert.strictEqual(t2.vistos.length, 0, 'a rota a confirmar não sai');
     for (const [nome, r] of Object.entries(L.ROTAS)) assert.ok(!L.LISTA_NEGRA.some((re) => re.test(r.caminho)), nome);
     for (const morta of ['/marketplace/advertising/MLB/product_ads/campaigns', '/advertising/product_ads/ads/search', '/advertising/product_ads/campaigns/9/ads/metrics',
       '/advertising/advertisers/1/product_ads/items', '/advertising/product_ads_2/campaigns/9/metrics']) assert.ok(L.LISTA_NEGRA.some((re) => re.test(morta)), morta);
