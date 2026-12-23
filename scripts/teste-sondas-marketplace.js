@@ -165,6 +165,43 @@ const mlDeMentira = (extra) => {
       assert.strictEqual(rp.passos[2].resposta.results[0].meli_percentage, 5);
     }
 
+    /* 23/12: `custos` — o anúncio, e em cada preço (o atual + os de &preco=, até 3) a comissão com tipo, categoria e logística, e o
+       frete do vendedor; preço fora do formato é ignorado; sem &item= não pede nada; e não entra na sonda sem `oque` */
+    {
+      const mc = mlDeMentira((c) => {
+        if (c.startsWith('/items?ids=MLB7848987456')) return J([{ code: 200, body: { id: 'MLB7848987456', price: 137.1, category_id: 'MLB1574', listing_type_id: 'gold_special', shipping: { logistic_type: 'cross_docking', free_shipping: true } } }]);
+        if (c.startsWith('/sites/MLB/listing_prices')) return J([{ listing_type_id: 'gold_special', sale_fee_amount: 16.5, sale_fee_details: { percentage_fee: 12, fixed_fee: 0 } }]);
+        if (c.startsWith('/users/123456/shipping_options/free')) return J({ coverage: { all_country: { list_cost: 22.9, currency_id: 'BRL' } } });
+        return undefined;
+      });
+      const rc = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: mc.fetch, hoje: '2026-12-23', oque: 'custos', item: 'MLB7848987456', preco: '114.35, 131,abc,-3,9e9,200,300' });
+      const pc = rc.passos.filter((x) => x.grupo === 'custos').map((x) => x.pedido);
+      assert.deepStrictEqual(pc, [
+        'GET /items?ids=MLB7848987456&attributes=id,title,price,original_price,category_id,listing_type_id,shipping,status',
+        'GET /sites/MLB/listing_prices?price=137.1&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
+        'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=137.1&verbose=true',
+        'GET /sites/MLB/listing_prices?price=114.35&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
+        'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=114.35&verbose=true',
+        'GET /sites/MLB/listing_prices?price=131&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
+        'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=131&verbose=true',
+        'GET /sites/MLB/listing_prices?price=200&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
+        'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=200&verbose=true'], JSON.stringify(pc));
+      assert.ok(mc.vistos.every((v) => v.metodo === 'GET'));
+      /* categoria fora do formato não vira caminho */
+      const md = mlDeMentira((c) => (c.startsWith('/items?ids=') ? J([{ code: 200, body: { id: 'MLB1', price: 10, category_id: '../x', listing_type_id: 'gold_special', shipping: {} } }]) : undefined));
+      const rd = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: md.fetch, hoje: '2026-12-23', oque: 'custos', item: 'MLB1' });
+      assert.ok(!md.vistos.some((v) => /listing_prices|shipping_options/.test(v.url)) && rd.passos.some((x) => x.pulado && /categoria ou o tipo/.test(x.pulado)));
+      /* (Codex #1602) &item= fora do formato (dois anúncios, caminho) é recusado antes de pedir qualquer coisa */
+      for (const ruim of ['MLB1,MLB2', '../x']) {
+        const mr = mlDeMentira();
+        const rr = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: mr.fetch, hoje: '2026-12-23', oque: 'custos', item: ruim });
+        assert.ok(rr.ok === false && mr.vistos.length === 0, ruim);
+      }
+      const me = mlDeMentira();
+      const re = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: me.fetch, hoje: '2026-12-23', oque: 'custos' });
+      assert.ok(re.passos.some((x) => x.grupo === 'custos' && /falta o &item=/.test(x.pulado || '')) && me.vistos.length === 1);
+    }
+
     /* `oque` roda um grupo só (e nome desconhecido roda todos) */
     for (const [oque, grupos, n] of [['full', ['full'], 5], ['ADS', ['ads'], 4], ['promocoes', ['promocoes'], 2], ['anuncios', ['anuncios'], 6], ['qualquer', ['anuncios', 'full', 'promocoes', 'ads'], 14], ['', ['anuncios', 'full', 'promocoes', 'ads'], 14]]) {
       const m2 = mlDeMentira(); const r2 = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: m2.fetch, hoje: '2026-11-15', oque });

@@ -297,6 +297,36 @@
       "arquivo": "lib/checkout/sondas-marketplace.js",
       "de": "String(x.type))).slice(0, MAX_PROMOCOES)",
       "para": "String(x.type)))"
+    },
+    {
+      "nome": "custos: categoria fora do formato vira caminho",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "const cat = b && /^[A-Z]{3}\\d+$/.test(String(b.category_id)) ? String(b.category_id) : null;",
+      "para": "const cat = b && b.category_id ? String(b.category_id) : null;"
+    },
+    {
+      "nome": "custos: sem teto de preços",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "x > 0 && x < 1000000).slice(0, MAX_PRECOS);",
+      "para": "x > 0 && x < 1000000);"
+    },
+    {
+      "nome": "custos: comissão sem a logística",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "+ '&currency_id=BRL' + (log ? '&logistic_type=' + log : ''));",
+      "para": "+ '&currency_id=BRL');"
+    },
+    {
+      "nome": "custos: entra na sonda sem oque",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "todos.filter((g) => g !== 'produto' && g !== 'custos');",
+      "para": "todos.filter((g) => g !== 'produto');"
+    },
+    {
+      "nome": "custos: item fora do formato passa",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "if ((grupos.includes('produto') || grupos.includes('custos')) && pedido",
+      "para": "if (grupos.includes('produto') && pedido"
     }
   ]
 }

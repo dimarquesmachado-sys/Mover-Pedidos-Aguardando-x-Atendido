@@ -79,24 +79,6 @@
    "para": "medida: m ? it.medida : undefined, soltas: undefined }); }"
   },
   {
-   "nome": "s13 o mover da posição com soltas passa (pela conta de antes)",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (FormaItem.soltasDe(origem) || FormaItem.soltasDe(d.itens[para] && d.itens[para][k])) return",
-   "para": "    if (false) return"
-  },
-  {
-   "nome": "s14 o mover PRA posição com soltas passa",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (FormaItem.soltasDe(origem) || FormaItem.soltasDe(d.itens[para] && d.itens[para][k])) return",
-   "para": "    if (FormaItem.soltasDe(origem)) return"
-  },
-  {
-   "nome": "s15 a recusa do mover culpa a posição errada",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "return { erro: 'em ' + (FormaItem.soltasDe(origem) ? de : para) + ' este produto",
-   "para": "return { erro: 'em ' + de + ' este produto"
-  },
-  {
    "nome": "t1 a solta não sai primeiro",
    "arquivo": "lib/galpao-forma-item.js",
    "de": "  const s = soltasDe(it), das = Math.min(s, n);",

@@ -75,8 +75,8 @@
   {
    "nome": "p12 o mover da rota sem a conta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "qtd: body.qtd, quem, conta, agora: agora(), envio: body.envio });",
-   "para": "qtd: body.qtd, quem, agora: agora(), envio: body.envio });"
+   "de": "qtd: body.qtd, quem, conta, agora: agora(), envio: body.envio, forma: body.forma });",
+   "para": "qtd: body.qtd, quem, agora: agora(), envio: body.envio, forma: body.forma });"
   },
   {
    "nome": "p13 o prefixo come o nome (Codex #1136)",
