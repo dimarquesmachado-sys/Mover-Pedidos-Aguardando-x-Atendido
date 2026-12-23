@@ -157,6 +157,24 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     /* sem o pedido no Bling em dia nenhum: pendência, não linha fantasma */
     r = await montar([ped('N3', '2026-12-20T00:30:00Z', { itens: [] })], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
     assert.ok(r.linhas.length === 0 && r.sem_no_bling === 1);
+    /* 9. (Codex #1618, 3ª) a venda viva que só existe como linha velha `MG-` no 1º dia do backfill (dia UTC) — o backfill apaga a
+          janela: ela tem que ser regravada (no dia da linha velha), não sumir */
+    { const L1 = ped('L1', '2026-12-01T00:30:00Z');   // 30/11 21:30 em Brasília
+      x = montar([L1], [{ numero_loja: 'L1', numero_pedido: 'MG-L1', data_venda: '2026-12-01' }]);
+      r = await x.m.magaluLinhas('2026-12-01', '2026-12-31', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), ['L1@2026-12-01'], 'a única cópia (velha) da venda não pode sumir no backfill: ' + JSON.stringify(dias(r)));
+      /* já existe a cópia no dia certo (30/11, Bling ou MG-): não grava de novo */
+      for (const num of ['8001', 'MG-L1']) {
+        x = montar([L1], [{ numero_loja: 'L1', numero_pedido: 'MG-L1', data_venda: '2026-12-01' }, { numero_loja: 'L1', numero_pedido: num, data_venda: '2026-11-30' }]);
+        r = await x.m.magaluLinhas('2026-12-01', '2026-12-31', 'amb', new Set());
+        assert.deepStrictEqual(dias(r), [], 'cópia no dia certo (' + num + '): não duplica');
+      }
+      /* sem linha velha (venda nova da noite do dia 30): não é desta janela */
+      r = await montar([L1], []).m.magaluLinhas('2026-12-01', '2026-12-31', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), []);
+      /* a caça refeita pelo dia do meio da janela não mexe nisso (só o 1º dia da janela tem o caso) */
+      r = await montar([L1], [{ numero_loja: 'L1', numero_pedido: 'MG-L1', data_venda: '2026-12-01' }]).m.magaluLinhas('2026-12-02', '2026-12-31', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), []); }
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }

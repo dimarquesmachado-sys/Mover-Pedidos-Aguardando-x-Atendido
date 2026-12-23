@@ -31,14 +31,14 @@
   {
    "nome": "c5 a cópia MG- vizinha segura a venda",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "          if (/^MG-/.test(String(l.numero_pedido || ''))) continue;",
-   "para": "          "
+   "de": "if (/^MG-/.test(String(l.numero_pedido || ''))) {  ",
+   "para": "if (false) {  "
   },
   {
    "nome": "c6 linha de dentro da janela conta como vizinha",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "          if (dL >= de && dL <= ate) continue;",
-   "para": "          "
+   "de": "if (dL >= de && dL <= ate) {",
+   "para": "if (false) {"
   },
   {
    "nome": "c7 linha sem dia conta como vizinha",
@@ -107,27 +107,39 @@
    "para": "if (cancelado) { out.cancelados.push(cod); continue; }"
   },
   {
-   "nome": "c18 a venda viva entra pela janela do dia UTC",
-   "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "      if (!noDia) continue;",
-   "para": "      if (!noDia && !(dUtc >= de && dUtc <= ate)) continue;"
-  },
-  {
    "nome": "c19 os itens do Bling só no dia de Brasília (Codex #1618)",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "const diasBling = [dv, /^\\d{4}-\\d{2}-\\d{2}$/.test(dUtcP) ? dUtcP : null, _diaMl.diaSeguinte(dv), _diaMl.diaAnterior(dv)]",
-   "para": "const diasBling = [dv]"
+   "de": "const diasBling = [dvBr, /^\\d{4}-\\d{2}-\\d{2}$/.test(dUtcP) ? dUtcP : null, _diaMl.diaSeguinte(dvBr), _diaMl.diaAnterior(dvBr)]",
+   "para": "const diasBling = [dvBr]"
   },
   {
    "nome": "c20 os itens do Bling sem a véspera",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "_diaMl.diaSeguinte(dv), _diaMl.diaAnterior(dv)].filter(",
-   "para": "_diaMl.diaSeguinte(dv)].filter("
+   "de": "_diaMl.diaSeguinte(dvBr), _diaMl.diaAnterior(dvBr)].filter(",
+   "para": "_diaMl.diaSeguinte(dvBr)].filter("
   },
   {
    "nome": "c21 achou os itens e continua procurando (o último dia vazio apaga o achado)",
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "          if (doBling && doBling.length) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "c22 a venda do 1º dia só com linha velha some no backfill (Codex #1618, 3ª)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const legado = !noDia && dv < de &&",
+   "para": "const legado = false && dv < de &&"
+  },
+  {
+   "nome": "c23 a venda legado fica mesmo sem linha velha",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "!legadoVisto.has(String(vivos[i3]._cod))",
+   "para": "false"
+  },
+  {
+   "nome": "c24 a cópia MG- no dia certo não segura a venda legado",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (dL === diaCertoLegado[String(l.numero_loja)]) viz.add(String(l.numero_loja));",
    "para": ""
   }
  ]
