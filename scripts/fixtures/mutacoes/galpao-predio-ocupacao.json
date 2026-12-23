@@ -1,0 +1,75 @@
+{
+ "origem": "23/12/2026 — o % cheio de cada posição no prédio visto de frente (o dono: \"dizer na tela se a posição ta 55% cheia 100% cheia, 80% … quando abre um predio nao\")",
+ "_nota": "inventario-galpao › vistaPredio com o.ocupacao/o.faixa; a tela passa por avisoTudo() e redesenha o prédio quando a ocupação dele muda",
+ "testes": [
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 com estoque e sem a conta vira 0%",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "temOc = typeof ov === 'number' && isFinite(ov) && ov >= 0, pc = temOc ? Math.round(ov) : null;",
+   "para": "temOc = true, pc = Math.round(Number(ov) || 0);"
+  },
+  {
+   "nome": "v2 a vazia ganha selo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var ov = ocm && s.unidades ? ocm[c] : null,",
+   "para": "var ov = ocm ? ocm[c] : null,"
+  },
+  {
+   "nome": "v3 o fundo passa de 100%",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' style=\"--ocp:' + Math.min(100, pc) + '%\"'",
+   "para": "' style=\"--ocp:' + pc + '%\"'"
+  },
+  {
+   "nome": "v4 o selo esconde o número que passou de 100",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'\">🧱 ' + pc + '%</span>'",
+   "para": "'\">🧱 ' + Math.min(100, pc) + '%</span>'"
+  },
+  {
+   "nome": "v5 sem a ocupação, diz medir em tudo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var ocTxt = !ocm || !s.unidades ? '' :",
+   "para": "var ocTxt = !s.unidades ? '' :"
+  },
+  {
+   "nome": "v6 a faixa não vai pro desenho",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(temOc ? ' med' + (fx == null ? '' : ' f' + fx) : '')",
+   "para": "(temOc ? ' med' : '')"
+  },
+  {
+   "nome": "v7 a tela não passa a ocupação pro prédio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    ocupacao: vizinhaTudo && vizinhaTudo.erro ? null : ocupMedida, faixa: OC.faixa };",
+   "para": "    faixa: OC.faixa };"
+  },
+  {
+   "nome": "v8 a ocupação chega e o prédio aberto não é redesenhado",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (predioAberto && !$('predio').hidden && ocupacaoDoPredioAberto() !== ocupDoPredio) desenharPredio();",
+   "para": ""
+  },
+  {
+   "nome": "v9 redesenha a cada resposta, mesmo igual",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "&& ocupacaoDoPredioAberto() !== ocupDoPredio) desenharPredio();",
+   "para": ") desenharPredio();"
+  },
+  {
+   "nome": "v10 a legenda explica sem ter o que explicar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "    if (ocm) h += '<div class=\"legenda\">🧱 quanto a posição",
+   "para": "    if (true) h += '<div class=\"legenda\">🧱 quanto a posição"
+  },
+  {
+   "nome": "v11 a ocupação que deixou de vir fica na tela",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "return p ? JSON.stringify(INV.posicoesDe(p).map((c) => (om ? om[c] : null))) + (om ? '' : '?') : '';",
+   "para": "return p ? JSON.stringify(INV.posicoesDe(p).map((c) => (om ? om[c] : null)).filter((x) => x != null)) : '';"
+  }
+ ]
+}
