@@ -108,6 +108,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const CHAVE = new URLSearchParams(location.search).get('k') || '';
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
+const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null, repetem = false;   /* repetem: a lista é a do que se repete */
@@ -129,7 +130,7 @@ async function api(caminho, corpo){
 async function gravarLancamento(corpo){
   try { return await api('/dre-lancamentos-gravar', corpo); }
   catch (e) {
-    if (!e.duplica || !confirm(e.message + '\n\nLançar como despesa mesmo assim? (Cancelar: volte e escolha uma categoria de “Já contados pelo sistema”, que guarda o recibo e não soma)')) throw e;
+    if (!e.duplica || !confirm(e.message + '\n\nLançar como despesa mesmo assim? (Cancelar: volte e troque a categoria — as de “Já contados pelo sistema” guardam o recibo e não somam)')) throw e;
     return api('/dre-lancamentos-gravar', Object.assign({}, corpo, { ciente: e.duplica }));
   }
 }
@@ -173,7 +174,7 @@ function linhaRepete(r){
 }
 function desenharRepetem(q){
   const vistos = D.recorrentes.filter((r) => !q || simples([r.descricao, r.fornecedor, r.obs, cat(r.categoria).nome, r.socio ? socio(r.socio) : '', reais(r.centavos)].join(' ')).includes(q));
-  $('lista').innerHTML = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já contados pelo sistema']].map(([tipo, nome]) => {
+  $('lista').innerHTML = GRUPOS.map(([tipo, nome]) => {
     const g = vistos.filter((r) => cat(r.categoria).tipo === tipo);
     /* o total é o do mês na tela: o que só começa depois aparece na lista, mas não soma */
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + ' · todo mês</span><b>' + reais(g.reduce((s, r) => s + (r.de <= mes ? r.centavos : 0), 0)) + '</b></div>' + g.map(linhaRepete).join('') : '';
@@ -182,13 +183,13 @@ function desenharRepetem(q){
 function desenhar(){
   $('mes').textContent = mesBR(mes);
   const t = D.totais, um = (nome, x) => '<span>' + nome + ' <b>' + reais(x.confirmado) + '</b>' + (x.previsto ? ' + ' + reais(x.previsto) + ' previstos' : '') + '</span>';
-  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já contados pelo sistema', t.conferencia) : '');
+  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já contados pelo sistema', t.conferencia) : '') + (t.imposto && (t.imposto.confirmado || t.imposto.previsto) ? um('Imposto das vendas', t.imposto) : '');
   $('vista').disabled = false; $('vista').textContent = '↻ Repetem' + (D.recorrentes.length ? ' (' + D.recorrentes.length + ')' : ''); $('vista').setAttribute('aria-pressed', String(repetem)); $('status').hidden = repetem;
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
   const q = simples($('busca').value), st = $('status').value;
   if (repetem) { desenharRepetem(q); $('lista').hidden = false; $('novo').disabled = false; return; }
   const vistos = D.lancamentos.filter((l) => (!st || l.status === st) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
-  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já contados pelo sistema']].map(([tipo, nome]) => {
+  $('lista').innerHTML = (GRUPOS.map(([tipo, nome]) => {
     const g = vistos.filter((l) => cat(l.categoria).tipo === tipo);
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + '</span><b>' + reais(g.reduce((s, l) => s + l.centavos, 0)) + '</b></div>' + g.map(linha).join('') : '';
   }).join('') || '<div class="vazio">' + (D.lancamentos.length ? 'Nada com esse filtro' : 'Nada lançado') + ' em ' + mesBR(mes) + '.</div>') +
@@ -246,16 +247,16 @@ function abrir(o){
   const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((c) => opcao(c, l.categoria)).join('');
   const anos = []; for (let a = Math.min(2024, +l.mes.slice(0, 4)); a <= Math.max(+hoje().slice(0, 4) + 3, +l.mes.slice(0, 4)); a++) anos.push(a);
   const serie = l.apagado ? null : l.serie, daqui = !!o.daqui, ate = (serie && serie.ate) || '', anosAte = []; for (let a = +l.mes.slice(0, 4); a <= Math.max(+l.mes.slice(0, 4) + 10, +ate.slice(0, 4)); a++) anosAte.push(a);
-  const marca = !serie ? (l.recorrente || l.apagado ? '' : '<label class="liga"><input type="checkbox" name="repete"' + (o.novo && repetem ? ' checked' : '') + '>Repete todo mês</label>')
-    : l.repete ? '<label class="liga"><input type="checkbox" name="proximos"' + (daqui ? ' checked' : '') + '>De ' + mesBR(l.ocorre) + ' em diante</label>'
-    : serie.trocada ? '' : '<label class="liga"><input type="checkbox" name="proximos">Continuar repetindo</label>';
+  const marca = !serie ? (l.recorrente || l.apagado ? '' : '<label class="liga" id="campo-repete"><input type="checkbox" name="repete"' + (o.novo && repetem ? ' checked' : '') + '>Repete todo mês</label>')
+    : l.repete ? '<label class="liga" id="campo-repete"><input type="checkbox" name="proximos"' + (daqui ? ' checked' : '') + '>De ' + mesBR(l.ocorre) + ' em diante</label>'
+    : serie.trocada ? '' : '<label class="liga" id="campo-repete"><input type="checkbox" name="proximos">Continuar repetindo</label>';
   $('lado').innerHTML = '<form id="form"><h2>' + (o.novo ? 'Novo lançamento' : l.apagado ? 'Lançamento apagado' : 'Lançamento') + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
     '<label class="toda">O que é<input type="text" name="descricao" maxlength="120" value="' + esc(l.descricao) + '"></label>' +
     '<label>Valor (R$)<input type="text" name="valor" inputmode="decimal" placeholder="0,00" value="' + (l.centavos ? reais(l.centavos) : '') + '"></label>' +
     '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
-    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
+    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Imposto das vendas (a guia troca o estimado)">' + cats('imposto') + '</optgroup><optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
-    '<label>Mês de referência<span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+    '<label><span id="rot-mes">Mês de referência</span><span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="aa" aria-label="Ano">' + anos.map((a) => '<option' + (a === +l.mes.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' +
     '<label>Vencimento<input type="date" name="vencimento" min="2020-01-01" max="2099-12-31" value="' + (l.vencimento || '') + '"></label>' +
     '<label class="toda">Observação<textarea name="obs" maxlength="500">' + esc(l.obs) + '</textarea></label>' +
@@ -282,7 +283,14 @@ function lugar(){
   else $('corpo').append(lado);
 }
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
-function socioAparece(){ const f = $('form').elements; $('campo-socio').hidden = !f.categoria.value || cat(f.categoria.value).tipo !== 'retirada'; }
+function socioAparece(){
+  const f = $('form').elements, tipo = f.categoria.value ? cat(f.categoria.value).tipo : '', guia = tipo === 'imposto';
+  $('campo-socio').hidden = tipo !== 'retirada';
+  /* a guia do Simples: o mês é o das vendas (a paga em janeiro é a de dezembro), e ela não se repete */
+  $('rot-mes').textContent = guia ? 'Mês das vendas' : 'Mês de referência';
+  if (guia) for (const x of [f.repete, f.proximos]) if (x) x.checked = false;
+  if ($('campo-repete')) $('campo-repete').hidden = guia;
+}
 function ateAparece(){ const f = $('form').elements, c = $('campo-ate'); if (!c || !f.ate_m) return; c.hidden = !((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)); f.ate_a.hidden = !f.ate_m.value; }
 function fechar(){ aberto = null; mexeu = false; guardarLado(); $('lado').hidden = true; $('lado').innerHTML = ''; $('corpo').className = 'corpo'; if (D) desenhar(); }
 const temNovidade = () => mexeu || !!(aberto && aberto.arquivos.length);
@@ -378,7 +386,7 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'busca' || ev.target.id === 'status') { if (D && !ocupado) { guardarLado(); desenhar(); if (aberto) lugar(); } return; }
   if (ev.target.id === 'arquivo' || !aberto) return;   /* (o arquivo escolhido chega no change) */
   if (ev.target.dataset && ev.target.dataset.arquivo) { aberto.arquivos[+ev.target.dataset.arquivo].tipo = ev.target.value; return; }
-  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') socioAparece(); if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
+  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
 carregar();

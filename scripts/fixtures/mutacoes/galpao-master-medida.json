@@ -21,8 +21,8 @@
   {
    "nome": "a caixa aberta (peças soltas) também é recusada",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "origem.master === true && (!pcO || q % pcO === 0) ? medidaValida(origem.medida)",
-   "para": "origem.master === true ? medidaValida(origem.medida)"
+   "de": "const mO = !solta && caixasInteiras ? medidaValida(origem.medida)",
+   "para": "const mO = !solta && origem.master === true ? medidaValida(origem.medida)"
   },
   {
    "nome": "a recusa troca as medidas (diz a daqui como a de lá)",

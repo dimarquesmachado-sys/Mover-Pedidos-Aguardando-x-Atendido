@@ -35,7 +35,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   criar(a, { centavos: 10, status: 'confirmado' }); criar(a, { centavos: 20, status: 'confirmado', descricao: ' Outro \n aluguel ' });
   criar(a, { centavos: 5 }); criar(a, { categoria: 'outras-receitas', centavos: 7 }); criar(a, { categoria: DC.RETIRADA, socio: 'um', centavos: 300, status: 'confirmado' }); criar(a, { mes: '2027-01', centavos: 999 });
   { const r = mes(a, '2026-12');
-    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 }, conferencia: { previsto: 0, confirmado: 0 } });
+    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 }, conferencia: { previsto: 0, confirmado: 0 }, imposto: { previsto: 0, confirmado: 0 } });
     const y = arq('moto'); criar(y, { categoria: 'motoboy-flex', centavos: 90000, status: 'confirmado' });
     assert.deepStrictEqual([mes(y, '2026-12').totais.despesa.confirmado, mes(y, '2026-12').totais.conferencia.confirmado], [0, 90000], 'o motoboy pago não soma nas despesas (já saiu nos pedidos)');
     assert.ok(r.lancamentos.some((l) => l.descricao === 'Outro aluguel') && r.lancamentos.length === 5); }
@@ -55,6 +55,19 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     recusa(DL.doMes(a, cfg, '12/2026'), 400, /mês inválido/);
     assert.strictEqual(fs.readFileSync(a, 'utf8'), antes, 'recusado não grava');
     assert.strictEqual(criar(a, { socio: 'um' }).socio, null, 'sócio só na retirada'); }
+
+  /* ═══ a guia do Simples (D5) ═══ */
+  { const g = arq('das'), DAS = 'simples-nacional-das', x = (o, mais) => agir(g, Object.assign({ acao: 'criar', pedido: 'guia-' + (++n) + '-xx', dados: d(Object.assign({ categoria: DAS, descricao: 'DAS', centavos: 700, mes: '2026-11', vencimento: '2026-12-20', status: 'confirmado' }, o)) }, mais));
+    recusa(x({ mes: '2026-12' }), 400, /vence no mês seguinte/); recusa(x({ mes: '2026-12', vencimento: null }), 400, /ainda não acabou/); recusa(x({}, { repete: true }), 400, /não se repete/);
+    const l = x({}); assert.ok(l.ok, l.erro); assert.ok(x({ centavos: 50, status: 'previsto' }).ok); criar(g, { mes: '2026-11', status: 'confirmado' });
+    assert.deepStrictEqual(DL.guiasDoMes(g, cfg, '2026-11'), { ok: true, pagas: [{ id: l.lancamento.id, centavos: 700, anexos: 0 }], previstas: 1 }, 'só a paga vale; o aluguel não é guia');
+    assert.deepStrictEqual([mes(g, '2026-11').totais.imposto, mes(g, '2026-11').totais.despesa.confirmado], [{ previsto: 50, confirmado: 700 }, 1000], 'a guia não soma nas despesas');
+    const v = x({ mes: '2026-12', vencimento: '2027-01-20', status: 'previsto' }); assert.ok(v.ok, 'a do mês corrente pode ser prevista');
+    recusa(agir(g, { acao: 'status', id: v.lancamento.id, rev: v.lancamento.rev, status: 'confirmado' }), 400, /ainda não acabou/);
+    const na = (iso) => DL.agir(g, cfg, { acao: 'status', id: v.lancamento.id, rev: v.lancamento.rev, status: 'confirmado' }, 'd', Date.parse(iso));
+    recusa(na('2027-01-01T02:00:00Z'), 400, /ainda não acabou/); assert.ok(na('2027-01-01T04:00:00Z').ok, 'virou janeiro em São Paulo');
+    const rep = criar(g, { mes: '2026-10', descricao: 'Repete' }, true); recusa(agir(g, { acao: 'mudar', id: rep.id, rev: rep.rev, proximos: true, dados: d({ mes: '2026-10', categoria: DAS, descricao: 'Repete' }) }), 400, /não se repete/);
+    fs.writeFileSync(g, '{'); assert.strictEqual(DL.guiasDoMes(g, cfg, '2026-11').ok, false, 'o arquivo que não lê não é "sem guia"'); }
 
   /* ═══ C ═══ */
   { const l = criar(a, { descricao: 'Luz', centavos: 500 });

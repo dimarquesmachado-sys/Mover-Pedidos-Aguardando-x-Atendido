@@ -62,12 +62,12 @@ process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json');
   assert.deepStrictEqual(de('A-02-01-01'), [32, true, 10, 2], 'D — a posição lida pra fora leva as soltas');
   assert.deepStrictEqual([de('A-02-01-02'), Object.prototype.hasOwnProperty.call(r.locais.find((x) => x.endereco === 'A-02-01-02'), 'soltas')], [[30, true, 10, undefined], false], 'sem soltas: a resposta de sempre (nenhum campo novo)');
   assert.strictEqual(de('A-02-02-01')[3], undefined, 'o que não é master não leva `soltas`');
-  /* (23/12, 6g4c) a posição com caixas E soltas não entra no ➡️ Mover ainda (nem de origem, nem de destino): recusa dita, nada muda */
+  /* (23/12, 6g4a2) o ➡️ Mover da posição com caixas E soltas: uma parte dela, só DIZENDO o que vai (as caixas ou as soltas) — sem dizer,
+     recusa dita (com o que a posição tem, pra tela perguntar) e nada muda. A matriz inteira: scripts/teste-galpao-soltas-mover.js */
   const antes = fs.readFileSync(arq, 'utf8');
   const mv = E.mover({ de: 'A-02-01-01', para: 'A-02-03-01', sku: 'X', qtd: 10, quem: 'lucas' });
-  assert.ok(mv && mv.ok === false && /caixas fechadas E peças soltas juntas/.test(mv.erro) && mv.erro.startsWith('em A-02-01-01 '), JSON.stringify(mv).slice(0, 300));
-  const mv2 = E.mover({ de: 'A-02-01-02', para: 'A-02-01-01', sku: 'X', qtd: 10, quem: 'lucas' });
-  assert.ok(mv2 && mv2.ok === false && mv2.erro.startsWith('em A-02-01-01 '), 'de destino também: ' + JSON.stringify(mv2).slice(0, 200));
+  assert.ok(mv && mv.ok === false && /diga o que vai: caixas fechadas ou soltas/.test(mv.erro) && mv.erro.startsWith('em A-02-01-01 '), JSON.stringify(mv).slice(0, 300));
+  assert.deepStrictEqual(mv.tem, { caixas: 3, por_caixa: 10, soltas: 2 }, 'o que a posição tem vai junto da recusa');
   assert.strictEqual(fs.readFileSync(arq, 'utf8'), antes, 'a recusa não grava nada');
   const mv3 = E.mover({ de: 'A-02-01-02', para: 'A-02-03-01', sku: 'X', qtd: 10, quem: 'lucas' });
   assert.ok(mv3 && mv3.ok, 'a posição só de caixas fechadas move como sempre: ' + JSON.stringify(mv3).slice(0, 200)); }

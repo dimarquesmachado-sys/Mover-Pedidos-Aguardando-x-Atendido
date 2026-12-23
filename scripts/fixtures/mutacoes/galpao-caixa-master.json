@@ -28,8 +28,8 @@
   {
    "nome": "m4 o Mover não leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "lpnDest ? { master: true, lpn: lpnDest } : master ? marcaDoDestino() : nao ? { master: false } : {},",
-   "para": "lpnDest ? { master: true, lpn: lpnDest } : nao ? { master: false } : {},"
+   "de": "lpnDest ? { master: true, lpn: lpnDest } : master ? marcaDoDestino() : mistoFica ? marcaMaster(destino[k]) : nao ? { master: false } : {},",
+   "para": "lpnDest ? { master: true, lpn: lpnDest } : mistoFica ? marcaMaster(destino[k]) : nao ? { master: false } : {},"
   },
   {
    "nome": "m5 o Mover junta master com peça solta",
@@ -172,8 +172,8 @@
   {
    "nome": "p8 o mover de meia caixa leva a marca",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "origem.master === true && (!pc || q % pc === 0) && (!destino[k]",
-   "para": "origem.master === true && (!destino[k]"
+   "de": "const caixasInteiras = vai ? vai.caixa > 0 : origem.master === true && (!origem.por_caixa || q % origem.por_caixa === 0);",
+   "para": "const caixasInteiras = vai ? vai.caixa > 0 : origem.master === true;"
   },
   {
    "nome": "p9 caixas de tamanhos diferentes juntas continuam master",
@@ -184,7 +184,7 @@
   {
    "nome": "p10 a origem com caixa aberta continua master",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      if (pc && (origem.qtd - q) % pc) { d.itens[de][k].master = false;",
+   "de": "      if (pc && !vai && (origem.qtd - q) % pc) { d.itens[de][k].master = false;",
    "para": "      if (false) { d.itens[de][k].master = false;"
   },
   {
@@ -310,8 +310,8 @@
   {
    "nome": "n4 o mover perde o não",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "master ? marcaDoDestino() : nao ? { master: false } : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica — 13/12",
-   "para": "master ? marcaDoDestino() : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica — 13/12"
+   "de": "mistoFica ? marcaMaster(destino[k]) : nao ? { master: false } : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica — 13/12",
+   "para": "mistoFica ? marcaMaster(destino[k]) : {},   /* (09/12: no que tinha, a 📏 da caixa dele fica — 13/12"
   },
   {
    "nome": "n5 o mover junta pendente como não",
