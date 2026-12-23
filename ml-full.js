@@ -52,7 +52,58 @@ const _mlManagersRef = { map: {
   girassol: () => require('./girassol/mlTokenManager'),
   good:     () => require('./good/mlTokenManager'),
 } };
-const MANAGERS = new Proxy({}, { get: (_, k) => _mlManagersRef.map[k], has: (_, k) => k in _mlManagersRef.map });
+/* 22/12 (Codex A086) — A EMPRESA NOVA NÃO PRECISA DE CÓDIGO AQUI. Os dois mapas (o do ML acima, o do Bling abaixo) são as
+   três com pasta. A empresa montada pelo CONTRATO (lib/fiscal/montar-empresa) com a capacidade `ml-full` entra sozinha:
+   os clientes dela são os MESMOS gerenciadores de token do fiscal dela (uma instância só — o refresh é de uso único), e
+   a chave é o id canônico do contrato (o apelido é resolvido nele pela seleção da vigia). Sem a capacidade, ou sem ter sido montada
+   neste processo, ela continua desconhecida — a vigia não acorda empresa que ninguém ligou. */
+function _pecasDoContrato(empresa) {
+  const reg = _registroEmpresas();
+  if (!reg) return null;
+  let id = null; try { id = reg.normalizar(empresa); } catch (e) { return null; }
+  /* Codex #1491: aqui só entra o ID CANÔNICO. O nome que chega vira chave do estado da série, da trava da varredura e do
+     arquivo de checkpoint — aceitar o apelido abriria DUAS séries da mesma conta (`aurora` e `aurora-loja`) e deixaria o
+     checkpoint do apelido sem retomada. O apelido é resolvido ANTES, na seleção da vigia (`vigiaSelecionar`), como o das
+     três (`ambtotal` → `amb`); nas rotas, o apelido é recusado como sempre foi. */
+  if (!id || id !== empresa) return null;
+  if (reg.temCapacidade(id, 'ml-full') !== true) return null;
+  let pecas = null; try { pecas = require('./lib/fiscal/montar-empresa').pecasDaEmpresa(id); } catch (e) { pecas = null; }
+  return (pecas && pecas.mlTokenManager && pecas.tokenManager) ? { id, pecas } : null;
+}
+/* 23/12 (Codex #1491) — UMA identidade por empresa na entrada: o apelido do contrato ("aurora-loja") vira o id canônico
+   ("aurora") ANTES de tocar série, trava, checkpoint ou arquivo — senão o apelido e o id abriam duas séries da mesma conta. */
+function _empresaCanonica(v) {
+  const e = String(v || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+  if (!e || Object.prototype.hasOwnProperty.call(_mlManagersRef.map, e)) return e;
+  const reg = _registroEmpresas();
+  if (!reg) return e;
+  try {
+    const id = reg.normalizar(e) || e;
+    /* as três com pasta guardam tudo pela chave do mapa (amb, não ambtotal): o apelido delas volta pra essa chave */
+    const k = Object.keys(_mlManagersRef.map).find((m) => { try { return reg.normalizar(m) === id; } catch (x) { return false; } });
+    return k || id;
+  } catch (x) { return e; }
+}
+function _managerML(empresa) {
+  if (typeof empresa !== 'string') return undefined;
+  if (Object.prototype.hasOwnProperty.call(_mlManagersRef.map, empresa)) return _mlManagersRef.map[empresa];
+  const c = _pecasDoContrato(empresa);
+  return c ? (() => c.pecas.mlTokenManager) : undefined;
+}
+function _tokensBling(empresa) {
+  if (typeof empresa !== 'string') return undefined;
+  if (Object.prototype.hasOwnProperty.call(_blingTokensRef.map, empresa)) return _blingTokensRef.map[empresa];
+  const c = _pecasDoContrato(empresa);
+  return c ? (() => c.pecas.tokenManager) : undefined;
+}
+/* todas as empresas que o ML Full atende neste processo: as três com pasta + as do contrato (pelo id canônico) */
+function _empresasDoFull() {
+  const out = Object.keys(_mlManagersRef.map);
+  const reg = _registroEmpresas();
+  if (reg) for (const id of reg.todas()) { const c = _pecasDoContrato(id); if (c && out.indexOf(c.id) === -1 && !out.some((k) => { try { return reg.normalizar(k) === c.id; } catch (e) { return false; } })) out.push(c.id); }
+  return out;
+}
+const MANAGERS = new Proxy({}, { get: (_, k) => _managerML(k), has: (_, k) => !!_managerML(k) });
 
 /* Codex #350 r3 (P1): o comPrazo estoura, o refresh de USO ÚNICO segue em background
    por design (#344) — e o lock da varredura solta no finally: outra varredura podia
@@ -63,7 +114,7 @@ const _tokenMLEmVoo = new Map();
 function _aquisicaoTokenML(empresa) {
   let p = _tokenMLEmVoo.get(empresa);
   if (!p) {
-    const mk = _mlManagersRef.map[empresa];
+    const mk = _managerML(empresa);
     if (!mk) return Promise.reject(new Error('empresa desconhecida: ' + empresa));
     p = Promise.resolve().then(() => mk().garantirTokenML()).finally(() => _tokenMLEmVoo.delete(empresa));
     p.catch(() => {});
@@ -92,7 +143,7 @@ const _blingTokensRef = { map: {
   girassol: () => require('./girassol/tokenManager'),
   good:     () => require('./good/tokenManager'),
 } };
-const BLING_TOKENS = new Proxy({}, { get: (_, k) => _blingTokensRef.map[k], has: (_, k) => k in _blingTokensRef.map });
+const BLING_TOKENS = new Proxy({}, { get: (_, k) => _tokensBling(k), has: (_, k) => !!_tokensBling(k) });
 
 /* Codex #349 r3 (provado no interpretador antes de escrever): o parser ISO do V8
    NORMALIZA o dia — '2026-02-30T12Z' vira 2 de março, '04-31' vira 1º de maio; só
@@ -1168,6 +1219,9 @@ const _pedacoFechado = (r) => !!(r && r.ok && !(Number(r.nao_conferidas) > 0));
    vao ao Bling. Antes eu relancava "de onde parou" como serie nova: o status dizia
    completa:true com janela/pedacos/totais encurtados. */
 function iniciarSerie(empresa, de, ate, opcoes = {}) {
+  /* Codex #1491: a série só nasce com o nome de uma empresa que o ML Full atende (as três, ou o id canônico da do contrato)
+     — é esse nome que vira o estado, a trava e o arquivo de checkpoint; apelido ou nome solto não abre série */
+  if (!_managerML(empresa)) return { ok: false, resultado: 'empresa_desconhecida', erro: 'empresa desconhecida: ' + String(empresa).slice(0, 40) };
   const tDe = dataValida(de), tAte = dataValida(ate);
   const MAX_DIAS_SERIE = 366;
   if (!tDe || !tAte || tAte < tDe || (tAte - tDe) >= MAX_DIAS_SERIE * 86400000) {
@@ -1499,7 +1553,7 @@ function vigiaDiaria(empresas, agoraMs = Date.now(), opcoes = {}) {
   for (const e of empresas) {
     /* a resolução de alias acontece em `vigiaSelecionar`, que é por onde o agendador passa e
        devolve a CHAVE do mapa. Aqui basta recusar o que não existe. */
-    if (!(e in _mlManagersRef.map)) { out.push({ empresa: e, ok: false, resultado: 'empresa_desconhecida' }); continue; }
+    if (!_managerML(e)) { out.push({ empresa: e, ok: false, resultado: 'empresa_desconhecida' }); continue; }
     const est = _lerVigia(e);
     if (!est.cobrir_desde) { est.cobrir_desde = vigiaJanela(agoraMs).de; _salvarVigia(e, est); }   // memoria nasce na 1a tentativa, mesmo que pule
     const { de, ate } = vigiaJanela(agoraMs, est.cobrir_desde);
@@ -1543,7 +1597,8 @@ function vigiaSelecionar(pedidas, idsAtivos) {
        registro, não só `ambtotal`. */
     let chave = e;
     if (!(String(e) in _mlManagersRef.map)) {
-      const achada = Object.keys(_mlManagersRef.map).find((k) => canon(k) === c);
+      /* 22/12 (Codex A086): `_empresasDoFull` traz também a empresa do contrato com ml-full (a chave dela é o id canônico) */
+      const achada = _empresasDoFull().find((k) => canon(k) === c);
       if (achada) chave = achada;
     }
     (ativos.has(c) ? ativas : fora).push(chave);
@@ -1596,7 +1651,7 @@ function retomarSeriesInterrompidas() {
   let _ativas = null;
   try { _ativas = new Set(require('./lib/empresas').lista()); } catch (e) { _ativas = null; }
 
-  for (const empresa of Object.keys(_mlManagersRef.map)) {
+  for (const empresa of _empresasDoFull()) {   /* A086: as três com pasta e as do contrato com ml-full */
     try {
       if (_ativas && !_ativas.has(String(empresa).toLowerCase())) {
         console.log('[ml-full] retomada: pulando "' + empresa + '" — desativada (checkpoint preservado)');
@@ -1681,7 +1736,7 @@ async function tratar(req, res, urlObj, json) {
   /* b10 — a empresa das rotas da extensao sai do CONTRATO de empresas (capacidade 'ml-full'),
      nao do mapa fixo de 3 empresas (Codex #578: CNPJ novo cadastrado no contrato ficava de fora).
      O id que chega e o mesmo prefixo dos arquivos (amb, girassol, good, <nova>). */
-  const _empExt = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+  const _empExt = _empresaCanonica;
   if (p === '/ml-full/ext/estado') {
     const empresa = _empExt(urlObj.searchParams.get('empresa'));
     if (!empresa || !_habilitadaFull(empresa)) {
@@ -1745,7 +1800,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/sonda') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     const cru = urlObj.searchParams.get('cru') === '1';
     const vendas = String(urlObj.searchParams.get('vendas') || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
@@ -1796,7 +1851,7 @@ async function tratar(req, res, urlObj, json) {
      backoff de cada um, e ainda dá um respiro entre pedaços pra não competir com a
      operação pela cota. Uma URL só; o progresso sai em &status=1. */
   if (p === '/ml-full/varrer-serie') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     if (urlObj.searchParams.get('status') === '1') {
       const st = _serie[empresa] || _lerSerieDoDisco(empresa) || null;
@@ -1828,7 +1883,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/varrer') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     const de = String(urlObj.searchParams.get('de') || '');
     const ate = String(urlObj.searchParams.get('ate') || '');
@@ -1859,7 +1914,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/sonda-nota') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     const cru = urlObj.searchParams.get('cru') === '1';
     const notas = String(urlObj.searchParams.get('notas') || '').split(',').map(x => x.trim()).filter(Boolean);
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
@@ -1880,7 +1935,7 @@ async function tratar(req, res, urlObj, json) {
      ML costuma nomear o que falta) e &caminho= troca o sufixo, sempre PRESO ao prefixo
      /users/{uid}/invoices/ — sonda, não proxy. Só leitura. */
   if (p === '/ml-full/sonda-lote') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     let token; try { token = await garantirToken(empresa); } catch (e) { json(res, 200, { ok: false, erro: String(e.message || e) }); return true; }
     const rMe = await mlGet(token, ML_API + '/users/me');
@@ -1908,7 +1963,7 @@ async function tratar(req, res, urlObj, json) {
      na mão, o blingTemChave ganha a segunda consulta e canceladas presentes deixam
      de virar falso-ausente. 12 GETs com o ritmo da casa, uma vez, só leitura. */
   if (p === '/ml-full/sonda-situacao') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     const chave = String(urlObj.searchParams.get('chave') || '').trim();
     if (!/^\d{44}$/.test(chave)) { json(res, 400, { ok: false, erro: 'passe &chave= com os 44 dígitos de uma nota que você SABE estar cancelada no Bling' }); return true; }
@@ -2000,7 +2055,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/zip') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa] && !_habilitadaFull(empresa)) { json(res, 400, { ok: false, erro: 'empresa desconhecida (nem amb/girassol/good, nem com ml-full no contrato)' }); return true; }
     const tipo = String(urlObj.searchParams.get('tipo') || 'saida').toLowerCase().trim();
     if (tipo !== 'saida' && tipo !== 'entrada' && tipo !== 'canceladas') { json(res, 400, { ok: false, erro: 'tipo deve ser saida, entrada ou canceladas' }); return true; }
@@ -2034,7 +2089,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/status') {
-    const empresa = String(urlObj.searchParams.get('empresa') || '').toLowerCase().trim() || null;
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa')) || null;
     json(res, 200, { ok: true, versao: VERSAO, dir: DIR, empresa: empresa || '(todas)', arquivos: listarArquivos(empresa, null) });
     return true;
   }
@@ -2051,7 +2106,7 @@ module.exports = {
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
-    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
+    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, _empresaCanonica, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },
     _limparCacheConfirmadasParaTeste() { _confirmadasNoBling.clear(); }, comPrazo,
