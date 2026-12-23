@@ -98,6 +98,10 @@ lá, e começa a tratar lá". Mesmas regras (rotas, volume, campos, 13 meses, cl
 da AMBTotal (o `AMB_ML_CLIENT_ID` do Render); a permissão "Publicidade de um produto" desse app é conferida pelo dono no
 DevCenter, logado na conta da AMBTotal. Sem ela, a etapa da madrugada aparece como `SEM_PERMISSAO` e nada mais acontece.
 
+**23/12/2026 — testar na hora:** a rota do admin `<prefixo>/ads-leitura?agora=1` roda só a leitura de Ads, e `&dia=AAAA-MM-DD`
+escolhe o dia lido (até ontem). O dono: "amanhã não, vamos resolver isso hoje, testar hoje". Cada dia lido continua com uma
+tentativa só (são ~3 a 31 chamadas por dia, o mesmo volume da seção 3).
+
 **A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
 - usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;
 - só GET — nada cria, muda ou pausa campanha, orçamento, preço ou anúncio; nenhuma IA age na conta;

@@ -140,8 +140,14 @@
   {
    "nome": "l23 a resposta atrasada entra",
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
-   "de": "    if (eu !== vez) return;",
-   "para": "    if (false) return;"
+   "de": "    if (eu !== vez) return false;",
+   "para": "    if (false) return false;"
+  },
+  {
+   "nome": "l24 a lista que não atualizou leva o anexo escolhido",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "    if (!atualizou) D.salvo = l;",
+   "para": "    if (false) D.salvo = l;"
   }
  ]
 }

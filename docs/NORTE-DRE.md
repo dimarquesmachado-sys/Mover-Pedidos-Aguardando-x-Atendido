@@ -71,6 +71,27 @@ Assinaturas SaaS · Sistemas e Software · Telefone e Internet · Frete e Logís
 Taxas · Prestação de Serviços · Outras Despesas Operacionais · Retirada de Lucro. O conector não mostra os anexos (existem na
 tela do Jodda; aqui é requisito do dono).
 
+### As telas do Jodda (o dono mandou os prints em 23/12: "olha com é hj no jodda da ambtotal simples nacional")
+
+Finanças tem quatro abas — é o desenho a seguir, no nosso padrão de espaço:
+
+- **Movimentações:** o mês; receitas (a margem de contribuição + as previstas), despesas (confirmadas e previstas) e saldo; a lista em
+  dois grupos com o total de cada um; filtro por status, categoria e busca; por linha: data, vencimento, categoria, descrição, valor,
+  observação, status, anexos e ações; embaixo, gerenciar categorias e recorrências. (Aqui: D2 e D3.)
+- **DRE:** quatro cartões (receita líquida, margem de contribuição, lucro líquido, ponto de equilíbrio) e a cascata em três blocos —
+  Receita, Custos variáveis, Despesas e resultado. Colunas: o mês · % da receita bruta · o mês anterior · variação · acumulado do ano ·
+  %. As despesas operacionais abrem por categoria. Três visões: mês, ano mês a mês, por conta. Embaixo, 12 meses de receita líquida,
+  margem e lucro. (Aqui: D7.)
+- **Passivos:** dívidas, empréstimos e parcelamentos que NÃO passam pelo DRE (valor original, saldo devedor, vencimento). Vazio na
+  AMBTotal; não está na fila: só se o dono pedir.
+- **Imposto (DAS):** escolhe a empresa e o mês, lança a DAS paga e a alíquota estimada dá lugar à real; a lista das competências
+  ajustadas (faturamento, estimado, DAS paga, alíquota). (Aqui: D5.) Na AMBTotal nenhuma foi ajustada: **o dono avisou que não
+  atualizava a alíquota lá** — imposto, receita líquida, margem e lucro do Jodda não servem de régua; as linhas sem imposto, sim.
+
+O que as contas da tela mostram (conferido nos prints): o lucro operacional e o líquido de lá JÁ descontam as despesas previstas; o
+ponto de equilíbrio = (confirmadas + previstas) ÷ (margem de contribuição ÷ receita bruta); e a margem da aba Movimentações é maior que a
+da aba DRE no mesmo mês exatamente pelo Full do ML, que a primeira não desconta. Na nossa, os dois números saem do mesmo lugar.
+
 ### Três lucros diferentes — cada tela diz qual é
 
 Produto (sem Ads) · dashboard (com Ads) · DRE (com Ads, Full e despesas). No mesmo período (01–21/12): R$ 31.428,41 ·
@@ -143,11 +164,11 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D0 | **Decisões do dono e da contabilidade** | as decisões do fim deste arquivo; o plano de contas aprovado | o dono respondeu por escrito | **respondido em 23/12** (ver "As decisões do D0"); faltam os itens 7 e 8, da contabilidade |
 | D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | **entregue** (#1511) |
 | D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | **entregue** (o PR que traz `lib/dre-lancamentos.js`) |
-| D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | a fazer |
+| D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | **entregue** (o PR que traz `lib/dre-anexos.js`) |
 | D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | a fazer |
 | D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | a fazer |
-| D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | a fazer |
-| D7 | **A tela do DRE** | o mês em cascata, mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
+| D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança; o lucro só com o confirmado E com o previsto, cada um dito (o Jodda mistura) | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | a fazer |
+| D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
 | D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |

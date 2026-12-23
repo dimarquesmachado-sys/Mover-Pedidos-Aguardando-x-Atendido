@@ -94,7 +94,9 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
   for (const [caso, grupos, re] of [
     ['429', ['/ad_groups/metrics', { status: 429, body: {} }], /NAO_SEI/],
     ['500', ['/ad_groups/metrics', { status: 500, body: {} }], /NAO_SEI/],
-    ['sem results', ['/ad_groups/metrics', { date: DIA }], /NAO_SEI.*results/],
+    ['sem results', ['/ad_groups/metrics', { date: DIA, paging: { total: 0 } }], /NAO_SEI.*results — o ML mandou os campos date,paging$/],
+    ['lista solta', ['/ad_groups/metrics', [{ ad_group_id: 1, metrics: { cost: 2 } }]], /o ML mandou uma lista de 1 item\(ns\) com os campos ad_group_id,metrics$/],
+    ['objeto vazio', ['/ad_groups/metrics', {}], /o ML mandou um objeto vazio$/],
     ['grupo sem id', ['/ad_groups/metrics', { results: [{ metrics: {} }] }], /NAO_SEI.*ad_group_id/],
   ]) {
     const d = pasta();
@@ -129,6 +131,14 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     await erro(C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([['/advertising/advertisers', { status: 404, body: { message: 'No permissions found for user_id' } }]]) })), /SEM_PRODUTO_ADS/);
     await erro(C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, ['campaigns/search', { results: [{ id: 'x1' }], paging: { total: 1 } }]]) })), /campanha sem id/);
     await erro(C.coletarDia(base({ CACHE_DIR: pasta(), garantirTokenML: async () => { throw new Error('token não configurado'); }, fetch: ml([ANUNCIANTE]) })), /NAO_SEI/);
+  }
+  /* 4b. (Codex #1545) dia inexistente ou fora da janela: recusa ANTES de anotar a tentativa e sem ir ao ML */
+  for (const dia of ['2026-11-31', '2026-02-30', '2020-01-01', '2026-12-24']) {
+    const d = pasta();
+    const f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    await erro(C.coletarDia(base({ CACHE_DIR: d, fetch: f, dia })), /PARAMETRO_INVALIDO/);
+    assert.strictEqual(f.vistos.length, 0, dia + ': foi ao ML');
+    assert.ok(!fs.existsSync(path.join(d, C.PASTA, dia + '.tentativa.json')), dia + ': gastou a tentativa');
   }
   /* 5. teto de chamadas: conta com campanhas demais para antes de passar do teto */
   {

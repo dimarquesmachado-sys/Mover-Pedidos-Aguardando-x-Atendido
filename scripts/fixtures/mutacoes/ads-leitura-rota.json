@@ -26,14 +26,26 @@
     {
       "nome": "r4 ver o estado dispara a leitura",
       "arquivo": "lib/checkout/noturna-empresa.js",
-      "de": "      if (urlObj.searchParams.get('agora') === '1') {\n        if (_adsAgora",
-      "para": "      if (true) {\n        if (_adsAgora"
+      "de": "      if (urlObj.searchParams.get('agora') === '1') {\n        /* 23/12 — o dono:",
+      "para": "      if (true) {\n        /* 23/12 — o dono:"
     },
     {
       "nome": "r5 o estado esquece a foto",
       "arquivo": "lib/ads-coleta.js",
       "de": "  const f = fotos.length ? ler(fotos[fotos.length - 1]) : null;",
       "para": "  const f = null;"
+    },
+    {
+      "nome": "r6 &dia= aceita hoje ou fora do formato",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        if (_diaQ != null && (!require('../ads-leitura').diaLegivel(_diaQ, Date.now()) || _diaQ > _ontemSP)) {",
+      "para": "        if (false) {"
+    },
+    {
+      "nome": "r7 &dia= é ignorado",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": ", dia: _diaQ || undefined })",
+      "para": " })"
     }
   ]
 }
