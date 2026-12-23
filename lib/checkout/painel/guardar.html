@@ -580,7 +580,8 @@ function mostrar(r){
   $('rotBt').innerHTML = roteiroBotaoHtml(aGuardar); $('roteiro').innerHTML = roteiroHtml();   /* (22/12) */
   mostrarHist();   /* (22/12) a pesquisa aberta acompanha a lista nova */
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
-    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
+    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.' +
+    (telaEm ? ' Tela atualizada às ' + horaDe(telaEm).slice(-5) + '.' : '');   /* (23/12: a última vez que a tela se atualizou sozinha — o dono: "avisar na tela … tela atualizada") */
   const avisos = [];
   if (le && le.problema && !r.atualizando) avisos.push('⚠️ A última leitura do Bling não deu certo (' + le.problema + ')' + (r.atualizado_em ? ' — a lista é a de ' + horaDe(r.atualizado_em) : '') + '. Tenta de novo em 1 min.');
   /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
@@ -629,16 +630,20 @@ function mostrarHist(){ $('hist').innerHTML = histHtml(); }
    certo), de novo em pouco mais de 1 min — é quando o servidor deixa a próxima (Codex #1179: parar ali deixava as que faltavam
    sem ler com a tela aberta). Até PERGUNTAS_MAX vezes seguidas */
 const PERGUNTAS_MAX = 40;
-let vez = 0, perguntas = 0;
+let vez = 0, perguntas = 0, telaEm = null;
 async function carregar(calado){
   const v = ++vez;
   try {
     const r = await api('/guardar-notas');
     if (v !== vez) return;
+    if (calado === true) telaEm = new Date().toISOString();
     mostrar(r);
     abrirPlanosSozinho();   /* (22/12: o 📍 Onde guardar já vem aberto) */
     if (refazDepois) { refazDepois = false; refazerPlanos(); }   /* (23/12: depois do guardado, com a lista nova) */
-    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(carregar, r.atualizando ? 8000 : 65000); else perguntas = 0;
+    /* (23/12, o Codex no #1528) UMA fila de perguntas só: a pergunta marcada só roda se nenhuma outra leitura começou depois dela (`v === vez`
+       — o relógio de 2 min, o 🔄 e cada ação começam a sua, e a marcada antes morre: sem isso cada leitura sozinha abria mais uma fila); e
+       a pergunta de uma leitura CALADA continua calada (a que falha no meio não apaga a lista) */
+    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }, r.atualizando ? 8000 : 65000); else perguntas = 0;
   } catch (e) {
     if (v !== vez) return;
     if (calado === true && ultima) return;   /* (23/12: a leitura sozinha que falha não apaga a lista da tela — ela diz de quando é, e a próxima tenta de novo) */

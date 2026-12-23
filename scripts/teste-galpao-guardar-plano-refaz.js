@@ -15,7 +15,9 @@
      G  o pedido que chega no meio de um refazer roda depois (não se perde, não corre junto);
      H  o plano que ainda está montando (a pessoa acabou de abrir) não é pedido por cima;
      I  a LISTA das notas também é lida de novo no relógio e na volta pra tela (a nota nova aparece; o que outro guardou conta); a leitura
-        sozinha que falha não apaga a tela. */
+        sozinha que falha não apaga a tela;
+     J  (o Codex, #1528) uma fila de perguntas só (a leitura nova mata a pergunta marcada pela anterior); a pergunta da leitura calada
+        continua calada; a tela diz "Tela atualizada às HH:MM" quando se atualizou sozinha. */
 const assert = require('assert');
 const path = require('path');
 const vm = require('vm');
@@ -198,6 +200,28 @@ function montar(estado) {
   assert.ok(p.listas.length === 4 && p.h().includes('NF 060') && p.el('notas').className !== 'msg erro', 'a leitura sozinha que falha não apaga a lista da tela');
   await p.recarregar();
   assert.deepStrictEqual([p.el('notas').className, p.el('notas').textContent.slice(0, 22)], ['msg erro', 'Não carregou as notas:'], 'a leitura pedida (a 1ª, o 🔄) que falha continua dizendo');
+
+  /* ═══ J — (o Codex, #1528) UMA fila de perguntas, e a pergunta da leitura calada continua calada; a tela diz quando se atualizou ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null; cai = false;
+  let extra = { leitura: { em: EM, inteira: false, ficaram_pra_proxima: 3, mais: true } };
+  p = montar({ lista: () => (cai ? null : Object.assign(est.lista(), extra)), onde: est.onde }); await folga();
+  const filas = () => p.timers.filter((t) => t.ms === 65000 || t.ms === 8000);
+  assert.deepStrictEqual([p.listas.length, filas().length], [1, 1], 'a 1ª leitura marcou a pergunta dela (65 s)');
+  assert.ok(!/Tela atualizada/.test(p.el('sobre').textContent), 'ao abrir, sem o "tela atualizada"');
+  await p.relogioDoPlano(); await p.relogioDoPlano();
+  assert.deepStrictEqual([p.listas.length, filas().length], [3, 3], 'duas leituras sozinhas: cada uma marcou a dela');
+  assert.ok(/\(em seguida\)\. Tela atualizada às \d\d:\d\d\.$/.test(p.el('sobre').textContent), 'J — a tela diz quando se atualizou sozinha: ' + p.el('sobre').textContent);
+  filas()[0].f(); await folga(); filas()[1].f(); await folga();
+  assert.deepStrictEqual([p.listas.length, filas().length], [3, 3], 'as perguntas marcadas pelas leituras de antes morreram (uma fila só)');
+  filas()[2].f(); await folga();
+  assert.deepStrictEqual([p.listas.length, filas().length], [4, 4], 'a da última leitura roda, e marca a próxima');
+  await p.clicar({ acao: 'plano', id: '54' });   /* (sem plano aberto: nada redesenha a lista depois) */
+  cai = true; const diz = p.el('sobre').textContent; filas()[3].f(); await folga();
+  assert.ok(p.listas.length === 5 && p.el('notas').className !== 'msg erro' && p.h().includes('NF 054') && p.el('sobre').textContent === diz, 'a pergunta da leitura calada que falha não apaga a lista (nem muda a hora)');
+  /* a leitura PEDIDA (a de abrir a tela) marca a pergunta dela como sempre — e essa, falhando, diz */
+  cai = false; p = montar({ lista: () => (cai ? null : Object.assign(est.lista(), extra)), onde: est.onde }); await folga();
+  cai = true; p.timers.filter((t) => t.ms === 65000)[0].f(); await folga();
+  assert.deepStrictEqual([p.listas.length, p.el('notas').className], [2, 'msg erro'], 'a pergunta da leitura pedida que falha continua dizendo');
 
   _fim = true;
   console.log('✓ teste-galpao-guardar-plano-refaz: o 📍 Onde guardar aberto se refaz (relógio, volta pra tela, 🔄, depois de guardar), sem piscar, e diz quando não deu');

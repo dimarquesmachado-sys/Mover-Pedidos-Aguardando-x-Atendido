@@ -159,6 +159,42 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "async function refrescar(){ await carregar(true); refazerPlanos(); }",
    "para": "async function refrescar(){ carregar(true); refazerPlanos(); }"
+  },
+  {
+   "nome": "r29 cada leitura sozinha abre mais uma fila de perguntas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { carregar(calado === true ? true : undefined); }"
+  },
+  {
+   "nome": "r30 a pergunta da leitura calada perde o calado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (v === vez) carregar(); }"
+  },
+  {
+   "nome": "r31 a pergunta da leitura pedida vira calada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (v === vez) carregar(true); }"
+  },
+  {
+   "nome": "r32 a fila de perguntas nunca roda",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }",
+   "para": "setTimeout(() => { if (false) carregar(calado === true ? true : undefined); }"
+  },
+  {
+   "nome": "r33 a tela não diz quando se atualizou",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (calado === true) telaEm = new Date().toISOString();",
+   "para": "    void 0;"
+  },
+  {
+   "nome": "r34 a tela diz 'atualizada' já ao abrir",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (calado === true) telaEm = new Date().toISOString();",
+   "para": "    telaEm = new Date().toISOString();"
   }
  ]
 }
