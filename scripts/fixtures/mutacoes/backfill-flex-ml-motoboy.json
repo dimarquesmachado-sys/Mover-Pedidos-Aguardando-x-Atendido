@@ -1,0 +1,92 @@
+{
+ "origem": "23/12 — o dono: \"a gente paga 12 reais por entrega pro motoqueiro q faz mercadolivre\"; o Flex do ML ficava com o frete ausente e a venda fora da margem",
+ "testes": [
+  "scripts/teste-backfill-flex-ml-motoboy.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o Flex do ML fica sem o motoboy (o bug)",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "          if (_ehFlexMl) {\n",
+   "para": "          if (false) {\n"
+  },
+  {
+   "nome": "m2 o motoboy vale pra qualquer venda do ML",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "          if (_ehFlexMl) {\n",
+   "para": "          if (true) {\n"
+  },
+  {
+   "nome": "m3 o motoboy do ML vaza pros outros canais",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
+   "para": "if (freFonte !== 'billing') {"
+  },
+  {
+   "nome": "m4 o motoboy passa por cima do frete cobrado na fatura",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
+   "para": "if (canal === 'ml') {"
+  },
+  {
+   "nome": "m5 o frete do comprador no Bling vence o motoboy",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
+   "para": "if (canal === 'ml' && freFonte !== 'billing' && !(frete > 0)) {"
+  },
+  {
+   "nome": "m6 a config da ⚙️ é ignorada",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
+   "para": ""
+  },
+  {
+   "nome": "m7 config ilegível vira motoboy NaN/zero",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
+   "para": "if (_fxMl.ml != null) _mbMl = Number(_fxMl.ml) || 0;"
+  },
+  {
+   "nome": "m8 sem config o padrão vira zero",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "let _mbMl = 12;",
+   "para": "let _mbMl = 0;"
+  },
+  {
+   "nome": "m9 motoboy negativo vira crédito",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_mbMl >= 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }",
+   "para": "{ frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }"
+  },
+  {
+   "nome": "m10 motoboy zero da ⚙️ fica ausente",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_mbMl >= 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }",
+   "para": "if (_mbMl > 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }"
+  },
+  {
+   "nome": "m11 a fonte do motoboy sai como real (bling)",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "freFonte = 'flex_motoboy'; }",
+   "para": "freFonte = 'bling'; }"
+  },
+  {
+   "nome": "m12 o motoboy do ML usa o da Shopee",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
+   "para": "if (_fxMl.shopee != null && isFinite(Number(_fxMl.shopee))) _mbMl = Number(_fxMl.shopee);"
+  },
+  {
+   "nome": "m13 a fonte nova sem tradução (vira ausente)",
+   "arquivo": "lib/checkout/fonte-financeira.js",
+   "de": "  flex_motoboy: ESTIMADO,\n",
+   "para": ""
+  },
+  {
+   "nome": "m14 o motoboy sai como real",
+   "arquivo": "lib/checkout/fonte-financeira.js",
+   "de": "  flex_motoboy: ESTIMADO,\n",
+   "para": "  flex_motoboy: REAL,\n"
+  }
+ ]
+}
