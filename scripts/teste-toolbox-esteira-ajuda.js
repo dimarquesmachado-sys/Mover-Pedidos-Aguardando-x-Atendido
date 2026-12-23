@@ -123,4 +123,4 @@ assert.ok(/nome tem que ser exatamente esse/.test(todas));
 assert.ok(esteiraLida.includes("DEPOSITO_PADRAO = 'geral'"), 'as instruções dizem que o depósito é o Geral — a Esteira mudou');
 assert.ok(/mercado\\s\*shops\|\^\\s\*mlivre/.test(esteira), 'as instruções dizem que ML e MercadoShops ficam fora da grade — a Esteira mudou');
 
-console.log('✓ Toolbox 2.1.35: a Esteira acorda nas três empresas; 📖 Ajuda no quadro; a conferência da tela diz o que faltou, o que está fechado e se há depósito Geral; as instruções citam botões que existem');
+console.log('✓ Toolbox: a Esteira acorda nas três empresas; 📖 Ajuda no quadro; a conferência da tela diz o que faltou, o que está fechado e se há depósito Geral; as instruções citam botões que existem');

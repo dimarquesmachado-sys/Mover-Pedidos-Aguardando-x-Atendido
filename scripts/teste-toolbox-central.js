@@ -48,7 +48,7 @@ function montar(o) {
   let x = montar();
   const ids = (e) => x.T.itensDa(e).map((i) => i.id).join();
   assert.strictEqual(ids('girassol'), 'shopee,mm,respostas,fragil,situacao,coleta', 'Girassol: sem Cookie Bling');
-  assert.strictEqual(ids('good'), 'shopee,bling,mm,respostas,fragil,situacao,coleta', 'GOOD: todos');
+  assert.strictEqual(ids('good'), 'shopee,bling,respostas,fragil,situacao,coleta', 'GOOD: sem Madeira Madeira (23/12/2026 — o dono: "a gente encerrou o contrato lá")');
   assert.strictEqual(ids('amb'), 'shopee,bling,respostas,fragil,situacao,coleta', 'AMB: sem Madeira');
 
   /* ── Sessão Shopee ── */
@@ -137,26 +137,27 @@ function montar(o) {
 
   /* ── Madeira Madeira ── */
   x = montar({ local: { syncKey: 'M' } }); r = await x.T.ACOES.mm('amb'); assert.strictEqual(r.estado, 'info', 'AMB não tem Madeira');
-  x = montar(); r = await x.T.ACOES.mm('good'); assert.strictEqual(r.estado, 'chave');
-  x = montar({ local: { syncKey: 'M' } }); r = await x.T.ACOES.mm('good'); assert.ok(r.estado === 'abrir' && /madeiramadeira/.test(r.site), 'sem a aba do painel: pede pra abrir');
+  x = montar({ local: { syncKey: 'M' } }); r = await x.T.ACOES.mm('good'); assert.strictEqual(r.estado, 'info', 'a GOOD não tem mais Madeira (23/12/2026)');
+  x = montar(); r = await x.T.ACOES.mm('girassol'); assert.strictEqual(r.estado, 'chave');
+  x = montar({ local: { syncKey: 'M' } }); r = await x.T.ACOES.mm('girassol'); assert.ok(r.estado === 'abrir' && /madeiramadeira/.test(r.site), 'sem a aba do painel: pede pra abrir');
   const responde = (status) => (m, chrome) => { setTimeout(() => chrome.storage.local.set({ ultimoStatus: { motivo: 'manual', pedidos: ['outro'] } }), 5); setTimeout(() => chrome.storage.local.set({ ultimoStatus: Object.assign({ motivo: 'manual', pedidos: [m.pedido] }, status) }), 20); };
   x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: responde({ etapa: 'sync', ok: true, lidos: 5, prontos: 4, etiquetas: 2 }) }); r = await x.T.ACOES.mm('girassol', { esperaMs: 500 });
   assert.ok(r.estado === 'ok' && /lidos 5, prontos 4, etiquetas 2/.test(r.msg) && x.tabMsgs[0][0] === 7 && x.tabMsgs[0][1].tipo === 'MM_SYNC_AGORA', 'Madeira: espera o resultado do pedido DELE (o de outro pedido não vale): ' + JSON.stringify(r));
-  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: responde({ etapa: 'ler_mm', ok: false, status: 401 }) }); r = await x.T.ACOES.mm('good', { esperaMs: 500 });
+  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: responde({ etapa: 'ler_mm', ok: false, status: 401 }) }); r = await x.T.ACOES.mm('girassol', { esperaMs: 500 });
   assert.ok(r.estado === 'login' && /401/.test(r.msg), 'Madeira sem conseguir ler os lotes: login');
   /* Codex #845: etiqueta não entregue NÃO é "tudo certo" (o bg-mm grava ok:true com zpl_falhas) */
-  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: responde({ etapa: 'sync', ok: true, lidos: 3, prontos: 3, zpl_falhas: [{ batch: 306783, motivo: 'veio vazio', esperando: true }] }) }); r = await x.T.ACOES.mm('good', { esperaMs: 500 });
+  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: responde({ etapa: 'sync', ok: true, lidos: 3, prontos: 3, zpl_falhas: [{ batch: 306783, motivo: 'veio vazio', esperando: true }] }) }); r = await x.T.ACOES.mm('girassol', { esperaMs: 500 });
   assert.ok(r.estado === 'pendente' && /1 etiqueta\(s\) ainda não entregue/.test(r.msg) && /306783/.test(r.msg) && /veio vazio/.test(r.msg), 'lote com etiqueta não entregue tinha que aparecer como pendente, com o lote e o motivo: ' + JSON.stringify(r));
   /* Codex #845: a rodada que passa do aviso CONTINUA sendo acompanhada — o resultado de verdade chega pelo `depois` */
   const tardios = [];
   x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }], aoPedirMM: (m, chrome) => { setTimeout(() => chrome.storage.local.set({ ultimoStatus: { motivo: 'manual', pedidos: [m.pedido], etapa: 'sync', ok: true, lidos: 9, prontos: 9 } }), 150); } });
-  r = await x.T.ACOES.mm('good', { esperaMs: 40, limiteMs: 2000, depois: (r2) => tardios.push(r2) });
+  r = await x.T.ACOES.mm('girassol', { esperaMs: 40, limiteMs: 2000, depois: (r2) => tardios.push(r2) });
   assert.ok(r.estado === 'pendente' && /ainda sincronizando/.test(r.msg) && tardios.length === 0, 'passou do aviso: pendente (não erro definitivo): ' + JSON.stringify(r));
   await new Promise((s2) => setTimeout(s2, 220));
   assert.ok(tardios.length === 1 && tardios[0].estado === 'ok' && /lidos 9/.test(tardios[0].msg), 'o resultado que chegou depois do aviso tinha que substituir o aviso: ' + JSON.stringify(tardios));
   /* e se nunca terminar: no limite, avisa o que conferir (uma vez) e para de ouvir */
   const fins = [];
-  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }] }); r = await x.T.ACOES.mm('good', { esperaMs: 30, limiteMs: 90, depois: (r2) => fins.push(r2) });
+  x = montar({ local: { syncKey: 'M' }, abasMM: [{ id: 7 }] }); r = await x.T.ACOES.mm('girassol', { esperaMs: 30, limiteMs: 90, depois: (r2) => fins.push(r2) });
   await new Promise((s2) => setTimeout(s2, 140));
   assert.ok(r.estado === 'pendente' && fins.length === 1 && fins[0].estado === 'erro' && /não terminou/.test(fins[0].msg), 'Madeira que nunca responde: no limite, erro com o que conferir: ' + JSON.stringify(fins));
 
@@ -186,12 +187,12 @@ function montar(o) {
       return { status: 404, corpo: null };
     };
     const guardadas = (c) => ({ local: Object.assign({ sceKey: c.admin, coleta_key: c.toolbox, syncKey: c.mm }, c.local || {}), sync: Object.assign({ apiKey: c.respostas }, c.sync || {}) });
-    /* TUDO CERTO, na GOOD (a que tem as quatro): cada chave foi perguntada ao lugar certo, com a chave só no header */
+    /* TUDO CERTO, na Girassol (a que tem as quatro — a GOOD saiu do Madeira Madeira em 23/12/2026): cada chave foi perguntada ao lugar certo, com a chave só no header */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() }));
-    r = await x.T.conferirChaves('good');
+    r = await x.T.conferirChaves('girassol');
     assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), { admin: { estado: 'ok', msg: 'confere com a do servidor' }, toolbox: { estado: 'ok', msg: 'confere com a do servidor' }, mm: { estado: 'ok', msg: 'confere com a do servidor' }, respostas: { estado: 'ok', msg: 'confere com a do servidor' } });
-    const feitas = x.chamadas.map((c) => (c.opt.method || 'GET') + ' ' + c.url).sort();
-    assert.deepStrictEqual(feitas, ['GET ' + x.T.HOST + '/good-checkout-offline/ml-codigo-coleta', 'GET ' + x.T.HOST + '/good-mm-etiquetas/conferir-chave', 'GET ' + x.T.HOST + '/respostas-rapidas/api/respostas?loja=GIMPO', 'POST ' + x.T.HOST + '/good-checkout-offline/ml-codigo-coleta'], 'cada chave, uma pergunta — na rota da empresa desta instalação: ' + JSON.stringify(feitas));
+    const feitas = x.chamadas.map((c) => (c.opt.method || 'GET') + ' ' + c.url.replace(/\?.*$/, '')).sort();
+    assert.deepStrictEqual(feitas, ['GET ' + x.T.HOST + '/girassol-backup-offline/ml-codigo-coleta', 'GET ' + x.T.HOST + '/girassol-mm-etiquetas/conferir-chave', 'GET ' + x.T.HOST + '/respostas-rapidas/api/respostas', 'POST ' + x.T.HOST + '/girassol-backup-offline/ml-codigo-coleta'], 'cada chave, uma pergunta — na rota da empresa desta instalação: ' + JSON.stringify(feitas));
     for (const c of x.chamadas) for (const v of Object.values(CERTAS)) assert.ok(!c.url.includes(v), 'a chave não pode ir na URL: ' + c.url);
     assert.strictEqual(x.chamadas.find((c) => c.opt.method === 'POST').opt.body, '{"conferir":true}', 'a pergunta da TOOLBOX_KEY é só a conferência: sem código (não manda e-mail pro estoque)');
     assert.ok(x.msgs.length === 0 && x.tabMsgs.length === 0, 'conferir as chaves não fala com página nenhuma nem com o fundo');
@@ -202,67 +203,73 @@ function montar(o) {
     assert.ok(x.chamadas.every((c) => !/mm-etiquetas/.test(c.url)) && x.chamadas.some((c) => c.url === x.T.HOST + '/amb-checkout-offline/ml-codigo-coleta') && x.chamadas.some((c) => /loja=AMBTOTAL$/.test(c.url)), 'AMB: sem a pergunta do Madeira, no checkout e na loja dela');
     { const feitasAmb = x.chamadas.map((c) => (c.opt.method || 'GET') + ' ' + c.url).sort();
       assert.deepStrictEqual(feitasAmb, ['GET ' + x.T.HOST + '/amb-checkout-offline/ml-codigo-coleta', 'GET ' + x.T.HOST + '/respostas-rapidas/api/respostas?loja=AMBTOTAL', 'POST ' + x.T.HOST + '/amb-checkout-offline/ml-codigo-coleta'], 'AMB: TODAS as perguntas (a da ADMIN_KEY também) vão pro checkout dela: ' + JSON.stringify(feitasAmb)); }
-    /* …e a Girassol: o checkout dela e o módulo do Madeira DELA (não o da GOOD) */
+    /* …a GOOD (23/12/2026: sem Madeira Madeira): três chaves, no checkout DELA e com a loja DELA nas Respostas */
+    x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() }));
+    r = await x.T.conferirChaves('good');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify([Object.keys(r).sort(), x.T.chavesDa('good')])), [['admin', 'respostas', 'toolbox'], ['admin', 'toolbox', 'respostas']], 'GOOD: sem a chave do Madeira');
+    { const feitasGood = x.chamadas.map((c) => (c.opt.method || 'GET') + ' ' + c.url).sort();
+      assert.deepStrictEqual(feitasGood, ['GET ' + x.T.HOST + '/good-checkout-offline/ml-codigo-coleta', 'GET ' + x.T.HOST + '/respostas-rapidas/api/respostas?loja=GIMPO', 'POST ' + x.T.HOST + '/good-checkout-offline/ml-codigo-coleta'], 'GOOD: sem a pergunta do Madeira, nas rotas dela: ' + JSON.stringify(feitasGood)); }
+    /* …e a Girassol: o checkout dela e o módulo do Madeira DELA (o único que sobrou) */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() }));
     await x.T.conferirChaves('girassol');
     { const feitasGira = x.chamadas.map((c) => (c.opt.method || 'GET') + ' ' + c.url.replace(/\?.*$/, '')).sort();
       assert.deepStrictEqual(feitasGira, ['GET ' + x.T.HOST + '/girassol-backup-offline/ml-codigo-coleta', 'GET ' + x.T.HOST + '/girassol-mm-etiquetas/conferir-chave', 'GET ' + x.T.HOST + '/respostas-rapidas/api/respostas', 'POST ' + x.T.HOST + '/girassol-backup-offline/ml-codigo-coleta'], 'Girassol: tudo nas rotas dela: ' + JSON.stringify(feitasGira)); }
     assert.deepStrictEqual(JSON.parse(JSON.stringify(await montar().T.conferirChaves('nao-existe'))), {}, 'sem empresa não há o que conferir');
     /* CADA CHAVE ERRADA, uma de cada vez: só ELA sai recusada, dizendo de onde copiar — e as outras continuam certas */
-    for (const [id, onde] of [['admin', /ADMIN_KEY \(Render → mover-pedidos → Environment\)/], ['toolbox', /TOOLBOX_KEY \(Render → mover-pedidos → Environment\)/], ['mm', /GOOD_MM_SYNC_KEY \(Render → mover-pedidos → Environment\)/], ['respostas', /RESPOSTAS_API_KEY \(Render → mover-pedidos → Environment\)/]]) {
+    for (const [id, onde] of [['admin', /ADMIN_KEY \(Render → mover-pedidos → Environment\)/], ['toolbox', /TOOLBOX_KEY \(Render → mover-pedidos → Environment\)/], ['mm', /GIRASSOL_MM_SYNC_KEY \(Render → mover-pedidos → Environment\)/], ['respostas', /RESPOSTAS_API_KEY \(Render → mover-pedidos → Environment\)/]]) {
       x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { [id]: 'ERRADA-' + id })), { respostas: servidor() }));
-      r = await x.T.conferirChaves('good');
+      r = await x.T.conferirChaves('girassol');
       assert.deepStrictEqual(Object.keys(r).filter((k) => r[k].estado !== 'ok'), [id], 'só a chave errada (' + id + ') pode sair diferente de ok: ' + JSON.stringify(r));
       assert.ok(r[id].estado === 'recusada' && /o servidor RECUSOU esta chave: copie o valor de /.test(r[id].msg) && onde.test(r[id].msg) && !r[id].msg.includes('ERRADA-'), id + ': ' + r[id].msg);
     }
     assert.ok(/GIRASSOL_MM_SYNC_KEY/.test((await montar(Object.assign(guardadas(Object.assign({}, CERTAS, { mm: 'x' })), { respostas: servidor() })).T.conferirChaves('girassol')).mm.msg), 'o nome da variável do Madeira é o da empresa');
     /* a mesma chave de admin em dois campos (o que acontece quando se cola a chave errada no lugar errado): cada campo responde por si */
     x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { toolbox: CERTAS.admin })), { respostas: servidor() }));
-    r = await x.T.conferirChaves('good'); assert.deepStrictEqual([r.admin.estado, r.toolbox.estado], ['ok', 'recusada'], 'a ADMIN_KEY colada no campo da TOOLBOX_KEY é recusada');
+    r = await x.T.conferirChaves('girassol'); assert.deepStrictEqual([r.admin.estado, r.toolbox.estado], ['ok', 'recusada'], 'a ADMIN_KEY colada no campo da TOOLBOX_KEY é recusada');
     /* campo vazio (e só com espaço): "falta preencher", sem pergunta nenhuma pra ele */
     x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { toolbox: '', mm: '   ' })), { respostas: servidor() }));
-    r = await x.T.conferirChaves('good');
+    r = await x.T.conferirChaves('girassol');
     assert.ok(r.toolbox.estado === 'vazia' && r.mm.estado === 'vazia' && r.admin.estado === 'ok' && x.chamadas.length === 2, 'vazia não é perguntada: ' + JSON.stringify(r));
     /* SERVIDOR FORA, resposta torta, rede caída: "não deu pra conferir" — nunca "recusada" (ninguém troca chave por causa de um deploy) */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor('fora') }));
-    r = await x.T.conferirChaves('good');
+    r = await x.T.conferirChaves('girassol');
     assert.ok(Object.keys(r).length === 4 && Object.values(r).every((c) => c.estado === 'nao_sei' && /não deu pra conferir agora \(o servidor respondeu 502\)/.test(c.msg)), JSON.stringify(r));
     { const ctxFora = montar(Object.assign(guardadas(CERTAS), { respostas: () => { throw new Error('Failed to fetch'); } }));
-      r = await ctxFora.T.conferirChaves('good');
+      r = await ctxFora.T.conferirChaves('girassol');
       assert.ok(Object.values(r).every((c) => c.estado === 'nao_sei' && /sem resposta do servidor/.test(c.msg)), 'rede caída: ' + JSON.stringify(r)); }
     /* a resposta 200 que não é a da conferência (um proxy, uma página) não vale como "confere" pra TOOLBOX_KEY nem pro Madeira */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: () => ({ status: 200, corpo: { qualquer: 1 } }) }));
-    r = await x.T.conferirChaves('good'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['nao_sei', 'nao_sei']);
+    r = await x.T.conferirChaves('girassol'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['nao_sei', 'nao_sei']);
     /* o SERVIDOR DE ANTES (sem as rotas de conferência): a TOOLBOX_KEY certa volta "código inválido" e a do Madeira, "rota não encontrada" — as duas DEPOIS de aceitar a chave */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor('antigo') }));
-    r = await x.T.conferirChaves('good'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['ok', 'ok'], 'com o servidor de antes: ' + JSON.stringify(r));
+    r = await x.T.conferirChaves('girassol'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['ok', 'ok'], 'com o servidor de antes: ' + JSON.stringify(r));
     x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { toolbox: 'x', mm: 'y' })), { respostas: servidor('antigo') }));
-    r = await x.T.conferirChaves('good'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['recusada', 'recusada']);
+    r = await x.T.conferirChaves('girassol'); assert.deepStrictEqual([r.toolbox.estado, r.mm.estado], ['recusada', 'recusada']);
     /* um 400 que NÃO é o "código inválido" do servidor de antes (corpo ilegível, outra recusa) não prova que a chave foi aceita */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: (url, opt) => ((opt.method || 'GET') === 'POST' ? { status: 400, corpo: { ok: false, via: 'outra_coisa' } } : servidor()(url, opt)) }));
-    r = await x.T.conferirChaves('good'); assert.deepStrictEqual([r.toolbox.estado, r.admin.estado], ['nao_sei', 'ok'], JSON.stringify(r.toolbox));
+    r = await x.T.conferirChaves('girassol'); assert.deepStrictEqual([r.toolbox.estado, r.admin.estado], ['nao_sei', 'ok'], JSON.stringify(r.toolbox));
     /* o servidor SEM a variável: não é a chave do navegador que está errada — diz o que criar */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor('sem-toolbox') }));
-    r = await x.T.conferirChaves('good'); assert.ok(r.toolbox.estado === 'nao_sei' && /o servidor está SEM a TOOLBOX_KEY/.test(r.toolbox.msg), r.toolbox.msg);
+    r = await x.T.conferirChaves('girassol'); assert.ok(r.toolbox.estado === 'nao_sei' && /o servidor está SEM a TOOLBOX_KEY/.test(r.toolbox.msg), r.toolbox.msg);
     x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor('sem-respostas') }));
-    r = await x.T.conferirChaves('good'); assert.ok(r.respostas.estado === 'nao_sei' && /o servidor está SEM a RESPOSTAS_API_KEY/.test(r.respostas.msg), r.respostas.msg);
+    r = await x.T.conferirChaves('girassol'); assert.ok(r.respostas.estado === 'nao_sei' && /o servidor está SEM a RESPOSTAS_API_KEY/.test(r.respostas.msg), r.respostas.msg);
     /* o checkout da empresa FORA DO AR no servidor (404 COM `path`, o de "rota que não existe em módulo nenhum"): não é chave
        recusada — a chave certa não vira "copie de novo"; o 404 SEM `path` (a rota de admin escondida de quem erra) é recusa */
     x = montar(Object.assign(guardadas(CERTAS), { respostas: (url) => ({ status: 404, corpo: { error: 'not found', path: new URL(url).pathname } }) }));
-    r = await x.T.conferirChaves('good');
-    assert.ok(r.admin.estado === 'nao_sei' && /checkout da GOOD Import/.test(r.admin.msg) && !/RECUSOU/.test(r.admin.msg), JSON.stringify(r.admin));
+    r = await x.T.conferirChaves('girassol');
+    assert.ok(r.admin.estado === 'nao_sei' && /checkout da Magazine Girassol/.test(r.admin.msg) && !/RECUSOU/.test(r.admin.msg), JSON.stringify(r.admin));
     assert.deepStrictEqual([r.toolbox.estado, r.mm.estado, r.respostas.estado], ['nao_sei', 'nao_sei', 'nao_sei'], 'módulo fora do ar não acusa chave nenhuma: ' + JSON.stringify(r));
     x = montar(Object.assign(guardadas(CERTAS), { respostas: () => ({ status: 404, corpo: { error: 'not found' } }) }));
     assert.strictEqual((await x.T.conferirChaves('good', ['admin'])).admin.estado, 'recusada');
     /* cada módulo é conferido no servidor pra onde ELE manda: a coleta e o Madeira seguem o endereço guardado; as Respostas, o delas */
-    x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { local: { renderBase: 'https://outro.example/' }, sync: { apiUrl: 'https://respostas.example/', loja: 'GIRASSOL' } })), { respostas: servidor() }));
-    await x.T.conferirChaves('good');
-    assert.deepStrictEqual(x.chamadas.map((c) => c.url).sort(), ['https://outro.example/good-checkout-offline/ml-codigo-coleta', 'https://outro.example/good-mm-etiquetas/conferir-chave', 'https://respostas.example/respostas-rapidas/api/respostas?loja=GIRASSOL', x.T.HOST + '/good-checkout-offline/ml-codigo-coleta'].sort());
+    x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { local: { renderBase: 'https://outro.example/' }, sync: { apiUrl: 'https://respostas.example/', loja: 'GIMPO' } })), { respostas: servidor() }));   /* a loja GUARDADA (diferente da da ficha da Girassol) é a que vai na pergunta */
+    await x.T.conferirChaves('girassol');
+    assert.deepStrictEqual(x.chamadas.map((c) => c.url).sort(), ['https://outro.example/girassol-backup-offline/ml-codigo-coleta', 'https://outro.example/girassol-mm-etiquetas/conferir-chave', 'https://respostas.example/respostas-rapidas/api/respostas?loja=GIMPO', x.T.HOST + '/girassol-backup-offline/ml-codigo-coleta'].sort());
     /* SEM A PERMISSÃO DE SITE (no Firefox ela nasce desligada) a pergunta nem sai: não é chave recusada nem servidor fora — diz
        o que falta, não pede a permissão por conta (o pedido é do clique) e não chama o servidor */
     x = montar(Object.assign(guardadas(Object.assign({}, CERTAS, { toolbox: 'errada' })), { respostas: servidor() }));
     { let pedidas = 0, consultadas = null; x.chrome.permissions.contains = async (q) => { consultadas = q.origins; return false; }; x.chrome.permissions.request = async () => { pedidas++; return true; };
-      r = await x.T.conferirChaves('good');
+      r = await x.T.conferirChaves('girassol');
       assert.ok(Object.keys(r).length === 4 && Object.keys(r).every((id) => r[id].estado === 'nao_sei' && /permissão de acessar o servidor/.test(r[id].msg)) && x.chamadas.length === 0 && pedidas === 0 && String(consultadas) === x.T.HOST + '/*', 'sem permissão: ' + JSON.stringify([r, x.chamadas.length, pedidas, consultadas]));
       assert.strictEqual((await x.T.ACOES.coleta('good')).estado, 'erro', 'e o módulo da coleta não fica verde sem ter conferido'); }
     /* só uma (o módulo do código da coleta usa a da Toolbox) */
@@ -418,22 +425,22 @@ function montar(o) {
     let ganchoMM = null, gravouEmpresa = []; respostaConfirm = true;
     ctxTela.chrome.storage.local.set = async (v) => { if (v && v.tb_empresa) gravouEmpresa.push(v.tb_empresa); };
     Tfake.ACOES.mm = async (emp, opc) => { ganchoMM = opc.depois; return { estado: 'pendente', andando: true, msg: 'ainda sincronizando' }; };
-    vm.runInContext("EMP = 'good'; desenhar()", ctxTela);
+    vm.runInContext("EMP = 'girassol'; desenhar()", ctxTela);   /* 23/12/2026: a GOOD saiu do Madeira Madeira — o cenário roda na Girassol */
     vm.runInContext("rodarUm('mm')", ctxTela); await new Promise((s2) => setTimeout(s2, 30));
     assert.ok(/ainda sincronizando/.test(els.itens.innerHTML) && typeof ganchoMM === 'function', 'o Madeira pendente tinha que aparecer na tela');
     assert.ok(els.emp.disabled === true && els.tudo.disabled === true && /<button class="sec so" data-id="mm" disabled>/.test(els.itens.innerHTML) && /<button class="sec so" data-id="shopee">/.test(els.itens.innerHTML), 'com o Madeira ainda andando: empresa travada, "tudo" travado, o Madeira não roda de novo — os outros módulos seguem livres');
-    els.emp.value = 'girassol'; await els.emp._ev.change(); await new Promise((s2) => setTimeout(s2, 20));
-    assert.ok(gravouEmpresa.length === 0 && els.emp.value === 'good' && vm.runInContext('EMP', ctxTela) === 'good' && /espere a sincronização/.test(els.resumo.textContent), 'trocar de empresa com o Madeira andando tinha que ser RECUSADO (senão os lotes da GOOD iam pro checkout da Girassol): ' + JSON.stringify([gravouEmpresa, els.emp.value]));
+    els.emp.value = 'amb'; await els.emp._ev.change(); await new Promise((s2) => setTimeout(s2, 20));
+    assert.ok(gravouEmpresa.length === 0 && els.emp.value === 'girassol' && vm.runInContext('EMP', ctxTela) === 'girassol' && /espere a sincronização/.test(els.resumo.textContent), 'trocar de empresa com o Madeira andando tinha que ser RECUSADO (senão os lotes da Girassol iam pro checkout da AMBTotal): ' + JSON.stringify([gravouEmpresa, els.emp.value]));
     const antesMM = ganchoMM; vm.runInContext("rodarUm('mm')", ctxTela); await new Promise((s2) => setTimeout(s2, 20));
     assert.strictEqual(ganchoMM, antesMM, 'o Madeira ainda andando não pode ser disparado de novo');
     ganchoMM({ estado: 'ok', msg: 'sincronizado: lidos 4' }); await new Promise((s2) => setTimeout(s2, 10));
     assert.ok(/sincronizado: lidos 4/.test(els.itens.innerHTML) && els.emp.disabled === false && els.tudo.disabled === false, 'o fim de verdade tinha que entrar na tela e liberar a empresa e o botão');
     /* agora sim dá pra trocar — e um resultado velho que chegasse depois não entra na tela da outra empresa */
-    els.emp.value = 'girassol'; await els.emp._ev.change(); await new Promise((s2) => setTimeout(s2, 20));
-    assert.ok(gravouEmpresa.join() === 'girassol' && vm.runInContext('EMP', ctxTela) === 'girassol', 'com tudo parado a troca de empresa vale');
+    els.emp.value = 'amb'; await els.emp._ev.change(); await new Promise((s2) => setTimeout(s2, 20));
+    assert.ok(gravouEmpresa.join() === 'amb' && vm.runInContext('EMP', ctxTela) === 'amb', 'com tudo parado a troca de empresa vale');
     assert.deepStrictEqual([els.st_admin.textContent, els.st_admin.className, els.salvo.textContent], ['', 'kst', ''], 'trocou a empresa: a conferência das chaves era pela de antes — some');
-    antesMM({ estado: 'ok', msg: 'RESULTADO VELHO DA GOOD' }); await new Promise((s2) => setTimeout(s2, 10));
-    assert.ok(!/RESULTADO VELHO DA GOOD/.test(els.itens.innerHTML), 'resultado atrasado de outra empresa/rodada não pode entrar na tela');
+    antesMM({ estado: 'ok', msg: 'RESULTADO VELHO DA GIRASSOL' }); await new Promise((s2) => setTimeout(s2, 10));
+    assert.ok(!/RESULTADO VELHO DA GIRASSOL/.test(els.itens.innerHTML), 'resultado atrasado de outra empresa/rodada não pode entrar na tela');
     /* Codex #845 (4): outra tela (popup/outra aba) troca a empresa — esta tela acompanha e zera o estado velho */
     assert.strictEqual(typeof ouvEmp, 'function', 'a Central tem que observar a troca de empresa vinda de outras telas');
     ouvEmp({ tb_empresa: { newValue: 'good' } }, 'local'); await new Promise((s2) => setTimeout(s2, 10));
@@ -462,12 +469,12 @@ function montar(o) {
     els.salvar._ev.click(); await espera(40);
     assert.ok(conferidas === conferidasAntes && ordemSalvar.join() === 'gravar' && els.salvo.textContent === 'chaves salvas — escolha a empresa pra conferir' && els.st_admin.textContent === '', 'sem empresa: ' + JSON.stringify([conferidas - conferidasAntes, ordemSalvar, els.salvo.textContent])); }
   /* Madeira × empresa trocada em outra tela (Codex #845 4): o destino dos lotes é a empresa GRAVADA */
-  x = montar({ local: { syncKey: 'S', tb_empresa: 'girassol' }, abasMM: [{ id: 7 }] }); r = await x.T.ACOES.mm('good');
+  x = montar({ local: { syncKey: 'S', tb_empresa: 'amb' }, abasMM: [{ id: 7 }] }); r = await x.T.ACOES.mm('girassol');
   assert.ok(r.estado === 'erro' && /mudou em outra tela/.test(r.msg) && x.tabMsgs.length === 0, 'Madeira: empresa gravada diferente da confirmada não começa');
-  { let depois = null; x = montar({ local: { syncKey: 'S', tb_empresa: 'good' }, abasMM: [{ id: 7 }] });
-    const r1 = await x.T.ACOES.mm('good', { esperaMs: 5, limiteMs: 5000, depois: (r2) => { depois = r2; } });
+  { let depois = null; x = montar({ local: { syncKey: 'S', tb_empresa: 'girassol' }, abasMM: [{ id: 7 }] });
+    const r1 = await x.T.ACOES.mm('girassol', { esperaMs: 5, limiteMs: 5000, depois: (r2) => { depois = r2; } });
     assert.ok(r1.andando === true, 'sem resultado, passa do aviso e continua andando');
-    await x.chrome.storage.local.set({ tb_empresa: 'girassol' });
+    await x.chrome.storage.local.set({ tb_empresa: 'amb' });
     assert.ok(depois && depois.estado === 'erro' && /trocada em outra tela/.test(depois.msg), 'empresa trocada no meio da rodada: o fim vem como erro, não como sucesso: ' + JSON.stringify(depois)); }
   const html = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'central.html'), 'utf8');
   assert.ok(html.indexOf('<script src="tb-acoes.js">') > 0 && html.indexOf('<script src="tb-acoes.js">') < html.indexOf('<script src="central.js">') && !/<script>[^<]/.test(html) && !/ on(click|change)=/.test(html), 'a tela carrega a peça antes dela e não tem script nem evento escrito no HTML (a extensão bloqueia)');
