@@ -106,6 +106,24 @@
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "    dre: h.dre !== false,",
    "para": "    dre: true,"
+  },
+  {
+   "nome": "d18 a chave não vai no ler",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "cache: 'no-store', headers: COM_CHAVE }",
+   "para": "cache: 'no-store', headers: {} }"
+  },
+  {
+   "nome": "d19 a chave não vai no salvar",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "Object.assign({ 'Content-Type': 'application/json' }, COM_CHAVE)",
+   "para": "Object.assign({ 'Content-Type': 'application/json' }, {})"
+  },
+  {
+   "nome": "d20 a chave fica no endereço",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "if (CHAVE) history.replaceState(null, '', location.pathname);\n",
+   "para": ""
   }
  ]
 }

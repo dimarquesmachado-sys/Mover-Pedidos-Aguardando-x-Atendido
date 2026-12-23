@@ -112,7 +112,11 @@
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
-const OP = {{OPCOES}};
+const OP = JSON.parse('{{OPCOES}}');
+/* quem abriu pela chave (?k=), sem sessão: a chave vai no header dos pedidos e sai do endereço (Codex #1511) */
+const CHAVE = new URLSearchParams(location.search).get('k') || '';
+if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -122,11 +126,11 @@ const AGORA = new Date(), ANO = AGORA.getFullYear(), MES_HOJE = ANO + '-' + Stri
 async function api(caminho, corpo){
   let r;
   try {
-    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
-      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }
+      : { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, COM_CHAVE), body: JSON.stringify(corpo) });
   } catch (e) { throw new Error('sem resposta do servidor (a internet caiu?) — tente de novo'); }
   let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
-  if (r.status === 401 || r.status === 404) throw new Error('a sessão caiu — entre de novo pelo painel');
+  if (r.status === 401 || r.status === 404) throw new Error(CHAVE ? 'a chave não foi aceita' : 'a sessão caiu — entre de novo pelo painel');
   if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
   return j;
 }

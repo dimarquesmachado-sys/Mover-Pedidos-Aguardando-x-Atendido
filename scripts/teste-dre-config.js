@@ -151,8 +151,22 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
   const tela = require('../lib/checkout/painel/dre-configuracao');
   assert.throws(() => tela.renderizar({ PREFIXO: '/g', NOME: 'G' }), /LOGO/);
   const html = tela.renderizar(marca);
-  new Function(html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')));
-  assert.ok(html.includes('"presumido":"Lucro Presumido"'));
+  const js = (t) => t.slice(t.indexOf('<script>') + 8, t.lastIndexOf('</script>'));
+  new Function(js(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dre-configuracao.html'), 'utf8')));   /* o modelo sem montar também compila (o eslint do GitHub lê ele) */
+  /* a tela rodando: aberta pela chave, os pedidos levam a chave no header e ela sai do endereço (Codex #1511); pela sessão, nada disso */
+  for (const [busca, chave] of [['?k=segredo', 'segredo'], ['', undefined]]) {
+    const els = {}, pedidos = [], enderecos = [], ouvintes = {};
+    const el = (id) => els[id] || (els[id] = { id, hidden: true, innerHTML: '', textContent: '', className: '', querySelector: () => null });
+    const doc = { getElementById: el, addEventListener: (t, f) => { ouvintes[t] = f; }, querySelector: () => null };
+    const buscar = async (u, o) => { pedidos.push([u, o]); return { ok: true, status: 200, json: async () => ({ ok: true, revisao: 1, pendencias: [], config: Object.assign(DC.padrao(), { regimes: [{ regime: 'presumido', de: '2027-01' }] }) }) }; };
+    new Function('document', 'window', 'location', 'history', 'fetch', js(html))(doc, { addEventListener() {} }, { search: busca, pathname: '/g/dre-configuracao' }, { replaceState: (a1, b1, u) => enderecos.push(u) }, buscar);
+    await new Promise((s) => setImmediate(s));
+    ouvintes.click({ target: { closest: () => ({ disabled: false, dataset: { acao: 'salvar' } }) } });
+    await new Promise((s) => setImmediate(s));
+    assert.deepStrictEqual(pedidos.map(([u, o]) => [u, o.headers['x-admin-key']]), [['/g/dre-config-ler', chave], ['/g/dre-config-salvar', chave]]);
+    assert.deepStrictEqual(enderecos, chave ? ['/g/dre-configuracao'] : []);
+    assert.ok(els.regimes.innerHTML.includes('>Lucro Presumido</option>') && els['carta-tributos'].hidden === false && els.msg.textContent === '✓ salvo');
+  }
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — a configuração do DRE: sem configuração não inventa regime, dois regimes com datas, percentual em branco é pendência, nada se apaga, 409 entre dois admins, só admin e a GOOD sem');
 })().catch((e) => { console.error(e); process.exit(1); });
