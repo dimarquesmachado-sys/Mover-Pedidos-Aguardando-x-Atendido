@@ -335,7 +335,8 @@ async function tratar(req, res, urlObj) {
         let sep; try { sep = nfSeparar(buf); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui abrir o zip: ' + String(e.message || e) }); return true; }
         let itens = (tipo === 'saida' ? sep.saida : sep.entrada);
         if (soNovas && BLING_IMP[soNovas]) {
-          const impx = nfLerImportadas(soNovas);
+          /* A089: sem conseguir ler o que já foi importado, não dá pra dizer quais são as novas — recusa em vez de mandar tudo */
+          let impx; try { impx = nfLerImportadas(soNovas); } catch (e) { json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 200) }); return true; }
           const ja = new Set(tipo === 'entrada' ? impx.entrada : impx.saida);
           itens = itens.filter(it => it.chave && !ja.has(it.chave));
         }
@@ -448,7 +449,8 @@ async function tratar(req, res, urlObj) {
       // A pergunta certa nao e "esse arquivo ja foi importado?" e sim
       // "tem NOTA nova aqui dentro?". Sem isso, as 4 rodadas diarias
       // mandariam o mesmo lote pro Bling rejeitar inteiro, todo dia.
-      const ultimo = nfLerImportadas(emp3);
+      /* A089: a lista do que já foi importado ilegível = "não sei o que falta" (nunca "falta tudo") */
+      let ultimo; try { ultimo = nfLerImportadas(emp3); } catch (e) { json(res, 500, { ok: false, empresa: emp3, erro: String(e.message || e).slice(0, 200) }); return true; }
       let nS = [], tS = 0, nE = [], tE = 0;
       try {
         const rS = nfNovasDoArquivo(emp3, novoArq.nome, 'S'); nS = rS.novas; tS = rS.todas.length;
@@ -501,19 +503,24 @@ async function tratar(req, res, urlObj) {
       // Marca como importadas as chaves que estavam no lote enviado.
       // So chega aqui se a extensao concluiu — ela nao registra em caso de erro.
       const tipoReg = (String(corpo3.tipo || 'S').toUpperCase() === 'E') ? 'entrada' : 'saida';
-      const antes = nfLerImportadas(emp4);
+      /* 23/12 (Codex A089): o RECIBO só é dado depois de gravado. Antes, três falhas viravam "ok": a lista ilegível (lida
+         como vazia), o arquivo do lote ausente/ilegível (ignorado: registrava zero chave) e a gravação que falhava (engolida)
+         — a Toolbox mostrava "Pronto" e o lote reaparecia. Agora cada uma responde 500 com `recibo: false` e o motivo; a
+         Toolbox já trata resposta que não é 2xx como "importadas no Bling, mas o REGISTRO no servidor falhou". */
+      const semRecibo = (motivo, e) => { console.error('[magalu-nf] registro da ' + emp4 + ' NÃO gravado: ' + motivo + ' — ' + String((e && e.message) || e).slice(0, 160)); json(res, 500, { ok: false, recibo: false, empresa: emp4, tipo: tipoReg, erro: motivo + ': ' + String((e && e.message) || e).slice(0, 160) }); return true; };
+      let antes; try { antes = nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }
       const jaTinha = new Set(antes[tipoReg]);
       let acrescentadas = 0;
       try {
         const r6 = nfNovasDoArquivo(emp4, String(corpo3.arquivo || ''), tipoReg === 'entrada' ? 'E' : 'S');
         r6.novas.forEach(it => { if (!jaTinha.has(it.chave)) { jaTinha.add(it.chave); acrescentadas++; } });
-      } catch (e) {}
+      } catch (e) { return semRecibo('o arquivo do lote não pôde ser aberto', e); }
       const reg = {
         quando: new Date().toISOString(), arquivo: corpo3.arquivo || null, resumo: corpo3.resumo || null, via: 'extensao',
         saida:   tipoReg === 'saida'   ? Array.from(jaTinha) : antes.saida,
         entrada: tipoReg === 'entrada' ? Array.from(jaTinha) : antes.entrada
       };
-      nfGravarImportadas(emp4, reg);
+      try { nfGravarImportadas(emp4, reg); } catch (e) { return semRecibo('a lista das importadas não pôde ser gravada', e); }
       console.log('[magalu-nf] extensão importou ' + emp4 + ' (' + tipoReg + '): +' + acrescentadas + ' chaves novas');
       json(res, 200, { ok: true, empresa: emp4, tipo: tipoReg, chaves_novas: acrescentadas, guardadas_saida: reg.saida.length, guardadas_entrada: reg.entrada.length });
       return true;
@@ -2363,28 +2370,39 @@ function nfArquivoImportadas(emp) { return path.join(NF_DIR, '_importado-' + emp
 // Duas listas separadas: saida e entrada. Sao importadas em lotes
 // diferentes (muda o campo Tipo na tela do Bling), entao o controle
 // tambem tem que ser separado.
+/* 23/12/2026 (Codex A089) — LEITURA ESTRITA e GRAVAÇÃO ATÔMICA. Antes, qualquer falha ao ler (arquivo cortado, disco que
+   não leu) virava "nada importado ainda": a confirmação seguinte regravava a lista SÓ com o lote novo (o histórico sumia e
+   tudo voltava a ser oferecido), e a gravação engolia o erro — a rota respondia sucesso com os totais da memória, a
+   Toolbox mostrava "Pronto" e o lote reaparecia. Agora só o arquivo que NÃO EXISTE é lista vazia; o que existe e não dá
+   pra ler LANÇA (`ilegivel`); e a gravação (temporário + troca: interrompida, o arquivo anterior fica inteiro) LANÇA se
+   não gravou — quem chama só diz "registrado" depois dela. */
 function nfLerImportadas(emp) {
-  try {
-    const j = JSON.parse(fs.readFileSync(nfArquivoImportadas(emp), 'utf8'));
-    // compatibilidade: o formato antigo tinha um "chaves" solto, que eram
-    // as de saida (era o unico tipo que a gente importava ate 27/07)
-    const antigas = Array.isArray(j.chaves) ? j.chaves : [];
-    return {
-      quando: j.quando || null, arquivo: j.arquivo || null, resumo: j.resumo || null,
-      saida:   Array.isArray(j.saida)   ? j.saida   : antigas,
-      entrada: Array.isArray(j.entrada) ? j.entrada : []
-    };
-  } catch (e) { return { quando: null, arquivo: null, resumo: null, saida: [], entrada: [] }; }
+  let txt;
+  try { txt = fs.readFileSync(nfArquivoImportadas(emp), 'utf8'); }
+  catch (e) { if (e && e.code === 'ENOENT') return { quando: null, arquivo: null, resumo: null, saida: [], entrada: [] }; throw nfImportadasIlegivel(emp, e); }
+  let j;
+  try { j = JSON.parse(txt); } catch (e) { throw nfImportadasIlegivel(emp, e); }
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw nfImportadasIlegivel(emp, new Error('o conteúdo não é a lista'));
+  // compatibilidade: o formato antigo tinha um "chaves" solto, que eram
+  // as de saida (era o unico tipo que a gente importava ate 27/07)
+  const antigas = Array.isArray(j.chaves) ? j.chaves : [];
+  return {
+    quando: j.quando || null, arquivo: j.arquivo || null, resumo: j.resumo || null,
+    saida:   Array.isArray(j.saida)   ? j.saida   : antigas,
+    entrada: Array.isArray(j.entrada) ? j.entrada : []
+  };
+}
+function nfImportadasIlegivel(emp, e) {
+  const err = new Error('não consegui ler a lista das notas já importadas da ' + emp + ' (' + String((e && (e.code || e.message)) || e).slice(0, 80) + ')');
+  err.ilegivel = true;
+  return err;
 }
 
 function nfGravarImportadas(emp, reg) {
-  try {
-    fs.mkdirSync(NF_DIR, { recursive: true });
-    // guarda no maximo as 4000 ultimas de cada tipo
-    if (reg.saida.length > 4000)   reg.saida   = reg.saida.slice(-4000);
-    if (reg.entrada.length > 4000) reg.entrada = reg.entrada.slice(-4000);
-    fs.writeFileSync(nfArquivoImportadas(emp), JSON.stringify(reg));
-  } catch (e) {}
+  // guarda no maximo as 4000 ultimas de cada tipo
+  if (reg.saida.length > 4000)   reg.saida   = reg.saida.slice(-4000);
+  if (reg.entrada.length > 4000) reg.entrada = reg.entrada.slice(-4000);
+  require('../lib/escrita-atomica').gravarAtomico(nfArquivoImportadas(emp), JSON.stringify(reg));
 }
 
 // Quais notas desse ZIP, do tipo pedido, ainda NAO foram importadas.
