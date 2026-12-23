@@ -1,0 +1,201 @@
+{
+ "origem": "23/12/2026 — o quadro das conversas (o dono: \"De um jeito de fazer q nao colida e q sempre as conversas se leiam … antes de avançar\")",
+ "_nota": "scripts/quadro.js — as contas puras: itensColidem, lerRegistro, montarQuadro, colisoes",
+ "testes": [
+  "scripts/teste-quadro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 a pasta não pega o arquivo de dentro",
+   "arquivo": "scripts/quadro.js",
+   "de": "  return pasta(x, y) || pasta(y, x);",
+   "para": "  return false;"
+  },
+  {
+   "nome": "q2 pedaço de nome vira pasta",
+   "arquivo": "scripts/quadro.js",
+   "de": "p.endsWith('/') ? q.startsWith(p) : q.startsWith(p + '/')",
+   "para": "q.startsWith(p)"
+  },
+  {
+   "nome": "q3 colide com outro repositório",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (r.repo !== repo || (m.registro && r.numero === m.registro)",
+   "para": "if ((m.registro && r.numero === m.registro)"
+  },
+  {
+   "nome": "q5 a ficha que já entrou não é dita",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (em.length) fora.push({ tipo: 'entrou',",
+   "para": "if (false) fora.push({ tipo: 'entrou',"
+  },
+  {
+   "nome": "q7 o registro parado deixa de valer",
+   "arquivo": "scripts/quadro.js",
+   "de": "    const em = bate(r.itens);\n    if (em.length) fora.push({ tipo: 'registro',",
+   "para": "    const em = r.parado ? [] : bate(r.itens);\n    if (em.length) fora.push({ tipo: 'registro',"
+  },
+  {
+   "nome": "q8 o parado não é dito",
+   "arquivo": "scripts/quadro.js",
+   "de": "parado: !(idade >= 0) || idade > PARADO_MS,",
+   "para": "parado: false,"
+  },
+  {
+   "nome": "q9 a issue qualquer vira registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "  if (!corpo.includes(MARCA)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "q10 o @ passa (acorda o robô)",
+   "arquivo": "scripts/quadro.js",
+   "de": ".replace(/@/g, '(a)')",
+   "para": ""
+  },
+  {
+   "nome": "q11 o PR sem arquivos lidos conta como livre",
+   "arquivo": "scripts/quadro.js",
+   "de": "else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push(",
+   "para": "else if (false) fora.push("
+  },
+  {
+   "nome": "q12 a ficha do título do PR aberto não conta",
+   "arquivo": "scripts/quadro.js",
+   "de": ".filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos:",
+   "para": ".filter(Boolean), arquivosLidos:"
+  },
+  {
+   "nome": "q13 ficha colide com arquivo de nome parecido",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (ehFicha(x) || ehFicha(y)) return ehFicha(x) && ehFicha(y) && x === y;",
+   "para": "if (ehFicha(x) && ehFicha(y)) return x === y;\n  if (ehFicha(x) || ehFicha(y)) return y.toUpperCase().includes(x.toUpperCase());"
+  },
+  {
+   "nome": "q4 a mesma branch isenta o registro de outra conversa (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (r.repo !== repo || (m.registro && r.numero === m.registro)) continue;",
+   "para": "    if (r.repo !== repo || (m.registro && r.numero === m.registro) || (m.branch && r.branch === m.branch)) continue;"
+  },
+  {
+   "nome": "q14 o meu número não isenta o meu registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (r.repo !== repo || (m.registro && r.numero === m.registro)) continue;",
+   "para": "    if (r.repo !== repo) continue;"
+  },
+  {
+   "nome": "q15 dois pegaram junto e os dois ficam (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "&& !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "&& !antes.has(r.numero) && r.numero < 0"
+  },
+  {
+   "nome": "q16 quem registrou primeiro perde pro de depois",
+   "arquivo": "scripts/quadro.js",
+   "de": "&& !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "&& !antes.has(r.numero) && r.numero > meuNumero"
+  },
+  {
+   "nome": "q17 o registro que eu já tinha lido me derruba",
+   "arquivo": "scripts/quadro.js",
+   "de": "r.numero !== meuNumero && !antes.has(r.numero) && r.numero < meuNumero",
+   "para": "r.numero !== meuNumero && r.numero < meuNumero"
+  },
+  {
+   "nome": "q18 o de junto que não colide me derruba",
+   "arquivo": "scripts/quadro.js",
+   "de": "\n    && (itens || []).some((q) => (r.itens || []).some((i) => itensColidem(q, i))));",
+   "para": ");"
+  },
+  {
+   "nome": "q19 só a 1ª página (Codex #1505)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (parte.length < POR_PAGINA) return tudo;\n",
+   "para": "    return tudo;\n"
+  },
+  {
+   "nome": "q20 passou do teto e diz que leu tudo",
+   "arquivo": "scripts/quadro.js",
+   "de": "  throw new Error('lista longa demais: não deu pra ler até o fim');",
+   "para": "  return tudo;"
+  },
+  {
+   "nome": "q21 o erro em forma de objeto vira lista vazia",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!Array.isArray(parte)) throw new Error('resposta que não é lista');\n",
+   "para": "    if (!Array.isArray(parte)) return tudo;\n"
+  },
+  {
+   "nome": "q22 o arquivo renomeado só pelo nome novo (Codex #1505, 2ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "[f && f.filename, f && f.previous_filename].filter(Boolean);",
+   "para": "[f && f.filename].filter(Boolean);"
+  },
+  {
+   "nome": "q23 os fechados: só a 1ª página (Codex #1505, 2ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (parte.length < POR_PAGINA || !(Date.parse((ultimo && ultimo.updated_at) || '') >= corteMs)) return tudo;",
+   "para": "    return tudo;"
+  },
+  {
+   "nome": "q24 os fechados: lê tudo sem parar no corte",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (parte.length < POR_PAGINA || !(Date.parse((ultimo && ultimo.updated_at) || '') >= corteMs)) return tudo;",
+   "para": "if (parte.length < POR_PAGINA) return tudo;"
+  },
+  {
+   "nome": "q25 os fechados: o teto sem o corte diz que leu",
+   "arquivo": "scripts/quadro.js",
+   "de": "  throw new Error('lista longa demais: não deu pra ler até o corte');",
+   "para": "  return tudo;"
+  },
+  {
+   "nome": "q26 os fechados: o erro em forma de objeto vira lista vazia",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!Array.isArray(parte)) throw new Error('a resposta dos fechados não é lista');\n",
+   "para": "    if (!Array.isArray(parte)) return tudo;\n"
+  },
+  {
+   "nome": "q27 o fechado sem merge, ou o merge de fora dos 3 dias, bloqueia a ficha (Codex #1505, 3ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "      if (!(t - em >= 0 && t - em <= FICHAS_MS)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "q28 o PR do fork com a mesma branch passa por meu (Codex #1505, 3ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "(m.branch && p.daqui && p.branch === m.branch)) continue;",
+   "para": "(m.branch && p.branch === m.branch)) continue;"
+  },
+  {
+   "nome": "q29 lib/./a.js não é lib/a.js (Codex #1505, 4ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!parte || parte === '.') continue;",
+   "para": "    if (!parte) continue;"
+  },
+  {
+   "nome": "q30 lib//a.js não é lib/a.js",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!parte || parte === '.') continue;",
+   "para": "    if (parte === '.') continue;"
+  },
+  {
+   "nome": "q31 lib/x/../a.js não é lib/a.js",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (partes.length && partes[partes.length - 1] !== '..') partes.pop(); else partes.push('..'); continue; }",
+   "para": "partes.push('..'); continue; }"
+  },
+  {
+   "nome": "q32 a barra do fim (pasta) se perde",
+   "arquivo": "scripts/quadro.js",
+   "de": "partes.join('/') + (pasta ? '/' : '')",
+   "para": "partes.join('/')"
+  },
+  {
+   "nome": "q33 a pasta sem barra vira ficha",
+   "arquivo": "scripts/quadro.js",
+   "de": "const ehFicha = (item) => /^[A-Za-z]{1,3}\\d{1,4}$/.test(item);",
+   "para": "const ehFicha = (item) => !/[/.]/.test(item);"
+  }
+ ]
+}
