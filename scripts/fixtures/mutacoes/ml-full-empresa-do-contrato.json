@@ -1,0 +1,62 @@
+{
+ "origem": "22/12 (Codex A086) — o ML Full atende a empresa montada pelo contrato com a capacidade ml-full, sem código novo",
+ "testes": [
+  "scripts/teste-ml-full-empresa-do-contrato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a empresa do contrato entra sem a capacidade ml-full",
+   "arquivo": "ml-full.js",
+   "de": "  if (!id || reg.temCapacidade(id, 'ml-full') !== true) return null;",
+   "para": "  if (!id) return null;"
+  },
+  {
+   "nome": "m2 o token do ML da empresa do contrato não é achado",
+   "arquivo": "ml-full.js",
+   "de": "  return c ? (() => c.pecas.mlTokenManager) : undefined;",
+   "para": "  return undefined;"
+  },
+  {
+   "nome": "m3 o token do Bling da empresa do contrato não é achado",
+   "arquivo": "ml-full.js",
+   "de": "  return c ? (() => c.pecas.tokenManager) : undefined;",
+   "para": "  return undefined;"
+  },
+  {
+   "nome": "m4 o Bling recebe o gerenciador do ML",
+   "arquivo": "ml-full.js",
+   "de": "  return c ? (() => c.pecas.tokenManager) : undefined;",
+   "para": "  return c ? (() => c.pecas.mlTokenManager) : undefined;"
+  },
+  {
+   "nome": "m5 a vigia diária só conhece as três",
+   "arquivo": "ml-full.js",
+   "de": "    if (!_managerML(e)) { out.push({ empresa: e, ok: false, resultado: 'empresa_desconhecida' }); continue; }",
+   "para": "    if (!(e in _mlManagersRef.map)) { out.push({ empresa: e, ok: false, resultado: 'empresa_desconhecida' }); continue; }"
+  },
+  {
+   "nome": "m6 o apelido da empresa do contrato não resolve",
+   "arquivo": "ml-full.js",
+   "de": "      const achada = _empresasDoFull().find((k) => canon(k) === c);",
+   "para": "      const achada = Object.keys(_mlManagersRef.map).find((k) => canon(k) === c);"
+  },
+  {
+   "nome": "m7 a lista do Full esquece as do contrato",
+   "arquivo": "ml-full.js",
+   "de": "  if (reg) for (const id of reg.todas()) {",
+   "para": "  if (false) for (const id of reg.todas()) {"
+  },
+  {
+   "nome": "m8 a aquisição do token do ML só conhece as três",
+   "arquivo": "ml-full.js",
+   "de": "    const mk = _managerML(empresa);\n    if (!mk) return Promise.reject(",
+   "para": "    const mk = _mlManagersRef.map[empresa];\n    if (!mk) return Promise.reject("
+  },
+  {
+   "nome": "m9 o mapa das três perde pra o contrato",
+   "arquivo": "ml-full.js",
+   "de": "  if (Object.prototype.hasOwnProperty.call(_blingTokensRef.map, empresa)) return _blingTokensRef.map[empresa];",
+   "para": "  if (false) return _blingTokensRef.map[empresa];"
+  }
+ ]
+}
