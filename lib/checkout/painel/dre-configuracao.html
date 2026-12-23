@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração do DRE · {{NOME}}</title>
+<!--
+  A 1ª CONFIGURAÇÃO DO DRE (23/12/2026 — docs/NORTE-DRE.md, D1), só admin. O regime tributário com a data em que começa, os tributos do
+  Lucro Presumido, as categorias dos lançamentos e os sócios. As regras: lib/dre-config; as rotas: lib/checkout/rotas-dre.
+  O mês é escolhido em duas listas (mês e ano), não em <input type="month">: o Firefox do computador não tem esse campo.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 70px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top h1{font-size:18px;font-weight:600;margin:0}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto;display:flex;gap:14px}
+  a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+  .carta h2{font-size:15px;margin:0;font-weight:600}
+  .cab{display:flex;align-items:center;gap:10px;margin-bottom:6px} .cab button{margin-left:auto}
+  .dica{color:var(--calmo);font-size:13px;margin:0 0 6px}
+  button,select,input{font:inherit;color:var(--texto)}
+  button{font-weight:600;border-radius:7px;padding:5px 10px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);min-height:34px;white-space:nowrap}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  button.x{padding:0;width:34px;color:var(--calmo)}
+  select,input[type=text]{height:34px;border-radius:7px;border:1px solid var(--linha);background:var(--noite);padding:4px 8px;min-width:0;width:100%}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .linha{display:grid;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)}
+  .linha:first-child{border-top:0}
+  .regime{grid-template-columns:minmax(0,1fr) auto auto 34px}
+  .socio{grid-template-columns:minmax(0,1fr) auto}
+  .categoria{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 150px 74px}
+  .tributo{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 78px 84px 96px 330px 34px}
+  .meses{display:grid;grid-template-columns:148px 1fr;gap:8px} .tributo select{padding:4px 2px}
+  .titulos{color:var(--calmo);font-size:12px;padding:0 0 3px;border:0}
+  .mes{display:flex;gap:4px;align-items:center} .mes select{width:auto} .mes span,.rot{color:var(--calmo);font-size:12px}
+  .rot{display:none}
+  .liga{display:flex;gap:6px;align-items:center;white-space:nowrap;cursor:pointer} .liga input{width:16px;height:16px;accent-color:var(--girassol)}
+  .fora input[type=text]{opacity:.55}
+  .vazio{color:var(--calmo);padding:4px 0}
+  .falta{border-color:var(--pedido);color:var(--pedido)} .falta ul{margin:2px 0 0;padding-left:18px;color:var(--texto)}
+  .barra{position:fixed;left:0;right:0;bottom:0;background:var(--carta);border-top:1px solid var(--linha);padding:8px 16px}
+  .barra .wrap{display:flex;gap:12px;align-items:center}
+  .msg{color:var(--calmo);min-width:0} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  @media (max-width:860px){
+    body{padding:0 10px 76px}
+    .duas{grid-template-columns:minmax(0,1fr);gap:0}
+    .titulos{display:none}
+    .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .top nav{gap:10px;font-size:13px}
+    .tit{display:block} .top h1,.top .empresa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .top .empresa{display:block;font-size:12px}
+    button,select,input[type=text]{min-height:38px} button.x{width:38px}
+    select,input[type=text]{font-size:16px}
+    .regime{grid-template-columns:minmax(0,1fr) 38px} .regime .mes{grid-column:1/-1;grid-row:2}
+    .categoria{grid-template-columns:minmax(0,1fr) auto} .categoria .contabil{grid-column:1/-1;grid-row:2} .categoria .tipo{grid-column:1/-1}
+    .tributo{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tributo .nome{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:8px}
+    .tributo .so-largo{display:none} .meses{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px} .mes select{padding:4px 2px}
+    .rot{display:block} .tributo .nome{order:0} .tributo .base{order:1} .tributo .periodo{order:2} .tributo .num{order:3} .tributo .meses{order:4}
+    .barra{padding:8px 10px}
+  }
+  @media (max-width:860px){ .categoria .so-largo{display:none} }
+  @media (min-width:861px){ .so-estreito{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"></div>
+    <div class="tit"><h1>DRE: configuração</h1><span class="empresa">{{NOME}}</span></div>
+    <nav><a href="{{PREFIXO}}/dashboard">Dashboard</a><a href="{{PREFIXO}}/painel">Painel</a></nav>
+  </div>
+  <div id="carregando" class="msg" role="status">carregando…</div>
+  <div id="tela" hidden>
+    <section class="carta falta" id="falta" hidden></section>
+    <div class="duas">
+      <section class="carta">
+        <div class="cab"><h2>Regime tributário</h2><button type="button" data-acao="novo" data-lista="regimes">+ Regime</button></div>
+        <p class="dica">Cada regime vale do mês marcado até começar o próximo.</p>
+        <div id="regimes"></div>
+      </section>
+      <section class="carta">
+        <div class="cab"><h2>Sócios</h2><button type="button" data-acao="novo" data-lista="socios">+ Sócio</button></div>
+        <p class="dica">O saque sai separado por sócio no DRE.</p>
+        <div id="socios"></div>
+      </section>
+    </div>
+    <section class="carta" id="carta-tributos" hidden>
+      <div class="cab"><h2>Tributos do Lucro Presumido</h2><button type="button" data-acao="novo" data-lista="tributos">+ Tributo</button></div>
+      <p class="dica">Preencha com o que a contabilidade informar. Percentual em branco fica como pendência, não conta como zero.</p>
+      <div id="tributos"></div>
+    </section>
+    <section class="carta">
+      <div class="cab"><h2>Categorias</h2><button type="button" data-acao="novo" data-lista="categorias">+ Categoria</button></div>
+      <div id="categorias"></div>
+    </section>
+  </div>
+</div>
+<div class="barra" id="barra" hidden><div class="wrap"><button type="button" class="principal" data-acao="salvar" id="salvar">Salvar</button><div id="msg" class="msg" role="status" aria-live="polite"></div></div></div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const OP = {{OPCOES}};
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const $ = (id) => document.getElementById(id);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+let cfg = null, revisao = 0, mexeu = false, ocupado = false;
+const AGORA = new Date(), ANO = AGORA.getFullYear(), MES_HOJE = ANO + '-' + String(AGORA.getMonth() + 1).padStart(2, '0');
+
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { throw new Error('sem resposta do servidor (a internet caiu?) — tente de novo'); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401 || r.status === 404) throw new Error('a sessão caiu — entre de novo pelo painel');
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+function dizer(t, tipo){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
+
+/* ── os campos: data-c = lista.índice.campo */
+const campo = (c, v, rotulo, extra) => '<input type="text" data-c="' + c + '" value="' + esc(v) + '" aria-label="' + esc(rotulo) + '" ' + (extra || '') + '>';
+const lista = (c, v, opcoes, rotulo) => '<select data-c="' + c + '" aria-label="' + esc(rotulo) + '">' + (v ? '' : '<option value="">escolha…</option>') +
+  Object.keys(opcoes).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(opcoes[k]) + '</option>').join('') + '</select>';
+function mes(c, v, antes, vazioPode){
+  const a = v ? +v.slice(0, 4) : 0, m = v ? +v.slice(5) : 0, anos = [];
+  for (let x = Math.min(2024, a || 2024); x <= Math.max(ANO + 5, a); x++) anos.push(x);
+  return '<div class="mes"><span>' + antes + '</span><select data-mes="' + c + '" data-parte="m" aria-label="' + antes + ': mês">' + (vazioPode ? '<option value="0">sem fim</option>' : '') +
+    MESES.map((n, i) => '<option value="' + (i + 1) + '"' + (i + 1 === m ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+    '<select data-mes="' + c + '" data-parte="a" aria-label="' + antes + ': ano"' + (vazioPode && !v ? ' hidden' : '') + '>' +
+    anos.map((x) => '<option' + (x === a ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>';
+}
+const pct = (v) => (v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : v);
+const tirar = (l, i, classe) => '<button type="button" class="x ' + (classe || '') + '" data-acao="tirar" data-lista="' + l + '" data-i="' + i + '" aria-label="Tirar" title="Tirar">✕</button>';
+const liga = (c, v) => '<label class="liga"><input type="checkbox" data-c="' + c + '"' + (v ? ' checked' : '') + '>ativo</label>';
+
+const LINHA = {
+  regimes: (r, i, c) => '<div class="linha regime">' + lista(c + 'regime', r.regime, OP.regimes, 'Regime') + mes(c + 'de', r.de, 'a partir de') + tirar('regimes', i) + '</div>',
+  socios: (s, i, c) => '<div class="linha socio' + (s.ativo ? '' : ' fora') + '">' + campo(c + 'nome', s.nome, 'Nome do sócio', 'placeholder="nome do sócio" maxlength="60"') + (s.id ? liga(c + 'ativo', s.ativo) : tirar('socios', i)) + '</div>',
+  categorias: (k, i, c) => '<div class="linha categoria' + (k.ativa ? '' : ' fora') + '">' + campo(c + 'nome', k.nome, 'Categoria', 'placeholder="nome da categoria" maxlength="60"') +
+    '<div class="contabil">' + campo(c + 'contabil', k.contabil, 'Nome na contabilidade', 'placeholder="nome na contabilidade" maxlength="80"') + '</div>' +
+    (k.id ? '<span class="tipo so-largo">' + esc(OP.tipos[k.tipo]) + '</span>' : '<div class="tipo">' + lista(c + 'tipo', k.tipo, { despesa: OP.tipos.despesa, receita: OP.tipos.receita }, 'Tipo') + '</div>') +
+    (k.tipo === 'retirada' ? '<span class="msg">fixa</span>' : k.id ? liga(c + 'ativa', k.ativa) : tirar('categorias', i)) + '</div>',
+  tributos: (t, i, c) => '<div class="linha tributo"><div class="nome">' + campo(c + 'nome', t.nome, 'Tributo', 'placeholder="nome do tributo" maxlength="60"') + tirar('tributos', i, 'so-estreito') + '</div>' +
+    '<div class="base">' + lista(c + 'base', t.base, OP.bases, 'Cobrado sobre') + '</div>' +
+    '<div class="num"><span class="rot">presunção %</span>' + campo(c + 'presuncao', pct(t.presuncao), 'Presunção, em %', 'inputmode="decimal" placeholder="%"' + (t.base === 'lucro_presumido' ? '' : ' disabled')) + '</div>' +
+    '<div class="num"><span class="rot">percentual %</span>' + campo(c + 'percentual', pct(t.percentual), 'Percentual', 'inputmode="decimal" placeholder="%"' + (t.base === 'guia' ? ' disabled' : '')) + '</div>' +
+    '<div class="periodo">' + lista(c + 'periodo', t.periodo, OP.periodos, 'Periodicidade') + '</div><div class="meses">' + mes(c + 'de', t.de, 'de') + mes(c + 'ate', t.ate, 'até', true) + '</div>' + tirar('tributos', i, 'so-largo') + '</div>',
+};
+const TITULOS = {
+  categorias: '<div class="linha categoria titulos"><span>Categoria</span><span>Nome na contabilidade</span><span>Tipo</span><span></span></div>',
+  tributos: '<div class="linha tributo titulos"><span>Tributo</span><span>Cobrado</span><span>Presunção %</span><span>Percentual %</span><span>Quando</span><span>Vale</span><span></span></div>',
+};
+const VAZIO = { regimes: 'Nenhum regime marcado ainda.', socios: 'Nenhum sócio ainda.', tributos: 'Nenhum tributo ainda.', categorias: '' };
+const NOVO = {
+  regimes: () => ({ regime: '', de: MES_HOJE }), socios: () => ({ nome: '', ativo: true }), categorias: () => ({ nome: '', tipo: 'despesa', contabil: '', ativa: true }),
+  tributos: () => { const p = cfg.regimes.find((r) => r.regime === 'presumido'); return { nome: '', base: 'receita', presuncao: null, percentual: null, periodo: 'mensal', de: p ? p.de : MES_HOJE, ate: null }; },
+};
+function desenhar(){
+  for (const l of Object.keys(LINHA)) $(l).innerHTML = cfg[l].length ? (TITULOS[l] || '') + cfg[l].map((x, i) => LINHA[l](x, i, l + '.' + i + '.')).join('') : '<div class="vazio">' + VAZIO[l] + '</div>';
+  $('carta-tributos').hidden = !cfg.regimes.some((r) => r.regime === 'presumido') && !cfg.tributos.length;
+}
+function receber(r){
+  cfg = r.config; revisao = r.revisao; mexeu = false;
+  $('falta').hidden = !r.pendencias.length;
+  $('falta').innerHTML = '<strong>Falta configurar</strong><ul>' + r.pendencias.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  $('carregando').hidden = true; $('tela').hidden = false; $('barra').hidden = false;
+  desenhar();
+}
+function mudou(){ mexeu = true; dizer('mudanças não salvas'); }
+/* "0,65" → 0.65 · vazio → null · o que não é número fica como foi escrito (o Salvar diz qual) */
+function numero(t){ const s = String(t == null ? '' : t).trim().replace('%', '').trim(); if (!s) return null; return /^\d{1,3}([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : t; }
+
+document.addEventListener('input', (ev) => {
+  const e = ev.target;
+  if (!cfg || !e.dataset) return;
+  if (e.dataset.mes) {
+    const [l, i, k] = e.dataset.mes.split('.'), par = e.parentNode.querySelectorAll('select'), m = +par[0].value;
+    cfg[l][i][k] = m ? (par[1].value + '-' + String(m).padStart(2, '0')) : null;
+    if (m && par[1].hidden) { par[1].value = cfg[l][i].de.slice(0, 4); par[1].hidden = false; cfg[l][i][k] = par[1].value + '-' + String(m).padStart(2, '0'); }
+    if (!m) par[1].hidden = true;
+    mudou(); return;
+  }
+  if (!e.dataset.c) return;
+  const [l, i, k] = e.dataset.c.split('.');
+  cfg[l][i][k] = e.type === 'checkbox' ? e.checked : (k === 'percentual' || k === 'presuncao') ? numero(e.value) : e.value;
+  mudou();
+  if (e.type === 'checkbox') e.closest('.linha').classList.toggle('fora', !e.checked);
+  if (l === 'regimes' && k === 'regime') $('carta-tributos').hidden = !cfg.regimes.some((r) => r.regime === 'presumido') && !cfg.tributos.length;
+  if (k === 'base') { desenhar(); const s = document.querySelector('[data-c="' + e.dataset.c + '"]'); if (s) s.focus(); }
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!b || b.disabled || !cfg) return;
+  const l = b.dataset.lista;
+  if (b.dataset.acao === 'novo') { cfg[l].push(NOVO[l]()); desenhar(); mudou(); const c = $(l).querySelector('[data-c^="' + l + '.' + (cfg[l].length - 1) + '."]'); if (c) c.focus(); }
+  if (b.dataset.acao === 'tirar') { cfg[l].splice(+b.dataset.i, 1); desenhar(); mudou(); }
+  if (b.dataset.acao === 'salvar') salvar();
+});
+async function salvar(){
+  if (ocupado) return;
+  for (const t of cfg.tributos) for (const k of ['presuncao', 'percentual']) if (typeof t[k] === 'string') { dizer('Não salvou: "' + t[k] + '" não é um percentual (' + (t.nome || 'tributo sem nome') + ')', 'erro'); return; }
+  ocupado = true; $('salvar').disabled = true; dizer('salvando…');
+  /* a tela fica parada enquanto grava: o que fosse digitado agora seria trocado pela resposta */
+  $('tela').inert = true;
+  try { receber(await api('/dre-config-salvar', { revisao, config: cfg })); dizer('✓ salvo', 'ok'); }
+  catch (e) { dizer('Não salvou: ' + e.message, 'erro'); }
+  finally { ocupado = false; $('salvar').disabled = false; $('tela').inert = false; }
+}
+window.addEventListener('beforeunload', (ev) => { if (mexeu) { ev.preventDefault(); ev.returnValue = ''; } });
+api('/dre-config-ler').then(receber).catch((e) => { $('carregando').className = 'msg erro'; $('carregando').textContent = 'Não carregou: ' + e.message; });
+</script>
+</body>
+</html>
