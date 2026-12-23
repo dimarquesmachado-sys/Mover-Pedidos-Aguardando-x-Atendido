@@ -1097,6 +1097,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       /* 03/12: a posição aberta pede o saldo no Bling dos produtos dela (saldosDaPosicao) — não é envio */
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
+      if (caminho.endsWith('/localizacao-ocupacao')) return { ok: true, status: 200, json: async () => ({ ok: true, posicoes: null }) };   /* (22/12: a ocupação por medida, pro mapa — leitura, não envio) */
       /* 03/12: antes de lançar, a tela confere o Bling e onde mais o produto está (acimaDoBling) — leitura, não envio */
       if (/\/localizacao-(produto|saldo)$/.test(caminho)) return { ok: true, status: 200, json: async () => ({ ok: true, locais: [] }) };
       pedidos.push(caminho);
@@ -1438,6 +1439,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       }
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
+      if (caminho.endsWith('/localizacao-ocupacao')) return { ok: true, status: 200, json: async () => ({ ok: true, posicoes: null }) };   /* (22/12: a ocupação por medida, pro mapa — leitura, não envio) */
       pedidos.push(caminho);
       return { ok: true, status: 200, json: async () => ({ ok: true, de: { endereco: 'A-01-01-01', qtd: 8 }, para: { endereco: 'A-01-01-02', qtd: 2 }, bling: { ok: true, localizacao: 'A-01-01-01' } }) };
     };
@@ -1461,6 +1463,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       if (caminho.endsWith('/localizacao-ver')) return { ok: true, status: 200, json: async () => ({ ok: true, endereco: { codigo: /A-01-01-02/.test(u) ? 'A-01-01-02' : 'A-01-01-01', tipo: 'palete', nivel: 1, apto: 1 }, itens }) };
       if (caminho.endsWith('/localizacao-saldos')) return { ok: true, status: 200, json: async () => ({ ok: true, saldos: {} }) };
       if (caminho.endsWith('/localizacao-presenca')) return { ok: true, status: 200, json: async () => ({ ok: true, outros: [] }) };   /* (04/12: o 👤 quem mais está na posição — não é envio) */
+      if (caminho.endsWith('/localizacao-ocupacao')) return { ok: true, status: 200, json: async () => ({ ok: true, posicoes: null }) };   /* (22/12: a ocupação por medida, pro mapa — leitura, não envio) */
       pedidos.push(caminho.replace(/^\/[a-z-]+/, '') + ' ' + (o && o.body));
       return { ok: true, status: 200, json: async () => ({ ok: true, item: null, locais: [], bling: { ok: true, mantida: true } }) };
     };

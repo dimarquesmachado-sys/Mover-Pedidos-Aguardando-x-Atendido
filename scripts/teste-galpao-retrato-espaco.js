@@ -168,6 +168,46 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
   r = await pedir();
   assert.deepStrictEqual([r.o.vizinha.erro, r.o.retrato.vizinha_ok, r.o.retrato.mal_usadas.length, r.o.retrato.com_conta], ['caiu', false, 0, 2]);
   vizinha = null;
+
+  /* ═══ 22/12 — a rota /localizacao-ocupacao: QUANTO CADA POSIÇÃO ESTÁ CHEIA, PRO 🗺️ MAPA ═══ (o dono, com o D-09 "100% · cheio" e
+     18 unidades no nível 01: "como vc sabe q tá cheio? vc analisou posição por posição e comparou tamanho das caixas com o tamanho
+     do vão …?"). A conta por medida de cada posição ({ P1: 8 }), das duas empresas; de quem está logado (só o número da posição —
+     nem produto, nem quantidade); sem a vizinha ou sem as medidas, não se diz */
+  { const pedirOc = async (cookie) => { const res = { writeHead() {}, end() {} }; await h({ headers: { cookie: cookie || 'est' } }, res, new URL('http://x/girassol-backup-offline/localizacao-ocupacao'), 'GET'); return res; };
+    assert.strictEqual((await pedirOc('nao')).st, 401, 'precisa estar logado');
+    let o = await pedirOc('est');
+    assert.deepStrictEqual([o.st, o.o.ok, Object.keys(o.o).sort(), o.o.posicoes[P1], Object.keys(o.o.posicoes).length], [200, true, ['calculado_em', 'ok', 'posicoes'], 8, 2], 'o estoquista lê; a P1: 1/30 + 2/40 = 8%: ' + JSON.stringify(o.o));
+    assert.ok(Object.keys(o.o.posicoes).every((e) => !/^K-/.test(e)) && Object.values(o.o.posicoes).every((n) => Number.isInteger(n)), 'sem a área de defeito; só número');
+    assert.ok(!/DISCO|LIXA|sku|tem|cabem|custo/.test(JSON.stringify(o.o)), 'nem produto, nem quantidade: ' + JSON.stringify(o.o));
+    /* as DUAS empresas: com o da vizinha, a P1 fica mais cheia (0,083 + 5/10 = 58%) — e NADA fica guardado (Codex #1494): quem pede
+       logo depois de um lançamento recebe o de agora, não o de antes */
+    let chamadas = 0;
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (quem, rota, method) => { chamadas++; assert.deepStrictEqual([rota, method], ['/localizacao-espaco', 'GET']); return { st: 200, corpo: { ok: true, itens: [{ endereco: P1, sku: 'BANQUETA', capacidade: { caixas: 10, tem: 5, fonte: 'posicao' } }] } }; } } };
+    o = await pedirOc();
+    assert.deepStrictEqual([o.o.posicoes[P1], chamadas], [58, 1], 'o pedido seguinte, no mesmo instante: já com o da vizinha');
+    o = await pedirOc('ok'); assert.deepStrictEqual([o.o.posicoes[P1], chamadas], [58, 2], 'cada pedido lê de novo (o admin também lê)');
+    /* a posição em que um item não tem a conta: NÃO entra (não se sabe — o mapa trata) */
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 200, corpo: { ok: true, itens: [{ endereco: P1, sku: 'SEM', capacidade: null }] } }) } };
+    o = await pedirOc();
+    assert.deepStrictEqual([o.o.posicoes[P1], Object.keys(o.o.posicoes).length], [undefined, 1], 'a P1 com um item sem a conta: fora');
+    /* a vizinha fora do ar, ou as medidas dela sem ler: não se diz (a posição pode ter o dela) — e o que não leu não fica guardado */
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 500, corpo: { ok: false, erro: 'caiu segredo-interno' } }) } };
+    o = await pedirOc();
+    assert.deepStrictEqual([o.st, o.o.ok, o.o.posicoes, o.o.erro], [200, true, null, 'sem o estoque contado da GOOD Import'], 'sem a vizinha: não se diz, e o erro dela não vaza');
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => { throw new Error('estourou segredo-interno'); } } };
+    o = await pedirOc();
+    assert.deepStrictEqual([o.st, o.o.ok, o.o.posicoes, /segredo/.test(JSON.stringify(o.o))], [200, true, null, false], 'a vizinha que estoura: não se diz, sem o texto do erro');
+    vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async () => ({ st: 200, corpo: { ok: true, itens: [], medidas_erro: 'as medidas das posições não leram' } }) } };
+    o = await pedirOc();
+    assert.deepStrictEqual([o.o.posicoes, o.o.erro], [null, 'sem o estoque contado da GOOD Import'], 'as medidas da vizinha sem ler: idem');
+    vizinha = null;
+    o = await pedirOc();
+    assert.strictEqual(o.o.posicoes[P1], 8, 'voltou: lê na hora');
+    /* as medidas daqui que não leem: não se diz */
+    medidasQuebram = true; o = await pedirOc(); medidasQuebram = false;
+    assert.deepStrictEqual([o.st, o.o.posicoes, o.o.erro], [200, null, 'as medidas das posições não leram']);
+    /* e o retrato inteiro continua só do admin */
+    assert.strictEqual((await pedir('est')).st, 403); }
   GM.todas = todasOrig;
 
   /* ═══ a aba 📏 Espaço (as peças de produção e a tela montada) ═══ */

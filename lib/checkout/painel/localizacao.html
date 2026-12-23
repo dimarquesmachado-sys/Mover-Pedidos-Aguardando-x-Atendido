@@ -2604,6 +2604,27 @@ function pintarOutrosLocais(){
    A resposta que chega entra se for MAIS NOVA que a que está na tela e não for de antes do último lançamento desta página
    (vezLancou) — a de um toque anterior que chega antes da do toque seguinte já serve (não espera a outra); o erro só entra
    se for o do último pedido (um pedido mais novo ainda pode dar certo) */
+/* 22/12 — a ocupação de cada posição PELAS MEDIDAS (GET /localizacao-ocupacao: { 'D-09-03-02': 71 }), pro prédio do mapa dizer
+   quanto está cheio de verdade (o dono: "como vc sabe q tá cheio?"). null: ainda não chegou ou não leu — o mapa diz "ocupadas" */
+let ocupMedida = null, vezOcup = 0, ocupPedidaEm = 0;
+const OCUP_VELHA_MS = 60000, OCUP_DE_NOVO_MS = 15000;
+/* (Codex #1494) pedir de novo NÃO depende de o estoque ter mudado: a medida do vão ou da caixa muda sem ele, e o pedido que falhou
+   tem que voltar. O estoque mudou: na hora. Senão, a cada volta à tela (o toque, o voltar à aba): a que tem com mais de 1 min, a que
+   não veio com mais de 15 s — sem um pedido a cada toque */
+function refrescarOcupacao(mudou){
+  const idade = Date.now() - ocupPedidaEm;
+  if (mudou || !(idade >= 0) || idade > (ocupMedida ? OCUP_VELHA_MS : OCUP_DE_NOVO_MS)) carregarOcupacao();
+}
+async function carregarOcupacao(){
+  const vez = ++vezOcup;
+  ocupPedidaEm = Date.now();
+  try {
+    const j = await api('/localizacao-ocupacao');
+    if (vez !== vezOcup) return;
+    ocupMedida = j && j.posicoes && typeof j.posicoes === 'object' ? j.posicoes : null;
+  } catch (e) { if (vez !== vezOcup) return; ocupMedida = null; }
+  marcar();
+}
 let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
 let vezNaTela = 0, vezLancou = 0;   /* o pedido cuja resposta está na tela; o do último lançamento/movimento (ou o da abertura) */
 let assinaturaTudo = null;   /* o estoque contado que está na tela, como veio (pra saber se a resposta nova mudou alguma coisa) */
@@ -2624,6 +2645,7 @@ async function carregarTudo(modo){
     const ass = JSON.stringify([j.produtos, j.vizinha || null]);
     mudou = !(indice && !erroTudo && ass === assinaturaTudo);
     if (mudou) { indice = INV.indexar(j.produtos); erroTudo = ''; vizinhaTudo = j.vizinha || null; assinaturaTudo = ass; }
+    refrescarOcupacao(mudou);   /* (22/12) a ocupação por medida, pro prédio do mapa — repinta ao chegar */
   } catch (e) {
     if (vez !== vezTudo || vez <= vezNaTela) return;
     if (modo === 'vista') return;   /* (a volta à vista que não deu certo: fica como estava) */
@@ -2631,6 +2653,7 @@ async function carregarTudo(modo){
     /* não carregou: o que estava na tela pode ser de antes de um lançamento/movimento — sai; o aviso (com Tentar de novo)
        fica embaixo do submenu, à vista em qualquer modo, e o prédio/a rua abertos mostram "…" no lugar dos números */
     indice = null; erroTudo = e.message || 'erro'; vizinhaTudo = null; assinaturaTudo = null;
+    ocupMedida = null; vezOcup++;   /* (22/12) sem o estoque, a ocupação por medida que estava (ou a que vem vindo) não vale */
   }
   const esperava = tudoEmVoo;
   tudoEmVoo = false;
@@ -2664,7 +2687,7 @@ function marcar(){
   const acende = new Set(acesos.concat(predioAberto ? [predioAberto] : []));
   const pinta = (b) => {
     const c = b.dataset.predio;
-    b.classList.toggle('tem', !!tem[c]); OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe, INV.pesoDoPredio);   /* (12/12: e o ⚖️ peso no título) */   /* (sem o estoque da outra empresa do galpão, quanto o prédio está cheio não se sabe) */
+    b.classList.toggle('tem', !!tem[c]); OC.pintar(b, porCodigo[c], vizinhaTudo && vizinhaTudo.erro ? null : indice, INV.posicoesDe, INV.pesoDoPredio, ocupMedida);   /* (12/12: e o ⚖️ peso no título) */   /* (sem o estoque da outra empresa do galpão, quanto o prédio está cheio não se sabe) */
     b.setAttribute('aria-pressed', String(acende.has(c)));
   };
   document.querySelectorAll('#planta .pl, #mapa .cel').forEach(pinta);

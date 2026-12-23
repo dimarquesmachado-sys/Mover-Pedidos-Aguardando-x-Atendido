@@ -33,6 +33,25 @@ assert.deepStrictEqual([OC.ocupacao(A02, null, INV.posicoesDe), OC.ocupacao(A02,
     'o nível em chapa: cheio com o lugar dele contando um (o apartamento 02 do nível em chapa não existe)'); }
 assert.deepStrictEqual([0, 1, 30, 31, 60, 61, 89, 90, 100].map(OC.faixa), [0, 1, 1, 2, 2, 3, 3, 4, 4], 'as faixas: até 30 · até 60 · abaixo de 90 · 90 pra cima');
 
+/* ═══ A2 ═══ 22/12 — POR MEDIDA (o dono, com o D-09 "6 de 6 posições com estoque (100% · cheio)" e 18 unidades no nível 01: "como vc
+   sabe q tá cheio? vc analisou posição por posição e comparou tamanho das caixas com o tamanho do vão …?"): com a ocupação de cada
+   posição pela conta das medidas, o prédio é a MÉDIA das posições — a vazia 0, a que tem a conta vale ela (até 100), a que tem
+   estoque e não tem a conta vale 100 e é dita */
+{ const D09 = { codigo: 'D-09', niveis: 3, aptos: 2, tipo: 'palete' }, seis = INV.posicoesDe(D09), ind = indice(seis);
+  assert.strictEqual(seis.length, 6);
+  assert.deepStrictEqual(OC.ocupacao(D09, ind, INV.posicoesDe), { com: 6, total: 6, pct: 100, faixa: 4 }, 'sem a medida: como era (posições com algo)');
+  const med = { 'D-09-01-01': 5, 'D-09-01-02': 5, 'D-09-02-01': 60, 'D-09-02-02': 100, 'D-09-03-01': 80, 'D-09-03-02': 71 };
+  assert.deepStrictEqual(OC.ocupacao(D09, ind, INV.posicoesDe, med), { com: 6, total: 6, pct: 54, faixa: 2, medida: true, sem_medida: 0 }, 'as 6 com estoque, pela medida: (5+5+60+100+80+71)/6 = 54% — metade, não "cheio"');
+  /* a vazia vale 0; a que passa de 100 (a conta que não fecha) conta 100; a sem a conta conta 100 e é dita */
+  assert.deepStrictEqual(OC.ocupacao(D09, indice(seis.slice(0, 3)), INV.posicoesDe, { 'D-09-01-01': 30, 'D-09-01-02': 250 }), { com: 3, total: 6, pct: 38, faixa: 2, medida: true, sem_medida: 1 },
+    '3 de 6 com estoque: 30 + 100 (a de 250) + 100 (sem medida) + 3 vazias = 230/6 = 38%');
+  assert.deepStrictEqual(OC.ocupacao(D09, ind, INV.posicoesDe, {}), { com: 6, total: 6, pct: 100, faixa: 4, medida: true, sem_medida: 6 }, 'a conta chegou e nenhuma posição tem medida: 100%, as 6 ditas');
+  assert.deepStrictEqual(OC.ocupacao(D09, indice([]), INV.posicoesDe, med), { com: 0, total: 6, pct: 0, faixa: 0, medida: true, sem_medida: 0 }, 'a medida de posição que não tem mais estoque não conta: vazio');
+  assert.deepStrictEqual(OC.ocupacao(D09, indice(['D-09-01-01']), INV.posicoesDe, { 'D-09-01-01': 1 }).pct, 1, 'quase nada: aparece um fio (1%)');
+  for (const ruim of [null, undefined, 'x', 7]) assert.deepStrictEqual(OC.ocupacao(D09, ind, INV.posicoesDe, ruim), { com: 6, total: 6, pct: 100, faixa: 4 }, 'a medida que não veio (' + ruim + '): como era');
+  for (const ruim of [null, 'x', NaN, -3, Infinity]) assert.strictEqual(OC.ocupacao(D09, indice(['D-09-01-01']), INV.posicoesDe, { 'D-09-01-01': ruim }).sem_medida, 1, 'o valor que não é número (' + ruim + '): sem medida');
+  assert.strictEqual(OC.ocupacao(D09, null, INV.posicoesDe, med), null, 'sem o índice: não se sabe, com a medida ou sem'); }
+
 /* ═══ B ═══ o botão */
 class Bt {
   constructor(title) { this.title = title; this.cls = new Set(['pl', 'tem']); this.style = { setProperty: (k, v) => { this.style[k] = v; } }; this.attrs = {}; }
@@ -78,5 +97,17 @@ const doc = () => { const els = {}; const el = (id) => els[id] || (els[id] = Obj
   delete global.localStorage;
   assert.deepStrictEqual([OC.lembrado(), OC.aplicar(doc(), 'cores', true)], ['copo', 'cores'], 'sem armazenamento nenhum'); }
 assert.deepStrictEqual(OC.aplicar({ getElementById: () => null }, 'cores'), 'cores', 'a tela sem a barra (a vista do produto): nada quebra');
+
+/* (22/12) o botão pela medida: a água e a faixa pela média, e o título diz que é pelas medidas, quantas têm estoque e as sem medida */
+{ const D09 = { codigo: 'D-09', niveis: 3, aptos: 2, tipo: 'palete' }, seis = INV.posicoesDe(D09), ind = indice(seis);
+  const b = new Bt('D-09: 3 níveis × 2 apartamentos');
+  OC.pintar(b, D09, ind, INV.posicoesDe, null, { 'D-09-01-01': 5, 'D-09-01-02': 5, 'D-09-02-01': 60, 'D-09-02-02': 100, 'D-09-03-01': 80, 'D-09-03-02': 71 });
+  assert.deepStrictEqual([b.style['--ocup'], [...b.cls].sort(), b.title], ['54%', ['oc2', 'pl', 'tem'], 'D-09: 3 níveis × 2 apartamentos — 📦 54% cheio pelas medidas (metade) · 6 de 6 posições com estoque']);
+  OC.pintar(b, D09, ind, INV.posicoesDe, null, { 'D-09-01-01': 5 });
+  assert.strictEqual(b.title, 'D-09: 3 níveis × 2 apartamentos — 📦 84% cheio pelas medidas (quase cheio) · 6 de 6 posições com estoque · 5 sem medida (contam como cheias)', 'pintar de novo não repete; as sem medida ditas');
+  OC.pintar(b, D09, indice(seis.slice(0, 2)), INV.posicoesDe, null, { 'D-09-01-01': 50 });
+  assert.strictEqual(b.title, 'D-09: 3 níveis × 2 apartamentos — 📦 25% cheio pelas medidas (bastante espaço) · 2 de 6 posições com estoque · 1 sem medida (conta como cheia)');
+  OC.pintar(b, D09, ind, INV.posicoesDe, null, null);
+  assert.strictEqual(b.title, 'D-09: 3 níveis × 2 apartamentos — 📦 6 de 6 posições com estoque (100% · cheio)', 'a medida que deixou de vir: volta ao de antes'); }
 
 console.log('ok — 🥛 / 🎨 a ocupação de cada prédio no 🗺️ Mapa: as posições com estoque ÷ as do prédio, as faixas, o botão pintado e o modo lembrado');
