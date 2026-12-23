@@ -198,6 +198,25 @@ const avisos = () => (p.h().match(/<div class="pl-it pl-mudou">.*?<\/div>/g) || 
   muda = 'P-02-01-01'; await p.relogioDoPlano();
   assert.deepStrictEqual(avisos().map((x) => x.replace(/\d\d:\d\d/, 'HH:MM')), ['<div class="pl-it pl-mudou">🔄 <b>Mudou às HH:MM</b> · <span class="nw">BB2</span>: era <b class="nw">P-01-01-01</b></div>'], 'dois produtos: só o que mudou é avisado, com o SKU dele');
 
+  /* (K, o Codex no #1540) um aviso POR PRODUTO: o de um não apaga o do outro; o mesmo produto mudando de novo troca o dele; o plano
+     que para no meio não deixa o aviso sem dizer de quem é; o produto todo guardado perde o aviso */
+  { const lim = (x) => x.replace(/\d\d:\d\d/, 'HH:MM').replace(/<\/?(div|b|span)[^>]*>/g, '');
+    const onde2 = { AA1: 'Q-01-01-01', BB2: 'P-02-01-01' }; let falha = null;
+    notas = [nota(71, [it('AA1', 2), it('BB2', 3)])];
+    p = montar({ lista: est.lista, onde: (sku, qtd) => (sku === falha ? null : plano(sku, qtd, onde2[sku])) }); await folga();
+    onde2.AA1 = 'Q-02-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-01-01-01']);
+    onde2.BB2 = 'P-03-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-01-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o BB2 mudou depois: o aviso do AA1 fica (um por produto)');
+    onde2.AA1 = 'Q-03-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-02-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o AA1 mudou de novo: o aviso DELE é trocado (a posição de antes é a última que a tela mostrou)');
+    falha = 'BB2'; await p.relogioDoPlano();
+    assert.ok(p.h().includes('O plano parou aqui'), 'o plano parou no BB2');
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-02-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o plano que parou no meio: os avisos ficam, cada um com o SKU dele (nunca o de um em cima do outro sem nome)');
+    falha = null; notas = [nota(71, [it('AA1', 2, 2), it('BB2', 3)])];   /* o AA1 foi todo guardado */
+    await p.recarregar(); await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o produto todo guardado perde o aviso; a nota continua de vários produtos (o SKU segue dito)'); }
+
   /* ═══ H — o plano que a pessoa acabou de abrir (ainda montando) não é pedido por cima ═══ */
   notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null;
   p = montar(est); await folga();

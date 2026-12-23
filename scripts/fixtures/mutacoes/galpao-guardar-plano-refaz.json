@@ -85,8 +85,8 @@
   {
    "nome": "r15 o novo nunca troca o velho",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
-   "para": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); mostrar(ultima); }"
+   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }",
+   "para": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p, pendentesDe(n)); mostrar(ultima); }"
   },
   {
    "nome": "r17 dois refazeres correm juntos",
@@ -121,8 +121,8 @@
   {
    "nome": "r22 o plano fechado no meio do refazer volta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
-   "para": "        { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }"
+   "de": "        if (!p.carregando) { p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }",
+   "para": "        { p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }"
   },
   {
    "nome": "r23 o plano que ainda está montando é pedido de novo por cima",
@@ -199,26 +199,8 @@
   {
    "nome": "r35 a posição que mudou não é avisada",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "{ p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }",
+   "de": "{ p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }",
    "para": "{ p.mudou = null; planos[id] = p; mostrar(ultima); }"
-  },
-  {
-   "nome": "r36 avisa mesmo sem mudar",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": ".filter((k) => a[k] && a[k].pos !== b[k].pos)",
-   "para": ".filter((k) => a[k])"
-  },
-  {
-   "nome": "r37 o aviso some na atualização seguinte",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  return itens.length ? { em: novo.refeito, itens } : antes;",
-   "para": "  return itens.length ? { em: novo.refeito, itens } : null;"
-  },
-  {
-   "nome": "r38 o aviso diz a posição nova como se fosse a de antes",
-   "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "era: a[k].pos }));",
-   "para": "era: b[k].pos }));"
   },
   {
    "nome": "r39 o aviso não aparece na tela",
@@ -227,16 +209,58 @@
    "para": "  if (true) return '';"
   },
   {
-   "nome": "r40 o plano de vários produtos não diz qual mudou",
+   "nome": "r36 avisa mesmo sem mudar",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  const varios = p.linhas.length > 1;",
+   "de": "    if (!a[k] || a[k].pos === b[k].pos) continue;",
+   "para": "    if (!a[k]) continue;"
+  },
+  {
+   "nome": "r37 o aviso some na atualização seguinte",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const avisos = (Array.isArray(velho.mudou) ? velho.mudou : []).filter((x) => pendentes.has(x.k));",
+   "para": "  const avisos = [];"
+  },
+  {
+   "nome": "r38 o aviso diz a posição nova como se fosse a de antes",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "era: a[k].pos, em: novo.refeito };",
+   "para": "era: b[k].pos, em: novo.refeito };"
+  },
+  {
+   "nome": "r40 a nota de vários produtos não diz qual mudou",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const varios = new Set(n.itens.filter(guardavel).map((it) => chave(it.codigo))).size > 1;",
    "para": "  const varios = false;"
   },
   {
-   "nome": "r41 o plano de um produto só repete o SKU (linha a mais no celular)",
+   "nome": "r41 a nota de um produto só repete o SKU (linha a mais no celular)",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "  const varios = p.linhas.length > 1;",
+   "de": "  const varios = new Set(n.itens.filter(guardavel).map((it) => chave(it.codigo))).size > 1;",
    "para": "  const varios = true;"
+  },
+  {
+   "nome": "r42 o SKU do aviso depende do que o plano conseguiu montar (Codex #1540)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const varios = new Set(n.itens.filter(guardavel).map((it) => chave(it.codigo))).size > 1;",
+   "para": "  const varios = p.linhas.length > 1;"
+  },
+  {
+   "nome": "r43 o mesmo produto mudando de novo empilha avisos",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (i >= 0) avisos[i] = novoAviso; else avisos.push(novoAviso);",
+   "para": "    avisos.push(novoAviso);"
+  },
+  {
+   "nome": "r44 o produto todo guardado continua com o aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".filter((x) => pendentes.has(x.k));",
+   "para": ".filter((x) => true);"
+  },
+  {
+   "nome": "r45 o aviso novo apaga o dos outros produtos (Codex #1540)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (i >= 0) avisos[i] = novoAviso; else avisos.push(novoAviso);",
+   "para": "    avisos.length = 0; avisos.push(novoAviso);"
   }
  ]
 }

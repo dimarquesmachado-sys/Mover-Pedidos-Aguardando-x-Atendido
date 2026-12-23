@@ -752,16 +752,26 @@ const PLANO_REFAZ_MS = 120000, PLANO_VOLTA_MS = 30000;
 /* 23/12 — O AVISO DE QUE A POSIÇÃO MUDOU (o dono: "se o estoquista tiver a tela aberta no A GUARDAR, e nisso 1 posição muda, aí sim acho q
    vale avisar. se não, deixa atualizando e já era. se nada mudar, nada tb muda pro estoquista e segue a vida"). O plano refeito é
    comparado com o que estava na tela, produto por produto (as posições da casa, da reserva e das soltas): o que mudou fica DITO no plano,
-   com a posição de antes e a hora — e continua dito nas atualizações seguintes (ele pode estar no caminho), até a pessoa fechar o plano.
+   com a posição de antes e a hora — e continua dito nas atualizações seguintes (ele pode estar no caminho), até a pessoa fechar o plano
+   ou guardar o produto todo.
    Só compara o produto que tem resposta do servidor NOS DOIS planos: o que parou no meio (sem a resposta dele) não diz que mudou — não se
    sabe — e o aviso que já havia fica */
 const posDoPlano = (p) => { const m = {}; for (const l of p.linhas) if (l.r && l.it) m[chave(l.it.codigo)] = { sku: l.it.codigo, pos: usadasDe(l.r).slice().sort().join(', ') }; return m; };
-function oQueMudou(velho, novo){
-  const antes = velho.mudou || null;
+/* (o Codex, #1540) um aviso POR PRODUTO, cada um com a hora dele: o que mudou agora entra (ou troca o dele), e os dos OUTROS produtos
+   ficam — numa nota de vários, o aviso de um não apaga o do outro. `pendentes`: os produtos que a nota ainda tem pra guardar — o aviso
+   do que já foi todo guardado sai */
+function oQueMudou(velho, novo, pendentes){
   const a = posDoPlano(velho), b = posDoPlano(novo);
-  const itens = Object.keys(b).filter((k) => a[k] && a[k].pos !== b[k].pos).map((k) => ({ sku: b[k].sku, era: a[k].pos }));
-  return itens.length ? { em: novo.refeito, itens } : antes;
+  const avisos = (Array.isArray(velho.mudou) ? velho.mudou : []).filter((x) => pendentes.has(x.k));
+  for (const k of Object.keys(b)) {
+    if (!a[k] || a[k].pos === b[k].pos) continue;
+    const i = avisos.findIndex((x) => x.k === k), novoAviso = { k, sku: b[k].sku, era: a[k].pos, em: novo.refeito };
+    if (i >= 0) avisos[i] = novoAviso; else avisos.push(novoAviso);
+  }
+  return avisos.length ? avisos : null;
 }
+/* os produtos (com SKU) que a nota ainda tem pra guardar */
+const pendentesDe = (n) => new Set(n.itens.filter((it) => guardavel(it) && faltaDe(it) > 0).map((it) => chave(it.codigo)));
 let refazendo = false, refazerDeNovo = false, refazDepois = false, planoRefeitoEm = Date.now();
 async function refazerPlanos(){
   if (refazendo) { refazerDeNovo = true; return; }   /* (um por vez: o pedido que chega no meio roda depois. A fila dos planos que abrem sozinhos corre ao lado: ela só monta o que ainda não tem plano, e o que está montando não é refeito) */
@@ -775,7 +785,7 @@ async function refazerPlanos(){
         if (!velho || velho.carregando || !n) continue;   /* (o que ainda está montando já é o de agora; a nota sem o que guardar não pede nada: montarPlano só pede o que falta) */
         const p = { linhas: [], carregando: true, parado: null, refeito: new Date().toISOString() };
         await montarPlano(n, p, () => planos[id] === velho);
-        if (!p.carregando) { p.mudou = oQueMudou(velho, p); planos[id] = p; mostrar(ultima); }   /* (só termina — `carregando` false — o que ainda valia: o fechado no meio para montando e é jogado fora) */
+        if (!p.carregando) { p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }   /* (só termina — `carregando` false — o que ainda valia: o fechado no meio para montando e é jogado fora) */
       }
     } while (refazerDeNovo);
   } finally { refazendo = false; planoRefeitoEm = Date.now(); }
@@ -811,15 +821,17 @@ function planoItemHtml(l){
   return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
 }
 /* (23/12) a posição que MUDOU numa atualização sozinha: dita no alto do plano, com a de antes */
-function mudouHtml(p){
+function mudouHtml(p, n){
   if (!p.mudou) return '';
-  const varios = p.linhas.length > 1;   /* (o plano de um produto só — quase toda devolução — não repete o SKU: cabe em uma linha no celular) */
-  return p.mudou.itens.map((x) => '<div class="pl-it pl-mudou">🔄 <b>Mudou às ' + esc(horaDe(p.mudou.em).slice(-5)) + '</b> · ' + (varios ? '<span class="nw">' + esc(x.sku) + '</span>: ' : '') + 'era ' + (x.era ? '<b class="nw">' + esc(x.era) + '</b>' : 'sem lugar') + '</div>').join('');
+  /* (o Codex, #1540) o SKU só fica de fora na nota de UM produto só (quase toda devolução: cabe em uma linha no celular) — pela NOTA, não
+     pelo que o plano conseguiu montar: o plano que parou no meio não deixa o aviso de um produto em cima de outro sem dizer de quem é */
+  const varios = new Set(n.itens.filter(guardavel).map((it) => chave(it.codigo))).size > 1;
+  return p.mudou.map((x) => '<div class="pl-it pl-mudou">🔄 <b>Mudou às ' + esc(horaDe(x.em).slice(-5)) + '</b> · ' + (varios ? '<span class="nw">' + esc(x.sku) + '</span>: ' : '') + 'era ' + (x.era ? '<b class="nw">' + esc(x.era) + '</b>' : 'sem lugar') + '</div>').join('');
 }
 function planoHtml(n){
   const p = planos[n.id];
   if (!p || n.fora || n.completa) return '';   /* (a nota que saiu da lista do guardar — não vem, ou toda guardada — não mostra o plano velho) */
-  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + mudouHtml(p) + p.linhas.map(planoItemHtml).join('');
+  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + mudouHtml(p, n) + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
   /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */
