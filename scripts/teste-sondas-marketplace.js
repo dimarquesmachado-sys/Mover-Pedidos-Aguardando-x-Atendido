@@ -148,6 +148,23 @@ const mlDeMentira = (extra) => {
     assert.deepStrictEqual([promo.http, promo.resposta, r.passos.indexOf(promo) < r.passos.length - 1], [403, { message: 'forbidden', status: 403 }, true]);
     assert.ok(/SÓ LEITURA/.test(r.leia) && /Erro num passo .* é informação/.test(r.leia));
 
+    /* 23/12: de cada promoção da conta, os 5 primeiros anúncios — id e tipo só no formato certo, no máximo 8 */
+    {
+      const lista = [{ id: 'LGH-MLB1000', type: 'LIGHTNING' }, { id: 'P-MLB17937044', type: 'SMART' }, { id: '../../orders', type: 'DEAL' }, { id: 'P-MLB2', type: 'deal;x' }];
+      for (let i = 0; i < 10; i++) lista.push({ id: 'P-MLB9' + i, type: 'DEAL' });
+      const mp = mlDeMentira((c) => {
+        if (c.startsWith('/seller-promotions/users/')) return J({ results: lista, paging: { total: lista.length } });
+        if (c.startsWith('/seller-promotions/promotions/')) return J({ results: [{ id: 'MLB1001', status: 'started', price: 90, original_price: 100, meli_percentage: 5, seller_percentage: 5 }] });
+        return undefined;
+      });
+      const rp = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: mp.fetch, hoje: '2026-12-23', oque: 'promocoes' });
+      const pedidos = rp.passos.filter((x) => x.grupo === 'promocoes').map((x) => x.pedido);
+      assert.strictEqual(pedidos.length, 9, JSON.stringify(pedidos));
+      assert.deepStrictEqual(pedidos.slice(1, 3), ['GET /seller-promotions/promotions/LGH-MLB1000/items?promotion_type=LIGHTNING&app_version=v2&limit=5', 'GET /seller-promotions/promotions/P-MLB17937044/items?promotion_type=SMART&app_version=v2&limit=5']);
+      assert.ok(!pedidos.some((x) => /orders|deal;x/.test(x)), 'id ou tipo fora do formato virou caminho');
+      assert.strictEqual(rp.passos[2].resposta.results[0].meli_percentage, 5);
+    }
+
     /* `oque` roda um grupo só (e nome desconhecido roda todos) */
     for (const [oque, grupos, n] of [['full', ['full'], 5], ['ADS', ['ads'], 4], ['promocoes', ['promocoes'], 2], ['anuncios', ['anuncios'], 6], ['qualquer', ['anuncios', 'full', 'promocoes', 'ads'], 14], ['', ['anuncios', 'full', 'promocoes', 'ads'], 14]]) {
       const m2 = mlDeMentira(); const r2 = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: m2.fetch, hoje: '2026-11-15', oque });
