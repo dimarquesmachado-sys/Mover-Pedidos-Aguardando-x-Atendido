@@ -255,6 +255,36 @@
    "arquivo": "lib/checkout/chat-analise.js",
    "de": "    if (corpo && corpo.consulta != null) {",
    "para": "    if (false && corpo && corpo.consulta != null) {"
+  },
+  {
+   "nome": "g6 o total de 429 do dia pela lista dos últimos (para em 20)",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "avisos_429_hoje: total429,",
+   "para": "avisos_429_hoje: u.length,"
+  },
+  {
+   "nome": "g7 a rodada do Magalu cortada pelo reinício sai em andamento",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "em_andamento: e.fim ? false : rodando,",
+   "para": "em_andamento: !e.fim,"
+  },
+  {
+   "nome": "g8 a vigia do Full lida pelo id do contrato",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "M._lerVigia((typeof M._empresaCanonica === 'function' && M._empresaCanonica(id)) || id)",
+   "para": "M._lerVigia(id)"
+  },
+  {
+   "nome": "g9 a rodada interrompida não é dita",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "(rodando === null ? null : !rodando)",
+   "para": "(false)"
+  },
+  {
+   "nome": "g10 sem contador, o total de 429 vira zero",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ": (u.length ? null : 0);",
+   "para": ": 0;"
   }
  ]
 }

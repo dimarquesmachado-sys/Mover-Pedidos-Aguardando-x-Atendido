@@ -432,20 +432,47 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       } finally { if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes; if (antesApi !== undefined) process.env[C.ENV_CHAVE] = antesApi; }
 
       /* a saúde: só estado, campo a campo; a peça que quebra diz que não deu pra ler */
+      let rodandoMagalu = false, fimMagalu = null, mlQuebrado = true; const contasLidas = [], vigiasLidas = [];
       const S = CONS.criarSaude({
-        ritmo: () => ({ _interno: { estado: (id) => ({ ok: true, conta: id, dia: '2026-12-23', usadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, pausa_s: 0, pausa_fundo_s: 30, degrau: 1,
-          por_servico: { 'girassol.f1': { permitidas: 100, negadas: 0, avisos_429: 30 }, 'girassol.f2': { avisos_429: 5 } }, ultimos_429: [{ em: 'a', servico: 's1' }, { em: 'b', servico: 's2', fichas_no_segundo: 3 }], avisos_429_com_porteiro_folgado: 2 }) } }),
+        /* 25 avisos de 429 no dia, e o porteiro só guarda os 20 últimos na lista (Codex #1515): o total é o dos contadores */
+        ritmo: () => ({ _interno: { contaCanonica: (n) => (n === 'amb' ? 'ambtotal' : n === 'girassol' ? 'girassol' : null), estado: (id) => { contasLidas.push(id); return { ok: true, conta: id, dia: '2026-12-23', usadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, pausa_s: 0, pausa_fundo_s: 30, degrau: 1,
+          por_servico: { 'girassol.f1': { permitidas: 100, negadas: 1, avisos_429: 18, nome: 'girassol.f1' }, 'girassol.f3': { permitidas: 5, negadas: 0, avisos_429: 7, nome: 'girassol.f3' } },
+          ultimos_429: Array.from({ length: 20 }, (_, i) => ({ em: 'h' + i, servico: 's' + i, fichas_no_segundo: 3 })), avisos_429_com_porteiro_folgado: 2, avisos_429_sem_ficha: 4 }; } } }),
         canario: () => ({ temAlerta: () => true, lerEstado: () => ({ verificadoEm: 'v', modulos: { good: { nome: 'GOOD', estado: 'quebrado', em: 'e', erro: 'request to https://bling/x?k=SEGREDO failed' } } }) }),
-        magalu: () => ({ _interno: { nfLerEstado: () => ({ origem: 'cron', inicio: 'i', fim: null, resultado: [{ empresa: 'good', ok: false, erro: 'sem resposta', prazo: true, link: 'https://x/zip?k=SEGREDO' }] }) } }),
-        mlFull: () => { throw new Error('módulo não carregou'); },
+        magalu: () => ({ _interno: { nfRodando: () => rodandoMagalu, nfLerEstado: () => ({ origem: 'cron', inicio: 'i', fim: fimMagalu, resultado: [{ empresa: 'good', ok: false, erro: 'sem resposta', prazo: true, link: 'https://x/zip?k=SEGREDO' }] }) } }),
+        mlFull: () => { if (mlQuebrado) throw new Error('módulo não carregou'); return { _interno: { _empresaCanonica: (n) => (n === 'ambtotal' ? 'amb' : n), _lerVigia: (n) => { vigiasLidas.push(n); return n === 'amb' ? { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21' } : {}; } } }; },
         processoDesde: () => 'desde',
       });
       const s = await S([{ id: 'girassol' }]);
       assert.strictEqual(s.processo_no_ar_desde, 'desde');
-      assert.deepStrictEqual(s.porteiro_do_bling.por_empresa.girassol, { dia: '2026-12-23', chamadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, em_pausa_por_429_s: 0, fundo_em_pausa_s: 30, degrau: 1,
-        por_servico_hoje: { 'girassol.f1': { permitidas: 100, negadas: 0, avisos_429: 30 }, 'girassol.f2': { avisos_429: 5 } }, avisos_429_hoje: 35, ultimo_429: { em: 'b', servico: 's2' }, avisos_429_com_porteiro_folgado: 2 });
+      const pg = s.porteiro_do_bling.por_empresa.girassol;
+      assert.strictEqual(pg.avisos_429_hoje, 25, 'o total de 429 do dia saiu do tamanho da lista dos últimos (que para em 20)');
+      assert.deepStrictEqual(pg.ultimo_429, { em: 'h19', servico: 's19' });
+      assert.deepStrictEqual(Object.assign({}, pg, { por_servico_hoje: null }), { dia: '2026-12-23', chamadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, em_pausa_s: 0, fundo_em_pausa_s: 30, degrau: 1,
+        por_servico_hoje: null, avisos_429_hoje: 25, ultimo_429: { em: 'h19', servico: 's19' }, avisos_429_com_porteiro_folgado: 2, avisos_429_sem_como_classificar: 4 });
+      assert.strictEqual(pg.por_servico_hoje['girassol.f3'].avisos_429, 7);
+      /* sem contador por serviço: com 429 na lista o total é "sem dado"; sem nenhum, zero */
+      {
+        const base = { ok: true, dia: 'd', usadas_no_dia: 1, pausa_s: 0, pausa_fundo_s: 0, degrau: 0 };
+        const com = async (est) => (await CONS.criarSaude({ ritmo: () => ({ _interno: { estado: () => Object.assign({}, base, est) } }), canario: () => ({ temAlerta: () => false, lerEstado: () => ({}) }), magalu: () => ({ _interno: { nfLerEstado: () => null } }), mlFull: () => ({ _interno: { _lerVigia: () => ({}) } }) })([{ id: 'x' }])).porteiro_do_bling.por_empresa.x.avisos_429_hoje;
+        assert.strictEqual(await com({ por_servico: {}, ultimos_429: [{ em: 'a', servico: 's' }] }), null, 'sem contador e com 429 na lista, o total virou número');
+        assert.strictEqual(await com({ por_servico: {}, ultimos_429: [] }), 0);
+        assert.strictEqual(await com({ por_servico: { a: { avisos_429: 0 } }, ultimos_429: [] }), 0);
+      }
+      /* a rodada do Magalu sem fim: "em andamento" só se o processo de agora a está rodando */
+      assert.strictEqual(s.notas_do_magalu_full.em_andamento, false); assert.strictEqual(s.notas_do_magalu_full.interrompida_pelo_reinicio, true, 'a rodada que o reinício cortou saiu como "em andamento"');
+      rodandoMagalu = true; { const x = (await S([])).notas_do_magalu_full; assert.strictEqual(x.em_andamento, true); assert.strictEqual(x.interrompida_pelo_reinicio, false); }
+      fimMagalu = 'f'; { const x = (await S([])).notas_do_magalu_full; assert.strictEqual(x.em_andamento, false); assert.strictEqual(x.interrompida_pelo_reinicio, false); }
+      fimMagalu = null; rodandoMagalu = false;
+      /* a conta do porteiro e o nome do motor do Full: cada um pelo nome que ELE usa */
+      mlQuebrado = false; contasLidas.length = 0;
+      const s2 = await S([{ id: 'girassol' }, { id: 'ambtotal' }]);
+      assert.deepStrictEqual(contasLidas, ['girassol', 'ambtotal']);
+      assert.deepStrictEqual(vigiasLidas, ['girassol', 'amb'], 'a vigia da AMBTotal foi lida pelo id do contrato (o motor do Full guarda como `amb`)');
+      assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21' } });
+      mlQuebrado = true;
       assert.deepStrictEqual(s.canario_dos_tokens.modulos, [{ id: 'good', nome: 'GOOD', estado: 'quebrado', em: 'e' }]); assert.strictEqual(s.canario_dos_tokens.tem_alerta, true);
-      assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, erro: 'sem resposta' }]); assert.strictEqual(s.notas_do_magalu_full.em_andamento, true);
+      assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, erro: 'sem resposta' }]);
       assert.strictEqual(s.vigia_do_ml_full.disponivel, false); assert.ok(/módulo não carregou/.test(s.vigia_do_ml_full.motivo));
       assert.ok(!JSON.stringify(s).includes('SEGREDO'), 'a saúde levou texto de erro ou link que carrega chave');
       /* as peças de verdade do processo respondem no formato esperado (sem rede, sem disco próprio) */
@@ -453,6 +480,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.ok(real.porteiro_do_bling.por_empresa && 'chamadas_no_dia' in real.porteiro_do_bling.por_empresa.girassol, 'o porteiro do Bling de verdade não respondeu o estado: ' + JSON.stringify(real.porteiro_do_bling).slice(0, 200));
       assert.ok(Array.isArray(real.canario_dos_tokens.modulos), JSON.stringify(real.canario_dos_tokens).slice(0, 200));
       assert.ok(real.vigia_do_ml_full.por_empresa && 'coberto_ate' in real.vigia_do_ml_full.por_empresa.girassol, JSON.stringify(real.vigia_do_ml_full).slice(0, 200));
+      assert.ok(real.notas_do_magalu_full.disponivel === false || typeof real.notas_do_magalu_full.em_andamento === 'boolean', 'a rodada do Magalu de verdade não disse se está rodando: ' + JSON.stringify(real.notas_do_magalu_full).slice(0, 200));
     }
 
     console.log = _log; console.warn = _warn; console.error = _err;
