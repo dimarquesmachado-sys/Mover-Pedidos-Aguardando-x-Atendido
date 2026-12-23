@@ -604,12 +604,24 @@ guardar diz o porquê — #1556):
     caixas + 9 soltas); sem caixa fechada sobrando, a posição vira de peça solta. Na posição SÓ de caixas, como sempre (a aberta vira "não").
   - *A entrada* (`guardar` → `depoisDeEntrar`), só na posição que já tem soltas: caixa inteira não mexe nelas, peça solta soma. Na posição só
     de caixas, como sempre ("não") — é o 6g4d que muda, embaixo.
-  - *O ➡️ Mover*: a posição com caixas e soltas (de origem ou de destino) é RECUSADA, dita — a conta de hoje derrubaria a marca, calada. O
-    mover das duas é o que falta do 6g4b, e tem que entrar ANTES de qualquer tela gravar soltas (o 🧩 juntar, a 🔁 troca e a ⬇️ reposição
-    movem por ele).
+  - *O ➡️ Mover*: neste passo a posição com caixas e soltas era recusada (a conta pelo total derrubaria a marca, calada); o mover das duas
+    entrou no passo seguinte (abaixo).
   - *O 🧩 juntar* não mexe na posição com soltas (nem de origem, nem de destino).
-  - **A ordem que falta:** o mover das duas → a lista de separação dizer a solta (6g4c) → as telas da contagem (6g4b) → a entrada e a
-    sugestão (6g4d) → as outras telas (6g4e).
+  - **A ordem que falta:** ~~o mover das duas~~ (feito, abaixo) → a tela do ➡️ Mover perguntar o que vai → a lista de separação dizer a
+    solta (6g4c) → as telas da contagem (6g4b) → a entrada e a sugestão (6g4d) → as outras telas (6g4e).
+- **Feito (23/12) — o ➡️ Mover da posição com caixas fechadas e soltas (`lib/galpao-estoque` › `levar`, a rota `/localizacao-mover`).**
+  Quem move diz O QUE vai — `forma: 'caixas' | 'soltas'` — porque a quantidade sozinha não diz (10 peças: a caixa de 10 ou dez soltas?).
+  - Sem dizer, só vai TUDO (a posição inteira: no destino sem o produto ela chega igual, com a marca, a 📏 e as soltas). Uma parte sem
+    dizer é recusada, e a recusa leva `tem: { caixas, por_caixa, soltas }` pra tela perguntar.
+  - As **soltas** (até as que há) chegam como peça solta; as **caixas** (inteiras, até as que há) levam a marca e a 📏, sem as soltas.
+  - Na origem fica o que ficou: sem soltas, só caixas (o campo sai); sem caixa nenhuma, posição de peça solta ("não").
+  - O destino que JÁ é misto soma: caixa inteira não mexe nas soltas, peça solta soma a elas (de qualquer origem).
+  - O mover **não cria** posição mista: a solta (ou a posição inteira) que iria pra uma posição SÓ de caixas fechadas é recusada com o
+    porquê — juntar a solta às caixas é o 📥 Guardar embaixo e com espaço (6g4d).
+  - A `forma` numa origem que não é mista (a tela atrasada) é recusada; a posição mista que não fecha (arquivo torto) não move até
+    contarem de novo. O `envio` leva a `forma` (caixas e soltas não são o mesmo movimento). `scripts/teste-galpao-soltas-mover.js`.
+  - **Ainda sem tela:** a tela do ➡️ Mover (e o 🧩 juntar, a 🔁 troca, a ⬇️ reposição, que movem pela mesma rota) não manda `forma` — numa
+    posição mista, hoje só conseguem mover tudo. Nenhuma tela grava soltas ainda, então isso não aparece no galpão.
 
 **O que NÃO muda:** peça solta no alto; a posição das 📦 caixas com código; "um produto por posição" no porta-palete; a casa (toda casa é
 de peças soltas — D11).

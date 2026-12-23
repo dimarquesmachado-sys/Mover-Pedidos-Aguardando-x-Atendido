@@ -55,8 +55,8 @@
   {
    "nome": "e9 a sobra chega como master fechada",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const master = !solta && origem.master === true",
-   "para": "const master = origem.master === true"
+   "de": "const master = !solta && caixasInteiras",
+   "para": "const master = caixasInteiras"
   },
   {
    "nome": "e10 a marca do envio sem a caixa",
