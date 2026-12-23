@@ -30,12 +30,6 @@
    "para": "if (false) fora.push({ tipo: 'entrou',"
   },
   {
-   "nome": "q6 o fechado sem merge conta como entregue",
-   "arquivo": "scripts/quadro.js",
-   "de": "      if (!em) continue;   /* (fechado sem merge: não entrou) */\n",
-   "para": ""
-  },
-  {
    "nome": "q7 o registro parado deixa de valer",
    "arquivo": "scripts/quadro.js",
    "de": "    const em = bate(r.itens);\n    if (em.length) fora.push({ tipo: 'registro',",
@@ -160,6 +154,18 @@
    "arquivo": "scripts/quadro.js",
    "de": "    if (!Array.isArray(parte)) throw new Error('a resposta dos fechados não é lista');\n",
    "para": "    if (!Array.isArray(parte)) return tudo;\n"
+  },
+  {
+   "nome": "q27 o fechado sem merge, ou o merge de fora dos 3 dias, bloqueia a ficha (Codex #1505, 3ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "      if (!(t - em >= 0 && t - em <= FICHAS_MS)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "q28 o PR do fork com a mesma branch passa por meu (Codex #1505, 3ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "(m.branch && p.daqui && p.branch === m.branch)) continue;",
+   "para": "(m.branch && p.branch === m.branch)) continue;"
   }
  ]
 }

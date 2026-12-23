@@ -41,15 +41,16 @@ const dados = () => ({
   issues: [reg(10, 'mover', ['lib/checkout/painel/guardar.html', 'A150'], '2026-12-23T11:00:00Z', { branch: 'minha' }), reg(11, 'mover', ['lib/galpao-planta.js'], '2026-12-22T20:00:00Z'),
     reg(12, 'devolucoes', ['server.js'], '2026-12-23T11:30:00Z'), { number: 13, body: 'não é do quadro' }],
   repos: {
-    mover: { abertos: [{ number: 1499, title: 'PR #1499 — Notas da Magalu (auditoria A090)', head: { ref: 'audit-a090' }, arquivos: ['magalu-oauth/index.js'], updated_at: '2026-12-23T11:00:00Z' },
+    mover: { abertos: [{ number: 1499, title: 'PR #1499 — Notas da Magalu (auditoria A090)', head: { ref: 'audit-a090', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } }, arquivos: ['magalu-oauth/index.js'], updated_at: '2026-12-23T11:00:00Z' },
       { number: 1502, title: 'docs', head: { ref: 'docs-x' }, draft: true }],
-    fechados: [{ number: 1491, title: 'ML Full (auditoria A086)', merged_at: '2026-12-23T02:00:00Z' }, { number: 1300, title: 'velho R08', merged_at: '2026-12-20T02:00:00Z' }, { number: 1290, title: 'fechado sem merge A999', merged_at: null }] },
+    fechados: [{ number: 1491, title: 'ML Full (auditoria A086)', merged_at: '2026-12-23T02:00:00Z' }, { number: 1300, title: 'velho R08', merged_at: '2026-12-21T02:00:00Z' }, { number: 900, title: 'de janeiro A777 (mexido ontem)', merged_at: '2026-01-10T02:00:00Z', updated_at: '2026-12-22T02:00:00Z' }, { number: 1290, title: 'fechado sem merge A999', merged_at: null }] },
     devolucoes: { abertos: [], fechados: [] } },
   falhas: ['shopee'] });
 const q = Q.montarQuadro(dados(), AGORA);
 assert.deepStrictEqual(q.registros.map((r) => [r.numero, r.repo, r.parado, r.horas]), [[10, 'mover', false, 1], [11, 'mover', true, 16], [12, 'devolucoes', false, 0]], 'os registros, o de 16 h parado; a issue que não é do quadro fora');
 assert.deepStrictEqual(q.prs.map((p) => [p.numero, p.itens, p.arquivosLidos, p.rascunho]), [[1499, ['magalu-oauth/index.js', 'A090'], true, false], [1502, [], false, true]], 'os PRs abertos: arquivos + ficha do título; o sem arquivos lidos');
-assert.deepStrictEqual(q.entraram.map((p) => [p.numero, p.recente, p.fichas]), [[1491, true, ['A086']], [1300, false, ['R08']]], 'o que entrou (o fechado sem merge não): o de 3 dias não é "recente" mas a ficha vale');
+assert.deepStrictEqual(q.entraram.map((p) => [p.numero, p.recente, p.fichas]), [[1491, true, ['A086']], [1300, false, ['R08']]], 'o que entrou (o fechado sem merge não; o de janeiro, mexido ontem, também não — Codex #1505, 3ª): o de 2 dias não é "recente" mas a ficha vale');
+assert.deepStrictEqual(Q.colisoes(q, 'mover', ['A777']), [], 'a ficha de um merge de fora dos 3 dias não entra na conta');
 assert.deepStrictEqual(q.falhas, ['shopee']);
 const txt = Q.textoDoQuadro(q);
 assert.ok(txt.includes('#11 [mover] trabalho 11 — conversa 11') && txt.includes('⏳ PARADO há 16 h') && txt.includes('[mover] #1502 (rascunho) docs\n      os arquivos não deram pra ler') && txt.includes('ENTRARAM NAS ÚLTIMAS 24 h: 1\n') && !txt.includes('#1300') && txt.includes('os PRs de shopee'), txt);
@@ -68,6 +69,10 @@ assert.deepStrictEqual(col('devolucoes', ['server.js']), [['registro', 12, ['ser
 assert.deepStrictEqual(col('mover', ['lib/checkout/painel/guardar.html', 'magalu-oauth/index.js'], { branch: 'minha' }), [['registro', 10, ['lib/checkout/painel/guardar.html'], false, false], ['pr', 1499, ['magalu-oauth/index.js'], false, false], ['pr', 1502, [], true, false]], 'a mesma branch NÃO isenta o registro');
 assert.deepStrictEqual(col('mover', ['lib/checkout/painel/guardar.html', 'magalu-oauth/index.js'], { branch: 'minha', registro: 10 }), [['pr', 1499, ['magalu-oauth/index.js'], false, false], ['pr', 1502, [], true, false]], 'o número isenta: não colido com o MEU registro');
 assert.deepStrictEqual(col('mover', ['magalu-oauth/index.js'], { branch: 'audit-a090' }), [['pr', 1502, [], true, false]], 'com o PR da MINHA branch não colido (é o PR em que estou)');
+/* (Codex #1505, 3ª) o PR de um FORK com o mesmo nome de branch não é o meu */
+{ const d2 = dados(); d2.repos.mover.abertos.push({ number: 1600, title: 'de fora', head: { ref: 'audit-a090', repo: { full_name: 'outra-pessoa/Mover-Pedidos-Aguardando-x-Atendido' } }, arquivos: ['index.js'] }, { number: 1601, title: 'sem repo', head: { ref: 'audit-a090' }, arquivos: ['index.js'] });
+  const c2 = Q.colisoes(Q.montarQuadro(d2, AGORA), 'mover', ['index.js', 'magalu-oauth/index.js'], { branch: 'audit-a090' }).map((c) => c.numero);
+  assert.deepStrictEqual(c2, [1502, 1600, 1601], 'o meu (#1499, deste repositório) isento; o do fork e o sem repositório, não'); }
 assert.deepStrictEqual(col('mover', ['lib/galpao-planta.js'], { registro: 11 }).filter((c) => c[0] === 'registro'), [], 'nem com o meu registro pelo número');
 const tc = Q.textoDasColisoes(Q.colisoes(q, 'mover', ['lib/galpao-planta.js', 'A086']));
 assert.ok(tc.includes('✋ registro #11') && tc.includes('parado há 16 h: pergunte ao dono') && tc.includes('✅ JÁ ENTROU no PR #1491') && tc.includes('❓ PR #1502'), tc);

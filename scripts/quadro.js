@@ -93,10 +93,11 @@ function montarQuadro(d, agora) {
   const prs = [], entraram = [];
   for (const repo of Object.keys(d.repos || {})) {
     const x = d.repos[repo] || {};
-    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
+    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', daqui: !!(p.head && p.head.repo && String(p.head.repo.full_name || '').toLowerCase() === (DONO + '/' + REPOS[repo]).toLowerCase()), rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
     for (const p of x.fechados || []) {
       const em = Date.parse(p.merged_at || '');
-      if (!em) continue;   /* (fechado sem merge: não entrou) */
+      /* só o que ENTROU (o fechado sem merge não tem data: fica fora) nos 3 dias ditos — a página que cruza o corte traz mais velhos (Codex #1505, 3ª) */
+      if (!(t - em >= 0 && t - em <= FICHAS_MS)) continue;
       entraram.push({ repo, numero: p.number, titulo: limpo(p.title, 140), em: p.merged_at, fichas: fichasDoTitulo(p.title), recente: t - em >= 0 && t - em <= RECENTE_MS });
     }
   }
@@ -105,7 +106,7 @@ function montarQuadro(d, agora) {
 }
 /* o que colide com os itens que eu quero, no repositório em que vou mexer. `meu`: o NÚMERO do meu próprio registro (`--registro N`)
    e a minha branch. Não colido com o MEU registro — que é o do número, nunca "o da mesma branch" (Codex #1505: outra conversa pode
-   estar na mesma branch, e o registro dela vale) — nem com o PR da minha branch (é o PR em que estou trabalhando). O PR cujos
+   estar na mesma branch, e o registro dela vale) — nem com o PR da minha branch NESTE repositório (é o PR em que estou trabalhando). O PR cujos
    arquivos não deram pra ler conta como colisão POSSÍVEL (não se sabe: confira) */
 function colisoes(quadro, repo, itens, meu) {
   const quero = (itens || []).map(normalizar).filter(Boolean), m = meu || {};
@@ -117,7 +118,7 @@ function colisoes(quadro, repo, itens, meu) {
     if (em.length) fora.push({ tipo: 'registro', numero: r.numero, quem: r.conversa, oQue: r.oQue, parado: r.parado, horas: r.horas, em });
   }
   for (const p of quadro.prs) {
-    if (p.repo !== repo || (m.branch && p.branch === m.branch)) continue;
+    if (p.repo !== repo || (m.branch && p.daqui && p.branch === m.branch)) continue;   /* (o PR de um FORK com o mesmo nome de branch não é o meu — Codex #1505, 3ª) */
     const em = bate(p.itens);
     if (em.length) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, em });
     else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, incerto: true, em: [] });
