@@ -184,6 +184,12 @@
       "arquivo": "lib/ads-leitura.js",
       "de": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'ambtotal'];",
       "para": "const LEITURA_REAL_AUTORIZADA = ['girassol'];"
+    },
+    {
+      "nome": "l31 dia inexistente passa (31/11 vira 01/12)",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;",
+      "para": "  return !Number.isNaN(t);"
     }
   ]
 }

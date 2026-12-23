@@ -1,0 +1,87 @@
+{
+ "origem": "Os anexos do DRE (23/12): o dono, \"subir boleto, comprovante, alguma NF, enfim, uma área de anexo pra aquela linha de despesa\"",
+ "_nota": "lib/dre-anexos (tipo pelo conteúdo, teto, envio interrompido, nome), a lista no lançamento e as rotas de enviar e baixar",
+ "testes": [
+  "scripts/teste-dre-anexos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 qualquer arquivo entra",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "      if (!ext) { json(res, 415,",
+   "para": "      if (false) { json(res, 415,"
+  },
+  {
+   "nome": "a2 o tipo sai do nome",
+   "arquivo": "lib/dre-anexos.js",
+   "de": "  if (b.subarray(0, 1024).includes('%PDF-')) return 'pdf';",
+   "para": "  if (b.length) return 'pdf';"
+  },
+  {
+   "nome": "a3 sem teto no meio do envio",
+   "arquivo": "lib/dre-anexos.js",
+   "de": "if (tam > teto) { fim = true;",
+   "para": "if (false) { fim = true;"
+  },
+  {
+   "nome": "a4 a conexão que caiu vira arquivo",
+   "arquivo": "lib/dre-anexos.js",
+   "de": "erro('o envio foi interrompido', 400); };",
+   "para": "ok(Buffer.concat(partes)); };"
+  },
+  {
+   "nome": "a5 a lista que não gravou deixa o arquivo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "    if (desfazer) desfazer();\n",
+   "para": ""
+  },
+  {
+   "nome": "a6 a rota comum inventa anexo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "typeof guardarArquivo === 'function' ? ['anexar'] : []",
+   "para": "['anexar']"
+  },
+  {
+   "nome": "a7 tirar deixa o arquivo no disco",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (r.tirado && !DA.tirar(CACHE_DIR, r.tirado.id, r.tirado.ext))",
+   "para": "if (r.tirado && false)"
+  },
+  {
+   "nome": "a8 o arquivo do D2 não lê mais",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (ehObj(l) && l.anexos === undefined) l.anexos = [];",
+   "para": "if (false) l.anexos = [];"
+  },
+  {
+   "nome": "a9 sem limite por lançamento",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (l.anexos.length >= DA.MAX_POR_LANCAMENTO) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "a10 o nome vira caminho",
+   "arquivo": "lib/dre-anexos.js",
+   "de": "  if (!ehId(id) || !Object",
+   "para": "  if (!Object"
+  },
+  {
+   "nome": "a11 envia de outro site",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "    if (p === A_ENVIAR && method === 'POST') {\n      const csrf = recusaCsrf(req, method);",
+   "para": "    if (p === A_ENVIAR && method === 'POST') {\n      const csrf = null;"
+  },
+  {
+   "nome": "a12 o navegador adivinha o tipo",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "'X-Content-Type-Options': 'nosniff', ",
+   "para": ""
+  },
+  {
+   "nome": "a13 o nome com caractere escondido",
+   "arquivo": "lib/dre-anexos.js",
+   "de": "\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069",
+   "para": ""
+  }
+ ]
+}

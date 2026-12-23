@@ -72,7 +72,7 @@ const erro = async (p, codigo) => { try { await p; } catch (e) { assert.strictEq
 
   /* 5. datas e métricas */
   for (const p of [{ date_from: '2026-12-10', date_to: '2026-12-01' }, { date_from: '2026-12-01', date_to: '2026-12-16' }, { date_from: '2026-09-01', date_to: '2026-12-01' },
-    { date_from: '01/12/2026', date_to: '2026-12-14' }, {}]) await erro(cli(simulado([])).campanhas(p), 'PARAMETRO_INVALIDO');
+    { date_from: '01/12/2026', date_to: '2026-12-14' }, { date_from: '2026-11-31', date_to: '2026-12-14' }, { date_from: '2026-12-01', date_to: '2026-02-30' }, {}]) await erro(cli(simulado([])).campanhas(p), 'PARAMETRO_INVALIDO');
   /* a beira da janela de 90 dias entra */
   await cli(simulado([['campaigns/search', { status: 200, body: { paging: { total: 0 }, results: [] } }]])).campanhas({ date_from: '2026-09-16', date_to: '2026-12-15' });
   await erro(cli(simulado([])).campanhas(Object.assign({ metricas: ['clicks', 'lucro'] }, D)), 'PARAMETRO_INVALIDO');

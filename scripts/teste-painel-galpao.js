@@ -418,7 +418,14 @@ const SEP_WMS = [
    "postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });\n    /* 15/11 (Codex #896)"],
   ["postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    if(r && r.ja_finalizado){ toast('Já finalizado por '",
    "postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });\n    if(r && r.ja_finalizado){ toast('Já finalizado por '"],
-  ["    else { toast('Falha: '+((r&&r.erro)||'?')); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }", "    else { toast('Falha: '+((r&&r.erro)||'?')); return; }"]
+  ["    else { toast('Falha: '+((r&&r.erro)||'?')); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }", "    else { toast('Falha: '+((r&&r.erro)||'?')); return; }"],
+  /* 23/12 — 🔌 o botão ON/OFF do conector do Claude, só do admin (o dono: "deixa no checkout offline, pra admin somente, uma opção de
+     botão On/OFF Conector Claude"): o botão (nasce escondido), a nota de onde está o script (lib/checkout/painel/painel-conector-claude.js,
+     que entra com o trecho da separação) e a leitura do estado quando o painel sabe quem é admin — provado em
+     scripts/teste-conector-claude-botao.js */
+  ["<button class=\"btn sec sm\" id=\"btnConectorClaude\" onclick=\"conectorClaudeTrocar()\" style=\"display:none\">🔌 Claude</button>", ""],
+  ["/* (23/12: o botão 🔌 ON/OFF do conector do Claude — conectorClaudeLer/Trocar — está em painel-conector-claude.js) */\n", ""],
+  ["\n  conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */", ""]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
