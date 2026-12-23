@@ -67,10 +67,10 @@ const raiz = path.join(__dirname, '..');
   { const arqC = path.join(dir, '_shopee_carteira.json'), tinha = fs.existsSync(arqC) ? fs.readFileSync(arqC) : null, cobre = (d) => { fs.writeFileSync(arqC, JSON.stringify(d)); return novoA.resumoShopee('2026-10-01', '2026-10-31').carteira_cobre; };
     const t = { a: { quando: Date.parse('2026-10-04T01:30:00Z') / 1000, valor: -1, tipo: 'X' } };
     assert.strictEqual(cobre({ transacoes: t, atualizado: '2026-10-09T09:00:00Z' }), null, 'nunca terminou sem erro: não cobre nada');
-    assert.deepStrictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z' }), { de: '2026-10-03', ate: '2026-10-08' });
+    assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z' }), null, 'sem saber desde quando: não afirma');
     assert.deepStrictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T09:00:00Z' }), { de: '2026-09-02', ate: '2026-10-08' }, 'o dia em que ela começou no meio não está inteiro');
     assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T03:00:00.000Z' }).de, '2026-09-01');
-    assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-12-01T03:01:00Z', ok_ate: '2026-12-01T02:59:00Z' }).ate, '2026-11-29', 'começou no dia 30 às 23:59: o dia 30 não está inteiro');
+    assert.strictEqual(cobre({ transacoes: t, ok_desde: '2026-09-01T03:00:00.000Z', ok_em: '2026-12-01T03:01:00Z', ok_ate: '2026-12-01T02:59:00Z' }).ate, '2026-11-29', 'começou no dia 30 às 23:59: o dia 30 não está inteiro');
     if (tinha) fs.writeFileSync(arqC, tinha); else fs.unlinkSync(arqC); }
   // Girassol: igual ao de antes, a não ser o que GANHA no resumo (o gasto de Ads)
   process.env.SHOPEE_SYNC_KEY = 'k-gir'; delete process.env.SHOPEE_SYNC_LOJA; delete process.env.SHOPEE_SYNC_URL;

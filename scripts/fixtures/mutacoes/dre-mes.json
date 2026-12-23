@@ -70,8 +70,8 @@
   {
    "nome": "m11 a coleta com buraco emenda",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "antes && antes >= ini && era",
-   "para": "antes && era"
+   "de": "antes && antes >= ini && arq.ok_desde",
+   "para": "antes && arq.ok_desde"
   },
   {
    "nome": "m12 a coleta que falhou anda a marca",

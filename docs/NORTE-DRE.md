@@ -207,6 +207,11 @@ rotas. **As diferenças sabidas contra o Jodda:** o cancelado já não está na 
 aqui são a recarga paga, lá é o consumo do mês; o crédito do ML fica à parte. A conferência com um mês fechado da AMBTotal é feita com o
 serviço no ar, e o resultado (sem valores, o repositório é público) entra aqui.
 
+**Conferido em 23/12 na fatura da AMBTotal (abr–dez), linha por linha:** a coleta do Full ("Custo do serviço de coleta Full") e a armazenagem
+diária ("Tarifa pelo serviço de armazenamento Full") JÁ são contadas, na categoria `full`; não há nenhuma cobrança sem lugar. **A decidir:** o
+estorno de Ads e o de tarifa de devolução caem em `credito`, que o dashboard (e o D4, igual a ele) não abate — a despesa sai maior do que foi.
+O conserto é nos dois juntos, senão a margem do DRE deixa de ser a do dashboard.
+
 **Ordem do valor:** D1 → D2 → D4 já mostram um DRE honesto (com o imposto estimado). D3 e D5 fecham o que a contabilidade
 precisa. D8 é o que sai todo mês.
 
