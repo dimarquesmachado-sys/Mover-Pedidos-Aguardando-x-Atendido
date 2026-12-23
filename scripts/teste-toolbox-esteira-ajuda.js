@@ -52,26 +52,56 @@ const S = Object.fromEntries(A.PECAS.map((p) => [p.id, p.sel]));
 let r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null, null, null] }), { versao: 'esteira v0.25.0', empresa: 'amb', hook: true });
 assert.strictEqual(r.ok, true); assert.deepStrictEqual(r.faltando, []); assert.deepStrictEqual(r.janelas_fechadas, ['exportar', 'vinculo']); assert.strictEqual(r.tem_deposito_geral, null);
 assert.ok(/Falta conferir com a janela "Exportar para lojas virtuais"/.test(r.resumo) && !/Todas as peças/.test(r.resumo), 'janela fechada não pode sair como "tudo no lugar"');
+assert.deepStrictEqual(r.nao_apareceram, []);
 assert.ok(/versão: esteira v0\.25\.0/.test(r.texto) && /empresa da Toolbox: amb/.test(r.texto) && /leitura das chamadas do Bling: ativa/.test(r.texto));
 assert.ok(/\[ok\]\s+Caixinhas de marcar os produtos da lista — .* \(3\)/.test(r.texto) && /\[fechada\] Lista de lojas/.test(r.texto));
 /* (b) o Bling mudou o botão de exportar: FALTOU, e o resumo manda copiar */
 r = A.esteiraConferirTela(tela({ [S.caixas_da_lista]: [null] }), { hook: false });
 assert.strictEqual(r.ok, false); assert.deepStrictEqual(r.faltando, ['Botão "Exportar para lojas virtuais" da lista de produtos']);
-assert.ok(/NÃO acha 1 peça/.test(r.resumo) && /\[FALTOU\] Botão "Exportar/.test(r.texto) && /NÃO ativa \(recarregue/.test(r.texto));
+assert.ok(/NÃO acha 1 peça/.test(r.resumo) && /\[FALTOU\] Botão "Exportar/.test(r.texto));
+/* (b2) Codex #1566: a leitura das chamadas é ADORMECIDA de propósito até o robô rodar — não é defeito e não manda recarregar */
+assert.ok(/leitura das chamadas do Bling: adormecida \(normal/.test(r.texto) && !/recarregue/i.test(r.texto), 'a leitura adormecida não é defeito: recarregar não muda nada');
+assert.ok(!/leitura das chamadas/.test(A.esteiraConferirTela(tela({}), {}).texto), 'sem saber o estado da leitura, não diz nada dela');
 /* (c) tela vazia (outra página do Bling): as duas da lista faltam */
 r = A.esteiraConferirTela(tela({}), {});
 assert.strictEqual(r.ok, false); assert.strictEqual(r.faltando.length, 2);
 /* (d) a janela de exportação aberta: as lojas e os depósitos da conta saem por nome; sem depósito "Geral", avisa */
 r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.lista_de_lojas]: [['Shopee', '  Magalu  ', 'Amazon']], [S.lista_de_depositos]: [['Galpão', 'Full ML']] }), {});
 assert.strictEqual(r.tem_deposito_geral, false); assert.deepStrictEqual(r.janelas_fechadas, ['vinculo']);
-assert.ok(/não tem um depósito com "Geral" no nome/.test(r.resumo), 'conta sem depósito Geral tem que ser avisada (a exportação para)');
+assert.ok(/não tem um depósito chamado exatamente "Geral"/.test(r.resumo), 'conta sem depósito Geral tem que ser avisada (a exportação para)');
 assert.ok(/opções: Shopee \| Magalu \| Amazon/.test(r.texto) && /opções: Galpão \| Full ML/.test(r.texto));
+/* (d2) Codex #1566: o critério é o do exportador (`resolverDeposito`): o nome INTEIRO. "Estoque Geral" não serve — a exportação pararia */
+r = A.esteiraConferirTela(tela({ [S.lista_de_lojas]: [['Shopee']], [S.lista_de_depositos]: [['Estoque Geral', 'Geral 2']] }), {});
+assert.strictEqual(r.tem_deposito_geral, false, '"Estoque Geral" não é o depósito Geral do exportador'); assert.ok(/ATENÇÃO/.test(r.resumo));
+r = A.esteiraConferirTela(tela({ [S.lista_de_lojas]: [['Shopee']], [S.lista_de_depositos]: [['Full', '  GERAL ']] }), {});
+assert.strictEqual(r.tem_deposito_geral, true);
+assert.ok(esteira.includes("if (txt(selDep.options[i]).trim().toLowerCase() === DEPOSITO_PADRAO) {"), 'o exportador mudou o critério do depósito — acerte o `ehDepositoGeral` da ajuda junto');
+for (const nome of ['Geral', ' geral ', 'GERAL', 'Estoque Geral', 'Geral 2', 'Gerais', '', null]) assert.strictEqual(A.ehDepositoGeral(nome), String(nome == null ? '' : nome).trim().toLowerCase() === 'geral', 'depósito "' + nome + '"');
+/* o Geral depois da 60ª opção ainda conta (a lista mostrada é cortada; a conta não) */
+r = A.esteiraConferirTela(tela({ [S.lista_de_depositos]: [Array.from({ length: 80 }, (_, i) => 'Dep ' + i).concat(['Geral'])] }), {});
+assert.strictEqual(r.tem_deposito_geral, true);
+/* (d3) Codex #1566: cada janela é julgada POR SI. A de exportação ABERTA sem a lista de depósitos = o Bling mudou (FALTOU) */
+r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.lista_de_lojas]: [['Shopee']] }), {});
+assert.strictEqual(r.ok, false); assert.deepStrictEqual(r.faltando, ['Lista de depósitos da janela de exportação']); assert.deepStrictEqual(r.janelas_fechadas, ['vinculo']);
+assert.ok(/\[FALTOU\] Lista de depósitos/.test(r.texto) && /NÃO acha 1 peça\(s\) da tela do Bling/.test(r.resumo));
+/* a dos vínculos ABERTA sem o botão de salvar = FALTOU; a de exportação continua "fechada" (não é falta) */
+r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.vinculos_do_produto]: [null], [S.preco_do_vinculo]: [null], [S.promocional_do_vinculo]: [null], [S.arvore_de_categorias]: [null] }), {});
+assert.strictEqual(r.ok, false); assert.deepStrictEqual(r.faltando, ['Botão de salvar os vínculos do produto']); assert.deepStrictEqual(r.janelas_fechadas, ['exportar']);
+/* e o contrário: o botão de salvar na tela sem o quadro dos vínculos */
+r = A.esteiraConferirTela(tela({ [S.salvar_vinculos]: [null] }), {});
+assert.ok(r.faltando.includes('Quadro dos vínculos do produto com as lojas'));
+/* a peça que depende do produto (preço de um vínculo, árvore de categorias) não é FALTA com a janela aberta: "não apareceu" */
+r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.vinculos_do_produto]: [null], [S.salvar_vinculos]: [null] }), {});
+assert.strictEqual(r.ok, true, 'produto sem vínculo não é o Bling mudado'); assert.deepStrictEqual(r.faltando, []);
+assert.deepStrictEqual(r.nao_apareceram, ['Campo de preço de um vínculo', 'Campo de preço promocional de um vínculo', 'Árvore de categorias de uma loja']);
+assert.ok(/3 peça\(s\) da janela dos vínculos não apareceram/.test(r.resumo) && /\[não apareceu\] Campo de preço de um vínculo/.test(r.texto));
+assert.deepStrictEqual(A.PECAS.filter((p) => p.depende).map((p) => p.id), ['preco_do_vinculo', 'promocional_do_vinculo', 'arvore_de_categorias']);
 r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.lista_de_lojas]: [['Shopee']], [S.lista_de_depositos]: [['Geral', 'Full']] }), {});
 assert.strictEqual(r.tem_deposito_geral, true); assert.ok(!/ATENÇÃO/.test(r.resumo));
 /* (e) tudo na tela: só aí diz que está tudo no lugar */
 const tudo = {}; for (const p of A.PECAS) tudo[p.sel] = [p.opcoes ? ['Geral'] : null];
 r = A.esteiraConferirTela(tela(tudo), {});
-assert.strictEqual(r.ok, true); assert.deepStrictEqual(r.janelas_fechadas, []); assert.ok(/Todas as peças/.test(r.resumo));
+assert.strictEqual(r.ok, true); assert.deepStrictEqual(r.janelas_fechadas, []); assert.deepStrictEqual(r.nao_apareceram, []); assert.ok(/Todas as peças/.test(r.resumo));
 /* (f) a tela que estoura ao ser consultada não derruba a conferência — a peça sai como não achada */
 r = A.esteiraConferirTela({ querySelectorAll: () => { throw new Error('seletor inválido'); } }, {});
 assert.strictEqual(r.ok, false);
@@ -85,6 +115,11 @@ for (const [, linhas] of A.INSTRUCOES) for (const l of linhas) for (const m of l
 const NAO_E_BOTAO = new Set(['Geral', 'Conferir a tela do Bling', 'Salvar']);
 for (const c of citados) { if (NAO_E_BOTAO.has(c)) continue; assert.ok(esteiraLida.includes(c), 'as instruções citam o botão "' + c + '", que não existe na Esteira'); }
 assert.ok(citados.has('EXPORTAR MARKETPLACES') && citados.has('Ler marketplaces do Bling') && citados.has('Sincronizar preços') && citados.size >= 9);
+/* Codex #1566: o 3º modo do salvar da grade NÃO exporta — grava e lista; a exportação é outro clique. A ajuda tem que dizer */
+const todas = A.INSTRUCOES.map((x) => x[1].join(' ')).join(' ');
+assert.ok(citados.has('Salvar e listar p/ exportar') && citados.has('Salvar + Sincronizar Preços') && /"Salvar e listar p\/ exportar" NÃO exporta sozinho/.test(todas) && !/reexportar o produto inteiro/.test(todas), 'a ajuda promete exportação que o salvar da grade não faz');
+assert.ok(/modo === 'exportar'\) \{[\s\S]{0,900}Selecione na listagem e use "EXPORTAR MARKETPLACES"/.test(esteira), 'o 3º modo do salvar da grade mudou (passou a exportar?) — acerte a ajuda');
+assert.ok(/nome tem que ser exatamente esse/.test(todas));
 assert.ok(esteiraLida.includes("DEPOSITO_PADRAO = 'geral'"), 'as instruções dizem que o depósito é o Geral — a Esteira mudou');
 assert.ok(/mercado\\s\*shops\|\^\\s\*mlivre/.test(esteira), 'as instruções dizem que ML e MercadoShops ficam fora da grade — a Esteira mudou');
 

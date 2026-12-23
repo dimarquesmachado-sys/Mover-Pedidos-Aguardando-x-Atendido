@@ -24,7 +24,9 @@
 
   /* as peças da tela do Bling de que a Esteira depende — os MESMOS seletores do ct-esteira.js (o teste confere que cada um
      ainda está lá: seletor que mudar na Esteira e não aqui derruba o teste).
-     `quando`: 'sempre' = tem que estar na lista de produtos; as outras só existem com aquela janela do Bling aberta. */
+     `quando`: 'sempre' = tem que estar na lista de produtos; as outras só existem com aquela janela do Bling aberta.
+     `depende`: a peça só aparece conforme o produto (vínculo já criado, árvore de categorias aberta) — sem ela na janela
+     ABERTA não dá pra dizer que o Bling mudou: sai como "não apareceu", nunca como falta. */
   var PECAS = [
     { id: 'botao_exportar', nome: 'Botão "Exportar para lojas virtuais" da lista de produtos', sel: '#exportarProdutosLojasVirtuais', quando: 'sempre' },
     { id: 'caixas_da_lista', nome: 'Caixinhas de marcar os produtos da lista', sel: '[id^="marcadodatatable"]', quando: 'sempre', varios: true },
@@ -32,19 +34,24 @@
     { id: 'lista_de_depositos', nome: 'Lista de depósitos da janela de exportação', sel: '#listaDeposistosProduct', quando: 'exportar', opcoes: true },
     { id: 'vinculos_do_produto', nome: 'Quadro dos vínculos do produto com as lojas', sel: '#produto_loja_container', quando: 'vinculo' },
     { id: 'salvar_vinculos', nome: 'Botão de salvar os vínculos do produto', sel: '#saveProductStore', quando: 'vinculo' },
-    { id: 'preco_do_vinculo', nome: 'Campo de preço de um vínculo', sel: '[id^="vinculoLoja["][id$="][preco]"]', quando: 'vinculo', varios: true },
-    { id: 'promocional_do_vinculo', nome: 'Campo de preço promocional de um vínculo', sel: '[id^="vinculoLoja["][id$="][precoPromocional]"]', quando: 'vinculo', varios: true },
-    { id: 'arvore_de_categorias', nome: 'Árvore de categorias de uma loja', sel: '[id^="treeCategorias"]', quando: 'vinculo', varios: true },
+    { id: 'preco_do_vinculo', nome: 'Campo de preço de um vínculo', sel: '[id^="vinculoLoja["][id$="][preco]"]', quando: 'vinculo', varios: true, depende: true },
+    { id: 'promocional_do_vinculo', nome: 'Campo de preço promocional de um vínculo', sel: '[id^="vinculoLoja["][id$="][precoPromocional]"]', quando: 'vinculo', varios: true, depende: true },
+    { id: 'arvore_de_categorias', nome: 'Árvore de categorias de uma loja', sel: '[id^="treeCategorias"]', quando: 'vinculo', varios: true, depende: true },
   ];
   var JANELA = { exportar: 'a janela "Exportar para lojas virtuais" (marque 1 produto e clique em exportar)', vinculo: 'a janela dos vínculos de um produto (abra um produto, aba das lojas)' };
 
   function textoDe(el) { return String((el && (el.textContent || el.innerText)) || '').replace(/\s+/g, ' ').trim(); }
 
-  /* a conferência: só LÊ o `doc`. Devolve { ok, faltando, linhas, resumo, texto } — `ok` só é true quando nenhuma peça
-     que tinha que estar na tela faltou; peça de janela fechada não é falta (é "abra e confira de novo"). */
+  /* o MESMO critério do `resolverDeposito` do ct-esteira.js: o nome inteiro, sem espaço nas pontas, sem ligar pra maiúscula.
+     "Estoque Geral" NÃO serve — a exportação pararia (Codex #1566). */
+  function ehDepositoGeral(t) { return String(t == null ? '' : t).trim().toLowerCase() === 'geral'; }
+
+  /* a conferência: só LÊ o `doc`. Devolve { ok, faltando, janelas_fechadas, nao_apareceram, tem_deposito_geral, linhas,
+     resumo, texto }. Cada janela do Bling é julgada POR SI (Codex #1566): está ABERTA quando alguma peça dela está na tela —
+     aí a peça obrigatória que não está é FALTA (o Bling mudou); com a janela fechada, é "abra e confira de novo". */
   function esteiraConferirTela(doc, extra) {
     extra = extra || {};
-    var linhas = [], faltando = [], naoConferidas = [];
+    var linhas = [], faltando = [], aberta = {}, fechadas = [], naoApareceram = [];
     for (var i = 0; i < PECAS.length; i++) {
       var p = PECAS[i], achados = [];
       try { achados = Array.prototype.slice.call(doc.querySelectorAll(p.sel) || []); } catch (e) { achados = []; }
@@ -53,33 +60,41 @@
         var ops = [];
         try { ops = Array.prototype.slice.call(achados[0].querySelectorAll('option') || []).map(textoDe).filter(Boolean); } catch (e2) { ops = []; }
         linha.opcoes = ops.slice(0, 60);
+        if (p.id === 'lista_de_depositos') linha.tem_geral = ops.some(ehDepositoGeral);   // em TODAS as opções, não só nas 60 mostradas
       }
-      if (!linha.achou) {
-        if (p.quando === 'sempre') { linha.estado = 'FALTOU'; faltando.push(p.nome); }
-        else { linha.estado = 'janela fechada'; naoConferidas.push(p.quando); }
-      } else linha.estado = 'ok';
+      if (linha.achou) aberta[p.quando] = true;
       linhas.push(linha);
+    }
+    for (var n = 0; n < linhas.length; n++) {
+      var l0 = linhas[n], p0 = PECAS[n];
+      if (l0.achou) l0.estado = 'ok';
+      else if (p0.quando === 'sempre' || (aberta[p0.quando] && !p0.depende)) { l0.estado = 'FALTOU'; faltando.push(p0.nome); }
+      else if (aberta[p0.quando]) { l0.estado = 'nao apareceu'; naoApareceram.push(p0.nome); }
+      else { l0.estado = 'janela fechada'; if (fechadas.indexOf(p0.quando) === -1) fechadas.push(p0.quando); }
     }
     /* o depósito que a exportação usa: a Esteira só exporta com um depósito chamado "Geral" (senão ela PARA — exportaria o
        estoque de outro depósito). Com a lista de depósitos na tela, dá pra dizer já se esta conta tem. */
     var dep = null;
     for (var j = 0; j < linhas.length; j++) if (linhas[j].id === 'lista_de_depositos' && linhas[j].achou) dep = linhas[j];
-    var temGeral = dep ? (dep.opcoes || []).some(function (t) { return /geral/i.test(t); }) : null;
-    var janelas = naoConferidas.filter(function (x, k, a) { return a.indexOf(x) === k; });
+    var temGeral = dep ? dep.tem_geral === true : null;
     var resumo = faltando.length
-      ? 'A Esteira NÃO acha ' + faltando.length + ' peça(s) da lista de produtos do Bling — o Bling pode ter mudado. Copie o resultado e mande pra quem cuida do sistema.'
-      : (janelas.length ? 'A lista de produtos está como a Esteira espera. Falta conferir com ' + janelas.map(function (q) { return JANELA[q]; }).join(' e com ') + ' aberta: abra e clique em conferir de novo.'
-        : 'Todas as peças da tela do Bling de que a Esteira depende estão no lugar.');
-    if (temGeral === false) resumo += ' ATENÇÃO: esta conta não tem um depósito com "Geral" no nome — a exportação vai parar (de propósito) em vez de usar outro depósito.';
+      ? 'A Esteira NÃO acha ' + faltando.length + ' peça(s) da tela do Bling — o Bling pode ter mudado. Copie o resultado e mande pra quem cuida do sistema.'
+      : (fechadas.length ? 'O que está na tela está como a Esteira espera. Falta conferir com ' + fechadas.map(function (q) { return JANELA[q]; }).join(' e com ') + ' aberta: abra e clique em conferir de novo.'
+        : 'Todas as peças obrigatórias da tela do Bling de que a Esteira depende estão no lugar.');
+    if (naoApareceram.length) resumo += ' ' + naoApareceram.length + ' peça(s) da janela dos vínculos não apareceram — elas dependem do produto (vínculo já criado, categorias abertas): confira num produto que já tenha vínculo com alguma loja.';
+    if (temGeral === false) resumo += ' ATENÇÃO: esta conta não tem um depósito chamado exatamente "Geral" — a exportação vai parar (de propósito) em vez de usar outro depósito.';
+    /* a leitura das chamadas do Bling é ADORMECIDA de propósito: só acorda quando o robô de preenchimento roda. Adormecida
+       não é defeito, e recarregar a página não muda nada (Codex #1566) — e a conferência não a acorda: ela só olha. */
     var t = ['Esteira do Bling — conferência da tela', (extra.versao ? 'versão: ' + extra.versao : ''), (extra.empresa ? 'empresa da Toolbox: ' + extra.empresa : ''),
-      (extra.hook === true ? 'leitura das chamadas do Bling: ativa' : extra.hook === false ? 'leitura das chamadas do Bling: NÃO ativa (recarregue a página do Bling)' : ''), resumo, '']
+      (extra.hook === true ? 'leitura das chamadas do Bling: ativa' : extra.hook === false ? 'leitura das chamadas do Bling: adormecida (normal — só acorda quando o robô de preenchimento roda)' : ''), resumo, '']
       .filter(function (x, k) { return x !== '' || k === 5; });
+    var MARCA = { ok: '[ok]', FALTOU: '[FALTOU]', 'nao apareceu': '[não apareceu]', 'janela fechada': '[fechada]' };
     for (var m = 0; m < linhas.length; m++) {
       var l = linhas[m];
-      t.push((l.estado === 'ok' ? '[ok]' : l.estado === 'FALTOU' ? '[FALTOU]' : '[fechada]') + ' ' + l.nome + ' — ' + l.seletor + (l.achou && l.quantos > 1 ? ' (' + l.quantos + ')' : '') +
+      t.push(MARCA[l.estado] + ' ' + l.nome + ' — ' + l.seletor + (l.achou && l.quantos > 1 ? ' (' + l.quantos + ')' : '') +
         (l.opcoes ? '\n          opções: ' + (l.opcoes.length ? l.opcoes.join(' | ') : '(nenhuma)') : ''));
     }
-    return { ok: faltando.length === 0, faltando: faltando, janelas_fechadas: janelas, tem_deposito_geral: temGeral, linhas: linhas, resumo: resumo, texto: t.join('\n') };
+    return { ok: faltando.length === 0, faltando: faltando, janelas_fechadas: fechadas, nao_apareceram: naoApareceram, tem_deposito_geral: temGeral, linhas: linhas, resumo: resumo, texto: t.join('\n') };
   }
 
   /* as instruções: [título, [linhas]] — os nomes entre aspas são os dos botões da Esteira (o teste confere que existem) */
@@ -90,11 +105,12 @@
       '2. Abra a Esteira (o botão flutuante "EXPORTAÇÃO SKUs") e clique em "Ler marketplaces do Bling" — ela lê as lojas desta conta.',
       '3. Marque os marketplaces que quer e clique em "EXPORTAR MARKETPLACES". Ela faz um por um e escreve no quadro o que deu certo e o que deu erro.',
       '4. "PARAR" interrompe: o que já foi exportado fica; os próximos não vão.',
-      'O depósito é sempre o "Geral". Se a conta não tiver um depósito com esse nome, a Esteira para e avisa — não exporta o estoque de outro depósito.']],
+      'O depósito é sempre o "Geral" — o nome tem que ser exatamente esse. Se a conta não tiver, a Esteira para e avisa — não exporta o estoque de outro depósito.']],
     ['Antes de exportar', ['"Conferir vínculos" mostra, sem exportar nada, quais produtos ainda não têm vínculo (preço e categoria) em cada marketplace.',
       '"Planilha preenchimento" baixa a planilha do que falta; preencha e use "Subir planilha preenchida" — o robô preenche os vínculos no Bling.']],
     ['Preços', ['"Grade de precos (beta)" abre uma tela só com o custo e o preço de cada marketplace: dá pra copiar o preço de uma loja pras outras e reajustar vários de uma vez.',
-      'No "Salvar" da grade você escolhe: só gravar no Bling, gravar e sincronizar o preço, ou reexportar o produto inteiro.',
+      'No "Salvar" da grade você escolhe: "Salvar" (só grava no Bling), "Salvar + Sincronizar Preços" (grava e empurra só o preço) ou "Salvar e listar p/ exportar".',
+      'O "Salvar e listar p/ exportar" NÃO exporta sozinho: ele grava e escreve no quadro os SKUs — marque-os na lista de produtos e clique em "EXPORTAR MARKETPLACES".',
       '"Sincronizar preços" empurra pros marketplaces marcados o preço que JÁ está salvo no Bling, sem reexportar foto nem atributo.',
       'Mercado Livre e MercadoShops ficam fora da grade e da sincronização de preço: lá o anúncio é gerido à parte.']],
     ['Cuidados', ['Depois de salvar preço, confira um produto no Bling: o preço e o promocional têm que estar como você digitou.',
@@ -151,5 +167,5 @@
 
   raiz.esteiraConferirTela = esteiraConferirTela;
   raiz.esteiraAjudaAbrir = esteiraAjudaAbrir;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraConferirTela: esteiraConferirTela, esteiraAjudaAbrir: esteiraAjudaAbrir, PECAS: PECAS, INSTRUCOES: INSTRUCOES, JANELA: JANELA };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { ehDepositoGeral: ehDepositoGeral, esteiraConferirTela: esteiraConferirTela, esteiraAjudaAbrir: esteiraAjudaAbrir, PECAS: PECAS, INSTRUCOES: INSTRUCOES, JANELA: JANELA };
 })(typeof window !== 'undefined' ? window : globalThis);
