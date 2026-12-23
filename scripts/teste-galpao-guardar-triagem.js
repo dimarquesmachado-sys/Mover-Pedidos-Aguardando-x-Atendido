@@ -123,7 +123,7 @@ const IT = (sku, boas, defeito, indefinido, sem) => ({ sku, boas: boas || 0, def
     22: NOTA(22, [{ codigo: 'IMP-B', descricao: 'Importado', unidade: 'PC', quantidade: 5, cfop: '3101', gtin: null }, { codigo: 'DEV-B', descricao: 'Devolvido', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
     23: NOTA(23, [{ codigo: 'DEV-C', descricao: 'Sem triagem', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
     24: NOTA(24, [{ codigo: 'DEV-D', descricao: 'Sem resposta', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
-    25: NOTA(25, [{ codigo: 'DEV-E', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }, { codigo: 'DEV-E', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }]),
+    25: NOTA(25, [{ codigo: 'DEV-E', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }, { codigo: 'dev-e', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }]),
   };
   const blingGet = async (c) => (/^\/nfe\?tipo=0&situacao=6&/.test(c) && /pagina=1$/.test(c) ? { ok: true, status: 200, data: { data: [21, 22, 23, 24, 25].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-21 20:26:02' })) } }
     : /^\/nfe\/\d+$/.test(c) ? { ok: true, status: 200, data: { data: det[c.split('/')[2]] } } : { ok: true, status: 200, data: { data: [] } });

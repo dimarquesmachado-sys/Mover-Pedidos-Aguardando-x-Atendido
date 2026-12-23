@@ -25,8 +25,14 @@
   {
    "nome": "m3b só a linha atual conta (a 2ª linha do mesmo SKU gasta a franquia de novo)",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "if (x && x.codigo === it.codigo && ehDevolucao(x.cfop)) mesmas.add(k); });",
+   "de": "if (x && chv(x.codigo) === chv(it.codigo) && ehDevolucao(x.cfop)) mesmas.add(k); });",
    "para": "if (k === i) mesmas.add(k); });"
+  },
+  {
+   "nome": "m3c o SKU da outra linha é comparado sem normalizar a caixa (dev-e ≠ DEV-E)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "chv(x.codigo) === chv(it.codigo) && ehDevolucao",
+   "para": "x.codigo === it.codigo && ehDevolucao"
   },
   {
    "nome": "m4 todo mundo é admin pra regra",
