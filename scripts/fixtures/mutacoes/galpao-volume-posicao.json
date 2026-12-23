@@ -64,8 +64,8 @@
   {
    "nome": "v10 o resumo sem a caixa do lugar",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "op && op.caixas ? Object.assign(marcaMaster(it),",
-   "para": "false ? Object.assign(marcaMaster(it),"
+   "de": "op && op.caixas ? Object.assign(marcaPraFora(it),",
+   "para": "false ? Object.assign(marcaPraFora(it),"
   },
   {
    "nome": "v11 a caixa com código sem a 📏 dela",

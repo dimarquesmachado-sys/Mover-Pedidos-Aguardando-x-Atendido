@@ -43,9 +43,9 @@
   },
   {
    "nome": "k7 o tem sem caixas inteiras",
-   "arquivo": "lib/galpao-palete.js",
-   "de": "Number.isInteger(q / pc) ? q / pc : null",
-   "para": "q / pc"
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "caixas: (q - s) % pc === 0 ? (q - s) / pc : null,",
+   "para": "caixas: (q - s) / pc,"
   },
   {
    "nome": "k8 a caixa do produto ganha tem",
