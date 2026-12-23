@@ -1,0 +1,51 @@
+{
+ "origem": "auditoria do Codex de 14/12, A114 — a resposta vazia do ML não apaga a retenção nem interrompe a revisão (23/12)",
+ "_nota": "lib/ml-devolucoes.js › coletarDevolucoesML: a busca sem a lista, o retorno sem o estado, o pedido sem número/itens",
+ "testes": [
+  "scripts/teste-ml-devolucoes-por-item.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a busca sem a lista volta a ser 'nenhuma'",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (!Array.isArray(dc.data)) { erro = erro || ('claims/search ' + st + ': resposta sem a lista de reclamações'); break; }\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 a busca sem a lista para sem dizer erro",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (!Array.isArray(dc.data)) { erro = erro || ('claims/search ' + st + ': resposta sem a lista de reclamações'); break; }",
+   "para": "        if (!Array.isArray(dc.data)) { break; }"
+  },
+  {
+   "nome": "v3 o retorno sem estado volta a valer",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        else if (typeof j1.status !== 'string' || !j1.status.trim()) falhou('o retorno: resposta sem o estado do retorno');\n",
+   "para": ""
+  },
+  {
+   "nome": "v4 o estado em branco vale",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        else if (typeof j1.status !== 'string' || !j1.status.trim()) falhou(",
+   "para": "        else if (typeof j1.status !== 'string') falhou("
+  },
+  {
+   "nome": "v5 o pedido vazio volta a valer",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          else if (jo.id == null || !Array.isArray(jo.order_items)) falhou('o pedido ' + id + ': resposta sem o pedido (sem o número ou sem os itens)');   // (A114) o objeto vazio não é o pedido\n",
+   "para": ""
+  },
+  {
+   "nome": "v6 o pedido sem itens vale",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          else if (jo.id == null || !Array.isArray(jo.order_items)) falhou(",
+   "para": "          else if (jo.id == null) falhou("
+  },
+  {
+   "nome": "v7 o pedido sem número vale",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "          else if (jo.id == null || !Array.isArray(jo.order_items)) falhou(",
+   "para": "          else if (!Array.isArray(jo.order_items)) falhou("
+  }
+ ]
+}
