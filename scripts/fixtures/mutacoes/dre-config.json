@@ -92,8 +92,8 @@
   {
    "nome": "d15 grava de outro site",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "      if (csrf) {",
-   "para": "      if (false) {"
+   "de": "    if (p === SALVAR && method === 'POST') {\n      const csrf = recusaCsrf(req, method);",
+   "para": "    if (p === SALVAR && method === 'POST') {\n      const csrf = null;"
   },
   {
    "nome": "d16 o mês em UTC",

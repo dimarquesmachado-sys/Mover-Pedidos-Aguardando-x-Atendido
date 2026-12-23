@@ -141,8 +141,8 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | # | Passo | Entra | Aceite | Estado |
 |---|---|---|---|---|
 | D0 | **Decisões do dono e da contabilidade** | as decisões do fim deste arquivo; o plano de contas aprovado | o dono respondeu por escrito | **respondido em 23/12** (ver "As decisões do D0"); faltam os itens 7 e 8, da contabilidade |
-| D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | a fazer |
-| D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | a fazer |
+| D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | **entregue** (#1511) |
+| D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | **entregue** (o PR que traz `lib/dre-lancamentos.js`) |
 | D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | a fazer |
 | D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | a fazer |
 | D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | a fazer |
@@ -175,4 +175,8 @@ Ainda aberto, com a contabilidade:
 
 7. **Lucro Presumido da Girassol (2027):** quais tributos, percentuais e periodicidade; e o ICMS como débito − crédito ou como
    alíquota efetiva. Não trava o D1 a D4: até ela informar, janeiro/2027 mostra "configure", nunca um percentual inventado.
+   (23/12, à tarde: o dono mandou o estudo de 2027 da contabilidade, de 10/12, e fez uma pergunta a ela sobre a conta. Os números não
+   ficam aqui: o repositório é público.) **Cuidado pro D5 e o D9:** o percentual "depois dos créditos" só fecha com o custo do produto
+   INCLUINDO o imposto pago na importação; com o custo SEM esse imposto, vale o percentual cheio da nota. Trocar um pelo outro conta o
+   crédito duas vezes. A contabilidade diz qual dos dois antes do código.
 8. **CMV (D9):** pelo custo da venda ou por compras + variação de estoque.

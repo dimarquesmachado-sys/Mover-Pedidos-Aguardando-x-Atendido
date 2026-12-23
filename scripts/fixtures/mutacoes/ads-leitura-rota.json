@@ -1,0 +1,39 @@
+{
+  "origem": "Rota /ads-leitura (23/12/2026). O dono: \"bora tentar agora, sem esperar madrugada\"",
+  "_nota": "lib/checkout/noturna-empresa.js (rota) + lib/ads-coleta.js (estado)",
+  "testes": [
+    "scripts/teste-ads-leitura-rota.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "r1 a rota responde sem ser admin",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "      if (!adm) { json(res, 404, { error: 'not found' }); return true; }\n      const AC = require('../ads-coleta');",
+      "para": "      const AC = require('../ads-coleta');"
+    },
+    {
+      "nome": "r2 a rota roda em empresa não autorizada",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "      if (!require('../ads-leitura').leituraRealAutorizada(EMP)) { json(res, 403,",
+      "para": "      if (false) { json(res, 403,"
+    },
+    {
+      "nome": "r3 dois disparos ao mesmo tempo",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "        if (_adsAgora && _adsAgora.rodando) { json(res, 409,",
+      "para": "        if (false) { json(res, 409,"
+    },
+    {
+      "nome": "r4 ver o estado dispara a leitura",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "      if (urlObj.searchParams.get('agora') === '1') {\n        if (_adsAgora",
+      "para": "      if (true) {\n        if (_adsAgora"
+    },
+    {
+      "nome": "r5 o estado esquece a foto",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  const f = fotos.length ? ler(fotos[fotos.length - 1]) : null;",
+      "para": "  const f = null;"
+    }
+  ]
+}
