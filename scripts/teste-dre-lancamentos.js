@@ -6,6 +6,7 @@
      C  mudar, confirmar, apagar (com rastro) e restaurar; quem mexeu e o que era; a rev velha: 409;
      D  todo mês: ler não grava; a ocorrência confirmada não nasce de novo, nem mudando de mês, nem apagada; o dia 31; o vencimento no mês
         seguinte; parar; mudar este e os próximos sem mexer nos de trás nem dobrar os da frente;
+     D2 a lista do que se repete, "repete até", mudar daqui em diante sem mexer no confirmado, e o modelo trocado que não volta por cima;
      E  o arquivo estragado não vira lista vazia; o disco que falha não apaga o que estava; sobrevive a reinício;
      F  as rotas: só admin, empresa sem DRE 404, de outro site não grava, o mês de São Paulo;
      G  a tela: o valor digitado vira centavos sem chute; a chave no header. */
@@ -34,7 +35,9 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   criar(a, { centavos: 10, status: 'confirmado' }); criar(a, { centavos: 20, status: 'confirmado', descricao: ' Outro \n aluguel ' });
   criar(a, { centavos: 5 }); criar(a, { categoria: 'outras-receitas', centavos: 7 }); criar(a, { categoria: DC.RETIRADA, socio: 'um', centavos: 300, status: 'confirmado' }); criar(a, { mes: '2027-01', centavos: 999 });
   { const r = mes(a, '2026-12');
-    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 } });
+    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 }, conferencia: { previsto: 0, confirmado: 0 } });
+    const y = arq('moto'); criar(y, { categoria: 'motoboy-flex', centavos: 90000, status: 'confirmado' });
+    assert.deepStrictEqual([mes(y, '2026-12').totais.despesa.confirmado, mes(y, '2026-12').totais.conferencia.confirmado], [0, 90000], 'o motoboy pago não soma nas despesas (já saiu nos pedidos)');
     assert.ok(r.lancamentos.some((l) => l.descricao === 'Outro aluguel') && r.lancamentos.length === 5); }
   { const p = { acao: 'criar', pedido: 'clique-duplo', dados: d({ descricao: 'Uma vez' }) };
     const x = agir(a, p), y = agir(a, p);
@@ -117,7 +120,48 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     /* apagar e parar juntos */
     assert.ok(agir(b, { acao: 'apagar', id: r.lancamento.id, rev: 2, parar: true }).ok && mes(b, '2029-02').lancamentos.length === 0);
 
-    /* ═══ E ═══ */
+    /* ═══ D2 — a lista do que se repete, o fim, e mudar daqui em diante (23/12: "igual tem lá no jodda") ═══ */
+  { const x = arq('rep');
+    const vai = (p) => { const r = agir(x, p); assert.ok(r.ok, r.erro); return r.lancamento; };
+    const l = vai({ acao: 'criar', pedido: 'pedido-rep-1', repete: true, ate: '2027-03', dados: d({ centavos: 100, status: 'confirmado', vencimento: '2026-12-31' }) });
+    assert.deepStrictEqual(l.serie, { ate: '2027-03', trocada: false });
+    assert.deepStrictEqual(['2027-03', '2027-04'].map((m) => mes(x, m).lancamentos.length), [1, 0], 'termina no mês marcado');
+    let r = mes(x, '2026-12').recorrentes;
+    assert.ok(r.length === 1 && r[0].centavos === 100 && r[0].dia === 31 && r[0].ate === '2027-03');
+    assert.deepStrictEqual(r[0].abrir, { id: 'R1@2027-01', mes: '2027-01' }, 'abre o 1º mês em que ninguém mexeu, não o confirmado');
+    assert.strictEqual(mes(x, '2026-11').recorrentes[0].de, '2026-12', 'o que começa depois também aparece');
+    assert.deepStrictEqual(mes(x, '2027-04').recorrentes, [], 'o que já terminou não');
+    /* só o fim: o mesmo modelo, e o confirmado não muda */
+    vai({ acao: 'mudar', id: 'R1@2027-01', rev: 0, proximos: true, ate: null, dados: d({ centavos: 100, mes: '2027-01', vencimento: '2027-01-31' }) });
+    r = mes(x, '2027-01').recorrentes;
+    assert.ok(r.length === 1 && r[0].id === 'R1' && r[0].ate === null && r[0].abrir.id === 'R1@2027-02');
+    /* o valor daqui em diante, com fim: modelo novo; os de trás como estavam */
+    vai({ acao: 'mudar', id: 'R1@2027-02', rev: 0, proximos: true, ate: '2027-05', dados: d({ centavos: 150, mes: '2027-02', vencimento: '2027-02-28' }) });
+    assert.deepStrictEqual(['2026-12', '2027-01', '2027-02', '2027-03', '2027-05', '2027-06'].map((m) => mes(x, m).lancamentos.map((y) => y.centavos)), [[100], [100], [150], [150], [150], []]);
+    assert.strictEqual(mes(x, '2027-03').lancamentos[0].vencimento, '2027-03-31');
+    /* o velho não volta a andar por cima do novo: a despesa contaria duas vezes */
+    const jan = mes(x, '2027-01').lancamentos[0];
+    assert.deepStrictEqual([jan.repete, jan.serie], [false, { ate: '2027-01', trocada: true }]);
+    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: null, dados: d({ mes: '2027-01', centavos: 100, vencimento: '2027-01-31' }) }), 400, /trocado por outro/);
+    recusa(agir(x, { acao: 'mudar', id: jan.id, rev: jan.rev, proximos: true, ate: '2027-02', dados: d({ mes: '2027-01', centavos: 777 }) }), 400, /trocado por outro/);
+    /* o fim que não vale */
+    const bruto = fs.readFileSync(x, 'utf8');
+    recusa(agir(x, { acao: 'criar', pedido: 'pedido-rep-2', repete: true, ate: '2026-11', dados: d() }), 400, /do mês do lançamento em diante/);
+    recusa(agir(x, { acao: 'criar', pedido: 'pedido-rep-3', repete: true, ate: '2027-13', dados: d() }), 400, /mês inválido/);
+    assert.strictEqual(fs.readFileSync(x, 'utf8'), bruto);
+    /* parar a partir de abril: nem abril nem depois; março fica, e a lista diz até quando */
+    vai({ acao: 'apagar', parar: true, id: 'R2@2027-04', rev: 0 });
+    assert.deepStrictEqual(['2027-03', '2027-04', '2027-05'].map((m) => mes(x, m).lancamentos.length), [1, 0, 0]);
+    assert.strictEqual(mes(x, '2027-02').recorrentes.find((y) => y.id === 'R2').ate, '2027-03');
+    assert.deepStrictEqual(mes(x, '2027-04').recorrentes, []);
+    /* parado sem ter sido trocado: continuar repetindo volta */
+    const z = arq('volta'); const c1 = criar(z, {}, true); const p1 = agir(z, { acao: 'parar', id: c1.id, rev: c1.rev }).lancamento;
+    assert.deepStrictEqual([p1.repete, p1.serie], [false, { ate: '2026-12', trocada: false }]);
+    assert.strictEqual(mes(z, '2026-12').recorrentes[0].abrir.id, c1.id, 'sem mês livre: abre o último');
+    const v = agir(z, { acao: 'mudar', id: c1.id, rev: p1.rev, proximos: true, ate: null, dados: d() }); assert.ok(v.ok && v.lancamento.repete === true, v.erro);
+    assert.strictEqual(mes(z, '2027-01').lancamentos.length, 1); }
+
+  /* ═══ E ═══ */
     const bom = fs.readFileSync(b, 'utf8');
     const rename = fs.renameSync; fs.renameSync = () => { const e = new Error('cheio'); e.code = 'ENOSPC'; throw e; };
     try { recusa(agir(b, { acao: 'criar', pedido: 'disco-cheio', dados: d() }), 500, /ENOSPC.*nada foi mudado/); } finally { fs.renameSync = rename; }
@@ -152,7 +196,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.strictEqual((await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo, { origin: 'https://outro.site' })).st, 403);
     let x = await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo); assert.deepStrictEqual([x.st, x.corpo.lancamento.criado_por], [200, 'chefe']);
     x = await ped(rota, 'GET', '/dre-lancamentos-ler', 'chefe');
-    assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.lancamentos.length, x.corpo.categorias.length], [200, '2026-12', 1, 12], 'sem mês: o de São Paulo (01/01 à 01h UTC ainda é dezembro)');
+    assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.lancamentos.length, x.corpo.categorias.length], [200, '2026-12', 1, cfg.categorias.length], 'sem mês: o de São Paulo (01/01 à 01h UTC ainda é dezembro)');
     assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-ler?mes=', 'chefe')).st, 400);
     assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-gravar', 'chefe')).st, 405);
     assert.ok((await ped(rota, 'GET', '/dre-lancamentos', 'chefe')).texto.includes('Empresa G'));
@@ -173,9 +217,9 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   assert.deepStrictEqual(pedidos, [['/g/dre-lancamentos-ler', 'segredo']]);
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];
-    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, querySelector: () => null, append() {}, prepend() {} });
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, setAttribute() {}, querySelector: () => null, append() {}, prepend() {} });
     const item = (id) => ({ id, rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'x', centavos: 1, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null });
-    const resp = (m) => ({ ok: true, status: 200, json: async () => ({ ok: true, mes: m, lancamentos: [item('L-' + m)], apagados: [], totais: { despesa: { previsto: 1, confirmado: 0 }, receita: { previsto: 0, confirmado: 0 }, retirada: { previsto: 0, confirmado: 0 } }, categorias: cfg.categorias, socios: [] }) });
+    const resp = (m) => ({ ok: true, status: 200, json: async () => ({ ok: true, mes: m, lancamentos: [item('L-' + m)], apagados: [], totais: { despesa: { previsto: 1, confirmado: 0 }, receita: { previsto: 0, confirmado: 0 }, retirada: { previsto: 0, confirmado: 0 } }, recorrentes: [], categorias: cfg.categorias, socios: [] }) });
     const volta = () => new Promise((s) => setImmediate(s));
     const T1 = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { acao, ver: () => ({ mes, aberto, alvo }) };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })));
     espera[0].ok(resp('2026-12')); await volta();
@@ -191,12 +235,12 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   /* salvou o lançamento, o anexo não subiu E a lista não atualizou: o arquivo escolhido continua no formulário do lançamento salvo, e salvar
      de novo manda só ele, com o id e a rev que o servidor devolveu (Codex #1534) */
   { const els = {}, espera = [], volta = () => new Promise((s) => setImmediate(s));
-    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, value: '', querySelector: () => null, append() {}, prepend() {} });
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, value: '', setAttribute() {}, querySelector: () => null, append() {}, prepend() {} });
     const campo = (value) => ({ value, checked: false, focus() {} });
     el('form').elements = { descricao: campo('Energia'), valor: campo('10'), categoria: campo('aluguel'), socio: campo(''), fornecedor: campo(''), mm: campo('12'), aa: campo('2026'), vencimento: campo(''), confirmado: campo(''), obs: campo(''), repete: campo('') };
     const resp = (st, j) => ({ ok: st === 200, status: st, json: async () => j }), zero = { previsto: 0, confirmado: 0 };
     const t = new Function('document', 'window', 'location', 'history', 'fetch', 'confirm', js(html) + '\nreturn { acao, salvar, ver: () => aberto };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })), () => true);
-    espera[0].ok(resp(200, { ok: true, mes: '2026-12', lancamentos: [], apagados: [], totais: { despesa: zero, receita: zero, retirada: zero }, categorias: cfg.categorias, socios: [], tipos_anexo: { nf: 'NF', outro: 'Outro' } })); await volta();
+    espera[0].ok(resp(200, { ok: true, mes: '2026-12', lancamentos: [], apagados: [], totais: { despesa: zero, receita: zero, retirada: zero }, recorrentes: [], categorias: cfg.categorias, socios: [], tipos_anexo: { nf: 'NF', outro: 'Outro' } })); await volta();
     t.acao('novo'); const arquivo = { name: 'nota.pdf', size: 9 }; t.ver().arquivos.push({ arquivo, tipo: 'nf' });
     t.salvar(); espera[1].ok(resp(200, { ok: true, lancamento: { id: 'L7', rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'Energia', centavos: 1000, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null } })); await volta(); await volta();
     assert.ok(/dre-anexo-enviar$/.test(espera[2].u)); espera[2].nao(new Error('caiu')); await volta(); await volta();
@@ -206,6 +250,26 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     t.salvar();
     assert.ok(espera.length === 5 && /dre-anexo-enviar$/.test(espera[4].u) && espera[4].o.body === arquivo, 'salvar de novo manda só o arquivo');
     assert.deepStrictEqual(JSON.parse(decodeURIComponent(espera[4].o.headers['x-dre-anexo'])), { id: 'L7', rev: 1, tipo: 'nf', nome: 'nota.pdf' }); }
+  /* ↻ Repetem: a lista soma o mês da tela; tocar abre o mês em que ainda dá pra mudar, já "de lá em diante"; o fim vai no pedido */
+  { const els = {}, espera = [], volta = () => new Promise((s) => setImmediate(s));
+    const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, value: '', setAttribute(k, v) { this[k] = v; }, querySelector: () => null, append() {}, prepend() {} });
+    const item = { id: 'R1@2027-01', rev: 0, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'Galpão', centavos: 100, mes: '2027-01', ocorre: '2027-01', recorrente: 'R1', repete: true, serie: { ate: null, trocada: false }, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null };
+    const rec = (o) => Object.assign({ id: 'R1', categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'Galpão', centavos: 100, obs: '', dia: 5, de: '2026-12', ate: null, abrir: { id: 'R1@2027-01', mes: '2027-01' } }, o), zero = { previsto: 0, confirmado: 0 };
+    const resp = (m, ls) => ({ ok: true, status: 200, json: async () => ({ ok: true, mes: m, lancamentos: ls, apagados: [], totais: { despesa: zero, receita: zero, retirada: zero }, recorrentes: [rec(), rec({ id: 'R2', descricao: 'Seguro', centavos: 5000, de: '2027-03', abrir: { id: 'R2@2027-03', mes: '2027-03' } })], categorias: cfg.categorias, socios: [], tipos_anexo: {} }) });
+    const c = (value, checked) => ({ value, checked: !!checked, focus() {} });
+    el('form').elements = { descricao: c('Galpão'), valor: c('2,00'), categoria: c('aluguel'), socio: c(''), fornecedor: c(''), mm: c('01'), aa: c('2027'), vencimento: c(''), confirmado: c(''), obs: c(''), proximos: c('', true), ate_m: c('06'), ate_a: c('2027') };
+    const perguntas = [], t = new Function('document', 'window', 'location', 'history', 'fetch', 'confirm', js(html) + '\nreturn { acao, salvar, mexe: () => { mexeu = true; }, ver: () => ({ mes, aberto, repetem }) };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })), (m) => { perguntas.push(m); return true; });
+    espera[0].ok(resp('2026-12', [])); await volta();
+    assert.ok(/Repetem \(2\)/.test(els.vista.textContent));
+    t.acao('vista');
+    assert.ok(/<b>1,00<\/b>/.test(els.lista.innerHTML) && /desde mar\/2027/.test(els.lista.innerHTML) && els.status.hidden, 'o que só começa depois aparece e não soma');
+    t.acao('abrir', 'R1@2027-01'); assert.ok(/mes=2027-01$/.test(espera[1].u)); espera[1].ok(resp('2027-01', [item])); await volta();
+    assert.ok(t.ver().aberto.id === 'R1@2027-01' && t.ver().aberto.daqui && /name="proximos" checked>De jan\/2027 em diante/.test(els.lado.innerHTML) && !/data-acao="apagar"/.test(els.lado.innerHTML));
+    t.mexe(); t.salvar();
+    { const p = JSON.parse(espera[2].o.body); assert.deepStrictEqual([p.acao, p.id, p.proximos, p.ate, p.dados.centavos], ['mudar', 'R1@2027-01', true, '2027-06', 200]); }
+    espera[2].nao(new Error('caiu')); await volta(); await volta();
+    t.acao('parar'); assert.ok(/jan\/2027 em diante/.test(perguntas[perguntas.length - 1]));
+    assert.deepStrictEqual(JSON.parse(espera[3].o.body), { acao: 'apagar', parar: true, id: 'R1@2027-01', rev: 0 }); }
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — os lançamentos do DRE: centavos inteiros, o clique duplo não dobra, apagar deixa rastro, o que se repete não nasce duas vezes nem muda o passado, só admin');
 })().catch((e) => { console.error(e); process.exit(1); });
