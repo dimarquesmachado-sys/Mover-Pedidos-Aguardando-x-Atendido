@@ -17,7 +17,7 @@ const { _mlbCategoria } = require('../lib/checkout/ml-tarifa-categoria');
   assert.deepStrictEqual(F.DESPESAS.slice().sort(), tela.sort());
   /* e as do pedido são as que a margem lê da fatura */
   const mapa = fs.readFileSync(path.join(__dirname, '..', 'lib', 'ml-billing-mapa.js'), 'utf8').match(/CATS_PEDIDO = new Set\(\[([^\]]+)\]/)[1].match(/\w+/g);
-  for (const c of mapa.concat('frete')) { assert.strictEqual(F.onde(c, true), 'no_pedido', c); assert.strictEqual(F.onde(c, false), 'NAO_CONTADO', c + ' sem venda ligada'); }
+  for (const c of mapa.concat('frete')) { assert.strictEqual(F.onde(c, true), 'ligado_a_uma_venda', c); assert.strictEqual(F.onde(c, false), 'NAO_CONTADO', c + ' sem venda ligada'); }
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fatml-')), arq = path.join(dir, '_ml_billing.json');
   const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
@@ -27,7 +27,7 @@ const { _mlbCategoria } = require('../lib/checkout/ml-tarifa-categoria');
   assert.strictEqual((await ver(NOV)).disponivel, false, 'sem arquivo: não disponível, não zero');
   let n = 0; const tarifas = {}; const t = (d, v, texto, mais) => { tarifas['t' + (++n)] = Object.assign({ d, v, c: _mlbCategoria(texto), o: null, p: null, t: texto, cartao: true }, mais); };
   for (let i = 1; i <= 30; i++) t('2026-11-' + String(i).padStart(2, '0'), 0.1, 'Tarifa de armazenamento Full');
-  t('2026-11-05', 134.55, 'Serviço de coleta Envio 66795254'); t('2026-11-20', 87.02, 'Serviço de coleta Envio 72111761');
+  t('2026-11-05', 134.55, 'Serviço de coleta Envio 66795254'); t('2026-11-20', 87.02, 'Serviço de coleta Envio 72111761', { o: '46123456789' });   /* só o número do envio (Codex #1572) */
   t('2026-11-06', 7.77, 'Cobrança nova que ninguém conhece'); t('2026-11-07', 20.5, 'Tarifa de venda', { o: '2000014110261489', cartao: false }); t('2026-11-07', -3.2, 'Cancelamento de tarifa de venda', { o: '2000014110261489' });
   t('2026-10-31', 999, 'Tarifa de armazenamento Full'); t('2026-12-01', 999, 'Tarifa de armazenamento Full'); t('', 5, 'sem dia');
   fs.writeFileSync(arq, JSON.stringify({ tarifas, atualizado: '2026-12-01T00:00:00Z' }));
@@ -37,7 +37,7 @@ const { _mlbCategoria } = require('../lib/checkout/ml-tarifa-categoria');
   assert.strictEqual(de(/coleta/).length, 1, 'os dois envios são a mesma cobrança'); assert.deepStrictEqual([de(/coleta/)[0].valor, de(/coleta/)[0].cobrancas], [221.57, 2]);
   assert.strictEqual(de(/coleta/)[0].onde_e_contado, 'NAO_CONTADO', 'cobrança de envio sem venda ligada: nenhuma conta a pega');
   assert.strictEqual(r.linhas[0].onde_e_contado, 'NAO_CONTADO'); assert.strictEqual(r.linhas[1].onde_e_contado, 'NAO_CONTADO');
-  assert.deepStrictEqual(r.total_por_onde_e_contado, { despesa_do_periodo: 3, NAO_CONTADO: 229.34, no_pedido: 20.5, credito: -3.2 });
+  assert.deepStrictEqual(r.total_por_onde_e_contado, { despesa_do_periodo: 3, NAO_CONTADO: 229.34, ligado_a_uma_venda: 20.5, credito: -3.2 });
   assert.ok(!/2000014110261489|66795254/.test(JSON.stringify(r)), 'sem número de venda nem de envio');
   assert.ok(r.avisos.some((a) => /sem dia/.test(a)) && r.por_dia === undefined);
   r = await ver(Object.assign({ texto: 'COLETA' }, NOV));
