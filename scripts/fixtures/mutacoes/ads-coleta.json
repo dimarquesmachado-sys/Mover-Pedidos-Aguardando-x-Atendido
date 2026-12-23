@@ -44,7 +44,7 @@
     {
       "nome": "c7 grupos sem results viram lista vazia",
       "arquivo": "lib/ads-coleta.js",
-      "de": "    if (!Array.isArray(g.results)) throw new L.ErroLeitura('NAO_SEI', 'os grupos da campanha ' + c.id + ' vieram sem a lista results');",
+      "de": "    if (!Array.isArray(g.results)) throw new L.ErroLeitura('NAO_SEI', 'os grupos da campanha ' + c.id + ' vieram sem a lista results — o ML mandou ' + _formato(g));",
       "para": "    if (!Array.isArray(g.results)) g.results = [];"
     },
     {
@@ -136,6 +136,12 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "(\\.tentativa)?\\.json$/.exec(f);",
       "para": "\\.json$/.exec(f);"
+    },
+    {
+      "nome": "c23 o erro não diz o formato que veio",
+      "arquivo": "lib/ads-coleta.js",
+      "de": " vieram sem a lista results — o ML mandou ' + _formato(g));",
+      "para": " vieram sem a lista results');"
     }
   ]
 }
