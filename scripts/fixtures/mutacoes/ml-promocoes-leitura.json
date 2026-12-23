@@ -1,0 +1,81 @@
+{
+  "origem": "Foto diária das promoções do Mercado Livre (23/12/2026). O dono: \"veja aí tb a central de promoções do MLivre … tentar entender o q já foi feito\"",
+  "_nota": "lib/ml-promocoes-leitura.js e a rota <prefixo>/promocoes-leitura",
+  "testes": [
+    "scripts/teste-ml-promocoes-leitura.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "p1 id de promoção fora do formato vira caminho",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "p && ID_PROMO.test(String(p.id)) && TIPO.test(String(p.type))",
+      "para": "p && TIPO.test(String(p.type))"
+    },
+    {
+      "nome": "p2 lê de novo o dia já gravado",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (fs.existsSync(arq)) return { pulado: true, dia };",
+      "para": "if (false) return { pulado: true, dia };"
+    },
+    {
+      "nome": "p3 tenta de novo o dia que falhou",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "  if (fs.existsSync(arqTent)) {",
+      "para": "  if (false) {"
+    },
+    {
+      "nome": "p4 erro HTTP passa calado",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (r.status !== 200 || !r.body",
+      "para": "if (!r.body"
+    },
+    {
+      "nome": "p5 só a 1ª página",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "        depois = prox;",
+      "para": "        break;"
+    },
+    {
+      "nome": "p6 página repetida conta duas vezes",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (pg.results.length && !novos.length) throw",
+      "para": "if (false) throw"
+    },
+    {
+      "nome": "p7 guarda o anúncio inteiro (dado de fora da lista)",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "for (const it of novos) { vistos.add(it.id); itens.push(_item(it)); }",
+      "para": "for (const it of novos) { vistos.add(it.id); itens.push(it); }"
+    },
+    {
+      "nome": "p8 campo que não veio vira zero",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (typeof x[k] === 'number' && Number.isFinite(x[k])) o[k] = x[k];",
+      "para": "o[k] = typeof x[k] === 'number' ? x[k] : 0;"
+    },
+    {
+      "nome": "p9 não desliga",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "  if (!ligada()) throw new ErroPromo('DESLIGADA'",
+      "para": "  if (false) throw new ErroPromo('DESLIGADA'"
+    },
+    {
+      "nome": "p10 lista sem results passa",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (!Array.isArray(lista.results)) throw",
+      "para": "if (!lista) throw"
+    },
+    {
+      "nome": "r1 rota aberta sem admin",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "      if (!adm) { json(res, 404, { error: 'not found' }); return true; }\n      const PL =",
+      "para": "      const PL ="
+    },
+    {
+      "nome": "r2 dia fora do formato vira caminho",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(_diaP)) { json(res, 400",
+      "para": "if (false) { json(res, 400"
+    }
+  ]
+}

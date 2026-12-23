@@ -814,7 +814,9 @@ const shDeMentira = (extra) => {
       assert.ok(n.anuncios && n.anuncios.estado === 'ok' && n.anuncios.detalhe === '716 ativos · 1562 pausados · 104 inativos por pendência/infração', 'a madrugada não tirou a foto dos anúncios: ' + JSON.stringify(n.anuncios));
       assert.ok(n.saude && n.saude.estado === 'ok' && n.saude.detalhe === '1 métrica(s) fora da meta (response_rate) · 1 sem resultado contra a meta', 'a madrugada não tirou a foto da saúde da conta: ' + JSON.stringify(n.saude));
       /* (a reputação pede `/users/me` uma vez; os anúncios, os cinco pedidos deles — todos com o token da empresa) */
-      assert.deepStrictEqual([ml.caminhos(), ml.vistos.every((v) => v.cab.Authorization === 'Bearer tk-noite'), sh.vistos.map((v) => [v[0], v[1], v[2]])], [['/users/me'].concat(CAMINHOS_ML), true, PEDIDOS_SH.map((x) => ['shopee-raw', x[0], x[1]])]);
+      assert.deepStrictEqual([ml.caminhos(), ml.vistos.every((v) => v.cab.Authorization === 'Bearer tk-noite'), sh.vistos.map((v) => [v[0], v[1], v[2]])], [['/users/me'].concat(CAMINHOS_ML,
+        /* (23/12) e a foto das promoções (lib/ml-promocoes-leitura): aqui o ML de mentira não conhece os anúncios da 1ª promoção, e ela para nesse pedido */
+        ['/users/me', '/seller-promotions/users/252698567?app_version=v2', '/seller-promotions/promotions/LGH-MLB1000/items?promotion_type=LIGHTNING&app_version=v2&limit=50']), true, PEDIDOS_SH.map((x) => ['shopee-raw', x[0], x[1]])]);
       const fa = readJson(path.join(n.dir, ANU.ARQUIVO), {}).dias, fs2 = readJson(path.join(n.dir, SAU.ARQUIVO), {}).dias;
       assert.ok(Object.keys(fa).length === 1 && Object.values(fa)[0].por_situacao.ativos === 716 && Object.keys(fs2).length === 1 && Object.values(fs2)[0].metricas.shop_rating === 4.83 && Object.keys(fa)[0] === Object.keys(fs2)[0], 'as fotos da madrugada vão pro cache da empresa, no dia de hoje');
       assert.ok(n.reputacao && n.anuncios.posicao === n.reputacao.posicao + 1 && n.saude.posicao === n.anuncios.posicao + 1, 'as fotos da conta vêm logo depois da foto da reputação');

@@ -1,0 +1,127 @@
+'use strict';
+/* 23/12/2026 — a foto diária das promoções do Mercado Livre (lib/ml-promocoes-leitura) e a rota do admin
+   `<prefixo>/promocoes-leitura` (lib/checkout/noturna-empresa). O dono: "veja aí tb a central de promoções do MLivre …
+   tentar entender o q já foi feito, o q deu certo". O ML falso responde no FORMATO REAL que a sonda mostrou em 23/12
+   (AMBTotal): SMART com meli_percentage/seller_percentage, DEAL só com faixas de preço, LIGHTNING com estoque. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const P = require('../lib/ml-promocoes-leitura');
+const N = require('../lib/checkout/noturna-empresa');
+
+const TOKEN = 'TOKEN-PROMO-XYZ';
+process.env.ADMIN_KEY = 'adm-promo';
+const AGORA = Date.parse('2026-12-23T19:00:00Z');
+const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'promo-'));
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const erro = async (p, re) => { let e = null; try { await p; } catch (x) { e = x; } assert.ok(e && re.test(e.message), 'esperava ' + re + ', veio ' + (e && e.message)); };
+
+const PROMOS = { results: [
+  { id: 'LGH-MLB1000', type: 'LIGHTNING', status: 'started' },
+  { id: 'P-MLB17937044', type: 'SMART', status: 'started', name: 'Com apoio publicitário', start_date: '2026-08-12T18:56:00Z', finish_date: '2027-01-01T02:50:00Z' },
+  { id: 'P-MLB18441154', type: 'DEAL', status: 'pending', name: 'Anittaço', finish_date: '2027-01-18T03:00:00Z' },
+  { id: '../../orders', type: 'DEAL' },
+], paging: { total: 4 } };
+const LGH = { results: [{ id: 'MLB7914992842', ref_id: 'CANDIDATE-X', status: 'candidate', price: 289.43, original_price: 327.9, max_discounted_price: 295.1, min_discounted_price: 65.58, suggested_discounted_price: 278.72, stock: { min: 5, max: 165 } }], paging: { total: 1, limit: 50 } };
+const SMART = { results: [{ flex_available: false, id: 'MLB6802909718', status: 'started', price: 175, original_price: 187.9, offer_id: 'OFFER-1', meli_percentage: 6.9, seller_percentage: 0, start_date: '2026-12-23T12:09:39Z', end_date: '2026-12-24T02:59:59Z', buyer: { nome: 'não sai' } }], paging: { total: 1 } };
+/* o DEAL em duas páginas, pelo cursor searchAfter */
+const DEAL1 = { results: [{ id: 'MLB8225515064', status: 'candidate', original_price: 417.9, min_discounted_price: 83.58, max_discounted_price: 405.36, max_top_discounted_price: 384.46, suggested_discounted_price: 363.56 }], paging: { total: 2, limit: 1, searchAfter: 'abc123' } };
+const DEAL2 = { results: [{ id: 'MLB7916003840', status: 'candidate', original_price: 134.9, suggested_discounted_price: 117.36 }], paging: { total: 2, limit: 1, searchAfter: 'def456' } };
+
+function mlFalso(troca) {
+  const vistos = [];
+  const f = async (url, op) => {
+    vistos.push({ url, op });
+    const c = url.replace('https://api.mercadolibre.com', '');
+    if (troca) { const r = troca(c); if (r) return { status: r[0], json: async () => r[1] }; }
+    let corpo = { message: 'caminho não previsto: ' + c }, st = 500;
+    if (c === '/users/me') { st = 200; corpo = { id: 3148025116, site_id: 'MLB', nickname: 'AMBTOTAL', email: 'x@y' }; }
+    else if (c.startsWith('/seller-promotions/users/3148025116?app_version=v2')) { st = 200; corpo = PROMOS; }
+    else if (c.startsWith('/seller-promotions/promotions/LGH-MLB1000/items?promotion_type=LIGHTNING')) { st = 200; corpo = LGH; }
+    else if (c.startsWith('/seller-promotions/promotions/P-MLB17937044/items?promotion_type=SMART')) { st = 200; corpo = SMART; }
+    else if (c.startsWith('/seller-promotions/promotions/P-MLB18441154/items?promotion_type=DEAL')) { st = 200; corpo = c.includes('search_after=abc123') ? DEAL2 : DEAL1; }
+    return { status: st, json: async () => corpo };
+  };
+  f.vistos = vistos;
+  return f;
+}
+const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async () => TOKEN, agora: AGORA, dorme: async () => {} }, o);
+
+(async () => {
+  /* 1. a foto do dia: todas as promoções válidas, todos os anúncios (paginação pelo cursor), só os campos da lista */
+  {
+    const d = pasta();
+    const f = mlFalso();
+    const foto = await P.lerDia(base({ CACHE_DIR: d, fetch: f }));
+    assert.strictEqual(foto.dia, '2026-12-23');
+    assert.deepStrictEqual(foto.promocoes.map((p) => [p.id, p.type, p.anuncios.length, p.total_anuncios]), [['LGH-MLB1000', 'LIGHTNING', 1, 1], ['P-MLB17937044', 'SMART', 1, 1], ['P-MLB18441154', 'DEAL', 2, 2]]);
+    assert.ok(!f.vistos.some((v) => /orders/.test(v.url)), 'id fora do formato virou caminho');
+    assert.ok(f.vistos.every((v) => v.op.method === 'GET'), 'só GET');
+    assert.deepStrictEqual(foto.promocoes[1].anuncios[0], { id: 'MLB6802909718', status: 'started', offer_id: 'OFFER-1', start_date: '2026-12-23T12:09:39Z', end_date: '2026-12-24T02:59:59Z', price: 175, original_price: 187.9, meli_percentage: 6.9, seller_percentage: 0 });
+    assert.deepStrictEqual(foto.promocoes[0].anuncios[0].stock, { min: 5, max: 165 });
+    assert.ok(!('meli_percentage' in foto.promocoes[2].anuncios[1]), 'campo que não veio virou número');
+    assert.strictEqual(foto.chamadas, 6);
+    const gravado = fs.readFileSync(path.join(d, P.PASTA, '2026-12-23.json'), 'utf8');
+    assert.ok(!/TOKEN-PROMO|não sai|x@y/.test(gravado), 'token ou dado de gente gravado');
+    assert.deepStrictEqual(P.resumo(foto)[1], { id: 'P-MLB17937044', tipo: 'SMART', nome: 'Com apoio publicitário', status: 'started', ate: '2027-01-01T02:50:00Z', anuncios: 1, total_anuncios: 1, por_status: { started: 1 }, com_parte_do_ml: 1 });
+    /* 2. o mesmo dia de novo: nada vai ao ML */
+    const f2 = mlFalso();
+    assert.deepStrictEqual(await P.lerDia(base({ CACHE_DIR: d, fetch: f2 })), { pulado: true, dia: '2026-12-23' });
+    assert.strictEqual(f2.vistos.length, 0);
+    assert.strictEqual(P.estado(d).foto.promocoes.length, 3);
+  }
+  /* 3. erro no meio: para, sem foto pela metade, e a tentativa fica anotada — não tenta de novo no mesmo dia */
+  {
+    const d = pasta();
+    const f = mlFalso((c) => (c.includes('P-MLB17937044') ? [429, { message: 'too many' }] : null));
+    await erro(P.lerDia(base({ CACHE_DIR: d, fetch: f })), /NAO_SEI: .*respondeu 429/);
+    assert.ok(!fs.existsSync(path.join(d, P.PASTA, '2026-12-23.json')));
+    const f2 = mlFalso();
+    const r = await P.lerDia(base({ CACHE_DIR: d, fetch: f2 }));
+    assert.ok(r.pulado && /429/.test(r.falhou), JSON.stringify(r));
+    assert.strictEqual(f2.vistos.length, 0);
+    await erro(P.fotoDoDia(base({ CACHE_DIR: d, fetch: f2 })), /já falhou/);
+  }
+  /* 4. a paginação que repete a mesma página para (não conta o mesmo anúncio duas vezes) */
+  {
+    const d = pasta();
+    const f = mlFalso((c) => (c.includes('P-MLB18441154') ? [200, DEAL1] : null));
+    await erro(P.lerDia(base({ CACHE_DIR: d, fetch: f })), /repetiu a página/);
+  }
+  /* 5. lista sem results e desligada: recusa */
+  {
+    const f = mlFalso((c) => (c.startsWith('/seller-promotions/users/') ? [200, { paging: {} }] : null));
+    await erro(P.lerDia(base({ CACHE_DIR: pasta(), fetch: f })), /veio sem results/);
+    process.env.ML_PROMOCOES_LEITURA = 'desligada';
+    await erro(P.lerDia(base({ CACHE_DIR: pasta(), fetch: mlFalso() })), /DESLIGADA/);
+    delete process.env.ML_PROMOCOES_LEITURA;
+  }
+  /* 6. a rota do admin: só admin; sem agora, só o estado; ?agora=1 lê em segundo plano; &dia= devolve a foto */
+  {
+    const d = pasta();
+    const f = mlFalso();
+    const ctx = { empresa: 'amb', prefixo: '/amb-checkout-offline', cacheDir: d, fetch: f, garantirTokenML: async () => TOKEN,
+      VERSAO: 'v', validarSessao: () => null, ehAdmin: () => false, json: (res, c, b) => { res.c = c; res.b = b; } };
+    const n = N.criarNoturna(ctx);
+    const chamar = async (q, chave) => {
+      const res = { c: 0, b: null };
+      assert.strictEqual(await n.rotas({ method: 'GET', headers: chave ? { 'x-admin-key': chave } : {} }, res, new URL('http://h/amb-checkout-offline/promocoes-leitura' + (q || ''))), true);
+      return res;
+    };
+    assert.strictEqual((await chamar('?agora=1')).c, 404);
+    let r = await chamar('', 'adm-promo');
+    assert.deepStrictEqual([r.c, r.b.fotos_guardadas, f.vistos.length], [200, 0, 0]);
+    assert.strictEqual((await chamar('?dia=23-12', 'adm-promo')).c, 400);
+    assert.strictEqual((await chamar('?agora=1', 'adm-promo')).c, 202);
+    for (let i = 0; i < 100; i++) { await espera(50); r = await chamar('', 'adm-promo'); if (!r.b.agora.rodando) break; }
+    assert.ok(/promoção\(ões\), 4 anúncio/.test(r.b.agora.resultado), JSON.stringify(r.b.agora));
+    assert.strictEqual(r.b.fotos_guardadas, 1);
+    const hoje = r.b.dias[0];
+    r = await chamar('?dia=' + hoje, 'adm-promo');
+    assert.deepStrictEqual([r.c, r.b.promocoes.length], [200, 3]);
+    assert.strictEqual((await chamar('?dia=2020-01-01', 'adm-promo')).c, 404);
+    assert.ok(!/TOKEN-PROMO/.test(JSON.stringify(r.b)));
+  }
+  console.log('ok — promoções do ML: foto do dia só leitura, todos os anúncios pelo cursor, campos da lista, uma tentativa por dia, rota só admin');
+})().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

@@ -548,7 +548,8 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
       assert.ok(n.etapa && n.etapa.estado === 'ok' && /verde \(o melhor nível\)/.test(n.etapa.detalhe), 'a madrugada não tirou a foto da reputação: ' + JSON.stringify(n.etapa));
       /* (15/11: a mesma noite também tira a foto dos ANÚNCIOS — lib/checkout/anuncios-ml, provada em scripts/teste-leitores-da-conta.js.
          Ela começa pedindo `/users/me` pra saber de quem é a conta; aqui a resposta não traz o id, e ela para nesse pedido.) */
-      assert.deepStrictEqual(chamadas, [['https://api.mercadolibre.com/users/me', 'Bearer tk-noite'], ['https://api.mercadolibre.com/users/me', 'Bearer tk-noite']], 'a foto da reputação faz UMA chamada ao Mercado Livre por noite (a segunda é a da foto dos anúncios, que para nela)');
+      /* (23/12: e a foto das PROMOÇÕES — lib/ml-promocoes-leitura — que também começa pelo `/users/me` e para nele) */
+      assert.deepStrictEqual(chamadas, [['https://api.mercadolibre.com/users/me', 'Bearer tk-noite'], ['https://api.mercadolibre.com/users/me', 'Bearer tk-noite'], ['https://api.mercadolibre.com/users/me', 'Bearer tk-noite']], 'a foto da reputação faz UMA chamada ao Mercado Livre por noite (a segunda é a da foto dos anúncios e a terceira a das promoções, que param nela)');
       const antesN = C.hojeSP();
       const diasN = Object.keys(readJson(path.join(n.dir, REP.ARQUIVO), {}).dias);
       assert.ok(diasN.length === 1 && [antesN, n.dia].includes(diasN[0]), 'a foto vai pro cache DA EMPRESA, no dia de hoje: ' + diasN);
