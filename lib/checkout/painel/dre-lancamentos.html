@@ -210,7 +210,7 @@ async function abrirPelaChave(url){
 }
 function abrir(o){
   aberto = Object.assign({ arquivos: [] }, o); mexeu = false; dizer('');
-  const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [] } : achar(o.id);
+  const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [] } : (o.recarregou === false && o.lancamento) || achar(o.id) || o.lancamento;
   if (!l) { fechar(); return; }
   const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).map((c) => opcao(c, l.categoria)).join('');
   const anos = []; for (let a = Math.min(2024, +l.mes.slice(0, 4)); a <= Math.max(+hoje().slice(0, 4) + 3, +l.mes.slice(0, 4)); a++) anos.push(a);
@@ -256,9 +256,9 @@ async function carregar(m, depois){
   alvo = m || 'atual'; $('lista').inert = true; $('novo').disabled = true; if (m) $('mes').textContent = mesBR(m);
   try {
     const r = await api('/dre-lancamentos-ler' + (m ? '?mes=' + m : ''));
-    if (eu !== vez) return;   /* outro mês foi pedido enquanto este vinha */
-    guardarLado(); D = r; mes = r.mes; alvo = null; dizer(''); desenhar(); if (depois) depois();
-  } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } }
+    if (eu !== vez) return false;   /* outro mês foi pedido enquanto este vinha */
+    guardarLado(); D = r; mes = r.mes; alvo = null; dizer(''); desenhar(); if (depois) depois(); return true;
+  } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } return false; }
   finally { if (eu === vez) { $('lista').inert = false; $('novo').disabled = !D; } }
 }
 /* grava o lançamento (corpo null = só há anexo novo) e sobe os arquivos, um de cada vez: cada um leva a rev que o anterior deixou. O que
@@ -276,8 +276,9 @@ async function gravar(corpo, feito, arquivos, reabrir){
       try { l = await enviarAnexo(l, faltam[0]); faltam.shift(); } catch (e) { falha = e; break; }
     }
     fechar();
-    await carregar(falha ? l.mes : mes);
-    if (falha || reabrir) abrir({ id: l.id, arquivos: faltam });
+    const recarregou = await carregar(falha ? l.mes : mes);
+    /* a releitura falhou: o formulário volta com o lançamento que o servidor devolveu, senão os arquivos pendentes se perdiam */
+    if (falha || reabrir) abrir({ id: l.id, arquivos: faltam, lancamento: l, recarregou });
     if (falha) { const t = 'O lançamento está salvo, mas "' + faltam[0].arquivo.name + '" não subiu: ' + falha.message; if ($('msg-form')) diz(t, 'erro'); else dizer(t, 'erro'); }
     else if (!$('msg').textContent) dizer('✓ ' + feito + (l.mes !== mes ? ' em ' + mesBR(l.mes) : ''), 'ok');
   } catch (e) { diz('Não salvou: ' + e.message, 'erro'); }

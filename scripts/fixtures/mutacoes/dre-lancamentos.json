@@ -140,8 +140,8 @@
   {
    "nome": "l23 a resposta atrasada entra",
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
-   "de": "    if (eu !== vez) return;",
-   "para": "    if (false) return;"
+   "de": "    if (eu !== vez) return false;",
+   "para": "    if (false) return false;"
   }
  ]
 }
