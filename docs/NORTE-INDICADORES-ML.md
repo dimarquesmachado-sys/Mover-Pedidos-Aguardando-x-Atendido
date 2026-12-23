@@ -55,12 +55,55 @@ Cada passo diz o que entra, de onde vem e o aceite. O estado fica na coluna da d
 | 10 | **Os agentes passam a ler daqui** | as fichas do Vendedor Piloto (`vendedor-piloto.js`) deixam o fictício e passam a vir dos passos 1–9 (em SOMBRA, como hoje) | a ficha de um produto real tem os mesmos números das telas | depois do 4 |
 | 11 | **As telas** | uma aba "Mercado Livre" no dashboard de cada empresa com os blocos acima (padrão de telas do dono: sem exagero de espaço, celular e desktop com o mesmo menu) | print no celular (320/360/412 px) e no notebook antes do PR | por último |
 
-**Ordem do valor:** 1 → 2 → 3 não dependem de nada novo e já respondem "quais anúncios dão prejuízo". 4 e 5 esperam o
+**Ordem do valor:** 1 → 2 → 3 (e 12, 14, 15, 16, que saem do histórico que já temos) não dependem de nada novo e já respondem "quais anúncios dão prejuízo". 4 e 5 esperam o
 passo 0. 6 a 9 podem ir em paralelo depois do 2.
 
 **Fora deste norte, de propósito:** a automação de promoções que o Jodda roda (entrar sozinho em campanha, desconto
 máximo, criar campanha própria, desfazer rodada). É execução comercial: vira recomendação no Vendedor Piloto e só
 executa na fase do executor, com autorização.
+
+## O conector do Jodda (MCP) — o que ele entrega e o que isso ensina (23/12/2026)
+
+**De onde vem (o dono, 22-23/12):** ligou o conector oficial do Jodda (`https://mcp.joddaia.com.br/mcp`) no Claude, na conta
+da **AMBTotal** (o Jodda é só dela), e pediu: "veja tudo q podemos pegar de indicadores pra nosso agentes … Pegue todas
+ideias, rotas, acessos, chamadas, etc." O conector serve **ao chat** (comparar e conferir); **o sistema não depende dele** —
+cada indicador abaixo é lido pela API do próprio marketplace, nas três empresas. A permissão de escrita no cadastro do
+Jodda foi exigida pra conectar; quem usa o conector só lê (toda escrita lá pede prévia e confirmação do dono).
+
+**As ferramentas do conector e o que cada uma devolve** (conferido chamando, 23/12):
+
+| Ferramenta | O que devolve | Pra nós vira |
+|---|---|---|
+| `resumo_vendas` | faturamento, pedidos, ticket médio, unidades, lucro, margem (antes e depois do Ads), imposto, **previsão do mês**, Ads por marketplace, comparação com o período anterior, quebras por marketplace, conta, CNPJ, **UF** e **logística** (Full × Flex × Coleta, com faturamento e lucro de cada uma) | passo 12 |
+| `resumo_ads` (níveis cnpj → conta → produto → anúncio → campanha) | gasto, receita atribuída, ACOS, ROAS, cliques, conversões, custo por unidade, **gasto sem venda**, anúncios sem vínculo, gasto **não atribuído**, participação do Ads no faturamento (TACOS), cobertura (contas com Ads × contas vendendo) | passos 4, 5 e 13 |
+| `consultar_produtos` (resumo, lista, **curva ABC**, detalhe, anúncios, kit, sem custo, categorias/marcas/fornecedores) | por SKU: faturamento, unidades, custo, comissão, frete, desconto, imposto, repasse, lucro, margem, cancelados e taxa, variação contra o período anterior, em quantos anúncios/marketplaces vendeu, **margem mínima e ideal** (por padrão 5% e 15%) e uma **ação** por produto ("Campeão" etc.) | passos 1, 2, 3 e 14 |
+| `cancelamentos` | quantidade, faturamento e lucro perdidos, taxa, por marketplace, os produtos mais cancelados (com taxa por SKU), logística, UF, comparação | passo 15 |
+| `consultar_financas` (DRE e movimentações) | receita bruta → devoluções e cancelamentos → impostos → promoções e frete → envios Flex → receita líquida → tarifas → custo da mercadoria → publicidade (ML, Shopee, Amazon, TikTok) → Full do ML → resultado das devoluções → **margem de contribuição** → despesas → **lucro líquido**; ponto de equilíbrio, índice de cobertura, margem de segurança, se o imposto é estimado ou da DAS paga | passo 16 |
+| `listar_pedidos` / `pedido` | por item: comissão, frete, desconto, custo, imposto, lucro, margem, repasse, logística, UF; filtro "alterados desde" (pra sincronizar) | já temos no histórico |
+
+**O que os avisos do Jodda ensinam (armadilhas que valem pra nós também):**
+- **Shopee Ads não casa por anúncio:** o Ads da Shopee identifica o anúncio pelo `product_id` numérico e a venda pelo SKU —
+  não há chave comum; o ACOS da Shopee se mede por **produto**. Parte do gasto da Shopee não é atribuída a SKU nenhum
+  (formatos que a Open API não detalha) e fica fora das linhas: o total vem separado, nunca somando linhas.
+- **Amazon Ads só tem gasto** (sem receita atribuída, clique nem campanha): ACOS/ROAS dela são "sem dado", nunca zero; dela
+  só se mede o TACOS (gasto ÷ faturamento). O gasto de um dia só fica final em D+2.
+- **TikTok Ads** na DRE é a recarga do saldo paga com o dinheiro da loja; o anúncio cobrado no pedido já está na tarifa.
+- **ACOS ≠ participação:** ACOS é gasto ÷ receita que o marketplace atribui ao anúncio (o número do painel do ML);
+  participação/TACOS é gasto ÷ faturamento total. Perguntas diferentes, nunca trocar uma pela outra.
+- **Três lucros diferentes:** produto (sem Ads), dashboard (com Ads) e DRE (com Ads, Full e despesas). Cada tela diz qual é.
+- Campanha nominal só existe no ML; nome, status, orçamento e ACOS alvo da campanha são o estado **de hoje**, não do período.
+- `impression_share` e perdido por orçamento costumam vir vazios no coletor deles; na API do ML eles vêm no **detalhe da
+  campanha** (`…/product_ads/campaigns/{id}` com essas métricas) — nós lemos de lá.
+
+**Passos novos na fila** (mesma regra: só leitura, multiempresa, aceite contra o Jodda na AMBTotal):
+
+| # | Passo | Entra | Aceite |
+|---|---|---|---|
+| 12 | **Resumo de vendas com previsão, UF e logística** | previsão do mês, quebra por UF e por logística (Full × Flex × Coleta/Agência, com lucro), comparação com o período anterior | bate com `resumo_vendas` do mesmo mês na AMBTotal ou a diferença é explicada |
+| 13 | **Ads da Shopee, TikTok e Amazon na mesma régua** | Shopee por produto (com o não atribuído à parte), TikTok pela recarga, Amazon só gasto/TACOS; a cobertura "contas com Ads × contas vendendo" | idem, contra `resumo_ads` |
+| 14 | **Curva ABC e a ação por produto** | ABC por faturamento ou unidades; a ação ("campeão", "revisar", "parar"…) a partir da margem mínima/ideal e da variação — vira o rótulo que o Vendedor Piloto já usa | a lista bate com `consultar_produtos` (abc e lista) |
+| 15 | **Cancelamentos** | taxa e prejuízo de cancelamento por marketplace, produto, logística e UF (já temos a varredura dos cancelados — falta a análise) | contra `cancelamentos` |
+| 16 | **DRE por empresa** | a cascata acima, mês a mês, com ponto de equilíbrio e margem de segurança; imposto estimado × DAS | contra `consultar_financas` (AMBTotal) |
 
 ## Foto de referência — Jodda, AMBTotal, 01 a 21/12/2026 (prints do dono, 22/12)
 
