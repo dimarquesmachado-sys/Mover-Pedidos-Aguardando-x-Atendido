@@ -49,7 +49,7 @@
   {
    "nome": "m8 as normais não vão pro fim da fila",
    "arquivo": "ml-full.js",
-   "de": "      if (!b.teto) rod[chave] = Date.now();",
+   "de": "      if (!b.teto && !b.adiada_porteiro) rod[chave] = Date.now();",
    "para": "      /* não anota a vez */"
   },
   {
@@ -97,7 +97,7 @@
   {
    "nome": "m16 as canceladas não vão pro fim da fila",
    "arquivo": "ml-full.js",
-   "de": "    if (rod && !b.teto) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */",
+   "de": "    if (rod && !b.teto && !b.adiada_porteiro) rod[it.chave] = Date.now();   /* A084: teve a vez (com resposta ou não) — vai pro fim da fila */",
    "para": "    /* não anota a vez */"
   },
   {

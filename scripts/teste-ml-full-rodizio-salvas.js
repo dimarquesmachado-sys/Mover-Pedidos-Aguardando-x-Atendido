@@ -14,6 +14,7 @@ const path = require('path');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mlfull-rodizio-'));
 process.env.ML_FULL_DIR = dir;
+require('./_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: aqui se mede a ordem e o teto, não o ritmo */
 const I = require('../ml-full')._interno;
 const vigia = setTimeout(() => { console.error('✗ o teste não terminou em 60 s'); process.exit(1); }, 60000);
 

@@ -9,6 +9,7 @@ const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-full-vigia-'));
 process.env.ML_FULL_DIR = dir;
 delete require.cache[require.resolve('../ml-full.js')];
+require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full.js');
 const I = mf._interno;
 const esperarFim = async (e) => { for (let i = 0; i < 4000 && I._serie[e] && I._serie[e].rodando; i++) await new Promise((r) => setImmediate(r)); return I._serie[e]; };

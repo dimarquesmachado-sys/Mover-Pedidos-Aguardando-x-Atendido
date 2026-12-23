@@ -6,6 +6,7 @@
 process.env.ML_FULL_DIR = require('os').tmpdir() + '/ml-full-teste-' + Date.now();
 
 const assert = require('assert');
+require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full');
 const { sondarVenda, extrairChave, _trocarFetchParaTeste } = mf._interno;
 void mf._interno.comPrazo; // usado no cenário 10
