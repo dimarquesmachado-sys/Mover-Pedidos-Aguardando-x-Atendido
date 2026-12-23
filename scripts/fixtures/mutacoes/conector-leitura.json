@@ -7,8 +7,8 @@
   {
    "nome": "a1 conector liga sem a senha",
    "arquivo": "lib/conector-leitura.js",
-   "de": "const ligado = () => senha().length >= SENHA_MIN;",
-   "para": "const ligado = () => senha().length >= 0;"
+   "de": "const ligado = () => senha().length >= SENHA_MIN && chaveLigada();",
+   "para": "const ligado = () => senha().length >= 0 && chaveLigada();"
   },
   {
    "nome": "b1 o documento do recurso sem o caminho do MCP",

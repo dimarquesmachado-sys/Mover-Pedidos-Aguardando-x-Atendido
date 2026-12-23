@@ -38,12 +38,17 @@ Sem a variável (ou com ela curta) o conector fica desligado: os endereços dele
 
 ## Como desligar ou revogar
 
+- **Desligar na hora, sem ir ao Render (o dono, 23/12: "botão On/OFF Conector Claude"):** no Checkout Offline de qualquer
+  empresa, logado como admin, o botão **🔌 Claude: ON/OFF** na fileira de cima. OFF = o conector responde 404 em tudo, pras
+  três empresas. Ligar de novo por ali não exige refazer a ligação no Claude (os crachás não são apagados). O estoquista não
+  vê o botão e a rota dele responde 404.
 - **Revogar tudo na hora:** trocar o valor de `CONECTOR_LEITURA_SENHA` no Render (todo crachá emitido deixa de valer).
 - **Desligar:** apagar a variável.
 
 ## Pra quem mexe no código
 
-- A porta e os crachás: `lib/conector-leitura.js`. As consultas: `lib/conector-leitura-consultas.js`.
+- A porta e os crachás: `lib/conector-leitura.js`. As consultas: `lib/conector-leitura-consultas.js`. O botão: `lib/conector-leitura-chave.js`,
+  `lib/checkout/rotas-conector-claude.js` e `lib/checkout/painel/painel-conector-claude.js` (teste `scripts/teste-conector-claude-botao.js`).
 - Consulta nova = de leitura, sem dado de cliente, sem segredo, sem Bling ao vivo. Entra no catálogo de
   `conector-leitura-consultas.js`; se chamar rota por dentro, o caminho entra em `CAMINHOS_PERMITIDOS` (e a rota não
   pode gravar).
