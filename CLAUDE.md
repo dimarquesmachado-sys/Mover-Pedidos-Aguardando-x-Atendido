@@ -69,6 +69,11 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   A bateria roda dois testes de cada vez (`scripts/verifica-bateria.js` — de ~25 pra ~6 min); um teste que só falha junto de
   outro se caça com `VERIFICA_PARALELO=1` (um por vez, como antes).
 - `git add` arquivo por arquivo, pelo nome — **nunca `git add -A`**. `git status --short` antes de cada commit.
+- **Reserve o trabalho antes de escrever** (o dono, 23/12/2026: "de um jeito de fazer q as conversas nao colidam"): várias conversas
+  trabalham ao mesmo tempo nos quatro repositórios. Liste os PRs abertos deles (rascunhos inclusive) e, se ninguém estiver no assunto,
+  abra um **PR em rascunho** com um commit vazio e o título `PR #N — [EM ANDAMENTO] …` (o corpo diz o que vai mudar e onde). O trabalho
+  sobe nesse PR; pronto, sai o `[EM ANDAMENTO]` e o rascunho. Assunto com rascunho aberto de outra conversa: não mexa. O passo a passo
+  está em `docs/AUDITORIA-CODEX-2026-12-ESTADO.md`.
 - Pedido novo com PR aberto = PR novo. Resolveu o que motivou o PR, parou: melhoria vista no caminho vira anotação, não
   commit no mesmo PR.
 - Revisão do Codex: o 1º apontamento numa função é sintoma — revise a função inteira e suba o conserto uma vez.
