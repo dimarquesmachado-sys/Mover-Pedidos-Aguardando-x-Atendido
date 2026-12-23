@@ -1,0 +1,188 @@
+{
+ "origem": "23/12 — o 🧭 roteiro como lista de trabalho (o dono: 'o estoquista vai caminhando e só bipando … no devoluções tinha q ser parecido')",
+ "testes": [
+  "scripts/teste-galpao-guardar-roteiro-bipando.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b1 a linha da parada sem o botão",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    const bt = resta && !rt.carregando && alvoDoRoteiro(x.g.k) ? ' <button",
+   "para": "    const bt = false ? ' <button"
+  },
+  {
+   "nome": "b2 o botão aparece montando",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    const bt = resta && !rt.carregando && alvoDoRoteiro(x.g.k) ? ' <button",
+   "para": "    const bt = resta && alvoDoRoteiro(x.g.k) ? ' <button"
+  },
+  {
+   "nome": "b3 o botão aparece na linha já guardada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    const bt = resta && !rt.carregando && alvoDoRoteiro(x.g.k) ? ' <button",
+   "para": "    const bt = !rt.carregando && alvoDoRoteiro(x.g.k) ? ' <button"
+  },
+  {
+   "nome": "b4 o clique não faz nada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  else if (a === 'rot-guardar' && ultima) guardarDoRoteiro(bt.dataset.k, bt.dataset.pos);",
+   "para": "  else if (a === 'rot-guardar' && ultima) void 0;"
+  },
+  {
+   "nome": "b5 o quadro pede outra sugestão ao servidor (e a posição do roteiro vira 'fora')",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (gu.rot) { gu.sug = gu.rot.r;",
+   "para": "  if (false) { gu.sug = gu.rot.r;"
+  },
+  {
+   "nome": "b6 a posição da parada é 'fora da sugestão'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: [g0.rot.pos] } : sugeridasDe(r);",
+   "para": "  const s = g0.rot ? { todas: ['-'], primeiras: [g0.rot.pos] } : sugeridasDe(r);"
+  },
+  {
+   "nome": "b7 a outra posição do mesmo produto no roteiro pergunta o porquê",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: [g0.rot.pos] } : sugeridasDe(r);",
+   "para": "  const s = g0.rot ? { todas: [g0.rot.pos], primeiras: [g0.rot.pos] } : sugeridasDe(r);"
+  },
+  {
+   "nome": "b8 a posição de fora não pergunta nada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: [g0.rot.pos] } : sugeridasDe(r);",
+   "para": "  const s = g0.rot ? { todas: [], primeiras: [g0.rot.pos] } : sugeridasDe(r);"
+  },
+  {
+   "nome": "b9 a pergunta diz a sugerida do servidor, não a parada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: [g0.rot.pos] } : sugeridasDe(r);",
+   "para": "  const s = g0.rot ? { todas: [g0.rot.pos].concat(usadasDe(r)), primeiras: usadasDe(r).slice().reverse() } : sugeridasDe(r);"
+  },
+  {
+   "nome": "b10 a quantidade da parada não vem",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    $('fGuQtd').value = g0.rot && cod === g0.rot.pos ? String(g0.rot.pecas) : '';",
+   "para": "    $('fGuQtd').value = '';"
+  },
+  {
+   "nome": "b11 a quantidade vem mesmo em outra posição",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    $('fGuQtd').value = g0.rot && cod === g0.rot.pos ? String(g0.rot.pecas) : '';",
+   "para": "    $('fGuQtd').value = g0.rot ? String(g0.rot.pecas) : '';"
+  },
+  {
+   "nome": "b19 o alvo é a nota já guardada",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (guardavel(it) && chave(it.codigo) === k && faltaDe(it) > 0) return { id: n.id, i, falta: faltaDe(it) }; }",
+   "para": "if (guardavel(it) && chave(it.codigo) === k) return { id: n.id, i, falta: faltaDe(it) }; }"
+  },
+  {
+   "nome": "b20 a próxima é sempre a 1ª",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (aberta && proxima < 0) proxima = i;",
+   "para": "    if (proxima < 0) proxima = i;"
+  },
+  {
+   "nome": "b21 a parada feita não muda de cara",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(!aberta ? ' feita' : proxima === i ? ' prox' : '')",
+   "para": "(proxima === i ? ' prox' : '')"
+  },
+  {
+   "nome": "b25 o 'já foram' some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(resta && feito ? ' <span class=\"sub\">· já foram ' + num(feito) + '</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "b26 'já guardado' some",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(!resta && !feito ? ' <span class=\"sub\">· já guardado</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "b12 o que a parada recebeu não conta (a linha nunca anda)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0) - (rt.base[chaveRot(k, pos)] || 0));",
+   "para": "const feitoNa = (rt, k, pos, agora) => 0;"
+  },
+  {
+   "nome": "b13 o que já estava guardado ANTES do roteiro conta como feito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0) - (rt.base[chaveRot(k, pos)] || 0));",
+   "para": "const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0));"
+  },
+  {
+   "nome": "b14 o guardado fora das paradas (com o porquê) acusa 'a lista mudou'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  for (const x of rt.abater.splice(0)) rt.fora[x.k] = (rt.fora[x.k] || 0) + x.n;",
+   "para": "  rt.abater.splice(0);"
+  },
+  {
+   "nome": "b15 o que outro guardou em outro lugar é engolido (nunca avisa)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if ((atual[k] || 0) !== Math.max(0, esp)) return true;",
+   "para": "    if ((atual[k] || 0) > Math.max(0, esp)) return true;"
+  },
+  {
+   "nome": "b16 a quantidade é a da parada inteira, não a que falta na nota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "pecas: Math.min(restaNaLinha(rt, x, pos, agora), alvo.falta), r: l.r });",
+   "para": "pecas: restaNaLinha(rt, x, pos, agora), r: l.r });"
+  },
+  {
+   "nome": "b17 a linha pede mais do que falta do produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Math.max(0, Math.min(x.pecas - feitoNa(rt, x.g.k, pos, agora), faltaDoProduto(x.g.k)));",
+   "para": "Math.max(0, x.pecas - feitoNa(rt, x.g.k, pos, agora));"
+  },
+  {
+   "nome": "b18 a linha não desconta o que a parada recebeu",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "Math.max(0, Math.min(x.pecas - feitoNa(rt, x.g.k, pos, agora), faltaDoProduto(x.g.k)));",
+   "para": "Math.max(0, Math.min(x.pecas, faltaDoProduto(x.g.k)));"
+  },
+  {
+   "nome": "b22 o total não diz o progresso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "return proxima >= 0 ? (f ? ' · ✅ ' + num(f) + ' de ' + num(paradas.length) : '') :",
+   "para": "return proxima >= 0 ? '' :"
+  },
+  {
+   "nome": "b23 'tudo guardado' com peça ainda por guardar (Codex #1571)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ": pend ? ' · ✅ as paradas foram · ⚠️ '",
+   "para": ": false ? ' · ✅ as paradas foram · ⚠️ '"
+  },
+  {
+   "nome": "b24 nunca diz 'tudo guardado'",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " ainda por guardar (sem lugar no roteiro)' : ' · ✅ tudo guardado';",
+   "para": " ainda por guardar (sem lugar no roteiro)' : '';"
+  },
+  {
+   "nome": "b28 a tentativa antiga confirmada (repetido) entra como guardado do roteiro (Codex #1571)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!rt || repetido || ehParadaDe(",
+   "para": "  if (!rt || ehParadaDe("
+  },
+  {
+   "nome": "b29 o guardado NA parada também vai pro 'fora' (conta duas vezes)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!rt || repetido || ehParadaDe(paradasDoRoteiro(rt).paradas, g0.rot.k, g0.pos)) return;",
+   "para": "  if (!rt || repetido) return;"
+  },
+  {
+   "nome": "b30 a nota nova (produto que o roteiro não tem) não avisa",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  for (const k of Object.keys(Object.assign({}, rt.falta0, atual))) {",
+   "para": "  for (const k of Object.keys(rt.falta0)) {"
+  },
+  {
+   "nome": "b31 o guardado de outro produto na mesma posição conta",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    for (const p of paradas) if (ehParadaDe([p], k, p.codigo)) esp -= feitoNa(rt, k, p.codigo, agora);",
+   "para": "    for (const p of paradas) esp -= feitoNa(rt, p.itens[0].g.k, p.codigo, agora);"
+  }
+ ]
+}
