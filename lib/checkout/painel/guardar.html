@@ -167,6 +167,7 @@
   /* 17/12 (passo 6g3b) — 📋 o plano da nota: embaixo dos botões da nota aberta, um produto por bloco, a divisão que se vê */
   .plano{border:1px solid var(--linha);border-radius:10px;background:var(--carta2);padding:8px 10px;margin:0 0 12px;font-size:13px;color:var(--calmo)}
   .plano b{color:var(--texto)} .plano .nw{white-space:nowrap}
+  .pl-ja{font-size:12px;color:var(--calmo)}   /* (23/12) por que não foi pra onde o produto já está */
   .pl-tit{font-weight:700;color:var(--texto)}
   .pl-it{border-top:1px solid var(--linha);padding:6px 0 4px;margin-top:6px}
   .pl-av{font-size:12px;color:var(--pedido)}
@@ -807,6 +808,23 @@ function planoParte(l, emCaixas){
   if (inteiroPos(e.falta)) h += '<div class="pl-av">⚠️ ' + plural(e.falta, 'peça', 'peças') + ' sem lugar certo (sem medida, ou sem posição livre) — confira</div>';
   return h;
 }
+/* 23/12 — POR QUE NÃO FOI PRA ONDE O PRODUTO JÁ ESTÁ (o dono, com o KJDD-E-187 que já estava em D-18-01-02 e foi sugerido em B-08-01-01: "o
+   aonde guardar, sempre deve procurar guardar onde já tenha o produto no estoque. agrupando os SKUs juntos. Isso q tem q priorizar"). O
+   mesmo produto com espaço já é a 1ª escolha da conta; quando uma trava o tira de lá, o servidor diz qual (`onde_esta` de cada parte —
+   lib/galpao-guardar-onde) e a tela repete: a posição, quantas tem lá e o porquê. Nada é decidido aqui. Com caixas E soltas no plano, cada
+   linha diz de qual parte fala (a mesma posição pode servir pra uma e não pra outra). Até JA_ESTA_MAX linhas; o resto, contado */
+const JA_ESTA_MAX = 3;
+function jaEstaHtml(r){
+  const partes = [['📦', r && r.reserva], ['🧩', r && r.solta]].filter((x) => x[1]), duas = partes.length > 1, linhas = [];
+  for (const [marca, pt] of partes) {
+    for (const x of Array.isArray(pt.onde_esta) ? pt.onde_esta : []) {
+      if (!x || typeof x.codigo !== 'string' || !x.codigo || typeof x.motivo !== 'string' || !x.motivo) continue;
+      linhas.push('<div class="pl-ja">📍 ' + (duas ? marca + ' ' : '') + 'Já está em <b class="nw">' + esc(x.codigo) + '</b>' + (inteiroPos(x.qtd) ? ' (' + num(x.qtd) + ')' : '') + ', mas ' + esc(x.motivo) + '</div>');
+    }
+  }
+  const sobra = linhas.length - JA_ESTA_MAX;
+  return linhas.slice(0, JA_ESTA_MAX).join('') + (sobra > 0 ? '<div class="pl-ja">… e em mais ' + plural(sobra, 'posição', 'posições') + ' que também não ' + (sobra === 1 ? 'serve' : 'servem') + '</div>' : '');
+}
 function planoItemHtml(l){
   const nome = '<div><b>' + esc(l.it.descricao || l.it.codigo) + '</b> <span class="nw">· SKU ' + esc(l.it.codigo) + '</span>' + (l.falta ? ' <span class="nw">· ' + num(l.falta) + '</span>' : '') +
     (l.linhas > 1 ? ' <span class="nw">· ' + num(l.linhas) + ' linhas da nota</span>' : '') + '</div>';
@@ -818,7 +836,7 @@ function planoItemHtml(l){
   /* os avisos DESTE produto (a divisão e as partes), cada um uma vez; os gerais (o que não leu) vão no fim do plano */
   const av = [];
   for (const x of [].concat(d.avisos || [], (r.reserva && r.reserva.avisos) || [], (r.solta && r.solta.avisos) || [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
-  return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
+  return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + jaEstaHtml(r) + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
 }
 /* (23/12) a posição que MUDOU numa atualização sozinha: dita no alto do plano, com a de antes */
 function mudouHtml(p, n){
