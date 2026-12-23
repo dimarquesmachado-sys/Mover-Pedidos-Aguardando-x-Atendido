@@ -1,0 +1,129 @@
+{
+ "origem": "Os lançamentos do DRE (23/12): o dono, \"subir já despesa, informar o nome da empresa ou o q é o gasto … saques sócio\"",
+ "_nota": "lib/dre-lancamentos (centavos, pedido repetido, rev, o que se repete, apagar com rastro, arquivo estragado), as rotas e a tela",
+ "testes": [
+  "scripts/teste-dre-lancamentos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 valor quebrado entra",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!Number.isSafeInteger(d.centavos) || d.centavos <= 0) recusar(",
+   "para": "if (!(d.centavos > 0)) recusar("
+  },
+  {
+   "nome": "l2 o clique duplo dobra",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (ja) return { ok: true, igual: true,",
+   "para": "if (false) return { ok: true, igual: true,"
+  },
+  {
+   "nome": "l3 a rev velha passa",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (p.rev !== l.rev) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "l4 a ocorrência confirmada nasce de novo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "vale(m, mes) && !jaTem(d, m, mes)",
+   "para": "vale(m, mes)"
+  },
+  {
+   "nome": "l5 a ocorrência se conta pelo mês de referência",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "l.recorrente === r.id && l.ocorre === mes",
+   "para": "l.recorrente === r.id && l.mes === mes"
+  },
+  {
+   "nome": "l6 os próximos dobram os já lançados",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (x.recorrente === modelo.id && x.ocorre >= l.ocorre) x.recorrente = novo.id;",
+   "para": "if (x.id === l.id) x.recorrente = novo.id;"
+  },
+  {
+   "nome": "l7 os próximos mudam os de trás",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "          encerrar(deNum(numMes(l.ocorre) - 1));\n",
+   "para": ""
+  },
+  {
+   "nome": "l8 o apagado continua na conta",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "todos.filter((l) => !l.apagado).sort(ordem)",
+   "para": "todos.slice().sort(ordem)"
+  },
+  {
+   "nome": "l9 o previsto entra como confirmado",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "totais[c.tipo][l.status] += l.centavos;",
+   "para": "totais[c.tipo].confirmado += l.centavos;"
+  },
+  {
+   "nome": "l10 o estragado vira lista vazia",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "  if (!bom) return { ok: false, erro: 'o arquivo dos lançamentos do DRE está estragado' };",
+   "para": "  if (!bom) return { ok: true, dados: vazio() };"
+  },
+  {
+   "nome": "l11 dia 31 em fevereiro",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "String(Math.min(r.dia, ultimoDia(m)))",
+   "para": "String(r.dia)"
+  },
+  {
+   "nome": "l12 o vencimento do mês seguinte se perde",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "deNum(numMes(mes) + r.desloca)",
+   "para": "deNum(numMes(mes))"
+  },
+  {
+   "nome": "l13 a categoria desativada aceita novo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!cat.ativa && !(antes && antes.categoria === cat.id)) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "l14 saque sem sócio",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!s) recusar(",
+   "para": "if (!s) return null; if (false) recusar("
+  },
+  {
+   "nome": "l15 parar não para",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "        encerrar(l.ocorre);\n        anotar('parou de repetir');",
+   "para": "        anotar('parou de repetir');"
+  },
+  {
+   "nome": "l16 mexer no apagado",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!!l.apagado !== (p.acao === 'restaurar')) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "l17 30 de fevereiro",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "return !isNaN(t) && t.toISOString().slice(0, 10) === d;",
+   "para": "return true;"
+  },
+  {
+   "nome": "l18 grava de outro site",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "    if (p === L_GRAVAR && method === 'POST') {\n      const csrf = recusaCsrf(req, method);",
+   "para": "    if (p === L_GRAVAR && method === 'POST') {\n      const csrf = null;"
+  },
+  {
+   "nome": "l19 o valor duvidoso vira número",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "  return m ? Number(",
+   "para": "  if (!m) return Math.round(parseFloat(s.replace(',', '.')) * 100);\n  return m ? Number("
+  },
+  {
+   "nome": "l20 a chave não vai no header",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "cache: 'no-store', headers: COM_CHAVE }",
+   "para": "cache: 'no-store', headers: {} }"
+  }
+ ]
+}

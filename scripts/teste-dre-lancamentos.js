@@ -1,0 +1,170 @@
+'use strict';
+/* 23/12/2026 — OS LANÇAMENTOS DO DRE (docs/NORTE-DRE.md, D2): lib/dre-lancamentos, as rotas (lib/checkout/rotas-dre) e a tela, com o
+   código de produção.
+     A  criar, somar por tipo, previsto separado do confirmado; o mesmo pedido de novo não dobra;
+     B  o que não vale é recusado (valor, categoria e sócio desativados, datas), sem gravar nada;
+     C  mudar, confirmar, apagar (com rastro) e restaurar; quem mexeu e o que era; a rev velha: 409;
+     D  todo mês: ler não grava; a ocorrência confirmada não nasce de novo, nem mudando de mês, nem apagada; o dia 31; o vencimento no mês
+        seguinte; parar; mudar este e os próximos sem mexer nos de trás nem dobrar os da frente;
+     E  o arquivo estragado não vira lista vazia; o disco que falha não apaga o que estava; sobrevive a reinício;
+     F  as rotas: só admin, empresa sem DRE 404, de outro site não grava, o mês de São Paulo;
+     G  a tela: o valor digitado vira centavos sem chute; a chave no header. */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const DL = require('../lib/dre-lancamentos');
+const DC = require('../lib/dre-config');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drel-'));
+const T = Date.parse('2026-12-23T12:00:00Z');
+const cfg = Object.assign(DC.padrao(), { socios: [{ id: 'um', nome: 'Um', ativo: true }, { id: 'dois', nome: 'Dois', ativo: false }] });
+let n = 0;
+const d = (o) => Object.assign({ categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'Aluguel', centavos: 1000, mes: '2026-12', vencimento: null, status: 'previsto', obs: '' }, o);
+const agir = (a, p, c, quem) => DL.agir(a, c || cfg, p, quem || 'diego', T);
+const criar = (a, o, repete, c) => { const r = agir(a, { acao: 'criar', pedido: 'pedido-' + (++n), dados: d(o), repete }, c); assert.ok(r.ok, r.erro); return r.lancamento; };
+const mes = (a, m, c) => { const r = DL.doMes(a, c || cfg, m); assert.ok(r.ok, r.erro); return r; };
+const recusa = (r, st, re) => { assert.strictEqual(r.ok, false, JSON.stringify(r).slice(0, 200)); assert.strictEqual(r.status, st, r.erro); assert.ok(re.test(r.erro), r.erro); };
+const arq = (x) => DL.arquivo(path.join(dir, x));
+
+(async () => {
+  /* ═══ A ═══ */
+  const a = arq('a');
+  assert.deepStrictEqual(mes(a, '2026-12').lancamentos, []);
+  assert.ok(!fs.existsSync(a), 'ler não cria arquivo');
+  criar(a, { centavos: 10, status: 'confirmado' }); criar(a, { centavos: 20, status: 'confirmado', descricao: ' Outro \n aluguel ' });
+  criar(a, { centavos: 5 }); criar(a, { categoria: 'outras-receitas', centavos: 7 }); criar(a, { categoria: DC.RETIRADA, socio: 'um', centavos: 300, status: 'confirmado' }); criar(a, { mes: '2027-01', centavos: 999 });
+  { const r = mes(a, '2026-12');
+    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 } });
+    assert.ok(r.lancamentos.some((l) => l.descricao === 'Outro aluguel') && r.lancamentos.length === 5); }
+  { const p = { acao: 'criar', pedido: 'clique-duplo', dados: d({ descricao: 'Uma vez' }) };
+    const x = agir(a, p), y = agir(a, p);
+    assert.ok(x.ok && y.ok && y.igual === true && x.lancamento.id === y.lancamento.id && mes(a, '2026-12').lancamentos.filter((l) => l.descricao === 'Uma vez').length === 1, 'o mesmo pedido não dobra'); }
+
+  /* ═══ B ═══ */
+  { const antes = fs.readFileSync(a, 'utf8');
+    const nao = (o, re) => recusa(agir(a, { acao: 'criar', pedido: 'recusado-' + (++n), dados: d(o) }), 400, re);
+    for (const v of [0, -5, 1.5, '10', null, NaN]) nao({ centavos: v }, /maior que zero/);
+    nao({ centavos: 1e12 }, /alto demais/); nao({ categoria: 'nada' }, /escolha a categoria/); nao({ descricao: '  ' }, /falta preencher/);
+    nao({ mes: '2026-13' }, /mês de referência/); nao({ vencimento: '2026-02-30' }, /vencimento é inválida/); nao({ status: 'toString' }, /previsto ou confirmado/);
+    nao({ categoria: DC.RETIRADA }, /escolha o sócio/); nao({ categoria: DC.RETIRADA, socio: 'dois' }, /"Dois" está desativado/); nao({ obs: 'x'.repeat(501) }, /até 500/);
+    recusa(agir(a, { acao: 'criar', dados: d() }), 400, /número do pedido/); recusa(agir(a, { acao: 'zerar' }), 400, /desconhecida/); recusa(agir(a, null), 400, /desconhecida/);
+    recusa(agir(a, { acao: 'mudar', id: 'L999', rev: 1, dados: d() }), 404, /não encontrado/);
+    recusa(DL.doMes(a, cfg, '12/2026'), 400, /mês inválido/);
+    assert.strictEqual(fs.readFileSync(a, 'utf8'), antes, 'recusado não grava');
+    assert.strictEqual(criar(a, { socio: 'um' }).socio, null, 'sócio só na retirada'); }
+
+  /* ═══ C ═══ */
+  { const l = criar(a, { descricao: 'Luz', centavos: 500 });
+    let r = agir(a, { acao: 'mudar', id: l.id, rev: l.rev, dados: d({ descricao: 'Luz', centavos: 650, status: 'confirmado' }) }, null, 'angela');
+    assert.ok(r.ok && r.lancamento.rev === 2);
+    assert.deepStrictEqual(r.lancamento.historico[1], { em: new Date(T).toISOString(), por: 'angela', acao: 'mudou', antes: { centavos: 500, status: 'previsto' } });
+    recusa(agir(a, { acao: 'status', id: l.id, rev: 1, status: 'previsto' }), 409, /outra pessoa/);
+    r = agir(a, { acao: 'status', id: l.id, rev: 2, status: 'previsto' }); assert.strictEqual(r.lancamento.status, 'previsto');
+    const soma = mes(a, '2026-12').totais.despesa.previsto;
+    r = agir(a, { acao: 'apagar', id: l.id, rev: 3 }); assert.ok(r.ok && r.lancamento.apagado.por === 'diego');
+    const m = mes(a, '2026-12');
+    assert.ok(m.totais.despesa.previsto === soma - 650 && !m.lancamentos.some((x) => x.id === l.id) && m.apagados.some((x) => x.id === l.id && x.historico.length === 4), 'fora da conta, com o rastro');
+    recusa(agir(a, { acao: 'mudar', id: l.id, rev: 4, dados: d() }), 409, /está apagado/);
+    r = agir(a, { acao: 'restaurar', id: l.id, rev: 4 }); assert.ok(r.ok && r.lancamento.apagado === null && mes(a, '2026-12').totais.despesa.previsto === soma);
+    recusa(agir(a, { acao: 'restaurar', id: l.id, rev: 5 }), 409, /não está apagado/);
+    /* a categoria desativada: não entra em lançamento novo, mas o que já estava nela continua podendo ser confirmado */
+    const c2 = JSON.parse(JSON.stringify(cfg)); c2.categorias[0].ativa = false;
+    recusa(agir(a, { acao: 'criar', pedido: 'desativada-1', dados: d() }, c2), 400, /"Aluguel" está desativada/);
+    assert.ok(agir(a, { acao: 'status', id: l.id, rev: 5, status: 'confirmado' }, c2).ok); }
+
+  /* ═══ D ═══ */
+  { const b = arq('b');
+    const l = criar(b, { mes: '2026-12', vencimento: '2027-01-31', status: 'confirmado' }, true);
+    assert.ok(l.repete && l.recorrente === 'R1');
+    const cru = fs.readFileSync(b, 'utf8');
+    assert.deepStrictEqual(mes(b, '2026-11').lancamentos, [], 'não nasce pra trás');
+    const jan = mes(b, '2027-01').lancamentos;
+    assert.deepStrictEqual(jan.map((x) => [x.id, x.rev, x.status, x.vencimento, x.repete]), [['R1@2027-01', 0, 'previsto', '2027-02-28', true]], 'previsto, vence no mês seguinte, 31 vira o último dia');
+    assert.strictEqual(mes(b, '2028-01').lancamentos[0].vencimento, '2028-02-29');
+    assert.strictEqual(mes(b, '2026-12').lancamentos.length, 1, 'o mês em que nasceu não dobra');
+    assert.strictEqual(fs.readFileSync(b, 'utf8'), cru, 'ler não grava');
+    /* confirmar a de janeiro: vira lançamento e não nasce outra */
+    let r = agir(b, { acao: 'status', id: 'R1@2027-01', rev: 0, status: 'confirmado' }); assert.ok(r.ok, r.erro);
+    assert.deepStrictEqual(mes(b, '2027-01').lancamentos.map((x) => [x.id, x.status]), [['L2', 'confirmado']]);
+    recusa(agir(b, { acao: 'status', id: 'R1@2027-01', rev: 0, status: 'confirmado' }), 409, /recarregue/);
+    recusa(agir(b, { acao: 'status', id: 'R1@2026-11', rev: 0, status: 'confirmado' }), 409, /recarregue/);
+    /* fevereiro jogado pra março: fevereiro fica vazio e março tem os dois */
+    r = agir(b, { acao: 'mudar', id: 'R1@2027-02', rev: 0, dados: d({ mes: '2027-03' }) }); assert.ok(r.ok, r.erro);
+    assert.deepStrictEqual([mes(b, '2027-02').lancamentos.length, mes(b, '2027-03').lancamentos.length], [0, 2]);
+    /* apagar só abril */
+    assert.ok(agir(b, { acao: 'apagar', id: 'R1@2027-04', rev: 0 }).ok);
+    assert.deepStrictEqual([mes(b, '2027-04').lancamentos.length, mes(b, '2027-04').apagados.length, mes(b, '2027-05').lancamentos.length], [0, 1, 1]);
+    /* julho confirmado antes da hora; em junho o valor muda "daqui pra frente" */
+    assert.ok(agir(b, { acao: 'status', id: 'R1@2027-07', rev: 0, status: 'confirmado' }).ok);
+    recusa(agir(b, { acao: 'mudar', id: 'R1@2027-06', rev: 0, proximos: true, dados: d({ mes: '2027-08' }) }), 400, /deixe o mês/);
+    r = agir(b, { acao: 'mudar', id: 'R1@2027-06', rev: 0, proximos: true, dados: d({ mes: '2027-06', centavos: 2000 }) }); assert.ok(r.ok, r.erro);
+    assert.deepStrictEqual(['2026-12', '2027-01', '2027-05', '2027-06', '2027-07', '2027-08'].map((m) => mes(b, m).lancamentos.map((x) => x.centavos)), [[1000], [1000], [1000], [2000], [1000], [2000]], 'os de trás iguais; o de julho, já confirmado, não dobra nem muda');
+    /* parar em setembro */
+    r = agir(b, { acao: 'parar', id: 'R2@2027-09', rev: 0 }); assert.ok(r.ok && !r.lancamento.repete, r.erro);
+    assert.deepStrictEqual(['2027-09', '2027-10', '2028-01'].map((m) => mes(b, m).lancamentos.length), [1, 0, 0]);
+    recusa(agir(b, { acao: 'parar', id: criar(b, {}).id, rev: 1 }), 400, /não se repete/);
+    recusa(agir(b, { acao: 'mudar', id: criar(b, {}).id, rev: 1, proximos: true, dados: d() }), 400, /não se repete/);
+    /* um comum que passa a repetir */
+    const s = criar(b, { mes: '2029-01', descricao: 'Software' });
+    r = agir(b, { acao: 'mudar', id: s.id, rev: 1, repete: true, dados: d({ mes: '2029-01', descricao: 'Software' }) });
+    assert.ok(r.ok && r.lancamento.repete && mes(b, '2029-01').lancamentos.length === 1 && mes(b, '2029-02').lancamentos.length === 1);
+    /* apagar e parar juntos */
+    assert.ok(agir(b, { acao: 'apagar', id: r.lancamento.id, rev: 2, parar: true }).ok && mes(b, '2029-02').lancamentos.length === 0);
+
+    /* ═══ E ═══ */
+    const bom = fs.readFileSync(b, 'utf8');
+    const rename = fs.renameSync; fs.renameSync = () => { const e = new Error('cheio'); e.code = 'ENOSPC'; throw e; };
+    try { recusa(agir(b, { acao: 'criar', pedido: 'disco-cheio', dados: d() }), 500, /ENOSPC.*nada foi mudado/); } finally { fs.renameSync = rename; }
+    assert.strictEqual(fs.readFileSync(b, 'utf8'), bom);
+    assert.ok(agir(b, { acao: 'criar', pedido: 'disco-cheio', dados: d() }).ok, 'o mesmo pedido, depois que o disco voltou, entra');
+    const outro = require('child_process').execFileSync(process.execPath, ['-e', 'const D=require(process.argv[1]);const C=require(process.argv[2]);process.stdout.write(String(D.doMes(process.argv[3],C.padrao(),"2027-08").lancamentos[0].centavos))', path.join(__dirname, '../lib/dre-lancamentos'), path.join(__dirname, '../lib/dre-config'), b]);
+    assert.strictEqual(String(outro), '2000', 'outro processo (o reinício) lê o mesmo');
+    const e = arq('e'); fs.mkdirSync(path.dirname(e));
+    const mexe = (f) => { const x = JSON.parse(bom); f(x); return JSON.stringify(x); };
+    for (const ruim of ['', '{', '[]', '{}', mexe((x) => { x.lancamentos[0].centavos = 1.5; }), mexe((x) => { x.lancamentos[1].id = x.lancamentos[0].id; }), mexe((x) => { x.recorrentes = []; }), mexe((x) => { x.seq = 1; }), mexe((x) => { delete x.lancamentos[0].apagado; })]) {
+      fs.writeFileSync(e, ruim);
+      recusa(DL.doMes(e, cfg, '2026-12'), 500, /estragado/);
+      recusa(agir(e, { acao: 'criar', pedido: 'estragado-1', dados: d() }), 500, /nada foi gravado/);
+      assert.strictEqual(fs.readFileSync(e, 'utf8'), ruim);
+    } }
+
+  /* ═══ F ═══ */
+  const RD = require('../lib/checkout/rotas-dre');
+  const marca = { LOGO: 'data:image/png;base64,AA', PREFIXO: '/g', NOME: 'Empresa G' };
+  const montar = (o) => RD.criar(Object.assign({ prefixo: '/g', marca, CACHE_DIR: path.join(dir, 'f'), ligado: true, agora: () => Date.parse('2027-01-01T01:00:00Z'),
+    json: (res, st, c) => { res.st = st; res.corpo = c; }, readBody: async (q) => q.corpo, validarSessao: (c) => c || null, souAdmin: (x) => x === 'chefe', lerChaveAdmin: () => '' }, o || {}));
+  const ped = async (r, method, p, cookie, corpo, headers) => { const u = new URL('http://x/g' + p); const res = { writeHead(st, h) { this.st = st; this.h = h; }, end(t) { this.texto = t; } };
+    await r({ headers: Object.assign({ cookie, host: 'x' }, headers), corpo }, res, u, method); return res; };
+  const log = console.log, logs = []; console.log = (t) => logs.push(String(t));
+  try {
+    const rota = montar(), novo = { acao: 'criar', pedido: 'pela-rota-1', dados: d({ descricao: 'Segredo', centavos: 123456 }) };
+    for (const [r, quem] of [[rota, 'estoquista'], [rota, null], [montar({ ligado: false }), 'chefe']]) {
+      const t = await ped(r, 'GET', '/dre-lancamentos', quem); assert.deepStrictEqual([t.st, t.h.Location, t.texto], [302, '/g/painel', undefined]);
+      assert.deepStrictEqual([(await ped(r, 'GET', '/dre-lancamentos-ler', quem)).corpo, (await ped(r, 'POST', '/dre-lancamentos-gravar', quem, novo)).corpo], [{ error: 'not found' }, { error: 'not found' }]);
+    }
+    assert.ok(!fs.existsSync(path.join(dir, 'f')));
+    assert.strictEqual((await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo, { origin: 'https://outro.site' })).st, 403);
+    let x = await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo); assert.deepStrictEqual([x.st, x.corpo.lancamento.criado_por], [200, 'chefe']);
+    x = await ped(rota, 'GET', '/dre-lancamentos-ler', 'chefe');
+    assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.lancamentos.length, x.corpo.categorias.length], [200, '2026-12', 1, 12], 'sem mês: o de São Paulo (01/01 à 01h UTC ainda é dezembro)');
+    assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-ler?mes=', 'chefe')).st, 400);
+    assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-gravar', 'chefe')).st, 405);
+    assert.ok((await ped(rota, 'GET', '/dre-lancamentos', 'chefe')).texto.includes('Empresa G'));
+    fs.writeFileSync(DC.arquivo(path.join(dir, 'f')), '{');
+    assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-ler', 'chefe')).st, 500, 'configuração estragada: erro, não categorias de fábrica');
+    assert.strictEqual((await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', Object.assign({}, novo, { pedido: 'pela-rota-2' }))).st, 500);
+    assert.ok(logs.length === 1 && !/Segredo|1234/.test(logs[0]), 'o log não leva o texto nem o valor');
+  } finally { console.log = log; }
+
+  /* ═══ G ═══ */
+  const js = (t) => t.slice(t.indexOf('<script>') + 8, t.lastIndexOf('</script>'));
+  new Function(js(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dre-lancamentos.html'), 'utf8')));
+  const html = require('../lib/checkout/painel/dre-lancamentos').renderizar(marca), pedidos = [];
+  const doc = { getElementById: () => ({ textContent: '', className: '' }), addEventListener() {} };
+  const centavos = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn centavos;')(doc, { addEventListener() {} }, { search: '?k=segredo', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => { pedidos.push([u, o.headers['x-admin-key']]); return new Promise(() => {}); });
+  assert.deepStrictEqual(['1.234,56', '1234,5', 'R$ 90', '0,07', '12.500', '1.234.567,89', '19,99'].map(centavos), [123456, 123450, 9000, 7, 1250000, 123456789, 1999]);
+  assert.deepStrictEqual(['', '1.5', '1,234.56', '12,345', '-5', 'abc', '1.23,4', '1 234.5'].map(centavos), Array(8).fill(null), 'o que deixa dúvida não vira valor');
+  assert.deepStrictEqual(pedidos, [['/g/dre-lancamentos-ler', 'segredo']]);
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log('ok — os lançamentos do DRE: centavos inteiros, o clique duplo não dobra, apagar deixa rastro, o que se repete não nasce duas vezes nem muda o passado, só admin');
+})().catch((e) => { console.error(e); process.exit(1); });
