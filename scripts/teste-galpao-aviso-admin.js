@@ -11,14 +11,18 @@ const A = require('../lib/checkout/galpao-aviso-admin');
   const email = () => ({ SMTP_HOST: 'smtp.x', SMTP_PORT: 465, EMAIL_USER: 'conta@x', EMAIL_PASS: 'segredo-da-conta', EMAIL_DEST: 'estoque@x' });
   const enviar = (e) => async (m) => { idos.push([e.EMAIL_USER, m]); };
   assert.throws(() => A.criar({}), /falta a tag/);
-  /* sem nenhum e-mail de destino: não vai, e diz qual variável criar */
-  delete process.env.TST_EMAIL_ADMIN; delete process.env.TST_EMAIL_DEST;
-  let r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'a', texto: 't' });
-  assert.deepStrictEqual([r, idos.length], [{ ok: false, via: 'sem_destino', erro: 'falta o e-mail que recebe o aviso: crie a env TST_EMAIL_DEST (a do pedido de reimpressão) no Render' }, 0], 'sem destino: dito, nada enviado');
-  /* o dono (22/12): "Email usa o mm da girassol q ja usava qdo o estoquista pedia pra reimprimir pedido" — o <TAG>_EMAIL_DEST */
-  process.env.TST_EMAIL_DEST = ' reimpressao@x ';
-  r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'pedido', texto: 'lucas pediu' });
-  assert.deepStrictEqual([r, idos.pop()[1].to], [{ ok: true, via: 'enviado' }, 'reimpressao@x'], 'vai pro e-mail do pedido de reimpressão');
+  /* o dono (22/12): "Faz todos ir pra magazine@magazinegirassol.com.br" — de qualquer empresa, sem variável nenhuma; e NÃO vai
+     pro e-mail do estoque (<TAG>_EMAIL_DEST), mesmo que ele exista */
+  delete process.env.TST_EMAIL_ADMIN; process.env.TST_EMAIL_DEST = 'estoque@x';
+  assert.strictEqual(A.DESTINO_PADRAO, 'magazine@magazinegirassol.com.br');
+  let r;
+  for (const tag of ['TST', 'OUTRA']) {
+    r = await A.criar({ tag, email, enviar }).avisar({ assunto: 'pedido', texto: 'lucas pediu' });
+    assert.deepStrictEqual([r, idos.pop()[1].to], [{ ok: true, via: 'enviado' }, 'magazine@magazinegirassol.com.br'], tag + ': vai pro e-mail do admin');
+  }
+  /* o destino que vem vazio de quem monta a peça: não envia, e diz */
+  r = await A.criar({ tag: 'TST', email, enviar, destino: () => '' }).avisar({ assunto: 'a', texto: 't' });
+  assert.deepStrictEqual([r, idos.length], [{ ok: false, via: 'sem_destino', erro: 'falta o e-mail que recebe o aviso' }, 0], 'sem destino: dito, nada enviado');
   /* com a env só do admin: ela vale na frente */
   process.env.TST_EMAIL_ADMIN = ' dono@x ';
   r = await A.criar({ tag: 'TST', email, enviar }).avisar({ assunto: 'pedido pra remover a NF 013', texto: 'lucas pediu' });

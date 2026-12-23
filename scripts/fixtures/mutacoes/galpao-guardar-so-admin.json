@@ -73,12 +73,6 @@
    "para": "else if (true) dizer('✉️ Pedido enviado"
   },
   {
-   "nome": "s12 o aviso não usa o e-mail do pedido de reimpressão",
-   "arquivo": "lib/checkout/galpao-aviso-admin.js",
-   "de": "process.env[tag + '_EMAIL_ADMIN'] || process.env[tag + '_EMAIL_DEST'] || '').trim();",
-   "para": "process.env[tag + '_EMAIL_ADMIN'] || '').trim();"
-  },
-  {
    "nome": "s13 a falha leva o texto do servidor de e-mail",
    "arquivo": "lib/checkout/galpao-aviso-admin.js",
    "de": "return { ok: false, via: 'falhou', erro: 'o e-mail pro admin não saiu' };",
@@ -91,10 +85,22 @@
    "para": "if (!email) {"
   },
   {
-   "nome": "s15 o e-mail só do admin não vale na frente",
+   "nome": "s12 o aviso cai no e-mail do estoque",
    "arquivo": "lib/checkout/galpao-aviso-admin.js",
-   "de": "process.env[tag + '_EMAIL_ADMIN'] || process.env[tag + '_EMAIL_DEST'] || '').trim();",
-   "para": "process.env[tag + '_EMAIL_DEST'] || process.env[tag + '_EMAIL_ADMIN'] || '').trim();"
+   "de": "process.env[tag + '_EMAIL_ADMIN'] || DESTINO_PADRAO).trim();",
+   "para": "process.env[tag + '_EMAIL_ADMIN'] || process.env[tag + '_EMAIL_DEST'] || DESTINO_PADRAO).trim();"
+  },
+  {
+   "nome": "s15 a env do admin da empresa não vale na frente",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "process.env[tag + '_EMAIL_ADMIN'] || DESTINO_PADRAO).trim();",
+   "para": "DESTINO_PADRAO).trim();"
+  },
+  {
+   "nome": "s16 sem destino, envia assim mesmo",
+   "arquivo": "lib/checkout/galpao-aviso-admin.js",
+   "de": "    if (!para) return { ok: false, via: 'sem_destino',",
+   "para": "    if (false) return { ok: false, via: 'sem_destino',"
   }
  ]
 }
