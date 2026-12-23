@@ -82,6 +82,15 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.strictEqual(f.vistos.length, 0);
     assert.ok(/já gravada/.test(await C.fotoDaMadrugada(base({ CACHE_DIR: dir, fetch: f }))));
   }
+  /* 3a. (23/12) o formato REAL: uma lista por dia, [{ date, results }] — lê só a entrada do dia pedido; lista vazia = nenhum grupo */
+  {
+    const d = pasta();
+    const lista = ['/ad_groups/metrics', (url) => [{ date: '2026-12-20', results: [{ ad_group_id: 1, metrics: { cost: 99 } }] }, { date: DIA, results: [{ ad_group_id: url.includes('/campaigns/11/') ? 901 : 902, metrics: { cost: 3.5 } }] }]];
+    const foto = await C.coletarDia(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, CAMPANHAS, lista]) }));
+    assert.deepStrictEqual(foto.grupos.map((g) => [g.ad_group_id, g.metricas.cost]), [['901', 3.5], ['902', 3.5]]);
+    const f2 = await C.coletarDia(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, CAMPANHAS, ['/ad_groups/metrics', []]]) }));
+    assert.deepStrictEqual(f2.grupos, []);
+  }
   /* 3b. a AMBTotal (autorizada em 23/12) lê do mesmo jeito, na pasta dela e com a marca dela na foto */
   {
     const d = pasta();
@@ -94,8 +103,11 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
   for (const [caso, grupos, re] of [
     ['429', ['/ad_groups/metrics', { status: 429, body: {} }], /NAO_SEI/],
     ['500', ['/ad_groups/metrics', { status: 500, body: {} }], /NAO_SEI/],
-    ['sem results', ['/ad_groups/metrics', { date: DIA, paging: { total: 0 } }], /NAO_SEI.*results — o ML mandou os campos date,paging$/],
-    ['lista solta', ['/ad_groups/metrics', [{ ad_group_id: 1, metrics: { cost: 2 } }]], /o ML mandou uma lista de 1 item\(ns\) com os campos ad_group_id,metrics$/],
+    ['sem results', ['/ad_groups/metrics', { date: DIA, paging: { total: 0 } }], /NAO_SEI.*sem a lista results — o ML mandou os campos date,paging$/],
+    ['lista sem o dia', ['/ad_groups/metrics', [{ ad_group_id: 1, metrics: { cost: 2 } }]], /sem o dia 2026-12-21 — o ML mandou uma lista de 1 item\(ns\) com os campos ad_group_id,metrics$/],
+    ['lista com o dia repetido', ['/ad_groups/metrics', [{ date: DIA, results: [] }, { date: DIA, results: [] }]], /dia 2026-12-21 repetido/],
+    ['lista do dia sem results', ['/ad_groups/metrics', [{ date: DIA }]], /sem a lista results/],
+    ['objeto de outro dia', ['/ad_groups/metrics', { date: '2026-12-20', results: [] }], /de outro dia \(2026-12-20\)/],
     ['objeto vazio', ['/ad_groups/metrics', {}], /o ML mandou um objeto vazio$/],
     ['grupo sem id', ['/ad_groups/metrics', { results: [{ metrics: {} }] }], /NAO_SEI.*ad_group_id/],
   ]) {
@@ -170,6 +182,15 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     const foto = await C.coletarDia(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
     assert.strictEqual(foto.podadas, 3);
     assert.deepStrictEqual(fs.readdirSync(p).sort(), ['0-notas.txt', '2025-11-22.json', '2026-06-01.json', DIA + '.json', DIA + '.tentativa.json', 'leia-me.txt']);
+  }
+  /* 7b. o estado mostra a tentativa de início mais NOVO (não a do dia mais novo) */
+  {
+    const d = pasta();
+    const p = path.join(d, C.PASTA);
+    fs.mkdirSync(p, { recursive: true });
+    fs.writeFileSync(path.join(p, '2026-12-21.tentativa.json'), JSON.stringify({ dia: '2026-12-21', inicio: '2026-12-23T14:28:40Z', erro: 'velho' }));
+    fs.writeFileSync(path.join(p, '2026-12-20.tentativa.json'), JSON.stringify({ dia: '2026-12-20', inicio: '2026-12-23T15:37:52Z', erro: 'novo' }));
+    assert.deepStrictEqual(C.estado(d).tentativa, { dia: '2026-12-20', inicio: '2026-12-23T15:37:52Z', erro: 'novo' });
   }
   /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
   {
