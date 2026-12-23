@@ -62,7 +62,7 @@ const paradas = (h) => (h.match(/<b class="pos">[^<]+<\/b>/g) || []).map((x) => 
       return null;
     } };
   let p = montar(est); await folga();
-  assert.strictEqual(p.el('rotBt').innerHTML, '<button type="button" data-acao="roteiro" aria-expanded="false">🧭 Roteiro</button>', 'o botão, ao lado do mostrador');
+  assert.strictEqual(p.el('rotBt').innerHTML, '<button type="button" data-acao="roteiro" aria-expanded="false">🧭 Guardar tudo (roteiro)</button>', 'o botão, ao lado do mostrador — o nome diz o que faz (o dono, 23/12: "só roteiro não diz mta coisa")');
   assert.strictEqual(p.el('roteiro').innerHTML, '', 'fechado: nada na tela (o celular não enche)');
   assert.strictEqual(p.pedidos.length, 0, 'e nada é pedido antes do toque');
   await p.clicar({ acao: 'roteiro' });
@@ -70,6 +70,7 @@ const paradas = (h) => (h.match(/<b class="pos">[^<]+<\/b>/g) || []).map((x) => 
     'um pedido por PRODUTO (o globo das duas notas somado: 1 + 2), cada um evitando as posições já dadas; a nota guardada e a removida fora');
   let h = p.el('roteiro').innerHTML;
   assert.deepStrictEqual(paradas(h), ['A-12-03-02', 'B-03-01-01', 'B-03-04-01', 'C-08-01-01', 'E-01-01-02'], 'as paradas na ordem de andar (a do endereço), não na ordem das notas');
+  assert.ok(h.includes('<div class="pl-tit">🧭 Guardar tudo de uma vez <span class="sub">· todas as notas, na ordem de andar · nada fica reservado</span>'), 'o título diz o que o roteiro é');
   assert.ok(h.includes('<span class="rot-n">1.</span><div class="rot-c"><b class="pos">A-12-03-02</b><div class="lin">📦 <b>1 cx (10)</b> × <b>Produto MESA</b> <span class="sub">· SKU MESA · NF 082756</span></div></div>' +
     '<a class="rot-m" href="' + marca.PREFIXO + '/localizacao?pos=A-12-03-02" target="_blank" rel="noopener" title="Ver onde fica no mapa do galpão">🗺️ Mapa</a></div>'), 'a parada: o número, a posição, o que vai nela (caixas e peças), o produto, a nota — e o 🗺️ Mapa dela: ' + h.slice(0, 700));
   assert.ok(h.includes('<b class="pos">B-03-01-01</b><div class="lin">🏠 <b>10</b> × <b>Produto MESA</b> <span class="sub">· SKU MESA · NF 082756</span> <span class="sub">· abra 1 caixa</span></div>'), 'a casa, com a caixa pra abrir');
