@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **134 de 354 fichas** têm PR; **220 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **135 de 354 fichas** têm PR; **219 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 220 fichas
+## Sem PR ainda — 219 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -219,7 +219,6 @@
 | A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
 | A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
-| A311 | P2 | Devoluções | A GOOD pode contar uma caixa capturada por outra empresa |  |
 | A314 | P2 | Devoluções | Um novo registro entre páginas repete quantidade e valor |  |
 | A315 | P2 | Devoluções | Devolução de canal desconhecido entra na conta do Mercado Livre |  |
 | A316 | P2 | Devoluções | A planilha pode exibir dia diferente do intervalo de São Paulo |  |
@@ -244,7 +243,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 134 fichas
+## Tratadas — 135 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -360,6 +359,7 @@
 | A308 | P1 | Devoluções | O contrato de guarda ainda não permite reconciliar quatro destinos e quantidade recebida | [Devoluções #707](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/707) (23/12) · [Mover #1488](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1488) (23/12) |
 | A309 | P1 | Devoluções | O painel da fábrica mostra fila vazia quando o Supabase falha | [Devoluções #675](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/675) (17/12) |
 | A310 | P1 | Devoluções | Pendências antigas desaparecem da fila fiscal e do vínculo automático | [Devoluções #703](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/703) (22/12) · [Devoluções #704](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/704) (22/12) |
+| A311 | P2 | Devoluções | A GOOD pode contar uma caixa capturada por outra empresa | [Devoluções #716](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/716) (23/12) |
 | A312 | P1 | Devoluções | O relatório reclassifica uma devolução com defeito ao filtrar por aprovadas | [Devoluções #705](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/705) (22/12) |
 | A313 | P1 | Devoluções | Filtro por produto perde o segundo SKU e a planilha atribui o total ao primeiro | [Devoluções #706](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/706) (23/12) |
 | A317 | P1 | Devoluções | Estorno sem retorno aumenta a contagem de peças aprovadas | [Devoluções #708](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/708) (23/12) |

@@ -1,0 +1,110 @@
+{
+ "origem": "23/12 — 6g4a: o item com caixas fechadas e soltas (D22, o dono: 'pede pra colocar junto sim, é melhor')",
+ "testes": [
+  "scripts/teste-galpao-forma-item.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 as soltas não descontam (32 ÷ 10 não fecha)",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return { caixas: (q - s) % pc === 0 ? (q - s) / pc : null, soltas: s, por_caixa: pc };",
+   "para": "  return { caixas: q % pc === 0 ? q / pc : null, soltas: s, por_caixa: pc };"
+  },
+  {
+   "nome": "f2 a conta que não fecha vira caixas quebradas (3,2)",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return { caixas: (q - s) % pc === 0 ? (q - s) / pc : null, soltas: s, por_caixa: pc };",
+   "para": "  return { caixas: (q - s) / pc, soltas: s, por_caixa: pc };"
+  },
+  {
+   "nome": "f3 a conta que não fecha arredonda pra baixo (um chute)",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return { caixas: (q - s) % pc === 0 ? (q - s) / pc : null, soltas: s, por_caixa: pc };",
+   "para": "  return { caixas: Math.floor((q - s) / pc), soltas: s, por_caixa: pc };"
+  },
+  {
+   "nome": "f4 mais soltas do que peças passa",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (s > q) return { caixas: null, soltas: null, por_caixa: pc };",
+   "para": "  if (false) return { caixas: null, soltas: null, por_caixa: pc };"
+  },
+  {
+   "nome": "f5 o `soltas` vale no item que não é master",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return it && it.master === true && Number.isInteger(s) && s > 0 ? s : 0;",
+   "para": "  return it && Number.isInteger(s) && s > 0 ? s : 0;"
+  },
+  {
+   "nome": "f6 soltas torto (texto, negativo, quebrado) passa",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return it && it.master === true && Number.isInteger(s) && s > 0 ? s : 0;",
+   "para": "  return it && it.master === true && s ? s : 0;"
+  },
+  {
+   "nome": "f7 o que não é master vira 'não se sabe'",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (it.master !== true) return { caixas: 0, soltas: q, por_caixa: null };",
+   "para": "  if (it.master !== true) return { caixas: null, soltas: null, por_caixa: null };"
+  },
+  {
+   "nome": "f8 a quantidade torta passa",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (!it || !Number.isInteger(q) || q < 0) return",
+   "para": "  if (!it) return"
+  },
+  {
+   "nome": "f9 caixa de 1 vale como caixa",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "Number.isInteger(it.por_caixa) && it.por_caixa >= 2 ? it.por_caixa : null",
+   "para": "Number.isInteger(it.por_caixa) && it.por_caixa >= 1 ? it.por_caixa : null"
+  },
+  {
+   "nome": "f10 master sem as peças por caixa dá caixas",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (!pc) return { caixas: null, soltas: s, por_caixa: null };",
+   "para": "  if (!pc) return { caixas: q - s, soltas: s, por_caixa: null };"
+  },
+  {
+   "nome": "p1 o quanto cabe: só soltas dá '0 caixas'",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "    tem = f.caixas > 0 ? f.caixas : null;",
+   "para": "    tem = f.caixas;"
+  },
+  {
+   "nome": "p2 o quanto cabe ignora as soltas do item",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "formaDoItem(Object.assign({}, item, { master: true, qtd: Number(item.qtd), por_caixa: Number(item.por_caixa) }));\n    tem =",
+   "para": "formaDoItem({ master: true, qtd: Number(item.qtd), por_caixa: Number(item.por_caixa) });\n    tem ="
+  },
+  {
+   "nome": "p3 o quanto cabe: o número que chega como texto deixa de valer",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "formaDoItem(Object.assign({}, item, { master: true, qtd: Number(item.qtd), por_caixa: Number(item.por_caixa) }));\n    tem =",
+   "para": "formaDoItem(Object.assign({}, item, { master: true }));\n    tem ="
+  },
+  {
+   "nome": "t1 a troca: nenhuma caixa vira 0",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "  return f.caixas > 0 ? f.caixas : null;",
+   "para": "  return f.caixas;"
+  },
+  {
+   "nome": "t2 a troca ignora as soltas do item",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "formaDoItem(Object.assign({}, it, { master: true, qtd: Number(it.qtd), por_caixa: Number(it.por_caixa) }));\n  return",
+   "para": "formaDoItem({ master: true, qtd: Number(it.qtd), por_caixa: Number(it.por_caixa) });\n  return"
+  },
+  {
+   "nome": "e1 a posição lida pra fora não leva as soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const marcaPraFora = (it) => Object.assign(marcaMaster(it), require('./galpao-forma-item').soltasDe(it) ? { soltas: it.soltas } : {});",
+   "para": "const marcaPraFora = (it) => marcaMaster(it);"
+  },
+  {
+   "nome": "e2 a caixa que sai num mover leva as soltas da origem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      const m = marcaMaster(origem);\n      if (!destino[k]) return m;",
+   "para": "      const m = marcaPraFora(origem);\n      if (!destino[k]) return m;"
+  }
+ ]
+}

@@ -228,9 +228,9 @@
     },
     {
       "nome": "caixas da master sem conferir inteira",
-      "arquivo": "lib/galpao-troca.js",
-      "de": "return pc > 0 && Number.isInteger(q / pc) && q / pc > 0 ? q / pc : null;",
-      "para": "return pc > 0 ? Math.round(q / pc) : null;"
+      "arquivo": "lib/galpao-forma-item.js",
+      "de": "caixas: (q - s) % pc === 0 ? (q - s) / pc : null,",
+      "para": "caixas: Math.round((q - s) / pc),"
     },
     {
       "nome": "o peso que falha vira pesado",
