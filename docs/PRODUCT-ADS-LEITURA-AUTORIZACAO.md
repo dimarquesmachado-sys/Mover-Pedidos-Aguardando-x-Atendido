@@ -1,7 +1,7 @@
 # Product Ads — o pedido de autorização pra LEITURA real (Girassol)
 
-**Estado: AUTORIZADO pelo dono em 23/12/2026** (seção 8). A leitura real ainda precisa do PR que liga o transporte de
-verdade (`lib/ads-leitura.js` segue só SIMULADO até lá); este documento é o limite que esse PR tem que respeitar. Pedido da revisão
+**Estado: AUTORIZADO pelo dono em 23/12/2026** (seção 8) e ligado em `lib/ads-coleta.js` (a rotina da madrugada da
+Girassol). Este documento é o limite que a leitura respeita; `ADS_LEITURA_REAL=desligada` no Render desliga sem deploy. Pedido da revisão
 consolidada do ChatGPT (14/12/2026), etapa 3: "Nenhuma primeira consulta real deverá acontecer sem apresentação prévia ao
 proprietário e sua autorização específica."
 
@@ -49,9 +49,9 @@ chamada (`chamadas()`), pra conferir contra este número.
 
 ## 5. Onde fica, por quanto tempo, com quem
 
-- **Onde:** no disco do serviço Mover-Pedidos (Render), na pasta da Girassol (`agentes-preco/`). A gravação ainda NÃO
-  existe — entra com a leitura real.
-- **Retenção proposta:** 13 meses (um ano de comparação + um mês), depois apagado.
+- **Onde:** no disco do serviço Mover-Pedidos (Render), na pasta da Girassol: `agentes-preco/ads-ml/AAAA-MM-DD.json`, uma
+  foto por dia (o dia lido é D-2, já consolidado: a madrugada roda antes das 10h). Sem token, sem dado de comprador.
+- **Retenção:** 13 meses (396 dias), depois apagado pela própria rotina.
 - **Com quem:** com ninguém. A IA está desligada; nenhum dado vai pra API de IA, planilha ou outro serviço.
 
 ## 6. Pendências
