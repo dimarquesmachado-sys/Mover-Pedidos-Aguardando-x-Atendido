@@ -1,0 +1,164 @@
+{
+ "origem": "23/12 — o dono: \"questão de segurança, deixa no checkout offline, pra admin somente, uma opção de botão On/OFF Conector Claude\"",
+ "testes": [
+  "scripts/teste-conector-claude-botao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 sem arquivo a chave nasce desligada",
+   "arquivo": "lib/conector-leitura-chave.js",
+   "de": "return { ligado: true, mudou_em: null, mudou_por: null, ilegivel: false };",
+   "para": "return { ligado: false, mudou_em: null, mudou_por: null, ilegivel: false };"
+  },
+  {
+   "nome": "k2 arquivo que não abre vale como ligada",
+   "arquivo": "lib/conector-leitura-chave.js",
+   "de": "    return { ligado: false, mudou_em: null, mudou_por: null, ilegivel: true };\n  }\n  let j = null;",
+   "para": "    return { ligado: true, mudou_em: null, mudou_por: null, ilegivel: true };\n  }\n  let j = null;"
+  },
+  {
+   "nome": "k3 conteúdo ilegível vale como ligada",
+   "arquivo": "lib/conector-leitura-chave.js",
+   "de": "typeof j.ligado !== 'boolean') return { ligado: false,",
+   "para": "typeof j.ligado !== 'boolean') return { ligado: true,"
+  },
+  {
+   "nome": "k4 grava ligado que não é sim/não",
+   "arquivo": "lib/conector-leitura-chave.js",
+   "de": "  if (typeof ligado !== 'boolean') throw new Error('diga ligado: true ou false');\n",
+   "para": ""
+  },
+  {
+   "nome": "k5 ilegível não é dito",
+   "arquivo": "lib/conector-leitura-chave.js",
+   "de": "typeof j.ligado !== 'boolean') return { ligado: false, mudou_em: null, mudou_por: null, ilegivel: true };",
+   "para": "typeof j.ligado !== 'boolean') return { ligado: false, mudou_em: null, mudou_por: null, ilegivel: false };"
+  },
+  {
+   "nome": "a1 o conector ignora a chave",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "&& chaveLigada();",
+   "para": ";"
+  },
+  {
+   "nome": "a2 qualquer resposta da chave vale como ligada",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "o.chaveLigada() === true : true",
+   "para": "!!o.chaveLigada() : true"
+  },
+  {
+   "nome": "a3 o conector do serviço não lê a chave de verdade",
+   "arquivo": "lib/conector-leitura.js",
+   "de": "chaveLigada: () => require('./conector-leitura-chave').ler().ligado });",
+   "para": "chaveLigada: () => true });"
+  },
+  {
+   "nome": "r1 qualquer logado é admin",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "if (nome && souAdmin(nome) === true) return nome;",
+   "para": "if (nome) return nome;"
+  },
+  {
+   "nome": "r2 a rota atende sem conferir quem é",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "    if (!quem) { json(res, 404, { error: 'not found' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r3 qualquer chave no cabeçalho vale",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "process.env.ADMIN_KEY && k === process.env.ADMIN_KEY ? 'admin-key' : null;",
+   "para": "k ? 'admin-key' : null;"
+  },
+  {
+   "nome": "r4 grava vindo de outro site",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "    if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "r5 aceita ligado que não é sim/não",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "if (!body || typeof body.ligado !== 'boolean') {",
+   "para": "if (!body) {"
+  },
+  {
+   "nome": "r6 a gravação que falhou sai como feita",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "catch (e) { json(res, 500, Object.assign(estado(), { ok: false,",
+   "para": "catch (e) { json(res, 200, Object.assign(estado(), { ok: true,"
+  },
+  {
+   "nome": "r7 configurado com senha curta",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": ".length >= SENHA_MIN;\n    return { ok: true, configurado,",
+   "para": ".length >= 1;\n    return { ok: true, configurado,"
+  },
+  {
+   "nome": "r8 no ar sem a senha",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "no_ar: configurado && c.ligado,",
+   "para": "no_ar: c.ligado,"
+  },
+  {
+   "nome": "r9 quem trocou não é gravado",
+   "arquivo": "lib/checkout/rotas-conector-claude.js",
+   "de": "CHAVE.gravar(dir(), body.ligado, quem, agora());",
+   "para": "CHAVE.gravar(dir(), body.ligado, null, agora());"
+  },
+  {
+   "nome": "p1 o estoquista pergunta o estado ao servidor",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "  if(!souAdmin()){ conectorClaudeDesenhar(null); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 o 404 do servidor mostra o botão",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "(r.status === 404 ? null :",
+   "para": "(false ? null :"
+  },
+  {
+   "nome": "p3 a troca recusada muda o botão",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "if(!r.ok || !j || j.ok !== true){ toast(",
+   "para": "if(false){ toast("
+  },
+  {
+   "nome": "p4 troca sem perguntar",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "  if(!confirm(vai ?",
+   "para": "  if(false && !confirm(vai ?"
+  },
+  {
+   "nome": "p5 a rede caída vira ON",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": ".then(conectorClaudeDesenhar).catch(() => conectorClaudeDesenhar({ naoLeu: true }));",
+   "para": ".then(conectorClaudeDesenhar).catch(() => conectorClaudeDesenhar({ ok: true, ligado: true, configurado: true }));"
+  },
+  {
+   "nome": "p6 ilegível aparece como ON",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "(d.ilegivel ? '⚠️ OFF' : on ?",
+   "para": "(on ?"
+  },
+  {
+   "nome": "p7 ligado sem senha aparece como ON",
+   "arquivo": "lib/checkout/painel/painel-conector-claude.js",
+   "de": "(d.configurado ? 'ON' : 'ON (sem senha)')",
+   "para": "'ON'"
+  },
+  {
+   "nome": "o1 as rotas do botão fora das rotas do checkout",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    if (await _rotasConectorClaude(req, res, urlObj, method)) return true;   /* (23/12) */",
+   "para": ""
+  },
+  {
+   "nome": "p8 o painel não lê o estado ao saber quem é admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "\n  conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */",
+   "para": ""
+  }
+ ]
+}
