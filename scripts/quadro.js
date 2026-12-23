@@ -21,7 +21,7 @@
      node scripts/quadro.js soltar <nº> [--pr N] [--motivo "…"]   terminou (ou desistiu): fecha o registro
 
    Um item é um ARQUIVO (lib/checkout/painel/guardar.html), uma PASTA (lib/checkout/painel/ — colide com tudo dentro) ou
-   uma FICHA/assunto sem barra nem ponto (A086, R08 — colide com a igual; a ficha que está no TÍTULO de um PR aberto ou
+   uma FICHA (letras + número: A086, R08 — colide com a igual; a ficha que está no TÍTULO de um PR aberto ou
    mergeado nos últimos 3 dias também conta: é o "já fizeram" que a lista de pendências desatualizada esconde). Registro parado há mais de 12 h é dito "parado":
    continua valendo (quem decide soltar é o dono ou quem pegou), mas o aviso diz que pode estar esquecido.
 
@@ -45,11 +45,20 @@ const FICHAS_MS = 72 * 3600000;   /* até onde se leem os mergeados: a ficha que
 
 /* ───── as contas (puras) ───── */
 const limpo = (t, max) => String(t == null ? '' : t).replace(/@/g, '(a)').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
-const ehFicha = (item) => !/[/.]/.test(item);
+/* FICHA é letra(s) + número (A086, R08, D16); o resto é caminho — `docs` (sem barra) é a pasta docs, não uma ficha */
+const ehFicha = (item) => /^[A-Za-z]{1,3}\d{1,4}$/.test(item);
+/* o caminho num jeito só (Codex #1505, 4ª): `lib/./a.js`, `lib/x/../a.js` e `lib//a.js` são `lib/a.js`; a barra do fim (pasta) fica */
 function normalizar(item) {
-  const t = String(item == null ? '' : item).trim().replace(/\\/g, '/').replace(/^\.\//, '');
+  const t = String(item == null ? '' : item).trim();
   if (!t) return '';
-  return ehFicha(t) ? t.toUpperCase() : t;
+  if (ehFicha(t)) return t.toUpperCase();
+  const cru = t.replace(/\\/g, '/'), pasta = /\/$/.test(cru), partes = [];
+  for (const parte of cru.split('/')) {
+    if (!parte || parte === '.') continue;
+    if (parte === '..') { if (partes.length && partes[partes.length - 1] !== '..') partes.pop(); else partes.push('..'); continue; }
+    partes.push(parte);
+  }
+  return partes.length ? partes.join('/') + (pasta ? '/' : '') : '';
 }
 /* dois itens colidem: a mesma ficha; o mesmo arquivo; ou um é a pasta do outro */
 function itensColidem(a, b) {
@@ -238,7 +247,9 @@ function principal(argv) {
     const itens = a._.map(normalizar).filter(Boolean);
     if (!itens.length && cmd === 'ver') return 0;
     if (!repo) { console.error('\n✗ em qual repositório? rode de dentro do clone ou diga --repo ' + Object.keys(REPOS).join('|')); return 1; }
-    const branch = a.branch === true ? '' : a.branch || branchDaqui();
+    /* a branch do clone só diz qual PR é o MEU quando o clone é do repositório em que vou mexer (Codex #1505, 4ª: com --repo de outro,
+       a branch daqui não é de lá — um PR de lá com o mesmo nome não é meu); dita na mão (--branch), vale a dita */
+    const branch = a.branch === true ? '' : a.branch || (repoDaqui() === repo ? branchDaqui() : '');
     const meuReg = Number(a.registro) > 0 ? Number(a.registro) : null;
     const col = colisoes(q, repo, itens, { branch, registro: meuReg });
     console.log('\nVOU MEXER em [' + repo + ']: ' + itens.join(', '));

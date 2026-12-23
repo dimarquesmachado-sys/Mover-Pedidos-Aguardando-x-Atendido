@@ -20,6 +20,13 @@ assert.strictEqual(Q.itensColidem('a086', 'A086'), true, 'a mesma ficha, sem olh
 assert.strictEqual(Q.itensColidem('A086', 'A087'), false);
 assert.strictEqual(Q.itensColidem('A086', 'docs/A086.md'), false, 'ficha não é arquivo');
 assert.strictEqual(Q.itensColidem('', 'lib/a.js'), false, 'vazio não colide com nada');
+/* (Codex #1505, 4ª) o caminho num jeito só — e a pasta sem barra é pasta, não ficha */
+for (const jeito of ['lib/./galpao-planta.js', 'lib/checkout/../galpao-planta.js', 'lib//galpao-planta.js', './lib/galpao-planta.js', 'lib\\galpao-planta.js', ' lib/galpao-planta.js '])
+  assert.deepStrictEqual([Q.normalizar(jeito), Q.itensColidem(jeito, 'lib/galpao-planta.js')], ['lib/galpao-planta.js', true], jeito);
+assert.deepStrictEqual([Q.normalizar('lib/checkout/./'), Q.normalizar('lib//checkout//'), Q.normalizar('../fora/a.js'), Q.normalizar('./'), Q.normalizar('a/..')], ['lib/checkout/', 'lib/checkout/', '../fora/a.js', '', ''], 'a barra do fim fica; o que sai do repositório fica como veio; o que dá em nada é nada');
+assert.deepStrictEqual([Q.ehFicha('A086'), Q.ehFicha('r08'), Q.ehFicha('D16'), Q.ehFicha('docs'), Q.ehFicha('Makefile'), Q.ehFicha('lib/a.js'), Q.ehFicha('A086.md')], [true, true, true, false, false, false, false]);
+assert.strictEqual(Q.itensColidem('docs', 'docs/NORTE.md'), true, '`docs` sem barra é a pasta docs');
+assert.strictEqual(Q.itensColidem('docs', 'docsx/a.md'), false);
 assert.deepStrictEqual(Q.fichasDoTitulo('PR #1500 — Toolbox 2.1.34 (Codex A324 + A325): x; R08 e a324'), ['A324', 'A325', 'R08'], 'as fichas do título (o #1500 não é ficha)');
 assert.deepStrictEqual([Q.repoDe('mover'), Q.repoDe('https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING.git'), Q.repoDe('outro')], ['mover', 'devolucoes', null]);
 
