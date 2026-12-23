@@ -285,6 +285,84 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": ": (u.length ? null : 0);",
    "para": ": 0;"
+  },
+  {
+   "nome": "h1 a busca por texto do Claude vai pra rota",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "Object.assign({ de, ate, lim: String(PEDIDOS_POR_PAGINA), pagina: String(pagina) }, canal ? { canal } : {})",
+   "para": "Object.assign({ de, ate, lim: String(PEDIDOS_POR_PAGINA), pagina: String(pagina) }, canal ? { canal } : {}, args.q ? { q: String(args.q) } : {})"
+  },
+  {
+   "nome": "h2 canal sem conferir",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (canal && !/^[a-z0-9_]{1,20}$/.test(canal)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h3 período sem teto",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (dias > PEDIDOS_MAX_DIAS) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h4 a última página sai como a pedida",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (Number(r.corpo.pagina) !== pagina) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h5 valor que não é número vira zero",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "const n2 = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100);",
+   "para": "const n2 = (v) => Math.round((Number(v) || 0) * 100) / 100;"
+  },
+  {
+   "nome": "h6 a linha da rota sai inteira (campo a mais)",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "pedidos: r.corpo.pedidos.map((p) => ({ pedido_no_marketplace:",
+   "para": "pedidos: r.corpo.pedidos.map((p) => ({ ...p, pedido_no_marketplace:"
+  },
+  {
+   "nome": "h7 data inválida passa",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (!dia(de) || !dia(ate)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h8 página sem conferir",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (!Number.isInteger(pagina) || pagina < 1 || pagina > 10000) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h9 período de trás pra frente passa",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (dias < 1) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h10 a margem incompleta deduzida da fonte ausente",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "margem_incompleta: !!(p && p.margem_incompleta),",
+   "para": "margem_incompleta: !!(p && (p.margem_incompleta || p.financeiro === 'ausente')),"
+  },
+  {
+   "nome": "h11 o período com hoje sai sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (ate >= hoje) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "h12 os dias recentes saem sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (ate >= recente) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "h13 os avisos não saem na resposta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "canal: canal || 'todos', pagina, avisos, total_paginas:",
+   "para": "canal: canal || 'todos', pagina, avisos: [], total_paginas:"
   }
  ]
 }

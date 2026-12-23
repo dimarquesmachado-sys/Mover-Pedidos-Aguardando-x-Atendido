@@ -42,12 +42,6 @@
       "para": "    if (false) throw"
     },
     {
-      "nome": "c7 grupos sem results viram lista vazia",
-      "arquivo": "lib/ads-coleta.js",
-      "de": "    if (!Array.isArray(g.results)) throw new L.ErroLeitura('NAO_SEI', 'os grupos da campanha ' + c.id + ' vieram sem a lista results — o ML mandou ' + _formato(g));",
-      "para": "    if (!Array.isArray(g.results)) g.results = [];"
-    },
-    {
       "nome": "c8 grupo sem id passa",
       "arquivo": "lib/ads-coleta.js",
       "de": "      if (!r || r.ad_group_id == null) throw",
@@ -138,16 +132,46 @@
       "para": "\\.json$/.exec(f);"
     },
     {
-      "nome": "c23 o erro não diz o formato que veio",
-      "arquivo": "lib/ads-coleta.js",
-      "de": " vieram sem a lista results — o ML mandou ' + _formato(g));",
-      "para": " vieram sem a lista results');"
-    },
-    {
       "nome": "c24 dia ruim gasta a tentativa e vai ao ML",
       "arquivo": "lib/ads-coleta.js",
       "de": "  if (!L.diaLegivel(dia, agora)) throw",
       "para": "  if (false) throw"
+    },
+    {
+      "nome": "c7 entrada sem results vira lista vazia",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (!entrada || !Array.isArray(entrada.results)) throw erro('vieram sem a lista results');",
+      "para": "  if (!entrada || !Array.isArray(entrada.results)) return [];"
+    },
+    {
+      "nome": "c23 o erro não diz o formato que veio",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "' ' + m + ' — o ML mandou ' + _formato(g));",
+      "para": "' ' + m);"
+    },
+    {
+      "nome": "c25 da lista pega qualquer dia",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    const doDia = g.filter((e) => e && typeof e === 'object' && e.date === dia);",
+      "para": "    const doDia = g.filter((e) => e && typeof e === 'object');"
+    },
+    {
+      "nome": "c26 dia repetido na lista passa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (doDia.length !== 1) throw",
+      "para": "    if (!doDia.length) throw"
+    },
+    {
+      "nome": "c27 objeto de outro dia passa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  } else if (g && g.date != null && g.date !== dia) throw erro(",
+      "para": "  } else if (false) throw erro("
+    },
+    {
+      "nome": "c28 o estado mostra a tentativa do dia mais novo",
+      "arquivo": "lib/ads-coleta.js",
+      "de": ".sort((a, b) => (a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : 0)).pop() || null;",
+      "para": ".pop() || null;"
     }
   ]
 }
