@@ -128,8 +128,8 @@
   {
    "nome": "f7 o corpo do retorno que não dá pra ler é dado por lido",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (!j1 || typeof j1 !== 'object') falhou('o retorno: resposta que não dá pra ler');\n        else {",
-   "para": "        if (false) falhou('o retorno: resposta que não dá pra ler');\n        else {"
+   "de": "        if (!j1 || typeof j1 !== 'object') falhou('o retorno: resposta que não dá pra ler');\n",
+   "para": "        if (false) falhou('o retorno: resposta que não dá pra ler');\n"
   },
   {
    "nome": "f8 as tentativas que falharam não são contadas",
@@ -164,8 +164,8 @@
   {
    "nome": "f11 o corpo do pedido que não dá pra ler não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "pedidos[id] = jo; else falhou('o pedido ' + id + ': resposta que não dá pra ler'); }",
-   "para": "pedidos[id] = jo; }"
+   "de": "          if (!jo || typeof jo !== 'object') falhou('o pedido ' + id + ': resposta que não dá pra ler');\n",
+   "para": "          if (false) falhou('o pedido ' + id + ': resposta que não dá pra ler');\n"
   },
   {
    "nome": "r1 o que está pela regra antiga não é refeito",
