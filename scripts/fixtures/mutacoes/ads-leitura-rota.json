@@ -46,6 +46,12 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": ", dia: _diaQ || undefined })",
       "para": " })"
+    },
+    {
+      "nome": "r8 período inválido vai ao ML",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": " || _deQ > _ateQ || _ateQ > _ontemSP)) {",
+      "para": ")) {"
     }
   ]
 }
