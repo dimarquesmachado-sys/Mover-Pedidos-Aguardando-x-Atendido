@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ✅ (6e2b) os metros (≈) da bancada até cada posição |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 6g4 | A peça solta junto das caixas fechadas dela, embaixo (D22 — o dono, 23/12) | 🔄 (6g4a) o item com caixas e soltas: ✅ (6g4a1) a peça que lê e os leitores do quanto cabe e da troca · ⏳ (6g4a2) os outros leitores (a separação, a reposição, o juntar, o retrato, o peso) · ⏳ (6g4b) a contagem e o mover · ⏳ (6g4c) a separação · ⏳ (6g4d) a entrada e a sugestão · ⏳ (6g4e) as telas |
+| 6g4 | A peça solta junto das caixas fechadas dela, embaixo (D22 — o dono, 23/12) | ✅ (6g4a) o item com caixas e soltas · 🔄 (6g4b) a contagem e o mover: ✅ o estoque aceita a contagem com soltas · ⏳ o ➡️ mover das duas (hoje recusa a posição com soltas) · ⏳ as telas (📍 Mapeamento) · 🔄 (6g4c) a separação: ✅ o estoque tira a solta primeiro e mantém a marca · ⏳ a lista de separação dizer "pegue a solta" · ⏳ (6g4d) a entrada e a sugestão · ⏳ (6g4e) as telas |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
@@ -595,6 +595,21 @@ guardar diz o porquê — #1556):
   (`lib/galpao-troca` › `caixasDe`) já perguntam a ela. A posição lida pra fora (`lib/galpao-estoque`: `ondeEsta`, as listas) leva o
   `soltas` do item; a marca que vai pro destino de um ➡️ mover de caixas inteiras não leva. **Nada grava `soltas` ainda** — no galpão,
   nada muda. O 🧩 juntar continua tratando a posição com soltas como "não é só caixa fechada" (não mexe nela) até o 6g4a2.
+- **Feito (23/12) — o estoque grava e mantém (a parte do `lib/` dos 6g4a2, 6g4b e 6g4c).** Ainda sem tela: nada grava soltas no galpão.
+  - *A contagem* (`lib/galpao-estoque` › `definir`): com o Sim e as peças por caixa, aceita `soltas` — as caixas são `(qtd − soltas) ÷
+    por_caixa`, inteiras e pelo menos uma. Recusa, com o porquê: sem o Sim ou sem as peças por caixa; mais soltas que peças; tudo solto
+    ("não é caixa master fechada — conte sem a marca"); o que não fecha. Sem `soltas`, a contagem de sempre.
+  - *A separação* (`separar` → `lib/galpao-forma-item` › `depoisDeTirar`), só na posição que TEM soltas: a solta sai primeiro; saindo
+    caixa inteira a marca fica; abrindo caixa, o que sobrou dela soma às soltas e a marca fica (o aceite: 3 de "3 caixas + 2 soltas" → 2
+    caixas + 9 soltas); sem caixa fechada sobrando, a posição vira de peça solta. Na posição SÓ de caixas, como sempre (a aberta vira "não").
+  - *A entrada* (`guardar` → `depoisDeEntrar`), só na posição que já tem soltas: caixa inteira não mexe nelas, peça solta soma. Na posição só
+    de caixas, como sempre ("não") — é o 6g4d que muda, embaixo.
+  - *O ➡️ Mover*: a posição com caixas e soltas (de origem ou de destino) é RECUSADA, dita — a conta de hoje derrubaria a marca, calada. O
+    mover das duas é o que falta do 6g4b, e tem que entrar ANTES de qualquer tela gravar soltas (o 🧩 juntar, a 🔁 troca e a ⬇️ reposição
+    movem por ele).
+  - *O 🧩 juntar* não mexe na posição com soltas (nem de origem, nem de destino).
+  - **A ordem que falta:** o mover das duas → a lista de separação dizer a solta (6g4c) → as telas da contagem (6g4b) → a entrada e a
+    sugestão (6g4d) → as outras telas (6g4e).
 
 **O que NÃO muda:** peça solta no alto; a posição das 📦 caixas com código; "um produto por posição" no porta-palete; a casa (toda casa é
 de peças soltas — D11).

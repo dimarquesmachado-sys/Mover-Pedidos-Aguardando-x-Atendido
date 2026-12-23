@@ -1,0 +1,172 @@
+{
+ "origem": "23/12 — 6g4a2/6g4b/6g4c (lib): o estoque grava e mantém as soltas junto das caixas (D22)",
+ "testes": [
+  "scripts/teste-galpao-soltas-estoque.js",
+  "scripts/teste-galpao-forma-item.js",
+  "scripts/teste-galpao-juntar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a contagem não grava as soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (q > 0 && soltas) lugar[k].soltas = soltas;",
+   "para": "    if (false) lugar[k].soltas = soltas;"
+  },
+  {
+   "nome": "s2 as soltas valem sem as peças por caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (temSoltas && (soltas == null || !pc || o[LPN])) return",
+   "para": "    if (temSoltas && (soltas == null || o[LPN])) return"
+  },
+  {
+   "nome": "s3 soltas torto passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (temSoltas && (soltas == null || !pc || o[LPN])) return",
+   "para": "    if (temSoltas && (!pc || o[LPN])) return"
+  },
+  {
+   "nome": "s4 tudo solto fica como caixa master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (soltas >= q && soltas > 0) return",
+   "para": "    if (soltas > q && soltas > 0) return"
+  },
+  {
+   "nome": "s5 mais soltas do que peças passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (soltas >= q && soltas > 0) return",
+   "para": "    if (soltas === q && soltas > 0) return"
+  },
+  {
+   "nome": "s6 o que não fecha em caixas (com soltas) passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && soltas && (q - soltas) % pc) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "s7 as soltas não descontam na conta das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && soltas && (q - soltas) % pc) return",
+   "para": "    if (pc && soltas && q % pc) return"
+  },
+  {
+   "nome": "s8 32 em caixas de 10, sem soltas, passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pc && !soltas && q % pc) return",
+   "para": "    if (pc && !soltas && false) return"
+  },
+  {
+   "nome": "s9 a separação ignora as soltas (derruba a marca pelo total)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (FormaItem.soltasDe(it)) { const fica = FormaItem.depoisDeTirar(it, q),",
+   "para": "    if (false) { const fica = FormaItem.depoisDeTirar(it, q),"
+  },
+  {
+   "nome": "s10 a separação deixa as soltas de antes no item",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "soltas: m && sobra > 0 ? fica.soltas : undefined }); }",
+   "para": "soltas: it.soltas }); }"
+  },
+  {
+   "nome": "s11 a entrada ignora as soltas (derruba a marca pelo total)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (FormaItem.soltasDe(it)) { const fica = FormaItem.depoisDeEntrar(it, q),",
+   "para": "    if (false) { const fica = FormaItem.depoisDeEntrar(it, q),"
+  },
+  {
+   "nome": "s12 a entrada perde as soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "medida: m ? it.medida : undefined, soltas: m ? fica.soltas : undefined }); }",
+   "para": "medida: m ? it.medida : undefined, soltas: undefined }); }"
+  },
+  {
+   "nome": "s13 o mover da posição com soltas passa (pela conta de antes)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (FormaItem.soltasDe(origem) || FormaItem.soltasDe(d.itens[para] && d.itens[para][k])) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "s14 o mover PRA posição com soltas passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (FormaItem.soltasDe(origem) || FormaItem.soltasDe(d.itens[para] && d.itens[para][k])) return",
+   "para": "    if (FormaItem.soltasDe(origem)) return"
+  },
+  {
+   "nome": "s15 a recusa do mover culpa a posição errada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return { erro: 'em ' + (FormaItem.soltasDe(origem) ? de : para) + ' este produto",
+   "para": "return { erro: 'em ' + de + ' este produto"
+  },
+  {
+   "nome": "t1 a solta não sai primeiro",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  const s = soltasDe(it), das = Math.min(s, n);",
+   "para": "  const s = soltasDe(it), das = 0 * s;"
+  },
+  {
+   "nome": "t2 a caixa aberta na posição com soltas derruba a marca",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return tinhaSoltas && caixas > 0 ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };",
+   "para": "  return false ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "t3 a sobra da caixa aberta não soma às soltas",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return tinhaSoltas && caixas > 0 ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };",
+   "para": "  return tinhaSoltas && caixas > 0 ? { master: true, soltas } : { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "t4 sem caixa fechada nenhuma continua 'caixa master'",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return tinhaSoltas && caixas > 0 ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };",
+   "para": "  return tinhaSoltas ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "t5 a caixa aberta na posição SÓ de caixas mantém a marca",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  return tinhaSoltas && caixas > 0 ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };",
+   "para": "  return caixas > 0 ? { master: true, soltas: soltas + resto } : { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "t6 zero caixas com a conta fechada continua 'caixa master'",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (!resto) return caixas > 0 ? { master: true, soltas } : { master: false, soltas: 0 };",
+   "para": "  if (!resto) return { master: true, soltas };"
+  },
+  {
+   "nome": "t7 a peça solta que chega não soma às soltas",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "return { master: true, soltas: f.soltas + n };",
+   "para": "return { master: true, soltas: f.soltas };"
+  },
+  {
+   "nome": "t8 a caixa inteira que chega vira solta",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "inteiras = !!(f && f.por_caixa) && n % f.por_caixa === 0;",
+   "para": "inteiras = false;"
+  },
+  {
+   "nome": "t9 o 'não' vira pendente",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (it.master === false) return { master: false, soltas: 0 };",
+   "para": "  if (it.master === false) return { master: undefined, soltas: 0 };"
+  },
+  {
+   "nome": "t10 a master sem as peças por caixa vira 'não'",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (it.master !== true || !f.por_caixa) return { master: undefined, soltas: 0 };",
+   "para": "  if (it.master !== true || !f.por_caixa) return { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "t11 a conta que não fechava vira 'não se sabe' em vez do total",
+   "arquivo": "lib/galpao-forma-item.js",
+   "de": "  if (f.caixas === null) return { master: (it.qtd + pecas + soltas) % f.por_caixa === 0, soltas: 0 };",
+   "para": "  if (f.caixas === null) return { master: false, soltas: 0 };"
+  },
+  {
+   "nome": "j1 o juntar trata a posição com soltas como só de caixas",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    if (FormaItem.soltasDe(it)) return null;",
+   "para": "    if (false) return null;"
+  }
+ ]
+}
