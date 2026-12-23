@@ -1,0 +1,89 @@
+{
+ "origem": "22/12/2026 — o prédio do mapa cheio PELA MEDIDA (o dono, com o D-09 \"100% · cheio\": \"como vc sabe q tá cheio? vc analisou posição por posição e comparou tamanho das caixas com o tamanho do vão …?\")",
+ "_nota": "ocupacao-mapa-galpao › ocupacao/pintar com porMedida; rota GET /localizacao-ocupacao; a tela pede e repinta",
+ "testes": [
+  "scripts/teste-galpao-mapa-ocupacao.js",
+  "scripts/teste-galpao-retrato-espaco.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 com a medida, continua contando posição com algo",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "Math.round(med ? soma / l.length : (com / l.length) * 100)",
+   "para": "Math.round((com / l.length) * 100)"
+  },
+  {
+   "nome": "m2 a posição sem medida vale vazia (promete espaço)",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "else { soma += 100; semMedida++; }",
+   "para": "else { semMedida++; }"
+  },
+  {
+   "nome": "m3 a conta que passa de 100 puxa a média",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "soma += Math.min(100, m);",
+   "para": "soma += m;"
+  },
+  {
+   "nome": "m4 as sem medida não são ditas",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "(o.sem_medida ? ' · ' + o.sem_medida + ' sem medida (' +",
+   "para": "(false ? ' · ' + o.sem_medida + ' sem medida (' +"
+  },
+  {
+   "nome": "m5 o valor que não é número vale como medida",
+   "arquivo": "lib/checkout/painel/ocupacao-mapa-galpao.js",
+   "de": "if (typeof m === 'number' && isFinite(m) && m >= 0) soma",
+   "para": "if (m != null) soma"
+  },
+  {
+   "nome": "m6 a rota do mapa só pro admin",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (method === 'GET' && rota === '/localizacao-ocupacao') { json(res, 200, await ocupacaoDasPosicoes()); return true; }",
+   "para": "if (method === 'GET' && rota === '/localizacao-ocupacao') { if (!admAqui) { json(res, 403, { ok: false }); return true; } json(res, 200, await ocupacaoDasPosicoes()); return true; }"
+  },
+  {
+   "nome": "m7 sem a vizinha, diz só com o daqui",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "|| o.corpo.medidas_erro) return { ok: true, posicoes: null, erro: 'sem o estoque contado da ' + (v.nome || 'outra empresa do galpão') };",
+   "para": "|| o.corpo.medidas_erro) return { ok: true, posicoes: {} };"
+  },
+  {
+   "nome": "m8 a posição com item sem a conta entra",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!oc.motivo && Number.isFinite(oc.ocupacao)) posicoes[e]",
+   "para": "if (Number.isFinite(oc.ocupacao) || oc.motivo) posicoes[e]"
+  },
+  {
+   "nome": "m9 o que não leu fica guardado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "ent.p.then((r) => { if (!r.posicoes && _ocupMapa === ent) _ocupMapa = null; });",
+   "para": "ent.p.then(() => {});"
+  },
+  {
+   "nome": "m10 sem guardar: lê a cada pedido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (_ocupMapa && t - _ocupMapa.em >= 0 && t - _ocupMapa.em < OCUPACAO_MAPA_MS) return _ocupMapa.p;",
+   "para": ""
+  },
+  {
+   "nome": "m11 as medidas daqui sem ler, diz assim mesmo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (meu.corpo.medidas_erro) return { ok: true, posicoes: null, erro: String(meu.corpo.medidas_erro).slice(0, 160) };\n    let itens = meu.corpo.itens;",
+   "para": "    let itens = meu.corpo.itens;"
+  },
+  {
+   "nome": "m12 a tela não usa a medida",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "INV.posicoesDe, INV.pesoDoPredio, ocupMedida);",
+   "para": "INV.posicoesDe, INV.pesoDoPredio);"
+  },
+  {
+   "nome": "m13 a tela não pede a ocupação",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!indice) ocupMedida = null; else carregarOcupacao();   /* (22/12) o estoque mudou",
+   "para": "  if (!indice) ocupMedida = null;   /* (22/12) o estoque mudou"
+  }
+ ]
+}

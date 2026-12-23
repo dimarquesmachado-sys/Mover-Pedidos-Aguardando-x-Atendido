@@ -161,8 +161,8 @@
   {
    "nome": "g26 a tela não passa o peso",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "INV.posicoesDe, INV.pesoDoPredio);",
-   "para": "INV.posicoesDe);"
+   "de": "INV.posicoesDe, INV.pesoDoPredio, ocupMedida);",
+   "para": "INV.posicoesDe, null, ocupMedida);"
   },
   {
    "nome": "g27 o peso de outra empresa não soma",

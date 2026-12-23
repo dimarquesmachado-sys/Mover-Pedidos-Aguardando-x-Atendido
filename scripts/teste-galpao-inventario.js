@@ -893,6 +893,18 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       assert.ok(/^scale\(0\.314/.test(tz.caixa.document.querySelector('#planta .pl-desenho').style.transform) && tz.el('zoomInteira').attrs['aria-pressed'] === 'true', 'guardado ' + g + ': abre inteira');
       assert.strictEqual(tz.guardado.galpao_planta_zoom, g, 'e o guardado (o da tela de Endereços) fica como estava');
     } }
+  /* 22/12 — O PRÉDIO CHEIO PELA MEDIDA (o dono: "como vc sabe q tá cheio? vc analisou posição por posição e comparou tamanho das
+     caixas com o tamanho do vão …?"): a tela pede a ocupação de cada posição (GET /localizacao-ocupacao) e o prédio do mapa passa a
+     dizer a média pelas medidas — a posição com estoque e sem a conta vale cheia, e é dita; a que não veio (null, erro): como era */
+  { const t = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': () => ({ ok: true, posicoes: { 'A-02-03-01': 40, 'A-02-01-02': 20 } }) } }); await folga();
+    const a02 = t.plBotoes.find((b) => b.dataset.predio === 'A-02');
+    assert.ok(t.pedidos.some((q) => q.caminho === '/localizacao-ocupacao'), 'a tela pede a ocupação por medida');
+    assert.deepStrictEqual([a02.style['--ocup'], [...a02.classes].filter((k) => /^oc/.test(k)), a02.title.replace(/ — ⚖️.*$/, '')], ['13%', ['oc1'], 'A-02: 6 níveis × 2 apartamentos — 📦 13% cheio pelas medidas (bastante espaço) · 3 de 12 posições com estoque · 1 sem medida (conta como cheia)'],
+      '(40 + 20 + 100 da sem medida) ÷ 12 = 13%');
+    for (const resp of [() => ({ ok: true, posicoes: null, erro: 'as medidas das posições não leram' }), () => { throw new Error('caiu'); }]) {
+      const t2 = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': resp } }); await folga();
+      const b = t2.plBotoes.find((x) => x.dataset.predio === 'A-02');
+      assert.deepStrictEqual([b.style['--ocup'], b.title.replace(/ — ⚖️.*$/, '')], ['25%', 'A-02: 6 níveis × 2 apartamentos — 📦 3 de 12 posições com estoque (25% · bastante espaço)'], 'sem a conta por medida: como era'); } }
   /* 11/12 — 🥛 / 🎨 QUANTO CADA PRÉDIO ESTÁ CHEIO (ocupacao-mapa-galpao): a planta e o ☰ Mapa pintados com o estoque contado (as
      posições com estoque ÷ as do prédio); a barra do modo em cima do mapa; o toque troca e fica lembrado; aberto de novo, o lembrado */
   { const t = montar({ guardado: { localizacao_modo: 'planta' } }); await folga();
