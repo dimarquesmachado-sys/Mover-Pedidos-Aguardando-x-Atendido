@@ -1,0 +1,146 @@
+'use strict';
+/* Teste da leitura REAL de Product Ads de cada dia (lib/ads-coleta.js, 23/12/2026) — o dono autorizou só na Girassol, com a
+   condição "Só nao podemos ferir as normas do mlivre": só GET na API oficial com o token da empresa, uma rodada por dia,
+   teto de chamadas, para no primeiro erro sem gravar foto pela metade, nada de token no arquivo, 13 meses de retenção. */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const C = require('../lib/ads-coleta');
+
+const AGORA = Date.parse('2026-12-23T12:00:00Z');
+const DIA = '2026-12-21';                       /* D-2 em São Paulo */
+const TOKEN = 'TOKEN-SECRETO-DO-TESTE-123';
+
+function pasta() { return fs.mkdtempSync(path.join(os.tmpdir(), 'ads-coleta-')); }
+/* o fetch falso: responde por um mapa (pedaço da URL → corpo ou { status, body }) e guarda o que recebeu */
+function ml(mapa) {
+  const vistos = [];
+  const f = async (url, opt) => {
+    vistos.push({ url, opt });
+    for (const [pedaco, r] of mapa) if (url.includes(pedaco)) {
+      const resp = typeof r === 'function' ? r(url) : r;
+      const st = resp && resp.status ? resp.status : 200;
+      const corpo = resp && resp.status ? resp.body : resp;
+      return { status: st, json: async () => corpo };
+    }
+    return { status: 500, json: async () => ({ message: 'sem resposta pra ' + url }) };
+  };
+  f.vistos = vistos;
+  return f;
+}
+const ANUNCIANTE = ['/advertising/advertisers', { advertisers: [{ advertiser_id: 777, site_id: 'MLB', advertiser_name: 'Girassol' }] }];
+const CAMPANHAS = ['campaigns/search', { paging: { total: 2, offset: 0, limit: 50 }, results: [
+  { id: 11, name: 'Luminárias', status: 'active', budget: 55, metrics: { cost: 10.5, clicks: 30, direct_amount: 200 } },
+  { id: 12, name: 'Ferramentas', status: 'active', budget: 25, metrics: { clicks: 3 } }] }];
+const GRUPOS = ['/ad_groups/metrics', (url) => ({ date: DIA, results: [{ ad_group_id: url.includes('/campaigns/11/') ? 901 : 902, metrics: { cost: 1, prints: 50 } }] })];
+const base = (m) => Object.assign({ empresa: 'gira', garantirTokenML: async () => TOKEN, agora: AGORA, dorme: async () => {} }, m || {});
+/* uma espera que nunca volta faria o Node sair calado (sem nada pendente) e o teste "passar": só vale se chegou ao fim */
+let chegouAoFim = false;
+process.on('exit', (cod) => { if (!cod && !chegouAoFim) { console.error('FALHOU: o teste não chegou ao fim (alguma espera pendurou)'); process.exitCode = 1; } });
+const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((e.codigo || '') + ' ' + e.message), e.message); return e; } assert.fail('devia falhar: ' + re); };
+
+(async () => {
+  /* 1. só a empresa autorizada; nada sai pra outra (nem com a chave geral desligada) */
+  {
+    const f = ml([ANUNCIANTE]);
+    /* a própria coleta recusa (além do cliente) */
+    for (const empresa of ['good', 'amb']) await erro(C.coletarDia(base({ empresa, CACHE_DIR: pasta(), fetch: f })), /ads-coleta: leitura real de Ads não autorizada/);
+    process.env.ADS_LEITURA_REAL = 'desligada';
+    try { await erro(C.coletarDia(base({ CACHE_DIR: pasta(), fetch: f })), /não autorizada/); } finally { delete process.env.ADS_LEITURA_REAL; }
+    assert.strictEqual(f.vistos.length, 0, 'nenhuma chamada saiu');
+  }
+  /* 2. o dia inteiro: anunciante (Api-Version 1) → campanhas → grupos de cada campanha; a foto de D-2 gravada, sem token */
+  const dir = pasta();
+  {
+    const f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    const foto = await C.coletarDia(base({ CACHE_DIR: dir, fetch: f }));
+    assert.strictEqual(foto.dia, DIA);
+    assert.deepStrictEqual(f.vistos.map((v) => v.opt.method), ['GET', 'GET', 'GET', 'GET']);
+    assert.ok(f.vistos.every((v) => v.url.startsWith('https://api.mercadolibre.com/') && v.opt.headers.Authorization === 'Bearer ' + TOKEN));
+    assert.deepStrictEqual(f.vistos.map((v) => v.opt.headers['api-version']), ['1', '2', '2', '2']);
+    assert.ok(f.vistos[1].url.includes('/advertising/MLB/advertisers/777/product_ads/campaigns/search') && f.vistos[1].url.includes('date_from=' + DIA + '&date_to=' + DIA), f.vistos[1].url);
+    assert.ok(f.vistos[2].url.includes('/advertising/MLB/product_ads/campaigns/11/ad_groups/metrics'), f.vistos[2].url);
+    assert.strictEqual(foto.chamadas, 4);
+    const arq = path.join(dir, C.PASTA, DIA + '.json');
+    const txt = fs.readFileSync(arq, 'utf8');
+    assert.ok(!txt.includes(TOKEN), 'o token nunca vai pro arquivo');
+    const lida = JSON.parse(txt);
+    assert.deepStrictEqual([lida.advertiser_id, lida.campanhas.map((c) => c.campanha), lida.grupos.map((g) => [g.campanha, g.ad_group_id])], ['777', ['11', '12'], [['11', '901'], ['12', '902']]]);
+    /* o que não veio fica null — nunca zero */
+    assert.deepStrictEqual([lida.campanhas[0].metricas.cost, lida.campanhas[1].metricas.cost, lida.campanhas[1].metricas.clicks, lida.grupos[0].metricas.clicks], [10.5, null, 3, null]);
+    assert.ok(!fs.existsSync(arq + '.tmp'));
+  }
+  /* 3. uma rodada por dia: a foto já gravada não é lida de novo */
+  {
+    const f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    assert.deepStrictEqual(await C.coletarDia(base({ CACHE_DIR: dir, fetch: f })), { dia: DIA, pulado: true });
+    assert.strictEqual(f.vistos.length, 0);
+    assert.ok(/já gravada/.test(await C.fotoDaMadrugada(base({ CACHE_DIR: dir, fetch: f }))));
+  }
+  /* 4. erro no meio (429, 5xx, results faltando, grupo sem id, anunciante sem Product Ads): para e NÃO grava foto pela metade */
+  for (const [caso, grupos, re] of [
+    ['429', ['/ad_groups/metrics', { status: 429, body: {} }], /NAO_SEI/],
+    ['500', ['/ad_groups/metrics', { status: 500, body: {} }], /NAO_SEI/],
+    ['sem results', ['/ad_groups/metrics', { date: DIA }], /NAO_SEI.*results/],
+    ['grupo sem id', ['/ad_groups/metrics', { results: [{ metrics: {} }] }], /NAO_SEI.*ad_group_id/],
+  ]) {
+    const d = pasta();
+    const f = ml([ANUNCIANTE, CAMPANHAS, grupos]);
+    await erro(C.coletarDia(base({ CACHE_DIR: d, fetch: f })), re);
+    assert.ok(!fs.existsSync(path.join(d, C.PASTA, DIA + '.json')), caso + ': foto pela metade gravada');
+    assert.strictEqual(f.vistos.length, 3, caso + ': insistiu depois do erro');
+  }
+  {
+    const d = pasta();
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d, fetch: ml([['/advertising/advertisers', { status: 404, body: { message: 'No permissions found for user_id' } }]]) })), /SEM_PRODUTO_ADS/);
+    await erro(C.fotoDaMadrugada(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, ['campaigns/search', { results: [{ id: 'x1' }], paging: { total: 1 } }]]) })), /campanha sem id/);
+    await erro(C.coletarDia(base({ CACHE_DIR: d, garantirTokenML: async () => { throw new Error('token não configurado'); }, fetch: ml([ANUNCIANTE]) })), /NAO_SEI/);
+  }
+  /* 5. teto de chamadas: conta com campanhas demais para antes de passar do teto */
+  {
+    const muitas = Array.from({ length: 120 }, (_, i) => ({ id: 1000 + i, metrics: {} }));
+    const f = ml([ANUNCIANTE, ['campaigns/search', (url) => { const off = Number(new URL(url).searchParams.get('offset')); return { paging: { total: 120 }, results: muitas.slice(off, off + 50) }; }], ['/ad_groups/metrics', { results: [] }]]);
+    const d = pasta();
+    await erro(C.coletarDia(base({ CACHE_DIR: d, fetch: f })), /mais de 80 chamadas/);
+    assert.ok(f.vistos.length <= C.TETO_CHAMADAS, f.vistos.length);
+    assert.ok(!fs.existsSync(path.join(d, C.PASTA, DIA + '.json')));
+  }
+  /* 6. o transporte: só GET, só a API do ML, prazo por chamada (estouro vira "não sei", não pendura) */
+  {
+    const t = C.transporteML({ garantirTokenML: async () => TOKEN, fetch: ml([]) });
+    await assert.rejects(t({ metodo: 'POST', url: 'https://api.mercadolibre.com/x' }), /só GET/);
+    await assert.rejects(t({ metodo: 'GET', url: 'https://outro.com/advertising/advertisers' }), /fora da API/);
+    const mudo = C.transporteML({ garantirTokenML: async () => TOKEN, fetch: () => new Promise(() => {}), prazoMs: 50 });
+    const r = await mudo({ metodo: 'GET', url: 'https://api.mercadolibre.com/advertising/advertisers' });
+    assert.strictEqual(r.status, null);
+    const semToken = C.transporteML({ garantirTokenML: async () => null, fetch: ml([]) });
+    assert.strictEqual((await semToken({ metodo: 'GET', url: 'https://api.mercadolibre.com/x' })).status, 401);
+    assert.throws(() => C.transporteML({ fetch: ml([]) }), /sem o token/);
+  }
+  /* 7. retenção: só as fotos com mais de 13 meses (396 dias: o corte é 22/11/2025) saem; arquivo de outro nome fica */
+  {
+    const d = pasta();
+    const p = path.join(d, C.PASTA);
+    fs.mkdirSync(p, { recursive: true });
+    for (const f of ['2025-11-01.json', '2025-11-21.json', '2025-11-22.json', '2026-06-01.json', 'leia-me.txt', '0-notas.txt']) fs.writeFileSync(path.join(p, f), '{}');
+    const foto = await C.coletarDia(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
+    assert.strictEqual(foto.podadas, 2);
+    assert.deepStrictEqual(fs.readdirSync(p).sort(), ['0-notas.txt', '2025-11-22.json', '2026-06-01.json', DIA + '.json', 'leia-me.txt']);
+  }
+  /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
+  {
+    const t1 = await C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
+    assert.ok(/2 campanha\(s\), 2 grupo\(s\) · gasto sem dado em 1 campanha\(s\) · 4 chamada\(s\)/.test(t1), t1);
+    const t2 = await C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, ['campaigns/search', { paging: { total: 1 }, results: [{ id: 11, metrics: { cost: 12.3 } }] }], GRUPOS]) }));
+    assert.ok(/gasto R\$ 12\.30/.test(t2), t2);
+  }
+  /* 9. a madrugada só cria a etapa na empresa autorizada (a guarda está no código da noturna) */
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'noturna-empresa.js'), 'utf8');
+    assert.ok(/typeof ctx\.garantirTokenML === 'function' && require\('\.\.\/ads-leitura'\)\.leituraRealAutorizada\(EMP\)\) \{\s*await etapa\('Product Ads do Mercado Livre/.test(src), 'a etapa sem a guarda da autorização');
+  }
+  chegouAoFim = true;
+  console.log('ok — leitura real de Product Ads: só a empresa autorizada, só GET na API oficial com o token dela, D-2, uma por dia, teto de chamadas, para no erro sem foto pela metade, sem token no arquivo, 13 meses e null nunca vira zero');
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });

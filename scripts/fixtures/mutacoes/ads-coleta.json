@@ -1,0 +1,105 @@
+{
+  "origem": "Leitura REAL de Product Ads de cada dia (23/12/2026). O dono: \"Sem problemas ler dados ads\" … \"Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem\"",
+  "_nota": "lib/ads-coleta.js — limites em docs/PRODUCT-ADS-LEITURA-AUTORIZACAO.md",
+  "testes": [
+    "scripts/teste-ads-coleta.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "c1 empresa não autorizada coleta",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (!L.leituraRealAutorizada(empresa)) throw",
+      "para": "  if (false) throw"
+    },
+    {
+      "nome": "c2 a foto do dia é lida de novo",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (fs.existsSync(arq)) return { dia, pulado: true };",
+      "para": ""
+    },
+    {
+      "nome": "c3 o dia é ontem (parcial) em vez de D-2",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "_diaMenos(agora, 2);",
+      "para": "_diaMenos(agora, 1);"
+    },
+    {
+      "nome": "c4 transporte aceita outro método",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (metodo !== 'GET') throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "c5 transporte aceita outro host",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (typeof url !== 'string' || !url.startsWith(API)) throw",
+      "para": "    if (typeof url !== 'string') throw"
+    },
+    {
+      "nome": "c6 sem teto de chamadas",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (cli.chamadas().length + 1 >= TETO_CHAMADAS) throw",
+      "para": "    if (false) throw"
+    },
+    {
+      "nome": "c7 grupos sem results viram lista vazia",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (!Array.isArray(g.results)) throw new L.ErroLeitura('NAO_SEI', 'os grupos da campanha ' + c.id + ' vieram sem a lista results');",
+      "para": "    if (!Array.isArray(g.results)) g.results = [];"
+    },
+    {
+      "nome": "c8 grupo sem id passa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "      if (!r || r.ad_group_id == null) throw",
+      "para": "      if (!r) throw"
+    },
+    {
+      "nome": "c9 métrica que não veio vira zero",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "function _num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null; }",
+      "para": "function _num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : 0; }"
+    },
+    {
+      "nome": "c10 a poda apaga dentro da retenção",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (m && m[1] < corte) {",
+      "para": "    if (m && m[1] <= corte) {"
+    },
+    {
+      "nome": "c11 a poda apaga arquivo de outro nome",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    const m = /^(\\d{4}-\\d{2}-\\d{2})\\.json$/.exec(f);",
+      "para": "    const m = /^(.*)$/.exec(f);"
+    },
+    {
+      "nome": "c12 o resumo soma com o gasto que faltou",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  const gasto = semDado ? 'gasto sem dado",
+      "para": "  const gasto = false ? 'gasto sem dado"
+    },
+    {
+      "nome": "c13 prazo estourado pendura",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    return comPrazo(o.prazoMs || PRAZO_CHAMADA_MS, async (sinal) => {",
+      "para": "    return (async (fn) => fn(null))(async (sinal) => {"
+    },
+    {
+      "nome": "c14 sem token sai mesmo assim",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "      if (!token || typeof token !== 'string') return { status: 401, body: { message: 'sem token do Mercado Livre' } };",
+      "para": ""
+    },
+    {
+      "nome": "c15 campanha sem id passa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    if (!c || !/^\\d+$/.test(String(c.id))) throw",
+      "para": "    if (!c) throw"
+    },
+    {
+      "nome": "c16 a madrugada cria a etapa sem a guarda",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "typeof ctx.garantirTokenML === 'function' && require('../ads-leitura').leituraRealAutorizada(EMP)) {",
+      "para": "typeof ctx.garantirTokenML === 'function') {"
+    }
+  ]
+}
