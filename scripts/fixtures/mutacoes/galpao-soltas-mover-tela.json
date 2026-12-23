@@ -1,0 +1,179 @@
+{
+ "origem": "WMS 6g4 (23/12) — a tela do ➡️ Mover pergunta o que vai (caixas fechadas, soltas ou tudo) na posição com as duas (D22, o dono: \"pede pra colocar junto sim, é melhor\")",
+ "_nota": "na posição de sempre nada muda; a peça é lib/checkout/painel/soltas-mover-galpao (injetada no 📍 Mapeamento)",
+ "testes": [
+  "scripts/teste-galpao-soltas-mover-tela.js",
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-inventario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a caixa master de sempre vira mista",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "!inteiro(x.soltas) || !(x.soltas > 0) || ",
+   "para": "!inteiro(x.soltas) || "
+  },
+  {
+   "nome": "t2 a posição que não fecha em caixas é tratada como mista",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (!(emCaixa > 0) || emCaixa % x.por_caixa) return null;",
+   "para": "if (!(emCaixa > 0)) return null;"
+  },
+  {
+   "nome": "t3 a posição sem caixa fechada é tratada como mista",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (!(emCaixa > 0) || emCaixa % x.por_caixa) return null;",
+   "para": "if (emCaixa % x.por_caixa) return null;"
+  },
+  {
+   "nome": "t4 as caixas com código ganham o campo",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (Array.isArray(x.lpn) && x.lpn.length) return null;",
+   "para": "if (false) return null;"
+  },
+  {
+   "nome": "t5 sem escolher, vai como caixas",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (o !== 'caixas' && o !== 'soltas' && o !== 'tudo') return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t6 saem mais soltas do que há",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (n === null || n < 1 || n > m.soltas) return {",
+   "para": "if (n === null || n < 1) return {"
+  },
+  {
+   "nome": "t7 a caixa sai pela metade",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (n === null || n < 1 || n > max || n % m.por_caixa) {",
+   "para": "if (n === null || n < 1 || n > max) {"
+  },
+  {
+   "nome": "t8 saem mais caixas do que há",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (n === null || n < 1 || n > max || n % m.por_caixa) {",
+   "para": "if (n === null || n < 1 || n % m.por_caixa) {"
+  },
+  {
+   "nome": "t9 tudo com outra quantidade passa",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (t !== '' && n !== x.qtd) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t10 tudo leva a forma",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "return { qtd: x.qtd, nota: 'tudo:",
+   "para": "return { qtd: x.qtd, forma: 'caixas', nota: 'tudo:"
+  },
+  {
+   "nome": "t11 as soltas vão como caixas",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "return { qtd: n, forma: 'soltas',",
+   "para": "return { qtd: n, forma: 'caixas',"
+  },
+  {
+   "nome": "t12 escolher tudo não põe a quantidade",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "if (sel.value === 'tudo') q.value = String(x.qtd);",
+   "para": "if (false) q.value = String(x.qtd);"
+  },
+  {
+   "nome": "t13 trocar de tudo deixa a quantidade da posição (32 soltas)",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "else if (String(q.value) === String(x.qtd)) q.value = '';",
+   "para": "else if (false) q.value = '';"
+  },
+  {
+   "nome": "t14 o quadro da posição sem o campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "htmlEscolhaDestino() + OQueVai.html(x) +",
+   "para": "htmlEscolhaDestino() +"
+  },
+  {
+   "nome": "t15 a posição mista move sem perguntar o que vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const oq = OQueVai.ler(x, OQueVai.misto(x) ? s.querySelector('.oque') : null, v0);",
+   "para": "  const oq = null;"
+  },
+  {
+   "nome": "t16 o erro do que vai não segura o envio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (oq && oq.erro) { aviso(m, '⚠️ ' + oq.erro, 'erro'); return; }\n  const v = oq ? String(oq.qtd) : v0, forma = oq && oq.forma ? { forma: oq.forma } : {};\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd)",
+   "para": "  if (oq && oq.erro) { aviso(m, '⚠️ ' + oq.erro, 'erro'); }\n  const v = oq ? String(oq.qtd) : v0, forma = oq && oq.forma ? { forma: oq.forma } : {};\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd)"
+  },
+  {
+   "nome": "t17 o pedido vai sem a forma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "qtd: Number(v), envio: ev.envio }, forma, dono(x)));",
+   "para": "qtd: Number(v), envio: ev.envio }, dono(x)));"
+  },
+  {
+   "nome": "t18 caixas e soltas usam o mesmo envio",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "qtd].concat(forma ? [forma] : []).join('|');",
+   "para": "qtd].join('|');"
+  },
+  {
+   "nome": "t19 a pergunta não diz o que vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(nota ? ' (' + esc(nota) + ')' : '') + ' de <b>'",
+   "para": "' de <b>'"
+  },
+  {
+   "nome": "t20 a recusa de quem mudou não recarrega a posição",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (vez === vezTela && e.resposta && (e.resposta.tem || e.resposta.mudou)) { await recarregar('', vez, cod);",
+   "para": "if (false) { await recarregar('', vez, cod);"
+  },
+  {
+   "nome": "t21 a tela não injeta a peça",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": ".split('/*{{SOLTAS_MOVER_JS}}*/').join(_oque);",
+   "para": ".split('/*{{SOLTAS_MOVER_JS}}*/').join('');"
+  },
+  {
+   "nome": "t22 a versão do WMS não conta a peça",
+   "arquivo": "lib/galpao-versao.js",
+   "de": "|^(soltas-mover-galpao|repor|",
+   "para": "|^(repor|"
+  },
+  {
+   "nome": "t23 o servidor não diz que a posição mudou",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "lv.mudou ? { mudou: true } : {}, lv.tem",
+   "para": "lv.tem"
+  },
+  {
+   "nome": "t24 o aviso de feito não diz o que foi",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "await recarregar('✅ ' + v + ' de ' + x.sku + (oq ? ' (' + oq.nota + ')' : '') + ': '",
+   "para": "await recarregar('✅ ' + v + ' de ' + x.sku + ': '"
+  },
+  {
+   "nome": "t25 o \"Mover daqui\" do produto sem o campo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "htmlEscolhaDestino() + OQueVai.html(l) +",
+   "para": "htmlEscolhaDestino() +"
+  },
+  {
+   "nome": "t26 o \"Mover daqui\" da posição mista move sem perguntar o que vai",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const oq = OQueVai.ler(l, OQueVai.misto(l) ? s.querySelector('.oque') : null, v0);",
+   "para": "  const oq = null;"
+  },
+  {
+   "nome": "t27 o \"Mover daqui\" manda sem a forma",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "qtd: Number(v), envio: ev.envio }, forma, dono(dele)));",
+   "para": "qtd: Number(v), envio: ev.envio }, dono(dele)));"
+  },
+  {
+   "nome": "t28 a recusa de quem mudou não busca o produto de novo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(e.resposta.tem || e.resposta.mudou)) { await ondeEsta(dele.consulta, escolhido0);",
+   "para": "(e.resposta.tem || e.resposta.mudou)) {"
+  }
+ ]
+}

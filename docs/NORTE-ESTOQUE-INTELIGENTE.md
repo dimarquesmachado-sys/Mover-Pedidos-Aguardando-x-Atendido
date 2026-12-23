@@ -607,7 +607,7 @@ guardar diz o porquê — #1556):
   - *O ➡️ Mover*: neste passo a posição com caixas e soltas era recusada (a conta pelo total derrubaria a marca, calada); o mover das duas
     entrou no passo seguinte (abaixo).
   - *O 🧩 juntar* não mexe na posição com soltas (nem de origem, nem de destino).
-  - **A ordem que falta:** ~~o mover das duas~~ (feito, abaixo) → a tela do ➡️ Mover perguntar o que vai → a lista de separação dizer a
+  - **A ordem que falta:** ~~o mover das duas~~ e ~~a tela do ➡️ Mover perguntar o que vai~~ (feitos, abaixo) → a lista de separação dizer a
     solta (6g4c) → as telas da contagem (6g4b) → a entrada e a sugestão (6g4d) → as outras telas (6g4e).
 - **Feito (23/12) — o ➡️ Mover da posição com caixas fechadas e soltas (`lib/galpao-estoque` › `levar`, a rota `/localizacao-mover`).**
   Quem move diz O QUE vai — `forma: 'caixas' | 'soltas'` — porque a quantidade sozinha não diz (10 peças: a caixa de 10 ou dez soltas?).
@@ -620,8 +620,13 @@ guardar diz o porquê — #1556):
     porquê — juntar a solta às caixas é o 📥 Guardar embaixo e com espaço (6g4d).
   - A `forma` numa origem que não é mista (a tela atrasada) é recusada; a posição mista que não fecha (arquivo torto) não move até
     contarem de novo. O `envio` leva a `forma` (caixas e soltas não são o mesmo movimento). `scripts/teste-galpao-soltas-mover.js`.
-  - **Ainda sem tela:** a tela do ➡️ Mover (e o 🧩 juntar, a 🔁 troca, a ⬇️ reposição, que movem pela mesma rota) não manda `forma` — numa
-    posição mista, hoje só conseguem mover tudo. Nenhuma tela grava soltas ainda, então isso não aparece no galpão.
+  - **Feito (23/12) — a tela do ➡️ Mover pergunta o que vai** (`lib/checkout/painel/soltas-mover-galpao`, injetada no 📍 Mapeamento): no
+    quadro do Mover da posição e no "Mover daqui" do produto, quando o lugar tem caixas fechadas E soltas, o campo "O que vai" (📦 caixas ·
+    🧩 soltas · tudo) antes da quantidade. Sem escolher, não pergunta nem manda; as caixas em peças fechando caixas inteiras; "tudo" põe a
+    quantidade da posição e vai sem `forma`. A pergunta e o aviso de feito dizem o que foi. A recusa de quem mudou (`tem`, `mudou`)
+    recarrega a posição (ou o produto), com o aviso. Na posição de sempre, nada muda. O 📍 Mapeamento é a única tela que
+    chama `/localizacao-mover` (conferido no código); como a 🔁 troca e a ⬇️ reposição executam o movimento delas numa posição com soltas
+    fica pra conferir no 6g4e (o 🧩 juntar não mexe na posição com soltas).
 
 **O que NÃO muda:** peça solta no alto; a posição das 📦 caixas com código; "um produto por posição" no porta-palete; a casa (toda casa é
 de peças soltas — D11).
