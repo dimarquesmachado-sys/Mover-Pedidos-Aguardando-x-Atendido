@@ -122,6 +122,11 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
   const so2 = Object.assign({}, base, { itens: { 'D-01-02-01': itens['D-01-02-01'], 'D-01-03-01': itens['D-01-03-01'] }, casas: [] });
   so2.livres = tudoLivre(so2.itens);
   assert.deepStrictEqual(J.propor(so2).propostas.map((p) => [p.de, p.para]), [['D-01-02-01', 'D-01-03-01']]);
+  /* (23/12, 6g4a2 — D22) a posição com peças SOLTAS junto das caixas (lib/galpao-forma-item) não é só de caixa fechada: o juntar não mexe
+     nela — nem de origem (as 20 peças "fecham" 2 caixas de 10, mas 10 delas estão soltas), nem de destino */
+  { const comSoltas = (cod) => Object.assign({}, base, { itens: Object.assign({}, itens, { [cod]: [Object.assign({}, itens[cod][0], { soltas: 10 })] }) });
+    assert.deepStrictEqual(J.propor(comSoltas('D-01-02-01')).propostas.map((p) => [p.de, p.para]), [['D-02-02-01', 'D-01-03-01']], 'a origem com soltas fica onde está');
+    assert.deepStrictEqual(J.propor(comSoltas('D-01-03-01')).propostas.filter((p) => p.de === 'D-01-03-01' || p.para === 'D-01-03-01'), [], 'o destino com soltas não recebe (nem sai)'); }
   const dois = Object.assign({}, so2, { itens: { 'D-01-03-01': itens['D-01-03-01'], 'D-02-02-01': itens['D-02-02-01'] } });
   dois.livres = tudoLivre(dois.itens);
   assert.deepStrictEqual(J.propor(dois).propostas, [], 'nenhuma mal usada (25% e 60%) e só 2 posições: mexer não paga');

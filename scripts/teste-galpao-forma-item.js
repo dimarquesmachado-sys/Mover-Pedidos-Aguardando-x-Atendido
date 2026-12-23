@@ -6,8 +6,8 @@
         são 3 caixas e 2 soltas — nunca 3,2 caixas, nunca "tudo solto"; o que não fecha é "não se sabe" (null), nunca um chute;
      B  lib/galpao-palete › capacidadeDoItem (o quanto cabe / o que tem): `tem` = as caixas fechadas;
      C  lib/galpao-troca › caixasDe: idem;
-     D  lib/galpao-estoque: a posição lida pra fora leva o `soltas` do item (e a marca que vai pro destino de um mover de caixas
-        inteiras NÃO leva). */
+     D  lib/galpao-estoque: a posição lida pra fora leva o `soltas` do item; a posição com caixas e soltas não entra no ➡️ Mover ainda;
+     E  depoisDeTirar / depoisDeEntrar: o que fica na posição (a marca e as soltas) depois da separação e da entrada. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -62,11 +62,38 @@ process.env.GALPAO_MEDIDAS_FILE = path.join(tmp, 'medidas.json');
   assert.deepStrictEqual(de('A-02-01-01'), [32, true, 10, 2], 'D — a posição lida pra fora leva as soltas');
   assert.deepStrictEqual([de('A-02-01-02'), Object.prototype.hasOwnProperty.call(r.locais.find((x) => x.endereco === 'A-02-01-02'), 'soltas')], [[30, true, 10, undefined], false], 'sem soltas: a resposta de sempre (nenhum campo novo)');
   assert.strictEqual(de('A-02-02-01')[3], undefined, 'o que não é master não leva `soltas`');
-  /* mover CAIXAS INTEIRAS da posição com soltas: a marca que chega no destino não leva as soltas da origem */
+  /* (23/12, 6g4c) a posição com caixas E soltas não entra no ➡️ Mover ainda (nem de origem, nem de destino): recusa dita, nada muda */
+  const antes = fs.readFileSync(arq, 'utf8');
   const mv = E.mover({ de: 'A-02-01-01', para: 'A-02-03-01', sku: 'X', qtd: 10, quem: 'lucas' });
-  assert.ok(mv && mv.ok, JSON.stringify(mv).slice(0, 200));
-  { const dd = JSON.parse(fs.readFileSync(arq, 'utf8')).itens['A-02-03-01'][GE.chaveSku('X')];
-    assert.deepStrictEqual([dd.qtd, dd.master, dd.por_caixa, dd.soltas], [10, true, 10, undefined], 'a caixa que saiu chega como caixa fechada — as soltas da origem não vão na marca dela'); } }
+  assert.ok(mv && mv.ok === false && /caixas fechadas E peças soltas juntas/.test(mv.erro) && mv.erro.startsWith('em A-02-01-01 '), JSON.stringify(mv).slice(0, 300));
+  const mv2 = E.mover({ de: 'A-02-01-02', para: 'A-02-01-01', sku: 'X', qtd: 10, quem: 'lucas' });
+  assert.ok(mv2 && mv2.ok === false && mv2.erro.startsWith('em A-02-01-01 '), 'de destino também: ' + JSON.stringify(mv2).slice(0, 200));
+  assert.strictEqual(fs.readFileSync(arq, 'utf8'), antes, 'a recusa não grava nada');
+  const mv3 = E.mover({ de: 'A-02-01-02', para: 'A-02-03-01', sku: 'X', qtd: 10, quem: 'lucas' });
+  assert.ok(mv3 && mv3.ok, 'a posição só de caixas fechadas move como sempre: ' + JSON.stringify(mv3).slice(0, 200)); }
+
+/* ═══ E — o que fica depois de TIRAR e de PÔR (depoisDeTirar, depoisDeEntrar) ═══ */
+{ const cx = (qtd, soltas) => Object.assign({ qtd, master: true, por_caixa: 10 }, soltas ? { soltas } : {});
+  const T = (it, n) => { const r = F.depoisDeTirar(it, n); return [r.master, r.soltas]; }, P = (it, n) => { const r = F.depoisDeEntrar(it, n); return [r.master, r.soltas]; };
+  /* 3 caixas de 10 + 2 soltas */
+  assert.deepStrictEqual(T(cx(32, 2), 1), [true, 1], 'E — a solta sai primeiro: 3 caixas + 1 solta');
+  assert.deepStrictEqual(T(cx(32, 2), 2), [true, 0], 'as 2 soltas: ficam 3 caixas fechadas');
+  assert.deepStrictEqual(T(cx(32, 2), 3), [true, 9], 'o aceite do norte: 2 soltas + 1 de uma caixa aberta → 2 caixas + 9 soltas, com a marca');
+  assert.deepStrictEqual(T(cx(32, 2), 12), [true, 0], '2 soltas + 1 caixa inteira: 2 caixas fechadas');
+  assert.deepStrictEqual(T(cx(32, 2), 27), [false, 0], 'não sobra caixa fechada nenhuma (5 soltas): a posição vira de peça solta');
+  assert.deepStrictEqual(T(cx(12, 2), 2), [true, 0]);
+  assert.deepStrictEqual(T(cx(12, 2), 12), [false, 0], 'tirou tudo: nada a marcar');
+  /* sem soltas: a regra de sempre */
+  assert.deepStrictEqual([T(cx(30), 10), T(cx(30), 3), T({ qtd: 30, master: false }, 3), T({ qtd: 30 }, 3), T({ qtd: 30, master: true }, 3)], [[true, 0], [false, 0], [false, 0], [undefined, 0], [undefined, 0]],
+    'sem soltas: caixa inteira mantém, caixa aberta vira "não", o "não" fica, o pendente fica pendente');
+  /* a conta que já não fechava: pelo total, como sempre */
+  assert.deepStrictEqual([T({ qtd: 32, master: true, por_caixa: 10 }, 2), T({ qtd: 32, master: true, por_caixa: 10 }, 1)], [[true, 0], [false, 0]]);
+  /* a entrada */
+  assert.deepStrictEqual(P(cx(32, 2), 10), [true, 2], 'chegou caixa inteira: as soltas são as de antes');
+  assert.deepStrictEqual(P(cx(32, 2), 1), [true, 3], 'chegou peça solta onde já há soltas: soma');
+  assert.deepStrictEqual(P(cx(32, 2), 13), [true, 15], 'o que não fecha em caixas é solta');
+  assert.deepStrictEqual([P(cx(30), 10), P(cx(30), 1), P({ qtd: 5, master: false }, 1), P(null, 4), P({ qtd: 30, master: true }, 10)], [[true, 0], [false, 0], [false, 0], [undefined, 0], [undefined, 0]],
+    'sem soltas: a regra de sempre (a solta junto das caixas pelo 📥 Guardar é o 6g4d)'); }
 
 _fim = true;
 console.log('ok — 📦+🧩 caixas fechadas e soltas na mesma posição: a contagem de antes lê igual; 3 caixas de 10 + 2 soltas são 3 caixas (o quanto cabe, a troca); o que não fecha é "não se sabe"');

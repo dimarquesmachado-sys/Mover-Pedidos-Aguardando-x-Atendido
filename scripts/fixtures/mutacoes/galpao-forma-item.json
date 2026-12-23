@@ -97,14 +97,8 @@
   {
    "nome": "e1 a posição lida pra fora não leva as soltas",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const marcaPraFora = (it) => Object.assign(marcaMaster(it), require('./galpao-forma-item').soltasDe(it) ? { soltas: it.soltas } : {});",
+   "de": "const marcaPraFora = (it) => Object.assign(marcaMaster(it), FormaItem.soltasDe(it) ? { soltas: it.soltas } : {});",
    "para": "const marcaPraFora = (it) => marcaMaster(it);"
-  },
-  {
-   "nome": "e2 a caixa que sai num mover leva as soltas da origem",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "      const m = marcaMaster(origem);\n      if (!destino[k]) return m;",
-   "para": "      const m = marcaPraFora(origem);\n      if (!destino[k]) return m;"
   }
  ]
 }

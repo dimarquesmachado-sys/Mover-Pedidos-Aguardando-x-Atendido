@@ -456,7 +456,7 @@
   {
    "nome": "(Codex #1231) as caixas inteiras somem",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (pc && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(q / pc) + ' caixa(s) e ' + (q % pc) + ' a mais) — quantidade inválida pra 📦 caixa master fechada: confira, ou conte sem a marca' };\n",
+   "de": "    if (pc && !soltas && q % pc) return { ok: false, erro: q + ' peças não fecham caixas de ' + pc + ' (' + Math.floor(q / pc) + ' caixa(s) e ' + (q % pc) + ' a mais) — quantidade inválida pra 📦 caixa master fechada: confira, ou conte sem a marca' };\n",
    "para": ""
   }
  ]

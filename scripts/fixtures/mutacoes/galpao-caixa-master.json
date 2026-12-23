@@ -130,7 +130,7 @@
   {
    "nome": "p1 o total que não fecha em caixas inteiras passa",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (pc && q % pc) return",
+   "de": "    if (pc && !soltas && q % pc) return",
    "para": "    if (false) return"
   },
   {
