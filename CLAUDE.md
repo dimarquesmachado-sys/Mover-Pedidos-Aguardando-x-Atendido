@@ -17,6 +17,9 @@ faz, testa no ar e mergeia os PRs.
   lugar, contagem cíclica): o porquê, a regra e o critério de aceite de cada passo, e o que o dono ainda decide.
 - `docs/NORTE-2026-12.md` — **a fila de agora**: os 11 passos do parecer do Codex de 13/12 (Mover, Expedição, Devoluções e
   dashboard), na ordem dele, com o critério de aceite e o estado de cada um. Um PR por passo; o estado é atualizado lá.
+- `docs/AUDITORIA-CODEX-2026-12-ESTADO.md` — **o que já foi feito da auditoria do Codex de dezembro** (A001–A354, os quatro
+  repositórios): qual PR tratou cada ficha e quais seguem sem PR. Leia antes de escolher uma ficha; fechou uma, o número dela vai
+  no título do PR e a linha dela é atualizada lá (o dono, 23/12/2026: "Assim outra conversa consegue ler, saber o q foi feito").
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
 - `docs/NORTE-DRE.md` — o DRE de cada empresa (só do admin): o regime tributário por empresa, lançamentos com anexo, a
@@ -68,6 +71,9 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   A bateria roda dois testes de cada vez (`scripts/verifica-bateria.js` — de ~25 pra ~6 min); um teste que só falha junto de
   outro se caça com `VERIFICA_PARALELO=1` (um por vez, como antes).
 - `git add` arquivo por arquivo, pelo nome — **nunca `git add -A`**. `git status --short` antes de cada commit.
+- **Reserve o trabalho antes de escrever — pelo quadro** (`node scripts/quadro.js ver` e `pegar`): várias conversas trabalham ao mesmo
+  tempo nos quatro repositórios. A regra inteira está em "O quadro das conversas", mais abaixo. É UMA regra só: o PR em rascunho
+  `[EM ANDAMENTO]` (que entrou no #1502, na manhã de 23/12) foi trocado pelo quadro — ele confere a colisão sozinho.
 - Pedido novo com PR aberto = PR novo. Resolveu o que motivou o PR, parou: melhoria vista no caminho vira anotação, não
   commit no mesmo PR.
 - Revisão do Codex: o 1º apontamento numa função é sintoma — revise a função inteira e suba o conserto uma vez.
@@ -170,6 +176,30 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
   `scripts/teste-galpao-especial-produtos.js`.
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
+
+## O quadro das conversas — antes de avançar (o dono — 23/12/2026)
+
+"De um jeito de fazer q nao colida e q sempre as conversas se leiam, e saibam o q uma fez no projeto ou esta fazendo, antes de
+avançar." Várias conversas trabalham ao mesmo tempo nos mesmos repositórios e não se enxergam; o que todas enxergam é o GitHub.
+O quadro (`scripts/quadro.js`, com `gh`) mostra o que está **em andamento** (registros: issues `em-andamento` neste
+repositório, valendo pra todos os repositórios do dono), o que está **pra entrar** (PRs abertos, com os arquivos) e o que
+**entrou** nas últimas 24 h. Vale pra Mover, Expedição, Devoluções e Shopee — de qualquer conversa.
+
+- **Ao começar a conversa e antes de cada tarefa:** `node scripts/quadro.js ver` — leia o que as outras fizeram e estão fazendo.
+- **Antes de escrever a 1ª linha:** `node scripts/quadro.js pegar --o-que "…" --conversa "o nome desta conversa" <arquivos e fichas>`
+  (`--repo expedicao|devolucoes|shopee` se o trabalho é em outro repositório). Arquivo, pasta (`lib/checkout/`) ou ficha (`A150`,
+  `R08`). **Colidiu, não avance:** pegue outra coisa, espere o PR do outro entrar, ou diga ao dono. A ficha que aparece como
+  "✅ JÁ ENTROU" (num PR mergeado nos últimos 3 dias) é trabalho feito — confira no código antes de refazer (a lista de pendências pode estar atrasada).
+  `--mesmo-assim "por quê"` só quando o encontro é sabido e não atrapalha (trechos diferentes do mesmo arquivo) — fica escrito.
+- Pra conferir de novo no meio do trabalho sem colidir com o próprio registro: `ver --registro N <itens>`. Dois que pegam no mesmo
+  instante: o quadro relê depois de registrar e fica o de número menor — o outro é avisado e solto.
+- **No PR:** `Quadro: #N` no corpo. **Terminou ou desistiu:** `node scripts/quadro.js soltar N [--pr NNN]`. Registro esquecido
+  trava os outros — o quadro o chama de "parado" depois de 12 h, mas só quem pegou ou o dono o solta.
+- Antes de TODO push em PR: `git ls-remote` da branch — se outro empurrou, leia o que entrou e junte por cima; nunca force-push.
+- O quadro não substitui ler o código: ele diz QUEM está onde; o que foi feito está nos PRs e nos arquivos.
+- **O que já foi feito da auditoria do Codex de dezembro** (A001–A354) tem registro próprio: `docs/AUDITORIA-CODEX-2026-12-ESTADO.md`
+  diz qual PR tratou cada ficha. O quadro avisa da ficha que entrou nos últimos 3 dias; o arquivo guarda todas. Fechou uma ficha:
+  o número dela no título do PR (`Codex A123: …`) e a linha dela atualizada lá.
 
 ## Documentação viva
 
