@@ -207,5 +207,58 @@ assert.deepStrictEqual([['solta', 'C', true], ['solta', 'A', true], ['reserva', 
 { const r = lug({ classe: 'B', tem_casa: false, casa: null });
   assert.ok(r.sugestoes.length > 0 && r.sugestoes.every((x) => W.ZONAS_BAIXO.includes(x.zona) && /^[🟢🟡] embaixo, onde a separação pega · /u.test(x.porque)), JSON.stringify(r.sugestoes));
   assert.ok(lug({ classe: 'C', tem_casa: false, casa: null }).sugestoes.every((x) => / no alto \(reserva\) · /.test(x.porque))); }
+/* ═══ 23/12 — POR QUE NÃO FOI PRA ONDE O PRODUTO JÁ ESTÁ (`onde_esta`). O dono, com o KJDD-E-187 que já estava em D-18-01-02 (164) e foi
+   sugerido em B-08-01-01: "o aonde guardar, sempre deve procurar guardar onde já tenha o produto no estoque. agrupando os SKUs juntos".
+   Cada posição com o produto que uma trava tirou desta parte vem com a trava em palavras; a que entrou na lista não vem ═══ */
+{ const meu = (qtd, extra) => Object.assign({ empresa: 'girassol', sku: 'DISCO', qtd }, extra || {});
+  const outro = { empresa: 'good', sku: 'OUTRO', qtd: 3 };
+  const mot = (r) => Object.fromEntries((r.onde_esta || []).map((x) => [x.codigo, x.motivo]));
+  /* a peça SOLTA (a devolução de 1 peça): o caso do dono — o produto está no palete em caixa fechada */
+  let r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [meu(164, { master: true, por_caixa: 4 })] } });
+  assert.deepStrictEqual(r.onde_esta, [{ codigo: 'B-01-01-01', qtd: 164, motivo: 'lá ele está em 📦 caixa fechada: a peça solta junto apagaria a marca das caixas' }], 'em caixa fechada: dito, com quantas tem lá');
+  assert.ok(!cods(r).includes('B-01-01-01'), 'e continua fora da sugestão (a trava vale)');
+  /* solto e com lugar: é a 1ª sugestão e NÃO vem no onde_esta */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [meu(9)] } });
+  assert.deepStrictEqual([cods(r)[0], r.onde_esta], ['B-01-01-01', undefined], 'onde ele está solto e cabe: vai pra lá (a 1ª), sem nada a explicar');
+  /* cada trava, com o porquê dela */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, casasDeOutros: ['A-03-01-01'], evitar: ['C-01-02-01'], livre: (c) => (c === 'A-02-01-01' ? 0 : 100),
+    posicoes: Object.assign({}, POS, Object.fromEntries([pos('D-01-01-01', null), pos('D-02-09-01', 'fora'), pos('E-01-01-01', 'ouro'), pos('E-02-01-01', 'mao', { tipo: 'estante' }), pos('E-03-01-01', 'ouro')])),
+    ocupacao: { 'A-01-02-01': [meu(5)], 'C-01-05-01': [meu(2)], 'D-01-01-01': [meu(1)], 'D-02-09-01': [meu(1)], 'A-03-01-01': [meu(4)], 'C-01-02-01': [meu(6)], 'E-01-01-01': [meu(7), outro],
+      'E-02-01-01': [meu(1), outro, { empresa: 'good', sku: 'MAIS', qtd: 1 }], 'E-03-01-01': [meu(8, { lpn: ['X1'] })], 'A-02-01-01': [meu(30)], 'J-13-01-01': [meu(2)] } });
+  assert.deepStrictEqual(mot(r), {
+    'A-01-02-01': 'fica no alto (🔴): peça solta só vai onde a separação pega sem escada',
+    'C-01-05-01': 'fica no alto (🟠): peça solta só vai onde a separação pega sem escada',
+    'D-01-01-01': 'falta a altura dela na 📏 Medidas (não se sabe se é embaixo ou no alto)',
+    'D-02-09-01': 'fica fora do alcance da empilhadeira',
+    'A-03-01-01': 'virou o lugar fixo de separação de outro produto',
+    'C-01-02-01': 'já está no plano de outra parte ou de outro produto desta nota',
+    'E-01-01-01': 'tem outro produto contado junto (porta-palete: um produto por posição)',
+    'E-02-01-01': 'a bandeja já tem outros 2 produtos junto',
+    'E-03-01-01': 'as caixas dele lá têm código próprio (📦): a entrada não mistura com elas',
+    'A-02-01-01': 'pela medida, não cabe mais nenhuma peça lá',
+  }, 'cada trava com o porquê; a área de defeito (J-13) não é dita — o que está lá é defeito, não estoque');
+  assert.deepStrictEqual(r.onde_esta.map((x) => x.codigo), r.onde_esta.map((x) => x.codigo).slice().sort(), 'na ordem do endereço');
+  assert.deepStrictEqual(r.onde_esta.filter((x) => x.codigo[0] === 'E').map((x) => x.qtd), [7, 1, 8], 'a quantidade é a DELE na posição (o outro produto junto não soma)');
+  /* o A/B sem casa: a CAIXA também vai embaixo — o porquê do alto é o dele */
+  r = lug({ classe: 'B', tem_casa: false, casa: null, ocupacao: { 'A-01-02-01': [meu(20, { master: true, por_caixa: 10 })] } });
+  assert.strictEqual(mot(r)['A-01-02-01'], 'fica no alto (🔴): o produto que vende e ainda não tem lugar fixo vai todo embaixo');
+  /* a RESERVA (a caixa fechada): embaixo, solto, de outro tamanho, pesada, sem caber */
+  r = lug({ ocupacao: { 'B-01-01-01': [meu(40, { master: true, por_caixa: 10 })] } });
+  assert.deepStrictEqual(mot(r), { 'B-01-01-01': 'fica embaixo: a caixa fechada de reserva vai pro alto' });
+  /* a caixa pesada: nenhuma do alto serve (nível 02 pra cima) — a reserva vai no chão, e a do chão com a caixa dele ENTRA; a do alto diz o peso */
+  r = lug({ kg_caixa: 30, ocupacao: { 'B-01-01-01': [meu(40, { master: true, por_caixa: 10 })], 'A-02-02-01': [meu(10, { master: true, por_caixa: 10 })] } });
+  assert.deepStrictEqual([cods(r)[0], mot(r)], ['B-01-01-01', { 'A-02-02-01': 'a caixa pesa 25 kg ou mais: não sobe do nível 01' }]);
+  r = lug({ livre: (c) => (c === 'A-02-02-01' ? 5 : 100), ocupacao: { 'A-01-02-01': [meu(7)], 'B-01-02-01': [meu(24, { master: true, por_caixa: 12 })], 'A-02-02-01': [meu(10, { master: true, por_caixa: 10 })] } });
+  assert.deepStrictEqual(mot(r), { 'A-01-02-01': 'lá ele está em peça solta: a caixa fechada junto se misturaria', 'B-01-02-01': 'lá a caixa dele é de outro tamanho (peças por caixa ou medida)',
+    'A-02-02-01': 'pela medida, não cabe mais nenhuma caixa lá' });
+  /* a casa DELE não é dita (é a parte da casa); a reserva que foi pro chão não diz "fica embaixo" da posição do chão */
+  r = lug({ ocupacao: { 'A-01-01-01': [meu(80)] } });
+  assert.strictEqual(r.onde_esta, undefined, 'a casa dele: nada a explicar');
+  const soChao = Object.fromEntries([pos('A-01-01-01', 'ouro'), pos('A-02-01-01', 'ouro'), pos('A-03-01-01', 'mao')]);
+  r = lug({ posicoes: soChao, ocupacao: { 'A-02-01-01': [meu(10, { master: true, por_caixa: 10 })], 'A-03-01-01': [meu(3)] } });
+  assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].no_chao, mot(r)], ['A-02-01-01', true, { 'A-03-01-01': 'lá ele está em peça solta: a caixa fechada junto se misturaria' }], 'sem posição no alto, a reserva vai no chão: a do chão com a caixa dele ENTRA (não é "fica embaixo")');
+  /* de outra empresa com o mesmo SKU: não é "onde ele está" */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, ocupacao: { 'A-01-02-01': [{ empresa: 'good', sku: 'DISCO', qtd: 5 }] } });
+  assert.strictEqual(r.onde_esta, undefined); }
 _fim = true;
 console.log('ok — 📥 onde guardar: a divisão em caixas inteiras (o caso do Codex 80 + 100, a meta sem o alvo, sem a medida da casa, sem casa), as travas (defeito, a casa de outro, um produto por palete, 2 por bandeja, a caixa com código, o que não cabe, o peso, a zona antes de tudo) e as notas (o mesmo produto, perto da casa, a medida, o menor que cabe, o peso desce, o caminho)');

@@ -32,8 +32,8 @@
   {
    "nome": "e7 o C-00 só na zona pedida (a caixa fechada dele não volta pra lá)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (!especial && zonas.indexOf(q.zona) < 0) continue;",
-   "para": "if (zonas.indexOf(q.zona) < 0) continue;"
+   "de": "    if (!especial && zonas.indexOf(q.zona) < 0) {",
+   "para": "    if (zonas.indexOf(q.zona) < 0) {"
   },
   {
    "nome": "e8 a marca ignorada no onde guardar",
@@ -62,20 +62,20 @@
   {
    "nome": "e5 o C-00 sugerido pro que não combina",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (!serveEspecial || diferentes >= ESPECIAL_PRODUTOS) continue;",
-   "para": "if (diferentes >= ESPECIAL_PRODUTOS) continue;"
+   "de": "if (!serveEspecial || diferentes >= ESPECIAL_PRODUTOS) return { motivo: null };",
+   "para": "if (diferentes >= ESPECIAL_PRODUTOS) return { motivo: null };"
   },
   {
    "nome": "e6 o C-00 com o produto lá barrado pelo outro produto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "          sugerida = true;\n        }\n      }\n      else if (q.tipo",
-   "para": "          sugerida = true;\n        }\n      }\n      if (q.tipo"
+   "de": "        sugerida = true;\n      }\n    }\n    else if (q.tipo",
+   "para": "        sugerida = true;\n      }\n    }\n    if (q.tipo"
   },
   {
    "nome": "e12 o 4º produto sugerido",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (!serveEspecial || diferentes >= ESPECIAL_PRODUTOS) continue;",
-   "para": "if (!serveEspecial) continue;"
+   "de": "if (!serveEspecial || diferentes >= ESPECIAL_PRODUTOS) return { motivo: null };",
+   "para": "if (!serveEspecial) return { motivo: null };"
   },
   {
    "nome": "e13 os diferentes contados por linha",
