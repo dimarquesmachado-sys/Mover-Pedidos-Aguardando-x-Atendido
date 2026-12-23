@@ -71,6 +71,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/galpao-configuracoes.js` — as ⚙️ Configurações do WMS de cada empresa (09/12): o 🛒 carrinho de picking ligado ou desligado e (16/12) o 📋 inventário terminado (desligado: a casa sugerida só usa a posição onde o produto já está — D18), num arquivo na pasta de cache dela; sem arquivo, o padrão (ligado, como era); o arquivo que não lê nunca vira o padrão calado.
 - `lib/dre-config.js` — (23/12) a configuração do DRE de cada empresa (docs/NORTE-DRE.md, D1): o regime tributário com a data em que começa, os tributos do Lucro Presumido, as categorias dos lançamentos e os sócios; sem configuração responde "configure", percentual em branco é pendência, nunca zero.
 - `lib/dre-ja-contado.js` — (23/12) o que o sistema já conta sozinho (fatura do ML, Ads, comissão, motoboy do Flex, DAS, custo da mercadoria): a despesa lançada à mão que dobraria um deles para e pergunta (docs/NORTE-DRE.md, "O que já é contado").
+- `lib/dre-mes.js` — (23/12) o DRE do mês da receita à margem de contribuição (D4): lê os mesmos números do dashboard pelas mesmas rotas, uma linha por dinheiro, e a fonte que falta deixa a margem sem número.
 - `lib/dre-lancamentos.js` — (23/12) os lançamentos do DRE de cada empresa (D2): despesa, receita e saque de sócio em centavos, previsto → confirmado, o que se repete todo mês (calculado na leitura, nunca gravado por ela; com "repete até" e a lista do que se repete), apagar com rastro, a lista de anexos (D3) e o histórico de quem mexeu.
 - `lib/dre-anexos.js` — (23/12) os arquivos dos lançamentos do DRE (D3): o tipo pelo conteúdo (PDF, JPG, PNG, WebP), até 10 MB, o nome no disco nosso, a pasta `dre-anexos` da empresa (entra no backup).
 - `lib/galpao-tarefas.js` — as 📋 tarefas do estoquista (passo 8 do WMS, 11/12): a fila única de cada empresa, num arquivo na pasta de cache dela — as que o admin cria (🔴 🟡 🟢, posição, produto, pra quem) e quem pegou as do sistema (que a rota monta a cada consulta); pegar, soltar, feito (a com posição pelo bipe dela), cancelar, o "visto" do sinal de novas; o arquivo que não lê nunca vira "nenhuma tarefa". (18/12, 8b1d2b) a 🔴 do sistema só da ⬇️ reposição urgente (D20); a do sistema sem data própria (a reposição) nasce quando a lista a vê (`nascidas`, `sumidas`). (18/12, 8b2b2) o 🧩 juntar também nasce quando a lista o vê (`NASCE_NA_LISTA`).
@@ -134,6 +135,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/http/` — segurança das rotas
 
+- `lib/http/chamar-por-dentro.js` — (23/12) o pedido ao próprio processo com a chave de admin no cabeçalho: o conector de leitura e o DRE do mês leem o número da tela sem refazer a conta.
 - `lib/http/acao-segura.js` — recusa ação que grava vinda de fora do sistema (proteção contra CSRF).
 - `lib/http/admin-da-sessao.js` — quem é admin nesta requisição, pela identidade autenticada (nunca pelo nome que vem na URL).
 - `lib/http/chave-admin.js` — lê a chave de admin do header primeiro (a da URL fica só por compatibilidade).

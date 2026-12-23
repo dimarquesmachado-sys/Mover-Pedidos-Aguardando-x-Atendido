@@ -1,0 +1,119 @@
+{
+ "origem": "O DRE do mês, da receita à margem (D4) — o dono: \"não deixar duplicar\"",
+ "_nota": "lib/dre-mes, a rota e o pedido por dentro",
+ "testes": [
+  "scripts/teste-dre-mes.js",
+  "scripts/teste-ml-billing-peca.js",
+  "scripts/teste-shopee-empresa-peca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a fonte que falhou vira margem",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const margem = faltou.length ? null :",
+   "para": "const margem = false ? null :"
+  },
+  {
+   "nome": "m2 o consumo de Ads soma junto da recarga",
+   "arquivo": "lib/dre-mes.js",
+   "de": "informativo.push({ id: 'shopee_ads_consumo', nome: 'Ads da Shopee: consumo do crédito', centavos: ads,",
+   "para": "linhas.push({ grupo: 'shopee', sinal: -1, id: 'shopee_ads_consumo', nome: 'Ads da Shopee: consumo do crédito', centavos: ads,"
+  },
+  {
+   "nome": "m3 a venda fora da conta vira tarifa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "v.receita - f.receita - imp",
+   "para": "v.receita - imp"
+  },
+  {
+   "nome": "m4 a Shopee sem dado vira não se aplica",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (o.semShopee === true) fontes.shopee",
+   "para": "if (o.semShopee === true || !cobreS) fontes.shopee"
+  },
+  {
+   "nome": "m5 o período que não foi lido inteiro passa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (!mlAte || (fechado && mlAte < ate))",
+   "para": "else if (!mlAte)"
+  },
+  {
+   "nome": "m6 o débito novo da Shopee some",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const c = id === 'shopee_outros' ? falta :",
+   "para": "const c = id === 'shopee_outros' ? 0 :"
+  },
+  {
+   "nome": "m7 leitura cortada vale",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const vendasOk = !!(v && f && !cortada &&",
+   "para": "const vendasOk = !!(v && f &&"
+  },
+  {
+   "nome": "m8 mês futuro",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (o.mes > o.hoje.slice(0, 7))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m9 o prazo não corta quem pinga",
+   "arquivo": "lib/http/chamar-por-dentro.js",
+   "de": "const relogio = setTimeout(() => req.destroy(new Error('a loja não respondeu a tempo')), prazoMs || 170000);",
+   "para": "const relogio = 0; req.setTimeout(prazoMs || 170000, () => req.destroy(new Error('a loja não respondeu a tempo')));"
+  },
+  {
+   "nome": "m10 a carteira que parou no meio do mês vale",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (fechado && cobreS.ate < ate)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m11 a coleta com buraco emenda",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "antes && antes >= ini && arq.ok_desde",
+   "para": "antes && arq.ok_desde"
+  },
+  {
+   "nome": "m12 a coleta que falhou anda a marca",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "  if (!erro) {\n    const ini =",
+   "para": "  if (true) {\n    const ini ="
+  },
+  {
+   "nome": "m13 o período da fatura que falhou ganha a marca",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_mlb.erros === errosAntes && !chegouAoTeto) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "m14 sem regime configurado mostra a margem",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (!o.regime || !o.regime.ok) fontes.imposto",
+   "para": "if (false) fontes.imposto"
+  },
+  {
+   "nome": "m15 o Presumido sai com a conta do Simples",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (o.regime.regime !== 'simples')",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m16 o período lido antes de fechar passa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "!a1 || a1 < meio ? a1 :",
+   "para": "!a1 ? a1 :"
+  },
+  {
+   "nome": "m17 a carteira que começa depois do dia 1 passa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (cobreS.de > de)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m18 a carteira vale até quando a rodada acabou",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "Date.parse(a.ok_ate || a.ok_em)",
+   "para": "Date.parse(a.ok_em)"
+  }
+ ]
+}

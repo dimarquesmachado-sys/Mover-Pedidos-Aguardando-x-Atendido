@@ -54,6 +54,13 @@ for (const [emp, pasta, tag, arq] of EMP) {
     let _p = P[k].split("'cancelados-' + EMPRESA + '.json'").join("'cancelados-" + emp + ".json'").split('sellerMagalu(EMPRESA)').join("sellerMagalu('" + emp + "')")
       .split("(EMPRESA, 'etiqueta_anexada'").join("('" + emp + "', 'etiqueta_anexada'")
       .split('const { garantirTokenML } = mlTokenManager();').join("const { garantirTokenML } = require('../" + _dirML + "/mlTokenManager');");
+    if (k === 'GET /ml-billing-resumo') {
+      /* 23/12: ACRÉSCIMO de propósito nas três — a rota diz quais períodos da fatura foram lidos inteiros (`periodos_ok`), pro DRE do mês não tomar
+         um mês pela metade por inteiro (provado em scripts/teste-dre-mes.js). Volta pro que a empresa tinha. */
+      const _l = _p.split('\n'), _n = _l.filter((x) => !/^\s*\/\* 23\/12: quais períodos da fatura/.test(x));
+      assert.strictEqual(_l.length - _n.length, 1, emp + ': o acréscimo do /ml-billing-resumo mudou');
+      _p = _n.join('\n').replace(' periodos_ok: b.periodos_ok || {}, periodo_primeiro: b.periodo_primeiro || null,', '');
+    }
     if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
       /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
          campos do card e vem ordenada (provado em scripts/teste-ml-aguardando-disponibilidade.js). Volta pro que a empresa tinha. */

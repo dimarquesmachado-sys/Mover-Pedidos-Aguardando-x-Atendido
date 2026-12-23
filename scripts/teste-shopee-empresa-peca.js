@@ -54,7 +54,7 @@ const raiz = path.join(__dirname, '..');
     try { return require(arq); } finally { try { fs.unlinkSync(arq); } catch (e) {} for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
   };
   const { criarShopeeDaEmpresa } = require('../lib/checkout/shopee-empresa');
-  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora'].includes(k) ? undefined : v)));
+  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora', 'carteira_cobre' /* 23/12: acréscimo de propósito nas três, pro DRE do mês — conferido logo abaixo */].includes(k) ? undefined : v)));
   // AMB: igual ao de antes
   process.env.AMBBKP_SHOPEE_SYNC_KEY = 'k-amb'; delete process.env.AMBBKP_SHOPEE_SYNC_LOJA; delete process.env.AMBBKP_SHOPEE_SYNC_URL;
   const velhoA = carregarAntigo('amb-checkout-offline', 'shopee-amb-antes.js');
@@ -63,6 +63,15 @@ const raiz = path.join(__dirname, '..');
   for (const k of Object.keys(va)) assert.deepStrictEqual(oa[k], va[k], 'AMB: ' + k + ' mudou em relação ao código de antes');
   assert.ok(oa.escrow.log.some((u) => u.includes('/amb/interno/escrow/SN1')), 'AMB: o escrow não foi na loja dela');
   assert.ok(oa['rota status'].v.c === 200, 'AMB: a rota de status não respondeu pro admin');
+  /* 23/12: os dias que a coleta da carteira cobriu inteiros (de Brasília), pela marca de sucesso dela */
+  { const arqC = path.join(dir, '_shopee_carteira.json'), tinha = fs.existsSync(arqC) ? fs.readFileSync(arqC) : null, cobre = (d) => { fs.writeFileSync(arqC, JSON.stringify(d)); return novoA.resumoShopee('2026-10-01', '2026-10-31').carteira_cobre; };
+    const t = { a: { quando: Date.parse('2026-10-04T01:30:00Z') / 1000, valor: -1, tipo: 'X' } };
+    assert.strictEqual(cobre({ transacoes: t, atualizado: '2026-10-09T09:00:00Z' }), null, 'nunca terminou sem erro: não cobre nada');
+    assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z' }), null, 'sem saber desde quando: não afirma');
+    assert.deepStrictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T09:00:00Z' }), { de: '2026-09-02', ate: '2026-10-08' }, 'o dia em que ela começou no meio não está inteiro');
+    assert.strictEqual(cobre({ transacoes: t, ok_em: '2026-10-09T09:00:00Z', ok_desde: '2026-09-01T03:00:00.000Z' }).de, '2026-09-01');
+    assert.strictEqual(cobre({ transacoes: t, ok_desde: '2026-09-01T03:00:00.000Z', ok_em: '2026-12-01T03:01:00Z', ok_ate: '2026-12-01T02:59:00Z' }).ate, '2026-11-29', 'começou no dia 30 às 23:59: o dia 30 não está inteiro');
+    if (tinha) fs.writeFileSync(arqC, tinha); else fs.unlinkSync(arqC); }
   // Girassol: igual ao de antes, a não ser o que GANHA no resumo (o gasto de Ads)
   process.env.SHOPEE_SYNC_KEY = 'k-gir'; delete process.env.SHOPEE_SYNC_LOJA; delete process.env.SHOPEE_SYNC_URL;
   const velhoG = carregarAntigo('girassol-backup-offline', 'shopee-girassol-antes.js');

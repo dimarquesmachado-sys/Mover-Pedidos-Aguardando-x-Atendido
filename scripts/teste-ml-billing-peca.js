@@ -15,7 +15,8 @@ const { criarMlBillingDaEmpresa } = require('../lib/checkout/ml-billing');
 const { _mlbCategoria, _mlbAssuntoDoCredito } = require('../lib/checkout/ml-tarifa-categoria');
 
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
-const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x).replace(ISO, '<ts>'));
+/* `periodos_ok` e `periodo_primeiro` (23/12): acréscimo de propósito nas três, quais períodos da fatura vieram inteiros — conferido na parte da GOOD */
+const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (k === 'periodos_ok' || k === 'periodo_primeiro' ? undefined : v)).replace(ISO, '<ts>'));
 const hoje = new Date().toISOString().slice(0, 10);
 
 function ambiente() {
@@ -93,6 +94,15 @@ function original(arquivo, amb, tokenMod) {
   await comRelogioCurto(async () => { await pd.mlBillingSync(3); await aguardarFlex(() => pd._mlcred); });
   assert.ok(d2.disco['/c/_ml_billing.json'] && Object.keys(d2.disco['/c/_ml_billing.json'].tarifas).length === 3, 'GOOD: o faturamento não gravou');
   assert.ok(d2.log.some(l => l[0] === 'supa' && l[1] === 'good' && /empresa=eq\.good&/.test(l[3])), 'GOOD: os créditos do Flex não foram pro Supabase da GOOD');
+
+  /* 23/12 (Codex #1581): cada período lido INTEIRO ganha a marca dele; o que falhou guarda o que veio, mas a marca não anda — nem apaga a dos outros */
+  { const arqB = d2.disco['/c/_ml_billing.json'], chave = hoje.slice(0, 8) + '01', velha = '2026-01-01T00:00:00.000Z';
+    assert.ok(Date.parse(arqB.periodos_ok[chave]) > 0 && arqB.periodo_primeiro === chave, 'a rodada boa não marcou o período');
+    const normal = d2.d.fetch; arqB.periodos_ok = { [chave]: velha, '2025-01-01': velha };
+    d2.d.fetch = async (u) => (/details/.test(String(u)) ? { ok: false, status: 500, text: async () => 'x' } : normal(u));
+    await comRelogioCurto(async () => { await pd.mlBillingSync(3); await aguardarFlex(() => pd._mlcred); });
+    assert.ok(pd._mlb.erros > 0); assert.deepStrictEqual(d2.disco['/c/_ml_billing.json'].periodos_ok, { [chave]: velha, '2025-01-01': velha }, 'o período que falhou andou a marca');
+    d2.d.fetch = normal; }
 
   // ligação nas três: sem cópia sobrando; GOOD entrega as peças à fábrica
   for (const [arq, emp] of [['amb-checkout-offline/index.js', 'amb'], ['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
