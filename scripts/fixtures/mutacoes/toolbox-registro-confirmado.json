@@ -1,0 +1,117 @@
+{
+ "origem": "Toolbox 2.1.34 — auditoria do Codex de 14/12, A324 (o registro so vale confirmado no corpo) e A325 (a fila de registros nao perde pendencia) (23/12)",
+ "_nota": "bg-devolucoes: exigirRegistroConfirmado, mutarFila/enfileirarRegistro/drenarRegPendentes",
+ "testes": [
+  "scripts/teste-toolbox-registro-por-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a confirmacao volta a ser so o HTTP",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (r && r.ok && j && j.ok === true) return;",
+   "para": "  if (r && r.ok) return;"
+  },
+  {
+   "nome": "a2 corpo ilegivel conta como confirmado",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  if (r && r.ok && j && j.ok === true) return;",
+   "para": "  if (r && r.ok && (!j || j.ok === true)) return;"
+  },
+  {
+   "nome": "a3 o registro logo apos gerar decide pelo HTTP",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "        await exigirRegistroConfirmado(rReg);",
+   "para": "        if (!rReg.ok) throw new Error('HTTP ' + rReg.status);"
+  },
+  {
+   "nome": "a4 o registro do rascunho decide pelo HTTP",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "          await exigirRegistroConfirmado(rR2);",
+   "para": "          if (!rR2.ok) throw new Error('HTTP ' + rR2.status);"
+  },
+  {
+   "nome": "a5 o tardio decide pelo HTTP",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "            await exigirRegistroConfirmado(rT);",
+   "para": "            if (!rT.ok) throw new Error('HTTP ' + rT.status);"
+  },
+  {
+   "nome": "a6 a drenagem decide pelo HTTP",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "          await exigirRegistroConfirmado(r);",
+   "para": "          if (!r.ok) throw new Error('HTTP ' + r.status);"
+  },
+  {
+   "nome": "a7 o motivo do servidor some",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  const motivo = (j && j.erro) ? String(j.erro).slice(0, 300) : ",
+   "para": "  const motivo = (j && j.semErro) ? String(j.erro).slice(0, 300) : "
+  },
+  {
+   "nome": "b1 o teto de 30 volta",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "      if (!atu.some(x => mesmaPendencia(x, item))) atu.push(item);\n      return atu;",
+   "para": "      if (!atu.some(x => mesmaPendencia(x, item))) atu.push(item);\n      return atu.slice(-30);"
+  },
+  {
+   "nome": "b2 a vencida volta a ser jogada fora",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "        if (Date.now() - (it.quando || 0) > 604800000) { resto.push(it); continue; }",
+   "para": "        if (Date.now() - (it.quando || 0) > 604800000) continue;"
+  },
+  {
+   "nome": "b3 a vencida volta a ser re-tentada sem fim",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "        if (Date.now() - (it.quando || 0) > 604800000) { resto.push(it); continue; }",
+   "para": "        if (false) { resto.push(it); continue; }"
+  },
+  {
+   "nome": "b4 leitura que falha vira fila vazia",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    const lido = (await chrome.storage.local.get([kP]))[kP];",
+   "para": "    let lido; try { lido = (await chrome.storage.local.get([kP]))[kP]; } catch (e) { lido = []; }"
+  },
+  {
+   "nome": "b5 a pendencia que nao gravou nao fica na memoria",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (!_regNaMemoria.some(x => mesmaPendencia(x, item))) _regNaMemoria.push(item);",
+   "para": "    if (false) _regNaMemoria.push(item);"
+  },
+  {
+   "nome": "b6 a memoria nao entra na proxima mutacao",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    for (const m of _regNaMemoria) { if (!atu.some(x => mesmaPendencia(x, m))) atu.push(m); }\n    const nova",
+   "para": "    const nova"
+  },
+  {
+   "nome": "b7 o painel nao ve as da memoria",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "      for (const m of _regNaMemoria) { if (!fila.some(x => mesmaPendencia(x, m))) fila.push(m); }",
+   "para": "      for (const m of []) { if (!fila.some(x => mesmaPendencia(x, m))) fila.push(m); }"
+  },
+  {
+   "nome": "b8 gravacao que falha passa calada",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    await chrome.storage.local.set({ [kP]: nova });   // falhou: LANCA",
+   "para": "    try { await chrome.storage.local.set({ [kP]: nova }); } catch (e) {}   // falhou: LANCA"
+  },
+  {
+   "nome": "b9 limpar com storage falhando diz que limpou",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "        sendResponse({ ok: false, erro: 'nao consegui gravar a fila de registros: '",
+   "para": "        sendResponse({ ok: true, restam: 0, erro: 'nao consegui gravar a fila de registros: '"
+  },
+  {
+   "nome": "b10 outra nota do mesmo card e descartada",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "  return String(a.devolucaoId) === String(b.devolucaoId) && String(a.empresa) === String(b.empresa) && String(a.id) === String(b.id);",
+   "para": "  return String(a.devolucaoId) === String(b.devolucaoId) && String(a.empresa) === String(b.empresa);"
+  },
+  {
+   "nome": "c1 a versao nao subiu",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.34\"",
+   "para": "\"version\": \"2.1.33\""
+  }
+ ]
+}
