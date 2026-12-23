@@ -1,0 +1,57 @@
+{
+ "origem": "O que o sistema já conta não se lança de novo (o dono, 23/12: \"não deixar duplicar\")",
+ "_nota": "lib/dre-ja-contado, a parada no gravar e a pergunta da tela",
+ "testes": [
+  "scripts/teste-dre-ja-contado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a página do ML dobra",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "vale: (t) => ML.test(t) && /\\b(minha pagina",
+   "para": "vale: (t) => false && /\\b(minha pagina"
+  },
+  {
+   "nome": "j2 a venda do Full com erro para à toa",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": " && /\\b(fretes?|coletas?|envios?|armazen\\w*|estocagem|tarifas?|taxas?)\\b/.test(t)",
+   "para": ""
+  },
+  {
+   "nome": "j3 o frete do Full da Magalu para à toa",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "vale: (t) => ML.test(t) && !/\\bmagalu\\b/.test(t) && /\\bfull\\b/",
+   "para": "vale: (t) => /\\bfull\\b/"
+  },
+  {
+   "nome": "j4 o sim de outro aviso vale",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!j || ciente === j.id) return;",
+   "para": "if (!j || ciente) return;"
+  },
+  {
+   "nome": "j5 mudar não confere",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (p.acao === 'mudar') semDobrar(",
+   "para": "if (false) semDobrar("
+  },
+  {
+   "nome": "j6 a categoria que não soma também para",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "tipo(campos.categoria) === 'despesa' ? JC",
+   "para": "true ? JC"
+  },
+  {
+   "nome": "j7 a tela lança sem perguntar",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (!e.duplica || !confirm(",
+   "para": "if (!e.duplica || !String("
+  },
+  {
+   "nome": "j8 a tarifa de devolução do ML dobra (Codex #1568)",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "vale: (t) => ML.test(t) && /\\bdevoluc(ao|oes)\\b/",
+   "para": "vale: (t) => false && /\\bdevoluc(ao|oes)\\b/"
+  }
+ ]
+}
