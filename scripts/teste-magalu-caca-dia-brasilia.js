@@ -38,7 +38,7 @@ function montar(pedidos, base, opc) {
     return { ok: true, status: metodo === 'POST' ? 201 : 204, body: '' };
   };
   const readJson = (arq, d) => (/_config-fiscal\.json$/.test(arq) ? { aliquotas: { '2026-12': 10, '2027-01': 20 }, taxas: { magalu: 16 } } : (/_custos\.json$/.test(arq) ? { SK1: { custo: 30 } } : d));
-  const m = criarCacaMagalu({ empresa: opc.empresa || 'amb', supaReq, blingGet: async () => ({ ok: true, data: { data: [] } }), readJson, CACHE_DIR: '/tmp/x', magaluFreteSkuLer: () => ({ SK1: { media: 9 } }), reparoAtivo: () => false, histCache: () => ({}), fetch });
+  const m = criarCacaMagalu({ empresa: opc.empresa || 'amb', supaReq, blingGet: opc.blingGet || (async () => ({ ok: true, data: { data: [] } })), readJson, CACHE_DIR: '/tmp/x', magaluFreteSkuLer: () => ({ SK1: { media: 9 } }), reparoAtivo: () => false, histCache: () => ({}), fetch });
   return { m, log };
 }
 const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort();
@@ -125,6 +125,27 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     x = montar([NOITE], [{ numero_loja: 'N1', numero_pedido: '8254', data_venda: '2026-12-19' }]);
     const e6 = await x.m.cacaMagalu('2026-12-20', '2026-12-20', 'amb', {});
     assert.ok(!e6.erro && !x.log.some((l) => /^supa POST/.test(l)), 'a caça do dia 20 não pode gravar a venda da noite do 19: ' + JSON.stringify(e6));
+    /* 7. (Codex #1618) cancelada com a linha velha gravada no dia UTC: a janela do dia 20 ainda tem que apagá-la */
+    { const C = ped('C9', '2026-12-20T00:30:00Z', { status: 'cancelled' });
+      x = montar([C], [{ numero_loja: 'C9', numero_pedido: 'MG-C9', data_venda: '2026-12-20' }]);
+      const e7 = await x.m.cacaMagalu('2026-12-20', '2026-12-20', 'amb', {});
+      assert.ok(!e7.erro && x.log.some((l) => /^supa DELETE .*numero_loja=eq\.C9/.test(l)), 'a cancelada gravada no dia UTC tem que ser apagada: ' + JSON.stringify(e7));
+      /* a cancelada que não é de nenhum dos dois dias da janela continua de fora */
+      r = await montar([C], []).m.magaluLinhas('2026-12-25', '2026-12-25', 'amb', new Set());
+      assert.deepStrictEqual(r.cancelados, []); }
+    /* 8. (Codex #1618) itens que faltam na Magalu: o Bling datou a venda da noite em outro dia (UTC ou vizinho) — acha, e grava no dia de Brasília */
+    for (const diaBling of ['2026-12-19', '2026-12-20', '2026-12-18']) {
+      const N2 = ped('N2', '2026-12-20T00:30:00Z', { itens: [] });
+      const blingGet = async (pth) => {
+        const m = /dataInicial=([\d-]+)/.exec(pth);
+        if (m) return { ok: true, data: { data: m[1] === diaBling ? [{ id: 77, numeroLoja: 'uuid-N2' }] : [] } };
+        if (/\/pedidos\/vendas\/77/.test(pth)) return { ok: true, data: { data: { itens: [{ codigo: 'SK1', descricao: 'a', quantidade: 1, valor: 100 }] } } };
+        return { ok: true, data: { data: [] } };
+      };
+      x = montar([N2], [], { blingGet });
+      r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
+      assert.deepStrictEqual(dias(r), ['N2@2026-12-19'], 'Bling em ' + diaBling + ': ' + JSON.stringify({ s: r.sem_no_bling })); assert.strictEqual(r.enriquecidos_bling, 1);
+    }
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }
