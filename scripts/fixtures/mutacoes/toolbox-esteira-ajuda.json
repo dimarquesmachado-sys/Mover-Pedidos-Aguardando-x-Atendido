@@ -1,0 +1,164 @@
+{
+ "origem": "Toolbox 2.1.35 (23/12) — o dono: \"cria um botão nele com Instruções tb … E q funcione pra Girassol, pra AMBTotal, enfim, lib\"",
+ "testes": [
+  "scripts/teste-toolbox-esteira-ajuda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 janela fechada conta como peça que faltou",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "else if (p0.quando === 'sempre' || (aberta[p0.quando] && !p0.depende)) {",
+   "para": "else if (true) {"
+  },
+  {
+   "nome": "j2 peça da lista que faltou não é dita",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "else if (p0.quando === 'sempre' || (aberta[p0.quando] && !p0.depende)) {",
+   "para": "else if ((aberta[p0.quando] && !p0.depende)) {"
+  },
+  {
+   "nome": "j2b janela aberta com peça obrigatória sumida sai como fechada (Codex #1566)",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "else if (p0.quando === 'sempre' || (aberta[p0.quando] && !p0.depende)) {",
+   "para": "else if (p0.quando === 'sempre') {"
+  },
+  {
+   "nome": "j2c peça que depende do produto vira falta",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "else if (p0.quando === 'sempre' || (aberta[p0.quando] && !p0.depende)) {",
+   "para": "else if (p0.quando === 'sempre' || (aberta[p0.quando])) {"
+  },
+  {
+   "nome": "j2d peça que não apareceu sai como janela fechada",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "else if (aberta[p0.quando]) { l0.estado = 'nao apareceu'; naoApareceram.push(p0.nome); }",
+   "para": ""
+  },
+  {
+   "nome": "j2e a árvore de categorias deixa de depender do produto",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "sel: '[id^=\"treeCategorias\"]', quando: 'vinculo', varios: true, depende: true }",
+   "para": "sel: '[id^=\"treeCategorias\"]', quando: 'vinculo', varios: true }"
+  },
+  {
+   "nome": "j2f o aviso das que não apareceram some",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "if (naoApareceram.length) resumo +=",
+   "para": "if (false) resumo +="
+  },
+  {
+   "nome": "j3 ok mesmo com peça faltando",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "return { ok: faltando.length === 0,",
+   "para": "return { ok: true,"
+  },
+  {
+   "nome": "j4 conta sem depósito Geral não é avisada",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "if (temGeral === false) resumo +=",
+   "para": "if (false) resumo +="
+  },
+  {
+   "nome": "j5 qualquer depósito vale como Geral",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "linha.tem_geral = ops.some(ehDepositoGeral);",
+   "para": "linha.tem_geral = ops.length > 0;"
+  },
+  {
+   "nome": "j5b \"Estoque Geral\" vale como Geral (Codex #1566)",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "return String(t == null ? '' : t).trim().toLowerCase() === 'geral'; }",
+   "para": "return /geral/i.test(String(t == null ? '' : t)); }"
+  },
+  {
+   "nome": "j5c o Geral com espaço nas pontas não vale",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "return String(t == null ? '' : t).trim().toLowerCase() === 'geral'; }",
+   "para": "return String(t == null ? '' : t).toLowerCase() === 'geral'; }"
+  },
+  {
+   "nome": "j5d o Geral só é procurado nas 60 mostradas",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "linha.tem_geral = ops.some(ehDepositoGeral);",
+   "para": "linha.tem_geral = ops.slice(0, 60).some(ehDepositoGeral);"
+  },
+  {
+   "nome": "j6 janela fechada sai como tudo no lugar",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": ": (fechadas.length ? 'O que está na tela está como a Esteira espera.",
+   "para": ": (false ? 'O que está na tela está como a Esteira espera."
+  },
+  {
+   "nome": "j7 a tela que estoura derruba a conferência",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "try { achados = Array.prototype.slice.call(doc.querySelectorAll(p.sel) || []); } catch (e) { achados = []; }",
+   "para": "achados = Array.prototype.slice.call(doc.querySelectorAll(p.sel) || []);"
+  },
+  {
+   "nome": "j8 as opções das listas não saem",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "linha.opcoes = ops.slice(0, 60);",
+   "para": "linha.opcoes = [];"
+  },
+  {
+   "nome": "j9 lista de opções sem teto",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "linha.opcoes = ops.slice(0, 60);",
+   "para": "linha.opcoes = ops;"
+  },
+  {
+   "nome": "j10 o seletor do botão de exportar trocado",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "sel: '#exportarProdutosLojasVirtuais', quando: 'sempre' }",
+   "para": "sel: '#exportarProdutos', quando: 'sempre' }"
+  },
+  {
+   "nome": "j11 a leitura adormecida manda recarregar (Codex #1566)",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "'leitura das chamadas do Bling: adormecida (normal — só acorda quando o robô de preenchimento roda)'",
+   "para": "'leitura das chamadas do Bling: NÃO ativa (recarregue a página do Bling)'"
+  },
+  {
+   "nome": "j11b a ajuda promete reexportar pelo salvar da grade (Codex #1566)",
+   "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
+   "de": "'O \"Salvar e listar p/ exportar\" NÃO exporta sozinho: ele grava e escreve no quadro os SKUs — marque-os na lista de produtos e clique em \"EXPORTAR MARKETPLACES\".',",
+   "para": ""
+  },
+  {
+   "nome": "j12 a AMBTotal fica sem a Esteira",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "sem: ['mm'] },",
+   "para": "sem: ['mm', 'esteira'] },"
+  },
+  {
+   "nome": "j13 a GOOD fica sem a Esteira",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "sem: [] },",
+   "para": "sem: ['esteira'] },"
+  },
+  {
+   "nome": "j14 o botão de ajuda fora do quadro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    cabecalho.appendChild(btnAjuda);\n",
+   "para": ""
+  },
+  {
+   "nome": "j15 sem a ajuda carregada o botão quebra",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (typeof window.esteiraAjudaAbrir !== 'function') { log('A ajuda da Esteira nao carregou — recarregue a pagina do Bling.', 'aviso'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "j16 a ajuda carrega depois da Esteira",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-ajuda.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira.js\",\n        \"ct-esteira-ajuda.js\""
+  },
+  {
+   "nome": "j17 a versão da Toolbox não sobe",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.35\"",
+   "para": "\"version\": \"2.1.34\""
+  }
+ ]
+}
