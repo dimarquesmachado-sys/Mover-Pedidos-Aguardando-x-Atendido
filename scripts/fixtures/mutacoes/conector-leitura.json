@@ -339,6 +339,12 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "if (dias < 1) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "h10 a margem incompleta deduzida da fonte ausente",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "margem_incompleta: !!(p && p.margem_incompleta),",
+   "para": "margem_incompleta: !!(p && (p.margem_incompleta || p.financeiro === 'ausente')),"
   }
  ]
 }

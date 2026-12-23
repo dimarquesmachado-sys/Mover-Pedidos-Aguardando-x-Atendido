@@ -392,6 +392,12 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
           unidades_sem_custo: 0, comissao: 0, frete_do_vendedor: 0, imposto: 13.87, margem: 0, margem_incompleta: true, fonte_da_comissao_e_frete: 'ausente' }]);
         assert.ok(!JSON.stringify(r).includes('João') && !JSON.stringify(r).includes('123.456'), 'campo que a rota mandasse a mais (cliente, documento) saiu pelo conector');
         assert.deepStrictEqual([r.ok, r.empresa, r.periodo, r.canal, r.pagina, r.total_paginas, r.total_pedidos], [true, 'ambtotal', { de: '2026-12-03', ate: '2026-12-03', dias: 1 }, 'magalu', 1, 3, 412]);
+        /* Codex #1544: fonte ausente NÃO é margem fora do total — a venda antiga com valor gravado vem "ausente" com a margem inteira.
+           Os dois campos saem como a rota mandou, e a explicação não pode juntar os dois. */
+        responde = () => ({ status: 200, corpo: { ok: true, pedidos: [Object.assign({}, linha, { comissao: 25.22, margem: 44.1, margem_incompleta: false, financeiro: 'ausente' })], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
+        { const y = await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' });
+          assert.deepStrictEqual([y.pedidos[0].fonte_da_comissao_e_frete, y.pedidos[0].margem_incompleta, y.pedidos[0].margem, y.pedidos[0].comissao], ['ausente', false, 44.1, 25.22]);
+          assert.ok(/margem_incompleta/.test(y.leia) && /mesmo com a fonte ausente/.test(y.leia) && !/margem dele fica fora do total/.test(y.leia), 'a explicação diz que toda fonte ausente tira a margem do total'); }
         /* o valor que não é número não vira zero */
         responde = () => ({ status: 200, corpo: { ok: true, pedidos: [{ numero: '1', comissao: null, frete: 'x' }], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
         { const x = (await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' })).pedidos[0]; assert.strictEqual(x.comissao, null); assert.strictEqual(x.frete_do_vendedor, null); assert.strictEqual(x.margem, null); assert.strictEqual(x.pedido_no_marketplace, null); }
