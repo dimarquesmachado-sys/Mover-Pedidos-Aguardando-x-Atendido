@@ -70,6 +70,20 @@ function _pecasDoContrato(empresa) {
   let pecas = null; try { pecas = require('./lib/fiscal/montar-empresa').pecasDaEmpresa(id); } catch (e) { pecas = null; }
   return (pecas && pecas.mlTokenManager && pecas.tokenManager) ? { id, pecas } : null;
 }
+/* 23/12 (Codex #1491) — UMA identidade por empresa na entrada: o apelido do contrato ("aurora-loja") vira o id canônico
+   ("aurora") ANTES de tocar série, trava, checkpoint ou arquivo — senão o apelido e o id abriam duas séries da mesma conta. */
+function _empresaCanonica(v) {
+  const e = String(v || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+  if (!e || Object.prototype.hasOwnProperty.call(_mlManagersRef.map, e)) return e;
+  const reg = _registroEmpresas();
+  if (!reg) return e;
+  try {
+    const id = reg.normalizar(e) || e;
+    /* as três com pasta guardam tudo pela chave do mapa (amb, não ambtotal): o apelido delas volta pra essa chave */
+    const k = Object.keys(_mlManagersRef.map).find((m) => { try { return reg.normalizar(m) === id; } catch (x) { return false; } });
+    return k || id;
+  } catch (x) { return e; }
+}
 function _managerML(empresa) {
   if (typeof empresa !== 'string') return undefined;
   if (Object.prototype.hasOwnProperty.call(_mlManagersRef.map, empresa)) return _mlManagersRef.map[empresa];
@@ -1722,7 +1736,7 @@ async function tratar(req, res, urlObj, json) {
   /* b10 — a empresa das rotas da extensao sai do CONTRATO de empresas (capacidade 'ml-full'),
      nao do mapa fixo de 3 empresas (Codex #578: CNPJ novo cadastrado no contrato ficava de fora).
      O id que chega e o mesmo prefixo dos arquivos (amb, girassol, good, <nova>). */
-  const _empExt = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+  const _empExt = _empresaCanonica;
   if (p === '/ml-full/ext/estado') {
     const empresa = _empExt(urlObj.searchParams.get('empresa'));
     if (!empresa || !_habilitadaFull(empresa)) {
@@ -1786,7 +1800,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/sonda') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     const cru = urlObj.searchParams.get('cru') === '1';
     const vendas = String(urlObj.searchParams.get('vendas') || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
@@ -1837,7 +1851,7 @@ async function tratar(req, res, urlObj, json) {
      backoff de cada um, e ainda dá um respiro entre pedaços pra não competir com a
      operação pela cota. Uma URL só; o progresso sai em &status=1. */
   if (p === '/ml-full/varrer-serie') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     if (urlObj.searchParams.get('status') === '1') {
       const st = _serie[empresa] || _lerSerieDoDisco(empresa) || null;
@@ -1869,7 +1883,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/varrer') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     const de = String(urlObj.searchParams.get('de') || '');
     const ate = String(urlObj.searchParams.get('ate') || '');
@@ -1900,7 +1914,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/sonda-nota') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     const cru = urlObj.searchParams.get('cru') === '1';
     const notas = String(urlObj.searchParams.get('notas') || '').split(',').map(x => x.trim()).filter(Boolean);
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
@@ -1921,7 +1935,7 @@ async function tratar(req, res, urlObj, json) {
      ML costuma nomear o que falta) e &caminho= troca o sufixo, sempre PRESO ao prefixo
      /users/{uid}/invoices/ — sonda, não proxy. Só leitura. */
   if (p === '/ml-full/sonda-lote') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     let token; try { token = await garantirToken(empresa); } catch (e) { json(res, 200, { ok: false, erro: String(e.message || e) }); return true; }
     const rMe = await mlGet(token, ML_API + '/users/me');
@@ -1949,7 +1963,7 @@ async function tratar(req, res, urlObj, json) {
      na mão, o blingTemChave ganha a segunda consulta e canceladas presentes deixam
      de virar falso-ausente. 12 GETs com o ritmo da casa, uma vez, só leitura. */
   if (p === '/ml-full/sonda-situacao') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim();
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     const chave = String(urlObj.searchParams.get('chave') || '').trim();
     if (!/^\d{44}$/.test(chave)) { json(res, 400, { ok: false, erro: 'passe &chave= com os 44 dígitos de uma nota que você SABE estar cancelada no Bling' }); return true; }
@@ -2041,7 +2055,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/zip') {
-    const empresa = String(urlObj.searchParams.get('empresa') || 'amb').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa') || 'amb');
     if (!MANAGERS[empresa] && !_habilitadaFull(empresa)) { json(res, 400, { ok: false, erro: 'empresa desconhecida (nem amb/girassol/good, nem com ml-full no contrato)' }); return true; }
     const tipo = String(urlObj.searchParams.get('tipo') || 'saida').toLowerCase().trim();
     if (tipo !== 'saida' && tipo !== 'entrada' && tipo !== 'canceladas') { json(res, 400, { ok: false, erro: 'tipo deve ser saida, entrada ou canceladas' }); return true; }
@@ -2075,7 +2089,7 @@ async function tratar(req, res, urlObj, json) {
   }
 
   if (p === '/ml-full/status') {
-    const empresa = String(urlObj.searchParams.get('empresa') || '').toLowerCase().trim() || null;
+    const empresa = _empresaCanonica(urlObj.searchParams.get('empresa')) || null;
     json(res, 200, { ok: true, versao: VERSAO, dir: DIR, empresa: empresa || '(todas)', arquivos: listarArquivos(empresa, null) });
     return true;
   }
@@ -2092,7 +2106,7 @@ module.exports = {
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
-    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
+    vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, _empresaCanonica, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },
     _limparCacheConfirmadasParaTeste() { _confirmadasNoBling.clear(); }, comPrazo,

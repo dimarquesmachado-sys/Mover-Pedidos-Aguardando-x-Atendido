@@ -66,8 +66,15 @@ const vigia = setTimeout(() => { console.error('✗ o teste não terminou em 60 
     assert.strictEqual(await I.garantirToken('aurora'), 'ml-da-aurora', M + 'A: o token do ML é o do fiscal DELA');
     assert.ok(pediuML === 1 && pediuBling === 1, M + 'A: cada gerenciador da aurora foi chamado uma vez (ML ' + pediuML + ', Bling ' + pediuBling + ')');
 
-    /* Codex #1491: o APELIDO não vira chave de estado — só a seleção da vigia o resolve; direto, é recusado (senão `aurora`
-       e `aurora-loja` abririam duas séries da mesma conta, cada uma com o checkpoint dela) */
+    /* A — UMA identidade: o apelido vira o id canônico na entrada (série, trava e checkpoint ficam num nome só) — Codex #1491 */
+    for (const pedido of ['aurora-loja', 'AURORA', ' Aurora-Loja ']) assert.strictEqual(I._empresaCanonica(pedido), 'aurora', M + 'A: "' + pedido + '" tem que virar aurora');
+    assert.strictEqual(I._empresaCanonica('ambtotal'), 'amb', M + 'A: o apelido das três também');
+    assert.strictEqual(I._empresaCanonica('amb'), 'amb');
+    assert.strictEqual(I._empresaCanonica(''), '', M + 'A: vazio segue vazio');
+
+    /* Codex #1491, por dentro: as rotas e a seleção da vigia entregam o id canônico (acima); quem recebe NÃO aceita o apelido —
+       ele não empresta token nem abre série (senão `aurora` e `aurora-loja` seriam duas séries da mesma conta, cada uma com o
+       checkpoint dela), e a série não nasce com nome que o ML Full não atende */
     await assert.rejects(I.garantirTokenBling('aurora-loja'), /empresa desconhecida/, M + 'o apelido direto não empresta token');
     await assert.rejects(I.garantirToken('aurora-loja'), /empresa desconhecida/, M + 'nem o do ML');
     assert.strictEqual(I.iniciarSerie('aurora-loja', '20261213', '20261214', { passo: 2, teto: 10, respiroS: 0 }).ok, false, M + 'a série pelo apelido é recusada');

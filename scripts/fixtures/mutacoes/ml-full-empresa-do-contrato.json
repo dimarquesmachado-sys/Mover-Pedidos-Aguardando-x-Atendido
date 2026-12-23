@@ -59,7 +59,13 @@
    "para": "  if (false) return _blingTokensRef.map[empresa];"
   },
   {
-   "nome": "m10 o apelido vira chave de estado",
+   "nome": "m10 o apelido do contrato não vira o id canônico na entrada",
+   "arquivo": "ml-full.js",
+   "de": "    const id = reg.normalizar(e) || e;\n",
+   "para": "    const id = e;\n"
+  },
+  {
+   "nome": "m12 o apelido empresta token (vira chave de estado)",
    "arquivo": "ml-full.js",
    "de": "  if (!id || id !== empresa) return null;",
    "para": "  if (!id) return null;"
