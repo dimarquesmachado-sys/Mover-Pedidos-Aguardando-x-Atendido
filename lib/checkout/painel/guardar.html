@@ -35,6 +35,10 @@
   caixas fechadas em cada posição e 🧩 as soltas — e o que fica sem lugar certo (sem medida, ou sem posição livre), dito. A posição que o
   plano deu a um produto não vai pro seguinte (`evitar`). Embaixo, o total da nota. É LEITURA, como a sugestão: nada é reservado; o que
   falhar no meio para o plano ali (o resto dependeria do que não veio), dito.
+  (23/12) O PLANO ABERTO SE REFAZ SOZINHO (o dono: "se um prédio fica cheio, se é alterado, se excluído, se vira defeito, etc, enquanto não
+  guardar, o sistema precisa tá lendo e se precisar, muda o local de onde guardar"): a cada 2 min com a tela à vista, ao voltar pra tela, no
+  🔄 Atualizar agora e depois de cada guardado — ver `refazerPlanos`. Continua LEITURA: nada é reservado (scripts/teste-galpao-guardar-plano-refaz.js).
+  E A LISTA TAMBÉM (o dono: "faz a tela do A Guardar atualizar sozinha se ficar parada"): no mesmo relógio e na volta pra tela — `refrescar`.
 -->
 <style>
   :root{
@@ -576,7 +580,8 @@ function mostrar(r){
   $('rotBt').innerHTML = roteiroBotaoHtml(aGuardar); $('roteiro').innerHTML = roteiroHtml();   /* (22/12) */
   mostrarHist();   /* (22/12) a pesquisa aberta acompanha a lista nova */
   $('sobre').textContent = 'As notas de entrada do Bling desde 01/12, a mais nova primeiro' + (r.atualizado_em ? ' · lidas às ' + horaDe(r.atualizado_em) : '') +
-    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.';
+    (r.atualizando ? ' · lendo o Bling…' : faltam > 0 ? ' · faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' (em seguida)' : '') + '.' +
+    (telaEm ? ' Tela atualizada às ' + horaDe(telaEm).slice(-5) + '.' : '');   /* (23/12: a última vez que a tela se atualizou sozinha — o dono: "avisar na tela … tela atualizada") */
   const avisos = [];
   if (le && le.problema && !r.atualizando) avisos.push('⚠️ A última leitura do Bling não deu certo (' + le.problema + ')' + (r.atualizado_em ? ' — a lista é a de ' + horaDe(r.atualizado_em) : '') + '. Tenta de novo em 1 min.');
   /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
@@ -625,17 +630,23 @@ function mostrarHist(){ $('hist').innerHTML = histHtml(); }
    certo), de novo em pouco mais de 1 min — é quando o servidor deixa a próxima (Codex #1179: parar ali deixava as que faltavam
    sem ler com a tela aberta). Até PERGUNTAS_MAX vezes seguidas */
 const PERGUNTAS_MAX = 40;
-let vez = 0, perguntas = 0;
-async function carregar(){
+let vez = 0, perguntas = 0, telaEm = null;
+async function carregar(calado){
   const v = ++vez;
   try {
     const r = await api('/guardar-notas');
     if (v !== vez) return;
+    if (calado === true) telaEm = new Date().toISOString();
     mostrar(r);
     abrirPlanosSozinho();   /* (22/12: o 📍 Onde guardar já vem aberto) */
-    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(carregar, r.atualizando ? 8000 : 65000); else perguntas = 0;
+    if (refazDepois) { refazDepois = false; refazerPlanos(); }   /* (23/12: depois do guardado, com a lista nova) */
+    /* (23/12, o Codex no #1528) UMA fila de perguntas só: a pergunta marcada só roda se nenhuma outra leitura começou depois dela (`v === vez`
+       — o relógio de 2 min, o 🔄 e cada ação começam a sua, e a marcada antes morre: sem isso cada leitura sozinha abria mais uma fila); e
+       a pergunta de uma leitura CALADA continua calada (a que falha no meio não apaga a lista) */
+    if ((r.atualizando || (r.leitura && r.leitura.mais)) && perguntas++ < PERGUNTAS_MAX) setTimeout(() => { if (v === vez) carregar(calado === true ? true : undefined); }, r.atualizando ? 8000 : 65000); else perguntas = 0;
   } catch (e) {
     if (v !== vez) return;
+    if (calado === true && ultima) return;   /* (23/12: a leitura sozinha que falha não apaga a lista da tela — ela diz de quando é, e a próxima tenta de novo) */
     $('notas').className = 'msg erro'; $('notas').textContent = 'Não carregou as notas: ' + e.message;
   }
 }
@@ -655,6 +666,7 @@ async function atualizarAgora(bt){
       : r.recente ? '🔄 O Bling acabou de ser lido (há menos de meio minuto) — a lista abaixo já é a de agora'
       : '🔄 O Bling ainda está respondendo — a lista se atualiza sozinha em seguida', r.leu ? 'ok' : r.problema || r.faltam_ler > 0 ? 'alerta' : '', 'msgAcao');
     perguntas = 0; await carregar();
+    refazerPlanos();   /* (23/12: os planos abertos, com a planta e a contagem de agora) */
   } catch (e) { dizer('⚠️ Não atualizou: ' + e.message, 'erro', 'msgAcao'); }
   finally { bt.disabled = false; bt.textContent = '🔄 Atualizar agora'; }
 }
@@ -695,6 +707,11 @@ async function abrirPlano(id){
   if (!n || !temPlano(n)) return;
   const p = { linhas: [], carregando: true, parado: null };
   planos[id] = p; mostrar(ultima);
+  await montarPlano(n, p, () => planos[id] === p);
+}
+/* (23/12) a montagem do plano de uma nota, em `p`: `vivo()` diz se ainda vale terminar (o plano que a pessoa abriu continua na tela; ou, no
+   plano refeito por trás — refazerPlanos —, o que está na tela ainda é o que ele vai trocar) */
+async function montarPlano(n, p, vivo){
   /* (o Codex, #1387) a nota pode ter o MESMO produto em mais de uma linha (lib/galpao-entradas guarda cada linha): o plano é por produto,
      com as linhas somadas — senão cada linha mediria a casa vazia de novo e o plano passaria da capacidade dela */
   const grupos = [];
@@ -711,15 +728,51 @@ async function abrirPlano(id){
     if (usadas.length > 300) { p.parado = 'a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele'; p.carregando = false; mostrar(ultima); return; }
     let r;
     try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(it.codigo) + '&qtd=' + falta + '&encher=1' + (usadas.length ? '&evitar=' + encodeURIComponent(usadas.join(',')) : '')); }
-    catch (e) { if (planos[id] === p) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }
-    if (planos[id] !== p) return;   /* (fechado no meio: o resto não é pedido) */
+    catch (e) { if (vivo()) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }
+    if (!vivo()) return;   /* (fechado no meio: o resto não é pedido) */
     p.linhas.push({ it, falta, linhas, r });
     for (const c of usadasDe(r)) if (usadas.indexOf(c) < 0) usadas.push(c);
     mostrar(ultima);
   }
-  if (planos[id] !== p) return;
+  if (!vivo()) return;
   p.carregando = false; mostrar(ultima);
 }
+/* ═══ 23/12 — O 📍 ONDE GUARDAR SE REFAZ SOZINHO. O dono, com as 5 devoluções paradas no A guardar: "se um prédio fica cheio, se é alterado,
+   se excluído, se vira defeito, etc, enquanto não guardar, o sistema precisa tá lendo e se precisar, muda o local de onde guardar" … "vai
+   que antes do estoquista guardar, vem outro estoquista e armazene outros produtos na mm posição e a deixe sem espaço". A sugestão nunca
+   foi gravada na nota (é a conta do servidor na hora: a planta, a área de defeito, o que está contado e o que cabe) — mas o plano que já
+   estava ABERTO na tela ficava o de quando abriu. Agora cada plano aberto é pedido de novo: a cada PLANO_REFAZ_MS (2 min) com a tela à vista,
+   quando a pessoa volta pra tela, no 🔄 Atualizar agora e depois de cada guardado. O plano velho fica na tela enquanto o novo é montado
+   por trás (sem piscar) e é trocado inteiro; o que a pessoa fechou continua fechado. O que não deu pra refazer é DITO no lugar do plano
+   (nunca o velho passando por novo). Nada é reservado: quem trava a posição errada é o bipe, no servidor, como sempre. ═══ */
+const PLANO_REFAZ_MS = 120000, PLANO_VOLTA_MS = 30000;
+let refazendo = false, refazerDeNovo = false, refazDepois = false, planoRefeitoEm = Date.now();
+async function refazerPlanos(){
+  if (refazendo) { refazerDeNovo = true; return; }   /* (um por vez: o pedido que chega no meio roda depois. A fila dos planos que abrem sozinhos corre ao lado: ela só monta o que ainda não tem plano, e o que está montando não é refeito) */
+  refazendo = true;
+  try {
+    do {
+      refazerDeNovo = false;
+      /* (na ordem das notas na tela; a nota é a da lista de AGORA — o que falta guardar pode ter mudado no meio) */
+      for (const id of (ultima && Array.isArray(ultima.notas) ? ultima.notas : []).map((x) => x.id)) {
+        const velho = planos[id], n = ultima && Array.isArray(ultima.notas) ? ultima.notas.find((x) => x.id === id) : null;
+        if (!velho || velho.carregando || !n) continue;   /* (o que ainda está montando já é o de agora; a nota sem o que guardar não pede nada: montarPlano só pede o que falta) */
+        const p = { linhas: [], carregando: true, parado: null, refeito: new Date().toISOString() };
+        await montarPlano(n, p, () => planos[id] === velho);
+        if (!p.carregando) { planos[id] = p; mostrar(ultima); }   /* (só termina — `carregando` false — o que ainda valia: o fechado no meio para montando e é jogado fora) */
+      }
+    } while (refazerDeNovo);
+  } finally { refazendo = false; planoRefeitoEm = Date.now(); }
+}
+/* 23/12 — A TELA INTEIRA SE ATUALIZA SOZINHA (o dono: "faz a tela do A Guardar atualizar sozinha se ficar parada 10minutos. ou toda vez q
+   alguém a acessa, ela tb já ser atualizada"): a LISTA das notas (a nota nova, o que outro guardou) é lida de novo e, com ela, os planos
+   abertos são refeitos — no relógio e na volta pra tela. A leitura sozinha é calada: se falhar, a lista fica (com a hora dela) */
+async function refrescar(){ await carregar(true); refazerPlanos(); }
+function vigiarPlanos(){
+  setTimeout(() => { if (!document.hidden) refrescar(); vigiarPlanos(); }, PLANO_REFAZ_MS);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - planoRefeitoEm > PLANO_VOLTA_MS) refrescar(); });
+vigiarPlanos();
 /* uma parte: as posições do plano, com o que vai em cada uma; o que sobra sem lugar certo, dito */
 function planoParte(l, emCaixas){
   const e = l && l.encher, ps = e && Array.isArray(e.posicoes) ? e.posicoes.filter((x) => x && typeof x.codigo === 'string' && x.codigo) : [];
@@ -744,7 +797,7 @@ function planoItemHtml(l){
 function planoHtml(n){
   const p = planos[n.id];
   if (!p || n.fora || n.completa) return '';   /* (a nota que saiu da lista do guardar — não vem, ou toda guardada — não mostra o plano velho) */
-  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· sugestão: nada fica reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
+  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
   /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */
@@ -1070,6 +1123,7 @@ async function guEnviar(tirarPessoa){
     if (r.bling && r.bling.ok === false) aviso += ' — ⚠️ a localização no Bling não subiu agora: ' + r.bling.erro;
     if (r.peso_aviso) aviso += ' — ⚖️ ' + r.peso_aviso;   /* (21/12, 6h2: o peso da posição que não se sabe inteiro) */
     dizer(aviso, (r.bling && r.bling.ok === false) || r.peso_aviso ? 'alerta' : 'ok', 'msgAcao');
+    refazDepois = true;   /* (23/12: o que foi guardado muda o que falta e o lugar que sobra) */
     perguntas = 0; carregar();
   } catch (e) {
     const j = e.resposta || {};

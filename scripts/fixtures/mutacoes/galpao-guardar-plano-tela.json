@@ -31,7 +31,7 @@
   {
    "nome": "q6 fechado no meio, continua pedindo",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (planos[id] !== p) return;   /* (fechado no meio: o resto não é pedido) */",
+   "de": "    if (!vivo()) return;   /* (fechado no meio: o resto não é pedido) */",
    "para": ""
   },
   {
@@ -43,7 +43,7 @@
   {
    "nome": "q8 o erro não para o plano",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    catch (e) { if (planos[id] === p) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }",
+   "de": "    catch (e) { if (vivo()) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }",
    "para": "    catch (e) { continue; }"
   },
   {
