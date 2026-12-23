@@ -100,6 +100,24 @@ Object.assign(I.NF_PRAZOS, { tentativaMs: 150, downloadMs: 200, empresaMs: 1500,
   assert.ok(idas.includes('link good') && !idas.includes('link amb'), 'C: e só a GOOD foi à Magalu na recuperação (' + idas.join(', ') + ')');
   assert.ok(I.nfLerEstado().resultado.find((x) => x.empresa === 'good').ok === true, 'C: desta vez a GOOD fechou');
 
+  /* E — o prazo estoura NO MEIO da importação no Bling: o upload (que ignora o sinal) volta depois, e a importação
+     fiscal NÃO pode ser submetida (Codex, PR #1499) */
+  process.env.GOOD_BLING_COOKIE = 'a=b';
+  const fetchReal = global.fetch; const chamadasBling = [];
+  global.fetch = async (url) => {
+    chamadasBling.push(String(url).includes('upload.restore') ? 'upload' : 'processar');
+    await espera(150);   /* "demora": ignora o sinal */
+    return { status: 200, text: async () => JSON.stringify({ success: true, tmp: 'x' }) };
+  };
+  const acE = new AbortController();
+  setTimeout(() => acE.abort(), 40);
+  await assert.rejects(I.blingImportar('good', zip, 'S', acE.signal), /interrompida/, 'E: vencido o prazo, a importação para');
+  assert.deepStrictEqual(chamadasBling, ['upload'], 'E: o upload tardio NÃO é seguido da importação fiscal: ' + chamadasBling.join());
+  chamadasBling.length = 0; const acE2 = new AbortController(); acE2.abort();
+  await assert.rejects(I.blingImportar('good', zip, 'S', acE2.signal), /interrompida/);
+  assert.strictEqual(chamadasBling.length, 0, 'E: sinal já vencido: nada é enviado');
+  global.fetch = fetchReal;
+
   clearTimeout(vigia);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — notas da Magalu: prazo por tentativa, no download (com o corpo) e por empresa — a lenta sai como falha, a seguinte é atendida, a trava solta e a recuperação busca só a atrasada');

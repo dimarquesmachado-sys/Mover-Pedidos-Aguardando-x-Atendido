@@ -2084,7 +2084,7 @@ function blingParecePaginaDeLogin(txt) {
   return /<html/i.test(t) && /login|senha|acesso/i.test(t);
 }
 
-async function blingUpload(cfg, nomeArquivo, buf) {
+async function blingUpload(cfg, nomeArquivo, buf, sinal) {
   const mp = blingMultipart(nomeArquivo, buf);
   const url = BLING_BASE + '/upload.restore.php?idEmpresa=' + encodeURIComponent(cfg.idEmpresa);
   const r = await fetch(url, {
@@ -2099,7 +2099,8 @@ async function blingUpload(cfg, nomeArquivo, buf) {
       'Referer': BLING_BASE + '/importador.notas.fiscais.lote.php',
       'User-Agent': cfg.ua()
     },
-    body: mp.corpo
+    body: mp.corpo,
+    signal: sinal
   });
   const txt = await r.text();
   if (blingParecePaginaDeLogin(txt)) throw new Error('COOKIE_EXPIRADO: o Bling devolveu a tela de login no upload');
@@ -2110,7 +2111,7 @@ async function blingUpload(cfg, nomeArquivo, buf) {
   return j.tmp;
 }
 
-async function blingProcessar(cfg, tmp, tipo) {
+async function blingProcessar(cfg, tmp, tipo, sinal) {
   const args = [tmp, tipo, String(cfg.loja), String(cfg.unidade), 'true', 'false'];
   //                                                              ^lancarContas ^lancarEstoque
   // lancarEstoque SEMPRE false: o estoque do Full esta no CD da Magalu, nao no galpao.
@@ -2129,7 +2130,8 @@ async function blingProcessar(cfg, tmp, tipo) {
       'Referer': BLING_BASE + '/importador.notas.fiscais.lote.php',
       'User-Agent': cfg.ua()
     },
-    body: corpo
+    body: corpo,
+    signal: sinal
   });
   const txt = await r.text();
   if (blingParecePaginaDeLogin(txt)) throw new Error('COOKIE_EXPIRADO: o Bling devolveu a tela de login ao processar');
@@ -2210,7 +2212,7 @@ function blingFatiar(itens, limite) {
 // Importa um ZIP inteiro no Bling. tipo: 'S' (saida) ou 'E' (entrada).
 // Manda SO as notas do tipo pedido — o Bling recusa as do outro tipo, mas
 // mandar so o certo deixa o retorno legivel e o arquivo menor.
-async function blingImportar(empresa, bufZip, tipo) {
+async function blingImportar(empresa, bufZip, tipo, sinal) {
   const cfg = BLING_IMP[empresa];
   if (!cfg) throw new Error('empresa sem configuração de Bling: ' + empresa);
   if (!cfg.cookie()) throw new Error('SEM_COOKIE: nenhum cookie do Bling salvo para ' + empresa + ' — cole em /magalu/nf-full/cookie?empresa=' + empresa);
@@ -2223,11 +2225,15 @@ async function blingImportar(empresa, bufZip, tipo) {
 
   const fatias = blingFatiar(itens, BLING_LIMITE);
   const lotes = [];
+  const vencido = () => { if (sinal && sinal.aborted) throw new Error('importação no Bling interrompida (o prazo acabou)'); };
   for (let i = 0; i < fatias.length; i++) {
+    /* prazo estourou: não começa lote novo — trabalho vencido não pode importar depois do lock solto */
+    vencido();
     const buf = nfMontarZip(fatias[i]);
     const nome = 'magalu-' + empresa + '-' + (tipo === 'E' ? 'entrada' : 'saida') + '-' + (i + 1) + '.zip';
-    const tmp = await blingUpload(cfg, nome, buf);
-    const resp = await blingProcessar(cfg, tmp, tipo);
+    const tmp = await blingUpload(cfg, nome, buf, sinal);
+    vencido();   /* o upload pode voltar depois do prazo: não submete a importação fiscal */
+    const resp = await blingProcessar(cfg, tmp, tipo, sinal);
     lotes.push({ lote: i + 1, arquivo: nome, notas: fatias[i].length, bytes: buf.length, http: resp.status, resumo: blingResumir(resp.texto) });
     if (i < fatias.length - 1) await new Promise(r => setTimeout(r, 3000));
   }
@@ -2519,7 +2525,7 @@ async function nfRotina(origem, quais) {
       // So manda pro Bling sozinho se BLING_IMPORT_AUTO=1. Desligado por padrao
       // de proposito: primeiro ele testa na mao pelo painel e confere o retorno.
       if (process.env.BLING_IMPORT_AUTO === '1' && BLING_IMP[emp] && BLING_IMP[emp].cookie()) {
-        try { linha.bling = await nfComPrazo(() => blingImportar(emp, buf, 'S'), NF_PRAZOS.downloadMs, 'a importação automática no Bling', acEmp.signal); }
+        try { linha.bling = await nfComPrazo((s) => blingImportar(emp, buf, 'S', s), NF_PRAZOS.downloadMs, 'a importação automática no Bling', acEmp.signal); }
         catch (e) { linha.bling = { erro: String(e.message || e) }; console.error('[magalu-nf] bling ' + emp + ':', e.message); }
       }
       resultado.push(linha);
@@ -2684,4 +2690,4 @@ async function coletarCancelados(empresa, dias, opcoes) {
 }
 
 module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
-  _interno: { nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };
+  _interno: { blingImportar, nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };

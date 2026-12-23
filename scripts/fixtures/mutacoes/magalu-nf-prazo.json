@@ -81,6 +81,18 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "e.prazo = true; return Promise.reject(e); }   /* nem começa */",
    "para": "e.prazo = true; void e; }"
+  },
+  {
+   "nome": "m-import1 o upload tardio segue pra importação fiscal",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    vencido();   /* o upload pode voltar depois do prazo: não submete a importação fiscal */\n",
+   "para": ""
+  },
+  {
+   "nome": "m-import2 o lote novo começa com o prazo vencido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    vencido();\n    const buf = nfMontarZip",
+   "para": "    const buf = nfMontarZip"
   }
  ]
 }
