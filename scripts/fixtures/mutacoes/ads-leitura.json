@@ -176,8 +176,14 @@
     {
       "nome": "l29 outra empresa autorizada sem o documento",
       "arquivo": "lib/ads-leitura.js",
-      "de": "const LEITURA_REAL_AUTORIZADA = ['girassol'];",
-      "para": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'good'];"
+      "de": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'ambtotal'];",
+      "para": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'ambtotal', 'good'];"
+    },
+    {
+      "nome": "l30 a AMBTotal sai da lista",
+      "arquivo": "lib/ads-leitura.js",
+      "de": "const LEITURA_REAL_AUTORIZADA = ['girassol', 'ambtotal'];",
+      "para": "const LEITURA_REAL_AUTORIZADA = ['girassol'];"
     }
   ]
 }

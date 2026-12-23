@@ -1,7 +1,7 @@
 # Product Ads — o pedido de autorização pra LEITURA real (Girassol)
 
-**Estado: AUTORIZADO pelo dono em 23/12/2026** (seção 8) e ligado em `lib/ads-coleta.js` (a rotina da madrugada da
-Girassol). Este documento é o limite que a leitura respeita; `ADS_LEITURA_REAL=desligada` no Render desliga sem deploy. Pedido da revisão
+**Estado: AUTORIZADO pelo dono em 23/12/2026** (seção 8) — na Girassol e na **AMBTotal** — e ligado em `lib/ads-coleta.js`
+(a rotina da madrugada de cada uma). Este documento é o limite que a leitura respeita; `ADS_LEITURA_REAL=desligada` no Render desliga sem deploy. Pedido da revisão
 consolidada do ChatGPT (14/12/2026), etapa 3: "Nenhuma primeira consulta real deverá acontecer sem apresentação prévia ao
 proprietário e sua autorização específica."
 
@@ -90,6 +90,13 @@ chamada (`chamadas()`), pra conferir contra este número.
 Autorizado por: Diego (o dono), no chat, em 23/12/2026 — "Sem problemas ler dados ads. Pq teria problema?" … "Sem
 problemas. Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem, pois este ano ficaram rígidos qto a
 IAs operando no sistema e tiveram ate casos de conta derrubad[a]".
+
+**23/12/2026 — a AMBTotal entra** (o dono, no chat): "acho q a gente pode melhorar, e fazer na AMBTotal. Os testes e tal.
+Isto porque a Girassol está fazendo inventário até fim deste mês, iniciando vender só em 1/1/27 quando tambem mudar pra
+Lucro Presumido. Contudo, a AMBTotal está vendendo no MLivre nos outros marketplaces, não parou … a gente já sobe e liga
+lá, e começa a tratar lá". Mesmas regras (rotas, volume, campos, 13 meses, cláusula 5.4) da Girassol. Lê com o app do ML
+da AMBTotal (o `AMB_ML_CLIENT_ID` do Render); a permissão "Publicidade de um produto" desse app é conferida pelo dono no
+DevCenter, logado na conta da AMBTotal. Sem ela, a etapa da madrugada aparece como `SEM_PERMISSAO` e nada mais acontece.
 
 **A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
 - usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;
