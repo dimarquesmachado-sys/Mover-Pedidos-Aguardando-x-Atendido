@@ -24,9 +24,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **131 de 354 fichas** têm PR; **223 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **132 de 354 fichas** têm PR; **222 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 223 fichas
+## Sem PR ainda — 222 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -127,7 +127,6 @@
 | A256 | P1 | Shopee | A NF de um pedido Full com vínculo no Bling segue o fluxo de envio próprio |  |
 | A257 | P1 | Shopee | Texto de duplicidade é aceito como prova de que a nota certa está no pedido |  |
 | A259 | P1 | Shopee | XML divergente dos dados da NF é encaminhado à Shopee |  |
-| A267 | P1 | Shopee e Devoluções | Consulta recusada vira pedido inexistente ou retorno ainda em trânsito |  |
 | A268 | P1 | Shopee | Um índice parcial substitui o índice de rastreio válido |  |
 | A272 | P1 | Shopee | O detalhe ignora a devolução escolhida quando a venda tem mais de uma |  |
 | A273 | P1 | Shopee | Falha de entrega pode virar a data física de chegada ao estoque |  |
@@ -254,7 +253,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 131 fichas
+## Tratadas — 132 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -344,6 +343,7 @@
 | A264 | P1 | Shopee e Mover | A margem pode receber o repasse de outra venda | [Shopee #43](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/43) (18/12) |
 | A265 | P1 | Shopee e Mover | Lista incompleta de vendas chega como completa, com valores inventados | [Mover #1382](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1382) (17/12) · [Shopee #44](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/44) (18/12) |
 | A266 | P1 | Shopee e Mover | Varredura de cancelados pode encerrar sem cobrir a janela | [Mover #1384](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1384) (18/12) · [Shopee #45](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/45) (18/12) |
+| A267 | P1 | Shopee e Devoluções | Consulta recusada vira pedido inexistente ou retorno ainda em trânsito | [Shopee #49](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/49) (23/12) · [Devoluções #712](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/712) (23/12) |
 | A280 | P2 | Shopee | Escritas podem ser repetidas automaticamente após perda de resposta | [Shopee #42](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/42) (17/12) |
 | A286 | P1 | Devoluções | A quantidade corrigida pelo administrador é ignorada ao recuperar uma peça | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
 | A288 | P1 | Devoluções | Falha na busca de SKU numérico desvia a recuperação para outro produto | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
