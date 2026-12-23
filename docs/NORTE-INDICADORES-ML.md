@@ -58,9 +58,39 @@ Cada passo diz o que entra, de onde vem e o aceite. O estado fica na coluna da d
 **Ordem do valor:** 1 → 2 → 3 (e 12, 14, 15, 16, que saem do histórico que já temos) não dependem de nada novo e já respondem "quais anúncios dão prejuízo". 4 e 5 esperam o
 passo 0. 6 a 9 podem ir em paralelo depois do 2.
 
-**Fora deste norte, de propósito:** a automação de promoções que o Jodda roda (entrar sozinho em campanha, desconto
-máximo, criar campanha própria, desfazer rodada). É execução comercial: vira recomendação no Vendedor Piloto e só
-executa na fase do executor, com autorização.
+## A fase do painel e dos comandos (o dono, 23/12/2026)
+
+"será q não é legal já termos um painel completo, usando nossos modelos similares ao checkout offline, WMS, etc, lib
+multiempresa? e com dados e modelos similares aos do Jodda e outros q vc achar interessante e completos para nós? Que seja
+possível fazer comandos que reflitam já no marketplace, igual o Jodda já faz?" — e a condição que ele pôs na leitura vale
+dobrado aqui: "Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem".
+
+**O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como
+parâmetro, mesmo menu no celular e no notebook), com os blocos dos passos 1–16. Lê só do que as peças já guardam — abrir a
+tela não chama o marketplace.
+
+**Os comandos** (o que muda no marketplace) seguem, cada um, o mesmo trilho — o do Jodda, que faz assim, e o da gaiola do
+Vendedor Piloto, que já existe:
+1. **Prévia:** o sistema mostra o que vai mudar, de quanto pra quanto, e o efeito esperado na margem; nada é gravado.
+2. **Confirmação do dono** na tela (ou de quem ele liberar), com prazo — prévia vencida não grava.
+3. **Execução pela API oficial**, com o token da empresa, uma mudança por vez e com ritmo; erro do marketplace para e mostra.
+4. **Diário** (o que mudou, quem confirmou, quando, a resposta do ML) e **desfazer** quando a API permitir.
+
+**Cada TIPO de comando é uma autorização à parte do dono**, escrita no documento de autorização e com teto (quanto pode mudar
+por vez e por dia). Ordem — do que menos arrisca ao que mais arrisca:
+
+| # | Comando | Escreve em | Pré-requisito |
+|---|---|---|---|
+| C1 | pausar / reativar campanha de Ads | Product Ads (campanha) | passos 4–5 lendo de verdade |
+| C2 | mudar orçamento diário / ACOS alvo da campanha | Product Ads (campanha) | C1 + o teto do dono |
+| C3 | tirar / pôr anúncio na campanha | Product Ads (Ad Group) | C1 |
+| C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta) |
+| C5 | preço do anúncio | Itens | passo 2 + a gaiola dos agentes de preço |
+
+**Regra que não muda:** nada roda sozinho. Sugestão automática (do Vendedor Piloto ou de uma IA) só vira comando depois da
+confirmação; executar sem confirmação, em lote ou num horário marcado, é outra autorização, à parte, e só depois de semanas
+de comandos confirmados sem erro. As rotas de escrita usadas são só as da documentação vigente do ML — e são conferidas pela
+sonda e por uma página oficial colada pelo dono antes do 1º PR de cada comando, como foi com a leitura.
 
 ## O conector do Jodda (MCP) — o que ele entrega e o que isso ensina (23/12/2026)
 
