@@ -168,7 +168,8 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | **entregue** (o PR que traz `lib/dre-anexos.js`) |
 | D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | **entregue** (o PR que traz `lib/dre-mes.js`; os números saem em `/dre-mes-ler?mes=`, a tela é o D7) |
 | D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | **Simples: entregue** (a guia paga, na categoria "Simples Nacional (DAS)", troca o estimado). Presumido: espera a contabilidade |
-| D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança; o lucro só com o confirmado E com o previsto, cada um dito (o Jodda mistura) | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | a fazer |
+| D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança; o lucro só com o confirmado E com o previsto, cada um dito (o Jodda mistura) | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | **entregue** (`lib/dre-resultado.js`, em `resultado` do `/dre-mes-ler`), menos a diferença do motoboy (D6b) |
+| D6b | **O motoboy pago × descontado** | guardar, em cada venda Flex, o motoboy que entrou no frete (hoje a Shopee grava os dois num número só) e somar no mês; a diferença entra no resultado | o total descontado do mês = a soma dos pedidos; venda antiga sem a marca → "sem dado" | a fazer |
 | D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
@@ -199,6 +200,13 @@ lucro.. aí depois eu pago o motoboy quinzenalmente"). A margem já tira um valo
 pagamento quinzenal é lançado na categoria **Motoboy (Flex)**, do tipo "já descontada nos pedidos": guarda o recibo e tem total à parte,
 fora das despesas. No D6, a DRE compara o pago com o descontado no mês e só a DIFERENÇA entra no resultado, numa linha própria — sem o
 total descontado de alguma loja, a linha diz "sem dado", nunca zero.
+
+### O D6 na prática: dois lucros, cada um com o nome
+
+`resultado.confirmado` e `resultado.com_previsto`: margem + outras receitas − despesas = operacional; − saques = líquido. Os indicadores usam as
+contas do Jodda, conferidas num mês da AMBTotal: equilíbrio = despesas ÷ (margem ÷ receita), cobertura = margem ÷ despesas, segurança = a sobra
+da receita acima do equilíbrio. A guia do imposto e o que o sistema já conta ficam de fora. **O motoboy** aparece com o pago e, na diferença,
+"sem dado": o descontado da Shopee não sai separado do frete dela (D6b).
 
 ### O D5 na prática: a guia do Simples no lugar do estimado
 

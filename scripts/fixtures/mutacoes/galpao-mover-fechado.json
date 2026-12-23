@@ -123,8 +123,8 @@
   {
    "nome": "v20 destino inválido: o aviso só fala em bipar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) {",
-   "para": "'⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  if (!/^\\d{1,6}$/.test(v) || Number(v) < 1 || Number(v) > x.qtd) {"
+   "de": "'⚠️ bipe, digite ou escolha a posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  /* 23/12 (6g4 — D22) a posição com",
+   "para": "'⚠️ bipe a etiqueta da posição de destino (ex.: A-04-01-02)', 'erro'); return; }\n  /* 23/12 (6g4 — D22) a posição com"
   },
   {
    "nome": "v21 o Quantas volta a vir preenchido com tudo o que tem lá",
@@ -141,14 +141,14 @@
   {
    "nome": "v23 o Mover da posição sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>",
-   "para": "    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>"
+   "de": "    htmlEscolhaDestino() + OQueVai.html(x) +\n    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>",
+   "para": "    OQueVai.html(x) +\n    '<label class=\"quem qtd-mover\"><span>Quantidade total a ser movida:</span>"
   },
   {
    "nome": "v24 o Mover daqui (produto) sem a lista de destinos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    htmlEscolhaDestino() +\n    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\"",
-   "para": "    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\""
+   "de": "    htmlEscolhaDestino() + OQueVai.html(l) +\n    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\"",
+   "para": "    OQueVai.html(l) +\n    '<label class=\"quem\">Quantidade total a ser movida:<br><input class=\"q\""
   },
   {
    "nome": "v25 o Mover daqui deixa a origem na lista",

@@ -1,7 +1,8 @@
 {
   "origem": "roteiro mut-sondas.py (#887 sondas de marketplace), convertido em 15/11/2026 (Codex P3-1)",
   "testes": [
-    "scripts/teste-sondas-marketplace.js"
+    "scripts/teste-sondas-marketplace.js",
+    "scripts/teste-ml-sem-multiget-antigo.js"
   ],
   "mutacoes": [
     {
@@ -327,6 +328,12 @@
       "arquivo": "lib/checkout/sondas-marketplace.js",
       "de": "if ((grupos.includes('produto') || grupos.includes('custos')) && pedido",
       "para": "if (grupos.includes('produto') && pedido"
+    },
+    {
+      "nome": "multiget antigo volta na sonda (410 no ML)",
+      "arquivo": "lib/checkout/sondas-marketplace.js",
+      "de": "'/items/bulk', 'ids=' + pedido",
+      "para": "'/items', 'ids=' + pedido"
     }
   ]
 }

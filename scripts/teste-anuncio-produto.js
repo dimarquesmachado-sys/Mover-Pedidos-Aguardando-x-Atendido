@@ -80,9 +80,9 @@ const mlDeMentira = (extra) => {
     if (c.includes('/items/search?sku=KAQI-9180-220')) return J(BUSCA([], 0));
     if (c.includes('/items/search?seller_sku=KAQI-9180-220')) return J(BUSCA(['MLB1202555743']));
     if (c.includes('/items/search?')) return J(BUSCA([], 0));
-    if (c.startsWith('/items?ids=MLB2927951211')) return J([{ code: 200, body: copia(LIXAS) }]);
-    if (c.startsWith('/items?ids=MLB2927973113')) return J([{ code: 200, body: Object.assign(copia(LIXAS), { id: 'MLB2927973113', status: 'paused', sub_status: ['out_of_stock'], available_quantity: 0, variations: [], seller_custom_field: '10-furo-180mm-PAI', user_product_id: 'MLBU999' }) }]);
-    if (c.startsWith('/items?ids=MLB1202555743')) return J([{ code: 200, body: copia(POLITRIZ) }]);
+    if (c.startsWith('/items/bulk?ids=MLB2927951211')) return J([{ code: 200, body: copia(LIXAS) }]);
+    if (c.startsWith('/items/bulk?ids=MLB2927973113')) return J([{ code: 200, body: Object.assign(copia(LIXAS), { id: 'MLB2927973113', status: 'paused', sub_status: ['out_of_stock'], available_quantity: 0, variations: [], seller_custom_field: '10-furo-180mm-PAI', user_product_id: 'MLBU999' }) }]);
+    if (c.startsWith('/items/bulk?ids=MLB1202555743')) return J([{ code: 200, body: copia(POLITRIZ) }]);
     if (/^\/items\/[A-Z]{3}\d+\/visits\/time_window/.test(c)) return J(copia(VISITAS));
     if (c.startsWith('/seller-promotions/items/')) return J(copia(PROMOS));
     if (/^\/item\/[A-Z]{3}\d+\/performance$/.test(c)) return J(copia(QUALIDADE));
@@ -164,8 +164,9 @@ const shDeMentira = (extra) => {
     const r = await P.consultarML({ garantirTokenML: async () => 'tk-loja', fetch: ml.fetch, skus: ['10-furo-180mm-PAI', ' KAQI-9180-220 ', 'NAO-EXISTE'], hoje: HOJE });
     assert.deepStrictEqual([r.ok, r.dias_de_visitas, r.por_sku.length, r.por_sku.map((p) => [p.sku, p.anuncios_encontrados, p.anuncios_lidos, p.faltou])], [true, 7, 3, [['10-furo-180mm-PAI', 2, 2, []], ['KAQI-9180-220', 1, 1, []], ['NAO-EXISTE', 0, 0, []]]]);
     const PER = 'date_from=2026-11-08&date_to=2026-11-15&metrics=clicks,prints,cost,acos,total_amount';
-    const CAMPOS = 'id,title,status,sub_status,available_quantity,sold_quantity,price,user_product_id,seller_custom_field,shipping,health,listing_type_id,attributes,variations&include_attributes=all';
-    const porItem = (it) => ['/items?ids=' + it + '&attributes=' + CAMPOS, '/items/' + it + '/visits/time_window?last=7&unit=day', '/seller-promotions/items/' + it + '?app_version=v2', '/item/' + it + '/performance'];
+    /* (23/12) o `/items?ids=` foi descontinuado (410): o `/items/bulk?ids=` pede os campos como `body.<campo>` */
+    const CAMPOS = 'id,title,status,sub_status,available_quantity,sold_quantity,price,user_product_id,seller_custom_field,shipping,health,listing_type_id,attributes,variations'.split(',').map((c) => 'body.' + c).join(',') + '&include_attributes=all';
+    const porItem = (it) => ['/items/bulk?ids=' + it + '&attributes=' + CAMPOS, '/items/' + it + '/visits/time_window?last=7&unit=day', '/seller-promotions/items/' + it + '?app_version=v2', '/item/' + it + '/performance'];
     assert.deepStrictEqual(ml.caminhos(), ['/users/me',
       '/users/252698567/items/search?sku=10-furo-180mm-PAI&limit=3', '/users/252698567/items/search?seller_sku=10-furo-180mm-PAI&limit=3',
       ...porItem('MLB2927973113'), '/user-products/MLBU999/stock', '/marketplace/advertising/MLB/product_ads/ads/MLB2927973113?' + PER,
@@ -183,20 +184,22 @@ const shDeMentira = (extra) => {
     assert.deepStrictEqual([politriz.logistica, politriz.estoque_por_local, politriz.product_ads.em_campanha, politriz.product_ads.campanha_id], ['fulfillment', { galpao: 422, full: 0, tem_linha_do_full: true, atualizado_em: '2026-11-14T15:12:10Z' }, true, 294906605]);
     /* A8. parte que falha fica nula e DITA; sem código do produto o estoque por local é dito; o resto do anúncio segue */
     {
-      const m = mlDeMentira((c) => { if (/visits/.test(c)) return J({}, 500); if (/performance/.test(c)) throw new Error('ECONNRESET'); if (/product_ads/.test(c)) return J({ error: 'not found' }, 404); if (c.startsWith('/items?ids=MLB2927951211')) return J([{ code: 200, body: Object.assign(copia(LIXAS), { variations: [], user_product_id: null }) }]); return undefined; });
+      const m = mlDeMentira((c) => { if (/visits/.test(c)) return J({}, 500); if (/performance/.test(c)) throw new Error('ECONNRESET'); if (/product_ads/.test(c)) return J({ error: 'not found' }, 404); if (c.startsWith('/items/bulk?ids=MLB2927951211')) return J([{ code: 200, body: Object.assign(copia(LIXAS), { variations: [], user_product_id: null }) }]); return undefined; });
       const r2 = await P.consultarML({ garantirTokenML: async () => 'tk', fetch: m.fetch, skus: ['10-furo-180mm-PAI'], hoje: HOJE });
       const a2 = r2.por_sku[0].anuncios[1];
       assert.deepStrictEqual([a2.visitas, a2.qualidade, a2.product_ads, a2.estoque_por_local, a2.estoque_por_local_e_de, a2.promocoes.pode_entrar.length], [null, null, null, null, null, 2]);
       assert.deepStrictEqual(r2.por_sku[0].faltou.filter((f) => /MLB2927951211/.test(f.o_que)), [{ o_que: 'as visitas do anúncio MLB2927951211', motivo: 'o Mercado Livre respondeu HTTP 500' }, { o_que: 'a qualidade do anúncio MLB2927951211', motivo: 'não respondeu (ECONNRESET)' }, { o_que: 'o estoque por local do anúncio MLB2927951211', motivo: 'o anúncio não trouxe o código do produto (user_product_id)' }, { o_que: 'o anúncio MLB2927951211 em Product Ads', motivo: 'o Mercado Livre respondeu HTTP 404' }]);
       /* o detalhe não veio: o anúncio sai só com o id, e o resto é lido mesmo assim */
       /* (Codex #890) o multiget diz o status DE CADA item: 404 com corpo de erro NÃO é anúncio — o id pedido fica, e o 404 é dito */
-      for (const [linha, motivo] of [[{ code: 404, body: { message: 'Item not found', error: 'not_found', status: 404 } }, 'o Mercado Livre respondeu 404 pra este anúncio (Item not found)'], [{ code: 404, body: null }, 'o Mercado Livre respondeu 404 pra este anúncio'], [{ code: 200 }, 'a resposta veio sem o corpo do anúncio'], [{ body: { id: 'X' } }, 'a resposta veio sem o corpo do anúncio'], [null, 'a resposta veio sem o corpo do anúncio'], ['lixo', 'a resposta veio sem o corpo do anúncio']]) {
-        const m3 = mlDeMentira((c) => (c.startsWith('/items?ids=MLB1202555743') ? J([linha]) : undefined));
+      /* (23/12) e no formato do `/items/bulk`: o status vem em `status_code`, com o id na raiz */
+      for (const [linha, motivo] of [[{ status_code: 404, id: 'MLB1202555743', body: { message: 'Item not found' } }, 'o Mercado Livre respondeu 404 pra este anúncio (Item not found)'], [{ code: 404, body: { message: 'Item not found', error: 'not_found', status: 404 } }, 'o Mercado Livre respondeu 404 pra este anúncio (Item not found)'], [{ code: 404, body: null }, 'o Mercado Livre respondeu 404 pra este anúncio'], [{ code: 200 }, 'a resposta veio sem o corpo do anúncio'], [{ body: { id: 'X' } }, 'a resposta veio sem o corpo do anúncio'], [null, 'a resposta veio sem o corpo do anúncio'], ['lixo', 'a resposta veio sem o corpo do anúncio']]) {
+        const m3 = mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([linha]) : undefined));
         const r3 = await P.consultarML({ garantirTokenML: async () => 'tk', fetch: m3.fetch, skus: ['KAQI-9180-220'], hoje: HOJE });
         assert.deepStrictEqual([r3.por_sku[0].anuncios[0].anuncio, r3.por_sku[0].anuncios[0].situacao, r3.por_sku[0].anuncios[0].visitas.total, r3.por_sku[0].faltou.map((f) => f.motivo)], ['MLB1202555743', undefined, 6, [motivo, 'o anúncio não trouxe o código do produto (user_product_id)']], JSON.stringify(linha));
       }
-      assert.strictEqual((await P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items?ids=MLB1202555743') ? J([{ code: 299, body: copia(POLITRIZ) }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE })).por_sku[0].anuncios[0].situacao, 'active');
-      const m3b = mlDeMentira((c) => (c.startsWith('/items?ids=MLB1202555743') ? J({ message: 'erro' }, 500) : undefined));
+      assert.strictEqual((await P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([{ status_code: 200, id: 'MLB1202555743', body: copia(POLITRIZ) }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE })).por_sku[0].anuncios[0].situacao, 'active');
+      assert.strictEqual((await P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([{ code: 299, body: copia(POLITRIZ) }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE })).por_sku[0].anuncios[0].situacao, 'active');
+      const m3b = mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J({ message: 'erro' }, 500) : undefined));
       const r3b = await P.consultarML({ garantirTokenML: async () => 'tk', fetch: m3b.fetch, skus: ['KAQI-9180-220'], hoje: HOJE });
       assert.deepStrictEqual(r3b.por_sku[0].faltou[0], { o_que: 'o detalhe do anúncio MLB1202555743', motivo: 'o Mercado Livre respondeu HTTP 500' });
       /* as duas buscas falharam: o SKU fica sem anúncios (nulo, não zero) e dito */
@@ -221,7 +224,7 @@ const shDeMentira = (extra) => {
       assert.deepStrictEqual([r6b.por_sku[0].anuncios_encontrados, r6b.por_sku[0].contagem_exata, r6b.por_sku[0].busca_incompleta], [6, false, false]);
       assert.deepStrictEqual([r.por_sku[0].contagem_exata, r.por_sku[1].contagem_exata, r.por_sku[2].contagem_exata, r5.por_sku[0].contagem_exata, r5b.por_sku[0].contagem_exata, r4.por_sku[0].contagem_exata], [true, true, true, false, null, null]);
       /* SKU com caractere especial vai codificado; o detalhe que veio como lista vazia não derruba; id de conta torto é recusado */
-      const m8 = mlDeMentira((c) => (c.includes('sku=A%20B%2FC%26x') ? J(BUSCA(['MLB1202555743'])) : (c.startsWith('/items?ids=MLB1202555743') ? J([]) : undefined)));
+      const m8 = mlDeMentira((c) => (c.includes('sku=A%20B%2FC%26x') ? J(BUSCA(['MLB1202555743'])) : (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([]) : undefined)));
       const r8 = await P.consultarML({ garantirTokenML: async () => 'tk', fetch: m8.fetch, skus: ['A B/C&x'], hoje: HOJE });
       assert.deepStrictEqual([m8.caminhos()[1], r8.por_sku[0].anuncios_encontrados, r8.por_sku[0].anuncios[0].anuncio, r8.por_sku[0].faltou[0].motivo], ['/users/252698567/items/search?sku=A%20B%2FC%26x&limit=3', 1, 'MLB1202555743', 'a resposta veio sem o corpo do anúncio']);
       const m9 = mlDeMentira((c) => (c === '/users/me' ? J({ id: '12/../x', site_id: 'MLB' }) : undefined));

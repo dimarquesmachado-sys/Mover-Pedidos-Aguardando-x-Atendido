@@ -1,0 +1,182 @@
+{
+ "origem": "Toolbox 2.1.36 (23/12) — os ajustes da Esteira pedidos pela equipe e o Madeira Madeira fora da GOOD",
+ "testes": [
+  "scripts/teste-toolbox-esteira-ajustes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o Madeira Madeira volta pra GOOD",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "sem: ['mm'] },   /* 23/12/2026 (o dono)",
+   "para": "sem: [] },   /* 23/12/2026 (o dono)"
+  },
+  {
+   "nome": "a2 a peça da tela não carrega",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-tela.js\",\n",
+   "para": ""
+  },
+  {
+   "nome": "a3 a versão não sobe",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.36\"",
+   "para": "\"version\": \"2.1.35\""
+  },
+  {
+   "nome": "a4 foto de endereço http/javascript entra",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "if (/^https:\\/\\//i.test(src) || /^data:image\\/(png|jpe?g|webp|gif);base64,/i.test(src)) return src;",
+   "para": "if (src) return src;"
+  },
+  {
+   "nome": "a5 imagem embutida não vale",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "if (/^https:\\/\\//i.test(src) || /^data:image\\/(png|jpe?g|webp|gif);base64,/i.test(src)) return src;",
+   "para": "if (/^https:\\/\\//i.test(src)) return src;"
+  },
+  {
+   "nome": "a6 qualquer data: vale (html embutido)",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "/^data:image\\/(png|jpe?g|webp|gif);base64,/i.test(src)) return src;",
+   "para": "/^data:/i.test(src)) return src;"
+  },
+  {
+   "nome": "a7 id estranho passa",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "if (!doc || !/^\\d+$/.test(id)) return '';",
+   "para": "if (!doc) return '';"
+  },
+  {
+   "nome": "a8 a tela que estoura derruba",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "try { caixa = doc.getElementById('marcadodatatable' + id); } catch (e) { caixa = null; }",
+   "para": "caixa = doc.getElementById('marcadodatatable' + id);"
+  },
+  {
+   "nome": "a9 só olha a 1ª imagem",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "for (var i = 0; i < imgs.length; i++) {",
+   "para": "for (var i = 0; i < 1; i++) {"
+  },
+  {
+   "nome": "a10 usa o src em vez do que o navegador mostra",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "String(imgs[i].currentSrc || imgs[i].src ||",
+   "para": "String(imgs[i].src || imgs[i].currentSrc ||"
+  },
+  {
+   "nome": "a11 o mínimo do quadro volta a ser grande",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "var ESTEIRA_PAINEL_MIN = { w: 220, h: 110 };",
+   "para": "var ESTEIRA_PAINEL_MIN = { w: 320, h: 340 };"
+  },
+  {
+   "nome": "a12 o quadro abre maior que a janela",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "h: Math.round(Math.min(Math.max(ESTEIRA_PAINEL_MIN.h, n(h, ESTEIRA_PAINEL_MIN.h)), maxH)) };",
+   "para": "h: Math.round(Math.max(ESTEIRA_PAINEL_MIN.h, n(h, ESTEIRA_PAINEL_MIN.h))) };"
+  },
+  {
+   "nome": "a13 quadro menor que o mínimo",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "return { w: Math.round(Math.min(Math.max(ESTEIRA_PAINEL_MIN.w, n(w, ESTEIRA_PAINEL_MIN.w)), maxW)),",
+   "para": "return { w: Math.round(Math.min(n(w, ESTEIRA_PAINEL_MIN.w), maxW)),"
+  },
+  {
+   "nome": "a14 janela ilegível zera o quadro",
+   "arquivo": "toolbox-extensao/ct-esteira-tela.js",
+   "de": "var n = function (v, pad) { v = Number(v); return isFinite(v) && v > 0 ? v : pad; };",
+   "para": "var n = function (v, pad) { v = Number(v); return isFinite(v) ? v : pad; };"
+  },
+  {
+   "nome": "a15 as peças são esmagadas de novo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      el.style.flexShrink = '0';\n",
+   "para": ""
+  },
+  {
+   "nome": "a16 o corpo corta em vez de rolar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "corpo.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;",
+   "para": "corpo.style.cssText = 'flex:1 1 auto;min-height:0;overflow:hidden;"
+  },
+  {
+   "nome": "a17 abrir a grade não minimiza o quadro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    minimizarPainel();\n    gradeStatus('Lendo precos, categorias e vinculos de '",
+   "para": "    gradeStatus('Lendo precos, categorias e vinculos de '"
+  },
+  {
+   "nome": "a18 abrir de novo joga fora a grade com alteração",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (gradeOverlay && gradeTemAlteracao) {\n      gradeRecolher(false);",
+   "para": "    if (false) {\n      gradeRecolher(false);"
+  },
+  {
+   "nome": "a19 recolher apaga a grade",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    gradeOverlay.style.display = 'none';\n    if (gradePill) gradePill.remove();",
+   "para": "    gradeOverlay.remove();\n    if (gradePill) gradePill.remove();"
+  },
+  {
+   "nome": "a20 fechar perde tudo calado",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (gradeTemAlteracao && !confirm('Fechar a grade e PERDER as alteracoes nao salvas?')) return;",
+   "para": ""
+  },
+  {
+   "nome": "a21 o reajuste nasce com 5",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "value=\"\" placeholder=\"0\" style=\"' + inpStyle + ';width:62px\">' +",
+   "para": "value=\"5\" placeholder=\"0\" style=\"' + inpStyle + ';width:62px\">' +"
+  },
+  {
+   "nome": "a22 o reajuste começa em %",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "<option value=\"rs-up\">\\u25b2 R$</option><option value=\"rs-dn\">\\u25bc R$</option><option value=\"pct-up\">\\u25b2 %</option><option value=\"pct-dn\">\\u25bc %</option>",
+   "para": "<option value=\"pct-up\">\\u25b2 %</option><option value=\"pct-dn\">\\u25bc %</option><option value=\"rs-up\">\\u25b2 R$</option><option value=\"rs-dn\">\\u25bc R$</option>"
+  },
+  {
+   "nome": "a23 valor negativo reajusta",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (!(val > 0)) { gradeAviso('Digite o valor do reajuste (maior que zero) antes de aplicar.'); return; }",
+   "para": "if (val === 0) { gradeAviso('Digite o valor do reajuste (maior que zero) antes de aplicar.'); return; }"
+  },
+  {
+   "nome": "a24 clicar na origem não desmarca",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "gradeOrigemRi = (gradeOrigemRi === ri) ? null : ri;",
+   "para": "gradeOrigemRi = ri;"
+  },
+  {
+   "nome": "a25 o botão de tirar origem não faz nada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    document.getElementById('gAcLimparOrigem').addEventListener('click', gradeTirarOrigem);\n",
+   "para": ""
+  },
+  {
+   "nome": "a26 tirar a origem não tira",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "  function gradeTirarOrigem() {\n    gradeOrigemRi = null;",
+   "para": "  function gradeTirarOrigem() {\n    gradeOrigemRi = gradeOrigemRi;"
+  },
+  {
+   "nome": "a27 cancelar tudo deixa os marketplaces alvo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    gradeMkAlvo = {};\n    gradeBaseIgualar = {};\n    var _btnDefC",
+   "para": "    gradeBaseIgualar = {};\n    var _btnDefC"
+  },
+  {
+   "nome": "a28 a foto entra sem escapar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "src=\"' + escId(row.foto) + '\"",
+   "para": "src=\"' + row.foto + '\""
+  },
+  {
+   "nome": "a29 salvar deixa a marca de alteração",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    gradeTemAlteracao = false;   /* 2.1.36: o que estava na grade foi pro plano de gravacao",
+   "para": "    /* 2.1.36: o que estava na grade foi pro plano de gravacao"
+  }
+ ]
+}

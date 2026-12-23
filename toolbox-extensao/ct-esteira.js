@@ -19,7 +19,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 (function () {
   'use strict';
 
-  var VERSAO = 'esteira v0.25.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
+  var VERSAO = 'esteira v0.26.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
   var TIMEOUT_RESULTADO_MS = 240000;
   var TIMEOUT_MODAL_MS = 20000;
   var PAUSA_ENTRE_MS = 1500;
@@ -1978,11 +1978,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ].join(';');
 
     var cabecalho = document.createElement('div');
-    cabecalho.style.cssText = 'display:flex;align-items:center;gap:8px;';
+    cabecalho.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;';   /* 2.1.36: quadro estreito quebra a linha dos botoes, nao os esconde */
     var titulo = document.createElement('div');
     titulo.textContent = '\u2261 Esteira Bling \u00b7 ' + VERSAO;
     titulo.title = 'Segure e arraste para mover';
-    titulo.style.cssText = 'flex:1;font-weight:bold;opacity:.85;font-size:12px;cursor:move;user-select:none;';
+    titulo.style.cssText = 'flex:1 1 120px;font-weight:bold;opacity:.85;font-size:12px;cursor:move;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
     tornarArrastavel(titulo, null, 'esteira_pos', null);
     var btnMin = document.createElement('button');
     btnMin.textContent = '\u2014';
@@ -2016,7 +2016,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     resumoEl.style.cssText = 'font-size:12px;color:#7ee787;min-height:15px;';
 
     var linhaAcao = document.createElement('div');
-    linhaAcao.style.cssText = 'display:flex;gap:8px;';
+    linhaAcao.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
     btnIniciar = document.createElement('button');
     btnIniciar.textContent = '\u25B6 EXPORTAR MARKETPLACES';
     btnIniciar.style.cssText = 'flex:1;cursor:pointer;border:0;border-radius:6px;padding:11px;font-weight:bold;font-size:14px;background:#2ea043;color:#fff;';
@@ -2063,7 +2063,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     configBox.appendChild(btnLer);
 
     var linhaBtns2 = document.createElement('div');
-    linhaBtns2.style.cssText = 'display:flex;gap:6px;';
+    linhaBtns2.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
     var btnConferir = document.createElement('button');
     btnConferir.textContent = '\uD83D\uDD0D Conferir v\u00ednculos';
     btnConferir.title = 'Checa quais SKUs selecionados tem vinculo em cada marketplace, SEM exportar nada';
@@ -2072,7 +2072,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linhaBtns2.appendChild(btnConferir);
 
     var linhaBtns3 = document.createElement('div');
-    linhaBtns3.style.cssText = 'display:flex;gap:6px;';
+    linhaBtns3.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
     var btnPlanPre = document.createElement('button');
     btnPlanPre.textContent = '\u2B07 Planilha preenchimento';
     btnPlanPre.title = 'Baixa planilha SKU x marketplace com Preco/Promocional/Categoria para preencher os vinculos que faltam';
@@ -2102,7 +2102,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     painel.appendChild(inputArquivo);
 
     var linhaBtns4 = document.createElement('div');
-    linhaBtns4.style.cssText = 'display:flex;gap:6px;';
+    linhaBtns4.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
     var btnGrade = document.createElement('button');
     btnGrade.textContent = '\uD83D\uDCCA Grade de precos (beta)';
     btnGrade.title = 'Abre a grade de precificacao: custo x preco por marketplace numa tela so';
@@ -2118,20 +2118,22 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linhaBtns4.appendChild(btnSyncPreco);
 
     logEl = document.createElement('div');
-    logEl.style.cssText = 'flex:1 1 230px;min-height:100px;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
+    logEl.style.cssText = 'flex:1 0 auto;min-height:100px;max-height:60vh;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
 
+    /* Toolbox 2.1.36 (Angelica, 23/12: "precisa deixar encolher mais ... qdo diminui, some parte do text, dos botoes da esteira"):
+       o cabecalho fica; TODO o resto mora num corpo que ROLA. Antes o quadro cortava (overflow:hidden) o que nao cabia e os
+       botoes eram esmagados pelo flex — cada peca agora guarda o tamanho dela (flex-shrink:0) e a barra de rolar aparece. */
+    var corpo = document.createElement('div');
+    corpo.id = 'esteiraCorpo';
+    corpo.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
     painel.appendChild(cabecalho);
-    painel.appendChild(contadorSkuEl);
-    painel.appendChild(resumoEl);
-    painel.appendChild(linhaAcao);
-    painel.appendChild(configBox);
-    painel.appendChild(linhaBtns2);
-    painel.appendChild(linhaBtns3);
-    painel.appendChild(linhaBtns4);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';
-    painel.appendChild(matrizEl);
-    painel.appendChild(logEl);
+    [contadorSkuEl, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl, logEl].forEach(function (el) {
+      el.style.flexShrink = '0';
+      corpo.appendChild(el);
+    });
+    painel.appendChild(corpo);
     criarAlcasResize();
     // rolagem do mouse sobre o painel NUNCA vaza para a pagina do Bling
     painel.addEventListener('wheel', function (e) {
@@ -2182,8 +2184,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function restaurarPosicoes() {
     chrome.storage.local.get(['esteira_pos', 'esteira_pos_pill', 'esteira_tam'], function (r) {
       if (r.esteira_tam && typeof r.esteira_tam.w === 'number') {
-        painel.style.width = r.esteira_tam.w + 'px';
-        painel.style.height = r.esteira_tam.h + 'px';
+        /* 2.1.36: o tamanho guardado num monitor grande nao pode abrir maior que a janela de hoje */
+        var _tam = (typeof window.esteiraCaberNaJanela === 'function') ? window.esteiraCaberNaJanela(r.esteira_tam.w, r.esteira_tam.h, window.innerWidth, window.innerHeight) : r.esteira_tam;
+        painel.style.width = _tam.w + 'px';
+        painel.style.height = _tam.h + 'px';
       }
       if (r.esteira_pos && typeof r.esteira_pos.left === 'number') {
         aplicarPosicao(painel, r.esteira_pos.left, r.esteira_pos.top);
@@ -2212,7 +2216,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   /* ---- redimensionar por qualquer borda/canto ---- */
 
-  var MIN_W = 320, MIN_H = 340;
+  /* 2.1.36: o minimo vem do ct-esteira-tela.js (220x110 — antes 320x340: nao encolhia o bastante e tapava a lista do Bling) */
+  var MIN_W = (window.ESTEIRA_PAINEL_MIN && window.ESTEIRA_PAINEL_MIN.w) || 220, MIN_H = (window.ESTEIRA_PAINEL_MIN && window.ESTEIRA_PAINEL_MIN.h) || 110;
 
   function criarAlcasResize() {
     var alcas = {
@@ -2336,6 +2341,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   var gradeSnapshot = null;   // copia dos dados originais (para desfazer)
   var gradeModoOrigem = false; // true quando o usuario ativou "definir origem"
   var gradeBaseIgualar = {};  // {ri: mk} ultima celula focada em cada linha (base do igualar)
+  var gradeFotos = {};        // {idProduto: endereco da miniatura que o Bling mostra na lista} (2.1.36)
+  var gradePill = null;       // o botao que traz de volta a grade recolhida (2.1.36)
 
   var RX_MK_FORA_GRADE = /mercado\s*shops|^\s*mlivre\s*$|mercado\s*livre/i; // ML e MercadoShops: gestao de anuncios a parte (fase futura)
 
@@ -2365,6 +2372,18 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var ids = idsProdutosSelecionados();
     if (!ids.length) { log('Selecione os SKUs na listagem antes de abrir a grade.', 'aviso'); return; }
     if (!(cacheLojas || []).length) { log('Clique em "Ler marketplaces do Bling" antes de abrir a grade.', 'aviso'); return; }
+    /* 2.1.36: a grade pode estar RECOLHIDA (pra ver a lista do Bling). Com alteracao nao salva, abrir de novo so a traz de
+       volta — montar outra por cima jogaria o trabalho fora sem avisar. */
+    if (gradeOverlay && gradeTemAlteracao) {
+      gradeRecolher(false);
+      gradeAviso('Esta grade tem alteracoes NAO salvas: salve ou use "cancelar tudo" antes de abrir outra.');
+      minimizarPainel();
+      return;
+    }
+    /* a foto de cada produto e a miniatura que o Bling ja mostra na lista (ct-esteira-tela.js) — lida agora, antes da grade */
+    gradeTemAlteracao = false;   /* grade nova nasce sem alteracao (a marca da grade anterior, ja salva, nao vale pra esta) */
+    gradeFotos = {};
+    ids.forEach(function (id) { try { gradeFotos[String(id)] = (typeof window.esteiraFotoDaLinha === 'function') ? window.esteiraFotoDaLinha(document, id) : ''; } catch (e) { gradeFotos[String(id)] = ''; } });
 
     GRADE_MK_TODOS = cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; });
     gradeMkOcultos = await lerMkOcultos();
@@ -2377,6 +2396,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     gradeBaseIgualar = {};
     aplicarMkVisiveis();
     montarOverlayGrade();
+    /* 2.1.36 (Angelica: "quando abrir a grade de precos minimizar a esteira ... me economiza 1 clique") */
+    minimizarPainel();
     gradeStatus('Lendo precos, categorias e vinculos de ' + ids.length + ' SKU(s)...');
 
     try {
@@ -2459,7 +2480,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
            botao de custos re-busca (ele pega os null). */
         if (cc && cc.t && (Date.now() - cc.t) > 86400000) cc = null;
         return {
-          idp: String(id), sku: sku, nome: nome, kit: isKit,
+          idp: String(id), sku: sku, nome: nome, kit: isKit, foto: gradeFotos[String(id)] || '',
           custo: (cc && typeof cc.v === 'number') ? cc.v : null,
           custoFonte: cc ? (cc.fonte || 'cache') : null,
           p: pmap
@@ -2537,6 +2558,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   function montarOverlayGrade() {
     if (gradeOverlay) { gradeOverlay.remove(); gradeOverlay = null; }
+    if (gradePill) { gradePill.remove(); gradePill = null; }
     gradeOverlay = document.createElement('div');
     gradeOverlay.id = 'esteiraGradeOverlay';
     gradeOverlay.style.cssText = [
@@ -2595,12 +2617,28 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var btnFechar = document.createElement('button');
     btnFechar.textContent = '\u2715 Fechar';
     btnFechar.style.cssText = 'cursor:pointer;border:1px solid #363c4a;border-radius:6px;padding:7px 12px;background:#1e222c;color:#e7e9ee;font-size:12px';
-    btnFechar.addEventListener('click', function () { if (gradeOverlay) { gradeOverlay.remove(); gradeOverlay = null; } });
+    btnFechar.addEventListener('click', function () {
+      /* 2.1.36: fechar com alteracao nao salva pergunta (antes fechava e perdia tudo calado) */
+      if (gradeTemAlteracao && !confirm('Fechar a grade e PERDER as alteracoes nao salvas?')) return;
+      if (gradeOverlay) { gradeOverlay.remove(); gradeOverlay = null; }
+      if (gradePill) { gradePill.remove(); gradePill = null; }
+      gradeTemAlteracao = false;
+    });
+    /* 2.1.36 (Angelica: "nao retirar da tela atual de produtos no Bling"): a grade RECOLHE — a lista do Bling volta a
+       aparecer e um botao traz a grade de volta do jeito que estava (precos digitados, marcados, origem). */
+    var btnRecolher = document.createElement('button');
+    btnRecolher.id = 'gradeBtnRecolher';
+    btnRecolher.textContent = '\u25BD Ver a lista do Bling';
+    btnRecolher.title = 'Recolhe a grade sem perder nada: a lista de produtos do Bling volta a aparecer. Um botao no canto traz a grade de volta.';
+    btnRecolher.style.cssText = 'cursor:pointer;border:1px solid #363c4a;border-radius:6px;padding:7px 12px;background:#1e222c;color:#e7e9ee;font-size:12px';
+    btnRecolher.addEventListener('click', function () { gradeRecolher(true); });
+    topo.style.flexWrap = 'wrap';
     topo.appendChild(titulo);
     topo.appendChild(status);
     topo.appendChild(btnCfg);
     topo.appendChild(salvarBox);
     topo.appendChild(btnCustos);
+    topo.appendChild(btnRecolher);
     topo.appendChild(btnFechar);
 
     var avisoBar = document.createElement('div');
@@ -2625,10 +2663,18 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '<div style="' + estiloBloco + '">' +
         '<div style="' + estiloTitBloco + '">1 \u00b7 Reajustar pre\u00e7o dos marcados</div>' +
         '<div style="' + estiloLinBloco + '">' +
-          '<input id="gAcVal" type="number" step="0.5" value="5" style="' + inpStyle + ';width:62px">' +
-          '<select id="gAcTipo" style="' + inpStyle + '"><option value="pct-up">\u25b2 %</option><option value="pct-dn">\u25bc %</option><option value="rs-up">\u25b2 R$</option><option value="rs-dn">\u25bc R$</option></select>' +
+          '<input id="gAcVal" type="number" step="0.5" value="" placeholder="0" style="' + inpStyle + ';width:62px">' +
+          '<select id="gAcTipo" style="' + inpStyle + '"><option value="rs-up">\u25b2 R$</option><option value="rs-dn">\u25bc R$</option><option value="pct-up">\u25b2 %</option><option value="pct-dn">\u25bc %</option></select>' +
           '<select id="gAcAlvoPreco" style="' + inpStyle + '"><option value="ambos">Pre\u00e7o+Promo</option><option value="preco">S\u00f3 Pre\u00e7o</option><option value="promo">S\u00f3 Promo</option></select>' +
           '<button id="gAcAplicar" style="cursor:pointer;border:1px solid #1f6feb;border-radius:5px;background:#1f6feb;color:#fff;font-weight:600;padding:5px 12px;font-size:12px">aplicar</button>' +
+        '</div>' +
+      '</div>' +
+      // bloco de opcoes: marketplaces alvo + cancelar tudo — 2.1.36 (Angelica): vem ANTES do card 2
+      '<div style="' + estiloBloco + ';justify-content:center">' +
+        '<div style="' + estiloTitBloco + '">Op\u00e7\u00f5es</div>' +
+        '<div style="' + estiloLinBloco + '">' +
+          '<button id="gAcMk" style="cursor:pointer;border:1px solid #363c4a;border-radius:5px;background:#1e222c;color:#c9cdd6;padding:5px 10px;font-size:12px">marketplaces: todos \u25be</button>' +
+          '<button id="gAcVoltar" title="Cancela TUDO o que nao foi salvo: precos, categorias, vinculos novos, marcados e origem voltam ao que esta no Bling" style="cursor:pointer;border:1px solid #d29922;border-radius:5px;background:#2b2410;color:#f0b429;padding:5px 10px;font-size:12px">\u2715 cancelar tudo</button>' +
         '</div>' +
       '</div>' +
       // bloco 2: copiar
@@ -2637,15 +2683,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         '<div style="' + estiloLinBloco + '">' +
           '<button id="gAcDefOrigem" style="cursor:pointer;border:1px solid #3b82f6;border-radius:5px;background:#132a4a;color:#7fb2ff;padding:5px 10px;font-size:12px">\u25c9 definir origem</button>' +
           '<span id="gAcOrigem" style="color:#8fb3ff;font-size:12px">nenhuma</span>' +
+          '<button id="gAcLimparOrigem" title="Tirar a origem (nenhum produto fica como modelo)" style="display:none;cursor:pointer;border:1px solid #363c4a;border-radius:5px;background:#1e222c;color:#c9cdd6;padding:5px 8px;font-size:12px">\u2715 tirar origem</button>' +
           '<button id="gAcColar" disabled style="cursor:pointer;border:1px solid #2ea043;border-radius:5px;background:#2ea043;color:#fff;font-weight:600;padding:5px 12px;font-size:12px;opacity:.4">\u2b07 colar nos marcados</button>' +
-        '</div>' +
-      '</div>' +
-      // bloco extras: marketplaces alvo + voltar
-      '<div style="' + estiloBloco + ';justify-content:center">' +
-        '<div style="' + estiloTitBloco + '">Op\u00e7\u00f5es</div>' +
-        '<div style="' + estiloLinBloco + '">' +
-          '<button id="gAcMk" style="cursor:pointer;border:1px solid #363c4a;border-radius:5px;background:#1e222c;color:#c9cdd6;padding:5px 10px;font-size:12px">marketplaces: todos \u25be</button>' +
-          '<button id="gAcVoltar" style="cursor:pointer;border:1px solid #d29922;border-radius:5px;background:#2b2410;color:#f0b429;padding:5px 10px;font-size:12px">\u21b6 desfazer</button>' +
         '</div>' +
       '</div>';
 
@@ -2671,6 +2710,38 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       if (gradeModoOrigem) gradeAviso('Modo origem: clique na linha do produto que serve de modelo.');
     });
     document.getElementById('gAcVoltar').addEventListener('click', desfazerGrade);
+    /* 2.1.36 (Angelica: "se a gente seleciona 1 item como origem, nao estamos conseguindo desmarca-lo") */
+    document.getElementById('gAcLimparOrigem').addEventListener('click', gradeTirarOrigem);
+  }
+
+  /* 2.1.36 — tira a origem: nenhum produto fica como modelo (o "colar nos marcados" apaga ate escolher outra) */
+  function gradeTirarOrigem() {
+    gradeOrigemRi = null;
+    gradeModoOrigem = false;
+    var btnDef = document.getElementById('gAcDefOrigem');
+    if (btnDef) { btnDef.style.background = '#132a4a'; btnDef.style.color = '#7fb2ff'; btnDef.textContent = '\u25c9 definir origem'; }
+    renderGrade();
+    atualizarContadorAcoes();
+    gradeAviso('');
+  }
+
+  /* 2.1.36 — recolher/trazer de volta a grade. Recolhida, a lista do Bling aparece e a grade guarda TUDO (e so display:none). */
+  function gradeRecolher(recolher) {
+    if (!gradeOverlay) return;
+    if (!recolher) {
+      gradeOverlay.style.display = 'flex';
+      if (gradePill) { gradePill.remove(); gradePill = null; }
+      return;
+    }
+    gradeOverlay.style.display = 'none';
+    if (gradePill) gradePill.remove();
+    gradePill = document.createElement('button');
+    gradePill.id = 'esteiraGradePill';
+    gradePill.textContent = '\uD83D\uDCCA Voltar pra grade (' + gradeDados.length + ' SKU' + (gradeDados.length === 1 ? '' : 's') + ')' + (gradeTemAlteracao ? ' \u2022 nao salvo' : '');
+    gradePill.title = 'A grade de precos esta recolhida, do jeito que voce deixou. Clique pra voltar.';
+    gradePill.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:2147483647;background:#6e40c9;color:#fff;border:1px solid #8957e5;border-radius:20px;padding:8px 14px;font:bold 12px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+    gradePill.addEventListener('click', function () { gradeRecolher(false); });
+    (document.body || document.documentElement).appendChild(gradePill);
   }
 
   function gradeStatus(txtStr) {
@@ -2716,7 +2787,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '.g-linha{cursor:pointer}' +
       '.g-linha.g-origem td{background:#132a4a !important}' +
       '.g-tag-origem{font-size:8px;font-weight:700;background:#132a4a;color:#7fb2ff;border:1px solid #3b82f6;border-radius:3px;padding:0 4px;margin-right:4px}' +
-      '.g-prod{color:#9aa2b1;max-width:240px;overflow:hidden;text-overflow:ellipsis;font-size:12px}' +
+      '.g-prod{color:#9aa2b1;max-width:280px;font-size:12px}' +
+      '.g-prod-in{display:flex;align-items:center;gap:8px;max-width:280px}' +
+      '.g-prod-nome{overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.g-foto{width:36px;height:36px;flex:0 0 36px;object-fit:cover;border-radius:5px;background:#fff;border:1px solid #2a2f3a}' +
       '.g-kit{font-size:9.5px;background:#20283a;color:#8fb3ff;padding:1px 5px;border-radius:4px;margin-left:5px}' +
       '.g-custo{text-align:right;font-weight:600;color:#d7dae2;border-right:1px solid #363c4a;background:inherit}' +
       '.g-custo small{display:block;font-size:9px;color:#6b7280;font-weight:400}' +
@@ -2758,7 +2832,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       rows += '<tr class="g-linha' + (ehOrigem ? ' g-origem' : '') + '" data-linha="' + ri + '">';
       rows += '<td class="g-chk"><input type="checkbox" class="g-rowchk" data-r="' + ri + '"' + (marcado ? ' checked' : '') + '></td>';
       rows += '<td class="g-sku">' + (ehOrigem ? '<span class="g-tag-origem">ORIGEM</span> ' : '') + (row.sku ? escId(row.sku) : '<span style="color:#6b7280">(sem SKU)</span>') + '</td>';   /* Codex #238 r2: SKU com HTML nao corrompe a grade */
-      rows += '<td class="g-prod" title="' + escId(row.nome) + '">' + escId(row.nome) + (row.kit ? '<span class="g-kit">KIT</span>' : '') + '</td>';
+      /* 2.1.36 (Angelica: "aparecer a imagem dos produtos tambem"): a miniatura que o Bling mostra na lista; sem ela, so o texto */
+      var _fotoHtml = row.foto ? '<img class="g-foto" src="' + escId(row.foto) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+      rows += '<td class="g-prod" title="' + escId(row.nome) + '"><span class="g-prod-in">' + _fotoHtml + '<span class="g-prod-nome">' + escId(row.nome) + '</span>' + (row.kit ? '<span class="g-kit">KIT</span>' : '') + '</span></td>';
       var custoCell;
       if (row.custoErro) {
         custoCell = '<td class="g-custo" style="color:#ef4444;background:#2a1414"><span title="Tem fornecedor mas custo zerado/vazio - corrija no cadastro">\u26A0 SEM CUSTO</span><small style="color:#ef4444">erro cadastro</small></td>';
@@ -2870,8 +2946,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         var tag = (e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'select' || tag === 'button' || tag === 'option') return;
         var ri = parseInt(this.dataset.linha, 10);
-        gradeOrigemRi = ri;
+        gradeOrigemRi = (gradeOrigemRi === ri) ? null : ri;   /* 2.1.36: clicar na propria origem a desmarca */
         gradeModoOrigem = false;
+        gradeAviso('');   /* o aviso "clique na linha..." ja foi atendido */
         var btnDef = document.getElementById('gAcDefOrigem');
         if (btnDef) { btnDef.style.background = '#132a4a'; btnDef.style.color = '#7fb2ff'; btnDef.textContent = '\u25c9 definir origem'; }
         renderGrade();
@@ -2986,16 +3063,20 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   function desfazerGrade() {
     if (!gradeSnapshot) return;
-    if (gradeTemAlteracao && !confirm('Desfazer TODAS as alteracoes nao salvas e voltar aos valores originais do Bling?')) return;
+    if (gradeTemAlteracao && !confirm('CANCELAR TUDO: perder as alteracoes nao salvas e voltar aos valores do Bling?')) return;
     gradeDados = JSON.parse(JSON.stringify(gradeSnapshot));
     gradeTemAlteracao = false;
     gradeOrigemRi = null;
     gradeModoOrigem = false;
     gradeMarcados = {};
+    gradeMkAlvo = {};
+    gradeBaseIgualar = {};
+    var _btnDefC = document.getElementById('gAcDefOrigem');
+    if (_btnDefC) { _btnDefC.style.background = '#132a4a'; _btnDefC.style.color = '#7fb2ff'; _btnDefC.textContent = '\u25c9 definir origem'; }
     renderGrade();
     atualizarBtnSalvarGrade();
     atualizarContadorAcoes();
-    gradeAviso('Alteracoes desfeitas. Grade voltou aos valores originais.');
+    gradeAviso('Tudo cancelado: a grade voltou aos valores do Bling, sem marcados e sem origem.');
   }
 
   function mkAlvoLista() {
@@ -3011,8 +3092,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var org = document.getElementById('gAcOrigem');
     if (org) {
       if (gradeOrigemRi != null && gradeDados[gradeOrigemRi]) org.textContent = 'origem: ' + (gradeDados[gradeOrigemRi].sku || 'linha ' + (gradeOrigemRi + 1));
-      else org.textContent = 'origem: (clique numa linha)';
+      else org.textContent = 'origem: nenhuma';
     }
+    var btnLimpaOrg = document.getElementById('gAcLimparOrigem');
+    if (btnLimpaOrg) btnLimpaOrg.style.display = (gradeOrigemRi != null && gradeDados[gradeOrigemRi]) ? '' : 'none';
     var btnColar = document.getElementById('gAcColar');
     if (btnColar) {
       var pode = (gradeOrigemRi != null && n > 0);
@@ -3073,7 +3156,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var tipo = document.getElementById('gAcTipo').value;
     var alvoPreco = document.getElementById('gAcAlvoPreco').value; // ambos|preco|promo
     var alvos = mkAlvoLista();
-    if (val === 0) { gradeAviso('Informe um valor de reajuste diferente de zero.'); return; }
+    if (!(val > 0)) { gradeAviso('Digite o valor do reajuste (maior que zero) antes de aplicar.'); return; }
 
     function reaj(v) {
       if (v == null) return null;
@@ -3491,6 +3574,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var idsAfetados = plano.map(function (p) { return p.idp; });
 
     if (gradeOverlay) { gradeOverlay.remove(); gradeOverlay = null; }
+    if (gradePill) { gradePill.remove(); gradePill = null; }
+    gradeTemAlteracao = false;   /* 2.1.36: o que estava na grade foi pro plano de gravacao — nao ha mais alteracao pendente NELA */
     if (typeof abrirPainel === 'function') abrirPainel();
     log('=== SALVANDO ALTERACOES DA GRADE (' + totalItens + ' item(ns) em ' + plano.length + ' produto(s)) ===');
     var _resR = await rodarRoboPreenchimento(plano) || { ok: 0, falhas: 0, skusFalhos: [] };
