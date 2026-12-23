@@ -111,6 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ✅ (6e2b) os metros (≈) da bancada até cada posição |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
+| 6g4 | A peça solta junto das caixas fechadas dela, embaixo (D22 — o dono, 23/12) | ⏳ (6g4a) o item com caixas e soltas · ⏳ (6g4b) a contagem e o mover · ⏳ (6g4c) a separação · ⏳ (6g4d) a entrada e a sugestão · ⏳ (6g4e) as telas |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
@@ -548,6 +549,49 @@ entra quando o dono fechar os limites; até lá, a regra segura do 6g (o pesado 
   linha da nota é um plano só, com as linhas somadas (o Codex: senão cada linha mediria a casa vazia de novo). Passou de 300 posições já
   planejadas (o limite da rota), o plano para, dito. Leitura, como a sugestão: nada é reservado.
 
+### 6g4 — A peça solta junto das caixas fechadas dela (embaixo) — decisão do dono, 23/12
+
+**O caso.** A devolução de 1 peça do KJDD-E-187: o produto já estava em D-18-01-02 (164) e a sugestão foi B-08-01-01. O dono: "o aonde
+guardar, sempre deve procurar guardar onde já tenha o produto no estoque. agrupando os SKUs juntos. Isso q tem q priorizar." Perguntado
+caso a caso (23/12):
+- o produto só em caixa fechada NO ALTO: "aí tranquilo, manda guardar num local novo embaixo e fácil" — é o que a conta já faz (a zona
+  vem antes de qualquer nota: peça solta nunca sobe);
+- o produto em caixa fechada EMBAIXO, com espaço: "pede pra colocar junto sim, é melhor" — **é o que muda** (D22).
+
+**Por que não é só soltar a trava.** A contagem de uma posição guarda UM item por produto, com uma marca só: `master` (tudo ali é caixa
+fechada, com as `por_caixa` e a medida). Hoje a peça solta que entra numa posição de caixa fechada faz a conta não fechar em caixas
+inteiras, e a marca cai (`lib/galpao-estoque` › a entrada: `total % por_caixa`): a posição inteira passa a valer como peça solta — a
+separação deixa de saber que ali há caixas inteiras, a reposição não desce caixa de lá, e o "quanto cabe" troca a medida da caixa pela
+da peça. Por isso o ➡️ Mover recusa hoje ("leve as soltas pra posição das soltas") e o `lugares` do 6g trava a posição — a entrada pela
+nota não recusa: quem bipa ali por conta própria derruba a marca, calado (o 6g4d conserta junto). Pra
+pôr junto sem perder as caixas, o item precisa saber **quantas das peças dele ali estão soltas**.
+
+**Os passos** (um PR cada; até o 6g4d entrar, nada muda no galpão: a peça solta continua indo pra posição nova embaixo, e o 📍 Onde
+guardar diz o porquê — #1556):
+- **6g4a — o item com caixas fechadas E soltas.** No item `master`, o campo `soltas` (inteiro ≥ 0; sem ele, 0): `qtd` continua o total
+  de peças; as caixas fechadas são `(qtd − soltas) ÷ por_caixa`, e isso tem que fechar em caixas inteiras. Quem lê `qtd ÷ por_caixa`
+  como "caixas" passa a ler pela peça única que faz essa conta (a separação, a reposição, o juntar, a troca, o quanto cabe, o retrato,
+  o peso). Só a posição de caixa master SEM código (as 📦 com código continuam só de caixa fechada). **Aceite:** a contagem antiga (sem
+  `soltas`) lê igual a hoje; um teste por consumidor com 3 caixas de 10 + 2 soltas (32 peças) dá 3 caixas, nunca 3,2 nem "tudo solto".
+- **6g4b — a contagem e o ➡️ Mover dizem as duas.** O 📍 Mapeamento, ao contar uma posição de caixa master, pergunta as caixas e as
+  soltas ("3 caixas de 10 + 2 soltas"); o card mostra assim. O mover leva caixa inteira ou solta, e diz qual. **Aceite:** contar 32 com
+  "3 caixas + 2 soltas" grava `soltas: 2` e mantém a marca; contar 32 dizendo só "caixas de 10" continua recusado (não fecha).
+- **6g4c — a separação tira a solta primeiro, na mesma posição.** A regra do dono de 05/12 continua ("a separação tira primeiro da
+  unidade solta"; "nunca deixar uma caixa master semiaberta"): na posição com as duas, as soltas saem antes de abrir caixa; abrir
+  caixa ali com soltas presentes soma as que sobraram às soltas (não é mais "caixa semiaberta": é caixa fechada + soltas contadas).
+  **Aceite:** pedido de 3 peças numa posição com 3 caixas de 10 + 2 soltas → sai 2 soltas + 1 de uma caixa aberta; ficam 2 caixas + 9
+  soltas, com a marca.
+- **6g4d — a entrada e a sugestão.** O 📥 Guardar aceita a peça solta na posição de caixa fechada do produto quando ela é EMBAIXO
+  (🟢/🟡) — soma em `soltas`; no alto continua recusando. O `lugares` deixa de travar essa posição pra parte solta (a nota 1, "o mesmo
+  produto", passa a valer pra ela), com o lugar que sobra pela medida da PEÇA. **Aceite:** o caso do dono — produto em caixa fechada
+  embaixo com espaço → a 1ª sugestão é a posição dele; em caixa fechada no alto → posição nova embaixo, dito; sem a medida da peça →
+  "confira se cabe", nunca um número.
+- **6g4e — as telas que mostram a posição** (📥 Guardar, 🧭 roteiro, 🏠 Casas, ⬇️ Reposição, 🧩 Juntar, 📊 Relatórios): onde hoje diz "N
+  caixas", diz as caixas e as soltas. **Aceite:** nenhuma tela mostra as 32 peças como "3 caixas" nem como "32 soltas".
+
+**O que NÃO muda:** peça solta no alto; a posição das 📦 caixas com código; "um produto por posição" no porta-palete; a casa (toda casa é
+de peças soltas — D11).
+
 ### 8b1 — Reposição: descer caixa master do pulmão pro picking
 
 - **O quê.** A tarefa "⬇️ Repor X: descer 3 caixas da B-05-03 pra A-01-01-01".
@@ -909,6 +953,7 @@ Uma aba nova no 📊 Relatórios (só admin), com a semana contra a anterior:
 | D19 | **O peso desce**: a partir de quantos kg a caixa, entre duas posições boas, vai na mais baixa (a nota 5 do 6g) | caixa de 15 kg ou mais (o padrão, até o dono decidir) |
 | D20 | **A cor da reposição na 📋 fila** (8b1): as do sistema eram só 🟡 e 🟢 (11/12) | o dono, 17/12: a **urgente** (os pedidos da fila precisam de mais do que a casa tem e há caixa pra descer) é 🔴 — "se tiver q pegar mais caixas, durante a separação, aí tem q ser na hora sim"; a **normal** (a casa abaixo do mínimo, os pedidos de agora cobertos) é 🟡 |
 | D21 | **Quantas contagens cíclicas na 📋 fila ao mesmo tempo** (8b4) | 10 (as que mais precisam): contou uma, entra a próxima — a fila não vira um inventário inteiro |
+| D22 | **A peça solta pode ficar junto das caixas fechadas do mesmo produto?** (6g4) | o dono, 23/12: **sim, embaixo e com espaço** ("pede pra colocar junto sim, é melhor"); no alto, não — vai pra posição nova embaixo ("aí tranquilo"). Até o 6g4d, a conta segue mandando pra posição nova e dizendo o porquê |
 
 ---
 
