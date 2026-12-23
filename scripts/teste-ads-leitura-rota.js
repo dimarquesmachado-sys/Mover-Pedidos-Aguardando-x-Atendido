@@ -65,7 +65,7 @@ async function chamar(n, prefixo, q, chave) {
     /* &dia= (23/12, "testar hoje"): escolhe o dia lido, até ontem; fora do formato ou hoje = 400 e nada vai ao ML */
     const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
     const diaAntes = (n) => new Date(Date.parse(hojeSP + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10);
-    for (const ruim of [hojeSP, 'abc', '2026-13-45', diaAntes(-3)]) assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&dia=' + ruim, 'adm-ads')).c, 400, ruim);
+    for (const ruim of [hojeSP, 'abc', '2026-13-45', '2026-11-31', '2026-02-30', diaAntes(-3), diaAntes(91), '2020-01-01']) assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&dia=' + ruim, 'adm-ads')).c, 400, ruim);
     assert.strictEqual(f.vistos.length, 3, 'um dia inválido foi ao ML');
     assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&dia=' + diaAntes(5), 'adm-ads')).c, 202);
     for (let i = 0; i < 60; i++) { await espera(100); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
