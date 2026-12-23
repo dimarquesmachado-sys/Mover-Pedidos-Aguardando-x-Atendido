@@ -196,6 +196,12 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "cs.every((c) => c && c.metricas && typeof c.metricas[k] === 'number') ?",
       "para": "true ?"
+    },
+    {
+      "nome": "c33 refaz sem ser pedido",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "  if (x.refazer === true && fs.existsSync(arqTent)) fs.unlinkSync(arqTent);",
+      "para": "  if (fs.existsSync(arqTent)) fs.unlinkSync(arqTent);"
     }
   ]
 }

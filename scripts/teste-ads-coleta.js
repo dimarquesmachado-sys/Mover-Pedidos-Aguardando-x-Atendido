@@ -222,6 +222,23 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     for (const [de, ate] of [['2026-12-20', '2026-12-18'], ['2026-11-31', '2026-12-01'], ['2020-01-01', '2026-12-01'], ['2026-12-20', '2026-12-30']]) await erro(C.lerPeriodo(base({ CACHE_DIR: pasta(), fetch: f3, de, ate })), /PARAMETRO_INVALIDO/);
     assert.strictEqual(f3.vistos.length, 0);
   }
+  /* 7d. (23/12) refazer, só quando pedido: o dia SEM foto com a tentativa falhada (ou cortada) é lido de novo; o dia com
+         foto nunca; e sem o pedido continua uma tentativa por dia */
+  {
+    const d = pasta();
+    const tent = path.join(d, C.PASTA, '2026-12-18.tentativa.json');
+    fs.mkdirSync(path.dirname(tent), { recursive: true });
+    fs.writeFileSync(tent, JSON.stringify({ dia: '2026-12-18', inicio: '2026-12-23T16:27:42.541Z', erro: null }));
+    let f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS]);
+    const r0 = await C.coletarDia(base({ CACHE_DIR: d, fetch: f, dia: '2026-12-18' }));
+    assert.ok(r0.pulado && r0.falhou && f.vistos.length === 0, 'sem o pedido, refez');
+    f = ml([ANUNCIANTE, CAMPANHAS, ['/ad_groups/metrics', (url) => ({ date: '2026-12-18', results: [{ ad_group_id: url.includes('/campaigns/11/') ? 901 : 902, metrics: { cost: 1 } }] })]]);
+    const r1 = await C.coletarDia(base({ CACHE_DIR: d, fetch: f, dia: '2026-12-18', refazer: true }));
+    assert.ok(!r1.pulado && r1.dia === '2026-12-18' && f.vistos.length > 0, JSON.stringify(r1));
+    const f2 = ml([ANUNCIANTE]);
+    assert.deepStrictEqual(await C.coletarDia(base({ CACHE_DIR: d, fetch: f2, dia: '2026-12-18', refazer: true })), { dia: '2026-12-18', pulado: true });
+    assert.strictEqual(f2.vistos.length, 0, 'refez o dia que já tinha foto');
+  }
   /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
   {
     const t1 = await C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));
