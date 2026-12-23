@@ -27,8 +27,17 @@ const id = (descricao, fornecedor) => { const r = JC.conferir({ descricao, forne
   assert.strictEqual(JC.conferir(null), null);
 
   /* ═══ B ═══ o que a fatura do ML classifica como despesa do período */
-  for (const [linha, cat, quer] of [['Tarifa de manutenção da Minha página', 'assinatura', 'ml-pagina'], ['Programa Decola', 'decola', 'ml-decola'], ['Tarifa de armazenamento Full', 'full', 'ml-full'], ['Campanhas de publicidade - Product Ads', 'ads', 'ads']]) {
+  const TEXTOS = { assinatura: ['Tarifa de manutenção da Minha página', 'ml-pagina'], decola: ['Programa Decola', 'ml-decola'], full: ['Tarifa de armazenamento Full', 'ml-full'], ads: ['Campanhas de publicidade - Product Ads', 'ads'],
+    imposto: ['Cobrança do diferencial de alíquota (ICMS-DIFAL)', 'ml-imposto'], devolucao: ['Tarifa por devolução', 'ml-devolucao'] };
+  const soma = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/);
+  const somadas = soma[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
+  assert.ok(somadas.length >= 6);
+  for (const cat of somadas) {
+    assert.ok(TEXTOS[cat], 'o dashboard passou a somar "' + cat + '" da fatura do ML: ponha a regra em lib/dre-ja-contado e o texto aqui');
+    const [linha, quer] = TEXTOS[cat];
     assert.strictEqual(_mlbCategoria(linha), cat, linha); assert.strictEqual(id(linha, 'Mercado Livre'), quer, linha); }
+  for (const [t, quer] of [['Devolução Shopee', 'shopee-carteira'], ['Armazenagem FBS Shopee', 'shopee-carteira'], ['Antecipação Mercado Livre', 'comissao']]) assert.strictEqual(id(t), quer, t);
+  for (const t of ['DARE ICMS compra SC x SP', 'Devolução cliente, erro da expedição NF 513']) assert.strictEqual(id(t), null, t);
 
   /* ═══ C ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drejc-')), arq = DL.arquivo(dir), cfg = DC.padrao();

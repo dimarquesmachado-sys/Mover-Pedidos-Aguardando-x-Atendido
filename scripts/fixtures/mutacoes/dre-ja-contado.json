@@ -46,6 +46,12 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "if (!e.duplica || !confirm(",
    "para": "if (!e.duplica || !String("
+  },
+  {
+   "nome": "j8 a tarifa de devolução do ML dobra (Codex #1568)",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "vale: (t) => ML.test(t) && /\\bdevoluc(ao|oes)\\b/",
+   "para": "vale: (t) => false && /\\bdevoluc(ao|oes)\\b/"
   }
  ]
 }
