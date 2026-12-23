@@ -22,7 +22,7 @@
 
    Um item é um ARQUIVO (lib/checkout/painel/guardar.html), uma PASTA (lib/checkout/painel/ — colide com tudo dentro) ou
    uma FICHA/assunto sem barra nem ponto (A086, R08 — colide com a igual; a ficha que está no TÍTULO de um PR aberto ou
-   mergeado há pouco também conta: é o "já fizeram" que a lista de pendências desatualizada esconde). Registro parado há mais de 12 h é dito "parado":
+   mergeado nos últimos 3 dias também conta: é o "já fizeram" que a lista de pendências desatualizada esconde). Registro parado há mais de 12 h é dito "parado":
    continua valendo (quem decide soltar é o dono ou quem pegou), mas o aviso diz que pode estar esquecido.
 
    Nada aqui leva segredo: o repositório é público. O texto não aceita "@" (acordaria o robô do repositório).
@@ -41,6 +41,7 @@ const QUADRO = 'mover';            /* o repositório onde os registros (issues) 
 const ETIQUETA = 'em-andamento';
 const MARCA = '<!-- quadro v1 -->';
 const PARADO_MS = 12 * 3600000, RECENTE_MS = 24 * 3600000, MOSTRAR = 15;
+const FICHAS_MS = 72 * 3600000;   /* até onde se leem os mergeados: a ficha que entrou nos últimos 3 dias é dita "já entrou" */
 
 /* ───── as contas (puras) ───── */
 const limpo = (t, max) => String(t == null ? '' : t).replace(/@/g, '(a)').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
@@ -121,7 +122,7 @@ function colisoes(quadro, repo, itens, meu) {
     if (em.length) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, em });
     else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, incerto: true, em: [] });
   }
-  /* a ficha que JÁ ENTROU (o título de um PR mergeado dos últimos lidos): não é pra fazer de novo */
+  /* a ficha que JÁ ENTROU (o título de um PR mergeado nos últimos 3 dias — FICHAS_MS): não é pra fazer de novo */
   for (const p of quadro.entraram) {
     if (p.repo !== repo) continue;
     const em = quero.filter((q) => ehFicha(q) && (p.fichas || []).includes(q));
@@ -179,6 +180,23 @@ function ghTodas(caminho, pedir) {
   }
   throw new Error('lista longa demais: não deu pra ler até o fim');
 }
+/* OS QUE ENTRARAM (Codex #1505, 2ª): a lista dos fechados vem do mais mexido pro menos; o PR mergeado dentro da janela foi mexido
+   dentro dela (o merge mexe), então lê-se página a página ATÉ passar do corte — 40 de uma vez perdia o merge de ontem num dia de
+   muito PR. Passou do teto de páginas sem chegar ao corte: lança (não se sabe o resto) */
+function lerFechadosAte(caminho, corteMs, pedir) {
+  const ler = pedir || gh, tudo = [];
+  for (let pg = 1; pg <= PAGINAS_MAX; pg++) {
+    const parte = ler([caminho + '&per_page=' + POR_PAGINA + '&page=' + pg]);
+    if (!Array.isArray(parte)) throw new Error('a resposta dos fechados não é lista');
+    for (const x of parte) tudo.push(x);
+    const ultimo = parte[parte.length - 1];
+    if (parte.length < POR_PAGINA || !(Date.parse((ultimo && ultimo.updated_at) || '') >= corteMs)) return tudo;
+  }
+  throw new Error('lista longa demais: não deu pra ler até o corte');
+}
+/* os caminhos de um arquivo do PR: o de agora e, no arquivo RENOMEADO, o de antes (Codex #1505, 2ª: quem mexe no nome antigo
+   também encontra o PR) */
+const caminhosDoArquivo = (f) => [f && f.filename, f && f.previous_filename].filter(Boolean);
 function lerRegistros() { return ghTodas('repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA).filter((i) => !i.pull_request); }
 function lerTudo() {
   const d = { issues: [], repos: {}, falhas: [] };
@@ -188,8 +206,8 @@ function lerTudo() {
     const base = 'repos/' + DONO + '/' + REPOS[repo], x = { abertos: [], fechados: [] };
     try {
       x.abertos = ghTodas(base + '/pulls?state=open');
-      for (const p of x.abertos) { try { p.arquivos = ghTodas(base + '/pulls/' + p.number + '/files').map((f) => f.filename); } catch (e) { /* fica sem: "não deram pra ler" */ } }
-      x.fechados = gh([base + '/pulls?state=closed&sort=updated&direction=desc&per_page=40']);
+      for (const p of x.abertos) { try { p.arquivos = [].concat.apply([], ghTodas(base + '/pulls/' + p.number + '/files').map(caminhosDoArquivo)); } catch (e) { /* fica sem: "não deram pra ler" */ } }
+      x.fechados = lerFechadosAte(base + '/pulls?state=closed&sort=updated&direction=desc', Date.now() - FICHAS_MS);
     } catch (e) { d.falhas.push(repo); }
     d.repos[repo] = x;
   }
@@ -268,5 +286,5 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
   return 1;
 }
 
-module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, quemPegouAntes, ghTodas, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
+module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, quemPegouAntes, ghTodas, lerFechadosAte, caminhosDoArquivo, FICHAS_MS, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
 if (require.main === module) { try { process.exitCode = principal(process.argv.slice(2)); } catch (e) { console.error('✗ o quadro não rodou: ' + String(e.message || e).split('\n')[0].slice(0, 200)); process.exitCode = 3; } }

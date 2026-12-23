@@ -130,6 +130,36 @@
    "arquivo": "scripts/quadro.js",
    "de": "    if (!Array.isArray(parte)) throw new Error('resposta que não é lista');\n",
    "para": "    if (!Array.isArray(parte)) return tudo;\n"
+  },
+  {
+   "nome": "q22 o arquivo renomeado só pelo nome novo (Codex #1505, 2ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "[f && f.filename, f && f.previous_filename].filter(Boolean);",
+   "para": "[f && f.filename].filter(Boolean);"
+  },
+  {
+   "nome": "q23 os fechados: só a 1ª página (Codex #1505, 2ª)",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (parte.length < POR_PAGINA || !(Date.parse((ultimo && ultimo.updated_at) || '') >= corteMs)) return tudo;",
+   "para": "    return tudo;"
+  },
+  {
+   "nome": "q24 os fechados: lê tudo sem parar no corte",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (parte.length < POR_PAGINA || !(Date.parse((ultimo && ultimo.updated_at) || '') >= corteMs)) return tudo;",
+   "para": "if (parte.length < POR_PAGINA) return tudo;"
+  },
+  {
+   "nome": "q25 os fechados: o teto sem o corte diz que leu",
+   "arquivo": "scripts/quadro.js",
+   "de": "  throw new Error('lista longa demais: não deu pra ler até o corte');",
+   "para": "  return tudo;"
+  },
+  {
+   "nome": "q26 os fechados: o erro em forma de objeto vira lista vazia",
+   "arquivo": "scripts/quadro.js",
+   "de": "    if (!Array.isArray(parte)) throw new Error('a resposta dos fechados não é lista');\n",
+   "para": "    if (!Array.isArray(parte)) return tudo;\n"
   }
  ]
 }

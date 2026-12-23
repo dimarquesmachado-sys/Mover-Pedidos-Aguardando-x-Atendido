@@ -89,6 +89,20 @@ assert.ok(tc.includes('✋ registro #11') && tc.includes('parado há 16 h: pergu
   f = pag(7); assert.deepStrictEqual([Q.ghTodas('a', f.pedir).length, f.pedidos.length], [7, 1]);
   assert.throws(() => Q.ghTodas('a', pag(Q.POR_PAGINA * Q.PAGINAS_MAX + 1).pedir), /não deu pra ler até o fim/, 'passou do teto: não é lista completa');
   assert.throws(() => Q.ghTodas('a', () => ({ message: 'Not Found' })), /não é lista/, 'o erro que vem como objeto não vira lista vazia'); }
+/* (Codex #1505, 2ª) o arquivo RENOMEADO vale pelos dois nomes; o comum, pelo dele */
+assert.deepStrictEqual([Q.caminhosDoArquivo({ filename: 'lib/novo.js', previous_filename: 'lib/velho.js', status: 'renamed' }), Q.caminhosDoArquivo({ filename: 'lib/a.js' }), Q.caminhosDoArquivo(null)], [['lib/novo.js', 'lib/velho.js'], ['lib/a.js'], []]);
+/* (Codex #1505, 2ª) OS QUE ENTRARAM: lê até passar do corte — o merge de dentro da janela não se perde num dia de muito PR */
+{ const CORTE = Date.parse('2026-12-20T12:00:00Z'), iso = (min) => new Date(Date.parse('2026-12-23T12:00:00Z') - min * 60000).toISOString();
+  const fonte = (total, passoMin) => { const pedidos = []; return { pedidos, pedir: (args) => { pedidos.push(args[0]); const pg = Number(args[0].match(/[?&]page=(\d+)/)[1]), de = (pg - 1) * Q.POR_PAGINA; return Array.from({ length: Math.max(0, Math.min(Q.POR_PAGINA, total - de)) }, (_, k) => ({ number: de + k, updated_at: iso((de + k) * passoMin) })); } }; };
+  let f = fonte(1000, 20);   /* um PR a cada 20 min: os 3 dias (4.320 min) acabam no 216º */
+  let l = Q.lerFechadosAte('repos/x/pulls?state=closed', CORTE, f.pedir);
+  assert.deepStrictEqual([l.length, f.pedidos], [300, ['repos/x/pulls?state=closed&per_page=100&page=1', 'repos/x/pulls?state=closed&per_page=100&page=2', 'repos/x/pulls?state=closed&per_page=100&page=3']], 'leu até a página que passa do corte (a 3ª) e parou');
+  assert.ok(l.some((x) => x.number === 215) && Date.parse(l[299].updated_at) < CORTE, 'o último de dentro da janela veio');
+  f = fonte(41, 1); l = Q.lerFechadosAte('a?b=1', CORTE, f.pedir); assert.deepStrictEqual([l.length, f.pedidos.length], [41, 1], '41 no dia: os 41');
+  f = fonte(250, 1); assert.deepStrictEqual([Q.lerFechadosAte('a?b=1', CORTE, f.pedir).length, f.pedidos.length], [250, 3], '250 dentro da janela: as 3 páginas, até acabar');
+  assert.throws(() => Q.lerFechadosAte('a?b=1', CORTE, fonte(Q.POR_PAGINA * Q.PAGINAS_MAX + 5, 0).pedir), /até o corte/, 'o teto de páginas sem chegar ao corte: não se sabe o resto');
+  assert.throws(() => Q.lerFechadosAte('a?b=1', CORTE, () => ({ message: 'x' })), /não é lista/);
+  assert.strictEqual(Q.FICHAS_MS, 72 * 3600000); }
 /* os argumentos da linha de comando */
 assert.deepStrictEqual(Q.argumentos(['--o-que', 'fazer x', 'lib/a.js', '--mesmo-assim', 'seção nova', 'A150', '--branch']), { _: ['lib/a.js', 'A150'], 'o-que': 'fazer x', 'mesmo-assim': 'seção nova', branch: true });
 console.log('ok — o quadro das conversas: o que colide, o registro que se relê, o parado, o PR aberto, a ficha que já entrou, e não colido comigo');

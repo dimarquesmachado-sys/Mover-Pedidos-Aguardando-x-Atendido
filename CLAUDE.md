@@ -181,7 +181,7 @@ repositório, valendo pra todos os repositórios do dono), o que está **pra ent
 - **Antes de escrever a 1ª linha:** `node scripts/quadro.js pegar --o-que "…" --conversa "o nome desta conversa" <arquivos e fichas>`
   (`--repo expedicao|devolucoes|shopee` se o trabalho é em outro repositório). Arquivo, pasta (`lib/checkout/`) ou ficha (`A150`,
   `R08`). **Colidiu, não avance:** pegue outra coisa, espere o PR do outro entrar, ou diga ao dono. A ficha que aparece como
-  "✅ JÁ ENTROU" é trabalho feito — confira no código antes de refazer (a lista de pendências pode estar atrasada).
+  "✅ JÁ ENTROU" (num PR mergeado nos últimos 3 dias) é trabalho feito — confira no código antes de refazer (a lista de pendências pode estar atrasada).
   `--mesmo-assim "por quê"` só quando o encontro é sabido e não atrapalha (trechos diferentes do mesmo arquivo) — fica escrito.
 - Pra conferir de novo no meio do trabalho sem colidir com o próprio registro: `ver --registro N <itens>`. Dois que pegam no mesmo
   instante: o quadro relê depois de registrar e fica o de número menor — o outro é avisado e solto.
