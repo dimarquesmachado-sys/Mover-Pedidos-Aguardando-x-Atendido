@@ -124,6 +124,12 @@
    "arquivo": "lib/checkout/painel/dre-configuracao.html",
    "de": "if (CHAVE) history.replaceState(null, '', location.pathname);\n",
    "para": ""
+  },
+  {
+   "nome": "r10 o motoboy do Flex vira despesa (descontado duas vezes)",
+   "arquivo": "lib/dre-config.js",
+   "de": "'Motoboy (Flex)', 'conferencia'",
+   "para": "'Motoboy (Flex)', 'despesa'"
   }
  ]
 }

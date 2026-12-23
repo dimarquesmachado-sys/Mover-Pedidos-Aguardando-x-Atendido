@@ -128,8 +128,8 @@
   {
    "nome": "l21 o dia 31 vira 28 pra sempre",
    "arquivo": "lib/dre-lancamentos.js",
-   "de": "if (campos.vencimento === vencimentoDe(modelo, l.ocorre)) {",
-   "para": "if (false) {"
+   "de": "if (mesmoVenc) { novo.dia",
+   "para": "if (false) { novo.dia"
   },
   {
    "nome": "l22 a lista velha se mexe enquanto o mês vem",
@@ -148,6 +148,78 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "    if (!atualizou) D.salvo = l;",
    "para": "    if (false) D.salvo = l;"
+  },
+  {
+   "nome": "r1 o modelo trocado volta por cima do novo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (modelo.trocado_por && (ate === null || ate > modelo.ate)) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "r2 o fim antes do começo entra",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (p.ate < ocorre) recusar(",
+   "para": "if (false) recusar("
+  },
+  {
+   "nome": "r3 o fim não é guardado ao criar",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "l.recorrente = abrirModelo(d, campos, fimDa(p, campos.mes, null)).id; l.ocorre = campos.mes; }",
+   "para": "l.recorrente = abrirModelo(d, campos, null).id; l.ocorre = campos.mes; }"
+  },
+  {
+   "nome": "r4 abre o que já foi confirmado",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!meus.has(deNum(n))) abrir =",
+   "para": "if (true) abrir ="
+  },
+  {
+   "nome": "r5 o que já terminou aparece na lista",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!abrir) continue;   /* já",
+   "para": "if (!abrir) abrir = { id: r.id, mes };   /* já"
+  },
+  {
+   "nome": "r6 parar deixa este mês",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "encerrar(deNum(numMes(l.ocorre) - 1));   /* este já",
+   "para": "encerrar(l.ocorre);   /* este já"
+  },
+  {
+   "nome": "r7 mudar só o fim abre outro modelo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": ".every((k) => campos[k] === modelo[k])) modelo.ate = ate;",
+   "para": ".every((k) => false)) modelo.ate = ate;"
+  },
+  {
+   "nome": "r8 o que só começa depois soma no mês",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "(r.de <= mes ? r.centavos : 0)",
+   "para": "r.centavos"
+  },
+  {
+   "nome": "r9 parar daqui em diante manda o parar comum",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (a === 'parar' && aberto && aberto.daqui) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "r11 o formulário velho faz a série encerrada voltar",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "(p.ate_lido || null) !== modelo.ate)",
+   "para": "false)"
+  },
+  {
+   "nome": "r12 o modelo trocado no arquivo antigo volta a andar",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "r.trocado_por = s ? s.id : null;",
+   "para": "r.trocado_por = null;"
+  },
+  {
+   "nome": "r13 o último mês da série não tem como parar",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "(l.repete || daqui ? '<button",
+   "para": "(l.repete ? '<button"
   }
  ]
 }

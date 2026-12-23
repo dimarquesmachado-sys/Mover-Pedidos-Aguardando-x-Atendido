@@ -164,6 +164,7 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D0 | **Decisões do dono e da contabilidade** | as decisões do fim deste arquivo; o plano de contas aprovado | o dono respondeu por escrito | **respondido em 23/12** (ver "As decisões do D0"); faltam os itens 7 e 8, da contabilidade |
 | D1 | **A configuração da empresa** (`lib/dre-config.js`) | o regime com vigência (Simples × Presumido), os componentes do imposto, o plano de contas (as categorias acima como ponto de partida), a tela "1ª configuração" do admin | sem configuração o DRE não inventa regime: mostra "configure"; a Girassol aceita dois regimes com datas | **entregue** (#1511) |
 | D2 | **Lançamentos** (`lib/dre-lancamentos.js`) | despesa/receita com fornecedor, o que é o gasto, valor, mês de referência, vencimento, previsto → confirmado, observação, recorrência mensal; gravação atômica, leitura estrita, histórico de quem lançou e mudou | lançar, editar, confirmar e apagar (com rastro) sobrevivem a reinício e a disco cheio; só admin | **entregue** (o PR que traz `lib/dre-lancamentos.js`) |
+| D2b | **O que se repete, numa lista, e as categorias** | o dono, 23/12, com o print dos Cadastros do Jodda: "é legal poder cadastrar tb pagamentos Recorrentes, igual tem lá no jodda … ó como eles categorizam, veja o q vale ou não a pena pra gente". A lista ↻ Repetem com o total do mês, "repete até", mudar o valor daqui em diante sem mexer no confirmado, parar; as categorias do padrão deles que valem aqui, mais as que ele pediu (13º, férias, bônus, pensão do funcionário, IPTU, licenciamento, limpeza, insumos) | o modelo trocado não volta por cima do novo (contaria duas vezes); o que o DRE já traz de outro lugar não é categoria de lançar: ADS, comissões, devoluções, estornos (D4) e a DAS (D5) | **entregue** (o PR que traz "↻ Repetem") |
 | D3 | **Anexos do lançamento** | boleto, comprovante, NF (PDF/imagem) por linha; teto de tamanho; download só admin; entram no backup | arquivo de outro tipo ou grande demais é recusado; estoquista não baixa; apagar o lançamento não deixa anexo órfão | **entregue** (o PR que traz `lib/dre-anexos.js`) |
 | D4 | **A cascata do mês — do topo à margem de contribuição** (`lib/dre-mes.js`) | as linhas de cima lidas das fontes que já temos, com `fontes` e `avisos` | a margem de contribuição do DRE = a do dashboard no mesmo mês; AMBTotal: receita, tarifas, CMV e Ads batem com a foto de referência ou a diferença é explicada | a fazer |
 | D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | a fazer |
@@ -172,6 +173,12 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
 | D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |
+
+**O motoboy do Flex não pode descontar duas vezes** (o dono, 23/12: "nos pedidos no dashboard já desconta pra calcular a margem de
+lucro.. aí depois eu pago o motoboy quinzenalmente"). A margem já tira um valor por entrega (o configurado no dashboard, por canal). O
+pagamento quinzenal é lançado na categoria **Motoboy (Flex)**, do tipo "já descontada nos pedidos": guarda o recibo e tem total à parte,
+fora das despesas. No D6, a DRE compara o pago com o descontado no mês e só a DIFERENÇA entra no resultado, numa linha própria — sem o
+total descontado de alguma loja, a linha diz "sem dado", nunca zero.
 
 **Ordem do valor:** D1 → D2 → D4 já mostram um DRE honesto (com o imposto estimado). D3 e D5 fecham o que a contabilidade
 precisa. D8 é o que sai todo mês.

@@ -27,7 +27,10 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
   const a = novo('a');
   { const r = DC.ler(a);
     assert.deepStrictEqual([r.ok, r.configurado, r.revisao, r.config.regimes, r.config.tributos, r.config.socios], [true, false, 0, [], [], []]);
-    assert.strictEqual(r.config.categorias.length, 12);
+    assert.strictEqual(r.config.categorias.length, 39);
+    assert.strictEqual(r.config.categorias.find((c) => c.id === 'motoboy-flex').tipo, 'conferencia', 'o motoboy do Flex já sai da margem nos pedidos: não é despesa');
+    /* o que o DRE já traz de outro lugar não é categoria de lançar (contaria duas vezes) */
+    for (const fora of [/ADS|Publicidade Online/i, /Comiss/i, /Devolu|Estorno|Chargeback/i, /DAS\b|Simples/i]) assert.ok(!r.config.categorias.some((c) => fora.test(c.nome)), String(fora));
     assert.ok(r.config.categorias.some((c) => c.nome === 'Honorários Contábeis') && r.config.categorias.every((c) => c.ativa));
     const m = DC.regimeDoMes(r.config, '2026-12');
     assert.ok(!m.ok && m.configure === true && !m.regime, 'sem configuração não inventa regime');

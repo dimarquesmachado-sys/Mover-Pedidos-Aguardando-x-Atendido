@@ -10,6 +10,8 @@
   da lista; no celular, embaixo do que foi tocado. O dinheiro vai em centavos (inteiro).
   D3 (23/12, com o print do Jodda da AMBTotal: "olha como é hj no jodda"): despesas, receitas e saques em grupos com o total, a busca e o
   status; e os anexos — escolhidos no formulário, sobem no Salvar, um de cada vez (lib/dre-anexos).
+  ↻ REPETEM (23/12: "é legal poder cadastrar tb pagamentos Recorrentes, igual tem lá no jodda"): a lista do que se repete, com o total do
+  mês. Tocar num deles abre o 1º mês em que ninguém mexeu, já marcado pra valer dali em diante: o que foi confirmado fica como está.
 -->
 <style>
   :root{
@@ -41,6 +43,7 @@
   .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:120px;text-align:center;font-size:15px}
   .totais{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--calmo)} .totais b{color:var(--texto);font-variant-numeric:tabular-nums}
   .barra .principal{margin-left:auto}
+  button[aria-pressed=true]{border-color:var(--girassol);color:var(--girassol)}
   .filtro{display:flex;gap:6px} .filtro input{width:190px} .filtro select{width:auto}
   .grupo{display:flex;align-items:baseline;gap:8px;padding:4px 6px 5px;border-bottom:1px solid var(--linha);font-weight:600} .grupo span{color:var(--calmo);font-weight:400;font-size:13px} .grupo b{margin-left:auto;font-variant-numeric:tabular-nums}
   .item + .grupo{margin-top:14px} .grupo + .item{border-top:0}
@@ -57,7 +60,7 @@
   summary{cursor:pointer;color:var(--calmo);padding:8px 0 2px}
   form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} form h2{font-size:15px;margin:0;grid-column:1/-1;display:flex;align-items:center} form h2 button{margin-left:auto;padding:0;width:34px;color:var(--calmo)}
   form label{color:var(--calmo);font-size:12px;display:block;min-width:0} form .toda{grid-column:1/-1}
-  form label.liga{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--texto);cursor:pointer} .liga input{width:16px;height:16px;flex:none;accent-color:var(--girassol)}
+  form label.liga{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--texto);cursor:pointer} .liga input{width:16px;height:16px;flex:none;accent-color:var(--girassol)}
   .par{display:grid;grid-template-columns:1fr 1.15fr;gap:4px} .par select{padding:4px 2px}
   .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
@@ -89,7 +92,7 @@
   <div class="barra">
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" aria-label="Mês seguinte">›</button></div>
     <div class="totais" id="totais"></div>
-    <div class="filtro"><input type="text" id="busca" placeholder="buscar…" aria-label="Buscar nos lançamentos do mês"><select id="status" aria-label="Status"><option value="">Todos</option><option value="previsto">Previstos</option><option value="confirmado">Confirmados</option></select></div>
+    <div class="filtro"><input type="text" id="busca" placeholder="buscar…" aria-label="Buscar nos lançamentos do mês"><select id="status" aria-label="Status"><option value="">Todos</option><option value="previsto">Previstos</option><option value="confirmado">Confirmados</option></select><button type="button" data-acao="vista" id="vista" aria-pressed="false" disabled>↻ Repetem</button></div>
     <button type="button" class="principal" data-acao="novo" id="novo" disabled>+ Lançamento</button>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
@@ -107,7 +110,7 @@ if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null;
+let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null, repetem = false;   /* repetem: a lista é a do que se repete */
 /* alvo: o mês que está vindo (null = nenhum): enquanto ele vem, a lista que está na tela é a do mês velho e não se mexe nela (Codex #1524) */
 /* aberto: null | { novo:true, pedido, arquivos } | { id, arquivos } — o que está no formulário; `arquivos`: os escolhidos que ainda não subiram */
 
@@ -143,7 +146,7 @@ const achar = (id) => (D.salvo ? [D.salvo] : []).concat(D.lancamentos, D.apagado
 
 function linha(l){
   const c = cat(l.categoria), atrasado = !l.apagado && l.status === 'previsto' && l.vencimento && l.vencimento < hoje();
-  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : ''].filter(Boolean).join(' · ');
+  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete || (l.serie && l.serie.trocada) ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : ''].filter(Boolean).join(' · ');
   return '<div class="item' + (l.apagado ? ' riscado' : '') + (aberto && aberto.id === l.id ? ' sel' : '') + '" data-id="' + esc(l.id) + '" tabindex="0" role="button">' +
     '<div class="dia' + (atrasado ? ' vencido' : '') + '">' + venc + '</div>' +
     '<div><div class="nome">' + esc(l.descricao) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
@@ -151,14 +154,33 @@ function linha(l){
     '<div class="valor' + (c.tipo === 'receita' ? ' mais' : '') + '">' + (c.tipo === 'receita' ? '+ ' : '') + reais(l.centavos) + '</div>' +
     '<div class="est">' + (l.apagado ? '<span class="sub">apagado</span>' : l.status === 'confirmado' ? '<span class="ok">✓ confirmado</span>' : '<button type="button" data-acao="confirmar" data-id="' + esc(l.id) + '"' + (ocupado ? ' disabled' : '') + '>Confirmar</button>') + '</div></div>';
 }
+/* a linha do que se repete: abre o mês em que ainda dá pra mudar daqui em diante (D.recorrentes[].abrir) */
+function linhaRepete(r){
+  const c = cat(r.categoria), quando = r.de > mes ? 'desde ' + mesBR(r.de) : r.ate ? 'até ' + mesBR(r.ate) : 'sem fim', dia = r.dia ? 'dia\u00a0' + r.dia : '';
+  return '<div class="item' + (aberto && aberto.id === r.abrir.id ? ' sel' : '') + '" data-id="' + esc(r.abrir.id) + '" tabindex="0" role="button">' +
+    '<div class="dia">' + dia + '</div>' +
+    '<div><div class="nome">' + esc(r.descricao) + '</div>' + (r.fornecedor ? '<div class="sub">' + esc(r.fornecedor) + '</div>' : '') + '</div>' +
+    '<div class="cat">' + esc(c.nome) + (r.socio ? ' · ' + esc(socio(r.socio)) : '') + (dia ? '<span class="so-cel"> · ' + dia + '</span>' : '') + '</div>' +
+    '<div class="valor' + (c.tipo === 'receita' ? ' mais' : '') + '">' + (c.tipo === 'receita' ? '+ ' : '') + reais(r.centavos) + '</div><div class="est"><span class="sub">' + quando + '</span></div></div>';
+}
+function desenharRepetem(q){
+  const vistos = D.recorrentes.filter((r) => !q || simples([r.descricao, r.fornecedor, r.obs, cat(r.categoria).nome, r.socio ? socio(r.socio) : '', reais(r.centavos)].join(' ')).includes(q));
+  $('lista').innerHTML = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já descontados nos pedidos']].map(([tipo, nome]) => {
+    const g = vistos.filter((r) => cat(r.categoria).tipo === tipo);
+    /* o total é o do mês na tela: o que só começa depois aparece na lista, mas não soma */
+    return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + ' · todo mês</span><b>' + reais(g.reduce((s, r) => s + (r.de <= mes ? r.centavos : 0), 0)) + '</b></div>' + g.map(linhaRepete).join('') : '';
+  }).join('') || '<div class="vazio">' + (D.recorrentes.length ? 'Nada com esse filtro.' : 'Nada se repete ainda. Em “+ Lançamento”, marque “Repete todo mês”: ele aparece previsto nos meses seguintes.') + '</div>';
+}
 function desenhar(){
   $('mes').textContent = mesBR(mes);
   const t = D.totais, um = (nome, x) => '<span>' + nome + ' <b>' + reais(x.confirmado) + '</b>' + (x.previsto ? ' + ' + reais(x.previsto) + ' previstos' : '') + '</span>';
-  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '');
+  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já descontados nos pedidos', t.conferencia) : '');
+  $('vista').disabled = false; $('vista').textContent = '↻ Repetem' + (D.recorrentes.length ? ' (' + D.recorrentes.length + ')' : ''); $('vista').setAttribute('aria-pressed', String(repetem)); $('status').hidden = repetem;
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
   const q = simples($('busca').value), st = $('status').value;
+  if (repetem) { desenharRepetem(q); $('lista').hidden = false; $('novo').disabled = false; return; }
   const vistos = D.lancamentos.filter((l) => (!st || l.status === st) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
-  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques']].map(([tipo, nome]) => {
+  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['conferencia', 'Já descontados nos pedidos']].map(([tipo, nome]) => {
     const g = vistos.filter((l) => cat(l.categoria).tipo === tipo);
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + '</span><b>' + reais(g.reduce((s, l) => s + l.centavos, 0)) + '</b></div>' + g.map(linha).join('') : '';
   }).join('') || '<div class="vazio">' + (D.lancamentos.length ? 'Nada com esse filtro' : 'Nada lançado') + ' em ' + mesBR(mes) + '.</div>') +
@@ -213,27 +235,32 @@ function abrir(o){
   aberto = Object.assign({ arquivos: [] }, o); mexeu = false; dizer('');
   const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [] } : achar(o.id);
   if (!l) { fechar(); return; }
-  const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).map((c) => opcao(c, l.categoria)).join('');
+  const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((c) => opcao(c, l.categoria)).join('');
   const anos = []; for (let a = Math.min(2024, +l.mes.slice(0, 4)); a <= Math.max(+hoje().slice(0, 4) + 3, +l.mes.slice(0, 4)); a++) anos.push(a);
+  const serie = l.apagado ? null : l.serie, daqui = !!o.daqui, ate = (serie && serie.ate) || '', anosAte = []; for (let a = +l.mes.slice(0, 4); a <= Math.max(+l.mes.slice(0, 4) + 10, +ate.slice(0, 4)); a++) anosAte.push(a);
+  const marca = !serie ? (l.recorrente || l.apagado ? '' : '<label class="liga"><input type="checkbox" name="repete"' + (o.novo && repetem ? ' checked' : '') + '>Repete todo mês</label>')
+    : l.repete ? '<label class="liga"><input type="checkbox" name="proximos"' + (daqui ? ' checked' : '') + '>De ' + mesBR(l.ocorre) + ' em diante</label>'
+    : serie.trocada ? '' : '<label class="liga"><input type="checkbox" name="proximos">Continuar repetindo</label>';
   $('lado').innerHTML = '<form id="form"><h2>' + (o.novo ? 'Novo lançamento' : l.apagado ? 'Lançamento apagado' : 'Lançamento') + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
     '<label class="toda">O que é<input type="text" name="descricao" maxlength="120" value="' + esc(l.descricao) + '"></label>' +
     '<label>Valor (R$)<input type="text" name="valor" inputmode="decimal" placeholder="0,00" value="' + (l.centavos ? reais(l.centavos) : '') + '"></label>' +
     '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
-    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
+    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Já descontados nos pedidos (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
     '<label>Mês de referência<span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="aa" aria-label="Ano">' + anos.map((a) => '<option' + (a === +l.mes.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' +
     '<label>Vencimento<input type="date" name="vencimento" min="2020-01-01" max="2099-12-31" value="' + (l.vencimento || '') + '"></label>' +
     '<label class="toda">Observação<textarea name="obs" maxlength="500">' + esc(l.obs) + '</textarea></label>' +
     '<label class="liga"><input type="checkbox" name="confirmado"' + (l.status === 'confirmado' ? ' checked' : '') + '>Confirmado</label>' +
-    (l.repete ? '<label class="liga"><input type="checkbox" name="proximos">Mudar os próximos</label>' : l.recorrente ? '' : '<label class="liga"><input type="checkbox" name="repete">Repete todo mês</label>') +
+    marca + (marca ? '<label class="toda" id="campo-ate">Repete até<span class="par"><select name="ate_m" aria-label="Repete até: mês"><option value="">sem fim</option>' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (ate && i + 1 === +ate.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+      '<select name="ate_a" aria-label="Repete até: ano">' + anosAte.map((a) => '<option' + (a === +ate.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' : '') +
     '<div class="toda" id="anexos"></div>' +
     '<div class="msg toda" id="msg-form" role="status" aria-live="polite"></div>' +
     '<div class="botoes">' + (l.apagado ? '<button type="button" class="principal" data-acao="restaurar">Restaurar</button>' : '<button type="submit" class="principal">Salvar</button>' +
-      (o.novo ? '' : (l.repete ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + '<button type="button" class="perigo" data-acao="apagar">Apagar</button>')) + '</div>' +
+      (o.novo ? '' : (l.repete || daqui ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + (daqui ? '' : '<button type="button" class="perigo" data-acao="apagar">Apagar</button>'))) + '</div>' +
     (l.historico.length ? '<div class="hist">' + l.historico.slice(-6).reverse().map((h) => '<div>' + esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + h.por + ' ' + h.acao + (h.anexo ? ': ' + h.anexo : '') + (h.antes && h.antes.centavos ? ' (era ' + reais(h.antes.centavos) + ')' : '')) + '</div>').join('') + '</div>' : '') + '</form>';
   if (l.apagado) for (const e of $('form').elements) if (e.name) e.disabled = true;
-  desenharAnexos(l); socioAparece();
+  desenharAnexos(l); socioAparece(); ateAparece();
   $('lado').hidden = false; $('corpo').className = 'corpo aberto';
   desenhar(); lugar();
   if (o.novo) $('form').elements.descricao.focus();
@@ -248,6 +275,7 @@ function lugar(){
 }
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
 function socioAparece(){ const f = $('form').elements; $('campo-socio').hidden = !f.categoria.value || cat(f.categoria.value).tipo !== 'retirada'; }
+function ateAparece(){ const f = $('form').elements, c = $('campo-ate'); if (!c || !f.ate_m) return; c.hidden = !((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)); f.ate_a.hidden = !f.ate_m.value; }
 function fechar(){ aberto = null; mexeu = false; guardarLado(); $('lado').hidden = true; $('lado').innerHTML = ''; $('corpo').className = 'corpo'; if (D) desenhar(); }
 const temNovidade = () => mexeu || !!(aberto && aberto.arquivos.length);
 const podeSair = () => !temNovidade() || confirm('Sair sem salvar o que você digitou?');
@@ -293,16 +321,25 @@ function salvar(){
   if (erro) { $('msg-form').textContent = 'Falta: ' + erro; $('msg-form').className = 'msg toda erro'; return; }
   const dados = { categoria: f.categoria.value, socio: f.socio.value || null, fornecedor: f.fornecedor.value, descricao: f.descricao.value, centavos: c, mes: f.aa.value + '-' + f.mm.value,
     vencimento: f.vencimento.value || null, status: f.confirmado.checked ? 'confirmado' : 'previsto', obs: f.obs.value };
-  if (aberto.novo) { gravar({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, 'lançado', aberto.arquivos); return; }
+  const segue = !!((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)), fim = segue ? { ate: f.ate_m.value ? f.ate_a.value + '-' + f.ate_m.value : null } : {};
+  if (aberto.novo) { gravar(Object.assign({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, fim), 'lançado', aberto.arquivos); return; }
   const l = achar(aberto.id);
   if (!l) { $('msg-form').textContent = 'este lançamento não está mais na lista — recarregue a tela'; $('msg-form').className = 'msg toda erro'; return; }
-  gravar({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, 'salvo', aberto.arquivos);
+  gravar(Object.assign({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, fim, segue && l.serie ? { ate_lido: l.serie.ate } : {}), 'salvo', aberto.arquivos);
 }
 const numeroDoPedido = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
 function acao(a, id){
   if (ocupado) return;
   if (a === 'antes' || a === 'depois') { if (!mes) { carregar(); return; } if (podeSair()) { const m = andar(alvo && alvo !== 'atual' ? alvo : mes, a === 'antes' ? -1 : 1); fechar(); carregar(m); } return; }
   if (!D || alvo) return;
+  if (a === 'vista') { if (podeSair()) { fechar(); repetem = !repetem; desenhar(); } return; }
+  if (a === 'abrir' && repetem) {
+    const r = D.recorrentes.find((x) => x.abrir.id === id); if (!r || !podeSair()) return;
+    if (aberto && aberto.id === id) { fechar(); return; }
+    const abre = () => { guardarLado(); abrir({ id, daqui: id.includes('@') }); };
+    if (r.abrir.mes === mes) abre(); else { fechar(); carregar(r.abrir.mes, abre); }
+    return;
+  }
   if (a === 'novo') { if (podeSair()) { guardarLado(); abrir({ novo: true, pedido: numeroDoPedido() }); } return; }
   if (a === 'fechar') { if (podeSair()) fechar(); return; }
   if (a === 'desistir') { aberto.arquivos.splice(+id, 1); desenharAnexos(doFormulario()); return; }
@@ -316,6 +353,7 @@ function acao(a, id){
   if (a === 'abrir') { if (aberto && aberto.id === l.id) { if (podeSair()) fechar(); } else if (podeSair()) { guardarLado(); abrir({ id: l.id }); } return; }
   if (a === 'confirmar') { if (podeSair()) { fechar(); gravar({ acao: 'status', id: l.id, rev: l.rev, status: 'confirmado' }, 'confirmado'); } return; }
   if (a === 'restaurar') gravar({ acao: 'restaurar', id: l.id, rev: l.rev }, 'restaurado');
+  if (a === 'parar' && aberto && aberto.daqui) { if (confirm('Parar de repetir "' + l.descricao + '"? Não aparece mais de ' + mesBR(l.ocorre) + ' em diante. Os meses de trás ficam como estão.')) gravar({ acao: 'apagar', parar: true, id: l.id, rev: l.rev }, 'não repete mais'); return; }
   if (a === 'parar' && confirm('Não repetir mais "' + l.descricao + '" depois de ' + mesBR(l.ocorre) + '?')) gravar({ acao: 'parar', id: l.id, rev: l.rev }, 'não repete mais');
   if (a === 'apagar' && confirm('Apagar "' + l.descricao + '" de ' + mesBR(l.mes) + '?' + (l.repete ? ' Os outros meses continuam.' : ''))) gravar({ acao: 'apagar', id: l.id, rev: l.rev }, 'apagado');
 }
@@ -332,7 +370,7 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'busca' || ev.target.id === 'status') { if (D && !ocupado) { guardarLado(); desenhar(); if (aberto) lugar(); } return; }
   if (ev.target.id === 'arquivo' || !aberto) return;   /* (o arquivo escolhido chega no change) */
   if (ev.target.dataset && ev.target.dataset.arquivo) { aberto.arquivos[+ev.target.dataset.arquivo].tipo = ev.target.value; return; }
-  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') socioAparece(); } });
+  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') socioAparece(); if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
 carregar();
