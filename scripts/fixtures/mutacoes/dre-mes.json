@@ -25,16 +25,16 @@
    "para": "v.receita - imp"
   },
   {
-   "nome": "m4 mês sem fatura vira zero",
+   "nome": "m4 o canal que vende e não tem fatura lida passa",
    "arquivo": "lib/dre-mes.js",
-   "de": "fontes.mercado_livre = vendeu('ml') ? {",
-   "para": "fontes.mercado_livre = false ? {"
+   "de": "else if (!Object.keys(cml).length && !vendeu('ml'))",
+   "para": "else if (!Object.keys(cml).length)"
   },
   {
-   "nome": "m5 fatura pela metade passa por inteira",
+   "nome": "m5 o período que não foi lido inteiro passa",
    "arquivo": "lib/dre-mes.js",
-   "de": "else if (fechado && mlAte < ate)",
-   "para": "else if (false)"
+   "de": "(!lidos[p2] || menosUm(diaBR(lidos[p2])) < ate)",
+   "para": "false"
   },
   {
    "nome": "m6 o débito novo da Shopee some",
@@ -79,10 +79,22 @@
    "para": "  if (true) {\n    const ini ="
   },
   {
-   "nome": "m13 a rodada da fatura que falhou anda a marca",
+   "nome": "m13 o período da fatura que falhou ganha a marca",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (!_mlb.erros && periodos.length) base.ok_em",
-   "para": "if (periodos.length) base.ok_em"
+   "de": "if (_mlb.erros === errosAntes && !chegouAoTeto) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "m14 sem regime configurado mostra a margem",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (!o.regime || !o.regime.ok) fontes.imposto",
+   "para": "if (false) fontes.imposto"
+  },
+  {
+   "nome": "m15 o Presumido sai com a conta do Simples",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (o.regime.regime !== 'simples')",
+   "para": "else if (false)"
   }
  ]
 }

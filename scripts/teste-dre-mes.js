@@ -12,11 +12,11 @@ const path = require('path');
 const DM = require('../lib/dre-mes');
 const { chamar } = require('../lib/http/chamar-por-dentro');
 const c = (x) => JSON.parse(JSON.stringify(x));
-const vendas = () => ({ status: 200, corpo: { ok: true, truncado: false, dias: { '2026-11-01': { pedidos: 1 }, '2026-11-30': { pedidos: 1 } }, canais: { ml: { pedidos: 5 }, shopee: { pedidos: 3 } }, totais: { faturamento: 1000.1, imposto: 100.03, custo: 300.07, frete: 50.11, comissao: 150, margem: 380.4, pedidos: 9, un_sem_custo: 0, pedidos_sem_imposto: 0,
+const vendas = () => ({ status: 200, corpo: { ok: true, truncado: false, aliquotas_usadas: { '2026-11': { valor: 9.8, fonte: 'painel' }, '2026-12': { valor: 9.8, fonte: 'painel' } }, dias: { '2026-11-01': { pedidos: 1 }, '2026-11-30': { pedidos: 1 } }, canais: { ml: { pedidos: 5 }, shopee: { pedidos: 3 } }, totais: { faturamento: 1000.1, imposto: 100.03, custo: 300.07, frete: 50.11, comissao: 150, margem: 380.4, pedidos: 9, un_sem_custo: 0, pedidos_sem_imposto: 0,
   fora_da_conta: { faturamento: 20.2, imposto: 2.02, custo: 6.06, frete: 1.01, linhas: 1, pedidos: 1 }, financeiro: { linhas: 9, completo: true, pedidos_nao_reais: 0 } } } });
-const ml = () => ({ status: 200, corpo: { ok: true, atualizado: 'x', cobre: { de: '2026-04-08', ate: '2026-12-23', ok_em: '2026-12-23T07:00:00Z' }, categorias: { comissao: 99, frete: 10, credito: -7.7, ads: 28.47, full: 5.88, devolucao: 2, assinatura: 99, imposto: 0.23 } } });
+const ml = () => ({ status: 200, corpo: { ok: true, atualizado: 'x', periodo_primeiro: null, periodos_ok: { '2026-11-01': '2026-11-20T07:00:00Z', '2026-12-01': '2026-12-23T07:00:00Z' }, categorias: { comissao: 99, frete: 10, credito: -7.7, ads: 28.47, full: 5.88, devolucao: 2, assinatura: 99, imposto: 0.23 } } });
 const shopee = () => ({ status: 200, corpo: { ok: true, atualizado: { carteira: 'x' }, carteira_cobre: { de: '2026-03-01', ate: '2026-12-22' }, ads: { gasto: 75.83 }, carteira: { sai_do_bolso: 61.5, ads_pago_no_repasse: 12, por_tipo: { A: 1 }, custo_por_tipo: { SPM_DEDUCT: 30, ADS_TOPUP: 10, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 15, FBS_FEE: 4, TIPO_NOVO: 2.5 } } } });
-const monta = (x) => DM.montar(Object.assign({ mes: '2026-11', hoje: '2026-12-23', vendas: vendas(), ml: ml(), shopee: shopee() }, x));
+const monta = (x) => DM.montar(Object.assign({ mes: '2026-11', hoje: '2026-12-23', regime: { ok: true, regime: 'simples' }, vendas: vendas(), ml: ml(), shopee: shopee() }, x));
 const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l ? l.centavos : undefined; };
 
 (async () => {
@@ -43,20 +43,26 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   const semNumero = (x, re) => { const y = monta(x); assert.strictEqual(y.margem_contribuicao, null); assert.strictEqual(y.margem_pct, null); assert.strictEqual(y.completa, false); assert.ok(re.test(y.avisos[0]), y.avisos[0]); return y; };
   r = semNumero({ ml: { status: 500, corpo: { erro: 'disco' } } }, /fatura do Mercado Livre \(disco\)/); assert.ok(linha(r, 'ml_ads') === null && r.margem_pedidos === 38040, 'a linha fica sem número, não zero; a margem dos pedidos continua');
   semNumero({ ml: { status: 0, corpo: null } }, /sem resposta/); semNumero({ ml: undefined }, /sem resposta/);
-  { const x = ml(); x.corpo.categorias = {}; semNumero({ ml: x }, /não está gravada/); const y = ml(); y.corpo.cobre.de = '2026-11-08'; semNumero({ ml: y }, /só está gravada a partir de 2026-11-08/); }
+  { const x = ml(); x.corpo.categorias = {}; x.corpo.periodos_ok = {}; semNumero({ ml: x }, /não está inteira/); }
   { const x = vendas(); x.corpo.truncado = true; semNumero({ vendas: x }, /cortada/); const y = vendas(); y.corpo.totais.margem = null; semNumero({ vendas: y }, /incompletos/); const z = vendas(); delete z.corpo.totais.fora_da_conta; semNumero({ vendas: z }, /incompletos/); }
-  { const x = shopee(); x.corpo.carteira.por_tipo = {}; semNumero({ shopee: x }, /não tem movimento/); const y = shopee(); y.corpo.carteira_cobre.de = '2026-11-20'; semNumero({ shopee: y }, /a partir de 2026-11-20/); const z = shopee(); delete z.corpo.carteira.custo_por_tipo; semNumero({ shopee: z }, /incompleta/); }
+  { const x = shopee(); x.corpo.carteira = { sai_do_bolso: 0, por_tipo: {}, custo_por_tipo: {} }; const q = monta({ shopee: x }); assert.ok(q.margem_contribuicao === 38040 - 13558 && q.fontes.shopee.estado === 'ok', 'a coleta leu o mês inteiro e não houve débito: é zero de verdade'); x.corpo.carteira_cobre = null; semNumero({ shopee: x }, /nenhuma vez/); const y = shopee(); y.corpo.carteira_cobre.de = '2026-11-20'; semNumero({ shopee: y }, /a partir de 2026-11-20/); const z = shopee(); delete z.corpo.carteira.custo_por_tipo; semNumero({ shopee: z }, /incompleta/); }
   /* Codex #1581: a coleta que parou no meio do mês, a que nunca deu certo, e o dia sem movimento (que não é dia sem coleta) */
-  { const x = ml(); x.corpo.cobre.ok_em = '2026-11-20T07:00:00Z'; semNumero({ ml: x }, /inteira até 2026-11-19/);   /* cobrança de depois não prova: a última rodada boa foi antes */
-    const y = ml(); y.corpo.cobre = { de: '2026-04-08', ate: '2026-11-10', ok_em: null }; semNumero({ ml: y }, /inteira até 2026-11-09/); y.corpo.cobre.ate = '2026-12-01'; assert.ok(monta({ ml: y }).margem_contribuicao !== null, 'sem a marca, a cobrança de depois do mês prova');
-    const w = ml(); w.corpo.cobre.ok_em = '2026-12-01T07:00:00Z'; w.corpo.cobre.ate = '2026-11-28'; assert.ok(monta({ ml: w }).margem_contribuicao !== null, 'dois dias sem cobrança no fim do mês não são falta');
-    const n = ml(); delete n.corpo.cobre; semNumero({ ml: n }, /até quando/);
+  { const p = (per, mais) => { const x = ml(); x.corpo.periodos_ok = per; return Object.assign(x, mais ? { corpo: Object.assign(x.corpo, mais) } : {}); }, bom = '2026-12-23T07:00:00Z', cedo = '2026-11-25T07:00:00Z';
+    semNumero({ ml: p({ '2026-12-01': bom }) }, /não está inteira/); semNumero({ ml: p({ '2026-11-01': bom }) }, /não está inteira/);   /* só um dos dois períodos do mês; a rodada boa de OUTROS períodos não prova */
+    semNumero({ ml: p({ '2026-11-01': bom, '2026-12-01': cedo }) }, /não está inteira/);   /* lido antes de o mês acabar */
+    semNumero({ ml: p({ '2026-08-01': bom, '2026-09-01': bom }) }, /não está inteira/);
+    assert.ok(monta({ ml: p({ '2026-12-01': bom }, { periodo_primeiro: '2026-12-01' }) }).margem_contribuicao !== null, 'a conta só tem fatura a partir de dezembro: não há período de novembro a ler');
+    const z0 = p({ '2026-11-01': bom, '2026-12-01': bom }, { categorias: {} }); assert.strictEqual(monta({ ml: z0 }).margem_contribuicao, 38040 - 6150, 'fatura lida inteira e vazia é zero de verdade');
     const s = shopee(); s.corpo.carteira_cobre = null; semNumero({ shopee: s }, /nenhuma vez sem erro/); const z = shopee(); z.corpo.carteira_cobre.ate = '2026-11-15'; semNumero({ shopee: z }, /inteira até 2026-11-15/);
-    const v = vendas(); v.corpo.dias = { '2026-11-05': { pedidos: 1 } }; const m5 = ml(); m5.corpo.cobre.de = '2026-11-05'; assert.ok(monta({ vendas: v, ml: m5 }).margem_contribuicao !== null, 'a loja começou a vender no dia 5: antes não há o que cobrar');
-    const p = shopee(); p.corpo.carteira_cobre.ate = '2026-12-18'; assert.ok(monta({ mes: '2026-12', shopee: p }).avisos.some((t) => /inteira só até 2026-12-18/.test(t)), 'no mês em andamento, avisa'); }
+    const v = vendas(); v.corpo.dias = { '2026-11-05': { pedidos: 1 } }; const s5 = shopee(); s5.corpo.carteira_cobre.de = '2026-11-05'; assert.ok(monta({ vendas: v, shopee: s5 }).margem_contribuicao !== null, 'a loja começou a vender no dia 5: antes não há o que cobrar');
+    const q = shopee(); q.corpo.carteira_cobre.ate = '2026-12-18'; assert.ok(monta({ mes: '2026-12', shopee: q }).avisos.some((t) => /inteira só até 2026-12-18/.test(t)), 'no mês em andamento, avisa'); }
   { const v = vendas(); v.corpo.canais = { ml: { pedidos: 5 } }; const s = shopee(); s.corpo.carteira.por_tipo = {}; const y = monta({ vendas: v, shopee: s }); assert.ok(y.fontes.shopee.estado === 'nao_se_aplica' && y.margem_contribuicao !== null && !y.linhas.some((l) => l.grupo === 'shopee'), 'quem não vende na Shopee não tem falta'); }
   assert.ok(monta({ mes: '2026-12' }).em_andamento && monta({ mes: '2026-12' }).completa === false);
 
+  /* Codex #1581: sem o regime do mês, sem a alíquota, ou no Presumido (D5): nem imposto nem margem — e a receita, o custo e o frete continuam */
+  for (const [x, re] of [[{ regime: { ok: false, configure: true, erro: 'configure o regime tributário de 11/2026' } }, /imposto \(configure o regime/], [{ regime: undefined }, /configure/], [{ regime: { ok: true, regime: 'presumido' } }, /Presumido/]]) {
+    const y = semNumero(x, re); assert.ok(linha(y, 'impostos') === null && y.margem_pedidos === null && linha(y, 'custo_mercadoria') === 29401 && linha(y, 'tarifas') === 15838); }
+  { const x = vendas(); x.corpo.aliquotas_usadas['2026-11'] = { valor: null, fonte: 'padrao' }; assert.strictEqual(semNumero({ vendas: x }, /alíquota do Simples/).fontes.imposto.estado, 'configure'); }
   /* a coleta da carteira: `ok_desde`/`ok_em` só na rodada boa; emenda sem buraco */
   { const { coletarCarteira } = require('../lib/shopee-devolucoes'); let arq = {}; const ctx = { ARQ_CAR: () => 'c', readJson: () => c(arq), writeJson: (f, d) => { arq = c(d); } }, dia = 86400000, agora = Date.now();
     const boa = async () => ({ dados: { resposta: { response: { transaction_list: [] } } } }), ruim = async () => null, faz = (n) => Math.round((agora - Date.parse(arq.ok_desde)) / dia);
@@ -70,7 +76,9 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
     agora: () => Date.parse('2027-01-01T01:00:00Z'), chamar: async (m, u) => { pedidos.push(m + ' ' + u); return u.includes('historico') ? vendas() : u.includes('ml-billing') ? ml() : shopee(); } });
   const pede = async (q, quem) => { const res = {}; await rota({ headers: { cookie: quem } }, res, new URL('http://x/g/dre-mes-ler' + q), 'GET'); return res; };
   assert.strictEqual((await pede('?mes=2026-11', 'zé')).st, 404); assert.strictEqual(pedidos.length, 0, 'quem não é admin nem dispara a leitura');
-  let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento], [200, '2026-12', true], 'ainda é dezembro em São Paulo');
+  { const y = await pede('?mes=2026-11', 'chefe'); assert.ok(y.st === 200 && y.corpo.margem_contribuicao === null && /configure o regime/.test(y.corpo.avisos[0]), 'empresa sem a 1ª configuração: diz configure'); pedidos.length = 0; }
+  { const DC = require('../lib/dre-config'), arqC = DC.arquivo(dir), k = DC.ler(arqC); k.config.regimes = [{ regime: 'simples', de: '2026-01' }]; assert.ok(DC.salvar(arqC, { revisao: 0, config: k.config }, 'chefe').ok); }
+  let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento, x.corpo.margem_contribuicao], [200, '2026-12', true, noDashboard], 'ainda é dezembro em São Paulo');
   assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31']);
   for (const m of ['2027-01', '2026-13', 'x', '']) { x = await pede('?mes=' + m, 'chefe'); assert.strictEqual(x.st, 400, m); }
   assert.strictEqual(pedidos.length, 3);
