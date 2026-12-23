@@ -192,6 +192,36 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     fs.writeFileSync(path.join(p, '2026-12-20.tentativa.json'), JSON.stringify({ dia: '2026-12-20', inicio: '2026-12-23T15:37:52Z', erro: 'novo' }));
     assert.deepStrictEqual(C.estado(d).tentativa, { dia: '2026-12-20', inicio: '2026-12-23T15:37:52Z', erro: 'novo' });
   }
+  /* 7c. (23/12) um PERÍODO: dia a dia do mais antigo pro mais novo, pula o já lido sem chamar o ML, para no 1º erro;
+         período inválido nada chama; e o estado resume cada dia guardado (sem dado não vira zero) */
+  {
+    /* o ML falso devolve as métricas do dia pedido (o formato real: a data da entrada é a do pedido) */
+    const GRUPOS_DIA = ['/ad_groups/metrics', (url) => ({ date: new URL(url).searchParams.get('date_from'), results: [{ ad_group_id: url.includes('/campaigns/11/') ? 901 : 902, metrics: { cost: 1, prints: 50 } }] })];
+    const d = pasta();
+    let f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS_DIA]);
+    await C.coletarDia(base({ CACHE_DIR: d, fetch: f, dia: '2026-12-19' }));
+    f = ml([ANUNCIANTE, CAMPANHAS, GRUPOS_DIA]);
+    const pausas = [];
+    const r = await C.lerPeriodo(base({ CACHE_DIR: d, fetch: f, de: '2026-12-18', ate: '2026-12-20', dorme: async (ms) => { pausas.push(ms); } }));
+    assert.deepStrictEqual([r.lidos, r.ja_tinha, r.falhou, r.nao_lidos], [['2026-12-18', '2026-12-20'], ['2026-12-19'], null, []]);
+    assert.strictEqual(f.vistos.length, 8, 'o dia já lido foi ao ML');
+    assert.ok(f.vistos[1].url.includes('date_from=2026-12-18') && f.vistos[5].url.includes('date_from=2026-12-20'));
+    assert.ok(pausas.length >= 2, 'sem pausa entre os dias');
+    assert.ok(/^2 dia\(s\) lido\(s\), 1 já lido/.test(C.textoPeriodo(r)));
+    const e = C.estado(d);
+    assert.deepStrictEqual(e.por_dia.map((x) => [x.dia, x.campanhas, x.gasto, x.cliques]), [['2026-12-18', 2, null, 33], ['2026-12-19', 2, null, 33], ['2026-12-20', 2, null, 33]]);
+    /* para no 1º erro: o resto do período não é lido */
+    const d2 = pasta();
+    let n = 0;
+    const f2 = ml([ANUNCIANTE, ['campaigns/search', () => (++n === 2 ? { status: 500, body: {} } : CAMPANHAS[1])], GRUPOS_DIA]);
+    const r2 = await C.lerPeriodo(base({ CACHE_DIR: d2, fetch: f2, de: '2026-12-17', ate: '2026-12-20' }));
+    assert.deepStrictEqual([r2.lidos, r2.falhou && r2.falhou.dia, r2.nao_lidos], [['2026-12-17'], '2026-12-18', ['2026-12-19', '2026-12-20']]);
+    assert.ok(/PAROU em 2026-12-18 .* 2 dia\(s\) não lido/.test(C.textoPeriodo(r2)), C.textoPeriodo(r2));
+    /* período inválido: nada vai ao ML */
+    const f3 = ml([ANUNCIANTE]);
+    for (const [de, ate] of [['2026-12-20', '2026-12-18'], ['2026-11-31', '2026-12-01'], ['2020-01-01', '2026-12-01'], ['2026-12-20', '2026-12-30']]) await erro(C.lerPeriodo(base({ CACHE_DIR: pasta(), fetch: f3, de, ate })), /PARAMETRO_INVALIDO/);
+    assert.strictEqual(f3.vistos.length, 0);
+  }
   /* 8. o resumo da madrugada: gasto que não veio não vira zero (sem o total); com todos, o total */
   {
     const t1 = await C.fotoDaMadrugada(base({ CACHE_DIR: pasta(), fetch: ml([ANUNCIANTE, CAMPANHAS, GRUPOS]) }));

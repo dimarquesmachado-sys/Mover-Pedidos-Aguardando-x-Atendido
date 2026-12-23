@@ -73,50 +73,50 @@
   {
    "nome": "l1 a área de defeito sugerida",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (!q || q.defeito) continue;\n",
-   "para": "      if (!q) continue;\n"
+   "de": "    if (!q || q.defeito) return { motivo: null };",
+   "para": "    if (!q) return { motivo: null };"
   },
   {
    "nome": "l2 a casa de outro sugerida",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (outrasCasas.has(codigo)) continue;\n",
-   "para": ""
+   "de": "    if (outrasCasas.has(codigo)) return { motivo: 'virou",
+   "para": "    if (false) return { motivo: 'virou"
   },
   {
    "nome": "l3 o palete com outro produto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
-   "para": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 1) continue;"
+   "de": "else if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) return",
+   "para": "else if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 1) return"
   },
   {
    "nome": "l4 a bandeja com 2 outros",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
-   "para": "if (q.tipo === 'estante' ? outros.length >= 3 : outros.length > 0) continue;"
+   "de": "else if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) return",
+   "para": "else if (q.tipo === 'estante' ? outros.length >= 3 : outros.length > 0) return"
   },
   {
    "nome": "l5 a bandeja com 1 outro barrada",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) continue;",
-   "para": "if (outros.length > 0) continue;"
+   "de": "else if (q.tipo === 'estante' ? outros.length >= 2 : outros.length > 0) return",
+   "para": "else if (outros.length > 0) return"
   },
   {
    "nome": "l6 a caixa com código sugerida (a entrada recusa — o Codex, #1376)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (dele.some((it) => it.lpn)) continue;",
-   "para": "      if (parte === 'solta' && dele.some((it) => it.lpn)) continue;"
+   "de": "    if (dele.some((it) => it.lpn)) return",
+   "para": "    if (parte === 'solta' && dele.some((it) => it.lpn)) return"
   },
   {
    "nome": "l7 a caixa pesada no alto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (kg !== null && kg >= PESO_NAO_SOBE_KG && parte === 'reserva' && q.nivel > 1) continue;\n",
-   "para": ""
+   "de": "    if (kg !== null && kg >= PESO_NAO_SOBE_KG && parte === 'reserva' && q.nivel > 1) return",
+   "para": "    if (false) return"
   },
   {
    "nome": "l8 o que não cabe sugerido",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (lv === 0) continue;",
-   "para": "      if (false) continue;"
+   "de": "    if (lv === 0) return { motivo:",
+   "para": "    if (false) return { motivo:"
   },
   {
    "nome": "l10 o A sem casa no alto",
@@ -193,8 +193,8 @@
   {
    "nome": "l22 o livre que estoura derruba",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      try { lv = livre(codigo); } catch (e) { lv = null; }",
-   "para": "      lv = livre(codigo);"
+   "de": "    try { lv = livre(codigo); } catch (e) { lv = null; }",
+   "para": "    lv = livre(codigo);"
   },
   {
    "nome": "l23 sem o porquê do que não cobre",
@@ -241,8 +241,8 @@
   {
    "nome": "l30 a forma não confere",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (!dele.every(mesmaForma)) continue;\n",
-   "para": ""
+   "de": "    if (!dele.every(mesmaForma)) {",
+   "para": "    if (false) {"
   },
   {
    "nome": "d12 o sem classe como C (vai pro alto)",
@@ -289,14 +289,14 @@
   {
    "nome": "l35 a casa dele recebe a reserva",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (casa && codigo === casa.codigo) continue;",
-   "para": "      if (false) continue;"
+   "de": "    if (casa && codigo === casa.codigo) return { motivo: null };",
+   "para": "    if (false) return { motivo: null };"
   },
   {
    "nome": "l36 o evitar ignorado (o Codex, #1380)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "      if (evitar.has(codigo)) continue;",
-   "para": "      if (false) continue;"
+   "de": "    if (evitar.has(codigo)) return",
+   "para": "    if (false) return"
   },
   {
    "nome": "d15 a casa no palete com outro recebe (o Codex, #1380)",
