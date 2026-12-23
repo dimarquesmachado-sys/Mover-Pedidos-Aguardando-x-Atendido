@@ -93,8 +93,8 @@ function rodarIr(texto, oque, abriu) {
   assert.deepStrictEqual(folga('static', 124), [0, '', '0px'], 'no celular (não gruda): nada');
   /* o prédio que fica parado na coluna da esquerda (notebook largo) para embaixo da barra e encolhe o que ela ocupa */
   assert.ok(css.includes('    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}\n')
-    && css.includes('.pp-duas.palete{--alt:clamp(66px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}')
-    && css.includes('.pp-duas.estante{--alt:clamp(64px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}'), 'o prédio parado embaixo da barra');
+    && css.includes('.pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}')
+    && css.includes('.pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}'), 'o prédio parado embaixo da barra');
   assert.ok(/\nwindow\.addEventListener\('resize', folgaDaBarra\);\nfolgaDaBarra\(\);\n/.test(fonte), 'a folga é posta ao abrir e refeita ao mudar o tamanho da janela');
 
   /* ── E ── o ▲ ▼ */

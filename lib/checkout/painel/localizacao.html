@@ -756,8 +756,14 @@
     #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}
     #detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}
     #detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}
-    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(66px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}
-    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(64px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}
+    /* 23/12 — o selo do % cheio no PRÉDIO ENXUTO do notebook (Codex #1510): a posição aqui é baixa (40 px no porta-palete de 6 níveis, 34 na
+       estante — a altura que faz o prédio caber na janela, e que NÃO muda), e o selo no pé cobria o resumo. Vai pro canto de cima, à direita,
+       e o resumo encolhe pra dar lugar; no vão estreito (a estante de vários apartamentos) não cabem os dois: fica o resumo e a cor do fundo
+       (o número está no toque e ao abrir a posição) */
+    .pp-pos{container-type:inline-size} .pp-pos .pp-oc{top:5px;bottom:auto;left:auto;right:4px;transform:none;max-width:none;padding:0 6px;font-size:11px} .pp-pos:has(.pp-oc) .pp-sel{right:70px}
+    @container (max-width:170px){ .pp-oc{display:none} .pp-sel{right:6px !important} }
     #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
   }
   /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão

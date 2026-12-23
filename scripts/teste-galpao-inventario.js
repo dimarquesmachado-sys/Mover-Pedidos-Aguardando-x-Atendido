@@ -954,6 +954,12 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     for (const ruim of [null, 'x', NaN, -1]) assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': ruim }, faixa: fx, separado: true }).predio, 'A-02-03-01').includes('📏 medir'), 'o valor que não é número (' + ruim + '): medir');
     assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': 0 }, faixa: fx, separado: true }).predio, 'A-02-03-01').includes('class="pp-pos tem med f0" style="--ocp:0%"'), '0%: é número (quase nada)');
     assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': 70 }, separado: true }).predio, 'A-02-03-01').includes('class="pp-pos tem med" style="--ocp:70%"'), 'sem a régua das faixas: o número, sem cor');
+    /* (Codex #1510) no prédio ENXUTO do notebook a posição é baixa (40 / 34 px — a altura que faz o prédio caber na janela, e que não muda):
+       o selo vai pro canto de cima, à direita, e o resumo encolhe pra dar lugar; no vão estreito fica só o resumo e a cor do fundo.
+       (conferido no navegador: A-02, 6 níveis, 1280×720 — o selo não encosta no resumo e a posição continua com 38 px) */
+    assert.ok(HTML.includes('.pp-pos{container-type:inline-size} .pp-pos .pp-oc{top:5px;bottom:auto;left:auto;right:4px;transform:none;max-width:none;padding:0 6px;font-size:11px} .pp-pos:has(.pp-oc) .pp-sel{right:70px}')
+      && HTML.includes('@container (max-width:170px){ .pp-oc{display:none} .pp-sel{right:6px !important} }')
+      && HTML.includes('.pp-duas.palete{--alt:clamp(40px,') && HTML.includes('.pp-duas.estante{--alt:clamp(34px,'), 'o selo no canto no notebook, e as alturas do prédio enxuto como eram');
     /* NA TELA: o prédio aberto recebe a ocupação que a tela pediu — e é redesenhado quando a DELE chega ou muda (não a cada resposta igual) */
     let resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 55 } }), agora = 5000000;
     const t = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': () => resp() } });
@@ -3119,8 +3125,8 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          encolhe com a altura da janela pra o prédio caber nela; o aviso do "toque num apartamento" só com a direita vazia */
       '#detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}',
       '#detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}', '#detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(66px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}',
-      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(64px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}',
+      '#detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}',
       "#detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}"]) {
       assert.ok(lado.includes('\n    ' + r + '\n'), 'prédio ao lado, falta: ' + r);
     }
