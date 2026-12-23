@@ -1,0 +1,62 @@
+{
+ "origem": "23/12 — o dono: \"tem lá NF setinha (link) e depois já outra setinha. Teria q ter algum dizer MKTPlace algo assim, Shopee\"",
+ "testes": [
+  "scripts/teste-painel-seta-marketplace.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a seta volta a sair sem o nome",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "style=\"'+st+'\">'+nome+'↗</a>'; };",
+   "para": "style=\"'+st+'\">↗</a>'; };"
+  },
+  {
+   "nome": "s2 a Shopee sai com outro nome",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ",'Shopee');",
+   "para": ",'ML');"
+  },
+  {
+   "nome": "s3 o ML sai sem nome",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "'abrir a venda no Mercado Livre (admin)','ML');",
+   "para": "'abrir a venda no Mercado Livre (admin)','');"
+  },
+  {
+   "nome": "s4 sem o respiro antes",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ";margin-left:6px;white-space:nowrap';",
+   "para": ";white-space:nowrap';"
+  },
+  {
+   "nome": "s5 maior que o NF↗ do lado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "var st = 'text-decoration:none;font-size:11px;font-weight:700;",
+   "para": "var st = 'text-decoration:none;font-size:13px;font-weight:700;"
+  },
+  {
+   "nome": "s6 o estoquista ganha o link",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!souAdmin() || !o || !o.numero_loja) return '';\n  var nl = String(o.numero_loja).trim();",
+   "para": "  if(!o || !o.numero_loja) return '';\n  var nl = String(o.numero_loja).trim();"
+  },
+  {
+   "nome": "s7 o Magalu, o TikTok e a Amazon trocados",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ",'Magalu');",
+   "para": ",'TikTok');"
+  },
+  {
+   "nome": "s8 a Amazon sem nome",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ",'Amazon');",
+   "para": ",'');"
+  },
+  {
+   "nome": "s9 o TikTok sem nome",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(admin)','TikTok');",
+   "para": "(admin)','');"
+  }
+ ]
+}

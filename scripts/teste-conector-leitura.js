@@ -315,12 +315,12 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       let responde = () => ({ status: 200, corpo: { ok: true, consulta: 'x', hoje: '2026-12-23', resultado: { totais: { faturamento: 10 } } } });
       const empresas = () => [{ id: 'girassol', nome: 'Magazine Girassol', prefixo: '/girassol-backup-offline', aliases: ['girassol', 'gira'] },
         { id: 'ambtotal', nome: 'AMBTotal', prefixo: '/amb-checkout-offline', aliases: ['ambtotal', 'amb'] }, { id: 'sem-checkout', nome: 'X', prefixo: null }];
-      const K = CONS.criar({ empresas, chamar: async (metodo, caminho, corpo) => { pedidos.push([metodo, caminho, corpo]); return responde(metodo, caminho, corpo); }, saude: async () => ({ bloco: 1 }) });
+      const K = CONS.criar({ empresas, chamar: async (metodo, caminho, corpo) => { pedidos.push([metodo, caminho, corpo]); return responde(metodo, caminho, corpo); }, saude: async () => ({ bloco: 1 }), hoje: () => '2026-12-23' });
 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
       assert.ok(!nomes.includes('estoque_atual'), 'a consulta que vai ao Bling entrou no catálogo — a cota do Bling é da conta');
-      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'saude_do_sistema']));
+      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'saude_do_sistema']));
       assert.ok(OLHOS.FERRAMENTAS.some((f) => f.name === 'estoque_atual'), 'o teste perdeu o sentido: o chat não tem mais `estoque_atual`');
       for (const f of cat) {
         assert.ok(f.description && f.inputSchema && f.inputSchema.type === 'object', f.name);
@@ -372,13 +372,62 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.strictEqual((await K.executar('notas_travadas', { empresa: 'girassol' })).ok, false);
 
       /* só os dois caminhos da lista, e nenhum com escrita */
-      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas']);
+      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas']);
       pedidos.length = 0; responde = () => ({ status: 200, corpo: { ok: true, resultado: {}, travadas: [] } });
       for (const f of K.catalogo()) await K.executar(f.name, { empresa: 'girassol', de: '2026-12-01', ate: '2026-12-02', resolver: '1', acao: 'apagar', pergunta: 'x' });
       for (const [metodo, caminho, corpo] of pedidos) {
-        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas)$/.test(caminho), 'caminho fora da lista: ' + caminho);
-        if (metodo === 'GET') { assert.strictEqual(corpo, null); assert.ok(!caminho.includes('?')); }
+        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
+        if (metodo === 'GET') { assert.strictEqual(corpo, null); assert.ok(!/resolver|acao|pergunta|[?&]q=/.test(caminho), 'o pedido por dentro levou parâmetro que veio do Claude: ' + caminho); }
         else { assert.strictEqual(metodo, 'POST'); assert.deepStrictEqual(Object.keys(corpo), ['consulta', 'entrada', 'sem'], 'o pedido ao chat levou campo que não é de consulta (pergunta, ação…)'); assert.ok(corpo.consulta !== 'estoque_atual'); }
+      }
+      /* ── pedidos do período: a MESMA lista do dashboard, com os parâmetros montados aqui ── */
+      {
+        pedidos.length = 0;
+        const linha = { numero: '9001', numero_loja: 'LU-123', canal: 'magalu', data: '2026-12-03T00:00:00', itens: [{ sku: 'FL-1011', descricao: 'Luminária', qtd: 1 }], un: 1, vprod: 138.7, vnota: 138.704, custo: 33.82, semCusto: 0,
+          comissao: 0, frete: 0, imposto: 13.87, margem: 0, margem_incompleta: true, financeiro: 'ausente', cliente: 'João da Silva', cpf: '123.456.789-00' };
+        responde = () => ({ status: 200, corpo: { ok: true, pedidos: [linha], pagina: 1, total_paginas: 3, total_pedidos: 412, por_pagina: 200, q: null, filtrado: false } });
+        const r = await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03', canal: 'Magalu', q: 'joao', lim: 5000, resolver: 1 });
+        assert.deepStrictEqual(pedidos, [['GET', '/amb-checkout-offline/historico-linhas?de=2026-12-03&ate=2026-12-03&lim=200&pagina=1&canal=magalu', null]], 'o pedido à rota levou o que veio do Claude (busca por texto, tamanho da página…)');
+        assert.deepStrictEqual(r.pedidos, [{ pedido_no_marketplace: 'LU-123', pedido_no_bling: '9001', dia: '2026-12-03', canal: 'magalu', itens: [{ sku: 'FL-1011', qtd: 1 }], unidades: 1, valor_produtos: 138.7, valor_nota: 138.7, custo: 33.82,
+          unidades_sem_custo: 0, comissao: 0, frete_do_vendedor: 0, imposto: 13.87, margem: 0, margem_incompleta: true, fonte_da_comissao_e_frete: 'ausente' }]);
+        assert.ok(!JSON.stringify(r).includes('João') && !JSON.stringify(r).includes('123.456'), 'campo que a rota mandasse a mais (cliente, documento) saiu pelo conector');
+        assert.deepStrictEqual([r.ok, r.empresa, r.periodo, r.canal, r.pagina, r.total_paginas, r.total_pedidos], [true, 'ambtotal', { de: '2026-12-03', ate: '2026-12-03', dias: 1 }, 'magalu', 1, 3, 412]);
+        assert.deepStrictEqual(r.avisos, []);
+        /* Codex #1544: fonte ausente NÃO é margem fora do total — a venda antiga com valor gravado vem "ausente" com a margem inteira.
+           Os dois campos saem como a rota mandou, e a explicação não pode juntar os dois. */
+        responde = () => ({ status: 200, corpo: { ok: true, pedidos: [Object.assign({}, linha, { comissao: 25.22, margem: 44.1, margem_incompleta: false, financeiro: 'ausente' })], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
+        { const y = await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' });
+          assert.deepStrictEqual([y.pedidos[0].fonte_da_comissao_e_frete, y.pedidos[0].margem_incompleta, y.pedidos[0].margem, y.pedidos[0].comissao], ['ausente', false, 44.1, 25.22]);
+          assert.ok(/margem_incompleta/.test(y.leia) && /mesmo com a fonte ausente/.test(y.leia) && !/margem dele fica fora do total/.test(y.leia), 'a explicação diz que toda fonte ausente tira a margem do total'); }
+        /* Codex #1544 (2): a lista é da base histórica — hoje incompleto e dias recentes provisórios são DITOS */
+        { const av = async (de, ate) => (await K.executar('pedidos_do_periodo', { empresa: 'amb', de, ate })).avisos;
+          assert.deepStrictEqual(await av('2026-12-01', '2026-12-19'), [], 'período antigo com aviso de dia recente');
+          const rec = await av('2026-12-10', '2026-12-20');
+          assert.strictEqual(rec.length, 1); assert.ok(/^DIAS RECENTES: de 2026-12-20 em diante/.test(rec[0]), rec[0]);
+          assert.ok(/^DIAS RECENTES: de 2026-12-22 em diante/.test((await av('2026-12-22', '2026-12-22'))[0]));
+          const hj = await av('2026-12-20', '2026-12-23');
+          assert.strictEqual(hj.length, 2); assert.ok(/inclui hoje \(2026-12-23\)/.test(hj[0]) && /NÃO é pedido faltando/.test(hj[0])); }
+        assert.strictEqual(require('../lib/checkout/chat-analise').DIAS_RECENTES, 3, 'o teste foi escrito com 3 dias recentes');
+        /* o valor que não é número não vira zero */
+        responde = () => ({ status: 200, corpo: { ok: true, pedidos: [{ numero: '1', comissao: null, frete: 'x' }], pagina: 1, total_paginas: 1, total_pedidos: 1 } });
+        { const x = (await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-03', ate: '2026-12-03' })).pedidos[0]; assert.strictEqual(x.comissao, null); assert.strictEqual(x.frete_do_vendedor, null); assert.strictEqual(x.margem, null); assert.strictEqual(x.pedido_no_marketplace, null); }
+        /* a página além da última: a rota devolve a última — o conector não a entrega como se fosse a pedida */
+        responde = () => ({ status: 200, corpo: { ok: true, pedidos: [linha], pagina: 3, total_paginas: 3, total_pedidos: 412 } });
+        { const x = await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-03', pagina: 9 }); assert.strictEqual(x.ok, false); assert.strictEqual(x.pedidos, undefined); assert.strictEqual(x.total_paginas, 3); }
+        /* o que não é pedido válido não chega à loja */
+        pedidos.length = 0;
+        for (const a of [{ de: '2026-12-01' }, { de: '01/12/2026', ate: '2026-12-02' }, { de: '2026-02-30', ate: '2026-03-01' }, { de: '2026-12-05', ate: '2026-12-01' }, { de: '2026-11-01', ate: '2026-12-02' },
+          { de: '2026-12-01', ate: '2026-12-02', canal: 'ml&q=x' }, { de: '2026-12-01', ate: '2026-12-02', canal: 'eq.ml' }, { de: '2026-12-01', ate: '2026-12-02', pagina: 0 }, { de: '2026-12-01', ate: '2026-12-02', pagina: '2; drop' }, { de: '2026-12-01', ate: '2026-12-02', pagina: 1.5 }]) {
+          assert.strictEqual((await K.executar('pedidos_do_periodo', Object.assign({ empresa: 'amb' }, a))).ok, false, JSON.stringify(a));
+        }
+        assert.strictEqual(pedidos.length, 0, 'pedido inválido chegou à loja');
+        assert.strictEqual((await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-31' })).ok, false, 'a página devolvida (3) não é a 1 pedida');
+        assert.strictEqual(pedidos.length, 1, '31 dias é o teto e tem que passar');
+        /* a loja que falha ou responde sem a lista: ok:false com o motivo */
+        responde = () => ({ status: 500, corpo: { ok: false, erro: 'Supabase não configurado' } });
+        assert.deepStrictEqual(await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-02' }), { ok: false, empresa: 'ambtotal', erro: 'a loja não respondeu a consulta (HTTP 500): Supabase não configurado' });
+        responde = () => ({ status: 200, corpo: { ok: true } });
+        assert.strictEqual((await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-02' })).ok, false);
       }
       assert.throws(() => CONS.criar({ empresas }), /falta chamar/);
     }
