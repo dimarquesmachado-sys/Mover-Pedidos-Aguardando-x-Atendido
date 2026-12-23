@@ -480,7 +480,12 @@
   /* 05/12 — a posição de ÁREA DE DEFEITO no card do prédio: riscada em vermelho, como o prédio no mapa (o que tem nela continua no chip) */
   .pp-pos.defeito{outline:2px dashed var(--difere);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(255,107,107,.16) 0 3px,transparent 3px 8px)}
   /* o resumo não sai do vão dele — e CABE (12/12, o dono: "faz caber a informação de SKUs e unidades"): no vão estreito as unidades descem pra 2ª linha (o "·" fica fora do recorte, à esquerda) e o ⚖️ vem embaixo */
-  .pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px} .pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);border-radius:10px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)} .pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}   .pp-pos .pp-kg{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}   /* (12/12: o peso da posição, embaixo do chip) */
+  .pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px} .pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);border-radius:10px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)} .pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}   .pp-pos .pp-kg{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}
+  /* 23/12 — o % CHEIO da posição (pela medida): o selo no pé da posição e o fundo que sobe até essa altura, na cor da faixa do mapa */
+  .pp-pos .pp-oc{position:absolute;z-index:2;bottom:3px;left:50%;transform:translateX(-50%);max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;padding:0 8px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.55;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.9)}
+  .pp-pos .pp-oc.f1{color:#3ddc84} .pp-pos .pp-oc.f2{color:#FFD60A} .pp-pos .pp-oc.f3{color:#ff8c28} .pp-pos .pp-oc.f4{color:#ff7a7a} .pp-pos .pp-oc.sm{font-weight:600;color:#93a0c0}
+  .pp-pos.f0,.pp-pos.f1{--occ:rgba(61,220,132,.30)} .pp-pos.f2{--occ:rgba(255,214,10,.26)} .pp-pos.f3{--occ:rgba(255,140,40,.30)} .pp-pos.f4{--occ:rgba(235,64,64,.34)}
+  .pp-pos.tem.med:not(.aberta):not(.defeito){background:linear-gradient(to top,var(--occ,rgba(61,220,132,.3)) var(--ocp),rgba(61,220,132,.04) var(--ocp))}   /* (12/12: o peso da posição, embaixo do chip) */
   .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
   .cx i{width:66px;height:28px;border-radius:3px;background:linear-gradient(90deg,transparent 47%,rgba(0,0,0,.18) 47% 53%,transparent 53%),#d9b98a;box-shadow:inset 0 0 0 2px #a8824d}
   .plt{flex:none;width:78%;height:9px;margin-top:3px;border-radius:2px;background:#a67c45;box-shadow:inset 0 0 0 2px #7d5a2b}
@@ -555,7 +560,7 @@
     .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
     .rk-nivel{font-size:11px;height:40px}
     .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
-    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:3px;right:3px;gap:2px} .pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px} .pp-pos .chip span::before{left:-.55em;width:.55em} .pp-pos .pp-kg{padding:0 5px;font-size:10px}
+    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:3px;right:3px;gap:2px} .pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px} .pp-pos .chip span::before{left:-.55em;width:.55em} .pp-pos .pp-kg{padding:0 5px;font-size:10px} .pp-pos .pp-oc{padding:0 6px;font-size:11px}
     .cx i{width:36px;height:22px}
     button.etq{font-size:10px;padding:4px 5px}
     .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
@@ -2624,7 +2629,10 @@ async function carregarOcupacao(){
     ocupMedida = j && j.posicoes && typeof j.posicoes === 'object' ? j.posicoes : null;
   } catch (e) { if (vez !== vezOcup) return; ocupMedida = null; }
   marcar();
+  /* (23/12) o prédio aberto mostra o % de cada posição: redesenha só se o DELE mudou (não mexe na tela de quem está tocando à toa) */
+  if (predioAberto && !$('predio').hidden && ocupacaoDoPredioAberto() !== ocupDoPredio) desenharPredio();
 }
+let ocupDoPredio = '';   /* a ocupação (por medida) que o prédio aberto está mostrando */
 let vezTudo = 0, vizinhaTudo = null;   /* vizinhaTudo: a outra empresa do galpão, como veio no estoque contado ({ id, nome, erro? }) */
 let vezNaTela = 0, vezLancou = 0;   /* o pedido cuja resposta está na tela; o do último lançamento/movimento (ou o da abertura) */
 let assinaturaTudo = null;   /* o estoque contado que está na tela, como veio (pra saber se a resposta nova mudou alguma coisa) */
@@ -2665,7 +2673,14 @@ async function carregarTudo(modo){
   mostrarErroTudo();
 }
 function avisoTudo(){
-  return { aviso: erroTudo ? 'sem o estoque contado (não carregou) — os números aparecem quando carregar' : 'carregando o estoque contado…' };
+  /* (23/12) e o % cheio de cada posição, pro prédio visto de frente: a ocupação por medida (sem a vizinha, não se diz) e a régua das faixas do mapa */
+  return { aviso: erroTudo ? 'sem o estoque contado (não carregou) — os números aparecem quando carregar' : 'carregando o estoque contado…',
+    ocupacao: vizinhaTudo && vizinhaTudo.erro ? null : ocupMedida, faixa: OC.faixa };
+}
+/* a ocupação (por medida) das posições do prédio aberto, num texto — pra saber se o desenho dele precisa ser refeito */
+function ocupacaoDoPredioAberto(){
+  const p = predioAberto ? porCodigo[predioAberto] : null, om = avisoTudo().ocupacao;
+  return p ? JSON.stringify(INV.posicoesDe(p).map((c) => (om ? om[c] : null))) + (om ? '' : '?') : '';
 }
 function mostrarErroTudo(){
   const a = $('avisoTudo');
@@ -2791,6 +2806,7 @@ function desenharPredio(){
   $('detalhe').style.setProperty('--niveis', String(p.niveis));   /* o desenho encolhe na altura pra caber na janela (o prédio fica parado enquanto a lateral rola) */
   $('detalhe').style.setProperty('--aptos', String(p.aptos));   /* a coluna do prédio (tela larga) é do tamanho do desenho */
   $('predio').hidden = false; INV.caberResumo($('predio'));   /* (12/12, o dono: "Faz caber lado a lado, nao deixa embaixo") */
+  ocupDoPredio = ocupacaoDoPredioAberto();   /* (23/12) o % cheio que este desenho mostrou */
 }
 /* 01/12 (9) — ANDAR pro prédio vizinho pelo botão do card (◀ · ⇄ em frente · ▶ — 03/12: na direção do mapa). O prédio aceso
    na planta e no ☰ Mapa muda junto (o dono: "à medida que avança ou vai pra trás nos prédios, no botão, muda também ali no

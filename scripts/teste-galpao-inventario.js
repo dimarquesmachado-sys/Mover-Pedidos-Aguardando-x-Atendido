@@ -933,6 +933,51 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       tudoCai = false; resp = () => new Promise(() => {});   /* (a ocupação nova ainda não respondeu) */
       await volta(1000);
       assert.deepStrictEqual([a02().style['--ocup'], /pelas medidas/.test(a02().title)], ['33%', false], 'o estoque voltou e a ocupação não: como era (4 de 12), sem a medida velha'); } }
+  /* 23/12 — O % CHEIO DE CADA POSIÇÃO NO PRÉDIO VISTO DE FRENTE (o dono: "dizer na tela se a posição ta 55% cheia 100% cheia, 80% … Na
+     planta no mapa, mostra isso, mas quando abre um predio nao … Pra dar uma noção só pro estoquista no visual"). A peça de produção
+     (INV.vistaPredio) com a ocupação por medida: o selo "🧱 N%" e o fundo até essa altura, na faixa do mapa; com estoque e sem a
+     conta, "📏 medir" (nunca um número); a vazia, nada; sem a ocupação (não chegou), como era */
+  { const A02 = { codigo: 'A-02', niveis: 6, aptos: 2, tipo: 'palete' }, ind = INV.indexar(PRODUTOS), fx = require('../lib/checkout/painel/ocupacao-mapa-galpao.js').faixa;
+    const pos = (h, c) => { const m = h.match(new RegExp('<button type="button" class="pp-pos[^>]*data-end="' + c + '"[\\s\\S]*?</button>')); assert.ok(m, 'a posição ' + c + ' está no desenho'); return m[0]; };
+    const antes = INV.vistaPredio(A02, ind, { separado: true }).predio;
+    assert.ok(!antes.includes('pp-oc') && !antes.includes(' med') && !antes.includes('--ocp') && !antes.includes('🧱'), 'sem a ocupação: como era');
+    const h = INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': 55.4, 'A-02-01-02': 130, 'A-02-06-02': 40 }, faixa: fx, separado: true }).predio;
+    let b = pos(h, 'A-02-03-01');
+    assert.ok(/class="pp-pos tem med f2" style="--ocp:55%"/.test(b) && b.includes('<span class="pp-oc f2">🧱 55%</span>') && b.includes('🧱 55% cheia'), 'a de 55%: o selo, o fundo a 55% e a faixa "metade" — e o leitor de tela diz: ' + b);
+    b = pos(h, 'A-02-01-02');
+    assert.ok(/class="pp-pos tem med f4" style="--ocp:100%"/.test(b) && b.includes('<span class="pp-oc f4">🧱 130%</span>'), 'a que passa de 100: o número é dito, o fundo para em 100%: ' + b);
+    b = pos(h, 'A-02-05-02');
+    assert.ok(/class="pp-pos tem"/.test(b) && !b.includes('--ocp') && b.includes('<span class="pp-oc sm">📏 medir</span>') && b.includes('📏 sem medida do vão ou da caixa') && !/🧱 \d/.test(b), 'com estoque e sem a conta: "medir", nunca um número: ' + b);
+    b = pos(h, 'A-02-06-02');
+    assert.ok(!b.includes('pp-oc') && !b.includes(' med') && b.includes('vazio'), 'a vazia (mesmo com medida velha no mapa): nada: ' + b);
+    assert.ok(h.includes('<div class="legenda">🧱 quanto a posição está cheia (pela medida) · 📏 medir: falta a medida do vão ou da caixa</div><div class="legenda"><i class="l-tem">') && !antes.includes('quanto a posição está cheia'), 'a legenda explica, só quando há o que explicar');
+    for (const ruim of [null, 'x', NaN, -1]) assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': ruim }, faixa: fx, separado: true }).predio, 'A-02-03-01').includes('📏 medir'), 'o valor que não é número (' + ruim + '): medir');
+    assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': 0 }, faixa: fx, separado: true }).predio, 'A-02-03-01').includes('class="pp-pos tem med f0" style="--ocp:0%"'), '0%: é número (quase nada)');
+    assert.ok(pos(INV.vistaPredio(A02, ind, { ocupacao: { 'A-02-03-01': 70 }, separado: true }).predio, 'A-02-03-01').includes('class="pp-pos tem med" style="--ocp:70%"'), 'sem a régua das faixas: o número, sem cor');
+    /* NA TELA: o prédio aberto recebe a ocupação que a tela pediu — e é redesenhado quando a DELE chega ou muda (não a cada resposta igual) */
+    let resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 55 } }), agora = 5000000;
+    const t = montar({ guardado: { localizacao_modo: 'planta' }, rotas: { '/localizacao-ocupacao': () => resp() } });
+    require('vm').runInContext('Date.now = () => __agora()', Object.assign(t.caixa, { __agora: () => agora }));
+    await folga();
+    t.caixa.abrirPredio('A-02'); await folga();
+    let hp = t.el('predio').innerHTML;
+    assert.ok(hp.includes('<span class="pp-oc f2">🧱 55%</span>') && hp.includes('📏 medir'), 'o prédio aberto na tela: o % da posição e o "medir" das outras: ' + hp.slice(0, 200));
+    let desenhos = 0; const real = t.caixa.desenharPredio; t.caixa.desenharPredio = function () { desenhos++; return real.apply(this, arguments); };
+    require('vm').runInContext('desenharPredio = __dp', Object.assign(t.caixa, { __dp: t.caixa.desenharPredio }));
+    await t.caixa.carregarOcupacao(); await folga();
+    assert.strictEqual(desenhos, 0, 'a mesma ocupação de novo: o prédio NÃO é redesenhado');
+    resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 90, 'B-01-01-01': 5 } });
+    await t.caixa.carregarOcupacao(); await folga();
+    assert.ok(desenhos === 1 && t.el('predio').innerHTML.includes('<span class="pp-oc f4">🧱 90%</span>'), 'mudou a dele: redesenha com o número novo');
+    resp = () => ({ ok: true, posicoes: { 'A-02-03-01': 90, 'B-01-01-01': 99 } });
+    await t.caixa.carregarOcupacao(); await folga();
+    assert.strictEqual(desenhos, 1, 'mudou só a de OUTRO prédio: este não é redesenhado');
+    resp = () => ({ ok: true, posicoes: { 'B-01-01-01': 99 } });
+    await t.caixa.carregarOcupacao(); await folga();
+    assert.ok(desenhos === 2 && !t.el('predio').innerHTML.includes('🧱 9') && t.el('predio').innerHTML.includes('📏 medir'), 'a dele saiu da conta (a medida foi apagada): todas viram "medir"');
+    resp = () => ({ ok: true, posicoes: null });
+    await t.caixa.carregarOcupacao(); await folga();
+    assert.ok(desenhos === 3 && !t.el('predio').innerHTML.includes('pp-oc') && !t.el('predio').innerHTML.includes('quanto a posição está cheia'), 'a ocupação deixou de vir: o prédio volta ao de antes (nem número velho, nem "medir")'); }
   /* 11/12 — 🥛 / 🎨 QUANTO CADA PRÉDIO ESTÁ CHEIO (ocupacao-mapa-galpao): a planta e o ☰ Mapa pintados com o estoque contado (as
      posições com estoque ÷ as do prédio); a barra do modo em cima do mapa; o toque troca e fica lembrado; aberto de novo, o lembrado */
   { const t = montar({ guardado: { localizacao_modo: 'planta' } }); await folga();
