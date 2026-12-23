@@ -192,6 +192,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/chat-analise.js` — o chat de análise do dashboard: consulta os números da empresa e conversa com o modelo. (23/12) A consulta direta (`{ consulta, entrada }`, só admin): uma consulta respondida sem o modelo e sem contar pergunta — é por ela que o conector de leitura lê os números.
 - `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
 - `lib/checkout/chat-conversas.js` — as conversas guardadas do chat de análise, por empresa.
+- `lib/checkout/chat-fatura-ml.js` — (23/12) a fatura do Mercado Livre por descrição (Full, coleta, armazenagem, Ads, tarifas…) e onde o dashboard conta cada cobrança, inclusive o que ninguém conta; consulta do chat e do conector de leitura.
 - `lib/checkout/chat-olhos.js` — o que o chat de análise enxerga além das vendas (estoque, Ads, reputação, expedição) — só leitura.
 - `lib/checkout/ciclo-empresa.js` — o ciclo do checkout: traz os pedidos do Bling, etiquetas e notas, e mantém a fila do galpão.
 - `lib/checkout/com-prazo.js` — prazo pro pedido inteiro: uma ida à rede que não volta não prende a rotina.

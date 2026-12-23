@@ -355,7 +355,7 @@ const shDeMentira = (extra) => {
     await assert.rejects(() => olhos({}).anuncios_do_item({ skus: [] }), /diga os SKUs/);
     await assert.rejects(() => olhos({}).anuncios_do_item({}), /diga os SKUs/);
     /* a lista de consultas, a descrição e as regras */
-    assert.deepStrictEqual(OLHOS.FERRAMENTAS.map((f) => f.name), ['gasto_anuncios', 'reputacao_mercado_livre', 'estoque_atual', 'expedicao_do_galpao', 'anuncios_mercado_livre', 'saude_conta_shopee', 'anuncios_do_item']);
+    assert.deepStrictEqual(OLHOS.FERRAMENTAS.map((f) => f.name), ['gasto_anuncios', 'reputacao_mercado_livre', 'estoque_atual', 'expedicao_do_galpao', 'anuncios_mercado_livre', 'saude_conta_shopee', 'anuncios_do_item', 'fatura_mercado_livre']);
     const f = OLHOS.FERRAMENTAS[6];
     assert.ok(/estado de AGORA/.test(f.description) && f.input_schema.required.includes('skus') && f.input_schema.properties.skus.maxItems === P.MAX_SKUS && f.input_schema.properties.dias_de_visitas.type === 'integer');
     assert.deepStrictEqual([OLHOS.descrever('anuncios_do_item', { skus: ['a', 'b'] }), OLHOS.descrever('anuncios_do_item', {})], ['Olhando os anúncios de 2 item(ns) nos marketplaces', 'Olhando os anúncios de ? item(ns) nos marketplaces']);
@@ -386,7 +386,7 @@ const shDeMentira = (extra) => {
       const ev = res._txt.split('\n\n').filter((x) => x.startsWith('data: ')).map((x) => JSON.parse(x.slice(6)));
       assert.ok(ev.some((e) => e.t === 'fim') && !ev.some((e) => e.t === 'erro'), 'a pergunta não chegou ao fim: ' + res._txt.slice(0, 300));
       const p1 = rede.api[0], p2 = rede.api[1];
-      assert.deepStrictEqual(p1.tools.map((t) => t.name).slice(-3), ['anuncios_mercado_livre', 'saude_conta_shopee', 'anuncios_do_item']);
+      assert.deepStrictEqual(p1.tools.map((t) => t.name).slice(-4), ['anuncios_mercado_livre', 'saude_conta_shopee', 'anuncios_do_item', 'fatura_mercado_livre']);
       assert.ok(/anuncios_do_item/.test(p1.system));
       const voltou = JSON.parse(p2.messages[p2.messages.length - 1].content[0].content);
       assert.deepStrictEqual([voltou.mercado_livre.dias_de_visitas, voltou.mercado_livre.por_sku[0].anuncios[1].variacoes[0].sku, voltou.shopee.por_sku[1].anuncios[0].estoque.full_shopee, rede.ml.every((x) => x[1] === 'Bearer tk-da-good'), sh.vistos.every((v) => v[0] === 'shopee-raw')], [14, '10-furo-g24-180mm', 7, true, true]);
