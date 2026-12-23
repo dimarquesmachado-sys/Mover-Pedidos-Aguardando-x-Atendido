@@ -1,0 +1,98 @@
+{
+ "origem": "23/12 — 11 vendas da Magalu em dobro na AMBTotal (a linha do Bling no dia D e MG- no D+1): o dia da venda era cortado em UTC",
+ "testes": [
+  "scripts/teste-magalu-caca-dia-brasilia.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o dia volta a ser o corte em UTC (o bug)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const dv = _diaMl.diaSP(String(p.purchased_at || '')) || String(p.purchased_at || '').slice(0, 10);",
+   "para": "const dv = String(p.purchased_at || '').slice(0, 10);"
+  },
+  {
+   "nome": "c2 data solta fica sem dia",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const dv = _diaMl.diaSP(String(p.purchased_at || '')) || String(p.purchased_at || '').slice(0, 10);",
+   "para": "const dv = _diaMl.diaSP(String(p.purchased_at || '')) || '';"
+  },
+  {
+   "nome": "c3 a lista é pedida só até o próprio dia (a venda da noite some)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "'&desde=' + de + '&ate=' + ateUtc + '&paginas=40'",
+   "para": "'&desde=' + de + '&ate=' + ate + '&paginas=40'"
+  },
+  {
+   "nome": "c4 a conferência dos vizinhos não roda",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "    if (vivos.length && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(de || '')) && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(ate || ''))) {\n      const viz = new Set();",
+   "para": "    if (false) {\n      const viz = new Set();"
+  },
+  {
+   "nome": "c5 a cópia MG- vizinha segura a venda",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "          if (/^MG-/.test(String(l.numero_pedido || ''))) continue;",
+   "para": "          "
+  },
+  {
+   "nome": "c6 linha de dentro da janela conta como vizinha",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "          if (dL >= de && dL <= ate) continue;",
+   "para": "          "
+  },
+  {
+   "nome": "c7 linha sem dia conta como vizinha",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (!l || !l.numero_loja || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dL)) continue;",
+   "para": "if (!l || !l.numero_loja) continue;"
+  },
+  {
+   "nome": "c8 base fora do ar segue como se não houvesse vizinho",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (!Array.isArray(arrV)) { out.erro = 'não deu pra conferir na base as vendas da Magalu dos dias vizinhos (Supabase ' + ((rv && rv.status) || '?') + ')'; return out; }",
+   "para": "if (!Array.isArray(arrV)) { arrV = []; }"
+  },
+  {
+   "nome": "c9 a exceção do Supabase estoura",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "        } catch (e) { rv = { ok: false, status: 0, erro: String(e && e.message || e) }; }\n        let arrV = null;",
+   "para": "        } catch (e) { throw e; }\n        let arrV = null;"
+  },
+  {
+   "nome": "c10 o vizinho é só 1 dia pra trás… e nenhum pra frente",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "depois = _diaMl.diaSeguinte(_diaMl.diaSeguinte(ate));",
+   "para": "depois = ate;"
+  },
+  {
+   "nome": "c11 a janela dos vizinhos alcança longe demais",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "const antes = _diaMl.diaAnterior(_diaMl.diaAnterior(de)),",
+   "para": "const antes = '2026-01-01',"
+  },
+  {
+   "nome": "c12 o vizinho não tira a venda",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (viz.has(String(vivos[i2]._cod))) { vivos.splice(i2, 1); out.ja_no_bling_vizinho++; }",
+   "para": "if (viz.has(String(vivos[i2]._cod))) { out.ja_no_bling_vizinho++; }"
+  },
+  {
+   "nome": "c13 a pergunta dos vizinhos é de todos os canais",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "'&canal=eq.magalu' +\n            '&data_venda=gte.' + antes",
+   "para": "'' +\n            '&data_venda=gte.' + antes"
+  },
+  {
+   "nome": "c14 lote único (pedido demais numa URL)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "for (let i1 = 0; i1 < vivos.length; i1 += 40) {\n        const cods = vivos.slice(i1, i1 + 40)",
+   "para": "for (let i1 = 0; i1 < vivos.length; i1 += 4000) {\n        const cods = vivos.slice(i1, i1 + 4000)"
+  },
+  {
+   "nome": "c15 o financeiro é pedido antes de tirar os vizinhos",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (viz.size) {\n        for (let i2 = vivos.length - 1; i2 >= 0; i2--)",
+   "para": "      if (false) {\n        for (let i2 = vivos.length - 1; i2 >= 0; i2--)"
+  }
+ ]
+}
