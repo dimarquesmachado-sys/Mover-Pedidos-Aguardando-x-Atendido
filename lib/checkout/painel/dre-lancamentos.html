@@ -8,6 +8,8 @@
   OS LANÇAMENTOS DO DRE (23/12/2026 — docs/NORTE-DRE.md, D2), só admin: as despesas, as receitas e os saques de cada mês, previsto →
   confirmado, e o que se repete. As regras: lib/dre-lancamentos; as rotas: lib/checkout/rotas-dre. No notebook o formulário abre ao lado
   da lista; no celular, embaixo do que foi tocado. O dinheiro vai em centavos (inteiro).
+  D3 (23/12, com o print do Jodda da AMBTotal: "olha como é hj no jodda"): despesas, receitas e saques em grupos com o total, a busca e o
+  status; e os anexos — escolhidos no formulário, sobem no Salvar, um de cada vez (lib/dre-anexos).
 -->
 <style>
   :root{
@@ -39,6 +41,9 @@
   .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:120px;text-align:center;font-size:15px}
   .totais{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--calmo)} .totais b{color:var(--texto);font-variant-numeric:tabular-nums}
   .barra .principal{margin-left:auto}
+  .filtro{display:flex;gap:6px} .filtro input{width:190px} .filtro select{width:auto}
+  .grupo{display:flex;align-items:baseline;gap:8px;padding:4px 6px 5px;border-bottom:1px solid var(--linha);font-weight:600} .grupo span{color:var(--calmo);font-weight:400;font-size:13px} .grupo b{margin-left:auto;font-variant-numeric:tabular-nums}
+  .item + .grupo{margin-top:14px} .grupo + .item{border-top:0}
   .corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
   .corpo.aberto{grid-template-columns:minmax(0,1fr) 370px}
   .item{display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(0,1fr) 116px 100px;gap:10px;align-items:center;padding:7px 6px;border-top:1px solid var(--linha);cursor:pointer;border-radius:6px}
@@ -56,13 +61,16 @@
   .par{display:grid;grid-template-columns:1fr 1.15fr;gap:4px} .par select{padding:4px 2px}
   .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .anexo{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px} .anexo a,.anexo .arq{min-width:0;flex:1;overflow-wrap:anywhere} .anexo span{color:var(--calmo);white-space:nowrap} .anexo .arq{white-space:normal;color:var(--texto)} .anexo select{width:auto;min-height:30px;padding:2px} .anexo button{min-height:30px;width:30px;padding:0;color:var(--calmo)}
+  .cab-anexos{display:flex;align-items:center;gap:8px;color:var(--calmo);font-size:12px} form label.escolher{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap;color:var(--texto);border:1px solid var(--linha);background:var(--carta2);border-radius:7px;padding:5px 10px;cursor:pointer} .escolher input{position:absolute;opacity:0;width:1px;height:1px} .escolher:focus-within{outline:2px solid var(--girassol);outline-offset:1px}
   .hist{font-size:12px;color:var(--calmo);grid-column:1/-1} .hist div{padding:1px 0;overflow-wrap:anywhere}
   @media (max-width:860px){
     body{padding:0 10px 40px}
     .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px;white-space:nowrap} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px}
     .top nav{gap:12px;font-size:13px}
     button,select,input[type=text],input[type=date]{min-height:38px} select,input[type=text],input[type=date],textarea{font-size:16px}
-    .barra{gap:8px} .mes strong{min-width:84px} .totais{order:3;width:100%;gap:2px 14px;font-size:13px}
+    .anexo{flex-wrap:wrap;gap:2px 8px} .anexo a,.anexo .arq{flex:1 1 100%} .anexo > span{flex:1} .anexo select{flex:1} form label.liga{font-size:13px}
+    .barra{gap:8px} .mes strong{min-width:84px} .totais{order:3;width:100%;gap:2px 14px;font-size:13px} .filtro{order:4;width:100%} .filtro input{width:100%}
     .corpo.aberto{grid-template-columns:minmax(0,1fr)}
     .item{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px} .item .cat{grid-column:1;grid-row:2} .item .dia{display:none}
     .item .valor{grid-column:2;grid-row:1} .item .est{grid-column:2;grid-row:2} .item .est button{min-height:34px}
@@ -81,6 +89,7 @@
   <div class="barra">
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" aria-label="Mês seguinte">›</button></div>
     <div class="totais" id="totais"></div>
+    <div class="filtro"><input type="text" id="busca" placeholder="buscar…" aria-label="Buscar nos lançamentos do mês"><select id="status" aria-label="Status"><option value="">Todos</option><option value="previsto">Previstos</option><option value="confirmado">Confirmados</option></select></div>
     <button type="button" class="principal" data-acao="novo" id="novo" disabled>+ Lançamento</button>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
@@ -100,7 +109,7 @@ const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null;
 /* alvo: o mês que está vindo (null = nenhum): enquanto ele vem, a lista que está na tela é a do mês velho e não se mexe nela (Codex #1524) */
-/* aberto: null | { novo:true, pedido } | { id } — o que está no formulário */
+/* aberto: null | { novo:true, pedido, arquivos } | { id, arquivos } — o que está no formulário; `arquivos`: os escolhidos que ainda não subiram */
 
 async function api(caminho, corpo){
   let r;
@@ -127,11 +136,13 @@ function centavos(t){
 }
 const cat = (id) => D.categorias.find((c) => c.id === id) || { nome: id, tipo: 'despesa' };
 const socio = (id) => (D.socios.find((s) => s.id === id) || { nome: '' }).nome;
+const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const tamanho = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 const achar = (id) => D.lancamentos.concat(D.apagados).find((l) => l.id === id);
 
 function linha(l){
   const c = cat(l.categoria), atrasado = !l.apagado && l.status === 'previsto' && l.vencimento && l.vencimento < hoje();
-  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete ? '↻ todo mês' : ''].filter(Boolean).join(' · ');
+  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : ''].filter(Boolean).join(' · ');
   return '<div class="item' + (l.apagado ? ' riscado' : '') + (aberto && aberto.id === l.id ? ' sel' : '') + '" data-id="' + esc(l.id) + '" tabindex="0" role="button">' +
     '<div class="dia' + (atrasado ? ' vencido' : '') + '">' + venc + '</div>' +
     '<div><div class="nome">' + esc(l.descricao) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
@@ -144,22 +155,69 @@ function desenhar(){
   const t = D.totais, um = (nome, x) => '<span>' + nome + ' <b>' + reais(x.confirmado) + '</b>' + (x.previsto ? ' + ' + reais(x.previsto) + ' previstos' : '') + '</span>';
   $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '');
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
-  $('lista').innerHTML = (D.lancamentos.length ? D.lancamentos.map(linha).join('') : '<div class="vazio">Nada lançado em ' + mesBR(mes) + '.</div>') +
+  const q = simples($('busca').value), st = $('status').value;
+  const vistos = D.lancamentos.filter((l) => (!st || l.status === st) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
+  $('lista').innerHTML = ([['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques']].map(([tipo, nome]) => {
+    const g = vistos.filter((l) => cat(l.categoria).tipo === tipo);
+    return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + '</span><b>' + reais(g.reduce((s, l) => s + l.centavos, 0)) + '</b></div>' + g.map(linha).join('') : '';
+  }).join('') || '<div class="vazio">' + (D.lancamentos.length ? 'Nada com esse filtro' : 'Nada lançado') + ' em ' + mesBR(mes) + '.</div>') +
     (D.apagados.length ? '<details' + (verApagados ? ' open' : '') + '><summary>Apagados (' + D.apagados.length + ')</summary>' + D.apagados.map(linha).join('') + '</details>' : '');
   $('lista').hidden = false; $('novo').disabled = false;
 }
 function selecao(id, itens, v, vazio){ return '<select name="' + id + '"><option value="">' + vazio + '</option>' + itens + '</select>'; }
 const opcao = (x, v) => '<option value="' + esc(x.id) + '"' + (x.id === v ? ' selected' : '') + '>' + esc(x.nome) + '</option>';
+/* os anexos do formulário: os que já estão lá e os escolhidos que sobem no Salvar */
+const MAX_ANEXO = 10 * 1024 * 1024, ACEITOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+function desenharAnexos(l){
+  const tipos = D.tipos_anexo;
+  $('anexos').innerHTML = '<div class="cab-anexos">Anexos' + (l.apagado ? '' : '<label class="escolher">📎 Escolher<input type="file" id="arquivo" multiple accept="' + ACEITOS.join(',') + '"></label>') + '</div>' +
+    l.anexos.map((a) => '<div class="anexo"><a href="' + MOD + '/dre-anexo?id=' + encodeURIComponent(l.id) + '&amp;anexo=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a><span>' + esc(tipos[a.tipo]) + ' · ' + tamanho(a.bytes) + '</span>' +
+      (l.apagado ? '' : '<button type="button" data-acao="desanexar" data-id="' + esc(a.id) + '" aria-label="Tirar o anexo" title="Tirar">✕</button>') + '</div>').join('') +
+    aberto.arquivos.map((x, i) => '<div class="anexo"><div class="arq">' + esc(x.arquivo.name) + ' <span>' + tamanho(x.arquivo.size) + ' · sobe ao salvar</span></div><select data-arquivo="' + i + '" aria-label="O que é o anexo">' + Object.keys(tipos).map((t) => '<option value="' + t + '"' + (t === x.tipo ? ' selected' : '') + '>' + esc(tipos[t]) + '</option>').join('') + '</select>' +
+      '<button type="button" data-acao="desistir" data-id="' + i + '" aria-label="Não anexar" title="Não anexar">✕</button></div>').join('');
+}
+const palpite = (nome) => { const n = simples(nome); return /boleto|fatura/.test(n) ? 'boleto' : /comprov|recibo|pix/.test(n) ? 'comprovante' : /(^|[^a-z])(nf|nfe|nfse|danfe|nota)([^a-z]|$)/.test(n) ? 'nf' : 'outro'; };
+const doFormulario = () => (aberto && aberto.id ? achar(aberto.id) : { id: null, anexos: [], apagado: null });
+function escolheu(arquivos){
+  const fora = [];
+  for (const f of arquivos) {
+    if (!ACEITOS.includes(f.type)) fora.push(f.name + ' (só PDF ou imagem JPG, PNG, WebP)');
+    else if (f.size > MAX_ANEXO) fora.push(f.name + ' (passa de 10 MB)');
+    else if (!f.size) fora.push(f.name + ' (está vazio)');
+    else aberto.arquivos.push({ arquivo: f, tipo: palpite(f.name) });
+  }
+  desenharAnexos(doFormulario());
+  $('msg-form').textContent = fora.length ? 'Não dá pra anexar: ' + fora.join('; ') : ''; $('msg-form').className = 'msg toda' + (fora.length ? ' erro' : '');
+}
+async function enviarAnexo(l, x){
+  let r;
+  try {
+    r = await fetch(MOD + '/dre-anexo-enviar', { method: 'POST', credentials: 'same-origin', body: x.arquivo,
+      headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'x-dre-anexo': encodeURIComponent(JSON.stringify({ id: l.id, rev: l.rev, tipo: x.tipo, nome: x.arquivo.name.slice(-120) })) }, COM_CHAVE) });
+  } catch (e) { throw new Error('o envio caiu — tente de novo'); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || (r.status === 401 || r.status === 404 ? 'a sessão caiu' : 'HTTP ' + r.status));
+  return j.lancamento;
+}
+/* aberta pela chave, sem sessão: o link sozinho não leva a chave — o arquivo vem pelo fetch e abre na aba nova */
+async function abrirPelaChave(url){
+  const aba = window.open('', '_blank');
+  try {
+    const r = await fetch(url, { headers: COM_CHAVE, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const u = URL.createObjectURL(await r.blob()); if (aba) aba.location = u; else location.href = u;
+  } catch (e) { if (aba) aba.close(); dizer('Não abriu o anexo: ' + e.message, 'erro'); }
+}
 function abrir(o){
-  aberto = o; mexeu = false; dizer('');
-  const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', historico: [] } : achar(o.id);
+  aberto = Object.assign({ arquivos: [] }, o); mexeu = false; dizer('');
+  const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [] } : achar(o.id);
   if (!l) { fechar(); return; }
   const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).map((c) => opcao(c, l.categoria)).join('');
   const anos = []; for (let a = Math.min(2024, +l.mes.slice(0, 4)); a <= Math.max(+hoje().slice(0, 4) + 3, +l.mes.slice(0, 4)); a++) anos.push(a);
   $('lado').innerHTML = '<form id="form"><h2>' + (o.novo ? 'Novo lançamento' : l.apagado ? 'Lançamento apagado' : 'Lançamento') + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
     '<label class="toda">O que é<input type="text" name="descricao" maxlength="120" value="' + esc(l.descricao) + '"></label>' +
     '<label>Valor (R$)<input type="text" name="valor" inputmode="decimal" placeholder="0,00" value="' + (l.centavos ? reais(l.centavos) : '') + '"></label>' +
-    '<label>Empresa ou fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
+    '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
     '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
     '<label>Mês de referência<span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
@@ -168,12 +226,13 @@ function abrir(o){
     '<label class="toda">Observação<textarea name="obs" maxlength="500">' + esc(l.obs) + '</textarea></label>' +
     '<label class="liga"><input type="checkbox" name="confirmado"' + (l.status === 'confirmado' ? ' checked' : '') + '>Confirmado</label>' +
     (l.repete ? '<label class="liga"><input type="checkbox" name="proximos">Mudar os próximos</label>' : l.recorrente ? '' : '<label class="liga"><input type="checkbox" name="repete">Repete todo mês</label>') +
+    '<div class="toda" id="anexos"></div>' +
     '<div class="msg toda" id="msg-form" role="status" aria-live="polite"></div>' +
     '<div class="botoes">' + (l.apagado ? '<button type="button" class="principal" data-acao="restaurar">Restaurar</button>' : '<button type="submit" class="principal">Salvar</button>' +
       (o.novo ? '' : (l.repete ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + '<button type="button" class="perigo" data-acao="apagar">Apagar</button>')) + '</div>' +
-    (l.historico.length ? '<div class="hist">' + l.historico.slice(-6).reverse().map((h) => '<div>' + esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + h.por + ' ' + h.acao + (h.antes && h.antes.centavos ? ' (era ' + reais(h.antes.centavos) + ')' : '')) + '</div>').join('') + '</div>' : '') + '</form>';
+    (l.historico.length ? '<div class="hist">' + l.historico.slice(-6).reverse().map((h) => '<div>' + esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + h.por + ' ' + h.acao + (h.anexo ? ': ' + h.anexo : '') + (h.antes && h.antes.centavos ? ' (era ' + reais(h.antes.centavos) + ')' : '')) + '</div>').join('') + '</div>' : '') + '</form>';
   if (l.apagado) for (const e of $('form').elements) if (e.name) e.disabled = true;
-  socioAparece();
+  desenharAnexos(l); socioAparece();
   $('lado').hidden = false; $('corpo').className = 'corpo aberto';
   desenhar(); lugar();
   if (o.novo) $('form').elements.descricao.focus();
@@ -189,7 +248,8 @@ function lugar(){
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
 function socioAparece(){ const f = $('form').elements; $('campo-socio').hidden = !f.categoria.value || cat(f.categoria.value).tipo !== 'retirada'; }
 function fechar(){ aberto = null; mexeu = false; guardarLado(); $('lado').hidden = true; $('lado').innerHTML = ''; $('corpo').className = 'corpo'; if (D) desenhar(); }
-const podeSair = () => !mexeu || confirm('Sair sem salvar o que você digitou?');
+const temNovidade = () => mexeu || !!(aberto && aberto.arquivos.length);
+const podeSair = () => !temNovidade() || confirm('Sair sem salvar o que você digitou?');
 
 async function carregar(m, depois){
   const eu = ++vez;
@@ -201,29 +261,39 @@ async function carregar(m, depois){
   } catch (e) { if (eu === vez) { alvo = null; if (D) $('mes').textContent = mesBR(mes); dizer('Não carregou: ' + e.message, 'erro'); } }
   finally { if (eu === vez) { $('lista').inert = false; $('novo').disabled = !D; } }
 }
-async function gravar(corpo, feito){
+/* grava o lançamento (corpo null = só há anexo novo) e sobe os arquivos, um de cada vez: cada um leva a rev que o anterior deixou. O que
+   não subiu continua no formulário, reaberto, com o lançamento já salvo */
+async function gravar(corpo, feito, arquivos, reabrir){
   if (ocupado) return;
   ocupado = true; $('corpo').inert = true; $('novo').disabled = true;
   const diz = (t, tipo) => { const x = $('msg-form'); if (x && !$('lado').hidden) { x.textContent = t; x.className = 'msg toda' + (tipo ? ' ' + tipo : ''); } else dizer(t, tipo); };
   diz('salvando…');
   try {
-    const r = await api('/dre-lancamentos-gravar', corpo);
+    const faltam = (arquivos || []).slice(); let falha = null;
+    let l = corpo ? (await api('/dre-lancamentos-gravar', corpo)).lancamento : achar(aberto.id);
+    while (faltam.length) {
+      diz('enviando ' + faltam[0].arquivo.name + '…');
+      try { l = await enviarAnexo(l, faltam[0]); faltam.shift(); } catch (e) { falha = e; break; }
+    }
     fechar();
-    await carregar(mes);
-    if (!$('msg').textContent) dizer('✓ ' + feito + (r.lancamento.mes !== mes ? ' em ' + mesBR(r.lancamento.mes) : ''), 'ok');
+    await carregar(falha ? l.mes : mes);
+    if (falha || reabrir) abrir({ id: l.id, arquivos: faltam });
+    if (falha) { const t = 'O lançamento está salvo, mas "' + faltam[0].arquivo.name + '" não subiu: ' + falha.message; if ($('msg-form')) diz(t, 'erro'); else dizer(t, 'erro'); }
+    else if (!$('msg').textContent) dizer('✓ ' + feito + (l.mes !== mes ? ' em ' + mesBR(l.mes) : ''), 'ok');
   } catch (e) { diz('Não salvou: ' + e.message, 'erro'); }
   finally { ocupado = false; $('corpo').inert = false; $('novo').disabled = !D; if (D) { guardarLado(); desenhar(); lugar(); } }
 }
 function salvar(){
+  if (!aberto.novo && !mexeu) { if (aberto.arquivos.length) gravar(null, 'anexado', aberto.arquivos); else fechar(); return; }
   const f = $('form').elements, c = centavos(f.valor.value);
   const erro = !f.descricao.value.trim() ? 'escreva o que é' : c === null || c <= 0 ? 'confira o valor (ex.: 1.234,56)' : !f.categoria.value ? 'escolha a categoria' : '';
   if (erro) { $('msg-form').textContent = 'Falta: ' + erro; $('msg-form').className = 'msg toda erro'; return; }
   const dados = { categoria: f.categoria.value, socio: f.socio.value || null, fornecedor: f.fornecedor.value, descricao: f.descricao.value, centavos: c, mes: f.aa.value + '-' + f.mm.value,
     vencimento: f.vencimento.value || null, status: f.confirmado.checked ? 'confirmado' : 'previsto', obs: f.obs.value };
-  if (aberto.novo) { gravar({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, 'lançado'); return; }
+  if (aberto.novo) { gravar({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, 'lançado', aberto.arquivos); return; }
   const l = achar(aberto.id);
   if (!l) { $('msg-form').textContent = 'este lançamento não está mais na lista — recarregue a tela'; $('msg-form').className = 'msg toda erro'; return; }
-  gravar({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, 'salvo');
+  gravar({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, 'salvo', aberto.arquivos);
 }
 const numeroDoPedido = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
 function acao(a, id){
@@ -232,6 +302,13 @@ function acao(a, id){
   if (!D || alvo) return;
   if (a === 'novo') { if (podeSair()) { guardarLado(); abrir({ novo: true, pedido: numeroDoPedido() }); } return; }
   if (a === 'fechar') { if (podeSair()) fechar(); return; }
+  if (a === 'desistir') { aberto.arquivos.splice(+id, 1); desenharAnexos(doFormulario()); return; }
+  if (a === 'desanexar') {
+    const x = achar(aberto.id), an = x && x.anexos.find((y) => y.id === id); if (!an) return;
+    if (temNovidade()) { $('msg-form').textContent = 'salve o que você mudou antes de tirar um anexo'; $('msg-form').className = 'msg toda erro'; return; }
+    if (confirm('Tirar "' + an.nome + '"? O arquivo é apagado.')) gravar({ acao: 'desanexar', id: x.id, rev: x.rev, anexo: an.id }, 'anexo tirado', null, true);
+    return;
+  }
   const l = achar(id || (aberto && aberto.id)); if (!l) return;
   if (a === 'abrir') { if (aberto && aberto.id === l.id) { if (podeSair()) fechar(); } else if (podeSair()) { guardarLado(); abrir({ id: l.id }); } return; }
   if (a === 'confirmar') { if (podeSair()) { fechar(); gravar({ acao: 'status', id: l.id, rev: l.rev, status: 'confirmado' }, 'confirmado'); } return; }
@@ -242,12 +319,18 @@ function acao(a, id){
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest && ev.target.closest('button[data-acao]');
   if (b) { if (!b.disabled) acao(b.dataset.acao, b.dataset.id); return; }
+  const link = CHAVE && ev.target.closest && ev.target.closest('.anexo a'); if (link) { ev.preventDefault(); abrirPelaChave(link.href); return; }
   const i = ev.target.closest && ev.target.closest('.item'); if (i) acao('abrir', i.dataset.id);
 });
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('item')) { ev.preventDefault(); acao('abrir', ev.target.dataset.id); } });
 document.addEventListener('submit', (ev) => { ev.preventDefault(); if (!ocupado) salvar(); });
-document.addEventListener('input', (ev) => { if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') socioAparece(); } });
-window.addEventListener('beforeunload', (ev) => { if (mexeu) { ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('change', (ev) => { if (ev.target.id === 'arquivo' && aberto) escolheu([...ev.target.files]); });
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'busca' || ev.target.id === 'status') { if (D && !ocupado) { guardarLado(); desenhar(); if (aberto) lugar(); } return; }
+  if (ev.target.id === 'arquivo' || !aberto) return;   /* (o arquivo escolhido chega no change) */
+  if (ev.target.dataset && ev.target.dataset.arquivo) { aberto.arquivos[+ev.target.dataset.arquivo].tipo = ev.target.value; return; }
+  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') socioAparece(); } });
+window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
 carregar();
 </script>

@@ -174,7 +174,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];
     const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, querySelector: () => null, append() {}, prepend() {} });
-    const item = (id) => ({ id, rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'x', centavos: 1, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', historico: [], apagado: null });
+    const item = (id) => ({ id, rev: 1, categoria: 'aluguel', socio: null, fornecedor: '', descricao: 'x', centavos: 1, mes: '2026-12', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null });
     const resp = (m) => ({ ok: true, status: 200, json: async () => ({ ok: true, mes: m, lancamentos: [item('L-' + m)], apagados: [], totais: { despesa: { previsto: 1, confirmado: 0 }, receita: { previsto: 0, confirmado: 0 }, retirada: { previsto: 0, confirmado: 0 } }, categorias: cfg.categorias, socios: [] }) });
     const volta = () => new Promise((s) => setImmediate(s));
     const T1 = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { acao, ver: () => ({ mes, aberto, alvo }) };')({ getElementById: el, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, (u, o) => new Promise((ok, nao) => espera.push({ u, o, ok, nao })));
