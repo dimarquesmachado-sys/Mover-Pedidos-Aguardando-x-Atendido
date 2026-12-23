@@ -79,8 +79,8 @@
   {
    "nome": "q14 os avisos do produto somem",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "'<div>sem plano pra este produto</div>') + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
-   "para": "'<div>sem plano pra este produto</div>') + '</div>';"
+   "de": "'<div>sem plano pra este produto</div>') + jaEstaHtml(r) + av.map((x) => '<div class=\"pl-av\">⚠️ ' + esc(x) + '</div>').join('') + '</div>';",
+   "para": "'<div>sem plano pra este produto</div>') + jaEstaHtml(r) + '</div>';"
   },
   {
    "nome": "q15 as caixas viram peças",

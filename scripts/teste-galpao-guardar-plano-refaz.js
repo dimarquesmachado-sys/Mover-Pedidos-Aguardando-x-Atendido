@@ -16,6 +16,8 @@
      H  o plano que ainda está montando (a pessoa acabou de abrir) não é pedido por cima;
      I  a LISTA das notas também é lida de novo no relógio e na volta pra tela (a nota nova aparece; o que outro guardou conta); a leitura
         sozinha que falha não apaga a tela;
+     K  a posição que MUDOU numa atualização sozinha é avisada no plano (a hora, o produto, a de antes); sem mudança, sem aviso; o aviso
+        fica nas atualizações seguintes e some quando a pessoa fecha o plano; depois de um plano que parou, nada é dito (não se sabe);
      J  (o Codex, #1528) uma fila de perguntas só (a leitura nova mata a pergunta marcada pela anterior); a pergunta da leitura calada
         continua calada; a tela diz "Tela atualizada às HH:MM" quando se atualizou sozinha. */
 const assert = require('assert');
@@ -76,36 +78,51 @@ function montar(estado) {
     aberto: (id) => h().includes('data-acao="plano" data-id="' + id + '" aria-expanded="true"') };
 }
 
+/* a tela sem os avisos de "🔄 Mudou" (que citam a posição de ANTES): onde se confere que a posição velha saiu do plano */
+let p;
+const corpo = () => p.h().replace(/<div class="pl-it pl-mudou">.*?<\/div>/g, '');
+const avisos = () => (p.h().match(/<div class="pl-it pl-mudou">.*?<\/div>/g) || []);
+
 (async () => {
   /* ═══ A — o relógio ═══ */
   let notas = [nota(54, [it('LTJ40', 2)]), nota(44, [it('KJDD', 1)])];
   let pos = 'B-08-01-01', soltar = null;
   const est = { lista: () => ({ ok: true, notas, atualizado_em: EM, atualizando: false, leitura: null }),
     onde: (sku, qtd) => (soltar ? new Promise((ok) => soltar.push(() => ok(plano(sku, qtd, pos)))) : plano(sku, qtd, pos)) };
-  let p = montar(est); await folga();
+  p = montar(est); await folga();
   assert.deepStrictEqual(p.planos, ['LTJ40×2', 'KJDD×1'], 'ao abrir, um plano por nota (como sempre)');
   assert.ok(p.h().includes('<b class="nw">B-08-01-01</b>') && !/· às \d\d:\d\d: nada/.test(p.h()), 'o plano de quando abriu, sem a hora de refeito');
   assert.strictEqual(p.vigias(), 1, 'o vigia agendado uma vez');
   pos = 'C-03-02-01'; soltar = [];   /* o B-08 virou área de defeito (ou encheu): o servidor agora responde outra posição */
   await p.relogioDoPlano();
   assert.deepStrictEqual(p.planos.slice(2), ['LTJ40×2'], 'A — passou o prazo: o 1º plano aberto é pedido de novo (um por vez)');
-  assert.ok(p.h().includes('<b class="nw">B-08-01-01</b>') && !p.h().includes('montando o plano…') && !p.h().includes('C-03-02-01'), 'enquanto o novo não chega, o velho fica na tela (sem piscar)');
+  assert.ok(p.h().includes('<b class="nw">B-08-01-01</b>') && !corpo().includes('montando o plano…') && !corpo().includes('C-03-02-01'), 'enquanto o novo não chega, o velho fica na tela (sem piscar)');
   assert.strictEqual(p.vigias(), 2, 'o vigia se agenda de novo');
   soltar.shift()(); await folga();
   assert.deepStrictEqual(p.planos.slice(2), ['LTJ40×2', 'KJDD×1'], 'terminou o 1º: o 2º é pedido');
   assert.ok(/NF 054 <span class="sub">· às \d\d:\d\d: nada fica reservado<\/span><\/div>/.test(p.h()), 'o plano refeito diz a hora: ' + p.h().slice(p.h().indexOf('NF 054 <span'), p.h().indexOf('NF 054 <span') + 160));
   soltar.shift()(); await folga();
-  assert.ok(!p.h().includes('B-08-01-01') && (p.h().match(/<b class="nw">C-03-02-01<\/b>/g) || []).length === 2, 'os dois planos com a posição de agora; a velha saiu da tela');
+  assert.ok(!corpo().includes('B-08-01-01') && (p.h().match(/<b class="nw">C-03-02-01<\/b>/g) || []).length === 2, 'os dois planos com a posição de agora; a velha saiu da tela');
   assert.ok(p.aberto('54') && p.aberto('44'), 'os planos continuam abertos');
   soltar = null;
+  /* ═══ K — o aviso de que a posição MUDOU (o dono: "se … 1 posição muda, aí sim acho q vale avisar … se nada mudar, nada tb muda") ═══ */
+  assert.strictEqual(avisos().length, 2, 'K — mudou nos dois planos: um aviso em cada');
+  assert.ok(/^<div class="pl-it pl-mudou">🔄 <b>Mudou às \d\d:\d\d<\/b> · era <b class="nw">B-08-01-01<\/b><\/div>$/.test(avisos()[0]), 'o aviso diz a hora e a posição de antes (um produto só: sem repetir o SKU): ' + avisos()[0]);
+  { const dito = avisos().join(''); p.relogio.agora += 1; await p.relogioDoPlano();
+    assert.strictEqual(avisos().join(''), dito, 'a atualização seguinte sem mudança mantém o aviso (ele pode estar no caminho)'); }
+  assert.ok(/nada fica reservado<\/span><\/div><div class="pl-it pl-mudou">/.test(p.h()), 'o aviso vem no alto do plano, antes dos produtos');
+  await p.clicar({ acao: 'plano', id: '44' }); await p.clicar({ acao: 'plano', id: '44' });
+  assert.deepStrictEqual([avisos().length, p.aberto('44')], [1, true], 'fechou e abriu o plano: o aviso dele some (o plano é o de agora)');
+  await p.relogioDoPlano();
+  assert.strictEqual(avisos().length, 1, 'nada mudou: nenhum aviso novo (nada muda pro estoquista)');
 
   /* ═══ B — a tela escondida, e a volta ═══ */
   let antes = p.planos.length;
-  p.doc.hidden = true; await p.relogioDoPlano();
-  assert.deepStrictEqual([p.planos.length, p.vigias()], [antes, 3], 'B — a tela escondida não pede (e o vigia continua agendado)');
+  const vg = p.vigias(); p.doc.hidden = true; await p.relogioDoPlano();
+  assert.deepStrictEqual([p.planos.length, p.vigias()], [antes, vg + 1], 'B — a tela escondida não pede (e o vigia continua agendado)');
   p.doc.hidden = false; p.relogio.agora += 31000; pos = 'D-01-01-01'; await p.voltar();
   assert.strictEqual(p.planos.length, antes + 2, 'voltou pra tela depois de meio minuto: refaz');
-  assert.ok(p.h().includes('D-01-01-01') && !p.h().includes('C-03-02-01'));
+  assert.ok(p.h().includes('D-01-01-01') && !corpo().includes('C-03-02-01'));
   antes = p.planos.length; p.relogio.agora += 5000; await p.voltar();
   assert.strictEqual(p.planos.length, antes, 'voltou de novo 5 s depois: não pede outra vez');
   p.doc.hidden = true; p.relogio.agora += 600000; await p.voltar();
@@ -117,7 +134,7 @@ function montar(estado) {
   await p.recarregar(); await p.recarregar();
   assert.strictEqual(p.planos.length, antes, 'C — a lista que se atualiza sozinha não pede plano (o relógio é quem refaz)');
   await p.clicar({ acao: 'atualizar' });
-  assert.deepStrictEqual([p.planos.length, p.h().includes('E-02-01-01'), p.h().includes('D-01-01-01')], [antes + 2, true, false], 'o 🔄 Atualizar agora refaz os planos abertos');
+  assert.deepStrictEqual([p.planos.length, p.h().includes('E-02-01-01'), corpo().includes('D-01-01-01')], [antes + 2, true, false], 'o 🔄 Atualizar agora refaz os planos abertos');
 
   /* ═══ D — o fechado, o fechado no meio, a nota guardada ═══ */
   await p.clicar({ acao: 'plano', id: '44' });   /* a pessoa fechou o da 44 */
@@ -126,7 +143,7 @@ function montar(estado) {
   soltar = []; pos = 'F-01-01-01'; antes = p.planos.length; await p.relogioDoPlano();
   await p.clicar({ acao: 'plano', id: '54' });   /* fechou o da 54 com o refazer no ar */
   soltar.shift()(); await folga(); soltar = null;
-  assert.ok(!p.aberto('54') && !p.h().includes('F-01-01-01') && !p.h().includes('<div class="plano">'), 'fechado no meio do refazer: o que vinha é jogado fora (não reabre)');
+  assert.ok(!p.aberto('54') && !corpo().includes('F-01-01-01') && !corpo().includes('<div class="plano">'), 'fechado no meio do refazer: o que vinha é jogado fora (não reabre)');
   await p.clicar({ acao: 'plano', id: '54' }); await p.clicar({ acao: 'plano', id: '44' });
   assert.ok(p.aberto('54') && p.aberto('44') && p.h().includes('F-01-01-01'));
   notas = [nota(54, [it('LTJ40', 2)]), nota(44, [it('KJDD', 1, 1)], { completa: true })];   /* a 44 foi toda guardada (por outro) */
@@ -138,9 +155,14 @@ function montar(estado) {
   p = montar({ lista: est.lista, onde: (sku, qtd) => (pos ? plano(sku, qtd, pos) : null) }); pos = 'B-08-01-01'; await folga();
   assert.ok(p.h().includes('B-08-01-01'));
   pos = null; await p.relogioDoPlano();
-  assert.ok(p.h().includes('⚠️ O plano parou aqui: ') && !p.h().includes('B-08-01-01') && /· às \d\d:\d\d: nada/.test(p.h()), 'E — sem resposta: a tela diz que parou, e a posição velha não fica passando por nova');
+  assert.ok(p.h().includes('⚠️ O plano parou aqui: ') && !corpo().includes('B-08-01-01') && /· às \d\d:\d\d: nada/.test(p.h()), 'E — sem resposta: a tela diz que parou, e a posição velha não fica passando por nova');
   pos = 'C-03-02-01'; await p.relogioDoPlano();
-  assert.ok(p.h().includes('C-03-02-01') && !p.h().includes('O plano parou aqui'), 'o refazer seguinte conserta');
+  assert.ok(p.h().includes('C-03-02-01') && !corpo().includes('O plano parou aqui'), 'o refazer seguinte conserta');
+  assert.strictEqual(avisos().length, 0, 'depois de um plano que parou não se sabe o que mudou: sem aviso (nunca um chute)');
+  pos = 'D-01-01-01'; await p.relogioDoPlano();
+  assert.ok(avisos().length === 1 && avisos()[0].includes('era <b class="nw">C-03-02-01</b>'), 'e a mudança seguinte é dita');
+  pos = null; await p.relogioDoPlano();
+  assert.ok(p.h().includes('O plano parou aqui') && avisos().length === 1 && avisos()[0].includes('C-03-02-01'), 'o refazer que falha guarda o aviso que já havia');
 
   /* ═══ F — depois de guardar ═══ */
   notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01';
@@ -170,6 +192,31 @@ function montar(estado) {
   soltar.shift()(); await folga();
   assert.ok(p.h().includes('C-03-02-01') && p.planos.length === 3 && soltar.length === 0, 'o último vale');
 
+  /* (K) a nota de DOIS produtos: o aviso diz QUAL mudou */
+  notas = [nota(70, [it('AA1', 2), it('BB2', 3)])]; soltar = null; let muda = 'P-01-01-01';
+  p = montar({ lista: est.lista, onde: (sku, qtd) => plano(sku, qtd, sku === 'BB2' ? muda : 'Q-01-01-01') }); await folga();
+  muda = 'P-02-01-01'; await p.relogioDoPlano();
+  assert.deepStrictEqual(avisos().map((x) => x.replace(/\d\d:\d\d/, 'HH:MM')), ['<div class="pl-it pl-mudou">🔄 <b>Mudou às HH:MM</b> · <span class="nw">BB2</span>: era <b class="nw">P-01-01-01</b></div>'], 'dois produtos: só o que mudou é avisado, com o SKU dele');
+
+  /* (K, o Codex no #1540) um aviso POR PRODUTO: o de um não apaga o do outro; o mesmo produto mudando de novo troca o dele; o plano
+     que para no meio não deixa o aviso sem dizer de quem é; o produto todo guardado perde o aviso */
+  { const lim = (x) => x.replace(/\d\d:\d\d/, 'HH:MM').replace(/<\/?(div|b|span)[^>]*>/g, '');
+    const onde2 = { AA1: 'Q-01-01-01', BB2: 'P-02-01-01' }; let falha = null;
+    notas = [nota(71, [it('AA1', 2), it('BB2', 3)])];
+    p = montar({ lista: est.lista, onde: (sku, qtd) => (sku === falha ? null : plano(sku, qtd, onde2[sku])) }); await folga();
+    onde2.AA1 = 'Q-02-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-01-01-01']);
+    onde2.BB2 = 'P-03-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-01-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o BB2 mudou depois: o aviso do AA1 fica (um por produto)');
+    onde2.AA1 = 'Q-03-01-01'; await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-02-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o AA1 mudou de novo: o aviso DELE é trocado (a posição de antes é a última que a tela mostrou)');
+    falha = 'BB2'; await p.relogioDoPlano();
+    assert.ok(p.h().includes('O plano parou aqui'), 'o plano parou no BB2');
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · AA1: era Q-02-01-01', '🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o plano que parou no meio: os avisos ficam, cada um com o SKU dele (nunca o de um em cima do outro sem nome)');
+    falha = null; notas = [nota(71, [it('AA1', 2, 2), it('BB2', 3)])];   /* o AA1 foi todo guardado */
+    await p.recarregar(); await p.relogioDoPlano();
+    assert.deepStrictEqual(avisos().map(lim), ['🔄 Mudou às HH:MM · BB2: era P-02-01-01'], 'o produto todo guardado perde o aviso; a nota continua de vários produtos (o SKU segue dito)'); }
+
   /* ═══ H — o plano que a pessoa acabou de abrir (ainda montando) não é pedido por cima ═══ */
   notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null;
   p = montar(est); await folga();
@@ -179,7 +226,7 @@ function montar(estado) {
   await p.relogioDoPlano();
   assert.deepStrictEqual([p.planos.length, soltar.length], [2, 1], 'H — o plano que está montando já é o de agora: o relógio não pede outro por cima');
   soltar.shift()(); await folga();
-  assert.ok(p.h().includes('B-08-01-01') && !p.h().includes('montando o plano…') && !/· às \d\d:\d\d: nada/.test(p.h()), 'e ele termina, como o plano aberto no botão');
+  assert.ok(p.h().includes('B-08-01-01') && !corpo().includes('montando o plano…') && !/· às \d\d:\d\d: nada/.test(p.h()), 'e ele termina, como o plano aberto no botão');
   soltar = null;
 
   /* ═══ I — a LISTA também se atualiza sozinha (o dono: "faz a tela do A Guardar atualizar sozinha se ficar parada … ou toda vez q alguém a acessa") ═══ */

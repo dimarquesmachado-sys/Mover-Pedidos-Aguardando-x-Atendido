@@ -38,6 +38,8 @@
   (23/12) O PLANO ABERTO SE REFAZ SOZINHO (o dono: "se um prédio fica cheio, se é alterado, se excluído, se vira defeito, etc, enquanto não
   guardar, o sistema precisa tá lendo e se precisar, muda o local de onde guardar"): a cada 2 min com a tela à vista, ao voltar pra tela, no
   🔄 Atualizar agora e depois de cada guardado — ver `refazerPlanos`. Continua LEITURA: nada é reservado (scripts/teste-galpao-guardar-plano-refaz.js).
+  O QUE MUDOU É AVISADO (o dono: "se … 1 posição muda, aí sim acho q vale avisar … se nada mudar, nada tb muda pro estoquista"): o plano
+  refeito que trocou a posição de um produto diz "🔄 Mudou às HH:MM · era X" (com o SKU na nota de vários produtos) — ver `oQueMudou`.
   E A LISTA TAMBÉM (o dono: "faz a tela do A Guardar atualizar sozinha se ficar parada"): no mesmo relógio e na volta pra tela — `refrescar`.
 -->
 <style>
@@ -165,9 +167,11 @@
   /* 17/12 (passo 6g3b) — 📋 o plano da nota: embaixo dos botões da nota aberta, um produto por bloco, a divisão que se vê */
   .plano{border:1px solid var(--linha);border-radius:10px;background:var(--carta2);padding:8px 10px;margin:0 0 12px;font-size:13px;color:var(--calmo)}
   .plano b{color:var(--texto)} .plano .nw{white-space:nowrap}
+  .pl-ja{font-size:12px;color:var(--calmo)}   /* (23/12) por que não foi pra onde o produto já está */
   .pl-tit{font-weight:700;color:var(--texto)}
   .pl-it{border-top:1px solid var(--linha);padding:6px 0 4px;margin-top:6px}
   .pl-av{font-size:12px;color:var(--pedido)}
+  .pl-mudou{border:1px solid var(--girassol);border-radius:8px;padding:4px 8px;margin:4px 0;color:var(--texto);background:rgba(245,180,40,.12)}
   .pl-tot{border-top:1px solid var(--linha);padding-top:6px;margin-top:6px}
   .q-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .q-carta>.botoes button{flex:1 1 100%;font-size:17px}
@@ -746,6 +750,29 @@ async function montarPlano(n, p, vivo){
    por trás (sem piscar) e é trocado inteiro; o que a pessoa fechou continua fechado. O que não deu pra refazer é DITO no lugar do plano
    (nunca o velho passando por novo). Nada é reservado: quem trava a posição errada é o bipe, no servidor, como sempre. ═══ */
 const PLANO_REFAZ_MS = 120000, PLANO_VOLTA_MS = 30000;
+/* 23/12 — O AVISO DE QUE A POSIÇÃO MUDOU (o dono: "se o estoquista tiver a tela aberta no A GUARDAR, e nisso 1 posição muda, aí sim acho q
+   vale avisar. se não, deixa atualizando e já era. se nada mudar, nada tb muda pro estoquista e segue a vida"). O plano refeito é
+   comparado com o que estava na tela, produto por produto (as posições da casa, da reserva e das soltas): o que mudou fica DITO no plano,
+   com a posição de antes e a hora — e continua dito nas atualizações seguintes (ele pode estar no caminho), até a pessoa fechar o plano
+   ou guardar o produto todo.
+   Só compara o produto que tem resposta do servidor NOS DOIS planos: o que parou no meio (sem a resposta dele) não diz que mudou — não se
+   sabe — e o aviso que já havia fica */
+const posDoPlano = (p) => { const m = {}; for (const l of p.linhas) if (l.r && l.it) m[chave(l.it.codigo)] = { sku: l.it.codigo, pos: usadasDe(l.r).slice().sort().join(', ') }; return m; };
+/* (o Codex, #1540) um aviso POR PRODUTO, cada um com a hora dele: o que mudou agora entra (ou troca o dele), e os dos OUTROS produtos
+   ficam — numa nota de vários, o aviso de um não apaga o do outro. `pendentes`: os produtos que a nota ainda tem pra guardar — o aviso
+   do que já foi todo guardado sai */
+function oQueMudou(velho, novo, pendentes){
+  const a = posDoPlano(velho), b = posDoPlano(novo);
+  const avisos = (Array.isArray(velho.mudou) ? velho.mudou : []).filter((x) => pendentes.has(x.k));
+  for (const k of Object.keys(b)) {
+    if (!a[k] || a[k].pos === b[k].pos) continue;
+    const i = avisos.findIndex((x) => x.k === k), novoAviso = { k, sku: b[k].sku, era: a[k].pos, em: novo.refeito };
+    if (i >= 0) avisos[i] = novoAviso; else avisos.push(novoAviso);
+  }
+  return avisos.length ? avisos : null;
+}
+/* os produtos (com SKU) que a nota ainda tem pra guardar */
+const pendentesDe = (n) => new Set(n.itens.filter((it) => guardavel(it) && faltaDe(it) > 0).map((it) => chave(it.codigo)));
 let refazendo = false, refazerDeNovo = false, refazDepois = false, planoRefeitoEm = Date.now();
 async function refazerPlanos(){
   if (refazendo) { refazerDeNovo = true; return; }   /* (um por vez: o pedido que chega no meio roda depois. A fila dos planos que abrem sozinhos corre ao lado: ela só monta o que ainda não tem plano, e o que está montando não é refeito) */
@@ -759,7 +786,7 @@ async function refazerPlanos(){
         if (!velho || velho.carregando || !n) continue;   /* (o que ainda está montando já é o de agora; a nota sem o que guardar não pede nada: montarPlano só pede o que falta) */
         const p = { linhas: [], carregando: true, parado: null, refeito: new Date().toISOString() };
         await montarPlano(n, p, () => planos[id] === velho);
-        if (!p.carregando) { planos[id] = p; mostrar(ultima); }   /* (só termina — `carregando` false — o que ainda valia: o fechado no meio para montando e é jogado fora) */
+        if (!p.carregando) { p.mudou = oQueMudou(velho, p, pendentesDe(n)); planos[id] = p; mostrar(ultima); }   /* (só termina — `carregando` false — o que ainda valia: o fechado no meio para montando e é jogado fora) */
       }
     } while (refazerDeNovo);
   } finally { refazendo = false; planoRefeitoEm = Date.now(); }
@@ -781,6 +808,23 @@ function planoParte(l, emCaixas){
   if (inteiroPos(e.falta)) h += '<div class="pl-av">⚠️ ' + plural(e.falta, 'peça', 'peças') + ' sem lugar certo (sem medida, ou sem posição livre) — confira</div>';
   return h;
 }
+/* 23/12 — POR QUE NÃO FOI PRA ONDE O PRODUTO JÁ ESTÁ (o dono, com o KJDD-E-187 que já estava em D-18-01-02 e foi sugerido em B-08-01-01: "o
+   aonde guardar, sempre deve procurar guardar onde já tenha o produto no estoque. agrupando os SKUs juntos. Isso q tem q priorizar"). O
+   mesmo produto com espaço já é a 1ª escolha da conta; quando uma trava o tira de lá, o servidor diz qual (`onde_esta` de cada parte —
+   lib/galpao-guardar-onde) e a tela repete: a posição, quantas tem lá e o porquê. Nada é decidido aqui. Com caixas E soltas no plano, cada
+   linha diz de qual parte fala (a mesma posição pode servir pra uma e não pra outra). Até JA_ESTA_MAX linhas; o resto, contado */
+const JA_ESTA_MAX = 3;
+function jaEstaHtml(r){
+  const partes = [['📦', r && r.reserva], ['🧩', r && r.solta]].filter((x) => x[1]), duas = partes.length > 1, linhas = [];
+  for (const [marca, pt] of partes) {
+    for (const x of Array.isArray(pt.onde_esta) ? pt.onde_esta : []) {
+      if (!x || typeof x.codigo !== 'string' || !x.codigo || typeof x.motivo !== 'string' || !x.motivo) continue;
+      linhas.push('<div class="pl-ja">📍 ' + (duas ? marca + ' ' : '') + 'Já está em <b class="nw">' + esc(x.codigo) + '</b>' + (inteiroPos(x.qtd) ? ' (' + num(x.qtd) + ')' : '') + ', mas ' + esc(x.motivo) + '</div>');
+    }
+  }
+  const sobra = linhas.length - JA_ESTA_MAX;
+  return linhas.slice(0, JA_ESTA_MAX).join('') + (sobra > 0 ? '<div class="pl-ja">… e em mais ' + plural(sobra, 'posição', 'posições') + ' que também não ' + (sobra === 1 ? 'serve' : 'servem') + '</div>' : '');
+}
 function planoItemHtml(l){
   const nome = '<div><b>' + esc(l.it.descricao || l.it.codigo) + '</b> <span class="nw">· SKU ' + esc(l.it.codigo) + '</span>' + (l.falta ? ' <span class="nw">· ' + num(l.falta) + '</span>' : '') +
     (l.linhas > 1 ? ' <span class="nw">· ' + num(l.linhas) + ' linhas da nota</span>' : '') + '</div>';
@@ -792,12 +836,20 @@ function planoItemHtml(l){
   /* os avisos DESTE produto (a divisão e as partes), cada um uma vez; os gerais (o que não leu) vão no fim do plano */
   const av = [];
   for (const x of [].concat(d.avisos || [], (r.reserva && r.reserva.avisos) || [], (r.solta && r.solta.avisos) || [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
-  return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
+  return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + jaEstaHtml(r) + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
+}
+/* (23/12) a posição que MUDOU numa atualização sozinha: dita no alto do plano, com a de antes */
+function mudouHtml(p, n){
+  if (!p.mudou) return '';
+  /* (o Codex, #1540) o SKU só fica de fora na nota de UM produto só (quase toda devolução: cabe em uma linha no celular) — pela NOTA, não
+     pelo que o plano conseguiu montar: o plano que parou no meio não deixa o aviso de um produto em cima de outro sem dizer de quem é */
+  const varios = new Set(n.itens.filter(guardavel).map((it) => chave(it.codigo))).size > 1;
+  return p.mudou.map((x) => '<div class="pl-it pl-mudou">🔄 <b>Mudou às ' + esc(horaDe(x.em).slice(-5)) + '</b> · ' + (varios ? '<span class="nw">' + esc(x.sku) + '</span>: ' : '') + 'era ' + (x.era ? '<b class="nw">' + esc(x.era) + '</b>' : 'sem lugar') + '</div>').join('');
 }
 function planoHtml(n){
   const p = planos[n.id];
   if (!p || n.fora || n.completa) return '';   /* (a nota que saiu da lista do guardar — não vem, ou toda guardada — não mostra o plano velho) */
-  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + p.linhas.map(planoItemHtml).join('');
+  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + mudouHtml(p, n) + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
   /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */

@@ -1,0 +1,153 @@
+{
+ "origem": "23/12 — por que não foi pra onde o produto já está (o dono: 'sempre deve procurar guardar onde já tenha o produto no estoque')",
+ "testes": [
+  "scripts/teste-galpao-guardar-onde.js",
+  "scripts/teste-galpao-guardar-ja-esta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 o onde_esta nunca vem",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (t.motivo) onde_esta.push(",
+   "para": "    if (false) onde_esta.push("
+  },
+  {
+   "nome": "j2 a posição que ENTROU na sugestão também é dita",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (t.motivo) onde_esta.push({ codigo, qtd: dele.reduce((s, it) => s + (inteiroNaoNeg(it.qtd) || 0), 0), motivo: t.motivo });",
+   "para": "    onde_esta.push({ codigo, qtd: dele.reduce((s, it) => s + (inteiroNaoNeg(it.qtd) || 0), 0), motivo: t.motivo || 'x' });"
+  },
+  {
+   "nome": "j3 a casa dele é dita como trava",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (!dele.length || (casa && codigo === casa.codigo)) continue;",
+   "para": "    if (!dele.length) continue;"
+  },
+  {
+   "nome": "j4 posição sem o produto é dita",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (!dele.length || (casa && codigo === casa.codigo)) continue;",
+   "para": "    if (casa && codigo === casa.codigo) continue;"
+  },
+  {
+   "nome": "j5 a reserva no chão diz 'fica embaixo' da posição do chão",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  const zonasQueValeram = tentouChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;",
+   "para": "  const zonasQueValeram = zonas;"
+  },
+  {
+   "nome": "j6 a quantidade de lá é a de todo mundo (não a dele)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "motivo: t.motivo });\n  }\n  if (!sugestoes.length)",
+   "para": "motivo: t.motivo, qtd: ali.reduce((s, it) => s + (inteiroNaoNeg(it.qtd) || 0), 0) });\n  }\n  if (!sugestoes.length)"
+  },
+  {
+   "nome": "j7 fora de ordem",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  for (const codigo of Object.keys(posicoes).sort()) {\n    const ali = Array.isArray(ocup[codigo]) ? ocup[codigo] : [], dele = ali.filter(meu);\n    if (!dele.length ||",
+   "para": "  for (const codigo of Object.keys(posicoes).sort().reverse()) {\n    const ali = Array.isArray(ocup[codigo]) ? ocup[codigo] : [], dele = ali.filter(meu);\n    if (!dele.length ||"
+  },
+  {
+   "nome": "j8 a zona sem medida dita como 'no alto'",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      return { motivo: !q.zona ? 'falta a altura dela na 📏 Medidas (não se sabe se é embaixo ou no alto)'\n        : ZONAS_ALTO",
+   "para": "      return { motivo: ZONAS_ALTO"
+  },
+  {
+   "nome": "j9 a caixa fechada dita como 'solta' pra peça solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "      return { motivo: parte === 'solta' ? 'lá ele está em 📦 caixa fechada",
+   "para": "      return { motivo: parte !== 'solta' ? 'lá ele está em 📦 caixa fechada"
+  },
+  {
+   "nome": "j10 o solto e o outro tamanho trocados",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "        : dele.some((it) => it.master !== true) ? 'lá ele está em peça solta",
+   "para": "        : dele.every((it) => it.master === true) ? 'lá ele está em peça solta"
+  },
+  {
+   "nome": "j11 a bandeja e o porta-palete com o mesmo porquê",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "return { motivo: q.tipo === 'estante' ? 'a bandeja já tem outros 2 produtos junto' :",
+   "para": "return { motivo: false ? 'a bandeja já tem outros 2 produtos junto' :"
+  },
+  {
+   "nome": "j12 'nenhuma caixa' pra peça solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(parte === 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')",
+   "para": "(parte !== 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')"
+  },
+  {
+   "nome": "j13 o porquê do alto do A/B sem casa é o da peça solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(parte === 'solta' ? 'peça solta só vai onde a separação pega sem escada' :",
+   "para": "(true ? 'peça solta só vai onde a separação pega sem escada' :"
+  },
+  {
+   "nome": "t1 a tela não mostra",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " + jaEstaHtml(r) + av.map(",
+   "para": " + av.map("
+  },
+  {
+   "nome": "t2 a linha torta aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      if (!x || typeof x.codigo !== 'string' || !x.codigo || typeof x.motivo !== 'string' || !x.motivo) continue;",
+   "para": "      if (!x) continue;"
+  },
+  {
+   "nome": "t3 o porquê do servidor vira HTML",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "', mas ' + esc(x.motivo) + '</div>');",
+   "para": "', mas ' + x.motivo + '</div>');"
+  },
+  {
+   "nome": "t4 a parte é dita mesmo com uma só",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "duas = partes.length > 1, linhas = [];",
+   "para": "duas = true, linhas = [];"
+  },
+  {
+   "nome": "t5 a parte nunca é dita",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "duas = partes.length > 1, linhas = [];",
+   "para": "duas = false, linhas = [];"
+  },
+  {
+   "nome": "t6 sem teto de linhas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const JA_ESTA_MAX = 3;",
+   "para": "const JA_ESTA_MAX = 30;"
+  },
+  {
+   "nome": "t7 o resto não é contado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(sobra > 0 ? '<div class=\"pl-ja\">… e em mais '",
+   "para": "(false ? '<div class=\"pl-ja\">… e em mais '"
+  },
+  {
+   "nome": "t8 a quantidade torta aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(inteiroPos(x.qtd) ? ' (' + num(x.qtd) + ')' : '') + ', mas '",
+   "para": "(x.qtd ? ' (' + num(x.qtd) + ')' : '') + ', mas '"
+  },
+  {
+   "nome": "t9 o que não é lista derruba a tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    for (const x of Array.isArray(pt.onde_esta) ? pt.onde_esta : []) {",
+   "para": "    for (const x of pt.onde_esta || []) {"
+  },
+  {
+   "nome": "j14 o chão tentado sem achar lugar diz 'fica embaixo' (Codex #1556)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  const zonasQueValeram = tentouChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;",
+   "para": "  const zonasQueValeram = noChao ? ZONAS_ALTO.concat(ZONAS_BAIXO) : zonas;"
+  },
+  {
+   "nome": "j15 o chão dito tentado quando havia lugar no alto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    tentouChao = true;   /* (o Codex, #1556",
+   "para": "    tentouChao = true; } { tentouChao = true;  /* (o Codex, #1556"
+  }
+ ]
+}
