@@ -1,0 +1,74 @@
+'use strict';
+/* 23/12/2026 — O DRE DO MÊS, DA RECEITA À MARGEM (lib/dre-mes, D4 de docs/NORTE-DRE.md), com o código de produção.
+     A  a margem é a do dashboard, ao centavo, e a cascata fecha linha a linha; as despesas do ML são as que a tela soma;
+     B  um dinheiro, uma linha: consumo de Ads, recarga no repasse e crédito do ML ficam fora da soma; débito novo da Shopee não some;
+     C  a fonte que falta (caiu, sem o mês, pela metade, cortada) deixa a margem SEM número; o canal que a loja não usa não é falta;
+     D  a rota: só admin, o mês de São Paulo, mês futuro; os caminhos pedidos; E  o pedido por dentro: chave só no cabeçalho, prazo, fora do ar. */
+const assert = require('assert');
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const DM = require('../lib/dre-mes');
+const { chamar } = require('../lib/http/chamar-por-dentro');
+const c = (x) => JSON.parse(JSON.stringify(x));
+const vendas = () => ({ status: 200, corpo: { ok: true, truncado: false, canais: { ml: { pedidos: 5 }, shopee: { pedidos: 3 } }, totais: { faturamento: 1000.1, imposto: 100.03, custo: 300.07, frete: 50.11, comissao: 150, margem: 380.4, pedidos: 9, un_sem_custo: 0, pedidos_sem_imposto: 0,
+  fora_da_conta: { faturamento: 20.2, imposto: 2.02, custo: 6.06, frete: 1.01, linhas: 1, pedidos: 1 }, financeiro: { linhas: 9, completo: true, pedidos_nao_reais: 0 } } } });
+const ml = () => ({ status: 200, corpo: { ok: true, atualizado: 'x', cobre: { de: '2026-04-08', ate: '2026-12-23' }, categorias: { comissao: 99, frete: 10, credito: -7.7, ads: 28.47, full: 5.88, devolucao: 2, assinatura: 99, imposto: 0.23 } } });
+const shopee = () => ({ status: 200, corpo: { ok: true, atualizado: { carteira: 'x' }, carteira_desde: '2026-03-01', ads: { gasto: 75.83 }, carteira: { sai_do_bolso: 61.5, ads_pago_no_repasse: 12, por_tipo: { A: 1 }, custo_por_tipo: { SPM_DEDUCT: 30, ADS_TOPUP: 10, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 15, FBS_FEE: 4, TIPO_NOVO: 2.5 } } } });
+const monta = (x) => DM.montar(Object.assign({ mes: '2026-11', hoje: '2026-12-23', vendas: vendas(), ml: ml(), shopee: shopee() }, x));
+const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l ? l.centavos : undefined; };
+
+(async () => {
+  /* ═══ A ═══ */
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/)[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
+  assert.deepStrictEqual(DM.DO_ML.map((x) => x[0]).sort(), tela.sort(), 'as despesas do ML do DRE são as do dashboard');
+  let r = monta();
+  const noDashboard = Math.round((380.4 - (28.47 + 5.88 + 2 + 99 + 0.23) - 61.5) * 100);
+  assert.strictEqual(r.margem_contribuicao, noDashboard, 'a margem é a do card Lucro Bruto');
+  assert.strictEqual(r.margem_pedidos, 38040);
+  assert.strictEqual(r.linhas.reduce((s, l) => s + l.sinal * l.centavos, 0), r.margem_contribuicao, 'a cascata fecha ao centavo');
+  assert.deepStrictEqual([linha(r, 'receita_bruta'), linha(r, 'fora_da_conta'), linha(r, 'impostos'), linha(r, 'custo_mercadoria'), linha(r, 'fretes'), linha(r, 'tarifas')], [100010, 2020, 9801, 29401, 4910, 100010 - 2020 - 9801 - 29401 - 4910 - 38040]);
+  assert.strictEqual(r.margem_pct, Math.round(noDashboard / 100010 * 10000) / 100);
+  assert.ok(r.completa === false && r.avisos.some((a) => /1 pedido\(s\) ainda sem custo/.test(a)), 'venda fora da margem: diz, e não é completa');
+  { const x = vendas(); x.corpo.totais.fora_da_conta = { faturamento: 0, imposto: 0, custo: 0, frete: 0, pedidos: 0 }; const y = monta({ vendas: x }); assert.ok(y.completa === true && linha(y, 'fora_da_conta') === undefined && y.avisos.length === 0, JSON.stringify(y.avisos));
+    x.corpo.totais.financeiro.completo = false; assert.strictEqual(monta({ vendas: x }).completa, false); }
+
+  /* ═══ B ═══ */
+  assert.deepStrictEqual(['shopee_ads', 'shopee_devolucao', 'shopee_full', 'shopee_outros'].map((k) => linha(r, k)), [4000, 1500, 400, 250], 'a soma é o que saiu da carteira, com o tipo novo em outros');
+  assert.deepStrictEqual(r.informativo.map((x) => [x.id, x.centavos]), [['ml_credito', 770], ['shopee_ads_consumo', 7583], ['shopee_ads_repasse', 1200]]);
+  { const x = ml(); x.corpo.categorias.outros = 9; assert.ok(monta({ ml: x }).avisos.some((a) => /não reconhece.*NÃO está na margem/.test(a))); }
+
+  /* ═══ C ═══ */
+  const semNumero = (x, re) => { const y = monta(x); assert.strictEqual(y.margem_contribuicao, null); assert.strictEqual(y.margem_pct, null); assert.strictEqual(y.completa, false); assert.ok(re.test(y.avisos[0]), y.avisos[0]); return y; };
+  r = semNumero({ ml: { status: 500, corpo: { erro: 'disco' } } }, /fatura do Mercado Livre \(disco\)/); assert.ok(linha(r, 'ml_ads') === null && r.margem_pedidos === 38040, 'a linha fica sem número, não zero; a margem dos pedidos continua');
+  semNumero({ ml: { status: 0, corpo: null } }, /sem resposta/); semNumero({ ml: undefined }, /sem resposta/);
+  { const x = ml(); x.corpo.categorias = {}; semNumero({ ml: x }, /não está gravada/); const y = ml(); y.corpo.cobre.de = '2026-11-08'; semNumero({ ml: y }, /só está gravada a partir de 2026-11-08/); }
+  { const x = vendas(); x.corpo.truncado = true; semNumero({ vendas: x }, /cortada/); const y = vendas(); y.corpo.totais.margem = null; semNumero({ vendas: y }, /incompletos/); const z = vendas(); delete z.corpo.totais.fora_da_conta; semNumero({ vendas: z }, /incompletos/); }
+  { const x = shopee(); x.corpo.carteira.por_tipo = {}; semNumero({ shopee: x }, /não tem movimento/); const y = shopee(); y.corpo.carteira_desde = '2026-11-20'; semNumero({ shopee: y }, /a partir de 2026-11-20/); const z = shopee(); delete z.corpo.carteira.custo_por_tipo; semNumero({ shopee: z }, /incompleta/); }
+  { const v = vendas(); v.corpo.canais = { ml: { pedidos: 5 } }; const s = shopee(); s.corpo.carteira.por_tipo = {}; const y = monta({ vendas: v, shopee: s }); assert.ok(y.fontes.shopee.estado === 'nao_se_aplica' && y.margem_contribuicao !== null && !y.linhas.some((l) => l.grupo === 'shopee'), 'quem não vende na Shopee não tem falta'); }
+  assert.ok(monta({ mes: '2026-12' }).em_andamento && monta({ mes: '2026-12' }).completa === false);
+
+  /* ═══ D ═══ */
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dremes-')), pedidos = [];
+  const rota = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, readBody: async () => ({}), validarSessao: (k) => k, lerChaveAdmin: () => null, marca: { LOGO: '/l', PREFIXO: '/g', NOME: 'X' }, souAdmin: (n) => n === 'chefe', CACHE_DIR: dir, ligado: true,
+    agora: () => Date.parse('2027-01-01T01:00:00Z'), chamar: async (m, u) => { pedidos.push(m + ' ' + u); return u.includes('historico') ? vendas() : u.includes('ml-billing') ? ml() : shopee(); } });
+  const pede = async (q, quem) => { const res = {}; await rota({ headers: { cookie: quem } }, res, new URL('http://x/g/dre-mes-ler' + q), 'GET'); return res; };
+  assert.strictEqual((await pede('?mes=2026-11', 'zé')).st, 404); assert.strictEqual(pedidos.length, 0, 'quem não é admin nem dispara a leitura');
+  let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento], [200, '2026-12', true], 'ainda é dezembro em São Paulo');
+  assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31']);
+  for (const m of ['2027-01', '2026-13', 'x', '']) { x = await pede('?mes=' + m, 'chefe'); assert.strictEqual(x.st, 400, m); }
+  assert.strictEqual(pedidos.length, 3);
+  fs.rmSync(dir, { recursive: true, force: true });
+
+  /* ═══ E ═══ */
+  const vistos = [], s = http.createServer((req, res) => { vistos.push([req.url, req.headers['x-admin-key']]); if (req.url === '/pinga') { res.writeHead(200); const i = setInterval(() => res.write(' '), 20); res.on('close', () => clearInterval(i)); return; } res.end('{"ok":true}'); });
+  await new Promise((k) => s.listen(0, '127.0.0.1', k));
+  const antes = [process.env.PORT, process.env.ADMIN_KEY]; process.env.PORT = String(s.address().port); process.env.ADMIN_KEY = 'segredo-x';
+  assert.deepStrictEqual(await chamar('GET', '/a?b=1', null, 2000), { status: 200, corpo: { ok: true } }); assert.deepStrictEqual(vistos[0], ['/a?b=1', 'segredo-x'], 'a chave só no cabeçalho');
+  const lento = await Promise.race([chamar('GET', '/pinga', null, 200), new Promise((k) => setTimeout(() => k('preso'), 1500))]); assert.strictEqual(lento.status, 0, 'quem pinga pra sempre também cai no prazo');
+  delete process.env.ADMIN_KEY; assert.strictEqual((await chamar('GET', '/a')).status, 0);
+  process.env.ADMIN_KEY = 'segredo-x'; s.closeAllConnections(); await new Promise((k) => s.close(k)); assert.strictEqual((await chamar('GET', '/a', null, 1000)).status, 0, 'fora do ar não rejeita');
+  for (const [i, k] of ['PORT', 'ADMIN_KEY'].entries()) if (antes[i] === undefined) delete process.env[k]; else process.env[k] = antes[i];
+  console.log('ok — o DRE do mês: a margem é a do dashboard, a cascata fecha ao centavo, um dinheiro numa linha só, e a fonte que falta deixa a margem sem número');
+})().catch((e) => { console.error(e); process.exit(1); });

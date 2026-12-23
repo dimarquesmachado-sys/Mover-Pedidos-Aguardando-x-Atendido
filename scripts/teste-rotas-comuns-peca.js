@@ -54,6 +54,13 @@ for (const [emp, pasta, tag, arq] of EMP) {
     let _p = P[k].split("'cancelados-' + EMPRESA + '.json'").join("'cancelados-" + emp + ".json'").split('sellerMagalu(EMPRESA)').join("sellerMagalu('" + emp + "')")
       .split("(EMPRESA, 'etiqueta_anexada'").join("('" + emp + "', 'etiqueta_anexada'")
       .split('const { garantirTokenML } = mlTokenManager();').join("const { garantirTokenML } = require('../" + _dirML + "/mlTokenManager');");
+    if (k === 'GET /ml-billing-resumo') {
+      /* 23/12: ACRÉSCIMO de propósito nas três — a rota diz de quando a quando a fatura está gravada (`cobre`), pro DRE do mês não tomar
+         um mês pela metade por inteiro (provado em scripts/teste-dre-mes.js). Volta pro que a empresa tinha. */
+      const _l = _p.split('\n'), _n = _l.filter((x) => !/^\s*\/\* 23\/12: de quando a quando/.test(x) && !/^\s*const diasB = /.test(x));
+      assert.strictEqual(_l.length - _n.length, 2, emp + ': o acréscimo do /ml-billing-resumo mudou');
+      _p = _n.join('\n').replace(' cobre: diasB.length ? { de: diasB[0], ate: diasB[diasB.length - 1] } : null,', '');
+    }
     if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
       /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
          campos do card e vem ordenada (provado em scripts/teste-ml-aguardando-disponibilidade.js). Volta pro que a empresa tinha. */

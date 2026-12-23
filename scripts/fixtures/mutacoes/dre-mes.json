@@ -1,0 +1,63 @@
+{
+ "origem": "O DRE do mês, da receita à margem (D4) — o dono: \"não deixar duplicar\"",
+ "_nota": "lib/dre-mes, a rota e o pedido por dentro",
+ "testes": [
+  "scripts/teste-dre-mes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a fonte que falhou vira margem",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const margem = faltou.length ? null :",
+   "para": "const margem = false ? null :"
+  },
+  {
+   "nome": "m2 o consumo de Ads soma junto da recarga",
+   "arquivo": "lib/dre-mes.js",
+   "de": "informativo.push({ id: 'shopee_ads_consumo', nome: 'Ads da Shopee: consumo do crédito', centavos: ads,",
+   "para": "linhas.push({ grupo: 'shopee', sinal: -1, id: 'shopee_ads_consumo', nome: 'Ads da Shopee: consumo do crédito', centavos: ads,"
+  },
+  {
+   "nome": "m3 a venda fora da conta vira tarifa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "v.receita - f.receita - imp",
+   "para": "v.receita - imp"
+  },
+  {
+   "nome": "m4 mês sem fatura vira zero",
+   "arquivo": "lib/dre-mes.js",
+   "de": "fontes.mercado_livre = vendeu('ml') ? {",
+   "para": "fontes.mercado_livre = false ? {"
+  },
+  {
+   "nome": "m5 fatura pela metade passa por inteira",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (cobre && cobre.de > de && vendeu('ml'))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m6 o débito novo da Shopee some",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const c = id === 'shopee_outros' ? falta :",
+   "para": "const c = id === 'shopee_outros' ? 0 :"
+  },
+  {
+   "nome": "m7 leitura cortada vale",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const vendasOk = !!(v && f && !cortada &&",
+   "para": "const vendasOk = !!(v && f &&"
+  },
+  {
+   "nome": "m8 mês futuro",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (o.mes > o.hoje.slice(0, 7))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m9 o prazo não corta quem pinga",
+   "arquivo": "lib/http/chamar-por-dentro.js",
+   "de": "const relogio = setTimeout(() => req.destroy(new Error('a loja não respondeu a tempo')), prazoMs || 170000);",
+   "para": "const relogio = 0; req.setTimeout(prazoMs || 170000, () => req.destroy(new Error('a loja não respondeu a tempo')));"
+  }
+ ]
+}

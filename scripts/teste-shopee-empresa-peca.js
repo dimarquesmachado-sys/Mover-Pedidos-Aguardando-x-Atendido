@@ -54,7 +54,7 @@ const raiz = path.join(__dirname, '..');
     try { return require(arq); } finally { try { fs.unlinkSync(arq); } catch (e) {} for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
   };
   const { criarShopeeDaEmpresa } = require('../lib/checkout/shopee-empresa');
-  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora'].includes(k) ? undefined : v)));
+  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora', 'carteira_desde' /* 23/12: acréscimo de propósito nas três, pro DRE do mês — conferido logo abaixo */].includes(k) ? undefined : v)));
   // AMB: igual ao de antes
   process.env.AMBBKP_SHOPEE_SYNC_KEY = 'k-amb'; delete process.env.AMBBKP_SHOPEE_SYNC_LOJA; delete process.env.AMBBKP_SHOPEE_SYNC_URL;
   const velhoA = carregarAntigo('amb-checkout-offline', 'shopee-amb-antes.js');
@@ -63,6 +63,12 @@ const raiz = path.join(__dirname, '..');
   for (const k of Object.keys(va)) assert.deepStrictEqual(oa[k], va[k], 'AMB: ' + k + ' mudou em relação ao código de antes');
   assert.ok(oa.escrow.log.some((u) => u.includes('/amb/interno/escrow/SN1')), 'AMB: o escrow não foi na loja dela');
   assert.ok(oa['rota status'].v.c === 200, 'AMB: a rota de status não respondeu pro admin');
+  /* 23/12: o 1º dia da carteira gravada, no dia de Brasília (01:30 UTC do dia 4 ainda é dia 3) */
+  { const arqC = path.join(dir, '_shopee_carteira.json'), tinha = fs.existsSync(arqC) ? fs.readFileSync(arqC) : null;
+    assert.strictEqual(novoA.resumoShopee('2026-10-01', '2026-10-31').carteira_desde, null, 'sem carteira gravada: não inventa o dia');
+    fs.writeFileSync(arqC, JSON.stringify({ transacoes: { a: { quando: Date.parse('2026-10-09T12:00:00Z') / 1000, valor: -1, tipo: 'X' }, b: { quando: Date.parse('2026-10-04T01:30:00Z') / 1000, valor: -1, tipo: 'X' } } }));
+    assert.strictEqual(novoA.resumoShopee('2026-10-01', '2026-10-31').carteira_desde, '2026-10-03');
+    if (tinha) fs.writeFileSync(arqC, tinha); else fs.unlinkSync(arqC); }
   // Girassol: igual ao de antes, a não ser o que GANHA no resumo (o gasto de Ads)
   process.env.SHOPEE_SYNC_KEY = 'k-gir'; delete process.env.SHOPEE_SYNC_LOJA; delete process.env.SHOPEE_SYNC_URL;
   const velhoG = carregarAntigo('girassol-backup-offline', 'shopee-girassol-antes.js');
