@@ -2084,7 +2084,7 @@ function blingParecePaginaDeLogin(txt) {
   return /<html/i.test(t) && /login|senha|acesso/i.test(t);
 }
 
-async function blingUpload(cfg, nomeArquivo, buf) {
+async function blingUpload(cfg, nomeArquivo, buf, sinal) {
   const mp = blingMultipart(nomeArquivo, buf);
   const url = BLING_BASE + '/upload.restore.php?idEmpresa=' + encodeURIComponent(cfg.idEmpresa);
   const r = await fetch(url, {
@@ -2099,7 +2099,8 @@ async function blingUpload(cfg, nomeArquivo, buf) {
       'Referer': BLING_BASE + '/importador.notas.fiscais.lote.php',
       'User-Agent': cfg.ua()
     },
-    body: mp.corpo
+    body: mp.corpo,
+    signal: sinal
   });
   const txt = await r.text();
   if (blingParecePaginaDeLogin(txt)) throw new Error('COOKIE_EXPIRADO: o Bling devolveu a tela de login no upload');
@@ -2110,7 +2111,7 @@ async function blingUpload(cfg, nomeArquivo, buf) {
   return j.tmp;
 }
 
-async function blingProcessar(cfg, tmp, tipo) {
+async function blingProcessar(cfg, tmp, tipo, sinal) {
   const args = [tmp, tipo, String(cfg.loja), String(cfg.unidade), 'true', 'false'];
   //                                                              ^lancarContas ^lancarEstoque
   // lancarEstoque SEMPRE false: o estoque do Full esta no CD da Magalu, nao no galpao.
@@ -2129,7 +2130,8 @@ async function blingProcessar(cfg, tmp, tipo) {
       'Referer': BLING_BASE + '/importador.notas.fiscais.lote.php',
       'User-Agent': cfg.ua()
     },
-    body: corpo
+    body: corpo,
+    signal: sinal
   });
   const txt = await r.text();
   if (blingParecePaginaDeLogin(txt)) throw new Error('COOKIE_EXPIRADO: o Bling devolveu a tela de login ao processar');
@@ -2210,7 +2212,7 @@ function blingFatiar(itens, limite) {
 // Importa um ZIP inteiro no Bling. tipo: 'S' (saida) ou 'E' (entrada).
 // Manda SO as notas do tipo pedido — o Bling recusa as do outro tipo, mas
 // mandar so o certo deixa o retorno legivel e o arquivo menor.
-async function blingImportar(empresa, bufZip, tipo) {
+async function blingImportar(empresa, bufZip, tipo, sinal) {
   const cfg = BLING_IMP[empresa];
   if (!cfg) throw new Error('empresa sem configuração de Bling: ' + empresa);
   if (!cfg.cookie()) throw new Error('SEM_COOKIE: nenhum cookie do Bling salvo para ' + empresa + ' — cole em /magalu/nf-full/cookie?empresa=' + empresa);
@@ -2223,11 +2225,15 @@ async function blingImportar(empresa, bufZip, tipo) {
 
   const fatias = blingFatiar(itens, BLING_LIMITE);
   const lotes = [];
+  const vencido = () => { if (sinal && sinal.aborted) throw new Error('importação no Bling interrompida (o prazo acabou)'); };
   for (let i = 0; i < fatias.length; i++) {
+    /* prazo estourou: não começa lote novo — trabalho vencido não pode importar depois do lock solto */
+    vencido();
     const buf = nfMontarZip(fatias[i]);
     const nome = 'magalu-' + empresa + '-' + (tipo === 'E' ? 'entrada' : 'saida') + '-' + (i + 1) + '.zip';
-    const tmp = await blingUpload(cfg, nome, buf);
-    const resp = await blingProcessar(cfg, tmp, tipo);
+    const tmp = await blingUpload(cfg, nome, buf, sinal);
+    vencido();   /* o upload pode voltar depois do prazo: não submete a importação fiscal */
+    const resp = await blingProcessar(cfg, tmp, tipo, sinal);
     lotes.push({ lote: i + 1, arquivo: nome, notas: fatias[i].length, bytes: buf.length, http: resp.status, resumo: blingResumir(resp.texto) });
     if (i < fatias.length - 1) await new Promise(r => setTimeout(r, 3000));
   }
@@ -2302,8 +2308,34 @@ function nfGarantirDir() {
 }
 
 // Pede o link assinado, insistindo nos status que significam "espera um pouco".
-async function nfPedirLink(empresa, dIni, dFim) {
-  const tok = await getAccessToken(empresa);
+/* 23/12/2026 (Codex A090) — PRAZO EM TUDO QUE ESPERA A MAGALU. O "teto de ~17,5 min" abaixo somava só as esperas ENTRE as
+   tentativas: uma resposta (ou o corpo do ZIP) que nunca terminava não tinha prazo nenhum — a rodada ficava presa na 1ª
+   empresa pra sempre, a 2ª nunca era atendida, e como a trava (`nfRodando`) é uma só, nem a recuperação entrava. Agora:
+   cada tentativa do link tem prazo (cabeçalho + corpo), o download do ZIP tem prazo (cabeçalho + corpo), e a empresa
+   inteira tem um teto (`NF_PRAZOS.empresaMs`) — estourou, a chamada é ABORTADA, a empresa sai como falha e a rodada segue
+   pra próxima. A recuperação (lib/magalu-nf-saude) depois refaz só quem ficou sem verificação boa. */
+const NF_PRAZOS = { tentativaMs: 90000, downloadMs: 5 * 60000, empresaMs: 30 * 60000, entreEmpresasMs: 120000 };
+/* o que a rodada usa de fora — trocável só no teste */
+const _nfDeps = { fetch: (...a) => fetch(...a), token: (e) => getAccessToken(e), dormir: (ms) => new Promise((r) => setTimeout(r, ms)) };
+/* roda `fn(sinal)` com prazo: estourou (ou o sinal de fora abortou), aborta a chamada e lança — mesmo que `fn` ignore o
+   sinal e nunca termine */
+function nfComPrazo(fn, ms, oQue, sinalDeFora) {
+  if (sinalDeFora && sinalDeFora.aborted) { const e = new Error(oQue + ' interrompido (o prazo da empresa acabou)'); e.prazo = true; return Promise.reject(e); }   /* nem começa */
+  const ac = new AbortController();
+  let tm = null, aoAbortar = null;
+  const corte = new Promise((_, rej) => {
+    const estourar = (motivo) => { const e = new Error(motivo); e.prazo = true; try { ac.abort(); } catch (x) {} rej(e); };
+    tm = setTimeout(() => estourar(oQue + ' não terminou em ' + Math.round(ms / 1000) + ' s'), ms);
+    if (sinalDeFora) {
+      aoAbortar = () => estourar(oQue + ' interrompido (o prazo da empresa acabou)'); sinalDeFora.addEventListener('abort', aoAbortar, { once: true });
+    }
+  });
+  const trabalho = Promise.resolve().then(() => fn(ac.signal));
+  trabalho.catch(() => {});   /* a que perdeu a corrida não vira rejeição solta */
+  return Promise.race([trabalho, corte]).finally(() => { clearTimeout(tm); if (sinalDeFora && aoAbortar) sinalDeFora.removeEventListener('abort', aoAbortar); });
+}
+async function nfPedirLink(empresa, dIni, dFim, sinal) {
+  const tok = await nfComPrazo(() => _nfDeps.token(empresa), NF_PRAZOS.tentativaMs, 'o token da Magalu', sinal);
   const alvo = 'https://api.magalu.com/seller/v1/invoices/fulfillment'
              + '?start_date=' + encodeURIComponent(dIni) + '&end_date=' + encodeURIComponent(dFim);
   // O 429 da Magalu vem da BORDA (a resposta traz cabecalhos x-goog-* e um
@@ -2318,9 +2350,17 @@ async function nfPedirLink(empresa, dIni, dFim) {
   const esperas = [0, 30000, 60000, 120000, 240000, 300000, 300000];
   const historico = [];
   for (let i = 0; i < esperas.length; i++) {
-    if (esperas[i]) await new Promise(r => setTimeout(r, esperas[i]));
-    const r = await fetch(alvo, { headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/json' } });
-    const txt = await r.text();
+    await nfComPrazo(() => _nfDeps.dormir(esperas[i]), esperas[i] + 60000, 'a espera entre tentativas', sinal);   /* (com o teto da empresa estourado, lança aqui) */
+    /* A090: a tentativa inteira (cabeçalho E corpo) tem prazo; estourou = mais uma tentativa transitória, como o 408 */
+    let r, txt;
+    try {
+      const rt = await nfComPrazo(async (s) => { const x = await _nfDeps.fetch(alvo, { headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/json' }, signal: s }); return { x, t: await x.text() }; }, NF_PRAZOS.tentativaMs, 'a resposta da Magalu', sinal);
+      r = rt.x; txt = rt.t;
+    } catch (e) {
+      if (!(e && e.prazo)) throw e;               /* (o teto da EMPRESA estourando cai na espera da volta seguinte, que lança) */
+      historico.push('sem resposta');
+      continue;
+    }
     historico.push(r.status);
     if (r.status === 200) {
       let j = null; try { j = JSON.parse(txt); } catch (e) {}
@@ -2345,17 +2385,20 @@ async function nfPedirLink(empresa, dIni, dFim) {
     }
   }
   const minutos = Math.round(esperas.reduce((a, b) => a + b, 0) / 60000);
-  const soGerando = historico.every(h => h === 408 || h === 502 || h === 503 || h === 504 || h === 429);
+  const soGerando = historico.every(h => h === 408 || h === 502 || h === 503 || h === 504 || h === 429 || h === 'sem resposta');
   throw new Error('a Magalu nao devolveu o link em ' + esperas.length + ' tentativas ao longo de ~' + minutos + ' min (status: ' + historico.join(', ') + ')' +
     (soGerando ? '. Ela ainda esta GERANDO o pacote — a geracao continua la mesmo depois de eu desistir; espere alguns minutos e rode de novo, ou deixe a proxima rodada automatica pegar' : ''));
 }
 
 // Pede o link e baixa o ZIP. Devolve o Buffer.
-async function nfBaixarZip(empresa, dIni, dFim) {
-  const info = await nfPedirLink(empresa, dIni, dFim);
-  const rz = await fetch(info.link);
-  if (!rz.ok) throw new Error('o link assinado devolveu HTTP ' + rz.status);
-  const buf = Buffer.from(await rz.arrayBuffer());
+async function nfBaixarZip(empresa, dIni, dFim, sinal) {
+  const info = await nfPedirLink(empresa, dIni, dFim, sinal);
+  /* A090: o download tem prazo, e o prazo cobre o CORPO (era aqui que um pacote que nunca terminava prendia a rodada) */
+  const buf = await nfComPrazo(async (s) => {
+    const rz = await _nfDeps.fetch(info.link, { signal: s });
+    if (!rz.ok) throw new Error('o link assinado devolveu HTTP ' + rz.status);
+    return Buffer.from(await rz.arrayBuffer());
+  }, NF_PRAZOS.downloadMs, 'o download do pacote da Magalu', sinal);
   // ZIP comeca com PK — se nao comecar, veio outra coisa
   if (!(buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4B)) {
     throw new Error('o que voltou nao e um ZIP (' + buf.length + ' bytes): ' + buf.toString('utf8').slice(0, 150));
@@ -2468,8 +2511,11 @@ async function nfRotina(origem, quais) {
 
   const lista = nfEmpresasDaRodada(quais);
   for (const emp of lista) {
+    /* A090: o teto da EMPRESA — estourou, tudo o que ela esperava é abortado, ela sai como falha e a rodada segue */
+    const acEmp = new AbortController();
+    const tmEmp = setTimeout(() => { try { acEmp.abort(); } catch (x) {} }, NF_PRAZOS.empresaMs);
     try {
-      const buf = await nfBaixarZip(emp, de, ate);
+      const buf = await nfBaixarZip(emp, de, ate, acEmp.signal);
       const nome = emp + '-' + carimbo + '.zip';
       fs.writeFileSync(path.join(NF_DIR, nome), buf);
       const cont = nfContar(buf);
@@ -2479,7 +2525,7 @@ async function nfRotina(origem, quais) {
       // So manda pro Bling sozinho se BLING_IMPORT_AUTO=1. Desligado por padrao
       // de proposito: primeiro ele testa na mao pelo painel e confere o retorno.
       if (process.env.BLING_IMPORT_AUTO === '1' && BLING_IMP[emp] && BLING_IMP[emp].cookie()) {
-        try { linha.bling = await blingImportar(emp, buf, 'S'); }
+        try { linha.bling = await nfComPrazo((s) => blingImportar(emp, buf, 'S', s), NF_PRAZOS.downloadMs, 'a importação automática no Bling', acEmp.signal); }
         catch (e) { linha.bling = { erro: String(e.message || e) }; console.error('[magalu-nf] bling ' + emp + ':', e.message); }
       }
       resultado.push(linha);
@@ -2492,12 +2538,12 @@ async function nfRotina(origem, quais) {
         resultado.push({ empresa: emp, ok: true, vazio: true, notas: { saida: 0, entrada: 0 } });
         console.log('[magalu-nf] (' + origem + ') ' + emp + ': sem notas no periodo ' + de + ' a ' + ate);
       } else {
-        resultado.push({ empresa: emp, ok: false, erro: String(e.message || e) });
+        resultado.push({ empresa: emp, ok: false, erro: String(e.message || e), prazo: (e && e.prazo) ? true : undefined });
         console.error('[magalu-nf] (' + origem + ') ' + emp + ' FALHOU:', e.message);
       }
-    }
+    } finally { clearTimeout(tmEmp); }
     // espaco entre empresas: o endpoint devolve 429 se chamar em sequencia
-    if (emp !== lista[lista.length - 1]) await new Promise(r => setTimeout(r, 120000));   // 2 min: as duas empresas disputam o mesmo orcamento de IP
+    if (emp !== lista[lista.length - 1]) await _nfDeps.dormir(NF_PRAZOS.entreEmpresasMs);   // 2 min: as duas empresas disputam o mesmo orcamento de IP
   }
   return { periodo: { de, ate }, resultado };
 }
@@ -2643,4 +2689,5 @@ async function coletarCancelados(empresa, dias, opcoes) {
   return { ok: !falhou, empresa: emp, dias: total, paginas, vistos, novos, truncou, guardados: Object.keys(g.pedidos).length, erro: falhou || null };
 }
 
-module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie };
+module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
+  _interno: { blingImportar, nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };

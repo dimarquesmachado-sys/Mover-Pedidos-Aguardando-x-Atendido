@@ -103,7 +103,7 @@ Jodda foi exigida pra conectar; quem usa o conector só lê (toda escrita lá pe
 | 13 | **Ads da Shopee, TikTok e Amazon na mesma régua** | Shopee por produto (com o não atribuído à parte), TikTok pela recarga, Amazon só gasto/TACOS; a cobertura "contas com Ads × contas vendendo" | idem, contra `resumo_ads` |
 | 14 | **Curva ABC e a ação por produto** | ABC por faturamento ou unidades; a ação ("campeão", "revisar", "parar"…) a partir da margem mínima/ideal e da variação — vira o rótulo que o Vendedor Piloto já usa | a lista bate com `consultar_produtos` (abc e lista) |
 | 15 | **Cancelamentos** | taxa e prejuízo de cancelamento por marketplace, produto, logística e UF (já temos a varredura dos cancelados — falta a análise) | contra `cancelamentos` |
-| 16 | **DRE por empresa** | a cascata acima, mês a mês, com ponto de equilíbrio e margem de segurança; imposto estimado × DAS | contra `consultar_financas` (AMBTotal) |
+| 16 | **DRE por empresa** | a cascata acima, mês a mês, com ponto de equilíbrio e margem de segurança; imposto estimado × DAS | contra `consultar_financas` (AMBTotal) — desdobrado em `docs/NORTE-DRE.md` (23/12) |
 
 ## Foto de referência — Jodda, AMBTotal, 01 a 21/12/2026 (prints do dono, 22/12)
 

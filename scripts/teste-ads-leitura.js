@@ -23,8 +23,13 @@ const cli = (t, m) => L.criar(Object.assign({ empresa: 'gira', site: 'MLB', adve
 const erro = async (p, codigo) => { try { await p; } catch (e) { assert.strictEqual(e.codigo, codigo, e.message); return e; } assert.fail('devia falhar com ' + codigo); };
 
 (async () => {
-  /* 1. a trava da fase: sem o modo simulado, nada é criado */
-  for (const modo of [undefined, 'real', 'producao', 'SIMULADO']) assert.throws(() => cli(simulado([]), { modo }), /só o modo SIMULADO/);
+  /* 1. a trava: modo desconhecido nada cria; o REAL só na empresa autorizada (23/12: a Girassol) e com a chave geral ligada */
+  for (const modo of [undefined, 'producao', 'SIMULADO', 'REAL']) assert.throws(() => cli(simulado([]), { modo }), /modo desconhecido/);
+  assert.strictEqual(cli(simulado([]), { modo: 'real' }).empresa, 'girassol');
+  for (const empresa of ['good', 'amb']) assert.throws(() => cli(simulado([]), { modo: 'real', empresa }), /leitura REAL não autorizada/);
+  assert.deepStrictEqual(L.LEITURA_REAL_AUTORIZADA, ['girassol'], 'empresa nova só com a autorização dela no documento');
+  process.env.ADS_LEITURA_REAL = 'desligada';
+  try { assert.throws(() => cli(simulado([]), { modo: 'real' }), /desligada/); } finally { delete process.env.ADS_LEITURA_REAL; }
   assert.throws(() => cli(simulado([]), { empresa: 'xpto' }), /fora do cadastro/);
   assert.throws(() => cli(null), /sem o transporte/);
   assert.throws(() => cli(simulado([]), { site: 'BR' }), /site inválido/);
@@ -128,5 +133,5 @@ const erro = async (p, codigo) => { try { await p; } catch (e) { assert.strictEq
     try { assert.throws(() => L.montarUrl('_teste', { site: 'MLB' }), (e) => e.codigo === 'ROTA_DESLIGADA'); } finally { delete L.ROTAS._teste; }
     assert.ok(L.montarUrl('campanhas', { site: 'MLB', advertiser: '1' }).endsWith('/advertising/MLB/advertisers/1/product_ads/campaigns/search'));
   }
-  console.log('ok — leitura de Product Ads: só simulado, só rotas vigentes (campanhas e Ad Groups, api-version 2), lista negra, paginação sem lista incompleta, erros conclusivos × não sei, janela de 90 dias, métricas da documentação e null nunca vira zero');
+  console.log('ok — leitura de Product Ads: simulado, e real só na empresa autorizada; só rotas vigentes (campanhas e Ad Groups, api-version 2), lista negra, paginação sem lista incompleta, erros conclusivos × não sei, janela de 90 dias, métricas da documentação e null nunca vira zero');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
