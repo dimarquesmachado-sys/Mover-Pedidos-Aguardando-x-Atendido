@@ -123,15 +123,16 @@ const IT = (sku, boas, defeito, indefinido, sem) => ({ sku, boas: boas || 0, def
     22: NOTA(22, [{ codigo: 'IMP-B', descricao: 'Importado', unidade: 'PC', quantidade: 5, cfop: '3101', gtin: null }, { codigo: 'DEV-B', descricao: 'Devolvido', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
     23: NOTA(23, [{ codigo: 'DEV-C', descricao: 'Sem triagem', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
     24: NOTA(24, [{ codigo: 'DEV-D', descricao: 'Sem resposta', unidade: 'PC', quantidade: 2, cfop: '1202', gtin: null }]),
+    25: NOTA(25, [{ codigo: 'DEV-E', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }, { codigo: 'DEV-E', descricao: 'Duas linhas', unidade: 'PC', quantidade: 1, cfop: '1202', gtin: null }]),
   };
-  const blingGet = async (c) => (/^\/nfe\?tipo=0&situacao=6&/.test(c) && /pagina=1$/.test(c) ? { ok: true, status: 200, data: { data: [21, 22, 23, 24].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-21 20:26:02' })) } }
+  const blingGet = async (c) => (/^\/nfe\?tipo=0&situacao=6&/.test(c) && /pagina=1$/.test(c) ? { ok: true, status: 200, data: { data: [21, 22, 23, 24, 25].map((id) => ({ id, numero: '0' + id, serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-21 20:26:02' })) } }
     : /^\/nfe\/\d+$/.test(c) ? { ok: true, status: 200, data: { data: det[c.split('/')[2]] } } : { ok: true, status: 200, data: { data: [] } });
   let relogio = Date.parse('2026-12-22T13:00:00Z'), envioN = 0;
   const novoEnvio = () => 'gua-' + String(++envioN).padStart(8, '0');
   for (const id of ['gira', 'good']) {
     const cache = path.join(dir, id); fs.mkdirSync(cache);
     const perguntas = [];
-    let respostas = { 21: T([IT('dev-a', 2, 1)]), 22: T([IT('DEV-B', 2, 0)]), 23: ST };
+    let respostas = { 21: T([IT('dev-a', 2, 1)]), 22: T([IT('DEV-B', 2, 0)]), 23: ST, 25: T([IT('DEV-E', 1, 1)]) };
     const montar = (extra) => RE.criar(Object.assign({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo,
       validarSessao: (c) => { const m = /u=([A-Za-z]+)/.exec(c || ''); return m ? { nome: m[1] } : null; }, CACHE_DIR: cache, blingGet, empresaId: id, agora: () => (relogio += 1000),
       souAdmin: (n) => n === 'chefe', depoisDaEntrada: async () => null, ehDefeito: (c) => c === 'K-09-01-01', erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }),
@@ -181,6 +182,14 @@ const IT = (sku, boas, defeito, indefinido, sem) => ({ sku, boas: boas || 0, def
     r = await gd({ nota: '23', qtd: 1 }, 'chefe');
     assert.ok(r.st === 200 && /pelo admin/.test(r.o.triagem_aviso), '⚠️ ' + id + ': sem triagem, o ADMIN guarda em posição boa, com o aviso: ' + JSON.stringify(r.o.triagem_aviso));
     assert.strictEqual(onde('DEV-C'), BOA + ':1 ' + DEF + ':1');
+
+    /* o MESMO SKU em duas linhas da nota: a franquia da triagem (1 boa + 1 com defeito) é do SKU, não da linha (Codex #1488) */
+    r = await gd({ nota: '25', item: 0, qtd: 1 });
+    assert.strictEqual(r.st, 200, id + ': a 1ª linha usa a boa aprovada');
+    r = await gd({ nota: '25', item: 1, qtd: 1 });
+    assert.ok(r.st === 409 && r.o.triagem === true && onde('DEV-E') === BOA + ':1', '⚠️ ' + id + ': a 2ª linha do mesmo SKU NÃO gasta a mesma boa de novo: ' + r.st + ' ' + (r.o && r.o.erro));
+    r = await gd({ nota: '25', item: 1, qtd: 1, codigo: DEF, defeito: true });
+    assert.strictEqual(r.st, 200, id + ': a 2ª linha, a com defeito, na área de defeito');
 
     /* não sei (o Devoluções não respondeu, ou a peça estourou): não guarda — 409 (o servidor decidiu), nunca "sem triagem" */
     for (const ruim of [{ ok: false, erro: 'não consegui perguntar ao Devoluções o que a triagem decidiu (passou do prazo) — tente de novo' }, new Error('boom ' + CHAVE)]) {

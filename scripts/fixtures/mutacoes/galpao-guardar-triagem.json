@@ -23,6 +23,12 @@
    "para": "jaBoa: 0,"
   },
   {
+   "nome": "m3b só a linha atual conta (a 2ª linha do mesmo SKU gasta a franquia de novo)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (x && x.codigo === it.codigo && ehDevolucao(x.cfop)) mesmas.add(k); });",
+   "para": "if (k === i) mesmas.add(k); });"
+  },
+  {
    "nome": "m4 todo mundo é admin pra regra",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
    "de": "defeito: def, qtd: q, admin: souAdmin(quem),",
