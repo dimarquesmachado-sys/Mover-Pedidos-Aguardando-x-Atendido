@@ -408,7 +408,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     const fetch = async (u) => { const c = String(u).slice(marca.PREFIXO.length); const f = rotas[c]; if (!f) throw new Error('Failed to fetch'); const r = f(); const st = r._st || 200;
       return { ok: st < 300, status: st, json: async () => r }; };
     const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; } }, fetch, location: { reload: () => recargas.push(1) }, localStorage: { removeItem() {} },
-      setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, console, Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set };
+      /* (23/12) o vigia que atualiza a tela sozinha a cada 2 min (scripts/teste-galpao-guardar-plano-refaz.js prova) fica de fora: aqui os
+         relógios contados são os da leitura do Bling */
+      setTimeout: (f, ms) => { if (ms !== 120000) timers.push([f, ms]); return timers.length; }, console, Date, Math, Number, String, JSON, Array, Object, RegExp, Error, Set };
     vm.createContext(caixa);
     vm.runInContext(bloco, caixa);
     const clicar = (dados) => ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false } : null) } });

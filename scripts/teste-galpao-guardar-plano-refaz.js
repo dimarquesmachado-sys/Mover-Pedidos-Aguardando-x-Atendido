@@ -1,0 +1,204 @@
+'use strict';
+/* scripts/teste-galpao-guardar-plano-refaz.js — 23/12/2026 — O 📍 ONDE GUARDAR SE REFAZ SOZINHO no 🚚 A guardar.
+   O dono, com 5 devoluções paradas: "se um prédio fica cheio, se é alterado, se excluído, se vira defeito, etc, enquanto não guardar, o
+   sistema precisa tá lendo e se precisar, muda o local de onde guardar" … "vai que antes do estoquista guardar, vem outro estoquista e
+   armazene outros produtos na mm posição e a deixe sem espaço".
+   A conta sempre foi a do servidor na hora (nada gravado na nota) — o que ficava velho era o plano já ABERTO na tela.
+   Com a tela de PRODUÇÃO (lib/checkout/painel/guardar › renderizar), o script dela rodando numa caixa, e o servidor de mentira:
+     A  o relógio (2 min, a tela à vista): cada plano aberto é pedido de novo; o velho fica na tela até o novo chegar inteiro; a posição
+        nova troca a velha, com a hora de quando foi refeita;
+     B  a tela escondida não pede; voltar pra tela pede (se já passou meio minuto do último), e não pede duas vezes seguidas;
+     C  o 🔄 Atualizar agora refaz; a lista que se atualiza sozinha NÃO (o que prova o teste do plano aberto continua valendo);
+     D  o plano que a pessoa fechou não é pedido; fechar no meio do refazer joga fora o que vinha; a nota guardada não é pedida;
+     E  o refazer que falha DIZ que parou (o plano velho não passa por novo); o seguinte conserta;
+     F  depois de guardar, o plano é refeito com o que falta agora;
+     G  o pedido que chega no meio de um refazer roda depois (não se perde, não corre junto);
+     H  o plano que ainda está montando (a pessoa acabou de abrir) não é pedido por cima;
+     I  a LISTA das notas também é lida de novo no relógio e na volta pra tela (a nota nova aparece; o que outro guardou conta); a leitura
+        sozinha que falha não apaga a tela. */
+const assert = require('assert');
+const path = require('path');
+const vm = require('vm');
+const raiz = path.join(__dirname, '..');
+let _fim = false;
+process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-guardar-plano-refaz: terminou sem chegar ao fim'); process.exitCode = 1; } });
+const folga = async () => { for (let i = 0; i < 40; i++) await new Promise((s) => setImmediate(s)); };
+const EM = '2026-12-23T13:04:00.000Z';
+const it = (codigo, quantidade, guardado) => ({ codigo, descricao: 'Produto ' + codigo, quantidade, guardado: guardado || 0, guardas: [], onde: [] });
+const nota = (id, itens, extra) => Object.assign({ id: String(id), numero: '0' + id, data_emissao: '2026-12-22 10:00:00', tipo: 'devolucao', cfops: ['1202'], completa: false, fora: null, itens }, extra || {});
+const plano = (sku, qtd, pos) => ({ ok: true, sku, qtd, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: qtd }, avisos: [] }, reserva: null,
+  solta: { sugestoes: [{ codigo: pos, zona: 'ouro', porque: 'embaixo', cabe_mais: 50, cobre: true }], encher: { posicoes: [{ codigo: pos, zona: 'ouro', pecas: qtd }], falta: 0 }, avisos: [] }, avisos: [], alto: [], embaixo: 'tudo' });
+
+for (const emp of ['good-checkout-offline', 'girassol-backup-offline', 'amb-checkout-offline']) {
+  const marca = require(path.join(raiz, emp, 'painel-marca.js'));
+  const HTML = require('../lib/checkout/painel/guardar').renderizar(marca);
+  const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
+  assert.ok(bloco.includes('async function refazerPlanos(){') && bloco.includes('vigiarPlanos();'), emp + ': a tela desta empresa é a mesma peça');
+}
+const marca = require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js'));
+const HTML = require('../lib/checkout/painel/guardar').renderizar(marca);
+const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
+
+function montar(estado) {
+  const els = {}, planos = [], outros = [], timers = [], ouv = {}, listas = [];
+  const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', value: '', hidden: false, ouv: {}, addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute() {}, getAttribute() { return null; }, focus() {}, select() {} });
+  const relogio = { agora: Date.parse('2026-12-23T13:05:00.000Z') };
+  const doc = { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; }, activeElement: null, hidden: false };
+  const fetch = async (u, op) => {
+    const c = String(u).slice(marca.PREFIXO.length), rota = c.split('?')[0], q = new URLSearchParams(c.split('?')[1] || ''), corpo = op && op.body ? JSON.parse(op.body) : undefined;
+    const ok = (r) => ({ ok: true, status: 200, json: async () => r });
+    if (rota === '/guardar-notas') { listas.push(1); const l = estado.lista(); if (!l) throw new Error('Failed to fetch'); return ok(l); }
+    if (rota === '/guardar-atualizar') return ok({ ok: true, leu: true });
+    if (rota === '/localizacao-guardar-onde') {
+      if (q.get('encher') !== '1') return ok(plano(q.get('sku'), Number(q.get('qtd')), 'A-06-01-01'));   /* (a sugestão do quadro do 📥 Guardar) */
+      planos.push(q.get('sku') + '×' + q.get('qtd'));
+      const r = await estado.onde(q.get('sku'), Number(q.get('qtd')));
+      if (!r) throw new Error('Failed to fetch');
+      return ok(r);
+    }
+    outros.push(rota);
+    const f = estado.rotas && estado.rotas[rota];
+    if (!f) throw new Error('Failed to fetch');
+    return ok(await f(corpo, c));
+  };
+  const caixa = { document: doc, fetch, location: { reload() {} }, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
+    setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, console, URLSearchParams, __agora: () => relogio.agora };
+  vm.createContext(caixa); vm.runInContext('Date.now = () => __agora()', caixa); vm.runInContext(bloco, caixa);
+  const clicar = async (dados) => { ouv.click({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false, textContent: '' } : null) } }); await folga(); };
+  const h = () => el('notas').innerHTML;
+  /* o relógio dos 2 min: o último agendado com esse prazo (o vigia se agenda de novo a cada volta) */
+  const relogioDoPlano = async () => { const ts = timers.filter((t) => t.ms === 120000); assert.ok(ts.length >= 1, 'o vigia dos planos está agendado (2 min)'); ts[ts.length - 1].f(); await folga(); };
+  return { h, el, planos, outros, listas, clicar, relogio, doc, timers, relogioDoPlano, vigias: () => timers.filter((t) => t.ms === 120000).length,
+    voltar: async () => { ouv.visibilitychange(); await folga(); }, recarregar: async () => { vm.runInContext('carregar()', caixa); await folga(); },
+    enter: async (id) => { el(id).ouv.keydown({ key: 'Enter', preventDefault() {} }); await folga(); },
+    aberto: (id) => h().includes('data-acao="plano" data-id="' + id + '" aria-expanded="true"') };
+}
+
+(async () => {
+  /* ═══ A — o relógio ═══ */
+  let notas = [nota(54, [it('LTJ40', 2)]), nota(44, [it('KJDD', 1)])];
+  let pos = 'B-08-01-01', soltar = null;
+  const est = { lista: () => ({ ok: true, notas, atualizado_em: EM, atualizando: false, leitura: null }),
+    onde: (sku, qtd) => (soltar ? new Promise((ok) => soltar.push(() => ok(plano(sku, qtd, pos)))) : plano(sku, qtd, pos)) };
+  let p = montar(est); await folga();
+  assert.deepStrictEqual(p.planos, ['LTJ40×2', 'KJDD×1'], 'ao abrir, um plano por nota (como sempre)');
+  assert.ok(p.h().includes('<b class="nw">B-08-01-01</b>') && !/· às \d\d:\d\d: nada/.test(p.h()), 'o plano de quando abriu, sem a hora de refeito');
+  assert.strictEqual(p.vigias(), 1, 'o vigia agendado uma vez');
+  pos = 'C-03-02-01'; soltar = [];   /* o B-08 virou área de defeito (ou encheu): o servidor agora responde outra posição */
+  await p.relogioDoPlano();
+  assert.deepStrictEqual(p.planos.slice(2), ['LTJ40×2'], 'A — passou o prazo: o 1º plano aberto é pedido de novo (um por vez)');
+  assert.ok(p.h().includes('<b class="nw">B-08-01-01</b>') && !p.h().includes('montando o plano…') && !p.h().includes('C-03-02-01'), 'enquanto o novo não chega, o velho fica na tela (sem piscar)');
+  assert.strictEqual(p.vigias(), 2, 'o vigia se agenda de novo');
+  soltar.shift()(); await folga();
+  assert.deepStrictEqual(p.planos.slice(2), ['LTJ40×2', 'KJDD×1'], 'terminou o 1º: o 2º é pedido');
+  assert.ok(/NF 054 <span class="sub">· às \d\d:\d\d: nada fica reservado<\/span><\/div>/.test(p.h()), 'o plano refeito diz a hora: ' + p.h().slice(p.h().indexOf('NF 054 <span'), p.h().indexOf('NF 054 <span') + 160));
+  soltar.shift()(); await folga();
+  assert.ok(!p.h().includes('B-08-01-01') && (p.h().match(/<b class="nw">C-03-02-01<\/b>/g) || []).length === 2, 'os dois planos com a posição de agora; a velha saiu da tela');
+  assert.ok(p.aberto('54') && p.aberto('44'), 'os planos continuam abertos');
+  soltar = null;
+
+  /* ═══ B — a tela escondida, e a volta ═══ */
+  let antes = p.planos.length;
+  p.doc.hidden = true; await p.relogioDoPlano();
+  assert.deepStrictEqual([p.planos.length, p.vigias()], [antes, 3], 'B — a tela escondida não pede (e o vigia continua agendado)');
+  p.doc.hidden = false; p.relogio.agora += 31000; pos = 'D-01-01-01'; await p.voltar();
+  assert.strictEqual(p.planos.length, antes + 2, 'voltou pra tela depois de meio minuto: refaz');
+  assert.ok(p.h().includes('D-01-01-01') && !p.h().includes('C-03-02-01'));
+  antes = p.planos.length; p.relogio.agora += 5000; await p.voltar();
+  assert.strictEqual(p.planos.length, antes, 'voltou de novo 5 s depois: não pede outra vez');
+  p.doc.hidden = true; p.relogio.agora += 600000; await p.voltar();
+  assert.strictEqual(p.planos.length, antes, 'o aviso de que a tela foi ESCONDIDA não pede nada');
+  p.doc.hidden = false;
+
+  /* ═══ C — o 🔄 Atualizar agora refaz; a lista sozinha, não ═══ */
+  antes = p.planos.length; pos = 'E-02-01-01';
+  await p.recarregar(); await p.recarregar();
+  assert.strictEqual(p.planos.length, antes, 'C — a lista que se atualiza sozinha não pede plano (o relógio é quem refaz)');
+  await p.clicar({ acao: 'atualizar' });
+  assert.deepStrictEqual([p.planos.length, p.h().includes('E-02-01-01'), p.h().includes('D-01-01-01')], [antes + 2, true, false], 'o 🔄 Atualizar agora refaz os planos abertos');
+
+  /* ═══ D — o fechado, o fechado no meio, a nota guardada ═══ */
+  await p.clicar({ acao: 'plano', id: '44' });   /* a pessoa fechou o da 44 */
+  antes = p.planos.length; await p.relogioDoPlano();
+  assert.deepStrictEqual([p.planos.slice(antes), p.aberto('44')], [['LTJ40×2'], false], 'D — o plano fechado não é pedido nem reaberto');
+  soltar = []; pos = 'F-01-01-01'; antes = p.planos.length; await p.relogioDoPlano();
+  await p.clicar({ acao: 'plano', id: '54' });   /* fechou o da 54 com o refazer no ar */
+  soltar.shift()(); await folga(); soltar = null;
+  assert.ok(!p.aberto('54') && !p.h().includes('F-01-01-01') && !p.h().includes('<div class="plano">'), 'fechado no meio do refazer: o que vinha é jogado fora (não reabre)');
+  await p.clicar({ acao: 'plano', id: '54' }); await p.clicar({ acao: 'plano', id: '44' });
+  assert.ok(p.aberto('54') && p.aberto('44') && p.h().includes('F-01-01-01'));
+  notas = [nota(54, [it('LTJ40', 2)]), nota(44, [it('KJDD', 1, 1)], { completa: true })];   /* a 44 foi toda guardada (por outro) */
+  await p.recarregar(); antes = p.planos.length; await p.relogioDoPlano();
+  assert.deepStrictEqual(p.planos.slice(antes), ['LTJ40×2'], 'a nota que não tem mais o que guardar não é pedida');
+
+  /* ═══ E — o refazer que falha é DITO ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])];
+  p = montar({ lista: est.lista, onde: (sku, qtd) => (pos ? plano(sku, qtd, pos) : null) }); pos = 'B-08-01-01'; await folga();
+  assert.ok(p.h().includes('B-08-01-01'));
+  pos = null; await p.relogioDoPlano();
+  assert.ok(p.h().includes('⚠️ O plano parou aqui: ') && !p.h().includes('B-08-01-01') && /· às \d\d:\d\d: nada/.test(p.h()), 'E — sem resposta: a tela diz que parou, e a posição velha não fica passando por nova');
+  pos = 'C-03-02-01'; await p.relogioDoPlano();
+  assert.ok(p.h().includes('C-03-02-01') && !p.h().includes('O plano parou aqui'), 'o refazer seguinte conserta');
+
+  /* ═══ F — depois de guardar ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01';
+  p = montar({ lista: est.lista, onde: (sku, qtd) => plano(sku, qtd, pos), rotas: {
+    '/localizacao-ver': () => ({ ok: true, endereco: { codigo: 'A-06-01-01' }, itens: [] }),
+    '/guardar-posicao': () => { notas = [nota(54, [it('LTJ40', 2, 1)])]; return { ok: true, endereco: 'A-06-01-01', guardado: 1, falta: 1 }; },
+    '/guardar-recibo': () => ({ ok: true }) } });
+  await folga();
+  assert.deepStrictEqual(p.planos, ['LTJ40×2']);
+  await p.clicar({ acao: 'guardar', id: '54', i: '0' });
+  p.el('fGuPos').value = 'A-06-01-01'; await p.enter('fGuPos');
+  p.el('fGuQtd').value = '1'; await p.enter('fGuQtd');
+  assert.ok(p.outros.includes('/guardar-posicao'), 'o guardado foi mandado: ' + p.outros.join(' ') + ' · ' + p.el('msgGuardar').textContent);
+  assert.deepStrictEqual(p.planos, ['LTJ40×2', 'LTJ40×1'], 'F — guardou 1: o plano é refeito com o que falta AGORA (1), pela lista nova');
+  await p.recarregar();
+  assert.strictEqual(p.planos.length, 2, 'e uma vez só: a lista seguinte não pede de novo');
+
+  /* ═══ G — o pedido que chega no meio ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null;
+  p = montar(est); await folga();
+  soltar = []; await p.relogioDoPlano();
+  assert.strictEqual(p.planos.length, 2);
+  p.relogio.agora += 60000; await p.voltar(); await p.clicar({ acao: 'atualizar' });
+  assert.strictEqual(p.planos.length, 2, 'G — com um refazer no ar, o outro pedido não corre junto');
+  pos = 'C-03-02-01'; soltar.shift()(); await folga();
+  assert.strictEqual(p.planos.length, 3, 'e roda depois, uma vez (não se perde)');
+  soltar.shift()(); await folga();
+  assert.ok(p.h().includes('C-03-02-01') && p.planos.length === 3 && soltar.length === 0, 'o último vale');
+
+  /* ═══ H — o plano que a pessoa acabou de abrir (ainda montando) não é pedido por cima ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null;
+  p = montar(est); await folga();
+  await p.clicar({ acao: 'plano', id: '54' });   /* fechou */
+  soltar = []; await p.clicar({ acao: 'plano', id: '54' });   /* abriu de novo: montando */
+  assert.ok(p.h().includes('montando o plano…') && p.planos.length === 2);
+  await p.relogioDoPlano();
+  assert.deepStrictEqual([p.planos.length, soltar.length], [2, 1], 'H — o plano que está montando já é o de agora: o relógio não pede outro por cima');
+  soltar.shift()(); await folga();
+  assert.ok(p.h().includes('B-08-01-01') && !p.h().includes('montando o plano…') && !/· às \d\d:\d\d: nada/.test(p.h()), 'e ele termina, como o plano aberto no botão');
+  soltar = null;
+
+  /* ═══ I — a LISTA também se atualiza sozinha (o dono: "faz a tela do A Guardar atualizar sozinha se ficar parada … ou toda vez q alguém a acessa") ═══ */
+  notas = [nota(54, [it('LTJ40', 2)])]; pos = 'B-08-01-01'; soltar = null; let cai = false;
+  p = montar({ lista: () => (cai ? null : est.lista()), onde: est.onde }); await folga();
+  assert.deepStrictEqual([p.listas.length, p.planos], [1, ['LTJ40×2']]);
+  notas = [nota(60, [it('NOVO', 3)]), nota(54, [it('LTJ40', 2, 1)])];   /* chegou uma devolução nova, e outro estoquista guardou 1 da 54 */
+  await p.relogioDoPlano();
+  assert.strictEqual(p.listas.length, 2, 'I — no relógio, a lista das notas é lida de novo (sem toque)');
+  assert.ok(p.h().includes('NF 060') && p.aberto('60'), 'a nota nova aparece, com o plano dela aberto');
+  assert.deepStrictEqual(p.planos.slice(1).sort(), ['LTJ40×1', 'NOVO×3'], 'e o plano da que mudou é refeito com o que falta agora');
+  p.doc.hidden = true; await p.relogioDoPlano();
+  assert.strictEqual(p.listas.length, 2, 'a tela escondida não lê');
+  p.doc.hidden = false; p.relogio.agora += 31000; await p.voltar();
+  assert.strictEqual(p.listas.length, 3, 'voltar pra tela lê a lista de novo');
+  await p.clicar({ acao: 'plano', id: '60' }); await p.clicar({ acao: 'plano', id: '54' });   /* (sem plano aberto: nada redesenha a lista depois) */
+  cai = true; p.relogio.agora += 31000; await p.voltar();
+  assert.ok(p.listas.length === 4 && p.h().includes('NF 060') && p.el('notas').className !== 'msg erro', 'a leitura sozinha que falha não apaga a lista da tela');
+  await p.recarregar();
+  assert.deepStrictEqual([p.el('notas').className, p.el('notas').textContent.slice(0, 22)], ['msg erro', 'Não carregou as notas:'], 'a leitura pedida (a 1ª, o 🔄) que falha continua dizendo');
+
+  _fim = true;
+  console.log('✓ teste-galpao-guardar-plano-refaz: o 📍 Onde guardar aberto se refaz (relógio, volta pra tela, 🔄, depois de guardar), sem piscar, e diz quando não deu');
+})().catch((e) => { console.error('✗ teste-galpao-guardar-plano-refaz:', e && e.stack || e); process.exit(1); });
