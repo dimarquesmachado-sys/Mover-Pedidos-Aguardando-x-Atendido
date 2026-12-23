@@ -57,8 +57,8 @@ const mlDeMentira = (extra) => {
     if (c.startsWith('/users/123456/items/search?status=active')) return J({ paging: { total: 812 }, results: ['MLB1001', 'MLB1002', '../../orders/1', 'MLB1003?x=1', 42, 'MLB1004'] });
     if (c.startsWith('/users/123456/items/search?logistic_type=fulfillment')) return J({ paging: { total: 40 }, results: ['MLB2001'] });
     if (c.startsWith('/users/123456/items/search')) return J({ paging: { total: 3 }, results: [] });
-    if (c.startsWith('/items?ids=MLB2001')) return J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'ABCD12345', variations: [{ inventory_id: 'EFGH67890' }, { inventory_id: 'IJKL11111' }, { inventory_id: '../x' }] } }]);
-    if (c.startsWith('/items?ids=')) return J([{ code: 200, body: { id: 'MLB1001', title: 'Kit', status: 'active', available_quantity: 5 } }]);
+    if (c.startsWith('/items/bulk?ids=MLB2001')) return J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'ABCD12345', variations: [{ inventory_id: 'EFGH67890' }, { inventory_id: 'IJKL11111' }, { inventory_id: '../x' }] } }]);
+    if (c.startsWith('/items/bulk?ids=')) return J([{ code: 200, body: { id: 'MLB1001', title: 'Kit', status: 'active', available_quantity: 5 } }]);
     if (c.startsWith('/inventories/')) return J({ inventory_id: c.split('/')[2], total: 10, available_quantity: 8, not_available_quantity: 2 });
     if (/^\/items\/[A-Z]{3}\d+\/visits\/time_window\?/.test(c) || c.startsWith('/users/123456/items_visits/time_window?')) return J({ total_visits: 70, last: 7, unit: 'day', results: [{ date: '2026-11-14T00:00:00Z', total: 10 }] });
     if (/^\/item\/[A-Z]{3}\d+\/performance$/.test(c)) return J({ score: 80, level: 'Profissional' });
@@ -115,16 +115,17 @@ const mlDeMentira = (extra) => {
     const r = await S.sondarML({ garantirTokenML: async () => 'tk-loja', fetch: ml.fetch, hoje: '2026-11-15' });
     assert.deepStrictEqual([r.ok, r.sonda, r.loja, r.grupos, r.erro], [true, 'mercado-livre', 'LOJA TESTE', ['anuncios', 'full', 'promocoes', 'ads'], undefined]);
     /* a sequência, inteira e na ordem */
-    const DET = 'id,title,status,sub_status,available_quantity,sold_quantity,price,inventory_id,shipping,health,catalog_listing,listing_type_id,last_updated,seller_custom_field,variations';
+    /* (23/12) o `/items/bulk` pede os campos como `body.<campo>` (o `/items?ids=` foi descontinuado — 410) */
+    const DET = 'id,title,status,sub_status,available_quantity,sold_quantity,price,inventory_id,shipping,health,catalog_listing,listing_type_id,last_updated,seller_custom_field,variations'.split(',').map((c) => 'body.' + c).join(',');
     assert.deepStrictEqual(ml.caminhos(), [
       '/users/me',
       '/users/123456/items/search?include_filters=true&limit=5',
       '/users/123456/items/search?status=active&limit=5',
       '/users/123456/items/search?status=paused&limit=1',
       '/users/123456/items/search?reputation_health_gauge=unhealthy&limit=3',
-      '/items?ids=MLB1001,MLB1002,MLB1004&attributes=' + DET,
+      '/items/bulk?ids=MLB1001,MLB1002,MLB1004&attributes=' + DET,
       '/users/123456/items/search?logistic_type=fulfillment&status=active&limit=5',
-      '/items?ids=MLB2001&attributes=id,title,status,available_quantity,inventory_id,shipping,variations',
+      '/items/bulk?ids=MLB2001&attributes=body.id,body.title,body.status,body.available_quantity,body.inventory_id,body.shipping,body.variations',
       '/inventories/ABCD12345/stock/fulfillment',
       '/inventories/EFGH67890/stock/fulfillment',
       '/seller-promotions/users/123456?app_version=v2',
@@ -169,7 +170,7 @@ const mlDeMentira = (extra) => {
        frete do vendedor; preço fora do formato é ignorado; sem &item= não pede nada; e não entra na sonda sem `oque` */
     {
       const mc = mlDeMentira((c) => {
-        if (c.startsWith('/items?ids=MLB7848987456')) return J([{ code: 200, body: { id: 'MLB7848987456', price: 137.1, category_id: 'MLB1574', listing_type_id: 'gold_special', shipping: { logistic_type: 'cross_docking', free_shipping: true } } }]);
+        if (c.startsWith('/items/bulk?ids=MLB7848987456')) return J([{ code: 200, body: { id: 'MLB7848987456', price: 137.1, category_id: 'MLB1574', listing_type_id: 'gold_special', shipping: { logistic_type: 'cross_docking', free_shipping: true } } }]);
         if (c.startsWith('/sites/MLB/listing_prices')) return J([{ listing_type_id: 'gold_special', sale_fee_amount: 16.5, sale_fee_details: { percentage_fee: 12, fixed_fee: 0 } }]);
         if (c.startsWith('/users/123456/shipping_options/free')) return J({ coverage: { all_country: { list_cost: 22.9, currency_id: 'BRL' } } });
         return undefined;
@@ -177,7 +178,7 @@ const mlDeMentira = (extra) => {
       const rc = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: mc.fetch, hoje: '2026-12-23', oque: 'custos', item: 'MLB7848987456', preco: '114.35, 131,abc,-3,9e9,200,300' });
       const pc = rc.passos.filter((x) => x.grupo === 'custos').map((x) => x.pedido);
       assert.deepStrictEqual(pc, [
-        'GET /items?ids=MLB7848987456&attributes=id,title,price,original_price,category_id,listing_type_id,shipping,status',
+        'GET /items/bulk?ids=MLB7848987456&attributes=body.id,body.title,body.price,body.original_price,body.category_id,body.listing_type_id,body.shipping,body.status',
         'GET /sites/MLB/listing_prices?price=137.1&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
         'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=137.1&verbose=true',
         'GET /sites/MLB/listing_prices?price=114.35&listing_type_id=gold_special&category_id=MLB1574&currency_id=BRL&logistic_type=cross_docking',
@@ -188,7 +189,7 @@ const mlDeMentira = (extra) => {
         'GET /users/123456/shipping_options/free?item_id=MLB7848987456&item_price=200&verbose=true'], JSON.stringify(pc));
       assert.ok(mc.vistos.every((v) => v.metodo === 'GET'));
       /* categoria fora do formato não vira caminho */
-      const md = mlDeMentira((c) => (c.startsWith('/items?ids=') ? J([{ code: 200, body: { id: 'MLB1', price: 10, category_id: '../x', listing_type_id: 'gold_special', shipping: {} } }]) : undefined));
+      const md = mlDeMentira((c) => (c.startsWith('/items/bulk?ids=') ? J([{ code: 200, body: { id: 'MLB1', price: 10, category_id: '../x', listing_type_id: 'gold_special', shipping: {} } }]) : undefined));
       const rd = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: md.fetch, hoje: '2026-12-23', oque: 'custos', item: 'MLB1' });
       assert.ok(!md.vistos.some((v) => /listing_prices|shipping_options/.test(v.url)) && rd.passos.some((x) => x.pulado && /categoria ou o tipo/.test(x.pulado)));
       /* (Codex #1602) &item= fora do formato (dois anúncios, caminho) é recusado antes de pedir qualquer coisa */
@@ -218,7 +219,7 @@ const mlDeMentira = (extra) => {
       assert.deepStrictEqual([r3.ok, /não consegui saber de quem é a conta/.test(r3.erro), m3.vistos.length], [false, true, 1], 'id de conta fora do formato virou caminho');
       const m4 = mlDeMentira((c) => {
         if (c.startsWith('/advertising/advertisers?')) return J({ advertisers: [{ advertiser_id: '7/../../orders', site_id: 'MLB' }] });
-        if (c.startsWith('/items?ids=MLB2001')) return J([{ code: 200, body: { inventory_id: 'abc/../x', variations: 'lixo' } }, null, { code: 404 }]);
+        if (c.startsWith('/items/bulk?ids=MLB2001')) return J([{ code: 200, body: { inventory_id: 'abc/../x', variations: 'lixo' } }, null, { code: 404 }]);
         return undefined;
       });
       const r4 = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: m4.fetch, hoje: '2026-11-15' });
@@ -256,7 +257,7 @@ const mlDeMentira = (extra) => {
     {
       const m12 = mlDeMentira((c) => (c.includes('status=active&limit=5') ? J({ message: 'erro interno', results: ['MLB7777'] }, 500) : undefined));
       const r12 = await S.sondarML({ garantirTokenML: async () => 'tk', fetch: m12.fetch, hoje: '2026-11-15', oque: 'anuncios' });
-      assert.ok(!m12.caminhos().some((c) => c.startsWith('/items?ids=')) && r12.passos[2].http === 500 && r12.passos[2].resposta.message === 'erro interno', 'a lista que veio dentro de uma resposta de erro virou o pedido seguinte: ' + m12.caminhos().join(' '));
+      assert.ok(!m12.caminhos().some((c) => c.startsWith('/items/bulk?ids=')) && r12.passos[2].http === 500 && r12.passos[2].resposta.message === 'erro interno', 'a lista que veio dentro de uma resposta de erro virou o pedido seguinte: ' + m12.caminhos().join(' '));
     }
     /* o ML EMUDECE num passo: "sem resposta no prazo", a conexão é abortada, e a sonda segue */
     {
@@ -403,7 +404,7 @@ const mlDeMentira = (extra) => {
       /* (2ª rodada) `&item=` chega à sonda: olha o anúncio pedido; fora do formato, a rota diz e nada é pedido */
       rede.vistos.length = 0;
       res = novoRes(); await h({ method: 'GET', headers: { 'x-admin-key': 'chave-adm' } }, res, u('&oque=produto&item=MLB-4004'));
-      assert.deepStrictEqual([res._json[1].ok, res._json[1].grupos, rede.vistos[1][0].startsWith('https://api.mercadolibre.com/items?ids=MLB4004&'), rede.vistos.some((v) => /sold_quantity_desc/.test(v[0]))], [true, ['produto'], true, false], 'a rota não repassou o &item= à sonda do ML');
+      assert.deepStrictEqual([res._json[1].ok, res._json[1].grupos, rede.vistos[1][0].startsWith('https://api.mercadolibre.com/items/bulk?ids=MLB4004&'), rede.vistos.some((v) => /sold_quantity_desc/.test(v[0]))], [true, ['produto'], true, false], 'a rota não repassou o &item= à sonda do ML');
       rede.vistos.length = 0;
       res = novoRes(); await h({ method: 'GET', headers: { 'x-admin-key': 'chave-adm' } }, res, u('&item=' + encodeURIComponent('MLB1/../orders')));
       assert.deepStrictEqual([res._json[0], res._json[1].ok, /o &item= não tem o formato/.test(res._json[1].erro), rede.vistos.length], [200, false, true, 0]);
@@ -476,16 +477,16 @@ const mlDeMentira = (extra) => {
 
   /* ═══ F. 2ª RODADA — O GRUPO `produto` ═══ */
   {
-    const CAMPOS = 'id,title,status,sub_status,available_quantity,sold_quantity,price,inventory_id,user_product_id,seller_custom_field,shipping,health,attributes,variations&include_attributes=all';
-    const DO_FULL = '/items?ids=MLB2001&attributes=id,title,status,available_quantity,inventory_id,user_product_id,shipping,variations';
+    const CAMPOS = 'id,title,status,sub_status,available_quantity,sold_quantity,price,inventory_id,user_product_id,seller_custom_field,shipping,health,attributes,variations'.split(',').map((c) => 'body.' + c).join(',') + '&include_attributes=all';
+    const DO_FULL = '/items/bulk?ids=MLB2001&attributes=body.id,body.title,body.status,body.available_quantity,body.inventory_id,body.user_product_id,body.shipping,body.variations';
     const PER = 'date_from=2026-11-08&date_to=2026-11-15', MET = '&metrics=clicks,prints,cost,acos,total_amount';
     const SKU = 'KIT 01/A&x=1';
     const anuncio = (mais) => Object.assign({ id: 'MLB1001', title: 'Kit', status: 'active', available_quantity: 5, user_product_id: 'MLBU555', seller_custom_field: 'CAMPO-ANTIGO',
       attributes: [{ id: 'BRAND', value_name: 'Marca', values: [{ id: '1', name: 'Marca' }] }, null, { id: 'SELLER_SKU', value_name: SKU, value_id: null, values: [{ name: SKU }] }, { id: 'GTIN', value_name: '7890000000011', values: [] }, { id: 'MODEL', value_name: 'X' }] }, mais);
     const mlProduto = (o) => mlDeMentira((c, opts) => {
       const meu = o && o.extra ? o.extra(c, opts) : undefined; if (meu !== undefined) return meu;
-      if (c.startsWith('/items?ids=MLB2001')) return J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'ABCD12345', user_product_id: 'MLBU777', available_quantity: 351 } }]);
-      if (c.startsWith('/items?ids=')) return J([{ code: 200, body: anuncio(Object.assign({ id: c.slice(11, c.indexOf('&')) }, o && o.anuncio)) }]);
+      if (c.startsWith('/items/bulk?ids=MLB2001')) return J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'ABCD12345', user_product_id: 'MLBU777', available_quantity: 351 } }]);
+      if (c.startsWith('/items/bulk?ids=')) return J([{ code: 200, body: anuncio(Object.assign({ id: c.slice(16, c.indexOf('&')) }, o && o.anuncio)) }]);
       if (/\/product_ads\/ads\/search\?limit=1&/.test(c)) return J({ paging: { total: 393 }, results: [{ item_id: 'MLB3003', status: 'hold' }] });
       return undefined;
     });
@@ -498,7 +499,7 @@ const mlDeMentira = (extra) => {
     assert.deepStrictEqual(m1.caminhos(), [
       '/users/me',
       '/users/123456/items/search?status=active&orders=sold_quantity_desc&limit=1',
-      '/items?ids=MLB1001&attributes=' + CAMPOS,
+      '/items/bulk?ids=MLB1001&attributes=' + CAMPOS,
       '/users/123456/items/search?seller_sku=KIT%2001%2FA%26x%3D1&limit=5',
       '/users/123456/items/search?sku=KIT%2001%2FA%26x%3D1&limit=5',
       '/seller-promotions/items/MLB1001?app_version=v2',
@@ -526,16 +527,16 @@ const mlDeMentira = (extra) => {
       attributes: [{ id: 'SELLER_SKU', value_name: SKU }, { id: 'GTIN', value_name: '7890000000011' }] } }], 'dos atributos do anúncio só saem o SKU e o código de barras');
     /* resposta sem a lista de atributos (ou que nem é lista) sai como veio, sem inventar o campo */
     {
-      const m = mlProduto({ extra: (c) => (c.startsWith('/items?ids=MLB1001') ? J([{ code: 404, body: { message: 'not found' } }, 'lixo', null]) : undefined) });
+      const m = mlProduto({ extra: (c) => (c.startsWith('/items/bulk?ids=MLB1001') ? J([{ code: 404, body: { message: 'not found' } }, 'lixo', null]) : undefined) });
       const r = await rodar(m);
       assert.deepStrictEqual([r.passos[2].resposta, m.caminhos().slice(3, 5)], [[{ code: 404, body: { message: 'not found' } }, 'lixo', null], ['/seller-promotions/items/MLB1001?app_version=v2', '/items/MLB1001/visits/time_window?last=7&unit=day']]);
-      const mB = mlProduto({ extra: (c) => (c.startsWith('/items?ids=MLB1001') ? J({ message: 'formato inesperado' }) : undefined) });
+      const mB = mlProduto({ extra: (c) => (c.startsWith('/items/bulk?ids=MLB1001') ? J({ message: 'formato inesperado' }) : undefined) });
       assert.deepStrictEqual((await rodar(mB)).passos[2].resposta, { message: 'formato inesperado' });
       /* o detalhe não veio (erro do ML), ou veio vazio: a sonda SEGUE sem SKU e sem o código do produto — não cai */
       const vazios = [[{ message: 'erro interno' }, 500], [[]], [[null]], [[{ code: 200 }]], [[{ code: 200, body: 'texto' }]], [[{ code: 200, body: null }]]];
       for (const [corpo, http] of vazios) {
         const resp = J(corpo, http);
-        const mC = mlProduto({ extra: (c) => (c.startsWith('/items?ids=') ? resp : undefined) });
+        const mC = mlProduto({ extra: (c) => (c.startsWith('/items/bulk?ids=') ? resp : undefined) });
         const rC = await rodar(mC);
         assert.deepStrictEqual(rC.passos[2].resposta, corpo, 'o detalhe que veio vazio (ou torto) sai como veio: ' + JSON.stringify(corpo));
         assert.deepStrictEqual([rC.ok, mC.caminhos().slice(3, 7), mC.caminhos().some((c) => /[?&](seller_sku|sku)=|^\/user-products\/|^\/inventories\//.test(c)), mC.vistos.length],
@@ -591,7 +592,7 @@ const mlDeMentira = (extra) => {
     /* F3. `&item=`: olha o anúncio pedido (como a pessoa cola), sem procurar o que mais vendeu — e sozinho já pede o grupo */
     for (const [mais, grupos, n] of [[{ item: ' mlb-4004 ' }, ['produto'], 19], [{ item: 'MLB4004', oque: '' }, ['produto'], 19], [{ item: 'MLB4004', oque: 'nada' }, ['produto'], 19], [{ item: 'MLB4004', oque: 'promocoes' }, ['promocoes'], 2]]) {
       const m = mlProduto(); const r = await rodar(m, mais);
-      assert.deepStrictEqual([r.grupos, m.vistos.length, m.caminhos()[1]], [grupos, n, n === 2 ? '/seller-promotions/users/123456?app_version=v2' : '/items?ids=MLB4004&attributes=' + CAMPOS], 'item=' + JSON.stringify(mais));
+      assert.deepStrictEqual([r.grupos, m.vistos.length, m.caminhos()[1]], [grupos, n, n === 2 ? '/seller-promotions/users/123456?app_version=v2' : '/items/bulk?ids=MLB4004&attributes=' + CAMPOS], 'item=' + JSON.stringify(mais));
       if (n === 19) assert.ok(m.caminhos().includes('/items/MLB4004/visits/time_window?last=7&unit=day') && m.caminhos().includes('/marketplace/advertising/MLB/product_ads/ads/MLB4004?' + PER + MET) && !m.caminhos().some((c) => c.includes('sold_quantity_desc') || c.includes('MLB1001')));
     }
     /* …fora do formato: RECUSA dizendo, sem pedir nada (nem o token) — nunca olha outro anúncio calada */
@@ -611,18 +612,18 @@ const mlDeMentira = (extra) => {
     {
       /* o código do produto e o do estoque */
       for (const [up, vale] of [['MLBU555', true], ['MLB555', false], ['MLBU55/../x', false], ['mlbu555', false], [555, false], [null, false], ['MLBU', false], ['XMLBU555', false]]) {
-        const m = mlProduto({ anuncio: { user_product_id: up }, extra: (c) => (c.startsWith('/items?ids=MLB2001') ? J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'abc/../x', user_product_id: up } }]) : undefined) });
+        const m = mlProduto({ anuncio: { user_product_id: up }, extra: (c) => (c.startsWith('/items/bulk?ids=MLB2001') ? J([{ code: 200, body: { id: 'MLB2001', inventory_id: 'abc/../x', user_product_id: up } }]) : undefined) });
         await rodar(m);
         assert.deepStrictEqual(m.caminhos().filter((c) => c.startsWith('/user-products/') || c.startsWith('/inventories/')), vale ? ['/user-products/MLBU555/stock', '/user-products/MLBU555/stock'] : [], 'user_product_id=' + up);
       }
       for (const [inv, vale] of [['ABCD12345', true], ['ABC', false], ['A'.repeat(21), false], ['ABCD-1234', false], [12345, false], [null, false]]) {
-        const m = mlProduto({ extra: (c) => (c.startsWith('/items?ids=MLB2001') ? J([{ code: 200, body: { id: 'MLB2001', inventory_id: inv } }]) : undefined) });
+        const m = mlProduto({ extra: (c) => (c.startsWith('/items/bulk?ids=MLB2001') ? J([{ code: 200, body: { id: 'MLB2001', inventory_id: inv } }]) : undefined) });
         await rodar(m);
         assert.deepStrictEqual(m.caminhos().filter((c) => c.startsWith('/inventories/')), vale ? ['/inventories/' + inv + '/stock/fulfillment'] : [], 'inventory_id=' + inv);
       }
       /* (Codex #888) os códigos podem morar nas VARIAÇÕES: o do anúncio e os delas, no formato, sem repetir, e poucos */
       {
-        const full = (corpo) => (c) => (c.startsWith('/items?ids=MLB2001') ? J([{ code: 200, body: Object.assign({ id: 'MLB2001' }, corpo) }]) : undefined);
+        const full = (corpo) => (c) => (c.startsWith('/items/bulk?ids=MLB2001') ? J([{ code: 200, body: Object.assign({ id: 'MLB2001' }, corpo) }]) : undefined);
         for (const [corpo, estoques, produtos] of [
           [{ inventory_id: null, user_product_id: null, variations: [{ inventory_id: 'VARI11111', user_product_id: 'MLBU111' }, { inventory_id: 'VARI22222', user_product_id: 'MLBU222' }, { inventory_id: 'VARI33333', user_product_id: 'MLBU333' }] }, ['VARI11111', 'VARI22222'], ['MLBU111', 'MLBU222']],
           [{ inventory_id: 'PAIS00000', user_product_id: 'MLBU999', variations: [{ inventory_id: 'PAIS00000', user_product_id: 'MLBU999' }, { inventory_id: 'VARI22222', user_product_id: 'MLBU222' }] }, ['PAIS00000', 'VARI22222'], ['MLBU999', 'MLBU222']],
@@ -680,7 +681,7 @@ const mlDeMentira = (extra) => {
         assert.deepStrictEqual([m2.vistos.length, m2.caminhos().slice(-1)], [17, ['/users/123456/items/search?logistic_type=fulfillment&status=active&limit=1']]);
         assert.deepStrictEqual(rSemFull.passos.filter((x) => 'pulado' in x), [{ grupo: 'produto', passo: 'o estoque de um anúncio do Full', pulado: 'a busca não devolveu nenhum anúncio ativo no Full (o passo anterior diz o que veio)' }]);
         /* o detalhe do anúncio do Full não veio (ou veio sem corpo): nada de estoque inventado */
-        const m3 = mlProduto({ extra: (c) => (c.startsWith('/items?ids=MLB2001') ? J([{ code: 404 }]) : undefined) }); await rodar(m3);
+        const m3 = mlProduto({ extra: (c) => (c.startsWith('/items/bulk?ids=MLB2001') ? J([{ code: 404 }]) : undefined) }); await rodar(m3);
         assert.strictEqual(m3.vistos.length, 18);
       }
     }
