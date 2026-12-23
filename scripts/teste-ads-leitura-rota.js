@@ -62,6 +62,17 @@ async function chamar(n, prefixo, q, chave) {
     for (let i = 0; i < 30; i++) { await espera(50); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
     assert.ok(/já gravada/.test(r.b.agora.resultado), JSON.stringify(r.b.agora));
     assert.strictEqual(f.vistos.length, 3, 'uma segunda rodada no mesmo dia foi ao ML');
+    /* &dia= (23/12, "testar hoje"): escolhe o dia lido, até ontem; fora do formato ou hoje = 400 e nada vai ao ML */
+    const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    const diaAntes = (n) => new Date(Date.parse(hojeSP + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10);
+    for (const ruim of [hojeSP, 'abc', '2026-13-45', diaAntes(-3)]) assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&dia=' + ruim, 'adm-ads')).c, 400, ruim);
+    assert.strictEqual(f.vistos.length, 3, 'um dia inválido foi ao ML');
+    assert.strictEqual((await chamar(n, '/amb-checkout-offline', '?agora=1&dia=' + diaAntes(5), 'adm-ads')).c, 202);
+    for (let i = 0; i < 60; i++) { await espera(100); r = await chamar(n, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
+    assert.ok(new RegExp('^' + diaAntes(5) + ': 1 campanha').test(r.b.agora.resultado), JSON.stringify(r.b.agora));
+    assert.strictEqual(f.vistos.length, 6, 'o dia escolhido não foi lido');
+    assert.ok(f.vistos[4].includes('date_from=' + diaAntes(5)), f.vistos[4]);
+    assert.strictEqual(r.b.fotos_guardadas, 2);
     /* enquanto roda, outro disparo é recusado (409) */
     let soltar; const trava = new Promise((s) => { soltar = s; });
     const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-rota2-'));
@@ -73,6 +84,6 @@ async function chamar(n, prefixo, q, chave) {
     for (let i = 0; i < 60; i++) { await espera(100); r = await chamar(n2, '/amb-checkout-offline', '', 'adm-ads'); if (!r.b.agora.rodando) break; }
     fs.rmSync(dir2, { recursive: true, force: true });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-  console.log('ok — /ads-leitura: só admin, só a empresa autorizada, ?agora=1 roda só a leitura de Ads em segundo plano (uma por dia lido), o estado sem ?agora não vai ao ML e o token nunca aparece');
+  console.log('ok — /ads-leitura: só admin, só a empresa autorizada, ?agora=1 roda só a leitura de Ads em segundo plano (uma por dia lido; &dia= escolhe o dia, até ontem), o estado sem ?agora não vai ao ML e o token nunca aparece');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
