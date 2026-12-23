@@ -536,14 +536,14 @@ function paradasDoRoteiro(rt){
 }
 function roteiroBotaoHtml(aGuardar){
   if (!roteiro && !aGuardar.some(temPlano)) return '';
-  return '<button type="button" data-acao="roteiro" aria-expanded="' + !!roteiro + '">' + (roteiro ? '▴ Fechar roteiro' : '🧭 Roteiro') + '</button>';
+  return '<button type="button" data-acao="roteiro" aria-expanded="' + !!roteiro + '">' + (roteiro ? '▴ Fechar roteiro' : '🧭 Guardar tudo (roteiro)') + '</button>';   /* (23/12, o dono: "só roteiro não diz mta coisa … algo mais objetivo mas q contemple toda ideia de agrupar todos produtos devoluções e aí sim guardar todos de uma vez nesse roteiro") */
 }
 function roteiroHtml(){
   const rt = roteiro;
   if (!rt || !ultima) return '';
   const nomeDe = (g) => '<b>' + esc(g.it.descricao || g.it.codigo) + '</b> <span class="sub">· SKU ' + esc(g.it.codigo) + ' · NF ' + g.nfs.map(esc).join(', ') + '</span>';
   const { paradas, sem } = paradasDoRoteiro(rt);
-  let h = '<div class="plano"><div class="pl-tit">🧭 Roteiro de guardar <span class="sub">· na ordem de andar · sugestão: nada fica reservado</span></div>';
+  let h = '<div class="plano"><div class="pl-tit">🧭 Guardar tudo de uma vez <span class="sub">· todas as notas, na ordem de andar · nada fica reservado</span></div>';
   if (rt.de !== assinaturaDe(gruposDoRoteiro(ultima.notas))) h += '<div class="pl-it pl-av">⚠️ A lista mudou depois deste roteiro (alguma coisa foi guardada, ou chegou nota). <button type="button" data-acao="roteiro-refazer">🔄 Refazer</button></div>';
   h += paradas.map((p, i) => '<div class="rot-p"><span class="rot-n">' + (i + 1) + '.</span><div class="rot-c"><b class="pos">' + esc(p.codigo) + '</b>' +
     p.itens.map((x) => '<div class="lin">' + x.tipo + ' <b>' + (x.caixas ? plural(x.caixas, 'cx', 'cx') + ' (' + num(x.pecas) + ')' : num(x.pecas)) + '</b> × ' + nomeDe(x.g) + (x.abrir ? ' <span class="sub">· abra ' + plural(x.abrir, 'caixa', 'caixas') + '</span>' : '') + '</div>').join('') +
