@@ -93,10 +93,11 @@ function montarQuadro(d, agora) {
   const prs = [], entraram = [];
   for (const repo of Object.keys(d.repos || {})) {
     const x = d.repos[repo] || {};
-    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
+    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', deFork: !(p.head && p.head.repo && p.base && p.base.repo && p.head.repo.full_name === p.base.repo.full_name), rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
     for (const p of x.fechados || []) {
       const em = Date.parse(p.merged_at || '');
       if (!em) continue;   /* (fechado sem merge: não entrou) */
+      if (t - em > FICHAS_MS) continue;   /* (Codex #1505: mergeado há mais de 3 dias não bloqueia ficha — a página do corte vem inteira) */
       entraram.push({ repo, numero: p.number, titulo: limpo(p.title, 140), em: p.merged_at, fichas: fichasDoTitulo(p.title), recente: t - em >= 0 && t - em <= RECENTE_MS });
     }
   }
@@ -117,7 +118,7 @@ function colisoes(quadro, repo, itens, meu) {
     if (em.length) fora.push({ tipo: 'registro', numero: r.numero, quem: r.conversa, oQue: r.oQue, parado: r.parado, horas: r.horas, em });
   }
   for (const p of quadro.prs) {
-    if (p.repo !== repo || (m.branch && p.branch === m.branch)) continue;
+    if (p.repo !== repo || (m.branch && p.branch === m.branch && !p.deFork)) continue;   /* (Codex #1505: PR de fork com o mesmo nome de branch não é o meu) */
     const em = bate(p.itens);
     if (em.length) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, em });
     else if (!p.arquivosLidos && quero.some((q) => !ehFicha(q))) fora.push({ tipo: 'pr', numero: p.numero, oQue: p.titulo, incerto: true, em: [] });

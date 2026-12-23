@@ -160,6 +160,24 @@
    "arquivo": "scripts/quadro.js",
    "de": "    if (!Array.isArray(parte)) throw new Error('a resposta dos fechados não é lista');\n",
    "para": "    if (!Array.isArray(parte)) return tudo;\n"
+  },
+  {
+   "nome": "q27 o mergeado antigo bloqueia a ficha",
+   "arquivo": "scripts/quadro.js",
+   "de": "      if (t - em > FICHAS_MS) continue;",
+   "para": "      if (false) continue;"
+  },
+  {
+   "nome": "q28 o fork com o mesmo nome de branch é isento",
+   "arquivo": "scripts/quadro.js",
+   "de": "p.branch === m.branch && !p.deFork)",
+   "para": "p.branch === m.branch)"
+  },
+  {
+   "nome": "q29 o PR do meu repositório vira fork",
+   "arquivo": "scripts/quadro.js",
+   "de": "deFork: !(p.head && p.head.repo",
+   "para": "deFork: !(false && p.head && p.head.repo"
   }
  ]
 }
