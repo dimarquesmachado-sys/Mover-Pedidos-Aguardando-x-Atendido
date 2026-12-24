@@ -82,17 +82,28 @@ Pedidos casados pelo número da venda no ML (o dashboard às vezes guarda o núm
 - O **Jodda** junta o Custo dos Envios dentro da "comissão" (ele mesmo avisa) e põe na venda o frete que o comprador pagou; o
   dashboard separa tarifa e frete e usa só o valor dos produtos. As duas formas dão o mesmo total quando batem.
 
-### O que pode estar errado no dashboard (a investigar, um PR cada — NÃO concluído sem ver a fatura da venda)
+### O que estava errado no dashboard (as telas de venda que o dono mandou em 23/12)
 
-1. **Frete do Full alto demais em parte das vendas** (bem acima da tabela oficial). Ex.: venda 2000020151911760 (R$ 117,21, Full): tarifa R$ 13,48 + frete
-   R$ 72,74 no dashboard × R$ 34,23 no Jodda; 2000019993286520 (R$ 39,80, Full): frete R$ 49,70; 2000020238595692 (R$ 137,90, Full):
-   tarifa e frete IGUAIS (R$ 38,34 e R$ 38,34) — parece número repetido. Conferir cada uma na fatura da venda antes de mexer.
-2. **Flex sem frete na lista do dashboard.** As vendas Flex aparecem com frete do vendedor 0 e a origem "ausente"; o Jodda põe
-   R$ 12 (o motoboy). O `ml-sync-fees.js` não grava frete no Flex de propósito (o motoboy vem da configuração do painel por canal) —
-   conferir se a margem que o painel MOSTRA desconta o motoboy e soma o que o ML paga (R$ 7,99 a 11,99 abaixo de R$ 79), e se o
-   conector de leitura mostra o mesmo número.
-3. **84 vendas com a origem "ausente"** no período (o dashboard tem o número gravado, sem a confirmação da fatura).
-4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda (a fatura diz "ligado a uma venda").
+Três vendas da AMBTotal, a tela "Detalhe da venda" do ML × o dashboard:
+
+| Venda | Tela do ML | Dashboard |
+|---|---|---|
+| 2000019993286520 (R$ 39,80, Full) | tarifa 6,56 · envio "por sua conta" 13,71 · envio "por conta do comprador" 35,99, pago pelo comprador | frete 49,70 (= 13,71 + 35,99) |
+| 2000020238595692 (R$ 137,90, Full) | acréscimo pago pelo comprador +22,48 · taxa de parcelamento −22,48 · tarifa 15,86 · envio 23,35 + 14,99 do comprador | tarifa 38,34 (= 15,86 + 22,48) · frete 38,34 (= 23,35 + 14,99) |
+| 2000020151911760 (R$ 117,21, Full) | tarifa 13,48 · envio 20,75 + 51,99 do comprador | frete 72,74 (= 20,75 + 51,99) |
+
+1. **A taxa de parcelamento paga pelo comprador entrava na comissão** — ✅ consertado (`lib/ml-billing-mapa` › `entraNaComissao`):
+   a linha "Taxa de parcelamento (equivalente ao acréscimo no preço pago pelo comprador)" não é custo da venda.
+2. **O frete que o comprador pagou entrava como custo da loja** — ✅ consertado. A linha de envio da fatura traz o envio INTEIRO,
+   nos dois casos vistos em `/ml-flex-debug` (23/12): Full 2000020151911760 → 72,74 = 20,75 da loja (`senders[0].cost`) + 51,99 do
+   comprador; coleta 2000020250873430 → 79,74 = 50,75 + 28,99. (A da coleta aparecia certa porque a linha da fatura dela, de 22/12,
+   ainda não tinha passado pelo histórico: valia o `list_cost − cost` do envio, que o `ml-sync-fees` grava.) A coleta da fatura
+   guarda `shipping_info.receiver_shipping_cost` na linha de envio (`rc`, com o envio em `s`) e o frete do pedido desconta, uma vez
+   por envio (`lib/ml-billing-mapa` › `novoSomador`). Linha gravada antes não tem `rc`: corrige quando a fatura do período é relida.
+   **A conferir no ar**: `/ml-flex-debug?venda=…` mostra `pago_pelo_comprador` em cada linha de envio — se vier vazio depois da
+   releitura, a fatura real não traz o campo e o plano B é o `senders[0].cost` do envio de cada venda.
+3. **Flex sem frete na lista** — já tratado no #b3a3e7c (o motoboy da ⚙️ entra no frete do histórico).
+4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda.
 
 ## 4. A conta de uma promoção (o que o leitor faz)
 
