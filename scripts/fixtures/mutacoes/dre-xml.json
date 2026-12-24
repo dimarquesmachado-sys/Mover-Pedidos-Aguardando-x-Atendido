@@ -136,6 +136,42 @@
    "arquivo": "lib/dre-xml.js",
    "de": "difal: uf && limpo({ base",
    "para": "difal: null && limpo({ base"
+  },
+  {
+   "nome": "m23 resposta de outro evento",
+   "arquivo": "lib/dre-xml.js",
+   "de": "(v(r, 'tpEvento') || cod) !== cod ||",
+   "para": ""
+  },
+  {
+   "nome": "m24 resposta de outra vez",
+   "arquivo": "lib/dre-xml.js",
+   "de": "(rs !== null && rs !== seq)",
+   "para": "false"
+  },
+  {
+   "nome": "m25 resposta sem nota",
+   "arquivo": "lib/dre-xml.js",
+   "de": "vale: dela &&",
+   "para": "vale: !!r &&"
+  },
+  {
+   "nome": "m26 erro repete o arquivo",
+   "arquivo": "lib/dre-xml.js",
+   "de": "' não é um número de nota fiscal')",
+   "para": "' não é um número de nota fiscal' + t)"
+  },
+  {
+   "nome": "m27 frete de outra UF",
+   "arquivo": "lib/dre-xml.js",
+   "de": "ic.nome === 'ICMSOutraUF' ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m28 protocolo de teste",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (v(i, 'tpAmb') !== null && v(i, 'tpAmb') !== '1')",
+   "para": "if (false)"
   }
  ]
 }
