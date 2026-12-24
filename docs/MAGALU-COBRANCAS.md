@@ -20,8 +20,17 @@ comprador).
   `líquido = valor dos itens − serviços − tarifa fixa − coparticipação de frete`.
 - **Portal → Financeiro → Condições comerciais**: o percentual do contrato de cada empresa, por categoria.
 - A API financeira (`/seller/v1/financial-analysis/orders`, rota `/magalu/financeiro`) só devolve pedidos entregues ou
-  cancelados de **05/05/2026 em diante**, em janelas de 15 dias. O formato dela ainda não foi conferido contra o
-  relatório — ver a seção 4.
+  cancelados de **05/05/2026 em diante**, em janelas de 15 dias. **O formato real, conferido em 24/12/2026 contra dois
+  pedidos do relatório** (o dono abriu a rota): cada transação tem `categoria`/`sub`/`tipo`/`valor` —
+  - `SALE/PRODUCT` (crédito): o valor dos itens;
+  - `COMMISSION/TECHNOLOGY` + `COMMISSION/SERVICE` + `FEES/PAYMENT_PROCESSING` (MDR): os serviços (14,80%);
+  - `FEES/PLATFORM`: a **tarifa fixa** ("Tarifa fixa do item …") — R$ 11,00 nas 2 pernas, R$ 5,00 no kit de lixa;
+  - **`SHIPPING_SHARE/FREIGHT`: a COPARTICIPAÇÃO** ("Coparticipação de frete compartilhado por item") — R$ 145,90 e R$ 2,72,
+    iguais ao relatório;
+  - `SHIPPING_COST/FREIGHT`: o **"Custo total do frete"** (R$ 239,90; R$ 16,90) — é o frete do COMPRADOR, **não sai do
+    repasse**: o líquido do portal (R$ 1.458,32; R$ 50,13) fecha SEM ele.
+  O código lia `SHIPPING_COST` como a coparticipação e ignorava `SHIPPING_SHARE` — era por isso que a venda "real" saía
+  com R$ 239,90 de frete. O "saldo líquido" da rota também desconta o `SHIPPING_COST` (R$ 1.218,42 em vez de 1.458,32).
 
 ## 2. As regras (Girassol, conferidas contra o relatório)
 
@@ -30,7 +39,8 @@ comprador).
   categoria fora da lista paga a maior). São três linhas: Tecnologia 9,6% + Intermediação 3,2% + MDR 2,0%.
 - O desconto à vista bancado pelo Magalu **não** reduz a base (venda de R$ 1.499,90 paga por R$ 1.379,91: serviços
   sobre 1.499,90).
-- **Pix de 28/01 a 12/04/2026: 13,76%** (1,04 ponto a menos) — 89 de 89 vendas no Pix do intervalo.
+- **Pix de 28/01 a 12/04/2026: 13,76%** (1,04 ponto a menos) — 89 de 89 vendas no Pix do intervalo. Nesse intervalo a peça exige
+  a forma de pagamento: sem ela não se sabe qual dos dois percentuais valeu.
 - Conferência: 436 de 457 a até 1 centavo (402 exatos). Os 21 restantes: arredondamento de valor alto no intervalo do
   Pix e uns dez pedidos com serviços menores (a regra deles não foi identificada).
 - **O percentual é do contrato de CADA empresa**: a AMBTotal e a GOOD têm a tela delas — não presumir 14,80%.
@@ -92,8 +102,9 @@ exatamente o erro que faz precificar errado.
 2. O dashboard usar o motor: tarifa fixa, percentual do contrato, 4% abaixo de R$ 79, valor cheio por produto × nível do mês.
 3. Importar o Relatório de vendas pelo sistema, pra o histórico ficar com o valor real de cada pedido (é o que conserta
    de janeiro pra cá — a API financeira não alcança antes de 05/05/2026).
-4. Conferir a leitura da API financeira contra o relatório (onde ela traz a tarifa fixa e como o débito/crédito de
-   frete vira coparticipação) — depende de ver a resposta crua de dois pedidos conhecidos.
+4. Consertar a leitura da API financeira: a coparticipação é `SHIPPING_SHARE` (não `SHIPPING_COST`), o saldo não
+   desconta o `SHIPPING_COST`, e TODOS os pedidos desde 05/05/2026 são relidos (hoje só os 30 mais recentes) — vale
+   pras três empresas de uma vez. O "banco por SKU" de frete nasceu do campo errado: tem que ser refeito.
 5. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
 6. A tabela oficial de coparticipação (as faixas de peso) e o nível de Despacho no Prazo do mês corrente.

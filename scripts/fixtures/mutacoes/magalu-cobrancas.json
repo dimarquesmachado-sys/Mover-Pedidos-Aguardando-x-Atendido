@@ -19,14 +19,26 @@
   {
    "nome": "o desconto do Pix vale pra qualquer pagamento",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "if (String(x.pagamento || '').toLowerCase() === 'pix' && dia >=",
-   "para": "if (dia >="
+   "de": "  if (pagamento === 'pix' && noIntervaloDoPix) {",
+   "para": "  if (noIntervaloDoPix) {"
+  },
+  {
+   "nome": "sem a forma de pagamento no intervalo do Pix vira o percentual cheio (Codex #1733)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (noIntervaloDoPix && !pagamento) return { ok: false, motivo: 'sem_a_forma_de_pagamento' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a forma de pagamento com espaço ou maiúscula não é Pix",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "String(x.pagamento == null ? '' : x.pagamento).trim().toLowerCase();",
+   "para": "String(x.pagamento == null ? '' : x.pagamento);"
   },
   {
    "nome": "o desconto do Pix não acaba em 12/04",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "&& dia <= PIX_DESCONTO.ate) {",
-   "para": ") {"
+   "de": "const noIntervaloDoPix = dia >= PIX_DESCONTO.de && dia <= PIX_DESCONTO.ate;",
+   "para": "const noIntervaloDoPix = dia >= PIX_DESCONTO.de;"
   },
   {
    "nome": "o desconto do Pix começa antes de 28/01",

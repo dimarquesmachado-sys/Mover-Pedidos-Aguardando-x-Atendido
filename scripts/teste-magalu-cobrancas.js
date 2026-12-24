@@ -50,6 +50,15 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
   const S = (dia, pagamento) => M.servicos({ valorItens: 1000, pctContrato: 14.8, dia, pagamento });
   assert.deepStrictEqual([S('2026-01-27', 'Pix').valor, S('2026-01-28', 'Pix').valor, S('2026-04-12', 'Pix').valor, S('2026-04-13', 'Pix').valor], [148, 137.6, 137.6, 148]);
   assert.deepStrictEqual([S('2026-03-01', 'Cartão de Crédito').valor, S('2026-03-01', 'pix').pct, S('2026-03-01', 'Pix').avisos.length, S('2026-06-01', 'Pix').avisos.length], [148, 13.76, 1, 0]);
+  /* (Codex #1733) no intervalo do Pix, sem a forma de pagamento NÃO há número (14,80 ou 13,76?); fora dele não precisa */
+  for (const pg of [undefined, null, '', '   ']) assert.deepStrictEqual(M.servicos({ valorItens: 1000, pctContrato: 14.8, dia: '2026-03-01', pagamento: pg }), { ok: false, motivo: 'sem_a_forma_de_pagamento' }, 'pagamento ' + JSON.stringify(pg));
+  assert.deepStrictEqual(M.servicos({ valorItens: 1000, pctContrato: 14.8, dia: '2026-01-28' }), { ok: false, motivo: 'sem_a_forma_de_pagamento' });
+  assert.deepStrictEqual(M.servicos({ valorItens: 1000, pctContrato: 14.8, dia: '2026-04-12' }), { ok: false, motivo: 'sem_a_forma_de_pagamento' });
+  assert.strictEqual(M.servicos({ valorItens: 1000, pctContrato: 14.8, dia: '2026-01-27' }).valor, 148);
+  assert.strictEqual(M.servicos({ valorItens: 1000, pctContrato: 14.8, dia: '2026-04-13' }).valor, 148);
+  assert.strictEqual(S('2026-03-01', ' PIX ').valor, 137.6, 'a forma com espaço e maiúscula é a mesma');
+  assert.deepStrictEqual(M.custoDoPedido({ dia: '2026-03-01', entrega: 'Agência Magalu', pctContrato: 14.8, nivel: 'sem', linhas: [{ precoUnitario: 947.9, unidades: 1, tarifaFixaPorUnidade: 5, cheio: 77.9 }] }),
+    { ok: false, falta: ['serviços: sem_a_forma_de_pagamento'] }, 'o pedido sem a forma de pagamento, no intervalo, não tem total');
   /* o percentual é do CONTRATO da empresa: sem ele não há número */
   for (const p of [undefined, null, 0, -1, 100, '14.8', NaN]) assert.deepStrictEqual(M.servicos({ valorItens: 100, pctContrato: p, dia: '2026-11-01' }), { ok: false, motivo: 'sem_o_percentual_do_contrato' }, 'pct ' + p);
   assert.strictEqual(M.servicos({ valorItens: 100, pctContrato: 18, dia: '2026-11-01' }).valor, 18, 'Moda e Relógios: 18%');
