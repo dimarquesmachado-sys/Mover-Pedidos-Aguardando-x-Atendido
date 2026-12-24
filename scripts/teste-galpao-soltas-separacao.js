@@ -193,6 +193,25 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   assert.deepStrictEqual([x.item('B-01-01-01'), p.resta, p.por_caixa, p.soltas_resta, r.lista.caixas_abertas], [[2, false, undefined, undefined], 2, undefined, undefined, 0], 'faltam 2, peça solta: sem peças por caixa nem soltas "junto das caixas" na posição da lista');
   r = ok(x.bip(LA, 'B-01-01-01', 2));
   assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [null, false, 0]); }
+/* (Codex #1625, 5ª) a posição que deixou de ser de caixa na lista e é RECONTADA em caixas fechadas no meio: o bipe seguinte abre caixa de
+   verdade — a lista volta a contar, do que sai dali em diante. 1 caixa + 2 soltas, a lista de 12; bipadas 5 (ficam 7 soltas); recontada:
+   2 caixas de 10; as 7 que faltam saem de UMA caixa aberta (tirado: 7 — as 5 de antes não contam), que espera fechar */
+{ const x = novo('e16'); x.mista('B-01-01-01', 1, 2);
+  const L = x.lista(1, 12);
+  let r = ok(x.bip(L, 'B-01-01-01', 5));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.linhas[0].pegar[0].por_caixa], [[7, false, undefined, undefined], undefined]);
+  x.conta('B-01-01-01', 20, { master: true, por_caixa: 10, medida: M });
+  r = ok(x.bip(L, 'B-01-01-01', 7));
+  const p = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.por_caixa_antes, p.por_caixa, p.caixa_aberta && p.caixa_aberta.tirado, r.lista.caixas_abertas, r.lista.aberta], [[13, false, undefined, undefined], 'master', 10, 10, 7, 1, true], 'abriu caixa de verdade: 7 tiradas dela, esperando fechar'); }
+/* o mesmo na posição que a lista tinha como de peça solta desde o começo: 12 soltas, a lista de 12; bipadas 5; recontada em 2 caixas de
+   10; as 7 que faltam saem de uma caixa aberta (tirado: 7, não 12 − 10) */
+{ const x = novo('e17'); x.conta('B-01-01-01', 12, { master: false });
+  const L = x.lista(1, 12);
+  ok(x.bip(L, 'B-01-01-01', 5));
+  x.conta('B-01-01-01', 20, { master: true, por_caixa: 10, medida: M });
+  const r = ok(x.bip(L, 'B-01-01-01', 7)), p = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([p.por_caixa, p.caixa_aberta && p.caixa_aberta.tirado, r.lista.caixas_abertas], [10, 7, 1], 'as 5 soltas de antes não entram na conta da caixa aberta'); }
 /* e a caixa que ESTA lista abriu (a posição só de caixas) continua esperando fechar enquanto ela pega o resto dali, peça solta agora:
    3 caixas de 10, a lista de 12; bipadas 3 (abre a caixa), depois 9 — a conta de sempre: 12 tiradas, 2 além de uma caixa inteira */
 { const x = novo('e14'); x.conta('B-01-01-01', 30, { master: true, por_caixa: 10, medida: M });

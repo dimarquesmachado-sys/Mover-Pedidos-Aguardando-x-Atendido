@@ -226,6 +226,24 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "{ fora(q); delete p.por_caixa; semPlano(); return; }",
    "para": "{ fora(q); delete p.por_caixa; return; }"
+  },
+  {
+   "nome": "q40 a posição recontada em caixas no meio não volta a contar a caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (forma === 'master' && !(p.por_caixa >= 2) && r.por_caixa_antes >= 2) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "q41 a posição que volta a ser de caixa conta o que saiu antes como da caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.caixa = Object.assign({}, p.caixa, { pegou: p.pegou - q }); }\n    if (forma === 'master') { semPlano(); return; }",
+   "para": "}\n    if (forma === 'master') { semPlano(); return; }"
+  },
+  {
+   "nome": "q42 a contagem não diz as peças por caixa de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (pcIt) c[SEP].por_caixa = pcIt;",
+   "para": "    if (false) c[SEP].por_caixa = pcIt;"
   }
  ]
 }
