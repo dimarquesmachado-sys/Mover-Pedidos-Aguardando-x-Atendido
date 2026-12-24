@@ -277,7 +277,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ml-tarifa-categoria.js` — classifica a descrição do faturamento do ML em categoria (peça pura).
 - `lib/checkout/mm-etiquetas.js` — etiquetas do Madeira Madeira: mapa dos lotes, sync da Toolbox e download; `GET /conferir-chave` responde à Central da Toolbox se a chave que ela guarda é aceita (não lê nem grava nada).
 - `lib/checkout/montar-checkout-empresa.js` — o checkout offline da empresa que só existe no contrato (a montagem da AMB com a empresa como parâmetro; usa os tokens do fiscal dela).
-- `lib/checkout/nf-pedido.js` — as notas fiscais do pedido: buscar a NF, baixar DANFE/XML, ler o XML.
+- `lib/checkout/nf-conferir-palpite.js` — (24/12) confere com o Bling as notas guardadas por palpite de número próximo: confirma, troca pela certa ou tira.
+- `lib/checkout/nf-pedido.js` — as notas fiscais do pedido: buscar a NF, baixar DANFE/XML, ler o XML. Só a nota LIGADA ao pedido vale (24/12).
 - `lib/checkout/noturna-empresa.js` — a rotina noturna: encadeia billing, backfill, pescaria, cancelados, as devoluções (ML, Shopee, TikTok) e poda, uma etapa por vez; e as do galpão (o que já coube, a composição dos kits vendidos, o giro de cada produto, a lista das 🔁 trocas de lugar da semana — só no sábado —, os pesos, as fotos do catálogo).
 - `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
