@@ -79,8 +79,8 @@
   {
    "nome": "w13 a área de defeito pede",
    "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
-   "de": "function pendente(p, defeito) { return !defeito && vale(p)",
-   "para": "function pendente(p, defeito) { return vale(p)"
+   "de": "function pendente(p, defeito) { return !defeito && !!p",
+   "para": "function pendente(p, defeito) { return !!p"
   },
   {
    "nome": "w14 lança sem informar",
@@ -153,6 +153,48 @@
    "arquivo": "lib/produto-peso-medida.js",
    "de": "conferir({ kg, medida: med }, {",
    "para": "conferir(novo, {"
+  },
+  {
+   "nome": "w27 a caixa do 2+ volumes não pede",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "if (c) return c.sabe ?",
+   "para": "if (c) return false ?"
+  },
+  {
+   "nome": "w28 o registro ilegível obriga",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "if (c) return c.sabe ?",
+   "para": "if (c) return true ?"
+  },
+  {
+   "nome": "w29 grava a caixa no produto",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "      if (c) j = await",
+   "para": "      if (false) j = await"
+  },
+  {
+   "nome": "w30 a caixa estranha grava sem confirmar",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "if (c.estranho.length && body.confirmo !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "w31 a caixa impossível passa",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "if (c.erro) { json(",
+   "para": "if (false) { json("
+  },
+  {
+   "nome": "w32 o peso da caixa não olha a medida que ela já tem",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "PPM.conferir({ kg, medida }, ja, PVC.kgValido)",
+   "para": "PPM.conferir({ kg, medida }, ja)"
+  },
+  {
+   "nome": "w33 a caixa de 4 dígitos recusada",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "l = doCampo(v, f, !!c)",
+   "para": "l = doCampo(v, f, false)"
   }
  ]
 }

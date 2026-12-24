@@ -242,7 +242,7 @@
   {
    "nome": "h1 o 📍 Mapeamento sem a linha da caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    INV.caixaPMHtml(p) +   /*",
+   "de": "    PesoMedida.html(p, atual.defeito) +   /*",
    "para": "    '' +   /*"
   },
   {
