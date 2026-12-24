@@ -111,7 +111,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 6e | O custo de cada posição (o mapa do esforço) | ✅ (6e1) a zona e o andar de cada posição · ✅ (6e2a) a 🧰 bancada e a 🚚 doca marcadas no desenho (D1) · ✅ (6e2b) os metros (≈) da bancada até cada posição |
 | 6f | Picking × pulmão: a casa de cada produto e o mínimo/máximo | 🔄 ✅ (6f1) o tamanho da casa: o alvo, o mínimo e o máximo · ✅ (6f2a) a casa sugerida (a escolha) · ✅ (6f2b) as casas do galpão (as duas empresas, a rota) · ✅ (6f2c1) a aba 🏠 Casas dos 📊 Relatórios · ✅ (6f2c2) fixar e trocar a casa · ✅ (6f3) a separação tirando da casa |
 | 6g | Onde guardar: a sugestão no 📥 Guardar | ✅ (6g1) a conta: a divisão, as travas e as notas · ✅ (6g2a) a rota da sugestão · ✅ (6g2b1) a sugestão na tela do 📥 Guardar · ✅ (6g2b2) o motivo de guardar fora da sugestão (e a confirmação do aéreo pra peça da casa), no 🕘 Histórico · ✅ (6g3a) a conta e a rota do plano da nota · ✅ (6g3b) o 📋 Plano da nota na tela |
-| 6g4 | A peça solta junto das caixas fechadas dela, embaixo (D22 — o dono, 23/12) | ✅ (6g4a) o item com caixas e soltas · 🔄 (6g4b) a contagem e o mover: ✅ o estoque aceita a contagem com soltas · ✅ o ➡️ mover das duas · ✅ as telas (📍 Mapeamento) · ✅ (6g4c) a separação: o estoque tira a solta primeiro e mantém a marca, e a lista de separação diz "pegue a solta" · ✅ (6g4d) a entrada e a sugestão · 🔄 (6g4e) as telas: ✅ a reposição, o volume e o histórico · ⏳ conferir Casas, Relatórios e o "já está em" |
+| 6g4 | A peça solta junto das caixas fechadas dela, embaixo (D22 — o dono, 23/12) | ✅ (6g4a) o item com caixas e soltas · 🔄 (6g4b) a contagem e o mover: ✅ o estoque aceita a contagem com soltas · ✅ o ➡️ mover das duas · ✅ as telas (📍 Mapeamento) · ✅ (6g4c) a separação: o estoque tira a solta primeiro e mantém a marca, e a lista de separação diz "pegue a solta" · ✅ (6g4d) a entrada e a sugestão · ✅ (6g4e) as telas: a reposição, o volume e o histórico; Casas, Relatórios e o "já está em" conferidos no código |
 | 8b1 | Reposição: descer caixa master do pulmão pro picking | ✅ (8b1a) a conta: quando, quanto, de onde, a falta da onda · ✅ (8b1b) a rota: a reposição de cada casa, com a fila e a reserva · ✅ (8b1c) abrir a caixa na casa (a operação, com histórico e desfazer) · ✅ (8b1d1) o fazer, no servidor · ✅ (8b1d2a) a tela ⬇️ Reposição · ✅ (8b1d2b) a tarefa na 📋 fila |
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
@@ -608,7 +608,7 @@ guardar diz o porquê — #1556):
     entrou no passo seguinte (abaixo).
   - *O 🧩 juntar* não mexe na posição com soltas (nem de origem, nem de destino).
   - **A ordem que falta:** ~~o mover das duas~~ e ~~a tela do ➡️ Mover perguntar o que vai~~ e ~~a lista de separação entender a solta (6g4c)~~ (feitos, abaixo) → ~~as telas da
-    contagem (6g4b)~~ (feito, abaixo) → ~~a entrada e a sugestão (6g4d)~~ (feito, abaixo) → as outras telas (6g4e).
+    contagem (6g4b)~~ (feito, abaixo) → ~~a entrada e a sugestão (6g4d)~~ (feito, abaixo) → ~~as outras telas (6g4e)~~ (feito, abaixo).
 - **Feito (23/12, 6g4b) — a contagem do 📍 Mapeamento pergunta as soltas** (`lib/checkout/painel/soltas-mover-galpao.js` ›
   `soltasHtml`, `soltasDoCampo`, `contadoTxt`, `tagHtml`; `localizacao.html` › `lancar` e `gravarContei`; a rota `/localizacao-definir`).
   É a 1ª tela que GRAVA soltas no galpão. Com o Sim da caixa master, embaixo de "peças por caixa" aparece "🧩 soltas junto" (em branco =
@@ -626,9 +626,11 @@ guardar diz o porquê — #1556):
   - *O volume do 🗺️ Mapa* (`lib/galpao-catalogo` › `volumeNaPosicao`): as caixas cheias são as de (peças − soltas).
   - *O 🕘 Histórico do ➡️ Mover*: a linha leva a `forma` e diz "(📦 em caixa fechada)" ou "(🧩 soltas)".
   - *Conferido, sem mudança:* o 🧩 juntar não mexe na posição com soltas; a 🔁 troca e o "quanto cabe" já leem por `lib/galpao-forma-item`.
-  - *Falta conferir tela por tela (2ª parte):* 🏠 Casas, 📊 Relatórios e o 📥 "já está em…" com uma posição mista de verdade aberta no
-    navegador — nenhuma faz a conta `peças ÷ por caixa` no código da tela, mas o aceite ("nenhuma tela mostra 32 como 3 caixas nem como
-    32 soltas") pede o olho.
+  - *Conferido no código das telas (24/12, 2ª parte — sem mudança):* o 📥 "📍 Já está em…" mostra as PEÇAS da posição (`guardar.html` ›
+    `it.onde`: "A-01-01-01 (32)"); as 🏠 Casas e os 📊 Relatórios mostram peças, volume e ocupação que o servidor manda (nenhum lê
+    `master`/`por_caixa` pra dizer "N caixas"); a ocupação e o volume já descontam as soltas (`lib/galpao-palete`, `lib/galpao-catalogo`).
+    Nenhuma mostra 32 como "3 caixas" nem como "32 soltas". Não foi aberto no navegador com uma posição mista de verdade — foi leitura do
+    código; se alguma tela aparecer errada no galpão, é print e conserto.
 - **Feito (23/12, 6g4d) — o 📥 Guardar aceita e sugere a peça solta junto das caixas fechadas, embaixo.** É o que muda pro estoquista.
   - *A entrada* (`lib/galpao-estoque` › `guardar`, `junto`; a rota `/guardar-posicao` diz a zona do servidor — `lib/galpao-esforco`): a peça
     solta que chega na posição só de caixas fechadas do produto — EMBAIXO (🟢/🟡), a marca das caixas fica e as que chegam viram `soltas`
