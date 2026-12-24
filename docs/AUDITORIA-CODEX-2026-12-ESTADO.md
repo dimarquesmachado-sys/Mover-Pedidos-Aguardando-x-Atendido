@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **140 de 354 fichas** têm PR; **214 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **141 de 354 fichas** têm PR; **213 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 214 fichas
+## Sem PR ainda — 213 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -220,7 +220,6 @@
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
 | A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
 | A322 | P2 | Devoluções e Mover | A quarta empresa ainda exige editar dois códigos e conferir contratos manualmente |  |
-| A323 | P2 | Devoluções | Os testes de paridade aceitam contratos incompatíveis entre a GOOD e a fábrica |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
 | A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina |  |
 | A341 | P2 | Mover | O executor perde o motivo da falha |  |
@@ -238,7 +237,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 140 fichas
+## Tratadas — 141 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -365,6 +364,7 @@
 | A319 | P2 | Devoluções | A divergência de uma nota com vários produtos aponta sempre para a primeira linha esperada | [Devoluções #721](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/721) (23/12) |
 | A320 | P1 | Devoluções | A ficha da GOOD usa identificadores incompatíveis com as tabelas de apoio | [Devoluções #710](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/710) (23/12) |
 | A321 | P1 | Devoluções | O registro de estorno sem retorno da GOOD omite um campo obrigatório | [Devoluções #709](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/709) (23/12) |
+| A323 | P2 | Devoluções | Os testes de paridade aceitam contratos incompatíveis entre a GOOD e a fábrica | [Devoluções #722](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/722) (23/12) |
 | A324 | P1 | Mover e Devoluções | A Toolbox remove um registro pendente mesmo quando a empresa informa falha | [Mover #1500](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1500) (23/12) |
 | A325 | P1 | Mover | A fila da extensão descarta vínculos fiscais ainda pendentes | [Devoluções #711](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/711) (23/12) · [Mover #1500](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1500) (23/12) |
 | A327 | P2 | Devoluções | Atualizar a lista durante a consulta repete a leitura de uma retirada já resolvida | [Devoluções #684](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/684) (19/12) |
