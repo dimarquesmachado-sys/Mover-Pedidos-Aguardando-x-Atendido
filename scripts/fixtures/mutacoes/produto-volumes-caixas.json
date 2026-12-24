@@ -164,8 +164,8 @@
   {
    "nome": "l1 o WMS pesa sem as caixas",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const pesosDoGalpao = () => PVC.pesoComCaixas(CACHE_DIR, GPESOS.lerArquivo(CACHE_DIR));",
-   "para": "const pesosDoGalpao = () => GPESOS.lerArquivo(CACHE_DIR);"
+   "de": "const pesosDoGalpao = () => PVC.pesoComCaixas(CACHE_DIR, PPM.pesoComInformado(CACHE_DIR, GPESOS.lerArquivo(CACHE_DIR)));",
+   "para": "const pesosDoGalpao = () => PPM.pesoComInformado(CACHE_DIR, GPESOS.lerArquivo(CACHE_DIR));"
   },
   {
    "nome": "l2 a medida da caixa 2 não entra no mapa",

@@ -132,13 +132,13 @@
   {
    "nome": "t21 a tela não injeta a peça",
    "arquivo": "lib/checkout/painel/localizacao.js",
-   "de": ".split('/*{{SOLTAS_MOVER_JS}}*/').join(_oque);",
-   "para": ".split('/*{{SOLTAS_MOVER_JS}}*/').join('');"
+   "de": ".split('/*{{SOLTAS_MOVER_JS}}*/').join(_oque)",
+   "para": ".split('/*{{SOLTAS_MOVER_JS}}*/').join('')"
   },
   {
    "nome": "t22 a versão do WMS não conta a peça",
    "arquivo": "lib/galpao-versao.js",
-   "de": "|^(soltas-mover-galpao|repor|",
+   "de": "|^(soltas-mover-galpao|peso-medida-galpao|repor|",
    "para": "|^(repor|"
   },
   {

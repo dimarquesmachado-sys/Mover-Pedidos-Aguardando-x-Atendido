@@ -220,8 +220,8 @@
   {
    "nome": "p17 o card de lançar manda sem as peças por caixa",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio",
-   "para": "  if (false) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && PesoMedida",
+   "para": "  if (false) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && PesoMedida"
   },
   {
    "nome": "p18 a Contagem Total manda sem as peças por caixa",

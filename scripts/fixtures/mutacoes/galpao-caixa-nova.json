@@ -379,6 +379,15 @@
    "arquivo": "lib/checkout/painel/enderecos.html",
    "de": "ficam.length && sairam.length ? '⚠️ '",
    "para": "false ? '⚠️ '"
+  },
+  {
+   "nome": "w24 a caixa nova olha a posição aberta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const defCaixa = ver && ver.endereco ? ver.defeito === true : ",
+   "para": "const defCaixa = atual.defeito === true || ",
+   "testes": [
+    "scripts/teste-galpao-inventario.js"
+   ]
   }
  ]
 }

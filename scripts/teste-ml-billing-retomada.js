@@ -30,6 +30,7 @@ function servidor(disco, o) {
     }
     const k = (/periods\/key\/(\d{4}-\d{2}-\d{2})\//.exec(s) || [])[1];
     pedidos.push(k);
+    if (op.detalhe) { const r = op.detalhe(k, pedidos.filter((x) => x === k).length); if (r) return r.texto != null ? { ok: r.st >= 200 && r.st < 300, status: r.st, text: async () => r.texto } : resp(r.st >= 200 && r.st < 300, r.corpo, r.st); }
     if (op.falha === k) return resp(false, { erro: 'x' }, 500);
     if (!/from_id=0$/.test(s)) return resp(true, { results: [] });
     const n = Number(k.replace(/\D/g, ''));
@@ -258,6 +259,45 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   /* …e sem `total` na resposta também */
   const u2 = servidor({}, { periodos: DEZ, semTotal: true, lista: (q) => (q.n === 1 ? limite429 : null) }); await rodar(u2, 2);
   assert.deepStrictEqual(Array.from(new Set(soPeriodos(u2.pedidos))), DEZ.slice(0, 2)); assert.ok(u2.disco[RODADA].fim);
+
+  /* 6i) (24/12) O LIMITE DO ML NAS PÁGINAS DO PERÍODO vem como 429 OU como 400 "code 429": os dois são espera (pede a mesma página de
+        novo), o período vem inteiro e nada é contado como erro */
+  for (const recusa of [{ st: 429, corpo: {} }, limite429]) {
+    const v = servidor({}, { detalhe: (k, n) => (k === '2026-11-01' && n <= 2 ? recusa : null) }); await rodar(v, 12);
+    assert.strictEqual(v.peca._mlb.erros, 0, 'o limite do ML não é erro (' + recusa.st + ')');
+    assert.strictEqual(v.pedidos.filter((x) => x === '2026-11-01').length, 4, 'duas recusas, a página que veio e a página vazia do fim: a mesma página é pedida de novo depois da espera');
+    assert.deepStrictEqual(v.disco[RODADA].feitos, PERIODOS); assert.ok(v.disco[RODADA].fim);
+    assert.strictEqual(v.peca._mlb.erros_lista, undefined);
+  }
+  /* …mas a espera tem teto: 15 por período; o ML que recusa sem parar vira erro (e a rodada segue pros outros períodos, sem ficar presa) */
+  for (const recusa of [{ st: 429, corpo: {} }, limite429]) {
+    const v = servidor({}, { detalhe: (k) => (k === '2026-11-01' ? recusa : null) }); await rodar(v, 12);
+    assert.strictEqual(v.pedidos.filter((x) => x === '2026-11-01').length, 16, 'a 1ª tentativa + 15 esperas, e desiste desse período');
+    assert.strictEqual(v.peca._mlb.erros, 1); assert.strictEqual(v.peca._mlb.rodando, false);
+    assert.deepStrictEqual(v.disco[RODADA].feitos, ['2026-12-01', '2026-10-01', '2026-09-01']); assert.ok(!v.disco[RODADA].fim);
+    assert.deepStrictEqual(v.peca._mlb.erros_lista.map((e) => [e.periodo, e.status]), [['2026-11-01', recusa.st]]);
+  }
+  /* o teto é POR PERÍODO (o contador zera no período seguinte) */
+  { const v = servidor({}, { detalhe: (k, n) => (n <= 10 ? { st: 429, corpo: {} } : null) }); await rodar(v, 12);
+    assert.strictEqual(v.peca._mlb.erros, 0); assert.ok(v.disco[RODADA].fim, '10 esperas em cada um dos 4 períodos: nenhum estoura o teto'); }
+  /* um 400 que NÃO é o limite continua erro na hora */
+  { const v = servidor({}, { detalhe: (k) => (k === '2026-11-01' ? { st: 400, corpo: { message: 'parametro invalido' } } : null) }); await rodar(v, 12);
+    assert.strictEqual(v.pedidos.filter((x) => x === '2026-11-01').length, 1); assert.strictEqual(v.peca._mlb.erros, 1); }
+  /* 6j) O STATUS MOSTRA O ERRO: período, endereço (sem o domínio), código e o começo da resposta — no erro HTTP e na resposta que não é JSON */
+  { const v = servidor({}, { detalhe: (k) => (k === '2026-10-01' ? { st: 503, corpo: { message: 'fora do ar' } } : (k === '2026-09-01' ? { st: 200, texto: '<html>oops</html>' } : null)) }); await rodar(v, 12);
+    assert.strictEqual(v.peca._mlb.erros, 2);
+    const [e1, e2] = v.peca._mlb.erros_lista;
+    assert.deepStrictEqual([e1.periodo, e1.status, e1.resposta], ['2026-10-01', 503, '{"message":"fora do ar"}']);
+    assert.ok(/^\/billing\/integration\/periods\/key\/2026-10-01\//.test(e1.url) && !/mercadolibre/.test(e1.url), 'o endereço vai sem o domínio');
+    assert.deepStrictEqual([e2.periodo, e2.status, e2.resposta], ['2026-09-01', 200, 'resposta que não é JSON: <html>oops</html>']); }
+  /* …no máximo 8 guardados, e a resposta cortada em 300 caracteres */
+  { const muitos = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(2027, 0 - i, 1)); return d.toISOString().slice(0, 10); });
+    const v = servidor({}, { periodos: muitos, detalhe: () => ({ st: 500, texto: 'x'.repeat(900) }) }); await rodar(v, 12);
+    assert.strictEqual(v.peca._mlb.erros, 12); assert.strictEqual(v.peca._mlb.erros_lista.length, 8); assert.strictEqual(v.peca._mlb.erros_lista[0].resposta.length, 300); }
+  /* rodada nova começa sem os erros da anterior */
+  { let falhar = true; const v = servidor({}, { detalhe: (k) => (falhar && k === '2026-10-01' ? { st: 500, corpo: {} } : null) });
+    await rodar(v, 12); assert.strictEqual(v.peca._mlb.erros_lista.length, 1);
+    falhar = false; await rodar(v, 12); assert.strictEqual(v.peca._mlb.erros, 0); assert.strictEqual(v.peca._mlb.erros_lista, undefined); assert.ok(v.disco[RODADA].fim); }
 
   /* 7) vale pras três empresas (a peça é uma só) */
   for (const empresa of ['girassol', 'good']) {

@@ -57,8 +57,8 @@
   {
    "nome": "c9 o card de lançar volta pro saldo somado de todos os depósitos",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  saldoDepositos(p);\n  /* (v149) o 🔖",
-   "para": "  saldoAoVivo(p, 'saldoGeral');\n  /* (v149) o 🔖"
+   "de": "  saldoDepositos(p); { const v = vezTela; PesoMedida",
+   "para": "  saldoAoVivo(p, 'saldoGeral'); { const v = vezTela; PesoMedida"
   },
   {
    "nome": "c10 a resposta de um produto escreve no card de outro",
