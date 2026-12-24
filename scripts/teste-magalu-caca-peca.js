@@ -30,7 +30,7 @@ function cenario() {
     log.push('fetch ' + String(url).replace(/k=[^&]*/, 'k=*').replace(/^http:\/\/127\.0\.0\.1:\d+/, ''));
     const r = (b) => ({ status: 200, ok: true, json: async () => b });
     if (/pedidos-do-dia/.test(url)) return r({ ok: true, pedidos, parcial: false });
-    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-1': { frete_debito: -12.5, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });
+    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-1': { frete_debito: -12.5, coparticipacao: 12.5, frete_liquidado: true, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });
     return r(null);
   };
   const blingGet = async (p) => {

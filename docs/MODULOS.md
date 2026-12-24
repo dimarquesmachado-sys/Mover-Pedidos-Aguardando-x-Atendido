@@ -126,6 +126,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
 - `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
 - `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra.
+- `lib/magalu-financeiro-leitura.js` — o que cada transação do financeiro do Magalu é: a coparticipação (`SHIPPING_SHARE`), o frete do comprador (`SHIPPING_COST`, fora do repasse), a tarifa fixa e o repasse.
 - `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
 - `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
 - `lib/ml-billing-mapa.js` — mapa de tarifas do ML por pedido sem carregar o arquivo de faturamento inteiro na memória. Desde 23/12/2026 é também a REGRA ÚNICA do custo do pedido pela fatura (`entraNaComissao`, `novoSomador`): o parcelamento e o frete que o COMPRADOR paga não entram.

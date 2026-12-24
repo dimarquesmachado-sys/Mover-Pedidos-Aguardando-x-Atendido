@@ -1,0 +1,261 @@
+{
+ "origem": "24/12/2026 — a leitura do financeiro do Magalu: a coparticipação é SHIPPING_SHARE; SHIPPING_COST é o frete do comprador (dois pedidos reais da Girassol, conferidos contra o relatório e o líquido do portal)",
+ "testes": [
+  "scripts/teste-magalu-financeiro-leitura.js",
+  "scripts/teste-fonte-financeira.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o SHIPPING_COST volta a entrar no repasse",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "      continue;\n    }\n    repasse += sinal * v;",
+   "para": "    }\n    repasse += sinal * v;"
+  },
+  {
+   "nome": "a coparticipação volta a ser o SHIPPING_COST",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "if (tp === 'DEBIT') freteComprador += v;",
+   "para": "if (tp === 'DEBIT') { freteComprador += v; copart += v; temShare = true; }"
+  },
+  {
+   "nome": "o SHIPPING_SHARE deixa de ser lido",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'SHIPPING_SHARE') { temShare = true; copart += -sinal * v; }",
+   "para": "else if (cat === 'SHIPPING_SHARE_X') { temShare = true; copart += -sinal * v; }"
+  },
+  {
+   "nome": "o crédito de coparticipação soma em vez de abater",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "copart += -sinal * v; }",
+   "para": "copart += v; }"
+  },
+  {
+   "nome": "a prévia vira coparticipação zero",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "coparticipacao: liquidado ? cent(copart) : null,",
+   "para": "coparticipacao: cent(copart),"
+  },
+  {
+   "nome": "só o SHIPPING_SHARE conta como liquidado",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "const liquidado = temShare || temCusto;",
+   "para": "const liquidado = temShare;"
+  },
+  {
+   "nome": "só o SHIPPING_COST conta como liquidado",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "const liquidado = temShare || temCusto;",
+   "para": "const liquidado = temCusto;"
+  },
+  {
+   "nome": "a marca de que a linha veio some",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "coparticipacao_na_api: temShare,",
+   "para": "coparticipacao_na_api: liquidado,"
+  },
+  {
+   "nome": "a tarifa fixa some",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'FEES' && sub === 'PLATFORM') tarifa += v;",
+   "para": "else if (cat === 'FEES' && sub === 'PLATFORM') tarifa += 0;"
+  },
+  {
+   "nome": "o MDR entra na tarifa fixa",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'FEES' && sub === 'PAYMENT_PROCESSING') mdr += v;",
+   "para": "else if (cat === 'FEES' && sub === 'PAYMENT_PROCESSING') tarifa += v;"
+  },
+  {
+   "nome": "a comissão deixa de somar",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'COMMISSION') comissao += v;",
+   "para": "else if (cat === 'COMMISSION') comissao = v;"
+  },
+  {
+   "nome": "a categoria desconhecida some calada",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "    else desconhecidas.push({",
+   "para": "    else if (false) desconhecidas.push({"
+  },
+  {
+   "nome": "a categoria desconhecida vira comissão",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "    else if (cat === 'REFUND') refund += v;",
+   "para": "    else if (cat === 'REFUND') refund += v;\n    else if (cat !== 'x') comissao += v;"
+  },
+  {
+   "nome": "a devolução não é marcada",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "tem_devolucao: refund !== 0,",
+   "para": "tem_devolucao: false,"
+  },
+  {
+   "nome": "o divisor da transação é ignorado",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "return v / (n > 0 ? n : 100);",
+   "para": "return v / 100;"
+  },
+  {
+   "nome": "sem divisor vira reais",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "return v / (n > 0 ? n : 100);",
+   "para": "return v / (n > 0 ? n : 1);"
+  },
+  {
+   "nome": "valor ilegível vira NaN",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "  if (!isFinite(v)) return 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "o saldo volta a descontar o frete do comprador",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "saldo_liquido: cent(repasse),",
+   "para": "saldo_liquido: cent(repasse - freteComprador),"
+  },
+  {
+   "nome": "o repasse desconta o frete do comprador",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "    repasse: cent(repasse),",
+   "para": "    repasse: cent(repasse - freteComprador),"
+  },
+  {
+   "nome": "o frete do comprador some da resposta",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "frete_comprador: cent(freteComprador),",
+   "para": "frete_comprador: 0,"
+  },
+  {
+   "nome": "o crédito de frete do comprador some",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (tp === 'CREDIT') freteCompradorCredito += v;",
+   "para": "else if (tp === 'CREDIT') freteCompradorCredito += 0;"
+  },
+  {
+   "nome": "o lote resume sem a peça (transações vazias)",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const resumir = (alvo) => _leituraFin.resumirTransacoes(alvo && alvo.transactions);",
+   "para": "const resumir = (alvo) => _leituraFin.resumirTransacoes(alvo && alvo.transacoes);"
+  },
+  {
+   "nome": "a sonda mostra o SHIPPING_COST como coparticipação",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const coparticipacao = resumo.filter(r => r.categoria === 'SHIPPING_SHARE');",
+   "para": "const coparticipacao = resumo.filter(r => r.categoria === 'SHIPPING_COST');"
+  },
+  {
+   "nome": "a sonda perde o repasse",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      repasse: lido.repasse, ",
+   "para": "      repasse: lido.sale, "
+  },
+  {
+   "nome": "a sonda perde a leitura do dashboard",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      como_o_dashboard_le: lido,",
+   "para": "      como_o_dashboard_le: null,"
+  },
+  {
+   "nome": "o dashboard volta a ler o frete do comprador",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "freteCopart = Math.abs(Number(fin.coparticipacao)); freteFonte = 'real';",
+   "para": "freteCopart = Math.abs(Number(fin.frete_comprador)); freteFonte = 'real';"
+  },
+  {
+   "nome": "o dashboard trata a prévia como liquidada",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "const liquidado = fin.frete_liquidado === true && fin.coparticipacao != null && isFinite(Number(fin.coparticipacao));",
+   "para": "const liquidado = true;"
+  },
+  {
+   "nome": "o dashboard exige coparticipação maior que zero",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "const liquidado = fin.frete_liquidado === true && fin.coparticipacao != null && isFinite(Number(fin.coparticipacao));",
+   "para": "const liquidado = fin.frete_liquidado === true && Number(fin.coparticipacao) > 0;"
+  },
+  {
+   "nome": "o real antigo não é relido",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share'))",
+   "para": "!(v.mag_fin === 'real'))"
+  },
+  {
+   "nome": "o já lido pela leitura nova é relido sempre",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share'))",
+   "para": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'x'))"
+  },
+  {
+   "nome": "a marca da leitura nova não é gravada",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (liquidado) v.mag_fin_leitura = 'share'; else delete v.mag_fin_leitura;",
+   "para": "delete v.mag_fin_leitura;"
+  },
+  {
+   "nome": "a prévia ganha a marca da leitura nova",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (liquidado) v.mag_fin_leitura = 'share'; else delete v.mag_fin_leitura;",
+   "para": "v.mag_fin_leitura = 'share';"
+  },
+  {
+   "nome": "o banco por SKU não é saneado",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (typeof magaluFreteSkuSanear === 'function') magaluFreteSkuSanear();",
+   "para": "if (false) magaluFreteSkuSanear();"
+  },
+  {
+   "nome": "a caça volta a ler o campo antigo",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (fin.frete_liquidado === true && fin.coparticipacao != null && isFinite(Number(fin.coparticipacao))) freteDe[cod] = Math.abs(Number(fin.coparticipacao));",
+   "para": "if (fin.frete_debito) freteDe[cod] = Math.abs(Number(fin.frete_debito) || 0);"
+  },
+  {
+   "nome": "a caça aceita a prévia como frete real",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (fin.frete_liquidado === true && fin.coparticipacao != null && isFinite(Number(fin.coparticipacao))) freteDe[cod]",
+   "para": "if (true) freteDe[cod]"
+  },
+  {
+   "nome": "na caça o zero real vira previsto",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (freteDe[cod] == null) {",
+   "para": "      if (!(freTot > 0)) {"
+  },
+  {
+   "nome": "o saneamento roda toda vez",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (marca && marca.origem === 'SHIPPING_SHARE') return false;",
+   "para": "if (marca && marca.origem === 'X') return false;"
+  },
+  {
+   "nome": "o saneamento não esvazia o banco",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      writeJson(F2, {});\n      writeJson(MARCA",
+   "para": "      writeJson(MARCA"
+  },
+  {
+   "nome": "o saneamento apaga o velho sem guardar",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) writeJson(",
+   "para": "if (false) writeJson("
+  },
+  {
+   "nome": "o saneamento guarda cópia do que não existia",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) writeJson(",
+   "para": "if (true) writeJson("
+  },
+  {
+   "nome": "o saneamento não grava a marca",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      writeJson(MARCA, { origem: 'SHIPPING_SHARE', em: new Date().toISOString() });\n",
+   "para": ""
+  },
+  {
+   "nome": "a peça do frete não entrega o saneamento",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "magaluFreteSkuGravar, magaluFreteSkuSanear,\n",
+   "para": "magaluFreteSkuGravar,\n"
+  }
+ ]
+}
