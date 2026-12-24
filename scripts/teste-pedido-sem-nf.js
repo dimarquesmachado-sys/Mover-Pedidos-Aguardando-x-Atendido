@@ -101,19 +101,19 @@ const SEM = { tem_nf: false, nf: null };
   vm.createContext(ctx); vm.runInContext(codigo, ctx);
   const v = (c) => vm.runInContext(c, ctx);
   assert.strictEqual(v('avisoSemNF()'), '', 'sem nenhum: sem aviso');
-  ctx.D = { sem_nf_pedidos: [{ id: '3', numero: '124016', cliente: 'Ana <x>', marketplace: 'ml', numero_loja: '2000', flex: true }] }; v('guardarSemNF(D)');
+  ctx.D = { sem_nf_pedidos: [{ id: '3', numero: '900016', cliente: 'Ana <x>', marketplace: 'ml', numero_loja: '2000', flex: true }] }; v('guardarSemNF(D)');
   assert.ok(v('avisoSemNF()').includes('<b>1</b> sem NF'));
-  let h = v('cardsSemNF()'); assert.ok(h.includes('124016') && h.includes('title="FLEX"') && h.includes('Ana &lt;x>') && !h.includes('liberarSemNF') && !h.includes('anexarNF'), 'o estoquista vê, sem os botões do admin');
-  admin = true; h = v('cardsSemNF()'); assert.ok(h.includes("liberarSemNF('3','124016')") && h.includes("anexarNF('3','124016')"));
+  let h = v('cardsSemNF()'); assert.ok(h.includes('900016') && h.includes('title="FLEX"') && h.includes('Ana &lt;x>') && !h.includes('liberarSemNF') && !h.includes('anexarNF'), 'o estoquista vê, sem os botões do admin');
+  admin = true; h = v('cardsSemNF()'); assert.ok(h.includes("liberarSemNF('3','900016')") && h.includes("anexarNF('3','900016')"));
   assert.ok(v("dicaSemNF('1240')").includes('em <b>Sem NF</b>') && v("dicaSemNF('ana')") && v("dicaSemNF('2000')") && v("dicaSemNF('zzz')") === '' && v("dicaSemNF('')") === '');
   const trava = (ped, fila) => { ctx.PED = ped; ctx.listaCache = fila || []; toasts.length = 0; return v('travaSemNF(PED)'); };
   assert.ok(trava({ bling_id: 3, numero: '9', tem_nf: false, nf: null }) === false && /SEM NOTA FISCAL/.test(toasts[0]), 'sem nota e fora da fila: não imprime');
   assert.ok(trava({ bling_id: 3, tem_nf: false, nf: null }, [{ id: '3' }]) === true, 'liberado (o servidor o pôs na fila): segue');
   for (const x of [{ bling_id: 3, tem_nf: true, nf: { id: 1 } }, { bling_id: 3, tem_nf: false, nf_anexada: true }, { bling_id: 3, tem_nf: false, full_ml: true }, { bling_id: 3 }, null]) assert.strictEqual(trava(x), true, JSON.stringify(x));
-  posts.length = 0; motivo = null; await v("liberarSemNF('3','124016')"); motivo = ' '; await v("liberarSemNF('3','124016')"); assert.strictEqual(posts.length, 0, 'cancelou ou sem motivo: não pede');
-  motivo = ' garantia '; await v("liberarSemNF('3','124016')");
+  posts.length = 0; motivo = null; await v("liberarSemNF('3','900016')"); motivo = ' '; await v("liberarSemNF('3','900016')"); assert.strictEqual(posts.length, 0, 'cancelou ou sem motivo: não pede');
+  motivo = ' garantia '; await v("liberarSemNF('3','900016')");
   assert.deepStrictEqual([posts, recarregou], [[[marca.PREFIXO + '/sem-nf-liberar', { id: '3', motivo: 'garantia' }]], 1]);
-  for (const ruim of [{ ok: false, erro: 'só admin' }, null, new Error('caiu')]) { respPost = ruim; toasts.length = 0; await v("liberarSemNF('3','124016')"); assert.ok(/não liberou/.test(toasts[0]) && recarregou === 1, 'falha dita: ' + toasts[0]); }
+  for (const ruim of [{ ok: false, erro: 'só admin' }, null, new Error('caiu')]) { respPost = ruim; toasts.length = 0; await v("liberarSemNF('3','900016')"); assert.ok(/não liberou/.test(toasts[0]) && recarregou === 1, 'falha dita: ' + toasts[0]); }
   ctx.filtroMkt = 'semnf'; ctx.D = { sem_nf_pedidos: [] }; v('guardarSemNF(D)'); assert.strictEqual(v('filtroMkt'), null, 'todos com nota: volta pra fila');
 
   fs.rmSync(dir, { recursive: true, force: true });
