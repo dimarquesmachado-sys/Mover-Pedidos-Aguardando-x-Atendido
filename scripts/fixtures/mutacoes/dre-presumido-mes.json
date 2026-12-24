@@ -44,7 +44,7 @@
   {
    "nome": "m7 PIS sobre a venda cheia",
    "arquivo": "lib/dre-presumido-mes.js",
-   "de": "else if (icmsVale) {",
+   "de": "else if (fora.includes(null)) {",
    "para": "else if (false) {"
   },
   {
