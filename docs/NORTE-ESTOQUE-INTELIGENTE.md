@@ -625,7 +625,8 @@ guardar diz o porquê — #1556):
     outra lista, um ➡️ Mover ou uma recontagem podem ter mudado a posição. Mista: o que saiu fica fora da conta da caixa aberta e as
     soltas que a lista manda pegar ali são refeitas com o que ficou (o bipe parcial não faz o próximo abrir outra caixa à toa); se não
     sobrou caixa fechada, a posição da lista deixa de ser de caixa. Só de caixas: a regra de sempre (a caixa aberta espera fechar).
-    De peça solta: as que a lista mandou pegar soltas ficam fora da conta. A posição da lista que PASSA a ser de caixa (recontada)
+    De peça solta: se esta lista tem ali uma caixa aberta esperando fechar, o que sai é do resto dela (a conta de sempre); se não
+    tem, tudo o que saiu é peça solta e fica fora da conta (nunca uma caixa aberta que esta lista não abriu). A posição da lista que PASSA a ser de caixa (recontada)
     começa a conta da caixa aberta dali. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas +
     9 soltas e a lista conclui.
   - O bipe que não terminou (o acerto) refaz a mesma conta.

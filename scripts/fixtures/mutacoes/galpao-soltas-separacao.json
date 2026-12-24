@@ -168,12 +168,6 @@
    "para": "    if (false) feito.forma = sep.forma;"
   },
   {
-   "nome": "q29 as soltas da lista pegas numa posição que já é de peça solta viram caixa aberta",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (forma !== 'mista') { fora(das); if (das > 0)",
-   "para": "    if (forma !== 'mista') { if (das > 0)"
-  },
-  {
    "nome": "q30 depois do bipe parcial a lista não conta com as soltas que ficaram",
    "arquivo": "lib/galpao-separacao.js",
    "de": "    if (soltasAgora > 0) p.soltas = (p.soltas_pegou || 0) + soltasAgora;",
@@ -202,6 +196,24 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "c[SEP].forma = FormaItem.soltasDe(it) ? 'mista' : it.master === true && pcIt ? 'master' : 'solta';",
    "para": "c[SEP].forma = it.master === true && pcIt ? 'mista' : 'solta';"
+  },
+  {
+   "nome": "q35 a peça solta que sobrou de outra lista vira caixa aberta desta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (forma === 'solta' && !esperando) fora(q);",
+   "para": "      if (false) fora(q);"
+  },
+  {
+   "nome": "q36 a caixa que a lista abriu sai da conta quando ela pega o resto",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (forma === 'solta' && !esperando) fora(q);",
+   "para": "      if (forma === 'solta') fora(q);"
+  },
+  {
+   "nome": "q37 a posição só de caixas (ou a resposta sem forma) fica fora da conta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (forma === 'solta' && !esperando) fora(q);",
+   "para": "      if (!esperando) fora(q);"
   }
  ]
 }
