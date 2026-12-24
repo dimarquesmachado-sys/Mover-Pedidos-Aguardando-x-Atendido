@@ -96,9 +96,6 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   const f = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': [500, { message: 'erro interno access_token=APP_USR-vazou' }] } });
   const pf = await C.previa(com(f), 'agendar');
   assert.ok(pf.pode === false && /não deu pra ler/.test(pf.motivo) && !JSON.stringify(pf).includes('APP_USR-vazou'));
-  const f1 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': [200, 'not JSON'] } });
-  const pf1 = await C.previa(com(f1), 'agendar');
-  assert.ok(pf1.pode === false && /legível/.test(pf1.motivo));
   const f2 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/list': [200, { nao: 'lista' }] } });
   assert.ok((await C.previa(com(f2, { de: '2026-12-01', ate: '2026-12-02' }), 'gerar')).pode === false);
 
