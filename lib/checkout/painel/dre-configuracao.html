@@ -294,7 +294,7 @@ function quadro(){
 const colado = (a, b) => +b.slice(5) === +a.slice(5) + 1;
 function juntos(ps, id){
   const fora = [];
-  for (const p of ps) { const t = p.tributos[id], u = fora[fora.length - 1]; if (u && colado(u.ate, p.de) && u.t.texto === t.texto && u.t.editado === t.editado) { u.ate = p.ate; u.n++; } else fora.push({ de: p.de, ate: p.ate, n: 1, t }); }
+  for (const p of ps) { const t = p.tributos[id], u = fora[fora.length - 1]; if (u && colado(u.ate, p.de) && u.t.texto === t.texto && u.t.editado === t.editado && u.t.nao_entra === t.nao_entra) { u.ate = p.ate; u.n++; } else fora.push({ de: p.de, ate: p.ate, n: 1, t }); }
   return fora;
 }
 function desenharProntos(){
@@ -304,7 +304,7 @@ function desenharProntos(){
   if (!ps.length) { $('prontos').innerHTML = '<div class="vazio">' + (pr.anos.length ? 'Em ' + pr.ano + ' a empresa não está no Lucro Presumido.' : 'Salve o regime Lucro Presumido pra ver os tributos.') + '</div>'; return; }
   $('prontos').innerHTML = '<div style="--n:' + ps.length + '"><div class="pronto cabeca"><span></span>' + ps.map((p) => '<span>' + periodoBR(p) + '</span>').join('') + '<span></span></div>' + pr.cadastro.map((c) =>
     '<div class="pronto"><b>' + esc(c.nome) + '</b>' + juntos(ps, c.id).map((g, i) => { const t = g.t;
-      return '<span class="val' + (t.modo === 'falta' ? ' falta' : i > 0 ? ' novo' : ['fora', 'zero', 'se', 'teste', 'apuracao'].includes(t.modo) ? ' nao' : '') + '" style="--s:' + g.n + '"><span class="per">' + periodoBR(g) + ': </span>' + esc(t.texto) + (t.editado ? '<span class="selo">' + (t.a_mao ? 'seu cadastro' : 'editado') + '</span>' : '') + '</span>'; }).join('') +
+      return '<span class="val' + (t.modo === 'falta' ? ' falta' : i > 0 ? ' novo' : ['fora', 'zero', 'se', 'teste', 'apuracao'].includes(t.modo) ? ' nao' : '') + '" style="--s:' + g.n + '"><span class="per">' + periodoBR(g) + ': </span>' + esc(t.texto) + (t.editado ? '<span class="selo">' + (t.a_mao ? 'seu cadastro' : 'editado') + '</span>' : '') + (t.nao_entra == null ? '' : '<span class="selo">os seus ' + pct(t.nao_entra) + '% não entram na conta</span>') + '</span>'; }).join('') +
     '<button type="button" class="x lapis" data-acao="t-abrir" data-id="' + c.id + '" aria-label="Mudar ' + esc(c.nome) + '" title="Mudar">✏️</button>' + (editando && editando.id === c.id ? quadro() : '') + '</div>').join('') + '</div>';
   $('historico').innerHTML = pr.mudancas.slice().reverse().map((x) => { const c = pr.cadastro.find((k) => k.id === x.tributo);
     return '<div class="hist"><b>' + esc(c ? c.nome : x.tributo) + '</b> a partir de ' + mesBR(x.de) + ': ' + esc(x.ficou.texto) + ' <span>(era ' + esc(x.era.texto) + ') · ' + (x.restaura ? 'padrão restaurado · ' : '') + esc(x.motivo) + ' · ' + esc(x.por) + ', ' + esc(new Date(x.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })) + '</span></div>'; }).join('');

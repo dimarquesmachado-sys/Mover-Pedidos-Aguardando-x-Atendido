@@ -154,6 +154,24 @@
    "arquivo": "lib/checkout/rotas-dre.js",
    "de": "!(t.id && jaTinha.get(t.id) === n)",
    "para": "![...jaTinha.values()].includes(n)"
+  },
+  {
+   "nome": "m26 liga sem o número",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (!tem(campos, k)) campos[k] = null;",
+   "para": "if (false) campos[k] = null;"
+  },
+  {
+   "nome": "m27 o IBS à mão some",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (t.id === 'ibs' && q.mao.percentual !== null)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m28 o ICMS à mão some calado",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "nao_entra: naoEntra,",
+   "para": "nao_entra: null,"
   }
  ]
 }

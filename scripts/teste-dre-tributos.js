@@ -118,6 +118,14 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     assert.deepStrictEqual(pv.seguintes.map((x) => [x.de, x.texto.includes('presunção 32%')]), [['2027-02', true], ['2027-05', false]]);
     const cedo = conf([t({ nome: 'CBS', percentual: 9, de: '2026-12' })]);
     assert.deepStrictEqual(['2027-01', '2027-03', '2028-01'].map((m) => [no(a, m, 'cbs', cedo).modo, no(a, m, 'cbs', cedo).campos.percentual]), [['teste', 9], ['conta', 9], ['conta', 9]], 'começou antes da lei: vale quando ela liga');
+    assert.deepStrictEqual([no(a, '2027-04', 'ibs', conf([t({ nome: 'IBS', percentual: 0.2 })])), no(a, '2027-04', 'ibs', conf([t({ nome: 'IBS', percentual: 0.0003 })])).campos].map((x) => x.campos || x), [{ estadual: 0.1, municipal: 0.1 }, { estadual: 0.0001, municipal: 0.0002 }], 'o total do IBS à mão');
+    assert.ok(no(a, '2027-04', 'ibs', conf([t({ nome: 'IBS', percentual: 0.2 })])).a_mao);
+    assert.deepStrictEqual([no(a, '2027-04', 'icms', conf([t({ nome: 'ICMS', percentual: 17 })])).nao_entra, no(a, '2027-04', 'icms').nao_entra], [17, null], 'o percentual que não se usa é dito');
+    /* no Presumido antes de a lei ligar a CBS: ligar sem o número é recusado; com metade do IBS também */
+    const antesDaLei = Object.assign(conf(), { regimes: [{ regime: 'presumido', de: '2026-12' }] }), z = novo();
+    for (const [id, campos] of [['cbs', {}], ['ibs', {}], ['ibs', { estadual: 0.05 }]]) recusa(fazer(z, { tributo: id, de: '2026-12', liga: true, campos }, antesDaLei), 400, /falta o percentual/);
+    assert.ok(fazer(z, { tributo: 'cbs', de: '2026-12', liga: true, campos: { percentual: 9 } }, antesDaLei).ok && no(z, '2026-12', 'cbs', antesDaLei).texto === '9%');
+    for (const cf of [C, antesDaLei]) for (let an = 2026; an < 2029; an++) for (const p of T.doAno(cf, T.ler(z).estado, an).periodos) for (const x of Object.values(p.tributos)) assert.ok(!/undefined|NaN|null/.test(x.texto), x.nome + ': ' + x.texto);
     for (const c of T.cadastro()) assert.strictEqual(T.jaVemPronto(c.nome), c.nome);
     assert.strictEqual(no(a, '2027-01', 'pis-importacao', conf([t({ nome: 'PIS na importação', percentual: 3 })])).campos.percentual, 3);
     /* saiu do Presumido e voltou no mesmo ano: o buraco não é período nem virada */
