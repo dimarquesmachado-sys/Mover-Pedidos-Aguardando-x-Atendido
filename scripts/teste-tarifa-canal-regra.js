@@ -7,7 +7,9 @@
 const assert = require('assert');
 const T = require('../lib/tarifa-canal-regra');
 const DIA = '2026-12-15';
-const t = (canal, preco, unidades, dia) => T.tarifaPelaRegra({ canal, preco, unidades, dia: dia || DIA });
+/* a AMBTotal (de onde vêm os pares) TEM o seguro de envio do vendedor da Shopee: os pares reais são com ele */
+const t = (canal, preco, unidades, dia) => T.tarifaPelaRegra({ canal, preco, unidades, dia: dia || DIA, seguro_envio: true });
+const semSeguro = (canal, preco, unidades) => T.tarifaPelaRegra({ canal, preco, unidades, dia: DIA });
 
 /* [preço do item, unidades, comissão real do pedido] */
 const SHOPEE = [
@@ -39,17 +41,28 @@ assert.strictEqual(t('tiktok', 50, 1).valor, 12);                /* 6% + 6 + 6% 
 assert.strictEqual(t('tiktok', 50, 1).partes[1].valor, 6);
 assert.strictEqual(t('tiktok', 49.99, 1).partes[1].valor, 4);
 
-/* o fixo por pedido da Shopee é UMA vez (não por item); o fixo por item multiplica */
+/* o seguro de envio do vendedor da Shopee é UMA vez por pedido (não por item); o fixo por item multiplica */
 {
   const um = t('shopee', 12.9, 1), dois = t('shopee', 12.9, 2);
-  assert.strictEqual(um.partes.find((x) => x.nome === 'fixo por pedido').valor, 0.49);
-  assert.strictEqual(dois.partes.find((x) => x.nome === 'fixo por pedido').valor, 0.49);
+  const SEG = 'seguro de envio do vendedor (por pedido)';
+  assert.strictEqual(um.partes.find((x) => x.nome === SEG).valor, 0.49);
+  assert.strictEqual(dois.partes.find((x) => x.nome === SEG).valor, 0.49);
+  /* É DA LOJA, não do canal (lib/shopee-escrow.js: "Na Girassol esse campo vem SEMPRE zero"): sem a loja dizer que tem,
+     fica FORA da conta — e a resposta diz que ficou */
+  const g1 = semSeguro('shopee', 12.9, 1), g2 = semSeguro('shopee', 337.9, 2);
+  assert.strictEqual(g1.valor, 7.08);                             /* 20% + 4,50 */
+  assert.strictEqual(g2.valor, 146.61);                           /* 14% de 675,80 + 2 × 26 */
+  assert.ok(!g1.partes.some((x) => /seguro/.test(x.nome)) && g1.nao_inclui.some((x) => /seguro de envio do vendedor \(R\$ 0,49 por pedido/.test(x)));
+  assert.ok(!um.nao_inclui.some((x) => /seguro/.test(x)), 'com o seguro na conta, ele não aparece como fora');
+  for (const v of [false, 'true', 1, null, undefined]) assert.strictEqual(T.tarifaPelaRegra({ canal: 'shopee', preco: 12.9, dia: DIA, seguro_envio: v }).valor, 7.08, 'seguro_envio ' + v + ' não liga o seguro');
+  assert.strictEqual(semSeguro('tiktok', 12.9, 1).valor, t('tiktok', 12.9, 1).valor, 'o seguro é só da Shopee');
+  assert.ok(!semSeguro('tiktok', 12.9, 1).nao_inclui.some((x) => /seguro/.test(x)));
   assert.strictEqual(dois.partes.find((x) => x.nome === 'fixo por item').valor, 9);
   assert.strictEqual(dois.por_unidade, 7.33);
   assert.strictEqual(dois.pct_do_valor, 56.8);                   /* 14,65 de 25,80 */
   assert.strictEqual(um.pct_do_valor, 58.7);
   assert.strictEqual(um.preco_ref, 12.9);
-  assert.ok(!t('tiktok', 12.9, 1).partes.some((x) => x.nome === 'fixo por pedido'), 'o TikTok não tem fixo por pedido');
+  assert.ok(!t('tiktok', 12.9, 1).partes.some((x) => /seguro/.test(x.nome)), 'o TikTok não tem seguro por pedido');
 }
 
 /* abaixo de R$ 9 na Shopee: o fixo é metade do preço — e a resposta AVISA que nenhuma venda conferiu */
@@ -91,14 +104,14 @@ assert.deepStrictEqual(t('shopee', 100, 1, '15/12/2026'), { ok: false, motivo: '
 for (const d of ['2027', '20261215', '2026-12', 'amanhã', 20261215]) assert.deepStrictEqual(t('shopee', 100, 1, d), { ok: false, motivo: 'sem_regra_nesse_dia' }, 'dia ' + d);
 for (const p of [0, -5, NaN, Infinity, '100', null, undefined]) assert.deepStrictEqual(t('shopee', p, 1), { ok: false, motivo: 'preco_invalido' }, 'preço ' + p);
 for (const u of [0, -1, 1.5, '2', NaN]) assert.deepStrictEqual(t('shopee', 100, u), { ok: false, motivo: 'unidades_invalidas' }, 'unidades ' + u);
-assert.strictEqual(T.tarifaPelaRegra({ canal: 'SHOPEE', preco: 12.9, dia: DIA }).valor, 7.57, 'sem unidades = 1; o canal em maiúscula vale');
+assert.strictEqual(T.tarifaPelaRegra({ canal: 'SHOPEE', preco: 12.9, dia: DIA }).valor, 7.08, 'sem unidades = 1; o canal em maiúscula vale');
 assert.deepStrictEqual(T.tarifaPelaRegra(null), { ok: false, motivo: 'canal_sem_regra' });
 assert.deepStrictEqual(T.canais().sort(), ['shopee', 'tiktok']);
 
 /* a vigência do dia: a mais recente que já começou (a de amanhã não vale hoje) */
 {
   const orig = T.REGRAS.shopee.slice();
-  T.REGRAS.shopee.unshift(Object.assign({}, orig[0], { desde: '2027-03-01', por_pedido: 1 }));
+  T.REGRAS.shopee.unshift(Object.assign({}, orig[0], { desde: '2027-03-01', seguro_envio_por_pedido: 1 }));
   try {
     assert.strictEqual(t('shopee', 12.9, 1, '2027-02-28').valor, 7.57);
     assert.strictEqual(t('shopee', 12.9, 1, '2027-03-01').valor, 8.08);
@@ -106,4 +119,4 @@ assert.deepStrictEqual(T.canais().sort(), ['shopee', 'tiktok']);
     assert.strictEqual(T.regraDoDia('shopee', '2026-12-01').desde, '2026-10-01');
   } finally { T.REGRAS.shopee.length = 0; orig.forEach((r) => T.REGRAS.shopee.push(r)); }
 }
-console.log('ok — tarifa do canal pela regra: ' + SHOPEE.length + ' vendas reais da Shopee e ' + TIKTOK.length + ' do TikTok batem ao centavo; viradas de faixa, fixo por pedido, avisos do que não foi conferido e "sem número" nunca vira zero');
+console.log('ok — tarifa do canal pela regra: ' + SHOPEE.length + ' vendas reais da Shopee e ' + TIKTOK.length + ' do TikTok batem ao centavo; viradas de faixa, o seguro de envio só na loja que tem, avisos do que não foi conferido e "sem número" nunca vira zero');
