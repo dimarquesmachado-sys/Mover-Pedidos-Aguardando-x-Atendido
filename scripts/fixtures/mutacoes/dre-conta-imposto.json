@@ -1,0 +1,99 @@
+{
+ "origem": "A conta-corrente de cada imposto (P4b)",
+ "_nota": "lib/dre-conta-imposto.js, os lançamentos, o resultado e as telas",
+ "testes": [
+  "scripts/teste-dre-conta-imposto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 crédito a conferir abate",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "r.credito = soma('credito', id, 'confirmado', neste)",
+   "para": "r.credito = soma('credito', id, 'confirmado', neste) + soma('credito', id, 'previsto', neste)"
+  },
+  {
+   "nome": "m2 o DIFAL usa o crédito de SP",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "c.tributo === tributo &&",
+   "para": "(c.tributo === tributo || tributo === 'difal') &&"
+  },
+  {
+   "nome": "m3 saldo de trás some",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "saldo = Math.max(0, tenho - d);",
+   "para": "saldo = 0;"
+  },
+  {
+   "nome": "m4 mês sem débito vira zero",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "if (d === null) { falta = m; break; }",
+   "para": "if (d === null) continue;"
+  },
+  {
+   "nome": "m5 saldo negativo passa pro mês seguinte",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "saldo = Math.max(0, tenho - d);",
+   "para": "saldo = tenho - d;"
+  },
+  {
+   "nome": "m6 o informado não manda",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "r.a_recolher = ap.recolher; r.informado",
+   "para": "r.informado"
+  },
+  {
+   "nome": "m7 o que o ML recolheu não quita",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "r.falta = r.a_recolher - r.pago - r.pago_ml",
+   "para": "r.falta = r.a_recolher - r.pago"
+  },
+  {
+   "nome": "m8 cota de IRPJ só do mês",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "neste = (m) => competenciaDe(id, m) === comp",
+   "para": "neste = (m) => m === o.mes"
+  },
+  {
+   "nome": "m9 guia em mês do Simples",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "const por = cat.recusa(d.mes); if (por) recusar(por);",
+   "para": "cat.recusa(d.mes);"
+  },
+  {
+   "nome": "m10 guia se repete",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "['imposto', 'guia', 'credito'].includes(config",
+   "para": "['imposto'].includes(config"
+  },
+  {
+   "nome": "m11 GNRE entra como despesa",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "REGRAS.concat(presumido ? [GUIA] : [])",
+   "para": "REGRAS"
+  },
+  {
+   "nome": "m12 a regra vale no Simples",
+   "arquivo": "lib/dre-ja-contado.js",
+   "de": "presumido ? [GUIA] : []",
+   "para": "[GUIA]"
+  },
+  {
+   "nome": "m13 crédito da compra soma no lucro",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "creditos = credito.filter((x) => cat.get(x.id).soma)",
+   "para": "creditos = credito"
+  },
+  {
+   "nome": "m14 crédito do frete não soma",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "soma(receitas) + soma(creditos)",
+   "para": "soma(receitas)"
+  },
+  {
+   "nome": "m15 Simples vê as categorias do Presumido",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "(!FISCAL(c) || D.presumido || c.id === l.categoria)",
+   "para": "true"
+  }
+ ]
+}

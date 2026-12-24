@@ -138,7 +138,7 @@ function linhasDoMes(d, cenario){
   das('mercado_livre'); das('shopee'); f.push({ id: 'margem', nome: 'Margem de contribuição', v: d.margem_contribuicao, total: true });
   if (!R) { f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: null, total: true }, { id: 'lucro_liquido', nome: 'Lucro líquido', v: null, total: true, fim: true, semLancamentos: true }); return f; }
   const abre = (lista, tipo, sinal, antes) => { for (const x of lista) { const v = x.confirmado + (comPrev ? x.previsto : 0); if (v) f.push({ id: tipo + ':' + x.id, nome: antes + x.nome, v: sinal * v, abre: { tipo, id: x.id }, previsto: comPrev && x.previsto > 0 }); } };
-  abre(R.receitas, 'receita', 1, ''); abre(R.despesas, 'despesa', -1, '');
+  abre(R.receitas, 'receita', 1, ''); abre(R.creditos, 'credito', 1, ''); abre(R.despesas, 'despesa', -1, '');
   const sobre = R.sobre_o_lucro;   /* undefined: o regime não tem (Simples) · null: não deu pra calcular */
   f.push({ id: 'lucro_operacional', nome: sobre === undefined ? 'Lucro operacional' : 'Lucro antes do IRPJ e da CSLL', v: c.lucro_operacional, total: true });
   if (sobre !== undefined) for (const [k, nome] of [['irpj', 'IRPJ'], ['csll', 'CSLL']]) f.push({ id: k, nome: nome + (d.presumido.lucro.ok && d.presumido.lucro[k].apurado ? ' (apurado)' : d.presumido.lucro.estado === 'provisao' ? ' (provisão)' : ''), v: sobre ? -sobre[k] : null, abre: { tipo: 'conta', id: k } });
@@ -157,6 +157,7 @@ function noOutro(l, outras){
 function foraDaSoma(d){
   const f = d.informativo.map((x) => ({ nome: x.nome, v: x.centavos, porque: x.porque })), R = d.resultado;
   if (d.imposto && d.imposto.estado === 'apurado') f.unshift({ nome: 'Imposto estimado (trocado pela guia paga)', v: d.imposto.estimado, porque: 'a guia ' + (d.imposto.diferenca > 0 ? 'veio ' + reais(d.imposto.diferenca) + ' maior' : d.imposto.diferenca < 0 ? 'veio ' + reais(-d.imposto.diferenca) + ' menor' : 'veio igual') + ': é essa a diferença pra margem do dashboard' });
+  if (R) for (const x of R.creditos_fora) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: 'abate o imposto a recolher; não soma no lucro, porque barateia a mercadoria e o custo dela já está na conta' });
   if (R) for (const x of R.conferencia) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: 'já sai da margem nos pedidos ou nas cobranças do marketplace' + (x.id === 'motoboy-flex' ? '; a diferença pro que os pedidos descontaram: sem dado' : '') });
   return f;
 }
@@ -199,10 +200,24 @@ function lugar(){
 function fechar(){ aberto = null; apurando = null; $('corpo').append($('lado')); $('lado').hidden = true; $('corpo').className = 'corpo'; }
 /* a conta do Presumido: de onde saiu cada número (o servidor calculou; aqui só se mostra) */
 const pc4 = (milion) => (milion / 10000).toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '%';
+/* a conta-corrente do imposto (lib/dre-conta-imposto), em uma linha: crédito, a recolher, pago e o que falta */
+function saldoDoImposto(d, id){
+  const c = d.presumido.conta && d.presumido.conta[id]; if (!c) return '';
+  const f = [];
+  if (c.credito) f.push('crédito ' + reais(c.credito)); if (c.saldo_anterior) f.push(reais(c.saldo_anterior) + ' de saldo de antes');
+  if (c.credito_a_conferir) f.push(reais(c.credito_a_conferir) + ' de crédito a conferir');
+  if (c.a_recolher === null) { if (c.motivo && (c.credito || c.saldo_anterior === null)) f.push(c.motivo); }
+  else if (c.credito || c.saldo_anterior || c.informado || c.a_recolher !== c.falta) f.push('a recolher ' + reais(c.a_recolher) + (c.informado && c.a_recolher !== c.calculado && c.calculado !== null ? ' (informado; pela conta daria ' + reais(c.calculado) + ')' : ''));
+  if (c.pago_ml) f.push('o Mercado Livre já recolheu ' + reais(c.pago_ml)); if (c.pago) f.push('pago ' + reais(c.pago));
+  if (c.falta > 0) f.push('falta pagar ' + reais(c.falta)); if (c.falta < 0) f.push('pago ' + reais(-c.falta) + ' a mais');
+  if (c.saldo_seguinte > 0 && !c.informado) f.push('sobram ' + reais(c.saldo_seguinte) + ' pro mês seguinte');
+  return f.join(' · ');
+}
 function linhasDaConta(d, id){
   const x = (nome, v, nota, apura) => ({ nome, v, nota: nota || '', apura });
-  const doApurado = (a) => 'apurado pela contabilidade' + (a.recolher !== null ? ' · a recolher ' + reais(a.recolher) : '') + (a.obs ? ' · ' + a.obs : '') + ' · ' + a.por;
-  if (id === 'venda') return d.presumido.venda.itens.map((t) => x(t.nome, t.centavos === null ? null : reais(t.centavos), t.apurado ? doApurado(t.apurado) : t.centavos === null ? t.motivo + (t.no_maximo ? '. No máximo ' + reais(t.no_maximo) : '') : t.texto, t.id)).concat(d.presumido.venda.condicionais.map((t) => x(t.nome, '—', t.texto, t.id)));
+  const doApurado = (a) => 'apurado pela contabilidade' + (a.recolher !== null && !d.presumido.conta ? ' · a recolher ' + reais(a.recolher) : '') + (a.obs ? ' · ' + a.obs : '') + ' · ' + a.por;
+  const com = (t, nota) => [nota, saldoDoImposto(d, t.id)].filter(Boolean).join('\n');
+  if (id === 'venda') return d.presumido.venda.itens.map((t) => x(t.nome, t.centavos === null ? null : reais(t.centavos), com(t, t.apurado ? doApurado(t.apurado) : t.centavos === null ? t.motivo + (t.no_maximo ? '. No máximo ' + reais(t.no_maximo) : '') : t.texto), t.id)).concat(d.presumido.venda.condicionais.map((t) => x(t.nome, '—', com(t, t.texto), t.id)));
   const L = d.presumido.lucro; if (!L.ok) return [x('Não calculado', null, L.motivo)];
   const c = L[id].conta, ap = L[id].apurado, nome = id === 'irpj' ? 'IRPJ' : 'CSLL';
   return [x('Receita do ' + L.trimestre + 'º trimestre até aqui', reais(L.receita), L.meses.map((m) => MESES[+m.mes.slice(5) - 1] + ' ' + reais(m.receita)).join(' · '))]
@@ -211,7 +226,7 @@ function linhasDaConta(d, id){
     .concat([x('Lucro presumido (a base)', reais(c.base), L.excedente ? '' : pc4(c.presuncao_normal) + ' da receita'), x(nome + ' de ' + pc4(c.aliquota), reais(c.normal))])
     .concat(c.adicional ? [x('Adicional', reais(c.adicional), 'sobre o que a base passa do limite por mês')] : [])
     .concat([x(ap ? 'Estimado do trimestre' : 'Total do trimestre até aqui', reais(c.total))]).concat(ap ? [x('Apurado do trimestre', reais(ap.debito), doApurado(ap) + (L[id].diferenca ? ' · ' + reais(Math.abs(L[id].diferenca)) + (L[id].diferenca > 0 ? ' acima' : ' abaixo') + ' do estimado' : ''))] : []).concat(L[id].antes ? [x('Já contado nos meses anteriores', reais(L[id].antes))] : [])
-    .concat([x('Deste mês', reais(L[id].mes), '', L.estado === 'trimestre' ? id : undefined)]).concat(c.em_revisao && !ap ? [x('Pode ser maior em até', reais(c.em_revisao), 'a presunção muda no meio do trimestre e falta a regra de como dividir')] : []);
+    .concat([x('Deste mês', reais(L[id].mes), '', L.estado === 'trimestre' ? id : undefined)]).concat(c.em_revisao && !ap ? [x('Pode ser maior em até', reais(c.em_revisao), 'a presunção muda no meio do trimestre e falta a regra de como dividir')] : []).concat(L.estado === 'trimestre' && saldoDoImposto(d, id) ? [x('Pagamento', '', saldoDoImposto(d, id))] : []);
 }
 /* ── o apurado pela contabilidade (lib/dre-apurados) ── */
 let apurando = null;
@@ -222,9 +237,9 @@ function centavos(t){ const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exe
 function formApurado(d, id){
   const a = apuradoDe(d, id), lucro = id === 'irpj' || id === 'csll', ml = id === 'difal' && (d.linhas.concat(d.informativo).find((l) => l.id === 'ml_imposto') || {}).centavos;
   return '<form id="apurar"><label>' + (lucro ? 'Apurado do trimestre' : 'Imposto sobre as vendas de ' + mesBR(d.mes)) + ' (R$)<input type="text" name="debito" inputmode="decimal" placeholder="0,00" value="' + (a ? reais(a.debito) : '') + '"></label>' +
-    '<label>A recolher, se for menos (R$)<input type="text" name="recolher" inputmode="decimal" placeholder="igual" value="' + (a && a.recolher !== null ? reais(a.recolher) : '') + '"></label>' +
+    '<label>A recolher, se ela informou (R$)<input type="text" name="recolher" inputmode="decimal" placeholder="calculado" value="' + (a && a.recolher !== null ? reais(a.recolher) : '') + '"></label>' +
     '<label class="toda">Observação<input type="text" name="obs" maxlength="200" value="' + esc(a ? a.obs : '') + '"></label>' +
-    '<small class="toda msg">' + (lucro ? 'O imposto devido no trimestre inteiro, antes das retenções.' : 'O débito das vendas do mês, antes dos créditos. O valor da guia, se for menor, vai em “A recolher”.') + (ml ? ' Some aqui também o que o Mercado Livre cobrou (' + reais(ml) + ').' : '') + '</small>' +
+    '<small class="toda msg">' + (lucro ? 'O imposto devido no trimestre inteiro, antes das retenções.' : 'O débito das vendas do mês, antes dos créditos. O crédito entra em “+ Guia paga ou crédito” e abate sozinho.') + (ml ? ' Some aqui também o que o Mercado Livre cobrou (' + reais(ml) + ').' : '') + '</small>' +
     '<div class="toda msg" id="msg-apurar" role="status" aria-live="polite"></div><div class="botoes"><button type="submit" class="principal">Salvar</button>' + (a ? '<button type="button" data-acao="desapurar">Voltar ao calculado</button>' : '') + '<button type="button" data-acao="cancelar-apurar">Cancelar</button></div></form>';
 }
 let gravando = false;
@@ -248,8 +263,8 @@ function mostrarConta(d, id){
   $('corpo').append($('lado'));
   for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === 'conta' && x.dataset.id === id);
   $('lado').innerHTML = '<h2>' + (id === 'venda' ? 'Impostos da venda' : 'A conta ' + (id === 'irpj' ? 'do IRPJ' : 'da CSLL')) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
-    linhasDaConta(d, id).map((l) => '<div class="det"><span>' + esc(l.nome) + '</span><b>' + (l.v === null ? ND : l.v) + (l.apura && podeApurar(d) ? '<button type="button" class="lapis" data-acao="apurar" data-id="' + l.apura + '" aria-label="Informar o apurado: ' + esc(l.nome) + '" title="Informar o apurado">✏️</button>' : '') + '</b>' + (l.nota ? '<small style="grid-column:1/-1">' + esc(l.nota) + '</small>' : '') + '</div>' + (apurando && l.apura === apurando ? formApurado(d, l.apura) : '')).join('') +
-    '<div class="det"><small style="grid-column:1/-1">' + (id === 'venda' ? (podeApurar(d) ? 'No ✏️, informe o que a contabilidade apurou de cada um. ' : d.em_andamento ? 'Quando o mês acabar, informe aqui o que a contabilidade apurou. ' : '') : 'Estimativa pela receita das vendas do dashboard, de todos os canais. A apuração é da contabilidade. ') + '<a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Ver os percentuais</a></small></div>';
+    linhasDaConta(d, id).map((l) => '<div class="det"><span>' + esc(l.nome) + '</span><b>' + (l.v === null ? ND : l.v) + (l.apura && podeApurar(d) ? '<button type="button" class="lapis" data-acao="apurar" data-id="' + l.apura + '" aria-label="Informar o apurado: ' + esc(l.nome) + '" title="Informar o apurado">✏️</button>' : '') + '</b>' + (l.nota ? '<small style="grid-column:1/-1;white-space:pre-line">' + esc(l.nota) + '</small>' : '') + '</div>' + (apurando && l.apura === apurando ? formApurado(d, l.apura) : '')).join('') +
+    '<div class="det"><small style="grid-column:1/-1">' + (id === 'venda' ? (podeApurar(d) ? 'No ✏️, informe o que a contabilidade apurou de cada um. ' : d.em_andamento ? 'Quando o mês acabar, informe aqui o que a contabilidade apurou. ' : '') : 'Estimativa pela receita das vendas do dashboard, de todos os canais. A apuração é da contabilidade. ') + '<a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Ver os percentuais</a> · <a href="' + MOD + '/dre-lancamentos?mes=' + d.mes + '&amp;novo=1' + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">+ Guia paga ou crédito</a></small></div>';
   $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
 }
 async function abrir(tipo, id){

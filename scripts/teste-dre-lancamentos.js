@@ -35,7 +35,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   criar(a, { centavos: 10, status: 'confirmado' }); criar(a, { centavos: 20, status: 'confirmado', descricao: ' Outro \n aluguel ' });
   criar(a, { centavos: 5 }); criar(a, { categoria: 'outras-receitas', centavos: 7 }); criar(a, { categoria: DC.RETIRADA, socio: 'um', centavos: 300, status: 'confirmado' }); criar(a, { mes: '2027-01', centavos: 999 });
   { const r = mes(a, '2026-12');
-    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 }, conferencia: { previsto: 0, confirmado: 0 }, imposto: { previsto: 0, confirmado: 0 } });
+    assert.deepStrictEqual(r.totais, { despesa: { previsto: 5, confirmado: 30 }, receita: { previsto: 7, confirmado: 0 }, retirada: { previsto: 0, confirmado: 300 }, conferencia: { previsto: 0, confirmado: 0 }, guia: { previsto: 0, confirmado: 0 }, credito: { previsto: 0, confirmado: 0 }, imposto: { previsto: 0, confirmado: 0 } });
     const y = arq('moto'); criar(y, { categoria: 'motoboy-flex', centavos: 90000, status: 'confirmado' });
     assert.deepStrictEqual([mes(y, '2026-12').totais.despesa.confirmado, mes(y, '2026-12').totais.conferencia.confirmado], [0, 90000], 'o motoboy pago não soma nas despesas (já saiu nos pedidos)');
     assert.ok(r.lancamentos.some((l) => l.descricao === 'Outro aluguel') && r.lancamentos.length === 5); }
@@ -222,7 +222,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.strictEqual((await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo, { origin: 'https://outro.site' })).st, 403);
     let x = await ped(rota, 'POST', '/dre-lancamentos-gravar', 'chefe', novo); assert.deepStrictEqual([x.st, x.corpo.lancamento.criado_por], [200, 'chefe']);
     x = await ped(rota, 'GET', '/dre-lancamentos-ler', 'chefe');
-    assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.lancamentos.length, x.corpo.categorias.length], [200, '2026-12', 1, cfg.categorias.length], 'sem mês: o de São Paulo (01/01 à 01h UTC ainda é dezembro)');
+    assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.lancamentos.length, x.corpo.categorias.length], [200, '2026-12', 1, cfg.categorias.length + 21], 'sem mês: o de São Paulo (01/01 à 01h UTC ainda é dezembro)');
     assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-ler?mes=', 'chefe')).st, 400);
     assert.strictEqual((await ped(rota, 'GET', '/dre-lancamentos-gravar', 'chefe')).st, 405);
     assert.ok((await ped(rota, 'GET', '/dre-lancamentos', 'chefe')).texto.includes('Empresa G'));

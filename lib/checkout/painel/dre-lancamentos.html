@@ -44,7 +44,7 @@
   .totais{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--calmo)} .totais b{color:var(--texto);font-variant-numeric:tabular-nums}
   .barra .principal{margin-left:auto}
   button[aria-pressed=true]{border-color:var(--girassol);color:var(--girassol)}
-  .filtro{display:flex;gap:6px} .filtro input{width:190px} .filtro select{width:auto}
+  .filtro{display:flex;gap:6px} .filtro input{width:140px} .filtro select{width:auto}
   .grupo{display:flex;align-items:baseline;gap:8px;padding:4px 6px 5px;border-bottom:1px solid var(--linha);font-weight:600} .grupo span{color:var(--calmo);font-weight:400;font-size:13px} .grupo b{margin-left:auto;font-variant-numeric:tabular-nums}
   .item + .grupo{margin-top:14px} .grupo + .item{border-top:0}
   .corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
@@ -109,7 +109,7 @@ const BUSCA = new URLSearchParams(location.search), CHAVE = BUSCA.get('k') || ''
 const MES_PEDIDO = /^20\d\d-(0[1-9]|1[0-2])$/.test(BUSCA.get('mes') || '') ? BUSCA.get('mes') : undefined;   /* a tela do DRE abre um mês certo */
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
-const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];
+const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['guia', 'Guias de impostos (dão baixa, não somam)'], ['credito', 'Créditos de impostos'], ['conferencia', 'Já contados pelo sistema']];
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 let D = null, mes = null, aberto = null, ocupado = false, mexeu = false, vez = 0, alvo = null, repetem = false;   /* repetem: a lista é a do que se repete */
@@ -147,6 +147,7 @@ function centavos(t){
   const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(s);
   return m ? Number(m[1].replace(/\./g, '')) * 100 + Number((m[2] || '0').padEnd(2, '0')) : null;
 }
+const FISCAL = (c) => c.tipo === 'guia' || c.tipo === 'credito';   /* as do Lucro Presumido (lib/dre-conta-imposto) */
 const cat = (id) => D.categorias.find((c) => c.id === id) || { nome: id, tipo: 'despesa' };
 const socio = (id) => (D.socios.find((s) => s.id === id) || { nome: '' }).nome;
 const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -184,7 +185,7 @@ function desenharRepetem(q){
 function desenhar(){
   $('mes').textContent = mesBR(mes);
   const t = D.totais, um = (nome, x) => '<span>' + nome + ' <b>' + reais(x.confirmado) + '</b>' + (x.previsto ? ' + ' + reais(x.previsto) + ' previstos' : '') + '</span>';
-  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já contados pelo sistema', t.conferencia) : '') + (t.imposto && (t.imposto.confirmado || t.imposto.previsto) ? um('Imposto das vendas', t.imposto) : '');
+  $('totais').innerHTML = um('Despesas', t.despesa) + (t.receita.confirmado || t.receita.previsto ? um('Receitas', t.receita) : '') + (t.retirada.confirmado || t.retirada.previsto ? um('Saques', t.retirada) : '') + (t.conferencia && (t.conferencia.confirmado || t.conferencia.previsto) ? um('Já contados pelo sistema', t.conferencia) : '') + (t.imposto && (t.imposto.confirmado || t.imposto.previsto) ? um('Imposto das vendas', t.imposto) : '') + (t.guia && (t.guia.confirmado || t.guia.previsto) ? um('Guias', t.guia) : '') + (t.credito && (t.credito.confirmado || t.credito.previsto) ? um('Créditos', t.credito) : '');
   $('vista').disabled = false; $('vista').textContent = '↻ Repetem' + (D.recorrentes.length ? ' (' + D.recorrentes.length + ')' : ''); $('vista').setAttribute('aria-pressed', String(repetem)); $('status').hidden = repetem;
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
   const q = simples($('busca').value), st = $('status').value;
@@ -245,7 +246,7 @@ function abrir(o){
   aberto = Object.assign({ arquivos: [] }, o); mexeu = false; dizer('');
   const l = o.novo ? { categoria: '', socio: null, fornecedor: '', descricao: '', centavos: null, mes, vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [] } : achar(o.id);
   if (!l) { fechar(); return; }
-  const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((c) => opcao(c, l.categoria)).join('');
+  const cats = (tipo) => D.categorias.filter((c) => c.tipo === tipo && (c.ativa || c.id === l.categoria) && (!FISCAL(c) || D.presumido || c.id === l.categoria)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((c) => opcao(c, l.categoria)).join('');
   const anos = []; for (let a = Math.min(2024, +l.mes.slice(0, 4)); a <= Math.max(+hoje().slice(0, 4) + 3, +l.mes.slice(0, 4)); a++) anos.push(a);
   const serie = l.apagado ? null : l.serie, daqui = !!o.daqui, ate = (serie && serie.ate) || '', anosAte = []; for (let a = +l.mes.slice(0, 4); a <= Math.max(+l.mes.slice(0, 4) + 10, +ate.slice(0, 4)); a++) anosAte.push(a);
   const marca = !serie ? (l.recorrente || l.apagado ? '' : '<label class="liga" id="campo-repete"><input type="checkbox" name="repete"' + (o.novo && repetem ? ' checked' : '') + '>Repete todo mês</label>')
@@ -255,7 +256,7 @@ function abrir(o){
     '<label class="toda">O que é<input type="text" name="descricao" maxlength="120" value="' + esc(l.descricao) + '"></label>' +
     '<label>Valor (R$)<input type="text" name="valor" inputmode="decimal" placeholder="0,00" value="' + (l.centavos ? reais(l.centavos) : '') + '"></label>' +
     '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" value="' + esc(l.fornecedor) + '"></label>' +
-    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Imposto das vendas (a guia troca o estimado)">' + cats('imposto') + '</optgroup><optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
+    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Imposto das vendas (a guia troca o estimado)">' + cats('imposto') + '</optgroup>' + (cats('guia') ? '<optgroup label="Guias de impostos (dão baixa, não somam)">' + cats('guia') + '</optgroup><optgroup label="Créditos de impostos (confirmado = validado)">' + cats('credito') + '</optgroup>' : '') + '<optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
     '<label><span id="rot-mes">Mês de referência</span><span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="aa" aria-label="Ano">' + anos.map((a) => '<option' + (a === +l.mes.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' +
@@ -285,10 +286,10 @@ function lugar(){
 }
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
 function socioAparece(){
-  const f = $('form').elements, tipo = f.categoria.value ? cat(f.categoria.value).tipo : '', guia = tipo === 'imposto';
+  const f = $('form').elements, tipo = f.categoria.value ? cat(f.categoria.value).tipo : '', guia = ['imposto', 'guia', 'credito'].includes(tipo);
   $('campo-socio').hidden = tipo !== 'retirada';
   /* a guia do Simples: o mês é o das vendas (a paga em janeiro é a de dezembro), e ela não se repete */
-  $('rot-mes').textContent = guia ? 'Mês das vendas' : 'Mês de referência';
+  $('rot-mes').textContent = tipo === 'credito' ? 'Mês do crédito' : guia ? 'Mês das vendas' : 'Mês de referência';
   if (guia) for (const x of [f.repete, f.proximos]) if (x) x.checked = false;
   if ($('campo-repete')) $('campo-repete').hidden = guia;
 }
@@ -392,7 +393,7 @@ window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preven
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
 /* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
 if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
-carregar(MES_PEDIDO);
+carregar(MES_PEDIDO, BUSCA.get('novo') ? () => acao('novo') : undefined);
 </script>
 </body>
 </html>
