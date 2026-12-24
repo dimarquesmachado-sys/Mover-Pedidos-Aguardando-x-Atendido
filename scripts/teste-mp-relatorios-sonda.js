@@ -39,12 +39,22 @@ const LISTA = [{ id: 1, file_name: 'release-report-velho.csv', generation_date: 
   assert.ok(m.pedidos.every((p) => p[2] === 'Bearer ' + TOKEN));
   assert.strictEqual(r.ok, true);
   const txt = JSON.stringify(r);
-  for (const proibido of [TOKEN, 'senha-do-sftp', 'sftp.x.com', 'dono@empresa.com', 'Fulana', 'Beltrano', '2000019889159892', 'APP_USR-vazou', '21.76']) assert.ok(!txt.includes(proibido), 'vazou: ' + proibido);
+  for (const proibido of [TOKEN, 'senha-do-sftp', 'sftp.x.com', 'dono@empresa.com', 'Fulana', 'Beltrano', '2000019889159892', 'APP_USR-vazou']) assert.ok(!txt.includes(proibido), 'vazou: ' + proibido);
   const [cfg, lista, arq, cfg2, lista2] = r.passos;
   assert.deepStrictEqual([cfg.resposta.scheduled, cfg.resposta.columns, cfg.resposta.sftp_info, cfg.resposta.notification_email_list, cfg.resposta.frequency], [true, ['DATE', 'DESCRIPTION'], '[omitido pela sonda]', '1 e-mail(s) [omitidos]', CONFIG.frequency]);
   assert.deepStrictEqual([lista.resposta.total, lista.resposta.os_mais_novos.map((x) => x.file_name), lista.resposta.os_mais_novos[1].account_id], [2, ['release-report-novo.csv', 'release-report-velho.csv'], undefined]);
   assert.deepStrictEqual(arq.resposta, { periodo: { de: '2026-12-22T00:00:00Z', ate: '2026-12-23T00:00:00Z' }, separador: ';', colunas: ['DATE', 'SOURCE_ID', 'EXTERNAL_REFERENCE', 'RECORD_TYPE', 'DESCRIPTION', 'NET_DEBIT_AMOUNT', 'PAYER_NAME'], linhas: 3,
-    contagem: { RECORD_TYPE: { release: 3 }, DESCRIPTION: { payment: 2, tax_withholding: 1 } } });
+    contagem: { RECORD_TYPE: { release: 3 }, DESCRIPTION: { payment: 2, tax_withholding: 1 } },
+    /* (24/12) o total por descrição: é o que diz "o DIFAL está aqui, e quanto" sem mostrar transação */
+    somas: { DESCRIPTION: { payment: { linhas: 2, NET_DEBIT_AMOUNT: 0 }, tax_withholding: { linhas: 1, NET_DEBIT_AMOUNT: 21.76 } } } });
+  /* as somas: vírgula decimal e ponto de milhar, vazio = 0, e o que não é número é CONTADO (não vira zero calado); por imposto também */
+  const sm = S.resumoDoCsv('DESCRIPTION;NET_DEBIT_AMOUNT;TAX_DETAIL;NET_CREDIT_AMOUNT;TAXES_AMOUNT\npayment;0;;"1.117,21";\ntax_withholding;21.76;difal;0;0.10\ntax_withholding;x;difal;;0,20\n').somas;
+  assert.deepStrictEqual(sm, { DESCRIPTION: { tax_withholding: { linhas: 2, NET_CREDIT_AMOUNT: 0, NET_DEBIT_AMOUNT: 21.76, TAXES_AMOUNT: 0.3, ilegiveis: 1 }, payment: { linhas: 1, NET_CREDIT_AMOUNT: 1117.21, NET_DEBIT_AMOUNT: 0, TAXES_AMOUNT: 0 } },
+    TAX_DETAIL: { difal: { linhas: 2, NET_CREDIT_AMOUNT: 0, NET_DEBIT_AMOUNT: 21.76, TAXES_AMOUNT: 0.3, ilegiveis: 1 }, '(vazio)': { linhas: 1, NET_CREDIT_AMOUNT: 1117.21, NET_DEBIT_AMOUNT: 0, TAXES_AMOUNT: 0 } } });
+  assert.deepStrictEqual(['1.234,56', '-12,3', '1234.5', '', 'abc', '1,234.56', '0.1'].map(S.numeroDoCsv), [1234.56, -12.3, 1234.5, 0, null, null, 0.1]);
+  assert.ok(!('somas' in S.resumoDoCsv('A;DESCRIPTION\n1;x\n')), 'sem coluna de valor não há somas');
+  /* centavos: 0,1 + 0,2 não vira 0,30000000000000004 */
+  assert.strictEqual(S.resumoDoCsv('DESCRIPTION;NET_DEBIT_AMOUNT\na;1.15\na;2.3\n').somas.DESCRIPTION.a.NET_DEBIT_AMOUNT, 3.45);
   assert.deepStrictEqual([cfg2.http, cfg2.resposta_do_mp, cfg2.resposta, lista2.resposta], [404, 'config not found for user access_token=[omitido]', undefined, { total: 0, os_mais_novos: [] }]);
 
   /* 2. sem &arquivo=1 não baixa arquivo nenhum */
@@ -111,6 +121,6 @@ const LISTA = [{ id: 1, file_name: 'release-report-velho.csv', generation_date: 
   const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'mp-relatorios-sonda.js'), 'utf8');
   assert.ok(!/method:\s*'(POST|PUT|DELETE|PATCH)'/.test(fonte), 'a sonda só faz GET');
   const rota = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'chat-analise.js'), 'utf8');
-  assert.ok(rota.includes("const variavel = 'MP_ACCESS_TOKEN_' + String(ctx.empresa).toUpperCase();") && rota.indexOf("get('sonda') === 'mp'") > rota.indexOf("json(res, 404, { error: 'not found' }); return true; }"), 'a rota vem depois da trava de admin e usa o token da empresa');
+  assert.ok(rota.split("const variavel = 'MP_ACCESS_TOKEN_' + String(ctx.empresa).toUpperCase();").length === 2 && rota.includes("sondarMP({ token: tokenMP.token,") && !/MP_ACCESS_TOKEN_(GIRASSOL|AMB|GOOD)'/.test(rota) && rota.indexOf("get('sonda') === 'mp'") > rota.indexOf("json(res, 404, { error: 'not found' }); return true; }"), 'a rota vem depois da trava de admin e usa o token da empresa');
   console.log('ok — sonda dos relatórios do Mercado Pago: só GET, sem token/SFTP/e-mail/gente/valor na resposta, arquivo só com cabeçalho e contagens, token da empresa');
 })().catch((e) => { console.error(e); process.exit(1); });

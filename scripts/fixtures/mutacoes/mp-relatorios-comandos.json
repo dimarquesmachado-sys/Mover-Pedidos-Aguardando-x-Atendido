@@ -1,0 +1,147 @@
+{
+  "origem": "Os três comandos de ESCRITA no Mercado Pago autorizados pelo dono em 24/12/2026 (\"faz então\"): prévia, confirmação, lista fechada",
+  "_nota": "lib/mp-relatorios-comandos.js e a rota ?mp-relatorio= do chat-analise",
+  "testes": [
+    "scripts/teste-mp-relatorios-comandos.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "k1 executa sem o código da prévia",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (String(confirmar || '') !== b.codigo) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "k2 o código não depende do corpo",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "update([String(empresa), comando, JSON.stringify(corpo), dia].join('|'))",
+      "para": "update([String(empresa), comando, dia].join('|'))"
+    },
+    {
+      "nome": "k3 o código não vence no dia",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "update([String(empresa), comando, JSON.stringify(corpo), dia].join('|'))",
+      "para": "update([String(empresa), comando, JSON.stringify(corpo)].join('|'))"
+    },
+    {
+      "nome": "k4 o código não depende da empresa",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "update([String(empresa), comando, JSON.stringify(corpo), dia].join('|'))",
+      "para": "update([comando, JSON.stringify(corpo), dia].join('|'))"
+    },
+    {
+      "nome": "k5 configura por cima da configuração que existe",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (!semConfig) return { pode: false, estado, motivo: 'a configuração do relatório de Liberações JÁ EXISTE",
+      "para": "if (false) return { pode: false, estado, motivo: 'a configuração do relatório de Liberações JÁ EXISTE"
+    },
+    {
+      "nome": "k6 agenda de novo o que já está ligado",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (cfg.json && cfg.json.scheduled === true) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "k7 gera de novo o período que já tem relatório",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (mesmo) return { pode: false,",
+      "para": "if (false) return { pode: false,"
+    },
+    {
+      "nome": "k8 executar não confere o estado antes de enviar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "    if (!c.pode) return { ok: false, comando, enviado: false, erro: c.motivo, estado_agora: c.estado || null };\n    const r = await pedir(o, 'POST'",
+      "para": "    const r = await pedir(o, 'POST'"
+    },
+    {
+      "nome": "k9 GET que falhou deixa enviar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (!semConfig && cfg.erro) return { pode: false,",
+      "para": "if (false) return { pode: false,"
+    },
+    {
+      "nome": "k10 lista ilegível deixa gerar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (l.erro || !Array.isArray(l.json)) return { pode: false,",
+      "para": "if (false) return { pode: false,"
+    },
+    {
+      "nome": "k11 gerar/agendar sem a configuração",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (semConfig) return { pode: false, estado, motivo: 'a conta ainda não tem",
+      "para": "if (false) return { pode: false, estado, motivo: 'a conta ainda não tem"
+    },
+    {
+      "nome": "k12 o dia de Brasília vira o dia UTC",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "begin_date: de + 'T03:00:00Z', end_date: somaDias(ate, 1) + 'T02:59:59Z'",
+      "para": "begin_date: de + 'T00:00:00Z', end_date: ate + 'T23:59:59Z'"
+    },
+    {
+      "nome": "k13 aceita o dia de hoje",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (ate >= (x.hoje || hojeSP())) return",
+      "para": "if (ate > (x.hoje || hojeSP())) return"
+    },
+    {
+      "nome": "k14 sem teto de dias",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (dias > MAX_DIAS) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "k15 de depois de ate",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (de > ate) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "k16 coluna de cartão entra no relatório",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "'TRANSACTION_DATE', 'PAYMENT_METHOD_TYPE', 'OPERATION_TAGS'];",
+      "para": "'TRANSACTION_DATE', 'PAYMENT_METHOD_TYPE', 'OPERATION_TAGS', 'LAST_FOUR_DIGITS'];"
+    },
+    {
+      "nome": "k17 o erro do MP sai sem limpar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "? SONDA.semSegredo(m).slice(0, 300)",
+      "para": "? String(m).slice(0, 300)"
+    },
+    {
+      "nome": "k18 a rede que cai leva o token",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (r.erro) return { http: r.http, erro: SONDA.semSegredo(r.erro) };",
+      "para": "if (r.erro) return { http: r.http, erro: r.erro };"
+    },
+    {
+      "nome": "k19 a resposta do MP sai inteira (ids da conta)",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": ": (r.json && typeof r.json === 'object' && !Array.isArray(r.json) ? (SONDA.listaResumida([r.json]).os_mais_novos[0] || {}) : null);",
+      "para": ": r.json;"
+    },
+    {
+      "nome": "k20 dois comandos ao mesmo tempo",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (_rodando.has(chave)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "k22 sem token tenta",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (!x.token || typeof x.fetch !== 'function') return { fim:",
+      "para": "if (typeof x.fetch !== 'function') return { fim:"
+    },
+    {
+      "nome": "k23 POST sem resposta dito como recusado",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "fim.leia = r.http == null ? 'O pedido FOI enviado e ficou sem resposta",
+      "para": "fim.leia = false ? 'O pedido FOI enviado e ficou sem resposta"
+    },
+    {
+      "nome": "k24 a rota executa sem prévia",
+      "arquivo": "lib/checkout/chat-analise.js",
+      "de": "json(res, 200, confirmar ? await CMD.executar(dados, comando, confirmar) : await CMD.previa(dados, comando));",
+      "para": "json(res, 200, await CMD.executar(dados, comando, confirmar));"
+    }
+  ]
+}
