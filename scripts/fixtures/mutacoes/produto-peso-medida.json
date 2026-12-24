@@ -141,6 +141,18 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "if (!id && o && o.codigo != null) {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "w25 a medida de antes ganha da do Bling na conferência",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "medida: bm || (era && era.medida) }",
+   "para": "medida: (era && era.medida) || bm }"
+  },
+  {
+   "nome": "w26 o informado antes trava o de agora",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "conferir({ kg, medida: med }, {",
+   "para": "conferir(novo, {"
   }
  ]
 }

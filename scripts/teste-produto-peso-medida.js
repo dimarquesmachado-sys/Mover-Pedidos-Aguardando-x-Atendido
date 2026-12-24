@@ -56,12 +56,17 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   assert.ok(P.definir(b, 'Y', { kg: 25 }, 'j', T0).confirmar);
   /* o Codex (#1687): contra o que o BLING já tem — não bate é estranho (confirma), nunca impossível: pode ser o de lá que está errado */
   { const d1 = pasta('d1'), bm = { medida: { l: 10, a: 5, p: 2 } };
-    r = P.definir(d1, 'X', { kg: 50, bling: bm }, 'j', T0); assert.deepStrictEqual([r.st, r.confirmar], [409, ['50 kg é muito peso pra 10 × 5 × 2 cm (a medida que está no Bling)']]);
-    r = P.definir(d1, 'X', { medida: { l: 100, a: 90, p: 80 }, bling: { kg: 0.2 } }, 'j', T0); assert.deepStrictEqual(r.confirmar, ['0,2 kg é pouco peso pra 100 × 90 × 80 cm (o peso que está no Bling)']);
+    r = P.definir(d1, 'X', { kg: 50, bling: bm }, 'j', T0); assert.deepStrictEqual([r.st, r.confirmar], [409, ['50 kg é muito peso pra 10 × 5 × 2 cm (a medida que já está no cadastro)']]);
+    r = P.definir(d1, 'X', { medida: { l: 100, a: 90, p: 80 }, bling: { kg: 0.2 } }, 'j', T0); assert.deepStrictEqual(r.confirmar, ['0,2 kg é pouco peso pra 100 × 90 × 80 cm (o peso que já está no cadastro)']);
     assert.strictEqual(P.definir(d1, 'X', { kg: 0.1, bling: bm }, 'j', T0).ok, true);
     assert.deepStrictEqual([P.ler(d1).skus.X.kg, 'medida' in P.ler(d1).skus.X], [0.1, false], 'o do Bling não é gravado');
     assert.strictEqual(P.definir(d1, 'Z', { kg: 50, bling: bm, confirmo: true }, 'j', T0).ok, true);
     assert.strictEqual(P.definir(d1, 'W', { kg: 5, bling: { medida: 'x', kg: {} } }, 'j', T0).ok, true, 'o do Bling que não se lê: fora da conta');
+    /* a medida informada antes e a que o Bling passou a ter: vale a do Bling; sem a do Bling, a de antes pede confirmação, nunca trava */
+    P.definir(d1, 'V', { medida: { l: 10, a: 5, p: 2 } }, 'j', T0);
+    assert.strictEqual(P.definir(d1, 'V', { kg: 2, bling: { medida: { l: 30, a: 20, p: 10 } } }, 'j', T0).ok, true, 'contra a do Bling, 2 kg bate');
+    P.definir(d1, 'U', { medida: { l: 10, a: 5, p: 2 } }, 'j', T0);
+    assert.deepStrictEqual([P.definir(d1, 'U', { kg: 2 }, 'j', T0).confirmar.length, P.definir(d1, 'U', { kg: 2, confirmo: true }, 'j', T0).ok], [1, true]);
     assert.deepStrictEqual([P.doBling(det({ pesoBruto: 2.35, dimensoes: dim })), P.doBling(det({ dimensoes: Object.assign({}, dim, { unidadeMedida: 0 }) })), P.doBling(det()), P.doBling(null)], [{ kg: 2.35, medida: { l: 1, a: 2, p: 3 } }, null, null, null]); }
   /* ilegível: não se sabe, e não grava por cima */
   const i = pasta('i'); fs.writeFileSync(P.arquivo(i), '{');
