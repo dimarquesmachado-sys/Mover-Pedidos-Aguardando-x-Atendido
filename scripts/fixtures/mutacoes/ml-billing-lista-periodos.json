@@ -118,6 +118,18 @@
    "arquivo": "lib/checkout/ml-billing.js",
    "de": "'&limit=' + Math.min(12, _querN - periodos.length);",
    "para": "'&limit=' + (_querN - periodos.length);"
+  },
+  {
+   "nome": "a lista maior que o pedido é lida inteira",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "      if (periodos.length > maxPeriodos) periodos.length = maxPeriodos;\n",
+   "para": ""
+  },
+  {
+   "nome": "a lista é cortada um a menos que o pedido",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (periodos.length > maxPeriodos) periodos.length = maxPeriodos;",
+   "para": "if (periodos.length >= maxPeriodos) periodos.length = maxPeriodos - 1;"
   }
  ]
 }
