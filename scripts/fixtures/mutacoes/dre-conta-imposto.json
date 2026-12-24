@@ -112,6 +112,18 @@
    "arquivo": "lib/dre-conta-imposto.js",
    "de": "&& neste(l.mes) && vale(c, l.mes) ?",
    "para": "&& neste(l.mes) ?"
+  },
+  {
+   "nome": "m19 o apurado de imposto desligado vale",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "(!desligado(id, o.mes) && o.apuradosDe(comp)[id])",
+   "para": "(o.apuradosDe(comp)[id])"
+  },
+  {
+   "nome": "m20 a fatura que não veio vira zero",
+   "arquivo": "lib/dre-mes.js",
+   "de": "r.fontes.mercado_livre.estado !== 'ok' ? null : ",
+   "para": ""
   }
  ]
 }

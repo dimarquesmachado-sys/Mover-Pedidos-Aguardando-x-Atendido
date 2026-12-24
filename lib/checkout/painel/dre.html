@@ -209,6 +209,7 @@ function saldoDoImposto(d, id){
   if (c.a_recolher === null) { if (c.motivo && (c.credito || c.saldo_anterior === null)) f.push(c.motivo); }
   else if (c.credito || c.saldo_anterior || c.informado || c.a_recolher !== c.falta) f.push('a recolher ' + reais(c.a_recolher) + (c.informado && c.a_recolher !== c.calculado && c.calculado !== null ? ' (informado; pela conta daria ' + reais(c.calculado) + ')' : ''));
   if (c.pago_ml) f.push('o Mercado Livre já recolheu ' + reais(c.pago_ml)); if (c.pago) f.push('pago ' + reais(c.pago));
+  if (c.a_recolher && c.falta === null && c.motivo) f.push(c.motivo);
   if (c.falta > 0) f.push('falta pagar ' + reais(c.falta)); if (c.falta < 0) f.push('pago ' + reais(-c.falta) + ' a mais');
   if (c.saldo_seguinte > 0 && !c.informado) f.push('sobram ' + reais(c.saldo_seguinte) + ' pro mês seguinte');
   return f.join(' · ');
