@@ -6,7 +6,7 @@ const fs = require('fs'); const path = require('path'); const vm = require('vm')
 let falhas = 0;
 const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o); };
 const CODIGO = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
-const { resumirImportacaoBling, falhaDownloadZip, comChave } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
+const { resumirImportacaoBling, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
 const A = '35260727548456000147550020000500011144343275', B = '35260727548456000147550020000500021144343275';
 const LOJAS_PADRAO = [['', 'Selecione'], ['203146903', 'Mercado Livre'], ['203583169', 'Shopee']];
 const TELA = (unidades, lojas) => '<script>initForm(555)</script><select id="loja_xml">' + lojas.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</select>' +
@@ -40,7 +40,7 @@ function navegador(o = {}) {
   });
   const ctx = {
     console, setTimeout, clearTimeout, Date, JSON, String, Number, Math, Promise, Error, Map, Set, encodeURIComponent, FormData: class { append() {} },
-    resumirImportacaoBling, falhaDownloadZip, comChave,   /* (as tres vem do tb-importacao.js, que o manifesto carrega antes) */
+    resumirImportacaoBling, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave,   /* (vem do tb-importacao.js, que o manifesto carrega antes; 2.1.37: + a chave lida da Central) */
     document: {
       getElementById: (id) => (id === 'mlfull-painel' ? painel : null),
       createElement: (tag) => { const e = mk(tag); if (tag === 'div' && !painel) painel = e; return e; },

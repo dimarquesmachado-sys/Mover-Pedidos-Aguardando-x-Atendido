@@ -157,7 +157,7 @@
   {
    "nome": "j17 a versão da Toolbox não sobe",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.36\"",
+   "de": "\"version\": \"2.1.37\"",
    "para": "\"version\": \"2.1.34\""
   }
  ]

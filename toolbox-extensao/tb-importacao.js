@@ -113,8 +113,28 @@ function comChave(url, chave) {
   return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(chave);
 }
 
+/* 2.1.37 (24/12/2026) — AS CHAVES SAEM DO BLING.
+   O dono: "O Chrome está solicitando atualização da senha praticamente toda vez que navegamos entre páginas do Bling.
+   Inclusive, está preenchendo automaticamente o campo de pesquisa superior do Bling com o nome de usuário do login" …
+   "Não inserir campos de senha das configurações da extensão no DOM do Bling" … "Preservar todas as configurações e
+   chaves já cadastradas".
+   Os três painéis de NF-e (Magalu Full, Shopee Full, ML Full) criavam um campo de senha em TODA página do Bling
+   — inclusive escondidos, inclusive na empresa que nem tem o módulo — e punham nele a chave de admin guardada. O Chrome
+   via "um formulário de senha" e tratava a navegação como troca de senha; e a chave de admin ficava no HTML da página
+   do Bling. Agora o painel do Bling NÃO tem campo de chave nem recebe o valor dela: só diz se ela está guardada. Quem
+   guarda e troca é a Central da Toolbox (página da própria extensão).
+   · tbChaveAdmin: a ADMIN_KEY do Mover-Pedidos que os blocos Magalu Full e ML Full usam — a da Central primeiro (é a que
+     a Central confere no servidor), e a que já estava salva pelo painel antigo (`chave`) se a Central estiver sem.
+   · tbLinhaChave: o texto que entra no lugar do campo (nunca a chave, nem pedaço). */
+function tbChaveAdmin(v) { const o = v || {}; return String(o.sceKey || o.tbBlingKey || o.chave || '').trim(); }
+const TB_ONDE_CHAVE = 'ícone da Toolbox → ⚡ Central → Chaves';
+function tbLinhaChave(tem, nome) {
+  return tem ? '🔑 ' + nome + ': guardada na Central da Toolbox (troca lá: ' + TB_ONDE_CHAVE + ')'
+    : '⚠️ falta a ' + nome + ' — cole em ' + TB_ONDE_CHAVE + ' e recarregue esta página';
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, comChave };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave, TB_ONDE_CHAVE };
 }

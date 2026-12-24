@@ -82,13 +82,20 @@
 
   /* ── as chaves, num lugar só (cada módulo continua lendo a SUA chave de sempre) ── */
   async function lerChaves() {
-    const l = await local(['sceKey', 'tbBlingKey', 'coleta_key', 'syncKey', 'renderBase']);
+    const l = await local(['sceKey', 'tbBlingKey', 'chave', 'sp_chave', 'coleta_key', 'syncKey', 'renderBase']);
     const s = await sync(['apiUrl', 'apiKey', 'loja']);
-    return { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '', respostasUrl: s.apiUrl || '' };
+    /* 2.1.37: as chaves dos painéis de NF-e do Bling moram AQUI (o painel não tem mais campo de senha). `chave` é a
+       ADMIN_KEY que o painel antigo salvou: se a Central estava sem, é ela que aparece — nada que já estava cadastrado
+       se perde. `shopeefull` é a ADMIN_KEY do serviço da Shopee (NF-e Shopee Full), que só o painel guardava. */
+    return { admin: l.sceKey || l.tbBlingKey || l.chave || '', toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '', respostasUrl: s.apiUrl || '', shopeefull: l.sp_chave || '' };
   }
+  /* quem tem o campo da chave do Shopee Full na Central: a empresa com conta FBS na ficha (blingFull.shopee) */
+  function temShopeeFull(emp) { const f = tbFicha(emp); return !!(f && tbTem(emp, 'mlfull') && f.blingFull && f.blingFull.shopee); }
   async function gravarChaves(c, emp) {
     const g = {};
-    if (c.admin != null) { g.sceKey = String(c.admin).trim(); g.tbBlingKey = String(c.admin).trim(); }
+    /* 2.1.37: a mesma ADMIN_KEY vale pros painéis de NF-e do Bling (Magalu Full e ML Full liam `chave`) — trocou aqui, trocou lá */
+    if (c.admin != null) { g.sceKey = String(c.admin).trim(); g.tbBlingKey = String(c.admin).trim(); g.chave = String(c.admin).trim(); }
+    if (c.shopeefull != null) g.sp_chave = String(c.shopeefull).trim();
     if (c.toolbox != null) g.coleta_key = String(c.toolbox).trim();
     if (c.mm != null) g.syncKey = String(c.mm).trim();
     await chrome.storage.local.set(g);
@@ -179,9 +186,9 @@
     /* sem a permissão de site o navegador nem deixa a pergunta sair (no Firefox ela nasce desligada): isso não é chave
        recusada nem servidor fora — diz o que falta. Só CONSULTA a permissão: o pedido é feito no clique, pela tela */
     if (!(await temPermissao([HOST + '/*']))) { for (const id of ids) saida[id] = { estado: 'nao_sei', msg: 'o navegador não deu à extensão a permissão de acessar o servidor — clique de novo e aceite o pedido da extensão' }; return saida; }
-    const l = await local(['sceKey', 'tbBlingKey', 'coleta_key', 'syncKey', 'renderBase', 'tb_servidor']);
+    const l = await local(['sceKey', 'tbBlingKey', 'chave', 'coleta_key', 'syncKey', 'renderBase', 'tb_servidor']);
     const s = await sync(['apiUrl', 'apiKey', 'loja']);
-    const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '' };
+    const valor = { admin: l.sceKey || l.tbBlingKey || l.chave || '', toolbox: l.coleta_key || '', mm: l.syncKey || '', respostas: s.apiKey || '' };
     await Promise.all(ids.map(async (id) => {
       const k = String(valor[id] || '').trim();
       if (!k) { saida[id] = { estado: 'vazia', msg: 'falta preencher' }; return; }
@@ -410,5 +417,5 @@
     return saida;
   }
 
-  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, lerStatusSituacao, itensDa, lerChaves, gravarChaves, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite, conferirChaves, chavesDa };
+  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, lerStatusSituacao, itensDa, lerChaves, gravarChaves, temShopeeFull, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite, conferirChaves, chavesDa };
 })(typeof self !== 'undefined' ? self : this);

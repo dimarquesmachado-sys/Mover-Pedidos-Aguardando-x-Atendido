@@ -236,8 +236,8 @@
   {
    "nome": "k36 a chave conferida não é a guardada no campo dela (ADMIN no lugar da TOOLBOX)",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": "const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.coleta_key || '',",
-   "para": "const valor = { admin: l.sceKey || l.tbBlingKey || '', toolbox: l.sceKey || '',"
+   "de": "const valor = { admin: l.sceKey || l.tbBlingKey || l.chave || '', toolbox: l.coleta_key || '',",
+   "para": "const valor = { admin: l.sceKey || l.tbBlingKey || l.chave || '', toolbox: l.sceKey || '',"
   },
   {
    "nome": "k37 a do Madeira conferida é a da Toolbox",

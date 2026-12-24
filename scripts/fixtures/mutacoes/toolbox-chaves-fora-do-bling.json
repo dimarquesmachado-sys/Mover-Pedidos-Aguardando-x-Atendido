@@ -1,0 +1,24 @@
+{
+ "origem": "Toolbox 2.1.37 (24/12/2026): as chaves de admin saem do DOM do Bling — o Chrome pedia pra atualizar senha a cada página e a chave ficava no HTML da página",
+ "testes": ["scripts/teste-toolbox-chaves-fora-do-bling.js"],
+ "mutacoes": [
+  { "nome": "o painel do Magalu volta a ter campo de senha", "arquivo": "toolbox-extensao/ct-nf.js", "de": "<label id=\"nfmagalu-chavest\"></label>", "para": "<label id=\"nfmagalu-chavest\"></label><input id=\"nfmagalu-chave\" type=\"password\">" },
+  { "nome": "o painel do Magalu escreve a chave na página", "arquivo": "toolbox-extensao/ct-nf.js", "de": "w.querySelector('#nfmagalu-chavest').textContent = tbLinhaChave(!!cfg.chave, 'ADMIN_KEY do Mover-Pedidos');", "para": "w.querySelector('#nfmagalu-chavest').textContent = cfg.chave;" },
+  { "nome": "o painel da Shopee escreve a chave na página", "arquivo": "toolbox-extensao/ct-nf.js", "de": "w.querySelector('#nfshopee-chavest').textContent = tbLinhaChave(!!cfg.sp_chave, 'ADMIN_KEY do serviço da Shopee');", "para": "w.querySelector('#nfshopee-chavest').textContent = cfg.sp_chave;" },
+  { "nome": "o painel do ML Full escreve a chave na página", "arquivo": "toolbox-extensao/ct-mlfull.js", "de": "elPainel.querySelector('#mlfull-chavest').textContent = tbLinhaChave(!!cfg.chave, 'ADMIN_KEY do Mover-Pedidos');", "para": "elPainel.querySelector('#mlfull-chavest').value = cfg.chave;" },
+  { "nome": "o painel do ML Full volta a ter campo de senha", "arquivo": "toolbox-extensao/ct-mlfull.js", "de": "<label id=\"mlfull-chavest\"></label>", "para": "<label id=\"mlfull-chavest\"></label><input type='password'>" },
+  { "nome": "o Salvar do painel do ML Full apaga a chave", "arquivo": "toolbox-extensao/ct-mlfull.js", "de": "        mlf_automatico: w.querySelector('#mlfull-auto').checked,", "para": "        mlf_automatico: w.querySelector('#mlfull-auto').checked, chave: ''," },
+  { "nome": "o Salvar do painel da Shopee apaga a chave", "arquivo": "toolbox-extensao/ct-nf.js", "de": "        sp_automatico: wrap.querySelector('#nfshopee-auto').checked", "para": "        sp_automatico: wrap.querySelector('#nfshopee-auto').checked, sp_chave: ''" },
+  { "nome": "a chave antiga do painel passa na frente da Central", "arquivo": "toolbox-extensao/tb-importacao.js", "de": "return String(o.sceKey || o.tbBlingKey || o.chave || '').trim(); }", "para": "return String(o.chave || o.sceKey || o.tbBlingKey || '').trim(); }" },
+  { "nome": "a chave antiga do painel deixa de valer", "arquivo": "toolbox-extensao/tb-importacao.js", "de": "return String(o.sceKey || o.tbBlingKey || o.chave || '').trim(); }", "para": "return String(o.sceKey || o.tbBlingKey || '').trim(); }" },
+  { "nome": "o ML Full para de ler a chave da Central", "arquivo": "toolbox-extensao/ct-mlfull.js", "de": "c.chave = tbChaveAdmin(c); delete c.sceKey;", "para": "delete c.sceKey;" },
+  { "nome": "o Magalu para de ler a chave da Central", "arquivo": "toolbox-extensao/ct-nf.js", "de": "c.chave = tbChaveAdmin(c); delete c.sceKey;", "para": "delete c.sceKey;" },
+  { "nome": "a mensagem de falta de chave mostra a linha de guardada", "arquivo": "toolbox-extensao/tb-importacao.js", "de": "  return tem ? '🔑 '", "para": "  return !tem ? '🔑 '" },
+  { "nome": "a Central esquece a chave que só o painel tinha", "arquivo": "toolbox-extensao/tb-acoes.js", "de": "return { admin: l.sceKey || l.tbBlingKey || l.chave || '', toolbox", "para": "return { admin: l.sceKey || l.tbBlingKey || '', toolbox" },
+  { "nome": "trocar a ADMIN_KEY na Central não troca a dos painéis", "arquivo": "toolbox-extensao/tb-acoes.js", "de": " g.chave = String(c.admin).trim(); }", "para": " }" },
+  { "nome": "salvar sem a chave do Shopee Full a apaga", "arquivo": "toolbox-extensao/tb-acoes.js", "de": "if (c.shopeefull != null) g.sp_chave", "para": "g.sp_chave" },
+  { "nome": "a Central não lê a chave do Shopee Full", "arquivo": "toolbox-extensao/tb-acoes.js", "de": "shopeefull: l.sp_chave || '' };", "para": "shopeefull: '' };" },
+  { "nome": "o campo do Shopee Full aparece pra quem não tem FBS", "arquivo": "toolbox-extensao/tb-acoes.js", "de": "return !!(f && tbTem(emp, 'mlfull') && f.blingFull && f.blingFull.shopee); }", "para": "return !!(f && tbTem(emp, 'mlfull')); }" },
+  { "nome": "a Central grava a chave do Shopee Full de qualquer empresa", "arquivo": "toolbox-extensao/central.js", "de": "if (T.temShopeeFull(EMP)) valores.shopeefull = ", "para": "valores.shopeefull = " }
+ ]
+}

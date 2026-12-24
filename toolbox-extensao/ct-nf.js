@@ -55,15 +55,19 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
   /* Codex #236 r6 (P1): no Firefox o storage e promise-only — passar callback faz a chamada
      LANCAR, o catch engolia e a config nunca persistia (nem dava pra configurar a chave).
      Ramifica pela API: browser = so promise; chrome = callback classico. */
+  /* 2.1.37: a chave é a da CENTRAL (tb-importacao.js › tbChaveAdmin); a que o painel antigo salvou (`chave`) vale se a
+     Central estiver sem. Este bloco só LÊ a chave — quem grava é a Central. */
+  const CFG_LER = Object.assign({ sceKey: '', tbBlingKey: '' }, CFG_PADRAO);
+  const cfgPronta = v => { const c = Object.assign({}, CFG_PADRAO, v || {}); c.chave = tbChaveAdmin(c); delete c.sceKey; delete c.tbBlingKey; return c; };
   function lerCfg() {
     if (API !== chrome) {
-      return API.storage.local.get(CFG_PADRAO)
-        .then(v => Object.assign({}, CFG_PADRAO, v || {}))
-        .catch(() => Object.assign({}, CFG_PADRAO));
+      return API.storage.local.get(CFG_LER)
+        .then(v => cfgPronta(v))
+        .catch(() => cfgPronta(null));
     }
     return new Promise(ok => {
-      try { chrome.storage.local.get(CFG_PADRAO, v => ok(Object.assign({}, CFG_PADRAO, v || {}))); }
-      catch (e) { ok(Object.assign({}, CFG_PADRAO)); }
+      try { chrome.storage.local.get(CFG_LER, v => ok(cfgPronta(v))); }
+      catch (e) { ok(cfgPronta(null)); }
     });
   }
   function salvarCfg(v) {
@@ -117,7 +121,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         <button id="nfmagalu-cfgbtn" class="cinza">Configurar</button>
         <div class="cfg">
           <label>Servidor</label><input id="nfmagalu-serv" placeholder="https://...onrender.com">
-          <label>ADMIN_KEY do Mover-Pedidos</label><input id="nfmagalu-chave" type="password" placeholder="cole a chave">
+          <label id="nfmagalu-chavest"></label>
           <label style="display:flex;align-items:center;gap:6px;margin-top:10px">
             <input type="checkbox" id="nfmagalu-auto" style="width:auto;margin:0"> importar sozinho 1x por dia
           </label>
@@ -135,7 +139,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     wrap.querySelector('#nfmagalu-salvar').addEventListener('click', async () => {
       await salvarCfg({
         servidor: wrap.querySelector('#nfmagalu-serv').value.trim().replace(/\/+$/, ''),
-        chave: wrap.querySelector('#nfmagalu-chave').value.trim(),
         automatico: wrap.querySelector('#nfmagalu-auto').checked
       });
       cfg = await lerCfg();
@@ -256,7 +259,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
   async function verificar() {
     if (!cfg.chave) {
-      msg('Falta configurar a ADMIN_KEY. Clique em Configurar.', '#f28b82');
+      msg(tbLinhaChave(false, 'ADMIN_KEY do Mover-Pedidos'), '#f28b82');
       elBtn.disabled = true; elBtn.textContent = 'Não configurado';
       abrir();
       return;
@@ -427,7 +430,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     cfg = await lerCfg();
     const w = document.getElementById('nfmagalu-painel');
     w.querySelector('#nfmagalu-serv').value = cfg.servidor;
-    w.querySelector('#nfmagalu-chave').value = cfg.chave;
+    w.querySelector('#nfmagalu-chavest').textContent = tbLinhaChave(!!cfg.chave, 'ADMIN_KEY do Mover-Pedidos');   /* 2.1.37: só o estado — a chave não entra na página */
     w.querySelector('#nfmagalu-auto').checked = !!cfg.automatico;
     verificar();
   })();
@@ -527,7 +530,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         <button id="nfshopee-cfgbtn" class="cinza">Configurar</button>
         <div class="cfg">
           <label>Servidor (shopee-nf-sync)</label><input id="nfshopee-serv" placeholder="https://...onrender.com">
-          <label>ADMIN_KEY (do shopee-nf-sync)</label><input id="nfshopee-chave" type="password" placeholder="cole a chave">
+          <label id="nfshopee-chavest"></label>
           <label>Loja no servidor</label><input id="nfshopee-lojak" placeholder="amb">
           <label style="display:flex;align-items:center;gap:6px;margin-top:10px">
             <input type="checkbox" id="nfshopee-auto" style="width:auto;margin:0"> importar sozinho ao abrir o Bling
@@ -546,7 +549,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     wrap.querySelector('#nfshopee-salvar').addEventListener('click', async () => {
       await salvarCfg({
         sp_servidor: wrap.querySelector('#nfshopee-serv').value.trim().replace(/\/+$/, ''),
-        sp_chave: wrap.querySelector('#nfshopee-chave').value.trim(),
         sp_loja: (wrap.querySelector('#nfshopee-lojak').value.trim() || 'amb').toLowerCase(),
         sp_automatico: wrap.querySelector('#nfshopee-auto').checked
       });
@@ -645,7 +647,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       // sem chave: só mostra o aviso se você chamou na mão (Ctrl+Alt+S).
       // Ao abrir o Bling normalmente, fica quieto pra não incomodar.
       if (forcado) {
-        msg('Falta configurar a ADMIN_KEY do shopee-nf-sync. Clique em Configurar.', '#f28b82');
+        msg(tbLinhaChave(false, 'ADMIN_KEY do serviço da Shopee'), '#f28b82');
         elBtn.disabled = true; elBtn.textContent = 'Não configurado'; abrir();
       }
       return;
@@ -785,7 +787,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     cfg = await lerCfg();
     const w = document.getElementById('nfshopee-painel');
     w.querySelector('#nfshopee-serv').value = cfg.sp_servidor;
-    w.querySelector('#nfshopee-chave').value = cfg.sp_chave;
+    w.querySelector('#nfshopee-chavest').textContent = tbLinhaChave(!!cfg.sp_chave, 'ADMIN_KEY do serviço da Shopee');   /* 2.1.37: só o estado — a chave não entra na página */
     w.querySelector('#nfshopee-lojak').value = cfg.sp_loja;
     w.querySelector('#nfshopee-auto').checked = !!cfg.sp_automatico;
     // Ao abrir o Bling: só faz algo se "importar sozinho" estiver marcado. E
