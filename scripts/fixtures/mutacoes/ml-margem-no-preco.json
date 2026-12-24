@@ -1,0 +1,230 @@
+{
+ "origem": "A margem de um anúncio do ML num preço, Clássico × Premium (24/12/2026) — passo 2 da calculadora da Esteira",
+ "testes": [
+  "scripts/teste-ml-margem-no-preco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o tipo da resposta não é conferido (Clássico lido como Premium)",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (r.listing_type_id != null && r.listing_type_id !== x.tipo) return { ok: false, motivo: 'a_resposta_e_de_outro_tipo_de_anuncio' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a lista de tipos devolve o primeiro",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "r = r.find((i) => i && i.listing_type_id === x.tipo) || null;",
+   "para": "r = r[0] || null;"
+  },
+  {
+   "nome": "tarifa ausente vira zero",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "const valor = _num(r.sale_fee_amount);",
+   "para": "const valor = Number(r.sale_fee_amount) || 0;"
+  },
+  {
+   "nome": "tarifa negativa é aceita",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "if (valor == null || valor < 0) return { ok: false, motivo: 'a_resposta_veio_sem_a_tarifa' };",
+   "para": "if (valor == null) return { ok: false, motivo: 'a_resposta_veio_sem_a_tarifa' };"
+  },
+  {
+   "nome": "a tarifa fixa é somada de novo ao total do ML",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "return { ok: true, valor: Math.round(valor * 100) / 100, preco_ref: preco,",
+   "para": "return { ok: true, valor: Math.round((valor + (fixo || 0)) * 100) / 100, preco_ref: preco,"
+  },
+  {
+   "nome": "a tarifa é recalculada pelo percentual em vez do total do ML",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "return { ok: true, valor: Math.round(valor * 100) / 100, preco_ref: preco,",
+   "para": "return { ok: true, valor: pct != null ? Math.round(preco * pct) / 100 : Math.round(valor * 100) / 100, preco_ref: preco,"
+  },
+  {
+   "nome": "o total que não bate com as partes não é avisado",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "    avisos.push('a tarifa que o ML mandou (R$ '",
+   "para": "    [].push('a tarifa que o ML mandou (R$ '"
+  },
+  {
+   "nome": "o aviso das partes dispara à toa",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "- Math.round(valor * 100)) > 2) {",
+   "para": "- Math.round(valor * 100)) >= 0) {"
+  },
+  {
+   "nome": "percentual ausente vira zero",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "const pct = _num(d.percentage_fee), fixo = _num(d.fixed_fee);",
+   "para": "const pct = Number(d.percentage_fee) || 0, fixo = Number(d.fixed_fee) || 0;"
+  },
+  {
+   "nome": "tipo desconhecido é aceito",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (!TIPOS[x.tipo]) return { ok: false, motivo: 'tipo_de_anuncio_desconhecido' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o preço de referência da tarifa some",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "preco_ref: preco, fonte: 'Mercado Livre — tarifa de venda no preço ('",
+   "para": "preco_ref: null, fonte: 'Mercado Livre — tarifa de venda no preço ('"
+  },
+  {
+   "nome": "Flex entra na tabela de envios",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (x.logistica === 'self_service') return { ok: false, motivo: 'flex_fica_pra_depois' };\n  if (!LOGISTICAS_DA_TABELA[x.logistica]) return { ok: false, motivo: 'logistica_fora_da_tabela' };",
+   "para": "  if (!LOGISTICAS_DA_TABELA[x.logistica] && x.logistica !== 'self_service') return { ok: false, motivo: 'logistica_fora_da_tabela' };"
+  },
+  {
+   "nome": "logística desconhecida ganha frete de tabela",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (!LOGISTICAS_DA_TABELA[x.logistica]) return { ok: false, motivo: 'logistica_fora_da_tabela' };\n  const rep",
+   "para": "  const rep"
+  },
+  {
+   "nome": "reputação desconhecida vira verde",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (!rep) return { ok: false, motivo: 'reputacao_nao_informada' };",
+   "para": "  if (!rep && x.nivel) return { ok: false, motivo: 'reputacao_nao_informada' };"
+  },
+  {
+   "nome": "amarela paga a tabela verde",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "'3_yellow': 'amarela'",
+   "para": "'3_yellow': 'verde'"
+  },
+  {
+   "nome": "vermelha paga a tabela amarela",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "'1_red': 'laranja'",
+   "para": "'1_red': 'amarela'"
+  },
+  {
+   "nome": "laranja paga a tabela amarela",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "'2_orange': 'laranja'",
+   "para": "'2_orange': 'amarela'"
+  },
+  {
+   "nome": "sem reputação fica sem tabela",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "'1_red': 'laranja', sem_reputacao: 'verde' }",
+   "para": "'1_red': 'laranja' }"
+  },
+  {
+   "nome": "verde-claro sem avisar que foi leitura",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (x.nivel === '4_light_green') avisos.push(",
+   "para": "  if (x.nivel === '4_light_green') [].push("
+  },
+  {
+   "nome": "sem peso vira número",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (peso == null || !(peso > 0)) return { ok: false, motivo: 'sem_o_peso_da_embalagem' };",
+   "para": "  if (peso == null) return { ok: false, motivo: 'sem_o_peso_da_embalagem' };"
+  },
+  {
+   "nome": "a categoria especial é ignorada",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "especial: x.especial === true, rapido",
+   "para": "especial: false, rapido"
+  },
+  {
+   "nome": "o frete grátis rápido é ignorado",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "rapido: x.rapido === true });",
+   "para": "rapido: false });"
+  },
+  {
+   "nome": "categoria não dita não é avisada",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (x.especial !== true && x.especial !== false) avisos.push(",
+   "para": "  if (x.especial !== true && x.especial !== false) [].push("
+  },
+  {
+   "nome": "a metade do preço não é avisada",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "  if (r.limitado_a_metade) avisos.push(",
+   "para": "  if (r.limitado_a_metade) [].push("
+  },
+  {
+   "nome": "o frete perde o preço de referência",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "return { ok: true, valor: r.custo, preco_ref: preco,",
+   "para": "return { ok: true, valor: r.custo, preco_ref: null,"
+  },
+  {
+   "nome": "a folga do imposto dita é ignorada",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "folga_imposto_pp: x.folga_imposto_pp == null ? 0 : x.folga_imposto_pp,",
+   "para": "folga_imposto_pp: 0,"
+  },
+  {
+   "nome": "a tarifa que falhou entra como zero",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "tarifa: t.ok ? { valor: t.valor, preco_ref: t.preco_ref, fonte: t.fonte } : null,",
+   "para": "tarifa: t.ok ? { valor: t.valor, preco_ref: t.preco_ref, fonte: t.fonte } : { valor: 0, preco_ref: x.preco, fonte: 'x' },"
+  },
+  {
+   "nome": "o frete que falhou entra como zero",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "frete: f.ok ? { valor: f.valor, preco_ref: f.preco_ref, fonte: f.fonte } : null",
+   "para": "frete: f.ok ? { valor: f.valor, preco_ref: f.preco_ref, fonte: f.fonte } : { valor: 0, preco_ref: x.preco, fonte: 'x' }"
+  },
+  {
+   "nome": "o motivo da falta some",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "const falta = m.falta.map((q) => (q === 'tarifa' && !t.ok ? 'tarifa (' + t.motivo + ')' : (q === 'frete' && !f.ok ? 'frete (' + f.motivo + ')' : q)));",
+   "para": "const falta = m.falta.slice();"
+  },
+  {
+   "nome": "os avisos somem quando falta parcela",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "return { ok: false, tipo: x.tipo || null, nome, preco: m.preco, falta, avisos };",
+   "para": "return { ok: false, tipo: x.tipo || null, nome, preco: m.preco, falta, avisos: [] };"
+  },
+  {
+   "nome": "a resposta entrega a lista do que não inclui",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "nao_inclui: NAO_INCLUI.slice(), avisos };",
+   "para": "nao_inclui: NAO_INCLUI, avisos };"
+  },
+  {
+   "nome": "o percentual da tarifa some da resposta",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "tarifa_pct: t.pct, tarifa_fixa: t.fixo,",
+   "para": "tarifa_pct: null, tarifa_fixa: t.fixo,"
+  },
+  {
+   "nome": "categoria fora do formato entra na pergunta ao ML",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "!/^[A-Z]{3}\\d+$/.test(String(x.categoria || ''))",
+   "para": "!String(x.categoria || '')"
+  },
+  {
+   "nome": "o site fora do formato entra no caminho",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "!/^[A-Z]{3}$/.test(String(x.site || ''))",
+   "para": "!String(x.site || '')"
+  },
+  {
+   "nome": "a logística não vai na pergunta (a tarifa fixa depende dela)",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "(log ? '&logistic_type=' + log : '') };",
+   "para": "'' };"
+  },
+  {
+   "nome": "logística fora do formato entra na pergunta",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "const log = /^[a-z_]{2,30}$/.test(String(x.logistica || '')) ? String(x.logistica) : null;",
+   "para": "const log = x.logistica ? String(x.logistica) : null;"
+  },
+  {
+   "nome": "o tipo fora da lista entra na pergunta",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "|| !TIPOS[x.tipo] || !/^[A-Z]{3}\\d+$/",
+   "para": "|| !x.tipo || !/^[A-Z]{3}\\d+$/"
+  }
+ ]
+}
