@@ -267,6 +267,13 @@ function mundo(extra) {
     const liq = [];
     for (const id of [VD, PD, '555003']) liq.push((await E.consultar(g3.o, { de: '2026-12-01', ate: '2026-12-06', venda: id })).liquido);
     assert.deepStrictEqual(liq, [60, 60, 60]);
+    /* …e quando a venda tem pacote mas NÃO tem envio (retirada), o reembolso entra pela busca do pacote do mesmo jeito */
+    const semEnvio = [CAB,
+      L('2026-12-02T10:00:00.000-03:00', '1', 'payment', '100.00', '0.00', '100.00', '0.00', '0.00', '', VD, PD),
+      L('2026-12-03T10:00:00.000-03:00', '2', 'refund', '0.00', '40.00', '-40.00', '0.00', '0.00', '', VD, ''),
+    ].join('\n') + '\n';
+    const g4 = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': semEnvio }) });
+    assert.strictEqual((await E.consultar(g4.o, { de: '2026-12-01', ate: '2026-12-06', venda: PD })).liquido, 60);
   }
 
   /* 12. (Codex #1707) o prazo é da consulta INTEIRA: relatório que não coube não é baixado agora, e é dito */

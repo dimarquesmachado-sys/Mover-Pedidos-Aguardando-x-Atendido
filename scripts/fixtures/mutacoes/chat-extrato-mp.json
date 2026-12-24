@@ -280,6 +280,18 @@
       "arquivo": "lib/checkout/chat-extrato-mp.js",
       "de": "if (x[n] === undefined) s.sem[n] = (s.sem[n] || 0) + 1; else if (x[n] != null) s[n] += x[n];",
       "para": "if (x[n] != null) s[n] += x[n];"
+    },
+    {
+      "nome": "x49 o lançamento só com a venda não ganha o pacote dela (fica fora da busca pelo pacote)",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x.venda && !x.pacote) { const p = unico(pacoteDaVenda, x.venda); if (p) x.pacote = p; }",
+      "para": "void pacoteDaVenda;"
+    },
+    {
+      "nome": "x50 o lançamento só com a venda não ganha o envio dela (fica fora da busca pelo envio)",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x.venda && !x.remessa) { const r = unico(remessaDaVenda, x.venda); if (r) x.remessa = r; }",
+      "para": "void remessaDaVenda;"
     }
   ]
 }
