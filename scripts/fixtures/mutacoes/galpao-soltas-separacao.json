@@ -38,7 +38,7 @@
   {
    "nome": "q12 o bipe não diz à contagem quantas saem soltas",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "das_soltas: cxb ? undefined : das, defeito: false }",
+   "de": "das_soltas: cxb || !(p.por_caixa >= 2) ? undefined : das, defeito: false }",
    "para": "das_soltas: undefined, defeito: false }"
   },
   {
@@ -250,6 +250,12 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "if ((forma === 'master' || forma === 'mista') && !(p.por_caixa >= 2)",
    "para": "if ((forma === 'master') && !(p.por_caixa >= 2)"
+  },
+  {
+   "nome": "q45 a posição que a lista tem como de peça solta manda tirar de caixa (abre caixa à toa)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "das_soltas: cxb || !(p.por_caixa >= 2) ? undefined : das, defeito: false }",
+   "para": "das_soltas: cxb ? undefined : das, defeito: false }"
   }
  ]
 }
