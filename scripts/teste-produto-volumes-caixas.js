@@ -272,7 +272,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   { const g = INV.caixaPMGravada(prod, 1, { kg: 37.5 }); assert.deepStrictEqual([g.vol_caixas, prod.vol_caixas[1], g.sku], [{ 1: { kg: 37.5 }, 2: prod.vol_caixas[2] }, undefined, 'GH1T'], 'gravou: outro objeto com a caixa nova; o da busca não é mexido');
     assert.deepStrictEqual(INV.caixaPMGravada(g, 1, null).vol_caixas, { 2: prod.vol_caixas[2] }, 'apagou: a caixa sai'); }
   const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
-  assert.ok(html.includes("    INV.caixaPMHtml(p) +") && html.includes("else if (a === 'cxpm-salvar') salvarCaixaPM();") && html.includes("const j = await api('/produto-volumes-caixa', Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p)));"), 'o 📍 Mapeamento mostra, abre e grava — com a dona do produto');
+  assert.ok(html.includes("    PesoMedida.html(p, atual.defeito) +") && /* (24/12: a linha da caixa sai junto do quadro que a pede — painel/peso-medida-galpao) */ fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'peso-medida-galpao.js'), 'utf8').includes("? INV.caixaPMHtml(p) : ''") && html.includes("else if (a === 'cxpm-salvar') salvarCaixaPM();") && html.includes("const j = await api('/produto-volumes-caixa', Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p)));"), 'o 📍 Mapeamento mostra, abre e grava — com a dona do produto');
   /* a 🔎 Buscar produto (painel-volumes, como o navegador roda) */
   { const cx = { console, esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
     vm.createContext(cx);

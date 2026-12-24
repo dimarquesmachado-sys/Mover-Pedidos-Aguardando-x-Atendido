@@ -132,7 +132,7 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
     const t = { lugar, pedidos: [], foco: null, aqui: true };
     const mod = { exports: {} };
     const api = async (u, corpo) => { t.pedidos.push([u, corpo]); return rotas(u, corpo); };
-    new Function('module', 'document', 'api', 'dono', 'donoUrl', 'esc', src)(mod, { getElementById: (x) => (x === 'pmLugar' ? lugar : { }), head: {} }, api, (x) => (x.empresa ? { empresa: x.empresa } : {}), (x) => (x.empresa ? '&empresa=' + x.empresa : ''), String);
+    new Function('module', 'document', 'api', 'dono', 'donoUrl', 'esc', 'INV', src)(mod, { getElementById: (x) => (x === 'pmLugar' ? lugar : { }), head: {} }, api, (x) => (x.empresa ? { empresa: x.empresa } : {}), (x) => (x.empresa ? '&empresa=' + x.empresa : ''), String, require('../lib/checkout/painel/inventario-galpao'));
     t.PM = mod.exports; t.abre = (p, defeito) => { lugar.innerHTML = t.PM.html(p, defeito).replace(/^<div id="pmLugar">|<\/div>$/g, ''); return p; };
     t.poe = (v) => { for (const k of Object.keys(v)) lugar.campos['.pmp-' + k].value = v[k]; }; t.diz = () => lugar.campos['.pm-diz'].textContent;
     t.vai = (p, c, d) => t.PM.garantir(p, d, () => t.aqui, c); return t; };
@@ -159,7 +159,25 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   assert.deepStrictEqual([await t.vai(p), t.pedidos[0][0], /pmp-l/.test(t.lugar.innerHTML), t.foco], [false, '/buscar-produto?vizinha=1&sku=1&q=SEM&empresa=good', true, 'l']);
   t = tela(async () => { throw new Error('sem rede'); }); p = t.abre({ sku: 'SEM' }); t.PM.ler(p, false, () => true); assert.deepStrictEqual([await t.vai(p), t.PM.pendente(p, false)], [true, false], 'não deu pra saber: ninguém é obrigado');
   t = tela(async () => ({ ok: true, produto: { sku: 'SEM', pm_falta: ['kg'] } })); p = t.abre({ sku: 'SEM', empresa: 'good' }); t.PM.ler(p, false, () => true); assert.strictEqual(await t.vai(p), true, 'a resposta de outra empresa não vale');
-  for (const x of [{ sku: 'D', volumes: 2 }, { sku: 'D', volumes: null }, { sku: 'D', pai: true }, { sku: 'D-parte2', vol: { n: 2 } }]) { t = tela(async () => ({})); t.PM.ler(x, false, () => true); assert.deepStrictEqual([t.pedidos.length, t.PM.quadro(Object.assign({ pm_falta: ['kg'] }, x))], [0, '']); }
+  /* 24/12 — O PRODUTO EM 2+ VOLUMES (o dono: "eh só pegar pelo SKU"): cada caixa, a dela */
+  { const INV = require('../lib/checkout/painel/inventario-galpao'), cx2 = () => INV.caixaDaBusca({ sku: 'GH1T', nome: 'Guincho', empresa: 'good', volumes: 2, parte: 2, vol_caixas: { 1: { kg: 37.5, medida: M } } });
+    t = tela(async (u, corpo) => { if (corpo.kg === '61' && !corpo.confirmo) { const e = new Error('confira'); e.resposta = { confirmar: ['x'] }; throw e; } return { ok: true, caixa: { kg: Number(corpo.kg), medida: M } }; });
+    p = t.abre(cx2()); assert.ok(/ATENÇÃO: caixa 2\/2 sem peso e sem medida\./.test(t.lugar.innerHTML) && /ESTA caixa fechada/.test(t.lugar.innerHTML) && !/id="cxPM"/.test(t.lugar.innerHTML));
+    assert.deepStrictEqual([t.PM.pendente(p, false), t.PM.pendente(p, true), await t.vai(p), t.foco, t.pedidos.length], [true, false, false, 'kg', 0], 'a caixa 2 sem eles: não lança');
+    t.poe({ kg: '61', l: '30', a: '20', p: '10' }); assert.deepStrictEqual([await t.vai(p), t.lugar.campos['[data-acao="pm-confirmo"]'].hidden], [false, false]);
+    assert.deepStrictEqual([await t.vai(p, true), t.pedidos[1], p.vol_caixas, t.PM.pendente(p, false)], [true, ['/produto-volumes-caixa', { sku: 'GH1T', parte: 2, confere: true, kg: '61', medida: { l: '30', a: '20', p: '10' }, empresa: 'good', confirmo: true }], { 1: { kg: 37.5, medida: M }, 2: { kg: 61, medida: M } }, false], 'gravou a caixa 2, e a 1 continua');
+    assert.ok(/gravados/.test(t.lugar.innerHTML) && /caixa 2\/2: <b>61 kg/.test(t.lugar.innerHTML), 'e a linha da caixa volta, com o ✏️ Corrigir');
+    p = t.abre({ sku: 'GH1T', volumes: 2, vol_caixas: { 1: { kg: 37.5, medida: M } } }); assert.deepStrictEqual([t.PM.pendente(p, false), await t.vai(p), /id="cxPM"/.test(t.lugar.innerHTML)], [false, true, true], 'a caixa 1 já tem os dela: só a linha');
+    p = t.abre({ sku: 'GH1T', volumes: 2, vol_caixas: { 1: { kg: 37.5 } } }); assert.deepStrictEqual(t.PM.faltas(p), ['medida'], 'só o que falta');
+    p = t.abre({ sku: 'GH1T', volumes: 2, vol_caixas: null }); assert.strictEqual(t.PM.pendente(p, false), false, 'o registro das caixas não leu: não se sabe, não obriga');
+    p = t.abre(cx2(), true); assert.ok(!/pm-box/.test(t.lugar.innerHTML) && /id="cxPM"/.test(t.lugar.innerHTML), 'na área de defeito: só a linha, sem pedir'); }
+  /* a rota das caixas: com `confere`, o impossível e o estranho */
+  { const VOL = require('../lib/produto-volumes'), PVC = require('../lib/produto-volumes-caixas'), dv = pasta('vol'); VOL.marcar(dv, 'GH1T', 2, 'Diego', T0);
+    const rv = require('../lib/checkout/rotas-produto-volumes').criar({ prefixo: '/g', empresa: 'good', json, readBody: async (q) => q.corpo, CACHE_DIR: dv, validarSessao: () => ({ nome: 'Joao' }), souAdmin: () => false, agora: () => T0 });
+    const vai = async (corpo) => { const res = {}; await rv({ headers: {}, corpo: Object.assign({ sku: 'GH1T', parte: 2, medida: M }, corpo) }, res, new URL('http://h/g/produto-volumes-caixa'), 'POST'); return [res.st, !!res.o.confirmar]; };
+    assert.deepStrictEqual([await vai({ kg: 80, confere: true, confirmo: true }), await vai({ kg: 25, confere: true }), await vai({ kg: 'x', confere: true }), PVC.ler(dv).skus.GH1T], [[400, false], [409, true], [400, false], undefined]);
+    assert.deepStrictEqual([await vai({ kg: 25, confere: true, confirmo: true }), await vai({ kg: 26 })], [[200, false], [200, false]], 'confirmou; e o ✏️ Corrigir de sempre, sem `confere`, como era'); }
+  for (const x of [{ sku: 'D', volumes: 2 }, { sku: 'D', volumes: null }, { sku: 'D', pai: true }, { sku: 'D-parte2', vol: { n: 2, base: 'D' } }]) { t = tela(async () => ({})); t.PM.ler(x, false, () => true); assert.deepStrictEqual([t.pedidos.length, t.PM.quadro(Object.assign({ pm_falta: ['kg'] }, x))], [0, '']); }
   t = tela(async () => ({})); t.PM.ler({ sku: 'SEM', pm_falta: null }, false, () => true); assert.strictEqual(t.pedidos.length, 0, 'a busca já respondeu que não se sabe: não pergunta de novo');
   /* saiu da posição no meio: gravou o peso, mas não lança */
   t = tela(async () => { t.aqui = false; return { ok: true }; }); p = t.abre({ sku: 'SEM', pm_falta: ['kg'] }); t.poe({ kg: '1' }); assert.strictEqual(await t.vai(p), false);
