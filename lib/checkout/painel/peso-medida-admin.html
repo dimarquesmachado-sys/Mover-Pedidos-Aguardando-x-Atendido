@@ -153,10 +153,10 @@ function linhaNc(x){
     '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar ? ' <button type="button" data-acao="nc-confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
 }
 function desenharNc(){
-  const p = nc.filter((x) => !x.bling), n0 = ncAberto && document.querySelector('.it[data-nc] .edita'), dig = n0 ? ['l', 'a', 'p'].map((k) => n0.querySelector('.e-' + k).value) : null;
+  const p = nc.filter((x) => !x.bling), doAberto = () => { const y = ncAberto && [...document.querySelectorAll('.it[data-nc]')].find((z) => z.dataset.nc === ncAberto); return y && y.querySelector('.edita'); }, n0 = doAberto(), dig = n0 ? ['l', 'a', 'p'].map((k) => n0.querySelector('.e-' + k).value) : null;
   $('secNc').hidden = !p.length && !ncErro && !$('msgNc').textContent;
   $('listaNc').innerHTML = ncErro ? '<div class="msg erro">Não carregou: ' + esc(ncErro) + '</div>' : p.map(linhaNc).join('');
-  const n1 = dig && document.querySelector('.it[data-nc] .edita');
+  const n1 = dig && doAberto();   /* (o digitado é do produto aberto: abrir outro não leva o do primeiro) */
   if (n1) ['l', 'a', 'p'].forEach((k, i) => { n1.querySelector('.e-' + k).value = dig[i]; });
 }
 function dizerNc(t, tipo){ $('msgNc').textContent = t || ''; $('msgNc').className = 'msg' + (tipo ? ' ' + tipo : ''); }

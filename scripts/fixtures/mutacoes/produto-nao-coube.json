@@ -61,8 +61,8 @@
   {
    "nome": "a10 a medida do que tem 2 volumes vale",
    "arquivo": "lib/produto-nao-coube.js",
-   "de": "!mudouLa(x, noBling) && !emVolumes(dir, k) ?",
-   "para": "!mudouLa(x, noBling) ?"
+   "de": "return x && x.medida && !emVolumes(dir, k) &&",
+   "para": "return x && x.medida &&"
   },
   {
    "nome": "a11 o não medido segue com a do Bling",
@@ -91,7 +91,7 @@
   {
    "nome": "c2 pelo ID, ignora",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "NC.medidaDe(dir, y.v[iC], ((porId(dir).porId || {})[String(o.id)] || {}).medida) : null;",
+   "de": "NC.medidaDe(dir, y.v[iC]) : null;",
    "para": "null : null;"
   },
   {

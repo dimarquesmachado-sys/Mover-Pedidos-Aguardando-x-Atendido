@@ -237,7 +237,8 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     (painel-medir-produto.js; rotas /separar-caixas-do-pedido › `medir` e /separar-medir; galpao-catalogo › medidoNoWms.)
     ✅ (3ª parte, 24/12) **o admin troca no Bling**: na ⚖️ Peso e medida, o que não coube aparece com a medida do Bling e a medida nova; o admin
     corrige, manda medir de novo ou **troca no Bling** (só a medida; lida lá antes e depois; se a de lá já é outra, mostra qual e não troca
-    às cegas). Se alguém mudar a medida no Bling depois, volta a valer a de lá. (peso-medida-bling › trocarMedida; produto-nao-coube › mudouLa.)
+    às cegas). Se alguém mudar a medida no Bling depois, volta a valer a de lá
+    quando a planilha exportada depois da troca for subida. (peso-medida-bling › trocarMedida; produto-nao-coube › mudouLa.)
   - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
     vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
     carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete

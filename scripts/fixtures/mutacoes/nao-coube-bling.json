@@ -5,30 +5,6 @@
  ],
  "mutacoes": [
   {
-   "nome": "n1 a do Bling mudada depois não volta",
-   "arquivo": "lib/produto-nao-coube.js",
-   "de": "!!(x.bling && x.bling.era !== undefined &&",
-   "para": "!!(false && x.bling.era !== undefined &&"
-  },
-  {
-   "nome": "n2 a de antes faz a velha voltar",
-   "arquivo": "lib/produto-nao-coube.js",
-   "de": " && !igual(noBling, x.bling.era));",
-   "para": ");"
-  },
-  {
-   "nome": "n3 a ainda não mandada perde pra do Bling",
-   "arquivo": "lib/produto-nao-coube.js",
-   "de": "!!(x.bling && x.bling.era !== undefined && noBling",
-   "para": "!!((!x.bling || x.bling.era !== undefined) && noBling"
-  },
-  {
-   "nome": "n4 sem saber a de antes, vale a do Bling",
-   "arquivo": "lib/produto-nao-coube.js",
-   "de": "x.bling && x.bling.era !== undefined && noBling",
-   "para": "x.bling && noBling"
-  },
-  {
    "nome": "n5 corrige o que mudou",
    "arquivo": "lib/produto-nao-coube.js",
    "de": "  if (!x.medido_em || x.medido_em !== em) return",
@@ -53,12 +29,6 @@
    "para": "  const v = Object.assign({ medida: d.medida }, conferida(Object.assign({ confirmo: true }, d)));\n  const t"
   },
   {
-   "nome": "n9 o carrinho ignora a mudada no Bling",
-   "arquivo": "lib/produto-nao-coube.js",
-   "de": "    if (m && it.dim && it.dim.u === 1 && mudouLa(l.skus[k], it.dim)) return it;\n",
-   "para": ""
-  },
-  {
    "nome": "n10 a lista mostra o que não foi medido",
    "arquivo": "lib/produto-nao-coube.js",
    "de": "filter((k) => l.skus[k].medida && !emVolumes(dir, k))",
@@ -81,18 +51,6 @@
    "arquivo": "lib/checkout/peso-medida-bling.js",
    "de": "if (tem && NC.igual(tem, medida)) return marcar('ja_tinha');",
    "para": ""
-  },
-  {
-   "nome": "b3 perde a de antes na resposta perdida",
-   "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "era && !NC.igual(era, medida) ? { era } : {}",
-   "para": "{}"
-  },
-  {
-   "nome": "b4 inventa a de antes",
-   "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "era && !NC.igual(era, medida) ? { era } : {}",
-   "para": "{ era }"
   },
   {
    "nome": "b5 a mandada vai de novo",
@@ -167,16 +125,46 @@
    "para": "confirmo: body.confirmo === true }"
   },
   {
-   "nome": "k1 pelo ID, a mudada no Bling não vale",
-   "arquivo": "lib/galpao-catalogo.js",
-   "de": "NC.medidaDe(dir, y.v[iC], ((porId(dir).porId || {})[String(o.id)] || {}).medida)",
-   "para": "NC.medidaDe(dir, y.v[iC])"
+   "nome": "n1 a mudada no Bling depois não volta",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "t && t.medida && t.em > Date.parse(x.bling.em)",
+   "para": "false && t.medida && t.em > Date.parse(x.bling.em)"
   },
   {
-   "nome": "k2 pelo código, idem",
-   "arquivo": "lib/galpao-catalogo.js",
-   "de": "NC.medidaDe(dir, o.codigo, medidaNaTabela(dir, o.codigo))",
-   "para": "NC.medidaDe(dir, o.codigo)"
+   "nome": "n2 a tabela de antes da troca vale (o Codex, #1738)",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "t.em > Date.parse(x.bling.em) && ",
+   "para": ""
+  },
+  {
+   "nome": "n3 a ainda não mandada perde pra do Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (!x.bling) return null;\n  const t = require('./galpao-catalogo').linhaDaTabela(dir, k);\n  return t && t.medida && t.em > Date.parse(x.bling.em)",
+   "para": "  const t = require('./galpao-catalogo').linhaDaTabela(dir, k);\n  return t && t.medida && t.em > (x.bling ? Date.parse(x.bling.em) : 0)"
+  },
+  {
+   "nome": "n4 o carrinho ignora a mudada no Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "const m = mudouLa(dir, k, l.skus[k]) || l.skus[k].medida;",
+   "para": "const m = l.skus[k].medida;"
+  },
+  {
+   "nome": "n9 o quanto cabe ignora a mudada no Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": " && !mudouLa(dir, k, x) ?",
+   "para": " ?"
+  },
+  {
+   "nome": "n12 o que virou 2 volumes ainda vai (o Codex, #1738)",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "if (!x || emVolumes(dir, k)) return no(",
+   "para": "if (!x) return no("
+  },
+  {
+   "nome": "t1 o digitado de um produto vai pro outro (o Codex, #1738)",
+   "arquivo": "lib/checkout/painel/peso-medida-admin.html",
+   "de": "find((z) => z.dataset.nc === ncAberto)",
+   "para": "find((z) => z.querySelector('.edita'))"
   }
  ]
 }

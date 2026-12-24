@@ -23,7 +23,7 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   const a = pasta('a');
   assert.deepStrictEqual(NC.lista(a), { ok: true, itens: [] });
   medido(a, 'P1', 1); medido(a, 'P2', 2); medido(a, 'P3', 3); NC.anotar(a, 'ESPERA', {}, T0);
-  assert.deepStrictEqual(NC.marcarBling(a, 'p3', ISO(3), { por: 'Diego', o_que: 'mandado', era: VELHA }, T0 + 50), { ok: true, sku: 'P3', bling: { em: ISO(50), por: 'Diego', o_que: 'mandado', era: VELHA } });
+  assert.deepStrictEqual(NC.marcarBling(a, 'p3', ISO(3), { por: 'Diego', o_que: 'mandado' }, T0 + 50), { ok: true, sku: 'P3', bling: { em: ISO(50), por: 'Diego', o_que: 'mandado' } });
   assert.deepStrictEqual(NC.lista(a).itens.map((x) => x.sku), ['P2', 'P1', 'P3'], 'o que falta mandar primeiro, o mais novo antes; o que ainda não foi medido não aparece');
   assert.deepStrictEqual(NC.lista(a).itens[1], { sku: 'P1', medida: NOVA, por: 'caio', em: ISO(1) });
   /* mudou depois que a tela abriu, ou não está lá: nada */
@@ -39,19 +39,20 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   /* medir de novo: o checkout volta a pedir */
   assert.ok(NC.medirDeNovo(a, 'P2', ISO(2), 'Diego', T0 + 70).ok);
   assert.deepStrictEqual([NC.medidaDe(a, 'P2'), NC.medir(a, ['P2']).map((x) => [x.sku, x.quem, x.em]), NC.ler(a).historico.slice(-1)[0].de], [null, [['P2', 'ana', ISO(0)]], NOVA]);
-  /* a do Bling, depois de mandada: a de antes (o que está guardado aqui) e a mandada não mudam nada; outra: alguém mudou lá — vale a de lá */
-  const b = pasta('b'), dim = (m) => ({ l: m.l, a: m.a, p: m.p, u: 1 }), vale = (m) => NC.comMedida(b, [{ sku: 'P1', dim: m && dim(m) }])[0].dim;
-  medido(b, 'P1', 1); const OUTRA = M(30, 31, 32);
-  assert.deepStrictEqual([vale(OUTRA), NC.medidaDe(b, 'P1', OUTRA)], [dim(NOVA), NOVA], 'ainda não mandada: a daqui');
-  NC.marcarBling(b, 'P1', ISO(1), { o_que: 'mandado', era: VELHA }, T0 + 5);
-  assert.deepStrictEqual([vale(VELHA), vale(NOVA), vale(null), vale(OUTRA)], [dim(NOVA), dim(NOVA), dim(NOVA), dim(OUTRA)]);
-  assert.deepStrictEqual([NC.medidaDe(b, 'P1', VELHA), NC.medidaDe(b, 'P1', null), NC.medidaDe(b, 'P1', OUTRA)], [NOVA, NOVA, null]);
-  const tabela = (dir, m) => assert.strictEqual(CAT.importar(dir, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['11', 'p1'].concat([m.l, m.a, m.p].map((n) => String(n).replace('.', ',')), 'Centímetro'), ['12', 'SEM', '0', '0', '0', 'Centímetro']], { quando: T0 }).ok, true);
-  tabela(b, VELHA); assert.deepStrictEqual([CAT.medidaDaPeca(b, { codigo: 'P1' }), CAT.medidaDaPeca(b, { id: '11' }), CAT.medidaNaTabela(b, 'P1'), CAT.medidaNaTabela(b, 'SEM'), CAT.medidaNaTabela(b, 'NADA')], [NOVA, NOVA, VELHA, null, undefined]);
-  tabela(b, OUTRA); assert.deepStrictEqual([CAT.medidaDaPeca(b, { codigo: 'p1' }), CAT.medidaDaPeca(b, { codigo: 'P1' }), CAT.medidaDaPeca(b, { id: '11' })], [OUTRA, null, OUTRA], 'mudou no Bling depois (o código em outra caixa: a do Bling, como sempre foi — null)');
-  /* não se sabe a de antes: a daqui segue */
-  const b2 = pasta('b2'); medido(b2, 'P1', 1); NC.marcarBling(b2, 'P1', ISO(1), { o_que: 'ja_tinha' }, T0 + 5);
-  assert.deepStrictEqual(NC.medidaDe(b2, 'P1', OUTRA), NOVA);
+  /* a do Bling, depois de mandada: a do pedido guardado (de qualquer dia antes) não muda nada; só a tabela exportada do Bling DEPOIS da troca (o Codex, #1738) */
+  const b = pasta('b'), vale = (m) => { const d = NC.comMedida(b, [{ sku: 'P1', dim: m && Object.assign({ u: 1 }, m) }])[0].dim; return M(d.l, d.a, d.p); }, OUTRA = M(30, 31, 32);
+  const tabela = (dir, m, n) => assert.strictEqual(CAT.importar(dir, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['11', 'p1'].concat([m.l, m.a, m.p].map((x) => String(x).replace('.', ',')), 'Centímetro'), ['12', 'SEM', '0', '0', '0', 'Centímetro']], { quando: T0 + (n || 0) }).ok, true);
+  const contas = () => [vale(VELHA), vale(M(4, 4, 4)), CAT.medidaDaPeca(b, { codigo: 'p1' }), CAT.medidaDaPeca(b, { id: '11' })], todas = (m) => [m, m, m, m];
+  medido(b, 'P1', 1); tabela(b, OUTRA, 3);
+  assert.deepStrictEqual([contas(), CAT.medidaNaTabela(b, 'P1'), CAT.medidaNaTabela(b, 'SEM'), CAT.medidaNaTabela(b, 'NADA')], [todas(NOVA), OUTRA, null, undefined], 'ainda não mandada: a daqui, mesmo com a tabela mais nova');
+  NC.marcarBling(b, 'P1', ISO(1), { o_que: 'mandado' }, T0 + 5);
+  assert.deepStrictEqual(contas(), todas(NOVA), 'a tabela é de antes da troca');
+  tabela(b, NOVA, 6); assert.deepStrictEqual(contas(), todas(NOVA));
+  tabela(b, OUTRA, 7); assert.deepStrictEqual(contas(), todas(OUTRA), 'mudou no Bling depois');
+  assert.strictEqual(NC.medidaDe(b, 'P1'), null);
+  /* virou 2 volumes com a tela aberta: sai da lista, e nada dela vale mais (o Codex, #1738) */
+  require('../lib/produto-volumes').marcar(a, 'P1', 2, 'Diego', T0);
+  assert.deepStrictEqual([NC.lista(a).itens.map((x) => x.sku), NC.daLista(a, 'P1', ISO(61)).recusa.st, NC.corrigir(a, 'P1', ISO(61), { medida: NOVA }, 'D', T0).st], [['P3'], 404, 404]);
 
   /* ═══ B ═══ */
   let vez = 0;
@@ -63,17 +64,16 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
     c.vai = (era, em) => c.E.trocarMedida('P1', em || ISO(1), era, 'Diego', 'p1'); c.marca = () => NC.ler(c.dir).skus.P1.bling; return c; };
   let c = cena(), r = await c.vai(VELHA);
   assert.deepStrictEqual(r, { ok: true, sku: 'P1', o_que: 'mandado', foi: { medida: NOVA } });
-  assert.deepStrictEqual([c.corpo, c.chamadas, c.marca()], [{ dimensoes: { largura: 8, altura: 9.5, profundidade: 20, unidadeMedida: 1 } }, ['GET /produtos?codigo=p1&limite=5', 'GET /produtos/11', 'PATCH /produtos/11', 'GET /produtos/11'], { em: ISO(99), por: 'Diego', o_que: 'mandado', era: VELHA }], 'só a medida, conferida depois');
+  assert.deepStrictEqual([c.corpo, c.chamadas, c.marca()], [{ dimensoes: { largura: 8, altura: 9.5, profundidade: 20, unidadeMedida: 1 } }, ['GET /produtos?codigo=p1&limite=5', 'GET /produtos/11', 'PATCH /produtos/11', 'GET /produtos/11'], { em: ISO(99), por: 'Diego', o_que: 'mandado' }], 'só a medida, conferida depois');
   assert.deepStrictEqual([(await c.vai(VELHA)).st, c.chamadas.length], [409, 4], 'a já mandada não vai de novo');
   /* a do Bling não é a que a tela mostrou: não troca, e diz qual é */
   for (const era of [undefined, null, M(6, 5, 5), 'x']) { c = cena(); r = await c.vai(era); assert.deepStrictEqual([r.st, r.tem, c.corpo, c.marca()], [409, VELHA, undefined, undefined], String(era)); }
   r = await c.vai(r.tem); assert.strictEqual(r.ok, true, 'conferida, vai');
   /* sem medida lá: vai direto */
-  c = cena({ dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }); r = await c.vai(); assert.deepStrictEqual([r.o_que, c.marca().era], ['mandado', null]);
-  /* a resposta que se perdeu: gravou lá; de novo, não regrava, e a de antes fica guardada (o pedido antigo não faz a velha voltar) */
+  c = cena({ dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }); r = await c.vai(); assert.strictEqual(r.o_que, 'mandado');
+  /* a resposta que se perdeu: gravou lá; de novo, não regrava */
   c = cena({}, { write: (corpo, x) => { Object.assign(x.prod, corpo); throw new Error('caiu'); } }); r = await c.vai(VELHA); assert.deepStrictEqual([r.st, /não sei se gravou/.test(r.erro), c.marca()], [502, true, undefined]);
-  c.corpo = undefined; r = await c.vai(VELHA); assert.deepStrictEqual([r.o_que, r.foi, c.corpo, c.marca().era, NC.medidaDe(c.dir, 'P1', VELHA)], ['ja_tinha', {}, undefined, VELHA, NOVA]);
-  c = cena({ dimensoes: { largura: 8, altura: 9.5, profundidade: 20, unidadeMedida: 1 } }); await c.vai(NOVA); assert.strictEqual('era' in c.marca(), false, 'não se sabe qual era a de antes');
+  c.corpo = undefined; r = await c.vai(VELHA); assert.deepStrictEqual([r.o_que, r.foi, c.corpo, c.marca().o_que], ['ja_tinha', {}, undefined, 'ja_tinha']);
   /* o que não vai */
   const nao = async (x, st, rx, gravou) => { const q = await x.vai(VELHA, x.em); assert.deepStrictEqual([q.ok, q.st, rx.test(q.erro), x.marca(), !!x.corpo], [false, st, true, undefined, !!gravou], JSON.stringify(q)); };
   await nao(cena({}, { em: ISO(2) }), 409, /mudou depois/);
@@ -84,11 +84,20 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   await nao(cena({ dimensoes: { largura: 5, altura: 5, profundidade: 5, unidadeMedida: 0 } }), 409, /não está em centímetros/);
   await nao(cena({}, { write: () => ({ ok: true }) }), 502, /não mostra a medida que mandei/, true);
   await nao(cena({}, { antes: (x) => NC.corrigir(x.dir, 'P1', ISO(1), { medida: M(1, 2, 3) }, 'Outro', T0 + 7) }), 409, /mudou enquanto ia/);
+  await nao(cena({}, { antes: (x) => require('../lib/produto-volumes').marcar(x.dir, 'P1', 2, 'Diego', T0) }), 409, /mudou enquanto ia/);
   c = cena({}, { write: (corpo, x) => { Object.assign(x.prod, corpo, { pesoBruto: 0 }); return { ok: true }; } }); r = await c.vai(VELHA); assert.ok(r.ok && /pesoBruto/.test(r.aviso), 'o peso que sumiu lá é dito: ' + JSON.stringify(r));
   /* dois cliques ao mesmo tempo: um só */
   c = cena(); const dois = await Promise.all([c.vai(VELHA), c.vai(VELHA)]); assert.deepStrictEqual([dois.map((x) => x.ok), c.chamadas.filter((x) => /PATCH/.test(x)).length, c.E.mandando('p1')], [[true, false], 1, false]);
 
   /* ═══ C ═══ */
+  /* o ✏️ aberto noutro produto não leva o digitado do primeiro (o Codex, #1738) */
+  { const h = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'peso-medida-admin.html'), 'utf8'), i = h.indexOf('function desenharNc(){'), f = h.indexOf('\n}\n', i);
+    const campos = (v) => { const o = { l: { value: v }, a: { value: v }, p: { value: v } }; return { querySelector: (s) => o[s.slice(-1)], o }; };
+    const it = (sku, ed) => ({ dataset: { nc: sku }, querySelector: () => ed }), nova = campos('30'); let vezes = 0;
+    const rodar = (aberto, antes) => { vezes = 0; const doc = { querySelectorAll: () => (vezes++ ? [it('A', null), it('B', nova)] : [antes, it('B', aberto === 'B' && antes.B)]), querySelector: () => antes.querySelector() };
+      new Function('nc', 'ncAberto', 'ncErro', '$', 'document', 'esc', 'linhaNc', h.slice(i, f + 2) + '\ndesenharNc();')([], aberto, '', () => ({}), doc, String, String); return nova.o.l.value; };
+    assert.strictEqual(rodar('B', it('A', campos('8'))), '30', 'abriu o B com o A aberto: os valores do B');
+    assert.strictEqual(rodar('B', Object.assign(it('A', null), { B: campos('31') })), '31', 'o mesmo produto: o digitado fica'); }
   c = cena(); tabela(c.dir, VELHA); let corpoBody = null;
   const R = require('../lib/checkout/rotas-peso-medida-admin').criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = JSON.parse(JSON.stringify(o)); }, readBody: async () => corpoBody, validarSessao: (k) => k || null, marca: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')),
     souAdmin: (q) => q === 'Diego', CACHE_DIR: c.dir, agora: () => T0 + 200, lerIndiceEan: () => ({ 789: { sku: 'p1', nome: 'Vaso', img: 'https://x/i.jpg' } }),
