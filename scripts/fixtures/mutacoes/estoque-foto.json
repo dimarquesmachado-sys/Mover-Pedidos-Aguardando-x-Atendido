@@ -1,0 +1,189 @@
+{
+ "origem": "A foto do estoque de cada dia (24/12/2026)",
+ "_nota": "lib/estoque-foto.js, lib/planilha-xlsx.js e lib/checkout/rotas-estoque-foto.js",
+ "testes": [
+  "scripts/teste-estoque-foto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 kit conta",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "f === 'E' ? 'kit'",
+   "para": "f === 'x' ? 'kit'"
+  },
+  {
+   "nome": "m2 excluído conta",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "=== 'E' ? 'excluido'",
+   "para": "=== 'x' ? 'excluido'"
+  },
+  {
+   "nome": "m3 depósito sem número fecha a soma",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "if (f === null) { todos = false; continue; }",
+   "para": "if (f === null) continue;"
+  },
+  {
+   "nome": "m4 o virtual vira físico",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "num(e.saldoFisicoTotal) : todos ? soma : null;",
+   "para": "num(e.saldoFisicoTotal) : todos ? soma : num(e.saldoVirtualTotal);"
+  },
+  {
+   "nome": "m5 a tabela vence o dashboard",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "[['dashboard', o.custoDe(it.sku)], ['bling', precoCusto], ['tabela', peca.custo]]",
+   "para": "[['tabela', peca.custo], ['bling', precoCusto], ['dashboard', o.custoDe(it.sku)]]"
+  },
+  {
+   "nome": "m6 caixa 2 vale dinheiro",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "novo(cx ? null : id, w.sku",
+   "para": "novo(id, w.sku"
+  },
+  {
+   "nome": "m7 negativo abate",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "r.negativos.valor += it.valor || 0; continue; }",
+   "para": "r.negativos.valor += it.valor || 0; r.valor += it.valor || 0; continue; }"
+  },
+  {
+   "nome": "m8 sem saldo vira zero",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "if (it.fis === null) { r.sem_saldo++; continue; }",
+   "para": "if (it.fis === null) { continue; }"
+  },
+  {
+   "nome": "m9 dia passado troca",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "if (existe(dir, dia) && dia !== hoje)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m10 poda o fim do mês",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "if (d >= limite || ultimo) continue;",
+   "para": "if (d >= limite) continue;"
+  },
+  {
+   "nome": "m11 não contado some",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "nao_contados: (it) => it.fis > 0 && it.contado === undefined",
+   "para": "nao_contados: (it) => it.fis > 0 && it.contado === 0"
+  },
+  {
+   "nome": "m12 texto sem escapar",
+   "arquivo": "lib/planilha-xlsx.js",
+   "de": ".replace(/&/g, '&amp;').replace(/</g, '&lt;')",
+   "para": ".replace(/&/g, '&amp;')"
+  },
+  {
+   "nome": "m13 lote que falha passa",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "    throw new Error('o Bling não respondeu ' + oQue + ' (' + st + ')');",
+   "para": "    return [];"
+  },
+  {
+   "nome": "m14 sem número passa",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (ids.length && !saldos.size) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m15 sem produto passa",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (!produtos.length) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m16 não espera 10 minutos",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "(falha && t - Date.parse(falha.em) < REPETIR_MS)",
+   "para": "false"
+  },
+  {
+   "nome": "m17 a da tarde vale",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "return dia === hoje && (r.erro",
+   "para": "return false && (r.erro"
+  },
+  {
+   "nome": "m18 fora da janela de madrugada",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "h < ATE ? F.vespera(hoje) : null",
+   "para": "F.vespera(hoje)"
+  },
+  {
+   "nome": "m19 atrasada calada",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "atrasada: F.diaSP(em) !== dia",
+   "para": "atrasada: false"
+  },
+  {
+   "nome": "m20 sem trava",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (!t.ok) return { ok: false, ocupado: true",
+   "para": "if (false) return { ok: false, ocupado: true"
+  },
+  {
+   "nome": "m21 trava presa",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "finally { rodando = null; trava.sair(nome); }",
+   "para": "finally { rodando = null; }"
+  },
+  {
+   "nome": "m22 duas passadas juntas",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (_passando) return [];",
+   "para": "if (false) return [];"
+  },
+  {
+   "nome": "m23 qualquer um vê",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (nome && souAdmin(nome) === true) return nome;",
+   "para": "if (nome) return nome;"
+  },
+  {
+   "nome": "m24 galpão aberto tira",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": ": !jan.ok ? 'o galpão",
+   "para": ": false ? 'o galpão"
+  },
+  {
+   "nome": "m25 sem csrf",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (csrf) { json(res, 403",
+   "para": "if (false) { json(res, 403"
+  },
+  {
+   "nome": "m26 custo de ontem",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "(!f.ate || dia <= String(f.ate))",
+   "para": "(true)"
+  },
+  {
+   "nome": "m27 EAN da caixa",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "&& !x.emb && !m.has(sku)",
+   "para": "&& !m.has(sku)"
+  },
+  {
+   "nome": "m28 inativo fora",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "'&criterio=5'",
+   "para": "''"
+  },
+  {
+   "nome": "m29 variação que falta calada",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "concat(orfaos.length ?",
+   "para": "concat(false ?"
+  },
+  {
+   "nome": "m30 kit no WMS vira não lido",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "if (it.caixa_de || it.fora) continue;",
+   "para": "if (it.caixa_de) continue;"
+  }
+ ]
+}
