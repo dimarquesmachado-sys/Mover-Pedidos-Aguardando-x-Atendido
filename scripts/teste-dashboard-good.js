@@ -50,6 +50,8 @@ const deLibs = seguir(path.join(raiz, 'good-checkout-offline', 'index.js'), new 
 const chamadas = [...new Set([...js[1].matchAll(/MOD\s*\+\s*'\/([\w-]+)/g)].map((m) => m[1]))];
 assert.ok(chamadas.length > 0, 'não achei nenhuma chamada ao backend na tela');
 for (const rota of chamadas) {
+  /* 23/12: o 📑 DRE só aparece na empresa que o tem na ficha (`dre`): na GOOD, desligado — o botão nem é desenhado */
+  if (rota === 'dre' && require('../lib/checkout/config-empresa').configCheckout('good').dre === false) { assert.ok(/if\(c\.dre === true\) l\.push\([^\n]*MOD\+'\/dre'/.test(js[1]) && js[1].split("MOD+'/dre'").length === 2, 'o atalho do DRE saiu de trás da ficha da empresa'); continue; }
   const existe = modulo.includes("'/good-checkout-offline/" + rota + "'") ||
                  deLibs.includes("prefixo + '/" + rota + "'") ||
                  deLibs.includes("PREFIXO + '/" + rota + "'") ||   /* a fábrica do painel (montada na GOOD) escreve PREFIXO */
