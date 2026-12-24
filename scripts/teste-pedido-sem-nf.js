@@ -105,7 +105,7 @@ const SEM = { tem_nf: false, nf: null };
   assert.ok(v('avisoSemNF()').includes('<b>1</b> sem NF'));
   let h = v('cardsSemNF()'); assert.ok(h.includes('900016') && h.includes('title="FLEX"') && h.includes('Ana &lt;x>') && !h.includes('liberarSemNF') && !h.includes('anexarNF'), 'o estoquista vê, sem os botões do admin');
   admin = true; h = v('cardsSemNF()'); assert.ok(h.includes("liberarSemNF('3','900016')") && h.includes("anexarNF('3','900016')"));
-  assert.ok(v("dicaSemNF('1240')").includes('em <b>Sem NF</b>') && v("dicaSemNF('ana')") && v("dicaSemNF('2000')") && v("dicaSemNF('zzz')") === '' && v("dicaSemNF('')") === '');
+  assert.ok(v("dicaSemNF('9000')").includes('em <b>Sem NF</b>') && v("dicaSemNF('ana')") && v("dicaSemNF('2000')") && v("dicaSemNF('zzz')") === '' && v("dicaSemNF('')") === '');
   const trava = (ped, fila) => { ctx.PED = ped; ctx.listaCache = fila || []; toasts.length = 0; return v('travaSemNF(PED)'); };
   assert.ok(trava({ bling_id: 3, numero: '9', tem_nf: false, nf: null }) === false && /SEM NOTA FISCAL/.test(toasts[0]), 'sem nota e fora da fila: não imprime');
   assert.ok(trava({ bling_id: 3, tem_nf: false, nf: null }, [{ id: '3' }]) === true, 'liberado (o servidor o pôs na fila): segue');
