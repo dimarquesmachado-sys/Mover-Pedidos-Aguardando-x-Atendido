@@ -87,6 +87,6 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
   autorização no aplicativo (ajuda.bling.com.br, artigo do DARE-SP, lido em 24/12/2026). Com a inscrição estadual no destino o DIFAL passa a ser
   mensal. No DRE o DIFAL é o da venda nos dois casos: muda só como se paga. Ler as GNREs pagas do Contas a Pagar do Bling fica pra depois do P5.
 
-**O estoque de 31/12 (24/12/2026):** a foto do estoque é tirada sozinha todo fim de dia (22h30), nas três empresas — 📸 Estoque do dia, `lib/estoque-foto.js`. A equipe está contando
+**O estoque de 31/12 (24/12/2026):** a foto do estoque é tirada sozinha todo fim de dia (23h45), nas três empresas — 📸 Estoque do dia, `lib/estoque-foto.js`. A equipe está contando
 pelo WMS e o dono aprova no Bling; a de 31/12/2026 traz o saldo do Bling, o contado ao lado (e o que ninguém contou), custo e posições. O dono: "não tem nada mais no FULL".
 Ela não substitui o inventário formal que a contabilidade pedir; o crédito em si é o P7.

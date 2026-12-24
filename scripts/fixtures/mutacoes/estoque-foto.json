@@ -98,7 +98,7 @@
   {
    "nome": "m16 não espera 10 minutos",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "(falha && t - Date.parse(falha.em) < REPETIR_MS)",
+   "de": "(falha && t - Date.parse(falha.em) < (dia === hoje ? REPETIR_MS : REPETIR_ATRASADA_MS))",
    "para": "false"
   },
   {
@@ -122,14 +122,14 @@
   {
    "nome": "m20 sem trava",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "if (!t.ok) return { ok: false, ocupado: true",
-   "para": "if (false) return { ok: false, ocupado: true"
+   "de": "if (!t.ok && !(agora()",
+   "para": "if (false && !(agora()"
   },
   {
    "nome": "m21 trava presa",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "finally { rodando = null; trava.sair(nome); }",
-   "para": "finally { rodando = null; }"
+   "de": "minhaTrava = false; trava.sair(nome); }",
+   "para": "minhaTrava = false; }"
   },
   {
    "nome": "m22 duas passadas juntas",
@@ -214,6 +214,24 @@
    "arquivo": "lib/estoque-foto.js",
    "de": "d.skus || d.negativas",
    "para": "d.skus"
+  },
+  {
+   "nome": "m36 a foto perde o dia esperando",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (!t.ok && !(agora() >= Date.parse(dia + 'T' + ESPERA + ':00-03:00')))",
+   "para": "if (!t.ok)"
+  },
+  {
+   "nome": "m37 renova a trava da outra",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "minhaTrava = t.ok;",
+   "para": "minhaTrava = true;"
+  },
+  {
+   "nome": "m38 a madrugada insiste demais",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": ": REPETIR_ATRASADA_MS))",
+   "para": ": REPETIR_MS))"
   }
  ]
 }

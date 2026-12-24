@@ -659,8 +659,8 @@ server.listen(PORT, () => {
   try { require('./lib/canario-tokens').iniciar(); console.log('[canario-tokens] agendado'); }
   catch (e) { console.error('[canario-tokens] nao iniciou:', e.message); }
 
-  /* 24/12: 📸 a foto do estoque todo fim de dia (22h30), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
-  try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (22h30)'); }
+  /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
+  try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
 
   // Bootstrap de módulos que precisam (ex: fragil carrega índice de produtos)
