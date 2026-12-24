@@ -80,8 +80,8 @@
   {
    "nome": "m13 crédito da compra soma no lucro",
    "arquivo": "lib/dre-resultado.js",
-   "de": "creditos = credito.filter((x) => cat.get(x.id).soma)",
-   "para": "creditos = credito"
+   "de": "sobreLucro !== undefined && cat.get(x.id).soma",
+   "para": "sobreLucro !== undefined"
   },
   {
    "nome": "m14 crédito do frete não soma",
@@ -94,6 +94,18 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "(!FISCAL(c) || D.presumido || c.id === l.categoria)",
    "para": "true"
+  },
+  {
+   "nome": "m16 crédito soma no Simples",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "sobreLucro !== undefined && cat.get(x.id).soma",
+   "para": "cat.get(x.id).soma"
+  },
+  {
+   "nome": "m17 o período começa na última linha",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "break; de = r.de; }",
+   "para": "break; de = r.de; break; }"
   }
  ]
 }

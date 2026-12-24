@@ -34,6 +34,9 @@ const C = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-
   c = conta('2027-03', { '2027-T1': { csll: [510, 480] } }, [['guia-irpj', '2027-03', 300], ['guia-irpj', '2027-02', 300], ['guia-irpj', '2027-04', 300]], { lucro }); assert.deepStrictEqual([c.irpj.pago, c.irpj.falta, c.csll.a_recolher], [R(600), R(300), R(480)]);
   assert.strictEqual(conta('2027-02', {}, [], { lucro: { ok: true, estado: 'provisao' } }).irpj.a_recolher, null);
 
+  /* duas linhas seguidas do Presumido são um período só; um Simples no meio recomeça */
+  { const g = (...l) => l.map(([regime, de]) => ({ regime, de })); assert.deepStrictEqual([CI.desdeQuando(g(['simples', '2026-01'], ['presumido', '2027-01'], ['presumido', '2027-02']), '2027-03'), CI.desdeQuando(g(['presumido', '2027-01'], ['simples', '2027-04'], ['presumido', '2028-01']), '2028-02'), CI.desdeQuando(g(['presumido', '2027-01'], ['presumido', '2027-05']), '2027-02'), CI.desdeQuando(g(['simples', '2026-01']), '2026-02')], ['2027-01', '2028-01', '2027-01', null]); }
+
   /* ═══ B ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dre-ci-')), cache = path.join(dir, 'g'); fs.mkdirSync(cache); assert.ok(DC.salvar(DC.arquivo(cache), { revisao: 0, config: C }, 'chefe').ok);
   const vend = { '2027-01-05': 180000, '2027-02-05': 180000, '2027-03-05': 180000 };
@@ -51,7 +54,7 @@ const C = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-
 
   /* ═══ C ═══ */
   { const l = [['fiscal:credito-cbs-servico', 100, 'confirmado'], ['fiscal:credito-cbs-servico', 10, 'previsto'], ['fiscal:credito-icms-compra', 500, 'confirmado'], ['fiscal:guia-icms', 900, 'confirmado'], ['aluguel', 50, 'confirmado']].map(([categoria, v, status]) => ({ categoria, centavos: R(v), status }));
-    const f = DR.fechar({ margem: R(1000), receita: R(5000), lancado: { lancamentos: l }, config: CI.comFiscais(C) });
+    const f = DR.fechar({ margem: R(1000), receita: R(5000), lancado: { lancamentos: l }, config: CI.comFiscais(C), sobreLucro: { irpj: 0, csll: 0 } });
     assert.deepStrictEqual([f.confirmado.lucro_operacional, f.com_previsto.lucro_operacional, f.creditos.length, f.creditos_fora.map((x) => x.confirmado), f.confirmado.despesas], [R(1050), R(1060), 1, [R(500)], R(50)], 'a guia não é despesa; o crédito da compra não soma'); }
 
   /* ═══ D ═══ */
@@ -80,6 +83,7 @@ const C = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-
   { const [, els, campos] = abre('dre-lancamentos', '?mes=2027-01&novo=1', 'socioAparece'); await passa(); assert.ok(/Guia de ICMS DIFAL de vendas \(GNRE\)/.test(els.lado.innerHTML) && /Crédito de ICMS: compra e importação/.test(els.lado.innerHTML) && /Novo lançamento/.test(els.lado.innerHTML) && /Guias <b>2\.005,00/.test(els.totais.innerHTML), 'o link do DRE abre o formulário pronto');
     const [T2, e2, c2] = abre('dre-lancamentos', '?mes=2027-01&novo=1', 'socioAparece'); await passa(); c2.categoria.value = 'fiscal:credito-icms-compra'; T2.socioAparece(); assert.deepStrictEqual([e2['rot-mes'].textContent, c2.repete.checked], ['Mês do crédito', false]); assert.ok(campos); }
   DC.salvar(DC.arquivo(cache), { revisao: 1, config: Object.assign({}, DC.ler(DC.arquivo(cache)).config, { regimes: [{ regime: 'simples', de: '2026-01' }] }) }, 'chefe');
+  { const x = await mes('2027-01'); assert.deepStrictEqual([x.resultado.confirmado.outras_receitas, x.resultado.creditos, x.resultado.creditos_fora.length], [0, [], 2], 'no Simples o crédito que ficou não vira lucro'); }
   { const r = await pede('GET', '/dre-lancamentos-ler?mes=2027-01'); assert.ok(r[0] === 200 && r[1].presumido === false && r[1].totais.guia.confirmado === R(2005), 'trocou o regime: o que já foi lançado continua lá'); const [, els] = abre('dre-lancamentos', '?mes=2027-02&novo=1', 'socioAparece'); await passa(); assert.ok(!/Guia de|Crédito de/.test(els.lado.innerHTML), 'quem está no Simples não vê as categorias'); }
   console.log = log; fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — a conta-corrente do imposto: crédito, saldo, guia e GNRE por imposto sem misturar, a guia não é despesa, e o crédito da compra não soma no lucro');
