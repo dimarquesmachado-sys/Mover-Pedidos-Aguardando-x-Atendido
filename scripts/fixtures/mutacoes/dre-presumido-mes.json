@@ -26,8 +26,8 @@
   {
    "nome": "m4 sobra que não se conhece vira zero",
    "arquivo": "lib/dre-presumido-mes.js",
-   "de": "if (agora.excedente > 0 && antes.includes(null)) return",
-   "para": "if (false) return"
+   "de": "&& antes.includes(null)) return { ok: false, motivo: 'a receita passou",
+   "para": "&& false) return { ok: false, motivo: 'a receita passou"
   },
   {
    "nome": "m5 ano com dois regimes calcula",
@@ -100,6 +100,18 @@
    "arquivo": "lib/checkout/rotas-dre.js",
    "de": "(t.ok ? DT.doMes(c.config, t.estado, m) : null)",
    "para": "DT.doMes(c.config, t.estado || { revisao: 0, mudancas: [] }, m)"
+  },
+  {
+   "nome": "m18 a edição de depois volta pra trás na provisão",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (m <= mes || !x.lei) return de(x);",
+   "para": "return de(x);"
+  },
+  {
+   "nome": "m19 a conta do mês ignora a sobra desconhecida do mês anterior",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if ((agora.excedente > 0 || (anterior && anterior.excedente > 0)) && antes.includes(null))",
+   "para": "if (agora.excedente > 0 && antes.includes(null))"
   },
   {
    "nome": "m17 a tela soma o IRPJ em vez de tirar",

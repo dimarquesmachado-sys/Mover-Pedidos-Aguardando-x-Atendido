@@ -69,7 +69,7 @@
   {
    "nome": "m11 a soma leva mês sem margem",
    "arquivo": "lib/checkout/painel/dre.html",
-   "de": "if (rec !== null && d.margem_contribuicao !== null && c)",
+   "de": "if (rec !== null && d.margem_contribuicao !== null && c && liq !== null)",
    "para": "if (c)"
   },
   {

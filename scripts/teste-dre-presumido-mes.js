@@ -27,6 +27,13 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   /* a CSLL do 1º trimestre com excedente: pela menor, e diz a diferença; sem excedente, nada pendente */
   { const r = lucro('2027-03', [1000000, 0, 500000]); assert.strictEqual(r.csll.conta.total, R((1250000 * 0.12 + 250000 * 0.132) * 0.09)); assert.strictEqual(r.csll.conta.em_revisao, R(250000 * 0.012 * 0.09)); assert.ok(r.avisos.some((t) => /pode ser até R\$ 270,00 maior/.test(t)));
     assert.ok(!lucro('2027-03', [100, 100, 100]).avisos.length); }
+  /* Codex #1653: editar o acréscimo DEPOIS não mexe na provisão de antes; a virada da lei (março) continua valendo */
+  { const e = { revisao: 0, mudancas: [muda('irpj', '2027-02', { acrescimo: 0 })] }, v = [1500000, 0, 0];
+    assert.strictEqual(lucro('2027-01', v, { estado: e }).irpj.conta.total, lucro('2027-01', v).irpj.conta.total, 'janeiro não muda por causa de fevereiro');
+    assert.notStrictEqual(lucro('2027-02', v, { estado: e }).irpj.conta.total, lucro('2027-02', v).irpj.conta.total, 'a partir de fevereiro vale a edição'); }
+  /* Codex #1653: o 1º trimestre sem leitura + abril acima do limite + maio de devolução: maio não sai com número */
+  assert.strictEqual(lucro('2027-04', [null, null, null, 1500000]).ok, false);
+  assert.strictEqual(lucro('2027-05', [null, null, null, 1500000, -500000]).ok, false, 'a conta de maio depende do mês anterior, que depende da sobra que não li');
   /* o ritmo: avisa antes de passar, só depois de duas semanas e só no mês aberto */
   assert.ok(lucro('2027-01', [500000], { hoje: '2027-01-21' }).avisos.some((t) => /No ritmo de hoje.*R\$ 2\.250\.000,00/.test(t)));
   assert.ok(!lucro('2027-01', [500000], { hoje: '2027-01-14' }).avisos.length && !lucro('2027-01', [500000], { hoje: '2027-02-21' }).avisos.length);

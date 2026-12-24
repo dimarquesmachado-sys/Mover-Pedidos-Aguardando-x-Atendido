@@ -243,7 +243,7 @@ function desenharAno(meses, vindo){
     if (d === 'antes') return cab.replace(' role="button" tabindex="0" data-mes="' + m + '"', '') + '<span class="nd" style="grid-column:2/-1;text-align:left">antes do 1º regime configurado</span></div>';
     if (!d || d.erro) return cab + '<span class="nd" style="grid-column:2/-1;text-align:left;white-space:normal">' + (d ? 'não carregou: ' + esc(d.erro) : m === vindo ? 'carregando…' : 'na fila') + '</span></div>';
     const c = d.resultado && d.resultado[cen], rec = receitaDe(d), liq = c ? c.lucro_liquido : null;
-    if (rec !== null && d.margem_contribuicao !== null && c) { tot.rec += rec; tot.mar += d.margem_contribuicao; tot.des += c.despesas; tot.liq += liq; tot.n++; }
+    if (rec !== null && d.margem_contribuicao !== null && c && liq !== null) { tot.rec += rec; tot.mar += d.margem_contribuicao; tot.des += c.despesas; tot.liq += liq; tot.n++; }
     return cab + col(rec) + col(d.margem_contribuicao) + '<span class="pc so-largo">' + (pct(d.margem_contribuicao, rec) || '—') + '</span>' + col(c ? c.despesas : null) + col(liq) + '</div>';
   }).join('');
   $('vista-ano').innerHTML = '<div class="lin titulos"><span>Mês</span><span>Receita</span><span>Margem</span><span class="so-largo">Margem %</span><span>Despesas</span><span>Lucro líquido</span></div>' + linhas +
