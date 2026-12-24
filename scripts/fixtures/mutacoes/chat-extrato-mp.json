@@ -122,14 +122,14 @@
     {
       "nome": "x20 a venda não é achada pelo pacote",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
-      "para": "x.venda === id || x.remessa === id || x.referencia === id"
+      "de": "const bate = (x) => x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id;",
+      "para": "const bate = (x) => x.venda === id || x.remessa === id || x.referencia === id;"
     },
     {
       "nome": "x21 a venda não é achada pelo envio",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
-      "para": "x.venda === id || x.pacote === id || x.referencia === id"
+      "de": "const bate = (x) => x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id;",
+      "para": "const bate = (x) => x.venda === id || x.pacote === id || x.referencia === id;"
     },
     {
       "nome": "x22 número de venda sem conferência",
@@ -140,8 +140,8 @@
     {
       "nome": "x23 lançamento sem venda some do venda a venda",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.remessa ? 'envio:' + x.remessa : x.movimento ? 'movimento:' + x.movimento : null);",
-      "para": "x.remessa ? 'envio:' + x.remessa : null);"
+      "de": "x.movimento ? 'movimento:' + x.movimento : null; }",
+      "para": "null; }"
     },
     {
       "nome": "x24 o filtro do venda a venda não filtra",
