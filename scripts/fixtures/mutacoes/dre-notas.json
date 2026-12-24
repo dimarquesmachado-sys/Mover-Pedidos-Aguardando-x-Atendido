@@ -154,6 +154,18 @@
    "arquivo": "lib/dre-notas.js",
    "de": "DEV_COMPRA.has(z) ? 'devolucoes' :",
    "para": ""
+  },
+  {
+   "nome": "m26 zip estragado entra",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (c && crc32(c) !== e.header.crc >>> 0) c = null;",
+   "para": ""
+  },
+  {
+   "nome": "m27 compra com nota nossa",
+   "arquivo": "lib/dre-notas.js",
+   "de": "COMPRA.has(z) ? 'compras' : 'outras_entradas';   /*",
+   "para": "'outras_entradas';   /*"
   }
  ]
 }
