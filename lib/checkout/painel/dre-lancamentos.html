@@ -87,7 +87,7 @@
   <div class="top">
     <div class="logo"></div>
     <div class="tit"><h1>DRE: lançamentos</h1><span class="empresa">{{NOME}}</span></div>
-    <nav><a href="{{PREFIXO}}/dre-configuracao">Configurar</a><a href="{{PREFIXO}}/painel">Painel</a></nav>
+    <nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a><a href="{{PREFIXO}}/painel">Painel</a></nav>
   </div>
   <div class="barra">
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" aria-label="Mês seguinte">›</button></div>
@@ -105,7 +105,8 @@
 'use strict';
 const MOD = '{{PREFIXO}}';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const CHAVE = new URLSearchParams(location.search).get('k') || '';
+const BUSCA = new URLSearchParams(location.search), CHAVE = BUSCA.get('k') || '';
+const MES_PEDIDO = /^20\d\d-(0[1-9]|1[0-2])$/.test(BUSCA.get('mes') || '') ? BUSCA.get('mes') : undefined;   /* a tela do DRE abre um mês certo */
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];
@@ -389,7 +390,9 @@ document.addEventListener('input', (ev) => {
   if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
-carregar();
+/* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
+carregar(MES_PEDIDO);
 </script>
 </body>
 </html>

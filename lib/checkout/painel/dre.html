@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRE · {{NOME}}</title>
+<!--
+  A TELA DO DRE (23/12/2026 — docs/NORTE-DRE.md, D7), só admin. O MÊS em cascata, da receita ao lucro líquido, com o % da receita e o mês
+  anterior; e OS 12 MESES. Os números: /dre-mes-ler (lib/dre-mes e lib/dre-resultado) — a tela não refaz conta nenhuma, só arruma e compara.
+  Dois resultados, no botão "+ Previsto": ligado soma o que ainda está previsto; desligado, só o confirmado. Tocar numa despesa ou num saque abre os lançamentos dela: ao lado
+  no notebook, embaixo no celular. "sem dado" nunca vira zero, e um mês em andamento não ganha variação (compararia meio mês com um inteiro).
+  Os 12 meses vêm um de cada vez, do mais novo pro mais velho, e o que já veio fica guardado enquanto a tela está aberta: cada mês lê as
+  vendas inteiras no servidor. Mês antes do primeiro regime configurado nem é pedido.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .top h1{font-size:18px;font-weight:600;margin:0} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto;display:flex;gap:14px}
+  a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px}
+  button,select,input,textarea{font:inherit;color:var(--texto)}
+  button{font-weight:600;border-radius:7px;padding:5px 10px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);min-height:34px;white-space:nowrap}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button.perigo{color:var(--difere)}
+  button:disabled{opacity:.5;cursor:default}
+  select,input[type=text],input[type=date],textarea{min-height:34px;border-radius:7px;border:1px solid var(--linha);background:var(--noite);padding:4px 8px;min-width:0;width:100%;color-scheme:dark}
+  textarea{resize:vertical;height:52px}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+  .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:90px;text-align:center;font-size:15px}
+  button[aria-pressed=true]{border-color:var(--girassol);color:var(--girassol)}
+  .cartoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .cartao{padding:7px 12px} .cartao span{color:var(--calmo);font-size:12px;display:block} .cartao b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap} .cartao small{color:var(--calmo);font-size:12px;margin-left:6px;white-space:nowrap}
+  .menos{color:var(--difere)} .mais{color:var(--confere)} .nd{color:var(--calmo);font-weight:400;font-size:13px}
+  .avisos{border-color:var(--pedido);margin-bottom:10px;padding:6px 12px;font-size:13px} .avisos summary{color:var(--pedido);padding:2px 0} .avisos ul{margin:4px 0;padding-left:18px} .avisos li{overflow-wrap:anywhere}
+  summary{cursor:pointer}
+  .corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start} .corpo.aberto{grid-template-columns:minmax(0,1fr) 340px}
+  .lin{display:grid;grid-template-columns:minmax(0,1fr) 120px 58px 120px 66px;gap:10px;align-items:baseline;padding:5px 6px;border-top:1px solid var(--linha)}
+  .lin > :not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .pc,.lin .ant,.lin .var{color:var(--calmo);font-size:13px}
+  .lin .nome{overflow-wrap:anywhere} .lin .nome small{color:var(--calmo);margin-left:6px;font-size:12px}
+  .lin.titulos{border-top:0;color:var(--calmo);font-size:12px} .lin.titulos > *{font-size:12px!important}
+  .lin.total{font-weight:600;background:var(--carta2);border-radius:6px} .lin.fim{border:1px solid var(--girassol)}
+  .lin[role=button]{cursor:pointer;border-radius:6px} .lin[role=button]:hover,.lin.sel{background:var(--carta2)} .lin.sel{box-shadow:inset 3px 0 0 var(--girassol)} .lin[role=button] .nome::after{content:'\00a0›';color:var(--calmo)}
+  .lin:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .fora{color:var(--calmo);font-size:13px;margin-top:8px} .fora summary{padding:4px 6px} .fora p{margin:3px 6px;overflow-wrap:anywhere} .fora b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
+  #lado h2{font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:8px} #lado h2 button{margin-left:auto;padding:0;width:34px;color:var(--calmo);flex:none}
+  .det{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 0;border-top:1px solid var(--linha)} .det b{font-weight:400;font-variant-numeric:tabular-nums;text-align:right} .det small{color:var(--calmo);overflow-wrap:anywhere} .det small.ok{color:var(--confere);text-align:right} .det small.prev{color:var(--pedido);text-align:right}
+  .ano .lin{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,1fr))}
+  .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)}
+  @media (min-width:861px){ .so-cel{display:none!important} #lado{position:sticky;top:10px} .corpo.aberto .lin{grid-template-columns:minmax(0,1fr) 104px 48px 104px 56px;gap:8px} }
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .so-largo{display:none!important}
+    .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px;white-space:nowrap} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:12px;font-size:13px}
+    button{min-height:38px} .barra{gap:8px} .mes{gap:4px} .mes strong{min-width:74px}
+    .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao{padding:6px 10px} .cartao b{font-size:15px;display:block} .cartao small{margin-left:0}
+    .carta{padding:8px} .corpo.aberto{grid-template-columns:minmax(0,1fr)}
+    .lin{grid-template-columns:minmax(0,1fr) auto 46px;gap:0 8px;padding:5px 4px} .lin .ant{grid-column:1;text-align:left!important;font-size:12px}
+    .ano .lin{grid-template-columns:50px repeat(4,minmax(0,1fr));gap:4px;font-size:13px} .ano .lin[role=button] .nome::after{content:none} .ano .lin.titulos > *{white-space:normal;font-size:11px!important}
+  }
+  @media (max-width:340px){ .barra{gap:5px} .barra button{padding:5px 7px;font-size:13px} .mes strong{min-width:66px;font-size:14px} .ano .total{font-size:11px!important} .top h1{font-size:14px} .top nav{gap:8px;font-size:12px} .ano .lin{grid-template-columns:44px repeat(4,minmax(0,1fr));font-size:12px;gap:3px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"></div>
+    <div class="tit"><h1>DRE</h1><span class="empresa">{{NOME}}</span></div>
+    <nav><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a><a href="{{PREFIXO}}/dashboard">Dashboard</a></nav>
+  </div>
+  <div class="barra">
+    <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" id="depois" aria-label="Mês seguinte">›</button></div>
+    <button type="button" data-acao="ano" id="aba-ano" aria-pressed="false">12 meses</button>
+    <button type="button" data-acao="previsto" id="previsto" aria-pressed="true" title="Ligado: soma o que ainda está previsto. Desligado: só o que já foi confirmado">+ Previsto</button>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="vista-mes" hidden>
+    <div class="cartoes" id="cartoes"></div>
+    <div id="avisos"></div>
+    <div class="corpo" id="corpo"><section class="carta" id="cascata"></section><aside class="carta" id="lado" hidden></aside></div>
+  </div>
+  <section class="carta ano" id="vista-ano" hidden></section>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const CHAVE = new URLSearchParams(location.search).get('k') || '';
+if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
+const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];
+const $ = (id) => document.getElementById(id);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const mesBR = (m) => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
+const andar = (m, n) => { const x = +m.slice(0, 4) * 12 + (+m.slice(5)) - 1 + n; return Math.floor(x / 12) + '-' + String(x % 12 + 1).padStart(2, '0'); };
+const reais = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inteiro = (c) => Math.round(c / 100).toLocaleString('pt-BR');
+const cenario = () => (comPrevisto ? 'com_previsto' : 'confirmado');
+const ND = '<span class="nd">sem dado</span>';
+let atual = null, mes = null, ano = false, comPrevisto = true, aberto = null, vez = 0, primeiro = null;   /* atual: o mês de agora (São Paulo, dito pelo servidor) · primeiro: o mês do 1º regime */
+const guardados = new Map(), lancados = new Map();   /* mês → a resposta do servidor (ou { erro }) */
+
+async function api(caminho){
+  let r;
+  try { r = await fetch(MOD + caminho, { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); } catch (e) { throw new Error('sem resposta do servidor (a internet caiu?) — tente de novo'); }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401 || (r.status === 404 && !(j && j.erro))) throw new Error(CHAVE ? 'a chave não foi aceita' : 'a sessão caiu — entre de novo pelo painel');
+  if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+  return j;
+}
+function dizer(t, tipo){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
+/* a leitura de um mês: a que já veio não é pedida de novo; duas pedindo o mesmo mês esperam a mesma */
+function lerMes(m){
+  if (guardados.has(m)) return guardados.get(m);
+  const p = api('/dre-mes-ler?mes=' + m).catch((e) => { guardados.delete(m); return { erro: e.message }; });
+  guardados.set(m, p);
+  return p;
+}
+
+/* ── o mês em linhas ── { id, nome, g?, v (centavos com o sinal da conta; null = sem dado), total?, fim?, abre?, previsto? } */
+function linhasDoMes(d, cenario){
+  const f = [], comPrev = cenario === 'com_previsto', R = d.resultado, c = R && R[cenario];
+  const das = (g) => { for (const l of d.linhas) if (l.grupo === g) f.push({ id: l.id, nome: l.nome, g, v: l.centavos === null ? null : l.sinal * l.centavos }); };
+  das('pedidos'); f.push({ id: 'margem_pedidos', nome: 'Margem dos pedidos', v: d.margem_pedidos, total: true });
+  das('mercado_livre'); das('shopee'); f.push({ id: 'margem', nome: 'Margem de contribuição', v: d.margem_contribuicao, total: true });
+  if (!R) { f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: null, total: true }, { id: 'lucro_liquido', nome: 'Lucro líquido', v: null, total: true, fim: true, semLancamentos: true }); return f; }
+  const abre = (lista, tipo, sinal, antes) => { for (const x of lista) { const v = x.confirmado + (comPrev ? x.previsto : 0); if (v) f.push({ id: tipo + ':' + x.id, nome: antes + x.nome, v: sinal * v, abre: { tipo, id: x.id }, previsto: comPrev && x.previsto > 0 }); } };
+  abre(R.receitas, 'receita', 1, ''); abre(R.despesas, 'despesa', -1, '');
+  f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: c.lucro_operacional, total: true });
+  abre(R.retiradas, 'retirada', -1, 'Saque: ');
+  f.push({ id: 'lucro_liquido', nome: 'Lucro líquido', v: c.lucro_liquido, total: true, fim: true });
+  return f;
+}
+/* o valor de uma linha no OUTRO mês. Ela não está lá: a fonte dela não foi lida (sem dado), veio aberta em várias (a carteira da Shopee) ou é zero */
+function noOutro(l, outras){
+  const x = outras.find((y) => y.id === l.id); if (x) return x.v;
+  if (!l.g && outras.some((y) => y.semLancamentos)) return null;   /* os lançamentos daquele mês não foram lidos: não é "não teve" */
+  const g = l.g ? outras.filter((y) => y.g === l.g) : [];
+  return g.some((y) => y.v === null) ? null : l.id === 'shopee' ? g.reduce((s, y) => s + y.v, 0) : 0;
+}
+/* o que não entra na soma, dito embaixo */
+function foraDaSoma(d){
+  const f = d.informativo.map((x) => ({ nome: x.nome, v: x.centavos, porque: x.porque })), R = d.resultado;
+  if (d.imposto && d.imposto.estado === 'apurado') f.unshift({ nome: 'Imposto estimado (trocado pela guia paga)', v: d.imposto.estimado, porque: 'a guia ' + (d.imposto.diferenca > 0 ? 'veio ' + reais(d.imposto.diferenca) + ' maior' : d.imposto.diferenca < 0 ? 'veio ' + reais(-d.imposto.diferenca) + ' menor' : 'veio igual') + ': é essa a diferença pra margem do dashboard' });
+  if (R) for (const x of R.conferencia) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: 'já sai da margem nos pedidos ou nas cobranças do marketplace' + (x.id === 'motoboy-flex' ? '; a diferença pro que os pedidos descontaram: sem dado' : '') });
+  return f;
+}
+const pct = (v, receita) => (v === null || v === undefined || !(receita > 0) ? '' : (v / receita * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%');
+/* quanto mudou do mês anterior. Sinal trocado, base zero, falta de número ou mês pela metade: nada — um % ali enganaria */
+function variacao(v, antes, inteiros){
+  if (!inteiros || v === null || antes === null || antes === undefined || !antes || (v < 0) !== (antes < 0)) return '';
+  const p = Math.round((Math.abs(v) - Math.abs(antes)) / Math.abs(antes) * 100);
+  return Math.abs(p) > 999 ? '' : (p > 0 ? '+' : '') + p + '%';
+}
+const valor = (v) => (v === null || v === undefined ? ND : (v < 0 ? '−\u00a0' + reais(-v) : reais(v)));
+const receitaDe = (d) => d.linhas.find((l) => l.id === 'receita_bruta').centavos;
+
+function desenharMes(d, antes){
+  const cen = cenario(), linhas = linhasDoMes(d, cen), rec = receitaDe(d), c = d.resultado && d.resultado[cen];
+  const doAntes = antes && !antes.erro ? linhasDoMes(antes, cen) : null, minhas = linhas.slice(), inteiros = !!doAntes && !d.em_andamento && !antes.em_andamento;
+  /* a linha que só o mês anterior tinha também aparece: sem ela a coluna dele não fecharia (a carteira da Shopee sem dado já traz a soma dele: abrir de novo contaria duas vezes) */
+  if (doAntes) doAntes.forEach((l, n) => { if (l.v === null || linhas.some((x) => x.id === l.id || (x.id === 'shopee' && l.g === 'shopee'))) return; let i = -1; for (let k = n - 1; k >= 0 && i < 0; k--) i = linhas.findIndex((x) => x.id === doAntes[k].id); const v = noOutro(l, minhas); linhas.splice(i + 1, 0, { id: l.id, nome: l.nome, g: l.g, v, vazia: v !== null }); });
+  const cart = (nome, v, mais) => '<div class="carta cartao"><span>' + nome + '</span><b' + (v < 0 ? ' class="menos"' : '') + '>' + (v === null || v === undefined ? ND : valor(v)) + '</b>' + (mais ? '<small>' + mais + '</small>' : '') + '</div>';
+  $('cartoes').innerHTML = cart('Receita bruta', rec, d.pedidos ? d.pedidos.toLocaleString('pt-BR') + ' pedidos' : '') + cart('Margem de contribuição', d.margem_contribuicao, pct(d.margem_contribuicao, rec)) +
+    cart('Lucro líquido', c ? c.lucro_liquido : null, c ? pct(c.lucro_liquido, rec) : '') + cart('Ponto de equilíbrio', c ? c.ponto_equilibrio : null, c && c.margem_seguranca_pct !== null ? (c.margem_seguranca_pct >= 0 ? 'folga de ' : 'faltou ') + Math.abs(c.margem_seguranca_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '');
+  const grave = d.margem_contribuicao === null || !d.resultado;
+  $('avisos').innerHTML = d.avisos.length ? '<details class="carta avisos"' + (grave ? ' open' : '') + '><summary>⚠ ' + (grave ? 'Este mês não fecha ainda' : d.avisos.length + (d.avisos.length > 1 ? ' avisos' : ' aviso')) + '</summary><ul>' + d.avisos.map((a) => '<li>' + esc(a.replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1')) + '</li>').join('') + '</ul></details>' : '';
+  const nomeAntes = mesBR(andar(d.mes, -1)), fora = foraDaSoma(d);
+  $('cascata').innerHTML = '<div class="lin titulos"><span></span><span>' + mesBR(d.mes) + '</span><span class="pc">% receita</span><span class="ant so-largo">' + nomeAntes + '</span><span class="var so-largo">variação</span></div>' +
+    linhas.map((l) => {
+      const a = doAntes ? noOutro(l, doAntes) : undefined, vr = l.vazia ? '' : variacao(l.v, a, inteiros), txtA = a === undefined ? (antes && antes.erro ? ND : '') : valor(a);
+      return '<div class="lin' + (l.total ? ' total' : '') + (l.fim ? ' fim' : '') + (aberto && l.abre && aberto.tipo === l.abre.tipo && aberto.id === l.abre.id ? ' sel' : '') + '"' + (l.abre ? ' role="button" tabindex="0" data-tipo="' + l.abre.tipo + '" data-id="' + esc(l.abre.id) + '"' : '') + '>' +
+        '<span class="nome">' + (l.total ? '= ' : '') + esc(l.nome) + (l.previsto ? '<small>previsto</small>' : '') + '</span><span' + (l.total && l.v !== null ? ' class="' + (l.v < 0 ? 'menos' : 'mais') + '"' : '') + '>' + (l.vazia ? '—' : valor(l.v)) + '</span><span class="pc">' + (l.vazia ? '' : pct(l.v === null ? null : Math.abs(l.v) * (l.total && l.v < 0 ? -1 : 1), rec)) + '</span>' +
+        '<span class="ant' + (txtA ? '' : ' so-largo') + '"><span class="so-cel">' + MESES[+andar(d.mes, -1).slice(5) - 1] + ' </span>' + txtA + (vr ? '<span class="so-cel"> · ' + vr + '</span>' : '') + '</span><span class="var so-largo">' + vr + '</span></div>';
+    }).join('') + (fora.length ? '<details class="fora"><summary>Fora da soma (' + fora.length + ')</summary>' + fora.map((x) => '<p>' + esc(x.nome) + ' <b>' + reais(x.v) + '</b> — ' + esc(x.porque) + '</p>').join('') + '</details>' : '');
+}
+
+/* ── os lançamentos de uma linha ── */
+const estreito = window.matchMedia ? window.matchMedia('(max-width:860px)') : { matches: false };
+function lugar(){
+  const lado = $('lado'), sel = aberto && document.querySelector('.lin.sel');
+  if (estreito.matches && sel) sel.after(lado); else $('corpo').append(lado);
+}
+function fechar(){ aberto = null; $('corpo').append($('lado')); $('lado').hidden = true; $('corpo').className = 'corpo'; }
+async function abrir(tipo, id){
+  const m = mes;
+  aberto = { tipo, id }; $('corpo').append($('lado'));
+  for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === tipo && x.dataset.id === id);
+  $('lado').innerHTML = '<div class="msg">carregando…</div>'; $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
+  let r;
+  try { r = lancados.get(m) || await api('/dre-lancamentos-ler?mes=' + m); lancados.set(m, r); } catch (e) { r = { erro: e.message }; }
+  if (mes !== m || !aberto || aberto.tipo !== tipo || aberto.id !== id) return;
+  if (r.erro) { $('lado').innerHTML = '<h2>Não carregou<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2><div class="msg erro">' + esc(r.erro) + '</div>'; return; }
+  const deles = r.lancamentos.filter((l) => (tipo === 'retirada' ? l.socio === id : l.categoria === id) && (comPrevisto || l.status === 'confirmado'));
+  const nome = tipo === 'retirada' ? 'Saque: ' + ((r.socios.find((s) => s.id === id) || {}).nome || '') : (r.categorias.find((c) => c.id === id) || {}).nome || '';
+  $('lado').innerHTML = '<h2>' + esc(nome) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' + deles.map((l) => '<div class="det"><span>' + esc(l.descricao) + '</span><b>' + reais(l.centavos) + '</b><small>' + esc([l.fornecedor, l.vencimento ? 'vence ' + l.vencimento.slice(8) + '/' + l.vencimento.slice(5, 7) : '', l.anexos.length ? '📎 ' + l.anexos.length : ''].filter(Boolean).join(' · ')) + '</small>' + (l.status === 'confirmado' ? '<small class="ok">✓ confirmado</small>' : '<small class="prev">previsto</small>') + '</div>').join('') +
+    '<div class="det"><a href="' + MOD + '/dre-lancamentos?mes=' + m + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">Abrir nos lançamentos</a></div>';
+}
+
+/* ── os 12 meses ── */
+function desenharAno(meses, vindo){
+  const cen = cenario(), tot = { rec: 0, mar: 0, des: 0, liq: 0, n: 0 };
+  const col = (v) => (v === null || v === undefined ? '<span class="nd">—</span>' : '<span' + (v < 0 ? ' class="menos"' : '') + ' title="' + reais(v) + '">' + inteiro(v) + '</span>');
+  const linhas = meses.map(([m, d]) => {
+    const cab = '<div class="lin" role="button" tabindex="0" data-mes="' + m + '"><span class="nome">' + MESES[+m.slice(5) - 1] + '/' + m.slice(2, 4) + '</span>';
+    if (d === 'antes') return cab.replace(' role="button" tabindex="0" data-mes="' + m + '"', '') + '<span class="nd" style="grid-column:2/-1;text-align:left">antes do 1º regime configurado</span></div>';
+    if (!d || d.erro) return cab + '<span class="nd" style="grid-column:2/-1;text-align:left;white-space:normal">' + (d ? 'não carregou: ' + esc(d.erro) : m === vindo ? 'carregando…' : 'na fila') + '</span></div>';
+    const c = d.resultado && d.resultado[cen], rec = receitaDe(d), liq = c ? c.lucro_liquido : null;
+    if (rec !== null && d.margem_contribuicao !== null && c) { tot.rec += rec; tot.mar += d.margem_contribuicao; tot.des += c.despesas; tot.liq += liq; tot.n++; }
+    return cab + col(rec) + col(d.margem_contribuicao) + '<span class="pc so-largo">' + (pct(d.margem_contribuicao, rec) || '—') + '</span>' + col(c ? c.despesas : null) + col(liq) + '</div>';
+  }).join('');
+  $('vista-ano').innerHTML = '<div class="lin titulos"><span>Mês</span><span>Receita</span><span>Margem</span><span class="so-largo">Margem %</span><span>Despesas</span><span>Lucro líquido</span></div>' + linhas +
+    (tot.n ? '<div class="lin total"><span class="nome">Soma</span>' + col(tot.rec) + col(tot.mar) + '<span class="pc so-largo">' + pct(tot.mar, tot.rec) + '</span>' + col(tot.des) + col(tot.liq) + '</div>' : '') +
+    '<p class="fora">Em reais, sem centavos. ' + (tot.n ? 'Somados: ' + tot.n + (tot.n > 1 ? ' meses que fecham' : ' mês que fecha') + ' até o lucro. ' : '') + '“—” é sem dado: toque no mês pra ver o que falta.</p>';
+}
+async function redesenhar(){
+  const eu = ++vez, m = mes;
+  $('mes').textContent = mesBR(m); $('depois').disabled = m >= atual;
+  $('aba-ano').setAttribute('aria-pressed', String(ano)); $('previsto').setAttribute('aria-pressed', String(comPrevisto));
+  if (ano) {
+    $('vista-mes').hidden = true; $('vista-ano').hidden = false; dizer('');
+    const meses = []; for (let i = 0; i < 12; i++) { const x = andar(m, -i); meses.push([x, primeiro && x < primeiro ? 'antes' : null]); }
+    for (const x of meses) {
+      if (x[1] === 'antes') continue;
+      desenharAno(meses, x[0]);
+      const d = await lerMes(x[0]);
+      if (eu !== vez) return;
+      x[1] = d;
+    }
+    desenharAno(meses, null); return;
+  }
+  if (!guardados.has(m)) { dizer('carregando ' + mesBR(m) + '…'); $('vista-mes').inert = true; }
+  const d = await lerMes(m);
+  if (eu !== vez) return;
+  $('vista-ano').hidden = true; $('vista-mes').inert = false;
+  if (d.erro) { $('vista-mes').hidden = true; dizer('Não carregou ' + mesBR(m) + ': ' + d.erro, 'erro'); return; }
+  $('corpo').append($('lado')); desenharMes(d, null); $('vista-mes').hidden = false; dizer(''); lugar();
+  const ant = andar(m, -1);
+  if (primeiro && ant < primeiro) return;
+  const a = await lerMes(ant);
+  if (eu !== vez) return;
+  $('corpo').append($('lado')); desenharMes(d, a); lugar();
+}
+function ir(m){ if (m > atual) return; mes = m; fechar(); redesenhar(); }
+function acao(a){
+  if (!mes) { if (a !== 'fechar') comecar(); return; }
+  if (a === 'antes' || a === 'depois') { ir(andar(mes, a === 'antes' ? -1 : 1)); return; }
+  if (a === 'ano' || a === 'previsto') { if (a === 'ano') ano = !ano; else comPrevisto = !comPrevisto; fechar(); redesenhar(); return; }
+  if (a === 'fechar') { fechar(); redesenhar(); }
+}
+function tocou(l){
+  if (l.dataset.mes) { ano = false; ir(l.dataset.mes); return; }
+  if (aberto && aberto.tipo === l.dataset.tipo && aberto.id === l.dataset.id) acao('fechar'); else abrir(l.dataset.tipo, l.dataset.id);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('button[data-acao]');
+  if (b) { if (!b.disabled) acao(b.dataset.acao); return; }
+  const l = ev.target.closest && ev.target.closest('.lin[role=button]'); if (l) tocou(l);
+});
+document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.lin[role=button]')) { ev.preventDefault(); tocou(ev.target); } });
+if (estreito.addEventListener) estreito.addEventListener('change', lugar);
+/* a configuração diz desde quando há regime; os lançamentos sem mês dizem qual é o mês de agora em São Paulo (o relógio do aparelho pode estar noutro fuso) */
+async function comecar(){
+  dizer('carregando…');
+  try {
+    const [c, l] = await Promise.all([api('/dre-config-ler'), api('/dre-lancamentos-ler')]);
+    primeiro = c.config.regimes.length ? c.config.regimes[0].de : null; atual = mes = l.mes; lancados.set(l.mes, l);
+  } catch (e) { dizer('Não carregou: ' + e.message, 'erro'); return; }
+  redesenhar();
+}
+/* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
+comecar();
+</script>
+</body>
+</html>

@@ -175,7 +175,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       const dash = await pedir(porta, 'GET', pref + '/dashboard', lg.cookie);
       assert.ok(dash.st !== 200, emp + ': o ESTOQUISTA abriu o dashboard (HTTP ' + dash.st + ')');
       /* 23/12: o DRE é só do admin — a tela volta pro painel sem dizer o que é, e gravar é 404 (docs/NORTE-DRE.md) */
-      for (const [t, g] of [['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
+      for (const [t, g] of [['/dre', '/dre-config-salvar'], ['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
         assert.ok(dre.st === 302 && !/DRE/i.test(dre.corpo) && gr.st === 404 && !/DRE/i.test(gr.corpo), emp + ': o DRE respondeu pro ESTOQUISTA: HTTP ' + dre.st + ' / ' + gr.st); }
       /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação.
          01/12: isso na empresa que USA o WMS do galpão (a ficha dela em lib/checkout/config-empresa) */
@@ -255,7 +255,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     for (const emp of ['girassol', 'amb']) {
       const [pref] = EMP[emp];
       const ch = await pedir(porta, 'POST', pref + '/login', null, { nome: 'chefe', senha: '456' });
-      for (const r of ['/dre-configuracao', '/dre-config-ler', '/dre-lancamentos', '/dre-lancamentos-ler']) assert.strictEqual((await pedir(porta, 'GET', pref + r, ch.cookie)).st, 200, emp + ': o ADMIN não abriu ' + r);
+      for (const r of ['/dre', '/dre-configuracao', '/dre-config-ler', '/dre-lancamentos', '/dre-lancamentos-ler']) assert.strictEqual((await pedir(porta, 'GET', pref + r, ch.cookie)).st, 200, emp + ': o ADMIN não abriu ' + r);
       assert.strictEqual((await pedir(porta, 'GET', '/good-checkout-offline/dre-config-ler?k=chave-ci')).st, 404, 'a GOOD não tem DRE (o dono, 23/12)');
       /* (01/12: na empresa com o WMS do galpão desligado — a AMB — nem o ADMIN abre as telas dele: "desligado", e pronto) */
       if (require('../lib/checkout/config-empresa').configCheckout(emp).galpao) {

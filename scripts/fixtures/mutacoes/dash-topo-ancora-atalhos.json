@@ -74,8 +74,8 @@
   {
    "nome": "e2 as Devoluções de todas apontam pra da GOOD",
    "arquivo": "lib/checkout/painel/empresas.js",
-   "de": "devolucoes: require('./atalhos-galpao').DEVOLUCOES[prefixo] || null };",
-   "para": "devolucoes: require('./atalhos-galpao').DEVOLUCOES['/good-checkout-offline'] || null };"
+   "de": "devolucoes: require('./atalhos-galpao').DEVOLUCOES[prefixo] || null, dre:",
+   "para": "devolucoes: require('./atalhos-galpao').DEVOLUCOES['/good-checkout-offline'] || null, dre:"
   },
   {
    "nome": "e3 os atalhos não chegam na tela",

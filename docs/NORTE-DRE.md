@@ -170,7 +170,7 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D5 | **Imposto: estimado × apurado** | Simples: a DAS do mês lançada troca o estimado; Presumido: cada componente na linha dele, mensal ou trimestral | o mês diz "estimado" até a guia; a soma das guias lançadas bate com os anexos | **Simples: entregue** (a guia paga, na categoria "Simples Nacional (DAS)", troca o estimado). Presumido: espera a contabilidade |
 | D6 | **Do operacional ao líquido** | despesas confirmadas e previstas, lucro operacional, retirada de sócio, lucro líquido, ponto de equilíbrio, índice de cobertura, margem de segurança; o lucro só com o confirmado E com o previsto, cada um dito (o Jodda mistura) | "sem dado" quando a margem ≤ 0; previsto não se mistura com confirmado | **entregue** (`lib/dre-resultado.js`, em `resultado` do `/dre-mes-ler`), menos a diferença do motoboy (D6b) |
 | D6b | **O motoboy pago × descontado** | guardar, em cada venda Flex, o motoboy que entrou no frete (hoje a Shopee grava os dois num número só) e somar no mês; a diferença entra no resultado | o total descontado do mês = a soma dos pedidos; venda antiga sem a marca → "sem dado" | a fazer |
-| D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | a fazer |
+| D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | **entregue** (`/dre`; o atalho 📑 DRE fica no dashboard, que só abre pra admin: a barra comum é um arquivo que o estoquista também baixa) |
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a fazer |
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
 | D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |
@@ -223,9 +223,15 @@ aqui são a recarga paga, lá é o consumo do mês; o crédito do ML fica à par
 serviço no ar, e o resultado (sem valores, o repositório é público) entra aqui.
 
 **Conferido em 23/12 na fatura da AMBTotal (abr–dez), linha por linha:** a coleta do Full ("Custo do serviço de coleta Full") e a armazenagem
-diária ("Tarifa pelo serviço de armazenamento Full") JÁ são contadas, na categoria `full`; não há nenhuma cobrança sem lugar. **A decidir:** o
-estorno de Ads e o de tarifa de devolução caem em `credito`, que o dashboard (e o D4, igual a ele) não abate — a despesa sai maior do que foi.
-O conserto é nos dois juntos, senão a margem do DRE deixa de ser a do dashboard.
+diária ("Tarifa pelo serviço de armazenamento Full") JÁ são contadas, na categoria `full`; não há nenhuma cobrança sem lugar. **Decidido (o
+dono, 23/12: "tem q acontecer isso. não pode sumir dinheiro do nada"):** o estorno de Ads, Full e tarifa de devolução abate a despesa dele,
+no dashboard e no DRE (`ml-tarifa-categoria`).
+
+**Estorno que chega depois** (ele: "descobriu q o desconto entrou no dia 23/12 mas era relativo a uma venda de 10/11 … tem q pensar
+contabilmente"): vale a competência. O estorno entra no dia da cobrança que ele devolve (o da venda, ou o da cobrança que o ML aponta em
+`charge_bonified_id`) enquanto o mês está ABERTO. **Pro D8:** exportar pra contabilidade FECHA o mês — os números ficam guardados como foram —,
+e o que chegar depois entra no mês em que apareceu, na linha "Ajustes de meses anteriores", dizendo de qual mês é. Reabrir é ação do admin,
+com registro. O dashboard não fecha: ele mostra sempre a competência.
 
 **Ordem do valor:** D1 → D2 → D4 já mostram um DRE honesto (com o imposto estimado). D3 e D5 fecham o que a contabilidade
 precisa. D8 é o que sai todo mês.

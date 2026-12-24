@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **137 de 354 fichas** têm PR; **217 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **140 de 354 fichas** têm PR; **214 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 217 fichas
+## Sem PR ainda — 214 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -219,9 +219,6 @@
 | A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
 | A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
-| A316 | P2 | Devoluções | A planilha pode exibir dia diferente do intervalo de São Paulo |  |
-| A318 | P2 | Devoluções | O vigia de FULL no navegador não reconhece os botões que procura |  |
-| A319 | P2 | Devoluções | A divergência de uma nota com vários produtos aponta sempre para a primeira linha esperada |  |
 | A322 | P2 | Devoluções e Mover | A quarta empresa ainda exige editar dois códigos e conferir contratos manualmente |  |
 | A323 | P2 | Devoluções | Os testes de paridade aceitam contratos incompatíveis entre a GOOD e a fábrica |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
@@ -241,7 +238,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 137 fichas
+## Tratadas — 140 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -362,7 +359,10 @@
 | A313 | P1 | Devoluções | Filtro por produto perde o segundo SKU e a planilha atribui o total ao primeiro | [Devoluções #706](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/706) (23/12) |
 | A314 | P2 | Devoluções | Um novo registro entre páginas repete quantidade e valor | [Devoluções #717](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/717) (23/12) |
 | A315 | P2 | Devoluções | Devolução de canal desconhecido entra na conta do Mercado Livre | [Devoluções #718](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/718) (23/12) |
+| A316 | P2 | Devoluções | A planilha pode exibir dia diferente do intervalo de São Paulo | [Devoluções #719](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/719) (23/12) |
 | A317 | P1 | Devoluções | Estorno sem retorno aumenta a contagem de peças aprovadas | [Devoluções #708](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/708) (23/12) |
+| A318 | P2 | Devoluções | O vigia de FULL no navegador não reconhece os botões que procura | [Devoluções #720](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/720) (23/12) |
+| A319 | P2 | Devoluções | A divergência de uma nota com vários produtos aponta sempre para a primeira linha esperada | [Devoluções #721](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/721) (23/12) |
 | A320 | P1 | Devoluções | A ficha da GOOD usa identificadores incompatíveis com as tabelas de apoio | [Devoluções #710](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/710) (23/12) |
 | A321 | P1 | Devoluções | O registro de estorno sem retorno da GOOD omite um campo obrigatório | [Devoluções #709](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/709) (23/12) |
 | A324 | P1 | Mover e Devoluções | A Toolbox remove um registro pendente mesmo quando a empresa informa falha | [Mover #1500](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1500) (23/12) |
