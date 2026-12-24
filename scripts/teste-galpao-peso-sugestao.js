@@ -80,6 +80,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     { posicoes: [{ codigo: 'J-01-02-01', zona: 'mao', pecas: 8 }, { codigo: 'J-01-02-02', zona: 'mao', pecas: 2 }, { codigo: 'J-01-03-01', zona: 'mao', pecas: 2 }], falta: 0 }); }
 
 /* ═══ C — a rota ═══ */
+const defeitos = new Set();
 (async () => {
   let AG = Date.UTC(2026, 11, 24, 15, 0, 0);
   const agora = () => (AG += 1000), ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); return r; };
@@ -98,7 +99,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const ctxDe = (dir, id, nome, viz) => ({ prefixo: '/' + id, marca: require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')), CACHE_DIR: dir, empresaId: id, empresaNome: nome,
     readJson: (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, MANIFEST_FILE: path.join(dir, 'manifest.json'), CONFERIDOS_FILE: path.join(dir, 'conferidos.json'),
     readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'lucas' }), souAdmin: () => false, json: (res, st, o) => { res.st = st; res.o = o; }, agora: () => AG, sleep: async () => {}, PAUSA_MS: 0,
-    blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: () => false, vizinha: viz });
+    blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (c) => defeitos.has(c), vizinha: viz });
   let vizinha = null;
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null)), hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
   vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: (...a) => hGood.atender(...a) } };
@@ -138,12 +139,34 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, nivelDe: 2, nivelAte: 2, aptos: 1 }).enderecos, 'x');
   def(eo, 'G-03-02-01', 'BROCA', 3); def(eg, 'G-03-02-01', 'FERRO', 1);
   fs.unlinkSync(GFIX.arquivo(gira)); def(eg, 'A-02-02-01', 'FERRO', 0);
-  ok(require('../lib/galpao-medidas').salvar({ codigo: 'G-03', mudancas: [{ campo: 'altura', nivel: 2, valor: '90' }, { campo: 'altura', nivel: 3, valor: '150' }] }, 'teste', AG));
+  ok(require('../lib/galpao-medidas').salvar({ codigo: 'G-03', mudancas: [{ campo: 'altura', nivel: 2, valor: '90' }, { campo: 'altura', nivel: 3, valor: '150' }, { campo: 'vao', valor: '300' }, { campo: 'montante', valor: '4' }, { campo: 'prof', valor: '60' }] }, 'teste', AG));
   const zg = require('../lib/galpao-esforco').doGalpao().posicoes['G-03-02-01'].zona;
   assert.ok(W.ZONAS_BAIXO.includes(zg), 'o cenário: a bandeja 02 embaixo (' + zg + ')');
   o = await pedir('?sku=FERRO&qtd=9&evitar=A-02-01-01');
   const naBandeja = o.solta && o.solta.sugestoes.find((x) => x.codigo === 'G-03-02-01') || (o.casa && o.casa.codigo === 'G-03-02-01' && { peso: { max: o.divisao.casa.pecas } });
   assert.strictEqual(naBandeja && naBandeja.peso.max, 7, JSON.stringify([o.casa, o.divisao, o.solta]));
+  /* (o Codex, #1670) A BANDEJA COM VÁRIOS LUGARES é um limite só (50 kg): o G-03 com 4 por nível (a reserva mostra 3; o 4º sobra pras soltas) */
+  ok(PL.mudar({ acao: 'editar', codigo: 'G-03', niveis: 5, aptos: 4 }, 'chefe', AG));
+  G.registrar(G.gerarFaixa({ tipo: 'estante', rua: 'G', predioDe: 3, nivelDe: 2, nivelAte: 2, aptos: 4 }).enderecos, 'x');
+  ok(GFIX.gravar(GFIX.arquivo(gira), { sku: 'FERRO', codigo: 'G-03-02-01', quem: 'chefe', agora: AG }));
+  const vizinho = (r) => ((r.solta && r.solta.sugestoes) || []).find((x) => /^G-03-02-0[2-5]$/.test(x.codigo)) || null;
+  /* tudo o mais evitado: só sobra a bandeja */
+  const resto = Object.keys(require('../lib/galpao-esforco').doGalpao().posicoes).filter((c) => /^A-0[23]/.test(c)).join(',');
+  o = await pedir('?sku=FERRO&qtd=9&evitar=' + resto);
+  assert.deepStrictEqual([o.casa.codigo, o.divisao.casa.pecas, o.divisao.solta.pecas, vizinho(o)], ['G-03-02-01', 7, 2, null], 'as 7 da casa já enchem a bandeja: o lugar do lado não é oferecido pras 2 — ' + JSON.stringify(o.solta));
+  /* a caixa fechada também gasta: 1 caixa (24 kg) na bandeja vazia deixa 26 kg → 10 soltas, não 20 */
+  def(eo, 'G-03-02-01', 'BROCA', 0); def(eg, 'G-03-02-01', 'FERRO', 0); fs.unlinkSync(GFIX.arquivo(gira));
+  for (const enc of ['', '&encher=1']) {
+    o = await pedir('?sku=FERRO&qtd=19&evitar=' + resto + enc);
+    assert.deepStrictEqual([o.reserva.sugestoes[0].codigo, vizinho(o) && vizinho(o).peso.max], ['G-03-02-01', 10], enc + JSON.stringify([o.reserva, o.solta])); }
+  /* a ÁREA DE DEFEITO na mesma bandeja pesa: 6 × 10 kg no lugar de defeito → o lugar bom não aguenta mais nada (a trava recusaria) */
+  defeitos.add('G-03-02-01'); def(eg, 'G-03-02-01', 'PESADO', 4); pesar(gira, { FERRO: 2.4, PESADO: 11 });
+  o = await pedir('?sku=FERRO&qtd=2&evitar=' + resto);
+  assert.strictEqual(vizinho(o).peso.max, 2, '50 − 44 = 6 kg: ' + JSON.stringify(o.solta));
+  def(eg, 'G-03-02-01', 'PESADO', 5);
+  o = await pedir('?sku=FERRO&qtd=2&evitar=' + resto);
+  assert.deepStrictEqual([vizinho(o), o.solta.sugestoes.some((x) => x.codigo === 'G-03-02-01')], [null, false], 'já passou: nem o lugar bom, nem (nunca) o de defeito');
+  assert.strictEqual((await dt(hGira))['G-03-02-01'], undefined, 'a área de defeito continua fora do que está guardado');
   _fim = true;
   console.log('ok — ⚖️ a sugestão de onde guardar respeita o limite de peso (6h3): a casa, a posição, o plano e a rota, com o que as duas empresas têm na unidade');
 })().catch((e) => { console.error(e); process.exit(1); });

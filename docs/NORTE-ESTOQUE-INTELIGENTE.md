@@ -971,7 +971,8 @@ de peças soltas — D11).
   `/localizacao-guardar-onde`). A mesma régua e os mesmos limites da trava: a posição que não aguenta nem uma peça (ou nem uma caixa, na
   reserva) sai da sugestão — se o produto já está lá, o porquê é dito; a que aguenta só parte diz quanto "(limite de peso)"; a 🏠 casa
   recebe só o que aguenta, com o aviso; e o plano da nota respeita a bandeja inteira. Só conta o que se SABE (o produto sem peso não
-  tira nada). Entre PRODUTOS diferentes da mesma nota na mesma bandeja o plano não soma: quem segura ali é a trava, na hora de guardar.
+  tira nada). Na bandeja com vários lugares o limite é um só (o Codex, #1670): o que a casa e a reserva já levaram não é oferecido de
+  novo às soltas, e a área de defeito dela também pesa. Entre PRODUTOS diferentes da mesma nota na mesma bandeja o plano não soma: quem segura ali é a trava, na hora de guardar.
 - **Falta (6h3) — a ⬇️ reposição (8b1) e as 🔁 trocas** deixam de oferecer a posição que passaria.
 
 ### 10e — O painel do resultado: o galpão está melhorando?

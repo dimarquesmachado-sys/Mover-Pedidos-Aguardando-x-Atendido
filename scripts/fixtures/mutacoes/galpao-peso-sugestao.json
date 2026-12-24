@@ -111,6 +111,30 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "Object.assign(itemDoDetalhe(it), kg > 0 ? { kg } : {})",
    "para": "itemDoDetalhe(it)"
+  },
+  {
+   "nome": "r5 a casa não desconta da bandeja",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (divisao.casa) mandou(",
+   "para": "      if (false) mandou("
+  },
+  {
+   "nome": "r6 o plano da reserva não desconta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "mandou(x.codigo, x.pecas);",
+   "para": ";"
+  },
+  {
+   "nome": "r7 a 1ª da reserva não desconta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      else if (s0) mandou(",
+   "para": "      else if (false) mandou("
+  },
+  {
+   "nome": "r8 a área de defeito não pesa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(pt.corpo.pesam && pt.corpo.pesam[e]) || []",
+   "para": "[]"
   }
  ]
 }
