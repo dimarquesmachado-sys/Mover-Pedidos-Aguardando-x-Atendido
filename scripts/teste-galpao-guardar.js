@@ -569,6 +569,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     };
     const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} }, localStorage: armazem || { removeItem() {} },
       setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, console };
+    caixa.PesoMedida = { html: () => '', ler() {}, pendente: () => false };   /* (24/12: o peso e a medida que faltam no Bling — scripts/teste-galpao-guardar-peso.js) */
     vm.createContext(caixa);
     vm.runInContext(bloco, caixa);
     /* (22/12) o 📍 Onde guardar agora vem ABERTO sozinho (scripts/teste-galpao-guardar-plano-aberto.js prova). Estes testes seguem

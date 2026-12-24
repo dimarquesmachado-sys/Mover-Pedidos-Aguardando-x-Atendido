@@ -238,6 +238,10 @@ export default [
     files: [SOLTAS_MOVER],
     languageOptions: { globals: { module: "readonly" } }
   },
+  { // 24/12: o 📥 Guardar da nota também injeta a peça do peso e da medida (guardar.js)
+    files: ["lib/checkout/painel/guardar.html"],
+    languageOptions: { globals: { PesoMedida: "readonly" } }
+  },
   { // 24/12: o peso e a medida do produto usa o que a tela declara
     files: [PESO_MEDIDA],
     languageOptions: { globals: { api: "readonly", dono: "readonly", donoUrl: "readonly", INV: "readonly", module: "readonly" } }

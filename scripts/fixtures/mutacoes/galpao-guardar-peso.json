@@ -1,0 +1,50 @@
+{
+ "origem": "WMS (24/12) — o 📥 Guardar da nota pede o peso e a medida que faltam no Bling",
+ "testes": [
+  "scripts/teste-galpao-guardar-peso.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "y1 guarda sem pedir",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!pd && PesoMedida.pendente(g0.pm, g0.defeito)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "y2 pede na tentativa pendente",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!pd && PesoMedida.pendente(",
+   "para": "if (PesoMedida.pendente("
+  },
+  {
+   "nome": "y3 guarda mesmo faltando",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (!ok) { som(false); return; }",
+   "para": "if (!ok) som(false);"
+  },
+  {
+   "nome": "y4 o quadro na área de defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('guPeso').hidden = !qtd || !!pd || gu.defeito === true;",
+   "para": "$('guPeso').hidden = !qtd || !!pd;"
+  },
+  {
+   "nome": "y5 o quadro na tentativa pendente",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('guPeso').hidden = !qtd || !!pd ||",
+   "para": "$('guPeso').hidden = !qtd ||"
+  },
+  {
+   "nome": "y6 não pergunta ao Bling",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "PesoMedida.ler(g.pm, false, () => gu === g);",
+   "para": ""
+  },
+  {
+   "nome": "y7 o quadro de antes fica",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "$('guPeso').hidden = true; $('guPeso').innerHTML = '';",
+   "para": "$('guPeso').hidden = true;"
+  }
+ ]
+}

@@ -67,6 +67,7 @@ function montar(estado) {
   };
   const caixa = { document: doc, fetch, location: { reload() {} }, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
     setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, console, URLSearchParams, __agora: () => relogio.agora };
+  caixa.PesoMedida = { html: () => '', ler() {}, pendente: () => false };   /* (24/12: o peso e a medida que faltam no Bling — scripts/teste-galpao-guardar-peso.js) */
   vm.createContext(caixa); vm.runInContext('Date.now = () => __agora()', caixa); vm.runInContext(bloco, caixa);
   const clicar = async (dados) => { ouv.click({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false, textContent: '' } : null) } }); await folga(); };
   const h = () => el('notas').innerHTML;

@@ -227,6 +227,7 @@
       <div id="guPos" class="q-pos" hidden></div>
       <label class="campo" for="fGuQtd" id="guCampoQtd" hidden><span>2 · Quantas peças dele você pôs aqui?</span>
         <div class="linha-campo"><input id="fGuQtd" inputmode="numeric" autocomplete="off" placeholder="quantas peças" enterkeyhint="go"></div></label>
+      <div id="guPeso" hidden></div>
       <div id="guPergunta" class="pergunta" hidden></div>
       <div id="msgGuardar" class="msg" role="status" aria-live="polite"></div>
       <div class="botoes"><button type="button" class="principal" data-acao="gu-ok" id="guOk" hidden>✓ Guardei</button>
@@ -237,6 +238,7 @@
 </div>
 <script>/*{{CAMERA_JS}}*/</script>
 <script>/*{{SOM_JS}}*/</script>
+<script>/*{{PESO_MEDIDA_JS}}*/</script>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
@@ -1115,13 +1117,20 @@ function guMotivoVoltar(){
   mostrarGuardar();
   $('fGuPos').focus();
 }
+/* 24/12 — ⚖️📏 O PRODUTO DA NOTA SEM PESO OU SEM MEDIDA NO BLING (painel/peso-medida-galpao, a peça do 📍 Mapeamento — o dono:
+   "obrigatório, se tiver sem peso e sem medidas, pede pro estoquista fazer isso"): o quadro abre junto da quantidade, e o ✓ Guardei só
+   segue com eles. O produto da nota é sempre desta empresa. Não pede: a peça de devolução que vai pra área de defeito, a tentativa sem
+   resposta (ela já foi — só se confirma), e quando não dá pra saber */
+const dono = () => ({}), donoUrl = () => '';
+function pesoDoQuadro(g){ PesoMedida.ler(g.pm, false, () => gu === g); $('guPeso').innerHTML = PesoMedida.html(g.pm, false); }
 function abrirGuardar(id, i, rot){
   if (ocupado || gu) return;
   const n = ultima && ultima.notas.find((x) => x.id === id), it = n && n.itens[i];
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
   /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
      defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null, rot: rot || null };
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null, rot: rot || null, pm: { sku: it.codigo } };
+  pesoDoQuadro(gu);
   /* (17/12, 6g2b1) 💡 onde guardar o que falta: pedida agora, entra quando chega (a quantidade que não é um número inteiro de peças — a
      unidade do Bling em kg, metro — não tem sugestão: a conta é de peças) */
   /* (23/12) aberto pelo 🧭 roteiro: a posição é a da parada — a resposta do servidor é a que o roteiro já tem (nada é pedido de novo, e o
@@ -1148,6 +1157,7 @@ function mostrarGuardar(){
   const qtd = gu.passo === 'qtd';
   $('guCampoPos').hidden = qtd; $('guPos').hidden = !qtd; $('guCampoQtd').hidden = !qtd; $('guOk').hidden = !qtd; $('guOutra').hidden = !qtd || !!pd;
   $('fGuQtd').readOnly = !!pd;
+  $('guPeso').hidden = !qtd || !!pd || gu.defeito === true;
   $('guPergunta').hidden = true; $('guPergunta').innerHTML = '';
   $('guPos').innerHTML = qtd ? '📍 <span class="nw">' + esc(gu.pos) + '</span>' + (gu.defeito ? ' · ⚠️ área de defeito' : '') + (gu.ja ? ' · já tem ' + num(gu.ja) + ' dele aqui' : '') +
     (gu.motivo ? ' · fora da sugestão: ' + esc(MOTIVO_TXT[gu.motivo.m] || '') : '') : '';
@@ -1159,6 +1169,7 @@ function fecharGuardar(){
   gu = null;
   $('guardar').hidden = true; $('guPergunta').hidden = true; dizer('', '', 'msgGuardar');
   $('guSug').hidden = true; $('guSug').innerHTML = '';
+  $('guPeso').hidden = true; $('guPeso').innerHTML = '';
   $('fGuPos').value = ''; $('fGuQtd').value = '';
 }
 /* 1) a etiqueta da posição: o servidor diz qual é (e se é área de defeito) e quantas dele já tem ali */
@@ -1250,6 +1261,15 @@ async function guEnviar(tirarPessoa){
   if (!/^\d{1,6}$/.test(v) || !(Number(v) > 0)) { dizer('digite quantas peças de ' + gu.sku + ' você pôs em ' + gu.pos + ' (pelo menos 1)', 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
   const g0 = gu, n = Number(v);
   if (!pd && n > g0.falta) { dizer('desta nota faltam guardar ' + num(g0.falta) + ' de ' + g0.sku + ' — não ' + num(n), 'erro', 'msgGuardar'); $('fGuQtd').select(); return; }
+  if (!pd && PesoMedida.pendente(g0.pm, g0.defeito)) {
+    let ok = null;
+    ocupado = true;
+    dizer('conferindo o peso e a medida…', '', 'msgGuardar');
+    try { ok = await PesoMedida.garantir(g0.pm, g0.defeito, () => gu === g0); } finally { ocupado = false; }
+    if (gu !== g0) return;
+    dizer(ok ? '' : '⚠️ antes, informe o peso e a medida do produto (no quadro ATENÇÃO)', ok ? '' : 'erro', 'msgGuardar');
+    if (!ok) { som(false); return; }
+  }
   /* o código deste envio: o mesmo enquanto se manda o MESMO guardado (a posição e quantas) — a repetição da resposta perdida não
      soma outra vez na posição; outra posição ou outra quantidade é outro guardado */
   if (!g0.envio || g0.mandado !== g0.pos + '|' + n) { g0.envio = 'gua-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); g0.mandado = g0.pos + '|' + n; }
@@ -1365,6 +1385,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'gu-esperar' && gu) { gu.tirar = null; $('guPergunta').hidden = true; dizer('Ok — nada foi guardado. Toque em ✓ Guardei quando a posição estiver livre.', '', 'msgGuardar'); }
   else if (a === 'gu-outra' && gu && !ocupado) {   /* (com a tentativa sem resposta, o mostrarGuardar volta nela) */ Object.assign(gu, { passo: 'pos', pos: null, ja: null, tirar: null, motivo: null, perguntaMot: null }); $('fGuPos').value = ''; dizer('', '', 'msgGuardar'); mostrarGuardar(); $('fGuPos').focus(); }
   else if (a === 'gu-fechar' && !ocupado) fecharGuardar();
+  else if (a === 'pm-confirmo' && gu && !ocupado) { const g = gu; PesoMedida.garantir(g.pm, g.defeito, () => gu === g, true); }   /* (24/12: mediu de novo) */
   else if (a === 'fora' && ultima) { perguntaFora = bt.dataset.id; mostrar(ultima); }
   else if (a === 'plano' && ultima) abrirPlano(bt.dataset.id);   /* (17/12, 6g3b) */
   else if (a === 'roteiro' && ultima) abrirRoteiro(false);   /* (22/12) */
