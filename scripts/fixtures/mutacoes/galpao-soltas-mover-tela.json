@@ -4,7 +4,9 @@
  "testes": [
   "scripts/teste-galpao-soltas-mover-tela.js",
   "scripts/teste-galpao-localizacao.js",
-  "scripts/teste-galpao-inventario.js"
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-etiquetar.js",
+  "scripts/teste-galpao-caixa-nova.js"
  ],
  "mutacoes": [
   {
@@ -288,6 +290,42 @@
    "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
    "de": "'.por-caixa[hidden]~.sol-junto{display:none}'",
    "para": "'.por-caixa[hidden]~.sol-junto-x{display:none}'"
+  },
+  {
+   "nome": "e1 a posição com soltas ganha o 🏷️ Etiquetar (e o Sim da contagem etiqueta)",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "x.master === true && !comSoltas(x) && !(Array.isArray(x.lpn)",
+   "para": "x.master === true && !(Array.isArray(x.lpn)"
+  },
+  {
+   "nome": "e2 a posição com soltas vai pro 🏢 prédio todo",
+   "arquivo": "lib/checkout/painel/etiquetar-caixas-galpao.js",
+   "de": "var n = comSoltas(x) ? null : caixasDe(x && x.qtd, x && x.por_caixa);",
+   "para": "var n = caixasDe(x && x.qtd, x && x.por_caixa);"
+  },
+  {
+   "nome": "e3 o servidor dá código às caixas da posição com soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (semCodJuntas && FormaItem.soltasDe(dest)) return { ok: false, soltas: dest.soltas,",
+   "para": "    if (false) return { ok: false, soltas: dest.soltas,"
+  },
+  {
+   "nome": "e4 a posição com soltas entra na lista do 🏷️ Etiquetar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        if (qual === 'sem_codigo' && FormaItem.soltasDe(it)) continue;",
+   "para": "        if (false) continue;"
+  },
+  {
+   "nome": "e5 o 📏 Medir confere as caixas pelo total (com as soltas)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const sM = FormaItem.soltasDe(it);\n    if (sM) {",
+   "para": "    const sM = 0;\n    if (sM) {"
+  },
+  {
+   "nome": "e6 o 📏 Medir aceita as caixas que não fecham na posição com soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sM) { if ((it.qtd - sM) % pc) return",
+   "para": "    if (sM) { if (false) return"
   }
  ]
 }

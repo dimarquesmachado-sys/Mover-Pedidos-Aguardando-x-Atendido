@@ -615,7 +615,9 @@ guardar diz o porquê — #1556):
   nenhuma; some com o Não). O total continua sendo o total: 32 com caixas de 10 e 2 soltas grava "3 caixas de 10 + 🧩 2 soltas"; 32 com
   caixas de 10 e sem soltas continua recusado, e o aviso agora aponta o campo. A ✏️ Contagem Total já traz as soltas que a posição tem;
   o produto na posição ganha o selo "🧩 2 soltas" ao lado do 📦. Soltas que não valem (mais que o total, tudo solto, letra) param na
-  tela; se chegarem à rota, ela responde 400 com o porquê.
+  tela; se chegarem à rota, ela responde 400 com o porquê. A posição com soltas **não ganha código de caixa** (o Codex, #1645): fica fora do
+  🏷️ Etiquetar (a linha, o Sim da contagem, o 🏢 prédio todo e a lista), e o servidor recusa dar código às "caixas de lá" — a conta pelo
+  total faria das soltas uma caixa; as soltas saem antes (➡️ Mover). O 📏 Medir dela confere as caixas por (peças − soltas).
 - **Feito (23/12, 6g4c) — a lista de separação na posição com caixas fechadas e soltas** (`lib/galpao-separacao`, `lib/galpao-estoque` ›
   `separar`, a tela `separar.html`). `scripts/teste-galpao-soltas-separacao.js`.
   - A posição mista entra na regra como as DUAS coisas: as soltas dela são unidade solta (saem antes de abrir caixa), as caixas são
