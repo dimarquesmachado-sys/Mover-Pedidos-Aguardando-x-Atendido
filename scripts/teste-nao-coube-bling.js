@@ -47,6 +47,10 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   assert.deepStrictEqual([contas(), CAT.medidaNaTabela(b, 'P1'), CAT.medidaNaTabela(b, 'SEM'), CAT.medidaNaTabela(b, 'NADA')], [todas(NOVA), OUTRA, null, undefined], 'ainda não mandada: a daqui, mesmo com a tabela mais nova');
   NC.marcarBling(b, 'P1', ISO(1), { o_que: 'mandado' }, T0 + 5);
   assert.deepStrictEqual(contas(), todas(NOVA), 'a tabela é de antes da troca');
+  /* (o Codex, #1738) a planilha mais nova SEM as colunas da medida (ou sem uma delas) guarda a de antes: não é o Bling mudando */
+  for (const [cab, lin] of [[['ID', 'Código', 'Peso bruto (Kg)'], ['11', 'p1', '2']], [['ID', 'Código', 'Largura do produto'], ['11', 'p1', '30']]]) {
+    assert.strictEqual(CAT.importar(b, [cab, lin], { quando: T0 + 6 }).ok, true);
+    assert.deepStrictEqual([contas(), CAT.medidaNaTabela(b, 'P1'), CAT.linhaDaTabela(b, 'P1').em], [todas(NOVA), OUTRA, T0 + 3], cab.join()); }
   tabela(b, NOVA, 6); assert.deepStrictEqual(contas(), todas(NOVA));
   tabela(b, OUTRA, 7); assert.deepStrictEqual(contas(), todas(OUTRA), 'mudou no Bling depois');
   assert.strictEqual(NC.medidaDe(b, 'P1'), null);

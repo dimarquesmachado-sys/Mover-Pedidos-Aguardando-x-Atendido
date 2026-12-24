@@ -165,6 +165,24 @@
    "arquivo": "lib/checkout/painel/peso-medida-admin.html",
    "de": "find((z) => z.dataset.nc === ncAberto)",
    "para": "find((z) => z.querySelector('.edita'))"
+  },
+  {
+   "nome": "k3 a planilha sem a medida conta como nova (o Codex, #1738)",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "const emMedida = comMedida ? quando : x && x.emMedida;",
+   "para": "const emMedida = quando;"
+  },
+  {
+   "nome": "k4 com uma coluna só da medida, conta como nova",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "COL_MEDIDA.every((c)",
+   "para": "COL_MEDIDA.some((c)"
+  },
+  {
+   "nome": "k5 a hora da medida se perde na planilha sem ela",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "comMedida ? quando : x && x.emMedida;",
+   "para": "comMedida ? quando : 0;"
   }
  ]
 }
