@@ -31,7 +31,7 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 | P1 | **A conta do IRPJ e da CSLL** (`lib/dre-presumido.js`): adicional pela base, presunção maior, sobra, acerto do ano, provisão do mês | as tabelas do pedido, ao centavo; a CSLL do 1º trimestre com excedente sai "em revisão" | **entregue** |
 | P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só onde o regime é o Presumido (hoje, a Girassol) | **entregue** |
 | P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | **entregue** |
-| P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | a fazer |
+| P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | P4a, o apurado: **entregue**. P4b, as guias pagas: a fazer |
 | P5 | **Os impostos pela nota (XML)**: ICMS, DIFAL, FCP, IPI, PIS, Cofins, CBS e IBS por item; cancelamento, devolução, nota repetida | ver primeiro de onde o XML sai sem gastar a cota do Bling; a cobertura é dita | a fazer: começa medindo a fonte |
 | P6 | **ICMS por estado**: 4% / 7% / 12% na saída, 18% em SP, DIFAL e FCP das 27 UFs; o DIFAL que o ML já cobra uma vez só | T1 a T3 do pedido; UF ou item sem regra validada aparece com o faturamento afetado | a fazer: a tabela das UFs precisa de fonte validada |
 | P7 | **Créditos e estoque**: inventário de 31/12, importação por lote, ST de SP em 01/04/2027, créditos de CBS sobre comissão, Ads e frete | T4 e T5; crédito sem documento é zero; saldo por tributo, sem misturar | a fazer |
@@ -64,3 +64,13 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
   impostos da venda. O dashboard continua como está, e um aviso no DRE lembra a diferença.
 - **Sem o ICMS das notas** não há PIS/Cofins (a base é a venda sem ele) nem margem final. Aparecem a margem antes dos impostos, o IRPJ, a CSLL e
   o nome do que falta. O P4 (lançar o apurado pela contabilidade) já fecha o mês sem esperar o P5.
+
+## Decidido no P4a
+
+- **O apurado manda no calculado**, e é informado na própria conta do DRE (✏️), só de período que já acabou. Zero é zero; apagar volta ao calculado.
+- **Dois números**: o imposto sobre as vendas (sai da margem) e o valor a recolher (depois dos créditos). O segundo não mexe no DRE: é dele que as
+  guias vão dar baixa, no P4b.
+- Com o ICMS e o DIFAL do mês, o PIS e a Cofins se calculam sozinhos sobre a venda sem eles.
+- **O DIFAL que o Mercado Livre cobra** sai da soma quando o DIFAL do mês é informado: a tela pede pra somar os dois no campo.
+- IRPJ e CSLL são do trimestre: a diferença entre o apurado e o estimado cai no 3º mês, e os dois primeiros não mudam.
+- Os impostos da venda são os do mês inteiro, inclusive das vendas ainda fora da margem (como já era com a guia do Simples), com aviso.
