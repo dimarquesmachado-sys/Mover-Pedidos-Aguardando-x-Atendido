@@ -1,0 +1,88 @@
+{
+ "origem": "A tela do DRE (D7)",
+ "_nota": "lib/checkout/painel/dre.html",
+ "testes": [
+  "scripts/teste-dre-tela.js",
+  "scripts/teste-dash-topo-ancora-atalhos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a despesa entra somando",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "abre(R.despesas, 'despesa', -1, '')",
+   "para": "abre(R.despesas, 'despesa', 1, '')"
+  },
+  {
+   "nome": "m2 o previsto entra no confirmado",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "x.confirmado + (comPrev ? x.previsto : 0); if (v)",
+   "para": "x.confirmado + x.previsto; if (v)"
+  },
+  {
+   "nome": "m3 a fonte não lida vira zero",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "return g.some((y) => y.v === null) ? null : l.id",
+   "para": "return l.id"
+  },
+  {
+   "nome": "m4 variação de mês em andamento",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "!!doAntes && !d.em_andamento && !antes.em_andamento",
+   "para": "!!doAntes"
+  },
+  {
+   "nome": "m5 variação com sinal trocado",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": " || (v < 0) !== (antes < 0)",
+   "para": ""
+  },
+  {
+   "nome": "m6 mês futuro é pedido",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "function ir(m){ if (m > atual) return;",
+   "para": "function ir(m){"
+  },
+  {
+   "nome": "m7 a resposta atrasada entra",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "  const d = await lerMes(m);\n  if (eu !== vez) return;\n",
+   "para": "  const d = await lerMes(m);\n"
+  },
+  {
+   "nome": "m8 o mês já lido é pedido de novo",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (guardados.has(m)) return guardados.get(m);",
+   "para": ""
+  },
+  {
+   "nome": "m9 o que falhou fica guardado",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "guardados.delete(m); return { erro",
+   "para": "return { erro"
+  },
+  {
+   "nome": "m10 pede mês antes do regime",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "primeiro && x < primeiro ? 'antes' : null",
+   "para": "null"
+  },
+  {
+   "nome": "m11 a soma leva mês sem margem",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (rec !== null && d.margem_contribuicao !== null && c)",
+   "para": "if (c)"
+  },
+  {
+   "nome": "m12 nome sem escapar",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "(l.total ? '= ' : '') + esc(l.nome)",
+   "para": "(l.total ? '= ' : '') + l.nome"
+  },
+  {
+   "nome": "m13 o atalho do DRE aparece na GOOD",
+   "arquivo": "lib/checkout/painel/empresas.js",
+   "de": "dre: ficha.dre === true",
+   "para": "dre: true"
+  }
+ ]
+}
