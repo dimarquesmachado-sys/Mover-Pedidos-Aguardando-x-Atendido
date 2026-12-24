@@ -97,6 +97,15 @@ for (const [emp, pasta, tag, arq] of EMP) {
       assert.strictEqual(_p.split(_a79).length, 2, emp + ': o `ilegivel` da /nf-travadas não está na peça como registrado');
       _p = _p.split(_a79).join("json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 160) }); }").replace(/[ \t]*\/\* A079: `ilegivel` = [^\n]*\*\//, '');
     }
+    /* 24/12: ACRÉSCIMO de propósito nas três — o pedido sem nota fiscal sai da fila e vai pro sem_nf_pedidos (lib/checkout/pedido-sem-nf;
+       comportamento provado em scripts/teste-pedido-sem-nf.js). Volta pro que a empresa tinha. */
+    if (k === 'GET /lista') {
+      const _n24 = _p.length;
+      _p = _p.replace(/[ \t]*\/\* 24\/12 — sem nota fiscal não entra na fila[^\n]*\n[ \t]*const _semNf = require\('\.\/pedido-sem-nf'\)[^\n]*\n[ \t]*if \(_semNf\.corrigiu\) mexeu = true;\n/, '')
+        .split(' && !_semNf.fora.has(String(i)))').join(')')
+        .replace(/[ \t]*sem_nf_pedidos: ids\.filter\([^\n]*\n[ \t]*\.sort\([^\n]*\/\* 24\/12: o painel mostra e o admin libera \*\/\n/, '');
+      assert.ok(_p.length < _n24 && !/_semNf|sem_nf/.test(_p), emp + ': o acréscimo do pedido sem nota não está na /lista da peça como registrado');
+    }
     /* 27/11: ACRÉSCIMO de propósito nas três — a /lista deixa de mostrar o cancelado antes da postagem que o admin já tratou
        (lib/checkout/rota-cancelados-tratar; comportamento provado em scripts/teste-cancelados-tratar.js). Volta pro que a empresa tinha. */
     if (k === 'GET /lista') {

@@ -146,7 +146,7 @@ function desfazAguardaML(t) {
   t = umaVez(t, "    aguardaMLCache = d.aguardando_disp_pedidos||[];\n    if(filtroMkt==='aguardandoml' && !aguardaMLCache.length) filtroMkt = null;   /* o ML liberou todos: volta pra fila */\n", '', 'a leitura da lista');
   t = umaVez(t, "<span class=\"stwarn\" onclick=\"setFiltroMkt(\\'aguardandoml\\')\" title=\"toque pra ver os pedidos. Vendas do Mercado Livre", "<span class=\"stwarn\" title=\"vendas do Mercado Livre", 'o aviso clicável');
   t = umaVez(t, "  if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando o ML', aguardaMLCache.length, 'aguardandoml');\n", '', 'o chip');
-  t = umaVez(t, "(val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml') ? ' serr'", "(val==='semetiqueta'||val==='serviconovo') ? ' serr'", 'a cor do chip');
+  t = umaVez(t, "(val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml'||val==='semnf') ? ' serr'", "(val==='semetiqueta'||val==='serviconovo') ? ' serr'", 'a cor do chip');
   const r0 = t.indexOf("  /* 29/11 — \"⏳ aguardando o ML liberar\": os cards"), r1 = t.indexOf("  // chip \"sem etiqueta\" ativo");
   assert.ok(r0 > 0 && r1 > r0, 'aguardando o ML: a lista de cards não está antes da lista do sem etiqueta'); t = t.slice(0, r0) + t.slice(r1);
   const f0 = t.indexOf("function abrirAguardandoML(id, num, temNF){"), f1 = t.indexOf("function avisoSemEtiqueta(num){");
@@ -325,6 +325,14 @@ const SEP_WMS = [
   /* 07/12 — a trava do WMS: o finalizar pergunta antes de imprimir (lib/checkout/painel/painel-trava-separacao.js, que entra com o
      trecho da separação) — provado em scripts/teste-galpao-trava-separacao.js */
   ["  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12 — com o WMS, só o separado pelas listas; o pedido trocado enquanto ela respondia, não (painel-trava-separacao.js) */\n", ""],
+  /* 24/12 — o pedido sem nota fiscal fora da fila (lib/checkout/painel/painel-sem-nf.js, que entra com o trecho da separação) — provado em
+     scripts/teste-pedido-sem-nf.js */
+  [" + avisoSemNF() + _avisoFullML(d) + _avisoDispML(d);\n", " + _avisoFullML(d) + _avisoDispML(d);\n"],
+  ["    guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */\n", ""],
+  ["  if(semNFCache.length) html += chipBtn('🧾 Sem NF', semNFCache.length, 'semnf');   /* 24/12 */\n", ""],
+  ["  if(filtroMkt==='semnf'){ box.innerHTML = cardsSemNF(); return; }   /* 24/12 (painel-sem-nf.js) */\n", ""],
+  ["+dicaSemNF(filtroBusca)+tarefasNoVazio()", "+tarefasNoVazio()"],
+  ["'\"</div>'+dicaSemNF(filtroBusca); return; }", "'\"</div>'; return; }"],
   /* (Codex #1173) a aba da impressão aberta depois da pergunta da trava pode ser bloqueada: o quadro "saíram certas?" diz — provado em
      scripts/teste-galpao-trava-separacao.js */
   ["    abrirAbaImpressao(location.origin+'{{PREFIXO}}/imprimir/'+id);   /* (07/12, Codex #1173: depois da trava, o navegador pode bloquear a aba — o quadro diz) */\n",

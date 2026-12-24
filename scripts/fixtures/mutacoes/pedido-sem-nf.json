@@ -1,0 +1,147 @@
+{
+ "origem": "24/12/2026 — pedido sem nota fiscal não entra no checkout (o dono: \"sem NF não deixa dar entrada não\")",
+ "_nota": "lib/checkout/pedido-sem-nf, a fila, a separação, a finalização e o painel",
+ "testes": [
+  "scripts/teste-pedido-sem-nf.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o 'não sei' trava",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "p.tem_nf !== false",
+   "para": "p.tem_nf"
+  },
+  {
+   "nome": "s2 o Full trava",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": " || p.full_ml || p.nf_anexada) return false;",
+   "para": " || p.nf_anexada) return false;"
+  },
+  {
+   "nome": "s3 a nota anexada não vale",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": " || p.full_ml || p.nf_anexada) return false;",
+   "para": " || p.full_ml) return false;"
+  },
+  {
+   "nome": "s4 a nota que chegou só no pedido não devolve à fila",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (snap && !semNota(snap)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s5 o liberado não entra na fila",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (!Object.prototype.hasOwnProperty.call(lib, String(id))) fora.add(String(id));",
+   "para": "fora.add(String(id));"
+  },
+  {
+   "nome": "s6 ninguém é bloqueado na separação e na finalização",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "{ liberado: l[String(id)] } : { bloqueado: true }",
+   "para": "{ liberado: l[String(id)] } : null"
+  },
+  {
+   "nome": "s7 qualquer um libera",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (!quem || c.souAdmin(quem) !== true) {",
+   "para": "if (!quem) {"
+  },
+  {
+   "nome": "s8 libera sem motivo",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (motivo.length < 3) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s9 passa por cima do arquivo ilegível",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (!l.ok) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s10 id qualquer",
+   "arquivo": "lib/checkout/pedido-sem-nf.js",
+   "de": "if (!/^\\d{1,20}$/.test(id)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s11 a finalização não recusa",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "if (sn && sn.bloqueado) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s12 não guarda quem liberou",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "if (sn && sn.liberado) conf[id].liberado_sem_nf",
+   "para": "if (false) conf[id].liberado_sem_nf"
+  },
+  {
+   "nome": "s13 o sem nota fica na fila",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": " && !_semNf.fora.has(String(i))) ",
+   "para": ") "
+  },
+  {
+   "nome": "s14 a correção não é gravada",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (_semNf.corrigiu) mexeu = true;",
+   "para": ""
+  },
+  {
+   "nome": "s15 entra na separação por SKU",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "if (!snap || semNF(id, snap)) continue;\n      const mkt = snap.marketplace || 'outro';\n",
+   "para": "if (!snap) continue;\n      const mkt = snap.marketplace || 'outro';\n"
+  },
+  {
+   "nome": "s16 entra na separação por pedido",
+   "arquivo": "lib/checkout/separacao.js",
+   "de": "if (!snap || semNF(id, snap)) continue;\n      const mkt = snap.marketplace || 'outro', flex",
+   "para": "if (!snap) continue;\n      const mkt = snap.marketplace || 'outro', flex"
+  },
+  {
+   "nome": "s17 o estoquista vê o liberar",
+   "arquivo": "lib/checkout/painel/painel-sem-nf.js",
+   "de": "(souAdmin()?'<div style",
+   "para": "(true?'<div style"
+  },
+  {
+   "nome": "s18 a tela imprime sem nota",
+   "arquivo": "lib/checkout/painel/painel-sem-nf.js",
+   "de": "  avisoPedidoSemNF(ped.numero||ped.bling_id);\n  return false;",
+   "para": "  return true;"
+  },
+  {
+   "nome": "s19 o liberado não imprime",
+   "arquivo": "lib/checkout/painel/painel-sem-nf.js",
+   "de": "if(listaCache.some(p=>String(p.id)===String(ped.bling_id))) return true;",
+   "para": ""
+  },
+  {
+   "nome": "s20 a recusa vira sucesso",
+   "arquivo": "lib/checkout/painel/painel-sem-nf.js",
+   "de": "if(!r || r.ok!==true){",
+   "para": "if(!r){"
+  },
+  {
+   "nome": "s21 fica preso na lista vazia",
+   "arquivo": "lib/checkout/painel/painel-sem-nf.js",
+   "de": "if(filtroMkt==='semnf' && !semNFCache.length) filtroMkt = null;",
+   "para": ""
+  },
+  {
+   "nome": "s22 o finalizar não pergunta",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": "  if(!travaSemNF(pedidoAtual)) return;",
+   "para": "  "
+  },
+  {
+   "nome": "s23 a rota de liberar não é montada",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "if (await _rotasSemNf(req, res, urlObj, method)) return true;",
+   "para": ""
+  }
+ ]
+}
