@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estoque do dia · {{NOME}}</title>
+<!--
+  📸 O ESTOQUE DO DIA (24/12/2026), só admin. O dono: "sempre uma foto do estoque no fim do dia, localização, custo, quantidade, valor, m³,
+  etc, posições … SKU, EAN título, de cada um, pra sempre q precisar, termos à mão". Escolhe o dia; os totais, os depósitos e os produtos
+  dele; a planilha leva tudo. Os números: /estoque-foto-lista e /estoque-foto-dia (lib/estoque-foto). "sem dado" nunca vira zero.
+-->
+<style>
+  :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --difere:#ff6b6b; --pedido:#ffb35c; }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto} a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px}
+  button,select,input{font:inherit;color:var(--texto);min-height:34px;border-radius:7px;border:1px solid var(--linha)}
+  button{font-weight:600;padding:5px 10px;cursor:pointer;background:var(--carta2);white-space:nowrap} button:disabled{opacity:.5;cursor:default}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button[aria-pressed=true]{border-color:var(--girassol);color:var(--girassol)}
+  select,input{background:var(--noite);padding:4px 8px;min-width:0;color-scheme:dark}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px} .barra .fim{margin-left:auto}
+  .cartoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .cartao{padding:7px 12px} .cartao span,.cartao small{color:var(--calmo);font-size:12px;display:block} .cartao b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nota{color:var(--calmo);font-size:13px;margin:0 0 8px;overflow-wrap:anywhere} .nota.alerta{color:var(--pedido)}
+  .filtros{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px} .filtros input{flex:1 1 200px}
+  .lin{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,230px) 74px 74px 90px 110px 74px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--linha)}
+  .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small,.lin .pos{color:var(--calmo);font-size:12px} .lin .pos{overflow-wrap:anywhere}
+  .nums{display:contents} .lin.titulos{border-top:0;color:var(--calmo);font-size:12px;padding:4px 0} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
+  .foto{width:36px;height:36px;border-radius:6px;object-fit:contain;background:#fff;display:block} .semfoto{background:var(--carta2)}
+  .menos{color:var(--difere)} .difere{color:var(--pedido)} .nd{color:var(--calmo)}
+  .msg{color:var(--calmo);margin:6px 0} .msg:empty{display:none} .msg.erro{color:var(--difere)} #mais{margin-top:8px}
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    button{min-height:38px} select,input{min-height:38px;font-size:16px} .barra{gap:6px} .barra select{flex:1 1 130px} .barra .fim{margin-left:0} .barra .fim span{display:none}
+    .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao{padding:6px 10px} .cartao b{font-size:15px} .carta{padding:8px}
+    .filtros input{flex:1 1 100%} .filtros button{padding:4px 8px;font-size:13px}
+    .titulos{display:none!important} .lin{grid-template-columns:36px minmax(0,1fr);gap:2px 8px;align-items:start}
+    .lin .foto{grid-row:1/4} .lin .nome,.lin .pos,.nums{grid-column:2} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px} .lin i{display:inline;margin-right:4px} .cartao:last-child{grid-column:1/-1} .cartao:last-child > *{display:inline;margin-right:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo"></div><div class="tit"><h1>📸 Estoque do dia</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dashboard" id="voltar">Dashboard</a></nav></div>
+  <div class="barra">
+    <select id="dia" aria-label="Dia da foto" hidden></select>
+    <button type="button" class="principal" id="planilha" hidden>⬇ Planilha</button>
+    <button type="button" class="fim" id="tirar" title="Tira a foto do estoque de hoje agora" aria-label="Tirar a foto de hoje agora">📸 <span>Tirar a de hoje </span>agora</button>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="vista" hidden>
+    <div class="cartoes" id="cartoes"></div>
+    <div id="notas"></div>
+    <section class="carta">
+      <div class="filtros"><input type="search" id="q" placeholder="SKU, EAN, título ou posição" aria-label="Procurar" autocomplete="off"><span id="botoes" class="filtros" style="margin:0"></span></div>
+      <div id="lista"></div><button type="button" id="mais" hidden>Mostrar mais</button>
+    </section>
+  </div>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id);
+const CHAVE = new URLSearchParams(location.search).get('k') || '';
+if (CHAVE) { history.replaceState(null, '', location.pathname); $('voltar').href += '?k=' + encodeURIComponent(CHAVE); }
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const n = (v, c) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c || 0, maximumFractionDigits: c == null ? 0 : c });
+const reais = (c) => 'R$\u00a0' + n(c / 100, 2), ND = '<span class="nd">sem dado</span>';
+const diaBR = (d) => d.split('-').reverse().join('/'), horaBR = (iso) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+let dia = '', so = '', itens = [], total = 0, resumo = null, vez = 0, esperando = null, espera = null, tentar = 0;
+function diz(t, erro){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (erro ? ' erro' : ''); }
+async function api(rota, op){
+  const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin', headers: COM_CHAVE }, op)); let j = null; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 || r.status === 404 && !(j && j.erro)) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
+}
+async function lista(escolher){
+  const j = await api('/estoque-foto-lista'), boas = j.fotos;
+  $('tirar').disabled = !!j.rodando;
+  $('dia').innerHTML = boas.map((f) => '<option value="' + esc(f.dia) + '">' + diaBR(f.dia) + (f.erro ? ' · não abre' : '') + '</option>').join('');
+  $('dia').hidden = $('planilha').hidden = !boas.length;
+  if (j.rodando) { diz('tirando a foto de ' + diaBR(j.rodando.dia) + '… leva alguns minutos'); esperando = true; clearTimeout(espera); espera = setTimeout(() => lista(true).catch(caiu), 8000); }
+  else if (j.ultima_falha) diz('a foto de ' + diaBR(j.ultima_falha.dia) + ' não saiu: ' + j.ultima_falha.erro, true);
+  else diz(boas.length ? (esperando ? 'foto tirada' : '') : 'Ainda não há nenhuma foto. A primeira sai hoje, às ' + j.hora + '.');
+  tentar = 0; if (!j.rodando) esperando = null;
+  if (boas.length && (!dia || escolher && !j.rodando || !boas.some((f) => f.dia === dia))) dia = boas[0].dia;
+  if (dia) $('dia').value = dia;
+  if (boas.length && (!j.rodando || !resumo)) await abrir();
+}
+function caiu(e){ if (esperando && tentar++ < 30) { espera = setTimeout(() => lista(true).catch(caiu), 8000); return; } diz(e.message, true); }
+/* a consulta que está na tela: o "Mostrar mais" continua ELA (a busca que a pessoa está digitando ainda não é), e a resposta de uma consulta que já mudou não entra */
+let consulta = '';
+async function abrir(mais){
+  const minha = mais ? vez : ++vez; $('mais').disabled = true;
+  if (!mais) consulta = '/estoque-foto-dia?dia=' + dia + '&so=' + so + '&q=' + encodeURIComponent($('q').value.trim());
+  let j; try { j = await api(consulta + '&pular=' + (mais ? itens.length : 0)); }
+  catch (e) { if (minha !== vez) return; if (mais) $('mais').disabled = false; else $('vista').hidden = true; throw e; }
+  if (minha !== vez) return;
+  itens = mais ? itens.concat(j.itens) : j.itens; total = j.total; resumo = j.resumo; pintar(); $('mais').disabled = false;
+}
+function pintar(){
+  const r = resumo, w = r.wms, cartao = (t, v, s) => '<div class="carta cartao"><span>' + t + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>', falta = (q, t) => q ? n(q) + ' SKUs ' + t : '', se = (q, v) => r.skus && q >= r.skus ? ND : v;   /* (nenhum tem o dado: não é zero) */
+  $('cartoes').innerHTML = cartao('Valor em estoque', se(r.sem_custo, reais(r.valor)), falta(r.sem_custo, 'sem custo, fora')) + cartao('Peças', n(r.pecas), n(r.skus) + ' SKUs') + cartao('Volume', se(r.sem_m3, n(r.m3, 1) + ' m³'), falta(r.sem_m3, 'sem medida, fora')) +
+    cartao('Peso', se(r.sem_peso, n(r.kg) + ' kg'), falta(r.sem_peso, 'sem peso, fora')) + (w ? cartao('Contado no WMS', n(w.pecas) + ' peças', n(w.posicoes) + ' posições') : cartao('Contado no WMS', '<span class="nd">sem dado</span>', r.wms_erro ? 'não consegui ler' : 'empresa sem WMS'));
+  const notas = [['', 'Tirada em ' + horaBR(r.em) + (r.depositos.length ? ' · ' + r.depositos.map((d) => esc(d.nome) + ': ' + n(d.pecas) + ' peças, ' + reais(d.valor) + (d.negativas ? ' (e ' + n(d.negativas) + ' negativas)' : '')).join(' · ') : '')]];
+  if (r.atrasada) notas.push(['alerta', 'Esta foto saiu depois da virada do dia: é o estoque da madrugada seguinte.']);
+  if (w && w.nao_contados) notas.push(['alerta', n(w.nao_contados) + ' SKUs têm estoque no Bling e ninguém contou no WMS (' + reais(w.valor_nao_contado) + ')']);
+  if (r.sem_saldo) notas.push(['alerta', 'O Bling não devolveu o saldo de ' + n(r.sem_saldo) + ' SKUs']);
+  for (const a of r.avisos || []) notas.push(['alerta', esc(a)]);
+  $('notas').innerHTML = notas.map(([c, t]) => '<p class="nota ' + c + '">' + t + '</p>').join('');
+  const b = [['', 'Todos']].concat(w ? [['nao_contados', 'Não contados ' + n(w.nao_contados)], ['diferentes', 'WMS ≠ Bling ' + n(w.diferentes)]] : [], [['sem_custo', 'Sem custo ' + n(r.sem_custo)], ['negativos', 'Negativos ' + n(r.negativos.skus)]]);
+  $('botoes').innerHTML = b.map(([k, t]) => '<button type="button" data-so="' + k + '" aria-pressed="' + (so === k) + '">' + t + '</button>').join('');
+  const cab = '<div class="lin titulos"><span></span><span>Produto</span><span>Posições</span><span class="n">Bling</span><span class="n">WMS</span><span class="n">Custo</span><span class="n">Valor</span><span class="n">m³</span></div>';
+  $('lista').innerHTML = !itens.length ? '<p class="msg">nenhum produto</p>' : cab + itens.map((it) => {
+    const img = /^https:\/\//.test(it.img || '') ? '<img class="foto" loading="lazy" alt="" src="' + esc(it.img) + '">' : '<span class="foto semfoto"></span>', cx = it.caixa_de || it.fora;
+    const wms = !w || cx && it.contado === undefined ? '—' : it.contado === undefined ? (it.fis > 0 ? '<span class="difere">não contado</span>' : '—') : '<span class="' + (!cx && it.fis !== null && it.contado !== it.fis ? 'difere' : '') + '">' + n(it.contado) + '</span>';
+    return '<div class="lin">' + img + '<div class="nome">' + esc(it.nome || it.sku) + '<br><small>' + esc(it.sku) + (it.ean ? ' · ' + esc(it.ean) : '') + (it.situacao === 'I' ? ' · inativo' : '') + (it.caixa_de ? ' · caixa do ' + esc(it.caixa_de) : it.fora ? ' · no Bling é ' + (it.fora === 'servico' ? 'serviço' : it.fora === 'excluido' ? 'excluído' : esc(it.fora)) : '') + '</small></div>' +
+      '<div class="pos">' + (it.pos || []).map((p) => esc(p.e) + ' (' + n(p.q) + (p.defeito ? ', defeito' : '') + ')').join(', ') + '</div>' +
+      '<div class="nums"><div class="n"><i>Bling</i>' + (cx ? '—' : it.fis === null ? ND : '<span class="' + (it.fis < 0 ? 'menos' : '') + '">' + n(it.fis) + '</span>') + '</div><div class="n"><i>WMS</i>' + wms + '</div><div class="n"><i>Custo</i>' + (cx ? '—' : it.custo === null ? ND : n(it.custo, 2)) + '</div>' +
+      '<div class="n"><i>Valor</i>' + (cx ? '—' : it.valor === null ? ND : n(it.valor / 100, 2)) + '</div><div class="n"><i>m³</i>' + (cx ? '—' : it.m3 === null || it.fis === null ? ND : n(it.m3 * it.fis, 2)) + '</div></div></div>';
+  }).join('');
+  $('mais').hidden = itens.length >= total; $('mais').textContent = 'Mostrar mais (' + n(total - itens.length) + ')';
+  $('vista').hidden = false;
+}
+const erro = (e) => diz(e.message, true);
+$('dia').onchange = () => { dia = $('dia').value; diz(''); abrir().catch(erro); };
+$('botoes').onclick = (e) => { const b = e.target.closest('[data-so]'); if (!b) return; so = b.dataset.so; abrir().catch(erro); };
+let pausa = null; $('q').oninput = () => { clearTimeout(pausa); pausa = setTimeout(() => abrir().catch(erro), 300); };
+$('mais').onclick = () => abrir(true).catch(erro);
+$('tirar').onclick = async () => { $('tirar').disabled = true; try { await api('/estoque-foto-tirar', { method: 'POST' }); esperando = true; await lista(); } catch (e) { $('tirar').disabled = false; diz(e.message, true); } };
+/* pelo fetch, e não por um link: a chave de quem abriu sem sessão vai no header, nunca no endereço */
+$('planilha').onclick = async () => {
+  $('planilha').disabled = true;
+  try {
+    const d = dia, r = await fetch(MOD + '/estoque-foto-planilha?dia=' + d, { credentials: 'same-origin', headers: COM_CHAVE }); if (!r.ok) throw new Error('não consegui baixar a planilha');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'estoque-' + MOD.slice(1).split('-')[0] + '-' + d + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (e) { diz(e.message, true); }
+  $('planilha').disabled = false;
+};
+lista().catch(erro);
+</script>
+</body>
+</html>

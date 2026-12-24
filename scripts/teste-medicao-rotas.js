@@ -139,7 +139,7 @@ function corpoDaRota(arq, mod, rota) {
   /* 15/11: a lista saiu do arquivo — virou configuração (lib/checkout/config-empresa, `portao.publicasExtras`) lida
      pela peça lib/checkout/portao-sessao. O que enganava a medição não existe mais no arquivo; se voltar, revisar junto */
   assert.ok(!/p === '\/good-checkout-offline\/[\w-]+' \|\|/.test(s), 'a lista de exceções do portão voltou pro arquivo — revisar a medição de rotas junto');
-  assert.strictEqual(require('../lib/checkout/portao-sessao').publicasDe(require('../lib/checkout/config-empresa').configCheckout('good')).length, 38, 'a lista pública da GOOD mudou de tamanho (38 desde 23/12: /dre, /dre-configuracao e /dre-lancamentos, as páginas do DRE com auth própria na rota — nas três; 35 desde 16/11: /shopee-devolucao e /shopee-semear entraram — peça das três; 33 desde 15/11: /qz-sign saiu — Codex P2-2; /icone.png e /manifest.webmanifest entraram — rotas-pwa) — revisar a medição de rotas junto');
+  assert.strictEqual(require('../lib/checkout/portao-sessao').publicasDe(require('../lib/checkout/config-empresa').configCheckout('good')).length, 39, 'a lista pública da GOOD mudou de tamanho (39 desde 24/12: /estoque-foto, a página da foto do estoque — nas três; 38 desde 23/12: /dre, /dre-configuracao e /dre-lancamentos, as páginas do DRE com auth própria na rota — nas três; 35 desde 16/11: /shopee-devolucao e /shopee-semear entraram — peça das três; 33 desde 15/11: /qz-sign saiu — Codex P2-2; /icone.png e /manifest.webmanifest entraram — rotas-pwa) — revisar a medição de rotas junto');
 }
 
 /* o corpo real de /backfill-status tinha 6 linhas; a medição errada pegava a lista de exceções
