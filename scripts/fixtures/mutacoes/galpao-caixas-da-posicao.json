@@ -438,8 +438,8 @@
   {
    "nome": "(Codex #1231) onde é contado pelas caixas, o total ainda tem que fechar em caixas inteiras",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd, $('msgQtd'))",
-   "para": "porCaixaDoCampo($('fPorCaixa'), qtd, $('msgQtd'))"
+   "de": "porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd - sol.soltas, $('msgQtd'))",
+   "para": "porCaixaDoCampo($('fPorCaixa'), qtd - sol.soltas, $('msgQtd'))"
   },
   {
    "nome": "(Codex #1231) o produto sem caixa com código também pula as caixas inteiras",

@@ -166,8 +166,8 @@
   {
    "nome": "l14 a mensagem sem dizer que foi acima",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') +",
-   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + caixasDe(qtd, porCaixa) + ')' : '') +"
+   "de": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + OQueVai.contadoTxt(qtd, porCaixa, semEan && semEan.soltas) + ')' : '') + (acima ? ' (acima do Bling — confirmado)' : '') +",
+   "para": "await recarregar('✅ ' + sku + ': ' + qtd + ' em ' + cod + (master && qtd > 0 ? ' (📦 caixa master fechada' + OQueVai.contadoTxt(qtd, porCaixa, semEan && semEan.soltas) + ')' : '') +"
   },
   {
    "nome": "p1 o acima confirmado vai no aprovar os marcados",

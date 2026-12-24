@@ -149,6 +149,12 @@
    "arquivo": "lib/galpao-juntar.js",
    "de": "    if (FormaItem.soltasDe(it)) return null;",
    "para": "    if (false) return null;"
+  },
+  {
+   "nome": "t1 a contagem do rol etiqueta sozinha mesmo com soltas junto",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x))",
+   "para": "(master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x))"
   }
  ]
 }
