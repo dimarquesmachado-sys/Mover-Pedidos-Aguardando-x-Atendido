@@ -46,7 +46,7 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
     assert.deepStrictEqual(['2026-01', '2026-12', '2027-01', '2028-06'].map((m) => DC.regimeDoMes(c, m).regime), ['simples', 'simples', 'presumido', 'presumido']);
     assert.strictEqual(DC.regimeDoMes(c, '2025-12').configure, true, 'antes do primeiro regime: configure');
     assert.throws(() => DC.regimeDoMes(c, '2027-13'));
-    assert.deepStrictEqual(DC.pendencias(c, '2026-12'), ['Faltam os tributos do Lucro Presumido de 01/2027']);
+    assert.deepStrictEqual(DC.pendencias(c, '2026-12'), [], 'os tributos da lei já vêm prontos (lib/dre-tributos): não ter nenhum à mão não é pendência');
     recusa(muda(a, (x) => { x.regimes.push({ regime: 'simples', de: '2027-01' }); }), 400, /dois começando em 01\/2027/);
     recusa(muda(a, (x) => { x.regimes[0].regime = 'toString'; }), 400, /escolha o regime/);
     recusa(muda(a, (x) => { x.regimes[0].de = '2026-1'; }), 400, /a partir de que mês/); }
@@ -169,7 +169,7 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
     await new Promise((s) => setImmediate(s));
     ouvintes.click({ target: { closest: () => ({ disabled: false, dataset: { acao: 'salvar' } }) } });
     await new Promise((s) => setImmediate(s));
-    assert.deepStrictEqual(pedidos.map(([u, o]) => [u, o.headers['x-admin-key']]), [['/g/dre-config-ler', chave], ['/g/dre-config-salvar', chave]]);
+    assert.deepStrictEqual(pedidos.map(([u, o]) => [u, o.headers['x-admin-key']]), [['/g/dre-config-ler', chave], ['/g/dre-tributos-ler', chave], ['/g/dre-config-salvar', chave], ['/g/dre-tributos-ler', chave]]);
     assert.deepStrictEqual(enderecos, chave ? ['/g/dre-configuracao'] : []);
     assert.ok(els.regimes.innerHTML.includes('>Lucro Presumido</option>') && els['carta-tributos'].hidden === false && els.msg.textContent === '✓ salvo');
   }

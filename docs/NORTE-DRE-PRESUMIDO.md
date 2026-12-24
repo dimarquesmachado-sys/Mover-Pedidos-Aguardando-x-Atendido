@@ -29,7 +29,7 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 | # | Passo | Aceite | Estado |
 |---|---|---|---|
 | P1 | **A conta do IRPJ e da CSLL** (`lib/dre-presumido.js`): adicional pela base, presunção maior, sobra, acerto do ano, provisão do mês | as tabelas do pedido, ao centavo; a CSLL do 1º trimestre com excedente sai "em revisão" | **entregue** |
-| P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só na Girassol | a fazer |
+| P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só onde o regime é o Presumido (hoje, a Girassol) | **entregue** |
 | P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | a fazer |
 | P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | a fazer |
 | P5 | **Os impostos pela nota (XML)**: ICMS, DIFAL, FCP, IPI, PIS, Cofins, CBS e IBS por item; cancelamento, devolução, nota repetida | ver primeiro de onde o XML sai sem gastar a cota do Bling; a cobertura é dita | a fazer: começa medindo a fonte |
@@ -44,3 +44,13 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 - **A diferença a favor no acerto do ano** sai em `ajustes`, por trimestre. O trimestre fechado não muda; deduzir, compensar ou pedir de volta
   é com a contabilidade.
 - **Trimestre sem a receita** zera a sobra conhecida e impede o acerto do ano: a tela tem que dizer.
+
+## Decidido no P2
+
+- **O ponto de partida é o dos dois arquivos do dono** ("configura agora inicialmente exatamente conforme o apontamento"), com as referências do
+  ICMS (18%, 4%, 7% e 12%) e do PIS/Cofins-Importação. As exceções por produto e a tabela das 27 UFs são do P6; a importação por lote, do P7.
+- **O que se edita manda** ("se a Contabilidade falar que é X, eu entro no sistema e altero e passa a valer X"): vale do mês escolhido em diante,
+  mesmo que a lei troque aquele número depois; a prévia avisa da troca. O que não foi editado segue a lei — mudar o percentual do PIS em
+  janeiro não o segura depois de fevereiro.
+- O padrão mora em `lib/dre-tributos.js`; o arquivo da empresa guarda só as mudanças. Não há instalação que duplique ou desfaça edição.
+- CBS e IBS de 2028 ficam em branco de propósito: em dezembro de 2027 a configuração cobra. A CBS que a pessoa tiver editado continua valendo.
