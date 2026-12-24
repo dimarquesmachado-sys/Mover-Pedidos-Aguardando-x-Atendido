@@ -68,7 +68,7 @@
   {
    "nome": "m11 o previsto do motoboy pede confirmação",
    "arquivo": "lib/dre-resultado.js",
-   "de": "&& ['despesa', 'receita', 'retirada'].includes(cat.get(l.categoria).tipo)",
+   "de": "&& (['despesa', 'receita', 'retirada'].includes(cat.get(l.categoria).tipo) || cat.get(l.categoria).soma)",
    "para": ""
   },
   {

@@ -31,8 +31,8 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 | P1 | **A conta do IRPJ e da CSLL** (`lib/dre-presumido.js`): adicional pela base, presunção maior, sobra, acerto do ano, provisão do mês | as tabelas do pedido, ao centavo; a CSLL do 1º trimestre com excedente sai "em revisão" | **entregue** |
 | P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só onde o regime é o Presumido (hoje, a Girassol) | **entregue** |
 | P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | **entregue** |
-| P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | P4a, o apurado: **entregue**. P4b, as guias pagas: a fazer |
-| P5 | **Os impostos pela nota (XML)**: ICMS, DIFAL, FCP, IPI, PIS, Cofins, CBS e IBS por item; cancelamento, devolução, nota repetida | ver primeiro de onde o XML sai sem gastar a cota do Bling; a cobertura é dita | a fazer: começa medindo a fonte |
+| P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | P4a, o apurado: **entregue**. P4b, crédito, guia e saldo: **entregue** |
+| P5 | **O leitor de XML** (o dono, 24/12: "puxar pra dentro do nosso sistema as NF que o mlivre emitir … um lugar pra subir os XML e aí sim rodar ler eles tudo"): NF-e de venda, devolução, compra e importação, CT-e e NFS-e; por upload (muitos de uma vez, ou zip) e, sozinho, as que o Mercado Livre emite | por item, com cancelamento e nota repetida contada uma vez; débito e crédito saem da nota e batem com o da contabilidade, ou a diferença é dita nota a nota; sem guardar CPF | a fazer: P5a o leitor e o upload; P5b as do Mercado Livre |
 | P6 | **ICMS por estado**: 4% / 7% / 12% na saída, 18% em SP, DIFAL e FCP das 27 UFs; o DIFAL que o ML já cobra uma vez só | T1 a T3 do pedido; UF ou item sem regra validada aparece com o faturamento afetado | a fazer: a tabela das UFs precisa de fonte validada |
 | P7 | **Créditos e estoque**: inventário de 31/12, importação por lote, ST de SP em 01/04/2027, créditos de CBS sobre comissão, Ads e frete | T4 e T5; crédito sem documento é zero; saldo por tributo, sem misturar | a fazer |
 | P8 | **O simulador jan–fev × mar–dez** por SKU, canal e UF, com 90 dias de venda | não muda preço nem anúncio; diz a cobertura | a fazer, depois do P5 e P6 |
@@ -74,3 +74,15 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 - **O DIFAL que o Mercado Livre cobra** sai da soma quando o DIFAL do mês é informado: a tela pede pra somar os dois no campo.
 - IRPJ e CSLL são do trimestre: a diferença entre o apurado e o estimado cai no 3º mês, e os dois primeiros não mudam.
 - Os impostos da venda são os do mês inteiro, inclusive das vendas ainda fora da margem (como já era com a guia do Simples), com aviso.
+
+## Decidido no P4b
+
+- **Crédito e guia são lançamentos**, em categorias fixas que só aparecem pra quem tem mês no Lucro Presumido: já têm anexo, previsto/confirmado e
+  histórico. Crédito previsto = a conferir; confirmado = validado, e só esse abate.
+- **Cada crédito só abate o seu imposto**: ICMS de SP não paga DIFAL, FCP nem ST; CBS não paga IBS. O que sobra passa pro mês seguinte.
+- **A guia dá baixa e nunca é despesa.** Juros e multa são despesa do mês em que foram pagos. Uma despesa chamada "GNRE", "DARF IRPJ"… é avisada.
+- **Crédito de frete e serviço soma no resultado; o de compra, importação e estoque não**: ele barateia a mercadoria, e falta saber se o custo do
+  Bling já está sem o ICMS e o IPI (pergunta em aberto pro dono e pra contabilidade).
+- **GNRE**: o Bling gera GNRE e DARE-SP sozinho quando a nota é autorizada (opção "Lançar GNREs e DARE ao emitir nota") e paga pela Bling Conta, com
+  autorização no aplicativo (ajuda.bling.com.br, artigo do DARE-SP, lido em 24/12/2026). Com a inscrição estadual no destino o DIFAL passa a ser
+  mensal. No DRE o DIFAL é o da venda nos dois casos: muda só como se paga. Ler as GNREs pagas do Contas a Pagar do Bling fica pra depois do P5.
