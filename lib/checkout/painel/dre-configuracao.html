@@ -280,11 +280,11 @@ document.addEventListener('click', (ev) => {
 });
 
 /* ── a inscrição estadual por estado (lib/dre-ie): grava na hora, separada do Salvar de baixo */
-let ie = null; const ieSel = new Set(), diaBR = (d) => d.split('-').reverse().join('/');
+let ie = null, diaPreenchido = null; const ieSel = new Set(), diaBR = (d) => d.split('-').reverse().join('/');
 const ieDiz = (t, tipo) => { $('ie-msg').textContent = t || ''; $('ie-msg').className = 'msg' + (tipo ? ' ' + tipo : ''); };
 const ieAberta = (u) => { const l = ie.ufs[u] || [], x = l[l.length - 1]; return x && x.ate === null ? x : null; };
 /* um estado só: vêm a data e o número dele, pra pôr o número sem trocar a data */
-function escolheuIE(){ const x = ieSel.size === 1 ? ieAberta(Array.from(ieSel)[0]) : null; $('ie-numero').value = (x && x.numero) || ''; if (x) $('ie-dia').value = x.de; }
+function escolheuIE(){ const x = ieSel.size === 1 ? ieAberta(Array.from(ieSel)[0]) : null; $('ie-numero').value = (x && x.numero) || ''; diaPreenchido = null; if (x) { $('ie-dia').value = x.de; diaPreenchido = x.de; } }
 function desenharIE(){
   $('ie-ufs').innerHTML = ie.todas.map((u) => { const l = ie.ufs[u] || [], x = l[l.length - 1], tem = !!x && x.ate === null, sel = ieSel.has(u);
     return '<button type="button" data-acao="ie-uf" data-uf="' + u + '" class="' + (tem ? 'tem' : '') + '" aria-pressed="' + sel + '">' + (tem ? '✓ ' : '') + u + (x ? '<small>' + (x.numero ? esc(x.numero) + ' · ' : '') + (tem ? 'desde ' + diaBR(x.de) : 'até ' + diaBR(x.ate)) + '</small>' : '') + '</button>'; }).join('');
@@ -298,8 +298,15 @@ async function lerIE(){ try { ie = await api('/dre-ie-ler'); desenharIE(); } cat
 async function gravarIE(tem){
   if (ocupado || !ieSel.size) return;
   if (!$('ie-dia').value) { ieDiz('Diga a partir de que dia', 'erro'); return; }
+  /* 24/12/2026 (Codex): a data preenchida é o INÍCIO do cadastro, só pra editar o número. "Não tem" com ela apagaria o
+     período inteiro (lib/dre-ie: dia <= início) e as vendas passadas virariam GNRE por venda: encerrar vale de hoje em diante. */
+  let dia = $('ie-dia').value;
+  if (!tem) {
+    if (dia === diaPreenchido) { dia = MES_HOJE + '-' + String(AGORA.getDate()).padStart(2, '0'); $('ie-dia').value = dia; }
+    else if (Array.from(ieSel).some((u) => { const x = ieAberta(u); return x && dia <= x.de; }) && !confirm('Essa data é do início do cadastro ou antes: apaga o período inteiro e muda as vendas passadas. Apagar mesmo?')) return;
+  }
   ocupado = true; $('carta-ie').inert = true;
-  try { ie = await api('/dre-ie-gravar', Object.assign({ revisao: ie.revisao, ufs: Array.from(ieSel), tem, dia: $('ie-dia').value }, tem && ieSel.size === 1 ? { numero: $('ie-numero').value } : {})); ieSel.clear(); desenharIE(); ieDiz('✓ gravado', 'ok'); }
+  try { ie = await api('/dre-ie-gravar', Object.assign({ revisao: ie.revisao, ufs: Array.from(ieSel), tem, dia }, tem && ieSel.size === 1 ? { numero: $('ie-numero').value } : {})); ieSel.clear(); diaPreenchido = null; desenharIE(); ieDiz('✓ gravado', 'ok'); }
   catch (e) { ieDiz('Não gravou: ' + e.message, 'erro'); }
   finally { ocupado = false; $('carta-ie').inert = false; }
 }
