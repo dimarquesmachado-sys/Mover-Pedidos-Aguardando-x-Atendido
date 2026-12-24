@@ -150,6 +150,17 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     r = await pedir('joao', 'POST', corpo);
     assert.deepStrictEqual([r.st, r.o.ok, typeof r.o.erro], [st, false, 'string'], 'recusa: ' + JSON.stringify(corpo));
   }
+  /* Codex #1700: o envio PARCIAL (só o peso, ou só a medida) é conferido contra o que a caixa já tem */
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, medida: { l: 1, a: 2, p: 3 } });
+  assert.strictEqual(r.st, 200, 'só a medida (sem confere): grava');
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, kg: 1, confere: true });
+  assert.deepStrictEqual([r.st, Array.isArray(r.o.confirmar)], [409, true], 'só o peso: confere contra a medida já gravada (1 kg em 1×2×3 cm) e pede confirmação');
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, kg: 1, confere: true, confirmo: true });
+  assert.strictEqual(r.st, 200, 'confirmado: grava');
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, kg: '1500', confere: true, confirmo: true });
+  assert.ok(r.st !== 400 || !/peso inválido/.test(r.o.erro || ''), 'a caixa aceita 4 dígitos de kg');
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, kg: null });
+  r = await pedir('joao', 'POST', { sku: 'GH1T', parte: 2, medida: null });
   assert.strictEqual((await pedir('admin', 'POST', { sku: 'GH1T', volumes: 2 }, {}, '/good-checkout-offline/produto-volumes')).st, 200, 'a rota dos volumes continua a de sempre');
   assert.strictEqual((await pedir('joao', 'POST', { sku: 'GH1T', volumes: 3 }, {}, '/good-checkout-offline/produto-volumes')).st, 403, '(e marcar os volumes continua só do admin)');
   /* o produto da VIZINHA: grava no registro DELA — só a vizinha de verdade */
@@ -272,7 +283,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   { const g = INV.caixaPMGravada(prod, 1, { kg: 37.5 }); assert.deepStrictEqual([g.vol_caixas, prod.vol_caixas[1], g.sku], [{ 1: { kg: 37.5 }, 2: prod.vol_caixas[2] }, undefined, 'GH1T'], 'gravou: outro objeto com a caixa nova; o da busca não é mexido');
     assert.deepStrictEqual(INV.caixaPMGravada(g, 1, null).vol_caixas, { 2: prod.vol_caixas[2] }, 'apagou: a caixa sai'); }
   const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
-  assert.ok(html.includes("    INV.caixaPMHtml(p) +") && html.includes("else if (a === 'cxpm-salvar') salvarCaixaPM();") && html.includes("const j = await api('/produto-volumes-caixa', Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p)));"), 'o 📍 Mapeamento mostra, abre e grava — com a dona do produto');
+  assert.ok(html.includes("    PesoMedida.html(p, atual.defeito) +") && /* (24/12: a linha da caixa sai junto do quadro que a pede — painel/peso-medida-galpao) */ fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'peso-medida-galpao.js'), 'utf8').includes("? INV.caixaPMHtml(p) : ''") && html.includes("else if (a === 'cxpm-salvar') salvarCaixaPM();") && html.includes("const j = await api('/produto-volumes-caixa', Object.assign({ sku: c.base, parte: c.n }, l.corpo, dono(p)));"), 'o 📍 Mapeamento mostra, abre e grava — com a dona do produto');
   /* a 🔎 Buscar produto (painel-volumes, como o navegador roda) */
   { const cx = { console, esc: (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
     vm.createContext(cx);
