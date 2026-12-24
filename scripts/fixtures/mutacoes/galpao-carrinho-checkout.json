@@ -56,8 +56,8 @@
   {
    "nome": "r2 o erro vira 200",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "      const r = caixasDoPedido(path.join(CACHE_DIR, 'galpao-separacao.json'), urlObj.searchParams.get('id') || '');\n      json(res, r.ok ? 200 : 500, r);",
-   "para": "      const r = caixasDoPedido(path.join(CACHE_DIR, 'galpao-separacao.json'), urlObj.searchParams.get('id') || '');\n      json(res, 200, r);"
+   "de": "if (m.length) r.medir = m; }\n      json(res, r.ok ? 200 : 500, r);",
+   "para": "if (m.length) r.medir = m; }\n      json(res, 200, r);"
   },
   {
    "nome": "p1 pergunta sem o WMS",
@@ -158,8 +158,8 @@
   {
    "nome": "b6 (item 4B) o produto passa antes da caixa",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "  if (!falta.length) return false;",
-   "para": "  if (true) return false;"
+   "de": "  if (!falta.length) return typeof medirNoBipe",
+   "para": "  if (true) return typeof medirNoBipe"
   },
   {
    "nome": "b7 (item 4B) a busca abre pedido de fora da fila",

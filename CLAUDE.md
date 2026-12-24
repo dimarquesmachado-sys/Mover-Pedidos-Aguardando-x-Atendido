@@ -22,6 +22,8 @@ faz, testa no ar e mergeia os PRs.
   no título do PR e a linha dela é atualizada lá (o dono, 23/12/2026: "Assim outra conversa consegue ler, saber o q foi feito").
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
+- `docs/PASSAGEM-INDICADORES-ML-MP.md` — o que já foi medido do custo real do ML e do extrato do Mercado Pago (estado, números
+  de referência, armadilhas): leia antes de continuar essa frente.
 - `docs/NORTE-DRE.md` — o DRE de cada empresa (só do admin): o regime tributário por empresa, lançamentos com anexo, a
   cascata do mês, a exportação pra contabilidade — a fila de PRs (D0 a D10) e o que o Jodda entrega, medido.
 - `docs/NORTE-DRE-PRESUMIDO.md` — o Lucro Presumido da Girassol em 2027: o que foi conferido na lei, com a fonte, e a fila (P1 a P8).
