@@ -1,0 +1,75 @@
+{
+ "origem": "As notas × a contabilidade (P5a3)",
+ "_nota": "lib/dre-notas-apurado.js",
+ "testes": [
+  "scripts/teste-dre-notas-apurado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 não desconta a devolução",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "vendas - (devolucoes || 0)",
+   "para": "vendas"
+  },
+  {
+   "nome": "m2 imposto ausente vira zero",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "venda[k] === undefined ? null : venda[k]",
+   "para": "venda[k] === undefined ? 0 : venda[k]"
+  },
+  {
+   "nome": "m3 sem apurado vira zero",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "apurados[id].debito : null",
+   "para": "apurados[id].debito : 0"
+  },
+  {
+   "nome": "m4 compara o de teste",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": " || t.modo === 'teste'",
+   "para": ""
+  },
+  {
+   "nome": "m5 compara o que não se aplica",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "t.modo === 'fora' || ",
+   "para": ""
+  },
+  {
+   "nome": "m6 folga maior",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "FOLGA = 100",
+   "para": "FOLGA = 200"
+  },
+  {
+   "nome": "m7 sinal trocado",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "apurado - notas,",
+   "para": "notas - apurado,"
+  },
+  {
+   "nome": "m8 acusa a devolução quando já bate",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": "bate === false && !!devolucoes",
+   "para": "!!devolucoes"
+  },
+  {
+   "nome": "m9 compara fora do Presumido",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!g.ok || g.regime !== 'presumido') return null;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "m10 apurado estragado vira vazio",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "return !t.ok || !a.ok ? { erro: t.ok ? a.erro : t.erro } :",
+   "para": "return !t.ok ? { erro: t.erro } : !a.ok ? { tributos: DT.doMes(c.config, t.estado, m), apurados: {} } :"
+  },
+  {
+   "nome": "m11 acusa devolução sem devolução",
+   "arquivo": "lib/dre-notas-apurado.js",
+   "de": " && !!devolucoes && Math.abs(apurado - vendas) <= FOLGA",
+   "para": " && !!devolucoes"
+  }
+ ]
+}
