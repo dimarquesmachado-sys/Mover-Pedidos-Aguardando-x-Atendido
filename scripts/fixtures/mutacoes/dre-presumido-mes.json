@@ -26,7 +26,7 @@
   {
    "nome": "m4 sobra que não se conhece vira zero",
    "arquivo": "lib/dre-presumido-mes.js",
-   "de": "if (agora.excedente > 0 && antes.includes(null)) return",
+   "de": "if ((agora.excedente > 0 || (anterior && anterior.excedente > 0)) && antes.includes(null)) return",
    "para": "if (false) return"
   },
   {
@@ -98,7 +98,7 @@
   {
    "nome": "m16 tributos estragados viram o padrão",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "(t.ok ? DT.doMes(c.config, t.estado, m) : null)",
+   "de": "(t.ok ? DT.doMes(c.config, t.estado, m, visto) : null)",
    "para": "DT.doMes(c.config, t.estado || { revisao: 0, mudancas: [] }, m)"
   },
   {
@@ -106,6 +106,24 @@
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "v: sobre ? -sobre[k] : null",
    "para": "v: sobre ? sobre[k] : null"
+  },
+  {
+   "nome": "m18 a edição de depois muda o mês de antes",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "tributosDe(m, mes)[k]",
+   "para": "tributosDe(m)[k]"
+  },
+  {
+   "nome": "m19 o mês anterior com sobra desconhecida passa",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "|| (anterior && anterior.excedente > 0)",
+   "para": ""
+  },
+  {
+   "nome": "m20 mês sem lucro soma zero no ano",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "&& c && liq !== null)",
+   "para": "&& c)"
   }
  ]
 }

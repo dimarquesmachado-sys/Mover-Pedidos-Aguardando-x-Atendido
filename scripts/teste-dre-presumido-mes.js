@@ -8,7 +8,7 @@ const R = (x) => Math.round(x * 100);
 const conf = (regimes) => Object.assign(DC.padrao(), { regimes: regimes || [{ regime: 'simples', de: '2026-01' }, { regime: 'presumido', de: '2027-01' }] });
 const C = conf(), ZERO = { revisao: 0, mudancas: [] };
 const meses = (v, ano) => Object.fromEntries(v.map((x, i) => [(ano || 2027) + '-' + String(i + 1).padStart(2, '0'), x === null ? null : R(x)]));
-const lucro = (mes, v, o) => { o = o || {}; const c = o.config || C, e = o.estado || ZERO; return PM.lucro({ mes, hoje: o.hoje || '2029-01-05', regimeDe: (m) => DC.regimeDoMes(c, m), tributosDe: (m) => DT.doMes(c, e, m), receitas: meses(v, +mes.slice(0, 4)) }); };
+const lucro = (mes, v, o) => { o = o || {}; const c = o.config || C, e = o.estado || ZERO; return PM.lucro({ mes, hoje: o.hoje || '2029-01-05', regimeDe: (m) => DC.regimeDoMes(c, m), tributosDe: (m, visto) => DT.doMes(c, e, m, visto), receitas: meses(v, +mes.slice(0, 4)) }); };
 const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}, liga: liga === undefined ? null : liga, restaura: false });
 
 (async () => {
@@ -40,10 +40,15 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
         if (e === ZERO) { const a = P.ano({ ano: 2027, trimestres: [1, 2, 3, 4].slice(0, q).map((i) => ({ receita: [1, 2, 3].reduce((x, k) => x + R(v[i * 3 - 4 + k]), 0) })) }).trimestres[q - 1]; assert.deepStrictEqual([rs[2].irpj.conta.total, rs[2].csll.conta.total, rs[2].excedente], [a.irpj.total, a.csll.total, a.excedente], 'e a de lib/dre-presumido'); } } }
     const m = ['2027-04', '2027-05'].map((x) => lucro(x, Q1.concat([100000, 100000]), { estado })); assert.deepStrictEqual([m[0].irpj.mes, m[1].irpj.antes, m[1].irpj.conta.aliquota], [R(1200), R(1200), 140000], 'o mês que já passou não muda'); }
 
+  /* o acréscimo editado pra depois não mexe no mês de antes; a troca que a LEI marcou pra março continua à vista em janeiro (Codex #1653) */
+  { const e = { revisao: 1, mudancas: [muda('irpj', '2027-02', { acrescimo: 0 })] }, v = [1500000, 0, 0], jan = lucro('2027-01', v, { estado: e }), fev = lucro('2027-02', v, { estado: e });
+    assert.deepStrictEqual([jan.irpj.mes, fev.irpj.antes, jan.irpj.mes], [lucro('2027-01', v).irpj.mes, jan.irpj.mes, R(29000)]); assert.ok(jan.csll.conta.em_revisao > 0 && fev.avisos.some((t) => /^O IRPJ deste trimestre pode/.test(t))); }
+
   /* ═══ C ═══ */
   const nao = (r, re) => assert.ok(r.ok === false && re.test(r.motivo), JSON.stringify(r).slice(0, 200));
   nao(lucro('2027-02', [100, null]), /vendas de 02\/2027/); nao(lucro('2027-02', [null, 100]), /vendas de 01\/2027/);
   nao(lucro('2027-06', [null, 0, 0, 1500000, 0, 0]), /quanto sobrou/);
+  nao(lucro('2027-05', [null, 0, 0, 1500000, -500000]), /quanto sobrou/);   /* o mês anterior é que passava do limite */
   assert.ok(lucro('2027-06', [null, 0, 0, 100000, 0, 0]).ok, 'dentro do limite, a sobra que não se conhece não muda nada');
   nao(lucro('2027-05', [1, 1, 1, 1, 1], { config: conf([{ regime: 'simples', de: '2026-01' }, { regime: 'presumido', de: '2027-04' }]) }), /01\/2027 o regime não era/);
   assert.deepStrictEqual([lucro('2027-02', [-50, 20]).irpj.mes, lucro('2027-01', [0]).csll.mes], [0, 0], 'só devolução: não há imposto negativo');
@@ -88,12 +93,14 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   /* ═══ F ═══ */
   const html = require('../lib/checkout/painel/dre').renderizar({ LOGO: '/l', PREFIXO: '/g', NOME: 'G' }), js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')), els = {};
   const el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', setAttribute() {}, append() {}, after() {} });
-  const tela = new Function('document', 'window', 'location', 'history', 'fetch', js + '\nreturn { linhasDoMes, linhasDaConta, tocou, noOutro };')({ getElementById: el, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, {}, { search: '', pathname: '/g/dre' }, { replaceState() {} },
+  const tela = new Function('document', 'window', 'location', 'history', 'fetch', js + '\nreturn { desenharAno, linhasDoMes, linhasDaConta, tocou, noOutro };')({ getElementById: el, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, {}, { search: '', pathname: '/g/dre' }, { replaceState() {} },
     async (u) => ({ ok: true, status: 200, json: async () => (/config/.test(u) ? { ok: true, config: C } : /lancamentos/.test(u) ? { ok: true, mes: '2027-02', lancamentos: [] } : pede(u.split('=')[1])) }));
   for (const mes of ['2027-01', '2027-02', '2027-03']) { rev = 0; d = await pede(mes); assert.ok(tela.linhasDoMes(d, 'confirmado').filter((l) => l.id === 'irpj' || l.id === 'csll').every((l) => l.v !== null && / \(provisão\)/.test(l.nome)) && tela.linhasDaConta(d, 'venda').every((l) => l.v === null && l.nota)); }
   for (const t of ['icms', 'difal', 'fcp', 'icms-st', 'ipi']) DT.gravar(DT.arquivo(dir), C, { revisao: rev++, acao: 'mudar', tributo: t, de: '2027-01', liga: false, motivo: 'teste' }, 'chefe');
   d = await pede('2027-02'); { let s = 0; const l = tela.linhasDoMes(d, 'confirmado'); for (const x of l) if (x.total) assert.strictEqual(x.v, s, x.nome); else s += x.v; assert.ok(l.some((x) => x.nome === 'Lucro antes do IRPJ e da CSLL')); }
   { const l = tela.linhasDaConta(d, 'irpj'); assert.deepStrictEqual(l.map((x) => [x.nome, x.v]).filter((x) => /Receita|Total|contado|Deste/.test(x[0])), [['Receita do 1º trimestre até aqui', '360.000,00'], ['Total do trimestre até aqui', '4.320,00'], ['Já contado nos meses anteriores', '2.160,00'], ['Deste mês', '2.160,00']]); }
+  { const semLucro = JSON.parse(JSON.stringify(d)); for (const k of ['confirmado', 'com_previsto']) semLucro.resultado[k].lucro_liquido = null;
+    tela.desenharAno([['2027-02', semLucro]], null); assert.ok(!/Soma<\/span>/.test(els['vista-ano'].innerHTML), 'mês sem lucro não entra na soma como zero'); tela.desenharAno([['2027-02', d], ['2027-01', semLucro]], null); assert.ok(/Somados: 1 mês/.test(els['vista-ano'].innerHTML)); }
   for (let i = 0; i < 60; i++) await new Promise((k) => setImmediate(k));
   assert.ok(/IRPJ \(provisão\)/.test(els.cascata.innerHTML) && /data-tipo="conta" data-id="venda"/.test(els.cascata.innerHTML));
   tela.tocou({ dataset: { tipo: 'conta', id: 'csll' } }); for (let i = 0; i < 6; i++) await new Promise((k) => setImmediate(k));
