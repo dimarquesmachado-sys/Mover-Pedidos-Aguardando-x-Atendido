@@ -34,8 +34,8 @@
    "velha": ""
   },
   {
-   "nova": "if (require('../ml-billing-mapa').entraNaComissao(t.c, t.t)) comDe[t.o] = Math.round(((comDe[t.o] || 0) + t.v) * 100) / 100;   // 05/08: parcelamento e custo DA VENDA (doc do ML), entra junto — menos o que o COMPRADOR paga (23/12: lib/ml-billing-mapa › entraNaComissao)",
-   "velha": "if (t.c === 'comissao' || t.c === 'mp' || t.c === 'parcelamento' || t.c === 'antecipacao') comDe[t.o] = Math.round(((comDe[t.o] || 0) + t.v) * 100) / 100;   // 05/08: parcelamento e custo DA VENDA (doc do ML), entra junto"
+   "nova": "          /* 05/08: parcelamento é custo DA VENDA (doc do ML), entra junto. 23/12: menos o que o COMPRADOR paga — o acréscimo do\n             parcelamento e a parte dele no envio (a regra única: lib/ml-billing-mapa › novoSomador) */\n          const _somaBill = require('../ml-billing-mapa').novoSomador({ comPack: false });\n          for (const t of Object.values(bill.tarifas || {})) { if (t && t.o) _somaBill.soma(t); }\n          const { com: comDe, fre: freDe } = _somaBill.fecha();\n",
+   "velha": "          const comDe = {}, freDe = {};\n          for (const t of Object.values(bill.tarifas || {})) {\n            if (!t.o) continue;\n            if (t.c === 'comissao' || t.c === 'mp' || t.c === 'parcelamento' || t.c === 'antecipacao') comDe[t.o] = Math.round(((comDe[t.o] || 0) + t.v) * 100) / 100;   // 05/08: parcelamento e custo DA VENDA (doc do ML), entra junto\n            if (t.c === 'frete') freDe[t.o] = Math.round(((freDe[t.o] || 0) + t.v) * 100) / 100;\n          }\n"
   }
  ]
 }

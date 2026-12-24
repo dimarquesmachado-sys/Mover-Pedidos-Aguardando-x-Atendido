@@ -581,8 +581,8 @@
   {
    "nome": "t1 a Contagem Total não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "+ lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
-   "para": "+ (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')"
+   "de": "+ lancou(j) + (master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
+   "para": "+ (master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')"
   },
   {
    "nome": "t2 o produto novo na posição não leva o lançamento pra barra",

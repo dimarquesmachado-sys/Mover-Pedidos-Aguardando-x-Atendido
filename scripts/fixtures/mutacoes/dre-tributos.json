@@ -1,0 +1,177 @@
+{
+ "origem": "Os tributos do Lucro Presumido já configurados (P2) — o dono, 23/12",
+ "_nota": "lib/dre-tributos.js, a rota e a tela",
+ "testes": [
+  "scripts/teste-dre-tributos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a lei de março troca o editado",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (!meus.has(k)) r.campos[k]",
+   "para": "if (true) r.campos[k]"
+  },
+  {
+   "nome": "m2 editar o percentual segura o PIS",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "r.campos[k] = q.muda.campos[k]; meus.add(k);",
+   "para": "r.campos[k] = q.muda.campos[k]; meus.add(k); meus.add('modo');"
+  },
+  {
+   "nome": "m3 o desligado volta em março",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (q.muda.liga === false) desligado = true;",
+   "para": "if (q.muda.liga === false) r.modo = 'fora';"
+  },
+  {
+   "nome": "m4 restaurar não solta o editado",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "aMao = false; meus = new Set(); }",
+   "para": "aMao = false; }"
+  },
+  {
+   "nome": "m5 CBS conta em janeiro",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "{ de: '2027-01', modo: 'teste', campos: { percentual: 10.4 } }",
+   "para": "{ de: '2027-01', modo: 'conta', campos: { percentual: 10.4 } }"
+  },
+  {
+   "nome": "m6 PIS continua em março",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "campos: { percentual: 0.65 } }, { de: '2027-03'",
+   "para": "campos: { percentual: 0.65 } }, { de: '2027-04'"
+  },
+  {
+   "nome": "m7 2028 herda a CBS sem avisar",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "{ de: '2028-01', modo: 'falta', campos: { percentual: null } }",
+   "para": "{ de: '2028-01', modo: 'conta', campos: { percentual: 10.4 } }"
+  },
+  {
+   "nome": "m8 a prévia grava",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "  if (q.previa === true) return",
+   "para": "  if (q.previa === 1) return"
+  },
+  {
+   "nome": "m9 sem motivo grava",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (!motivo && q.previa !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m10 mês do Simples aceita",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (!g.ok || g.regime !== 'presumido') recusar(",
+   "para": "if (!g.ok) recusar("
+  },
+  {
+   "nome": "m11 sem 409",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (q.revisao !== estado.revisao)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m12 ordem de gravação e não do mês",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "a.de < b.de ? -1 : a.de > b.de ? 1 : a.ordem - b.ordem",
+   "para": "a.ordem - b.ordem"
+  },
+  {
+   "nome": "m13 o em branco à mão apaga o padrão",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (q.mao[k] !== null && camposDe(t).includes(k))",
+   "para": "if (camposDe(t).includes(k))"
+  },
+  {
+   "nome": "m14 não avisa da lei",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "lei.push({ de: m,",
+   "para": "[].push({ de: m,"
+  },
+  {
+   "nome": "m15 estragado é lido",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "d.revisao !== d.mudancas.length ||",
+   "para": ""
+  },
+  {
+   "nome": "m16 cadastra o PIS duas vezes",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (repete) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m17 cobra o que já vem pronto",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "(nome) => !!DT.jaVemPronto(nome)",
+   "para": "() => false"
+  },
+  {
+   "nome": "m18 tela repete o período igual",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "u.t.texto === t.texto &&",
+   "para": "false &&"
+  },
+  {
+   "nome": "m19 tela grava sem a pessoa dar o motivo",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "if (gravar && !editando.motivo.trim())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m20 restaurar olha só o mês",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "meses.every((m, i) => mesmos(eram[i], noMes(t, config, estado, m)))",
+   "para": "mesmos(antes, depois)"
+  },
+  {
+   "nome": "m21 a prévia esquece o cadastro à mão",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "ms.push(x.de, x.ate && seguinte(x.ate));",
+   "para": "ms.push(x.de);"
+  },
+  {
+   "nome": "m22 o nome da tela não vale",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "c === chave(t.nome) || t.nomes",
+   "para": "t.nomes"
+  },
+  {
+   "nome": "m23 junta por cima do buraco",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "colado(u.ate, p.de) &&",
+   "para": ""
+  },
+  {
+   "nome": "m24 à mão antes da lei some",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "&& camposDe(t).includes(k)) {",
+   "para": "&& tem(r.campos, k)) {"
+  },
+  {
+   "nome": "m25 ter um libera outro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "!(t.id && jaTinha.get(t.id) === n)",
+   "para": "![...jaTinha.values()].includes(n)"
+  },
+  {
+   "nome": "m26 liga sem o número",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (!tem(campos, k)) campos[k] = null;",
+   "para": "if (false) campos[k] = null;"
+  },
+  {
+   "nome": "m27 o IBS à mão some",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "if (t.id === 'ibs' && q.mao.percentual !== null)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m28 o ICMS à mão some calado",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "nao_entra: naoEntra,",
+   "para": "nao_entra: null,"
+  }
+ ]
+}

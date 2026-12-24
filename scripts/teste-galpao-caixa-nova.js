@@ -222,6 +222,27 @@ const folga = async () => { for (let i = 0; i < 30; i++) await new Promise((ok) 
       const volta = item(gira, 'A-01-01-02', 'G2');
       assert.deepStrictEqual([volta.qtd, !!(volta.lpn && volta.lpn.length), cx(novas[0]).em_branco, cx(novas[5]).em_branco, cx(novas[31]).em_branco], [360, false, true, true, true], 'desfeito: 360 sem código, as caixas em branco'); }
   }
+  /* 23/12 (6g4b — D22, o Codex #1645) — A POSIÇÃO COM SOLTAS JUNTO DAS CAIXAS não ganha código: 72 peças, caixas de 12, 12 soltas (5 caixas +
+     12 soltas) — dar código a "6 caixas de 12" faria das soltas uma caixa. Recusa dita, nada muda; e ela não entra na lista do 🏷️ Etiquetar */
+  { const M2 = { l: 46.5, a: 39, p: 29.5 };
+    assert.ok(gira.est.definir({ endereco: 'A-01-02-02', sku: 'G9', qtd: 72, master: true, por_caixa: 12, soltas: 12, medida: M2, quem: 'ana', agora: relogio += 1000 }).ok);
+    const antes = JSON.stringify(item(gira, 'A-01-02-02', 'G9'));
+    for (const cv of [{ caixas: 6, pecas: 12, medida: M2 }, { caixas: 5, pecas: 12, medida: M2 }]) {
+      const r = await nova(gira, { codigo: 'A-01-02-02', pedido: 'cx-soltas-' + cv.caixas, conteudo: { sku: 'G9', pecas: 12, medida: M2 }, quantas: 0, converter: cv });
+      assert.ok(r.st >= 400 && r.st < 500 && r.corpo.ok === false && /^A-01-02-02 tem 12 peça\(s\) solta\(s\) deste produto junto das caixas fechadas — a etiqueta com código é da posição só de caixas: leve as soltas pra outra posição \(➡️ Mover\) antes$/.test(r.corpo.erro), JSON.stringify([r.st, r.corpo]));
+    }
+    assert.strictEqual(JSON.stringify(item(gira, 'A-01-02-02', 'G9')), antes, 'nada mudou');
+    assert.deepStrictEqual([gira.est.caixasSemCodigo().itens.some((x) => x.sku === 'G9'), gira.est.caixasSemCodigo().itens.some((x) => x.sku === 'G2')], [false, true], 'fora da lista do 🏷️ Etiquetar (a só de caixas continua)');
+    /* e o 📏 Medir da posição com soltas (contada sem a medida): as caixas são as de (72 − 12) — mede, e as soltas ficam; o que não fecha, dito */
+    assert.ok(gira.est.definir({ endereco: 'A-01-02-02', sku: 'G9', qtd: 72, master: true, por_caixa: 12, soltas: 12, quem: 'ana', agora: relogio += 1000 }).ok);
+    { const sm = gira.est.caixasSemMedida().itens.find((x) => x.sku === 'G9');
+      assert.ok(sm, 'na lista do 📏 Medir');
+      const md = (pc) => gira.est.medirCaixa({ endereco: 'A-01-02-02', sku: 'G9', qtd: sm.qtd, contado_em: sm.contado_em, por_caixa: pc, medida: M2, quem: 'ana', agora: relogio += 1000 });
+      assert.strictEqual(md(7).erro, '72 peças menos as 12 soltas não fecham caixas de 7 — confira as caixas, ou reconte a posição');
+      assert.ok(md(12).ok, JSON.stringify(md(12)));
+      const it = item(gira, 'A-01-02-02', 'G9');
+      assert.deepStrictEqual([it.qtd, it.master, it.por_caixa, it.soltas, it.medida], [72, true, 12, 12, M2], 'medida, com as soltas no lugar'); }
+    assert.ok(gira.est.definir({ endereco: 'A-01-02-02', sku: 'G9', qtd: 0, quem: 'ana', agora: relogio += 1000 }).ok); }
   { const M2 = { l: 46.5, a: 39, p: 29.5 };
     /* a conta das daqui não fecha com a de lá: recusa — nada muda, os números voltam */
     assert.ok(gira.est.definir({ endereco: 'A-01-02-01', sku: 'G7', qtd: 60, master: true, por_caixa: 12, medida: M2, quem: 'ana', agora: relogio += 1000 }).ok, 'G7: 60 sem código (5 caixas de 12)');

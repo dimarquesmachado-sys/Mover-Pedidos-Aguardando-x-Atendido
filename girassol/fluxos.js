@@ -19,6 +19,7 @@ const MAX_F2 = parseInt(process.env.MAX_PEDIDOS_F2 || '60');
 /* 20/10: trava e estado do F1/F2 vêm da peça única lib/fiscal/trava-fluxos (a trava solta sozinha se uma rodada
    ficar presa; o estado de cada rodada sai em /diagnostico/fluxos) */
 const _trava = require('../lib/fiscal/trava-fluxos').criarTravaFluxos('GIRASSOL');
+const _doDia = require('../lib/fiscal/tentativas-do-dia');
 const comGuard = _trava.comGuard;
 
 async function comTokenRenewable(fn) {
@@ -112,16 +113,8 @@ const _movidosPorNos = new Map();
 //     a virada, pra não ficar em ping-pong infinito com o Bling
 const REMOVE_MAX       = parseInt(process.env.F1_REMOVE_MAX || '8');
 const REMOVE_ESPERA_MS = parseInt(process.env.F1_REMOVE_ESPERA_MIN || '15') * 60000;
-const _reMove = new Map();   // idPedido -> { dia, n, ultimo, destravado, revisarEm }
-function _tentativas(id) {
-  const hoje = new Date().toISOString().slice(0, 10);
-  const r = _reMove.get(id);
-  if (r && r.dia === hoje) return r;
-  if (_reMove.size > 2000) { for (const [k, v] of _reMove) if (v.dia !== hoje) _reMove.delete(k); }
-  const novo = { dia: hoje, n: 0, ultimo: 0, destravado: false, desistiu: false };
-  _reMove.set(id, novo);
-  return novo;
-}
+/* 23/12/2026 (Codex A091): o "por dia" é o dia de São Paulo — em UTC o teto se renovava às 21h (lib/fiscal/tentativas-do-dia.js) */
+const _tentativas = _doDia.criarTentativasDoDia(() => ({ n: 0, ultimo: 0, destravado: false, desistiu: false }));   // idPedido -> { dia, n, ultimo, destravado, revisarEm }
 
 let _cursorF1 = 0;
 async function _fluxo1(token) {
@@ -294,16 +287,8 @@ let _cursorF2 = 0;
    mostra no ATENDIDO. Pedido que reaparece no AGUARDANDO volta a ser tentado (as rodadas do F2 são horas separadas), com
    o mesmo teto diário do F1 (F1_REMOVE_MAX); a hora do nosso move fica pra provar o desfeito no log. */
 const _atendidosPorNos = new Map();   // id -> { em, numero }
-const _tentF2 = new Map();            // id -> { dia, n }
-function _tentativasF2(id) {
-  const hoje = new Date().toISOString().slice(0, 10);
-  const r = _tentF2.get(String(id));
-  if (r && r.dia === hoje) return r;
-  if (_tentF2.size > 2000) { for (const [k, v] of _tentF2) if (v.dia !== hoje) _tentF2.delete(k); }
-  const novo = { dia: hoje, n: 0 };
-  _tentF2.set(String(id), novo);
-  return novo;
-}
+const _tentF2 = _doDia.criarTentativasDoDia(() => ({ n: 0 }));   // id -> { dia, n } — o dia de São Paulo (A091)
+function _tentativasF2(id) { return _tentF2(String(id)); }
 async function _fluxo2(token) {
   const { inicial, final } = getPeriodo();
   const _adiadosF2 = _adiados.podar('girassol');
