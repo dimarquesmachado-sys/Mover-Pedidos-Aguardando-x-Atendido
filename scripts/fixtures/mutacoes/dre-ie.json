@@ -142,6 +142,24 @@
    "arquivo": "lib/dre-ie.js",
    "de": "mexe ? { numero } : {}",
    "para": "{}"
+  },
+  {
+   "nome": "m25 Não tem apaga sem perguntar",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "if (ocupado || ieSaindo || !Array.from(ieSel).some(ieAberta))",
+   "para": "if (true)"
+  },
+  {
+   "nome": "m26 a data de um estado vai pros outros",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "else if (iePosta && $('ie-dia').value === iePosta)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m27 confirma na escolha nova",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "|| ''; ieSaindo = false;",
+   "para": "|| '';"
   }
  ]
 }
