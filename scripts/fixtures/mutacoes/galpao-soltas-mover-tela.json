@@ -138,7 +138,7 @@
   {
    "nome": "t22 a versão do WMS não conta a peça",
    "arquivo": "lib/galpao-versao.js",
-   "de": "|^(soltas-mover-galpao|peso-medida-galpao|repor|",
+   "de": "|^(soltas-mover-galpao|peso-medida-galpao|peso-medida-admin|repor|",
    "para": "|^(repor|"
   },
   {

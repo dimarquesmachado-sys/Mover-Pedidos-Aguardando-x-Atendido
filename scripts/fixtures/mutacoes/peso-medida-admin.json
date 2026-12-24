@@ -1,0 +1,122 @@
+{
+ "origem": "WMS (24/12) — o admin confere o peso e a medida informados e manda pro Bling",
+ "testes": [
+  "scripts/teste-peso-medida-admin.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 o estranho no meio da lista",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "(x.bling ? 2 : x.estranho ? 0 : 1)",
+   "para": "(x.bling ? 2 : 1)"
+  },
+  {
+   "nome": "k2 manda o que mudou depois da tela",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (!x.em || x.em !== em) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k3 troca o peso que o Bling já tem",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (x.kg != null && pesoDe(antes.p.pesoBruto) == null && pesoDe(antes.p.pesoLiquido) == null)",
+   "para": "if (x.kg != null)"
+  },
+  {
+   "nome": "k4 troca a medida que o Bling já tem",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (x.medida && !dimDoBling(antes.p))",
+   "para": "if (x.medida)"
+  },
+  {
+   "nome": "k5 dá por mandado sem conferir",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (!okKg || !okMed) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k6 grava no produto de outro código",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (!igualCodigo(antes.p.codigo, k)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k7 a unidade errada",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "unidadeMedida: 1 }; foi",
+   "para": "unidadeMedida: 0 }; foi"
+  },
+  {
+   "nome": "k8 dois toques mandam duas vezes",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (indo.has(d.k)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k9 não avisa que mudou outra coisa",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "return m.ok && mudou.length ?",
+   "para": "return false ?"
+  },
+  {
+   "nome": "k10 o já mandado vai de novo",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (d.x.bling) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k11 qualquer um manda",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (souAdmin(quem) !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "k12 de outro site",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (csrf) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k13 pega o primeiro da busca",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "r.data.data.find((y) => y && y.id && igualCodigo(y.codigo, sku))",
+   "para": "r.data.data[0]"
+  },
+  {
+   "nome": "k14 a recusa vira sucesso",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (!w || !w.ok) {",
+   "para": "if (!w) {"
+  },
+  {
+   "nome": "k15 o valor velho sai",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "antesDeEscrever: () => !PPM.daLista(CACHE_DIR, k, em).recusa",
+   "para": "antesDeEscrever: () => true"
+  },
+  {
+   "nome": "k16 a correção não olha o Bling",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "          tem = b.tem;",
+   "para": "          tem = null;"
+  },
+  {
+   "nome": "k17 corrige no escuro",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (b.erro) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k18 corrige enquanto vai",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (p !== R.bling && bling.mandando(body.sku))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "k19 o 429 vira recusa",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": " || w.status === 429 ?",
+   "para": " ?"
+  }
+ ]
+}

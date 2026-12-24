@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peso e medida · {{AREA}} · {{NOME}}</title>
+<!--
+  ⚖️ PESO E MEDIDA (24/12/2026) — só admin. O dono: "senão eles informam qqer besteira, e esses dados são enviados depois do Bling pros
+  marketpalces, pode dar erro, problema de frete, infração, e problemas até de suspensão de conta." O que o estoquista informou do produto
+  sem peso ou medida no Bling, pra conferir, corrigir e mandar. Os estranhos no alto. As rotas: lib/checkout/rotas-peso-medida-admin.
+-->
+<style>
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  .wrap{margin:0 auto;max-width:980px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .intro{font-size:14px;color:var(--calmo);margin:0 0 12px}
+  button,select,input{font:inherit}
+  button{font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);min-height:44px}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button:disabled{opacity:.5;cursor:default}
+  select,input{min-height:44px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:8px 10px}
+  input:focus,select:focus{outline:2px solid var(--girassol);outline-offset:1px}
+  .msg{font-size:14px;color:var(--calmo);min-height:20px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)} .msg.alerta{color:var(--pedido)}
+  .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+  .barra button,.it button{min-height:36px;padding:6px 11px;font-size:14px}
+  .it{display:grid;grid-template-columns:22px 48px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .it:first-child{border-top:0}
+  .it input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--girassol)}
+  .it img,.it .semfoto{width:48px;height:48px;border-radius:7px;object-fit:contain;background:#fff} .it .semfoto{background:var(--carta2)}
+  .it .nome{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+  .it .sub{font-size:12.5px;color:var(--calmo);overflow-wrap:anywhere}
+  .it .val{font-size:15px;font-weight:700;margin-top:2px}
+  .it .est{color:var(--pedido);font-size:13px;font-weight:600}
+  .it .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .it .edita,.it .diz{grid-column:3/-1} .it .diz:empty{display:none}
+  .edita{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
+  .edita span{display:inline-flex;align-items:center;gap:4px} .edita input{width:60px;min-height:36px;padding:5px;text-align:center}
+  #msg:empty{display:none}
+  h2{font-size:15px;margin:0 0 6px}
+  .vazio{color:var(--calmo);padding:6px 0}
+  @media (max-width:600px){
+    body{padding:0 10px 72px}
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top .wms,.top .empresa{display:none}
+    .carta{padding:12px 10px;margin:10px 0}
+    .it{grid-template-columns:20px 44px minmax(0,1fr)} .it img,.it .semfoto{width:44px;height:44px}
+    .it .acoes,.it .edita,.it .diz{grid-column:1/-1;justify-content:flex-start} .it .acoes button{padding:6px 9px;font-size:13.5px} .edita input{width:54px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="top-esq">
+      <div class="logo"></div>
+      <div class="tit-wms"><span class="wms">{{AREA}}</span><h1>⚖️ Peso e medida</h1></div>
+      <span class="empresa">{{NOME}}</span>
+    </div>
+    {{ATALHOS}}
+  </div>
+
+  <section class="carta">
+    <p class="intro">O que o estoquista informou dos produtos sem peso ou medida no Bling. Confira e mande: do Bling, vai pros marketplaces. Só entra o que está vazio lá.</p>
+    <div class="barra" id="barra" hidden>
+      <button type="button" data-acao="todos">Marcar os sem ⚠️</button>
+      <button type="button" class="principal" data-acao="mandar-marcados" id="btMandar" disabled>Mandar pro Bling</button>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="lista" class="msg">carregando…</div>
+  </section>
+  <section class="carta" id="secMandados" hidden><h2>✅ Já no Bling</h2><div id="mandados"></div></section>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}';
+const $ = (id) => document.getElementById(id);
+const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function api(caminho, corpo){
+  let r;
+  try {
+    r = await fetch(MOD + caminho, corpo === undefined ? { credentials: 'same-origin', cache: 'no-store' }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch (e) { const x = new Error(SEM_REDE); x.semRede = true; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ }
+  if (r.status === 401) { setTimeout(() => { location.reload(); }, 1500); throw new Error('a sessão caiu (ela cai todo dia à meia-noite) — abrindo a tela de entrar…'); }
+  if (!r.ok || !j || j.ok === false) { const x = new Error((j && j.erro) || ('HTTP ' + r.status)); x.resposta = j; throw x; }
+  return j;
+}
+function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function quando(iso){ const d = new Date(iso); return isNaN(d) ? '?' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+const br = (n) => String(n).replace('.', ',');
+const valor = (x) => [x.kg != null ? '⚖️ ' + br(x.kg) + ' kg' : '', x.medida ? '📏 ' + br(x.medida.l) + ' × ' + br(x.medida.a) + ' × ' + br(x.medida.p) + ' cm' : ''].filter(Boolean).join(' · ');
+let itens = [], ocupado = false, aberto = null;   /* aberto: o SKU em ✏️ Corrigir */
+const marcados = new Set(), falhas = new Map();   /* falhas: SKU → { texto, confirmar? } */
+const pendentes = () => itens.filter((x) => !x.bling);
+const foto = (x) => (/^https:\/\//.test(x.img || '') ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="semfoto"></span>');
+function dados(x){
+  return '<div><div class="nome">' + esc(x.nome || x.sku_bling) + '</div><div class="sub">SKU ' + esc(x.sku_bling) + '</div><div class="val">' + esc(valor(x)) + '</div>' +
+    '<div class="sub">' + (x.bling ? (x.bling.o_que === 'ja_tinha' ? 'o Bling já tinha' : 'mandado') + ' em ' + esc(quando(x.bling.em)) + (x.bling.por ? ' por ' + esc(x.bling.por) : '') + ' · ' : '') + 'medido por ' + esc(x.por || '?') + ' em ' + esc(quando(x.em)) + '</div>' +
+    (x.estranho && !x.bling ? '<div class="est">⚠️ valor estranho: ele confirmou que mediu de novo. Confira antes de mandar</div>' : '') + '</div>';
+}
+function linha(x){
+  const f = falhas.get(x.sku), d = ocupado ? ' disabled' : '';
+  const campo = (k, v, r) => '<input class="e-' + k + '" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="' + r + '" value="' + esc(v == null ? '' : br(v)) + '">';
+  const m = x.medida || {};
+  return '<div class="it" data-sku="' + esc(x.sku) + '"><input type="checkbox" data-marca aria-label="marcar ' + esc(x.sku_bling) + '"' + (marcados.has(x.sku) ? ' checked' : '') + d + '>' + foto(x) + dados(x) +
+    (aberto === x.sku ? '' : '<div class="acoes"><button type="button" class="principal" data-acao="mandar"' + d + '>Mandar</button><button type="button" data-acao="corrigir"' + d + '>✏️ Corrigir</button><button type="button" data-acao="apagar" title="apaga: o próximo bipe deste produto pede de novo"' + d + '>↩️ Medir de novo</button></div>') +
+    (aberto === x.sku ? '<div class="edita"><span>⚖️ ' + campo('kg', x.kg, 'peso em kg') + ' kg</span><span>📏 ' + campo('l', m.l, 'largura') + ' × ' + campo('a', m.a, 'altura') + ' × ' + campo('p', m.p, 'profundidade') + ' cm</span>' +
+      '<button type="button" class="principal" data-acao="salvar"' + d + '>Salvar</button><button type="button" data-acao="fechar">Cancelar</button></div>' : '') +
+    '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar ? ' <button type="button" data-acao="confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
+}
+const daTela = (sku) => [...document.querySelectorAll('.it[data-sku]')].find((y) => y.dataset.sku === sku);
+const CAMPOS_E = ['kg', 'l', 'a', 'p'];
+function desenhar(){
+  /* o que está digitado no ✏️ Corrigir aberto continua no campo quando a lista se redesenha */
+  const n0 = aberto && daTela(aberto), digitado = n0 && n0.querySelector('.edita') ? CAMPOS_E.map((k) => n0.querySelector('.e-' + k).value) : null;
+  const p = pendentes(), ja = itens.filter((x) => x.bling);
+  $('lista').className = '';
+  $('lista').innerHTML = p.length ? p.map(linha).join('') : '<div class="vazio">Nada pra conferir agora.</div>';
+  const n1 = digitado && daTela(aberto);
+  if (n1 && n1.querySelector('.edita')) CAMPOS_E.forEach((k, i) => { n1.querySelector('.e-' + k).value = digitado[i]; });
+  $('barra').hidden = !p.length;
+  for (const s of [...marcados]) if (!p.some((x) => x.sku === s)) marcados.delete(s);
+  $('btMandar').disabled = ocupado || !marcados.size;
+  $('btMandar').textContent = marcados.size ? 'Mandar ' + marcados.size + ' pro Bling' : 'Mandar pro Bling';
+  $('secMandados').hidden = !ja.length;
+  $('mandados').innerHTML = ja.slice(0, 50).map((x) => '<div class="it"><span></span>' + foto(x) + dados(x) + '</div>').join('') + (ja.length > 50 ? '<div class="sub">e mais ' + (ja.length - 50) + ' antes destes</div>' : '');
+}
+async function carregar(){
+  try { const r = await api('/peso-medida-lista'); itens = r.itens || []; desenhar(); }
+  catch (e) { $('lista').className = 'msg erro'; $('lista').textContent = 'Não carregou: ' + e.message; }
+}
+/* um por vez: cada um confere no Bling antes e depois. Um aviso (o Bling mudou outra coisa) PARA a fila */
+async function mandar(skus){
+  if (ocupado || !skus.length) return;
+  ocupado = true; aberto = null; let foram = 0, parou = ''; const obs = [];
+  for (let i = 0; i < skus.length; i++) {
+    const x = pendentes().find((y) => y.sku === skus[i]);
+    if (!x) continue;
+    falhas.delete(x.sku); desenhar(); dizer('mandando ' + (i + 1) + ' de ' + skus.length + '…');
+    try {
+      const r = await api('/peso-medida-bling', { sku: x.sku, em: x.em });
+      foram++; marcados.delete(x.sku); x.bling = { em: new Date().toISOString(), o_que: r.o_que };
+      if (r.obs) obs.push(r.obs);
+      if (r.aviso) { parou = r.aviso; break; }
+    } catch (e) { falhas.set(x.sku, { texto: e.message }); if (e.semRede) { parou = e.message; break; } }
+  }
+  ocupado = false;
+  const nao = skus.filter((s) => falhas.has(s)).length;
+  dizer((foram ? '✓ ' + foram + (foram === 1 ? ' está' : ' estão') + ' no Bling. ' : '') + (nao ? nao + ' não ' + (nao === 1 ? 'foi' : 'foram') + ': o motivo está em cada um. ' : '') + (obs.length ? '⚠️ ' + obs.join('; ') + '. ' : '') + (parou ? '⚠️ Parei: ' + parou : ''), nao || parou || obs.length ? 'alerta' : 'ok');
+  carregar();
+}
+async function salvar(x, el, confirmo){
+  const v = (k) => { const c = el.querySelector('.e-' + k); return c ? c.value.trim() : ''; }, tem = v('l') || v('a') || v('p');
+  const corpo = Object.assign({ sku: x.sku, em: x.em }, v('kg') ? { kg: v('kg') } : {}, tem ? { medida: { l: v('l'), a: v('a'), p: v('p') } } : {}, confirmo ? { confirmo: true } : {});
+  ocupado = true;
+  try { await api('/peso-medida-corrigir', corpo); falhas.delete(x.sku); aberto = null; ocupado = false; dizer('✓ ' + x.sku_bling + ' corrigido — ainda não foi pro Bling', 'ok'); await carregar(); }
+  catch (e) {
+    ocupado = false; falhas.set(x.sku, { texto: e.message, confirmar: !!(e.resposta && e.resposta.confirmar) }); desenhar();
+    if (e.resposta && e.resposta.mudou) carregar();
+  }
+}
+async function apagar(x){
+  if (!confirm('Apagar o peso e a medida informados do ' + x.sku_bling + '? O próximo bipe dele pede de novo.')) return;
+  ocupado = true;
+  try { await api('/peso-medida-apagar', { sku: x.sku, em: x.em }); dizer('✓ ' + x.sku_bling + ': o próximo bipe pede de novo', 'ok'); }
+  catch (e) { dizer('Não apagou: ' + e.message, 'erro'); }
+  ocupado = false; carregar();
+}
+async function sair(){
+  let r = null;
+  try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
+  if (r && (r.ok || r.status === 401)) { try { localStorage.removeItem('gbkp_logado'); } catch (e) { /* (sem o armazenamento: nada pra apagar) */ } location.reload(); return; }
+  dizer('⚠️ Não saiu: ' + (r ? 'o servidor respondeu HTTP ' + r.status : SEM_REDE), 'erro');
+}
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-acao]') : null;
+  if (!bt || bt.disabled) return;
+  if (bt.dataset.acao === 'sair') { sair(); return; }
+  const a = bt.dataset.acao;
+  if (ocupado) return;
+  if (a === 'todos') { for (const y of pendentes()) if (!y.estranho) marcados.add(y.sku); desenhar(); return; }
+  if (a === 'mandar-marcados') { mandar(pendentes().map((y) => y.sku).filter((s) => marcados.has(s))); return; }
+  const el = bt.closest('.it[data-sku]'), x = el && itens.find((y) => y.sku === el.dataset.sku);
+  if (!x) return;
+  if (a === 'mandar') mandar([x.sku]);
+  else if (a === 'corrigir') { aberto = x.sku; falhas.delete(x.sku); desenhar(); }
+  else if (a === 'fechar') { aberto = null; falhas.delete(x.sku); desenhar(); }
+  else if (a === 'salvar') salvar(x, el, false);
+  else if (a === 'confirmo') salvar(x, el, true);
+  else if (a === 'apagar') apagar(x);
+});
+document.addEventListener('change', (ev) => {
+  const c = ev.target && ev.target.closest ? ev.target.closest('[data-marca]') : null, el = c && c.closest('.it[data-sku]');
+  if (!el) return;
+  if (c.checked) marcados.add(el.dataset.sku); else marcados.delete(el.dataset.sku);
+  $('btMandar').disabled = ocupado || !marcados.size;
+  $('btMandar').textContent = marcados.size ? 'Mandar ' + marcados.size + ' pro Bling' : 'Mandar pro Bling';
+});
+carregar();
+</script>
+</body>
+</html>
