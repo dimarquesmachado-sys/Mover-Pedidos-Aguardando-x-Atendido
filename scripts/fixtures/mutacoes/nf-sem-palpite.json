@@ -62,8 +62,8 @@
   {
    "nome": "p11 a nota anexada pelo admin é perguntada",
    "arquivo": "lib/checkout/nf-conferir-palpite.js",
-   "de": "if (!antes || antes.nf_anexada ||",
-   "para": "if (!antes ||"
+   "de": "!!(j && !j.nf_anexada &&",
+   "para": "!!(j &&"
   },
   {
    "nome": "p12 a nota anexada no meio da pergunta é perdida",
@@ -94,6 +94,18 @@
    "arquivo": "lib/checkout/nf-conferir-palpite.js",
    "de": "m.nf_numero = (v.nf && v.nf.numero) || null; m.nf_emissao",
    "para": "m.nf_emissao"
+  },
+  {
+   "nome": "p17 a rodada não avança na fila (notas que falham prendem as outras)",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "_cursor = ini + r.olhados;",
+   "para": "_cursor = 0;"
+  },
+  {
+   "nome": "p18 confirmar apaga o que o resumo não trouxe",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "if (v.nf[k] !== null && v.nf[k] !== undefined)",
+   "para": "if (true)"
   }
  ]
 }

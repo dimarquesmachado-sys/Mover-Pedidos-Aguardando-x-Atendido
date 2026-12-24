@@ -104,8 +104,18 @@ const P = '/pedidos/vendas/';
     const { conferir, MAX } = require('../lib/checkout/nf-conferir-palpite');
     const mem = {}; for (let i = 1; i <= MAX + 5; i++) mem[i] = { nf: { id: 9, _criterio: 'faixa' } };
     const ler = (f, d) => { const o = mem[path.basename(path.dirname(f))]; return o ? JSON.parse(JSON.stringify(o)) : d; }, gravar = (f, o) => { mem[path.basename(path.dirname(f))] = o; };
-    let r = await conferir({ CACHE_DIR: dir, ids: Object.keys(mem), man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async () => ({ falhou: true }) });
+    const vistos1 = [];
+    let r = await conferir({ CACHE_DIR: dir, ids: Object.keys(mem), man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async (id) => { vistos1.push(String(id)); return { falhou: true }; } });
     assert.ok(r.olhados === MAX && r.nao_sei === MAX && r.mudou === false, 'no máximo ' + MAX + ' por rodada: ' + JSON.stringify(r));
+    /* a rodada seguinte começa onde a anterior parou: as notas depois da 15ª também são olhadas */
+    const vistos = [];
+    r = await conferir({ CACHE_DIR: dir, ids: Object.keys(mem), man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async (id) => { vistos.push(String(id)); return { falhou: true }; } });
+    assert.ok(vistos.length === MAX && vistos.some(i => !vistos1.includes(i)) && vistos[0] !== vistos1[0], 'a 2ª rodada tinha que seguir adiante na fila: ' + vistos.join(','));
+    /* confirmar a mesma nota não apaga a chave/data que o resumo do Bling não trouxe */
+    mem.c1 = { nf: { id: 7, chave: 'CH', dataEmissao: '2026-12-01', _criterio: 'faixa' } };
+    await conferir({ CACHE_DIR: dir, ids: ['c1'], max: 1, man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async () => ({ nf: { id: 7, chave: null, dataEmissao: undefined, _criterio: 'direto' } }) });
+    assert.ok(mem.c1.nf.chave === 'CH' && mem.c1.nf.dataEmissao === '2026-12-01' && mem.c1.nf._criterio === 'direto', 'confirmar não pode apagar o que já havia: ' + JSON.stringify(mem.c1.nf));
+    delete mem.c1;
     r = await conferir({ CACHE_DIR: dir, ids: ['1'], man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async () => { mem[1].nf_anexada = true; return { semNF: true }; } });
     assert.ok(mem[1].nf && r.sem_nota === 0 && r.mudou === false, 'a nota anexada durante a pergunta fica: ' + JSON.stringify([mem[1], r]));
     clearTimeout(vigia);
