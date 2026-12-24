@@ -94,10 +94,15 @@ async function lista(escolher){
   if (boas.length && (!j.rodando || !resumo)) await abrir();
 }
 function caiu(e){ if (esperando && tentar++ < 30) { espera = setTimeout(() => lista(true).catch(caiu), 8000); return; } diz(e.message, true); }
+/* a consulta que está na tela: o "Mostrar mais" continua ELA (a busca que a pessoa está digitando ainda não é), e a resposta de uma consulta que já mudou não entra */
+let consulta = '';
 async function abrir(mais){
-  const minha = ++vez, d = dia, j = await api('/estoque-foto-dia?dia=' + d + '&so=' + so + '&q=' + encodeURIComponent($('q').value.trim()) + '&pular=' + (mais ? itens.length : 0));
+  const minha = mais ? vez : ++vez; $('mais').disabled = true;
+  if (!mais) consulta = '/estoque-foto-dia?dia=' + dia + '&so=' + so + '&q=' + encodeURIComponent($('q').value.trim());
+  let j; try { j = await api(consulta + '&pular=' + (mais ? itens.length : 0)); }
+  catch (e) { if (minha !== vez) return; if (mais) $('mais').disabled = false; else $('vista').hidden = true; throw e; }
   if (minha !== vez) return;
-  itens = mais ? itens.concat(j.itens) : j.itens; total = j.total; resumo = j.resumo; pintar();
+  itens = mais ? itens.concat(j.itens) : j.itens; total = j.total; resumo = j.resumo; pintar(); $('mais').disabled = false;
 }
 function pintar(){
   const r = resumo, w = r.wms, cartao = (t, v, s) => '<div class="carta cartao"><span>' + t + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>', falta = (q, t) => q ? n(q) + ' SKUs ' + t : '', se = (q, v) => r.skus && q >= r.skus ? ND : v;   /* (nenhum tem o dado: não é zero) */

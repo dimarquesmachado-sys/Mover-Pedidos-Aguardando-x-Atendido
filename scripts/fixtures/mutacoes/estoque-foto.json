@@ -56,8 +56,8 @@
   {
    "nome": "m9 dia passado troca",
    "arquivo": "lib/estoque-foto.js",
-   "de": "if (existe(dir, dia) && dia !== hoje)",
-   "para": "if (false)"
+   "de": "if (dia !== hoje && existe(dir, dia) && !provisoria(",
+   "para": "if (false && !provisoria("
   },
   {
    "nome": "m10 poda o fim do mês",
@@ -104,8 +104,8 @@
   {
    "nome": "m17 a da tarde vale",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "return dia === hoje && (r.erro",
-   "para": "return false && (r.erro"
+   "de": "|| F.provisoria(F.resumoDe(CACHE_DIR, dia)) ? dia",
+   "para": "? dia"
   },
   {
    "nome": "m18 fora da janela de madrugada",
@@ -184,6 +184,30 @@
    "arquivo": "lib/estoque-foto.js",
    "de": "if (it.caixa_de || it.fora) continue;",
    "para": "if (it.caixa_de) continue;"
+  },
+  {
+   "nome": "m31 a provisória fica",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "&& !provisoria(resumoDe(dir, dia))) return",
+   "para": ") return"
+  },
+  {
+   "nome": "m32 versões misturadas",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "'.' + crypto.randomBytes(5).toString('hex') + '.json.gz'",
+   "para": "'.0000000000.json.gz'"
+  },
+  {
+   "nome": "m33 +5 e −5 some",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "it.fis !== 0 || it.dep ||",
+   "para": "it.fis !== 0 ||"
+  },
+  {
+   "nome": "m34 pai soma no depósito",
+   "arquivo": "lib/estoque-foto.js",
+   "de": " delete it.dep; }",
+   "para": " }"
   }
  ]
 }
