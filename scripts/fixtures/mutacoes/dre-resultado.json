@@ -20,8 +20,8 @@
   {
    "nome": "m3 o saque não sai do líquido",
    "arquivo": "lib/dre-resultado.js",
-   "de": "operacional - s;",
-   "para": "operacional;"
+   "de": "operacional - tributos - s;",
+   "para": "operacional - tributos;"
   },
   {
    "nome": "m4 o previsto entra no confirmado",

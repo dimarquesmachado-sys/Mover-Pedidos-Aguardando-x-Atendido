@@ -30,7 +30,7 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 |---|---|---|---|
 | P1 | **A conta do IRPJ e da CSLL** (`lib/dre-presumido.js`): adicional pela base, presunção maior, sobra, acerto do ano, provisão do mês | as tabelas do pedido, ao centavo; a CSLL do 1º trimestre com excedente sai "em revisão" | **entregue** |
 | P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só onde o regime é o Presumido (hoje, a Girassol) | **entregue** |
-| P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | a fazer |
+| P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | **entregue** |
 | P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | a fazer |
 | P5 | **Os impostos pela nota (XML)**: ICMS, DIFAL, FCP, IPI, PIS, Cofins, CBS e IBS por item; cancelamento, devolução, nota repetida | ver primeiro de onde o XML sai sem gastar a cota do Bling; a cobertura é dita | a fazer: começa medindo a fonte |
 | P6 | **ICMS por estado**: 4% / 7% / 12% na saída, 18% em SP, DIFAL e FCP das 27 UFs; o DIFAL que o ML já cobra uma vez só | T1 a T3 do pedido; UF ou item sem regra validada aparece com o faturamento afetado | a fazer: a tabela das UFs precisa de fonte validada |
@@ -54,3 +54,13 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
   janeiro não o segura depois de fevereiro.
 - O padrão mora em `lib/dre-tributos.js`; o arquivo da empresa guarda só as mudanças. Não há instalação que duplique ou desfaça edição.
 - CBS e IBS de 2028 ficam em branco de propósito: em dezembro de 2027 a configuração cobra. A CBS que a pessoa tiver editado continua valendo.
+
+## Decidido no P3
+
+- **A provisão do mês** é a conta acumulada do trimestre até ele − a acumulada até o mês anterior, cada uma com a regra que valia no mês dela: os
+  três meses somam sempre a conta do trimestre, e o mês que já passou não muda quando alguém edita um percentual depois.
+- **A receita** é a do histórico do dashboard (valor da nota, pelo dia da venda, todos os canais). É estimativa e a tela diz.
+- **A margem do pedido já desconta a alíquota do Simples** (o dashboard sempre aplica uma): no Presumido ela é devolvida antes de entrarem os
+  impostos da venda. O dashboard continua como está, e um aviso no DRE lembra a diferença.
+- **Sem o ICMS das notas** não há PIS/Cofins (a base é a venda sem ele) nem margem final. Aparecem a margem antes dos impostos, o IRPJ, a CSLL e
+  o nome do que falta. O P4 (lançar o apurado pela contabilidade) já fecha o mês sem esperar o P5.
