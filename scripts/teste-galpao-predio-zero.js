@@ -36,7 +36,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 const ruas = P.ruas(), C = ruas.find((r) => r.rua === 'C');
 assert.deepStrictEqual(C.impar.slice(0, 3).map((p) => [p.codigo, p.predio, p.lado, p.niveis, p.aptos, p.posicoes, p.tipo]),
   [['C-00', 0, 'impar', 1, 1, 1, 'palete'], ['C-01', 1, 'impar', 4, 2, 8, 'palete'], ['C-03', 3, 'impar', 4, 2, 8, 'palete']], 'o C-00 antes do C-01, à esquerda — e o C-01 continua C-01, com os 4 níveis dele');
-assert.deepStrictEqual(ruas.reduce((l, r) => l.concat(r.impar.concat(r.par).filter((p) => p.avulso).map((p) => p.codigo)), []), ['C-00'], 'só o C-00 é avulso (não é porta-palete)');
+assert.deepStrictEqual(ruas.reduce((l, r) => l.concat(r.impar.concat(r.par).filter((p) => p.avulso && !p.sala).map((p) => p.codigo)), []), ['C-00'], 'só o C-00 é avulso (não é porta-palete)');
 assert.deepStrictEqual([C.par[0].codigo, C.par[0].predio, C.impar.length, C.par.length], ['C-02', 2, 10, 10], 'o lado direito da C não mudou');
 assert.deepStrictEqual(ruas.filter((r) => r.impar.concat(r.par).some((p) => p.predio === 0)).map((r) => r.rua), ['C'], 'só a rua C tem o prédio 00');
 assert.deepStrictEqual(P.predio('C-00'), { codigo: 'C-00', rua: 'C', predio: 0, lado: 'impar', tipo: 'palete', niveis: 1, aptos: 1, posicoes: 1, avulso: true });

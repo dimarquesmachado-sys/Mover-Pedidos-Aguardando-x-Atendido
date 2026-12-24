@@ -131,7 +131,7 @@
   {
    "nome": "m3 os paletes fora do padrão não aparecem",
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
-   "de": "    if (p.aptos !== padrao) {   /* …e volta o de agora",
+   "de": "    if (p.aptos !== padrao && p.sala !== true) {",
    "para": "    if (false) {   /* …e volta o de agora"
   },
   {

@@ -1,0 +1,56 @@
+{
+ "origem": "WMS (24/12) — o mezanino vira estoque: a rua MZ, uma posição por parede",
+ "testes": [
+  "scripts/teste-galpao-mezanino.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "z1 a parede não é do mezanino",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "p.avulso = true; p.sala = true; }",
+   "para": "p.avulso = true; }"
+  },
+  {
+   "nome": "z2 o chão do mezanino conta como o do galpão",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (predio.sala === true) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "z3 a posição não leva a marca",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "          if (p.sala === true) base.sala = true;",
+   "para": "          if (false) base.sala = true;"
+  },
+  {
+   "nome": "z4 o produto novo é mandado pro mezanino",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "        if (q.sala === true) return { motivo: null };",
+   "para": "        if (false) return { motivo: null };"
+  },
+  {
+   "nome": "z5 a parede avisa do limite de 3",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pr.avulso === true && pr.sala !== true);",
+   "para": "pr.avulso === true);"
+  },
+  {
+   "nome": "z6 a medida não diz que é parede",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (p.sala === true) r.sala = true;",
+   "para": "  if (false) r.sala = true;"
+  },
+  {
+   "nome": "z7 a rua aparece como porta-palete",
+   "arquivo": "lib/galpao-planta.js",
+   "de": "    if (extra && extra.sala === true) r.sala = true;",
+   "para": "    if (false) r.sala = true;"
+  },
+  {
+   "nome": "z8 o rótulo ganha 1 palete",
+   "arquivo": "lib/checkout/painel/mapa-galpao.js",
+   "de": "p.aptos !== padrao && p.sala !== true)",
+   "para": "p.aptos !== padrao)"
+  }
+ ]
+}

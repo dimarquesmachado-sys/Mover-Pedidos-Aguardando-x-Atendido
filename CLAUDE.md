@@ -178,6 +178,13 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - `scripts/teste-galpao-predio-zero.js` passa por todas as pontas (planta, endereço, estoque, desenho, vizinhos, faixa, distância,
   esforço, medidas, painel).
 
+**O mezanino — a rua MZ (o dono — 24/12/2026)**
+- "pegamos um espacinho do mezanino e colocamos caixas … É uma sala só, sem rua … sem prateleira ou estante, só encostamos as caixas na
+  parede" → **MZ-01** (a parede do lado do J), **MZ-02** (a do fundo), **MZ-03** (a do lado do C): "perfeito assim". Uma posição por
+  parede (MZ-01-01-01), `avulso` + `sala` na planta (`lib/galpao-planta.js`). Lá se SOBE (zona 🟠): nunca é casa de separação nem lugar
+  de peça solta, e a sugestão só manda pra lá mais do produto que JÁ está lá — quem escolhe o resto é a equipe. O "N de 3" é só do C-00.
+  A largura, o fundo e a altura de cada parede: a equipe mede na 📏 Medidas. `scripts/teste-galpao-mezanino.js`.
+
 ## O quadro das conversas — antes de avançar (o dono — 23/12/2026)
 
 "De um jeito de fazer q nao colida e q sempre as conversas se leiam, e saibam o q uma fez no projeto ou esta fazendo, antes de
