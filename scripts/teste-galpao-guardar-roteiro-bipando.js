@@ -67,6 +67,7 @@ function montar(est) {
   };
   const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { ouv[tp] = f; }, activeElement: null, hidden: false }, fetch, location: { reload() {} },
     localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} }, setTimeout: () => 0, console, URLSearchParams };
+  caixa.PesoMedida = { html: () => '', ler() {}, pendente: () => false };   /* (24/12: o peso e a medida que faltam no Bling — scripts/teste-galpao-guardar-peso.js) */
   vm.createContext(caixa); vm.runInContext(bloco, caixa);
   vm.runInContext('abrindoPlanos = true', caixa);   /* (o 📍 Onde guardar de cada nota fica fechado: aqui cada pedido contado é do roteiro) */
   const clicar = async (dados) => { ouv.click({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: dados, disabled: false, textContent: '' } : null) } }); await folga(); };

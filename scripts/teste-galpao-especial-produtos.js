@@ -94,7 +94,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const bloco = HTML.slice(HTML.lastIndexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
     const caixa = { document: { getElementById: () => ({ innerHTML: '', textContent: '', className: '', value: '', hidden: false, addEventListener() {}, setAttribute() {}, getAttribute() { return null; }, focus() {}, select() {} }), addEventListener() {}, activeElement: null },
       fetch: async () => ({ ok: true, status: 200, json: async () => ({ ok: true, notas: [], atualizado_em: null, atualizando: false, leitura: null }) }), location: { reload() {} }, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} }, setTimeout: () => 0, console };
-    vm.createContext(caixa); vm.runInContext(bloco, caixa);
+    caixa.PesoMedida = { html: () => '', ler() {}, pendente: () => false }; /* (24/12: scripts/teste-galpao-guardar-peso.js) */ vm.createContext(caixa); vm.runInContext(bloco, caixa);
     const av = (esp, ja) => JSON.parse(JSON.stringify(vm.runInContext('avisoEspecial(' + JSON.stringify(esp) + ', "C-00-01-01", ' + ja + ')', caixa)));
     assert.deepStrictEqual(av(null, false), null, 'a posição comum: nada');
     assert.deepStrictEqual(av({ limite: 3, produtos: 3, lista: [] }, true), null, 'o produto já está lá: nada (mais do mesmo é o uso dela)');
@@ -125,7 +125,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
         return { ok: true, status: 200, json: async () => corpo };
       };
       const caixa = { document: { getElementById: el, addEventListener: (tp, f) => { if (tp === 'click') ouvClique = f; }, activeElement: null }, fetch, location: { reload() {} }, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} }, setTimeout: () => 0, console };
-      vm.createContext(caixa); vm.runInContext(bloco, caixa);
+      caixa.PesoMedida = { html: () => '', ler() {}, pendente: () => false }; /* (24/12: scripts/teste-galpao-guardar-peso.js) */ vm.createContext(caixa); vm.runInContext(bloco, caixa);
       await folga();
       ouvClique({ target: { closest: (sel) => (sel === 'button[data-acao]' ? { dataset: { acao: 'guardar', id: '1', i: '0' }, disabled: false } : null) } });
       await folga();
