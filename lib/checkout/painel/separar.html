@@ -977,7 +977,7 @@ async function naoCoubeEnviar(para){
     const t = r.trocou, mover = t.mover > 0 ? ' — passe ' + (t.mover === 1 ? 'a peça que já estava' : 'as ' + t.mover + ' peças que já estavam') + ' na caixa ' + String(t.de).slice(-2) + (t.fora ? ' pra junto dele' : ' pra ' + String(t.para).slice(-2)) : '';
     nc = null; $('ncBox').hidden = true; $('campoCaixa').hidden = false;
     if (r.lista && listaAtual && listaAtual.id === lista) mostrarLista(r.lista);
-    dizer('msgBipe', '✓ Pedido ' + t.numero + (t.fora ? ' fora da caixa' : ' agora na caixa ' + String(t.para).slice(-2)) + mover + (r.repetido ? ' (já tinha trocado)' : ''), 'ok');
+    dizer('msgBipe', '✓ Pedido ' + t.numero + (t.fora ? ' fora da caixa' : ' agora na caixa ' + String(t.para).slice(-2)) + mover + (r.repetido ? ' (já tinha trocado)' : '') + (r.medir ? ' · 📏 o checkout vai pedir a medida do ' + r.medir : ''), 'ok');
   } catch (e) {
     somBipe(false);
     const semSaber = e.semRede || (e.status !== 401 && (!e.resposta || e.status >= 500));

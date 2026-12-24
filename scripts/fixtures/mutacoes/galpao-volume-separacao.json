@@ -44,8 +44,8 @@
   {
    "nome": "t1 a lista sem as caixas 2",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "itens: comCaixas(x.itens) }));",
-   "para": "itens: x.itens }));"
+   "de": "NC.comMedida(CACHE_DIR, comCaixas(x.itens)) }));",
+   "para": "NC.comMedida(CACHE_DIR, x.itens) }));"
   },
   {
    "nome": "t2 a lista criada sem o aviso",

@@ -103,6 +103,8 @@ const PAINEL_TRAVA_SEPARACAO = "lib/checkout/painel/painel-trava-separacao.js";
 const PAINEL_EAN_BLING = "lib/checkout/painel/painel-ean-bling.js";
 // 08/12: a caixa do 🛒 carrinho do pedido (passo 7d do WMS) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CARRINHO_CAIXA = "lib/checkout/painel/painel-carrinho-caixa.js";
+// 24/12: o 📏 do produto que não coube no carrinho — painel-galpao.js põe junto do trecho da separação, idem
+const PAINEL_MEDIR_PRODUTO = "lib/checkout/painel/painel-medir-produto.js";
 // 11/12: o 🚫 Cancelar NF pela Toolbox (os avisos de venda cancelada) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CANCELAR_NF = "lib/checkout/painel/painel-cancelar-nf.js";
 const PAINEL_TAREFAS = "lib/checkout/painel/painel-tarefas.js";
@@ -142,14 +144,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -212,7 +214,11 @@ export default [
   },
   { // 08/12: a caixa do 🛒 carrinho usa o que o painel declara (a chave do WMS, a chamada, o pedido aberto e o escape)
     files: [PAINEL_CARRINHO_CAIXA],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", listaCache: "readonly", selecionar: "readonly", onBusca: "readonly" } }   /* (11/12, item 4 parte B: o bipe da caixa — o som, o aviso, a fila, abrir o pedido e a busca do painel) */
+    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", listaCache: "readonly", selecionar: "readonly", onBusca: "readonly", medirDoPedido: "readonly", medirNoBipe: "readonly" } }   /* (11/12, item 4 parte B: o bipe da caixa — o som, o aviso, a fila, abrir o pedido e a busca do painel) */
+  },
+  { // 24/12: o 📏 do que não coube usa o que o painel declara
+    files: [PAINEL_MEDIR_PRODUTO],
+    languageOptions: { globals: { pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", norm: "readonly", postJson: "readonly" } }
   },
   { // 11/12 (WMS v153): o 🏷️ Etiquetar usa o que o 📍 Mapeamento declara (a posição aberta, a vez da tela, as chamadas, o recarregar,
     // o um envio por vez, a dona, o inventário e a 📏); `module` só no Node (os testes)

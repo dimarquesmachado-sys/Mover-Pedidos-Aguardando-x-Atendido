@@ -229,8 +229,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     do que ficou fora da caixa), com a lista dele ainda separando, pergunta de novo antes de recusar (no máximo a cada 5 s).
     (galpao-separacao › caixasLivres, trocarCaixa, colocar com `fora`;
     rotas /separar-caixas-livres e /separar-trocar-caixa; separar.html; painel-carrinho-caixa.js.)
-    ⬜ (2ª parte) o WMS aprende: o produto que não coube deixa de confiar na medida do Bling (sem medida até medir), e o checkout pede o
-    📏 dele antes de fechar o pedido — a medida medida passa a valer no WMS; gravar no Bling, só com o OK do dono.
+    ✅ (2ª parte, 24/12) **o WMS aprende** (`lib/produto-nao-coube.js`): o ↔ Não coube anota o produto; até medir, o carrinho não confia
+    na medida do Bling dele (vai pro maior lugar, "confira se cabe"). No checkout, o pedido com ele mostra o quadro 📏 e o bipe DELE espera a
+    medida (os outros produtos seguem) — é pedida antes de embalar, e nunca depois da etiqueta impressa; uma vez só, vale pra todos
+    os pedidos. A medida estranha é perguntada de novo, como a do produto sem medida. Medido, vale no lugar da do Bling no carrinho e no quanto cabe
+    das posições. O produto em 2+ volumes fica de fora (a medida é de cada caixa). O admin finaliza sem medir (✓ VERIFICADO, o +1).
+    (painel-medir-produto.js; rotas /separar-caixas-do-pedido › `medir` e /separar-medir; galpao-catalogo › medidoNoWms.)
+    ⬜ (3ª parte) o admin ver a medida nova contra a do Bling e mandar pra lá, na lista ⚖️ Peso e medida — só com o OK dele.
   - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
     vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
     carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete
