@@ -14,8 +14,8 @@
     {
       "nome": "x2 relatórios sobrepostos somam em dobro",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "if (!ja || grupo.length > ja.length) porId.set(id, grupo);",
-      "para": "porId.set(id, (ja || []).concat(grupo));"
+      "de": "const [fica, outro] = grupo.length > ja.length ? [grupo, ja] : [ja, grupo];",
+      "para": "const [fica, outro] = [ja.concat(grupo), []];"
     },
     {
       "nome": "x3 linhas iguais do mesmo relatório viram uma",
@@ -250,6 +250,24 @@
       "arquivo": "lib/checkout/chat-extrato-mp.js",
       "de": "if (a.semTempo) av.push(",
       "para": "if (false) av.push("
+    },
+    {
+      "nome": "x43 a impressão inclui coluna opcional (relatórios com colunas diferentes dobram)",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const IDENTIDADE = ['DATE', 'SOURCE_ID', 'DESCRIPTION', 'NET_CREDIT_AMOUNT', 'NET_DEBIT_AMOUNT', 'ORDER_ID', 'PACK_ID', 'SHIPPING_ID', 'EXTERNAL_REFERENCE'];",
+      "para": "const IDENTIDADE = ['DATE', 'SOURCE_ID', 'DESCRIPTION', 'NET_CREDIT_AMOUNT', 'NET_DEBIT_AMOUNT', 'ORDER_ID', 'PACK_ID', 'SHIPPING_ID', 'EXTERNAL_REFERENCE', 'MP_FEE_AMOUNT'];"
+    },
+    {
+      "nome": "x44 o que o outro relatório traz não é aproveitado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x[k] === undefined || (x[k] === null && y[k] != null)) x[k] = y[k]; });",
+      "para": "void k; });"
+    },
+    {
+      "nome": "x45 lançamento sem a coluna em lugar nenhum não acusa",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x[n] === undefined) semColuna.add(n);",
+      "para": "if (false) semColuna.add(n);"
     }
   ]
 }

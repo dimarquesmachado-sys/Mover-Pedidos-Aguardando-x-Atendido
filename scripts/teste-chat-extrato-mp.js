@@ -189,6 +189,24 @@ function mundo(extra) {
     assert.strictEqual(r.por_descricao.find((d) => d.descricao === 'payout').tarifa, 0);
   }
 
+  /* 10b. (Codex #1707) o MESMO lançamento em dois relatórios, um com a coluna da tarifa e outro sem: é UM (não dois), e a tarifa
+          que um deles traz é aproveitada; duas linhas iguais dentro de um relatório continuam sendo duas */
+  {
+    const VX = '2000020300000021';
+    const comTarifa = 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,MP_FEE_AMOUNT,SHIPPING_FEE_AMOUNT,ORDER_ID\n2026-12-07T10:00:00.000-03:00,77,release,payment,100.00,0.00,-10.00,-5.00,' + VX + '\n';
+    const semTarifa = 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,ORDER_ID\n2026-12-07T10:00:00.000-03:00,77,release,payment,100.00,0.00,' + VX + '\n';
+    for (const [grande, diario] of [[comTarifa, semTarifa], [semTarifa, comTarifa]]) {
+      const q = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': grande, 'reserve-liberacoes-amb-2026-12-08.csv': diario }) });
+      const rq = await E.consultar(q.o, { de: '2026-12-07', ate: '2026-12-07' });
+      assert.deepStrictEqual([rq.total.lancamentos, rq.total.entrou, rq.total.liquido, rq.total.tarifa, rq.total.envio], [1, 100, 100, -10, -5]);
+      assert.ok(!rq.avisos.some((x) => /SEM a coluna de [^:]*(tarifa|envio)/.test(x)), 'a tarifa e o envio vieram de um dos dois: não faltam');
+    }
+    const q2 = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': semTarifa + semTarifa.split('\n')[1] + '\n', 'reserve-liberacoes-amb-2026-12-08.csv': comTarifa }) });
+    const rq2 = await E.consultar(q2.o, { de: '2026-12-07', ate: '2026-12-07' });
+    assert.deepStrictEqual([rq2.total.lancamentos, rq2.total.entrou, rq2.total.tarifa], [2, 200, null], 'duas iguais num relatório são duas; a 2ª não tem tarifa em lugar nenhum → null');
+    assert.ok(rq2.avisos.some((x) => /SEM a coluna de .*tarifa/.test(x)));
+  }
+
   /* 11. (Codex #1707) lançamento que só tem o número do ENVIO é ligado à venda daquele envio: o líquido da venda é o mesmo
          pedindo pela venda ou pelo envio; envio com duas vendas não é adivinhado */
   {
