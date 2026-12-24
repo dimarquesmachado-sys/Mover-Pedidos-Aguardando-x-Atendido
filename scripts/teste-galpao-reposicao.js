@@ -118,6 +118,8 @@ const so = (r) => ({ motivo: r.motivo, urgente: r.urgente, abaixo: r.abaixo, niv
   assert.deepStrictEqual(R.caixasDoLivre({ endereco: 'B', livre: 160, master: true, pc: null, cx: [{ codigo: 'CXM-1', pecas: 100 }, { codigo: 'CXM-2', pecas: 60 }, { codigo: '', pecas: 9 }] }),
     [{ lpn: 'CXM-1', pecas: 100 }, { lpn: 'CXM-2', pecas: 60 }], 'as com código, pelas peças de cada uma');
   assert.deepStrictEqual(R.caixasDoLivre({ endereco: 'B', livre: 25, master: true, pc: 10 }), [{ lpn: null, pecas: 10 }, { lpn: null, pecas: 10 }], 'a sem código: as caixas inteiras do livre (25 → 2 de 10)');
+  /* (24/12, 6g4e — D22) com peças soltas junto (`sol`): as soltas não são caixa — 3 caixas de 10 + 12 soltas são 3; só soltas livres, nenhuma */
+  assert.deepStrictEqual([R.caixasDoLivre({ endereco: 'B', livre: 42, master: true, pc: 10, sol: 12 }).length, R.caixasDoLivre({ endereco: 'B', livre: 12, master: true, pc: 10, sol: 12 }).length, R.caixasDoLivre({ endereco: 'B', livre: 42, master: true, pc: 10, sol: 'x' }).length], [3, 0, 4]);
   assert.deepStrictEqual([R.caixasDoLivre({ endereco: 'B', livre: 40, master: false, pc: null }), R.caixasDoLivre({ endereco: 'B', livre: 40, master: false, pc: 10 }), R.caixasDoLivre({ livre: 40, master: true, pc: 0 }), R.caixasDoLivre(null)],
     [[], [], [], []], 'a peça solta (e o que não é caixa) não é reserva');
   /* (o Codex, #1390) as com código só até somar o LIVRE: a lista feita antes de as caixas ganharem código reservou 10 PEÇAS na posição

@@ -142,5 +142,17 @@ assert.strictEqual(nao(e.abrirCaixa(sem())).travado, true);
 e.soltar('P3');
 ok(e.abrirCaixa(sem()));
 
+/* ═══ 24/12 (6g4e — D22) a RESERVA COM SOLTAS junto das caixas (3 caixas de 10 + 2 soltas): desce UMA caixa fechada de cada vez (sem perguntar
+   "caixas ou soltas?"), as soltas ficam onde estão; sem caixa fechada sobrando, a reposição não abre peça solta ═══ */
+{ const forma = (end) => { const it = loc(end, 'PM'); return it ? [it.qtd, it.master, it.por_caixa, it.soltas] : null; };
+  ok(e.definir({ endereco: 'M-01-03-01', sku: 'PM', qtd: 32, master: true, por_caixa: 10, soltas: 2, medida: M, quem: 'ana', agora: agora() }));
+  ok(e.definir({ endereco: 'M-01-01-01', sku: 'PM', qtd: 5, master: false, quem: 'ana', agora: agora() }));
+  const ab = (n) => e.abrirCaixa({ de: 'M-01-03-01', para: 'M-01-01-01', sku: 'PM', envio: 'abm-000000' + n, quem: 'lucas', agora: agora() });
+  let r = ok(ab(1));
+  assert.deepStrictEqual([r.pecas, forma('M-01-03-01'), forma('M-01-01-01').slice(0, 2)], [10, [22, true, 10, 2], [15, false]], 'uma caixa de 10 desceu; as 2 soltas ficaram na reserva');
+  ok(ab(2)); ok(ab(3));
+  assert.deepStrictEqual([forma('M-01-03-01').slice(0, 2), forma('M-01-01-01').slice(0, 2)], [[2, false], [35, false]], 'sem caixa fechada, a reserva fica de peça solta (as 2)');
+  assert.ok(/não está em 📦 caixa master fechada/.test(nao(ab(4)).erro), 'peça solta não desce como caixa'); }
+
 _fim = true;
 console.log('ok — ⬇️ a caixa aberta na casa (8b1c): a com código pelas peças DELA (a de outro produto recusada; a etiqueta acaba; a origem com as que ficam), a master sem código pelas peças por caixa, a casa soma às soltas (nova, pendente; a de caixas fechadas e a das com código recusam), o 🕘 Histórico, o envio repetido e o ↩️ Desfazer');
