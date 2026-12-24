@@ -583,11 +583,15 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     /* 23/12 (6g4a2 — D22) — o ➡️ Mover da posição com 📦 caixas fechadas E soltas, pela rota: sem dizer o que vai, 400 com o que a posição
        tem (`tem`, pra tela perguntar); com a `forma`, move. (Nenhuma tela grava soltas ainda: a posição mista é posta no arquivo.) Ao
        fim, o produto sai da contagem (o resto do teste não o conhece) */
-    { x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'sol-1', qtd: 30, master: true, por_caixa: 10, medida: { l: 40, a: 30, p: 20 } });
+    { /* (23/12, 6g4b) a contagem pela rota leva as `soltas` (o campo "soltas junto"); a que não fecha é recusada */
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'sol-1', qtd: 32, master: true, por_caixa: 10, soltas: 3, medida: { l: 40, a: 30, p: 20 } });
+      assert.deepStrictEqual([x.st, /32 peças menos as 3 soltas não fecham caixas de 10/.test(x.o.erro)], [400, true], JSON.stringify(x.o).slice(0, 200));
+      x = await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'sol-1', qtd: 32, master: true, por_caixa: 10, soltas: 2, medida: { l: 40, a: 30, p: 20 } });
       assert.strictEqual(x.st, 200, JSON.stringify(x.o).slice(0, 200));
       const arqS = path.join(M.cache, 'galpao-estoque.json'), dS = JSON.parse(fs.readFileSync(arqS, 'utf8'));
-      Object.assign(dS.itens['A-01-02-02'][GE.chaveSku('sol-1')], { qtd: 32, soltas: 2 });
-      fs.writeFileSync(arqS, JSON.stringify(dS));
+      assert.deepStrictEqual([dS.itens['A-01-02-02'][GE.chaveSku('sol-1')].qtd, dS.itens['A-01-02-02'][GE.chaveSku('sol-1')].soltas], [32, 2], 'a rota gravou as soltas');
+      x = await M.chama('GET', P + '/localizacao-ver?codigo=A-01-02-02');
+      assert.strictEqual(x.o.itens.find((i) => String(i.sku).toLowerCase() === 'sol-1').soltas, 2, 'a posição lida leva as soltas (a tela mostra e o Mover pergunta)');
       x = await M.chama('POST', P + '/localizacao-mover', 'ok', { de: 'A-01-02-02', para: 'E-05-02-01', sku: 'sol-1', qtd: 10 });
       assert.deepStrictEqual([x.st, x.o.ok, x.o.tem, /diga o que vai: caixas fechadas ou soltas/.test(x.o.erro)], [400, false, { caixas: 3, por_caixa: 10, soltas: 2 }, true], 'sem dizer o que vai: ' + JSON.stringify(x.o).slice(0, 200));
       const envS = 'tela-sol1a2b3c4d5';

@@ -149,14 +149,14 @@
   {
    "nome": "h1 o card sem a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "porCaixaHtml('fPorCaixa') + MedidaCaixa.html('fMedCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138",
-   "para": "porCaixaHtml('fPorCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138"
+   "de": "porCaixaHtml('fPorCaixa') + OQueVai.soltasHtml('fSoltas') + MedidaCaixa.html('fMedCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138",
+   "para": "porCaixaHtml('fPorCaixa') + OQueVai.soltasHtml('fSoltas') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138"
   },
   {
    "nome": "h2 o Total sem a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "porCaixaHtml() + MedidaCaixa.html() +",
-   "para": "porCaixaHtml() +"
+   "de": "porCaixaHtml() + OQueVai.soltasHtml() + MedidaCaixa.html() +",
+   "para": "porCaixaHtml() + OQueVai.soltasHtml() +"
   },
   {
    "nome": "h3 o lançar não pede a medida",

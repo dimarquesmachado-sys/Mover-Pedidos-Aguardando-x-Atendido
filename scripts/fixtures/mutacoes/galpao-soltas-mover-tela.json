@@ -174,6 +174,120 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "(e.resposta.tem || e.resposta.mudou)) { await ondeEsta(dele.consulta, escolhido0);",
    "para": "(e.resposta.tem || e.resposta.mudou)) {"
+  },
+  {
+   "nome": "c1 as soltas que passam do total passam",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "    if (n >= qtd && n > 0) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "c2 tudo solto passa como caixa master",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "    if (n >= qtd && n > 0) return {",
+   "para": "    if (n > qtd && n > 0) return {"
+  },
+  {
+   "nome": "c3 o campo das soltas aceita letra",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "    if (!/^\\d{1,4}$/.test(v)) return { erro: '\"soltas junto\"",
+   "para": "    if (false) return { erro: '\"soltas junto\""
+  },
+  {
+   "nome": "c4 o aviso de gravado conta as soltas como caixa",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "    var n = (qtd - (s || 0)) / pc;",
+   "para": "    var n = qtd / pc;"
+  },
+  {
+   "nome": "c5 o aviso de gravado não diz as soltas",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "' de ' + pc + (s > 0 ? ' + 🧩 ' + st(s) : '');",
+   "para": "' de ' + pc;"
+  },
+  {
+   "nome": "c6 o selo da posição não diz as soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "deCaixa(x) + '</span>' + OQueVai.tagHtml(x) + (x.medida ?",
+   "para": "deCaixa(x) + '</span>' + (x.medida ?"
+  },
+  {
+   "nome": "c7 o card de lançar sem o campo das soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaHtml('fPorCaixa') + OQueVai.soltasHtml('fSoltas') +",
+   "para": "porCaixaHtml('fPorCaixa') +"
+  },
+  {
+   "nome": "c8 a Contagem Total sem o campo das soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaHtml() + OQueVai.soltasHtml() +",
+   "para": "porCaixaHtml() +"
+  },
+  {
+   "nome": "c9 o lançar não manda as soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */\n    const a = await acimaDoBling(p, qtd, cod);",
+   "para": "    const a = await acimaDoBling(p, qtd, cod);"
+  },
+  {
+   "nome": "c10 a Contagem Total não manda as soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */\n    try {",
+   "para": "    try {"
+  },
+  {
+   "nome": "c11 a Contagem Total confere as caixas pelo total (com as soltas)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "porCaixaDoCampo(s.querySelector('.qpc'), qtd - sol.soltas, m)",
+   "para": "porCaixaDoCampo(s.querySelector('.qpc'), qtd, m)"
+  },
+  {
+   "nome": "c12 o lançar confere as caixas pelo total (com as soltas)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "comCod ? 0 : qtd - sol.soltas, $('msgQtd'))",
+   "para": "comCod ? 0 : qtd, $('msgQtd'))"
+  },
+  {
+   "nome": "c13 o Não manda as soltas",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  const sol = resp === true ? OQueVai.soltasDoCampo(s.querySelector('.qsol'), qtd) : { soltas: 0 };",
+   "para": "  const sol = OQueVai.soltasDoCampo(s.querySelector('.qsol'), qtd);"
+  },
+  {
+   "nome": "c14 a Contagem Total não traz as soltas que a posição já tem",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "qs.value = OQueVai.misto(x) ? String(x.soltas) : '';",
+   "para": "qs.value = '';"
+  },
+  {
+   "nome": "c15 a rota não passa as soltas pra contagem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "qtd: body.qtd, soltas: body.soltas, produto: body.produto,",
+   "para": "qtd: body.qtd, produto: body.produto,"
+  },
+  {
+   "nome": "c16 as soltas que não valem viram erro do servidor (500)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (!r.ok && !r.travado && /soltas/.test(r.erro || '')) { json(res, 400, r); return true; }",
+   "para": "        if (false) { json(res, 400, r); return true; }"
+  },
+  {
+   "nome": "c17 o erro das soltas não segura o lançar",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (sol.erro) { aviso($('msgQtd'), '⚠️ ' + sol.erro, 'erro'); return; }",
+   "para": "  if (sol.erro) { aviso($('msgQtd'), '⚠️ ' + sol.erro, 'erro'); }"
+  },
+  {
+   "nome": "c18 o erro das soltas não segura a Contagem Total",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (sol.erro) { aviso(m, '⚠️ ' + sol.erro, 'erro'); return; }",
+   "para": "  if (sol.erro) { aviso(m, '⚠️ ' + sol.erro, 'erro'); }"
+  },
+  {
+   "nome": "c19 as soltas aparecem sem o Sim da caixa master",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "'.por-caixa[hidden]~.sol-junto{display:none}'",
+   "para": "'.por-caixa[hidden]~.sol-junto-x{display:none}'"
   }
  ]
 }
