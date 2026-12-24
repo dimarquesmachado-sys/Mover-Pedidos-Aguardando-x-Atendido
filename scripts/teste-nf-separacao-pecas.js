@@ -35,7 +35,7 @@ for (const [pasta, rot] of [['girassol-backup-offline', 'GIRABKP'], ['amb-checko
   fs.writeFileSync(arqAntigo, antigoSrc);
   try {
     const velho = require(arqAntigo), novo = require(path.join(raiz, pasta, 'nf.js'));
-    assert.deepStrictEqual(Object.keys(novo).sort(), Object.keys(velho).sort(), pasta + ': as funções exportadas mudaram');
+    assert.deepStrictEqual(Object.keys(novo).filter((k) => k !== 'nfVinculadaAoPedido').sort(), Object.keys(velho).sort(), pasta + ': as funções exportadas mudaram');   /* 24/12: + nfVinculadaAoPedido (a nota ligada, com o "não sei" separado do "não tem") */
     const j = (x) => JSON.stringify(x);
     assert.strictEqual(j(novo.parseNF(NFS[0])), j(velho.parseNF(NFS[0])), pasta + ': parseNF respondeu diferente');
     assert.strictEqual(j(novo.parseXmlNF(XML)), j(velho.parseXmlNF(XML)), pasta + ': parseXmlNF respondeu diferente');

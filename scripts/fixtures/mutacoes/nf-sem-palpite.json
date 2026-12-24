@@ -1,0 +1,99 @@
+{
+ "origem": "24/12/2026 — a venda despachada sem nota (o card mostrava a nota de número próximo)",
+ "_nota": "lib/checkout/nf-pedido (nfVinculadaAoPedido), o ciclo e lib/checkout/nf-conferir-palpite",
+ "testes": [
+  "scripts/teste-nf-sem-palpite.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o palpite por número próximo volta",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "async function nfDoPedido(id) { return (await nfVinculadaAoPedido(id)).nf || null; }",
+   "para": "async function nfDoPedido(id) { return (await nfVinculadaAoPedido(id)).nf || await acharNFporRange(id); }"
+  },
+  {
+   "nome": "p2 o detalhe de outro pedido (ou vazio) vira 'sem nota'",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": " || String(r2.d.id) !== String(id)) return",
+   "para": " ) return"
+  },
+  {
+   "nome": "p3 a consulta que falhou vira 'sem nota'",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "return falhou ? { falhou: true } : { semNF: true };",
+   "para": "return { semNF: true };"
+  },
+  {
+   "nome": "p4 a nota ligada que não leu vira 'sem nota'",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "return (r3 && r3.d) ? direta(r3.d) : { falhou: true };",
+   "para": "return (r3 && r3.d) ? direta(r3.d) : { semNF: true };"
+  },
+  {
+   "nome": "p5 o 404 (sem nota) vira falha",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "if (r && Number(r.status) === 404) return { d: null, nao_existe: true };",
+   "para": ""
+  },
+  {
+   "nome": "p6 notaFiscal vazia vira nota",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "return n > 0 ? n : 0;",
+   "para": "return n >= 0 ? (n || 1) : 0;"
+  },
+  {
+   "nome": "p7 o ciclo aceita a nota vizinha sem o pedido citar",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (nf && nf._criterio === 'faixa') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p8 a nota vizinha vira 'direta' sem conferir",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (Number(nf.id) === require('./nf-pedido').idDaNotaNoDetalhe(ped)) nf._criterio = 'direto';",
+   "para": "if (true) nf._criterio = 'direto';"
+  },
+  {
+   "nome": "p10 os palpites guardados não são conferidos",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (typeof o.nf.nfVinculadaAoPedido === 'function') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p11 a nota anexada pelo admin é perguntada",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "if (!antes || antes.nf_anexada ||",
+   "para": "if (!antes ||"
+  },
+  {
+   "nome": "p12 a nota anexada no meio da pergunta é perdida",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "if (!snap || snap.nf_anexada ||",
+   "para": "if (!snap ||"
+  },
+  {
+   "nome": "p13 sem resposta do Bling tira a nota",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": " && v.semNF !== true)) {",
+   "para": " && false)) {"
+  },
+  {
+   "nome": "p14 a DANFE simplificada do outro cliente fica",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "for (const f of ['danfe.pdf', 'nf-simp.json'])",
+   "para": "for (const f of ['danfe.pdf'])"
+  },
+  {
+   "nome": "p15 sem teto por rodada",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "if (r.olhados >= (d.max || MAX)) break;",
+   "para": ""
+  },
+  {
+   "nome": "p16 o número da nota errada fica na lista",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "m.nf_numero = (v.nf && v.nf.numero) || null; m.nf_emissao",
+   "para": "m.nf_emissao"
+  }
+ ]
+}
