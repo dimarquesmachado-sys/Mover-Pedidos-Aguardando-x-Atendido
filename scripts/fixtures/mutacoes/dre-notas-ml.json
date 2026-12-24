@@ -56,8 +56,8 @@
   {
    "nome": "m9 o dia que falta some",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (falha) e.faltam[d] = falha; else",
-   "para": "if (!falha)"
+   "de": "if (falha || ficou) e.faltam[d] = falha || ficou; else",
+   "para": "if (!falha && !ficou)"
   },
   {
    "nome": "m10 o dia que veio continua faltando",
@@ -80,8 +80,8 @@
   {
    "nome": "m13 disco cheio perde a nota",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (i.erro) falha = i.erro;\n            else {",
-   "para": "if (!i.erro) {"
+   "de": "if (i.erro) falha = i.erro;\n            /* o zip",
+   "para": "if (i.erro) ;\n            /* o zip"
   },
   {
    "nome": "m14 puxa hoje pela metade",
@@ -130,6 +130,30 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": "if (!cnpj) falha = 'não sei o CNPJ desta empresa';\n        else {",
    "para": "{"
+  },
+  {
+   "nome": "m22 zip estragado passa por lido",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else if (i.estrago) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "m23 zip que não abriu não é estrago",
+   "arquivo": "lib/dre-notas.js",
+   "de": "erro: 'este zip não abriu', estrago: true",
+   "para": "erro: 'este zip não abriu'"
+  },
+  {
+   "nome": "m24 nota corrompida não é estrago",
+   "arquivo": "lib/dre-notas.js",
+   "de": "grande demais pra ser uma nota)', estrago: true",
+   "para": "grande demais pra ser uma nota)'"
+  },
+  {
+   "nome": "m25 a recusada some",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (i.recusados_total) ficou =",
+   "para": "if (false) ficou ="
   }
  ]
 }

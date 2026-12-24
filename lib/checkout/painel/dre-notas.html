@@ -99,7 +99,7 @@ function pintarML(m){
   if (m.rodando && m.pedido) t.push('puxando de ' + dia(m.pedido.de) + ' a ' + dia(m.pedido.ate) + '…');
   else if (m.pedido) t.push('<b>parou em ' + dia(m.pedido.de) + (m.erro ? ': ' + esc(m.erro) : '') + '</b>' + (m.espera_ate ? ' · tenta de novo às ' + new Date(m.espera_ate).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : ''));
   else if (u) t.push('de ' + dia(u.de) + ' a ' + dia(u.ate) + ', ' + n(u.novas) + (u.novas === 1 ? ' nota nova' : ' notas novas') + (u.cancelamentos ? ' e ' + n(u.cancelamentos) + (u.cancelamentos === 1 ? ' cancelada' : ' canceladas') : '') + (u.recusadas ? ' · <b>' + n(u.recusadas) + ' não entraram (' + esc(u.porque.join('; ')) + ')</b>' : ''));
-  if (f.length) t.push('<b>não vieram: ' + f.slice(0, 10).map((d) => dia(d)).join(', ') + (f.length > 10 ? ' e mais ' + n(f.length - 10) : '') + ' (' + esc(m.faltam[f[0]]) + ')</b>');
+  if (f.length) t.push('<b>faltam notas: ' + f.slice(0, 10).map((d) => dia(d)).join(', ') + (f.length > 10 ? ' e mais ' + n(f.length - 10) : '') + ' (' + esc(m.faltam[f[0]]) + ')</b>');
   if (m.sozinho) t.push(m.feito_ate ? 'todo dia sozinho, já veio até ' + dia(m.feito_ate) : 'todo dia sozinho, a partir das 5h'); else if (!t.length) t.push('ainda não puxei nenhuma nota');
   $('ml').innerHTML = 'Mercado Livre: ' + t.join(' · ');
   if (m.rodando) espia = setTimeout(() => { if (!enviando) abrir(mes).catch(() => {}); }, 20000);
