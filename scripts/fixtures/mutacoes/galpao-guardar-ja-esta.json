@@ -74,8 +74,8 @@
   {
    "nome": "j12 'nenhuma caixa' pra peça solta",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "(parte === 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')",
-   "para": "(parte !== 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')"
+   "de": "'pela medida, não cabe mais ' + (parte === 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')",
+   "para": "'pela medida, não cabe mais ' + (parte !== 'reserva' ? 'nenhuma caixa' : 'nenhuma peça')"
   },
   {
    "nome": "j13 o porquê do alto do A/B sem casa é o da peça solta",

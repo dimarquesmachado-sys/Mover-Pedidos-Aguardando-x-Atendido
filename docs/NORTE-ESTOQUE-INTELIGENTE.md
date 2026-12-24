@@ -116,7 +116,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
 | 8b2 | Juntar e liberar espaço | ✅ (8b2a) a conta · ✅ (8b2b1) a rota (as duas empresas, as listas) · ✅ (8b2b2) a tarefa na 📋 fila · ✅ (8b2c) em lote com a reposição |
 | 8b3 | Troca de lugar (o que sobe, o que desce) | ✅ (8b3a) a conta · ✅ (8b3b) a rota e a lista de sábado de madrugada · ✅ (8b3c) a tarefa e a casa gravada na troca |
 | 8b4 | Contagem cíclica | ✅ (8b4a) a conta · ✅ (8b4b) a tarefa na 📋 fila (a contagem, o giro e a marca da divergência) · ✅ (8b4c) logo depois da reposição |
-| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ✅ (6h2) a trava no 📥 Guardar e no ➡️ Mover · ✅ (6h4) os limites digitados no painel e a conta de cada posição · ⬜ (6h3) as sugestões deixam de oferecer a posição que passaria |
+| 6h | Os limites de peso como trava | 🔄 ✅ (6h1) os limites do dono e a aba ⚖️ Peso (o maior de cada nível hoje, o que passou) · ✅ (6h2) a trava no 📥 Guardar e no ➡️ Mover · ✅ (6h4) os limites digitados no painel e a conta de cada posição · 🔄 (6h3) as sugestões deixam de oferecer a posição que passaria: ✅ o 📥 onde guardar · ⬜ a ⬇️ reposição e a 🔁 troca |
 | 10e | O painel do resultado: o galpão está melhorando? | ✅ (10e1) o resultado de cada dia, gravado de madrugada · ✅ (10e2) o 🚶 caminho e a foto do espaço · 🔄 ✅ (10e3a) a rota e a conta da semana · ✅ (10e3b) a aba 📈 Resultado no 📊 Relatórios · ✅ (10e4) a ocupação das posições contadas, do galpão e por rua |
 
 **Por que nessa ordem.** 6a–6e são a FUNDAÇÃO: o sistema só decide bem sabendo como o palete monta (6a), quanto cabe (6b), o
@@ -967,7 +967,13 @@ de peças soltas — D11).
   relatório e a trava passam a usar esses. Igual ao do código, a mudança sai do arquivo; o arquivo ilegível faz valer os do código, com
   o aviso. E o dono perguntou se o peso vinha do estoque do Bling: não — é a quantidade CONTADA na posição × o peso de uma peça do
   cadastro do Bling. A lista do que passou (e do que está perto) mostra "a conta", produto a produto, pra ele ver de onde sai o número.
-- **Falta (6h3) — as sugestões.** O 📥 Guardar (6g), a ⬇️ reposição (8b1) e as 🔁 trocas deixam de oferecer a posição que passaria.
+- **Feito (6h3, 24/12, 1ª parte) — o 📥 onde guardar** (`lib/galpao-peso-trava › pecasQueCabem`; `lib/galpao-guardar-onde`; a rota
+  `/localizacao-guardar-onde`). A mesma régua e os mesmos limites da trava: a posição que não aguenta nem uma peça (ou nem uma caixa, na
+  reserva) sai da sugestão — se o produto já está lá, o porquê é dito; a que aguenta só parte diz quanto "(limite de peso)"; a 🏠 casa
+  recebe só o que aguenta, com o aviso; e o plano da nota respeita a bandeja inteira. Só conta o que se SABE (o produto sem peso não
+  tira nada). Na bandeja com vários lugares o limite é um só (o Codex, #1670): o que a casa e a reserva já levaram não é oferecido de
+  novo às soltas, e a área de defeito dela também pesa. Entre PRODUTOS diferentes da mesma nota na mesma bandeja o plano não soma: quem segura ali é a trava, na hora de guardar.
+- **Falta (6h3) — a ⬇️ reposição (8b1) e as 🔁 trocas** deixam de oferecer a posição que passaria.
 
 ### 10e — O painel do resultado: o galpão está melhorando?
 
