@@ -290,10 +290,11 @@ function quadro(){
       : '<button type="button" data-acao="t-previa">Ver como fica</button><button type="button" data-acao="t-padrao">Restaurar padrão</button>') +
     '<button type="button" data-acao="t-fechar">Cancelar</button><div class="cheia dica" id="t-msg" role="status">Regra: <a href="' + esc(c.fonte.url) + '" target="_blank" rel="noopener">' + esc(c.fonte.nome) + '</a></div></div>';
 }
-/* os períodos seguidos em que o tributo não muda viram um só */
+/* os períodos SEGUIDOS em que o tributo não muda viram um só (o ano que sai do Presumido e volta tem um buraco no meio) */
+const colado = (a, b) => +b.slice(5) === +a.slice(5) + 1;
 function juntos(ps, id){
   const fora = [];
-  for (const p of ps) { const t = p.tributos[id], u = fora[fora.length - 1]; if (u && u.t.texto === t.texto && u.t.editado === t.editado) { u.ate = p.ate; u.n++; } else fora.push({ de: p.de, ate: p.ate, n: 1, t }); }
+  for (const p of ps) { const t = p.tributos[id], u = fora[fora.length - 1]; if (u && colado(u.ate, p.de) && u.t.texto === t.texto && u.t.editado === t.editado) { u.ate = p.ate; u.n++; } else fora.push({ de: p.de, ate: p.ate, n: 1, t }); }
   return fora;
 }
 function desenharProntos(){

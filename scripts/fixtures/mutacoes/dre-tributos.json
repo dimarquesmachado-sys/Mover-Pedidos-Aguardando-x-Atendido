@@ -118,6 +118,30 @@
    "arquivo": "lib/checkout/painel/dre-configuracao.html",
    "de": "if (gravar && !editando.motivo.trim())",
    "para": "if (false)"
+  },
+  {
+   "nome": "m20 restaurar olha só o mês",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "meses.every((m, i) => mesmos(eram[i], noMes(t, config, estado, m)))",
+   "para": "mesmos(antes, depois)"
+  },
+  {
+   "nome": "m21 a prévia esquece o cadastro à mão",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "ms.push(x.de, x.ate && seguinte(x.ate));",
+   "para": "ms.push(x.de);"
+  },
+  {
+   "nome": "m22 o nome da tela não vale",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "c === chave(t.nome) || t.nomes",
+   "para": "t.nomes"
+  },
+  {
+   "nome": "m23 junta por cima do buraco",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "colado(u.ate, p.de) &&",
+   "para": ""
   }
  ]
 }

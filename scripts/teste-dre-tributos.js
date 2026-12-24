@@ -98,6 +98,14 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     const pis = novo(); assert.ok(fazer(pis, { tributo: 'pis', de: '2027-03', liga: true }).ok);
     assert.deepStrictEqual([no(pis, '2027-03', 'pis').modo, no(pis, '2027-03', 'pis').campos.percentual], ['conta', 0.65]); }
 
+  /* restaurar o que hoje dá igual: o editado ainda segurava a lei de 2028 (Codex #1642) */
+  { const a = novo();
+    fazer(a, { tributo: 'cbs', de: '2027-03', campos: { percentual: 9 } }); fazer(a, { tributo: 'cbs', de: '2027-04', campos: { percentual: 10.4 } });
+    assert.deepStrictEqual([no(a, '2027-05', 'cbs').editado, no(a, '2028-01', 'cbs').modo], [false, 'conta']);
+    const r = fazer(a, { acao: 'restaurar', tributo: 'cbs', de: '2027-05' });
+    assert.ok(r.ok && r.seguintes.length === 1 && r.seguintes[0].de === '2028-01' && no(a, '2028-01', 'cbs').modo === 'falta', JSON.stringify(r));
+    recusa(fazer(a, { acao: 'restaurar', tributo: 'cbs', de: '2027-05' }), 400, /já está no padrão/); }
+
   /* ═══ D ═══ */
   { const t = (o) => Object.assign({ id: 'x', nome: 'Pis', base: 'receita', presuncao: null, percentual: null, periodo: 'mensal', de: '2027-01', ate: null }, o), a = novo();
     const comVazio = conf([t()]), com = conf([t({ percentual: 0.7, ate: '2027-01' }), t({ id: 'y', nome: 'C.S.L.L', percentual: 9, presuncao: 32 })]);
@@ -105,6 +113,15 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     assert.deepStrictEqual(['2027-01', '2027-02'].map((m) => [no(a, m, 'pis', com).campos.percentual, no(a, m, 'pis', com).a_mao]), [[0.7, true], [0.65, false]], 'vale no período dele');
     assert.strictEqual(no(a, '2027-04', 'csll', conf([t({ nome: 'CSLL', presuncao: 32 })])).campos.presuncao, 32);
     assert.strictEqual(no(a, '2027-04', 'pis', comVazio).modo, 'fora');
+    /* a prévia diz quando o cadastro à mão começa e acaba; o nome é o que a tela mostra (Codex #1642) */
+    const ate = conf([t({ nome: 'CSLL', presuncao: 32, de: '2027-02', ate: '2027-04' })]), pv = fazer(novo(), { tributo: 'csll', de: '2027-01', campos: { acrescimo: 15 }, previa: true }, ate);
+    assert.deepStrictEqual(pv.seguintes.map((x) => [x.de, x.texto.includes('presunção 32%')]), [['2027-02', true], ['2027-05', false]]);
+    for (const c of T.cadastro()) assert.strictEqual(T.jaVemPronto(c.nome), c.nome);
+    assert.strictEqual(no(a, '2027-01', 'pis-importacao', conf([t({ nome: 'PIS na importação', percentual: 3 })])).campos.percentual, 3);
+    /* saiu do Presumido e voltou no mesmo ano: o buraco não é período nem virada */
+    const volta = Object.assign(conf(), { regimes: [{ regime: 'presumido', de: '2027-01' }, { regime: 'simples', de: '2027-03' }, { regime: 'presumido', de: '2027-09' }] });
+    assert.deepStrictEqual(T.doAno(volta, ZERO, 2027).periodos.map((x) => [x.de, x.ate]), [['2027-01', '2027-02'], ['2027-09', '2027-12']]);
+    assert.deepStrictEqual(fazer(novo(), { tributo: 'pis', de: '2027-01', campos: { percentual: 1 }, previa: true }, volta).seguintes.map((x) => x.de), ['2027-09']);
     assert.deepStrictEqual([T.jaVemPronto('  pís '), T.jaVemPronto('ICMS DIFAL'), T.jaVemPronto('Taxa do bombeiro')], ['PIS', 'ICMS DIFAL de vendas', null]);
     fazer(a, { tributo: 'pis', de: '2027-01', campos: { percentual: 0.8 } }, com);
     assert.strictEqual(no(a, '2027-01', 'pis', com).campos.percentual, 0.8, 'a mudança feita depois manda'); }
@@ -159,13 +176,13 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     assert.ok(/estragado/.test((await ped('GET', '/dre-config-ler'))[1].pendencias[0]), 'o que não leu é dito na configuração');
   } finally { console.log = log; }
 
-  /* ═══ G ═══ a tela com o que o servidor manda */
-  { const html = require('../lib/checkout/painel/dre-configuracao').renderizar(marca), js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  /* ═══ G ═══ a tela com o que o servidor manda (e o ano com um buraco no meio) */
+  for (const C2 of [C, Object.assign(conf(), { regimes: [{ regime: 'presumido', de: '2027-01' }, { regime: 'simples', de: '2027-03' }, { regime: 'presumido', de: '2027-09' }] })]) { const html = require('../lib/checkout/painel/dre-configuracao').renderizar(marca), js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
     const els = {}, pedidos = [], ouvintes = {}, a = novo(), el = (id) => els[id] || (els[id] = { id, hidden: true, innerHTML: '', textContent: '', className: '', querySelector: () => null });
     const buscar = async (u, o) => { pedidos.push(u); const p = o && o.body ? JSON.parse(o.body) : null; let c;
-      if (/tributos-ler/.test(u)) c = Object.assign({ ok: true, revisao: T.ler(a).estado.revisao, anos: [2027, 2028], cadastro: T.cadastro(), mudancas: T.ler(a).estado.mudancas }, T.doAno(C, T.ler(a).estado, 2027));
+      if (/tributos-ler/.test(u)) c = Object.assign({ ok: true, revisao: T.ler(a).estado.revisao, anos: [2027, 2028], cadastro: T.cadastro(), mudancas: T.ler(a).estado.mudancas }, T.doAno(C2, T.ler(a).estado, 2027));
       else if (/gravar/.test(u)) { const r = T.gravar(a, C, p, 'chefe', QUANDO); c = r.ok ? { ok: true, mudanca: r.mudanca, seguintes: r.seguintes, lei: r.lei } : { ok: false, erro: r.erro }; }
-      else c = { ok: true, revisao: 1, pendencias: [], config: C };
+      else c = { ok: true, revisao: 1, pendencias: [], config: C2 };
       return { ok: c.ok, status: c.ok ? 200 : 400, json: async () => c }; };
     new Function('document', 'window', 'location', 'history', 'fetch', js)({ getElementById: el, addEventListener: (t, f) => { ouvintes[t] = f; }, querySelector: () => null }, { addEventListener() {} }, { search: '', pathname: '/g' }, { replaceState() {} }, buscar);
     const passa = async () => { for (let i = 0; i < 6; i++) await new Promise((s) => setImmediate(s)); };
@@ -173,6 +190,7 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     const digita = (d, value) => ouvintes.input({ target: { dataset: d, value } });
     await passa();
     const linha = (nome) => els.prontos.innerHTML.split('<div class="pronto">').find((x) => x.startsWith('<b>' + nome + '</b>'));
+    if (C2 !== C) { assert.ok(linha('IRPJ').includes('jan–fev 2027') && linha('IRPJ').includes('set–dez 2027'), 'não junta por cima do buraco'); continue; }
     assert.strictEqual(linha('IRPJ').split('class="val').length, 2, 'o que não muda em março aparece uma vez');
     assert.ok(linha('IRPJ').includes('jan–dez 2027') && linha('CSLL').includes('13,2%') && linha('CSLL').includes('14,4%'));
     await clica({ acao: 't-abrir', id: 'csll' }); assert.ok(els.prontos.innerHTML.includes('Editar a partir de') && els.prontos.innerHTML.includes('Restaurar padrão'));
