@@ -51,12 +51,12 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
 /* ═══ B — só as soltas ═══ */
 { const x = novo('b'); x.mista('B-01-01-01', 3, 2);
   const L = x.lista(1, 2);
-  assert.deepStrictEqual(plano(L), [['B-01-01-01', 2, undefined, 2, 2, undefined]], 'B — as soltas cobrem: só elas (a posição da lista nem é de caixa)');
+  assert.deepStrictEqual(plano(L), [['B-01-01-01', 2, 10, 2, 2, undefined]], 'B — as soltas cobrem: só elas (a posição da lista continua de caixa: leva as peças por caixa)');
   const r = ok(x.bip(L, 'B-01-01-01', 2));
   assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[30, true, 10, undefined], false, 0], 'as 3 caixas continuam fechadas, sem `soltas`'); }
 /* a solta de OUTRA posição e a daqui: a que tem menos primeiro, como sempre */
 { const x = novo('b2'); x.mista('B-01-01-01', 3, 2); x.conta('A-01-01-01', 5, { master: false });
-  assert.deepStrictEqual(plano(x.lista(1, 6)), [['B-01-01-01', 2, undefined, 2, 2, undefined], ['A-01-01-01', 4, undefined, undefined, undefined, undefined]], 'as soltas somadas cobrem (2 + 5): nenhuma caixa aberta'); }
+  assert.deepStrictEqual(plano(x.lista(1, 6)), [['B-01-01-01', 2, 10, 2, 2, undefined], ['A-01-01-01', 4, undefined, undefined, undefined, undefined]], 'as soltas somadas cobrem (2 + 5): nenhuma caixa aberta'); }
 
 /* ═══ C — a solta não cobre: as caixas inteiras que cabem, a solta no resto ═══ */
 { const x = novo('c'); x.mista('B-01-01-01', 3, 2);
@@ -104,7 +104,68 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
 /* ═══ E — duas listas ═══ */
 { const x = novo('e'); x.mista('B-01-01-01', 3, 2);
   const L1 = x.lista(1, 2, 'lu'), L2 = x.lista(2, 3, 'bia');
-  assert.deepStrictEqual([plano(L1), plano(L2)], [[['B-01-01-01', 2, undefined, 2, 2, undefined]], [['B-01-01-01', 3, 10, undefined, undefined, undefined]]], 'E — as 2 soltas são da 1ª; a 2ª abre caixa (não conta com as soltas reservadas)'); }
+  assert.deepStrictEqual([plano(L1), plano(L2)], [[['B-01-01-01', 2, 10, 2, 2, undefined]], [['B-01-01-01', 3, 10, undefined, undefined, undefined]]], 'E — as 2 soltas são da 1ª; a 2ª abre caixa (não conta com as soltas reservadas)'); }
+
+/* (Codex #1625) a CAIXA INTEIRA que outra lista reservou não gasta as soltas: 3 caixas + 2 soltas; a 1ª lista leva 10 (a caixa), a 2ª
+   pede 22 → 2 caixas + as 2 soltas (não 22 "de caixa", abrindo a caixa da 1ª) */
+{ const x = novo('e2'); x.mista('B-01-01-01', 3, 2);
+  const L1 = x.lista(1, 10, 'lu'), L2 = x.lista(2, 22, 'bia');
+  assert.deepStrictEqual([plano(L1), plano(L2)], [[['B-01-01-01', 10, 10, undefined, undefined, undefined]], [['B-01-01-01', 22, 10, 2, 2, undefined]]], 'a 2ª: 20 em caixa + as 2 soltas');
+  let r = ok(x.s.bipar({ id: L2.id, sku: 'P1', endereco: 'B-01-01-01', qtd: 22, quem: 'bia', agora: agora(), envio: envio() }));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[10, true, 10, undefined], false, 0], 'fica a caixa fechada da 1ª lista');
+  r = ok(x.bip(L1, 'B-01-01-01', 10));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [null, false, 0]); }
+/* (Codex #1625) o "NÃO TEM AQUI" leva embora as soltas que faltava pegar ali: a posição recontada e escolhida de novo não soma em dobro */
+{ const x = novo('e3'); x.mista('B-01-01-01', 3, 2);
+  const L = x.lista(1, 3);
+  let r = ok(x.s.naoTem({ id: L.id, endereco: 'B-01-01-01', sku: 'P1', quem: 'lu', agora: agora() }));
+  assert.deepStrictEqual([plano(r.lista), r.lista.linhas[0].sem_posicao], [[['B-01-01-01', 3, 10, undefined, undefined, undefined]], 3], 'não tem aqui: as soltas da lista saem junto, o resto fica sem posição');
+  x.mista('B-01-01-01', 3, 2);   /* (recontada, igual) */
+  r = ok(x.s.realocar({ id: L.id, sku: 'P1', agora: agora() }));
+  const p = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([p.endereco, p.qtd, p.falta, p.resta, p.soltas, p.soltas_resta], ['B-01-01-01', 6, 3, 3, 2, 2], 'de novo na mesma posição: 2 soltas (as que há), não 4');
+  r = ok(x.bip(L, 'B-01-01-01', 3));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[29, true, 10, 9], false, 0]); }
+/* (Codex #1625) a posição da lista que DEIXOU de ser de caixa e volta a ser: o que já saiu dali não vira caixa aberta. B: 1 caixa + 2
+   soltas; A: 10 soltas. A lista de 12 manda 10 de A e as 2 soltas de B; pegas as 2 de B, o "não tem" em A manda as 10 pra caixa de B */
+{ const x = novo('e4'); x.mista('B-01-01-01', 3, 2); x.conta('A-01-01-01', 10, { master: false });
+  const L = x.lista(1, 12);
+  assert.deepStrictEqual(plano(L), [['B-01-01-01', 2, 10, 2, 2, undefined], ['A-01-01-01', 10, undefined, undefined, undefined, undefined]]);
+  let r = ok(x.bip(L, 'B-01-01-01', 2));
+  assert.deepStrictEqual(x.item('B-01-01-01'), [30, true, 10, undefined]);
+  r = ok(x.s.naoTem({ id: L.id, endereco: 'A-01-01-01', sku: 'P1', quem: 'lu', agora: agora() }));
+  assert.deepStrictEqual(plano(r.lista).find((q) => q[0] === 'B-01-01-01').slice(0, 3), ['B-01-01-01', 12, 10], 'as 10 vão pra caixa de B');
+  r = ok(x.bip(L, 'B-01-01-01', 10));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[20, true, 10, undefined], false, 0], 'saiu a caixa inteira: nenhuma caixa aberta inventada pelas 2 soltas de antes'); }
+/* a posição da lista que NÃO era de caixa (peça solta) e passa a ser (recontada em caixas fechadas): o que já saiu dali não foi de caixa
+   aberta — a conta começa dali. B: 5 soltas; A: 10 soltas. A lista de 12: 5 de B, 7 de A. Saem 2 de B; B é recontada (3 caixas de 10); o
+   "não tem" em A manda as 7 pra B: faltam 10 em B — a caixa inteira */
+{ const x = novo('e5'); x.conta('B-01-01-01', 5, { master: false }); x.conta('A-01-01-01', 10, { master: false });
+  const L = x.lista(1, 12);
+  assert.deepStrictEqual(plano(L), [['B-01-01-01', 5, undefined, undefined, undefined, undefined], ['A-01-01-01', 7, undefined, undefined, undefined, undefined]]);
+  ok(x.bip(L, 'B-01-01-01', 2));
+  x.conta('B-01-01-01', 30, { master: true, por_caixa: 10, medida: M });
+  let r = ok(x.s.naoTem({ id: L.id, endereco: 'A-01-01-01', sku: 'P1', quem: 'lu', agora: agora() }));
+  const pb = r.lista.linhas[0].pegar.find((q) => q.endereco === 'B-01-01-01');
+  assert.deepStrictEqual([pb.qtd, pb.por_caixa, pb.resta], [12, 10, 10], 'B passa a ser de caixa na lista, com 10 por pegar');
+  r = ok(x.bip(L, 'B-01-01-01', 10));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[20, true, 10, undefined], false, 0], 'a caixa inteira de agora: as 2 de antes não viram caixa aberta'); }
+/* o mesmo pelo CONTAR NA HORA (realocar): B tinha 5 soltas (a lista de 8: 5 dali e 3 fora do WMS); saem 2; B é recontada em caixas de 10 e
+   o que faltava vai pra lá — as 6 que saem agora são de UMA caixa aberta (tirado: 6, não 8) */
+{ const x = novo('e7'); x.conta('B-01-01-01', 5, { master: false });
+  const L = x.lista(1, 8);
+  assert.deepStrictEqual([plano(L), L.linhas[0].sem_posicao], [[['B-01-01-01', 5, undefined, undefined, undefined, undefined]], 3]);
+  ok(x.bip(L, 'B-01-01-01', 2));
+  x.conta('B-01-01-01', 30, { master: true, por_caixa: 10, medida: M });
+  let r = ok(x.s.realocar({ id: L.id, sku: 'P1', agora: agora() }));
+  r = ok(x.bip(L, 'B-01-01-01', 6));
+  const pb = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([pb.qtd, pb.pegou, pb.caixa_aberta && pb.caixa_aberta.tirado, r.lista.caixas_abertas], [8, 8, 6, 1], 'a caixa aberta de verdade: 6 tiradas dela (as 2 soltas de antes não contam)'); }
+/* a posição mista que não fecha (arquivo torto: 33 = caixas de 10 + 2 soltas): segue como caixa master de sempre (sem "soltas" na lista) */
+{ const x = novo('e6'); x.mista('B-01-01-01', 3, 2);
+  const arqE = path.join(dir, 'e6-estoque.json'), d = JSON.parse(fs.readFileSync(arqE, 'utf8'));
+  d.itens['B-01-01-01'][GE.chaveSku('P1')].qtd = 33; fs.writeFileSync(arqE, JSON.stringify(d));
+  assert.deepStrictEqual(plano(x.lista(1, 2)), [['B-01-01-01', 2, 10, undefined, undefined, undefined]], 'a que não fecha: sem soltas na lista'); }
 
 /* ═══ F — o bipe em andamento que não terminou ═══ */
 { const x = novo('f'); x.mista('B-01-01-01', 3, 2);

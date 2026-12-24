@@ -613,14 +613,16 @@ guardar diz o porquê — #1556):
   `separar`, a tela `separar.html`). `scripts/teste-galpao-soltas-separacao.js`.
   - A posição mista entra na regra como as DUAS coisas: as soltas dela são unidade solta (saem antes de abrir caixa), as caixas são
     caixa master. A regra do 3b não muda: a solta que cobre, só ela; a que não cobre, as caixas inteiras que cabem e a solta no resto;
-    abrir caixa é o último. As soltas que outra lista reservou ali não contam de novo.
+    abrir caixa é o último. As SOLTAS que outra lista ainda vai pegar ali não contam de novo (a caixa inteira reservada não gasta
+    solta). O "não tem aqui" leva embora as soltas que faltava pegar na posição. A posição mista que não fecha em caixas inteiras
+    segue como caixa master de sempre.
   - A posição da lista guarda `soltas` (quantas ela manda pegar soltas ali) e `soltas_pegou`; a tela diz **"🧩 2 soltas + 📦 1 fechada
     de 10"** e, quando são só as soltas, **"(não abra caixa)"**.
   - O bipe diz à contagem quantas das peças saem soltas (`das_soltas`): a contagem tira o que a LISTA mandou (a caixa inteira é caixa).
     Sem dizer (o bipe fora de lista), a solta primeiro, como antes.
   - **Nada do que sai da posição mista é "caixa aberta esperando fechar"**: o que sobra da caixa aberta ali soma às soltas (a marca fica)
     — a contagem responde `mista` e a lista recomeça a conta da caixa aberta dali; se não sobrou caixa fechada, a posição da lista
-    deixa de ser de caixa. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas + 9 soltas e a
+    deixa de ser de caixa; a que PASSA a ser de caixa (recontada) começa a conta da caixa aberta dali. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas + 9 soltas e a
     lista conclui. Na posição SÓ de caixas, a caixa aberta espera fechar, como sempre.
   - O bipe que não terminou (o acerto) refaz a mesma conta.
 - **Feito (23/12) — o ➡️ Mover da posição com caixas fechadas e soltas (`lib/galpao-estoque` › `levar`, a rota `/localizacao-mover`).**
