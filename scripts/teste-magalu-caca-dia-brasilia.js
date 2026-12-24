@@ -180,6 +180,19 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     { const U1 = ped('U1', '2026-12-20T00:30:00Z');   // 19/12 21:30 em Brasília
       r = await montar([U1], [{ numero_loja: 'uuid-U1', numero_pedido: '8300', data_venda: '2026-12-20' }]).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
       assert.deepStrictEqual(dias(r), [], 'linha do Bling com o UUID no dia vizinho: não duplica'); assert.strictEqual(r.ja_no_bling_vizinho, 1); }
+    /* Codex #1618 (5ª): o Bling tem a venda NA JANELA, gravada com o UUID da Magalu — quem chama põe o UUID no `jaTem` */
+    { const NU = ped('NU', '2026-12-20T00:30:00Z'), DU = ped('DU', '2026-12-19T14:00:00Z');
+      let ru = await montar([NU, DU], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['uuid-NU', 'uuid-DU']));
+      assert.deepStrictEqual(dias(ru), [], 'a venda que o Bling já tem (chave = UUID) não pode entrar de novo como MG-');
+      ru = await montar([NU, DU], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['uuid-NU']));
+      assert.deepStrictEqual(dias(ru), ['DU@2026-12-19'], 'só a que o jaTem tem fica de fora');
+      /* a caça de hora em hora: a base tem a linha do Bling (UUID) no dia 19 → nada gravado */
+      const xu5 = montar([NU], [{ numero_loja: 'uuid-NU', numero_pedido: '8254', data_venda: '2026-12-19' }]);
+      const eu5 = await xu5.m.cacaMagalu('2026-12-19', '2026-12-19', 'amb', {});
+      assert.ok(!eu5.erro && !xu5.log.some((l) => /^supa POST/.test(l)), 'a caça não pode gravar MG- ao lado da linha do Bling com UUID: ' + JSON.stringify(eu5.erro));
+      /* pedido sem id não casa com um jaTem que tenha a chave vazia */
+      ru = await montar([ped('SI', '2026-12-19T14:00:00Z', { id: '' })], []).m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['']));
+      assert.deepStrictEqual(dias(ru), ['SI@2026-12-19']); }
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }

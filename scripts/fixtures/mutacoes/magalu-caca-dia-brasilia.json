@@ -153,6 +153,24 @@
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "if (l && l.numero_loja && uuidParaCod[String(l.numero_loja)]) l =",
    "para": "if (false && l && l.numero_loja && uuidParaCod[String(l.numero_loja)]) l ="
+  },
+  {
+   "nome": "u1 o jaTem só é conferido pelo code (Codex #1618, 5ª)",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (jaTem && (jaTem.has(cod) || (uuidP && jaTem.has(uuidP)))) continue;",
+   "para": "if (jaTem && jaTem.has(cod)) continue;"
+  },
+  {
+   "nome": "u2 o jaTem só é conferido pelo UUID",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (jaTem && (jaTem.has(cod) || (uuidP && jaTem.has(uuidP)))) continue;",
+   "para": "if (jaTem && (uuidP && jaTem.has(uuidP))) continue;"
+  },
+  {
+   "nome": "u3 pedido sem id casa com chave vazia",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "(uuidP && jaTem.has(uuidP))",
+   "para": "(jaTem.has(uuidP))"
   }
  ]
 }
