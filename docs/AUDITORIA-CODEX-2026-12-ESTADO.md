@@ -138,7 +138,7 @@
 | A035 | P2 | Mover | Separação sem endereço some antes da contagem de rejeições (R29) |  |
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
 | A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas |  |
-| A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo |  |
+| A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
 | A098 | P2 | Mover | Atualização da tarifa do TikTok pode criar margem sem imposto |  |
 | A099 | P2 | Mover | TikTok conta pedido corrigido mesmo se nenhuma linha foi gravada |  |
 | A100 | P2 | Mover | Itens do TikTok podem ser pulados ou repetidos na virada de página |  |
