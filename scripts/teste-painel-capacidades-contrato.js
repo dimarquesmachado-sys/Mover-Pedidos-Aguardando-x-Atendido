@@ -36,14 +36,14 @@ assert.deepStrictEqual(E.capacidadesDoContrato('outra', reg(['shopee', 'magalu']
 const capacNoHtml = (html) => { const m = /__CAPAC\s*=\s*(\{[^;]*\});/.exec(html); assert.ok(m, 'o HTML tem que carregar o __CAPAC'); return JSON.parse(m[1]); };
 let html = E.painelDaEmpresa('good', { defaultAliq: {}, registro: reg([]) });   /* a GOOD existe no painel; o contrato de mentira não a conhece → tudo desligado */
 /* (19/12: os atalhos do alto — o WMS e as Devoluções — vêm da ficha e da barra do WMS, não deste contrato: seguem os da GOOD) */
-assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: false, freteMagalu: false, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/', dre: false });
+assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: false, freteMagalu: false, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/', dre: false, estoqueFoto: true });
 assert.ok(!/registro/.test(JSON.stringify(capacNoHtml(html))), 'o registro não vaza');
 html = E.painelDaEmpresa('good', { defaultAliq: {} });
-assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: true, freteMagalu: true, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/', dre: false }, 'pelo contrato real, a GOOD tem os dois');
+assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: true, freteMagalu: true, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/', dre: false, estoqueFoto: true }, 'pelo contrato real, a GOOD tem os dois');
 
 /* 3) extra.capacidades ganha por cima */
 html = E.painelDaEmpresa('girassol', { defaultAliq: {}, capacidades: { shopeeResumo: false } });
-assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: false, freteMagalu: true, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/girassol/', dre: true });
+assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: false, freteMagalu: true, canario: true, galpao: true, devolucoes: 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/girassol/', dre: true, estoqueFoto: true });
 
 /* 4) nada por nome de empresa na tela */
 for (const arq of ['lib/checkout/dashboard-modelo.js', 'lib/checkout/painel/dashboard.html']) {
