@@ -34,7 +34,7 @@ const path = require('path');
 const fs = require('fs');
 
 const { carregar } = require('../lib/empresas/registro');
-const { entradaDaToolbox, jaNaToolbox } = require('../lib/empresas/ficha-toolbox');
+const { entradaDaToolbox, jaNaToolbox, LISTAS_PROPRIAS } = require('../lib/empresas/ficha-toolbox');
 
 /* envs exigidas por capacidade — a lista sai do que as fábricas realmente pedem,
    não de memória: cada nome aqui aparece num criar*() de lib/fiscal. */
@@ -267,6 +267,8 @@ function _imprimirToolbox(t, recuo) {
   console.log(recuo + 'E no fim da lista TB_ORDEM: ' + t.ordem);
   console.log(recuo + 'Troque o `curto` (o nome no menu) e o `emoji`. ' + (t.ficha.sem.includes('mm') ? 'Sem Madeira Madeira no contrato, o módulo sai desligado.' : ''));
   console.log(recuo + 'O Cookie Bling e o NF-e Fulfillment nascem desligados: precisam do `blingFull`, medido no Bling dela.');
+  console.log(recuo + '⚠️ ANTES de instalar, falta no servidor (lista própria de empresas; sem isso o módulo não abre pra ela):');
+  for (const l of LISTAS_PROPRIAS) console.log(recuo + '   · ' + l.modulo + ' → ' + l.arquivo);
   console.log(recuo + 'Depois: subir a versão no manifest.json e instalar a Toolbox no navegador da empresa.');
 }
 

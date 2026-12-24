@@ -60,6 +60,12 @@
    "para": "if (false)"
   },
   {
+   "nome": "t11 sem o aviso das listas próprias",
+   "arquivo": "scripts/empresa.js",
+   "de": "  for (const l of LISTAS_PROPRIAS) console",
+   "para": "  for (const l of []) console"
+  },
+  {
    "nome": "t10 comando herdado do protótipo",
    "arquivo": "scripts/empresa.js",
    "de": "!Object.hasOwn(COMANDOS, cmd)",
