@@ -60,6 +60,17 @@ for (const v of ['10', '2', '31', 'x']) assert.deepStrictEqual(ler('tudo', v), {
   const sel2 = { value: '', addEventListener: () => { throw new Error('não era pra ligar'); } };
   O.ligar(sel2, { qtd: 30, master: true, por_caixa: 10 }, q); O.ligar(null, X, q); O.ligar(sel, X, null); }
 
+/* ═══ D2 — as soltas na CONTAGEM (6g4b) ═══ */
+assert.strictEqual(O.soltasHtml('fSoltas'), '<label class="por-caixa sol-junto" title="peças deste produto que estão SOLTAS aqui, junto das caixas fechadas (vazio: nenhuma)"><input class="qsol" id="fSoltas" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0"> 🧩 soltas junto</label>');
+assert.ok(O.soltasHtml().includes('<input class="qsol" inputmode="numeric"'), 'sem id: a classe (a ✏️ Contagem Total)');
+assert.deepStrictEqual([O.soltasDoCampo({ value: '' }, 30), O.soltasDoCampo(null, 30), O.soltasDoCampo({ value: ' 2 ' }, 32), O.soltasDoCampo({ value: '0' }, 30), O.soltasDoCampo({ value: '12' }, 42)],
+  [{ soltas: 0 }, { soltas: 0 }, { soltas: 2 }, { soltas: 0 }, { soltas: 12 }], 'vazio: nenhuma; o número');
+for (const v of ['x', '1,5', '-1', '12345']) assert.deepStrictEqual(O.soltasDoCampo({ value: v }, 30), { erro: '"soltas junto": digite só o número (ou deixe vazio)' }, v);
+assert.deepStrictEqual([O.soltasDoCampo({ value: '40' }, 32), O.soltasDoCampo({ value: '32' }, 32)], [{ erro: 'são 40 soltas em 32 peças — confira' }, { erro: 'as 32 peças estão todas soltas: não é 📦 caixa master fechada — responda Não' }]);
+assert.deepStrictEqual(O.soltasDoCampo({ value: '0' }, 0), { soltas: 0 }, 'o zero contado não reclama das soltas');
+assert.deepStrictEqual([O.contadoTxt(32, 10, 2), O.contadoTxt(30, 10, 0), O.contadoTxt(11, 10, 1), O.contadoTxt(10, 10), O.contadoTxt(10, null, 0)], [' — 3 caixas de 10 + 🧩 2 soltas', ' — 3 caixas de 10', ' — 1 caixa de 10 + 🧩 1 solta', ' — 1 caixa de 10', '']);
+assert.deepStrictEqual([O.tagHtml(X), O.tagHtml({ qtd: 11, master: true, por_caixa: 10, soltas: 1 }), O.tagHtml({ qtd: 30, master: true, por_caixa: 10 }), O.tagHtml({ qtd: 33, master: true, por_caixa: 10, soltas: 2 })], ['<span class="tag-master" title="peças soltas junto das caixas fechadas">🧩 2 soltas</span>', '<span class="tag-master" title="peças soltas junto das caixas fechadas">🧩 1 solta</span>', '', ''], 'o selo: só na posição mista que fecha');
+
 /* ═══ E ═══ */
 { const raiz = path.join(__dirname, '..');
   const html = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.js')));

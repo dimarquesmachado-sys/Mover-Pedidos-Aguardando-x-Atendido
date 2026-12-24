@@ -1,0 +1,63 @@
+{
+  "origem": "A tabela oficial do Custo dos Envios do ML (23/12/2026) — o dono: \"nessa página tem tudo!\"",
+  "_nota": "lib/ml-custo-envios.js",
+  "testes": [
+    "scripts/teste-ml-custo-envios.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "e1 borda da faixa de preço (R$ 79 cai na faixa de baixo)",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "if (f[i] == null || preco <= f[i]) return i;",
+      "para": "if (f[i] == null || preco <= f[i] + 0.01) return i;"
+    },
+    {
+      "nome": "e2 borda do peso",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "linhas.find((l) => l[0] == null || kg <= l[0])",
+      "para": "linhas.find((l) => l[0] == null || kg < l[0])"
+    },
+    {
+      "nome": "e3 sem o teto de metade do preço",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "if (m < custo) { custo = m; metade = true; }",
+      "para": "if (false) { custo = m; metade = true; }"
+    },
+    {
+      "nome": "e4 categoria especial ignorada",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "const linhas = TABELA[x.especial === true ? 'especial' : 'comum'][rep];",
+      "para": "const linhas = TABELA.comum[rep];"
+    },
+    {
+      "nome": "e5 reputação ignorada",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "[x.especial === true ? 'especial' : 'comum'][rep];",
+      "para": "[x.especial === true ? 'especial' : 'comum'].verde;"
+    },
+    {
+      "nome": "e6 frete grátis rápido sem a coluna dos R$ 79",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "if (x.rapido === true && preco < PISO_FRETE_GRATIS_RAPIDO) col",
+      "para": "if (false) col"
+    },
+    {
+      "nome": "e7 sem peso vira zero",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "if (!isFinite(peso) || peso <= 0 || !isFinite(preco) || preco <= 0) return null;",
+      "para": "if (!isFinite(peso) || !isFinite(preco) || preco <= 0) return null;"
+    },
+    {
+      "nome": "e8 peso em kg tratado como gramas",
+      "arquivo": "lib/ml-custo-envios.js",
+      "de": "const kg = peso / 1000;",
+      "para": "const kg = peso;"
+    },
+    {
+      "nome": "e9 um número da tabela mexido (3–4 kg, R$ 120–149,99)",
+      "arquivo": "lib/ml-custo-envios-tabela.json",
+      "de": "[4.0, 6.45, 8.75, 9.75, 17.85, 20.75, 23.35, 26.35, 29.25]",
+      "para": "[4.0, 6.45, 8.75, 9.75, 17.85, 20.75, 23.45, 26.35, 29.25]"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+ "origem": "O apurado pela contabilidade (P4)",
+ "_nota": "lib/dre-apurados.js, lib/dre-presumido-mes.js, lib/dre-mes.js e a tela",
+ "testes": [
+  "scripts/teste-dre-apurados.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 mês aberto aceita",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "if (meses[meses.length - 1] >= mesDe(ms)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m2 mês do Simples aceita",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "  if (outro) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "m3 teste conta",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "if (t[q.tributo].modo === 'teste') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m4 o que não se aplica conta",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "if (t[q.tributo].modo === 'fora') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m5 sem 409",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "if (q.revisao !== e.revisao) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m6 apagar vira zero",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "if (x.debito === null) delete r[x.tributo]; else r[x.tributo]",
+   "para": "r[x.tributo]"
+  },
+  {
+   "nome": "m7 estragado é lido",
+   "arquivo": "lib/dre-apurados.js",
+   "de": "d.revisao !== d.mudancas.length ||",
+   "para": ""
+  },
+  {
+   "nome": "m8 o DIFAL não sai da base do PIS",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "const fora = ['icms', 'difal'].map",
+   "para": "const fora = ['icms'].map"
+  },
+  {
+   "nome": "m9 base negativa vira crédito",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "base = Math.max(0, receita - sabido)",
+   "para": "base = receita - sabido"
+  },
+  {
+   "nome": "m10 o apurado não manda no calculado",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "    if (a) { x.centavos",
+   "para": "    if (a && t.modo === 'apuracao') { x.centavos"
+  },
+  {
+   "nome": "m11 o apurado soma com os meses de trás",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "mes: ap[k].debito - doMes[k].antes",
+   "para": "mes: ap[k].debito"
+  },
+  {
+   "nome": "m12 apurado antes de o trimestre fechar",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "const ap = fechou && o.apurados",
+   "para": "const ap = o.apurados"
+  },
+  {
+   "nome": "m13 a dúvida fica depois de apurada",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "em_revisao > 0 && !ap[k])",
+   "para": "em_revisao > 0)"
+  },
+  {
+   "nome": "m14 DIFAL do ML em dobro",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (difalApurado && k === 'imposto') continue; else if",
+   "para": "if"
+  },
+  {
+   "nome": "m15 apurado que não leu passa",
+   "arquivo": "lib/dre-mes.js",
+   "de": "else if (!o.tributos || !o.apurados)",
+   "para": "else if (!o.tributos)"
+  },
+  {
+   "nome": "m16 a tela oferece em mês aberto",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "!d.em_andamento && d.presumido.revisao",
+   "para": "d.presumido.revisao"
+  },
+  {
+   "nome": "m17 a tela aceita valor em dúvida",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "  if (erro) { $('msg-apurar')",
+   "para": "  if (false) { $('msg-apurar')"
+  },
+  {
+   "nome": "m18 a exceção não aparece pra informar",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "condicionais.push({ id, nome: t.nome, texto: t.texto }); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "m19 a margem do dashboard esquece o DIFAL do ML",
+   "arquivo": "lib/dre-mes.js",
+   "de": " - (difalML || 0) :",
+   "para": " :"
+  }
+ ]
+}

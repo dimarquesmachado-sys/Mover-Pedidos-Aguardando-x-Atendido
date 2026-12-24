@@ -1,0 +1,83 @@
+{
+ "origem": "WMS 6g4e (24/12) — a posição com 📦 caixas fechadas e 🧩 soltas nas contas que a leem: a ⬇️ reposição (o que desce é caixa fechada), o volume do 🗺️ Mapa e o 🕘 Histórico do ➡️ Mover (D22)",
+ "testes": [
+  "scripts/teste-galpao-soltas-mover.js",
+  "scripts/teste-galpao-abrir-caixa.js",
+  "scripts/teste-galpao-reposicao.js",
+  "scripts/teste-galpao-volume-valor.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a reposição conta as soltas como caixa pra descer",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "  const sol = inteiroNaoNeg(c.sol) || 0;",
+   "para": "  const sol = 0;",
+   "testes": [
+    "scripts/teste-galpao-reposicao.js"
+   ]
+  },
+  {
+   "nome": "t2 o volume conta as soltas como caixa cheia",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "l.soltas < qtd ? l.soltas : 0;",
+   "para": "l.soltas < qtd ? 0 : 0;",
+   "testes": [
+    "scripts/teste-galpao-volume-valor.js"
+   ]
+  },
+  {
+   "nome": "t3 a reposição da reserva com soltas pergunta caixas ou soltas (recusa)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "cxm, true, !cxm && FormaItem.soltasDe(origem) ? 'caixas' : undefined);",
+   "para": "cxm, true, undefined);",
+   "testes": [
+    "scripts/teste-galpao-abrir-caixa.js"
+   ]
+  },
+  {
+   "nome": "t4 a linha do mover não leva a forma",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.forma === 'caixas' || o.forma === 'soltas') linha.forma = o.forma;",
+   "para": "    if (false) linha.forma = o.forma;",
+   "testes": [
+    "scripts/teste-galpao-soltas-mover.js"
+   ]
+  },
+  {
+   "nome": "t5 o resumo do lançamento perde a forma",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  if (s.forma === 'caixas' || s.forma === 'soltas') r.forma = s.forma;",
+   "para": "  if (false) r.forma = s.forma;",
+   "testes": [
+    "scripts/teste-galpao-soltas-mover.js"
+   ]
+  },
+  {
+   "nome": "t6 a frase do mover não diz o que foi",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return '➡️ Mover ' + l.qtd + formaTxt(l) + ' de '",
+   "para": "return '➡️ Mover ' + l.qtd + ' de '",
+   "testes": [
+    "scripts/teste-galpao-soltas-mover.js"
+   ]
+  },
+  {
+   "nome": "t7 o título do histórico não diz o que foi",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "' un.' + formaTxt(l) + (l.motivo === 'chapa'",
+   "para": "' un.' + (l.motivo === 'chapa'",
+   "testes": [
+    "scripts/teste-galpao-soltas-mover.js"
+   ]
+  },
+  {
+   "nome": "t8 caixas e soltas trocadas no texto",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "l.forma === 'caixas' ? ' (📦 em caixa fechada)'",
+   "para": "l.forma === 'soltas' ? ' (📦 em caixa fechada)'",
+   "testes": [
+    "scripts/teste-galpao-soltas-mover.js"
+   ]
+  }
+ ]
+}

@@ -91,8 +91,8 @@
     {
       "nome": "d10 a caixa sem código pelo livre arredondado pra cima",
       "arquivo": "lib/galpao-reposicao.js",
-      "de": "Array.from({ length: Math.floor(livre / pc) }",
-      "para": "Array.from({ length: Math.ceil(livre / pc) }",
+      "de": "Array.from({ length: Math.floor(Math.max(0, livre - sol) / pc) }",
+      "para": "Array.from({ length: Math.ceil(Math.max(0, livre - sol) / pc) }",
       "testes": [
         "scripts/teste-galpao-reposicao.js"
       ]

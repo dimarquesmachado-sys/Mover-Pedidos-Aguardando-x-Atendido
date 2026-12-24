@@ -127,7 +127,7 @@ const cods = (r) => r.sugestoes.map((s) => s.codigo);
   assert.strictEqual(cods(lug({ medida_caixa: null, ocupacao: cx({ l: 40, a: 30, p: 20 }) }))[0], 'A-01-02-01', 'a medida que não se sabe (de uma das duas) vale');
   assert.strictEqual(cods(lug({ medida_caixa: { l: 60, a: 40, p: 40 }, ocupacao: cx(undefined) }))[0], 'A-01-02-01');
   r = lug({ parte: 'solta', pecas: 2, quantas: 10, casa: null, ocupacao: { 'A-01-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 20, master: true, por_caixa: 10 }], 'A-02-01-01': [{ empresa: 'girassol', sku: 'DISCO', qtd: 3, master: false }] } });
-  assert.deepStrictEqual([cods(r).includes('A-01-01-01'), cods(r)[0]], [false, 'A-02-01-01'], 'a solta completa a solta, nunca a master');
+  assert.deepStrictEqual([cods(r).slice(0, 2), r.sugestoes[1].junto], [['A-02-01-01', 'A-01-01-01'], true], 'a solta completa a solta primeiro; depois, junto das caixas fechadas dele embaixo (23/12, 6g4d — D22)');
   /* a bandeja da estante divide com até 2 produtos (D6): com 1 outro vale; com 2, não */
   r = lug({ parte: 'solta', pecas: 1, quantas: 10, ocupacao: { 'C-01-02-01': [{ empresa: 'girassol', sku: 'X', qtd: 1 }] } });
   assert.ok(cods(r).includes('C-01-02-01'));
@@ -215,8 +215,30 @@ assert.deepStrictEqual([['solta', 'C', true], ['solta', 'A', true], ['reserva', 
   const mot = (r) => Object.fromEntries((r.onde_esta || []).map((x) => [x.codigo, x.motivo]));
   /* a peça SOLTA (a devolução de 1 peça): o caso do dono — o produto está no palete em caixa fechada */
   let r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [meu(164, { master: true, por_caixa: 4 })] } });
-  assert.deepStrictEqual(r.onde_esta, [{ codigo: 'B-01-01-01', qtd: 164, motivo: 'lá ele está em 📦 caixa fechada: a peça solta junto apagaria a marca das caixas' }], 'em caixa fechada: dito, com quantas tem lá');
-  assert.ok(!cods(r).includes('B-01-01-01'), 'e continua fora da sugestão (a trava vale)');
+  /* 23/12 (6g4d — D22, o dono: "se tiver caixa fechada embaixo e espaço disponível, pede pra colocar junto sim, é melhor"): embaixo, a
+     posição das caixas fechadas dele É a 1ª sugestão da peça solta — e não há o que explicar */
+  assert.deepStrictEqual([r.sugestoes[0], r.onde_esta], [{ codigo: 'B-01-01-01', zona: 'ouro', rua: 'B', nivel: 1, porque: '🟢 junto das 📦 caixas fechadas desse produto (164 lá) · cabe mais 100', cabe_mais: 100, cobre: true, junto: true }, undefined], 'em caixa fechada embaixo: a 1ª sugestão, dito');
+  /* sem a medida (o lugar que não se sabe): "confira se cabe", nunca um número */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, livre: () => null, ocupacao: { 'B-01-01-01': [meu(164, { master: true, por_caixa: 4 })] } });
+  assert.deepStrictEqual([r.sugestoes[0].codigo, r.sugestoes[0].porque, r.sugestoes[0].cabe_mais], ['B-01-01-01', '🟢 junto das 📦 caixas fechadas desse produto (164 lá) · sem medida: confira se cabe', null]);
+  /* com soltas já junto (162 em caixas + 2 soltas): vale igual */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [meu(162, { master: true, por_caixa: 4, soltas: 2 })] } });
+  assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].junto], ['B-01-01-01', true]);
+  /* NO ALTO, não (D22: "no alto, não") — posição nova embaixo, e o porquê dito */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'A-01-02-01': [meu(164, { master: true, por_caixa: 4 })] } });
+  assert.deepStrictEqual([cods(r).includes('A-01-02-01'), W.ZONAS_BAIXO.includes(r.sugestoes[0].zona), r.sugestoes[0].junto, r.onde_esta], [false, true, undefined, [{ codigo: 'A-01-02-01', qtd: 164, motivo: 'fica no alto (🔴): peça solta só vai onde a separação pega sem escada' }]]);
+  /* o que a contagem não deixa juntar continua travado, com o porquê de sempre: a caixa master sem as peças por caixa, a conta que não
+     fecha em caixas inteiras, tudo solto dito como master */
+  for (const it of [meu(164, { master: true }), meu(165, { master: true, por_caixa: 4 }), meu(3, { master: true, por_caixa: 4, soltas: 3 })]) {
+    r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [it] } });
+    assert.deepStrictEqual([cods(r).includes('B-01-01-01'), r.onde_esta], [false, [{ codigo: 'B-01-01-01', qtd: it.qtd, motivo: 'lá ele está em 📦 caixa fechada: a peça solta junto apagaria a marca das caixas' }]], JSON.stringify(it));
+  }
+  /* a CAIXA fechada (a reserva) não ganha a marca `junto` — é a forma de sempre */
+  r = lug({ kg_caixa: 30, ocupacao: { 'B-01-01-01': [meu(40, { master: true, por_caixa: 10 })] } });
+  assert.deepStrictEqual([cods(r)[0], r.sugestoes[0].junto, /completa a posição que já tem 40/.test(r.sugestoes[0].porque)], ['B-01-01-01', undefined, true]);
+  /* a posição ESPECIAL (o C-00: só caixa fechada) não recebe a solta nem com as caixas dele lá */
+  r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, posicoes: Object.assign({}, POS, Object.fromEntries([pos('C-00-01-01', 'ouro', { avulso: true })])), ocupacao: { 'C-00-01-01': [meu(40, { master: true, por_caixa: 10 })] } });
+  assert.ok(!cods(r).includes('C-00-01-01'), 'a posição especial: só caixa fechada');
   /* solto e com lugar: é a 1ª sugestão e NÃO vem no onde_esta */
   r = lug({ parte: 'solta', pecas: 1, por_caixa: null, tem_casa: false, casa: null, ocupacao: { 'B-01-01-01': [meu(9)] } });
   assert.deepStrictEqual([cods(r)[0], r.onde_esta], ['B-01-01-01', undefined], 'onde ele está solto e cabe: vai pra lá (a 1ª), sem nada a explicar');

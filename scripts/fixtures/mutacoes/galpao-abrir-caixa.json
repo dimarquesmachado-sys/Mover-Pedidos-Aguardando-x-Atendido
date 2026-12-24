@@ -81,8 +81,8 @@
   {
    "nome": "a9 a peça entra fechada (sem abrir)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const lv = levar(d, de, para, k, q, quando, quem, cxm, true);",
-   "para": "const lv = levar(d, de, para, k, q, quando, quem, cxm, false);",
+   "de": "const lv = levar(d, de, para, k, q, quando, quem, cxm, true, !cxm",
+   "para": "const lv = levar(d, de, para, k, q, quando, quem, cxm, false, !cxm",
    "testes": [
     "scripts/teste-galpao-abrir-caixa.js"
    ]

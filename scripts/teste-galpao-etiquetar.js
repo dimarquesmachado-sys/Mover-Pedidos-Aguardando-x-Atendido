@@ -74,9 +74,10 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
       assert.ok(css.includes('.etq-aviso{box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:6px;padding:4px 8px;') &&
         css.includes('.etq-aviso button{margin-left:auto;min-height:0;padding:3px 9px;font-size:12px;line-height:1.3}'), 'a linha e o botão pequenos'); }
     assert.ok(t.E.linha(Object.assign({}, G7, { qtd: 12 }), 0).includes('<b>1 caixa master sem etiqueta</b>'), 'uma');
+    assert.deepStrictEqual([t.E.pronta(G7), t.E.pronta(Object.assign({}, G7, { qtd: 72, soltas: 12 })), t.E.semEtiqueta(Object.assign({}, G7, { qtd: 72, soltas: 12 }))], [true, false, false], '(23/12, 6g4b — o Codex #1645) a posição com soltas não vai pro 🏢 prédio todo');
     assert.ok(t.E.linha(Object.assign({}, G7, { por_caixa: null }), 0).includes('<b>Caixa master sem etiqueta</b>') && t.E.linha(Object.assign({}, G7, { qtd: 61 }), 0).includes('<b>Caixa master sem etiqueta</b>'), 'sem as peças, ou não fecha: sem o número');
     for (const [x, def, nome] of [[Object.assign({}, G7, { lpn: ['CXM-000001'] }), false, 'com código'], [Object.assign({}, G7, { master: false }), false, 'não é caixa master'],
-      [Object.assign({}, G7, { master: undefined }), false, 'sem a resposta'], [Object.assign({}, G7, { qtd: 0 }), false, 'zerado'], [G7, true, 'área de defeito'], [null, false, 'nada']]) assert.strictEqual(t.E.linha(x, 0, def), '', nome);
+      [Object.assign({}, G7, { master: undefined }), false, 'sem a resposta'], [Object.assign({}, G7, { qtd: 0 }), false, 'zerado'], [Object.assign({}, G7, { qtd: 72, soltas: 12 }), false, '(23/12, 6g4b) com soltas junto das caixas: não ganha código'], [G7, true, 'área de defeito'], [null, false, 'nada']]) assert.strictEqual(t.E.linha(x, 0, def), '', nome);
     assert.deepStrictEqual([t.E.caixasDe(60, 12), t.E.caixasDe(61, 12), t.E.caixasDe(60, 1), t.E.caixasDe('60', '12'), t.E.caixasDe(0, 12)], [5, null, null, 5, null]); }
 
   /* ═══ B — o quadro da posição ═══ */
@@ -210,7 +211,7 @@ const poeMedida = (t, v) => ['l', 'a', 'p'].forEach((c, i) => { t.el('etqMed').q
     const t = montar({ atual: POS([G7]), api: () => resp });
     const vai = (x, cod, vez) => t.E.aposContar(cod || 'A-01-02-01', x, vez == null ? 1 : vez);
     for (const [x, nome] of [[Object.assign({}, G7, { lpn: ['CXM-000001'] }), 'já com código'], [Object.assign({}, G7, { master: false }), 'não é caixa master'], [Object.assign({}, G7, { qtd: 61 }), 'não fecha em caixas'],
-      [Object.assign({}, G7, { medida: null }), 'sem a 📏'], [Object.assign({}, G7, { qtd: 200, por_caixa: 2 }), 'mais de 99 caixas'], [{}, 'sem o item']]) assert.strictEqual(await vai(x), '', nome);
+      [Object.assign({}, G7, { medida: null }), 'sem a 📏'], [Object.assign({}, G7, { soltas: 12 }), '(23/12, 6g4b) com soltas junto das caixas'], [Object.assign({}, G7, { qtd: 200, por_caixa: 2 }), 'mais de 99 caixas'], [{}, 'sem o item']]) assert.strictEqual(await vai(x), '', nome);
     assert.deepStrictEqual([await vai(G7, 'A-01-02-01', 2), await vai(G7, 'A-09-09-09')], ['', ''], 'a tela mudou; outra posição');
     t.ctx.atual = Object.assign(POS([G7]), { defeito: true }); assert.strictEqual(await vai(G7), '', 'área de defeito');
     t.ctx.atual = null; assert.strictEqual(await vai(G7), '', 'sem a posição aberta');

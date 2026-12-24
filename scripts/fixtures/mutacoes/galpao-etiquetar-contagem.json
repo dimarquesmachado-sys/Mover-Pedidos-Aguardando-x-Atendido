@@ -81,20 +81,20 @@
   {
    "nome": "(v154) o lançar não etiqueta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(master && qtd > 0 ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(produto)), vez) : '')",
+   "de": "(master && qtd > 0 && !(semEan && semEan.soltas) ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(produto)), vez) : '')",
    "para": "''"
   },
   {
    "nome": "(v154) a Contagem Total não etiqueta",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
+   "de": "(master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '')",
    "para": "''"
   },
   {
    "nome": "(v154) etiqueta antes do lancou",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "+ lancou(j) + (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : ''), vez, cod);",
-   "para": "+ (master ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '') + lancou(j), vez, cod);"
+   "de": "+ lancou(j) + (master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : ''), vez, cod);",
+   "para": "+ (master && !sol.soltas ? await Etiquetar.aposContar(cod, Object.assign({}, j.item, dono(x)), vez) : '') + lancou(j), vez, cod);"
   },
   {
    "nome": "(v154) só se não estiver pronta",

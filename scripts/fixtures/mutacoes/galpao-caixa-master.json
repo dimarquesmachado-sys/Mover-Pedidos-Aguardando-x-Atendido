@@ -1,6 +1,6 @@
 {
  "origem": "📦 Caixa master fechada na contagem (05/12 — o dono: \"coloca opção caixa master fechada\"; docs/NORTE-WMS.md, passo 3)",
- "_nota": "lib/galpao-estoque.js (a marca no item, no onde está e no Mover), lib/checkout/rotas-galpao-local.js (só true chega), localizacao.html (a marcação nos dois lançamentos, já marcada quando o contado é master; o selo na posição e no produto)",
+ "_nota": "(24/12) a p9 (caixas de quantidades por caixa diferentes juntas continuam master) saiu: desde a A006 (21/12) o mover RECUSA essa junção antes — a condição que ela mutava não é mais alcançada com capacidades diferentes (mutação equivalente, escapava na main); a recusa é provada em galpao-master-medida. lib/galpao-estoque.js (a marca no item, no onde está e no Mover), lib/checkout/rotas-galpao-local.js (só true chega), localizacao.html (a marcação nos dois lançamentos, já marcada quando o contado é master; o selo na posição e no produto)",
  "testes": [
   "scripts/teste-galpao-caixa-master.js",
   "scripts/teste-galpao-vizinha.js",
@@ -174,12 +174,6 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "const caixasInteiras = vai ? vai.caixa > 0 : origem.master === true && (!origem.por_caixa || q % origem.por_caixa === 0);",
    "para": "const caixasInteiras = vai ? vai.caixa > 0 : origem.master === true;"
-  },
-  {
-   "nome": "p9 caixas de tamanhos diferentes juntas continuam master",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "(destino[k].master === true && destino[k].por_caixa === origem.por_caixa)",
-   "para": "(destino[k].master === true)"
   },
   {
    "nome": "p10 a origem com caixa aberta continua master",
