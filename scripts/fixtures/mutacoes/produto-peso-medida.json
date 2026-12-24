@@ -187,8 +187,8 @@
   {
    "nome": "w32 o peso da caixa não olha a medida que ela já tem",
    "arquivo": "lib/checkout/rotas-produto-volumes.js",
-   "de": "PPM.conferir({ kg, medida }, ja)",
-   "para": "PPM.conferir({ kg, medida })"
+   "de": "PPM.conferir({ kg, medida }, ja, PVC.kgValido)",
+   "para": "PPM.conferir({ kg, medida }, ja)"
   },
   {
    "nome": "w33 a caixa de 4 dígitos recusada",
