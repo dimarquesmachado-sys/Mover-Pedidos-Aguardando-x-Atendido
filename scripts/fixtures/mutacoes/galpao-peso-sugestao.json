@@ -1,0 +1,140 @@
+{
+ "origem": "WMS 6h3 (24/12) — as sugestões de onde guardar deixam de oferecer a posição que passaria do limite de peso",
+ "testes": [
+  "scripts/teste-galpao-peso-sugestao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a posição que passaria é oferecida",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (kp === 0) return { motivo: 'pelo limite de peso,",
+   "para": "    if (false) return { motivo: 'pelo limite de peso,"
+  },
+  {
+   "nome": "p2 o peso não corta a quantidade",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (porPeso && lv !== null) lv = kp;",
+   "para": "    if (false) lv = kp;"
+  },
+  {
+   "nome": "p3 a caixa fechada não arredonda pelo peso",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "kp = Math.floor(kp / pc) * pc;",
+   "para": "kp = kp;"
+  },
+  {
+   "nome": "p4 a sem medida não diz o teto do peso",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "(lv === null ? kp < pecas : kp < lv)",
+   "para": "(lv === null ? false : kp < lv)"
+  },
+  {
+   "nome": "p5 a casa recebe mais do que aguenta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": ", peso === null ? Infinity : peso);",
+   "para": ", Infinity);"
+  },
+  {
+   "nome": "p6 a caixa aberta na casa passa do peso",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "if (peso !== null && tem + pc - temAntes > peso)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p7 o que a casa já tinha conta em dobro",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "tem + pc - temAntes > peso",
+   "para": "tem + pc > peso"
+  },
+  {
+   "nome": "p8 o corte da casa não é dito",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  if (faltouPeso) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "p9 o plano soma duas vezes a mesma bandeja",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "s.peso.max - jaVai)",
+   "para": "s.peso.max)"
+  },
+  {
+   "nome": "p10 o plano esquece o que já mandou",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (s.peso) noPeso.set(s.peso.chave, jaVai + vai);",
+   "para": "    if (false) noPeso.set(s.peso.chave, jaVai + vai);"
+  },
+  {
+   "nome": "t1 a bandeja olha só a posição",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "[].concat(...u.codigos.map((c) => x.itensDe(c) || []))",
+   "para": "(x.itensDe(x.codigo) || [])"
+  },
+  {
+   "nome": "t2 o que já está não desconta",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": " - PS.pesoDe([].concat(",
+   "para": " - 0 * PS.pesoDe([].concat("
+  },
+  {
+   "nome": "t3 a que já passou aceita a peça sem peso",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "  if (resto < 0) return { max: 0, chave };",
+   "para": "  if (false) return { max: 0, chave };"
+  },
+  {
+   "nome": "t4 a conta decimal perde a última peça",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "u.limite.kg + FOLGA_KG - PS",
+   "para": "u.limite.kg - PS"
+  },
+  {
+   "nome": "r1 a rota não passa o peso pras posições",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      base.peso = peso;\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 a rota não passa o peso da casa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "cabe_peso: pesoCasa ? pesoCasa.max : null,",
+   "para": "cabe_peso: null,"
+  },
+  {
+   "nome": "r3 os limites do painel não valem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "limsPeso = GPL.limitesPeso().limites;",
+   "para": "limsPeso = null;"
+  },
+  {
+   "nome": "r4 o detalhe não leva o peso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign(itemDoDetalhe(it), kg > 0 ? { kg } : {})",
+   "para": "itemDoDetalhe(it)"
+  },
+  {
+   "nome": "r5 a casa não desconta da bandeja",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      if (divisao.casa) mandou(",
+   "para": "      if (false) mandou("
+  },
+  {
+   "nome": "r6 o plano da reserva não desconta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "mandou(x.codigo, x.pecas);",
+   "para": ";"
+  },
+  {
+   "nome": "r7 a 1ª da reserva não desconta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      else if (s0) mandou(",
+   "para": "      else if (false) mandou("
+  },
+  {
+   "nome": "r8 a área de defeito não pesa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(pt.corpo.pesam && pt.corpo.pesam[e]) || []",
+   "para": "[]"
+  }
+ ]
+}

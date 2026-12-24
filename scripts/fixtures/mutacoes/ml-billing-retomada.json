@@ -134,14 +134,14 @@
   {
    "nome": "a rodada completa não se encerra",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
+   "de": "if (_gravouFim && _listaInteira && _retomada.terminou(_alvos, _feitos)) {",
    "para": "if (false) {"
   },
   {
    "nome": "a rodada incompleta se encerra",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
-   "para": "if (_gravouFim) {"
+   "de": "if (_gravouFim && _listaInteira && _retomada.terminou(_alvos, _feitos)) {",
+   "para": "if (_gravouFim && _listaInteira) {"
   },
   {
    "nome": "a releitura ignora as opções",
@@ -182,8 +182,8 @@
   {
    "nome": "a rodada se encerra sem a gravação final",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
-   "para": "if (_retomada.terminou(_alvos, _feitos)) {"
+   "de": "if (_gravouFim && _listaInteira && _retomada.terminou(_alvos, _feitos)) {",
+   "para": "if (_listaInteira && _retomada.terminou(_alvos, _feitos)) {"
   },
   {
    "nome": "a retomada lê só a lista de agora (perde o alvo antigo)",
