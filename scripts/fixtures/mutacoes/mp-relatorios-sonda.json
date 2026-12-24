@@ -1,0 +1,87 @@
+{
+  "origem": "Sonda dos relatórios do Mercado Pago (24/12/2026) — o dono: \"pq vc nao puxa e cruza sempre c mercado pago?\"; só leitura, sem credencial nem gente na resposta",
+  "_nota": "lib/mp-relatorios-sonda.js e a rota ?sonda=mp do chat-analise",
+  "testes": [
+    "scripts/teste-mp-relatorios-sonda.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "s1 SFTP sai na configuração",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "    if (k === 'sftp_info') o[k] = c[k] ? '[omitido pela sonda]' : null;\n    else if",
+      "para": "    if (k === 'sftp_info_nao') o[k] = null;\n    else if"
+    },
+    {
+      "nome": "s2 e-mails saem",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "else if (k === 'notification_email_list') o[k] = Array.isArray(c[k]) ? c[k].length + ' e-mail(s) [omitidos]' : null;",
+      "para": "else if (k === 'notification_email_list') o[k] = c[k];"
+    },
+    {
+      "nome": "s3 a lista devolve tudo o que o MP mandou",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "for (const k of CAMPOS_DA_LISTA) if (x[k] != null)",
+      "para": "for (const k of Object.keys(x)) if (x[k] != null)"
+    },
+    {
+      "nome": "s4 a lista não põe o mais novo primeiro",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "String(b.generation_date || '').localeCompare(String(a.generation_date || ''))",
+      "para": "String(a.generation_date || '').localeCompare(String(b.generation_date || ''))"
+    },
+    {
+      "nome": "s5 o arquivo é baixado sem pedir",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (x.arquivo === true && lista && lista.total) {",
+      "para": "if (lista && lista.total) {"
+    },
+    {
+      "nome": "s6 nome de arquivo sem conferência",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "r.file_name && NOME_ARQUIVO.test(r.file_name) && /\\.csv$/i.test(r.file_name)",
+      "para": "r.file_name && /\\.csv$/i.test(r.file_name)"
+    },
+    {
+      "nome": "s7 o erro leva o token",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (r.erro) reg.erro = semSegredo(r.erro);",
+      "para": "if (r.erro) reg.erro = r.erro;"
+    },
+    {
+      "nome": "s8 a mensagem do MP sai sem limpar",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (m) reg.resposta_do_mp = semSegredo(m).slice(0, 200);",
+      "para": "if (m) reg.resposta_do_mp = String(m).slice(0, 200);"
+    },
+    {
+      "nome": "s9 sem token tenta assim mesmo",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (!x.token || typeof x.fetch !== 'function') return fim(false,",
+      "para": "if (typeof x.fetch !== 'function') return fim(false,"
+    },
+    {
+      "nome": "s10 ok mesmo sem nenhum passo respondido",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "return fim(passos.some((p) => p.http >= 200 && p.http < 300));",
+      "para": "return fim(true);"
+    },
+    {
+      "nome": "s11 a contagem por descrição some",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'DESCRIPTION', 'TRANSACTION_TYPE'];",
+      "para": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'TRANSACTION_TYPE'];"
+    },
+    {
+      "nome": "s12 lista que não é lista passa calada",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "else l.reg.erro = 'a lista não veio como lista';",
+      "para": "else l.reg.resposta = null;"
+    },
+    {
+      "nome": "s13 a rota usa o token de outra empresa",
+      "arquivo": "lib/checkout/chat-analise.js",
+      "de": "const variavel = 'MP_ACCESS_TOKEN_' + String(ctx.empresa).toUpperCase();",
+      "para": "const variavel = 'MP_ACCESS_TOKEN_GIRASSOL';"
+    }
+  ]
+}
