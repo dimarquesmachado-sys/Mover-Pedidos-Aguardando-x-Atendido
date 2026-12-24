@@ -8,8 +8,8 @@
   {
    "nome": "h1 o tratado com etiqueta fica na fila",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": ".filter(i => man[i].tem_etiqueta && !conf[i] && !jaCancelado.has(String(i)))",
-   "para": ".filter(i => man[i].tem_etiqueta && !conf[i])"
+   "de": ".filter(i => man[i].tem_etiqueta && !conf[i] && !jaCancelado.has(String(i)) && ",
+   "para": ".filter(i => man[i].tem_etiqueta && !conf[i] && "
   },
   {
    "nome": "h2 o tratado sem etiqueta fica na fila",
