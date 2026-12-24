@@ -54,6 +54,22 @@ dados em `lib/ml-custo-envios-tabela.json` (as seis tabelas, geradas das página
 **O degrau dos R$ 79** (3–4 kg, verde): R$ 78,99 paga **R$ 9,75**; R$ 79,00 paga **R$ 17,85**. Promoção que cruza essa linha muda
 o frete pela metade (ou pelo dobro).
 
+### Mais de uma unidade na mesma venda: quase sempre o custo é POR UNIDADE (medido em 24/12)
+
+A tabela dá o custo de UMA unidade. Conferência da AMBTotal, ML, 01 a 23/12/2026 (606 pedidos, 516 com o frete real da fatura,
+pelo conector de leitura): das **56 vendas com 2 ou mais unidades do mesmo produto, 50 pagaram a célula da tabela × a quantidade**
+— 2 × 6,85 = 13,71 (11 vendas) · 3 × 6,85 = 20,56 · 2 × 5,65 = 11,30 (10) · 2 × 23,35 = 46,70 (9) · 2 × 26,35 = 52,70 ·
+2 × 50,75 = 101,50 · 2 × 65,85 = 131,70. Vale abaixo e acima de R$ 79.
+
+**Não é soma em dobro nossa.** A venda 2000016801130343 (21/12, 2 unidades, R$ 272) no `/ml-flex-debug`: UM envio, UMA linha de
+frete na fatura (R$ 46,70, "Tarifa de envio extra ou intermunicipal"), e o envio no ML com `base_cost` 93,40, desconto de 50%
+(`mandatory`) e `sender_cost` 46,70 — o ML calculou 2 × 46,70 cheios e deu a metade.
+
+**As 6 que não seguem** pagaram um valor só pelo pacote: 2 × CM5 por 91,95 (duas vendas; uma unidade paga 65,85 — 91,95 é o valor
+de uma célula de peso maior da mesma coluna), 2 unidades por 7,15, por 11,90 e por 14,95, e 8 unidades por 19,33. **Quando o ML
+junta o peso e quando multiplica, a página não diz e a medição não fecha a regra**: quem calcula margem de venda com mais de uma
+unidade usa o frete REAL da venda; pra estimar antes da venda, `custo × quantidade` é o caso comum (50 de 56), não uma certeza.
+
 **Full**: armazenamento por unidade/dia (pequeno R$ 0,007 · médio R$ 0,015 · grande R$ 0,050 · extragrande R$ 0,107), estoque
 antigo a partir de 4 meses (pequeno R$ 1 a R$ 28/mês; extragrande R$ 8 a R$ 145/mês), coleta a domicílio por volume e distância,
 retirada/descarte por m³, R$ 5 por unidade declarada e não enviada, R$ 3/R$ 9 por unidade com diferença, excesso de espaço
