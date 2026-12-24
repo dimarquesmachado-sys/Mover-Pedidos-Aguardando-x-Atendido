@@ -20,7 +20,14 @@ function servidor(disco, o) {
   const fetch = async (u) => {
     const s = String(u).replace('https://api.mercadolibre.com', '');
     if (/monthly\/periods/.test(s) && op.semLista) { pedidos.push('periodos:falhou'); return resp(false, { erro: 'x' }, 500); }
-    if (/monthly\/periods/.test(s)) { pedidos.push('periodos:' + (/limit=(\d+)/.exec(s) || [])[1]); return resp(true, { results: (op.periodos || PERIODOS).map((key) => ({ key })) }); }
+    if (/monthly\/periods/.test(s)) {
+      const lim = (/limit=(\d+)/.exec(s) || [])[1], off = Number((/offset=(\d+)/.exec(s) || [])[1] || 0), todos = op.periodos || PERIODOS;
+      pedidos.push('periodos:' + lim + (off ? '@' + off : ''));
+      if (op.lista) { const r = op.lista({ lim: lim == null ? null : Number(lim), off, todos, n: pedidos.filter((x) => /^periodos:/.test(x)).length }); if (r) return resp(r.st >= 200 && r.st < 300, r.corpo, r.st); }
+      const corpo = { results: todos.slice(off, off + (lim == null ? 6 : Number(lim))).map((key) => ({ key })) };
+      if (!op.semTotal) corpo.total = todos.length;   /* o ML diz quantos períodos a conta tem */
+      return resp(true, corpo);
+    }
     const k = (/periods\/key\/(\d{4}-\d{2}-\d{2})\//.exec(s) || [])[1];
     pedidos.push(k);
     if (op.falha === k) return resp(false, { erro: 'x' }, 500);
@@ -112,7 +119,7 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.deepStrictEqual(f1.pedidos, []);
   const f2 = servidor(copia(velha)); await rodar(f2, 3);
   assert.strictEqual(f2.pedidos[0], 'periodos:3');
-  assert.deepStrictEqual(Array.from(new Set(soPeriodos(f2.pedidos))), PERIODOS, 'rodada caducada não faz pular período');
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(f2.pedidos))), PERIODOS.slice(0, 3), 'rodada caducada não faz pular período (os 3 pedidos, do começo)');
 
   /* 5) período que deu ERRO não entra nos feitos: a rodada fica pendente e a chamada seguinte tenta só ele */
   const g = servidor({}, { falha: '2026-10-01' });
@@ -171,6 +178,51 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.deepStrictEqual(m2.disco[RODADA].feitos.slice().sort(), ['2026-10-01', '2026-11-01', '2026-12-01', '2027-01-01']);
   assert.ok(m2.disco[RODADA].fim);
   assert.ok(m2.disco['/c/_ml_billing.json'].periodos_ok['2026-10-01']);
+
+  /* 6c) (24/12, o caso real da AMBTotal) A LISTA DE PERÍODOS VEIO CORTADA: a 1ª variante levou o limite do ML (400 com "code 429") e a
+        2ª, sem limit, devolveu 6 dos 10 que a conta tem. A releitura pede o resto e lê os 10; o "primeiro período da conta" é o de abril */
+  const DEZ = ['2027-01-01', '2026-12-01', '2026-11-01', '2026-10-01', '2026-09-01', '2026-08-01', '2026-07-01', '2026-06-01', '2026-05-01', '2026-04-01'];
+  const limite429 = { st: 400, corpo: { status: 400, type: 'BAD_REQUEST_ERROR', message: 'Http status error with code 429', path: '/monthly/periods' } };
+  const n1 = servidor({ '/c/_ml_billing.json': { tarifas: {}, porDia: {}, periodo_primeiro: '2026-08-01' } }, { periodos: DEZ, lista: (q) => (q.n === 1 ? limite429 : null) });
+  await rodar(n1, 12);
+  assert.deepStrictEqual(n1.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:undefined', 'periodos:4@6'], 'tem que pedir o resto da lista pelo offset');
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(n1.pedidos))), DEZ, 'os 10 períodos da conta são lidos');
+  assert.strictEqual(n1.disco['/c/_ml_billing.json'].periodo_primeiro, '2026-04-01', 'o primeiro período da conta é o de abril (a marca errada de agosto é corrigida)');
+  assert.deepStrictEqual(n1.disco[RODADA].alvos, DEZ); assert.ok(n1.disco[RODADA].fim);
+  assert.deepStrictEqual(n1.peca._mlb.periodos, DEZ, 'o status mostra a lista inteira');
+
+  /* 6d) o resto da lista esbarra no limite do ML uma vez (429 puro e o 400 "code 429"): espera e pede de novo */
+  for (const recusa of [{ st: 429, corpo: {} }, limite429]) {
+    const n2 = servidor({}, { periodos: DEZ, lista: (q) => (q.n === 1 ? limite429 : (q.n === 3 ? recusa : null)) });
+    await rodar(n2, 12);
+    assert.deepStrictEqual(n2.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:undefined', 'periodos:4@6', 'periodos:4@6']);
+    assert.deepStrictEqual(Array.from(new Set(soPeriodos(n2.pedidos))), DEZ); assert.ok(n2.disco[RODADA].fim);
+  }
+
+  /* 6e) o resto da lista NÃO veio (erro do ML): lê os 6 que tem, NÃO grava o primeiro período (nem mexe no que havia) e a rodada fica PENDENTE */
+  const n3 = servidor({ '/c/_ml_billing.json': { tarifas: {}, porDia: {}, periodo_primeiro: '2026-04-01' } }, { periodos: DEZ, lista: (q) => (q.n === 1 ? limite429 : (q.off ? { st: 500, corpo: {} } : null)) });
+  await rodar(n3, 12);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(n3.pedidos))), DEZ.slice(0, 6));
+  assert.strictEqual(n3.disco['/c/_ml_billing.json'].periodo_primeiro, '2026-04-01', 'lista cortada não pode gravar o primeiro período');
+  assert.ok(!n3.disco[RODADA].fim && R.pendente(n3.disco[RODADA]), 'com a lista incompleta a rodada não se encerra');
+  assert.deepStrictEqual(n3.disco[RODADA].feitos, DEZ.slice(0, 6));
+  const n3b = servidor({}, { periodos: DEZ, lista: (q) => (q.n === 1 ? limite429 : (q.off ? { st: 500, corpo: {} } : null)) });
+  await rodar(n3b, 12);
+  assert.strictEqual(n3b.disco['/c/_ml_billing.json'].periodo_primeiro, undefined, 'lista cortada: sem marca de primeiro período');
+  /* …e a chamada seguinte (o ML já respondendo) lê só os 4 que faltavam e fecha */
+  const n4 = servidor(copia(n3.disco), { periodos: DEZ });
+  await rodar(n4, 12, { soRetomar: true });
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(n4.pedidos))), DEZ.slice(6));
+  assert.ok(n4.disco[RODADA].fim); assert.strictEqual(n4.disco['/c/_ml_billing.json'].periodo_primeiro, '2026-04-01');
+
+  /* 6f) o primeiro período só é gravado com a lista INTEIRA da conta: pedindo 2 de 10 não grava; pedindo 12 de 4 grava; sem `total` na resposta não grava */
+  const n5 = servidor({}, { periodos: DEZ }); await rodar(n5, 2);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(n5.pedidos))), DEZ.slice(0, 2)); assert.strictEqual(n5.disco['/c/_ml_billing.json'].periodo_primeiro, undefined);
+  assert.deepStrictEqual(n5.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:2'], 'quem pediu 2 e recebeu 2 não pede mais lista'); assert.ok(n5.disco[RODADA].fim);
+  assert.strictEqual(a.disco['/c/_ml_billing.json'].periodo_primeiro, '2026-09-01', 'a conta de 4 períodos, lida inteira: o primeiro é o mais antigo');
+  const n6 = servidor({}, { semTotal: true }); await rodar(n6, 12);
+  assert.strictEqual(n6.disco['/c/_ml_billing.json'].periodo_primeiro, undefined, 'sem o total da conta não se sabe qual é o primeiro período');
+  assert.deepStrictEqual(n6.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12']); assert.ok(n6.disco[RODADA].fim, 'sem total, a lista que veio é a lista (como sempre foi)');
 
   /* 7) vale pras três empresas (a peça é uma só) */
   for (const empresa of ['girassol', 'good']) {
