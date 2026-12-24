@@ -198,12 +198,6 @@
    "para": "v.mag_fin_leitura = 'share';"
   },
   {
-   "nome": "o banco por SKU não é saneado",
-   "arquivo": "lib/checkout/vendas-dia.js",
-   "de": "if (typeof magaluFreteSkuSanear === 'function') magaluFreteSkuSanear();",
-   "para": "if (false) magaluFreteSkuSanear();"
-  },
-  {
    "nome": "a caça volta a ler o campo antigo",
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "if (fin.frete_liquidado === true && fin.coparticipacao != null && isFinite(Number(fin.coparticipacao))) freteDe[cod] = Math.abs(Number(fin.coparticipacao));",
@@ -222,40 +216,88 @@
    "para": "      if (!(freTot > 0)) {"
   },
   {
-   "nome": "o saneamento roda toda vez",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (marca && marca.origem === 'SHIPPING_SHARE') return false;",
-   "para": "if (marca && marca.origem === 'X') return false;"
-  },
-  {
-   "nome": "o saneamento não esvazia o banco",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "      writeJson(F2, {});\n      writeJson(MARCA",
-   "para": "      writeJson(MARCA"
-  },
-  {
-   "nome": "o saneamento apaga o velho sem guardar",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) writeJson(",
-   "para": "if (false) writeJson("
-  },
-  {
-   "nome": "o saneamento guarda cópia do que não existia",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) writeJson(",
-   "para": "if (true) writeJson("
-  },
-  {
-   "nome": "o saneamento não grava a marca",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "      writeJson(MARCA, { origem: 'SHIPPING_SHARE', em: new Date().toISOString() });\n",
-   "para": ""
-  },
-  {
    "nome": "a peça do frete não entrega o saneamento",
    "arquivo": "lib/checkout/magalu-frete.js",
    "de": "magaluFreteSkuGravar, magaluFreteSkuSanear,\n",
    "para": "magaluFreteSkuGravar,\n"
+  },
+  {
+   "nome": "o saneamento roda toda vez",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (marca && marca.origem === 'SHIPPING_SHARE') return 'ja';",
+   "para": "if (marca && marca.origem === 'X') return 'ja';"
+  },
+  {
+   "nome": "o saneamento não esvazia o banco",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (writeJson(F2, {}) === false) return 'falhou';\n",
+   "para": ""
+  },
+  {
+   "nome": "o saneamento apaga o velho sem guardar",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o saneamento guarda cópia do que não existia",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "o saneamento não grava a marca",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (writeJson(MARCA, { origem: 'SHIPPING_SHARE', em: new Date().toISOString() }) === false) return 'falhou';\n",
+   "para": ""
+  },
+  {
+   "nome": "a cópia que falhou não para o saneamento",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "_magalu_frete_sku.antes-do-share.json'), velho) === false) return 'falhou';",
+   "para": "_magalu_frete_sku.antes-do-share.json'), velho) === false) { /* segue */ }"
+  },
+  {
+   "nome": "o esvaziar que falhou não para o saneamento",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (writeJson(F2, {}) === false) return 'falhou';",
+   "para": "writeJson(F2, {});"
+  },
+  {
+   "nome": "a marca que falhou é dada como feita",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "em: new Date().toISOString() }) === false) return 'falhou';",
+   "para": "em: new Date().toISOString() }) === false) return 'feito';"
+  },
+  {
+   "nome": "a exceção no saneamento vira já feito",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "    } catch (e) { return 'falhou'; }\n  }\n  // cache das dimensões",
+   "para": "    } catch (e) { return 'ja'; }\n  }\n  // cache das dimensões"
+  },
+  {
+   "nome": "o banco por SKU não é saneado",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "const bancoSkuLimpo = typeof magaluFreteSkuSanear !== 'function' || magaluFreteSkuSanear() !== 'falhou';",
+   "para": "const bancoSkuLimpo = true;"
+  },
+  {
+   "nome": "o saneamento que falhou ainda aprende no banco velho",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (it0 && it0.sku && bancoSkuLimpo && freteCopart > 0) magaluFreteSkuGravar",
+   "para": "if (it0 && it0.sku && freteCopart > 0) magaluFreteSkuGravar"
+  },
+  {
+   "nome": "o zero liquidado é mandado ao banco como amostra",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (it0 && it0.sku && bancoSkuLimpo && freteCopart > 0) magaluFreteSkuGravar",
+   "para": "if (it0 && it0.sku && bancoSkuLimpo) magaluFreteSkuGravar"
+  },
+  {
+   "nome": "o banco aceita zero na média",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "    if (!sku || !(freteReal > 0)) return;",
+   "para": "    if (!sku || !(freteReal >= 0)) return;"
   }
  ]
 }
