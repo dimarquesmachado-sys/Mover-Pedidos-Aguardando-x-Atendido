@@ -27,7 +27,7 @@ for (const id of Object.keys(contrato.empresas)) {
   const c = contrato.empresas[id];
   if (!c || typeof c !== 'object' || !c.id_canonico) continue;
   const k = ficha.tbChave(c.id_canonico);
-  assert.ok(k, 'a empresa "' + c.id_canonico + '" está no contrato-empresas.json e NÃO na ficha da Toolbox (tb-empresas.js) — é assim que uma empresa fica sem extensão');
+  assert.ok(k, 'a empresa "' + c.id_canonico + '" está no contrato-empresas.json e NÃO na ficha da Toolbox (tb-empresas.js) — é assim que uma empresa fica sem extensão. A entrada pronta: node scripts/empresa.js toolbox ' + c.id_canonico);
   assert.strictEqual(ficha.TB_EMPRESAS[k].devolucoes, c.slug_http, 'prefixo do Devoluções da ' + k + ' na ficha ≠ slug_http do contrato');
   for (const a of (c.aliases || [])) assert.strictEqual(ficha.tbChave(a), k, 'o alias "' + a + '" do contrato não resolve pra ' + k + ' na ficha');
 }

@@ -1,0 +1,69 @@
+{
+ "origem": "24/12/2026 — Codex A322: a entrada da Toolbox sai do contrato",
+ "_nota": "lib/empresas/ficha-toolbox e o comando toolbox de scripts/empresa.js",
+ "testes": [
+  "scripts/teste-empresa-ficha-toolbox.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 apelido repete o id",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": ".filter((a) => a !== e.id)",
+   "para": ""
+  },
+  {
+   "nome": "t2 mm sempre ligado",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "=== true ? [] : ['mm']",
+   "para": "=== true ? [] : []"
+  },
+  {
+   "nome": "t3 mm sempre desligado",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "registro.temCapacidade(e.id, 'madeira-madeira') === true",
+   "para": "false"
+  },
+  {
+   "nome": "t4 módulo sem ids nasce ligado",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "const SEM_ATE_MEDIR = ['bling', 'mlfull'];",
+   "para": "const SEM_ATE_MEDIR = [];"
+  },
+  {
+   "nome": "t5 prefixo do Devoluções",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "devolucoes: e.slugHttp",
+   "para": "devolucoes: ''"
+  },
+  {
+   "nome": "t6 já está pela chave, não pelo id",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "Object.values(TB_EMPRESAS).some((f) => f.canonico === id)",
+   "para": "!!TB_EMPRESAS[id]"
+  },
+  {
+   "nome": "t7 fora do contrato",
+   "arquivo": "lib/empresas/ficha-toolbox.js",
+   "de": "if (!e) return null;",
+   "para": "if (!e) return { chave: 'x', linha: '', ordem: '', ficha: { sem: [] } };"
+  },
+  {
+   "nome": "t8 o plano não olha a lista",
+   "arquivo": "scripts/empresa.js",
+   "de": "  if (jaNaToolbox(e.id)) console",
+   "para": "  if (false) console"
+  },
+  {
+   "nome": "t9 manda colar de novo",
+   "arquivo": "scripts/empresa.js",
+   "de": "if (jaNaToolbox(t.chave))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "t10 comando herdado do protótipo",
+   "arquivo": "scripts/empresa.js",
+   "de": "!Object.hasOwn(COMANDOS, cmd)",
+   "para": "!COMANDOS[cmd]"
+  }
+ ]
+}

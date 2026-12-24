@@ -25,6 +25,7 @@ GOOD, e o dado estava no XML de toda NF-e autorizada.
 | rotas, crons, fiscal | — | ✅ montados do contrato (`montarEmpresa`) |
 | capacidades | — | ✅ declaradas no contrato, validadas no boot |
 | histórico / dashboard | — | ✅ lib única; a GOOD ganhou ligando 25 linhas |
+| entrada na extensão (Toolbox) | **você** (cola 2 linhas) | `empresa.js toolbox` escreve as duas do contrato; o teste acusa a empresa que faltar lá (24/12, Codex A322) |
 | conferir se está pronto | — | ✅ `empresa.js validar` + `preflight-empresa` |
 
 ## O que ainda exige você — e por quê

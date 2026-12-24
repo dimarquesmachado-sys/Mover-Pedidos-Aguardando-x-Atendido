@@ -9,7 +9,7 @@
    o resto no primeiro erro de produção — de madrugada, porque é quando os crons
    rodam.
 
-   Dois comandos:
+   Três comandos:
 
      node scripts/empresa.js validar <empresa>
        Confere o que JÁ dá pra conferir daqui: registro, colisões, capacidades,
@@ -21,6 +21,10 @@
        quais callbacks registrar no Bling e no ML, qual fatia do Supabase, quais
        crons vão nascer e quem é o dono do refresh de cada conta.
 
+     node scripts/empresa.js toolbox <empresa>
+       A entrada da empresa na extensão (Toolbox), pronta pra colar, tirada do contrato
+       (24/12/2026, Codex A322).
+
    ⚠️ NUNCA imprime valor de segredo — só o NOME da env e se ela está presente.
    Isso é regra, não gosto: o dono já teve a ADMIN_KEY exposta num link, e uma
    ferramenta de diagnóstico que vaza chave é pior que não ter ferramenta.
@@ -30,6 +34,7 @@ const path = require('path');
 const fs = require('fs');
 
 const { carregar } = require('../lib/empresas/registro');
+const { entradaDaToolbox, jaNaToolbox } = require('../lib/empresas/ficha-toolbox');
 
 /* envs exigidas por capacidade — a lista sai do que as fábricas realmente pedem,
    não de memória: cada nome aqui aparece num criar*() de lib/fiscal. */
@@ -248,14 +253,41 @@ function plano(alvo) {
   console.log('   EMPRESAS deve conter "' + e.id + '" (ou estar vazia, que ativa todas as do contrato).');
   console.log('   SKIP_EMPRESAS desliga qualquer módulo por id ou alias.');
 
+  console.log('\n8. Extensão (Toolbox):');
+  if (jaNaToolbox(e.id)) console.log('   ✓ já está em toolbox-extensao/tb-empresas.js');
+  else _imprimirToolbox(entradaDaToolbox(e.id, { registro }), '   ');
+
   console.log('\nDepois de tudo: node scripts/empresa.js validar ' + e.id);
   return 0;
 }
 
+function _imprimirToolbox(t, recuo) {
+  console.log(recuo + 'Em toolbox-extensao/tb-empresas.js, dentro de TB_EMPRESAS:');
+  console.log(t.linha);
+  console.log(recuo + 'E no fim da lista TB_ORDEM: ' + t.ordem);
+  console.log(recuo + 'Troque o `curto` (o nome no menu) e o `emoji`. ' + (t.ficha.sem.includes('mm') ? 'Sem Madeira Madeira no contrato, o módulo sai desligado.' : ''));
+  console.log(recuo + 'O Cookie Bling e o NF-e Fulfillment nascem desligados: precisam do `blingFull`, medido no Bling dela.');
+  console.log(recuo + 'Depois: subir a versão no manifest.json e instalar a Toolbox no navegador da empresa.');
+}
+
+function toolbox(alvo) {
+  const registro = carregar({ servico: 'mover-pedidos' });
+  const t = entradaDaToolbox(alvo, { registro });
+  if (!t) {
+    console.error('✗ "' + alvo + '" não está no contrato. Comece adicionando o registro em contrato-empresas.json.');
+    return 1;
+  }
+  if (jaNaToolbox(t.chave)) { console.log('✓ "' + t.chave + '" já está em toolbox-extensao/tb-empresas.js — nada a colar.'); return 0; }
+  _imprimirToolbox(t, '');
+  return 0;
+}
+
 const [cmd, alvo] = process.argv.slice(2);
-if (!cmd || !alvo || !['validar', 'plano'].includes(cmd)) {
+const COMANDOS = { validar, plano, toolbox };
+if (!cmd || !alvo || !Object.hasOwn(COMANDOS, cmd)) {
   console.log('uso: node scripts/empresa.js validar <empresa>');
   console.log('     node scripts/empresa.js plano <empresa>');
+  console.log('     node scripts/empresa.js toolbox <empresa>');
   process.exit(2);
 }
-process.exit(cmd === 'validar' ? validar(alvo) : plano(alvo));
+process.exit(COMANDOS[cmd](alvo));
