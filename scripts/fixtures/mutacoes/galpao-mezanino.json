@@ -51,6 +51,12 @@
    "arquivo": "lib/checkout/painel/mapa-galpao.js",
    "de": "p.aptos !== padrao && p.sala !== true)",
    "para": "p.aptos !== padrao)"
+  },
+  {
+   "nome": "z9 solta ou sem casa sobe se já está lá",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    if (q.sala === true && soBaixo) return",
+   "para": "    if (false) return"
   }
  ]
 }

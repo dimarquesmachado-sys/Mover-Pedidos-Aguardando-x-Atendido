@@ -53,6 +53,11 @@ assert.deepStrictEqual(lug({ posicoes: { 'C-00-01-01': pos['C-00-01-01'] } }).su
 const la = { 'MZ-02-01-01': [{ empresa: 'g', sku: 'X', qtd: 20, master: true, por_caixa: 10 }, { empresa: 'g', sku: 'Y', qtd: 5 }, { empresa: 'good', sku: 'Z', qtd: 5 }, { empresa: 'good', sku: 'K', qtd: 5 }] };
 assert.deepStrictEqual(lug({ ocupacao: la }).sugestoes.map((s) => s.codigo), ['MZ-02-01-01'], 'mais do que já está lá, mesmo com outros produtos na parede');
 assert.deepStrictEqual(lug({ parte: 'solta', pecas: 3 }).sugestoes, [], 'peça solta: não');
+/* o Codex (#1679): a regra da zona vale lá mesmo com o produto já na parede */
+{ const solto = { 'MZ-02-01-01': [{ empresa: 'g', sku: 'X', qtd: 6 }] };
+  assert.deepStrictEqual(lug({ parte: 'solta', pecas: 3, ocupacao: solto }).sugestoes, [], 'peça solta que já está lá: mais solta não sobe');
+  assert.deepStrictEqual(lug({ ocupacao: la, classe: 'A', tem_casa: false }).sugestoes, [], 'o que vende e não tem casa: vai todo embaixo');
+  assert.deepStrictEqual(lug({ ocupacao: la, classe: 'A', tem_casa: true }).sugestoes.map((x) => x.codigo), ['MZ-02-01-01'], 'com casa, a reserva sobe'); }
 
 /* ═══ D ═══ */
 assert.strictEqual(C.sugerir({ produtos: { X: { classe: 'A', visitas_dia: 5, fluxo_cm3_dia: 100 } }, posicoes, ocupacao: { 'MZ-01-01-01': ['X'] } }).casas.X, undefined, 'não é casa de separação');
