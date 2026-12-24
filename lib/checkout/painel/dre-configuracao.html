@@ -232,6 +232,8 @@ async function salvar(){
   finally { ocupado = false; $('salvar').disabled = false; $('tela').inert = false; }
 }
 window.addEventListener('beforeunload', (ev) => { if (mexeu) { ev.preventDefault(); ev.returnValue = ''; } });
+/* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 api('/dre-config-ler').then(receber).catch((e) => { $('carregando').className = 'msg erro'; $('carregando').textContent = 'Não carregou: ' + e.message; });
 </script>
 </body>

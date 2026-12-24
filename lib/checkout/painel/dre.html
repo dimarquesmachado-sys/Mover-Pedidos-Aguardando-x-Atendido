@@ -134,7 +134,7 @@ function linhasDoMes(d, cenario){
   const das = (g) => { for (const l of d.linhas) if (l.grupo === g) f.push({ id: l.id, nome: l.nome, g, v: l.centavos === null ? null : l.sinal * l.centavos }); };
   das('pedidos'); f.push({ id: 'margem_pedidos', nome: 'Margem dos pedidos', v: d.margem_pedidos, total: true });
   das('mercado_livre'); das('shopee'); f.push({ id: 'margem', nome: 'Margem de contribuição', v: d.margem_contribuicao, total: true });
-  if (!R) { f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: null, total: true }, { id: 'lucro_liquido', nome: 'Lucro líquido', v: null, total: true, fim: true }); return f; }
+  if (!R) { f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: null, total: true }, { id: 'lucro_liquido', nome: 'Lucro líquido', v: null, total: true, fim: true, semLancamentos: true }); return f; }
   const abre = (lista, tipo, sinal, antes) => { for (const x of lista) { const v = x.confirmado + (comPrev ? x.previsto : 0); if (v) f.push({ id: tipo + ':' + x.id, nome: antes + x.nome, v: sinal * v, abre: { tipo, id: x.id }, previsto: comPrev && x.previsto > 0 }); } };
   abre(R.receitas, 'receita', 1, ''); abre(R.despesas, 'despesa', -1, '');
   f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: c.lucro_operacional, total: true });
@@ -145,6 +145,7 @@ function linhasDoMes(d, cenario){
 /* o valor de uma linha no OUTRO mês. Ela não está lá: a fonte dela não foi lida (sem dado), veio aberta em várias (a carteira da Shopee) ou é zero */
 function noOutro(l, outras){
   const x = outras.find((y) => y.id === l.id); if (x) return x.v;
+  if (!l.g && outras.some((y) => y.semLancamentos)) return null;   /* os lançamentos daquele mês não foram lidos: não é "não teve" */
   const g = l.g ? outras.filter((y) => y.g === l.g) : [];
   return g.some((y) => y.v === null) ? null : l.id === 'shopee' ? g.reduce((s, y) => s + y.v, 0) : 0;
 }
@@ -168,8 +169,8 @@ const receitaDe = (d) => d.linhas.find((l) => l.id === 'receita_bruta').centavos
 function desenharMes(d, antes){
   const cen = cenario(), linhas = linhasDoMes(d, cen), rec = receitaDe(d), c = d.resultado && d.resultado[cen];
   const doAntes = antes && !antes.erro ? linhasDoMes(antes, cen) : null, minhas = linhas.slice(), inteiros = !!doAntes && !d.em_andamento && !antes.em_andamento;
-  /* a linha que só o mês anterior tinha também aparece: sem ela a coluna dele não fecharia */
-  if (doAntes) doAntes.forEach((l, n) => { if (l.v === null || linhas.some((x) => x.id === l.id)) return; let i = -1; for (let k = n - 1; k >= 0 && i < 0; k--) i = linhas.findIndex((x) => x.id === doAntes[k].id); const v = noOutro(l, minhas); linhas.splice(i + 1, 0, { id: l.id, nome: l.nome, g: l.g, v, vazia: v !== null }); });
+  /* a linha que só o mês anterior tinha também aparece: sem ela a coluna dele não fecharia (a carteira da Shopee sem dado já traz a soma dele: abrir de novo contaria duas vezes) */
+  if (doAntes) doAntes.forEach((l, n) => { if (l.v === null || linhas.some((x) => x.id === l.id || (x.id === 'shopee' && l.g === 'shopee'))) return; let i = -1; for (let k = n - 1; k >= 0 && i < 0; k--) i = linhas.findIndex((x) => x.id === doAntes[k].id); const v = noOutro(l, minhas); linhas.splice(i + 1, 0, { id: l.id, nome: l.nome, g: l.g, v, vazia: v !== null }); });
   const cart = (nome, v, mais) => '<div class="carta cartao"><span>' + nome + '</span><b' + (v < 0 ? ' class="menos"' : '') + '>' + (v === null || v === undefined ? ND : valor(v)) + '</b>' + (mais ? '<small>' + mais + '</small>' : '') + '</div>';
   $('cartoes').innerHTML = cart('Receita bruta', rec, d.pedidos ? d.pedidos.toLocaleString('pt-BR') + ' pedidos' : '') + cart('Margem de contribuição', d.margem_contribuicao, pct(d.margem_contribuicao, rec)) +
     cart('Lucro líquido', c ? c.lucro_liquido : null, c ? pct(c.lucro_liquido, rec) : '') + cart('Ponto de equilíbrio', c ? c.ponto_equilibrio : null, c && c.margem_seguranca_pct !== null ? (c.margem_seguranca_pct >= 0 ? 'folga de ' : 'faltou ') + Math.abs(c.margem_seguranca_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '');
@@ -204,7 +205,7 @@ async function abrir(tipo, id){
   const deles = r.lancamentos.filter((l) => (tipo === 'retirada' ? l.socio === id : l.categoria === id) && (comPrevisto || l.status === 'confirmado'));
   const nome = tipo === 'retirada' ? 'Saque: ' + ((r.socios.find((s) => s.id === id) || {}).nome || '') : (r.categorias.find((c) => c.id === id) || {}).nome || '';
   $('lado').innerHTML = '<h2>' + esc(nome) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' + deles.map((l) => '<div class="det"><span>' + esc(l.descricao) + '</span><b>' + reais(l.centavos) + '</b><small>' + esc([l.fornecedor, l.vencimento ? 'vence ' + l.vencimento.slice(8) + '/' + l.vencimento.slice(5, 7) : '', l.anexos.length ? '📎 ' + l.anexos.length : ''].filter(Boolean).join(' · ')) + '</small>' + (l.status === 'confirmado' ? '<small class="ok">✓ confirmado</small>' : '<small class="prev">previsto</small>') + '</div>').join('') +
-    '<div class="det"><a href="' + MOD + '/dre-lancamentos?mes=' + m + '">Abrir nos lançamentos</a></div>';
+    '<div class="det"><a href="' + MOD + '/dre-lancamentos?mes=' + m + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">Abrir nos lançamentos</a></div>';
 }
 
 /* ── os 12 meses ── */
@@ -278,6 +279,8 @@ async function comecar(){
   } catch (e) { dizer('Não carregou: ' + e.message, 'erro'); return; }
   redesenhar();
 }
+/* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 comecar();
 </script>
 </body>

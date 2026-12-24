@@ -390,6 +390,8 @@ document.addEventListener('input', (ev) => {
   if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
+/* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 carregar(MES_PEDIDO);
 </script>
 </body>

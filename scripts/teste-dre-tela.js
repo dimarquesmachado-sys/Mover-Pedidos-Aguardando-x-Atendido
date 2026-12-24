@@ -57,6 +57,12 @@ const linhaDe = (h, nome) => h.split('<div class="lin').find((x) => x.includes('
     assert.deepStrictEqual([T.noOutro(n.find((x) => x.id === 'shopee_ads'), l), T.noOutro(l.find((x) => x.id === 'shopee'), n), T.noOutro({ id: 'despesa:iptu' }, n)], [null, -6000, 0], 'a fonte não lida é sem dado; a carteira aberta em linhas é a soma; a despesa que não teve é zero');
     const s = T.linhasDoMes(mesPronto('2026-11', { semLanc: true }), 'confirmado'); assert.deepStrictEqual(s.slice(-2).map((x) => x.v), [null, null], 'sem ler os lançamentos não há lucro'); }
 
+  /* Codex #1627: a Shopee sem dado num mês e aberta no outro não conta duas vezes; os lançamentos não lidos não viram "não teve" */
+  { const t = abrirTela(); await inicio(t); t.pedidos[2].volta(mesPronto('2026-12', { semShopee: true })); await volta(); t.pedidos[3].volta(mesPronto('2026-11')); await volta(); const h = t.els.cascata.innerHTML;
+    assert.ok(/60,00/.test(linhaDe(h, 'Débitos da carteira')) && !/Publicidade da Shopee|Full da Shopee/.test(h), 'uma linha só pra carteira');
+    const l = T.linhasDoMes(mesPronto('2026-11', { semLanc: true }), 'com_previsto'), n = T.linhasDoMes(mesPronto('2026-10'), 'com_previsto'); for (const id of ['despesa:aluguel', 'receita:outras-receitas', 'retirada:um']) assert.strictEqual(T.noOutro(n.find((x) => x.id === id), l), null, id);
+    const u = abrirTela(); await inicio(u); u.pedidos[2].volta(mesPronto('2026-12', { semLanc: true })); await volta(); u.pedidos[3].volta(mesPronto('2026-11')); await volta(); const a = linhaDe(u.els.cascata.innerHTML, 'Aluguel'); assert.ok(/sem dado/.test(a) && /150,00/.test(a) && !/—/.test(a), a); }
+
   /* ═══ C ═══ */
   let t = abrirTela('?k=segredo'); assert.deepStrictEqual(t.pedidos.map((p) => [p.u, p.chave]), [['/g/dre-config-ler', 'segredo'], ['/g/dre-lancamentos-ler', 'segredo']]);
   await inicio(t); const so = () => t.pedidos.slice(2).map((p) => p.u.split('=')[1]);

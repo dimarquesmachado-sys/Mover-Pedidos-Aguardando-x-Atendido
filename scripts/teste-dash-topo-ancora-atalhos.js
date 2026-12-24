@@ -104,6 +104,7 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       const h = atalhos(cap);
       const wms = '<a class="btnAtalho" href="' + MOD + '/localizacao?aba=planta" title="Gestão de Estoque (WMS)">🏭 Estoque (WMS)</a>';
       assert.deepStrictEqual([cap.dre, atalhos({ dre: 'sim' })], [emp !== 'good', ''], emp + ': o DRE é da Girassol e da AMBTotal (23/12)');
+      { const comChave = new Function('window', 'MOD', 'esc', 'irPra', 'ADMIN_K', ATALHOS + '\nreturn atalhosDoTopo();')({ __CAPAC: { dre: true } }, MOD, esc, null, 'a&b'); assert.ok(comChave.includes('href="' + MOD + '/dre?k=a%26b"'), 'aberto pela chave, o DRE abre com ela'); }
       const dre = '<a class="btnAtalho" href="' + MOD + '/dre" title="DRE desta empresa">📑 DRE</a>';
       const dev = '<a class="btnAtalho" href="' + cap.devolucoes + '" target="_blank" rel="noopener" title="Devoluções desta empresa (abre em outra aba)">📥 Devoluções</a>';
       assert.strictEqual(h, (cap.dre ? dre : '') + (cap.galpao ? wms : '') + dev, emp + ': os atalhos do alto');

@@ -83,6 +83,18 @@
    "arquivo": "lib/checkout/painel/empresas.js",
    "de": "dre: ficha.dre === true",
    "para": "dre: true"
+  },
+  {
+   "nome": "m14 a carteira da Shopee aparece duas vezes",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": " || (x.id === 'shopee' && l.g === 'shopee')",
+   "para": ""
+  },
+  {
+   "nome": "m15 lançamento não lido vira zero",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (!l.g && outras.some((y) => y.semLancamentos)) return null;",
+   "para": ""
   }
  ]
 }
