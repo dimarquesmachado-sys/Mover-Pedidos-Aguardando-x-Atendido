@@ -184,6 +184,15 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[3, false, undefined, undefined], false, 0]);
   r = ok(x.bip(LA, 'B-01-01-01', 3));
   assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.aberta, r.lista.caixas_abertas], [null, 'solta', false, 0], 'as 3 eram soltas: nenhuma caixa aberta que esta lista não abriu'); }
+/* (Codex #1625, 4ª) o mesmo, bipando só 1 das 3: as 2 que faltam são peça solta — a tela não manda pegar "1 solta e abrir uma caixa" */
+{ const x = novo('e15'); x.mista('B-01-01-01', 3, 2);
+  const LA = x.lista(1, 3, 'lu'), LB = x.lista(2, 29, 'bia');
+  ok(x.s.bipar({ id: LB.id, sku: 'P1', endereco: 'B-01-01-01', qtd: 29, quem: 'bia', agora: agora(), envio: envio() }));
+  let r = ok(x.bip(LA, 'B-01-01-01', 1));
+  const p = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([x.item('B-01-01-01'), p.resta, p.por_caixa, p.soltas_resta, r.lista.caixas_abertas], [[2, false, undefined, undefined], 2, undefined, undefined, 0], 'faltam 2, peça solta: sem peças por caixa nem soltas "junto das caixas" na posição da lista');
+  r = ok(x.bip(LA, 'B-01-01-01', 2));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [null, false, 0]); }
 /* e a caixa que ESTA lista abriu (a posição só de caixas) continua esperando fechar enquanto ela pega o resto dali, peça solta agora:
    3 caixas de 10, a lista de 12; bipadas 3 (abre a caixa), depois 9 — a conta de sempre: 12 tiradas, 2 além de uma caixa inteira */
 { const x = novo('e14'); x.conta('B-01-01-01', 30, { master: true, por_caixa: 10, medida: M });

@@ -200,20 +200,32 @@
   {
    "nome": "q35 a peça solta que sobrou de outra lista vira caixa aberta desta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (forma === 'solta' && !esperando) fora(q);",
-   "para": "      if (false) fora(q);"
+   "de": "      if (forma === 'solta' && !esperando) { fora(q); delete p.por_caixa; semPlano(); return; }",
+   "para": "      if (false) { fora(q); delete p.por_caixa; semPlano(); return; }"
   },
   {
    "nome": "q36 a caixa que a lista abriu sai da conta quando ela pega o resto",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (forma === 'solta' && !esperando) fora(q);",
-   "para": "      if (forma === 'solta') fora(q);"
+   "de": "      if (forma === 'solta' && !esperando) { fora(q);",
+   "para": "      if (forma === 'solta') { fora(q);"
   },
   {
    "nome": "q37 a posição só de caixas (ou a resposta sem forma) fica fora da conta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "      if (forma === 'solta' && !esperando) fora(q);",
-   "para": "      if (!esperando) fora(q);"
+   "de": "      if (forma === 'solta' && !esperando) { fora(q);",
+   "para": "      if (!esperando) { fora(q);"
+  },
+  {
+   "nome": "q38 a posição que virou de peça solta continua de caixa na lista (manda abrir caixa que não existe)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "{ fora(q); delete p.por_caixa; semPlano(); return; }",
+   "para": "{ fora(q); return; }"
+  },
+  {
+   "nome": "q39 a posição que virou de peça solta continua com as soltas \"junto das caixas\" no plano",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "{ fora(q); delete p.por_caixa; semPlano(); return; }",
+   "para": "{ fora(q); delete p.por_caixa; return; }"
   }
  ]
 }
