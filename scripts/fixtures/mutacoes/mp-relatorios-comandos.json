@@ -38,7 +38,7 @@
     {
       "nome": "k6 agenda de novo o que já está ligado",
       "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "if (cfg.json && cfg.json.scheduled === true) return",
+      "de": "if (cfg.json.scheduled === true) return",
       "para": "if (false) return"
     },
     {
@@ -52,12 +52,6 @@
       "arquivo": "lib/mp-relatorios-comandos.js",
       "de": "    if (!c.pode) return { ok: false, comando, enviado: false, erro: c.motivo, estado_agora: c.estado || null };\n    const r = await pedir(o, 'POST'",
       "para": "    const r = await pedir(o, 'POST'"
-    },
-    {
-      "nome": "k9 GET que falhou deixa enviar",
-      "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "if (!semConfig && cfg.erro) return { pode: false,",
-      "para": "if (false) return { pode: false,"
     },
     {
       "nome": "k10 lista ilegível deixa gerar",
@@ -142,6 +136,36 @@
       "arquivo": "lib/checkout/chat-analise.js",
       "de": "json(res, 200, confirmar ? await CMD.executar(dados, comando, confirmar) : await CMD.previa(dados, comando));",
       "para": "json(res, 200, await CMD.executar(dados, comando, confirmar));"
+    },
+    {
+      "nome": "k25 dia que não existe no calendário passa",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "return !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; };",
+      "para": "return !isNaN(t.getTime()); };"
+    },
+    {
+      "nome": "k28 sem saber se está ligado, agenda",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "if (cfg.json.scheduled !== false) return { pode: false,",
+      "para": "if (false) return { pode: false,"
+    },
+    {
+      "nome": "k29 frequência diária com value 1",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "const FREQUENCIA_DIARIA = { hour: 0, type: 'daily', value: 0 };",
+      "para": "const FREQUENCIA_DIARIA = { hour: 0, type: 'daily', value: 1 };"
+    },
+    {
+      "nome": "k26 configuração que não é JSON deixa enviar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "(cfg.erro || !cfg.json || typeof cfg.json !== 'object' || Array.isArray(cfg.json));",
+      "para": "(cfg.erro || typeof cfg.json !== 'object' || Array.isArray(cfg.json));"
+    },
+    {
+      "nome": "k27 configuração que veio como lista deixa enviar",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "typeof cfg.json !== 'object' || Array.isArray(cfg.json));",
+      "para": "typeof cfg.json !== 'object');"
     }
   ]
 }

@@ -25,7 +25,7 @@ function mp(estado) {
     else if (op.method === 'POST' && caminho.endsWith('/schedule')) { e.config.scheduled = true; r = [200, { id: 9, status: 'pending', created_from: 'schedule', account_id: 777 }]; }
     else if (op.method === 'POST') { const b = JSON.parse(op.body); e.lista.push({ id: 5, begin_date: b.begin_date, end_date: b.end_date, status: 'pending', created_from: 'manual' }); r = [202, { id: 5, begin_date: b.begin_date, end_date: b.end_date, status: 'pending', created_from: 'manual', user_id: 888 }]; }
     else r = [404, {}];
-    const txt = JSON.stringify(r[1]);
+    const txt = typeof r[1] === 'string' ? r[1] : JSON.stringify(r[1]);
     return { status: r[0], headers: { get: () => null }, body: (async function* () { yield Buffer.from(txt, 'utf8'); })() };
   };
   return { e, pedidos, fetch, posts: () => pedidos.filter((p) => p.m !== 'GET') };
@@ -39,7 +39,7 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   assert.ok(p1.ok && p1.previa && p1.enviado === false && p1.pode === true && /^[0-9a-f]{10}$/.test(p1.confirmar));
   assert.deepStrictEqual([m.posts().length, p1.vou_enviar.metodo, p1.vou_enviar.caminho, p1.estado_agora.configuracao], [0, 'POST', '/v1/account/release_report/config', 'não existe']);
   const corpo = p1.vou_enviar.corpo;
-  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily', value: 1 }, C.COLUNAS.length, { key: 'DATE' }]);
+  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily', value: 0 }, C.COLUNAS.length, { key: 'DATE' }]);
   /* as colunas: o que identifica a venda e o imposto está; nada do pagador */
   for (const c of ['DESCRIPTION', 'NET_DEBIT_AMOUNT', 'TAXES_AMOUNT', 'TAX_DETAIL', 'ORDER_ID', 'SHIPPING_ID', 'PACK_ID']) assert.ok(C.COLUNAS.includes(c), c);
   for (const c of ['CARD_INITIAL_NUMBER', 'LAST_FOUR_DIGITS', 'PAYOUT_BANK_ACCOUNT_NUMBER', 'METADATA', 'SALE_DETAIL', 'ISSUER_NAME']) assert.ok(!C.COLUNAS.includes(c), c);
@@ -65,7 +65,9 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   const p2 = await C.previa(com(m, { de: '2026-10-01', ate: '2026-12-23' }), 'gerar');
   assert.deepStrictEqual([p2.pode, p2.vou_enviar.caminho, p2.vou_enviar.corpo], [true, '/v1/account/release_report', { begin_date: '2026-10-01T03:00:00Z', end_date: '2026-12-24T02:59:59Z' }]);
   const antes = m.pedidos.length;
-  for (const [de, ate, re] of [['', '', /AAAA-MM-DD/], ['2026-12-10', '2026-12-01', /antes/], ['2026-12-01', HOJE, /até ontem/], ['2026-01-01', '2026-12-23', /máximo/], ['2026-13-40', '2026-12-23', /AAAA-MM-DD/], ['01/12/2026', '2026-12-23', /AAAA-MM-DD/]]) {
+  for (const [de, ate, re] of [['', '', /AAAA-MM-DD/], ['2026-12-10', '2026-12-01', /antes/], ['2026-12-01', HOJE, /até ontem/], ['2026-01-01', '2026-12-23', /máximo/], ['2026-13-40', '2026-12-23', /AAAA-MM-DD/], ['01/12/2026', '2026-12-23', /AAAA-MM-DD/],
+    /* (Codex #1669) dia que não existe: não vira o dia seguinte calado */
+    ['2026-02-01', '2026-02-29', /existem no calendário/], ['2026-11-31', '2026-12-05', /existem no calendário/], ['2026-02-30', '2026-03-05', /existem no calendário/]]) {
     const r = await C.previa(com(m, { de, ate }), 'gerar'); assert.ok(r.ok === false && re.test(r.erro), de + ' ' + ate + ': ' + r.erro);
   }
   assert.strictEqual(m.pedidos.length, antes, 'período torto não fala com o Mercado Pago');
@@ -96,6 +98,27 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   assert.ok(pf.pode === false && /não deu pra ler/.test(pf.motivo) && !JSON.stringify(pf).includes('APP_USR-vazou'));
   const f2 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/list': [200, { nao: 'lista' }] } });
   assert.ok((await C.previa(com(f2, { de: '2026-12-01', ate: '2026-12-02' }), 'gerar')).pode === false);
+
+  /* (Codex #1669) configuração que responde 200 sem dar pra ler (não é JSON, não é objeto, sem o `scheduled`): não envia */
+  for (const ruim of [[200, 'isto não é JSON'], [200, []], [200, 'null'], [200, { file_name_prefix: 'x' }], [200, { scheduled: 'sim' }]]) {
+    const z = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': [ruim[0], ruim[1]] } });
+    const pz = await C.previa(com(z), 'agendar');
+    assert.ok(pz.pode === false && !pz.confirmar && /não deu pra ler|não diz se/.test(pz.motivo), JSON.stringify(ruim[1]) + ': ' + pz.motivo);
+    const bom = await C.previa(com(mp({ config: { scheduled: false } })), 'agendar');
+    assert.ok((await C.executar(com(z), 'agendar', bom.confirmar)).enviado === false && z.posts().length === 0, 'não envia com a configuração ilegível');
+  }
+  /* …e vale pro gerar também (que não olha o `scheduled`): configuração que veio como lista, ou 500, não deixa gerar */
+  for (const ruim of [[200, []], [200, 'isto não é JSON'], [500, { message: 'x' }]]) {
+    const zg = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': ruim } });
+    const pzg = await C.previa(com(zg, { de: '2026-12-01', ate: '2026-12-02' }), 'gerar');
+    assert.ok(pzg.pode === false && /não deu pra ler a configuração/.test(pzg.motivo) && zg.pedidos.length === 1, JSON.stringify(ruim));
+  }
+  const z2 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/list': [200, 'isto não é JSON'] } });
+  assert.ok((await C.previa(com(z2, { de: '2026-12-01', ate: '2026-12-02' }), 'gerar')).pode === false);
+  /* …e o POST que responde 2xx sem corpo JSON (o agendar pode responder vazio) continua valendo como aceito */
+  const z3 = mp({ config: { scheduled: false }, respostas: { 'POST /v1/account/release_report/schedule': [200, ''] } });
+  const xz3 = await C.executar(com(z3), 'agendar', (await C.previa(com(z3), 'agendar')).confirmar);
+  assert.deepStrictEqual([xz3.ok, xz3.enviado, xz3.http, xz3.resposta], [true, true, 200, null]);
 
   /* 6. o POST recusado e o POST sem resposta: diz o que houve, sem token */
   const g = mp({ config: { scheduled: false } });
