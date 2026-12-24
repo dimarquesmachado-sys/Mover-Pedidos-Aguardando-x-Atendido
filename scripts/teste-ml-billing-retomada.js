@@ -224,6 +224,31 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.strictEqual(n6.disco['/c/_ml_billing.json'].periodo_primeiro, undefined, 'sem o total da conta não se sabe qual é o primeiro período');
   assert.deepStrictEqual(n6.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12']); assert.ok(n6.disco[RODADA].fim, 'sem total, a lista que veio é a lista (como sempre foi)');
 
+  /* 6g) (24/12) A CONTA COM 13 PERÍODOS (a Girassol e a GOOD): pedindo 12, o de 01/2026 fica de fora; pedindo 13 (ou mais), a lista vem
+        de 12 em 12 e o resto pelo offset — os 13 são lidos e o primeiro período da conta é gravado */
+  const TREZE = ['2027-01-01', '2026-12-01', '2026-11-01', '2026-10-01', '2026-09-01', '2026-08-01', '2026-07-01', '2026-06-01', '2026-05-01', '2026-04-01', '2026-03-01', '2026-02-01', '2026-01-01'];
+  const t12 = servidor({}, { periodos: TREZE }); await rodar(t12, 12);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(t12.pedidos))), TREZE.slice(0, 12));
+  assert.strictEqual(t12.disco['/c/_ml_billing.json'].periodo_primeiro, undefined, 'com 12 de 13 não se viu a conta inteira');
+  for (const quantos of [13, 24, 99]) {
+    const t = servidor({}, { periodos: TREZE }); await rodar(t, quantos);
+    assert.deepStrictEqual(t.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:1@12'], quantos + ': a lista vem de 12 em 12, o resto pelo offset');
+    assert.deepStrictEqual(Array.from(new Set(soPeriodos(t.pedidos))), TREZE, quantos + ': os 13 períodos são lidos');
+    assert.strictEqual(t.disco['/c/_ml_billing.json'].periodo_primeiro, '2026-01-01');
+    assert.strictEqual(t.disco[RODADA].pedidos, Math.min(quantos, 24)); assert.ok(t.disco[RODADA].fim);
+  }
+  /* a conta com 30 períodos, pedidos 24: três pedaços de lista (12, 12 e nada mais) e 24 lidos */
+  const TRINTA = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.UTC(2027, 0 - i, 1)); return d.toISOString().slice(0, 10); });
+  const t30 = servidor({}, { periodos: TRINTA }); await rodar(t30, 24);
+  assert.deepStrictEqual(t30.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:12@12']);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(t30.pedidos))), TRINTA.slice(0, 24));
+  assert.strictEqual(t30.disco['/c/_ml_billing.json'].periodo_primeiro, undefined);
+
+  /* …e quando a 1ª consulta esbarra no limite e a reserva devolve só 6: o resto também vem em pedaços de no máximo 12 */
+  const t30b = servidor({}, { periodos: TRINTA, lista: (q) => (q.n === 1 ? limite429 : null) }); await rodar(t30b, 24);
+  assert.deepStrictEqual(t30b.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:undefined', 'periodos:12@6', 'periodos:6@18']);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(t30b.pedidos))), TRINTA.slice(0, 24));
+
   /* 7) vale pras três empresas (a peça é uma só) */
   for (const empresa of ['girassol', 'good']) {
     const j = servidor(copia(foto), { empresa });
@@ -236,7 +261,7 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   const reg = { pedidos: 12, feitos: ['2026-12-01', 'lixo', '2026-12-01', 7], inicio: '2026-12-24T07:07:00.000Z', retomadas: 2 };
   assert.deepStrictEqual(R.pendente(reg, agora), { pedidos: 12, feitos: ['2026-12-01'], alvos: [], inicio: '2026-12-24T07:07:00.000Z', retomadas: 2 });
   assert.deepStrictEqual(R.pendente(Object.assign({}, reg, { alvos: ['2026-11-01', 'x', '2026-11-01', '2026-12-01'] }), agora).alvos, ['2026-11-01', '2026-12-01']);
-  for (const ruim of [null, 'x', {}, { pedidos: 0, inicio: reg.inicio }, { pedidos: 13, inicio: reg.inicio }, { pedidos: 2.5, inicio: reg.inicio }, { pedidos: 12, inicio: 'ontem' },
+  for (const ruim of [null, 'x', {}, { pedidos: 0, inicio: reg.inicio }, { pedidos: 25, inicio: reg.inicio }, { pedidos: 2.5, inicio: reg.inicio }, { pedidos: 12, inicio: 'ontem' },
     { pedidos: 12, inicio: '2026-12-25T10:00:00Z' }, Object.assign({}, reg, { fim: '2026-12-24T08:00:00Z' })]) assert.strictEqual(R.pendente(ruim, agora), null, JSON.stringify(ruim));
   assert.strictEqual(R.pendente(reg, Date.parse(reg.inicio) + R.VALE_MS), null, 'no prazo exato já caducou');
   assert.ok(R.pendente(reg, Date.parse(reg.inicio) + R.VALE_MS - 1));
@@ -249,8 +274,10 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.strictEqual(R.decidir(Object.assign({}, reg, { pedidos: 2 }), 12, null, agora).pedidos, 12, 'quem pede MAIS que a pendente aumenta a rodada');
   assert.strictEqual(R.decidir(Object.assign({}, reg, { pedidos: 2 }), 12, { soRetomar: true }, agora).pedidos, 2, 'o tiro pós-boot não aumenta a rodada');
   assert.deepStrictEqual(R.decidir(null, 3, { soRetomar: true }, agora), { rodar: false });
-  assert.deepStrictEqual(R.decidir(null, 99, null, agora), { rodar: true, pedidos: 12, feitos: [], alvos: [], inicio: '2026-12-24T10:00:00.000Z', retomadas: 0, retomada: false });
-  assert.strictEqual(R.decidir(null, 0, null, agora).pedidos, 12);
+  assert.deepStrictEqual(R.decidir(null, 99, null, agora), { rodar: true, pedidos: 24, feitos: [], alvos: [], inicio: '2026-12-24T10:00:00.000Z', retomadas: 0, retomada: false });
+  assert.strictEqual(R.decidir(null, 0, null, agora).pedidos, 12, 'quem não diz quantos quer continua com 12');
+  assert.strictEqual(R.decidir(null, 13, null, agora).pedidos, 13);
+  assert.strictEqual(R.pendente({ pedidos: 24, inicio: reg.inicio }, agora).pedidos, 24, 'rodada de 24 períodos é pendente válida');
   assert.strictEqual(R.terminou([], []), false, 'lista vazia do ML não encerra rodada');
   assert.strictEqual(R.terminou(['a', 'b'], ['a']), false);
   assert.strictEqual(R.terminou(['a', 'b'], ['b', 'a', 'c']), true);

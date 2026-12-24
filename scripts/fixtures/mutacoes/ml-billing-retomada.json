@@ -32,7 +32,7 @@
   {
    "nome": "pedidos fora da faixa passa",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "pedidos < 1 || pedidos > 12) return null;",
+   "de": "pedidos < 1 || pedidos > TETO) return null;",
    "para": "pedidos < 1) return null;"
   },
   {
@@ -214,6 +214,24 @@
    "arquivo": "lib/checkout/ml-billing-retomada.js",
    "de": "p.alvos.filter((k) => !p.feitos.includes(k))",
    "para": "p.alvos.filter((k) => p.feitos.includes(k))"
+  },
+  {
+   "nome": "o teto volta a 12 (a conta de 13 períodos perde o mais antigo)",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "const TETO = 24, PADRAO = 12;",
+   "para": "const TETO = 12, PADRAO = 12;"
+  },
+  {
+   "nome": "quem não diz quantos quer passa a pedir 24",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "const TETO = 24, PADRAO = 12;",
+   "para": "const TETO = 24, PADRAO = 24;"
+  },
+  {
+   "nome": "o pedido não respeita o teto",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "const quer = Math.min(TETO, Math.max(1, Number(pedido) || PADRAO));",
+   "para": "const quer = Math.max(1, Number(pedido) || PADRAO);"
   }
  ]
 }
