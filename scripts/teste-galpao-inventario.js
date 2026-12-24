@@ -2005,6 +2005,16 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     const n2 = novas().length; t.clicar({ acao: 'cxnova-ok' }); await folga();
     assert.ok(t.caixaAberta() && t.el('caixaTxt').innerHTML.includes('Mais do que') === false && t.el('caixaTxt').innerHTML.includes('Você está lançando <b>4</b> em <b>B-01-01-01</b>') && novas().length === n2, 'destino no estoque bom: pergunta, mesmo com a aberta na área de defeito');
     await t.sim(); await folga();
+    /* 24/12 (o Codex, #1687) — o produto sem peso no Bling: quem diz se pede é a posição DA CAIXA, não a aberta */
+    for (const [aberta, destino, vai] of [['A-02-01-02', 'B-01-01-01', 0], ['A-02-01-02', 'Z-01-01-01', 1]]) {
+      defeitoDe = (c) => (vai ? c === 'Z-01-01-01' : c === 'A-02-01-02');
+      t.clicar({ acao: 'abrir', end: aberta }, { dentroDe: t.el('detalhe') }); await folga();
+      await escolhe({ sku: 'RUELA', nome: 'Ruela', pm_falta: ['kg'] }); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();
+      t.clicar({ acao: 'cxnova' }); await folga();
+      t.el('fNovaPecas').value = '4'; pora(t.el('fNovaMed'), ['20', '20', '20']); t.el('fNovaPos').value = destino; saldo = 1000;
+      const n3 = novas().length; t.clicar({ acao: 'cxnova-ok' }); await folga();
+      assert.deepStrictEqual([novas().length - n3, /informe o peso e a medida/.test(t.el('msgNova').textContent)], [vai, !vai], (vai ? 'a caixa vai pra área de defeito: não pede' : 'aberta na área de defeito, a caixa vai pro estoque bom: pede') + ' — ' + t.el('msgNova').textContent);
+    }
     defeitoDe = () => false;
     /* o Cancelar fecha o quadro e o 🔖 volta */
     await escolhe(LIXA); t.el('fMaster').checked = true; t.el('fMaster').ouvintes.change(); await folga();

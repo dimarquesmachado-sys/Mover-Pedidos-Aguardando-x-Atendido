@@ -79,6 +79,12 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   assert.deepStrictEqual([GC.medidaDaPeca(a, { codigo: 'ABC' }), GC.medidaDaPeca(a, { id: 11 }), GC.medidaDaPeca(a, { id: 12 }), GC.medidaDaPeca(a, { codigo: 'NOVO' }), GC.medidaDaPeca(a, { codigo: 'NADA' }), GC.medidaDaPeca(a, null)],
     [M, M, { l: 40, a: 40, p: 30 }, { l: 20, a: 11, p: 10 }, null, null], 'a medida: a do Bling onde tem; senão a informada; o produto fora da tabela também');
 
+  { const g = pasta('g'), L = (id, c, x) => [id, c, x, x, x, 'Centímetro', '1,00'], cab = ['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida', 'Preço de custo'];
+    for (const [s, id] of [['comp-x', 31], ['sem-y', 32], ['dup-z', 33]]) P.definir(g, s, { id, medida: M }, 'j', T0);
+    assert.ok(GC.importar(g, [cab, L('31', 'comp-x', '10,00'), L('32', 'sem-y', '0,00'), L('33', 'dup-z', '0,00'), L('34', 'DUP-z', '0,00')], { quando: T0 }).ok);
+    assert.deepStrictEqual([GC.medidaDaPeca(g, { codigo: 'COMP-X' }), GC.medidaDaPeca(g, { codigo: 'SEM-Y' }), GC.medidaDaPeca(g, { codigo: 'DUP-Z' })], [null, M, null], 'o Codex (#1687): o código em outra caixa — o Bling tem a medida: a informada não passa por cima; dois produtos só com a caixa diferente: não se sabe');
+    assert.deepStrictEqual(GC.medidaDaPeca(g, { codigo: 'comp-x' }), { l: 10, a: 10, p: 10 }); }
+
   /* ═══ C ═══ */
   const good = pasta('good-checkout-offline'), gira = pasta('girassol-backup-offline'), json = (res, st, o) => { res.st = st; res.o = o; };
   const rota = require('../lib/checkout/rotas-produto-peso-medida').criar({ prefixo: '/good-checkout-offline', empresa: 'good', json, readBody: async (q) => q.corpo, CACHE_DIR: good, validarSessao: (k) => (k === 'joao' ? { nome: 'Joao' } : null), agora: () => T0 });
@@ -154,7 +160,7 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   t = tela(async () => { t.aqui = false; return { ok: true }; }); p = t.abre({ sku: 'SEM', pm_falta: ['kg'] }); t.poe({ kg: '1' }); assert.strictEqual(await t.vai(p), false);
   /* a página de produção: a peça entrou, e o lançar e a caixa nova passam por ela */
   const pag = require('../lib/checkout/painel/localizacao').renderizar(require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')), {});
-  assert.ok(pag.includes(src) && (pag.match(/if \((?:qtd > 0 && )?PesoMedida\.pendente\(p, atual\.defeito\) && !\(await pesoMedidaAntes\(/g) || []).length === 2 && pag.includes("a === 'pm-confirmo'"));
+  assert.ok(pag.includes(src) && (pag.match(/if \((?:qtd > 0 && )?PesoMedida\.pendente\(p, (?:atual\.defeito|defCaixa)\) && !\(await pesoMedidaAntes\(/g) || []).length === 2 && pag.includes("a === 'pm-confirmo'"));
   assert.ok(require('../lib/galpao-versao').arquivos().some((f) => String(f).includes('peso-medida-galpao')), 'a tela aberta se atualiza quando a peça muda');
   _fim = true;
   console.log('ok — o produto sem peso ou medida no Bling: o que falta, o impossível e o estranho, o Bling manda, a rota, a busca e o quadro ATENÇÃO');

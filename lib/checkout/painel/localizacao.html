@@ -1581,7 +1581,6 @@ async function cadastrarCaixaNova(){
     if (!mc) return;
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
   }
-  if (PesoMedida.pendente(p, atual.defeito) && !(await pesoMedidaAntes(p, vez, aqui, (t) => msg('msgNova', t, 'erro')))) return;   /* (24/12) */
   const vai = (acima) => umEnvio(async () => { if (esperaConferir()) return;
     /* 14/12 (Codex no #1311: "two clicks start before reconciliation begins […] the second handler combines the restored receipt ID with its
        stale captured fields") os campos lidos ANTES de uma conferência (ou de o quadro abrir de novo) não valem mais: não vai */
@@ -1625,6 +1624,11 @@ async function cadastrarCaixaNova(){
   if (!((comCodNova && pos === aqui) || (la && Array.isArray(la.lpn) && la.lpn.length)) && (igual(padrao.pecas, padrao.medida) || (converter && igual(converter.pecas, converter.medida)))) {
     msg('msgNova', '⚠️ essa é a caixa padrão do produto (' + pecas + ' peças, ' + MedidaCaixa.texto(medida) + ') — não precisa de código: lance no "Caixa master fechada? Sim", junto com as outras', 'erro'); return;
   }
+  /* 24/12 — ⚖️📏 o peso e a medida que faltam no Bling: vale a posição DA CAIXA, não a aberta (o Codex, #1687: a aberta pode ser da área de
+     defeito e a da caixa, não). Aberta na de defeito, a pergunta ainda não foi feita (`ler`) */
+  const defCaixa = ver && ver.endereco ? ver.defeito === true : pos === aqui && atual.defeito === true;
+  PesoMedida.ler(p, defCaixa, () => vez === vezTela && escolhido === p);
+  if (PesoMedida.pendente(p, defCaixa) && !(await pesoMedidaAntes(p, vez, pos, (t) => msg('msgNova', t, 'erro'), defCaixa))) return;
   const a = ver && ver.endereco ? await acimaDoBling(p, pecas * quantas, '', ver.defeito === true) : null;   /* (v151: as iguais somam; as daqui já estavam contadas) */
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
@@ -1781,8 +1785,8 @@ async function umEnvio(fn){
 }
 /* 24/12 — ⚖️📏 o produto sem peso ou sem medida no Bling (painel/peso-medida-galpao): o lançar só segue com eles informados (o dono:
    "obrigatório") → true: segue; false: falta (o quadro diz o quê), já está gravando, ou a pessoa saiu da posição */
-async function pesoMedidaAntes(p, vez, cod, dizer){
-  const ok = await PesoMedida.garantir(p, atual.defeito, () => vez === vezTela && escolhido === p);
+async function pesoMedidaAntes(p, vez, cod, dizer, defeito){
+  const ok = await PesoMedida.garantir(p, defeito, () => vez === vezTela && escolhido === p);
   if (vez !== vezTela) naoFoi(p.sku, cod);
   else if (ok === false && escolhido === p) dizer('⚠️ antes, informe o peso e a medida do produto (no quadro ATENÇÃO)');
   else if (ok) dizer('');
@@ -1802,7 +1806,7 @@ async function lancar(){
   if (sol.erro) { aviso($('msgQtd'), '⚠️ ' + sol.erro, 'erro'); return; }
   const pc = master ? porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd - sol.soltas, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
   if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
-  if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) && !(await pesoMedidaAntes(p, vez, cod, (t) => aviso($('msgQtd'), t, 'erro')))) return;
+  if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) && !(await pesoMedidaAntes(p, vez, cod, (t) => aviso($('msgQtd'), t, 'erro'), atual.defeito))) return;
   const vai = () => umEnvio(async () => {
     if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */
     const a = await acimaDoBling(p, qtd, cod);
@@ -2555,7 +2559,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
   else if (a === 'cxpm') { const c = $('cxPM') && $('cxPM').querySelector('.cx-pm-campos'); if (c) { c.hidden = !c.hidden; if (!c.hidden) c.querySelector('.pm-kg').focus(); } }   /* (22/12: ⚖️📏 da caixa do volume) */
   else if (a === 'cxpm-salvar') salvarCaixaPM();
-  else if (a === 'pm-confirmo') { const p = escolhido, v = vezTela; if (p && atual) PesoMedida.garantir(p, atual.defeito, () => v === vezTela && escolhido === p, true); }   /* (24/12: mediu de novo) */
+  else if (a === 'pm-confirmo') { const p = escolhido, v = vezTela; if (p && atual) PesoMedida.garantir(p, false, () => v === vezTela && escolhido === p, true); }   /* (24/12: mediu de novo) */
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
   else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */ else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);   /* (v155: ✅ Etiquetei o EAN) */

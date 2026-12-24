@@ -135,6 +135,12 @@
    "arquivo": "lib/produto-peso-medida.js",
    "de": "if (d && d.u === 1)",
    "para": "if (d)"
+  },
+  {
+   "nome": "w23 o informado passa por cima do Bling pelo código em outra caixa",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (!id && o && o.codigo != null) {",
+   "para": "if (false) {"
   }
  ]
 }
