@@ -111,6 +111,30 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "  if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) &&",
    "para": "  if (false &&"
+  },
+  {
+   "nome": "w19 o que o Bling tem não entra na conta",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if ((kg != null && bm) || (m && bk != null)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "w20 a tela não manda o que o Bling tem",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "p.pm_bling ? { bling: p.pm_bling } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "w21 a rota não passa o do Bling",
+   "arquivo": "lib/checkout/rotas-produto-peso-medida.js",
+   "de": "bling: body.bling, ",
+   "para": ""
+  },
+  {
+   "nome": "w22 a unidade que não é cm entra na conta",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (d && d.u === 1)",
+   "para": "if (d)"
   }
  ]
 }

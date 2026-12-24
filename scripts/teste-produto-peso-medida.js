@@ -54,6 +54,15 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   /* a conta é com o que JÁ estava: o peso informado agora contra a medida de antes */
   P.definir(b, 'Y', { medida: M }, 'j', T0);
   assert.ok(P.definir(b, 'Y', { kg: 25 }, 'j', T0).confirmar);
+  /* o Codex (#1687): contra o que o BLING já tem — não bate é estranho (confirma), nunca impossível: pode ser o de lá que está errado */
+  { const d1 = pasta('d1'), bm = { medida: { l: 10, a: 5, p: 2 } };
+    r = P.definir(d1, 'X', { kg: 50, bling: bm }, 'j', T0); assert.deepStrictEqual([r.st, r.confirmar], [409, ['50 kg é muito peso pra 10 × 5 × 2 cm (a medida que está no Bling)']]);
+    r = P.definir(d1, 'X', { medida: { l: 100, a: 90, p: 80 }, bling: { kg: 0.2 } }, 'j', T0); assert.deepStrictEqual(r.confirmar, ['0,2 kg é pouco peso pra 100 × 90 × 80 cm (o peso que está no Bling)']);
+    assert.strictEqual(P.definir(d1, 'X', { kg: 0.1, bling: bm }, 'j', T0).ok, true);
+    assert.deepStrictEqual([P.ler(d1).skus.X.kg, 'medida' in P.ler(d1).skus.X], [0.1, false], 'o do Bling não é gravado');
+    assert.strictEqual(P.definir(d1, 'Z', { kg: 50, bling: bm, confirmo: true }, 'j', T0).ok, true);
+    assert.strictEqual(P.definir(d1, 'W', { kg: 5, bling: { medida: 'x', kg: {} } }, 'j', T0).ok, true, 'o do Bling que não se lê: fora da conta');
+    assert.deepStrictEqual([P.doBling(det({ pesoBruto: 2.35, dimensoes: dim })), P.doBling(det({ dimensoes: Object.assign({}, dim, { unidadeMedida: 0 }) })), P.doBling(det()), P.doBling(null)], [{ kg: 2.35, medida: { l: 1, a: 2, p: 3 } }, null, null, null]); }
   /* ilegível: não se sabe, e não grava por cima */
   const i = pasta('i'); fs.writeFileSync(P.arquivo(i), '{');
   assert.deepStrictEqual([P.ler(i).ok, P.falta(i, det()), P.falta(i, det({ pesoBruto: 1, dimensoes: dim })), P.definir(i, 'A', { kg: 1 }, 'j', T0).st, fs.readFileSync(P.arquivo(i), 'utf8'), P.medidaDe(i, { codigo: 'A' })], [false, null, [], 409, '{', null]);
@@ -91,9 +100,11 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
       const q = /codigo=([^&]+)/.exec(p); return { ok: true, data: { data: q ? produtos.filter((x) => x.codigo === decodeURIComponent(q[1])).map((x) => ({ id: x.id, codigo: x.codigo })) : [] } }; }
     return CAT.criar({ empresa, json, blingGet: bling, ehAdmin: () => false, skuEanCache: () => ({}), lerIndiceEan: () => ({}), salvarNoIndiceEan: () => {}, getPossiveisGtins: Pr.getPossiveisGtins, produtoDetalhe: Pr.produtoDetalhe, esquecerDetalhe: Pr.esquecerDetalhe,
       primeiraImagem: () => '', locCache: () => ({}), localizacaoDeProduto: () => '', indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}), primeiroEan: Pr.primeiroEan, codigosDaEmbalagem: Pr.codigosDaEmbalagem, CACHE_DIR: dir }); };
-  const hg = cat('good', good, [det(), det({ id: 21, codigo: 'SEM' }), { id: 26, codigo: 'MUDO', nome: 'x' }, det({ id: 22, codigo: 'TEM', pesoBruto: 1, dimensoes: dim }), det({ id: 23, codigo: 'DOIS', volumes: 2 }), det({ id: 24, codigo: 'PAI', formato: 'V' }), det({ id: 25, codigo: 'KIT', formato: 'E' })]);
+  const hg = cat('good', good, [det(), det({ id: 21, codigo: 'SEM' }), { id: 26, codigo: 'MUDO', nome: 'x' }, det({ id: 22, codigo: 'TEM', pesoBruto: 1, dimensoes: dim }), det({ id: 27, codigo: 'SOPESO', dimensoes: { largura: 10, altura: 5, profundidade: 2, unidadeMedida: 1 } }), det({ id: 23, codigo: 'DOIS', volumes: 2 }), det({ id: 24, codigo: 'PAI', formato: 'V' }), det({ id: 25, codigo: 'KIT', formato: 'E' })]);
   const busca = async (q) => { const res = {}; await hg({ headers: {} }, res, new URL('http://x/good-checkout-offline/buscar-produto?q=' + q), 'GET'); return res.o.produto; };
   assert.deepStrictEqual([(await busca('SEM')).pm_falta, (await busca('TEM')).pm_falta, (await busca('ABC')).pm_falta], [['kg', 'medida'], [], []], 'a busca diz o que falta (o ABC já foi informado)');
+  { const x = await busca('SOPESO'); assert.deepStrictEqual([x.pm_falta, x.pm_bling], [['kg'], { medida: { l: 10, a: 5, p: 2 } }], 'o que o Bling tem vai junto');
+    assert.strictEqual((await pedir('joao', 'POST', { sku: 'SOPESO', id: 27, kg: 50, bling: x.pm_bling })).st, 409); }
   for (const s of ['DOIS', 'PAI', 'KIT']) assert.strictEqual('pm_falta' in (await busca(s)), false, s + ': não se pede (2 volumes: o de cada caixa; o pai e o kit não se lançam)');
   assert.strictEqual((await busca('MUDO')).pm_falta, null, 'o detalhe que não disse: null (não se sabe)');
   assert.strictEqual((await pedir('joao', 'POST', Object.assign({}, certo, { empresa: 'girassol' }))).st, 409, 'a vizinha que não se apresentou');
@@ -125,9 +136,9 @@ const det = (o) => Object.assign({ id: 11, codigo: 'ABC', nome: 'Lixadeira', for
   assert.ok(/peso e medida gravados/.test(t.lugar.innerHTML));
   /* o estranho: o motivo, e o botão; confirmado, vai com `confirmo` */
   t = tela(async (u, corpo) => { if (corpo.confirmo) return { ok: true }; const e = new Error('confira antes'); e.resposta = { confirmar: ['x'] }; throw e; });
-  p = t.abre({ sku: 'SEM', empresa: 'good', pm_falta: ['kg'] }); t.poe({ kg: '61' });
+  p = t.abre({ sku: 'SEM', empresa: 'good', pm_falta: ['kg'], pm_bling: { medida: M } }); t.poe({ kg: '61' });
   assert.deepStrictEqual([await t.vai(p), t.diz(), t.lugar.campos['[data-acao="pm-confirmo"]'].hidden, p.pm_falta], [false, '⚠️ confira antes', false, ['kg']]);
-  assert.deepStrictEqual([await t.vai(p, true), t.pedidos[1][1]], [true, { sku: 'SEM', id: undefined, kg: '61', empresa: 'good', confirmo: true }]);
+  assert.deepStrictEqual([await t.vai(p, true), t.pedidos[1][1]], [true, { sku: 'SEM', id: undefined, kg: '61', bling: { medida: M }, empresa: 'good', confirmo: true }]);
   /* não gravou (servidor): não lança, e sem o botão de confirmar */
   t = tela(async () => { throw new Error('caiu'); }); p = t.abre({ sku: 'SEM', pm_falta: ['kg'] }); t.poe({ kg: '1' });
   assert.deepStrictEqual([await t.vai(p), t.lugar.campos['[data-acao="pm-confirmo"]'].hidden], [false, true]);
