@@ -45,8 +45,8 @@
     {
       "nome": "d5 a sem caixa pra descer ganha cor",
       "arquivo": "lib/galpao-reposicao.js",
-      "de": "const prioridade = r.motivo === 'repor' ?",
-      "para": "const prioridade = true ?",
+      "de": "const cor = (r) => (r.motivo === 'repor' ?",
+      "para": "const cor = (r) => (true ?",
       "testes": [
         "scripts/teste-galpao-reposicao.js"
       ]
@@ -181,8 +181,8 @@
     {
       "nome": "q7 a reposição sem o livre (todas as posições)",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "demanda, livres: lv.livres });",
-      "para": "demanda, livres: {} });",
+      "de": "itens: meu.corpo.itens, demanda, livres: lv.livres }, pesos));",
+      "para": "itens: meu.corpo.itens, demanda, livres: {} }, pesos));",
       "testes": [
         "scripts/teste-galpao-reposicao-rota.js"
       ]
@@ -524,8 +524,8 @@
     {
       "nome": "r19 a conta de agora sem o livre",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "demanda: rp.interno.demanda, livres: lv2.livres }).reposicoes[0];",
-      "para": "demanda: rp.interno.demanda, livres: {} }).reposicoes[0];",
+      "de": "livres: lv2.livres }, rp.interno.pesos)).reposicoes[0];",
+      "para": "livres: {} }, rp.interno.pesos)).reposicoes[0];",
       "testes": [
         "scripts/teste-galpao-reposicao-rota.js"
       ]

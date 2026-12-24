@@ -259,8 +259,8 @@
     {
       "nome": "o mesmo C sobe duas vezes (o Codex, #1411)",
       "arquivo": "lib/galpao-troca.js",
-      "de": "const z = f.ys.find((q) => !usadoSku.has(q.y.it.sku));",
-      "para": "const z = f.ys[0];"
+      "de": "const z = f.ys.find((q) => !usadoSku.has(q.y.it.sku) && ",
+      "para": "const z = f.ys.find((q) => "
     },
     {
       "nome": "quem desce troca duas vezes",
