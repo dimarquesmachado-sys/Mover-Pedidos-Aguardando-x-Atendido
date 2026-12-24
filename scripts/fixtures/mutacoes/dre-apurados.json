@@ -106,6 +106,18 @@
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "  if (erro) { $('msg-apurar')",
    "para": "  if (false) { $('msg-apurar')"
+  },
+  {
+   "nome": "m18 a exceção não aparece pra informar",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "condicionais.push({ id, nome: t.nome, texto: t.texto }); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "m19 a margem do dashboard esquece o DIFAL do ML",
+   "arquivo": "lib/dre-mes.js",
+   "de": " - (difalML || 0) :",
+   "para": " :"
   }
  ]
 }

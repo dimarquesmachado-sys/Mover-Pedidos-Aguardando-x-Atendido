@@ -202,7 +202,7 @@ const pc4 = (milion) => (milion / 10000).toLocaleString('pt-BR', { maximumFracti
 function linhasDaConta(d, id){
   const x = (nome, v, nota, apura) => ({ nome, v, nota: nota || '', apura });
   const doApurado = (a) => 'apurado pela contabilidade' + (a.recolher !== null ? ' · a recolher ' + reais(a.recolher) : '') + (a.obs ? ' · ' + a.obs : '') + ' · ' + a.por;
-  if (id === 'venda') return d.presumido.venda.itens.map((t) => x(t.nome, t.centavos === null ? null : reais(t.centavos), t.apurado ? doApurado(t.apurado) : t.centavos === null ? t.motivo + (t.no_maximo ? '. No máximo ' + reais(t.no_maximo) : '') : t.texto, t.id));
+  if (id === 'venda') return d.presumido.venda.itens.map((t) => x(t.nome, t.centavos === null ? null : reais(t.centavos), t.apurado ? doApurado(t.apurado) : t.centavos === null ? t.motivo + (t.no_maximo ? '. No máximo ' + reais(t.no_maximo) : '') : t.texto, t.id)).concat(d.presumido.venda.condicionais.map((t) => x(t.nome, '—', t.texto, t.id)));
   const L = d.presumido.lucro; if (!L.ok) return [x('Não calculado', null, L.motivo)];
   const c = L[id].conta, ap = L[id].apurado, nome = id === 'irpj' ? 'IRPJ' : 'CSLL';
   return [x('Receita do ' + L.trimestre + 'º trimestre até aqui', reais(L.receita), L.meses.map((m) => MESES[+m.mes.slice(5) - 1] + ' ' + reais(m.receita)).join(' · '))]

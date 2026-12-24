@@ -34,6 +34,7 @@ const trib = (m) => DT.doMes(C, ZERO, m);
     r = v({ icms: 1000, difal: 500, fcp: 0, 'icms-st': 0, ipi: 0 }); assert.deepStrictEqual([r.total, pis(r).centavos, pis(r).base, r.faltam], [R(1500 + 8500 * 0.0365), R(8500 * 0.0065), R(8500), []]);
     r = v({ icms: 1000, difal: 500, fcp: 0, 'icms-st': 0, ipi: 0, pis: 50 }); assert.strictEqual(pis(r).centavos, R(50), 'o PIS apurado manda no calculado');
     r = v({ icms: 1000, difal: 0, fcp: 0, 'icms-st': 0, cbs: 800, ibs: 8, ipi: 3, pis: 99 }, '2027-03'); assert.deepStrictEqual([r.total, pis(r)], [R(1811), undefined], 'em março o PIS não volta, e o IPI apurado entra');
+    { const m = v({}, '2027-03'); assert.deepStrictEqual([m.condicionais.map((x) => x.id), m.faltam.includes('IPI nas saídas'), r.condicionais.map((x) => x.id), v({}).condicionais], [['ipi', 'seletivo'], false, ['seletivo'], []], 'dá pra informar a exceção, e ela não é falta'); }
     assert.strictEqual(v({ icms: 20000, difal: 0, fcp: 0, 'icms-st': 0, ipi: 0 }).total, R(20000), 'base negativa não vira crédito'); }
 
   /* ═══ C ═══ */
@@ -52,10 +53,11 @@ const trib = (m) => DT.doMes(C, ZERO, m);
   const log = console.log; console.log = (t) => logs.push(String(t));   /* (a tela pede duas coisas ao mesmo tempo: trocar em cada pedido deixaria trocado) */
   const mes = async (m) => (await pede('GET', '/dre-mes-ler?mes=' + m))[1], grava = async (tributo, competencia, debito, o) => { const d = await mes('2027-01'); return pede('POST', '/dre-apurados-gravar', Object.assign({ revisao: d.presumido.revisao, tributo, competencia, debito }, o)); };
   assert.deepStrictEqual(await pede('POST', '/dre-apurados-gravar', {}, 'zé'), [404, { error: 'not found' }]); assert.strictEqual((await pede('POST', '/dre-apurados-gravar', {}, 'chefe', { origin: 'https://outro' }))[0], 403);
-  let d = await mes('2027-01'); assert.ok(d.margem_contribuicao === null && d.linhas.some((l) => l.id === 'ml_imposto') && /informe o apurado/.test(d.avisos.join()));
+  let d = await mes('2027-01'); const antesDos = d.margem_antes_impostos; assert.ok(d.margem_contribuicao === null && d.linhas.some((l) => l.id === 'ml_imposto') && /informe o apurado/.test(d.avisos.join()));
   for (const [t, v] of [['icms', 20000], ['difal', 3000], ['fcp', 100], ['icms-st', 0], ['ipi', 0]]) assert.strictEqual((await grava(t, '2027-01', R(v)))[0], 200);
   d = await mes('2027-01'); const imp = R(23100 + 157000 * 0.0365), mar = R(90000) - imp - R(100);
   assert.deepStrictEqual([d.margem_contribuicao, d.linhas.reduce((s, l) => s + l.sinal * l.centavos, 0), d.resultado.confirmado.lucro_liquido], [mar, mar, mar - R(4104)], 'janeiro fecha até o lucro líquido');
+  assert.deepStrictEqual([d.margem_dashboard, d.margem_antes_impostos, antesDos], [R(180000 * 0.4 - 170), R(90000 - 100), R(90000 - 100)], 'o dashboard continua descontando o DIFAL do ML; antes dos impostos é antes de todos (Codex #1656)');
   assert.ok(!d.linhas.some((l) => l.id === 'ml_imposto') && d.informativo.find((x) => x.id === 'ml_imposto').centavos === R(70), 'o DIFAL que o ML cobrou já está no apurado');
   assert.strictEqual((await mes('2027-02')).margem_contribuicao, null, 'o de janeiro não vale em fevereiro');
   assert.strictEqual((await grava('irpj', '2027-T1', R(7000)))[0], 200); d = await mes('2027-03'); assert.deepStrictEqual([d.presumido.lucro.irpj.mes, d.resultado.sobre_o_lucro.irpj], [R(7000 - 4320), R(7000 - 4320)]);
@@ -77,6 +79,7 @@ const trib = (m) => DT.doMes(C, ZERO, m);
   assert.ok(/1\.234,56/.test(els.lado.innerHTML) && /a recolher 1\.000,00 · &lt;b&gt; · chefe/.test(els.lado.innerHTML) && !/id="apurar"/.test(els.lado.innerHTML), 'salvou, releu e continua na conta'); assert.deepStrictEqual(AP.de(AP.ler(AP.arquivo(cache)).estado, '2027-02').difal.debito, 123456);
   await clica('apurar', 'difal'); await clica('desapurar'); assert.strictEqual(AP.de(AP.ler(AP.arquivo(cache)).estado, '2027-02').difal, undefined);
   d = await mes('2027-03'); assert.ok(T.linhasDoMes(d, 'confirmado').some((l) => l.nome === 'IRPJ (apurado)') && T.linhasDoMes(d, 'confirmado').some((l) => l.nome === 'CSLL')); assert.ok(T.linhasDaConta(d, 'irpj').some((l) => l.nome === 'Apurado do trimestre' && /520,00 acima do estimado/.test(l.nota)));
+  assert.deepStrictEqual(T.linhasDaConta(d, 'venda').slice(-2).map((l) => [l.nome, l.v, l.apura]), [['IPI nas saídas', '—', 'ipi'], ['Imposto Seletivo', '—', 'seletivo']]);
   assert.ok(T.linhasDaConta(await mes('2027-02'), 'irpj').every((l) => !l.apura), 'no meio do trimestre não se informa o IRPJ');
   assert.deepStrictEqual(['1.234,56', '1234,5', 'R$ 0', '1.5', ''].map(T.centavos), [123456, 123450, 0, null, null]);
   console.log = log; fs.rmSync(dir, { recursive: true, force: true });
