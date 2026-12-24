@@ -153,7 +153,7 @@ async function carregar(){
 /* um por vez: cada um confere no Bling antes e depois. Um aviso (o Bling mudou outra coisa) PARA a fila */
 async function mandar(skus){
   if (ocupado || !skus.length) return;
-  ocupado = true; aberto = null; let foram = 0, parou = '';
+  ocupado = true; aberto = null; let foram = 0, parou = ''; const obs = [];
   for (let i = 0; i < skus.length; i++) {
     const x = pendentes().find((y) => y.sku === skus[i]);
     if (!x) continue;
@@ -161,12 +161,13 @@ async function mandar(skus){
     try {
       const r = await api('/peso-medida-bling', { sku: x.sku, em: x.em });
       foram++; marcados.delete(x.sku); x.bling = { em: new Date().toISOString(), o_que: r.o_que };
+      if (r.obs) obs.push(r.obs);
       if (r.aviso) { parou = r.aviso; break; }
     } catch (e) { falhas.set(x.sku, { texto: e.message }); if (e.semRede) { parou = e.message; break; } }
   }
   ocupado = false;
   const nao = skus.filter((s) => falhas.has(s)).length;
-  dizer((foram ? '✓ ' + foram + (foram === 1 ? ' está' : ' estão') + ' no Bling. ' : '') + (nao ? nao + ' não ' + (nao === 1 ? 'foi' : 'foram') + ': o motivo está em cada um. ' : '') + (parou ? '⚠️ Parei: ' + parou : ''), nao || parou ? 'alerta' : 'ok');
+  dizer((foram ? '✓ ' + foram + (foram === 1 ? ' está' : ' estão') + ' no Bling. ' : '') + (nao ? nao + ' não ' + (nao === 1 ? 'foi' : 'foram') + ': o motivo está em cada um. ' : '') + (obs.length ? '⚠️ ' + obs.join('; ') + '. ' : '') + (parou ? '⚠️ Parei: ' + parou : ''), nao || parou || obs.length ? 'alerta' : 'ok');
   carregar();
 }
 async function salvar(x, el, confirmo){

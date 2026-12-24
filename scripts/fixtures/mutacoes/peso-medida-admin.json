@@ -87,6 +87,36 @@
    "arquivo": "lib/checkout/peso-medida-bling.js",
    "de": "if (!w || !w.ok) {",
    "para": "if (!w) {"
+  },
+  {
+   "nome": "k15 o valor velho sai",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "antesDeEscrever: () => !PPM.daLista(CACHE_DIR, k, em).recusa",
+   "para": "antesDeEscrever: () => true"
+  },
+  {
+   "nome": "k16 a correção não olha o Bling",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "          tem = b.tem;",
+   "para": "          tem = null;"
+  },
+  {
+   "nome": "k17 corrige no escuro",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (b.erro) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k18 corrige enquanto vai",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "if (p !== R.bling && bling.mandando(body.sku))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "k19 o 429 vira recusa",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": " || w.status === 429 ?",
+   "para": " ?"
   }
  ]
 }

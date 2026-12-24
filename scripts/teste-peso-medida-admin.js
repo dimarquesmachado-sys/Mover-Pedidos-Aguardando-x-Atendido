@@ -40,7 +40,7 @@ const M = { l: 30, a: 20.5, p: 10 };
   const cena = (prod, o) => { const c = Object.assign({ prod: Object.assign({ id: 11, codigo: 'abc', nome: 'Lixadeira', preco: 90, situacao: 'A', formato: 'S', tipo: 'P', gtin: '789', pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }, prod), dir: pasta('b' + vez++), chamadas: [] }, o);
     c.E = PB.criar({ CACHE_DIR: c.dir, agora: () => T0 + 99,
       blingGet: async (u) => { c.chamadas.push('GET ' + u); if (c.get) { const r = c.get(u, c); if (r !== undefined) return r; } if (/\?codigo=/.test(u)) return { ok: true, data: { data: [{ id: 11, codigo: c.prod.codigo }] } }; return { ok: true, data: { data: JSON.parse(JSON.stringify(c.prod)) } }; },
-      blingWrite: async (m, u, corpo, op) => { if (op && op.antesDeEscrever && !op.antesDeEscrever()) return { ok: false, status: 0, recusado: true }; c.chamadas.push(m + ' ' + u); c.corpo = corpo; if (c.write) { const r = c.write(corpo, c); if (r) return r; } Object.assign(c.prod, corpo); return { ok: true, status: 200, data: {} }; } });
+      blingWrite: async (m, u, corpo, op) => { if (c.antes) c.antes(c); if (op && op.antesDeEscrever && !op.antesDeEscrever()) return { ok: false, status: 0, recusado: true }; c.chamadas.push(m + ' ' + u); c.corpo = corpo; if (c.write) { const r = c.write(corpo, c); if (r) return r; } Object.assign(c.prod, corpo); return { ok: true, status: 200, data: {} }; } });
     P.definir(c.dir, 'ABC', Object.assign({ id: 11, kg: 2.35, medida: M }, c.inf), 'Lucas', T0);
     c.vai = (em) => c.E.enviar('ABC', em === undefined ? ISO(0) : em, 'Diego'); c.marca = () => P.ler(c.dir).skus.ABC.bling; return c; };
   let c = cena(), r = await c.vai();
@@ -50,7 +50,7 @@ const M = { l: 30, a: 20.5, p: 10 };
   /* só o que está vazio lá */
   c = cena({ pesoLiquido: 2 }); r = await c.vai(); assert.deepStrictEqual([r.foi, Object.keys(c.corpo)], [{ medida: M }, ['dimensoes']], 'o Bling já tem peso: não troca');
   c = cena({ dimensoes: { largura: 1, altura: 2, profundidade: 3, unidadeMedida: 1 } }); await c.vai(); assert.deepStrictEqual(c.corpo, { pesoBruto: 2.35 }, 'já tem medida: não troca');
-  c = cena({ pesoBruto: 9, dimensoes: { largura: 1, altura: 2, profundidade: 3, unidadeMedida: 1 } }); r = await c.vai(); assert.deepStrictEqual([r.o_que, r.foi, c.corpo, c.marca().o_que], ['ja_tinha', {}, undefined, 'ja_tinha'], 'já tem tudo: nada é gravado, e sai da lista');
+  c = cena({ pesoBruto: 9, dimensoes: { largura: 1, altura: 2, profundidade: 3, unidadeMedida: 1 } }); r = await c.vai(); assert.deepStrictEqual([r.o_que, r.foi, c.corpo, c.marca().o_que], ['ja_tinha', {}, undefined, 'ja_tinha'], 'já tem tudo: nada é gravado, e sai da lista'); assert.ok(/já tinha outro valor no Bling/.test(r.obs));
   /* o que não vai */
   const naoVai = async (c, st, rx, gravou) => { const r = await c.vai(c.em); assert.deepStrictEqual([r.ok, r.st, rx.test(r.erro), c.marca(), !!c.corpo], [false, st, true, undefined, !!gravou], JSON.stringify(r)); return r; };
   assert.strictEqual((await naoVai(cena({}, { em: ISO(1) }), 409, /mudou depois/)).mudou, true);
@@ -65,6 +65,10 @@ const M = { l: 30, a: 20.5, p: 10 };
   await naoVai(cena({}, { write: () => ({ ok: true }) }), 502, /não mostra o peso que mandei/, true);
   await naoVai(cena({}, { write: (corpo, c) => { c.prod.pesoBruto = corpo.pesoBruto; return { ok: true }; } }), 502, /não mostra a medida que mandei/, true);
   await naoVai(cena({}, { get: (u, c) => (c.corpo ? { ok: false, status: 500 } : undefined) }), 502, /não consegui conferir no Bling \(HTTP 500\)/, true);
+  await naoVai(cena({}, { write: () => ({ ok: false, status: 429, data: null }) }), 502, /não sei se gravou/, true);
+  /* o Codex (#1698): corrigido ou apagado enquanto o envio esperava — o valor velho não sai */
+  c = cena({}, { antes: (c) => P.definir(c.dir, 'ABC', { id: 11, kg: 3 }, 'Outro', T0 + 7) }); r = await c.vai(); assert.deepStrictEqual([r.st, r.mudou, c.corpo, P.ler(c.dir).skus.ABC.kg], [409, true, undefined, 3]);
+  c = cena({}, { antes: (c) => P.apagar(c.dir, 'ABC', ISO(0), 'Outro', T0 + 7) }); r = await c.vai(); assert.deepStrictEqual([r.st, c.corpo], [409, undefined]);
   /* (Codex #1698) corrigida durante a leitura do Bling: o antigo não sai */
   c = cena({}, { get: (u, c) => { if (!c.mexeu) { c.mexeu = true; P.definir(c.dir, 'ABC', { id: 11, kg: 3 }, 'Ze', T0 + 7); } } }); r = await c.vai();
   assert.deepStrictEqual([r.ok, r.st, r.mudou, c.corpo, c.chamadas.filter((u) => /PATCH/.test(u)).length], [false, 409, true, undefined, 0], 'mudou na hora do envio');
@@ -78,7 +82,7 @@ const M = { l: 30, a: 20.5, p: 10 };
     assert.deepStrictEqual([rr.st, Array.isArray(rr.o.confirmar), P.ler(dc).skus.ABC.medida], [409, true, { l: 100, a: 50, p: 50 }], '50 kg em 30×20×10: pede confirmação');
   }
   /* a resposta que se perdeu: gravou lá; mandar de novo confirma sem regravar */
-  c = cena({}, { write: (corpo, c) => { Object.assign(c.prod, corpo); throw new Error('caiu'); } }); await c.vai(); c.corpo = undefined; r = await c.vai(); assert.deepStrictEqual([r.o_que, c.corpo], ['ja_tinha', undefined]);
+  c = cena({}, { write: (corpo, c) => { Object.assign(c.prod, corpo); throw new Error('caiu'); } }); await c.vai(); c.corpo = undefined; r = await c.vai(); assert.deepStrictEqual([r.o_que, c.corpo, r.obs], ['ja_tinha', undefined, undefined]);
   /* mudou outra coisa no cadastro: gravou, e avisa */
   c = cena({}, { write: (corpo, c) => { Object.assign(c.prod, corpo, { preco: 0 }); return { ok: true }; } }); r = await c.vai(); assert.deepStrictEqual([r.ok, /também mudou: preco/.test(r.aviso)], [true, true]);
   /* sem o ID guardado: pelo código, o mesmo */
@@ -107,6 +111,18 @@ const M = { l: 30, a: 20.5, p: 10 };
   r = await pedir('Diego', 'POST', '/peso-medida-bling', { sku: 'ABC', em: ISO(0) }); assert.deepStrictEqual([r.st, r.o.mudou], [409, true], 'a tela aberta antes da correção');
   r = await pedir('Diego', 'POST', '/peso-medida-bling', { sku: 'ABC', em: ISO(50) }); assert.deepStrictEqual([r.st, r.o.o_que, prod.pesoBruto, P.ler(dir).skus.ABC.bling.por], [200, 'mandado', 2.5, 'Diego']);
   assert.strictEqual((await pedir('Diego', 'POST', '/peso-medida-apagar', { sku: 'ABC', em: ISO(50) })).st, 200);
+  /* o Codex (#1698): só a medida informada (o peso já estava no Bling) — a correção é conferida contra o peso de lá */
+  { let fora = false, solta = null; const r2 = RA.criar(Object.assign({}, base, { blingGet: async () => { if (solta) await new Promise((ok) => { solta.vai = ok; }); return fora ? { ok: false, status: 500 } : { ok: true, data: { data: Object.assign({}, prod, { pesoBruto: 50, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }) } }; } }));
+    const vai = async (cam, corpo) => { const res = {}; await r2({ headers: { cookie: 'Diego' }, corpo: Object.assign({ sku: 'MED' }, corpo) }, res, new URL('http://h' + pre + cam), 'POST'); return res; };
+    prod.codigo = 'med';
+    P.definir(dir, 'MED', { id: 11, medida: { l: 100, a: 60, p: 50 } }, 'Lucas', T0);
+    r = await vai('/peso-medida-corrigir', { em: ISO(0), medida: M }); assert.deepStrictEqual([r.st, /50 kg é muito peso/.test(r.o.confirmar[0])], [409, true]);
+    fora = true; r = await vai('/peso-medida-corrigir', { em: ISO(0), medida: M, confirmo: true }); assert.deepStrictEqual([r.st, P.ler(dir).skus.MED.medida.l], [502, 100], 'sem o Bling, não corrige no escuro');
+    prod.codigo = 'OUTRO'; fora = false; r = await vai('/peso-medida-corrigir', { em: ISO(0), medida: M, confirmo: true }); assert.deepStrictEqual([r.st, /agora é o OUTRO/.test(r.o.erro)], [502, true]); prod.codigo = 'med';
+    fora = false; r = await vai('/peso-medida-corrigir', { em: ISO(0), medida: M, confirmo: true }); assert.deepStrictEqual([r.st, P.ler(dir).skus.MED.estranho], [200, true]);
+    solta = {}; const indo = vai('/peso-medida-bling', { em: ISO(50) }); await new Promise((ok) => setTimeout(ok, 5));
+    for (const cam of ['/peso-medida-corrigir', '/peso-medida-apagar']) assert.strictEqual((await vai(cam, { em: ISO(50), kg: 1 })).st, 409, 'indo pro Bling: não corrige nem apaga');
+    const s = solta; solta = null; s.vai(); await indo; }
   for (const corpo of [null, [1], {}]) assert.strictEqual((await pedir('Diego', 'POST', '/peso-medida-bling', corpo)).st, 404);
   const tela = (await pedir('Diego', 'GET', '/peso-medida')).html;
   assert.ok(tela.includes('<h1>⚖️ Peso e medida</h1>') && tela.includes("const MOD = '" + pre + "';") && !/\{\{[A-Z_]+\}\}/.test(tela));
