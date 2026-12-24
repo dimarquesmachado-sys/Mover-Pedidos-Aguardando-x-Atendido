@@ -1,0 +1,171 @@
+{
+ "origem": "24/12/2026 — a releitura da fatura do ML continua depois de um deploy (o dono: 'q ele reinicie automaticamente apos um deploy')",
+ "testes": [
+  "scripts/teste-ml-billing-retomada.js",
+  "scripts/teste-agendador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "rodada encerrada volta a ser pendente",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "reg.fim) return null;",
+   "para": "false) return null;"
+  },
+  {
+   "nome": "rodada vencida continua pendente",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "ag - t0 >= VALE_MS ||",
+   "para": "false ||"
+  },
+  {
+   "nome": "no prazo exato ainda vale",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "ag - t0 >= VALE_MS",
+   "para": "ag - t0 > VALE_MS"
+  },
+  {
+   "nome": "rodada com data do futuro vale",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": " || t0 - ag > 60000) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "pedidos fora da faixa passa",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "pedidos < 1 || pedidos > 12) return null;",
+   "para": "pedidos < 1) return null;"
+  },
+  {
+   "nome": "feitos com lixo passam",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "typeof k === 'string' && PERIODO.test(k)",
+   "para": "true"
+  },
+  {
+   "nome": "do_zero não ignora a pendente",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "const p = o.doZero ? null : pendente(reg, agora);",
+   "para": "const p = pendente(reg, agora);"
+  },
+  {
+   "nome": "o tiro pós-boot começa rodada nova sem pendente",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "if (o.soRetomar) return { rodar: false };",
+   "para": "if (false) return { rodar: false };"
+  },
+  {
+   "nome": "quem pede menos encolhe a rodada pendente",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "pedidos: Math.max(p.pedidos, o.soRetomar ? 0 : quer), feitos: p.feitos",
+   "para": "pedidos: (o.soRetomar ? p.pedidos : quer), feitos: p.feitos"
+  },
+  {
+   "nome": "o tiro pós-boot aumenta a rodada",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "Math.max(p.pedidos, o.soRetomar ? 0 : quer)",
+   "para": "Math.max(p.pedidos, quer)"
+  },
+  {
+   "nome": "a retomada esquece os feitos",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "feitos: p.feitos, inicio: p.inicio",
+   "para": "feitos: [], inicio: p.inicio"
+  },
+  {
+   "nome": "a retomada troca o começo da rodada",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "feitos: p.feitos, inicio: p.inicio,",
+   "para": "feitos: p.feitos, inicio: new Date().toISOString(),"
+  },
+  {
+   "nome": "a retomada não conta",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "retomadas: p.retomadas + 1",
+   "para": "retomadas: p.retomadas"
+  },
+  {
+   "nome": "rodada com período faltando se encerra",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "periodos.length > 0 && periodos.every((k) => f.has(k));",
+   "para": "periodos.length > 0;"
+  },
+  {
+   "nome": "lista vazia do ML encerra a rodada",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "Array.isArray(periodos) && periodos.length > 0 && ",
+   "para": "Array.isArray(periodos) && "
+  },
+  {
+   "nome": "a releitura não pula o período feito",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "        if (_feitos.includes(key)) continue;",
+   "para": "        if (false) continue;"
+  },
+  {
+   "nome": "a releitura ignora a decisão de não rodar",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "    if (!_dec.rodar) return _mlb;\n",
+   "para": ""
+  },
+  {
+   "nome": "a releitura usa o tamanho pedido e não o da rodada",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "    maxPeriodos = _dec.pedidos;\n",
+   "para": "    maxPeriodos = Math.min(12, Math.max(1, Number(maxPeriodos) || 12));\n"
+  },
+  {
+   "nome": "o período com erro entra nos feitos",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_veioInteiro) { _feitos.push(key);",
+   "para": "if (true) { _feitos.push(key);"
+  },
+  {
+   "nome": "o período feito não vai pro disco",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_feitos.push(key); writeJson(RODADA_FILE, _retomada.registro(_dec, _feitos)); }",
+   "para": "_feitos.push(key); }"
+  },
+  {
+   "nome": "a rodada não é registrada ao começar",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "    try { writeJson(RODADA_FILE, _retomada.registro(_dec, _feitos)); } catch (e) {}\n",
+   "para": ""
+  },
+  {
+   "nome": "a rodada completa não se encerra",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_retomada.terminou(periodos, _feitos)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a rodada incompleta se encerra",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_retomada.terminou(periodos, _feitos)) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "a releitura ignora as opções",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_retomada.decidir(readJson(RODADA_FILE, null), maxPeriodos, opcoes);",
+   "para": "_retomada.decidir(readJson(RODADA_FILE, null), maxPeriodos, null);"
+  },
+  {
+   "nome": "o tiro pós-boot relê sempre",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "mlBillingSync(12, { soRetomar: true })",
+   "para": "mlBillingSync(12)"
+  },
+  {
+   "nome": "o tiro pós-boot some",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "}, 5 * 60 * 1000);\n    _st(() => mlBillingSync(3)",
+   "para": "}, 5 * 60 * 1000 * 0 + 1);\n    _st(() => mlBillingSync(3)"
+  },
+  {
+   "nome": "a rota não passa o do_zero",
+   "arquivo": "lib/checkout/rotas-painel-ml.js",
+   "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1' }",
+   "para": "{}"
+  }
+ ]
+}

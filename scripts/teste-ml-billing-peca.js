@@ -16,7 +16,7 @@ const { _mlbCategoria, _mlbAssuntoDoCredito } = require('../lib/checkout/ml-tari
 
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
 /* `periodos_ok` e `periodo_primeiro` (23/12): acréscimo de propósito nas três, quais períodos da fatura vieram inteiros — conferido na parte da GOOD */
-const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (k === 'periodos_ok' || k === 'periodo_primeiro' ? undefined : v)).replace(ISO, '<ts>'));
+const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (k === 'periodos_ok' || k === 'periodo_primeiro' || k === '/c/_ml_billing_rodada.json' /* 24/12: o registro da rodada, acréscimo de propósito */ ? undefined : v)).replace(ISO, '<ts>'));
 const hoje = new Date().toISOString().slice(0, 10);
 
 function ambiente(comEnvio) {
@@ -76,7 +76,10 @@ function original(arquivo, amb, tokenMod) {
   const objMlb = p._mlb, objCred = p._mlcred;
   await comRelogioCurto(async () => { await p.mlBillingSync(3); await aguardarFlex(() => p._mlcred); });
   assert.ok(a1.log.length > 6 && a1.log.some(l => l[0] === 'supa' && l[2] === 'PATCH'), 'o cenário não exercitou o faturamento e os créditos');
-  assert.deepStrictEqual(a2.log, a1.log, 'AMB: as chamadas ao ML/Supabase ou as gravações mudaram');
+  /* 24/12: o registro da rodada (lib/checkout/ml-billing-retomada) é acréscimo de propósito — conferido em scripts/teste-ml-billing-retomada.js */
+  const semRodada = (l) => !(l[0] === 'grava' && /_ml_billing_rodada\.json$/.test(l[1]));
+  assert.ok(a2.log.some(l => !semRodada(l)), 'a peça deixou de registrar a rodada em disco');
+  assert.deepStrictEqual(a2.log.filter(semRodada), a1.log, 'AMB: as chamadas ao ML/Supabase ou as gravações mudaram');
   assert.deepStrictEqual(limpa(a2.disco), limpa(a1.disco), 'AMB: o que foi gravado mudou');
   assert.deepStrictEqual(limpa(p._mlb), limpa(o.mlb()), 'AMB: o estado do faturamento mudou');
   assert.deepStrictEqual(limpa(p._mlcred), limpa(o.mlcred()), 'AMB: o estado dos créditos mudou');
