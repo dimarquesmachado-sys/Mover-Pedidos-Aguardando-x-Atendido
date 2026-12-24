@@ -42,9 +42,13 @@
   const MAX_VOLTAS = 20;                             // lotes por abertura (100 notas cada no servidor)
 
   const API = (typeof browser !== 'undefined' && browser.storage) ? browser : chrome;
+  /* 2.1.37: a chave é a da CENTRAL (tb-importacao.js › tbChaveAdmin); a que o painel antigo salvou (`chave`) vale se a
+     Central estiver sem. Este bloco só LÊ a chave — quem grava é a Central. */
+  const CFG_LER = Object.assign({ sceKey: '', tbBlingKey: '' }, CFG_PADRAO);
+  const cfgPronta = v => { const c = Object.assign({}, CFG_PADRAO, v || {}); c.chave = tbChaveAdmin(c); delete c.sceKey; delete c.tbBlingKey; return c; };
   function lerCfg() {
-    if (API !== chrome) return API.storage.local.get(CFG_PADRAO).then(v => Object.assign({}, CFG_PADRAO, v || {})).catch(() => Object.assign({}, CFG_PADRAO));
-    return new Promise(ok => { try { chrome.storage.local.get(CFG_PADRAO, v => ok(Object.assign({}, CFG_PADRAO, v || {}))); } catch (e) { ok(Object.assign({}, CFG_PADRAO)); } });
+    if (API !== chrome) return API.storage.local.get(CFG_LER).then(v => cfgPronta(v)).catch(() => cfgPronta(null));
+    return new Promise(ok => { try { chrome.storage.local.get(CFG_LER, v => ok(cfgPronta(v))); } catch (e) { ok(cfgPronta(null)); } });
   }
   function salvar(v) {
     if (API !== chrome) return API.storage.local.set(v).catch(() => {});
@@ -89,7 +93,7 @@
         <button id="mlfull-cfgbtn" class="cinza">Configurar</button>
         <div class="cfg">
           <label>Servidor (Mover-Pedidos)</label><input id="mlfull-serv">
-          <label>ADMIN_KEY do Mover-Pedidos</label><input id="mlfull-chave" type="password" placeholder="cole a chave">
+          <label id="mlfull-chavest"></label>
           <label style="display:flex;align-items:center;gap:6px;margin-top:10px"><input type="checkbox" id="mlfull-auto" style="width:auto;margin:0"> importar sozinho ao abrir o Bling</label>
           <label>Loja Mercado Livre no Bling (ID — opcional)</label><input id="mlfull-loja" placeholder="em branco = automático">
           <label>Unidade de negócio (ID — opcional)</label><input id="mlfull-unidade" placeholder="em branco = automático">
@@ -104,7 +108,6 @@
       const soDigitos = (x) => (/^\d+$/.test(String(x || '').trim()) ? String(x).trim() : '');
       await salvar({
         servidor: w.querySelector('#mlfull-serv').value.trim().replace(/\/+$/, '') || CFG_PADRAO.servidor,
-        chave: w.querySelector('#mlfull-chave').value.trim(),
         mlf_automatico: w.querySelector('#mlfull-auto').checked,
         mlf_loja: soDigitos(w.querySelector('#mlfull-loja').value),
         mlf_unidade: soDigitos(w.querySelector('#mlfull-unidade').value)
@@ -258,7 +261,7 @@
       const hoje = new Date().toISOString().slice(0, 10);
       if (!forcado && (await lerUm('mlf_pediu_chave_em')) === hoje) return;
       await salvar({ mlf_pediu_chave_em: hoje });
-      msg('Para importar sozinho as notas do ML Full que faltarem no Bling, cole a ADMIN_KEY do Mover-Pedidos em Configurar (uma vez só).', '#fdd663');
+      msg('Para importar sozinho as notas do ML Full que faltarem no Bling: ' + tbLinhaChave(false, 'ADMIN_KEY do Mover-Pedidos') + ' (uma vez só).', '#fdd663');
       botao('Não configurado', false);
       elPainel.classList.add('cfg-aberta');
       abrir();
@@ -421,7 +424,7 @@
     montarPainel();
     cfg = await lerCfg();
     elPainel.querySelector('#mlfull-serv').value = cfg.servidor;
-    elPainel.querySelector('#mlfull-chave').value = cfg.chave;
+    elPainel.querySelector('#mlfull-chavest').textContent = tbLinhaChave(!!cfg.chave, 'ADMIN_KEY do Mover-Pedidos');   /* 2.1.37: só o estado — a chave não entra na página */
     elPainel.querySelector('#mlfull-auto').checked = !!cfg.mlf_automatico;
     elPainel.querySelector('#mlfull-loja').value = cfg.mlf_loja || '';
     elPainel.querySelector('#mlfull-unidade').value = cfg.mlf_unidade || '';

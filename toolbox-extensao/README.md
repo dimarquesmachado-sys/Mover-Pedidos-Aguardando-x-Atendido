@@ -19,7 +19,11 @@ Pasta a carregar: `toolbox-extensao` (baixe o repositório em Code → Download 
 ## Configurar (1x por navegador — nada migra sozinho)
 Popup → cada cartão pede a própria chave: MM (…_MM_SYNC_KEY da empresa), Respostas
 (RESPOSTAS_API_KEY + loja), Sessão Shopee (ADMIN_KEY), Frágil (URL do servidor). Os NF-e:
-botão **Configurar** nos cartões dentro do Bling.
+botão **Configurar** nos cartões dentro do Bling (servidor, loja, importar sozinho).
+**As chaves dos NF-e ficam na ⚡ Central (2.1.37, 24/12/2026)**: o cartão dentro do Bling não tem mais campo
+de senha (o Chrome tratava cada página do Bling como troca de senha, e a chave de admin ficava no HTML da
+página). Magalu Full e ML Full usam a ADMIN_KEY do Mover-Pedidos da Central; o Shopee Full tem o campo dele
+na Central (só na empresa com conta FBS). A chave que já estava salva pelo cartão antigo continua valendo.
 
 ## Migrando da GOOD Toolbox (Edge)
 A `good-toolbox-extensao` virou esta e foi REMOVIDA do repo (absorvida) — o mesmo valeu pra

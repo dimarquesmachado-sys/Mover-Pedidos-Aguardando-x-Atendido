@@ -24,6 +24,8 @@ const contaCerta = () => confirm('Os sites abertos neste navegador (Shopee, Blin
 function desenhar() {
   const itens = EMP ? T.itensDa(EMP) : [];
   $('cx_mm').style.display = itens.some((i) => i.id === 'mm') ? '' : 'none';
+  $('cx_shopeefull').style.display = T.temShopeeFull(EMP) ? '' : 'none';   /* 2.1.37: só quem tem Shopee Full */
+  estadoShopeeFull();
   $('tudo').disabled = !EMP || RODANDO || temAndando(); $('emp').disabled = RODANDO || temAndando(); $('salvar').disabled = RODANDO;
   $('itens').innerHTML = itens.length ? itens.map((i) => {
     const e = ESTADO[i.id] || { estado: '', msg: 'ainda não conferido nesta tela' };
@@ -36,10 +38,20 @@ function desenhar() {
   for (const b of document.querySelectorAll('button.so')) b.onclick = () => rodarUm(b.dataset.id);
 }
 
+/* 2.1.37 — a ADMIN_KEY do serviço da Shopee (painel NF-e Shopee Full, dentro do Bling) passou a morar aqui: o painel do
+   Bling não tem mais campo de senha. Esta a Central GUARDA mas não confere no servidor (não há pergunta barata lá): o
+   texto diz isso — "guardada" nunca é "confere". */
+function estadoShopeeFull() {
+  const tem = !!String($('k_shopeefull').value || '').trim();
+  $('st_shopeefull').className = 'kst' + (tem ? '' : ' vazia');
+  $('st_shopeefull').textContent = tem ? 'guardada (esta não é conferida no servidor)' : '⚠️ falta preencher';
+}
 async function salvarChaves() {
   /* o que vai ser gravado (e depois conferido) é o que está nos campos NESTE instante — a revisão de cada campo fica
      anotada junto: quem for mexido daqui pra frente já não é o que o servidor conferiu (ver conferirChaves) */
   const valores = { admin: $('k_admin').value, toolbox: $('k_toolbox').value, mm: $('k_mm').value, respostas: $('k_respostas').value };
+  /* 2.1.37: a chave do Shopee Full só é gravada pela empresa que tem o campo na tela (a das outras fica como está) */
+  if (T.temShopeeFull(EMP)) valores.shopeefull = $('k_shopeefull').value;
   REV_SALVA = Object.assign({}, REV);
   await T.gravarChaves(valores, EMP);
   $('salvo').textContent = 'chaves salvas ✔'; setTimeout(() => { if ($('salvo').textContent === 'chaves salvas ✔') $('salvo').textContent = ''; }, 2500);
@@ -161,6 +173,7 @@ async function iniciar() {
   EMP = v.tb_empresa || ''; $('emp').value = EMP;
   const c = await T.lerChaves();
   $('k_admin').value = c.admin; $('k_toolbox').value = c.toolbox; $('k_mm').value = c.mm; $('k_respostas').value = c.respostas;
+  $('k_shopeefull').value = c.shopeefull || '';
   desenhar();
 }
 
@@ -206,5 +219,6 @@ for (const id of CAMPOS) $('k_' + id).addEventListener('input', () => {
   REV[id]++;
   if (CHAVES && CHAVES[id]) { CHAVES[id] = MUDOU(); desenharChaves(); if (!RODANDO) resumir(); }
 });
+$('k_shopeefull').addEventListener('input', estadoShopeeFull);
 $('tudo').addEventListener('click', rodarTudo);
 iniciar();
