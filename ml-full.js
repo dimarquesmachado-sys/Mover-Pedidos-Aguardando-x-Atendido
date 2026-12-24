@@ -518,15 +518,10 @@ async function varrerLote(empresa, de, ate, teto, deps) {
   } finally { _varrendo.delete(empresa); }
 }
 
-async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
-  const tokenML = deps && deps.tokenML ? deps.tokenML : await garantirToken(empresa);
-  const rMe = await mlGet(tokenML, ML_API + '/users/me');
-  const me = jsonSeguro(rMe.texto) || {};
-  if (!rMe.ok || !me.id) {
-    return { ok: false, resultado: rMe.transitorio ? 'transitorio_tente_de_novo' : 'erro_users_me_' + rMe.status };
-  }
+/* o lote de um período → { buf } (o zip) | { ok:false, resultado, … }. Usado pela varredura e pelo DRE (notasDoPeriodo) */
+async function _baixarLote(empresa, uid, de, ate, tokenML) {
   const q = 'start=' + de + '&end=' + ate + '&sale=all&return=all&full=all&others=all&file_types=xml&simple_folder=false';
-  const urlLote = ML_API + '/users/' + me.id + '/invoices/sites/MLB/batch_request/period/stream?' + q;
+  const urlLote = ML_API + '/users/' + uid + '/invoices/sites/MLB/batch_request/period/stream?' + q;
   /* 09/09 (a melhoria anotada virou necessidade): 2º dia seguido de 429 no lote fazendo
      o dono de office-boy do relógio (ontem AMB, hoje GOOD) — e cada tentativa manual
      REARMA o limite. O motor agora espera sozinho: até 3 tentativas com pausa crescente
@@ -586,6 +581,18 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
   }
   if (!rz.ok) return { ok: false, resultado: 'erro_lote_' + rz.status, detalhe: rz.buf.toString().slice(0, 400) };
   if (rz.buf.slice(0, 2).toString() !== 'PK') return { ok: false, resultado: 'lote_nao_veio_zip', detalhe: rz.buf.toString().slice(0, 400) };
+  return { buf: rz.buf };
+}
+
+async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
+  const tokenML = deps && deps.tokenML ? deps.tokenML : await garantirToken(empresa);
+  const rMe = await mlGet(tokenML, ML_API + '/users/me');
+  const me = jsonSeguro(rMe.texto) || {};
+  if (!rMe.ok || !me.id) {
+    return { ok: false, resultado: rMe.transitorio ? 'transitorio_tente_de_novo' : 'erro_users_me_' + rMe.status };
+  }
+  const rz = await _baixarLote(empresa, me.id, de, ate, tokenML);
+  if (!rz.buf) return rz;
 
   const AdmZip = require('adm-zip');
   let zip;
@@ -2097,7 +2104,28 @@ async function tratar(req, res, urlObj, json) {
   return false;
 }
 
+/* 24/12/2026 — O ZIP DAS NOTAS DE UM PERÍODO, PRO DRE (lib/dre-notas-ml). O lote do ML traz as que ele emitiu (Full) e também as que o Bling emitiu e
+   mandou pra ele: é a nota de toda venda do ML. SÓ LÊ o ML: não confere no Bling, não grava arquivo nem mexe na fila da importação. Divide a trava da
+   varredura (o limite do ML é por conta). de/ate: AAAAMMDD.
+     → { ok:true, buf } | { ok:false, passa (tenta de novo), resultado, detalhe?, retryAfterS? } */
+const atendeML = (empresa) => !!_managerML(_empresaCanonica(empresa));
+async function notasDoPeriodo(empresaPedida, de, ate) {
+  const empresa = _empresaCanonica(empresaPedida);
+  if (!_managerML(empresa)) return { ok: false, passa: false, resultado: 'empresa_sem_mercado_livre' };
+  if (!dataValida(de) || !dataValida(ate) || de > ate) return { ok: false, passa: false, resultado: 'periodo_invalido' };
+  if (_varrendo.has(empresa)) return { ok: false, passa: true, resultado: 'ja_ha_varredura_em_andamento' };
+  _varrendo.add(empresa);
+  try {
+    const token = await garantirToken(empresa), rMe = await mlGet(token, ML_API + '/users/me'), me = jsonSeguro(rMe.texto) || {};
+    if (!rMe.ok || !me.id) return { ok: false, passa: !!rMe.transitorio, resultado: 'erro_users_me_' + rMe.status };
+    const r = await _baixarLote(empresa, me.id, de, ate, token);
+    return r.buf ? { ok: true, buf: r.buf } : { ok: false, passa: r.resultado === 'transitorio_tente_de_novo', resultado: r.resultado, detalhe: r.detalhe, retryAfterS: r.retryAfterS || null };
+  } catch (e) { return { ok: false, passa: true, resultado: 'erro', detalhe: String((e && e.message) || e).slice(0, 200) }; }
+  finally { _varrendo.delete(empresa); }
+}
+
 module.exports = {
+  notasDoPeriodo, atendeML,   // 24/12: o DRE
   retomarSeriesInterrompidas,
   vigiaDiaria, vigiaEmpresas, vigiaSelecionar,   // b8: o index.js agenda a vigia diaria   // b6: o index.js chama alguns minutos apos o boot
   tratar, VERSAO,

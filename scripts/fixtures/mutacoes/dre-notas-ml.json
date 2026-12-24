@@ -1,0 +1,135 @@
+{
+ "origem": "As notas do Mercado Livre sozinhas (P5b)",
+ "_nota": "lib/dre-notas-ml.js",
+ "testes": [
+  "scripts/teste-dre-notas-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 antes da hora",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "hoje.hora >= HORA && ",
+   "para": ""
+  },
+  {
+   "nome": "m2 várias vezes no dia",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "e.noite !== hoje.dia && ",
+   "para": ""
+  },
+  {
+   "nome": "m3 empresa que não usa",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": " && sozinho()) {",
+   "para": ") {"
+  },
+  {
+   "nome": "m4 não repassa",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "mais(e.feito_ate, 1 - REPASSA)",
+   "para": "mais(e.feito_ate, 1)"
+  },
+  {
+   "nome": "m5 sem o fechamento",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "hoje.dia.slice(8) === FECHAMENTO && comeco < normal ? comeco : normal",
+   "para": "normal"
+  },
+  {
+   "nome": "m6 insiste antes da hora do ML",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "Math.max(pede, ESPERA_MS)",
+   "para": "ESPERA_MS"
+  },
+  {
+   "nome": "m7 falha que passa pula o dia",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "(passa || ++e.tentativas < TENTATIVAS)",
+   "para": "(++e.tentativas < TENTATIVAS)"
+  },
+  {
+   "nome": "m8 falha que não passa trava pra sempre",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "passa = r.passa !== false;",
+   "para": "passa = true;"
+  },
+  {
+   "nome": "m9 o dia que falta some",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (falha) e.faltam[d] = falha; else",
+   "para": "if (!falha)"
+  },
+  {
+   "nome": "m10 o dia que veio continua faltando",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else delete e.faltam[d];",
+   "para": "else { /* */ }"
+  },
+  {
+   "nome": "m11 o pedido à mão vira 'veio tudo'",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (p.sozinho && !(",
+   "para": "if (!("
+  },
+  {
+   "nome": "m12 dois ao mesmo tempo",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "    if (rodando) return;\n    rodando = true;",
+   "para": "    rodando = true;"
+  },
+  {
+   "nome": "m13 disco cheio perde a nota",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (i.erro) falha = i.erro;\n            else {",
+   "para": "if (!i.erro) {"
+  },
+  {
+   "nome": "m14 puxa hoje pela metade",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "ate = fim < ontem ? fim : ontem",
+   "para": "ate = fim"
+  },
+  {
+   "nome": "m15 deploy no meio recomeça",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "p.de = mais(ate, 1);\n        if (p.de > p.ate) {",
+   "para": "p.de = mais(ate, 1);\n        const volta = p.de; if (p.de <= p.ate) { p.de = p.inicio; salvar(e); p.de = volta; await dorme(RESPIRO_MS); continue; }\n        if (p.de > p.ate) {"
+  },
+  {
+   "nome": "m16 cancelada do ML soma",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (x.cancelada && d.tipo === 'nfe')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m17 sem a trava da varredura",
+   "arquivo": "ml-full.js",
+   "de": "if (_varrendo.has(empresa)) return { ok: false, passa: true, resultado: 'ja_ha_varredura_em_andamento' };",
+   "para": ""
+  },
+  {
+   "nome": "m18 aceita o que não é zip",
+   "arquivo": "ml-full.js",
+   "de": "if (rz.buf.slice(0, 2).toString() !== 'PK') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m19 puxa de outro site",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "      if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      let corpo; try { corpo = await o.readBody(req);",
+   "para": "      let corpo; try { corpo = await o.readBody(req);"
+  },
+  {
+   "nome": "m20 ignora a espera do ML",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (e.do_ml && e.espera_ate > agora())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 sem CNPJ baixa à toa",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!cnpj) falha = 'não sei o CNPJ desta empresa';\n        else {",
+   "para": "{"
+  }
+ ]
+}

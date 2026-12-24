@@ -659,6 +659,10 @@ server.listen(PORT, () => {
   try { require('./lib/canario-tokens').iniciar(); console.log('[canario-tokens] agendado'); }
   catch (e) { console.error('[canario-tokens] nao iniciou:', e.message); }
 
+  /* 24/12: as notas do Mercado Livre pro DRE (todo dia, a partir das 5h; só a empresa do Lucro Presumido) — lib/dre-notas-ml */
+  try { require('./lib/dre-notas-ml').iniciarRelogio(); console.log('[DRE] notas do Mercado Livre: agendada (5h)'); }
+  catch (e) { console.error('[DRE] notas do Mercado Livre: nao iniciou:', e.message); }
+
   /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
