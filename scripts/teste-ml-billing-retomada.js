@@ -19,7 +19,8 @@ function servidor(disco, o) {
   const resp = (ok, corpo, st) => ({ ok, status: st || (ok ? 200 : 500), text: async () => JSON.stringify(corpo) });
   const fetch = async (u) => {
     const s = String(u).replace('https://api.mercadolibre.com', '');
-    if (/monthly\/periods/.test(s)) { pedidos.push('periodos:' + (/limit=(\d+)/.exec(s) || [])[1]); return resp(true, { results: PERIODOS.map((key) => ({ key })) }); }
+    if (/monthly\/periods/.test(s) && op.semLista) { pedidos.push('periodos:falhou'); return resp(false, { erro: 'x' }, 500); }
+    if (/monthly\/periods/.test(s)) { pedidos.push('periodos:' + (/limit=(\d+)/.exec(s) || [])[1]); return resp(true, { results: (op.periodos || PERIODOS).map((key) => ({ key })) }); }
     const k = (/periods\/key\/(\d{4}-\d{2}-\d{2})\//.exec(s) || [])[1];
     pedidos.push(k);
     if (op.falha === k) return resp(false, { erro: 'x' }, 500);
@@ -30,7 +31,8 @@ function servidor(disco, o) {
   const deps = { CACHE_DIR: '/c', CONFERIDOS_FILE: '/c/conferidos.json', path, fetch,
     supaReq: async () => ({ ok: true, status: 200, body: '[]' }),
     readJson: (p, def) => (p in disco ? copia(disco[p]) : def),
-    writeJson: (p, v) => { disco[p] = copia(v); if (p === RODADA) fotos.push(copia(disco)); return true; } };
+    /* como o de produção (lib/checkout/base-funcoes): quando não grava, devolve false — não lança */
+    writeJson: (p, v) => { if (op.naoGrava && op.naoGrava(p)) return false; disco[p] = copia(v); if (p === RODADA) fotos.push(copia(disco)); return true; } };
   const tk = op.semToken ? { garantirTokenML: async () => { throw new Error('sem token'); } } : { garantirTokenML: async () => 'tk' };
   const peca = criarMlBillingDaEmpresa(op.empresa || 'amb', { deps: () => deps, mlTokenManager: () => tk });
   return { peca, pedidos, fotos, disco };
@@ -48,6 +50,7 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   await rodar(a, 12);
   assert.deepStrictEqual(Array.from(new Set(soPeriodos(a.pedidos))), PERIODOS, 'a rodada nova lê todos os períodos, na ordem do ML');
   assert.deepStrictEqual(a.disco[RODADA].feitos, PERIODOS);
+  assert.deepStrictEqual(a.disco[RODADA].alvos, PERIODOS);
   assert.ok(a.disco[RODADA].fim, 'a rodada que leu tudo se encerra');
   assert.strictEqual(a.disco[RODADA].pedidos, 12);
   assert.strictEqual(R.pendente(a.disco[RODADA]), null, 'rodada encerrada não é pendente');
@@ -128,6 +131,47 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.deepStrictEqual(i.disco[RODADA], foto[RODADA]);
   assert.deepStrictEqual(i.pedidos, []);
 
+  /* 6a) (Codex #1663) o disco não gravou as linhas do período (o writeJson de produção devolve false): ele NÃO conta como feito */
+  const k1 = servidor({}, { naoGrava: (p) => p === '/c/_ml_billing.json' });
+  await rodar(k1, 12);
+  assert.deepStrictEqual(k1.disco[RODADA].feitos, [], 'período cujas linhas não foram pro disco não pode entrar nos feitos');
+  assert.ok(!k1.disco[RODADA].fim, 'sem as linhas em disco a rodada não se encerra');
+  assert.deepStrictEqual(k1.disco[RODADA].alvos, PERIODOS);
+  const k2 = servidor(copia(k1.disco));
+  await rodar(k2, 12, { soRetomar: true });
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(k2.pedidos))), PERIODOS, 'a retomada relê os períodos que não tinham sido gravados');
+  assert.strictEqual(Object.keys(k2.disco['/c/_ml_billing.json'].tarifas).length, 4);
+  assert.ok(k2.disco[RODADA].fim);
+
+  /* 6a') a gravação FINAL não foi pro disco: os períodos estão feitos, mas a rodada não se encerra (a próxima chamada fecha) */
+  let nGrav = 0;
+  const k3 = servidor({}, { naoGrava: (p) => p === '/c/_ml_billing.json' && ++nGrav === PERIODOS.length + 1 });
+  await rodar(k3, 12);
+  assert.deepStrictEqual(k3.disco[RODADA].feitos, PERIODOS);
+  assert.ok(!k3.disco[RODADA].fim, 'sem a gravação final em disco a rodada fica pendente');
+
+  /* 6a'') o ML não entregou nem a LISTA dos períodos: a rodada já está registrada (pendente, sem alvo) e a próxima chamada a faz */
+  const k4 = servidor({}, { semLista: true });
+  await rodar(k4, 12);
+  assert.ok(R.pendente(k4.disco[RODADA]), 'a rodada tem que ir pro disco ao COMEÇAR, antes de qualquer resposta do ML');
+  assert.deepStrictEqual([k4.disco[RODADA].pedidos, k4.disco[RODADA].feitos, k4.disco[RODADA].alvos], [12, [], []]);
+  const k5 = servidor(copia(k4.disco));
+  await rodar(k5, 12, { soRetomar: true });
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(k5.pedidos))), PERIODOS);
+  assert.ok(k5.disco[RODADA].fim);
+
+  /* 6b) (Codex #1663) A LISTA DO ML ANDOU entre a interrupção e a retomada (virou o mês): o alvo mais antigo que faltava não se perde */
+  const m1 = servidor({}, { periodos: ['2026-12-01', '2026-11-01', '2026-10-01'] });
+  await rodar(m1, 3);
+  const fotoM = m1.fotos.find((f) => f[RODADA].feitos.length === 2 && !f[RODADA].fim);
+  assert.deepStrictEqual(fotoM[RODADA].alvos, ['2026-12-01', '2026-11-01', '2026-10-01'], 'os alvos da rodada ficam em disco');
+  const m2 = servidor(copia(fotoM), { periodos: ['2027-01-01', '2026-12-01', '2026-11-01'] });
+  await rodar(m2, 3, { soRetomar: true });
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(m2.pedidos))), ['2027-01-01', '2026-10-01'], 'lê o período novo e o alvo antigo que faltava (outubro)');
+  assert.deepStrictEqual(m2.disco[RODADA].feitos.slice().sort(), ['2026-10-01', '2026-11-01', '2026-12-01', '2027-01-01']);
+  assert.ok(m2.disco[RODADA].fim);
+  assert.ok(m2.disco['/c/_ml_billing.json'].periodos_ok['2026-10-01']);
+
   /* 7) vale pras três empresas (a peça é uma só) */
   for (const empresa of ['girassol', 'good']) {
     const j = servidor(copia(foto), { empresa });
@@ -138,22 +182,28 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   /* 8) a peça pura: o que é pendente e o que o status mostra */
   const agora = Date.parse('2026-12-24T10:00:00Z');
   const reg = { pedidos: 12, feitos: ['2026-12-01', 'lixo', '2026-12-01', 7], inicio: '2026-12-24T07:07:00.000Z', retomadas: 2 };
-  assert.deepStrictEqual(R.pendente(reg, agora), { pedidos: 12, feitos: ['2026-12-01'], inicio: '2026-12-24T07:07:00.000Z', retomadas: 2 });
+  assert.deepStrictEqual(R.pendente(reg, agora), { pedidos: 12, feitos: ['2026-12-01'], alvos: [], inicio: '2026-12-24T07:07:00.000Z', retomadas: 2 });
+  assert.deepStrictEqual(R.pendente(Object.assign({}, reg, { alvos: ['2026-11-01', 'x', '2026-11-01', '2026-12-01'] }), agora).alvos, ['2026-11-01', '2026-12-01']);
   for (const ruim of [null, 'x', {}, { pedidos: 0, inicio: reg.inicio }, { pedidos: 13, inicio: reg.inicio }, { pedidos: 2.5, inicio: reg.inicio }, { pedidos: 12, inicio: 'ontem' },
     { pedidos: 12, inicio: '2026-12-25T10:00:00Z' }, Object.assign({}, reg, { fim: '2026-12-24T08:00:00Z' })]) assert.strictEqual(R.pendente(ruim, agora), null, JSON.stringify(ruim));
   assert.strictEqual(R.pendente(reg, Date.parse(reg.inicio) + R.VALE_MS), null, 'no prazo exato já caducou');
   assert.ok(R.pendente(reg, Date.parse(reg.inicio) + R.VALE_MS - 1));
   assert.strictEqual(R.VALE_MS, 6 * 3600 * 1000, 'o prazo da rodada pendente é de 6 h (mais que isso a rotina da madrugada pularia o período corrente por tempo demais)');
-  assert.deepStrictEqual(R.decidir(reg, 3, null, agora), { rodar: true, pedidos: 12, feitos: ['2026-12-01'], inicio: reg.inicio, retomadas: 3, retomada: true });
+  assert.deepStrictEqual(R.decidir(reg, 3, null, agora), { rodar: true, pedidos: 12, feitos: ['2026-12-01'], alvos: [], inicio: reg.inicio, retomadas: 3, retomada: true });
+  assert.deepStrictEqual(R.decidir(Object.assign({}, reg, { alvos: ['2026-12-01', '2026-11-01'] }), 3, null, agora).alvos, ['2026-12-01', '2026-11-01']);
+  assert.deepStrictEqual(R.alvosDaRodada({ alvos: ['2026-12-01', '2026-11-01', '2026-10-01'] }, ['2027-01-01', '2026-12-01', '2026-11-01']), ['2027-01-01', '2026-12-01', '2026-11-01', '2026-10-01'], 'o que o ML lista agora e, depois, o alvo que saiu da lista');
+  assert.deepStrictEqual(R.alvosDaRodada(null, ['2026-12-01']), ['2026-12-01']);
+  assert.deepStrictEqual(R.registro({ pedidos: 3, alvos: ['2026-12-01'], inicio: 'i', retomadas: 0 }, ['2026-12-01', '2026-12-01']), { pedidos: 3, feitos: ['2026-12-01'], alvos: ['2026-12-01'], inicio: 'i', retomadas: 0 });
   assert.strictEqual(R.decidir(Object.assign({}, reg, { pedidos: 2 }), 12, null, agora).pedidos, 12, 'quem pede MAIS que a pendente aumenta a rodada');
   assert.strictEqual(R.decidir(Object.assign({}, reg, { pedidos: 2 }), 12, { soRetomar: true }, agora).pedidos, 2, 'o tiro pós-boot não aumenta a rodada');
   assert.deepStrictEqual(R.decidir(null, 3, { soRetomar: true }, agora), { rodar: false });
-  assert.deepStrictEqual(R.decidir(null, 99, null, agora), { rodar: true, pedidos: 12, feitos: [], inicio: '2026-12-24T10:00:00.000Z', retomadas: 0, retomada: false });
+  assert.deepStrictEqual(R.decidir(null, 99, null, agora), { rodar: true, pedidos: 12, feitos: [], alvos: [], inicio: '2026-12-24T10:00:00.000Z', retomadas: 0, retomada: false });
   assert.strictEqual(R.decidir(null, 0, null, agora).pedidos, 12);
   assert.strictEqual(R.terminou([], []), false, 'lista vazia do ML não encerra rodada');
   assert.strictEqual(R.terminou(['a', 'b'], ['a']), false);
   assert.strictEqual(R.terminou(['a', 'b'], ['b', 'a', 'c']), true);
   const rs = R.resumo(reg, agora);
+  assert.deepStrictEqual(R.resumo(Object.assign({}, reg, { alvos: ['2026-12-01', '2026-10-01', '2026-11-01'] }), agora).periodos_faltando, ['2026-11-01', '2026-10-01'], 'o status diz quais períodos ainda faltam');
   assert.strictEqual(rs.pendente, true); assert.strictEqual(rs.periodos_pedidos, 12); assert.deepStrictEqual(rs.periodos_feitos, ['2026-12-01']); assert.strictEqual(rs.retomadas, 2);
   assert.deepStrictEqual(R.resumo(Object.assign({}, reg, { fim: '2026-12-24T08:00:00Z' }), agora), { pendente: false, ultima_concluida_em: '2026-12-24T08:00:00Z' });
   assert.deepStrictEqual(R.resumo(null, agora), { pendente: false, ultima_concluida_em: null });

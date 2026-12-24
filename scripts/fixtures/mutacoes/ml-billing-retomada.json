@@ -38,8 +38,8 @@
   {
    "nome": "feitos com lixo passam",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "typeof k === 'string' && PERIODO.test(k)",
-   "para": "true"
+   "de": "filter((k) => typeof k === 'string' && PERIODO.test(k))",
+   "para": "filter((k) => true)"
   },
   {
    "nome": "do_zero não ignora a pendente",
@@ -68,14 +68,14 @@
   {
    "nome": "a retomada esquece os feitos",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "feitos: p.feitos, inicio: p.inicio",
-   "para": "feitos: [], inicio: p.inicio"
+   "de": "feitos: p.feitos, alvos: p.alvos, inicio: p.inicio",
+   "para": "feitos: [], alvos: p.alvos, inicio: p.inicio"
   },
   {
    "nome": "a retomada troca o começo da rodada",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "feitos: p.feitos, inicio: p.inicio,",
-   "para": "feitos: p.feitos, inicio: new Date().toISOString(),"
+   "de": "alvos: p.alvos, inicio: p.inicio,",
+   "para": "alvos: p.alvos, inicio: new Date().toISOString(),"
   },
   {
    "nome": "a retomada não conta",
@@ -116,13 +116,13 @@
   {
    "nome": "o período com erro entra nos feitos",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_veioInteiro) { _feitos.push(key);",
-   "para": "if (true) { _feitos.push(key);"
+   "de": "if (_veioInteiro && _gravou) { _feitos.push(key);",
+   "para": "if (_gravou) { _feitos.push(key);"
   },
   {
    "nome": "o período feito não vai pro disco",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "_feitos.push(key); writeJson(RODADA_FILE, _retomada.registro(_dec, _feitos)); }",
+   "de": "_feitos.push(key); writeJson(RODADA_FILE, _retomada.registro(_dec, _feitos, _alvos)); }",
    "para": "_feitos.push(key); }"
   },
   {
@@ -134,14 +134,14 @@
   {
    "nome": "a rodada completa não se encerra",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_retomada.terminou(periodos, _feitos)) {",
+   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
    "para": "if (false) {"
   },
   {
    "nome": "a rodada incompleta se encerra",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_retomada.terminou(periodos, _feitos)) {",
-   "para": "if (true) {"
+   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
+   "para": "if (_gravouFim) {"
   },
   {
    "nome": "a releitura ignora as opções",
@@ -166,6 +166,54 @@
    "arquivo": "lib/checkout/rotas-painel-ml.js",
    "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1' }",
    "para": "{}"
+  },
+  {
+   "nome": "período sem as linhas em disco conta como feito",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_veioInteiro && _gravou) { _feitos.push(key);",
+   "para": "if (_veioInteiro) { _feitos.push(key);"
+  },
+  {
+   "nome": "a gravação que devolve false passa por gravada",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _gravou = writeJson(MLB_FILE(), base) !== false;",
+   "para": "const _gravou = (writeJson(MLB_FILE(), base), true);"
+  },
+  {
+   "nome": "a rodada se encerra sem a gravação final",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {",
+   "para": "if (_retomada.terminou(_alvos, _feitos)) {"
+  },
+  {
+   "nome": "a retomada lê só a lista de agora (perde o alvo antigo)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _alvos = _retomada.alvosDaRodada(_dec, periodos);",
+   "para": "const _alvos = periodos.slice();"
+  },
+  {
+   "nome": "os alvos não vão pro disco",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "alvos: _chaves(alvos || d.alvos), inicio: d.inicio",
+   "para": "alvos: [], inicio: d.inicio"
+  },
+  {
+   "nome": "a retomada esquece os alvos",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "feitos: p.feitos, alvos: p.alvos,",
+   "para": "feitos: p.feitos, alvos: [],"
+  },
+  {
+   "nome": "os alvos guardados passam na frente da lista de agora",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "_chaves([].concat(listados || [], (d && d.alvos) || []))",
+   "para": "_chaves([].concat((d && d.alvos) || [], listados || []))"
+  },
+  {
+   "nome": "o status não diz o que falta",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "p.alvos.filter((k) => !p.feitos.includes(k))",
+   "para": "p.alvos.filter((k) => p.feitos.includes(k))"
   }
  ]
 }
