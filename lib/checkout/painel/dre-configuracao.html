@@ -63,6 +63,8 @@
   .muda label.c{display:block;font-size:12px;color:var(--calmo)} .muda label.c input{width:120px;display:block} .muda label.c.motivo{flex:1 1 220px} .muda label.c.motivo input{width:100%}
   .muda .cheia{flex:1 0 100%} .muda .como{border-left:3px solid var(--girassol);padding-left:8px} .muda button{background:var(--carta)} .muda button.principal{background:var(--girassol)}
   .hist{border-top:1px solid var(--linha);padding:5px 0;overflow-wrap:anywhere} .hist span{color:var(--calmo)}
+  .ufs{display:flex;flex-wrap:wrap;gap:6px} .ufs button{padding:4px 9px} .ufs button.tem{border-color:var(--confere);color:var(--confere)} .ufs button[aria-pressed=true]{background:var(--girassol);border-color:var(--girassol);color:#1a1406} .ufs small{font-weight:400;font-size:11px;margin-left:4px}
+  .ie-muda{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:8px} .ie-muda .b{display:flex;gap:6px} #ie-quais{font-weight:600} #ie-hist{margin-top:8px} .ie-muda input{height:34px;border-radius:7px;border:1px solid var(--linha);background:var(--noite);padding:4px 8px;color-scheme:dark} #ie-msg:empty{display:none} #ie-msg{margin-top:6px}
   .barra{position:fixed;left:0;right:0;bottom:0;background:var(--carta);border-top:1px solid var(--linha);padding:8px 16px}
   .barra .wrap{display:flex;gap:12px;align-items:center}
   .msg{color:var(--calmo);min-width:0} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
@@ -74,7 +76,7 @@
     .tit{display:block} .top h1,.top .empresa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .top .empresa{display:block;font-size:12px}
     .cab{gap:6px} .cab button{padding:5px 8px}
     button,select,input[type=text]{min-height:38px} button.x{width:38px}
-    select,input[type=text]{font-size:16px}
+    select,input[type=text],.ie-muda input{font-size:16px} #ie-quais{flex-basis:100%} .ie-muda input{min-height:38px;width:140px}
     .regime{grid-template-columns:minmax(0,1fr) 38px} .regime .mes{grid-column:1/-1;grid-row:2}
     .categoria{grid-template-columns:minmax(0,1fr) auto} .categoria .contabil{grid-column:1/-1;grid-row:2} .categoria .tipo{grid-column:1/-1}
     .tributo{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -120,6 +122,14 @@
       <div id="prontos"></div>
       <div class="cab" style="margin-top:10px"><h2>Outros tributos</h2><button type="button" data-acao="novo" data-lista="tributos">+ Tributo</button></div>
       <div id="tributos"></div>
+    </section>
+    <section class="carta" id="carta-ie" hidden>
+      <div class="cab"><h2>Inscrição estadual (IE)</h2><button type="button" data-acao="ie-historico" id="b-ie-hist" hidden>Histórico</button></div>
+      <p class="dica">Toque nos estados e diga se a empresa tem a IE ativa. Com a IE, o DIFAL sai numa guia por mês; sem ela, uma GNRE por venda. O seu próprio estado não precisa.</p>
+      <div id="ie-ufs" class="ufs"></div>
+      <div id="ie-muda" class="ie-muda" hidden><span id="ie-quais"></span><label>desde <input type="date" id="ie-dia" min="2020-01-01" max="2099-12-31"></label><span class="b"><button type="button" class="principal" data-acao="ie-tem">Tem IE</button><button type="button" data-acao="ie-nao">Não tem</button></span></div>
+      <div id="ie-msg" class="msg" role="status" aria-live="polite"></div>
+      <div id="ie-hist" hidden></div>
     </section>
     <section class="carta">
       <div class="cab"><h2>Categorias</h2><button type="button" data-acao="sugeridas" id="sugeridas" hidden title="As categorias sugeridas que esta empresa ainda não tem">Sugeridas</button><button type="button" data-acao="novo" data-lista="categorias">+ Categoria</button></div>
@@ -210,6 +220,7 @@ function receber(r){
   faltas(r.pendencias);
   $('carregando').hidden = true; $('tela').hidden = false; $('barra').hidden = false;
   desenhar();
+  $('carta-ie').hidden = !cfg.regimes.some((x) => x.regime === 'presumido'); if (!$('carta-ie').hidden && !ie) lerIE();
   if (cfg.regimes.some((x) => x.regime === 'presumido')) lerProntos(pr ? pr.ano : null); else { pr = null; $('prontos').innerHTML = ''; $('ano').hidden = $('b-historico').hidden = $('historico').hidden = true; }
 }
 function mudou(){ mexeu = true; dizer('mudanças não salvas'); }
@@ -252,6 +263,9 @@ document.addEventListener('click', (ev) => {
   if (b.dataset.acao === 'sugeridas') { const s = faltamSugeridas(); for (const x of s) cfg.categorias.push({ nome: x.nome, tipo: x.tipo, contabil: '', ativa: true }); desenhar(); mudou(); dizer(s.length + ' categorias novas no fim da lista — tire as que não quer e salve'); }
   if (b.dataset.acao === 'tirar') { cfg[l].splice(+b.dataset.i, 1); desenhar(); mudou(); }
   if (b.dataset.acao === 'salvar') salvar();
+  if (b.dataset.uf) { ieSel.has(b.dataset.uf) ? ieSel.delete(b.dataset.uf) : ieSel.add(b.dataset.uf); ieDiz(''); desenharIE(); return; }
+  if (b.dataset.acao === 'ie-tem' || b.dataset.acao === 'ie-nao') { gravarIE(b.dataset.acao === 'ie-tem'); return; }
+  if (b.dataset.acao === 'ie-historico') { $('ie-hist').hidden = !$('ie-hist').hidden; return; }
   if (b.dataset.acao === 'historico') { $('historico').hidden = !$('historico').hidden; }
   if (!pr) return;
   if (b.dataset.acao === 't-abrir') {
@@ -264,6 +278,27 @@ document.addEventListener('click', (ev) => {
   if (b.dataset.acao === 't-padrao') { editando.acao = 'restaurar'; mandarTributo(false); }
   if (b.dataset.acao === 't-gravar') mandarTributo(true);
 });
+
+/* ── a inscrição estadual por estado (lib/dre-ie): grava na hora, separada do Salvar de baixo */
+let ie = null; const ieSel = new Set(), diaBR = (d) => d.split('-').reverse().join('/');
+const ieDiz = (t, tipo) => { $('ie-msg').textContent = t || ''; $('ie-msg').className = 'msg' + (tipo ? ' ' + tipo : ''); };
+function desenharIE(){
+  $('ie-ufs').innerHTML = ie.todas.map((u) => { const l = ie.ufs[u] || [], x = l[l.length - 1], tem = !!x && x.ate === null, sel = ieSel.has(u);
+    return '<button type="button" data-acao="ie-uf" data-uf="' + u + '" class="' + (tem ? 'tem' : '') + '" aria-pressed="' + sel + '">' + (tem ? '✓ ' : '') + u + (x ? '<small>' + (tem ? 'desde ' + diaBR(x.de) : 'até ' + diaBR(x.ate)) + '</small>' : '') + '</button>'; }).join('');
+  $('ie-muda').hidden = !ieSel.size; $('ie-quais').textContent = Array.from(ieSel).sort().join(', ');
+  if (!$('ie-dia').value) $('ie-dia').value = MES_HOJE + '-' + String(AGORA.getDate()).padStart(2, '0');
+  $('b-ie-hist').hidden = !ie.historico.length;
+  $('ie-hist').innerHTML = ie.historico.slice().reverse().map((h) => '<div class="hist"><b>' + esc(h.ufs.join(', ')) + '</b>: ' + (h.tem ? 'tem IE' : 'não tem IE') + ' a partir de ' + diaBR(h.dia) + ' <span>· ' + esc(h.por) + ', ' + esc(new Date(h.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })) + '</span></div>').join('');
+}
+async function lerIE(){ try { ie = await api('/dre-ie-ler'); desenharIE(); } catch (e) { ieDiz('Não carregou: ' + e.message, 'erro'); } }
+async function gravarIE(tem){
+  if (ocupado || !ieSel.size) return;
+  if (!$('ie-dia').value) { ieDiz('Diga a partir de que dia', 'erro'); return; }
+  ocupado = true; $('carta-ie').inert = true;
+  try { ie = await api('/dre-ie-gravar', { revisao: ie.revisao, ufs: Array.from(ieSel), tem, dia: $('ie-dia').value }); ieSel.clear(); desenharIE(); ieDiz('✓ gravado', 'ok'); }
+  catch (e) { ieDiz('Não gravou: ' + e.message, 'erro'); }
+  finally { ocupado = false; $('carta-ie').inert = false; }
+}
 
 /* ── os tributos que já vêm prontos (lib/dre-tributos): o servidor diz os períodos e o que vale em cada um; mudar é a partir de um mês, com prévia */
 let pr = null, editando = null, previa = null;   /* editando = { id, de, liga, campos: { campo: texto }, motivo, acao } */
