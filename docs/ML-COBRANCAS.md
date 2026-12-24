@@ -96,7 +96,15 @@ Pedidos casados pelo número da venda no ML (o dashboard às vezes guarda o núm
 
 ## 4. A conta de uma promoção (o que o leitor faz)
 
-`sobra por unidade = preço da promoção − custo do produto − tarifa de venda (listing_prices, no preço) − Custo dos Envios
-(a tabela oficial: peso cobrado × faixa do PREÇO DA PROMOÇÃO × reputação × categoria especial) − imposto` — e, se a venda for Flex: `− tarifa fixa (abaixo de R$ 79) − motoboy + o que o ML paga`.
+A conta muda com a logística DA VENDA (o mesmo anúncio pode sair por coleta e por Flex):
+
+- **Full, Coleta, Agências**: `sobra = preço − custo do produto − tarifa de venda − Custo dos Envios − imposto`.
+  A tarifa de venda é o `sale_fee_amount` do `listing_prices` com a logística (`fulfillment`/`cross_docking`); o Custo dos Envios é
+  a tabela oficial (peso cobrado × faixa do PREÇO DA PROMOÇÃO × reputação × categoria especial).
+- **Flex**: `sobra = preço − custo do produto − tarifa de venda − motoboy + o que o ML paga − imposto`. Aqui a tarifa de venda é o
+  `sale_fee_amount` do `listing_prices` com `logistic_type=self_service`, que **já traz a tarifa fixa** abaixo de R$ 79
+  (`sale_fee_details.fixed_fee`) — **não descontar de novo** (Codex, #1626). Sem Custo dos Envios: a entrega é nossa.
+  O ML paga R$ 7,99 / 8,99 / 11,99 abaixo de R$ 79 e R$ 0,80 / 0,90 / 1,20 a partir de R$ 79, conforme a região.
+
 Fica de fora (dizer sempre): Ads, devolução, embalagem, armazenagem do Full, despesas fixas. Frete grátis desligado NÃO zera o
 Custo dos Envios (a página: "inclusive quando o frete é pago pelo comprador").
