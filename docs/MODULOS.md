@@ -78,6 +78,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-presumido.js` — (23/12) a conta do IRPJ e da CSLL no Lucro Presumido (docs/NORTE-DRE-PRESUMIDO.md, P1): o adicional pela base, a presunção maior acima da quota do trimestre, a sobra dentro do ano, o acerto do 4º trimestre e a provisão do mês; pura, em inteiros.
 - `lib/dre-conta-imposto.js` — (24/12) a conta-corrente de cada imposto do Lucro Presumido: débito, crédito, saldo que passa de mês, guia paga (com a GNRE) e o que falta; as categorias fixas de guia e de crédito dos lançamentos (docs/NORTE-DRE-PRESUMIDO.md, P4b).
 - `lib/dre-xml.js` — (24/12) lê o XML de um documento fiscal pro DRE (docs/NORTE-DRE-PRESUMIDO.md, P5a): NF-e item a item com o imposto destacado, cancelamento, CT-e com o tomador, nota de serviço nacional; sem CPF nem nome, recusa o que não fecha.
+- `lib/dre-notas.js` — (24/12) as notas da empresa no DRE: abre o que foi enviado (XML ou zip, com tetos), confere de quem é pela raiz do CNPJ, guarda o que foi lido (sem o XML, sem CPF; a repetida uma vez, o cancelamento à parte) e soma o mês por grupo e imposto (docs/NORTE-DRE-PRESUMIDO.md, P5a).
 - `lib/estoque-foto.js` — (24/12) 📸 a foto do estoque no fim de cada dia, por empresa: monta (o saldo físico do Bling por depósito, o contado e as posições do WMS, custo, valor, m³ e peso de cada SKU; kit e pai de fora), guarda (`<cache>/estoque-fotos/AAAA-MM-DD`; o dia passado nunca é trocado; 400 dias e o fim de cada mês pra sempre), filtra e monta a planilha.
 - `lib/planilha-xlsx.js` — (24/12) escreve um .xlsx: texto como texto (EAN, SKU com zero na frente), número como número, sem dado = célula vazia.
 - `lib/dre-apurados.js` — (24/12) o que a contabilidade apurou de cada imposto, por mês (IRPJ e CSLL por trimestre): manda no calculado e fecha o mês do Lucro Presumido; débito das vendas e valor a recolher são números separados (docs/NORTE-DRE-PRESUMIDO.md, P4).
@@ -337,6 +338,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-peso-medida-admin.js` — (24/12) ⚖️ Peso e medida (só admin): a lista do que o estoquista informou; corrigir, pedir de novo ou mandar pro Bling.
 - `lib/checkout/peso-medida-bling.js` — (24/12) manda pro Bling o peso e a medida que o admin conferiu: só o que está vazio lá, e lê de novo pra dar por mandado.
 - `lib/checkout/rotas-dre.js` — (23/12) as rotas do DRE (docs/NORTE-DRE.md), só admin: a 1ª configuração, os lançamentos (as telas, ler e gravar) e os anexos (enviar e baixar); pra quem não é admin, e na empresa sem DRE (`dre: false` na ficha), 404.
+- `lib/checkout/rotas-dre-notas.js` — (24/12) as rotas das notas do DRE (subir os XMLs e ler o mês), chamadas por `rotas-dre` depois da guarda dela.
 - `lib/checkout/rotas-estoque-foto.js` — (24/12) 📸 o Estoque do dia: lê o Bling e o WMS, o relógio (23h45, uma empresa depois da outra; repete a cada 10 min, e até as 6h marcada atrasada) e as rotas, só admin (a tela, a lista, o dia, a planilha, tirar agora).
 - `lib/checkout/rotas-conector-claude.js` — (23/12) as rotas do botão ON/OFF do conector Claude (`<prefixo>/conector-claude`, GET e POST): só admin (sessão de admin ou a ADMIN_KEY — os demais recebem 404), POST só de dentro do sistema; devolve `configurado` (a senha existe no Render), `ligado` (a chave) e `no_ar`; o que não gravou não muda.
 - `lib/checkout/rotas-lote.js` — rotas de lote: etiquetas em massa (ZIP/ZPL da Shopee).
@@ -431,6 +433,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/configuracoes-galpao.js` — monta a tela ⚙️ Configurações com a marca da empresa.
 - `lib/checkout/painel/estoque-foto.html` — modelo da tela 📸 Estoque do dia.
 - `lib/checkout/painel/estoque-foto.js` — monta a tela 📸 Estoque do dia com a marca da empresa.
+- `lib/checkout/painel/dre-notas.html` — modelo da tela das notas do DRE (subir XML ou zip, o mês por imposto).
+- `lib/checkout/painel/dre-notas.js` — monta a tela das notas do DRE com a marca da empresa.
 - `lib/checkout/painel/dre.html` — (23/12) a tela do DRE (D7): o mês em cascata, da receita ao lucro líquido, com o % da receita e o mês anterior; os 12 meses; com ou sem o previsto; os lançamentos de cada despesa e saque.
 - `lib/checkout/painel/dre.js` — monta a tela do DRE com a marca da empresa.
 - `lib/checkout/painel/dre-configuracao.html` — (23/12) a tela da 1ª configuração do DRE: regime por data, tributos do Presumido, sócios e categorias.

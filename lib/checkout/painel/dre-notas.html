@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notas do DRE · {{NOME}}</title>
+<!--
+  AS NOTAS DO DRE (24/12/2026 — docs/NORTE-DRE-PRESUMIDO.md, P5a), só admin. O dono: "ter um lugar pra subir os XML e aí sim rodar ler eles tudo".
+  Sobe os XMLs (muitos de uma vez, ou .zip) e mostra o mês por grupo de nota e por imposto, como está ESCRITO nas notas: nada é calculado aqui.
+  "—" é imposto não destacado; zero é zero escrito. As rotas: lib/checkout/rotas-dre-notas.
+-->
+<style>
+  :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto;display:flex;gap:14px} a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  button{font:inherit;font-weight:600;color:var(--texto);border-radius:7px;padding:5px 10px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);min-height:34px;white-space:nowrap}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406} button:disabled{opacity:.5;cursor:default} button:focus-visible,summary:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px} .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:80px;text-align:center;font-size:15px} .barra .fim{margin-left:auto}
+  body.solta .wrap{outline:2px dashed var(--girassol);outline-offset:6px;border-radius:10px}
+  .rolo{overflow-x:auto} table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-top:1px solid var(--linha)} th{border-top:0;color:var(--calmo);font-weight:400;font-size:12px}
+  th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0} td small{color:var(--calmo);margin-left:6px;white-space:nowrap} td i{display:none} .nd{color:var(--calmo)}
+  .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.bom{color:var(--confere)}
+  .nota{color:var(--calmo);font-size:13px;margin:6px 0 0} .alerta{color:var(--pedido)} details{font-size:13px} summary{cursor:pointer;color:var(--pedido);padding:4px 0} details ul{margin:4px 0;padding-left:18px} li{overflow-wrap:anywhere}
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
+    button{min-height:38px} .carta{padding:8px} .barra .fim{flex:1 1 auto}
+    thead{display:none} table,tbody{display:block} tr{display:flex;flex-wrap:wrap;gap:0 12px;padding:6px 0;border-top:1px solid var(--linha)} tr:first-child{border-top:0} td{border:0;padding:1px 0;font-size:13px} td:first-child{flex:1 1 100%;font-size:14px} td.nd{display:none} td i{display:inline;font-style:normal;color:var(--calmo);margin-right:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo"></div><div class="tit"><h1>DRE: notas</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a></nav></div>
+  <div class="barra">
+    <div class="mes"><button type="button" id="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" id="depois" aria-label="Mês seguinte">›</button></div>
+    <button type="button" class="principal fim" id="subir" title="Vários XMLs de uma vez, ou .zip">⬆ Subir XML ou zip</button><input type="file" id="arquivos" multiple accept=".xml,.zip,text/xml,application/zip" hidden>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <details class="carta" id="recusados" hidden></details>
+  <div id="vista"></div>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, MB = 1048576, LOTE = 100, LOTE_BYTES = 20 * MB, MAX_ZIP = 40 * MB;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const reais = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), n = (v) => Number(v).toLocaleString('pt-BR');
+const andar = (m, q) => { const x = +m.slice(0, 4) * 12 + (+m.slice(5)) - 1 + q; return Math.floor(x / 12) + '-' + String(x % 12 + 1).padStart(2, '0'); };
+let mes = '', vez = 0, enviando = false;
+function diz(t, c){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (c ? ' ' + c : ''); }
+async function api(rota, op){
+  const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
+  if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
+}
+async function abrir(m){ const v = ++vez, j = await api('/dre-notas-ler' + (m ? '?mes=' + m : '')); if (v !== vez) return; mes = j.mes; pintar(j); }
+function pintar(j){
+  const r = j.resumo, NOMES = Object.fromEntries(j.impostos); $('mes').textContent = MESES[+mes.slice(5) - 1] + '/' + mes.slice(0, 4);
+  $('subir').disabled = enviando || !j.sabe_cnpj;
+  const tem = j.impostos.filter(([k]) => r.grupos.some((g) => g.impostos[k] !== undefined)), f = r.fora, fora = [[f.canceladas, 'canceladas'], [f.sem_protocolo, 'sem o protocolo da SEFAZ'], [f.nao_autorizadas, 'não autorizadas']].filter(([q]) => q).map(([q, t]) => t + ' (' + n(q) + ')');
+  let h = '';
+  if (!j.sabe_cnpj) h += '<p class="msg erro">Não sei o CNPJ desta empresa, então não dá pra conferir de quem é a nota.</p>';
+  if (r.grupos.length) h += '<section class="carta"><div class="rolo"><table><thead><tr><th>Notas de ' + $('mes').textContent + '</th><th>Valor</th>' + tem.map(([, t]) => '<th>' + esc(t) + '</th>').join('') + '</tr></thead><tbody>' + r.grupos.map((g) =>
+    '<tr><td>' + esc(g.nome) + '<small>' + n(g.notas) + (g.notas === 1 ? ' nota' : ' notas') + '</small></td><td><i>Valor</i>' + reais(g.valor) + '</td>' + tem.map(([k]) => g.impostos[k] === undefined ? '<td class="nd">—</td>' : '<td><i>' + esc(NOMES[k]) + '</i>' + reais(g.impostos[k]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '<p class="nota">O imposto é o que está escrito em cada nota, pelo mês da emissão.' + (fora.length ? ' Fora da soma: ' + fora.join(', ') + '.' : '') + '</p></section>';
+  else h += '<section class="carta"><p class="msg" style="margin:0">Nenhuma nota de ' + $('mes').textContent + ' ainda.' + (fora.length ? ' Fora da soma: ' + fora.join(', ') + '.' : ' Suba os XMLs que você manda pra contabilidade: venda, devolução, compra, importação, frete, serviço e cancelamento.') + (j.meses.length && !j.meses.includes(mes) ? ' Há notas em ' + j.meses.slice(0, 6).map((m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4)).join(', ') + '.' : '') + '</p></section>';
+  if (r.diferencas_total) h += '<details class="carta"><summary>' + n(r.diferencas_total) + (r.diferencas_total === 1 ? ' nota em que os itens não somam o total' : ' notas em que os itens não somam o total') + '</summary><ul>' + r.diferencas.map((d) => '<li>Nota ' + n(d.numero) + ' série ' + d.serie + ' (' + d.dia.split('-').reverse().join('/') + ', ' + d.papel + '): ' + d.o_que.map((x) => esc(NOMES[x.o_que] || x.o_que) + ' ' + reais(x.itens) + ' nos itens, ' + reais(x.nota) + ' no total').join('; ') + '</li>').join('') + '</ul></details>';
+  const nl = Object.entries(r.nao_lidos); if (nl.length) h += '<p class="nota alerta">Há imposto nestas notas que ainda não sei somar: ' + nl.map(([k, q]) => esc(k) + ' (' + n(q) + ')').join(', ') + '</p>';
+  $('vista').innerHTML = h;
+}
+async function enviar(lista){
+  const todos = Array.from(lista).filter((a) => a.size > 0), bons = [], ruins = []; if (!todos.length || enviando || $('subir').disabled) return;
+  for (const a of todos) if (!/\.(xml|zip)$/i.test(a.name)) ruins.push({ nome: a.name, erro: 'não é .xml nem .zip' }); else if (a.size > (/\.zip$/i.test(a.name) ? MAX_ZIP : 5 * MB)) ruins.push({ nome: a.name, erro: /\.zip$/i.test(a.name) ? 'o zip passa de 40 MB: divida em dois' : 'grande demais pra ser uma nota' }); else bons.push(a);
+  const lotes = []; let lote = [], soma = 0;
+  for (const a of bons) { const zip = /\.zip$/i.test(a.name); if (lote.length && (zip || lote.length >= LOTE || soma + a.size > LOTE_BYTES)) { lotes.push(lote); lote = []; soma = 0; } lote.push(a); soma += a.size; if (zip) { lotes.push(lote); lote = []; soma = 0; } }
+  if (lote.length) lotes.push(lote);
+  const t = { novas: 0, trocadas: 0, repetidas: 0, eventos: 0, ignorados: 0 }, meses = new Set(); let recusas = ruins.length, falha = '', feitos = 0;
+  enviando = true; $('subir').disabled = true;
+  try { for (const l of lotes) { diz('lendo ' + n(feitos + 1) + ' a ' + n(feitos + l.length) + ' de ' + n(bons.length) + (bons.length === 1 ? ' arquivo…' : ' arquivos…'));
+    const r = await api('/dre-notas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-dre-notas': l.map((a) => a.size).join(',') }, body: new Blob(l) });
+    for (const k of Object.keys(t)) t[k] += r[k]; r.meses.forEach((m) => meses.add(m)); recusas += r.recusados_total; feitos += l.length;
+    for (const x of r.recusados) { const m = /^#(\d+)$/.exec(x.nome); ruins.push({ nome: m ? l[+m[1] - 1].name : x.nome, erro: x.erro }); } } }
+  catch (e) { falha = e.message; }
+  enviando = false; $('arquivos').value = '';
+  const novos = Array.from(meses).sort().reverse(); try { await abrir(novos.length && !novos.includes(mes) ? novos[0] : mes); } catch (e) { falha = falha || e.message; }
+  const partes = [[t.novas, 'nova', 'novas'], [t.trocadas, 'atualizada', 'atualizadas'], [t.eventos, 'cancelamento ou evento', 'cancelamentos ou eventos'], [t.repetidas, 'que já estava aqui', 'que já estavam aqui'], [t.ignorados, 'arquivo que não é nota', 'arquivos que não são nota']].filter(([q]) => q).map(([q, a, b]) => n(q) + ' ' + (q === 1 ? a : b));
+  diz((falha ? falha + (feitos ? '. Antes disso entraram: ' : '') : '') + (partes.join(', ') || (falha ? '' : 'nenhuma nota nova')), falha ? 'erro' : t.novas + t.trocadas + t.eventos ? 'bom' : '');
+  $('recusados').hidden = !recusas; $('recusados').open = recusas > 0 && recusas <= 5;
+  $('recusados').innerHTML = '<summary>' + n(recusas) + (recusas === 1 ? ' arquivo não entrou' : ' arquivos não entraram') + '</summary><ul>' + ruins.slice(0, 200).map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.erro) + '</li>').join('') + (recusas > Math.min(ruins.length, 200) ? '<li>e mais ' + n(recusas - Math.min(ruins.length, 200)) + '</li>' : '') + '</ul>';
+}
+const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!mes) return; diz(''); abrir(andar(mes, q)).catch(erro); };
+$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
+addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
+abrir().then(() => diz('')).catch(erro);
+</script>
+</body>
+</html>

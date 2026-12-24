@@ -1,0 +1,141 @@
+{
+ "origem": "As notas do DRE (P5a)",
+ "_nota": "lib/dre-notas.js",
+ "testes": [
+  "scripts/teste-dre-notas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 nota de outra empresa entra",
+   "arquivo": "lib/dre-notas.js",
+   "de": "minha(d.destinatario, raiz) ? 'recebida' : { erro: 'esta nota não é desta empresa (nem emitiu, nem recebeu)' }",
+   "para": "'recebida'"
+  },
+  {
+   "nome": "m2 filial é outra empresa",
+   "arquivo": "lib/dre-notas.js",
+   "de": "p.cnpj.slice(0, 8) === raiz",
+   "para": "p.cnpj === raiz"
+  },
+  {
+   "nome": "m3 frete de outro",
+   "arquivo": "lib/dre-notas.js",
+   "de": "return minha(d.tomador, raiz) ? 'frete' :",
+   "para": "return true ? 'frete' :"
+  },
+  {
+   "nome": "m4 cancelada soma",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (caiu.has(d.chave))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m5 cancelamento recusado derruba",
+   "arquivo": "lib/dre-notas.js",
+   "de": "e.evento === 'cancelamento' && e.vale",
+   "para": "e.evento === 'cancelamento'"
+  },
+  {
+   "nome": "m6 sem protocolo soma",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (d.situacao !== 'autorizada')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m7 repetida soma",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (antes !== undefined && (FORCA[d.situacao] || 0) <= (FORCA[antes] || 0))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m8 autorizada não troca",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(FORCA[d.situacao] || 0) <= (FORCA[antes] || 0)",
+   "para": "true"
+  },
+  {
+   "nome": "m9 vale a primeira",
+   "arquivo": "lib/dre-notas.js",
+   "de": "linhas.forEach(([c], i) => ultima.set(c, i))",
+   "para": "linhas.forEach(([c], i) => { if (!ultima.has(c)) ultima.set(c, i); })"
+  },
+  {
+   "nome": "m10 sem teto no zip",
+   "arquivo": "lib/dre-notas.js",
+   "de": "{ maxOutputLength: X.MAX_BYTES }",
+   "para": "{}"
+  },
+  {
+   "nome": "m11 dois envios juntos",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (_lendo.has(dir))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m12 trava presa",
+   "arquivo": "lib/dre-notas.js",
+   "de": "finally { _lendo.delete(dir); }",
+   "para": "finally { }"
+  },
+  {
+   "nome": "m13 não volta atrás",
+   "arquivo": "lib/dre-notas.js",
+   "de": "catch (e) { try { fs.ftruncateSync(fd, bytes); }",
+   "para": "catch (e) { try { }"
+  },
+  {
+   "nome": "m14 linha cortada fica",
+   "arquivo": "lib/dre-notas.js",
+   "de": "    fs.ftruncateSync(fd, bytes);   /*",
+   "para": "    /*"
+  },
+  {
+   "nome": "m15 grava por cima do ilegível",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (i < 1 || j < 0) throw Object",
+   "para": "if (i < 1 || j < 0) continue; if (false) throw Object"
+  },
+  {
+   "nome": "m16 desconto não desconta",
+   "arquivo": "lib/dre-notas.js",
+   "de": "x.valor - (x.desconto || 0)",
+   "para": "x.valor"
+  },
+  {
+   "nome": "m17 compra pelo CFOP nosso",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (d.papel === 'recebida') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m18 FCP some",
+   "arquivo": "lib/dre-notas.js",
+   "de": "junta(p(i, 'icms', 'fcp'), p(i, 'difal', 'fcp'))",
+   "para": "junta(p(i, 'icms', 'fcp'))"
+  },
+  {
+   "nome": "m19 envio incompleto passa",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "if (tam.reduce((a, b) => a + b, 0) !== corpo.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m20 sem csrf",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "if (csrf) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m21 sem guarda",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "notas.LER, notas.ENVIAR].includes(p)) return false;\n    const quem = ligado ? quemE(req, urlObj) : null;",
+   "para": "notas.LER, notas.ENVIAR].includes(p)) return false;\n    const quem = 'x';"
+  },
+  {
+   "nome": "m22 não destacado vira zero",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (t[n] !== null) x.impostos",
+   "para": "x.impostos"
+  }
+ ]
+}
