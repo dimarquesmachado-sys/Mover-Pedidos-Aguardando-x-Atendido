@@ -19,7 +19,7 @@ const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g;
 const limpa = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (k === 'periodos_ok' || k === 'periodo_primeiro' ? undefined : v)).replace(ISO, '<ts>'));
 const hoje = new Date().toISOString().slice(0, 10);
 
-function ambiente() {
+function ambiente(comEnvio) {
   const log = [], disco = {};
   disco['/c/conferidos.json'] = { c1: { numero: 1, numero_loja: '2000000000000001', ml_order: '2000000000000001' } };
   disco['/c/_vendas_dia.json'] = { v1: { numero_loja: '2000000000000001', credito_ml: 0 } };
@@ -31,8 +31,12 @@ function ambiente() {
       if (/from_id=0$/.test(s)) return resp(true, { results: [
         { charge_info: { detail_id: 11, detail_amount: 9.5, transaction_detail: 'Tarifa de venda', detail_type: 'CHARGE' }, sales_info: { order_id: '2000000000000001', sale_date_time: hoje + 'T10:00:00' } },
         { charge_info: { detail_id: 12, detail_amount: 7, transaction_detail: 'Bonificação por envio Flex', detail_type: 'BONUS' }, sales_info: { order_id: '2000000000000001', sale_date_time: hoje + 'T10:00:00' } },
-        { charge_info: { detail_id: 13, detail_amount: 30, transaction_detail: 'Campanha de publicidade', detail_type: 'CHARGE', debited_from_operation: 'NO' }, sales_info: { sale_date_time: hoje + 'T11:00:00' } },
-      ], last_id: 13 });
+        { charge_info: { detail_id: 13, detail_amount: 30, transaction_detail: 'Campanha de publicidade', detail_type: 'CHARGE', debited_from_operation: 'NO' }, sales_info: { sale_date_time: hoje + 'T11:00:00' } },].concat(comEnvio ? [
+        /* (23/12) a linha de envio diz quanto o COMPRADOR pagou (o caso real: 72,74 = 20,75 da loja + 51,99); a de tarifa, mesmo com o campo, não guarda */
+        { charge_info: { detail_id: 14, detail_amount: 72.74, transaction_detail: 'Tarifa de envio extra ou intermunicipal', detail_type: 'CHARGE' }, sales_info: { order_id: '2000000000000002', sale_date_time: hoje + 'T10:00:00' }, shipping_info: { shipping_id: 48804880597, pack_id: null, receiver_shipping_cost: 51.99 } },
+        { charge_info: { detail_id: 15, detail_amount: 13.36, transaction_detail: 'Custo por vender no Mercado Livre', detail_type: 'CHARGE' }, sales_info: { order_id: '2000000000000002', sale_date_time: hoje + 'T10:00:00' }, shipping_info: { shipping_id: 48804880597, pack_id: null, receiver_shipping_cost: 51.99 } },
+        { charge_info: { detail_id: 16, detail_amount: 9.75, transaction_detail: 'Tarifa de envio extra ou intermunicipal', detail_type: 'CHARGE' }, sales_info: { order_id: '2000000000000003', sale_date_time: hoje + 'T10:00:00' }, shipping_info: { shipping_id: 5, pack_id: null, receiver_shipping_cost: 0 } },
+      ] : []), last_id: 13 });
       return resp(true, { results: [] });
     }
     return resp(false, null);
@@ -88,6 +92,15 @@ function original(arquivo, amb, tokenMod) {
   assert.ok(!g1.log.some(l => l[0] === 'supa'), 'a Girassol de antes não tinha os créditos do Flex (a referência mudou?)');
   assert.ok(g2.log.some(l => l[0] === 'supa' && l[1] === 'girassol' && l[2] === 'PATCH' && /vendas_historico\?id=eq\.77/.test(l[3])), 'Girassol: não ganhou a distribuição dos créditos do Flex (no Supabase DELA)');
   assert.ok(g2.log.some(l => l[0] === 'supa' && /empresa=eq\.girassol&/.test(l[3])), 'Girassol: os créditos consultaram o histórico de outra empresa');
+
+  /* 23/12 — a linha de ENVIO guarda quanto o comprador pagou (`rc`) e de qual envio (`s`); o mapa por pedido desconta */
+  { const e2 = ambiente(true), pe = criarMlBillingDaEmpresa('amb', { deps: () => e2.d, mlTokenManager: () => e2.tkML });
+    await comRelogioCurto(async () => { await pe.mlBillingSync(3); await aguardarFlex(() => pe._mlcred); });
+    const tf = e2.disco['/c/_ml_billing.json'].tarifas;
+    assert.deepStrictEqual([tf['14'].rc, tf['14'].s, tf['14'].c, tf['15'].rc, tf['15'].s, tf['16'].rc, tf['16'].s], [51.99, '48804880597', 'frete', undefined, '48804880597', undefined, '5'], JSON.stringify([tf['14'], tf['15'], tf['16']]));
+    const sm = require('../lib/ml-billing-mapa').novoSomador(); for (const t of Object.values(tf)) sm.soma(t);
+    const rm = sm.fecha();
+    assert.deepStrictEqual([rm.fre['2000000000000002'], rm.fre['2000000000000003'], rm.com['2000000000000002']], [20.75, 9.75, 13.36]); }
 
   // GOOD: ganha os dois, no Supabase dela
   const d2 = ambiente(), pd = criarMlBillingDaEmpresa('good', { deps: () => d2.d, mlTokenManager: () => d2.tkML });
