@@ -174,6 +174,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/porteiro-fiscal.js` — faz cada chamada da fábrica fiscal (e do importador de pedidos) pedir a vez ao porteiro do Bling (nunca segura mais de 20 s); com `prioridade: 'fundo'` serve à varredura do ML Full, que espera em vez de furar a pausa.
 - `lib/fiscal/situacao-vigia.js` — vigia das notas em "Consultar situação": memória e alarme do que a Toolbox não resolveu.
 - `lib/fiscal/token-manager.js` — token do Bling (app principal) por empresa, com renovação antes de vencer.
+- `lib/fiscal/tentativas-do-dia.js` — o contador "por pedido, por dia" do F1/F2 e o dia da memória dos fluxos, no dia de São Paulo (não vira às 21h).
 - `lib/fiscal/trava-fluxos.js` — trava e estado do F1/F2 (rodada que nunca termina não prende a trava pra sempre).
 
 ## `lib/checkout/` — o checkout das empresas (o servidor)
