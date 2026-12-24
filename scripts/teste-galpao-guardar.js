@@ -673,8 +673,9 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     p.clicar({ acao: 'gu-ok' }); await folga();
     p.clicar({ acao: 'gu-fechar' });
     assert.strictEqual(p.el('guardar').hidden, false, 'no ar: não fecha');
-    soltar({ ok: true, endereco: 'A-01-02-01', guardado: 10, falta: 0, na_posicao: 10, bling: null }); await folga();
-    assert.deepStrictEqual([p.el('guardar').hidden, p.el('msgAcao').textContent], [true, '✓ Guardou 10 × LUM-P em A-01-02-01 — LUM-P desta nota está todo guardado']); }
+    /* (23/12, 6g4d — D22) a resposta com `soltas`: a peça solta ficou junto das caixas fechadas — a tela diz */
+    soltar({ ok: true, endereco: 'A-01-02-01', guardado: 10, falta: 0, na_posicao: 50, soltas: 10, por_caixa: 20, bling: null }); await folga();
+    assert.deepStrictEqual([p.el('guardar').hidden, p.el('msgAcao').textContent], [true, '✓ Guardou 10 × LUM-P em A-01-02-01 — LUM-P desta nota está todo guardado — 🧩 junto das caixas fechadas (10 soltas lá)']); }
   p.clicar({ acao: 'guardar', id: '12', i: '0' });
   p.el('fGuPos').value = 'A-01-02-01'; p.enter('fGuPos'); await folga();
   p.clicar({ acao: 'gu-outra' });
