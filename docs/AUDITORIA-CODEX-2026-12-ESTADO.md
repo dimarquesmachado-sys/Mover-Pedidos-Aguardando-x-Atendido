@@ -17,9 +17,9 @@
   do Mover; num PR de documentação logo em seguida quando é de outro repositório.
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
-- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **142 de 354 fichas** têm PR; **212 não têm** (25 delas citadas no código).
+- Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 212 fichas
+## Sem PR ainda — 206 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -225,18 +225,12 @@
 | A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
 | A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | citada no código: Expedição |
-| A349 | P2 | Devoluções | Um teste de cruzamento continua verde quando o servidor omite NFs em trânsito |  |
-| A350 | P2 | Devoluções | A classificação dos motivos continua duplicada entre GOOD e a fábrica |  |
-| A351 | P2 | Devoluções | O verificador das telas usa lista fixa e só reconhece uma forma de script |  |
-| A352 | P2 | Devoluções | Um teste sem término pode impedir todo o restante da verificação |  |
-| A353 | P2 | Devoluções | A GOOD ainda concentra 9.665 linhas de servidor em um arquivo |  |
-| A354 | P2 | Mover e Devoluções | Os documentos ainda permitem identificar duas tarefas pelo mesmo código (R31) |  |
 | A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
 | A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 142 fichas
+## Tratadas — 148 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -382,3 +376,9 @@
 | A339 | P3 | Devoluções | A verificação contra cópias ainda tolera pares que já desapareceram | [Devoluções #682](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/682) (19/12) |
 | A346 | P2 | Expedição | O teste espera em dez segundos uma retirada que o código deixa para a próxima rodada | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
 | A348 | P3 | Expedição | O exercício em navegador depende de uma ferramenta que a instalação comum não traz | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
+| A349 | P2 | Devoluções | Um teste de cruzamento continua verde quando o servidor omite NFs em trânsito | [Devoluções #724](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/724) (24/12) |
+| A350 | P2 | Devoluções | A classificação dos motivos continua duplicada entre GOOD e a fábrica | [Devoluções #725](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/725) (24/12) |
+| A351 | P2 | Devoluções | O verificador das telas usa lista fixa e só reconhece uma forma de script | [Devoluções #726](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/726) (24/12) |
+| A352 | P2 | Devoluções | Um teste sem término pode impedir todo o restante da verificação | [Devoluções #726](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/726) (24/12) |
+| A353 | P2 | Devoluções | A GOOD ainda concentra 9.665 linhas de servidor em um arquivo | [Devoluções #724](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/724) (24/12), [Devoluções #725](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/725) (24/12) — **parcial**: saíram do `server.js` dois cálculos puros (o cruzamento da espreita e o motivo da devolução); o resto é a H-08 do roteiro do Devoluções, junto da fusão |
+| A354 | P2 | Mover e Devoluções | Os documentos ainda permitem identificar duas tarefas pelo mesmo código (R31) | [Devoluções #727](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/727) (24/12) |
