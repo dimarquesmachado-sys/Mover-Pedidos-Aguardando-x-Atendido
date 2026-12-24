@@ -1,0 +1,129 @@
+{
+ "origem": "O Presumido no mês do DRE (P3)",
+ "_nota": "lib/dre-presumido-mes.js, lib/dre-mes.js, lib/dre-resultado.js, a rota e a tela",
+ "testes": [
+  "scripts/teste-dre-presumido-mes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 provisão não desconta o que já contou",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "mes: agora[k].total - (anterior ? anterior[k].total : 0)",
+   "para": "mes: agora[k].total"
+  },
+  {
+   "nome": "m2 o mês passado recalculado com a regra nova",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "const r = regrasEm(meus[n - 1], o.tributosDe)",
+   "para": "const r = regrasEm(o.mes, o.tributosDe)"
+  },
+  {
+   "nome": "m3 a sobra some",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "return x ? x.sobra_seguinte : 0;",
+   "para": "return 0;"
+  },
+  {
+   "nome": "m4 sobra que não se conhece vira zero",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if ((agora.excedente > 0 || (anterior && anterior.excedente > 0)) && antes.includes(null)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m5 ano com dois regimes calcula",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "  if (outro) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "m6 vendas não lidas viram zero",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "  if (semReceita.length) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "m7 PIS sobre a venda cheia",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "else if (icmsVale) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "m8 o que falta vira zero",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "total: faltam.length ? null : itens",
+   "para": "total: itens"
+  },
+  {
+   "nome": "m9 tributo de importação na venda",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "t.grupo !== 'venda' ||",
+   "para": "t.grupo === 'lucro' ||"
+  },
+  {
+   "nome": "m10 acerta o ano aberto",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (t === 4 && fechou &&",
+   "para": "if (t === 4 &&"
+  },
+  {
+   "nome": "m11 projeção na 1ª semana",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "dias >= 14",
+   "para": "dias >= 1"
+  },
+  {
+   "nome": "m12 não devolve a alíquota do Simples",
+   "arquivo": "lib/dre-mes.js",
+   "de": "presumido ? v.margem + doDashboard - daVenda.total : v.margem",
+   "para": "presumido ? v.margem - daVenda.total : v.margem"
+  },
+  {
+   "nome": "m13 dia ilegível vira zero",
+   "arquivo": "lib/dre-mes.js",
+   "de": "bom ? 0 : null",
+   "para": "0"
+  },
+  {
+   "nome": "m14 sem IRPJ/CSLL há lucro líquido",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "operacional === null || tributos === null ? null",
+   "para": "operacional === null ? null"
+  },
+  {
+   "nome": "m15 o IRPJ não sai do lucro",
+   "arquivo": "lib/dre-resultado.js",
+   "de": "operacional - tributos - s",
+   "para": "operacional - s"
+  },
+  {
+   "nome": "m16 tributos estragados viram o padrão",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "(t.ok ? DT.doMes(c.config, t.estado, m, visto) : null)",
+   "para": "DT.doMes(c.config, t.estado || { revisao: 0, mudancas: [] }, m)"
+  },
+  {
+   "nome": "m17 a tela soma o IRPJ em vez de tirar",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "v: sobre ? -sobre[k] : null",
+   "para": "v: sobre ? sobre[k] : null"
+  },
+  {
+   "nome": "m18 a edição de depois muda o mês de antes",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "tributosDe(m, mes)[k]",
+   "para": "tributosDe(m)[k]"
+  },
+  {
+   "nome": "m19 o mês anterior com sobra desconhecida passa",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "|| (anterior && anterior.excedente > 0)",
+   "para": ""
+  },
+  {
+   "nome": "m20 mês sem lucro soma zero no ano",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "&& c && liq !== null)",
+   "para": "&& c)"
+  }
+ ]
+}

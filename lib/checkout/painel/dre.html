@@ -6,7 +6,7 @@
 <title>DRE · {{NOME}}</title>
 <!--
   A TELA DO DRE (23/12/2026 — docs/NORTE-DRE.md, D7), só admin. O MÊS em cascata, da receita ao lucro líquido, com o % da receita e o mês
-  anterior; e OS 12 MESES. Os números: /dre-mes-ler (lib/dre-mes e lib/dre-resultado) — a tela não refaz conta nenhuma, só arruma e compara.
+  anterior; e OS 12 MESES. No Lucro Presumido, tocar nos impostos da venda, no IRPJ ou na CSLL abre a conta deles (P3 de docs/NORTE-DRE-PRESUMIDO.md). Os números: /dre-mes-ler (lib/dre-mes e lib/dre-resultado) — a tela não refaz conta nenhuma, só arruma e compara.
   Dois resultados, no botão "+ Previsto": ligado soma o que ainda está previsto; desligado, só o confirmado. Tocar numa despesa ou num saque abre os lançamentos dela: ao lado
   no notebook, embaixo no celular. "sem dado" nunca vira zero, e um mês em andamento não ganha variação (compararia meio mês com um inteiro).
   Os 12 meses vêm um de cada vez, do mais novo pro mais velho, e o que já veio fica guardado enquanto a tela está aberta: cada mês lê as
@@ -64,7 +64,7 @@
     body{padding:0 10px 40px} .so-largo{display:none!important}
     .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px;white-space:nowrap} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:12px;font-size:13px}
     button{min-height:38px} .barra{gap:8px} .mes{gap:4px} .mes strong{min-width:74px}
-    .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao{padding:6px 10px} .cartao b{font-size:15px;display:block} .cartao small{margin-left:0}
+    .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao{padding:6px 10px} .cartao b{font-size:15px;display:block} .cartao small{margin-left:0;white-space:normal}
     .carta{padding:8px} .corpo.aberto{grid-template-columns:minmax(0,1fr)}
     .lin{grid-template-columns:minmax(0,1fr) auto 46px;gap:0 8px;padding:5px 4px} .lin .ant{grid-column:1;text-align:left!important;font-size:12px}
     .ano .lin{grid-template-columns:50px repeat(4,minmax(0,1fr));gap:4px;font-size:13px} .ano .lin[role=button] .nome::after{content:none} .ano .lin.titulos > *{white-space:normal;font-size:11px!important}
@@ -131,13 +131,15 @@ function lerMes(m){
 /* ── o mês em linhas ── { id, nome, g?, v (centavos com o sinal da conta; null = sem dado), total?, fim?, abre?, previsto? } */
 function linhasDoMes(d, cenario){
   const f = [], comPrev = cenario === 'com_previsto', R = d.resultado, c = R && R[cenario];
-  const das = (g) => { for (const l of d.linhas) if (l.grupo === g) f.push({ id: l.id, nome: l.nome, g, v: l.centavos === null ? null : l.sinal * l.centavos }); };
+  const das = (g) => { for (const l of d.linhas) if (l.grupo === g) f.push({ id: l.id, nome: l.nome, g, v: l.centavos === null ? null : l.sinal * l.centavos, abre: l.id === 'impostos' && d.presumido && d.presumido.venda ? { tipo: 'conta', id: 'venda' } : undefined }); };
   das('pedidos'); f.push({ id: 'margem_pedidos', nome: 'Margem dos pedidos', v: d.margem_pedidos, total: true });
   das('mercado_livre'); das('shopee'); f.push({ id: 'margem', nome: 'Margem de contribuição', v: d.margem_contribuicao, total: true });
   if (!R) { f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: null, total: true }, { id: 'lucro_liquido', nome: 'Lucro líquido', v: null, total: true, fim: true, semLancamentos: true }); return f; }
   const abre = (lista, tipo, sinal, antes) => { for (const x of lista) { const v = x.confirmado + (comPrev ? x.previsto : 0); if (v) f.push({ id: tipo + ':' + x.id, nome: antes + x.nome, v: sinal * v, abre: { tipo, id: x.id }, previsto: comPrev && x.previsto > 0 }); } };
   abre(R.receitas, 'receita', 1, ''); abre(R.despesas, 'despesa', -1, '');
-  f.push({ id: 'lucro_operacional', nome: 'Lucro operacional', v: c.lucro_operacional, total: true });
+  const sobre = R.sobre_o_lucro;   /* undefined: o regime não tem (Simples) · null: não deu pra calcular */
+  f.push({ id: 'lucro_operacional', nome: sobre === undefined ? 'Lucro operacional' : 'Lucro antes do IRPJ e da CSLL', v: c.lucro_operacional, total: true });
+  if (sobre !== undefined) for (const [k, nome] of [['irpj', 'IRPJ'], ['csll', 'CSLL']]) f.push({ id: k, nome: nome + (d.presumido.lucro.estado === 'provisao' ? ' (provisão)' : ''), v: sobre ? -sobre[k] : null, abre: { tipo: 'conta', id: k } });
   abre(R.retiradas, 'retirada', -1, 'Saque: ');
   f.push({ id: 'lucro_liquido', nome: 'Lucro líquido', v: c.lucro_liquido, total: true, fim: true });
   return f;
@@ -172,7 +174,7 @@ function desenharMes(d, antes){
   /* a linha que só o mês anterior tinha também aparece: sem ela a coluna dele não fecharia (a carteira da Shopee sem dado já traz a soma dele: abrir de novo contaria duas vezes) */
   if (doAntes) doAntes.forEach((l, n) => { if (l.v === null || linhas.some((x) => x.id === l.id || (x.id === 'shopee' && l.g === 'shopee'))) return; let i = -1; for (let k = n - 1; k >= 0 && i < 0; k--) i = linhas.findIndex((x) => x.id === doAntes[k].id); const v = noOutro(l, minhas); linhas.splice(i + 1, 0, { id: l.id, nome: l.nome, g: l.g, v, vazia: v !== null }); });
   const cart = (nome, v, mais) => '<div class="carta cartao"><span>' + nome + '</span><b' + (v < 0 ? ' class="menos"' : '') + '>' + (v === null || v === undefined ? ND : valor(v)) + '</b>' + (mais ? '<small>' + mais + '</small>' : '') + '</div>';
-  $('cartoes').innerHTML = cart('Receita bruta', rec, d.pedidos ? d.pedidos.toLocaleString('pt-BR') + ' pedidos' : '') + cart('Margem de contribuição', d.margem_contribuicao, pct(d.margem_contribuicao, rec)) +
+  $('cartoes').innerHTML = cart('Receita bruta', rec, d.pedidos ? d.pedidos.toLocaleString('pt-BR') + ' pedidos' : '') + cart('Margem de contribuição', d.margem_contribuicao, d.margem_contribuicao === null && d.margem_antes_impostos != null ? 'antes dos impostos: ' + reais(d.margem_antes_impostos) : pct(d.margem_contribuicao, rec)) +
     cart('Lucro líquido', c ? c.lucro_liquido : null, c ? pct(c.lucro_liquido, rec) : '') + cart('Ponto de equilíbrio', c ? c.ponto_equilibrio : null, c && c.margem_seguranca_pct !== null ? (c.margem_seguranca_pct >= 0 ? 'folga de ' : 'faltou ') + Math.abs(c.margem_seguranca_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '');
   const grave = d.margem_contribuicao === null || !d.resultado;
   $('avisos').innerHTML = d.avisos.length ? '<details class="carta avisos"' + (grave ? ' open' : '') + '><summary>⚠ ' + (grave ? 'Este mês não fecha ainda' : d.avisos.length + (d.avisos.length > 1 ? ' avisos' : ' aviso')) + '</summary><ul>' + d.avisos.map((a) => '<li>' + esc(a.replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1')) + '</li>').join('') + '</ul></details>' : '';
@@ -193,8 +195,32 @@ function lugar(){
   if (estreito.matches && sel) sel.after(lado); else $('corpo').append(lado);
 }
 function fechar(){ aberto = null; $('corpo').append($('lado')); $('lado').hidden = true; $('corpo').className = 'corpo'; }
+/* a conta do Presumido: de onde saiu cada número (o servidor calculou; aqui só se mostra) */
+const pc4 = (milion) => (milion / 10000).toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '%';
+function linhasDaConta(d, id){
+  const x = (nome, v, nota) => ({ nome, v, nota: nota || '' });
+  if (id === 'venda') return d.presumido.venda.itens.map((t) => x(t.nome, t.centavos === null ? null : reais(t.centavos), t.centavos === null ? t.motivo + (t.no_maximo ? '. No máximo ' + reais(t.no_maximo) : '') : t.texto));
+  const L = d.presumido.lucro; if (!L.ok) return [x('Não calculado', null, L.motivo)];
+  const c = L[id].conta, nome = id === 'irpj' ? 'IRPJ' : 'CSLL';
+  return [x('Receita do ' + L.trimestre + 'º trimestre até aqui', reais(L.receita), L.meses.map((m) => MESES[+m.mes.slice(5) - 1] + ' ' + reais(m.receita)).join(' · '))]
+    .concat(L.faixa ? [x('Limite do trimestre', reais(L.limite), L.sobra_anterior ? 'com ' + reais(L.sobra_anterior) + ' que sobraram dos anteriores' : '')] : [])
+    .concat(L.excedente ? [x('Dentro do limite × ' + pc4(c.presuncao_normal), reais(L.normal)), x('O que passou × ' + pc4(c.presuncao_excedente), reais(L.excedente))] : [])
+    .concat([x('Lucro presumido (a base)', reais(c.base), L.excedente ? '' : pc4(c.presuncao_normal) + ' da receita'), x(nome + ' de ' + pc4(c.aliquota), reais(c.normal))])
+    .concat(c.adicional ? [x('Adicional', reais(c.adicional), 'sobre o que a base passa do limite por mês')] : [])
+    .concat([x('Total do trimestre até aqui', reais(c.total))]).concat(L[id].antes ? [x('Já contado nos meses anteriores', reais(L[id].antes))] : [])
+    .concat([x('Deste mês', reais(L[id].mes))]).concat(c.em_revisao ? [x('Pode ser maior em até', reais(c.em_revisao), 'a presunção muda no meio do trimestre e falta a regra de como dividir')] : []);
+}
+function mostrarConta(d, id){
+  $('corpo').append($('lado'));
+  for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === 'conta' && x.dataset.id === id);
+  $('lado').innerHTML = '<h2>' + (id === 'venda' ? 'Impostos da venda' : 'A conta ' + (id === 'irpj' ? 'do IRPJ' : 'da CSLL')) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
+    linhasDaConta(d, id).map((l) => '<div class="det"><span>' + esc(l.nome) + '</span><b>' + (l.v === null ? ND : l.v) + '</b>' + (l.nota ? '<small style="grid-column:1/-1">' + esc(l.nota) + '</small>' : '') + '</div>').join('') +
+    '<div class="det"><small style="grid-column:1/-1">' + (id === 'venda' ? '' : 'Estimativa pela receita das vendas do dashboard, de todos os canais. A apuração é da contabilidade. ') + '<a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Ver os percentuais</a></small></div>';
+  $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
+}
 async function abrir(tipo, id){
   const m = mes;
+  if (tipo === 'conta') { const d = await lerMes(m); if (mes !== m) return; aberto = { tipo, id }; mostrarConta(d, id); return; }
   aberto = { tipo, id }; $('corpo').append($('lado'));
   for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === tipo && x.dataset.id === id);
   $('lado').innerHTML = '<div class="msg">carregando…</div>'; $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
@@ -217,7 +243,7 @@ function desenharAno(meses, vindo){
     if (d === 'antes') return cab.replace(' role="button" tabindex="0" data-mes="' + m + '"', '') + '<span class="nd" style="grid-column:2/-1;text-align:left">antes do 1º regime configurado</span></div>';
     if (!d || d.erro) return cab + '<span class="nd" style="grid-column:2/-1;text-align:left;white-space:normal">' + (d ? 'não carregou: ' + esc(d.erro) : m === vindo ? 'carregando…' : 'na fila') + '</span></div>';
     const c = d.resultado && d.resultado[cen], rec = receitaDe(d), liq = c ? c.lucro_liquido : null;
-    if (rec !== null && d.margem_contribuicao !== null && c) { tot.rec += rec; tot.mar += d.margem_contribuicao; tot.des += c.despesas; tot.liq += liq; tot.n++; }
+    if (rec !== null && d.margem_contribuicao !== null && c && liq !== null) { tot.rec += rec; tot.mar += d.margem_contribuicao; tot.des += c.despesas; tot.liq += liq; tot.n++; }
     return cab + col(rec) + col(d.margem_contribuicao) + '<span class="pc so-largo">' + (pct(d.margem_contribuicao, rec) || '—') + '</span>' + col(c ? c.despesas : null) + col(liq) + '</div>';
   }).join('');
   $('vista-ano').innerHTML = '<div class="lin titulos"><span>Mês</span><span>Receita</span><span>Margem</span><span class="so-largo">Margem %</span><span>Despesas</span><span>Lucro líquido</span></div>' + linhas +

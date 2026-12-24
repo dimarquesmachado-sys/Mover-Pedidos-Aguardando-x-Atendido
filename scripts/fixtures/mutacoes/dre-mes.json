@@ -96,7 +96,7 @@
   {
    "nome": "m15 o Presumido sai com a conta do Simples",
    "arquivo": "lib/dre-mes.js",
-   "de": "else if (o.regime.regime !== 'simples')",
+   "de": "else if (o.regime.regime === 'presumido')",
    "para": "else if (false)"
   },
   {
