@@ -61,8 +61,8 @@
   {
    "nome": "a10 a medida do que tem 2 volumes vale",
    "arquivo": "lib/produto-nao-coube.js",
-   "de": "return x && x.medida && !emVolumes(dir, k) &&",
-   "para": "return x && x.medida &&"
+   "de": "return x && x.medida && !emVolumes(dir, k) ?",
+   "para": "return x && x.medida ?"
   },
   {
    "nome": "a11 o não medido segue com a do Bling",

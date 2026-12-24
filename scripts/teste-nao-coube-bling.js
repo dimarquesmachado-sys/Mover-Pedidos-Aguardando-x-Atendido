@@ -42,7 +42,7 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   /* a do Bling, depois de mandada: a do pedido guardado (de qualquer dia antes) não muda nada; só a tabela exportada do Bling DEPOIS da troca (o Codex, #1738) */
   const b = pasta('b'), vale = (m) => { const d = NC.comMedida(b, [{ sku: 'P1', dim: m && Object.assign({ u: 1 }, m) }])[0].dim; return M(d.l, d.a, d.p); }, OUTRA = M(30, 31, 32);
   const tabela = (dir, m, n) => assert.strictEqual(CAT.importar(dir, [['ID', 'Código', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['11', 'p1'].concat([m.l, m.a, m.p].map((x) => String(x).replace('.', ',')), 'Centímetro'), ['12', 'SEM', '0', '0', '0', 'Centímetro']], { quando: T0 + (n || 0) }).ok, true);
-  const contas = () => [vale(VELHA), vale(M(4, 4, 4)), CAT.medidaDaPeca(b, { codigo: 'p1' }), CAT.medidaDaPeca(b, { id: '11' })], todas = (m) => [m, m, m, m];
+  const contas = () => [vale(VELHA), vale(M(4, 4, 4)), CAT.medidaDaPeca(b, { codigo: 'p1' }), CAT.medidaDaPeca(b, { codigo: 'P1' }), CAT.medidaDaPeca(b, { id: '11' })], todas = (m) => [m, m, m, m, m];
   medido(b, 'P1', 1); tabela(b, OUTRA, 3);
   assert.deepStrictEqual([contas(), CAT.medidaNaTabela(b, 'P1'), CAT.medidaNaTabela(b, 'SEM'), CAT.medidaNaTabela(b, 'NADA')], [todas(NOVA), OUTRA, null, undefined], 'ainda não mandada: a daqui, mesmo com a tabela mais nova');
   NC.marcarBling(b, 'P1', ISO(1), { o_que: 'mandado' }, T0 + 5);
@@ -53,7 +53,7 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
     assert.deepStrictEqual([contas(), CAT.medidaNaTabela(b, 'P1'), CAT.linhaDaTabela(b, 'P1').em], [todas(NOVA), OUTRA, T0 + 3], cab.join()); }
   tabela(b, NOVA, 6); assert.deepStrictEqual(contas(), todas(NOVA));
   tabela(b, OUTRA, 7); assert.deepStrictEqual(contas(), todas(OUTRA), 'mudou no Bling depois');
-  assert.strictEqual(NC.medidaDe(b, 'P1'), null);
+  assert.deepStrictEqual(NC.medidaDe(b, 'P1'), OUTRA);
   /* virou 2 volumes com a tela aberta: sai da lista, e nada dela vale mais (o Codex, #1738) */
   require('../lib/produto-volumes').marcar(a, 'P1', 2, 'Diego', T0);
   assert.deepStrictEqual([NC.lista(a).itens.map((x) => x.sku), NC.daLista(a, 'P1', ISO(61)).recusa.st, NC.corrigir(a, 'P1', ISO(61), { medida: NOVA }, 'D', T0).st], [['P3'], 404, 404]);
@@ -102,6 +102,10 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
       new Function('nc', 'ncAberto', 'ncErro', '$', 'document', 'esc', 'linhaNc', h.slice(i, f + 2) + '\ndesenharNc();')([], aberto, '', () => ({}), doc, String, String); return nova.o.l.value; };
     assert.strictEqual(rodar('B', it('A', campos('8'))), '30', 'abriu o B com o A aberto: os valores do B');
     assert.strictEqual(rodar('B', Object.assign(it('A', null), { B: campos('31') })), '31', 'o mesmo produto: o digitado fica'); }
+  /* o "É isso mesmo" só com o ✏️ dele aberto: sem os campos não há o que confirmar (o Codex, #1738) */
+  { const h = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'peso-medida-admin.html'), 'utf8'), i = h.indexOf('function linhaNc(x){'), f = h.indexOf('\n}\n', i);
+    const tem = (aberto) => new Function('ncFalhas', 'ncAberto', 'ocupado', 'br', 'esc', 'foto', 'cm', 'quando', h.slice(i, f + 2) + "\nreturn linhaNc({ sku: 'A', sku_bling: 'a', medida: { l: 1, a: 2, p: 3 }, em: '' });")(new Map([['A', { texto: 'estranha', confirmar: true }]]), aberto, false, String, String, () => '', () => '', () => '');
+    assert.deepStrictEqual([tem('A'), tem('B'), tem(null)].map((x) => [x.includes('nc-confirmo'), x.includes('estranha')]), [[true, true], [false, true], [false, true]]); }
   c = cena(); tabela(c.dir, VELHA); let corpoBody = null;
   const R = require('../lib/checkout/rotas-peso-medida-admin').criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = JSON.parse(JSON.stringify(o)); }, readBody: async () => corpoBody, validarSessao: (k) => k || null, marca: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')),
     souAdmin: (q) => q === 'Diego', CACHE_DIR: c.dir, agora: () => T0 + 200, lerIndiceEan: () => ({ 789: { sku: 'p1', nome: 'Vaso', img: 'https://x/i.jpg' } }),

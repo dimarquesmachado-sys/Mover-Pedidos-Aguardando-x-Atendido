@@ -150,7 +150,7 @@ function linhaNc(x){
     '<div class="sub">medido por ' + esc(x.por || '?') + ' em ' + esc(quando(x.em)) + '</div>' + (x.estranho ? '<div class="est">⚠️ valor estranho: confirmado por quem mediu. Confira antes de trocar</div>' : '') + '</div>' +
     (ncAberto === x.sku ? '<div class="edita"><span>📏 ' + campo('l', 'largura') + ' × ' + campo('a', 'altura') + ' × ' + campo('p', 'profundidade') + ' cm</span><button type="button" class="principal" data-acao="nc-salvar"' + d + '>Salvar</button><button type="button" data-acao="nc-fechar">Cancelar</button></div>'
       : '<div class="acoes"><button type="button" class="principal" data-acao="nc-trocar"' + d + '>Trocar no Bling</button><button type="button" data-acao="nc-corrigir"' + d + '>✏️ Corrigir</button><button type="button" data-acao="nc-medir" title="apaga a medida: o checkout pede de novo"' + d + '>↩️ Medir de novo</button></div>') +
-    '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar ? ' <button type="button" data-acao="nc-confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
+    '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar && ncAberto === x.sku ? ' <button type="button" data-acao="nc-confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
 }
 function desenharNc(){
   const p = nc.filter((x) => !x.bling), doAberto = () => { const y = ncAberto && [...document.querySelectorAll('.it[data-nc]')].find((z) => z.dataset.nc === ncAberto); return y && y.querySelector('.edita'); }, n0 = doAberto(), dig = n0 ? ['l', 'a', 'p'].map((k) => n0.querySelector('.e-' + k).value) : null;

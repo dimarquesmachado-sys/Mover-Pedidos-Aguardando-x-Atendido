@@ -151,8 +151,8 @@
   {
    "nome": "n9 o quanto cabe ignora a mudada no Bling",
    "arquivo": "lib/produto-nao-coube.js",
-   "de": " && !mudouLa(dir, k, x) ?",
-   "para": " ?"
+   "de": "Object.assign({}, mudouLa(dir, k, x) || x.medida)",
+   "para": "Object.assign({}, x.medida)"
   },
   {
    "nome": "n12 o que virou 2 volumes ainda vai (o Codex, #1738)",
@@ -183,6 +183,12 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "comMedida ? quando : x && x.emMedida;",
    "para": "comMedida ? quando : 0;"
+  },
+  {
+   "nome": "t2 o confirmar sem o quadro aberto (o Codex, #1738)",
+   "arquivo": "lib/checkout/painel/peso-medida-admin.html",
+   "de": "f.confirmar && ncAberto === x.sku ?",
+   "para": "f.confirmar ?"
   }
  ]
 }
