@@ -39,7 +39,7 @@
   {
    "nome": "v6 a marca não olha as rotas do WMS",
    "arquivo": "lib/galpao-versao.js",
-   "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\\.js$/",
+   "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|rotas-peso-medida-admin|galpao-.*)\\.js$/",
    "para": "/^(galpao-.*)\\.js$/"
   },
   {
@@ -63,7 +63,7 @@
   {
    "nome": "v10 a marca olha arquivo de fora do WMS",
    "arquivo": "lib/galpao-versao.js",
-   "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|galpao-.*)\\.js$/",
+   "de": "/^(rotas-galpao-.*|rotas-enderecos|rotas-logins-abertos|rotas-peso-medida-admin|galpao-.*)\\.js$/",
    "para": "/\\.js$/"
   },
   {

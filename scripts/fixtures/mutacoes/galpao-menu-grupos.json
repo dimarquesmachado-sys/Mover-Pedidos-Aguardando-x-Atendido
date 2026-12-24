@@ -50,8 +50,8 @@
   {
    "nome": "g8 a ordem do grupo Admin trocada",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "['galpao-aprovar', 'relatorios', 'configuracoes', 'logins']",
-   "para": "['logins', 'galpao-aprovar', 'relatorios', 'configuracoes']"
+   "de": "['galpao-aprovar', 'peso', 'relatorios', 'configuracoes', 'logins']",
+   "para": "['logins', 'galpao-aprovar', 'peso', 'relatorios', 'configuracoes']"
   },
   {
    "nome": "g9 a lista do celular sem os títulos dos grupos",
