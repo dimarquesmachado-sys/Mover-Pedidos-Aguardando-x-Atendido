@@ -36,46 +36,10 @@
    "para": "      levarSoltas(ln.pegar, []);"
   },
   {
-   "nome": "q8 a posição mista deixa caixa aberta esperando fechar",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "  if (r.item && r.item.master === true) p.caixa = Object.assign({}, p.caixa, { pegou: p.pegou });",
-   "para": "  if (false) p.caixa = Object.assign({}, p.caixa, { pegou: p.pegou });"
-  },
-  {
-   "nome": "q9 a posição que deixou de ser de caixa continua de caixa na lista (caixa aberta falsa)",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "  else delete p.por_caixa;",
-   "para": "  else p.caixa = p.caixa || null;"
-  },
-  {
-   "nome": "q10 a posição só de caixas também zera a caixa aberta",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "  if (!r || r.mista !== true || !(p.por_caixa >= 2)) return;",
-   "para": "  if (!r || !(p.por_caixa >= 2)) return;"
-  },
-  {
-   "nome": "q11 as soltas pegas não andam (a tela continua mandando pegar solta)",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "  if (das > 0) p.soltas_pegou = (p.soltas_pegou || 0) + das;",
-   "para": "  if (false) p.soltas_pegou = (p.soltas_pegou || 0) + das;"
-  },
-  {
    "nome": "q12 o bipe não diz à contagem quantas saem soltas",
    "arquivo": "lib/galpao-separacao.js",
    "de": "das_soltas: cxb ? undefined : das, defeito: false }",
    "para": "das_soltas: undefined, defeito: false }"
-  },
-  {
-   "nome": "q13 o bipe da lista não acerta a posição depois de tirar",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "    aposTirar(p, das, r);   /* (23/12, 6g4c) */",
-   "para": "    /* sem o acerto */"
-  },
-  {
-   "nome": "q14 o acerto do bipe em andamento não trata a posição mista",
-   "arquivo": "lib/galpao-separacao.js",
-   "de": "aposTirar(p, x.caixa ? 0 : soltasDoBipe(p, q), fx);",
-   "para": "/* sem o acerto */"
   },
   {
    "nome": "q15 a tela não recebe as soltas que falta pegar",
@@ -94,18 +58,6 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "Math.max(Math.min(o.das_soltas, f.soltas, q), q - f.caixas * f.por_caixa)",
    "para": "Math.max(Math.min(o.das_soltas, q), q - f.caixas * f.por_caixa)"
-  },
-  {
-   "nome": "q19 a contagem não diz que a posição era mista",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (FormaItem.soltasDe(it)) c[SEP].mista = true;",
-   "para": "    if (false) c[SEP].mista = true;"
-  },
-  {
-   "nome": "q20 a resposta (e o envio guardado) sem o mista",
-   "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (sep && sep.mista) feito.mista = true;",
-   "para": "    if (false) feito.mista = true;"
   },
   {
    "nome": "q21 a tela não diz a solta",
@@ -166,6 +118,90 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "        if (x.por_caixa && !ja.por_caixa) ja.caixa = Object.assign({}, ja.caixa, { pegou: ja.pegou });",
    "para": "        if (false) ja.caixa = Object.assign({}, ja.caixa, { pegou: ja.pegou });"
+  },
+  {
+   "nome": "q8 o que sai da posição mista entra na conta da caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    fora(q);\n    if (das > 0) p.soltas_pegou",
+   "para": "    if (das > 0) p.soltas_pegou"
+  },
+  {
+   "nome": "q9 a posição que deixou de ser de caixa continua de caixa na lista (caixa aberta falsa)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!pc) { delete p.por_caixa; semPlano(); return; }",
+   "para": "    if (!pc) { semPlano(); return; }"
+  },
+  {
+   "nome": "q10 a posição só de caixas também fica fora da conta da caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (forma === 'master') { semPlano(); return; }",
+   "para": "    if (forma === 'master') { semPlano(); fora(q); return; }"
+  },
+  {
+   "nome": "q11 a posição só de caixas continua mandando pegar solta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (forma === 'master') { semPlano(); return; }",
+   "para": "    if (forma === 'master') { return; }"
+  },
+  {
+   "nome": "q13 o bipe da lista não acerta a posição depois de tirar",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    aposTirar(d, ln, p, q, das, r);   /* (23/12, 6g4c) */",
+   "para": "    /* sem o acerto */"
+  },
+  {
+   "nome": "q14 o acerto do bipe em andamento não trata a posição mista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "aposTirar(d, ln, p, q, x.caixa ? 0 : soltasDoBipe(p, q), fx);",
+   "para": "/* sem o acerto */"
+  },
+  {
+   "nome": "q19 a contagem diz sempre que a posição era de peça solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "c[SEP].forma = FormaItem.soltasDe(it) ? 'mista' : it.master === true && pcIt ? 'master' : 'solta';",
+   "para": "c[SEP].forma = 'solta';"
+  },
+  {
+   "nome": "q20 a resposta (e o envio guardado) sem a forma",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (sep && sep.forma) feito.forma = sep.forma;",
+   "para": "    if (false) feito.forma = sep.forma;"
+  },
+  {
+   "nome": "q29 as soltas da lista pegas numa posição que já é de peça solta viram caixa aberta",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (forma !== 'mista') { fora(das); if (das > 0)",
+   "para": "    if (forma !== 'mista') { if (das > 0)"
+  },
+  {
+   "nome": "q30 depois do bipe parcial a lista não conta com as soltas que ficaram",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (soltasAgora > 0) p.soltas = (p.soltas_pegou || 0) + soltasAgora;",
+   "para": "    if (false) p.soltas = (p.soltas_pegou || 0) + soltasAgora;"
+  },
+  {
+   "nome": "q31 depois do bipe parcial a lista manda as soltas no lugar da caixa inteira",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const soltasAgora = s >= resta ? resta : Math.min(s, resta - Math.min(cx, Math.floor(resta / pc)) * pc);",
+   "para": "const soltasAgora = Math.min(s, resta);"
+  },
+  {
+   "nome": "q32 depois do bipe parcial a lista conta com as soltas de outra lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const s = Math.max(0, sIt - outrasS), cx",
+   "para": "const s = Math.max(0, sIt), cx"
+  },
+  {
+   "nome": "q33 as soltas pegas não andam",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    fora(q);\n    if (das > 0) p.soltas_pegou = (p.soltas_pegou || 0) + das;",
+   "para": "    fora(q);"
+  },
+  {
+   "nome": "q34 a contagem diz 'mista' pra posição só de caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "c[SEP].forma = FormaItem.soltasDe(it) ? 'mista' : it.master === true && pcIt ? 'master' : 'solta';",
+   "para": "c[SEP].forma = it.master === true && pcIt ? 'mista' : 'solta';"
   }
  ]
 }

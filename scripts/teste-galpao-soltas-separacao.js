@@ -45,7 +45,7 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   let L = x.lista(1, 3);
   assert.deepStrictEqual(plano(L), [['B-01-01-01', 3, 10, 2, 2, undefined]], 'A — 3 peças: 2 soltas + 1 de uma caixa (a mesma posição, uma parada)');
   const r = ok(x.bip(L, 'B-01-01-01', 3));
-  assert.deepStrictEqual([x.item('B-01-01-01'), r.mista, r.lista.aberta, r.lista.caixas_abertas, plano(r.lista)], [[29, true, 10, 9], true, false, 0, [['B-01-01-01', 3, 10, 2, undefined, undefined]]],
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.aberta, r.lista.caixas_abertas, plano(r.lista)], [[29, true, 10, 9], 'mista', false, 0, [['B-01-01-01', 3, 10, 2, undefined, undefined]]],
     'ficam 2 caixas + 9 soltas, com a marca; nenhuma caixa aberta esperando — a lista conclui'); }
 
 /* ═══ B — só as soltas ═══ */
@@ -99,7 +99,7 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.caixas_abertas], [[20, true, 10, undefined], 0], 'a caixa inteira');
   /* a última (1 de uma caixa aberta) é numa posição que JÁ NÃO tem soltas: a regra de sempre — a caixa aberta espera fechar */
   r = ok(x.bip(L, 'B-01-01-01', 1));
-  assert.deepStrictEqual([x.item('B-01-01-01'), r.mista, r.lista.caixas_abertas, r.lista.aberta, plano(r.lista)[0][5]], [[19, false, undefined, undefined], undefined, 1, true, 'ABERTA'], 'sem soltas na hora: a caixa aberta de sempre (falta fechar)'); }
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.caixas_abertas, r.lista.aberta, plano(r.lista)[0][5]], [[19, false, undefined, undefined], 'master', 1, true, 'ABERTA'], 'sem soltas na hora: a caixa aberta de sempre (falta fechar)'); }
 
 /* ═══ E — duas listas ═══ */
 { const x = novo('e'); x.mista('B-01-01-01', 3, 2);
@@ -167,6 +167,50 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   d.itens['B-01-01-01'][GE.chaveSku('P1')].qtd = 33; fs.writeFileSync(arqE, JSON.stringify(d));
   assert.deepStrictEqual(plano(x.lista(1, 2)), [['B-01-01-01', 2, 10, undefined, undefined, undefined]], 'a que não fecha: sem soltas na lista'); }
 
+/* (Codex #1625, 2ª) OUTRA LISTA TIROU AS CAIXAS antes: a posição já é de peça solta quando esta pega as soltas dela — nada de caixa aberta
+   inventada. 3 caixas + 2 soltas; a lista A manda as 2 soltas, a B as 3 caixas (30); a B pega primeiro */
+{ const x = novo('e8'); x.mista('B-01-01-01', 3, 2);
+  const LA = x.lista(1, 2, 'lu'), LB = x.lista(2, 30, 'bia');
+  assert.deepStrictEqual([plano(LA), plano(LB)], [[['B-01-01-01', 2, 10, 2, 2, undefined]], [['B-01-01-01', 30, 10, undefined, undefined, undefined]]]);
+  let r = ok(x.s.bipar({ id: LB.id, sku: 'P1', endereco: 'B-01-01-01', qtd: 30, quem: 'bia', agora: agora(), envio: envio() }));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[2, false, undefined, undefined], false, 0], 'saíram as 3 caixas: ficam as 2 soltas');
+  r = ok(x.bip(LA, 'B-01-01-01', 2));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.aberta, r.lista.caixas_abertas], [null, 'solta', false, 0], 'as 2 soltas da lista A: nenhuma caixa aberta, a lista conclui'); }
+/* (Codex #1625, 2ª) O BIPE PARCIAL: as soltas que SOBRAM na posição depois dele entram no que falta — o próximo bipe não abre outra caixa.
+   3 caixas + 2 soltas, a lista de 12 (1 caixa + 2 soltas); bipadas 10 primeiro: a conta leva as 2 soltas e 8 de uma caixa — ficam 2 caixas
+   + 2 soltas; as 2 que faltam são SOLTAS */
+{ const x = novo('e9'); x.mista('B-01-01-01', 3, 2);
+  const L = x.lista(1, 12);
+  let r = ok(x.bip(L, 'B-01-01-01', 10));
+  assert.deepStrictEqual([x.item('B-01-01-01'), plano(r.lista), r.lista.caixas_abertas], [[22, true, 10, 2], [['B-01-01-01', 12, 10, 4, 2, undefined]], 0], 'faltam 2: as 2 soltas que ficaram (não abrir caixa)');
+  r = ok(x.bip(L, 'B-01-01-01', 2));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[20, true, 10, undefined], false, 0], 'ficam 2 caixas fechadas — igual a bipar as 12 de uma vez'); }
+/* o bipe parcial que deixa soltas, mas o que falta é uma CAIXA INTEIRA: a lista manda a caixa (a regra de 05/12), não as soltas.
+   3 caixas + 2 soltas, a lista de 13; bipadas 3 (2 soltas + 1 de uma caixa aberta → 2 caixas + 9 soltas); faltam 10: a caixa */
+{ const x = novo('e10'); x.mista('B-01-01-01', 3, 2);
+  const L = x.lista(1, 13);
+  let r = ok(x.bip(L, 'B-01-01-01', 3));
+  assert.deepStrictEqual([x.item('B-01-01-01'), plano(r.lista), r.lista.caixas_abertas], [[29, true, 10, 9], [['B-01-01-01', 13, 10, 2, undefined, undefined]], 0], 'faltam 10 e há 9 soltas: a solta não cobre — a caixa inteira');
+  r = ok(x.bip(L, 'B-01-01-01', 10));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta, r.lista.caixas_abertas], [[19, true, 10, 9], false, 0], 'saiu a caixa: 1 caixa + 9 soltas'); }
+/* as soltas que sobram são de OUTRA lista: esta não conta com elas. 3 caixas + 2 soltas; a lista A manda as 2 soltas; a B, 11 (1 caixa +
+   1 de uma aberta); a B bipa 1 primeiro (de caixa: ficam 2 caixas + 9... a conta leva o que a lista mandou) e o que falta são 10: a caixa */
+{ const x = novo('e11'); x.mista('B-01-01-01', 3, 2);
+  const LA = x.lista(1, 2, 'lu'), LB = x.lista(2, 11, 'bia');
+  assert.deepStrictEqual(plano(LB), [['B-01-01-01', 11, 10, undefined, undefined, undefined]]);
+  let r = ok(x.s.bipar({ id: LB.id, sku: 'P1', endereco: 'B-01-01-01', qtd: 1, quem: 'bia', agora: agora(), envio: envio() }));
+  assert.deepStrictEqual([x.item('B-01-01-01'), plano(r.lista)], [[31, true, 10, 11], [['B-01-01-01', 11, 10, undefined, undefined, undefined]]], 'abriu uma caixa (ficam 2 + 11 soltas); as 10 que faltam: a caixa inteira (9 soltas livres não cobrem — 2 são da lista A)');
+  r = ok(x.bip(LA, 'B-01-01-01', 2));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.lista.aberta], [[29, true, 10, 9], false]); }
+/* a posição que a lista planejou com soltas e que, na hora, é SÓ de caixas (alguém levou as soltas pelo ➡️ Mover): a contagem diz
+   'master' — a caixa aberta de verdade espera fechar, e a lista não manda mais pegar solta ali */
+{ const x = novo('e12'); x.mista('B-01-01-01', 3, 2);
+  const L = x.lista(1, 3);
+  ok(x.e.mover({ de: 'B-01-01-01', para: 'A-05-01-01', sku: 'P1', qtd: 2, forma: 'soltas', quem: 'ana', agora: agora() }));
+  let r = ok(x.bip(L, 'B-01-01-01', 3));
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.caixas_abertas, r.lista.aberta, plano(r.lista)[0].slice(3)], [[27, false, undefined, undefined], 'master', 1, true, [undefined, undefined, 'ABERTA']], 'abriu caixa de verdade: espera fechar (as 3 tiradas dela)');
+  assert.strictEqual(r.lista.linhas[0].pegar[0].caixa_aberta.tirado, 3); }
+
 /* ═══ F — o bipe em andamento que não terminou ═══ */
 { const x = novo('f'); x.mista('B-01-01-01', 3, 2);
   const L = x.lista(1, 3), env = envio();
@@ -183,7 +227,7 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   const L = x.lista(1, 3);
   assert.deepStrictEqual(plano(L), [['B-01-01-01', 3, 10, undefined, undefined, undefined]]);
   const r = ok(x.bip(L, 'B-01-01-01', 3));
-  assert.deepStrictEqual([x.item('B-01-01-01'), r.mista, r.lista.caixas_abertas, r.lista.aberta, plano(r.lista)[0][5]], [[27, false, undefined, undefined], undefined, 1, true, 'ABERTA'], 'G — a caixa aberta na posição só de caixas espera fechar, como sempre'); }
+  assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.lista.caixas_abertas, r.lista.aberta, plano(r.lista)[0][5]], [[27, false, undefined, undefined], 'master', 1, true, 'ABERTA'], 'G — a caixa aberta na posição só de caixas espera fechar, como sempre'); }
 /* a contagem com `das_soltas` na posição sem soltas: ignorado (a regra de sempre) */
 { const x = novo('g2'); x.conta('B-01-01-01', 30, { master: true, por_caixa: 10, medida: M });
   ok(x.e.separar({ endereco: 'B-01-01-01', sku: 'P1', qtd: 10, quem: 'lu', agora: agora(), das_soltas: 5 }));

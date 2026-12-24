@@ -620,10 +620,14 @@ guardar diz o porquê — #1556):
     de 10"** e, quando são só as soltas, **"(não abra caixa)"**.
   - O bipe diz à contagem quantas das peças saem soltas (`das_soltas`): a contagem tira o que a LISTA mandou (a caixa inteira é caixa).
     Sem dizer (o bipe fora de lista), a solta primeiro, como antes.
-  - **Nada do que sai da posição mista é "caixa aberta esperando fechar"**: o que sobra da caixa aberta ali soma às soltas (a marca fica)
-    — a contagem responde `mista` e a lista recomeça a conta da caixa aberta dali; se não sobrou caixa fechada, a posição da lista
-    deixa de ser de caixa; a que PASSA a ser de caixa (recontada) começa a conta da caixa aberta dali. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas + 9 soltas e a
-    lista conclui. Na posição SÓ de caixas, a caixa aberta espera fechar, como sempre.
+  - **Nada do que sai da posição mista é "caixa aberta esperando fechar"**: o que sobra da caixa aberta ali soma às soltas (a marca fica).
+    Quem diz como a posição ESTAVA na hora do bipe é a contagem (`forma`: 'mista', 'master' ou 'solta'), não o que a lista planejou —
+    outra lista, um ➡️ Mover ou uma recontagem podem ter mudado a posição. Mista: o que saiu fica fora da conta da caixa aberta e as
+    soltas que a lista manda pegar ali são refeitas com o que ficou (o bipe parcial não faz o próximo abrir outra caixa à toa); se não
+    sobrou caixa fechada, a posição da lista deixa de ser de caixa. Só de caixas: a regra de sempre (a caixa aberta espera fechar).
+    De peça solta: as que a lista mandou pegar soltas ficam fora da conta. A posição da lista que PASSA a ser de caixa (recontada)
+    começa a conta da caixa aberta dali. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas +
+    9 soltas e a lista conclui.
   - O bipe que não terminou (o acerto) refaz a mesma conta.
 - **Feito (23/12) — o ➡️ Mover da posição com caixas fechadas e soltas (`lib/galpao-estoque` › `levar`, a rota `/localizacao-mover`).**
   Quem move diz O QUE vai — `forma: 'caixas' | 'soltas'` — porque a quantidade sozinha não diz (10 peças: a caixa de 10 ou dez soltas?).
