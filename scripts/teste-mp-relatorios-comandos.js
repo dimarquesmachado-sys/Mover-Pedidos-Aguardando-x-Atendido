@@ -39,32 +39,15 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   assert.ok(p1.ok && p1.previa && p1.enviado === false && p1.pode === true && /^[0-9a-f]{10}$/.test(p1.confirmar));
   assert.deepStrictEqual([m.posts().length, p1.vou_enviar.metodo, p1.vou_enviar.caminho, p1.estado_agora.configuracao], [0, 'POST', '/v1/account/release_report/config', 'não existe']);
   const corpo = p1.vou_enviar.corpo;
-  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily', value: 1 }, C.COLUNAS.length, { key: 'DATE' }]);
+  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily' }, C.COLUNAS.length, { key: 'DATE' }]);
   /* as colunas: o que identifica a venda e o imposto está; nada do pagador */
   for (const c of ['DESCRIPTION', 'NET_DEBIT_AMOUNT', 'TAXES_AMOUNT', 'TAX_DETAIL', 'ORDER_ID', 'SHIPPING_ID', 'PACK_ID']) assert.ok(C.COLUNAS.includes(c), c);
   for (const c of ['CARD_INITIAL_NUMBER', 'LAST_FOUR_DIGITS', 'PAYOUT_BANK_ACCOUNT_NUMBER', 'METADATA', 'SALE_DETAIL', 'ISSUER_NAME']) assert.ok(!C.COLUNAS.includes(c), c);
   assert.ok(!('notification_email_list' in corpo) && !('sftp_info' in corpo));
-  /* (24/12, medido na AMBTotal) `value: 0` foi recusado pelo Mercado Pago ("Invalid frequency"): o padrão é `value: 1`; a outra
-     forma — sem o `value` — é pedida por `frequencia`, aparece inteira na prévia e tem OUTRO código; fora das duas, recusa */
-  {
-    const f = mp();
-    const ps = await C.previa(com(f, { frequencia: 'sem-valor' }), 'configurar');
-    assert.deepStrictEqual([ps.vou_enviar.corpo.frequency, 'value' in ps.vou_enviar.corpo.frequency, ps.pode], [{ hour: 0, type: 'daily' }, false, true]);
-    assert.notStrictEqual(ps.confirmar, p1.confirmar);
-    assert.deepStrictEqual((await C.previa(com(f, { frequencia: 'valor-1' }), 'configurar')).confirmar, p1.confirmar);
-    assert.ok((await C.executar(com(f, { frequencia: 'sem-valor' }), 'configurar', p1.confirmar)).enviado === false, 'o código de uma frequência não executa a outra');
-    for (const ruim of ['valor-0', 'mensal', '__proto__', 'constructor', '{"hour":5}']) { const r = await C.previa(com(f, { frequencia: ruim }), 'configurar'); assert.ok(r.ok === false && /frequencia desconhecida/.test(r.erro), ruim); }
-    assert.strictEqual(f.posts().length, 0);
-    assert.ok(Object.values(C.FREQUENCIAS).every((q) => q.value !== 0), 'value 0 não volta: o Mercado Pago recusa');
-    /* recusado por frequência: a resposta diz qual é a outra forma */
-    f.e.respostas['POST /v1/account/release_report/config'] = [400, { message: 'Invalid frequency' }];
-    const xr = await C.executar(com(f), 'configurar', p1.confirmar);
-    assert.ok(xr.ok === false && xr.http === 400 && /nada mudou/.test(xr.leia) && /&frequencia=sem-valor/.test(xr.leia) && !/valor-1/.test(xr.leia));
-    const xr2 = await C.executar(com(f, { frequencia: 'sem-valor' }), 'configurar', ps.confirmar);
-    assert.ok(/&frequencia=valor-1/.test(xr2.leia));
-    f.e.respostas['POST /v1/account/release_report/config'] = [400, { message: 'Invalid columns' }];
-    assert.ok(!/frequencia=/.test((await C.executar(com(f), 'configurar', p1.confirmar)).leia));
-  }
+  /* (24/12, medido na AMBTotal) `value: 0` e `value: 1` foram recusados pelo Mercado Pago ("Invalid frequency"); SEM o campo foi
+     aceito (201). É a única forma: o `value` não volta, e a rota não escolhe mais frequência */
+  assert.ok(!('value' in corpo.frequency) && !('value' in C.FREQUENCIA_DIARIA));
+  assert.deepStrictEqual((await C.previa(com(mp(), { frequencia: 'valor-1' }), 'configurar')).vou_enviar.corpo.frequency, { hour: 0, type: 'daily' });
   for (const cod of [undefined, '', 'errado1234', p1.confirmar.toUpperCase() + 'x']) { const r = await C.executar(com(m), 'configurar', cod); assert.ok(r.ok === false && r.enviado === false && /confirmação/.test(r.erro)); }
   assert.strictEqual(m.posts().length, 0);
   /* o código é daquele corpo, daquela empresa e daquele dia */
@@ -168,6 +151,6 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   assert.deepStrictEqual(C.COMANDOS, { configurar: '/v1/account/release_report/config', gerar: '/v1/account/release_report', agendar: '/v1/account/release_report/schedule' });
   for (const mm of [m, g, d]) assert.ok(mm.pedidos.every((p) => p.m === 'GET' || (p.m === 'POST' && Object.values(C.COMANDOS).includes(p.caminho))));
   const rota = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'chat-analise.js'), 'utf8');
-  assert.ok(rota.includes("const dados = { token: tokenMP.token,") && rota.includes("frequencia: urlObj.searchParams.get('frequencia') };") && rota.includes("confirmar ? await CMD.executar(dados, comando, confirmar) : await CMD.previa(dados, comando)") && rota.indexOf("searchParams.has('mp-relatorio')") > rota.indexOf("json(res, 404, { error: 'not found' }); return true; }"), 'a rota vem depois da trava de admin, com prévia por padrão');
+  assert.ok(rota.includes("const dados = { token: tokenMP.token,") && !rota.includes("searchParams.get('frequencia')") && rota.includes("confirmar ? await CMD.executar(dados, comando, confirmar) : await CMD.previa(dados, comando)") && rota.indexOf("searchParams.has('mp-relatorio')") > rota.indexOf("json(res, 404, { error: 'not found' }); return true; }"), 'a rota vem depois da trava de admin, com prévia por padrão');
   console.log('ok — comandos do Mercado Pago: prévia sem envio, execução só com o código de hoje, não refaz o que existe, só os três POST, "não sei" não envia, token não sai');
 })().catch((e) => { console.error(e); process.exit(1); });

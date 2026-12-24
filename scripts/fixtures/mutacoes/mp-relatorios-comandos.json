@@ -162,34 +162,10 @@
       "para": "typeof cfg.json !== 'object');"
     },
     {
-      "nome": "k29 frequência diária volta pro value 0 (recusado pelo Mercado Pago)",
+      "nome": "k29 o value volta pra frequência diária (o Mercado Pago recusa 0 e 1)",
       "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "'valor-1': { hour: 0, type: 'daily', value: 1 }",
-      "para": "'valor-1': { hour: 0, type: 'daily', value: 0 }"
-    },
-    {
-      "nome": "k30 frequência fora da lista passa",
-      "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "if (!Object.prototype.hasOwnProperty.call(FREQUENCIAS, qual)) return { erro: 'frequencia desconhecida",
-      "para": "if (!FREQUENCIAS[qual] && !(qual in FREQUENCIAS)) return { erro: 'frequencia desconhecida"
-    },
-    {
-      "nome": "k31 sem-valor manda value assim mesmo",
-      "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "'sem-valor': { hour: 0, type: 'daily' } };",
-      "para": "'sem-valor': { hour: 0, type: 'daily', value: 1 } };"
-    },
-    {
-      "nome": "k32 a recusa por frequência não diz a outra forma",
-      "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "(comando === 'configurar' && /frequency/i.test(r.erro) ?",
-      "para": "(false ?"
-    },
-    {
-      "nome": "k33 a rota ignora a frequência pedida",
-      "arquivo": "lib/checkout/chat-analise.js",
-      "de": "frequencia: urlObj.searchParams.get('frequencia') };",
-      "para": "frequencia: null };"
+      "de": "const FREQUENCIA_DIARIA = { hour: 0, type: 'daily' };",
+      "para": "const FREQUENCIA_DIARIA = { hour: 0, type: 'daily', value: 1 };"
     }
   ]
 }
