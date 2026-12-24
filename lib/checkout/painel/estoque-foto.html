@@ -108,7 +108,7 @@ function pintar(){
   const r = resumo, w = r.wms, cartao = (t, v, s) => '<div class="carta cartao"><span>' + t + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>', falta = (q, t) => q ? n(q) + ' SKUs ' + t : '', se = (q, v) => r.skus && q >= r.skus ? ND : v;   /* (nenhum tem o dado: não é zero) */
   $('cartoes').innerHTML = cartao('Valor em estoque', se(r.sem_custo, reais(r.valor)), falta(r.sem_custo, 'sem custo, fora')) + cartao('Peças', n(r.pecas), n(r.skus) + ' SKUs') + cartao('Volume', se(r.sem_m3, n(r.m3, 1) + ' m³'), falta(r.sem_m3, 'sem medida, fora')) +
     cartao('Peso', se(r.sem_peso, n(r.kg) + ' kg'), falta(r.sem_peso, 'sem peso, fora')) + (w ? cartao('Contado no WMS', n(w.pecas) + ' peças', n(w.posicoes) + ' posições') : cartao('Contado no WMS', '<span class="nd">sem dado</span>', r.wms_erro ? 'não consegui ler' : 'empresa sem WMS'));
-  const notas = [['', 'Tirada em ' + horaBR(r.em) + (r.depositos.length ? ' · ' + r.depositos.map((d) => esc(d.nome) + ': ' + n(d.pecas) + ' peças, ' + reais(d.valor)).join(' · ') : '')]];
+  const notas = [['', 'Tirada em ' + horaBR(r.em) + (r.depositos.length ? ' · ' + r.depositos.map((d) => esc(d.nome) + ': ' + n(d.pecas) + ' peças, ' + reais(d.valor) + (d.negativas ? ' (e ' + n(d.negativas) + ' negativas)' : '')).join(' · ') : '')]];
   if (r.atrasada) notas.push(['alerta', 'Esta foto saiu depois da virada do dia: é o estoque da madrugada seguinte.']);
   if (w && w.nao_contados) notas.push(['alerta', n(w.nao_contados) + ' SKUs têm estoque no Bling e ninguém contou no WMS (' + reais(w.valor_nao_contado) + ')']);
   if (r.sem_saldo) notas.push(['alerta', 'O Bling não devolveu o saldo de ' + n(r.sem_saldo) + ' SKUs']);

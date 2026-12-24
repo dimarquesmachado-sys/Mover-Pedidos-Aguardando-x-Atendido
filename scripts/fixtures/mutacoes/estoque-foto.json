@@ -208,6 +208,12 @@
    "arquivo": "lib/estoque-foto.js",
    "de": " delete it.dep; }",
    "para": " }"
+  },
+  {
+   "nome": "m35 depósito negativo some",
+   "arquivo": "lib/estoque-foto.js",
+   "de": "d.skus || d.negativas",
+   "para": "d.skus"
   }
  ]
 }
