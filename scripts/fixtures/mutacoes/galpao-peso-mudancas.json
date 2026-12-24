@@ -1,0 +1,197 @@
+{
+ "origem": "WMS 6h3, 2ª parte (24/12) — a reposição, o juntar e a troca deixam de oferecer a posição que passaria do limite de peso",
+ "testes": [
+  "scripts/teste-galpao-peso-mudancas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 dentro da mesma unidade conta",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "return !w || w.codigos.indexOf(de) >= 0 ? null : w;",
+   "para": "return !w ? null : w;"
+  },
+  {
+   "nome": "k2 o que a lista já mandou não conta",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "const livre = w.resto - (gasto.get(w.chave) || 0);",
+   "para": "const livre = w.resto;"
+  },
+  {
+   "nome": "k3 a que já passou aceita",
+   "arquivo": "lib/galpao-peso-trava.js",
+   "de": "      if (livre < 0) return 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "p1 a reposição ignora o peso",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (mp !== null && pesou + cx.pecas > mp)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p2 o que já desceu não pesa",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (mp !== null) pesou += cx.pecas;",
+   "para": ""
+  },
+  {
+   "nome": "p3 sem o aviso da que não aguenta",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "avisos.push(pulouPeso ? ",
+   "para": "avisos.push(false ? "
+  },
+  {
+   "nome": "p4 sem o aviso da que faltou",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "if (pulouPeso && descer.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p5 as casas da bandeja não dividem",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "for (const d of r.descer) pesos.entra(",
+   "para": "for (const d of []) pesos.entra("
+  },
+  {
+   "nome": "p6 a cor fica velha",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "Object.assign(l, r, { prioridade: cor(r) });",
+   "para": "Object.assign(l, r);"
+  },
+  {
+   "nome": "j1 a solta ignora o peso",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "sobra, mp === null ? Infinity : mp);",
+   "para": "sobra);"
+  },
+  {
+   "nome": "j2 a solta de zero peças entra",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "      if (q < 1) continue;",
+   "para": "      if (false) continue;"
+  },
+  {
+   "nome": "j3 a reserva ignora o peso",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "return mp === null || mp >= a.it.qtd;",
+   "para": "return true;"
+  },
+  {
+   "nome": "j4 as juntadas não dividem",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "pesos.entra(p.para, p.de,",
+   "para": "if (0) pesos.entra(p.para, p.de,"
+  },
+  {
+   "nome": "t1 a troca ignora o peso",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "if (!aguenta(d.c, d.it, y.codigo, y.it)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "t2 só a ordem de quem sobe primeiro",
+   "arquivo": "lib/galpao-troca.js",
+   "de": " || (cabe(baixo, d) && cabe(alto, s - d))",
+   "para": ""
+  },
+  {
+   "nome": "t3 só a ordem de quem desce primeiro",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "return (cabe(alto, s) && cabe(baixo, d - s)) || ",
+   "para": "return "
+  },
+  {
+   "nome": "t4 a mesma unidade trava",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "if (alto && baixo && alto.chave === baixo.chave) return true;",
+   "para": ""
+  },
+  {
+   "nome": "t5 as trocas não dividem",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "    anotarPeso(d.c, d.it, y.codigo, y.it);\n",
+   "para": ""
+  },
+  {
+   "nome": "r1 a rota sem o que a vizinha tem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ".concat((vz.itens && vz.itens[c]) || [],",
+   "para": ".concat([],"
+  },
+  {
+   "nome": "r2 a rota sem a área de defeito da vizinha",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(vz.pesam && vz.pesam[c]) || []);\n    };\n    return {",
+   "para": "[]);\n    };\n    return {"
+  },
+  {
+   "nome": "r4 a reposição sem o peso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "demanda, livres: lv.livres }, pesos()));",
+   "para": "demanda, livres: lv.livres }));"
+  },
+  {
+   "nome": "r5 o juntar sem o peso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "cabeVazia, peso: pesos.peso, kgPeca: pesos.kgPeca });",
+   "para": "cabeVazia });",
+   "testes": [
+    "scripts/teste-galpao-juntar-rota.js"
+   ]
+  },
+  {
+   "nome": "r6 a troca sem o limite",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "kgPeca, peso: g.pesos.peso, inv",
+   "para": "kgPeca, inv",
+   "testes": [
+    "scripts/teste-galpao-trocas-rota.js"
+   ]
+  },
+  {
+   "nome": "r7 os limites do painel não valem",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "T.restoDe({ predio: GPL.predio(m[1]), codigo, limites: lims, itensDe })",
+   "para": "T.restoDe({ predio: GPL.predio(m[1]), codigo, itensDe })",
+   "testes": [
+    "scripts/teste-galpao-trocas-rota.js"
+   ]
+  },
+  {
+   "nome": "c1 a troca relê a posição a cada par (o Codex, #1719)",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "if (!pesoLidos.has(c)) pesoLidos.set(",
+   "para": "pesoLidos.set("
+  },
+  {
+   "nome": "c2 o peso pelo item da casa, não o da caixa que desce (o Codex, #1719)",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "pesos.cabe(c.codigo, de, kgDe(c.sku, de))",
+   "para": "pesos.cabe(c.codigo, de, kgDe(c.sku, c.codigo))"
+  },
+  {
+   "nome": "f1 o fazer não relê a vizinha (o Codex, #1719)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pw = await conferirPeso(quem, para.endereco.codigo, entra, de.endereco.codigo);",
+   "para": "pw = { passa: true };"
+  },
+  {
+   "nome": "f2 o fazer fora da fila da trava (o Codex, #1719)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const r = await TP.comTrava(TP.chaveDa(para.endereco.codigo), async () => {",
+   "para": "const r = await TP.comTrava(null, async () => {"
+  },
+  {
+   "nome": "f3 o envio repetido na fila confere de novo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "sku: b.sku, caixa: b.caixa, envio: b.envio });\n          if (rj) return rj;",
+   "para": "sku: b.sku, caixa: b.caixa, envio: b.envio });\n          if (false) return rj;"
+  },
+  {
+   "nome": "f4 a caixa que mudou de tamanho abre sem conferir",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (cx2 && cx2.pecas !== entra.qtd)",
+   "para": "if (false)"
+  }
+ ]
+}

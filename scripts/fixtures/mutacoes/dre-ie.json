@@ -106,6 +106,60 @@
    "arquivo": "lib/dre-ie.js",
    "de": "if (typeof q.tem !== 'boolean')",
    "para": "if (false)"
+  },
+  {
+   "nome": "m19 número que não é inscrição",
+   "arquivo": "lib/dre-ie.js",
+   "de": "(typeof q.numero !== 'string' || (numero && !ehNumero(numero)))",
+   "para": "false"
+  },
+  {
+   "nome": "m20 o mesmo número em vários estados",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (mexe && (!q.tem || q.ufs.length !== 1))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 corrigir a data apaga o número",
+   "arquivo": "lib/dre-ie.js",
+   "de": "else if (mexe) delete x.numero;",
+   "para": "else delete x.numero;"
+  },
+  {
+   "nome": "m22 só o número não grava",
+   "arquivo": "lib/dre-ie.js",
+   "de": " && (!mexe || numero === (aberto.numero || ''))",
+   "para": ""
+  },
+  {
+   "nome": "m23 estragado no número passa",
+   "arquivo": "lib/dre-ie.js",
+   "de": "(p.numero === undefined || ehNumero(p.numero))",
+   "para": "true"
+  },
+  {
+   "nome": "m24 histórico sem o número",
+   "arquivo": "lib/dre-ie.js",
+   "de": "mexe ? { numero } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "m25 Não tem apaga sem perguntar",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "if (ocupado || ieSaindo || !Array.from(ieSel).some(ieAberta))",
+   "para": "if (true)"
+  },
+  {
+   "nome": "m26 a data de um estado vai pros outros",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "else if (iePosta && $('ie-dia').value === iePosta)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m27 confirma na escolha nova",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "|| ''; ieSaindo = false;",
+   "para": "|| '';"
   }
  ]
 }

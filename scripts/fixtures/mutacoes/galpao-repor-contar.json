@@ -8,7 +8,7 @@
     {
       "nome": "c1 a resposta sem o contar",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "json(res, 200, Object.assign(r, { bling: await blingDaResposta(b.sku, quem) }, contarNaReposicao(r.para.endereco)));",
+      "de": "json(res, 200, Object.assign(r, pw.aviso ? { peso_aviso: pw.aviso } : {}, { bling: await blingDaResposta(b.sku, quem) }, contarNaReposicao(r.para.endereco)));",
       "para": "json(res, 200, Object.assign(r, { bling: await blingDaResposta(b.sku, quem) }));"
     },
     {

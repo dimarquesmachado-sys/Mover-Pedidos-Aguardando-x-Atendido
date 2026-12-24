@@ -79,8 +79,8 @@
   {
    "nome": "t3 a que já passou aceita a peça sem peso",
    "arquivo": "lib/galpao-peso-trava.js",
-   "de": "  if (resto < 0) return { max: 0, chave };",
-   "para": "  if (false) return { max: 0, chave };"
+   "de": "  if (r.resto < 0) return { max: 0, chave: r.chave };",
+   "para": "  if (false) return { max: 0, chave: r.chave };"
   },
   {
    "nome": "t4 a conta decimal perde a última peça",
