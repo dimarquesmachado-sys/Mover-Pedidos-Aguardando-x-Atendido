@@ -116,6 +116,8 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     /* a prévia diz quando o cadastro à mão começa e acaba; o nome é o que a tela mostra (Codex #1642) */
     const ate = conf([t({ nome: 'CSLL', presuncao: 32, de: '2027-02', ate: '2027-04' })]), pv = fazer(novo(), { tributo: 'csll', de: '2027-01', campos: { acrescimo: 15 }, previa: true }, ate);
     assert.deepStrictEqual(pv.seguintes.map((x) => [x.de, x.texto.includes('presunção 32%')]), [['2027-02', true], ['2027-05', false]]);
+    const cedo = conf([t({ nome: 'CBS', percentual: 9, de: '2026-12' })]);
+    assert.deepStrictEqual(['2027-01', '2027-03', '2028-01'].map((m) => [no(a, m, 'cbs', cedo).modo, no(a, m, 'cbs', cedo).campos.percentual]), [['teste', 9], ['conta', 9], ['conta', 9]], 'começou antes da lei: vale quando ela liga');
     for (const c of T.cadastro()) assert.strictEqual(T.jaVemPronto(c.nome), c.nome);
     assert.strictEqual(no(a, '2027-01', 'pis-importacao', conf([t({ nome: 'PIS na importação', percentual: 3 })])).campos.percentual, 3);
     /* saiu do Presumido e voltou no mesmo ano: o buraco não é período nem virada */
@@ -171,6 +173,9 @@ const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P =
     assert.ok(DC.salvar(DC.arquivo(CACHE), { revisao: 1, config: emBranco }, 'chefe', QUANDO).ok);
     [st, c] = await ped('GET', '/dre-config-ler'); assert.deepStrictEqual(c.pendencias, []);
     assert.strictEqual((await ped('POST', '/dre-config-salvar', { revisao: 2, config: c.config }))[0], 200);
+    const novoPis = (o) => Object.assign({ nome: 'PIS', base: 'receita', presuncao: null, percentual: 2, periodo: 'mensal', de: '2028-01', ate: null }, o), meu = c.config.tributos[0];
+    for (const ts of [[Object.assign({}, meu, { ate: '2027-12' }), novoPis()], [meu, novoPis({ nome: 'Imposto de Renda' })], [Object.assign({}, meu, { nome: 'Cofins' })]])
+      assert.strictEqual((await ped('POST', '/dre-config-salvar', { revisao: 3, config: Object.assign({}, c.config, { tributos: ts }) }))[0], 400, 'ter um à mão não libera outro');
     fs.writeFileSync(T.arquivo(CACHE), '{');
     assert.strictEqual((await ped('GET', '/dre-tributos-ler'))[0], 500);
     assert.ok(/estragado/.test((await ped('GET', '/dre-config-ler'))[1].pendencias[0]), 'o que não leu é dito na configuração');

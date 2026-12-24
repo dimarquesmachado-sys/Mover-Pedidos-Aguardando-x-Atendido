@@ -80,8 +80,8 @@
   {
    "nome": "m13 o em branco à mão apaga o padrão",
    "arquivo": "lib/dre-tributos.js",
-   "de": "if (q.mao[k] !== null && tem(r.campos, k))",
-   "para": "if (tem(r.campos, k))"
+   "de": "if (q.mao[k] !== null && camposDe(t).includes(k))",
+   "para": "if (camposDe(t).includes(k))"
   },
   {
    "nome": "m14 não avisa da lei",
@@ -142,6 +142,18 @@
    "arquivo": "lib/checkout/painel/dre-configuracao.html",
    "de": "colado(u.ate, p.de) &&",
    "para": ""
+  },
+  {
+   "nome": "m24 à mão antes da lei some",
+   "arquivo": "lib/dre-tributos.js",
+   "de": "&& camposDe(t).includes(k)) {",
+   "para": "&& tem(r.campos, k)) {"
+  },
+  {
+   "nome": "m25 ter um libera outro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "!(t.id && jaTinha.get(t.id) === n)",
+   "para": "![...jaTinha.values()].includes(n)"
   }
  ]
 }
