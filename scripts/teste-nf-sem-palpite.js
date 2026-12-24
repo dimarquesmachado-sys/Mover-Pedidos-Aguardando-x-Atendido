@@ -111,6 +111,9 @@ const P = '/pedidos/vendas/';
     const vistos = [];
     r = await conferir({ CACHE_DIR: dir, ids: Object.keys(mem), man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async (id) => { vistos.push(String(id)); return { falhou: true }; } });
     assert.ok(vistos.length === MAX && vistos.some(i => !vistos1.includes(i)) && vistos[0] !== vistos1[0], 'a 2ª rodada tinha que seguir adiante na fila: ' + vistos.join(','));
+    /* a fila é de cada empresa: a de uma no meio não muda onde a outra continua */
+    const q = async (cache, n) => { const v = []; await conferir({ CACHE_DIR: cache, ids: Object.keys(mem).slice(0, n), max: 4, man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async (id) => { v.push(String(id)); return { falhou: true }; } }); return v.join(','); };
+    assert.deepStrictEqual([await q('/a', 12), await q('/b', 8), await q('/a', 12), await q('/b', 8), await q('/a', 12)], ['1,2,3,4', '1,2,3,4', '5,6,7,8', '5,6,7,8', '9,10,11,12'], 'cada empresa segue a fila dela');
     /* confirmar a mesma nota não apaga a chave/data que o resumo do Bling não trouxe */
     mem.c1 = { nf: { id: 7, chave: 'CH', dataEmissao: '2026-12-01', _criterio: 'faixa' } };
     await conferir({ CACHE_DIR: dir, ids: ['c1'], max: 1, man: {}, readJson: ler, writeJson: gravar, nfVinculadaAoPedido: async () => ({ nf: { id: 7, chave: null, dataEmissao: undefined, _criterio: 'direto' } }) });

@@ -98,14 +98,20 @@
   {
    "nome": "p17 a rodada não avança na fila (notas que falham prendem as outras)",
    "arquivo": "lib/checkout/nf-conferir-palpite.js",
-   "de": "_cursor = ini + r.olhados;",
-   "para": "_cursor = 0;"
+   "de": "_cursor.set(d.CACHE_DIR, ini + r.olhados);",
+   "para": "_cursor.set(d.CACHE_DIR, 0);"
   },
   {
    "nome": "p18 confirmar apaga o que o resumo não trouxe",
    "arquivo": "lib/checkout/nf-conferir-palpite.js",
    "de": "if (v.nf[k] !== null && v.nf[k] !== undefined)",
    "para": "if (true)"
+  },
+  {
+   "nome": "p19 a fila de uma empresa anda a da outra",
+   "arquivo": "lib/checkout/nf-conferir-palpite.js",
+   "de": "_cursor.set(d.CACHE_DIR, ini + r.olhados);",
+   "para": "for (const k of [d.CACHE_DIR, ..._cursor.keys()]) _cursor.set(k, ini + r.olhados);"
   }
  ]
 }
