@@ -39,7 +39,7 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   assert.ok(p1.ok && p1.previa && p1.enviado === false && p1.pode === true && /^[0-9a-f]{10}$/.test(p1.confirmar));
   assert.deepStrictEqual([m.posts().length, p1.vou_enviar.metodo, p1.vou_enviar.caminho, p1.estado_agora.configuracao], [0, 'POST', '/v1/account/release_report/config', 'não existe']);
   const corpo = p1.vou_enviar.corpo;
-  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily', value: 1 }, C.COLUNAS.length, { key: 'DATE' }]);
+  assert.deepStrictEqual([corpo.file_name_prefix, corpo.display_timezone, corpo.frequency, corpo.columns.length, corpo.columns[0]], ['liberacoes-amb', 'GMT-03', { hour: 0, type: 'daily', value: 0 }, C.COLUNAS.length, { key: 'DATE' }]);
   /* as colunas: o que identifica a venda e o imposto está; nada do pagador */
   for (const c of ['DESCRIPTION', 'NET_DEBIT_AMOUNT', 'TAXES_AMOUNT', 'TAX_DETAIL', 'ORDER_ID', 'SHIPPING_ID', 'PACK_ID']) assert.ok(C.COLUNAS.includes(c), c);
   for (const c of ['CARD_INITIAL_NUMBER', 'LAST_FOUR_DIGITS', 'PAYOUT_BANK_ACCOUNT_NUMBER', 'METADATA', 'SALE_DETAIL', 'ISSUER_NAME']) assert.ok(!C.COLUNAS.includes(c), c);
@@ -65,7 +65,7 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   const p2 = await C.previa(com(m, { de: '2026-10-01', ate: '2026-12-23' }), 'gerar');
   assert.deepStrictEqual([p2.pode, p2.vou_enviar.caminho, p2.vou_enviar.corpo], [true, '/v1/account/release_report', { begin_date: '2026-10-01T03:00:00Z', end_date: '2026-12-24T02:59:59Z' }]);
   const antes = m.pedidos.length;
-  for (const [de, ate, re] of [['', '', /AAAA-MM-DD/], ['2026-12-10', '2026-12-01', /antes/], ['2026-12-01', HOJE, /até ontem/], ['2026-01-01', '2026-12-23', /máximo/], ['2026-13-40', '2026-12-23', /AAAA-MM-DD/], ['01/12/2026', '2026-12-23', /AAAA-MM-DD/]]) {
+  for (const [de, ate, re] of [['', '', /AAAA-MM-DD/], ['2026-12-10', '2026-12-01', /antes/], ['2026-12-01', HOJE, /até ontem/], ['2026-01-01', '2026-12-23', /máximo/], ['2026-13-40', '2026-12-23', /AAAA-MM-DD/], ['2026-02-01', '2026-02-29', /AAAA-MM-DD/], ['2026-02-30', '2026-03-05', /AAAA-MM-DD/], ['01/12/2026', '2026-12-23', /AAAA-MM-DD/]]) {
     const r = await C.previa(com(m, { de, ate }), 'gerar'); assert.ok(r.ok === false && re.test(r.erro), de + ' ' + ate + ': ' + r.erro);
   }
   assert.strictEqual(m.pedidos.length, antes, 'período torto não fala com o Mercado Pago');
@@ -94,6 +94,9 @@ const com = (m, extra) => Object.assign({ token: TOKEN, fetch: m.fetch, empresa:
   const f = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': [500, { message: 'erro interno access_token=APP_USR-vazou' }] } });
   const pf = await C.previa(com(f), 'agendar');
   assert.ok(pf.pode === false && /não deu pra ler/.test(pf.motivo) && !JSON.stringify(pf).includes('APP_USR-vazou'));
+  const f1 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/config': [200, 'not JSON'] } });
+  const pf1 = await C.previa(com(f1), 'agendar');
+  assert.ok(pf1.pode === false && /legível/.test(pf1.motivo));
   const f2 = mp({ config: { scheduled: false }, respostas: { 'GET /v1/account/release_report/list': [200, { nao: 'lista' }] } });
   assert.ok((await C.previa(com(f2, { de: '2026-12-01', ate: '2026-12-02' }), 'gerar')).pode === false);
 

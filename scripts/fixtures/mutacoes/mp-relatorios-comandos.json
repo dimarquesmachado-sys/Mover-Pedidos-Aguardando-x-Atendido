@@ -56,8 +56,8 @@
     {
       "nome": "k9 GET que falhou deixa enviar",
       "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "if (!semConfig && cfg.erro) return { pode: false,",
-      "para": "if (false) return { pode: false,"
+      "de": "if (!semConfig && (cfg.erro ||",
+      "para": "if (false && (cfg.erro ||"
     },
     {
       "nome": "k10 lista ilegível deixa gerar",
@@ -142,6 +142,24 @@
       "arquivo": "lib/checkout/chat-analise.js",
       "de": "json(res, 200, confirmar ? await CMD.executar(dados, comando, confirmar) : await CMD.previa(dados, comando));",
       "para": "json(res, 200, await CMD.executar(dados, comando, confirmar));"
+    },
+    {
+      "nome": "k25 diário com value 1",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "type: 'daily', value: 0 }",
+      "para": "type: 'daily', value: 1 }"
+    },
+    {
+      "nome": "k26 config ilegível libera escrita",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "|| !(cfg.json && typeof cfg.json === 'object' && !Array.isArray(cfg.json))",
+      "para": ""
+    },
+    {
+      "nome": "k27 aceita dia que não existe",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "&& new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;",
+      "para": ";"
     }
   ]
 }
