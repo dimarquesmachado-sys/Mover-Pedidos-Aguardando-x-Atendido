@@ -998,7 +998,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script><script>/*{{PESO_MEDIDA_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -1487,6 +1487,7 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
     INV.caixaPMHtml(p) +   /* (22/12: ⚖️📏 o peso e a medida da CAIXA do produto em mais de um volume — o estoquista e o admin informam) */
+    PesoMedida.html(p, atual.defeito) +   /* (24/12: ⚠️ ATENÇÃO — o produto sem peso ou sem medida no Bling: pede uma vez, obrigatório) */
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
     /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
@@ -1494,7 +1495,7 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>' +   /* (10/12, v149: o quadro dela na largura do card) */
     '<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
     '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>';
-  saldoDepositos(p);
+  saldoDepositos(p); { const v = vezTela; PesoMedida.ler(p, atual.defeito, () => v === vezTela && escolhido === p); }   /* (24/12: o que veio da lista por nome) */
   /* (v149) o 🔖 da caixa de tamanho diferente aparece com o Sim (é caixa master) e some com o quadro dela aberto */
   ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null, verDif);
   /* o campo começa VAZIO (o que já está contado aparece acima): o 1º bipe é 1, e cada bipe soma 1 — nada pra
@@ -1623,6 +1624,11 @@ async function cadastrarCaixaNova(){
   if (!((comCodNova && pos === aqui) || (la && Array.isArray(la.lpn) && la.lpn.length)) && (igual(padrao.pecas, padrao.medida) || (converter && igual(converter.pecas, converter.medida)))) {
     msg('msgNova', '⚠️ essa é a caixa padrão do produto (' + pecas + ' peças, ' + MedidaCaixa.texto(medida) + ') — não precisa de código: lance no "Caixa master fechada? Sim", junto com as outras', 'erro'); return;
   }
+  /* 24/12 — ⚖️📏 o peso e a medida que faltam no Bling: vale a posição DA CAIXA, não a aberta (o Codex, #1687: a aberta pode ser da área de
+     defeito e a da caixa, não). Aberta na de defeito, a pergunta ainda não foi feita (`ler`) */
+  const defCaixa = ver && ver.endereco ? ver.defeito === true : pos === aqui && atual.defeito === true;
+  PesoMedida.ler(p, defCaixa, () => vez === vezTela && escolhido === p);
+  if (PesoMedida.pendente(p, defCaixa) && !(await pesoMedidaAntes(p, vez, pos, (t) => msg('msgNova', t, 'erro'), defCaixa))) return;
   const a = ver && ver.endereco ? await acimaDoBling(p, pecas * quantas, '', ver.defeito === true) : null;   /* (v151: as iguais somam; as daqui já estavam contadas) */
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
@@ -1777,6 +1783,15 @@ async function umEnvio(fn){
   enviando = true; vezEnvio = vezTela;
   try { await fn(); } finally { enviando = false; }
 }
+/* 24/12 — ⚖️📏 o produto sem peso ou sem medida no Bling (painel/peso-medida-galpao): o lançar só segue com eles informados (o dono:
+   "obrigatório") → true: segue; false: falta (o quadro diz o quê), já está gravando, ou a pessoa saiu da posição */
+async function pesoMedidaAntes(p, vez, cod, dizer, defeito){
+  const ok = await PesoMedida.garantir(p, defeito, () => vez === vezTela && escolhido === p);
+  if (vez !== vezTela) naoFoi(p.sku, cod);
+  else if (ok === false && escolhido === p) dizer('⚠️ antes, informe o peso e a medida do produto (no quadro ATENÇÃO)');
+  else if (ok) dizer('');
+  return ok === true;
+}
 async function lancar(){
   if (!escolhido || !atual) return;
   const v = $('fQtd').value.trim();
@@ -1791,6 +1806,7 @@ async function lancar(){
   if (sol.erro) { aviso($('msgQtd'), '⚠️ ' + sol.erro, 'erro'); return; }
   const pc = master ? porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd - sol.soltas, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
   if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
+  if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) && !(await pesoMedidaAntes(p, vez, cod, (t) => aviso($('msgQtd'), t, 'erro'), atual.defeito))) return;
   const vai = () => umEnvio(async () => {
     if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */
     const a = await acimaDoBling(p, qtd, cod);
@@ -2543,6 +2559,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
   else if (a === 'cxpm') { const c = $('cxPM') && $('cxPM').querySelector('.cx-pm-campos'); if (c) { c.hidden = !c.hidden; if (!c.hidden) c.querySelector('.pm-kg').focus(); } }   /* (22/12: ⚖️📏 da caixa do volume) */
   else if (a === 'cxpm-salvar') salvarCaixaPM();
+  else if (a === 'pm-confirmo') { const p = escolhido, v = vezTela; if (p && atual) PesoMedida.garantir(p, false, () => v === vezTela && escolhido === p, true); }   /* (24/12: mediu de novo) */
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
   else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */ else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);   /* (v155: ✅ Etiquetei o EAN) */

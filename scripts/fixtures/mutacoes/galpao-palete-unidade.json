@@ -28,8 +28,8 @@
   {
    "nome": "u4 medidaDaPeca devolve a guardada (não uma cópia)",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "return x && x.medida ? Object.assign({}, x.medida) : null;",
-   "para": "return x && x.medida ? x.medida : null;"
+   "de": "if (x && x.medida) return Object.assign({}, x.medida);",
+   "para": "if (x && x.medida) return x.medida;"
   },
   {
    "nome": "u5 medidaDaPeca sem o código",
