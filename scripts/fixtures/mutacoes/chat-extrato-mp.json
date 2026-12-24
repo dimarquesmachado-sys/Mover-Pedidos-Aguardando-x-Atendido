@@ -1,0 +1,285 @@
+{
+  "origem": "O extrato do Mercado Pago como consulta de leitura (24/12/2026) — o dono: \"pq vc nao puxa e cruza sempre c mercado pago?\" … \"então checa tudo\"",
+  "_nota": "lib/checkout/chat-extrato-mp.js e a entrada no chat-olhos",
+  "testes": [
+    "scripts/teste-chat-extrato-mp.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "x1 saldo inicial e total entram como lançamento",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (cel(l, TEXTO.tipo) !== 'release') { fora++; continue; }",
+      "para": "if (false) { fora++; continue; }"
+    },
+    {
+      "nome": "x2 relatórios sobrepostos somam em dobro",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const [fica, outro] = grupo.length > ja.length ? [grupo, ja] : [ja, grupo];",
+      "para": "const [fica, outro] = [ja.concat(grupo), []];"
+    },
+    {
+      "nome": "x3 linhas iguais do mesmo relatório viram uma",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "for (const grupo of porId.values()) for (const x of grupo) lidas.push(Object.assign({}, x));",
+      "para": "for (const grupo of porId.values()) for (const x of grupo.slice(0, 1)) lidas.push(Object.assign({}, x));"
+    },
+    {
+      "nome": "x4 valor ilegível vira zero calado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (n == null) { ilegiveis++; x[nome] = null; } else",
+      "para": "if (n == null) { x[nome] = 0; } else"
+    },
+    {
+      "nome": "x5 lançamento sem dia entra no período",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!x.dia) { semDia++; continue; }",
+      "para": "if (!x.dia) { semDia++; x.dia = per.de; }"
+    },
+    {
+      "nome": "x6 o período não corta pelo dia",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x.dia >= per.de && x.dia <= per.ate) todas.push(x);",
+      "para": "todas.push(x);"
+    },
+    {
+      "nome": "x7 dia em UTC em vez de Brasília",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "new Date(t).toLocaleString('sv-SE', { timeZone: TZ }).slice(0, 10)",
+      "para": "new Date(t).toISOString().slice(0, 10)"
+    },
+    {
+      "nome": "x8 dias sem relatório não são ditos",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.sem.length) av.push(",
+      "para": "if (false) av.push("
+    },
+    {
+      "nome": "x9 relatório pendente ou apagado é lido",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "|| !PRONTO.includes(x.status)) continue;",
+      "para": ") continue;"
+    },
+    {
+      "nome": "x10 nome de arquivo sem conferência",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!x || typeof x !== 'object' || !NOME_ARQUIVO.test(String(x.file_name || '')) ||",
+      "para": "if (!x || typeof x !== 'object' ||"
+    },
+    {
+      "nome": "x11 lista ilegível vira 'nenhum relatório'",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!Array.isArray(j)) return { erro: 'a lista de relatórios não veio como lista' };",
+      "para": "if (!Array.isArray(j)) j = [];"
+    },
+    {
+      "nome": "x12 falha da lista vira 'nenhum relatório'",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "  if (r.erro) return { erro: r.erro };\n  let j = null;",
+      "para": "  if (r.erro) return { lista: [], na_conta: 0 };\n  let j = null;"
+    },
+    {
+      "nome": "x13 arquivo que falhou some sem aviso",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.falharam.length) av.push(",
+      "para": "if (false) av.push("
+    },
+    {
+      "nome": "x14 arquivo sem as colunas é aceito",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (falta.length) return { erro:",
+      "para": "if (false) return { erro:"
+    },
+    {
+      "nome": "x15 a lista de uma empresa serve pra outra",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const chave = String(o.empresa);\n  const g = _listas.get(chave);",
+      "para": "const chave = 'todas';\n  const g = _listas.get(chave);"
+    },
+    {
+      "nome": "x16 a lista é pedida a cada consulta",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (g && agora - g.ts < LISTA_VALE_MS && agora >= g.ts) return g.v;",
+      "para": "if (false) return g.v;"
+    },
+    {
+      "nome": "x17 a lista nunca é pedida de novo",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (g && agora - g.ts < LISTA_VALE_MS && agora >= g.ts) return g.v;",
+      "para": "if (g) return g.v;"
+    },
+    {
+      "nome": "x18 o arquivo não fica no disco",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "fs.writeFileSync(tmp, r.buf); fs.renameSync(tmp, arq);",
+      "para": "void tmp;"
+    },
+    {
+      "nome": "x19 arquivo ilegível é guardado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "    if (t.erro) return t;                       /* arquivo que não se lê não é guardado */\n",
+      "para": "    if (t.erro) { try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(arq, r.buf); } catch (e) { /* */ } return t; }\n"
+    },
+    {
+      "nome": "x20 a venda não é achada pelo pacote",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
+      "para": "x.venda === id || x.remessa === id || x.referencia === id"
+    },
+    {
+      "nome": "x21 a venda não é achada pelo envio",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
+      "para": "x.venda === id || x.pacote === id || x.referencia === id"
+    },
+    {
+      "nome": "x22 número de venda sem conferência",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!id) throw new Error('venda inválida",
+      "para": "if (false) throw new Error('venda inválida"
+    },
+    {
+      "nome": "x23 lançamento sem venda some do venda a venda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "x.remessa ? 'envio:' + x.remessa : x.movimento ? 'movimento:' + x.movimento : null);",
+      "para": "x.remessa ? 'envio:' + x.remessa : null);"
+    },
+    {
+      "nome": "x24 o filtro do venda a venda não filtra",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (filtro) vendas = vendas.filter(",
+      "para": "if (false) vendas = vendas.filter("
+    },
+    {
+      "nome": "x25 o líquido da venda soma em vez de subtrair",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "{ liquido: r2(v.s.credito - v.s.debito),",
+      "para": "{ liquido: r2(v.s.credito + v.s.debito),"
+    },
+    {
+      "nome": "x26 sem token fala com o MP assim mesmo",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!token) return { disponivel: false, motivo: 'esta loja não tem o acesso",
+      "para": "if (false) return { disponivel: false, motivo: 'esta loja não tem o acesso"
+    },
+    {
+      "nome": "x27 o erro leva o token",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (r.erro) return { http: r.http, erro: SONDA.semSegredo(r.erro) };",
+      "para": "if (r.erro) return { http: r.http, erro: r.erro };"
+    },
+    {
+      "nome": "x28 o resumo de uma descrição sem o dia a dia",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (filtro) { const ds = Array.from(porDia.keys()).sort();",
+      "para": "if (false) { const ds = Array.from(porDia.keys()).sort();"
+    },
+    {
+      "nome": "x29 hoje sem aviso",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (per.ate >= a.hoje) av.push(",
+      "para": "if (false) av.push("
+    },
+    {
+      "nome": "x30 nenhum relatório no período vira resumo vazio",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!a.usados.length && !a.falharam.length) return { disponivel: false,",
+      "para": "if (false) return { disponivel: false,"
+    },
+    {
+      "nome": "x31 a consulta sai dos olhos",
+      "arquivo": "lib/checkout/chat-olhos.js",
+      "de": "  EXT.FERRAMENTA,\n];",
+      "para": "];"
+    },
+    {
+      "nome": "x32 dia coberto em parte passa por inteiro",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!tocou) sem.push(d); else if (ate < z) parciais.push(d);",
+      "para": "if (!tocou) sem.push(d);"
+    },
+    {
+      "nome": "x34 buraco de horas passa como emenda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (i <= ate + 1000 && f > ate) ate = f;",
+      "para": "if (f > ate) ate = f;"
+    },
+    {
+      "nome": "x35 coluna de tarifa ausente vira zero",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "tarifa: falta('tarifa') ? null : r2(s.tarifa),",
+      "para": "tarifa: r2(s.tarifa),"
+    },
+    {
+      "nome": "x36 coluna de envio ausente vira zero",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "envio: falta('envio') ? null : r2(s.envio) };",
+      "para": "envio: r2(s.envio) };"
+    },
+    {
+      "nome": "x37 coluna ausente sem aviso",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.semColuna.length) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "x38 lançamento só com o envio não é ligado à venda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const v = unico(vendaDaRemessa, x.remessa) || unico(vendaDoPacote, x.pacote); if (v) {",
+      "para": "const v = null; if (v) {"
+    },
+    {
+      "nome": "x39 envio com duas vendas é adivinhado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "return s && s.size === 1 ? Array.from(s)[0] : null; };",
+      "para": "return s && s.size >= 1 ? Array.from(s)[0] : null; };"
+    },
+    {
+      "nome": "x40 a ligação só olha as linhas do período",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "  ligarPelaRemessa(lidas);\n  const todas = []; let semDia = 0;\n  for (const x of lidas) { if (!x.dia) { semDia++; continue; } if (x.dia >= per.de && x.dia <= per.ate) todas.push(x); }",
+      "para": "  const todas = []; let semDia = 0;\n  for (const x of lidas) { if (!x.dia) { semDia++; continue; } if (x.dia >= per.de && x.dia <= per.ate) todas.push(x); }\n  ligarPelaRemessa(todas);"
+    },
+    {
+      "nome": "x41 sem prazo total",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (resta < MINIMO_PRA_OUTRO_MS) { semTempo++; continue; }",
+      "para": "if (false) { semTempo++; continue; }"
+    },
+    {
+      "nome": "x42 o que não foi baixado não é dito",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.semTempo) av.push(",
+      "para": "if (false) av.push("
+    },
+    {
+      "nome": "x43 a impressão inclui coluna opcional (relatórios com colunas diferentes dobram)",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const IDENTIDADE = ['DATE', 'SOURCE_ID', 'DESCRIPTION', 'NET_CREDIT_AMOUNT', 'NET_DEBIT_AMOUNT', 'ORDER_ID', 'PACK_ID', 'SHIPPING_ID', 'EXTERNAL_REFERENCE'];",
+      "para": "const IDENTIDADE = ['DATE', 'SOURCE_ID', 'DESCRIPTION', 'NET_CREDIT_AMOUNT', 'NET_DEBIT_AMOUNT', 'ORDER_ID', 'PACK_ID', 'SHIPPING_ID', 'EXTERNAL_REFERENCE', 'MP_FEE_AMOUNT'];"
+    },
+    {
+      "nome": "x44 o que o outro relatório traz não é aproveitado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x[k] === undefined || (x[k] === null && y[k] != null)) x[k] = y[k]; });",
+      "para": "void k; });"
+    },
+    {
+      "nome": "x45 lançamento sem a coluna em lugar nenhum não acusa",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "for (const x of todas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);",
+      "para": "void semColuna;"
+    },
+    {
+      "nome": "x47 o aviso de coluna ausente olha lançamento de fora do período",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "for (const x of todas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);",
+      "para": "for (const x of lidas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);"
+    },
+    {
+      "nome": "x48 lançamento sem a coluna soma zero calado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x[n] === undefined) s.sem[n] = (s.sem[n] || 0) + 1; else if (x[n] != null) s[n] += x[n];",
+      "para": "if (x[n] != null) s[n] += x[n];"
+    }
+  ]
+}
