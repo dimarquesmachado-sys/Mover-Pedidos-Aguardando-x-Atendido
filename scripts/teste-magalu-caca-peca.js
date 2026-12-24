@@ -69,9 +69,12 @@ function cenario() {
     /* 16/11 (P1-4): a peça ganhou o que o código antigo não tinha — a FONTE da comissão e do frete por linha, a contagem do
        financeiro e o refazer de provisórios. A paridade com o antigo vale pro resto: tiro esses campos dos dois lados aqui
        (e do log: o filtro novo do refazer e os campos novos no corpo gravado); o que é novo é provado em teste-fonte-financeira */
-    const P14 = ['em', 'fim', 'financeiro', 'comissao_fonte', 'frete_fonte', 'aviso_financeiro', 'refazer_sem_melhora', 'refazer_divergentes'];
+    /* 23/12 (o dia de Brasília, scripts/teste-magalu-caca-dia-brasilia.js): a peça também ganhou a conferência dos dias
+       vizinhos (um GET a mais e o contador `ja_no_bling_vizinho`) e pede a lista à rota até o dia seguinte em UTC — fora da
+       paridade com o antigo pelo mesmo motivo: é novo, e é provado no teste dele */
+    const P14 = ['em', 'fim', 'financeiro', 'comissao_fonte', 'frete_fonte', 'aviso_financeiro', 'refazer_sem_melhora', 'refazer_divergentes', 'ja_no_bling_vizinho'];
     const sem = (o) => JSON.parse(JSON.stringify(o, (k, v) => (P14.includes(k) ? undefined : v)));
-    const semLog = (log) => log.map((l) => l.replace(/,comissao_fonte\.is\.null,frete_fonte\.is\.null,comissao_fonte\.neq\.real,frete_fonte\.neq\.real/g, '').replace(/&select=numero_loja,sku&/g, '&select=numero_loja&').replace(/,"(?:comissao_fonte|frete_fonte)":"[a-z]+"/g, ''));   /* o refazer passou a ler o sku do alvo (Codex #917) */
+    const semLog = (log) => log.filter((l) => !/&select=numero_loja,numero_pedido,data_venda&/.test(l)).map((l) => l.replace(/(pedidos-do-dia\?[^ ]*&ate=)\d{4}-\d{2}-\d{2}/, '$1*')).map((l) => l.replace(/,comissao_fonte\.is\.null,frete_fonte\.is\.null,comissao_fonte\.neq\.real,frete_fonte\.neq\.real/g, '').replace(/&select=numero_loja,sku&/g, '&select=numero_loja&').replace(/,"(?:comissao_fonte|frete_fonte)":"[a-z]+"/g, ''));   /* o refazer passou a ler o sku do alvo (Codex #917) */
     const roda = async (qual, fn) => {
       const c = cenario();
       const m = qual === 'antigo' ? criarAntigo(c.dep)
