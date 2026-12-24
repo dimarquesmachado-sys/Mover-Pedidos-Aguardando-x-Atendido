@@ -32,7 +32,7 @@
   {
    "nome": "o resto é pedido com o limite cheio",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "'&limit=' + (_querN - periodos.length);",
+   "de": "'&limit=' + Math.min(12, _querN - periodos.length);",
    "para": "'&limit=' + _querN;"
   },
   {
@@ -106,6 +106,18 @@
    "arquivo": "lib/checkout/ml-billing.js",
    "de": "const _querN = _total == null ? maxPeriodos : Math.min(maxPeriodos, _total);",
    "para": "const _querN = maxPeriodos;"
+  },
+  {
+   "nome": "a lista é pedida inteira de uma vez (mais de 12)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _limLista = Math.min(12, maxPeriodos);",
+   "para": "const _limLista = maxPeriodos;"
+  },
+  {
+   "nome": "o resto da lista é pedido sem o teto de 12",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "'&limit=' + Math.min(12, _querN - periodos.length);",
+   "para": "'&limit=' + (_querN - periodos.length);"
   }
  ]
 }
