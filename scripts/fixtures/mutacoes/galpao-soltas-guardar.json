@@ -1,0 +1,172 @@
+{
+ "origem": "WMS 6g4d (23/12) — o 📥 Guardar da peça solta junto das 📦 caixas fechadas do produto, embaixo (D22, o dono: \"se tiver caixa fechada embaixo e espaço disponível, pede pra colocar junto sim, é melhor\"); no alto, não",
+ "testes": [
+  "scripts/teste-galpao-soltas-guardar.js",
+  "scripts/teste-galpao-guardar-onde.js",
+  "scripts/teste-galpao-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 embaixo, a marca das caixas cai (como antes)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (o.junto === true) Object.assign(c, { master: true, por_caixa: pcIt, medida: it.medida, soltas: q });",
+   "para": "      if (false) Object.assign(c, { master: true, por_caixa: pcIt, medida: it.medida, soltas: q });"
+  },
+  {
+   "nome": "g2 no alto, a peça solta entra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (o.junto === false) return { ok: false, alto: true,",
+   "para": "      if (false) return { ok: false, alto: true,"
+  },
+  {
+   "nome": "g3 sem saber a zona, guarda junto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (o.junto === true) Object.assign(c,",
+   "para": "      if (o.junto !== false) Object.assign(c,"
+  },
+  {
+   "nome": "g4 sem saber a zona, recusa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (o.junto === false) return { ok: false, alto: true,",
+   "para": "      if (o.junto !== true) return { ok: false, alto: true,"
+  },
+  {
+   "nome": "g5 a caixa inteira no alto é recusada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (it && it.master === true && pcIt && !FormaItem.soltasDe(it) && it.qtd > 0 && it.qtd % pcIt === 0 && q % pcIt !== 0) {",
+   "para": "    if (it && it.master === true && pcIt && !FormaItem.soltasDe(it) && it.qtd > 0 && it.qtd % pcIt === 0) {"
+  },
+  {
+   "nome": "g7 a medida da caixa se perde ao guardar junto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ master: true, por_caixa: pcIt, medida: it.medida, soltas: q });",
+   "para": "{ master: true, por_caixa: pcIt, soltas: q });"
+  },
+  {
+   "nome": "r1 a rota não diz a zona ao estoque",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "motivo, junto: junto === true ? true : junto === false ? false : undefined,",
+   "para": "motivo,"
+  },
+  {
+   "nome": "r2 o alto responde como erro comum (400, sem a marca)",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (!r.ok && r.alto) return falha(409, { alto: true, erro: r.erro });",
+   "para": "    if (false) return falha(409, { alto: true, erro: r.erro });"
+  },
+  {
+   "nome": "r3 a zona que quebra derruba o guardar",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    let junto; try { junto = embaixoDe(ps.codigo); } catch (e) { junto = null; }",
+   "para": "    let junto; junto = embaixoDe(ps.codigo);"
+  },
+  {
+   "nome": "r4 o alto conta como embaixo",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? true : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;",
+   "para": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 || GW.ZONAS_ALTO.indexOf(z) >= 0 ? true : null;"
+  },
+  {
+   "nome": "r5 o chão conta como alto",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? true : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;",
+   "para": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? false : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;"
+  },
+  {
+   "nome": "r6 a resposta não diz as soltas",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "r.item && r.item.master === true && r.item.soltas > 0 ? { soltas: r.item.soltas, por_caixa: r.item.por_caixa } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "s1 a sugestão não junta (a trava de antes)",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    const junto = !especial && dele.length > 0 && dele.every(juntoDasCaixas);",
+   "para": "    const junto = false;"
+  },
+  {
+   "nome": "s2 a posição especial recebe a solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    const junto = !especial && dele.length > 0 && dele.every(juntoDasCaixas);",
+   "para": "    const junto = dele.length > 0 && dele.every(juntoDasCaixas);"
+  },
+  {
+   "nome": "s3 a caixa fechada (a reserva) ganha a marca junto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "  const juntoDasCaixas = (it) => parte === 'solta' && it.master === true",
+   "para": "  const juntoDasCaixas = (it) => it.master === true"
+  },
+  {
+   "nome": "s4 a master sem as peças por caixa junta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": " && !it.lpn && Number.isInteger(it.por_caixa) && it.por_caixa >= 2\n    && FormaItem.formaDoItem(it).caixas > 0;",
+   "para": " && !it.lpn;"
+  },
+  {
+   "nome": "s5 a conta que não fecha junta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    && FormaItem.formaDoItem(it).caixas > 0;",
+   "para": "    && true;"
+  },
+  {
+   "nome": "s6 a solta junto das caixas antes da solta com a solta",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    || (a.junto === true) - (b.junto === true) ",
+   "para": "    || (b.junto === true) - (a.junto === true) "
+  },
+  {
+   "nome": "s7 o porquê não diz que é junto das caixas",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": "    const motivo = q.junto === true ? 'junto das 📦 caixas fechadas desse produto (' + q.tem + ' lá)'",
+   "para": "    const motivo = false ? 'junto das 📦 caixas fechadas desse produto (' + q.tem + ' lá)'"
+  },
+  {
+   "nome": "s8 a sugestão não leva a marca junto",
+   "arquivo": "lib/galpao-guardar-onde.js",
+   "de": ", q.junto === true ? { junto: true } : {});\n  });",
+   "para": ");\n  });"
+  },
+  {
+   "nome": "l1 o detalhe das casas não leva as soltas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    it.master === true && Number.isInteger(it.soltas) && it.soltas > 0 ? { soltas: it.soltas } : {});",
+   "para": "    {});"
+  },
+  {
+   "nome": "l2 o lugar que sobra ignora as caixas (a conta de antes)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        const cx = parte === 'solta' ? dele.find((it) => it.master === true) : null;",
+   "para": "        const cx = null;"
+  },
+  {
+   "nome": "l3 o lugar que sobra não desconta as soltas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "1 - f.caixas / cabemCx)) - f.soltas);",
+   "para": "1 - f.caixas / cabemCx)));"
+  },
+  {
+   "nome": "l4 a caixa sem medida vira número",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if (!(cabemCx > 0)) return null;",
+   "para": "          if (!(cabemCx > 0)) return cab;"
+  },
+  {
+   "nome": "l5 cheia de caixas ainda cabe",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "          if (sobra === 0) return 0;\n          return ali.length > dele.length ? null : sobra;",
+   "para": "          return ali.length > dele.length ? null : sobra || cab;"
+  },
+  {
+   "nome": "l6 a medida da caixa do produto não vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m = cx.medida || (pr.caixa && pr.caixa.medida) || null;",
+   "para": "m = cx.medida || null;"
+  },
+  {
+   "nome": "t1 a tela não diz que ficou junto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (r.soltas > 0) aviso += ' — 🧩 junto das caixas fechadas ('",
+   "para": "    if (false) aviso += ' — 🧩 junto das caixas fechadas ('"
+  }
+ ]
+}

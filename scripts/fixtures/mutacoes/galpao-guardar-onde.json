@@ -241,7 +241,7 @@
   {
    "nome": "l30 a forma não confere",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "    if (!dele.every(mesmaForma)) {",
+   "de": "    if (!junto && !dele.every(mesmaForma)) {",
    "para": "    if (false) {"
   },
   {
