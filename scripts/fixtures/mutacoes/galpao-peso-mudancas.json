@@ -168,6 +168,30 @@
    "arquivo": "lib/galpao-reposicao.js",
    "de": "pesos.cabe(c.codigo, de, kgDe(c.sku, de))",
    "para": "pesos.cabe(c.codigo, de, kgDe(c.sku, c.codigo))"
+  },
+  {
+   "nome": "f1 o fazer não relê a vizinha (o Codex, #1719)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pw = await conferirPeso(quem, para.endereco.codigo, entra, de.endereco.codigo);",
+   "para": "pw = { passa: true };"
+  },
+  {
+   "nome": "f2 o fazer fora da fila da trava (o Codex, #1719)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const r = await TP.comTrava(TP.chaveDa(para.endereco.codigo), async () => {",
+   "para": "const r = await TP.comTrava(null, async () => {"
+  },
+  {
+   "nome": "f3 o envio repetido na fila confere de novo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "sku: b.sku, caixa: b.caixa, envio: b.envio });\n          if (rj) return rj;",
+   "para": "sku: b.sku, caixa: b.caixa, envio: b.envio });\n          if (false) return rj;"
+  },
+  {
+   "nome": "f4 a caixa que mudou de tamanho abre sem conferir",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (cx2 && cx2.pecas !== entra.qtd)",
+   "para": "if (false)"
   }
  ]
 }

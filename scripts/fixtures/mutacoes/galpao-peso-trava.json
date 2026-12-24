@@ -57,8 +57,8 @@
   {
    "nome": "w11 o mover não diz o aviso",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "Object.assign(r, pw.aviso ? { peso_aviso: pw.aviso } : {}, { bling:",
-   "para": "Object.assign(r, {}, { bling:"
+   "de": "Object.assign(r, pw.aviso ? { peso_aviso: pw.aviso } : {}, { bling: await blingDaResposta(body.sku",
+   "para": "Object.assign(r, {}, { bling: await blingDaResposta(body.sku"
   },
   {
    "nome": "w13 o guardar confere sem a quantidade",
@@ -135,8 +135,8 @@
   {
    "nome": "w22 a repetição dentro da fila é conferida de novo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "          if (rj) return rj;\n",
-   "para": ""
+   "de": "envio: body.envio, forma: body.forma });\n          if (rj) return rj;\n",
+   "para": "envio: body.envio, forma: body.forma });\n"
   },
   {
    "nome": "w23 o mover tudo leva o que mudou",

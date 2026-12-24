@@ -131,7 +131,7 @@ const pesoDe = (tab) => (c) => (tab[c] ? { chave: tab[c][0], resto: tab[c][1], c
     blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (c) => defeitos.has(c), vizinha: viz, posicaoNaPlanta: () => ({ existe: true }), erroDaPlanta: () => null });
   let vizinha = null, noMeio = null;
   const hGood = R.criar(ctxDe(good, 'good', 'GOOD Import', () => null)), hGira = R.criar(ctxDe(gira, 'girassol', 'Magazine Girassol', () => vizinha));
-  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => { const r = await hGood.atender(...a); if (noMeio) { const f = noMeio; noMeio = null; f(); } return r; } } };
+  vizinha = { id: 'good', nome: 'GOOD Import', local: { atender: async (...a) => { const r = await hGood.atender(...a); if (noMeio && (!noMeio.na || noMeio.na === a[1])) { const f = noMeio; noMeio = null; f(); } return r; } } };
   const chamar = async (rota, corpo) => { const res = {}; await hGira({ headers: { cookie: 'x' }, corpo }, res, new URL('http://x/girassol/localizacao-' + rota), corpo ? 'POST' : 'GET'); return res; };
   const conta = async () => { const r = await chamar('reposicao'); assert.strictEqual(r.st, 200, JSON.stringify(r.o)); const x = r.o.reposicoes[0]; return [x.motivo, x.descer.length, x.avisos.filter((a) => /⚖️/.test(a)).length]; };
   /* 2 kg dela + 20 kg da BROCA da GOOD, no outro lugar da bandeja: sobram 28 kg = 2 caixas de 10 (a fila e o mínimo pedem 4) */
@@ -158,11 +158,31 @@ const pesoDe = (tab) => (c) => (tab[c] ? { chave: tab[c][0], resto: tab[c][1], c
   assert.deepStrictEqual(await conta(), ['nao_cabe', 0, 1]);
   r = await chamar('repor', { sku: 'LUM', de: 'A-02-03-01', para: 'G-03-02-01' });
   assert.ok(r.st === 409 && /passaria do limite de peso — nada foi aberto/.test(r.o.erro), JSON.stringify(r.o));
-  /* saiu o defeito: cabe uma, e o fazer abre */
+  /* saiu o defeito: cabe uma */
   def(eo, 'G-03-02-03', 'BROCA', 0);
-  r = await chamar('repor', { sku: 'LUM', de: 'A-02-03-01', para: 'G-03-02-01' });
-  assert.strictEqual(r.st, 200, JSON.stringify(r.o));
-  assert.strictEqual(eg.doEndereco('G-03-02-01').itens[0].qtd, 21);
+  /* (o Codex, #1719) a GOOD pôs mais 20 kg na bandeja DEPOIS de responder: o fazer relê a vizinha e recusa — nada é aberto */
+  const LUM = { sku: 'LUM', de: 'A-02-03-01', para: 'G-03-02-01' }, naCasa = () => eg.doEndereco('G-03-02-01').itens[0].qtd;
+  noMeio = () => def(eo, 'G-03-02-02', 'BROCA', 4);
+  r = await chamar('repor', LUM);
+  assert.deepStrictEqual([r.st, r.o.peso, r.o.limite, naCasa()], [409, true, 50, 11], JSON.stringify(r.o));
+  assert.ok(/\(nada foi aberto\)$/.test(r.o.erro), r.o.erro);
+  def(eo, 'G-03-02-02', 'BROCA', 2);
+  /* a caixa trocada por outra, de outro tamanho, enquanto o peso era conferido: confere de novo (nada é aberto) */
+  noMeio = Object.assign(() => def(eg, 'A-02-03-01', 'LUM', 40, { master: true, por_caixa: 8, medida: CX }), { na: '/localizacao-ver' });
+  r = await chamar('repor', LUM);
+  assert.ok(r.st === 409 && /a caixa mudou enquanto o peso era conferido/.test(r.o.erro) && naCasa() === 11, JSON.stringify(r.o));
+  def(eg, 'A-02-03-01', 'LUM', 40, { master: true, por_caixa: 10, medida: CX });
+  /* e espera quem está mexendo na mesma bandeja (a fila da trava): a GOOD ainda grava quando o fazer chega */
+  { let solta; const segura = T.comTrava(T.chaveDa('G-03-02-02'), async () => { await new Promise((f) => { solta = f; }); def(eo, 'G-03-02-02', 'BROCA', 4); });
+    const espera = chamar('repor', LUM);
+    await new Promise((f) => setTimeout(f, 80));
+    assert.strictEqual(naCasa(), 11, 'não passa na frente');
+    solta(); await segura; r = await espera;
+    assert.deepStrictEqual([r.st, r.o.peso, naCasa()], [409, true, 11], JSON.stringify(r.o));
+    def(eo, 'G-03-02-02', 'BROCA', 2); }
+  /* cabe: abre. O mesmo envio duas vezes ao mesmo tempo: uma caixa só */
+  { const com = Object.assign({ envio: 'env-peso-0001' }, LUM), [a, b] = await Promise.all([chamar('repor', com), chamar('repor', com)]);
+    assert.deepStrictEqual([a.st, b.st, naCasa(), [a, b].filter((x) => x.o.repetido).length], [200, 200, 21, 1], JSON.stringify([a.o, b.o])); }
   _fim = true;
   console.log('ok — ⚖️ a reposição, o juntar e a troca não oferecem a posição que passaria do limite de peso (as duas empresas, a bandeja inteira, a área de defeito; o peso que não se sabe não tira nada)');
 })().catch((e) => { console.error(e); process.exit(1); });
