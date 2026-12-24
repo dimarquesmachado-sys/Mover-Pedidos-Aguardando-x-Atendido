@@ -1,0 +1,39 @@
+{
+  "origem": "A taxa de parcelamento paga pelo comprador fora da comissão do pedido (23/12/2026) — telas de venda da AMBTotal mandadas pelo dono",
+  "_nota": "lib/ml-billing-mapa.js e o leitor das vendas diretas do backfill-motor",
+  "testes": [
+    "scripts/teste-ml-billing-mapa.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "b1 parcelamento do comprador volta pra comissão",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "return !(categoria === 'parcelamento' && PARCELAMENTO_DO_COMPRADOR.test(String(texto || '')));",
+      "para": "return true;"
+    },
+    {
+      "nome": "b2 todo parcelamento sai da comissão",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "categoria === 'parcelamento' && PARCELAMENTO_DO_COMPRADOR.test(String(texto || ''))",
+      "para": "categoria === 'parcelamento'"
+    },
+    {
+      "nome": "b3 índice da regra antiga reaproveitado",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "m.com && m.fre && m.versao === VERSAO_DO_MAPA",
+      "para": "m.com && m.fre"
+    },
+    {
+      "nome": "b4 o mapa não lê o texto da linha",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "entraNaComissao(cat, mt ? mt[1] : '')",
+      "para": "entraNaComissao(cat, '')"
+    },
+    {
+      "nome": "b5 vendas diretas fora da regra única",
+      "arquivo": "lib/checkout/backfill-motor.js",
+      "de": "if (require('../ml-billing-mapa').entraNaComissao(t.c, t.t)) comDe[t.o]",
+      "para": "if (t.c !== 'frete') comDe[t.o]"
+    }
+  ]
+}
