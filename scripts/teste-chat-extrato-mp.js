@@ -256,6 +256,17 @@ function mundo(extra) {
     /* a ligação vale mesmo quando o pagamento foi liberado FORA do período pedido (o relatório lido o traz) */
     const soDia3 = await E.consultar(g2.o, { de: '2026-12-03', ate: '2026-12-03', por_venda: true });
     assert.deepStrictEqual(soDia3.vendas.map((x) => [x.venda, x.liquido]), [[null, -7], [VA, -5]]);
+
+    /* (Codex #1707) o caminho inverso: o reembolso que só traz a VENDA entra na busca pelo pacote e pelo envio dela */
+    const VD = '2000020300000021', PD = '2000016500000021';
+    const rev = [CAB,
+      L('2026-12-02T10:00:00.000-03:00', '1', 'payment', '100.00', '0.00', '100.00', '0.00', '0.00', '555003', VD, PD),
+      L('2026-12-03T10:00:00.000-03:00', '2', 'refund', '0.00', '40.00', '-40.00', '0.00', '0.00', '', VD, ''),
+    ].join('\n') + '\n';
+    const g3 = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': rev }) });
+    const liq = [];
+    for (const id of [VD, PD, '555003']) liq.push((await E.consultar(g3.o, { de: '2026-12-01', ate: '2026-12-06', venda: id })).liquido);
+    assert.deepStrictEqual(liq, [60, 60, 60]);
   }
 
   /* 12. (Codex #1707) o prazo é da consulta INTEIRA: relatório que não coube não é baixado agora, e é dito */
