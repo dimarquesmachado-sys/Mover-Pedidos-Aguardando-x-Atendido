@@ -238,7 +238,7 @@ export default [
   },
   { // 24/12: o peso e a medida do produto usa o que a tela declara
     files: [PESO_MEDIDA],
-    languageOptions: { globals: { api: "readonly", dono: "readonly", donoUrl: "readonly", module: "readonly" } }
+    languageOptions: { globals: { api: "readonly", dono: "readonly", donoUrl: "readonly", INV: "readonly", module: "readonly" } }
   },
   { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…"); e o Pendente
     files: ["lib/checkout/painel/localizacao.html"],

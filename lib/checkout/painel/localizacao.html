@@ -1486,8 +1486,7 @@ function escolher(p){ const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; 
     '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span>' +
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
     INV.botaoEtiqueta(p) + '</div>' +
-    INV.caixaPMHtml(p) +   /* (22/12: ⚖️📏 o peso e a medida da CAIXA do produto em mais de um volume — o estoquista e o admin informam) */
-    PesoMedida.html(p, atual.defeito) +   /* (24/12: ⚠️ ATENÇÃO — o produto sem peso ou sem medida no Bling: pede uma vez, obrigatório) */
+    PesoMedida.html(p, atual.defeito) +   /* (24/12: ⚠️ ATENÇÃO — o produto sem peso ou sem medida no Bling: pede uma vez, obrigatório; e a CAIXA do produto em 2+ volumes, com a linha ⚖️ e o ✏️ Corrigir dela — 22/12) */
     (ja ? '<div class="quem">já contado AQUI: <b>' + ja.qtd + '</b> — o número que você lançar SUBSTITUI</div>' : '') +
     /* 05/12 — 📦 o dono: "coloca opção caixa master fechada"; e (passo 3b) "poderia fazer obrigatório … dizer se é caixa master
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
