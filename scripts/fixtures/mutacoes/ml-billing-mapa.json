@@ -2,7 +2,8 @@
   "origem": "A taxa de parcelamento paga pelo comprador fora da comissão do pedido (23/12/2026) — telas de venda da AMBTotal mandadas pelo dono",
   "_nota": "lib/ml-billing-mapa.js e o leitor das vendas diretas do backfill-motor",
   "testes": [
-    "scripts/teste-ml-billing-mapa.js"
+    "scripts/teste-ml-billing-mapa.js",
+    "scripts/teste-ml-billing-peca.js"
   ],
   "mutacoes": [
     {
@@ -26,14 +27,56 @@
     {
       "nome": "b4 o mapa não lê o texto da linha",
       "arquivo": "lib/ml-billing-mapa.js",
-      "de": "entraNaComissao(cat, mt ? mt[1] : '')",
-      "para": "entraNaComissao(cat, '')"
+      "de": "c: cat, t: mt ? mt[1] : '',",
+      "para": "c: cat, t: '',"
     },
     {
       "nome": "b5 vendas diretas fora da regra única",
       "arquivo": "lib/checkout/backfill-motor.js",
-      "de": "if (require('../ml-billing-mapa').entraNaComissao(t.c, t.t)) comDe[t.o]",
-      "para": "if (t.c !== 'frete') comDe[t.o]"
+      "de": "require('../ml-billing-mapa').novoSomador({ comPack: false })",
+      "para": "require('../ml-billing-mapa').novoSomador()"
+    },
+    {
+      "nome": "b6 o frete do comprador não é descontado",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "fre[k] = Math.max(0, Math.round((fre[k] - r) * 100) / 100);",
+      "para": "fre[k] = Math.round(fre[k] * 100) / 100;"
+    },
+    {
+      "nome": "b7 desconta em dobro no mesmo envio",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "[String(t.s || '_')] = rc;",
+      "para": "[String(Math.random())] = rc;"
+    },
+    {
+      "nome": "b8 frete negativo",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "fre[k] = Math.max(0, Math.round((fre[k] - r) * 100) / 100);",
+      "para": "fre[k] = Math.round((fre[k] - r) * 100) / 100;"
+    },
+    {
+      "nome": "b9 o mapa não lê o rc gravado",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "rc: mrc ? Number(mrc[1]) : null,",
+      "para": "rc: null,"
+    },
+    {
+      "nome": "b10 a coleta não guarda o que o comprador pagou",
+      "arquivo": "lib/checkout/ml-billing.js",
+      "de": "Number(sh.receiver_shipping_cost) > 0) ? Math.round(Number(sh.receiver_shipping_cost) * 100) / 100 : undefined",
+      "para": "false) ? 0 : undefined"
+    },
+    {
+      "nome": "b11 rc guardado em linha que não é de envio",
+      "arquivo": "lib/checkout/ml-billing.js",
+      "de": "rc: (_mlbCategoria(txt) === 'frete' && Number(sh.receiver_shipping_cost) > 0)",
+      "para": "rc: (Number(sh.receiver_shipping_cost) > 0)"
+    },
+    {
+      "nome": "b12 índice da versão anterior reaproveitado",
+      "arquivo": "lib/ml-billing-mapa.js",
+      "de": "const VERSAO_DO_MAPA = 3;",
+      "para": "const VERSAO_DO_MAPA = undefined;"
     }
   ]
 }
