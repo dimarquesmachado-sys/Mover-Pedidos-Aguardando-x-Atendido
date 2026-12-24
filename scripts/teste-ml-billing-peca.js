@@ -26,7 +26,7 @@ function ambiente(comEnvio) {
   const resp = (ok, corpo, st) => ({ ok, status: st || (ok ? 200 : 404), text: async () => JSON.stringify(corpo), json: async () => corpo });
   const fetch = async (u) => {
     const s = String(u); log.push(['ml', s.replace('https://api.mercadolibre.com', '')]);
-    if (/monthly\/periods/.test(s)) return resp(true, { results: [{ key: hoje.slice(0, 8) + '01' }] });
+    if (/monthly\/periods/.test(s)) return resp(true, { total: 1, results: [{ key: hoje.slice(0, 8) + '01' }] });   /* (24/12) o ML diz quantos períodos a conta tem */
     if (/details/.test(s)) {
       if (/from_id=0$/.test(s)) return resp(true, { results: [
         { charge_info: { detail_id: 11, detail_amount: 9.5, transaction_detail: 'Tarifa de venda', detail_type: 'CHARGE' }, sales_info: { order_id: '2000000000000001', sale_date_time: hoje + 'T10:00:00' } },

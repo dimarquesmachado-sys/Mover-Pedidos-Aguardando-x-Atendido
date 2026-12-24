@@ -1,0 +1,111 @@
+{
+ "origem": "24/12/2026 — a lista de períodos da fatura do ML que vem cortada (AMBTotal: 6 de 10) é completada; o primeiro período da conta só com a lista inteira",
+ "testes": [
+  "scripts/teste-ml-billing-retomada.js",
+  "scripts/teste-ml-billing-peca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "não pede o resto da lista",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "for (let t = 0; _total != null && periodos.length > 0 && periodos.length < _querN && t < 6; t++) {",
+   "para": "for (let t = 0; false && t < 6; t++) {"
+  },
+  {
+   "nome": "pede o resto sem saber o total",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "for (let t = 0; _total != null && periodos.length > 0",
+   "para": "for (let t = 0; periodos.length > 0"
+  },
+  {
+   "nome": "pede lista de novo mesmo com o pedido atendido",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "periodos.length > 0 && periodos.length < _querN && t < 6",
+   "para": "periodos.length > 0 && periodos.length < maxPeriodos + 1 && t < 6"
+  },
+  {
+   "nome": "o resto é pedido do começo (offset zerado)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "&offset=' + periodos.length + '&limit='",
+   "para": "&offset=' + 0 + '&limit='"
+  },
+  {
+   "nome": "o resto é pedido com o limite cheio",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "'&limit=' + (_querN - periodos.length);",
+   "para": "'&limit=' + _querN;"
+  },
+  {
+   "nome": "o limite do ML (429) no resto da lista vira desistência",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (st === 429 || (st === 400 && /code 429/.test(inteiro))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "só o 429 puro é limite (o 400 code 429 desiste)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (st === 429 || (st === 400 && /code 429/.test(inteiro))) {",
+   "para": "if (st === 429) {"
+  },
+  {
+   "nome": "só o 400 code 429 é limite (o 429 puro desiste)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (st === 429 || (st === 400 && /code 429/.test(inteiro))) {",
+   "para": "if (st === 400 && /code 429/.test(inteiro)) {"
+  },
+  {
+   "nome": "o resto que veio não entra na lista",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "        for (const k of novos) periodos.push(k);\n",
+   "para": ""
+  },
+  {
+   "nome": "lista incompleta passa por inteira",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _listaInteira = _total == null || periodos.length >= _querN;",
+   "para": "const _listaInteira = true;"
+  },
+  {
+   "nome": "sem total a lista nunca é inteira",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _listaInteira = _total == null || periodos.length >= _querN;",
+   "para": "const _listaInteira = _total != null && periodos.length >= _querN;"
+  },
+  {
+   "nome": "a rodada se encerra com a lista incompleta",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_gravouFim && _listaInteira && _retomada.terminou(_alvos, _feitos)) {",
+   "para": "if (_gravouFim && _retomada.terminou(_alvos, _feitos)) {"
+  },
+  {
+   "nome": "o primeiro período volta à regra velha (menos que o pedido)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (periodos.length && _total != null && periodos.length >= _total) base.periodo_primeiro",
+   "para": "if (periodos.length && periodos.length < maxPeriodos) base.periodo_primeiro"
+  },
+  {
+   "nome": "o primeiro período é gravado sem a lista inteira da conta",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_total != null && periodos.length >= _total) base.periodo_primeiro",
+   "para": "_total != null) base.periodo_primeiro"
+  },
+  {
+   "nome": "o primeiro período é gravado sem o total",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (periodos.length && _total != null && periodos.length >= _total) base.periodo_primeiro",
+   "para": "if (periodos.length && (_total == null || periodos.length >= _total)) base.periodo_primeiro"
+  },
+  {
+   "nome": "o primeiro período vira o mais novo",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "base.periodo_primeiro = periodos.slice().sort()[0];",
+   "para": "base.periodo_primeiro = periodos.slice().sort().reverse()[0];"
+  },
+  {
+   "nome": "o pedido não é limitado ao total da conta",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const _querN = _total == null ? maxPeriodos : Math.min(maxPeriodos, _total);",
+   "para": "const _querN = maxPeriodos;"
+  }
+ ]
+}
