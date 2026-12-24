@@ -1,0 +1,86 @@
+{
+ "origem": "24/12/2026 — o limite do ML que vem como 400 'code 429' nas páginas do período é espera (com teto), e o status mostra qual foi o erro",
+ "testes": [
+  "scripts/teste-ml-billing-retomada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o 400 code 429 nas páginas volta a ser erro",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if ((r.status === 429 || (r.status === 400 && /code 429/.test(bruto))) && _esperasLimite < 15) {",
+   "para": "if (r.status === 429 && _esperasLimite < 15) {"
+  },
+  {
+   "nome": "o 429 puro nas páginas vira erro",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if ((r.status === 429 || (r.status === 400 && /code 429/.test(bruto))) && _esperasLimite < 15) {",
+   "para": "if ((r.status === 400 && /code 429/.test(bruto)) && _esperasLimite < 15) {"
+  },
+  {
+   "nome": "todo 400 vira espera",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "(r.status === 400 && /code 429/.test(bruto))) && _esperasLimite < 15",
+   "para": "(r.status === 400)) && _esperasLimite < 15"
+  },
+  {
+   "nome": "o teto das esperas é o dobro",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "/code 429/.test(bruto))) && _esperasLimite < 15) {",
+   "para": "/code 429/.test(bruto))) && _esperasLimite < 30) {"
+  },
+  {
+   "nome": "o teto das esperas é um a menos",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "&& _esperasLimite < 15) {",
+   "para": "&& _esperasLimite < 14) {"
+  },
+  {
+   "nome": "as esperas são contadas pela metade",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "              _esperasLimite++;\n",
+   "para": "              _esperasLimite += 0.5;\n"
+  },
+  {
+   "nome": "o teto das esperas é da rodada inteira (não zera por período)",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "        let _esperasLimite = 0;\n",
+   "para": "        if (typeof _esperasLimite === 'undefined') var _esperasLimite = 0;\n"
+  },
+  {
+   "nome": "o erro HTTP não vai pro status",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (!r.ok) { _guardaErro(key, u, r.status, bruto); _mlb.erros++;",
+   "para": "if (!r.ok) { _mlb.erros++;"
+  },
+  {
+   "nome": "a resposta que não é JSON não vai pro status",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (!d) { _guardaErro(key, u, r.status, 'resposta que não é JSON: ' + bruto); _mlb.erros++; break; }",
+   "para": "if (!d) { _mlb.erros++; break; }"
+  },
+  {
+   "nome": "guarda erros sem limite",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_mlb.erros_lista.length < 8) _mlb.erros_lista.push(",
+   "para": "if (true) _mlb.erros_lista.push("
+  },
+  {
+   "nome": "a resposta do erro vai inteira",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "resposta: String(corpo || '').slice(0, 300) }); };",
+   "para": "resposta: String(corpo || '') }); };"
+  },
+  {
+   "nome": "o erro guarda o endereço com o domínio",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "url: String(url).replace('https://api.mercadolibre.com', ''), status: st, resposta: String(corpo",
+   "para": "url: String(url), status: st, resposta: String(corpo"
+  },
+  {
+   "nome": "o erro guarda o período errado",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_mlb.erros_lista.push({ periodo, url:",
+   "para": "_mlb.erros_lista.push({ periodo: null, url:"
+  }
+ ]
+}
