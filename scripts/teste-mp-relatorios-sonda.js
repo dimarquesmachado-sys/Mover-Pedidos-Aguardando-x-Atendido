@@ -91,6 +91,19 @@ const LISTA = [{ id: 1, file_name: 'release-report-velho.csv', generation_date: 
   const r10 = await S.sondarMP({ token: TOKEN, fetch: m10.fetch, prazoTotalMs: 1 });
   assert.ok(m10.pedidos.length === 0 && r10.ok === false && r10.passos.length === 4 && r10.passos.every((p) => /prazo total/.test(p.pulado)));
 
+  /* Codex #1652: vírgula e quebra de linha ENTRE ASPAS não deslocam coluna nem inflam a contagem */
+  const q = S.resumoDoCsv('SOURCE_ID,NET_DEBIT_AMOUNT,DESCRIPTION\n111,"21,76",tax_withholding\n112,"a\nb",payment\n');
+  assert.deepStrictEqual([q.linhas, q.contagem.DESCRIPTION], [2, { tax_withholding: 1, payment: 1 }]);
+  /* o arquivo grande é cortado DURANTE o download (fluxo), sem juntar tudo */
+  let lidos = 0, cancelou = false;
+  const fluxo = { status: 200, headers: { get: () => null }, text: async () => { throw new Error('não podia ler tudo'); },
+    body: { getReader: () => ({ read: async () => { lidos++; return lidos > 100 ? { done: true } : { done: false, value: new Uint8Array(1024 * 1024) }; }, cancel: async () => { cancelou = true; } }) } };
+  const m8 = { fetch: async (url) => (url.endsWith('/list') ? { status: 200, text: async () => JSON.stringify([{ file_name: 'grande.csv', generation_date: '2026-12-23' }]) } : url.endsWith('/config') ? { status: 404, text: async () => '{}' } : fluxo) };
+  const r8 = await S.sondarMP({ token: TOKEN, fetch: m8.fetch, arquivo: true });
+  assert.ok(cancelou && lidos <= 20 && r8.passos.some((p) => /grande demais/.test(p.pulado || '')), 'o download para no teto');
+  const m9 = { fetch: async (url) => (url.endsWith('/list') ? { status: 200, text: async () => JSON.stringify([{ file_name: 'g.csv', generation_date: '2026-12-23' }]) } : url.endsWith('/config') ? { status: 404, text: async () => '{}' } : { status: 200, headers: { get: () => String(99 * 1024 * 1024) }, text: async () => { throw new Error('não podia ler'); } }) };
+  assert.ok((await S.sondarMP({ token: TOKEN, fetch: m9.fetch, arquivo: true })).passos.some((p) => /grande demais/.test(p.pulado || '')), 'content-length acima do teto nem baixa');
+
   /* 4. a rota: só GET no módulo, e o token é o DA EMPRESA */
   const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'mp-relatorios-sonda.js'), 'utf8');
   assert.ok(!/method:\s*'(POST|PUT|DELETE|PATCH)'/.test(fonte), 'a sonda só faz GET');

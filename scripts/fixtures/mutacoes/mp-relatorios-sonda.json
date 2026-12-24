@@ -72,6 +72,24 @@
       "para": "else l.reg.resposta = null;"
     },
     {
+      "nome": "s14 o teto do download some",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (total > max) {",
+      "para": "if (total > max * 1000) {"
+    },
+    {
+      "nome": "s15 content-length não vale",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (cl > max) {",
+      "para": "if (cl > max * 1000) {"
+    },
+    {
+      "nome": "s16 o CSV volta a ser cortado por split",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "const lido = lerCsv(buf, {",
+      "para": "const lido = { ok: true, separador: ',', linhas: buf.toString('utf8').split('\\n').map((x) => x.split(',')) }; void ({"
+    },
+    {
       "nome": "s13 a rota usa o token de outra empresa",
       "arquivo": "lib/checkout/chat-analise.js",
       "de": "const variavel = 'MP_ACCESS_TOKEN_' + String(ctx.empresa).toUpperCase();",
