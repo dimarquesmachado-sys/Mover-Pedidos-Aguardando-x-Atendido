@@ -38,8 +38,8 @@
   {
    "nome": "j6 a categoria que não soma também para",
    "arquivo": "lib/dre-lancamentos.js",
-   "de": "tipo(campos.categoria) === 'despesa' ? JC",
-   "para": "true ? JC"
+   "de": "tipo(campos.categoria) === 'despesa' ? jaConta",
+   "para": "true ? jaConta"
   },
   {
    "nome": "j7 a tela lança sem perguntar",
