@@ -54,7 +54,7 @@ const C = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-
 
   /* ═══ C ═══ */
   { const l = [['fiscal:credito-cbs-servico', 100, 'confirmado'], ['fiscal:credito-cbs-servico', 10, 'previsto'], ['fiscal:credito-icms-compra', 500, 'confirmado'], ['fiscal:guia-icms', 900, 'confirmado'], ['aluguel', 50, 'confirmado']].map(([categoria, v, status]) => ({ categoria, centavos: R(v), status }));
-    const f = DR.fechar({ margem: R(1000), receita: R(5000), lancado: { lancamentos: l }, config: CI.comFiscais(C), sobreLucro: { irpj: 0, csll: 0 } });
+    const f = DR.fechar({ margem: R(1000), receita: R(5000), lancado: { lancamentos: l }, config: CI.comFiscais(C) });
     assert.deepStrictEqual([f.confirmado.lucro_operacional, f.com_previsto.lucro_operacional, f.creditos.length, f.creditos_fora.map((x) => x.confirmado), f.confirmado.despesas], [R(1050), R(1060), 1, [R(500)], R(50)], 'a guia não é despesa; o crédito da compra não soma'); }
 
   /* ═══ D ═══ */
@@ -69,6 +69,10 @@ const C = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-
   const ls = (await pede('GET', '/dre-lancamentos-ler?mes=2027-01'))[1]; assert.ok(ls.presumido === true && ls.totais.guia.confirmado === R(2000) && ls.totais.credito.confirmado === R(25200) && ls.categorias.filter((x) => x.tributo).length === 21); assert.ok(!(await pede('GET', '/dre-config-ler'))[1].config.categorias.some((x) => x.tributo), 'a configuração não mostra as fixas');
   /* confirmar um previsto e anexar passam pela mesma regra */
   { const [, r] = await lanca('fiscal:guia-fcp', '2027-01', 5, { status: 'previsto' }); assert.strictEqual((await pede('POST', '/dre-lancamentos-gravar', { acao: 'status', id: r.lancamento.id, rev: r.lancamento.rev, status: 'confirmado' }))[0], 200); assert.strictEqual((await mes('2027-01')).presumido.conta.fcp.falta, R(-5)); }
+
+  /* o ICMS desligado depois: o crédito dele não soma nem abate, e o lançamento continua lá pra corrigir */
+  { const cfg = DC.ler(DC.arquivo(cache)).config, arq = DT.arquivo(cache); assert.ok(DT.gravar(arq, cfg, { revisao: 0, acao: 'mudar', tributo: 'icms', de: '2027-01', liga: false, motivo: 'x' }, 'c').ok); const x = await mes('2027-01'), y = await mes('2027-02');
+    assert.deepStrictEqual([x.resultado.creditos, x.resultado.creditos_fora.length, x.presumido.conta.icms.credito, y.presumido.conta.icms.saldo_anterior], [[], 2, 0, 0]); assert.ok(x.resultado.creditos_fora.every((k) => /não se aplica em 01\/2027/.test(k.motivo))); fs.unlinkSync(arq); }
 
   /* ═══ E ═══ */
   const abre = (tela, search, fim) => { const html = require('../lib/checkout/painel/' + tela).renderizar({ LOGO: '/l', PREFIXO: '/g', NOME: 'G' }), els = {}, campos = { categoria: { value: '' }, repete: { checked: true }, descricao: { focus() {} } };

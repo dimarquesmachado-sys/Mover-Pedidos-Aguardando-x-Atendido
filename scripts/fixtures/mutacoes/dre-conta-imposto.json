@@ -80,8 +80,8 @@
   {
    "nome": "m13 crédito da compra soma no lucro",
    "arquivo": "lib/dre-resultado.js",
-   "de": "sobreLucro !== undefined && cat.get(x.id).soma",
-   "para": "sobreLucro !== undefined"
+   "de": "cat.get(x.id).soma && !recusa(x)",
+   "para": "!recusa(x)"
   },
   {
    "nome": "m14 crédito do frete não soma",
@@ -96,9 +96,9 @@
    "para": "true"
   },
   {
-   "nome": "m16 crédito soma no Simples",
+   "nome": "m16 crédito soma no Simples ou com o imposto desligado",
    "arquivo": "lib/dre-resultado.js",
-   "de": "sobreLucro !== undefined && cat.get(x.id).soma",
+   "de": "cat.get(x.id).soma && !recusa(x)",
    "para": "cat.get(x.id).soma"
   },
   {
@@ -106,6 +106,12 @@
    "arquivo": "lib/dre-conta-imposto.js",
    "de": "break; de = r.de; }",
    "para": "break; de = r.de; break; }"
+  },
+  {
+   "nome": "m18 crédito de imposto desligado abate",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "&& neste(l.mes) && vale(c, l.mes) ?",
+   "para": "&& neste(l.mes) ?"
   }
  ]
 }

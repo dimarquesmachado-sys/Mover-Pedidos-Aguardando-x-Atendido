@@ -157,7 +157,7 @@ function noOutro(l, outras){
 function foraDaSoma(d){
   const f = d.informativo.map((x) => ({ nome: x.nome, v: x.centavos, porque: x.porque })), R = d.resultado;
   if (d.imposto && d.imposto.estado === 'apurado') f.unshift({ nome: 'Imposto estimado (trocado pela guia paga)', v: d.imposto.estimado, porque: 'a guia ' + (d.imposto.diferenca > 0 ? 'veio ' + reais(d.imposto.diferenca) + ' maior' : d.imposto.diferenca < 0 ? 'veio ' + reais(-d.imposto.diferenca) + ' menor' : 'veio igual') + ': é essa a diferença pra margem do dashboard' });
-  if (R) for (const x of R.creditos_fora) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: R.sobre_o_lucro === undefined ? 'este mês não é do Lucro Presumido: não vale como crédito' : 'abate o imposto a recolher; não soma no lucro, porque barateia a mercadoria e o custo dela já está na conta' });
+  if (R) for (const x of R.creditos_fora) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: x.motivo ? 'não vale como crédito: ' + x.motivo : 'abate o imposto a recolher; não soma no lucro, porque barateia a mercadoria e o custo dela já está na conta' });
   if (R) for (const x of R.conferencia) f.push({ nome: x.nome, v: x.confirmado + x.previsto, porque: 'já sai da margem nos pedidos ou nas cobranças do marketplace' + (x.id === 'motoboy-flex' ? '; a diferença pro que os pedidos descontaram: sem dado' : '') });
   return f;
 }
