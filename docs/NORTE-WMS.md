@@ -209,7 +209,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     marca ✅. Bipar a caixa na busca da lista abre o pedido dela (o da fila deste checkout; dois na mesma caixa: diz, não abre). A
     caixa continua sendo liberada pelo checkout concluído. (galpao-separacao › pedidosDaCaixa; rotas-galpao-separacao ›
     /separar-pedido-da-caixa; painel-carrinho-caixa.js; o onScan e a busca do painel-galpao.html.)
-  - 🔄 **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
+  - ✅ **o "não coube"** (o dono: "O legal é nosso WMS ir aprendendo com o q cabe. Nao virar só uma negativa erro"): o estoquista diz
     que não coube, o pedido vai pra outra caixa livre maior, e o WMS aprende (o produto fica "maior" que o cadastro naquela conta;
     o que coube também confirma); cada "não coube" vira a tarefa 🟡 "📏 Medir o produto" — a medida medida passa a valer no WMS
     (o dono: "Será que então a medida dele no Bling está desatualizado?"); gravar no Bling também, só com o OK dele.
@@ -235,7 +235,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     os pedidos. A medida estranha é perguntada de novo, como a do produto sem medida. Medido, vale no lugar da do Bling no carrinho e no quanto cabe
     das posições. O produto em 2+ volumes fica de fora (a medida é de cada caixa). O admin finaliza sem medir (✓ VERIFICADO, o +1).
     (painel-medir-produto.js; rotas /separar-caixas-do-pedido › `medir` e /separar-medir; galpao-catalogo › medidoNoWms.)
-    ⬜ (3ª parte) o admin ver a medida nova contra a do Bling e mandar pra lá, na lista ⚖️ Peso e medida — só com o OK dele.
+    ✅ (3ª parte, 24/12) **o admin troca no Bling**: na ⚖️ Peso e medida, o que não coube aparece com a medida do Bling e a medida nova; o admin
+    corrige, manda medir de novo ou **troca no Bling** (só a medida; lida lá antes e depois; se a de lá já é outra, mostra qual e não troca
+    às cegas). Se alguém mudar a medida no Bling depois, volta a valer a de lá
+    quando a planilha exportada depois da troca for subida. (peso-medida-bling › trocarMedida; produto-nao-coube › mudouLa.)
   - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
     vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
     carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete
