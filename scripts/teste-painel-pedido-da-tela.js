@@ -38,7 +38,7 @@ function montar(o) {
     imprimirZPL: async (z) => { if (o.esperaImpressao) await espera('imp'); ev.impressos.push(z); },
     imprimirPdfNaZebra: async () => {}, imprimirSimplificadoZebra: async () => {}, urlEtiquetaPdf: (id) => id,
     imprimirEtiqueta: async () => {}, imprimirMadeiraZebra: async () => {}, ehPedidoMadeira: () => false, modoEtiqueta: () => 'zebra',
-    abrirAbaImpressao: () => {}, travaSeparacao: async () => true, faltaLocalizacao: () => false, abrirPopupLocalizacao: () => {},
+    abrirAbaImpressao: () => {}, travaSeparacao: async () => true, travaSemNF: () => true, faltaLocalizacao: () => false, abrirPopupLocalizacao: () => {},
     prepararPedido: () => {}, renderDetail: () => {}, alertaFragil: () => {}, renderLista: () => {}, carregarEstoque: () => {}, caixaDoCarrinho: () => {},
     carregarLista: () => {}, mostrarPlaceholder: () => { ev.placeholder++; }, caixasDaFinalizacao: (p) => ({ caixas: ['CAR-' + p.bling_id] }), caixaRecusadaNaFinalizacao: (p, r) => { ev.recusadas = (ev.recusadas || []).concat([[p.bling_id, r]]); },
     abrirConfirmacao: () => { ev.confirmacoes++; }, fecharConfirmacao: () => { ev.fechou++; },

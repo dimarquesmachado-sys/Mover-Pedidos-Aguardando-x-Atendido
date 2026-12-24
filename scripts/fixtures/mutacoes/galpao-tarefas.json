@@ -413,7 +413,7 @@
   {
    "nome": "(8a) a fila vazia sem as tarefas",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }",
+   "de": "nenhum pedido pronto no cache</div>'+dicaSemNF(filtroBusca)+tarefasNoVazio(); return; }",
    "para": "nenhum pedido pronto no cache</div>'; return; }"
   },
   {

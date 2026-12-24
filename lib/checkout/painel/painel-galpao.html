@@ -951,13 +951,14 @@ async function carregarLista(){
         + (_min!=null ? ' \u00b7 <span style="color:'+(_atrasado?'#f87171':'#94a3b8')+'" title="'+(_dormindo ? 'tempo desde a \u00faltima consulta ao Bling. O ciclo roda de 10 em 10 min das 6h \u00e0s 23h \u2014 de madrugada ele dorme, ent\u00e3o esse n\u00famero cresce e est\u00e1 tudo certo' : 'tempo desde a \u00faltima consulta ao Bling (o ciclo roda sozinho de 10 em 10 min, das 6h \u00e0s 23h)')+'">\u23f1 '+_min+' min'+(_dormindo?' \ud83d\ude34':'')+'</span>' : '')
         + (d.sem_etiqueta>0 ? ' \u00b7 <span style="color:#fbbf24" title="pedidos sem etiqueta \u2014 o servidor tenta de novo sozinho a cada 5 min">\u26a0 '+d.sem_etiqueta+' s/ etiqueta</span>' : '');
     })();
+    guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */
     const semN = d.sem_etiqueta||0;
     $('stats').innerHTML =
       '<span><b>'+d.prontos+'</b> a separar</span>'+
       '<span><b>'+(d.finalizados_hoje||0)+'</b> finalizados hoje</span>'+
       (semN
         ? '<span class="stwarn" onclick="setFiltroMkt(\'semetiqueta\')" title="ver pedidos sem etiqueta"><b>'+semN+'</b> sem etiqueta ⚠️</span>'
-        : '<span><b>0</b> sem etiqueta</span>') + _avisoFullML(d) + _avisoDispML(d);
+        : '<span><b>0</b> sem etiqueta</span>') + avisoSemNF() + _avisoFullML(d) + _avisoDispML(d);
     listaCache = d.pedidos||[];
     semEtiqCache = d.sem_etiqueta_pedidos||[];
     aguardaMLCache = d.aguardando_disp_pedidos||[];
@@ -1558,7 +1559,7 @@ function setFiltroMkt(v){
 function chipBtn(label, n, val, cor){
   const ativo = (filtroMkt===val);
   const dot = cor ? '<span class="cdot" style="background:'+cor+'"></span>' : '';
-  const fx = val==='flex' ? ' flex' : ((val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml') ? ' serr' : '');
+  const fx = val==='flex' ? ' flex' : ((val==='semetiqueta'||val==='serviconovo'||val==='aguardandoml'||val==='semnf') ? ' serr' : '');
   return '<button class="chip'+fx+(ativo?' on':'')+'" onclick="setFiltroMkt('+(val===null?'null':("'"+val+"'"))+')">'+dot+esc(label)+' <b>'+n+'</b></button>';
 }
 function renderChips(){
@@ -1573,6 +1574,7 @@ function renderChips(){
   MKT_ORDEM.forEach(mk=>{ if(cont[mk]) html += chipBtn((MKT[mk]||MKT.outro).n, cont[mk], mk, (MKT[mk]||MKT.outro).c); });
   html += chipBtn('⚡ FLEX', flexN, 'flex');
   if((semEtiqCache||[]).length) html += chipBtn('⚠️ Sem etiqueta', semEtiqCache.length, 'semetiqueta');
+  if(semNFCache.length) html += chipBtn('🧾 Sem NF', semNFCache.length, 'semnf');   /* 24/12 */
   if((aguardaMLCache||[]).length) html += chipBtn('⏳ Aguardando liberar', aguardaMLCache.length, 'aguardandoml');   /* 15/12: ML e Shopee */
   const servNovoN = listaCache.filter(servicoDesconhecido).length;
   if(servNovoN) html += chipBtn('⚠️ Serviço a conferir', servNovoN, 'serviconovo');
@@ -1581,6 +1583,7 @@ function renderChips(){
 function renderLista(){
   const box = $('listaPedidos');
   const selId = pedidoAtual ? String(pedidoAtual.bling_id) : '';
+  if(filtroMkt==='semnf'){ box.innerHTML = cardsSemNF(); return; }   /* 24/12 (painel-sem-nf.js) */
   /* 29/11 — "⏳ aguardando o ML liberar": os cards das vendas que o ML ainda não liberou (pedido do dono: "clicar e a
      gente ver os cards, ver a NF, mesmo esqueminha do sem etiqueta"). Tocar no card abre a DANFE; não dá pra processar. */
   if(filtroMkt==='aguardandoml'){
@@ -1628,7 +1631,7 @@ function renderLista(){
     }).join('');
     return;
   }
-  if(!listaCache.length){ box.innerHTML='<div class="empty">nenhum pedido pronto no cache</div>'+tarefasNoVazio(); return; }   /* (11/12: as 📋 tarefas do galpão — painel-tarefas.js) */
+  if(!listaCache.length){ box.innerHTML='<div class="empty">nenhum pedido pronto no cache</div>'+dicaSemNF(filtroBusca)+tarefasNoVazio(); return; }   /* (11/12: as 📋 tarefas do galpão — painel-tarefas.js) */
   let lista = filtrar(listaCache);
   if(ordenacao==='produto'){
     // agrupa por SKU (kit explodido nos componentes) e coloca os GRUPOS MAIORES PRIMEIRO:
@@ -1643,7 +1646,7 @@ function renderLista(){
     });
   }
   const cnt = filtroBusca ? '<div class="scount">'+lista.length+' de '+listaCache.length+'</div>' : '';
-  if(!lista.length){ box.innerHTML = cnt+'<div class="empty">nada encontrado p/ "'+esc(filtroBusca)+'"</div>'; return; }
+  if(!lista.length){ box.innerHTML = cnt+'<div class="empty">nada encontrado p/ "'+esc(filtroBusca)+'"</div>'+dicaSemNF(filtroBusca); return; }
   box.innerHTML = cnt + lista.map(p=>{
     const m = MKT[p.marketplace]||MKT.outro;
     const opMe = opAtual();
