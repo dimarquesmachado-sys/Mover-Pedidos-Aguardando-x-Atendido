@@ -40,7 +40,7 @@ const M = { l: 30, a: 20.5, p: 10 };
   const cena = (prod, o) => { const c = Object.assign({ prod: Object.assign({ id: 11, codigo: 'abc', nome: 'Lixadeira', preco: 90, situacao: 'A', formato: 'S', tipo: 'P', gtin: '789', pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }, prod), dir: pasta('b' + vez++), chamadas: [] }, o);
     c.E = PB.criar({ CACHE_DIR: c.dir, agora: () => T0 + 99,
       blingGet: async (u) => { c.chamadas.push('GET ' + u); if (c.get) { const r = c.get(u, c); if (r !== undefined) return r; } if (/\?codigo=/.test(u)) return { ok: true, data: { data: [{ id: 11, codigo: c.prod.codigo }] } }; return { ok: true, data: { data: JSON.parse(JSON.stringify(c.prod)) } }; },
-      blingWrite: async (m, u, corpo) => { c.chamadas.push(m + ' ' + u); c.corpo = corpo; if (c.write) { const r = c.write(corpo, c); if (r) return r; } Object.assign(c.prod, corpo); return { ok: true, status: 200, data: {} }; } });
+      blingWrite: async (m, u, corpo, op) => { if (op && op.antesDeEscrever && !op.antesDeEscrever()) return { ok: false, status: 0, recusado: true }; c.chamadas.push(m + ' ' + u); c.corpo = corpo; if (c.write) { const r = c.write(corpo, c); if (r) return r; } Object.assign(c.prod, corpo); return { ok: true, status: 200, data: {} }; } });
     P.definir(c.dir, 'ABC', Object.assign({ id: 11, kg: 2.35, medida: M }, c.inf), 'Lucas', T0);
     c.vai = (em) => c.E.enviar('ABC', em === undefined ? ISO(0) : em, 'Diego'); c.marca = () => P.ler(c.dir).skus.ABC.bling; return c; };
   let c = cena(), r = await c.vai();
@@ -65,6 +65,18 @@ const M = { l: 30, a: 20.5, p: 10 };
   await naoVai(cena({}, { write: () => ({ ok: true }) }), 502, /não mostra o peso que mandei/, true);
   await naoVai(cena({}, { write: (corpo, c) => { c.prod.pesoBruto = corpo.pesoBruto; return { ok: true }; } }), 502, /não mostra a medida que mandei/, true);
   await naoVai(cena({}, { get: (u, c) => (c.corpo ? { ok: false, status: 500 } : undefined) }), 502, /não consegui conferir no Bling \(HTTP 500\)/, true);
+  /* (Codex #1698) corrigida durante a leitura do Bling: o antigo não sai */
+  c = cena({}, { get: (u, c) => { if (!c.mexeu) { c.mexeu = true; P.definir(c.dir, 'ABC', { id: 11, kg: 3 }, 'Ze', T0 + 7); } } }); r = await c.vai();
+  assert.deepStrictEqual([r.ok, r.st, r.mudou, c.corpo, c.chamadas.filter((u) => /PATCH/.test(u)).length], [false, 409, true, undefined, 0], 'mudou na hora do envio');
+  /* (Codex #1698) a correção só das medidas confere a densidade contra o peso que o Bling já tem */
+  {
+    const dc = pasta('corr'), pesado = { id: 11, codigo: 'ABC', pesoBruto: 50, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } };
+    P.definir(dc, 'ABC', { id: 11, medida: { l: 100, a: 50, p: 50 } }, 'Lucas', T0);
+    const R = require('../lib/checkout/rotas-peso-medida-admin').criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (q) => q.corpo, validarSessao: (k) => k || null, marca: require(path.join(raiz, 'good-checkout-offline', 'painel-marca.js')), souAdmin: () => true, CACHE_DIR: dc, agora: () => T0 + 5, blingGet: async () => ({ ok: true, data: { data: pesado } }), blingWrite: async () => ({ ok: true }) });
+    const rr = { writeHead() {}, end() {} };
+    await R({ headers: { cookie: 'Diego' }, corpo: { sku: 'ABC', em: ISO(0), medida: { l: 30, a: 20, p: 10 } } }, rr, { pathname: '/x/peso-medida-corrigir' }, 'POST');
+    assert.deepStrictEqual([rr.st, Array.isArray(rr.o.confirmar), P.ler(dc).skus.ABC.medida], [409, true, { l: 100, a: 50, p: 50 }], '50 kg em 30×20×10: pede confirmação');
+  }
   /* a resposta que se perdeu: gravou lá; mandar de novo confirma sem regravar */
   c = cena({}, { write: (corpo, c) => { Object.assign(c.prod, corpo); throw new Error('caiu'); } }); await c.vai(); c.corpo = undefined; r = await c.vai(); assert.deepStrictEqual([r.o_que, c.corpo], ['ja_tinha', undefined]);
   /* mudou outra coisa no cadastro: gravou, e avisa */
