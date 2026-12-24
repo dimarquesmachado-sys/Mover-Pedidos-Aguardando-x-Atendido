@@ -157,6 +157,75 @@ function mundo(extra) {
   await E.consultar(Object.assign({}, g.o, { empresa: 'good' }), { de: '2026-12-01', ate: '2026-12-10' });
   assert.ok(g.pedidos.slice(n).includes('GET /v1/account/release_report/list'), 'a lista de uma empresa não serve pra outra');
 
+  /* 9. (Codex #1707) a COBERTURA é pelos instantes: relatório que acaba às 21h de Brasília não cobre aquele dia inteiro */
+  {
+    const LP = [{ id: 1, file_name: 'liberacoes-parcial.csv', begin_date: '2026-12-22T00:00:00Z', end_date: '2026-12-23T00:00:00Z', generation_date: '2026-12-23T06:00:00Z', status: 'enabled' }];
+    const c = mundo({ lista: LP, arq: { 'liberacoes-parcial.csv': [CAB, L('2026-12-22T10:00:00.000-03:00', '1', 'payment', '10.00', '0.00', '10.00', '0.00', '0.00', '', '2000020300000009', '')].join('\n') + '\n' } });
+    const rc = await E.consultar(c.o, { de: '2026-12-21', ate: '2026-12-22' });
+    assert.ok(rc.avisos.some((x) => /RELATÓRIO INCOMPLETO em 2 dia\(s\) \(2026-12-21, 2026-12-22\)/.test(x)), rc.avisos.join(' | '));
+    /* dois relatórios que se emendam (02:59:59Z → 03:00:00Z) cobrem os dois dias sem buraco */
+    const LE = [{ id: 1, file_name: 'a.csv', begin_date: '2026-12-20T03:00:00Z', end_date: '2026-12-21T02:59:59Z', generation_date: '2026-12-21T06:00:00Z', status: 'enabled' },
+      { id: 2, file_name: 'b.csv', begin_date: '2026-12-21T03:00:00Z', end_date: '2026-12-22T02:59:59Z', generation_date: '2026-12-22T06:00:00Z', status: 'enabled' }];
+    const um = [CAB, L('2026-12-20T10:00:00.000-03:00', '1', 'payment', '10.00', '0.00', '10.00', '0.00', '0.00', '', '2000020300000008', '')].join('\n') + '\n';
+    const e2 = mundo({ lista: LE, arq: { 'a.csv': um, 'b.csv': CAB + '\n' } });
+    assert.deepStrictEqual((await E.consultar(e2.o, { de: '2026-12-20', ate: '2026-12-21' })).avisos, []);
+    /* …e com um buraco de horas entre eles, o dia do buraco é incompleto */
+    LE[1].begin_date = '2026-12-21T09:00:00Z';
+    const e3 = mundo({ lista: LE, arq: { 'a.csv': um, 'b.csv': CAB + '\n' } });
+    assert.ok((await E.consultar(e3.o, { de: '2026-12-20', ate: '2026-12-21' })).avisos.some((x) => /INCOMPLETO em 1 dia\(s\) \(2026-12-21\)/.test(x)));
+  }
+
+  /* 10. (Codex #1707) relatório SEM a coluna de tarifa/envio: o número não existe — null e aviso, nunca zero */
+  {
+    const curto = 'DATE,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,ORDER_ID\n2026-12-02T10:00:00.000-03:00,release,payment,83.00,0.00,' + V1 + '\n';
+    const s = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': curto }) });
+    const rs = await E.consultar(s.o, { de: '2026-12-01', ate: '2026-12-06' });
+    assert.deepStrictEqual([rs.total.entrou, rs.total.tarifa, rs.total.envio, rs.por_descricao[0].tarifa, rs.por_descricao[0].envio], [83, null, null, null, null]);
+    assert.ok(rs.avisos.some((x) => /SEM a coluna de .*tarifa.*envio.*não é zero/.test(x)), rs.avisos.join(' | '));
+    const vs = await E.consultar(s.o, { de: '2026-12-01', ate: '2026-12-06', venda: V1 });
+    assert.deepStrictEqual([vs.total.tarifa, vs.lancamentos[0].tarifa, vs.lancamentos[0].envio], [null, null, null]);
+    assert.strictEqual((await E.consultar(s.o, { de: '2026-12-01', ate: '2026-12-06', por_venda: true })).vendas[0].tarifa, null);
+    /* com as colunas, zero é zero (o payout não tem tarifa) e não há aviso */
+    assert.strictEqual(r.por_descricao.find((d) => d.descricao === 'payout').tarifa, 0);
+  }
+
+  /* 11. (Codex #1707) lançamento que só tem o número do ENVIO é ligado à venda daquele envio: o líquido da venda é o mesmo
+         pedindo pela venda ou pelo envio; envio com duas vendas não é adivinhado */
+  {
+    const VA = '2000020300000011', VB = '2000020300000012', VC = '2000020300000013';
+    const lig = [CAB,
+      L('2026-12-02T10:00:00.000-03:00', '1', 'payment', '100.00', '0.00', '100.00', '0.00', '0.00', '555001', VA, ''),
+      L('2026-12-03T10:00:00.000-03:00', '2', 'shipping', '0.00', '5.00', '-5.00', '0.00', '-5.00', '555001', '', ''),
+      /* um envio com DUAS vendas (carrinho): o débito avulso dele não é de nenhuma das duas com certeza */
+      L('2026-12-02T11:00:00.000-03:00', '3', 'payment', '50.00', '0.00', '50.00', '0.00', '0.00', '555002', VB, ''),
+      L('2026-12-02T11:00:00.000-03:00', '4', 'payment', '60.00', '0.00', '60.00', '0.00', '0.00', '555002', VC, ''),
+      L('2026-12-03T11:00:00.000-03:00', '5', 'shipping', '0.00', '7.00', '-7.00', '0.00', '-7.00', '555002', '', ''),
+    ].join('\n') + '\n';
+    const g2 = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': lig }) });
+    const pelaVenda = await E.consultar(g2.o, { de: '2026-12-01', ate: '2026-12-06', venda: VA });
+    const peloEnvio = await E.consultar(g2.o, { de: '2026-12-01', ate: '2026-12-06', venda: '555001' });
+    assert.deepStrictEqual([pelaVenda.liquido, peloEnvio.liquido, pelaVenda.lancamentos.length, pelaVenda.lancamentos[1].ligado_a_venda_pelo, pelaVenda.lancamentos[0].ligado_a_venda_pelo], [95, 95, 2, 'envio', undefined]);
+    const pv2 = await E.consultar(g2.o, { de: '2026-12-01', ate: '2026-12-06', por_venda: true });
+    assert.deepStrictEqual(pv2.vendas.map((x) => [x.venda, x.liquido, x.lancamentos]), [[null, -7, 1], [VA, 95, 2], [VB, 50, 1], [VC, 60, 1]]);
+    /* a ligação vale mesmo quando o pagamento foi liberado FORA do período pedido (o relatório lido o traz) */
+    const soDia3 = await E.consultar(g2.o, { de: '2026-12-03', ate: '2026-12-03', por_venda: true });
+    assert.deepStrictEqual(soDia3.vendas.map((x) => [x.venda, x.liquido]), [[null, -7], [VA, -5]]);
+  }
+
+  /* 12. (Codex #1707) o prazo é da consulta INTEIRA: relatório que não coube não é baixado agora, e é dito */
+  {
+    const d = mundo();
+    const lento = d.o.fetch;
+    d.o.fetch = async (url, op) => { if (/\.csv$/.test(url)) d.passa(40000); return lento(url, op); };   /* cada arquivo "leva" 40 s */
+    const rl = await E.consultar(d.o, { de: '2026-12-01', ate: '2026-12-13' });
+    assert.strictEqual(d.pedidos.filter((x) => /\.csv$/.test(x)).length, 2, 'o 3º arquivo não é pedido depois de estourar o prazo');
+    assert.ok(rl.avisos.some((x) => /1 relatório\(s\) do período não foram baixados nesta consulta/.test(x)), rl.avisos.join(' | '));
+    /* na consulta seguinte os dois já estão no disco: só o que faltou é baixado */
+    const n2 = d.pedidos.length; d.o.fetch = lento;
+    const rl2 = await E.consultar(d.o, { de: '2026-12-01', ate: '2026-12-13' });
+    assert.ok(d.pedidos.slice(n2).filter((x) => /\.csv$/.test(x)).length === 1 && !rl2.avisos.some((x) => /não foram baixados/.test(x)));
+  }
+
   /* 8. é consulta dos olhos (chat e conector), só GET no módulo */
   const O = require('../lib/checkout/chat-olhos');
   assert.ok(O.FERRAMENTAS.some((f) => f.name === 'extrato_mercado_pago') && /extrato do Mercado Pago/.test(O.descrever('extrato_mercado_pago', { de: '2026-12-01', ate: '2026-12-10' })));

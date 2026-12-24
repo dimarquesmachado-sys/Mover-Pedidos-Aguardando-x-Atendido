@@ -20,8 +20,8 @@
     {
       "nome": "x3 linhas iguais do mesmo relatório viram uma",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "for (const grupo of porId.values()) for (const x of grupo) {",
-      "para": "for (const grupo of porId.values()) for (const x of grupo.slice(0, 1)) {"
+      "de": "for (const grupo of porId.values()) for (const x of grupo) lidas.push(Object.assign({}, x));",
+      "para": "for (const grupo of porId.values()) for (const x of grupo.slice(0, 1)) lidas.push(Object.assign({}, x));"
     },
     {
       "nome": "x4 valor ilegível vira zero calado",
@@ -190,6 +190,66 @@
       "arquivo": "lib/checkout/chat-olhos.js",
       "de": "  EXT.FERRAMENTA,\n];",
       "para": "];"
+    },
+    {
+      "nome": "x32 dia coberto em parte passa por inteiro",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (!tocou) sem.push(d); else if (ate < z) parciais.push(d);",
+      "para": "if (!tocou) sem.push(d);"
+    },
+    {
+      "nome": "x34 buraco de horas passa como emenda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (i <= ate + 1000 && f > ate) ate = f;",
+      "para": "if (f > ate) ate = f;"
+    },
+    {
+      "nome": "x35 coluna de tarifa ausente vira zero",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "tarifa: falta('tarifa') ? null : r2(s.tarifa),",
+      "para": "tarifa: r2(s.tarifa),"
+    },
+    {
+      "nome": "x36 coluna de envio ausente vira zero",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "envio: falta('envio') ? null : r2(s.envio) };",
+      "para": "envio: r2(s.envio) };"
+    },
+    {
+      "nome": "x37 coluna ausente sem aviso",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.semColuna.length) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "x38 lançamento só com o envio não é ligado à venda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "const v = unico(vendaDaRemessa, x.remessa) || unico(vendaDoPacote, x.pacote); if (v) {",
+      "para": "const v = null; if (v) {"
+    },
+    {
+      "nome": "x39 envio com duas vendas é adivinhado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "return s && s.size === 1 ? Array.from(s)[0] : null; };",
+      "para": "return s && s.size >= 1 ? Array.from(s)[0] : null; };"
+    },
+    {
+      "nome": "x40 a ligação só olha as linhas do período",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "  ligarPelaRemessa(lidas);\n  const todas = []; let semDia = 0;\n  for (const x of lidas) { if (!x.dia) { semDia++; continue; } if (x.dia >= per.de && x.dia <= per.ate) todas.push(x); }",
+      "para": "  const todas = []; let semDia = 0;\n  for (const x of lidas) { if (!x.dia) { semDia++; continue; } if (x.dia >= per.de && x.dia <= per.ate) todas.push(x); }\n  ligarPelaRemessa(todas);"
+    },
+    {
+      "nome": "x41 sem prazo total",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (resta < MINIMO_PRA_OUTRO_MS) { semTempo++; continue; }",
+      "para": "if (false) { semTempo++; continue; }"
+    },
+    {
+      "nome": "x42 o que não foi baixado não é dito",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (a.semTempo) av.push(",
+      "para": "if (false) av.push("
     }
   ]
 }
