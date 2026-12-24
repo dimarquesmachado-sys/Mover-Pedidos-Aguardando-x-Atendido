@@ -96,6 +96,9 @@ de novo.
     pro Bling** (nem a contagem — sai da lista do ✅ Aprovar e vai pra carta "📦 Caixas…", com o "bate / ⚠️ não bate" contra a caixa 1 —,
     nem a localização, nem a pergunta de kit); o saldo e a fila de pedidos dela são os **do produto**. Na tela, a busca do código da
     caixa vira a linha dela (`inventario-galpao.js` › `caixaDaBusca`), e quem escolhe a caixa 1 vê o aviso de onde contar as outras.
+  - [x] **Obrigatório no 📍 Mapeamento (24/12)** — bipou uma caixa (GH1T = a 1; GH1T-parte2 = a 2) sem o peso ou a medida DELA: o quadro
+    ⚠️ ATENÇÃO pede antes de lançar, como no produto de 1 volume (o dono: "eh só pegar pelo SKU, lembra q quando tem mais de 1 volume, já
+    vai ter um SKU pro 2o volume"). Fica no registro das caixas; não vai pro Bling (lá é um cadastro só, o do produto inteiro).
   - [x] **O peso e a medida de cada caixa (22/12)** — o dono, perguntado se quem informa é o estoquista ou o admin: "Os dois. Pq ppr
     exemplo, eu ja tenho aqui o peso e a medida, entao dessa vez posso preencher. Mas deixa tb pra ele preencher la … Entao os 2
     podem." O Bling só tem o peso e a medida do produto INTEIRO; os de cada caixa ficam em `<CACHE_DIR>/produto-volumes-caixas.json`
