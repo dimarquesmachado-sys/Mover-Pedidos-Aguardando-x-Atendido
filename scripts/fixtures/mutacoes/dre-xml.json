@@ -190,6 +190,24 @@
    "arquivo": "lib/dre-xml.js",
    "de": "['100', '101', '102', '103', '107']",
    "para": "['100']"
+  },
+  {
+   "nome": "m32 serviço sem ambiente passa",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (v(dps, 'tpAmb') !== '1') recusa(",
+   "para": "if (v(dps, 'tpAmb') === '2') recusa("
+  },
+  {
+   "nome": "m33 imposto não lido calado",
+   "arquivo": "lib/dre-xml.js",
+   "de": "!LIDAS.has(x.nome) &&",
+   "para": "false &&"
+  },
+  {
+   "nome": "m34 PIS-ST some",
+   "arquivo": "lib/dre-xml.js",
+   "de": "pis_st: st('PISST'",
+   "para": "pis_st: st('PISSTX'"
   }
  ]
 }
