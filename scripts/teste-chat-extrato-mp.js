@@ -157,6 +157,32 @@ function mundo(extra) {
   await E.consultar(Object.assign({}, g.o, { empresa: 'good' }), { de: '2026-12-01', ate: '2026-12-10' });
   assert.ok(g.pedidos.slice(n).includes('GET /v1/account/release_report/list'), 'a lista de uma empresa não serve pra outra');
 
+  /* 7b. Codex 24/12 — (a) relatório que termina às 21h do dia NÃO cobre o dia inteiro; (b) coluna de tarifa/envio ausente não é zero;
+         (c) o envio que só tem o SHIPPING_ID acompanha a venda; (d) prazo total das baixas */
+  const curto = (nome, ini, fim, gerado) => ({ id: 9, file_name: nome, begin_date: ini, end_date: fim, generation_date: gerado, status: 'enabled' });
+  const P = mundo({ lista: [curto('parcial.csv', '2026-12-22T00:00:00Z', '2026-12-23T00:00:00Z', '2026-12-23T06:00:00Z')], arq: { 'parcial.csv': [CAB, L('2026-12-22T10:00:00.000-03:00', '1', 'payment', '10.00', '0.00', '10.00', '0.00', '0.00', '', '2000020300000009', '')].join('\n') + '\n' } });
+  const xp = await E.consultar(P.o, { de: '2026-12-22', ate: '2026-12-22' });
+  assert.ok(xp.avisos.some((a) => /só PARTE de 1 dia.*2026-12-22/.test(a)), xp.avisos.join(' | '));
+  /* dois relatórios que se emendam cobrem o dia; o dia completo não avisa */
+  const P2 = mundo({ lista: [curto('a.csv', '2026-12-22T03:00:00Z', '2026-12-22T14:59:59Z', '2026-12-23T06:00:00Z'), curto('b.csv', '2026-12-22T15:00:00Z', '2026-12-23T02:59:59Z', '2026-12-23T06:01:00Z')], arq: { 'a.csv': CAB + '\n', 'b.csv': CAB + '\n' } });
+  const xp2 = await E.consultar(P2.o, { de: '2026-12-22', ate: '2026-12-22' });
+  assert.ok(!xp2.avisos.some((a) => /PARTE|SEM RELATÓRIO/.test(a)), xp2.avisos.join(' | '));
+  const SEMTAR = ['DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT', '2026-12-22T10:00:00.000-03:00,1,release,payment,10.00,0.00'].join('\n') + '\n';
+  const P3 = mundo({ lista: [curto('s.csv', '2026-12-22T03:00:00Z', '2026-12-23T02:59:59Z', '2026-12-23T06:00:00Z')], arq: { 's.csv': SEMTAR } });
+  const xp3 = await E.consultar(P3.o, { de: '2026-12-22', ate: '2026-12-22' });
+  assert.ok(xp3.total.tarifa === null && xp3.total.envio === null && xp3.por_descricao[0].tarifa === null && xp3.avisos.some((a) => /MP_FEE_AMOUNT.*SHIPPING_FEE_AMOUNT/.test(a)), JSON.stringify(xp3));
+  const LIG = [CAB, L('2026-12-22T10:00:00.000-03:00', '1', 'payment', '100.00', '0.00', '100.00', '0.00', '0.00', '777', '555', ''), L('2026-12-22T11:00:00.000-03:00', '2', 'shipping', '0.00', '5.00', '-5.00', '0.00', '-5.00', '777', '', '')].join('\n') + '\n';
+  const P4 = mundo({ lista: [curto('l.csv', '2026-12-22T03:00:00Z', '2026-12-23T02:59:59Z', '2026-12-23T06:00:00Z')], arq: { 'l.csv': LIG } });
+  for (const id of ['555', '777']) assert.strictEqual((await E.consultar(P4.o, { de: '2026-12-22', ate: '2026-12-22', venda: id })).liquido, 95, 'venda ' + id);
+  const xl = await E.consultar(P4.o, { de: '2026-12-22', ate: '2026-12-22', por_venda: true });
+  assert.deepStrictEqual([xl.total_vendas, xl.vendas[0].liquido, xl.vendas[0].lancamentos], [1, 95, 2]);
+  /* o prazo total: o que não deu tempo de baixar fica sem ler e DITO */
+  const Q = mundo({ prazoTotalMs: 1 });
+  Q.o.prazoTotalMs = 40;
+  const orig = Q.o.fetch; Q.o.fetch = async (u, op) => { if (!u.endsWith('/list')) await new Promise((res) => setTimeout(res, 150)); return orig(u, op); };
+  const xq = await E.consultar(Q.o, { de: '2026-12-01', ate: '2026-12-11' });
+  assert.ok(xq.avisos.some((a) => /ficaram sem ler: o prazo total/.test(a)), JSON.stringify(xq.avisos || xq));
+
   /* 8. é consulta dos olhos (chat e conector), só GET no módulo */
   const O = require('../lib/checkout/chat-olhos');
   assert.ok(O.FERRAMENTAS.some((f) => f.name === 'extrato_mercado_pago') && /extrato do Mercado Pago/.test(O.descrever('extrato_mercado_pago', { de: '2026-12-01', ate: '2026-12-10' })));

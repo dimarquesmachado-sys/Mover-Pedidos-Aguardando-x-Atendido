@@ -122,14 +122,14 @@
     {
       "nome": "x20 a venda não é achada pelo pacote",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
-      "para": "x.venda === id || x.remessa === id || x.referencia === id"
+      "de": "const bate = (x) => x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id;",
+      "para": "const bate = (x) => x.venda === id || x.remessa === id || x.referencia === id;"
     },
     {
       "nome": "x21 a venda não é achada pelo envio",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id",
-      "para": "x.venda === id || x.pacote === id || x.referencia === id"
+      "de": "const bate = (x) => x.venda === id || x.pacote === id || x.remessa === id || x.referencia === id;",
+      "para": "const bate = (x) => x.venda === id || x.pacote === id || x.referencia === id;"
     },
     {
       "nome": "x22 número de venda sem conferência",
@@ -140,8 +140,8 @@
     {
       "nome": "x23 lançamento sem venda some do venda a venda",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "x.remessa ? 'envio:' + x.remessa : x.movimento ? 'movimento:' + x.movimento : null);",
-      "para": "x.remessa ? 'envio:' + x.remessa : null);"
+      "de": "x.movimento ? 'movimento:' + x.movimento : null; }",
+      "para": "null; }"
     },
     {
       "nome": "x24 o filtro do venda a venda não filtra",
@@ -190,6 +190,36 @@
       "arquivo": "lib/checkout/chat-olhos.js",
       "de": "  EXT.FERRAMENTA,\n];",
       "para": "];"
+    },
+    {
+      "nome": "x32 o relatório que acaba no meio do dia cobre o dia inteiro",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "j[1] + FOLGA_MS >= f",
+      "para": "true"
+    },
+    {
+      "nome": "x33 coluna de tarifa ausente vira zero",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "tarifa: _ausentes.includes('MP_FEE_AMOUNT') ? null : r2(s.tarifa)",
+      "para": "tarifa: r2(s.tarifa)"
+    },
+    {
+      "nome": "x34 o envio ligado só pelo SHIPPING_ID some da venda",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "(x._grupo && grupos.has(x._grupo))",
+      "para": "false"
+    },
+    {
+      "nome": "x35 venda a venda não une os números ligados",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "for (let i = 1; i < ids.length; i++) pai.set(raiz(ids[i]), raiz(ids[0]));",
+      "para": ""
+    },
+    {
+      "nome": "x36 sem prazo total nas baixas",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (resta <= 0) return",
+      "para": "if (false) return"
     }
   ]
 }
