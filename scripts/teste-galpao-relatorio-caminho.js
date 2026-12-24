@@ -20,7 +20,7 @@ const SAI = require('../lib/checkout/painel/relatorio-saidas-galpao');
 const P = require('../lib/galpao-planta');
 
 const ruas = P.ruas();
-assert.deepStrictEqual(ruas.map((r) => r.rua).join(''), 'ABCDEFGHJKLMN', 'a planta mudou: reveja as contas deste teste');
+assert.deepStrictEqual(ruas.map((r) => r.rua).join(''), 'ABCDEFGHJKLMNMZ', 'a planta mudou: reveja as contas deste teste');
 const CASA = { id: 'girassol', nome: 'Girassol' };
 const GOOD = { empresa: 'good', empresa_nome: 'GOOD' };
 const V = (quem, lista, inicio, fim, paradas, extra) => Object.assign({ quem, lista, inicio, fim, bipes: paradas.reduce((s, p) => s + p[1], 0), unidades: paradas.reduce((s, p) => s + p[2], 0), paradas }, extra);
@@ -47,7 +47,7 @@ assert.deepStrictEqual((({ ruas: r, predios, trocas, voltas, caminho }) => [r, p
 const r = R.montar(ruas, RESP, { casa: CASA });
 assert.deepStrictEqual(r.total, { viagens: 5, bipes: 15, unidades: 25, trocas: 7, voltas: 1, comVolta: 1, ruas: 11, minutos: 67, semLista: 1, pessoas: 3 }, 'o total das 5 viagens (o que não dá pra ler ficou de fora)');
 assert.deepStrictEqual([r.filtro, r.pessoasDoPeriodo, r.ordemRuas.join(''), r.foraDaPlanta, r.max, r.nPassagens],
-  [{ quem: null, onde: null }, [{ quem: 'Ana', nome: 'Ana', viagens: 2 }, { quem: 'Beto', nome: 'Beto', viagens: 2 }, { quem: '', nome: '(sem nome)', viagens: 1 }], 'ABCDEFGHJKLMNZZ', ['ZZ'], 4, 7]);
+  [{ quem: null, onde: null }, [{ quem: 'Ana', nome: 'Ana', viagens: 2 }, { quem: 'Beto', nome: 'Beto', viagens: 2 }, { quem: '', nome: '(sem nome)', viagens: 1 }], 'ABCDEFGHJKLMNMZZZ', ['ZZ'], 4, 7]);
 assert.deepStrictEqual(r.matriz, { 'A>B': 4, 'B>A': 1, 'B>D': 1, 'D>ZZ': 1 }, 'as passagens: quem saiu de que rua pra qual');
 /* (13/12) os prédios onde as viagens PARARAM — em quantas viagens cada um (o mesmo prédio duas vezes na mesma viagem conta uma) —
    o desenho acende por onde a pessoa andou, mesmo na viagem que fica numa rua só (o dono: "Pq no lucas nao tem mostrando o caminho?") */
@@ -74,7 +74,7 @@ assert.deepStrictEqual([R.montar(ruas, null, {}), R.montar(ruas, {}, {}), R.mont
 /* nenhuma viagem de verdade: zero de verdade */
 const vazio = R.montar(ruas, { viagens: [] }, {});
 assert.deepStrictEqual([vazio.total, vazio.passagens, vazio.caminhos, vazio.ruas, vazio.pessoas, vazio.viagens, vazio.matriz, vazio.max, vazio.pessoasDoPeriodo, vazio.ordemRuas.length],
-  [{ viagens: 0, bipes: 0, unidades: 0, trocas: 0, voltas: 0, comVolta: 0, ruas: 0, minutos: 0, semLista: 0, pessoas: 0 }, [], [], [], [], [], {}, 0, [], 13]);
+  [{ viagens: 0, bipes: 0, unidades: 0, trocas: 0, voltas: 0, comVolta: 0, ruas: 0, minutos: 0, semLista: 0, pessoas: 0 }, [], [], [], [], [], {}, 0, [], 14]);
 /* sem a planta: as ruas das viagens, na ordem do nome */
 assert.deepStrictEqual([R.montar(null, RESP, {}).ordemRuas, R.montar([], RESP, {}).foraDaPlanta, R.montar(null, RESP, {}).ruas.every((x) => x.fora)], [['A', 'B', 'D', 'ZZ'], ['A', 'B', 'D', 'ZZ'], true]);
 /* a hora que não se lê: a viagem entra, sem tempo (não vira número negativo nem NaN) */
@@ -154,9 +154,9 @@ assert.strictEqual(R.pessoasHtml(r), '<span class="rl-por" aria-hidden="true">qu
   /* o nome que viria como marcação vai escapado */
   assert.ok(R.pessoasHtml(R.montar(ruas, { viagens: [V('<b>"x"', 'L', '', '', [['A-01', 1, 1]]), RESP.viagens[0]] }, {})).includes('data-pessoa="p:&lt;b&gt;&quot;x&quot;" aria-pressed="false" title="&lt;b&gt;&quot;x&quot;: 1 viagem">&lt;b&gt;&quot;x&quot; <small>1</small>')); }
 { const m = R.matrizHtml(r), linhas = m.split('<div class="mz-l" role="row">');
-  assert.ok(m.startsWith('<div class="mz" role="table" aria-label="Passagens de uma rua pra outra: a linha é de onde saiu, a coluna pra onde foi" style="--n:14"><div class="mz-l" role="row"><i class="mz-c" aria-hidden="true">↘</i><b role="columnheader">A</b><b role="columnheader">B</b>') && m.endsWith('</div></div>'), m.slice(0, 300));
+  assert.ok(m.startsWith('<div class="mz" role="table" aria-label="Passagens de uma rua pra outra: a linha é de onde saiu, a coluna pra onde foi" style="--n:15"><div class="mz-l" role="row"><i class="mz-c" aria-hidden="true">↘</i><b role="columnheader">A</b><b role="columnheader">B</b>') && m.endsWith('</div></div>'), m.slice(0, 300));
   assert.deepStrictEqual([linhas.length, (m.match(/role="columnheader"/g) || []).length, (m.match(/class="mz-x"/g) || []).length, (m.match(/class="mz-0"/g) || []).length, (m.match(/data-onde-passagem=/g) || []).length, (m.match(/data-onde-rua=/g) || []).length],
-    [16, 14, 14, 14 * 13 - 4, 4, 14], 'uma linha de títulos e uma por rua (as 13 da planta e a ZZ); a rua com ela mesma não existe; só as 4 passagens que houve são botão');
+    [17, 15, 15, 15 * 14 - 4, 4, 15], 'uma linha de títulos e uma por rua (as 14 da planta e a ZZ); a rua com ela mesma não existe; só as 4 passagens que houve são botão');
   /* a linha da A: a letra, a A com ela mesma (não existe), a A → B (4 vezes: o tom mais forte) e o resto vazio */
   assert.ok(linhas[2].startsWith('<button type="button" class="cl-letra" role="rowheader" data-onde-rua="A" aria-pressed="false" title="Rua A: as viagens que passaram nela">A</button><i class="mz-x" role="cell"></i>' +
     '<button type="button" role="cell" class="cl-p q5" data-onde-passagem="A&gt;B" aria-pressed="false" title="Rua A → Rua B: 4 vezes">4</button><i class="mz-0" role="cell"></i>'), linhas[2].slice(0, 400));
@@ -169,8 +169,8 @@ assert.strictEqual(R.pessoasHtml(r), '<span class="rl-por" aria-hidden="true">qu
     !R.matrizHtml(r).includes('aria-pressed="true"'));
   /* sem rua nenhuma (sem planta e sem viagem) e sem relatório: nada */
   assert.deepStrictEqual([R.matrizHtml(R.montar([], { viagens: [] }, {})), R.matrizHtml(null)], ['', '']);
-  /* a planta sem ninguém: a matriz vazia das 13 ruas (o mapa existe, ninguém passou) */
-  assert.deepStrictEqual([(R.matrizHtml(vazio).match(/class="mz-0"/g) || []).length, (R.matrizHtml(vazio).match(/data-onde-passagem=/g) || []).length], [13 * 12, 0]); }
+  /* a planta sem ninguém: a matriz vazia das 14 ruas (o mapa existe, ninguém passou) */
+  assert.deepStrictEqual([(R.matrizHtml(vazio).match(/class="mz-0"/g) || []).length, (R.matrizHtml(vazio).match(/data-onde-passagem=/g) || []).length], [14 * 13, 0]); }
 assert.strictEqual(R.numerosHtml(r), '<div class="rl-n"><small>Viagens</small><b>5</b><i>3 pessoas · 1 sem lista</i></div><div class="rl-n"><small>Bipes</small><b>15</b><i>média de 3 por viagem</i></div><div class="rl-n"><small>Unidades</small><b>25</b></div>' +
   '<div class="rl-n"><small>Ruas por viagem</small><b>2,2</b></div><div class="rl-n"><small>Trocas de rua</small><b>7</b><i>média de 1,4 por viagem</i></div><div class="rl-n"><small>Voltas</small><b>1</b><i>em 1 viagem (20%)</i></div>');
 assert.strictEqual(R.numerosHtml(vazio), '<div class="rl-n"><small>Viagens</small><b>0</b></div><div class="rl-n"><small>Bipes</small><b>0</b></div><div class="rl-n"><small>Unidades</small><b>0</b></div><div class="rl-n"><small>Ruas por viagem</small><b>0</b></div>' +

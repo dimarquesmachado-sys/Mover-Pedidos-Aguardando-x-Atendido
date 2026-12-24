@@ -38,14 +38,14 @@
   {
    "nome": "m6 sem o mezanino",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "aria-label=\"Mezanino no fundo, do A-17 até o C-17: embaixo dele não tem porta-palete\"",
-   "para": "aria-label=\"Área no fundo\""
+   "de": "aria-label=\"Mezanino no fundo, do A-17 até o C-17: embaixo dele não tem porta-palete (do C-20 pra baixo",
+   "para": "aria-label=\"Área no fundo"
   },
   {
    "nome": "m7 o mezanino não chega no C-17",
    "arquivo": "lib/checkout/painel/planta-galpao.html",
-   "de": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 402px;",
-   "para": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 200px;"
+   "de": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 180px;",
+   "para": "style=\"position: absolute; left: 232px; top: 356px; width: 109px; height: 90px;"
   },
   {
    "nome": "m8 sem o corredorzinho entre o A-17 e o A-15",

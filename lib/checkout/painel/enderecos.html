@@ -787,7 +787,7 @@ function editarMontar(){
   ePl('ePredio').innerHTML = '<option value="">— escolha o prédio —</option>' + planta.map((r) => '<optgroup label="Rua ' + esc(r.rua) + '">' +
     r.impar.concat(r.par).sort((a, b) => a.predio - b.predio).map((p) => '<option value="' + esc(p.codigo) + '">' + esc(p.codigo + ' · ' + p.niveis + ' níveis × ' + p.aptos + M.textoChapas(p) + (p.novo ? ' · acrescentado' : p.mudado ? ' · mudado' : '') + (p.defeito ? ' · 🛠️ defeito' : (p.defeitoPos || []).length ? ' · 🛠️ ' + p.defeitoPos.length + (p.defeitoPos.length === 1 ? ' posição' : ' posições') + ' de defeito' : '')) + '</option>').join('') + '</optgroup>').join('');
   ePl('ePredio').value = antes;
-  ePl('nRua').innerHTML = planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + (r.tipo === 'estante' ? 'estante' : 'porta-palete') + '</option>').join('');
+  ePl('nRua').innerHTML = planta.map((r) => '<option value="' + esc(r.rua) + '">Rua ' + esc(r.rua) + ' · ' + (r.sala ? 'mezanino' : r.tipo === 'estante' ? 'estante' : 'porta-palete') + '</option>').join('');
   if (rua) ePl('nRua').value = rua;
   if (!numerosProntos) { numerosProntos = true; opcoesNumeros(1, 12, ePl('eNiveis')); opcoesNumeros(1, 4, ePl('eAptos')); opcoesNumeros(1, 12, ePl('nNiveis')); opcoesNumeros(1, 4, ePl('nAptos')); ePl('nNiveis').value = '5'; ePl('nAptos').value = '2'; }
   const u = ultimaMudanca || {};
@@ -882,7 +882,7 @@ function editarEscolheu(){
   ePl('eNiveis').value = String(p.niveis); ePl('eAptos').value = String(p.aptos);
   const lado = planta.find((r) => r.rua === p.rua)[p.lado];
   ePl('btETirar').hidden = !(p.novo && lado[lado.length - 1].codigo === p.codigo);
-  ePl('eAgora').textContent = 'Hoje: ' + (p.tipo === 'estante' ? 'estante' : 'porta-palete') + ', lado ' + (p.lado === 'impar' ? 'ímpar' : 'par') + ', ' + p.niveis + ' níveis × ' + p.aptos + (p.tipo === 'estante' ? ' lugar(es)' : ' palete(s)') + ' por nível' + M.textoChapas(p) + ' = ' + p.posicoes + ' posições.';
+  ePl('eAgora').textContent = 'Hoje: ' + (p.sala ? 'mezanino' : p.tipo === 'estante' ? 'estante' : 'porta-palete') + ', lado ' + (p.lado === 'impar' ? 'ímpar' : 'par') + ', ' + p.niveis + ' níveis × ' + p.aptos + (p.tipo === 'estante' ? ' lugar(es)' : ' palete(s)') + ' por nível' + M.textoChapas(p) + ' = ' + p.posicoes + ' posições.';
 }
 /* 05/12 — as POSIÇÕES de área de defeito do prédio escolhido: a grade, de cima pra baixo (o nível em chapa tem um lugar só).
    O prédio inteiro de defeito: a grade mostra tudo marcado e não deixa mexer (desliga o prédio inteiro antes) */
@@ -917,7 +917,7 @@ function novoMudou(){
   const r = planta.find((x) => x.rua === ePl('nRua').value), lado = ePl('nLado').value;
   if (!r) { ePl('nQual').textContent = ''; return; }
   const l = r[lado], num = l.length ? l[l.length - 1].predio + 2 : (lado === 'impar' ? 1 : 2);
-  ePl('nQual').textContent = 'Vai ser o ' + r.rua + '-' + String(num).padStart(2, '0') + (l.length ? ', depois do ' + l[l.length - 1].codigo : '') + ' (' + (r.tipo === 'estante' ? 'estante' : 'porta-palete') + ').';
+  ePl('nQual').textContent = 'Vai ser o ' + r.rua + '-' + String(num).padStart(2, '0') + (l.length ? ', depois do ' + l[l.length - 1].codigo : '') + ' (' + (r.sala ? 'mezanino' : r.tipo === 'estante' ? 'estante' : 'porta-palete') + ').';
 }
 /* as posições que somem (o que estiver contado nelas aparece no card do prédio, no WMS, pra mover). 03/12: as de HOJE — o
    nível em chapa tem um lugar só (o 01, que nenhuma medida nova tira, a não ser o nível inteiro) */
