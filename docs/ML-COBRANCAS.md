@@ -1,0 +1,110 @@
+# As cobranças do Mercado Livre — o raciocínio (23/12/2026)
+
+O dono (23/12/2026): "vamos montar então todo raciocínio de cobranças do mercadolivre pra vender na plataforma. pra tb ver se
+não tá errado no dashboard" … "se vc não fizer a lição de casa completa, vai nos trazer prejuízos!". E antes: "Cada anúncio diz o
+custo do envio frete, e se for motoboy se mlivre ou shopee, muda tb."
+
+**A regra da casa que sai daqui: margem de anúncio NUNCA por média.** Cada venda paga o que o ML cobra DELA — pelo tipo do anúncio,
+pela categoria, pelo preço, pelo peso e pela logística daquela entrega. Este arquivo diz quais são as cobranças, de onde cada uma
+vem pela API, e o que a conferência de 23/12 (AMBTotal, 01–21/12) achou no dashboard.
+
+## 1. O que o ML cobra numa venda
+
+Fonte principal: a página "Tarifas de venda" da Central de vendedores (texto colado pelo dono em 23/12, conta da Girassol) e a
+fatura real da AMBTotal (01–21/12, ferramenta `fatura_mercado_livre` do conector). Guias de terceiros só onde a página oficial não
+abre (dito em cada linha).
+
+| Cobrança | Regra | Quando |
+|---|---|---|
+| **Tarifa de venda** (a "comissão") | **Clássico 10–14%**, conforme a categoria: a tarifa por vender + o custo por cobrar com o Mercado Pago. **Premium 15–19%**: as duas + a taxa por oferecer parcelamento sem juros. Categorias selecionadas de R$ 150 a R$ 700 pagam menos. Kit paga o mesmo % do avulso. | Toda venda |
+| **Custo dos Envios** (Full, Coleta, Agências) | "Todos os envios com nossos serviços têm um custo operacional … inclusive quando o frete é pago pelo comprador." Calculado por **peso, medidas e preço**; descontado do valor da venda. Desde 02/03/2026 substituiu a tarifa fixa abaixo de R$ 79 nessas logísticas (guias de terceiros; a tarifa fixa veio **0** na API nos dois anúncios testados — Full e coleta). Abaixo de R$ 19: no máximo metade do preço (guias). | Toda venda pela logística do ML |
+| **Tarifa fixa por unidade** (só Flex, logística própria, acordo, retirada) | Abaixo de R$ 79: **até R$ 12,50 → R$ 6,25 · R$ 12,51–29 → R$ 6,50 · R$ 29,01–50 → R$ 6,75** (Livros: R$ 3 / 3,50 / 4). A faixa R$ 50–79 a página não mostrou. | Flex abaixo de R$ 79 |
+| **O que o ML PAGA no Flex** | Até R$ 79: **R$ 7,99** (sua região) · **R$ 8,99** (próxima) · **R$ 11,99** (distante) — o comprador paga o envio e o vendedor recebe 2 dias após a entrega. A partir de R$ 79: **R$ 0,80 / 0,90 / 1,20** (10% do estorno da tarifa, só MercadoLíder, Loja Oficial ou reputação verde), 5 dias após a entrega. | Flex |
+| **O motoboy** (custo NOSSO, fora do ML) | Mercado Livre Flex: **R$ 12 por entrega**; Shopee Entrega Direta: R$ 9 (o dono, 23/12). | Flex |
+| **Full** | Armazenamento (por unidade/dia), coleta do Full, estoque antigo e inconformidades. Não é por venda: é despesa do período. | Quem usa Full |
+| **Afiliados** | "Tarifa de venda com afiliados" — cobrança à parte quando a venda veio de afiliado (AMB, 01–21/12: R$ 845,62 em 131 vendas). | Venda de afiliado |
+| **Recebimento** | "Taxa de recebimento" (Mercado Pago). | Algumas vendas |
+| **Ads, Minha página, devolução** | Despesas do período, não da venda (Ads: Product Ads e Publicidade de Seguidores). | — |
+
+**A virada dos R$ 79**: abaixo, frete grátis padrão (de R$ 19 a 78,99) ou pago pelo comprador (abaixo de R$ 19); a partir de R$ 79,
+frete grátis rápido obrigatório e o Custo dos Envios sobe de faixa. Promoção que leva o preço de R$ 79 pra baixo muda a conta
+inteira — por isso a conta é sempre feita NO PREÇO da promoção.
+
+### A tabela oficial do Custo dos Envios (Ajuda do ML 40538 / 40545 / 40547 / 3922, colada pelo dono em 23/12)
+
+Válida pra produtos novos por Full, Coleta e Agências. **"Se aplica a todas as vendas, mesmo que o comprador pague pelo envio"**;
+calculada pelo **peso e medidas do produto na embalagem final** e pelo **preço**; descontada no Mercado Pago e mostrada no detalhe
+da venda. **Kit paga um custo só.** Abaixo de R$ 19: no máximo metade do preço. Há quatro tabelas — **reputação verde/MercadoLíder**
+(até 50% de desconto, já embutido), **amarela** (até 40%), **laranja/vermelha** (sem desconto) — e uma à parte pras **categorias
+especiais** (Acessórios para Veículos, Agro, Animais, Brinquedos, Calçados/Roupas, Casa/Móveis/Decoração, Eletrodomésticos,
+Eletrônicos, Esportes, Informática e mais — com subcategorias), onde a coluna de R$ 79 em diante é ~50% mais cara. Frete grátis
+RÁPIDO abaixo de R$ 79 é opcional e usa a coluna de R$ 79–99,99.
+
+Trecho da tabela verde (reputação verde, produtos comuns), pra conferência rápida:
+
+| Peso | até 18,99 | 19–48,99 | 49–78,99 | 79–99,99 | 100–119,99 | 120–149,99 | 150–199,99 | 200+ |
+|---|---|---|---|---|---|---|---|---|
+| até 0,3 kg | 5,65 | 6,85 | 8,15 | 12,95 | 14,95 | 16,95 | 19,05 | 21,65 |
+| 1–1,5 kg | 6,15 | 7,35 | 8,65 | 14,75 | 17,15 | 19,45 | 21,75 | 25,45 |
+| 3–4 kg | 6,45 | 8,75 | 9,75 | 17,85 | 20,75 | 23,35 | 26,35 | 29,25 |
+| 9–10 kg | 7,05 | 9,45 | 10,85 | 38,25 | 45,05 | 51,95 | 58,75 | 65,85 |
+| 17–20 kg | 7,45 | 10,65 | 12,05 | 55,15 | 64,35 | 73,55 | 82,75 | 91,95 |
+
+**O degrau dos R$ 79** (3–4 kg, verde): R$ 78,99 paga **R$ 9,75**; R$ 79,00 paga **R$ 17,85**. Promoção que cruza essa linha muda
+o frete pela metade (ou pelo dobro).
+
+**Full**: armazenamento por unidade/dia (pequeno R$ 0,007 · médio R$ 0,015 · grande R$ 0,050 · extragrande R$ 0,107), estoque
+antigo a partir de 4 meses (pequeno R$ 1 a R$ 28/mês; extragrande R$ 8 a R$ 145/mês), coleta a domicílio por volume e distância,
+retirada/descarte por m³, R$ 5 por unidade declarada e não enviada, R$ 3/R$ 9 por unidade com diferença, excesso de espaço
+R$ 0,065/R$ 0,47 por unidade/dia.
+
+## 2. De onde cada número vem pela API (só leitura)
+
+| Número | Rota oficial | Conferido em 23/12 (sonda `oque=custos`) |
+|---|---|---|
+| Tipo (Clássico `gold_special` × Premium `gold_pro`), categoria, logística, frete grátis do anúncio | `GET /items/bulk?ids=…&attributes=body.…` (o `/items?ids=` responde 410 desde out/2026 — PR #1617) | ✅ luminária: Premium, `cross_docking`, frete grátis; lâmpada: Premium, `fulfillment`, sem frete grátis |
+| A tarifa de venda num preço (com a tarifa fixa da logística) | `GET /sites/MLB/listing_prices?price=&listing_type_id=&category_id=&logistic_type=` → `sale_fee_amount`, `sale_fee_details.percentage_fee` e `fixed_fee` | ✅ 16,5% nos dois; `fixed_fee` 0 (Full e coleta) |
+| O Custo dos Envios do anúncio num preço | ⚠ `GET /users/{id}/shipping_options/free?…` **NÃO serve**: na luminária (3,04 kg cobrados, R$ 177,90) devolveu `list_cost` R$ 7,75, mas a tabela oficial dá **R$ 26,35** e as vendas reais no dashboard pagaram **R$ 26,35** (e R$ 23,35 nas de R$ 120–149,99). Na lâmpada (216 g, R$ 14,90) bateu por coincidência com o piso (R$ 5,65). **Usar a tabela oficial** (peso cobrado do anúncio × faixa de preço × reputação × categoria especial) e conferir com o que as vendas pagaram. | ❌ ver ao lado |
+| O que a venda pagou DE VERDADE | a fatura (billing) ligada à venda — o dashboard já lê (`lib/checkout/ml-sync-fees.js`, `/shipments/{id}`, `/shipments/{id}/costs`: `senders[0].cost` = o que o ML cobra; `base_cost` = o que o ML paga no Flex) | ver a seção 3 |
+
+## 3. A conferência de 23/12 — AMBTotal, ML, 01 a 21/12/2026
+
+Três fontes: a **fatura do ML** (a verdade do que foi cobrado), o **dashboard** (`pedidos_do_periodo`) e o **Jodda** (`listar_pedidos`).
+Pedidos casados pelo número da venda no ML (o dashboard às vezes guarda o número do pacote; o número da venda está no `ML-…` do Bling).
+
+- **Fatura, tarifas ligadas às vendas**: custo por vender R$ 8.519,52 + custo por cobrar no MP R$ 1.294,15 + parcelamento
+  R$ 1.800,94 + afiliados R$ 845,62 + recebimento R$ 67,79 = **R$ 12.528,02**, menos cancelamentos R$ 902,17. **Envios ligados às
+  vendas**: R$ 13.579,84, menos cancelamentos R$ 835,61. Full (coleta R$ 647,46 + armazenamento R$ 207,40), Ads (R$ 2.566,92) e
+  Minha página (R$ 99) são do período.
+- **Dashboard × Jodda, pedido a pedido** (391 vendas com a origem "real" no dashboard): **320 iguais** no centavo em tarifa +
+  frete. **63 com o dashboard mais alto** (somam R$ 991,94), quase todas **Full**; 8 com o dashboard mais baixo (R$ 113,92).
+- **O frete que o dashboard grava bate com a tabela oficial**: luminária (3–4 kg) a R$ 137,90 → R$ 23,35; a R$ 177,90 → R$ 26,35.
+- O **Jodda** junta o Custo dos Envios dentro da "comissão" (ele mesmo avisa) e põe na venda o frete que o comprador pagou; o
+  dashboard separa tarifa e frete e usa só o valor dos produtos. As duas formas dão o mesmo total quando batem.
+
+### O que pode estar errado no dashboard (a investigar, um PR cada — NÃO concluído sem ver a fatura da venda)
+
+1. **Frete do Full alto demais em parte das vendas** (bem acima da tabela oficial). Ex.: venda 2000020151911760 (R$ 117,21, Full): tarifa R$ 13,48 + frete
+   R$ 72,74 no dashboard × R$ 34,23 no Jodda; 2000019993286520 (R$ 39,80, Full): frete R$ 49,70; 2000020238595692 (R$ 137,90, Full):
+   tarifa e frete IGUAIS (R$ 38,34 e R$ 38,34) — parece número repetido. Conferir cada uma na fatura da venda antes de mexer.
+2. **Flex sem frete na lista do dashboard.** As vendas Flex aparecem com frete do vendedor 0 e a origem "ausente"; o Jodda põe
+   R$ 12 (o motoboy). O `ml-sync-fees.js` não grava frete no Flex de propósito (o motoboy vem da configuração do painel por canal) —
+   conferir se a margem que o painel MOSTRA desconta o motoboy e soma o que o ML paga (R$ 7,99 a 11,99 abaixo de R$ 79), e se o
+   conector de leitura mostra o mesmo número.
+3. **84 vendas com a origem "ausente"** no período (o dashboard tem o número gravado, sem a confirmação da fatura).
+4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda (a fatura diz "ligado a uma venda").
+
+## 4. A conta de uma promoção (o que o leitor faz)
+
+A conta muda com a logística DA VENDA (o mesmo anúncio pode sair por coleta e por Flex):
+
+- **Full, Coleta, Agências**: `sobra = preço − custo do produto − tarifa de venda − Custo dos Envios − imposto`.
+  A tarifa de venda é o `sale_fee_amount` do `listing_prices` com a logística (`fulfillment`/`cross_docking`); o Custo dos Envios é
+  a tabela oficial (peso cobrado × faixa do PREÇO DA PROMOÇÃO × reputação × categoria especial).
+- **Flex**: `sobra = preço − custo do produto − tarifa de venda − motoboy + o que o ML paga − imposto`. Aqui a tarifa de venda é o
+  `sale_fee_amount` do `listing_prices` com `logistic_type=self_service`, que **já traz a tarifa fixa** abaixo de R$ 79
+  (`sale_fee_details.fixed_fee`) — **não descontar de novo** (Codex, #1626). Sem Custo dos Envios: a entrega é nossa.
+  O ML paga R$ 7,99 / 8,99 / 11,99 abaixo de R$ 79 e R$ 0,80 / 0,90 / 1,20 a partir de R$ 79, conforme a região.
+
+Fica de fora (dizer sempre): Ads, devolução, embalagem, armazenagem do Full, despesas fixas. Frete grátis desligado NÃO zera o
+Custo dos Envios (a página: "inclusive quando o frete é pago pelo comprador").
