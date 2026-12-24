@@ -1,0 +1,111 @@
+{
+ "origem": "A inscrição estadual por estado (24/12)",
+ "_nota": "lib/dre-ie.js",
+ "testes": [
+  "scripts/teste-dre-ie.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 vale antes do dia",
+   "arquivo": "lib/dre-ie.js",
+   "de": "p.de <= dia &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "m2 vale depois do fim",
+   "arquivo": "lib/dre-ie.js",
+   "de": "(p.ate === null || dia <= p.ate)",
+   "para": "true"
+  },
+  {
+   "nome": "m3 encerra no dia e não na véspera",
+   "arquivo": "lib/dre-ie.js",
+   "de": "aberto.ate = vespera(q.dia)",
+   "para": "aberto.ate = q.dia"
+  },
+  {
+   "nome": "m4 marca errada não sai",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (q.dia <= aberto.de) l.pop();",
+   "para": "if (q.dia < aberto.de) l.pop();"
+  },
+  {
+   "nome": "m5 sem revisão otimista",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (q.revisao !== e.revisao)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m6 passa por cima do período de antes",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (antes && q.dia <= antes.ate)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m7 aceita dia que não existe",
+   "arquivo": "lib/dre-ie.js",
+   "de": "m.toISOString().slice(0, 10) === d",
+   "para": "true"
+  },
+  {
+   "nome": "m8 estado inventado",
+   "arquivo": "lib/dre-ie.js",
+   "de": "!q.ufs.every((u) => UFS.includes(u))",
+   "para": "false"
+  },
+  {
+   "nome": "m9 estado repetido",
+   "arquivo": "lib/dre-ie.js",
+   "de": "new Set(q.ufs).size !== q.ufs.length",
+   "para": "false"
+  },
+  {
+   "nome": "m10 histórico sem mudança",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (!mudou.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m11 estragado passa",
+   "arquivo": "lib/dre-ie.js",
+   "de": "&& periodosBons(d.ufs[u])",
+   "para": "&& true"
+  },
+  {
+   "nome": "m12 mistura os dois jeitos",
+   "arquivo": "lib/dre-ie.js",
+   "de": "k = uf + mensal,",
+   "para": "k = uf,"
+  },
+  {
+   "nome": "m13 sem o FCP",
+   "arquivo": "lib/dre-notas.js",
+   "de": " + (p(x.imposto, 'difal', 'fcp') || 0) : a)",
+   "para": " : a)"
+  },
+  {
+   "nome": "m14 conta a que não é venda",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(grupoDoItem(d, x.cfop) === 'vendas' ? a +",
+   "para": "(true ? a +"
+  },
+  {
+   "nome": "m16 sem saber da IE vira GNRE",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "ie.ok ? { linhas: IE.separar(r.difal, ie.estado) } : { erro: ie.erro }",
+   "para": "{ linhas: IE.separar(r.difal, ie.ok ? ie.estado : { ufs: {} }) }"
+  },
+  {
+   "nome": "m17 grava de outro site",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "      if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      let body;\n      try { body = await readBody(req); } catch (e) { json(res, 400, { ok: false, erro: 'corpo inválido' }); return true; }\n      const r = IE.gravar(",
+   "para": "      let body;\n      try { body = await readBody(req); } catch (e) { json(res, 400, { ok: false, erro: 'corpo inválido' }); return true; }\n      const r = IE.gravar("
+  },
+  {
+   "nome": "m18 tipo de tem",
+   "arquivo": "lib/dre-ie.js",
+   "de": "if (typeof q.tem !== 'boolean')",
+   "para": "if (false)"
+  }
+ ]
+}
