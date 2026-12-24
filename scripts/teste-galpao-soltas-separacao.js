@@ -204,6 +204,15 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
   r = ok(x.bip(L, 'B-01-01-01', 7));
   const p = r.lista.linhas[0].pegar[0];
   assert.deepStrictEqual([x.item('B-01-01-01'), r.forma, r.por_caixa_antes, p.por_caixa, p.caixa_aberta && p.caixa_aberta.tirado, r.lista.caixas_abertas, r.lista.aberta], [[13, false, undefined, undefined], 'master', 10, 10, 7, 1, true], 'abriu caixa de verdade: 7 tiradas dela, esperando fechar'); }
+/* (Codex #1625, 6ª) o mesmo recontada como MISTA: 30 soltas, a lista de 25; bipada 1; recontada em 3 caixas + 2 soltas; bipadas 2 (as soltas):
+   a lista volta a ter as peças por caixa — o que falta (22) mostra as caixas, não só as soltas */
+{ const x = novo('e18'); x.conta('B-01-01-01', 30, { master: false });
+  const L = x.lista(1, 25);
+  ok(x.bip(L, 'B-01-01-01', 1));
+  x.mista('B-01-01-01', 3, 2);
+  const r = ok(x.bip(L, 'B-01-01-01', 2));
+  const p = r.lista.linhas[0].pegar[0];
+  assert.deepStrictEqual([r.forma, p.por_caixa, p.resta], ['mista', 10, 22], 'a posição é de caixa na lista: o plano diz as caixas'); }
 /* o mesmo na posição que a lista tinha como de peça solta desde o começo: 12 soltas, a lista de 12; bipadas 5; recontada em 2 caixas de
    10; as 7 que faltam saem de uma caixa aberta (tirado: 7, não 12 − 10) */
 { const x = novo('e17'); x.conta('B-01-01-01', 12, { master: false });

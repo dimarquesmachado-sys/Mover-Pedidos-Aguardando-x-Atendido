@@ -230,7 +230,7 @@
   {
    "nome": "q40 a posição recontada em caixas no meio não volta a contar a caixa aberta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (forma === 'master' && !(p.por_caixa >= 2) && r.por_caixa_antes >= 2) {",
+   "de": "    if ((forma === 'master' || forma === 'mista') && !(p.por_caixa >= 2) && r.por_caixa_antes >= 2) {",
    "para": "    if (false) {"
   },
   {
@@ -244,6 +244,12 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "    if (pcIt) c[SEP].por_caixa = pcIt;",
    "para": "    if (false) c[SEP].por_caixa = pcIt;"
+  },
+  {
+   "nome": "q43 a posição recontada como mista não volta a ser de caixa na lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if ((forma === 'master' || forma === 'mista') && !(p.por_caixa >= 2)",
+   "para": "if ((forma === 'master') && !(p.por_caixa >= 2)"
   }
  ]
 }
