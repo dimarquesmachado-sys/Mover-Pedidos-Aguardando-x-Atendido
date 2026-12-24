@@ -1894,6 +1894,7 @@ function espelharPeriodoNaAnalise(){
      uma linha a menos de conteúdo (com os botões, o cabeçalho crescia 40px e a fileira quebrava em duas). */
 function atalhosDeFora(){
   const c = window.__CAPAC || {}, l = [];
+  if(c.dre === true) l.push({ rotulo: '📑 DRE', nome: 'DRE desta empresa', url: MOD+'/dre'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false });   /* 23/12; quem abriu pela chave, sem sessão, chega lá com ela (Codex #1627) */
   if(c.galpao === true) l.push({ rotulo: '🏭 Estoque (WMS)', nome: 'Gestão de Estoque (WMS)', url: MOD+'/localizacao?aba=planta', fora: false });
   if(c.devolucoes) l.push({ rotulo: '📥 Devoluções', nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: true });
   return l;
