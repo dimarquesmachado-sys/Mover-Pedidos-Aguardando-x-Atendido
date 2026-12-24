@@ -67,7 +67,7 @@
     {
       "nome": "t11 sem os pesos",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "const kgPeca = (s) => (pz.ok ? GPESOS.kgDaPeca(pz.skus[s], ids[s]) : null);",
+      "de": "const kgPeca = g.pesos.kgPeca;",
       "para": "const kgPeca = () => null;"
     },
     {

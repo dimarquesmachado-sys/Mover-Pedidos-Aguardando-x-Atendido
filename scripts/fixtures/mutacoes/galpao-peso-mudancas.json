@@ -127,7 +127,7 @@
   {
    "nome": "r4 a reposição sem o peso",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "demanda, livres: lv.livres }, pesos));",
+   "de": "demanda, livres: lv.livres }, pesos()));",
    "para": "demanda, livres: lv.livres }));"
   },
   {
@@ -156,6 +156,18 @@
    "testes": [
     "scripts/teste-galpao-trocas-rota.js"
    ]
+  },
+  {
+   "nome": "c1 a troca relê a posição a cada par (o Codex, #1719)",
+   "arquivo": "lib/galpao-troca.js",
+   "de": "if (!pesoLidos.has(c)) pesoLidos.set(",
+   "para": "pesoLidos.set("
+  },
+  {
+   "nome": "c2 o peso pelo item da casa, não o da caixa que desce (o Codex, #1719)",
+   "arquivo": "lib/galpao-reposicao.js",
+   "de": "pesos.cabe(c.codigo, de, kgDe(c.sku, de))",
+   "para": "pesos.cabe(c.codigo, de, kgDe(c.sku, c.codigo))"
   }
  ]
 }

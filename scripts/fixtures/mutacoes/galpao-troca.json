@@ -235,8 +235,8 @@
     {
       "nome": "o peso que falha vira pesado",
       "arquivo": "lib/galpao-troca.js",
-      "de": "try { kp = kgPeca(it.sku); } catch (e) { kp = null; }",
-      "para": "try { kp = kgPeca(it.sku); } catch (e) { kp = 30; }"
+      "de": "try { kp = kgPeca(it.sku, codigo); } catch (e) { kp = null; }",
+      "para": "try { kp = kgPeca(it.sku, codigo); } catch (e) { kp = 30; }"
     },
     {
       "nome": "o limite ignorado",

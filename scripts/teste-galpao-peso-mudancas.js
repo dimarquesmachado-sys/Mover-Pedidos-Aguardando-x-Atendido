@@ -91,6 +91,11 @@ const pesoDe = (tab) => (c) => (tab[c] ? { chave: tab[c][0], resto: tab[c][1], c
       itens: { [D]: [l('LUM', 6)], [D2]: [l('LUZ', 6)], [A]: [l('FITA', 20)], [A2]: [l('COLA', 20)] }, sem_casa: ['LUM', 'LUZ'].map((sku) => ({ empresa: EU, sku, classe: 'A', visitas_dia: 6 })),
       produtos: { LUM: { classe: 'A', visitas_dia: 6 }, LUZ: { classe: 'A', visitas_dia: 5 }, FITA: { classe: 'C', visitas_dia: 0.1 }, COLA: { classe: 'C', visitas_dia: 0.1 } },
       livres: { LUM: [{ endereco: D, livre: 6 }], LUZ: [{ endereco: D2, livre: 6 }], FITA: [{ endereco: A, livre: 20 }], COLA: [{ endereco: A2, livre: 20 }] } }); };
+  /* (o Codex, #1719) cada posição lida uma vez só; e o peso é o do item daquela posição */
+  { const lidas = [], de = [];
+    tr({}, kg, { peso: (c) => { lidas.push(c); return null; }, kgPeca: (s, c) => { de.push(s + '|' + c); return kg[s]; } });
+    assert.deepStrictEqual(lidas.sort(), [A, D]);
+    assert.deepStrictEqual([...new Set(de)].sort(), ['FITA|' + A, 'LUM|' + D]); }
   assert.deepStrictEqual([dois(20), dois(19)], [2, 1], 'as trocas da mesma lista dividem o limite'); }
 
 /* ═══ C — a reposição na rota: a casa da LUM (1 kg) na bandeja G-03-02 (50 kg) ═══ */
@@ -134,6 +139,13 @@ const pesoDe = (tab) => (c) => (tab[c] ? { chave: tab[c][0], resto: tab[c][1], c
   pesar(good, {});
   assert.strictEqual((await conta())[1], 4, 'sem o peso da BROCA: não tira nada');
   pesar(good, { BROCA: 10 });
+  /* (o Codex, #1719) a contagem da casa com o ID de um cadastro antigo e a da reserva com o de agora: o peso é o da caixa que desce */
+  { const arqE = path.join(gira, 'galpao-estoque.json'), arqP = path.join(gira, GP.ARQUIVO), e0 = fs.readFileSync(arqE, 'utf8'), p0 = fs.readFileSync(arqP, 'utf8');
+    const e = JSON.parse(e0), p = JSON.parse(p0);
+    e.itens['G-03-02-01'].LUM.id = '111'; e.itens['A-02-03-01'].LUM.id = '222'; p.skus.LUM.id = '222';
+    fs.writeFileSync(arqE, JSON.stringify(e)); fs.writeFileSync(arqP, JSON.stringify(p));
+    assert.deepStrictEqual(await conta(), ['repor', 3, 1], 'as 2 da casa, sem o peso, não contam: 30 kg livres = 3 caixas');
+    fs.writeFileSync(arqE, e0); fs.writeFileSync(arqP, p0); }
   /* a área de defeito da GOOD na mesma bandeja também pesa: mais 10 kg → 1 caixa */
   def(eo, 'G-03-02-03', 'BROCA', 1);
   assert.deepStrictEqual(await conta(), ['repor', 1, 1]);
