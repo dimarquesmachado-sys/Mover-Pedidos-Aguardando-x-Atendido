@@ -50,7 +50,9 @@
   .it .edita,.it .diz{grid-column:3/-1} .it .diz:empty{display:none}
   .edita{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
   .edita span{display:inline-flex;align-items:center;gap:4px} .edita input{width:60px;min-height:36px;padding:5px;text-align:center}
-  #msg:empty{display:none}
+  #msg:empty,#msgNc:empty{display:none}
+  .it .de{color:var(--calmo);font-weight:400}
+  .it[data-nc]{grid-template-columns:48px minmax(0,1fr) auto} .it[data-nc] .edita,.it[data-nc] .diz{grid-column:2/-1}
   h2{font-size:15px;margin:0 0 6px}
   .vazio{color:var(--calmo);padding:6px 0}
   @media (max-width:600px){
@@ -64,6 +66,7 @@
     .carta{padding:12px 10px;margin:10px 0}
     .it{grid-template-columns:20px 44px minmax(0,1fr)} .it img,.it .semfoto{width:44px;height:44px}
     .it .acoes,.it .edita,.it .diz{grid-column:1/-1;justify-content:flex-start} .it .acoes button{padding:6px 9px;font-size:13.5px} .edita input{width:54px}
+    .it[data-nc]{grid-template-columns:44px minmax(0,1fr)} .it[data-nc] .edita,.it[data-nc] .diz{grid-column:1/-1} .it[data-nc] .val{font-size:14px}
   }
 </style>
 </head>
@@ -86,6 +89,12 @@
     </div>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
     <div id="lista" class="msg">carregando…</div>
+  </section>
+  <section class="carta" id="secNc" hidden>
+    <h2>↔ Não coube no carrinho: a medida nova</h2>
+    <p class="intro">O produto não coube na caixa que o sistema escolheu, e foi medido no checkout. No WMS a nova já vale. Confira e troque a do Bling.</p>
+    <div id="msgNc" class="msg" role="status" aria-live="polite"></div>
+    <div id="listaNc"></div>
   </section>
   <section class="carta" id="secMandados" hidden><h2>✅ Já no Bling</h2><div id="mandados"></div></section>
 </div>
@@ -113,6 +122,10 @@ const valor = (x) => [x.kg != null ? '⚖️ ' + br(x.kg) + ' kg' : '', x.medida
 let itens = [], ocupado = false, aberto = null;   /* aberto: o SKU em ✏️ Corrigir */
 const marcados = new Set(), falhas = new Map();   /* falhas: SKU → { texto, confirmar? } */
 const pendentes = () => itens.filter((x) => !x.bling);
+/* ↔ o que não coube no carrinho (24/12) */
+let nc = [], ncAberto = null, ncErro = '';
+const ncFalhas = new Map(), ncDeAgora = new Map(),   /* ncDeAgora: SKU → a medida que o Bling disse ter (mais nova que a da tabela) */
+   cm = (m) => br(m.l) + ' × ' + br(m.a) + ' × ' + br(m.p) + ' cm';
 const foto = (x) => (/^https:\/\//.test(x.img || '') ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="semfoto"></span>');
 function dados(x){
   return '<div><div class="nome">' + esc(x.nome || x.sku_bling) + '</div><div class="sub">SKU ' + esc(x.sku_bling) + '</div><div class="val">' + esc(valor(x)) + '</div>' +
@@ -129,12 +142,59 @@ function linha(x){
       '<button type="button" class="principal" data-acao="salvar"' + d + '>Salvar</button><button type="button" data-acao="fechar">Cancelar</button></div>' : '') +
     '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar ? ' <button type="button" data-acao="confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
 }
+function linhaNc(x){
+  const f = ncFalhas.get(x.sku), d = ocupado ? ' disabled' : '', m = x.medida;
+  const campo = (k, r) => '<input class="e-' + k + '" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="' + r + '" value="' + esc(br(m[k])) + '">';
+  return '<div class="it" data-nc="' + esc(x.sku) + '">' + foto(x) + '<div><div class="nome">' + esc(x.nome || x.sku_bling) + '</div><div class="sub">SKU ' + esc(x.sku_bling) + '</div>' +
+    '<div class="val de">No Bling: ' + esc(x.no_bling ? cm(x.no_bling) : x.no_bling === null ? 'sem medida' : 'não sei — confiro na hora de trocar') + '</div><div class="val">📏 Medido: ' + esc(cm(m)) + '</div>' +
+    '<div class="sub">medido por ' + esc(x.por || '?') + ' em ' + esc(quando(x.em)) + '</div>' + (x.estranho ? '<div class="est">⚠️ valor estranho: confirmado por quem mediu. Confira antes de trocar</div>' : '') + '</div>' +
+    (ncAberto === x.sku ? '<div class="edita"><span>📏 ' + campo('l', 'largura') + ' × ' + campo('a', 'altura') + ' × ' + campo('p', 'profundidade') + ' cm</span><button type="button" class="principal" data-acao="nc-salvar"' + d + '>Salvar</button><button type="button" data-acao="nc-fechar">Cancelar</button></div>'
+      : '<div class="acoes"><button type="button" class="principal" data-acao="nc-trocar"' + d + '>Trocar no Bling</button><button type="button" data-acao="nc-corrigir"' + d + '>✏️ Corrigir</button><button type="button" data-acao="nc-medir" title="apaga a medida: o checkout pede de novo"' + d + '>↩️ Medir de novo</button></div>') +
+    '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f.texto) + (f.confirmar ? ' <button type="button" data-acao="nc-confirmo"' + d + '>É isso mesmo</button>' : '') : '') + '</div></div>';
+}
+function desenharNc(){
+  const p = nc.filter((x) => !x.bling), n0 = ncAberto && document.querySelector('.it[data-nc] .edita'), dig = n0 ? ['l', 'a', 'p'].map((k) => n0.querySelector('.e-' + k).value) : null;
+  $('secNc').hidden = !p.length && !ncErro && !$('msgNc').textContent;
+  $('listaNc').innerHTML = ncErro ? '<div class="msg erro">Não carregou: ' + esc(ncErro) + '</div>' : p.map(linhaNc).join('');
+  const n1 = dig && document.querySelector('.it[data-nc] .edita');
+  if (n1) ['l', 'a', 'p'].forEach((k, i) => { n1.querySelector('.e-' + k).value = dig[i]; });
+}
+function dizerNc(t, tipo){ $('msgNc').textContent = t || ''; $('msgNc').className = 'msg' + (tipo ? ' ' + tipo : ''); }
+/* um pedido do que não coube: o que o servidor recusou fica dito no produto */
+async function ncPedir(x, rota, corpo, feito){
+  ocupado = true; ncFalhas.delete(x.sku); desenhar();
+  let r = null, relerJa = false;
+  try { r = await api(rota, Object.assign({ qual: 'nao_coube', sku: x.sku, em: x.em }, corpo)); ncAberto = null; dizerNc(feito(r), r.aviso ? 'alerta' : 'ok'); }
+  catch (e) {
+    const j = e.resposta || {};
+    if (j.tem) { x.no_bling = j.tem; ncDeAgora.set(x.sku, j.tem); }   /* (no Bling já era outra: a tela mostra a de agora, e trocar de novo vale) */
+    ncFalhas.set(x.sku, { texto: e.message, confirmar: !!j.confirmar });
+    if (j.mudou) { relerJa = true; dizerNc('⚠️ ' + e.message, 'alerta'); }
+  }
+  ocupado = false; desenhar();
+  if (r || relerJa) await carregar();
+}
+async function ncClique(a, el, x){
+  if (a === 'nc-corrigir') { ncAberto = x.sku; ncFalhas.delete(x.sku); desenharNc(); return; }
+  if (a === 'nc-fechar') { ncAberto = null; ncFalhas.delete(x.sku); desenharNc(); return; }
+  if (a === 'nc-trocar') {
+    if (!confirm('Trocar a medida do ' + x.sku_bling + ' no Bling?\n\n' + (x.no_bling ? 'De ' + cm(x.no_bling) + '\n' : '') + 'Pra ' + cm(x.medida) + '\n\nDo Bling, ela vai pros marketplaces.')) return;
+    return ncPedir(x, '/peso-medida-bling', x.no_bling ? { era: x.no_bling } : {}, (r) => (r.o_que === 'ja_tinha' ? '✓ ' + x.sku_bling + ': o Bling já tinha essa medida' : '✓ ' + x.sku_bling + ' trocado no Bling') + (r.aviso ? '. ⚠️ ' + r.aviso : ''));
+  }
+  if (a === 'nc-medir') {
+    if (!confirm('Apagar a medida do ' + x.sku_bling + '? O checkout pede de novo no próximo pedido com ele.')) return;
+    return ncPedir(x, '/peso-medida-apagar', {}, () => '✓ ' + x.sku_bling + ': o checkout pede a medida de novo');
+  }
+  const v = (k) => el.querySelector('.e-' + k).value.trim();
+  return ncPedir(x, '/peso-medida-corrigir', Object.assign({ medida: { l: v('l'), a: v('a'), p: v('p') } }, a === 'nc-confirmo' ? { confirmo: true } : {}), () => '✓ ' + x.sku_bling + ' corrigido — ainda não foi pro Bling');
+}
 const daTela = (sku) => [...document.querySelectorAll('.it[data-sku]')].find((y) => y.dataset.sku === sku);
 const CAMPOS_E = ['kg', 'l', 'a', 'p'];
 function desenhar(){
   /* o que está digitado no ✏️ Corrigir aberto continua no campo quando a lista se redesenha */
   const n0 = aberto && daTela(aberto), digitado = n0 && n0.querySelector('.edita') ? CAMPOS_E.map((k) => n0.querySelector('.e-' + k).value) : null;
-  const p = pendentes(), ja = itens.filter((x) => x.bling);
+  const p = pendentes(), ja = itens.concat(nc).filter((x) => x.bling).sort((x, y) => (x.bling.em < y.bling.em ? 1 : -1));
+  desenharNc();
   $('lista').className = '';
   $('lista').innerHTML = p.length ? p.map(linha).join('') : '<div class="vazio">Nada pra conferir agora.</div>';
   const n1 = digitado && daTela(aberto);
@@ -147,7 +207,7 @@ function desenhar(){
   $('mandados').innerHTML = ja.slice(0, 50).map((x) => '<div class="it"><span></span>' + foto(x) + dados(x) + '</div>').join('') + (ja.length > 50 ? '<div class="sub">e mais ' + (ja.length - 50) + ' antes destes</div>' : '');
 }
 async function carregar(){
-  try { const r = await api('/peso-medida-lista'); itens = r.itens || []; desenhar(); }
+  try { const r = await api('/peso-medida-lista'); itens = r.itens || []; nc = r.nao_coube || []; for (const x of nc) if (!x.bling && ncDeAgora.has(x.sku)) x.no_bling = ncDeAgora.get(x.sku); ncErro = r.nao_coube_erro || ''; desenhar(); }
   catch (e) { $('lista').className = 'msg erro'; $('lista').textContent = 'Não carregou: ' + e.message; }
 }
 /* um por vez: cada um confere no Bling antes e depois. Um aviso (o Bling mudou outra coisa) PARA a fila */
@@ -201,6 +261,8 @@ document.addEventListener('click', (ev) => {
   if (ocupado) return;
   if (a === 'todos') { for (const y of pendentes()) if (!y.estranho) marcados.add(y.sku); desenhar(); return; }
   if (a === 'mandar-marcados') { mandar(pendentes().map((y) => y.sku).filter((s) => marcados.has(s))); return; }
+  const elNc = bt.closest('.it[data-nc]'), y = elNc && nc.find((z) => z.sku === elNc.dataset.nc);
+  if (y) { ncClique(a, elNc, y); return; }
   const el = bt.closest('.it[data-sku]'), x = el && itens.find((y) => y.sku === el.dataset.sku);
   if (!x) return;
   if (a === 'mandar') mandar([x.sku]);

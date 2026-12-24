@@ -1,0 +1,182 @@
+{
+ "origem": "WMS, o \"não coube\", 3ª parte (24/12) — o admin vê a medida nova contra a do Bling e troca lá",
+ "testes": [
+  "scripts/teste-nao-coube-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a do Bling mudada depois não volta",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "!!(x.bling && x.bling.era !== undefined &&",
+   "para": "!!(false && x.bling.era !== undefined &&"
+  },
+  {
+   "nome": "n2 a de antes faz a velha voltar",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": " && !igual(noBling, x.bling.era));",
+   "para": ");"
+  },
+  {
+   "nome": "n3 a ainda não mandada perde pra do Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "!!(x.bling && x.bling.era !== undefined && noBling",
+   "para": "!!((!x.bling || x.bling.era !== undefined) && noBling"
+  },
+  {
+   "nome": "n4 sem saber a de antes, vale a do Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "x.bling && x.bling.era !== undefined && noBling",
+   "para": "x.bling && noBling"
+  },
+  {
+   "nome": "n5 corrige o que mudou",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (!x.medido_em || x.medido_em !== em) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "n6 a corrigida segue como mandada",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "delete n.estranho; delete n.bling;",
+   "para": "delete n.estranho;"
+  },
+  {
+   "nome": "n7 a corrigida segue estranha",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "delete n.estranho; delete n.bling;",
+   "para": "delete n.bling;"
+  },
+  {
+   "nome": "n8 corrige sem conferir",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  const v = conferida(d);\n  if (v.erro) return v.erro;\n  const t",
+   "para": "  const v = Object.assign({ medida: d.medida }, conferida(Object.assign({ confirmo: true }, d)));\n  const t"
+  },
+  {
+   "nome": "n9 o carrinho ignora a mudada no Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "    if (m && it.dim && it.dim.u === 1 && mudouLa(l.skus[k], it.dim)) return it;\n",
+   "para": ""
+  },
+  {
+   "nome": "n10 a lista mostra o que não foi medido",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "filter((k) => l.skus[k].medida && !emVolumes(dir, k))",
+   "para": "filter((k) => !emVolumes(dir, k))"
+  },
+  {
+   "nome": "n11 a mandada na frente",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "(a.bling ? 1 : 0) - (b.bling ? 1 : 0)",
+   "para": "(b.bling ? 1 : 0) - (a.bling ? 1 : 0)"
+  },
+  {
+   "nome": "b1 troca às cegas a que já é outra",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (tem && !NC.igual(tem, era)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "b2 regrava a que já está lá",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (tem && NC.igual(tem, medida)) return marcar('ja_tinha');",
+   "para": ""
+  },
+  {
+   "nome": "b3 perde a de antes na resposta perdida",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "era && !NC.igual(era, medida) ? { era } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "b4 inventa a de antes",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "era && !NC.igual(era, medida) ? { era } : {}",
+   "para": "{ era }"
+  },
+  {
+   "nome": "b5 a mandada vai de novo",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (d.x.bling) return nao(409, 'a medida do '",
+   "para": "if (false) return nao(409, 'a medida do '"
+  },
+  {
+   "nome": "b6 outra unidade é trocada",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (la && la.u !== 1) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "b7 a que mudou enquanto ia, vai",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "{ medida }, antes, () => !NC.daLista(CACHE_DIR, k, em).recusa)",
+   "para": "{ medida }, antes, () => true)"
+  },
+  {
+   "nome": "b8 o peso que sumiu não é dito",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "FICAM.concat(foi.kg != null ? [] : ['pesoBruto'], ['pesoLiquido'])",
+   "para": "FICAM"
+  },
+  {
+   "nome": "b9 a busca com o código em maiúscula",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "const a = await idDe(codigo);",
+   "para": "const a = await idDe(k);"
+  },
+  {
+   "nome": "b10 dois cliques, duas trocas",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "    indo.add(d.k);\n    try { return await trocando",
+   "para": "    try { return await trocando"
+  },
+  {
+   "nome": "b11 troca o cadastro de outro",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "    if (!igualCodigo(antes.p.codigo, k)) return nao(409, 'no Bling, esse cadastro agora é o ' + antes.p.codigo + ', não o ' + k + ' — nada foi mandado');\n    if (!antes.p.dimensoes",
+   "para": "    if (!antes.p.dimensoes"
+  },
+  {
+   "nome": "r1 a rota não passa o código do Bling",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "body.era, quem, i && i.sku)",
+   "para": "body.era, quem)"
+  },
+  {
+   "nome": "r2 a tela não recebe a do Bling de agora",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "r.tem ? { tem: r.tem } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "r3 o registro torto derruba a tela",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "nao_coube: [], nao_coube_erro: nc.erro",
+   "para": "nao_coube: null"
+  },
+  {
+   "nome": "r4 a lista sem a do Bling",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "return m === undefined ? y : Object.assign(y, { no_bling: m });",
+   "para": "return y;"
+  },
+  {
+   "nome": "r5 o peso fora da conferência",
+   "arquivo": "lib/checkout/rotas-peso-medida-admin.js",
+   "de": "confirmo: body.confirmo === true, kg }",
+   "para": "confirmo: body.confirmo === true }"
+  },
+  {
+   "nome": "k1 pelo ID, a mudada no Bling não vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "NC.medidaDe(dir, y.v[iC], ((porId(dir).porId || {})[String(o.id)] || {}).medida)",
+   "para": "NC.medidaDe(dir, y.v[iC])"
+  },
+  {
+   "nome": "k2 pelo código, idem",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "NC.medidaDe(dir, o.codigo, medidaNaTabela(dir, o.codigo))",
+   "para": "NC.medidaDe(dir, o.codigo)"
+  }
+ ]
+}
