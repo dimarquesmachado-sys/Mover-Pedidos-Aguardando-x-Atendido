@@ -249,6 +249,16 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
   assert.deepStrictEqual(t30b.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:12', 'periodos:undefined', 'periodos:12@6', 'periodos:6@18']);
   assert.deepStrictEqual(Array.from(new Set(soPeriodos(t30b.pedidos))), TRINTA.slice(0, 24));
 
+  /* 6h) (24/12) A LISTA MAIOR QUE O PEDIDO: pedidos 3, a 1ª consulta leva o limite e a reserva devolve 6 — só os 3 mais novos são lidos */
+  const u1 = servidor({}, { periodos: DEZ, lista: (q) => (q.n === 1 ? limite429 : null) }); await rodar(u1, 3);
+  assert.deepStrictEqual(u1.pedidos.filter((x) => /^periodos:/.test(x)), ['periodos:3', 'periodos:undefined'], 'com a lista já maior que o pedido não se pede mais lista');
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(u1.pedidos))), DEZ.slice(0, 3), 'pedidos 3: lê os 3 mais novos, não os 6 que a consulta reserva devolveu');
+  assert.deepStrictEqual(u1.peca._mlb.periodos, DEZ.slice(0, 3)); assert.deepStrictEqual(u1.disco[RODADA].alvos, DEZ.slice(0, 3)); assert.ok(u1.disco[RODADA].fim);
+  assert.strictEqual(u1.disco['/c/_ml_billing.json'].periodo_primeiro, undefined);
+  /* …e sem `total` na resposta também */
+  const u2 = servidor({}, { periodos: DEZ, semTotal: true, lista: (q) => (q.n === 1 ? limite429 : null) }); await rodar(u2, 2);
+  assert.deepStrictEqual(Array.from(new Set(soPeriodos(u2.pedidos))), DEZ.slice(0, 2)); assert.ok(u2.disco[RODADA].fim);
+
   /* 7) vale pras três empresas (a peça é uma só) */
   for (const empresa of ['girassol', 'good']) {
     const j = servidor(copia(foto), { empresa });
