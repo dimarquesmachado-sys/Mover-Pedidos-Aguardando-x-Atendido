@@ -1,0 +1,141 @@
+{
+ "origem": "O leitor de XML do DRE (P5a)",
+ "_nota": "lib/dre-xml.js",
+ "testes": [
+  "scripts/teste-dre-xml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 chave sem dígito",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (dv !== +c[43])",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m2 homologação passa",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (amb !== '1') recusa(",
+   "para": "if (false) recusa("
+  },
+  {
+   "nome": "m3 protocolo de outra nota",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (String(v(i, tagChave) || '').replace(/\\D/g, '') !== chave)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m4 recusada vira autorizada",
+   "arquivo": "lib/dre-xml.js",
+   "de": "return s === '100' || s === '150' ? 'autorizada' : 'recusada'",
+   "para": "return 'autorizada'"
+  },
+  {
+   "nome": "m5 CPF na chave",
+   "arquivo": "lib/dre-xml.js",
+   "de": "return s >= 920 && s <= 969 ?",
+   "para": "return false ?"
+  },
+  {
+   "nome": "m6 CPF na chave do serviço",
+   "arquivo": "lib/dre-xml.js",
+   "de": "id[8] === '1' ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m7 centavo pela conta",
+   "arquivo": "lib/dre-xml.js",
+   "de": "return Number(a) * 100 + Number(d.slice(0, 2)) + (Number(d[2]) >= 5 ? 1 : 0);",
+   "para": "return Math.floor(Number(t) * 100);"
+  },
+  {
+   "nome": "m8 vírgula vira número",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (!/^\\d{1,15}(\\.\\d{1,10})?$/.test(t)) recusa(",
+   "para": "if (false) recusa("
+  },
+  {
+   "nome": "m9 não destacado vira zero",
+   "arquivo": "lib/dre-xml.js",
+   "de": "const t = v(no, ...c); if (t === null) return null;\n  decimal",
+   "para": "const t = v(no, ...c); if (t === null) return 0;\n  decimal"
+  },
+  {
+   "nome": "m10 diferença calada",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (Math.abs(s - n) > 1) diferencas",
+   "para": "if (false) diferencas"
+  },
+  {
+   "nome": "m11 item repetido",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (new Set(itens.map((x) => x.n)).size !== itens.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m12 DOCTYPE passa",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (s.startsWith('<!', j)) recusa(",
+   "para": "if (false) recusa("
+  },
+  {
+   "nome": "m13 cortado passa",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (pilha.length > 1) recusa(",
+   "para": "if (false) recusa("
+  },
+  {
+   "nome": "m14 malformado passa",
+   "arquivo": "lib/dre-xml.js",
+   "de": "topo.cheio !== n)",
+   "para": "false)"
+  },
+  {
+   "nome": "m15 evento recusado cancela",
+   "arquivo": "lib/dre-xml.js",
+   "de": "['135', '136', '155'].includes(v(r, 'cStat'))",
+   "para": "true"
+  },
+  {
+   "nome": "m16 tomador é sempre o remetente",
+   "arquivo": "lib/dre-xml.js",
+   "de": "{ 0: 'rem', 1: 'exped', 2: 'receb', 3: 'dest' }[q]",
+   "para": "'rem'"
+  },
+  {
+   "nome": "m17 dia de Londres",
+   "arquivo": "lib/dre-xml.js",
+   "de": "return { dia: t.slice(0, 10), hora: t };",
+   "para": "return { dia: new Date(t).toISOString().slice(0, 10), hora: t };"
+  },
+  {
+   "nome": "m18 data que não existe",
+   "arquivo": "lib/dre-xml.js",
+   "de": "d.getUTCMonth() !== +m[2] - 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "m19 sem teto",
+   "arquivo": "lib/dre-xml.js",
+   "de": "if (entrada.length > MAX_BYTES) recusa('o arquivo é grande demais pra ser uma nota');\n  const cod",
+   "para": "\n  const cod"
+  },
+  {
+   "nome": "m20 UTF-8 torto",
+   "arquivo": "lib/dre-xml.js",
+   "de": "{ fatal: true }",
+   "para": "{ fatal: false }"
+  },
+  {
+   "nome": "m21 competência da emissão",
+   "arquivo": "lib/dre-xml.js",
+   "de": "data(v(dps, 'dCompet'), 'competência')",
+   "para": "em"
+  },
+  {
+   "nome": "m22 difal some",
+   "arquivo": "lib/dre-xml.js",
+   "de": "difal: uf && limpo({ base",
+   "para": "difal: null && limpo({ base"
+  }
+ ]
+}
