@@ -1,0 +1,111 @@
+{
+ "origem": "IRPJ e CSLL do Lucro Presumido (P1) — o pedido do dono de 23/12",
+ "_nota": "lib/dre-presumido.js",
+ "testes": [
+  "scripts/teste-dre-presumido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 adicional pelo faturamento",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "sobra = cheia - BigInt(limiteAdicional) * D",
+   "para": "sobra = cheia - BigInt(limiteAdicional) * D * 2n"
+  },
+  {
+   "nome": "m2 adicional na CSLL",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "csll: Object.freeze({ presuncao: 120000, aliquota: 90000, adicional: 0",
+   "para": "csll: Object.freeze({ presuncao: 120000, aliquota: 90000, adicional: 100000"
+  },
+  {
+   "nome": "m3 a sobra não anda",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "const disponivel = lim.trimestre + sobra;",
+   "para": "const disponivel = lim.trimestre;"
+  },
+  {
+   "nome": "m4 a sobra só do trimestre de trás",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "sobra = Math.max(0, disponivel - receita);",
+   "para": "sobra = Math.max(0, lim.trimestre - receita);"
+  },
+  {
+   "nome": "m7 o ajuste some",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "if (q4 && q4.acerto && q4.acerto.excedente_do_ano <",
+   "para": "if (false && q4.acerto.excedente_do_ano <"
+  },
+  {
+   "nome": "m8 acerta o ano com trimestre faltando",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "if (t === 4 && inteiros)",
+   "para": "if (t === 4)"
+  },
+  {
+   "nome": "m9 a sobra atravessa o trimestre que falta",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "{ inteiros = false; sobra = 0;",
+   "para": "{ inteiros = false;"
+  },
+  {
+   "nome": "m10 a CSLL de março no trimestre todo",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "r[k] = faz(ac.menor);",
+   "para": "r[k] = faz(ac.maior);"
+  },
+  {
+   "nome": "m11 a dúvida da CSLL não é dita",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "? faz(ac.maior).total - r[k].total : 0",
+   "para": "? 0 : 0"
+  },
+  {
+   "nome": "m12 a quota dividida por três",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "const limite = lim.trimestre + inteiro",
+   "para": "const limite = Math.round(lim.trimestre * o.meses.length / 3) + inteiro"
+  },
+  {
+   "nome": "m13 o adicional do trimestre inteiro na provisão",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "meses: i + 1,",
+   "para": "meses: 3,"
+  },
+  {
+   "nome": "m14 a provisão não desconta o que já foi",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "irpj: r.irpj.total - ir,",
+   "para": "irpj: r.irpj.total,"
+  },
+  {
+   "nome": "m15 devolução vira imposto negativo",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "const rec = Math.max(0, receita);",
+   "para": "const rec = receita;"
+  },
+  {
+   "nome": "m16 o acréscimo de 2026 em 2027",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "{ de: '2027-01', valor: 200000 }",
+   "para": "{ de: '2027-01', valor: 100000 }"
+  },
+  {
+   "nome": "m17 valor quebrado passa",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "if (!Number.isSafeInteger(v) || (!negativo && v < 0)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m18 o ajuste perde centavo na divisão",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "n === quem.length - 1 ? doAno - dado : Number",
+   "para": "Number"
+  },
+  {
+   "nome": "m19 a adição só vale no mês dela",
+   "arquivo": "lib/dre-presumido.js",
+   "de": "adicoes[k] += inteiro(",
+   "para": "adicoes[k] = inteiro("
+  }
+ ]
+}

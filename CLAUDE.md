@@ -24,6 +24,7 @@ faz, testa no ar e mergeia os PRs.
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
 - `docs/NORTE-DRE.md` — o DRE de cada empresa (só do admin): o regime tributário por empresa, lançamentos com anexo, a
   cascata do mês, a exportação pra contabilidade — a fila de PRs (D0 a D10) e o que o Jodda entrega, medido.
+- `docs/NORTE-DRE-PRESUMIDO.md` — o Lucro Presumido da Girassol em 2027: o que foi conferido na lei, com a fonte, e a fila (P1 a P8).
 - O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
   armadilhas já encontradas. Leia o arquivo inteiro antes de escrever — trabalhe sobre o que está no repositório, nunca
   de memória.

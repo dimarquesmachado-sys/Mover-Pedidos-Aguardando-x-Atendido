@@ -1,0 +1,46 @@
+# O Lucro Presumido no DRE — Magazine Girassol, 2027
+
+Continuação de `docs/NORTE-DRE.md`. O dono mandou dois pedidos em 23/12/2026 ("Quero abrir a DRE de janeiro com os tributos, percentuais,
+faixas, datas e fórmulas já configurados. O sistema deve identificar sozinho quando cada regra se aplica. Eu só edito se precisar"; e o
+complemento da importação e da venda a consumidor final). Este arquivo é o plano: um PR por passo. **O repositório é público: nenhum número
+da empresa entra aqui.**
+
+## O que mudou em relação ao norte
+
+A regra "percentual não mora no código" valia enquanto se esperava a contabilidade. **O dono a trocou**: os percentuais da lei vêm prontos, com
+vigência e fonte, num lugar só, e a configuração da empresa pode mudar qualquer um. O que continua valendo: só admin; sem dado não é zero;
+estimado e apurado são ditos; mês fechado não muda sozinho; o Simples (até 12/2026) e a AMBTotal ficam como estão; a GOOD não entra.
+
+## Conferido nas fontes oficiais (23/12/2026)
+
+| Regra | Onde |
+|---|---|
+| presunção maior só sobre o que passa de R$ 5 milhões no ano; acréscimo de 20% (era 10%); IRPJ desde 01/01/2027, CSLL desde 01/03/2027 | LC 224/2025, art. 4º, §§ 4º e 5º; LC 239/2026, arts. 4º e 15 |
+| quota de R$ 1.250.000 por trimestre, a sobra vai pros seguintes do mesmo ano, o acerto no 4º | IN RFB 2.305/2025, art. 15 (IN 2.306/2026) |
+| PIS/Cofins e IPI até 28/02/2027; CBS (10,4%) e IBS (0,1%) valem de 01/03/2027; antes disso o destaque na nota é teste | comunicado conjunto RFB/CGIBS de 23/12/2026 (acordo submetido a referendo do STF: reconferir) |
+| crédito da CBS sobre o estoque: inventário em 31/12/2026, uma vez só; importado = o PIS/Cofins-Importação pago, sem o adicional; apropriar até 30/06/2027; 12 parcelas | Decreto 12.955/2026, arts. 605 a 610 |
+
+**Atenção no crédito de estoque da CBS:** o art. 605 dá o direito a quem, em 31/12/2026, estava no regime CUMULATIVO do PIS/Cofins (ou tinha
+bens com ST ou monofásicos). Nessa data a Girassol ainda está no Simples. Ter ou não o direito é pergunta pra contabilidade — o sistema não
+lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra conta, estadual, com o mesmo inventário.
+
+## A fila
+
+| # | Passo | Aceite | Estado |
+|---|---|---|---|
+| P1 | **A conta do IRPJ e da CSLL** (`lib/dre-presumido.js`): adicional pela base, presunção maior, sobra, acerto do ano, provisão do mês | as tabelas do pedido, ao centavo; a CSLL do 1º trimestre com excedente sai "em revisão" | **entregue** |
+| P2 | **A configuração que já vem pronta**: os 11 tributos, os dois períodos (jan–fev, mar–dez), fonte e data de cada um; "Editar a partir de", "Restaurar padrão" com prévia, histórico | instalar duas vezes não duplica nem desfaz edição; quem preencheu à mão fica com o dele; só na Girassol | a fazer |
+| P3 | **O mês e o trimestre no DRE**: PIS/Cofins sem o ICMS na base; IRPJ e CSLL abaixo do resultado antes dos tributos, com a provisão; "Ver cálculo" | dezembro/2026 continua Simples; sem o ICMS da nota, a margem diz o que falta | a fazer |
+| P4 | **Apurado × pago por tributo**: várias guias, parcelas, juros e multa à parte, competência | o pagamento baixa a obrigação e não vira despesa de novo | a fazer |
+| P5 | **Os impostos pela nota (XML)**: ICMS, DIFAL, FCP, IPI, PIS, Cofins, CBS e IBS por item; cancelamento, devolução, nota repetida | ver primeiro de onde o XML sai sem gastar a cota do Bling; a cobertura é dita | a fazer: começa medindo a fonte |
+| P6 | **ICMS por estado**: 4% / 7% / 12% na saída, 18% em SP, DIFAL e FCP das 27 UFs; o DIFAL que o ML já cobra uma vez só | T1 a T3 do pedido; UF ou item sem regra validada aparece com o faturamento afetado | a fazer: a tabela das UFs precisa de fonte validada |
+| P7 | **Créditos e estoque**: inventário de 31/12, importação por lote, ST de SP em 01/04/2027, créditos de CBS sobre comissão, Ads e frete | T4 e T5; crédito sem documento é zero; saldo por tributo, sem misturar | a fazer |
+| P8 | **O simulador jan–fev × mar–dez** por SKU, canal e UF, com 90 dias de venda | não muda preço nem anúncio; diz a cobertura | a fazer, depois do P5 e P6 |
+
+## Decidido no P1
+
+- **A CSLL do 1º trimestre de 2027:** o acréscimo é 10% até fevereiro e 20% de março em diante, e não há regra oficial pra dividir o excedente.
+  A conta usa a menor taxa e mostra, em `em_revisao`, quanto a mais daria pela maior. Sem excedente, nada fica pendente.
+- **A diferença a favor no acerto do ano** sai em `ajustes`, por trimestre. O trimestre fechado não muda; deduzir, compensar ou pedir de volta
+  é com a contabilidade.
+- **Trimestre sem a receita** zera a sobra conhecida e impede o acerto do ano: a tela tem que dizer.
