@@ -136,6 +136,24 @@
    "arquivo": "lib/dre-notas.js",
    "de": "if (t[n] !== null) x.impostos",
    "para": "x.impostos"
+  },
+  {
+   "nome": "m23 nome comprido some",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (!/\\.xml$/i.test(inteiro)",
+   "para": "if (!/\\.xml$/i.test(n)"
+  },
+  {
+   "nome": "m24 PIS-ST some",
+   "arquivo": "lib/dre-notas.js",
+   "de": "pis_st: junta(p(i, 'pis_st', 'valor')) || null, ",
+   "para": ""
+  },
+  {
+   "nome": "m25 devolução com nota do cliente",
+   "arquivo": "lib/dre-notas.js",
+   "de": "DEV_COMPRA.has(z) ? 'devolucoes' :",
+   "para": ""
   }
  ]
 }
