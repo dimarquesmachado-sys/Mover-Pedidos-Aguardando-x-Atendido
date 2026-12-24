@@ -59,6 +59,11 @@ for (const m of [[540000, 0, 0], [900000, 700000, 100000], [333333.33, 1000000.0
 { const p = prov([900000, 300000]); assert.strictEqual(p.excedente, 0, 'a quota é a do trimestre inteiro, não um terço por mês'); assert.strictEqual(prov([900000, 500000]).excedente, R(150000)); assert.strictEqual(prov([900000, 500000], { sobra: R(150000) }).excedente, 0); }
 assert.deepStrictEqual(prov([100000, -150000]).meses.map((m) => [m.irpj, m.csll]), [[R(1200), R(1080)], [-R(1200), -R(1080)]], 'devolução maior que a venda devolve a provisão, e não vira imposto negativo');
 
+/* a outra receita de um mês fica na base do trimestre (Codex #1632), e os meses fecham com ela */
+{ const ad = [{ irpj: 1000000, csll: 1000000 }], p = prov([0, 0, 0], { adicoes: ad }).meses; assert.deepStrictEqual(p.map((m) => [m.irpj, m.csll]), [[150000, 90000], [0, 0], [0, 0]]);
+  const ads = [{ irpj: R(30000) }, { csll: R(8000) }, { irpj: R(25000), csll: -R(1000) }], q = P.ano({ ano: 2027, trimestres: [{ receita: R(LIM) }, { receita: R(600000), adicoes: { irpj: R(55000), csll: R(7000) } }] }).trimestres[1], m = prov([100000, 300000, 200000], { adicoes: ads }).meses;
+  for (const k of ['irpj', 'csll']) assert.strictEqual(m.reduce((s, x) => s + x[k], 0), q[k].total, k + ': a provisão com adições fecha no trimestre'); assert.ok(q.irpj.adicional > 0); }
+
 /* ═══ F ═══ */
 for (const x of [1.5, '100', NaN, -1, Infinity]) assert.throws(() => P.ano({ ano: 2027, trimestres: [{ receita: x }] }), /centavos inteiros/, String(x));
 assert.throws(() => P.ano({ ano: 2027, trimestres: [] })); assert.throws(() => P.provisao({ ano: 2027, trimestre: 5, meses: [1] })); assert.throws(() => P.provisao({ ano: 2027, trimestre: 1, meses: [1, 1, 1, 1] }));
