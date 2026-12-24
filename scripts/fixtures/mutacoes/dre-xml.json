@@ -20,7 +20,7 @@
   {
    "nome": "m3 protocolo de outra nota",
    "arquivo": "lib/dre-xml.js",
-   "de": "if (String(v(i, tagChave) || '').replace(/\\D/g, '') !== chave)",
+   "de": "if (semPrefixo(v(i, tagChave)) !== chave)",
    "para": "if (false)"
   },
   {
@@ -92,7 +92,7 @@
   {
    "nome": "m15 evento recusado cancela",
    "arquivo": "lib/dre-xml.js",
-   "de": "['135', '136', '155'].includes(v(r, 'cStat'))",
+   "de": "['135', '155'].includes(v(r, 'cStat'))",
    "para": "true"
   },
   {
@@ -208,6 +208,18 @@
    "arquivo": "lib/dre-xml.js",
    "de": "pis_st: st('PISST'",
    "para": "pis_st: st('PISSTX'"
+  },
+  {
+   "nome": "m35 registrado sem ligar à nota cancela",
+   "arquivo": "lib/dre-xml.js",
+   "de": "['135', '155']",
+   "para": "['135', '136', '155']"
+  },
+  {
+   "nome": "m36 letra da chave",
+   "arquivo": "lib/dre-xml.js",
+   "de": "(c.charCodeAt(i) - 48) * p",
+   "para": "(+c[i] || 0) * p"
   }
  ]
 }
