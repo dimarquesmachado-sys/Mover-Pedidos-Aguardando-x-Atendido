@@ -49,8 +49,18 @@ const esperado = [
   't90000', 't240000', 'i21600000', 'i60000', 't900000',
   't1500000', 'i86400000', 't150000', 'i300000', 'i300000', 't20000',
   't180000', 't240000',   /* 16/11: o plano do ano (3 min) e a preparação sozinha (4 min) */
+  't300000',              /* 24/12: a releitura da fatura do ML que um deploy interrompeu continua sozinha (5 min) */
 ].sort();
-assert.deepStrictEqual(chave, esperado, 'os agendamentos do bootstrap têm que continuar todos aqui (13 no boot + o diário ancorado dos cancelados)');
+assert.deepStrictEqual(chave, esperado, 'os agendamentos do bootstrap têm que continuar todos aqui (14 no boot + o diário ancorado dos cancelados)');
+/* 24/12: o tiro dos 5 min só RETOMA (sem rodada pendente não relê nada) — e o dos 25 min segue relendo os 3 últimos períodos */
+{
+  const chamadas = [];
+  const ag2 = montar('amb', 0, { mlBillingSync: async (...a) => { chamadas.push(a); } });
+  ag2.find(a => a.tipo === 'timeout' && a.ms === 300000).fn();
+  assert.deepStrictEqual(chamadas, [[12, { soRetomar: true }]], 'o tiro pós-boot da fatura tem que ser só de retomada');
+  ag2.find(a => a.tipo === 'timeout' && a.ms === 1500000).fn();
+  assert.deepStrictEqual(chamadas[1], [3], 'a releitura dos 25 min continua a mesma');
+}
 {
   const t9 = ag.find(a => a.tipo === 'timeout' && a.ms === 900000);
   const antes = ag.length; t9.fn();

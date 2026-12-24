@@ -84,8 +84,8 @@
   {
    "nome": "m13 o período da fatura que falhou ganha a marca",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (_mlb.erros === errosAntes && !chegouAoTeto) {",
-   "para": "if (true) {"
+   "de": "const _veioInteiro = _mlb.erros === errosAntes && !chegouAoTeto;",
+   "para": "const _veioInteiro = true;"
   },
   {
    "nome": "m14 sem regime configurado mostra a margem",
