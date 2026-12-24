@@ -456,7 +456,7 @@ const folga = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =
     const A = require('../lib/checkout/painel/atalhos-galpao');
     assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'configuracoes'), ['configuracoes', '⚙️ Configurações', '/galpao-configuracoes', 'admin']);
     const adm = A.html('/g', 'localizacao', true), est = A.html('/g', 'localizacao', false);
-    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a>') &&
+    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a>') &&
       adm.slice(adm.indexOf('<details class="atalhos-cel"')).includes('<a href="/g/galpao-configuracoes">⚙️ Configurações</a>') && !est.includes('galpao-configuracoes'), 'o admin vê (22/12: com o nome, no grupo 🔐 Admin da barra e do celular); o estoquista não');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-configuracoes'], '⚙️ Configurações');
     V._limpar(); }

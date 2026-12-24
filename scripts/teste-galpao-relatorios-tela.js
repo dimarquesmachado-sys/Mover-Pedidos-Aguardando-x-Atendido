@@ -1747,7 +1747,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     assert.deepStrictEqual(A.TELAS.find((tt) => tt[0] === 'relatorios'), ['relatorios', '📊 Relatórios', '/galpao-relatorios', 'admin']);
     assert.deepStrictEqual(A.TELAS.map((tt) => tt[0]).slice(-2), ['relatorios', 'configuracoes']);
     const adm = A.html('/g', 'localizacao', true), est = A.html('/g', 'localizacao', false);
-    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/galpao-relatorios">📊 Relatórios</a>') &&
+    assert.ok(adm.slice(adm.indexOf('<nav'), adm.indexOf('</nav>')).includes('<a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a>') &&
       adm.slice(adm.indexOf('<details class="atalhos-cel"')).includes('<a href="/g/galpao-relatorios">📊 Relatórios</a>') && !est.includes('galpao-relatorios'), 'o admin vê (22/12: com o nome, no grupo 🔐 Admin da barra e do celular); o estoquista não recebe o link');
     assert.strictEqual(require('../lib/checkout/portao-sessao').PAGINAS_COM_ENTRAR['/galpao-relatorios'], '📊 Relatórios', 'a sessão que caiu abre a tela de entrar dela');
     /* a versão do WMS: os arquivos novos entram na conta (mexeu num deles, a versão muda) */
