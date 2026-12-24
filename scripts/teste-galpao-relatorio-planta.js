@@ -39,7 +39,7 @@ const geo = PL.geometria(desenho);
   assert.deepStrictEqual(geo.moldura, [48, 128, 1146, 947], 'o retângulo do galpão dentro do desenho (o resto é margem)');
   assert.deepStrictEqual(geo.predios.map((p) => p[0]).sort(), todos.slice().sort(), 'um retângulo por prédio da planta — nem a mais, nem a menos');
   assert.deepStrictEqual(geo.ruas.map((r) => r[0]).sort(), ruas.map((r) => r.rua).sort(), 'e um por rua');
-  assert.deepStrictEqual([geo.predios.length, geo.ruas.length], [134, 13]);   /* (22/12: + o C-00, o palete no chão antes do C-01) */
+  assert.deepStrictEqual([geo.predios.length, geo.ruas.length], [137, 14]);   /* (22/12: + o C-00, o palete no chão antes do C-01) */
   assert.deepStrictEqual(geo.predios.filter((p) => p[0] === 'A-01')[0], ['A-01', 766, 286, 55, 62], 'o prédio com o lugar e o tamanho que o desenho deu (px do desenho)');
   assert.deepStrictEqual(geo.ruas.filter((r) => r[0] === 'G')[0], ['G', 1089, 179, 50, 16]);
   const [mx, my, mw, mh] = geo.moldura;
@@ -193,7 +193,7 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   for (const [g, k] of [[null, 0.3], [GEO_T, 0], [GEO_T, -1], [GEO_T, NaN], [GEO_T, undefined]]) assert.strictEqual(PL.botoesHtml(g, k, pinta), '', 'sem o desenho ou sem a escala: nada');
   /* o DESENHO DE VERDADE no celular de 320 (o quadro com 278 px): todo prédio e toda rua da planta com o botão dele, nenhum riscado */
   const real = PL.botoesHtml(geo, 278 / 1146, { atributoPredio: 'data-filtro-predio', atributoRua: 'data-filtro-rua', predio: (c) => ({ tom: 3, valor: '88', titulo: c }), rua: (r) => ({ titulo: r }) });
-  assert.deepStrictEqual([(real.match(/class="pl q3" data-filtro-predio="/g) || []).length, (real.match(/class="pl-rua" data-filtro-rua="/g) || []).length, /class="pl fora"/.test(real)], [134, 13, false]);
+  assert.deepStrictEqual([(real.match(/class="pl q3" data-filtro-predio="/g) || []).length, (real.match(/class="pl-rua" data-filtro-rua="/g) || []).length, /class="pl fora"/.test(real)], [137, 14, false]);
   assert.deepStrictEqual([...real.matchAll(/data-filtro-predio="([A-Z]+-\d\d)"/g)].map((m) => m[1]).sort(), todos.slice().sort());
 }
 
@@ -400,7 +400,7 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
   assert.ok(PL.botoesHtml(G, 1, { predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"') && PL.botoesHtml(G, 1, { valorPredio: 'rua', predio: (c) => ({}), rua: () => null }).includes('class="pl q0" data-predio="A-01"'),
     'sem o valorPredio (ou com um que não é função), o código do prédio');
   /* as ruas que o desenho tem */
-  assert.deepStrictEqual([PL.ruasDoDesenho(G), PL.ruasDoDesenho(geo).slice().sort().join(''), PL.ruasDoDesenho(null), PL.ruasDoDesenho({})], [['A', 'B', 'C', 'Z'], 'ABCDEFGHJKLMN', [], []]);
+  assert.deepStrictEqual([PL.ruasDoDesenho(G), PL.ruasDoDesenho(geo).slice().sort().join(''), PL.ruasDoDesenho(null), PL.ruasDoDesenho({})], [['A', 'B', 'C', 'Z'], 'ABCDEFGHJKLMMZN', [], []]);
   /* "planta | quadro": no 🚶 o outro mapa é o quadro das passagens (a escolha lembrada é a mesma: data-mapa="ruas") */
   assert.strictEqual(PL.modosHtml('ruas', PL.QUADRO), '<button type="button" data-mapa="planta" aria-pressed="false" title="O galpão desenhado como na planta">🗺️ planta</button><button type="button" data-mapa="ruas" aria-pressed="true" title="O quadro das passagens: a linha é de onde saiu, a coluna pra onde foi">▦ quadro</button>');
   assert.ok(PL.modosHtml('planta', PL.QUADRO).includes('data-mapa="planta" aria-pressed="true"') && PL.modosHtml('planta', ['x']) === PL.modosHtml('planta') && PL.modosHtml('planta', 'quadro') === PL.modosHtml('planta') && PL.modosHtml('planta', null) === PL.modosHtml('planta'));
@@ -494,7 +494,7 @@ const GEO_T = { moldura: [0, 0, 200, 120], predios: [['A-01', 10, 10, 56, 56], [
      ruas, as 3 setas com o número delas */
   const h = PL.botoesHtml(geo, 0.36, pp);
   assert.deepStrictEqual((h.match(/class="pl q[1-5]" data-onde-rua="[A-Z]"[^>]*aria-label="[A-Z]-\d\d/g) || []).map((x) => x.slice(-4)).sort(), ['A-01', 'A-02', 'A-05', 'B-01', 'B-02', 'B-03', 'D-03']);
-  assert.deepStrictEqual([(h.match(/class="pl q0" data-onde-rua="[A-Z]"/g) || []).length + 7, (h.match(/class="pl-rua" data-onde-rua="/g) || []).length, (h.match(/<g class="q\d/g) || []).length, (h.match(/class="pl-seta q\d" data-onde-passagem="/g) || []).length, h.startsWith('<div class="pl-camada caminho"')], [134, 13, 3, 3, true]);
+  assert.deepStrictEqual([(h.match(/class="pl q0" data-onde-rua="[A-Z]{1,2}"/g) || []).length + 7, (h.match(/class="pl-rua" data-onde-rua="/g) || []).length, (h.match(/<g class="q\d/g) || []).length, (h.match(/class="pl-seta q\d" data-onde-passagem="/g) || []).length, h.startsWith('<div class="pl-camada caminho"')], [137, 14, 3, 3, true]);
   assert.ok(h.includes('<g class="q3 marcada">') && h.includes('class="pl-seta q3" data-onde-passagem="B&gt;D" aria-pressed="true" aria-label="Rua B → Rua D: 1 vez"') && /class="pl-seta q5" data-onde-passagem="A&gt;B"[^>]*>4<\/button>/.test(h));
   assert.ok(h.includes('<svg class="pl-setas" width="1194" height="1075" viewBox="0 0 1194 1075" aria-hidden="true">'), 'o <svg> das setas cobre o desenho até o fim da moldura (48 + 1146 por 128 + 947)');
 }

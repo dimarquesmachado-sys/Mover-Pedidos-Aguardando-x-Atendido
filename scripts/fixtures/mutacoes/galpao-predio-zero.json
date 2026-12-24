@@ -153,8 +153,8 @@
   {
    "nome": "z25 a ficha do C-00 com as medidas do porta-palete",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "  if (m.avulso) {\n    const a = [{ campo: 'vao'",
-   "para": "  if (m.avulso === null) {\n    const a = [{ campo: 'vao'"
+   "de": "  if (m.avulso) {\n    const pd =",
+   "para": "  if (m.avulso === null) {\n    const pd ="
   },
   {
    "nome": "z26 a legenda do C-00 com coluna e vão",
@@ -183,8 +183,8 @@
   {
    "nome": "z30 o título do C-00 como porta-palete × 1 palete",
    "arquivo": "lib/checkout/painel/medidas-galpao.html",
-   "de": "(m.avulso ? 'no chão (sem porta-palete)' : estante ?",
-   "para": "(estante ?"
+   "de": ": m.avulso ? 'no chão (sem porta-palete)' : estante ?",
+   "para": ": estante ?"
   }
  ]
 }

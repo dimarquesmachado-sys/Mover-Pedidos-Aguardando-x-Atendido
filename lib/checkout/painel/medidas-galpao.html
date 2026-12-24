@@ -393,8 +393,9 @@ window.addEventListener('resize', () => { ajustarPlanta(); });
 function pontos(m){
   /* 22/12 — o prédio AVULSO (o C-00: a madeira no chão, sem porta-palete): só a largura e o fundo da madeira e a altura do chão pra cima */
   if (m.avulso) {
-    const a = [{ campo: 'vao', cor: 'branca', v: m.vao, rot: 'Largura da madeira', como: 'De frente: de um lado ao outro da madeira que está no chão.' },
-      { campo: 'prof', v: m.prof, curto: 'fundo', rot: 'Fundo da madeira', como: 'De lado: da frente até o fundo da madeira.' },
+    const pd = m.sala === true;   /* (24/12) a parede do mezanino: as caixas encostadas nela */
+    const a = [{ campo: 'vao', cor: 'branca', v: m.vao, rot: pd ? 'Largura da parede usada' : 'Largura da madeira', como: pd ? 'De frente: de uma ponta à outra do pedaço da parede onde encostam as caixas.' : 'De frente: de um lado ao outro da madeira que está no chão.' },
+      { campo: 'prof', v: m.prof, curto: 'fundo', rot: pd ? 'Fundo: da parede até a frente das caixas' : 'Fundo da madeira', como: pd ? 'Quanto dá pra ocupar da parede pra frente, sem atrapalhar a passagem.' : 'De lado: da frente até o fundo da madeira.' },
       { campo: 'folga', cor: 'verde', v: m.folga, rot: 'Altura: do chão até onde dá pra empilhar', como: 'Do chão pra cima: até onde as caixas podem ir (no máximo, o ferro do telhado).' }];
     a.forEach((x, i) => { x.i = i; });
     return a;
@@ -497,7 +498,7 @@ function legenda(m, lista){
   if (tem('altura')) itens.push(['n', 'Seta laranja', 'do chão até o TOPO de cada ' + peca]);
   if (tem('perfil')) itens.push(['e', 'Seta roxa', 'a altura da própria ' + peca]);
   /* (22/12) o prédio avulso (o C-00, a madeira no chão): não tem coluna nem vão */
-  if (m.avulso) { itens.push(['f', 'Seta verde', 'do chão até onde dá pra empilhar']); itens.push(['c', 'Seta branca', 'a largura da madeira']); }
+  if (m.avulso) { itens.push(['f', 'Seta verde', 'do chão até onde dá pra empilhar']); itens.push(['c', 'Seta branca', m.sala ? 'a largura da parede usada' : 'a largura da madeira']); }
   else {
   itens.push(['f', 'Seta verde', 'do ' + (semPeca ? 'chão' : 'topo da última ' + peca) + ' até o teto (o ferro do telhado)']);
   itens.push(['c', 'Seta branca', 'o vão (de uma coluna à outra) e a largura da coluna']);
@@ -517,7 +518,7 @@ function desenharFicha(msg, tipo, foco){
   const f = $('ficha'), m = sel && med[sel];
   if (!m) { f.innerHTML = '<div class="vazia">Toque num prédio no mapa pra preencher as medidas dele.</div>'; return; }
   const estante = m.tipo === 'estante', lista = pontos(m);
-  let h = '<form id="fForm" autocomplete="off"><div class="f-tit"><h2>' + esc(m.codigo) + '</h2><small>' + (m.avulso ? 'no chão (sem porta-palete)' : estante ? 'estante' : 'porta-palete') + ' · ' + m.niveis + (m.niveis === 1 ? ' nível' : ' níveis') +
+  let h = '<form id="fForm" autocomplete="off"><div class="f-tit"><h2>' + esc(m.codigo) + '</h2><small>' + (m.sala ? 'mezanino (encostado na parede)' : m.avulso ? 'no chão (sem porta-palete)' : estante ? 'estante' : 'porta-palete') + ' · ' + m.niveis + (m.niveis === 1 ? ' nível' : ' níveis') +
     (estante || m.avulso ? '' : ' × ' + m.aptos + (m.aptos === 1 ? ' palete' : ' paletes')) + '</small><span class="sit ' + m.situacao + '">' + SIT[m.situacao] + (m.situacao === 'parcial' ? ' · faltam ' + m.faltam : '') + '</span></div>';
   h += '<div class="dica">Toque na medida, coloque em cm e OK. O que é cada cor está embaixo do desenho.</div>';
   h += desenhoPredio(m, lista);
@@ -530,7 +531,7 @@ function desenharFicha(msg, tipo, foco){
   const cl = (n) => n.carga && n.carga.largura != null ? num(n.carga.largura) + ' cm' : '?';
   if (m.avulso) {
     const c0 = m.niveis_med[0] && m.niveis_med[0].carga, q = (v) => (v == null ? '?' : num(v) + ' cm');
-    h += '<div class="dica">É uma madeira no chão, sem porta-palete: as caixas ocupam <b>' + q(c0 && c0.largura) + '</b> de largura por <b>' + q(c0 && c0.fundo) + '</b> de fundo, empilhadas até <b>' + q(c0 && c0.altura) + '</b>. Se na prática empilha menos que isso, coloque na altura o que empilha.</div>';
+    h += '<div class="dica">' + (m.sala ? 'É uma parede do mezanino, sem prateleira' : 'É uma madeira no chão, sem porta-palete') + ': as caixas ocupam <b>' + q(c0 && c0.largura) + '</b> de largura por <b>' + q(c0 && c0.fundo) + '</b> de fundo, empilhadas até <b>' + q(c0 && c0.altura) + '</b>. Se na prática empilha menos que isso, coloque na altura o que empilha.</div>';
   } else if (!estante) {
     h += '<div class="dica">Cada posição tem <b>' + (comuns.length ? larg(comuns[0]) : '?') + '</b>: o palete com as caixas vai até <b>' + (comuns.length ? cl(comuns[0]) : '?') +
       '</b> de largura (7,5 cm de folga dos lados) e 125 cm de fundo (5 cm passando atrás)' +
