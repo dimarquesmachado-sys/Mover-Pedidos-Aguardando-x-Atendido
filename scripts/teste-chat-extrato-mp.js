@@ -1,0 +1,166 @@
+'use strict';
+/* 24/12/2026 — o extrato do Mercado Pago como consulta de leitura (lib/checkout/chat-extrato-mp): lê os relatórios de Liberações
+   prontos (só GET), junta os que se sobrepõem sem repetir lançamento, diz os dias sem relatório, e mostra por descrição, por venda
+   e uma venda. O dono: "pq vc nao puxa e cruza sempre c mercado pago?" … "então checa tudo". */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const E = require('../lib/checkout/chat-extrato-mp');
+
+const TOKEN = 'APP_USR-segredo-789';
+const CAB = 'DATE,SOURCE_ID,EXTERNAL_REFERENCE,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,GROSS_AMOUNT,MP_FEE_AMOUNT,FINANCING_FEE_AMOUNT,SHIPPING_FEE_AMOUNT,TAXES_AMOUNT,COUPON_AMOUNT,TAX_DETAIL,TAXES_DISAGGREGATED,SHIPPING_ID,SHIPMENT_MODE,ORDER_ID,PACK_ID,OPERATION_TAGS,PAYMENT_METHOD_TYPE,TRANSACTION_DATE';
+const L = (data, mov, desc, cred, deb, bruto, tarifa, envio, remessa, venda, pacote, tipo) => [data, mov, '', tipo || 'release', desc, cred, deb, bruto, tarifa, '0.00', envio, '0.00', '0.00', '', '', remessa || '', remessa ? 'me2' : '', venda || '', pacote || '', '', 'account_money', data].join(',');
+/* dezembro (relatório grande, 01 a 10) */
+const V1 = '2000020151911760', P1 = '2000016596733759', V2 = '2000020250873430';
+const DEZ = [CAB,
+  L('2026-12-01T00:00:00.000-03:00', '', '', '100.00', '0.00', '', '', '', '', '', '', 'initial_available_balance'),
+  L('2026-12-02T10:00:00.000-03:00', '901', 'payment', '83.00', '0.00', '117.21', '-13.46', '-20.75', '48804880597', V1, P1),
+  L('2026-12-03T23:30:00.000-03:00', '902', 'payment', '200.00', '0.00', '287.90', '-37.15', '-50.75', '48804880598', V2, ''),
+  L('2026-12-05T09:00:00.000-03:00', '903', 'mediation', '0.00', '200.00', '-200.00', '0.00', '0.00', '', V2, ''),
+  L('2026-12-06T09:00:00.000-03:00', '904', 'refund', '87.90', '0.00', '-287.90', '37.15', '50.75', '', V2, ''),
+  /* duas linhas IDÊNTICAS no mesmo relatório: são dois lançamentos (duas tarifas avulsas iguais no mesmo instante) */
+  L('2026-12-07T12:00:00.000-03:00', '905', 'shipping', '0.00', '5.65', '-5.65', '0.00', '-5.65', '48804880600', '', ''),
+  L('2026-12-07T12:00:00.000-03:00', '905', 'shipping', '0.00', '5.65', '-5.65', '0.00', '-5.65', '48804880600', '', ''),
+  L('2026-12-08T15:00:00.000-03:00', '906', 'payout', '0.00', '150.00', '-150.00', '0.00', '0.00', '', '', ''),
+  L('2026-12-10T23:59:59.000-03:00', '', '', '119.60', '0.00', '', '-13.46', '-32.05', '', '', '', 'total'),
+].join('\n') + '\n';
+/* o diário do dia 07 repete as duas linhas do dia 07 (não podem virar quatro) */
+const DIA7 = [CAB,
+  L('2026-12-07T12:00:00.000-03:00', '905', 'shipping', '0.00', '5.65', '-5.65', '0.00', '-5.65', '48804880600', '', ''),
+  L('2026-12-07T12:00:00.000-03:00', '905', 'shipping', '0.00', '5.65', '-5.65', '0.00', '-5.65', '48804880600', '', ''),
+].join('\n') + '\n';
+/* o diário do dia 12: um valor que não é número, um lançamento sem dia, e vírgula decimal entre aspas */
+const DIA12 = [CAB,
+  L('2026-12-12T08:00:00.000-03:00', '910', 'payment', 'abc', '0.00', '50.00', '-5.00', '0.00', '', '2000020300000001', ''),
+  L('data torta', '911', 'payment', '10.00', '0.00', '10.00', '0.00', '0.00', '', '2000020300000002', ''),
+  L('2026-12-12T09:00:00.000-03:00', '912', 'cashback', '"1.234,56"', '0.00', '"1.234,56"', '0.00', '0.00', '', '', ''),
+].join('\n') + '\n';
+const LISTA = [
+  { id: 1, file_name: 'reserve-liberacoes-amb-manual-2026-12-11.csv', begin_date: '2026-12-01T03:00:00Z', end_date: '2026-12-11T02:59:59Z', generation_date: '2026-12-11T05:00:00Z', status: 'enabled' },
+  { id: 2, file_name: 'reserve-liberacoes-amb-2026-12-08.csv', begin_date: '2026-12-07T03:00:00Z', end_date: '2026-12-08T02:59:59Z', generation_date: '2026-12-08T06:00:00Z', status: 'processed' },
+  { id: 3, file_name: 'reserve-liberacoes-amb-2026-12-13.csv', begin_date: '2026-12-12T03:00:00Z', end_date: '2026-12-13T02:59:59Z', generation_date: '2026-12-13T06:00:00Z', status: 'enabled' },
+  { id: 4, file_name: 'reserve-liberacoes-amb-2026-12-14.csv', begin_date: '2026-12-13T03:00:00Z', end_date: '2026-12-14T02:59:59Z', generation_date: '2026-12-14T06:00:00Z', status: 'pending' },
+  { id: 5, file_name: '../../v1/payments/1.csv', begin_date: '2026-12-01T03:00:00Z', end_date: '2026-12-31T02:59:59Z', generation_date: '2026-12-20T06:00:00Z', status: 'enabled' },
+  { id: 6, file_name: 'liberacoes-apagado.csv', begin_date: '2026-12-01T03:00:00Z', end_date: '2026-12-31T02:59:59Z', generation_date: '2026-12-21T06:00:00Z', status: 'deleted' },
+];
+const ARQ = { 'reserve-liberacoes-amb-manual-2026-12-11.csv': DEZ, 'reserve-liberacoes-amb-2026-12-08.csv': DIA7, 'reserve-liberacoes-amb-2026-12-13.csv': DIA12 };
+function mundo(extra) {
+  const pedidos = [];
+  const m = Object.assign({ lista: LISTA, arq: Object.assign({}, ARQ), status: {} }, extra || {});
+  const fetch = async (url, op) => {
+    const c = url.replace('https://api.mercadopago.com', '');
+    pedidos.push(op.method + ' ' + c);
+    assert.strictEqual(op.headers.Authorization, 'Bearer ' + TOKEN);
+    let st = 200, corpo;
+    if (m.status[c]) { st = m.status[c]; corpo = JSON.stringify({ message: 'erro token=' + TOKEN }); }
+    else if (c === '/v1/account/release_report/list') corpo = typeof m.lista === 'string' ? m.lista : JSON.stringify(m.lista);
+    else { const nome = c.replace('/v1/account/release_report/', ''); if (nome in m.arq) corpo = m.arq[nome]; else { st = 404; corpo = '{}'; } }
+    return { status: st, headers: { get: () => null }, body: (async function* () { yield Buffer.from(corpo, 'utf8'); })() };
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'extrato-mp-'));
+  let t = 1000;
+  const o = { CACHE_DIR: dir, empresa: 'amb', hoje: '2026-12-24', fetch, tokenMP: TOKEN, agora: () => t,
+    validarPeriodo: (de, ate) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(de || '') || !/^\d{4}-\d{2}-\d{2}$/.test(ate || '') || de > ate) throw new Error('período inválido'); return { de, ate, dias: 1 }; } };
+  E._listas.clear();
+  return { o, pedidos, m, dir, passa: (ms) => { t += ms; } };
+}
+
+(async () => {
+  /* 1. o resumo de 01 a 10/12: só GET; o saldo inicial e o total não são lançamentos; as duas linhas iguais do dia 07 são DUAS
+        (e não quatro, apesar do diário do dia 07 repeti-las) */
+  const w = mundo();
+  const r = await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(r.disponivel && w.pedidos.every((p) => p.startsWith('GET ')));
+  assert.deepStrictEqual(w.pedidos.slice().sort(), ['GET /v1/account/release_report/list', 'GET /v1/account/release_report/reserve-liberacoes-amb-2026-12-08.csv', 'GET /v1/account/release_report/reserve-liberacoes-amb-manual-2026-12-11.csv']);
+  assert.deepStrictEqual(r.por_descricao.map((d) => [d.descricao, d.lancamentos, d.entrou, d.saiu, d.tarifa, d.envio, d.vendas]),
+    [['payment', 2, 283, 0, -50.61, -71.5, 2], ['shipping', 2, 0, 11.3, 0, -11.3, 1], ['mediation', 1, 0, 200, 0, 0, 1], ['refund', 1, 87.9, 0, 37.15, 50.75, 1], ['payout', 1, 0, 150, 0, 0, 1]]);
+  assert.deepStrictEqual(r.total, { lancamentos: 7, entrou: 370.9, saiu: 361.3, tarifa: -13.46, envio: -32.05, liquido: 9.6 });
+  assert.deepStrictEqual(r.avisos, []);
+  assert.ok(!JSON.stringify(r).includes(TOKEN));
+  /* o arquivo fica no disco: a 2ª consulta não baixa de novo (nem pede a lista, dentro dos 5 min) */
+  const antes = w.pedidos.length;
+  await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.strictEqual(w.pedidos.length, antes);
+  assert.ok(fs.existsSync(path.join(w.dir, E.PASTA, 'reserve-liberacoes-amb-manual-2026-12-11.csv')));
+  w.passa(6 * 60 * 1000);
+  await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.deepStrictEqual(w.pedidos.slice(antes), ['GET /v1/account/release_report/list'], 'depois de 5 min a lista é pedida de novo; os arquivos, não');
+
+  /* 2. o dia é o da LIBERAÇÃO em Brasília: 23:30 do dia 03 é dia 03; e o período corta por ele */
+  const r2 = await E.consultar(w.o, { de: '2026-12-03', ate: '2026-12-03' });
+  assert.deepStrictEqual([r2.total.lancamentos, r2.total.entrou], [1, 200]);
+
+  /* 3. "sem dado não é zero": o dia 11 não tem relatório (o do dia 13 está pendente; o apagado e o de nome torto não contam);
+        valor ilegível e lançamento sem dia são CONTADOS, fora das somas; vírgula decimal entre aspas é lida */
+  const r3 = await E.consultar(w.o, { de: '2026-12-10', ate: '2026-12-14' });
+  assert.ok(r3.avisos.some((a) => /SEM RELATÓRIO em 3 dia\(s\).*2026-12-11.*2026-12-14/.test(a)), r3.avisos.join(' | '));
+  assert.ok(r3.avisos.some((a) => /1 valor\(es\).*FORA das somas/.test(a)) && r3.avisos.some((a) => /1 lançamento\(s\) sem dia/.test(a)));
+  assert.deepStrictEqual(r3.por_descricao.map((d) => [d.descricao, d.lancamentos, d.entrou, d.tarifa]), [['payment', 1, 0, -5], ['cashback', 1, 1234.56, 0]]);
+  assert.ok(w.pedidos.every((p) => !p.includes('payments') && !p.includes('apagado') && !p.includes('12-14')));
+  const r3b = await E.consultar(w.o, { de: '2026-12-20', ate: '2026-12-24' });
+  assert.ok(r3b.disponivel === false && /nenhum relatório de Liberações pronto cobre/.test(r3b.motivo));
+  const r3c = await E.consultar(w.o, { de: '2026-12-10', ate: '2026-12-24' });
+  assert.ok(r3c.avisos.some((a) => /dia de hoje ainda não tem relatório/.test(a)));
+
+  /* 4. UMA venda: pelo número da venda, do pacote ou do envio; o que ela rendeu no saldo */
+  const v = await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', venda: V2 });
+  assert.deepStrictEqual([v.venda, v.lancamentos.map((l) => [l.dia, l.descricao, l.entrou, l.saiu]), v.total.tarifa, v.liquido], [V2, [['2026-12-03', 'payment', 200, 0], ['2026-12-05', 'mediation', 0, 200], ['2026-12-06', 'refund', 87.9, 0]], 0, 87.9]);
+  for (const id of [P1, '48804880597']) assert.strictEqual((await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', venda: id })).lancamentos[0].venda, V1);
+  assert.ok(/Nenhum lançamento com este número/.test((await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', venda: '2000029999999999' })).leia));
+  await assert.rejects(E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', venda: 'a b; drop' }), /venda inválida/);
+
+  /* 5. VENDA A VENDA: uma linha por venda (sem venda, o envio; sem nada, o movimento), com o total por descrição; o filtro */
+  const pv = await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', por_venda: true });
+  assert.deepStrictEqual([pv.total_vendas, pv.total_paginas, pv.pagina, pv.lancamentos_sem_venda], [4, 1, 1, 0]);
+  const dv2 = pv.vendas.find((x) => x.venda === V2);
+  assert.deepStrictEqual(dv2, { venda: V2, pacote: null, remessas: ['48804880598'], primeiro_dia: '2026-12-03', ultimo_dia: '2026-12-06', lancamentos: 3, entrou: 287.9, saiu: 200, tarifa: 0, envio: 0, liquido: 87.9,
+    por_descricao: { payment: { n: 1, entrou: 200, saiu: 0 }, mediation: { n: 1, entrou: 0, saiu: 200 }, refund: { n: 1, entrou: 87.9, saiu: 0 } } });
+  assert.deepStrictEqual(pv.vendas.find((x) => x.venda === V1).pacote, P1);
+  assert.ok(pv.vendas.some((x) => x.venda === null && x.remessas[0] === '48804880600' && x.lancamentos === 2 && x.saiu === 11.3) && pv.vendas.some((x) => x.venda === null && !x.remessas.length && x.por_descricao.payout));
+  const pm = await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', por_venda: true, descricao: 'Mediation' });
+  assert.deepStrictEqual([pm.total_vendas, pm.vendas[0].venda], [1, V2]);
+  /* a página fora do alcance cai na última */
+  assert.strictEqual((await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', por_venda: true, pagina: 99 })).pagina, 1);
+
+  /* 6. o resumo de UMA descrição traz o dia a dia */
+  const rd = await E.consultar(w.o, { de: '2026-12-01', ate: '2026-12-10', descricao: 'payment' });
+  assert.deepStrictEqual([rd.por_descricao.length, rd.por_dia.map((d) => [d.dia, d.entrou])], [1, [['2026-12-02', 83], ['2026-12-03', 200]]]);
+
+  /* 7. quando não dá pra ler, DIZ — não vira "nenhum lançamento"; e o token não sai */
+  const f1 = mundo({ status: { '/v1/account/release_report/list': 500 } });
+  const x1 = await E.consultar(f1.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(x1.disponivel === false && /não deu pra ler/.test(x1.motivo) && /não é "nenhum lançamento"/.test(x1.motivo) && !JSON.stringify(x1).includes(TOKEN));
+  const f2 = mundo({ lista: '{"nao":"lista"}' });
+  const x2 = await E.consultar(f2.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(x2.disponivel === false && /não deu pra ler/.test(x2.motivo) && !/nenhum relatório/.test(x2.motivo), 'lista ilegível não é "nenhum relatório"');
+  /* a rede que cai: o erro não leva o token */
+  const f2b = mundo(); f2b.o.fetch = async () => { throw new Error('caiu em https://x/?access_token=' + TOKEN + ' Bearer ' + TOKEN); };
+  const x2b = await E.consultar(f2b.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(x2b.disponivel === false && /não deu pra ler/.test(x2b.motivo) && !JSON.stringify(x2b).includes(TOKEN));
+  /* um arquivo que falha: os outros valem, o aviso diz, e os dias só dele viram "sem relatório"; arquivo ruim não é guardado */
+  const f3 = mundo({ status: { '/v1/account/release_report/reserve-liberacoes-amb-manual-2026-12-11.csv': 503 } });
+  const x3 = await E.consultar(f3.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(x3.disponivel && x3.total.lancamentos === 2 && x3.avisos.some((a) => /1 relatório\(s\) não puderam ser lidos/.test(a)) && x3.avisos.some((a) => /SEM RELATÓRIO em 9 dia/.test(a)) && !JSON.stringify(x3).includes(TOKEN));
+  assert.ok(!fs.existsSync(path.join(f3.dir, E.PASTA, 'reserve-liberacoes-amb-manual-2026-12-11.csv')));
+  const f4 = mundo({ arq: Object.assign({}, ARQ, { 'reserve-liberacoes-amb-manual-2026-12-11.csv': 'DATE,DESCRIPTION\n2026-12-02,payment\n' }) });
+  const x4 = await E.consultar(f4.o, { de: '2026-12-01', ate: '2026-12-06' });
+  assert.ok(x4.disponivel && x4.avisos.some((a) => /sem a\(s\) coluna\(s\) RECORD_TYPE/.test(a)) && !fs.existsSync(path.join(f4.dir, E.PASTA, 'reserve-liberacoes-amb-manual-2026-12-11.csv')));
+  /* sem o token da empresa: diz qual variável falta, e não fala com ninguém */
+  const f5 = mundo(); f5.o.tokenMP = ''; 
+  const x5 = await E.consultar(f5.o, { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(x5.disponivel === false && /MP_ACCESS_TOKEN_AMB/.test(x5.motivo) && f5.pedidos.length === 0);
+  /* a lista é guardada POR EMPRESA */
+  const g = mundo();
+  await E.consultar(g.o, { de: '2026-12-01', ate: '2026-12-10' });
+  const n = g.pedidos.length;
+  await E.consultar(Object.assign({}, g.o, { empresa: 'good' }), { de: '2026-12-01', ate: '2026-12-10' });
+  assert.ok(g.pedidos.slice(n).includes('GET /v1/account/release_report/list'), 'a lista de uma empresa não serve pra outra');
+
+  /* 8. é consulta dos olhos (chat e conector), só GET no módulo */
+  const O = require('../lib/checkout/chat-olhos');
+  assert.ok(O.FERRAMENTAS.some((f) => f.name === 'extrato_mercado_pago') && /extrato do Mercado Pago/.test(O.descrever('extrato_mercado_pago', { de: '2026-12-01', ate: '2026-12-10' })));
+  const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'chat-extrato-mp.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/method:\s*'(POST|PUT|DELETE|PATCH)'/.test(fonte) && /method: 'GET'/.test(fonte));
+  console.log('ok — extrato do Mercado Pago: só GET, relatórios sobrepostos sem repetir, dia da liberação, dias sem relatório ditos, por descrição / por venda / uma venda, falha dita, token não sai');
+})().catch((e) => { console.error(e); process.exit(1); });
