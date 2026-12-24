@@ -183,6 +183,18 @@
    "arquivo": "lib/checkout/rotas-produto-volumes.js",
    "de": "if (c.erro) { json(",
    "para": "if (false) { json("
+  },
+  {
+   "nome": "w32 o peso da caixa não olha a medida que ela já tem",
+   "arquivo": "lib/checkout/rotas-produto-volumes.js",
+   "de": "PPM.conferir({ kg, medida }, ja)",
+   "para": "PPM.conferir({ kg, medida })"
+  },
+  {
+   "nome": "w33 a caixa de 4 dígitos recusada",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "l = doCampo(v, f, !!c)",
+   "para": "l = doCampo(v, f, false)"
   }
  ]
 }
