@@ -1,0 +1,17 @@
+{
+ "origem": "Auditoria do Codex 12/2026, A091: o teto diário de tentativas do F1/F2 e a memória do dia viram no dia de São Paulo",
+ "testes": ["scripts/teste-tentativas-do-dia.js"],
+ "mutacoes": [
+  { "nome": "o dia volta a ser o UTC", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "function hojeSP() { return diaSP(Date.now()); }", "para": "function hojeSP() { return new Date(Date.now()).toISOString().slice(0, 10); }" },
+  { "nome": "o registro de outro dia continua valendo", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "if (r && r.dia === hoje) return r;", "para": "if (r) return r;" },
+  { "nome": "todo pedido ganha registro novo a cada chamada", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "if (r && r.dia === hoje) return r;", "para": "if (r && r.dia !== hoje) return r;" },
+  { "nome": "o registro novo não entra no mapa", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "    mapa.set(id, zerado);\n", "para": "" },
+  { "nome": "o registro novo sai sem os campos de quem usa", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "Object.assign({ dia: hoje }, novo())", "para": "Object.assign({ dia: hoje })" },
+  { "nome": "o registro novo sai sem o dia", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "Object.assign({ dia: hoje }, novo())", "para": "Object.assign({}, novo())" },
+  { "nome": "a limpeza nunca roda", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "if (mapa.size > LIMPAR_ACIMA_DE) {", "para": "if (false) {" },
+  { "nome": "a limpeza apaga os de hoje", "arquivo": "lib/fiscal/tentativas-do-dia.js", "de": "if (v.dia !== hoje) mapa.delete(k);", "para": "if (v.dia === hoje) mapa.delete(k);" },
+  { "nome": "a memória do bling-api volta ao dia UTC", "arquivo": "lib/fiscal/bling-api.js", "de": "const hojeStr = require('./tentativas-do-dia').hojeSP;", "para": "const hojeStr = () => new Date(Date.now()).toISOString().split('T')[0];" },
+  { "nome": "o F1 das gêmeas volta a contar fora da peça", "arquivo": "lib/fiscal/fluxos-pedidos.js", "de": "const _tentativas = _doDia.criarTentativasDoDia(() => ({ n: 0, ultimo: 0 }));", "para": "const _tentativas = () => ({ dia: '', n: 0, ultimo: 0 });" },
+  { "nome": "o F2 da Girassol volta a contar fora da peça", "arquivo": "girassol/fluxos.js", "de": "const _tentF2 = _doDia.criarTentativasDoDia(() => ({ n: 0 }));", "para": "const _tentF2 = () => ({ dia: '', n: 0 });" }
+ ]
+}
