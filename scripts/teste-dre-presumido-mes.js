@@ -44,6 +44,11 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   { const e = { revisao: 1, mudancas: [muda('irpj', '2027-02', { acrescimo: 0 })] }, v = [1500000, 0, 0], jan = lucro('2027-01', v, { estado: e }), fev = lucro('2027-02', v, { estado: e });
     assert.deepStrictEqual([jan.irpj.mes, fev.irpj.antes, jan.irpj.mes], [lucro('2027-01', v).irpj.mes, jan.irpj.mes, R(29000)]); assert.ok(jan.csll.conta.em_revisao > 0 && fev.avisos.some((t) => /^O IRPJ deste trimestre pode/.test(t))); }
 
+  /* editar SÓ o percentual em janeiro não esconde a troca do acréscimo que a lei faz em março */
+  { const e = { revisao: 1, mudancas: [muda('csll', '2027-01', { percentual: 10 })] }, r = lucro('2027-01', [1500000], { estado: e }); assert.deepStrictEqual([r.csll.conta.aliquota, r.csll.conta.em_revisao], [100000, R(250000 * 0.012 * 0.1)]); }
+  assert.strictEqual(lucro('2027-04', [null, null, null, 1500000]).ok, false);
+  assert.strictEqual(lucro('2027-05', [null, null, null, 1500000, -500000]).ok, false, 'maio depende de abril, que depende da sobra que não li');
+
   /* ═══ C ═══ */
   const nao = (r, re) => assert.ok(r.ok === false && re.test(r.motivo), JSON.stringify(r).slice(0, 200));
   nao(lucro('2027-02', [100, null]), /vendas de 02\/2027/); nao(lucro('2027-02', [null, 100]), /vendas de 01\/2027/);
