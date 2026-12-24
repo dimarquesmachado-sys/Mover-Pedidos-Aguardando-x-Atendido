@@ -84,25 +84,28 @@ const LISTA = [{ id: 1, file_name: 'release-report-velho.csv', generation_date: 
   const m9 = mp({ '/release_report/list': [200, LISTA], '/release_report/release-report-novo.csv': [200, CSV, S.MAX_ARQUIVO + 1] });
   const r9 = await S.sondarMP({ token: TOKEN, fetch: m9.fetch, arquivo: true });
   assert.ok(/parou de baixar/.test(r9.passos.find((p) => /mais novo/.test(p.passo)).pulado) && m9.corpos[2].lidos === 0 && m9.corpos[2].solto);
+  /* o fetch DE PRODUÇÃO é o node-fetch 2: o corpo é um fluxo do Node (sem getReader) — o teto tem que valer nele */
+  {
+    const { Readable } = require('stream');
+    assert.ok(/^2\./.test(require('node-fetch/package.json').version), 'se o node-fetch mudar de versão, reveja a leitura do corpo');
+    let puxados = 0, destruido = false;
+    const fluxo = new Readable({ read() { puxados++; this.push(Buffer.alloc(256 * 1024, 97)); }, destroy(e, cb) { destruido = true; cb(null); } });
+    assert.strictEqual(typeof fluxo.getReader, 'undefined');
+    const c = await S.corpoAteOTeto({ headers: { get: () => null }, body: fluxo }, S.MAX_ARQUIVO, () => fluxo.destroy());
+    assert.ok(c.grande === true && destruido && puxados * 256 * 1024 < S.MAX_ARQUIVO * 2, 'no fluxo do Node o download para no teto');
+    const pequeno = await S.corpoAteOTeto({ headers: { get: () => null }, body: Readable.from([Buffer.from('ab'), Buffer.from('c')]) }, 10, () => {});
+    assert.strictEqual(pequeno.buf.toString(), 'abc');
+    /* resposta que não dá pra ler aos pedaços: recusa (não cai no text() que lê tudo) */
+    let leuTudo = false;
+    await assert.rejects(S.corpoAteOTeto({ headers: { get: () => null }, text: async () => { leuTudo = true; return 'x'; } }, 10, () => {}), /aos pedaços/);
+    assert.strictEqual(leuTudo, false);
+  }
   /* a configuração: objeto que a sonda não conhece não sai; a frequência sai só com os três campos */
   assert.deepStrictEqual(S.configSemSegredo({ outro: { email: 'x@y.com' }, frequency: { type: 'daily', value: 1, hour: 3, extra: 'x@y.com' }, texto: 'token=abc' }), { outro: '[omitido pela sonda]', frequency: { type: 'daily', value: 1, hour: 3 }, texto: 'token=[omitido]' });
   /* o prazo total: passo que não cabe nem começa */
   const m10 = mp({});
   const r10 = await S.sondarMP({ token: TOKEN, fetch: m10.fetch, prazoTotalMs: 1 });
   assert.ok(m10.pedidos.length === 0 && r10.ok === false && r10.passos.length === 4 && r10.passos.every((p) => /prazo total/.test(p.pulado)));
-
-  /* Codex #1652: vírgula e quebra de linha ENTRE ASPAS não deslocam coluna nem inflam a contagem */
-  const q = S.resumoDoCsv('SOURCE_ID,NET_DEBIT_AMOUNT,DESCRIPTION\n111,"21,76",tax_withholding\n112,"a\nb",payment\n');
-  assert.deepStrictEqual([q.linhas, q.contagem.DESCRIPTION], [2, { tax_withholding: 1, payment: 1 }]);
-  /* o arquivo grande é cortado DURANTE o download (fluxo), sem juntar tudo */
-  let lidos = 0, cancelou = false;
-  const fluxo = { status: 200, headers: { get: () => null }, text: async () => { throw new Error('não podia ler tudo'); },
-    body: { getReader: () => ({ read: async () => { lidos++; return lidos > 100 ? { done: true } : { done: false, value: new Uint8Array(1024 * 1024) }; }, cancel: async () => { cancelou = true; } }) } };
-  const m8 = { fetch: async (url) => (url.endsWith('/list') ? { status: 200, text: async () => JSON.stringify([{ file_name: 'grande.csv', generation_date: '2026-12-23' }]) } : url.endsWith('/config') ? { status: 404, text: async () => '{}' } : fluxo) };
-  const r8 = await S.sondarMP({ token: TOKEN, fetch: m8.fetch, arquivo: true });
-  assert.ok(cancelou && lidos <= 20 && r8.passos.some((p) => /grande demais/.test(p.pulado || '')), 'o download para no teto');
-  const m9 = { fetch: async (url) => (url.endsWith('/list') ? { status: 200, text: async () => JSON.stringify([{ file_name: 'g.csv', generation_date: '2026-12-23' }]) } : url.endsWith('/config') ? { status: 404, text: async () => '{}' } : { status: 200, headers: { get: () => String(99 * 1024 * 1024) }, text: async () => { throw new Error('não podia ler'); } }) };
-  assert.ok((await S.sondarMP({ token: TOKEN, fetch: m9.fetch, arquivo: true })).passos.some((p) => /grande demais/.test(p.pulado || '')), 'content-length acima do teto nem baixa');
 
   /* 4. a rota: só GET no módulo, e o token é o DA EMPRESA */
   const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'mp-relatorios-sonda.js'), 'utf8');
