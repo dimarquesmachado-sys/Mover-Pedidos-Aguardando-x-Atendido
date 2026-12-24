@@ -95,8 +95,8 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       assert.strictEqual(MOD, '/' + ficha.modulo);
       /* as capacidades vêm dos PRODUTORES: a ficha (o galpão) e a lista das Devoluções da barra do WMS */
       assert.deepStrictEqual([cap.galpao, cap.devolucoes], [ficha.galpao === true, DEVOLUCOES[MOD] || null], emp + ': galpao/devolucoes do painel não batem com a ficha e a barra do WMS');
-      assert.deepStrictEqual(E.atalhosDoAlto(emp, MOD), { galpao: cap.galpao, devolucoes: cap.devolucoes, dre: cap.dre }, emp + ': o que a tela recebeu é o que a peça diz');
-      assert.deepStrictEqual(Object.keys(cap).sort(), ['canario', 'devolucoes', 'dre', 'freteMagalu', 'galpao', 'shopeeResumo', 'vendasSync'], emp + ': as capacidades de antes continuam todas lá');
+      assert.deepStrictEqual(E.atalhosDoAlto(emp, MOD), { galpao: cap.galpao, devolucoes: cap.devolucoes, dre: cap.dre, estoqueFoto: true }, emp + ': o que a tela recebeu é o que a peça diz');
+      assert.deepStrictEqual(Object.keys(cap).sort(), ['canario', 'devolucoes', 'dre', 'estoqueFoto', 'freteMagalu', 'galpao', 'shopeeResumo', 'vendasSync'], emp + ': as capacidades de antes continuam todas lá');
       const ATALHOS = recorte(js, 'function atalhosDeFora(){', 'function montar(){', 'os atalhos do alto');
       const esc = new Function(/^const esc = [^\n]+$/m.exec(js)[0] + '\nreturn esc;')();
       const peca = (c, janela, rolou) => new Function('window', 'MOD', 'esc', 'irPra', ATALHOS + '\nreturn { atalhosDoTopo, atalhosDoTopoCel, irPraOuAbrir };')(Object.assign(janela || {}, { __CAPAC: c }), MOD, esc, (id) => (rolou || []).push(id));
@@ -106,8 +106,9 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       assert.deepStrictEqual([cap.dre, atalhos({ dre: 'sim' })], [emp !== 'good', ''], emp + ': o DRE é da Girassol e da AMBTotal (23/12)');
       { const comChave = new Function('window', 'MOD', 'esc', 'irPra', 'ADMIN_K', ATALHOS + '\nreturn atalhosDoTopo();')({ __CAPAC: { dre: true } }, MOD, esc, null, 'a&b'); assert.ok(comChave.includes('href="' + MOD + '/dre?k=a%26b"'), 'aberto pela chave, o DRE abre com ela'); }
       const dre = '<a class="btnAtalho" href="' + MOD + '/dre" title="DRE desta empresa">📑 DRE</a>';
+      const foto = '<a class="btnAtalho" href="' + MOD + '/estoque-foto" title="Foto do estoque de cada dia">📸 Estoque do dia</a>';   /* 24/12: as três */
       const dev = '<a class="btnAtalho" href="' + cap.devolucoes + '" target="_blank" rel="noopener" title="Devoluções desta empresa (abre em outra aba)">📥 Devoluções</a>';
-      assert.strictEqual(h, (cap.dre ? dre : '') + (cap.galpao ? wms : '') + dev, emp + ': os atalhos do alto');
+      assert.strictEqual(h, (cap.dre ? dre : '') + foto + (cap.galpao ? wms : '') + dev, emp + ': os atalhos do alto');
       /* sem a capacidade, sem botão (a tela gerada sem o contrato; empresa sem galpão; empresa sem Devoluções) */
       assert.strictEqual(atalhos({}), '');
       assert.strictEqual(atalhos(undefined), '');
@@ -117,7 +118,7 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       assert.ok(atalhos({ devolucoes: 'https://x/"><script>' }).includes('href="https://x/&quot;&gt;&lt;script&gt;"'));
       /* NO CELULAR os dois atalhos moram no fim do "↓ ir para uma seção…" (os botões somem: o alto da tela é grudado) */
       const cel = peca(cap).atalhosDoTopoCel();
-      assert.strictEqual(cel, (cap.dre ? '<option value="abrir:' + MOD + '/dre">abrir 📑 DRE</option>' : '') + (cap.galpao ? '<option value="abrir:' + MOD + '/localizacao?aba=planta">abrir 🏭 Estoque (WMS)</option>' : '') + '<option value="abrir:' + cap.devolucoes + '">abrir 📥 Devoluções</option>', emp + ': os atalhos do celular');
+      assert.strictEqual(cel, (cap.dre ? '<option value="abrir:' + MOD + '/dre">abrir 📑 DRE</option>' : '') + '<option value="abrir:' + MOD + '/estoque-foto">abrir 📸 Estoque do dia</option>' + (cap.galpao ? '<option value="abrir:' + MOD + '/localizacao?aba=planta">abrir 🏭 Estoque (WMS)</option>' : '') + '<option value="abrir:' + cap.devolucoes + '">abrir 📥 Devoluções</option>', emp + ': os atalhos do celular');
       assert.strictEqual(peca({}).atalhosDoTopoCel(), '');
       assert.ok(js.includes("'<option value=\"secCfg\">⚙️ Impostos e Taxas</option>'+\n      atalhosDoTopoCel()+\n    '</select>'+"), emp + ': os atalhos não estão no fim do "ir para" do celular');
       assert.ok(js.includes('onchange="if(this.value){var v=this.value;this.selectedIndex=0;irPraOuAbrir(v)}"'), emp + ': o "ir para" do celular não trata o atalho de fora');
@@ -151,14 +152,14 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       prefixo_env_historico: { devolucoes: 'AURORA_', 'mover-pedidos': 'AURORA_' }, prefixo_fiscal: 'AURORA_', sufixo_tabelas: '_aurora', conta_marketplace: {}, dono_hoje: {}, dono_alvo: {}, capacidades: ['fiscal', 'checkout', 'ml'] };
     fs.writeFileSync(path.join(tmp, 'c.json'), JSON.stringify(contrato));
     const reg = carregar({ caminho: path.join(tmp, 'c.json'), servico: 'mover-pedidos' });
-    assert.deepStrictEqual(E.atalhosDoAlto('aurora', '/aurora-checkout-offline', reg), { galpao: true, devolucoes: null, dre: true });
+    assert.deepStrictEqual(E.atalhosDoAlto('aurora', '/aurora-checkout-offline', reg), { galpao: true, devolucoes: null, dre: true, estoqueFoto: true });
     const jsA = scriptDe(E.painelDaEmpresa('aurora', { registro: reg, defaultAliq: { '2026-01': 10 } }));
     const capA = JSON.parse(/^window\.__CAPAC = (\{[^\n]*\});$/m.exec(jsA)[1]);
     assert.deepStrictEqual([capA.galpao, capA.devolucoes], [true, null], 'a empresa nova: o WMS pela convenção, sem Devoluções');
     /* o registro de teste que só sabe `temCapacidade` (scripts/teste-painel-capacidades-contrato.js) não derruba a tela */
     assert.ok(/"galpao":true,"devolucoes":"https:/.test(E.painelDaEmpresa('good', { defaultAliq: {}, registro: { temCapacidade: () => null } }))); }
   /* o que o teste (ou um ajuste pontual) declarar por cima ganha, como nas outras capacidades */
-  assert.ok(/"galpao":false,"devolucoes":null,"dre":true\};/.test(E.painelDaEmpresa('girassol', { defaultAliq: {}, capacidades: { galpao: false, devolucoes: null } })));
+  assert.ok(/"galpao":false,"devolucoes":null,"dre":true,"estoqueFoto":true\};/.test(E.painelDaEmpresa('girassol', { defaultAliq: {}, capacidades: { galpao: false, devolucoes: null } })));
   assert.deepStrictEqual([caps.girassol.galpao, caps.good.galpao, caps.ambtotal.galpao], [true, true, false], 'o WMS: Girassol e GOOD; a AMB está com o galpão desligado na ficha');
   const H = 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com';
   assert.deepStrictEqual([caps.girassol.devolucoes, caps.good.devolucoes, caps.ambtotal.devolucoes], [H + '/girassol/', H + '/', H + '/amb/']);
