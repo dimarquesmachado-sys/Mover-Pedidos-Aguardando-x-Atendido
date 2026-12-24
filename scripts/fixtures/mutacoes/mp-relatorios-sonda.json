@@ -62,8 +62,8 @@
     {
       "nome": "s11 a contagem por descrição some",
       "arquivo": "lib/mp-relatorios-sonda.js",
-      "de": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'DESCRIPTION', 'TRANSACTION_TYPE'];",
-      "para": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'TRANSACTION_TYPE'];"
+      "de": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'DESCRIPTION', 'TRANSACTION_TYPE', 'TAX_DETAIL'];",
+      "para": "const COLUNAS_CONTADAS = ['RECORD_TYPE', 'TRANSACTION_TYPE', 'TAX_DETAIL'];"
     },
     {
       "nome": "s12 lista que não é lista passa calada",
@@ -130,6 +130,30 @@
       "arquivo": "lib/mp-relatorios-sonda.js",
       "de": "{ soltar(); throw new Error('a resposta não pôde ser lida aos pedaços'); }",
       "para": "{ return { buf: Buffer.from(await resp.text(), 'utf8') }; }"
+    },
+    {
+      "nome": "s23 valor ilegível vira zero calado",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (n == null) a.ilegiveis++; else a.centavos[j] += Math.round(n * 100);",
+      "para": "a.centavos[j] += Math.round((n || 0) * 100);"
+    },
+    {
+      "nome": "s24 soma em ponto flutuante",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "else a.centavos[j] += Math.round(n * 100); });",
+      "para": "else a.centavos[j] += n * 100; });"
+    },
+    {
+      "nome": "s25 vírgula decimal lida errado",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "t = t.replace(/\\./g, '').replace(',', '.');",
+      "para": "t = t.replace(',', '');"
+    },
+    {
+      "nome": "s26 sem o total por imposto",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "const SOMADAS_POR = ['DESCRIPTION', 'TAX_DETAIL'];",
+      "para": "const SOMADAS_POR = ['DESCRIPTION'];"
     }
   ]
 }
