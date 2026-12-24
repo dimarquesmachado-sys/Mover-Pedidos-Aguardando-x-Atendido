@@ -1,0 +1,116 @@
+{
+ "origem": "WMS (24/12) — o produto sem peso ou medida no Bling: o estoquista informa, obrigatório",
+ "testes": [
+  "scripts/teste-produto-peso-medida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 o detalhe sem os campos obriga",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (!temPeso || !prod.dimensoes || typeof prod.dimensoes !== 'object') return null;",
+   "para": "if (!prod.dimensoes) return ['kg', 'medida'];"
+  },
+  {
+   "nome": "w2 pede de novo o já informado",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "return x ? r.filter(",
+   "para": "return false ? r.filter("
+  },
+  {
+   "nome": "w3 o SKU de outro cadastro herda",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "&& x.id !== String(id) ? null : x;",
+   "para": "&& false ? null : x;"
+  },
+  {
+   "nome": "w4 o estranho grava sem confirmar",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (c.estranho.length && d.confirmo !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "w5 o impossível passa",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "  if (c.erro) return no(400, c.erro);",
+   "para": "  if (c.erro && d.confirmo !== true) return no(400, c.erro);"
+  },
+  {
+   "nome": "w6 grava por cima do ilegível",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "  if (!l.ok) return no(409,",
+   "para": "  if (false) return no(409,"
+  },
+  {
+   "nome": "w7 o informado passa por cima do Bling",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (x.kg == null || kgDaPeca(pz.skus[k], x.id) != null) continue;",
+   "para": "if (x.kg == null) continue;"
+  },
+  {
+   "nome": "w8 a medida informada não vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  return o ? require('./produto-peso-medida')",
+   "para": "  return false ? require('./produto-peso-medida')"
+  },
+  {
+   "nome": "w9 o da vizinha cai no daqui",
+   "arquivo": "lib/checkout/rotas-produto-peso-medida.js",
+   "de": "if (dona && dona !== EU)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "w10 qualquer coisa confirma",
+   "arquivo": "lib/checkout/rotas-produto-peso-medida.js",
+   "de": "confirmo: body.confirmo === true",
+   "para": "confirmo: !!body.confirmo"
+  },
+  {
+   "nome": "w11 pede pro pai",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!tabelaDir || ehPai(prod) ||",
+   "para": "if (!tabelaDir ||"
+  },
+  {
+   "nome": "w12 pede pro de 2 volumes",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "|| r.volumes !== undefined) return r;",
+   "para": ") return r;"
+  },
+  {
+   "nome": "w13 a área de defeito pede",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "function pendente(p, defeito) { return !defeito && vale(p)",
+   "para": "function pendente(p, defeito) { return vale(p)"
+  },
+  {
+   "nome": "w14 lança sem informar",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "if (x) x.focus(); return false; }",
+   "para": "if (x) x.focus(); return true; }"
+  },
+  {
+   "nome": "w15 dois toques gravam duas vezes",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "    if (gravando) return Promise.resolve(null);\n",
+   "para": ""
+  },
+  {
+   "nome": "w16 saiu da posição e lança",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "    return aindaE();\n  }",
+   "para": "    return true;\n  }"
+  },
+  {
+   "nome": "w17 a resposta de outra empresa vale",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "|| String(x.empresa || '') !== String(p.empresa || '')",
+   "para": ""
+  },
+  {
+   "nome": "w18 o lançar não pergunta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) &&",
+   "para": "  if (false &&"
+  }
+ ]
+}

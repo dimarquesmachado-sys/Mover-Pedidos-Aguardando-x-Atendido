@@ -1253,7 +1253,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
      quantidade; o código que só está na vizinha com o mesmo SKU aqui; o `ambas` com a errada (scripts/teste-wms-ean-bling.js:
      a busca e a conferência) ═══ */
   { const NOVO = '7898680307983', VELHO = '7898680302803';
-    const KJ = { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: '7890000000059', ean_bling: VELHO, caixa: ['17898680302800'] };   /* (o `ean` de sempre é o 1º código do Bling, que pode não ser o que a expedição lê) */
+    const KJ = { sku: 'KJDD-E-076-GOLD', nome: 'Luminária Gold', ean: '7890000000059', ean_bling: VELHO, caixa: ['17898680302800'], pm_falta: [] };   /* (o `ean` de sempre é o 1º código do Bling, que pode não ser o que a expedição lê) */
     let resp = { ok: true, produto: KJ };
     const t = montar({ rotas: { '/localizacao-ver': verCod, '/buscar-produto': (p) => (typeof resp === 'function' ? resp(p) : resp), '/contagem-saldo': () => ({ ok: true, saldo: 1 }) } }); await folga();
     const buscas = () => t.pedidos.filter((p) => p.caminho === '/buscar-produto').map((p) => p.url.replace(/^[^?]*\?/, ''));
@@ -1333,7 +1333,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.ok(vm.runInContext('escolhido', t.caixa) === doIndice && q.hidden, 'sem resposta: o da lista');
     /* a DAQUI que veio só do índice: pergunta a esta empresa — a tela do galpão dividido sabe quem ela é; sem a casa, não há
        a quem perguntar (escolhe, como antes) */
-    const daquiIdx = { id: 8, sku: 'KJDD-E-076-GOLD', nome: 'Gold daqui (índice)', ean: NOVO, estoque: null, localizacao: '', img: '' };
+    const daquiIdx = { id: 8, sku: 'KJDD-E-076-GOLD', nome: 'Gold daqui (índice)', ean: NOVO, estoque: null, localizacao: '', img: '', pm_falta: [] };
     const listaDaqui = { ok: true, produto: daquiIdx, ambas: [daquiIdx, Object.assign({}, KJ, { ean_bling: NOVO, empresa: 'good', empresa_nome: 'GOOD' })] };
     resp = listaDaqui; t.clicar({ acao: 'cancelar' }); t.el('fAdd').value = NOVO; await t.caixa.buscarProduto(); await folga();
     const nd = buscas().length; t.clicar({ acao: 'escolher', r: '0' }); await folga();

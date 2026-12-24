@@ -161,8 +161,8 @@
   {
    "nome": "h3 o lançar não pede a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio",
-   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  const vai = () => umEnvio"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && PesoMedida",
+   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && PesoMedida"
   },
   {
    "nome": "h4 o Total não pede a medida",
