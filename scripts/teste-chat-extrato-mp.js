@@ -207,6 +207,34 @@ function mundo(extra) {
     assert.ok(rq2.avisos.some((x) => /SEM a coluna de .*tarifa/.test(x)));
   }
 
+  /* 10c. (Codex #1707) a coluna ausente é POR SOMA: um lançamento de outro dia (ou de outra venda) sem a tarifa não apaga a
+          tarifa conhecida desta venda, deste dia, desta descrição */
+  {
+    const VK = '2000020300000031', VS = '2000020300000032';
+    const misto = { 'reserve-liberacoes-amb-manual-2026-12-11.csv': 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,MP_FEE_AMOUNT,SHIPPING_FEE_AMOUNT,ORDER_ID\n2026-12-02T10:00:00.000-03:00,81,release,payment,100.00,0.00,-10.00,-5.00,' + VK + '\n',
+      'reserve-liberacoes-amb-2026-12-08.csv': 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,ORDER_ID\n2026-12-07T10:00:00.000-03:00,82,release,refund,20.00,0.00,' + VS + '\n' };
+    const k = mundo({ arq: Object.assign({}, ARQ, misto) });
+    /* só o dia 02: nenhum lançamento do período está sem a coluna → números e nenhum aviso */
+    const k1 = await E.consultar(k.o, { de: '2026-12-02', ate: '2026-12-02' });
+    assert.deepStrictEqual([k1.total.tarifa, k1.total.envio, k1.avisos.filter((x) => /SEM a coluna de [^(]*(tarifa|envio)/.test(x)).length], [-10, -5, 0]);
+    /* os dois dias: o total geral não tem tarifa (null), mas a descrição, o dia e a venda que a têm continuam com ela */
+    const k2 = await E.consultar(k.o, { de: '2026-12-01', ate: '2026-12-08' });
+    assert.deepStrictEqual([k2.total.tarifa, k2.por_descricao.find((d) => d.descricao === 'payment').tarifa, k2.por_descricao.find((d) => d.descricao === 'refund').tarifa], [null, -10, null]);
+    assert.ok(k2.avisos.some((x) => /SEM a coluna de [^(]*tarifa/.test(x)));
+    const k3 = await E.consultar(k.o, { de: '2026-12-01', ate: '2026-12-08', por_venda: true });
+    assert.deepStrictEqual(k3.vendas.map((x) => [x.venda, x.tarifa, x.envio]), [[VK, -10, -5], [VS, null, null]]);
+    assert.deepStrictEqual((await E.consultar(k.o, { de: '2026-12-01', ate: '2026-12-08', venda: VK })).total.tarifa, -10);
+    /* o relatório grande (lido porque cobre o dia) tem um lançamento do dia 01 sem a tarifa; pedindo só o dia 07, que a tem,
+       não há aviso nem null: o que falta está fora do período */
+    const inv = { 'reserve-liberacoes-amb-manual-2026-12-11.csv': 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,ORDER_ID\n2026-12-01T10:00:00.000-03:00,91,release,refund,20.00,0.00,' + VS + '\n',
+      'reserve-liberacoes-amb-2026-12-08.csv': 'DATE,SOURCE_ID,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,MP_FEE_AMOUNT,SHIPPING_FEE_AMOUNT,ORDER_ID\n2026-12-07T10:00:00.000-03:00,92,release,payment,100.00,0.00,-10.00,-5.00,' + VK + '\n' };
+    const ki = mundo({ arq: Object.assign({}, ARQ, inv) });
+    const k5 = await E.consultar(ki.o, { de: '2026-12-07', ate: '2026-12-07' });
+    assert.deepStrictEqual([k5.total.lancamentos, k5.total.tarifa, k5.avisos.filter((x) => /SEM a coluna de [^(]*(tarifa|envio)/.test(x)).length], [1, -10, 0]);
+    const k4 = await E.consultar(k.o, { de: '2026-12-01', ate: '2026-12-08', descricao: 'payment' });
+    assert.deepStrictEqual([k4.total.tarifa, k4.por_dia[0].tarifa], [-10, -10]);
+  }
+
   /* 11. (Codex #1707) lançamento que só tem o número do ENVIO é ligado à venda daquele envio: o líquido da venda é o mesmo
          pedindo pela venda ou pelo envio; envio com duas vendas não é adivinhado */
   {

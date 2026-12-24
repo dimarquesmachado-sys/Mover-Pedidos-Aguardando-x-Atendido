@@ -266,8 +266,20 @@
     {
       "nome": "x45 lançamento sem a coluna em lugar nenhum não acusa",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "if (x[n] === undefined) semColuna.add(n);",
-      "para": "if (false) semColuna.add(n);"
+      "de": "for (const x of todas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);",
+      "para": "void semColuna;"
+    },
+    {
+      "nome": "x47 o aviso de coluna ausente olha lançamento de fora do período",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "for (const x of todas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);",
+      "para": "for (const x of lidas) for (const n of NOMES) if (x[n] === undefined) semColuna.add(n);"
+    },
+    {
+      "nome": "x48 lançamento sem a coluna soma zero calado",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "if (x[n] === undefined) s.sem[n] = (s.sem[n] || 0) + 1; else if (x[n] != null) s[n] += x[n];",
+      "para": "if (x[n] != null) s[n] += x[n];"
     }
   ]
 }
