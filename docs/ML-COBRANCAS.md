@@ -40,7 +40,8 @@ especiais** (Acessórios para Veículos, Agro, Animais, Brinquedos, Calçados/Ro
 Eletrônicos, Esportes, Informática e mais — com subcategorias), onde a coluna de R$ 79 em diante é ~50% mais cara. Frete grátis
 RÁPIDO abaixo de R$ 79 é opcional e usa a coluna de R$ 79–99,99.
 
-Trecho da tabela verde (reputação verde, produtos comuns), pra conferência rápida:
+**A tabela inteira está no código**: `lib/ml-custo-envios.js` › `custoDosEnvios({ pesoG, preco, reputacao, especial, rapido })`, com os
+dados em `lib/ml-custo-envios-tabela.json` (as seis tabelas, geradas das páginas). Trecho da tabela verde (reputação verde, produtos comuns), pra conferência rápida:
 
 | Peso | até 18,99 | 19–48,99 | 49–78,99 | 79–99,99 | 100–119,99 | 120–149,99 | 150–199,99 | 200+ |
 |---|---|---|---|---|---|---|---|---|
