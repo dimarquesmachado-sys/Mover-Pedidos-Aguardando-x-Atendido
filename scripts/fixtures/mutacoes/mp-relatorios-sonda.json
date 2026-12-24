@@ -6,16 +6,10 @@
   ],
   "mutacoes": [
     {
-      "nome": "s1 SFTP sai na configuração",
-      "arquivo": "lib/mp-relatorios-sonda.js",
-      "de": "    if (k === 'sftp_info') o[k] = c[k] ? '[omitido pela sonda]' : null;\n    else if",
-      "para": "    if (k === 'sftp_info_nao') o[k] = null;\n    else if"
-    },
-    {
       "nome": "s2 e-mails saem",
       "arquivo": "lib/mp-relatorios-sonda.js",
-      "de": "else if (k === 'notification_email_list') o[k] = Array.isArray(c[k]) ? c[k].length + ' e-mail(s) [omitidos]' : null;",
-      "para": "else if (k === 'notification_email_list') o[k] = c[k];"
+      "de": "if (k === 'notification_email_list') o[k] = Array.isArray(c[k]) ? c[k].length + ' e-mail(s) [omitidos]' : null;",
+      "para": "if (k === 'notification_email_list') o[k] = c[k];"
     },
     {
       "nome": "s3 a lista devolve tudo o que o MP mandou",
@@ -44,14 +38,14 @@
     {
       "nome": "s7 o erro leva o token",
       "arquivo": "lib/mp-relatorios-sonda.js",
-      "de": "if (r.erro) reg.erro = semSegredo(r.erro);",
-      "para": "if (r.erro) reg.erro = r.erro;"
+      "de": "if (r.erro) { reg.erro = semSegredo(r.erro); return { reg, corpo: null }; }",
+      "para": "if (r.erro) { reg.erro = r.erro; return { reg, corpo: null }; }"
     },
     {
       "nome": "s8 a mensagem do MP sai sem limpar",
       "arquivo": "lib/mp-relatorios-sonda.js",
-      "de": "if (m) reg.resposta_do_mp = semSegredo(m).slice(0, 200);",
-      "para": "if (m) reg.resposta_do_mp = String(m).slice(0, 200);"
+      "de": "reg.resposta_do_mp = semSegredo(m).slice(0, 200);",
+      "para": "reg.resposta_do_mp = String(m).slice(0, 200);"
     },
     {
       "nome": "s9 sem token tenta assim mesmo",
@@ -82,6 +76,54 @@
       "arquivo": "lib/checkout/chat-analise.js",
       "de": "const variavel = 'MP_ACCESS_TOKEN_' + String(ctx.empresa).toUpperCase();",
       "para": "const variavel = 'MP_ACCESS_TOKEN_GIRASSOL';"
+    },
+    {
+      "nome": "s14 o download não para no teto",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "    if (total > teto) { soltar(); return { grande: true }; }",
+      "para": "    if (false) { soltar(); return { grande: true }; }"
+    },
+    {
+      "nome": "s15 passou do teto mas não solta a conexão",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "    if (total > teto) { soltar(); return { grande: true }; }",
+      "para": "    if (total > teto) { return { grande: true }; }"
+    },
+    {
+      "nome": "s16 o tamanho dito pelo servidor é ignorado",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (Number.isFinite(dito) && dito > teto) { soltar(); return { grande: true }; }",
+      "para": "if (false) { soltar(); return { grande: true }; }"
+    },
+    {
+      "nome": "s17 objeto da configuração (SFTP ou outro que a sonda não conhece) sai",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "else o[k] = '[omitido pela sonda]';   /* objeto que a sonda não conhece não sai */",
+      "para": "else o[k] = c[k];"
+    },
+    {
+      "nome": "s18 a frequência sai inteira",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "{ type: c[k].type == null ? null : String(c[k].type).slice(0, 20), value: Number.isFinite(c[k].value) ? c[k].value : null, hour: Number.isFinite(c[k].hour) ? c[k].hour : null }",
+      "para": "c[k]"
+    },
+    {
+      "nome": "s19 sem o prazo total",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (resta < MINIMO_PRA_OUTRO_PASSO_MS) { reg.pulado",
+      "para": "if (false) { reg.pulado"
+    },
+    {
+      "nome": "s20 CSV que não lê vira contagem vazia",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "if (!lido.ok || !cab) return { erro:",
+      "para": "if (!cab) return { erro:"
+    },
+    {
+      "nome": "s21 texto da configuração sai sem limpar",
+      "arquivo": "lib/mp-relatorios-sonda.js",
+      "de": "else if (typeof c[k] === 'string') o[k] = semSegredo(c[k]).slice(0, 120);",
+      "para": "else if (typeof c[k] === 'string') o[k] = c[k].slice(0, 120);"
     }
   ]
 }

@@ -10,12 +10,18 @@ const TOKEN = 'APP_USR-segredo-123';
 const CSV = 'DATE;SOURCE_ID;EXTERNAL_REFERENCE;RECORD_TYPE;DESCRIPTION;NET_DEBIT_AMOUNT;PAYER_NAME\n' +
   '2026-12-18;111;2000019889159892;release;payment;0;Fulana de Tal\n2026-12-18;112;;release;tax_withholding;21.76;\n2026-12-19;113;;release;payment;0;Beltrano\n';
 function mp(respostas) {
-  const pedidos = [];
-  return { pedidos, fetch: async (url, op) => {
+  const pedidos = [], corpos = [];
+  return { pedidos, corpos, fetch: async (url, op) => {
     pedidos.push([op.method, url.replace('https://api.mercadopago.com', ''), op.headers.Authorization]);
     const achou = Object.keys(respostas).find((k) => url.endsWith(k));
     const r = achou ? respostas[achou] : [404, { message: 'not found' }];
-    return { status: r[0], text: async () => (typeof r[1] === 'string' ? r[1] : JSON.stringify(r[1])) };
+    const txt = typeof r[1] === 'string' ? r[1] : JSON.stringify(r[1]);
+    const estado = { lidos: 0, solto: false };
+    if (op.signal) op.signal.addEventListener('abort', () => { estado.solto = true; });
+    corpos.push(estado);
+    /* o corpo vem aos pedaços (como na rede); `r[2]` = o content-length que o servidor diz */
+    return { status: r[0], headers: { get: (h) => (h === 'content-length' && r[2] != null ? String(r[2]) : null) },
+      body: (async function* () { for (let i = 0; i < txt.length; i += 1000) { if (estado.solto) return; estado.lidos += 1; yield Buffer.from(txt.slice(i, i + 1000), 'utf8'); } })() };
   } };
 }
 const CONFIG = { file_name_prefix: 'release-report', scheduled: true, frequency: { hour: 0, type: 'daily', value: 1 }, columns: [{ key: 'DATE' }, { key: 'DESCRIPTION' }],
@@ -63,6 +69,27 @@ const LISTA = [{ id: 1, file_name: 'release-report-velho.csv', generation_date: 
   const m7 = mp({ '/release_report/list': [200, { erro: 1 }] });
   assert.ok((await S.sondarMP({ token: TOKEN, fetch: m7.fetch })).passos[1].erro);
   assert.deepStrictEqual([S.resumoDoCsv('').linhas, S.resumoDoCsv('A,DESCRIPTION\n1,x\n2,x\n').contagem], [0, { DESCRIPTION: { x: 2 } }]);
+  /* (Codex #1652) valor entre aspas com o separador dentro, e quebra de linha dentro das aspas: a coluna não desloca, a linha é uma */
+  const q = S.resumoDoCsv('SOURCE_ID,NET_DEBIT_AMOUNT,DESCRIPTION\n111,"21,76",tax_withholding\n112,"1,00","pay\nment"\n');
+  assert.deepStrictEqual([q.linhas, q.contagem, q.colunas], [2, { DESCRIPTION: { tax_withholding: 1, 'pay\nment': 1 } }, ['SOURCE_ID', 'NET_DEBIT_AMOUNT', 'DESCRIPTION']]);
+  assert.ok(S.resumoDoCsv('A;DESCRIPTION\n1;"cortado').erro && !('contagem' in S.resumoDoCsv('A;DESCRIPTION\n1;"cortado')));
+  assert.deepStrictEqual(S.resumoDoCsv('A;B\n1;2\n').contagem, {});
+  /* (Codex #1652) arquivo maior que o teto: o download PARA no meio (não lê tudo pra depois recusar) */
+  const gordo = 'DATE;DESCRIPTION\n' + '2026-12-18;payment\n'.repeat(Math.ceil((S.MAX_ARQUIVO + 200000) / 19));
+  const m8 = mp({ '/release_report/list': [200, LISTA], '/release_report/release-report-novo.csv': [200, gordo] });
+  const r8 = await S.sondarMP({ token: TOKEN, fetch: m8.fetch, arquivo: true });
+  const p8 = r8.passos.find((p) => /mais novo/.test(p.passo)), c8 = m8.corpos[2];
+  assert.ok(/parou de baixar/.test(p8.pulado) && !p8.resposta && c8.solto === true && c8.lidos * 1000 <= S.MAX_ARQUIVO + 2000 && c8.lidos * 1000 < gordo.length - 100000, 'o arquivo grande não é baixado inteiro');
+  /* …e quando o servidor já diz o tamanho, nem começa a ler */
+  const m9 = mp({ '/release_report/list': [200, LISTA], '/release_report/release-report-novo.csv': [200, CSV, S.MAX_ARQUIVO + 1] });
+  const r9 = await S.sondarMP({ token: TOKEN, fetch: m9.fetch, arquivo: true });
+  assert.ok(/parou de baixar/.test(r9.passos.find((p) => /mais novo/.test(p.passo)).pulado) && m9.corpos[2].lidos === 0 && m9.corpos[2].solto);
+  /* a configuração: objeto que a sonda não conhece não sai; a frequência sai só com os três campos */
+  assert.deepStrictEqual(S.configSemSegredo({ outro: { email: 'x@y.com' }, frequency: { type: 'daily', value: 1, hour: 3, extra: 'x@y.com' }, texto: 'token=abc' }), { outro: '[omitido pela sonda]', frequency: { type: 'daily', value: 1, hour: 3 }, texto: 'token=[omitido]' });
+  /* o prazo total: passo que não cabe nem começa */
+  const m10 = mp({});
+  const r10 = await S.sondarMP({ token: TOKEN, fetch: m10.fetch, prazoTotalMs: 1 });
+  assert.ok(m10.pedidos.length === 0 && r10.ok === false && r10.passos.length === 4 && r10.passos.every((p) => /prazo total/.test(p.pulado)));
 
   /* 4. a rota: só GET no módulo, e o token é o DA EMPRESA */
   const fonte = fs.readFileSync(path.join(__dirname, '..', 'lib', 'mp-relatorios-sonda.js'), 'utf8');
