@@ -220,6 +220,18 @@
    "arquivo": "lib/dre-xml.js",
    "de": "(c.charCodeAt(i) - 48) * p",
    "para": "(+c[i] || 0) * p"
+  },
+  {
+   "nome": "m37 o valor do item não confere",
+   "arquivo": "lib/dre-xml.js",
+   "de": "(i.fora_do_total ? 0 : i.valor)",
+   "para": "i.valor"
+  },
+  {
+   "nome": "m38 o frete do item não confere",
+   "arquivo": "lib/dre-xml.js",
+   "de": "['frete', (i) => i.frete, 1], ",
+   "para": ""
   }
  ]
 }
