@@ -58,14 +58,15 @@ assert.throws(() => E.code128(''), /texto vazio/);
 /* ═══ B ═══ cabe: a barra de 2 pontos, na área útil x 20…304 da etiqueta de 320, com 10 módulos (20 pontos) de folga */
 assert.deepStrictEqual(E.TAMANHOS['4x2.5'], { W: 320, H: 200, girar: false });
 const todos = P.ruas().flatMap((r) => r.impar.concat(r.par)).flatMap((p) => P.enderecosDosPredios([p.codigo]).enderecos);
-assert.strictEqual(todos.length, 872, 'todos os endereços da planta');   /* (22/12: + o C-00, o palete no chão antes do C-01) */   /* 02/12: + o L-01, a bandeja no chão da rua L nova */
+assert.strictEqual(todos.length, 875, 'todos os endereços da planta');   /* (22/12: + o C-00, o palete no chão antes do C-01) */   /* 02/12: + o L-01, a bandeja no chão da rua L nova */
+const MZ = ['MZ-01-01-01', 'MZ-03-01-01', 'MZ-02-01-01'];   /* (24/12) */
 const naoCabem = todos.filter((e) => {
   const bw = E.code128(E.barrasCurto(e.codigo), true).length * 2, bx = 20 + Math.floor((284 - bw) / 2);
   return bw > 284 || bx < 20 || 320 - (bx + bw) < 20;
 }).map((e) => e.codigo);
-assert.deepStrictEqual(naoCabem, [], 'todo endereço da planta cabe na pequena');
+assert.deepStrictEqual(naoCabem, MZ, 'todo endereço da planta cabe na pequena — menos as paredes do mezanino (rua de duas letras: 10×15)');
 /* rua de DUAS letras não cabe (Codex #1033): cabePequena diz que não, e o desenho recusa em vez de imprimir a barra cortada */
-assert.deepStrictEqual([todos.every((e) => E.cabePequena(e.codigo)), E.cabePequena('AB-12-03-04'), E.cabePequena('Z-99-99-99')], [true, false, true]);
+assert.deepStrictEqual([todos.every((e) => E.cabePequena(e.codigo) !== MZ.includes(e.codigo)), E.cabePequena('AB-12-03-04'), E.cabePequena('Z-99-99-99')], [true, false, true]);
 assert.throws(() => E.desenhar({}, { codigo: 'AB-12-03-04', nivel: 3, apto: 4, tipo: 'estante', seta: 'cima' }, '4x2.5'), /AB-12-03-04 não cabe na etiqueta pequena \(4×2,5\): rua de duas letras — use a 10×5 ou a 10×15/);
 
 /* ═══ C ═══ a leitura do código curto */

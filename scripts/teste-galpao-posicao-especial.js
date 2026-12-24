@@ -28,7 +28,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
 
 /* ═══ A — a marca ═══ */
 const g = E.doGalpao();
-assert.deepStrictEqual(Object.keys(g.posicoes).filter((c) => g.posicoes[c].avulso), ['C-00-01-01'], 'só o C-00-01-01 é a posição especial');
+assert.deepStrictEqual(Object.keys(g.posicoes).filter((c) => g.posicoes[c].avulso && !g.posicoes[c].sala), ['C-00-01-01'], 'só o C-00-01-01 é a posição especial (as paredes do mezanino: scripts/teste-galpao-mezanino.js)');
 assert.deepStrictEqual([g.posicoes['C-00-01-01'].avulso, g.posicoes['C-00-01-01'].tipo, 'avulso' in g.posicoes['C-01-01-01']], [true, 'palete', false]);
 assert.ok(C.ZONAS_CASA.indexOf(g.posicoes['C-00-01-01'].zona) >= 0 && W.ZONAS_BAIXO.indexOf(g.posicoes['C-00-01-01'].zona) >= 0, 'pela zona (no chão) ela SERIA casa e lugar de solta — é a marca que tira: ' + g.posicoes['C-00-01-01'].zona);
 /* as posições de verdade em volta: o C-00 e as do C-01 */

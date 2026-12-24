@@ -65,6 +65,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   assert.ok(t.medidas['B-02'].niveis_med.every((n) => n.perfil === null), 'a rua B: as longarinas não vieram (só o vão e a coluna da 1ª medição)');
   for (const c of todos) {
     const m = t.medidas[c];
+    if (m.sala) { assert.deepStrictEqual([m.vao, m.prof, m.folga, m.situacao, m.iniciais, m.niveis_med[0].carga], [null, null, null, 'vazio', [], { largura: null, fundo: null, altura: null, cabe_largura: null, cabe_altura: null }], c + ': a parede do mezanino espera a equipe medir (24/12)'); continue; }
     if (m.avulso) { assert.deepStrictEqual([c, m.folga], ['C-00', 640], 'o avulso é o C-00, com a altura que o Lucas mediu (22/12)'); continue; }   /* (a madeira no chão: scripts/teste-galpao-predio-zero.js) */
     assert.ok(m.niveis_med.every((n) => n.altura === null || n.chao || (m.tipo === 'estante' && n.nivel === 1)) && m.folga === null, c + ': nenhuma altura de longarina veio da medição de 15/12 (o dono: "deixa as alturas das longarinas pra eles preencherem d novo")');
     assert.ok(m.niveis_med.every((n) => n.livre === null), c + ': sem altura, a altura livre fica SEM número (nunca zero)');
@@ -590,7 +591,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
     const PL = require('../lib/checkout/painel/relatorio-planta-galpao'), MG = require('../lib/checkout/painel/mapa-galpao');
     const geo = PL.geometria(fs.readFileSync(path.join(raiz, 'lib/checkout/painel/planta-galpao.html'), 'utf8')), sen = PL.sentidos(geo);
     assert.deepStrictEqual(sen, { A: { inverte: true, parEmCima: true }, B: { inverte: true, parEmCima: true }, C: { inverte: true, parEmCima: true }, D: { inverte: true, parEmCima: true },
-      G: { inverte: false, parEmCima: false }, H: { inverte: false, parEmCima: false }, L: { inverte: true, parEmCima: false }, M: { inverte: true, parEmCima: true }, N: { inverte: true, parEmCima: true } },
+      G: { inverte: false, parEmCima: false }, H: { inverte: false, parEmCima: false }, L: { inverte: true, parEmCima: false }, M: { inverte: true, parEmCima: true }, N: { inverte: true, parEmCima: true }, MZ: { inverte: false, parEmCima: false } },
       'A a D e L a N correm da direita pra esquerda (o 01 do lado da entrada); G e H da esquerda pra direita; a J, a E e a K (em pé no desenho) e a F (um prédio) ficam como sempre');
     const ruas = P.ruas();
     assert.strictEqual(MG.html(ruas, ['A-02']), MG.html(ruas, ['A-02'], {}), 'sem os sentidos: o mapa de sempre (os 🏷️ Endereços e os 📊 Relatórios não mudam)');
