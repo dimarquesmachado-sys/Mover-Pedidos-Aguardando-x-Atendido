@@ -73,8 +73,8 @@
   {
    "nome": "c12 passa do que cabe na casa",
    "arquivo": "lib/galpao-juntar.js",
-   "de": "      const q = Math.min(g.lv, sobra);",
-   "para": "      const q = g.lv;"
+   "de": "q = Math.min(g.lv, sobra, mp === null ? Infinity : mp);",
+   "para": "q = g.lv;"
   },
   {
    "nome": "c13 a casa não conta o que já foi",

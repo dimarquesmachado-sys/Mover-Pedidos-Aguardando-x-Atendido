@@ -67,7 +67,7 @@
     {
       "nome": "t11 sem os pesos",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "const kgPeca = (s) => (pz.ok ? GPESOS.kgDaPeca(pz.skus[s], ids[s]) : null);",
+      "de": "const kgPeca = g.pesos.kgPeca;",
       "para": "const kgPeca = () => null;"
     },
     {
@@ -103,8 +103,8 @@
     {
       "nome": "t17 o inventário não conta",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "livres: lv.livres, capacidade, kgPeca, inventario_terminado: j.inventario_terminado });",
-      "para": "livres: lv.livres, capacidade, kgPeca, inventario_terminado: true });"
+      "de": "kgPeca, peso: g.pesos.peso, inventario_terminado: j.inventario_terminado });",
+      "para": "kgPeca, peso: g.pesos.peso, inventario_terminado: true });"
     },
     {
       "nome": "t18 o espera do inventário não vai",

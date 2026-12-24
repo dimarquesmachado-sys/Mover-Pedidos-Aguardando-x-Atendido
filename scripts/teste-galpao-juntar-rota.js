@@ -201,6 +201,12 @@ const CX = { l: 40, a: 30, p: 30 };
   r = await pedir();
   assert.deepStrictEqual(r.o.propostas.filter((p) => p.sku === 'PRATO').map((p) => [p.de, zona(p.de), p.para, zona(p.para), p.empilhadeira]),
     [['A-03-01-02', 'ouro', 'A-02-02-01', 'empilhadeira', true]], JSON.stringify(r.o.propostas));
+  /* ⚖️ (24/12, 6h3) o limite de peso do nível 02 (1.300 kg): as 30 do PRATO com 40 kg já são 1.200 — mais 10 (400 kg) não vão; com 32 kg, vão (1.280) */
+  { const pesar = (kg) => fs.writeFileSync(path.join(gira, 'galpao-pesos.json'), JSON.stringify({ skus: { PRATO: { bruto: kg, liquido: null } } }));
+    const doPrato = async () => { relogio += 900000; return (await pedir()).o.propostas.filter((p) => p.sku === 'PRATO').map((p) => p.de + '>' + p.para); };
+    pesar(40); assert.deepStrictEqual(await doPrato(), ['A-02-02-01>A-03-01-02'], 'passaria do limite de peso: as de cima descem pro chão, que não tem limite');
+    pesar(32); assert.deepStrictEqual(await doPrato(), ['A-03-01-02>A-02-02-01']);
+    fs.unlinkSync(path.join(gira, 'galpao-pesos.json')); }
 
   _fim = true;
   console.log('ok — 🧩 juntar, a rota: qualquer sessão, só GET; o 📏 espaço das duas com a forma de cada item; a solta do alto pra casa e a caixa sozinha pra que tem mais; o produto da outra empresa segura; a lista aberta (o livre); a área de defeito fora; a vizinha fora e o livre que não lê: nada; o giro que não lê, dito; leitura');

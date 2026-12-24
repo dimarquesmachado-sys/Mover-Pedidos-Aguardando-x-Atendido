@@ -115,6 +115,12 @@ const CX = { l: 40, a: 30, p: 30 };
   r = await pedir();
   assert.deepStrictEqual([curto(r.o), 'peso_nao_sabido' in r.o.propostas[0]], [[['LUM', 'Luminária', 'A-02-03-01', 'A-02-01-01', 'FITA', 'Fita', 41.3]], false], JSON.stringify(r.o));
   assert.deepStrictEqual(r.o.propostas[0].sobe, { qtd: 20, caixas: 2, solta: false, sku: 'FITA', classe: 'C', visitas_semana: 0.7, nome: 'Fita' });
+  /* ⚖️ (24/12, 6h3) o limite de peso: a COLA de 20 kg a peça (3 = 60 kg) não sobe pro nível 03 com o limite do painel em 50 kg — vai a FITA */
+  { const PL = require('../lib/galpao-planta'), lp = PL.limitesPeso, L0 = lp().limites, com = (kg) => { PL.limitesPeso = () => ({ ok: true, limites: { palete: Object.assign({}, L0.palete, { 3: kg }), bandeja: L0.bandeja } }); };
+    fs.writeFileSync(path.join(gira, 'galpao-pesos.json'), JSON.stringify({ skus: { COLA: { bruto: 20, liquido: 19 }, FITA: { bruto: 0.5, liquido: 0.4 } } }));
+    com(60); await hGira.trocasDaNoite(); assert.deepStrictEqual(curto((await pedir()).o).map((x) => x[4]), ['COLA'], 'cabem os 60');
+    com(50); await hGira.trocasDaNoite(); assert.deepStrictEqual(curto((await pedir()).o).map((x) => x[4]), ['FITA'], 'passaria do limite de peso');
+    PL.limitesPeso = lp; }
   /* os pesos que não leem: dito, o peso não se sabe */
   fs.writeFileSync(path.join(gira, 'galpao-pesos.json'), '{ torto');
   n = await hGira.trocasDaNoite();
