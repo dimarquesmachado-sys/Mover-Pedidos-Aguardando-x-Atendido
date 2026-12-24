@@ -94,9 +94,14 @@ Três vendas da AMBTotal, a tela "Detalhe da venda" do ML × o dashboard:
 
 1. **A taxa de parcelamento paga pelo comprador entrava na comissão** — ✅ consertado (`lib/ml-billing-mapa` › `entraNaComissao`):
    a linha "Taxa de parcelamento (equivalente ao acréscimo no preço pago pelo comprador)" não é custo da venda.
-2. **O frete que o comprador pagou entra como custo da loja** — ⏳ a consertar. A fatura traz o envio inteiro e o que o comprador
-   pagou volta no pagamento. NÃO é sempre assim: na venda 2000020250873430 (coleta, comprador pagou R$ 28,99) o dashboard tem
-   R$ 50,75, que é a tabela — certo. Falta ver as linhas da fatura dos dois casos (`/ml-flex-debug?venda=`) pra escrever a regra.
+2. **O frete que o comprador pagou entrava como custo da loja** — ✅ consertado. A linha de envio da fatura traz o envio INTEIRO,
+   nos dois casos vistos em `/ml-flex-debug` (23/12): Full 2000020151911760 → 72,74 = 20,75 da loja (`senders[0].cost`) + 51,99 do
+   comprador; coleta 2000020250873430 → 79,74 = 50,75 + 28,99. (A da coleta aparecia certa porque a linha da fatura dela, de 22/12,
+   ainda não tinha passado pelo histórico: valia o `list_cost − cost` do envio, que o `ml-sync-fees` grava.) A coleta da fatura
+   guarda `shipping_info.receiver_shipping_cost` na linha de envio (`rc`, com o envio em `s`) e o frete do pedido desconta, uma vez
+   por envio (`lib/ml-billing-mapa` › `novoSomador`). Linha gravada antes não tem `rc`: corrige quando a fatura do período é relida.
+   **A conferir no ar**: `/ml-flex-debug?venda=…` mostra `pago_pelo_comprador` em cada linha de envio — se vier vazio depois da
+   releitura, a fatura real não traz o campo e o plano B é o `senders[0].cost` do envio de cada venda.
 3. **Flex sem frete na lista** — já tratado no #b3a3e7c (o motoboy da ⚙️ entra no frete do histórico).
 4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda.
 
