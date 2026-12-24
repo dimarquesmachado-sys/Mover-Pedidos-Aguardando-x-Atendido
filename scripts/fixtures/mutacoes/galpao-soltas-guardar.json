@@ -123,8 +123,8 @@
   {
    "nome": "s8 a sugestão não leva a marca junto",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": ", q.junto === true ? { junto: true } : {});\n  });",
-   "para": ");\n  });"
+   "de": ", q.junto === true ? { junto: true } : {}, q.peso_chave",
+   "para": ", q.peso_chave"
   },
   {
    "nome": "l1 o detalhe das casas não leva as soltas",

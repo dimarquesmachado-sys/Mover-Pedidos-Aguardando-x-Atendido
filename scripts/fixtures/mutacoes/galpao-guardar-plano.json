@@ -18,8 +18,8 @@
   {
    "nome": "p2 a caixa fechada se divide",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const vai = pc ? Math.floor(Math.min(lv, resto) / pc) * pc : Math.min(lv, resto);",
-   "para": "const vai = Math.min(lv, resto);",
+   "de": "const vai = pc ? Math.floor(Math.min(cabe, resto) / pc) * pc : Math.min(cabe, resto);",
+   "para": "const vai = Math.min(cabe, resto);",
    "testes": [
     "scripts/teste-galpao-guardar-onde.js"
    ]
