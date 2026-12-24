@@ -194,6 +194,39 @@ function chamar(caminho) {
       assert.strictEqual(p3.magaluFreteSkuSanear(), 'feito', falha + ': na rodada seguinte, com o disco bom, termina');
       assert.deepStrictEqual([a3['/f/_magalu_frete_sku.json'], a3['/f/_magalu_frete_sku.origem.json'].origem, !!a3['/f/_magalu_frete_sku.antes-do-share.json']], [{}, 'SHIPPING_SHARE', true], falha + ': banco vazio e marcado');
     }
+    /* (Codex, #1741 r2) o readJson de produção devolve o padrão pro arquivo AUSENTE e pro ILEGÍVEL: o ilegível é 'falhou'
+       antes de mexer em qualquer coisa (o banco ilegível não é esvaziado sem cópia; a marca ilegível não faz sanear de novo) */
+    const NOVO = { PM1: { soma: 145.9, n: 1, media: 145.9 } };
+    const montar = (a5, ilegiveis) => require('../lib/checkout/magalu-frete').criar({ CACHE_DIR: '/i', blingGet: async () => null, resolverProdutoPorSku: async () => null,
+      existeArquivo: (p) => (p in a5) || ilegiveis.has(p),
+      readJson: (p, def) => (ilegiveis.has(p) ? def : (p in a5 ? JSON.parse(JSON.stringify(a5[p])) : def)), writeJson: (p, v) => { a5[p] = JSON.parse(JSON.stringify(v)); return true; } });
+    for (const qual of ['/i/_magalu_frete_sku.json', '/i/_magalu_frete_sku.origem.json', '/i/_magalu_frete_sku.antes-do-share.json']) {
+      const a5 = { '/i/_magalu_frete_sku.json': JSON.parse(JSON.stringify(VELHO)) }; const antes = JSON.stringify(a5);
+      const ileg = new Set([qual]);
+      assert.strictEqual(montar(a5, ileg).magaluFreteSkuSanear(), 'falhou', qual + ' ilegível → falhou');
+      assert.strictEqual(JSON.stringify(a5), antes, qual + ' ilegível: NADA foi gravado nem apagado');
+      ileg.clear();
+      assert.strictEqual(montar(a5, ileg).magaluFreteSkuSanear(), 'feito', qual + ': legível de novo, termina');
+    }
+    /* a cópia guardada é a do banco de ANTES: nunca é regravada */
+    { const a6 = { '/i/_magalu_frete_sku.json': JSON.parse(JSON.stringify(VELHO)), '/i/_magalu_frete_sku.antes-do-share.json': JSON.parse(JSON.stringify(VELHO)) };   /* a 1ª passada guardou a cópia e parou antes de esvaziar */
+      assert.strictEqual(montar(a6, new Set()).magaluFreteSkuSanear(), 'feito', 'cópia já guardada e banco ainda velho: termina o que faltava');
+      assert.deepStrictEqual([a6['/i/_magalu_frete_sku.json'], a6['/i/_magalu_frete_sku.antes-do-share.json']], [{}, VELHO], '…esvazia o banco e a cópia segue a mesma'); }
+    { const a7 = { '/i/_magalu_frete_sku.json': JSON.parse(JSON.stringify(NOVO)), '/i/_magalu_frete_sku.antes-do-share.json': JSON.parse(JSON.stringify(VELHO)) };   /* já saneado; só a marca se perdeu */
+      assert.strictEqual(montar(a7, new Set()).magaluFreteSkuSanear(), 'feito', 'a marca sumiu depois de saneado: só a marca volta');
+      assert.deepStrictEqual([a7['/i/_magalu_frete_sku.json'], a7['/i/_magalu_frete_sku.antes-do-share.json'], a7['/i/_magalu_frete_sku.origem.json'].origem], [NOVO, VELHO, 'SHIPPING_SHARE'],
+        '…o banco NOVO não é apagado e a cópia do velho não é trocada por ele'); }
+    /* sem a peça `existeArquivo`, vale o disco de verdade */
+    { const dirB = fs.mkdtempSync(path.join(os.tmpdir(), 'magalu-banco-'));
+      const lerDisco = (p, def) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return def; } };
+      const gravarDisco = (p, v) => { fs.writeFileSync(p, JSON.stringify(v)); return true; };
+      const pd = require('../lib/checkout/magalu-frete').criar({ CACHE_DIR: dirB, blingGet: async () => null, resolverProdutoPorSku: async () => null, readJson: lerDisco, writeJson: gravarDisco });
+      fs.writeFileSync(path.join(dirB, '_magalu_frete_sku.json'), '{ quebrado');
+      assert.strictEqual(pd.magaluFreteSkuSanear(), 'falhou', 'no disco: o banco com JSON quebrado é ilegível → falhou');
+      assert.deepStrictEqual(fs.readdirSync(dirB), ['_magalu_frete_sku.json'], '…e nada mais foi criado');
+      fs.writeFileSync(path.join(dirB, '_magalu_frete_sku.json'), JSON.stringify(VELHO));
+      assert.strictEqual(pd.magaluFreteSkuSanear(), 'feito', 'no disco: com o banco legível, saneia');
+      assert.deepStrictEqual([lerDisco(path.join(dirB, '_magalu_frete_sku.json')), lerDisco(path.join(dirB, '_magalu_frete_sku.antes-do-share.json'))], [{}, VELHO], '…banco vazio, cópia guardada'); }
     /* leitura/gravação que LANÇA também é falha, nunca "já feito" */
     const p4 = require('../lib/checkout/magalu-frete').criar({ CACHE_DIR: '/x', blingGet: async () => null, resolverProdutoPorSku: async () => null, readJson: () => { throw new Error('disco'); }, writeJson: () => true });
     assert.strictEqual(p4.magaluFreteSkuSanear(), 'falhou', 'exceção → falhou');

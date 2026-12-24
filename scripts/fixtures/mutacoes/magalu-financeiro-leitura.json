@@ -222,46 +222,10 @@
    "para": "magaluFreteSkuGravar,\n"
   },
   {
-   "nome": "o saneamento roda toda vez",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (marca && marca.origem === 'SHIPPING_SHARE') return 'ja';",
-   "para": "if (marca && marca.origem === 'X') return 'ja';"
-  },
-  {
-   "nome": "o saneamento não esvazia o banco",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "      if (writeJson(F2, {}) === false) return 'falhou';\n",
-   "para": ""
-  },
-  {
-   "nome": "o saneamento apaga o velho sem guardar",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) {",
-   "para": "if (false) {"
-  },
-  {
-   "nome": "o saneamento guarda cópia do que não existia",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (velho && typeof velho === 'object' && Object.keys(velho).length) {",
-   "para": "if (true) {"
-  },
-  {
    "nome": "o saneamento não grava a marca",
    "arquivo": "lib/checkout/magalu-frete.js",
    "de": "      if (writeJson(MARCA, { origem: 'SHIPPING_SHARE', em: new Date().toISOString() }) === false) return 'falhou';\n",
    "para": ""
-  },
-  {
-   "nome": "a cópia que falhou não para o saneamento",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "_magalu_frete_sku.antes-do-share.json'), velho) === false) return 'falhou';",
-   "para": "_magalu_frete_sku.antes-do-share.json'), velho) === false) { /* segue */ }"
-  },
-  {
-   "nome": "o esvaziar que falhou não para o saneamento",
-   "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "if (writeJson(F2, {}) === false) return 'falhou';",
-   "para": "writeJson(F2, {});"
   },
   {
    "nome": "a marca que falhou é dada como feita",
@@ -298,6 +262,90 @@
    "arquivo": "lib/checkout/magalu-frete.js",
    "de": "    if (!sku || !(freteReal > 0)) return;",
    "para": "    if (!sku || !(freteReal >= 0)) return;"
+  },
+  {
+   "nome": "o saneamento roda toda vez",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (marca.valor && marca.valor.origem === 'SHIPPING_SHARE') return 'ja';",
+   "para": "if (marca.valor && marca.valor.origem === 'X') return 'ja';"
+  },
+  {
+   "nome": "o saneamento não esvazia o banco",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (!bancoJaEhONovo && writeJson(F2, {}) === false) return 'falhou';",
+   "para": "if (false) return 'falhou';"
+  },
+  {
+   "nome": "o esvaziar que falhou não para o saneamento",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (!bancoJaEhONovo && writeJson(F2, {}) === false) return 'falhou';",
+   "para": "if (!bancoJaEhONovo) writeJson(F2, {});"
+  },
+  {
+   "nome": "o banco novo é apagado quando só a marca sumiu",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (!bancoJaEhONovo && writeJson(F2, {}) === false) return 'falhou';",
+   "para": "if (writeJson(F2, {}) === false) return 'falhou';"
+  },
+  {
+   "nome": "o saneamento apaga o velho sem guardar",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (temVelho && copia.ausente) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "o saneamento guarda cópia do que não existia",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (temVelho && copia.ausente) {",
+   "para": "      if (copia.ausente) {"
+  },
+  {
+   "nome": "a cópia guardada é regravada",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (temVelho && copia.ausente) {",
+   "para": "      if (temVelho) {"
+  },
+  {
+   "nome": "a cópia que falhou não para o saneamento",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (writeJson(COPIA, velho.valor) === false) return 'falhou';",
+   "para": "writeJson(COPIA, velho.valor);"
+  },
+  {
+   "nome": "a marca ilegível é tratada como ausente",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (marca.ilegivel) return 'falhou';\n",
+   "para": ""
+  },
+  {
+   "nome": "o banco ilegível é esvaziado sem cópia",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (velho.ilegivel) return 'falhou';\n",
+   "para": ""
+  },
+  {
+   "nome": "a cópia ilegível é sobrescrita",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (copia.ilegivel) return 'falhou';\n",
+   "para": "      if (copia.ilegivel) copia.ausente = true;\n"
+  },
+  {
+   "nome": "ilegível vira ausente",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "return existeArquivo(arquivo) ? { ilegivel: true } : { ausente: true };",
+   "para": "return { ausente: true };"
+  },
+  {
+   "nome": "ausente vira ilegível",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "return existeArquivo(arquivo) ? { ilegivel: true } : { ausente: true };",
+   "para": "return { ilegivel: true };"
+  },
+  {
+   "nome": "o disco de verdade deixa de ser consultado",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "try { return require('fs').existsSync(arq); } catch (e) { return true; }",
+   "para": "try { return false; } catch (e) { return true; }"
   }
  ]
 }
