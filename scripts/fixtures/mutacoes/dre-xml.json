@@ -32,8 +32,8 @@
   {
    "nome": "m5 CPF na chave",
    "arquivo": "lib/dre-xml.js",
-   "de": "return s >= 920 && s <= 969 ?",
-   "para": "return false ?"
+   "de": "return (s >= 910 && s <= 969) || (",
+   "para": "return ("
   },
   {
    "nome": "m6 CPF na chave do serviço",
@@ -172,6 +172,24 @@
    "arquivo": "lib/dre-xml.js",
    "de": "if (v(i, 'tpAmb') !== null && v(i, 'tpAmb') !== '1')",
    "para": "if (false)"
+  },
+  {
+   "nome": "m29 CPF sem série reservada",
+   "arquivo": "lib/dre-xml.js",
+   "de": "|| (c.slice(6, 9) === '000' && ehCpf(c.slice(9, 20)))",
+   "para": ""
+  },
+  {
+   "nome": "m30 IPI devolvido some",
+   "arquivo": "lib/dre-xml.js",
+   "de": "['ipi_devolvido', (i) => i.ipi_devolvido], ",
+   "para": ""
+  },
+  {
+   "nome": "m31 só a nota de serviço comum vale",
+   "arquivo": "lib/dre-xml.js",
+   "de": "['100', '101', '102', '103', '107']",
+   "para": "['100']"
   }
  ]
 }
