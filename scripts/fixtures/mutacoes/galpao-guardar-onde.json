@@ -7,13 +7,13 @@
   {
    "nome": "d1 as soltas não vão pra casa",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const naCasa = cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem));",
+   "de": "const naCasa = Math.min(cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem)), peso === null ? Infinity : peso);",
    "para": "const naCasa = 0;"
   },
   {
    "nome": "d2 as soltas passam da capacidade",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "const naCasa = cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem));",
+   "de": "const naCasa = Math.min(cap === null ? soltas : Math.max(0, Math.min(soltas, cap - tem)), peso === null ? Infinity : peso);",
    "para": "const naCasa = soltas;"
   },
   {
