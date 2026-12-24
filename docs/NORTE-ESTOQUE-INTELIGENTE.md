@@ -607,8 +607,29 @@ guardar diz o porquê — #1556):
   - *O ➡️ Mover*: neste passo a posição com caixas e soltas era recusada (a conta pelo total derrubaria a marca, calada); o mover das duas
     entrou no passo seguinte (abaixo).
   - *O 🧩 juntar* não mexe na posição com soltas (nem de origem, nem de destino).
-  - **A ordem que falta:** ~~o mover das duas~~ e ~~a tela do ➡️ Mover perguntar o que vai~~ (feitos, abaixo) → a lista de separação dizer a
-    solta (6g4c) → as telas da contagem (6g4b) → a entrada e a sugestão (6g4d) → as outras telas (6g4e).
+  - **A ordem que falta:** ~~o mover das duas~~ e ~~a tela do ➡️ Mover perguntar o que vai~~ e ~~a lista de separação entender a solta (6g4c)~~ (feitos, abaixo) → as telas da
+    contagem (6g4b) → a entrada e a sugestão (6g4d) → as outras telas (6g4e).
+- **Feito (23/12, 6g4c) — a lista de separação na posição com caixas fechadas e soltas** (`lib/galpao-separacao`, `lib/galpao-estoque` ›
+  `separar`, a tela `separar.html`). `scripts/teste-galpao-soltas-separacao.js`.
+  - A posição mista entra na regra como as DUAS coisas: as soltas dela são unidade solta (saem antes de abrir caixa), as caixas são
+    caixa master. A regra do 3b não muda: a solta que cobre, só ela; a que não cobre, as caixas inteiras que cabem e a solta no resto;
+    abrir caixa é o último. As SOLTAS que outra lista ainda vai pegar ali não contam de novo (a caixa inteira reservada não gasta
+    solta). O "não tem aqui" leva embora as soltas que faltava pegar na posição. A posição mista que não fecha em caixas inteiras
+    segue como caixa master de sempre.
+  - A posição da lista guarda `soltas` (quantas ela manda pegar soltas ali) e `soltas_pegou`; a tela diz **"🧩 2 soltas + 📦 1 fechada
+    de 10"** e, quando são só as soltas, **"(não abra caixa)"**.
+  - O bipe diz à contagem quantas das peças saem soltas (`das_soltas`): a contagem tira o que a LISTA mandou (a caixa inteira é caixa).
+    Sem dizer (o bipe fora de lista), a solta primeiro, como antes.
+  - **Nada do que sai da posição mista é "caixa aberta esperando fechar"**: o que sobra da caixa aberta ali soma às soltas (a marca fica).
+    Quem diz como a posição ESTAVA na hora do bipe é a contagem (`forma`: 'mista', 'master' ou 'solta'), não o que a lista planejou —
+    outra lista, um ➡️ Mover ou uma recontagem podem ter mudado a posição. Mista: o que saiu fica fora da conta da caixa aberta e as
+    soltas que a lista manda pegar ali são refeitas com o que ficou (o bipe parcial não faz o próximo abrir outra caixa à toa); se não
+    sobrou caixa fechada, a posição da lista deixa de ser de caixa. Só de caixas: a regra de sempre (a caixa aberta espera fechar).
+    De peça solta: se esta lista tem ali uma caixa aberta esperando fechar, o que sai é do resto dela (a conta de sempre); se não
+    tem, tudo o que saiu é peça solta e fica fora da conta (nunca uma caixa aberta que esta lista não abriu). A posição da lista que PASSA a ser de caixa (recontada)
+    começa a conta da caixa aberta dali. O aceite: 3 peças em "3 caixas de 10 + 2 soltas" → 2 soltas + 1 de uma caixa; ficam 2 caixas +
+    9 soltas e a lista conclui.
+  - O bipe que não terminou (o acerto) refaz a mesma conta.
 - **Feito (23/12) — o ➡️ Mover da posição com caixas fechadas e soltas (`lib/galpao-estoque` › `levar`, a rota `/localizacao-mover`).**
   Quem move diz O QUE vai — `forma: 'caixas' | 'soltas'` — porque a quantidade sozinha não diz (10 peças: a caixa de 10 ou dez soltas?).
   - Sem dizer, só vai TUDO (a posição inteira: no destino sem o produto ela chega igual, com a marca, a 📏 e as soltas). Uma parte sem
