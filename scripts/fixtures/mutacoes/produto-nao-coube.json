@@ -1,0 +1,206 @@
+{
+ "origem": "WMS, o \"não coube\", 2ª parte (24/12) — o WMS aprende a medida do produto que não coube",
+ "testes": [
+  "scripts/teste-produto-nao-coube.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o produto em volumes é anotado",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (emVolumes(dir, k)) return { ok: true, medir: false };\n",
+   "para": ""
+  },
+  {
+   "nome": "a2 a caixa 2+ não é reconhecida",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "!!(v(k) || (c && v(chave(c.sku))))",
+   "para": "!!v(k)"
+  },
+  {
+   "nome": "a3 o já anotado é gravado de novo (apaga a medida)",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (tem(l.skus, k)) return { ok: true, medir: !l.skus[k].medida };\n",
+   "para": ""
+  },
+  {
+   "nome": "a4 pede de novo o medido",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "if (x && !x.medida && !emVolumes(dir, k)) r.push",
+   "para": "if (x && !emVolumes(dir, k)) r.push"
+  },
+  {
+   "nome": "a5 pede o que virou 2 volumes",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "if (x && !x.medida && !emVolumes(dir, k)) r.push",
+   "para": "if (x && !x.medida) r.push"
+  },
+  {
+   "nome": "a6 a 2ª medição passa por cima",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (era.medida) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "a7 a estranha grava sem perguntar",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "if (c.estranho.length && d.confirmo !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a8 o peso fora da conferência",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "conferir({ medida: m }, { kg: d.kg })",
+   "para": "conferir({ medida: m }, {})"
+  },
+  {
+   "nome": "a9 mede o que não espera",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "  if (!era) return no(404,",
+   "para": "  if (false) return no(404,"
+  },
+  {
+   "nome": "a10 a medida do que tem 2 volumes vale",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "return x && x.medida && !emVolumes(dir, k) ?",
+   "para": "return x && x.medida ?"
+  },
+  {
+   "nome": "a11 o não medido segue com a do Bling",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "u: 1 } : null });",
+   "para": "u: 1 } : it.dim });"
+  },
+  {
+   "nome": "a12 a do Bling do que virou 2 volumes some",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "if (!tem(l.skus, k) || emVolumes(dir, k)) return it;",
+   "para": "if (!tem(l.skus, k)) return it;"
+  },
+  {
+   "nome": "a13 a marca de estranha some",
+   "arquivo": "lib/produto-nao-coube.js",
+   "de": "c.estranho.length ? { estranho: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "c1 o quanto cabe ignora a medida nova",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "  if (medido) return medido;\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 pelo ID, ignora",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "return y && Array.isArray(y.v) && y.v[iC] != null ? NC.medidaDe(dir, y.v[iC]) : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "r1 a lista usa a do Bling",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "NC.comMedida(CACHE_DIR, comCaixas(x.itens))",
+   "para": "comCaixas(x.itens)"
+  },
+  {
+   "nome": "r2 a troca recusada anota",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (r.ok) {\n          const a = NC.anotar",
+   "para": "        if (true) {\n          const a = NC.anotar"
+  },
+  {
+   "nome": "r3 só a 1ª troca anota",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "        if (r.ok) {\n          const a = NC.anotar",
+   "para": "        if (r.ok && !r.repetido) {\n          const a = NC.anotar"
+  },
+  {
+   "nome": "r4 o checkout não sabe o que medir",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (m.length) r.medir = m;",
+   "para": ""
+  },
+  {
+   "nome": "r5 medir sem o CSRF",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      const pz",
+   "para": "const pz"
+  },
+  {
+   "nome": "r6 o peso que se sabe não entra",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "confirmo: body.confirmo === true, kg }",
+   "para": "confirmo: body.confirmo === true }"
+  },
+  {
+   "nome": "r7 o que não espera sem a marca",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "r.st === 404 ? Object.assign({ nao_espera: true }, r) : r",
+   "para": "r"
+  },
+  {
+   "nome": "p1 o painel não recebe a lista",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "medirDoPedido(ped, r.medir);",
+   "para": ";"
+  },
+  {
+   "nome": "p2 o bipe não espera",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "return typeof medirNoBipe === 'function' && medirNoBipe(code);",
+   "para": "return false;"
+  },
+  {
+   "nome": "p3 o bipe de outro produto espera",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "  if (i < 0) return false;\n",
+   "para": "  if (i < 0) return true;\n"
+  },
+  {
+   "nome": "p4 o já conferido espera",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "norm(x.ean) === c && x.bipado < x.qtd)",
+   "para": "norm(x.ean) === c)"
+  },
+  {
+   "nome": "p5 a consulta apaga o que se digita",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "&& $('medirBox')) return;",
+   "para": "&& false) return;"
+  },
+  {
+   "nome": "p6 manda medida torta",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "if (!/^\\d{1,3}(\\.\\d)?$/.test(v) || !(Number(v) > 0))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p7 a estranha sem o botão",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "b.hidden = !c;",
+   "para": "b.hidden = true;"
+  },
+  {
+   "nome": "p8 o que não espera prende o pedido",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "if (r && r.nao_espera)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p9 o que está na mão não vai pro quadro",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "if (i > 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p10 o aviso cobre o quadro",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "  if (av) av.classList.remove('show');\n",
+   "para": ""
+  },
+  {
+   "nome": "p11 o SKU sem escapar",
+   "arquivo": "lib/checkout/painel/painel-medir-produto.js",
+   "de": "📏 <b>Meça o ' + esc(x.sku)",
+   "para": "📏 <b>Meça o ' + (x.sku)"
+  }
+ ]
+}
