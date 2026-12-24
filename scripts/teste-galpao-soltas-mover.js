@@ -146,5 +146,21 @@ mista('A-02-01-01', 'LUM');
   nao(mv('E-02-02-01', 'E-02-01-01', 'LUM', 10), /^em E-02-01-01 as caixas e as soltas deste produto não fecham — conte a posição de novo \(✏️\) antes de mover pra lá$/);
   assert.strictEqual(fs.readFileSync(arq, 'utf8'), antes, 'H — nada muda'); }
 
+/* ═══ H — (24/12, 6g4e) o 🕘 Histórico diz o que foi: a linha do mover leva a `forma`, e a frase e o título dizem ═══ */
+{ const INV = require('../lib/checkout/painel/inventario-galpao');
+  mista('H-01-01-01', 'HIS');
+  const rc = ok(mv('H-01-01-01', 'H-01-02-01', 'HIS', 10, 'caixas')), rs = ok(mv('H-01-01-01', 'H-01-03-01', 'HIS', 2, 'soltas'));
+  assert.deepStrictEqual([rc.lancamento.forma, rs.lancamento.forma], ['caixas', 'soltas'], 'a resposta do mover leva a forma');
+  const hs = e.historico({ limite: 2 }).linhas;
+  assert.deepStrictEqual(hs.map((l) => [l.tipo, l.qtd, l.forma]), [['mover', 2, 'soltas'], ['mover', 10, 'caixas']], 'e a linha do histórico');
+  assert.deepStrictEqual([INV.fraseLancamento(rc.lancamento), INV.fraseLancamento(rs.lancamento)],
+    ['➡️ Mover 10 (📦 em caixa fechada) de HIS: H-01-01-01 → H-01-02-01', '➡️ Mover 2 (🧩 soltas) de HIS: H-01-01-01 → H-01-03-01']);
+  { const h = INV.historicoHtml(hs, {});
+    assert.ok(h.includes('<span class="hi-tipo">➡️ Mover 2 un. (🧩 soltas)</span>') && h.includes('<span class="hi-tipo">➡️ Mover 10 un. (📦 em caixa fechada)</span>'), 'o título da linha do 🕘 Histórico diz o que foi: ' + h.slice(0, 400)); }
+  /* o mover de sempre (a posição que não é mista): sem a forma, a frase de sempre */
+  conta('H-02-01-01', 'HIS2', 7, { master: false });
+  const r0 = ok(mv('H-02-01-01', 'H-02-02-01', 'HIS2', 3));
+  assert.deepStrictEqual(['forma' in r0.lancamento, INV.fraseLancamento(r0.lancamento)], [false, '➡️ Mover 3 de HIS2: H-02-01-01 → H-02-02-01']); }
+
 _fim = true;
 console.log('ok — ➡️ o mover da posição com caixas fechadas e soltas: diz o que vai (caixas ou soltas), mantém a posição mista e não cria uma onde não havia');

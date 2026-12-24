@@ -16,8 +16,8 @@
   {
    "nome": "v2 as caixas cheias arredondadas pra cima",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "Math.floor(qtd / l.por_caixa)",
-   "para": "Math.ceil(qtd / l.por_caixa)"
+   "de": "Math.floor((qtd - sJ) / l.por_caixa)",
+   "para": "Math.ceil((qtd - sJ) / l.por_caixa)"
   },
   {
    "nome": "v3 o resto fora das caixas master esquecido",
