@@ -131,7 +131,7 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
     const CF = '/s/c2.json'; disco[CF] = { 1: { geracao: 'a' } };
     const mover = async (id) => { const at = readJson(CF, {}); at['1'] = { geracao: 'NOVA', sincronizado: false }; writeJson(CF, at); return { ok: true }; };
     const res = await montar(CF, mover)();
-    assert.deepStrictEqual([disco[CF]['1'].sincronizado, disco[CF]['1'].geracao, res.ok], [false, 'NOVA', 1], 'o ok da geração velha não marca a finalização nova; ela fica pendente pra próxima rodada');
+    assert.deepStrictEqual([disco[CF]['1'].sincronizado, disco[CF]['1'].geracao, res.ok, res.reabertosNoMeio], [false, 'NOVA', 0, 1], 'o ok da geração velha não marca a finalização nova; ela fica pendente pra próxima rodada');
   }
   /* D2. o mesmo, com o Bling FALHANDO: o erro da geração velha não suja a finalização nova */
   {
@@ -146,7 +146,7 @@ const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — algum
     const CF = '/s/c2c.json'; disco[CF] = { 1: { conferido_em: 'velho' } };
     const mover = async () => { const at = readJson(CF, {}); at['1'] = { geracao: 'NOVA', sincronizado: false }; writeJson(CF, at); return { ok: true }; };
     const res = await montar(CF, mover)();
-    assert.deepStrictEqual([disco[CF]['1'].sincronizado, disco[CF]['1'].geracao, res.ok], [false, 'NOVA', 1], 'entrada antiga sem geração substituída por uma nova no meio: o ok velho não marca a nova (Codex #896)');
+    assert.deepStrictEqual([disco[CF]['1'].sincronizado, disco[CF]['1'].geracao, res.ok, res.reabertosNoMeio], [false, 'NOVA', 0, 1], 'entrada antiga sem geração substituída por uma nova no meio: o ok velho não marca a nova (Codex #896)');
     /* e a peça direto: geração passada como undefined/null exige entrada SEM geração; omitida = sem checagem (o reenvio) */
     const F2 = '/f/c2.json'; disco[F2] = { 5: { geracao: 'g1' } };
     assert.strictEqual(atualizarConferido(readJson, writeJson, F2, '5', (e) => { e.x = 1; }, undefined), false, 'geração undefined PASSADA não casa com entrada que tem geração');

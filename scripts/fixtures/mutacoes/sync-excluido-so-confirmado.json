@@ -7,8 +7,8 @@
   {
    "nome": "x1 (A024) o 404 da troca volta a dar o pedido por excluído",
    "arquivo": "lib/checkout/ciclo-empresa.js",
-   "de": "        } catch (e) {}\n        if (situAtual && situAtual !== SIT_ATENDIDO) {",
-   "para": "        } catch (e) {}\n        if (!situAtual && Number(r.status) === 404) sumiu = true;\n        if (situAtual && situAtual !== SIT_ATENDIDO) {"
+   "de": "        } catch (e) {}\n        return { situAtual, sumiu, consulta };",
+   "para": "        } catch (e) {}\n        if (!situAtual) sumiu = true;\n        return { situAtual, sumiu, consulta };"
   },
   {
    "nome": "x2 (A024) o 404 da consulta não encerra mais",

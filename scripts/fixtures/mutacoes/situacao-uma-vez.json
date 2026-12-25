@@ -1,0 +1,86 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex A021/A022/A023: uma mudança de situação por finalização",
+ "testes": [
+  "scripts/teste-situacao-uma-vez.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "u1 a repetição do 429 sai sem olhar a fila",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "{ antesDeEscrever: pode, semRetryDeRede: true }",
+   "para": "{ semRetryDeRede: true }"
+  },
+  {
+   "nome": "u2 a queda de rede repete sozinha",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "{ antesDeEscrever: pode, semRetryDeRede: true }",
+   "para": "{ antesDeEscrever: pode }"
+  },
+  {
+   "nome": "u3 a condição não olha a geração",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "  return !!e && !e.sincronizado && String(e.geracao || '') === String(geracao || '');",
+   "para": "  return !!e && !e.sincronizado;"
+  },
+  {
+   "nome": "u4 cada chamador manda o seu envio",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "  if (_emAndamento.has(chave)) return _emAndamento.get(chave);\n",
+   "para": ""
+  },
+  {
+   "nome": "u5 o disco recusado vira gravado",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "? 'nao_gravado' : 'substituida'",
+   "para": "? 'gravado' : 'substituida'"
+  },
+  {
+   "nome": "u6 a situação perde as opções no caminho",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "/situacoes/${idSituacao}`, null, opcoes);",
+   "para": "/situacoes/${idSituacao}`, null);"
+  },
+  {
+   "nome": "u7 a pendência já enviada é reenviada sem consultar",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "agoraNaFila.sync_tentado ? await consultar(id) : null",
+   "para": "null"
+  },
+  {
+   "nome": "u8 a consulta sem resposta deixa reenviar",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (antes && !(antes.situAtual === SIT_ATENDIDO))",
+   "para": "if (antes && antes.situAtual && antes.situAtual !== SIT_ATENDIDO)"
+  },
+  {
+   "nome": "u9 o envio sai sem a marca gravada",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (marca === 'nao_gravado') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "u10 o ciclo não marca que enviou",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "_marcar(id, (e) => { e.sync_tentado = true; }, geracao)",
+   "para": "_marcar(id, () => {}, geracao)"
+  },
+  {
+   "nome": "u11 conta como sincronizado o que não gravou",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        if (gravou) { ok++;",
+   "para": "        if (true) { ok++;"
+  },
+  {
+   "nome": "u12 a finalização não marca que enviou",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "sync_tentado: !!SYNC_ON,",
+   "para": "sync_tentado: false,"
+  },
+  {
+   "nome": "u13 a finalização recusada diz que o Bling caiu",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "} else if (r.recusado) {",
+   "para": "} else if (false) {"
+  }
+ ]
+}
