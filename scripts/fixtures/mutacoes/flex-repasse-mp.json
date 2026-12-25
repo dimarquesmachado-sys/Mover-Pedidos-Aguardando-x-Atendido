@@ -105,6 +105,18 @@
    "arquivo": "lib/checkout/flex-repasse-mp.js",
    "de": "sem.filter((d) => d < ultimo)",
    "para": "sem"
+  },
+  {
+   "nome": "lançamento sem data passa calado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "      if (semData) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "o fim do último relatório vira buraco",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "(d) => d < ultimo",
+   "para": "(d) => d <= ultimo"
   }
  ]
 }
