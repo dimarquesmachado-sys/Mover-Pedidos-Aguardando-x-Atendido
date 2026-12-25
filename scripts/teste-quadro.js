@@ -141,6 +141,15 @@ assert.deepStrictEqual(['x\nQuadro: #1768\n', 'Quadro: #10 e #11, #12', '**Quadr
   assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'docs/MODULOS.md'] }), { situacao: 'ok', registros: [20], fora: [], deOutro: [] }, 'tudo reservado (a pasta cobre o que está dentro)');
   assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'lib/b.js', 'lib/c.js'] }), { situacao: 'ok', registros: [20], fora: ['lib/b.js', 'lib/c.js'], deOutro: [{ numero: 21, em: ['lib/b.js'] }] }, 'o que ficou fora, e o que é de outra conversa (a do outro repositório não conta)');
   assert.deepStrictEqual(conf({ head: { ref: 'minha-a', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } }, arquivos: ['lib/a.js'] }).registros, [20], 'sem o "Quadro:", vale o da mesma branch');
+  /* (Codex #1819) o corpo DIZ o registro: o de outra conversa na mesma branch não vem junto. Sem dizer, com dois na branch: ambíguo */
+  { const issues = d3.issues, b = { ref: 'junta', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } };
+    d3.issues = [reg(30, 'mover', ['a.js'], '2026-12-23T11:00:00Z', { branch: 'junta' }), reg(31, 'mover', ['b.js'], '2026-12-23T11:00:00Z', { branch: 'junta' })];
+    assert.deepStrictEqual(conf({ head: b, body: 'Quadro: #30', arquivos: ['a.js', 'b.js'] }), { situacao: 'ok', registros: [30], fora: ['b.js'], deOutro: [{ numero: 31, em: ['b.js'] }] });
+    assert.strictEqual(conf({ head: b, body: 'Quadro: #99', arquivos: ['a.js'] }).situacao, 'registro solto', 'disse um que não está aberto: a branch não responde por ele');
+    const amb = conf({ head: b, arquivos: ['a.js', 'b.js'] });
+    assert.deepStrictEqual(amb, { situacao: 'ambíguo', registros: [30, 31], fora: [], deOutro: [] });
+    assert.ok(/mais de um registro nesta branch \(#30, #31\)/.test(Q.textoDaConferencia(amb)[0]));
+    d3.issues = issues; }
   assert.strictEqual(conf({ head: { ref: 'minha-a', repo: { full_name: 'outro/x' } }, arquivos: ['lib/a.js'] }).situacao, 'sem registro', 'a branch de um fork não é a minha');
   assert.deepStrictEqual(conf({ arquivos: ['lib/b.js'] }), { situacao: 'sem registro', registros: [], fora: [], deOutro: [{ numero: 21, em: ['lib/b.js'] }] });
   assert.strictEqual(conf({ body: 'Quadro: #99', arquivos: ['z.js'] }).situacao, 'registro solto');
@@ -152,6 +161,10 @@ assert.deepStrictEqual(['x\nQuadro: #1768\n', 'Quadro: #10 e #11, #12', '**Quadr
   assert.deepStrictEqual(Q.textoDaConferencia(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js'] })), [], 'bate: nenhuma linha a mais no quadro');
   d3.repos.mover.abertos = [pr({ body: 'Quadro: #20', arquivos: ['lib/b.js'] })]; d3.falhas = [];
   assert.ok(Q.textoDoQuadro(Q.montarQuadro(d3, AGORA)).includes('\n      ✋ reservado por OUTRO registro (#21): lib/b.js'), 'e aparece no quadro, embaixo do PR'); }
+/* (Codex #1819) os arquivos de UM PR que não vieram também deixam o quadro incompleto (o `ver` sai com 3) */
+{ const ler = (quebra) => Q.incompleto(Q.montarQuadro(Q.lerTudo((a) => { const u = a[0]; if (quebra && quebra.test(u)) throw new Error('503'); if (u.includes('/files')) return [{ filename: 'a.js' }];
+    return u.includes('/Mover') && u.includes('/pulls?state=open') ? [{ number: 5, title: 't', head: { ref: 'x' } }] : []; }), AGORA));
+  assert.deepStrictEqual([ler(null), ler(/\/files/), ler(/issues/), ler(/state=closed/)], [false, true, true, true]); }
 /* os argumentos da linha de comando */
 assert.deepStrictEqual(Q.argumentos(['--o-que', 'fazer x', 'lib/a.js', '--mesmo-assim', 'seção nova', 'A150', '--branch']), { _: ['lib/a.js', 'A150'], 'o-que': 'fazer x', 'mesmo-assim': 'seção nova', branch: true });
 console.log('ok — o quadro das conversas: o que colide, o registro que se relê, o parado, o PR aberto, a ficha que já entrou, e não colido comigo');

@@ -150,22 +150,29 @@ function colisoes(quadro, repo, itens, meu) {
 const fichasDoTitulo = (t) => Array.from(new Set((String(t || '').match(/\b[AR]\d{2,3}\b/g) || []).map((x) => x.toUpperCase())));
 /* os registros que o corpo do PR diz serem dele ("Quadro: #1768", "Quadro: #10 e #11") */
 const registrosDoCorpo = (t) => Array.from(new Set([].concat.apply([], (String(t || '').match(/\bQuadro:[ \t*]*#\d+(?:[ \t]*(?:,|e|\+)[ \t]*#\d+)*/gi) || []).map((x) => x.match(/#\d+/g).map((n) => Number(n.slice(1)))))));
-/* O PR × O REGISTRO DELE (auditoria de 25/12/2026, item 23). O registro do PR é o que o corpo diz ou o da mesma branch, no mesmo repositório.
-   → { situacao: 'desconhecido' (não deu pra ler os registros ou os arquivos) | 'sem registro' | 'registro solto' (o citado não está aberto) | 'ok',
+/* O PR × O REGISTRO DELE (auditoria de 25/12/2026, item 23). O registro do PR é o que o corpo DIZ; só quando
+   ele não diz nenhum vale o da mesma branch, e só se for um (Codex #1819: duas conversas na mesma branch — o registro da outra não é meu).
+   → { situacao: 'desconhecido' (não deu pra ler os registros ou os arquivos) | 'sem registro' | 'registro solto' (o citado não está aberto)
+       | 'ambíguo' (não diz qual, e há mais de um na branch) | 'ok',
        registros: [nº], fora: [arquivos que o registro não reservou], deOutro: [{ numero, em: [arquivos] }] (reservados por OUTRA conversa) } */
 function conferirPr(quadro, p) {
   if (quadro.falhas.includes('registros') || !p.arquivosLidos) return { situacao: 'desconhecido', registros: [], fora: [], deOutro: [] };
   const doRepo = quadro.registros.filter((r) => r.repo === p.repo);
-  const meus = doRepo.filter((r) => p.registros.includes(r.numero) || (p.daqui && p.branch && r.branch === p.branch));
+  const daBranch = p.registros.length ? [] : doRepo.filter((r) => p.daqui && p.branch && r.branch === p.branch);
+  if (daBranch.length > 1) return { situacao: 'ambíguo', registros: daBranch.map((r) => r.numero), fora: [], deOutro: [] };
+  const meus = p.registros.length ? doRepo.filter((r) => p.registros.includes(r.numero)) : daBranch;
   const bate = (r, a) => r.itens.some((i) => itensColidem(i, a));
   const deOutro = doRepo.filter((r) => !meus.includes(r)).map((r) => ({ numero: r.numero, em: p.arquivos.filter((a) => bate(r, a)) })).filter((x) => x.em.length);
   const situacao = meus.length ? 'ok' : p.registros.length ? 'registro solto' : 'sem registro';
   return { situacao, registros: meus.map((r) => r.numero), fora: meus.length ? p.arquivos.filter((a) => !meus.some((r) => bate(r, a))) : [], deOutro };
 }
+/* faltou ler alguma parte: os registros, os PRs de um repositório ou os arquivos de um PR (Codex #1819) */
+const incompleto = (q) => q.falhas.length > 0 || q.prs.some((p) => !p.arquivosLidos);
 const alguns = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? ' … +' + (l.length - n) : '');
 function textoDaConferencia(c) {
   const L = [];
   if (c.situacao === 'desconhecido') return ['❓ PR × registro: DESCONHECIDO (não deu pra ler os registros ou os arquivos)'];
+  if (c.situacao === 'ambíguo') L.push('⚠️ há mais de um registro nesta branch (#' + c.registros.join(', #') + '): ponha "Quadro: #N" no corpo do PR pra dizer qual é o dele');
   if (c.situacao === 'sem registro') L.push('⚠️ sem registro no quadro');
   if (c.situacao === 'registro solto') L.push('⚠️ o registro que ele cita não está aberto neste repositório');
   if (c.fora.length) L.push('⚠️ fora do registro #' + c.registros.join(', #') + ': ' + alguns(c.fora, 6));
@@ -281,7 +288,7 @@ function principal(argv) {
     const q = montarQuadro(lerTudo(), Date.now());
     console.log(textoDoQuadro(q));
     const itens = a._.map(normalizar).filter(Boolean);
-    if (!itens.length && cmd === 'ver') return q.falhas.length ? 3 : 0;   /* 3: o quadro está incompleto (não é "nada em andamento") */
+    if (!itens.length && cmd === 'ver') return incompleto(q) ? 3 : 0;   /* 3: o quadro está incompleto (não é "nada em andamento") */
     if (!repo) { console.error('\n✗ em qual repositório? rode de dentro do clone ou diga --repo ' + Object.keys(REPOS).join('|')); return 1; }
     /* a branch do clone só diz qual PR é o MEU quando o clone é do repositório em que vou mexer (Codex #1505, 4ª: com --repo de outro,
        a branch daqui não é de lá — um PR de lá com o mesmo nome não é meu); dita na mão (--branch), vale a dita */
@@ -347,5 +354,5 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
   return 1;
 }
 
-module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, registrosDoCorpo, conferirPr, textoDaConferencia, lerTudo, quemPegouAntes, ghTodas, lerFechadosAte, caminhosDoArquivo, FICHAS_MS, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
+module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, registrosDoCorpo, conferirPr, incompleto, textoDaConferencia, lerTudo, quemPegouAntes, ghTodas, lerFechadosAte, caminhosDoArquivo, FICHAS_MS, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
 if (require.main === module) { try { process.exitCode = principal(process.argv.slice(2)); } catch (e) { console.error('✗ o quadro não rodou: ' + String(e.message || e).split('\n')[0].slice(0, 200)); process.exitCode = 3; } }

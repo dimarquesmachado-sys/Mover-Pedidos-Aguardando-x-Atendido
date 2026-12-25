@@ -266,14 +266,32 @@
   {
    "nome": "q45 a branch do fork e a minha",
    "arquivo": "scripts/quadro.js",
-   "de": "(p.daqui && p.branch && r.branch === p.branch)",
-   "para": "(p.branch && r.branch === p.branch)"
+   "de": "doRepo.filter((r) => p.daqui && p.branch && r.branch === p.branch)",
+   "para": "doRepo.filter((r) => p.branch && r.branch === p.branch)"
   },
   {
    "nome": "q46 a conferencia nao aparece no quadro",
    "arquivo": "scripts/quadro.js",
    "de": "textoDaConferencia(conferirPr(q, p)).map((x) => '\\n      ' + x).join('')",
    "para": "''"
+  },
+  {
+   "nome": "q47 o registro da outra conversa na mesma branch vem junto (Codex #1819)",
+   "arquivo": "scripts/quadro.js",
+   "de": "const daBranch = p.registros.length ? [] : doRepo",
+   "para": "const daBranch = doRepo"
+  },
+  {
+   "nome": "q48 dois na branch viram os dois meus",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (daBranch.length > 1) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "q49 arquivos de um PR que faltaram e o quadro diz completo (Codex #1819)",
+   "arquivo": "scripts/quadro.js",
+   "de": " || q.prs.some((p) => !p.arquivosLidos);",
+   "para": ";"
   }
  ]
 }
