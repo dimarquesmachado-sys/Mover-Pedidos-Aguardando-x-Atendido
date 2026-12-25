@@ -49,13 +49,13 @@
   {
    "nome": "e8 lê de novo a já lida",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (ant && (Array.isArray(ant.itens) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
+   "de": "if (ant && ((Array.isArray(ant.itens) && ant.itens.length) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
    "para": "if (ant && ant.tentativas >= TENTATIVAS_MAX) continue;"
   },
   {
    "nome": "e9 tenta pra sempre",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (ant && (Array.isArray(ant.itens) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
+   "de": "if (ant && ((Array.isArray(ant.itens) && ant.itens.length) || ant.tentativas >= TENTATIVAS_MAX)) continue;",
    "para": "if (ant && Array.isArray(ant.itens)) continue;"
   },
   {
@@ -139,8 +139,8 @@
   {
    "nome": "f1 os itens cortados",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "(Array.isArray(det.itens) ? det.itens : []).map(itemDaNota)",
-   "para": "(Array.isArray(det.itens) ? det.itens : []).slice(0, 300).map(itemDaNota)"
+   "de": "const itens = det.itens.map(itemDaNota)",
+   "para": "const itens = det.itens.slice(0, 300).map(itemDaNota)"
   },
   {
    "nome": "f2 lida às mesmo sem a lista inteira",

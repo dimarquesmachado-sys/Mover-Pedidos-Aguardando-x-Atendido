@@ -1,0 +1,332 @@
+{
+ "origem": "25/12/2026 — a margem de contribuição de um produto num preço (o passo 3 da calculadora da Esteira): a peça e a rota",
+ "testes": [
+  "scripts/teste-margem-do-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o anúncio pausado é o de referência mesmo havendo ativo",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const candidatos = ativos.length ? ativos : a.anuncios;",
+   "para": "const candidatos = a.anuncios;"
+  },
+  {
+   "nome": "o Flex é escolhido antes do que a tabela cobre",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const ref = candidatos.find((x) => x.categoria && MLM.LOGISTICAS_DA_TABELA[x.logistica]) || candidatos.find((x) => x.categoria) || null;",
+   "para": "const ref = candidatos.find((x) => x.categoria) || null;"
+  },
+  {
+   "nome": "anúncio sem categoria é usado",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "candidatos.find((x) => x.categoria) || null;",
+   "para": "candidatos[0] || null;"
+  },
+  {
+   "nome": "o item 404 do multiget vira anúncio",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "(st == null || (Number(st) >= 200 && Number(st) < 300)) && x.body",
+   "para": "x.body"
+  },
+  {
+   "nome": "a busca incompleta não é avisada",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (a.incompleta) avisos.push(",
+   "para": "    if (false) avisos.push("
+  },
+  {
+   "nome": "o outro anúncio do SKU não é dito",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (outros.length) avisos.push(",
+   "para": "    if (false) avisos.push("
+  },
+  {
+   "nome": "a reputação ausente é presumida verde",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const nivel = rep && typeof rep.level_id === 'string' && rep.level_id ? rep.level_id : null;",
+   "para": "const nivel = rep && typeof rep.level_id === 'string' && rep.level_id ? rep.level_id : '5_green';"
+  },
+  {
+   "nome": "a loja é relida a cada SKU",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (loja && (agora() - loja.em) < VALE_A_LOJA_MS) return loja;",
+   "para": "if (false) return loja;"
+  },
+  {
+   "nome": "a loja nunca é relida",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (loja && (agora() - loja.em) < VALE_A_LOJA_MS) return loja;",
+   "para": "if (loja) return loja;"
+  },
+  {
+   "nome": "o frete grátis obrigatório é tratado como rápido abaixo de 79",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const rapido = ref.frete_gratis === true && ref.preco != null && ref.preco < PISO;",
+   "para": "const rapido = ref.frete_gratis === true;"
+  },
+  {
+   "nome": "o frete grátis rápido do anúncio é ignorado",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const rapido = ref.frete_gratis === true && ref.preco != null && ref.preco < PISO;",
+   "para": "const rapido = false;"
+  },
+  {
+   "nome": "o aviso do frete grátis opcional some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (e.preco < PISO && !rapido && ref.preco != null && ref.preco >= PISO) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "a tarifa é perguntada sem a logística",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "tipo, preco: e.preco, logistica: ref.logistica });",
+   "para": "tipo, preco: e.preco });"
+  },
+  {
+   "nome": "o erro da tarifa não é dito",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (!m.ok && r.erro) m.falta = m.falta.map(",
+   "para": "if (false) m.falta = m.falta.map("
+  },
+  {
+   "nome": "o ML fica ok sem nenhum tipo fechar",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "ok: Object.values(tipos).some((t) => t.ok), tipo_do_anuncio",
+   "para": "ok: true, tipo_do_anuncio"
+  },
+  {
+   "nome": "o Clássico e o Premium trocados",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "classico: tipos.gold_special, premium: tipos.gold_pro,",
+   "para": "classico: tipos.gold_pro, premium: tipos.gold_special,"
+  },
+  {
+   "nome": "o Magalu ganha número",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "else if (canal === 'magalu') out.canais.magalu = { ok: false, preco,",
+   "para": "else if (canal === 'magalu') out.canais.magalu = { ok: true, mc: 0, preco,"
+  },
+  {
+   "nome": "a regra recebe 2 unidades",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "REGRA.tarifaPelaRegra({ canal, preco: e.preco, unidades: 1,",
+   "para": "REGRA.tarifaPelaRegra({ canal, preco: e.preco, unidades: 2,"
+  },
+  {
+   "nome": "preço inválido vira conta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      if (preco == null) { out.canais[canal] = { ok: false, falta: ['preco'] }; continue; }\n",
+   "para": "      if (preco == null) continue;\n"
+  },
+  {
+   "nome": "canal sem preço entra na resposta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      if (p[canal] == null || p[canal] === '') continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "sem a conta do ML a peça lança",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!pedirML) return { erro: 'esta loja não tem a conta do Mercado Livre ligada aqui' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o custo zero da planilha vira custo",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "  return Number.isFinite(n) && n > 0 ? n : null;\n}",
+   "para": "  return Number.isFinite(n) && n >= 0 ? n : null;\n}"
+  },
+  {
+   "nome": "o número brasileiro é lido como americano",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "const n = Number(/,/.test(s) ? s.replace(/\\./g, '').replace(',', '.') : s);",
+   "para": "const n = Number(s.replace(',', '.'));"
+  },
+  {
+   "nome": "o porquê do custo ausente some",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (custo.valor == null) custo.motivo = ",
+   "para": "    if (custo.valor == null) custo.motivox = "
+  },
+  {
+   "nome": "a rota abre sem ser admin",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (!admin) { json(res, 404, { error: 'not found' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "qualquer logado passa",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "(s && typeof D.ehAdmin === 'function' && D.ehAdmin(s));",
+   "para": "!!s;"
+  },
+  {
+   "nome": "a rota aceita POST",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (method !== 'GET') { json(res, 405, { ok: false, erro: 'a margem do produto: só GET' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a rota aceita sem SKU",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (!sku || sku.length > 80) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "a rota aceita sem preço",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (!Object.keys(precos).length) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "a alíquota é a de outro mês",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    const al = lerAliquota(D.CACHE_DIR, mes);",
+   "para": "    const al = lerAliquota(D.CACHE_DIR, '2026-11');"
+  },
+  {
+   "nome": "a rota rouba as outras",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (p !== ROTA) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "o token não vai na chamada ao ML",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "headers: { Authorization: 'Bearer ' + token }, signal",
+   "para": "headers: {}, signal"
+  },
+  {
+   "nome": "o HTTP de erro do ML é lido como resposta",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "      if (!r || !r.ok) return { erro: 'o Mercado Livre respondeu HTTP ' + (r ? r.status : '?') };\n",
+   "para": ""
+  },
+  {
+   "nome": "a planilha passa na frente do custo do dashboard",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (custo.valor == null && numeroBr(p.linha['preco de custo']) != null) custo =",
+   "para": "if (numeroBr(p.linha['preco de custo']) != null) custo ="
+  },
+  {
+   "nome": "o peso fica em kg",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (kg != null) { peso.valor = Math.round(kg * 1000);",
+   "para": "if (kg != null) { peso.valor = Math.round(kg);"
+  },
+  {
+   "nome": "o porquê do peso sem linha some",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    } else peso.motivo = p.motivo;",
+   "para": "    }"
+  },
+  {
+   "nome": "o porquê do produto sem peso some",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "      else peso.motivo = 'o produto está sem o Peso bruto no Bling';\n",
+   "para": ""
+  },
+  {
+   "nome": "o SKU é procurado pelo ID do Bling",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "String(y.v[iCod] == null ? '' : y.v[iCod]).trim().toUpperCase() === K; });",
+   "para": "String(y.v[iCod] == null ? '' : y.v[iCod]).trim().toUpperCase() === K || id === sku; });"
+  },
+  {
+   "nome": "código repetido escolhe o primeiro",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (ids.length > 1) return { motivo: 'há ' + ids.length + ' produtos com este código na planilha de produtos do Bling — não sei qual é' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a caixa do código importa",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "iCod = t.colunas.map(semAcento).indexOf('codigo'), K = sku.toUpperCase();",
+   "para": "iCod = t.colunas.map(semAcento).indexOf('codigo'), K = sku;"
+  },
+  {
+   "nome": "os custos manuais e o de-para ficam de fora",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "      if (typeof D.comCustosManuais === 'function') mapa = D.comCustosManuais(mapa) || mapa;\n",
+   "para": ""
+  },
+  {
+   "nome": "o custo atual do dashboard é ignorado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (!reg || numeroBr(reg.custo) == null) return null;\n    return {",
+   "para": "    if (true) return null;\n    return {"
+  },
+  {
+   "nome": "o custo manual não é dito como manual",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "fonte: reg.manual ? 'o custo lançado à mão no dashboard'",
+   "para": "fonte: false ? 'o custo lançado à mão no dashboard'"
+  },
+  {
+   "nome": "o de-para não é dito",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": ": (reg.depara_de ? 'o custo atual do dashboard (do '",
+   "para": ": (false ? 'o custo atual do dashboard (do '"
+  },
+  {
+   "nome": "a renovação do token é esperada sem prazo",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "new Promise((_, nao) => { relogio = setTimeout(() => nao(new Error('a renovação do token não respondeu no prazo')), prazoMs); })]);",
+   "para": "new Promise(() => {})]);"
+  },
+  {
+   "nome": "o prazo pedido é ignorado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "const prazoMs = Number(o.prazoMs) > 0 ? Number(o.prazoMs) : PRAZO_MS;",
+   "para": "const prazoMs = PRAZO_MS;"
+  },
+  {
+   "nome": "o token que lança derruba a rota",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "      } catch (e) { return { erro: 'o acesso ao Mercado Livre não está disponível ('",
+   "para": "      } catch (e) { if (/refresh/.test(String(e && e.message))) throw e; return { erro: 'o acesso ao Mercado Livre não está disponível ('"
+  },
+  {
+   "nome": "só uma das buscas é feita",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const todos = Array.from(new Set(idsDe(b1).concat(idsDe(b2))));",
+   "para": "const todos = Array.from(new Set(idsDe(b1)));"
+  },
+  {
+   "nome": "a busca que falhou vira 'sem anúncio'",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!ids.length) return falhou ?",
+   "para": "    if (!ids.length) return false ?"
+  },
+  {
+   "nome": "a busca cortada pelo total do ML não é incompleta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": " || cortada(b1) || cortada(b2) || todos.length > ids.length;",
+   "para": " || todos.length > ids.length;"
+  },
+  {
+   "nome": "a união cortada pelo teto não é incompleta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": " || cortada(b1) || cortada(b2) || todos.length > ids.length;",
+   "para": " || cortada(b1) || cortada(b2);"
+  },
+  {
+   "nome": "o teto de anúncios some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    const ids = todos.slice(0, MAX_ANUNCIOS);",
+   "para": "    const ids = todos;"
+  },
+  {
+   "nome": "sem anúncio ativo não avisa",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!ativos.length) avisos.push((a.incompleta ?",
+   "para": "    if (false) avisos.push((a.incompleta ?"
+  },
+  {
+   "nome": "'nenhum ativo' não diz que é entre os vistos",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "avisos.push((a.incompleta ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'",
+   "para": "avisos.push((false ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'"
+  }
+ ]
+}
