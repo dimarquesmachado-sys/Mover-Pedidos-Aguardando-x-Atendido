@@ -115,8 +115,8 @@
   {
    "nome": "nível: mês dividido vale",
    "arquivo": "lib/magalu-margem.js",
-   "de": "n > 0 && n * 3 >= l.length * 2",
-   "para": "n > 0"
+   "de": "if (n * 3 >= l.length * 2)",
+   "para": "if (n > 0)"
   },
   {
    "nome": "nível: não liquidado conta",

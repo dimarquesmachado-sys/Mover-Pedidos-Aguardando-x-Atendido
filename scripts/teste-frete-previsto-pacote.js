@@ -36,11 +36,9 @@ assert.strictEqual(maiorMediaDoPacote([], mediaDe), null);
   assert.strictEqual(await p.magaluFreteProvisorio({ it: [{ sku: 'TAF-PRO-220v' }, { sku: '9-dentes-reta' }] }), 181.8, 'a ordem dos itens mudou a previsão da venda do dia');
   assert.strictEqual(await p.magaluFreteProvisorio({ it: [{ sku: '9-dentes-reta' }] }), 17.95, 'pedido de um item só tinha que continuar com a média dele');
   fs.rmSync(dir, { recursive: true, force: true });
-  /* os outros três lugares usam a regra única e não ficou o laço antigo */
-  for (const [arq, desc] of [['lib/checkout/historico.js', 'o leitor do histórico'], ['lib/checkout/magalu-caca.js', 'a caça da Magalu'], ['girassol-backup-offline/gbo-app.js', 'o backfill'], ['lib/checkout/magalu-frete.js', 'a venda do dia']]) {
-    const s = fs.readFileSync(path.join(raiz, arq), 'utf8');
-    assert.ok(/magalu-frete-pacote'\)\.maiorMediaDoPacote\(/.test(s), desc + ' (' + arq + ') não usa a regra única do frete do pacote');
-    assert.ok(!/Number\(b\.media\); if \(m > 0\) \{ _(sp|pacotePrev) = m; break; \}/.test(s) && !/const fp = _bancoDe\(it\.s0, resolve\(it\.s0\)\);/.test(s), desc + ' (' + arq + ') ainda tem o laço antigo do "1º SKU com banco"');
+  /* os quatro lugares passam pela regra única (25/12: lib/checkout/magalu-frete-pacote — a conta em si é de teste-magalu-frete-previsto) */
+  for (const [arq, usa] of [['lib/checkout/historico.js', /_regra = require\('\.\/magalu-frete-pacote'\)/], ['lib/checkout/magalu-caca.js', /magalu-frete-pacote'\)\.previstoDoDisco\(/], ['girassol-backup-offline/gbo-app.js', /magalu-frete-pacote'\)\.previstoDoDisco\(/], ['lib/checkout/magalu-frete.js', /REGRA = require\('\.\/magalu-frete-pacote'\)/]]) {
+    assert.ok(usa.test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ' não usa a regra única do frete do pacote');
   }
   console.log('ok — frete previsto do pacote da Magalu: a maior média entre os itens (o caso do pedido 124275 dá R$ 181,80), nos quatro lugares');
   process.exit(0);

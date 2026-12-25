@@ -441,7 +441,7 @@ const _rotVendas = require('../lib/checkout/vendas-dia-empresa').criar({
     set _mls(v) { _mls = v; },
   },
 });
-const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluFretePrevistoSku } = _rotVendas;
+const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluMedidaSku } = _rotVendas;
 /* 10/11 (4d): a rota do de-para manual é a da peça comum (igual à Girassol e à AMB), com o prefixo e as funções DESTA empresa */
 const _rotaDeParaSku = require('../lib/checkout/rota-depara-sku').criarRotaDeParaSku({
   empresa: 'good', path, CACHE_DIR, json,
@@ -596,7 +596,7 @@ function routes(readBody) {
     /* 25/10: a PREVISÃO DO FRETE DA MAGALU na leitura do histórico (fase 2: a tabela por peso/cubagem, quando o SKU ainda
        não tem média de frete real) — a Girassol e a AMB passam desde 26/08; a GOOD não passava, então todo pedido da
        Magalu sem frete gravado aparecia com frete ZERO no Mês/Ano (765 de 765 em 2026). Lazy: a peça é criada mais abaixo. */
-    magaluFretePrevistoSku: (...a) => magaluFretePrevistoSku(...a),
+    magaluMedidaSku: (...a) => magaluMedidaSku(...a),
     /* Codex #560: o histórico publicou SKU sem custo novo → roda o sync (travado; só pega o que falta) */
     aoPublicarSkusSemCusto: () => { try { custoSyncTravado(false, true).catch(() => {}); } catch (e) {} },
   });
