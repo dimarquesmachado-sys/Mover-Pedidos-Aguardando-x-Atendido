@@ -100,6 +100,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-notas-ml.js` — (24/12) puxa sozinho, todo dia, as notas das vendas do Mercado Livre pra lib/dre-notas (em pedaços, retomando depois de um deploy), e o mês pedido na tela; diz o dia que não veio.
 - `lib/agentes-painel.js` — (25/12) 🤖 o que o painel dos agentes vendedores mostra: quem são e o estado de cada um, Ads (Mercado Livre e Shopee), promoções, anúncios, propostas e o que merece atenção. Só lê o que a madrugada guardou no disco.
 - `lib/estoque-foto.js` — (24/12) 📸 a foto do estoque no fim de cada dia, por empresa: monta (o saldo físico do Bling por depósito, o contado e as posições do WMS, custo, valor, m³ e peso de cada SKU; kit e pai de fora), guarda (`<cache>/estoque-fotos/AAAA-MM-DD`; o dia passado nunca é trocado; 400 dias e o fim de cada mês pra sempre), filtra e monta a planilha.
+- `lib/estoque-foto-cadastro.js` — (25/12) o peso e a medida do cadastro do Bling pros produtos com estoque que a planilha e o WMS não cobrem (a AMBTotal, sem WMS, saía "sem dado"): lido uma vez por produto e guardado (`estoque-cadastro.json`); a foto do estoque usa.
 - `lib/planilha-xlsx.js` — (24/12) escreve um .xlsx: texto como texto (EAN, SKU com zero na frente), número como número, sem dado = célula vazia.
 - `lib/dre-apurados.js` — (24/12) o que a contabilidade apurou de cada imposto, por mês (IRPJ e CSLL por trimestre): manda no calculado e fecha o mês do Lucro Presumido; débito das vendas e valor a recolher são números separados (docs/NORTE-DRE-PRESUMIDO.md, P4).
 - `lib/dre-presumido-mes.js` — (24/12) os tributos do Lucro Presumido num mês do DRE (docs/NORTE-DRE-PRESUMIDO.md, P3): a provisão do IRPJ e da CSLL pela receita do ano, e os impostos da venda; o que falta fica sem número, com o nome.
@@ -146,7 +147,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário); só cria com o carrinho inteiro, os produtos, o CPF/CNPJ do cliente e o endereço confirmados.
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
 - `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
-- `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra.
+- `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra; e quais pedidos saem do histórico de vendas (cancelado por inteiro, desta loja).
 - `lib/magalu-cobrancas.js` — (24/12) AS COBRANÇAS DO MAGALU, o motor numa peça só pras três empresas (`docs/MAGALU-COBRANCAS.md`): serviços do marketplace (o percentual do contrato sobre o preço cheio; o Pix de 28/01 a 12/04 com 1,04 ponto a menos), tarifa fixa por unidade (do produto) e coparticipação de frete por linha (abaixo de R$ 79: zero até junho e 4% desde julho na Agência; de R$ 79 pra cima: o valor cheio da faixa × o nível de Despacho no Prazo do mês); o que não se sabe devolve `ok:false` com o motivo. Conferida em 24/12 contra o Relatório de vendas do ano da Girassol; o relatório não fica aqui (repositório público) e o teste usa pedidos inventados.
 - `lib/magalu-financeiro-cofre.js` — o cofre do financeiro do Magalu: o que o Magalu cobrou de cada pedido, guardado uma vez por empresa (API e relatório do portal); quem enche é `magalu-oauth`, quem precisa lê daqui.
 - `lib/magalu-financeiro-leitura.js` — o que cada transação do financeiro do Magalu é: a coparticipação (`SHIPPING_SHARE`), o frete do comprador (`SHIPPING_COST`, fora do repasse), a tarifa fixa e o repasse.
@@ -241,7 +242,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/canario-empresa.js` — os adaptadores do canário por empresa (pedidos no Bling, vendas em cada marketplace, conserto).
 - `lib/checkout/canario-integracoes.js` — canário das integrações: chama as APIs de verdade e confere se os campos de que o sistema depende ainda existem.
 - `lib/checkout/cancelados-bling-vigia.js` — vigia dos pedidos que o Bling já cancelou com a nota ainda autorizada.
-- `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`).
+- `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`): Bling, Shopee e Magalu (a coleta diária e o cofre do financeiro).
 - `lib/checkout/chat-analise.js` — o chat de análise do dashboard: consulta os números da empresa e conversa com o modelo. (23/12) A consulta direta (`{ consulta, entrada }`, só admin): uma consulta respondida sem o modelo e sem contar pergunta — é por ela que o conector de leitura lê os números.
 - `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
 - `lib/checkout/chat-conversas.js` — as conversas guardadas do chat de análise, por empresa.
