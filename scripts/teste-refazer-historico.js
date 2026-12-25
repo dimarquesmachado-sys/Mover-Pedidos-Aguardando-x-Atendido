@@ -204,7 +204,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
       const chama = (qs) => { const u = new URL('http://x/good-checkout-offline/ml-billing' + qs); return R({ method: 'GET', url: u.pathname + u.search, headers: {} }, {}, u.pathname, 'GET', u); };
       await chama('?forcar=1'); assert.ok(resp.c === 409 && /Refazer tudo/.test(resp.b.erro) && trava.rodando === true && leu.length === 0, 'a rota manual atropelou o disparo: ' + JSON.stringify(resp));
       fs.unlinkSync(path.join(h.dir, RH.ARQUIVO)); trava.rodando = false; segura = new Promise((s) => { solta = s; });
-      await chama('?periodos=3&do_zero=1'); assert.ok(resp.c === 202); assert.deepStrictEqual(leu, [[3, { doZero: true }]]); f0(h);
+      await chama('?periodos=3&do_zero=1'); assert.ok(resp.c === 202); assert.deepStrictEqual(leu, [[3, { doZero: true, baixar: false }]]); f0(h);
       assert.strictEqual(await RH.tocar('girassol'), 'esperando a fatura de outra empresa'); solta(); segura = null; await ate(() => !RH._empresas.get('good').lendo, 'a rota acabar');
       /* parado no meio da leitura: ela ainda corre, e ninguém começa outra por cima */
       h.segura = new Promise((s) => { solta = s; }); const p = RH.tocar('girassol'); await espera(5); assert.strictEqual(h.leu.length, 1); RH.parar();

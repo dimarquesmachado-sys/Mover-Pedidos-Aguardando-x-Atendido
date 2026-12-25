@@ -164,8 +164,8 @@
   {
    "nome": "a rota não passa o do_zero",
    "arquivo": "lib/checkout/rotas-painel-ml.js",
-   "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1' }",
-   "para": "{}"
+   "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1', baixar:",
+   "para": "{ baixar:"
   },
   {
    "nome": "período sem as linhas em disco conta como feito",

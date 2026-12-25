@@ -1,0 +1,62 @@
+{
+ "origem": "25/12/2026 — a fatura do ML baixada uma vez só (o dono: 'baixava e consultava sempre lá')",
+ "testes": [
+  "scripts/teste-ml-billing-arquivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o antigo volta a ser baixado",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "const r = _guardado ?",
+   "para": "const r = false ?"
+  },
+  {
+   "nome": "espera entre páginas mesmo lendo do disco",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "            if (!_guardado) await dorme(13000);\n          }",
+   "para": "            await dorme(13000);\n          }"
+  },
+  {
+   "nome": "&baixar=1 não baixa",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "(opcoes && opcoes.baixar) ? null :",
+   "para": ""
+  },
+  {
+   "nome": "guarda o período pela metade",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (_veioInteiro && !_guardado) _gaveta",
+   "para": "if (!_guardado) _gaveta"
+  },
+  {
+   "nome": "diz que baixou hoje o que leu do disco",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_guardado ? _guardado.lido_em : new Date()",
+   "para": "new Date()"
+  },
+  {
+   "nome": "o comprador vai pro disco",
+   "arquivo": "lib/checkout/ml-billing-arquivo.js",
+   "de": "if (!ehDePessoa(k)) o[k]",
+   "para": "o[k]"
+  },
+  {
+   "nome": "período recente sai do disco",
+   "arquivo": "lib/checkout/ml-billing-arquivo.js",
+   "de": "< RECENTES) return null;",
+   "para": "< 0) return null;"
+  },
+  {
+   "nome": "foto de mês aberto vale",
+   "arquivo": "lib/checkout/ml-billing-arquivo.js",
+   "de": ">= FECHADO_MS ?",
+   "para": ">= 0 ?"
+  },
+  {
+   "nome": "arquivo sem uma página vale",
+   "arquivo": "lib/checkout/ml-billing-arquivo.js",
+   "de": "fim.paginas !== l.length ||",
+   "para": ""
+  }
+ ]
+}
