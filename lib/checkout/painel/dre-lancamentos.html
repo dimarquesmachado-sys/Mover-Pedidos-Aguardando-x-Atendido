@@ -250,14 +250,14 @@ async function abrirPelaChave(url){
 let dasArqs = [], dasFeito = [];
 function desenharDas(){
   const c = $('das'); c.hidden = !dasArqs.length && !dasFeito.length; if (c.hidden) { c.innerHTML = ''; return; }
-  c.innerHTML = (dasArqs.length ? '<span>' + dasArqs.length + (dasArqs.length === 1 ? ' PDF' : ' PDFs') + '</span><label class="liga"><input type="checkbox" id="das-pago">já paguei</label><button type="button" class="principal" data-acao="das-lancar">Lançar</button>' : '<b>Guias do Simples</b>') +
+  c.innerHTML = (dasArqs.length ? '<span>' + dasArqs.length + (dasArqs.length === 1 ? ' PDF' : ' PDFs') + '</span><label class="liga"><input type="checkbox" id="das-pago">já paguei em <input type="date" id="das-pago-em"></label><button type="button" class="principal" data-acao="das-lancar">Lançar</button>' : '<b>Guias do Simples</b>') +
     '<button type="button" class="fim" data-acao="das-fechar">Fechar</button>' + (dasFeito.length ? '<ul>' + dasFeito.map((x, i) => '<li class="' + x.classe + '">' + esc(x.texto) + (x.mesmo ? '<button type="button" data-acao="das-mesmo" data-id="' + i + '">Lançar mesmo assim</button>' : '') + '</li>').join('') + '</ul>' : '');
 }
-async function mandarDas(f, pago, mesmo){
+async function mandarDas(f, pago, mesmo, pagoEm){
   const diz = (classe, texto, mais) => dasFeito.push(Object.assign({ classe, texto }, mais));
   let j = null;
   try {
-    const r = await fetch(MOD + '/dre-das-enviar', { method: 'POST', credentials: 'same-origin', body: f, headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'x-dre-das': encodeURIComponent(JSON.stringify({ nome: f.name.slice(-120), pago, mesmo })) }, COM_CHAVE) });
+    const r = await fetch(MOD + '/dre-das-enviar', { method: 'POST', credentials: 'same-origin', body: f, headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'x-dre-das': encodeURIComponent(JSON.stringify({ nome: f.name.slice(-120), pago, mesmo, pagoEm: pago ? pagoEm : undefined })) }, COM_CHAVE) });
     try { j = await r.json(); } catch (e) { /* corpo vazio */ }
     if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || (r.status === 401 || r.status === 404 ? 'a sessão caiu' : 'HTTP ' + r.status));
   } catch (e) { diz('ruim', f.name + ': ' + (j ? e.message : 'o envio caiu, tente de novo')); return; }
@@ -265,7 +265,7 @@ async function mandarDas(f, pago, mesmo){
     const nome = 'DAS ' + mesBR(g.mes) + (g.complementar ? ' complementar' : '') + ', ' + reais(g.principal) + (g.acrescimos ? ' + ' + reais(g.acrescimos) + ' de multa e juros' : ''), av = g.avisos.length ? '. Atenção: ' + g.avisos.join('; ') : '';
     if (g.situacao === 'lancada') diz(av ? 'duvida' : 'bom', '✓ ' + nome + ': lançada' + (pago ? '' : ' como prevista') + av);
     else if (g.situacao === 'ja') diz(av ? 'duvida' : '', nome + ': já estava lançada' + av);
-    else if (g.situacao === 'duvida') diz('duvida', nome + ': ' + g.motivo, { mesmo: g.numero, arquivo: f, pago });
+    else if (g.situacao === 'duvida') diz('duvida', nome + ': ' + g.motivo, { mesmo: g.numero, arquivo: f, pago, pagoEm });
     else diz('ruim', nome + ': ' + g.motivo);
   }
   for (const x of j.ruins) diz('ruim', f.name + ', folha ' + x.folha + ': ' + x.motivo);
@@ -275,7 +275,7 @@ async function lancarDas(lista){
   if (ocupado || !lista.length) return;
   if (!podeSair()) return;
   ocupado = true; $('das').inert = true;
-  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || []); } } finally { ocupado = false; $('das').inert = false; }
+  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || [], x.pagoEm); } } finally { ocupado = false; $('das').inert = false; }
   dasArqs = []; dizer(''); fechar(); desenharDas(); await carregar(mes);
 }
 function abrir(o){
@@ -388,8 +388,8 @@ function acao(a, id){
   if (!D || alvo) return;
   if (a === 'das-escolher') { $('das-arquivos').click(); return; }
   if (a === 'das-fechar') { dasArqs = []; dasFeito = []; desenharDas(); return; }
-  if (a === 'das-lancar') { const pago = $('das-pago').checked; lancarDas(dasArqs.map((f) => ({ f, pago }))); return; }
-  if (a === 'das-mesmo') { const x = dasFeito[+id]; if (x && x.mesmo && podeSair()) { dasFeito.splice(+id, 1); lancarDas([{ f: x.arquivo, pago: x.pago, mesmo: [x.mesmo] }]); } return; }
+  if (a === 'das-lancar') { const pago = $('das-pago').checked, pagoEm = $('das-pago-em').value; if (pago && !/^\d{4}-\d{2}-\d{2}$/.test(pagoEm)) { dizer('Diga em que dia você pagou: a multa e os juros entram no mês do pagamento.', 'erro'); return; } lancarDas(dasArqs.map((f) => ({ f, pago, pagoEm }))); return; }
+  if (a === 'das-mesmo') { const x = dasFeito[+id]; if (x && x.mesmo && podeSair()) { dasFeito.splice(+id, 1); lancarDas([{ f: x.arquivo, pago: x.pago, pagoEm: x.pagoEm, mesmo: [x.mesmo] }]); } return; }
   if (a === 'vista') { if (podeSair()) { fechar(); repetem = !repetem; desenhar(); } return; }
   if (a === 'abrir' && repetem) {
     const r = D.recorrentes.find((x) => x.abrir.id === id); if (!r || !podeSair()) return;

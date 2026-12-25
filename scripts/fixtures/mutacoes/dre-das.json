@@ -130,6 +130,18 @@
    "arquivo": "lib/checkout/rotas-dre-das.js",
    "de": "else if (jaMulta.apagado) avisos.push",
    "para": "else if (false) avisos.push"
+  },
+  {
+   "nome": "m22 a multa paga vai no mês do 'pagar até'",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(dito.pago ? dito.pagoEm : g.pagar_ate).slice(0, 7)",
+   "para": "g.pagar_ate.slice(0, 7)"
+  },
+  {
+   "nome": "m23 paga sem dizer o dia",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (dito.pago && !(typeof dito.pagoEm",
+   "para": "if (false && !(typeof dito.pagoEm"
   }
  ]
 }
