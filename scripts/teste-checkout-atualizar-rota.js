@@ -91,13 +91,13 @@ const giros = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
 
   /* ═══ D. DE VERDADE: o servidor inteiro, as três empresas, pedindo como o painel pede (POST, sem chave) ═══ */
   {
-    const os = require('os'), http = require('http'), { spawn } = require('child_process');
+    const os = require('os'), http = require('http'), { spawn } = require('child_process'), { portaDeTeste } = require('./_porta-de-teste');
     const post = (porta, caminho, cab) => new Promise((ok) => {
       const r = http.request({ host: '127.0.0.1', port: porta, path: caminho, method: 'POST', timeout: 15000, headers: Object.assign({ 'Content-Length': 0 }, cab || {}) }, (res) => { let b = ''; res.on('data', (c) => { b += c; }); res.on('end', () => { let j = null; try { j = JSON.parse(b); } catch (e) {} ok({ code: res.statusCode, j }); }); });
       r.on('error', (e) => ok({ code: 0, j: null })); r.on('timeout', () => { r.destroy(); ok({ code: 0, j: null }); }); r.end();
     });
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atualizar-'));
-    const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(40000 + Math.floor(Math.random() * 900)) });
+    const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(await portaDeTeste()) });
     const EMP = [['girassol-backup-offline', 'GIRABKP_CACHE_DIR'], ['amb-checkout-offline', 'AMBBKP_CACHE_DIR'], ['good-checkout-offline', 'GOODBKP_CACHE_DIR']];
     for (const [, v] of EMP) { env[v] = path.join(tmp, v); fs.mkdirSync(env[v], { recursive: true }); }
     env.TIKTOK_CACHE_DIR = path.join(tmp, 'tiktok'); fs.mkdirSync(env.TIKTOK_CACHE_DIR, { recursive: true });

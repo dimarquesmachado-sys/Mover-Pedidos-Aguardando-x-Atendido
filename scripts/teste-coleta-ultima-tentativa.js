@@ -25,6 +25,7 @@ const path = require('path');
 const http = require('http');
 const net = require('net');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 const raiz = path.join(__dirname, '..');
 const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
 
@@ -208,7 +209,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
   }
 
   /* ── 2) o servidor de verdade ── */
-  const PORTA = 39000 + Math.floor(Math.random() * 500), PSMTP = PORTA + 600;
+  const PORTA = await portaDeTeste(), PSMTP = await portaDeTeste();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'coleta-tent-srv-'));
   const ADM = 'adm-teste-coleta-0123456789', CERTA = 'tbx-CERTA-coleta-0123456789', ERRADA = 'tbx-ERRADA-coleta-987654321', NOVA = 'tbx-NOVA-coleta-5544332211';
   const env = Object.assign({}, process.env, { PORT: String(PORTA), ADMIN_KEY: ADM, TOOLBOX_KEY: CERTA, ML_FULL_DIR: tmp + '/mlf', ML_FULL_CONF_ARQ: tmp + '/mlf.json',

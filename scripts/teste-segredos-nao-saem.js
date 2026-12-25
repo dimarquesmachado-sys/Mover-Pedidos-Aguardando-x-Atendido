@@ -22,6 +22,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 
 const RAIZ = path.join(__dirname, '..');
 const S = { admin: 'S3NT-adminKey-9001x', leitura: 'S3NT-leitura-9002x', sync: 'S3NT-syncKey-9003x', gbo: 'S3NT-gboSync-9004x', toolbox: 'S3NT-toolbox-9005x',
@@ -80,7 +81,7 @@ function semSentinela(r, onde) {
 async function volta(nome, extraEnv, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'segredos-saida-'));
   semear(dir);
-  const porta = 39600 + Math.floor(Math.random() * 300);
+  const porta = await portaDeTeste();
   let log = '';
   const srv = spawn(process.execPath, ['-r', path.join(__dirname, 'fixtures', 'sem-rede.js'), 'index.js'], { cwd: RAIZ, env: ambiente(dir, porta, extraEnv), stdio: ['ignore', 'pipe', 'pipe'] });
   srv.stdout.on('data', (d) => { log += d; }); srv.stderr.on('data', (d) => { log += d; });
