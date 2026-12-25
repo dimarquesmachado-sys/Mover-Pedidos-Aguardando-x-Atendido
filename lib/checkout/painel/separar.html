@@ -835,11 +835,17 @@ async function caminhoCarregar(){
   const chave = l ? l.id + '|' + (parteAtual || 0) : '';
   if (chave === camDe) return;
   camDe = chave; $('caminho').hidden = true; $('caminho').innerHTML = ''; $('caminho').open = false;
-  if (!ruas.length) return;
+  if (ruas.length) caminhoPerguntar(chave, l.id, ruas, CAM_DE_NOVO);
+}
+/* as notas de entrada ainda sendo lidas (`atualizando`): pergunta de novo daqui a pouco, até CAM_DE_NOVO vezes — e só a mesma lista. Com o
+   quadro ABERTO nada muda debaixo do dedo */
+const CAM_DE_NOVO = 4, CAM_ESPERA = 10000;
+async function caminhoPerguntar(chave, id, ruas, vezes){
   let r = null;
   try { r = await api('/guardar-no-caminho?ruas=' + encodeURIComponent(ruas.join(','))); } catch (e) { r = null; }
-  if (camDe !== chave || !r || !Array.isArray(r.itens) || !r.itens.length) return;
-  $('caminho').innerHTML = caminhoHtml(r.itens, l.id); $('caminho').hidden = false;
+  if (camDe !== chave || !r || !Array.isArray(r.itens) || $('caminho').open) return;
+  $('caminho').innerHTML = r.itens.length ? caminhoHtml(r.itens, id) : ''; $('caminho').hidden = !r.itens.length;
+  if (r.atualizando && vezes > 0) setTimeout(() => { if (camDe === chave) caminhoPerguntar(chave, id, ruas, vezes - 1); }, CAM_ESPERA);
 }
 function caminhoHtml(itens, id){
   const volta = 'lista=' + id + (parteAtual != null ? '&parte=' + parteAtual : '');

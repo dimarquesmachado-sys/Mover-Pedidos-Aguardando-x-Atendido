@@ -43,14 +43,14 @@
   {
    "nome": "m7 casa no alto vale",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "return alto.indexOf(c.codigo) >= 0 ? null : {",
-   "para": "return {"
+   "de": "r.casa.codigo !== c.codigo || !baixo(r.casa) ?",
+   "para": "r.casa.codigo !== c.codigo ?"
   },
   {
    "nome": "m8 solta no alto vale",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "x && alto.indexOf(x.codigo) < 0",
-   "para": "x"
+   "de": "r.solta.sugestoes.find(baixo)",
+   "para": "r.solta.sugestoes[0]"
   },
   {
    "nome": "m9 não respeita o que cabe",
@@ -67,8 +67,8 @@
   {
    "nome": "m11 produto em 2 volumes entra",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "    if (o.volumes(c.sku) !== 1) continue;\n",
-   "para": ""
+   "de": "jaVai.has(c.chave) || o.volumes(c.sku) !== 1",
+   "para": "jaVai.has(c.chave)"
   },
   {
    "nome": "m12 insiste na triagem que não responde",
@@ -97,8 +97,8 @@
   {
    "nome": "m16 destino fora das ruas",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "    if (!d || ruas.indexOf(ruaDe(d.posicao)) < 0) continue;",
-   "para": "    if (!d) continue;"
+   "de": "ocupadas.has(d.posicao) || ruas.indexOf(ruaDe(d.posicao)) < 0)",
+   "para": "ocupadas.has(d.posicao))"
   },
   {
    "nome": "m17 rota: triagem sem resposta vira aprovada",
@@ -162,6 +162,36 @@
    "testes": [
     "scripts/teste-galpao-guardar-sugestao.js"
    ]
+  },
+  {
+   "nome": "m27 o mesmo SKU duas vezes",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "jaVai.has(c.chave) || o.volumes",
+   "para": "o.volumes"
+  },
+  {
+   "nome": "m28 dois produtos na mesma posição",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "!d || ocupadas.has(d.posicao) ||",
+   "para": "!d ||"
+  },
+  {
+   "nome": "m29 a separação não põe as notas em dia",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      talvezAtualizar();   /* (o Codex, #1747)",
+   "para": "      /* (o Codex, #1747)"
+  },
+  {
+   "nome": "m30 pergunta sem parar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "r.atualizando && vezes > 0",
+   "para": "r.atualizando"
+  },
+  {
+   "nome": "m31 mexe no quadro aberto",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "!Array.isArray(r.itens) || $('caminho').open) return;",
+   "para": "!Array.isArray(r.itens)) return;"
   }
  ]
 }
