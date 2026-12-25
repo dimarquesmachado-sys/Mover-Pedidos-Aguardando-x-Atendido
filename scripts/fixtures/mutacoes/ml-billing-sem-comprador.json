@@ -1,0 +1,74 @@
+{
+ "origem": "25/12/2026 — o status da fatura do ML mostrava a linha crua, com o apelido do comprador",
+ "testes": [
+  "scripts/teste-ml-billing-sem-comprador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a amostra da venda volta crua",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_mlb.amostra_venda = _amostra(it, 1100);",
+   "para": "_mlb.amostra_venda = JSON.stringify(it).slice(0, 1100);"
+  },
+  {
+   "nome": "a amostra do item volta crua",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_mlb.amostra_item = _amostra(its[0], 900);",
+   "para": "_mlb.amostra_item = JSON.stringify(its[0]).slice(0, 900);"
+  },
+  {
+   "nome": "a resposta boa volta crua",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_det.resposta = _amostra(d, 500);",
+   "para": "_det.resposta = bruto.slice(0, 500);"
+  },
+  {
+   "nome": "a resposta boa entra crua antes de interpretar",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "resposta: r.ok ? '(' + bruto.length + ' caracteres)' : bruto.slice(0, 500)",
+   "para": "resposta: bruto.slice(0, 500)"
+  },
+  {
+   "nome": "a resposta cortada vai crua pro erro",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "'resposta que não é JSON (' + bruto.length + ' caracteres)'",
+   "para": "'resposta que não é JSON: ' + bruto"
+  },
+  {
+   "nome": "a lista de períodos estranha volta crua",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_mlb.amostra_periodos = _amostra(dp, 500);",
+   "para": "_mlb.amostra_periodos = JSON.stringify(dp).slice(0, 500);"
+  },
+  {
+   "nome": "campo de texto novo aparece",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "? v : '(oculto)';",
+   "para": "? v : v;"
+  },
+  {
+   "nome": "o número do comprador aparece",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "if (chave && _DE_PESSOA.test(chave)) return '(oculto)';",
+   "para": ""
+  },
+  {
+   "nome": "esconde também o que se precisa ver",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "_TEXTO_OK.has(chave) ||",
+   "para": "false ||"
+  },
+  {
+   "nome": "a lista de períodos boa volta crua",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "corpo = _amostra(dp, 400);",
+   "para": ""
+  },
+  {
+   "nome": "o resto da lista volta cru",
+   "arquivo": "lib/checkout/ml-billing.js",
+   "de": "resposta: (st >= 200 && st < 300) ? '(' + inteiro.length + ' caracteres)' : inteiro.slice(0, 400)",
+   "para": "resposta: inteiro.slice(0, 400)"
+  }
+ ]
+}

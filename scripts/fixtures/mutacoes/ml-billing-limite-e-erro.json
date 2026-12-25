@@ -55,7 +55,7 @@
   {
    "nome": "a resposta que não é JSON não vai pro status",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "if (!d) { _guardaErro(key, u, r.status, 'resposta que não é JSON: ' + bruto); _mlb.erros++; break; }",
+   "de": "if (!d) { _guardaErro(key, u, r.status, 'resposta que não é JSON (' + bruto.length + ' caracteres)'); _mlb.erros++; break; }",
    "para": "if (!d) { _mlb.erros++; break; }"
   },
   {
