@@ -1,0 +1,165 @@
+{
+ "origem": "25/12/2026: o frete previsto do Magalu pela regra oficial, nos quatro lugares",
+ "testes": [
+  "scripts/teste-magalu-frete-previsto.js",
+  "scripts/teste-fonte-financeira.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "item barato pelo total da linha",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "precoUnitario: Math.round(valor / qtd * 100) / 100",
+   "para": "precoUnitario: valor"
+  },
+  {
+   "nome": "duas unidades na faixa de uma",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "cm3: cm3 * unidades }",
+   "para": "cm3: cm3 }"
+  },
+  {
+   "nome": "a faixa de uma vale pra duas",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "qtd === 1 ? faixaDoReal(",
+   "para": "true ? faixaDoReal("
+  },
+  {
+   "nome": "uma tabela só",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "preco > 199 && dia >= M.TABELA_NOVA_DESDE ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "a tabela de cima antes de julho",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "preco > 199 && dia >= M.TABELA_NOVA_DESDE ?",
+   "para": "preco > 199 ?"
+  },
+  {
+   "nome": "o nível de hoje no lugar do da venda",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "linha.nivel = x.nivelDoDia(dia);",
+   "para": "linha.nivel = x.nivelDoDia('2026-12-31');"
+  },
+  {
+   "nome": "ignora o último frete real",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "if (i < 0) i = faixaDaMedida(x.medidaDe(sku), qtd);",
+   "para": "i = faixaDaMedida(x.medidaDe(sku), qtd);"
+  },
+  {
+   "nome": "sem a medida soma só o resto",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "return semMedida.length ? { ok: false",
+   "para": "return semMedida.length > 9 ? { ok: false"
+  },
+  {
+   "nome": "outra unidade de medida",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "if (u != null && Number(u) !== 1) return -1;",
+   "para": ""
+  },
+  {
+   "nome": "a média vence a regra",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "  if (r.ok) return { valor: r.valor, sku: r.sku, via: 'regra' };\n  const m = maior",
+   "para": "  const m = maior"
+  },
+  {
+   "nome": "o nível salvo manda no medido",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "const s = medido ? null : salvo();\n    return (memo[mes] = medido ?",
+   "para": "const s = salvo();\n    return (memo[mes] = medido && !s ?"
+  },
+  {
+   "nome": "sem saber, 50% de desconto",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "nivel: s || 'sem'",
+   "para": "nivel: s || '50'"
+  },
+  {
+   "nome": "só até o dia da venda",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "ultimoDoMes(String(dia).slice(0, 10))",
+   "para": "String(dia).slice(0, 10)"
+  },
+  {
+   "nome": "o cofre ilegível derruba",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "catch (e) { regs = []; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "o nível de 25% não existe",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "['sem', '25', '50'].map",
+   "para": "['sem', '50'].map"
+  },
+  {
+   "nome": "o banco aprende de qualquer pedido",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "venda.qtd === 1 && venda.valor >= 79 && venda.dia",
+   "para": "venda.dia"
+  },
+  {
+   "nome": "aprende do mais velho",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": " && !(cur.un1 && cur.un1.dia > venda.dia)",
+   "para": ""
+  },
+  {
+   "nome": "falha do Bling vira medida",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "      if (d && d.erro) break;",
+   "para": "      if (d && d.erro) return 0;"
+  },
+  {
+   "nome": "a venda do dia consulta o Bling sempre",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "    if (r.ok) return r.valor;\n",
+   "para": "    if (r.ok) await magaluDimSku('x');\n    if (r.ok) return r.valor;\n"
+  },
+  {
+   "nome": "o orçamento não segura",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "if (orc && orc.max != null && orc.bling >= orc.max) return '__orcamento__';",
+   "para": ""
+  },
+  {
+   "nome": "a leitura do histórico sem o preço",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "qtd: c.q, valor: c.vp }",
+   "para": "qtd: c.q }"
+  },
+  {
+   "nome": "a lista sem o dia",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "porPedido(oF.canal, oF.itens, oF.data)",
+   "para": "porPedido(oF.canal, oF.itens)"
+  },
+  {
+   "nome": "a busca sem o dia",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "porPedido(gB.canal, gB.itens, gB.data)",
+   "para": "porPedido(gB.canal, gB.itens)"
+  },
+  {
+   "nome": "pendente congela",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "{ pendentes++; if (m === '__transitorio__')",
+   "para": "{ if (m === '__transitorio__')"
+  },
+  {
+   "nome": "a caça pelo dia UTC",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "previstoMg(dvBr,",
+   "para": "previstoMg(null,"
+  },
+  {
+   "nome": "o backfill sem o preço",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "qtd: it.qtd, valor: it.vt }",
+   "para": "qtd: it.qtd }"
+  }
+ ]
+}

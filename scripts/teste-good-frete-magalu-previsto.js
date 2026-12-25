@@ -21,12 +21,12 @@ assert.ok(/const \{[^}]*\bmagaluFreteSkuLer\b[^}]*\} = _rotVendas;/.test(s) && /
   && (_pVD.match(/require\('\.\/magalu-frete'\)\.criar\(/g) || []).length === 1 && /CACHE_DIR: P\.CACHE_DIR,/.test(_pVD) && /magaluFreteSkuGravar: _magaluFrete\.magaluFreteSkuGravar,/.test(_pVD) && /return Object\.assign\(\{[^}]*\}, _magaluFrete\);/.test(_pVD),
   'o leitor não vem da MESMA instância da peça (a da GOOD, com a pasta dela) que a venda do dia usa pra gravar');
 /* 25/10: a LEITURA do histórico (Mês/Ano) também completa o frete da Magalu na GOOD — a fase 2 (tabela por
-   peso/cubagem) só roda com magaluFretePrevistoSku no contexto, como a Girassol e a AMB já passam */
-assert.ok(/magaluFretePrevistoSku: \(\.\.\.a\) => magaluFretePrevistoSku\(\.\.\.a\),/.test(s), 'a leitura do histórico da GOOD não recebe a previsão do frete da Magalu');
-assert.ok(/const \{[^}]*\bmagaluFretePrevistoSku\b[^}]*\} = _rotVendas;/.test(s), 'a previsão não vem da peça da GOOD (a mesma instância do frete da Magalu da venda do dia)');
+   peso/cubagem) só roda com magaluMedidaSku no contexto, como a Girassol e a AMB já passam */
+assert.ok(/magaluMedidaSku: \(\.\.\.a\) => magaluMedidaSku\(\.\.\.a\),/.test(s), 'a leitura do histórico da GOOD não recebe a previsão do frete da Magalu');
+assert.ok(/const \{[^}]*\bmagaluMedidaSku\b[^}]*\} = _rotVendas;/.test(s), 'a previsão não vem da peça da GOOD (a mesma instância do frete da Magalu da venda do dia)');
 for (const arq of ['girassol-backup-offline/gbo-app.js', 'amb-checkout-offline/index.js']) {
   const o = fs.readFileSync(path.join(raiz, arq), 'utf8');
-  assert.ok(/rotasHistorico\(\{[^}]*magaluFretePrevistoSku/.test(o), arq + ': a leitura do histórico perdeu a previsão do frete da Magalu');
+  assert.ok(/rotasHistorico\(\{[^}]*magaluMedidaSku/.test(o), arq + ': a leitura do histórico perdeu a previsão do frete da Magalu');
 }
 // a peça lê o banco da pasta da empresa
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mf-'));

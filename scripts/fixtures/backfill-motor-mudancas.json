@@ -52,6 +52,16 @@
   {
    "nova": "    _repasseFlex.guardar(!_backfill.erros);   /* 25/12: o motoboy, o repasse, o estorno e o líquido de cada venda Flex, e o que ainda é provisório (lib/checkout/flex-repasse-livro) */\n",
    "velha": ""
+  },
+  {
+   "nova": "          /* 25/12/2026: a regra do Magalu com o preço da venda (lib/checkout/magalu-frete-pacote): 4% abaixo de R$ 79, a tabela oficial × o nível do\n             mês dali pra cima, e a média do banco só quando a regra não dá. UM frete por pedido (o mesmo da leitura e da venda do dia). */\n          if (!_previstoMg) _previstoMg = require('../lib/checkout/magalu-frete-pacote').previstoDoDisco({ empresa, CACHE_DIR: _CACHE_DIR, readJson: _readJson, lerBanco: _D.magaluFreteSkuLer, registros: _ctx && _ctx.registrosMagalu });\n          const _mp = _previstoMg(dataV, itens.map((it) => ({ sku: it.sku, qtd: it.qtd, valor: it.vt })));\n          if (_mp) { frete = _mp.valor; freFonte = 'previsto'; }",
+   "velha": "          /* Acerto (Codex #226 final): a média do banco é o freteCopart do PEDIDO — um PACOTE.\n             Antes somava media×qtd por item e o provisório persistia multiplicado; como fica >0,\n             o completar da leitura nunca o substituía e a margem gravada saía inflada. Agora o\n             pedido leva UM pacote, decidido como no leitor: 1º item (por SKU) com banco. */\n          const _bancoFr = _D.magaluFreteSkuLer ? _D.magaluFreteSkuLer() : {};\n          /* 03/11: a MAIOR média do pacote (regra única: lib/checkout/magalu-frete-pacote) — antes, o 1º SKU com banco */\n          const _mp = require('../lib/checkout/magalu-frete-pacote').maiorMediaDoPacote(itens.map(it => it.sku), (s) => { const b = _bancoFr[s]; return b && Number(b.media); });\n          if (_mp) { frete = _mp.media; freFonte = 'previsto'; }",
+   "porque": "25/12/2026: o frete previsto do Magalu pela regra oficial (lib/checkout/magalu-frete-pacote)"
+  },
+  {
+   "nova": "    let _previstoMg = null;   /* o frete previsto do Magalu: o banco, as medidas e o nível são lidos 1× por rodada */\n",
+   "velha": "",
+   "porque": "idem: lido uma vez por rodada"
   }
  ]
 }

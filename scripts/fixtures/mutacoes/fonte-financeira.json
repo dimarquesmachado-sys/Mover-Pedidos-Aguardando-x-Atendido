@@ -79,8 +79,8 @@
   {
    "nome": "c6 caca: frete previsto marcado como real",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "        if (_mp) { freTot = _mp.media; freFonte = 'magalu_previsto'; }",
-   "para": "        if (_mp) { freTot = _mp.media; freFonte = 'magalu_financeiro'; }"
+   "de": "        if (_mp) { freTot = _mp.valor; freFonte = 'magalu_previsto'; }",
+   "para": "        if (_mp) { freTot = _mp.valor; freFonte = 'magalu_financeiro'; }"
   },
   {
    "nome": "c7 caca: sem aviso no estado",
@@ -133,8 +133,8 @@
   {
    "nome": "m4 motor: frete previsto da Magalu sem fonte",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "          if (_mp) { frete = _mp.media; freFonte = 'previsto'; }",
-   "para": "          if (_mp) { frete = _mp.media; }"
+   "de": "          if (_mp) { frete = _mp.valor; freFonte = 'previsto'; }",
+   "para": "          if (_mp) { frete = _mp.valor; }"
   },
   {
    "nome": "m5 motor: linha gravada sem as fontes",

@@ -218,8 +218,8 @@
   {
    "nome": "a peça do frete não entrega o saneamento",
    "arquivo": "lib/checkout/magalu-frete.js",
-   "de": "magaluFreteSkuGravar, magaluFreteSkuSanear,\n",
-   "para": "magaluFreteSkuGravar,\n"
+   "de": "magaluFreteSkuGravar, magaluFreteSkuSanear, magaluDimSku",
+   "para": "magaluFreteSkuGravar, magaluDimSku"
   },
   {
    "nome": "o saneamento não grava a marca",
