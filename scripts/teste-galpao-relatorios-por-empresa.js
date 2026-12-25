@@ -3,6 +3,7 @@
    galpão das DUAS empresas, com a leitura do histórico de CADA uma. Os ensaios de cada ficha, no código de produção:
      A025 o corte do histórico da GOOD não muda os dias de estoque da Girassol · A026 a fronteira dos 7 dias sem arredondar ·
      A027 a virada do dia não muda a conta (e lê de novo) · A028 o estoque lido de novo invalida as saídas de antes ·
+     A029 a data da contagem e a área de defeito da rua escolhida · A030 o volume pequeno na planilha · A031 as listas de cada empresa ·
      A032 a empresa que a resposta nem consultou falta (não é zero), e o aviso é só o da escolhida · A033 nem consultada, nem "nunca saiu" ·
      A034 o corte sem data não vira "completo" · A035 a separação sem a posição é contada como fora da conta. */
 const assert = require('assert');
@@ -116,6 +117,32 @@ const de = (r, id) => r.leituras.filter((l) => l.id === id)[0];
     assert.deepStrictEqual([c.nunca, c.parado, c.ultima], [false, 10, saiuX.quando], '⚠️ nunca "nunca saiu" diante de uma saída documentada');
   }
 
+  /* ═══ A029, A030 e A031 ═══ */
+  {
+    const vazia = { ok: true, ate: '2027-01-12T15:00:00.000Z', completo: true, lido_desde: null, saidas: [] };
+    const z = { sku: 'Z', nome: 'Z', custo: 1, locais: [{ endereco: 'A-01-01-01', qtd: 2, contado_em: '2026-12-05T12:00:00.000Z' }, { endereco: 'B-01-01-01', qtd: 25, contado_em: '2026-12-13T12:00:00.000Z' }, { endereco: 'J-13-01-01', qtd: 6, contado_em: '2026-12-13T12:00:00.000Z' }] };
+    const ver = (filtro) => montar([z], vazia, vazia, { filtro });
+    const a = ver({ rua: 'A' }), linhaA = PAR.csv('parados', a.parados);
+    assert.deepStrictEqual([a.parados[0].unidades, a.parados[0].contado, ver(null).parados[0].contado], [2, '2026-12-05T12:00:00.000Z', '2026-12-13T12:00:00.000Z'], '⚠️ A029: só a rua A — 2 peças, contadas em 05/12');
+    assert.ok(linhaA.includes(';05/12/26 09:00;') && !linhaA.includes('13/12/26'), 'e na planilha: ' + linhaA);
+    assert.deepStrictEqual([a.total.defeito, ver({ rua: 'J' }).total.defeito, ver(null).total.defeito], [{ unidades: 0, posicoes: 0 }, { unidades: 6, posicoes: 1 }, { unidades: 6, posicoes: 1 }], 'a área de defeito também é a dali');
+    assert.ok(!/Área de defeito/.test(PAR.notasHtml(a, vazia, vazia)) && /6 un\. em 1 posição/.test(PAR.notasHtml(ver({ rua: 'J' }), vazia, vazia)));
+    /* A030: cem peças de 3 × 3 × 3 cm somam 0,0027 m³, na planilha dos produtos e na do prédio */
+    const EST = require('../lib/checkout/painel/relatorio-estoque-galpao');
+    const cem = Array.from({ length: 100 }, (_, i) => ({ sku: 'P' + i, nome: 'P', locais: [{ endereco: 'A-01-01-01', qtd: 1 }], m3: 0.000027 })), re = EST.montar(ruas, INV.indexar(cem), ['A-01'], { casa: CASA });
+    const col = (q, l) => { const t = EST.csv(q, l).trim().split('\r\n').map((x) => x.split(';')), k = t[0].indexOf('Volume (m³)'); return t.slice(1).map((x) => x[k]); };
+    const vols = col('produtos', re.produtos), soma = vols.reduce((t, x) => t + Number(x.replace(',', '.')), 0);
+    assert.deepStrictEqual([vols[0], vols.length, soma.toFixed(6), col('predios', re.predios)], ['0,000027', 100, '0.002700', ['0,0027']], '⚠️ A030: a soma da coluna é a do prédio');
+    assert.deepStrictEqual([col('produtos', EST.montar(ruas, INV.indexar([Object.assign({}, cem[0], { m3: undefined })]), ['A-01'], {}).produtos), EST.celula(2, 9), EST.celula(0.0000001, 9), EST.celula(100, 9), EST.celula(1.23456)], [[''], '2', '0,0000001', '100', '1,2346'], 'sem medida: vazio; o inteiro sem casa, e as outras colunas como eram');
+    /* A031: as listas de cada empresa */
+    const meu = H.criar({ arquivo: arquivo('a31', [linha('2027-01-10T12:00:00.000Z', 'V', 7, { lista: 'a' }), linha('2027-01-10T12:00:30.000Z', 'V', 1, { lista: 'b' })]) }), dela = H.criar({ arquivo: arquivo('a31g', [linha('2027-01-10T12:01:00.000Z', 'G', 10, { lista: 'c' })]) });
+    const x = await rota(meu, dela, { agora: AG })('saidas?dias=7'), n = (r) => /<small>Listas<\/small><b>(\d+)<\/b>(?:<i>([^<]*)<\/i>)?/.exec(SAI.numerosHtml(SAI.montar(ruas, r, { casa: CASA, metrica: 'vezes' }), r)).slice(1);
+    assert.deepStrictEqual([x.leituras.map((l) => l.listas), n(x)], [[2, 1], ['3', 'Girassol 2 · GOOD 1']], '⚠️ A031: quantas são de cada empresa');
+    const so = await rota(meu, null, { agora: AG })('saidas?dias=7');
+    assert.deepStrictEqual(n(so), ['2', undefined], 'uma empresa só: o número basta');
+    assert.ok((await rota(meu, dela, { agora: AG })('caminho?dias=7')).leituras.every((l) => !('listas' in l)));
+  }
+
   /* ═══ as telas: A027, A028 e A032 ═══ */
   const abrir = (o) => {
     const HTML = require('../lib/checkout/painel/relatorios-galpao').renderizar(marca, { casa: CASA }), els = {}, pedidos = [], ouv = {}, rel = { v: o.agora };
@@ -187,5 +214,5 @@ const de = (r, id) => r.leituras.filter((l) => l.id === id)[0];
     }
   }
   _fim = true;
-  console.log('OK — 📊 relatórios do galpão por empresa: o corte, a falta e as linhas estragadas são de cada uma (Codex A025 a A028 e A032 a A035)');
+  console.log('OK — 📊 relatórios do galpão por empresa: o corte, a falta e as linhas estragadas são de cada uma (Codex A025 a A035)');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
