@@ -227,9 +227,6 @@
       <label>Loja:</label>
       <select id="filtroLoja" onchange="renderizar()">
         <option value="">Todas</option>
-        <option value="AMBTOTAL">AMBTOTAL</option>
-        <option value="GIRASSOL">GIRASSOL</option>
-        <option value="GIMPO">GIMPO</option>
       </select>
 
       <label>Categoria:</label>
@@ -254,9 +251,6 @@
       <div class="form-group">
         <label>Loja</label>
         <select id="formLoja">
-          <option value="AMBTOTAL">AMBTOTAL</option>
-          <option value="GIRASSOL">GIRASSOL</option>
-          <option value="GIMPO">GIMPO</option>
         </select>
       </div>
 
@@ -292,13 +286,14 @@
   <script>
     const BASE = '/respostas-rapidas';
 
+    // 25/12/2026: as lojas vêm do servidor (o contrato das empresas), não de uma lista escrita aqui
+    const LOJAS = '{{LOJAS}}'.split(',');
+    for (const id of ['filtroLoja', 'formLoja']) for (const loja of LOJAS) document.getElementById(id).add(new Option(loja, loja));
+
     // Detecta a loja a partir da URL (ex: /respostas-rapidas/girassol/painel → 'GIRASSOL')
     function detectarLojaPelaUrl() {
-      const path = window.location.pathname;
-      if (/\/ambtotal\//i.test(path)) return 'AMBTOTAL';
-      if (/\/girassol\//i.test(path)) return 'GIRASSOL';
-      if (/\/gimpo\//i.test(path)) return 'GIMPO';
-      return null; // URL raiz /respostas-rapidas/painel → sem loja específica
+      const parte = window.location.pathname.split('/')[2] || '';
+      return LOJAS.find(l => l === parte.toUpperCase()) || null; // URL raiz /respostas-rapidas/painel → sem loja específica
     }
     const LOJA_DA_URL = detectarLojaPelaUrl();
     let token = localStorage.getItem('rr_token') || null;
@@ -466,7 +461,7 @@
       document.getElementById('modalTitulo').textContent = 'Nova resposta';
       document.getElementById('formId').value = '';
       const formLoja = document.getElementById('formLoja');
-      formLoja.value = LOJA_DA_URL || document.getElementById('filtroLoja').value || 'AMBTOTAL';
+      formLoja.value = LOJA_DA_URL || document.getElementById('filtroLoja').value || LOJAS[0];
       formLoja.disabled = !!LOJA_DA_URL;
       document.getElementById('formCategoria').value = document.getElementById('filtroCategoria').value || 'mensagens';
       document.getElementById('formTitulo').value = '';
