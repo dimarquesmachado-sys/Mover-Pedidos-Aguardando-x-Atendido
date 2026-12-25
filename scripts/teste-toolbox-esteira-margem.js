@@ -74,7 +74,22 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   const faltas = [['magalu', RESP, /falta a tabela de coparticipação/], ['shopee', { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' }, /falta a ADMIN_KEY/], ['shopee', null, /sem resposta/], ['shopee', { ok: true, dados: { canais: {} } }, /não devolveu este canal/],
     ['ml', { ok: true, dados: { canais: { ml: { ok: false, falta: ['nenhum anúncio do Mercado Livre com este SKU'] } } } }, /nenhum anúncio do Mercado Livre/],
     ['ml', { ok: true, dados: { canais: { ml: { ok: true, tipo_do_anuncio: 'gold_pro', classico: CONTA(33.65, 33.65), premium: { ok: false, falta: ['frete (sem_o_peso_da_embalagem)'] } } } } }, /sem_o_peso_da_embalagem/]];
-  for (const [canal, resp, re] of faltas) { const t = CT.esteiraTextoDaMargem(canal, resp); assert.ok(t.texto === 'MC ?' && t.classe === 'mc-falta' && re.test(t.titulo) && !/R\$ \d/.test(t.texto), canal + ': ' + JSON.stringify(t)); }
+  for (const [canal, resp, re] of faltas) { const t = CT.esteiraTextoDaMargem(canal, resp); assert.ok(/^MC \?( [a-zC ]+)?$/.test(t.texto) && t.classe === 'mc-falta' && re.test(t.titulo) && !/R\$ \d/.test(t.texto), canal + ': ' + JSON.stringify(t)); }
+
+  /* 2.1.40: o porquê, curto, na própria célula (o print do dono: "MC ?" mudo na Shopee e no TikTok) */
+  for (const [falta, texto] of [['custo', 'MC ? sem custo'], ['alíquota de 2026-12', 'MC ? sem imposto'], ['frete (sem_o_peso_da_embalagem)', 'MC ? sem peso'], ['a tabela de coparticipação de frete do Magalu por peso', 'MC ? sem tabela'], ['nenhum anúncio do Mercado Livre com este SKU', 'MC ? sem categoria'], ['outra coisa', 'MC ?']])
+    assert.strictEqual(CT.esteiraTextoDaMargem('shopee', { ok: true, dados: { canais: { shopee: { ok: false, falta: [falta] } } } }).texto, texto);
+  assert.deepStrictEqual([CT.esteiraTextoDaMargem('shopee', { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' }).texto, CT.esteiraTextoDaMargem('shopee', { ok: false, motivo: 'o servidor não respondeu' }).texto], ['MC ? ver Central', 'MC ? sem resposta']);
+  /* a coluna do ML pede cada tipo; o título segue dizendo qual é o do anúncio */
+  { const r = { ok: true, dados: { canais: { ml: { ok: true, tipo_do_anuncio: 'gold_pro', anuncio_de_referencia: 'MLB1', classico: CONTA(33.65, 33.65), premium: CONTA(28.65, 28.65) } } } };
+    assert.deepStrictEqual([CT.esteiraTextoDaMargem('ml', r, 'gold_special').texto, CT.esteiraTextoDaMargem('ml', r, 'gold_pro').texto, CT.esteiraTextoDaMargem('ml', r).texto], ['C R$ 33,65 · 33,7%', 'P R$ 28,65 · 28,7%', 'P R$ 28,65 · 28,7%']);
+    assert.ok(/anúncio: MLB1 \(Premium\)/.test(CT.esteiraTextoDaMargem('ml', r, 'gold_special').titulo)); }
+  /* a categoria do ML pela tela Categorias de produtos → carrinho → MLIVRE → "ID na loja" */
+  { const V = (data) => CT.esteiraCategoriaDoCadastro({ data }, '2', 77), x = (loja, codigo, cat) => ({ loja: { id: loja }, codigo, categoriaProduto: { id: cat } });
+    assert.deepStrictEqual([V([x(3, 'MLB9', 77), x(2, 'MLB277421', 77), x(2, 'MLB5', 78)]), V([x(2, 'Lixas', 77)]), V([x(2, 'MLB1', 77), x(2, 'MLB2', 77)]), V([null, {}]), CT.esteiraCategoriaDoCadastro(null, '2', 77), CT.esteiraCategoriaDoCadastro({ data: 'x' }, '2', 77)], ['MLB277421', '', '', '', '', '']); }
+  /* o fundo leva o que a grade leu no cadastro — só o que é válido */
+  assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, 'MLB1', { custo: 8.156, peso_g: 800.4, nome: ' Disco  5&6 ' }), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100&categoria_ml=MLB1&custo=8.16&peso_g=800&nome=Disco%205%266');
+  for (const ruim of [null, 'x', {}, { custo: 0, peso_g: -1, nome: '  ' }, { custo: 'abc', peso_g: null, nome: 5 }, { custo: 1e7, peso_g: 1e7 }]) assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, '', ruim), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100', JSON.stringify(ruim));
 
   /* a fila: uma consulta por (SKU, canal, preço), no máximo 2 ao mesmo tempo, e só o que deu certo fica guardado */
   { const pedidos = []; const soltar = [];
@@ -128,21 +143,23 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(esteira.js.indexOf('ct-esteira-margem.js') >= 0 && esteira.js.indexOf('ct-esteira-margem.js') < esteira.js.indexOf('ct-esteira.js'), 'o manifesto carrega a peça da margem ANTES do ct-esteira.js');
   assert.ok(manifesto.background.scripts.includes('bg-margem.js') && manifesto.background.scripts.indexOf('tb-empresas.js') < manifesto.background.scripts.indexOf('bg-margem.js'), 'o fundo (Firefox) carrega o bg-margem.js depois da ficha das empresas');
   const bgRaiz = fs.readFileSync(path.join(DIR, 'bg-toolbox.js'), 'utf8');
-  assert.ok(/importScripts\([^)]*'tb-empresas\.js'[^)]*'bg-margem\.js'\)/.test(bgRaiz), 'o service worker (Chrome/Edge) importa o bg-margem.js');
-  assert.ok(Number(manifesto.version.split('.')[2]) >= 39 || Number(manifesto.version.split('.')[1]) > 1 || Number(manifesto.version.split('.')[0]) > 2, 'a versão da Toolbox subiu (2.1.38 em diante): ' + manifesto.version);
+  assert.ok(/importScripts\([^)]*'tb-empresas\.js'[^)]*'bg-margem\.js'/.test(bgRaiz), 'o service worker (Chrome/Edge) importa o bg-margem.js');
+  assert.ok(Number(manifesto.version.split('.')[2]) >= 40 || Number(manifesto.version.split('.')[1]) > 1 || Number(manifesto.version.split('.')[0]) > 2, 'a versão da Toolbox subiu (2.1.38 em diante): ' + manifesto.version);
   const ct = fs.readFileSync(path.join(DIR, 'ct-esteira.js'), 'utf8');
   /* as chamadas são LINHAS de código (não um comentário): depois de desenhar a grade e depois de mexer no preço */
-  assert.ok(/ligarEdicaoGrade\(\);\n\s*margemDeVerdadeNaGrade\(wrap\);/.test(ct), 'a grade pede a margem logo depois de desenhar');
+  assert.ok(/ligarEdicaoGrade\(\);\n[\s\S]{0,900}\n\s*margemDeVerdadeNaGrade\(wrap\);/.test(ct), 'a grade pede a margem logo depois de desenhar');
   assert.ok(/textoMargem\(row\.custo, precoVenda\);\n\s*margemDeVerdadeNaCelula\(cell, 700\);/.test(ct), 'a célula refaz a margem depois que o preço muda');
   assert.ok(/^\s*\(typeof ESTEIRA_MARGEM_CSS === 'string' \? ESTEIRA_MARGEM_CSS : ''\) \+/m.test(ct), 'o estilo da MC entra no estilo da grade');
   /* e a cola RODA: as duas funções do ct-esteira.js, tiradas do arquivo, com a grade e o fundo de mentira */
   { const ini = ct.indexOf('  var _filaDaMargem = null;'), fim = ct.indexOf('  // ---- eventos de edicao inline ----', ini);
     assert.ok(ini > 0 && fim > ini, 'achei a cola no ct-esteira.js');
+    /* 2.1.40: a consulta espera o cadastro do Bling; aqui ele responde vazio (o cadastro de verdade é do teste-toolbox-esteira-calc.js) */
+    const SEM_CADASTRO = '\nfunction cadastroDaLinha() { return Promise.resolve({}); }';
     const mensagens = [];
     const chromeFalso = { runtime: { lastError: null, sendMessage: (msg, cb) => { mensagens.push(msg); setImmediate(() => cb(RESP)); } } };
     const linhas = [{ sku: 'MARTELO', p: { 'Mercado Livre': { preco: 120, promo: 100 }, Shopee: { preco: 90 }, Amazon: { preco: 80 }, 'TikTok Shop': {} } }];
     const cola = new Function('gradeDados', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'esteiraMargemEspera', 'setTimeout', 'clearTimeout',
-      ct.slice(ini, fim) + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, margemDeVerdadeNaGrade: margemDeVerdadeNaGrade };');
+      ct.slice(ini, fim) + SEM_CADASTRO + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, margemDeVerdadeNaGrade: margemDeVerdadeNaGrade };');
     const relogios = [];
     const c = cola(linhas, chromeFalso, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, () => {});
     const celula = (mk) => { const a = {}; const marg = { textContent: '+70%', title: '', className: 'g-marg', getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = String(v); } }; return { marg, dataset: { cellr: '0', cellmk: mk }, querySelector: (s) => (s === '.g-marg' ? marg : null) }; };
@@ -154,17 +171,17 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual(cels.map((x) => x.marg.textContent), ['P R$ 28,65 · 28,7%', 'R$ 28,00 · 28%', '+70%', ''], 'as células mostram a MC; a Amazon fica como estava; sem preço, vazia');
     linhas[0].p.Shopee.preco = 95; c.margemDeVerdadeNaCelula(cels[1], 700);
     assert.deepStrictEqual([cels[1].marg.textContent, relogios.length, relogios[0].ms, mensagens.length], ['MC …', 1, 700, 2], 'ao digitar: "MC …" na hora e a consulta só depois de 700 ms parado');
-    relogios[0].f(); await new Promise((r) => setImmediate(r));
+    relogios[0].f(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
     assert.deepStrictEqual([mensagens[2].precos, cels[1].marg.textContent], [{ shopee: 95 }, 'R$ 28,00 · 28%']);
     /* Codex #1805: a consulta do preço de 95 ainda está a caminho quando a pessoa digita 97 — a resposta velha NÃO pode
        aparecer ao lado do preço novo durante os 700 ms de espera */
     { const presas = []; const chromeLento = { runtime: { lastError: null, sendMessage: (msg, cb) => { presas.push(cb); } } };
       const rel = []; const lento = cola(linhas, chromeLento, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, (f, ms) => { rel.push(f); return rel.length; }, () => {});
-      const cl = celula('Shopee'); lento.margemDeVerdadeNaCelula(cl, 0); assert.strictEqual(presas.length, 1);
+      const cl = celula('Shopee'); lento.margemDeVerdadeNaCelula(cl, 0); await new Promise((r) => setImmediate(r)); assert.strictEqual(presas.length, 1);
       linhas[0].p.Shopee.preco = 97; lento.margemDeVerdadeNaCelula(cl, 700);
       presas[0](RESP); await new Promise((r) => setImmediate(r));
       assert.strictEqual(cl.marg.textContent, 'MC …', 'a resposta do preço velho não é escrita enquanto a nova espera');
-      rel[0](); presas[1](RESP); await new Promise((r) => setImmediate(r));
+      rel[0](); await new Promise((r) => setImmediate(r)); presas[1](RESP); await new Promise((r) => setImmediate(r));
       assert.strictEqual(cl.marg.textContent, 'R$ 28,00 · 28%', 'a do preço novo é'); linhas[0].p.Shopee.preco = 95; }
     /* 2.1.39 — o produto SEM anúncio: a célula manda o código da categoria do ML marcada no cadastro do Bling (catML), e
        quando a categoria muda na grade o código muda junto (pelo id da lista da loja) */
@@ -172,7 +189,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       const ls = [{ sku: 'NOVO', p: { 'Mercado Livre': { preco: 100, catML: 'MLB277421' }, Shopee: { preco: 90, catML: 'MLB277421' } } }];
       const cats = { 'Mercado Livre': [{ id: 'MLB111', nome: 'Martelos' }, { id: '987654', nome: 'Sem código' }] };
       const cola2 = new Function('gradeDados', 'gradeCats', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'esteiraMargemEspera', 'esteiraCategoriaMLDoVinculo', 'setTimeout', 'clearTimeout',
-        ct.slice(ini, fim) + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, catMLDaCategoria: catMLDaCategoria };');
+        ct.slice(ini, fim) + SEM_CADASTRO + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, catMLDaCategoria: catMLDaCategoria };');
       const g = cola2(ls, cats, chr, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, CT.esteiraCategoriaMLDoVinculo, setTimeout, clearTimeout);
       g.margemDeVerdadeNaCelula(celula('Mercado Livre'), 0); g.margemDeVerdadeNaCelula(celula('Shopee'), 0);
       await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
