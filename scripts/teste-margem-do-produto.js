@@ -229,6 +229,15 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     /* o produto que ainda NÃO tem anúncio: a rota manda o nome da planilha (a coluna Descrição) pra prever a categoria */
     { const n = (await chamar('?sku=NOVO&ml=100')).corpo.canais.ml;
       assert.ok(n.ok && n.sem_anuncio === true && n.categoria_prevista.id === 'MLB777' && n.classico.ok && n.premium.ok, empresa + ': ' + JSON.stringify(n));
+      /* 2.1.40: o produto novo não está na planilha — a grade manda custo, peso e nome do cadastro */
+      const FORA = '?sku=NAOESTA&ml=100&shopee=100';
+      const semCad = (await chamar(FORA)).corpo; assert.ok(!semCad.canais.shopee.ok && !semCad.canais.ml.ok);
+      const comCad = (await chamar(FORA + '&custo=8.16&peso_g=400&nome=Serrote%2020%20pol')).corpo;
+      assert.deepStrictEqual([comCad.custo.valor, comCad.peso_g.valor, comCad.canais.shopee.ok, comCad.canais.ml.classico.ok, comCad.canais.ml.categoria_prevista.id], [8.16, 400, true, true, 'MLB777']);
+      assert.ok(/cadastro do Bling/.test(comCad.custo.fonte) && /cadastro do Bling/.test(comCad.peso_g.fonte));
+      const comDash = (await chamar('?sku=MARTELO&ml=100&custo=99&peso_g=900')).corpo;
+      assert.deepStrictEqual([comDash.custo.valor, comDash.peso_g.valor], [30, 900], 'o custo do DASHBOARD manda; o peso do cadastro é o mais novo');
+      const torto = (await chamar(FORA + '&custo=abc&peso_g=-5&nome=')).corpo; assert.deepStrictEqual([torto.custo.valor, torto.peso_g.valor], [null, null]);
       const cm = (await chamar('?sku=SEMNOME&ml=100&categoria_ml=MLB4321')).corpo.canais.ml;
       assert.ok(cm.ok && cm.categoria_do_cadastro === 'MLB4321', JSON.stringify(cm));
       for (const ruim of ['mlb1', 'MLB12x', 'MLB', '<x>']) { const e = await chamar('?sku=NOVO&ml=100&categoria_ml=' + encodeURIComponent(ruim)); assert.ok(e.st === 400 && e.corpo.ok === false && (ruim === 'MLB' || !JSON.stringify(e.corpo).includes(ruim)), ruim); }   /* e o que veio torto não é repetido na resposta */

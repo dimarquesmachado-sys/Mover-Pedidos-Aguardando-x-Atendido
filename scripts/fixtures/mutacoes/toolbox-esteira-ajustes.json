@@ -19,7 +19,7 @@
   {
    "nome": "a3 a versão não sobe",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.39\"",
+   "de": "\"version\": \"2.1.40\"",
    "para": "\"version\": \"2.1.35\""
   },
   {
@@ -103,8 +103,8 @@
   {
    "nome": "a17 abrir a grade não minimiza o quadro",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "    minimizarPainel();\n    gradeStatus('Lendo precos, categorias e vinculos de '",
-   "para": "    gradeStatus('Lendo precos, categorias e vinculos de '"
+   "de": "    minimizarPainel();\n    if (_tokenDaAba && pill)",
+   "para": "    if (_tokenDaAba && pill)"
   },
   {
    "nome": "a18 abrir de novo joga fora a grade com alteração",

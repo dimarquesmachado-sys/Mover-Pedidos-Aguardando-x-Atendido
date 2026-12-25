@@ -48,9 +48,10 @@ assert.strictEqual(tela.esteiraFotoDaLinha(null, 101), '');
 assert.strictEqual(tela.esteiraFotoDaLinha({ getElementById: () => { throw new Error('x'); } }, 101), '', 'a tela que estoura não derruba a grade');
 assert.strictEqual(tela.esteiraFotoDaLinha({ getElementById: () => ({}) }, 101), '', 'caixinha fora de uma linha');
 /* a Esteira lê as fotos antes de montar a grade, guarda na linha e desenha escapando o endereço */
-assert.ok(/gradeFotos\[String\(id\)\] = \(typeof window\.esteiraFotoDaLinha === 'function'\) \? window\.esteiraFotoDaLinha\(document, id\) : '';/.test(src));
+assert.ok(/fotos\[String\(id\)\] = \(typeof window\.esteiraFotoDaLinha === 'function'\) \? window\.esteiraFotoDaLinha\(document, id\) : '';/.test(src));
 assert.ok(src.includes("foto: gradeFotos[String(id)] || '',") && src.includes("row.foto ? '<img class=\"g-foto\" src=\"' + escId(row.foto) + '\""), 'a foto tem que ir na linha da grade, com o endereço escapado');
-assert.ok(/\.g-foto\{width:36px;height:36px;/.test(src), 'foto pequena (o padrão das telas: sem exagero de espaço)');
+assert.ok(/\.g-foto\{width:88px;height:88px;flex:0 0 88px;object-fit:contain;/.test(src), 'a foto ocupa a altura da linha (o dono, 25/12: \"deixa a imagem maior\")');
+assert.ok(/td\.g-prod\{[^}]*white-space:normal/.test(src) && !/\.g-prod-nome\{[^}]*ellipsis/.test(src), 'o nome do produto aparece por completo (o dono, 25/12)');
 
 /* ═══ 4. o quadro encolhe mais e ROLA em vez de cortar ═══ */
 assert.deepStrictEqual(tela.ESTEIRA_PAINEL_MIN, { w: 220, h: 110 });
@@ -64,11 +65,11 @@ assert.deepStrictEqual(tela.esteiraCaberNaJanela(400, 400, 200, 100), { w: 220, 
 assert.ok(src.includes("window.esteiraCaberNaJanela(r.esteira_tam.w, r.esteira_tam.h, window.innerWidth, window.innerHeight)"), 'o tamanho restaurado tem que passar pela janela');
 const corpo = trecho("corpo.id = 'esteiraCorpo';", 'painel.appendChild(corpo);');
 assert.ok(/overflow:auto/.test(corpo) && /min-height:0/.test(corpo), 'o corpo do quadro tem que rolar');
-assert.ok(/\[contadorSkuEl, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl, logEl\]\.forEach\(function \(el\) \{\s*el\.style\.flexShrink = '0';\s*corpo\.appendChild\(el\);/.test(corpo), 'toda peça do quadro mora no corpo que rola, sem ser esmagada');
+assert.ok(/\[contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl, logEl\]\.forEach\(function \(el\) \{\s*el\.style\.flexShrink = '0';\s*corpo\.appendChild\(el\);/.test(corpo), 'toda peça do quadro mora no corpo que rola, sem ser esmagada');
 assert.ok(/cabecalho\.style\.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;'/.test(src), 'quadro estreito: os botões do cabeçalho quebram a linha, não somem');
 
 /* ═══ 5. abrir a grade minimiza o quadro; a grade recolhe sem perder nada ═══ */
-const abrir = trecho('  async function abrirGrade() {', '  function lerMkOcultos() {');
+const abrir = trecho('  function abrirGrade() {', '  function lerMkOcultos() {');
 assert.ok(/montarOverlayGrade\(\);\s*\/\*[^*]*\*\/\s*minimizarPainel\(\);/.test(abrir), 'abrir a grade tem que minimizar o quadro da Esteira');
 assert.ok(/if \(gradeOverlay && gradeTemAlteracao\) \{\s*gradeRecolher\(false\);[\s\S]{0,260}return;\s*\}/.test(abrir), 'grade recolhida com alteração não salva: abrir de novo só a traz de volta');
 assert.ok(abrir.indexOf('if (gradeOverlay && gradeTemAlteracao)') < abrir.indexOf('gradeTemAlteracao = false;') && abrir.indexOf('gradeTemAlteracao = false;') < abrir.indexOf('montarOverlayGrade();'), 'a ordem: primeiro protege a grade com alteração, depois a nova nasce limpa');
