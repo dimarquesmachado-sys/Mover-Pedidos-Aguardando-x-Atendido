@@ -35,7 +35,7 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((r) =
   const linha = (ini) => corta(ini, '\n');
   const trecho = corta('let conferindoEanPedido = null;', '\n  return true;\n}\n') + '\n  return true;\n}\n';
   /* (11/12, item 4 parte B) o onScan pergunta antes à caixa do 🛒 carrinho (painel-carrinho-caixa.js): o pedido sem caixa segue pro produto */
-  const caixa = corta('function redesenharCaixa(p){', '/* bipar a caixa na BUSCA da lista');
+  const caixa = corta('const RECONFERE = 5000;', '/* bipar a caixa na BUSCA da lista') + '\n' + corta('/* (A011) o bipe do PRODUTO', '/* (Codex #1258) A CAIXA DA LISTA');
 
   /* ═══ B — o bipe ═══ */
   const sons = [], avisos = [], pedidos = [], campos = { qtdConf: { value: '1' } };

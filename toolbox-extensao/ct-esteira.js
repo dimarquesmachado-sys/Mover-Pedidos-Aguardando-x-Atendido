@@ -2819,6 +2819,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '.g-cat{font-size:9.5px;color:#8b93a3;max-width:120px;overflow:hidden;text-overflow:ellipsis}' +
       '.g-cat.vazia{color:#f0b429}' +
       '.g-novin{display:inline-block;border:1px dashed #363c4a;border-radius:5px;background:#22283a;color:#6b7280;font-size:10px;padding:3px 8px}' +
+      (typeof ESTEIRA_MARGEM_CSS === 'string' ? ESTEIRA_MARGEM_CSS : '') +   /* 2.1.38: as cores da MC de verdade (ct-esteira-margem.js) */
       '</style>';
 
     var thead = '<tr><th class="g-chk"><input type="checkbox" id="gChkTodos" title="Marcar/desmarcar todos"></th><th class="g-sku">SKU</th><th class="g-prod">Produto</th><th class="g-custo">Custo</th>';
@@ -2887,7 +2888,30 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     wrap.innerHTML = estilo + '<table id="gradeTbl"><thead>' + thead + '</thead><tbody>' + rows + '</tbody></table>';
     ligarEdicaoGrade();
+    margemDeVerdadeNaGrade(wrap);   /* 2.1.38: a MC em R$ e % de cada célula, vinda do servidor */
     atualizarContadorAcoes();
+  }
+
+  /* 2.1.38 (25/12/2026) — A MARGEM DE CONTRIBUIÇÃO DE VERDADE (o dono: "lá mesmo mostrasse a MC em R$ e %"). A conta é do
+     servidor; a tela e a fila são do ct-esteira-margem.js; quem fala com o servidor é o fundo (bg-margem.js). Aqui só a
+     cola: o preço de venda da célula é a promoção, ou o preço se não há promoção (o mesmo da margem antiga). Marketplace
+     que a calculadora não conhece fica com o texto de antes. */
+  var _filaDaMargem = null;
+  function margemDeVerdadeNaCelula(cel, esperaMs) {
+    if (!cel || typeof esteiraMargemNaCelula !== 'function' || typeof criarEsteiraMargem !== 'function') return;
+    var el = cel.querySelector('.g-marg'), row = gradeDados[parseInt(cel.dataset.cellr, 10)], mk = cel.dataset.cellmk;
+    if (!el || !row || !row.p[mk] || typeof esteiraCanalDoMarketplace !== 'function' || !esteiraCanalDoMarketplace(mk)) return;
+    if (!_filaDaMargem) _filaDaMargem = criarEsteiraMargem(function (msg) {
+      return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
+    });
+    var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(_filaDaMargem, el, row.sku, mk, (c.promo != null) ? c.promo : c.preco); };
+    if (cel._mcRelogio) { clearTimeout(cel._mcRelogio); cel._mcRelogio = null; }
+    if (esperaMs > 0) { if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio = setTimeout(ir, esperaMs); }   /* a resposta do preço velho morre já */
+    else ir();
+  }
+  function margemDeVerdadeNaGrade(wrap) {
+    if (!wrap) return;
+    wrap.querySelectorAll('.g-cell').forEach(function (cel) { margemDeVerdadeNaCelula(cel, 0); });
   }
 
   // ---- eventos de edicao inline ----
@@ -2996,6 +3020,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (cl) cell.classList.add(cl);
     var marg = cell.querySelector('.g-marg');
     if (marg) marg.textContent = textoMargem(row.custo, precoVenda);
+    margemDeVerdadeNaCelula(cell, 700);   /* 2.1.38: refaz a MC desta célula quando a pessoa para de digitar */
     atualizarBtnSalvarGrade();
   }
 

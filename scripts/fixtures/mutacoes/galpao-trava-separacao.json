@@ -27,7 +27,7 @@
   {
    "nome": "t4 os finalizados nao levam as pecas deles",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    for (const pid of Object.keys(precisa)) if (pid !== alvo && sairam.has(pid)) levaram += precisa[pid];",
+   "de": "    for (const pid of Object.keys(precisa)) if (pid !== alvo && sairam.has(pid)) levaram += doGrupo(pid);",
    "para": "    void levaram;"
   },
   {
@@ -183,8 +183,8 @@
   {
    "nome": "t30 o painel segue sem resposta",
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
-   "de": "  const pode = r && r.ok && r.pode ? true :",
-   "para": "  const pode = !r || !r.ok || r.pode ? true :"
+   "de": "const seguiu = !!(r && r.ok && r.pode),",
+   "para": "const seguiu = !r || !r.ok || r.pode,"
   },
   {
    "nome": "t31 quem nao e admin ve o liberar",
@@ -477,14 +477,14 @@
   {
    "nome": "m30 o que cresceu usa as peças dos outros (Codex #1188)",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if (cresceuEm.has(k)) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];\n",
+   "de": "    if (cresceuEm.has(k)) for (const pid of Object.keys(precisa)) if (pid !== alvo && !sairam.has(pid)) deles += doGrupo(pid);\n",
    "para": ""
   },
   {
    "nome": "m31 o finalizado conta como ainda precisando",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (pid !== alvo && !sairam.has(pid)) deles += precisa[pid];",
-   "para": "if (pid !== alvo) deles += precisa[pid];"
+   "de": "if (pid !== alvo && !sairam.has(pid)) deles += doGrupo(pid);",
+   "para": "if (pid !== alvo) deles += doGrupo(pid);"
   },
   {
    "nome": "m32 a reserva do que cresceu em todos os produtos (v126)",

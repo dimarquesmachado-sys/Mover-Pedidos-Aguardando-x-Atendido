@@ -127,6 +127,11 @@ sempre baixar e armazenar".
   - `/magalu/financeiro-cofre?empresa=girassol` — o que tem guardado: total, por fonte, por mês, e a coleta em curso;
   - `/magalu/financeiro-cofre?empresa=girassol&code=NÚMERO_DO_PEDIDO` — o registro de um pedido;
   - `/magalu/financeiro-coletar?empresa=girassol` — dispara a coleta agora (com `&de=&ate=`, só aquele período).
+- **O relatório COMPLETO, pra qualquer conversa ler** (DRE, Financeiro, dashboard): `magalu-oauth/relatorios/girassol-relatorio-de-vendas-2026.json`
+  — os 457 pedidos de 02/01 a 29/11/2026 com tudo o que o relatório do portal traz (itens com SKU e valor, pagamento, modalidade,
+  serviços, tarifa fixa, coparticipação, descontos e promoções do parceiro, líquido, e de cada pacote a situação, a UF, o frete do
+  comprador e a entrega), MENOS os dados de comprador (nome, CPF, nascimento, contato, endereço). Os arquivos originais, que têm esses
+  dados, não vão pro repositório: entram pelo arquivo do Financeiro (`docs/NORTE-FINANCAS.md`), subidos pelo dono.
 - **Relatório novo** (GOOD, AMBTotal, ou um mês que a API não tem): vira um arquivo `magalu-oauth/carga/relatorio-<empresa>-<nome>.json`
   no formato do da Girassol (código do pedido, dia, venda, serviços, tarifa fixa, coparticipação, repasse, cancelado,
   liquidado) e entra sozinho na rotina seguinte. As colunas de comprador NUNCA vão pro arquivo.
