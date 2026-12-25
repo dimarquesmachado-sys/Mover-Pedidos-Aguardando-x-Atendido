@@ -1,0 +1,69 @@
+{
+ "origem": "O imposto do ML por tipo (25/12/2026; auditoria do Codex, item 06)",
+ "_nota": "lib/checkout/ml-tarifa-categoria.js e a rota /ml-billing-resumo",
+ "testes": [
+  "scripts/teste-ml-imposto-por-tipo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 texto cortado não é DIFAL",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "difal = /diferencial de al[ií]quota|difa/.test(t)",
+   "para": "difal = /difal/.test(t)"
+  },
+  {
+   "nome": "m2 os dois impostos no texto viram DIFAL",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "return difal === iss ? 'outro' : difal ? 'difal' : 'iss';",
+   "para": "return difal ? 'difal' : iss ? 'iss' : 'outro';"
+  },
+  {
+   "nome": "m3 iss dentro de emissão",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "iss = /\\biss\\b/.test(t)",
+   "para": "iss = /iss/.test(t)"
+  },
+  {
+   "nome": "m4 sem o texto conta como outro",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "typeof t.t !== 'string' || !t.t.trim() || ",
+   "para": ""
+  },
+  {
+   "nome": "m5 valor ilegível passa",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "typeof t.v !== 'number' || !Number.isFinite(t.v)",
+   "para": "false"
+  },
+  {
+   "nome": "m6 soma que não fecha passa",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "if (c.difal + c.iss + c.outro !== Math.round((total || 0) * 100)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "m7 estorno no dia dele, não no da cobrança",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "    const dia = _mlbDiaDaConta(t, tarifas);\n    if ((de",
+   "para": "    const dia = t.d;\n    if ((de"
+  },
+  {
+   "nome": "m8 fora do período entra",
+   "arquivo": "lib/checkout/ml-tarifa-categoria.js",
+   "de": "if ((de && dia < de) || (ate && dia > ate)) continue;",
+   "para": "if (ate && dia > ate) continue;"
+  },
+  {
+   "nome": "m9 fatura não lida vira zero",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "Object.keys(b.porDia || {}).length ? require('./ml-tarifa-categoria')",
+   "para": "true ? require('./ml-tarifa-categoria')"
+  },
+  {
+   "nome": "m10 o campo sai nulo em vez de sumir",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "...(_porTipo ? { imposto_por_tipo: _porTipo } : {})",
+   "para": "imposto_por_tipo: _porTipo"
+  }
+ ]
+}

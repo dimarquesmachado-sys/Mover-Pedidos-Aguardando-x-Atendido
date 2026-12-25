@@ -62,6 +62,11 @@
   "console.log(`[GOODBKP] sync ${id} FALHOU (${r.status}) ${r.raw || ''}`);",
   "const lista = (data && data.data) || [];",
   "if (aRemover.length > limiteSeguro || atendidos.length === 0 || fullNoLote > 0) {",
-  "purgar(man);"
+  "purgar(man);",
+  "const r = await moverSituacao(id, SIT_VERIFICADO);",
+  "ok++;",
+  "console.log(`[GOODBKP] sync ${id} → ${SIT_VERIFICADO} OK`);",
+  "jaAvancados++;",
+  "if (sync.pendentes) console.log(`[GOODBKP] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}`);"
  ]
 }

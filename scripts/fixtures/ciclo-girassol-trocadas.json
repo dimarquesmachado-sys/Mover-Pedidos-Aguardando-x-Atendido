@@ -75,6 +75,11 @@
   "if (!situAtual && Number(r.status) === 404) sumiu = true;",
   "console.log(`[GIRABKP] sync ${id} FALHOU (${r.status}) ${r.raw || ''}`);",
   "const lista = (data && data.data) || [];",
-  "purgar(man);"
+  "purgar(man);",
+  "const r = await moverSituacao(id, SIT_VERIFICADO);",
+  "ok++;",
+  "console.log(`[GIRABKP] sync ${id} → ${SIT_VERIFICADO} OK`);",
+  "jaAvancados++;",
+  "if (sync.pendentes) console.log(`[GIRABKP] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}`);"
  ]
 }

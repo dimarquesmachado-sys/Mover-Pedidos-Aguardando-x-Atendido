@@ -55,7 +55,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
 
   /* ═══ C ═══ */
   const est = (v, id) => v.agentes.find((a) => a.id === id);
-  assert.deepStrictEqual(x.agentes.map((a) => [a.id, a.estado]), [['ads', 'trabalhando'], ['promocoes', 'trabalhando'], ['anuncios', 'trabalhando'], ['piloto', 'esperando'], ['preco', 'esperando'], ['gaiola', 'esperando'], ['ia', 'desligado']]);
+  assert.deepStrictEqual(x.agentes.map((a) => [a.id, a.estado]), [['ads', 'trabalhando'], ['promocoes', 'trabalhando'], ['anuncios', 'trabalhando'], ['margem', 'esperando'], ['piloto', 'esperando'], ['preco', 'esperando'], ['gaiola', 'esperando'], ['ia', 'desligado']]);
   assert.ok(x.agentes.every((a) => a.mexe === 'nada'));
   assert.strictEqual(est(montar(d, { empresa: 'good' }), 'ads').estado, 'desligado', 'a GOOD não tem a leitura liberada');
   for (const dd of [7, 30]) { const v = montar(d, { agora: agora + 9 * 864e5, dias: dd }); assert.deepStrictEqual([est(v, 'promocoes').estado, est(v, 'anuncios').estado, v.anuncios.dia], ['erro', 'erro', HOJE], 'parado há dias, em qualquer janela: ' + dd); }

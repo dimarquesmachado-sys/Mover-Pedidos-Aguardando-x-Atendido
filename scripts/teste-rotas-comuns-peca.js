@@ -59,7 +59,10 @@ for (const [emp, pasta, tag, arq] of EMP) {
          um mês pela metade por inteiro (provado em scripts/teste-dre-mes.js). Volta pro que a empresa tinha. */
       const _l = _p.split('\n'), _n = _l.filter((x) => !/^\s*\/\* 23\/12: quais períodos da fatura/.test(x));
       assert.strictEqual(_l.length - _n.length, 1, emp + ': o acréscimo do /ml-billing-resumo mudou');
-      _p = _n.join('\n').replace(' periodos_ok: b.periodos_ok || {}, periodo_primeiro: b.periodo_primeiro || null,', '');
+      /* 25/12: ACRÉSCIMO de propósito nas três — qual imposto é (`imposto_por_tipo`; provado em scripts/teste-ml-imposto-por-tipo.js) */
+      const _i = _n.filter((x) => !/^\s*\/\* 25\/12: qual imposto é|^\s*const _porTipo = /.test(x));
+      assert.strictEqual(_n.length - _i.length, 2, emp + ': o acréscimo do imposto por tipo mudou');
+      _p = _i.join('\n').replace(' ...(_porTipo ? { imposto_por_tipo: _porTipo } : {}),', '').replace(' periodos_ok: b.periodos_ok || {}, periodo_primeiro: b.periodo_primeiro || null,', '');
     }
     if (k === 'GET /lista') {   /* antes das trocas da GOOD logo abaixo, que mexem nos mesmos campos */
       /* 29/11: ACRÉSCIMO de propósito nas três — o aviso "aguardando o ML liberar" abre os cards, então a lista dele traz os
