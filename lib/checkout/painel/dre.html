@@ -60,12 +60,13 @@
   #apurar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--linha)} #apurar label{color:var(--calmo);font-size:12px} #apurar .toda{grid-column:1/-1} #apurar .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .det .lapis{padding:0;width:30px;min-height:28px;margin-left:6px}
   .ano .lin{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,1fr))}
+  .fecho{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--calmo);font-size:13px;margin-bottom:10px} .fecho:empty{display:none} .fecho button{min-height:30px;padding:3px 9px;font-size:13px} .fecho input{flex:0 1 220px;min-height:30px} .fecho details{flex-basis:100%} .fecho summary{color:var(--pedido)} .fecho p{margin:2px 0} .fecho b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
   .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)}
   @media (min-width:861px){ .so-cel{display:none!important} #lado{position:sticky;top:10px} .corpo.aberto .lin{grid-template-columns:minmax(0,1fr) 104px 48px 104px 56px;gap:8px} }
   @media (max-width:860px){
     body{padding:0 10px 40px} .so-largo{display:none!important}
     .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px;white-space:nowrap} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:12px;font-size:13px}
-    button{min-height:38px} #apurar input{font-size:16px} .barra{gap:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:74px}
+    button{min-height:38px} .fecho input{flex:1 1 100px;font-size:16px} #apurar input{font-size:16px} .barra{gap:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:74px}
     .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao{padding:6px 10px} .cartao b{font-size:15px;display:block} .cartao small{margin-left:0;white-space:normal}
     .carta{padding:8px} .corpo.aberto{grid-template-columns:minmax(0,1fr)}
     .lin{grid-template-columns:minmax(0,1fr) auto 46px;gap:0 8px;padding:5px 4px} .lin .ant{grid-column:1;text-align:left!important;font-size:12px}
@@ -92,6 +93,7 @@
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
   <div id="vista-mes" hidden>
     <div class="cartoes" id="cartoes"></div>
+    <div id="fecho" class="fecho"></div>
     <div id="avisos"></div>
     <div class="corpo" id="corpo"><section class="carta" id="cascata"></section><aside class="carta" id="lado" hidden></aside></div>
   </div>
@@ -163,6 +165,7 @@ function desenharMes(d, antes){
     cart('Lucro líquido', c ? c.lucro_liquido : null, c ? pct(c.lucro_liquido, rec) : '') + cart('Ponto de equilíbrio', c ? c.ponto_equilibrio : null, c && c.margem_seguranca_pct !== null ? (c.margem_seguranca_pct >= 0 ? 'folga de ' : 'faltou ') + Math.abs(c.margem_seguranca_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '');
   const grave = d.margem_contribuicao === null || !d.resultado;
   $('avisos').innerHTML = d.avisos.length ? '<details class="carta avisos"' + (grave ? ' open' : '') + '><summary>⚠ ' + (grave ? 'Este mês não fecha ainda' : d.avisos.length + (d.avisos.length > 1 ? ' avisos' : ' aviso')) + '</summary><ul>' + d.avisos.map((a) => '<li>' + esc(a.replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1')) + '</li>').join('') + '</ul></details>' : '';
+  desenharFecho(d);
   const nomeAntes = mesBR(andar(d.mes, -1)), fora = foraDaSoma(d);
   $('cascata').innerHTML = '<div class="lin titulos"><span></span><span>' + mesBR(d.mes) + '</span><span class="pc">% receita</span><span class="ant so-largo">' + nomeAntes + '</span><span class="var so-largo">variação</span></div>' +
     linhas.map((l) => {
@@ -213,7 +216,7 @@ function linhasDaConta(d, id){
 }
 /* ── o apurado pela contabilidade (lib/dre-apurados) ── */
 let apurando = null;
-const podeApurar = (d) => !d.em_andamento && d.presumido.revisao !== null && d.presumido.revisao !== undefined;
+const podeApurar = (d) => !d.em_andamento && !d.fechado && d.presumido.revisao !== null && d.presumido.revisao !== undefined;
 const apuradoDe = (d, id) => (id === 'irpj' || id === 'csll' ? d.presumido.lucro[id].apurado : (d.presumido.venda.itens.find((t) => t.id === id) || {}).apurado) || null;
 /* "1.234,56" → centavos; o que deixa dúvida → null */
 function centavos(t){ const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(String(t == null ? '' : t).replace(/R\$/i, '').replace(/\s/g, '')); return m ? Number(m[1].replace(/\./g, '')) * 100 + Number((m[2] || '0').padEnd(2, '0')) : null; }
@@ -247,7 +250,7 @@ function mostrarConta(d, id){
   for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === 'conta' && x.dataset.id === id);
   $('lado').innerHTML = '<h2>' + (id === 'venda' ? 'Impostos da venda' : 'A conta ' + (id === 'irpj' ? 'do IRPJ' : 'da CSLL')) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' +
     linhasDaConta(d, id).map((l) => '<div class="det"><span>' + esc(l.nome) + '</span><b>' + (l.v === null ? ND : l.v) + (l.apura && podeApurar(d) ? '<button type="button" class="lapis" data-acao="apurar" data-id="' + l.apura + '" aria-label="Informar o apurado: ' + esc(l.nome) + '" title="Informar o apurado">✏️</button>' : '') + '</b>' + (l.nota ? '<small style="grid-column:1/-1;white-space:pre-line">' + esc(l.nota) + '</small>' : '') + '</div>' + (apurando && l.apura === apurando ? formApurado(d, l.apura) : '')).join('') +
-    '<div class="det"><small style="grid-column:1/-1">' + (id === 'venda' ? (podeApurar(d) ? 'No ✏️, informe o que a contabilidade apurou de cada um. ' : d.em_andamento ? 'Quando o mês acabar, informe aqui o que a contabilidade apurou. ' : '') : 'Estimativa pela receita das vendas do dashboard, de todos os canais. A apuração é da contabilidade. ') + '<a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Ver os percentuais</a> · <a href="' + MOD + '/dre-lancamentos?mes=' + d.mes + '&amp;novo=1' + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">+ Guia paga ou crédito</a></small></div>';
+    '<div class="det"><small style="grid-column:1/-1">' + (id === 'venda' ? (d.fechado ? '' : podeApurar(d) ? 'No ✏️, informe o que a contabilidade apurou de cada um. ' : d.em_andamento ? 'Quando o mês acabar, informe aqui o que a contabilidade apurou. ' : '') : 'Estimativa pela receita das vendas do dashboard, de todos os canais. A apuração é da contabilidade. ') + '<a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Ver os percentuais</a> · <a href="' + MOD + '/dre-lancamentos?mes=' + d.mes + '&amp;novo=1' + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">+ Guia paga ou crédito</a></small></div>';
   $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
 }
 async function abrir(tipo, id){
@@ -271,7 +274,7 @@ function desenharAno(meses, vindo){
   const cen = cenario(), tot = { rec: 0, mar: 0, des: 0, liq: 0, n: 0 };
   const col = (v) => (v === null || v === undefined ? '<span class="nd">—</span>' : '<span' + (v < 0 ? ' class="menos"' : '') + ' title="' + reais(v) + '">' + inteiro(v) + '</span>');
   const linhas = meses.map(([m, d]) => {
-    const cab = '<div class="lin" role="button" tabindex="0" data-mes="' + m + '"><span class="nome">' + MESES[+m.slice(5) - 1] + '/' + m.slice(2, 4) + '</span>';
+    const cab = '<div class="lin" role="button" tabindex="0" data-mes="' + m + '"><span class="nome">' + MESES[+m.slice(5) - 1] + '/' + m.slice(2, 4) + (d && d.fechado ? ' 🔒' : '') + '</span>';
     if (d === 'antes') return cab.replace(' role="button" tabindex="0" data-mes="' + m + '"', '') + '<span class="nd" style="grid-column:2/-1;text-align:left">antes do 1º regime configurado</span></div>';
     if (!d || d.erro) return cab + '<span class="nd" style="grid-column:2/-1;text-align:left;white-space:normal">' + (d ? 'não carregou: ' + esc(d.erro) : m === vindo ? 'carregando…' : 'na fila') + '</span></div>';
     const c = d.resultado && d.resultado[cen], rec = receitaDe(d), liq = c ? c.lucro_liquido : null;
@@ -310,7 +313,30 @@ async function redesenhar(){
   if (eu !== vez) return;
   $('corpo').append($('lado')); desenharMes(d, a); lugar();
 }
-function ir(m){ if (m > atual) return; mes = m; fechar(); redesenhar(); }
+function ir(m){ if (m > atual) return; mes = m; pedindo = false; fechar(); redesenhar(); }
+/* fechar e reabrir o mês (lib/dre-fechamento): fechado, os números são os daquele dia; o que mudou depois é dito aqui */
+let pedindo = false;   /* o 2º toque: confirmar o fechamento, ou dizer o motivo de reabrir */
+function desenharFecho(d){
+  const f = d.fechado, c = d.resultado && d.resultado.confirmado, botao = (a, t, k) => '<button type="button" data-acao="' + a + '"' + (k ? ' class="' + k + '"' : '') + '>' + t + '</button>'; let h = '';
+  if (f) {
+    h = '<span>🔒 Fechado em ' + new Date(f.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' por ' + esc(f.por) + (f.n > 1 ? ' · versão ' + f.n : '') + '</span>' + (pedindo ? '<input type="text" id="motivo" maxlength="200" placeholder="Motivo de reabrir" aria-label="Motivo de reabrir">' + botao('reabrir', 'Reabrir', 'principal') + botao('desistir', 'Cancelar') : botao('pedir', 'Reabrir'));
+    if (f.mudou === null) h += '<span>Não deu pra conferir se algo mudou depois.</span>';
+    else if (f.mudou.length) h += '<details><summary>Mudou depois de fechado (' + f.mudou.length + ')</summary>' + f.mudou.map((x) => '<p>' + esc(x.nome) + ': era <b>' + valor(x.era) + '</b>, hoje <b>' + valor(x.agora) + '</b></p>').join('') + '</details>';
+  } else if (!d.em_andamento && c && c.lucro_liquido !== null) {
+    const prev = [].concat(d.resultado.despesas, d.resultado.receitas, d.resultado.retiradas).filter((x) => x.previsto > 0).length;
+    h = pedindo ? '<span>Fechar ' + mesBR(d.mes) + ' com lucro confirmado de <b>' + valor(c.lucro_liquido) + '</b>?' + (prev ? ' O que está previsto (' + prev + (prev > 1 ? ' linhas' : ' linha') + ') fica fora dele.' : '') + '</span>' + botao('fechar-mes', 'Fechar', 'principal') + botao('desistir', 'Cancelar') : '<span>Já mandou pra contabilidade?</span>' + botao('pedir', '🔒 Fechar mês');
+  }
+  $('fecho').innerHTML = h;
+}
+async function mudarFecho(a){
+  const m = mes, d = await lerMes(m); if (mes !== m || d.erro) return;
+  if (a === 'pedir' || a === 'desistir') { pedindo = a === 'pedir'; desenharFecho(d); const i = pedindo && d.fechado && $('motivo'); if (i && i.focus) i.focus(); return; }
+  if (gravando) return;
+  gravando = true; dizer(a === 'fechar-mes' ? 'fechando ' + mesBR(m) + '…' : 'reabrindo ' + mesBR(m) + '…');
+  try { await api(a === 'fechar-mes' ? '/dre-fechar' : '/dre-reabrir', a === 'fechar-mes' ? { mes: m, visto: d.resultado.confirmado.lucro_liquido } : { mes: m, n: d.fechado.n, motivo: $('motivo').value }); }
+  catch (e) { dizer((a === 'fechar-mes' ? 'Não fechou: ' : 'Não reabriu: ') + e.message, 'erro'); return; } finally { gravando = false; }
+  pedindo = false; guardados.delete(m); lancados.delete(m); if (mes === m) redesenhar();
+}
 /* o .zip do mês pra contabilidade: a planilha e os anexos (lib/dre-exportar) */
 async function exportar(){
   const b = $('exportar'), m = mes; b.disabled = true; dizer('preparando ' + mesBR(m) + '…');
@@ -328,6 +354,7 @@ async function exportar(){
 function acao(a){
   if (!mes) { if (a !== 'fechar') comecar(); return; }
   if (a === 'exportar') { exportar(); return; }
+  if (['pedir', 'desistir', 'fechar-mes', 'reabrir'].includes(a)) { mudarFecho(a); return; }
   if (a === 'antes' || a === 'depois') { ir(andar(mes, a === 'antes' ? -1 : 1)); return; }
   if (a === 'ano' || a === 'previsto') { if (a === 'ano') ano = !ano; else comPrevisto = !comPrevisto; fechar(); redesenhar(); return; }
   if (a === 'fechar') { fechar(); redesenhar(); }
