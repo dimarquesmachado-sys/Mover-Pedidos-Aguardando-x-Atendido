@@ -83,6 +83,12 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/F1.pdf', 'extrato do BANCO'), /o documento F1 do Financeiro não voltou inteiro/, 'documento do Financeiro');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":\n'), /linha ilegível/, 'nota');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[]}'), /os lançamentos não abrem/, 'lançamentos que a tela não abriria');
+    /* lançamentos com entrada inválida: a corrupção confirmada continua sendo ok:false (não vira "não deu pra saber") */
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[null]}'), /os lançamentos não abrem/, 'lançamento nulo');
+    /* o que o backup excluiu por curinga (BACKUP_EXCLUIR=*.pdf) não é "faltando" */
+    await refazer((v) => fs.unlinkSync(v + '/' + C + 'dre-anexos/A1.pdf'));
+    p = await PROVA.provar({ baixar: mod._interno.baixarUltima, dataDir: DATA, senha: SENHA, inicioDaCopia: () => Date.parse(inicio), excluidos: ['*.pdf'] });
+    assert.ok(!p.erros.some((e) => /não voltou: /.test(e)), 'o curinga do tar vale na conferência: ' + JSON.stringify(p.erros));
 
     /* D. a cópia que não ABRE: arquivo mexido, senha trocada */
     guardado.buf = Buffer.from(boa); guardado.buf[boa.length - 5] ^= 1; guardado.size = boa.length;

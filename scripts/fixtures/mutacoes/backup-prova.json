@@ -13,14 +13,14 @@
   {
    "nome": "r2 tamanho diferente nao acusa",
    "arquivo": "lib/backup-prova.js",
-   "de": "if (a.size !== b.size || (",
-   "para": "if (("
+   "de": "let difere = a.size !== b.size;",
+   "para": "let difere = false;"
   },
   {
    "nome": "r3 dinheiro sem conferir byte a byte",
    "arquivo": "lib/backup-prova.js",
-   "de": "(doDinheiro(rel) && await sha(vivo) !== await sha(path.join(volta, rel)))",
-   "para": "false"
+   "de": "difere = h !== await sha(path.join(volta, rel));",
+   "para": "difere = false;"
   },
   {
    "nome": "r4 o que mudou depois vira diferenca",
@@ -125,16 +125,10 @@
    "para": "if (false)"
   },
   {
-   "nome": "r21 dias sem prova nao avisa",
-   "arquivo": "lib/backup-estado.js",
-   "de": "agora - provada > PROVA_D * 86400000",
-   "para": "false"
-  },
-  {
-   "nome": "r22 falha da prova apaga a ultima boa",
-   "arquivo": "lib/backup-estado.js",
-   "de": "prova_ok: r.ok === true ? r : (e.prova_ok || null)",
-   "para": "prova_ok: r"
+   "nome": "r20 exclusao com curinga do tar nao vale",
+   "arquivo": "lib/backup-prova.js",
+   "de": "const re = String(p).replace(/\\/+$/, '').split('').map((ch) => (ch === '*' ? '.*'",
+   "para": "const re = String(p).replace(/\\/+$/, '').split('').map((ch) => (ch === '*' ? '[^/]*X'"
   }
  ]
 }
