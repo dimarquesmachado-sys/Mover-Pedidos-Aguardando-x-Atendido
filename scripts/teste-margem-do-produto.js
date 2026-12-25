@@ -22,7 +22,7 @@ function mlFalso(cfg) {
     for (const [trecho, erro] of Object.entries(c.falha)) if (caminho.includes(trecho)) return { erro };
     if (caminho === '/users/me') return { corpo: { id: 123456, site_id: 'MLB', seller_reputation: c.nivel === undefined ? undefined : { level_id: c.nivel } } };
     let m = /^\/users\/123456\/items\/search\?(seller_sku|sku)=([^&]+)&limit=10$/.exec(caminho);
-    if (m) { const lista = (c.anuncios[decodeURIComponent(m[2])] || []).filter((a) => (a.campo || 'seller_sku') === m[1] || a.campo === 'ambos'); return { corpo: { results: lista.map((a) => a.id), paging: { total: lista.length } } }; }
+    if (m) { const lista = (c.anuncios[decodeURIComponent(m[2])] || []).filter((a) => (a.campo || 'seller_sku') === m[1] || a.campo === 'ambos'); return { corpo: { results: lista.slice(0, 10).map((a) => a.id), paging: { total: c.total != null ? c.total : lista.length } } }; }
     m = /^\/items\/bulk\?ids=([^&]+)&attributes=body\.id,body\.status,body\.price,body\.category_id,body\.listing_type_id,body\.shipping$/.exec(caminho);
     if (m) {
       const todos = [].concat(...Object.values(c.anuncios));
@@ -112,6 +112,20 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     /* uma das duas buscas falhou e a outra achou: usa, e avisa que pode haver outro */
     const meia = (await MARGEM.criar({ pedirML: mlFalso(Object.assign({ falha: { 'search?sku=': 'HTTP 500' } }, UM)).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
     assert.ok(meia.ok && meia.avisos.some((a) => /nem todos os anúncios/.test(a)));
+    /* (Codex, #1777) a busca que veio CORTADA (o ML diz que há mais do que mandou; ou a união passa do teto) é incompleta: avisa,
+       e "nenhum ativo" vira "nenhum ativo entre os vistos" */
+    { const onze = Array.from({ length: 11 }, (_, i) => ({ id: 'MLB20000000' + (10 + i), preco: 100, status: 'paused' }));
+      const c1 = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: onze } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
+      assert.deepStrictEqual([c1.anuncios.length, c1.avisos.some((a) => /nem todos os anúncios do SKU vieram/.test(a)), c1.avisos.some((a) => /nenhum anúncio ativo ENTRE OS VISTOS/.test(a))], [10, true, true], 'onze anúncios, dez vistos: ' + c1.avisos.join(' | '));
+      const c2 = (await MARGEM.criar({ pedirML: mlFalso({ total: 37, anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
+      assert.ok(c2.ok && c2.avisos.some((a) => /nem todos os anúncios/.test(a)), 'o ML diz 37 e mandou 1: incompleta');
+      /* a união das duas buscas passa do teto mesmo sem nenhuma estar cortada */
+      const seis = (campo, base) => Array.from({ length: 6 }, (_, i) => ({ id: 'MLB3000000' + base + i, preco: 100, campo }));
+      const c3 = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: seis('seller_sku', '10').concat(seis('sku', '20')) } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
+      assert.deepStrictEqual([c3.anuncios.length, c3.avisos.some((a) => /nem todos os anúncios/.test(a))], [10, true], 'seis numa busca + seis na outra = doze: dez vistos, e fica dito');
+      /* busca completa: nenhum aviso */
+      const c4 = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
+      assert.deepStrictEqual(c4.avisos.filter((a) => /nem todos|ENTRE OS VISTOS/.test(a)), []); }
     /* a loja é lida uma vez por hora, não a cada SKU */
     { let t = 1000; const ml3 = mlFalso(UM); const c = MARGEM.criar({ pedirML: ml3.pedir, agora: () => t });
       await c.doProduto(Object.assign({ precos: { ml: 100 } }, BASE)); await c.doProduto(Object.assign({ precos: { ml: 90 } }, BASE));

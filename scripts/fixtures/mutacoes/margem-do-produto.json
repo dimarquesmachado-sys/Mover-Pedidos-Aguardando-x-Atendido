@@ -29,18 +29,6 @@
    "para": "x.body"
   },
   {
-   "nome": "a busca que falhou vira 'sem anúncio'",
-   "arquivo": "lib/margem-do-produto.js",
-   "de": "if (!ids.length) return incompleta ? { ok: false, motivo: 'a busca do anúncio pelo SKU não respondeu (' + (b1.erro || b2.erro) + ')' } : { ok: true, anuncios: [], incompleta: false };",
-   "para": "if (!ids.length) return { ok: true, anuncios: [], incompleta: false };"
-  },
-  {
-   "nome": "só uma das buscas é feita",
-   "arquivo": "lib/margem-do-produto.js",
-   "de": "const ids = Array.from(new Set(idsDe(b1).concat(idsDe(b2)))).slice(0, MAX_ANUNCIOS);",
-   "para": "const ids = Array.from(new Set(idsDe(b1))).slice(0, MAX_ANUNCIOS);"
-  },
-  {
    "nome": "a busca incompleta não é avisada",
    "arquivo": "lib/margem-do-produto.js",
    "de": "    if (a.incompleta) avisos.push(",
@@ -50,12 +38,6 @@
    "nome": "o outro anúncio do SKU não é dito",
    "arquivo": "lib/margem-do-produto.js",
    "de": "    if (outros.length) avisos.push(",
-   "para": "    if (false) avisos.push("
-  },
-  {
-   "nome": "sem anúncio ativo não avisa",
-   "arquivo": "lib/margem-do-produto.js",
-   "de": "    if (!ativos.length) avisos.push(",
    "para": "    if (false) avisos.push("
   },
   {
@@ -303,6 +285,48 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "      } catch (e) { return { erro: 'o acesso ao Mercado Livre não está disponível ('",
    "para": "      } catch (e) { if (/refresh/.test(String(e && e.message))) throw e; return { erro: 'o acesso ao Mercado Livre não está disponível ('"
+  },
+  {
+   "nome": "só uma das buscas é feita",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const todos = Array.from(new Set(idsDe(b1).concat(idsDe(b2))));",
+   "para": "const todos = Array.from(new Set(idsDe(b1)));"
+  },
+  {
+   "nome": "a busca que falhou vira 'sem anúncio'",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!ids.length) return falhou ?",
+   "para": "    if (!ids.length) return false ?"
+  },
+  {
+   "nome": "a busca cortada pelo total do ML não é incompleta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": " || cortada(b1) || cortada(b2) || todos.length > ids.length;",
+   "para": " || todos.length > ids.length;"
+  },
+  {
+   "nome": "a união cortada pelo teto não é incompleta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": " || cortada(b1) || cortada(b2) || todos.length > ids.length;",
+   "para": " || cortada(b1) || cortada(b2);"
+  },
+  {
+   "nome": "o teto de anúncios some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    const ids = todos.slice(0, MAX_ANUNCIOS);",
+   "para": "    const ids = todos;"
+  },
+  {
+   "nome": "sem anúncio ativo não avisa",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!ativos.length) avisos.push((a.incompleta ?",
+   "para": "    if (false) avisos.push((a.incompleta ?"
+  },
+  {
+   "nome": "'nenhum ativo' não diz que é entre os vistos",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "avisos.push((a.incompleta ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'",
+   "para": "avisos.push((false ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'"
   }
  ]
 }
