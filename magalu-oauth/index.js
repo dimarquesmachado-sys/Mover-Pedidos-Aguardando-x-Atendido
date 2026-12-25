@@ -2668,7 +2668,7 @@ async function coletarCancelados(empresa, dias, opcoes) {
 
 
 /* 25/12/2026 — OS CAMPOS DO PEDIDO DA API FINANCEIRA, fora das transações (a sonda /magalu/financeiro). O pedido entregue sem
-   coparticipação não traz NENHUMA linha de frete (visto cru: 1583070110216561), então "o frete apareceu" não serve pra dizer
+   coparticipação não traz NENHUMA linha de frete (visto cru em 25/12), então "o frete apareceu" não serve pra dizer
    que liquidou — o que diz tem que estar no próprio pedido (situação, datas). Aqui sai o NOME de cada campo e, só dos
    campos simples e curtos, o valor. Nada que possa ser de pessoa: campo com nome de cliente/documento/contato/endereço sai
    só com o nome, e de objeto e lista saem só as chaves. */
@@ -2696,7 +2696,7 @@ function _camposDoPedido(pedido) {
    O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
    basta baixar 1 x e pronto … e criar tb uma rotina de sempre baixar e armazenar, pra ficar fácil de consultar".
    Aqui mora quem ENCHE o cofre: a coleta da API financeira (por empresa, em janelas de 15 dias pela data da compra), a
-   carga dos relatórios do portal que estão no repositório (`magalu-oauth/carga/`) e a rotina diária. Quem LÊ (o
+   carga dos relatórios do portal que estão no DISCO (`<MAGALU_DATA_DIR>/carga/`) e a rotina diária. Quem LÊ (o
    histórico) usa o cofre direto, sem passar por aqui. A API só conhece pedidos de 05/05/2026 em diante. */
 const _cofreLib = require('../lib/magalu-financeiro-cofre');
 const _cofre = _cofreLib.criarCofre({ pasta: DATA_DIR });
@@ -2768,10 +2768,11 @@ async function cofreColetar(emp, de, ate, nome) {
   return total;
 }
 
-/* A carga dos relatórios do portal que estão no repositório (`magalu-oauth/carga/relatorio-<empresa>-*.json`): cada arquivo
-   entra UMA vez (fica registrado no cofre). É o que a API não tem — antes de 05/05/2026. */
+/* A carga dos relatórios do portal (`<MAGALU_DATA_DIR>/carga/relatorio-<empresa>-*.json`): cada arquivo entra UMA vez (fica
+   registrado no cofre). É o que a API não tem — antes de 05/05/2026. No DISCO, nunca no repositório, que é público (Codex
+   25/12, item 19): o da Girassol já entrou no cofre em 25/12 e fica lá sem o arquivo. Sem a pasta, não há o que carregar. */
 function cofreCarga(emp) {
-  const dir = path.join(__dirname, 'carga');
+  const dir = path.join(DATA_DIR, 'carga');
   let arquivos = [];
   try { arquivos = fs.readdirSync(dir).filter((n) => n.startsWith('relatorio-' + emp + '-') && n.endsWith('.json')).sort(); } catch (e) { arquivos = []; }
   const feitas = [];
