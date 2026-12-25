@@ -1,0 +1,231 @@
+{
+ "origem": "A margem de cada anúncio do ML no preço de hoje (25/12/2026)",
+ "_nota": "lib/ml-anuncios-leitura.js, lib/ml-anuncios-margem.js, o painel dos agentes e a madrugada",
+ "testes": [
+  "scripts/teste-ml-anuncios-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 preço cheio no lugar do da promoção",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "preco(c.amount) : null; a.preco_cheio",
+   "para": "preco(c.regular_amount || c.amount) : null; a.preco_cheio"
+  },
+  {
+   "nome": "m2 outra moeda vira real",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "c.currency_id == null || c.currency_id === 'BRL' ? preco",
+   "para": "true ? preco"
+  },
+  {
+   "nome": "m3 pergunta a mesma tarifa toda vez",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (!q || k in tarifas) continue;",
+   "para": "if (!q) continue;"
+  },
+  {
+   "nome": "m4 limite do ML não para a leitura",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "[401, 403, 429].includes(st)",
+   "para": "[401, 403].includes(st)"
+  },
+  {
+   "nome": "m5 lista pela metade vira foto",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (!p.results.length && off < total) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m6 anúncio não lido some calado",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "else naoLidos.push(id);",
+   "para": "else { /* nada */ }"
+  },
+  {
+   "nome": "m7 sem as vendas grava assim mesmo",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (!v || !v.ok) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m8 frete estimado ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "l.frete_fonte !== 'real' || ",
+   "para": ""
+  },
+  {
+   "nome": "m9 2 unidades ensinam o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "Number(l.quantidade) !== 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "m10 pedido com 2 produtos ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "g.length !== 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "m11 empate fica com a mais leve",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "y[1] - x[1] || y[0] - x[0]",
+   "para": "y[1] - x[1] || x[0] - y[0]"
+  },
+  {
+   "nome": "m12 empresa não liberada lê",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "AUTORIZADAS.includes(c)",
+   "para": "true"
+  },
+  {
+   "nome": "m13 variação sem SKU some",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "sem_sku: l.filter((x) => !x).length",
+   "para": "sem_sku: 0"
+  },
+  {
+   "nome": "m14 duas leituras juntas",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (rodando(o.CACHE_DIR)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m15 a falha não é dita",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "try { marcar(String((e && e.message) || e).slice(0, 300)); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "m16 frete grátis abaixo de 79 paga menos",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "rapido = a.frete_gratis === true && a.preco < PISO_FRETE_GRATIS,",
+   "para": "rapido = false,"
+  },
+  {
+   "nome": "m17 prejuízo parece bom",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "m.mc < 0 ? 'prejuizo' : ",
+   "para": ""
+  },
+  {
+   "nome": "m18 ignora a margem mínima",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "o.piso_pct != null && m.mc_pct < o.piso_pct",
+   "para": "false"
+  },
+  {
+   "nome": "m19 ignora o custo da linha do tempo",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (v > 0) return Math.round(v * 100) / 100;",
+   "para": ""
+  },
+  {
+   "nome": "m20 não diz que o imposto é de outro mês",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "aliquota.mes !== mesSP(agora) }",
+   "para": "false }"
+  },
+  {
+   "nome": "m21 sem a alíquota do mês desiste",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "n <= 12; n++",
+   "para": "n <= 0; n++"
+  },
+  {
+   "nome": "m22 anúncio sem SKU some",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (a.sem_sku) l.push",
+   "para": "if (false) l.push"
+  },
+  {
+   "nome": "m23 prejuízo não avisa",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (M && M.anuncios_prejuizo > 0) poe",
+   "para": "if (false) poe"
+  },
+  {
+   "nome": "m24 Ler agora sem admin",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!adm) { json(res, 404, { ok: false, erro: 'não encontrado' }); return true; }\n      const _csrfM",
+   "para": "const _csrfM"
+  },
+  {
+   "nome": "m25 Ler agora de outro site",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (_csrfM) { json",
+   "para": "if (false) { json"
+  },
+  {
+   "nome": "m26 Ler agora sem espera",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "Date.now() - Date.parse(_tM.inicio) < LA.REPETIR_MS",
+   "para": "false"
+  },
+  {
+   "nome": "m27 erro da conta dentro do multiget passa",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (ruim) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m28 conta SKU como anúncio",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "new Set(l.filter((x) => x.situacao === s).map((x) => x.anuncio)).size",
+   "para": "conta(s)"
+  },
+  {
+   "nome": "m29 supõe a tabela comum sem prova",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "v[0].valor !== v[1].valor ? undefined : false",
+   "para": "false ? undefined : false"
+  },
+  {
+   "nome": "m30 a especial paga como comum",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "rapido, especial: esp === true });",
+   "para": "rapido, especial: false });"
+  },
+  {
+   "nome": "m31 venda barata prova a comum",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "c.length && e.length ? null : ",
+   "para": ""
+  },
+  {
+   "nome": "m32 as duas tabelas: fica com a 1ª",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "ts.length === 1 ? ts[0] : null",
+   "para": "ts[0] || null"
+  },
+  {
+   "nome": "m33 ignora o frete grátis rápido no peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (v < PISO_FRETE_GRATIS) cols.push(",
+   "para": "if (false) cols.push("
+  },
+  {
+   "nome": "m34 o frete limitado à metade ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (v < METADE_ATE && f >= Math.round(v * 50)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "m35 relê os custos por anúncio",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (!lidos.has(a)) lidos.set",
+   "para": "lidos.set"
+  },
+  {
+   "nome": "m36 a parte de um envio dividido ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": " || /^ML-/.test(String(l.numero_pedido))",
+   "para": ""
+  },
+  {
+   "nome": "m37 carrinho em vários pedidos ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "String(l.numero_loja || l.numero_pedido)",
+   "para": "String(l.numero_pedido)"
+  }
+ ]
+}

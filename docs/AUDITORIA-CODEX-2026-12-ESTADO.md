@@ -22,13 +22,10 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 157 fichas
+## Sem PR ainda — 154 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A021 | P1 | Mover | Uma repetição do PATCH sobrevive à reabertura |  |
-| A022 | P1 | Mover | Duas sincronizações enviam a mesma mudança de situação |  |
-| A023 | P1 | Mover | O resumo confirma sincronização mesmo quando o disco recusou o registro |  |
 | A038 | P1 | Mover | Duas sincronizações do Madeira perdem um lote confirmado |  |
 | A039 | P1 | Mover | O recebimento do mapa confirma até a gravação recusada |  |
 | A044 | P1 | Mover | Um carrinho ausente pode gerar dois pedidos completos no Bling |  |
@@ -184,7 +181,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 197 fichas
+## Tratadas — 200 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -208,6 +205,9 @@
 | A018 | P2 | Mover | A contagem de finalizados do dia muda às 21h de Brasília | [Mover #1450](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1450) (22/12) |
 | A019 | P1 | Mover | Uma página malformada apaga a etiqueta anexada na AMB ou GOOD | [Mover #1825](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1825) (25/12) |
 | A020 | P1 | Mover | Uma tela antiga consegue concluir um pedido que já saiu do cache | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
+| A021 | P1 | Mover | Uma repetição do PATCH sobrevive à reabertura | [Mover #1838](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1838) (25/12) |
+| A022 | P1 | Mover | Duas sincronizações enviam a mesma mudança de situação | [Mover #1838](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1838) (25/12) |
+| A023 | P1 | Mover | O resumo confirma sincronização mesmo quando o disco recusou o registro | [Mover #1838](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1838) (25/12) |
 | A024 | P2 | Mover | Uma tentativa sem resposta conclusiva pode encerrar a fila como pedido excluído | [Mover #1451](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1451) (22/12) |
 | A025 | P2 | Mover | O corte do histórico de uma empresa muda quantos dias de estoque a outra tem (R21) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A026 | P2 | Mover | A fronteira de sete dias muda conforme o arredondamento (R22) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |

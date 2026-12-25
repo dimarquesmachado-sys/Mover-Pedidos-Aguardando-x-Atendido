@@ -1,0 +1,122 @@
+'use strict';
+/* A MARGEM DE CADA ANÚNCIO DO ML NO PREÇO DE HOJE (25/12/2026), com o código de produção.
+   A: a leitura (só GET, o preço com promoção, a tarifa uma vez por caso, o erro da conta para, o do anúncio é dito) · B: o peso pelas vendas ·
+   C: a conta e o que falta · D: a foto (a de antes fica quando falha) · E: a tela dos agentes e as rotas · F: a madrugada */
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const L = require('../lib/ml-anuncios-leitura'), M = require('../lib/ml-anuncios-margem'), P = require('../lib/agentes-painel'), T = require('../lib/ml-custo-envios-tabela.json');
+const dirs = [], pasta = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'anm-')); dirs.push(d); return d; };
+const readJson = (a, p) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return p; } };
+const agora = Date.parse('2026-12-25T10:00:00-03:00');
+const sku = (v) => [{ id: 'BRAND', value_name: 'x' }, { id: 'SELLER_SKU', value_name: v }];
+const item = (id, o) => Object.assign({ id, title: 'Anúncio ' + id, status: 'active', category_id: 'MLB1', listing_type_id: 'gold_special', shipping: { logistic_type: 'cross_docking', free_shipping: true, tags: ['self_service_in'] }, thumbnail: 'http://http2.mlstatic.com/D_1-I.jpg', seller_custom_field: null, attributes: sku('A'), variations: [] }, o);
+const ITENS = { MLB10001: item('MLB10001'), MLB10002: item('MLB10002', { listing_type_id: 'gold_pro', attributes: sku('b') }), MLB10003: item('MLB10003', { attributes: [], variations: [{ attributes: sku('A') }, { seller_custom_field: 'C' }, { attributes: [] }] }),
+  MLB10004: item('MLB10004', { shipping: { logistic_type: 'self_service', free_shipping: false } }), MLB10005: item('MLB10005', { attributes: [] }) };
+const PRECOS = { MLB10001: { amount: 100, regular_amount: 130, currency_id: 'BRL' }, MLB10002: { amount: 50, regular_amount: null, currency_id: 'BRL' }, MLB10003: { amount: 100, currency_id: 'BRL' }, MLB10004: { amount: 80, currency_id: 'BRL' }, MLB10005: { amount: 90, currency_id: 'BRL' } };
+/* troca(caminho) → [status, corpo] | undefined */
+const ml = (troca) => { const vistos = []; return { vistos, fetch: async (url, op) => { assert.strictEqual(op.method, 'GET'); const c = url.replace('https://api.mercadolibre.com', ''); vistos.push(c); let r = troca && troca(c);
+  if (!r) { const m = /^\/items\/(MLB\d+)\/sale_price\?context=channel_marketplace$/.exec(c), q = new URL(url).searchParams;
+    if (c === '/users/me') r = [200, { id: 7, site_id: 'MLB', nickname: 'LOJA', email: 'x@y', seller_reputation: { level_id: '5_green' } }];
+    else if (c.startsWith('/users/7/items/search?')) { const t = Object.keys(ITENS), o = +q.get('offset'); assert.strictEqual(q.get('status'), 'active'); r = [200, { results: t.slice(o), paging: { total: t.length } }]; }
+    else if (c.startsWith('/items/bulk?')) r = [200, q.get('ids').split(',').map((i) => ({ body: ITENS[i] }))];
+    else if (m) r = [200, PRECOS[m[1]]];
+    else if (c.startsWith('/sites/MLB/listing_prices?')) { const p = +q.get('price'), pc = q.get('listing_type_id') === 'gold_pro' ? 17 : 12; r = [200, { listing_type_id: q.get('listing_type_id'), sale_fee_amount: p * pc / 100, sale_fee_details: { percentage_fee: pc, fixed_fee: 0 }, currency_id: 'BRL' }]; } }
+  return { status: r ? r[0] : 404, json: async () => (r ? r[1] : {}) }; } }; };
+const v = (n, s, valor, frete, o) => Object.assign({ numero_pedido: n, sku: s, quantidade: 1, valor_produto: valor, frete_vendedor: frete, frete_fonte: 'real', canal: 'ml', data_venda: '2026-12-0' + (n % 9 + 1) }, o);
+const frete = (kg, col) => T.comum.verde.find((x) => x[0] === kg)[col + 1];
+const VENDAS = [v(1, 'A', 100, frete(4, 4)), v(2, 'A', 130, frete(4, 5)), v(3, 'B', 50, frete(1, 2)), v(5, 'B', 85, frete(1, 3)), v(4, 'C', 90, frete(1, 3))];
+const ler = (m, o) => L.ler(Object.assign({ empresa: 'ambtotal', garantirTokenML: async () => 'tok', fetch: m.fetch, dorme: async () => {}, agora, vendas: async () => ({ ok: true, linhas: VENDAS }) }, o));
+const lista = (ids) => (c) => (c.startsWith('/users/7/items/search?') ? [200, { results: ids, paging: { total: ids.length } }] : undefined);
+const TODOS = lista(Object.keys(ITENS));
+
+(async () => {
+  /* ═══ A ═══ */
+  let m = ml(TODOS), f = await ler(m);
+  assert.deepStrictEqual(f.anuncios.map((a) => [a.id, a.preco, a.preco_cheio, a.skus, a.sem_sku]), [['MLB10001', 100, 130, ['A'], 0], ['MLB10002', 50, null, ['b'], 0], ['MLB10003', 100, null, ['A', 'C'], 1], ['MLB10004', 80, null, ['A'], 0], ['MLB10005', 90, null, [], 1]]);
+  assert.strictEqual(m.vistos.filter((c) => /listing_prices/.test(c)).length, 4, 'o mesmo preço, tipo, categoria e logística é perguntado uma vez só');
+  assert.ok(m.vistos.find((c) => /listing_prices/.test(c) && /price=100&/.test(c)), 'a tarifa é a do preço COM a promoção'); assert.ok(m.vistos.find((c) => c.startsWith('/items/bulk?')).includes('attributes=body.id,body.title'));
+  assert.ok(!JSON.stringify(f).includes('x@y') && !JSON.stringify(f).includes('LOJA') && !JSON.stringify(f).includes('tok'), 'nada da conta vai pra foto');
+  /* a lista em páginas; a que para no meio não vira foto */
+  { const muitos = Array.from({ length: 150 }, (_, i) => 'MLB2' + String(10000 + i)), pag = (c) => { const q = new URL('http://x' + c).searchParams; if (c.startsWith('/users/7/items/search?')) { const o = +q.get('offset'); return [200, { results: muitos.slice(o, o + 100), paging: { total: 150 } }]; } if (c.startsWith('/items/bulk?')) return [200, q.get('ids').split(',').map((i) => ({ body: item(i) }))]; if (/sale_price/.test(c)) return [200, { amount: 100, currency_id: 'BRL' }]; };
+    const x = ml(pag); f = await ler(x); assert.deepStrictEqual([f.anuncios.length, x.vistos.filter((c) => c.startsWith('/items/bulk?')).length], [150, 8]);
+    await assert.rejects(ler(ml((c) => (c.startsWith('/users/7/items/search?') ? [200, { results: /offset=0/.test(c) ? muitos.slice(0, 100) : [], paging: { total: 150 } }] : pag(c)))), /parou em 100 de 150/);
+    await assert.rejects(ler(ml((c) => (c.startsWith('/users/7/items/search?') ? [200, { results: ['MLB10001'], paging: { total: 1001 } }] : undefined))), /1001 anúncios/); }
+  /* o erro da conta para tudo; o do anúncio fica dito */
+  for (const [st, onde] of [[429, 'sale_price'], [401, 'listing_prices'], [403, 'bulk'], [500, 'sale_price']]) await assert.rejects(ler(ml((c) => (c.includes(onde) ? [st, {}] : TODOS(c)))), new RegExp(String(st)));
+  f = await ler(ml((c) => (c.includes('MLB10001/sale_price') ? [404, {}] : c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => ({ body: i === 'MLB10002' ? { message: 'not found' } : ITENS[i] }))] : TODOS(c))));
+  assert.deepStrictEqual([f.nao_lidos, f.anuncios.find((a) => a.id === 'MLB10001').preco, f.anuncios.find((a) => a.id === 'MLB10001').sem_preco], [['MLB10002'], null, 'o ML respondeu 404']);
+  assert.strictEqual((await ler(ml((c) => (c.includes('MLB10001/sale_price') ? [200, { amount: 100, currency_id: 'USD' }] : TODOS(c))))).anuncios[0].preco, null, 'outra moeda não é preço em real');
+  for (const linha of [{ status_code: 429, id: 'MLB10002', body: { message: 'x' } }, { status_code: 503, body: null }, { body: { message: 'too many requests', status: 429 } }]) await assert.rejects(ler(ml((c) => (c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => (i === 'MLB10002' ? linha : { body: ITENS[i] }))] : TODOS(c)))), /bulk respondeu (429|503)/, 'o erro da conta dentro do multiget também para');
+  f = await ler(ml((c) => (c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => (i === 'MLB10002' ? { status_code: 404, body: { message: 'x', status: 404 } } : { status_code: 200, body: ITENS[i] }))] : TODOS(c)))); assert.deepStrictEqual([f.nao_lidos, f.anuncios.length], [['MLB10002'], 4]);
+  await assert.rejects(ler(ml(TODOS), { vendas: async () => ({ ok: false, erro: 'fora' }) }), /vendas não puderam ser lidas \(fora\)/);
+
+  /* ═══ B ═══ */
+  const peso = (l, nivel) => L.pesosPelasVendas(l, nivel || '5_green');
+  assert.deepStrictEqual(peso(VENDAS), { A: { peso_g: 4000, vendas: 2, de_acordo: 2, tabela: 'comum' }, B: { peso_g: 1000, vendas: 2, de_acordo: 2, tabela: 'comum' }, C: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'comum' } });
+  const A1 = v(1, 'A', 100, frete(4, 4));
+  for (const [x, porque] of [[[Object.assign({}, A1, { quantidade: 2 })], '2 unidades'], [[A1, Object.assign({}, A1, { sku: 'Z' })], 'pedido com 2 produtos'], [[Object.assign({}, A1, { frete_fonte: 'estimado' })], 'frete estimado'], [[Object.assign({}, A1, { canal: 'shopee' })], 'outro canal'], [[Object.assign({}, A1, { frete_vendedor: 20.01 })], 'fora da tabela']]) assert.deepStrictEqual(peso(x), {}, porque);
+  assert.deepStrictEqual([peso([Object.assign({}, A1, { numero_pedido: 'ML-200' })]), peso([Object.assign({}, A1, { numero_loja: 'P9' }), v(2, 'B', 100, frete(4, 4), { numero_loja: 'P9' })])], [{}, {}], 'envio dividido entre pedidos: o frete é uma parte, não o do produto');
+  assert.ok(peso([Object.assign({}, A1, { numero_loja: 'P1' }), v(2, 'A', 100, frete(4, 4), { numero_loja: 'P2' })]).A.vendas === 2);
+  /* as duas tabelas: iguais abaixo de R$ 79; a venda de R$ 79 ou mais prova qual é */
+  const fe = (kg, col) => T.especial.verde.find((x) => x[0] === kg)[col + 1]; assert.ok(fe(1, 2) === frete(1, 2) && fe(1, 4) !== frete(1, 4));
+  assert.deepStrictEqual([peso([v(1, 'A', 50, frete(1, 2))]).A.tabela, peso([v(1, 'A', 100, fe(1, 4))]).A, peso([v(1, 'A', 100, fe(1, 4)), v(2, 'A', 100, frete(1, 4))]).A.tabela], [null, { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'especial' }, null]);
+  /* abaixo de R$ 79 com o frete grátis rápido: paga a coluna de R$ 79 */
+  assert.deepStrictEqual(peso([v(1, 'A', 60, 13.85)]), {}, '13,85 é 0,5 kg no rápido ou 100 kg no comum: não diz o peso'); assert.ok(frete(0.5, 3) === 13.85 && frete(100, 2) === 13.85);
+  assert.deepStrictEqual(peso([v(1, 'A', 60, frete(4, 3))]).A, { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, 'só serve no rápido: é ele');
+  assert.deepStrictEqual([peso([v(1, 'A', 11.3, 5.65)]), peso([v(1, 'A', 17.9, 5.65)]).A.peso_g], [{}, 300], 'o frete limitado à metade do preço não diz o peso');
+  assert.deepStrictEqual(peso([A1], 'inventado'), {}, 'sem a reputação não se sabe a tabela');
+  assert.deepStrictEqual(peso([v(1, 'A', 100, frete(4, 4)), v(2, 'A', 100, frete(4, 4)), v(3, 'A', 100, frete(5, 4))]).A, { peso_g: 4000, vendas: 3, de_acordo: 2, tabela: 'comum' }, 'a que mais aparece');
+  assert.strictEqual(peso([v(1, 'A', 100, frete(4, 4)), v(2, 'A', 100, frete(5, 4))]).A.peso_g, 5000, 'empatou: a mais pesada');
+
+  /* ═══ C ═══ */
+  f = await ler(ml(TODOS)); const custo = (s) => ({ A: 30, b: 45, C: null })[s], al = { valor: 10, fonte: 'painel' };
+  const q = (l, id, s) => l.find((x) => x.anuncio === id && x.sku === s); let l = M.linhas({ foto: f, custo, aliquota: al });
+  const f4 = frete(4, 4); assert.deepStrictEqual([q(l, 'MLB10001', 'A').partes, q(l, 'MLB10001', 'A').sobra], [{ custo: 30, tarifa: 12, frete: f4, imposto: 10 }, Math.round((48 - f4) * 100) / 100]);
+  { const b = q(l, 'MLB10002', 'b'); assert.deepStrictEqual([b.tipo, b.partes.tarifa, b.partes.frete, b.situacao], ['Premium', 8.5, frete(1, 3), 'prejuizo'], 'abaixo de R$ 79 com frete grátis paga a coluna de R$ 79'); }
+  assert.deepStrictEqual([q(l, 'MLB10003', 'C').falta, q(l, 'MLB10003', null).falta, q(l, 'MLB10004', 'A').falta, q(l, 'MLB10004', 'A').logistica, q(l, 'MLB10005', null).falta], [['o custo do produto'], ['o SKU de 1 variação(ões)'], ['a conta do Flex'], 'Flex', ['o SKU no anúncio']]);
+  assert.deepStrictEqual(l.map((x) => x.ok), [true, true, true, false, false, false, false]); assert.strictEqual(l[0].anuncio, 'MLB10002', 'a pior primeiro');
+  assert.ok(l.filter((x) => !x.ok).every((x) => x.sobra === undefined), 'sem conta não tem número');
+  assert.deepStrictEqual([q(M.linhas({ foto: f, custo, aliquota: al, piso_pct: 60 }), 'MLB10001', 'A').situacao, q(l, 'MLB10001', 'A').situacao], ['abaixo', 'ok']);
+  { const com = (tabela, preco) => M.linhas({ foto: Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { preco: preco || 100, frete_gratis: false })], tarifas: Object.assign({}, f.tarifas, { '50|gold_special|MLB1|cross_docking': { sale_fee_amount: 6 } }), pesos: { A: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela } } }), custo, aliquota: al })[0];
+    assert.deepStrictEqual([com('comum').partes.frete, com('especial').partes.frete, com(null).falta, com(null).sobra, com(null, 50).partes.frete], [frete(1, 4), fe(1, 4), ['saber qual tabela de frete vale (só há venda dele abaixo de R$ 79)'], undefined, frete(1, 2)], 'sem prova da tabela, só há número onde as duas são iguais'); }
+  assert.deepStrictEqual(q(M.linhas({ foto: f, custo, aliquota: { valor: null, fonte: 'padrao' } }), 'MLB10001', 'A').falta, ['a alíquota do imposto']);
+  assert.deepStrictEqual(q(M.linhas({ foto: Object.assign({}, f, { pesos: {} }), custo, aliquota: al }), 'MLB10001', 'A').falta, ['o peso cobrado (nenhuma venda dele com 1 unidade pra saber)']);
+
+  /* ═══ D ═══ */
+  const d = pasta(), base = (o) => Object.assign({ empresa: 'ambtotal', CACHE_DIR: d, garantirTokenML: async () => 'tok', dorme: async () => {}, agora, vendas: async () => ({ ok: true, linhas: VENDAS }) }, o);
+  assert.ok(/^2026-12-25: 5 anúncio\(s\) ativo\(s\), 3 SKU/.test(await L.fotoDoDia(base({ fetch: ml(TODOS).fetch })))); assert.deepStrictEqual([L.estado(d).foto.dia, L.estado(d).tentativa.erro, L.rodando(d)], ['2026-12-25', null, false]);
+  await assert.rejects(L.fotoDoDia(base({ agora: agora + 864e5, fetch: ml((c) => (c === '/users/me' ? [429, {}] : undefined)).fetch })), /429/);
+  assert.deepStrictEqual([L.estado(d).foto.dia, /429/.test(L.estado(d).tentativa.erro), L.rodando(d)], ['2026-12-25', true, false], 'falhou: a de antes fica, e o erro é dito');
+  await assert.rejects(L.fotoDoDia(base({ empresa: 'good', fetch: ml(TODOS).fetch })), /não está liberada/); process.env.ML_ANUNCIOS_LEITURA = 'desligada'; assert.strictEqual(L.autorizada('ambtotal'), false); delete process.env.ML_ANUNCIOS_LEITURA;
+  { let solta; const p = L.fotoDoDia(base({ garantirTokenML: () => new Promise((r) => { solta = r; }), fetch: ml(TODOS).fetch })); await assert.rejects(L.fotoDoDia(base({ fetch: ml(TODOS).fetch })), /já está rodando/); solta('tok'); await p; }
+
+  /* ═══ E ═══ o custo do dashboard, a alíquota do último mês lançado, a mínima configurada */
+  fs.writeFileSync(path.join(d, '_custos.json'), JSON.stringify({ a: { custo: 30 }, B: { custo: 45 }, C: { custo: 0 } })); fs.writeFileSync(path.join(d, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-11': 10, '2026-10': 7 } }));
+  let g = P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora });
+  assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4, anuncios_prejuizo: 1, anuncios_abaixo: 0 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
+  fs.writeFileSync(path.join(d, '_custos-vigencia.json'), JSON.stringify({ A: [{ de: '2026-01-01', ate: null, custo: 95 }] })); assert.strictEqual(P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora }).resumo.prejuizo, 3, 'vale o custo da linha do tempo');
+  { const e = pasta(), F = Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { skus: ['A', 'B2', 'B3'] })], pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B2: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B3: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' } } });
+    fs.mkdirSync(path.join(e, L.PASTA), { recursive: true }); fs.writeFileSync(path.join(e, L.PASTA, '2026-12-25.json'), JSON.stringify(F)); fs.writeFileSync(path.join(e, '_custos.json'), JSON.stringify({ A: { custo: 99 }, B2: { custo: 99 }, B3: { custo: 99 } })); fs.writeFileSync(path.join(e, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 10 } }));
+    const y = P.montar({ empresa: 'ambtotal', CACHE_DIR: e, readJson, agora, env: {} }); assert.deepStrictEqual([y.margem.resumo.prejuizo, y.atencoes[0].texto], [3, '1 anúncio dá prejuízo no preço de hoje, antes do Ads'], '3 SKUs do mesmo anúncio são 1 anúncio'); }
+  { let n = 0; const c = M.custoDe(d, (a, p) => { if (/vigencia/.test(a)) n++; return readJson(a, p); }, '2026-12-25'); for (let i = 0; i < 50; i++) c('A'); assert.deepStrictEqual([n, c('a'), c(' B'), c('nada')], [1, 95, 45, null], 'a linha do tempo dos custos é lida uma vez só'); }
+  let x = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {} }); const ag = (y, id) => y.agentes.find((a) => a.id === id);
+  assert.ok(x.margem.resumo && !('linhas' in x.margem)); assert.deepStrictEqual([x.atencoes[0], ag(x, 'margem').estado, ag(x, 'piloto').falta[0]], [{ nivel: 'ruim', onde: 'margem', texto: '3 anúncios dão prejuízo no preço de hoje, antes do Ads' }, 'trabalhando', 'você definir a margem mínima']);
+  x = P.montar({ empresa: 'good', CACHE_DIR: pasta(), readJson, agora, env: {} }); assert.deepStrictEqual([ag(x, 'margem').estado, ag(x, 'piloto').falta[0]], ['desligado', 'a margem de cada anúncio']);
+  const rota = require('../lib/checkout/rotas-agentes').criar({ prefixo: '/p', marca: {}, CACHE_DIR: d, readJson, empresa: 'ambtotal', agora: () => agora, json: (r, s, o) => { r.s = s; r.o = o; }, validarSessao: (c) => c && { nome: c }, souAdmin: (n) => n === 'diego', lerChaveAdmin: () => '' });
+  const pede = async (c) => { const r = {}; await rota({ headers: { cookie: c } }, r, new URL('http://h/p/agentes-margem'), 'GET'); return r; };
+  assert.deepStrictEqual([(await pede('lucas')).s, (await pede('diego')).o.linhas.length], [404, 7]);
+
+  /* ═══ F ═══ a madrugada (só na liberada) e o "Ler agora" */
+  process.env.ADMIN_KEY = 'adm-an'; const st = global.setTimeout, log = console.log, err = console.error; global.setTimeout = (fn, ms) => st(fn, ms > 15000 ? ms : 0); console.log = console.error = () => {};
+  const GV = require('../lib/galpao-vendas'), lv = GV.lerVendas, pediu = []; GV.lerVendas = async (o) => { pediu.push(o); return { ok: true, linhas: VENDAS }; };
+  try { for (const [emp, tem] of [['amb', true], ['girassol', false], ['good', false]]) { const c = pasta(), rede = ml(TODOS);
+    const n = require('../lib/checkout/noturna-empresa').criarNoturna({ empresa: emp, prefixo: '/x', cacheDir: c, garantirTokenML: async () => 'tok', fetch: rede.fetch, mlBillingSync: async () => ({ ok: true }), backfillVendas: async () => ({ ok: true }), backfillEstado: () => ({ rodando: false }), mlSyncFees: async () => ({}), varrerCancelados: async () => ({}),
+      VERSAO: 'v', validarSessao: (k) => (k ? { nome: k } : null), ehAdmin: (s) => s.nome === 'diego', json: (r, s, o) => { r.s = s; r.o = o; } });
+    await n.rotinaNoturna('teste'); assert.deepStrictEqual([!!L.estado(c).foto, rede.vistos.some((y) => /sale_price/.test(y))], [tem, tem], emp);
+    const posta = async (h) => { const r = {}; await n.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h' }, h) }, r, new URL('http://h/x/agentes-margem-ler')); return r; };
+    assert.strictEqual((await posta({ cookie: 'lucas' })).s, 404); assert.strictEqual((await posta({ cookie: 'diego', 'sec-fetch-site': 'cross-site', origin: 'http://mau' })).s, 403);
+    const r = await posta({ cookie: 'diego' }); assert.strictEqual(r.s, tem ? 409 : 403, emp + ': acabou de ler, ou não liberada ' + JSON.stringify(r.o));
+    if (tem) { fs.unlinkSync(path.join(c, L.PASTA, '_tentativa.json')); assert.strictEqual((await posta({ cookie: 'diego' })).s, 202); while (L.rodando(c)) await new Promise((y) => st(y, 5)); assert.strictEqual(L.estado(c).tentativa.erro, null); assert.deepStrictEqual([pediu[0].empresa, pediu[0].ate > pediu[0].de, pediu[0].campos.includes('numero_loja')], ['amb', true, true]); } } }
+  finally { global.setTimeout = st; console.log = log; console.error = err; GV.lerVendas = lv; }
+  console.log('ok — a margem de cada anúncio do ML: preço com promoção, tarifa do próprio ML, frete pelo peso das vendas reais, custo e imposto da casa; o que falta é dito, e a leitura só lê');
+  for (const y of dirs) fs.rmSync(y, { recursive: true, force: true }); process.exit(0);
+})().catch((e) => { process.stderr.write('FALHOU: ' + ((e && e.stack) || e) + '\n'); process.exit(1); });
