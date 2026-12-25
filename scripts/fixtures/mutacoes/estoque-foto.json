@@ -128,8 +128,8 @@
   {
    "nome": "m21 trava presa",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "minhaTrava = false; trava.sair(nome); }",
-   "para": "minhaTrava = false; }"
+   "de": "erro: falha.erro };\n    } finally { rodando = null; minhaTrava = false; trava.sair(nome); }",
+   "para": "erro: falha.erro };\n    } finally { rodando = null; minhaTrava = false; }"
   },
   {
    "nome": "m22 duas passadas juntas",
@@ -232,6 +232,96 @@
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
    "de": ": REPETIR_ATRASADA_MS))",
    "para": ": REPETIR_MS))"
+  },
+  {
+   "nome": "cadastro: o peso do Bling não chega na foto",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "|| (id ? doCad(id).kg : null)",
+   "para": "|| null"
+  },
+  {
+   "nome": "cadastro: o volume do Bling não chega na foto",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "m3: x.m3 || doCad(id).m3",
+   "para": "m3: x.m3 || null"
+  },
+  {
+   "nome": "cadastro: a foto do relógio lê produto por produto",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (op && op.origem === 'admin') {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "cadastro: pergunta também o zerado",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "(b.saldos.get(String(p.id)) || {}).fis > 0 &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "cadastro: o que falta ler sai calado",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (r.parou || r.faltam) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "cadastro: a noite roda junto de outra pesada",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "if (!t.ok) return null;   /* (tenta",
+   "para": "if (false) return null;   /* (tenta"
+  },
+  {
+   "nome": "cadastro: a noite roda toda hora",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "noite !== hoje && h >= NOITE[0]",
+   "para": "h >= NOITE[0]"
+  },
+  {
+   "nome": "cadastro: a noite entra no horário do galpão",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "&& h < NOITE[1]",
+   "para": ""
+  },
+  {
+   "nome": "cadastro: o 429 vira 'sem peso'",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "NAO_EXISTE.has(r.status)) guardados",
+   "para": "r.status) guardados"
+  },
+  {
+   "nome": "cadastro: o que não existe trava a fila",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "new Set([400, 404, 422])",
+   "para": "new Set([])"
+  },
+  {
+   "nome": "cadastro: relê todo mundo sempre",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "idade >= RELE_DIAS * DIA_MS",
+   "para": "true"
+  },
+  {
+   "nome": "cadastro: o incompleto nunca é relido",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "!completo(x) ? idade >= DIA_MS",
+   "para": "!completo(x) ? false"
+  },
+  {
+   "nome": "cadastro: a medida absurda vira volume",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "v > 0 && v <= MAX_M3 ? v",
+   "para": "v > 0 ? v"
+  },
+  {
+   "nome": "cadastro: aceita a ficha de outro produto",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "&& String(p.id) === id)",
+   "para": ")"
+  },
+  {
+   "nome": "cadastro: sem ordem na fila",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "l.sort((a, b) => a[0] - b[0] || a[1] - b[1])",
+   "para": "l"
   }
  ]
 }

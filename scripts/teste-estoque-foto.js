@@ -100,6 +100,31 @@ const SP = (t) => Date.parse(t + '-03:00');
   assert.strictEqual((await pede('POST', '/girassol/estoque-foto-tirar', { origin: 'https://outro' })).st, 403); assert.strictEqual((await pede('GET', '/girassol/estoque-foto-tirar')).st, 405);
   hora = SP('2026-12-30T10:00:00'); { const x = await pede('POST', '/girassol/estoque-foto-tirar'); assert.ok(x.st === 409 && /galpão está aberto/.test(x.corpo.erro), 'a cota do Bling é do galpão de dia'); }
   hora = SP('2026-12-30T20:00:00'); assert.strictEqual((await pede('POST', '/girassol/estoque-foto-tirar')).st, 202); assert.strictEqual((await pede('POST', '/girassol/estoque-foto-tirar')).st, 409); for (let i = 0; i < 200 && !F.existe(G.CACHE_DIR, '2026-12-30'); i++) await new Promise((x) => setTimeout(x, 5)); assert.strictEqual(F.ler(G.CACHE_DIR, '2026-12-30').resumo.origem, 'admin');
+
+  /* ═══ G ═══ o peso e a medida do cadastro do Bling, onde a planilha e o WMS não dizem (25/12, o dono: "Tosos prosutos tem peso, e nao mostra ali") */
+  { const CAD = require('../lib/estoque-foto-cadastro'), arqCad = (x) => path.join(x.CACHE_DIR, CAD.ARQUIVO); RF._limpar(); bling = null; let lidos = [], st = {};
+    const fichas = { 1: { pesoBruto: 2.5, pesoLiquido: 2, dimensoes: { largura: 10, altura: 20, profundidade: 50, unidadeMedida: 1 } }, 2: { pesoBruto: 0, pesoLiquido: 0.4, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }, 3: { pesoBruto: 9, dimensoes: { largura: 190, altura: 190, profundidade: 190, unidadeMedida: 1 } } };
+    const produtos = [P(1, 'A'), P(2, 'B'), P(3, 'C'), P(4, 'KIT', { formato: 'E' }), P(5, 'ZERO'), P(6, 'PLAN')];
+    const bg = async (u) => { const m = /^\/produtos\/(\d+)$/.exec(u); if (m) { lidos.push(m[1]); if (st[m[1]]) return { ok: false, status: st[m[1]] }; return { ok: true, status: 200, data: { data: Object.assign({ id: +m[1] }, fichas[m[1]]) } }; }
+      if (u.startsWith('/produtos?')) return { ok: true, status: 200, data: { data: produtos } }; if (u.startsWith('/depositos')) return { ok: true, data: { data: [] } };
+      return { ok: true, status: 200, data: { data: [...u.matchAll(/\]=(\d+)/g)].map((q) => ({ produto: { id: +q[1] }, saldoFisicoTotal: q[1] === '5' ? 0 : 2 })) } }; };
+    hora = SP('2026-12-25T19:00:00'); const A = nova('amb', { galpao: false, blingGet: bg }); fs.writeFileSync(path.join(A.CACHE_DIR, 'galpao-pesos.json'), JSON.stringify({ skus: { PLAN: { id: 6, bruto: 7 } } }));
+    require('../lib/galpao-catalogo').importar(A.CACHE_DIR, [['ID', 'Código', 'Largura do Produto', 'Altura do Produto', 'Profundidade do Produto', 'Unidade de Medida', 'Preço de custo'], ['6', 'PLAN', 100, 100, 10, 'Centímetro', 4]], { quando: hora });
+    const itens = (dia) => Object.fromEntries(F.ler(A.CACHE_DIR, dia).itens.map((x) => [x.sku, [x.kg, x.m3]])), foto = async (dia, origem) => (await A.tirar(dia, { origem })).resumo;
+    let r1 = await foto('2026-12-25', 'relogio'); assert.deepStrictEqual([lidos, r1.sem_peso, r1.sem_m3], [[], 3, 3], 'a do relógio não lê produto por produto');
+    r1 = await foto('2026-12-25', 'admin'); assert.deepStrictEqual([lidos, itens('2026-12-25')], [['1', '2', '3'], { A: [2.5, 0.01], B: [0.4, null], C: [9, null], PLAN: [7, 0.1] }], 'no botão: só quem tem estoque e falta (nem kit, nem zerado, nem o da planilha); sem medida ou medida absurda não vira número');
+    assert.deepStrictEqual([r1.sem_peso, r1.sem_m3, r1.kg, r1.m3, r1.avisos, F.ler(A.CACHE_DIR, '2026-12-25').itens.find((x) => x.sku === 'PLAN').custo], [0, 2, 2 * (2.5 + 0.4 + 9 + 7), 0.22, undefined, 4]);
+    lidos = []; r1 = await foto('2026-12-25', 'relogio'); assert.deepStrictEqual([lidos, r1.sem_peso], [[], 0], 'a do relógio usa o guardado');
+    await foto('2026-12-25', 'admin'); assert.deepStrictEqual(lidos, [], 'lido uma vez'); hora += 864e5; await foto('2026-12-26', 'admin'); assert.deepStrictEqual(lidos, ['2', '3'], 'o incompleto é perguntado de novo no dia seguinte');
+    lidos = []; hora += 30 * 864e5; st = { 2: 429 }; r1 = await foto('2027-01-25', 'admin'); assert.deepStrictEqual([lidos, r1.sem_peso], [['2'], 0], 'o 429 para, e o que se sabia fica'); assert.ok(/peso e a medida de 3 produto\(s\) ainda não foram lidos.*429/.test(r1.avisos.join()));
+    st = { 2: 404 }; lidos = []; r1 = await foto('2027-01-25', 'admin'); assert.deepStrictEqual([lidos, r1.avisos, r1.sem_peso], [['2', '3', '1'], undefined, 1], 'incompleto antes do velho; o que não existe no Bling não trava a fila');
+    /* a noite: 1h às 5h, uma vez, uma rotina pesada por vez, e nunca antes da foto que falta */
+    st = {}; lidos = []; fs.writeFileSync(arqCad(A), '{'); hora = SP('2027-01-26T00:59:00'); assert.strictEqual(A.devidaNoite(), false); hora = SP('2027-01-26T01:05:00');
+    F.gravar(A.CACHE_DIR, Object.assign({}, F.ler(A.CACHE_DIR, '2027-01-25'), { resumo: Object.assign({}, F.resumoDe(A.CACHE_DIR, '2027-01-25'), { em: new Date(SP('2027-01-25T23:50:00')).toISOString() }) }), '2027-01-25'); assert.deepStrictEqual([A.devido(), A.devidaNoite()], [null, true]);
+    const t = trava.tentarEntrar('outra'); await RF.passada(); assert.deepStrictEqual([lidos, A.devidaNoite()], [[], true], 'com outra rotina pesada, espera'); trava.sair('outra');
+    await RF.passada(); assert.deepStrictEqual([lidos, A.devidaNoite(), trava.quemEsta(), CAD.valores(CAD.ler(A.CACHE_DIR)[1])], [['1', '2', '3'], false, null, { kg: 2.5, m3: 0.01 }], 'o arquivo ilegível é refeito; uma vez por noite'); assert.ok(t.ok);
+    hora = SP('2027-01-27T05:00:00'); assert.strictEqual(A.devidaNoite(), false, 'antes de o galpão abrir'); hora = SP('2027-01-27T01:00:00'); assert.strictEqual(A.devido(), '2027-01-26'); lidos = []; await RF.passada(); assert.ok(F.existe(A.CACHE_DIR, '2027-01-26') && !lidos.length, 'a foto que falta vem antes');
+    { let n = 0; const d = pasta(), x = await CAD.completar({ CACHE_DIR: d, ids: ['1', '2', 'x', '2', '3'], max: 2, dorme: async () => {}, blingGet: async (u) => { n++; return { ok: true, data: { data: { id: u.split('/').pop() === '1' ? 99 : 2 } } }; } }); assert.deepStrictEqual([n, x.lidos, x.faltam, /não respondeu/.test(x.parou)], [1, 0, 3, true], 'a ficha de outro produto não serve'); } }
   console.log = log; console.error = err;
 
   /* ═══ F ═══ */
