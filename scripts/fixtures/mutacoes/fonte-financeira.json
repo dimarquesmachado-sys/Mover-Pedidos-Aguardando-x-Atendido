@@ -103,14 +103,14 @@
   {
    "nome": "c10 caca: rotina de madrugada cobre 3 dias",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "    const ini = new Date(hoje); ini.setDate(ini.getDate() - 60);\n    return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { refazer: 'provisorios' });",
-   "para": "    const ini = new Date(hoje); ini.setDate(ini.getDate() - 3);\n    return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { refazer: 'provisorios' });"
+   "de": "    const ini = new Date(hoje); ini.setDate(ini.getDate() - 60);\n    await cacaMagalu(",
+   "para": "    const ini = new Date(hoje); ini.setDate(ini.getDate() - 3);\n    await cacaMagalu("
   },
   {
    "nome": "c11 caca: rotina de madrugada sem refazer",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "    return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { refazer: 'provisorios' });",
-   "para": "    return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA);"
+   "de": "    await cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { refazer: 'provisorios' });",
+   "para": "    await cacaMagalu(isoD(ini), isoD(hoje), EMPRESA);"
   },
   {
    "nome": "m1 motor: comissao ausente gravada como zero",
@@ -133,8 +133,8 @@
   {
    "nome": "m4 motor: frete previsto da Magalu sem fonte",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "          if (_mp) { frete = _mp.valor; freFonte = 'previsto'; }",
-   "para": "          if (_mp) { frete = _mp.valor; }"
+   "de": "if (_cobMg.frete != null || frete > 0) freFonte = 'previsto';",
+   "para": ""
   },
   {
    "nome": "m5 motor: linha gravada sem as fontes",

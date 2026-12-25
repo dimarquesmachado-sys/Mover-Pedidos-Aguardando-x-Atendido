@@ -271,7 +271,8 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       process.env.GIRABKP_CACHE_DIR = dirGir; process.env.TIKTOK_CACHE_DIR = dirTk;
       fs.writeFileSync(path.join(dirAmb, '_custos.json'), JSON.stringify({ A1: { custo: 20 }, M1: { custo: 30 }, B1: { custo: 5 } }));
       fs.writeFileSync(path.join(dirAmb, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-10': 9.5 }, taxas: { magalu: 16 } }));
-      const fetchStub = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '{}' });
+      const listasMg = [];   /* Codex #1877: a lista do Magalu traduz o UUID que o Bling às vezes grava */
+      const fetchStub = async (u) => { if (/\/magalu\/pedidos-do-dia\?/.test(String(u))) { listasMg.push(String(u)); return { ok: true, status: 200, json: async () => ({ ok: true, pedidos: [{ id: 'aaaa-9', code: '1550000000000008' }] }), text: async () => '' }; } return { ok: false, status: 404, json: async () => ({}), text: async () => '{}' }; };
       require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: fetchStub };
       const LJ = { ml: 206017293, magalu: 206018666, balcao: 777 };
       const pedidos = [
@@ -279,6 +280,9 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         { id: 2, numero: 9002, nl: '2000022222222222', lj: LJ.ml, sit: 9, itens: [{ codigo: 'A1', quantidade: 1, valor: 50 }], taxas: { taxaComissao: 0, custoFrete: 9 } },        /* ML sem taxa no Bling, sem billing: comissão AUSENTE */
         { id: 5, numero: 9005, nl: 'LU-555', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 1, valor: 90 }], taxas: { taxaComissao: 14.4, custoFrete: 0 } },           /* Magalu sem frete: previsto (estimado) */
         { id: 6, numero: 9006, nl: 'LU-556', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 2, valor: 45 }], taxas: { taxaComissao: 14.4, custoFrete: 0 } },           /* Magalu de item barato: 4% (a regra, 25/12) */
+        { id: 8, numero: 9008, nl: '1550000000000008', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 1, valor: 250 }], taxas: { taxaComissao: 37, custoFrete: 239.9 } },   /* no cofre: vale o que o Magalu cobrou */
+        { id: 9, numero: 9009, nl: 'aaaa-9', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 1, valor: 250 }], taxas: { taxaComissao: 37, custoFrete: 239.9 } },   /* o mesmo caso, gravado com o UUID do Magalu */
+        { id: 10, numero: 9010, nl: 'bbbb-0', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 1, valor: 45 }], taxas: { taxaComissao: 7, custoFrete: 0 } },          /* UUID que a lista não traz: a regra, estimado */
         { id: 7, numero: 9007, nl: '', lj: LJ.balcao, sit: 9, itens: [{ codigo: 'B1', quantidade: 1, valor: 10 }], taxas: { taxaComissao: 0, custoFrete: 0 } },                  /* fora de marketplace: zero é real */
       ];
       const blingGet = async (p) => {
@@ -303,6 +307,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         DEFAULT_ALIQ_BK: { '2026-10': 9.5 }, aliqReserva: 14.1, custoVigenteEm: () => null, mapasBilling: async () => ({ com: {}, fre: {} }), garantirTokenML: async () => null,
         escrowEmLote: async () => ({}), escrowDoPedido: async () => null, LOJA_MKT: { [LJ.ml]: 'ml', [LJ.magalu]: 'magalu' }, magaluFreteSkuLer: () => ({ M1: { media: 13.3 } }),
         creditosFlex: async () => ({}), magaluLinhas: async () => ({ linhas: [], pedidos: 0, na_magalu: 0, parcial: false, erro: null }), cacaMagaluRodando: () => false, canarioRodando: () => false, reparoAtivo: () => false,
+        cofreMagalu: { registros: () => [], ler: (e, n) => (String(n) === '1550000000000008' && e === 'amb' ? { dia: '2026-10-05', liquidado: true, cancelado: null, servicos: 37, tarifa_fixa: 5, coparticipacao: 0, devolucao: 0 } : null) },
         ehFlex: comum.ehFlex, garantirSitCancel: async () => ({ ids: [12] }) };
       const r = await gbo.backfillVendas('2026-10-05', '2026-10-05', 'amb', ctx);
       assert.ok(r && r.ok, 'o backfill tinha que rodar: ' + JSON.stringify(r).slice(0, 300));
@@ -313,7 +318,10 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       assert.strictEqual(por(9001).comissao_fonte, 'real'); assert.strictEqual(por(9001).frete_fonte, 'real'); assert.strictEqual(por(9001).comissao, 14); assert.ok(por(9001).margem != null);
       assert.strictEqual(por(9002).comissao_fonte, 'ausente', 'ML sem taxa no Bling e sem billing'); assert.strictEqual(por(9002).comissao, null, 'comissão ausente vai NULA'); assert.strictEqual(por(9002).margem, null, 'margem com parcela ausente é nula');
       assert.strictEqual(por(9002).frete_fonte, 'real'); assert.strictEqual(por(9002).frete_vendedor, 9);
-      assert.strictEqual(por(9005).frete_fonte, 'estimado', 'frete da Magalu pelo banco de SKU'); assert.strictEqual(por(9005).frete_vendedor, 13.3); assert.deepStrictEqual([por(9006).frete_vendedor, por(9006).frete_fonte], [3.6, 'estimado'], '4% de 2 × R$ 45, não a média do banco'); assert.strictEqual(por(9005).comissao_fonte, 'real');
+      assert.strictEqual(por(9005).frete_fonte, 'estimado', 'frete da Magalu pelo banco de SKU'); assert.strictEqual(por(9005).frete_vendedor, 13.3); assert.deepStrictEqual([por(9006).frete_vendedor, por(9006).frete_fonte], [3.6, 'estimado'], '4% de 2 × R$ 45, não a média do banco'); assert.strictEqual(por(9005).comissao_fonte, 'estimado', 'a taxa que o Bling traz não é o que o Magalu cobrou (25/12)');
+      assert.deepStrictEqual([por(9008).comissao, por(9008).comissao_fonte, por(9008).frete_vendedor, por(9008).frete_fonte, por(9008).margem], [42, 'real', 0, 'real', Math.round((250 - 30 - 42 - 0 - 23.75) * 100) / 100], 'o pedido do cofre: a tarifa fixa entra, e o frete zero é o cobrado, não os 239,90 do comprador que o Bling traz');
+      assert.deepStrictEqual([por(9009).comissao, por(9009).comissao_fonte, por(9009).frete_fonte, por(9009).numero_loja, por(9010).comissao_fonte, por(9010).frete_vendedor], [42, 'real', 'real', 'aaaa-9', 'estimado', 1.8], 'gravado com o UUID: é o mesmo pedido do cofre (Codex #1877)');
+      assert.ok(listasMg.length === 1 && /empresa=amb&.*desde=2026-10-05&ate=2026-10-06/.test(listasMg[0]), 'pergunta uma vez por rodada: ' + listasMg.length);
       assert.strictEqual(por(9007).comissao_fonte, 'real', 'fora de marketplace: zero é o valor'); assert.strictEqual(por(9007).frete_fonte, 'real'); assert.strictEqual(por(9007).comissao, 0); assert.strictEqual(por(9007).frete_vendedor, 0); assert.ok(por(9007).margem != null);
     }
 

@@ -121,15 +121,10 @@ Existem três guardrails úteis:
    da empresa errada;
 3. `orfaos.yml`: usa ESLint para achar identificadores órfãos.
 
-O loop Claude ↔ Codex também passou a:
-
-- ignorar revisão de commit antigo;
-- pedir correção na mesma branch;
-- limitar rodadas automáticas;
-- exigir revisão humana quando o limite é atingido;
-- conferir se o “OK” do Codex pertence ao `HEAD` atual;
-- impedir automerge de mudança em `.github/workflows/` e `scripts/verifica.js` (atenção: `.github/espelhos.json` e `.github/eslint-orfaos.mjs` ainda **não** são cobertos — mudança neles pode passar pelo automerge);
-- aguardar o check `ai-safety` antes do merge.
+O robô de correção (`auto-merge-codex.yml`) está **desligado desde 25/12/2026**, por decisão do dono: a
+conversa responsável pelo PR trata os apontamentos do Codex. Ele só roda à mão, corrige na mesma branch e
+**não mergeia** (nenhum workflow deste repositório mergeia). O Codex segue revisando a cada push. Plano e
+medições: `docs/OTIMIZACAO-ACTIONS.md`.
 
 Esses controles devem ser mantidos. O que precisa melhorar é a qualidade **antes** de enviar
 cada nova rodada ao Codex.
@@ -251,13 +246,8 @@ subir o servidor com integrações mockadas e provar autenticação, retorno e e
    adicionar teste de regressão.
 7. Na terceira rodada do mesmo tema, chamar humano mesmo que a automação permita cinco; custo e
    risco já indicam que falta entendimento do domínio.
-8. O assistente nunca clica em merge. Atenção ao que isso NÃO garante: o repositório tem
-   auto-merge (`gh pr merge --auto` no `auto-merge-codex.yml`) que mergeia sozinho quando o
-   Codex aprova o `HEAD` atual e o `ai-safety` passa — sem aprovação humana, exceto nos
-   caminhos protegidos (`.github/workflows/`, `scripts/verifica.js`). Ou seja: hoje, mudança
-   de estoque, fiscal, financeiro e autenticação pode entrar só com a revisão do Codex.
-   Exigir humano nessas áreas é decisão do dono e mudança no workflow, não uma regra já
-   vigente.
+8. O assistente nunca clica em merge, e nenhum workflow mergeia: o merge é só do dono, à mão. (Até
+   25/12/2026 este item dizia que o `auto-merge-codex.yml` mergeava sozinho; o arquivo não tem esse passo.)
 
 ---
 
