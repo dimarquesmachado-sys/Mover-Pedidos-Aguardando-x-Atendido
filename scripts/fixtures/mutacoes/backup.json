@@ -13,8 +13,8 @@
   {
    "nome": "b2 destino nao conferido",
    "arquivo": "backup-github/index.js",
-   "de": "    await conferirDestinoPrivado();\n",
-   "para": ""
+   "de": "await conferirDestinoPrivado();\n    const tag = PREFIXO",
+   "para": "\n    const tag = PREFIXO"
   },
   {
    "nome": "b3 publico passa",

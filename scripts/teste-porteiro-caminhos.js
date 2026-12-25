@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 const raiz = process.env.TESTE_RAIZ || path.join(__dirname, '..');
 
 const { ehRotaCentralAdmin, ehCallbackOAuth } = require(path.join(raiz, 'lib', 'http', 'rotas-protegidas'));
@@ -29,7 +30,7 @@ const get = (porta, p) => new Promise((ok) => {
 });
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'porteiro-'));
-  const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(39000 + Math.floor(Math.random() * 900)) });
+  const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(await portaDeTeste()) });
   const EMP = [['girassol-backup-offline', 'GIRABKP_CACHE_DIR'], ['amb-checkout-offline', 'AMBBKP_CACHE_DIR'], ['good-checkout-offline', 'GOODBKP_CACHE_DIR']];
   for (const [, v] of EMP) { env[v] = path.join(tmp, v); fs.mkdirSync(path.join(env[v], '123'), { recursive: true }); fs.writeFileSync(path.join(env[v], '123', 'pedido.json'), JSON.stringify({ id: 123, numero: 123, cliente: 'CLIENTE SINTETICO', itens: [] })); }
   env.TIKTOK_CACHE_DIR = path.join(tmp, 'tiktok'); fs.mkdirSync(env.TIKTOK_CACHE_DIR, { recursive: true });
