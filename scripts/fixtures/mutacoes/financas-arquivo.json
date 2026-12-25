@@ -178,6 +178,42 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "for (let i = 0; usados.has(nome.toLowerCase()); i++) nome",
    "para": "if (usados.has(nome.toLowerCase())) for (let i = 0; i < 1; i++) nome"
+  },
+  {
+   "nome": "m30 a data do Excel em número não é lida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!ehData.some(Boolean)) return '';",
+   "para": "if (true) return '';"
+  },
+  {
+   "nome": "m31 todo número da planilha vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!st || !ehData[+st[1]] || /\\bt=\"/.test(m[1])) continue;",
+   "para": "if (/\\bt=\"/.test(m[1])) continue;"
+  },
+  {
+   "nome": "m32 o texto com estilo de data vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!st || !ehData[+st[1]] || /\\bt=\"/.test(m[1])) continue;",
+   "para": "if (!st || !ehData[+st[1]]) continue;"
+  },
+  {
+   "nome": "m33 a planilha de 1904 cai quatro anos antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "+ (de1904 ? 1462 * 864e5 : 0)",
+   "para": "+ 0"
+  },
+  {
+   "nome": "m34 o formato com texto entre aspas vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ".replace(/\\[[^\\]]*\\]|&quot;[^&]*&quot;|\\\\./g, '')",
+   "para": ""
+  },
+  {
+   "nome": "m35 a linha escolhida é a posição, não o que ela é",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo)",
+   "para": "J.docs.filter((d) => cobre(d, filtro.mes) && J.quadro[0] && d.origem === J.quadro[0].origem && d.tipo === J.quadro[0].tipo)"
   }
  ]
 }
