@@ -19,12 +19,11 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 192 fichas
+## Sem PR ainda — 191 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A009 | P1 | Mover | Um pedido atendido ilegível desaparece da proteção da aprovação |  |
-| A010 | P1 | Mover | Uma peça colocada na caixa do pedido A libera o pedido B (R03) |  |
 | A011 | P1 | Mover | A troca de caixa ainda permite contar e imprimir antes da reconferência (R03) |  |
 | A015 | P1 | Mover | A pergunta depois da impressão pode finalizar o pedido seguinte |  |
 | A016 | P1 | Mover | Ao sair de uma tela antiga, um operador libera a reserva que outro acabou de assumir |  |
@@ -216,7 +215,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 162 fichas
+## Tratadas — 163 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -228,6 +227,7 @@
 | A006 | P2 | Mover | Juntar masters de capacidades diferentes remove a tarefa de medir (R06) | [Mover #1441](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1441) (21/12) |
 | A007 | P2 | Mover | Cadastro e contagem confirmam gravações que desaparecem na releitura | [Mover #1442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1442) (21/12) |
 | A008 | P1 | Mover | A busca por EAN pode direcionar a baixa a outro produto | [Mover #1418](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1418) (19/12) |
+| A010 | P1 | Mover | Uma peça colocada na caixa do pedido A libera o pedido B (R03) | [Mover #1801](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1801) (25/12) |
 | A012 | P2 | Mover | Uma dispensa antiga segue valendo se o conteúdo do pedido mudar | [Mover #1444](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1444) (22/12) |
 | A013 | P2 | Mover | Falha ao gravar uma liberação pode interromper a separação de toda a empresa | [Mover #1446](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1446) (22/12) |
 | A014 | P1 | Mover | A tela mostra o pedido B e a Zebra recebe a etiqueta de A | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
