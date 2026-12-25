@@ -26,8 +26,8 @@
   {
    "nome": "m4 a guia vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "TODO_MES.has(c.tipo) && c.tipo !== 'guia' && c.tipo !== 'contabil' ? mesesDoTexto(texto) : []",
-   "para": "TODO_MES.has(c.tipo) ? mesesDoTexto(texto) : []"
+   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !['guia', 'contabil', 'documento'].includes(c.tipo))",
+   "para": "['csv', 'ofx', 'xlsx'].includes(ext)"
   },
   {
    "nome": "m5 a data solta vira mês do extrato",
@@ -160,6 +160,24 @@
    "arquivo": "lib/checkout/rotas-dre.js",
    "de": "    const quem = ligado ? quemE(req, urlObj) : null;",
    "para": "    const quem = ligado || /financas/.test(p) ? quemE(req, urlObj) : null;"
+  },
+  {
+   "nome": "m27 a planilha sem extrato no nome não é lida por dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| (['csv', 'ofx', 'xlsx'].includes(ext) &&",
+   "para": "|| (false &&"
+  },
+  {
+   "nome": "m28 o boleto vai pro mês do vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const dentro = movimento ? mesesDoTexto(texto) : [], vale =",
+   "para": "const dentro = mesesDoTexto(texto), vale ="
+  },
+  {
+   "nome": "m29 o nome repetido duas vezes troca um arquivo pelo outro no zip",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "for (let i = 0; usados.has(nome.toLowerCase()); i++) nome",
+   "para": "if (usados.has(nome.toLowerCase())) for (let i = 0; i < 1; i++) nome"
   }
  ]
 }
