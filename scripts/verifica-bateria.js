@@ -7,6 +7,10 @@
    Codex #1237: processo separado não basta — dois testes juntos usavam a MESMA pasta temporária (o os.tmpdir()), e o backup
    (backup-github: o .tar.gz com nome fixo, apelido + data) de um apagava o do outro. Cada teste roda com a pasta temporária SÓ
    DELE (TMPDIR/TMP/TEMP), apagada quando ele termina.
+   25/12/2026 (docs/OTIMIZACAO-ACTIONS.md, etapa 4): o teste parado no prazo leva junto QUEM ELE ABRIU. Antes só o processo do teste morria:
+   o servidor que ele subiu seguia vivo, gastando a máquina dos outros — e, se tinha herdado a saída do teste, a bateria ficava esperando
+   por ele sem fim. Cada teste é o dono de um grupo de processos, e o grupo sai inteiro: no prazo, no fim do teste e se a bateria for
+   interrompida (Ctrl+C, SIGTERM).
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram */
 const fs = require('fs');
 const path = require('path');
@@ -16,19 +20,31 @@ const cp = require('child_process');
 const PRAZO_MS = 120000;
 const quantos = (n) => Math.max(1, Math.min(8, Number(n) || Number(process.env.VERIFICA_PARALELO) || Math.min(2, (os.cpus() || []).length || 1)));
 
+/* no Windows não há grupo de processos: lá vale o de antes (só o teste) */
+const GRUPO = process.platform !== 'win32';
+const vivos = new Set();
+function matarGrupo(filho) {
+  try { if (GRUPO && filho.pid) process.kill(-filho.pid, 'SIGKILL'); else filho.kill('SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ }
+}
+/* interrompida: os grupos não recebem o Ctrl+C do terminal — quem os para é a bateria */
+function aoInterromper(sinal) { for (const f of vivos) matarGrupo(f); process.exit(sinal === 'SIGINT' ? 130 : 143); }
+
 function rodarUm(item, prazoMs) {
   return new Promise((pronto) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bateria-'));
     const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp });
-    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env });
+    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
+    vivos.add(filho);
     let saida = '', estourou = false;
     const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
     const prazo = setTimeout(() => { estourou = true; filho.kill('SIGKILL'); }, prazoMs);
     /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
     const limpa = () => { try { fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
-    filho.on('error', (e) => { clearTimeout(prazo); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
-    filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
+    /* o teste terminou (sozinho ou parado no prazo): o que ele deixou aberto sai antes de esperar a saída dele fechar (o `close` só vem quando ninguém mais a segura) */
+    filho.on('exit', () => matarGrupo(filho));
+    filho.on('error', (e) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
+    filho.on('close', (codigo) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
   });
 }
 
@@ -49,7 +65,9 @@ function rodarBateria(testes, o) {
     }
   };
   const trabalhador = async () => { while (proximo < testes.length) { const i = proximo++; res[i] = await rodarUm(testes[i], prazoMs); imprimir(); } };
-  return Promise.all(Array.from({ length: Math.min(n, testes.length) }, trabalhador));
+  process.on('SIGINT', aoInterromper); process.on('SIGTERM', aoInterromper);
+  return Promise.all(Array.from({ length: Math.min(n, testes.length) }, trabalhador))
+    .finally(() => { process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper); });
 }
 
 module.exports = { rodarBateria, quantos, PRAZO_MS };

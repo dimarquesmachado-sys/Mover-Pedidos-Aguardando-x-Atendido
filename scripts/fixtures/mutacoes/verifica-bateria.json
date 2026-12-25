@@ -61,14 +61,38 @@
   {
    "nome": "todos na mesma pasta temporária",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env }",
-   "para": "{ stdio: ['ignore', 'pipe', 'pipe'] }"
+   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO }",
+   "para": "{ stdio: ['ignore', 'pipe', 'pipe'], detached: GRUPO }"
   },
   {
    "nome": "a pasta do teste fica pra trás",
    "arquivo": "scripts/verifica-bateria.js",
    "de": "fs.rmSync(tmp, { recursive: true, force: true }); return '';",
    "para": "return '';"
+  },
+  {
+   "nome": "nem no prazo nem no fim o grupo sai",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "if (GRUPO && filho.pid) process.kill(-filho.pid, 'SIGKILL'); else filho.kill('SIGKILL');",
+   "para": "filho.kill('SIGKILL');"
+  },
+  {
+   "nome": "o que o teste esqueceu aberto fica",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "filho.on('exit', () => matarGrupo(filho));",
+   "para": ""
+  },
+  {
+   "nome": "interrompida, deixa os testes vivos",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "for (const f of vivos) matarGrupo(f); process.exit",
+   "para": "process.exit"
+  },
+  {
+   "nome": "não devolve os sinais",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper);",
+   "para": ""
   }
  ]
 }
