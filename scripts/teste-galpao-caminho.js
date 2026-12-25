@@ -122,6 +122,7 @@ const sep = (hora, quem, lista, endereco, qtd, extra) => Object.assign({ id: 'x'
       ignoradas: 0,
       por_empresa: { girassol: [{ quem: 'lu', lista: 'L2', inicio: '2026-12-13T12:00:00.000Z', fim: '2026-12-13T12:03:00.000Z', bipes: 2, unidades: 4, paradas: [['D-01', 1, 3], ['A-01', 1, 1]] }],
         good: [{ quem: 'bia', lista: '', inicio: '2026-12-13T12:01:00.000Z', fim: '2026-12-13T12:01:00.000Z', bipes: 1, unidades: 7, paradas: [['D-21', 1, 7]], empresa: 'good', empresa_nome: 'GOOD' }] },
+      leituras: [{ id: 'girassol', nome: 'Girassol', propria: true, completo: true, lido_desde: null, ignoradas: 0 }, { id: 'good', nome: 'GOOD', completo: true, lido_desde: null, ignoradas: 0 }],
       vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira');
     /* (13/12, Codex #1297) a MESMA pessoa na MESMA lista bipando produto das duas empresas: a viagem das duas juntas é uma (a empresa do 1º
        bipe); a de cada empresa é refeita SÓ com os bipes dela — 2 da Girassol e 7 da GOOD não viram 9 "só Girassol" */

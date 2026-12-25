@@ -19,7 +19,7 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 206 fichas
+## Sem PR ainda — 198 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -35,7 +35,6 @@
 | A021 | P1 | Mover | Uma repetição do PATCH sobrevive à reabertura |  |
 | A022 | P1 | Mover | Duas sincronizações enviam a mesma mudança de situação |  |
 | A023 | P1 | Mover | O resumo confirma sincronização mesmo quando o disco recusou o registro |  |
-| A033 | P1 | Mover | Sem identificação da empresa ausente, ainda é possível declarar estoque parado (R20 e R27) |  |
 | A036 | P1 | Mover | O lote com mais de um pedido entrega a mesma folha de etiquetas a todos | citada no código: Mover |
 | A037 | P1 | Mover | Buscar pelo número de NF pode escolher um pedido diferente de mesmo número | citada no código: Mover |
 | A038 | P1 | Mover | Duas sincronizações do Madeira perdem um lote confirmado |  |
@@ -126,16 +125,9 @@
 | A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três |  |
 | A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling |  |
 | A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | citada no código: Devoluções |
-| A025 | P2 | Mover | O corte do histórico de uma empresa muda quantos dias de estoque a outra tem (R21) |  |
-| A026 | P2 | Mover | A fronteira de sete dias muda conforme o arredondamento (R22) |  |
-| A027 | P2 | Mover | A cobertura muda à meia-noite mesmo sem atualizar o relatório (R23) |  |
-| A028 | P2 | Mover | Atualizar Estoque preserva histórico anterior à última separação (R23) |  |
 | A029 | P2 | Mover | A data de contagem do endereço vem de outra rua (R24) |  |
 | A030 | P2 | Mover | A soma dos volumes do CSV por produto pode dar zero (R25) |  |
 | A031 | P2 | Mover | Uma onda física mista aparece como duas listas (R26) |  |
-| A032 | P2 | Mover | Empresa omitida na resposta vira zero e um aviso de outra empresa acompanha o filtro (R27) |  |
-| A034 | P2 | Mover | Um histórico sem data de corte legível pode ser tratado como completo (R28) |  |
-| A035 | P2 | Mover | Separação sem endereço some antes da contagem de rejeições (R29) |  |
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
 | A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas |  |
 | A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
@@ -230,7 +222,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 148 fichas
+## Tratadas — 156 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -246,6 +238,14 @@
 | A018 | P2 | Mover | A contagem de finalizados do dia muda às 21h de Brasília | [Mover #1450](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1450) (22/12) |
 | A020 | P1 | Mover | Uma tela antiga consegue concluir um pedido que já saiu do cache | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A024 | P2 | Mover | Uma tentativa sem resposta conclusiva pode encerrar a fila como pedido excluído | [Mover #1451](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1451) (22/12) |
+| A025 | P2 | Mover | O corte do histórico de uma empresa muda quantos dias de estoque a outra tem (R21) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A026 | P2 | Mover | A fronteira de sete dias muda conforme o arredondamento (R22) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A027 | P2 | Mover | A cobertura muda à meia-noite mesmo sem atualizar o relatório (R23) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A028 | P2 | Mover | Atualizar Estoque preserva histórico anterior à última separação (R23) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A032 | P2 | Mover | Empresa omitida na resposta vira zero e um aviso de outra empresa acompanha o filtro (R27) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A033 | P1 | Mover | Sem identificação da empresa ausente, ainda é possível declarar estoque parado (R20 e R27) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A034 | P2 | Mover | Um histórico sem data de corte legível pode ser tratado como completo (R28) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A035 | P2 | Mover | Separação sem endereço some antes da contagem de rejeições (R29) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A040 | P2 | Mover | Falha de uma conta do Madeira suspende outra se o lote tem o mesmo número | [Mover #1453](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1453) (22/12) |
 | A043 | P2 | Mover | O canal inferido pode prevalecer sobre a identificação oficial recebida depois | [Mover #1454](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1454) (22/12) |
 | A050 | P2 | Mover | O canário aceita páginas incompletas como fim das vendas | [Mover #1457](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1457) (22/12) |

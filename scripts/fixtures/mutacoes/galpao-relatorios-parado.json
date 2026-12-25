@@ -170,8 +170,8 @@
   {
    "nome": "m8 a data que não dá pra ler vira a última saída",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "if (SAI.diaBrasilia(s.ultima) && (!ultima[k] ||",
-   "para": "if ((!ultima[k] ||",
+   "de": "var k = chaveDe(s); if (SAI.diaBrasilia(s.ultima) && (!ultima[k] ||",
+   "para": "var k = chaveDe(s); if ((!ultima[k] ||",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -179,8 +179,8 @@
   {
    "nome": "m9 a última saída é a mais antiga",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "String(s.ultima) > ultima[k])) ultima[k] = String(s.ultima);",
-   "para": "String(s.ultima) < ultima[k])) ultima[k] = String(s.ultima);",
+   "de": "String(s.ultima) > ultima[k])) ultima[k] = String(s.ultima); });",
+   "para": "String(s.ultima) < ultima[k])) ultima[k] = String(s.ultima); });",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -188,8 +188,8 @@
   {
    "nome": "m10 a janela mais curta que o registro não vale",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "comeco = deJanela && deJanela > inicio ? deJanela : inicio, ritmo",
-   "para": "comeco = inicio, ritmo",
+   "de": "comeco = deJanela && deJanela > INICIO ? deJanela : INICIO;",
+   "para": "comeco = INICIO;",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -197,8 +197,8 @@
   {
    "nome": "m10b a janela lida em parte dá a cobertura",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "ritmo = janela.completo !== false;",
-   "para": "ritmo = true;",
+   "de": "return l.ok && l.completo; });",
+   "para": "return true; });",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -215,8 +215,8 @@
   {
    "nome": "m10d o ritmo de cada produto com a janela lida em parte",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.porDia = ritmo && r.saiu > 0 ? r.saiu / diasJanela : null;",
-   "para": "r.porDia = r.saiu > 0 ? r.saiu / diasJanela : null;",
+   "de": "r.porDia = !r.semRitmo && r.saiu > 0 ?",
+   "para": "r.porDia = r.saiu > 0 ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -224,8 +224,8 @@
   {
    "nome": "m11 a janela sem o dia de hoje",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "var diasJanela = Math.max(1, (diasEntre(comeco, hoje) || 0) + 1);",
-   "para": "var diasJanela = Math.max(1, diasEntre(comeco, hoje) || 0);",
+   "de": "Math.max(1, (diasEntre(comeco, hojeJanela) || 0) + 1);",
+   "para": "Math.max(1, diasEntre(comeco, hojeJanela) || 0);",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -359,8 +359,8 @@
   {
    "nome": "m23 o que não saiu tem ritmo zero (e cobertura infinita)",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.porDia = ritmo && r.saiu > 0 ? r.saiu / diasJanela : null;",
-   "para": "r.porDia = ritmo ? r.saiu / diasJanela : null;",
+   "de": "r.porDia = !r.semRitmo && r.saiu > 0 ?",
+   "para": "r.porDia = !r.semRitmo ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -449,8 +449,8 @@
   {
    "nome": "m33 o \"acabando\" sem o dia em ponto",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
-   "para": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre < ACABANDO; }).length : null,",
+   "de": "r.aoTodo * diasJanela <= ACABANDO * r.saiu;",
+   "para": "r.aoTodo * diasJanela < ACABANDO * r.saiu;",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -458,8 +458,8 @@
   {
    "nome": "m33b o \"acabando\" zero quando não se sabe",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : null,",
-   "para": "acabando: cobertura && !nSemRitmo ? cobertura.filter(function (r) { return r.cobre <= ACABANDO; }).length : 0,",
+   "de": "cobertura.filter(function (r) { return r.acabando; }).length : null",
+   "para": "cobertura.filter(function (r) { return r.acabando; }).length : 0",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -1079,7 +1079,7 @@
   {
    "nome": "s31 o que está acabando sem a marca",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "return l.cobre <= ACABANDO ? ' data-acabando=\"1\"' : '';",
+   "de": "return l.acabando ? ' data-acabando=\"1\"' : '';",
    "para": "return '';",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
@@ -1673,7 +1673,7 @@
   {
    "nome": "h39 voltar pro 🧊 pede tudo de novo",
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-   "de": "if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }",
+   "de": "if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else if (!paradoVirouODia()) desenharParado(); }",
    "para": "if (aberto === 'parado') { carregarParado(); }",
    "testes": [
     "scripts/teste-galpao-relatorios-tela.js"
