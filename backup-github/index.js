@@ -48,6 +48,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { once } = require('events');
+const { pipeline } = require('stream/promises');
 const { spawn } = require('child_process');
 const fetch = require('node-fetch');
 
@@ -93,6 +94,7 @@ let ultimo = { em: null, ok: null, tipo: null, arquivo: null, tamanho_mb: null, 
    com BACKUP_CHAVE (AES-256-GCM; peça lib/backup-cifra) — sem chave não sobe, salvo BACKUP_SEM_CIFRA=1 dito pelo dono. */
 const CIFRA = require('../lib/backup-cifra');
 const { lerChaveAdmin } = require('../lib/http/chave-admin');
+const PROVA = require('../lib/backup-prova');   /* 25/12 (item 20 da auditoria): a cópia guardada restaura? */
 const ESTADO = require('../lib/backup-estado');   /* 25/12: o resultado sobrevive ao deploy e vira aviso */
 let destino = { conferido_em: null, privado: null, erro: null };
 function chaveCifra() { return process.env.BACKUP_CHAVE || ''; }
@@ -285,7 +287,7 @@ async function _rodarBackup(origem, tipo) {
     await apagarAssetSeExiste(release, envio.nome);
     await subirAsset(release, envio.caminho, envio.nome);
     const apagados = await limparAntigos().catch(() => 0);
-    ultimo = { em: new Date().toISOString(), ok: true, tipo, arquivo: envio.nome, cifrado: envio.cifrado, destino_privado: true, tamanho_mb: +mb.toFixed(1), erro: null, apagados, mudaram_durante: tar.mudaram, duracao_s: +((Date.now() - t0) / 1000).toFixed(1) };
+    ultimo = { em: new Date().toISOString(), ok: true, tipo, inicio: new Date(t0).toISOString(), arquivo: envio.nome, cifrado: envio.cifrado, destino_privado: true, tamanho_mb: +mb.toFixed(1), erro: null, apagados, mudaram_durante: tar.mudaram, duracao_s: +((Date.now() - t0) / 1000).toFixed(1) };
     console.log('[BACKUP-GH] ✓ ' + tag + ' · ' + envio.nome + ' · ' + ultimo.tamanho_mb + ' MB · ' + apagados + ' antigo(s) apagado(s) · ' + ultimo.duracao_s + 's');
   } catch (e) {
     const msg = String(e.message || e);
@@ -299,6 +301,34 @@ async function _rodarBackup(origem, tipo) {
     if (tar) for (const f of [tar.destino, tar.destino + '.enc']) { try { fs.unlinkSync(f); } catch (e) {} }
   }
   return ultimo;
+}
+
+// ── a prova de que a cópia restaura (lib/backup-prova) ──────────────────────
+/* a cópia COMPLETA mais nova que está no GitHub: baixa pra `destino` */
+async function baixarUltima(destino) {
+  if (!estaConfigurado()) throw new Error('falta BACKUP_GITHUB_TOKEN');
+  const r = await ghJson('GET', `${API}/repos/${REPO}/releases?per_page=100`);
+  if (!r.ok || !Array.isArray(r.body)) throw new Error('GitHub respondeu ' + r.status);
+  const copias = [];
+  for (const rel of r.body) if ((rel.tag_name || '').startsWith(PREFIXO) && /\d{4}-\d{2}-\d{2}$/.test(rel.tag_name)) for (const a of rel.assets || []) if (a.size > 0 && (!a.state || a.state === 'uploaded') && /\.tar\.gz(\.enc)?$/.test(a.name)) copias.push(a);
+  copias.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const a = copias[0]; if (!a) throw new Error('nenhuma cópia completa no GitHub');
+  const d = await fetch(`${API}/repos/${REPO}/releases/assets/${a.id}`, { headers: headers({ Accept: 'application/octet-stream' }) });
+  if (!d.ok) throw new Error('GitHub respondeu ' + d.status + ' ao baixar');
+  await pipeline(d.body, fs.createWriteStream(destino));
+  return { nome: a.name, criada: a.created_at, tamanho: a.size };
+}
+let provando = null;   /* desde quando */
+async function provarRestauracao() {
+  if (provando) return { ok: null, em_andamento: true, desde: provando };
+  provando = new Date().toISOString();
+  try {
+    const u = ESTADO.ler().ultimo_ok;
+    const r = await PROVA.provar({ baixar: baixarUltima, dataDir: DATA_DIR, senha: chaveCifra(), excluidos: EXCLUIR_EXTRA, inicioDaCopia: (nome) => (u && u.arquivo === nome && Date.parse(u.inicio || '')) || null });
+    ESTADO.registrarProva(r);
+    console.log('[BACKUP-GH] prova de restauração: ' + (r.ok === true ? '✓ ' : r.ok === false ? '✗ NÃO RESTAURA ' : '? não deu pra saber ') + (r.copia || '') + ' · ' + r.arquivos + ' arquivo(s) · ' + r.comparados + ' comparado(s)' + (r.erros.length ? ' · ' + r.erros.join(' | ') : ''));
+    return r;
+  } finally { provando = null; }
 }
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
@@ -317,7 +347,7 @@ function routes(readBody) {
        central do index.js só cobre o /run — o health, o testar e o listar respondiam a QUALQUER UM (nome do repo de
        backup, pasta, agenda, lista dos arquivos). Agora exigem a ADMIN_KEY como o resto do serviço (lerChaveAdmin:
        header x-admin-key, Bearer ou ?k=); sem a env ou com chave errada, 404 — igual à trava central. */
-    if (p === '/backup-github/health' || p === '/backup-github/testar' || p === '/backup-github/listar') {
+    if (p === '/backup-github/health' || p === '/backup-github/testar' || p === '/backup-github/listar' || p === '/backup-github/provar') {
       const adm = process.env.ADMIN_KEY || '';
       if (!adm || lerChaveAdmin(req, urlObj) !== adm) { json(404, { error: 'not found' }); return true; }
     }
@@ -337,7 +367,8 @@ function routes(readBody) {
         em_andamento: emAndamento,
         ultimo_backup: ultimo.em ? ultimo : (ESTADO.ler().ultimo || ultimo),   /* depois de um deploy, o que ficou em disco */
         ultimo_que_deu_certo: ESTADO.ler().ultimo_ok || null,
-        situacao: ESTADO.situacao()
+        situacao: ESTADO.situacao(),
+        prova_de_restauracao: { em_andamento: provando, ultima: ESTADO.ler().prova || null }
       });
       return true;
     }
@@ -359,6 +390,14 @@ function routes(readBody) {
       const tipo = (urlObj.searchParams.get('tipo') || '').toLowerCase() === 'essencial' ? 'essencial' : 'completo';
       const r = await rodarBackup('manual', tipo);
       json(r.ok ? 200 : (r.em_andamento ? 409 : 500), r);
+      return true;
+    }
+
+    /* começa e responde na hora (baixar e abrir leva minutos): o resultado fica no /health e na saúde do conector */
+    if (method === 'GET' && p === '/backup-github/provar') {
+      const ja = provando;
+      if (!ja) provarRestauracao().catch((e) => console.error('[BACKUP-GH] prova: ' + ((e && e.message) || e)));
+      json(200, { ok: true, mensagem: ja ? 'já está conferindo desde ' + ja : 'começou: baixa a última cópia, restaura numa pasta à parte e confere. Leva alguns minutos; o resultado fica em /backup-github/health' });
       return true;
     }
 
@@ -384,10 +423,11 @@ function bootstrap() {
 }
 
 module.exports = {
-  _interno: { rodarBackup, conferirDestinoPrivado, gerarTar },   /* 15/11: pro teste */
+  _interno: { rodarBackup, provarRestauracao, baixarUltima, conferirDestinoPrivado, gerarTar },   /* 15/11: pro teste */
   id: 'backup-github',
   nome: 'Backup do /data (GitHub)',
-  rotinas: { rodarBackup: () => rodarBackup('cron', TIPO_CRON) },
+  /* a da noite: subiu a completa, prova que ela volta (a falha da prova não muda o resultado do backup: é dita à parte) */
+  rotinas: { rodarBackup: async () => { const r = await rodarBackup('cron', TIPO_CRON); if (r && r.ok && r.tipo === 'completo') await provarRestauracao().catch((e) => console.error('[BACKUP-GH] prova: ' + ((e && e.message) || e))); return r; } },
   routes,
   crons: { rodarBackup: CRON_EXPR },
   bootstrap

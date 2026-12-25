@@ -1,0 +1,140 @@
+{
+ "origem": "25/12/2026: item 20 da auditoria do Codex — provar que o backup restaura",
+ "testes": [
+  "scripts/teste-backup-prova.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 faltar arquivo nao acusa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!b) { r.faltando++;",
+   "para": "if (!b) { continue; r.faltando++;"
+  },
+  {
+   "nome": "r2 tamanho diferente nao acusa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (a.size !== b.size || (",
+   "para": "if (("
+  },
+  {
+   "nome": "r3 dinheiro sem conferir byte a byte",
+   "arquivo": "lib/backup-prova.js",
+   "de": "(doDinheiro(rel) && await sha(vivo) !== await sha(path.join(volta, rel)))",
+   "para": "false"
+  },
+  {
+   "nome": "r4 o que mudou depois vira diferenca",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!(Math.max(a.mtimeMs, a.ctimeMs) < corte)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "r5 anexo que nao voltou passa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (tamanho('dre-anexos/' + a.id + '.' + a.ext) !== a.bytes)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r6 lancamentos que a tela nao abre passam",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!r.ok) errar(emp + ': os lançamentos",
+   "para": "if (false) errar(emp + ': os lançamentos"
+  },
+  {
+   "nome": "r7 mes fechado estragado passa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (r.ok && r.versoes) c.meses_fechados++;",
+   "para": "if (true) c.meses_fechados++;"
+  },
+  {
+   "nome": "r8 documento do financeiro sem conferir",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (tamanho(f) < 0 || await sha(path.join(dir, f)) !== x.sha)",
+   "para": "if (tamanho(f) < 0)"
+  },
+  {
+   "nome": "r9 nao deu pra saber vira nao restaura",
+   "arquivo": "lib/backup-prova.js",
+   "de": "r.ok = e instanceof NaoAbre ? false : null;",
+   "para": "r.ok = false;"
+  },
+  {
+   "nome": "r10 copia que nao abre vira nao sei",
+   "arquivo": "lib/backup-prova.js",
+   "de": "r.ok = e instanceof NaoAbre ? false : null;",
+   "para": "r.ok = null;"
+  },
+  {
+   "nome": "r11 download cortado segue",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (fs.statSync(pacote).size !== info.tamanho)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r12 copia aberta fica no tmp",
+   "arquivo": "lib/backup-prova.js",
+   "de": "finally { fs.rmSync(tmp, { recursive: true, force: true }); }",
+   "para": "finally { }"
+  },
+  {
+   "nome": "r13 resto da prova morta fica",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (n.startsWith(PREFIXO))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r14 sem espaco diz completa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "r.completa = livre > soma * 1.3 + FOLGA;",
+   "para": "r.completa = true;"
+  },
+  {
+   "nome": "r15 prova a essencial",
+   "arquivo": "backup-github/index.js",
+   "de": "&& /\\d{4}-\\d{2}-\\d{2}$/.test(rel.tag_name)) for (const a",
+   "para": "&& true) for (const a"
+  },
+  {
+   "nome": "r16 a noite nao prova",
+   "arquivo": "backup-github/index.js",
+   "de": "if (r && r.ok && r.tipo === 'completo') await provarRestauracao()",
+   "para": "if (false) await provarRestauracao()"
+  },
+  {
+   "nome": "r17 backup que falhou dispara prova",
+   "arquivo": "backup-github/index.js",
+   "de": "if (r && r.ok && r.tipo === 'completo') await",
+   "para": "if (r) await"
+  },
+  {
+   "nome": "r18 rota da prova aberta",
+   "arquivo": "backup-github/index.js",
+   "de": " || p === '/backup-github/provar') {",
+   "para": ") {"
+  },
+  {
+   "nome": "r19 duas provas juntas",
+   "arquivo": "backup-github/index.js",
+   "de": "  if (provando) return { ok: null,",
+   "para": "  if (false) return { ok: null,"
+  },
+  {
+   "nome": "r20 nao restaura nao avisa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "if (e.prova && e.prova.ok === false)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r21 dias sem prova nao avisa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "agora - provada > PROVA_D * 86400000",
+   "para": "false"
+  },
+  {
+   "nome": "r22 falha da prova apaga a ultima boa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "prova_ok: r.ok === true ? r : (e.prova_ok || null)",
+   "para": "prova_ok: r"
+  }
+ ]
+}
