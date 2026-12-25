@@ -1,0 +1,104 @@
+{
+ "origem": "25/12/2026: o backup ficou 40 dias parado sem aviso, e a 1a copia boa apagaria as 31 antigas",
+ "testes": [
+  "scripts/teste-backup-parado-avisa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 limpeza leva as ultimas copias",
+   "arquivo": "backup-github/index.js",
+   "de": " && !intocaveis.has(rel.id)",
+   "para": ""
+  },
+  {
+   "nome": "p2 release vazia conta como copia",
+   "arquivo": "backup-github/index.js",
+   "de": "(rel.assets || []).some((a) => a.size > 0 && (!a.state || a.state === 'uploaded'))",
+   "para": "true"
+  },
+  {
+   "nome": "p3 envio pela metade conta",
+   "arquivo": "backup-github/index.js",
+   "de": " && (!a.state || a.state === 'uploaded')",
+   "para": ""
+  },
+  {
+   "nome": "p4 essencial conta como completa",
+   "arquivo": "backup-github/index.js",
+   "de": "(\\d{4}-\\d{2}-\\d{2})$/",
+   "para": "(\\d{4}-\\d{2}-\\d{2})/"
+  },
+  {
+   "nome": "p5 guarda as mais velhas",
+   "arquivo": "backup-github/index.js",
+   "de": "(data(a) < data(b) ? 1 : -1)",
+   "para": "(data(a) < data(b) ? -1 : 1)"
+  },
+  {
+   "nome": "p6 resultado nao vai pro disco",
+   "arquivo": "backup-github/index.js",
+   "de": "ESTADO.registrar(r, TIPO_CRON); ",
+   "para": ""
+  },
+  {
+   "nome": "p7 boot nao comeca a contagem",
+   "arquivo": "backup-github/index.js",
+   "de": "  ESTADO.vigiar();\n",
+   "para": ""
+  },
+  {
+   "nome": "p8 senha curta sai ok",
+   "arquivo": "backup-github/index.js",
+   "de": "c.length >= CIFRA.MIN_SENHA ? 'ok'",
+   "para": "true ? 'ok'"
+  },
+  {
+   "nome": "p9 health esquece depois do deploy",
+   "arquivo": "backup-github/index.js",
+   "de": "ultimo.em ? ultimo : (ESTADO.ler().ultimo || ultimo)",
+   "para": "ultimo"
+  },
+  {
+   "nome": "p10 deploy recomeca a contagem",
+   "arquivo": "lib/backup-estado.js",
+   "de": "if (!e.vigiando_desde) salvar(",
+   "para": "if (true) salvar("
+  },
+  {
+   "nome": "p11 essencial manual mexe na conta",
+   "arquivo": "lib/backup-estado.js",
+   "de": " || !(r.tipo === 'completo' || r.tipo === tipoAgendado)",
+   "para": ""
+  },
+  {
+   "nome": "p12 falha apaga a ultima boa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "(e.ultimo_ok || null)",
+   "para": "null"
+  },
+  {
+   "nome": "p13 falha nao avisa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "if (e.ultimo && e.ultimo.ok === false)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p14 parado nao avisa",
+   "arquivo": "lib/backup-estado.js",
+   "de": "agora - base > LIMITE_H * 3600000",
+   "para": "false"
+  },
+  {
+   "nome": "p15 barra calada",
+   "arquivo": "public/comum/nav.js",
+   "de": "bar.appendChild(bk);",
+   "para": ""
+  },
+  {
+   "nome": "p16 conector leva link",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ".replace(/https?:\\/\\/\\S+/g, '(link)')",
+   "para": ""
+  }
+ ]
+}
