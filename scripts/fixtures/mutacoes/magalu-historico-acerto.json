@@ -253,10 +253,22 @@
    "para": ""
   },
   {
-   "nome": "a caça não traduz",
-   "arquivo": "lib/checkout/magalu-caca.js",
+   "nome": "o UUID vira chave ao contrário",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
    "de": "m[String(p.id).trim()] = String(p.code).trim();",
    "para": "m[String(p.code).trim()] = String(p.id).trim();"
+  },
+  {
+   "nome": "o backfill não traduz o UUID",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "codMg = _codigosMg[String(nl).trim()] || nl;",
+   "para": ""
+  },
+  {
+   "nome": "o backfill pergunta a cada pedido",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "            if (!_codigosMg) {",
+   "para": "            if (true) {"
   }
  ]
 }
