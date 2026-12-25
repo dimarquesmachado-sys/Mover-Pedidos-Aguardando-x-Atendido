@@ -31,6 +31,8 @@
       '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select></div></td>';
   }
 
+  function esteiraFaltaDaCategoria(ml) { return 'a categoria "' + ml.cat + '" não tem o código do Mercado Livre no Bling (Categorias de produtos → carrinho → MLIVRE → ID na loja)'; }
+
   /* escreve o Clássico e o Premium de UMA consulta. O pedido mais novo da célula vence; preço vazio limpa as duas. */
   function esteiraMargemMLNaCelula(fila, caixa, sku, ml, textoDaMargem) {
     var c = caixa && caixa.querySelector('.g-ml-c'), p = caixa && caixa.querySelector('.g-ml-p');
@@ -40,6 +42,8 @@
     var os2 = function (t) { por(c, t); por(p, t.texto === 'MC …' ? { texto: '', titulo: '', classe: 'mc-falta' } : t); };
     var n = Number(ml && ml.preco), s = String(sku == null ? '' : sku).trim();
     if (!s || !(n > 0) || !isFinite(n)) { por(c, { texto: s ? '' : 'sem SKU', titulo: '', classe: 'mc-falta' }); por(p, { texto: '', titulo: '', classe: 'mc-falta' }); return true; }
+    /* (Codex #1823) categoria ESCOLHIDA sem código do ML: não há conta — mostrar a da outra categoria seria número errado */
+    if (ml.semCodigo) { por(c, { texto: 'MC ? sem categoria', titulo: esteiraFaltaDaCategoria(ml), classe: 'mc-falta' }); por(p, { texto: '', titulo: '', classe: 'mc-falta' }); return true; }
     os2({ texto: 'MC …', titulo: 'Margem de contribuição: calculando', classe: 'mc-falta' });
     if (!fila) return true;   /* só marcou a espera: a resposta que estava a caminho morreu */
     fila.pedir(s, 'ml', n, function (r) {
@@ -51,7 +55,7 @@
     return true;
   }
 
-  /* liga os campos da coluna. amb: { linhas(), fila(), precoNum, codigoDaCategoria(nome), textoDaMargem, mudou(ri), depois, cancelar } */
+  /* liga os campos da coluna. amb: { linhas(), fila(), precoNum, codigoDaCategoria(nome) → Promise, textoDaMargem, mudou(ri), depois, cancelar } */
   function esteiraLigarColunaML(wrap, amb) {
     if (!wrap) return;
     wrap.querySelectorAll('.g-ml').forEach(function (caixa) {
@@ -59,7 +63,9 @@
       if (!linha) return;
       if (!linha.ml) linha.ml = { preco: null, cat: '', catML: '' };
       var relogio = null;
-      var ja = function () { esteiraMargemMLNaCelula(amb.fila(), caixa, linha.sku, linha.ml, amb.textoDaMargem); };
+      var ja = function () {
+        if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) return;   /* o código da categoria ainda vem: quem o traz chama de novo */
+        esteiraMargemMLNaCelula(amb.fila(), caixa, linha.sku, linha.ml, amb.textoDaMargem); };
       var inp = caixa.querySelector('.g-ml-preco'), sel = caixa.querySelector('.g-ml-cat');
       inp.addEventListener('focus', function () { inp.select(); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
@@ -69,13 +75,31 @@
         amb.cancelar(relogio); relogio = amb.depois(ja, 700);
         amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));
       });
-      sel.addEventListener('change', function () { amb.cancelar(relogio); linha.ml.cat = sel.value; linha.ml.catML = sel.value ? amb.codigoDaCategoria(sel.value) : ''; ja(); amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10)); });
-      ja();
+      var avisar = function () { amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10)); };
+      /* o código do ML da categoria mostrada (o Bling pode ter que ser consultado). Enquanto não vem: "MC …", sem consultar */
+      var resolver = function (escolhida) {
+        var nome = linha.ml.cat;
+        linha.ml.catML = ''; linha.ml.semCodigo = false;
+        esteiraMargemMLNaCelula(null, caixa, linha.sku, linha.ml, amb.textoDaMargem);
+        amb.codigoDaCategoria(nome).then(function (cod) { return cod; }, function () { return ''; }).then(function (cod) {
+          if (linha.ml.cat !== nome) return;   /* trocou de novo enquanto vinha */
+          linha.ml.catML = cod || '';
+          if (!cod && escolhida) linha.ml.semCodigo = true;
+          else if (!cod) { linha.ml.cat = ''; sel.value = ''; }   /* a que veio marcada do Bling: volta pra automática, e a tela diz isso */
+          ja(); avisar();
+        });
+      };
+      sel.addEventListener('change', function () {
+        amb.cancelar(relogio); linha.ml.cat = sel.value;
+        if (sel.value) { resolver(true); return; }
+        linha.ml.catML = ''; linha.ml.semCodigo = false; ja(); avisar();
+      });
+      if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) resolver(false); else ja();
     });
   }
   var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}.g-ml .g-marg.mc-ok{color:#22c55e}.g-ml .g-marg.mc-fina{color:#f0b429}.g-ml .g-marg.mc-neg{color:#ef4444;font-weight:700}.g-ml .g-marg.mc-falta{color:#6b7280}';
 
-  var tudo = { esteiraLojaML: esteiraLojaML, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
+  var tudo = { esteiraLojaML: esteiraLojaML, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

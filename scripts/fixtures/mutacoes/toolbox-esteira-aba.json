@@ -216,12 +216,6 @@
    "para": "textoDaMargem('ml', r, 'gold_special')"
   },
   {
-   "nome": "a categoria escolhida não vai",
-   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "amb.codigoDaCategoria(sel.value) : ''",
-   "para": "'' : ''"
-  },
-  {
    "nome": "o detalhe não acompanha o preço do ML",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
    "de": "relogio = amb.depois(ja, 700);\n        amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));",
@@ -328,6 +322,48 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "    rodando = true;   /* Codex #1823",
    "para": "    /* Codex #1823"
+  },
+  {
+   "nome": "a categoria escolhida não vai",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "linha.ml.catML = cod || '';",
+   "para": "linha.ml.catML = '';"
+  },
+  {
+   "nome": "a categoria sem código calcula com a outra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!cod && escolhida) linha.ml.semCodigo = true;",
+   "para": "if (!cod && escolhida) linha.ml.semCodigo = false;"
+  },
+  {
+   "nome": "consulta antes de ter o código",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "        if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) return;",
+   "para": ""
+  },
+  {
+   "nome": "a categoria trocada enquanto vinha vale",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "          if (linha.ml.cat !== nome) return;",
+   "para": ""
+  },
+  {
+   "nome": "a marcada sem código segue na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "else if (!cod) { linha.ml.cat = ''; sel.value = ''; }",
+   "para": "else if (!cod) { linha.ml.cat = ''; }"
+  },
+  {
+   "nome": "o id do Bling não é resolvido",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return categoriaMLDoCadastro(x && x.id);",
+   "para": "return Promise.resolve('');"
+  },
+  {
+   "nome": "as margens abertas calculam sem o código",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (canal === 'ml' && row.ml && row.ml.semCodigo) {",
+   "para": "if (false) {"
   }
  ]
 }

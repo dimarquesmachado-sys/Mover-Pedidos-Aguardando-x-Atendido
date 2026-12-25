@@ -2961,7 +2961,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ligarEdicaoGrade();
     if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem,
       mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); },
-      codigoDaCategoria: function (nome) { return catMLDaCategoria(gradeLojaML.texto, nome); }, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
+      codigoDaCategoria: codigoMLDaCategoria, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
     montarDetalhes(wrap);
     margemDeVerdadeNaGrade(wrap);   /* 2.1.38: a MC em R$ e % de cada célula, vinda do servidor */
     atualizarContadorAcoes();
@@ -3006,6 +3006,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     return fetch('https://www.bling.com.br/Api/v3/categorias/lojas?idLoja=' + gradeLojaML.idLoja + '&idCategoriaProduto=' + idCategoria, { method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return esteiraCategoriaDoCadastro(j, gradeLojaML.idLoja, idCategoria); }).catch(function () { return ''; });
   }
+  /* a categoria escolhida na coluna do ML -> o codigo dela no ML: o id da lista, se ja e codigo do ML; senao, o "ID na loja" no Bling */
+  function codigoMLDaCategoria(nome) {
+    var c = catMLDaCategoria(gradeLojaML.texto, nome);
+    if (c) return Promise.resolve(c);
+    var x = (gradeCats[gradeLojaML.texto] || []).filter(function (k) { return k.nome === nome; })[0];
+    return categoriaMLDoCadastro(x && x.id);
+  }
   function cadastroDaLinha(row) {
     var lido = lerProdutoV3(row.idp).then(function (d) {
       var c = custoDoProdutoV3(d), kg = Number(d && d.pesoBruto);
@@ -3032,6 +3039,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         },
         consultar: function (precos) {
           return Promise.all(Object.keys(precos).map(function (canal) { return new Promise(function (ok) {
+            if (canal === 'ml' && row.ml && row.ml.semCodigo) { ok({ canal: canal, r: { ok: false, motivo: esteiraFaltaDaCategoria(row.ml) } }); return; }
+            if (canal === 'ml' && row.ml && row.ml.cat && !row.ml.catML) { ok({ canal: canal, r: { ok: false, motivo: 'buscando no Bling o codigo do ML da categoria' } }); return; }   /* quando chegar, a coluna manda refazer */
             if (!filaDaMargem().pedir(row.sku, canal, precos[canal], function (r) { ok({ canal: canal, r: r }); }, (row.ml && row.ml.catML) || '')) ok({ canal: canal, r: { ok: false, motivo: 'preco invalido' } });
           }); })).then(esteiraJuntarRespostas);
         },
