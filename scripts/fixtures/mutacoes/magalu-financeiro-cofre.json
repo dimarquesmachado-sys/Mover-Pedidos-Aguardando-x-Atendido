@@ -327,6 +327,24 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA);",
    "para": "const iniBloco = fimBloco - 15 * MS_DIA;"
+  },
+  {
+   "nome": "o resultado da coleta volta a ser o da gravação vazia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "resultado: coleta.resultado && typeof coleta.resultado === 'object' ? coleta.resultado : conta });",
+   "para": "resultado: conta });"
+  },
+  {
+   "nome": "resultado torto é aceito",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "resultado: coleta.resultado && typeof coleta.resultado === 'object' ? coleta.resultado : conta });",
+   "para": "resultado: coleta.resultado ? coleta.resultado : conta });"
+  },
+  {
+   "nome": "a coleta não informa o resultado dela",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    resultado: { novo: total.novo, atualizado: total.atualizado, igual: total.igual, mantido: total.mantido, recusado: total.recusado } });",
+   "para": "    });"
   }
  ]
 }

@@ -19,11 +19,10 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 193 fichas
+## Sem PR ainda — 192 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A005 | P1 | Mover | Uma falha de leitura no clique ainda permite cadastrar a mesma master duas vezes (R05) |  |
 | A009 | P1 | Mover | Um pedido atendido ilegível desaparece da proteção da aprovação |  |
 | A010 | P1 | Mover | Uma peça colocada na caixa do pedido A libera o pedido B (R03) |  |
 | A011 | P1 | Mover | A troca de caixa ainda permite contar e imprimir antes da reconferência (R03) |  |
@@ -217,7 +216,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 161 fichas
+## Tratadas — 162 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -225,6 +224,7 @@
 | A002 | P1 | Mover | O recibo da guarda não chega a outro aparelho que já tinha a nota aberta (R01) | [Mover #1778](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1778) (25/12) |
 | A003 | P1 | Mover | O detalhe incompleto de uma nota vira uma leitura definitiva | [Mover #1778](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1778) (25/12) |
 | A004 | P2 | Mover | A nota recebe “Tudo guardado” com produto sem identificação | [Mover #1440](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1440) (21/12) |
+| A005 | P1 | Mover | Uma falha de leitura no clique ainda permite cadastrar a mesma master duas vezes (R05) | [Mover #1781](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1781) (25/12) |
 | A006 | P2 | Mover | Juntar masters de capacidades diferentes remove a tarefa de medir (R06) | [Mover #1441](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1441) (21/12) |
 | A007 | P2 | Mover | Cadastro e contagem confirmam gravações que desaparecem na releitura | [Mover #1442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1442) (21/12) |
 | A008 | P1 | Mover | A busca por EAN pode direcionar a baixa a outro produto | [Mover #1418](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1418) (19/12) |
