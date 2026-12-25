@@ -127,7 +127,7 @@
   {
    "nome": "VAPT paga os 4%",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "    if (ENTREGA_SEM_OS_4.test(String(x.entrega))) { avisos.push('entrega por VAPT: sem os 4% (13 de 13 vendas vistas)'); return { ok: true, valor: 0, regra: 'abaixo_do_piso', avisos }; }\n",
+   "de": "    if (ENTREGA_SEM_OS_4.test(entrega)) { avisos.push('entrega por VAPT: sem os 4% (13 de 13 vendas vistas)'); return { ok: true, valor: 0, regra: 'abaixo_do_piso', avisos }; }\n",
    "para": ""
   },
   {
@@ -139,8 +139,14 @@
   {
    "nome": "sem saber a entrega cobra os 4%",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "    if (x.entrega == null || x.entrega === '') return { ok: false, motivo: 'sem_o_tipo_de_entrega' };\n",
+   "de": "    if (!entrega) return { ok: false, motivo: 'sem_o_tipo_de_entrega' };\n",
    "para": ""
+  },
+  {
+   "nome": "o rótulo da entrega não é aparado (só espaços cobra os 4%; ' VAPT ' também)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "String(x.entrega == null ? '' : x.entrega).trim();",
+   "para": "String(x.entrega == null ? '' : x.entrega);"
   },
   {
    "nome": "os 4% são arredondados por unidade",

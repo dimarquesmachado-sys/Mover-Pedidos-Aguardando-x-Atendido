@@ -110,6 +110,10 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
   /* desde julho, sem saber a entrega não há número (antes de julho não importa: era zero pra todas) */
   assert.deepStrictEqual(L({ entrega: undefined }), { ok: false, motivo: 'sem_o_tipo_de_entrega' });
   assert.strictEqual(L({ entrega: undefined, dia: '2026-05-01' }).valor, 0);
+  /* (Codex #1733) só espaços = não informado; o rótulo é aparado */
+  for (const e of ['   ', null, '\t']) assert.deepStrictEqual(L({ entrega: e }), { ok: false, motivo: 'sem_o_tipo_de_entrega' }, JSON.stringify(e));
+  for (const e of [' VAPT ', ' vapt envio próprio\n']) { const r = L({ entrega: e }); assert.ok(r.ok && r.valor === 0, JSON.stringify(e)); }
+  assert.strictEqual(L({ entrega: ' Agência Magalu ' }).valor, L({ entrega: 'Agência Magalu' }).valor);
 }
 
 /* 5) COPARTICIPAÇÃO, ITEM DE R$ 79 PRA CIMA — o valor cheio da tabela × o nível do mês explica 169 de 169 */
