@@ -301,8 +301,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/localizacoes-bling.js` — a relação das localizações do Bling por empresa: a foto que a varredura profunda do catálogo guarda, o que o painel grava depois e a planilha (por localização e por produto); (12/12) `textoDoWms` — o texto que o WMS grava no campo do Bling: as posições separadas por "/", até 50 caracteres (o que não cabe: "+N"), e "SEM ESTOQUE" quando o produto zerou em todos os lugares.
 - `lib/checkout/madeira-comissao.js` — a comissão do MadeiraMadeira pelo grupo do produto (a tabela do Portal + R$ 5 do Madeira Envios), completada na leitura do histórico quando o Bling não trouxe a dele; a regra é cópia fiel da tela (o teste compara letra por letra).
 - `lib/checkout/magalu-caca.js` — caça de vendas da Magalu: grava no histórico só o que falta (Magalu Full).
-- `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
-- `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
+- `lib/checkout/magalu-frete-pacote.js` — o frete PREVISTO do Magalu enquanto o real não vem, a regra única da venda do dia, do histórico, do backfill e da caça: 4% abaixo de R$ 79, a tabela oficial × o nível do mês da venda dali pra cima, a média do banco só no último caso; e o nível de despacho de cada loja, medido nas vendas do cofre.
+- `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): o banco por SKU (que aprende do cobrado), as medidas do cadastro e o previsto da venda do dia; a conta é de `magalu-frete-pacote`.
 - `lib/checkout/medida-produto.js` — a medida do produto do Bling (`dimensoes`, como veio) que o ciclo guarda no item, no componente do kit e no kit guardado (o 2º passo das ondas do WMS).
 - `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa (as amostras do status saem sem dado do comprador).
 - `lib/checkout/ml-billing-arquivo.js` — a fatura do ML guardada inteira em disco (sem dado do comprador): o período antigo é relido daqui, não do ML.

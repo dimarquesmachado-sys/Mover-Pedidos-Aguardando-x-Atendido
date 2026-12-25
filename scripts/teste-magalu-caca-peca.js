@@ -23,7 +23,7 @@ function cenario() {
     { code: 'M-JA', id: 'uuid-3', purchased_at: '2026-10-21T10:00:00Z', status: 'approved', total: 90, itens: [{ sku: 'SK1', qtd: 1, valor: 90 }] },
     { code: 'M-C', id: 'uuid-4', purchased_at: '2026-10-22T10:00:00Z', status: 'cancelled', total: 80, itens: [{ sku: 'SK2', qtd: 1, valor: 80 }] },
     { code: 'M-X', id: 'uuid-5', purchased_at: '2026-10-22T10:00:00Z', status: 'approved', total: 99999, itens: [{ sku: 'SK2', qtd: 1, valor: 99999 }] },
-    { code: 'M-REF', id: 'uuid-6', purchased_at: '2026-10-23T10:00:00Z', status: 'approved', total: 60, itens: [{ sku: 'SK2', qtd: 1, valor: 60 }] },
+    { code: 'M-REF', id: 'uuid-6', purchased_at: '2026-10-23T10:00:00Z', status: 'approved', total: 90, itens: [{ sku: 'SK2', qtd: 1, valor: 90 }] },   /* de R$ 79 pra cima e sem medida: vale a média do banco, como no antigo (a regra nova é de teste-magalu-frete-previsto) */
     { code: 'M-FORA', id: 'uuid-7', purchased_at: '2026-09-01T10:00:00Z', status: 'approved', total: 60, itens: [{ sku: 'SK2', qtd: 1, valor: 60 }] },
   ];
   const fetch = async (url) => {
