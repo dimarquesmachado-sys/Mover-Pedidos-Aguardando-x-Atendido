@@ -55,7 +55,7 @@ const indice = path.join(DATA, 'backup-devolucoes', 'fotos.json'), sha = (b) => 
     assert.strictEqual((await foto('good/ana/2.jpg', A)).s, 409, 'no meio do pacote não entra foto'); await BF.criar.fim;
     assert.deepStrictEqual(await tem(), { ok: true, tenho: { 'good/ana/1.jpg': 5000, [C]: 7000 }, guardando: false, erro: null }); assert.deepStrictEqual(sobra(), []);
     assert.ok(/^checkout-fotos-devolucoes-\d{4}-\d{2}$/.test(gh.tags[0]), gh.tags[0]);   /* fora do alcance da limpeza dos backups */
-    const p1 = gh.assets.get(1); assert.ok(/\.tar\.enc$/.test(p1.nome) && !p1.buf.includes(A.subarray(0, 40)) && !p1.buf.includes('good/ana'), 'sobe cifrado');
+    const p1 = gh.assets.get(1); assert.ok(/-[0-9a-f]{8}\.tar\.enc$/.test(p1.nome), 'nome único por pacote: ' + p1.nome); assert.ok(/\.tar\.enc$/.test(p1.nome) && !p1.buf.includes(A.subarray(0, 40)) && !p1.buf.includes('good/ana'), 'sobe cifrado');
     /* o que está lá volta de verdade, com o caminho de cada foto */
     fs.writeFileSync(path.join(DATA, 'x.enc'), p1.buf); await CIFRA.decifrarArquivo(path.join(DATA, 'x.enc'), SENHA, path.join(DATA, 'x.tar')); fs.mkdirSync(path.join(DATA, 'x')); execFileSync('tar', ['-xf', path.join(DATA, 'x.tar'), '-C', path.join(DATA, 'x')]);
     const dentro = JSON.parse(fs.readFileSync(path.join(DATA, 'x/fotos.json'), 'utf8')).fotos; assert.ok(fs.readFileSync(path.join(DATA, 'x', dentro[C].arquivo)).equals(B));
