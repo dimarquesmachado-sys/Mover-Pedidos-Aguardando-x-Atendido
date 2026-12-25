@@ -1722,6 +1722,7 @@ ${andamento}
       FRETE_DO_COMPRADOR: frete.length ? frete : 'nenhuma transação SHIPPING_COST',
       repasse: lido.repasse,                 /* sem o frete do comprador — é o líquido do portal */
       como_o_dashboard_le: lido,
+      CAMPOS_DO_PEDIDO: _camposDoPedido(alvo),   /* 25/12/2026: o que o pedido traz FORA das transações (pra achar o que diz que liquidou) */
       TODAS_TRANSACOES: resumo
     });
     return true;
@@ -2666,6 +2667,31 @@ async function coletarCancelados(empresa, dias, opcoes) {
 }
 
 
+/* 25/12/2026 — OS CAMPOS DO PEDIDO DA API FINANCEIRA, fora das transações (a sonda /magalu/financeiro). O pedido entregue sem
+   coparticipação não traz NENHUMA linha de frete (visto cru: 1583070110216561), então "o frete apareceu" não serve pra dizer
+   que liquidou — o que diz tem que estar no próprio pedido (situação, datas). Aqui sai o NOME de cada campo e, só dos
+   campos simples e curtos, o valor. Nada que possa ser de pessoa: campo com nome de cliente/documento/contato/endereço sai
+   só com o nome, e de objeto e lista saem só as chaves. */
+const _CAMPO_PESSOAL = /name|nome|document|cpf|cnpj|mail|phone|fone|address|endere|customer|buyer|client|recipient|receiver|zip|cep/i;
+function _camposDoPedido(pedido) {
+  const out = {};
+  if (!pedido || typeof pedido !== 'object') return out;
+  const umNivel = (obj, prefixo) => {
+    for (const k of Object.keys(obj).slice(0, 60)) {
+      if (k === 'transactions') continue;
+      const v = obj[k], nome = prefixo + k;
+      if (_CAMPO_PESSOAL.test(k)) { out[nome] = '(não mostrado)'; continue; }
+      if (v == null || typeof v === 'boolean' || typeof v === 'number') out[nome] = v;
+      else if (typeof v === 'string') out[nome] = v.length <= 40 ? v : '(texto de ' + v.length + ' caracteres)';
+      else if (Array.isArray(v)) out[nome] = '(lista de ' + v.length + ')';
+      else if (!prefixo) umNivel(v, k + '.');
+      else out[nome] = '(objeto: ' + Object.keys(v).slice(0, 20).join(', ') + ')';
+    }
+  };
+  umNivel(pedido, '');
+  return out;
+}
+
 /* ═══ 25/12/2026 — O COFRE DO FINANCEIRO (lib/magalu-financeiro-cofre) ═══════════════════════════════════════════════
    O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
    basta baixar 1 x e pronto … e criar tb uma rotina de sempre baixar e armazenar, pra ficar fácil de consultar".
@@ -2737,7 +2763,8 @@ async function cofreColetar(emp, de, ate, nome) {
     if (iniBloco <= ini) break;
     fimBloco = iniBloco;
   }
-  _cofre.guardarVarios(emp, [], { nome, de, ate, janelas: total.janelas, vistos: total.vistos, ok: true });
+  _cofre.guardarVarios(emp, [], { nome, de, ate, janelas: total.janelas, vistos: total.vistos, ok: true,
+    resultado: { novo: total.novo, atualizado: total.atualizado, igual: total.igual, mantido: total.mantido, recusado: total.recusado } });
   return total;
 }
 
@@ -2837,5 +2864,6 @@ async function cofreRotas(res, p, q) {
 }
 
 module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
+  camposDoPedido: _camposDoPedido,
   cofre: { coletar: cofreColetar, carga: cofreCarga, rotina: cofreRotina, disparar: cofreDisparar, estado: (e) => _cofreEstado[e] || null, diaBrasilia: cofreDiaBrasilia, lib: _cofre },
   _interno: { blingImportar, nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };

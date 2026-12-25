@@ -54,6 +54,15 @@ const SEM_SHARE = [tx('SALE', 'PRODUCT', 'CREDIT', 50), tx('COMMISSION', 'SERVIC
   const ss = resumirTransacoes(SEM_SHARE);
   assert.deepStrictEqual([ss.coparticipacao, ss.frete_liquidado, ss.coparticipacao_na_api, ss.repasse], [0, true, false, 37.60], 'frete liquidado sem SHIPPING_SHARE: coparticipação zero, e fica dito que a linha não veio');
 
+  /* 25/12/2026 — o pedido REAL entregue SEM coparticipação e com campanha (1583070110216561, VAPT, R$ 237,90), como a API o manda:
+     nenhuma linha de frete, e o desconto da campanha saindo (DISCOUNT) e voltando (PROMOTION) */
+  const CAMPANHA = [tx('PROMOTION', 'PERCENTAGE_DISCOUNT', 'CREDIT', 19.03, 'Reembolso ref.: Acelera Novembro Magalu - com 8% off'), tx('SALE', 'PRODUCT', 'CREDIT', 237.90), tx('FEES', 'PLATFORM', 'DEBIT', 5.00),
+    tx('DISCOUNT', 'PRODUCT', 'DEBIT', 19.03, 'Desconto do Item'), tx('FEES', 'PAYMENT_PROCESSING', 'DEBIT', 4.76), tx('COMMISSION', 'SERVICE', 'DEBIT', 7.61), tx('COMMISSION', 'TECHNOLOGY', 'DEBIT', 22.84)];
+  const cp = resumirTransacoes(CAMPANHA);
+  assert.deepStrictEqual([cp.desconto_item, cp.promocao_reembolso, cp.desconhecidas, cp.repasse], [19.03, 19.03, [], 197.69], 'a campanha tem nome próprio (não é "desconhecida"): o desconto do item e o reembolso do Magalu se anulam no repasse');
+  assert.deepStrictEqual([Math.round((cp.comissao + cp.mdr) * 100) / 100, cp.tarifa_fixa, Math.round((cp.comissao + cp.mdr) / cp.sale * 10000) / 100], [35.21, 5, 14.8], 'os serviços são 14,80% do preço CHEIO (R$ 237,90), não do preço com o desconto');
+  assert.deepStrictEqual([cp.coparticipacao, cp.frete_liquidado, cp.frete_comprador], [null, false, 0], 'e o pedido sem coparticipação NÃO traz linha de frete nenhuma: pelas transações não dá pra dizer que liquidou');
+  assert.deepStrictEqual([resumirTransacoes([tx('DISCOUNT', 'PRODUCT', 'DEBIT', 10)]).repasse, resumirTransacoes([tx('DISCOUNT', 'PRODUCT', 'CREDIT', 4), tx('DISCOUNT', 'PRODUCT', 'DEBIT', 10)]).desconto_item, resumirTransacoes([tx('PROMOTION', 'X', 'DEBIT', 3), tx('PROMOTION', 'X', 'CREDIT', 10)]).promocao_reembolso, GRANDE && resumirTransacoes(GRANDE).desconto_item], [-10, 6, 7, 0], 'o desconto sem reembolso SAI do repasse; cada um pelo sinal dele');
   const soShare = resumirTransacoes([tx('SALE', 'PRODUCT', 'CREDIT', 100), tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 35.90)]);
   assert.deepStrictEqual([soShare.coparticipacao, soShare.frete_liquidado, soShare.repasse], [35.90, true, 64.10], 'a linha de coparticipação sozinha já é frete liquidado');
   const estorno = resumirTransacoes(GRANDE.concat([tx('SHIPPING_SHARE', 'FREIGHT', 'CREDIT', 45.90)]));
@@ -107,10 +116,22 @@ function chamar(caminho) {
       const sonda = await chamar('/magalu/financeiro?empresa=' + emp + '&code=1589670113476665&desde=2026-11-20&ate=2026-11-30');
       assert.strictEqual(sonda.ok, true, emp + ': a sonda respondeu: ' + JSON.stringify(sonda).slice(0, 200));
       assert.deepStrictEqual([sonda.COPARTICIPACAO.length, sonda.COPARTICIPACAO[0].valor, sonda.FRETE_DO_COMPRADOR[0].valor, sonda.repasse], [1, 145.90, 239.90, 1458.32], emp + ': a sonda separa a coparticipação do frete do comprador e mostra o repasse do portal');
+      assert.deepStrictEqual([sonda.CAMPOS_DO_PEDIDO, JSON.stringify(sonda.CAMPOS_DO_PEDIDO).includes('transactions')], [{ 'extras.order_code': '1589670113476665', external_id: '1589670113476665' }, false], emp + ': a sonda mostra os campos do pedido (sem as transações)');
       assert.deepStrictEqual([sonda.como_o_dashboard_le.coparticipacao, sonda.saldo_liquido, sonda.FRETE], [145.90, undefined, undefined], emp + ': e mostra como o dashboard lê (sem o saldo antigo, que descontava o frete do comprador)');
       assert.ok(!/acesso-do-teste|segredo-do-teste/.test(JSON.stringify([lote, sonda])), emp + ': nenhuma credencial na resposta');
     }
   } finally { global.fetch = _fetch; }
+
+  /* a sonda mostra os campos do pedido FORA das transações — só nome e valor simples; nada de pessoa */
+  {
+    const c = magalu.camposDoPedido({ id: 'abc-123', status: 'DELIVERED', settled: true, total: 23790, liquidated_at: null, transactions: GRANDE, customer_name: 'Fulano de Tal', buyer: { document: '000' }, shipping_address: 'Rua X',
+      extras: { order_code: '1583070110216561', customer_email: 'a@b.c', delivery: { type: 'VAPT' }, tags: ['a', 'b'] }, notes: 'x'.repeat(41), items: [{ sku: 'A' }] });
+    assert.deepStrictEqual(c, { id: 'abc-123', status: 'DELIVERED', settled: true, total: 23790, liquidated_at: null, customer_name: '(não mostrado)', buyer: '(não mostrado)', shipping_address: '(não mostrado)',
+      'extras.order_code': '1583070110216561', 'extras.customer_email': '(não mostrado)', 'extras.delivery': '(objeto: type)', 'extras.tags': '(lista de 2)', notes: '(texto de 41 caracteres)', items: '(lista de 1)' },
+      'os campos do pedido: situação e datas aparecem; cliente, documento, contato e endereço NÃO; listas e objetos só dizem o que têm');
+    assert.ok(!/Fulano|a@b\.c|Rua X|000/.test(JSON.stringify(c)));
+    assert.deepStrictEqual([magalu.camposDoPedido(null), magalu.camposDoPedido('x')], [{}, {}]);
+  }
 
   /* ═══ C — o dashboard do dia ═══ */
   const hoje = new Date().toISOString().slice(0, 10);

@@ -1756,7 +1756,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         await abreQuadro();
         t.caixa.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
         t.clicar({ acao: 'cxnova-ok' }); await folga();
-        assert.deepStrictEqual([novas().length - n0, t.el('msgNova').textContent], [0, '⚠️ NADA foi enviado — este aparelho não conseguiu guardar o envio (armazenamento do navegador cheio ou bloqueado), e sem isso a caixa poderia ser cadastrada em dobro. Feche as outras abas e tente de novo, ou use outro aparelho.'],
+        assert.deepStrictEqual([novas().length - n0, t.el('msgNova').textContent], [0, '⚠️ NADA foi enviado — este aparelho não conseguiu ler ou guardar o envio (armazenamento do navegador cheio ou bloqueado), e sem isso a caixa poderia ser cadastrada em dobro. Feche as outras abas e tente de novo, ou use outro aparelho.'],
           'sem conseguir guardar: nada vai pro servidor, e a tela diz');
         t.caixa.localStorage.setItem = gravaDeVerdade;
         respNova = (p) => ({ ok: true, nova: 'CXM-000058', caixa: { codigo: 'CXM-000058', endereco: p.corpo.codigo, pecas: 12 } });
@@ -1788,6 +1788,10 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
         const doQuadro = vm.runInContext('pedidoNova', t.caixa);
         poe('cxoutraaba01');
         const n0 = novas().length;
+        /* 25/12 (Codex A005) a leitura do aparelho falha NESTE toque: nada vai, a tela avisa, e o envio da outra aba não é trocado */
+        { const g0 = ls.getItem; ls.getItem = () => { throw new Error('ilegível'); };
+          t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga(); ls.getItem = g0;
+          assert.deepStrictEqual([novas().length - n0, /NADA foi enviado/.test(t.el('msgNova').textContent), JSON.parse(ls.getItem('cxm_pendentes')).map((x) => x.pedido)], [0, true, ['cxoutraaba01']], '⚠️ não leu: não manda no escuro — ' + t.el('msgNova').textContent); }
         t.clicar({ acao: 'cxnova-ok' }); await folga(); await folga();
         const depois = vm.runInContext('pedidoNova', t.caixa);
         assert.deepStrictEqual([novas().length - n0, consultas().some((u) => u.endsWith('?pedido=cxoutraaba01')), /foi gravado: CXM-000061\. Se esta é OUTRA caixa igual, cadastre\./.test(t.el('msgNova').textContent), depois !== doQuadro && depois !== 'cxoutraaba01'],
