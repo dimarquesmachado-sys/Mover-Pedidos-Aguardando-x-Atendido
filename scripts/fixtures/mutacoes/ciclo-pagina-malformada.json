@@ -1,0 +1,32 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex, A019: uma página malformada do Bling não apaga a etiqueta anexada",
+ "testes": [
+  "scripts/teste-ciclo-pagina-malformada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "y1 a página malformada é fim da lista",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (ok && !paginaValida(data)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "y2 o pedido sem número passa",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "Array.isArray(d.data) && d.data.every((p) => p && /^\\d+$/.test(String(p.id)));",
+   "para": "Array.isArray(d.data);"
+  },
+  {
+   "nome": "y3 a empresa que não diz não confirma (o defeito da AMB e da GOOD)",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "o.confirmarSempre !== false;",
+   "para": "o.confirmarSempre === true;"
+  },
+  {
+   "nome": "y4 não tenta a página de novo",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "{ ok = false; console.log('[' + LOG + '] página ' + pagina + ' tentativa ' + tent + ': o Bling respondeu sem",
+   "para": "{ ok = false; tent = 9; console.log('[' + LOG + '] página ' + pagina + ' tentativa ' + tent + ': o Bling respondeu sem"
+  }
+ ]
+}
