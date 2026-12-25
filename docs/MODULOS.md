@@ -80,7 +80,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-presumido.js` — (23/12) a conta do IRPJ e da CSLL no Lucro Presumido (docs/NORTE-DRE-PRESUMIDO.md, P1): o adicional pela base, a presunção maior acima da quota do trimestre, a sobra dentro do ano, o acerto do 4º trimestre e a provisão do mês; pura, em inteiros.
 - `lib/dre-conta-imposto.js` — (24/12) a conta-corrente de cada imposto do Lucro Presumido: débito, crédito, saldo que passa de mês, guia paga (com a GNRE) e o que falta; as categorias fixas de guia e de crédito dos lançamentos (docs/NORTE-DRE-PRESUMIDO.md, P4b).
 - `lib/dre-exportar.js` — (24/12, D8) o mês do DRE pra contabilidade num .zip: a planilha (DRE, lançamentos, impostos, avisos) e os anexos.
-- `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão.
+- `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão; a diferença entra no 1º mês aberto como "Ajuste de MM/AAAA".
 - `lib/dre-ie.js` — (24/12) em que estados a empresa tem inscrição estadual e desde que dia, com o número (marcado na Configuração do DRE); separa o DIFAL das notas em GNRE por venda × guia do mês. Não muda o imposto.
 - `lib/dre-xml.js` — (24/12) lê o XML de um documento fiscal pro DRE (docs/NORTE-DRE-PRESUMIDO.md, P5a): NF-e item a item com o imposto destacado, cancelamento, CT-e com o tomador, nota de serviço nacional; sem CPF nem nome, recusa o que não fecha.
 - `lib/dre-notas-apurado.js` — (24/12) o imposto das vendas escrito nas notas (menos as devoluções) × o que a contabilidade apurou, com a diferença por imposto. Só compara: não muda o DRE.
@@ -131,6 +131,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
 - `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
 - `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra.
+- `lib/magalu-cobrancas.js` — (24/12) AS COBRANÇAS DO MAGALU, o motor numa peça só pras três empresas (`docs/MAGALU-COBRANCAS.md`): serviços do marketplace (o percentual do contrato sobre o preço cheio; o Pix de 28/01 a 12/04 com 1,04 ponto a menos), tarifa fixa por unidade (do produto) e coparticipação de frete por linha (abaixo de R$ 79: zero até junho e 4% desde julho na Agência; de R$ 79 pra cima: o valor cheio da faixa × o nível de Despacho no Prazo do mês); o que não se sabe devolve `ok:false` com o motivo. Conferida contra os 457 pedidos do Relatório de vendas da Girassol de 2026 (a régua em `scripts/fixtures/`).
 - `lib/magalu-financeiro-leitura.js` — o que cada transação do financeiro do Magalu é: a coparticipação (`SHIPPING_SHARE`), o frete do comprador (`SHIPPING_COST`, fora do repasse), a tarifa fixa e o repasse.
 - `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
 - `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
@@ -158,6 +159,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/empresas/`
 
+- `lib/empresas/empresas-das-ferramentas.js` — as empresas das Respostas Rápidas e do Frágil, tiradas do contrato: as três de sempre e as que ele liga neste serviço (Codex A322).
 - `lib/empresas/ficha-toolbox.js` — a entrada da empresa na Toolbox (`toolbox-extensao/tb-empresas.js`), tirada do contrato: é o que `scripts/empresa.js toolbox` escreve (Codex A322).
 - `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot; a seleção padrão deixa de fora a empresa que o contrato desliga neste serviço (`ativa_em`, Codex A328).
 

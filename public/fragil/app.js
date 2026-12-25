@@ -35,6 +35,7 @@ async function api(path, options = {}) {
 // ============================================================
 // ── 28/08: empresa ativa (multi-empresa) ─────────────────────────────
 const EMP_NOMES = { girassol: "Girassol", good: "GOOD Import", ambtotal: "AMBTotal" };
+function nomeEmp(e) { return EMP_NOMES[e] || getSession()?.nomesEmpresas?.[e] || e; }   /* 25/12/2026: a empresa nova traz o nome do contrato */
 function empresaAtiva() {
   const sess = getSession();
   const emps = sess?.empresas || [];
@@ -56,7 +57,7 @@ function montarSeletorEmpresa() {
   sel.style.cssText = "margin-right:12px;padding:6px 10px;border:2px solid #dee2e6;border-radius:8px;font-size:14px;font-weight:bold;";
   for (const e of emps) {
     const o = document.createElement("option");
-    o.value = e; o.textContent = EMP_NOMES[e] || e;
+    o.value = e; o.textContent = nomeEmp(e);
     if (e === empresaAtiva()) o.selected = true;
     sel.appendChild(o);
   }
@@ -389,7 +390,7 @@ async function executarBusca() {
     if (data.avisoEmpresa) {
       $("busca-info-total").textContent = `${data.total} resultado(s) · ⚠ ${data.avisoEmpresa}`;
     } else if (data.empresa) {
-      $("busca-info-total").textContent = `${data.total} resultado(s) no catálogo de ${EMP_NOMES[data.empresa] || data.empresa}`;
+      $("busca-info-total").textContent = `${data.total} resultado(s) no catálogo de ${nomeEmp(data.empresa)}`;
     } else {
       $("busca-info-total").textContent =
         `${data.total} resultado(s) · cache: ${cs.detalhesEmCache}/${cs.skusIndexados}` +
@@ -1043,7 +1044,7 @@ $("btn-zerar").addEventListener("click", async () => {
   if (_zerando) { status("Zeramento em andamento — aguarde.", false); return; }
   if (_carregandoEmpresa) { status("Aguarde terminar de carregar a empresa selecionada.", false); return; }
   const emp = empresaAtiva();
-  const nome = EMP_NOMES[emp] || emp;
+  const nome = nomeEmp(emp);
   const q = "?empresa=" + encodeURIComponent(emp);
   /* Codex #254: contar SKUs de verdade — preencherTabelaDoMapa({}) deixa UMA linha em
      branco, então contar <tr> dizia "1 SKU" numa lista já vazia. */
