@@ -47,7 +47,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { once } = require('events');
+const { spawn } = require('child_process');
 const fetch = require('node-fetch');
 
 const DATA_DIR      = process.env.BACKUP_DATA_DIR || '/data';
@@ -115,8 +116,32 @@ function dataDeHoje() {
   return new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 10);
 }
 
+/* 25/12: o tar rodava com spawnSync — o processo INTEIRO (as telas, os crons das três empresas) parava até ele acabar, e o que
+   estava marcado pras 03:00:00 se perdia sem aviso (a vigia do ML Full, #1786). Agora ele roda ao lado, com prioridade baixa.
+   Com o serviço vivo, um arquivo pode mudar ou sumir enquanto é lido: o tar avisa e sai com 1, mas o pacote está fechado e
+   inteiro — isso não é falha (é contado em `mudaram_durante`). Qualquer OUTRA linha, ou outro código de saída, é falha. */
+const AVISO_TAR = /: (file changed as we read it|File removed before we read it|File shrank by \d+ bytes?; padding with zeros)$/;
+function rodarTar(args, entrada) {
+  return new Promise((resolve, reject) => {
+    const p = spawn('tar', args, { stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });   /* LC_ALL: os avisos em inglês, os que AVISO_TAR conhece */
+    let resto = '', erros = '', avisos = 0;
+    const linha = (l) => { if (!l.trim()) return; if (AVISO_TAR.test(l)) avisos++; else if (erros.length < 2000) erros += l + '\n'; };
+    p.on('error', reject);
+    p.stderr.setEncoding('utf8');
+    p.stderr.on('data', (d) => { const ls = (resto + d).split('\n'); resto = ls.pop(); ls.forEach(linha); });
+    p.stdin.on('error', () => {});   /* o tar que morre antes de ler a lista: quem conta é o 'close' */
+    p.on('close', (codigo, sinal) => {
+      linha(resto);
+      if (codigo === 0 || (codigo === 1 && avisos && !erros)) return resolve({ avisos });
+      reject(new Error('falha no tar: ' + (erros.trim() || 'saiu com ' + (sinal || codigo)).slice(0, 300)));
+    });
+    try { os.setPriority(p.pid, 19); } catch (e) { /* sem permissão: roda na prioridade normal */ }
+    p.stdin.end(entrada || '');
+  });
+}
+
 // ── zipa o /data num .tar.gz temporário ─────────────────────────────────────
-function gerarTar(tipo) {
+async function gerarTar(tipo) {
   if (!fs.existsSync(DATA_DIR)) throw new Error('diretório ' + DATA_DIR + ' não existe');
   const nome = APELIDO + '-' + (tipo === 'essencial' ? 'essencial' : 'backup') + '-' + dataDeHoje() + '.tar.gz';
   const destino = path.join(os.tmpdir(), nome);
@@ -129,9 +154,10 @@ function gerarTar(tipo) {
   if (fora.length) args.push('--exclude-from=-');
   for (const e of EXCLUIR_EXTRA) args.push('--exclude=' + e);
   args.push('-czf', destino, '-C', pai, base);
-  const r = spawnSync('tar', args, { encoding: 'utf8', input: fora.length ? fora.join('\n') + '\n' : undefined, maxBuffer: 256 * 1024 * 1024 });
-  if (r.status !== 0) throw new Error('falha no tar: ' + String(r.stderr || r.error || '').slice(0, 300));
-  return { destino, nome, tamanho: fs.statSync(destino).size };
+  let r;
+  try { r = await rodarTar(args, fora.length ? fora.join('\n') + '\n' : ''); }
+  catch (e) { try { fs.unlinkSync(destino); } catch (e2) {} throw e; }   /* falhou no meio: não deixa pacote pela metade no tmp */
+  return { destino, nome, tamanho: fs.statSync(destino).size, mudaram: r.avisos };
 }
 
 // ── GitHub Releases API ─────────────────────────────────────────────────────
@@ -167,14 +193,20 @@ async function apagarAssetSeExiste(release, nomeAsset) {
 async function subirAsset(release, caminhoLocal, nomeAsset) {
   const url = `${UPLOADS}/repos/${REPO}/releases/${release.id}/assets?name=${encodeURIComponent(nomeAsset)}`;
   const stat = fs.statSync(caminhoLocal);
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: headers({ 'Content-Type': 'application/gzip', 'Content-Length': String(stat.size) }),
-    body: fs.createReadStream(caminhoLocal)
-  });
-  const b = await r.json().catch(() => null);
-  if (!r.ok) throw new Error('upload asset ' + r.status + ': ' + ((b && b.message) || 'erro'));
-  return b;
+  /* 25/12: o arquivo é ABERTO antes de chamar o GitHub. O upload que falhava na hora apagava o temporário antes de ele abrir, e o
+     erro do fluxo, sem ninguém ouvindo, derrubava o serviço */
+  const corpo = fs.createReadStream(caminhoLocal);
+  await once(corpo, 'open');
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/gzip', 'Content-Length': String(stat.size) }),
+      body: corpo
+    });
+    const b = await r.json().catch(() => null);
+    if (!r.ok) throw new Error('upload asset ' + r.status + ': ' + ((b && b.message) || 'erro'));
+    return b;
+  } finally { corpo.destroy(); }
 }
 
 // lista releases de backup (tags que começam com o prefixo do apelido)
@@ -203,7 +235,14 @@ async function limparAntigos() {
 }
 
 // ── o backup completo ───────────────────────────────────────────────────────
+/* 25/12: com o tar ao lado, um segundo pedido (o /run no meio do das 3h) escreveria no MESMO arquivo temporário — um por vez */
+let emAndamento = false;
 async function rodarBackup(origem, tipo) {
+  if (emAndamento) return { ok: false, em_andamento: true, erro: 'já há um backup rodando — espere terminar (veja /backup-github/health)' };
+  emAndamento = true;
+  try { return await _rodarBackup(origem, tipo); } finally { emAndamento = false; }
+}
+async function _rodarBackup(origem, tipo) {
   tipo = tipo === 'essencial' ? 'essencial' : 'completo';
   const t0 = Date.now();
   console.log('[BACKUP-GH] iniciando ' + tipo + ' (' + origem + ')...');
@@ -214,9 +253,9 @@ async function rodarBackup(origem, tipo) {
   }
   let tar = null;
   try {
-    tar = gerarTar(tipo);
+    tar = await gerarTar(tipo);
     const mb = tar.tamanho / 1048576;
-    console.log('[BACKUP-GH] tar ' + tipo + ': ' + tar.nome + ' (' + mb.toFixed(1) + ' MB)');
+    console.log('[BACKUP-GH] tar ' + tipo + ': ' + tar.nome + ' (' + mb.toFixed(1) + ' MB)' + (tar.mudaram ? ' · ' + tar.mudaram + ' arquivo(s) mudaram durante a cópia' : ''));
     if (mb > 2000) throw new Error('backup de ' + mb.toFixed(0) + ' MB passou de 2GB (limite do GitHub Releases). Use tipo=essencial ou storage externo.');
     /* 15/11 (Codex P2-8): cifra ANTES de qualquer chamada que grave no GitHub; sem chave, só com o dono dizendo que quer em claro */
     let envio = { caminho: tar.destino, nome: tar.nome, cifrado: false };
@@ -229,7 +268,7 @@ async function rodarBackup(origem, tipo) {
     await apagarAssetSeExiste(release, envio.nome);
     await subirAsset(release, envio.caminho, envio.nome);
     const apagados = await limparAntigos().catch(() => 0);
-    ultimo = { em: new Date().toISOString(), ok: true, tipo, arquivo: envio.nome, cifrado: envio.cifrado, destino_privado: true, tamanho_mb: +mb.toFixed(1), erro: null, apagados, duracao_s: +((Date.now() - t0) / 1000).toFixed(1) };
+    ultimo = { em: new Date().toISOString(), ok: true, tipo, arquivo: envio.nome, cifrado: envio.cifrado, destino_privado: true, tamanho_mb: +mb.toFixed(1), erro: null, apagados, mudaram_durante: tar.mudaram, duracao_s: +((Date.now() - t0) / 1000).toFixed(1) };
     console.log('[BACKUP-GH] ✓ ' + tag + ' · ' + envio.nome + ' · ' + ultimo.tamanho_mb + ' MB · ' + apagados + ' antigo(s) apagado(s) · ' + ultimo.duracao_s + 's');
   } catch (e) {
     const msg = String(e.message || e);
@@ -278,6 +317,7 @@ function routes(readBody) {
         /* 15/11 (Codex P2-8): o que protege o conteúdo — cifra configurada? destino conferido como privado? */
         cifra: chaveCifra() ? 'BACKUP_CHAVE definida (AES-256-GCM)' : (semCifraAutorizado() ? '⚠ EM CLARO por BACKUP_SEM_CIFRA=1' : '✗ sem BACKUP_CHAVE — o backup NÃO sobe até definir'),
         destino,
+        em_andamento: emAndamento,
         ultimo_backup: ultimo
       });
       return true;
@@ -299,7 +339,7 @@ function routes(readBody) {
     if ((method === 'POST' || method === 'GET') && p === '/backup-github/run') {
       const tipo = (urlObj.searchParams.get('tipo') || '').toLowerCase() === 'essencial' ? 'essencial' : 'completo';
       const r = await rodarBackup('manual', tipo);
-      json(r.ok ? 200 : 500, r);
+      json(r.ok ? 200 : (r.em_andamento ? 409 : 500), r);
       return true;
     }
 
