@@ -425,6 +425,24 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
     /* no limite: 28 dias responde 28 sem aviso; 29 avisa */
     const d28 = await olhosDe(dir, { MANIFEST_FILE: MAN, CONFERIDOS_FILE: CONF }).expedicao_do_galpao({ dias: 28 }), d29 = await olhosDe(dir, { MANIFEST_FILE: MAN, CONFERIDOS_FILE: CONF }).expedicao_do_galpao({ dias: 29 });
     assert.deepStrictEqual([d28.ultimos_dias.de, d28.avisos.some((a) => /Foram pedidos/.test(a)), d29.ultimos_dias.de, d29.avisos.some((a) => /Foram pedidos 29 dias/.test(a))], ['2026-10-18', false, '2026-10-18', true]);
+    /* 25/12: o pedido SEM NOTA FISCAL (lib/checkout/pedido-sem-nf) sai da fila e aparece à parte, como na tela; o cancelado já tratado
+       não aparece em nenhuma; sem a informação da nota, não prende */
+    {
+      const S = require('../lib/checkout/pedido-sem-nf'), T = require('../lib/checkout/rota-cancelados-tratar');
+      const d2 = novoDir(), M2 = path.join(d2, 'manifest.json'), C2 = path.join(d2, 'conferidos.json');
+      const p = (h, x) => Object.assign({ tem_etiqueta: true, marketplace: 'ml', visto_em: ha(h) }, x);
+      writeJson(M2, { 21: p(1, { tem_nf: true }), 22: p(60, { tem_nf: false }), 23: p(3, { tem_nf: false }), 24: p(4), 25: p(5, { tem_nf: false }), 26: p(6, { tem_nf: false }), 27: p(7, { tem_nf: true }), 28: { tem_etiqueta: false, visto_em: ha(8) }, 29: p(9, { tem_nf: false }) });
+      writeJson(C2, { 29: { conferido_em: '2026-11-14T13:00:00.000Z' } });
+      writeJson(path.join(d2, S.ARQUIVO), { 25: { por: 'admin', em: ha(1), motivo: 'teste' } });      /* liberado pelo admin: volta pra fila */
+      writeJson(path.join(d2, T.ARQ), { 26: { em: ha(1) }, 28: { em: ha(1) } });                       /* cancelados já tratados */
+      const antes = fs.readFileSync(M2, 'utf8');
+      const y = (await olhosDe(d2, { MANIFEST_FILE: M2, CONFERIDOS_FILE: C2 }).expedicao_do_galpao({})).agora;
+      assert.deepStrictEqual([y.esperando_conferencia.pedidos, y.esperando_conferencia.por_canal, y.esperando_conferencia.o_mais_antigo_espera_ha_horas], [4, { ml: 4 }, 7], 'a fila é 21, 24, 25 e 27');
+      assert.deepStrictEqual([y.presos_sem_nota_fiscal.pedidos, y.presos_sem_nota_fiscal.o_mais_antigo_espera_ha_horas, y.presos_sem_nota_fiscal.esperando_ha_mais_de_48h], [2, 60, 1], 'presos: 22 e 23');
+      assert.strictEqual(y.sem_etiqueta.pedidos, 0, 'o cancelado tratado não é pedido sem etiqueta');
+      assert.strictEqual(fs.readFileSync(M2, 'utf8'), antes, 'a consulta é só leitura');
+      assert.strictEqual(x.agora.presos_sem_nota_fiscal.pedidos, 0);
+    }
     /* arquivos vazios: fila zerada é fato (os arquivos existem pra esta loja) */
     writeJson(MAN, {}); writeJson(CONF, {});
     const v = await olhosDe(dir, { MANIFEST_FILE: MAN, CONFERIDOS_FILE: CONF }).expedicao_do_galpao({});

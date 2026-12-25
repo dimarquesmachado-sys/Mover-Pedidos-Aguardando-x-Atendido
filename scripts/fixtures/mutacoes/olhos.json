@@ -157,8 +157,8 @@
   {
    "nome": "o12 fila conta pedido ja conferido",
    "arquivo": "lib/checkout/chat-olhos.js",
-   "de": "const prontos = ids.filter((i) => man[i].tem_etiqueta && !conf[i]);",
-   "para": "const prontos = ids.filter((i) => man[i].tem_etiqueta);"
+   "de": "const comEtiqueta = ids.filter((i) => man[i].tem_etiqueta && !conf[i] && !jaCancelado.has(String(i)));",
+   "para": "const comEtiqueta = ids.filter((i) => man[i].tem_etiqueta && !jaCancelado.has(String(i)));"
   },
   {
    "nome": "o13 Full entra como sem etiqueta",
@@ -525,6 +525,30 @@
    "arquivo": "lib/checkout/chat-olhos.js",
    "de": "acaba - Date.now() < MINIMO_PRA_IR_AO_BLING_MS) semTempo++;",
    "para": "acaba - Date.now() <= 0) semTempo++;"
+  },
+  {
+   "nome": "z1 o preso sem nota conta como esperando conferencia",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "const prontos = comEtiqueta.filter((i) => !semNota.has(String(i)));",
+   "para": "const prontos = comEtiqueta;"
+  },
+  {
+   "nome": "z2 o cancelado tratado conta na fila",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "!conf[i] && !jaCancelado.has(String(i)));\n      /* 25/12",
+   "para": "!conf[i]);\n      /* 25/12"
+  },
+  {
+   "nome": "z3 o cancelado tratado conta como sem etiqueta",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "!man[i].aguardando_disp && !jaCancelado.has(String(i))",
+   "para": "!man[i].aguardando_disp"
+  },
+  {
+   "nome": "z4 os presos sem nota nao aparecem",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "comEtiqueta.filter((i) => semNota.has(String(i)))",
+   "para": "[]"
   }
  ]
 }
