@@ -140,6 +140,7 @@ let _bfGood = { estado: 'nunca rodou neste processo' };
    da AMB e da Girassol. A GOOD entrega o que é dela: como roda uma fatia (com o estado `_bfGood`) e quando está ocupada. */
 const _planoGood = require('../lib/checkout/backfill-plano-empresa').criar({
   empresa: 'good', cacheDir: CACHE_DIR, json, lerChaveAdmin,
+  validarSessao, ehAdmin: (nome) => ehAdmin(nome),   /* 24/12: a sessão de admin vale como a chave, como na Girassol e na AMB (/backfill-ano e /refazer-historico) */
   envPausa: 'GOOD_PLANO_PAUSA_MS',   /* respiro entre fatias (20 s) */
   /* Codex #696 r2: a fatia em curso aparece no _bfGood (como no runner antigo) — senão a rota manual
      do período passava pela guarda dela e respondia 202 pra um pedido que a trava recusaria */
