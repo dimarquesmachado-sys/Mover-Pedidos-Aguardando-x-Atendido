@@ -203,8 +203,8 @@
       if (!j || !j.alerta) return;
       var bk = document.createElement('span');
       bk.className = 'aviso-backup';
-      bk.textContent = '⚠️ Backup ' + (j.motivo === 'falhou' ? 'falhou' : 'parado') + (j.dias > 0 ? ' · ' + j.dias + (j.dias === 1 ? ' dia' : ' dias') + ' sem cópia' : '');
-      bk.title = 'A cópia de segurança dos dados não está saindo. O motivo está em /backup-github/health (com a ADMIN_KEY).';
+      bk.textContent = '⚠️ Backup ' + ({ falhou: 'falhou', nao_restaura: 'não restaura', sem_prova: 'sem prova de que restaura' }[j.motivo] || 'parado') + (j.dias > 0 ? ' · ' + j.dias + (j.dias === 1 ? ' dia' : ' dias') + ' sem cópia' : '');
+      bk.title = (/^(nao_restaura|sem_prova)$/.test(j.motivo) ? 'A cópia sai, mas a conferência de que ela volta não passou.' : 'A cópia de segurança dos dados não está saindo.') + ' O motivo está em /backup-github/health (com a ADMIN_KEY).';
       bk.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;background:#b91c1c;color:#fff;font-weight:bold;';
       bar.appendChild(bk);
     }).catch(function () { /* silencioso */ });
