@@ -250,6 +250,18 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": " z.getEntry(nome).header.method = 0;",
    "para": ""
+  },
+  {
+   "nome": "m42 a DAS some do roteador ao entrar o Financeiro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "UF_GRAVAR, VENDA, das.ENVIAR, notas.LER",
+   "para": "UF_GRAVAR, VENDA, notas.LER"
+  },
+  {
+   "nome": "m43 o Financeiro some do roteador",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!tela && !financas.TODAS.includes(p) && ![LER,",
+   "para": "if (!tela && ![LER,"
   }
  ]
 }

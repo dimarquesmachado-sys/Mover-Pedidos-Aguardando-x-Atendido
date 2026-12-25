@@ -66,6 +66,8 @@ const prep = (nome, conteudo) => F.preparar({ nome, conteudo }), poe = async (d,
   try {
     for (const [m, u] of [['GET', '/financas-ler'], ['GET', '/financas-arquivo?id=F1'], ['GET', '/financas-baixar?ano=2026'], ['POST', '/financas-mudar'], ['POST', '/financas-enviar']]) assert.strictEqual((await pede(m, u, { quem: 'zé' })).st, 404, u + ': quem não é admin não fica sabendo');
     assert.strictEqual((await pede('GET', '/financas', { quem: 'zé' })).st, 302);
+    /* as duas famílias de rotas na mesma guarda: a do Financeiro e a da DAS em PDF (auditoria 25/12, item 13 — uma não pode tirar a outra do roteador) */
+    assert.deepStrictEqual([(await pede('GET', '/financas-ler')).st, (await pede('GET', '/dre-das-enviar')).st, (await pede('GET', '/dre-das-enviar', { quem: 'zé' })).st, (await pede('GET', '/dre-notas-ler')).st, (await pede('GET', '/nao-existe')).st], [200, 405, 404, 200, undefined]);
     { const v = (await pede('GET', '/financas-ler')).corpo; assert.deepStrictEqual([v.ano, v.anos, v.hoje, v.docs, v.quadro, v.tirados], ['2026', ['2026'], '2026-12', [], [], []]); assert.strictEqual((await pede('GET', '/financas-ler?ano=26')).st, 400); assert.strictEqual((await pede('GET', '/financas-baixar?mes=2026-09')).st, 404); }
     const set = await banco('09'), r1 = await sobe('ago.pdf', set); assert.deepStrictEqual([r1.st, r1.corpo.arquivos], [200, [{ nome: 'ago.pdf', situacao: 'guardado', id: 'F1', de: '2026-09', ate: '2026-09', origem: 'banco-do-brasil', tipo: 'extrato', avisos: [], tirado: false }]]);
     assert.deepStrictEqual((await sobe('de novo.pdf', set)).corpo.arquivos.map((a) => [a.situacao, a.id]), [['ja', 'F1']]);
