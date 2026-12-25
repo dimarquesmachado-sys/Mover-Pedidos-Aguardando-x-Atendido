@@ -187,83 +187,95 @@
   {
    "nome": "v31 não guarda o antes",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": "if (antes.length) guardar(",
-   "para": "if (false) guardar("
+   "de": "      guardar(antes.map(",
+   "para": "      if (false) guardar(antes.map("
   },
   {
-   "nome": "v32 banco não apagou e diz que tirou",
+   "nome": "v32 a leva não tem limite de linhas",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "cabem + q > 500",
+   "para": "false"
+  },
+  {
+   "nome": "v33 sai linha que não está no antes",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "t.sai.ids.every((x) => copia.has(String(x)))",
+   "para": "true"
+  },
+  {
+   "nome": "v34 banco não apagou e diz que tirou",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "if (!d || !d.ok) { r.falhas",
    "para": "if (false) { r.falhas"
   },
   {
-   "nome": "v33 conserta sem pedir",
+   "nome": "v35 conserta sem pedir",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "q.consertar === true && plano",
    "para": "plano"
   },
   {
-   "nome": "v34 não refaz os números guardados",
+   "nome": "v36 não refaz os números guardados",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "res.tirou.tiradas && o.limparCache",
    "para": "false"
   },
   {
-   "nome": "v35 período escolhido mexe no aviso",
+   "nome": "v37 período escolhido mexe no aviso",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "rotina = !q.de && !q.ate",
    "para": "rotina = true"
   },
   {
-   "nome": "v36 já conferi não vale na noite seguinte",
+   "nome": "v38 já conferi não vale na noite seguinte",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "(a.cientes || []).filter((c) => chaves.has(c))",
    "para": "[]"
   },
   {
-   "nome": "v37 a página seguinte não é lida",
+   "nome": "v39 a página seguinte não é lida",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "out.push(...l); if (l.length < 1000) return out;",
    "para": "out.push(...l); return out;"
   },
   {
-   "nome": "v38 não li vira tudo certo",
+   "nome": "v40 não li vira tudo certo",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "if (!l) throw new Error('não li o histórico de vendas');",
    "para": "if (!l) return [];"
   },
   {
-   "nome": "v39 parado nunca avisa",
+   "nome": "v41 parado nunca avisa",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "h == null ? !!a.erro_em : h > 50",
    "para": "false"
   },
   {
-   "nome": "v40 duas conferências juntas",
+   "nome": "v42 duas conferências juntas",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "if (rodando) return",
    "para": "if (false) return"
   },
   {
-   "nome": "v41 a rota abre sem chave",
+   "nome": "v43 a rota abre sem chave",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "kV = lerChaveAdmin(req, urlObj), sV",
    "para": "kV = process.env.ADMIN_KEY, sV"
   },
   {
-   "nome": "v42 ver grava",
+   "nome": "v44 ver grava",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "consertar: cV === 'gravar'",
    "para": "consertar: true"
   },
   {
-   "nome": "v43 a tela não escapa o número",
+   "nome": "v45 a tela não escapa o número",
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "esc(canal)+' '+esc(c.loja)",
    "para": "esc(canal)+' '+c.loja"
   },
   {
-   "nome": "v44 a tela esconde o parado",
+   "nome": "v46 a tela esconde o parado",
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "(!n && !pr && !d.parado)",
    "para": "(!n && !pr)"

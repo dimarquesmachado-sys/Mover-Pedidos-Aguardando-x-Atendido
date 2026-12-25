@@ -133,6 +133,10 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)], { falha: (m) => m === onde });
     const c = novo(b, onde === 'guardar' ? { o: { guardarAntes: () => { throw new Error('disco cheio'); } } } : {}), r = await fazer(b, c).rodar({ consertar: true });
     assert.strictEqual(b.hist.length, 2, onde); assert.ok(onde === 'guardar' ? /disco cheio/.test(r.erro) : r.tirou.tiradas === 0 && r.tirou.falhas === 1 && fazer(b, c).estado().copias_presas === 1); }
+  for (const [q, linhas] of [[20, 51], [1, 1001]]) { /* muitas linhas: tudo o que sai está no "antes"; o que não couber inteiro não sai (Codex #1886) */
+    const ls = []; for (let i = 0; i < q; i++) { const c = String(2000000000000000 + i); ls.push(L('8' + i, c, 'ml', D, { valor_produto: 5000 })); for (let k = 0; k < linhas; k++) ls.push(L('ML-' + c, c, 'ml', E, { valor_produto: 1 })); }
+    const b = banco(ls), c = novo(b), r = await fazer(b, c).rodar({ consertar: true }), arq = path.join(c.dir, '_vigia-vendas-antes.jsonl'), n = fs.existsSync(arq) ? fs.readFileSync(arq, 'utf8').trim().split('\n').length : 0;
+    assert.deepStrictEqual([n, b.hist.length, r.tirou.tiradas, r.tirou.falhas], q === 20 ? [1020, 20, 20, 0] : [0, 1002, 0, 1]); }
   { /* mais de uma página */
     const b = banco(Array.from({ length: 2300 }, (_, i) => L(String(i), 'SHOPEE' + (10000 + i), 'shopee', D)).concat([L('9001', 'SHOPEE10005', 'shopee', E)]));
     const r = await fazer(b, novo(b)).rodar({}); assert.deepStrictEqual([r.linhas, r.casos.length], [2301, 1]); }
