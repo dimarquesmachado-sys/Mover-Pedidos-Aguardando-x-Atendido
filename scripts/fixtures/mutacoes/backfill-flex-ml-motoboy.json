@@ -55,14 +55,14 @@
   {
    "nome": "m9 motoboy negativo vira crédito",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_mbMl >= 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }",
-   "para": "{ frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }"
+   "de": "if (_mbMl >= 0) { frete = Math.round((_mbMl -",
+   "para": "{ frete = Math.round((_mbMl -"
   },
   {
    "nome": "m10 motoboy zero da ⚙️ fica ausente",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_mbMl >= 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }",
-   "para": "if (_mbMl > 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }"
+   "de": "if (_mbMl >= 0) { frete = Math.round((_mbMl -",
+   "para": "if (_mbMl > 0) { frete = Math.round((_mbMl -"
   },
   {
    "nome": "m11 a fonte do motoboy sai como real (bling)",
