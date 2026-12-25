@@ -129,7 +129,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(manifesto.background.scripts.includes('bg-margem.js') && manifesto.background.scripts.indexOf('tb-empresas.js') < manifesto.background.scripts.indexOf('bg-margem.js'), 'o fundo (Firefox) carrega o bg-margem.js depois da ficha das empresas');
   const bgRaiz = fs.readFileSync(path.join(DIR, 'bg-toolbox.js'), 'utf8');
   assert.ok(/importScripts\([^)]*'tb-empresas\.js'[^)]*'bg-margem\.js'\)/.test(bgRaiz), 'o service worker (Chrome/Edge) importa o bg-margem.js');
-  assert.ok(Number(manifesto.version.split('.')[2]) >= 38 || Number(manifesto.version.split('.')[1]) > 1 || Number(manifesto.version.split('.')[0]) > 2, 'a versão da Toolbox subiu (2.1.38 em diante): ' + manifesto.version);
+  assert.ok(Number(manifesto.version.split('.')[2]) >= 39 || Number(manifesto.version.split('.')[1]) > 1 || Number(manifesto.version.split('.')[0]) > 2, 'a versão da Toolbox subiu (2.1.38 em diante): ' + manifesto.version);
   const ct = fs.readFileSync(path.join(DIR, 'ct-esteira.js'), 'utf8');
   /* as chamadas são LINHAS de código (não um comentário): depois de desenhar a grade e depois de mexer no preço */
   assert.ok(/ligarEdicaoGrade\(\);\n\s*margemDeVerdadeNaGrade\(wrap\);/.test(ct), 'a grade pede a margem logo depois de desenhar');
@@ -166,6 +166,41 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       assert.strictEqual(cl.marg.textContent, 'MC …', 'a resposta do preço velho não é escrita enquanto a nova espera');
       rel[0](); presas[1](RESP); await new Promise((r) => setImmediate(r));
       assert.strictEqual(cl.marg.textContent, 'R$ 28,00 · 28%', 'a do preço novo é'); linhas[0].p.Shopee.preco = 95; }
+    /* 2.1.39 — o produto SEM anúncio: a célula manda o código da categoria do ML marcada no cadastro do Bling (catML), e
+       quando a categoria muda na grade o código muda junto (pelo id da lista da loja) */
+    { const msgs = []; const chr = { runtime: { lastError: null, sendMessage: (msg, cb) => { msgs.push(msg); setImmediate(() => cb(RESP)); } } };
+      const ls = [{ sku: 'NOVO', p: { 'Mercado Livre': { preco: 100, catML: 'MLB277421' }, Shopee: { preco: 90, catML: 'MLB277421' } } }];
+      const cats = { 'Mercado Livre': [{ id: 'MLB111', nome: 'Martelos' }, { id: '987654', nome: 'Sem código' }] };
+      const cola2 = new Function('gradeDados', 'gradeCats', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'esteiraMargemEspera', 'esteiraCategoriaMLDoVinculo', 'setTimeout', 'clearTimeout',
+        ct.slice(ini, fim) + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, catMLDaCategoria: catMLDaCategoria };');
+      const g = cola2(ls, cats, chr, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, CT.esteiraCategoriaMLDoVinculo, setTimeout, clearTimeout);
+      g.margemDeVerdadeNaCelula(celula('Mercado Livre'), 0); g.margemDeVerdadeNaCelula(celula('Shopee'), 0);
+      await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+      assert.deepStrictEqual(msgs.map((m) => [m.precos, m.categoria_ml]), [[{ ml: 100 }, 'MLB277421'], [{ shopee: 90 }, undefined]], 'a categoria do ML só vai na consulta do Mercado Livre');
+      assert.deepStrictEqual([g.catMLDaCategoria('Mercado Livre', 'Martelos'), g.catMLDaCategoria('Mercado Livre', 'Sem código'), g.catMLDaCategoria('Mercado Livre', 'Outra'), g.catMLDaCategoria('Shopee', 'Martelos')], ['MLB111', '', '', '']);
+      /* outra categoria = outra consulta (não reaproveita a resposta da categoria antiga) */
+      ls[0].p['Mercado Livre'].catML = 'MLB111'; g.margemDeVerdadeNaCelula(celula('Mercado Livre'), 0); await new Promise((r) => setImmediate(r));
+      assert.deepStrictEqual([msgs.length, msgs[2].categoria_ml], [3, 'MLB111']);
+      /* as três trocas de categoria da grade atualizam o código, e o seletor refaz a margem da célula */
+      assert.ok(/row\.p\[mk\]\.catML = catMLDaCategoria\(mk, sel\.value\);\n\s*margemDeVerdadeNaCelula\(sel\.closest \? sel\.closest\('\.g-cell'\) : null, 0\);/.test(ct));
+      assert.ok(ct.includes('c.cat = baseCat; c.catAlterada = true; c.catML = catMLDaCategoria(mk, baseCat);') && ct.includes('cd.cat = cm.cat; cd.catAlterada = true; cd.catML = catMLDaCategoria(mk, cm.cat);'));
+      assert.ok(ct.includes("marcML[il] = typeof esteiraCategoriaMLDoVinculo === 'function' ? esteiraCategoriaMLDoVinculo(c) : ''; }") && /cat: marc\[idLoja\] \|\| '',\n\s*catML: marcML\[idLoja\] \|\| ''/.test(ct)); }
+    /* o vínculo de categoria do Bling → o código do ML: só o que tem a cara de um código do ML */
+    { const V = CT.esteiraCategoriaMLDoVinculo;
+      assert.deepStrictEqual([V({ idLoja: 5, idCategoria: 'MLB277421', descricao: 'Pernas Mecânicas' }), V({ idCategoria: 998877, idCategoriaLoja: ' MLB5 ' }), V({ idCategoria: 12, qualquerCampo: 'MLB42', descricao: 'x' })], ['MLB277421', 'MLB5', 'MLB42']);
+      assert.deepStrictEqual([V({ idCategoria: 12345, descricao: 'MLB não é isso' }), V({ a: 'MLB1', b: 'MLB2' }), V({ a: 'MLB1', b: 'MLB1' }), V(null), V('MLB1'), V({ idCategoria: 'mlb1' }), V({ idCategoria: 'MLB' }), V({ idCategoria: 'MLB12x' })], ['', '', 'MLB1', '', '', '', '', '']); }
+    /* o fundo: a categoria vai na consulta só no formato do ML */
+    assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, 'MLB277421'), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100&categoria_ml=MLB277421');
+    for (const ruim of ['mlb1', 'MLB1&x=1', 'MLB', '', null, 123, 'MLB1 ']) assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, ruim), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100', String(ruim));
+    { let url = null; const r = await BG.tbMargemPedir({ sku: 'A', precos: { ml: 100 }, categoria_ml: 'MLB277421' }, { ler: async () => ({ tb_empresa: 'girassol', sceKey: 'k' }), ficha: () => ({ checkout: 'girassol-backup-offline' }), fetch: async (u) => { url = u; return { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+      assert.ok(r.ok && /&categoria_ml=MLB277421$/.test(url), url); }
+    /* a célula: categoria só PREVISTA leva o ≈; a do cadastro e a do anúncio, não */
+    { const base = { ok: true, classico: CONTA(33.65, 33.65), premium: CONTA(28.65, 28.65), avisos: ['SEM ANÚNCIO no ML com este SKU: a categoria é a que o ML PREVÊ pelo nome do produto — "Martelos" (MLB5678). Confira'] };
+      const tx = (extra) => CT.esteiraTextoDaMargem('ml', { ok: true, dados: { canais: { ml: Object.assign({}, base, extra) } } });
+      assert.strictEqual(tx({ sem_anuncio: true, categoria_prevista: { id: 'MLB5678', nome: 'Martelos' } }).texto, '≈C R$ 33,65 · 33,7%');
+      assert.ok(/PREVÊ pelo nome/.test(tx({ sem_anuncio: true, categoria_prevista: { id: 'MLB5678' } }).titulo));
+      assert.strictEqual(tx({ sem_anuncio: true, categoria_do_cadastro: 'MLB277421' }).texto, 'C R$ 33,65 · 33,7%');
+      assert.strictEqual(tx({ tipo_do_anuncio: 'gold_pro' }).texto, 'P R$ 28,65 · 28,7%'); }
     c.margemDeVerdadeNaCelula(null, 0); c.margemDeVerdadeNaGrade(null);   /* sem célula ou sem grade: não lança */
     /* sem a peça carregada (extensão velha em cache): a grade segue como antes, sem erro */
     const semPeca = cola(linhas, chromeFalso, undefined, undefined, undefined, undefined, setTimeout, clearTimeout); const cs = celula('Shopee');
@@ -176,5 +211,5 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(!/type\s*=\s*["']password/i.test(pagina + fs.readFileSync(path.join(DIR, 'bg-margem.js'), 'utf8')));
 
   _fim = true;
-  console.log('ok — Toolbox 2.1.38: a grade da Esteira mostra a margem de contribuição de verdade (R$ e %) — o fundo pergunta ao servidor com a chave no cabeçalho (nunca na página do Bling), a célula mostra o tipo do anúncio no ML e a conta inteira no mouse, o que falta é "MC ?" e não número, a fila não repete consulta e o preço mais novo vence');
+  console.log('ok — Toolbox 2.1.38: a grade da Esteira mostra a margem de contribuição de verdade (R$ e %) — o fundo pergunta ao servidor com a chave no cabeçalho (nunca na página do Bling), a célula mostra o tipo do anúncio no ML e a conta inteira no mouse, o que falta é "MC ?" e não número, a fila não repete consulta e o preço mais novo vence; 2.1.39: o produto sem anúncio vai com a categoria do ML marcada no cadastro do Bling, e a prevista leva o ≈');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
