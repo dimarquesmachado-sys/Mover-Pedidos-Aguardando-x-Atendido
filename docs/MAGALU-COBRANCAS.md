@@ -65,13 +65,23 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
   **cobrado mesmo quando o comprador paga frete**, com o desconto do nível de **"Despacho no Prazo" do mês** da loja:
   sem desconto, 25% ou 50%. Conferência: 169 de 169 explicados por "valor da tabela × nível", com **um nível só por mês**.
   - Nível da Girassol em 2026: jan 50% · fev, mar, abr sem · mai, jun 25% · jul, ago 50% · set sem · out 50% · nov sem.
-  - **A tabela subiu em 01/07/2026.** Valores cheios vistos — até junho: 35,90 · 40,90 · 42,90 · 50,90 · 77,90 · 98,90 ·
-    111,90 · 134,90. Desde julho: 35,90 · 40,90 · 42,90 · 44,90 · 46,90 · 50,90 · 54,90 · 84,90 · 120,90 · 145,90
-    (mesmo produto: 42,90 → 46,90; 50,90 → 54,90; 77,90 → 84,90; 111,90 → 120,90).
-  - **As faixas de peso da tabela nova não são conhecidas** (falta a tabela oficial do portal). Por isso a peça não
-    converte peso em valor: recebe o **valor cheio daquele produto** (visto no último pedido real dele) e aplica o nível.
+  - **Desde 01/07/2026 são DUAS tabelas, pelo preço do item**: de R$ 79 a R$ 199 (os valores de antes) e acima de R$ 199 (mais cara). A
+    oficial, por faixa de peso (até 0,5 · 1 · 2 · 5 · 9 · 13 · 17 · 23 · 30 kg … acima de 200), está em `lib/magalu-cobrancas.js`
+    (`TABELA_OFICIAL`) — da página do Universo Magalu que o dono mandou em 25/12/2026:
+    https://universo.magalu.com/blog/artigo/mudancapoliticacoparticipacao
+    Conferida com as vendas de julho a novembro: 65 de 66 linhas caem na coluna do preço delas. (Antes esta página dizia "a tabela subiu",
+    porque a mesma perna mecânica de mais de R$ 199 passou de 77,90 pra 84,90; os itens até R$ 199 não mudaram.)
+  - **O peso é o maior entre o real e o cubado** (cm³ ÷ 1.000.000 × 167): a perna mecânica de 7,3 kg conta 8,75 kg pela caixa.
+  - Desde agosto só há dois níveis: **sem desconto** ou **50%** (despacho no prazo acima de 97%). O de 25% acabou.
+  - **Full**: 25% do valor cheio de R$ 79 a R$ 199, 30% acima de R$ 199, e 3% do preço abaixo de R$ 79 (nas coletas, 4%).
+  - **Mercado, Suplementos e Pet Shop**: isentos abaixo de R$ 199; acima, a tabela de cima.
 - Pedido com um item barato e um caro: 4% do barato + a tabela do caro (R$ 40 e um de tabela 54,90 no nível 50%: 1,60 + 27,45 = 29,05).
 - Duas unidades do mesmo produto pesado sobem de faixa (perna mecânica: 1 un. 84,90; 2 un. 145,90).
+
+### Na calculadora da Esteira (25/12/2026)
+`lib/magalu-margem.js`: o percentual do contrato, a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
+faz; o que não é certo aparece com ≈ e o porquê. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+venda nossa mostra).
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)
 
@@ -146,7 +156,8 @@ sempre baixar e armazenar".
    produto × nível do mês) em vez da tabela antiga.
 7. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
-8. A tabela oficial de coparticipação (as faixas de peso) e o nível de Despacho no Prazo do mês corrente.
+8. O frete PREVISTO do dashboard (`lib/checkout/magalu-frete.js`) passar pra tabela oficial e pro nível medido: ele ainda usa a tabela velha e
+   um nível fixo. (A tabela oficial entrou em `lib/magalu-cobrancas.js` em 25/12/2026.)
 9. O cofre ler o relatório do Magalu direto do Financeiro (só as colunas de valor), quando a tela existir — depende do #1796.
 
 ## 6. Como conferir de novo

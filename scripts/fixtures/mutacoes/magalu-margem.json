@@ -1,0 +1,194 @@
+{
+ "origem": "25/12/2026 — o Magalu na calculadora, com a tabela oficial de coparticipação",
+ "testes": [
+  "scripts/teste-magalu-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a divisa de R$ 199 inclui o de cima",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "return (preco > TETO_DA_FAIXA_DO_MEIO ? TABELA_OFICIAL.acima_de_199 : TABELA_OFICIAL.de_79_a_199)[i];",
+   "para": "return (preco >= TETO_DA_FAIXA_DO_MEIO ? TABELA_OFICIAL.acima_de_199 : TABELA_OFICIAL.de_79_a_199)[i];"
+  },
+  {
+   "nome": "uma tabela só",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "return (preco > TETO_DA_FAIXA_DO_MEIO ? TABELA_OFICIAL.acima_de_199 : TABELA_OFICIAL.de_79_a_199)[i];",
+   "para": "return TABELA_OFICIAL.de_79_a_199[i];"
+  },
+  {
+   "nome": "o fim da faixa cai na de cima",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "(t) => kg <= t + 1e-9",
+   "para": "(t) => kg < t"
+  },
+  {
+   "nome": "a tabela nova vale antes de julho",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "!dia || dia < TABELA_NOVA_DESDE) return null;",
+   "para": "!dia) return null;"
+  },
+  {
+   "nome": "abaixo de R$ 79 entra na tabela",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "preco == null || preco < PISO_DA_TABELA || kg == null",
+   "para": "preco == null || kg == null"
+  },
+  {
+   "nome": "o Full paga a da coleta",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (dia >= TABELA_NOVA_DESDE && ENTREGA_FULL",
+   "para": "if (false && ENTREGA_FULL"
+  },
+  {
+   "nome": "o Full de cima com 25%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "FULL_DE_CIMA = 0.30",
+   "para": "FULL_DE_CIMA = 0.25"
+  },
+  {
+   "nome": "o Full abaixo de R$ 79 com 4%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "PCT_ABAIXO_DO_PISO_FULL = 3",
+   "para": "PCT_ABAIXO_DO_PISO_FULL = 4"
+  },
+  {
+   "nome": "só o peso real",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "Math.max(real || 0, cubado || 0)",
+   "para": "(real || cubado || 0)"
+  },
+  {
+   "nome": "a cubagem de outro",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "CUBAGEM = 167",
+   "para": "CUBAGEM = 200"
+  },
+  {
+   "nome": "o peso vence o valor visto",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (cheio == null && x.pesoKg != null)",
+   "para": "if (x.pesoKg != null)"
+  },
+  {
+   "nome": "os valores não olham o preço",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (_num(preco) != null) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "condições: vale venda velha",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "r.dia >= desde && ",
+   "para": ""
+  },
+  {
+   "nome": "condições: cancelada conta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "&& r.cancelado !== true ",
+   "para": ""
+  },
+  {
+   "nome": "condições: uma venda basta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "MIN_VENDAS = 3",
+   "para": "MIN_VENDAS = 1"
+  },
+  {
+   "nome": "condições: sem maioria escolhe",
+   "arquivo": "lib/magalu-margem.js",
+   "de": " && n * 2 >= lista.length",
+   "para": ""
+  },
+  {
+   "nome": "condições: duas unidades são tarifa",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "doDia.includes(r.tarifa_fixa)",
+   "para": "r.tarifa_fixa > 0"
+  },
+  {
+   "nome": "nível: o mês mais velho",
+   "arquivo": "lib/magalu-margem.js",
+   "de": ".sort().reverse()",
+   "para": ".sort()"
+  },
+  {
+   "nome": "nível: mês dividido vale",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "n > 0 && n * 3 >= l.length * 2",
+   "para": "n > 0"
+  },
+  {
+   "nome": "nível: não liquidado conta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "!r.liquidado || ",
+   "para": ""
+  },
+  {
+   "nome": "nível: item barato conta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "!(r.venda >= M.PISO_DA_TABELA) || ",
+   "para": ""
+  },
+  {
+   "nome": "sem contrato presume",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "if (!loja.pct) falta.push(",
+   "para": "if (false) falta.push("
+  },
+  {
+   "nome": "sem peso segue",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "if (naTabela && pesoKg == null) falta.push(",
+   "para": "if (false) falta.push("
+  },
+  {
+   "nome": "a tarifa por item não entra",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "(servicos.valor + porItem)",
+   "para": "(servicos.valor)"
+  },
+  {
+   "nome": "não diz que a tarifa é incerta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "  incerto.push('tarifa de '",
+   "para": "  avisos.push('tarifa de '"
+  },
+  {
+   "nome": "não diz que não sabe o nível",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "if (!loja.nivel) incerto.push(",
+   "para": "if (!loja.nivel) avisos.push("
+  },
+  {
+   "nome": "não diz que o nível é de outro mês",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "else if (loja.nivel.mes !== o.dia.slice(0, 7)) incerto",
+   "para": "else if (false) incerto"
+  },
+  {
+   "nome": "não diz que falta a caixa",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "else if (!(o.cm3 > 0)) incerto",
+   "para": "else if (false) incerto"
+  },
+  {
+   "nome": "não diz que falta o peso",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "if (!(o.pesoG > 0)) incerto",
+   "para": "if (false) incerto"
+  },
+  {
+   "nome": "sem o nível dá o desconto",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "loja.nivel ? loja.nivel.valor : 'sem'",
+   "para": "loja.nivel ? loja.nivel.valor : '50'"
+  },
+  {
+   "nome": "os registros do cofre não são cópia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "Object.values(abrir(emp).pedidos).map((r) => Object.assign({}, r))",
+   "para": "Object.values(abrir(emp).pedidos)"
+  }
+ ]
+}

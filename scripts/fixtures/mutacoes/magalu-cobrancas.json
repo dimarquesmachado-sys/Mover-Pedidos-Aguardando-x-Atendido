@@ -151,8 +151,8 @@
   {
    "nome": "os 4% são arredondados por unidade",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "return { ok: true, valor: _r(Math.round(_c(preco) * un * PCT_ABAIXO_DO_PISO / 100 + 1e-6)), regra",
-   "para": "return { ok: true, valor: _r(Math.round(_c(preco) * PCT_ABAIXO_DO_PISO / 100 + 1e-6) * un), regra"
+   "de": "Math.round(_c(preco) * un * pct / 100 + 1e-6)",
+   "para": "Math.round(_c(preco) * pct / 100 + 1e-6) * un"
   },
   {
    "nome": "sem o nível do mês vale 50% (o erro do dashboard)",
@@ -199,20 +199,20 @@
   {
    "nome": "a tabela nova perde os R$ 84,90",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "50.90, 54.90, 84.90, 120.90, 145.90]",
-   "para": "50.90, 54.90, 120.90, 145.90]"
+   "de": "acima_de_199: [38.90, 44.90, 46.90, 54.90, 84.90,",
+   "para": "acima_de_199: [38.90, 44.90, 46.90, 54.90, 84.80,"
   },
   {
    "nome": "a tabela antiga volta a ter R$ 40,80 (o valor errado do código antigo)",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "  ate_2026_06: [35.90, 40.90, 42.90,",
-   "para": "  ate_2026_06: [35.90, 40.80, 42.90,"
+   "de": "ate_2026_06: [35.90, 40.90,",
+   "para": "ate_2026_06: [35.90, 40.80,"
   },
   {
    "nome": "a tabela antiga volta a ter R$ 98,00 (o valor errado do código antigo)",
    "arquivo": "lib/magalu-cobrancas.js",
-   "de": "77.90, 98.90, 111.90, 134.90],",
-   "para": "77.90, 98.00, 111.90, 134.90],"
+   "de": "ate_2026_06: [35.90, 40.90, 42.90, 50.90, 77.90, 98.90,",
+   "para": "ate_2026_06: [35.90, 40.90, 42.90, 50.90, 77.90, 98.00,"
   },
   {
    "nome": "explicar o cobrado ignora o nível",

@@ -101,10 +101,10 @@
    "para": "classico: tipos.gold_pro, premium: tipos.gold_special,"
   },
   {
-   "nome": "o Magalu ganha número",
+   "nome": "o volume da embalagem não chega no Magalu",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "else if (canal === 'magalu') out.canais.magalu = { ok: false, preco,",
-   "para": "else if (canal === 'magalu') out.canais.magalu = { ok: true, mc: 0, preco,"
+   "de": "cm3: x.cm3, aliquota: x.aliquota",
+   "para": "aliquota: x.aliquota"
   },
   {
    "nome": "a regra recebe 2 unidades",
@@ -327,6 +327,24 @@
    "arquivo": "lib/margem-do-produto.js",
    "de": "avisos.push((a.incompleta ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'",
    "para": "avisos.push((false ? 'nenhum anúncio ativo ENTRE OS VISTOS deste SKU'"
+  },
+  {
+   "nome": "o cofre é lido de outra empresa",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": ".registros(EMPRESA), hoje)",
+   "para": ".registros('girassol'), hoje)"
+  },
+  {
+   "nome": "cofre ilegível derruba a conta",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    catch (e) { return {}; }\n",
+   "para": "    catch (e) { throw e; }\n"
+  },
+  {
+   "nome": "lê o cofre sem precisar",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "lojaMagalu: precos.magalu != null ? lojaMagalu(D, hoje) : null",
+   "para": "lojaMagalu: lojaMagalu(D, hoje)"
   }
  ]
 }
