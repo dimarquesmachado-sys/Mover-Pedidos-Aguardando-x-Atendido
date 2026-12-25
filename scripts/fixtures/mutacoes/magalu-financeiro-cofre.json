@@ -1,0 +1,302 @@
+{
+ "origem": "25/12/2026 — o cofre do financeiro do Magalu (o dono: 'basta baixar 1 x e pronto … criar tb uma rotina de sempre baixar e armazenar'): a peça, a coleta da API, a carga do relatório da Girassol e as rotas",
+ "testes": [
+  "scripts/teste-magalu-financeiro-cofre.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o LU- do relatório não é tirado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": ".trim().replace(/^LU-/i, '');",
+   "para": ".trim();"
+  },
+  {
+   "nome": "código com letra é aceito",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "return /^\\d{6,25}$/.test(s) ? s : null;",
+   "para": "return s ? s : null;"
+  },
+  {
+   "nome": "fonte desconhecida é aceita",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "  if (!FONTES.includes(b.fonte)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "a prévia ganha coparticipação zero",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "coparticipacao: liquidado ? (copart == null ? 0 : copart) : null,",
+   "para": "coparticipacao: copart == null ? 0 : copart,"
+  },
+  {
+   "nome": "liquidado sem coparticipação fica nulo",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "coparticipacao: liquidado ? (copart == null ? 0 : copart) : null,",
+   "para": "coparticipacao: liquidado ? copart : null,"
+  },
+  {
+   "nome": "o repasse perde o sinal",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "? null : cent(b.repasse),",
+   "para": "? null : cent(Math.abs(b.repasse)),"
+  },
+  {
+   "nome": "as cobranças ficam negativas",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "? null : cent(Math.abs(Number(v))));",
+   "para": "? null : cent(Number(v)));"
+  },
+  {
+   "nome": "o dia fora do formato é guardado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "dia: DIA_OK.test(String(b.dia || '')) ? String(b.dia) : null,",
+   "para": "dia: b.dia ? String(b.dia) : null,"
+  },
+  {
+   "nome": "cancelado fora do formato vira falso",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "cancelado: b.cancelado === true ? true : (b.cancelado === false ? false : null),",
+   "para": "cancelado: b.cancelado === true,"
+  },
+  {
+   "nome": "os serviços perdem a intermediação",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "servicos: cent((Number(r.comissao) || 0) + (Number(r.mdr) || 0)),",
+   "para": "servicos: cent(Number(r.comissao) || 0),"
+  },
+  {
+   "nome": "a API liquida pelo campo errado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "liquidado: r.frete_liquidado === true, cancelado: null,",
+   "para": "liquidado: true, cancelado: null,"
+  },
+  {
+   "nome": "a prévia desfaz o liquidado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "if (atual.liquidado && !novo.liquidado) vence = false;",
+   "para": "if (false) vence = false;"
+  },
+  {
+   "nome": "o relatório vence a API liquidada",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio');",
+   "para": "vence = true;"
+  },
+  {
+   "nome": "a API não vence o relatório",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio');",
+   "para": "vence = false;"
+  },
+  {
+   "nome": "o liquidado não substitui a prévia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    else vence = true;  ",
+   "para": "    else vence = false; "
+  },
+  {
+   "nome": "o que ficou não aprende o dia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "      if (comp.dia == null && novo.dia != null) comp.dia = novo.dia;\n",
+   "para": ""
+  },
+  {
+   "nome": "o que ficou não aprende o cancelado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "      if (comp.cancelado == null && novo.cancelado != null) comp.cancelado = novo.cancelado;\n",
+   "para": ""
+  },
+  {
+   "nome": "o novo perde o dia que já se sabia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    if (fica.dia == null && atual.dia != null) fica.dia = atual.dia;\n",
+   "para": ""
+  },
+  {
+   "nome": "o novo perde o cancelado que já se sabia",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    if (fica.cancelado == null && atual.cancelado != null) fica.cancelado = atual.cancelado;\n",
+   "para": ""
+  },
+  {
+   "nome": "o igual é regravado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "return igual(fica, atual) ? { fica: atual, desfecho: 'igual' } : { fica, desfecho: 'atualizado' };",
+   "para": "return { fica, desfecho: 'atualizado' };"
+  },
+  {
+   "nome": "o cofre ilegível vira vazio",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    catch (err) { throw new Error('magalu-financeiro-cofre: o cofre de ' + e + ' existe e não pôde ser lido — não mexo nele'); }",
+   "para": "    catch (err) { return { pedidos: {}, coletas: {} }; }"
+  },
+  {
+   "nome": "o formato errado é aceito",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "!dados.pedidos || typeof dados.pedidos !== 'object' || Array.isArray(dados.pedidos)) {",
+   "para": "false) {"
+  },
+  {
+   "nome": "a empresa vira caminho",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    if (!EMPRESA_OK.test(e)) throw new Error('magalu-financeiro-cofre: empresa inválida');\n",
+   "para": ""
+  },
+  {
+   "nome": "o recusado não é contado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "if (!cod || !novo) { conta.recusado++; continue; }",
+   "para": "if (!cod || !novo) { continue; }"
+  },
+  {
+   "nome": "a coleta não é registrada",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "if (coleta && typeof coleta === 'object' && coleta.nome) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o resumo conta prévia como liquidado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "      if (r.liquidado) out.liquidados++;",
+   "para": "      out.liquidados++;"
+  },
+  {
+   "nome": "o resumo junta os meses",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "const mes = r.dia ? r.dia.slice(0, 7) : 'sem_dia';",
+   "para": "const mes = r.dia ? r.dia.slice(0, 4) : 'sem_dia';"
+  },
+  {
+   "nome": "o dia é o de UTC",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  return new Date(ms - 3 * 3600000).toISOString().slice(0, 10);",
+   "para": "  return new Date(ms).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "a janela começa à meia-noite de UTC",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  const ini = Date.parse(de + 'T03:00:00Z'); ",
+   "para": "  const ini = Date.parse(de + 'T00:00:00Z'); "
+  },
+  {
+   "nome": "as janelas deixam buraco",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    fimBloco = iniBloco - 1000;\n  }\n  _cofre.guardarVarios(emp, [], { nome,",
+   "para": "    fimBloco = iniBloco - 3600000;\n  }\n  _cofre.guardarVarios(emp, [], { nome,"
+  },
+  {
+   "nome": "a resposta que não é 200 é engolida",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      if (r.status !== 200) throw new Error('a API financeira respondeu ' + r.status + ' na janela '",
+   "para": "      if (r.status !== 200 && r.status !== 500 && r.status !== 429) throw new Error('a API financeira respondeu ' + r.status + ' na janela '"
+  },
+  {
+   "nome": "o corpo sem lista vira janela vazia",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      if (!Array.isArray(arr)) throw new Error('a API financeira respondeu sem a lista de pedidos');",
+   "para": "      if (!Array.isArray(arr)) { acabou = true; break; }"
+  },
+  {
+   "nome": "a página cheia não pede a seguinte",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      if (arr.length < 50) { acabou = true; break; }\n      offset += 50;",
+   "para": "      if (arr.length <= 50) { acabou = true; break; }\n      offset += 50;"
+  },
+  {
+   "nome": "a janela que estoura é dada como completa",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!acabou) throw new Error('a janela '",
+   "para": "    if (false) throw new Error('a janela '"
+  },
+  {
+   "nome": "a coleta que falhou fica registrada",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  const total = { janelas: 0, vistos: 0, novo: 0, atualizado: 0, igual: 0, mantido: 0, recusado: 0 };\n",
+   "para": "  const total = { janelas: 0, vistos: 0, novo: 0, atualizado: 0, igual: 0, mantido: 0, recusado: 0 };\n  _cofre.guardarVarios(emp, [], { nome, de, ate, ok: true });\n"
+  },
+  {
+   "nome": "o created_at não vale como dia",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "o.purchased_at || (o.extras && o.extras.purchased_at) || o.created_at);",
+   "para": "o.purchased_at || (o.extras && o.extras.purchased_at));"
+  },
+  {
+   "nome": "o período invertido é aceito",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "!_DIA_RE.test(String(ate)) || de > ate) throw new Error('período inválido (de/ate em AAAA-MM-DD)');",
+   "para": "!_DIA_RE.test(String(ate))) throw new Error('período inválido (de/ate em AAAA-MM-DD)');"
+  },
+  {
+   "nome": "a carga entra toda vez",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (_cofre.coletaDe(emp, 'relatorio:' + nome)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "a carga entra como API",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "Object.assign({}, p, { fonte: 'relatorio' })",
+   "para": "Object.assign({}, p, { fonte: 'api' })"
+  },
+  {
+   "nome": "a carga de uma empresa entra em outra",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "n.startsWith('relatorio-' + emp + '-')",
+   "para": "n.startsWith('relatorio-')"
+  },
+  {
+   "nome": "duas coletas da mesma empresa ao mesmo tempo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  if (st && st.rodando) return { disparou: false, motivo: 'já tem uma coleta desta empresa em andamento' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o erro da coleta some do estado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": ".catch((e) => { novo.erro = String((e && e.message) || e).slice(0, 200);",
+   "para": ".catch((e) => { novo.erro = null;"
+  },
+  {
+   "nome": "a rotina coleta empresa não conectada",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!st || !st.refresh_token) { out[emp] = { pulou: 'não conectada ao Magalu' }; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a rotina refaz o histórico toda vez",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      const jaTemHistorico = !!_cofre.coletaDe(emp, 'api_historico');",
+   "para": "      const jaTemHistorico = false;"
+  },
+  {
+   "nome": "a diária relê 30 dias",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const COFRE_DIAS_DA_DIARIA = 60; ",
+   "para": "const COFRE_DIAS_DA_DIARIA = 30; "
+  },
+  {
+   "nome": "o histórico começa em outra data",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const COFRE_DESDE_API = '2026-05-05';",
+   "para": "const COFRE_DESDE_API = '2026-06-05';"
+  },
+  {
+   "nome": "a rota aceita code inválido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "        if (!_cofreLib.codigoLimpo(code)) { json(res, 400, { ok: false, erro: 'code inválido' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a rota de coleta aceita período torto",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!_DIA_RE.test(de) || !_DIA_RE.test(ate) || de > ate) { json(res, 400,",
+   "para": "    if (false) { json(res, 400,"
+  },
+  {
+   "nome": "o resumo do mês conta prévia como liquidado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "      if (r.liquidado) m.liquidados++;",
+   "para": "      m.liquidados++;"
+  }
+ ]
+}
