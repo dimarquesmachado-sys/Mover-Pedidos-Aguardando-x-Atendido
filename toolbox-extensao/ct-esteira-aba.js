@@ -63,7 +63,10 @@
         amb.set(o).catch(function () { acabar({ ok: false, motivo: 'a extensão não conseguiu mandar o pedido' }); });
       });
     }
-    /* a lista atende os pedidos da grade que ELA abriu. `conferir(plano)` → '' ou o motivo da recusa; `executar(plano, modo)` */
+    /* a lista atende os pedidos das grades que ELA abriu (uma por token). `conferir(plano)` → '' ou o motivo da recusa;
+       `executar(plano, modo)` → Promise. Um pedido por vez na aba inteira (Codex #1823): a vaga é reservada ANTES de responder e
+       só solta quando a execução acaba ou falha — duas grades salvando juntas punham dois robôs na mesma tela. */
+    var reservada = false;
     function atender(token, conferir, executar) {
       var feitos = {};
       amb.aoMudar(function (m) {
@@ -71,10 +74,13 @@
         if (!p || !p.id || feitos[p.id] || !(amb.agora() < Number(p.vence))) return;
         feitos[p.id] = true;
         var motivo = '';
-        try { motivo = Array.isArray(p.plano) && p.plano.length ? conferir(p.plano) : 'o pedido veio sem nada pra salvar'; } catch (e) { motivo = 'a aba da lista não conseguiu conferir o pedido'; }
+        if (reservada) motivo = 'a aba da lista ainda está salvando o que veio de outra grade. Espere terminar e salve de novo';
+        else try { motivo = Array.isArray(p.plano) && p.plano.length ? conferir(p.plano) : 'o pedido veio sem nada pra salvar'; } catch (e) { motivo = 'a aba da lista não conseguiu conferir o pedido'; }
+        var minha = !motivo; if (minha) reservada = true;
+        var soltar = function () { if (minha) reservada = false; };
         var o = {}; o[RESP + token] = { id: p.id, ok: !motivo, motivo: motivo || '', em: amb.agora() };
         /* só executa depois que a resposta foi gravada: se ela não chega, a grade diz "nada foi salvo" — e tem que ser verdade */
-        amb.set(o).then(function () { if (!motivo) executar(p.plano, p.modo); }, function () { /* sem resposta, sem execução */ });
+        amb.set(o).then(function () { if (minha) return executar(p.plano, p.modo); }, function () { /* sem resposta, sem execução */ }).then(soltar, soltar);
       });
     }
     return { novoToken: novoToken, guardar: guardar, ler: ler, pedirSalvar: pedirSalvar, atender: atender };

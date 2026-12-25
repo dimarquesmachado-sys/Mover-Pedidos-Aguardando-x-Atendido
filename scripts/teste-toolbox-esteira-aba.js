@@ -37,7 +37,7 @@ const TK = 'abcdefghij0123456789', PLANO = [{ idp: '101', sku: 'A', itens: [{}] 
     assert.deepStrictEqual(await grade.pedirSalvar(TK, PLANO, 'sincronizar'), { ok: true }); await volta();
     assert.deepStrictEqual(feitos, [[PLANO, 'sincronizar']]); assert.deepStrictEqual(Object.keys(m.g), [], 'pedido e resposta não ficam guardados');
     /* o mesmo pedido chegando de novo não executa duas vezes */
-    const ped = { id: 'x1', plano: PLANO, modo: 'salvar', vence: 1e15 }; await m.amb.set({ ['esteira_grade_pedido_' + TK]: ped }); await m.amb.set({ ['esteira_grade_pedido_' + TK]: ped }); await volta(); assert.strictEqual(feitos.length, 2);
+    const ped = { id: 'x1', plano: PLANO, modo: 'salvar', vence: 1e15 }; await m.amb.set({ ['esteira_grade_pedido_' + TK]: ped }); await volta(); await volta(); await m.amb.set({ ['esteira_grade_pedido_' + TK]: ped }); await volta(); assert.strictEqual(feitos.length, 2);
     /* pedido de outra grade não é desta lista */
     await m.amb.set({ esteira_grade_pedido_outrotoken000000: ped }); await volta(); assert.strictEqual(feitos.length, 2); }
   /* recusa: o motivo volta e nada roda */
@@ -55,6 +55,19 @@ const TK = 'abcdefghij0123456789', PLANO = [{ idp: '101', sku: 'A', itens: [{}] 
   /* a resposta que não pôde ser gravada: a grade vai dizer "não salvou", então NÃO executa */
   { const m = mundo(), feitos = []; A.criarEsteiraAba(m.amb).atender(TK, () => '', () => feitos.push(1)); m.falhar(/resposta/); const p = A.criarEsteiraAba(m.amb).pedirSalvar(TK, PLANO, 'salvar'); await volta(); await m.andar(A.ESPERA_MS); assert.strictEqual((await p).ok, false); assert.deepStrictEqual(feitos, []);
     m.falhar(/pedido/); assert.match((await A.criarEsteiraAba(m.amb).pedirSalvar(TK, PLANO, 'salvar')).motivo, /não conseguiu mandar/); }
+  /* (Codex #1823) duas grades da MESMA lista salvando juntas: a 2ª é recusada até a 1ª acabar — mesmo se ela falhar */
+  { const m = mundo(), lista = A.criarEsteiraAba(m.amb), TK2 = 'zzzzzzzzzz0123456789', rodou = []; let acabar;
+    for (const tk of [TK, TK2]) lista.atender(tk, () => '', () => { rodou.push(tk); return new Promise((ok, erro) => { acabar = { ok, erro }; }); });
+    const g = A.criarEsteiraAba(m.amb), [r1, r2] = await Promise.all([g.pedirSalvar(TK, PLANO, 'salvar'), g.pedirSalvar(TK2, PLANO, 'salvar')]);
+    assert.ok(r1.ok && !r2.ok && /ainda está salvando/.test(r2.motivo)); assert.deepStrictEqual(rodou, [TK]);
+    await volta(); assert.strictEqual((await g.pedirSalvar(TK2, PLANO, 'salvar')).ok, false, 'a recusada não solta a vaga da que está salvando');
+    acabar.erro(new Error('o robô caiu')); await volta(); assert.strictEqual((await g.pedirSalvar(TK2, PLANO, 'salvar')).ok, true, 'a vaga volta mesmo com falha');
+    acabar.ok(); await volta(); m.falhar(/resposta/); const p = g.pedirSalvar(TK, PLANO, 'salvar'); await volta(); await m.andar(A.ESPERA_MS); await p; m.falhar(null); assert.strictEqual((await g.pedirSalvar(TK, PLANO, 'salvar')).ok, true, 'a resposta que não saiu também solta a vaga'); }
+  /* a grade não aceita edição enquanto espera (e, aceita, não destrava) */
+  assert.ok(/_salvandoNaLista = true;\n\s*gradeTravar\(true\);/.test(ct) && /if \(!rs\.ok\) \{ gradeTravar\(false\);/.test(ct) && (ct.match(/gradeTravar\(false\)/g) || []).length === 1);
+  { const i = ct.indexOf('  function gradeTravar(sim) {'), f = ct.indexOf('\n  }\n', i) + 5, els = {}; ['gradeWrap', 'gradeAcoes', 'gradeSalvarBox'].forEach((k) => { els[k] = { style: {} }; });
+    const tr = new Function('document', ct.slice(i, f) + 'return gradeTravar;')({ getElementById: (k) => els[k] }); tr(true); assert.ok(Object.values(els).every((e) => e.inert === true)); tr(false); assert.ok(Object.values(els).every((e) => e.inert === false)); }
+  assert.ok(/async function rodarRoboPreenchimento\(plano\) \{\n\s*rodando = true;/.test(ct) && /return executarPlanoDaGrade\(plano, modo\); \}\);/.test(ct), 'o robô se diz ocupado desde o início, e a vaga espera ele acabar');
   /* o fundo: só mexe na aba que pediu, e só se é a de produtos do Bling */
   { const f = []; const abas = { update: (id, o) => f.push(['update', id, o]), remove: (id) => f.push(['remove', id]) }; const q = (url, id) => ({ url, tab: { id, url } }), B = 'https://www.bling.com.br/produtos.php?esteira_grade=' + TK;
     assert.deepStrictEqual([F.tbEsteiraAba({ tipo: 'TB_ESTEIRA_ABA', acao: 'frente' }, q(B, 5), abas), F.tbEsteiraAba({ tipo: 'TB_ESTEIRA_ABA', acao: 'fechar' }, q(B, 6), abas)], [true, true]);
@@ -62,7 +75,7 @@ const TK = 'abcdefghij0123456789', PLANO = [{ idp: '101', sku: 'A', itens: [{}] 
     assert.deepStrictEqual(f, [['update', 5, { active: true }], ['remove', 6]]); }
   /* a cola: abre outra aba, barrada abre aqui; a aba da grade manda a LISTA salvar; a lista confere as linhas */
   assert.ok(/nova = window\.open\(esteiraUrlDaGrade\(location\.origin, token\), '_blank'\);/.test(ct) && /\n    montarGrade\(ids, fotos\);\n  }/.test(ct));
-  assert.ok(/if \(_tokenDaAba\) \{[^}]*\n\s*if \(_salvandoNaLista\) return;[\s\S]{0,400}aba\(\)\.pedirSalvar\(_tokenDaAba, plano, modo\);[\s\S]{0,120}if \(!rs\.ok\) \{ gradeAviso\('NAO foi salvo: '/.test(ct));
+  assert.ok(/if \(_tokenDaAba\) \{[^}]*\n\s*if \(_salvandoNaLista\) return;[\s\S]{0,600}aba\(\)\.pedirSalvar\(_tokenDaAba, plano, modo\);[\s\S]{0,120}if \(!rs\.ok\) \{ gradeTravar\(false\); gradeAviso\('NAO foi salvo: '/.test(ct));
   { const i = ct.indexOf('  function conferirPlanoDaAba(plano) {'), j = ct.indexOf('  /* a aba da GRADE: le', i); assert.ok(i > 0 && j > i);
     const faz = (rodando, ocupado, ids) => new Function('rodando', 'ocupado', 'document', ct.slice(i, j) + 'return conferirPlanoDaAba;')(rodando, ocupado, { getElementById: (x) => (ids.includes(x) ? {} : null) });
     assert.deepStrictEqual([faz(false, false, ['101'])(PLANO), /outra operacao/.test(faz(true, false, ['101'])(PLANO)), /outra operacao/.test(faz(false, true, ['101'])(PLANO)), /nao esta mais mostrando A\./.test(faz(false, false, [])(PLANO))], ['', true, true, true]); }

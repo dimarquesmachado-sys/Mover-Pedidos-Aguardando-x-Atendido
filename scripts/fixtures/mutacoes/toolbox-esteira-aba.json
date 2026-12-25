@@ -14,14 +14,14 @@
   {
    "nome": "a recusa executa assim mesmo",
    "arquivo": "toolbox-extensao/ct-esteira-aba.js",
-   "de": "if (!motivo) executar(p.plano, p.modo);",
-   "para": "executar(p.plano, p.modo);"
+   "de": "if (minha) return executar(p.plano, p.modo);",
+   "para": "return executar(p.plano, p.modo);"
   },
   {
    "nome": "executa mesmo sem conseguir responder",
    "arquivo": "toolbox-extensao/ct-esteira-aba.js",
-   "de": "function () { /* sem resposta, sem execução */ });",
-   "para": "function () { executar(p.plano, p.modo); });"
+   "de": "function () { /* sem resposta, sem execução */ })",
+   "para": "function () { return executar(p.plano, p.modo); })"
   },
   {
    "nome": "o pedido vencido é executado",
@@ -104,8 +104,8 @@
   {
    "nome": "a recusa é tratada como salva",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "      if (!rs.ok) { gradeAviso(",
-   "para": "      if (false) { gradeAviso("
+   "de": "      if (!rs.ok) { gradeTravar(false);",
+   "para": "      if (false) { gradeTravar(false);"
   },
   {
    "nome": "aba barrada não abre a grade",
@@ -286,6 +286,48 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "if (_cadastros[idp] === eu) delete _cadastros[idp];",
    "para": ""
+  },
+  {
+   "nome": "duas grades salvam juntas",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (minha) reservada = true;",
+   "para": ""
+  },
+  {
+   "nome": "a falha prende a vaga",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": ".then(soltar, soltar);",
+   "para": ".then(soltar);"
+  },
+  {
+   "nome": "a vaga é solta antes de acabar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return executarPlanoDaGrade(plano, modo); });",
+   "para": "executarPlanoDaGrade(plano, modo); });"
+  },
+  {
+   "nome": "a recusada solta a vaga da outra",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (minha) reservada = false;",
+   "para": "reservada = false;"
+  },
+  {
+   "nome": "a grade aceita edição enquanto espera",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      gradeTravar(true);",
+   "para": ""
+  },
+  {
+   "nome": "a recusa deixa a grade travada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "{ gradeTravar(false); gradeAviso('NAO foi salvo",
+   "para": "{ gradeAviso('NAO foi salvo"
+  },
+  {
+   "nome": "o robô só se diz ocupado depois",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    rodando = true;   /* Codex #1823",
+   "para": "    /* Codex #1823"
   }
  ]
 }

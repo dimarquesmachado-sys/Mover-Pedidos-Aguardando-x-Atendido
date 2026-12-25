@@ -1134,6 +1134,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   }
 
   async function rodarRoboPreenchimento(plano) {
+    rodando = true;   /* Codex #1823: marcado JA — os 400 ms do hook deixavam outra operacao comecar por cima */
     pingarHook();
     await espera(400);
     if (!hookAtivo) {
@@ -1144,9 +1145,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       log('ERRO: page-hook.js nao detectado. A esteira agora tem 3 ARQUIVOS - adicione o page-hook.js na pasta, recarregue a extensao e de F5.', 'erro');
       /* Codex #238 r3 (P1): o return vazio virava {falhas:0} no caller — que anunciava
          gravado e SINCRONIZAVA preco de quem nunca gravou. Abortar e falha TOTAL. */
+      rodando = false;
       return { ok: 0, falhas: plano.reduce(function (s, p) { return s + p.itens.length; }, 0), skusFalhos: plano.map(function (p) { return p.sku; }) };
     }
-    rodando = true;
     pararPedido = false;
     atualizarBotoes();
     var okT = 0, falhaT = 0;
@@ -2394,7 +2395,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       var nova = null;
       try { nova = window.open(esteiraUrlDaGrade(location.origin, token), '_blank'); } catch (e) { nova = null; }
       if (nova) {
-        aba().atender(token, conferirPlanoDaAba, function (plano, modo) { pedirAoFundoDaAba('frente'); executarPlanoDaGrade(plano, modo); });
+        aba().atender(token, conferirPlanoDaAba, function (plano, modo) { pedirAoFundoDaAba('frente'); return executarPlanoDaGrade(plano, modo); });
         log('Grade aberta em outra aba com ' + ids.length + ' SKU(s). Deixe esta aba aberta: e nela que a grade salva.', 'ok');
         minimizarPainel();
         return;
@@ -3755,10 +3756,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (_tokenDaAba) {   /* 2.1.40: a grade esta em aba propria — quem grava e a aba da LISTA (o robo clica nas linhas dela) */
       if (_salvandoNaLista) return;
       _salvandoNaLista = true;
+      gradeTravar(true);   /* Codex #1823: o plano ja foi — o que se digitasse agora ficaria fora dele e sumiria com a aba */
       gradeAviso('Mandando pra aba da lista de produtos salvar...');
       var rs = await aba().pedirSalvar(_tokenDaAba, plano, modo);
       _salvandoNaLista = false;
-      if (!rs.ok) { gradeAviso('NAO foi salvo: ' + rs.motivo + '.'); return; }
+      if (!rs.ok) { gradeTravar(false); gradeAviso('NAO foi salvo: ' + rs.motivo + '.'); return; }
       gradeTemAlteracao = false;
       gradeAviso('A aba da lista esta salvando: acompanhe la. Esta aba pode ser fechada.');
       pedirAoFundoDaAba('fechar');
@@ -3767,6 +3769,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     await executarPlanoDaGrade(plano, modo);
   }
   var _salvandoNaLista = false;
+  /* a grade aparece mas nao aceita clique nem digitacao (o Fechar continua). Aceito pela lista, ela NAO destrava: o que esta na
+     tela ja foi pro plano, e salvar de novo gravaria duas vezes. */
+  function gradeTravar(sim) {
+    ['gradeWrap', 'gradeAcoes', 'gradeSalvarBox'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.inert = !!sim; el.style.opacity = sim ? '.55' : ''; } });
+  }
 
   async function executarPlanoDaGrade(plano, modo) {
     var totalItens = 0; plano.forEach(function (p) { totalItens += p.itens.length; });
