@@ -232,6 +232,18 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (ehMes(k)) s.add(k); return ' # '; }); };",
    "para": "if (ehMes(k)) s.add(k); return m[0]; }); };"
+  },
+  {
+   "nome": "m39 o zip do download sai com o CRC zerado",
+   "arquivo": "lib/zip-armazenado.js",
+   "de": "h.writeUInt32LE(crc, 14);",
+   "para": "h.writeUInt32LE(0, 14);"
+  },
+  {
+   "nome": "m40 o índice do zip aponta o lugar errado",
+   "arquivo": "lib/zip-armazenado.js",
+   "de": "c.writeUInt32LE(e.onde, 42);",
+   "para": "c.writeUInt32LE(0, 42);"
   }
  ]
 }

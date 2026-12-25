@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('crypto');
 /* O ARQUIVO DO FINANCEIRO (25/12/2026 — F1 de docs/NORTE-FINANCAS.md), com o código de produção. Arquivos inventados.
    A: que arquivo é, de quem e de que mês · B: guardar, repetir, mudar, tirar · C: o quadro do ano · D: o disco · E: as rotas · F: a tela e a ligação */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { Readable } = require('stream'), Zip = require('adm-zip'), { PDFDocument, StandardFonts } = require('pdf-lib');
@@ -60,7 +61,7 @@ const prep = (nome, conteudo) => F.preparar({ nome, conteudo }), poe = async (d,
   /* ═══ E ═══ */
   const dir = pasta(), logs = [], log = console.log; console.log = (...a) => logs.push(a.join(' '));
   const rota = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, x) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(x)); }, readBody: async (q) => q.corpo, validarSessao: (k) => k, lerChaveAdmin: () => null, marca: { LOGO: 'x', PREFIXO: '/g', NOME: 'Loja' }, souAdmin: (q) => q === 'chefe', CACHE_DIR: dir, ligado: true, agora: () => T0 });
-  const pede = async (metodo, u, o) => { o = o || {}; const req = o.arquivo ? Readable.from([o.arquivo]) : {}, res = { h: {}, writeHead: (st, h) => { res.st = st; Object.assign(res.h, h); }, end: (b) => { res.fim = b; }, setHeader: () => {} };
+  const pede = async (metodo, u, o) => { o = o || {}; const req = o.arquivo ? Readable.from([o.arquivo]) : {}, res = { h: {}, writeHead: (st, h) => { res.st = st; Object.assign(res.h, h); }, write: (c) => { (res.p = res.p || []).push(c); return true; }, end: (b) => { res.fim = res.p ? Buffer.concat(res.p.concat(b || [])) : b; }, setHeader: () => {} };
     req.headers = Object.assign({ cookie: o.quem || 'chefe', host: 'x', origin: 'http://x' }, o.arquivo ? { 'content-length': String(o.arquivo.length), 'x-financas': o.dito === undefined ? encodeURIComponent(JSON.stringify({ nome: o.nome })) : o.dito } : {}); req.corpo = o.corpo; await rota(req, res, new URL('http://x/g' + u), metodo); return res; };
   const sobe = (nome, arquivo, o) => pede('POST', '/financas-enviar', Object.assign({ nome, arquivo }, o));
   try {
@@ -81,7 +82,7 @@ const prep = (nome, conteudo) => F.preparar({ nome, conteudo }), poe = async (d,
       const z = await pede('GET', '/financas-baixar?mes=2026-09'); assert.deepStrictEqual([z.st, new Zip(z.fim).getEntries().map((e) => e.entryName)], [200, ['Banco do Brasil/ago.pdf']]); const y = await pede('GET', '/financas-baixar?ano=2026'); assert.deepStrictEqual(new Zip(y.fim).getEntries().map((e) => e.entryName).sort(), ['2026-09/Banco do Brasil/ago.pdf', '2026-10/Banco do Brasil/Banco_do_Brasil_Outubro_2026_Extrato.pdf', '2026-11/Mercado Pago/Relatório_MPago_Novembro_2026.xlsx']);
       { const e = pasta(), r2 = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, x) => { res.st = st; res.corpo = x; }, readBody: async (q) => q.corpo, validarSessao: (k) => k, lerChaveAdmin: () => null, marca: { LOGO: 'x', PREFIXO: '/g', NOME: 'L' }, souAdmin: () => true, CACHE_DIR: e, ligado: true, agora: () => T0 });
         for (const [n, t] of [['F3 a.txt', 'um 01/08/2026'], ['a.txt', 'dois'], ['a.txt', 'tres'], ['F3 a.txt', 'quatro']]) { const p = await prep(n, Buffer.from(t)); assert.ok(F.guardar(e, Object.assign(p, { de: '2026-08', ate: '2026-08' }), Buffer.from(t), 'chefe', T0).ok); }
-        const res = { writeHead: () => {}, end: (x) => { res.fim = x; } }; await r2({ headers: { cookie: 'chefe' } }, res, new URL('http://x/g/financas-baixar?mes=2026-08'), 'GET'); const ent = new Zip(res.fim).getEntries();
+        const res = { writeHead: () => {}, write: (c) => { (res.p = res.p || []).push(c); return true; }, end: (x) => { res.fim = res.p ? Buffer.concat(res.p.concat(x || [])) : x; } }; await r2({ headers: { cookie: 'chefe' } }, res, new URL('http://x/g/financas-baixar?mes=2026-08'), 'GET'); const ent = new Zip(res.fim).getEntries();
         assert.deepStrictEqual([ent.map((x) => x.entryName).sort(), ent.map((x) => x.getData().toString()).sort()], [['Outro/F3 a.txt', 'Outro/F3-1 a.txt', 'Outro/F4 F3 a.txt', 'Outro/a.txt'], ['dois', 'quatro', 'tres', 'um 01/08/2026']], 'nenhum arquivo some do zip por ter o nome de outro'); }
       for (const u of ['', '?mes=2026-09&ano=2026', '?mes=x', '?ano=26']) assert.strictEqual((await pede('GET', '/financas-baixar' + u)).st, 400); }
     { const m = await pede('POST', '/financas-mudar', { corpo: { id: 'F1', rev: 1, acao: 'tirar' } }); assert.deepStrictEqual([m.st, 'sha' in m.corpo.doc, !!m.corpo.doc.tirado], [200, false, true]); const v = (await pede('GET', '/financas-ler')).corpo; assert.deepStrictEqual([v.docs.map((d) => d.id), v.tirados.map((d) => d.id), v.quadro.length], [['F2', 'F3', 'F4'], ['F1'], 2]);
@@ -108,6 +109,9 @@ const prep = (nome, conteudo) => F.preparar({ nome, conteudo }), poe = async (d,
     await toca({ dataset: { tirar: 'F1' } }); assert.ok(/set\/2026 · Banco do Brasil · Extrato/.test(els.lista.innerHTML) && /Nada guardado neste mês/.test(els.lista.innerHTML) && !/Relatório_MPago/.test(els.lista.innerHTML), 'tirou o único da linha: a lista não pula pra linha que subiu de posição'); assert.ok(/1 arquivo tirado/.test(els.tirados.innerHTML) && els.msg.className === 'msg bom');
     await toca({ dataset: { l: '0', m: '8' } }); assert.ok(/set\/2026 · Mercado Pago · Relatório/.test(els.lista.innerHTML) && /Relatório_MPago/.test(els.lista.innerHTML)); await toca({ dataset: { l: '0', m: '8' } }); assert.ok(/Tudo de 2026/.test(els.lista.innerHTML), 'tocar de novo volta pro ano');
     await toca({ dataset: { voltar: 'F1' } }); assert.ok(/bb set\.pdf/.test(els.lista.innerHTML) && els.tirados.hidden === true); }
+  /* o zip do download sai um arquivo por vez (Codex #1796, P1): abre em outro leitor, com nome em UTF-8, bytes e CRC certos */
+  { const Z = require('../lib/zip-armazenado').criar(), a = Buffer.from('um relatório 01/08/2026'), b = crypto.randomBytes(5000), partes = [Z.entrada('Pasta/Relatório ç.txt', a), Z.entrada('b.bin', b), Z.entrada('vazio.txt', Buffer.alloc(0))], ent = new Zip(Buffer.concat(partes.concat(Z.fim()))).getEntries();
+    assert.deepStrictEqual(ent.map((e) => e.entryName), ['Pasta/Relatório ç.txt', 'b.bin', 'vazio.txt']); assert.ok(ent[0].getData().equals(a) && ent[1].getData().equals(b) && ent[2].getData().length === 0, 'os bytes e o CRC conferem'); }
   for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
   console.log('✓ teste-financas-arquivo: o arquivo do Financeiro guarda, acha o mês, mostra o que falta e devolve');
 })().catch((e) => { console.error(e); process.exit(1); });
