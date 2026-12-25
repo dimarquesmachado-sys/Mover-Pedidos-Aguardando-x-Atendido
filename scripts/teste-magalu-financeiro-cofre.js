@@ -75,6 +75,8 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   const c = cofre.guardarVarios('girassol', [Object.assign({ codigo: '333333' }, REL), Object.assign({ codigo: 'M-1' }, REL), { codigo: '444444', fonte: 'planilha' }, Object.assign({ codigo: '1589670113476665' }, REL), null], { nome: 'teste', de: '2026-11-01', ate: '2026-11-30' });
   assert.deepStrictEqual(c, { novo: 1, atualizado: 0, igual: 0, mantido: 1, recusado: 3 }, 'código ou fonte inválidos são RECUSADOS e contados');
   assert.deepStrictEqual([cofre.coletaDe('girassol', 'teste').de, cofre.coletaDe('girassol', 'teste').resultado.novo, cofre.coletaDe('girassol', 'outra')], ['2026-11-01', 1, null], 'a coleta fica registrada');
+  cofre.guardarVarios('girassol', [], { nome: 'com-resultado', resultado: { novo: 7 } }); cofre.guardarVarios('girassol', [], { nome: 'resultado-torto', resultado: 'x' });
+  assert.deepStrictEqual([cofre.coletaDe('girassol', 'com-resultado').resultado, cofre.coletaDe('girassol', 'resultado-torto').resultado], [{ novo: 7 }, { novo: 0, atualizado: 0, igual: 0, mantido: 0, recusado: 0 }], 'o resultado que quem coletou informa é o que fica; sem ele (ou torto), o desta gravação');
   const r = cofre.resumo('girassol');
   assert.deepStrictEqual([r.pedidos, r.liquidados, r.por_fonte, Object.keys(r.por_mes).sort(), r.por_mes['2026-11'].pedidos, r.por_mes['2026-11'].coparticipacao],
     [4, 4, { api: 2, relatorio: 2 }, ['2026-11', '2026-12'], 3, 437.70], 'o resumo: total, por fonte e por mês da compra');
@@ -179,6 +181,7 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
       'o pedido das 22h30 de Brasília do dia 24 (01h30Z do dia 25) é do dia 24; os valores são os da leitura de produção');
     assert.deepStrictEqual([magalu.cofre.lib.ler('good', '800001').dia, magalu.cofre.lib.ler('good', '700000').liquidado], ['2026-11-10', false], 'sem purchased_at vale o created_at; a prévia fica como prévia');
     assert.strictEqual(magalu.cofre.lib.coletaDe('good', 'api_pedida').vistos, 52, 'a coleta inteira é registrada');
+    assert.deepStrictEqual(magalu.cofre.lib.coletaDe('good', 'api_pedida').resultado, { novo: 52, atualizado: 0, igual: 0, mantido: 0, recusado: 0 }, 'o resultado registrado é o da coleta INTEIRA (em 25/12 saía zerado: era o da última gravação, vazia)');
     /* de novo: nada muda, nada é regravado */
     const antes = fs.statSync(magalu.cofre.lib.arquivo('good')).mtimeMs; pedidas.length = 0;
     const t2 = await magalu.cofre.coletar('good', '2026-11-01', '2026-11-30', 'api_pedida2');
