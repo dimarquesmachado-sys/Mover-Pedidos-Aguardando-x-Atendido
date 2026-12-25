@@ -289,7 +289,7 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
     const [e1, e2] = v.peca._mlb.erros_lista;
     assert.deepStrictEqual([e1.periodo, e1.status, e1.resposta], ['2026-10-01', 503, '{"message":"fora do ar"}']);
     assert.ok(/^\/billing\/integration\/periods\/key\/2026-10-01\//.test(e1.url) && !/mercadolibre/.test(e1.url), 'o endereço vai sem o domínio');
-    assert.deepStrictEqual([e2.periodo, e2.status, e2.resposta], ['2026-09-01', 200, 'resposta que não é JSON: <html>oops</html>']); }
+    assert.deepStrictEqual([e2.periodo, e2.status, e2.resposta], ['2026-09-01', 200, 'resposta que não é JSON (17 caracteres)']); }
   /* …no máximo 8 guardados, e a resposta cortada em 300 caracteres */
   { const muitos = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(2027, 0 - i, 1)); return d.toISOString().slice(0, 10); });
     const v = servidor({}, { periodos: muitos, detalhe: () => ({ st: 500, texto: 'x'.repeat(900) }) }); await rodar(v, 12);
