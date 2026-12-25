@@ -278,8 +278,8 @@
     {
       "nome": "p12 a leitura do dia não anota a recusa",
       "arquivo": "lib/ads-coleta.js",
-      "de": "    _recusou(o.CACHE_DIR, typeof o.relogio",
-      "para": "    if (false) _recusou(o.CACHE_DIR, typeof o.relogio"
+      "de": "    _recusou(x.CACHE_DIR, relogio(), e, dia);",
+      "para": ""
     },
     {
       "nome": "p13 a hora é a do começo da rodada",
@@ -292,6 +292,12 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "n >= 0 && n < RECUSA_MS ? d : null",
       "para": "n >= 0 ? d : null"
+    },
+    {
+      "nome": "p15 a leitura do dia não espera a recusa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "&& recusaRecente(x.CACHE_DIR, relogio())) throw",
+      "para": "&& false) throw"
     }
   ]
 }

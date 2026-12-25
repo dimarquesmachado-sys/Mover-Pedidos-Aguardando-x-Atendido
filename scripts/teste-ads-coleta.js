@@ -306,6 +306,11 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     for (const m of [0, 1, 14]) await erro(C.lerParciais(opc(T + m * 60000)), /depois das 09:15/);
     assert.deepStrictEqual([cai.vistos.length, C.lerParciaisGuardados(d)], [n429, antes]);
     assert.deepStrictEqual([await C.lerParciais(opc(T + 15 * 60000, f)), await C.lerParciais(opc(T + 16 * 60000, f)), f.vistos.length], [{ lido: true }, { lido: false }, 9], 'passou o tempo: tenta; deu certo: a falha some');
+    { /* e a leitura do dia também espera, sem gastar a tentativa dela (Codex #1892) */
+      const d6 = pasta(), f6 = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]), o6 = (m, x) => base({ CACHE_DIR: d6, agora: AGORA + m * 60000, fetch: x || f6 }); await erro(C.lerParciais(o6(0)), /429/); const n6 = f6.vistos.length;
+      assert.ok(/^PULADO: .*há menos de 15 minutos/.test(await C.fotoDaMadrugada(o6(1)))); await erro(C.coletarDia(Object.assign(o6(1), { refazer: true })), /EM_ESPERA/);
+      const p6 = await C.lerPeriodo(Object.assign(o6(1), { de: '2026-12-18', ate: '2026-12-19' })); assert.deepStrictEqual([p6.lidos, p6.falhou.dia, f6.vistos.length, fs.readdirSync(path.join(d6, C.PASTA))], [[], '2026-12-18', n6, ['recusa.json']]);
+      assert.ok(/^2026-12-21: 2 campanha/.test(await C.fotoDaMadrugada(o6(15, ml([ANUNCIANTE, CAMPANHAS, GRUPOS]))))); }
     const vz = pasta(); await erro(C.lerParciais(base({ CACHE_DIR: vz, fetch: cai })), /./); await erro(C.lerParciais(base({ CACHE_DIR: vz, fetch: cai })), /depois das/); assert.deepStrictEqual(C.lerParciaisGuardados(vz), {});
   }
   chegouAoFim = true;
