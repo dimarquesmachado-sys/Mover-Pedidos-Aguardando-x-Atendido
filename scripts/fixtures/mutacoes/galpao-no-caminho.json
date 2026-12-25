@@ -97,8 +97,8 @@
   {
    "nome": "m16 destino fora das ruas",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "ocupadas.has(d.posicao) || ruas.indexOf(ruaDe(d.posicao)) < 0)",
-   "para": "ocupadas.has(d.posicao))"
+   "de": "ocupadas.has(nivelDe(d.posicao)) || ruas.indexOf(ruaDe(d.posicao)) < 0)",
+   "para": "ocupadas.has(nivelDe(d.posicao)))"
   },
   {
    "nome": "m17 rota: triagem sem resposta vira aprovada",
@@ -172,7 +172,7 @@
   {
    "nome": "m28 dois produtos na mesma posição",
    "arquivo": "lib/galpao-no-caminho.js",
-   "de": "!d || ocupadas.has(d.posicao) ||",
+   "de": "!d || ocupadas.has(nivelDe(d.posicao)) ||",
    "para": "!d ||"
   },
   {
@@ -192,6 +192,12 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "!Array.isArray(r.itens) || $('caminho').open) return;",
    "para": "!Array.isArray(r.itens)) return;"
+  },
+  {
+   "nome": "m32 a bandeja dividida recebe dois",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "String(codigo).replace(/-[^-]*$/, '')",
+   "para": "String(codigo)"
   }
  ]
 }

@@ -71,6 +71,9 @@ const folga = async () => { for (let i = 0; i < 40; i++) await Promise.resolve()
   assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.pecas]), [['DUAS', 2], ['B', 1]], '⚠️ o mesmo produto não é mandado duas vezes');
   r = await rodar({ notas: [nota(1, [it('A', 1), it('B', 1)])], perguntar: async () => CASA('C-01-01-01', 1) });
   assert.deepStrictEqual(r.itens.map((x) => x.sku), ['A'], 'uma posição, um produto');
+  const LUGAR = { A: 'C-01-02-01', B: 'C-01-02-02', D: 'C-01-01-02' };
+  r = await rodar({ notas: [nota(1, [it('A', 1), it('B', 1), it('D', 1)])], perguntar: async (s) => CASA(LUGAR[s], 1) });
+  assert.deepStrictEqual(r.itens.map((x) => x.sku), ['D', 'A'], '⚠️ duas posições da mesma bandeja (dividem o peso): um produto só; outro nível, vai');
 
   /* ═══ B — a rota ═══ */
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
