@@ -1,0 +1,129 @@
+{
+ "origem": "O painel dos agentes vendedores (25/12/2026)",
+ "_nota": "lib/agentes-painel.js e lib/checkout/rotas-agentes.js",
+ "testes": [
+  "scripts/teste-agentes-painel.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 métrica ausente vira zero",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "t[k] == null || v == null ? null : t[k] + v",
+   "para": "t[k] + (v || 0)"
+  },
+  {
+   "nome": "m2 foto ilegível conta como lida",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (!f || !Array.isArray(f.campanhas)) continue;\n    lidos++;",
+   "para": "lidos++; if (!f || !Array.isArray(f.campanhas)) continue;"
+  },
+  {
+   "nome": "m3 compara com período furado",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "a.lidos === dias && b.lidos === dias ? b.total : null",
+   "para": "b.total"
+  },
+  {
+   "nome": "m4 soma dia fora da janela",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (d < de || d > ate) continue;",
+   "para": "if (d < de) continue;"
+  },
+  {
+   "nome": "m5 gasto pequeno sem venda é problema",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "c.gasto >= GASTO_SEM_VENDA",
+   "para": "c.gasto >= 0"
+  },
+  {
+   "nome": "m6 ignora o alvo do dono",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "c.alvo > 0 && c.retorno < c.alvo",
+   "para": "false"
+  },
+  {
+   "nome": "m7 convite sem parte do ML",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "x.status === 'candidate' && num(x.meli_percentage) > 0",
+   "para": "x.status === 'candidate'"
+  },
+  {
+   "nome": "m8 convite de quem já está dentro",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "x && x.status === 'candidate' && num(",
+   "para": "x && num("
+  },
+  {
+   "nome": "m9 id que não é anúncio",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (/^MLB\\d+$/.test(String(x.id))) convites",
+   "para": "convites"
+  },
+  {
+   "nome": "m10 falha antiga ainda acusa",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "diaSP(Date.parse(tent.inicio)) >= mais(hoje, -1)",
+   "para": "true"
+  },
+  {
+   "nome": "m11 leitor parado parece trabalhar",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "ultima < mais(hoje, -ATRASO_DIAS)",
+   "para": "false"
+  },
+  {
+   "nome": "m12 Ads não autorizado parece ligado",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "estadoDoLeitor(x.ads.autorizada,",
+   "para": "estadoDoLeitor(true,"
+  },
+  {
+   "nome": "m13 período livre",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (!PERIODOS.includes(dias)) throw new Error('período: ' + PERIODOS.join(', ') + ' dias');\n  const agora",
+   "para": "const agora"
+  },
+  {
+   "nome": "m14 fatura traz tarifa que não é Ads",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "/product ads/i.test(l.descricao)",
+   "para": "true"
+  },
+  {
+   "nome": "m15 dado sem admin",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "if (!pode) { json(res, 404, { ok: false, erro: 'não encontrado' }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "m16 tela sem admin",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "if (!pode) { res.writeHead(302",
+   "para": "if (false) { res.writeHead(302"
+  },
+  {
+   "nome": "m17 qualquer sessão é admin",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "souAdmin(nome) === true",
+   "para": "true"
+  },
+  {
+   "nome": "m18 chave vazia entra",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "!!process.env.ADMIN_KEY && k === process.env.ADMIN_KEY",
+   "para": "k === (process.env.ADMIN_KEY || '')"
+  },
+  {
+   "nome": "m19 POST passa",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "method !== 'GET' || ",
+   "para": ""
+  },
+  {
+   "nome": "m20 campanha pausada vira alerta",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (c.situacao === 'paused') continue;",
+   "para": ""
+  }
+ ]
+}

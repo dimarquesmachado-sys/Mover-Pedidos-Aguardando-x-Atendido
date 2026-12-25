@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentes vendedores · {{NOME}}</title>
+<!--
+  🤖 OS AGENTES VENDEDORES (25/12/2026), só admin. O dono: "Que comece a ficar já mais visível, onde cada um mexe, como, relatório, etc
+  página". Quatro abas, as mesmas no celular e no notebook. Só mostra: nada aqui muda preço, anúncio, promoção ou verba. Os números:
+  /agentes-ler e /agentes-fatura (lib/agentes-painel). "sem dado" nunca vira zero.
+-->
+<style>
+  :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --bom:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; --barra:#3987e5; }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto} a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  button{font:inherit;font-weight:600;color:var(--texto);min-height:34px;border-radius:7px;border:1px solid var(--linha);padding:5px 10px;cursor:pointer;background:var(--carta2);white-space:nowrap}
+  button[aria-pressed=true],button[aria-selected=true]{border-color:var(--girassol);color:var(--girassol)} button:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px} .grupo{display:flex;gap:6px} .barra .fim{margin-left:auto}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  h2{font-size:15px;font-weight:600;margin:0 0 6px} h2 small{color:var(--calmo);font-weight:400;font-size:12px;margin-left:6px}
+  .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px} .duas .carta{margin:0} .duas{margin-bottom:10px}
+  .item{padding:6px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} h2+.item{border-top:0}
+  .sinal{display:inline-block;min-width:70px;font-size:12px;font-weight:600;margin-right:6px} .ruim{color:var(--difere)} .atencao{color:var(--pedido)} .bom,.oportunidade{color:var(--bom)} .nd{color:var(--calmo)}
+  .agentes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .agentes .carta{margin:0}
+  .ag h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px} .ag h2 span{font-size:12px;white-space:nowrap} .ag p{margin:0 0 4px} .ag p.nd{font-size:13px}
+  .cartoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px} .cartao{padding:7px 12px;margin:0}
+  .cartao span,.cartao small{color:var(--calmo);font-size:12px;display:block} .cartao b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nota{color:var(--calmo);font-size:13px;margin:0 0 8px;overflow-wrap:anywhere} .nota.alerta{color:var(--pedido)}
+  .lin{display:grid;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--linha)} .lin.titulos{border-top:0;color:var(--calmo);font-size:12px;padding:2px 0}
+  .lin.c{grid-template-columns:minmax(0,1fr) 92px 96px 74px 74px 82px 190px} .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
+  .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
+  .graf{position:relative} .graf svg{display:block;width:100%;height:96px} .graf .pes{display:flex;justify-content:space-between;color:var(--calmo);font-size:12px} .graf rect.b{fill:var(--barra)} .graf rect.a{fill:transparent} .graf rect.a:hover{fill:rgba(255,255,255,.07)}
+  .dica{position:absolute;top:0;pointer-events:none;background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap}
+  .msg{color:var(--calmo);margin:6px 0} .msg:empty{display:none} .msg.erro{color:var(--difere)}
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    button{min-height:38px} .barra{gap:6px} .grupo{width:100%;gap:5px} .grupo button{flex:1 1 auto;padding:4px 5px;font-size:13px} .barra .fim{margin-left:0}
+    .carta{padding:8px 10px} .duas,.agentes{grid-template-columns:minmax(0,1fr);gap:8px} .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao b{font-size:15px} .cartao:last-child:nth-child(odd){grid-column:1/-1}
+    .titulos{display:none!important} .lin.c,.lin.p,.lin.v,.lin.d{grid-template-columns:minmax(0,1fr);gap:1px} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px;text-align:left} .lin i{display:inline;margin-right:4px} .lin .n i:empty{display:none}
+    .sinal{min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo"></div><div class="tit"><h1>🤖 Agentes vendedores</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dashboard">Dashboard</a></nav></div>
+  <div class="barra">
+    <div class="grupo" id="abas" role="tablist"><button type="button" role="tab" data-aba="geral">Geral</button><button type="button" role="tab" data-aba="ads">Ads</button><button type="button" role="tab" data-aba="promocoes">Promoções</button><button type="button" role="tab" data-aba="propostas">Propostas</button></div>
+    <div class="grupo fim" id="dias"><button type="button" data-dias="7">7 dias</button><button type="button" data-dias="30">30 dias</button><button type="button" data-dias="90">90 dias</button></div>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="vista" hidden></div>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id);
+const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const ND = '<span class="nd">sem dado</span>', ou = (v, f) => (v == null ? ND : f(v));
+const reais = (v) => ou(v, (x) => 'R$\u00a0' + x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), inteiro = (v) => ou(v, (x) => x.toLocaleString('pt-BR'));
+const pct = (v) => ou(v, (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'), vezes = (v) => ou(v, (x) => x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '×');
+const dia = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''), soTexto = (h) => h.replace(/<[^>]+>/g, '');
+let r = null, fatura = null, aba = 'geral', dias = 30, vez = 0;
+const ESTADO = { trabalhando: ['bom', '● trabalhando'], esperando: ['atencao', '○ ainda não ligado'], desligado: ['nd', '○ desligado'], erro: ['ruim', '▲ com problema'] };
+const NIVEL = { ruim: '▲ Problema', atencao: '! Atenção', oportunidade: '★ Chance' };
+const cartao = (nome, v, sub) => '<div class="carta cartao"><span>' + nome + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+/* a diferença pro período anterior: só quando os dois têm todos os dias (o servidor manda null sem isso) */
+const contra = (a, k) => { const b = r.ads.anterior; if (!b || !(b[k] > 0) || a[k] == null) return ''; const d = (a[k] / b[k] - 1) * 100; return (d > 0 ? '+' : '') + d.toFixed(0) + '% que nos ' + dias + ' dias antes'; };
+const n = (rot, v) => '<span class="n"><i>' + rot + '</i>' + v + '</span>';
+
+function vGeral(){
+  const x = r.ads.total, a = r.anuncios, S = r.shopee && r.shopee.total;
+  let h = '<p class="nota">Hoje os agentes só olham e avisam. Nenhum deles muda preço, anúncio, promoção ou verba.</p>';
+  h += '<div class="cartoes">' + cartao('Ads no ML: gasto', x ? reais(x.gasto) : ND, x ? contra(x, 'gasto') : '') + cartao('Ads no ML: vendas', x ? reais(x.vendas) : ND, x ? contra(x, 'vendas') : '') +
+    cartao('Ads na Shopee: gasto', S ? reais(S.gasto) : ND, S && S.retorno != null ? 'volta ' + vezes(S.retorno) : '') + cartao('Anúncios ativos', a ? inteiro(a.ativos) : ND, a && a.mudou && a.mudou.ativos ? (a.mudou.ativos > 0 ? '+' : '') + a.mudou.ativos + ' desde ' + dia(a.desde) : '') +
+    cartao('Convites que o ML ajuda a pagar', r.promocoes.dia ? inteiro(r.promocoes.convites_total) : ND) + '</div>';
+  h += '<section class="carta"><h2>Precisa do seu olho</h2>' + (r.atencoes.length ? r.atencoes.map((t) => '<div class="item"><span class="sinal ' + t.nivel + '">' + NIVEL[t.nivel] + '</span>' + esc(t.texto) + '</div>').join('') : '<div class="item nd">Nada fora do normal no que foi lido.</div>') + '</section>';
+  h += '<div class="agentes">' + r.agentes.map((g) => { const e = ESTADO[g.estado]; return '<section class="carta ag"><h2>' + esc(g.nome) + '<span class="' + e[0] + '">' + e[1] + '</span></h2><p>' + esc(g.faz) + '</p>' +
+    '<p class="nd">' + (g.vai_mexer ? 'Hoje não mexe em nada. Depois: ' + esc(g.vai_mexer) + ', só com o seu sim.' : g.ultima ? 'Só lê. Última leitura: dia ' + dia(g.ultima) + '.' : 'Não mexe em nada.') + '</p>' +
+    (g.detalhe ? '<p class="' + (g.estado === 'erro' ? 'ruim' : 'nd') + '">' + esc(g.detalhe.charAt(0).toUpperCase() + g.detalhe.slice(1)) + '.</p>' : '') + (g.falta ? '<p class="nd">Falta: ' + g.falta.map(esc).join('; ') + '.</p>' : '') + '</section>'; }).join('') + '</div>';
+  return h;
+}
+/* um gráfico por medida (gasto e venda têm tamanhos muito diferentes: num eixo só, o gasto sumiria). Dia sem foto fica vazio e a dica diz */
+function grafico(titulo, k){
+  const m = new Map(r.ads.por_dia.map((d) => [d.dia, d[k]])), l = []; for (let i = 0, t = Date.parse(r.ads.de + 'T12:00:00Z'); i < r.ads.dias; i++) l.push(new Date(t + i * 864e5).toISOString().slice(0, 10));
+  const max = Math.max(0, ...l.map((d) => m.get(d) || 0)), W = 600, H = 96, p = W / l.length, vao = Math.min(2, p * 0.25);
+  return '<section class="carta graf"><h2>' + titulo + '<small>até ' + reais(max) + '</small></h2><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + titulo + ' por dia">' +
+    l.map((d, i) => { const v = m.get(d), alt = max > 0 && v ? Math.max(1, v / max * (H - 4)) : 0; return (alt ? '<rect class="b" x="' + (i * p + vao / 2).toFixed(1) + '" y="' + (H - alt).toFixed(1) + '" width="' + (p - vao).toFixed(1) + '" height="' + alt.toFixed(1) + '"/>' : '') +
+      '<rect class="a" x="' + (i * p).toFixed(1) + '" y="0" width="' + p.toFixed(1) + '" height="' + H + '" data-dica="' + esc(dia(d) + ': ' + soTexto(reais(v))) + '"/>'; }).join('') +
+    '</svg><div class="pes"><span>' + dia(r.ads.de) + '</span><span>' + dia(r.ads.ate) + '</span></div><div class="dica" hidden></div></section>';
+}
+function vAds(){
+  const A = r.ads, x = A.total, S = r.shopee; let h = '';
+  if (!A.autorizada && !x) h += '<p class="nota alerta">A leitura de Ads do Mercado Livre não está liberada pra esta empresa.</p>';
+  else if (!x) h += '<p class="nota alerta">Ainda não há leitura de Ads do Mercado Livre nestes dias.</p>';
+  else {
+    h += '<p class="nota' + (A.dias_lidos < A.dias ? ' alerta' : '') + '">Mercado Livre, de ' + dia(A.de) + ' a ' + dia(A.ate) + '.' + (A.dias_lidos < A.dias ? ' Só ' + A.dias_lidos + ' de ' + A.dias + ' dias foram lidos: os totais são desses dias.' : '') + '</p>';
+    h += '<div class="cartoes">' + cartao('Gasto', reais(x.gasto), contra(x, 'gasto')) + cartao('Vendas pelo Ads', reais(x.vendas), contra(x, 'vendas')) + cartao('Volta por real gasto', vezes(x.retorno), 'ROAS') + cartao('Custo sobre a venda', pct(x.custo_pct), 'ACOS') + cartao('Custo por clique', reais(x.por_clique), soTexto(inteiro(x.cliques)) + ' cliques') + '</div>';
+    h += '<div class="duas">' + grafico('Gasto por dia', 'gasto') + grafico('Vendas pelo Ads por dia', 'vendas') + '</div>';
+    h += '<section class="carta"><h2>Campanhas do Mercado Livre</h2><div class="lin c titulos"><span>Campanha</span><span class="n">Gasto</span><span class="n">Vendas</span><span class="n">Volta</span><span class="n">Custo</span><span class="n">Verba/dia</span><span>Situação</span></div>' + A.campanhas.map((c) =>
+      '<div class="lin c"><span class="nome">' + esc(c.nome || c.id) + (c.situacao === 'paused' ? '<small>pausada</small>' : '') + '</span><span class="nums">' + n('gasto', reais(c.gasto)) + n('vendeu', reais(c.vendas)) + n('volta', c.gasto > 0 ? vezes(c.retorno) : '—') + n('custo', c.vendas > 0 ? pct(c.custo_pct) : '—') + n('verba/dia', reais(c.orcamento_dia)) + '</span><span class="' + ({ bom: 'bom', ruim: 'ruim', atencao: 'atencao' }[c.saude.nivel] || 'nd') + '">' + esc(c.saude.texto) + '</span></div>').join('') + '</section>';
+  }
+  h += '<section class="carta"><h2>Na fatura do Mercado Livre</h2>' + (!fatura ? '<div class="item nd">carregando…</div>' : fatura.erro ? '<div class="item ruim">' + esc(fatura.erro) + '</div>' : !fatura.disponivel ? '<div class="item nd">' + esc(fatura.motivo) + '</div>' :
+    fatura.linhas.map((l) => '<div class="item">' + esc(l.nome) + ': <b>' + reais(l.valor) + '</b>' + (l.campanhas ? '' : ' <span class="atencao">fora das campanhas acima</span>') + '</div>').join('') + (fatura.linhas.length ? '' : '<div class="item nd">Nenhuma cobrança de publicidade nestes dias.</div>') + (fatura.cobre_ate < fatura.ate ? '<div class="item atencao">A fatura guardada vai só até ' + dia(fatura.cobre_ate) + '.</div>' : '')) + '</section>';
+  if (S) h += '<section class="carta"><h2>Shopee<small>de ' + dia(S.de) + ' a ' + dia(S.ate) + '</small></h2>' + (S.total ? '<div class="item">Gasto <b>' + reais(S.total.gasto) + '</b>, vendas pelo Ads <b>' + reais(S.total.vendas) + '</b>, volta <b>' + vezes(S.total.retorno) + '</b>, custo sobre a venda <b>' + pct(S.total.custo_pct) + '</b></div>' : '<div class="item nd">Sem dado nestes dias.</div>') + (S.total && S.dias_lidos < S.dias ? '<div class="item atencao">Só ' + S.dias_lidos + ' de ' + S.dias + ' dias foram lidos.</div>' : '') + '</section>';
+  return h + '<p class="nota">A volta é sobre a venda, não sobre o lucro: a margem de cada anúncio ainda não entra aqui. O Mercado Livre continua somando vendas a um clique por alguns dias, então os dias mais novos ainda podem subir.</p>';
+}
+function vPromo(){
+  const P = r.promocoes; if (!P.dia) return '<p class="nota alerta">' + (P.ligada ? 'Ainda não há leitura de promoções guardada.' : 'A leitura de promoções está desligada no servidor.') + '</p>';
+  const fim = (p) => (p.ate ? 'até ' + dia(p.ate) : '');
+  return '<p class="nota">Mercado Livre, como estava em ' + dia(P.dia) + '.</p><section class="carta"><h2>Promoções abertas</h2>' + (P.lista.length ? '<div class="lin p titulos"><span>Promoção</span><span>Tipo</span><span class="n">Dentro</span><span class="n">Vai entrar</span><span class="n">Pode entrar</span><span class="n">Acaba</span></div>' : '<div class="item nd">Nenhuma promoção aberta.</div>') + P.lista.map((p) =>
+    '<div class="lin p"><span class="nome">' + esc(p.nome) + '</span><span class="nd">' + esc(p.tipo) + '</span><span class="nums">' + n('dentro', inteiro(p.dentro)) + n('vai entrar', inteiro(p.vai_entrar)) + n('pode entrar', inteiro(p.pode_entrar)) + n('', fim(p)) + '</span></div>').join('') + '</section>' +
+    '<section class="carta"><h2>Convites em que o ML paga parte do desconto' + (P.convites_total > P.convites.length ? '<small>os ' + P.convites.length + ' maiores de ' + P.convites_total + '</small>' : '') + '</h2>' + (P.convites.length ? '<div class="lin v titulos"><span>Anúncio</span><span>Promoção</span><span class="n">Preço</span><span class="n">Na oferta</span><span class="n">O ML paga</span></div>' : '<div class="item nd">Nenhum convite assim nesta leitura.</div>') + P.convites.map((c) =>
+    '<div class="lin v"><span>' + '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(c.anuncio.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(c.anuncio) + '</a></span><span class="nome">' + esc(c.promocao) + '</span><span class="nums">' + n('preço', reais(c.preco_hoje)) + n('na oferta', c.preco_oferta > 0 ? reais(c.preco_oferta) : '—') + n('o ML paga', pct(c.ml_paga_pct)) + '</span></div>').join('') + '</section>' +
+    '<p class="nota">Ainda não diz se vale a pena entrar: pra isso falta a margem de cada anúncio no preço da oferta.</p>';
+}
+const DECISAO = { nada: 'nada a fazer', recusar: 'barrada', adiar: 'adiada', sombra: 'só simulada', aprovar: 'espera o seu sim', executar: 'feita' };
+function vPropostas(){
+  const D = r.decisoes, quando = (e) => { const t = Date.parse(e); return isFinite(t) ? new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; };
+  let h = D.ilegiveis ? '<p class="nota alerta">' + D.ilegiveis + ' linha(s) do registro não deram pra ler.</p>' : '';
+  if (!D.total && !(D.vendedor && D.vendedor.recomendacoes)) return h + '<section class="carta"><h2>Nenhuma proposta ainda</h2><div class="item">Quando um agente começar a trabalhar, cada proposta aparece aqui: o produto, o que ele quer mudar, o motivo, se a Gaiola barrou e o que você decidiu.</div><div class="item nd">O primeiro passo é a simulação: ele escreve o que faria, sem mudar nada.</div></section>';
+  if (D.vendedor && D.vendedor.recomendacoes) h += '<p class="nota">Vendedor Piloto: ' + D.vendedor.recomendacoes + ' recomendações, ' + D.vendedor.decididas + ' decididas por você, ' + D.vendedor.executadas + ' feitas.</p>';
+  return h + '<section class="carta"><h2>Propostas' + (D.total > D.lista.length ? '<small>as ' + D.lista.length + ' mais novas de ' + D.total + '</small>' : '') + '</h2><div class="lin d titulos"><span>Quando</span><span>Agente</span><span>Proposta</span><span>Resultado</span></div>' + D.lista.map((e) =>
+    '<div class="lin d"><span class="nd">' + quando(e.em) + '</span><span>' + esc(e.agente) + '</span><span class="nome">' + esc(e.sku || e.anuncio || '') + (e.para != null ? ': ' + reais(e.de) + ' → ' + reais(e.para) : '') + '<small>' + esc(e.motivo) + '</small></span><span>' + esc(DECISAO[e.decisao] || e.decisao) + '</span></div>').join('') + '</section>';
+}
+function pintar(){
+  for (const b of document.querySelectorAll('[data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === aba); for (const b of document.querySelectorAll('[data-dias]')) b.setAttribute('aria-pressed', +b.dataset.dias === dias);
+  $('dias').hidden = aba === 'promocoes' || aba === 'propostas'; if (!r) return;
+  $('vista').innerHTML = { geral: vGeral, ads: vAds, promocoes: vPromo, propostas: vPropostas }[aba](); $('vista').hidden = false;
+}
+async function pedir(rota){
+  const q = await fetch(MOD + rota, { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); let j = null; try { j = await q.json(); } catch (e) { /* corpo vazio */ }
+  if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
+}
+async function buscarFatura(v){ let f; try { f = await pedir('/agentes-fatura?dias=' + dias); } catch (e) { f = { erro: 'Não carregou: ' + e.message }; } if (v === vez) { fatura = f; if (aba === 'ads') pintar(); } }
+async function buscar(){
+  const v = ++vez; fatura = null; r = null; $('vista').hidden = true; $('msg').className = 'msg'; $('msg').textContent = 'carregando…'; pintar();
+  try { const j = await pedir('/agentes-ler?dias=' + dias); if (v !== vez) return; r = j; $('msg').textContent = ''; pintar(); if (aba === 'ads') buscarFatura(v); }
+  catch (e) { if (v === vez) { $('msg').textContent = 'Não carregou: ' + e.message; $('msg').className = 'msg erro'; } }
+}
+document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+  if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if (aba === 'ads' && r && !fatura) buscarFatura(vez); } else if (b.dataset.dias && +b.dataset.dias !== dias) { dias = +b.dataset.dias; buscar(); } });
+const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
+  const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
+document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
+if (CHAVE) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
+buscar();
+</script>
+</body>
+</html>
