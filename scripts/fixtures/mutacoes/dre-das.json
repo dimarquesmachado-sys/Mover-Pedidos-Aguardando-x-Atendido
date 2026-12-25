@@ -56,8 +56,8 @@
   {
    "nome": "m9 a emitida de novo dobra",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "if (igual) return",
-   "para": "if (false) return"
+   "de": "const igual = doMes.find((l) => valores.includes(l.centavos)), outra",
+   "para": "const igual = null, outra"
   },
   {
    "nome": "m10 a apagada volta",
@@ -130,6 +130,36 @@
    "arquivo": "lib/checkout/rotas-dre-das.js",
    "de": "else if (jaMulta.apagado) avisos.push",
    "para": "else if (false) avisos.push"
+  },
+  {
+   "nome": "m22 a multa paga fica no mês do prazo",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(dito.pago ? dito.pago_em : g.pagar_ate).slice(0, 7)",
+   "para": "g.pagar_ate.slice(0, 7)"
+  },
+  {
+   "nome": "m23 o dia que não existe passa",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "new Date(dia + 'T12:00:00Z').toISOString().slice(0, 10) !== dia || ",
+   "para": ""
+  },
+  {
+   "nome": "m24 o dia que ainda não chegou passa",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": " || dia > hoje))",
+   "para": "))"
+  },
+  {
+   "nome": "m25 a segunda guia que não é complementar soma calada",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "outra = igual || (g.complementar ? null : doMes[0]);",
+   "para": "outra = igual;"
+  },
+  {
+   "nome": "m26 a complementar pergunta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(g.complementar ? null : doMes[0])",
+   "para": "doMes[0]"
   }
  ]
 }

@@ -65,7 +65,7 @@
   .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
   .anexo{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px} .anexo a,.anexo .arq{min-width:0;flex:1;overflow-wrap:anywhere} .anexo span{color:var(--calmo);white-space:nowrap} .anexo .arq{white-space:normal;color:var(--texto)} .anexo select{width:auto;min-height:30px;padding:2px} .anexo button{min-height:30px;width:30px;padding:0;color:var(--calmo)}
-  #das{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px} #das label.liga{display:flex;gap:6px;align-items:center;cursor:pointer} #das .fim{margin-left:auto} #das ul{flex:1 0 100%;margin:0;padding:0;list-style:none;font-size:13px} #das li{padding:4px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} #das li button{min-height:30px;padding:2px 9px;margin-left:6px} #das .bom{color:var(--confere)} #das .ruim{color:var(--difere)} #das .duvida{color:var(--pedido)}
+  #das{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px} #das input[type=date]{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:3px 6px;min-height:30px;margin-left:-6px} #das label.liga{display:flex;gap:6px;align-items:center;cursor:pointer} #das .fim{margin-left:auto} #das ul{flex:1 0 100%;margin:0;padding:0;list-style:none;font-size:13px} #das li{padding:4px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} #das li button{min-height:30px;padding:2px 9px;margin-left:6px} #das .bom{color:var(--confere)} #das .ruim{color:var(--difere)} #das .duvida{color:var(--pedido)}
   .cab-anexos{display:flex;align-items:center;gap:8px;color:var(--calmo);font-size:12px} form label.escolher{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap;color:var(--texto);border:1px solid var(--linha);background:var(--carta2);border-radius:7px;padding:5px 10px;cursor:pointer} .escolher input{position:absolute;opacity:0;width:1px;height:1px} .escolher:focus-within{outline:2px solid var(--girassol);outline-offset:1px}
   .hist{font-size:12px;color:var(--calmo);grid-column:1/-1} .hist div{padding:1px 0;overflow-wrap:anywhere}
   @media (max-width:860px){
@@ -250,14 +250,15 @@ async function abrirPelaChave(url){
 let dasArqs = [], dasFeito = [];
 function desenharDas(){
   const c = $('das'); c.hidden = !dasArqs.length && !dasFeito.length; if (c.hidden) { c.innerHTML = ''; return; }
-  c.innerHTML = (dasArqs.length ? '<span>' + dasArqs.length + (dasArqs.length === 1 ? ' PDF' : ' PDFs') + '</span><label class="liga"><input type="checkbox" id="das-pago">já paguei</label><button type="button" class="principal" data-acao="das-lancar">Lançar</button>' : '<b>Guias do Simples</b>') +
+  c.innerHTML = (dasArqs.length ? '<span>' + dasArqs.length + (dasArqs.length === 1 ? ' PDF' : ' PDFs') + '</span><label class="liga"><input type="checkbox" id="das-pago">já paguei em</label><input type="date" id="das-dia" aria-label="Dia em que pagou" value="' + hojeSP() + '" max="' + hojeSP() + '"><button type="button" class="principal" data-acao="das-lancar">Lançar</button>' : '<b>Guias do Simples</b>') +
     '<button type="button" class="fim" data-acao="das-fechar">Fechar</button>' + (dasFeito.length ? '<ul>' + dasFeito.map((x, i) => '<li class="' + x.classe + '">' + esc(x.texto) + (x.mesmo ? '<button type="button" data-acao="das-mesmo" data-id="' + i + '">Lançar mesmo assim</button>' : '') + '</li>').join('') + '</ul>' : '');
 }
-async function mandarDas(f, pago, mesmo){
+const hojeSP = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+async function mandarDas(f, pago, mesmo, dia){
   const diz = (classe, texto, mais) => dasFeito.push(Object.assign({ classe, texto }, mais));
   let j = null;
   try {
-    const r = await fetch(MOD + '/dre-das-enviar', { method: 'POST', credentials: 'same-origin', body: f, headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'x-dre-das': encodeURIComponent(JSON.stringify({ nome: f.name.slice(-120), pago, mesmo })) }, COM_CHAVE) });
+    const r = await fetch(MOD + '/dre-das-enviar', { method: 'POST', credentials: 'same-origin', body: f, headers: Object.assign({ 'Content-Type': 'application/octet-stream', 'x-dre-das': encodeURIComponent(JSON.stringify({ nome: f.name.slice(-120), pago, pago_em: pago ? dia : undefined, mesmo })) }, COM_CHAVE) });
     try { j = await r.json(); } catch (e) { /* corpo vazio */ }
     if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || (r.status === 401 || r.status === 404 ? 'a sessão caiu' : 'HTTP ' + r.status));
   } catch (e) { diz('ruim', f.name + ': ' + (j ? e.message : 'o envio caiu, tente de novo')); return; }
@@ -265,7 +266,7 @@ async function mandarDas(f, pago, mesmo){
     const nome = 'DAS ' + mesBR(g.mes) + (g.complementar ? ' complementar' : '') + ', ' + reais(g.principal) + (g.acrescimos ? ' + ' + reais(g.acrescimos) + ' de multa e juros' : ''), av = g.avisos.length ? '. Atenção: ' + g.avisos.join('; ') : '';
     if (g.situacao === 'lancada') diz(av ? 'duvida' : 'bom', '✓ ' + nome + ': lançada' + (pago ? '' : ' como prevista') + av);
     else if (g.situacao === 'ja') diz(av ? 'duvida' : '', nome + ': já estava lançada' + av);
-    else if (g.situacao === 'duvida') diz('duvida', nome + ': ' + g.motivo, { mesmo: g.numero, arquivo: f, pago });
+    else if (g.situacao === 'duvida') diz('duvida', nome + ': ' + g.motivo, { mesmo: g.numero, arquivo: f, pago, dia });
     else diz('ruim', nome + ': ' + g.motivo);
   }
   for (const x of j.ruins) diz('ruim', f.name + ', folha ' + x.folha + ': ' + x.motivo);
@@ -275,7 +276,7 @@ async function lancarDas(lista){
   if (ocupado || !lista.length) return;
   if (!podeSair()) return;
   ocupado = true; $('das').inert = true;
-  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || []); } } finally { ocupado = false; $('das').inert = false; }
+  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || [], x.dia); } } finally { ocupado = false; $('das').inert = false; }
   dasArqs = []; dizer(''); fechar(); desenharDas(); await carregar(mes);
 }
 function abrir(o){
@@ -388,8 +389,8 @@ function acao(a, id){
   if (!D || alvo) return;
   if (a === 'das-escolher') { $('das-arquivos').click(); return; }
   if (a === 'das-fechar') { dasArqs = []; dasFeito = []; desenharDas(); return; }
-  if (a === 'das-lancar') { const pago = $('das-pago').checked; lancarDas(dasArqs.map((f) => ({ f, pago }))); return; }
-  if (a === 'das-mesmo') { const x = dasFeito[+id]; if (x && x.mesmo && podeSair()) { dasFeito.splice(+id, 1); lancarDas([{ f: x.arquivo, pago: x.pago, mesmo: [x.mesmo] }]); } return; }
+  if (a === 'das-lancar') { const pago = $('das-pago').checked, dia = $('das-dia').value; if (pago && !dia) { dizer('Diga o dia em que pagou.', 'erro'); return; } lancarDas(dasArqs.map((f) => ({ f, pago, dia }))); return; }
+  if (a === 'das-mesmo') { const x = dasFeito[+id]; if (x && x.mesmo && podeSair()) { dasFeito.splice(+id, 1); lancarDas([{ f: x.arquivo, pago: x.pago, dia: x.dia, mesmo: [x.mesmo] }]); } return; }
   if (a === 'vista') { if (podeSair()) { fechar(); repetem = !repetem; desenhar(); } return; }
   if (a === 'abrir' && repetem) {
     const r = D.recorrentes.find((x) => x.abrir.id === id); if (!r || !podeSair()) return;
