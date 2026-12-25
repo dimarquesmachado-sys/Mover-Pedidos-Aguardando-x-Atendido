@@ -1,0 +1,164 @@
+{
+ "origem": "Toolbox 2.1.41 (25/12/2026): Sincronizar estoque na Esteira pela janela do Bling",
+ "testes": [
+  "scripts/teste-toolbox-esteira-estoque.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem o Geral manda o padrão da janela",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "if (!geral) throw new Error(",
+   "para": "if (false) throw new Error("
+  },
+  {
+   "nome": "depósito escondido conta como escolhido",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "dep && a.visivel(dep) ? a.resolverDeposito(dep) : null",
+   "para": "dep ? a.resolverDeposito(dep) : null"
+  },
+  {
+   "nome": "loja que não aparece segue",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "if (!loja) { if (vez < 2)",
+   "para": "if (false) { if (vez < 2)"
+  },
+  {
+   "nome": "trava do Bling ignorada",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "if (trava && a.visivel(trava)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "vários depósitos ignorado",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "if ((varios && a.visivel(varios)) ||",
+   "para": "if ("
+  },
+  {
+   "nome": "id do estoque ignorado",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": " || (id && a.visivel(id))) return",
+   "para": ") return"
+  },
+  {
+   "nome": "não relê a loja",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": " && lojas.value === loja && dep.value === geral) return;",
+   "para": " && dep.value === geral) return;"
+  },
+  {
+   "nome": "não relê o depósito",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": " && lojas.value === loja && dep.value === geral) return;",
+   "para": " && lojas.value === loja) return;"
+  },
+  {
+   "nome": "não tenta de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "vez < 3; vez++",
+   "para": "vez < 1; vez++"
+  },
+  {
+   "nome": "falhou e deixa a janela aberta",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "} catch (e) { fechar(a); throw e; }",
+   "para": "} catch (e) { throw e; }"
+  },
+  {
+   "nome": "parar não segura a confirmação",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "if (a.parar()) throw new Error('interrompido');",
+   "para": ""
+  },
+  {
+   "nome": "não confirma e diz que foi",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "      ok.click();\n",
+   "para": ""
+  },
+  {
+   "nome": "não espera a janela fechar",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "return !aberta(a); }, 60000",
+   "para": "return true; }, 60000"
+  },
+  {
+   "nome": "a janela que desliza conta como aberta",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "(!d.classList.contains('slideIn') || d.classList.contains('open'))",
+   "para": "true"
+  },
+  {
+   "nome": "trava depois de confirmar não aparece",
+   "arquivo": "toolbox-extensao/ct-esteira-estoque.js",
+   "de": "(m ? ' (' + m + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "loja sem vínculo é enviada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (info && info.tem === 0) { fora.push(nome);",
+   "para": "if (false) { fora.push(nome);"
+  },
+  {
+   "nome": "SKU sem vínculo vai junto",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (semVinculo.length) { alternarSelecao(semVinculo, false);",
+   "para": "if (semVinculo.length) {"
+  },
+  {
+   "nome": "a seleção não volta",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (semVinculo.length) { alternarSelecao(semVinculo, true); await espera(400); }",
+   "para": ""
+  },
+  {
+   "nome": "falha conta como enviada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "catch (e) { falhas.push(nome); log('[NAO FOI] '",
+   "para": "catch (e) { enviadas.push(nome); log('[NAO FOI] '"
+  },
+  {
+   "nome": "parar não para as outras lojas",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (pararPedido) { log('Interrompido: ' + lojas.slice(i)",
+   "para": "if (false) { log('Interrompido: ' + lojas.slice(i)"
+  },
+  {
+   "nome": "roda por cima de outra operação",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "  async function sincronizarEstoqueSelecionados() {\n    if (rodando || ocupado)",
+   "para": "  async function sincronizarEstoqueSelecionados() {\n    if (false)"
+  },
+  {
+   "nome": "o Parar não chega na peça",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "botao: botaoNoDialogo, parar: function () { return pararPedido; }",
+   "para": "botao: botaoNoDialogo, parar: function () { return false; }"
+  },
+  {
+   "nome": "não trava a Esteira enquanto roda",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    rodando = true; pararPedido = false; atualizarBotoes();\n    var enviadas",
+   "para": "    pararPedido = false; atualizarBotoes();\n    var enviadas"
+  },
+  {
+   "nome": "esquece o aviso do segundo plano",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (enviadas.length) log('O Bling processa",
+   "para": "    if (false) log('O Bling processa"
+  },
+  {
+   "nome": "o botão não faz nada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    btnSyncEstoque.addEventListener('click', sincronizarEstoqueSelecionados);\n",
+   "para": ""
+  },
+  {
+   "nome": "a peça não carrega",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-estoque.js\",\n",
+   "para": ""
+  }
+ ]
+}
