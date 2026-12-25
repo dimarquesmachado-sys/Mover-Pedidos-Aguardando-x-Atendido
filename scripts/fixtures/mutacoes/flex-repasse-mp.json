@@ -1,0 +1,146 @@
+{
+ "origem": "25/12/2026 — o que o ML repassa pelo envio no Flex sumia no histórico (52 de 57 vendas da AMBTotal em outubro batem no centavo com ele)",
+ "testes": [
+  "scripts/teste-backfill-flex-ml-motoboy.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o repasse não abate o motoboy (o bug)",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "((await _repasseFlex.daVenda(nl)) || 0)",
+   "para": "0"
+  },
+  {
+   "nome": "não procura pelo pacote",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "m.vendas.has(k) ? m.vendas.get(k) : m.pacotes.get(k)",
+   "para": "m.vendas.get(k)"
+  },
+  {
+   "nome": "só vê o que liberou no período da venda",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "String(o.ate).slice(0, 10), LIBERA_ATE_DIAS)",
+   "para": "String(o.ate).slice(0, 10), 0)"
+  },
+  {
+   "nome": "o estorno do envio é ignorado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "new Set(['shipping', 'shipping_cancel'])",
+   "para": "new Set(['shipping'])"
+  },
+  {
+   "nome": "envio também cobrado vira repasse",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (x.envio !== 0) s.duvida = true;",
+   "para": ""
+  },
+  {
+   "nome": "valor ilegível vira zero",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (x.credito == null || x.debito == null) s.duvida = true; else",
+   "para": ""
+  },
+  {
+   "nome": "sem lançamento de envio vira zero sabido",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "!s.n || ",
+   "para": ""
+  },
+  {
+   "nome": "repasse negativo vira custo",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "Math.max(0, s.c) / 100",
+   "para": "s.c / 100"
+  },
+  {
+   "nome": "lê o extrato a cada venda",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (!lido) lido = ler();",
+   "para": "lido = ler();"
+  },
+  {
+   "nome": "usa o token de outra empresa",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "String(o.empresa).toUpperCase()",
+   "para": "'AMB'"
+  },
+  {
+   "nome": "a falha do extrato fica calada",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (a.erro) { estado.erro = String(a.erro).slice(0, 160); return null; }",
+   "para": "if (a.erro) return null;"
+  },
+  {
+   "nome": "envio ilegível passa por zero",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (x.envio !== 0) s.duvida",
+   "para": "if (x.envio) s.duvida"
+  },
+  {
+   "nome": "uma janela só estoura o teto de relatórios",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "const JANELA_DIAS = 30;",
+   "para": "const JANELA_DIAS = 90;"
+  },
+  {
+   "nome": "soma pela metade quando um relatório falha",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "não lidos'; return null; }",
+   "para": "não lidos'; }"
+  },
+  {
+   "nome": "o estorno de outra janela não é ligado à venda",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "      EXT.ligarPelaRemessa(linhas);",
+   "para": ""
+  },
+  {
+   "nome": "o dia sem relatório no meio é ignorado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.duvida = true;",
+   "para": ""
+  },
+  {
+   "nome": "os dias que ainda não têm relatório viram buraco",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "sem.filter((d) => d < ultimo)",
+   "para": "sem"
+  },
+  {
+   "nome": "lançamento sem data passa calado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "      if (semData) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "o fim do último relatório vira buraco",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "(d) => d < ultimo",
+   "para": "(d) => d <= ultimo"
+  },
+  {
+   "nome": "o estorno do carrinho não põe as vendas em dúvida",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "duvidar(vendas, 'venda');",
+   "para": ""
+  },
+  {
+   "nome": "o pacote com movimento solto passa por certo",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": " duvidar(pacotes, 'pacote');",
+   "para": ""
+  },
+  {
+   "nome": "o envio dividido é ignorado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "(pac.has(x.pacote) || rem.has(x.remessa))",
+   "para": "pac.has(x.pacote)"
+  },
+  {
+   "nome": "qualquer linha solta põe em dúvida",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (!x[dono] && (ENVIO.has(x.descricao) || x.envio !== 0)) {",
+   "para": "if (!x[dono]) {"
+  }
+ ]
+}
