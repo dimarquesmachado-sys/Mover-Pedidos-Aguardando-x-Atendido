@@ -581,6 +581,11 @@ const server = http.createServer(async (req, res) => {
   // o refresh do ML é de uso único). Chave PRÓPRIA (ADMIN_TOKEN_LEITURA_KEY), nunca a
   // ADMIN_KEY — e sem a env a rota nasce desligada (503). Contrato e decisões:
   // contrato-empresas.json → passo_2_eleicao.mecanica e interno-token.js.
+  /* 25/12: o Devoluções entrega aqui a cópia diária das tabelas dele, pra ela existir FORA do Supabase (lib/backup-devolucoes) — a mesma
+     chave dedicada, só no header */
+  if (path === '/interno/backup-devolucoes' || path.startsWith('/interno/backup-devolucoes/')) {
+    return require('./lib/backup-devolucoes').tratar(req, res, urlObj, json);
+  }
   if (path.startsWith('/interno/token/')) {
     try {
       const tratou = await require('./interno-token').tratar(req, res, urlObj, json);
