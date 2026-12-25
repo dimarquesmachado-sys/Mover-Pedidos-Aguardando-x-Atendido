@@ -93,20 +93,20 @@
   {
    "nome": "margem sem o imposto",
    "arquivo": "lib/checkout/magalu-historico-acerto.js",
-   "de": " - (num(l.imposto) || 0)) : null;",
+   "de": " - imp) : null;",
    "para": ") : null;"
   },
   {
    "nome": "margem sem o custo",
    "arquivo": "lib/checkout/magalu-historico-acerto.js",
-   "de": "d.margem = custo != null && d",
-   "para": "d.margem = d"
+   "de": "d.margem = custo != null && (",
+   "para": "d.margem = ("
   },
   {
    "nome": "não olha o par do outro lado da borda",
    "arquivo": "lib/checkout/magalu-historico-acerto.js",
-   "de": "maisDias(de, -3)",
-   "para": "maisDias(de, 0)"
+   "de": "gte.' + maisDias(de, -3)",
+   "para": "gte.' + maisDias(de, 0)"
   },
   {
    "nome": "para na 1ª página",
@@ -227,6 +227,36 @@
    "arquivo": "lib/checkout/backfill-motor.js",
    "de": "          if (_cobMg.comissao_fonte === 'real') comFonte = 'magalu_financeiro';\n",
    "para": ""
+  },
+  {
+   "nome": "o UUID não é traduzido",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": ": codigos[nl]; if (!k)",
+   "para": ": null; if (!k)"
+  },
+  {
+   "nome": "sem o código some calado",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (nl && dentro(l)) plano.cont.sem_o_codigo++; ",
+   "para": ""
+  },
+  {
+   "nome": "pergunta ao Magalu sempre",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (o.codigosDe && linhas.some((l) => l.numero_loja && !temCodigo(String(l.numero_loja).trim())))",
+   "para": "if (o.codigosDe)"
+  },
+  {
+   "nome": "margem com imposto desconhecido",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "(imp > 0 || l.margem != null) && ",
+   "para": ""
+  },
+  {
+   "nome": "a caça não traduz",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "m[String(p.id).trim()] = String(p.code).trim();",
+   "para": "m[String(p.code).trim()] = String(p.id).trim();"
   }
  ]
 }
