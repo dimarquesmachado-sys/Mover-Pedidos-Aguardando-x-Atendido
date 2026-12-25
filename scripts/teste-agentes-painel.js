@@ -60,6 +60,12 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   poe(d, path.join(PROMO.PASTA, HOJE + '.tentativa.json'), { dia: HOJE, inicio: '2026-12-20T05:00:00Z', erro: 'velho' }); assert.strictEqual(est(montar(d), 'promocoes').estado, 'trabalhando', 'a falha antiga já passou');
   { const v = pasta(); assert.strictEqual(est(montar(v), 'ads').estado, 'esperando'); }
 
+  /* Codex #1806: reler um dia ANTIGO depois de 6+ tentativas mais novas: a falha de agora conta (não só os 5 últimos nomes de arquivo) */
+  for (let i = 1; i <= 6; i++) poe(d, path.join(PROMO.PASTA, mais('2026-12-10', i) + '.tentativa.json'), { dia: mais('2026-12-10', i), inicio: '2026-12-1' + i + 'T05:00:00Z', erro: null });
+  poe(d, path.join(PROMO.PASTA, '2026-11-01.tentativa.json'), { dia: '2026-11-01', inicio: '2026-12-25T09:00:00Z', erro: 'respondeu 500 no dia antigo' });
+  assert.ok(/500 no dia antigo/.test(est(montar(d), 'promocoes').detalhe), 'tentativa de dia antigo, a mais recente pelo início');
+  fs.unlinkSync(path.join(d, PROMO.PASTA, '2026-11-01.tentativa.json'));
+
   /* ═══ D ═══ */
   for (let i = 0; i < 7; i++) ads(d, mais('2026-12-17', i), [camp('1', met(10, 20, 5), { roas_alvo: 8 }), camp('2', met(5, 0, 5)), camp('3', met(5, 100, 5)), camp('4', met(50, 0, 5), { status: 'paused' })]);
   x = montar(d);
@@ -69,9 +75,9 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   /* ═══ E ═══ */
   assert.strictEqual(P.publicidadeDaFatura({ CACHE_DIR: pasta(), readJson, agora }, 7).disponivel, false);
   const t = (dia, v, txt, c) => ({ d: dia, v, t: txt, c });
-  poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
+  poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 5: t('2026-12-20', -4, 'Anulación del cargo por campaña de publicidad', 'ads'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
   const f = P.publicidadeDaFatura({ CACHE_DIR: d, readJson, agora }, 7);
-  assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }]], JSON.stringify(f));
+  assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }, { nome: 'Anulación del cargo por campaña de publicidad', valor: -4, campanhas: false }]], JSON.stringify(f));
 
   /* ═══ F ═══ */
   const marca = { LOGO: '/l.png', PREFIXO: '/amb-checkout-offline', NOME: 'AMBTotal' };
@@ -87,7 +93,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
     delete process.env.ADMIN_KEY; assert.strictEqual((await pede('/agentes-ler', {})).st, 404, 'sem ADMIN_KEY no servidor, chave vazia não entra');
     for (const q of ['8', '', '-7', '7x']) assert.strictEqual((await pede('/agentes-ler?dias=' + q, { cookie: 'diego' })).st, 400, q);
     assert.deepStrictEqual([(await pede('/agentes-ler', { cookie: 'diego' }, 'POST')).foi, (await pede('/outra', { cookie: 'diego' })).foi], [false, false]);
-    assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 2);
+    assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 3);
     assert.deepStrictEqual([arvore(), rede], [disco, []], 'abrir o painel não grava nem chama a rede');
     /* ═══ G ═══ */
     const html = (await pede('/agentes', { cookie: 'diego' })).b; assert.ok(html.includes('AMBTotal') && !/\{\{[A-Z]/.test(html));
