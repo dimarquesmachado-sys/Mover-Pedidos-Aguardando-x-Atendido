@@ -67,7 +67,7 @@
   {
    "nome": "sobe sem conferir o destino",
    "arquivo": "backup-github/index.js",
-   "de": "  try {\n    await conferirDestinoPrivado();\n    const tag = APELIDO + '-' + assunto;",
+   "de": "  try {\n    await conferirDestinoPrivado(sinal);\n    const tag = APELIDO + '-' + assunto;",
    "para": "  try {\n    const tag = APELIDO + '-' + assunto;"
   },
   {
@@ -85,8 +85,32 @@
   {
    "nome": "sem prazo",
    "arquivo": "lib/backup-fotos.js",
-   "de": "Promise.race([empacotar(m), prazo])",
-   "para": "Promise.race([empacotar(m)])"
+   "de": "venceu = true; corte.abort();",
+   "para": "venceu = true;"
+  },
+  {
+   "nome": "upload nao cancela",
+   "arquivo": "backup-github/index.js",
+   "de": "method: 'POST', signal: sinal,",
+   "para": "method: 'POST',"
+  },
+  {
+   "nome": "json nao cancela",
+   "arquivo": "backup-github/index.js",
+   "de": "{ method, signal: sinal,",
+   "para": "{ method,"
+  },
+  {
+   "nome": "baixar nao cancela",
+   "arquivo": "backup-github/index.js",
+   "de": "{ signal: sinal, headers: headers({ Accept",
+   "para": "{ headers: headers({ Accept"
+  },
+  {
+   "nome": "corpo parado nao cancela",
+   "arquivo": "backup-github/index.js",
+   "de": "fs.createWriteStream(destino + '.enc'), { signal: sinal })",
+   "para": "fs.createWriteStream(destino + '.enc'))"
   }
  ]
 }

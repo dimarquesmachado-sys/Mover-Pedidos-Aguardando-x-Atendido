@@ -17,7 +17,11 @@ Object.assign(process.env, { BACKUP_DATA_DIR: DATA, ADMIN_TOKEN_LEITURA_KEY: KEY
 const gh = { privado: true, assets: new Map(), tags: [], estraga: false, sobe: 201 };
 require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async (url, opts) => {
   const u = String(url), m = (opts && opts.method) || 'GET', resp = (s, b) => ({ status: s, ok: s < 300, json: async () => b });
-  if (m === 'POST' && /uploads\.github/.test(u)) { const p = []; for await (const c of opts.body) p.push(c); if (gh.sobe !== 201) return resp(gh.sobe, { message: 'recusado' }); const id = gh.assets.size + 1; gh.assets.set(id, { nome: decodeURIComponent(/name=([^&]+)/.exec(u)[1]), buf: Buffer.concat(p) }); return resp(201, { id }); }
+  if (m === 'POST' && /uploads\.github/.test(u)) { const p = []; for await (const c of opts.body) p.push(c); if (gh.para === 'sobe') return new Promise((_, no) => { if (opts.signal) opts.signal.addEventListener('abort', () => no(new Error('aborted'))); }); if (gh.sobe !== 201) return resp(gh.sobe, { message: 'recusado' }); const id = gh.assets.size + 1; gh.assets.set(id, { nome: decodeURIComponent(/name=([^&]+)/.exec(u)[1]), buf: Buffer.concat(p) }); return resp(201, { id }); }
+  /* o GitHub que para de responder em cada passo: só solta quando a chamada é CANCELADA */
+  const passo = m === 'POST' ? 'release' : /releases\/assets/.test(u) ? 'volta' : /releases\/tags/.test(u) ? 'tag' : 'repo';
+  if (gh.para === passo) return new Promise((_, no) => { if (opts && opts.signal) opts.signal.addEventListener('abort', () => no(new Error('aborted'))); });
+  if (gh.para === 'corpo' && passo === 'volta') { const r = new Readable({ read() {} }); r.push(Buffer.alloc(10)); return Object.assign(resp(200), { body: r }); }
   const a = /\/releases\/assets\/(\d+)$/.exec(u); if (a) { const b = Buffer.from(gh.assets.get(+a[1]).buf); if (gh.estraga) b[b.length - 1500] ^= 1; return Object.assign(resp(200), { body: Readable.from([b]) }); }
   if (m === 'POST') { gh.tags.push(JSON.parse(opts.body).tag_name); return resp(201, { id: 7, assets: [] }); }
   if (/releases\/tags\//.test(u)) return resp(404, {});
@@ -73,10 +77,17 @@ const indice = path.join(DATA, 'backup-devolucoes', 'fotos.json'), sha = (b) => 
     await foto('good/ana/3.jpg', A); await fechar(); let e = await tem(); assert.ok(e.erro === null && e.tenho['good/ana/3.jpg'] === 5000);
 
     /* dois pacotes no mesmo segundo: nomes diferentes, os dois ficam (Codex #1874); e o GitHub que não responde não prende a fila */
-    const nomes = [], hora = new Date('2026-12-26T12:00:00Z'), par = BF.criar({ indice: path.join(DATA, 'p.json'), agora: () => hora, prazo: 1500, guardar: async (arq) => { if (nomes.length === 2) return new Promise(() => {}); const c = path.join(DATA, 'p' + nomes.length); fs.copyFileSync(arq, c); nomes.push(path.basename(arq)); return { nome: path.basename(arq), voltar: async (x) => fs.copyFileSync(c, x) }; } });
+    const nomes = [], hora = new Date('2026-12-26T12:00:00Z'), par = BF.criar({ indice: path.join(DATA, 'p.json'), agora: () => hora, guardar: async (arq) => { const c = path.join(DATA, 'p' + nomes.length); fs.copyFileSync(arq, c); nomes.push(path.basename(arq)); return { nome: path.basename(arq), voltar: async (x) => fs.copyFileSync(c, x) }; } });
     const manda = async (c) => { await par.tratar(Object.assign(Readable.from([A]), { method: 'POST', headers: { 'x-foto': Buffer.from(c).toString('base64url') } }), ''); par.tratar({ method: 'POST', headers: {}, resume() {} }, 'fechar'); await BF.criar.fim; };
     await manda('1.jpg'); await manda('2.jpg'); assert.ok(nomes.length === 2 && nomes[0] !== nomes[1] && par.estado().arquivos === 2, JSON.stringify(nomes));
-    await manda('3.jpg'); assert.ok(/não respondeu a tempo/.test(par.estado().erro) && par.estado().guardando === false && par.estado().arquivos === 2);
+    /* em qualquer passo que o GitHub pare de responder: cancela, diz, solta a fila e não deixa foto aberta no disco (Codex #1874, 2ª) */
+    const real = BF.criar({ indice: path.join(DATA, 'r.json'), prazo: 300, guardar: require('../backup-github').guardarPacote });
+    for (const passo of ['repo', 'tag', 'release', 'sobe', 'volta', 'corpo']) {
+      gh.para = passo; await real.tratar(Object.assign(Readable.from([A]), { method: 'POST', headers: { 'x-foto': Buffer.from('p.jpg').toString('base64url') } }), ''); real.tratar({ method: 'POST', headers: {}, resume() {} }, 'fechar');
+      await Promise.race([BF.criar.fim, new Promise((_, no) => setTimeout(() => no(new Error('parou em "' + passo + '" e a fila ficou presa')), 5000).unref())]);
+      const x = real.estado(); assert.ok(/não respondeu a tempo/.test(x.erro) && !x.guardando && x.arquivos === 0, passo + ' ' + JSON.stringify(x)); assert.deepStrictEqual(sobra(), [], passo + ': ficou foto aberta no disco');
+    }
+    gh.para = null;
     assert.ok(!/apagarAssetSeExiste/.test(String(require('../backup-github').guardarPacote)), 'o pacote novo nunca apaga um que já está lá');
 
     /* D. o conector diz quantas têm cópia; índice estragado é erro, nunca "não tenho nenhuma" */

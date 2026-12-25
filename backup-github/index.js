@@ -105,8 +105,8 @@ function situacaoCifra() {
   return semCifraAutorizado() ? 'em claro (autorizado)' : 'falta BACKUP_CHAVE — o backup não vai subir';
 }
 function semCifraAutorizado() { return process.env.BACKUP_SEM_CIFRA === '1'; }
-async function conferirDestinoPrivado() {
-  const r = await ghJson('GET', `${API}/repos/${REPO}`);
+async function conferirDestinoPrivado(sinal) {
+  const r = await ghJson('GET', `${API}/repos/${REPO}`, undefined, sinal);
   destino = { conferido_em: new Date().toISOString(), privado: r.status === 200 && r.body ? r.body.private === true && r.body.visibility !== 'public' : null,
     erro: r.status === 200 ? null : (r.status === 404 ? 'repo ' + REPO + ' não encontrado (nome errado? token sem acesso?)' : 'GitHub respondeu ' + r.status + ' ao conferir o repo') };
   if (destino.erro) throw new Error('destino não conferido: ' + destino.erro + ' — nada sobe');
@@ -180,20 +180,21 @@ async function gerarTar(tipo) {
 }
 
 // ── GitHub Releases API ─────────────────────────────────────────────────────
-async function ghJson(method, url, body) {
-  const r = await fetch(url, { method, headers: headers({ 'Content-Type': 'application/json' }), body: body ? JSON.stringify(body) : undefined });
+/* `sinal` (AbortSignal, opcional): quem tem prazo cancela a chamada de verdade, em vez de largá-la pendurada */
+async function ghJson(method, url, body, sinal) {
+  const r = await fetch(url, { method, signal: sinal, headers: headers({ 'Content-Type': 'application/json' }), body: body ? JSON.stringify(body) : undefined });
   const b = r.status === 204 ? null : await r.json().catch(() => null);
   return { status: r.status, ok: r.ok, body: b };
 }
 
 // cria (ou reusa) uma release com a tag do dia
-async function garantirRelease(tag) {
-  let r = await ghJson('GET', `${API}/repos/${REPO}/releases/tags/${tag}`);
+async function garantirRelease(tag, sinal) {
+  let r = await ghJson('GET', `${API}/repos/${REPO}/releases/tags/${tag}`, undefined, sinal);
   if (r.status === 200 && r.body && r.body.id) return r.body;
   r = await ghJson('POST', `${API}/repos/${REPO}/releases`, {
     tag_name: tag, target_commitish: BRANCH, name: 'Backup ' + tag,
     body: 'Backup automático do /data — ' + tag, draft: false, prerelease: false
-  });
+  }, sinal);
   if (!r.ok) throw new Error('criar release ' + r.status + ': ' + ((r.body && r.body.message) || '') + (r.body && r.body.errors ? ' — ' + JSON.stringify(r.body.errors) : ''));
   return r.body;
 }
@@ -209,7 +210,7 @@ async function apagarAssetSeExiste(release, nomeAsset) {
 }
 
 // faz upload binário do arquivo pro release (endpoint uploads.github.com, aguenta arquivos grandes)
-async function subirAsset(release, caminhoLocal, nomeAsset) {
+async function subirAsset(release, caminhoLocal, nomeAsset, sinal) {
   const url = `${UPLOADS}/repos/${REPO}/releases/${release.id}/assets?name=${encodeURIComponent(nomeAsset)}`;
   const stat = fs.statSync(caminhoLocal);
   /* 25/12: o arquivo é ABERTO antes de chamar o GitHub. O upload que falhava na hora apagava o temporário antes de ele abrir, e o
@@ -218,7 +219,7 @@ async function subirAsset(release, caminhoLocal, nomeAsset) {
   await once(corpo, 'open');
   try {
     const r = await fetch(url, {
-      method: 'POST',
+      method: 'POST', signal: sinal,
       headers: headers({ 'Content-Type': 'application/gzip', 'Content-Length': String(stat.size) }),
       body: corpo
     });
@@ -331,17 +332,17 @@ async function baixarUltima(destino) {
 /* 25/12: um pacote À PARTE do backup do /data (as fotos das devoluções, lib/backup-fotos): mesma cifra, mesmo repositório privado. A tag
    não começa com o PREFIXO: a limpeza dos antigos não a alcança. Sempre cifrado — aqui não vale o BACKUP_SEM_CIFRA.
    → { nome, voltar(destino) }: baixa de volta e abre */
-async function guardarPacote(arquivo, assunto) {
+async function guardarPacote(arquivo, assunto, sinal) {
   if (!estaConfigurado()) throw new Error('falta BACKUP_GITHUB_TOKEN');
   const e = await CIFRA.cifrarArquivo(arquivo, chaveCifra());
   try {
-    await conferirDestinoPrivado();
+    await conferirDestinoPrivado(sinal);
     const tag = APELIDO + '-' + assunto; if (tag.startsWith(PREFIXO)) throw new Error('assunto inválido');
-    const a = await subirAsset(await garantirRelease(tag), e.caminho, e.nome);   /* nunca apaga um pacote que já está lá: nome repetido é recusado pelo GitHub */
+    const a = await subirAsset(await garantirRelease(tag, sinal), e.caminho, e.nome, sinal);   /* nunca apaga um pacote que já está lá: nome repetido é recusado pelo GitHub */
     return { nome: e.nome, voltar: async (destino) => {
-      const d = await fetch(`${API}/repos/${REPO}/releases/assets/${a.id}`, { headers: headers({ Accept: 'application/octet-stream' }) });
+      const d = await fetch(`${API}/repos/${REPO}/releases/assets/${a.id}`, { signal: sinal, headers: headers({ Accept: 'application/octet-stream' }) });
       if (!d.ok) throw new Error('GitHub respondeu ' + d.status + ' ao baixar');
-      await pipeline(d.body, fs.createWriteStream(destino + '.enc'));
+      await pipeline(d.body, fs.createWriteStream(destino + '.enc'), { signal: sinal });
       try { await CIFRA.decifrarArquivo(destino + '.enc', chaveCifra(), destino); } finally { fs.rmSync(destino + '.enc', { force: true }); }
     } };
   } finally { fs.rmSync(e.caminho, { force: true }); }
