@@ -158,9 +158,22 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     const t = await magalu.cofre.coletar('good', '2026-11-01', '2026-11-30', 'api_pedida');
     assert.deepStrictEqual(t, { janelas: 2, vistos: 52, novo: 52, atualizado: 0, igual: 0, mantido: 0, recusado: 0 }, 'duas janelas de 15 dias, 52 pedidos guardados');
     assert.deepStrictEqual(pedidas.map((p) => [p.gte, p.lte, p.offset]), [
-      ['2026-11-16T03:00:00.000Z', '2026-12-01T02:59:59.000Z', 0],
-      ['2026-11-01T03:00:00.000Z', '2026-11-16T02:59:59.000Z', 0], ['2026-11-01T03:00:00.000Z', '2026-11-16T02:59:59.000Z', 50]],
-      'as janelas cobrem o período em horário de BRASÍLIA (00:00 = 03:00Z), sem buraco nem sobreposição, e a página cheia pede a seguinte');
+      ['2026-11-16T03:00:00.000Z', '2026-12-01T03:00:00.000Z', 0],
+      ['2026-11-01T03:00:00.000Z', '2026-11-16T03:00:00.000Z', 0], ['2026-11-01T03:00:00.000Z', '2026-11-16T03:00:00.000Z', 50]],
+      'as janelas cobrem o período em horário de BRASÍLIA (00:00 = 03:00Z) e ENCOSTAM uma na outra (nenhum instante fica de fora), e a página cheia pede a seguinte');
+    /* (Codex, #1761) a compra na fração de segundo da divisa não cai em buraco: com o filtro inclusivo da API, entra */
+    { conectar('amb'); const respostaDeAntes = respondeApi;
+      const naDivisa = [pedido('810001', '2026-11-16T02:59:59.500Z', GRANDE), pedido('810002', '2026-12-01T02:59:59.999Z', GRANDE), pedido('810003', '2026-11-01T03:00:00.000Z', GRANDE)];
+      respondeApi = (j) => (j.offset ? [] : naDivisa.filter((p) => p.purchased_at >= j.gte && p.purchased_at <= j.lte));
+      const td = await magalu.cofre.coletar('amb', '2026-11-01', '2026-11-30', 'divisa');
+      assert.deepStrictEqual([td.janelas, !!magalu.cofre.lib.ler('amb', '810001'), !!magalu.cofre.lib.ler('amb', '810002'), !!magalu.cofre.lib.ler('amb', '810003'), magalu.cofre.lib.ler('amb', '810001').dia, magalu.cofre.lib.ler('amb', '810002').dia],
+        [2, true, true, true, '2026-11-15', '2026-11-30'], 'a compra das 02:59:59,500Z (23:59:59 de Brasília), a do último instante do período e a do primeiro entram');
+      /* período de um dia só, e período que é múltiplo exato de 15 dias: uma janela e duas, sem janela vazia a mais */
+      pedidas.length = 0; await magalu.cofre.coletar('amb', '2026-11-10', '2026-11-10', 'um-dia');
+      assert.deepStrictEqual(pedidas.map((p) => [p.gte, p.lte]), [['2026-11-10T03:00:00.000Z', '2026-11-11T03:00:00.000Z']]);
+      pedidas.length = 0; await magalu.cofre.coletar('amb', '2026-11-01', '2026-11-15', 'quinze');
+      assert.deepStrictEqual(pedidas.map((p) => [p.gte, p.lte]), [['2026-11-01T03:00:00.000Z', '2026-11-16T03:00:00.000Z']]);
+      pedidas.length = 0; fs.unlinkSync(magalu.cofre.lib.arquivo('amb')); respondeApi = respostaDeAntes; }
     const g = magalu.cofre.lib.ler('good', '1589670113476665');
     assert.deepStrictEqual([g.dia, g.fonte, g.liquidado, g.coparticipacao, g.servicos, g.tarifa_fixa, g.repasse], ['2026-11-24', 'api', true, 145.90, 280.58, 11, 1458.32],
       'o pedido das 22h30 de Brasília do dia 24 (01h30Z do dia 25) é do dia 24; os valores são os da leitura de produção');

@@ -179,12 +179,6 @@
    "para": "  const ini = Date.parse(de + 'T00:00:00Z'); "
   },
   {
-   "nome": "as janelas deixam buraco",
-   "arquivo": "magalu-oauth/index.js",
-   "de": "    fimBloco = iniBloco - 1000;\n  }\n  _cofre.guardarVarios(emp, [], { nome,",
-   "para": "    fimBloco = iniBloco - 3600000;\n  }\n  _cofre.guardarVarios(emp, [], { nome,"
-  },
-  {
    "nome": "a resposta que não é 200 é engolida",
    "arquivo": "magalu-oauth/index.js",
    "de": "      if (r.status !== 200) throw new Error('a API financeira respondeu ' + r.status + ' na janela '",
@@ -309,6 +303,30 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "    try { gravarAtomico(arquivo(e), JSON.stringify(dados)); }\n    finally { abertos.delete(e); }",
    "para": "    gravarAtomico(arquivo(e), JSON.stringify(dados));\n    abertos.delete(e);"
+  },
+  {
+   "nome": "as janelas deixam um segundo de buraco",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (iniBloco <= ini) break;\n    fimBloco = iniBloco;",
+   "para": "    if (iniBloco <= ini) break;\n    fimBloco = iniBloco - 1000;"
+  },
+  {
+   "nome": "o último segundo do período fica de fora",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  const fim = Date.parse(ate + 'T03:00:00Z') + MS_DIA;  ",
+   "para": "  const fim = Date.parse(ate + 'T03:00:00Z') + MS_DIA - 1000;  "
+  },
+  {
+   "nome": "a janela tem 14 dias",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA);",
+   "para": "const iniBloco = Math.max(ini, fimBloco - 14 * MS_DIA);"
+  },
+  {
+   "nome": "a coleta passa do começo do período",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA);",
+   "para": "const iniBloco = fimBloco - 15 * MS_DIA;"
   }
  ]
 }

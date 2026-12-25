@@ -2701,11 +2701,15 @@ async function cofreColetar(emp, de, ate, nome) {
   const BASE_FIN = 'https://api.magalu.com/seller/v1/financial-analysis/orders';
   const MS_DIA = 86400000;
   const ini = Date.parse(de + 'T03:00:00Z');                    /* 00:00 de Brasília */
-  const fim = Date.parse(ate + 'T03:00:00Z') + MS_DIA - 1000;   /* 23:59:59 de Brasília */
+  /* (Codex, #1761) as janelas ENCOSTAM uma na outra: o fim de uma é o começo da seguinte, e o fim do período é a
+     meia-noite de Brasília do dia seguinte, inclusive. Com um segundo de folga entre elas, a compra das 02:59:59,500Z
+     não caía em janela nenhuma e a coleta ficava "completa" sem ela. O instante da divisa aparece nas duas janelas —
+     não faz mal: o cofre guarda por código de pedido. */
+  const fim = Date.parse(ate + 'T03:00:00Z') + MS_DIA;          /* 00:00 de Brasília do dia seguinte */
   const total = { janelas: 0, vistos: 0, novo: 0, atualizado: 0, igual: 0, mantido: 0, recusado: 0 };
   let fimBloco = fim;
-  while (fimBloco >= ini) {
-    const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA + 1000);
+  for (;;) {
+    const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA);
     const JAN = 'purchased_at__gte=' + encodeURIComponent(new Date(iniBloco).toISOString()) + '&purchased_at__lte=' + encodeURIComponent(new Date(fimBloco).toISOString());
     const lista = [];
     let offset = 0, acabou = false;
@@ -2730,7 +2734,8 @@ async function cofreColetar(emp, de, ate, nome) {
     const c = _cofre.guardarVarios(emp, lista);
     total.janelas++; total.vistos += lista.length;
     for (const k of ['novo', 'atualizado', 'igual', 'mantido', 'recusado']) total[k] += c[k];
-    fimBloco = iniBloco - 1000;
+    if (iniBloco <= ini) break;
+    fimBloco = iniBloco;
   }
   _cofre.guardarVarios(emp, [], { nome, de, ate, janelas: total.janelas, vistos: total.vistos, ok: true });
   return total;
