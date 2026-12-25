@@ -22,15 +22,11 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 152 fichas
+## Sem PR ainda — 148 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A044 | P1 | Mover | Um carrinho ausente pode gerar dois pedidos completos no Bling |  |
-| A045 | P1 | Mover | A reimportação pode baixar o produto errado |  |
-| A046 | P1 | Mover | Uma falha na leitura de outra ordem permite criar metade do carrinho |  |
-| A047 | P1 | Mover | A recuperação escolhe o primeiro contato mesmo sem confirmar o documento |  |
-| A048 | P1 | Mover | O importador pede o formato novo de envio e perde o endereço que chegou |  |
 | A049 | P1 | Mover | A última conferência antes de criar pode recortar uma venda antiga ou aceitar uma página inválida |  |
 | A054 | P1 | Mover | Uma resposta perdida pode repetir o PATCH sobre um pedido já alterado |  |
 | A058 | P1 | Mover | A geração de NF aceita pedido com itens desconhecidos |  |
@@ -179,7 +175,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 202 fichas
+## Tratadas — 206 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -225,6 +221,10 @@
 | A040 | P2 | Mover | Falha de uma conta do Madeira suspende outra se o lote tem o mesmo número | [Mover #1453](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1453) (22/12) |
 | A041 | P1 | Mover | Um arquivo parcial fica marcado como etiqueta disponível | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) |
 | A043 | P2 | Mover | O canal inferido pode prevalecer sobre a identificação oficial recebida depois | [Mover #1454](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1454) (22/12) |
+| A045 | P1 | Mover | A reimportação pode baixar o produto errado | [Mover #1871](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1871) (25/12) |
+| A046 | P1 | Mover | Uma falha na leitura de outra ordem permite criar metade do carrinho | [Mover #1871](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1871) (25/12) |
+| A047 | P1 | Mover | A recuperação escolhe o primeiro contato mesmo sem confirmar o documento | [Mover #1871](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1871) (25/12) |
+| A048 | P1 | Mover | O importador pede o formato novo de envio e perde o endereço que chegou | [Mover #1871](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1871) (25/12) |
 | A050 | P2 | Mover | O canário aceita páginas incompletas como fim das vendas | [Mover #1457](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1457) (22/12) |
 | A051 | P1 | Mover | O F2 trata envio cancelado ou vazio como etiqueta confirmada | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A052 | P1 | Mover | Sem resposta sobre o envio, o F1 pode retirar do galpão um pedido pronto | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
