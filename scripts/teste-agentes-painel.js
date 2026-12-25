@@ -58,7 +58,8 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   assert.deepStrictEqual(x.agentes.map((a) => [a.id, a.estado]), [['ads', 'trabalhando'], ['promocoes', 'trabalhando'], ['anuncios', 'trabalhando'], ['piloto', 'esperando'], ['preco', 'esperando'], ['gaiola', 'esperando'], ['ia', 'desligado']]);
   assert.ok(x.agentes.every((a) => a.mexe === 'nada'));
   assert.strictEqual(est(montar(d, { empresa: 'good' }), 'ads').estado, 'desligado', 'a GOOD não tem a leitura liberada');
-  assert.strictEqual(est(montar(d, { agora: agora + 9 * 864e5 }), 'promocoes').estado, 'erro', 'parado há dias');
+  for (const dd of [7, 30]) { const v = montar(d, { agora: agora + 9 * 864e5, dias: dd }); assert.deepStrictEqual([est(v, 'promocoes').estado, est(v, 'anuncios').estado, v.anuncios.dia], ['erro', 'erro', HOJE], 'parado há dias, em qualquer janela: ' + dd); }
+  assert.strictEqual(montar(d, { agora: agora + 9 * 864e5 }).anuncios.mudou, null, 'fora da janela não há comparação');
   poe(d, path.join(PROMO.PASTA, HOJE + '.tentativa.json'), { dia: HOJE, inicio: '2026-12-25T05:00:00Z', erro: 'respondeu 429' }); assert.ok(/429/.test(est(montar(d), 'promocoes').detalhe));
   poe(d, path.join(PROMO.PASTA, HOJE + '.tentativa.json'), { dia: HOJE, inicio: '2026-12-20T05:00:00Z', erro: 'velho' }); assert.strictEqual(est(montar(d), 'promocoes').estado, 'trabalhando', 'a falha antiga já passou');
   { const v = pasta(); assert.strictEqual(est(montar(v), 'ads').estado, 'esperando');
@@ -77,6 +78,8 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   const t = (dia, v, txt, c) => ({ d: dia, v, t: txt, c });
   poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 5: t('2026-12-20', -3, 'Anulación del cargo por campaña de publicidad', 'ads'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
   const f = P.publicidadeDaFatura({ CACHE_DIR: d, readJson, agora }, 7);
+  assert.deepStrictEqual([f.cobre_de, f.cobre_ate, f.sem_cobertura], ['2026-12-18', '2026-12-24', false]);
+  assert.deepStrictEqual([-8, 0, 9].map((n) => P.publicidadeDaFatura({ CACHE_DIR: d, readJson, agora: agora + n * 864e5 }, 7).sem_cobertura), [true, false, true], 'a fatura que não tem nenhum destes dias não diz "nenhuma cobrança"');
   assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }, { nome: 'Anulación del cargo por campaña de publicidad', valor: -3, campanhas: false }]], JSON.stringify(f));
 
   /* ═══ F ═══ */

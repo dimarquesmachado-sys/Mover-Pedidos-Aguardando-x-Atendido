@@ -148,6 +148,24 @@
    "arquivo": "lib/agentes-painel.js",
    "de": ".map((f) => lerJson(path.join(dir, f)))",
    "para": ".sort().slice(-5).map((f) => lerJson(path.join(dir, f)))"
+  },
+  {
+   "nome": "m25 a última foto é a da janela",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "f = todas[todas.length - 1], h = todas.filter((q) => q.dia >= mais(hoje, -dias));",
+   "para": "h = todas.filter((q) => q.dia >= mais(hoje, -dias)), f = h[h.length - 1];"
+  },
+  {
+   "nome": "m26 fatura que começa depois parece vazia",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "r.fatura_cobre.de > ate || r.fatura_cobre.ate < de",
+   "para": "r.fatura_cobre.ate < de"
+  },
+  {
+   "nome": "m27 fatura que acabou antes parece vazia",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "r.fatura_cobre.de > ate || r.fatura_cobre.ate < de",
+   "para": "r.fatura_cobre.de > ate"
   }
  ]
 }
