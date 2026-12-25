@@ -62,10 +62,10 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 
 | # | Etapa | Repositório | Esperada (US$/mês) | Real | Estado |
 |---|---|---|---|---|---|
-| 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | 🔄 |
-| 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ⬜ |
-| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ |
-| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ⬜ |
+| 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
+| 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
+| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ desenho abaixo; falta 👤 a credencial |
+| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | 🔄 parte 1 (portas) |
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
 | 7 | Um job por PR | Mover | 17 | — | ⬜ |
@@ -92,10 +92,29 @@ Aceite: comentário do Codex não inicia mais job; o Codex segue revisando a cad
 PR do Mover fica vermelho. Aceite: credencial só de leitura e só do necessário, fora do alcance dos scripts do PR; idêntico passa,
 divergente falha; falha de autenticação ou de rede nunca vira verde. **Tem que estar na main antes de privatizar.**
 
+*Desenho proposto (a conferir pelo Codex antes do código):*
+- Um workflow próprio, `paridade-contrato.yml`, em `pull_request_target` e no push da main. Ele roda **o código da main**, nunca o do PR:
+  não faz checkout do PR; lê o `contrato-empresas.json` do PR pela API, como dado, e compara byte a byte com o da main do Devoluções.
+- A credencial é um token só de leitura (Contents: Read) e só do repositório do Devoluções. Fica como segredo de um *environment* do
+  GitHub liberado apenas pra branch `main`: um PR que crie outro workflow não alcança o segredo. Em repositório privado, segredo de
+  environment pede o GitHub Pro.
+- 401, 403, 404, 5xx, tempo esgotado ou corpo cortado: vermelho, com o motivo. 5xx, 429 e rede tentam de novo antes (nove dos 38 vermelhos).
+- No `verifica.js` a paridade remota sai da bateria do PR só quando o workflow novo existir e um teste conferir que ele está lá; rodando
+  na máquina de uma conversa, sem credencial, a resposta é INCONCLUSIVA, dita como hoje.
+- 👤 O dono cria o token e o environment na tela do GitHub. O valor nunca passa pela conversa.
+
 **4. Testes sensíveis.** Começar pelos que ficaram vermelhos mais de uma vez no período: `galpao-separacao`, `ml-devolucoes-por-item`,
 `situacao-chave-toolbox`, `encerramento-entrega`, `nf-travada-ja-foi`, `respostas-boot-sem-disco`, `checkout-atualizar-rota`,
 `chat-analise-nas-tres`, `portao-sessao`, `rotas-operacao-respondem`, `auth-caminhos-reais`. Procurar portas coincidentes, arquivo
 compartilhado, prazo curto e processo filho que fica vivo. Aceite: a causa dita em cada um e a mutação dele ainda pega.
+
+- **Parte 1 — portas.** Sete testes sorteavam a porta, seis deles entre 39000 e 40900 (dentro da faixa que o Linux dá sozinho, 32768 a
+  60999). O log do CI mostra `EADDRINUSE` no `respostas-boot-sem-disco`. Agora a porta vem de `scripts/_porta-de-teste.js` e o
+  `scripts/teste-porta-de-teste.js` acusa quem voltar a sortear.
+- **Falta ver:** `ml-devolucoes-por-item` (a ordem de duas fichas relidas), `encerramento-entrega` e `nf-travada-ja-foi` (prazo de relógio);
+  os arquivos fixos em `/tmp` usados por mais de um teste; e o teste que estoura os 2 min, que é morto sem levar junto o servidor que subiu.
+- `auth-caminhos-reais`, `chat-analise-nas-tres`, `portao-sessao` e `rotas-operacao-respondem` só caíram juntos, em dois pushes seguidos de
+  04/12, à 0h23 de Brasília: a conferir se é a virada do dia.
 
 **5. Paralelismo só no CI.** O padrão local continua 2 e os testes desse comportamento não mudam. Medido em máquina local de 2
 núcleos (701 testes): 430 s com 2, 246 s com 4, 196 a 200 s com 6, 179 s com 8. Aceite: tudo o que a versão descobre é executado (o
@@ -130,4 +149,5 @@ Cada etapa na main ganha uma linha aqui, com pelo menos sete dias medidos.
 
 | Etapa | PR | Na main em | Período medido | PRs no período | Minutos | US$ | US$ por PR | Economia real |
 |---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | — | — |
+| 1 | #1872 | 25/12/2026, 18:28 | a medir | — | — | — | — | — |
+| 2 | #1878 | 25/12/2026, 18:28 | a medir (junto da 1: entraram com 15 s de diferença) | — | — | — | — | — |

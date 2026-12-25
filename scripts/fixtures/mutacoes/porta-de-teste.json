@@ -1,0 +1,50 @@
+{
+ "origem": "25/12/2026 — a porta de cada teste (docs/OTIMIZACAO-ACTIONS.md, etapa 4)",
+ "testes": [
+  "scripts/teste-porta-de-teste.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a faixa volta pra do sistema",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "const INICIO = 20000, FIM = 30000,",
+   "para": "const INICIO = 39000, FIM = 49000,"
+  },
+  {
+   "nome": "p2 a ocupada é dada como livre",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "ok(false); else erro(e);",
+   "para": "ok(true); else erro(e);"
+  },
+  {
+   "nome": "p3 não confere antes de devolver",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "if (await livre(porta)) return porta;",
+   "para": "return porta;"
+  },
+  {
+   "nome": "p4 a mesma porta de novo",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "(proxima + 1 - INICIO)",
+   "para": "(proxima - INICIO)"
+  },
+  {
+   "nome": "p5 todo processo no mesmo lote",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "(pid * LOTE) % TOTAL",
+   "para": "0"
+  },
+  {
+   "nome": "p6 lotes vizinhos se tocam",
+   "arquivo": "scripts/_porta-de-teste.js",
+   "de": "(pid * LOTE) % TOTAL",
+   "para": "pid % TOTAL"
+  },
+  {
+   "nome": "p7 um teste volta a sortear",
+   "arquivo": "scripts/teste-porteiro-caminhos.js",
+   "de": "PORT: String(await portaDeTeste())",
+   "para": "PORT: String(39000 + Math.floor(Math.random() * 900))"
+  }
+ ]
+}
