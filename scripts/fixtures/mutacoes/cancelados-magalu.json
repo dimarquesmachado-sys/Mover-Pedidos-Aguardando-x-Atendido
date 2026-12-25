@@ -62,8 +62,8 @@
   {
    "nome": "m10 apaga em qualquer canal",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "[doMagalu, '&canal=eq.magalu']",
-   "para": "[doMagalu, '&canal=neq.x']"
+   "de": "[doMagalu.filter(soDigitos), '&canal=eq.magalu', true]",
+   "para": "[doMagalu.filter(soDigitos), '&canal=neq.x', true]"
   },
   {
    "nome": "m11 não apaga",
@@ -172,6 +172,12 @@
    "arquivo": "lib/magalu-cancelados.js",
    "de": "v.canal_fonte === 'loja' && ",
    "para": ""
+  },
+  {
+   "nome": "a venda do UUID com o canal adivinhado fica no histórico",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "[doMagalu.filter((x) => !soDigitos(x)), '', true]",
+   "para": "[doMagalu.filter((x) => !soDigitos(x)), '&canal=eq.magalu', true]"
   }
  ]
 }

@@ -160,6 +160,12 @@
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
    "de": "new Map(Object.entries(reg.entradas || {}))",
    "para": "new Map()"
+  },
+  {
+   "nome": "m27 a leitura que pendura não é abortada",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "ac.abort(); k(",
+   "para": "k("
   }
  ]
 }
