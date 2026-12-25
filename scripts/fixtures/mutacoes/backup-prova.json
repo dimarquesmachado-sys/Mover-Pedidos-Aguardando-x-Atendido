@@ -7,26 +7,26 @@
   {
    "nome": "r1 faltar arquivo nao acusa",
    "arquivo": "lib/backup-prova.js",
-   "de": "if (!b) { r.faltando++;",
-   "para": "if (!b) { continue; r.faltando++;"
+   "de": "if (!await parado(vivo)) { r.comparados--; continue; } r.faltando++;",
+   "para": "continue;"
   },
   {
    "nome": "r2 tamanho diferente nao acusa",
    "arquivo": "lib/backup-prova.js",
-   "de": "if (a.size !== b.size || (",
-   "para": "if (("
+   "de": "let igual = a.size === b.size;",
+   "para": "let igual = true;"
   },
   {
    "nome": "r3 dinheiro sem conferir byte a byte",
    "arquivo": "lib/backup-prova.js",
-   "de": "(doDinheiro(rel) && await sha(vivo) !== await sha(path.join(volta, rel)))",
-   "para": "false"
+   "de": "if (igual && doDinheiro(rel)) {",
+   "para": "if (false) {"
   },
   {
    "nome": "r4 o que mudou depois vira diferenca",
    "arquivo": "lib/backup-prova.js",
-   "de": "if (!(Math.max(a.mtimeMs, a.ctimeMs) < corte)) continue;",
-   "para": ""
+   "de": "const corte = o.inicioDaCopia(info.nome) || Date.parse(info.criada) - 30 * 60000;",
+   "para": "const corte = Infinity;"
   },
   {
    "nome": "r5 anexo que nao voltou passa",
@@ -55,13 +55,13 @@
   {
    "nome": "r9 nao deu pra saber vira nao restaura",
    "arquivo": "lib/backup-prova.js",
-   "de": "r.ok = e instanceof NaoAbre ? false : null;",
+   "de": "r.ok = e instanceof NaoAbre || nErros > 0 ? false : null;",
    "para": "r.ok = false;"
   },
   {
    "nome": "r10 copia que nao abre vira nao sei",
    "arquivo": "lib/backup-prova.js",
-   "de": "r.ok = e instanceof NaoAbre ? false : null;",
+   "de": "r.ok = e instanceof NaoAbre || nErros > 0 ? false : null;",
    "para": "r.ok = null;"
   },
   {
@@ -135,6 +135,30 @@
    "arquivo": "lib/backup-estado.js",
    "de": "prova_ok: r.ok === true ? r : (e.prova_ok || null)",
    "para": "prova_ok: r"
+  },
+  {
+   "nome": "r23 o salvo durante a prova vira diferenca (Codex #1821)",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!igual) { if (!await parado(vivo)) { r.comparados--; continue; } r.diferentes++;",
+   "para": "if (!igual) { r.diferentes++;"
+  },
+  {
+   "nome": "r24 lancamento que a tela recusa e percorrido",
+   "arquivo": "lib/backup-prova.js",
+   "de": "const d = r.ok ? json('dre-lancamentos.json') : null;",
+   "para": "const d = json('dre-lancamentos.json');"
+  },
+  {
+   "nome": "r25 lista sem as exclusoes do backup (Codex #1821)",
+   "arquivo": "backup-github/index.js",
+   "de": "await rodarTar(exclusoesDeSempre().concat('--quoting",
+   "para": "await rodarTar([].concat('--quoting"
+  },
+  {
+   "nome": "r26 nome com acento sai escapado",
+   "arquivo": "backup-github/index.js",
+   "de": "'--quoting-style=literal', ",
+   "para": ""
   }
  ]
 }

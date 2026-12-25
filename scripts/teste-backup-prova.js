@@ -14,7 +14,8 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'data-prova-'));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tmp-prova-')); process.env.TMPDIR = TMP;   /* o tmp do serviço, só deste teste */
 const SENHA = 'uma-senha-bem-comprida-de-teste-com-mais-de-32-chars';
 Object.assign(process.env, { BACKUP_DATA_DIR: DATA, BACKUP_GITHUB_TOKEN: 'ghp_teste', BACKUP_GITHUB_REPO: 'dono/backup-teste', BACKUP_APELIDO: 'prova', BACKUP_CHAVE: SENHA, ADMIN_KEY: 'admin-do-teste' });
-for (const k of ['BACKUP_ESTADO_FILE', 'BACKUP_SEM_CIFRA', 'BACKUP_TIPO_CRON', 'BACKUP_EXCLUIR']) delete process.env[k];
+for (const k of ['BACKUP_ESTADO_FILE', 'BACKUP_SEM_CIFRA', 'BACKUP_TIPO_CRON']) delete process.env[k];
+process.env.BACKUP_EXCLUIR = '*.mp4,rascunho';   /* o que o dono manda deixar de fora: curinga e pasta (Codex #1821) */
 
 let guardado = null, baixa = 200, corta = 0;
 require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async (url, opts) => {
@@ -39,7 +40,7 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
   let falhou = null;
   try {
     /* ── o disco: tokens, um pedido, e o dinheiro da AMBTotal ── */
-    grava('tokens.json', { t: 'SEGREDO' }); grava('arquivo-good/1/etiqueta.zpl', '^XA^XZ'); grava('cache-offline/good/9001/pedido.json', { id: 9001 }); grava('x.log', 'fora'); grava(C + 'meio.tmp', 'fora');
+    grava('tokens.json', { t: 'SEGREDO' }); grava('arquivo-good/1/etiqueta.zpl', '^XA^XZ'); grava('cache-offline/good/9001/pedido.json', { id: 9001 }); grava('x.log', 'fora'); grava('video ção.mp4', 'fora'); grava('a/rascunho/b/c.json', 'fora'); grava('nota ção "1".json', 'dentro'); grava(C + 'meio.tmp', 'fora');
     const cfg = DC.padrao ? (typeof DC.padrao === 'function' ? DC.padrao('ambtotal') : DC.padrao) : null, T = Date.parse('2026-12-20T12:00:00Z');
     const arqL = DL.arquivo(dir), cat = cfg.categorias.find((c) => c.tipo === 'despesa').id; fs.mkdirSync(dir, { recursive: true });
     const novo = DL.agir(arqL, cfg, { acao: 'criar', pedido: 'pedido-0001', dados: { categoria: cat, socio: null, fornecedor: 'F', descricao: 'Conta', centavos: 12345, mes: '2026-11', vencimento: '2026-11-10', status: 'previsto', obs: '' } }, 'diego', T);
@@ -69,12 +70,15 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     grava('tokens.json', { t: 'SEGREDO', renovado: 'depois da cópia' }); grava('novo.json', {}); grava(C + 'dre-lancamentos.json', '{"mudou":1}');
     p = await provar(); assert.deepStrictEqual([p.ok, p.faltando, p.diferentes], [true, 0, 0], JSON.stringify(p.erros));
 
+    /* (Codex #1821) o tar diz o que entra: o curinga, a pasta e o nome com acento e aspas */
+    { const l = await mod._interno.listarOQueEntra(); assert.ok(l.includes('nota ção "1".json') && l.includes(C + 'dre-config.json') && !l.some((x) => /mp4|rascunho|\.log$|\.tmp$|\/$/.test(x)), JSON.stringify(l)); }
+
     /* C. a cópia que volta FALTANDO ou diferente: não restaura, e avisa. (A cópia é trocada; o disco é o de antes dela) */
     const boa = guardado.buf, inicio = E.ler().ultimo_ok.inicio;
     const CIFRA = require('../lib/backup-cifra'), { execFileSync } = require('child_process');
     const refazer = async (mexer) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mexe-')); try { fs.writeFileSync(d + '/a.enc', boa); await CIFRA.decifrarArquivo(d + '/a.enc', SENHA, d + '/a.tgz'); fs.mkdirSync(d + '/v'); execFileSync('tar', ['-xzf', d + '/a.tgz', '-C', d + '/v']);
       mexer(path.join(d, 'v', path.basename(DATA))); execFileSync('tar', ['-czf', d + '/b.tar.gz', '-C', d + '/v', path.basename(DATA)]); const c = await CIFRA.cifrarArquivo(d + '/b.tar.gz', SENHA); guardado.buf = fs.readFileSync(c.caminho); guardado.size = guardado.buf.length; } finally { fs.rmSync(d, { recursive: true, force: true }); } };
-    const ruim = async (mexer, re, nome) => { await refazer(mexer); const x = await provar(); assert.ok(x.ok === false && x.erros.some((e) => re.test(e)), nome + ': ' + JSON.stringify(x)); assert.strictEqual(E.situacao().motivo, 'nao_restaura', nome); };
+    const ruim = async (mexer, re, nome) => { await refazer(mexer); const x = await provar(); assert.ok(x.ok === false && x.erros.some((e) => re.test(e)), nome + ': ' + JSON.stringify(x)); assert.ok(!/Cannot read|undefined/.test(x.erros.join()), nome + ': a conferência tropeçou no estrago: ' + x.erros.join(' | ')); assert.strictEqual(E.situacao().motivo, 'nao_restaura', nome); };
     await ruim((v) => fs.unlinkSync(v + '/arquivo-good/1/etiqueta.zpl'), /^1 arquivo\(s\) não voltaram/, 'um arquivo qualquer faltando');
     await ruim((v) => fs.writeFileSync(v + '/cache-offline/good/9001/pedido.json', '{"id":90010}'), /^1 arquivo\(s\) voltaram diferentes/, 'tamanho diferente');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-fechados/2026-10.json', JSON.stringify(fechado).replace('2026-10', '2026-11')), /o mês fechado 2026-10 não abre/, 'mês fechado estragado, do mesmo tamanho');
@@ -83,6 +87,14 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/F1.pdf', 'extrato do BANCO'), /o documento F1 do Financeiro não voltou inteiro/, 'documento do Financeiro');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":\n'), /linha ilegível/, 'nota');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[]}'), /os lançamentos não abrem/, 'lançamentos que a tela não abriria');
+
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[null]}'), /os lançamentos não abrem/, 'lançamento nulo: defeito confirmado, não "não sei" (Codex #1821)');
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/indice.json', '{"docs":[null]}'), /item estragado/, 'documento nulo');
+    /* (Codex #1821) a pessoa salva ENQUANTO a prova confere: o arquivo mudou depois da cópia, não é diferença — e o que sumiu agora também não */
+    { guardado.buf = boa; guardado.size = boa.length; const f = path.join(dir, 'dre-config.json'), g = path.join(dir, 'dre-fechados/2026-10.json'), st = fs.promises.stat; let vezes = 0;
+      fs.promises.stat = async (x) => { const r = await st(x); if (x === f && !vezes++) fs.writeFileSync(f, '{"v":2}'); if (x === g && fs.existsSync(g)) fs.renameSync(g, g + '.guardado'); return r; };
+      try { p = await provar(); } finally { fs.promises.stat = st; fs.renameSync(g + '.guardado', g); }
+      assert.ok(vezes >= 2 && p.ok === true && p.diferentes === 0 && p.faltando === 0, JSON.stringify(p)); }
 
     /* D. a cópia que não ABRE: arquivo mexido, senha trocada */
     guardado.buf = Buffer.from(boa); guardado.buf[boa.length - 5] ^= 1; guardado.size = boa.length;
@@ -101,7 +113,7 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     p = await provar(); assert.strictEqual(p.ok, true); assert.strictEqual(E.situacao().alerta, false, 'provou: o aviso sai');
 
     /* F. sem espaço pra abrir tudo: só o dinheiro, dito */
-    p = await PROVA.provar({ baixar: mod._interno.baixarUltima, dataDir: DATA, senha: SENHA, inicioDaCopia: () => Date.parse(inicio), espacoLivre: async () => 1000 });
+    p = await PROVA.provar({ baixar: mod._interno.baixarUltima, dataDir: DATA, senha: SENHA, listar: mod._interno.listarOQueEntra, inicioDaCopia: () => Date.parse(inicio), espacoLivre: async () => 1000 });
     assert.ok(p.ok === true && p.completa === false && p.empresas.ambtotal.anexos === 1 && p.empresas.ambtotal.documentos_financeiro === 1 && p.comparados < 10, JSON.stringify(p));
 
     /* G. a rota: admin, responde na hora, e uma por vez; o resto de uma prova que morreu sai antes da nova */

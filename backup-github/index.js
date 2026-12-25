@@ -130,11 +130,12 @@ function dataDeHoje() {
    Com o serviço vivo, um arquivo pode mudar ou sumir enquanto é lido: o tar avisa e sai com 1, mas o pacote está fechado e
    inteiro — isso não é falha (é contado em `mudaram_durante`). Qualquer OUTRA linha, ou outro código de saída, é falha. */
 const AVISO_TAR = /: (file changed as we read it|File removed before we read it|File shrank by \d+ bytes?; padding with zeros)$/;
-function rodarTar(args, entrada) {
+function rodarTar(args, entrada, saida) {
   return new Promise((resolve, reject) => {
-    const p = spawn('tar', args, { stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });   /* LC_ALL: os avisos em inglês, os que AVISO_TAR conhece */
+    const p = spawn('tar', args, { stdio: ['pipe', saida ? 'pipe' : 'ignore', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });   /* LC_ALL: os avisos em inglês, os que AVISO_TAR conhece */
     let resto = '', erros = '', avisos = 0;
     const linha = (l) => { if (!l.trim()) return; if (AVISO_TAR.test(l)) avisos++; else if (erros.length < 2000) erros += l + '\n'; };
+    if (saida) { let r = ''; p.stdout.setEncoding('utf8'); p.stdout.on('data', (d) => { const ls = (r + d).split('\n'); r = ls.pop(); ls.forEach((l) => saida(l)); }); }
     p.on('error', reject);
     p.stderr.setEncoding('utf8');
     p.stderr.on('data', (d) => { const ls = (resto + d).split('\n'); resto = ls.pop(); ls.forEach(linha); });
@@ -149,6 +150,16 @@ function rodarTar(args, entrada) {
   });
 }
 
+const exclusoesDeSempre = () => ['--exclude=*.tmp', '--exclude=*.log', '--exclude=lost+found'].concat(EXCLUIR_EXTRA.map((e) => '--exclude=' + e));
+/* o que um backup completo de AGORA levaria, dito pelo próprio tar com as MESMAS exclusões (Codex #1821: reescrever a regra dele à mão
+   errava o curinga, e o arquivo deixado de fora de propósito virava "não voltou"). Pra /dev/null o tar só anda pelas pastas, não lê */
+async function listarOQueEntra() {
+  const base = path.basename(DATA_DIR) + '/', l = [];
+  await rodarTar(exclusoesDeSempre().concat('--quoting-style=literal', '-cvf', '/dev/null', '-C', path.dirname(DATA_DIR), path.basename(DATA_DIR)), '',
+    (x) => { if (x.startsWith(base) && !x.endsWith('/')) l.push(x.slice(base.length)); });
+  return l;
+}
+
 // ── zipa o /data num .tar.gz temporário ─────────────────────────────────────
 async function gerarTar(tipo) {
   if (!fs.existsSync(DATA_DIR)) throw new Error('diretório ' + DATA_DIR + ' não existe');
@@ -156,12 +167,11 @@ async function gerarTar(tipo) {
   const destino = path.join(os.tmpdir(), nome);
   const pai = path.dirname(DATA_DIR);
   const base = path.basename(DATA_DIR);
-  const args = ['--exclude=*.tmp', '--exclude=*.log', '--exclude=lost+found'];
+  const args = exclusoesDeSempre();
   /* (08/12) a lista do essencial vai pela entrada do tar (`--exclude-from=-`), não pela linha de comando: uma pasta por pedido,
      e com ~45 mil a linha de comando estoura (E2BIG) e o backup não sai */
   const fora = tipo === 'essencial' ? EXCLUIR_ESSENCIAL.concat(cacheDosPedidos()).map((e) => base + '/' + e) : [];
   if (fora.length) args.push('--exclude-from=-');
-  for (const e of EXCLUIR_EXTRA) args.push('--exclude=' + e);
   args.push('-czf', destino, '-C', pai, base);
   let r;
   try { r = await rodarTar(args, fora.length ? fora.join('\n') + '\n' : ''); }
@@ -324,7 +334,7 @@ async function provarRestauracao() {
   provando = new Date().toISOString();
   try {
     const u = ESTADO.ler().ultimo_ok;
-    const r = await PROVA.provar({ baixar: baixarUltima, dataDir: DATA_DIR, senha: chaveCifra(), excluidos: EXCLUIR_EXTRA, inicioDaCopia: (nome) => (u && u.arquivo === nome && Date.parse(u.inicio || '')) || null });
+    const r = await PROVA.provar({ baixar: baixarUltima, dataDir: DATA_DIR, senha: chaveCifra(), listar: listarOQueEntra, inicioDaCopia: (nome) => (u && u.arquivo === nome && Date.parse(u.inicio || '')) || null });
     ESTADO.registrarProva(r);
     console.log('[BACKUP-GH] prova de restauração: ' + (r.ok === true ? '✓ ' : r.ok === false ? '✗ NÃO RESTAURA ' : '? não deu pra saber ') + (r.copia || '') + ' · ' + r.arquivos + ' arquivo(s) · ' + r.comparados + ' comparado(s)' + (r.erros.length ? ' · ' + r.erros.join(' | ') : ''));
     return r;
@@ -423,7 +433,7 @@ function bootstrap() {
 }
 
 module.exports = {
-  _interno: { rodarBackup, provarRestauracao, baixarUltima, conferirDestinoPrivado, gerarTar },   /* 15/11: pro teste */
+  _interno: { rodarBackup, provarRestauracao, baixarUltima, listarOQueEntra, conferirDestinoPrivado, gerarTar },   /* 15/11: pro teste */
   id: 'backup-github',
   nome: 'Backup do /data (GitHub)',
   /* a da noite: subiu a completa, prova que ela volta (a falha da prova não muda o resultado do backup: é dita à parte) */
