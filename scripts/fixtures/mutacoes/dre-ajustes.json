@@ -56,8 +56,8 @@
   {
    "nome": "m9 fecha sem o ajuste",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "{ d, marca } = await abertoComMarca(c, body.mes), l",
-   "para": "d = await lerMes(c, body.mes), marca = marcaDe(body.mes), l"
+   "de": "const { d, marca, c: usada } = await abertoComMarca(c, body.mes), cf",
+   "para": "const d = await lerMes(c, body.mes), marca = marcaDe(body.mes), usada = c, cf"
   },
   {
    "nome": "m10 a fonte que caiu fica guardada",
@@ -92,8 +92,8 @@
   {
    "nome": "m15 reabriram no meio e a conta velha fica",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "if (marcaDe(mes) === marca) return { d, marca };",
-   "para": "return { d, marca: marcaDe(mes) };"
+   "de": "if (marcaDe(mes) === marca) return { d, marca, c }; _hoje.clear();",
+   "para": "return { d, marca, c };"
   },
   {
    "nome": "m16 a tela guarda o ajuste velho",

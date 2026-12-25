@@ -75,7 +75,7 @@
   }
   @media (max-width:430px){ .top nav{gap:8px;font-size:12px} .tit{min-width:88px} }
   @media (max-width:400px){ .barra{gap:5px} .barra button{padding:5px 7px;font-size:13px} }
-  @media (max-width:340px){ .mi{display:none} .mes strong{min-width:66px;font-size:14px} .ano .total{font-size:11px!important} .top h1{font-size:14px} .top nav{gap:8px;font-size:12px} .ano .lin{grid-template-columns:44px repeat(4,minmax(0,1fr));font-size:12px;gap:3px} }
+  @media (max-width:340px){ .mi{display:none} .mes strong{min-width:66px;font-size:14px} .ano .total{font-size:11px!important} .top h1{font-size:14px} .top nav{gap:5px;font-size:11px} .ano .lin{grid-template-columns:44px repeat(4,minmax(0,1fr));font-size:12px;gap:3px} }
 </style>
 </head>
 <body>
@@ -331,13 +331,45 @@ function desenharFecho(d){
   }
   $('fecho').innerHTML = h;
 }
+/* as linhas do confirmado que mudaram entre duas leituras do mesmo mês, e o lucro: os totais do meio só repetiriam */
+function diferenca(a, b){
+  if (!a || !b || a.erro || b.erro) return '';
+  const x = linhasDoMes(a, 'confirmado'), y = linhasDoMes(b, 'confirmado'), n = (v) => (v === null ? 'sem dado' : (v < 0 ? '−' : '') + reais(Math.abs(v))), sai = []; let lucro = '';
+  for (const l of x.concat(y.filter((z) => z.v && !x.some((k) => k.id === z.id)).map((z) => Object.assign({}, z, { v: 0 })))) {
+    const k = y.find((z) => z.id === l.id), v = k ? k.v : 0; if (v === l.v || (l.total && !l.fim)) continue;
+    const t = l.nome + ' de ' + n(l.v) + ' pra ' + n(v); if (l.fim) lucro = t; else sai.push(t);
+  }
+  const mais = sai.length > 4 ? ['mais ' + (sai.length - 4)] : [], tudo = sai.slice(0, 4).concat(mais, lucro || []);
+  return tudo.length ? 'Mudou: ' + tudo.join('; ') : '';
+}
+/* A TELA QUE FICOU ABERTA (auditoria 25/12, item 12): quem lançou noutra aba, ou outra pessoa, mudou o mês, e esta seguia com o número velho enquanto a planilha saía com o
+   novo. Voltou pra ela: confere, e só redesenha se mudou. Com um formulário aberto, avisa e não mexe no que está sendo digitado. Os 12 meses, só depois de 2 minutos */
+let conferindo = false, conferida = Date.now();
+const marcaDe = (d) => (d.erro ? 'erro' : d.versao || JSON.stringify(d));
+async function reconferir(ja){
+  if (!mes || conferindo || gravando || document.hidden || !guardados.size || (!ja && Date.now() - conferida < (ano ? 120000 : 3000))) return;
+  if (ano) { conferida = Date.now(); guardados.clear(); lancados.clear(); redesenhar(); return; }
+  conferindo = true; const m = mes, eu = vez;
+  try {
+    const era = await lerMes(m), nova = await api('/dre-mes-ler?mes=' + m); conferida = Date.now();
+    if (mes !== m || ano || gravando || eu !== vez || marcaDe(era) === marcaDe(nova)) return;
+    if (apurando || (pedindo && nova.fechado)) { dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); return; }
+    guardados.clear(); lancados.clear(); guardados.set(m, Promise.resolve(nova)); pedindo = false; const volta = aberto, dif = diferenca(era, nova);
+    await redesenhar(); if (mes !== m || ano) return; if (volta) await abrir(volta.tipo, volta.id); lembrar(); dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
+  } catch (e) { /* sem internet ao voltar: fica como estava; quem abrir outro mês ouve o erro */ } finally { conferindo = false; }
+}
 async function mudarFecho(a){
   const m = mes, d = await lerMes(m); if (mes !== m || d.erro) return;
   if (a === 'pedir' || a === 'desistir') { pedindo = a === 'pedir'; desenharFecho(d); const i = pedindo && d.fechado && $('motivo'); if (i && i.focus) i.focus(); return; }
   if (gravando) return;
   gravando = true; dizer(a === 'fechar-mes' ? 'fechando ' + mesBR(m) + '…' : 'reabrindo ' + mesBR(m) + '…');
-  try { await api(a === 'fechar-mes' ? '/dre-fechar' : '/dre-reabrir', a === 'fechar-mes' ? { mes: m, visto: d.resultado.confirmado.lucro_liquido } : { mes: m, n: d.fechado.n, motivo: $('motivo').value }); }
-  catch (e) { dizer((a === 'fechar-mes' ? 'Não fechou: ' : 'Não reabriu: ') + e.message, 'erro'); return; } finally { gravando = false; }
+  try { await api(a === 'fechar-mes' ? '/dre-fechar' : '/dre-reabrir', a === 'fechar-mes' ? { mes: m, visto: d.versao } : { mes: m, n: d.fechado.n, motivo: $('motivo').value }); }
+  catch (e) {
+    dizer((a === 'fechar-mes' ? 'Não fechou: ' : 'Não reabriu: ') + e.message, 'erro'); if (a !== 'fechar-mes') return;
+    /* o que mudou enquanto a pessoa conferia: a tela relê, mostra a diferença, e fechar pede os dois toques de novo */
+    guardados.clear(); lancados.clear(); const nova = await lerMes(m); if (mes !== m) return;
+    pedindo = false; const dif = diferenca(d, nova); await redesenhar(); if (mes === m) dizer('Não fechou: ' + e.message + (dif ? '. ' + dif : ''), 'erro'); return;
+  } finally { gravando = false; }
   pedindo = false; guardados.clear(); lancados.clear(); lembrar();   /* (o ajuste dos outros meses depende deste) */
   if (mes === m) redesenhar();
 }
@@ -351,7 +383,7 @@ async function exportar(){
     if (x.erro) throw new Error(x.erro);
     const n = /filename\*=UTF-8''([^;]+)/.exec(x.r.headers.get('content-disposition') || ''), a = document.createElement('a');
     a.href = URL.createObjectURL(await x.r.blob()); a.download = n ? decodeURIComponent(n[1]) : 'DRE-' + m + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    dizer(dito);
+    dizer(dito); conferida = 0; reconferir(true);   /* (a planilha sai com o de agora: a tela não fica com outro) */
   } catch (e) { dizer('Não exportou: ' + e.message, 'erro'); }
   b.disabled = false;
 }
@@ -375,6 +407,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('submit', (ev) => { ev.preventDefault(); if (ev.target.id === 'apurar') salvarApurado(ev.target); });
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.lin[role=button]')) { ev.preventDefault(); tocou(ev.target); } });
 if (estreito.addEventListener) estreito.addEventListener('change', lugar);
+document.addEventListener('visibilitychange', () => reconferir()); if (window.addEventListener) window.addEventListener('focus', () => reconferir());
 /* a configuração diz desde quando há regime; os lançamentos sem mês dizem qual é o mês de agora em São Paulo (o relógio do aparelho pode estar noutro fuso) */
 /* o que está pedindo atenção, de qualquer mês (lib/dre-lembretes). Cada linha abre os lançamentos do mês dela, ou o próprio mês no DRE */
 async function lembrar(){

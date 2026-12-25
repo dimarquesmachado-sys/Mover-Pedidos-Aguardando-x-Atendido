@@ -1,0 +1,94 @@
+{
+ "origem": "O fechamento confiável (auditoria 25/12, itens 02, 03 e 12)",
+ "_nota": "lib/dre-mes.js, lib/dre-fechamento.js, lib/checkout/rotas-dre.js e a tela do DRE",
+ "testes": [
+  "scripts/teste-dre-fechamento.js",
+  "scripts/teste-dre-presumido-mes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a receita do mês vem de outra leitura",
+   "arquivo": "lib/dre-mes.js",
+   "de": "(m === o.mes ? destas : pedeVendas(m))",
+   "para": "pedeVendas(m)"
+  },
+  {
+   "nome": "m2 o mês cortado entra na conta",
+   "arquivo": "lib/dre-mes.js",
+   "de": "respondeu(r) && !r.corpo.truncado && ehObj(r.corpo.totais)",
+   "para": "respondeu(r) && ehObj(r.corpo.totais)"
+  },
+  {
+   "nome": "m3 o mês sem venda não é dito",
+   "arquivo": "lib/dre-mes.js",
+   "de": "if (vazios.length) r.avisos.push(",
+   "para": "if (false) r.avisos.push("
+  },
+  {
+   "nome": "m4 a conferência é só o lucro",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "  return crypto.createHash('sha256').update(JSON.stringify(visto))",
+   "para": "  return crypto.createHash('sha256').update(JSON.stringify(d.resultado.confirmado.lucro_liquido))"
+  },
+  {
+   "nome": "m5 os lançamentos ficam fora da conferência",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "    lancamentos.map((l) => [l.id, l.rev, l.categoria, l.socio, l.centavos, l.status, l.descricao, l.fornecedor])];",
+   "para": "    0];"
+  },
+  {
+   "nome": "m6 fechar não compara o que se viu",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (typeof o.visto !== 'string' || o.visto !== conferencia(d, o.lancado.lancamentos)) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "m7 o dia da leitura da fatura entra na conferência",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": ".map(([k, f]) => [k, f.estado]);",
+   "para": ".map(([k, f]) => [k, f, Date.now()]);"
+  },
+  {
+   "nome": "m8 a gravação no meio da leitura não é vista",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "JSON.stringify([FE.origens(CACHE_DIR, mes), arquivosDaConta()])",
+   "para": "JSON.stringify([FE.origens(CACHE_DIR, mes), 0])"
+  },
+  {
+   "nome": "m9 a tela não diz o que mudou ao fechar",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "pedindo = false; const dif = diferenca(d, nova); await redesenhar();",
+   "para": "pedindo = false; const dif = ''; await redesenhar();"
+  },
+  {
+   "nome": "m10 fechar recusado guarda o número velho",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "guardados.clear(); lancados.clear(); const nova = await lerMes(m); if (mes !== m) return;",
+   "para": "const nova = await lerMes(m); if (mes !== m) return;"
+  },
+  {
+   "nome": "m11 a tela aberta não confere ao voltar",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (window.addEventListener) window.addEventListener('focus', () => reconferir());",
+   "para": ""
+  },
+  {
+   "nome": "m12 apaga o motivo que está sendo digitado",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (apurando || (pedindo && nova.fechado)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m13 avisa sem ter mudado nada",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": " || marcaDe(era) === marcaDe(nova)) return;",
+   "para": ") return;"
+  },
+  {
+   "nome": "m14 relê a cada piscada",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "(!ja && Date.now() - conferida < (ano ? 120000 : 3000))",
+   "para": "false"
+  }
+ ]
+}
