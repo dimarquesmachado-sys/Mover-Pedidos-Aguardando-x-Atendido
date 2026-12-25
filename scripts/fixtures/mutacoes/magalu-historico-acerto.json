@@ -1,0 +1,274 @@
+{
+ "origem": "25/12/2026: o histórico do Magalu com o que ele cobrou (o cofre), o acerto do que já estava gravado e o pedido contado duas vezes",
+ "testes": [
+  "scripts/teste-magalu-historico-acerto.js",
+  "scripts/teste-fonte-financeira.js",
+  "scripts/teste-magalu-frete-previsto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a tarifa fixa fora",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "cent(r.servicos + (r.tarifa_fixa || 0))",
+   "para": "cent(r.servicos)"
+  },
+  {
+   "nome": "cancelado e devolvido como cobrado",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "r.cancelado === true ? 'cancelado' : r.devolucao > 0 ? 'devolucao' :",
+   "para": ""
+  },
+  {
+   "nome": "prévia com frete real",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "if (situacao === 'liquidado' && r.coparticipacao != null)",
+   "para": "if (r)"
+  },
+  {
+   "nome": "a regra sem a tarifa por unidade",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": " + c.tarifa.valor * un",
+   "para": ""
+  },
+  {
+   "nome": "a regra dita real",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "c.tarifa.valor * un); out.comissao_fonte = 'estimado'",
+   "para": "c.tarifa.valor * un); out.comissao_fonte = 'real'"
+  },
+  {
+   "nome": "o cofre ilegível passa calado",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "if (!o.tolerante) throw e; ",
+   "para": ""
+  },
+  {
+   "nome": "avisa a cada pedido",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "ilegivel = true; ",
+   "para": ""
+  },
+  {
+   "nome": "perde o centavo",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "const c = i === linhas.length - 1 ? resta : Math.round(",
+   "para": "const c = Math.round("
+  },
+  {
+   "nome": "divide igual",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "soma > 0 ? (num(l.valor_produto) || 0) / soma : 1 / linhas.length",
+   "para": "1 / linhas.length"
+  },
+  {
+   "nome": "apaga a do Bling",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "plano.apagar.push(...daCaca.filter(dentro))",
+   "para": "plano.apagar.push(...doBling.filter(dentro))"
+  },
+  {
+   "nome": "apaga a única",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (doBling.length && daCaca.some(dentro))",
+   "para": "if (daCaca.some(dentro))"
+  },
+  {
+   "nome": "mexe fora do período",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "    if (!ls.some(dentro)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "mexe no que não é liquidado nem prévia",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "    if (c.situacao !== 'liquidado' && c.situacao !== 'previa') continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "regrava o que já está certo",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "return;   /* já certa */",
+   "para": ";"
+  },
+  {
+   "nome": "margem sem o imposto",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": " - imp) : null;",
+   "para": ") : null;"
+  },
+  {
+   "nome": "margem sem o custo",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "d.margem = custo != null && (",
+   "para": "d.margem = ("
+  },
+  {
+   "nome": "não olha o par do outro lado da borda",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "gte.' + maisDias(de, -3)",
+   "para": "gte.' + maisDias(de, 0)"
+  },
+  {
+   "nome": "para na 1ª página",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (l.length < 1000) return out;",
+   "para": "return out;"
+  },
+  {
+   "nome": "leitura que falhou vira vazio",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li",
+   "para": "if (!Array.isArray(l)) l = []; if (false) throw new Error('não li"
+  },
+  {
+   "nome": "ver grava",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (gravar !== true || (",
+   "para": "if (("
+  },
+  {
+   "nome": "não guarda o antes",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "    guardar(plano.mudar.map(",
+   "para": "    void (plano.mudar.map("
+  },
+  {
+   "nome": "falha contada como mudada",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (!Array.isArray(l)) res.falhas++; else if",
+   "para": "if (!Array.isArray(l)) res.mudadas++; else if"
+  },
+  {
+   "nome": "sumida contada como mudada",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "else if (!l.length) res.sumiram++;",
+   "para": ""
+  },
+  {
+   "nome": "o apagar sem a trava da caça",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": " + '&numero_pedido=like.MG-*'",
+   "para": ""
+  },
+  {
+   "nome": "de madrugada não acerta",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { acertar: 'gravar' });",
+   "para": "return _mgc;"
+  },
+  {
+   "nome": "sem a trava enquanto acerta",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "    _mgc.rodando = true; _mgc.acerto =",
+   "para": "    _mgc.acerto ="
+  },
+  {
+   "nome": "fica travada depois da falha",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "' + _mgc.acerto.erro);\n    }\n    _mgc.rodando = false;",
+   "para": "' + _mgc.acerto.erro); return _mgc;\n    }\n    _mgc.rodando = false;"
+  },
+  {
+   "nome": "o dashboard não relê",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (gravar) { try { const _hc",
+   "para": "if (false) { try { const _hc"
+  },
+  {
+   "nome": "o último acerto some do estado",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "    if (_ac) _mgc.acerto = _ac;\n",
+   "para": ""
+  },
+  {
+   "nome": "a rota aceita qualquer coisa",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (acM !== 'ver' && acM !== 'gravar')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "o erro do acerto vira ok",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "aA && !aA.erro ? { ok: true",
+   "para": "aA ? { ok: true"
+  },
+  {
+   "nome": "zero real ganha previsão no card",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (fr > 0 || (l.frete_fonte === 'real' && l.frete_vendedor != null)) {",
+   "para": "if (fr > 0) {"
+  },
+  {
+   "nome": "zero real ganha previsão na lista",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " || _freteReal.has(kF)",
+   "para": ""
+  },
+  {
+   "nome": "zero real ganha previsão na busca",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " || _freteRealB.has(String(gB.numero || ''))",
+   "para": ""
+  },
+  {
+   "nome": "o backfill usa o frete do Bling",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "          if (_cobMg.frete != null) frete = _cobMg.frete;\n",
+   "para": ""
+  },
+  {
+   "nome": "o backfill usa a taxa do Bling",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (_cobMg.comissao != null) { comissao = _cobMg.comissao; }",
+   "para": ""
+  },
+  {
+   "nome": "o cobrado dito estimado",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "          if (_cobMg.comissao_fonte === 'real') comFonte = 'magalu_financeiro';\n",
+   "para": ""
+  },
+  {
+   "nome": "o UUID não é traduzido",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": ": codigos[nl]; if (!k)",
+   "para": ": null; if (!k)"
+  },
+  {
+   "nome": "sem o código some calado",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (nl && dentro(l)) plano.cont.sem_o_codigo++; ",
+   "para": ""
+  },
+  {
+   "nome": "pergunta ao Magalu sempre",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (o.codigosDe && linhas.some((l) => l.numero_loja && !temCodigo(String(l.numero_loja).trim())))",
+   "para": "if (o.codigosDe)"
+  },
+  {
+   "nome": "margem com imposto desconhecido",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "(imp > 0 || l.margem != null) && ",
+   "para": ""
+  },
+  {
+   "nome": "o UUID vira chave ao contrário",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "m[String(p.id).trim()] = String(p.code).trim();",
+   "para": "m[String(p.code).trim()] = String(p.id).trim();"
+  },
+  {
+   "nome": "o backfill não traduz o UUID",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "codMg = _codigosMg[String(nl).trim()] || nl;",
+   "para": ""
+  },
+  {
+   "nome": "o backfill pergunta a cada pedido",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "            if (!_codigosMg) {",
+   "para": "            if (true) {"
+  }
+ ]
+}
