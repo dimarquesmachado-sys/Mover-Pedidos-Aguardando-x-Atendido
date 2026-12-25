@@ -128,7 +128,7 @@
   {
    "nome": "m21 sem guarda",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "notas.LER, notas.ENVIAR, notas.PUXAR].includes(p)) return false;\n    const quem = ligado ? quemE(req, urlObj) : null;",
+   "de": "notas.LER, notas.ENVIAR, notas.PUXAR].includes(p)) return false;\n    if (method === 'POST') _hoje.clear();\n    const quem = ligado ? quemE(req, urlObj) : null;",
    "para": "notas.LER, notas.ENVIAR, notas.PUXAR].includes(p)) return false;\n    const quem = 'x';"
   },
   {
