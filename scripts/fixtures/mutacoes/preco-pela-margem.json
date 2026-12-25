@@ -29,30 +29,6 @@
    "para": "n >= 0"
   },
   {
-   "nome": "ML: a tarifa fixa conta como percentual",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "fixa = c.tarifa_fixa > 0 ? c.tarifa_fixa : 0",
-   "para": "fixa = 0"
-  },
-  {
-   "nome": "ML: esquece o frete",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "(k.custo + k.frete + fixa) / porReal",
-   "para": "(k.custo + fixa) / porReal"
-  },
-  {
-   "nome": "ML: devolve o preço que não confere",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "  return melhor || { ok: false, falta: ['não fechei",
-   "para": "  return melhor || { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
-  },
-  {
-   "nome": "ML: pergunta sem parar",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "PASSOS = 8",
-   "para": "PASSOS = 80"
-  },
-  {
    "nome": "ML: vale o Clássico",
    "arquivo": "lib/margem-do-produto.js",
    "de": "return r.premium || {",
@@ -257,40 +233,70 @@
    "para": ""
   },
   {
-   "nome": "ML: não confere o menor",
+   "nome": "ML: devolve o preço que não confere",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (c.mc_pct >= o.alvo) melhor = pronto(n, c); else baixo = n;",
-   "para": "if (c.mc_pct >= o.alvo) return pronto(n, c); else baixo = n;"
+   "de": "  return { ok: false, falta: ['não fechei",
+   "para": "  return { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
   },
   {
-   "nome": "ML: recusa perto do limite",
+   "nome": "ML: pergunta sem parar",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (!(porReal > 0)) return melhor",
-   "para": "if (!(porReal > 0.005)) return melhor"
+   "de": "PASSOS = 12",
+   "para": "PASSOS = 40"
   },
   {
    "nome": "ML: aceita menos que o pedido",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (c.mc_pct >= o.alvo) melhor = pronto(n, c); else",
-   "para": "if (c.mc_pct >= o.alvo - 1) melhor = pronto(n, c); else"
+   "de": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
+   "para": "    if (c.mc_pct >= o.alvo - 1) return pronto(n, c);\n    naoServe"
   },
   {
-   "nome": "ML: a falha joga fora o que já deu",
+   "nome": "ML: repete a pergunta",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (!c.ok) return melhor || { ok",
-   "para": "if (!c.ok) return { ok"
-  },
-  {
-   "nome": "ML: pergunta acima do teto",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "    if (n > TETO) return naoDa(o.alvo);\n",
+   "de": "    naoServe.add(n);\n",
    "para": ""
   },
   {
-   "nome": "ML: sem a folga do arredondamento",
+   "nome": "ML: esquece a parte fixa",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "folga = 0.01 / n + 0.00005",
-   "para": "folga = 0"
+   "de": "fixas[n < PISO ? 0 : 1] = fixa;",
+   "para": ""
+  },
+  {
+   "nome": "ML: a parte fixa de baixo vale pra cima",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "fixa: fixas[p < PISO ? 0 : 1]",
+   "para": "fixa: fixa"
+  },
+  {
+   "nome": "ML: a tarifa fixa conta como percentual",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "(c.componentes.tarifa - fixa) / n * 100",
+   "para": "c.componentes.tarifa / n * 200"
+  },
+  {
+   "nome": "ML: a falha vira preço",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    if (!c.ok) return { ok: false, falta: c.falta };\n    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
+   "para": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe"
+  },
+  {
+   "nome": "ML: o frete da 1ª faixa vale pra todas",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const f = freteEm(preco);",
+   "para": "const f = freteEm(79);"
+  },
+  {
+   "nome": "ML: a previsão ignora o peso",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "MLM.freteDaTabela({ pesoG: e.pesoG, preco, nivel: l.nivel, logistica: ref.logistica, rapido })",
+   "para": "MLM.freteDaTabela({ pesoG: 100, preco, nivel: l.nivel, logistica: ref.logistica, rapido })"
+  },
+  {
+   "nome": "ML: a previsão ignora a reputação",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "preco, nivel: l.nivel, logistica: ref.logistica, rapido }));",
+   "para": "preco, nivel: '5_green', logistica: ref.logistica, rapido }));"
   }
  ]
 }
