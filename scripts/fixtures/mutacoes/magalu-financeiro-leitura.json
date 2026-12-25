@@ -370,6 +370,60 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {",
    "para": "else if (h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {"
+  },
+  {
+   "nome": "a campanha volta pras desconhecidas",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "    else if (cat === 'PROMOTION') promoReembolso += sinal * v;\n    else if (cat === 'DISCOUNT') descontoItem += -sinal * v;\n",
+   "para": ""
+  },
+  {
+   "nome": "o reembolso da campanha perde o sinal",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'PROMOTION') promoReembolso += sinal * v;",
+   "para": "else if (cat === 'PROMOTION') promoReembolso += v;"
+  },
+  {
+   "nome": "o desconto do item perde o sinal",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "else if (cat === 'DISCOUNT') descontoItem += -sinal * v;",
+   "para": "else if (cat === 'DISCOUNT') descontoItem += v;"
+  },
+  {
+   "nome": "o desconto e o reembolso trocados",
+   "arquivo": "lib/magalu-financeiro-leitura.js",
+   "de": "    desconto_item: cent(descontoItem), ",
+   "para": "    desconto_item: cent(promoReembolso - 1), "
+  },
+  {
+   "nome": "a sonda mostra dado de cliente",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      if (_CAMPO_PESSOAL.test(k)) { out[nome] = '(não mostrado)'; continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a sonda mostra as transações nos campos",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      if (k === 'transactions') continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "a sonda despeja texto longo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "out[nome] = v.length <= 40 ? v : '(texto de ' + v.length + ' caracteres)';",
+   "para": "out[nome] = v;"
+  },
+  {
+   "nome": "a sonda desce em objeto de objeto",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      else if (!prefixo) umNivel(v, k + '.');\n",
+   "para": ""
+  },
+  {
+   "nome": "a sonda perde os campos do pedido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      CAMPOS_DO_PEDIDO: _camposDoPedido(alvo), ",
+   "para": "      CAMPOS_DO_PEDIDO: {}, "
   }
  ]
 }
