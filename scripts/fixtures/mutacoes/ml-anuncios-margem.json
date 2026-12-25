@@ -98,8 +98,8 @@
   {
    "nome": "m16 frete grátis abaixo de 79 paga menos",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "rapido: a.frete_gratis === true && a.preco < PISO_FRETE_GRATIS",
-   "para": "rapido: false"
+   "de": "rapido = a.frete_gratis === true && a.preco < PISO_FRETE_GRATIS,",
+   "para": "rapido = false,"
   },
   {
    "nome": "m17 prejuízo parece bom",
@@ -172,6 +172,30 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "new Set(l.filter((x) => x.situacao === s).map((x) => x.anuncio)).size",
    "para": "conta(s)"
+  },
+  {
+   "nome": "m29 supõe a tabela comum sem prova",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "v[0].valor !== v[1].valor ? undefined : false",
+   "para": "false ? undefined : false"
+  },
+  {
+   "nome": "m30 a especial paga como comum",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "rapido, especial: esp === true });",
+   "para": "rapido, especial: false });"
+  },
+  {
+   "nome": "m31 venda barata prova a comum",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "c.length && e.length ? null : ",
+   "para": ""
+  },
+  {
+   "nome": "m32 as duas tabelas: fica com a 1ª",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "ts.length === 1 ? ts[0] : null",
+   "para": "ts[0] || null"
   }
  ]
 }

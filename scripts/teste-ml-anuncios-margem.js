@@ -23,7 +23,7 @@ const ml = (troca) => { const vistos = []; return { vistos, fetch: async (url, o
   return { status: r ? r[0] : 404, json: async () => (r ? r[1] : {}) }; } }; };
 const v = (n, s, valor, frete, o) => Object.assign({ numero_pedido: n, sku: s, quantidade: 1, valor_produto: valor, frete_vendedor: frete, frete_fonte: 'real', canal: 'ml', data_venda: '2026-12-0' + (n % 9 + 1) }, o);
 const frete = (kg, col) => T.comum.verde.find((x) => x[0] === kg)[col + 1];
-const VENDAS = [v(1, 'A', 100, frete(4, 4)), v(2, 'A', 130, frete(4, 5)), v(3, 'B', 50, frete(1, 2)), v(4, 'C', 90, frete(1, 3))];
+const VENDAS = [v(1, 'A', 100, frete(4, 4)), v(2, 'A', 130, frete(4, 5)), v(3, 'B', 50, frete(1, 2)), v(5, 'B', 85, frete(1, 3)), v(4, 'C', 90, frete(1, 3))];
 const ler = (m, o) => L.ler(Object.assign({ empresa: 'ambtotal', garantirTokenML: async () => 'tok', fetch: m.fetch, dorme: async () => {}, agora, vendas: async () => ({ ok: true, linhas: VENDAS }) }, o));
 const lista = (ids) => (c) => (c.startsWith('/users/7/items/search?') ? [200, { results: ids, paging: { total: ids.length } }] : undefined);
 const TODOS = lista(Object.keys(ITENS));
@@ -51,11 +51,14 @@ const TODOS = lista(Object.keys(ITENS));
 
   /* ═══ B ═══ */
   const peso = (l, nivel) => L.pesosPelasVendas(l, nivel || '5_green');
-  assert.deepStrictEqual(peso(VENDAS), { A: { peso_g: 4000, vendas: 2, de_acordo: 2 }, B: { peso_g: 1000, vendas: 1, de_acordo: 1 }, C: { peso_g: 1000, vendas: 1, de_acordo: 1 } });
+  assert.deepStrictEqual(peso(VENDAS), { A: { peso_g: 4000, vendas: 2, de_acordo: 2, tabela: 'comum' }, B: { peso_g: 1000, vendas: 2, de_acordo: 2, tabela: 'comum' }, C: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'comum' } });
   const A1 = v(1, 'A', 100, frete(4, 4));
   for (const [x, porque] of [[[Object.assign({}, A1, { quantidade: 2 })], '2 unidades'], [[A1, Object.assign({}, A1, { sku: 'Z' })], 'pedido com 2 produtos'], [[Object.assign({}, A1, { frete_fonte: 'estimado' })], 'frete estimado'], [[Object.assign({}, A1, { canal: 'shopee' })], 'outro canal'], [[Object.assign({}, A1, { frete_vendedor: 20.01 })], 'fora da tabela']]) assert.deepStrictEqual(peso(x), {}, porque);
+  /* as duas tabelas: iguais abaixo de R$ 79; a venda de R$ 79 ou mais prova qual é */
+  const fe = (kg, col) => T.especial.verde.find((x) => x[0] === kg)[col + 1]; assert.ok(fe(1, 2) === frete(1, 2) && fe(1, 4) !== frete(1, 4));
+  assert.deepStrictEqual([peso([v(1, 'A', 50, frete(1, 2))]).A.tabela, peso([v(1, 'A', 100, fe(1, 4))]).A, peso([v(1, 'A', 100, fe(1, 4)), v(2, 'A', 100, frete(1, 4))]).A.tabela], [null, { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'especial' }, null]);
   assert.deepStrictEqual(peso([A1], 'inventado'), {}, 'sem a reputação não se sabe a tabela');
-  assert.deepStrictEqual(peso([v(1, 'A', 100, frete(4, 4)), v(2, 'A', 100, frete(4, 4)), v(3, 'A', 100, frete(5, 4))]).A, { peso_g: 4000, vendas: 3, de_acordo: 2 }, 'a que mais aparece');
+  assert.deepStrictEqual(peso([v(1, 'A', 100, frete(4, 4)), v(2, 'A', 100, frete(4, 4)), v(3, 'A', 100, frete(5, 4))]).A, { peso_g: 4000, vendas: 3, de_acordo: 2, tabela: 'comum' }, 'a que mais aparece');
   assert.strictEqual(peso([v(1, 'A', 100, frete(4, 4)), v(2, 'A', 100, frete(5, 4))]).A.peso_g, 5000, 'empatou: a mais pesada');
 
   /* ═══ C ═══ */
@@ -67,6 +70,8 @@ const TODOS = lista(Object.keys(ITENS));
   assert.deepStrictEqual(l.map((x) => x.ok), [true, true, true, false, false, false, false]); assert.strictEqual(l[0].anuncio, 'MLB10002', 'a pior primeiro');
   assert.ok(l.filter((x) => !x.ok).every((x) => x.sobra === undefined), 'sem conta não tem número');
   assert.deepStrictEqual([q(M.linhas({ foto: f, custo, aliquota: al, piso_pct: 60 }), 'MLB10001', 'A').situacao, q(l, 'MLB10001', 'A').situacao], ['abaixo', 'ok']);
+  { const com = (tabela, preco) => M.linhas({ foto: Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { preco: preco || 100, frete_gratis: false })], tarifas: Object.assign({}, f.tarifas, { '50|gold_special|MLB1|cross_docking': { sale_fee_amount: 6 } }), pesos: { A: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela } } }), custo, aliquota: al })[0];
+    assert.deepStrictEqual([com('comum').partes.frete, com('especial').partes.frete, com(null).falta, com(null).sobra, com(null, 50).partes.frete], [frete(1, 4), fe(1, 4), ['saber qual tabela de frete vale (só há venda dele abaixo de R$ 79)'], undefined, frete(1, 2)], 'sem prova da tabela, só há número onde as duas são iguais'); }
   assert.deepStrictEqual(q(M.linhas({ foto: f, custo, aliquota: { valor: null, fonte: 'padrao' } }), 'MLB10001', 'A').falta, ['a alíquota do imposto']);
   assert.deepStrictEqual(q(M.linhas({ foto: Object.assign({}, f, { pesos: {} }), custo, aliquota: al }), 'MLB10001', 'A').falta, ['o peso cobrado (nenhuma venda dele com 1 unidade pra saber)']);
 
@@ -83,7 +88,7 @@ const TODOS = lista(Object.keys(ITENS));
   let g = P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora });
   assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4, anuncios_prejuizo: 1, anuncios_abaixo: 0 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
   fs.writeFileSync(path.join(d, '_custos-vigencia.json'), JSON.stringify({ A: [{ de: '2026-01-01', ate: null, custo: 95 }] })); assert.strictEqual(P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora }).resumo.prejuizo, 3, 'vale o custo da linha do tempo');
-  { const e = pasta(), F = Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { skus: ['A', 'B2', 'B3'] })], pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1 }, B2: { peso_g: 4000, vendas: 1, de_acordo: 1 }, B3: { peso_g: 4000, vendas: 1, de_acordo: 1 } } });
+  { const e = pasta(), F = Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { skus: ['A', 'B2', 'B3'] })], pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B2: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B3: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' } } });
     fs.mkdirSync(path.join(e, L.PASTA), { recursive: true }); fs.writeFileSync(path.join(e, L.PASTA, '2026-12-25.json'), JSON.stringify(F)); fs.writeFileSync(path.join(e, '_custos.json'), JSON.stringify({ A: { custo: 99 }, B2: { custo: 99 }, B3: { custo: 99 } })); fs.writeFileSync(path.join(e, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 10 } }));
     const y = P.montar({ empresa: 'ambtotal', CACHE_DIR: e, readJson, agora, env: {} }); assert.deepStrictEqual([y.margem.resumo.prejuizo, y.atencoes[0].texto], [3, '1 anúncio dá prejuízo no preço de hoje, antes do Ads'], '3 SKUs do mesmo anúncio são 1 anúncio'); }
   let x = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {} }); const ag = (y, id) => y.agentes.find((a) => a.id === id);
