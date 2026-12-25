@@ -87,14 +87,14 @@
   {
    "nome": "x14 (25/12, A005) o fim sem ler grava por cima",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "    if (!l) { guardado = (guardado || []).filter(sem); return; }",
-   "para": "    l = l || guardado || [];  soMemoria = true;"
+   "de": "if (!l) { guardado = (guardado || []).filter(sem); return; }",
+   "para": "if (!l) { gravar((guardado || []).filter(sem)); return; }"
   },
   {
    "nome": "x15 (25/12, A005) o já resolvido volta como conflito",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "filter(function (x) { return !resolvidos[x.pedido]; }) : null",
-   "para": "filter(function (x) { return true; }) : null"
+   "de": "return l && l.filter(emAberto);",
+   "para": "return l;"
   },
   {
    "nome": "x16 (25/12, A005) sem a tranca entre abas",
@@ -107,6 +107,24 @@
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "setTimeout(r, ESPERA);",
    "para": "setTimeout(r, 0);"
+  },
+  {
+   "nome": "x18 (Codex #1781) a saída não espera a vez na tranca",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    if (!t) { tira(); return; }",
+   "para": "    { tira(); return; }"
+  },
+  {
+   "nome": "x19 (Codex #1781) o resolvido segue na lista desta tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "return validos(l).filter(emAberto);",
+   "para": "return validos(l);"
+  },
+  {
+   "nome": "x20 (Codex #1781) a saída atrasada apaga o mesmo envio mandado de novo",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "if (resolvidos[pid]) tirar(pid);",
+   "para": "tirar(pid);"
   }
  ]
 }

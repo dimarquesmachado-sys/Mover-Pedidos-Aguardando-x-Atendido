@@ -230,6 +230,18 @@ const M1 = { l: 10, a: 39, p: 29.5 };
         por({ request: async (n, f) => { reg.push(n + ' entrou'); const t0 = Date.now(); await f(); reg.push(Date.now() - t0 >= 300 ? 'soltou depois' : 'soltou já'); } });
         assert.deepStrictEqual([await P.trancado(() => { reg.push('antes'); return B(); }), reg.slice()], ['conflito', ['cxm_pendentes entrou', 'antes']], 'a resposta não espera a tranca soltar');
         await new Promise((r) => setTimeout(r, 600)); assert.deepStrictEqual(reg.slice(2), ['soltou depois'], '⚠️ a tranca segura até a gravação aparecer nas outras abas (Chrome: uns ms)');
+        /* (Codex no #1781) DUAS ABAS JUNTAS, a 1ª respondida em 10 ms (antes de a tranca soltar): a 2ª, na fila, ainda vê o envio dela */
+        { let fila = Promise.resolve(); por({ request: (n, f) => { const r = fila.then(() => f()); fila = r.catch(() => {}); return r; } });
+          const outra = () => { delete require.cache[ondeP]; const m = require(ondeP); return m; }, ondeP = require.resolve('../lib/checkout/painel/cadastro-pendente-galpao.js'), guardaP = require.cache[ondeP];
+          const a1 = outra(), a2 = outra(); require.cache[ondeP] = guardaP;
+          const vai = (m, pid) => m.trancado(() => m.antes({ pedido: pid, chave: P.chave('G6', ''), rotulo: 'G6' })), r1 = vai(a1, 'cxjunta0001'), r2 = vai(a2, 'cxjunta0002');
+          assert.strictEqual(await r1, true); await new Promise((r) => setTimeout(r, 10));
+          a1.fim('cxjunta0001'); assert.deepStrictEqual([a1.lista().some((x) => x.pedido === 'cxjunta0001'), la().includes('cxjunta0001')], [false, true], 'pra 1ª já saiu; no aparelho, espera a vez');
+          assert.strictEqual(await r2, 'conflito', '⚠️ a 2ª confere o da 1ª — não vira outra caixa');
+          await fila; assert.ok(!la().includes('cxjunta0001'), 'na vez dela, saiu');
+          assert.strictEqual(await vai(a2, 'cxjunta0002'), true, 'depois de conferir: de propósito, pode');
+          a2.fim('cxjunta0002'); assert.strictEqual(a2.antes({ pedido: 'cxjunta0002', chave: P.chave('G6', ''), rotulo: 'G6' }), true); await fila; assert.ok(la().includes('cxjunta0002'), 'mandado de novo enquanto a saída esperava: fica');
+          a2.fim('cxjunta0002'); await fila; }
         por({ request: () => Promise.reject(new Error('recusada')) }); assert.strictEqual(await P.trancado(() => B()), 'conflito');
         por(undefined); assert.strictEqual(await P.trancado(() => B()), 'conflito');
         if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator; }

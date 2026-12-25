@@ -265,18 +265,6 @@
    "para": "rotulo:"
   },
   {
-   "nome": "c17 (#1244) o armazenamento cheio lê o de antes",
-   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "if (!soMemoria) { try {",
-   "para": "if (true) { try {"
-  },
-  {
-   "nome": "c18 (#1244) gravou de novo e o armazenamento não volta a valer",
-   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "JSON.stringify(guardado)); soMemoria = false; }",
-   "para": "JSON.stringify(guardado)); }"
-  },
-  {
    "nome": "c19 (#1244) o 5xx vira certeza",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
    "de": "|| e.resposta.em_andamento || Number(e.status) >= 500));",
@@ -393,8 +381,8 @@
   {
    "nome": "c21 (13/12) o envio que não foi guardado fica na memória da tela",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "    guardado = tinha; soMemoria = true;   /* (não vai ser mandado",
-   "para": "    soMemoria = true;   /* (não vai ser mandado"
+   "de": "    guardado = tinha;   /* (não vai ser mandado",
+   "para": "    /* (não vai ser mandado"
   },
   {
    "nome": "c22 (13/12) qualquer lista no armazenamento vale como o envio guardado",
@@ -415,16 +403,16 @@
    "para": "var SEM_GUARDA = '⚠️ este aparelho"
   },
   {
-   "nome": "c25 (13/12) depois de não guardar, volta a valer o que ficou no armazenamento de antes",
-   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "    guardado = tinha; soMemoria = true;   /* (não vai ser mandado",
-   "para": "    guardado = tinha;   /* (não vai ser mandado"
-  },
-  {
    "nome": "c26 (13/12) o envio que já estava guardado (o mesmo pedido) é barrado",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "  function ficouGuardado(pid) {\n    try {",
-   "para": "  function ficouGuardado(pid) {\n    if (soMemoria) return false;\n    try {"
+   "de": "    if (ficouGuardado(o.pedido)) return true;",
+   "para": "    if (!tinha.some(function (x) { return x.pedido === o.pedido; }) && ficouGuardado(o.pedido)) return true;"
+  },
+  {
+   "nome": "c25 (25/12) o que saiu com o armazenamento cheio volta pra tela",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "  function emAberto(x) { return !resolvidos[x.pedido]; }",
+   "para": "  function emAberto(x) { return true; }"
   }
  ]
 }
