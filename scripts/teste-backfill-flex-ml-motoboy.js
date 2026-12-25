@@ -54,7 +54,7 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
     const readJson = (f, pad) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return pad; } };
     const gbo = require(path.join(raiz, 'lib', 'checkout', 'backfill-rodar.js'));
     const LOJA_MKT = { [LJ.ml]: 'ml', [LJ.magalu]: 'magalu' };
-    const rodar = async (empresa, flexCfg) => {
+    const rodar = async (empresa, flexCfg, fetchMP) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flexml-'));
       fs.writeFileSync(path.join(dir, '_custos.json'), JSON.stringify({ A1: { custo: 20 }, B1: { custo: 5 } }));
       const cfg = { aliquotas: { '2026-10': 10 }, taxas: { magalu: 16 } }; if (flexCfg !== undefined) cfg.flex = flexCfg;
@@ -68,11 +68,11 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
         mapasBilling: async () => ({ com: {}, fre: { '2000020000000003': 21.5 } }), garantirTokenML: async () => null,
         escrowEmLote: async () => ({}), escrowDoPedido: async () => null, LOJA_MKT, magaluFreteSkuLer: () => ({}),
         creditosFlex: async () => ({}), magaluLinhas: async () => ({ linhas: [], pedidos: 0, na_magalu: 0, parcial: false, erro: null }), cacaMagaluRodando: () => false, canarioRodando: () => false, reparoAtivo: () => false,
-        ehFlex: comum.ehFlex, garantirSitCancel: async () => ({ ids: [12] }) };
+        ehFlex: comum.ehFlex, fetchMP, garantirSitCancel: async () => ({ ids: [12] }) };
       const r = await gbo.backfillVendas('2026-10-05', '2026-10-05', empresa, ctx);
       assert.ok(r && r.ok !== false && r.desfecho !== 'abortado', empresa + ': a rodada não fechou: ' + JSON.stringify(r && { d: r.desfecho, m: r.msg }));
       const de = (nl) => gravadas.filter((l) => l.numero_loja === nl);
-      return { de, gravadas };
+      return { de, gravadas, flex_ml: r.flex_ml };
     };
     const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -115,6 +115,66 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
     C = await rodar('amb', { ml: -3 });
     z = C.de('2000020000000001')[0];
     assert.strictEqual(z.frete_vendedor, null, 'motoboy negativo não é custo: fica ausente, não vira crédito'); assert.strictEqual(z.frete_fonte, 'ausente');
+
+    /* 8. 25/12 — o que o ML repassa pelo envio (extrato do Mercado Pago) abate o motoboy, nas três empresas e com o token de cada uma */
+    const CAB = 'DATE,SOURCE_ID,EXTERNAL_REFERENCE,RECORD_TYPE,DESCRIPTION,NET_CREDIT_AMOUNT,NET_DEBIT_AMOUNT,SHIPPING_FEE_AMOUNT,ORDER_ID,SHIPPING_ID,PACK_ID';
+    const L = (dia, mov, desc, cred, deb, envio, venda, pack) => [dia + 'T10:00:00.000-03:00', mov, '', 'release', desc, cred, deb, envio, venda, '48' + mov, pack || ''].join(',');
+    const csv = [CAB, L('2026-10-14', 1, 'payment', '86.00', '0.00', '0.00', '2000020000000001'), L('2026-10-14', 2, 'shipping', '10.99', '0.00', '0.00', '2000020000000001'),
+      L('2026-10-20', 3, 'shipping', '14.50', '0.00', '0.00', '2000099999999999', '2000020000000002'),            /* o número que o Bling tem é o do PACOTE */
+      L('2026-10-14', 4, 'shipping', '9.00', '0.00', '0.00', '2000020000000003'), L('2026-10-14', 5, 'shipping', '9.00', '0.00', '0.00', '2000020000000004'),
+      L('2026-11-30', 6, 'shipping', '1.49', '0.00', '0.00', '2000020000000005')].join('\n') + '\n';                /* liberada quase dois meses depois */
+    for (const empresa of ['girassol', 'good', 'amb']) {
+      const pediu = [], v = 'MP_ACCESS_TOKEN_' + empresa.toUpperCase(); process.env[v] = 'tok-' + empresa;
+      const mp = (lista) => async (url, op) => { assert.strictEqual(op.method, 'GET'); assert.strictEqual(op.headers.Authorization, 'Bearer tok-' + empresa); pediu.push(url);
+        const corpo = /\/list$/.test(url) ? lista : csv; return { status: 200, headers: { get: () => null }, body: (async function* () { yield Buffer.from(corpo); })() }; };
+      const EX = require(path.join(raiz, 'lib', 'checkout', 'chat-extrato-mp.js')); EX._listas.clear(); const lanc = EX.lancamentos; let leituras = 0; EX.lancamentos = (...a) => { leituras++; return lanc(...a); };
+      const boa = JSON.stringify([{ file_name: 'lib-x.csv', begin_date: '2026-10-01T03:00:00Z', end_date: '2026-12-01T02:59:59Z', generation_date: '2026-12-02', status: 'enabled' }]);
+      let R = await rodar(empresa, undefined, mp(boa));
+      let f = R.de('2000020000000001')[0]; assert.strictEqual(f.frete_vendedor, 1.01, empresa + ': o repasse do envio tem que abater o motoboy (12 − 10,99)');
+      assert.strictEqual(f.frete_fonte, 'estimado'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao - 1.01 - f.imposto));
+      f = R.de('2000020000000002')[0]; assert.strictEqual(f.frete_vendedor, -2.5, empresa + ': pelo pacote; repasse maior que o motoboy vira crédito'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao + 2.5 - f.imposto));
+      assert.strictEqual(R.de('2000020000000003')[0].frete_vendedor, 21.5, 'a fatura continua mandando'); assert.strictEqual(R.de('2000020000000004')[0].frete_vendedor, null, 'quem não é Flex não entra');
+      assert.strictEqual(r2(R.de('2000020000000005').reduce((a, x) => a + x.frete_vendedor, 0)), 10.51, 'a venda liberada semanas depois também é achada, repartida entre os itens');
+      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, valor: 26.98, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
+      if (empresa !== 'amb') { delete process.env[v]; continue; }
+      /* o extrato não veio: o motoboy inteiro, e a rodada diz */
+      EX._listas.clear(); R = await rodar(empresa, undefined, mp('nada'));
+      assert.strictEqual(R.de('2000020000000001')[0].frete_vendedor, 12, 'sem saber o repasse, o motoboy fica inteiro'); assert.ok(R.flex_ml.sem_repasse === 3 && R.flex_ml.erro);
+      delete process.env[v]; EX._listas.clear(); pediu.length = 0; R = await rodar(empresa, undefined, mp(boa));
+      assert.ok(R.de('2000020000000001')[0].frete_vendedor === 12 && pediu.length === 0 && /Mercado Pago/.test(R.flex_ml.erro));
+    }
+    /* (Codex #1782) só relatórios DIÁRIOS: o repasse liberado no dia seguinte e o de quase dois meses depois são achados, e o que não foi lido é dito */
+    { const FXP = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')); const EX = require(path.join(raiz, 'lib', 'checkout', 'chat-extrato-mp.js'));
+      const dia = (n) => new Date(Date.UTC(2026, 6, 1 + n)).toISOString().slice(0, 10); const lista = [], arqs = {};
+      for (let n = 0; n < 75; n++) { const nome = 'd' + n + '.csv'; lista.push({ file_name: nome, begin_date: dia(n) + 'T03:00:00Z', end_date: dia(n + 1) + 'T02:59:59Z', generation_date: dia(n + 1), status: 'enabled' });
+        arqs[nome] = [CAB].concat(n === 1 ? [L(dia(n), 1, 'shipping', '10.99', '0.00', '0.00', '111')] : n === 55 ? [L(dia(n), 2, 'shipping', '1.49', '0.00', '0.00', '222')] : []).join('\n') + '\n'; }
+      const f = (quebra) => async (url) => { const nome = url.split('/').pop(); const st = nome === quebra ? 500 : 200; return { status: st, headers: { get: () => null }, body: (async function* () { yield Buffer.from(nome === 'list' ? JSON.stringify(lista) : arqs[nome]); })() }; };
+      const novo = (quebra) => { EX._listas.clear(); return FXP.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')), de: dia(0), ate: dia(0), fetch: f(quebra) }); };
+      let q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222'), await q.daVenda('')], [10.99, 1.49, null]); assert.strictEqual(q.estado.erro, null);
+      /* um relatório falhou: o estorno pode estar nele — ninguém recebe repasse pela metade, e a rodada diz */
+      q = novo('d1.csv'); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, null]); assert.ok(/1 relatório/.test(q.estado.erro) && q.estado.com_repasse === 0);
+      /* o estorno que só traz o número do ENVIO, noutra janela, é da venda */
+      arqs['d45.csv'] = [CAB, L(dia(45), 1, 'shipping_cancel', '0.00', '10.99', '0.00', '')].join('\n') + '\n';
+      q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [0, 1.49]);
+      /* um lançamento sem data legível pode ser o estorno de qualquer uma: ninguém recebe repasse, e a rodada diz */
+      const bom = arqs['d45.csv']; arqs['d45.csv'] = bom.replace(dia(45), 'data-torta'); q = novo(); assert.strictEqual(await q.daVenda('222'), null); assert.ok(/sem data/.test(q.estado.erro)); arqs['d45.csv'] = bom;
+      /* o ÚLTIMO relatório acaba no meio do dia: é o que ainda não foi publicado, não um buraco — as vendas seguem com o repasse */
+      lista.splice(59); lista[58].end_date = dia(58) + 'T15:00:00Z'; q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [0, 1.49]);
+      /* um dia sem relatório no meio: a venda que já tinha lançamento antes dele fica em dúvida; a de depois, não */
+      lista.splice(50, 1); q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, 1.49]); }
+    /* a soma da venda: estorno do envio desconta; envio também COBRADO, ou valor ilegível = não sei */
+    { const S = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).somar; const FX = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).valor;
+      const x = (venda, descricao, credito, debito, envio = 0) => ({ venda, pacote: null, descricao, credito, debito, envio });
+      const s = S([x('A', 'shipping', 1099, 0), x('A', 'shipping_cancel', 0, 1099), x('A', 'payment', 5000, 0), x('B', 'shipping', 899, 0), x('B', 'payment', 100, 0, -500), x('C', 'shipping', null, 0), x('D', 'payment', 100, 0), x('E', 'shipping', 0, 300), x('F', 'shipping', 1099, 0), x('F', 'payment', 100, 0, null)]).vendas;
+      assert.deepStrictEqual(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((k) => FX(s.get(k))), [0, null, null, null, 0, null, null]);
+      /* carrinho: duas vendas no pacote, e o estorno só traz o pacote (ou só o envio) — a parte de cada uma não se sabe; o total do pacote, sim */
+      const y = (venda, pacote, remessa, descricao, credito, debito) => ({ venda, pacote, remessa, descricao, credito, debito, envio: 0 });
+      let c = S([y('A', 'P', 'r1', 'shipping', 1099, 0), y('B', 'P', 'r2', 'shipping', 1099, 0), y(null, 'P', null, 'shipping_cancel', 0, 2198), y('C', 'Q', 'r3', 'shipping', 149, 0)]);
+      assert.deepStrictEqual([FX(c.vendas.get('A')), FX(c.vendas.get('B')), FX(c.pacotes.get('P')), FX(c.vendas.get('C')), FX(c.pacotes.get('Q'))], [null, null, 0, 1.49, 1.49]);
+      c = S([y('A', null, 'r9', 'shipping', 1099, 0), y('B', 'P', 'r9', 'shipping', 1099, 0), y(null, null, 'r9', 'shipping_cancel', 0, 1099)]);
+      assert.deepStrictEqual([FX(c.vendas.get('A')), FX(c.vendas.get('B')), FX(c.pacotes.get('P'))], [null, null, null]);
+      /* linha sem a venda que não mexe no envio não põe ninguém em dúvida */
+      c = S([y('A', 'P', 'r1', 'shipping', 1099, 0), y(null, 'P', null, 'payout', 0, 500)]); assert.strictEqual(FX(c.vendas.get('A')), 10.99); }
 
     /* a fonte nova está no mapa (nome sem tradução viraria ausente) e o motor a usa */
     const F = require(path.join(raiz, 'lib', 'checkout', 'fonte-financeira.js'));

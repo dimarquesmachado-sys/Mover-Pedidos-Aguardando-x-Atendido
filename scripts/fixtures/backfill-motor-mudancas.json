@@ -2,6 +2,18 @@
  "leia": "O que mudou no CORPO do motor do histórico (lib/checkout/backfill-motor.js) desde a foto de 16/11 (P1-4: a fonte da comissão e do frete gravada em cada linha, parcela ausente vai nula), pedaço a pedaço: [como está hoje, como era]. Desfeitas estas mudanças e as trocas de caminho, o corpo é o de scripts/fixtures/backfill-motor-corpo-antes.txt (foto nova tirada em 16/11 — a anterior, de 13/11, já carregava 23 mudanças/116 linhas desde que o motor saiu da Girassol), byte a byte. Gerado comparando os dois textos; scripts/teste-backfill-motor-peca.js confere a ida e volta.",
  "mudancas": [
   {
+   "nova": "    /* 25/12: o que o ML repassa pelo envio no Flex, do extrato do Mercado Pago (lib/checkout/flex-repasse-mp) */\n    const _repasseFlex = require('./flex-repasse-mp').criar({ empresa, CACHE_DIR: _CACHE_DIR, de, ate, fetch: _ctx && _ctx.fetchMP });\n    _backfill.flex_ml = _repasseFlex.estado;\n",
+   "velha": ""
+  },
+  {
+   "nova": "            /* 25/12: menos o que o ML repassou pelo envio (pode sobrar: vira crédito, como no Flex da Shopee); não sei quanto = motoboy inteiro */\n            if (_mbMl >= 0) { frete = Math.round((_mbMl - ((await _repasseFlex.daVenda(nl)) || 0)) * 100) / 100; freFonte = 'flex_motoboy'; }\n",
+   "velha": "            if (_mbMl >= 0) { frete = Math.round(_mbMl * 100) / 100; freFonte = 'flex_motoboy'; }\n"
+  },
+  {
+   "nova": "O que o ML repassa pelo envio abate o\n           motoboy (25/12, lib/checkout/flex-repasse-mp). Fonte",
+   "velha": "A bonificação de envio do Flex não entra\n           aqui: é crédito à parte (`creditosFlex`). Fonte"
+  },
+  {
    "nova": "        if(ehOlist && (!comissao || comissao<=0)) { comissao = Math.round(somaProd * _olistCfg.taxaPct / 100 * 100)/100; comFonte = 'olist'; }   /* 16/11 (P1-4): estimado */   // OLIST: a taxa da empresa (Girassol/GOOD ~22%, do Jodda) — o Bling não guarda\n        if(ehOlist && (!frete || frete<=0)) { frete = _olistCfg.freteReais; freFonte = 'olist'; }   /* 16/11 (P1-4): estimado */   // OLIST: motoboy da empresa (R$12, o dono) — o Bling não tem o frete de envio dela\n",
    "velha": "        if(ehOlist && (!comissao || comissao<=0)) comissao = Math.round(somaProd * _olistCfg.taxaPct / 100 * 100)/100;   // OLIST: a taxa da empresa (Girassol/GOOD ~22%, do Jodda) — o Bling não guarda\n        if(ehOlist && (!frete || frete<=0)) frete = _olistCfg.freteReais;   // OLIST: motoboy da empresa (R$12, o dono) — o Bling não tem o frete de envio dela\n"
   },
