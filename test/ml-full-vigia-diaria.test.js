@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 let falhas = 0;
-const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o); };
+const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHOU ') + o); };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-full-vigia-'));
 process.env.ML_FULL_DIR = dir;
 delete require.cache[require.resolve('../ml-full.js')];
@@ -123,6 +123,31 @@ I._serieDeps.sleep = () => Promise.resolve();
     const st = await esperarFim('girassol');
     ok(chamou === 1 && st.reconciliadas && st.reconciliadas.salvas === 1, '  a serie da vigia chama a reconciliacao ao fim e deixa o resultado no status');
   }
+  // ── 25/12: varias chances na madrugada, UMA rodada por noite ──
+  {
+    let rodadas = 0, completa = true;
+    I._serieDeps.varrerLote = async () => { rodadas++; return completa ? { ok: true, ja_no_bling: 0, pendentes_novas: 0, nao_conferidas: 0, novas: [] } : { ok: false, resultado: 'erro_lote_400' }; };
+    I._serieDeps.reconciliarSalvas = async () => ({ salvas: 0 });
+    const op = { uptimeS: 99999, umaPorNoite: true };
+    const chance = async (dia, h, min) => { const r = I.vigiaDiaria(['girassol'], Date.UTC(2026, 11, dia, h + 3, min), op)[0]; await esperarFim('girassol'); return r.resultado; };
+    I._salvarVigia('girassol', { coberto_ate: '20261201', cobrir_desde: '20261202' });
+    const r1 = I.vigiaDiaria(['girassol'], Date.UTC(2026, 11, 26, 6, 30), op)[0]; await esperarFim('girassol');
+    ok(r1.resultado === 'iniciada' && r1.de === '20261202' && r1.ate === '20261224', '⚠️ perdeu as noites (e a das 3h): a chance das 3h30 comeca e cobre desde 02/12');
+    ok(I._lerVigia('girassol').cobrir_desde === '20261225', '  e a memoria anda ate anteontem');
+    let n = rodadas;
+    ok(await chance(26, 4, 0) === 'ja_rodou_nesta_noite' && rodadas === n, '⚠️ noite ja conferida: a proxima chance nao roda de novo');
+    ok(await chance(27, 3, 0) === 'iniciada' && rodadas > n, '  na noite seguinte roda');
+    completa = false;
+    ok(await chance(28, 3, 0) === 'iniciada', '  noite que nao fecha: comecou');
+    n = rodadas;
+    ok(I._lerVigia('girassol').cobrir_desde === '20261226' && await chance(28, 3, 30) === 'ja_rodou_nesta_noite' && rodadas === n, '⚠️ nao fechou: a memoria nao anda, e a outra chance da MESMA noite nao gasta a cota de novo');
+    completa = true;
+    I._serie.girassol.rodando = true;   // serie manual ocupando a das 3h
+    const ocupada = I.vigiaDiaria(['girassol'], Date.UTC(2026, 11, 29, 6, 0), op)[0].resultado;
+    I._serie.girassol.rodando = false;
+    ok(ocupada === 'ja_ha_serie_em_andamento' && I._lerVigia('girassol').tentada_ate !== '20261227', '⚠️ chance que nao conseguiu comecar NAO conta como a da noite');
+    ok(await chance(29, 3, 30) === 'iniciada' && I._lerVigia('girassol').cobrir_desde === '20261228', '⚠️ a noite seguinte cobre o que ficou');
+  }
   // ── a retomada apos reinicio preserva origem:vigia ──
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'ml-full.js'), 'utf8');
@@ -131,10 +156,16 @@ I._serieDeps.sleep = () => Promise.resolve();
   // ── o index.js agenda: 03:00 SP por padrao, env pra desligar, valida a expressao ──
   {
     const idx = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
-    ok(/process\.env\.ML_FULL_VIGIA_CRON \|\| '0 3 \* \* \*'/.test(idx), '⚠️ index.js: 03:00 por padrao');
+    const expr = (idx.match(/process\.env\.ML_FULL_VIGIA_CRON \|\| '([^']+)'/) || [])[1];
+    const TM = require('node-cron/src/time-matcher');
+    const casa = new TM(expr || '0 0 31 2 *', 'America/Sao_Paulo');
+    const horas = [];
+    for (let m = 0; m < 24 * 60; m++) { const d = new Date(Date.UTC(2026, 11, 25, 3, m)); if (casa.match(d)) horas.push(m / 60); }
+    ok(horas[0] === 3 && horas.length >= 3, '⚠️ index.js: comeca as 03:00 e tem mais de uma chance na madrugada (' + horas.join(', ') + ')');
+    ok(horas.every((h) => h >= 3 && h < 7), '⚠️ nenhuma chance dentro do expediente do galpao');
     ok(/\{ timezone: TZ \}/.test(idx.slice(idx.indexOf('VIGIA DIARIA'))), '  no fuso de Sao Paulo');
     ok(/exprVigia\.toLowerCase\(\) !== 'off'/.test(idx) && /cron\.validate\(exprVigia\)/.test(idx), '  =off desliga; expressao invalida nao agenda (e avisa)');
-    ok(/vigiaDiaria\(empresasVigia\)/.test(idx), '  chama vigiaDiaria com as empresas da env');
+    ok(/vigiaDiaria\(empresasVigia, Date\.now\(\), \{ umaPorNoite: true \}\)/.test(idx), '  chama vigiaDiaria com as empresas da env');
     ok(/empresas\.lojas/.test(idx.slice(idx.indexOf('VIGIA DIARIA'))) && /vigiaSelecionar\(/.test(idx), '⚠️ so agenda empresas ATIVAS (EMPRESAS/SKIP_EMPRESAS) — loja desligada nao acorda');
   }
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
