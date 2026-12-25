@@ -26,8 +26,8 @@
   {
    "nome": "d4 a lista que separa não é dita",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "aberta: l.estado === 'aberta', postos }, p.caixa ? {} : { fora_da_caixa: true },",
-   "para": "aberta: false, postos }, p.caixa ? {} : { fora_da_caixa: true },"
+   "de": "aberta: l.estado === 'aberta', postos, rev: revDaCaixa(l, pid) }, p.caixa ?",
+   "para": "aberta: false, postos, rev: revDaCaixa(l, pid) }, p.caixa ?"
   },
   {
    "nome": "d5 o arquivo que não lê vira nenhuma caixa",
@@ -140,7 +140,7 @@
   {
    "nome": "b3 (item 4B) o onScan não pergunta à caixa",
    "arquivo": "lib/checkout/painel/painel-galpao.html",
-   "de": "if(!code || !pedidoAtual || caixaNoBipe(code)) return;",
+   "de": "if(!code || !pedidoAtual || caixaNoBipe(code, doBling)) return;",
    "para": "if(!code || !pedidoAtual) return;"
   },
   {
@@ -170,8 +170,8 @@
   {
    "nome": "b8 (item 4B) a caixa bipada na busca não vale como conferida",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "(pedidoAtual._caixasOk || (pedidoAtual._caixasOk = {}))[cod] = 1; ",
-   "para": ""
+   "de": "[cod] = marcaDaCaixa([Object.assign({}, naFila[0], { caixa: cod })], cod);",
+   "para": ";"
   },
   {
    "nome": "b9 (item 4B) a busca da lista não manda a caixa",
@@ -224,8 +224,8 @@
   {
    "nome": "k5 pergunta de novo a caixa da lista fechada",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "!(Array.isArray(p._caixas) && p._caixas.some((c) => c && c.aberta))",
-   "para": "!(Array.isArray(p._caixas) && p._caixas.length)"
+   "de": "  if (!p || p._caixasPend || !(Array.isArray(p._caixas) && p._caixas.some((c) => c && c.aberta))) return false;",
+   "para": "  if (!p || p._caixasPend || !(Array.isArray(p._caixas) && p._caixas.length)) return false;"
   },
   {
    "nome": "k6 pergunta de novo a cada bipe",

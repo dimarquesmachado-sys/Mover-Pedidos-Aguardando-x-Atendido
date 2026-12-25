@@ -206,7 +206,7 @@ export default [
   },
   { // 07/12: a trava do WMS no finalizar usa o que o painel declara (a chave do WMS, as chamadas, o escape, o admin e o aviso)
     files: [PAINEL_TRAVA_SEPARACAO],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", $: "readonly", esc: "readonly", souAdmin: "readonly", postJson: "readonly", toast: "readonly", pedidoAtual: "readonly" } }
+    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", $: "readonly", esc: "readonly", souAdmin: "readonly", postJson: "readonly", toast: "readonly", pedidoAtual: "readonly", beep: "readonly", caixasDaFinalizacao: "readonly", caixaRecusadaNaFinalizacao: "readonly" } }   /* (25/12, A011: a caixa do 🛒 carrinho, antes de imprimir — painel-carrinho-caixa.js) */
   },
   { // 07/12: o EAN trocado no Bling usa o que o painel declara (o pedido aberto, a chamada, o bipe e o desenho das peças)
     files: [PAINEL_EAN_BLING],
@@ -214,7 +214,7 @@ export default [
   },
   { // 08/12: a caixa do 🛒 carrinho usa o que o painel declara (a chave do WMS, a chamada, o pedido aberto e o escape)
     files: [PAINEL_CARRINHO_CAIXA],
-    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", listaCache: "readonly", selecionar: "readonly", onBusca: "readonly", medirDoPedido: "readonly", medirNoBipe: "readonly" } }   /* (11/12, item 4 parte B: o bipe da caixa — o som, o aviso, a fila, abrir o pedido e a busca do painel) */
+    languageOptions: { globals: { WMS_LIGADO: "readonly", api: "readonly", pedidoAtual: "readonly", $: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", listaCache: "readonly", selecionar: "readonly", onBusca: "readonly", medirDoPedido: "readonly", medirNoBipe: "readonly", onScan: "readonly", renderItens: "readonly" } }   /* (11/12, item 4 parte B: o bipe da caixa — o som, o aviso, a fila, abrir o pedido e a busca do painel) */
   },
   { // 24/12: o 📏 do que não coube usa o que o painel declara
     files: [PAINEL_MEDIR_PRODUTO],
