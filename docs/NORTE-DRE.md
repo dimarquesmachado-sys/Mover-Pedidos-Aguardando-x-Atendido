@@ -173,7 +173,7 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D7 | **A tela do DRE** | o mês em cascata (as colunas e os blocos de "As telas do Jodda"), mês × mês (12 meses), detalhe por categoria abrindo ao lado (desktop) ou embaixo (celular), o que falta lançar/confirmar | print 320/360/412 px e notebook; item de menu só do admin | **entregue** (`/dre`; o atalho 📑 DRE fica no dashboard, que só abre pra admin: a barra comum é um arquivo que o estoquista também baixa) |
 | D8 | **Exportar pra contabilidade** | o mês em planilha (xlsx) + PDF, e um ZIP com os anexos do mês nomeados pela linha | o total da planilha = o da tela; o ZIP tem um arquivo por anexo lançado | a planilha e os anexos num .zip: **entregue** (`lib/dre-exportar.js`, botão ⬇ Exportar); D8b, fechar o mês (os números guardados, o que mudou depois à vista, reabrir com motivo): **entregue** (`lib/dre-fechamento.js`); a diferença entra no 1º mês ainda aberto, na linha "Ajuste de MM/AAAA": **entregue**; a fazer: o PDF |
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
-| D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | por último |
+| D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | **entregue** (`lib/dre-lembretes.js`, no alto da tela do DRE) |
 
 ### O que já é contado (e por isso não se lança à mão)
 
