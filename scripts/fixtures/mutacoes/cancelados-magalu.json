@@ -14,7 +14,7 @@
   {
    "nome": "m2 o pedido de outro vendedor sai daqui",
    "arquivo": "lib/magalu-cancelados.js",
-   "de": " || !daLoja(r.seller)) continue;",
+   "de": " || String(r.seller || '').toLowerCase().trim() !== nosso) continue;",
    "para": ") continue;"
   },
   {
@@ -68,8 +68,8 @@
   {
    "nome": "m11 não apaga",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "_varre.do_magalu++; doMagalu.push(cod);",
-   "para": "_varre.do_magalu++;"
+   "de": "            doMagalu.push(cod);",
+   "para": ""
   },
   {
    "nome": "m12 marca a venda de outro canal",
@@ -98,7 +98,7 @@
   {
    "nome": "m16 o ano falhou e o dia não roda",
    "arquivo": "lib/coletas-diarias.js",
-   "de": "if (!x || !x.ok) x = null;",
+   "de": "if (!x || !x.ok || x.truncou) x = null;",
    "para": ""
   },
   {
@@ -112,6 +112,30 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "if (total >= 365 && !truncou) g.ano_em",
    "para": "if (total >= 365) g.ano_em"
+  },
+  {
+   "nome": "m19 a venda gravada pelo UUID fica",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "for (const u of [cod, String(r.id || '').trim()])",
+   "para": "for (const u of [])"
+  },
+  {
+   "nome": "m20 a loja de nome parecido",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "String(r.seller || '').toLowerCase().trim() !== nosso) continue;",
+   "para": "!String(r.seller || '').toLowerCase().includes(nosso)) continue;"
+  },
+  {
+   "nome": "m21 o ano pela metade substitui o dia",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "!x.ok || x.truncou) x = null;",
+   "para": "!x.ok) x = null;"
+  },
+  {
+   "nome": "m22 o resumo não guarda o UUID",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "id: p.id ? String(p.id) : null,",
+   "para": "id: null,"
   }
  ]
 }
