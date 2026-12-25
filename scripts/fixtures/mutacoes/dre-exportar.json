@@ -1,0 +1,87 @@
+{
+ "origem": "Exportar o DRE pra contabilidade (D8)",
+ "_nota": "lib/dre-exportar.js",
+ "testes": [
+  "scripts/teste-dre-exportar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 sem dado vira vazio",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "? 'sem dado' : c / 100",
+   "para": "? '' : c / 100"
+  },
+  {
+   "nome": "m2 anexo que não abriu some calado",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "falhos.add(a.id); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "m3 anexos com o mesmo nome se atropelam",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "l.id + '-' + a.id + ' ' + a.nome",
+   "para": "a.nome"
+  },
+  {
+   "nome": "m4 mês em andamento sem aviso",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "if (d.em_andamento)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m5 colunas trocadas",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "dinheiro(c ? c.v : 0), dinheiro(p ? p.v : 0)",
+   "para": "dinheiro(p ? p.v : 0), dinheiro(c ? c.v : 0)"
+  },
+  {
+   "nome": "m6 aba de imposto no Simples",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "if (d.presumido) abas.push(",
+   "para": "if (true) abas.push("
+  },
+  {
+   "nome": "m7 só a planilha não avisa",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "if (o.semAnexos && tamanho(",
+   "para": "if (false && tamanho("
+  },
+  {
+   "nome": "m8 linha da tela diferente da planilha",
+   "arquivo": "lib/dre-linhas.js",
+   "de": "v: l.centavos === null ? null : l.sinal * l.centavos",
+   "para": "v: l.sinal * l.centavos"
+  },
+  {
+   "nome": "m9 sem os lançamentos sai pela metade",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!l.ok || !d.resultado) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m10 anexos demais",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!semAnexos && bytes > DX.MAX_ANEXOS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m12 a tela baixa o erro",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (x.erro) throw new Error(x.erro);",
+   "para": ""
+  },
+  {
+   "nome": "m13 a tela não tenta só a planilha",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (x.st === 413) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m14 botão nos 12 meses",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "$('exportar').hidden = ano;",
+   "para": ""
+  }
+ ]
+}

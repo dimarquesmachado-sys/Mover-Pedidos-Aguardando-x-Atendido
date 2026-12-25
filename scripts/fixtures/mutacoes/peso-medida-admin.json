@@ -37,8 +37,8 @@
   {
    "nome": "k6 grava no produto de outro código",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "if (!igualCodigo(antes.p.codigo, k)) return",
-   "para": "if (false) return"
+   "de": "    if (!igualCodigo(antes.p.codigo, k)) return nao(409, 'no Bling, esse cadastro agora é o ' + antes.p.codigo + ', não o ' + k + ' — nada foi mandado');\n    if (antes.p.pesoBruto === undefined",
+   "para": "    if (antes.p.pesoBruto === undefined"
   },
   {
    "nome": "k7 a unidade errada",
@@ -49,20 +49,20 @@
   {
    "nome": "k8 dois toques mandam duas vezes",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "if (indo.has(d.k)) return",
-   "para": "if (false) return"
+   "de": "    indo.add(d.k);\n    try { return await mandar(",
+   "para": "    try { return await mandar("
   },
   {
    "nome": "k9 não avisa que mudou outra coisa",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "return m.ok && mudou.length ?",
-   "para": "return false ?"
+   "de": "return mudou.length ? { aviso:",
+   "para": "return false ? { aviso:"
   },
   {
    "nome": "k10 o já mandado vai de novo",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "if (d.x.bling) return",
-   "para": "if (false) return"
+   "de": "if (d.x.bling) return nao(409, 'o ' + d.k + ' já foi pro Bling'",
+   "para": "if (false) return nao(409, 'o ' + d.k + ' já foi pro Bling'"
   },
   {
    "nome": "k11 qualquer um manda",
@@ -91,8 +91,8 @@
   {
    "nome": "k15 o valor velho sai",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "antesDeEscrever: () => !PPM.daLista(CACHE_DIR, k, em).recusa",
-   "para": "antesDeEscrever: () => true"
+   "de": "foi, antes, () => !PPM.daLista(CACHE_DIR, k, em).recusa)",
+   "para": "foi, antes, () => true)"
   },
   {
    "nome": "k16 a correção não olha o Bling",

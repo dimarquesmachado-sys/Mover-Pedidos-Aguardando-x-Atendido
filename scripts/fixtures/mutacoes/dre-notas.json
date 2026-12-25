@@ -122,14 +122,14 @@
   {
    "nome": "m20 sem csrf",
    "arquivo": "lib/checkout/rotas-dre-notas.js",
-   "de": "if (csrf) {",
-   "para": "if (false) {"
+   "de": ";\n      if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      /* recusado antes",
+   "para": ";\n      if (false) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      /* recusado antes"
   },
   {
    "nome": "m21 sem guarda",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "notas.LER, notas.ENVIAR].includes(p)) return false;\n    const quem = ligado ? quemE(req, urlObj) : null;",
-   "para": "notas.LER, notas.ENVIAR].includes(p)) return false;\n    const quem = 'x';"
+   "de": "notas.LER, notas.ENVIAR, notas.PUXAR].includes(p)) return false;\n    const quem = ligado ? quemE(req, urlObj) : null;",
+   "para": "notas.LER, notas.ENVIAR, notas.PUXAR].includes(p)) return false;\n    const quem = 'x';"
   },
   {
    "nome": "m22 não destacado vira zero",
