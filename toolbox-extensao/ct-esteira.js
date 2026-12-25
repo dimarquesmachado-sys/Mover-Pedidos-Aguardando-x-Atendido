@@ -3028,7 +3028,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function cadastroDaLinha(row) {
     var lido = lerProdutoV3(row.idp).then(function (d) {
       var c = custoDoProdutoV3(d), kg = Number(d && d.pesoBruto);
-      return categoriaMLDoCadastro(d && d.categoria && d.categoria.id).then(function (cat) {
+      /* a categoria tem relogio PROPRIO (25/12, Codex): a lista inteira pelo servidor espera 400 ms por pagina e pode passar do
+         tempo da linha; estourando, sai sem categoria e o custo, o peso e as medidas ja lidos seguem (Shopee, TikTok e Magalu nem usam). */
+      var catLenta = new Promise(function (ok) { setTimeout(function () { ok(''); }, 5000); });
+      return Promise.race([categoriaMLDoCadastro(d && d.categoria && d.categoria.id), catLenta]).then(function (cat) {
         return { custo: c.custo, peso_g: kg > 0 ? Math.round(kg * 1000) : null, cm3: esteiraVolumeCm3(d && d.dimensoes), nome: (d && typeof d.nome === 'string') ? d.nome : '', catML: cat };
       });
     }).catch(function () { return {}; });

@@ -43,6 +43,7 @@ const n = (q, o) => Array.from({ length: q }, () => V(o));
   assert.deepStrictEqual(nv(n(2, { dia: '2026-12-05', coparticipacao: 20.45 }).concat(n(1, { dia: '2026-12-06', coparticipacao: 40.9 }))), ['50', '2026-12'], 'dois terços do mês');
   assert.deepStrictEqual(nv(n(1, { dia: '2026-12-05', coparticipacao: 20.45 }).concat(n(1, { dia: '2026-12-06', coparticipacao: 40.9 }), n(1, { dia: '2026-11-06', coparticipacao: 40.9 }))), ['sem', '2026-11'], 'mês dividido não diz: vale o anterior');
   for (const l of [n(5, { coparticipacao: 10.23 }), n(5, { coparticipacao: 20.45, liquidado: false }), n(5, { venda: 50, servicos: 7.4, coparticipacao: 20.45 }), n(5, { coparticipacao: null })]) assert.strictEqual(nv(l), null, 'Full, não liquidado e item barato não mostram o nível');
+  assert.strictEqual(nv(n(5, { coparticipacao: 20.45, devolucao: 20.45 })), null, 'venda com devolução: o crédito do frete não é desconto de despacho (Codex)');
 }
 
 /* 3) A MARGEM — a conta fechada à mão */
