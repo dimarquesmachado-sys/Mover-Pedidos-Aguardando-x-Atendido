@@ -51,7 +51,8 @@
         var falta = (meu && meu.falta) || c.falta || ['sem dado'];
         return { texto: 'MC ?', titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
       }
-      return { texto: letra + ' ' + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
+      /* 2.1.39 — sem anúncio e com a categoria só PREVISTA pelo nome: o número leva o ≈ (pode mudar se a categoria for outra) */
+      return { texto: (c.categoria_prevista ? '\u2248' : '') + letra + ' ' + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
     }
     if (!c.ok) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
     return { texto: brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
@@ -63,7 +64,7 @@
     var o = opcoes || {}, MAX = o.simultaneas > 0 ? o.simultaneas : 2, VALE_MS = o.valeMs > 0 ? o.valeMs : 10 * 60 * 1000;
     var agora = typeof o.agora === 'function' ? o.agora : function () { return Date.now(); };
     var guardado = {}, fila = [], rodando = 0;
-    function chave(sku, canal, preco) { return String(sku) + '|' + canal + '|' + (Math.round(Number(preco) * 100) / 100); }
+    function chave(sku, canal, preco, cat) { return String(sku) + '|' + canal + '|' + (Math.round(Number(preco) * 100) / 100) + (cat ? '|' + cat : ''); }
     function proximo() {
       while (rodando < MAX && fila.length) {
         (function (item) {
@@ -79,19 +80,20 @@
             proximo();
           };
           var p;
-          try { p = mandar({ tipo: 'TB_MARGEM_PRODUTO', sku: item.sku, precos: precos }); } catch (e) { p = null; }
+          try { var msg = { tipo: 'TB_MARGEM_PRODUTO', sku: item.sku, precos: precos }; if (item.cat) msg.categoria_ml = item.cat; p = mandar(msg); } catch (e) { p = null; }
           if (p && typeof p.then === 'function') p.then(fim, function () { fim(null); }); else fim(null);
         })(fila.shift());
       }
     }
     /* pede a margem; `pronto(resposta)` é chamado uma vez. Devolve false quando não há o que pedir. */
-    function pedir(sku, canal, preco, pronto) {
+    function pedir(sku, canal, preco, pronto, categoriaML) {
       var s = String(sku == null ? '' : sku).trim(), n = Number(preco);
       if (!s || !canal || !isFinite(n) || !(n > 0)) return false;
-      var k = chave(s, canal, n), g = guardado[k];
+      var cat = canal === 'ml' && typeof categoriaML === 'string' && /^[A-Z]{3}\d{1,12}$/.test(categoriaML) ? categoriaML : '';
+      var k = chave(s, canal, n, cat), g = guardado[k];
       if (g && g.r && (agora() - g.em) < VALE_MS) { pronto(g.r); return true; }
       if (g && g.item) { g.item.esperando.push(pronto); return true; }
-      var item = { k: k, sku: s, canal: canal, preco: Math.round(n * 100) / 100, esperando: [pronto] };
+      var item = { k: k, sku: s, canal: canal, preco: Math.round(n * 100) / 100, cat: cat, esperando: [pronto] };
       guardado[k] = { item: item };
       fila.push(item); proximo();
       return true;
@@ -103,6 +105,21 @@
      rápido não vê a resposta do preço anterior). Canal que a calculadora não conhece → devolve false e a célula fica como está. */
   /* O preço MUDOU e a consulta nova ainda vai esperar a pessoa parar de digitar: a resposta que está a caminho é do preço
      velho e não pode ser escrita ao lado do preço novo (Codex, #1805). A vez da célula sobe JÁ, não só quando a consulta sai. */
+  /* 2.1.39 (25/12/2026) — o dono: "no cadastro do Bling, ANTES de exportar pra qqer marketplace, a gente sempre preenche a
+     categoria. que já tem associação com uma no marketplace" (na tela da categoria: MLIVRE → "ID na loja" MLB277421). O
+     vínculo de categoria que o Bling devolve pro produto (`vinculosCategoriasLojas`) → o código da categoria no ML, ou ''.
+     Só vale o que TEM a cara de um código do ML (MLB + números): primeiro nos campos conhecidos, depois em qualquer campo
+     de texto do vínculo. Não achou → '' (o servidor prevê pelo nome e diz que é previsão). */
+  function esteiraCategoriaMLDoVinculo(c) {
+    if (!c || typeof c !== 'object') return '';
+    var ehCodigo = function (v) { return (typeof v === 'string' || typeof v === 'number') && /^ML[A-Z]\d{1,12}$/.test(String(v).trim()); };
+    var conhecidos = ['idCategoria', 'idCategoriaLoja', 'idNaLoja', 'codigo', 'codigoCategoria', 'idExterno'];
+    for (var i = 0; i < conhecidos.length; i++) if (ehCodigo(c[conhecidos[i]])) return String(c[conhecidos[i]]).trim();
+    var achados = [];
+    for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k) && ehCodigo(c[k]) && achados.indexOf(String(c[k]).trim()) < 0) achados.push(String(c[k]).trim());
+    return achados.length === 1 ? achados[0] : '';   /* dois códigos diferentes no mesmo vínculo: não sei qual é */
+  }
+
   function esteiraMargemEspera(el) {
     if (!el) return false;
     el.setAttribute('data-mc-vez', String((Number(el.getAttribute('data-mc-vez')) || 0) + 1));
@@ -110,7 +127,7 @@
     return true;
   }
 
-  function esteiraMargemNaCelula(fila, el, sku, nomeDoMarketplace, preco) {
+  function esteiraMargemNaCelula(fila, el, sku, nomeDoMarketplace, preco, categoriaML) {
     var canal = esteiraCanalDoMarketplace(nomeDoMarketplace);
     if (!el || !canal) return false;
     var n = Number(preco), s = String(sku == null ? '' : sku).trim();
@@ -122,7 +139,7 @@
     fila.pedir(s, canal, n, function (resp) {
       if (el.getAttribute('data-mc-vez') !== vez) return;
       por(esteiraTextoDaMargem(canal, resp));
-    });
+    }, categoriaML);
     return true;
   }
 
@@ -134,6 +151,7 @@
   raiz.criarEsteiraMargem = criarEsteiraMargem;
   raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
   raiz.esteiraMargemEspera = esteiraMargemEspera;
+  raiz.esteiraCategoriaMLDoVinculo = esteiraCategoriaMLDoVinculo;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);

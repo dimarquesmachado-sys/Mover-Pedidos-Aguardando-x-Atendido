@@ -14,7 +14,7 @@
   var PRAZO_MS = 45000;
 
   /* o endereço da consulta → string | null (SKU ou preço inválido, sem canal, pasta ou base tortas) */
-  function tbMargemUrl(base, checkout, sku, precos) {
+  function tbMargemUrl(base, checkout, sku, precos, categoriaML) {
     var b = String(base || '').trim().replace(/\/+$/, '');
     var c = String(checkout || '').trim();
     var s = String(sku == null ? '' : sku).trim();
@@ -28,7 +28,10 @@
       partes.push(CANAIS[i] + '=' + (Math.round(n * 100) / 100));
     }
     if (!partes.length) return null;
-    return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&');
+    /* 2.1.39 — a categoria do ML marcada no cadastro do Bling (pro produto SEM anúncio): só o código, no formato do ML;
+       torta, não vai (o servidor então prevê pelo nome) */
+    var cat = typeof categoriaML === 'string' && /^[A-Z]{3}\d{1,12}$/.test(categoriaML) ? '&categoria_ml=' + categoriaML : '';
+    return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat;
   }
 
   /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } } */
@@ -40,7 +43,7 @@
     if (!chave) return { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' };
     var ficha = null;
     try { ficha = amb.ficha(emp); } catch (e) { ficha = null; }
-    var url = tbMargemUrl(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout, msg && msg.sku, msg && msg.precos);
+    var url = tbMargemUrl(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout, msg && msg.sku, msg && msg.precos, msg && msg.categoria_ml);
     if (!url) return { ok: false, motivo: 'SKU ou preço inválido' };
     var r, relogio = null;
     try {
