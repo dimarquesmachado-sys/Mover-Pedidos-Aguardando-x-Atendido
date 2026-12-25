@@ -43,8 +43,8 @@
   {
    "nome": "ML: devolve o preço que não confere",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "  return { ok: false, falta: ['não fechei",
-   "para": "  return { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
+   "de": "  return melhor || { ok: false, falta: ['não fechei",
+   "para": "  return melhor || { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
   },
   {
    "nome": "ML: pergunta sem parar",
@@ -255,6 +255,42 @@
    "arquivo": "toolbox-extensao/ct-esteira-preco.js",
    "de": " c.promoLimpar = false;",
    "para": ""
+  },
+  {
+   "nome": "ML: não confere o menor",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (c.mc_pct >= o.alvo) melhor = pronto(n, c); else baixo = n;",
+   "para": "if (c.mc_pct >= o.alvo) return pronto(n, c); else baixo = n;"
+  },
+  {
+   "nome": "ML: recusa perto do limite",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (!(porReal > 0)) return melhor",
+   "para": "if (!(porReal > 0.005)) return melhor"
+  },
+  {
+   "nome": "ML: aceita menos que o pedido",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (c.mc_pct >= o.alvo) melhor = pronto(n, c); else",
+   "para": "if (c.mc_pct >= o.alvo - 1) melhor = pronto(n, c); else"
+  },
+  {
+   "nome": "ML: a falha joga fora o que já deu",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (!c.ok) return melhor || { ok",
+   "para": "if (!c.ok) return { ok"
+  },
+  {
+   "nome": "ML: pergunta acima do teto",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    if (n > TETO) return naoDa(o.alvo);\n",
+   "para": ""
+  },
+  {
+   "nome": "ML: sem a folga do arredondamento",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "folga = 0.01 / n + 0.00005",
+   "para": "folga = 0"
   }
  ]
 }
