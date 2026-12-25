@@ -432,6 +432,9 @@ const SEP_WMS = [
   ["postJson('{{PREFIXO}}/conferido', Object.assign({ id: pedidoAtual.bling_id, user: opAtual() }, caixasDaFinalizacao(pedidoAtual)));\n    if(r && r.ja_finalizado){ toast('Já finalizado por '",
    "postJson('{{PREFIXO}}/conferido', { id: pedidoAtual.bling_id, user: opAtual() });\n    if(r && r.ja_finalizado){ toast('Já finalizado por '"],
   ["    else { toast('Falha: '+((r&&r.erro)||'?')); caixaRecusadaNaFinalizacao(pedidoAtual, r); return; }", "    else { toast('Falha: '+((r&&r.erro)||'?')); return; }"],
+  /* 25/12 — o 📈 Dashboard saiu da fileira dos botões (o dono: "Tem 2 dashboard votoes repetindo"): ele já está na barra de cima */
+  ["📊 Relatório</button><button class=\"btn sec sm\" id=\"btnConectorClaude\"", "📊 Relatório</button><button class=\"btn sec sm\" id=\"btnDashboard\" onclick=\"window.open('{{PREFIXO}}/dashboard','_blank')\" title=\"ADMIN: dashboard de margem, faturamento e previsão\" style=\"display:none\">📈 Dashboard</button><button class=\"btn sec sm\" id=\"btnConectorClaude\""],
+  ["if(b3) b3.style.display = souAdmin()? '' : 'none';", "if(b3) b3.style.display = souAdmin()? '' : 'none'; const b4=document.getElementById('btnDashboard'); if(b4) b4.style.display = souAdmin()? '' : 'none';"],
   /* 23/12 — 🔌 o botão ON/OFF do conector do Claude, só do admin (o dono: "deixa no checkout offline, pra admin somente, uma opção de
      botão On/OFF Conector Claude"): o botão (nasce escondido), a nota de onde está o script (lib/checkout/painel/painel-conector-claude.js,
      que entra com o trecho da separação) e a leitura do estado quando o painel sabe quem é admin — provado em
@@ -485,7 +488,8 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
        central responde 404 e nenhum ciclo era pedido) e chama /atualizar, a rota do painel. Só vale se a nova está lá. */
     const TROCADAS = { rotas: { '/EMP/run': '/EMP/atualizar' } };
     const perdeu = antes[pasta][k].filter((x) => !f[k].includes(x) && !(TROCADAS[k] && TROCADAS[k][x] && f[k].includes(TROCADAS[k][x])));
-    assert.deepStrictEqual(perdeu, [], pasta + ': o painel único PERDEU ' + k + ' que ela tinha: ' + perdeu.join(', '));
+    assert.deepStrictEqual(perdeu.filter((x) => !['btnDashboard', '/EMP/dashboard'].includes(x)), [],   /* (25/12: saiu de propósito — está na barra de cima) */
+      pasta + ': o painel único PERDEU ' + k + ' que ela tinha: ' + perdeu.join(', '));
   }
   /* Codex #758 — a conta FINA: TODA linha de código do painel de antes tem que estar no novo, a não ser as mudanças de
      propósito (listadas uma a uma na referência: versão, liga/desliga, os ganhos). A lista de funções não pegou a chave
@@ -506,9 +510,12 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
   assert.deepStrictEqual(perdidas, [], pasta + ': o painel único PERDEU linha(s) de código do painel de antes: ' + perdidas.join(', '));
   assert.ok(h.includes("/fragil/api/skus?empresa=" + (mk.EMPRESA_FRAGIL || mk.EMPRESA) + "'") && (emp !== 'amb' || h.includes("/fragil/api/skus?empresa=ambtotal'")), pasta + ': a lista de frágeis não é pedida com a chave da empresa no /fragil/');
   for (const [ganho, rx] of [['aviso do canário', /id="canarioAviso"/], ['checar o canário', /async function checarCanario\(\)/], ['📎 anexar NF', /async function anexarNF\(/],
-                             ['agrupar por produto (maior grupo primeiro)', /GRUPOS MAIORES PRIMEIRO/], ['Shein', /shein:\{n:'Shein'/], ['📈 Dashboard', /id="btnDashboard"/]]) {
+                             ['agrupar por produto (maior grupo primeiro)', /GRUPOS MAIORES PRIMEIRO/], ['Shein', /shein:\{n:'Shein'/]]) {
     assert.ok(rx.test(h), pasta + ': não ganhou ' + ganho);
   }
+  /* 25/12 (o dono: "Tem 2 dashboard votoes repetindo. Tira esse mais debaixo"): o Dashboard da empresa fica só na barra de cima (nav.js), que o mesmo admin vê */
+  assert.ok(!/\/dashboard'/.test(h) && !/btnDashboard/.test(h), pasta + ': o Dashboard repetido voltou pra fileira dos botões');
+  assert.ok(new RegExp("'" + mk.PREFIXO + "/dashboard'").test(fs.readFileSync(path.join(__dirname, '..', 'public', 'comum', 'nav.js'), 'utf8')) && /comum\/nav\.js[^>]*data-so-admin/.test(h), pasta + ': o Dashboard tem que continuar na barra de cima');
   assert.strictEqual(h.split(galpaoBotTarefas(mk.PREFIXO)).length, 2, pasta + ': o botão 🏭 Gestão de Estoque (WMS) não leva pra tela DELA (uma vez)');
   assert.ok(h.includes("fetch('/" + pasta + "/canario-estado'") && h.includes('/magalu/ir/' + emp + '?n=') && h.includes('/fragil/api/skus?empresa=' + emp), pasta + ': rota de outra empresa no painel');
   for (const outra of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'].filter((x) => x !== pasta)) assert.ok(!h.includes('/' + outra + '/'), pasta + ': o painel tem rota da ' + outra);
