@@ -183,8 +183,8 @@
   {
    "nome": "t30 o painel segue sem resposta",
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
-   "de": "  const pode = r && r.ok && r.pode ? true :",
-   "para": "  const pode = !r || !r.ok || r.pode ? true :"
+   "de": "const seguiu = !!(r && r.ok && r.pode),",
+   "para": "const seguiu = !r || !r.ok || r.pode,"
   },
   {
    "nome": "t31 quem nao e admin ve o liberar",
