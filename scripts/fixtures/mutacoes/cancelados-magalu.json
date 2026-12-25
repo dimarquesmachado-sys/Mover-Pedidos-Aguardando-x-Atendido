@@ -80,7 +80,7 @@
   {
    "nome": "m13 o backfill traz de volta",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "if (ctx.marcarCanceladosMkt) ctx.marcarCanceladosMkt(m.codigos);",
+   "de": "if (ctx.marcarCanceladosMkt) ctx.marcarCanceladosMkt(m.numeros);",
    "para": ""
   },
   {
@@ -136,6 +136,12 @@
    "arquivo": "lib/magalu-cancelados.js",
    "de": "id: p.id ? String(p.id) : null,",
    "para": "id: null,"
+  },
+  {
+   "nome": "m23 a venda gravada com o LU- fica",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "const numeros = [...codigos].concat(",
+   "para": "const numeros = [...codigos]; void [].concat("
   }
  ]
 }
