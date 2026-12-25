@@ -78,6 +78,11 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 5: t('2026-12-20', -3, 'Anulación del cargo por campaña de publicidad', 'ads'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
   const f = P.publicidadeDaFatura({ CACHE_DIR: d, readJson, agora }, 7);
   assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }, { nome: 'Anulación del cargo por campaña de publicidad', valor: -3, campanhas: false }]], JSON.stringify(f));
+  assert.strictEqual(f.cobre_de, '2026-12-18', 'o começo da cobertura da fatura vai pra tela avisar (Codex #1806)');
+  { /* leitor de anúncios parado: a janela curta não esconde a última foto (Codex #1806) */
+    const q = pasta(); poe(q, '_anuncios_ml.json', { dias: { '2026-12-10': foto(50) } });
+    const y = montar(q, { dias: 7 });
+    assert.strictEqual(y.anuncios, null); assert.strictEqual(y.agentes.find((a) => a.id === 'anuncios').estado, 'erro', 'parado, não "esperando"'); }
 
   /* ═══ F ═══ */
   const marca = { LOGO: '/l.png', PREFIXO: '/amb-checkout-offline', NOME: 'AMBTotal' };
