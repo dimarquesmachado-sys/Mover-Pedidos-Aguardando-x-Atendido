@@ -117,6 +117,26 @@ const TODOS = lista(Object.keys(ITENS));
     const r = await posta({ cookie: 'diego' }); assert.strictEqual(r.s, tem ? 409 : 403, emp + ': acabou de ler, ou não liberada ' + JSON.stringify(r.o));
     if (tem) { fs.unlinkSync(path.join(c, L.PASTA, '_tentativa.json')); assert.strictEqual((await posta({ cookie: 'diego' })).s, 202); while (L.rodando(c)) await new Promise((y) => st(y, 5)); assert.strictEqual(L.estado(c).tentativa.erro, null); assert.deepStrictEqual([pediu[0].empresa, pediu[0].ate > pediu[0].de, pediu[0].campos.includes('numero_loja')], ['amb', true, true]); } } }
   finally { global.setTimeout = st; console.log = log; console.error = err; GV.lerVendas = lv; }
+
+  /* ═══ G ═══ a tela: a conexão que cai no meio da leitura não apaga o que estava e tenta de novo sozinha (o dono, 25/12: "Deu failed to fetch") */
+  { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1];
+    const abre = (resp) => { const el = {}, espera = [], pos = [], doc = { getElementById: (i) => el[i] || (el[i] = { innerHTML: '', textContent: '', className: '', hidden: true }), querySelectorAll: () => [], addEventListener: () => {} }, t = { resp };
+      const api = new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js + '\nreturn { buscarMargem, lerMargem, ir: (a) => { aba = a; } };')(doc, { search: '', pathname: '/' }, { replaceState() {} },
+        async (u) => { const r = t.resp(u); if (r instanceof Error) throw r; return { status: r.s || 200, json: async () => { if (r.vazio) throw new Error('x'); return r.j; } }; }, (fn, ms) => { espera.push([fn, ms]); return espera.length; }, () => { espera.length = 0; });
+      return Object.assign(t, { api, el, espera, folga: async () => { for (let i = 0; i < 8; i++) await null; await new Promise((y) => setImmediate(y)); } }); };
+    const boa = { ok: true, autorizada: true, rodando: true, dia: '2026-12-25', lido_em: '2026-12-25T18:00:00Z', aliquota: { valor: 10, mes: '2026-12' }, piso_pct: null, resumo: { linhas: 0, prejuizo: 0, sem_conta: 0 }, linhas: [] };
+    const geral = { ok: true, ads: {}, promocoes: {} }, cai = () => new TypeError('Failed to fetch');
+    const u = abre((q) => ({ j: /margem/.test(q) ? boa : geral })); u.api.ir('margem'); await u.folga(); await u.api.buscarMargem(); assert.deepStrictEqual([u.espera.length, /lendo os anúncios/.test(u.el.vista.innerHTML)], [1, true]);
+    u.resp = cai; await u.espera[0][0](); await u.folga(); assert.ok(/Sem conexão agora: tentando de novo/.test(u.el.vista.innerHTML) && /lendo os anúncios/.test(u.el.vista.innerHTML) && !/Failed/.test(u.el.vista.innerHTML), 'caiu: ' + u.el.vista.innerHTML.slice(0, 200)); assert.strictEqual(u.espera.length, 1);
+    u.resp = () => ({ s: 502, vazio: true }); await u.espera[0][0](); await u.folga(); assert.strictEqual(u.espera.length, 1, 'o 502 do deploy também passa');
+    u.resp = () => ({ j: Object.assign({}, boa, { rodando: false }) }); await u.espera[0][0](); await u.folga(); assert.deepStrictEqual([u.espera.length, /Sem conexão/.test(u.el.vista.innerHTML), /lido em/.test(u.el.vista.innerHTML)], [0, false, true], 'voltou: para de tentar');
+    u.resp = () => ({ s: 404, j: { ok: false } }); await u.api.buscarMargem(); assert.deepStrictEqual([u.espera.length, /entre de novo como admin/.test(u.el.vista.innerHTML)], [0, true], 'sem login não se repete');
+    u.resp = cai; await u.api.buscarMargem(); let n = 1; while (u.espera.length && n < 99) { await u.espera[0][0](); await u.folga(); n++; } assert.strictEqual(n, 31, 'tem fim'); assert.ok(!/Tentando/.test(u.el.vista.innerHTML)); }
+  { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1], el = {}, espera = []; let cair = true;
+    const doc = { getElementById: (i) => el[i] || (el[i] = {}), querySelectorAll: () => [], addEventListener: () => {} }, folga = () => new Promise((y) => setImmediate(y));
+    new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js)(doc, { search: '', pathname: '/' }, {}, async () => { if (cair) throw new TypeError('Failed to fetch'); return { status: 404, json: async () => ({ ok: false }) }; }, (fn) => { espera.push(fn); }, () => {});
+    await folga(); assert.deepStrictEqual([espera.length, el.msg.textContent], [1, 'Não carregou: sem conexão com o servidor. Tentando de novo…'], 'a 1ª carga da página também tenta de novo');
+    cair = false; espera.shift()(); await folga(); assert.deepStrictEqual([espera.length, el.msg.textContent], [0, 'Não carregou: entre de novo como admin']); }
   console.log('ok — a margem de cada anúncio do ML: preço com promoção, tarifa do próprio ML, frete pelo peso das vendas reais, custo e imposto da casa; o que falta é dito, e a leitura só lê');
   for (const y of dirs) fs.rmSync(y, { recursive: true, force: true }); process.exit(0);
 })().catch((e) => { process.stderr.write('FALHOU: ' + ((e && e.stack) || e) + '\n'); process.exit(1); });
