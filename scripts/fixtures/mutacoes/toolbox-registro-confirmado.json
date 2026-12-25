@@ -122,7 +122,7 @@
   {
    "nome": "c1 a versao nao subiu",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.42\"",
+   "de": "\"version\": \"2.1.43\"",
    "para": "\"version\": \"2.1.33\""
   }
  ]

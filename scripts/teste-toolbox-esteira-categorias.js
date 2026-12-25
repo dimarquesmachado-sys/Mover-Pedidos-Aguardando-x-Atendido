@@ -55,7 +55,7 @@ const cheia = (n) => Array.from({ length: 100 }, (_, i) => x(5000 + n * 100 + i,
     const r = await BG.tbCategoriasPedir(amb({ tb_empresa: 'ambtotal', sceKey: 'segredo-x' }, { ok: true, status: 200, json: async () => SERV.dados && Object.assign({ ok: true }, SERV.dados) }));
     assert.deepStrictEqual(v, ['https://mover-pedidos-aguardando-x-atendido.onrender.com/amb-checkout-offline/categorias-ml', 'segredo-x']); assert.ok(r.ok && r.dados.categorias.length === 1 && !JSON.stringify(r).includes('segredo-x'));
     assert.match((await BG.tbCategoriasPedir(amb({ tb_empresa: 'a', sceKey: 'k' }, { ok: false, status: 404 }))).motivo, /as categorias/); assert.match((await BG.tbCategoriasPedir(amb({ tb_empresa: 'a', sceKey: 'k', tb_servidor: 'http://ruim' }, {}))).motivo, /errados/);
-    assert.match(fs.readFileSync(path.join(T, 'bg-margem.js'), 'utf8'), /msg\.tipo === 'TB_CATEGORIAS_ML' \? tbCategoriasPedir\(amb\) : tbMargemPedir\(msg, amb\)/); }
+    assert.match(fs.readFileSync(path.join(T, 'bg-margem.js'), 'utf8'), /msg\.tipo === 'TB_CATEGORIAS_ML' \? tbCategoriasPedir\(amb\) : msg/); }
 
   /* a célula diz qual dos dois foi */
   { const e = () => ({ a: {}, textContent: '', title: '', className: '', getAttribute(k) { return this.a[k]; }, setAttribute(k, v2) { this.a[k] = v2; } }); const c = e(), p = e(), cx = e(); cx.querySelector = (s) => (s === '.g-ml-c' ? c : p);

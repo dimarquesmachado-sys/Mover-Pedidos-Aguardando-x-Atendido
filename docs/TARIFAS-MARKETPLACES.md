@@ -12,7 +12,7 @@ referência dele pra saber se deu lucro ou não? … ou vem tudo do dashboard, e
 | A pergunta | De onde vem | Quem usa |
 |---|---|---|
 | **A venda deu lucro?** (já aconteceu) | O **histórico de vendas** (`vendas_historico`), que o dashboard mostra: comissão e frete que o marketplace cobrou daquele pedido. Pelo conector: `pedidos_do_periodo` e `resumo_periodo`. | DRE, agentes (pra avaliar o resultado), dashboard |
-| **Vai dar lucro a este preço?** (antes de vender) | A **regra da tarifa**, no preço: `GET <prefixo>/margem-do-produto` (`lib/margem-do-produto.js`), a mesma calculadora da Esteira. | agentes (pra propor preço), Esteira |
+| **Vai dar lucro a este preço?** (antes de vender) | A **regra da tarifa**, no preço: `GET <prefixo>/margem-do-produto` (`lib/margem-do-produto.js`), a mesma calculadora da Esteira. O caminho de volta, do lucro pro preço: `GET <prefixo>/preco-pela-margem` (`lib/preco-pela-margem.js`). | agentes (pra propor preço), Esteira |
 
 **As regras da casa**
 1. **Ninguém recalcula por fora.** DRE e agentes leem o realizado do histórico; não aplicam percentual em cima do faturamento.

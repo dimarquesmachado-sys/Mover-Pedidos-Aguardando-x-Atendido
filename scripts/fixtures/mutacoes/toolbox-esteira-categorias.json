@@ -103,8 +103,8 @@
   {
    "nome": "a rota nova não responde",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS) return false;",
-   "para": "if (p !== ROTA) return false;"
+   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS && p !== ROTA_PRECO) return false;",
+   "para": "if (p !== ROTA && p !== ROTA_PRECO) return false;"
   },
   {
    "nome": "a fábrica não entrega o blingGet",

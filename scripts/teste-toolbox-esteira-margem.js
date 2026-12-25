@@ -82,7 +82,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.deepStrictEqual([CT.esteiraTextoDaMargem('shopee', { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' }).texto, CT.esteiraTextoDaMargem('shopee', { ok: false, motivo: 'o servidor não respondeu' }).texto], ['MC ? ver Central', 'MC ? sem resposta']);
   /* a coluna do ML pede cada tipo; o título segue dizendo qual é o do anúncio */
   { const r = { ok: true, dados: { canais: { ml: { ok: true, tipo_do_anuncio: 'gold_pro', anuncio_de_referencia: 'MLB1', classico: CONTA(33.65, 33.65), premium: CONTA(28.65, 28.65) } } } };
-    assert.deepStrictEqual([CT.esteiraTextoDaMargem('ml', r, 'gold_special').texto, CT.esteiraTextoDaMargem('ml', r, 'gold_pro').texto, CT.esteiraTextoDaMargem('ml', r).texto], ['C R$ 33,65 · 33,7%', 'P R$ 28,65 · 28,7%', 'P R$ 28,65 · 28,7%']);
+    assert.deepStrictEqual([CT.esteiraTextoDaMargem('ml', r, 'gold_special').texto, CT.esteiraTextoDaMargem('ml', r, 'gold_pro').texto, CT.esteiraTextoDaMargem('ml', r).texto], ['R$ 33,65 · 33,7%', 'R$ 28,65 · 28,7%', 'P R$ 28,65 · 28,7%']);
     assert.ok(/anúncio: MLB1 \(Premium\)/.test(CT.esteiraTextoDaMargem('ml', r, 'gold_special').titulo)); }
   /* a categoria do ML pela tela Categorias de produtos → carrinho → MLIVRE → "ID na loja" */
   /* o fundo leva o que a grade leu no cadastro — só o que é válido */
@@ -133,7 +133,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     CT.esteiraMargemNaCelula(fila, e3, 'A', 'Shopee', null);
     assert.deepStrictEqual([e3.textContent, esperando.length], ['', 2], 'sem preço: célula vazia, nada pedido');
     assert.strictEqual(CT.esteiraMargemNaCelula(fila, null, 'A', 'Shopee', 1), false); }
-  assert.ok(/\.mc-neg\{color:#ef4444/.test(CT.ESTEIRA_MARGEM_CSS) && /white-space:nowrap/.test(CT.ESTEIRA_MARGEM_CSS));
+  assert.ok(/\.mc-neg\{color:#ff6b6b/.test(CT.ESTEIRA_MARGEM_CSS) && /white-space:nowrap/.test(CT.ESTEIRA_MARGEM_CSS));
 
   /* ═══ C — a cola ═══ */
   const manifesto = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));

@@ -43,10 +43,17 @@ que NÃO salvou e nada se perde. Na grade:
 - **Mercado Livre** ganhou coluna, como **simulação** (Clássico e Premium): nada dela é gravado no Bling nem no Mercado Livre. (Até a
   2.1.39 a grade escondia o Mercado Livre, e a margem dele não aparecia.)
 - **+ ativar todas**: liga o produto em todas as lojas da grade de uma vez.
-- O nome do produto aparece inteiro e a foto é maior. "sem taxas 73%" (cinza) = só preço − custo: marketplace cuja tabela de taxas a
+- O nome do produto aparece inteiro e a foto é maior. "sem tabela de taxas" (cinza): marketplace cuja tabela de taxas a
   calculadora ainda não conhece (Amazon, Leroy Merlin, Shein). `MC ?` agora diz o motivo na própria célula.
 - Produto novo, que não está na planilha guardada no servidor: a grade manda o custo do fornecedor, o peso, o nome e a categoria do
   ML do cadastro do Bling.
+
+**O lucro na grade (2.1.43, 25/12/2026)**: cada célula mostra "LUCRO (MC)" (ou "PREJUÍZO"), o valor em reais e a margem, com fundo da cor do resultado; no Mercado
+Livre, o Clássico e o Premium. A legenda no alto diz o que entra na conta.
+
+**3 · Preço pelo lucro (2.1.43, 25/12/2026)**: digite o lucro mínimo e a grade preenche os produtos marcados. Por = o menor preço ,90 que dá pelo menos esse lucro (o mesmo % da
+grade, sobre o preço de venda); De = 30% acima, terminando em 4,90 ou 9,90. Loja sem tabela de taxas não é mexida. Nada é gravado antes do Salvar; no Mercado Livre só
+preenche a simulação, e o lucro pedido vale pro Premium (o Clássico passa).
 
 **A categoria do Mercado Livre na grade (2.1.42, 25/12/2026)**: a grade lê uma vez a lista inteira de vínculos de categoria do Bling (Categorias de
 produtos → carrinho → MLIVRE → "ID na loja"); se a página do Bling não entrega, o nosso servidor a lê pela API oficial (`categorias-ml`). A

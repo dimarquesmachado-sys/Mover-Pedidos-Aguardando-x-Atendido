@@ -103,8 +103,8 @@
   {
    "nome": "o volume da embalagem não chega no Magalu",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "cm3: x.cm3, aliquota: x.aliquota",
-   "para": "aliquota: x.aliquota"
+   "de": "margemNoMagalu({ preco, custo: x.custo, pesoG: x.pesoG, cm3: x.cm3,",
+   "para": "margemNoMagalu({ preco, custo: x.custo, pesoG: x.pesoG,"
   },
   {
    "nome": "a regra recebe 2 unidades",
@@ -175,8 +175,8 @@
   {
    "nome": "a rota aceita sem preço",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "    if (!Object.keys(precos).length) {",
-   "para": "    if (false) {"
+   "de": "if (p === ROTA && !Object.keys(precos).length)",
+   "para": "if (false)"
   },
   {
    "nome": "a alíquota é a de outro mês",
@@ -187,7 +187,7 @@
   {
    "nome": "a rota rouba as outras",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS) return false;",
+   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS && p !== ROTA_PRECO) return false;",
    "para": ""
   },
   {
@@ -343,7 +343,7 @@
   {
    "nome": "lê o cofre sem precisar",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "lojaMagalu: precos.magalu != null ? lojaMagalu(D, hoje) : null",
+   "de": "lojaMagalu: precos.magalu != null || (p === ROTA_PRECO && canais.includes('magalu')) ? lojaMagalu(D, hoje) : null",
    "para": "lojaMagalu: lojaMagalu(D, hoje)"
   }
  ]

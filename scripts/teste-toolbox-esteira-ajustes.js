@@ -89,7 +89,7 @@ assert.ok(acoes.indexOf('value="rs-dn"') < acoes.indexOf('value="pct-up"') && ac
 assert.ok(src.includes("if (!(val > 0)) { gradeAviso('Digite o valor do reajuste (maior que zero) antes de aplicar.'); return; }"), 'valor vazio, zero ou negativo não reajusta');
 /* ═══ 7. o card de opções vem ANTES do "2 · Copiar" ═══ */
 assert.ok(acoes.indexOf('1 \\u00b7 Reajustar') < acoes.indexOf('Op\\u00e7\\u00f5es') && acoes.indexOf('Op\\u00e7\\u00f5es') < acoes.indexOf('2 \\u00b7 Copiar'), 'a ordem dos cards: 1 · Reajustar, Opções, 2 · Copiar');
-assert.ok(/'<\/div>' \+\s*'<\/div>';\s*$/.test(acoes.trimEnd()), 'a barra de ações tem que fechar certo depois da troca de ordem');
+assert.ok(/colar nos marcados<\/button>' \+\s*'<\/div>' \+\s*'<\/div>' \+/.test(acoes) && /ESTEIRA_MARGEM_LEGENDA \+ '<\/div>' : ''\);\s*$/.test(acoes.trimEnd()), 'a barra de ações tem que fechar certo depois da troca de ordem');
 /* ═══ 8. a origem dá pra desmarcar ═══ */
 assert.ok(/<button id="gAcLimparOrigem"[^>]*style="display:none;/.test(acoes), 'o botão de tirar a origem nasce escondido');
 assert.ok(src.includes("document.getElementById('gAcLimparOrigem').addEventListener('click', gradeTirarOrigem);"));

@@ -106,7 +106,9 @@
       if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) resolver(false); else ja();
     });
   }
-  var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}.g-ml .g-marg.mc-ok{color:#22c55e}.g-ml .g-marg.mc-fina{color:#f0b429}.g-ml .g-marg.mc-neg{color:#ef4444;font-weight:700}.g-ml .g-marg.mc-falta{color:#6b7280}';
+  var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}'
+    /* 2.1.43: qual dos dois anúncios é, em cima do número (as cores e o tamanho são do ct-esteira-margem.js) */
+    + ['ok', 'fina', 'neg'].map(function (c) { var n = c === 'neg' ? 'PREJU\u00cdZO' : 'LUCRO (MC)'; return '.g-marg.g-mc.g-ml-c.mc-' + c + '::before{content:"CL\u00c1SSICO \u00b7 ' + n + '"}.g-marg.g-mc.g-ml-p.mc-' + c + '::before{content:"PREMIUM \u00b7 ' + n + '"}'; }).join('');
 
   var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
   for (var k in tudo) raiz[k] = tudo[k];

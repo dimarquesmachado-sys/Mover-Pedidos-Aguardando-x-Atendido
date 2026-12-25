@@ -189,6 +189,12 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "Object.values(abrir(emp).pedidos).map((r) => Object.assign({}, r))",
    "para": "Object.values(abrir(emp).pedidos)"
+  },
+  {
+   "nome": "condições: venda com devolução é amostra",
+   "arquivo": "lib/magalu-margem.js",
+   "de": " &&\n    !(r.devolucao > 0));",
+   "para": ");"
   }
  ]
 }

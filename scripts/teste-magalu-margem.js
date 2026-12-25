@@ -33,7 +33,7 @@ const n = (q, o) => Array.from({ length: q }, () => V(o));
 {
   const C = (l) => G.condicoesDaLoja(l, HOJE);
   assert.deepStrictEqual(C(n(3)), { pct: { valor: 14.8, n: 3, de: 3 }, tarifa: { valor: 5, n: 3, de: 3 }, nivel: null });
-  for (const vazio of [[], null, n(2), n(5, { cancelado: true }), n(5, { dia: '2026-08-01' }), n(5, { dia: '2027-01-01' }), n(5, { dia: null }), n(5, { venda: 0 }), n(5, { servicos: 0, tarifa_fixa: 0 })]) { const c = C(vazio); assert.deepStrictEqual([c.pct, c.tarifa, c.nivel], [null, null, null]); }
+  for (const vazio of [[], null, n(2), n(5, { cancelado: true }), n(5, { devolucao: 20, coparticipacao: 20.45 }), n(5, { dia: '2026-08-01' }), n(5, { dia: '2027-01-01' }), n(5, { dia: null }), n(5, { venda: 0 }), n(5, { servicos: 0, tarifa_fixa: 0 })]) { const c = C(vazio); assert.deepStrictEqual([c.pct, c.tarifa, c.nivel], [null, null, null]); }
   assert.strictEqual(C(n(3).concat(n(4, { servicos: 18 }))).pct.valor, 18); assert.strictEqual(C(n(3).concat(n(3, { servicos: 18 }), n(3, { servicos: 12 }))).pct, null, 'sem maioria não se escolhe');
   assert.strictEqual(C(n(3, { venda: 34.9, servicos: 5.17 })).pct.valor, 14.8, 'o arredondamento de item barato não inventa outro percentual');
   assert.deepStrictEqual([C(n(3, { tarifa_fixa: 5.5 }).concat(n(9, { tarifa_fixa: 11 }))).tarifa.valor, C(n(9, { tarifa_fixa: 11 })).tarifa], [5.5, null], 'pedido de duas unidades não é amostra da tarifa');

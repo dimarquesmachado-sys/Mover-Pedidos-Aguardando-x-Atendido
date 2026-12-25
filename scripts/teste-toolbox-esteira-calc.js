@@ -20,7 +20,7 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
   assert.deepStrictEqual([l[1].detalhe, l[2].detalhe, l[4].falta, l[4].sobra], ['16,5% + R$ 6,50', 'comissão 20% R$ 18,00 + fixo por item R$ 4,50', 'a tabela <b>', undefined]);
   const h = K.esteiraTabelaDaCalc(l);
   assert.ok(/class="ok"><b>R\$ 33,65<\/b>/.test(h) && /class="neg"><b>−R\$ 28,00<\/b>/.test(h) && /falta: a tabela &lt;b&gt;/.test(h) && !/<b>undefined|NaN/.test(h));
-  for (const t of ['Taxas', 'Frete', 'Imposto', 'Custo', 'Sobra']) assert.ok(h.includes('>' + t + '<'), t);
+  for (const t of ['Taxas', 'Frete', 'Imposto', 'Custo', 'Lucro (MC)']) assert.ok(h.includes('>' + t + '<'), t);
   assert.ok(/class="fina"/.test(K.esteiraTabelaDaCalc([{ nome: 'x', preco: 100, sobra: 9.9, pct: 9.9 }])) && !/class="(ok|fina|neg)"/.test(K.esteiraTabelaDaCalc([{ nome: 'x', preco: 100, sobra: null, pct: null }])), 'sem o número não há cor');
   assert.match(K.esteiraRodapeDaCalc(dados), /Custo: dashboard · Peso: 1,25 kg \(cadastro\) · Imposto: 8,0% \(de 2026-11\) · Não entra: Ads/);
   assert.match(K.esteiraLinhasDaCalc({ canais: { ml: Object.assign({ categoria_prevista: { id: 'MLB1', nome: 'Lixas' } }, ML) } })[0].aviso, /≈ categoria prevista pelo nome: Lixas/);
@@ -50,7 +50,7 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
     const linha = { sku: 'A', ml: { preco: 100, cat: '', catML: '' }, p: {} }, ped = [], rel = [], mud = [], resol = {}; const fila = { pedir: (...a) => { ped.push(a); return true; } };
     M.esteiraLigarColunaML({ querySelectorAll: () => [cx] }, { linhas: () => [linha], fila: () => fila, precoNum: pn, textoDaMargem: MC.esteiraTextoDaMargem, codigoDaCategoria: (n) => new Promise((ok) => { resol[n] = ok; }), depois: (f, ms) => { rel.push([f, ms]); return 1; }, cancelar: () => {}, mudou: (r) => mud.push(r) });
     assert.deepStrictEqual([ped[0].slice(0, 3), c.textContent, p.textContent], [['A', 'ml', 100], 'MC …', '']);
-    ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.deepStrictEqual([c.textContent, p.textContent], ['C R$ 33,65 · 33,7%', 'P R$ 28,65 · 28,7%'], 'os DOIS tipos');
+    ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.deepStrictEqual([c.textContent, p.textContent], ['R$ 33,65 · 33,7%', 'R$ 28,65 · 28,7%'], 'os DOIS tipos (o nome de cada um é do CSS)');
     inp.value = '120'; inp.ev.input(); assert.deepStrictEqual([c.textContent, ped.length, rel[0][1], linha.ml.preco, mud], ['MC …', 1, 700, 120, [0]]);
     ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.strictEqual(c.textContent, 'MC …', 'a resposta do preço velho não aparece'); rel[0][0](); assert.strictEqual(ped[1][2], 120);
     /* a categoria escolhida: espera o código do ML; sem código NÃO há conta (Codex #1823 — saía a margem da outra categoria) */
@@ -81,7 +81,7 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
     const c = el(), p = el(), inp = el(), sel = el(), cx = el(); sel.value = 'Lixas'; cx.querySelector = (s) => ({ '.g-ml-c': c, '.g-ml-p': p, '.g-ml-preco': inp, '.g-ml-cat': sel })[s]; cx.a['data-mlr'] = '0'; const linha = { sku: 'A', ml: { preco: 100, cat: 'Lixas', catML: '' } }, ped = [];
     M.esteiraLigarColunaML({ querySelectorAll: () => [cx] }, { linhas: () => [linha], fila: () => ({ pedir: (...a) => ped.push(a) }), precoNum: pn, textoDaMargem: MC.esteiraTextoDaMargem, codigoDaCategoria: async () => cod, depois: () => 1, cancelar: () => {}, mudou: () => {} });
     assert.strictEqual(ped.length, 0); await volta(); assert.deepStrictEqual([sel.value, linha.ml.catML, ped[0][4]], espera); }
-  { const i = ct.indexOf('  function codigoMLDaCategoria(nome) {'), f = ct.indexOf('  function cadastroDaLinha(row) {', i); assert.ok(i > 0 && f > i);
+  { const i = ct.indexOf('  function codigoMLDaCategoria(nome) {'), f = ct.indexOf('  function cadastroDaLinha(', i); assert.ok(i > 0 && f > i);
     const x = new Function('catMLDaCategoria', 'gradeLojaML', 'gradeCats', 'categoriaMLDoCadastro', ct.slice(i, f) + 'return codigoMLDaCategoria;')((mk, n) => (n === 'Direto' ? 'MLB1' : ''), { texto: 'ML' }, { ML: [{ id: '77', nome: 'Lixas' }] }, async (id, n) => 'pelo ' + id + ' ' + n);
     assert.deepStrictEqual([await x('Direto'), await x('Lixas'), await x('Fora')], ['MLB1', 'pelo 77 Lixas', 'pelo undefined Fora']); }
   assert.ok(/if \(canal === 'ml' && row\.ml && row\.ml\.semCodigo\) \{ ok\(/.test(ct) && /if \(canal === 'ml' && row\.ml && row\.ml\.cat && !row\.ml\.catML\) \{ ok\(/.test(ct), 'as margens abertas também não calculam a categoria sem código');

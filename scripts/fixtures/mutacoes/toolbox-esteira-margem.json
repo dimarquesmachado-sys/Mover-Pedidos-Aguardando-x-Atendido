@@ -350,13 +350,13 @@
   {
    "nome": "2.1.39 a categoria prevista sai sem o ≈",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + (tipo ? '' : letra + ' ')",
    "para": "letra"
   },
   {
    "nome": "2.1.39 a do cadastro leva o ≈",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + (tipo ? '' : letra + ' ')",
    "para": "(c.sem_anuncio ? '\\u2248' : '') + letra"
   },
   {

@@ -133,14 +133,14 @@
   {
    "nome": "a rota não manda o nome da planilha",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "calc.doProduto({ sku, titulo: cad.nome, categoriaML: catML,",
-   "para": "calc.doProduto({ sku, categoriaML: catML,"
+   "de": "const dados = { sku, titulo: cad.nome, categoriaML",
+   "para": "const dados = { sku, categoriaML"
   },
   {
    "nome": "a rota não manda a categoria do cadastro",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "calc.doProduto({ sku, titulo: cad.nome, categoriaML: catML,",
-   "para": "calc.doProduto({ sku, titulo: cad.nome,"
+   "de": "titulo: cad.nome, categoriaML: catML, custo",
+   "para": "titulo: cad.nome, custo"
   },
   {
    "nome": "a rota aceita categoria torta",

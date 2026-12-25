@@ -36,7 +36,7 @@
   }
 
   function esteiraTabelaDaCalc(linhas) {
-    var th = ['Canal', 'Preço', 'Taxas', 'Frete', 'Imposto', 'Custo', 'Sobra', 'Margem'].map(function (t, i) { return '<th' + (i ? '' : ' class="e"') + '>' + t + '</th>'; }).join('');
+    var th = ['Canal', 'Preço', 'Taxas', 'Frete', 'Imposto', 'Custo', 'Lucro (MC)', 'Margem'].map(function (t, i) { return '<th' + (i ? '' : ' class="e"') + '>' + t + '</th>'; }).join('');
     return '<div class="g-calc-rola"><table class="g-calc-t"><thead><tr>' + th + '</tr></thead><tbody>' + linhas.map(function (l) {
       if (l.falta) return '<tr><td class="e">' + esc(l.nome) + '</td><td colspan="7" class="falta">falta: ' + esc(l.falta) + '</td></tr>';
       var cl = l.sobra == null ? '' : l.sobra < 0 ? 'neg' : (l.pct < 10 ? 'fina' : 'ok');
@@ -94,7 +94,7 @@
   var CSS = '#gradeTbl tr.g-det,#gradeTbl tr.g-det:hover{background:#0f131b}#gradeTbl tr.g-det>td{border-top:0;padding:0 10px 10px;white-space:normal}.g-calc-q{position:sticky;left:10px;width:min(960px,calc(100vw - 40px));box-sizing:border-box;background:#171a22;border:1px solid #2a4a6a;border-radius:8px;padding:8px 12px}' +
     '.g-calc-p{display:block;margin-bottom:6px;font-size:12px;color:#c9cdd6}.g-calc-p input{width:130px;background:#0d1117;border:1px solid #3b82f6;border-radius:6px;color:#e7e9ee;font-size:13px;font-weight:700;padding:4px 8px;text-align:right}' +
     '.g-calc-rola{overflow-x:auto}.g-calc-t{color:#e7e9ee;border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}#gradeTbl .g-calc-t th,#gradeTbl .g-calc-t td{position:static;background:none;padding:5px 8px;text-align:right;border:0;border-bottom:1px solid #2a2f3a;white-space:nowrap;vertical-align:top}#gradeTbl .g-calc-t th{color:#9aa2b1;font-weight:600;font-size:11px}#gradeTbl .g-calc-t tr{background:none}' +
-    '#gradeTbl .g-calc-t .e{text-align:left}.g-calc-t small{display:block;color:#8b93a3;font-size:10px;white-space:normal;max-width:190px;margin-left:auto}.g-calc-t td.e small{color:#f0b429;margin-left:0}.g-calc-t .ok{color:#22c55e}.g-calc-t .fina{color:#f0b429}.g-calc-t .neg{color:#ef4444}#gradeTbl .g-calc-t .falta{color:#f0b429;text-align:left;white-space:normal}.g-calc-dica{color:#8b93a3;font-size:11px;margin-top:6px}';
+    '#gradeTbl .g-calc-t .e{text-align:left}.g-calc-t small{display:block;color:#8b93a3;font-size:10px;white-space:normal;max-width:190px;margin-left:auto}.g-calc-t td.e small{color:#f0b429;margin-left:0}.g-calc-t td>b{font-size:14px}.g-calc-t .ok{color:#4ade80}.g-calc-t .fina{color:#f0b429}.g-calc-t .neg{color:#ef4444}#gradeTbl .g-calc-t .falta{color:#f0b429;text-align:left;white-space:normal}.g-calc-dica{color:#8b93a3;font-size:11px;margin-top:6px}';
 
   var tudo = { esteiraLinhasDaCalc: esteiraLinhasDaCalc, esteiraTabelaDaCalc: esteiraTabelaDaCalc, esteiraRodapeDaCalc: esteiraRodapeDaCalc, esteiraJuntarRespostas: esteiraJuntarRespostas, esteiraPrecosDaLinha: esteiraPrecosDaLinha, esteiraMontarDetalhe: esteiraMontarDetalhe, ESTEIRA_CALC_CSS: CSS };
   for (var k in tudo) raiz[k] = tudo[k];
