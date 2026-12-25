@@ -1,0 +1,139 @@
+/* ESTEIRA — A MARGEM DE CONTRIBUIÇÃO DE VERDADE NA GRADE (Toolbox 2.1.38, 25/12/2026), fora do ct-esteira.js (que já passa
+   do teto de linhas).
+   O dono, 24/12/2026: "será q não tinha como a gente colocar um calculador de margem de contribuição? … em R$ e %. …
+   Talvez até na esteira mesmo … lá mesmo mostrasse a MC em R$ e %"; 25/12: "a gente tem tudo, é só rodar mm a esteira,
+   atualizar a toolbox, e mandar bala na nossa calculadora".
+   A "margem" que a grade mostrava era (preço − custo) ÷ preço: sem comissão, tarifa fixa, frete nem imposto. Aqui cada
+   célula pede ao servidor (pelo FUNDO da extensão — bg-margem.js; a chave nunca passa por esta página) a margem de
+   contribuição daquele SKU naquele preço e mostra em R$ e %. Enquanto não chega, ou quando falta dado, a célula diz —
+   não mostra a conta antiga com cara de margem.
+   As funções de cima são PURAS (o scripts/teste-toolbox-esteira-margem.js as roda de verdade); a de baixo é a fila. */
+(function (raiz) {
+  'use strict';
+
+  /* o nome do marketplace na grade (a loja do Bling) → o canal da calculadora | null (canal que ela não conhece) */
+  function esteiraCanalDoMarketplace(nome) {
+    var n = String(nome == null ? '' : nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (/mercado\s*livre|mercadolivre|\bmlivre\b|\bmeli\b|(^|[^a-z])ml([^a-z]|$)/.test(n)) return 'ml';
+    if (/shopee/.test(n)) return 'shopee';
+    if (/tik\s*tok/.test(n)) return 'tiktok';
+    if (/magalu|magazine\s*luiza/.test(n)) return 'magalu';
+    return null;
+  }
+
+  function brl(v) { var n = Number(v); var p = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '\u2212' : '') + 'R$ ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; }
+  function pct(v) { return (Math.round(Number(v) * 10) / 10).toFixed(1).replace('.', ',').replace(/,0$/, '') + '%'; }
+  function linhaDaConta(nome, m) {
+    if (!m) return nome + ': sem dado';
+    if (!m.ok) return nome + ': falta ' + (m.falta || []).join(', ');
+    var c = m.componentes || {};
+    return nome + ': ' + brl(m.mc) + ' (' + pct(m.mc_pct) + ') = preço ' + brl(m.preco) + ' − custo ' + brl(c.custo) + ' − tarifa ' + brl(c.tarifa) + ' − frete ' + brl(c.frete) + ' − imposto ' + brl(c.imposto);
+  }
+  /* a cor da célula pela MC em % do preço: negativa = vermelho; até 10% = amarelo; acima = verde */
+  function classeDaMc(mcPct) { var p = Number(mcPct); return !(p >= 0) ? 'mc-neg' : (p < 10 ? 'mc-fina' : 'mc-ok'); }
+
+  /* o que a célula mostra a partir da resposta do fundo ({ ok, dados } | { ok:false, motivo }) pra UM canal
+     → { texto, titulo, classe } — texto curto (cabe embaixo do preço); o título é a conta inteira */
+  function esteiraTextoDaMargem(canal, resposta) {
+    if (!resposta || resposta.ok !== true || !resposta.dados) return { texto: 'MC ?', titulo: 'Margem de contribuição: ' + ((resposta && resposta.motivo) || 'sem resposta'), classe: 'mc-falta' };
+    var d = resposta.dados, c = d.canais ? d.canais[canal] : null;
+    if (!c) return { texto: 'MC ?', titulo: 'Margem de contribuição: o servidor não devolveu este canal', classe: 'mc-falta' };
+    var rodape = [];
+    if (d.custo && d.custo.valor != null) rodape.push('custo: ' + d.custo.fonte);
+    if (d.aliquota && d.aliquota.valor != null) rodape.push('imposto ' + pct(d.aliquota.valor) + (d.aliquota.aviso ? ' (' + d.aliquota.aviso + ')' : ''));
+    var avisos = (c.avisos || []).slice(0, 4);
+    if (canal === 'ml') {
+      var tipoPremium = c.tipo_do_anuncio === 'gold_pro';
+      var meu = tipoPremium ? c.premium : c.classico, letra = tipoPremium ? 'P' : 'C';
+      var linhas = ['Margem de contribuição no Mercado Livre (1 unidade)', linhaDaConta('Clássico', c.classico), linhaDaConta('Premium', c.premium)];
+      if (c.anuncio_de_referencia) linhas.push('anúncio: ' + c.anuncio_de_referencia + (c.tipo_do_anuncio ? ' (' + (tipoPremium ? 'Premium' : 'Clássico') + ')' : ''));
+      if (!meu || !meu.ok) {
+        var falta = (meu && meu.falta) || c.falta || ['sem dado'];
+        return { texto: 'MC ?', titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
+      }
+      return { texto: letra + ' ' + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
+    }
+    if (!c.ok) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
+    return { texto: brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
+  }
+
+  /* A FILA: uma consulta por (SKU, canal, preço), guardada; no máximo 2 ao mesmo tempo (cada uma do ML são ~5 chamadas
+     do servidor ao ML). `mandar(msg)` → Promise da resposta do fundo. */
+  function criarEsteiraMargem(mandar, opcoes) {
+    var o = opcoes || {}, MAX = o.simultaneas > 0 ? o.simultaneas : 2, VALE_MS = o.valeMs > 0 ? o.valeMs : 10 * 60 * 1000;
+    var agora = typeof o.agora === 'function' ? o.agora : function () { return Date.now(); };
+    var guardado = {}, fila = [], rodando = 0;
+    function chave(sku, canal, preco) { return String(sku) + '|' + canal + '|' + (Math.round(Number(preco) * 100) / 100); }
+    function proximo() {
+      while (rodando < MAX && fila.length) {
+        (function (item) {
+          rodando++;
+          var precos = {}; precos[item.canal] = item.preco;
+          var fim = function (resp) {
+            rodando--;
+            var r = resp && typeof resp === 'object' ? resp : { ok: false, motivo: 'a extensão não respondeu (recarregue a página)' };
+            /* só o que deu certo fica guardado: a falha (servidor fora, chave) é tentada de novo no próximo pedido */
+            if (r.ok) guardado[item.k] = { em: agora(), r: r }; else delete guardado[item.k];
+            var esperando = item.esperando; item.esperando = [];
+            for (var i = 0; i < esperando.length; i++) { try { esperando[i](r); } catch (e) { /* uma célula que sumiu não derruba as outras */ } }
+            proximo();
+          };
+          var p;
+          try { p = mandar({ tipo: 'TB_MARGEM_PRODUTO', sku: item.sku, precos: precos }); } catch (e) { p = null; }
+          if (p && typeof p.then === 'function') p.then(fim, function () { fim(null); }); else fim(null);
+        })(fila.shift());
+      }
+    }
+    /* pede a margem; `pronto(resposta)` é chamado uma vez. Devolve false quando não há o que pedir. */
+    function pedir(sku, canal, preco, pronto) {
+      var s = String(sku == null ? '' : sku).trim(), n = Number(preco);
+      if (!s || !canal || !isFinite(n) || !(n > 0)) return false;
+      var k = chave(s, canal, n), g = guardado[k];
+      if (g && g.r && (agora() - g.em) < VALE_MS) { pronto(g.r); return true; }
+      if (g && g.item) { g.item.esperando.push(pronto); return true; }
+      var item = { k: k, sku: s, canal: canal, preco: Math.round(n * 100) / 100, esperando: [pronto] };
+      guardado[k] = { item: item };
+      fila.push(item); proximo();
+      return true;
+    }
+    return { pedir: pedir, pendentes: function () { return fila.length + rodando; } };
+  }
+
+  /* Escreve a margem numa célula da grade. `el` = o <span class="g-marg">; o pedido mais novo da célula vence (quem digita
+     rápido não vê a resposta do preço anterior). Canal que a calculadora não conhece → devolve false e a célula fica como está. */
+  /* O preço MUDOU e a consulta nova ainda vai esperar a pessoa parar de digitar: a resposta que está a caminho é do preço
+     velho e não pode ser escrita ao lado do preço novo (Codex, #1805). A vez da célula sobe JÁ, não só quando a consulta sai. */
+  function esteiraMargemEspera(el) {
+    if (!el) return false;
+    el.setAttribute('data-mc-vez', String((Number(el.getAttribute('data-mc-vez')) || 0) + 1));
+    el.textContent = 'MC …'; el.title = 'Margem de contribuição: calculando'; el.className = 'g-marg g-mc mc-falta';
+    return true;
+  }
+
+  function esteiraMargemNaCelula(fila, el, sku, nomeDoMarketplace, preco) {
+    var canal = esteiraCanalDoMarketplace(nomeDoMarketplace);
+    if (!el || !canal) return false;
+    var n = Number(preco), s = String(sku == null ? '' : sku).trim();
+    var vez = String((Number(el.getAttribute('data-mc-vez')) || 0) + 1);
+    el.setAttribute('data-mc-vez', vez);
+    var por = function (t) { el.textContent = t.texto; el.title = t.titulo; el.className = 'g-marg g-mc ' + t.classe; };
+    if (!s || !isFinite(n) || !(n > 0)) { por({ texto: '', titulo: '', classe: 'mc-falta' }); return true; }
+    por({ texto: 'MC …', titulo: 'Margem de contribuição: calculando', classe: 'mc-falta' });
+    fila.pedir(s, canal, n, function (resp) {
+      if (el.getAttribute('data-mc-vez') !== vez) return;
+      por(esteiraTextoDaMargem(canal, resp));
+    });
+    return true;
+  }
+
+  /* o estilo das três cores (entra uma vez, junto do estilo da grade) */
+  var ESTEIRA_MARGEM_CSS = '.g-marg.g-mc{white-space:nowrap;cursor:help}.g-cell .g-marg.g-mc.mc-ok{color:#22c55e}.g-cell .g-marg.g-mc.mc-fina{color:#f0b429}.g-cell .g-marg.g-mc.mc-neg{color:#ef4444;font-weight:700}.g-cell .g-marg.g-mc.mc-falta{color:#6b7280}';
+
+  raiz.esteiraCanalDoMarketplace = esteiraCanalDoMarketplace;
+  raiz.esteiraTextoDaMargem = esteiraTextoDaMargem;
+  raiz.criarEsteiraMargem = criarEsteiraMargem;
+  raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
+  raiz.esteiraMargemEspera = esteiraMargemEspera;
+  raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+})(typeof window !== 'undefined' ? window : globalThis);

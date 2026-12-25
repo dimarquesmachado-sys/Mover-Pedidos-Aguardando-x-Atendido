@@ -1,0 +1,327 @@
+{
+ "origem": "Toolbox 2.1.38 (25/12/2026): a grade da Esteira mostra a margem de contribuição de verdade — o fundo pergunta ao servidor, a chave não passa pela página do Bling; sem a alíquota do mês vale a do último mês lançado",
+ "testes": [
+  "scripts/teste-toolbox-esteira-margem.js",
+  "scripts/teste-margem-do-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a chave vai na URL",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "headers: { 'X-Admin-Key': chave }, signal",
+   "para": "headers: {}, signal"
+  },
+  {
+   "nome": "a chave com espaço não é aparada",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "var chave = String((cfg.sceKey || cfg.tbBlingKey || cfg.chave || '')).trim();",
+   "para": "var chave = String((cfg.sceKey || cfg.tbBlingKey || cfg.chave || ''));"
+  },
+  {
+   "nome": "a chave do painel antigo não vale",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "cfg.sceKey || cfg.tbBlingKey || cfg.chave || ''",
+   "para": "cfg.sceKey || cfg.tbBlingKey || ''"
+  },
+  {
+   "nome": "sem empresa segue",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (!emp) return { ok: false, motivo: 'escolha a empresa na Central da Toolbox' };\n",
+   "para": "    if (!emp) emp = 'girassol';\n"
+  },
+  {
+   "nome": "sem chave pergunta assim mesmo",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (!chave) return { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o servidor da instalação é ignorado",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "tbMargemUrl(cfg.tb_servidor || HOST_PADRAO,",
+   "para": "tbMargemUrl(HOST_PADRAO,"
+  },
+  {
+   "nome": "o 404 não é explicado",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (r.status === 404) return { ok: false, motivo: 'a ADMIN_KEY da Central não foi aceita (ou o servidor ainda não tem a calculadora)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o erro HTTP é lido como resposta",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (!r.ok) return { ok: false, motivo: 'o servidor respondeu ' + r.status };\n",
+   "para": ""
+  },
+  {
+   "nome": "o ok:false do servidor vira dados",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, 160) };\n",
+   "para": ""
+  },
+  {
+   "nome": "a rede que cai lança",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    } catch (e) { return { ok: false, motivo: 'o servidor não respondeu' }; }\n    finally",
+   "para": "    } catch (e) { throw e; }\n    finally"
+  },
+  {
+   "nome": "o SKU não é escapado",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "'/margem-do-produto?sku=' + encodeURIComponent(s) + '&'",
+   "para": "'/margem-do-produto?sku=' + s + '&'"
+  },
+  {
+   "nome": "preço inválido é mandado",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "      if (!isFinite(n) || !(n > 0) || n >= 1000000) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "sem canal manda assim mesmo",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "    if (!partes.length) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "servidor sem https é aceito",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "!/^https:\\/\\/[a-z0-9.-]+$/i.test(b) ||",
+   "para": "!/^https?:\\/\\/[a-z0-9.-]+$/i.test(b) ||"
+  },
+  {
+   "nome": "a pasta torta é aceita",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": " || !/^[a-z0-9-]{3,60}$/.test(c) || !s",
+   "para": " || !s"
+  },
+  {
+   "nome": "o ML da grade não é reconhecido pela sigla",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "|(^|[^a-z])ml([^a-z]|$)/.test(n)) return 'ml';",
+   "para": "/.test(n)) return 'ml';"
+  },
+  {
+   "nome": "HTML vira Mercado Livre",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "|(^|[^a-z])ml([^a-z]|$)/.test(n)) return 'ml';",
+   "para": "|ml/.test(n)) return 'ml';"
+  },
+  {
+   "nome": "o Magalu não é reconhecido",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (/magalu|magazine\\s*luiza/.test(n)) return 'magalu';\n",
+   "para": ""
+  },
+  {
+   "nome": "o TikTok não é reconhecido",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (/tik\\s*tok/.test(n)) return 'tiktok';\n",
+   "para": ""
+  },
+  {
+   "nome": "no ML mostra sempre o Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "var meu = tipoPremium ? c.premium : c.classico, letra = tipoPremium ? 'P' : 'C';",
+   "para": "var meu = c.classico, letra = tipoPremium ? 'P' : 'C';"
+  },
+  {
+   "nome": "a letra do tipo trocada",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "letra = tipoPremium ? 'P' : 'C';",
+   "para": "letra = tipoPremium ? 'C' : 'P';"
+  },
+  {
+   "nome": "o que falta no ML vira número",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "      if (!meu || !meu.ok) {",
+   "para": "      if (!meu) {"
+  },
+  {
+   "nome": "o que falta no canal vira número",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (!c.ok) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta '",
+   "para": "    if (false) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta '"
+  },
+  {
+   "nome": "a resposta ruim do fundo vira número",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (!resposta || resposta.ok !== true || !resposta.dados) return",
+   "para": "if (!resposta) return"
+  },
+  {
+   "nome": "MC negativa fica amarela",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "return !(p >= 0) ? 'mc-neg' : (p < 10 ? 'mc-fina' : 'mc-ok');",
+   "para": "return (p < 10 ? 'mc-fina' : 'mc-ok');"
+  },
+  {
+   "nome": "o corte do amarelo some",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(p < 10 ? 'mc-fina' : 'mc-ok')",
+   "para": "('mc-ok')"
+  },
+  {
+   "nome": "o aviso da alíquota de outro mês some do mouse",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "+ (d.aliquota.aviso ? ' (' + d.aliquota.aviso + ')' : '')",
+   "para": ""
+  },
+  {
+   "nome": "a conta inteira some do mouse",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    return nome + ': ' + brl(m.mc) + ' (' + pct(m.mc_pct) + ') = preço '",
+   "para": "    return nome + ': ' + brl(m.mc) + ' (' + pct(m.mc_pct) + ') ~ '"
+  },
+  {
+   "nome": "o que não inclui some do mouse",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\\n'),",
+   "para": "titulo: linhas.concat(avisos, rodape).join('\\n'),"
+  },
+  {
+   "nome": "o milhar sem ponto",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "p[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.') + ',' + p[1];",
+   "para": "p[0] + ',' + p[1];"
+  },
+  {
+   "nome": "o negativo perde o sinal",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "return (n < 0 ? '\\u2212' : '') + 'R$ '",
+   "para": "return 'R$ '"
+  },
+  {
+   "nome": "a fila roda tudo de uma vez",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "      while (rodando < MAX && fila.length) {",
+   "para": "      while (fila.length) {"
+  },
+  {
+   "nome": "a falha fica guardada",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (r.ok) guardado[item.k] = { em: agora(), r: r }; else delete guardado[item.k];",
+   "para": "guardado[item.k] = { em: agora(), r: r };"
+  },
+  {
+   "nome": "o guardado nunca vence",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (g && g.r && (agora() - g.em) < VALE_MS) { pronto(g.r); return true; }",
+   "para": "if (g && g.r) { pronto(g.r); return true; }"
+  },
+  {
+   "nome": "o mesmo pedido é feito duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "      if (g && g.item) { g.item.esperando.push(pronto); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "o preço não é arredondado na chave",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "return String(sku) + '|' + canal + '|' + (Math.round(Number(preco) * 100) / 100); }",
+   "para": "return String(sku) + '|' + canal + '|' + Number(preco); }"
+  },
+  {
+   "nome": "o fundo mudo trava a fila",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (p && typeof p.then === 'function') p.then(fim, function () { fim(null); }); else fim(null);",
+   "para": "if (p && typeof p.then === 'function') p.then(fim, function () { fim(null); });"
+  },
+  {
+   "nome": "a resposta do preço velho é escrita",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "      if (el.getAttribute('data-mc-vez') !== vez) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "enquanto calcula fica a conta antiga",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    por({ texto: 'MC …', titulo: 'Margem de contribuição: calculando', classe: 'mc-falta' });\n",
+   "para": ""
+  },
+  {
+   "nome": "canal desconhecido tem a célula apagada",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (!el || !canal) return false;\n",
+   "para": "    if (!el) return false;\n    if (!canal) { el.textContent = ''; return false; }\n"
+  },
+  {
+   "nome": "sem preço pede assim mesmo",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (!s || !isFinite(n) || !(n > 0)) { por({ texto: '', titulo: '', classe: 'mc-falta' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a grade não chama a margem ao desenhar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    margemDeVerdadeNaGrade(wrap);   /*",
+   "para": "    /* margemDeVerdadeNaGrade(wrap); */   /*"
+  },
+  {
+   "nome": "a célula não refaz a margem ao digitar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    margemDeVerdadeNaCelula(cell, 700);   /*",
+   "para": "    /* margemDeVerdadeNaCelula(cell, 700); */   /*"
+  },
+  {
+   "nome": "o estilo da MC não entra na grade",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      (typeof ESTEIRA_MARGEM_CSS === 'string' ? ESTEIRA_MARGEM_CSS : '') +   /*",
+   "para": "      '' +   /*"
+  },
+  {
+   "nome": "a peça da margem fora do manifesto",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-margem.js\",\n",
+   "para": ""
+  },
+  {
+   "nome": "o fundo do Firefox sem a margem",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": ",\n      \"bg-margem.js\"\n    ]",
+   "para": "\n    ]"
+  },
+  {
+   "nome": "o service worker sem a margem",
+   "arquivo": "toolbox-extensao/bg-toolbox.js",
+   "de": ", 'bg-margem.js');",
+   "para": ");"
+  },
+  {
+   "nome": "a alíquota do último mês lançado não é usada",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "for (let n = 1; al.valor == null && n <= 12; n++) {",
+   "para": "for (let n = 1; al.valor == null && n <= 0; n++) {"
+  },
+  {
+   "nome": "vale alíquota de mais de 12 meses",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "for (let n = 1; al.valor == null && n <= 12; n++) {",
+   "para": "for (let n = 1; al.valor == null && n <= 24; n++) {"
+  },
+  {
+   "nome": "a alíquota de outro mês não é dita",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "al.valor != null && mesDaAliquota !== mes ? {",
+   "para": "false ? {"
+  },
+  {
+   "nome": "procura a alíquota no futuro",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "Number(mes.slice(5, 7)) - 1 - n, 15));",
+   "para": "Number(mes.slice(5, 7)) - 1 + n, 15));"
+  },
+  {
+   "nome": "a resposta do preço velho aparece durante a espera",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (!el) return false;\n    el.setAttribute('data-mc-vez', String((Number(el.getAttribute('data-mc-vez')) || 0) + 1));\n",
+   "para": "    if (!el) return false;\n"
+  },
+  {
+   "nome": "a espera não chama a peça que mata a resposta velha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio",
+   "para": "cel._mcRelogio"
+  }
+ ]
+}
