@@ -167,7 +167,7 @@ function desenharMes(d, antes){
     cart('Lucro líquido', c ? c.lucro_liquido : null, c ? pct(c.lucro_liquido, rec) : '') + cart('Ponto de equilíbrio', c ? c.ponto_equilibrio : null, c && c.margem_seguranca_pct !== null ? (c.margem_seguranca_pct >= 0 ? 'folga de ' : 'faltou ') + Math.abs(c.margem_seguranca_pct).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '');
   const grave = d.margem_contribuicao === null || !d.resultado;
   $('avisos').innerHTML = d.avisos.length ? '<details class="carta avisos"' + (grave ? ' open' : '') + '><summary>⚠ ' + (grave ? 'Este mês não fecha ainda' : d.avisos.length + (d.avisos.length > 1 ? ' avisos' : ' aviso')) + '</summary><ul>' + d.avisos.map((a) => '<li>' + esc(a.replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1')) + '</li>').join('') + '</ul></details>' : '';
-  desenharFecho(d);
+  if (!antes) desenharFecho(d);   /* a 2ª passada só põe a coluna do mês anterior: refazer o quadro apagaria o motivo que começou a ser digitado enquanto ela vinha */
   const nomeAntes = mesBR(andar(d.mes, -1)), fora = foraDaSoma(d);
   $('cascata').innerHTML = '<div class="lin titulos"><span></span><span>' + mesBR(d.mes) + '</span><span class="pc">% receita</span><span class="ant so-largo">' + nomeAntes + '</span><span class="var so-largo">variação</span></div>' +
     linhas.map((l) => {
@@ -239,7 +239,7 @@ async function gravarApurado(debito, recolher, obs){
   catch (e) { diz('Não salvou: ' + e.message); return; } finally { gravando = false; }
   /* os outros meses do Presumido guardam a revisão de antes: são relidos quando abrirem */
   apurando = null; guardados.clear(); lembrar(); if (mes !== m) return;
-  const volta = aberto; await redesenhar(); if (mes === m && volta) abrir(volta.tipo, volta.id);
+  await redesenharAberto(m);
 }
 function salvarApurado(f){
   const de = (n) => String(f.elements[n].value).trim(), deb = centavos(de('debito')), rec = de('recolher') ? centavos(de('recolher')) : null, erro = deb === null ? 'O imposto: escreva como 1.234,56 (zero vale, se for zero)' : de('recolher') && rec === null ? 'A recolher: escreva como 1.234,56' : '';
@@ -315,6 +315,11 @@ async function redesenhar(){
   if (eu !== vez) return;
   $('corpo').append($('lado')); desenharMes(d, a); lugar();
 }
+/* redesenha e traz de volta o detalhe que estava aberto. O mês anterior pode demorar: se nesse meio a pessoa abriu outro, fechou, ou começou um apurado, vale o que ela fez */
+async function redesenharAberto(m){
+  const volta = aberto; await redesenhar();
+  if (volta && mes === m && !ano && aberto === volta && !apurando) await abrir(volta.tipo, volta.id);
+}
 function ir(m){ if (m > atual) return; mes = m; pedindo = false; fechar(); redesenhar(); }
 /* fechar e reabrir o mês (lib/dre-fechamento): fechado, os números são os daquele dia; o que mudou depois é dito aqui */
 let pedindo = false;   /* o 2º toque: confirmar o fechamento, ou dizer o motivo de reabrir */
@@ -355,8 +360,8 @@ async function reconferir(ja){
     if (mes !== m || ano || gravando || eu !== vez || marcaDe(era) === marcaDe(nova)) return;
     if (apurando || (pedindo && era.fechado)) {   /* (o motivo aberto na tela é o do que ela mostrava: outra pessoa pode ter reaberto) */
       dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); return; }
-    guardados.clear(); lancados.clear(); guardados.set(m, Promise.resolve(nova)); pedindo = false; const volta = aberto, dif = diferenca(era, nova);
-    await redesenhar(); if (mes !== m || ano) return; if (volta) await abrir(volta.tipo, volta.id); lembrar(); dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
+    guardados.clear(); lancados.clear(); guardados.set(m, Promise.resolve(nova)); pedindo = false; const dif = diferenca(era, nova);
+    await redesenharAberto(m); if (mes !== m || ano) return; lembrar(); dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
   } catch (e) { /* sem internet ao voltar: fica como estava; quem abrir outro mês ouve o erro */ } finally { conferindo = false; }
 }
 async function mudarFecho(a){

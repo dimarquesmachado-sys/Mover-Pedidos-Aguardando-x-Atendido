@@ -3,7 +3,8 @@
  "_nota": "lib/dre-mes.js, lib/dre-fechamento.js, lib/checkout/rotas-dre.js e a tela do DRE",
  "testes": [
   "scripts/teste-dre-fechamento.js",
-  "scripts/teste-dre-presumido-mes.js"
+  "scripts/teste-dre-presumido-mes.js",
+  "scripts/teste-dre-apurados.js"
  ],
  "mutacoes": [
   {
@@ -78,7 +79,10 @@
    "de": "if (apurando || (pedindo && era.fechado)) {",
    "para": "if (false) {"
   },
-  { "nome": "m15 a reabertura feita por outra pessoa apaga o motivo que está sendo digitado", "arquivo": "lib/checkout/painel/dre.html", "de": "(pedindo && era.fechado)", "para": "(pedindo && nova.fechado)" },
+  { "nome": "m16 redesenhar reabre o detalhe por cima do formulário", "arquivo": "lib/checkout/painel/dre.html", "de": " && aberto === volta && !apurando) await", "para": " && aberto === volta) await" },
+    { "nome": "m17 redesenhar reabre o detalhe que a pessoa fechou", "arquivo": "lib/checkout/painel/dre.html", "de": " && aberto === volta && !apurando) await", "para": " && !apurando) await" },
+    { "nome": "m18 a coluna do mês anterior refaz o quadro de fechar", "arquivo": "lib/checkout/painel/dre.html", "de": "if (!antes) desenharFecho(d);", "para": "desenharFecho(d);" },
+    { "nome": "m15 a reabertura feita por outra pessoa apaga o motivo que está sendo digitado", "arquivo": "lib/checkout/painel/dre.html", "de": "(pedindo && era.fechado)", "para": "(pedindo && nova.fechado)" },
     {
    "nome": "m13 avisa sem ter mudado nada",
    "arquivo": "lib/checkout/painel/dre.html",
