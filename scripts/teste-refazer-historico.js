@@ -37,11 +37,12 @@ function ligar(nome, dir, op) {
     validarSessao: SO.validarSessao, ehAdmin: (n) => n === 'chefe', ocupado: () => false,
     rodarFatia: async (f) => { x.fatias.push(f.de); return x.fatia(f); },
     motor: { agendar: (fn) => { x.agendado = fn; return 1; }, cancelar: () => {} } });
-  x.lerFatura = async (n) => { x.leu.push(n); if (x.segura) await x.segura; if (x.fatura === 'ok') fimDaFatura(x, n); };
+  x.zero = [];
+  x.lerFatura = async (n, op) => { x.leu.push(n); x.zero.push(!!(op && op.doZero)); if (x.segura) await x.segura; if (x.fatura === 'ok') fimDaFatura(x, n); };
   RH.ligar({ empresa: nome, cacheDir: x.dir, plano: x.plano, lerFatura: x.lerFatura, nome: nome.toUpperCase(), inicioVendas: o.inicioVendas, desde: 0 });
   return x;
 }
-function fimDaFatura(x, n, quando) { fs.writeFileSync(path.join(x.dir, RET.ARQUIVO), JSON.stringify({ pedidos: n, feitos: ['2026-01-01'], alvos: ['2026-01-01'], inicio: new Date().toISOString(), fim: quando || new Date().toISOString() })); }
+function fimDaFatura(x, n, quando, comecou) { fs.writeFileSync(path.join(x.dir, RET.ARQUIVO), JSON.stringify({ pedidos: n, feitos: ['2026-01-01'], alvos: ['2026-01-01'], inicio: comecou || quando || new Date().toISOString(), fim: quando || new Date().toISOString() })); }
 const reg = (x) => RH.ler(x.dir);
 const ate = async (f, msg) => { for (let i = 0; i < 200; i++) { if (f()) return; await espera(10); } assert.fail('não aconteceu: ' + msg); };
 async function pedir(x, nome, qs, o) {
@@ -95,9 +96,10 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   /* ── a fatura: velha não vale, pela metade não vale, uma empresa por vez ── */
   fimDaFatura(a, 24, new Date(Date.now() - 3600000).toISOString());   /* relida ANTES do disparo */
   a.fatura = 'metade';
+  assert.strictEqual(RH.status()[0].etapa, 'fatura');
   let solta; a.segura = new Promise((s) => { solta = s; });
   const p1 = RH.tocar('aa'); await espera(5);
-  assert.deepStrictEqual(a.leu, [24], 'tem que pedir todos os períodos');
+  assert.deepStrictEqual([a.leu, a.zero], [[24], [true]], 'tem que pedir todos os períodos, e do zero: a rodada em disco é de antes do disparo');
   assert.strictEqual(await RH.tocar('aa'), 'nada', 'dois passos da mesma empresa ao mesmo tempo');
   assert.strictEqual(await RH.tocar('bb'), 'esperando a fatura de outra empresa'); assert.strictEqual(b.leu.length, 0);
   assert.ok(/lendo a fatura/.test(RH.status()[0].texto) && /na fila/.test(RH.status()[1].texto));
@@ -106,6 +108,12 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.strictEqual(await RH.tocar('aa'), 'esperando pra tentar a fatura de novo'); assert.strictEqual(a.leu.length, 1);
   fimDaFatura(a, 3);                                                   /* a rotina da noite relê só 3 períodos: não basta */
   assert.strictEqual(await RH.tocar('aa', Date.now() + RH.ENTRE_TENTATIVAS_MS + 1000), 'fatura incompleta'); assert.strictEqual(a.leu.length, 2);
+  assert.strictEqual(a.zero[1], false, 'a rodada que começou depois do disparo é continuada, não recomeçada');
+  /* a rodada que começou ANTES do disparo e terminou depois traz período velho: não basta, e é relida do zero */
+  fimDaFatura(a, 24, new Date().toISOString(), new Date(Date.now() - 3600000).toISOString());
+  assert.strictEqual(await RH.tocar('aa', Date.now() + 3 * RH.ENTRE_TENTATIVAS_MS), 'fatura incompleta'); assert.deepStrictEqual(a.zero, [true, false, true]);
+  /* a leitura agendada cede a vez a quem está na etapa da fatura — em qualquer empresa */
+  { let leu = 0; assert.strictEqual(await RH.lerAgendada('bb', async () => { leu++; }), 'adiada'); assert.strictEqual(leu, 0); }
   /* bb lê a dela inteira, mas o histórico espera a aa sair da fatura */
   assert.strictEqual(await RH.tocar('bb'), 'fatura pronta');
   assert.strictEqual(await RH.tocar('bb'), 'esperando a fatura de outra empresa'); assert.ok(!fat.ler(b.dir), 'histórico não pode começar com outra empresa na fatura');
@@ -115,7 +123,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   const dirA = a.dir, dirB = b.dir;
   a = ligar('aa', dirA); b = ligar('bb', dirB);
   assert.strictEqual(reg(a).etapa, 'fatura'); assert.strictEqual(reg(b).etapa, 'historico');
-  assert.strictEqual(await RH.tocar('aa', Date.now() + 5 * RH.ENTRE_TENTATIVAS_MS), 'fatura pronta');
+  assert.strictEqual(await RH.tocar('aa', Date.now() + 9 * RH.ENTRE_TENTATIVAS_MS), 'fatura pronta');
   /* bb: cria o plano dela e as 2 fatias rodam */
   assert.strictEqual(await RH.tocar('bb'), 'plano criado');
   assert.strictEqual(fat.ler(b.dir).origem, 'refazer');
@@ -144,6 +152,15 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.deepStrictEqual(r.b.resultado, { aa: 'parado', bb: 'não estava rodando' });
   assert.ok(fat.ler(a.dir).parado && reg(a).etapa === 'parado' && await RH.tocar('aa') === 'nada', 'parado tem que ficar parado');
 
+  /* ── a leitura agendada em curso segura o disparo (da mesma empresa e das outras) ── */
+  { const poe2 = (x) => fs.writeFileSync(path.join(x.dir, RH.ARQUIVO), JSON.stringify({ etapa: 'fatura', de: '2026-11-15', ate: '2026-11-30', criado: new Date().toISOString(), tentativas: 0 }));
+    let fim; const ag = RH.lerAgendada('bb', () => new Promise((s) => { fim = s; }));
+    poe2(a); poe2(b);
+    assert.strictEqual(await RH.tocar('aa'), 'esperando a fatura de outra empresa'); assert.strictEqual(await RH.tocar('bb'), 'esperando a leitura agendada'); assert.strictEqual(reg(b).tentativas, 0, 'esperar não gasta tentativa');
+    fim('leu'); assert.strictEqual(await ag, 'leu');
+    assert.strictEqual(await RH.tocar('bb'), 'fatura pronta');
+    RH.parar(); assert.strictEqual(await RH.lerAgendada('aa', async () => 7), 7, 'sem disparo, a agendada roda como sempre'); assert.strictEqual(await RH.lerAgendada('desconhecida', async () => 8), 8); }
+
   /* ── erro numa fatia: passageiro volta pra fila antes de ser fim; o fixo aparece no fim ── */
   janela = { ok: true };
   const c = ligar('cc', null, { fatia: async () => ({ ok: false, desfecho: 'abortado', msg: 'Bling limitou', transitorio: true }) });
@@ -152,6 +169,10 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.strictEqual(await RH.tocar('cc'), 'plano criado');
   await ate(() => fat.resumo(fat.ler(c.dir)).com_erro === 2, 'as duas com erro');
   assert.strictEqual(await RH.tocar('cc'), 'refazendo', 'erro passageiro ainda volta pra fila: não é o fim');
+  /* parar com só erro passageiro (nada na fila): o plano tem que ficar parado, senão o motor o refaz sozinho em 15 min */
+  { const copia = [RH.ARQUIVO, '_backfill_plano.json'].map((f) => [f, fs.readFileSync(path.join(c.dir, f))]);
+    assert.strictEqual(RH.parar().cc, 'parado'); assert.strictEqual(fat.ler(c.dir).parado, true);
+    for (const [f, x] of copia) fs.writeFileSync(path.join(c.dir, f), x); }
   { const pl = fat.ler(c.dir); pl.retentativas_auto = 3; fs.writeFileSync(path.join(c.dir, '_backfill_plano.json'), JSON.stringify(pl)); }
   assert.strictEqual(await RH.tocar('cc'), 'fim'); assert.ok(reg(c).com_erro === 2 && /com 2 parte\(s\) com erro/.test(RH.status()[2].texto));
 
@@ -170,14 +191,19 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.ok(reg(d).tentativas === 1 && !RH._empresas.get('dd').lendo);
 
   /* ── o agendador liga a empresa e dá um passo por minuto ── */
-  { const ag = [], nada = async () => {}; const chamou = [];
+  RH._empresas.delete('dd'); poe(d, { etapa: 'fim' });
+  { const ag = [], st = [], nada = async () => {}; const chamou = [];
     require('../lib/checkout/agendador').criarAgendador({ empresa: 'amb', minutoCustoDiario: 0, mlSyncFees: nada, custoSync: nada, custoDiario: nada, varrerCancelados: nada, vendasSync: nada, rodarCiclo: nada, log: () => {},
-      mlBillingSync: async (...x) => { chamou.push(x); }, plano: Object.assign({}, a.plano, { cacheDir: d.dir }), setTimeout: () => 0, setInterval: (fn, ms) => { ag.push({ fn, ms }); return 0; } })();
+      mlBillingSync: async (...x) => { chamou.push(x); }, plano: Object.assign({}, a.plano, { cacheDir: d.dir }), setTimeout: (fn, ms) => { st.push({ fn, ms }); return 0; }, setInterval: (fn, ms) => { ag.push({ fn, ms }); return 0; } })();
+    for (const x of st.filter((y) => y.ms === 300000 || y.ms === 1500000)) await x.fn();
+    assert.deepStrictEqual(chamou.splice(0), [[12, { soRetomar: true }], [3]], 'sem disparo, as leituras agendadas da fatura seguem iguais');
     const e = RH._empresas.get('amb');
     assert.ok(e && e.cacheDir === d.dir && e.inicioVendas === '2026-04-09' && e.nome, 'o agendador tem que ligar a empresa, com o começo das vendas dela');
     e.desde = 0; poe(d, { etapa: 'fatura' });
+    for (const x of st.filter((y) => y.ms === 1500000)) await x.fn();
+    assert.strictEqual(chamou.length, 0, 'com o disparo na fatura, a leitura agendada cede a vez');
     for (const x of ag.filter((y) => y.ms === 60000)) await x.fn();
-    assert.ok(chamou.some((x) => x.length === 1 && x[0] === 24), 'o passo de um minuto tem que tocar o disparo: ' + JSON.stringify(chamou)); }
+    assert.ok(chamou.some((x) => x[0] === 24 && x[1] && x[1].doZero === true), 'o passo de um minuto tem que tocar o disparo: ' + JSON.stringify(chamou)); }
 
   /* ── o plano dela, concluído, conta como período já relido (a preparação sozinha não cria outro) ── */
   { const S = require('../lib/checkout/saude-dados-empresa'); let criou = 0;
@@ -192,7 +218,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
     let q = await ch(null, '?json=1'); assert.ok(q.s === 401 || q.s === 404, 'sem sessão: ' + q.s);
     q = await ch('estoquista-x', '?json=1'); assert.strictEqual(q.s, 404);
     q = await ch('dono-teste', '?json=1'); assert.ok(q.s === 200 && JSON.parse(q.o).ok);
-    q = await ch('dono-teste', ''); assert.ok(q.s === 200 && /Refazer tudo/.test(q.o)); }
+    q = await ch('dono-teste', ''); assert.ok(q.s === 200 && /Refazer tudo/.test(q.o) && /'x-admin-key':K/.test(q.o) && (q.o.match(/headers:H/g) || []).length === 2, 'a página aberta com a chave tem que seguir com ela'); }
   { /* a GOOD, que só aceitava a chave: a sessão do admin abre; a do operador não */
     process.env.GOODBKP_ADMIN = 'dono-teste'; process.env.GOOD_BKP_ADMIN = 'dono-teste'; process.env.GOODBKP_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'rh-good-'));
     const h = require('../good-checkout-offline/index.js').routes(async () => ({}));

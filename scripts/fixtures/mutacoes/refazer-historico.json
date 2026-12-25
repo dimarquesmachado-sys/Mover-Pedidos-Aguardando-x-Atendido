@@ -1,25 +1,170 @@
 {
  "origem": "24/12/2026 — refazer o histórico com um disparo só (o dono: 'já não pode fazer 1 disparo ... se cair ou tiver deploy reinicia automático?')",
- "testes": ["scripts/teste-refazer-historico.js"],
+ "testes": [
+  "scripts/teste-refazer-historico.js"
+ ],
  "mutacoes": [
-  { "nome": "o histórico começa sem a fatura inteira", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (!faturaPronta(e.cacheDir, reg)) return 'fatura incompleta';", "para": "" },
-  { "nome": "a fatura lida antes do disparo vale", "arquivo": "lib/checkout/refazer-historico.js", "de": "Date.parse(r.fim) >= Date.parse(reg.criado)", "para": "true" },
-  { "nome": "a releitura de 3 períodos basta", "arquivo": "lib/checkout/refazer-historico.js", "de": " && Number(r.pedidos) >= PERIODOS_FATURA", "para": "" },
-  { "nome": "duas empresas lendo a fatura juntas", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (outraLendo(empresa)) return 'esperando a fatura de outra empresa';", "para": "" },
-  { "nome": "o histórico começa com outra empresa na fatura", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (outraNaFatura(empresa)) return 'esperando a fatura de outra empresa';", "para": "" },
-  { "nome": "atropela o plano de outra origem", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (pl && !pl.parado && fat.proxima(pl)) return 'esperando outro plano terminar';", "para": "" },
-  { "nome": "o plano dela não leva a origem", "arquivo": "lib/checkout/refazer-historico.js", "de": "reg.ate, 10, ORIGEM)", "para": "reg.ate, 10)" },
-  { "nome": "disputa o lugar com outro plano", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (reg.plano) {", "para": "if (false) {" },
-  { "nome": "o 2º clique recomeça", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (ativa(ler(e.cacheDir))) { out[nome] = 'já em andamento'; continue; }", "para": "" },
-  { "nome": "não espera o boot", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (t - e.desde < ESPERA_BOOT_MS) return 'esperando o boot';", "para": "" },
-  { "nome": "sem teto de tentativas", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (n > MAX_TENTATIVAS)", "para": "if (false)" },
-  { "nome": "sem espera entre tentativas", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (reg.proxima && t < Date.parse(reg.proxima))", "para": "if (false)" },
-  { "nome": "erro passageiro vira fim", "arquivo": "lib/checkout/refazer-historico.js", "de": "Number(pl.retentativas_auto || 0) < 3", "para": "false" },
-  { "nome": "parar não para o plano", "arquivo": "lib/checkout/refazer-historico.js", "de": "? fat.parar(e.cacheDir) : true;", "para": "? true : true;" },
-  { "nome": "POST de outro site passa", "arquivo": "lib/checkout/refazer-historico.js", "de": "if (recusa) {", "para": "if (false) {" },
-  { "nome": "a página sem conferir o admin", "arquivo": "lib/checkout/backfill-plano-empresa.js", "de": "if (!_admin(req, urlObj)) { json(res, 404, { error: 'not found' }); return true; }\n      return require('./refazer-historico')", "para": "return require('./refazer-historico')" },
-  { "nome": "o agendador não toca o disparo", "arquivo": "lib/checkout/agendador.js", "de": "_si(() => refazer.tocar(empresa), 60 * 1000);", "para": "" },
-  { "nome": "o começo das vendas da empresa é ignorado", "arquivo": "lib/checkout/agendador.js", "de": ", inicioVendas: cfgE.inicioVendas });", "para": " });" },
-  { "nome": "a preparação sozinha relê de novo o que o dono refez", "arquivo": "lib/checkout/saude-dados-empresa.js", "de": "[SEM_FONTE, 'refazer'].includes(st.origem)", "para": "st.origem === SEM_FONTE" }
+  {
+   "nome": "o histórico começa sem a fatura inteira",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (!faturaPronta(e.cacheDir, reg)) return 'fatura incompleta';",
+   "para": ""
+  },
+  {
+   "nome": "a fatura lida antes do disparo vale",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "Date.parse(r.inicio) >= Date.parse(reg.criado)",
+   "para": "true"
+  },
+  {
+   "nome": "a releitura de 3 períodos basta",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": " && Number(r.pedidos) >= PERIODOS_FATURA",
+   "para": ""
+  },
+  {
+   "nome": "duas empresas lendo a fatura juntas",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (outraLendo(empresa)) return 'esperando a fatura de outra empresa';",
+   "para": ""
+  },
+  {
+   "nome": "o histórico começa com outra empresa na fatura",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (outraNaFatura(empresa)) return 'esperando a fatura de outra empresa';",
+   "para": ""
+  },
+  {
+   "nome": "atropela o plano de outra origem",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (pl && !pl.parado && fat.proxima(pl)) return 'esperando outro plano terminar';",
+   "para": ""
+  },
+  {
+   "nome": "o plano dela não leva a origem",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "reg.ate, 10, ORIGEM)",
+   "para": "reg.ate, 10)"
+  },
+  {
+   "nome": "disputa o lugar com outro plano",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (reg.plano) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o 2º clique recomeça",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (ativa(ler(e.cacheDir))) { out[nome] = 'já em andamento'; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "não espera o boot",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (t - e.desde < ESPERA_BOOT_MS) return 'esperando o boot';",
+   "para": ""
+  },
+  {
+   "nome": "sem teto de tentativas",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (n > MAX_TENTATIVAS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "sem espera entre tentativas",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (reg.proxima && t < Date.parse(reg.proxima))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "erro passageiro vira fim",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "Number(pl.retentativas_auto || 0) < 3",
+   "para": "false"
+  },
+  {
+   "nome": "parar não para o plano",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "ehMeu(pl, reg)) ? fat.parar(e.cacheDir)",
+   "para": "ehMeu(pl, reg)) ? true"
+  },
+  {
+   "nome": "POST de outro site passa",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (recusa) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a página sem conferir o admin",
+   "arquivo": "lib/checkout/backfill-plano-empresa.js",
+   "de": "if (!_admin(req, urlObj)) { json(res, 404, { error: 'not found' }); return true; }\n      return require('./refazer-historico')",
+   "para": "return require('./refazer-historico')"
+  },
+  {
+   "nome": "o agendador não toca o disparo",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "_si(() => refazer.tocar(empresa), 60 * 1000);",
+   "para": ""
+  },
+  {
+   "nome": "o começo das vendas da empresa é ignorado",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": ", inicioVendas: cfgE.inicioVendas });",
+   "para": " });"
+  },
+  {
+   "nome": "a preparação sozinha relê de novo o que o dono refez",
+   "arquivo": "lib/checkout/saude-dados-empresa.js",
+   "de": "[SEM_FONTE, 'refazer'].includes(st.origem)",
+   "para": "st.origem === SEM_FONTE"
+  },
+  {
+   "nome": "continua a rodada da fatura de antes do disparo",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "{ doZero: !destaVez(rodadaDaFatura(e.cacheDir), reg) }",
+   "para": "{}"
+  },
+  {
+   "nome": "recomeça a fatura a cada tentativa",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "{ doZero: !destaVez(rodadaDaFatura(e.cacheDir), reg) }",
+   "para": "{ doZero: true }"
+  },
+  {
+   "nome": "a agendada lê junto com o disparo",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (r && r.etapa === 'fatura') return 'adiada';",
+   "para": ""
+  },
+  {
+   "nome": "a agendada em curso não segura o disparo",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "  e.lendo = (e.lendo || 0) + 1;\n  try { return await fn(); } finally { e.lendo--; }",
+   "para": "  return fn();"
+  },
+  {
+   "nome": "gasta tentativa com a agendada da própria empresa em curso",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "if (e.lendo) return 'esperando a leitura agendada';",
+   "para": ""
+  },
+  {
+   "nome": "parar ignora o erro passageiro que volta sozinho",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "(reg.etapa === 'historico' && ehMeu(pl, reg))",
+   "para": "(reg.etapa === 'historico' && ehMeu(pl, reg) && fat.proxima(pl))"
+  },
+  {
+   "nome": "a página perde a chave",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "H=K?{'x-admin-key':K}:{}",
+   "para": "H={}"
+  },
+  {
+   "nome": "a leitura agendada não passa pela vez",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "require('./refazer-historico').lerAgendada(empresa, () => mlBillingSync(...args)).catch(() => {});",
+   "para": "Promise.resolve(mlBillingSync(...args)).catch(() => {});"
+  }
  ]
 }
