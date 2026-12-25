@@ -362,7 +362,7 @@ const SEP_WMS = [
    "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"],
   /* 11/12 (item 4 parte B do WMS) — o BIPE DA CAIXA do 🛒 carrinho: o onScan pergunta à caixa antes do produto e a busca da lista
      manda a caixa bipada (lib/checkout/painel/painel-carrinho-caixa.js) — provado em scripts/teste-galpao-carrinho-checkout.js */
-  ["  if(!code || !pedidoAtual || caixaNoBipe(code)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */\n",
+  ["  if(!code || !pedidoAtual || caixaNoBipe(code, doBling)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */\n",
    "  if(!code || !pedidoAtual) return;\n"],
   ["    <input class=\"busca\" id=\"busca\" placeholder=\"🔎 buscar: nº pedido, NF, cliente…\" oninput=\"onBusca(this.value)\" onkeydown=\"if(event.key==='Enter'&&caixaCod(this.value)&&WMS_LIGADO){event.preventDefault();caixaNoBusca(this);}\" autocomplete=\"off\" />\n",
    "    <input class=\"busca\" id=\"busca\" placeholder=\"🔎 buscar: nº pedido, NF, cliente…\" oninput=\"onBusca(this.value)\" autocomplete=\"off\" />\n"],

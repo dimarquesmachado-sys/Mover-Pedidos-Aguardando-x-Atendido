@@ -1,0 +1,62 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex, A010: a peça colocada na caixa do pedido A não libera o pedido B",
+ "testes": [
+  "scripts/teste-galpao-peca-do-pedido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a peça da caixa conta pro grupo (o defeito da A010)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (x.l.carrinho && (x.ln.leva || x.ln.postos)) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "p2 a de antes do bipe da caixa não conta (o pedido antigo preso)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (x.l.carrinho && (x.ln.leva || x.ln.postos)) {",
+   "para": "      if (x.l.carrinho) {"
+  },
+  {
+   "nome": "p3 a posta na caixa não conta pro dono dela",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "livre = temCarrinho ? (postos[alvo] || 0) + Math.min",
+   "para": "livre = temCarrinho ? Math.min"
+  },
+  {
+   "nome": "p4 a peça sem carrinho do A solta o B",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "(postos[alvo] || 0) + Math.min(sobrou, doGrupo(alvo))",
+   "para": "(postos[alvo] || 0) + sobrou"
+  },
+  {
+   "nome": "p5 a da mão não é dita",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "aColocar(x.l, x.ln) > 0) naMao = true;",
+   "para": "aColocar(x.l, x.ln) > 0) naMao = false;"
+  },
+  {
+   "nome": "p6 a da mão é dita pra quem não leva o produto ali",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (Number(x.pp[alvo]) > 0 && aColocar(x.l, x.ln) > 0)",
+   "para": "if (aColocar(x.l, x.ln) >= 0)"
+  },
+  {
+   "nome": "p7 o finalizado desconta também a que levou da caixa dele",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.min(Math.max(0, precisa[pid] - (postos[pid] || 0)), trouxe[pid] || 0) : precisa[pid]",
+   "para": "precisa[pid] : precisa[pid]"
+  },
+  {
+   "nome": "p8 a recusa não diz da peça na mão",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "(r.falta.some((x) => x.na_mao) ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "p9 o quadro não diz da peça na mão",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "(x.na_mao ?",
+   "para": "(false ?"
+  }
+ ]
+}

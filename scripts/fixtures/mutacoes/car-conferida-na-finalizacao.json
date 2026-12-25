@@ -23,8 +23,8 @@
   {
    "nome": "c3 a caixa sem peça posta pede o bipe",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "!c.liberada && Number(c.postos) > 0).map((c) => c.caixa);",
-   "para": "!c.liberada).map((c) => c.caixa);"
+   "de": "c && c.caixa && !c.liberada && Number(c.postos) > 0), agoraCx",
+   "para": "c && c.caixa && !c.liberada), agoraCx"
   },
   {
    "nome": "c4 as listas que não leem: finaliza no escuro",
@@ -35,8 +35,8 @@
   {
    "nome": "c5 as conferidas do painel não valem",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "const conferidas = Array.isArray(o.caixas) ? o.caixas.map(String) : [],",
-   "para": "const conferidas = [],"
+   "de": "    const conferidas = Array.isArray(o.caixas) ? o.caixas.map(String) : [];",
+   "para": "    const conferidas = [];"
   },
   {
    "nome": "c6 a finalização não passa as caixas pra trava",
@@ -53,20 +53,20 @@
   {
    "nome": "c8 o painel não diz as conferidas",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "function caixasDaFinalizacao(p){ return { caixas: Object.keys((p && p._caixasOk) || {}) }; }",
-   "para": "function caixasDaFinalizacao(p){ return { caixas: [] }; }"
+   "de": "return { caixas: [].concat(...Object.keys(ok)",
+   "para": "return { caixas: [].concat(...[]"
   },
   {
-   "nome": "c9 a recusa não esquece as conferidas",
+   "nome": "c9 a que mudou segue valendo como conferida",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "p._caixasOk = {}; caixaDoCarrinho(p); }",
-   "para": "caixaDoCarrinho(p); }"
+   "de": "  for (const cod of caiu) delete ok[cod];\n",
+   "para": ""
   },
   {
    "nome": "c10 a recusa não pergunta de novo",
    "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
-   "de": "if (!p || !r || !r.caixa_mudou) return; p._caixasOk = {}; caixaDoCarrinho(p); }",
-   "para": "if (!p || !r || !r.caixa_mudou) return; p._caixasOk = {}; }"
+   "de": "if (!p || !r || !r.caixa_mudou) return; caixaDoCarrinho(p); }",
+   "para": "if (!p || !r || !r.caixa_mudou) return; }"
   },
   {
    "nome": "c11 qualquer recusa esquece as conferidas",
