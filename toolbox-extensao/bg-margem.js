@@ -13,8 +13,19 @@
   var CANAIS = ['ml', 'shopee', 'tiktok', 'magalu'];
   var PRAZO_MS = 45000;
 
+  /* 2.1.40 — o que a grade leu AGORA no cadastro do Bling (produto novo não está na planilha guardada no servidor): custo do
+     fornecedor, peso e nome. Só o que é número/texto válido; o servidor decide quando usar. */
+  function doCadastro(c) {
+    if (!c || typeof c !== 'object') return '';
+    var s = '', custo = Number(c.custo), peso = Number(c.peso_g), nome = typeof c.nome === 'string' ? c.nome.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    if (custo > 0 && custo < 1000000) s += '&custo=' + (Math.round(custo * 100) / 100);
+    if (peso >= 1 && peso < 1000000) s += '&peso_g=' + Math.round(peso);
+    if (nome) s += '&nome=' + encodeURIComponent(nome);
+    return s;
+  }
+
   /* o endereço da consulta → string | null (SKU ou preço inválido, sem canal, pasta ou base tortas) */
-  function tbMargemUrl(base, checkout, sku, precos, categoriaML) {
+  function tbMargemUrl(base, checkout, sku, precos, categoriaML, cadastro) {
     var b = String(base || '').trim().replace(/\/+$/, '');
     var c = String(checkout || '').trim();
     var s = String(sku == null ? '' : sku).trim();
@@ -31,7 +42,7 @@
     /* 2.1.39 — a categoria do ML marcada no cadastro do Bling (pro produto SEM anúncio): só o código, no formato do ML;
        torta, não vai (o servidor então prevê pelo nome) */
     var cat = typeof categoriaML === 'string' && /^[A-Z]{3}\d{1,12}$/.test(categoriaML) ? '&categoria_ml=' + categoriaML : '';
-    return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat;
+    return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat + doCadastro(cadastro);
   }
 
   /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } } */
@@ -43,7 +54,7 @@
     if (!chave) return { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' };
     var ficha = null;
     try { ficha = amb.ficha(emp); } catch (e) { ficha = null; }
-    var url = tbMargemUrl(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout, msg && msg.sku, msg && msg.precos, msg && msg.categoria_ml);
+    var url = tbMargemUrl(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout, msg && msg.sku, msg && msg.precos, msg && msg.categoria_ml, msg && msg.cadastro);
     if (!url) return { ok: false, motivo: 'SKU ou preço inválido' };
     var r, relogio = null;
     try {

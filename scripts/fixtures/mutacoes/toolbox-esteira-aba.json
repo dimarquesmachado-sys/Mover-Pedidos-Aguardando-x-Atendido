@@ -1,0 +1,369 @@
+{
+ "origem": "Toolbox 2.1.40 (25/12/2026): a grade em outra aba, as margens abertas por linha e a coluna do Mercado Livre como simulação",
+ "testes": [
+  "scripts/teste-toolbox-esteira-aba.js",
+  "scripts/teste-toolbox-esteira-calc.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a lista executa sem conferir",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "motivo = Array.isArray(p.plano) && p.plano.length ? conferir(p.plano) :",
+   "para": "motivo = Array.isArray(p.plano) && p.plano.length ? '' :"
+  },
+  {
+   "nome": "a recusa executa assim mesmo",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (minha) return executar(p.plano, p.modo);",
+   "para": "return executar(p.plano, p.modo);"
+  },
+  {
+   "nome": "executa mesmo sem conseguir responder",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "function () { /* sem resposta, sem execução */ })",
+   "para": "function () { return executar(p.plano, p.modo); })"
+  },
+  {
+   "nome": "o pedido vencido é executado",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": " || !(amb.agora() < Number(p.vence))",
+   "para": ""
+  },
+  {
+   "nome": "o mesmo pedido roda duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": " || feitos[p.id]",
+   "para": ""
+  },
+  {
+   "nome": "sem resposta diz que salvou",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "acabar({ ok: false, motivo: 'a aba da lista de produtos não respondeu",
+   "para": "acabar({ ok: true, motivo: 'a aba da lista de produtos não respondeu"
+  },
+  {
+   "nome": "a resposta de outro pedido vale",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (v && v.id === id)",
+   "para": "if (v)"
+  },
+  {
+   "nome": "a limpeza leva o que é dos outros",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (k.indexOf(PRE) !== 0 && k.indexOf(PED) !== 0 && k.indexOf(RESP) !== 0) return false;",
+   "para": ""
+  },
+  {
+   "nome": "a grade não espera a gravação",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "n = tentativas == null ? 20 : tentativas;",
+   "para": "n = 1;"
+  },
+  {
+   "nome": "token torto é aceito",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "=([a-z0-9]{12,40})(?:&|$)",
+   "para": "=([^&]*)(?:&|$)"
+  },
+  {
+   "nome": "id estranho vira produto",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "d.ids.filter(function (i) { return /^\\d+$/.test(i); })",
+   "para": "d.ids"
+  },
+  {
+   "nome": "o fundo mexe em aba fora do Bling",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "|| !/^https:\\/\\/([a-z0-9-]+\\.)*bling\\.com\\.br\\/produtos\\.php/i.test(String((quem.url || aba.url) || ''))",
+   "para": ""
+  },
+  {
+   "nome": "fechar traz pra frente",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "abas.remove(aba.id)",
+   "para": "abas.update(aba.id, { active: true })"
+  },
+  {
+   "nome": "a lista não confere as linhas",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return !document.getElementById(String(p.idp)); })",
+   "para": "return false; })"
+  },
+  {
+   "nome": "a lista ocupada aceita",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (rodando || ocupado) return 'a aba da lista esta com outra",
+   "para": "    if (false) return 'a aba da lista esta com outra"
+  },
+  {
+   "nome": "a aba da grade salva sozinha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (_tokenDaAba) {   /* 2.1.40: a grade esta",
+   "para": "    if (false) {   /* 2.1.40: a grade esta"
+  },
+  {
+   "nome": "a recusa é tratada como salva",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      if (!rs.ok) { gradeTravar(false);",
+   "para": "      if (false) { gradeTravar(false);"
+  },
+  {
+   "nome": "aba barrada não abre a grade",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    montarGrade(ids, fotos);\n  }",
+   "para": "  }"
+  },
+  {
+   "nome": "o Premium some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "['Mercado Livre · Premium', ml.premium]]",
+   "para": "]"
+  },
+  {
+   "nome": "a taxa fixa do ML some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(t.tarifa_fixa > 0 ? ' + ' + reais(t.tarifa_fixa) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o que falta vira linha com número",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!x.ok) { out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') }); return; }",
+   "para": ""
+  },
+  {
+   "nome": "prejuízo fica verde",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "l.sobra < 0 ? 'neg'",
+   "para": "false ? 'neg'"
+  },
+  {
+   "nome": "sem o número há cor",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "l.sobra == null ? '' : ",
+   "para": ""
+  },
+  {
+   "nome": "o que falta entra como HTML",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "falta: ' + esc(l.falta)",
+   "para": "falta: ' + l.falta"
+  },
+  {
+   "nome": "a previsão não é dita",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "var previsto = ml.categoria_prevista ?",
+   "para": "var previsto = false ?"
+  },
+  {
+   "nome": "um canal que falha some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "d.canais[x.canal] = { ok: false, falta: [(r && r.motivo)",
+   "para": "d.canais.x = { ok: false, falta: [(r && r.motivo)"
+  },
+  {
+   "nome": "canal sem preço fica de fora",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "out[k] = c[k] > 0 ? c[k] : ref;",
+   "para": "if (c[k] > 0) out[k] = c[k];"
+  },
+  {
+   "nome": "a resposta atrasada aparece no detalhe",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "        if (minha !== vez) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "o preço de teste é ignorado",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "precos = teste > 0 ?",
+   "para": "precos = false ?"
+  },
+  {
+   "nome": "quem não tem taxas não é dito",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "amb.semTaxas && amb.semTaxas.length ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "MercadoShops vira Mercado Livre",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": " && !/shops/i.test(n)",
+   "para": ""
+  },
+  {
+   "nome": "a promoção do ML é ignorada",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "preco: ok(promo) != null ? promo : ok(preco)",
+   "para": "preco: ok(preco)"
+  },
+  {
+   "nome": "a coluna não diz que não salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "simulação · não salva</span>",
+   "para": "preço</span>"
+  },
+  {
+   "nome": "a resposta velha aparece no ML",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "      if (caixa.getAttribute('data-mc-vez') !== vez) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "os dois mostram o Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "textoDaMargem('ml', r, 'gold_pro')",
+   "para": "textoDaMargem('ml', r, 'gold_special')"
+  },
+  {
+   "nome": "o detalhe não acompanha o preço do ML",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "relogio = amb.depois(ja, 700);\n        amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));",
+   "para": "relogio = amb.depois(ja, 700);"
+  },
+  {
+   "nome": "ativar todas mexe no que já tem vínculo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (!c.vinc && !c.ativar) { c.ativar = true; n++; }",
+   "para": "{ c.ativar = true; n++; }"
+  },
+  {
+   "nome": "o botão de cima não esconde",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "var abrir = !todasAbertas();",
+   "para": "var abrir = true;"
+  },
+  {
+   "nome": "a peça da aba fora do manifesto",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-aba.js\",\n",
+   "para": ""
+  },
+  {
+   "nome": "o fundo da aba fora do Firefox",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": ",\n      \"bg-esteira-aba.js\"",
+   "para": ""
+  },
+  {
+   "nome": "o fundo da aba fora do Chrome",
+   "arquivo": "toolbox-extensao/bg-toolbox.js",
+   "de": ", 'bg-esteira-aba.js'",
+   "para": ""
+  },
+  {
+   "nome": "a consulta vai sem o cadastro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      msg.cadastro = { custo:",
+   "para": "      msg.nada = { custo:"
+  },
+  {
+   "nome": "a categoria do cadastro passa por cima da escolhida",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (msg.precos && msg.precos.ml && !msg.categoria_ml && c.catML)",
+   "para": "if (msg.precos && msg.precos.ml && c.catML)"
+  },
+  {
+   "nome": "a categoria do ML vai pra outro canal",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (msg.precos && msg.precos.ml && !msg",
+   "para": "if (!msg"
+  },
+  {
+   "nome": "o peso vai em kg",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "Math.round(kg * 1000)",
+   "para": "Math.round(kg)"
+  },
+  {
+   "nome": "a falha do cadastro fica guardada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (_cadastros[idp] === eu) delete _cadastros[idp];",
+   "para": ""
+  },
+  {
+   "nome": "duas grades salvam juntas",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (minha) reservada = true;",
+   "para": ""
+  },
+  {
+   "nome": "a falha prende a vaga",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": ".then(soltar, soltar);",
+   "para": ".then(soltar);"
+  },
+  {
+   "nome": "a vaga é solta antes de acabar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return executarPlanoDaGrade(plano, modo); });",
+   "para": "executarPlanoDaGrade(plano, modo); });"
+  },
+  {
+   "nome": "a recusada solta a vaga da outra",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "if (minha) reservada = false;",
+   "para": "reservada = false;"
+  },
+  {
+   "nome": "a grade aceita edição enquanto espera",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      gradeTravar(true);",
+   "para": ""
+  },
+  {
+   "nome": "a recusa deixa a grade travada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "{ gradeTravar(false); gradeAviso('NAO foi salvo",
+   "para": "{ gradeAviso('NAO foi salvo"
+  },
+  {
+   "nome": "o robô só se diz ocupado depois",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    rodando = true;   /* Codex #1823",
+   "para": "    /* Codex #1823"
+  },
+  {
+   "nome": "a categoria escolhida não vai",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "linha.ml.catML = cod || '';",
+   "para": "linha.ml.catML = '';"
+  },
+  {
+   "nome": "a categoria sem código calcula com a outra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!cod && escolhida) linha.ml.semCodigo = true;",
+   "para": "if (!cod && escolhida) linha.ml.semCodigo = false;"
+  },
+  {
+   "nome": "consulta antes de ter o código",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "        if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) return;",
+   "para": ""
+  },
+  {
+   "nome": "a categoria trocada enquanto vinha vale",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "          if (linha.ml.cat !== nome) return;",
+   "para": ""
+  },
+  {
+   "nome": "a marcada sem código segue na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "else if (!cod) { linha.ml.cat = ''; sel.value = ''; }",
+   "para": "else if (!cod) { linha.ml.cat = ''; }"
+  },
+  {
+   "nome": "o id do Bling não é resolvido",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return categoriaMLDoCadastro(x && x.id);",
+   "para": "return Promise.resolve('');"
+  },
+  {
+   "nome": "as margens abertas calculam sem o código",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (canal === 'ml' && row.ml && row.ml.semCodigo) {",
+   "para": "if (false) {"
+  }
+ ]
+}
