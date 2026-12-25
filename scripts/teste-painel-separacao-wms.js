@@ -220,6 +220,9 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([x.v(0), x.v(5).includes('>+11<'), x.desenhos, x.focos], [p13.map((_, i) => T(i + 1)).join('') + '<button type="button" class="locmais" onclick="verPosicoesDaPeca(1)">menos</button>', true, 2, 1], '⚠️ o +11 abre as 13 (só desta peça), e o leitor continua no bipe');
     x.caixa.verPosicoesDaPeca(1); assert.ok(x.v(0).includes('>+11<'));
     assert.deepStrictEqual([x.v(1), x.v(2), x.v(3), x.v(4)], [T(1) + T(2), '<span class="locsem">📍 fora do WMS · Bling: PRAT &lt;9&gt;</span>', '<span class="locsem">📍 sem posição no WMS</span>', '<span class="locsem">📍 sem posição no WMS</span>']);
+    { const y = monta(true, (o) => ({ ok: true, posicoes: Object.fromEntries(o.skus.map((k) => [k, p13.slice(0, 1)])) }));   /* (Codex no #1810) mais SKUs que o lote */
+      y.ped.unidades = Array.from({ length: 2500 }, (_, i) => ({ _id: i, sku: 'S' + i })); await y.abre();
+      assert.deepStrictEqual([y.chamadas.map((c) => c[1].skus.length), y.v(2499), y.desenhos], [[1000, 1000, 500], T(1), 1], 'em lotes, e desenha uma vez'); }
     { const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8'), i = tela.indexOf('async function selecionar(id){'), c = tela.slice(i, tela.indexOf('\n}\n', i));
       assert.ok(c.indexOf('posicoesDoPedido(ped);') > c.indexOf('    pedidoAtual = ped;') && c.indexOf('    renderDetail();') > 0 && c.split('posicoesDoPedido(').length === 2, 'ao abrir o pedido, pergunta uma vez'); }
     /* não leu: diz; o pedido trocado no meio não redesenha o outro */
