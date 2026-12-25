@@ -18,29 +18,26 @@
 - **"Sem PR ainda" não é prova de que ninguém mexeu**: um PR antigo pode ter tratado a ficha sem citar o número no título. A coluna
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
+- **Conferido de novo em 25/12/2026** (item 21 da auditoria de 25/12): 30 fichas que estavam como "sem PR" já tinham PR mergeado — a fotografia só
+  lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
+  uma foi conferida contra o texto do PR antes de mudar de lista. Hoje: **195 de 354** têm PR.
 
-## Sem PR ainda — 189 fichas
+## Sem PR ainda — 159 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A015 | P1 | Mover | A pergunta depois da impressão pode finalizar o pedido seguinte |  |
-| A016 | P1 | Mover | Ao sair de uma tela antiga, um operador libera a reserva que outro acabou de assumir |  |
 | A019 | P1 | Mover | Uma página malformada apaga a etiqueta anexada na AMB ou GOOD |  |
 | A021 | P1 | Mover | Uma repetição do PATCH sobrevive à reabertura |  |
 | A022 | P1 | Mover | Duas sincronizações enviam a mesma mudança de situação |  |
 | A023 | P1 | Mover | O resumo confirma sincronização mesmo quando o disco recusou o registro |  |
-| A036 | P1 | Mover | O lote com mais de um pedido entrega a mesma folha de etiquetas a todos | citada no código: Mover |
-| A037 | P1 | Mover | Buscar pelo número de NF pode escolher um pedido diferente de mesmo número | citada no código: Mover |
 | A038 | P1 | Mover | Duas sincronizações do Madeira perdem um lote confirmado |  |
 | A039 | P1 | Mover | O recebimento do mapa confirma até a gravação recusada |  |
-| A041 | P1 | Mover | Um arquivo parcial fica marcado como etiqueta disponível | citada no código: Mover |
 | A044 | P1 | Mover | Um carrinho ausente pode gerar dois pedidos completos no Bling |  |
 | A045 | P1 | Mover | A reimportação pode baixar o produto errado |  |
 | A046 | P1 | Mover | Uma falha na leitura de outra ordem permite criar metade do carrinho |  |
 | A047 | P1 | Mover | A recuperação escolhe o primeiro contato mesmo sem confirmar o documento |  |
 | A048 | P1 | Mover | O importador pede o formato novo de envio e perde o endereço que chegou |  |
 | A049 | P1 | Mover | A última conferência antes de criar pode recortar uma venda antiga ou aceitar uma página inválida |  |
-| A052 | P1 | Mover | Sem resposta sobre o envio, o F1 pode retirar do galpão um pedido pronto | citada no código: Mover |
 | A054 | P1 | Mover | Uma resposta perdida pode repetir o PATCH sobre um pedido já alterado |  |
 | A058 | P1 | Mover | A geração de NF aceita pedido com itens desconhecidos |  |
 | A059 | P1 | Mover | Reiniciar o processo apaga a espera de seis horas de uma geração ambígua |  |
@@ -55,17 +52,11 @@
 | A069 | P1 | Mover | Resposta vazia do ML libera nota com prazo de fabricação confirmado |  |
 | A070 | P1 | Mover | Reenvio manual da SEFAZ aceita nota em consulta e situação desconhecida |  |
 | A071 | P1 | Mover | A tentativa manual e o cron podem transmitir a mesma nota em sequência |  |
-| A073 | P1 | Mover | O F3 lê as mesmas sessenta notas e deixa a próxima sem envio | citada no código: Mover |
-| A074 | P1 | Mover | Falha de leitura apaga as filas de vendas e notas adiadas | citada no código: Mover |
-| A075 | P1 | Mover | Detalhe incompleto retira da espera uma venda que saiu da janela | citada no código: Mover |
 | A081 | P1 | Mover | Uma linha nula no Bling basta para oferecer uma NF Full como ausente |  |
 | A082 | P1 | Mover | O ML Full pode fechar o período mesmo com XML inválido ou cancelada ainda no ZIP |  |
 | A083 | P1 | Mover | A marca de cancelada ainda válida no Bling pode se perder na gravação |  |
 | A087 | P1 | Mover | A Magalu pode marcar como boa uma rodada com ZIP quebrado |  |
 | A088 | P1 | Mover | O recibo de importação da Magalu pode confirmar um lote diferente do enviado |  |
-| A093 | P1 | Mover | Indisponibilidade financeira aparece como despesa zero no total | citada no código: Mover |
-| A094 | P1 | Mover | Frete da Magalu entra no pedido e some do total | citada no código: Mover |
-| A095 | P1 | Mover | O frete já pago no repasse da Shopee pode sair duas vezes | citada no código: Mover |
 | A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra |  |
 | A103 | P1 | Mover | Débito noturno da Shopee muda de mês e de ano no painel |  |
 | A117 | P1 | Mover | O Plano de Compra pode enviar o produto errado ao Bling |  |
@@ -91,25 +82,13 @@
 | A176 | P1 | Mover | Uma diferença de um centavo passa pela conferência do carrinho |  |
 | A177 | P1 | Mover | Falha ao conferir a edição dispara uma segunda escrita no pedido |  |
 | A178 | P1 | Mover | NF sem identificação encerra a venda como processada |  |
-| A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | citada no código: Mover |
-| A184 | P1 | Mover | A aprovação pode ser encerrada sem aplicar a correção | citada no código: Mover |
-| A185 | P1 | Mover | Uma jornada parcial é debitada e marcada como completa | citada no código: Mover |
-| A186 | P1 | Mover | A troca de abono apaga o anterior antes de validar o novo | citada no código: Mover |
-| A187 | P1 | Mover | A ordem de leitura de abonos pode mudar o feriado trabalhado | citada no código: Mover |
 | A189 | P1 | Mover | Editar a escala atual recalcula meses anteriores |  |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes |  |
-| A199 | P1 | Expedição | R09. A restauração deixa de avisar do cancelado retirado da lista | citada no código: Expedição |
-| A206 | P1 | Expedição | O app cria códigos de bipe a partir de qualquer número longo do transporte | citada no código: Expedição |
-| A209 | P1 | Expedição | A restauração substitui a lista de bipes feita logo após reabrir | citada no código: Expedição |
-| A210 | P1 | Expedição | O X do cartão descarta a coleta sem o aviso usado na troca de cartão | citada no código: Expedição |
-| A238 | P1 | Shopee | Busca curta substitui notas ainda pendentes | citada no código: Shopee |
-| A239 | P1 | Mover e Shopee | Falha no disco é confirmada como importação registrada | citada no código: Shopee |
 | A241 | P1 | Shopee | A loja recebe XML de outro emitente no lote de saída |  |
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro |  |
 | A247 | P1 | Shopee | Raio-X declara que a nota está fora do Bling sem receber uma lista |  |
 | A250 | P1 | Mover e Shopee | Resposta desconhecida do importador libera a baixa do ZIP inteiro |  |
 | A251 | P1 | Mover e Shopee | Nova loja Full herda a loja e a unidade da AMB na extensão |  |
-| A253 | P1 | Shopee | A checagem de prontidão libera o envio quando a consulta falha | citada no código: Shopee |
 | A256 | P1 | Shopee | A NF de um pedido Full com vínculo no Bling segue o fluxo de envio próprio |  |
 | A257 | P1 | Shopee | Texto de duplicidade é aceito como prova de que a nota certa está no pedido |  |
 | A259 | P1 | Shopee | XML divergente dos dados da NF é encaminhado à Shopee |  |
@@ -118,10 +97,7 @@
 | A273 | P1 | Shopee | Falha de entrega pode virar a data física de chegada ao estoque |  |
 | A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três |  |
 | A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling |  |
-| A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | citada no código: Devoluções |
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
-| A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas |  |
-| A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
 | A098 | P2 | Mover | Atualização da tarifa do TikTok pode criar margem sem imposto |  |
 | A099 | P2 | Mover | TikTok conta pedido corrigido mesmo se nenhuma linha foi gravada |  |
 | A100 | P2 | Mover | Itens do TikTok podem ser pulados ou repetidos na virada de página |  |
@@ -174,13 +150,11 @@
 | A175 | P2 | Mover | O ajuste de parcelas aceita valor negativo |  |
 | A179 | P2 | Mover | Uma falha de persistência permite repetir o mesmo aviso ao cliente |  |
 | A180 | P2 | Mover | A escada deixa de ver a venda mais antiga após cem registros |  |
-| A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | citada no código: Mover |
 | A190 | P2 | Mover | O relatório mensal não detecta corte de linhas pelo banco |  |
 | A191 | P2 | Mover | A busca por código de barras devolve produto vencido até após um 404 |  |
 | A192 | P2 | Mover | Recarregar o índice multiplica as consultas periódicas ao Bling |  |
 | A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
 | A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente |  |
-| A225 | P2 | Expedição | A migração pula a página que mudou de posição e anuncia conclusão |  |
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
 | A242 | P2 | Shopee | Dois XMLs de mesmo nome viram um só no pacote |  |
 | A243 | P2 | Shopee | O limite de cinco mil registros recria pendências antigas |  |
@@ -207,13 +181,12 @@
 | A341 | P2 | Mover | O executor perde o motivo da falha |  |
 | A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
-| A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | citada no código: Expedição |
 | A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
 | A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 165 fichas
+## Tratadas — 195 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -231,6 +204,8 @@
 | A012 | P2 | Mover | Uma dispensa antiga segue valendo se o conteúdo do pedido mudar | [Mover #1444](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1444) (22/12) |
 | A013 | P2 | Mover | Falha ao gravar uma liberação pode interromper a separação de toda a empresa | [Mover #1446](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1446) (22/12) |
 | A014 | P1 | Mover | A tela mostra o pedido B e a Zebra recebe a etiqueta de A | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
+| A015 | P1 | Mover | A pergunta depois da impressão pode finalizar o pedido seguinte | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
+| A016 | P1 | Mover | Ao sair de uma tela antiga, um operador libera a reserva que outro acabou de assumir | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A017 | P1 | Mover | O painel pode anunciar finalização com uma resposta de erro | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A018 | P2 | Mover | A contagem de finalizados do dia muda às 21h de Brasília | [Mover #1450](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1450) (22/12) |
 | A020 | P1 | Mover | Uma tela antiga consegue concluir um pedido que já saiu do cache | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
@@ -246,16 +221,23 @@
 | A033 | P1 | Mover | Sem identificação da empresa ausente, ainda é possível declarar estoque parado (R20 e R27) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A034 | P2 | Mover | Um histórico sem data de corte legível pode ser tratado como completo (R28) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A035 | P2 | Mover | Separação sem endereço some antes da contagem de rejeições (R29) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A036 | P1 | Mover | O lote com mais de um pedido entrega a mesma folha de etiquetas a todos | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) — parcial: lote com vários pedidos vai pra conferência; separar sozinho espera um exemplo real |
+| A037 | P1 | Mover | Buscar pelo número de NF pode escolher um pedido diferente de mesmo número | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) |
 | A040 | P2 | Mover | Falha de uma conta do Madeira suspende outra se o lote tem o mesmo número | [Mover #1453](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1453) (22/12) |
+| A041 | P1 | Mover | Um arquivo parcial fica marcado como etiqueta disponível | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) |
 | A043 | P2 | Mover | O canal inferido pode prevalecer sobre a identificação oficial recebida depois | [Mover #1454](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1454) (22/12) |
 | A050 | P2 | Mover | O canário aceita páginas incompletas como fim das vendas | [Mover #1457](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1457) (22/12) |
 | A051 | P1 | Mover | O F2 trata envio cancelado ou vazio como etiqueta confirmada | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
+| A052 | P1 | Mover | Sem resposta sobre o envio, o F1 pode retirar do galpão um pedido pronto | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A053 | P1 | Mover | O resumo antigo do Bling pode substituir a confirmação de situação | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A055 | P1 | Mover | O F2 dá o movimento por concluído antes de conferir se foi aplicado | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A056 | P1 | Mover | Quarenta pedidos de outros canais podem ocupar todo o F1 repetidamente | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A057 | P2 | Mover | O teto de páginas corta pedidos antes do rodízio | [Mover #1460](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1460) (22/12) |
 | A067 | P2 | Mover | Pane na consulta de inscrição vira ausência em cache por um dia | [Mover #1467](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1467) (22/12) |
 | A072 | P1 | Mover | O F3 tenta entregar XML de nota cancelada | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
+| A073 | P1 | Mover | O F3 lê as mesmas sessenta notas e deixa a próxima sem envio | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
+| A074 | P1 | Mover | Falha de leitura apaga as filas de vendas e notas adiadas | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
+| A075 | P1 | Mover | Detalhe incompleto retira da espera uma venda que saiu da janela | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A076 | P1 | Mover | Uma conexão pendurada pode interromper os envios do F3 até o próximo deploy | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A077 | P2 | Mover | O prazo da correção de NF termina antes do corpo de erro | [Mover #1469](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1469) (22/12) |
 | A078 | P2 | Mover | A vigia pode baixar um alerta de consulta sem resposta válida | [Mover #1471](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1471) (22/12) |
@@ -265,7 +247,12 @@
 | A085 | P2 | Mover | A varredura Full e o importador de pedidos usam cota fora do porteiro | [Mover #1489](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1489) (23/12) |
 | A086 | P2 | Mover | O ML Full ainda exige código para uma nova empresa | [Mover #1491](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1491) (23/12) |
 | A089 | P2 | Mover | Falha ao salvar as importações da Magalu ainda devolve sucesso | [Mover #1495](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1495) (23/12) |
+| A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas | [Mover #1499](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1499) (23/12) |
+| A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
 | A092 | P1 | Mover | Voltar ao mesmo período tira as despesas do ML e da Shopee do lucro | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (16/12) |
+| A093 | P1 | Mover | Indisponibilidade financeira aparece como despesa zero no total | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (15/12) |
+| A094 | P1 | Mover | Frete da Magalu entra no pedido e some do total | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (15/12) |
+| A095 | P1 | Mover | O frete já pago no repasse da Shopee pode sair duas vezes | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (15/12) |
 | A096 | P2 | Mover | Repasse conhecido sem comissão destacada fica fora do topo | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (16/12) |
 | A097 | P1 | Mover | TikTok mostra duas margens para a mesma venda | [Mover #1346](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1346) (16/12) |
 | A101 | P1 | Mover e Shopee | O coletor de devoluções pede um formato e o serviço envia outro | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
@@ -273,18 +260,28 @@
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A114 | P1 | Mover | Resposta vazia do ML pode apagar a retenção e interromper a revisão | [Mover #1501](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1501) (23/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A184 | P1 | Mover | A aprovação pode ser encerrada sem aplicar a correção | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A185 | P1 | Mover | Uma jornada parcial é debitada e marcada como completa | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A186 | P1 | Mover | A troca de abono apaga o anterior antes de validar o novo | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A187 | P1 | Mover | A ordem de leitura de abonos pode mudar o feriado trabalhado | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A188 | P1 | Mover | Falha na edição diária pode perder o horário original | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A195 | P1 | Expedição e Mover | R07 parcial. Um bipe novo ainda aberto libera o despacho da coleta recusada | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A197 | P1 | Expedição | Cancelar uma bipagem deixa uma janela de até um ciclo de sincronização | [Expedição #57](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/57) (19/12) |
 | A198 | P1 | Expedição | R08. Lote recusado por cancelamento volta a despachar | [Expedição #45](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/45) (16/12) |
+| A199 | P1 | Expedição | R09. A restauração deixa de avisar do cancelado retirado da lista | [Expedição #45](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/45) (15/12) |
 | A200 | P1 | Expedição e Mover | R10. O pacote com problema sai do aviso fiscal | [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A201 | P2 | Expedição e Mover | R11. O lote de ontem decide a situação de hoje | [Expedição #45](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/45) (16/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A202 | P1 | Expedição | Uma entrega concluída volta a despachar se o pedido reabrir no mesmo dia | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) |
 | A203 | P2 | Expedição | R12. O aparelho antigo ainda apaga o novo bipe do mesmo minuto | [Expedição #56](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/56) (19/12) |
 | A204 | P1 | Expedição | Reiniciar a tela perde o problema e manda o pacote retido para despacho | [Expedição #43](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/43) (15/12) |
 | A205 | P1 | Expedição | Um trecho de rastreio ou de DANFE confirma o pedido errado | [Expedição #46](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/46) (16/12) |
+| A206 | P1 | Expedição | O app cria códigos de bipe a partir de qualquer número longo do transporte | [Expedição #46](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/46) (16/12) |
 | A207 | P1 | Expedição | Uma venda com dois volumes segue para despacho com um único bipe | [Expedição #46](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/46) (16/12) |
 | A208 | P1 | Expedição | A leitura adiada entra em outra coleta | [Expedição #47](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/47) (16/12) |
+| A209 | P1 | Expedição | A restauração substitui a lista de bipes feita logo após reabrir | [Expedição #47](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/47) (16/12) |
+| A210 | P1 | Expedição | O X do cartão descarta a coleta sem o aviso usado na troca de cartão | [Expedição #47](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/47) (16/12) |
 | A211 | P1 | Expedição | Na virada de dia a tela registra entrega sem pedido para despachar | [Expedição #47](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/47) (16/12) |
 | A212 | P2 | Expedição | A escolha manual do Magalu pode deixar o pacote sem bipe e sem foto | [Expedição #66](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/66) (20/12) |
 | A213 | P2 | Expedição | Interromper as fotos do veículo bloqueia a próxima coleta | [Expedição #67](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/67) (21/12) |
@@ -299,6 +296,7 @@
 | A222 | P1 | Expedição | A segunda foto da mesma etiqueta pode substituir a primeira | [Expedição #50](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/50) (16/12) |
 | A223 | P2 | Expedição | Uma queda prolongada do Supabase aumenta a memória do servidor sem limite de fotos | [Expedição #69](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/69) (21/12) |
 | A224 | P1 | Expedição | A migração em massa muda pedidos sem validar a coleta | [Expedição #61](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/61) (19/12) |
+| A225 | P2 | Expedição | A migração pula a página que mudou de posição e anuncia conclusão | [Expedição #61](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/61) (19/12) — a migração foi aposentada |
 | A226 | P1 | Expedição | A busca por cartão aceita pedido fora de Verificado e para antes de atualizar a tela | [Expedição #62](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/62) (19/12) |
 | A227 | P1 | Expedição | Resposta sem dados vira lista vazia confirmada e remove pendentes | [Expedição #63](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/63) (19/12) |
 | A228 | P1 | Expedição | Lista realmente vazia conserva os IDs da busca anterior | [Expedição #64](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/64) (20/12) |
@@ -310,9 +308,12 @@
 | A234 | P2 | Expedição | O histórico coloca um bipe aberto dentro de um lote vazio | [Expedição #73](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/73) (21/12) |
 | A235 | P2 | Expedição | O backup operacional perde os pedidos que acabaram de sair da lista | [Expedição #74](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/74) (21/12) |
 | A237 | P1 | Mover e Shopee | A confirmação de um lote pode dar baixa nas notas do lote seguinte | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
+| A238 | P1 | Shopee | Busca curta substitui notas ainda pendentes | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
+| A239 | P1 | Mover e Shopee | Falha no disco é confirmada como importação registrada | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A240 | P1 | Shopee | Um ZIP ilegível vira zero notas para a extensão | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A246 | P1 | Mover e Shopee | Falhas de geração, consulta ou download aparecem como rodada limpa | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A252 | P1 | Shopee | HTTP 503 pode registrar sucesso no envio da nota e na organização do envio | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
+| A253 | P1 | Shopee | A checagem de prontidão libera o envio quando a consulta falha | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
 | A254 | P1 | Shopee | Cancelamento durante a validação da NF vira sucesso ou libera organização | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
 | A255 | P1 | Shopee | Só o primeiro pacote decide a conclusão e recebe etiqueta | [Shopee #40](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/40) (17/12) |
 | A258 | P1 | Shopee e Mover | Mesmo número de loja em dois pedidos do Bling seleciona o primeiro sem conferência | [Shopee #41](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/41) (17/12) |
@@ -323,6 +324,7 @@
 | A267 | P1 | Shopee e Devoluções | Consulta recusada vira pedido inexistente ou retorno ainda em trânsito | [Shopee #49](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/49) (23/12) · [Devoluções #712](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/712) (23/12) |
 | A280 | P2 | Shopee | Escritas podem ser repetidas automaticamente após perda de resposta | [Shopee #42](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/42) (17/12) |
 | A286 | P1 | Devoluções | A quantidade corrigida pelo administrador é ignorada ao recuperar uma peça | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
+| A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (16/12) |
 | A288 | P1 | Devoluções | Falha na busca de SKU numérico desvia a recuperação para outro produto | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
 | A289 | P1 | Devoluções | Duas solicitações para a mesma recuperação podem gerar duas entradas | [Devoluções #673](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/673) (17/12) |
 | A290 | P1 | Devoluções | Recuperar parte de uma ficha encerra todas as unidades dela | [Devoluções #695](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/695) (22/12) |
@@ -375,6 +377,7 @@
 | A338 | P2 | Mover | A sincronização de imagens repete o processamento para AMB e GOOD | [Mover #1405](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1405) (19/12) |
 | A339 | P3 | Devoluções | A verificação contra cópias ainda tolera pares que já desapareceram | [Devoluções #682](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/682) (19/12) |
 | A346 | P2 | Expedição | O teste espera em dez segundos uma retirada que o código deixa para a próxima rodada | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
+| A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (18/12) |
 | A348 | P3 | Expedição | O exercício em navegador depende de uma ferramenta que a instalação comum não traz | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
 | A349 | P2 | Devoluções | Um teste de cruzamento continua verde quando o servidor omite NFs em trânsito | [Devoluções #724](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/724) (24/12) |
 | A350 | P2 | Devoluções | A classificação dos motivos continua duplicada entre GOOD e a fábrica | [Devoluções #725](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/725) (24/12) |
