@@ -2604,6 +2604,13 @@ try {
 /* 30/08 — a coleta de cancelados vira função pra rodar TAMBÉM na noturna. Antes só existia
    dentro da rota, então o card do dashboard envelhecia até alguém lembrar de chamar na mão —
    e "dado que só existe se alguém rodar" foi o problema que passamos o dia consertando. */
+/* 25/12/2026 — a diária olha 120 dias; o que foi cancelado antes de ela existir só entra com UMA volta do ano. Falta quando
+   nenhuma volta do ano terminou bem (sem o arquivo, também falta). Quem pergunta: lib/coletas-diarias */
+function faltaOAnoDeCancelados(empresa) {
+  const emp = String(empresa || '').toLowerCase().trim();
+  try { return !JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'cancelados-' + emp + '.json'), 'utf8')).ano_em; } catch (e) { return true; }
+}
+
 async function coletarCancelados(empresa, dias, opcoes) {
   const o = opcoes || {};
   const emp = String(empresa || '').toLowerCase().trim();
@@ -2656,7 +2663,7 @@ async function coletarCancelados(empresa, dias, opcoes) {
      mostrar zero com cara de número bom, que é o silêncio que este trabalho todo veio matar. */
   if (!erro && !respondeu && recusas >= 2) erro = 'a API recusou a consulta nos dois status (400/422) — filtro pode ter mudado';
   g.atualizado = new Date().toISOString();
-  if (!erro) { g.ok_em = g.atualizado; g.varreu_dias = total; g.truncou_paginas = truncou; }
+  if (!erro) { g.ok_em = g.atualizado; g.varreu_dias = total; g.truncou_paginas = truncou; if (total >= 365 && !truncou) g.ano_em = g.atualizado; }
   /* Codex #305 r2: falha ao GRAVAR era engolida e a coleta se dizia bem-sucedida — o cache
      ficava velho e o dashboard mostrava número antigo achando que era o de hoje. */
   let erroGravacao = null;
@@ -2864,7 +2871,7 @@ async function cofreRotas(res, p, q) {
   }
 }
 
-module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
+module.exports = { tratar, getAccessToken, coletarCancelados, faltaOAnoDeCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
   camposDoPedido: _camposDoPedido,
   cofre: { coletar: cofreColetar, carga: cofreCarga, rotina: cofreRotina, disparar: cofreDisparar, estado: (e) => _cofreEstado[e] || null, diaBrasilia: cofreDiaBrasilia, lib: _cofre },
   _interno: { blingImportar, nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };
