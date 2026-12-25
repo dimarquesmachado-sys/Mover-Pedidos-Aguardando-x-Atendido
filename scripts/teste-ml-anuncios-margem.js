@@ -54,6 +54,8 @@ const TODOS = lista(Object.keys(ITENS));
   assert.deepStrictEqual(peso(VENDAS), { A: { peso_g: 4000, vendas: 2, de_acordo: 2, tabela: 'comum' }, B: { peso_g: 1000, vendas: 2, de_acordo: 2, tabela: 'comum' }, C: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'comum' } });
   const A1 = v(1, 'A', 100, frete(4, 4));
   for (const [x, porque] of [[[Object.assign({}, A1, { quantidade: 2 })], '2 unidades'], [[A1, Object.assign({}, A1, { sku: 'Z' })], 'pedido com 2 produtos'], [[Object.assign({}, A1, { frete_fonte: 'estimado' })], 'frete estimado'], [[Object.assign({}, A1, { canal: 'shopee' })], 'outro canal'], [[Object.assign({}, A1, { frete_vendedor: 20.01 })], 'fora da tabela']]) assert.deepStrictEqual(peso(x), {}, porque);
+  assert.deepStrictEqual([peso([Object.assign({}, A1, { numero_pedido: 'ML-200' })]), peso([Object.assign({}, A1, { numero_loja: 'P9' }), v(2, 'B', 100, frete(4, 4), { numero_loja: 'P9' })])], [{}, {}], 'envio dividido entre pedidos: o frete é uma parte, não o do produto');
+  assert.ok(peso([Object.assign({}, A1, { numero_loja: 'P1' }), v(2, 'A', 100, frete(4, 4), { numero_loja: 'P2' })]).A.vendas === 2);
   /* as duas tabelas: iguais abaixo de R$ 79; a venda de R$ 79 ou mais prova qual é */
   const fe = (kg, col) => T.especial.verde.find((x) => x[0] === kg)[col + 1]; assert.ok(fe(1, 2) === frete(1, 2) && fe(1, 4) !== frete(1, 4));
   assert.deepStrictEqual([peso([v(1, 'A', 50, frete(1, 2))]).A.tabela, peso([v(1, 'A', 100, fe(1, 4))]).A, peso([v(1, 'A', 100, fe(1, 4)), v(2, 'A', 100, frete(1, 4))]).A.tabela], [null, { peso_g: 1000, vendas: 1, de_acordo: 1, tabela: 'especial' }, null]);
@@ -113,7 +115,7 @@ const TODOS = lista(Object.keys(ITENS));
     const posta = async (h) => { const r = {}; await n.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h' }, h) }, r, new URL('http://h/x/agentes-margem-ler')); return r; };
     assert.strictEqual((await posta({ cookie: 'lucas' })).s, 404); assert.strictEqual((await posta({ cookie: 'diego', 'sec-fetch-site': 'cross-site', origin: 'http://mau' })).s, 403);
     const r = await posta({ cookie: 'diego' }); assert.strictEqual(r.s, tem ? 409 : 403, emp + ': acabou de ler, ou não liberada ' + JSON.stringify(r.o));
-    if (tem) { fs.unlinkSync(path.join(c, L.PASTA, '_tentativa.json')); assert.strictEqual((await posta({ cookie: 'diego' })).s, 202); while (L.rodando(c)) await new Promise((y) => st(y, 5)); assert.strictEqual(L.estado(c).tentativa.erro, null); assert.deepStrictEqual([pediu[0].empresa, pediu[0].ate > pediu[0].de], ['amb', true]); } } }
+    if (tem) { fs.unlinkSync(path.join(c, L.PASTA, '_tentativa.json')); assert.strictEqual((await posta({ cookie: 'diego' })).s, 202); while (L.rodando(c)) await new Promise((y) => st(y, 5)); assert.strictEqual(L.estado(c).tentativa.erro, null); assert.deepStrictEqual([pediu[0].empresa, pediu[0].ate > pediu[0].de, pediu[0].campos.includes('numero_loja')], ['amb', true, true]); } } }
   finally { global.setTimeout = st; console.log = log; console.error = err; GV.lerVendas = lv; }
   console.log('ok — a margem de cada anúncio do ML: preço com promoção, tarifa do próprio ML, frete pelo peso das vendas reais, custo e imposto da casa; o que falta é dito, e a leitura só lê');
   for (const y of dirs) fs.rmSync(y, { recursive: true, force: true }); process.exit(0);

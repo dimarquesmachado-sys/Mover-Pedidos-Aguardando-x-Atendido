@@ -214,6 +214,18 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "if (!lidos.has(a)) lidos.set",
    "para": "lidos.set"
+  },
+  {
+   "nome": "m36 a parte de um envio dividido ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": " || /^ML-/.test(String(l.numero_pedido))",
+   "para": ""
+  },
+  {
+   "nome": "m37 carrinho em vários pedidos ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "String(l.numero_loja || l.numero_pedido)",
+   "para": "String(l.numero_pedido)"
   }
  ]
 }
