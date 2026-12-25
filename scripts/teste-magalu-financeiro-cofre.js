@@ -6,7 +6,8 @@
      A. a peça — o registro, quem vence quando o pedido chega de novo, o arquivo ilegível que NÃO é regravado, o resumo;
      B. a coleta da API (magalu-oauth › cofre.coletar) com o Magalu de mentira: janelas de 15 dias, páginas, o dia de
         Brasília, e a coleta pela metade que não é registrada como feita;
-     C. a carga do relatório REAL da Girassol (o arquivo do repositório: 457 pedidos, jan–nov/2026) e a API por cima dela;
+     C. a carga do relatório do portal pelo DISCO (pedidos inventados): entra uma vez, sobe sem ele, e relatório de verdade NÃO
+        fica no repositório, que é público (Codex 25/12, item 19);
      D. a rotina (só empresa conectada; a 1ª vez desde 05/05/2026, depois os últimos 60 dias) e as rotas, nas três. */
 const assert = require('assert');
 const os = require('os');
@@ -24,45 +25,45 @@ const { resumirTransacoes } = require('../lib/magalu-financeiro-leitura');
 const magalu = require('../magalu-oauth');
 
 const tx = (category, subcategory, type, reais) => ({ category, subcategory, type, value: Math.round(reais * 100), normalizer: 100 });
-/* os dois pedidos reais da Girassol (nov/2026) e uma prévia */
-const GRANDE = [tx('SALE', 'PRODUCT', 'CREDIT', 1895.80), tx('SHIPPING_COST', 'FREIGHT', 'DEBIT', 239.90), tx('FEES', 'PLATFORM', 'DEBIT', 11.00), tx('FEES', 'PAYMENT_PROCESSING', 'DEBIT', 37.92),
-  tx('COMMISSION', 'SERVICE', 'DEBIT', 60.67), tx('COMMISSION', 'TECHNOLOGY', 'DEBIT', 181.99), tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 145.90)];
+/* um pedido inventado, no formato da API, e uma prévia */
+const GRANDE = [tx('SALE', 'PRODUCT', 'CREDIT', 1000.00), tx('SHIPPING_COST', 'FREIGHT', 'DEBIT', 199.90), tx('FEES', 'PLATFORM', 'DEBIT', 11.00), tx('FEES', 'PAYMENT_PROCESSING', 'DEBIT', 20.00),
+  tx('COMMISSION', 'SERVICE', 'DEBIT', 32.00), tx('COMMISSION', 'TECHNOLOGY', 'DEBIT', 96.00), tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 145.90)];
 const PREVIA = [tx('SALE', 'PRODUCT', 'CREDIT', 100), tx('COMMISSION', 'SERVICE', 'DEBIT', 14.80)];
 const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; return o; };
 
 /* ═══ A — a peça ═══ */
 {
-  assert.deepStrictEqual([L.codigoLimpo('LU-1589670113476665'), L.codigoLimpo(' 1589670113476665 '), L.codigoLimpo('lu-123456'), L.codigoLimpo('M-1'), L.codigoLimpo(''), L.codigoLimpo(null), L.codigoLimpo('12345')],
-    ['1589670113476665', '1589670113476665', '123456', null, null, null, null], 'o código é o da API: só dígitos, sem o LU- do relatório');
+  assert.deepStrictEqual([L.codigoLimpo('LU-1500000000000001'), L.codigoLimpo(' 1500000000000001 '), L.codigoLimpo('lu-123456'), L.codigoLimpo('M-1'), L.codigoLimpo(''), L.codigoLimpo(null), L.codigoLimpo('12345')],
+    ['1500000000000001', '1500000000000001', '123456', null, null, null, null], 'o código é o da API: só dígitos, sem o LU- do relatório');
   const g = L.registroDe(L.daApi(resumirTransacoes(GRANDE), '2026-11-24'));
-  assert.deepStrictEqual(g, { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: null, venda: 1895.80, servicos: 280.58, tarifa_fixa: 11.00, coparticipacao: 145.90, repasse: 1458.32, devolucao: 0 },
-    'o pedido real: serviços (comissão + intermediação) R$ 280,58 = 14,80%; tarifa fixa R$ 11; coparticipação R$ 145,90; repasse R$ 1.458,32');
+  assert.deepStrictEqual(g, { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: null, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11.00, coparticipacao: 145.90, repasse: 695.10, devolucao: 0 },
+    'o pedido: serviços (comissão + intermediação) R$ 148,00 = 14,80%; tarifa fixa R$ 11; coparticipação R$ 145,90; repasse R$ 695,10');
   const pv = L.registroDe(L.daApi(resumirTransacoes(PREVIA), null));
   assert.deepStrictEqual([pv.liquidado, pv.coparticipacao, pv.servicos, pv.dia], [false, null, 14.80, null], 'a prévia: a coparticipação NÃO se sabe (null, nunca zero)');
   assert.strictEqual(L.registroDe({ fonte: 'relatorio', liquidado: true, coparticipacao: null, servicos: 5 }).coparticipacao, 0, 'liquidado sem coparticipação: zero');
   assert.strictEqual(L.registroDe({ fonte: 'relatorio', liquidado: false, coparticipacao: 9 }).coparticipacao, null, 'não liquidado: a coparticipação não vale ainda');
   assert.deepStrictEqual([L.registroDe({ fonte: 'x' }), L.registroDe({}), L.registroDe(null)], [null, null, null], 'sem fonte conhecida não há registro');
-  const sinais = L.registroDe({ fonte: 'relatorio', liquidado: true, servicos: -35.21, tarifa_fixa: -5, coparticipacao: -46.9, repasse: -17.77, devolucao: -67.9, dia: '25/12/2026', cancelado: 'sim', venda: 'x' });
-  assert.deepStrictEqual(sinais, { dia: null, fonte: 'relatorio', liquidado: true, cancelado: null, venda: null, servicos: 35.21, tarifa_fixa: 5, coparticipacao: 46.9, repasse: -17.77, devolucao: 67.9 },
+  const sinais = L.registroDe({ fonte: 'relatorio', liquidado: true, servicos: -35.21, tarifa_fixa: -5, coparticipacao: -46.9, repasse: -14.40, devolucao: -50, dia: '25/12/2026', cancelado: 'sim', venda: 'x' });
+  assert.deepStrictEqual(sinais, { dia: null, fonte: 'relatorio', liquidado: true, cancelado: null, venda: null, servicos: 35.21, tarifa_fixa: 5, coparticipacao: 46.9, repasse: -14.40, devolucao: 50 },
     'o relatório traz as cobranças negativas: guarda positivo; o repasse mantém o sinal; dia e cancelado fora do formato não são inventados');
 
   const pastaA = fs.mkdtempSync(path.join(os.tmpdir(), 'cofre-a-'));
   let relogio = 0;
   const cofre = L.criarCofre({ pasta: pastaA, agora: () => 'T' + (++relogio) });
-  assert.deepStrictEqual([cofre.ler('girassol', '1589670113476665'), cofre.resumo('girassol').pedidos, fs.existsSync(cofre.arquivo('girassol'))], [null, 0, false], 'cofre que não existe é vazio (e ler não cria arquivo)');
-  const REL = { fonte: 'relatorio', dia: '2026-11-24', liquidado: true, cancelado: false, venda: 1895.80, servicos: 280.58, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 1458.32 };
-  assert.strictEqual(cofre.guardar('girassol', 'LU-1589670113476665', REL), 'novo');
-  assert.strictEqual(cofre.guardar('girassol', '1589670113476665', REL), 'igual', 'o mesmo de novo não regrava');
-  assert.strictEqual(cofre.ler('girassol', '1589670113476665').guardado_em, 'T1', '…a data de guardado é a da 1ª vez');
+  assert.deepStrictEqual([cofre.ler('girassol', '1500000000000001'), cofre.resumo('girassol').pedidos, fs.existsSync(cofre.arquivo('girassol'))], [null, 0, false], 'cofre que não existe é vazio (e ler não cria arquivo)');
+  const REL = { fonte: 'relatorio', dia: '2026-11-24', liquidado: true, cancelado: false, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 695.10 };
+  assert.strictEqual(cofre.guardar('girassol', 'LU-1500000000000001', REL), 'novo');
+  assert.strictEqual(cofre.guardar('girassol', '1500000000000001', REL), 'igual', 'o mesmo de novo não regrava');
+  assert.strictEqual(cofre.ler('girassol', '1500000000000001').guardado_em, 'T1', '…a data de guardado é a da 1ª vez');
   /* 1. liquidado nunca é trocado por não liquidado */
-  assert.strictEqual(cofre.guardar('girassol', '1589670113476665', L.daApi(resumirTransacoes(PREVIA), null)), 'mantido', 'a prévia da API não desfaz o liquidado do relatório');
-  assert.strictEqual(cofre.ler('girassol', '1589670113476665').coparticipacao, 145.90);
+  assert.strictEqual(cofre.guardar('girassol', '1500000000000001', L.daApi(resumirTransacoes(PREVIA), null)), 'mantido', 'a prévia da API não desfaz o liquidado do relatório');
+  assert.strictEqual(cofre.ler('girassol', '1500000000000001').coparticipacao, 145.90);
   /* 2. entre liquidados, a API vence o relatório — e herda o que só o relatório dizia (o cancelado) */
-  const comDev = resumirTransacoes(GRANDE.concat([tx('REFUND', 'PRODUCT', 'DEBIT', 947.90)]));
-  assert.strictEqual(cofre.guardar('girassol', '1589670113476665', L.daApi(comDev, null)), 'atualizado', 'a API liquidada (com a devolução que chegou depois) entra por cima do relatório');
-  assert.deepStrictEqual(semData(cofre.ler('girassol', '1589670113476665')), { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: false, venda: 1895.80, servicos: 280.58, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 510.42, devolucao: 947.90 },
+  const comDev = resumirTransacoes(GRANDE.concat([tx('REFUND', 'PRODUCT', 'DEBIT', 500.00)]));
+  assert.strictEqual(cofre.guardar('girassol', '1500000000000001', L.daApi(comDev, null)), 'atualizado', 'a API liquidada (com a devolução que chegou depois) entra por cima do relatório');
+  assert.deepStrictEqual(semData(cofre.ler('girassol', '1500000000000001')), { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: false, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 195.10, devolucao: 500.00 },
     '…com a devolução e o repasse novo; o dia e o "não cancelado" do relatório ficam (a API não disse)');
-  assert.strictEqual(cofre.guardar('girassol', '1589670113476665', REL), 'mantido', 'e o relatório não volta por cima da API liquidada');
+  assert.strictEqual(cofre.guardar('girassol', '1500000000000001', REL), 'mantido', 'e o relatório não volta por cima da API liquidada');
   /* a prévia entra onde não há nada, e o liquidado (de qualquer fonte) a substitui */
   assert.strictEqual(cofre.guardar('girassol', '111111', L.daApi(resumirTransacoes(PREVIA), '2026-12-20')), 'novo');
   assert.strictEqual(cofre.guardar('girassol', '111111', Object.assign({}, REL, { dia: null, cancelado: null })), 'atualizado', 'o relatório liquidado substitui a prévia');
@@ -72,7 +73,7 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   assert.strictEqual(cofre.guardar('girassol', '222222', Object.assign({}, REL, { dia: '2026-11-25', cancelado: true })), 'atualizado', 'a API fica, mas aprende o dia e o cancelado do relatório');
   assert.deepStrictEqual([cofre.ler('girassol', '222222').fonte, cofre.ler('girassol', '222222').dia, cofre.ler('girassol', '222222').cancelado], ['api', '2026-11-25', true]);
   /* vários de uma vez, com o que não dá pra guardar contado */
-  const c = cofre.guardarVarios('girassol', [Object.assign({ codigo: '333333' }, REL), Object.assign({ codigo: 'M-1' }, REL), { codigo: '444444', fonte: 'planilha' }, Object.assign({ codigo: '1589670113476665' }, REL), null], { nome: 'teste', de: '2026-11-01', ate: '2026-11-30' });
+  const c = cofre.guardarVarios('girassol', [Object.assign({ codigo: '333333' }, REL), Object.assign({ codigo: 'M-1' }, REL), { codigo: '444444', fonte: 'planilha' }, Object.assign({ codigo: '1500000000000001' }, REL), null], { nome: 'teste', de: '2026-11-01', ate: '2026-11-30' });
   assert.deepStrictEqual(c, { novo: 1, atualizado: 0, igual: 0, mantido: 1, recusado: 3 }, 'código ou fonte inválidos são RECUSADOS e contados');
   assert.deepStrictEqual([cofre.coletaDe('girassol', 'teste').de, cofre.coletaDe('girassol', 'teste').resultado.novo, cofre.coletaDe('girassol', 'outra')], ['2026-11-01', 1, null], 'a coleta fica registrada');
   cofre.guardarVarios('girassol', [], { nome: 'com-resultado', resultado: { novo: 7 } }); cofre.guardarVarios('girassol', [], { nome: 'resultado-torto', resultado: 'x' });
@@ -81,19 +82,19 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   assert.deepStrictEqual([r.pedidos, r.liquidados, r.por_fonte, Object.keys(r.por_mes).sort(), r.por_mes['2026-11'].pedidos, r.por_mes['2026-11'].coparticipacao],
     [4, 4, { api: 2, relatorio: 2 }, ['2026-11', '2026-12'], 3, 437.70], 'o resumo: total, por fonte e por mês da compra');
   cofre.guardar('girassol', '666666', L.daApi(resumirTransacoes(PREVIA), '2026-12-21'));
-  assert.deepStrictEqual([cofre.resumo('girassol').pedidos, cofre.resumo('girassol').liquidados, cofre.resumo('girassol').por_mes['2026-12']], [5, 4, { pedidos: 2, liquidados: 1, venda: 1995.80, servicos: 295.38, tarifa_fixa: 11, coparticipacao: 145.90 }],
+  assert.deepStrictEqual([cofre.resumo('girassol').pedidos, cofre.resumo('girassol').liquidados, cofre.resumo('girassol').por_mes['2026-12']], [5, 4, { pedidos: 2, liquidados: 1, venda: 1100.00, servicos: 162.80, tarifa_fixa: 11, coparticipacao: 145.90 }],
     'a prévia conta como pedido, não como liquidado');
-  assert.deepStrictEqual([cofre.ler('good', '1589670113476665'), cofre.resumo('good').pedidos], [null, 0], 'cada empresa tem o cofre dela');
+  assert.deepStrictEqual([cofre.ler('good', '1500000000000001'), cofre.resumo('good').pedidos], [null, 0], 'cada empresa tem o cofre dela');
   assert.throws(() => cofre.ler('../x', '123456'), /empresa inválida/, 'empresa não vira caminho de arquivo');
   /* outra instância lê o que foi gravado (o disco é a verdade) */
-  assert.strictEqual(L.criarCofre({ pasta: pastaA }).ler('girassol', '333333').venda, 1895.80);
+  assert.strictEqual(L.criarCofre({ pasta: pastaA }).ler('girassol', '333333').venda, 1000.00);
 
   /* (Codex, #1761) a gravação que FALHA não deixa na memória o que o disco não tem */
   {
     const p3 = fs.mkdtempSync(path.join(os.tmpdir(), 'cofre-falha-'));
     const c3 = L.criarCofre({ pasta: p3 });
     c3.guardar('girassol', '777001', REL);
-    assert.strictEqual(c3.ler('girassol', '777001').venda, 1895.80);   /* agora o cofre está aberto na memória */
+    assert.strictEqual(c3.ler('girassol', '777001').venda, 1000.00);   /* agora o cofre está aberto na memória */
     const renomear = fs.renameSync; let falhas = 0;
     fs.renameSync = () => { falhas++; const er = new Error('ENOSPC: disco cheio'); er.code = 'ENOSPC'; throw er; };
     try {
@@ -103,7 +104,7 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
     assert.strictEqual(falhas, 2);
     assert.deepStrictEqual([c3.ler('girassol', '777002'), c3.coletaDe('girassol', 'coleta-x'), c3.resumo('girassol').pedidos], [null, null, 1], 'depois da falha, o que se lê é o que está no DISCO: o pedido e a coleta não entraram');
     assert.strictEqual(c3.guardar('girassol', '777002', REL), 'novo', 'e a nova tentativa GRAVA (não responde "igual")');
-    assert.strictEqual(L.criarCofre({ pasta: p3 }).ler('girassol', '777002').venda, 1895.80, '…está no disco');
+    assert.strictEqual(L.criarCofre({ pasta: p3 }).ler('girassol', '777002').venda, 1000.00, '…está no disco');
     /* quem recebe o resumo não mexe no cofre aberto */
     c3.guardarVarios('girassol', [], { nome: 'c1', de: '2026-11-01', ate: '2026-11-02' });
     c3.resumo('girassol').coletas.c1.de = 'mexido';
@@ -154,7 +155,7 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     respondeApi = (j) => {
       if (j.gte > '2026-11-16') return [];                                         /* a janela mais nova: vazia */
       if (j.offset === 0) return cheia;                                            /* a mais velha: 50 + 2 */
-      if (j.offset === 50) return [pedido('1589670113476665', '2026-11-25T01:30:00Z', GRANDE), { order_code: '800001', created_at: '2026-11-10T12:00:00Z', transactions: PREVIA }];
+      if (j.offset === 50) return [pedido('1500000000000001', '2026-11-25T01:30:00Z', GRANDE), { order_code: '800001', created_at: '2026-11-10T12:00:00Z', transactions: PREVIA }];
       return [];
     };
     const t = await magalu.cofre.coletar('good', '2026-11-01', '2026-11-30', 'api_pedida');
@@ -176,8 +177,8 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
       pedidas.length = 0; await magalu.cofre.coletar('amb', '2026-11-01', '2026-11-15', 'quinze');
       assert.deepStrictEqual(pedidas.map((p) => [p.gte, p.lte]), [['2026-11-01T03:00:00.000Z', '2026-11-16T03:00:00.000Z']]);
       pedidas.length = 0; fs.unlinkSync(magalu.cofre.lib.arquivo('amb')); respondeApi = respostaDeAntes; }
-    const g = magalu.cofre.lib.ler('good', '1589670113476665');
-    assert.deepStrictEqual([g.dia, g.fonte, g.liquidado, g.coparticipacao, g.servicos, g.tarifa_fixa, g.repasse], ['2026-11-24', 'api', true, 145.90, 280.58, 11, 1458.32],
+    const g = magalu.cofre.lib.ler('good', '1500000000000001');
+    assert.deepStrictEqual([g.dia, g.fonte, g.liquidado, g.coparticipacao, g.servicos, g.tarifa_fixa, g.repasse], ['2026-11-24', 'api', true, 145.90, 148.00, 11, 695.10],
       'o pedido das 22h30 de Brasília do dia 24 (01h30Z do dia 25) é do dia 24; os valores são os da leitura de produção');
     assert.deepStrictEqual([magalu.cofre.lib.ler('good', '800001').dia, magalu.cofre.lib.ler('good', '700000').liquidado], ['2026-11-10', false], 'sem purchased_at vale o created_at; a prévia fica como prévia');
     assert.strictEqual(magalu.cofre.lib.coletaDe('good', 'api_pedida').vistos, 52, 'a coleta inteira é registrada');
@@ -201,38 +202,48 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     await assert.rejects(() => magalu.cofre.coletar('empresa-que-nao-existe', '2026-11-01', '2026-11-02', 'x'), /empresa inválida/);
     assert.deepStrictEqual([magalu.cofre.diaBrasilia('2026-11-25T02:59:59Z'), magalu.cofre.diaBrasilia('2026-11-25T03:00:00Z'), magalu.cofre.diaBrasilia('x'), magalu.cofre.diaBrasilia(null)], ['2026-11-24', '2026-11-25', null, null]);
 
-    /* ═══ C — a carga do relatório REAL da Girassol ═══ */
+    /* ═══ C — a carga do relatório, pelo DISCO (`<MAGALU_DATA_DIR>/carga/`) ═══ */
     conectar('girassol');
+    assert.deepStrictEqual(magalu.cofre.carga('girassol'), [], 'sem a pasta da carga (o servidor de hoje, sem o arquivo no repositório): nada a carregar, e não falha');
+    const P = (codigo, dia, venda, coparticipacao, cancelado) => ({ codigo, dia, venda, servicos: Math.round(venda * 14.8) / 100, tarifa_fixa: 5, coparticipacao, repasse: Math.round((venda * 0.852 - 5 - coparticipacao) * 100) / 100, cancelado, liquidado: true });
+    const doc = { empresa: 'girassol', de: '2026-01-01', ate: '2026-03-31', pedidos: [P('1500000000000101', '2026-01-10', 100, 20, false), P('1500000000000102', '2026-02-11', 200, 0, false), P('1500000000000103', '2026-03-12', 300, 40.90, true)] };
+    const pastaCarga = path.join(dir, 'carga'); fs.mkdirSync(pastaCarga);
+    assert.deepStrictEqual(magalu.cofre.carga('girassol'), [], 'a pasta vazia também não falha');
+    fs.writeFileSync(path.join(pastaCarga, 'relatorio-girassol-2026.json'), JSON.stringify(doc));
+    fs.writeFileSync(path.join(pastaCarga, 'anotacao.txt'), 'x');
     const carga = magalu.cofre.carga('girassol');
-    assert.deepStrictEqual([carga.length, carga[0].arquivo, carga[0].resultado], [1, 'relatorio-girassol-2026.json', { novo: 457, atualizado: 0, igual: 0, mantido: 0, recusado: 0 }], 'os 457 pedidos de jan–nov/2026 entram no cofre');
+    assert.deepStrictEqual([carga.length, carga[0].arquivo, carga[0].resultado], [1, 'relatorio-girassol-2026.json', { novo: 3, atualizado: 0, igual: 0, mantido: 0, recusado: 0 }], 'os pedidos do relatório entram no cofre');
     const rg = magalu.cofre.lib.resumo('girassol');
-    assert.deepStrictEqual([rg.pedidos, rg.por_fonte, Object.keys(rg.por_mes).length, rg.por_mes.sem_dia], [457, { api: 0, relatorio: 457 }, 11, undefined], 'onze meses, todos com o dia');
-    const soma = (k) => Math.round(Object.values(rg.por_mes).reduce((a, m) => a + m[k], 0) * 100) / 100;
-    const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'magalu-oauth', 'carga', 'relatorio-girassol-2026.json'), 'utf8'));
-    const vivos = doc.pedidos.filter((p) => !p.cancelado);
-    assert.deepStrictEqual([vivos.length, Math.round(vivos.reduce((a, p) => a + p.coparticipacao, 0) * 100) / 100], [408, 9786.44], 'a carga é a medida de 24/12: 408 entregues, R$ 9.786,44 de coparticipação');
-    assert.ok(doc.pedidos.every((p) => Object.keys(p).sort().join() === 'cancelado,codigo,coparticipacao,dia,liquidado,repasse,servicos,tarifa_fixa,venda'), 'a carga só tem o número do pedido e valores — nenhum dado de cliente');
-    assert.ok(soma('coparticipacao') > 9786 && soma('tarifa_fixa') > 2000, 'o resumo soma a coparticipação e a tarifa fixa do ano: ' + soma('coparticipacao') + ' / ' + soma('tarifa_fixa'));
-    const um = doc.pedidos.find((p) => p.coparticipacao > 0 && !p.cancelado);
-    assert.deepStrictEqual(semData(magalu.cofre.lib.ler('girassol', um.codigo)), { dia: um.dia, fonte: 'relatorio', liquidado: um.liquidado, cancelado: false, venda: um.venda, servicos: um.servicos, tarifa_fixa: um.tarifa_fixa, coparticipacao: um.coparticipacao, repasse: um.repasse, devolucao: 0 });
+    assert.deepStrictEqual([rg.pedidos, rg.por_fonte, Object.keys(rg.por_mes).length, rg.por_mes.sem_dia, rg.por_mes['2026-03'].coparticipacao], [3, { api: 0, relatorio: 3 }, 3, undefined, 40.90]);
+    const um = doc.pedidos[0];
+    assert.deepStrictEqual(semData(magalu.cofre.lib.ler('girassol', um.codigo)), { dia: um.dia, fonte: 'relatorio', liquidado: true, cancelado: false, venda: 100, servicos: 14.8, tarifa_fixa: 5, coparticipacao: 20, repasse: 60.2, devolucao: 0 });
     assert.deepStrictEqual(magalu.cofre.carga('girassol'), [], 'a carga entra UMA vez');
-    /* o relatório COMPLETO que fica no repositório pras outras conversas: os mesmos 457 pedidos, e NENHUM campo de comprador */
-    { const comp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'magalu-oauth', 'relatorios', 'girassol-relatorio-de-vendas-2026.json'), 'utf8'));
-      const CAMPOS = 'antecipacao,coparticipacao,coparticipacao_situacao,cupom_parceiro,desconto_parceiro,dia,itens,liquido,modalidade,pagamento,pagamento_2,pacotes,pedido,promocao_parceiro,servicos,servicos_pct,situacao,tarifa_fixa,taxa_adm,valor_bruto,valor_dos_itens';
-      assert.ok(comp.pedidos.every((p) => Object.keys(p).sort().join() === CAMPOS.split(',').sort().join() && p.itens.every((i) => Object.keys(i).join() === 'sku,qtd,valor') && p.pacotes.every((k) => Object.keys(k).join() === 'situacao,uf,frete_do_comprador,desconto,entrega')),
-        'o relatório completo só tem os campos conhecidos: pedido, valores, itens e pacotes (do endereço, só a UF)');
-      assert.ok(!/\d{3}\.\d{3}\.\d{3}-\d{2}|@|\(\d{2}\)\s?\d{4}/.test(JSON.stringify(comp.pedidos)) && comp.pedidos.every((p) => p.pacotes.every((k) => /^[A-Z]{2}$/.test(k.uf))), 'nenhum CPF, e-mail ou telefone; a UF é só a sigla');
-      const porCod = Object.fromEntries(doc.pedidos.map((p) => [p.codigo, p]));
-      assert.deepStrictEqual([comp.pedidos.length, comp.pedidos_no_arquivo, comp.pedidos.every((p) => porCod[p.pedido] && porCod[p.pedido].venda === p.valor_dos_itens && porCod[p.pedido].servicos === p.servicos && porCod[p.pedido].coparticipacao === p.coparticipacao && porCod[p.pedido].repasse === p.liquido)],
-        [457, 457, true], 'e bate pedido a pedido com a carga do cofre');
-      /* (Codex, #1795) os itens somam o valor dos itens em TODO pedido — o 1583070110216561 vinha com o item e o pacote em dobro
-         (a linha dele repetida no relatório); e nenhum pedido tem dois itens ou dois pacotes idênticos */
-      const errados = comp.pedidos.filter((p) => Math.abs(Math.round(p.itens.reduce((a, i) => a + i.qtd * i.valor, 0) * 100) - Math.round(p.valor_dos_itens * 100)) > 1).map((p) => p.pedido);
-      assert.deepStrictEqual(errados, [], 'quantidade × valor dos itens = valor dos itens, em todos');
-      const um = comp.pedidos.find((p) => p.pedido === '1583070110216561');
-      assert.deepStrictEqual([um.itens, um.pacotes.length, um.pacotes[0].desconto, um.valor_dos_itens], [[{ sku: '5625226162', qtd: 1, valor: 237.9 }], 1, 19.03, 237.9], 'o pedido que a API confirmou: UM item de R$ 237,90 e UM pacote com R$ 19,03 de desconto');
-      assert.ok(comp.pedidos.every((p) => p.pacotes.length >= 1 && p.itens.length >= 1), 'todo pedido tem item e pacote'); }
-    assert.deepStrictEqual(magalu.cofre.carga('good'), [], 'empresa sem relatório no repositório: nada');
+    assert.deepStrictEqual(magalu.cofre.carga('good'), [], 'o relatório da Girassol não entra (nem atrapalha) no cofre da GOOD');
+    /* o caso de 25/12: o cofre JÁ tinha a carga e o arquivo saiu — os pedidos ficam, e a rotina segue */
+    fs.unlinkSync(path.join(pastaCarga, 'relatorio-girassol-2026.json'));
+    assert.deepStrictEqual([magalu.cofre.carga('girassol'), magalu.cofre.lib.resumo('girassol').pedidos, !!magalu.cofre.lib.coletaDe('girassol', 'relatorio:relatorio-girassol-2026.json')], [[], 3, true], 'tirar o arquivo não tira nada do cofre');
+    /* relatório de outra empresa com o nome desta, ou sem a lista: LANÇA (não entra) */
+    for (const ruim of [Object.assign({}, doc, { empresa: 'good' }), { empresa: 'girassol' }]) {
+      fs.writeFileSync(path.join(pastaCarga, 'relatorio-girassol-ruim.json'), JSON.stringify(ruim));
+      assert.throws(() => magalu.cofre.carga('girassol'), /não é da empresa girassol ou não tem a lista/);
+    }
+    fs.unlinkSync(path.join(pastaCarga, 'relatorio-girassol-ruim.json'));
+    /* (Codex 25/12, item 19 — P1) o repositório é PÚBLICO: relatório de vendas de verdade não volta. Acusa as pastas antigas e
+       qualquer arquivo de dados com muitos pedidos do Magalu (o número tem 16 dígitos e começa com 15; os inventados, com 1500000000) */
+    { const raiz = path.join(__dirname, '..');
+      for (const velho of ['magalu-oauth/carga', 'magalu-oauth/relatorios', 'scripts/fixtures/magalu-relatorio-girassol-2026.json']) assert.ok(!fs.existsSync(path.join(raiz, velho)), velho + ' não pode voltar pro repositório público: relatório real vai pro Financeiro da empresa');
+      const reais = (txt) => new Set((txt.match(/(?<!\d)15\d{14}(?!\d)/g) || []).filter((n) => !n.startsWith('1500000000'))).size;
+      assert.deepStrictEqual([reais('"1512345678901234","LU-1512345678901235" 1500000000000001'), reais('15123456789012345')], [2, 0], 'o detector conta pedido, não número maior');
+      const cheios = [];
+      const varrer = (pasta) => { for (const d of fs.readdirSync(pasta, { withFileTypes: true })) {
+        if (d.name === 'node_modules' || d.name === '.git') continue;
+        const arq = path.join(pasta, d.name);
+        if (d.isDirectory()) varrer(arq);
+        else if (/\.(json|csv|txt|md|js|tsv)$/i.test(d.name) && reais(fs.readFileSync(arq, 'utf8')) > 5) cheios.push(path.relative(raiz, arq));
+      } };
+      varrer(raiz);
+      assert.deepStrictEqual(cheios, [], 'arquivo com lista de pedidos reais do Magalu no repositório público'); }
+    assert.deepStrictEqual(magalu.cofre.carga('good'), [], 'empresa sem relatório: nada');
 
     /* ═══ D — a rotina e as rotas ═══ */
     fs.unlinkSync(path.join(dir, 'amb.json'));   /* a AMB não está conectada */
@@ -252,7 +263,7 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
       assert.deepStrictEqual([st.ok, st.api_desde, typeof st.guardado.pedidos, typeof st.guardado.por_mes], [true, '2026-05-05', 'number', 'object'], emp + ': a rota mostra o que tem guardado');
       assert.ok(!/acesso-do-teste|segredo-do-teste|chave-do-teste/.test(JSON.stringify(st)), emp + ': nenhuma credencial na resposta');
     }
-    assert.strictEqual((await chamar('/magalu/financeiro-cofre?empresa=girassol')).guardado.pedidos, 457);
+    assert.strictEqual((await chamar('/magalu/financeiro-cofre?empresa=girassol')).guardado.pedidos, 3);
     const reg = await chamar('/magalu/financeiro-cofre?empresa=girassol&code=LU-' + um.codigo);
     assert.deepStrictEqual([reg.code, reg.registro.coparticipacao, reg.registro.fonte], [um.codigo, um.coparticipacao, 'relatorio'], 'a rota devolve o registro de um pedido');
     assert.deepStrictEqual([(await chamar('/magalu/financeiro-cofre?empresa=girassol&code=999999999')).registro, (await chamar('/magalu/financeiro-cofre?empresa=girassol&code=abc'))._status, (await chamar('/magalu/financeiro-cofre?empresa=xx'))._status], [null, 400, 400]);
@@ -275,6 +286,6 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     assert.match((await chamar('/magalu/financeiro-cofre?empresa=good')).coleta_agora.erro, /respondeu 503/, 'a rota mostra o erro da última coleta');
   } finally { global.fetch = _fetch; }
 
-  console.log('ok — o cofre do financeiro do Magalu: cada pedido guardado uma vez por empresa (liquidado não é desfeito, a API vence o relatório, cofre ilegível não é regravado); a coleta da API em janelas de Brasília; os 457 pedidos reais da Girassol (jan–nov/2026) como carga; a rotina (histórico desde 05/05, depois 60 dias) e as rotas nas três');
+  console.log('ok — o cofre do financeiro do Magalu: cada pedido guardado uma vez por empresa (liquidado não é desfeito, a API vence o relatório, cofre ilegível não é regravado); a coleta da API em janelas de Brasília; o relatório do portal como carga, pelo disco (nunca pelo repositório); a rotina (histórico desde 05/05, depois 60 dias) e as rotas nas três');
   process.exit(0);   /* o módulo do Magalu agenda rotinas: sem isto o teste não termina */
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

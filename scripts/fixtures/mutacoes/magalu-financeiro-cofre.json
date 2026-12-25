@@ -345,6 +345,18 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "    resultado: { novo: total.novo, atualizado: total.atualizado, igual: total.igual, mantido: total.mantido, recusado: total.recusado } });",
    "para": "    });"
+  },
+  {
+   "nome": "a carga volta a ser lida do repositório",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  const dir = path.join(DATA_DIR, 'carga');",
+   "para": "  const dir = path.join(__dirname, 'carga');"
+  },
+  {
+   "nome": "sem a pasta da carga a rotina quebra",
+   "arquivo": "magalu-oauth/index.js",
+   "de": ".sort(); } catch (e) { arquivos = []; }\n  const feitas = [];",
+   "para": ".sort(); } catch (e) { throw e; }\n  const feitas = [];"
   }
  ]
 }

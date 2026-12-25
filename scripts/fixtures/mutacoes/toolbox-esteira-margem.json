@@ -122,14 +122,14 @@
   {
    "nome": "no ML mostra sempre o Clássico",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "var meu = tipoPremium ? c.premium : c.classico, letra = tipoPremium ? 'P' : 'C';",
-   "para": "var meu = c.classico, letra = tipoPremium ? 'P' : 'C';"
+   "de": "var meu = querPremium ? c.premium : c.classico,",
+   "para": "var meu = c.classico,"
   },
   {
    "nome": "a letra do tipo trocada",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "letra = tipoPremium ? 'P' : 'C';",
-   "para": "letra = tipoPremium ? 'C' : 'P';"
+   "de": "letra = querPremium ? 'P' : 'C';",
+   "para": "letra = querPremium ? 'C' : 'P';"
   },
   {
    "nome": "o que falta no ML vira número",
@@ -140,8 +140,8 @@
   {
    "nome": "o que falta no canal vira número",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "    if (!c.ok) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta '",
-   "para": "    if (false) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta '"
+   "de": "    if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo:",
+   "para": "    if (false) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo:"
   },
   {
    "nome": "a resposta ruim do fundo vira número",
@@ -278,14 +278,14 @@
   {
    "nome": "o fundo do Firefox sem a margem",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": ",\n      \"bg-margem.js\"\n    ]",
-   "para": "\n    ]"
+   "de": ",\n      \"bg-margem.js\"",
+   "para": ""
   },
   {
    "nome": "o service worker sem a margem",
    "arquivo": "toolbox-extensao/bg-toolbox.js",
-   "de": ", 'bg-margem.js');",
-   "para": ");"
+   "de": ", 'bg-margem.js'",
+   "para": ""
   },
   {
    "nome": "a alíquota do último mês lançado não é usada",
@@ -386,8 +386,8 @@
   {
    "nome": "2.1.39 o fundo não manda a categoria",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "msg && msg.precos, msg && msg.categoria_ml);",
-   "para": "msg && msg.precos);"
+   "de": "msg && msg.precos, msg && msg.categoria_ml, msg",
+   "para": "msg && msg.precos, null, msg"
   },
   {
    "nome": "2.1.39 a cola não manda a categoria da célula",
@@ -424,6 +424,72 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": ",\n            catML: marcML[idLoja] || ''\n",
    "para": "\n"
+  },
+  {
+   "nome": "2.1.40 o tipo pedido é ignorado",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "var querPremium = tipo ? tipo === 'gold_pro' : tipoPremium;",
+   "para": "var querPremium = tipoPremium;"
+  },
+  {
+   "nome": "2.1.40 o motivo some da célula",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (/custo/.test(t)) return ' sem custo';\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.40 a categoria de outra loja vale",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "String(x.loja.id) !== String(idLoja) ||",
+   "para": "false ||"
+  },
+  {
+   "nome": "2.1.40 a de outra categoria vale",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "|| String(x.categoriaProduto.id) !== String(idCategoria)",
+   "para": ""
+  },
+  {
+   "nome": "2.1.40 código que não é do ML vale",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (/^ML[A-Z]\\d{1,12}$/.test(c) && ach",
+   "para": "if (c && ach"
+  },
+  {
+   "nome": "2.1.40 o cadastro não vai pro servidor",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "+ cat + doCadastro(cadastro);",
+   "para": "+ cat;"
+  },
+  {
+   "nome": "2.1.40 custo zero vai pro servidor",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "if (custo > 0 && custo < 1000000)",
+   "para": "if (custo < 1000000)"
+  },
+  {
+   "nome": "2.1.40 o custo do cadastro passa por cima do dashboard",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (cad.custo.valor == null && custoQ != null",
+   "para": "if (custoQ != null"
+  },
+  {
+   "nome": "2.1.40 o custo do cadastro é ignorado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (cad.custo.valor == null && custoQ != null && custoQ < 1e6)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "2.1.40 o peso do cadastro é ignorado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (pesoQ != null && pesoQ >= 1 && pesoQ < 1e6)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "2.1.40 o nome do cadastro é ignorado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (nomeQ) cad.nome = nomeQ;\n",
+   "para": ""
   }
  ]
 }
