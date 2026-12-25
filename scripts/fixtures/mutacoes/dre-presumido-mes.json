@@ -78,10 +78,10 @@
    "para": "presumido ? v.margem - daVenda.total : v.margem"
   },
   {
-   "nome": "m13 dia ilegível vira zero",
+   "nome": "m13 total ilegível vira zero",
    "arquivo": "lib/dre-mes.js",
-   "de": "bom ? 0 : null",
-   "para": "0"
+   "de": "receitas[meses[i]] = tt ? cent(tt.faturamento) : null;",
+   "para": "receitas[meses[i]] = tt ? cent(tt.faturamento) || 0 : null;"
   },
   {
    "nome": "m14 sem IRPJ/CSLL há lucro líquido",

@@ -363,6 +363,66 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "canal: canal || 'todos', pagina, avisos, total_paginas:",
    "para": "canal: canal || 'todos', pagina, avisos: [], total_paginas:"
+  },
+  {
+   "nome": "i1 margem: o preço de outro dia sai sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (M.dia !== hoje) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "i2 margem: a leitura que falhou não é dita",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (tentativa && tentativa.erro && !base.lendo_agora)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "i3 margem: sem foto vira lista vazia",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (!M.dia) return Object.assign(",
+   "para": "if (false) return Object.assign("
+  },
+  {
+   "nome": "i4 margem: o filtro da situação não filtra",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "(!situacao || x.situacao === situacao)",
+   "para": "(true)"
+  },
+  {
+   "nome": "i5 margem: o SKU não filtra",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "(!sku || String(x.sku || '').trim().toUpperCase() === sku)",
+   "para": "(true)"
+  },
+  {
+   "nome": "i6 margem: a página além da última parece vazia",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (pagina > paginas) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "i7 margem: sem mínima configurada, calada",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (M.piso_pct == null) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "i8 margem: resposta sem a lista passa",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (M.ok !== true || !Array.isArray(M.linhas)) return",
+   "para": "if (M.ok !== true) return"
+  },
+  {
+   "nome": "i9 margem: os anúncios que não responderam somem calados",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (M.nao_lidos > 0) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "i10 margem: o imposto de outro mês sai sem aviso",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (M.aliquota && M.aliquota.de_outro_mes)",
+   "para": "if (false)"
   }
  ]
 }

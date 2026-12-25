@@ -37,11 +37,11 @@ const rel = (id, n, extra) => Object.assign({ id, tag_name: PRE + dia(n), assets
 
 /* a barra de produção: devolve os avisos de backup que ela pôs */
 const nav = fs.readFileSync(path.join(raiz, 'public', 'comum', 'nav.js'), 'utf8');
-async function barra(resposta) {
+async function barra(resposta, doDevolucoes) {
   const filhos = [];
   const elem = () => { const e = { style: {}, dataset: {}, children: [], setAttribute() {}, getAttribute: () => null, appendChild(c) { filhos.push(c); return c; }, insertBefore(c) { filhos.push(c); return c; }, addEventListener() {} }; return e; };
   const doc = { createElement: elem, getElementById: () => null, body: elem(), readyState: 'complete', addEventListener() {}, currentScript: { src: '', dataset: {} }, querySelector: () => null, querySelectorAll: () => [] };
-  const env = { window: { location: { pathname: '/amb-checkout-offline/painel', origin: 'https://x' } }, document: doc, URL, console, fetch: async (u) => ({ json: async () => (/\/diagnostico\/backup\/alerta$/.test(u) ? resposta : { alerta: false }) }) };
+  const env = { window: { location: { pathname: '/amb-checkout-offline/painel', origin: 'https://x' } }, document: doc, URL, console, fetch: async (u) => ({ json: async () => (/\/diagnostico\/backup\/alerta$/.test(u) ? resposta : u === 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/api/backup-alerta' && doDevolucoes ? doDevolucoes : { alerta: false }) }) };
   vm.createContext(env); vm.runInContext(nav, env);
   for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok));
   return filhos.filter((c) => c.className === 'aviso-backup').map((c) => c.textContent);
@@ -105,6 +105,11 @@ async function barra(resposta) {
     assert.deepStrictEqual(await barra({ alerta: true, motivo: 'parado', dias: 40 }), ['⚠️ Backup parado · 40 dias sem cópia']);
     assert.deepStrictEqual(await barra({ alerta: true, motivo: 'falhou', dias: 1 }), ['⚠️ Backup falhou · 1 dia sem cópia']);
     assert.deepStrictEqual(await barra({ alerta: true, motivo: 'falhou', dias: null }), ['⚠️ Backup falhou']);
+    /* o do Devoluções responde no host dele, e o aviso diz de quem é */
+    const calmo = { alerta: false, motivo: null, dias: 0 };
+    assert.deepStrictEqual(await barra(calmo, { alerta: true, motivo: 'parado', dias: 3 }), ['⚠️ Backup do Devoluções parado · 3 dias sem cópia']);
+    assert.deepStrictEqual(await barra(calmo, { alerta: true, motivo: 'fora', dias: 2 }), ['⚠️ Backup do Devoluções não está saindo do Supabase · 2 dias sem cópia']);
+    assert.deepStrictEqual(await barra(calmo, calmo), []);
     /* a rota pública só leva a situação (sem erro, sem nome de repositório) */
     const idx = fs.readFileSync(path.join(raiz, 'index.js'), 'utf8'), i = idx.indexOf("if (path === '/diagnostico/backup/alerta') {"), f = idx.indexOf('\n  }', i);
     assert.ok(i >= 0 && f > i && /return json\(res, 200, require\('\.\/lib\/backup-estado'\)\.situacao\(\)\);/.test(idx.slice(i, f)), 'a rota da barra');
