@@ -17,6 +17,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 const raiz = path.join(__dirname, '..');
 
 const EMP = { girassol: ['/girassol-backup-offline', 'GIRABKP'], amb: ['/amb-checkout-offline', 'AMBBKP'], good: ['/good-checkout-offline', 'GOODBKP'] };
@@ -132,7 +133,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acesso-'));
-  const porta = 4300 + Math.floor(Math.random() * 500);
+  const porta = await portaDeTeste();
   const env = Object.assign({}, process.env, { PORT: String(porta), ADMIN_KEY: 'chave-ci', ML_FULL_DIR: path.join(tmp, 'mlf'), ML_FULL_CONF_ARQ: path.join(tmp, 'mlf.json'),
     GIRABKP_CACHE_DIR: path.join(tmp, 'g'), AMBBKP_CACHE_DIR: path.join(tmp, 'a'), GOODBKP_CACHE_DIR: path.join(tmp, 'o'),
     GIRABKP_OPERADORES: 'estoq:123,chefe:456', AMBBKP_OPERADORES: 'estoq:123,chefe:456', GOODBKP_OPERADORES: 'estoq:123,chefe:456',
