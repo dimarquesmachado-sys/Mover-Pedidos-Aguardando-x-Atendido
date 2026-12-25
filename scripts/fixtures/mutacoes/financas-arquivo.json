@@ -1,0 +1,165 @@
+{
+ "origem": "O arquivo do Financeiro (F1)",
+ "_nota": "lib/financas-arquivo.js e lib/checkout/rotas-financas.js",
+ "testes": [
+  "scripts/teste-financas-arquivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o mesmo conteúdo entra duas vezes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (igual) return { ok: true, doc: igual, ja: true };",
+   "para": "if (false) return { ok: true, doc: igual, ja: true };"
+  },
+  {
+   "nome": "m2 o nome vale mais que as datas de dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vale = c.tipo === 'documento' ? [] : dentro.length ? dentro : doNome",
+   "para": "vale = c.tipo === 'documento' ? [] : doNome"
+  },
+  {
+   "nome": "m3 a troca de mês não é dita",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(doNome[0] !== de || doNome[doNome.length - 1] !== ate)) avisos.push",
+   "para": "false) avisos.push"
+  },
+  {
+   "nome": "m4 a guia vai pro mês do vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "TODO_MES.has(c.tipo) && c.tipo !== 'guia' && c.tipo !== 'contabil' ? mesesDoTexto(texto) : []",
+   "para": "TODO_MES.has(c.tipo) ? mesesDoTexto(texto) : []"
+  },
+  {
+   "nome": "m5 a data solta vira mês do extrato",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ".filter(([, n]) => n >= total * 0.05)",
+   "para": ".filter(([, n]) => n >= 0)"
+  },
+  {
+   "nome": "m6 tirar apaga a ficha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (b.acao === 'tirar') n.tirado = { em, por: String(quem || '') };",
+   "para": "if (b.acao === 'tirar') return salvar(dir, Object.assign({}, r.d, { docs: r.d.docs.filter((k) => k !== x) })) || { ok: true, doc: Object.assign(n, { tirado: { em, por: String(quem || '') } }) };"
+  },
+  {
+   "nome": "m7 muda por cima de quem mudou antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (b.rev !== x.rev) return nao(409,",
+   "para": "if (false) return nao(409,"
+  },
+  {
+   "nome": "m8 origem inventada entra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!tem(ORIGENS, b.origem) || !tem(TIPOS, b.tipo))",
+   "para": "if (!(b.origem in ORIGENS) || !(b.tipo in TIPOS))"
+  },
+  {
+   "nome": "m9 a lista estragada recomeça vazia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return bom ? { ok: true, d } : nao(500, 'a lista de arquivos do Financeiro está estragada — nada foi gravado por cima');",
+   "para": "return { ok: true, d: bom ? d : { v: 1, seq: 0, docs: [] } };"
+  },
+  {
+   "nome": "m10 a lista que sumiu recomeça por cima dos arquivos",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return sobra.length ? nao(500,",
+   "para": "return false ? nao(500,"
+  },
+  {
+   "nome": "m11 o arquivo trocado no disco sai mesmo assim",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "=== doc.sha ? { ok: true, doc, buf }",
+   "para": "!== null ? { ok: true, doc, buf }"
+  },
+  {
+   "nome": "m12 o tirado conta no quadro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const vivos = docs.filter((x) => !x.tirado && x.de !== null), linhas",
+   "para": "const vivos = docs.filter((x) => x.de !== null), linhas"
+  },
+  {
+   "nome": "m13 o mês de agora já falta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "m > primeiro && m < hoje) faltam.push",
+   "para": "m > primeiro && m <= hoje) faltam.push"
+  },
+  {
+   "nome": "m14 boleto cobra mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "for (const x of vivos) if (TODO_MES.has(x.tipo)) {",
+   "para": "for (const x of vivos) if (true) {"
+  },
+  {
+   "nome": "m15 exe entra como texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return m && !b.includes(0) ? m[1].toLowerCase() : null;",
+   "para": "return m ? m[1].toLowerCase() : 'txt';"
+  },
+  {
+   "nome": "m16 o sha sai na rota",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const paraFora = (d) => { const x = Object.assign({}, d); delete x.sha; return x; };",
+   "para": "const paraFora = (d) => Object.assign({}, d);"
+  },
+  {
+   "nome": "m17 zip dentro do zip é guardado",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (F.extensaoDe(b, nome) === 'zip') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m18 o lixo do zip entra",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "!b.some((x) => x.startsWith('.') || x === '__MACOSX') && b[b.length - 1] !== 'LISTA.txt'",
+   "para": "true"
+  },
+  {
+   "nome": "m19 zip sem teto de arquivos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (uteis.length > MAX_NO_ZIP) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m20 pedido de outro site grava",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }",
+   "para": "if (false) { json(res, 403, { ok: false, erro: csrf }); return true; }"
+  },
+  {
+   "nome": "m21 dois envios juntos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (enviando) return parar(409,",
+   "para": "if (false) return parar(409,"
+  },
+  {
+   "nome": "m22 o tirado sai no zip do mês",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const meses = mes ? [mes] : Array.from({ length: 12 }, (_, i) => ano + '-' + String(i + 1).padStart(2, '0')), docs = l.docs.filter((d) => !d.tirado && ",
+   "para": "const meses = mes ? [mes] : Array.from({ length: 12 }, (_, i) => ano + '-' + String(i + 1).padStart(2, '0')), docs = l.docs.filter((d) => "
+  },
+  {
+   "nome": "m23 o arquivo abre no navegador",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "'attachment; filename=\"'",
+   "para": "'inline; filename=\"'"
+  },
+  {
+   "nome": "m24 o nome do arquivo vai pro log",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "' — guardou ' + novos + (novos === 1 ? ' arquivo' : ' arquivos')",
+   "para": "' — guardou ' + novos + (novos === 1 ? ' arquivo' : ' arquivos') + ' ' + r.arquivos.map((a) => a.nome).join(',')"
+  },
+  {
+   "nome": "m25 o documento da empresa some nos outros anos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "doAno = (d) => d.de === null || (",
+   "para": "doAno = (d) => d.de !== null && ("
+  },
+  {
+   "nome": "m26 a empresa sem DRE tem Financeiro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "    const quem = ligado ? quemE(req, urlObj) : null;",
+   "para": "    const quem = ligado || /financas/.test(p) ? quemE(req, urlObj) : null;"
+  }
+ ]
+}

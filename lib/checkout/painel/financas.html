@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financeiro · {{NOME}}</title>
+<!--
+  O FINANCEIRO DA EMPRESA: o arquivo (25/12/2026 — F1 de docs/NORTE-FINANCAS.md), só admin. O dono: "tem q ser armazenado pra sempre aqui" … "q seja possível eu também
+  acessar e baixar". Sobe extrato, guia, fatura, nota e documento (vários de uma vez, ou um .zip, que é aberto); o quadro mostra o ano, linha por linha, e o mês que falta.
+  Nenhum número sai daqui: é só o arquivo. As rotas: lib/checkout/rotas-financas.
+-->
+<style>
+  :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto;display:flex;gap:14px} a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  button{font:inherit;font-weight:600;color:var(--texto);border-radius:7px;padding:5px 10px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);min-height:34px;white-space:nowrap}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406} button:disabled{opacity:.5;cursor:default} button:focus-visible,summary:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px} .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:80px;text-align:center;font-size:15px} .barra .fim{margin-left:auto}
+  body.solta .wrap{outline:2px dashed var(--girassol);outline-offset:6px;border-radius:10px}
+  .lados{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:10px;align-items:start}
+  .q{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--linha)} .q:first-child{border-top:0} .q .n{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .q .n small{color:var(--calmo);margin-left:6px}
+  .ms{display:flex;gap:2px;flex:none} .ms button{min-height:0;width:22px;height:22px;padding:0;font-size:11px;font-weight:400;border-radius:5px;color:var(--calmo);background:transparent}
+  .ms button.tem{background:#1f3d2c;border-color:#2c6b47;color:var(--confere)} .ms button.falta{background:#40222a;border-color:#7a3340;color:var(--difere)} .ms button.aqui{outline:2px solid var(--girassol);outline-offset:0}
+  .cab{display:flex;align-items:center;gap:8px;margin-bottom:6px} .cab b{flex:1 1 0;min-width:0} .cab button,.it button,.it a.b{min-height:28px;padding:2px 8px;font-size:13px;font-weight:400}
+  .it{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:6px 0;border-top:1px solid var(--linha)} .it:first-of-type{border-top:0} .it .nome{flex:1 1 220px;min-width:0;overflow-wrap:anywhere} .it small{color:var(--calmo);white-space:nowrap} .it .av{flex:1 1 100%;color:var(--pedido);font-size:13px}
+  a.b{display:inline-flex;align-items:center;border:1px solid var(--linha);border-radius:7px;background:var(--carta2);color:var(--texto)} a.b:hover{text-decoration:none}
+  form.ed{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0} form.ed select,form.ed input{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:30px;max-width:100%} form.ed input[type=text]{flex:1 1 160px;min-width:0} form.ed label{color:var(--calmo);font-size:13px;display:flex;align-items:center;gap:4px}
+  .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.bom{color:var(--confere)}
+  .nota{color:var(--calmo);font-size:13px;margin:6px 0 0} details{font-size:13px} summary{cursor:pointer;color:var(--pedido);padding:4px 0} details ul{margin:4px 0;padding-left:18px} li{overflow-wrap:anywhere}
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
+    .carta{padding:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:52px} .lados{grid-template-columns:minmax(0,1fr)} .q{flex-wrap:wrap;gap:2px 8px} .q .n{flex:1 1 100%;font-size:13px} .ms{flex:1 1 100%;gap:3px} .ms button{flex:1 1 0;min-width:0;width:auto;max-width:30px;height:26px} .it .nome{flex:1 1 100%} .it small{flex:1 1 0;min-width:0;white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo"></div><div class="tit"><h1>Financeiro</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a></nav></div>
+  <div class="barra">
+    <div class="mes"><button type="button" id="antes" aria-label="Ano anterior">‹</button><strong id="ano">…</strong><button type="button" id="depois" aria-label="Ano seguinte">›</button></div>
+    <a class="b fim" id="tudo" hidden title="Baixa tudo o que há guardado deste ano, num zip" style="padding:5px 10px;min-height:34px">⬇ <span class="gr">Baixar o&nbsp;</span>ano</a>
+    <button type="button" class="principal" id="subir" title="Vários arquivos de uma vez, ou um .zip (ele é aberto)" aria-label="Subir arquivos">⬆ <span class="gr">Subir </span>arquivos</button><input type="file" id="arquivos" multiple hidden>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <details class="carta" id="resultado" hidden></details>
+  <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
+  <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), LETRAS = 'JFMAMJJASOND', MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + encodeURIComponent(CHAVE) : '', MB = 1048576, MAX = 40 * MB;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));
+const tam = (b) => (b >= MB ? (b / MB).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('pt-BR') + ' KB');
+let J = null, vez = 0, enviando = false, filtro = null, editando = null;   /* filtro: null (o ano) | { mes, linha? } | 'soltos' */
+function diz(t, c){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (c ? ' ' + c : ''); }
+async function api(rota, op){
+  const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
+  if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
+}
+async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); }
+const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
+function pintar(){
+  $('ano').textContent = J.ano; $('subir').disabled = enviando;
+  const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null);
+  $('tudo').hidden = !noAno.length; $('tudo').href = MOD + '/financas-baixar?ano=' + J.ano + K;
+  /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
+  const falta = J.quadro.reduce((s, l) => s + l.faltam.length, 0);
+  let h = '<div class="cab"><b>' + (J.quadro.length ? 'O que chega todo mês' : 'Nada guardado em ' + J.ano) + '</b>' + (falta ? '<small style="color:var(--difere)">' + falta + (falta === 1 ? ' mês faltando' : ' meses faltando') + '</small>' : '') + '</div>';
+  h += J.quadro.map((l, k) => '<div class="q"><span class="n">' + esc(J.origens[l.origem]) + '<small>' + esc(J.tipos[l.tipo]) + '</small></span><span class="ms">' + l.meses.map((ids, i) => { const f = l.faltam.includes(i + 1), a = filtro && filtro.linha === k && filtro.mes === mesDe(i);
+    return '<button type="button" data-l="' + k + '" data-m="' + i + '" class="' + (ids.length ? 'tem' : f ? 'falta' : '') + (a ? ' aqui' : '') + '" title="' + MESES[i] + ': ' + (ids.length ? ids.length + (ids.length === 1 ? ' arquivo' : ' arquivos') : f ? 'falta' : 'nada') + '" aria-label="' + esc(J.origens[l.origem] + ', ' + J.tipos[l.tipo] + ', ' + MESES[i] + ': ' + (ids.length ? ids.length + ' guardado' : f ? 'falta' : 'nada')) + '">' + LETRAS[i] + '</button>'; }).join('') + '</span></div>').join('');
+  if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as faturas e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
+  else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length ? ' <a href="#" id="versoltos">' + soltos.length + ' sem mês ou da empresa</a>' : '') + '</p>';
+  $('quadro').innerHTML = h;
+  /* a lista: o ano, um mês, ou os sem mês */
+  const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && (filtro.linha == null || (J.quadro[filtro.linha] && d.origem === J.quadro[filtro.linha].origem && d.tipo === J.quadro[filtro.linha].tipo))) : noAno;
+  const ord = l.slice().sort((a, b) => (b.de || '').localeCompare(a.de || '') || Object.keys(J.origens).indexOf(a.origem) - Object.keys(J.origens).indexOf(b.origem) || a.nome.localeCompare(b.nome));
+  const tit = filtro === 'soltos' ? 'Sem mês e da empresa' : filtro ? mesBR(filtro.mes) + (filtro.linha != null && J.quadro[filtro.linha] ? ' · ' + J.origens[J.quadro[filtro.linha].origem] + ' · ' + J.tipos[J.quadro[filtro.linha].tipo] : '') : 'Tudo de ' + J.ano;
+  $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
+    (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
+  const t = J.tirados; $('tirados').hidden = !t.length;
+  $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
+}
+function item(d){
+  if (editando === d.id) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
+  return '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(J.origens[d.origem]) + ' · ' + esc(J.tipos[d.tipo]) + ' · ' + esc(quando(d)) + ' · ' + tam(d.bytes) + '</small>' +
+    '<a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é ou o que é" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button>' +
+    (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + d.avisos.map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av">Sem mês: diga de que mês é, no ✏️.</span>' : '') + '</div>';
+}
+const opcoes = (o, v) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(o[k]) + '</option>').join('');
+function formulario(d){
+  return '<form class="ed" data-id="' + d.id + '"><select name="origem" aria-label="De quem é">' + opcoes(J.origens, d.origem) + '</select><select name="tipo" aria-label="O que é">' + opcoes(J.tipos, d.tipo) + '</select>' +
+    '<label>de <input type="month" name="de" value="' + (d.de || '') + '"></label><label>até <input type="month" name="ate" value="' + (d.ate || '') + '"></label><label><input type="checkbox" name="geral"' + (d.geral ? ' checked' : '') + '> não tem mês</label>' +
+    '<input type="text" name="obs" maxlength="300" placeholder="Observação" value="' + esc(d.obs) + '" aria-label="Observação"><button type="submit" class="principal">Salvar</button><button type="button" id="desiste">Cancelar</button></form>';
+}
+async function manda(corpo, bom){
+  try { await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); editando = null; await abrir(J.ano); diz(bom, 'bom'); }
+  catch (e) { diz(e.message, 'erro'); try { await abrir(J.ano); } catch (x) {} }
+}
+const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button,a'); if (!b || !J) return;
+  if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }
+  else if (b.id === 'limpar') { filtro = null; pintar(); }
+  else if (b.id === 'desiste') { editando = null; pintar(); }
+  else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = +b.dataset.l; filtro = filtro && filtro.mes === m && filtro.linha === l ? null : { mes: m, linha: l }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
+  else if (b.dataset.ed) { editando = b.dataset.ed; pintar(); }
+  else if (b.dataset.tirar) { const d = acha(b.dataset.tirar); manda({ id: d.id, rev: d.rev, acao: 'tirar' }, 'tirado da lista: continua guardado, e volta por "arquivos tirados"'); }
+  else if (b.dataset.voltar) { const d = acha(b.dataset.voltar); manda({ id: d.id, rev: d.rev, acao: 'voltar' }, 'voltou pra lista'); }
+});
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest('form.ed'); if (!f) return; e.preventDefault(); const d = acha(f.dataset.id), v = (n) => f.elements[n].value;
+  manda({ id: d.id, rev: d.rev, acao: 'mudar', origem: v('origem'), tipo: v('tipo'), geral: f.elements.geral.checked, de: v('de') || null, ate: v('ate') || v('de') || null, obs: v('obs') }, 'mudado');
+});
+async function enviar(lista){
+  const todos = Array.from(lista).filter((a) => a.size > 0); if (!todos.length || enviando) return;
+  const res = []; let falha = ''; enviando = true; $('subir').disabled = true;
+  for (let i = 0; i < todos.length && !falha; i++) { const a = todos[i];
+    if (a.size > MAX) { res.push({ nome: a.name, situacao: 'recusado', erro: 'passa de 40 MB' }); continue; }
+    diz('guardando ' + (i + 1) + ' de ' + todos.length + '…');
+    try { const r = await api('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: a.name })) }, body: a }); res.push(...r.arquivos); }
+    catch (e) { if (/admin|servidor/.test(e.message)) falha = e.message; else res.push({ nome: a.name, situacao: 'recusado', erro: e.message }); }
+  }
+  enviando = false; $('arquivos').value = '';
+  const novos = res.filter((x) => x.situacao === 'guardado'), ja = res.filter((x) => x.situacao === 'ja'), ruins = res.filter((x) => x.situacao === 'recusado'), avisos = novos.filter((x) => x.avisos.length || (x.de === null && x.tipo !== 'documento'));
+  const anoNovo = novos.map((x) => x.de).filter(Boolean).sort().pop(); try { await abrir(anoNovo && !novos.some((x) => x.de && x.de.slice(0, 4) === J.ano) ? anoNovo.slice(0, 4) : J.ano); } catch (e) { falha = falha || e.message; }
+  const partes = [[novos.length, 'guardado', 'guardados'], [ja.length, 'já estava aqui', 'já estavam aqui'], [ruins.length, 'não entrou', 'não entraram']].filter(([q]) => q).map(([q, a, b]) => q + ' ' + (q === 1 ? a : b));
+  diz((falha ? falha + (partes.length ? '. Antes disso: ' : '') : '') + partes.join(', '), falha || ruins.length ? 'erro' : 'bom');
+  const linhas = ruins.map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.erro) + '</li>').concat(avisos.map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.avisos[0] || 'não sei de que mês é: diga no ✏️') + '</li>'), ja.filter((x) => x.tirado).map((x) => '<li>' + esc(x.nome) + ': já está guardado, em "arquivos tirados"</li>'));
+  $('resultado').hidden = !linhas.length; $('resultado').open = linhas.length <= 8; $('resultado').innerHTML = '<summary>' + linhas.length + (linhas.length === 1 ? ' arquivo pra olhar' : ' arquivos pra olhar') + '</summary><ul>' + linhas.slice(0, 200).join('') + '</ul>';
+}
+const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };
+$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
+addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
+abrir().then(() => diz('')).catch(erro);
+</script>
+</body>
+</html>
