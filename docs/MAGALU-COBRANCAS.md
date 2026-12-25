@@ -152,12 +152,14 @@ sempre baixar e armazenar".
    aceitarem o frete zero liquidado.
 5. Acertar as linhas já gravadas do histórico direto pelo cofre (sem refazer o mês pelo Bling) — é o que resgata de
    janeiro pra cá.
-6. A venda ainda não liquidada usar o motor (tarifa fixa, percentual do contrato, 4% abaixo de R$ 79, valor cheio por
-   produto × nível do mês) em vez da tabela antiga.
+6. ✅ em parte (25/12/2026): o FRETE da venda ainda não liquidada sai da regra (4% abaixo de R$ 79, tabela oficial × nível do mês). Falta a TARIFA
+   (percentual do contrato + fixa) da venda que a API ainda não conhece.
 7. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
-8. O frete PREVISTO do dashboard (`lib/checkout/magalu-frete.js`) passar pra tabela oficial e pro nível medido: ele ainda usa a tabela velha e
-   um nível fixo. (A tabela oficial entrou em `lib/magalu-cobrancas.js` em 25/12/2026.)
+8. ✅ O frete PREVISTO do dashboard pela tabela oficial e pelo nível MEDIDO nas vendas, uma regra só nos quatro lugares
+   (`lib/checkout/magalu-frete-pacote.js`, 25/12/2026). O nível salvo no ⚙️ só vale na loja sem venda que o mostre; sem nenhum dos dois, sem
+   desconto. A faixa de peso é a do último frete real de uma unidade do produto e, sem ele, a do cadastro do Bling. O previsto que já foi GRAVADO
+   no histórico pela regra velha fica até os itens 4 e 5. Falta a tela do ⚙️ dizer o nível medido (a rota `config-frete-magalu` já o devolve em `medido`).
 9. O cofre ler o relatório do Magalu direto do Financeiro (só as colunas de valor), quando a tela existir — depende do #1796.
 
 ## 6. Como conferir de novo

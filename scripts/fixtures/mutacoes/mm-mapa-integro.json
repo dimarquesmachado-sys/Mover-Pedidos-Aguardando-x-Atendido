@@ -1,0 +1,68 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex A038/A039: o mapa das etiquetas do Madeira",
+ "testes": [
+  "scripts/teste-mm-mapa-integro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o mapa do começo é regravado",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "    const lido = lerMapaEstado();\n    if (lido.estado === 'ilegivel')",
+   "para": "    const lido = { estado: 'ok', mapa: { byOrder: antes, byBatch: (lerMapa().byBatch || {}) } };\n    if (lido.estado === 'ilegivel')"
+  },
+  {
+   "nome": "m2 quem termina por último vale",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "const base = ant && ant.ts > vez ? ant : reg;",
+   "para": "const base = reg;"
+  },
+  {
+   "nome": "m3 confirma sem gravar",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "    if (!salvarMapa(m)) return {",
+   "para": "    if (!salvarMapa(m) && false) return {"
+  },
+  {
+   "nome": "m4 o ilegível vira vazio",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "    if (lido.estado === 'ilegivel') return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "m5 o erro de leitura vira arquivo novo",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "e && e.code === 'ENOENT' ? 'novo' : 'ilegivel'",
+   "para": "'novo'"
+  },
+  {
+   "nome": "m6 o estragado some sem cópia",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "      try { fs.renameSync(DATA_FILE, guardado);",
+   "para": "      try { "
+  },
+  {
+   "nome": "m7 sem cópia, apaga assim mesmo",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "      catch (e) { return { ok: false, motivo: 'estragado', erro: 'o mapa das etiquetas está estragado e não consegui guardar a cópia dele' }; }",
+   "para": "      catch (e) {}"
+  },
+  {
+   "nome": "m8 a rota responde sucesso na falha",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "        if (!r.ok) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "m9 lista no lugar do mapa é aceita",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "_objeto(m) && (m.byOrder == null || _objeto(m.byOrder))",
+   "para": "m && true"
+  },
+  {
+   "nome": "m10 escreve direto no arquivo",
+   "arquivo": "lib/checkout/mm-etiquetas.js",
+   "de": "require('../escrita-atomica').gravarAtomico(DATA_FILE, JSON.stringify(m)); return true;",
+   "para": "fs.writeFileSync(DATA_FILE, JSON.stringify(m)); return true;"
+  }
+ ]
+}

@@ -34,7 +34,7 @@ const URL_PADRAO = require('../lib/checkout/config-empresa').URL_SHOPEE_PADRAO;
   /* ── 1) a peça ── */
   {
     const visto = { vd: 0 };
-    const magInst = { magaluFreteSkuLer: () => 'ler', magaluFreteSkuGravar: () => 'gravar', magaluFreteProvisorio: () => 'prov', magaluFretePrevistoSku: () => 'prev', MAGALU_FRETE_TABELA: [] };
+    const magInst = { magaluFreteSkuLer: () => 'ler', magaluFreteSkuGravar: () => 'gravar', magaluFreteProvisorio: () => 'prov', magaluMedidaSku: () => 'prev', MAGALU_FRETE_TABELA: [] };
     const devolve = trocar({
       'fase-direta': { criarFaseDireta: (c) => { visto.fd = c; return async () => 'fase'; } },
       'magalu-frete': { criar: (c) => { visto.mag = c; return magInst; } },
@@ -168,7 +168,7 @@ const URL_PADRAO = require('../lib/checkout/config-empresa').URL_SHOPEE_PADRAO;
       assert.ok(!re.test(s), arq + ': sobrou o bloco à mão ' + re);
     }
     assert.ok(new RegExp("require\\('\\.\\./lib/checkout/vendas-dia-empresa'\\)\\.criar\\(\\{\\n  empresa: '" + emp + "',").test(s), arq + ': não monta a venda do dia pela peça');
-    assert.ok(s.includes('const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluFretePrevistoSku } = _rotVendas;'), arq + ': os mesmos nomes, da peça');
+    assert.ok(s.includes('const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluMedidaSku } = _rotVendas;'), arq + ': os mesmos nomes, da peça');
   }
   console.log('ok — a venda do dia da empresa é uma peça (lib/checkout/vendas-dia-empresa): a fase direta com o serviço da Shopee e o token do ML da configuração (as três leem o que liam, em 4.096 combinações de env), o frete da Magalu numa instância só, a venda do dia e a pesca das tarifas com o estado que volta; as três montam a peça');
   process.exit(0);
