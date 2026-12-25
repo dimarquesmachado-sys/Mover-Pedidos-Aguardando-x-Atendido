@@ -1,0 +1,158 @@
+{
+ "origem": "25/12/2026 — o relatório de vendas do Magalu subido no Financeiro alimenta o cofre (o dono: 'tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar'): a leitura, a prova, o cofre, as rotas e a tela",
+ "testes": [
+  "scripts/teste-magalu-relatorio-portal.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem uma coluna de dinheiro passa",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "DO_PEDIDO.every((k) => cab.has(k))",
+   "para": "DO_PEDIDO.some((k) => cab.has(k))"
+  },
+  {
+   "nome": "o dia 1o faz o arquivo ser do mes seguinte",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (por[u].size === 1 && por[u].has(u + '-01')) m.pop();",
+   "para": ""
+  },
+  {
+   "nome": "o desconto do item nao soma",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "ls.reduce((s, l) => s + cs",
+   "para": "[a].reduce((s, l) => s + cs"
+  },
+  {
+   "nome": "o que nao fecha entra",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (cancelado !== true && !fecha)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "tolerancia de um real",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "- liquido) <= 1;",
+   "para": "- liquido) <= 100;"
+  },
+  {
+   "nome": "sinal trocado passa",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "servicos <= 0 && tarifa <= 0 && (copart === null || copart <= 0) && ",
+   "para": ""
+  },
+  {
+   "nome": "sem pacotes vira nao cancelado",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "ps && !ps.some(Boolean) ? false : null",
+   "para": "!ps || !ps.some(Boolean) ? false : null"
+  },
+  {
+   "nome": "um pacote cancelado cancela o pedido",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "(ps && ps.every(Boolean))",
+   "para": "(ps && ps.some(Boolean))"
+  },
+  {
+   "nome": "previa troca o fechado",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (!ja || !ja.liquidado || reg.liquidado) por.set",
+   "para": "if (true) por.set"
+  },
+  {
+   "nome": "sem frete passa por liquidado",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "=== 'consolidado' && copart !== null",
+   "para": "=== 'consolidado'"
+  },
+  {
+   "nome": "valor estranho vira zero",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (n === null) throw new Error('um valor que não entendi numa coluna de dinheiro');",
+   "para": "if (n === null) return 0;"
+  },
+  {
+   "nome": "linha torta passa",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (l.length !== cab.length) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "linhas do mesmo pedido divergem caladas",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "some((c) => l[c] !== a[c]))) throw",
+   "para": "some((c) => l[c] !== a[c])) && false) throw"
+  },
+  {
+   "nome": "relatorio de outra empresa entra",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (de) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "refaz sempre",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "antes ? antes.chave === chave : !vivos.length",
+   "para": "!vivos.length && !antes"
+  },
+  {
+   "nome": "arquivo tirado conta",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "d.ext === 'csv' && !d.tirado",
+   "para": "d.ext === 'csv'"
+  },
+  {
+   "nome": "falha do disco marca como lido",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (!r.ok) return { ok: false, erro: d.nome + ': ' + r.erro };",
+   "para": "if (!r.ok) continue;"
+  },
+  {
+   "nome": "cancelado volta atras",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "outro.cancelado === true || (",
+   "para": "("
+  },
+  {
+   "nome": "desconto some com a API",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if (fica",
+   "para": "for (const c of ['dia']) if (fica"
+  },
+  {
+   "nome": "campo que falta parece mudanca",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "(a[c] === undefined ? null : a[c]) === (b[c] === undefined ? null : b[c])",
+   "para": "JSON.stringify([a[c]]) === JSON.stringify([b[c] === null ? 'x' : b[c]])"
+  },
+  {
+   "nome": "so le ao abrir a tela",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "' arquivos')); lerMagalu(); }",
+   "para": "' arquivos')); }"
+  },
+  {
+   "nome": "nao olha as outras empresas",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "outras: require('../empresas').lista().filter((x) => x !== eu)",
+   "para": "outras: []"
+  },
+  {
+   "nome": "empresa pelo id e nao pela loja",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "configCheckout(o.empresa).loja, l",
+   "para": "configCheckout(o.empresa).id, l"
+  },
+  {
+   "nome": "mes pelas datas de entrega",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (ext === 'csv' && MRP.tipoDe",
+   "para": "if (false && MRP.tipoDe"
+  },
+  {
+   "nome": "tela cala o que ficou de fora",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(m.nao_fecham ? t(",
+   "para": "(false ? t("
+  }
+ ]
+}

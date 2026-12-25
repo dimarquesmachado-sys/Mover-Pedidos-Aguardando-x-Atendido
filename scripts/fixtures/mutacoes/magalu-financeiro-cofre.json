@@ -97,26 +97,26 @@
   {
    "nome": "o que ficou não aprende o dia",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "      if (comp.dia == null && novo.dia != null) comp.dia = novo.dia;\n",
-   "para": ""
+   "de": "const comp = completar(Object.assign({}, atual), novo);",
+   "para": "const comp = Object.assign({}, atual);"
   },
   {
    "nome": "o que ficou não aprende o cancelado",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "      if (comp.cancelado == null && novo.cancelado != null) comp.cancelado = novo.cancelado;\n",
-   "para": ""
+   "de": "(fica.cancelado == null && outro.cancelado != null)",
+   "para": "false"
   },
   {
    "nome": "o novo perde o dia que já se sabia",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "    if (fica.dia == null && atual.dia != null) fica.dia = atual.dia;\n",
-   "para": ""
+   "de": "for (const c of ['dia', 'desconto_loja'",
+   "para": "for (const c of ['desconto_loja'"
   },
   {
    "nome": "o novo perde o cancelado que já se sabia",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "    if (fica.cancelado == null && atual.cancelado != null) fica.cancelado = atual.cancelado;\n",
-   "para": ""
+   "de": "const fica = completar(Object.assign({}, novo), atual);",
+   "para": "const fica = Object.assign({}, novo);"
   },
   {
    "nome": "o igual é regravado",
