@@ -218,8 +218,8 @@
   {
    "nome": "o preço não é arredondado na chave",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "return String(sku) + '|' + canal + '|' + (Math.round(Number(preco) * 100) / 100); }",
-   "para": "return String(sku) + '|' + canal + '|' + Number(preco); }"
+   "de": "'|' + (Math.round(Number(preco) * 100) / 100) + (cat ? '|' + cat : ''); }",
+   "para": "'|' + Number(preco) + (cat ? '|' + cat : ''); }"
   },
   {
    "nome": "o fundo mudo trava a fila",
@@ -322,6 +322,108 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio",
    "para": "cel._mcRelogio"
+  },
+  {
+   "nome": "2.1.39 a categoria não entra na chave da fila",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(Math.round(Number(preco) * 100) / 100) + (cat ? '|' + cat : ''); }",
+   "para": "(Math.round(Number(preco) * 100) / 100); }"
+  },
+  {
+   "nome": "2.1.39 a fila não manda a categoria ao fundo",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (item.cat) msg.categoria_ml = item.cat; p = mandar(msg);",
+   "para": "p = mandar(msg);"
+  },
+  {
+   "nome": "2.1.39 a categoria do ML vai na consulta de outro canal",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "var cat = canal === 'ml' && typeof categoriaML === 'string' &&",
+   "para": "var cat = typeof categoriaML === 'string' &&"
+  },
+  {
+   "nome": "2.1.39 a célula não repassa a categoria",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    }, categoriaML);",
+   "para": "    });"
+  },
+  {
+   "nome": "2.1.39 a categoria prevista sai sem o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "para": "letra"
+  },
+  {
+   "nome": "2.1.39 a do cadastro leva o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "para": "(c.sem_anuncio ? '\\u2248' : '') + letra"
+  },
+  {
+   "nome": "2.1.39 qualquer id vira código do ML",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "&& /^ML[A-Z]\\d{1,12}$/.test(String(v).trim()); };",
+   "para": "&& /\\d/.test(String(v).trim()); };"
+  },
+  {
+   "nome": "2.1.39 dois códigos diferentes no vínculo: usa o primeiro",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "return achados.length === 1 ? achados[0] : '';",
+   "para": "return achados.length ? achados[0] : '';"
+  },
+  {
+   "nome": "2.1.39 só os campos conhecidos são olhados",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    return achados.length === 1 ? achados[0] : '';",
+   "para": "    return '';"
+  },
+  {
+   "nome": "2.1.39 o fundo manda categoria torta",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "typeof categoriaML === 'string' && /^[A-Z]{3}\\d{1,12}$/.test(categoriaML) ? '&categoria_ml=' + categoriaML : '';",
+   "para": "categoriaML ? '&categoria_ml=' + categoriaML : '';"
+  },
+  {
+   "nome": "2.1.39 o fundo não manda a categoria",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "msg && msg.precos, msg && msg.categoria_ml);",
+   "para": "msg && msg.precos);"
+  },
+  {
+   "nome": "2.1.39 a cola não manda a categoria da célula",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(c.promo != null) ? c.promo : c.preco, c.catML || ''); };",
+   "para": "(c.promo != null) ? c.promo : c.preco, ''); };"
+  },
+  {
+   "nome": "2.1.39 a categoria trocada usa o id sem conferir",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraCategoriaMLDoVinculo({ idCategoria: lista[i].id }) : '';",
+   "para": "String(lista[i].id) : '';"
+  },
+  {
+   "nome": "2.1.39 o seletor não atualiza o código da categoria",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    row.p[mk].catML = catMLDaCategoria(mk, sel.value);\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.39 igualar não atualiza o código",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": " c.catML = catMLDaCategoria(mk, baseCat);",
+   "para": ""
+  },
+  {
+   "nome": "2.1.39 copiar não atualiza o código",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": " cd.catML = catMLDaCategoria(mk, cm.cat);",
+   "para": ""
+  },
+  {
+   "nome": "2.1.39 a grade não guarda o código da categoria marcada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": ",\n            catML: marcML[idLoja] || ''\n",
+   "para": "\n"
   }
  ]
 }
