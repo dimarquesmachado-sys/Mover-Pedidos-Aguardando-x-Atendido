@@ -2906,7 +2906,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     });
     var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(_filaDaMargem, el, row.sku, mk, (c.promo != null) ? c.promo : c.preco); };
     if (cel._mcRelogio) { clearTimeout(cel._mcRelogio); cel._mcRelogio = null; }
-    if (esperaMs > 0) { el.textContent = 'MC \u2026'; el.title = 'Margem de contribui\u00e7\u00e3o: calculando'; el.className = 'g-marg g-mc mc-falta'; cel._mcRelogio = setTimeout(ir, esperaMs); }
+    if (esperaMs > 0) { if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio = setTimeout(ir, esperaMs); }   /* a resposta do preço velho morre já */
     else ir();
   }
   function margemDeVerdadeNaGrade(wrap) {

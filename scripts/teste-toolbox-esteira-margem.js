@@ -141,10 +141,10 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const mensagens = [];
     const chromeFalso = { runtime: { lastError: null, sendMessage: (msg, cb) => { mensagens.push(msg); setImmediate(() => cb(RESP)); } } };
     const linhas = [{ sku: 'MARTELO', p: { 'Mercado Livre': { preco: 120, promo: 100 }, Shopee: { preco: 90 }, Amazon: { preco: 80 }, 'TikTok Shop': {} } }];
-    const cola = new Function('gradeDados', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'setTimeout', 'clearTimeout',
+    const cola = new Function('gradeDados', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'esteiraMargemEspera', 'setTimeout', 'clearTimeout',
       ct.slice(ini, fim) + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, margemDeVerdadeNaGrade: margemDeVerdadeNaGrade };');
     const relogios = [];
-    const c = cola(linhas, chromeFalso, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, () => {});
+    const c = cola(linhas, chromeFalso, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, () => {});
     const celula = (mk) => { const a = {}; const marg = { textContent: '+70%', title: '', className: 'g-marg', getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = String(v); } }; return { marg, dataset: { cellr: '0', cellmk: mk }, querySelector: (s) => (s === '.g-marg' ? marg : null) }; };
     const cels = ['Mercado Livre', 'Shopee', 'Amazon', 'TikTok Shop'].map(celula);
     c.margemDeVerdadeNaGrade({ querySelectorAll: (s) => (s === '.g-cell' ? cels : []) });
@@ -156,9 +156,19 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([cels[1].marg.textContent, relogios.length, relogios[0].ms, mensagens.length], ['MC …', 1, 700, 2], 'ao digitar: "MC …" na hora e a consulta só depois de 700 ms parado');
     relogios[0].f(); await new Promise((r) => setImmediate(r));
     assert.deepStrictEqual([mensagens[2].precos, cels[1].marg.textContent], [{ shopee: 95 }, 'R$ 28,00 · 28%']);
+    /* Codex #1805: a consulta do preço de 95 ainda está a caminho quando a pessoa digita 97 — a resposta velha NÃO pode
+       aparecer ao lado do preço novo durante os 700 ms de espera */
+    { const presas = []; const chromeLento = { runtime: { lastError: null, sendMessage: (msg, cb) => { presas.push(cb); } } };
+      const rel = []; const lento = cola(linhas, chromeLento, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, (f, ms) => { rel.push(f); return rel.length; }, () => {});
+      const cl = celula('Shopee'); lento.margemDeVerdadeNaCelula(cl, 0); assert.strictEqual(presas.length, 1);
+      linhas[0].p.Shopee.preco = 97; lento.margemDeVerdadeNaCelula(cl, 700);
+      presas[0](RESP); await new Promise((r) => setImmediate(r));
+      assert.strictEqual(cl.marg.textContent, 'MC …', 'a resposta do preço velho não é escrita enquanto a nova espera');
+      rel[0](); presas[1](RESP); await new Promise((r) => setImmediate(r));
+      assert.strictEqual(cl.marg.textContent, 'R$ 28,00 · 28%', 'a do preço novo é'); linhas[0].p.Shopee.preco = 95; }
     c.margemDeVerdadeNaCelula(null, 0); c.margemDeVerdadeNaGrade(null);   /* sem célula ou sem grade: não lança */
     /* sem a peça carregada (extensão velha em cache): a grade segue como antes, sem erro */
-    const semPeca = cola(linhas, chromeFalso, undefined, undefined, undefined, setTimeout, clearTimeout); const cs = celula('Shopee');
+    const semPeca = cola(linhas, chromeFalso, undefined, undefined, undefined, undefined, setTimeout, clearTimeout); const cs = celula('Shopee');
     semPeca.margemDeVerdadeNaCelula(cs, 0); assert.strictEqual(cs.marg.textContent, '+70%'); }
   /* nenhuma chave nem endereço do servidor na página do Bling: quem fala com o servidor é o fundo */
   const pagina = fs.readFileSync(path.join(DIR, 'ct-esteira-margem.js'), 'utf8');

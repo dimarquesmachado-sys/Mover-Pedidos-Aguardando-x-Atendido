@@ -101,6 +101,15 @@
 
   /* Escreve a margem numa célula da grade. `el` = o <span class="g-marg">; o pedido mais novo da célula vence (quem digita
      rápido não vê a resposta do preço anterior). Canal que a calculadora não conhece → devolve false e a célula fica como está. */
+  /* O preço MUDOU e a consulta nova ainda vai esperar a pessoa parar de digitar: a resposta que está a caminho é do preço
+     velho e não pode ser escrita ao lado do preço novo (Codex, #1805). A vez da célula sobe JÁ, não só quando a consulta sai. */
+  function esteiraMargemEspera(el) {
+    if (!el) return false;
+    el.setAttribute('data-mc-vez', String((Number(el.getAttribute('data-mc-vez')) || 0) + 1));
+    el.textContent = 'MC …'; el.title = 'Margem de contribuição: calculando'; el.className = 'g-marg g-mc mc-falta';
+    return true;
+  }
+
   function esteiraMargemNaCelula(fila, el, sku, nomeDoMarketplace, preco) {
     var canal = esteiraCanalDoMarketplace(nomeDoMarketplace);
     if (!el || !canal) return false;
@@ -124,6 +133,7 @@
   raiz.esteiraTextoDaMargem = esteiraTextoDaMargem;
   raiz.criarEsteiraMargem = criarEsteiraMargem;
   raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
+  raiz.esteiraMargemEspera = esteiraMargemEspera;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);

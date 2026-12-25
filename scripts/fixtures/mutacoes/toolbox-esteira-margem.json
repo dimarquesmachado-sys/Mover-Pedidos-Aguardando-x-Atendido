@@ -310,6 +310,18 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "Number(mes.slice(5, 7)) - 1 - n, 15));",
    "para": "Number(mes.slice(5, 7)) - 1 + n, 15));"
+  },
+  {
+   "nome": "a resposta do preço velho aparece durante a espera",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    if (!el) return false;\n    el.setAttribute('data-mc-vez', String((Number(el.getAttribute('data-mc-vez')) || 0) + 1));\n",
+   "para": "    if (!el) return false;\n"
+  },
+  {
+   "nome": "a espera não chama a peça que mata a resposta velha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio",
+   "para": "cel._mcRelogio"
   }
  ]
 }
