@@ -60,6 +60,7 @@ const SCOPES = (process.env.MAGALU_SCOPES
 /* 30/08: a lista vem de lib/empresas.js (env EMPRESAS) — antes era fixa aqui e empresa
    nova exigiria mexer no código. Getter porque a env pode mudar sem reiniciar o módulo. */
 const _empresas = require('../lib/empresas');
+const _leituraFin = require('../lib/magalu-financeiro-leitura');   /* 24/12/2026: o que cada transação do financeiro é */
 const EMPRESAS_VALIDAS = new Proxy([], { get(_, p) { const l = _empresas.lista(); return typeof l[p] === 'function' ? l[p].bind(l) : l[p]; } });
 
 // ── util de disco ────────────────────────────────────────────────────
@@ -1708,11 +1709,8 @@ ${andamento}
     }));
     const devolucao = resumo.filter(r => r.categoria === 'REFUND' || /refund|penalt/i.test(String(r.sub || '')));
     const frete = resumo.filter(r => r.categoria === 'SHIPPING_COST');
-    const saldo = txs.reduce((acc, t) => {
-      if (t.type === 'CREDIT') return acc + (t.value / (t.normalizer || 100));
-      if (t.type === 'DEBIT') return acc - (t.value / (t.normalizer || 100));
-      return acc;
-    }, 0);
+    const coparticipacao = resumo.filter(r => r.categoria === 'SHIPPING_SHARE');
+    const lido = _leituraFin.resumirTransacoes(txs);   /* 24/12/2026: a mesma leitura do dashboard */
 
     json(res, 200, {
       ok: true, empresa: emp, versao: VERSAO,
@@ -1720,8 +1718,10 @@ ${andamento}
       order_code: (alvo.extras && alvo.extras.order_code) || alvo.order_code || null,
       external_id: alvo.external_id || null,
       DEVOLUCAO: devolucao.length ? devolucao : 'nenhuma transação REFUND neste pedido',
-      FRETE: frete.length ? frete : 'nenhuma transação SHIPPING_COST',
-      saldo_liquido: Math.round(saldo * 100) / 100,
+      COPARTICIPACAO: coparticipacao.length ? coparticipacao : 'nenhuma transação SHIPPING_SHARE',
+      FRETE_DO_COMPRADOR: frete.length ? frete : 'nenhuma transação SHIPPING_COST',
+      repasse: lido.repasse,                 /* sem o frete do comprador — é o líquido do portal */
+      como_o_dashboard_le: lido,
       TODAS_TRANSACOES: resumo
     });
     return true;
@@ -1762,36 +1762,9 @@ ${andamento}
       return { status: r.status, j, t };
     }
 
-    // resume as transações de um pedido nos campos que o dashboard usa
-    function resumir(alvo) {
-      const txs = alvo.transactions || [];
-      let comissao = 0, mdr = 0, tarifa = 0, freteDebito = 0, freteCredito = 0, refund = 0, sale = 0;
-      for (const t of txs) {
-        const v = (t.value || 0) / (t.normalizer || 100);
-        const cat = t.category, sub = t.subcategory, tp = t.type;
-        if (cat === 'SALE') sale += v;
-        else if (cat === 'COMMISSION') comissao += v;   // SERVICE + TECHNOLOGY + FREIGHT
-        else if (cat === 'FEES' && sub === 'PAYMENT_PROCESSING') mdr += v;
-        else if (cat === 'FEES' && sub === 'PLATFORM') tarifa += v;
-        else if (cat === 'SHIPPING_COST') { if (tp === 'DEBIT') freteDebito += v; else if (tp === 'CREDIT') freteCredito += v; }
-        else if (cat === 'REFUND') refund += v;
-      }
-      const saldo = txs.reduce((a, t) => {
-        const v = (t.value || 0) / (t.normalizer || 100);
-        return t.type === 'CREDIT' ? a + v : (t.type === 'DEBIT' ? a - v : a);
-      }, 0);
-      return {
-        sale: Math.round(sale * 100) / 100,
-        comissao: Math.round(comissao * 100) / 100,   // comissão real total (serviço+tech)
-        mdr: Math.round(mdr * 100) / 100,
-        tarifa_fixa: Math.round(tarifa * 100) / 100,
-        frete_debito: Math.round(freteDebito * 100) / 100,   // frete que a Magalu cobra (inclui reverso)
-        frete_credito: Math.round(freteCredito * 100) / 100,
-        refund: Math.round(refund * 100) / 100,   // estorno de devolução (0 = sem devolução financeira)
-        saldo_liquido: Math.round(saldo * 100) / 100,
-        tem_devolucao: refund !== 0
-      };
-    }
+    /* 24/12/2026: quem lê as transações é a peça única (lib/magalu-financeiro-leitura) — a coparticipação é
+       SHIPPING_SHARE; SHIPPING_COST é o frete do comprador e não sai do repasse. */
+    const resumir = (alvo) => _leituraFin.resumirTransacoes(alvo && alvo.transactions);
 
     const MS_DIA = 86400000;
     const agora = Date.now();
@@ -1837,7 +1810,7 @@ ${andamento}
 
     json(res, 200, {
       ok: true, empresa: emp, versao: VERSAO,
-      pedidos: achados,   // { code: {comissao, mdr, tarifa_fixa, frete_debito, refund, saldo_liquido, tem_devolucao} }
+      pedidos: achados,   // { code: {comissao, mdr, tarifa_fixa, coparticipacao, frete_liquidado, frete_comprador, refund, repasse, …} } — lib/magalu-financeiro-leitura
       achados: Object.keys(achados).length,
       pedidos_faltando: [...codesPedidos].filter(c => !achados[c]),
       janelas_varridas: janelas

@@ -239,10 +239,14 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     corrige, manda medir de novo ou **troca no Bling** (só a medida; lida lá antes e depois; se a de lá já é outra, mostra qual e não troca
     às cegas). Se alguém mudar a medida no Bling depois, volta a valer a de lá
     quando a planilha exportada depois da troca for subida. (peso-medida-bling › trocarMedida; produto-nao-coube › mudouLa.)
-  - ⬜ **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
+  - ✅ (24/12) **as 2 vias** (o dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar … Usar o carrinho pras 2
     vias"): intercalar tarefas — na volta da separação, guardar no caminho o que está pra guardar (a devolução, o item solto). O
     carrinho é do picking (11/12, o dono: "O carrinho é mais picking. Qdo for recebimento de compra, aí é na empilhadeira, no palete
     aqui q a gente usa que é 1x1.2m"): a entrada da compra vai no palete de 1 × 1,2 m, na empilhadeira — não no carrinho.
+    Como ficou: ao abrir a lista (ou a parte), a tela de separar mostra **📥 Guardar no caminho: N produtos** (fechado, uma linha) — o que
+    está em 🚚 A guardar, vai **embaixo** e fica numa **rua por onde a lista ainda passa**: até 5 produtos, de até 10 peças e 15 kg cada. Não
+    entram a compra e a importação, a caixa fechada da reserva, o produto em 2+ volumes nem a devolução que a triagem não aprovou. O 📥 Guardar
+    abre já no produto e tem o ← de volta pra lista. É ajuda: não trava a separação. (lib/galpao-no-caminho.js; rota /guardar-no-caminho.)
   - (futuro, o dono: "Luz é mais pra frente") a luz em cada caixa do carrinho.
 - **A medida da caixa master** (passo 5a, 09/12, v138). O dono: "Não era ideal já pedir a medida da caixa mãe?"; "1x por
   produto, questao da cxa master. Qdo responde sim. Nao deixar pra depois"; "pode ter caixa master em tamanhos diferentes. Será
