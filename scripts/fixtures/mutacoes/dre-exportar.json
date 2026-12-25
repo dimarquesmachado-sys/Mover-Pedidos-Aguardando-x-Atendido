@@ -130,6 +130,12 @@
    "arquivo": "lib/dre-pdf.js",
    "de": "if (y - 12 < CHAO) folha(); ",
    "para": ""
+  },
+  {
+   "nome": "m23 valor enorme encosta no do lado",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "y - tam - 1, cabe, f,",
+   "para": "y - tam - 1, tam, f,"
   }
  ]
 }
