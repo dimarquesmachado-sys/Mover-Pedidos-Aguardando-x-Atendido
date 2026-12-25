@@ -44,8 +44,8 @@
   {
    "nome": "do_zero não ignora a pendente",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "const p = o.doZero ? null : pendente(reg, agora);",
-   "para": "const p = pendente(reg, agora);"
+   "de": "const pend = o.doZero ? null : pendente(reg, agora);",
+   "para": "const pend = pendente(reg, agora);"
   },
   {
    "nome": "o tiro pós-boot começa rodada nova sem pendente",
@@ -164,8 +164,8 @@
   {
    "nome": "a rota não passa o do_zero",
    "arquivo": "lib/checkout/rotas-painel-ml.js",
-   "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1' }",
-   "para": "{}"
+   "de": "{ doZero: (urlObj.searchParams.get('do_zero') || '') === '1', baixar:",
+   "para": "{ baixar:"
   },
   {
    "nome": "período sem as linhas em disco conta como feito",

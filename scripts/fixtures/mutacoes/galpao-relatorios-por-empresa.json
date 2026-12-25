@@ -159,6 +159,36 @@
    "arquivo": "lib/checkout/painel/relatorios-galpao.html",
    "de": "(!SAI.leituraDe(cResp, emp).lida || !viagensEmp)",
    "para": "(!viagensEmp)"
+  },
+  {
+   "nome": "m27 A029 a data de outra rua",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "        if (!dentro(c)) return;\n        /* (25/12, Codex A029",
+   "para": "        if (x.contado_em && String(x.contado_em) > r.contado) r.contado = String(x.contado_em);\n        if (!dentro(c)) return;\n        /* (25/12, Codex A029"
+  },
+  {
+   "nome": "m28 A029 o defeito do galpão todo",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "if (defeito[c]) { if (!dentro(c)) return; if",
+   "para": "if (defeito[c]) { if"
+  },
+  {
+   "nome": "m29 A030 o volume com 4 casas",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": "var CASAS_M3 = 9;",
+   "para": "var CASAS_M3 = 4;"
+  },
+  {
+   "nome": "m30 A030 os zeros do fim",
+   "arquivo": "lib/checkout/painel/relatorio-estoque-galpao.js",
+   "de": ".replace(/\\.?0+$/, '')",
+   "para": ""
+  },
+  {
+   "nome": "m31 A031 as listas sem dizer de quem",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "listas ? { listas: quantas[l.id] || 0 } : {}",
+   "para": "{}"
   }
  ]
 }
