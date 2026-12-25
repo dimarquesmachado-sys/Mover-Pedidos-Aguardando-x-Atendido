@@ -340,6 +340,10 @@ const ped = (id, itens) => ({ id, numero: 'N' + id, marketplace: 'ml', itens });
       /* a quantidade mudou enquanto perguntava, ou outro pedido foi aberto: não conta sozinho */
       X.velha(); X.R.ctx.onScan('P1'); X.qtd.value = '5'; await espera(); assert.deepStrictEqual([X.n(), X.aviso()], [[3, 0], '⚠️ a quantidade mudou enquanto conferia a caixa — bipe de novo']);
       X.velha(); X.R.ctx.onScan('P1'); X.R.ctx.pedidoAtual = { bling_id: '7', unidades: [{ bipado: 0 }] }; await espera(); assert.deepStrictEqual([X.n(), X.R.ctx.pedidoAtual.unidades[0].bipado], [[3, 0], 0], 'outro pedido na tela'); }
+    /* (Codex no #1804) a resposta que demora mais que o intervalo: o bipe repetido conta — não pergunta de novo sem fim */
+    { const X = await monta([cx(1, 'L:0')]); await X.bipe('CAR-1-01'); X.velha(); const n = X.R.pedidos.length, api0 = X.R.ctx.api;
+      let k = 0; const D = Date.now(); X.R.ctx.Date = { now: () => D + k * 6000 }; X.R.ctx.api = async (u) => { k++; return k > 5 ? new Promise(() => {}) : api0(u);   /* (sem fim: para aqui, e o teste acusa) */  };
+      await X.bipe('P1'); assert.deepStrictEqual([X.n(), X.R.pedidos.length - n], [[1, 0], 1], '⚠️ demorou 6 s: uma pergunta, e contou'); }
     /* uma caixa A MAIS (o resto noutra lista) e a 🔓 liberada: o contado fica; a a mais é pedida. A lista fechada não pergunta */
     { const X = await monta([cx(1, 'L:0')]); await X.bipe('CAR-1-01'); await X.bipe('P1');
       X.velha(); X.caixas = [cx(1, 'L:0', { liberada: { quem: 'bia' } }), Object.assign(cx(2, 'M:0'), { caixa: 'CAR-2-02', carrinho: 2 })]; await X.bipe('P1');

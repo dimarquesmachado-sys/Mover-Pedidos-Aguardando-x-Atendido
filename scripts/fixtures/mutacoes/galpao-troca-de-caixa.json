@@ -136,6 +136,12 @@
    "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
    "de": "caixaRecusadaNaFinalizacao(ped, r); return false;",
    "para": "return false;"
+  },
+  {
+   "nome": "v14 (Codex #1804) o intervalo conta da pergunta, não da resposta",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "ped._caixasPend = false; ped._caixasEm = Date.now();",
+   "para": "ped._caixasPend = false;"
   }
  ]
 }
