@@ -77,6 +77,16 @@ const PEND = { geracao: 'g1', sincronizado: false, sync_tentado: true };
       m.consulta = async () => { if (!env) { env = m.enviar('g1'); await dorme(1); return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; } };
       const r = await m.reabrir(); await env;
       assert.deepStrictEqual([r.ok, m.naFila(), m.sit[7], m.movidas], [true, false, A, [V, A]], '⚠️ ' + emp + ': o envio que começou durante a consulta é visto: ' + JSON.stringify(r)); }
+    /* ═══ E2 ═══ o envio começa E TERMINA durante a consulta (e o ciclo grava "sincronizado"): a resposta velha (ATENDIDO) não vale */
+    { const m = novo(PEND, A); let feito = false;
+      m.consulta = async () => { if (!feito) { feito = true; await m.enviar('g1'); m.disco[CF]['7'].sincronizado = true; return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; } };
+      const r = await m.reabrir();
+      assert.deepStrictEqual([r.ok, m.naFila(), m.sit[7], m.movidas], [true, false, A, [V, A]], '⚠️ ' + emp + ': o envio que terminou durante a consulta é visto: ' + JSON.stringify(r)); }
+    /* o mesmo, mas o resultado do envio se perdeu (nada gravado na fila): só o registro de "terminou" salva */
+    { const m = novo(PEND, A); let feito = false;
+      m.consulta = async () => { if (!feito) { feito = true; await m.enviar('g1'); return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; } };
+      const r = await m.reabrir();
+      assert.deepStrictEqual([r.ok, m.naFila(), m.sit[7], m.movidas], [true, false, A, [V, A]], '⚠️ ' + emp + ': envio concluído sem registro, durante a consulta: ' + JSON.stringify(r)); }
     /* ═══ F ═══ */
     { const m = novo({ geracao: 'g1', sincronizado: false, sync_tentado: false }, A), r = await m.reabrir();
       assert.deepStrictEqual([r.ok, m.naFila(), m.consultas, m.movidas], [true, false, 0, []], emp + ': nunca enviado: sem consulta'); }

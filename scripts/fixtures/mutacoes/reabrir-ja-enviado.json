@@ -71,6 +71,18 @@
    "para": ""
   },
   {
+   "nome": "r13 o envio que terminou durante a consulta não é visto",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if ((_terminados.get(kT) || 0) !== terminadosAntes) continue;",
+   "para": "    if (false) continue;"
+  },
+  {
+   "nome": "r14 nem o envio concluído nem a fila relida valem",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if ((_terminados.get(kT) || 0) !== terminadosAntes) continue;   /* um envio começou E terminou durante a consulta: a resposta pode ser velha */\n    const e2 = (readJson(arquivo, {}) || {})[String(id)];\n    if (!e2 ||",
+   "para": "    const e2 = e;\n    if (false &&"
+  },
+  {
    "nome": "r12 a recusa segue adiante",
    "arquivo": "lib/checkout/rotas-comuns.js",
    "de": "        if (q.acao === 'recusar') {",
