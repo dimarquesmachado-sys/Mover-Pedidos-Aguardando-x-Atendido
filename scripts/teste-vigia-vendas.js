@@ -77,6 +77,10 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     const r = await trocarPeriodoHistorico({ empresa: 'amb', de: '2026-08-22', ate: '2026-08-22', supaReq: (e, m, c, x) => (/^rpc/.test(c) ? { ok: false, status: 400, body: '' } : b.req(e, m, c, x)), esperadas: 1, dorme: async () => {},
       lerLotes: async function* () { yield [L('5001', '1563000000000001', 'magalu', '2026-08-22')]; } });
     assert.ok(!r.ok && !r.copias && b.hist.length === n0); }
+  { /* mais de 1.000 linhas de fora: o pedido na virada da página é lido inteiro, senão pareceria valer menos (Codex #1886) */
+    const b = banco(Array.from({ length: 980 }, () => L('6000', 'SHOPEE1000', 'shopee', '2026-12-08', { valor_produto: 1 })).concat(Array.from({ length: 40 }, () => L('ML-2000000000000001', '2000000000000001', 'ml', '2026-12-08', { valor_produto: 1 }))));
+    await trocar(b, [L('6000', 'SHOPEE1000', 'shopee', '2026-12-10', { valor_produto: 980 }), L('5001', '2000000000000001', 'ml', '2026-12-10', { valor_produto: 15 })], '2026-12-10', '2026-12-10');
+    assert.deepStrictEqual([b.hist.filter((l) => l.numero_pedido === '6000').length, b.hist.filter((l) => /^ML-/.test(l.numero_pedido)).length], [1, 40]); }
   { /* muitos pedidos: em lotes, e o do último lote também é conferido */
     const novas = Array.from({ length: 130 }, (_, i) => L(String(6000 + i), 'SHOPEE' + (1000 + i), 'shopee', '2026-12-10'));
     const b = banco([L('6129', 'SHOPEE1129', 'shopee', '2026-12-08')]); await trocar(b, novas, '2026-12-10', '2026-12-10'); assert.strictEqual(b.hist.length, 130); }

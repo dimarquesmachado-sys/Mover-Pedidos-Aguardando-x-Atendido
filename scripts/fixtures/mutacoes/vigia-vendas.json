@@ -230,7 +230,7 @@
    "nome": "v38 não li vira tudo certo",
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "if (!l) throw new Error('não li o histórico de vendas');",
-   "para": "if (!l) return out;"
+   "para": "if (!l) return [];"
   },
   {
    "nome": "v39 parado nunca avisa",
