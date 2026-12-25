@@ -27,6 +27,18 @@
    "arquivo": "lib/checkout/ciclo-empresa.js",
    "de": "{ ok = false; console.log('[' + LOG + '] página ' + pagina + ' tentativa ' + tent + ': o Bling respondeu sem",
    "para": "{ ok = false; tent = 9; console.log('[' + LOG + '] página ' + pagina + ' tentativa ' + tent + ': o Bling respondeu sem"
+  },
+  {
+   "nome": "y5 (A158) a limpeza leva quem ainda está em ATENDIDO",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "      if (emAtendido && emAtendido.has(String(id))) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "y6 (A158) a limpeza roda com a lista pela metade",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "      if (listaOk && listaCompleta) purgar(man,",
+   "para": "      if (listaOk) purgar(man,"
   }
  ]
 }
