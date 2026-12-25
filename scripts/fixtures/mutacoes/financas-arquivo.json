@@ -6,6 +6,12 @@
  ],
  "mutacoes": [
   {
+   "nome": "m-d a data por extenso (t=d) da planilha é ignorada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "tipo === 'inlineStr' || tipo === 'str' || tipo === 'd')",
+   "para": "tipo === 'inlineStr' || tipo === 'str')"
+  },
+  {
    "nome": "m1 o mesmo conteúdo entra duas vezes",
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (igual) return { ok: true, doc: igual, ja: true };",
