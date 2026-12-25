@@ -98,7 +98,7 @@
   {
    "nome": "m16 a tela oferece em mês aberto",
    "arquivo": "lib/checkout/painel/dre.html",
-   "de": "!d.em_andamento && d.presumido.revisao",
+   "de": "!d.em_andamento && !d.fechado && d.presumido.revisao",
    "para": "d.presumido.revisao"
   },
   {
