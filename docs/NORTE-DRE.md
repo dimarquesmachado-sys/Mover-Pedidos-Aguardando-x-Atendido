@@ -261,3 +261,18 @@ Ainda aberto, com a contabilidade:
    INCLUINDO o imposto pago na importação; com o custo SEM esse imposto, vale o percentual cheio da nota. Trocar um pelo outro conta o
    crédito duas vezes. A contabilidade diz qual dos dois antes do código.
 8. **CMV (D9):** pelo custo da venda ou por compras + variação de estoque.
+
+## A auditoria do Codex de 25/12/2026 (17 itens): por onde vai
+
+O dono pôs esta frente pra coordenar os itens 01 a 17. Um PR por etapa, com o teste do cenário de cada item confirmado:
+
+| Etapa | Itens | Estado |
+|---|---|---|
+| 1. Fechamento confiável | 02 (fechar números que ninguém conferiu), 03 (a tela aberta com número velho), 12 (a receita do ano do IRPJ/CSLL cortada no limite de leitura) | **entregue** (25/12): fechar exige a `versao` do que a tela mostrou; a tela relê ao voltar pra ela e diz o que mudou; a receita do ano é lida mês a mês e mês ilegível é "sem dado" |
+| 1b. Mês incompleto | 04 | espera o dono: fechar "com ressalva", com o motivo escrito, ou só travar |
+| 2. Lançamentos | 05, 10 e o resto do 15 | a fazer |
+| 3. Tributos | 01, 06, 07, 11 | a fazer (o 06 depois do `imposto_por_tipo` no `/ml-billing-resumo`; o 07 tem pergunta pra contabilidade) |
+| 4. Financeiro | 17 e a F2 em diante (`docs/NORTE-FINANCAS.md`) | a fazer |
+| 5. Com a contabilidade | 08, 09 | por último |
+
+Já resolvidos antes: 13, 14, 16 e metade do 15.

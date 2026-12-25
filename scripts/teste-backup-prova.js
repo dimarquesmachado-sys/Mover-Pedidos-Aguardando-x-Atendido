@@ -52,12 +52,16 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     grava(C + 'dre-fechados/2026-10.json', fechado); assert.strictEqual(DF.ler(dir, '2026-10').versoes, 1, 'o mês fechado do teste é válido pra tela');
     { const c = path.join(dir, 'dre-config.json'), l = DC.ler(c), s = DC.salvar(c, { revisao: l.revisao, config: l.config }, 'diego', T); assert.ok(s.ok, s.erro); } grava(C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":1}\nC2\tautorizada\t{"v":2}\nC3\tcorta'); grava(C + 'dre-notas/eventos.txt', 'C1\t110111-1\t{}\n');
     const ext = Buffer.from('extrato do banco'); { const g = FA.guardar(dir, { ok: true, nome: 'extrato.pdf', ext: 'pdf', sha: sha(ext), de: '2026-10', ate: '2026-10', geral: false, origem: 'banco-do-brasil', tipo: 'extrato', avisos: [] }, ext, 'diego', T); assert.ok(g.ok && g.doc.id === 'F1', g.erro); }
+    /* a cópia do Devoluções que está no /data vai junto e também é aberta */
+    const gzD = require('zlib').gzipSync('{"id":1}\n'), cD = 'backup-devolucoes/2026-12-25T06-30-00/';
+    grava(cD + 'good/recados.jsonl.gz', gzD); grava(cD + 'manifesto.json', { manifesto: { erros: [], empresas: { good: { recados: { linhas: 1 } } } }, arquivos: { 'good/recados.jsonl.gz': { bytes: gzD.length, sha: sha(gzD) } } });
     await espera(30);
 
     /* A. a rotina da noite: sobe e PROVA. Tudo voltou, e os números do dinheiro são ditos */
     const b = await mod.rotinas.rodarBackup(); assert.ok(b.ok, b.erro);
     let p = E.ler().prova;
     assert.strictEqual(p.ok, true, JSON.stringify(p));
+    assert.deepStrictEqual(p.devolucoes, { copias: 1, ultima: '2026-12-25T06-30-00', tabelas: 1, linhas: 1 });
     assert.deepStrictEqual([p.copia, p.completa, p.faltando, p.diferentes, p.erros], ['prova-backup-' + b.arquivo.match(/\d{4}-\d{2}-\d{2}/)[0] + '.tar.gz.enc', true, 0, 0, []], 'a completa (nunca a essencial, mesmo mais nova)');
     assert.deepStrictEqual(p.empresas, { ambtotal: { lancamentos: 1, anexos: 1, meses_fechados: 1, notas: 2, documentos_financeiro: 1 }, good: { lancamentos: 0, anexos: 0, meses_fechados: 0, notas: 0, documentos_financeiro: 0 } });
     assert.ok(p.comparados >= 10 && p.arquivos >= 10, 'comparou o disco todo: ' + p.comparados);

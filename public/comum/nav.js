@@ -198,16 +198,21 @@
       bar.appendChild(al);
     }).catch(function () { /* silencioso: aviso é bônus, nunca atrapalha a barra */ });
 
-    /* 25/12 - O BACKUP PARADO: a última cópia era de 40 dias antes e nada avisava. Some sozinho quando uma cópia der certo. */
-    fetch(HOST_NAV + '/diagnostico/backup/alerta').then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.alerta) return;
-      var bk = document.createElement('span');
-      bk.className = 'aviso-backup';
-      bk.textContent = '⚠️ Backup ' + ({ falhou: 'falhou', nao_restaura: 'não restaura', sem_prova: 'sem prova de que restaura' }[j.motivo] || 'parado') + (j.dias > 0 ? ' · ' + j.dias + (j.dias === 1 ? ' dia' : ' dias') + ' sem cópia' : '');
-      bk.title = (/^(nao_restaura|sem_prova)$/.test(j.motivo) ? 'A cópia sai, mas a conferência de que ela volta não passou.' : 'A cópia de segurança dos dados não está saindo.') + ' O motivo está em /backup-github/health (com a ADMIN_KEY).';
-      bk.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;background:#b91c1c;color:#fff;font-weight:bold;';
-      bar.appendChild(bk);
-    }).catch(function () { /* silencioso */ });
+    /* 25/12 - O BACKUP PARADO: a última cópia era de 40 dias antes e nada avisava. Some sozinho quando uma cópia der certo.
+       O do Devoluções responde no host dele; "fora" = a cópia dele não está saindo do Supabase. */
+    function avisoDeBackup(url, nome, onde) {
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.alerta) return;
+        var bk = document.createElement('span');
+        bk.className = 'aviso-backup';
+        bk.textContent = '⚠️ Backup ' + nome + ({ falhou: 'falhou', nao_restaura: 'não restaura', sem_prova: 'sem prova de que restaura', fora: 'não está saindo do Supabase' }[j.motivo] || 'parado') + (j.dias > 0 ? ' · ' + j.dias + (j.dias === 1 ? ' dia' : ' dias') + ' sem cópia' : '');
+        bk.title = (/^(nao_restaura|sem_prova)$/.test(j.motivo) ? 'A cópia sai, mas a conferência de que ela volta não passou.' : 'A cópia de segurança dos dados não está saindo.') + ' O motivo está em ' + onde;
+        bk.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;background:#b91c1c;color:#fff;font-weight:bold;';
+        bar.appendChild(bk);
+      }).catch(function () { /* silencioso */ });
+    }
+    avisoDeBackup(HOST_NAV + '/diagnostico/backup/alerta', '', '/backup-github/health (com a ADMIN_KEY).');
+    avisoDeBackup(DEV_HOST + '/api/backup-alerta', 'do Devoluções ', DEV_HOST + '/health');
 
     /* Canário dos módulos de extensão: amarelo (atenção), distinto do vermelho de token.
        Só acende pra módulo que TINHA rotina e ficou mudo — o padrão silencioso que fez o
