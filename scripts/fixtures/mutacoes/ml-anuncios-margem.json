@@ -256,6 +256,96 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (denovo) setTimeout(",
    "para": "if (false) setTimeout("
+  },
+  {
+   "nome": "flex: usa a média do que o ML paga",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "ate79: [7.99, 11.99]",
+   "para": "ate79: [9.99, 9.99]"
+  },
+  {
+   "nome": "flex: o imposto não pega no frete do comprador",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "barato && x.frete_gratis !== true ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "flex: sem saber do frete grátis, a conta otimista",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "x.frete_gratis !== true ?",
+   "para": "x.frete_gratis === false ?"
+  },
+  {
+   "nome": "flex: a faixa de R$ 79 entra na barata",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "const barato = x.preco < PISO_FLEX",
+   "para": "const barato = x.preco <= PISO_FLEX"
+  },
+  {
+   "nome": "flex: a tarifa da coleta no lugar da dele",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "LEITURA.chaveTarifa(a, 'self_service')]",
+   "para": "LEITURA.chaveTarifa(a)]"
+  },
+  {
+   "nome": "flex: o motoboy da empresa é ignorado",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "motoboy: o.motoboy == null ? 12 : o.motoboy",
+   "para": "motoboy: 12"
+  },
+  {
+   "nome": "flex: aparece em anúncio que não entrega por ele",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (a.flex === true || a.logistica === 'self_service') {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "flex: a leitura não pede a tarifa dele",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "a.flex === true && a.logistica !== 'self_service' ? [a.logistica, 'self_service'] : [a.logistica]",
+   "para": "false ? [a.logistica, 'self_service'] : [a.logistica]"
+  },
+  {
+   "nome": "mínima: a em reais não vale",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "(o.piso_rs != null && m.mc < o.piso_rs)",
+   "para": "false"
+  },
+  {
+   "nome": "mínima: a de outra empresa vale",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "_canon(bruto.empresa) && _canon(bruto.empresa) === _canon(empresa)",
+   "para": "true"
+  },
+  {
+   "nome": "mínima: grava por cima de arquivo com erro",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "if (!validar(atual, { empresa: o.empresa }).ok) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "mínima: apaga o resto da configuração",
+   "arquivo": "lib/agente-preco-config.js",
+   "de": "Object.assign({}, atual, { empresa: atual.empresa || dono,",
+   "para": "Object.assign({}, { modo: 'desligado' }, { empresa: atual.empresa || dono,"
+  },
+  {
+   "nome": "mínima: qualquer um grava",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "p === PREFIXO + '/agentes-margem-minima') {\n      if (!adm)",
+   "para": "p === PREFIXO + '/agentes-margem-minima') {\n      if (false)"
+  },
+  {
+   "nome": "mínima: outro site grava",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (_csrfN)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "mínima: campo vazio vira zero",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "? Number(t) : null; };\n      if (!_dirN)",
+   "para": "? Number(t) : 0; };\n      if (!_dirN)"
   }
  ]
 }
