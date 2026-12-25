@@ -92,6 +92,35 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     const g3 = pidDe('g3.pid');
     try { mae.kill('SIGTERM'); assert.strictEqual(await saiu, 143, 'interrompida: tem que sair dizendo que foi (143)'); assert.ok(await sumiu(g3), 'a bateria interrompida deixou o servidor do teste vivo'); }
     finally { try { process.kill(g3, 'SIGKILL'); } catch (e) { /* já saiu */ } }
+    /* Codex #1898: bateria dentro de bateria (duas camadas) — parada a de fora, no prazo ou interrompida, ninguém de dentro fica vivo */
+    { const bat = JSON.stringify(path.join(__dirname, 'verifica-bateria.js'));
+      const camada = (arq, dentro) => fs.writeFileSync(path.join(tmp, arq), "require(" + bat + ").rodarBateria([{dir:" + JSON.stringify(tmp) + ",nome:" + JSON.stringify(dentro) + "}],{n:1,prazoMs:60000,log(){},falha(){}});");
+      const pronto = async (arq) => { for (let i = 0; i < 300 && !(fs.existsSync(path.join(tmp, arq)) && pidDe(arq)); i++) await new Promise((r) => setTimeout(r, 20)); return pidDe(arq); };
+      for (const [k, como] of [['p', 'prazo'], ['s', 'sinal']]) {
+        const eu = "require('fs').writeFileSync(" + JSON.stringify(path.join(tmp, k + '-teste.pid')) + ",String(process.pid));";
+        fs.writeFileSync(path.join(tmp, 'teste-' + k + '3.js'), eu + abre(k + '-servidor.pid', 'setInterval(()=>{},1000);'));
+        camada('teste-' + k + '2.js', 'teste-' + k + '3.js'); camada('teste-' + k + '1.js', 'teste-' + k + '2.js');
+        const item = { dir: tmp, nome: 'teste-' + k + '1.js' };
+        let dentro = [];
+        if (como === 'prazo') {
+          const f = []; const roda = B.rodarBateria([item], { n: 1, prazoMs: 3000, log: () => {}, falha: (m) => f.push(m) });
+          dentro = [await pronto(k + '-teste.pid'), await pronto(k + '-servidor.pid')]; await roda;
+          assert.ok(f.length === 1 && /parado/.test(f[0]), 'a de fora estourou o prazo: ' + JSON.stringify(f));
+        } else {
+          const fora = spawn(process.execPath, ['-e', "require(" + bat + ").rodarBateria([" + JSON.stringify(item) + "],{n:1,prazoMs:60000,log(){},falha(){}});"], { stdio: 'ignore' });
+          const saiuFora = new Promise((r) => fora.on('exit', (c) => r(c)));
+          dentro = [await pronto(k + '-teste.pid'), await pronto(k + '-servidor.pid')];
+          fora.kill('SIGINT'); assert.strictEqual(await saiuFora, 130, 'Ctrl+C: sai com 130');
+        }
+        try { for (const p of dentro) assert.ok(await sumiu(p), como + ': parada a bateria de fora, o processo de dentro (' + p + ') continua vivo'); }
+        finally { for (const p of dentro) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
+      } }
+    /* a lista: quem terminou sai dela (o número do processo pode voltar em outro) */
+    { const arq = path.join(tmp, 'lista.grupos'); fs.writeFileSync(arq, '+11\n+12\n-11\nlixo\n+13'); assert.deepStrictEqual(B.gruposAbertos(arq), [12, 13]); assert.deepStrictEqual(B.gruposAbertos(arq + '.nao-existe'), []);
+      const antesG = process.env.BATERIA_GRUPOS, meu = path.join(tmp, 'meu.grupos'); fs.writeFileSync(path.join(tmp, 'teste-rapido.js'), '');
+      try { process.env.BATERIA_GRUPOS = meu; await B.rodarBateria([{ dir: tmp, nome: 'teste-rapido.js' }], { n: 1, log: () => {}, falha: (m) => { throw new Error(m); } }); }
+      finally { if (antesG === undefined) delete process.env.BATERIA_GRUPOS; else process.env.BATERIA_GRUPOS = antesG; }
+      assert.ok(/^\+(\d+)\n-\1\n$/.test(fs.readFileSync(meu, 'utf8')), 'o teste que terminou tem que sair da lista: ' + JSON.stringify(fs.readFileSync(meu, 'utf8'))); }
     assert.deepStrictEqual([process.listenerCount('SIGINT'), process.listenerCount('SIGTERM')], [0, 0], 'terminada, a bateria devolve os sinais');
   }
   /* o verifica usa a peça */

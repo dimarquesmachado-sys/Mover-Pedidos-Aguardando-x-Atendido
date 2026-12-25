@@ -73,8 +73,8 @@
   {
    "nome": "nem no prazo nem no fim o grupo sai",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "if (GRUPO && filho.pid) process.kill(-filho.pid, 'SIGKILL'); else filho.kill('SIGKILL');",
-   "para": "filho.kill('SIGKILL');"
+   "de": "process.kill(-pid, 'SIGKILL');",
+   "para": "process.kill(pid, 'SIGKILL');"
   },
   {
    "nome": "o que o teste esqueceu aberto fica",
@@ -93,6 +93,24 @@
    "arquivo": "scripts/verifica-bateria.js",
    "de": "process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper);",
    "para": ""
+  },
+  {
+   "nome": "os de dentro não são parados",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "for (const pid of gruposAbertos(filho.arquivoGrupos)) mata(pid);",
+   "para": ""
+  },
+  {
+   "nome": "só o nível de cima fica sabendo",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "deCima.concat(grupos).join(path.delimiter)",
+   "para": "grupos"
+  },
+  {
+   "nome": "quem terminou fica na lista",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "anotar(deCima, '-' + filho.pid);",
+   "para": ";"
   }
  ]
 }
