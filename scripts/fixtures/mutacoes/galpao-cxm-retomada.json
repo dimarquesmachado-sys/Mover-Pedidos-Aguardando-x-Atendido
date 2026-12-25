@@ -135,8 +135,8 @@
   {
    "nome": "h1 a tela não guarda antes de mandar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "      if (!Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } })) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
-   "para": "      msg('msgNova', 'cadastrando…');"
+   "de": "      if (guardou !== true) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg(",
+   "para": "      msg("
   },
   {
    "nome": "h2 sem resposta volta a dizer nada foi cadastrado",
@@ -375,14 +375,14 @@
   {
    "nome": "h12 (13/12) a tela manda mesmo sem conseguir guardar o envio",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
-   "para": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); } msg('msgNova', 'cadastrando…');"
+   "de": "Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
+   "para": "Pendente.SEM_GUARDA, 'erro'); } msg('msgNova', 'cadastrando…');"
   },
   {
    "nome": "h13 (13/12) a tela não diz por que não mandou",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "})) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');",
-   "para": "})) { return; } msg('msgNova', 'cadastrando…');"
+   "de": "if (guardou !== true) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; }",
+   "para": "if (guardou !== true) { return; }"
   },
   {
    "nome": "c20 (13/12) sem guardar, o módulo diz que guardou",

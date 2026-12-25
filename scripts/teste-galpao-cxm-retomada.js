@@ -203,13 +203,36 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     respostas[p0] = { ok: true, estado: 'feito', nova: 'CXM-000009', novas: ['CXM-000009'] };
     P.abrir(ch, (o) => { visto = o; }); await esperar(); await esperar();
     assert.ok(visto.pedido !== p0 && /^cx/.test(visto.pedido) && /foi gravado: CXM-000009/.test(visto.texto) && /OUTRA caixa igual/.test(visto.texto) && P.lista().length === 0, 'feito: diz qual, e libera um envio NOVO (outra caixa igual de propósito)');
-    /* 14/12 (revisão do Codex de 14/12, R05) NA HORA DE ENVIAR: `outro` lê o aparelho de novo — o envio guardado deste produto que não
+    /* 14/12 (revisão do Codex de 14/12, R05) NA HORA DE ENVIAR: `antes` lê o aparelho de novo — o envio guardado deste produto que não
        é o do quadro (o de outra aba; o que a abertura não leu) aparece; o do próprio quadro, outro produto ou outra tela, não */
     { P.antes({ pedido: 'cxabaA00001', chave: ch, rotulo: 'G1 (aba A)', campos: { pecas: 12 } });
-      const ox = P.outro('cxabaB00001', ch);
-      assert.deepStrictEqual([ox && ox.pedido, P.outro('cxabaA00001', ch), P.outro('cxabaB00001', P.chave('G9', 'good')), P.outro('cxabaB00001', P.chave('g1', ''))], ['cxabaA00001', null, null, null],
-        'o de outra aba aparece; o do próprio quadro, o de outro produto e o de outra dona, não');
-      global.MOD = '/outra-tela'; assert.strictEqual(P.outro('cxabaB00001', ch), null, 'o de outra tela (o mesmo endereço) não'); delete global.MOD;
+      const B = (x) => P.antes(Object.assign({ pedido: 'cxabaB00001', chave: ch, rotulo: 'G1 (aba B)' }, x)), la = () => JSON.parse(loja.cxm_pendentes).map((x) => x.pedido);
+      assert.deepStrictEqual([B(), la(), B({ pedido: 'cxabaA00001' }), B({ chave: P.chave('G9', 'good') })], ['conflito', ['cxabaA00001'], true, true], 'o de outra aba é conflito (e fica); o do próprio quadro e o de outro produto, não');
+      P.fim('cxabaB00001'); assert.strictEqual(B({ chave: P.chave('g1', '') }), true, 'o de outra dona, não'); P.fim('cxabaB00001');
+      global.MOD = '/outra-tela'; assert.strictEqual(B(), true, 'o de outra tela (o mesmo endereço) não'); P.fim('cxabaB00001'); delete global.MOD;
+      /* 25/12 (Codex A005) a leitura que FALHA na hora de enviar não é "não tem": não vai, e o da outra aba fica */
+      { const g = global.localStorage.getItem;
+        for (const [nome, f] of [['falhou', () => { throw new Error('ilegível'); }], ['veio quebrada', () => '{ quebr'], ['não é lista', () => '{}']]) {
+          let vez = 0; global.localStorage.getItem = (k) => (++vez === 1 ? f() : g(k));   /* (só a 1ª leitura do clique) */
+          const r1 = B(); global.localStorage.getItem = g;
+          assert.deepStrictEqual([r1, la()], [false, ['cxabaA00001']], '⚠️ a leitura ' + nome + ' uma vez: nada vai, e o envio da outra aba continua lá');
+        }
+        assert.strictEqual(B(), 'conflito', 'tocou de novo, leu: confere o da outra aba');
+        /* o `fim` sem conseguir ler não grava a lista desta tela por cima da que ele não viu */
+        loja.cxm_pendentes = JSON.stringify(JSON.parse(loja.cxm_pendentes).concat({ pedido: 'cxabaC00001', chave: 'G7|good', v: 2, mod: '', rotulo: 'G7 (aba C)', em: Date.now() }));
+        global.localStorage.getItem = () => { throw new Error('ilegível'); }; P.fim('cxnaovista1'); global.localStorage.getItem = g;
+        assert.deepStrictEqual(la(), ['cxabaA00001', 'cxabaC00001'], '⚠️ o que a outra aba guardou não é apagado por quem não leu'); P.fim('cxabaC00001');
+        /* leu pra conferir, mas não conseguiu ler de volta o que gravou: não é "guardado" */
+        { let vez = 0; global.localStorage.getItem = (k) => { if (++vez > 1) throw new Error('ilegível'); return g(k); };
+          assert.strictEqual(B({ chave: P.chave('G8', '') }), false, 'sem reler o que gravou: não vai'); global.localStorage.getItem = g; loja.cxm_pendentes = JSON.stringify(JSON.parse(loja.cxm_pendentes).filter((x) => x.pedido === 'cxabaA00001')); P.fim('cxabaB00001'); } }
+      /* a tranca entre as abas: com ela no navegador, a conferência e o guardar correm dentro; sem ela (ou recusada), direto */
+      { const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), por = (locks) => Object.defineProperty(globalThis, 'navigator', { value: { locks }, configurable: true }), reg = [];
+        por({ request: async (n, f) => { reg.push(n + ' entrou'); const t0 = Date.now(); await f(); reg.push(Date.now() - t0 >= 300 ? 'soltou depois' : 'soltou já'); } });
+        assert.deepStrictEqual([await P.trancado(() => { reg.push('antes'); return B(); }), reg.slice()], ['conflito', ['cxm_pendentes entrou', 'antes']], 'a resposta não espera a tranca soltar');
+        await new Promise((r) => setTimeout(r, 600)); assert.deepStrictEqual(reg.slice(2), ['soltou depois'], '⚠️ a tranca segura até a gravação aparecer nas outras abas (Chrome: uns ms)');
+        por({ request: () => Promise.reject(new Error('recusada')) }); assert.strictEqual(await P.trancado(() => B()), 'conflito');
+        por(undefined); assert.strictEqual(await P.trancado(() => B()), 'conflito');
+        if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator; }
       /* a TELA RECARREGADA (a memória dela vazia) que abre o quadro sem ler o aparelho (a leitura falhou só naquela hora): um envio
          novo — e na hora de enviar o de antes aparece */
       delete require.cache[require.resolve('../lib/checkout/painel/cadastro-pendente-galpao')];
@@ -217,7 +240,7 @@ const M1 = { l: 10, a: 39, p: 29.5 };
       const gi = global.localStorage.getItem; global.localStorage.getItem = () => { throw new Error('ilegível'); };
       const pIleg = P2.abrir(ch, () => { throw new Error('não leu: não consulta'); });
       global.localStorage.getItem = gi;
-      assert.deepStrictEqual([pIleg !== 'cxabaA00001', (P2.outro(pIleg, ch) || {}).pedido], [true, 'cxabaA00001'], 'abriu sem ler: na hora de enviar, o de antes aparece');
+      assert.deepStrictEqual([pIleg !== 'cxabaA00001', P2.antes({ pedido: pIleg, chave: ch, rotulo: 'G1' })], [true, 'conflito'], 'abriu sem ler: na hora de enviar, o de antes aparece');
       P.fim('cxabaA00001'); }
     /* (Codex #1244) nenhum: o MESMO — a consulta pode chegar antes do envio (ele ainda subindo); um envio que nunca chegou, mandado de
        novo, cria uma caixa só */
@@ -251,8 +274,10 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     /* guardado vence em DIAS dias; a mesma chave fica só com o envio mais novo */
     const l = JSON.parse(loja.cxm_pendentes); l.find((x) => x.pedido === 'cxandando01').em = Date.now() - (P.DIAS + 1) * 864e5; loja.cxm_pendentes = JSON.stringify(l);
     assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxmeio00001', 'cxnada00001', 'cxsemfila01'], 'o de mais de DIAS dias sai');
-    P.antes({ pedido: 'cxnovo00001', chave: P.chave('X', ''), rotulo: 'x' });
-    assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxnada00001', 'cxnovo00001', 'cxsemfila01'], 'a mesma chave: só o envio mais novo');
+    /* (25/12, Codex A005) a mesma chave: o de OUTRA tentativa não é trocado — é conflito, até ele se resolver */
+    assert.deepStrictEqual([P.antes({ pedido: 'cxnovo00001', chave: P.chave('X', ''), rotulo: 'x' }), P.lista().map((x) => x.pedido).sort()], ['conflito', ['cxmeio00001', 'cxnada00001', 'cxsemfila01']], 'o envio de antes fica');
+    P.fim('cxmeio00001'); assert.strictEqual(P.antes({ pedido: 'cxnovo00001', chave: P.chave('X', ''), rotulo: 'x' }), true);
+    assert.deepStrictEqual(P.lista().map((x) => x.pedido).sort(), ['cxnada00001', 'cxnovo00001', 'cxsemfila01'], 'a mesma chave: resolvido o de antes, só o novo');
     for (const pid of ['cxnovo00001', 'cxnada00001', 'cxsemfila01']) P.fim(pid);
     assert.deepStrictEqual(P.lista(), []);
     /* (Codex #1244) o envio é da TELA que mandou: o Mapeamento da Girassol e o da GOOD estão no mesmo endereço e dividem o
@@ -277,6 +302,9 @@ const M1 = { l: 10, a: 39, p: 29.5 };
     global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
     P.fim('cxdeantes01');
     assert.deepStrictEqual([P.lista(), JSON.parse(loja.cxm_pendentes).length], [[], 1], 'o armazenamento cheio: o que saiu na memória não volta do que ficou lá de antes');
+    global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
+    assert.strictEqual(P.antes({ pedido: 'cxdepois001', chave: P.chave('Q', ''), rotulo: 'Q em B' }), true, '(25/12) nem vira conflito com ele mesmo já resolvido'); P.fim('cxdepois001');
+    loja.cxm_pendentes = JSON.stringify([{ pedido: 'cxdeantes01', chave: P.chave('Q', ''), v: 2, mod: '', rotulo: 'Q em B', em: Date.now() }]); global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); }; P.fim('cxdeantes01');
     /* (13/12, Codex — revisão de 13/12, §7 item 1: "Armazenamento indisponível, resposta perdida e recarga juntos voltaram a produzir
        12 → 24. Se não conseguir salvar o recibo […] suspender o envio e avisar") SEM CONSEGUIR GUARDAR, O ENVIO NÃO VAI: `antes()`
        devolve false e não fica com ele nem na memória (antes: ficava só na memória da tela — a recarga o perdia, e o envio seguinte,
@@ -285,7 +313,7 @@ const M1 = { l: 10, a: 39, p: 29.5 };
       const r0 = P.antes({ pedido: 'cxcheio0001', chave: P.chave('Z', ''), rotulo: 'Z em B', campos: { pecas: 12 } });
       const pZ = P.abrir(P.chave('Z', ''), () => { throw new Error('não há envio guardado: não consulta'); });
       assert.deepStrictEqual([r0, P.lista(), P.doPedido('cxcheio0001'), pZ !== 'cxcheio0001' && /^cx[a-z0-9]{8,}$/.test(pZ), chamadas.length - nCh], [false, [], null, true, 0], 'o armazenamento cheio: NÃO guardou — a tela não manda');
-      assert.ok(/não conseguiu guardar o envio/.test(P.SEM_GUARDA) && /^⚠️ NADA foi enviado/.test(P.SEM_GUARDA) && /outro aparelho/.test(P.SEM_GUARDA), 'o aviso diz o que houve, que nada foi e o que fazer: ' + P.SEM_GUARDA);
+      assert.ok(/não conseguiu ler ou guardar o envio/.test(P.SEM_GUARDA) && /^⚠️ NADA foi enviado/.test(P.SEM_GUARDA) && /outro aparelho/.test(P.SEM_GUARDA), 'o aviso diz o que houve, que nada foi e o que fazer: ' + P.SEM_GUARDA);
       /* o que grava "sem erro" e não fica (a leitura de volta não acha), e o navegador sem armazenamento nenhum: também não */
       global.localStorage.setItem = () => {};
       assert.deepStrictEqual([P.antes({ pedido: 'cxsumiu0001', chave: P.chave('Z', ''), rotulo: 'Z em B' }), P.lista()], [false, []], 'gravou "sem erro" e não ficou: não guardou — e vale a memória da tela (o que ficou lá de antes não volta)');
@@ -299,7 +327,7 @@ const M1 = { l: 10, a: 39, p: 29.5 };
       global.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
       assert.deepStrictEqual([P.antes({ pedido: 'cxjaestava1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), P.lista().map((x) => x.pedido), JSON.parse(loja.cxm_pendentes).map((x) => x.pedido)],
         [true, ['cxjaestava1'], ['cxjaestava1']], 'o mesmo envio, que já estava guardado: pode ir');
-      assert.deepStrictEqual([P.antes({ pedido: 'cxoutrodok1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), P.lista().map((x) => x.pedido)], [false, ['cxjaestava1']], 'outro envio do mesmo produto: não guardou, não vai — e o de antes continua lá');
+      assert.deepStrictEqual([P.antes({ pedido: 'cxoutrodok1', chave: P.chave('K', ''), rotulo: 'K em B', campos: { pecas: 6 } }), P.lista().map((x) => x.pedido)], ['conflito', ['cxjaestava1']], 'outro envio do mesmo produto (25/12, Codex A005: conflito): não vai — e o de antes continua lá');
       global.localStorage.setItem = (k, v) => { loja[k] = String(v); };
       P.fim('cxjaestava1');
       /* voltou a gravar: guarda, e aí pode mandar */

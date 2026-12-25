@@ -9,20 +9,20 @@
   {
    "nome": "x1 a tela não lê o aparelho de novo na hora de enviar",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (Pendente.outro(pid, chv)) { msg('msgNova',",
-   "para": "    if (false) { msg('msgNova',"
+   "de": "if (guardou === 'conflito') { msg('msgNova',",
+   "para": "if (false) { msg('msgNova',"
   },
   {
    "nome": "x2 o outro não acha nada",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "function outro(pid, ch) { var x = deChave(ch); return x && x.pedido !== pid ? x : null; }",
-   "para": "function outro(pid, ch) { return null; }"
+   "de": "    if (de && de.pedido !== o.pedido) return 'conflito';\n",
+   "para": ""
   },
   {
    "nome": "x3 o outro devolve o do próprio quadro (o retomado nunca vai)",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "return x && x.pedido !== pid ? x : null; }",
-   "para": "return x ? x : null; }"
+   "de": "if (de && de.pedido !== o.pedido) return 'conflito';",
+   "para": "if (de) return 'conflito';"
   },
   {
    "nome": "x4 a conferência não troca o envio do quadro",
@@ -37,16 +37,16 @@
    "para": "});   /* (Codex #1247: o quadro como era) */"
   },
   {
-   "nome": "x6 a conferência manda em seguida (sem esperar o Cadastrar de novo)",
+   "nome": "x6 o conflito não confere o cadastro de antes",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "conferirNova(chv, aqui); return; }\n",
-   "para": "conferirNova(chv, aqui); }\n"
+   "de": "conferindo…'); conferirNova(chv, aqui); return; }",
+   "para": "conferindo…'); return; }"
   },
   {
-   "nome": "x7 o outro olha o envio de outra tela",
+   "nome": "x7 o conflito olha o envio de outra tela",
    "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
-   "de": "  function outro(pid, ch) { var x = deChave(ch);",
-   "para": "  function outro(pid, ch) { var x = todos().filter(function (y) { return y.chave === ch; }).pop();"
+   "de": "if (l[i].chave === ch && (l[i].mod || '') === m) return l[i];",
+   "para": "if (l[i].chave === ch) return l[i];"
   },
   {
    "nome": "x8 o Cadastrar não espera a conferência (14/12, Codex no #1311)",
@@ -75,8 +75,38 @@
   {
    "nome": "x12 o toque de antes da conferência vai com os campos velhos (Codex no #1311, 2ª revisão)",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "    if (formNova !== quadro) { if ($('msgNova'))",
-   "para": "    if (false) { if ($('msgNova'))"
+   "de": "trancado(() => (formNova === quadro ?",
+   "para": "trancado(() => (true ?"
+  },
+  {
+   "nome": "x13 (25/12, A005) sem conseguir ler, manda",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    if (!tinha) return false;",
+   "para": "    tinha = tinha || todos();"
+  },
+  {
+   "nome": "x14 (25/12, A005) o fim sem ler grava por cima",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "    if (!l) { guardado = (guardado || []).filter(sem); return; }",
+   "para": "    l = l || guardado || [];  soMemoria = true;"
+  },
+  {
+   "nome": "x15 (25/12, A005) o já resolvido volta como conflito",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "filter(function (x) { return !resolvidos[x.pedido]; }) : null",
+   "para": "filter(function (x) { return true; }) : null"
+  },
+  {
+   "nome": "x16 (25/12, A005) sem a tranca entre abas",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "      t.request(CHAVE, function () { roda();",
+   "para": "      Promise.resolve().then(function () { roda();"
+  },
+  {
+   "nome": "x17 (25/12, A005) a tranca solta antes de a gravação aparecer na outra aba",
+   "arquivo": "lib/checkout/painel/cadastro-pendente-galpao.js",
+   "de": "setTimeout(r, ESPERA);",
+   "para": "setTimeout(r, 0);"
   }
  ]
 }
