@@ -8,13 +8,13 @@
  "mutacoes": [
   {
    "nome": "m1 a despesa entra somando",
-   "arquivo": "lib/checkout/painel/dre.html",
+   "arquivo": "lib/dre-linhas.js",
    "de": "abre(R.despesas, 'despesa', -1, '')",
    "para": "abre(R.despesas, 'despesa', 1, '')"
   },
   {
    "nome": "m2 o previsto entra no confirmado",
-   "arquivo": "lib/checkout/painel/dre.html",
+   "arquivo": "lib/dre-linhas.js",
    "de": "x.confirmado + (comPrev ? x.previsto : 0); if (v)",
    "para": "x.confirmado + x.previsto; if (v)"
   },

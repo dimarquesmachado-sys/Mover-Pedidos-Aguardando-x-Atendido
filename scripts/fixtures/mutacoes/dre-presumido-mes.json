@@ -103,7 +103,7 @@
   },
   {
    "nome": "m17 a tela soma o IRPJ em vez de tirar",
-   "arquivo": "lib/checkout/painel/dre.html",
+   "arquivo": "lib/dre-linhas.js",
    "de": "v: sobre ? -sobre[k] : null",
    "para": "v: sobre ? sobre[k] : null"
   },
