@@ -129,6 +129,18 @@
    "arquivo": "lib/importar-pedido-ml.js",
    "de": "    passo.enviou = true;\n",
    "para": ""
+  },
+  {
+   "nome": "n22 o ilegível não é dito",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "catch (e) { return !(e && e.code === 'ENOENT'); }",
+   "para": "catch (e) { return false; }"
+  },
+  {
+   "nome": "n23 o completo traz só 20",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "=== '1' ? 200 : 20",
+   "para": "=== '1' ? 20 : 20"
   }
  ]
 }

@@ -136,6 +136,13 @@ const erros = (s) => s.erros.map((e) => e.erro).join(' | ');
     await cons.consertar(res, base);
     await cons.consertar(res, Object.assign({ carrinhoDa: async () => ({ pack: null, ordens: ['7'] }), jaEstaNoBling: async () => { throw new Error('x'); } }, base));
     assert.strictEqual(n, 0, '⚠️ exceção na reconferência não é "não está"'); }
+  /* a rota do estado (25/12): `completo=1` traz tudo que o arquivo guarda, e o arquivo ilegível é dito */
+  { const m = mundo('good'), h = Array.from({ length: 30 }, (_, k) => ({ quando: String(k) })), arqH = path.join(m.dir, '_canario_conserto.json'); let corpo = null;
+    const rota = m.can.rotas({ PREFIXO: '/x', json: (r, c, b) => { corpo = b; }, validarSessao: () => 'chefe', ehAdmin: () => true, lerChaveAdmin: () => '' });
+    const ver = async (q) => { await rota({ headers: {} }, {}, new URL('http://h/x/canario-estado' + q), 'GET', '/x/canario-estado'); return [corpo.historico.length, corpo.historico_ilegivel]; };
+    assert.deepStrictEqual(await ver('?completo=1'), [0, false], 'nunca consertou: vazio, e legível');
+    fs.writeFileSync(arqH, JSON.stringify(h)); assert.deepStrictEqual([await ver(''), await ver('?completo=1')], [[20, false], [30, false]]);
+    fs.writeFileSync(arqH, '[{'); assert.deepStrictEqual(await ver('?completo=1'), [0, true], '⚠️ ilegível não é vazio'); }
   global.setTimeout = _st; _fim = true;
   console.log('ok — o conserto do canário nunca cria em dobro: um pedido por carrinho, só com o "não está no Bling" confirmado, e a tentativa sem resposta não se repete — nas três empresas');
   process.exit(0);
