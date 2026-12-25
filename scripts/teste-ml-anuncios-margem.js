@@ -45,6 +45,8 @@ const TODOS = lista(Object.keys(ITENS));
   f = await ler(ml((c) => (c.includes('MLB10001/sale_price') ? [404, {}] : c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => ({ body: i === 'MLB10002' ? { message: 'not found' } : ITENS[i] }))] : TODOS(c))));
   assert.deepStrictEqual([f.nao_lidos, f.anuncios.find((a) => a.id === 'MLB10001').preco, f.anuncios.find((a) => a.id === 'MLB10001').sem_preco], [['MLB10002'], null, 'o ML respondeu 404']);
   assert.strictEqual((await ler(ml((c) => (c.includes('MLB10001/sale_price') ? [200, { amount: 100, currency_id: 'USD' }] : TODOS(c))))).anuncios[0].preco, null, 'outra moeda não é preço em real');
+  for (const linha of [{ status_code: 429, id: 'MLB10002', body: { message: 'x' } }, { status_code: 503, body: null }, { body: { message: 'too many requests', status: 429 } }]) await assert.rejects(ler(ml((c) => (c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => (i === 'MLB10002' ? linha : { body: ITENS[i] }))] : TODOS(c)))), /bulk respondeu (429|503)/, 'o erro da conta dentro do multiget também para');
+  f = await ler(ml((c) => (c.startsWith('/items/bulk?') ? [200, Object.keys(ITENS).map((i) => (i === 'MLB10002' ? { status_code: 404, body: { message: 'x', status: 404 } } : { status_code: 200, body: ITENS[i] }))] : TODOS(c)))); assert.deepStrictEqual([f.nao_lidos, f.anuncios.length], [['MLB10002'], 4]);
   await assert.rejects(ler(ml(TODOS), { vendas: async () => ({ ok: false, erro: 'fora' }) }), /vendas não puderam ser lidas \(fora\)/);
 
   /* ═══ B ═══ */
@@ -79,8 +81,11 @@ const TODOS = lista(Object.keys(ITENS));
   /* ═══ E ═══ o custo do dashboard, a alíquota do último mês lançado, a mínima configurada */
   fs.writeFileSync(path.join(d, '_custos.json'), JSON.stringify({ a: { custo: 30 }, B: { custo: 45 }, C: { custo: 0 } })); fs.writeFileSync(path.join(d, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-11': 10, '2026-10': 7 } }));
   let g = P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora });
-  assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
+  assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4, anuncios_prejuizo: 1, anuncios_abaixo: 0 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
   fs.writeFileSync(path.join(d, '_custos-vigencia.json'), JSON.stringify({ A: [{ de: '2026-01-01', ate: null, custo: 95 }] })); assert.strictEqual(P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora }).resumo.prejuizo, 3, 'vale o custo da linha do tempo');
+  { const e = pasta(), F = Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { skus: ['A', 'B2', 'B3'] })], pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1 }, B2: { peso_g: 4000, vendas: 1, de_acordo: 1 }, B3: { peso_g: 4000, vendas: 1, de_acordo: 1 } } });
+    fs.mkdirSync(path.join(e, L.PASTA), { recursive: true }); fs.writeFileSync(path.join(e, L.PASTA, '2026-12-25.json'), JSON.stringify(F)); fs.writeFileSync(path.join(e, '_custos.json'), JSON.stringify({ A: { custo: 99 }, B2: { custo: 99 }, B3: { custo: 99 } })); fs.writeFileSync(path.join(e, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 10 } }));
+    const y = P.montar({ empresa: 'ambtotal', CACHE_DIR: e, readJson, agora, env: {} }); assert.deepStrictEqual([y.margem.resumo.prejuizo, y.atencoes[0].texto], [3, '1 anúncio dá prejuízo no preço de hoje, antes do Ads'], '3 SKUs do mesmo anúncio são 1 anúncio'); }
   let x = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {} }); const ag = (y, id) => y.agentes.find((a) => a.id === id);
   assert.ok(x.margem.resumo && !('linhas' in x.margem)); assert.deepStrictEqual([x.atencoes[0], ag(x, 'margem').estado, ag(x, 'piloto').falta[0]], [{ nivel: 'ruim', onde: 'margem', texto: '3 anúncios dão prejuízo no preço de hoje, antes do Ads' }, 'trabalhando', 'você definir a margem mínima']);
   x = P.montar({ empresa: 'good', CACHE_DIR: pasta(), readJson, agora, env: {} }); assert.deepStrictEqual([ag(x, 'margem').estado, ag(x, 'piloto').falta[0]], ['desligado', 'a margem de cada anúncio']);

@@ -26,8 +26,8 @@
   {
    "nome": "m4 limite do ML não para a leitura",
    "arquivo": "lib/ml-anuncios-leitura.js",
-   "de": "[401, 403, 429].includes(r.status)",
-   "para": "[401, 403].includes(r.status)"
+   "de": "[401, 403, 429].includes(st)",
+   "para": "[401, 403].includes(st)"
   },
   {
    "nome": "m5 lista pela metade vira foto",
@@ -140,7 +140,7 @@
   {
    "nome": "m23 prejuízo não avisa",
    "arquivo": "lib/agentes-painel.js",
-   "de": "if (M && M.prejuizo > 0) poe",
+   "de": "if (M && M.anuncios_prejuizo > 0) poe",
    "para": "if (false) poe"
   },
   {
@@ -160,6 +160,18 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "Date.now() - Date.parse(_tM.inicio) < LA.REPETIR_MS",
    "para": "false"
+  },
+  {
+   "nome": "m27 erro da conta dentro do multiget passa",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (ruim) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m28 conta SKU como anúncio",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "new Set(l.filter((x) => x.situacao === s).map((x) => x.anuncio)).size",
+   "para": "conta(s)"
   }
  ]
 }
