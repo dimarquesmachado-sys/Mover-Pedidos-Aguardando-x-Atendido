@@ -67,6 +67,9 @@ multiempresa? e com dados e modelos similares aos do Jodda e outros q vc achar i
 possível fazer comandos que reflitam já no marketplace, igual o Jodda já faz?" — e a condição que ele pôs na leitura vale
 dobrado aqui: "Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem".
 
+**Estado (25/12):** a 1ª tela, `/agentes`, só leitura (quem são os agentes, Ads, promoções, propostas) — `lib/agentes-painel.js`.
+Faltam nela a margem por anúncio (passo 2) e as propostas de verdade (a simulação).
+
 **O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como
 parâmetro, mesmo menu no celular e no notebook), com os blocos dos passos 1–16. Lê só do que as peças já guardam — abrir a
 tela não chama o marketplace.
