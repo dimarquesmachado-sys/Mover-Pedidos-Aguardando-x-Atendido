@@ -20,6 +20,14 @@ Pasta a carregar: `toolbox-extensao` (baixe o repositório em Code → Download 
 Popup → cada cartão pede a própria chave: MM (…_MM_SYNC_KEY da empresa), Respostas
 (RESPOSTAS_API_KEY + loja), Sessão Shopee (ADMIN_KEY), Frágil (URL do servidor). Os NF-e:
 botão **Configurar** nos cartões dentro do Bling (servidor, loja, importar sozinho).
+**A margem de contribuição na grade da Esteira (2.1.38, 25/12/2026)**: embaixo do preço de cada marketplace a grade mostra a
+MC de UMA unidade em R$ e % — preço − custo − tarifa do canal − frete do envio − imposto do mês — no lugar do antigo
+"(preço − custo) ÷ preço". A conta é do servidor (`GET <checkout>/margem-do-produto`); quem pergunta é o fundo da extensão
+(`bg-margem.js`), com a ADMIN_KEY da Central — a chave não passa pela página do Bling. No Mercado Livre a célula mostra o tipo
+do anúncio (`C` Clássico, `P` Premium) e, passando o mouse, a conta dos dois. `MC ?` = faltou algum dado (o motivo aparece
+passando o mouse); `MC …` = calculando. Magalu fica `MC ?` até ter a tabela de frete. Marketplace que a calculadora não
+conhece continua com o texto de antes.
+
 **As chaves dos NF-e ficam na ⚡ Central (2.1.37, 24/12/2026)**: o cartão dentro do Bling não tem mais campo
 de senha (o Chrome tratava cada página do Bling como troca de senha, e a chave de admin ficava no HTML da
 página). Magalu Full e ML Full usam a ADMIN_KEY do Mover-Pedidos da Central; o Shopee Full tem o campo dele
