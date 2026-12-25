@@ -50,7 +50,7 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     assert.ok(an.ok, an.erro);
     const fechado = { versoes: [{ em: 'x', por: 'd', d: { ok: true, mes: '2026-10', linhas: [], resultado: {} }, lancado: { lancamentos: [], categorias: [], socios: [] }, reaberto: null }] };
     grava(C + 'dre-fechados/2026-10.json', fechado); assert.strictEqual(DF.ler(dir, '2026-10').versoes, 1, 'o mês fechado do teste é válido pra tela');
-    grava(C + 'dre-config.json', { v: 1 }); grava(C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":1}\nC2\tautorizada\t{"v":2}\nC3\tcorta'); grava(C + 'dre-notas/eventos.txt', 'C1\t110111-1\t{}\n');
+    { const c = path.join(dir, 'dre-config.json'), l = DC.ler(c), s = DC.salvar(c, { revisao: l.revisao, config: l.config }, 'diego', T); assert.ok(s.ok, s.erro); } grava(C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":1}\nC2\tautorizada\t{"v":2}\nC3\tcorta'); grava(C + 'dre-notas/eventos.txt', 'C1\t110111-1\t{}\n');
     const ext = Buffer.from('extrato do banco'); grava(C + 'financas/F1.pdf', ext); grava(C + 'financas/indice.json', { v: 1, seq: 1, docs: [{ id: 'F1', ext: 'pdf', bytes: ext.length, sha: sha(ext) }] });
     await espera(30);
 
@@ -82,7 +82,7 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     await ruim((v) => fs.unlinkSync(v + '/arquivo-good/1/etiqueta.zpl'), /^1 arquivo\(s\) não voltaram/, 'um arquivo qualquer faltando');
     await ruim((v) => fs.writeFileSync(v + '/cache-offline/good/9001/pedido.json', '{"id":90010}'), /^1 arquivo\(s\) voltaram diferentes/, 'tamanho diferente');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-fechados/2026-10.json', JSON.stringify(fechado).replace('2026-10', '2026-11')), /o mês fechado 2026-10 não abre/, 'mês fechado estragado, do mesmo tamanho');
-    await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-config.json', '{"v":2}'), /voltou diferente: ambtotal\/dre-config\.json/, 'o dinheiro é byte a byte');
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-config.json', fs.readFileSync(path.join(dir, 'dre-config.json'), 'utf8').replace('diego', 'outro')), /voltou diferente: ambtotal\/dre-config\.json/, 'o dinheiro é byte a byte');
     await ruim((v) => fs.unlinkSync(v + '/' + C + 'dre-anexos/A1.pdf'), /o anexo A1 não voltou inteiro/, 'anexo');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/F1.pdf', 'extrato do BANCO'), /o documento F1 do Financeiro não voltou inteiro/, 'documento do Financeiro');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":\n'), /linha ilegível/, 'nota');
@@ -90,9 +90,14 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
 
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[null]}'), /os lançamentos não abrem/, 'lançamento nulo: defeito confirmado, não "não sei" (Codex #1821)');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/indice.json', '{"docs":[null]}'), /item estragado/, 'documento nulo');
+    /* (Codex #1821, 2ª) JSON que abre e a tela recusa: cada arquivo do DRE pelo leitor dele, e as notas pela soma do mês */
+    for (const x of ['dre-config', 'dre-apurados', 'dre-tributos', 'dre-ie', 'dre-uf']) await ruim((v) => fs.writeFileSync(v + '/' + C + x + '.json', '{}'), new RegExp('ambtotal: ' + x + '\\.json não abre \\('), x + ' vazio');
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-notas/2026-09.txt', 'C1\tautorizada\t{"situacao":"autorizada","tipo":"nfe"}\n'), /as notas de 2026-09 não abrem/, 'nota sem os itens');
+    /* …e o "não deu pra saber" depois de um "não restaura" não apaga o aviso */
+    baixa = 503; p = await provar(); baixa = 200; assert.strictEqual(p.ok, null); assert.strictEqual(E.situacao().motivo, 'nao_restaura', 'o GitHub fora não conserta a cópia ruim');
     /* (Codex #1821) a pessoa salva ENQUANTO a prova confere: o arquivo mudou depois da cópia, não é diferença — e o que sumiu agora também não */
     { guardado.buf = boa; guardado.size = boa.length; const f = path.join(dir, 'dre-config.json'), g = path.join(dir, 'dre-fechados/2026-10.json'), st = fs.promises.stat; let vezes = 0;
-      fs.promises.stat = async (x) => { const r = await st(x); if (x === f && !vezes++) fs.writeFileSync(f, '{"v":2}'); if (x === g && fs.existsSync(g)) fs.renameSync(g, g + '.guardado'); return r; };
+      fs.promises.stat = async (x) => { const r = await st(x); if (x === f && !vezes++) fs.appendFileSync(f, '\n'); if (x === g && fs.existsSync(g)) fs.renameSync(g, g + '.guardado'); return r; };
       try { p = await provar(); } finally { fs.promises.stat = st; fs.renameSync(g + '.guardado', g); }
       assert.ok(vezes >= 2 && p.ok === true && p.diferentes === 0 && p.faltando === 0, JSON.stringify(p)); }
 

@@ -121,8 +121,8 @@
   {
    "nome": "r20 nao restaura nao avisa",
    "arquivo": "lib/backup-estado.js",
-   "de": "if (e.prova && e.prova.ok === false)",
-   "para": "if (false)"
+   "de": "if (e.prova_ruim) return",
+   "para": "if (false) return"
   },
   {
    "nome": "r21 dias sem prova nao avisa",
@@ -159,6 +159,24 @@
    "arquivo": "backup-github/index.js",
    "de": "'--quoting-style=literal', ",
    "para": ""
+  },
+  {
+   "nome": "r27 o nao sei apaga o nao restaura (Codex #1821, 2a)",
+   "arquivo": "lib/backup-estado.js",
+   "de": "r.ok === true ? null : (e.prova_ruim || null)",
+   "para": "null"
+  },
+  {
+   "nome": "r28 json que a tela recusa passa (Codex #1821, 2a)",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!r.ok) errar(emp + ': ' + f + ' não abre (' + r.erro + ')');",
+   "para": ""
+  },
+  {
+   "nome": "r29 mes de notas que nao fecha passa",
+   "arquivo": "lib/backup-prova.js",
+   "de": "    if (m.erro) errar(",
+   "para": "    if (false) errar("
   }
  ]
 }
