@@ -1121,7 +1121,9 @@ function textoFila(f){
 const AVISO_AG = '⏳ conferindo no Bling os pedidos em AGUARDANDO — o "em pedidos" se atualiza sozinho';
 const AVISO_AG_DESISTIU = '⚠️ não deu pra conferir todos os pedidos em AGUARDANDO no Bling — o "em pedidos" pode estar faltando algum';
 function avisoAguardando(lista){
-  return lista.some((f) => f && f.aguardando_incompleto) ? '<div class="quem aviso-ag">' + AVISO_AG + '</div>' : '';
+  const at = lista.find((f) => f && f.atendido_incompleto);
+  return (lista.some((f) => f && f.aguardando_incompleto) ? '<div class="quem aviso-ag">' + AVISO_AG + '</div>' : '') +
+    (at ? '<div class="quem">⚠️ não deu pra ler ' + esc(at.atendido_incompleto) + ' — o "em pedidos" pode estar faltando algum</div>' : '');   /* (25/12, A009) */
 }
 /* a cada FILA_DE_NOVO_MS, enquanto a tela for a mesma (vezTela) e o "em pedidos" estiver incompleto: `buscar` pergunta de
    novo ao servidor e `aplicar` troca SÓ o "em pedidos" e o aviso (o que a pessoa está digitando fica) e diz se ainda falta.
