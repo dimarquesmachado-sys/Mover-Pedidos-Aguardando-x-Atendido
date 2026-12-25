@@ -189,6 +189,18 @@
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "uuidParaCod['LU-' + v._cod] = String(v._cod);",
    "para": ""
+  },
+  {
+   "nome": "d4 sem o total, a venda vale zero",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "(v.itens || []).reduce((s, x) => s + (Number(x && x.valor) || 0) * (Number(x && x.qtd) || 1), 0);   /*",
+   "para": "0;   /*"
+  },
+  {
+   "nome": "d5 a quantidade do item não conta",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "(Number(x && x.valor) || 0) * (Number(x && x.qtd) || 1), 0);   /*",
+   "para": "(Number(x && x.valor) || 0), 0);   /*"
   }
  ]
 }

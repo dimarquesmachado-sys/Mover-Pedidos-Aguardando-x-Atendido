@@ -106,7 +106,10 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     { const p1 = (c) => Object.assign(ped(c, '2026-12-09T14:00:00Z'), { total: 100 });
       x = montar([p1('W1'), p1('W2'), p1('W3')], [{ numero_loja: 'W1', numero_pedido: '1', data_venda: '2026-12-20', valor_produto: 0.1 }, { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 30 },
         { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 30 }, { numero_loja: 'LU-W3', numero_pedido: '3', data_venda: '2026-12-20', valor_produto: 95 }]);
-      r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set()); assert.deepStrictEqual(dias(r), ['W1@2026-12-09']); }
+      r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set()); assert.deepStrictEqual(dias(r), ['W1@2026-12-09']);
+      x = montar([Object.assign(p1('W1'), { total: 0 }), Object.assign(p1('W2'), { total: 0, itens: [{ sku: 'SK1', qtd: 2, valor: 50 }] }), Object.assign(p1('W4'), { total: 0, itens: null })], [{ numero_loja: 'W1', numero_pedido: '1', data_venda: '2026-12-20', valor_produto: 0.1 },
+        { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 40 }, { numero_loja: 'W4', numero_pedido: '4', data_venda: '2026-12-20', valor_produto: 95 }]);
+      r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set()); assert.deepStrictEqual(dias(r), ['W1@2026-12-09', 'W2@2026-12-09'], 'a Magalu sem o total: vale a soma dos itens; sem valor nenhum, o Bling segura'); }
     /* sem venda nova, não pergunta nada à base */
     x = montar([DIA], []); r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['D1']));
     assert.ok(!x.log.some((l) => /^supa /.test(l)) && r.ja_no_bling_vizinho === 0);
