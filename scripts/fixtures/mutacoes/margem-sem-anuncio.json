@@ -1,0 +1,158 @@
+{
+ "origem": "25/12/2026 — o dono: \"e se o anúncio ainda não tiver sido publicado? pq pra saber quanto vender, eu tenho q saber antes qto vou pagar né\". Sem anúncio, a categoria é a do cadastro ou a que o ML prevê pelo nome",
+ "testes": [
+  "scripts/teste-margem-do-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem anúncio não prevê a categoria",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "prevista = marcada ? { ok: true, categoria: marcada, nome: null, marcada: true } : await categoriaPrevista(l, e.titulo);",
+   "para": "prevista = marcada ? { ok: true, categoria: marcada, nome: null, marcada: true } : { ok: false, motivo: 'x' };"
+  },
+  {
+   "nome": "a categoria marcada no cadastro é ignorada",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "prevista = marcada ? { ok: true, categoria: marcada, nome: null, marcada: true } : await",
+   "para": "prevista = false ? { ok: true, categoria: marcada, nome: null, marcada: true } : await"
+  },
+  {
+   "nome": "a categoria marcada de outro site vale",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "new RegExp('^' + l.site + '\\\\d+$').test(e.categoriaML) ? e.categoriaML : null;",
+   "para": "/^[A-Z]{3}\\d+$/.test(e.categoriaML) ? e.categoriaML : null;"
+  },
+  {
+   "nome": "o anúncio que não veio no detalhe é tratado como sem anúncio",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      if (a.incompleta) return { ok: false, falta: ['nenhum anúncio do Mercado Livre com este SKU'], anuncios: [] };\n",
+   "para": ""
+  },
+  {
+   "nome": "a previsão que falhou vira número",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      if (!prevista.ok) return { ok: false, falta: ['nenhum anúncio do Mercado Livre com este SKU, e ' + prevista.motivo], anuncios: [] };\n",
+   "para": "      if (!prevista.ok) prevista = { ok: true, categoria: l.site + '1', nome: null };\n"
+  },
+  {
+   "nome": "com anúncio a categoria do cadastro passa na frente",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!a.anuncios.length) {\n      /* a busca achou",
+   "para": "    if (!a.anuncios.length || e.categoriaML) {\n      /* a busca achou"
+  },
+  {
+   "nome": "a resposta não diz que é sem anúncio",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "{ sem_anuncio: true, categoria_prevista: { id: prevista.categoria, nome: prevista.nome } }) : {});",
+   "para": "{ categoria_prevista: { id: prevista.categoria, nome: prevista.nome } }) : {});"
+  },
+  {
+   "nome": "a marcada sai como prevista",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "(prevista.marcada ? { sem_anuncio: true, categoria_do_cadastro: prevista.categoria } :",
+   "para": "(false ? { sem_anuncio: true, categoria_do_cadastro: prevista.categoria } :"
+  },
+  {
+   "nome": "o aviso da previsão some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      if (!prevista.marcada) avisos.push('SEM ANÚNCIO",
+   "para": "      if (false) avisos.push('SEM ANÚNCIO"
+  },
+  {
+   "nome": "o aviso da marcada some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (prevista && prevista.marcada) avisos.push(",
+   "para": "    if (false) avisos.push("
+  },
+  {
+   "nome": "o aviso do envio comum abaixo de 79 some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "(e.preco < 79 ? '; abaixo de R$ 79, com o envio comum (sem o frete grátis rápido opcional)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "sem anúncio a logística fica sem tabela",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const LOGISTICA_SEM_ANUNCIO = 'cross_docking';",
+   "para": "const LOGISTICA_SEM_ANUNCIO = 'self_service';"
+  },
+  {
+   "nome": "nome vazio é perguntado ao ML",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (t.length < 3) return { ok: false, motivo: 'o produto está sem nome na planilha de produtos do Bling (sem o nome o ML não prevê a categoria)' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o nome não é limpo",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "String(titulo == null ? '' : titulo).replace(/\\s+/g, ' ').trim().slice(0, 120);",
+   "para": "String(titulo == null ? '' : titulo).slice(0, 120);"
+  },
+  {
+   "nome": "o nome não é escapado na consulta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "'/domain_discovery/search?limit=1&q=' + encodeURIComponent(t));",
+   "para": "'/domain_discovery/search?limit=1&q=' + t);"
+  },
+  {
+   "nome": "resposta que não é lista é aceita",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!Array.isArray(r.corpo)) return { ok: false, motivo: 'o Mercado Livre não previu a categoria pelo nome (' + (r.erro || 'a resposta não é uma lista') + ')' };\n",
+   "para": "    if (!Array.isArray(r.corpo)) r.corpo = [{ category_id: l.site + '1' }];\n"
+  },
+  {
+   "nome": "categoria prevista de outro site vale",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "new RegExp('^' + l.site + '\\\\d+$').test(String(y.category_id)));",
+   "para": "/^[A-Z]{3}\\d+$/.test(String(y.category_id)));"
+  },
+  {
+   "nome": "o nome da categoria sai sem limpar",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "x.category_name.replace(/[\\u0000-\\u001f<>]/g, ' ').trim().slice(0, 80)",
+   "para": "x.category_name"
+  },
+  {
+   "nome": "a previsão não fica guardada",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    previstas.set(l.site + '|' + t, { em: agora(), r: out });\n",
+   "para": ""
+  },
+  {
+   "nome": "o canal não recebe o nome do produto",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const comum = { sku, titulo: x.titulo, categoriaML: x.categoriaML,",
+   "para": "const comum = { sku, categoriaML: x.categoriaML,"
+  },
+  {
+   "nome": "o canal não recebe a categoria do cadastro",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const comum = { sku, titulo: x.titulo, categoriaML: x.categoriaML,",
+   "para": "const comum = { sku, titulo: x.titulo,"
+  },
+  {
+   "nome": "a rota não manda o nome da planilha",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "calc.doProduto({ sku, titulo: cad.nome, categoriaML: catML,",
+   "para": "calc.doProduto({ sku, categoriaML: catML,"
+  },
+  {
+   "nome": "a rota não manda a categoria do cadastro",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "calc.doProduto({ sku, titulo: cad.nome, categoriaML: catML,",
+   "para": "calc.doProduto({ sku, titulo: cad.nome,"
+  },
+  {
+   "nome": "a rota aceita categoria torta",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "    if (catML != null && catML !== '' && !/^[A-Z]{3}\\d{1,12}$/.test(catML)) { json(res, 400, { ok: false, erro: 'a &categoria_ml= é o código da categoria no Mercado Livre (ex.: MLB1234)' }); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "o nome vem de outra coluna",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "typeof p.linha.descricao === 'string' ? p.linha.descricao.trim() : '';",
+   "para": "typeof p.linha.codigo === 'string' ? p.linha.codigo.trim() : '';"
+  }
+ ]
+}

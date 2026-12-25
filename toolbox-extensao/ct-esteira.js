@@ -2450,13 +2450,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           if (String(vincs[k].formato || '').toUpperCase() === 'E') isKit = true;
         }
         // categoria marcada por idLoja
-        var marc = {};
+        var marc = {}, marcML = {};   /* 2.1.39: marcML = o código da categoria no ML da categoria marcada (pra margem sem anúncio) */
         ((d && d.vinculosCategoriasLojas) || []).forEach(function (item) {
           var lista = Array.isArray(item) ? item : (item && typeof item === 'object' ? Object.keys(item).map(function (kk) { return item[kk]; }) : []);
           lista.forEach(function (c) {
             if (!c || typeof c !== 'object') return;
             var il = String(c.idLoja == null ? '' : c.idLoja);
-            if (c.idCategoriaProdutoLoja && String(c.idCategoriaProdutoLoja) !== '0' && c.descricao) marc[il] = c.descricao;
+            if (c.idCategoriaProdutoLoja && String(c.idCategoriaProdutoLoja) !== '0' && c.descricao) { marc[il] = c.descricao; marcML[il] = typeof esteiraCategoriaMLDoVinculo === 'function' ? esteiraCategoriaMLDoVinculo(c) : ''; }
           });
         });
         var pmap = {};
@@ -2471,7 +2471,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
             vinc: !!vinc,
             preco: vinc ? precoNum(v.preco) : null,
             promo: vinc ? precoNum(v.precoPromocional) : null,
-            cat: marc[idLoja] || ''
+            cat: marc[idLoja] || '',
+            catML: marcML[idLoja] || ''
           };
         });
         var cc = cacheCusto[String(id)];
@@ -2897,6 +2898,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
      cola: o preço de venda da célula é a promoção, ou o preço se não há promoção (o mesmo da margem antiga). Marketplace
      que a calculadora não conhece fica com o texto de antes. */
   var _filaDaMargem = null;
+  /* 2.1.39: a categoria da célula MUDOU na grade (o seletor, igualar, copiar) → o código dela no ML muda junto. A lista da
+     loja (gradeCats) guarda { id, nome }: vale o id que tem a cara de um código do ML; senão fica vazio (o servidor prevê). */
+  function catMLDaCategoria(mk, nome) {
+    var lista = gradeCats[mk] || [];
+    for (var i = 0; i < lista.length; i++) if (lista[i].nome === nome) return (typeof esteiraCategoriaMLDoVinculo === 'function') ? esteiraCategoriaMLDoVinculo({ idCategoria: lista[i].id }) : '';
+    return '';
+  }
   function margemDeVerdadeNaCelula(cel, esperaMs) {
     if (!cel || typeof esteiraMargemNaCelula !== 'function' || typeof criarEsteiraMargem !== 'function') return;
     var el = cel.querySelector('.g-marg'), row = gradeDados[parseInt(cel.dataset.cellr, 10)], mk = cel.dataset.cellmk;
@@ -2904,7 +2912,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (!_filaDaMargem) _filaDaMargem = criarEsteiraMargem(function (msg) {
       return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
     });
-    var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(_filaDaMargem, el, row.sku, mk, (c.promo != null) ? c.promo : c.preco); };
+    var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(_filaDaMargem, el, row.sku, mk, (c.promo != null) ? c.promo : c.preco, c.catML || ''); };
     if (cel._mcRelogio) { clearTimeout(cel._mcRelogio); cel._mcRelogio = null; }
     if (esperaMs > 0) { if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio = setTimeout(ir, esperaMs); }   /* a resposta do preço velho morre já */
     else ir();
@@ -3031,6 +3039,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (!row || !row.p[mk]) return;
     row.p[mk].cat = sel.value;
     row.p[mk].catAlterada = true;
+    row.p[mk].catML = catMLDaCategoria(mk, sel.value);
+    margemDeVerdadeNaCelula(sel.closest ? sel.closest('.g-cell') : null, 0);   /* 2.1.39: outra categoria, outra comissão */
     sel.classList.toggle('vazia', !sel.value);
     marcarAlteracaoGrade();
     atualizarBtnSalvarGrade();   /* Codex #238: edicao SO de categoria escondia o botao Salvar */
@@ -3076,7 +3086,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         else if (c.promo != null) { c.promo = null; c.promoLimpar = true; }
         if (c.vinc) c.alterado = true;
         if (baseCat && (gradeCats[mk] || []).some(function (x) { return x.nome === baseCat; })) {
-          c.cat = baseCat; c.catAlterada = true;
+          c.cat = baseCat; c.catAlterada = true; c.catML = catMLDaCategoria(mk, baseCat);
         }
       }
     });
@@ -3160,7 +3170,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         if (cm.promoLimpar) { cd.promo = null; cd.promoLimpar = true; }
         else if (cm.promo != null) { cd.promo = cm.promo; cd.promoLimpar = false; }
         if (cm.cat && (gradeCats[mk] || []).some(function (x) { return x.nome === cm.cat; })) {
-          cd.cat = cm.cat; cd.catAlterada = true;
+          cd.cat = cm.cat; cd.catAlterada = true; cd.catML = catMLDaCategoria(mk, cm.cat);
         }
         if (cd.vinc) cd.alterado = true;
         totalCop++;
