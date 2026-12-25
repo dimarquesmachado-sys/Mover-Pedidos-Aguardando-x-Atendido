@@ -30,6 +30,9 @@ faz, testa no ar e mergeia os PRs.
 - `docs/MAGALU-COBRANCAS.md` — **o que o Magalu cobra** (serviços, tarifa fixa por unidade, coparticipação de frete e o nível do mês) e o que o
   dashboard errou o ano inteiro; a regra é `lib/magalu-cobrancas.js`, conferida contra o Relatório de vendas do portal. Leia antes de
   mexer em Magalu, margem ou calculadora (o dono, 24/12/2026: "Vc tem q aprender com isso").
+- `docs/NORTE-FINANCAS.md` — **o Financeiro de cada empresa** (só do admin, junto do DRE): o arquivo permanente de extratos, guias, faturas
+  e documentos por mês, a conciliação do banco com os repasses dos marketplaces e a fila de PRs (F1 a F8). Antes de pedir um
+  extrato ou uma guia ao dono, veja se já está guardado lá.
 - O cabeçalho do arquivo que você vai mexer: quase todo arquivo abre com o caso que o motivou, as palavras do dono e as
   armadilhas já encontradas. Leia o arquivo inteiro antes de escrever — trabalhe sobre o que está no repositório, nunca
   de memória.
