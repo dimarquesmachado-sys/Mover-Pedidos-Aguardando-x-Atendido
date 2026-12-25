@@ -48,6 +48,11 @@ que NÃO salvou e nada se perde. Na grade:
 - Produto novo, que não está na planilha guardada no servidor: a grade manda o custo do fornecedor, o peso, o nome e a categoria do
   ML do cadastro do Bling.
 
+**Sincronizar estoque (2.1.41, 25/12/2026)**: SKUs marcados na lista × marketplaces ticados. A Esteira faz, loja por loja, o que se faz à mão
+em "Sincronizar estoque do sistema na loja virtual": quem monta o pedido é a janela do Bling, sempre com o depósito **Geral** (sem ele na
+janela, a loja não é enviada: "Todos os Depósitos" somaria defeito e Full). Loja sem vínculo é pulada. O Bling processa em segundo plano, então
+a Esteira diz **ENVIADO**; o resultado sai no quadro "Processo concluído" do Bling.
+
 **As chaves dos NF-e ficam na ⚡ Central (2.1.37, 24/12/2026)**: o cartão dentro do Bling não tem mais campo
 de senha (o Chrome tratava cada página do Bling como troca de senha, e a chave de admin ficava no HTML da
 página). Magalu Full e ML Full usam a ADMIN_KEY do Mover-Pedidos da Central; o Shopee Full tem o campo dele

@@ -265,7 +265,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       dados = await mapaComLimite(ids, 4, function (id) { return buscarVinculos(id); });
     } catch (e) {
       if (/interrompido/.test(String(e))) throw e;
-      log('Pre-checagem indisponivel (' + (e && e.message || e) + '). Exportando sem checar.', 'aviso');
+      log('Pre-checagem indisponivel (' + (e && e.message || e) + '). Seguindo sem checar.', 'aviso');
       return { falhou: true };
     }
     var produtos = ids.map(function (id, i) {
@@ -2117,6 +2117,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     btnSyncPreco.style.cssText = 'flex:1;cursor:pointer;border:0;border-radius:6px;padding:8px;background:#1f6feb;color:#fff;font-weight:bold;font-size:12px;';
     btnSyncPreco.addEventListener('click', sincronizarPrecosSelecionados);
     linhaBtns4.appendChild(btnSyncPreco);
+    var btnSyncEstoque = document.createElement('button');
+    btnSyncEstoque.textContent = '\uD83D\uDCE6 Sincronizar estoque';
+    btnSyncEstoque.title = 'Manda o estoque que esta no Bling (deposito Geral) dos SKUs selecionados para os marketplaces ticados.';
+    btnSyncEstoque.style.cssText = btnSyncPreco.style.cssText;
+    btnSyncEstoque.addEventListener('click', sincronizarEstoqueSelecionados);
+    linhaBtns4.appendChild(btnSyncEstoque);
 
     logEl = document.createElement('div');
     logEl.style.cssText = 'flex:1 0 auto;min-height:100px;max-height:60vh;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
@@ -3582,6 +3588,40 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     }
     ocupado = false;
     atualizarPill('\uD83D\uDE80 EXPORTA\u00c7\u00c3O SKUs');
+  }
+
+  /* 2.1.41 — sincronizar ESTOQUE: SKUs marcados x marketplaces ticados, deposito Geral, pela janela do proprio Bling (ct-esteira-estoque.js) */
+  async function sincronizarEstoqueSelecionados() {
+    if (rodando || ocupado) { log('Aguarde a operacao atual terminar.', 'aviso'); return; }
+    var ids = idsProdutosSelecionados(), lojas = lojasEscolhidas();
+    if (!ids.length) { log('Selecione os SKUs na listagem primeiro.', 'aviso'); return; }
+    if (!lojas.length) { log('Marque os marketplaces (na lista) para sincronizar o estoque.', 'aviso'); return; }
+    if (typeof esteiraEnviarEstoque !== 'function') { log('Recarregue a pagina: a peca do estoque nao carregou.', 'erro'); return; }
+    rodando = true; pararPedido = false; atualizarBotoes();
+    var enviadas = [], falhas = [], fora = [];
+    try {
+      var check = await preChecarVinculos(lojas);
+      log('=== SINCRONIZAR ESTOQUE: ' + ids.length + ' SKU(s) x ' + lojas.length + ' marketplace(s), deposito Geral ===');
+      log('(manda o estoque que JA esta no Bling)');
+      for (var i = 0; i < lojas.length; i++) {
+        if (pararPedido) { log('Interrompido: ' + lojas.slice(i).join(', ') + ' nao foram enviados.', 'aviso'); break; }
+        var nome = lojas[i], info = check.falhou ? null : check.porMarketplace[nome], semVinculo = info ? info.idsFaltando : [];
+        if (info && info.tem === 0) { fora.push(nome); log('[PULADO] ' + nome + ' - nenhum dos SKUs tem vinculo nesta loja.', 'aviso'); continue; }
+        atualizarPill('\uD83D\uDCE6 ' + (i + 1) + '/' + lojas.length + ' ' + nome);
+        try {
+          if (semVinculo.length) { alternarSelecao(semVinculo, false); await espera(600); log('   (' + nome + ': ' + semVinculo.length + ' SKU(s) sem vinculo ficam de fora)', 'aviso'); }
+          await esteiraEnviarEstoque(nome, { doc: document, visivel: visivel, txt: txt, setSelect: setSelect, espera: espera, esperarPor: esperarPor, resolverLoja: resolverLojaNoSelect,
+            resolverDeposito: resolverDeposito, dialogoCom: dialogoVisivelContendo, botao: botaoNoDialogo, parar: function () { return pararPedido; } });
+          enviadas.push(nome); log('[ENVIADO] ' + nome, 'ok');
+        } catch (e) { falhas.push(nome); log('[NAO FOI] ' + nome + ' - ' + (e && e.message || e), 'erro'); }
+        if (semVinculo.length) { alternarSelecao(semVinculo, true); await espera(400); }
+        await espera(PAUSA_ENTRE_MS);
+      }
+    } catch (e) { log(/interrompido/.test(String(e)) ? 'Interrompido: nada mais foi enviado.' : 'Falha ao sincronizar o estoque: ' + (e && e.message || e), 'erro'); }
+    alternarSelecao(ids, true);
+    rodando = false; atualizarBotoes(); atualizarPill('\uD83D\uDE80 EXPORTA\u00c7\u00c3O SKUs');
+    log('=== ESTOQUE: ' + enviadas.length + ' enviada(s), ' + falhas.length + ' nao foi(ram), ' + fora.length + ' pulada(s) ===', falhas.length ? 'aviso' : 'ok');
+    if (enviadas.length) log('O Bling processa em segundo plano: o resultado de cada loja aparece no quadro "Processo concluido", no canto da tela.', 'aviso');
   }
 
   // ---- Sincronizar precos pro marketplace (empurra preco ja salvo no Bling) ----
