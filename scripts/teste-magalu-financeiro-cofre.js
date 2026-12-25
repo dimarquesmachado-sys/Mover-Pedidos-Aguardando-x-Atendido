@@ -224,7 +224,14 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
       assert.ok(!/\d{3}\.\d{3}\.\d{3}-\d{2}|@|\(\d{2}\)\s?\d{4}/.test(JSON.stringify(comp.pedidos)) && comp.pedidos.every((p) => p.pacotes.every((k) => /^[A-Z]{2}$/.test(k.uf))), 'nenhum CPF, e-mail ou telefone; a UF é só a sigla');
       const porCod = Object.fromEntries(doc.pedidos.map((p) => [p.codigo, p]));
       assert.deepStrictEqual([comp.pedidos.length, comp.pedidos_no_arquivo, comp.pedidos.every((p) => porCod[p.pedido] && porCod[p.pedido].venda === p.valor_dos_itens && porCod[p.pedido].servicos === p.servicos && porCod[p.pedido].coparticipacao === p.coparticipacao && porCod[p.pedido].repasse === p.liquido)],
-        [457, 457, true], 'e bate pedido a pedido com a carga do cofre'); }
+        [457, 457, true], 'e bate pedido a pedido com a carga do cofre');
+      /* (Codex, #1795) os itens somam o valor dos itens em TODO pedido — o 1583070110216561 vinha com o item e o pacote em dobro
+         (a linha dele repetida no relatório); e nenhum pedido tem dois itens ou dois pacotes idênticos */
+      const errados = comp.pedidos.filter((p) => Math.abs(Math.round(p.itens.reduce((a, i) => a + i.qtd * i.valor, 0) * 100) - Math.round(p.valor_dos_itens * 100)) > 1).map((p) => p.pedido);
+      assert.deepStrictEqual(errados, [], 'quantidade × valor dos itens = valor dos itens, em todos');
+      const um = comp.pedidos.find((p) => p.pedido === '1583070110216561');
+      assert.deepStrictEqual([um.itens, um.pacotes.length, um.pacotes[0].desconto, um.valor_dos_itens], [[{ sku: '5625226162', qtd: 1, valor: 237.9 }], 1, 19.03, 237.9], 'o pedido que a API confirmou: UM item de R$ 237,90 e UM pacote com R$ 19,03 de desconto');
+      assert.ok(comp.pedidos.every((p) => p.pacotes.length >= 1 && p.itens.length >= 1), 'todo pedido tem item e pacote'); }
     assert.deepStrictEqual(magalu.cofre.carga('good'), [], 'empresa sem relatório no repositório: nada');
 
     /* ═══ D — a rotina e as rotas ═══ */
