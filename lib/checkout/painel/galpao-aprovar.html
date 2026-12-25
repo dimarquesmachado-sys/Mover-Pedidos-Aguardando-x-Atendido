@@ -191,8 +191,10 @@ function textoFila(f, naContagem){
   /* (06/12) o atendido sem o que a separação pela posição já tirou (a peça não está mais na prateleira) */
   const at = Math.max(0, (f.atendido || 0) - (f.separado || 0));
   const n = at + (f.aguardando || 0), quando = naContagem ? ' na hora da contagem' : '';
-  return n ? '🛒 ' + n + ' em pedidos' + quando + ' (' + [at ? at + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')'
-    : (f.aguardando_incompleto || f.incompleto) ? '🛒 o aguardando ainda carregava do Bling' + quando : '';
+  /* (25/12, A009) o pedido atendido que o sistema não conseguiu ler: pode ter venda deste produto nele */
+  const falta = f.atendido_incompleto ? ' · ⚠️ não deu pra ler ' + f.atendido_incompleto + (n ? '' : quando) + ': pode ter venda deste produto' : '';
+  return n ? '🛒 ' + n + ' em pedidos' + quando + ' (' + [at ? at + ' atendido' : '', f.aguardando ? f.aguardando + ' aguardando' : ''].filter(Boolean).join(' · ') + ')' + falta
+    : f.atendido_incompleto ? falta.slice(3) : (f.aguardando_incompleto || f.incompleto) ? '🛒 o aguardando ainda carregava do Bling' + quando : '';
 }
 
 function linha(x, i){

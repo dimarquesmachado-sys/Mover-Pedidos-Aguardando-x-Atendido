@@ -503,23 +503,23 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       const trava = corpo.indexOf("  if(!(await travaSeparacao(pedidoAtual))) return;");
       assert.ok(i > 0 && trava > 0 && trava < corpo.indexOf('modoFinalizando =') && trava < corpo.indexOf('await imprimir') && trava < corpo.indexOf('abrirAbaImpressao(') && corpo.split('travaSeparacao(').length === 2, 'o finalizar pergunta à trava antes de imprimir qualquer coisa'); }
     function rodar(o) {
-      const pedidos = [], toasts = [];
+      const pedidos = [], toasts = [], recusadas = [];
       const els = { modal: { innerHTML: '', onclick: null, classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, has(c) { return this._s.has(c); } } }, travaMotivo: { value: '' }, travaMsg: { textContent: '' } };
       const ctx = { WMS_LIGADO: o.wms !== false, $: (id) => (id === 'travaMotivo' || id === 'travaMsg' ? (els.modal.innerHTML.includes('id="' + id + '"') ? els[id] : null) : els[id]),
-        esc: (s) => String(s).replace(/</g, '&lt;'), souAdmin: () => !!o.admin, toast: (m) => toasts.push(m),
-        api: async (u) => { pedidos.push(['GET', u]); if (o.espera) await o.espera; if (o.semRede) throw new Error('caiu'); return o.resp; },
+        esc: (s) => String(s).replace(/</g, '&lt;'), souAdmin: () => !!o.admin, toast: (m) => toasts.push(m), beep: () => {}, caixasDaFinalizacao: (p) => ({ caixas: p.conferidas || [] }), caixaRecusadaNaFinalizacao: (p, r) => { recusadas.push([p.bling_id, r.caixas]); },
+        api: async (u) => { pedidos.push(['GET', u]); if (o.espera) await o.espera; if (o.semRede) throw new Error('caiu'); return typeof o.resp === 'function' ? o.resp(pedidos.length) : o.resp; },
         postJson: async (u, b) => { pedidos.push(['POST', u, b]); return o.liberar || { ok: true }; } };
       vm.createContext(ctx); vm.runInContext(codigo, ctx);
       const clicar = (acao) => els.modal.onclick({ target: { closest: () => ({ dataset: { trava: acao }, disabled: false }) } });
       /* (o pedido aberto do painel: o que o finalizar passa) */
-      return { ctx, els, pedidos, toasts, clicar, trava: (id) => { ctx.pedidoAtual = { bling_id: id }; return vm.runInContext('travaSeparacao(pedidoAtual)', ctx); } };
+      return { ctx, els, pedidos, toasts, recusadas, clicar, trava: (id) => { ctx.pedidoAtual = { bling_id: id }; return vm.runInContext('travaSeparacao(pedidoAtual)', ctx); } };
     }
     const folga = () => new Promise((r2) => setImmediate(r2));
     /* (Codex #1173) outro pedido aberto enquanto ela respondia: não segue (o finalizar imprimiria o outro); o mesmo, segue — e com o
        quadro aberto (o admin libera o primeiro, mas o aberto agora é outro), também não */
     { let solta; const R = rodar({ resp: { ok: true, pode: true }, espera: new Promise((r2) => { solta = r2; }) });
       const p = R.trava('21'); await folga(); R.ctx.pedidoAtual = { bling_id: '22' }; solta();
-      assert.deepStrictEqual([await p, R.pedidos], [false, [['GET', marca.PREFIXO + '/separar-do-pedido?id=21']]], 'trocou de pedido: não segue');
+      assert.deepStrictEqual([await p, R.pedidos], [false, [['GET', marca.PREFIXO + '/separar-do-pedido?id=21&caixas=']]], 'trocou de pedido: não segue');
       const R2 = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true } });
       const p2 = R2.trava('23'); await folga(); R2.ctx.pedidoAtual = { bling_id: '24' };
       R2.els.travaMotivo.value = 'balcão'; await R2.clicar('liberar');
@@ -542,7 +542,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     /* WMS desligado: não pergunta */
     { const R = rodar({ wms: false }); assert.deepStrictEqual([await R.trava('1'), R.pedidos], [true, []]); }
     /* pode: segue sem quadro */
-    { const R = rodar({ resp: { ok: true, pode: true } }); assert.deepStrictEqual([await R.trava('12'), R.pedidos, R.els.modal.innerHTML], [true, [['GET', marca.PREFIXO + '/separar-do-pedido?id=12']], '']); }
+    { const R = rodar({ resp: { ok: true, pode: true } }); assert.deepStrictEqual([await R.trava('12'), R.pedidos, R.els.modal.innerHTML], [true, [['GET', marca.PREFIXO + '/separar-do-pedido?id=12&caixas=']], '']); }
     /* falta: o quadro diz o que falta e manda pro 📍 Pela posição; quem não é admin só fecha */
     { const R = rodar({ resp: { ok: true, pode: false, falta: [{ sku: 'P1', descricao: 'Peça <1>', precisa: 2, pego: 1 }] } });
       const p = R.trava('12'); await folga();
@@ -559,13 +559,21 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       R2.trava('17'); await folga();
       assert.ok(!R2.els.modal.innerHTML.includes('mudou'), 'sem o mudou: sem o aviso'); }
     /* sem lista: diz; o admin libera com o motivo (sem motivo, não) */
-    { const R = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true, falta: [] } });
+    { const R = rodar({ admin: true, resp: (n) => (n < 3 ? { ok: true, pode: false, sem_lista: true, falta: [] } : { ok: true, pode: true, liberado: {} }) });   /* (25/12, A011: liberado, pergunta de novo — a caixa) */
       const p = R.trava('13'); await folga();
       assert.ok(R.els.modal.innerHTML.includes('<b>não foi separado pelo WMS</b>') && R.els.modal.innerHTML.includes('data-trava="liberar"') && R.els.modal.innerHTML.includes('id="travaMotivo"'));
       await R.clicar('liberar');
       assert.deepStrictEqual([R.els.travaMsg.textContent, R.pedidos.length], ['escreva o motivo de liberar sem a separação pelo WMS', 1]);
       R.els.travaMotivo.value = '  balcão  '; await R.clicar('liberar');
       assert.deepStrictEqual([await p, JSON.parse(JSON.stringify(R.pedidos[1])), R.toasts], [true, ['POST', marca.PREFIXO + '/separar-liberar', { id: '13', motivo: 'balcão' }], ['🔓 liberado sem a separação pelo WMS — fica registrado']]); }
+    /* 25/12 (auditoria do Codex A011) antes de imprimir, a caixa do 🛒 carrinho conferida ainda tem que ser a dele: manda as conferidas; a que
+       mudou não segue (nem abre o quadro da separação) e a tela pede a de agora — também depois de o admin liberar a separação */
+    { const MUDOU = { ok: true, pode: false, caixa_mudou: true, caixas: ['CAR-1-03'], erro: 'confira a caixa' };
+      const R = rodar({ resp: MUDOU }); R.ctx.pedidoAtual = { bling_id: '41', conferidas: ['CAR-1-01|L:0', 'CAR-2-01|M:1'] };
+      assert.deepStrictEqual([await vm.runInContext('travaSeparacao(pedidoAtual)', R.ctx), R.pedidos[0][1], R.toasts, R.recusadas, R.els.modal.innerHTML],
+        [false, marca.PREFIXO + '/separar-do-pedido?id=41&caixas=CAR-1-01%7CL%3A0%2CCAR-2-01%7CM%3A1', ['🛒 confira a caixa'], [['41', ['CAR-1-03']]], ''], '⚠️ a caixa mudou: nada é impresso');
+      const R2 = rodar({ admin: true, resp: (n) => (n < 3 ? { ok: true, pode: false, falta: [] } : MUDOU) }), p2 = R2.trava('42'); await folga(); R2.els.travaMotivo.value = 'balcão'; await R2.clicar('liberar');
+      assert.deepStrictEqual([await p2, R2.recusadas.length], [false, 1], 'liberado pelo admin: a caixa ainda se confere'); }
     /* a liberação recusada: diz, e o quadro fica */
     { const R = rodar({ admin: true, resp: { ok: true, pode: false, sem_lista: true }, liberar: { ok: false, erro: 'só admin libera pedido sem a separação pelo WMS' } });
       R.trava('14'); await folga(); R.els.travaMotivo.value = 'motivo'; await R.clicar('liberar');

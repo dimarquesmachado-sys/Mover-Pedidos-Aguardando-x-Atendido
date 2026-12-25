@@ -1945,7 +1945,7 @@ function modalAberto(){ const md=$('modal'); return md && md.classList.contains(
 function onScan(code, doBling){   /* (07/12: `doBling` = { q, campo } — o bipe conferido com o EAN de agora no Bling, com a quantidade DELE: painel-ean-bling.js) */
   if(modalAberto()) return;            // ignora bipada com o modal aberto
   code = norm(code);
-  if(!code || !pedidoAtual || caixaNoBipe(code)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */
+  if(!code || !pedidoAtual || caixaNoBipe(code, doBling)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */
   let q = doBling ? doBling.q : parseInt(($('qtdConf')||{}).value,10); if(!q || q<1 || q>999) q=1;
   if(bipeDeVolume(code, q)){ qtdDepoisDoVolume(doBling); return; }   /* (21/12: o volume de um produto em mais de uma caixa — painel-volumes.js) */
   let u = pedidoAtual.unidades.find(x=> x.ean && norm(x.ean)===code && x.bipado<x.qtd);

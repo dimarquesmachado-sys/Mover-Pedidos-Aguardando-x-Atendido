@@ -1,0 +1,105 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex, A009: o pedido atendido que não deu pra ler não some da proteção da aprovação da contagem",
+ "testes": [
+  "scripts/teste-galpao-localizacao.js",
+  "scripts/teste-galpao-aprovar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o pedido que não lê some calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        falhas.push('o pedido ' + String(e.numero || id).slice(0, 20)); continue;",
+   "para": "        continue;"
+  },
+  {
+   "nome": "m2 o manifesto/finalizados que não lê vira vazio calado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "      falhas.push(oque); return {};",
+   "para": "      return {};"
+  },
+  {
+   "nome": "m3 a fila não diz que faltou",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", _fila.falhou ? { atendido_incompleto: _fila.falhou } : {});",
+   "para": ");"
+  },
+  {
+   "nome": "m4 o pick não é usado",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "snap = { itens: itensDoManifesto(e) };",
+   "para": "snap = null;"
+  },
+  {
+   "nome": "m5 o pick com item sem SKU vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "|| Number(e.itens) !== e.skus.length) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "m6 o pick com componente sem SKU ou sem quantidade vale",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return l.every((x) => x && String(x.sku || '').trim() && Number(x.qtd) > 0) ? l.map",
+   "para": "return true ? l.map"
+  },
+  {
+   "nome": "m7 o pick vazio vale (pedido sem nada)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!l.length || !Array.isArray(e.skus)",
+   "para": "    if (!Array.isArray(e.skus)"
+  },
+  {
+   "nome": "m8 a foto da contagem não guarda",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "incompleto: !!f.aguardando_incompleto, atendido_incompleto: f.atendido_incompleto } });",
+   "para": "incompleto: !!f.aguardando_incompleto } });"
+  },
+  {
+   "nome": "m9 o estoque descarta o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  const at = f.atendido_incompleto ? String(f.atendido_incompleto).slice(0, 160) : null;",
+   "para": "  const at = null;"
+  },
+  {
+   "nome": "m10 juntar duas fotos perde o motivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "  const at = a.atendido_incompleto || b.atendido_incompleto;",
+   "para": "  const at = null;"
+  },
+  {
+   "nome": "m11 a aprovação não junta o motivo das posições",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "    const at = fila.atendido_incompleto || f.atendido_incompleto;",
+   "para": "    const at = null;"
+  },
+  {
+   "nome": "m12 a aprovação deixa passar a fila de agora ilegível",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "f.aguardando_incompleto || f.atendido_incompleto));",
+   "para": "f.aguardando_incompleto));"
+  },
+  {
+   "nome": "m13 a recusa não diz o que não leu",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!naFila(fila) && fila.atendido_incompleto) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m14 a tela de aprovar não diz",
+   "arquivo": "lib/checkout/painel/galpao-aprovar.html",
+   "de": "const falta = f.atendido_incompleto ?",
+   "para": "const falta = false ?"
+  },
+  {
+   "nome": "m15 a tela do galpão não diz",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "    (at ? '<div class=\"quem\">⚠️ não deu",
+   "para": "    (false ? '<div class=\"quem\">⚠️ não deu"
+  },
+  {
+   "nome": "m16 os motivos sem teto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "at.falhas.slice(0, 3).join(', ')",
+   "para": "at.falhas.join(', ')"
+  }
+ ]
+}
