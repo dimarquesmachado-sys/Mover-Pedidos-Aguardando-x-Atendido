@@ -152,6 +152,10 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     e.mover({ de: 'B-01-01-01', para: 'A-01-01-02', sku: 'r1', qtd: 1, agora: T0 + 7 });
     const ja = refs('R1').find((r) => r.endereco === 'A-01-01-02');
     assert.deepStrictEqual([ja.bling, ja.em, ja.fila, ja.misto], [4, new Date(T0 + 4).toISOString(), { atendido: 2, aguardando: 0, incompleto: true }, undefined], 'mesmo saldo: junta (a hora mais nova, a fila maior)');
+    /* (25/12, A009) juntar duas fotos não perde o "não deu pra ler" de uma delas */
+    for (const [end, fl] of [['Y-01-01-01', { atendido_incompleto: 'o pedido 7' }], ['Y-01-01-02', {}]]) e.referencia({ sku: 'r9', id: e.definir({ endereco: end, sku: 'r9', qtd: 1, agora: T0 + 8 }).referencia.id, bling: 4, fila: fl });
+    e.mover({ de: 'Y-01-01-01', para: 'Y-01-01-02', sku: 'r9', qtd: 1, agora: T0 + 9 });
+    assert.deepStrictEqual(refs('R9').find((r) => r.endereco === 'Y-01-01-02').fila, { atendido: 0, aguardando: 0, incompleto: true, atendido_incompleto: 'o pedido 7' });
     e.referencia({ sku: 'r1', id: e.definir({ endereco: 'C-01-01-01', sku: 'r1', qtd: 1, agora: T0 + 8 }).referencia.id, bling: 6 });
     e.mover({ de: 'C-01-01-01', para: 'A-01-01-02', sku: 'r1', agora: T0 + 9 });
     assert.deepStrictEqual(sem(refs('R1')).find((r) => r.endereco === 'A-01-01-02'), { endereco: 'A-01-01-02', em: new Date(T0 + 9).toISOString(), misto: true, bling: null }, 'saldos diferentes no mesmo lugar: misto');
@@ -392,6 +396,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     grava(path.join(cache, '103', 'pedido.json'), { itens: [{ sku: 'abc-1', qtd: 50 }] });
     grava(path.join(cache, '104', 'pedido.json'), { itens: [{ sku: 'abc-1', qtd: 60 }] });
     grava(path.join(cache, '201', 'pedido.json'), { itens: [{ sku: 'abc-1', qtd: 1 }] });
+    grava(path.join(cache, '105', 'pedido.json'), { itens: [{ sku: 'outro', qtd: 9 }] });   /* (sem o pedido.json: a A009, abaixo) */
     grava(path.join(cache, 'kit-estrutura.json'), { _schema: 5, kits: { 900: [{ sku: 'abc-1', qtd: 3 }] } });
     let lista = [{ id: 201, situacao: { id: SIT } }, { id: 301, situacao: { id: SIT } }, { id: 302, situacao: { id: SIT } }, { id: 303, situacao: { id: 9 } }];
     const detalhe = { 201: [{ codigo: 'abc-1', quantidade: 1, produto: { id: 500 } }], 301: [{ codigo: 'KITX', quantidade: 2, produto: { id: 900 } }],
@@ -457,6 +462,42 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     x = await M.chama('GET', '/' + pasta + '/localizacao-produto?sku=abc-1');
     assert.deepStrictEqual(x.o.fila, { atendido: 2, aguardando: 1, pedidos: 3 }, 'lista inteira de novo: quem saiu sai');
   }
+  /* 25/12 (auditoria do Codex A009) O PEDIDO ATENDIDO QUE NÃO LÊ não some: a fila diz que falta, a foto da contagem guarda, e com o
+     detalhe de volta a venda volta a contar */
+  { const pasta = 'girassol-backup-offline', cache = fs.mkdtempSync(path.join(tmp, 'a009-')), CC = path.join(cache, 'conferidos.json'), MM = path.join(cache, 'manifest.json');
+    const P5 = path.join(cache, '501', 'pedido.json'), man = { 501: { numero: 77501 }, 502: { numero: 77502 } };
+    grava(MM, man); grava(path.join(cache, '502', 'pedido.json'), { itens: [{ sku: 'A9', qtd: 1 }] });
+    process.env.GIRASSOL_DEPOSITO_GERAL = process.env.GIRASSOL_DEPOSITO_GERAL || '555';
+    const M = mundo(pasta, { bling: { '/pedidos/vendas': () => ({ ok: true, data: { data: [] } }) }, produtos: {} });
+    M.ctx.CACHE_DIR = cache; M.ctx.MANIFEST_FILE = MM; M.ctx.CONFERIDOS_FILE = CC;
+    const R = require('../lib/checkout/rotas-galpao-local').criar(M.ctx), f = async (sku) => { M.relogio.t += 31000; return R.filaDe(sku); };
+    const F0 = { atendido: 0, aguardando: 0, pedidos: 0 }, F1 = { atendido: 1, aguardando: 0, pedidos: 1 };
+    assert.deepStrictEqual([await f('A9'), await f('Z9')], [Object.assign({}, F1, { atendido_incompleto: 'o pedido 77501' }), Object.assign({}, F0, { atendido_incompleto: 'o pedido 77501' })],
+      '⚠️ sem o pedido.json: todo produto pode ter venda nele (não se sabe quais)');
+    for (const [nome, txt] of [['estragado', '{ torto'], ['sem os itens', '{"id":501}'], ['null', 'null']]) {
+      fs.mkdirSync(path.dirname(P5), { recursive: true }); fs.writeFileSync(P5, txt);
+      assert.strictEqual((await f('Z9')).atendido_incompleto, 'o pedido 77501', nome); }
+    /* o manifesto diz o que pegar nele (o mesmo ciclo grava os dois): vale — se disser TUDO */
+    const pick = (e) => { man[501] = Object.assign({ numero: 77501 }, e); grava(MM, man); };
+    pick({ itens: 1, skus: ['KIT9'], pick: [{ sku: 'a9', qtd: 4 }, { sku: 'z9', qtd: 2 }] });
+    assert.deepStrictEqual([await f('A9'), await f('Z9')], [{ atendido: 5, aguardando: 0, pedidos: 2 }, { atendido: 2, aguardando: 0, pedidos: 1 }], 'o pick do manifesto, com o kit nos componentes');
+    for (const [nome, e] of [['um item sem SKU', { itens: 2, skus: ['a9'], pick: [{ sku: 'a9', qtd: 4 }] }], ['sem a quantidade', { itens: 1, skus: ['a9'], pick: [{ sku: 'a9' }] }], ['vazio', { itens: 0, skus: [], pick: [] }], ['componente sem SKU', { itens: 1, skus: ['a9'], pick: [{ sku: '', qtd: 1 }] }]]) {
+      pick(e); assert.deepStrictEqual(await f('A9'), Object.assign({}, F1, { atendido_incompleto: 'o pedido 77501' }), 'o pick pela metade não vale: ' + nome); }
+    /* aceite: o detalhe voltou — a venda volta a contar, sem marca */
+    grava(P5, { itens: [{ sku: 'a9', qtd: 1 }] });
+    assert.deepStrictEqual([await f('A9'), await f('Z9')], [{ atendido: 2, aguardando: 0, pedidos: 2 }, F0], '⚠️ recuperado: conta de novo');
+    /* o finalizado e o Full sem o pedido.json não são problema */
+    fs.unlinkSync(P5); grava(CC, { 501: {} }); assert.deepStrictEqual(await f('Z9'), F0, 'finalizado');
+    grava(CC, {}); man[501] = { full_ml: true }; grava(MM, man); assert.deepStrictEqual(await f('Z9'), F0, 'Full');
+    /* o manifesto e a lista de finalizados que não leem */
+    fs.writeFileSync(CC, '[]'); assert.strictEqual((await f('Z9')).atendido_incompleto, 'a lista de pedidos finalizados');
+    fs.writeFileSync(MM, '{ torto'); assert.deepStrictEqual(await f('A9'), Object.assign({}, F0, { atendido_incompleto: 'a fila de pedidos do checkout, a lista de pedidos finalizados' }));
+    fs.unlinkSync(MM); fs.unlinkSync(CC); assert.deepStrictEqual(await f('A9'), F0, 'os arquivos que ainda não existem: a fila nova, vazia');
+    /* muitos: diz 3 e quantos faltam; e não relê a fila a cada produto da lista (30 s) */
+    grava(MM, { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} }); assert.strictEqual((await f('A9')).atendido_incompleto, 'o pedido 1, o pedido 2, o pedido 3 e mais 2');
+    { let n = 0; const rf = fs.readFileSync; fs.readFileSync = function (a) { if (a === MM) n++; return rf.apply(this, arguments); };
+      M.relogio.t += 31000; for (const s of ['q1', 'q2', 'q3']) await R.filaDe(s); fs.readFileSync = rf; assert.strictEqual(n, 1, 'leu o manifesto ' + n + ' vezes'); }
+  }
   /* teto de 25 detalhes por vez, e o bipe não espera o Bling mais que 4 s */
   { const pasta = 'amb-checkout-offline';
     let soltar = null, travado = true;
@@ -498,8 +539,8 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   }
 
   /* sem a situação configurada: nada do Bling, e a fila avisa que o aguardando faltou */
-  { const lidos = [];
-    const M = mundo('good-checkout-offline', { sem: true, readJson: (f, d) => { lidos.push(f); return readJson(f, d); } });
+  { const lidos = [], rfs = fs.readFileSync; fs.readFileSync = function (f) { lidos.push(f); return rfs.apply(this, arguments); };
+    const M = mundo('good-checkout-offline', { sem: true });
     let x = await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=q1');
     assert.deepStrictEqual([x.o.fila, M.chamadas], [{ atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true }, []]);
     /* fila INCOMPLETA (aqui, sempre): não relê o manifesto a cada produto — a lista da aprovação pergunta centenas
@@ -509,7 +550,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     assert.deepStrictEqual([manifestos(), x.o.fila.aguardando_incompleto], [1, true], 'leu o manifesto ' + manifestos() + ' vezes');
     M.relogio.t += 31000;
     await M.chama('GET', '/good-checkout-offline/localizacao-produto?sku=q1');
-    assert.strictEqual(manifestos(), 2, 'passados 30 s, lê de novo'); }
+    assert.strictEqual(manifestos(), 2, 'passados 30 s, lê de novo'); fs.readFileSync = rfs; }
 
   /* C — as rotas, nas três empresas */
   for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {
@@ -899,6 +940,11 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     grava(path.join(dir, '602', 'pedido.json'), { itens: [{ sku: 'FOTO-3', qtd: 2 }] });
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'foto-3', qtd: 5, produto: { id: 43 } });
     assert.deepStrictEqual([ref('foto-3', 'A-01-02-02').bling, ref('foto-3', 'A-01-02-02').fila], [3, { atendido: 2, aguardando: 0, incompleto: false }], 'o pedido de 2 segundos atrás está na foto');
+    /* (25/12, auditoria do Codex A009) o pedido da fila que não lê na hora da contagem: a foto guarda qual */
+    grava(path.join(dir, 'manifest.json'), { 601: {}, 602: {}, 603: { numero: 9603 } });
+    await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-02-02', sku: 'foto-3', qtd: 5, produto: { id: 43 } });
+    assert.deepStrictEqual(ref('foto-3', 'A-01-02-02').fila, { atendido: 2, aguardando: 0, incompleto: true, atendido_incompleto: 'o pedido 9603' });
+    grava(path.join(dir, 'manifest.json'), { 601: {}, 602: {} });
     /* sem o id: acha pelo código exato; sem saldo no depósito, diz */
     M.chamadas.length = 0;
     await M.chama('POST', P + '/localizacao-definir', 'ok', { codigo: 'A-01-01-02', sku: 'foto-2', qtd: 1 });
@@ -1064,6 +1110,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   /* 03/12 — o aviso não pede nada ao estoquista ("isso nao faz sentido. Fala pra bipar de novo depois"): a tela completa sozinha */
   assert.strictEqual(F.avisoAguardando([{}, { aguardando_incompleto: true }]), '<div class="quem aviso-ag">⏳ conferindo no Bling os pedidos em AGUARDANDO — o "em pedidos" se atualiza sozinho</div>');
   assert.strictEqual(F.avisoAguardando([{}]), '');
+  assert.strictEqual(F.avisoAguardando([{}, { atendido_incompleto: 'o pedido <1>' }]), '<div class="quem">⚠️ não deu pra ler o pedido &lt;1&gt; — o "em pedidos" pode estar faltando algum</div>', '(25/12, A009)');
   assert.ok(!html.includes('pra ver completo</div>') && !html.includes("'⏳ os pedidos no AGUARDANDO"), 'o aviso antigo ("bipe de novo daqui a pouco") saiu');
   assert.ok(F.foto('javascript:alert(1)').includes('vazia') && !F.foto('javascript:alert(1)').includes('javascript'), 'só http(s) vira foto');
   assert.ok(!/url\(&quot;[^&]*"/.test(F.foto('https://x/a"b.png')) && F.foto('https://x/a"b.png').includes('%22'), 'aspas na URL não fecham o estilo');

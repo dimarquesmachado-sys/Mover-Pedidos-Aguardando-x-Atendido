@@ -228,7 +228,18 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       assert.match(res4.corpo.canais.ml.falta[0], /não está disponível \(refresh recusado\)/); }
     /* sem a alíquota do mês: falta */
     fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-11': 8 } }));
-    assert.deepStrictEqual((await chamar('?sku=MARTELO&shopee=100')).corpo.canais.shopee.falta, ['aliquota_do_mes'], empresa + ': a alíquota é a do MÊS de hoje (a de novembro não vale)');
+    /* 25/12/2026 (o dono: "dá pra usar o do último mês salvo"): sem a de dezembro, vale a do mês mais recente lançado — e fica DITO */
+    { fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-09': 20, '2026-11': 10, '2026-12': 0, '2027-01': 50 } }));
+      const u = await chamar('?sku=MARTELO&shopee=100');
+      assert.deepStrictEqual([u.corpo.aliquota, u.corpo.canais.shopee.componentes.imposto, u.corpo.canais.shopee.mc], [{ valor: 10, fonte: 'painel', mes: '2026-12', usada_de: '2026-11', aviso: 'a alíquota de 2026-12 não foi lançada: usei a de 2026-11' }, 10, 26],
+        empresa + ': sem a alíquota de dezembro (o zero é campo em branco), vale a de NOVEMBRO (a mais recente pra trás — não a de setembro, nem a de janeiro que ainda não chegou)');
+      fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2025-12': 9 } }));
+      assert.deepStrictEqual([(await chamar('?sku=MARTELO&shopee=100')).corpo.aliquota.usada_de, (await chamar('?sku=MARTELO&shopee=100')).corpo.canais.shopee.componentes.imposto], ['2025-12', 9], empresa + ': até 12 meses pra trás');
+      fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2025-11': 9 } }));
+      const s = await chamar('?sku=MARTELO&shopee=100');
+      assert.deepStrictEqual([s.corpo.canais.shopee.falta, s.corpo.aliquota], [['aliquota_do_mes'], { valor: null, fonte: 'padrao', mes: '2026-12' }], empresa + ': mais velha que 12 meses não vale: falta, sem número');
+      fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 8, '2026-11': 10 } }));
+      assert.deepStrictEqual((await chamar('?sku=MARTELO&shopee=100')).corpo.aliquota, { valor: 8, fonte: 'painel', mes: '2026-12' }, empresa + ': com a do mês lançada, é ela (sem aviso)'); }
     /* quem pode e o que é recusado */
     assert.deepStrictEqual([(await chamar('?sku=MARTELO&ml=100', {})).st, (await chamar('?sku=MARTELO&ml=100', { 'x-admin-key': 'errada' })).st, (await chamar('?sku=MARTELO&ml=100', { cookie: 'estoquista' })).st], [404, 404, 404], empresa + ': sem a chave, com a chave errada ou logado sem ser admin: 404');
     admin = true;

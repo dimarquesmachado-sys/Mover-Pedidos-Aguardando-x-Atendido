@@ -285,6 +285,9 @@ function blingFalso() {
     M.fila.VELHO = { atendido: 0, aguardando: 0, pedidos: 0, aguardando_incompleto: true };
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
     assert.ok(/^tinha pedido em aberto deste produto \(0 un\.\)/.test(x.o.itens[0].erro), 'aguardando que não carregou também bloqueia');
+    M.fila.VELHO = { atendido: 0, aguardando: 0, pedidos: 0, atendido_incompleto: 'o pedido 9' };   /* (25/12, A009: sem a foto da hora, vale a fila de agora) */
+    x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
+    assert.strictEqual(x.o.itens[0].erro, 'não deu pra ler o pedido 9 — pode ter venda deste produto lá; marque que conferiu pra aprovar');
     /* (06/12) o que a 📦 separação pela posição já tirou pros pedidos da fila não está mais na prateleira: não conta */
     M.fila.VELHO = { atendido: 3, aguardando: 0, pedidos: 2, separado: 2 };
     x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'VELHO', contado: 4, bling: 2, base: 'agora', um_a_um: true }] });
@@ -474,6 +477,15 @@ function blingFalso() {
       M.B.add(402, 'INC'); M.conta('B-01-01-01', 'inc', 1, { produto: { id: 402 }, ref: 0, fila: { aguardando_incompleto: true } });
       x = await M.chama('GET', P + '/galpao-aprovar-lista');
       assert.deepStrictEqual([por('INC').base, por('INC').bloqueio, por('INC').fila_contagem], ['contagem', 'pedidos', { atendido: 0, aguardando: 0, incompleto: true }]);
+      /* 25/12 (auditoria do Codex A009) um pedido ATENDIDO que não deu pra ler na hora da contagem: bloqueia, diz qual, e só vai conferido */
+      { const AT = 'o pedido 77501';
+        M.B.add(403, 'ILEG'); M.conta('B-01-01-01', 'ileg', 1, { produto: { id: 403 }, ref: 4, fila: { atendido: 0, aguardando: 0, atendido_incompleto: AT } });
+        M.conta('B-01-02-01', 'ileg', 1, { produto: { id: 403 }, ref: 4, fila: { atendido: 0, aguardando: 0 } });
+        x = await M.chama('GET', P + '/galpao-aprovar-lista');
+        assert.deepStrictEqual([por('ILEG').base, por('ILEG').bloqueio, por('ILEG').fila_contagem], ['contagem', 'pedidos', { atendido: 0, aguardando: 0, incompleto: true, atendido_incompleto: AT }]);
+        const manda = (o) => M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [Object.assign({ chave: 'ILEG', contado: 2, bling: 4, base: 'contagem' }, o)] });
+        const n9 = M.B.lancados.length; x = await manda();
+        assert.deepStrictEqual([x.o.itens[0].erro, M.B.lancados.length - n9], ['não deu pra ler o pedido 77501 na hora da contagem — pode ter venda deste produto lá; marque que conferiu pra aprovar', 0], '⚠️ a venda não vira ajuste calada'); }
       /* zerou um endereço e depois achou e contou NELE (Codex #1024): a contagem nova substitui o zero — não "diverge" */
       M.B.add(404, 'REZ'); M.conta('B-01-01-01', 'rez', 0, { produto: { id: 404 }, ref: 5 });
       M.conta('B-01-01-01', 'rez', 3, { agora: M.relogio.t + 1, ref: 3 });
@@ -565,6 +577,9 @@ function blingFalso() {
     const lp = F.linha(Object.assign({}, base, { bloqueio: 'pedidos', fila_contagem: { atendido: 1, aguardando: 2 }, fila: {} }), 0);
     assert.ok(lp.includes('conferi os pedidos') && lp.includes('🛒 3 em pedidos na hora da contagem (1 atendido · 2 aguardando)') && !lp.includes('class="sel"'), lp);
     assert.ok(F.linha(Object.assign({}, base, { base: 'agora', bloqueio: 'pedidos', fila: { atendido: 0, aguardando: 0, aguardando_incompleto: true } }), 0).includes('🛒 o aguardando ainda carregava do Bling<'), 'sem a referência: a fila de agora');
+    { const lin = (f, b) => F.linha(Object.assign({}, base, { bloqueio: 'pedidos' }, b ? { base: 'agora', fila: f } : { fila_contagem: f }), 0), AT = { atendido_incompleto: 'o pedido 7' };   /* (25/12, A009) */
+      assert.ok(lin(Object.assign({ atendido: 0, aguardando: 0, incompleto: true }, AT)).includes('>⚠️ não deu pra ler o pedido 7 na hora da contagem: pode ter venda deste produto<'), lin(AT));
+      assert.ok(lin(Object.assign({ atendido: 1, aguardando: 0 }, AT), 1).includes('🛒 1 em pedidos (1 atendido) · ⚠️ não deu pra ler o pedido 7: pode ter venda deste produto<')); }
     assert.ok(F.linha(Object.assign({}, base, { base: 'agora', bloqueio: 'pedidos', fila: { atendido: 3, separado: 2, aguardando: 1 } }), 0).includes('🛒 2 em pedidos (1 atendido · 1 aguardando)<'), '(06/12) o atendido sem o que a separação já tirou');
     /* a base: o Bling da hora da contagem, com o de agora ao lado; sem ela, o de agora com o porquê */
     const lb = F.linha(Object.assign({}, base, { bling_contagem: 5, bling: 3, delta: 0, ref_em: '2026-12-01T13:00:00.000Z' }), 0);

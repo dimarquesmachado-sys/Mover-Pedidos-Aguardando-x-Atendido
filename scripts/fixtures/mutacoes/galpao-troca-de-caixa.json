@@ -1,0 +1,147 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex, A011: a troca de caixa não deixa contar nem imprimir sem conferir de novo",
+ "testes": [
+  "scripts/teste-galpao-carrinho-checkout.js",
+  "scripts/teste-galpao-trava-separacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a versão não conta as trocas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "l.trocas.filter((x) => x && x.pid === pid).length : 0)",
+   "para": "0 : 0)"
+  },
+  {
+   "nome": "v2 a troca de outro pedido derruba a deste",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "l.trocas.filter((x) => x && x.pid === pid).length",
+   "para": "l.trocas.length"
+  },
+  {
+   "nome": "v3 o servidor aceita a caixa sem a versão mesmo tendo trocado",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "!(/:0$/.test(c.rev) && conferidas",
+   "para": "!(conferidas"
+  },
+  {
+   "nome": "v4 o servidor não aceita a versão",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "conferidas.indexOf(c.caixa + '|' + c.rev) < 0 && ",
+   "para": ""
+  },
+  {
+   "nome": "v5 a pergunta de antes de imprimir não confere a caixa",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (r.ok && r.pode && cxs !== null) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v6 a tela de antes (sem o campo) deixa de imprimir",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "r.pode && cxs !== null)",
+   "para": "r.pode)"
+  },
+  {
+   "nome": "v7 a recusa de antes de imprimir segue podendo",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "Object.assign({}, r, { pode: false, caixa_mudou: true,",
+   "para": "Object.assign({}, r, { caixa_mudou: true,"
+  },
+  {
+   "nome": "v8 o contado não zera",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    u.bipado = 0; if (Array.isArray(u.vb))",
+   "para": "    if (Array.isArray(u.vb))"
+  },
+  {
+   "nome": "v9 os volumes contados não zeram",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (Array.isArray(u.vb)) u.vb = u.vb.map(() => 0);",
+   "para": ""
+  },
+  {
+   "nome": "v10 a contada sem caixa segue valendo quando ela aparece",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (!caiu.length && (tinha.length || !caixasAConferir({ _caixas: caixas }).length)) return false;",
+   "para": "  if (!caiu.length) return false;"
+  },
+  {
+   "nome": "v11 a caixa a mais zera o contado",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "(tinha.length || !caixasAConferir({ _caixas: caixas }).length)",
+   "para": "(!caixasAConferir({ _caixas: caixas }).length)"
+  },
+  {
+   "nome": "v12 o produto não pergunta antes de contar",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (!falta.length && reverAntesDeContar(p, code, doBling)) return true;",
+   "para": ""
+  },
+  {
+   "nome": "v13 pergunta também na lista fechada",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (!(Array.isArray(p._caixas) && p._caixas.some((c) => c && c.aberta)) || (",
+   "para": "  if (!(Array.isArray(p._caixas) && p._caixas.length) || ("
+  },
+  {
+   "nome": "v15 conta no pedido trocado",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    if (pedidoAtual !== p) return;\n    if (campo()",
+   "para": "    if (campo()"
+  },
+  {
+   "nome": "v16 conta com a quantidade que mudou",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "if (campo() !== q) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v17 o bipe repetido perde o que trazia do Bling",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "    onScan(code, doBling);",
+   "para": "    onScan(code);"
+  },
+  {
+   "nome": "v18 a tela não avisa",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "  if (recontou && pedidoAtual === ped) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "v19 a mesma caixa em duas listas: só uma versão",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "d.map((c) => c.rev).sort().join('+')",
+   "para": "d[0].rev"
+  },
+  {
+   "nome": "v20 a trava não manda as conferidas",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "encodeURIComponent(caixasDaFinalizacao(ped).caixas.join(','))",
+   "para": "''"
+  },
+  {
+   "nome": "v21 a caixa que mudou abre o quadro da separação",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "if (r && r.caixa_mudou && r.ok) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v22 liberado pelo admin, a caixa não se confere",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "  if (pode && !seguiu && pedidoAtual === ped) return travaSeparacao(ped);",
+   "para": ""
+  },
+  {
+   "nome": "v23 a recusa não pede a de agora",
+   "arquivo": "lib/checkout/painel/painel-trava-separacao.js",
+   "de": "caixaRecusadaNaFinalizacao(ped, r); return false;",
+   "para": "return false;"
+  },
+  {
+   "nome": "v14 (Codex #1804) o intervalo conta da pergunta, não da resposta",
+   "arquivo": "lib/checkout/painel/painel-carrinho-caixa.js",
+   "de": "ped._caixasPend = false; ped._caixasEm = Date.now();",
+   "para": "ped._caixasPend = false;"
+  }
+ ]
+}

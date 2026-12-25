@@ -98,8 +98,8 @@
   {
    "nome": "a7 aguardando que não carregou não bloqueia",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "> 0 || f.incompleto || f.aguardando_incompleto));",
-   "para": "> 0 || f.incompleto));"
+   "de": "> 0 || f.incompleto || f.aguardando_incompleto || f.atendido_incompleto));",
+   "para": "> 0 || f.incompleto || f.atendido_incompleto));"
   },
   {
    "nome": "a8 registro só depois da escrita",
@@ -356,8 +356,8 @@
   {
    "nome": "a23 aguardando incompleto NA HORA não bloqueia",
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
-   "de": "> 0 || f.incompleto || f.aguardando_incompleto));",
-   "para": "> 0 || f.aguardando_incompleto));"
+   "de": "> 0 || f.incompleto || f.aguardando_incompleto || f.atendido_incompleto));",
+   "para": "> 0 || f.aguardando_incompleto || f.atendido_incompleto));"
   },
   {
    "nome": "b1 lista: diferença contra o Bling de agora",
