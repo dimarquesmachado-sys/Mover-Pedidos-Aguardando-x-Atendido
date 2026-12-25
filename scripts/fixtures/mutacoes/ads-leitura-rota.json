@@ -70,6 +70,12 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "if (AC.completando(_dirF)) {",
       "para": "if (false) {"
+    },
+    {
+      "nome": "r-f3 o clique insiste depois da recusa",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (_pr && Date.now() - _pr.em < AC.PARCIAL_MS)",
+      "para": "if (false)"
     }
   ]
 }

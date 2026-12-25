@@ -101,6 +101,9 @@ async function chamar(n, prefixo, q, chave) {
       const p3 = await posta(n3, '/amb', 'parcial', A); assert.deepStrictEqual([p3.c, p3.b, f3.vistos.length], [200, { ok: true, lido: true }, 9]);
       const cai = N.criarNoturna(ctxDe('amb', '/amb', fs.mkdtempSync(path.join(d3, 'x-')), async () => ({ status: 429, json: async () => ({}) }))), r3 = await posta(cai, '/amb', 'parcial', A);
       assert.ok(r3.c === 502 && !JSON.stringify(r3.b).includes(TOKEN), JSON.stringify(r3));
+      const vistosAntes = []; const d4 = fs.mkdtempSync(path.join(d3, 'y-')), n4 = N.criarNoturna(ctxDe('amb', '/amb', d4, async (u) => { vistosAntes.push(u); return { status: 429, json: async () => ({}) }; }));
+      assert.strictEqual((await posta(n4, '/amb', 'faltam', A)).c, 202); for (let i = 0; i < 60 && (AC.completando(d4) || !AC.parou(d4)); i++) await espera(50);
+      const n429 = vistosAntes.length; assert.deepStrictEqual([(await posta(n4, '/amb', 'faltam', A)).c, vistosAntes.length], [429, n429], 'recusado há pouco: o clique não insiste');
       fs.rmSync(d3, { recursive: true, force: true });
     }
     /* enquanto roda, outro disparo é recusado (409) */

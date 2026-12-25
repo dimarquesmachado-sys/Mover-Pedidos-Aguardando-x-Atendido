@@ -120,10 +120,10 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
     const html = (await pede('/agentes', { cookie: 'diego' })).b; assert.ok(html.includes('AMBTotal') && !/\{\{[A-Z]/.test(html));
     new vm.Script(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
     /* os períodos na tela (25/12): o endereço pedido, o parcial de hoje, a leitura do que falta */
-    { const js = /<script>\n'use strict';([\s\S]*)<\/script>/.exec(html)[1], el = {}, espera = [], pediu = []; let extra = {}, falha = null;
+    { const js = /<script>\n'use strict';([\s\S]*)<\/script>/.exec(html)[1], el = {}, espera = [], pediu = []; let extra = {}, falha = null, rede = false;
       const doc = { getElementById: (i) => el[i] || (el[i] = { value: '', innerHTML: '', addEventListener(t, fn) { this[t] = fn; } }), querySelectorAll: () => [], addEventListener: (t, fn) => { doc[t] = fn; } };
       const folga = async () => { for (let i = 0; i < 6; i++) await new Promise((y) => setImmediate(y)); }, clica = async (id) => { doc.click({ target: { closest: () => ({ id, dataset: {} }) } }); await folga(); }, troca = async (p) => { pediu.length = 0; el.per.value = p; el.per.change(); await folga(); };
-      new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js)(doc, { search: '', pathname: '/' }, {}, async (u, o) => { u = u.replace(/^.*(?=\/agentes)/, ''); pediu.push((o.method === 'GET' ? '' : o.method + ' ') + u);
+      new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js)(doc, { search: '', pathname: '/' }, {}, async (u, o) => { u = u.replace(/^.*(?=\/agentes)/, ''); pediu.push((o.method === 'GET' ? '' : o.method + ' ') + u); if (rede) throw new TypeError('Failed to fetch');
         if (/ads-(parcial|faltam)/.test(u)) return { status: 200, json: async () => (falha ? { ok: false, erro: falha } : { ok: true, lido: true }) };
         const s2 = new URL('http://x' + u).searchParams, v = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {}, dias: s2.get('dias') ? +s2.get('dias') : undefined, per: s2.get('per') || undefined, de: s2.get('de') || undefined, ate: s2.get('ate') || undefined }); Object.assign(v.ads, extra); return { status: 200, json: async () => Object.assign({ ok: true }, JSON.parse(JSON.stringify(v))) }; }, (fn) => { espera.push(fn); return 1; }, () => { espera.length = 0; });
       await folga(); assert.deepStrictEqual(pediu, ['/agentes-ler?dias=30']); assert.ok(/dias lidos\. Os totais são só desses dias/.test(el.vista.innerHTML) && /id="lerFaltam"/.test(el.vista.innerHTML));
@@ -133,7 +133,10 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
       await troca('escolher'); assert.deepStrictEqual([pediu, el.datas.hidden, el.ate.value], [[], false, HOJE]); el.de.value = '2026-12-20'; el.ate.value = '2026-12-10'; await clica('verDatas'); assert.ok(!pediu.length && /a primeira antes/.test(el.msg.textContent));
       el.de.value = '2026-12-01'; el.ate.value = '2026-12-10'; await clica('verDatas'); assert.deepStrictEqual(pediu, ['/agentes-ler?de=2026-12-01&ate=2026-12-10']);
       await troca('30'); extra = { lendo: { feitos: 3, total: 9 } }; pediu.length = 0; await clica('lerFaltam'); assert.deepStrictEqual([pediu, espera.length], [['POST /agentes-ads-faltam', '/agentes-ler?dias=30'], 1]); assert.ok(/Lendo os dias que faltam: 3 de 9/.test(el.vista.innerHTML) && !/id="lerFaltam"/.test(el.vista.innerHTML));
-      extra = {}; espera[0](); await folga(); assert.strictEqual(espera.length, 0, 'acabou: para de acompanhar'); }
+      rede = true; for (let i = 0; i < 3; i++) { espera.pop()(); await folga(); assert.strictEqual(espera.length, 1, 'a conexão caiu: segue acompanhando'); } assert.ok(/3 de 9/.test(el.vista.innerHTML));
+      rede = false; extra = { lendo: { feitos: 5, total: 9 } }; espera.pop()(); await folga(); assert.ok(/5 de 9/.test(el.vista.innerHTML) && espera.length === 1);
+      rede = true; let k = 0; while (espera.length && k < 99) { espera.pop()(); await folga(); k++; } assert.strictEqual(k, 31, 'tem fim'); rede = false;
+      await clica('lerFaltam'); extra = { parou: { dia: '2026-10-02', erro: 'respondeu 429' } }; espera.pop()(); await folga(); assert.ok(espera.length === 0 && /parou no dia 02\/10 \(respondeu 429\)/.test(el.vista.innerHTML), 'acabou: para de acompanhar'); }
   } finally { global.fetch = fx; if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes; }
   assert.throws(() => ROTAS.criar({ prefixo: '/x' }), /falta json/);
   console.log('ok — painel dos agentes: soma só o que foi lido (dia ou métrica ausente nunca vira zero), diz o estado de cada agente pelo dado, avisa pela régua escrita, e as rotas são só do admin, sem rede e sem gravar');

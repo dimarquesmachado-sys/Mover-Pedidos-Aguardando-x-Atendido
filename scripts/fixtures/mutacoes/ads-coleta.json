@@ -218,8 +218,8 @@
     {
       "nome": "p2 segue depois do erro",
       "arquivo": "lib/ads-coleta.js",
-      "de": "slice(0, 300) }; break; }\n      r.lidos++;",
-      "para": "slice(0, 300) }; continue; }\n      r.lidos++;"
+      "de": "r.falhou)); break; }\n      r.lidos++;",
+      "para": "r.falhou)); continue; }\n      r.lidos++;"
     },
     {
       "nome": "p3 duas rodadas juntas",
@@ -262,6 +262,18 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "if (st.feitos) await dorme(PAUSA_MS);",
       "para": ""
+    },
+    {
+      "nome": "p10 a falha não espera",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "Date.parse(t.em) < PARCIAL_MS) throw",
+      "para": "Date.parse(t.em) < 0) throw"
+    },
+    {
+      "nome": "p11 a falha apaga o que estava",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "grava({ dias: lerParciaisGuardados(o.CACHE_DIR), falhou",
+      "para": "grava({ dias: {}, falhou"
     }
   ]
 }

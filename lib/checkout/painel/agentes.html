@@ -88,6 +88,7 @@ function lidosAds(A){
   if (!A.autorizada && !A.dias_lidos) return '';
   let h = A.dias_lidos && A.dias_lidos < A.dias ? '<p class="nota alerta">Ads do Mercado Livre: ' + A.dias_lidos + ' de ' + A.dias + ' dias lidos. Os totais são só desses dias.' + (A.de < A.primeiro_legivel ? ' O Mercado Livre só guarda 90 dias: antes de ' + comAno(A.primeiro_legivel) + ' só aparece o que já tinha sido lido.' : '') + '</p>' : '';
   if (A.lendo) h += '<p class="nota">Lendo os dias que faltam: ' + A.lendo.feitos + ' de ' + A.lendo.total + '…</p>'; else if (A.faltam) h += '<div class="barra"><button type="button" id="lerFaltam">Ler os ' + (A.faltam === 1 ? 'dia que falta' : A.faltam + ' dias que faltam') + '</button><span class="nd">leva uns minutos</span></div>';
+  if (!A.lendo && A.parou && A.faltam) h += '<p class="nota alerta">A leitura dos dias que faltam parou no dia ' + dia(A.parou.dia) + ' (' + esc(A.parou.erro.replace(/^[A-Z_]+: /, '')) + '). A madrugada tenta de novo.</p>';
   return h + (avisoAds ? '<p class="nota alerta">' + esc(avisoAds) + '</p>' : '');
 }
 const n = (rot, v) => '<span class="n"><i>' + rot + '</i>' + v + '</span>';
@@ -171,7 +172,7 @@ async function buscarMargem(aviso, falhas){
 }
 async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-ler', 'POST'); } catch (e) { aviso = e.message; } buscarMargem(aviso); }
 /* os avisos e o que falta na aba Geral dependem da mínima: relê por baixo, sem apagar a tela (Codex #1876) */
-async function relerGeral(){ const v = vez; try { const j = await pedir('/agentes-ler?' + per); if (v === vez) { r = j; if (aba === 'geral' || aba === 'ads') pintar(); acompanhar(); } } catch (e) { /* fica o de antes; a próxima carga traz */ } }
+async function relerGeral(falhas){ const v = vez; try { const j = await pedir('/agentes-ler?' + per); if (v === vez) { r = j; if (aba === 'geral' || aba === 'ads') pintar(); acompanhar(); } } catch (e) { /* fica o de antes. Se acompanhava a leitura do que falta, a conexão que caiu não para o acompanhamento (Codex #1892) */ const f = (falhas || 0) + 1; if (v === vez && e.passa && f <= TENTAR && r && r.ads && r.ads.lendo) { clearTimeout(relAds); relAds = setTimeout(() => relerGeral(f), 10000); } } }
 async function salvarMinima(){
   const v = ['minPct', 'minRs'].map((i) => $(i).value.trim()), n = v.map((t) => t.replace(/^R\$\s*/, '').replace(',', '.')); let aviso; minima = v;
   try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
@@ -200,7 +201,7 @@ async function pedir(rota, metodo){
 }
 async function buscarFatura(v){ let f; try { f = await pedir('/agentes-fatura?' + per); } catch (e) { f = { erro: 'Não carregou: ' + e.message }; } if (v === vez) { fatura = f; if (aba === 'ads') pintar(); } }
 /* a leitura dos dias que faltam corre no servidor: a tela acompanha até acabar */
-function acompanhar(){ clearTimeout(relAds); if (r && r.ads.lendo) relAds = setTimeout(relerGeral, 10000); }
+function acompanhar(){ clearTimeout(relAds); if (r && r.ads.lendo) relAds = setTimeout(() => relerGeral(), 10000); }
 async function lerFaltam(){ avisoAds = ''; try { await pedir('/agentes-ads-faltam', 'POST'); } catch (e) { avisoAds = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
 /* o período que pega hoje ou ontem busca o parcial no ML (o servidor não repete antes de 15 minutos) */
 async function buscarParcial(v){

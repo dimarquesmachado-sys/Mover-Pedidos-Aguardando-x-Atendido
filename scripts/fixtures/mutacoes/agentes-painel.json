@@ -226,6 +226,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": " || de > ate) { $('msg')",
    "para": ") { $('msg')"
+  },
+  {
+   "nome": "q11 a conexão que cai para o acompanhamento",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (v === vez && e.passa && f <= TENTAR && r",
+   "para": "if (false && r"
+  },
+  {
+   "nome": "q12 acompanha sem fim",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (v === vez && e.passa && f <= TENTAR && r",
+   "para": "if (v === vez && e.passa && r"
   }
  ]
 }

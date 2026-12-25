@@ -277,9 +277,10 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.strictEqual(pausas.length, 5, 'uma pausa antes de cada chamada, e entre um dia e outro');
     const cai = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]), r = await C.completar(base({ CACHE_DIR: d, fetch: cai }));
     assert.deepStrictEqual([r.lidos, r.faltam, r.falhou.dia, cai.vistos.length, C.completando(d)], [0, 2, '2026-09-27', 2, null], 'para no 1º erro');
+    assert.deepStrictEqual([C.parou(d).dia, C.parou(d).em, !!C.parou(d).erro], ['2026-09-27', AGORA, true]);
     assert.throws(() => C.textoCompletar(r), /parou no dia 2026-09-27/);
     const fim = await C.completar(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, uma, grupos]) }));
-    assert.deepStrictEqual([fim.lidos, fim.faltam, C.textoCompletar(await C.completar(base({ CACHE_DIR: d, fetch: ml([]) })))], [2, 0, 'nenhum dia faltando'], 'o que tinha falhado é tentado de novo');
+    assert.deepStrictEqual([fim.lidos, fim.faltam, C.textoCompletar(await C.completar(base({ CACHE_DIR: d, fetch: ml([]) })))], [2, 0, 'nenhum dia faltando'], 'o que tinha falhado é tentado de novo'); assert.strictEqual(C.parou(d), null);
   }
   /* 11. (25/12) hoje e ontem, parciais: só as campanhas, à parte da foto do dia, no máximo de 15 em 15 minutos */
   {
@@ -293,9 +294,13 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.deepStrictEqual([await C.lerParciais(Object.assign({}, op, { agora: AGORA + 14 * 60000 })), f.vistos.length], [{ lido: false }, 3]);
     await C.lerParciais(Object.assign({}, op, { agora: AGORA + 16 * 60000 })); assert.strictEqual(f.vistos.length, 6);
     await erro(C.lerParciais(base({ empresa: 'good', CACHE_DIR: pasta(), fetch: f })), /não está liberada/); assert.strictEqual(f.vistos.length, 6);
-    const antes = fs.readFileSync(path.join(d, C.PASTA, 'parciais.json'), 'utf8');
-    await erro(C.lerParciais(base({ CACHE_DIR: d, agora: AGORA + 864e5, fetch: ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]) })), /./);
-    assert.strictEqual(fs.readFileSync(path.join(d, C.PASTA, 'parciais.json'), 'utf8'), antes, 'a leitura que falhou não apaga a de antes');
+    /* a que falhou também espera os 15 minutos (Codex #1892) e não apaga a de antes */
+    const antes = C.lerParciaisGuardados(d), T = AGORA + 864e5, cai = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]), opc = (t, x) => base({ CACHE_DIR: d, agora: t, fetch: x || cai });
+    await erro(C.lerParciais(opc(T)), /429|NAO_SEI/); const n429 = cai.vistos.length;
+    for (const m of [0, 1, 14]) await erro(C.lerParciais(opc(T + m * 60000)), /depois das 09:15/);
+    assert.deepStrictEqual([cai.vistos.length, C.lerParciaisGuardados(d)], [n429, antes]);
+    assert.deepStrictEqual([await C.lerParciais(opc(T + 15 * 60000, f)), await C.lerParciais(opc(T + 16 * 60000, f)), f.vistos.length], [{ lido: true }, { lido: false }, 9], 'passou o tempo: tenta; deu certo: a falha some');
+    const vz = pasta(); await erro(C.lerParciais(base({ CACHE_DIR: vz, fetch: cai })), /./); await erro(C.lerParciais(base({ CACHE_DIR: vz, fetch: cai })), /depois das/); assert.deepStrictEqual(C.lerParciaisGuardados(vz), {});
   }
   chegouAoFim = true;
   console.log('ok — leitura real de Product Ads: só a empresa autorizada, só GET na API oficial com o token dela, D-2, uma tentativa por dia (anotada antes), pausa entre todas as chamadas, teto de chamadas, para no erro sem foto pela metade, sem token no arquivo, 13 meses e null nunca vira zero');
