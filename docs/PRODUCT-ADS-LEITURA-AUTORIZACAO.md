@@ -102,10 +102,17 @@ DevCenter, logado na conta da AMBTotal. Sem ela, a etapa da madrugada aparece co
 escolhe o dia lido (até ontem). O dono: "amanhã não, vamos resolver isso hoje, testar hoje". Cada dia lido continua com uma
 tentativa só (são ~3 a 31 chamadas por dia, o mesmo volume da seção 3).
 
+**25/12/2026 — os dias que faltam e o parcial de hoje:** vendo "Só 32 de 90 dias foram lidos", o dono perguntou "Pq nao le o
+resto tudo?", e pediu os períodos "hoje, ontem, 3 dias". Entraram: (a) na madrugada, até 10 dias que faltam, do mais antigo pro
+mais novo (o ML apaga depois de 90 dias), e um botão do admin que lê todos os que faltam de uma vez; um dia por vez, com a mesma
+pausa entre as chamadas e parada no 1º erro; cada dia só é lido uma vez, então isso acaba. (b) quando o admin abre "Hoje",
+"Ontem", "3 dias" ou um período que chega até ontem, 3 chamadas (o anunciante e as campanhas de cada dia), no máximo de 15 em 15
+minutos. As mesmas rotas, só GET, só nas empresas acima.
+
 **A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
 - usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;
 - só GET — nada cria, muda ou pausa campanha, orçamento, preço ou anúncio; nenhuma IA age na conta;
-- 1 vez por dia, poucas chamadas (seção 3), com ritmo e parada no 429 — nunca varredura em massa;
+- 1 vez por dia, poucas chamadas (seção 3; mais o que está em "25/12/2026", acima), com ritmo e parada no 429 — nunca varredura em massa;
 - não usa navegador, raspagem de tela nem rota não documentada;
 - qualquer passo que ESCREVA no ML (executar uma recomendação) é outra autorização, à parte.
 

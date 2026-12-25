@@ -7,7 +7,7 @@
 <!--
   🤖 OS AGENTES VENDEDORES (25/12/2026), só admin. O dono: "Que comece a ficar já mais visível, onde cada um mexe, como, relatório, etc
   página". Cinco abas, as mesmas no celular e no notebook. Só mostra: nada aqui muda preço, anúncio, promoção ou verba. Os números:
-  /agentes-ler, /agentes-margem e /agentes-fatura (lib/agentes-painel). A única coisa que grava é a margem mínima da empresa (25/12). "sem dado" nunca vira zero.
+  /agentes-ler, /agentes-margem e /agentes-fatura (lib/agentes-painel). O período (25/12): "hoje, ontem, 3 dias, e período q queira selecionar, 6 meses, ano". A única coisa que grava é a margem mínima da empresa (25/12). "sem dado" nunca vira zero.
 -->
 <style>
   :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --bom:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; --barra:#3987e5; }
@@ -37,13 +37,15 @@
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
   .minima{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--calmo)} .minima input{width:50px;font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 6px;min-height:34px;text-align:right}
-  .quebra{flex-wrap:wrap} .lin small.ruim{color:var(--difere)}
+  #dias{flex-wrap:wrap} .datas{display:flex;gap:6px} #dias select,#dias input{font:inherit;font-weight:600;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark}
+  .junto{white-space:nowrap} .quebra{flex-wrap:wrap} .lin small.ruim{color:var(--difere)}
   .graf{position:relative} .graf svg{display:block;width:100%;height:96px} .graf .pes{display:flex;justify-content:space-between;color:var(--calmo);font-size:12px} .graf rect.b{fill:var(--barra)} .graf rect.a{fill:transparent} .graf rect.a:hover{fill:rgba(255,255,255,.07)}
   .dica{position:absolute;top:0;pointer-events:none;background:var(--carta2);border:1px solid var(--linha);border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap}
   .msg{color:var(--calmo);margin:6px 0} .msg:empty{display:none} .msg.erro{color:var(--difere)}
   @media (max-width:860px){
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     button{min-height:38px} .barra{gap:6px} .grupo{width:100%;gap:5px} .grupo button{flex:1 1 auto;padding:4px 5px;font-size:13px} .barra .fim{margin-left:0}
+    #dias select{flex:1 1 100%;min-height:38px} .datas{width:100%} .datas input{flex:1 1 0;min-height:38px;padding:4px 5px;font-size:13px} .datas button{flex:0 0 auto}
     .carta{padding:8px 10px} .duas,.agentes{grid-template-columns:minmax(0,1fr);gap:8px} .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao b{font-size:15px} .cartao:last-child:nth-child(odd){grid-column:1/-1}
     .titulos{display:none!important} .lin.c,.lin.p,.lin.v,.lin.d{grid-template-columns:minmax(0,1fr);gap:1px} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px;text-align:left} .lin i{display:inline;margin-right:4px} .lin .n i:empty{display:none}
     .sinal{min-width:0} .lin.m{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.m .foto{grid-row:1/3} .lin.m .nums{display:flex;grid-column:2} .lin.m .falta{grid-column:2} .lin.m .nome small{display:block} .lin s{display:inline;margin-right:4px}
@@ -56,7 +58,7 @@
   <div class="top"><div class="logo"></div><div class="tit"><h1>🤖 Agentes vendedores</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dashboard">Dashboard</a></nav></div>
   <div class="barra">
     <div class="grupo" id="abas" role="tablist"><button type="button" role="tab" data-aba="geral">Geral</button><button type="button" role="tab" data-aba="margem">Margem</button><button type="button" role="tab" data-aba="ads">Ads</button><button type="button" role="tab" data-aba="promocoes">Promoções</button><button type="button" role="tab" data-aba="propostas">Propostas</button></div>
-    <div class="grupo fim" id="dias"><button type="button" data-dias="7">7 dias</button><button type="button" data-dias="30">30 dias</button><button type="button" data-dias="90">90 dias</button></div>
+    <div class="grupo fim" id="dias"><select id="per" aria-label="período"><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="3dias">3 dias</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="ano">Este ano</option><option value="escolher">Escolher datas</option></select><span class="datas" id="datas" hidden><input type="date" id="de" aria-label="de"><input type="date" id="ate" aria-label="até"><button type="button" id="verDatas">Ver</button></span></div>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
   <div id="vista" hidden></div>
@@ -71,19 +73,30 @@ const ND = '<span class="nd">sem dado</span>', ou = (v, f) => (v == null ? ND : 
 const reais = (v) => ou(v, (x) => 'R$\u00a0' + x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), inteiro = (v) => ou(v, (x) => x.toLocaleString('pt-BR'));
 const pct = (v) => ou(v, (x) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'), vezes = (v) => ou(v, (x) => x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '×');
 const dia = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''), soTexto = (h) => h.replace(/<[^>]+>/g, '');
-let r = null, fatura = null, margem = null, minima = null, so = '', relogio = null, aba = 'geral', dias = 30, vez = 0;
+let r = null, fatura = null, margem = null, minima = null, so = '', relogio = null, aba = 'geral', per = 'dias=30', vez = 0, parcial = '', relAds = null, avisoAds = '';
 const ESTADO = { trabalhando: ['bom', '● trabalhando'], esperando: ['atencao', '○ ainda não ligado'], desligado: ['nd', '○ desligado'], erro: ['ruim', '▲ com problema'] };
 const NIVEL = { ruim: '▲ Problema', atencao: '! Atenção', oportunidade: '★ Chance' };
 const cartao = (nome, v, sub) => '<div class="carta cartao"><span>' + nome + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
 /* a diferença pro período anterior: só quando os dois têm todos os dias (o servidor manda null sem isso) */
-const contra = (a, k) => { const b = r.ads.anterior; if (!b || !(b[k] > 0) || a[k] == null) return ''; const d = (a[k] / b[k] - 1) * 100; return (d > 0 ? '+' : '') + d.toFixed(0) + '% que nos ' + dias + ' dias antes'; };
+const contra = (a, k) => { const b = r.ads.anterior; if (!b || !(b[k] > 0) || a[k] == null) return ''; const d = (a[k] / b[k] - 1) * 100; return (d > 0 ? '+' : '') + d.toFixed(0) + (r.dias === 1 ? '% que no dia antes' : '% que nos ' + r.dias + ' dias antes'); };
+const comAno = (d) => dia(d) + '/' + d.slice(0, 4), deAte = (a) => (a.de === a.ate ? 'dia ' + dia(a.de) : 'de ' + (a.dias > 180 ? comAno(a.de) : dia(a.de)) + ' a ' + (a.dias > 180 ? comAno(a.ate) : dia(a.ate)));
+const hora = (e) => new Date(e).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+/* hoje e ontem ainda mudam: a tela diz que é parcial e de que horas é */
+const avisoParcial = () => (parcial ? '<p class="nota alerta">' + esc(parcial) + '</p>' : '') + (r.ads.parcial_em ? '<p class="nota">Hoje e ontem são parciais, lidos em ' + hora(r.ads.parcial_em) + ': ainda vão mudar.</p>' : '');
+/* quantos dias foram lidos, por que falta e o botão que lê os que o ML ainda guarda */
+function lidosAds(A){
+  if (!A.autorizada && !A.dias_lidos) return '';
+  let h = A.dias_lidos && A.dias_lidos < A.dias ? '<p class="nota alerta">Ads do Mercado Livre: ' + A.dias_lidos + ' de ' + A.dias + ' dias lidos. Os totais são só desses dias.' + (A.de < A.primeiro_legivel ? ' O Mercado Livre só guarda 90 dias: antes de ' + comAno(A.primeiro_legivel) + ' só aparece o que já tinha sido lido.' : '') + '</p>' : '';
+  if (A.lendo) h += '<p class="nota">Lendo os dias que faltam: ' + A.lendo.feitos + ' de ' + A.lendo.total + '…</p>'; else if (A.faltam) h += '<div class="barra"><button type="button" id="lerFaltam">Ler os ' + (A.faltam === 1 ? 'dia que falta' : A.faltam + ' dias que faltam') + '</button><span class="nd">leva uns minutos</span></div>';
+  return h + (avisoAds ? '<p class="nota alerta">' + esc(avisoAds) + '</p>' : '');
+}
 const n = (rot, v) => '<span class="n"><i>' + rot + '</i>' + v + '</span>';
 
 function vGeral(){
   const x = r.ads.total, a = r.anuncios, S = r.shopee && r.shopee.total;
-  let h = '<p class="nota">Hoje os agentes só olham e avisam. Nenhum deles muda preço, anúncio, promoção ou verba.</p>';
+  let h = '<p class="nota">Hoje os agentes só olham e avisam. Nenhum deles muda preço, anúncio, promoção ou verba.</p>' + avisoParcial() + lidosAds(r.ads);
   h += '<div class="cartoes">' + cartao('Ads no ML: gasto', x ? reais(x.gasto) : ND, x ? contra(x, 'gasto') : '') + cartao('Ads no ML: vendas', x ? reais(x.vendas) : ND, x ? contra(x, 'vendas') : '') +
-    cartao('Ads na Shopee: gasto', S ? reais(S.gasto) : ND, S && S.retorno != null ? 'volta ' + vezes(S.retorno) : '') + cartao('Anúncios ativos', a ? inteiro(a.ativos) : ND, a && a.mudou && a.mudou.ativos ? (a.mudou.ativos > 0 ? '+' : '') + a.mudou.ativos + ' desde ' + dia(a.desde) : a && a.dia !== r.hoje ? 'em ' + dia(a.dia) : '') +
+    cartao('Ads na Shopee: gasto', S ? reais(S.gasto) : ND, S ? [S.retorno != null ? 'volta ' + vezes(S.retorno) : '', r.shopee.dias_lidos < r.shopee.dias ? r.shopee.dias_lidos + ' de ' + r.shopee.dias + ' dias' : ''].filter(Boolean).join(' · ') : '') + cartao('Anúncios ativos', a ? inteiro(a.ativos) : ND, a && a.mudou && a.mudou.ativos ? (a.mudou.ativos > 0 ? '+' : '') + a.mudou.ativos + ' desde ' + dia(a.desde) : a && a.dia !== r.hoje ? 'em ' + dia(a.dia) : '') +
     cartao('Convites que o ML ajuda a pagar', r.promocoes.dia ? inteiro(r.promocoes.convites_total) : ND) + '</div>';
   h += '<section class="carta"><h2>Precisa do seu olho</h2>' + (r.atencoes.length ? r.atencoes.map((t) => '<div class="item"><span class="sinal ' + t.nivel + '">' + NIVEL[t.nivel] + '</span>' + esc(t.texto) + '</div>').join('') : '<div class="item nd">Nada fora do normal no que foi lido.</div>') + '</section>';
   h += '<div class="agentes">' + r.agentes.map((g) => { const e = ESTADO[g.estado]; return '<section class="carta ag"><h2>' + esc(g.nome) + '<span class="' + e[0] + '">' + e[1] + '</span></h2><p>' + esc(g.faz) + '</p>' +
@@ -101,19 +114,19 @@ function grafico(titulo, k){
     '</svg><div class="pes"><span>' + dia(r.ads.de) + '</span><span>' + dia(r.ads.ate) + '</span></div><div class="dica" hidden></div></section>';
 }
 function vAds(){
-  const A = r.ads, x = A.total, S = r.shopee; let h = '';
+  const A = r.ads, x = A.total, S = r.shopee; let h = avisoParcial() + lidosAds(A);
   if (!A.autorizada && !x) h += '<p class="nota alerta">A leitura de Ads do Mercado Livre não está liberada pra esta empresa.</p>';
   else if (!x) h += '<p class="nota alerta">Ainda não há leitura de Ads do Mercado Livre nestes dias.</p>';
   else {
-    h += '<p class="nota' + (A.dias_lidos < A.dias ? ' alerta' : '') + '">Mercado Livre, de ' + dia(A.de) + ' a ' + dia(A.ate) + '.' + (A.dias_lidos < A.dias ? ' Só ' + A.dias_lidos + ' de ' + A.dias + ' dias foram lidos: os totais são desses dias.' : '') + '</p>';
+    h += '<p class="nota">Mercado Livre, ' + deAte(A) + '.</p>';
     h += '<div class="cartoes">' + cartao('Gasto', reais(x.gasto), contra(x, 'gasto')) + cartao('Vendas pelo Ads', reais(x.vendas), contra(x, 'vendas')) + cartao('Volta por real gasto', vezes(x.retorno), 'ROAS') + cartao('Custo sobre a venda', pct(x.custo_pct), 'ACOS') + cartao('Custo por clique', reais(x.por_clique), soTexto(inteiro(x.cliques)) + ' cliques') + '</div>';
-    h += '<div class="duas">' + grafico('Gasto por dia', 'gasto') + grafico('Vendas pelo Ads por dia', 'vendas') + '</div>';
+    if (A.dias > 1) h += '<div class="duas">' + grafico('Gasto por dia', 'gasto') + grafico('Vendas pelo Ads por dia', 'vendas') + '</div>';
     h += '<section class="carta"><h2>Campanhas do Mercado Livre</h2><div class="lin c titulos"><span>Campanha</span><span class="n">Gasto</span><span class="n">Vendas</span><span class="n">Volta</span><span class="n">Custo</span><span class="n">Verba/dia</span><span>Situação</span></div>' + A.campanhas.map((c) =>
       '<div class="lin c"><span class="nome">' + esc(c.nome || c.id) + (c.situacao === 'paused' ? '<small>pausada</small>' : '') + '</span><span class="nums">' + n('gasto', reais(c.gasto)) + n('vendeu', reais(c.vendas)) + n('volta', c.gasto > 0 ? vezes(c.retorno) : '—') + n('custo', c.vendas > 0 ? pct(c.custo_pct) : '—') + n('verba/dia', reais(c.orcamento_dia)) + '</span><span class="' + ({ bom: 'bom', ruim: 'ruim', atencao: 'atencao' }[c.saude.nivel] || 'nd') + '">' + esc(c.saude.texto) + '</span></div>').join('') + '</section>';
   }
   h += '<section class="carta"><h2>Na fatura do Mercado Livre</h2>' + (!fatura ? '<div class="item nd">carregando…</div>' : fatura.erro ? '<div class="item ruim">' + esc(fatura.erro) + '</div>' : !fatura.disponivel ? '<div class="item nd">' + esc(fatura.motivo) + '</div>' :
     fatura.linhas.map((l) => '<div class="item">' + esc(l.nome) + ': <b>' + reais(l.valor) + '</b>' + (l.valor < 0 ? ' <span class="bom">devolvido pelo ML</span>' : l.campanhas ? '' : ' <span class="atencao">fora das campanhas acima</span>') + '</div>').join('') + (fatura.linhas.length || fatura.sem_cobertura ? '' : '<div class="item nd">Nenhuma cobrança de publicidade nestes dias.</div>') + (fatura.cobre_ate < fatura.ate || fatura.cobre_de > fatura.de ? '<div class="item atencao">A fatura guardada vai de ' + dia(fatura.cobre_de) + ' a ' + dia(fatura.cobre_ate) + (fatura.sem_cobertura ? ': nenhum destes dias está nela.' : ': fora disso, sem dado.') + '</div>' : '')) + '</section>';
-  if (S) h += '<section class="carta"><h2>Shopee<small>de ' + dia(S.de) + ' a ' + dia(S.ate) + '</small></h2>' + (S.total ? '<div class="item">Gasto <b>' + reais(S.total.gasto) + '</b>, vendas pelo Ads <b>' + reais(S.total.vendas) + '</b>, volta <b>' + vezes(S.total.retorno) + '</b>, custo sobre a venda <b>' + pct(S.total.custo_pct) + '</b></div>' : '<div class="item nd">Sem dado nestes dias.</div>') + (S.total && S.dias_lidos < S.dias ? '<div class="item atencao">Só ' + S.dias_lidos + ' de ' + S.dias + ' dias foram lidos.</div>' : '') + '</section>';
+  if (S) h += '<section class="carta"><h2>Shopee<small>' + deAte(S) + '</small></h2>' + (S.total ? '<div class="item">Gasto <b>' + reais(S.total.gasto) + '</b>, vendas pelo Ads <b>' + reais(S.total.vendas) + '</b>, volta <b>' + vezes(S.total.retorno) + '</b>, custo sobre a venda <b>' + pct(S.total.custo_pct) + '</b></div>' : '<div class="item nd">Sem dado nestes dias.</div>') + (S.total && S.dias_lidos < S.dias ? '<div class="item atencao">Só ' + S.dias_lidos + ' de ' + S.dias + ' dias foram lidos.</div>' : '') + '</section>';
   return h + '<p class="nota">A volta é sobre a venda, não sobre o lucro: o que sobra de cada anúncio está na aba Margem. O Mercado Livre continua somando vendas a um clique por alguns dias, então os dias mais novos ainda podem subir.</p>';
 }
 function vPromo(){
@@ -128,7 +141,7 @@ function vPromo(){
 const nLinhas = (n, um, muitos) => n + ' ' + (n === 1 ? um : muitos);
 function vMargem(){
   const M = margem; if (!M) return '<p class="msg">carregando…</p>'; if (M.erro) return '<p class="msg erro">' + esc(M.erro) + '</p>';
-  const hora = (e) => new Date(e).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), R = M.resumo;
+  const R = M.resumo;
   const noFlex = (x) => { const f = x.flex; if (!f) return ''; if (!f.ok) return '<small>Flex: falta ' + f.falta.map(esc).join(', ') + '</small>'; return '<small class="' + (f.de < 0 ? 'ruim' : '') + '">Flex: ' + (f.ate == null ? reais(f.de) + ' ' + pct(f.de_pct) : reais(f.de) + ' a ' + reais(f.ate)) + '</small>'; };
   const campo = (id, v) => '<input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + (v == null ? '' : String(v).replace('.', ',')) + '"';
   /* a mínima é de todas as empresas: o campo não depende de a leitura dos anúncios estar liberada (Codex #1876) */
@@ -143,7 +156,7 @@ function vMargem(){
   const chips = [['', 'Todos', R.linhas], ['prejuizo', 'Prejuízo', R.prejuizo]].concat(M.piso_pct == null ? [] : [['abaixo', 'Abaixo da mínima', R.abaixo]], [['flex', 'Prejuízo no Flex', R.flex_prejuizo], ['sem_conta', 'Sem conta', R.sem_conta]]), l = M.linhas.filter((x) => !so || (so === 'flex' ? x.flex && x.flex.ok && x.flex.de < 0 : x.situacao === so));
   h += '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-so="' + c[0] + '" aria-pressed="' + (so === c[0]) + '">' + c[1] + ' ' + c[2] + '</button>').join('') + '</div></div>';
   h += '<section class="carta"><div class="lin m titulos"><span></span><span>Anúncio</span><span class="n">Preço</span><span class="n">Custo</span><span class="n">Tarifa</span><span class="n">Frete</span><span class="n">Imposto</span><span class="n">Sobra</span></div>' + (l.length ? '' : '<div class="item nd">Nenhum.</div>') + l.map((x) =>
-    '<div class="lin m">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') + '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + (x.sku ? esc(x.sku) + ' · ' : '') + [x.tipo, x.logistica].filter(Boolean).map(esc).join(' · ') + ' · <a href="https://produto.mercadolivre.com.br/MLB-' + esc(x.anuncio.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(x.anuncio) + '</a></small></span>' +
+    '<div class="lin m">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') + '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + (x.sku ? esc(x.sku) + ' · ' : '') + [x.tipo, x.logistica].filter(Boolean).map(esc).join(' · ') + ' · <a href="https://produto.mercadolivre.com.br/MLB-' + esc(x.anuncio.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(x.anuncio) + '</a>' + (x.ultima_venda === undefined ? '' : ' · <span class="junto">' + (x.ultima_venda ? 'última venda ' + comAno(x.ultima_venda) : 'sem venda no ML em ' + M.dias_de_venda + ' dias') + '</span>') + '</small></span>' +
     (x.ok ? '<span class="nums">' + n('preço', (x.preco_cheio ? '<s>' + reais(x.preco_cheio) + '</s>' : '') + reais(x.preco)) + n('custo', reais(x.partes.custo)) + n('tarifa', reais(x.partes.tarifa)) + n('frete', reais(x.partes.frete) + (x.peso_duvida ? ' <span class="atencao" title="as vendas dele pagaram frete de mais de uma faixa de peso">?</span>' : '')) + n('imposto', reais(x.partes.imposto)) +
       '<span class="n ' + ({ prejuizo: 'ruim', abaixo: 'atencao' }[x.situacao] || 'bom') + '"><i>sobra</i><b>' + reais(x.sobra) + '</b> ' + pct(x.sobra_pct) + noFlex(x) + '</span></span>' : '<span class="nums">' + n('preço', reais(x.preco)) + '</span><span class="falta">Falta ' + x.falta.map(esc).join(', ') + '.' + noFlex(x) + '</span>') + '</div>').join('') + '</section>';
   return h + '<p class="nota">O que sobra de 1 unidade no preço de hoje, já com a promoção: preço menos custo, tarifa do ML, frete e imposto. A tarifa é a que o ML responde pra cada anúncio; o frete é o da tabela oficial, no peso que o ML cobrou nas suas vendas. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full.</p><p class="nota">Pelo Flex a conta é outra: sai o frete, entram o motoboy (' + reais(M.motoboy) + ', da ⚙️ do dashboard) e o que o ML paga pela entrega. Abaixo de R$ 79 ele paga de R$ 7,99 a R$ 11,99, conforme a região: por isso o "de … a …".</p>';
@@ -158,7 +171,7 @@ async function buscarMargem(aviso, falhas){
 }
 async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-ler', 'POST'); } catch (e) { aviso = e.message; } buscarMargem(aviso); }
 /* os avisos e o que falta na aba Geral dependem da mínima: relê por baixo, sem apagar a tela (Codex #1876) */
-async function relerGeral(){ const v = vez; try { const j = await pedir('/agentes-ler?dias=' + dias); if (v === vez) { r = j; if (aba === 'geral') pintar(); } } catch (e) { /* fica o de antes; a próxima carga traz */ } }
+async function relerGeral(){ const v = vez; try { const j = await pedir('/agentes-ler?' + per); if (v === vez) { r = j; if (aba === 'geral' || aba === 'ads') pintar(); acompanhar(); } } catch (e) { /* fica o de antes; a próxima carga traz */ } }
 async function salvarMinima(){
   const v = ['minPct', 'minRs'].map((i) => $(i).value.trim()), n = v.map((t) => t.replace(/^R\$\s*/, '').replace(',', '.')); let aviso; minima = v;
   try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
@@ -173,7 +186,7 @@ function vPropostas(){
     '<div class="lin d"><span class="nd">' + quando(e.em) + '</span><span>' + esc(e.agente) + '</span><span class="nome">' + esc(e.sku || e.anuncio || '') + (e.para != null ? ': ' + reais(e.de) + ' → ' + reais(e.para) : '') + '<small>' + esc(e.motivo) + '</small></span><span>' + esc(e.resultado) + '</span></div>').join('') + '</section>';
 }
 function pintar(){
-  for (const b of document.querySelectorAll('[data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === aba); for (const b of document.querySelectorAll('[data-dias]')) b.setAttribute('aria-pressed', +b.dataset.dias === dias);
+  for (const b of document.querySelectorAll('[data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === aba);
   $('dias').hidden = !['geral', 'ads'].includes(aba); if (!r) return;
   $('vista').innerHTML = { geral: vGeral, margem: vMargem, ads: vAds, promocoes: vPromo, propostas: vPropostas }[aba](); $('vista').hidden = false;
 }
@@ -185,15 +198,31 @@ async function pedir(rota, metodo){
   try { j = await q.json(); } catch (e) { /* corpo vazio */ }
   if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j) throw passa('o servidor não respondeu'); if (!j.ok) throw new Error(j.erro || 'o servidor não respondeu'); return j;
 }
-async function buscarFatura(v){ let f; try { f = await pedir('/agentes-fatura?dias=' + dias); } catch (e) { f = { erro: 'Não carregou: ' + e.message }; } if (v === vez) { fatura = f; if (aba === 'ads') pintar(); } }
+async function buscarFatura(v){ let f; try { f = await pedir('/agentes-fatura?' + per); } catch (e) { f = { erro: 'Não carregou: ' + e.message }; } if (v === vez) { fatura = f; if (aba === 'ads') pintar(); } }
+/* a leitura dos dias que faltam corre no servidor: a tela acompanha até acabar */
+function acompanhar(){ clearTimeout(relAds); if (r && r.ads.lendo) relAds = setTimeout(relerGeral, 10000); }
+async function lerFaltam(){ avisoAds = ''; try { await pedir('/agentes-ads-faltam', 'POST'); } catch (e) { avisoAds = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
+/* o período que pega hoje ou ontem busca o parcial no ML (o servidor não repete antes de 15 minutos) */
+async function buscarParcial(v){
+  if (!r.parcial || !r.ads.autorizada) return; parcial = 'Buscando hoje e ontem no Mercado Livre…'; pintar(); let lido = false, erro = '';
+  try { lido = (await pedir('/agentes-ads-parcial', 'POST')).lido; } catch (e) { erro = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
+  if (v !== vez) return; parcial = erro; if (lido) relerGeral(); else pintar();
+}
+function trocarPeriodo(){
+  const p = $('per').value; $('datas').hidden = p !== 'escolher';
+  if (p === 'escolher') { if (!$('ate').value && r) { $('ate').value = r.hoje; $('de').value = r.ads.de; } return; }
+  per = (/^\d+$/.test(p) ? 'dias=' : 'per=') + p; buscar();
+}
+function verDatas(){ const de = $('de').value, ate = $('ate').value; if (!de || !ate || de > ate) { $('msg').className = 'msg erro'; $('msg').textContent = 'Escolha as duas datas, a primeira antes da segunda.'; return; } per = 'de=' + de + '&ate=' + ate; buscar(); }
 async function buscar(falhas){
-  const v = ++vez; fatura = null; r = null; $('vista').hidden = true; $('msg').className = 'msg'; $('msg').textContent = 'carregando…'; pintar();
-  try { const j = await pedir('/agentes-ler?dias=' + dias); if (v !== vez) return; r = j; $('msg').textContent = ''; pintar(); if (aba === 'ads') buscarFatura(v); }
+  const v = ++vez; fatura = null; r = null; parcial = ''; avisoAds = ''; clearTimeout(relAds); $('vista').hidden = true; $('msg').className = 'msg'; $('msg').textContent = 'carregando…'; pintar();
+  try { const j = await pedir('/agentes-ler?' + per); if (v !== vez) return; r = j; $('msg').textContent = ''; pintar(); acompanhar(); if (aba === 'ads') buscarFatura(v); buscarParcial(v); }
   catch (e) { if (v !== vez) return; const f = e.passa ? (falhas || 0) + 1 : 0, denovo = f > 0 && f <= TENTAR;
     $('msg').textContent = 'Não carregou: ' + e.message + (denovo ? '. Tentando de novo…' : ''); $('msg').className = 'msg erro'; if (denovo) setTimeout(() => { if (v === vez) buscar(f); }, 8000); }
 }
 document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
-  if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if (aba === 'ads' && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.dataset.dias && +b.dataset.dias !== dias) { dias = +b.dataset.dias; buscar(); } });
+  if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if (aba === 'ads' && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.id === 'lerFaltam') { b.disabled = true; lerFaltam(); } else if (b.id === 'verDatas') verDatas(); });
+$('per').addEventListener('change', trocarPeriodo);
 document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct' || ev.target.id === 'minRs') minima = [$('minPct').value, $('minRs').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
 const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };

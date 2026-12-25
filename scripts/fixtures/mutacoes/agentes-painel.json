@@ -20,7 +20,7 @@
   {
    "nome": "m3 compara com período furado",
    "arquivo": "lib/agentes-painel.js",
-   "de": "a.lidos === dias && b.lidos === dias ? b.total : null",
+   "de": "a.lidos === dias && !a.parcial && b.lidos === dias ? b.total : null",
    "para": "b.total"
   },
   {
@@ -80,8 +80,8 @@
   {
    "nome": "m13 período livre",
    "arquivo": "lib/agentes-painel.js",
-   "de": "if (!PERIODOS.includes(dias)) throw new Error('período: ' + PERIODOS.join(', ') + ' dias');\n  const agora",
-   "para": "const agora"
+   "de": "return PERIODOS.includes(n) ? { chave",
+   "para": "return true ? { chave"
   },
   {
    "nome": "m14 fatura traz tarifa que não é Ads",
@@ -166,6 +166,66 @@
    "arquivo": "lib/agentes-painel.js",
    "de": "r.fatura_cobre.de > ate || r.fatura_cobre.ate < de",
    "para": "r.fatura_cobre.de > ate"
+  },
+  {
+   "nome": "q1 o parcial vence a foto fechada",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "const f = fotos.has(d) ? lerJson(path.join(dir, d + '.json')) : P[d];",
+   "para": "const f = P[d] || lerJson(path.join(dir, d + '.json'));"
+  },
+  {
+   "nome": "q2 parcial velho serve de dia fechado",
+   "arquivo": "lib/agentes-painel.js",
+   "de": ".filter(([d]) => d >= mais(hoje, -1))",
+   "para": ""
+  },
+  {
+   "nome": "q3 compara parcial com fechado",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "a.lidos === dias && !a.parcial && ",
+   "para": "a.lidos === dias && "
+  },
+  {
+   "nome": "q4 data inexistente passa",
+   "arquivo": "lib/agentes-painel.js",
+   "de": " && mais(d, 0) === d;",
+   "para": ";"
+  },
+  {
+   "nome": "q5 período no futuro",
+   "arquivo": "lib/agentes-painel.js",
+   "de": " || ate > hoje) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "q6 período sem teto",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "return n > MAX_DIAS ? null : {",
+   "para": "return {"
+  },
+  {
+   "nome": "q7 oferece ler onde não pode",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "faltam: autorizada ? COLETA",
+   "para": "faltam: true ? COLETA"
+  },
+  {
+   "nome": "q8 o parcial não é buscado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!r.parcial || !r.ads.autorizada) return;",
+   "para": "return;"
+  },
+  {
+   "nome": "q9 a tela não acompanha a leitura",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (r && r.ads.lendo) relAds =",
+   "para": "if (false) relAds ="
+  },
+  {
+   "nome": "q10 datas trocadas vão pro servidor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " || de > ate) { $('msg')",
+   "para": ") { $('msg')"
   }
  ]
 }

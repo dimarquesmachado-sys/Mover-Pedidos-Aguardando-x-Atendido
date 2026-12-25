@@ -208,6 +208,60 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "  if (_rodando.has(chave)) throw",
       "para": "  if (false) throw"
+    },
+    {
+      "nome": "p1 o que falhou segura a fila",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "sort((a, b) => a[0] - b[0]).",
+      "para": ""
+    },
+    {
+      "nome": "p2 segue depois do erro",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "slice(0, 300) }; break; }\n      r.lidos++;",
+      "para": "slice(0, 300) }; continue; }\n      r.lidos++;"
+    },
+    {
+      "nome": "p3 duas rodadas juntas",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (_completando.has(chave)) return { rodando: true };",
+      "para": ""
+    },
+    {
+      "nome": "p4 sem o teto da rodada",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "faltam.slice(0, o.max || POR_NOITE)",
+      "para": "faltam.slice()"
+    },
+    {
+      "nome": "p5 o dia que falhou nunca mais é tentado",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "{ dia, refazer: true }))",
+      "para": "{ dia }))"
+    },
+    {
+      "nome": "p6 parcial lido a cada abertura",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (dias.every(novo)) return { lido: false };",
+      "para": ""
+    },
+    {
+      "nome": "p7 dois parciais ao mesmo tempo",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (_parcial.has(chave)) return _parcial.get(chave);",
+      "para": ""
+    },
+    {
+      "nome": "p8 parcial em empresa sem autorização",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (!empresa || !L.leituraRealAutorizada(empresa)) throw new Error('a leitura",
+      "para": "if (false) throw new Error('a leitura"
+    },
+    {
+      "nome": "p9 sem pausa entre os dias",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (st.feitos) await dorme(PAUSA_MS);",
+      "para": ""
     }
   ]
 }

@@ -72,6 +72,10 @@ const TODOS = lista(Object.keys(ITENS));
   /* ═══ C ═══ */
   f = await ler(ml(TODOS)); const custo = (s) => ({ A: 30, b: 45, C: null })[s], al = { valor: 10, fonte: 'painel' };
   const q = (l, id, s) => l.find((x) => x.anuncio === id && x.sku === s); let l = M.linhas({ foto: f, custo, aliquota: al });
+  /* a última venda de cada produto (25/12: "Adiciona uma só informação … a data, dia/mes/ano") */
+  assert.deepStrictEqual(L.ultimasVendas([v(1, ' a ', 1, 1, { data_venda: '2026-12-02' }), v(2, 'A', 1, 1, { data_venda: '2026-12-20T10:00:00' }), v(3, 'A', 1, 1, { data_venda: '2026-12-05' }), v(4, 'A', 1, 1, { canal: 'shopee', data_venda: '2026-12-24' }), v(5, 'B', 1, 1, { data_venda: null }), v(6, '', 1, 1)]), { A: '2026-12-20' }, 'a mais nova, só do ML');
+  assert.deepStrictEqual([f.ultimas, q(l, 'MLB10002', 'b').ultima_venda, q(l, 'MLB10005', null).ultima_venda], [{ A: '2026-12-03', B: '2026-12-06', C: '2026-12-05' }, '2026-12-06', undefined]);
+  assert.deepStrictEqual([q(M.linhas({ foto: Object.assign({}, f, { ultimas: {} }), custo, aliquota: al }), 'MLB10001', 'A').ultima_venda, 'ultima_venda' in q(M.linhas({ foto: Object.assign({}, f, { ultimas: undefined }), custo, aliquota: al }), 'MLB10001', 'A')], [null, false], 'sem venda é dito; a foto antiga não diz nada');
   const f4 = frete(4, 4); assert.deepStrictEqual([q(l, 'MLB10001', 'A').partes, q(l, 'MLB10001', 'A').sobra], [{ custo: 30, tarifa: 12, frete: f4, imposto: 10 }, Math.round((48 - f4) * 100) / 100]);
   { const b = q(l, 'MLB10002', 'b'); assert.deepStrictEqual([b.tipo, b.partes.tarifa, b.partes.frete, b.situacao], ['Premium', 8.5, frete(1, 3), 'prejuizo'], 'abaixo de R$ 79 com frete grátis paga a coluna de R$ 79'); }
   assert.deepStrictEqual([q(l, 'MLB10003', 'C').falta, q(l, 'MLB10003', null).falta, q(l, 'MLB10004', 'A').falta, q(l, 'MLB10004', 'A').logistica, q(l, 'MLB10005', null).falta], [['o custo do produto'], ['o SKU de 1 variação(ões)'], ['outra entrega além do Flex'], 'Flex', ['o SKU no anúncio']]);
@@ -150,7 +154,7 @@ const TODOS = lista(Object.keys(ITENS));
 
   /* ═══ G ═══ a tela: a conexão que cai no meio da leitura não apaga o que estava e tenta de novo sozinha (o dono, 25/12: "Deu failed to fetch") */
   { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1];
-    const abre = (resp) => { const el = {}, espera = [], pos = [], doc = { getElementById: (i) => el[i] || (el[i] = { innerHTML: '', textContent: '', className: '', hidden: true }), querySelectorAll: () => [], addEventListener: () => {} }, t = { resp };
+    const abre = (resp) => { const el = {}, espera = [], pos = [], doc = { getElementById: (i) => el[i] || (el[i] = { innerHTML: '', textContent: '', className: '', hidden: true, addEventListener() {} }), querySelectorAll: () => [], addEventListener: () => {} }, t = { resp };
       const api = new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js + '\nreturn { buscarMargem, salvarMinima, geral: () => r, ir: (a) => { aba = a; } };')(doc, { search: '', pathname: '/' }, { replaceState() {} },
         async (u) => { const r = t.resp(u); if (r instanceof Error) throw r; return { status: r.s || 200, json: async () => { if (r.vazio) throw new Error('x'); return r.j; } }; }, (fn, ms) => { espera.push([fn, ms]); return espera.length; }, () => { espera.length = 0; });
       return Object.assign(t, { api, el, espera, folga: async () => { for (let i = 0; i < 8; i++) await null; await new Promise((y) => setImmediate(y)); } }); };
@@ -169,7 +173,7 @@ const TODOS = lista(Object.keys(ITENS));
       assert.deepStrictEqual([pedidos.slice().sort(), z.api.geral().n !== antes, /Margem mínima salva/.test(z.el.vista.innerHTML)], [['/agentes-ler?dias=30', '/agentes-margem', '/agentes-margem-minima?pct=12.5&rs=3'], true, true]); }
     u.resp = cai; await u.api.buscarMargem(); let n = 1; while (u.espera.length && n < 99) { await u.espera[0][0](); await u.folga(); n++; } assert.strictEqual(n, 31, 'tem fim'); assert.ok(!/Tentando/.test(u.el.vista.innerHTML)); }
   { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1], el = {}, espera = []; let cair = true;
-    const doc = { getElementById: (i) => el[i] || (el[i] = {}), querySelectorAll: () => [], addEventListener: () => {} }, folga = () => new Promise((y) => setImmediate(y));
+    const doc = { getElementById: (i) => el[i] || (el[i] = { addEventListener() {} }), querySelectorAll: () => [], addEventListener: () => {} }, folga = () => new Promise((y) => setImmediate(y));
     new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js)(doc, { search: '', pathname: '/' }, {}, async () => { if (cair) throw new TypeError('Failed to fetch'); return { status: 404, json: async () => ({ ok: false }) }; }, (fn) => { espera.push(fn); }, () => {});
     await folga(); assert.deepStrictEqual([espera.length, el.msg.textContent], [1, 'Não carregou: sem conexão com o servidor. Tentando de novo…'], 'a 1ª carga da página também tenta de novo');
     cair = false; espera.shift()(); await folga(); assert.deepStrictEqual([espera.length, el.msg.textContent], [0, 'Não carregou: entre de novo como admin']); }

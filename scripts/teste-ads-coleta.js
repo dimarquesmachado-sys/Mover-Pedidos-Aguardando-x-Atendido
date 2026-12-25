@@ -262,6 +262,41 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'noturna-empresa.js'), 'utf8');
     assert.ok(/typeof ctx\.garantirTokenML === 'function' && require\('\.\.\/ads-leitura'\)\.leituraRealAutorizada\(EMP\)\) \{\s*await etapa\('Product Ads do Mercado Livre/.test(src), 'a etapa sem a guarda da autorização');
   }
+  /* 10. (25/12) os dias que faltam: do mais antigo pro mais novo, o que falhou por último, para no 1º erro, uma rodada por vez */
+  {
+    const d = pasta(), poeF = (dia, o) => { fs.mkdirSync(path.join(d, C.PASTA), { recursive: true }); fs.writeFileSync(path.join(d, C.PASTA, dia + (o || '') + '.json'), '{}'); };
+    const todos = C.diasQueFaltam(d, AGORA);
+    assert.deepStrictEqual([todos.length, todos[0], todos[todos.length - 1]], [88, '2026-09-24', '2026-12-20'], 'os 90 dias do ML, menos o de anteontem (é o da madrugada)');
+    for (const x of todos.slice(4)) poeF(x); poeF('2026-09-24', '.tentativa');
+    assert.deepStrictEqual(C.diasQueFaltam(d, AGORA), ['2026-09-25', '2026-09-26', '2026-09-27', '2026-09-24']);
+    const grupos = ['/ad_groups/metrics', { results: [{ ad_group_id: 901, metrics: { cost: 1 } }] }], uma = ['campaigns/search', { paging: { total: 1 }, results: [{ id: 11, metrics: { cost: 1 } }] }];
+    const pausas = [], f = ml([ANUNCIANTE, uma, grupos]), op = base({ CACHE_DIR: d, fetch: f, dorme: async (ms) => { pausas.push(ms); } });
+    const p = C.completar(Object.assign({ max: 2 }, op));
+    assert.deepStrictEqual([await C.completar(op), C.completando(d)], [{ rodando: true }, { feitos: 0, total: 2 }], 'duas rodadas ao mesmo tempo');
+    assert.deepStrictEqual([await p, C.completando(d), C.diasQueFaltam(d, AGORA)], [{ lidos: 2, faltam: 2, falhou: null }, null, ['2026-09-27', '2026-09-24']]);
+    assert.strictEqual(pausas.length, 5, 'uma pausa antes de cada chamada, e entre um dia e outro');
+    const cai = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]), r = await C.completar(base({ CACHE_DIR: d, fetch: cai }));
+    assert.deepStrictEqual([r.lidos, r.faltam, r.falhou.dia, cai.vistos.length, C.completando(d)], [0, 2, '2026-09-27', 2, null], 'para no 1º erro');
+    assert.throws(() => C.textoCompletar(r), /parou no dia 2026-09-27/);
+    const fim = await C.completar(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, uma, grupos]) }));
+    assert.deepStrictEqual([fim.lidos, fim.faltam, C.textoCompletar(await C.completar(base({ CACHE_DIR: d, fetch: ml([]) })))], [2, 0, 'nenhum dia faltando'], 'o que tinha falhado é tentado de novo');
+  }
+  /* 11. (25/12) hoje e ontem, parciais: só as campanhas, à parte da foto do dia, no máximo de 15 em 15 minutos */
+  {
+    const d = pasta(), f = ml([ANUNCIANTE, CAMPANHAS]), op = base({ CACHE_DIR: d, fetch: f });
+    assert.deepStrictEqual(await Promise.all([C.lerParciais(op), C.lerParciais(op)]), [{ lido: true }, { lido: true }]);
+    assert.strictEqual(f.vistos.length, 3, 'dois pedidos juntos, uma leitura só');
+    const g = C.lerParciaisGuardados(d);
+    assert.deepStrictEqual([Object.keys(g), g['2026-12-23'].campanhas[0].metricas.cost, g['2026-12-23'].campanhas[1].metricas.cost], [['2026-12-22', '2026-12-23'], 10.5, null]);
+    assert.deepStrictEqual(fs.readdirSync(path.join(d, C.PASTA)), ['parciais.json'], 'o parcial nunca vira a foto do dia');
+    assert.ok(!fs.readFileSync(path.join(d, C.PASTA, 'parciais.json'), 'utf8').includes(TOKEN));
+    assert.deepStrictEqual([await C.lerParciais(Object.assign({}, op, { agora: AGORA + 14 * 60000 })), f.vistos.length], [{ lido: false }, 3]);
+    await C.lerParciais(Object.assign({}, op, { agora: AGORA + 16 * 60000 })); assert.strictEqual(f.vistos.length, 6);
+    await erro(C.lerParciais(base({ empresa: 'good', CACHE_DIR: pasta(), fetch: f })), /não está liberada/); assert.strictEqual(f.vistos.length, 6);
+    const antes = fs.readFileSync(path.join(d, C.PASTA, 'parciais.json'), 'utf8');
+    await erro(C.lerParciais(base({ CACHE_DIR: d, agora: AGORA + 864e5, fetch: ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]) })), /./);
+    assert.strictEqual(fs.readFileSync(path.join(d, C.PASTA, 'parciais.json'), 'utf8'), antes, 'a leitura que falhou não apaga a de antes');
+  }
   chegouAoFim = true;
   console.log('ok — leitura real de Product Ads: só a empresa autorizada, só GET na API oficial com o token dela, D-2, uma tentativa por dia (anotada antes), pausa entre todas as chamadas, teto de chamadas, para no erro sem foto pela metade, sem token no arquivo, 13 meses e null nunca vira zero');
 })().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
