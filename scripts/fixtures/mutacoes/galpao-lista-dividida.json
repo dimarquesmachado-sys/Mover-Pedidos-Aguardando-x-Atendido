@@ -153,8 +153,8 @@
   {
    "nome": "s12 voltar pras listas não esquece a parte",
    "arquivo": "lib/checkout/painel/separar.html",
-   "de": "  listaAtual = null; parteAtual = null; limparBipe();",
-   "para": "  listaAtual = null; limparBipe();"
+   "de": "  listaAtual = null; parteAtual = null; camDe = ''; limparBipe();",
+   "para": "  listaAtual = null; camDe = ''; limparBipe();"
   },
   {
    "nome": "s13 o avançar do navegador esquece a parte",

@@ -100,6 +100,7 @@ function montar(o) {
   const fetch = async (u, op2) => {
     const url = String(u), caminho = url.slice(marca.PREFIXO.length).replace(/\?.*/, '');
     const p = { url, caminho, corpo: op2 && op2.body ? JSON.parse(op2.body) : null };
+    if (caminho === '/guardar-no-caminho') return { ok: true, status: 200, json: async () => ({ ok: true, itens: [] }) };   /* (24/12, as 2 vias: tem teste próprio — teste-galpao-no-caminho.js) */
     pedidos.push(p);
     const f = rotas[caminho];
     if (!f) return { ok: false, status: 404, json: async () => ({ ok: false, erro: 'sem rota ' + caminho }) };

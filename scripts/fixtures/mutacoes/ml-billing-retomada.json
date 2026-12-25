@@ -152,14 +152,14 @@
   {
    "nome": "o tiro pós-boot relê sempre",
    "arquivo": "lib/checkout/agendador.js",
-   "de": "mlBillingSync(12, { soRetomar: true })",
-   "para": "mlBillingSync(12)"
+   "de": "_st(() => faturaAgendada(12, { soRetomar: true }), 5 * 60 * 1000);",
+   "para": "_st(() => faturaAgendada(12), 5 * 60 * 1000);"
   },
   {
    "nome": "o tiro pós-boot some",
    "arquivo": "lib/checkout/agendador.js",
-   "de": "}, 5 * 60 * 1000);\n    _st(() => mlBillingSync(3)",
-   "para": "}, 5 * 60 * 1000 * 0 + 1);\n    _st(() => mlBillingSync(3)"
+   "de": "_st(() => faturaAgendada(12, { soRetomar: true }), 5 * 60 * 1000);",
+   "para": ""
   },
   {
    "nome": "a rota não passa o do_zero",
