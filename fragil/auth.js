@@ -24,12 +24,14 @@ const SESSAO_HORAS = 8;
 // ── Parse das env vars (28/08: POR EMPRESA) ───────────────────────────
 // FRAGIL_USUARIOS_GIRASSOL / FRAGIL_USUARIOS_GOOD / FRAGIL_USUARIOS_AMBTOTAL
 //   → o usuario so ve e edita a(s) empresa(s) em que aparece.
-// FRAGIL_USUARIOS (legado) → acesso as TRES (o dono). Mesmo login em mais de
+// FRAGIL_USUARIOS (legado) → acesso a TODAS (o dono). Mesmo login em mais de
 // uma env: as empresas se somam; a SENHA que vale e a da primeira env lida.
 const ENVS_EMPRESA = [
   ['girassol', 'FRAGIL_USUARIOS_GIRASSOL'],
   ['good',     'FRAGIL_USUARIOS_GOOD'],
   ['ambtotal', 'FRAGIL_USUARIOS_AMBTOTAL'],
+  // 25/12/2026 (Codex A322): a empresa nova do contrato → FRAGIL_USUARIOS_<ID>
+  ...require('./data').EMPRESAS.filter((id) => !['girassol', 'good', 'ambtotal'].includes(id)).map((id) => [id, 'FRAGIL_USUARIOS_' + id.toUpperCase()]),
 ];
 
 function parseUsuarios(raw) {

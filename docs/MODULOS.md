@@ -159,6 +159,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/empresas/`
 
+- `lib/empresas/empresas-das-ferramentas.js` — as empresas das Respostas Rápidas e do Frágil, tiradas do contrato: as três de sempre e as que ele liga neste serviço (Codex A322).
 - `lib/empresas/ficha-toolbox.js` — a entrada da empresa na Toolbox (`toolbox-extensao/tb-empresas.js`), tirada do contrato: é o que `scripts/empresa.js toolbox` escreve (Codex A322).
 - `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot; a seleção padrão deixa de fora a empresa que o contrato desliga neste serviço (`ativa_em`, Codex A328).
 

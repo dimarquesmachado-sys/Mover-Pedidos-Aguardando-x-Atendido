@@ -333,11 +333,21 @@ const TM_POR_EMPRESA = {
   ambtotal: '../ambtotal/tokenManager',
 };
 
+/* 25/12/2026 (Codex A322): a empresa nova não tem pasta — o gerenciador de token dela é o que a fábrica fiscal montou neste
+   processo (a MESMA instância: outra renovaria o token por fora). Sem o fiscal montado, não há com que consultar. */
+function tokensDaEmpresa(empresa) {
+  const id = String(empresa || '').toLowerCase();
+  if (Object.hasOwn(TM_POR_EMPRESA, id)) return require(TM_POR_EMPRESA[id]);
+  if (!require('./data').EMPRESAS.includes(id)) throw new Error('empresa inválida: ' + empresa);
+  const pecas = require('../lib/fiscal/montar-empresa').pecasDaEmpresa(id);
+  if (!pecas || !pecas.tokenManager) throw new Error('o Bling de ' + id + ' ainda não está ligado neste serviço');
+  return pecas.tokenManager;
+}
+
 async function buscarNaEmpresa(empresa, termo, limite = 20) {
-  const mod = TM_POR_EMPRESA[String(empresa || '').toLowerCase()];
-  if (!mod) throw new Error('empresa inválida: ' + empresa);
+  const tokens = tokensDaEmpresa(empresa);
   if (!termo || !String(termo).trim()) return { total: 0, resultados: [], empresa };
-  const { garantirToken } = require(mod);
+  const { garantirToken } = tokens;
   const lim = Math.min(parseInt(limite, 10) || 20, 100);
   /* Codex #271 r3: o prazo começa ANTES de pegar o token — garantirToken pode renovar no
      Bling e travar lá, e o autocomplete ficaria pendurado antes mesmo da busca sair. */
@@ -385,7 +395,7 @@ async function buscarNaEmpresa(empresa, termo, limite = 20) {
      e a segunda tentativa é que funcionava. Renova uma vez e refaz, dentro do mesmo prazo. */
   if (r.status === 401) {
     try {
-      const { renovarToken } = require(mod);
+      const { renovarToken } = tokens;
       if (typeof renovarToken === 'function') {
         const novo = await renovarToken();
         const r401 = await fetch(url, { headers: { Authorization: 'Bearer ' + novo, Accept: 'application/json' }, signal: ctrl.signal });
