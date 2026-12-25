@@ -116,13 +116,15 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       assert.strictEqual(atalhos({ galpao: true }), wms);
       /* o endereço entra escapado no atributo */
       assert.ok(atalhos({ devolucoes: 'https://x/"><script>' }).includes('href="https://x/&quot;&gt;&lt;script&gt;"'));
-      /* NO CELULAR os dois atalhos moram no fim do "↓ ir para uma seção…" (os botões somem: o alto da tela é grudado) */
+      /* NO CELULAR os dois atalhos moram no fim do "↓ ir para uma seção…" também (com a página rolada, o alto grudado segue à mão) */
       const cel = peca(cap).atalhosDoTopoCel();
       assert.strictEqual(cel, (cap.dre ? '<option value="abrir:' + MOD + '/dre">abrir 📑 DRE</option>' : '') + '<option value="abrir:' + MOD + '/estoque-foto">abrir 📸 Estoque do dia</option><option value="abrir:' + MOD + '/agentes">abrir 🤖 Agentes</option>' + (cap.galpao ? '<option value="abrir:' + MOD + '/localizacao?aba=planta">abrir 🏭 Estoque (WMS)</option>' : '') + '<option value="abrir:' + cap.devolucoes + '">abrir 📥 Devoluções</option>', emp + ': os atalhos do celular');
       assert.strictEqual(peca({}).atalhosDoTopoCel(), '');
       assert.ok(js.includes("'<option value=\"secCfg\">⚙️ Impostos e Taxas</option>'+\n      atalhosDoTopoCel()+\n    '</select>'+"), emp + ': os atalhos não estão no fim do "ir para" do celular');
       assert.ok(js.includes('onchange="if(this.value){var v=this.value;this.selectedIndex=0;irPraOuAbrir(v)}"'), emp + ': o "ir para" do celular não trata o atalho de fora');
-      assert.ok(/@media\(max-width:720px\)\{ \.btnAtalho\{display:none\} \}/.test(html), emp + ': no celular os botões do alto têm que sumir (os atalhos estão no "ir para")');
+      /* 25/12, o dono: "Sempre mesmos links botoes desktop e celular" — a MESMA lista, na 1ª linha da página (fora do alto grudado) */
+      assert.ok(/  \.atCel\{display:none\}\n  @media\(max-width:720px\)\{ \.hlinks \.btnAtalho\{display:none\} \.atCel\{display:flex;flex-wrap:wrap;/.test(html), emp + ': no celular os botões saem do alto grudado e aparecem na linha de baixo');
+      assert.ok(js.includes("  '<div class=\"wrap\">'+\n      '<div class=\"atCel\">'+atalhosDoTopo()+'</div>'+\n"), emp + ': os botões do celular têm que ser os mesmos do computador, na 1ª linha da página');
       /* escolher uma seção rola até ela; escolher um atalho abre o endereço (na mesma aba); vazio não faz nada */
       { const janela = { location: { href: 'aqui' } }, rolou = [];
         const p3 = peca(cap, janela, rolou);

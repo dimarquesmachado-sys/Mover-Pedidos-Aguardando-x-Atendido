@@ -138,9 +138,9 @@
    "para": "  if(true) l.push({ rotulo: '📥 Devoluções',"
   },
   {
-   "nome": "b10 no celular os botões continuam lá (o cabeçalho cresce e a fileira quebra)",
+   "nome": "b10 a linha de botões do celular aparece também no computador (botão repetido)",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  @media(max-width:720px){ .btnAtalho{display:none} }\n",
+   "de": "  .atCel{display:none}\n",
    "para": ""
   },
   {
@@ -178,6 +178,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "'<option value=\"abrir:'+esc(a.url)+'\">abrir '+a.rotulo+'</option>'",
    "para": "'<option value=\"'+esc(a.url)+'\">abrir '+a.rotulo+'</option>'"
+  },
+  {
+   "nome": "o celular volta a ficar sem os botões",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      '<div class=\"atCel\">'+atalhosDoTopo()+'</div>'+\n",
+   "para": ""
+  },
+  {
+   "nome": "no celular a linha dos botões não aparece",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": " .atCel{display:flex;flex-wrap:wrap;",
+   "para": " .atCel{flex-wrap:wrap;"
   }
  ]
 }
