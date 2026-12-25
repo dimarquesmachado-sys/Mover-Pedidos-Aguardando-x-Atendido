@@ -1447,10 +1447,11 @@ function vigiaTexto(c){
 }
 function pintarVigia(){
   const el = document.getElementById('vigiaAviso'); if(!el) return;
-  const d = _vigia, n = (d && d.casos || []).length;
-  if(!d || !d.ok || (!n && !d.parado)){ el.style.display='none'; el.innerHTML=''; return; }
+  const d = _vigia, n = (d && d.casos || []).length, pr = (d && d.copias_presas) || 0;
+  if(!d || !d.ok || (!n && !pr && !d.parado)){ el.style.display='none'; el.innerHTML=''; return; }
   const bt = (t,f) => '<button class="btn" style="padding:2px 9px;font-size:11px;margin-left:8px;min-height:0;min-width:0" onclick="'+f+'">'+t+'</button>';
   let h = n ? '\u26a0\ufe0f <b>'+N(n)+(n===1?' venda':' vendas')+' pra conferir</b> (repetida ou com taxa maior que o valor)'+bt(_vigiaAberto?'fechar':'ver','_vigiaAberto=!_vigiaAberto;pintarVigia()') : '';
+  if(pr) h += (h?'<br>':'')+'\u26a0\ufe0f '+N(pr)+(pr===1?' venda ainda contada':' vendas ainda contadas')+' duas vezes: a rotina não conseguiu tirar e tenta de novo de madrugada.';
   if(d.parado) h += (h?'<br>':'')+'\u26a0\ufe0f As vendas repetidas não são conferidas '+(d.em?'desde '+dBR(d.em):'ainda')+(d.erro?' — '+esc(d.erro):'')+'.';
   if(n && _vigiaAberto) h += d.casos.map((c,i) => '<div style="border-top:1px solid #f59e0b33;margin-top:7px;padding-top:7px">'+vigiaTexto(c)+bt('já conferi','vigiaCiente('+i+')')+'</div>').join('');
   el.innerHTML = h; el.style.display='';
@@ -1459,6 +1460,7 @@ async function checarVigia(){
   try{ const r = await fetch(MOD+'/vigia-vendas', {credentials:'same-origin'}); _vigia = r.ok ? await r.json() : null; }catch(e){ _vigia = null; }
   pintarVigia();
 }
+setInterval(checarVigia, 10*60000);   /* a tela fica aberta de um dia pro outro */
 async function vigiaCiente(i){
   const c = _vigia && _vigia.casos[i]; if(!c) return;
   try{ const r = await fetch(MOD+'/vigia-vendas', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ciente:c.chave})});

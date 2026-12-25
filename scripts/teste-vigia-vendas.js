@@ -56,6 +56,8 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', '2026-08-23'), L('MG-1563000000000002', '1563000000000002', 'magalu', '2026-08-23', { valor_produto: 900 })]);
     await trocar(b, [L('MG-1563000000000001', '1563000000000001', 'magalu', '2026-08-22'), L('MG-1563000000000002', '1563000000000002', 'magalu', '2026-08-22')], '2026-08-22', '2026-08-22');
     assert.strictEqual(quem(b), 'MG-1563000000000001@22 MG-1563000000000002@22 MG-1563000000000002@23'); }
+  { const b = banco([L('5001', 'LU-1563000000000001', 'magalu', '2026-01-15')]);   /* o Bling gravou LU-<código> (Codex #1886) */
+    await trocar(b, [L('MG-1563000000000001', '1563000000000001', 'magalu', '2026-01-10')], '2026-01-10', '2026-01-10'); assert.strictEqual(quem(b), '5001@15'); }
   { /* carrinho: o Bling tem a irmã com o nº do pacote — a direta não é cópia dela pela porta */
     const b = banco([L('5001', 'PACOTE0001', 'ml', '2026-12-04')]);
     await trocar(b, [L('ML-2000000000000007', 'PACOTE0001', 'ml', '2026-12-05')], '2026-12-05', '2026-12-05'); assert.strictEqual(quem(b), '5001@04 ML-2000000000000007@05'); }
@@ -89,6 +91,7 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
   assert.deepStrictEqual(plano([L('ML-2000000000000001', 'PACOTE0001', 'ml', D), L('ML-2000000000000002', 'PACOTE0001', 'ml', E, { sku: 'B2' }), L('7', 'PACOTE0001', 'ml', D), L('7', 'PACOTE0001', 'ml', D, { sku: 'B2' })]).tira.length, 2, 'o pedido do Bling é o carrinho inteiro');
   assert.deepStrictEqual(plano([L('ML-2000000000000001', 'PACOTE0001', 'ml', D), L('ML-2000000000000002', 'PACOTE0001', 'ml', E, { sku: 'B2' }), L('7', 'PACOTE0001', 'ml', D, { valor_produto: 70 }), L('7', 'PACOTE0001', 'ml', D, { sku: 'B2', valor_produto: 70 })]), { tira: [], casos: ['valor_diferente:7+ML-2000000000000001+ML-2000000000000002'] }, 'os produtos batem mas o valor não: mostra');
   assert.deepStrictEqual(plano([L('ML-2000000000000001', 'PACOTE0001', 'ml', D), L('ML-2000000000000002', 'PACOTE0001', 'ml', E, { sku: 'B2' }), L('7', 'PACOTE0001', 'ml', D)]), { tira: [], casos: ['valor_diferente:7+ML-2000000000000001'] }, 'só um pedaço: mostra, não apaga');
+  assert.deepStrictEqual(plano([L('ML-2000000000000001', 'PACOTE0001', 'ml', D), L('7', 'PACOTE0001', 'ml', D, { quantidade: 2, valor_produto: 200 })]), { tira: [], casos: ['valor_diferente:7+ML-2000000000000001'] }, 'mesmo produto em outra quantidade é outra venda do carrinho (Codex #1886)');
   assert.deepStrictEqual(plano([L('ML-2000000000000002', 'PACOTE0001', 'ml', E, { sku: 'B2' }), L('7', 'PACOTE0001', 'ml', D)]), { tira: [], casos: [] }, 'outro produto do mesmo pacote não é repetido');
   assert.deepStrictEqual(plano([L('7', 'SHP0000001', 'shopee', D), L('8', 'SHP0000001', 'shopee', E)]), { tira: [], casos: ['dois_no_bling:7+8'] }, 'dois pedidos do Bling: quem decide é gente');
   assert.deepStrictEqual(plano([L('7', 'SHP0000001', 'shopee', D), L('8', 'SHP0000001', 'shopee', E, { sku: 'B2' }), L('9', 'SHP0000001', 'ml', E)]), { tira: [], casos: [] }, 'pedido dividido em produtos diferentes, ou outro canal: não');
@@ -125,7 +128,7 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
   for (const onde of ['guardar', 'DELETE']) { /* não conseguiu guardar o antes, ou o banco não apagou: não diz que tirou */
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)], { falha: (m) => m === onde });
     const c = novo(b, onde === 'guardar' ? { o: { guardarAntes: () => { throw new Error('disco cheio'); } } } : {}), r = await fazer(b, c).rodar({ consertar: true });
-    assert.strictEqual(b.hist.length, 2, onde); assert.ok(onde === 'guardar' ? /disco cheio/.test(r.erro) : r.tirou.tiradas === 0 && r.tirou.falhas === 1); }
+    assert.strictEqual(b.hist.length, 2, onde); assert.ok(onde === 'guardar' ? /disco cheio/.test(r.erro) : r.tirou.tiradas === 0 && r.tirou.falhas === 1 && fazer(b, c).estado().copias_presas === 1); }
   { /* mais de uma página */
     const b = banco(Array.from({ length: 2300 }, (_, i) => L(String(i), 'SHOPEE' + (10000 + i), 'shopee', D)).concat([L('9001', 'SHOPEE10005', 'shopee', E)]));
     const r = await fazer(b, novo(b)).rodar({}); assert.deepStrictEqual([r.linhas, r.casos.length], [2301, 1]); }
@@ -144,7 +147,9 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     tela.pintar({ ok: true, casos, em: 'x' }); assert.ok(el.style.display === '' && /2 vendas pra conferir/.test(el.innerHTML) && !/125/.test(el.innerHTML), 'fechado: uma linha');
     tela.pintar({ ok: true, casos }, true); assert.ok(/pedido 125 \(10\/12\) vale R\$ 0\.1 e tem R\$ 1224\.63 de taxa/.test(el.innerHTML) && /7 \(10\/12, R\$ 100\) e 8 \(12\/12, R\$ 100\)/.test(el.innerHTML) && !/SHP</.test(el.innerHTML) && /vigiaCiente\(1\)/.test(el.innerHTML), el.innerHTML);
     tela.pintar({ ok: true, casos: V.planejar([L('7', 'SHP0000001', 'shopee', D), L('8', 'SHP0000001', 'shopee', E, { valor_produto: 1 })]).casos }, true); assert.ok(/O de R\$ 1 parece reenvio/.test(el.innerHTML), el.innerHTML);
-    tela.pintar({ ok: true, casos: [] }); assert.strictEqual(el.style.display, 'none'); tela.pintar(null); assert.strictEqual(el.style.display, 'none');
+    tela.pintar({ ok: true, casos: [], copias_presas: 2 }); assert.ok(el.style.display === '' && /2 vendas ainda contadas duas vezes/.test(el.innerHTML), 'a cópia que ele não conseguiu tirar aparece (Codex #1886)');
+    assert.ok(/setInterval\(checarVigia, 10\*60000\)/.test(html), 'a tela aberta relê o aviso');
+    tela.pintar({ ok: true, casos: [], copias_presas: 0 }); assert.strictEqual(el.style.display, 'none'); tela.pintar(null); assert.strictEqual(el.style.display, 'none');
     tela.pintar({ ok: true, casos: [], parado: true, em: '2026-12-20T09:00:00Z', erro: 'não li' }); assert.ok(el.style.display === '' && /não são conferidas desde 20\/12\/2026 — não li/.test(el.innerHTML));
   }
   /* a rota de produção, montada como nas empresas */

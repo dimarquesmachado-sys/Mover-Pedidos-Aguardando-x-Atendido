@@ -25,8 +25,8 @@
   {
    "nome": "c4 a conferência dos vizinhos não roda",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "    if (vivos.length && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(de || '')) && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(ate || ''))) {\n      const viz = new Set();",
-   "para": "    if (false) {\n      const viz = new Set();"
+   "de": "    if (vivos.length && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(de || '')) && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(ate || ''))) {\n      const viz = new Set(), noBling = {};",
+   "para": "    if (false) {\n      const viz = new Set(), noBling = {};"
   },
   {
    "nome": "c5 a cópia MG- vizinha segura a venda",
@@ -145,7 +145,7 @@
   {
    "nome": "c25 a conferência dos vizinhos só pelo code (Codex #1618, 4ª)",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "for (const ch of [v._cod, v._uuid]) if (ch)",
+   "de": "for (const ch of [v._cod, 'LU-' + v._cod, v._uuid]) if (ch)",
    "para": "for (const ch of [v._cod]) if (ch)"
   },
   {
@@ -171,6 +171,24 @@
    "arquivo": "lib/checkout/magalu-caca.js",
    "de": "(uuidP && jaTem.has(uuidP))",
    "para": "(jaTem.has(uuidP))"
+  },
+  {
+   "nome": "d1 a nota a centavos segura a venda",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (!(noBling[kB] < (totalDe[c] || 0) * 0.5)) viz.add(c);",
+   "para": "viz.add(c);"
+  },
+  {
+   "nome": "d2 só a última linha do pedido conta",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "(kB in noBling ? noBling[kB] : 0) + vB",
+   "para": "vB"
+  },
+  {
+   "nome": "d3 o LU- do Bling não é a mesma venda",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "uuidParaCod['LU-' + v._cod] = String(v._cod);",
+   "para": ""
   }
  ]
 }
