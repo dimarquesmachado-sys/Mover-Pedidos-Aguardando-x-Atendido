@@ -74,7 +74,7 @@
   {
    "nome": "m12 marca a venda de outro canal",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "if (v.marketplace && v.marketplace !== 'magalu') continue;",
+   "de": "if (require('./magalu-cancelados').deOutroCanal(v)) continue;",
    "para": ""
   },
   {
@@ -146,7 +146,7 @@
   {
    "nome": "m24 cancela o finalizado de outro canal",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": " && !(canal && cf.marketplace && cf.marketplace !== canal)",
+   "de": " && !(canal === 'magalu' && require('../magalu-cancelados').deOutroCanal(cf))",
    "para": ""
   },
   {
@@ -166,6 +166,12 @@
    "arquivo": "lib/checkout/cancelados-empresa.js",
    "de": "const k = (canal === 'magalu' ? PREFIXO_MAGALU : '') + sn;",
    "para": "const k = sn;"
+  },
+  {
+   "nome": "o canal adivinhado segura o cancelamento",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "v.canal_fonte === 'loja' && ",
+   "para": ""
   }
  ]
 }

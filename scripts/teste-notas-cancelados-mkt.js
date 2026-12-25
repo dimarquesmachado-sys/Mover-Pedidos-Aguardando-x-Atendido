@@ -62,12 +62,15 @@ const CERTO = { 1: 'cancelada', 2: 'valendo!', 3: 'devolvida 803', 4: 'devolvida
   B.idas.length = 0; B.xmls[11] = xml([CH(11)]); await N.conferir(); assert.strictEqual(jeito(N)[11], 'devolvida 811'); assert.ok(!B.idas.some((u) => /\/(2001|2003|2004|1005)$/.test(u)) && !B.idas.includes('/nfe/2002'), 'final não é relida, e a conferida há pouco também não');
   await N.conferir(); l = N.lista(); assert.deepStrictEqual([l.fora_do_bling, l.falta_conferir], [1, 0]);
   /* no dia seguinte: só o mês corrente de novo, e a devolução feita hoje aparece */
-  hoje += 864e5; B.entrada(2, '2026-05-21', { contato: { id: 7002 }, xml: xml([CH(2)]) }); B.idas.length = 0; await N.conferir(); assert.strictEqual(jeito(N)[2], 'devolvida 802'); assert.ok(B.idas.filter((u) => u.startsWith('/nfe?')).every((u) => u.includes('dataEmissaoInicial=2026-04-30')), 'os meses já vistos inteiros não voltam');
+  hoje += 864e5; B.entrada(20, '2026-05-21', { contato: { id: 7002 }, xml: xml([CH(2)]) }); B.idas.length = 0; await N.conferir(); assert.strictEqual(jeito(N)[2], 'devolvida 820'); assert.ok(B.idas.filter((u) => u.startsWith('/nfe?')).every((u) => u.includes('dataEmissaoInicial=2026-04-30')), 'os meses já vistos inteiros não voltam');
   hoje += 12 * 864e5; B.idas.length = 0; await N.conferir(); assert.ok(B.idas.some((u) => u.includes('Inicial=2026-04-30')) && B.idas.some((u) => u.includes('Inicial=2026-05-31')), 'virou o mês: o que passou é visto inteiro uma vez'); hoje -= 13 * 864e5;
 
   /* (Codex #1889) a rodada cortada antes do mês corrente não prova nada pra nota dele */
   for (let teto = 4; teto < 16; teto++) { const c = bling(); c.venda(1, '2026-04-20'); c.venda(2, '2026-05-15'); c.entrada(2, '2026-05-18', { contato: { id: 7002 }, xml: xml([CH(2)]) }); const m = monta(c, [cancelado(1, '2026-04-20'), cancelado(2, '2026-05-15')]);
     for (let i = 0; i < 12; i++) { hoje += 1000; const de = c.idas.length; await m.N.conferir({ leituras: teto }); const j = jeito(m.N), maio = c.idas.slice(de).filter((u) => u.includes('Inicial=2026-04-30')).length; assert.notStrictEqual(j[2], 'valendo!', 'teto ' + teto + ': a nota de maio foi devolvida'); if (j[1] === 'valendo!' && i === 0) assert.strictEqual(maio, 3, 'teto ' + teto + ': confirmou sem ver maio'); } }
+
+  /* (Codex #1889) muitas notas de entrada do mesmo comprador: cada rodada continua de onde a outra parou */
+  { const c = bling(); c.venda(1, '2026-05-02'); for (let i = 1; i <= 40; i++) c.entrada(100 + i, '2026-05-10', { contato: { id: 7001 }, xml: xml([i === 40 ? CH(1) : CH(9000 + i)]) }); const m = monta(c, [cancelado(1, '2026-05-02')]); let i = 0; for (; i < 20 && jeito(m.N)[1] !== 'devolvida 940'; i++) { hoje += 1000; await m.N.conferir({ leituras: 15 }); } assert.ok(i < 8, 'chegou na última em ' + i + ' rodadas'); assert.strictEqual(new Set(c.idas.filter((u) => /\/nfe\/31\d\d$/.test(u))).size, c.idas.filter((u) => /\/nfe\/31\d\d$/.test(u)).length, 'cada nota de entrada é lida uma vez'); }
 
   /* ═══ C: rodadas pequenas ═══ */
   for (const teto of [1, 3, 10, 20]) {

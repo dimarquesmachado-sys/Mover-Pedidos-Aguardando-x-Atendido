@@ -154,6 +154,12 @@
    "arquivo": "lib/checkout/painel/dre-notas.html",
    "de": "if (!c.total && !av.length) return '';",
    "para": "if (!c.total) return '';"
+  },
+  {
+   "nome": "m26 toda rodada recomeça da primeira nota",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "new Map(Object.entries(reg.entradas || {}))",
+   "para": "new Map()"
   }
  ]
 }
