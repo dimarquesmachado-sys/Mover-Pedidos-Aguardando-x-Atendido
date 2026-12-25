@@ -186,6 +186,9 @@ const espera = () => new Promise((r) => setImmediate(r));
       const mag = bate('A094 Magalu provisória', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 8, mag_frete_fonte: 'prov' }, 32, [8, 0]);
       assert.deepStrictEqual([mag.frFonte, mag.magFreteFonte], ['magalu', 'prov'], emp + ': o pedido segue marcando a estimativa da Magalu');
       bate('Magalu liquidada (repasse já líquido do frete: não desconta de novo)', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 8, mag_frete_fonte: 'real', renda_canal: 72 }, 22, [0, 8]);
+      /* (Codex, #1741) coparticipação ZERO liquidada é fato: o frete do Bling (frete_mkt, o do comprador) não sai da margem */
+      const mz = bate('Magalu liquidada com coparticipação zero e frete_mkt no Bling', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 0, mag_frete_fonte: 'real', frete_mkt: 12.9, renda_canal: 80 }, 30, [0, 0]);
+      assert.strictEqual(mz.frFonte, 'magalu', emp + ': o zero liquidado é a fonte do frete (não cai no Bling)');
       const shp = { marketplace: 'shopee', escrow_final: 1, renda_canal: 80 };
       const s1 = bate('A095 Shopee fechada com o frete do Bling repetido', Object.assign({ tarifa_ml: 12, frete_mkt: 8, frete_vendedor_shopee: 8 }, shp), 30, [0, 8]);
       assert.strictEqual(s1.frFonte, 'escrow', emp + ': com o escrow fechado o frete é o do escrow, não o do Bling');

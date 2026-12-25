@@ -148,6 +148,12 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "  else if (temRenda && ck==='magalu') embutido = Math.max(0, num(h.mag_frete_copart)||0);",
    "para": ""
+  },
+  {
+   "nome": "a coparticipação zero liquidada cai no frete do Bling (Codex #1741)",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0",
+   "para": "false"
   }
  ]
 }
