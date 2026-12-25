@@ -1,41 +1,37 @@
 'use strict';
-/* 24/12/2026 — as cobranças do Magalu (lib/magalu-cobrancas.js) contra a RÉGUA: os 457 pedidos do Relatório de vendas do
-   portal do Magalu da Girassol, de jan a nov/2026 (scripts/fixtures/magalu-relatorio-girassol-2026.json — só os valores
-   cobrados, sem dado de comprador). O dono: "le todos e confronta se nosso dashboard de fato tá funcionando direito" …
-   "Faça o conserto absoluto, total … entender o motor do Magalu e fazer valer pra todas empresas, lib multiempresa".
-   Os números abaixo são CONTAGENS MEDIDAS: quantos pedidos reais a regra explica ao centavo. Mudou a regra do Magalu:
-   a régua ganha os pedidos novos, a peça ganha a vigência e as contagens são medidas de novo — nunca afrouxadas. */
+/* 24/12/2026 — as cobranças do Magalu (lib/magalu-cobrancas.js). O dono: "le todos e confronta se nosso dashboard de fato tá
+   funcionando direito" … "Faça o conserto absoluto, total … fazer valer pra todas empresas, lib multiempresa".
+   A RÉGUA (scripts/fixtures/magalu-regua-inventada.json) são pedidos INVENTADOS, com as contas feitas FORA da peça. Em 24/12 a
+   mesma peça foi conferida contra os 457 pedidos reais do relatório (contagens em docs/MAGALU-COBRANCAS.md); o relatório saiu
+   daqui em 25/12 — o repositório é público (Codex, item 19). Regra nova do Magalu: confira contra o relatório real FORA do
+   repositório e acrescente aqui casos inventados. */
 const assert = require('assert');
 const M = require('../lib/magalu-cobrancas');
-const P = require('./fixtures/magalu-relatorio-girassol-2026.json').pedidos;
+const P = require('./fixtures/magalu-regua-inventada.json').pedidos;
 const c = (v) => Math.round(v * 100 + 1e-6);
-assert.strictEqual(P.length, 457);
+assert.strictEqual(P.length, 54);
 assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' ')), 'a régua não leva dado de comprador');
 
-/* 1) as sete vendas que o dono mandou pela tela "Ver cálculo de repasse e comissão" — o líquido bate ao centavo */
+/* 1) o pedido inteiro, com o líquido ao centavo (a conta da tela "Ver cálculo de repasse e comissão"; valores inventados) */
 {
   const G = (o) => M.custoDoPedido(Object.assign({ pctContrato: 14.8, entrega: 'Agência Magalu' }, o));
-  let r = G({ dia: '2026-11-25', pagamento: 'Cartão de Crédito', nivel: 'sem', linhas: [{ precoUnitario: 947.9, unidades: 1, tarifaFixaPorUnidade: 5.5, cheio: 84.9 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido, r.tarifa], [140.29, 5.5, 84.9, 717.21, 145.79]);
-  r = G({ dia: '2026-11-25', pagamento: 'Carnê Digital MagaluPay', nivel: 'sem', linhas: [{ precoUnitario: 67.9, unidades: 1, tarifaFixaPorUnidade: 5 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [10.05, 5, 2.72, 50.13]);
-  r = G({ dia: '2026-11-25', pagamento: 'Cartão de Crédito', nivel: 'sem', linhas: [{ precoUnitario: 947.9, unidades: 2, tarifaFixaPorUnidade: 5.5, cheio: 145.9 }] });
-  assert.deepStrictEqual([r.valor_itens, r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [1895.8, 280.58, 11, 145.9, 1458.32]);
-  r = G({ dia: '2026-11-24', pagamento: 'Cartão de Crédito', nivel: 'sem', linhas: [{ precoUnitario: 39.9, unidades: 1, tarifaFixaPorUnidade: 5.5 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [5.91, 5.5, 1.6, 26.89]);
-  r = G({ dia: '2026-10-13', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 1499.9, unidades: 1, tarifaFixaPorUnidade: 5.5, cheio: 84.9 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [221.99, 5.5, 42.45, 1229.96]);
-  r = G({ dia: '2026-10-09', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 159.9, unidades: 2, tarifaFixaPorUnidade: 5, cheio: 50.9 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [47.33, 10, 25.45, 237.02]);
-  r = G({ dia: '2026-10-10', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 77.9, unidades: 1, tarifaFixaPorUnidade: 5.5 }] });
-  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [11.53, 5.5, 3.12, 57.75]);
+  let r = G({ dia: '2026-11-25', pagamento: 'Cartão de Crédito', nivel: 'sem', linhas: [{ precoUnitario: 800, unidades: 1, tarifaFixaPorUnidade: 5.5, cheio: 84.9 }] });
+  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido, r.tarifa], [118.4, 5.5, 84.9, 591.2, 123.9]);
+  r = G({ dia: '2026-11-25', pagamento: 'Carnê Digital MagaluPay', nivel: 'sem', linhas: [{ precoUnitario: 62.5, unidades: 1, tarifaFixaPorUnidade: 5 }] });
+  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [9.25, 5, 2.5, 45.75]);
+  r = G({ dia: '2026-11-25', pagamento: 'Cartão de Crédito', nivel: 'sem', linhas: [{ precoUnitario: 800, unidades: 2, tarifaFixaPorUnidade: 5.5, cheio: 145.9 }] });
+  assert.deepStrictEqual([r.valor_itens, r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [1600, 236.8, 11, 145.9, 1206.3]);
+  r = G({ dia: '2026-10-13', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 1250, unidades: 1, tarifaFixaPorUnidade: 5.5, cheio: 84.9 }] });
+  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [185, 5.5, 42.45, 1017.05]);
+  r = G({ dia: '2026-10-09', pagamento: 'Pix', nivel: '25', linhas: [{ precoUnitario: 150, unidades: 2, tarifaFixaPorUnidade: 5, cheio: 50.9 }] });
+  assert.deepStrictEqual([r.servicos, r.tarifa_fixa, r.coparticipacao, r.liquido], [44.4, 10, 38.18, 207.42]);
   assert.deepStrictEqual(r.avisos, []);
-  /* pedido com um item barato e um caro (06/08): 4% do barato + a tabela do caro com o nível do mês */
-  r = G({ dia: '2026-08-06', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 34.9, unidades: 1, tarifaFixaPorUnidade: 5 }, { precoUnitario: 237.9, unidades: 1, tarifaFixaPorUnidade: 5, cheio: 54.9 }] });
-  assert.deepStrictEqual([r.valor_itens, r.tarifa_fixa, r.coparticipacao], [272.8, 10, 28.85]);
+  /* pedido com um item barato e um caro: 4% do barato + a tabela do caro com o nível do mês */
+  r = G({ dia: '2026-08-06', pagamento: 'Pix', nivel: '50', linhas: [{ precoUnitario: 40, unidades: 1, tarifaFixaPorUnidade: 5 }, { precoUnitario: 260, unidades: 1, tarifaFixaPorUnidade: 5, cheio: 54.9 }] });
+  assert.deepStrictEqual([r.valor_itens, r.tarifa_fixa, r.coparticipacao], [300, 10, 29.05]);
 }
 
-/* 2) SERVIÇOS — 14,80% do preço cheio (13,76% no Pix de 28/01 a 12/04), contra os 457 */
+/* 2) SERVIÇOS — 14,80% do preço cheio (13,76% no Pix de 28/01 a 12/04), contra a régua */
 {
   let exato = 0, umCentavo = 0;
   for (const o of P) {
@@ -45,7 +41,7 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
     if (d === 0) exato++;
     if (d <= 1) umCentavo++;
   }
-  assert.deepStrictEqual([exato, umCentavo], [402, 436], 'serviços: 402 de 457 exatos e 436 a até 1 centavo (as três linhas do Magalu arredondam cada uma)');
+  assert.deepStrictEqual([exato, umCentavo], [35, 54], 'serviços: 35 de 54 exatos e todos a até 1 centavo (as três linhas do Magalu arredondam cada uma)');
   /* o Pix do intervalo: TODA venda no Pix pagou 1,04 ponto a menos; fora dele, e nas outras formas, o contrato cheio */
   const S = (dia, pagamento) => M.servicos({ valorItens: 1000, pctContrato: 14.8, dia, pagamento });
   assert.deepStrictEqual([S('2026-01-27', 'Pix').valor, S('2026-01-28', 'Pix').valor, S('2026-04-12', 'Pix').valor, S('2026-04-13', 'Pix').valor], [148, 137.6, 137.6, 148]);
@@ -66,11 +62,11 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
   for (const d of [undefined, '01/11/2026', '2026', 20261101]) assert.deepStrictEqual(M.servicos({ valorItens: 100, pctContrato: 14.8, dia: d }), { ok: false, motivo: 'dia_invalido' });
 }
 
-/* 3) TARIFA FIXA — por unidade, do produto; os valores vistos por vigência explicam 455 dos 457 pedidos */
+/* 3) TARIFA FIXA — por unidade, do produto; os valores vistos por vigência explicam 53 dos 54 pedidos (um foi inventado com R$ 4,00, que não é de vigência nenhuma) */
 {
   let ok = 0;
   for (const o of P) if (M.tarifasFixasDoDia(o.dia).some((v) => c(v) === c(Math.round(o.tarifa_fixa / o.unidades * 100) / 100))) ok++;
-  assert.strictEqual(ok, 455);
+  assert.strictEqual(ok, 53);
   assert.deepStrictEqual(M.tarifasFixasDoDia('2026-09-09'), [5, 3]);
   assert.deepStrictEqual(M.tarifasFixasDoDia('2026-09-10'), [5, 5.5]);
   assert.strictEqual(M.tarifasFixasDoDia('ontem'), null);
@@ -90,7 +86,7 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
 {
   const vivos = P.filter((o) => !o.cancelado && o.skus.length === 1 && o.valor_itens / o.unidades < 79);
   const antes = vivos.filter((o) => o.dia < '2026-07-01');
-  assert.deepStrictEqual([antes.length, antes.filter((o) => o.coparticipacao === 0).length], [155, 155], 'até junho: nenhum item abaixo de R$ 79 pagou coparticipação');
+  assert.deepStrictEqual([antes.length, antes.filter((o) => o.coparticipacao === 0).length], [13, 13], 'até junho: nenhum item abaixo de R$ 79 pagou coparticipação');
   let ag = 0, agBate = 0, vapt = 0, vaptBate = 0;
   for (const o of vivos.filter((x) => x.dia >= '2026-07-01')) {
     const r = M.coparticipacaoDaLinha({ precoUnitario: o.valor_itens / o.unidades, unidades: o.unidades, dia: o.dia, entrega: o.entrega });
@@ -98,7 +94,7 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
     const bate = c(r.valor) === c(o.coparticipacao);
     if (/^VAPT/.test(o.entrega)) { vapt++; if (bate) vaptBate++; } else { ag++; if (bate) agBate++; }
   }
-  assert.deepStrictEqual([ag, agBate, vapt, vaptBate], [61, 51, 13, 13], 'desde julho: 51 de 61 na Agência ao centavo (9 de jul/ago vieram zeradas, 1 parcial); VAPT 13 de 13 sem cobrança');
+  assert.deepStrictEqual([ag, agBate, vapt, vaptBate], [12, 11, 5, 5], 'desde julho: 11 de 12 na Agência ao centavo (um foi inventado zerado, como os da virada de julho); VAPT 5 de 5 sem cobrança');
   const L = (o) => M.coparticipacaoDaLinha(Object.assign({ precoUnitario: 39.9, unidades: 1, dia: '2026-11-24', entrega: 'Agência Magalu' }, o));
   assert.deepStrictEqual(L({}), { ok: true, valor: 1.6, regra: 'abaixo_do_piso', avisos: [] });
   assert.strictEqual(L({ unidades: 15, dia: '2026-07-16' }).valor, 23.94, '4% é da LINHA (15 × 39,90), não arredondado por unidade');
@@ -116,7 +112,7 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
   assert.strictEqual(L({ entrega: ' Agência Magalu ' }).valor, L({ entrega: 'Agência Magalu' }).valor);
 }
 
-/* 5) COPARTICIPAÇÃO, ITEM DE R$ 79 PRA CIMA — o valor cheio da tabela × o nível do mês explica 169 de 169 */
+/* 5) COPARTICIPAÇÃO, ITEM DE R$ 79 PRA CIMA — o valor cheio da tabela × o nível do mês explica todos */
 {
   const tab = P.filter((o) => !o.cancelado && o.skus.length === 1 && o.valor_itens / o.unidades >= 79 && o.coparticipacao > 0);
   const nivelDoMes = {};
@@ -129,10 +125,10 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
     /* e a volta: o valor cheio com o nível dá o cobrado */
     assert.strictEqual(M.coparticipacaoDaLinha({ precoUnitario: 100, unidades: 1, dia: o.dia, cheio: e[0].cheio, nivel: e[0].nivel }).valor, o.coparticipacao);
   }
-  assert.deepStrictEqual([tab.length, explicados], [169, 169]);
+  assert.deepStrictEqual([tab.length, explicados], [22, 22]);
   /* UM nível por mês — o desconto é do mês da loja, não do pedido */
   const niveis = {}; for (const m of Object.keys(nivelDoMes).sort()) niveis[m] = Array.from(nivelDoMes[m]).join('|');
-  assert.deepStrictEqual(niveis, { '2026-01': '50', '2026-02': 'sem', '2026-03': 'sem', '2026-04': 'sem', '2026-05': '25', '2026-06': '25', '2026-07': '50', '2026-08': '50', '2026-09': 'sem', '2026-10': '50', '2026-11': 'sem' });
+  assert.deepStrictEqual(niveis, { '2026-01': '50', '2026-02': 'sem', '2026-03': '25', '2026-04': 'sem', '2026-05': '25', '2026-06': '50', '2026-07': '50', '2026-08': '25', '2026-09': 'sem', '2026-10': '50', '2026-11': 'sem' });
   const L = (o) => M.coparticipacaoDaLinha(Object.assign({ precoUnitario: 1499.9, unidades: 1, dia: '2026-11-03', cheio: 84.9, nivel: 'sem' }, o));
   assert.deepStrictEqual(L({}), { ok: true, valor: 84.9, regra: 'tabela', avisos: [] });
   assert.deepStrictEqual([L({ nivel: '50' }).valor, L({ nivel: '25' }).valor, L({ nivel: 50 }).valor], [42.45, 63.68, 42.45]);
@@ -177,4 +173,4 @@ assert.ok(!/cpf|nome|endere|cep|telefone|email/i.test(Object.keys(P[0]).join(' '
   assert.strictEqual(c(r.liquido), c(r.valor_itens) - c(r.tarifa) - c(r.coparticipacao));
   assert.strictEqual(G({ dia: '2026-03-01', nivel: 'sem', linhas: [{ precoUnitario: 947.9, unidades: 1, tarifaFixaPorUnidade: 5, cheio: 77.9 }] }).pct, 13.76);
 }
-console.log('ok — cobranças do Magalu contra os 457 pedidos reais da Girassol: serviços 436 a até 1 centavo, tarifa fixa 455, abaixo de R$ 79 (zero até junho; 4% desde julho na Agência 51 de 61; VAPT 13 de 13), tabela × nível do mês 169 de 169, e as 7 telas de repasse ao centavo');
+console.log('ok — cobranças do Magalu: serviços, tarifa fixa, 4% abaixo de R$ 79 (zero até junho; VAPT não paga) e a tabela × nível do mês contra 54 pedidos inventados, o pedido inteiro ao centavo, e o que falta nunca vira número');

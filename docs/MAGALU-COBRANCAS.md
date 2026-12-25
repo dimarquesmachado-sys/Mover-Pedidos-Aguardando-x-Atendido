@@ -5,10 +5,13 @@
 > É problemático demais isso. Faça o conserto absoluto, total. Tem q replicar na GOOD e na AMB tb, entender o motor do
 > Magalu e fazer valer pra todas empresas, lib multiempresa".
 
-A regra vive em **`lib/magalu-cobrancas.js`** (peça única, as três empresas) e é conferida pelo
-`scripts/teste-magalu-cobrancas.js` contra a **régua**: `scripts/fixtures/magalu-relatorio-girassol-2026.json` — os 457
-pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/2026 (só os valores cobrados, sem dado de
-comprador).
+A regra vive em **`lib/magalu-cobrancas.js`** (peça única, as três empresas). Em 24/12/2026 ela foi conferida contra os 457
+pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/2026 — as contagens desta página são dessa conferência.
+
+> **O REPOSITÓRIO É PÚBLICO: relatório de vendas de verdade não entra aqui**, nem sem os dados do comprador, nem como amostra de
+> teste (Codex, 25/12/2026, item 19 — P1). O relatório real vai pro **Financeiro** da empresa (`<prefixo>/financas`,
+> `docs/NORTE-FINANCAS.md`), subido pelo dono. O teste (`scripts/teste-magalu-cobrancas.js`) usa pedidos INVENTADOS
+> (`scripts/fixtures/magalu-regua-inventada.json`), e o `scripts/teste-magalu-financeiro-cofre.js` acusa se um relatório voltar.
 
 ## 1. A fonte da verdade
 
@@ -20,25 +23,24 @@ comprador).
   `líquido = valor dos itens − serviços − tarifa fixa − coparticipação de frete`.
 - **Portal → Financeiro → Condições comerciais**: o percentual do contrato de cada empresa, por categoria.
 - A API financeira (`/seller/v1/financial-analysis/orders`, rota `/magalu/financeiro`) só devolve pedidos entregues ou
-  cancelados de **05/05/2026 em diante**, em janelas de 15 dias. **O formato real, conferido em 24/12/2026 contra dois
+  cancelados de **05/05/2026 em diante**, em janelas de 15 dias. **O formato, conferido em 24/12/2026 contra dois
   pedidos do relatório** (o dono abriu a rota): cada transação tem `categoria`/`sub`/`tipo`/`valor` —
   - `SALE/PRODUCT` (crédito): o valor dos itens;
   - `COMMISSION/TECHNOLOGY` + `COMMISSION/SERVICE` + `FEES/PAYMENT_PROCESSING` (MDR): os serviços (14,80%);
-  - `FEES/PLATFORM`: a **tarifa fixa** ("Tarifa fixa do item …") — R$ 11,00 nas 2 pernas, R$ 5,00 no kit de lixa;
-  - **`SHIPPING_SHARE/FREIGHT`: a COPARTICIPAÇÃO** ("Coparticipação de frete compartilhado por item") — R$ 145,90 e R$ 2,72,
-    iguais ao relatório;
-  - `SHIPPING_COST/FREIGHT`: o **"Custo total do frete"** (R$ 239,90; R$ 16,90) — é o frete do COMPRADOR, **não sai do
-    repasse**: o líquido do portal (R$ 1.458,32; R$ 50,13) fecha SEM ele.
+  - `FEES/PLATFORM`: a **tarifa fixa** ("Tarifa fixa do item …");
+  - **`SHIPPING_SHARE/FREIGHT`: a COPARTICIPAÇÃO** ("Coparticipação de frete compartilhado por item"), igual ao
+    relatório ao centavo;
+  - `SHIPPING_COST/FREIGHT`: o **"Custo total do frete"** — é o frete do COMPRADOR, **não sai do repasse**: o líquido do portal
+    fecha SEM ele.
   O código lia `SHIPPING_COST` como a coparticipação e ignorava `SHIPPING_SHARE` — era por isso que a venda "real" saía
-  com R$ 239,90 de frete. O "saldo líquido" da rota também desconta o `SHIPPING_COST` (R$ 1.218,42 em vez de 1.458,32).
+  com o frete do comprador (consertado no #1741).
 
 ## 2. As regras (Girassol, conferidas contra o relatório)
 
 ### Serviços do marketplace — a "comissão"
 - **14,80% do PREÇO CHEIO dos itens** (contrato da Girassol: 14,80% em quase tudo; Moda e Relógios 18%; Serviços 40%;
   categoria fora da lista paga a maior). São três linhas: Tecnologia 9,6% + Intermediação 3,2% + MDR 2,0%.
-- O desconto à vista bancado pelo Magalu **não** reduz a base (venda de R$ 1.499,90 paga por R$ 1.379,91: serviços
-  sobre 1.499,90).
+- O desconto à vista bancado pelo Magalu **não** reduz a base (venda de R$ 1.000 paga por R$ 920: serviços sobre 1.000).
 - **Pix de 28/01 a 12/04/2026: 13,76%** (1,04 ponto a menos) — 89 de 89 vendas no Pix do intervalo. Nesse intervalo a peça exige
   a forma de pagamento: sem ela não se sabe qual dos dois percentuais valeu.
 - Conferência: 436 de 457 a até 1 centavo (402 exatos). Os 21 restantes: arredondamento de valor alto no intervalo do
@@ -68,45 +70,40 @@ comprador).
     (mesmo produto: 42,90 → 46,90; 50,90 → 54,90; 77,90 → 84,90; 111,90 → 120,90).
   - **As faixas de peso da tabela nova não são conhecidas** (falta a tabela oficial do portal). Por isso a peça não
     converte peso em valor: recebe o **valor cheio daquele produto** (visto no último pedido real dele) e aplica o nível.
-- Pedido com um item barato e um caro: 4% do barato + a tabela do caro (06/08: 1,40 + 27,45 = 28,85).
+- Pedido com um item barato e um caro: 4% do barato + a tabela do caro (R$ 40 e um de tabela 54,90 no nível 50%: 1,60 + 27,45 = 29,05).
 - Duas unidades do mesmo produto pesado sobem de faixa (perna mecânica: 1 un. 84,90; 2 un. 145,90).
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)
 
-Girassol, jan a nov/2026, 408 vendas entregues, R$ 121 mil — relatório × dashboard, pedido a pedido:
+O confronto foi pedido a pedido, nas vendas entregues do ano (os valores não ficam aqui: o repositório é público). Faltava custo na
+tarifa e no frete:
 
-| | Magalu cobrou | Dashboard | |
-|---|---|---|---|
-| Tarifa (serviços + fixa) | R$ 19.896,61 | R$ 18.081,19 | faltavam R$ 1.815,42 |
-| Frete (coparticipação) | R$ 9.786,44 | R$ 8.300,88 | faltavam R$ 1.485,56 |
-| **Total** | | | **faltavam R$ 3.300,98** |
-
-1. **A tarifa fixa não entrava em nenhum pedido** (R$ 2.188 no ano).
-2. **Item abaixo de R$ 79**: o dashboard lançou R$ 3.736,58 de frete; o Magalu cobrou R$ 134,42. (Estimava pela tabela
-   de peso, com 50% de desconto, um frete que é zero ou 4%.)
-3. **Item de R$ 79 pra cima**: o dashboard lançou R$ 4.564,30; o Magalu cobrou R$ 9.652,02. (`lib/checkout/magalu-frete.js`
+1. **A tarifa fixa não entrava em nenhum pedido.**
+2. **Item abaixo de R$ 79**: o dashboard lançava quase trinta vezes o frete que o Magalu cobrou. (Estimava pela tabela de peso, com
+   50% de desconto, um frete que é zero ou 4%.)
+3. **Item de R$ 79 pra cima**: o dashboard lançava menos da metade do que o Magalu cobrou. (`lib/checkout/magalu-frete.js`
    usa a tabela de antes de julho — com dois valores errados, 40,80 e 98,00 no lugar de 40,90 e 98,90 — e um nível de
    desconto ÚNICO, padrão 50%, quando o nível muda de mês a mês; o "banco por SKU" é uma média, e média de meses com
    níveis diferentes não é o frete de mês nenhum.)
-4. **A comissão** saiu com 18%, 16,2%, 12,7%… em 311 dos 408 pedidos (o real: 14,80%).
-5. **Nas vendas marcadas "real"** (5 no ano), o frete gravado era o que o COMPRADOR pagou (R$ 239,90; R$ 16,90), não a
-   coparticipação (R$ 145,90; R$ 2,72), e a tarifa vinha sem a fixa. Só 5 de 430 pedidos tinham chegado a "real".
-6. **22 pedidos cancelados** seguiam como venda (R$ 1.556,69).
+4. **A comissão** saiu com 18%, 16,2%, 12,7%… na maioria dos pedidos (o real: 14,80%).
+5. **Nas vendas marcadas "real"** (pouquíssimas no ano), o frete gravado era o que o COMPRADOR pagou, não a coparticipação, e a
+   tarifa vinha sem a fixa.
+6. **Pedidos cancelados** seguiam como venda.
 
 O total parece pequeno porque os erros se compensam: produto barato aparecia PIOR do que é e produto caro, MELHOR —
 exatamente o erro que faz precificar errado.
 
-### O que a API NÃO diz, visto cru em 25/12/2026 (pedido 1583070110216561 — VAPT, R$ 237,90, entregue, sem coparticipação)
+### O que a API NÃO diz, visto cru em 25/12/2026 (um pedido VAPT entregue, sem coparticipação)
 
 - **O pedido que não paga coparticipação não traz NENHUMA linha de frete** — nem `SHIPPING_SHARE`, nem `SHIPPING_COST`. Então
   "o frete apareceu" não serve pra dizer que o pedido liquidou: no cofre da Girassol, dos 251 pedidos que a API trouxe desde
   05/05, só 119 tinham linha de frete (o relatório tem 149 com coparticipação, 86 entregues sem e 20 cancelados). O que diz que
   liquidou tem que estar no próprio pedido (situação, datas): a sonda `/magalu/financeiro` mostra `CAMPOS_DO_PEDIDO` pra achar.
   Até lá, o pedido sem linha de frete fica "não liquidado" pela API — na Girassol o relatório cobre; na GOOD e na AMBTotal, não.
-- **Campanha do Magalu** ("Acelera Novembro Magalu - com 8% off"): o desconto sai como `DISCOUNT/PRODUCT` (débito, R$ 19,03) e
-  volta como `PROMOTION/PERCENTAGE_DISCOUNT` (crédito, "Reembolso ref.: …", R$ 19,03). Os serviços são 14,80% do preço CHEIO.
-  **Em aberto:** pela API o repasse é R$ 197,69; o Relatório de vendas mostra R$ 178,66 de líquido (R$ 19,03 a menos, sem o
-  reembolso). Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
+- **Campanha do Magalu** ("Acelera Novembro Magalu - com 8% off"): o desconto sai como `DISCOUNT/PRODUCT` (débito) e
+  volta como `PROMOTION/PERCENTAGE_DISCOUNT` (crédito, "Reembolso ref.: …"). Os serviços são 14,80% do preço CHEIO.
+  **Em aberto:** num pedido com campanha, o repasse da API é maior que o líquido do Relatório de vendas exatamente no valor do
+  reembolso. Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
 
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
@@ -119,22 +116,20 @@ sempre baixar e armazenar".
   A peça é `lib/magalu-financeiro-cofre.js`; o arquivo é `<MAGALU_DATA_DIR>/financeiro/<empresa>.json` (o disco do
   servidor, que tem backup diário).
 - **Quem enche** (`magalu-oauth`): a coleta da API financeira (janelas de 15 dias pela data da compra, de 05/05/2026
-  em diante), a carga dos relatórios do portal que estão em `magalu-oauth/carga/` (o da Girassol de jan–nov/2026 já
-  está lá: 457 pedidos) e a rotina diária das 03:40 (a 1ª vez o histórico inteiro; depois os últimos 60 dias — a
+  em diante), a carga dos relatórios do portal que estiverem no disco (`<MAGALU_DATA_DIR>/carga/`; o da Girassol de
+  jan–nov/2026 já entrou no cofre em 25/12, 457 pedidos, e o cofre não precisa mais do arquivo) e a rotina diária das 03:40 (a 1ª vez o histórico inteiro; depois os últimos 60 dias — a
   entrega e a devolução chegam depois da compra).
 - **Quem vence:** liquidado não é desfeito por prévia; entre dois liquidados a API vence o relatório.
 - **Como consultar** (admin; cole só o resultado, nunca a URL com a chave):
   - `/magalu/financeiro-cofre?empresa=girassol` — o que tem guardado: total, por fonte, por mês, e a coleta em curso;
   - `/magalu/financeiro-cofre?empresa=girassol&code=NÚMERO_DO_PEDIDO` — o registro de um pedido;
   - `/magalu/financeiro-coletar?empresa=girassol` — dispara a coleta agora (com `&de=&ate=`, só aquele período).
-- **O relatório COMPLETO, pra qualquer conversa ler** (DRE, Financeiro, dashboard): `magalu-oauth/relatorios/girassol-relatorio-de-vendas-2026.json`
-  — os 457 pedidos de 02/01 a 29/11/2026 com tudo o que o relatório do portal traz (itens com SKU e valor, pagamento, modalidade,
-  serviços, tarifa fixa, coparticipação, descontos e promoções do parceiro, líquido, e de cada pacote a situação, a UF, o frete do
-  comprador e a entrega), MENOS os dados de comprador (nome, CPF, nascimento, contato, endereço). Os arquivos originais, que têm esses
-  dados, não vão pro repositório: entram pelo arquivo do Financeiro (`docs/NORTE-FINANCAS.md`), subidos pelo dono.
-- **Relatório novo** (GOOD, AMBTotal, ou um mês que a API não tem): vira um arquivo `magalu-oauth/carga/relatorio-<empresa>-<nome>.json`
-  no formato do da Girassol (código do pedido, dia, venda, serviços, tarifa fixa, coparticipação, repasse, cancelado,
-  liquidado) e entra sozinho na rotina seguinte. As colunas de comprador NUNCA vão pro arquivo.
+- **Sem o arquivo da carga o cofre sobe normal:** o que já entrou fica no disco (que está no backup diário, cifrado); num disco
+  vazio, a API devolve de 05/05/2026 em diante, e o que é de antes volta pelo backup ou subindo o relatório de novo.
+- **Relatório novo** (GOOD, AMBTotal, ou um mês que a API não tem): o dono sobe no **Financeiro** da empresa (`<prefixo>/financas`).
+  O cofre ainda não lê de lá — é o item 9 da fila; até lá, o arquivo só entra pela pasta da carga no disco, no formato
+  `relatorio-<empresa>-<nome>.json` (código do pedido, dia, venda, serviços, tarifa fixa, coparticipação, repasse, cancelado,
+  liquidado). NUNCA pelo repositório.
 
 ## 5. O que falta (a fila do conserto)
 
@@ -152,9 +147,11 @@ sempre baixar e armazenar".
 7. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
 8. A tabela oficial de coparticipação (as faixas de peso) e o nível de Despacho no Prazo do mês corrente.
+9. O cofre ler o relatório do Magalu direto do Financeiro (só as colunas de valor), quando a tela existir — depende do #1796.
 
 ## 6. Como conferir de novo
 
 Baixe o Relatório de vendas do mês no portal, tire as colunas de comprador, e compare pedido a pedido com o
 `pedidos_do_periodo` do conector de leitura (canal `magalu`): tarifa do dashboard × (serviços + tarifa fixa) e frete do
-dashboard × coparticipação. Régua nova entra em `scripts/fixtures/` e o teste ganha as contagens medidas.
+dashboard × coparticipação. O relatório fica FORA do repositório (no Financeiro);
+aqui entram só a regra que mudou, as contagens e casos inventados que a exercitem.

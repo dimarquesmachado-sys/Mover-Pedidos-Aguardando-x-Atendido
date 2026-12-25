@@ -101,7 +101,7 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      criou e quando; as do sistema com o link da tela); é o estoquista quem pega e faz. Nada de preço, pedido nem cliente (criar,
      cancelar e ver as feitas, só o admin: 403) */
   '/galpao-tarefas']);
-const SO_ADMIN = ['/agentes-ler', '/agentes-margem', '/agentes-fatura', '/dre-config-ler', '/dre-lancamentos-ler', '/dre-mes-ler', '/dre-exportar?mes=2026-12', '/dre-lembretes-ler', '/dre-notas-ler', '/dre-ie-ler', '/dre-uf-ler', '/dre-venda-ler?preco=100&importado=1', '/dre-anexo?id=L1&anexo=A1', '/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
+const SO_ADMIN = ['/agentes-ler', '/agentes-margem', '/agentes-fatura', '/dre-config-ler', '/dre-lancamentos-ler', '/dre-mes-ler', '/dre-exportar?mes=2026-12', '/dre-lembretes-ler', '/dre-notas-ler', '/dre-ie-ler', '/dre-uf-ler', '/dre-venda-ler?preco=100&importado=1', '/financas-ler', '/financas-arquivo?id=F1', '/financas-baixar?ano=2026', '/dre-anexo?id=L1&anexo=A1', '/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
 function rotasDoCodigo(pasta) {
@@ -175,7 +175,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       const dash = await pedir(porta, 'GET', pref + '/dashboard', lg.cookie);
       assert.ok(dash.st !== 200, emp + ': o ESTOQUISTA abriu o dashboard (HTTP ' + dash.st + ')');
       /* 23/12: o DRE é só do admin — a tela volta pro painel sem dizer o que é, e gravar é 404 (docs/NORTE-DRE.md) */
-      for (const [t, g] of [['/dre', '/dre-config-salvar'], ['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar'], ['/dre-notas', '/dre-notas-enviar'], ['/dre-notas', '/dre-notas-puxar'], ['/dre', '/dre-fechar'], ['/dre', '/dre-reabrir'], ['/dre-configuracao', '/dre-ie-gravar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
+      for (const [t, g] of [['/dre', '/dre-config-salvar'], ['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar'], ['/dre-notas', '/dre-notas-enviar'], ['/dre-notas', '/dre-notas-puxar'], ['/dre', '/dre-fechar'], ['/dre', '/dre-reabrir'], ['/dre-configuracao', '/dre-ie-gravar'], ['/financas', '/financas-mudar'], ['/financas', '/financas-enviar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
         assert.ok(dre.st === 302 && !/DRE/i.test(dre.corpo) && gr.st === 404 && !/DRE/i.test(gr.corpo), emp + ': o DRE respondeu pro ESTOQUISTA: HTTP ' + dre.st + ' / ' + gr.st); }
       /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação.
          01/12: isso na empresa que USA o WMS do galpão (a ficha dela em lib/checkout/config-empresa) */

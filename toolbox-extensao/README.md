@@ -34,6 +34,25 @@ produto no Bling (Categorias de produtos → 🛒 multiloja → MLIVRE → "ID n
 grade, a margem refaz. Sem esse código, o servidor usa a categoria que o ML PREVÊ pelo nome do produto e a célula mostra o
 número com `≈` na frente (passando o mouse aparece qual categoria foi — confira). Com anúncio publicado, vale a do anúncio.
 
+**A grade em outra aba, com as margens abertas (2.1.40, 25/12/2026)**: o botão **📊 GRADE DE PREÇOS** (laranja, no alto da Esteira)
+abre a grade numa aba nova e a lista do Bling fica onde estava. **Deixe a aba da lista aberta: é nela que a grade salva** (o robô
+clica nas linhas dos produtos) — ela vem pra frente sozinha na hora de salvar. Se ela foi fechada ou mudou de página, a grade diz
+que NÃO salvou e nada se perde. Na grade:
+- **🧮 margens** (em cada linha) e **🧮 Ver todas as margens** (no alto): a conta de cada canal — preço, taxas, frete, imposto, custo e
+  quanto sobra —, com um campo pra testar um preço em todas.
+- **Mercado Livre** ganhou coluna, como **simulação** (Clássico e Premium): nada dela é gravado no Bling nem no Mercado Livre. (Até a
+  2.1.39 a grade escondia o Mercado Livre, e a margem dele não aparecia.)
+- **+ ativar todas**: liga o produto em todas as lojas da grade de uma vez.
+- O nome do produto aparece inteiro e a foto é maior. "sem taxas 73%" (cinza) = só preço − custo: marketplace cuja tabela de taxas a
+  calculadora ainda não conhece (Amazon, Leroy Merlin, Shein). `MC ?` agora diz o motivo na própria célula.
+- Produto novo, que não está na planilha guardada no servidor: a grade manda o custo do fornecedor, o peso, o nome e a categoria do
+  ML do cadastro do Bling.
+
+**Sincronizar estoque (2.1.41, 25/12/2026)**: SKUs marcados na lista × marketplaces ticados. A Esteira faz, loja por loja, o que se faz à mão
+em "Sincronizar estoque do sistema na loja virtual": quem monta o pedido é a janela do Bling, sempre com o depósito **Geral** (sem ele na
+janela, a loja não é enviada: "Todos os Depósitos" somaria defeito e Full). Loja sem vínculo é pulada. O Bling processa em segundo plano, então
+a Esteira diz **ENVIADO**; o resultado sai no quadro "Processo concluído" do Bling.
+
 **As chaves dos NF-e ficam na ⚡ Central (2.1.37, 24/12/2026)**: o cartão dentro do Bling não tem mais campo
 de senha (o Chrome tratava cada página do Bling como troca de senha, e a chave de admin ficava no HTML da
 página). Magalu Full e ML Full usam a ADMIN_KEY do Mover-Pedidos da Central; o Shopee Full tem o campo dele
