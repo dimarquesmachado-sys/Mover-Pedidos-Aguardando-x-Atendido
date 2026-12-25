@@ -101,7 +101,7 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
      criou e quando; as do sistema com o link da tela); é o estoquista quem pega e faz. Nada de preço, pedido nem cliente (criar,
      cancelar e ver as feitas, só o admin: 403) */
   '/galpao-tarefas']);
-const SO_ADMIN = ['/dre-config-ler', '/dre-lancamentos-ler', '/dre-mes-ler', '/dre-exportar?mes=2026-12', '/dre-lembretes-ler', '/dre-notas-ler', '/dre-ie-ler', '/dre-uf-ler', '/dre-anexo?id=L1&anexo=A1', '/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
+const SO_ADMIN = ['/dre-config-ler', '/dre-lancamentos-ler', '/dre-mes-ler', '/dre-exportar?mes=2026-12', '/dre-lembretes-ler', '/dre-notas-ler', '/dre-ie-ler', '/dre-uf-ler', '/dre-venda-ler?preco=100&importado=1', '/dre-anexo?id=L1&anexo=A1', '/custos-manuais?lista=1', '/backfill-status', '/backfill-plano', '/vendas-sync', '/vendas-sync?status=1', '/ml-billing-status', '/reaplicar-status',
   '/varrer-cancelados-status', '/localizacoes-bling', '/localizacoes-bling.csv', '/localizacoes-bling.csv?por=produto', '/produto-cru?id=1', '/etiqueta-diag?id=1', '/status-mkt', '/plano-compra', '/sku-info?sku=X', '/historico-longo', '/custo-diario'];
 
 function rotasDoCodigo(pasta) {

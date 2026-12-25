@@ -1,0 +1,99 @@
+{
+ "origem": "O imposto de uma venda por estado (P6b)",
+ "_nota": "lib/dre-venda-imposto.js",
+ "testes": [
+  "scripts/teste-dre-venda-imposto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 FCP abate o PIS",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "o.preco - ipi - icms - difal, pct",
+   "para": "o.preco - ipi - icms - difal - fcp, pct"
+  },
+  {
+   "nome": "m2 CBS por dentro",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "/ (1 + (pct('cbs') + pct('ibs')) / 100)",
+   "para": ""
+  },
+  {
+   "nome": "m3 FCP não abate a CBS",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "base = (sem - fcp)",
+   "para": "base = (sem)"
+  },
+  {
+   "nome": "m4 DIFAL cheio",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "(o.interna - origem) / 100",
+   "para": "(o.interna) / 100"
+  },
+  {
+   "nome": "m5 importado paga 12%",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "o.importado ? c.importado : ",
+   "para": ""
+  },
+  {
+   "nome": "m6 IPI por dentro",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "o.preco - o.preco / (1 + o.ipi / 100)",
+   "para": "o.preco * o.ipi / 100"
+  },
+  {
+   "nome": "m7 imposto de teste conta",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "'se', 'teste']",
+   "para": "'se']"
+  },
+  {
+   "nome": "m8 falta vira conta",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "if (falta.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m9 interna menor passa",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "if (!sp && o.interna < origem)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m10 alíquota do 1º dia",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "o.estados(uf, fim), no",
+   "para": "o.estados(uf, p.de + '-01'), no"
+  },
+  {
+   "nome": "m11 não diz que mudou no meio",
+   "arquivo": "lib/dre-venda-imposto.js",
+   "de": "uf !== 'SP' && no.muda",
+   "para": "false && no.muda"
+  },
+  {
+   "nome": "m12 cala que o IPI ficou fora",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "sem_ipi: ipi === null &&",
+   "para": "sem_ipi: false &&"
+  },
+  {
+   "nome": "m13 em dezembro mostra o ano velho",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "um ? +um.de.slice(0, 4) : 0), periodos",
+   "para": "0), periodos"
+  },
+  {
+   "nome": "m14 o que não existe vira zero",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": ": '—'; };",
+   "para": ": '0,00'; };"
+  },
+  {
+   "nome": "m15 preço torto passa",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "if (!preco) {",
+   "para": "if (false) {"
+  }
+ ]
+}
