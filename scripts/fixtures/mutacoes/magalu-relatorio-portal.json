@@ -55,8 +55,8 @@
   {
    "nome": "previa troca o fechado",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "if (!ja || !ja.liquidado || reg.liquidado) por.set",
-   "para": "if (true) por.set"
+   "de": "fica = !ja || !ja.liquidado || reg.liquidado ? reg : ja;",
+   "para": "fica = reg;"
   },
   {
    "nome": "sem frete passa por liquidado",
@@ -115,8 +115,8 @@
   {
    "nome": "desconto some com a API",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if (fica",
-   "para": "for (const c of ['dia']) if (fica"
+   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if (outro",
+   "para": "for (const c of ['dia']) if (outro"
   },
   {
    "nome": "campo que falta parece mudanca",
@@ -153,6 +153,48 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "(m.nao_fecham ? t(",
    "para": "(false ? t("
+  },
+  {
+   "nome": "a dona do arquivo so pelos que fecham",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "const cs = codigosDe(texto), de",
+   "para": "const cs = tipo === 'pedidos' ? pedidosDe([texto], []).pedidos.map((q) => q.codigo) : [], de"
+  },
+  {
+   "nome": "pacote repetido conta duas vezes",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "n = x[k.numero_do_pacote], ps",
+   "para": "n = x[k.numero_do_pacote] + pacotes.size + Math.random(), ps"
+  },
+  {
+   "nome": "pacote cancelado volta atras",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "ps.get(n) === true || ",
+   "para": ""
+  },
+  {
+   "nome": "cancelado volta atras entre relatorios",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (cancelado === true || (ja && ja.cancelado === true)) fica.cancelado = true;",
+   "para": ""
+  },
+  {
+   "nome": "o desconto velho segura o novo",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "|| (doNovo && c !== 'dia' && fica.fonte === 'api')",
+   "para": ""
+  },
+  {
+   "nome": "a previa mexe no desconto do fechado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": " && fica.fonte === 'api'))",
+   "para": " ))"
+  },
+  {
+   "nome": "o relatorio troca o dia da API",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "doNovo && c !== 'dia' && ",
+   "para": "doNovo && "
   }
  ]
 }

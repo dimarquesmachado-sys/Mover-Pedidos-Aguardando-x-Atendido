@@ -97,7 +97,7 @@
   {
    "nome": "o que ficou não aprende o dia",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "const comp = completar(Object.assign({}, atual), novo);",
+   "de": "const comp = completar(Object.assign({}, atual), novo, true);",
    "para": "const comp = Object.assign({}, atual);"
   },
   {
