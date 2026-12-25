@@ -37,7 +37,7 @@ function ligar(nome, dir, op) {
     validarSessao: SO.validarSessao, ehAdmin: (n) => n === 'chefe', ocupado: () => false,
     rodarFatia: async (f) => { x.fatias.push(f.de); return x.fatia(f); },
     motor: { agendar: (fn) => { x.agendado = fn; return 1; }, cancelar: () => {} } });
-  x.lerFatura = async (n) => { x.leu.push(n); if (x.segura) await x.segura; if (x.fatura === 'ok') fimDaFatura(x, n); };
+  x.ops = []; x.lerFatura = async (n, op) => { x.leu.push(n); x.ops.push(op); if (x.segura) await x.segura; if (x.fatura === 'ok') fimDaFatura(x, n); };
   RH.ligar({ empresa: nome, cacheDir: x.dir, plano: x.plano, lerFatura: x.lerFatura, nome: nome.toUpperCase(), inicioVendas: o.inicioVendas, desde: 0 });
   return x;
 }
@@ -69,6 +69,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.ok(r.s === 404 && !reg(a), 'operador não dispara');
   r = await pedir(a, 'aa', '?acao=iniciar', { headers: chefe });
   assert.ok(r.s === 200 && /<!doctype html>/.test(r.html) && !reg(a) && !reg(b), 'abrir a página não pode disparar');
+  assert.ok(/headers:H/.test(r.html) && /'x-admin-key':K/.test(r.html), 'a página tem que levar a chave (?k=) nas requisições dela (Codex #1746)');
   r = await pedir(a, 'aa', '?acao=iniciar', { m: 'POST', headers: Object.assign({ 'sec-fetch-site': 'cross-site' }, chefe) });
   assert.ok(r.s === 403 && !reg(a), 'POST de outro site é recusado');
   r = await pedir(a, 'aa', '?acao=apagar', { m: 'POST', headers: chefe });
@@ -98,6 +99,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   let solta; a.segura = new Promise((s) => { solta = s; });
   const p1 = RH.tocar('aa'); await espera(5);
   assert.deepStrictEqual(a.leu, [24], 'tem que pedir todos os períodos');
+  assert.ok(RH.seguraFatura(), 'com a fatura em leitura o agendador tem que esperar');
   assert.strictEqual(await RH.tocar('aa'), 'nada', 'dois passos da mesma empresa ao mesmo tempo');
   assert.strictEqual(await RH.tocar('bb'), 'esperando a fatura de outra empresa'); assert.strictEqual(b.leu.length, 0);
   assert.ok(/lendo a fatura/.test(RH.status()[0].texto) && /na fila/.test(RH.status()[1].texto));
@@ -107,7 +109,10 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   fimDaFatura(a, 3);                                                   /* a rotina da noite relê só 3 períodos: não basta */
   assert.strictEqual(await RH.tocar('aa', Date.now() + RH.ENTRE_TENTATIVAS_MS + 1000), 'fatura incompleta'); assert.strictEqual(a.leu.length, 2);
   /* bb lê a dela inteira, mas o histórico espera a aa sair da fatura */
+  /* Codex #1746: rodada PENDENTE de antes do disparo → relê do zero (a retomada pularia períodos lidos antes do pedido) */
+  fs.writeFileSync(path.join(b.dir, RET.ARQUIVO), JSON.stringify({ pedidos: 24, feitos: ['2026-01-01'], alvos: ['2026-01-01'], inicio: new Date(Date.now() - 3600000).toISOString() }));
   assert.strictEqual(await RH.tocar('bb'), 'fatura pronta');
+  assert.deepStrictEqual(b.ops[0], { doZero: true }, 'rodada pendente anterior ao disparo tem que recomeçar do zero');
   assert.strictEqual(await RH.tocar('bb'), 'esperando a fatura de outra empresa'); assert.ok(!fat.ler(b.dir), 'histórico não pode começar com outra empresa na fatura');
 
   /* ── DEPLOY: outra memória, o mesmo disco ── */
@@ -152,6 +157,10 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.strictEqual(await RH.tocar('cc'), 'plano criado');
   await ate(() => fat.resumo(fat.ler(c.dir)).com_erro === 2, 'as duas com erro');
   assert.strictEqual(await RH.tocar('cc'), 'refazendo', 'erro passageiro ainda volta pra fila: não é o fim');
+  /* Codex #1746: parar sem fatia pendente (só erro passageiro esperando a volta) também para o plano */
+  { const snapR = fs.readFileSync(path.join(c.dir, RH.ARQUIVO)), snapP = fs.readFileSync(path.join(c.dir, '_backfill_plano.json'));
+    assert.strictEqual(RH.parar().cc, 'parado'); assert.ok(fat.ler(c.dir).parado, 'parar tem que parar o plano mesmo sem fatia pendente');
+    fs.writeFileSync(path.join(c.dir, RH.ARQUIVO), snapR); fs.writeFileSync(path.join(c.dir, '_backfill_plano.json'), snapP); }
   { const pl = fat.ler(c.dir); pl.retentativas_auto = 3; fs.writeFileSync(path.join(c.dir, '_backfill_plano.json'), JSON.stringify(pl)); }
   assert.strictEqual(await RH.tocar('cc'), 'fim'); assert.ok(reg(c).com_erro === 2 && /com 2 parte\(s\) com erro/.test(RH.status()[2].texto));
 
@@ -170,14 +179,21 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.ok(reg(d).tentativas === 1 && !RH._empresas.get('dd').lendo);
 
   /* ── o agendador liga a empresa e dá um passo por minuto ── */
-  { const ag = [], nada = async () => {}; const chamou = [];
+  { const ag = [], tl = [], nada = async () => {}; const chamou = [];
     require('../lib/checkout/agendador').criarAgendador({ empresa: 'amb', minutoCustoDiario: 0, mlSyncFees: nada, custoSync: nada, custoDiario: nada, varrerCancelados: nada, vendasSync: nada, rodarCiclo: nada, log: () => {},
-      mlBillingSync: async (...x) => { chamou.push(x); }, plano: Object.assign({}, a.plano, { cacheDir: d.dir }), setTimeout: () => 0, setInterval: (fn, ms) => { ag.push({ fn, ms }); return 0; } })();
+      mlBillingSync: async (...x) => { chamou.push(x); }, plano: Object.assign({}, a.plano, { cacheDir: d.dir }), setTimeout: (fn, ms) => { if (ms === 25 * 60 * 1000) tl.push(fn); return 0; }, setInterval: (fn, ms) => { ag.push({ fn, ms }); return 0; } })();
     const e = RH._empresas.get('amb');
     assert.ok(e && e.cacheDir === d.dir && e.inicioVendas === '2026-04-09' && e.nome, 'o agendador tem que ligar a empresa, com o começo das vendas dela');
     e.desde = 0; poe(d, { etapa: 'fatura' });
     for (const x of ag.filter((y) => y.ms === 60000)) await x.fn();
-    assert.ok(chamou.some((x) => x.length === 1 && x[0] === 24), 'o passo de um minuto tem que tocar o disparo: ' + JSON.stringify(chamou)); }
+    assert.ok(chamou.some((x) => x[0] === 24), 'o passo de um minuto tem que tocar o disparo: ' + JSON.stringify(chamou));
+    /* Codex #1746: com o disparo na etapa da fatura, a leitura agendada da fatura (3 períodos) espera; sem ele, roda */
+    const n0 = chamou.length; poe(d, { etapa: 'fatura' });
+    for (const f of tl) await f();
+    assert.strictEqual(chamou.length, n0, 'a leitura agendada não pode correr junto com o refazer');
+    poe(d, { etapa: 'fim' });
+    for (const f of tl) await f();
+    assert.ok(chamou.length > n0 && chamou[chamou.length - 1][0] === 3, 'sem o refazer na fatura, a leitura agendada volta a rodar'); }
 
   /* ── o plano dela, concluído, conta como período já relido (a preparação sozinha não cria outro) ── */
   { const S = require('../lib/checkout/saude-dados-empresa'); let criou = 0;
