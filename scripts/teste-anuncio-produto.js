@@ -199,6 +199,10 @@ const shDeMentira = (extra) => {
       }
       assert.strictEqual((await P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([{ status_code: 200, id: 'MLB1202555743', body: copia(POLITRIZ) }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE })).por_sku[0].anuncios[0].situacao, 'active');
       assert.strictEqual((await P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([{ code: 299, body: copia(POLITRIZ) }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE })).por_sku[0].anuncios[0].situacao, 'active');
+      /* 25/12: a resposta de verdade com campos escolhidos — só o corpo, sem status: é lida quando o corpo é do anúncio pedido */
+      { const soCorpo = (body) => P.consultarML({ garantirTokenML: async () => 'tk', fetch: mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J([{ body }]) : undefined)).fetch, skus: ['KAQI-9180-220'], hoje: HOJE });
+        const bom = (await soCorpo(copia(POLITRIZ))).por_sku[0]; assert.deepStrictEqual([bom.anuncios[0].situacao, bom.faltou.length], ['active', 0], JSON.stringify(bom.faltou));
+        for (const b of [{ message: 'Item not found', error: 'not_found', status: 404 }, Object.assign(copia(POLITRIZ), { id: 'MLB9' }), null]) assert.strictEqual((await soCorpo(b)).por_sku[0].faltou[0].motivo, 'a resposta veio sem o corpo do anúncio', JSON.stringify(b).slice(0, 60)); }
       const m3b = mlDeMentira((c) => (c.startsWith('/items/bulk?ids=MLB1202555743') ? J({ message: 'erro' }, 500) : undefined));
       const r3b = await P.consultarML({ garantirTokenML: async () => 'tk', fetch: m3b.fetch, skus: ['KAQI-9180-220'], hoje: HOJE });
       assert.deepStrictEqual(r3b.por_sku[0].faltou[0], { o_que: 'o detalhe do anúncio MLB1202555743', motivo: 'o Mercado Livre respondeu HTTP 500' });
