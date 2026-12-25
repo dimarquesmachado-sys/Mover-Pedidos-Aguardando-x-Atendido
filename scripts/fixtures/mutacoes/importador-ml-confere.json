@@ -1,0 +1,104 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex A045 a A048: o importador do ML só cria o que confirmou",
+ "testes": [
+  "scripts/teste-importador-ml-confere.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 a 1ª linha da resposta serve de produto",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      const iguais = lista.filter(p => p && p.id && String(p.codigo == null ? '' : p.codigo).trim() === String(sku).trim());",
+   "para": "      const iguais = lista.slice(0, 1);"
+  },
+  {
+   "nome": "i2 homônimos: escolhe o primeiro",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (ids.length > 1) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "i3 produto sem confirmar não impede",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "        impedimentos.push(`produto ${it.sku || it.mlb || '?'}: ${diag}`);\n",
+   "para": ""
+  },
+  {
+   "nome": "i4 a irmã que não deu pra ler some",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "        catch (e) { impedimentos.push(`não consegui ler a venda ${id} do mesmo carrinho`); }",
+   "para": "        catch (e) {}"
+  },
+  {
+   "nome": "i5 o pacote que não deu pra ler vale",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (!ids.includes(String(order.id)) || ids.some(id => !id)) impedimentos",
+   "para": "      if (false) impedimentos"
+  },
+  {
+   "nome": "i6 a venda não paga entra",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (st !== 'paid') {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "i7 a irmã cancelada entra",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (st === 'cancelled' && o !== order) continue;",
+   "para": "      "
+  },
+  {
+   "nome": "i8 sem quantidade vira pedido",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "        if (!Number.isInteger(qtd) || qtd <= 0) impedimentos",
+   "para": "        if (false) impedimentos"
+  },
+  {
+   "nome": "i9 sem preço vira pedido",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "        if (typeof valor !== 'number' || !isFinite(valor) || valor <= 0) impedimentos",
+   "para": "        if (false) impedimentos"
+  },
+  {
+   "nome": "i10 sem documento, segue",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    if (!docOk) impedimentos",
+   "para": "    if (false) impedimentos"
+  },
+  {
+   "nome": "i11 o 1º contato da busca serve",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (digitos(c.numeroDocumento) === doc) return",
+   "para": "      if (true) return"
+  },
+  {
+   "nome": "i12 busca de contato fora do ar vira 'não existe'",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    if (!lista) return { erro: `não consegui procurar o cliente no Bling (HTTP ${r.status})` };",
+   "para": "    if (!lista) return { contato: null };"
+  },
+  {
+   "nome": "i13 endereço incompleto passa",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    if (falta.length) impedimentos",
+   "para": "    if (false) impedimentos"
+  },
+  {
+   "nome": "i14 a porta não segura",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "      if (impedimentos.length) { const e",
+   "para": "      if (false) { const e"
+  },
+  {
+   "nome": "i15 não tenta de novo",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    for (let t = 0; t < 3; t++) {",
+   "para": "    for (let t = 0; t < 1; t++) {"
+  },
+  {
+   "nome": "i16 a resposta de outra venda vale",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    if (String(data && data.id) !== String(numeroML)) throw",
+   "para": "    if (false) throw"
+  }
+ ]
+}

@@ -3,7 +3,8 @@ require('./_porteiro-relogio-de-teste');   /* (A085) o importador pede a vez ao 
 /* 25/10 — o IMPORTADOR DO ML (recoloca no Bling a venda que não chegou — o conserto do canário) virou PEÇA ÚNICA
    (lib/importar-pedido-ml): era só da Girassol (girassol/importarPedido.js); a AMB e a GOOD ganham. Prova:
    · EQUIVALÊNCIA da Girassol com o código de antes (fixture), com o ML e o Bling de mentira (fetch e tokens falsos no
-     formato real): o DRY-RUN monta o MESMO pedido e faz as MESMAS consultas; o "confirmar" cria igual (contato + pedido);
+     formato real): numa venda completa, o DRY-RUN monta o MESMO pedido e o "confirmar" escreve igual (contato + pedido) — o que
+     deixou de ser criado quando falta confirmar algo (25/12, Codex A045 a A048) está em scripts/teste-importador-ml-confere.js;
    · AMB e GOOD: cada uma com os PRÓPRIOS tokens, o intermediador da NF DELA (AMBTOTAL / GIMPO — nunca o da Girassol),
      a variável do canal do ML DELA (sem ela, recusa ANTES de escrever qualquer coisa no Bling);
    · a configuração única liga o importador nas três. */
@@ -12,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
 
-const ORDER = { id: 2000012345, date_created: '2026-10-20T10:00:00.000-03:00', pack_id: null, shipping: { id: 445566 }, buyer: { nickname: 'COMPRADOR1' },
+const ORDER = { id: 2000012345, status: 'paid', date_created: '2026-10-20T10:00:00.000-03:00', pack_id: null, shipping: { id: 445566 }, buyer: { nickname: 'COMPRADOR1' },
   order_items: [{ item: { id: 'MLB111', seller_sku: 'SKU-A', title: 'Produto A' }, quantity: 2, unit_price: 50 }, { item: { id: 'MLB222', seller_sku: 'SKU-X', title: 'Produto X' }, quantity: 1, unit_price: 30 }] };
 let log = [];
 async function fakeFetch(url, opt) {
@@ -24,6 +25,7 @@ async function fakeFetch(url, opt) {
   if (/mercadolibre\.com\/shipments\/445566/.test(url)) return r(200, { receiver_name: 'Maria Silva', receiver_address: { street_name: 'Rua A', street_number: 10, neighborhood: { name: 'Centro' }, city: { name: 'Osasco' }, state: { id: 'BR-SP' }, zip_code: '06000-000' } });
   if (/bling\.com\.br\/Api\/v3\/produtos\?limite=1/.test(url)) return r(200, { data: [] });
   if (/bling\.com\.br\/Api\/v3\/produtos\?codigo=SKU-A/.test(url)) return r(200, { data: [{ id: 901, codigo: 'SKU-A', unidade: 'UN', nome: 'Produto A' }] });
+  if (/bling\.com\.br\/Api\/v3\/produtos\?codigo=SKU-X/.test(url)) return r(200, { data: [{ id: 902, codigo: 'SKU-X', unidade: 'PC', nome: 'Produto X' }] });
   if (/bling\.com\.br\/Api\/v3\/produtos\?/.test(url)) return r(200, { data: [] });
   if (/bling\.com\.br\/Api\/v3\/contatos\?pesquisa=/.test(url)) return r(200, { data: [] });
   if (m === 'POST' && /\/contatos$/.test(url)) return r(201, { data: { id: 555 } });
@@ -50,7 +52,8 @@ const tokens = { tokenManager: { garantirToken: async () => 'tok-bling' }, mlTok
   const { criarImportadorMl } = require('../lib/importar-pedido-ml');
   const nfGir = require('../girassol/nfBlingApi');
   const novo = criarImportadorMl(Object.assign({ rotulo: 'GIRASSOL', nfBlingApi: nfGir, envMeLojaIds: 'ME_LOJA_IDS', rotaDescobrir: '/girassol-backup-offline/descobrir-ids', fetch: fakeFetch }, tokens));
-  const rodar = async (imp, conf) => { log = []; const r = await imp.testarImportarPedido(2000012345, conf); return JSON.stringify({ r, log }); };
+  /* o que se compara: o resultado (sem o campo novo `impedimentos`) e o que foi ESCRITO no Bling — as leituras mudaram de limite */
+  const rodar = async (imp, conf) => { log = []; const r = await imp.testarImportarPedido(2000012345, conf); if (r.impedimentos) { assert.deepStrictEqual(r.impedimentos, []); delete r.impedimentos; } return JSON.stringify({ r, log: log.filter((l) => !l.startsWith('GET ')) }); };
   const a = await rodar(novo, false), b = await rodar(velho, false);
   assert.ok(/"modo":"DRY-RUN/.test(a) && /"loja":\{"id":203300000\}/.test(a) && /MAGAZINEGIRASSOL/.test(a), 'o dry-run da Girassol não montou o pedido esperado: ' + a.slice(0, 300));
   assert.strictEqual(a, b, 'Girassol: o DRY-RUN mudou em relação ao código de antes');
