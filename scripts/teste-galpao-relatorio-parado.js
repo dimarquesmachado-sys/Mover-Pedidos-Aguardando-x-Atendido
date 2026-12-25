@@ -46,7 +46,9 @@ const TUDO = { ok: true, dias: null, desde: null, ate: '2026-12-20T15:00:00.000Z
 ] };
 const JANELA = Object.assign({}, TUDO, { dias: 30, desde: '2026-11-21T03:00:00.000Z' });
 const indice = INV.indexar(PRODUTOS);
-const M = (o, tudo, janela, idx) => R.montar(ruas, idx || indice, tudo || TUDO, janela || JANELA, Object.assign({ casa: CASA, agora: AGORA, dias: 7 }, o));
+/* (25/12, Codex A027: o "hoje" é o `ate` das respostas — o `agora` do teste é a hora em que elas foram lidas) */
+const lidoEm = (r, o) => (o && o.agora ? Object.assign({}, r, { ate: new Date(o.agora).toISOString() }) : r);
+const M = (o, tudo, janela, idx) => R.montar(ruas, idx || indice, lidoEm(tudo || TUDO, o), lidoEm(janela || JANELA, o), Object.assign({ casa: CASA, agora: AGORA, dias: 7 }, o));
 const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.parado, r.nunca].join(' ');
 
 /* ═══ A — os dias ═══ */
@@ -130,7 +132,8 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   /* o histórico lido só em parte (de 12/12 pra cá): o registro vale de lá — 8 dias, e quem "nunca saiu" está parado há 8+ */
   const parte = M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }));
   assert.ok(R.notasHtml(parte, TUDO, JANELA).startsWith('<div class="rl-nota"><b>📅 O registro das saídas</b> — começa em 12/12 (8 dias até hoje). O produto que nunca saiu aparece como &quot;8+ dias&quot;'), 'a nota diz de onde a leitura alcança');
-  assert.deepStrictEqual([parte.inicio, parte.alcance, parte.limiar, parte.limiares.map((l) => l.pode), parte.parados.map((r) => r.sku + ':' + r.parado), parte.janela], ['2026-12-12', 8, 7, [true, false, false, false, false], ['LX-2:12', 'GO-1:8', 'FP-7:8', 'GD-9:8'], { dias: 9, de: '2026-12-12' }]);
+  assert.deepStrictEqual([parte.inicio, parte.alcance, parte.limiar, parte.limiares.map((l) => l.pode), parte.parados.map((r) => r.sku + ':' + r.parado), parte.janela], ['2026-12-12', 8, 7, [true, false, false, false, false], ['LX-2:12', 'GO-1:8', 'FP-7:8', 'GD-9:8'], { dias: 16, de: '2026-12-05' }],
+    'a janela veio INTEIRA: os dias dela não encurtam pelo corte da outra resposta (25/12, Codex A025)');
   /* (Codex #1291) o histórico lido só em parte NA JANELA (uma empresa lida de mais longe que a outra): as quantidades não são do mesmo
      período — a cobertura NÃO SE SABE (null), e o "acabando" também; o resto continua */
   const meia = M({}, Object.assign({}, TUDO, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }), Object.assign({}, JANELA, { completo: false, lido_desde: '2026-12-12T15:00:00.000Z' }));
@@ -181,7 +184,12 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   { const amanha = [S('LX-2', 'B-03-01-01', 1, 2, '2026-12-21T20:00:00.000Z')], r = M({}, Object.assign({}, TUDO, { saidas: amanha }), Object.assign({}, JANELA, { saidas: amanha }));
     assert.deepStrictEqual([r.cobertura.map((x) => x.sku + ':' + x.parado), r.parados.some((x) => x.sku === 'LX-2')], [['LX-2:0'], false]); }
   /* a saída escrita em minúsculas é do mesmo produto (o SKU não muda por isso) */
-  assert.deepStrictEqual(M({}, Object.assign({}, TUDO, { saidas: [S('lx-2', 'B-03-01-01', 1, 2, '2026-12-19T12:00:00.000Z')] })).parados.map((r) => r.sku + ' ' + r.empresa), ['KJ-1 girassol', 'GO-1 good', 'FP-7 girassol', 'KJ-1 good', 'AC-3 girassol', 'GD-9 girassol'], 'o lx-2 saiu ontem: não está parado (os outros, sem saída nesse registro, estão)');
+  assert.deepStrictEqual(M({}, Object.assign({}, TUDO, { saidas: [S('lx-2', 'B-03-01-01', 1, 2, '2026-12-19T12:00:00.000Z')] }), Object.assign({}, JANELA, { saidas: [] })).parados.map((r) => r.sku + ' ' + r.empresa), ['KJ-1 girassol', 'GO-1 good', 'FP-7 girassol', 'KJ-1 good', 'AC-3 girassol', 'GD-9 girassol'], 'o lx-2 saiu ontem: não está parado (os outros, sem saída nesse registro, estão)');
+  /* (a resposta sem a hora dela: vale o relógio dado) */
+  { const sem = (r) => Object.assign({}, r, { ate: undefined }); assert.deepStrictEqual([R.montar(ruas, indice, sem(TUDO), sem(JANELA), { casa: CASA, agora: Date.parse('2026-12-23T15:00:00.000Z') }).hoje], ['2026-12-23']); }
+  /* (25/12) a última saída sai da resposta longa também quando a janela não a tem: a mais NOVA, e a data que não se lê não vale */
+  { const r = M({}, null, Object.assign({}, JANELA, { saidas: [] })), de = (sku) => r.espalhados.concat(r.parados).filter((x) => x.sku === sku && x.empresa === 'girassol')[0].ultima;
+    assert.deepStrictEqual([de('KJ-1'), de('GD-9')], ['2026-12-19T12:00:00.000Z', null]); }
   /* hoje antes do começo do registro (o relógio atrasado): 0 dia, não negativo — nenhum prazo */
   assert.deepStrictEqual([M({ agora: Date.parse('2026-12-03T15:00:00.000Z') }).alcance, M({ agora: Date.parse('2026-12-03T15:00:00.000Z') }).limiar], [0, null]);
   /* "acabando" é dar pra 7 dias OU MENOS: 7 un. com 16 saídas em 16 dias (1 por dia) dá pra 7 dias em ponto — está acabando */
@@ -373,7 +381,7 @@ const resumo = (r) => [r.sku, r.empresa, r.unidades, r.posicoes, r.valor, r.para
   assert.deepStrictEqual([a.total.parados, a.total.unParadas, a.total.valorParado, a.total.semCusto, a.total.posParadas, a.total.nunca, a.total.semProva, a.total.semRitmo],
     [null, null, null, null, null, null, 3, 0], 'as somas do parado não se sabem (3 produtos da GOOD sem prova) — "indisponível", não o que deu sem eles');
   const xa = idx && a.cobertura.filter((r) => r.sku === 'X')[0];
-  assert.deepStrictEqual(xa && [xa.saiu, Math.round(xa.cobre * 10) / 10, xa.semProva, xa.parado, xa.nunca, xa.ultima], [10, 4.8, true, null, null, null], 'a janela da GOOD veio: a cobertura do X continua (e o parado dele é null, não "nunca saiu")');
+  assert.deepStrictEqual(xa && [xa.saiu, Math.round(xa.cobre * 10) / 10, xa.semProva, xa.parado, xa.nunca, xa.ultima], [10, 4.8, true, null, null, ontem], 'a janela da GOOD veio: a cobertura do X continua, com a saída que ela mostra (e o parado dele é null, não "nunca saiu")');
   assert.strictEqual(a.total.acabando, 2, 'a janela de todo mundo veio: o "Acabando" se sabe');
   assert.deepStrictEqual([a.porPredio['C-01'].parado, a.porPredio['C-03'].parado, a.porRua.C.parado, a.porPredio['A-01'].parado, a.porRua.A.parado], [null, null, null, 100, 100],
     'o prédio (e a rua) com peça sem prova: as peças paradas dele não se sabem; os outros continuam');

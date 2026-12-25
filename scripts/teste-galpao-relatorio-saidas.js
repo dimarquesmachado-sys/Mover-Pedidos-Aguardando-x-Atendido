@@ -268,8 +268,10 @@ assert.deepStrictEqual([R.diasHtml({ por_dia: [RESP.por_dia[6]] }, 'vezes'), R.d
   /* o dia é o de BRASÍLIA: 09/12 às 02:00 UTC ainda é dia 08 lá — o 09 já está inteiro */
   const h8 = R.diasHtml(cortado('2026-12-09T02:00:00.000Z'), 'vezes');
   assert.ok(h8.includes('<i class="n" title="07/12: não se sabe') && h8.includes('<i style="height:10%" class="p" title="08/12: 1 saída · 1 un. (incompleto') && h8.includes('<i style="height:10%" title="09/12: 1 saída · 2 un."></i>'), h8);
-  /* sem saber de onde a leitura começou, ou com o período inteiro: as barras de sempre (a nota do alto é quem avisa) */
-  for (const x of [cortado(null), cortado(''), cortado('ontem'), Object.assign({}, RESP, { completo: true, lido_desde: '2026-12-09T15:00:00.000Z' }), Object.assign({}, RESP, { lido_desde: '2026-12-09T15:00:00.000Z' })])
+  /* (25/12, Codex A034) a leitura cortou e não se sabe onde: nenhuma barra é "inteira" nem "nenhuma saída" */
+  for (const x of [cortado(null), cortado(''), cortado('ontem')]) { const h = R.diasHtml(x, 'vezes'); assert.deepStrictEqual([h.includes('nenhuma saída'), (h.match(/<i /g) || []).length, (h.match(/class="[pn]"/g) || []).length], [false, 7, 7], h); }
+  /* com o período inteiro: as barras de sempre */
+  for (const x of [Object.assign({}, RESP, { completo: true, lido_desde: '2026-12-09T15:00:00.000Z' }), Object.assign({}, RESP, { lido_desde: '2026-12-09T15:00:00.000Z' })])
     assert.strictEqual(R.diasHtml(x, 'vezes'), R.diasHtml(RESP, 'vezes'));
   /* com as barras juntando dias: a barra que pega o dia do corte (ou dia de antes) é a incompleta */
   const t0 = Date.parse('2026-10-01T00:00:00.000Z'), longa = Array.from({ length: 90 }, (_, i) => ({ dia: new Date(t0 + i * 86400000).toISOString().slice(0, 10), vezes: i < 4 ? 0 : 1, unidades: i < 4 ? 0 : 1 }));
