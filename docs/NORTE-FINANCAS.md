@@ -1,0 +1,98 @@
+# NORTE — o Financeiro de cada empresa (só do admin, junto do DRE)
+
+**De onde vem (o dono, 25/12/2026):** "toda empresa deverá ter tipo um Financeiro/Finanças andando junto. Que eu posso subir os DAS que a
+contabilidade passar, impostos, etc, e isso ser lido aqui pro nosso sistema" … "tem q ser armazenado pra sempre aqui pra podermos consultar e
+refletir comparar os números qdo precisar" … "extratos documentos mercadolivre mercadopago, tem q ser guardados por mês, e q seja possível eu
+também acessar e baixar as faturas, NFs, que os marketplaces mandam. e q o nosso sistema cruze isso tudo depois" … "E fazer bater o DRE. Depois
+podemos fazer um de-para do q é cada conta no extrato. Vc liga tb com o financeiro da shopee, magalu etc … pra verificar … se realmente tão
+pagando o q dizem pagar … hj a gente fica só na confiança de q o dinheiro de uma venda cai mesmo pra gente" … "Criar uma área de arquivos por
+cada marketplace de relatórios … uma área que é nosso DRE pra lançar despesas, boletos e seus comprovantes … que tudo se relacione … dashboard
+x DRE x arquivos relatórios marketplaces … como o mercado outros sistemas por aí funcionem".
+
+Este arquivo é o contexto inteiro da frente. Um PR por passo; o estado é atualizado na tabela.
+
+## As regras deste norte
+
+- **Só admin, só empresa com DRE** (`dre: true` na ficha): hoje a AMBTotal e a Girassol. A AMBTotal vai primeiro; a Girassol depois. A GOOD fica
+  de fora (o dono, 25/12: será incorporada à Girassol). Peça única no `lib/`, a empresa como parâmetro: a próxima liga pela ficha.
+- **O REPOSITÓRIO É PÚBLICO.** Extrato, guia, saldo, CNPJ, número de conta e inscrição NUNCA entram nele: nem em teste, nem em fixture, nem em
+  documento, nem em corpo de PR. Os arquivos moram no disco `/data` da empresa (`<cache>/financas/`), entram no backup cifrado e só saem por
+  rota de admin. Teste usa arquivo inventado.
+- **Quem sobe os arquivos é o dono, pela tela.** O Claude não grava na produção. O que o dono manda numa conversa volta pra ele num zip
+  organizado, e é esse zip que ele arrasta na tela.
+- **Nada se apaga.** "Tirar" esconde; o arquivo fica. O mesmo conteúdo não entra duas vezes.
+- **O nome do arquivo engana** (caso real: dois extratos com o mês trocado, um repetido e um relatório de julho com nome de agosto). O mês é o das
+  datas de dentro quando dá pra ler; a diferença é dita. Sem mês em lugar nenhum: "sem mês", até alguém dizer. Nunca se chuta.
+- **Número errado é pior que número ausente.** Leitor de extrato só vale com a prova do saldo (saldo anterior + lançamentos = saldo do dia).
+  Extrato que não fecha não entra na conta: fica como arquivo.
+- **Só leitura fora daqui:** banco, Mercado Pago, Magalu Pay, Shopee e TikTok nunca recebem escrita por esta frente.
+- **Rota e log sem dado pessoal:** o extrato tem nome de cliente em Pix. A tela do admin mostra; o conector de leitura e o log, não.
+- Telas no padrão do dono (CLAUDE.md), celular e desktop com o mesmo menu.
+
+## Como os sistemas de gestão fazem (o desenho que se segue)
+
+Quatro peças que se ligam, e que o mercado chama assim:
+
+1. **Arquivo de documentos** (GED): tudo o que chega de fora, guardado por competência, origem e tipo, com o que falta à vista.
+2. **Movimento** (extrato lido): cada linha do banco e de cada carteira (Mercado Pago, Magalu Pay, Shopee, TikTok) vira um lançamento com data, valor e
+   histórico, conferido pelo saldo. É a "importação de extrato" dos ERPs (OFX, PDF, planilha).
+3. **Conciliação**: cada linha do movimento ganha uma explicação. São três tipos:
+   - **transferência entre contas da própria empresa** (o saque do Mercado Pago que cai no banco): casa valor e data dos dois lados e some da conta;
+   - **repasse de venda** (o marketplace pagando): casa com o que o dashboard diz que aquele canal devia pagar no período;
+   - **despesa ou receita** (galpão, contador, imposto, câmbio, fornecedor): casa com um lançamento do DRE, pelo **de-para** (a regra "histórico
+     que contém X é a categoria Y"), que o dono confirma uma vez e vale dali em diante.
+   O que sobra sem explicação é a lista de trabalho: é ali que aparece o dinheiro que não caiu e a despesa que ninguém lançou.
+4. **Fechamento**: o mês em que tudo está explicado bate com o DRE (que já tem o fechar e o reabrir).
+
+## A fila de PRs
+
+| # | O passo | Aceite | Estado |
+|---|---|---|---|
+| F1 | **O arquivo**: subir (vários, ou zip que se abre), o mês pelas datas de dentro, origem e tipo pelo nome, o quadro do ano com o mês que falta, baixar um arquivo, o mês ou o ano, mudar e tirar | os arquivos reais da AMBTotal de 2026 caem no mês certo, com os de nome trocado avisados | **este PR** |
+| F2 | **O leitor dos extratos**: Banco do Brasil (os dois desenhos de PDF), Mercado Pago (PDF e planilha), Magalu Pay (PDF) e o relatório do Magalu (CSV) viram movimento, com a prova do saldo | todo saldo do dia fecha; mês repetido, faltando ou com buraco entre o saldo final e o inicial seguinte é dito | a fazer |
+| F3 | **Leitura pras outras conversas**: consulta no conector (`docs/CONECTOR-LEITURA.md`) com o que há guardado por empresa, mês, origem e tipo, e os totais do movimento. Sem nome de cliente, sem número de conta | outra conversa descobre sozinha que o extrato de tal mês existe | a fazer |
+| F3b | **O Claude guardar direto da conversa** (o dono, 25/12: "quero poder enviar aqui nas conversas e o Claude subir já no nosso sistema"). Hoje não há caminho: o conector é só leitura (regra dele) e o Claude não alcança a produção. Depende de o dono escolher o caminho (ver o fim) | o arquivo mandado numa conversa aparece no quadro sem o dono abrir a tela | **espera a decisão do dono** |
+| F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | a fazer |
+| F5 | **De-para**: regra por histórico → categoria do DRE (galpão, contabilidade, DAS, câmbio de importação, comissária, motoboy, aporte de sócio); sugere o lançamento com o comprovante do banco, o dono confirma | um mês inteiro do banco fica 100% explicado | a fazer |
+| F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | a fazer |
+| F7 | **Área de cada marketplace**: faturas, notas e relatórios que o canal emite, puxados sozinhos onde há API (a fatura do ML já é guardada por `ml-billing-arquivo`) e subidos à mão onde não há; tudo aparece no mesmo quadro | o dono baixa a fatura e a NF do mês de cada canal num lugar só | a fazer |
+| F8 | **Fazer bater o DRE**: o mês do DRE mostra o que o banco confirma de cada linha, e a despesa do banco sem lançamento | o lucro do DRE e a variação do caixa do mês se explicam um pelo outro | a fazer |
+
+## O que o F1 entrega
+
+- `lib/financas-arquivo.js`, `lib/checkout/rotas-financas.js` (atrás da guarda de `rotas-dre`), a tela `<prefixo>/financas` (link no DRE e nas Notas).
+- Origens e tipos são listas do código (`ORIGENS`, `TIPOS`); o que chega todo mês (`TODO_MES`: extrato, relatório, saldo, fatura, guia, apuração
+  contábil) entra no quadro e pode "faltar"; boleto, comprovante, nota e documento da empresa são guardados sem cobrança de mês.
+- "Falta" vai do 1º mês guardado daquela linha até o último mês que já terminou. O mês de agora nunca falta.
+- A guia e a apuração contábil são do mês do NOME (a competência): as datas de dentro são de vencimento. O documento da empresa não tem mês.
+- PDF com letra própria ou cifrado (o extrato e a carta de saldo do Mercado Pago) não se lê por dentro com o que o projeto tem: vale o nome.
+
+## O que já se sabe (medido em 25/12/2026 com os arquivos da AMBTotal, sem os valores)
+
+- **ByteDance é o TikTok**: o repasse dele cai direto no banco, em Pix quase diário.
+- **O Mercado Pago paga por saque** (Pix da própria empresa pro banco). De maio a dezembro, todo saque do extrato do Mercado Pago foi achado no
+  banco, um a um, no centavo. Um saque devolvido no mesmo dia aparece como "Devolução de Pix enviado".
+- **O Magalu paga no Magalu Pay** (o crédito vem como "HUB PAGAMENTOS"), e de lá sai por Pix pro banco. A conta do Magalu Pay está no nome ANTIGO
+  da empresa (ela foi MEI até o começo de 2026), então no banco o remetente aparece com outro nome: o que identifica é o CNPJ.
+- **O saldo "comprometido" do Mercado Pago é o Cofrinho** (reserva): "Dinheiro reservado" e "Dinheiro retirado" no extrato.
+- **Da Shopee não há recebimento em nenhum extrato visto.** É a primeira pergunta do F6: em que conta cai, ou se está parado na carteira dela.
+- A guia do **MEI** (PGMEI) tem outro desenho: o leitor da DAS (`lib/dre-das.js`) a recusa em vez de ler errado.
+- O extrato do Banco do Brasil tem dois desenhos de PDF (o "Extrato de Conta Corrente" com `(+)`/`(-)` e o "Consultas - Extrato" com `C`/`D`), e
+  um deles já chegou como IMAGEM (impresso do navegador): esse não se lê sem OCR, só se guarda.
+
+## O que falta o dono decidir ou mandar
+
+- **Como o Claude guarda um arquivo direto da conversa (F3b).** Dois caminhos, os dois mudam uma regra dele:
+  1. uma ÚNICA operação de escrita no conector, "guardar arquivo no Financeiro": só acrescenta (nunca muda nem apaga), não repete conteúdo, e fica
+     no registro quem mandou. Serve pra arquivo pequeno; o extrato grande não passa bem por ali;
+  2. uma caixa de entrada num repositório PRIVADO do GitHub (como o do backup): o Claude põe o arquivo lá, o servidor busca, guarda e apaga da
+     caixa. Aguenta arquivo grande; o dado financeiro passa por um repositório privado, sem cifra, até o servidor buscar.
+  Até ele decidir, o caminho é o zip organizado que ele arrasta na tela.
+- **As planilhas de vendas dos marketplaces como BANCO** (o dono, 25/12: "se o agente vendedor precisar pegar algum dado de vendas anteriores de um SKU …
+  já ter esse banco nosso com as planilhas das vendas do ano"): o arquivo (F1) guarda a planilha; o DADO de dentro já tem casa em
+  `lib/magalu-financeiro-cofre` (Magalu, pedido a pedido), `lib/checkout/ml-billing-arquivo` (a fatura do ML) e no histórico de vendas do Supabase.
+  O F7 liga os dois: a planilha subida no Financeiro alimenta o cofre do canal dela, em vez de cada conversa pedir o arquivo de novo.
+
+- Em que conta cai o dinheiro da Shopee (e o extrato dela).
+- Se as outras conversas podem ver o NOME dos arquivos pelo conector, ou só "há N arquivos de tal origem em tal mês" (F3).
+- Os meses que o quadro mostrar em vermelho depois do primeiro envio.

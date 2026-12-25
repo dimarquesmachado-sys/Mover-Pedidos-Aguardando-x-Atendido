@@ -6,6 +6,7 @@
      B  a que falhou uma vez e voltou: a lista vale
      C  a lista inteira e certa sem o pedido: só sai quem o Bling, perguntado UM A UM, diz que saiu do ATENDIDO; o que ele ainda diz
         ATENDIDO, ou não respondeu, fica com a etiqueta
+     E  (A158) a limpeza dos 7 dias: o pedido antigo que AINDA está em ATENDIDO fica; sem a lista inteira, ela não roda
      D  a 1ª página malformada: nada muda (como o Bling fora do ar) */
 const assert = require('assert');
 const fs = require('fs');
@@ -62,6 +63,14 @@ const _st = global.setTimeout; global.setTimeout = (f, ms, ...a) => _st(f, (Numb
         monta(); paginas = { 1: P1, 2: '{"data":[]}' }; situacao[ULT] = s; await roda();
         assert.deepStrictEqual([tem(), detalhes.includes(ULT)], [[fica ? 101 : 100, fica], true], '⚠️ ' + pasta + ', ' + nome + ': perguntou por ele antes de tirar');
       }
+      /* ═══ E — (A158) a limpeza dos 7 dias ═══ */
+      { const velho = () => { const m = JSON.parse(fs.readFileSync(MAN, 'utf8')); for (const id of [ULT, '1001']) m[id].cacheado_em = new Date(Date.now() - 20 * 86400000).toISOString(); fs.writeFileSync(MAN, JSON.stringify(m)); };
+        monta(); velho(); paginas = { 1: P1, 2: pag([ULT]) }; await roda();
+        assert.deepStrictEqual(tem(), [101, true], '⚠️ ' + pasta + ': 20 dias, e ainda em ATENDIDO: fica com a etiqueta anexada');
+        monta(); velho(); paginas = { 1: P1, 2: '{"da' }; await roda();
+        assert.deepStrictEqual(tem(), [101, true], '⚠️ ' + pasta + ': sem a lista inteira, a limpeza não roda');
+        monta(); velho(); paginas = { 1: P1, 2: '{"data":[]}' }; situacao[ULT] = 'mudo'; await roda();
+        assert.deepStrictEqual(tem(), [100, false], pasta + ': antigo e fora da lista inteira: a limpeza leva, como sempre'); }
       /* ═══ D ═══ */
       { monta(); paginas = { 1: '{"data":null}' }; const r = await roda(); assert.deepStrictEqual([tem(), r.blingOk, r.reconciliacao], [[101, true], false, 'sem_lista'], pasta + ': a 1ª página malformada'); }
     }
