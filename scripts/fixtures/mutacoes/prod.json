@@ -410,14 +410,14 @@
     {
       "nome": "m60b item com code 404 vira anuncio",
       "arquivo": "lib/checkout/anuncio-produto.js",
-      "de": "const corpo = linha && codigo != null && codigo >= 200 && codigo < 300 && linha.body && typeof linha.body === 'object' ? linha.body : null;",
-      "para": "const corpo = linha && linha.body && typeof linha.body === 'object' ? linha.body : null;"
+      "de": "const achou = codigo != null ? codigo >= 200 && codigo < 300 : !!(linha && linha.body && linha.body.id === item);",
+      "para": "const achou = !!(linha && linha.body);"
     },
     {
       "nome": "m60c item sem code vira anuncio",
       "arquivo": "lib/checkout/anuncio-produto.js",
-      "de": "const corpo = linha && codigo != null && codigo >= 200 && codigo < 300 && linha.body",
-      "para": "const corpo = linha && (codigo == null || (codigo >= 200 && codigo < 300)) && linha.body"
+      "de": "!!(linha && linha.body && linha.body.id === item)",
+      "para": "!!(linha && linha.body)"
     },
     {
       "nome": "m60d o 404 do item nao e dito",
@@ -856,6 +856,12 @@
       "arquivo": "lib/checkout/anuncio-produto.js",
       "de": "numero(linha.status_code != null ? linha.status_code : linha.code)",
       "para": "numero(linha.code)"
+    },
+    {
+      "nome": "m-bulk sem o status recusa todo anúncio (25/12)",
+      "arquivo": "lib/checkout/anuncio-produto.js",
+      "de": "!!(linha && linha.body && linha.body.id === item)",
+      "para": "false"
     }
   ]
 }
