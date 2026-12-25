@@ -169,7 +169,7 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
     await new Promise((s) => setImmediate(s));
     ouvintes.click({ target: { closest: () => ({ disabled: false, dataset: { acao: 'salvar' } }) } });
     await new Promise((s) => setImmediate(s));
-    assert.deepStrictEqual(pedidos.map(([u, o]) => [u, o.headers['x-admin-key']]), [['/g/dre-config-ler', chave], ['/g/dre-ie-ler', chave], ['/g/dre-tributos-ler', chave], ['/g/dre-config-salvar', chave], ['/g/dre-tributos-ler', chave]]);
+    assert.deepStrictEqual(pedidos.map(([u, o]) => [u, o.headers['x-admin-key']]), [['/g/dre-config-ler', chave], ['/g/dre-ie-ler', chave], ['/g/dre-uf-ler', chave], ['/g/dre-tributos-ler', chave], ['/g/dre-config-salvar', chave], ['/g/dre-uf-ler', chave], ['/g/dre-tributos-ler', chave]]);
     assert.deepStrictEqual(enderecos, chave ? ['/g/dre-configuracao'] : []);
     assert.ok(els.regimes.innerHTML.includes('>Lucro Presumido</option>') && els['carta-tributos'].hidden === false && els.msg.textContent === '✓ salvo');
   }
