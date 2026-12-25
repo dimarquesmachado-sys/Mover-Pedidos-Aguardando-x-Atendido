@@ -19,13 +19,12 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 189 fichas
+## Sem PR ainda — 188 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A015 | P1 | Mover | A pergunta depois da impressão pode finalizar o pedido seguinte |  |
 | A016 | P1 | Mover | Ao sair de uma tela antiga, um operador libera a reserva que outro acabou de assumir |  |
-| A019 | P1 | Mover | Uma página malformada apaga a etiqueta anexada na AMB ou GOOD |  |
 | A021 | P1 | Mover | Uma repetição do PATCH sobrevive à reabertura |  |
 | A022 | P1 | Mover | Duas sincronizações enviam a mesma mudança de situação |  |
 | A023 | P1 | Mover | O resumo confirma sincronização mesmo quando o disco recusou o registro |  |
@@ -213,7 +212,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 165 fichas
+## Tratadas — 166 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -233,6 +232,7 @@
 | A014 | P1 | Mover | A tela mostra o pedido B e a Zebra recebe a etiqueta de A | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A017 | P1 | Mover | O painel pode anunciar finalização com uma resposta de erro | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A018 | P2 | Mover | A contagem de finalizados do dia muda às 21h de Brasília | [Mover #1450](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1450) (22/12) |
+| A019 | P1 | Mover | Uma página malformada apaga a etiqueta anexada na AMB ou GOOD | [Mover #1825](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1825) (25/12) |
 | A020 | P1 | Mover | Uma tela antiga consegue concluir um pedido que já saiu do cache | [Mover #1331](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1331) (15/12) |
 | A024 | P2 | Mover | Uma tentativa sem resposta conclusiva pode encerrar a fila como pedido excluído | [Mover #1451](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1451) (22/12) |
 | A025 | P2 | Mover | O corte do histórico de uma empresa muda quantos dias de estoque a outra tem (R21) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |

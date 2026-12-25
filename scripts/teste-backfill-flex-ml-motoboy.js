@@ -135,7 +135,7 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       f = R.de('2000020000000002')[0]; assert.strictEqual(f.frete_vendedor, -2.5, empresa + ': pelo pacote; repasse maior que o motoboy vira crédito'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao + 2.5 - f.imposto));
       assert.strictEqual(R.de('2000020000000003')[0].frete_vendedor, 21.5, 'a fatura continua mandando'); assert.strictEqual(R.de('2000020000000004')[0].frete_vendedor, null, 'quem não é Flex não entra');
       assert.strictEqual(r2(R.de('2000020000000005').reduce((a, x) => a + x.frete_vendedor, 0)), 10.51, 'a venda liberada semanas depois também é achada, repartida entre os itens');
-      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, valor: 26.98, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
+      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, provisorios: 3, valor: 26.98, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
       if (empresa !== 'amb') { delete process.env[v]; continue; }
       /* o extrato não veio: o motoboy inteiro, e a rodada diz */
       EX._listas.clear(); R = await rodar(empresa, undefined, mp('nada'));
