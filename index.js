@@ -251,6 +251,12 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, 200, canario.lerEstado());
   }
+  /* 25/12: o backup do /data ficou 40 dias parado sem ninguém ver. Pública como as outras da barra: só diz se parou, por quê
+     (falhou / parado) e há quantos dias — o erro inteiro fica no /backup-github/health, com a chave. */
+  if (path === '/diagnostico/backup/alerta') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return json(res, 200, require('./lib/backup-estado').situacao());
+  }
   if (path === '/diagnostico/tokens/alerta') {
     const canario = require('./lib/canario-tokens');
     /* 30/09 - CORS: a barra de paineis (nav.js) e carregada tambem pelo Devolucoes,

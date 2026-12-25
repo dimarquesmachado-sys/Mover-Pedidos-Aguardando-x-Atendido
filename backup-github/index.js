@@ -93,8 +93,15 @@ let ultimo = { em: null, ok: null, tipo: null, arquivo: null, tamanho_mb: null, 
    com BACKUP_CHAVE (AES-256-GCM; peça lib/backup-cifra) — sem chave não sobe, salvo BACKUP_SEM_CIFRA=1 dito pelo dono. */
 const CIFRA = require('../lib/backup-cifra');
 const { lerChaveAdmin } = require('../lib/http/chave-admin');
+const ESTADO = require('../lib/backup-estado');   /* 25/12: o resultado sobrevive ao deploy e vira aviso */
 let destino = { conferido_em: null, privado: null, erro: null };
 function chaveCifra() { return process.env.BACKUP_CHAVE || ''; }
+/* 25/12: o /testar dizia "ok" pra uma senha curta demais, que o backup recusa na hora de cifrar — diz o tamanho mínimo, nunca a senha */
+function situacaoCifra() {
+  const c = chaveCifra();
+  if (c) return c.length >= CIFRA.MIN_SENHA ? 'ok' : 'BACKUP_CHAVE curta demais (precisa de ' + CIFRA.MIN_SENHA + ' caracteres ou mais) — o backup não vai subir';
+  return semCifraAutorizado() ? 'em claro (autorizado)' : 'falta BACKUP_CHAVE — o backup não vai subir';
+}
 function semCifraAutorizado() { return process.env.BACKUP_SEM_CIFRA === '1'; }
 async function conferirDestinoPrivado() {
   const r = await ghJson('GET', `${API}/repos/${REPO}`);
@@ -217,13 +224,23 @@ async function listarReleases() {
 }
 
 // apaga releases (e suas tags) além da retenção — pela data na tag
+/* 25/12: as MANTER_MINIMO cópias completas mais novas ficam SEMPRE, seja qual for a idade. O backup ficou 40 dias parado: a 1ª
+   cópia que desse certo apagaria de uma vez as 31 que existiam, e sobraria só ela. Só conta a que tem arquivo (o envio que
+   falha deixa a release vazia) e não o essencial, que não traz tudo. */
+const MANTER_MINIMO = 7;
+function copiasIntocaveis(rels) {
+  const data = (rel) => ((rel.tag_name || '').match(/(\d{4}-\d{2}-\d{2})$/) || [])[1] || null;
+  return new Set(rels.filter((rel) => data(rel) && (rel.assets || []).some((a) => a.size > 0 && (!a.state || a.state === 'uploaded')))
+    .sort((a, b) => (data(a) < data(b) ? 1 : -1)).slice(0, MANTER_MINIMO).map((rel) => rel.id));
+}
 async function limparAntigos() {
   const rels = await listarReleases();
+  const intocaveis = copiasIntocaveis(rels);
   const corte = new Date(Date.now() - RETENCAO_DIAS * 86400000).toISOString().slice(0, 10);
   let apagados = 0;
   for (const rel of rels) {
     const m = (rel.tag_name || '').match(/(\d{4}-\d{2}-\d{2})/);
-    if (m && m[1] < corte) {
+    if (m && m[1] < corte && !intocaveis.has(rel.id)) {
       try {
         await fetch(`${API}/repos/${REPO}/releases/${rel.id}`, { method: 'DELETE', headers: headers() });
         await fetch(`${API}/repos/${REPO}/git/refs/tags/${rel.tag_name}`, { method: 'DELETE', headers: headers() }).catch(() => {});
@@ -240,7 +257,7 @@ let emAndamento = false;
 async function rodarBackup(origem, tipo) {
   if (emAndamento) return { ok: false, em_andamento: true, erro: 'já há um backup rodando — espere terminar (veja /backup-github/health)' };
   emAndamento = true;
-  try { return await _rodarBackup(origem, tipo); } finally { emAndamento = false; }
+  try { const r = await _rodarBackup(origem, tipo); ESTADO.registrar(r, TIPO_CRON); return r; } finally { emAndamento = false; }
 }
 async function _rodarBackup(origem, tipo) {
   tipo = tipo === 'essencial' ? 'essencial' : 'completo';
@@ -315,10 +332,12 @@ function routes(readBody) {
         exclui_no_essencial: EXCLUIR_ESSENCIAL.concat([CACHE_PEDIDOS + '/<empresa>/<pasta de cada pedido>', CACHE_PEDIDOS + '/<empresa>/manifest.json']),
         token_presente: !!token(),
         /* 15/11 (Codex P2-8): o que protege o conteúdo — cifra configurada? destino conferido como privado? */
-        cifra: chaveCifra() ? 'BACKUP_CHAVE definida (AES-256-GCM)' : (semCifraAutorizado() ? '⚠ EM CLARO por BACKUP_SEM_CIFRA=1' : '✗ sem BACKUP_CHAVE — o backup NÃO sobe até definir'),
+        cifra: chaveCifra() ? (situacaoCifra() === 'ok' ? 'BACKUP_CHAVE definida (AES-256-GCM)' : '✗ ' + situacaoCifra()) : (semCifraAutorizado() ? '⚠ EM CLARO por BACKUP_SEM_CIFRA=1' : '✗ sem BACKUP_CHAVE — o backup NÃO sobe até definir'),
         destino,
         em_andamento: emAndamento,
-        ultimo_backup: ultimo
+        ultimo_backup: ultimo.em ? ultimo : (ESTADO.ler().ultimo || ultimo),   /* depois de um deploy, o que ficou em disco */
+        ultimo_que_deu_certo: ESTADO.ler().ultimo_ok || null,
+        situacao: ESTADO.situacao()
       });
       return true;
     }
@@ -328,7 +347,7 @@ function routes(readBody) {
       try {
         const r = await ghJson('GET', `${API}/repos/${REPO}`);
         if (r.status === 200) json(200, { ok: true, mensagem: '✅ token OK e enxerga o repo ' + REPO + (r.body && r.body.private === true ? ' (privado)' : ' — ⚠ NÃO É PRIVADO: o backup não vai subir'), privado: r.body && r.body.private, branch_padrao: r.body && r.body.default_branch,
-          cifra: chaveCifra() ? 'ok' : (semCifraAutorizado() ? 'em claro (autorizado)' : 'falta BACKUP_CHAVE — o backup não vai subir') });
+          cifra: situacaoCifra() });
         else if (r.status === 404) json(200, { ok: false, erro: '❌ repo ' + REPO + ' não encontrado (nome errado? token sem acesso a ESTE repo?)' });
         else if (r.status === 401) json(200, { ok: false, erro: '❌ token inválido/expirado (401 Bad credentials)' });
         else json(200, { ok: false, erro: '❌ GitHub retornou ' + r.status + ': ' + ((r.body && r.body.message) || '') });
@@ -359,6 +378,7 @@ function routes(readBody) {
 }
 
 function bootstrap() {
+  ESTADO.vigiar();
   if (estaConfigurado()) console.log('[BACKUP-GH] configurado ✓ (via Releases) — repo ' + REPO + ' · apelido "' + APELIDO + '" · retenção ' + RETENCAO_DIAS + 'd · cron "' + CRON_EXPR + '" tipo=' + TIPO_CRON);
   else console.log('[BACKUP-GH] ⚠ NÃO configurado — defina BACKUP_GITHUB_TOKEN. Backup diário inativo até lá.');
 }

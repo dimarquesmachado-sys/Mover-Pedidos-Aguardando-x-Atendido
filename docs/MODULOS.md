@@ -37,6 +37,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/avisar-devolucoes.js` — avisa o serviço de Devoluções quando uma NF é anexada no checkout (não bloqueia o checkout, mas registra a falha no log).
 - `lib/backfill-fatiado.js` — motor do backfill de período longo em fatias gravadas em disco, com retomada e nova tentativa automática (cabe nos 512 MB do Render).
 - `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).
+- `lib/backup-estado.js` — a última cópia do `/data` e a última que deu certo, em disco; diz se o backup falhou ou parou (barra do admin, `/health`, conector).
 - `lib/bling-duplicatas.js` — procura venda importada duas vezes no Bling (mesmo número de venda em pedidos diferentes e sinais mais fracos).
 - `lib/canario-conserto.js` — reimporta no Bling, uma a uma, as poucas vendas do ML que o canário achou fora dele.
 - `lib/canario-marketplace.js` — o canário: confere se as vendas de cada marketplace chegaram ao Bling.
