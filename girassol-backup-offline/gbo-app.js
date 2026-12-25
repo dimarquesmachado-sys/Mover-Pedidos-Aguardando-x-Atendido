@@ -317,7 +317,7 @@ const _rotVendas = require('../lib/checkout/vendas-dia-empresa').criar({
     set _mls(v) { _mls = v; },
   },
 });
-const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluFretePrevistoSku } = _rotVendas;
+const { _inferCanal, pescarDadosML, vendasSync, mlSyncFees, magaluFreteSkuLer, magaluMedidaSku } = _rotVendas;
 
 /* 15/11 (norte C): o keep-alive da Shopee é a peça (shopee-sessao.shopeeKeepAlive, com o tag desta empresa) */
 
@@ -479,7 +479,7 @@ function routes(readBody) {
   const diag = rotasDiagnostico({ VERSAO, validarSessao, supaCfg, readBody });
   // histórico/análise: histCache vai por REFERÊNCIA — o backfill e o /backfill-limpar
   // esvaziam esse mesmo objeto aqui no index e isso tem que valer lá dentro também.
-  const hist = rotasHistorico({ validarSessao, supaCfg, DEFAULT_ALIQ_BK, histCache: _histCache, magaluFretePrevistoSku,
+  const hist = rotasHistorico({ validarSessao, supaCfg, DEFAULT_ALIQ_BK, histCache: _histCache, magaluMedidaSku,
     /* 14/11 — O GATILHO DO CUSTO, que só a GOOD tinha: quando o histórico aberto no dashboard tem produto que vendeu SEM
        custo, a sincronização de custo começa na hora (com a re-tentativa da peça: 3 em 3 min, até 5 rodadas), em vez de
        esperar a manutenção de 6 h. Decisão do dono, com o número na mão: em 01–13/11 as duas vieram com ZERO produto sem

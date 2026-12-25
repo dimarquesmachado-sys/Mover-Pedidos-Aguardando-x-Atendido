@@ -82,7 +82,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       const log = [];
       const pedidos = [
         { code: 'M-1', id: 'u1', purchased_at: '2026-10-20T10:00:00Z', status: 'approved', total: 200, itens: [{ sku: 'SK1', desc: 'a', qtd: 2, valor: 100 }] },
-        { code: 'M-2', id: 'u2', purchased_at: '2026-10-21T10:00:00Z', status: 'approved', total: 60, itens: [{ sku: 'SK2', desc: 'b', qtd: 1, valor: 60 }] },
+        { code: 'M-2', id: 'u2', purchased_at: '2026-10-21T10:00:00Z', status: 'approved', total: o.semPrevisto ? 90 : 60, itens: [{ sku: 'SK2', desc: 'b', qtd: 1, valor: o.semPrevisto ? 90 : 60 }] },
       ];
       const fetch = async (url) => {
         const r = (b) => ({ status: 200, ok: true, json: async () => b });
@@ -125,7 +125,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       assert.strictEqual(L['M-1'].comissao_fonte, 'real'); assert.strictEqual(L['M-1'].frete_fonte, 'real'); assert.strictEqual(L['M-1'].comissao, 23); assert.strictEqual(L['M-1'].frete_vendedor, 12.5);
       assert.strictEqual(L['M-1'].margem, Math.round((200 - 60 - 23 - 12.5 - 13) * 100) / 100, 'margem do M-1 com tudo real: ' + L['M-1'].margem);
       assert.strictEqual(L['M-2'].comissao_fonte, 'estimado'); assert.strictEqual(L['M-2'].comissao, 9.6, 'taxa de 16% sobre 60');
-      assert.strictEqual(L['M-2'].frete_fonte, 'estimado'); assert.strictEqual(L['M-2'].frete_vendedor, 9.9, 'frete previsto do SK2');
+      assert.strictEqual(L['M-2'].frete_fonte, 'estimado'); assert.strictEqual(L['M-2'].frete_vendedor, 2.4, 'item de R$ 60: 4% (a regra do Magalu, 25/12), não a média do banco');
       assert.ok(L['M-2'].margem != null, 'estimado tem margem (aproximada), não nula'); }
     /* 24/12/2026 — a coparticipação é o `SHIPPING_SHARE` (lib/magalu-financeiro-leitura): com o frete LIQUIDADO, zero é o real e o
        previsto do banco não entra por cima; o frete do COMPRADOR (o campo antigo) nunca é o frete da loja; a prévia segue prevista */
@@ -187,12 +187,12 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       assert.strictEqual(P['M-1'].margem, Math.round((190 - 40 - 23 - 12.5 - 13) * 100) / 100, 'margem recalculada com o custo e o valor herdados');
       /* M-2: a comissão REAL que já estava gravada não é trocada pela estimativa; o frete ausente sobe pra estimado */
       assert.strictEqual(P['M-2'].comissao_fonte, 'real'); assert.strictEqual(P['M-2'].comissao, 7.7);
-      assert.strictEqual(P['M-2'].frete_fonte, 'estimado'); assert.strictEqual(P['M-2'].frete_vendedor, 9.9); assert.strictEqual(P['M-2'].uf, 'RJ'); }
+      assert.strictEqual(P['M-2'].frete_fonte, 'estimado'); assert.strictEqual(P['M-2'].frete_vendedor, 2.4); assert.strictEqual(P['M-2'].uf, 'RJ'); }
     /* fonte IGUAL nos dois lados (estimado × estimado): fica o valor GRAVADO, não a estimativa nova — a troca acontece pela comissão (ausente → estimado) */
     { const { m, log } = cenario({ existentes: ['M-2'], provisorios: ['M-2'], antigas: { 'M-2': [{ id: 2, empresa: 'amb', numero_loja: 'M-2', numero_pedido: 'MG-M-2', canal: 'magalu', data_venda: '2026-10-21', sku: 'SK2', quantidade: 1, valor_produto: 60, valor_nota: 60, custo: 20, imposto: 3.9, comissao: null, frete_vendedor: 5.5, comissao_fonte: 'ausente', frete_fonte: 'estimado' }] } });
       const e = await m.cacaMagalu('2026-10-01', '2026-10-28', 'amb', { refazer: 'provisorios' }); assert.strictEqual(e.refazer_trocados, 1, JSON.stringify(e));
       const L2 = JSON.parse(log.find((l) => /^POST vendas_historico/.test(l) && /"numero_loja":"M-2"/.test(l)).replace(/^POST vendas_historico /, ''))[0];
-      assert.deepStrictEqual([L2.comissao, L2.comissao_fonte, L2.frete_vendedor, L2.frete_fonte], [9.6, 'estimado', 5.5, 'estimado'], 'frete estimado gravado (5,5) não vira a estimativa nova (9,9): ' + JSON.stringify(L2)); }
+      assert.deepStrictEqual([L2.comissao, L2.comissao_fonte, L2.frete_vendedor, L2.frete_fonte], [9.6, 'estimado', 5.5, 'estimado'], 'frete estimado gravado (5,5) não vira a estimativa nova (2,4): ' + JSON.stringify(L2)); }
     /* linhas que NÃO casam 1:1 (SKU/quantidade diferentes, ou a mais/a menos): a madrugada não troca — conta como divergente, nada apagado */
     for (const [nome, antigas] of [['sku diferente', [{ id: 1, numero_loja: 'M-1', sku: 'OUTRO', quantidade: 2, comissao_fonte: 'estimado', frete_fonte: 'estimado' }]],
                                    ['quantidade diferente', [{ id: 1, numero_loja: 'M-1', sku: 'SK1', quantidade: 1, comissao_fonte: 'estimado', frete_fonte: 'estimado' }]],
@@ -278,6 +278,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         { id: 1, numero: 9001, nl: '2000011111111111', lj: LJ.ml, sit: 9, itens: [{ codigo: 'A1', quantidade: 2, valor: 50 }], taxas: { taxaComissao: 14, custoFrete: 9 } },       /* taxa do Bling: real/real */
         { id: 2, numero: 9002, nl: '2000022222222222', lj: LJ.ml, sit: 9, itens: [{ codigo: 'A1', quantidade: 1, valor: 50 }], taxas: { taxaComissao: 0, custoFrete: 9 } },        /* ML sem taxa no Bling, sem billing: comissão AUSENTE */
         { id: 5, numero: 9005, nl: 'LU-555', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 1, valor: 90 }], taxas: { taxaComissao: 14.4, custoFrete: 0 } },           /* Magalu sem frete: previsto (estimado) */
+        { id: 6, numero: 9006, nl: 'LU-556', lj: LJ.magalu, sit: 9, itens: [{ codigo: 'M1', quantidade: 2, valor: 45 }], taxas: { taxaComissao: 14.4, custoFrete: 0 } },           /* Magalu de item barato: 4% (a regra, 25/12) */
         { id: 7, numero: 9007, nl: '', lj: LJ.balcao, sit: 9, itens: [{ codigo: 'B1', quantidade: 1, valor: 10 }], taxas: { taxaComissao: 0, custoFrete: 0 } },                  /* fora de marketplace: zero é real */
       ];
       const blingGet = async (p) => {
@@ -312,7 +313,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       assert.strictEqual(por(9001).comissao_fonte, 'real'); assert.strictEqual(por(9001).frete_fonte, 'real'); assert.strictEqual(por(9001).comissao, 14); assert.ok(por(9001).margem != null);
       assert.strictEqual(por(9002).comissao_fonte, 'ausente', 'ML sem taxa no Bling e sem billing'); assert.strictEqual(por(9002).comissao, null, 'comissão ausente vai NULA'); assert.strictEqual(por(9002).margem, null, 'margem com parcela ausente é nula');
       assert.strictEqual(por(9002).frete_fonte, 'real'); assert.strictEqual(por(9002).frete_vendedor, 9);
-      assert.strictEqual(por(9005).frete_fonte, 'estimado', 'frete da Magalu pelo banco de SKU'); assert.strictEqual(por(9005).frete_vendedor, 13.3); assert.strictEqual(por(9005).comissao_fonte, 'real');
+      assert.strictEqual(por(9005).frete_fonte, 'estimado', 'frete da Magalu pelo banco de SKU'); assert.strictEqual(por(9005).frete_vendedor, 13.3); assert.deepStrictEqual([por(9006).frete_vendedor, por(9006).frete_fonte], [3.6, 'estimado'], '4% de 2 × R$ 45, não a média do banco'); assert.strictEqual(por(9005).comissao_fonte, 'real');
       assert.strictEqual(por(9007).comissao_fonte, 'real', 'fora de marketplace: zero é o valor'); assert.strictEqual(por(9007).frete_fonte, 'real'); assert.strictEqual(por(9007).comissao, 0); assert.strictEqual(por(9007).frete_vendedor, 0); assert.ok(por(9007).margem != null);
     }
 
