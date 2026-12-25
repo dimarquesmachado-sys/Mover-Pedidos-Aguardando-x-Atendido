@@ -214,6 +214,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo)",
    "para": "J.docs.filter((d) => cobre(d, filtro.mes) && J.quadro[0] && d.origem === J.quadro[0].origem && d.tipo === J.quadro[0].tipo)"
+  },
+  {
+   "nome": "m36 o zip com PDF no começo passa por PDF",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "e = zip ? null : DA.extensaoDe(b); if (e) return e;",
+   "para": "e = DA.extensaoDe(b); if (e) return e;"
+  },
+  {
+   "nome": "m37 a planilha conta a lista de textos, não as células",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (tipo === 's') usados.push(textos[+((/<v>(\\d+)<\\/v>/.exec(v) || [])[1])] || '');",
+   "para": "if (tipo === 's' && !usados.length) usados.push(textos.join(' '));"
   }
  ]
 }
