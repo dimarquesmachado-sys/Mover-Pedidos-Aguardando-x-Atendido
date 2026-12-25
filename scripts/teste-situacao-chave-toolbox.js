@@ -12,6 +12,7 @@ const assert = require('assert');
 const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 const { ehRotaRoboToolbox, chaveToolboxConfere, ehRotaCentralAdmin } = require('../lib/http/rotas-protegidas');
 
 for (const p of ['/robo/nfs-consultar-situacao', '/amb/robo/nfs-consultar-situacao', '/good/robo/nfs-consultar-situacao', '/quarta/robo/nfs-consultar-situacao', '/robo/nfs-consultar-situacao/resultado', '/amb/robo/nfs-consultar-situacao/resultado'])
@@ -20,7 +21,7 @@ for (const p of ['/robo/outra-rotina', '/amb/robo/outra-rotina', '/robo/nfs-cons
   assert.ok(!ehRotaRoboToolbox(p), JSON.stringify(p) + ' NÃO pode entrar na exceção da chave da Toolbox');
 assert.ok(chaveToolboxConfere('abc', 'abc') && !chaveToolboxConfere('abd', 'abc') && !chaveToolboxConfere('ab', 'abc') && !chaveToolboxConfere('', '') && !chaveToolboxConfere('x', '') && !chaveToolboxConfere(undefined, 'abc'), 'a chave só confere igual — e sem a env configurada ninguém passa');
 
-const PORTA = 39000 + Math.floor(Math.random() * 500);
+let PORTA = 0;   /* a do servidor, dada na hora de subir */
 function pedir(caminho, headers) {
   return new Promise((ok) => {
     const rq = http.request({ host: '127.0.0.1', port: PORTA, path: caminho, method: 'GET', headers: headers || {} }, (r) => { let b = ''; r.on('data', (c) => { b += c; }); r.on('end', () => ok({ st: r.statusCode, b })); });
@@ -28,6 +29,7 @@ function pedir(caminho, headers) {
   });
 }
 (async () => {
+  PORTA = await portaDeTeste();
   const tmp = require('os').tmpdir() + '/sit-toolbox-' + process.pid;
   const srv = spawn(process.execPath, ['index.js'], { cwd: path.join(__dirname, '..'), stdio: 'ignore',
     env: Object.assign({}, process.env, { PORT: String(PORTA), ADMIN_KEY: 'adm-teste', TOOLBOX_KEY: 'tbx-teste', ML_FULL_DIR: tmp + '/mlf', ML_FULL_CONF_ARQ: tmp + '/mlf.json', GIRABKP_CACHE_DIR: tmp + '/g', AMBBKP_CACHE_DIR: tmp + '/a', GOODBKP_CACHE_DIR: tmp + '/o' }) });
