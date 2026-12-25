@@ -203,6 +203,31 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.deepStrictEqual([t.caixa.temLocSep({ loc: 'P1' }), t.caixa.temLocSep({ loc: '' })], [true, false]);
   assert.ok(hAmb.includes('const WMS_LIGADO = false;') && hAmb.includes('<button class="btn" onclick="imprimirSeparacao()">🖨️ Imprimir</button>'), 'a AMB: o WMS desligado e o Imprimir no painel');
 
+  /* ═══ D — 25/12: o 📍 da peça no PEDIDO ABERTO (o dono, com o print do Bling "…/B-17-03-01/+9": "o WMS mandando e sendo o orientador pra
+     todo resto, checkout, separação…") ═══ */
+  { const monta = (lig, resp) => { const x = rodar(lig, resp); x.desenhos = 0; x.focos = 0; x.caixa.renderItens = () => { x.desenhos++; }; x.els.scan = { focus: () => { x.focos++; } };
+      const ped = { unidades: [{ _id: 1, sku: 'PM1', loc: 'A-01-05-01/A-01-05-02/B-14-03-02/B-17-03-01/+9' }, { _id: 2, sku: 'DOIS', loc: 'X' }, { _id: 3, sku: 'NUNCA', loc: 'PRAT <9>' }, { _id: 4, sku: 'ZEROU', loc: 'SEM ESTOQUE' }, { _id: 5, sku: '', loc: '' }, { _id: 6, sku: 'PM1' }] };
+      x.caixa.pedidoAtual = ped; x.ped = ped; x.abre = () => x.caixa.posicoesDoPedido(ped);
+      x.v = (i) => x.caixa.locDoPedidoHtml(ped.unidades[i], x.caixa.pedidoAtual).replace(/ title="[^"]*"/g, '').replace(/^<span class="locs">(.*)<\/span>$/, '$1'); return x; };
+    const p13 = Array.from({ length: 13 }, (_, i) => ({ endereco: 'A-01-05-' + String(i + 1).padStart(2, '0'), qtd: i + 1 }));
+    const x = monta(true, { ok: true, posicoes: { PM1: p13, DOIS: p13.slice(0, 2), NUNCA: [], ZEROU: [] } });
+    assert.strictEqual(x.v(0), '<span class="loctag">📍 …</span>', 'lendo: nem o texto cortado do Bling');
+    await x.abre();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify([x.chamadas, x.desenhos])), [[[marca.PREFIXO + '/separar-posicoes', { skus: ['PM1', 'DOIS', 'NUNCA', 'ZEROU'] }]], 1], 'uma consulta, sem repetidos, e redesenha');
+    const T = (i) => '<span class="loctag">' + (i === 1 ? '📍 ' : '') + 'A-01-05-' + String(i).padStart(2, '0') + ' (' + i + ')</span>';
+    assert.strictEqual(x.v(0), [1, 2].map(T).join('') + '<button type="button" class="locmais" onclick="verPosicoesDaPeca(1)">+11</button>', '⚠️ as do WMS, com a quantidade');
+    x.caixa.verPosicoesDaPeca(1);
+    assert.deepStrictEqual([x.v(0), x.v(5).includes('>+11<'), x.desenhos, x.focos], [p13.map((_, i) => T(i + 1)).join('') + '<button type="button" class="locmais" onclick="verPosicoesDaPeca(1)">menos</button>', true, 2, 1], '⚠️ o +11 abre as 13 (só desta peça), e o leitor continua no bipe');
+    x.caixa.verPosicoesDaPeca(1); assert.ok(x.v(0).includes('>+11<'));
+    assert.deepStrictEqual([x.v(1), x.v(2), x.v(3), x.v(4)], [T(1) + T(2), '<span class="locsem">📍 fora do WMS · Bling: PRAT &lt;9&gt;</span>', '<span class="locsem">📍 sem posição no WMS</span>', '<span class="locsem">📍 sem posição no WMS</span>']);
+    { const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'painel-pedido-da-tela.js'), 'utf8'), i = tela.indexOf('async function selecionar(id){'), c = tela.slice(i, tela.indexOf('\n}\n', i));
+      assert.ok(c.indexOf('posicoesDoPedido(ped);') > c.indexOf('    pedidoAtual = ped;') && c.indexOf('    renderDetail();') > 0 && c.split('posicoesDoPedido(').length === 2, 'ao abrir o pedido, pergunta uma vez'); }
+    /* não leu: diz; o pedido trocado no meio não redesenha o outro */
+    for (const resp of ['sem-rede', { ok: false, erro: 'a planta "x"' }]) { const y = monta(true, resp); await y.abre(); assert.deepStrictEqual([y.v(0), y.desenhos], ['<span class="locsem">📍 WMS ?</span>', 1]); }
+    { const y = monta(true, { ok: true, posicoes: {} }), pr = y.abre(); y.caixa.pedidoAtual = { unidades: [] }; await pr; assert.deepStrictEqual([y.desenhos, !!y.ped._posWms], [0, true], 'trocou de pedido'); }
+    /* sem o WMS (a AMB): como era, sem consulta */
+    { const y = monta(false, null); await y.abre(); assert.deepStrictEqual([y.chamadas.length, y.v(2), y.v(4)], [0, ' · <span class="loctag">📍 PRAT &lt;9&gt;</span>', ' · <span class="locsem">📍 sem local</span>']); } }
+
   _fim = true;
   console.log('ok — a 📋 Lista de Separação do painel com o WMS: só consulta, com as posições do WMS e a quantidade (sem posição, "sem WMS"; sem resposta, "WMS ?"), o aviso apontando o 📍 Pela posição e sem o Imprimir; o 📋 Separar direto no 📍 Pela posição, dentro da gaveta (a tela num quadro, a primeira aba), e o #separacao abrindo a gaveta; a AMB como era');
 })().catch((e) => { console.error(e); process.exit(1); });

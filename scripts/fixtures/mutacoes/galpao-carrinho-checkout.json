@@ -110,7 +110,7 @@
   {
    "nome": "h1 o selecionar não pergunta",
    "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
-   "de": "carregarEstoque(id); caixaDoCarrinho(ped);",
+   "de": "carregarEstoque(id); posicoesDoPedido(ped); caixaDoCarrinho(ped);",
    "para": "carregarEstoque(id);"
   },
   {
