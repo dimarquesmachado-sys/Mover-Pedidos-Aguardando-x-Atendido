@@ -48,6 +48,11 @@ que NÃO salvou e nada se perde. Na grade:
 - Produto novo, que não está na planilha guardada no servidor: a grade manda o custo do fornecedor, o peso, o nome e a categoria do
   ML do cadastro do Bling.
 
+**A categoria do Mercado Livre na grade (2.1.42, 25/12/2026)**: a grade lê uma vez a lista inteira de vínculos de categoria do Bling (Categorias de
+produtos → carrinho → MLIVRE → "ID na loja"); se a página do Bling não entrega, o nosso servidor a lê pela API oficial (`categorias-ml`). A
+célula diz "não li o Bling" quando a leitura falhou e "sem vínculo no ML" quando a categoria não tem o código; o motivo inteiro está ao passar o
+mouse. A ordem das lojas é a do dono: Mercado Livre, Shopee, TikTok, Magalu, Amazon, Madeira Madeira, Leroy Merlin e SHEIN.
+
 **Sincronizar estoque (2.1.41, 25/12/2026)**: SKUs marcados na lista × marketplaces ticados. A Esteira faz, loja por loja, o que se faz à mão
 em "Sincronizar estoque do sistema na loja virtual": quem monta o pedido é a janela do Bling, sempre com o depósito **Geral** (sem ele na
 janela, a loja não é enviada: "Todos os Depósitos" somaria defeito e Full). Loja sem vínculo é pulada. O Bling processa em segundo plano, então

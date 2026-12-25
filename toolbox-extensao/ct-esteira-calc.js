@@ -30,7 +30,7 @@
       });
     }
     [['Shopee', c.shopee], ['TikTok Shop', c.tiktok], ['Magalu', c.magalu]].forEach(function (p) {
-      linha(p[0], p[1], p[1] && p[1].partes ? p[1].partes.map(function (q) { return q.nome + ' ' + reais(q.valor); }).join(' + ') : '');
+      linha(p[0], p[1], p[1] && p[1].partes ? p[1].partes.map(function (q) { return q.nome + ' ' + reais(q.valor); }).join(' + ') : '', p[1] && p[1].aproximado ? '\u2248 ' + p[1].aproximado : '');
     });
     return out;
   }

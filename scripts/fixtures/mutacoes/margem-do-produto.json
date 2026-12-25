@@ -187,7 +187,7 @@
   {
    "nome": "a rota rouba as outras",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "    if (p !== ROTA) return false;\n",
+   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS) return false;",
    "para": ""
   },
   {

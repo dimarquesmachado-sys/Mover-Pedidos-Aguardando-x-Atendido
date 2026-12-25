@@ -85,8 +85,6 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([CT.esteiraTextoDaMargem('ml', r, 'gold_special').texto, CT.esteiraTextoDaMargem('ml', r, 'gold_pro').texto, CT.esteiraTextoDaMargem('ml', r).texto], ['C R$ 33,65 · 33,7%', 'P R$ 28,65 · 28,7%', 'P R$ 28,65 · 28,7%']);
     assert.ok(/anúncio: MLB1 \(Premium\)/.test(CT.esteiraTextoDaMargem('ml', r, 'gold_special').titulo)); }
   /* a categoria do ML pela tela Categorias de produtos → carrinho → MLIVRE → "ID na loja" */
-  { const V = (data) => CT.esteiraCategoriaDoCadastro({ data }, '2', 77), x = (loja, codigo, cat) => ({ loja: { id: loja }, codigo, categoriaProduto: { id: cat } });
-    assert.deepStrictEqual([V([x(3, 'MLB9', 77), x(2, 'MLB277421', 77), x(2, 'MLB5', 78)]), V([x(2, 'Lixas', 77)]), V([x(2, 'MLB1', 77), x(2, 'MLB2', 77)]), V([null, {}]), CT.esteiraCategoriaDoCadastro(null, '2', 77), CT.esteiraCategoriaDoCadastro({ data: 'x' }, '2', 77)], ['MLB277421', '', '', '', '', '']); }
   /* o fundo leva o que a grade leu no cadastro — só o que é válido */
   assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, 'MLB1', { custo: 8.156, peso_g: 800.4, nome: ' Disco  5&6 ' }), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100&categoria_ml=MLB1&custo=8.16&peso_g=800&nome=Disco%205%266');
   for (const ruim of [null, 'x', {}, { custo: 0, peso_g: -1, nome: '  ' }, { custo: 'abc', peso_g: null, nome: 5 }, { custo: 1e7, peso_g: 1e7 }]) assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', 'A', { ml: 100 }, '', ruim), H + '/girassol-backup-offline/margem-do-produto?sku=A&ml=100', JSON.stringify(ruim));
