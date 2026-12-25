@@ -32,7 +32,9 @@ const TODOS = lista(Object.keys(ITENS));
   /* ═══ A ═══ */
   let m = ml(TODOS), f = await ler(m);
   assert.deepStrictEqual(f.anuncios.map((a) => [a.id, a.preco, a.preco_cheio, a.skus, a.sem_sku]), [['MLB10001', 100, 130, ['A'], 0], ['MLB10002', 50, null, ['b'], 0], ['MLB10003', 100, null, ['A', 'C'], 1], ['MLB10004', 80, null, ['A'], 0], ['MLB10005', 90, null, [], 1]]);
-  assert.strictEqual(m.vistos.filter((c) => /listing_prices/.test(c)).length, 4, 'o mesmo preço, tipo, categoria e logística é perguntado uma vez só');
+  assert.strictEqual(m.vistos.filter((c) => /listing_prices/.test(c)).length, 7, 'o mesmo preço, tipo, categoria e logística é perguntado uma vez só (e a do Flex, à parte)');
+  assert.strictEqual(m.vistos.filter((c) => /listing_prices.*price=100&.*logistic_type=self_service/.test(c)).length, 1); assert.strictEqual(m.vistos.filter((c) => /listing_prices.*price=80&/.test(c)).length, 1, 'o que só entrega pelo Flex não pergunta duas vezes');
+  { const x = ml((c) => (c.startsWith('/items/bulk?') ? [200, [{ body: item('MLB10001', { shipping: { logistic_type: 'cross_docking', tags: [] } }) }]] : lista(['MLB10001'])(c))); await ler(x); assert.strictEqual(x.vistos.filter((c) => /listing_prices/.test(c)).length, 1, 'sem o Flex no anúncio, a tarifa dele não é pedida'); }
   assert.ok(m.vistos.find((c) => /listing_prices/.test(c) && /price=100&/.test(c)), 'a tarifa é a do preço COM a promoção'); assert.ok(m.vistos.find((c) => c.startsWith('/items/bulk?')).includes('attributes=body.id,body.title'));
   assert.ok(!JSON.stringify(f).includes('x@y') && !JSON.stringify(f).includes('LOJA') && !JSON.stringify(f).includes('tok'), 'nada da conta vai pra foto');
   /* a lista em páginas; a que para no meio não vira foto */
@@ -72,7 +74,7 @@ const TODOS = lista(Object.keys(ITENS));
   const q = (l, id, s) => l.find((x) => x.anuncio === id && x.sku === s); let l = M.linhas({ foto: f, custo, aliquota: al });
   const f4 = frete(4, 4); assert.deepStrictEqual([q(l, 'MLB10001', 'A').partes, q(l, 'MLB10001', 'A').sobra], [{ custo: 30, tarifa: 12, frete: f4, imposto: 10 }, Math.round((48 - f4) * 100) / 100]);
   { const b = q(l, 'MLB10002', 'b'); assert.deepStrictEqual([b.tipo, b.partes.tarifa, b.partes.frete, b.situacao], ['Premium', 8.5, frete(1, 3), 'prejuizo'], 'abaixo de R$ 79 com frete grátis paga a coluna de R$ 79'); }
-  assert.deepStrictEqual([q(l, 'MLB10003', 'C').falta, q(l, 'MLB10003', null).falta, q(l, 'MLB10004', 'A').falta, q(l, 'MLB10004', 'A').logistica, q(l, 'MLB10005', null).falta], [['o custo do produto'], ['o SKU de 1 variação(ões)'], ['a conta do Flex'], 'Flex', ['o SKU no anúncio']]);
+  assert.deepStrictEqual([q(l, 'MLB10003', 'C').falta, q(l, 'MLB10003', null).falta, q(l, 'MLB10004', 'A').falta, q(l, 'MLB10004', 'A').logistica, q(l, 'MLB10005', null).falta], [['o custo do produto'], ['o SKU de 1 variação(ões)'], ['outra entrega além do Flex'], 'Flex', ['o SKU no anúncio']]);
   assert.deepStrictEqual(l.map((x) => x.ok), [true, true, true, false, false, false, false]); assert.strictEqual(l[0].anuncio, 'MLB10002', 'a pior primeiro');
   assert.ok(l.filter((x) => !x.ok).every((x) => x.sobra === undefined), 'sem conta não tem número');
   assert.deepStrictEqual([q(M.linhas({ foto: f, custo, aliquota: al, piso_pct: 60 }), 'MLB10001', 'A').situacao, q(l, 'MLB10001', 'A').situacao], ['abaixo', 'ok']);
@@ -80,6 +82,20 @@ const TODOS = lista(Object.keys(ITENS));
     assert.deepStrictEqual([com('comum').partes.frete, com('especial').partes.frete, com(null).falta, com(null).sobra, com(null, 50).partes.frete], [frete(1, 4), fe(1, 4), ['saber qual tabela de frete vale (só há venda dele abaixo de R$ 79)'], undefined, frete(1, 2)], 'sem prova da tabela, só há número onde as duas são iguais'); }
   assert.deepStrictEqual(q(M.linhas({ foto: f, custo, aliquota: { valor: null, fonte: 'padrao' } }), 'MLB10001', 'A').falta, ['a alíquota do imposto']);
   assert.deepStrictEqual(q(M.linhas({ foto: Object.assign({}, f, { pesos: {} }), custo, aliquota: al }), 'MLB10001', 'A').falta, ['o peso cobrado (nenhuma venda dele com 1 unidade pra saber)']);
+
+  /* o Flex: "de … a …" pelo que o ML paga (nunca média), o motoboy da empresa, a tarifa do self_service e o imposto sobre o frete que o comprador paga.
+     Os casos são vendas reais da AMBTotal conferidas no extrato do Mercado Pago (12/2026): −0,70 e −0,83 com o ML pagando 7,99 */
+  { const FX = (preco, cus, taxa, gratis, o) => require('../lib/ml-margem-no-preco').margemNoFlex(Object.assign({ preco, custo: cus, aliquota: al, tipo: 'gold_special', resposta: { sale_fee_amount: taxa }, motoboy: 12, frete_gratis: gratis }, o));
+    assert.deepStrictEqual([FX(23.9, 8, 9.4, false), FX(19.9, 4, 9.93, false).de], [{ ok: true, de: -0.7, de_pct: -2.93, ate: 2.9, ate_pct: 12.13, tarifa: 9.4, motoboy: 12 }, -0.83]);
+    assert.deepStrictEqual([FX(12.9, 1.64, 8.38, true).de, FX(12.9, 1.64, 8.38, null).de], [-2.42, -3.22], 'frete grátis: a nota não leva o frete; sem saber, a conta é a pior');
+    assert.deepStrictEqual([FX(137.9, 39.46, 15.86, false).de, FX(137.9, 39.46, 15.86, true).ate, FX(78.99, 39.46, 15.86, true).ate !== null, FX(79, 39.46, 15.86, true).ate], [57.59, null, true, null], 'a partir de R$ 79 o ML paga centavos');
+    assert.deepStrictEqual([FX(23.9, 8, 9.4, false, { motoboy: 0 }).de, FX(23.9, 8, 9.4, false, { motoboy: null }).ok, FX(23.9, null, 9.4, false).falta, FX(23.9, 8, 9.4, false, { resposta: null }).falta], [11.3, false, ['custo'], ['tarifa']]);
+    const a1 = q(l, 'MLB10001', 'A'), a4 = q(l, 'MLB10004', 'A'); assert.deepStrictEqual([a1.flex.de, a1.ok, a4.ok, a4.flex.ok], [Math.round((100 - 30 - 12 - 12 + 0.8 - 10) * 100) / 100, true, false, true], 'o que só entrega pelo Flex tem a conta do Flex');
+    assert.strictEqual(M.linhas({ foto: f, custo, aliquota: al, motoboy: 5 }).find((x) => x.anuncio === 'MLB10001').flex.de, a1.flex.de + 7);
+    const velha = Object.assign({}, f, { tarifas: Object.fromEntries(Object.entries(f.tarifas).filter(([k]) => !/self_service/.test(k))) }); assert.deepStrictEqual(q(M.linhas({ foto: velha, custo, aliquota: al }), 'MLB10001', 'A').flex, { ok: false, falta: ['a tarifa do Flex (entra na próxima leitura)'] }, 'a foto de antes não vira prejuízo nem zero');
+    assert.strictEqual(M.linhas({ foto: Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { flex: false })] }), custo, aliquota: al })[0].flex, undefined);
+    assert.deepStrictEqual([q(M.linhas({ foto: f, custo, aliquota: al, piso_rs: 40 }), 'MLB10001', 'A').situacao, q(M.linhas({ foto: f, custo, aliquota: al, piso_pct: 1, piso_rs: 1 }), 'MLB10001', 'A').situacao], ['abaixo', 'ok'], 'a mínima em reais vale sozinha');
+    const c = pasta(), mb = (x) => { fs.writeFileSync(path.join(c, '_config-fiscal.json'), JSON.stringify(x)); return M.motoboyDe(c, readJson); }; assert.deepStrictEqual([M.motoboyDe(pasta(), readJson), mb({ flex: { ml: 9.5 } }), mb({ flex: { ml: 0 } }), mb({ flex: { ml: 'x' } }), mb({ flex: { ml: -1 } })], [12, 9.5, 0, 12, 12]); }
 
   /* ═══ D ═══ */
   const d = pasta(), base = (o) => Object.assign({ empresa: 'ambtotal', CACHE_DIR: d, garantirTokenML: async () => 'tok', dorme: async () => {}, agora, vendas: async () => ({ ok: true, linhas: VENDAS }) }, o);
@@ -92,7 +108,7 @@ const TODOS = lista(Object.keys(ITENS));
   /* ═══ E ═══ o custo do dashboard, a alíquota do último mês lançado, a mínima configurada */
   fs.writeFileSync(path.join(d, '_custos.json'), JSON.stringify({ a: { custo: 30 }, B: { custo: 45 }, C: { custo: 0 } })); fs.writeFileSync(path.join(d, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-11': 10, '2026-10': 7 } }));
   let g = P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora });
-  assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4, anuncios_prejuizo: 1, anuncios_abaixo: 0 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
+  assert.deepStrictEqual([g.resumo, g.aliquota, g.piso_pct], [{ anuncios: 5, linhas: 7, com_conta: 3, prejuizo: 1, abaixo: 0, sem_conta: 4, anuncios_prejuizo: 1, anuncios_abaixo: 0, flex_prejuizo: 1, anuncios_flex_prejuizo: 1 }, { valor: 10, mes: '2026-11', de_outro_mes: true }, null]);
   fs.writeFileSync(path.join(d, '_custos-vigencia.json'), JSON.stringify({ A: [{ de: '2026-01-01', ate: null, custo: 95 }] })); assert.strictEqual(P.margemDosAnuncios({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora }).resumo.prejuizo, 3, 'vale o custo da linha do tempo');
   { const e = pasta(), F = Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { skus: ['A', 'B2', 'B3'] })], pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B2: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' }, B3: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: 'comum' } } });
     fs.mkdirSync(path.join(e, L.PASTA), { recursive: true }); fs.writeFileSync(path.join(e, L.PASTA, '2026-12-25.json'), JSON.stringify(F)); fs.writeFileSync(path.join(e, '_custos.json'), JSON.stringify({ A: { custo: 99 }, B2: { custo: 99 }, B3: { custo: 99 } })); fs.writeFileSync(path.join(e, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 10 } }));
@@ -105,6 +121,16 @@ const TODOS = lista(Object.keys(ITENS));
   const pede = async (c) => { const r = {}; await rota({ headers: { cookie: c } }, r, new URL('http://h/p/agentes-margem'), 'GET'); return r; };
   assert.deepStrictEqual([(await pede('lucas')).s, (await pede('diego')).o.linhas.length], [404, 7]);
 
+  /* a margem mínima digitada na tela: grava só os dois números, não liga agente, e não passa por cima de arquivo com erro */
+  { const CF = require('../lib/agente-preco-config'), c = pasta(), arq = path.join(c, CF.ARQUIVO), le = () => JSON.parse(fs.readFileSync(arq, 'utf8')), car = () => CF.carregar(c, { empresa: 'ambtotal', env: {} });
+    CF.gravarMinima(c, { empresa: 'amb', pct: 10, rs: 5 }); assert.deepStrictEqual([le(), car().modo_efetivo, car().cfg], [{ modo: 'desligado', empresa: 'ambtotal', piso_margem_pct: 10, piso_margem_rs: 5 }, 'desligado', { modo: 'desligado', piso_margem_pct: 10, piso_margem_rs: 5 }]);
+    assert.strictEqual(CF.carregar(c, { empresa: 'girassol', env: {} }).cfg.piso_margem_pct, undefined, 'a mínima de uma empresa não vale na pasta de outra');
+    for (const x of [{ pct: 91, rs: 1 }, { pct: null, rs: 1 }, { pct: 1, rs: -1 }]) assert.throws(() => CF.gravarMinima(c, Object.assign({ empresa: 'amb' }, x))); assert.throws(() => CF.gravarMinima(c, { empresa: 'girassol', pct: 1, rs: 1 }), /não é desta empresa/); assert.strictEqual(le().piso_margem_pct, 10);
+    const cheia = { modo: 'sombra', empresa: 'amb', regime: 'simples', piso_margem_pct: 12, piso_margem_rs: 5, skus: ['A'], prazo_dias_padrao: 30 }; fs.writeFileSync(arq, JSON.stringify(cheia)); CF.gravarMinima(c, { empresa: 'amb', pct: 8, rs: 2 }); assert.deepStrictEqual(le(), Object.assign({}, cheia, { piso_margem_pct: 8, piso_margem_rs: 2 }), 'o resto da configuração fica');
+    for (const t of ['{', JSON.stringify(Object.assign({}, cheia, { skus: [] }))]) { fs.writeFileSync(arq, t); assert.throws(() => CF.gravarMinima(c, { empresa: 'amb', pct: 8, rs: 2 }), /não gravei por cima/); assert.strictEqual(fs.readFileSync(arq, 'utf8'), t); }
+    CF.gravarMinima(d, { empresa: 'ambtotal', pct: 60, rs: 3 }); const y = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {} }); fs.unlinkSync(path.join(d, CF.ARQUIVO));
+    assert.deepStrictEqual([y.margem.piso_pct, y.margem.piso_rs, ag(y, 'piloto').falta, ag(y, 'preco').falta], [60, 3, ['ligar a simulação'], ['você escolher os produtos e o prazo de cada um']]); assert.ok(y.atencoes.some((z) => /podem? dar prejuízo quando a venda sai pelo Flex/.test(z.texto))); }
+
   /* ═══ F ═══ a madrugada (só na liberada) e o "Ler agora" */
   process.env.ADMIN_KEY = 'adm-an'; const st = global.setTimeout, log = console.log, err = console.error; global.setTimeout = (fn, ms) => st(fn, ms > 15000 ? ms : 0); console.log = console.error = () => {};
   const GV = require('../lib/galpao-vendas'), lv = GV.lerVendas, pediu = []; GV.lerVendas = async (o) => { pediu.push(o); return { ok: true, linhas: VENDAS }; };
@@ -112,6 +138,10 @@ const TODOS = lista(Object.keys(ITENS));
     const n = require('../lib/checkout/noturna-empresa').criarNoturna({ empresa: emp, prefixo: '/x', cacheDir: c, garantirTokenML: async () => 'tok', fetch: rede.fetch, mlBillingSync: async () => ({ ok: true }), backfillVendas: async () => ({ ok: true }), backfillEstado: () => ({ rodando: false }), mlSyncFees: async () => ({}), varrerCancelados: async () => ({}),
       VERSAO: 'v', validarSessao: (k) => (k ? { nome: k } : null), ehAdmin: (s) => s.nome === 'diego', json: (r, s, o) => { r.s = s; r.o = o; } });
     await n.rotinaNoturna('teste'); assert.deepStrictEqual([!!L.estado(c).foto, rede.vistos.some((y) => /sale_price/.test(y))], [tem, tem], emp);
+    { const pc = pasta(), nn = require('../lib/checkout/noturna-empresa').criarNoturna({ empresa: emp, prefixo: '/x', cacheDir: pc, VERSAO: 'v', validarSessao: (k) => (k ? { nome: k } : null), ehAdmin: (s) => s.nome === 'diego', json: (r, s, o) => { r.s = s; r.o = o; } });
+      const min = async (qs, h) => { const r = {}; await nn.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h', cookie: 'diego' }, h) }, r, new URL('http://h/x/agentes-margem-minima?' + qs)); return r.s; }, tem1 = () => fs.existsSync(path.join(pc, '_agentes-preco.json'));
+      assert.deepStrictEqual([await min('pct=10&rs=5', { cookie: 'lucas' }), await min('pct=10&rs=5', { 'sec-fetch-site': 'cross-site' }), await min('pct=10'), await min('pct=&rs=5'), await min('pct=95&rs=5'), await min('pct=1e1&rs=5'), tem1()], [404, 403, 400, 400, 400, 400, false], emp);
+      assert.deepStrictEqual([await min('pct=7.5&rs=0'), tem1(), P.margemDosAnuncios({ empresa: emp, CACHE_DIR: pc, readJson, agora }).piso_pct], [200, true, 7.5], emp + ': a mínima é de todas as empresas'); }
     const posta = async (h) => { const r = {}; await n.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h' }, h) }, r, new URL('http://h/x/agentes-margem-ler')); return r; };
     assert.strictEqual((await posta({ cookie: 'lucas' })).s, 404); assert.strictEqual((await posta({ cookie: 'diego', 'sec-fetch-site': 'cross-site', origin: 'http://mau' })).s, 403);
     const r = await posta({ cookie: 'diego' }); assert.strictEqual(r.s, tem ? 409 : 403, emp + ': acabou de ler, ou não liberada ' + JSON.stringify(r.o));
@@ -121,16 +151,22 @@ const TODOS = lista(Object.keys(ITENS));
   /* ═══ G ═══ a tela: a conexão que cai no meio da leitura não apaga o que estava e tenta de novo sozinha (o dono, 25/12: "Deu failed to fetch") */
   { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1];
     const abre = (resp) => { const el = {}, espera = [], pos = [], doc = { getElementById: (i) => el[i] || (el[i] = { innerHTML: '', textContent: '', className: '', hidden: true }), querySelectorAll: () => [], addEventListener: () => {} }, t = { resp };
-      const api = new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js + '\nreturn { buscarMargem, lerMargem, ir: (a) => { aba = a; } };')(doc, { search: '', pathname: '/' }, { replaceState() {} },
+      const api = new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js + '\nreturn { buscarMargem, salvarMinima, geral: () => r, ir: (a) => { aba = a; } };')(doc, { search: '', pathname: '/' }, { replaceState() {} },
         async (u) => { const r = t.resp(u); if (r instanceof Error) throw r; return { status: r.s || 200, json: async () => { if (r.vazio) throw new Error('x'); return r.j; } }; }, (fn, ms) => { espera.push([fn, ms]); return espera.length; }, () => { espera.length = 0; });
       return Object.assign(t, { api, el, espera, folga: async () => { for (let i = 0; i < 8; i++) await null; await new Promise((y) => setImmediate(y)); } }); };
     const boa = { ok: true, autorizada: true, rodando: true, dia: '2026-12-25', lido_em: '2026-12-25T18:00:00Z', aliquota: { valor: 10, mes: '2026-12' }, piso_pct: null, resumo: { linhas: 0, prejuizo: 0, sem_conta: 0 }, linhas: [] };
     const geral = { ok: true, ads: {}, promocoes: {} }, cai = () => new TypeError('Failed to fetch');
     const u = abre((q) => ({ j: /margem/.test(q) ? boa : geral })); u.api.ir('margem'); await u.folga(); await u.api.buscarMargem(); assert.deepStrictEqual([u.espera.length, /lendo os anúncios/.test(u.el.vista.innerHTML)], [1, true]);
+    assert.ok(/Pelo Flex a conta é outra/.test(u.el.vista.innerHTML) && /id="minPct"/.test(u.el.vista.innerHTML));
     u.resp = cai; await u.espera[0][0](); await u.folga(); assert.ok(/Sem conexão agora: tentando de novo/.test(u.el.vista.innerHTML) && /lendo os anúncios/.test(u.el.vista.innerHTML) && !/Failed/.test(u.el.vista.innerHTML), 'caiu: ' + u.el.vista.innerHTML.slice(0, 200)); assert.strictEqual(u.espera.length, 1);
     u.resp = () => ({ s: 502, vazio: true }); await u.espera[0][0](); await u.folga(); assert.strictEqual(u.espera.length, 1, 'o 502 do deploy também passa');
     u.resp = () => ({ j: Object.assign({}, boa, { rodando: false }) }); await u.espera[0][0](); await u.folga(); assert.deepStrictEqual([u.espera.length, /Sem conexão/.test(u.el.vista.innerHTML), /lido em/.test(u.el.vista.innerHTML)], [0, false, true], 'voltou: para de tentar');
     u.resp = () => ({ s: 404, j: { ok: false } }); await u.api.buscarMargem(); assert.deepStrictEqual([u.espera.length, /entre de novo como admin/.test(u.el.vista.innerHTML)], [0, true], 'sem login não se repete');
+    /* a mínima (Codex #1876): o campo aparece em toda empresa, e salvar relê a aba Geral (os avisos dependem dela) */
+    { const pedidos = [], z = abre((q) => { pedidos.push(q.replace(/^.*(?=\/agentes)/, '')); return { j: /margem-minima/.test(q) ? { ok: true } : /margem/.test(q) ? { ok: true, autorizada: false, rodando: false, dia: null, tentativa: null, piso_pct: 7.5, piso_rs: 0, resumo: null, linhas: [] } : Object.assign({ n: pedidos.length }, geral) }; }); z.api.ir('margem'); await z.folga(); await z.api.buscarMargem();
+      assert.ok(/id="minPct"[^>]*value="7,5"/.test(z.el.vista.innerHTML) && /id="salvarMinima"/.test(z.el.vista.innerHTML) && !/id="lerMargem"/.test(z.el.vista.innerHTML), 'Girassol e GOOD: o campo aparece, a leitura não');
+      z.el.minPct = { value: ' 12,5 ' }; z.el.minRs = { value: 'R$ 3' }; pedidos.length = 0; const antes = z.api.geral().n; await z.api.salvarMinima(); await z.folga();
+      assert.deepStrictEqual([pedidos.slice().sort(), z.api.geral().n !== antes, /Margem mínima salva/.test(z.el.vista.innerHTML)], [['/agentes-ler?dias=30', '/agentes-margem', '/agentes-margem-minima?pct=12.5&rs=3'], true, true]); }
     u.resp = cai; await u.api.buscarMargem(); let n = 1; while (u.espera.length && n < 99) { await u.espera[0][0](); await u.folga(); n++; } assert.strictEqual(n, 31, 'tem fim'); assert.ok(!/Tentando/.test(u.el.vista.innerHTML)); }
   { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1], el = {}, espera = []; let cair = true;
     const doc = { getElementById: (i) => el[i] || (el[i] = {}), querySelectorAll: () => [], addEventListener: () => {} }, folga = () => new Promise((y) => setImmediate(y));

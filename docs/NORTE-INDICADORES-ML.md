@@ -68,7 +68,7 @@ possível fazer comandos que reflitam já no marketplace, igual o Jodda já faz?
 dobrado aqui: "Só nao podemos ferir as normas do mlivre e de repente eles nos bloquearem".
 
 **Estado (25/12):** a 1ª tela, `/agentes`, só leitura (quem são os agentes, Ads, promoções, propostas) — `lib/agentes-painel.js`.
-A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml-anuncios-margem.js`. Faltam a margem no preço da
+A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml-anuncios-margem.js`.  Ela mostra à parte a venda pelo Flex e tem o campo da margem mínima (`_agentes-preco.json`, sem ligar agente). Faltam a margem no preço da
 oferta (passo 6), produto do cadastro sem anúncio, e as propostas de verdade (a simulação).
 
 **O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como
