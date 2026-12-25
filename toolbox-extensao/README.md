@@ -28,6 +28,12 @@ do anúncio (`C` Clássico, `P` Premium) e, passando o mouse, a conta dos dois. 
 passando o mouse); `MC …` = calculando. Magalu fica `MC ?` até ter a tabela de frete. Marketplace que a calculadora não
 conhece continua com o texto de antes.
 
+**A margem do produto que ainda NÃO tem anúncio no Mercado Livre (2.1.39, 25/12/2026)**: a comissão é da categoria, e sem
+anúncio não havia categoria. Agora a grade manda ao servidor o código da categoria do ML que está marcada no cadastro do
+produto no Bling (Categorias de produtos → 🛒 multiloja → MLIVRE → "ID na loja", ex.: `MLB277421`); mudou a categoria na
+grade, a margem refaz. Sem esse código, o servidor usa a categoria que o ML PREVÊ pelo nome do produto e a célula mostra o
+número com `≈` na frente (passando o mouse aparece qual categoria foi — confira). Com anúncio publicado, vale a do anúncio.
+
 **As chaves dos NF-e ficam na ⚡ Central (2.1.37, 24/12/2026)**: o cartão dentro do Bling não tem mais campo
 de senha (o Chrome tratava cada página do Bling como troca de senha, e a chave de admin ficava no HTML da
 página). Magalu Full e ML Full usam a ADMIN_KEY do Mover-Pedidos da Central; o Shopee Full tem o campo dele

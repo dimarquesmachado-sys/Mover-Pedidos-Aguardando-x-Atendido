@@ -13,14 +13,14 @@
   {
    "nome": "o Flex é escolhido antes do que a tabela cobre",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "const ref = candidatos.find((x) => x.categoria && MLM.LOGISTICAS_DA_TABELA[x.logistica]) || candidatos.find((x) => x.categoria) || null;",
-   "para": "const ref = candidatos.find((x) => x.categoria) || null;"
+   "de": "      : (candidatos.find((x) => x.categoria && MLM.LOGISTICAS_DA_TABELA[x.logistica]) || candidatos.find((x) => x.categoria) || null);",
+   "para": "      : (candidatos.find((x) => x.categoria) || null);"
   },
   {
    "nome": "anúncio sem categoria é usado",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "candidatos.find((x) => x.categoria) || null;",
-   "para": "candidatos[0] || null;"
+   "de": "candidatos.find((x) => x.categoria) || null);",
+   "para": "candidatos[0] || null);"
   },
   {
    "nome": "o item 404 do multiget vira anúncio",
@@ -319,7 +319,7 @@
   {
    "nome": "sem anúncio ativo não avisa",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "    if (!ativos.length) avisos.push((a.incompleta ?",
+   "de": "    if (!prevista && !ativos.length) avisos.push((a.incompleta ?",
    "para": "    if (false) avisos.push((a.incompleta ?"
   },
   {

@@ -31,6 +31,8 @@ function mlFalso(cfg) {
     }
     m = /^\/sites\/MLB\/listing_prices\?price=([\d.]+)&listing_type_id=(gold_special|gold_pro)&category_id=(MLB\d+)&currency_id=BRL(?:&logistic_type=([a-z_]+))?$/.exec(caminho);
     if (m) { const preco = Number(m[1]); const fx = c.fixo(preco); return { corpo: [{ listing_type_id: m[2], sale_fee_amount: Math.round((preco * c.pct[m[2]] / 100 + fx) * 100) / 100, sale_fee_details: { percentage_fee: c.pct[m[2]], fixed_fee: fx } }] }; }
+    m = /^\/sites\/MLB\/domain_discovery\/search\?limit=1&q=(.+)$/.exec(caminho);
+    if (m && c.preve) return { corpo: c.preve(decodeURIComponent(m[1])) };
     throw new Error('o teste não esperava este pedido ao ML: ' + caminho);
   };
   return { pedir, pedidos };
@@ -96,6 +98,58 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     };
     const UM = { anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }] } };
     await faltas({ anuncios: {} }, {}, /nenhum anúncio do Mercado Livre com este SKU/, 'SKU sem anúncio');
+
+    /* 25/12 — o dono: "e se o anúncio ainda não tiver sido publicado? pq pra saber quanto vender, eu tenho q saber antes
+       qto vou pagar né". SEM anúncio: a categoria é a que o ML prevê pelo NOME do produto; a conta sai no Clássico e no Premium */
+    {
+      const preve = (q) => [{ domain_id: 'MLB-HAMMERS', category_id: 'MLB5678', category_name: 'Martelos' }];
+      const semAn = mlFalso({ anuncios: {}, preve });
+      const calc = MARGEM.criar({ pedirML: semAn.pedir });
+      const s = (await calc.doProduto(Object.assign({ precos: { ml: 100 }, titulo: '  Martelo de   Unha 27mm Cabo Fibra ' }, BASE))).canais.ml;
+      assert.strictEqual(s.ok, true, JSON.stringify(s));
+      assert.deepStrictEqual([s.sem_anuncio, s.categoria_prevista, s.categoria, s.tipo_do_anuncio, s.logistica, s.anuncio_de_referencia], [true, { id: 'MLB5678', nome: 'Martelos' }, 'MLB5678', null, 'cross_docking', null]);
+      const comAn = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml;
+      assert.deepStrictEqual([s.classico.mc, s.premium.mc], [comAn.classico.mc, comAn.premium.mc], 'a mesma conta do anúncio publicado na Coleta (o falso cobra igual em toda categoria)');
+      assert.ok(comAn.sem_anuncio === undefined && comAn.categoria_prevista === undefined, 'com anúncio, nada de previsão');
+      assert.ok(/SEM ANÚNCIO.*PREVÊ pelo nome.*"Martelos" \(MLB5678\).*Confira/.test(s.avisos[0]) && /Coleta ou Agências/.test(s.avisos[1]) && !/R\$ 79/.test(s.avisos[1]), JSON.stringify(s.avisos));
+      assert.ok(semAn.pedidos.includes('/sites/MLB/domain_discovery/search?limit=1&q=' + encodeURIComponent('Martelo de Unha 27mm Cabo Fibra')), 'o nome vai limpo (espaços juntados)');
+      assert.ok(semAn.pedidos.some((p) => /listing_prices\?price=100&listing_type_id=gold_pro&category_id=MLB5678&currency_id=BRL&logistic_type=cross_docking$/.test(p)), 'a tarifa é pedida na categoria prevista');
+      /* abaixo de R$ 79: diz que é o envio comum; e o nome já visto não é perguntado de novo */
+      const antes = semAn.pedidos.filter((p) => p.includes('domain_discovery')).length;
+      const b = (await calc.doProduto(Object.assign({ precos: { ml: 60 }, titulo: 'Martelo de Unha 27mm Cabo Fibra' }, BASE))).canais.ml;
+      assert.ok(b.ok && /abaixo de R\$ 79, com o envio comum/.test(b.avisos[1]), JSON.stringify(b.avisos));
+      assert.strictEqual(semAn.pedidos.filter((p) => p.includes('domain_discovery')).length, antes, 'a categoria prevista fica guardada');
+      /* a categoria MARCADA no cadastro (quem pergunta manda) vale mais que a prevista — e não pergunta ao preditor */
+      { const mm = mlFalso({ anuncios: {}, preve }); const x = (await MARGEM.criar({ pedirML: mm.pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo de Unha', categoriaML: 'MLB4321' }, BASE))).canais.ml;
+        assert.deepStrictEqual([x.ok, x.sem_anuncio, x.categoria, x.categoria_do_cadastro, x.categoria_prevista], [true, true, 'MLB4321', 'MLB4321', undefined]);
+        assert.ok(/marcada no cadastro do produto \(MLB4321\)/.test(x.avisos[0]) && /Coleta ou Agências/.test(x.avisos[1]) && x.avisos.length === 2 && !mm.pedidos.some((p) => p.includes('domain_discovery')), JSON.stringify(x.avisos));
+        /* de outro site ou torta: não vale (cai na prevista) */
+        for (const ruim of ['MLA4321', 'mlb1', 'MLB', 123, 'MLB12;x']) { const y = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: {}, preve }).pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo de Unha', categoriaML: ruim }, BASE))).canais.ml; assert.strictEqual(y.categoria, 'MLB5678', String(ruim)); }
+        /* COM anúncio, a do anúncio manda */
+        const z = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 100 }, categoriaML: 'MLB4321' }, BASE))).canais.ml;
+        assert.deepStrictEqual([z.categoria, z.sem_anuncio, z.categoria_do_cadastro], ['MLB1234', undefined, undefined]); }
+      /* o que NÃO vira número */
+      const falta = async (cfg, titulo, re, oque) => { const x = (await MARGEM.criar({ pedirML: mlFalso(Object.assign({ anuncios: {} }, cfg)).pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo }, BASE))).canais.ml; assert.ok(x.ok === false && re.test(x.falta.join(' | ')) && x.classico === undefined, oque + ': ' + JSON.stringify(x)); };
+      await falta({ preve }, '', /nenhum anúncio.*sem nome na planilha/, 'sem nome');
+      await falta({ preve }, 'ab', /sem nome na planilha/, 'nome curto demais');
+      await falta({ preve: () => [] }, 'Martelo de Unha', /não achou categoria pra o nome "Martelo de Unha"/, 'o ML não previu');
+      await falta({ preve: () => ({ erro: 'x' }) }, 'Martelo de Unha', /não previu a categoria pelo nome \(a resposta não é uma lista\)/, 'resposta torta');
+      await falta({ preve: () => [{ category_id: 'MLA123' }, { category_id: 'lixo' }, null] }, 'Martelo de Unha', /não achou categoria/, 'categoria de outro site ou torta não vale');
+      await falta({ preve, falha: { domain_discovery: 'HTTP 500' } }, 'Martelo de Unha', /não previu a categoria pelo nome \(HTTP 500\)/, 'o ML caiu');
+      /* a falha NÃO fica guardada: na vez seguinte pergunta de novo */
+      { let vez = 0; const m2 = mlFalso({ anuncios: {}, preve: () => (++vez === 1 ? [] : preve()) }); const c2 = MARGEM.criar({ pedirML: m2.pedir });
+        const e1 = (await c2.doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo de Unha' }, BASE))).canais.ml, e2 = (await c2.doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo de Unha' }, BASE))).canais.ml;
+        assert.deepStrictEqual([e1.ok, e2.ok], [false, true]); }
+      /* o anúncio que a busca achou mas o detalhe não trouxe NÃO é "sem anúncio": não prevê */
+      const sumido = mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100, sumiu: true }] }, preve });
+      const su = (await MARGEM.criar({ pedirML: sumido.pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo de Unha' }, BASE))).canais.ml;
+      assert.ok(su.ok === false && !sumido.pedidos.some((p) => p.includes('domain_discovery')), JSON.stringify(su));
+      /* o nome da categoria vem do ML: sem sinais de HTML, cortado; sem nome, só o código */
+      const feio = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: {}, preve: () => [{ category_id: 'MLB9', category_name: '<b>Mar\ntelos</b>' + 'x'.repeat(200) }] }).pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo' }, BASE))).canais.ml;
+      assert.ok(feio.categoria_prevista.nome.length <= 80 && !/[<>\n]/.test(feio.categoria_prevista.nome), feio.categoria_prevista.nome);
+      const semNome = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: {}, preve: () => [{ category_id: 'MLB9' }] }).pedir }).doProduto(Object.assign({ precos: { ml: 100 }, titulo: 'Martelo' }, BASE))).canais.ml;
+      assert.ok(semNome.categoria_prevista.nome === null && /PREVÊ pelo nome do produto — MLB9\./.test(semNome.avisos[0]), semNome.avisos[0]);
+    }
     await faltas(Object.assign({ falha: { '/users/me': 'o Mercado Livre respondeu HTTP 401' } }, UM), {}, /a conta do Mercado Livre .*HTTP 401/, 'sem a conta');
     await faltas(Object.assign({ falha: { 'items/search': 'o Mercado Livre respondeu HTTP 500' } }, UM), {}, /a busca do anúncio pelo SKU não respondeu/, 'a busca falhou (não é "sem anúncio")');
     await faltas(Object.assign({ falha: { 'items/bulk': 'o Mercado Livre respondeu HTTP 500' } }, UM), {}, /o detalhe dos anúncios não veio/, 'o detalhe falhou');
@@ -156,9 +210,9 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'margem-' + empresa + '-'));
     fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 8 } }));
     fs.writeFileSync(path.join(dir, '_custos.json'), JSON.stringify({ PARAFUSO: { custo: 12.5 } }));
-    const imp = CAT.importar(dir, [['ID', 'Código', 'Preço de custo', 'Peso bruto (Kg)', 'Fornecedor'], ['10', 'MARTELO', '31,90', '0,800', 'Fulano'], ['11', 'PARAFUSO', '9,00', ''], ['12', 'SEMCUSTO', '0,00', '1.250,5']], { quando: Date.parse('2026-12-20T12:00:00Z'), quem: 'teste', arquivo: 'p.csv' });
+    const imp = CAT.importar(dir, [['ID', 'Código', 'Descrição', 'Preço de custo', 'Peso bruto (Kg)', 'Fornecedor'], ['10', 'MARTELO', 'Martelo de Unha', '31,90', '0,800', 'Fulano'], ['11', 'PARAFUSO', 'Parafuso', '9,00', ''], ['12', 'SEMCUSTO', 'Sem custo', '0,00', '1.250,5'], ['13', 'NOVO', ' Serrote 20 pol ', '10,00', '0,400'], ['14', 'SEMNOME', '', '10,00', '0,400']], { quando: Date.parse('2026-12-20T12:00:00Z'), quem: 'teste', arquivo: 'p.csv' });
     assert.strictEqual(imp.ok, true, JSON.stringify(imp));
-    const ml = mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }], PARAFUSO: [{ id: 'MLB1000000005', preco: 30 }] } });
+    const ml = mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100 }], PARAFUSO: [{ id: 'MLB1000000005', preco: 30 }] }, preve: (q) => (q === 'Serrote 20 pol' ? [{ category_id: 'MLB777', category_name: 'Serrotes' }] : []) });
     const fetch = async (url, op) => {
       assert.strictEqual(op.headers.Authorization, 'Bearer token-do-teste'); assert.ok(String(url).startsWith('https://api.mercadolibre.com/'));
       const r = await ml.pedir(String(url).slice('https://api.mercadolibre.com'.length));
@@ -172,6 +226,14 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
         readJson: lerDisco, comCustosManuais: (m) => require('../lib/custo').comCustosManuais({ CACHE_DIR: dir, path, fs, readJson: lerDisco, writeJson: () => true }, m) }) });
     const chamar = async (qs, cab, metodo) => { const u = new URL('http://x' + prefixo + '/margem-do-produto' + qs); const res = {}; const t = await rota({ headers: cab || { 'x-admin-key': 'chave-do-teste' } }, res, u.pathname, metodo || 'GET', u); return Object.assign({ tratou: t }, res); };
 
+    /* o produto que ainda NÃO tem anúncio: a rota manda o nome da planilha (a coluna Descrição) pra prever a categoria */
+    { const n = (await chamar('?sku=NOVO&ml=100')).corpo.canais.ml;
+      assert.ok(n.ok && n.sem_anuncio === true && n.categoria_prevista.id === 'MLB777' && n.classico.ok && n.premium.ok, empresa + ': ' + JSON.stringify(n));
+      const cm = (await chamar('?sku=SEMNOME&ml=100&categoria_ml=MLB4321')).corpo.canais.ml;
+      assert.ok(cm.ok && cm.categoria_do_cadastro === 'MLB4321', JSON.stringify(cm));
+      for (const ruim of ['mlb1', 'MLB12x', 'MLB', '<x>']) { const e = await chamar('?sku=NOVO&ml=100&categoria_ml=' + encodeURIComponent(ruim)); assert.ok(e.st === 400 && e.corpo.ok === false && (ruim === 'MLB' || !JSON.stringify(e.corpo).includes(ruim)), ruim); }   /* e o que veio torto não é repetido na resposta */
+      const sn = (await chamar('?sku=SEMNOME&ml=100')).corpo.canais.ml;
+      assert.ok(sn.ok === false && /sem nome na planilha/.test(sn.falta.join()), JSON.stringify(sn)); }
     const r = await chamar('?sku=MARTELO&ml=100&shopee=100&tiktok=100&magalu=100');
     assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, r.corpo.sku, r.corpo.custo, r.corpo.peso_g.valor, r.corpo.aliquota], [200, true, empresa, 'MARTELO', { valor: 30, fonte: 'o custo do dashboard, hoje' }, 800, { valor: 8, fonte: 'painel', mes: '2026-12' }],
       empresa + ': o custo do dashboard, o peso da planilha do Bling (0,800 kg → 800 g) e a alíquota do mês');
