@@ -356,7 +356,12 @@ async function reconferir(ja){
     if (apurando || (pedindo && era.fechado)) {   /* (o motivo aberto na tela é o do que ela mostrava: outra pessoa pode ter reaberto) */
       dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); return; }
     guardados.clear(); lancados.clear(); guardados.set(m, Promise.resolve(nova)); pedindo = false; const volta = aberto, dif = diferenca(era, nova);
-    await redesenhar(); if (mes !== m || ano) return; if (volta) await abrir(volta.tipo, volta.id); lembrar(); dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
+    await redesenhar(); if (mes !== m || ano) return;
+    /* durante o await do redesenho a pessoa pode ter aberto o formulário do apurado (ou o de fechar/reabrir, ou outro detalhe): reabrir o painel apagaria o que ela digita */
+    const mexeu = !!(apurando || pedindo || aberto !== volta);
+    if (volta && !mexeu) await abrir(volta.tipo, volta.id);
+    lembrar();
+    if (volta && mexeu) dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); else dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
   } catch (e) { /* sem internet ao voltar: fica como estava; quem abrir outro mês ouve o erro */ } finally { conferindo = false; }
 }
 async function mudarFecho(a){
