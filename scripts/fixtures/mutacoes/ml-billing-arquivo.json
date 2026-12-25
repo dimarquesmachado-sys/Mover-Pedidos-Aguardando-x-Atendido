@@ -19,7 +19,7 @@
   {
    "nome": "&baixar=1 não baixa",
    "arquivo": "lib/checkout/ml-billing.js",
-   "de": "(opcoes && opcoes.baixar) ? null :",
+   "de": "_dec.baixar ? null :",
    "para": ""
   },
   {
@@ -57,6 +57,24 @@
    "arquivo": "lib/checkout/ml-billing-arquivo.js",
    "de": "fim.paginas !== l.length ||",
    "para": ""
+  },
+  {
+   "nome": "o baixar não vai pro disco",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "...(d.baixar ? { baixar: true } : {})",
+   "para": ""
+  },
+  {
+   "nome": "a retomada esquece o baixar",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "...(p.baixar ? { baixar: true } : {})",
+   "para": ""
+  },
+  {
+   "nome": "o baixar aproveita os feitos do disco",
+   "arquivo": "lib/checkout/ml-billing-retomada.js",
+   "de": "(pend && o.baixar && !pend.baixar) ? null : pend",
+   "para": "pend"
   }
  ]
 }

@@ -44,8 +44,8 @@
   {
    "nome": "do_zero não ignora a pendente",
    "arquivo": "lib/checkout/ml-billing-retomada.js",
-   "de": "const p = o.doZero ? null : pendente(reg, agora);",
-   "para": "const p = pendente(reg, agora);"
+   "de": "const pend = o.doZero ? null : pendente(reg, agora);",
+   "para": "const pend = pendente(reg, agora);"
   },
   {
    "nome": "o tiro pós-boot começa rodada nova sem pendente",

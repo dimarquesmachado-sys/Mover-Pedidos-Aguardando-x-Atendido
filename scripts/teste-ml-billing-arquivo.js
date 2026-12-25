@@ -35,6 +35,13 @@ const linha = (k, n) => ({ charge_info: { detail_id: Number(k.replace(/\D/g, '')
     assert.deepStrictEqual(dois.tarifas, um.tarifas); assert.deepStrictEqual(dois.porDia, um.porDia); assert.strictEqual(dois.periodos_ok[P[4]], um.periodos_ok[P[4]]);
     /* &baixar=1 vai ao ML em todos */
     await roda({ baixar: true }); assert.deepStrictEqual(meses(), P);
+    /* &baixar=1 interrompido (um período antigo falhou): a retomada pós-deploy, que não repete a opção, continua baixando */
+    quebra = P[4]; await roda({ baixar: true }); quebra = null;
+    await roda({ doZero: false, soRetomar: true }); assert.deepStrictEqual(meses(), [P[4]], 'a retomada tem que baixar o que faltou, não ler do disco');
+    /* pedido em cima de uma rodada comum pendente: os feitos dela podem ter vindo do disco, então começa do começo */
+    quebra = P[0]; await roda(); quebra = null; await roda({ doZero: false, baixar: true }); assert.deepStrictEqual(meses(), P);
+    /* e a opção não vaza pra rodada seguinte */
+    await roda({ doZero: false }); assert.deepStrictEqual(meses(), P.slice(0, 3));
     /* arquivo cortado: baixa de novo e conserta */
     const arq = A.arquivo(dir, P[3]), bom = fs.readFileSync(arq); fs.writeFileSync(arq, bom.subarray(0, bom.length - 30));
     await roda(); assert.deepStrictEqual(meses(), P.slice(0, 4)); assert.ok(A.ler(dir, P[3]));
