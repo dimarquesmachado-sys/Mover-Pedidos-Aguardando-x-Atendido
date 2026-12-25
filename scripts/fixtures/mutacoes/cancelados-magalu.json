@@ -1,0 +1,171 @@
+{
+ "origem": "O cancelado do Magalu sai do histórico de vendas (25/12/2026)",
+ "_nota": "a varredura de cancelados com a 3ª fonte, e a coleta do ano",
+ "testes": [
+  "scripts/teste-cancelados-magalu.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a entrega avulsa cancelada tira a venda",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "if (!r || !CANCELADO.test(String(r.status || '')) || ",
+   "para": "if (!r || !r.cancelado || "
+  },
+  {
+   "nome": "m2 o pedido de outro vendedor sai daqui",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": " || String(r.seller || '').toLowerCase().trim() !== nosso) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "m3 sem saber o vendedor, sai tudo",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "if (!nosso) return [];",
+   "para": ""
+  },
+  {
+   "nome": "m4 o cofre sem dizer vale como cancelado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "p[c] && p[c].cancelado === true",
+   "para": "p[c] && p[c].cancelado !== false"
+  },
+  {
+   "nome": "m5 o cofre não entra",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": ".cancelados(c.loja)) codigos.add(x);",
+   "para": ".cancelados(c.loja)) void x;"
+  },
+  {
+   "nome": "m6 a coleta que não leu fica muda",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "catch (e) { avisos.push(e && e.code === 'ENOENT'",
+   "para": "catch (e) { void (e && e.code === 'ENOENT'"
+  },
+  {
+   "nome": "m7 a coleta parada fica muda",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "else if (!(horas <= 72))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m8 regrava toda noite",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "if (!at[k]) { at[k] = em; mexeu++; }",
+   "para": "{ at[k] = em; mexeu++; }"
+  },
+  {
+   "nome": "m9 não marca os finalizados",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "{ cf.cancelado = 1; mexeu++; } }\n        if (mexeu) D().writeJson(F, conf);\n      } catch (e) {}\n    },\n    marcarCanceladoMkt:",
+   "para": "{ void 0; } }\n        if (mexeu) D().writeJson(F, conf);\n      } catch (e) {}\n    },\n    marcarCanceladoMkt:"
+  },
+  {
+   "nome": "m10 apaga em qualquer canal",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "[doMagalu, '&canal=eq.magalu']",
+   "para": "[doMagalu, '&canal=neq.x']"
+  },
+  {
+   "nome": "m11 não apaga",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "            doMagalu.push(cod);",
+   "para": ""
+  },
+  {
+   "nome": "m12 marca a venda de outro canal",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "if (v.marketplace && v.marketplace !== 'magalu') continue;",
+   "para": ""
+  },
+  {
+   "nome": "m13 o backfill traz de volta",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "if (ctx.marcarCanceladosMkt) ctx.marcarCanceladosMkt(m.numeros, 'magalu');",
+   "para": ""
+  },
+  {
+   "nome": "m14 o aviso do Magalu some",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "if (m.avisos && m.avisos.length) _varre.aviso_magalu = m.avisos.join('; ');",
+   "para": ""
+  },
+  {
+   "nome": "m15 o ano todo dia",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "&& mag.faltaOAnoDeCancelados(emp)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "m16 o ano falhou e o dia não roda",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "if (!x || !x.ok || x.truncou) x = null;",
+   "para": ""
+  },
+  {
+   "nome": "m17 a janela curta conta como o ano",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (total >= 365 && !truncou) g.ano_em",
+   "para": "if (!truncou) g.ano_em"
+  },
+  {
+   "nome": "m18 a lista truncada conta como o ano",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (total >= 365 && !truncou) g.ano_em",
+   "para": "if (total >= 365) g.ano_em"
+  },
+  {
+   "nome": "m19 a venda gravada pelo UUID fica",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "for (const u of [cod, String(r.id || '').trim()])",
+   "para": "for (const u of [])"
+  },
+  {
+   "nome": "m20 a loja de nome parecido",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "String(r.seller || '').toLowerCase().trim() !== nosso) continue;",
+   "para": "!String(r.seller || '').toLowerCase().includes(nosso)) continue;"
+  },
+  {
+   "nome": "m21 o ano pela metade substitui o dia",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "!x.ok || x.truncou) x = null;",
+   "para": "!x.ok) x = null;"
+  },
+  {
+   "nome": "m22 o resumo não guarda o UUID",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "id: p.id ? String(p.id) : null,",
+   "para": "id: null,"
+  },
+  {
+   "nome": "m23 a venda gravada com o LU- fica",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "const numeros = [...codigos].concat(",
+   "para": "const numeros = [...codigos]; void [].concat("
+  },
+  {
+   "nome": "m24 cancela o finalizado de outro canal",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": " && !(canal && cf.marketplace && cf.marketplace !== canal)",
+   "para": ""
+  },
+  {
+   "nome": "m25 a resposta que não abre vira nenhum",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!lista) { erro = 'a API respondeu sem a lista de pedidos'; break; }",
+   "para": "if (!lista) break;"
+  },
+  {
+   "nome": "m26 a marca do Magalu cancela venda de outro canal",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "(!canalOficial || canalOficial === 'magalu')",
+   "para": "true"
+  },
+  {
+   "nome": "m27 a marca do Magalu nasce sem o canal",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "const k = (canal === 'magalu' ? PREFIXO_MAGALU : '') + sn;",
+   "para": "const k = sn;"
+  }
+ ]
+}
