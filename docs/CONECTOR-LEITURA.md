@@ -12,6 +12,7 @@ conversas do Claude passam a consultar sozinhas — sem print, sem JSON colado.
 |---|---|
 | Dashboard | `resumo_periodo`, `comparar_periodos`, `comparar_mesmo_dia_da_semana`, `ranking_itens`, `buscar_item`, `evolucao_item`, `calendario_comercial`, `gasto_anuncios`, `reputacao_mercado_livre`, `anuncios_mercado_livre`, `saude_conta_shopee`, `anuncios_do_item`, `fatura_mercado_livre` (as cobranças do ML por descrição e onde o dashboard conta cada uma) |
 | Pedido a pedido | `pedidos_do_periodo` — a lista de vendas do dashboard (até 31 dias, 200 por página): o número do pedido no marketplace, os itens, valor, custo, comissão, frete, margem e a fonte da comissão/frete (real, estimado, ausente). Pra conferir contra outro sistema e achar a venda sem comissão ou frete gravado |
+| Margem por anúncio | `margem_por_anuncio` — a aba Margem da página 🤖 Agentes: quanto sobra de 1 unidade de cada anúncio ativo do Mercado Livre, a pior primeiro, e o que falta quando não dá pra calcular (só onde a leitura está liberada: hoje a AMBTotal). Não dispara leitura |
 | Checkout | `expedicao_do_galpao` (fila, sem etiqueta, presos sem nota fiscal, conferidos por dia), `notas_travadas` |
 | Saúde | `saude_do_sistema` (porteiro do Bling, canário de tokens, notas do Magalu Full, vigia do ML Full, backup dos dados) |
 
