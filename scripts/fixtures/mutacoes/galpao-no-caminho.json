@@ -1,0 +1,167 @@
+{
+ "origem": "24/12/2026 — as 2 vias do docs/NORTE-WMS.md: guardar no caminho da separação",
+ "testes": [
+  "scripts/teste-galpao-no-caminho.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 compra e importação entram",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "|| NO_PALETE.indexOf(n.tipo) >= 0) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "m2 nota fora da lista entra",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "!n || n.fora || n.pedido_fora",
+   "para": "!n || n.pedido_fora"
+  },
+  {
+   "nome": "m3 pedido de remoção entra",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "n.fora || n.pedido_fora ||",
+   "para": "n.fora ||"
+  },
+  {
+   "nome": "m4 sem teto de peças",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": " || falta > MAX_PECAS) return;",
+   "para": ") return;"
+  },
+  {
+   "nome": "m5 quem mora perto não vem antes",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "(b.perto ? 1 : 0) - (a.perto ? 1 : 0) || ",
+   "para": ""
+  },
+  {
+   "nome": "m6 caixa fechada vai no carrinho",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "!r || !r.divisao || (r.divisao.reserva && r.divisao.reserva.caixas > 0)",
+   "para": "!r || !r.divisao"
+  },
+  {
+   "nome": "m7 casa no alto vale",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "return alto.indexOf(c.codigo) >= 0 ? null : {",
+   "para": "return {"
+  },
+  {
+   "nome": "m8 solta no alto vale",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "x && alto.indexOf(x.codigo) < 0",
+   "para": "x"
+  },
+  {
+   "nome": "m9 não respeita o que cabe",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "s.cabe_mais == null ? falta : Math.min(falta, s.cabe_mais)",
+   "para": "falta"
+  },
+  {
+   "nome": "m10 sem limite de perguntas",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": " || perguntas >= MAX_PERGUNTAS) break;",
+   "para": ") break;"
+  },
+  {
+   "nome": "m11 produto em 2 volumes entra",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "    if (o.volumes(c.sku) !== 1) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "m12 insiste na triagem que não responde",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "(semTriagem || triagens >= MAX_TRIAGENS)",
+   "para": "(triagens >= MAX_TRIAGENS)"
+  },
+  {
+   "nome": "m13 sem limite de triagens",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "(semTriagem || triagens >= MAX_TRIAGENS)",
+   "para": "(semTriagem)"
+  },
+  {
+   "nome": "m14 triagem não manda",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "Math.min(c.falta, boas, ",
+   "para": "Math.min(c.falta, "
+  },
+  {
+   "nome": "m15 sem limite de peso",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "kg > 0 ? Math.floor(MAX_KG / kg) : Infinity",
+   "para": "Infinity"
+  },
+  {
+   "nome": "m16 destino fora das ruas",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "    if (!d || ruas.indexOf(ruaDe(d.posicao)) < 0) continue;",
+   "para": "    if (!d) continue;"
+  },
+  {
+   "nome": "m17 rota: triagem sem resposta vira aprovada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "      if (!tri || (!tri.ok && !tri.sem_config)) return null;",
+   "para": "      if (!tri || (!tri.ok && !tri.sem_config)) return c.falta;"
+  },
+  {
+   "nome": "m18 rota: não conta as boas já guardadas",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "jaBoa: soma(false), jaDefeito: soma(true) }).pode) return q;",
+   "para": "jaBoa: 0, jaDefeito: 0 }).pode) return q;"
+  },
+  {
+   "nome": "m19 rota: aceita rua qualquer",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "ruas.length > 40 || ruas.some((x) => !/^[A-Z]{1,2}$/.test(x))",
+   "para": "ruas.length > 40"
+  },
+  {
+   "nome": "m20 tela: pergunta a cada bipe",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "  if (chave === camDe) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "m21 tela: pergunta por rua já feita",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "ordemDasPosicoes(l, true).map((e) => String(e).split",
+   "para": "ordemDasPosicoes(l, false).map((e) => String(e).split"
+  },
+  {
+   "nome": "m22 tela: sai com a posição aberta",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "!(ocupado || posAtual || caixaPendente()",
+   "para": "!(ocupado || caixaPendente()"
+  },
+  {
+   "nome": "m23 tela: nome sem escapar",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": "'<div class=\"cam-t\"><div class=\"cam-n\">' + esc(x.nome)",
+   "para": "'<div class=\"cam-t\"><div class=\"cam-n\">' + x.nome"
+  },
+  {
+   "nome": "m24 guardar: volta pra qualquer lugar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (/^lista=[\\w-]{1,60}(&parte=\\d)?$/.test(volta))",
+   "para": "if (volta)"
+  },
+  {
+   "nome": "m25 guardar: não abre o produto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  abrirGuardar(nota, Number(i));\n",
+   "para": ""
+  },
+  {
+   "nome": "m26 o onde guardar das 2 vias não leva a quantidade",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "new URLSearchParams({ sku: String(sku), qtd: String(qtd) })",
+   "para": "new URLSearchParams({ sku: String(sku) })",
+   "testes": [
+    "scripts/teste-galpao-guardar-sugestao.js"
+   ]
+  }
+ ]
+}

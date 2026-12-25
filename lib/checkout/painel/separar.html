@@ -241,6 +241,13 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
   .cxq{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 9px 3px 5px;border-radius:8px;background:#3a2a10;border:1px solid var(--girassol);color:#ffe0a3;font-size:13px;font-weight:700;line-height:1.25}
   .cxq .cxi{font-size:22px;line-height:1}
   .linha.pronta .nome{color:var(--calmo)}
+  /* (24/12, as 2 vias) o que levar pra guardar no caminho: fechado, uma linha; aberto, um produto por linha */
+  .caminho{margin:8px 0;border:1px solid var(--linha);border-radius:9px;padding:6px 10px;font-size:14px}
+  .caminho summary{cursor:pointer;font-weight:700;color:var(--girassol)}
+  .caminho .cam-dica{font-size:12.5px;color:var(--calmo);margin:4px 0 0}
+  .cam-it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--linha)} .cam-it:first-of-type{margin-top:6px}
+  .cam-it .foto{width:44px;height:44px} .cam-it .foto:not([style]){background:var(--carta2)} .cam-it .cam-t{grid-column:2/4;min-width:0} .cam-it .cam-n{font-weight:600;line-height:1.3;overflow-wrap:anywhere} .cam-it .cam-s{font-size:12px;color:var(--calmo);overflow-wrap:anywhere}
+  .cam-it .cam-p{grid-column:1/3;font-weight:700;white-space:nowrap} .cam-it a{white-space:nowrap;font-weight:600;color:var(--texto);text-decoration:none;border:1px solid var(--linha);background:var(--carta2);border-radius:9px;padding:7px 10px}
   .fim{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
   .vazio{color:var(--calmo);padding:6px 0}
   @media (max-width:600px){
@@ -354,6 +361,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
     </div>
     <!-- (fora do bipe: o resultado da última peça — e o aviso dela — continua à vista quando a lista fecha e o bipe some) -->
     <div id="msgBipe" class="msg" role="status" aria-live="polite"></div>
+    <details id="caminho" class="caminho" hidden></details>
     <div id="linhas"></div>
     <div class="fim" id="listaBts">
       <button type="button" data-acao="encerrar">⏹ Encerrar lista</button>
@@ -613,7 +621,7 @@ async function abrirLista(id){
 }
 function voltar(){
   vezLista++;   /* (a lista que ainda estava abrindo não abre mais) */
-  listaAtual = null; parteAtual = null; limparBipe();
+  listaAtual = null; parteAtual = null; camDe = ''; limparBipe();
   $('cartaLista').hidden = true; $('cartaListas').hidden = false;
   carregarListas(); carregarMkts();
 }
@@ -818,6 +826,35 @@ function htmlDasLinhas(l){
   return h.length ? '<div class="colunas"><span>Produto</span><span>Separar</span><span>Bipado</span></div>' + h.join('') : '<div class="vazio">Lista sem produtos.</div>';
 }
 /* `aviso` (Codex #1165): o que dizer no "Sua parte terminou", se a lista de agora o abrir por cima da tela (a recusa de um bipe) */
+/* ═══ AS 2 VIAS (24/12 — lib/galpao-no-caminho). O dono: "sair pruma onda de separacao e ter na tela um item ou devolução pra guardar". Ao abrir a
+   lista (ou a parte), a tela pergunta o que está em 🚚 A guardar e mora nas ruas que faltam: a pessoa leva junto. É ajuda: sem nada, ou sem
+   resposta, nada aparece. O 📥 Guardar é o de sempre, na tela dele, e volta pra esta lista ═══ */
+let camDe = '';
+async function caminhoCarregar(){
+  const l = listaAtual, ruas = l && l.aberta ? [...new Set(ordemDasPosicoes(l, true).map((e) => String(e).split('-')[0]))] : [];
+  const chave = l ? l.id + '|' + (parteAtual || 0) : '';
+  if (chave === camDe) return;
+  camDe = chave; $('caminho').hidden = true; $('caminho').innerHTML = ''; $('caminho').open = false;
+  if (!ruas.length) return;
+  let r = null;
+  try { r = await api('/guardar-no-caminho?ruas=' + encodeURIComponent(ruas.join(','))); } catch (e) { r = null; }
+  if (camDe !== chave || !r || !Array.isArray(r.itens) || !r.itens.length) return;
+  $('caminho').innerHTML = caminhoHtml(r.itens, l.id); $('caminho').hidden = false;
+}
+function caminhoHtml(itens, id){
+  const volta = 'lista=' + id + (parteAtual != null ? '&parte=' + parteAtual : '');
+  return '<summary>📥 Guardar no caminho: ' + itens.length + (itens.length === 1 ? ' produto' : ' produtos') + '</summary><div class="cam-dica">Pegue em 🚚 A guardar antes de sair, fora das caixas dos pedidos.</div>' +
+    itens.map((x) => '<div class="cam-it">' + (/^https:\/\//.test(x.img || '') ? '<div class="foto" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '<div class="foto"></div>') +
+      '<div class="cam-t"><div class="cam-n">' + esc(x.nome) + '</div><div class="cam-s">SKU ' + esc(x.sku) + (x.numero ? ' · NF ' + esc(x.numero) : '') + '</div></div><div class="cam-p">×' + Number(x.pecas) + ' → 📍 ' + esc(x.posicao) + '</div>' +
+      '<a data-cam href="' + MOD + '/guardar#nota=' + encodeURIComponent(x.nota) + '&i=' + Number(x.i) + '&volta=' + encodeURIComponent(volta) + '">📥 Guardar</a></div>').join('');
+}
+/* (com a posição aberta, a peça na mão ou o bipe sem resposta, sair da tela perderia o passo: termina antes) */
+function caminhoSair(ev){
+  const a = ev.target && ev.target.closest ? ev.target.closest('a[data-cam]') : null;
+  if (!a || !(ocupado || posAtual || caixaPendente() || colocarPendente() || travaDoSemResposta())) return;
+  ev.preventDefault(); dizer('msgBipe', 'termine a posição aberta antes de ir guardar', 'alerta');
+}
+document.addEventListener('click', caminhoSair);
 function mostrarLista(l, aviso){
   guardarExtras(l);
   const outra = !listaAtual || listaAtual.id !== l.id;
@@ -848,6 +885,7 @@ function mostrarLista(l, aviso){
     : dividida ? '<b>A lista inteira</b> (' + l.partes.length + ' partes)<button type="button" data-acao="trocar-parte">trocar</button>' : '';
   $('listaParte').hidden = !dividida;
   $('linhas').innerHTML = htmlDasLinhas(l);
+  caminhoCarregar();
   if (!l.aberta) { $('bipe').hidden = true; fecharCaixaTela(); fecharColocarTela(); dizer('msgBipe', ''); sincronizarHistorico(); return; }
   if (parteFeita(l)) { limparBipe(); $('bipe').hidden = true; fecharCaixaTela(); mostrarParteFeita(l, aviso); sincronizarHistorico(); return; }
   $('bipe').hidden = false;
