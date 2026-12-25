@@ -83,6 +83,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-exportar.js` — (24/12, D8) o mês do DRE pra contabilidade num .zip: a planilha (DRE, lançamentos, impostos, avisos), o PDF e os anexos.
 - `lib/dre-pdf.js` — (25/12, D8) o mês do DRE em PDF, desenhado das mesmas tabelas da planilha.
 - `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão; a diferença entra no 1º mês aberto como "Ajuste de MM/AAAA".
+- `lib/dre-uf.js` — (25/12, P6) a alíquota interna do ICMS e o FCP geral de cada estado, com a lei, a vigência por dia e o que a empresa mudou.
 - `lib/dre-ie.js` — (24/12) em que estados a empresa tem inscrição estadual e desde que dia, com o número (marcado na Configuração do DRE); separa o DIFAL das notas em GNRE por venda × guia do mês. Não muda o imposto.
 - `lib/dre-xml.js` — (24/12) lê o XML de um documento fiscal pro DRE (docs/NORTE-DRE-PRESUMIDO.md, P5a): NF-e item a item com o imposto destacado, cancelamento, CT-e com o tomador, nota de serviço nacional; sem CPF nem nome, recusa o que não fecha.
 - `lib/dre-notas-apurado.js` — (24/12) o imposto das vendas escrito nas notas (menos as devoluções) × o que a contabilidade apurou, com a diferença por imposto. Só compara: não muda o DRE.
