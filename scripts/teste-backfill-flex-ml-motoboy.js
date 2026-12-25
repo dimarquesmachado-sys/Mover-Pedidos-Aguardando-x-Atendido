@@ -159,7 +159,7 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       /* um lançamento sem data legível pode ser o estorno de qualquer uma: ninguém recebe repasse, e a rodada diz */
       const bom = arqs['d45.csv']; arqs['d45.csv'] = bom.replace(dia(45), 'data-torta'); q = novo(); assert.strictEqual(await q.daVenda('222'), null); assert.ok(/sem data/.test(q.estado.erro)); arqs['d45.csv'] = bom;
       /* o ÚLTIMO relatório acaba no meio do dia: é o que ainda não foi publicado, não um buraco — as vendas seguem com o repasse */
-      lista.splice(62); lista[61].end_date = dia(61) + 'T15:00:00Z'; q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [0, 1.49]);
+      lista.splice(59); lista[58].end_date = dia(58) + 'T15:00:00Z'; q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [0, 1.49]);
       /* um dia sem relatório no meio: a venda que já tinha lançamento antes dele fica em dúvida; a de depois, não */
       lista.splice(50, 1); q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, 1.49]); }
     /* a soma da venda: estorno do envio desconta; envio também COBRADO, ou valor ilegível = não sei */
