@@ -360,6 +360,11 @@ const SEP_WMS = [
    "    carregarEstoque(id);   // 📦 busca o estoque restante ao vivo (async, não trava a abertura)\n"],
   ["    '<div class=\"cli\">'+esc(p.cliente||'')+'<span id=\"cxCarrinho\">'+htmlCaixaDoCarrinho(p)+'</span></div>'+\n",
    "    '<div class=\"cli\">'+esc(p.cliente||'')+'</div>'+\n"],
+  /* 25/12 — o 📍 da peça no pedido aberto: com o WMS, as posições dele (lib/checkout/painel/painel-separacao-wms.js) — provado em
+     scripts/teste-painel-separacao-wms.js */
+  ["+locDoPedidoHtml(u, pedidoAtual)", "+' · '+((u.loc||'').trim()?'<span class=\"loctag\">📍 '+esc(u.loc)+'</span>':'<span class=\"locsem\">📍 sem local</span>')"],
+  ["  .idesc .e .locs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}\n  .idesc .e .locs .locsem{white-space:normal}\n", ""],
+  ["  .idesc .e .locmais{background:none;border:1px solid var(--ac);color:#cfe0ff;border-radius:6px;padding:1px 7px;font:inherit;font-weight:800;cursor:pointer}\n", ""],
   /* 11/12 (item 4 parte B do WMS) — o BIPE DA CAIXA do 🛒 carrinho: o onScan pergunta à caixa antes do produto e a busca da lista
      manda a caixa bipada (lib/checkout/painel/painel-carrinho-caixa.js) — provado em scripts/teste-galpao-carrinho-checkout.js */
   ["  if(!code || !pedidoAtual || caixaNoBipe(code, doBling)) return;   /* (11/12, item 4 parte B: a caixa do 🛒 carrinho bipada antes dos produtos — painel-carrinho-caixa.js) */\n",
