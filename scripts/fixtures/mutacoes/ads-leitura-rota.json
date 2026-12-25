@@ -74,8 +74,8 @@
     {
       "nome": "r-f3 o clique insiste depois da recusa",
       "arquivo": "lib/checkout/noturna-empresa.js",
-      "de": "if (_pr && Date.now() - _pr.em < AC.PARCIAL_MS)",
-      "para": "if (false)"
+      "de": "if (AC.recusaRecente(_dirF)) {",
+      "para": "if (false) {"
     }
   ]
 }

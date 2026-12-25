@@ -20,7 +20,7 @@ function ml(mapa) {
   const f = async (url, opt) => {
     vistos.push({ url, opt });
     for (const [pedaco, r] of mapa) if (url.includes(pedaco)) {
-      const resp = typeof r === 'function' ? r(url) : r;
+      const resp = typeof r === 'function' ? await r(url) : r;
       const st = resp && resp.status ? resp.status : 200;
       const corpo = resp && resp.status ? resp.body : resp;
       return { status: st, json: async () => corpo };
@@ -277,10 +277,16 @@ const erro = async (p, re) => { try { await p; } catch (e) { assert.ok(re.test((
     assert.strictEqual(pausas.length, 5, 'uma pausa antes de cada chamada, e entre um dia e outro');
     const cai = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]), r = await C.completar(base({ CACHE_DIR: d, fetch: cai }));
     assert.deepStrictEqual([r.lidos, r.faltam, r.falhou.dia, cai.vistos.length, C.completando(d)], [0, 2, '2026-09-27', 2, null], 'para no 1º erro');
-    assert.deepStrictEqual([C.parou(d).dia, C.parou(d).em, !!C.parou(d).erro], ['2026-09-27', AGORA, true]);
+    assert.deepStrictEqual([C.recusa(d).dia, Date.parse(C.recusa(d).em), !!C.recusa(d).erro], ['2026-09-27', AGORA, true]);
+    /* a recusa é uma só: o que falta, o parcial e a madrugada esperam juntos */
+    const nada = ml([]), logo = (m) => base({ CACHE_DIR: d, fetch: nada, agora: AGORA + m * 60000 }), pulou = await C.completar(logo(14));
+    assert.deepStrictEqual([pulou.recusado, pulou.lidos, /^PULADO: .*faltam 2/.test(C.textoCompletar(pulou))], [true, 0, true]); await erro(C.lerParciais(logo(14)), /depois das 09:15/); assert.strictEqual(nada.vistos.length, 0);
     assert.throws(() => C.textoCompletar(r), /parou no dia 2026-09-27/);
-    const fim = await C.completar(base({ CACHE_DIR: d, fetch: ml([ANUNCIANTE, uma, grupos]) }));
-    assert.deepStrictEqual([fim.lidos, fim.faltam, C.textoCompletar(await C.completar(base({ CACHE_DIR: d, fetch: ml([]) })))], [2, 0, 'nenhum dia faltando'], 'o que tinha falhado é tentado de novo'); assert.strictEqual(C.parou(d), null);
+    const fim = await C.completar(base({ CACHE_DIR: d, agora: AGORA + 15 * 60000, fetch: ml([ANUNCIANTE, uma, grupos]) }));
+    assert.deepStrictEqual([fim.lidos, fim.faltam, C.textoCompletar(await C.completar(base({ CACHE_DIR: d, fetch: ml([]) })))], [2, 0, 'nenhum dia faltando'], 'o que tinha falhado é tentado de novo'); assert.strictEqual(C.recusa(d), null, 'deu certo: a recusa some');
+    { const d2 = pasta(), dia429 = ml([ANUNCIANTE, ['campaigns/search', { status: 429, body: {} }]]); await erro(C.coletarDia(base({ CACHE_DIR: d2, fetch: dia429 })), /429/); const n = dia429.vistos.length;
+      assert.deepStrictEqual([(await C.completar(base({ CACHE_DIR: d2, fetch: dia429 }))).recusado, dia429.vistos.length], [true, n], 'a leitura do dia recusada segura a dos dias que faltam, na mesma madrugada');
+      const d5 = pasta(), t0 = Date.now(), r5 = await C.lerPeriodo({ empresa: 'gira', garantirTokenML: async () => TOKEN, dorme: async () => {}, CACHE_DIR: d5, de: new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10), ate: new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10), fetch: ml([['/advertising/advertisers', async () => { await new Promise((y) => setTimeout(y, 60)); return { status: 429, body: {} }; }]]) }); assert.ok(r5.falhou && Date.parse(C.recusa(d5).em) >= t0 + 50, 'a hora é a da recusa, não a do começo da rodada'); }
   }
   /* 11. (25/12) hoje e ontem, parciais: só as campanhas, à parte da foto do dia, no máximo de 15 em 15 minutos */
   {

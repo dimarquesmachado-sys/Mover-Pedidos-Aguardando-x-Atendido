@@ -218,8 +218,8 @@
     {
       "nome": "p2 segue depois do erro",
       "arquivo": "lib/ads-coleta.js",
-      "de": "r.falhou)); break; }\n      r.lidos++;",
-      "para": "r.falhou)); continue; }\n      r.lidos++;"
+      "de": "slice(0, 300) }; break; }\n      r.lidos++;",
+      "para": "slice(0, 300) }; continue; }\n      r.lidos++;"
     },
     {
       "nome": "p3 duas rodadas juntas",
@@ -266,14 +266,32 @@
     {
       "nome": "p10 a falha não espera",
       "arquivo": "lib/ads-coleta.js",
-      "de": "Date.parse(t.em) < PARCIAL_MS) throw",
-      "para": "Date.parse(t.em) < 0) throw"
+      "de": "const t = recusaRecente(o.CACHE_DIR, agora); if (t) throw",
+      "para": "const t = recusaRecente(o.CACHE_DIR, agora); if (false) throw"
     },
     {
-      "nome": "p11 a falha apaga o que estava",
+      "nome": "p11 a madrugada insiste depois da recusa",
       "arquivo": "lib/ads-coleta.js",
-      "de": "grava({ dias: lerParciaisGuardados(o.CACHE_DIR), falhou",
-      "para": "grava({ dias: {}, falhou"
+      "de": "if (recusaRecente(o.CACHE_DIR, o.agora)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "p12 a leitura do dia não anota a recusa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    _recusou(o.CACHE_DIR, typeof o.relogio",
+      "para": "    if (false) _recusou(o.CACHE_DIR, typeof o.relogio"
+    },
+    {
+      "nome": "p13 a hora é a do começo da rodada",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "relogio: typeof x.agora === 'number' ? () => x.agora : Date.now })",
+      "para": "relogio: () => agora })"
+    },
+    {
+      "nome": "p14 a recusa nunca vence",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "n >= 0 && n < RECUSA_MS ? d : null",
+      "para": "n >= 0 ? d : null"
     }
   ]
 }

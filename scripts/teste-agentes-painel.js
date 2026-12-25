@@ -136,7 +136,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
       rede = true; for (let i = 0; i < 3; i++) { espera.pop()(); await folga(); assert.strictEqual(espera.length, 1, 'a conexão caiu: segue acompanhando'); } assert.ok(/3 de 9/.test(el.vista.innerHTML));
       rede = false; extra = { lendo: { feitos: 5, total: 9 } }; espera.pop()(); await folga(); assert.ok(/5 de 9/.test(el.vista.innerHTML) && espera.length === 1);
       rede = true; let k = 0; while (espera.length && k < 99) { espera.pop()(); await folga(); k++; } assert.strictEqual(k, 31, 'tem fim'); rede = false;
-      await clica('lerFaltam'); extra = { parou: { dia: '2026-10-02', erro: 'respondeu 429' } }; espera.pop()(); await folga(); assert.ok(espera.length === 0 && /parou no dia 02\/10 \(respondeu 429\)/.test(el.vista.innerHTML), 'acabou: para de acompanhar'); }
+      await clica('lerFaltam'); extra = { parou: { em: '2026-12-25T15:00:00Z', dia: '2026-10-02', erro: 'NAO_SEI: resposta 429' } }; espera.pop()(); await folga(); assert.ok(espera.length === 0 && /falhou em 25\/12, 12:00 \(resposta 429\)/.test(el.vista.innerHTML), 'acabou: para de acompanhar'); }
   } finally { global.fetch = fx; if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes; }
   assert.throws(() => ROTAS.criar({ prefixo: '/x' }), /falta json/);
   console.log('ok — painel dos agentes: soma só o que foi lido (dia ou métrica ausente nunca vira zero), diz o estado de cada agente pelo dado, avisa pela régua escrita, e as rotas são só do admin, sem rede e sem gravar');

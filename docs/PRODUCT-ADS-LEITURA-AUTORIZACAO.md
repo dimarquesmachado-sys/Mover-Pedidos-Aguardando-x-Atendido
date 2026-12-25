@@ -107,7 +107,8 @@ resto tudo?", e pediu os períodos "hoje, ontem, 3 dias". Entraram: (a) na madru
 mais novo (o ML apaga depois de 90 dias), e um botão do admin que lê todos os que faltam de uma vez; um dia por vez, com a mesma
 pausa entre as chamadas e parada no 1º erro; cada dia só é lido uma vez, então isso acaba. (b) quando o admin abre "Hoje",
 "Ontem", "3 dias" ou um período que chega até ontem, 3 chamadas (o anunciante e as campanhas de cada dia), no máximo de 15 em 15
-minutos. As mesmas rotas, só GET, só nas empresas acima.
+minutos. As mesmas rotas, só GET, só nas empresas acima. Se uma leitura falhou (429, sem permissão, fora do ar), as outras esperam
+15 minutos.
 
 **A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
 - usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;

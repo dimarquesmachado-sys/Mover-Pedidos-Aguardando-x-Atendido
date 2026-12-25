@@ -88,7 +88,7 @@ function lidosAds(A){
   if (!A.autorizada && !A.dias_lidos) return '';
   let h = A.dias_lidos && A.dias_lidos < A.dias ? '<p class="nota alerta">Ads do Mercado Livre: ' + A.dias_lidos + ' de ' + A.dias + ' dias lidos. Os totais são só desses dias.' + (A.de < A.primeiro_legivel ? ' O Mercado Livre só guarda 90 dias: antes de ' + comAno(A.primeiro_legivel) + ' só aparece o que já tinha sido lido.' : '') + '</p>' : '';
   if (A.lendo) h += '<p class="nota">Lendo os dias que faltam: ' + A.lendo.feitos + ' de ' + A.lendo.total + '…</p>'; else if (A.faltam) h += '<div class="barra"><button type="button" id="lerFaltam">Ler os ' + (A.faltam === 1 ? 'dia que falta' : A.faltam + ' dias que faltam') + '</button><span class="nd">leva uns minutos</span></div>';
-  if (!A.lendo && A.parou && A.faltam) h += '<p class="nota alerta">A leitura dos dias que faltam parou no dia ' + dia(A.parou.dia) + ' (' + esc(A.parou.erro.replace(/^[A-Z_]+: /, '')) + '). A madrugada tenta de novo.</p>';
+  if (!A.lendo && A.parou && A.faltam) h += '<p class="nota alerta">A última leitura de Ads no Mercado Livre falhou em ' + hora(A.parou.em) + ' (' + esc(A.parou.erro.replace(/^[A-Z_]+: /, '')) + '). A madrugada tenta de novo.</p>';
   return h + (avisoAds ? '<p class="nota alerta">' + esc(avisoAds) + '</p>' : '');
 }
 const n = (rot, v) => '<span class="n"><i>' + rot + '</i>' + v + '</span>';
