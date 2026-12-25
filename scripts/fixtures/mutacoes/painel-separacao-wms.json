@@ -44,8 +44,8 @@
   {
    "nome": "w7 a AMB (sem WMS) consulta",
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
-   "de": "  if (!WMS_LIGADO) return;\n  const lista",
-   "para": "  const lista"
+   "de": "  if (!WMS_LIGADO) return;\n  const r = await lerPosWms(Array",
+   "para": "  const r = await lerPosWms(Array"
   },
   {
    "nome": "w8 o Imprimir fica com o WMS",
@@ -134,8 +134,8 @@
   {
    "nome": "w22 o lote que falha deixa a metade",
    "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
-   "de": "if (!(r && r.ok && r.posicoes)) { sepPosErro = (r && r.erro) || 'sem resposta'; return; }",
-   "para": "if (!(r && r.ok && r.posicoes)) { sepPosErro = (r && r.erro) || 'sem resposta'; continue; }"
+   "de": "return { erro: (r && r.erro) || 'sem resposta' };",
+   "para": "return { posicoes: todas };"
   },
   {
    "nome": "w23 a planta mudada que não lê não para a separação",
