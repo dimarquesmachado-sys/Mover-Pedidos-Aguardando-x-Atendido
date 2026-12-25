@@ -308,7 +308,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.
 - `lib/checkout/ml-nota-venda.js` — escreve "OK" nas observações da venda no ML depois de tratar a nota de uma cancelada.
 - `lib/checkout/ml-sync-fees.js` — pesca no ML a tarifa real, o frete e a logística dos pedidos recentes.
-- `lib/checkout/ml-tarifa-categoria.js` — classifica a descrição do faturamento do ML em categoria (peça pura).
+- `lib/checkout/ml-tarifa-categoria.js` — classifica a descrição do faturamento do ML em categoria, e diz qual imposto é (DIFAL, ISS ou outro) pro DRE (peça pura).
 - `lib/checkout/mm-etiquetas.js` — etiquetas do Madeira Madeira: mapa dos lotes, sync da Toolbox e download; `GET /conferir-chave` responde à Central da Toolbox se a chave que ela guarda é aceita (não lê nem grava nada).
 - `lib/checkout/montar-checkout-empresa.js` — o checkout offline da empresa que só existe no contrato (a montagem da AMB com a empresa como parâmetro; usa os tokens do fiscal dela).
 - `lib/checkout/nf-conferir-palpite.js` — (24/12) confere com o Bling as notas guardadas por palpite de número próximo: confirma, troca pela certa ou tira.
