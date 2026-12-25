@@ -19,8 +19,8 @@
   {
    "nome": "p3 envio pela metade conta",
    "arquivo": "backup-github/index.js",
-   "de": " && (!a.state || a.state === 'uploaded')",
-   "para": ""
+   "de": ".some((a) => a.size > 0 && (!a.state || a.state === 'uploaded'))",
+   "para": ".some((a) => a.size > 0)"
   },
   {
    "nome": "p4 essencial conta como completa",
@@ -61,8 +61,8 @@
   {
    "nome": "p10 deploy recomeca a contagem",
    "arquivo": "lib/backup-estado.js",
-   "de": "if (!e.vigiando_desde) salvar(",
-   "para": "if (true) salvar("
+   "de": "if (!e.vigiando_desde || !e.prova_desde) salvar({ ...e, vigiando_desde: e.vigiando_desde || hoje",
+   "para": "if (true) salvar({ ...e, vigiando_desde: hoje"
   },
   {
    "nome": "p11 essencial manual mexe na conta",

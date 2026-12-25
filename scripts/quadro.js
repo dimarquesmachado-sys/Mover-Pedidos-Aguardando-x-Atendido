@@ -18,12 +18,18 @@
      node scripts/quadro.js pegar --o-que "…" [--conversa "…"] [--branch x] [--mesmo-assim "por quê"] arquivo|ficha …
                                                            confere e, sem colisão, registra (a issue); colidiu: NÃO pega — a não
                                                            ser com --mesmo-assim e o motivo (fica escrito no registro)
+     node scripts/quadro.js conferir <nº do PR> [--repo x]  os arquivos do PR × o que o registro dele reservou (sai com 2 se não bate)
      node scripts/quadro.js soltar <nº> [--pr N] [--motivo "…"]   terminou (ou desistiu): fecha o registro
 
    Um item é um ARQUIVO (lib/checkout/painel/guardar.html), uma PASTA (lib/checkout/painel/ — colide com tudo dentro) ou
    uma FICHA (letras + número: A086, R08 — colide com a igual; a ficha que está no TÍTULO de um PR aberto ou
    mergeado nos últimos 3 dias também conta: é o "já fizeram" que a lista de pendências desatualizada esconde). Registro parado há mais de 12 h é dito "parado":
    continua valendo (quem decide soltar é o dono ou quem pegou), mas o aviso diz que pode estar esquecido.
+
+   O QUE NÃO FOI LIDO É "DESCONHECIDO" (auditoria de 25/12/2026, item 23): sem ler o GitHub, o quadro dizia "nada" e "nenhum", que é
+   o mesmo que "livre". Agora cada parte que faltou é dita na linha dela, e o `ver` sai com 3.
+   O PR × O REGISTRO (item 23): cada PR aberto diz o que ele mexe FORA do que o registro dele reservou ("Quadro: #N" no corpo, ou a
+   mesma branch) e, com ✋, o que está reservado por OUTRO registro.
 
    Nada aqui leva segredo: o repositório é público. O texto não aceita "@" (acordaria o robô do repositório).
    As funções de conta são puras e exportadas — scripts/teste-quadro.js roda elas sem rede.
@@ -102,7 +108,7 @@ function montarQuadro(d, agora) {
   const prs = [], entraram = [];
   for (const repo of Object.keys(d.repos || {})) {
     const x = d.repos[repo] || {};
-    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', daqui: !!(p.head && p.head.repo && String(p.head.repo.full_name || '').toLowerCase() === (DONO + '/' + REPOS[repo]).toLowerCase()), rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
+    for (const p of x.abertos || []) prs.push({ repo, numero: p.number, titulo: limpo(p.title, 140), branch: (p.head && p.head.ref) || '', daqui: !!(p.head && p.head.repo && String(p.head.repo.full_name || '').toLowerCase() === (DONO + '/' + REPOS[repo]).toLowerCase()), rascunho: p.draft === true, itens: (p.arquivos || []).map(normalizar).filter(Boolean).concat(fichasDoTitulo(p.title)), arquivos: (p.arquivos || []).map(normalizar).filter(Boolean), registros: registrosDoCorpo(p.body), arquivosLidos: Array.isArray(p.arquivos), mexido: p.updated_at || null, url: p.html_url || null });
     for (const p of x.fechados || []) {
       const em = Date.parse(p.merged_at || '');
       /* só o que ENTROU (o fechado sem merge não tem data: fica fora) nos 3 dias ditos — a página que cruza o corte traz mais velhos (Codex #1505, 3ª) */
@@ -111,7 +117,7 @@ function montarQuadro(d, agora) {
     }
   }
   entraram.sort((a, b) => String(b.em).localeCompare(String(a.em)));
-  return { registros, prs, entraram, falhas: d.falhas || [] };
+  return { registros, prs, entraram, falhas: d.falhas || [], semAbertos: d.semAbertos || [], semFechados: d.semFechados || [] };
 }
 /* o que colide com os itens que eu quero, no repositório em que vou mexer. `meu`: o NÚMERO do meu próprio registro (`--registro N`)
    e a minha branch. Não colido com o MEU registro — que é o do número, nunca "o da mesma branch" (Codex #1505: outra conversa pode
@@ -142,6 +148,39 @@ function colisoes(quadro, repo, itens, meu) {
 }
 /* as fichas ditas num título de PR ("auditoria A090", "Codex A324 + A325", "R08") */
 const fichasDoTitulo = (t) => Array.from(new Set((String(t || '').match(/\b[AR]\d{2,3}\b/g) || []).map((x) => x.toUpperCase())));
+/* os registros que o corpo do PR diz serem dele ("Quadro: #1768", "Quadro: #10 e #11") */
+const registrosDoCorpo = (t) => Array.from(new Set([].concat.apply([], (String(t || '').match(/\bQuadro:[ \t*]*#\d+(?:[ \t]*(?:,|e|\+)[ \t]*#\d+)*/gi) || []).map((x) => x.match(/#\d+/g).map((n) => Number(n.slice(1)))))));
+/* O PR × O REGISTRO DELE (auditoria de 25/12/2026, item 23). O registro do PR é o que o corpo DIZ; só quando
+   ele não diz nenhum vale o da mesma branch, e só se for um (Codex #1819: duas conversas na mesma branch — o registro da outra não é meu).
+   → { situacao: 'desconhecido' (não deu pra ler os registros ou os arquivos) | 'sem registro' | 'registro solto' (o citado não está aberto)
+       | 'ambíguo' (não diz qual, e há mais de um na branch) | 'ok',
+       registros: [nº], soltos: [nº citados que não estão abertos], fora: [arquivos que o registro não reservou], deOutro: [{ numero, em: [arquivos] }] (reservados por OUTRA conversa) } */
+function conferirPr(quadro, p) {
+  if (quadro.falhas.includes('registros') || !p.arquivosLidos) return { situacao: 'desconhecido', registros: [], soltos: [], fora: [], deOutro: [] };
+  const doRepo = quadro.registros.filter((r) => r.repo === p.repo);
+  const daBranch = p.registros.length ? [] : doRepo.filter((r) => p.daqui && p.branch && r.branch === p.branch);
+  if (daBranch.length > 1) return { situacao: 'ambíguo', registros: daBranch.map((r) => r.numero), soltos: [], fora: [], deOutro: [] };
+  const meus = p.registros.length ? doRepo.filter((r) => p.registros.includes(r.numero)) : daBranch;
+  const bate = (r, a) => r.itens.some((i) => itensColidem(i, a));
+  const deOutro = doRepo.filter((r) => !meus.includes(r)).map((r) => ({ numero: r.numero, em: p.arquivos.filter((a) => bate(r, a)) })).filter((x) => x.em.length);
+  const situacao = meus.length ? 'ok' : p.registros.length ? 'registro solto' : 'sem registro';
+  /* cada nº citado é conferido (Codex #1819, 2ª): um aberto não esconde o outro que já foi solto */
+  const soltos = p.registros.filter((n) => !meus.some((r) => r.numero === n));
+  return { situacao, registros: meus.map((r) => r.numero), soltos, fora: meus.length ? p.arquivos.filter((a) => !meus.some((r) => bate(r, a))) : [], deOutro };
+}
+/* faltou ler alguma parte: os registros, os PRs de um repositório ou os arquivos de um PR (Codex #1819) */
+const incompleto = (q) => q.falhas.length > 0 || q.prs.some((p) => !p.arquivosLidos);
+const alguns = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? ' … +' + (l.length - n) : '');
+function textoDaConferencia(c) {
+  const L = [];
+  if (c.situacao === 'desconhecido') return ['❓ PR × registro: DESCONHECIDO (não deu pra ler os registros ou os arquivos)'];
+  if (c.situacao === 'ambíguo') L.push('⚠️ há mais de um registro nesta branch (#' + c.registros.join(', #') + '): ponha "Quadro: #N" no corpo do PR pra dizer qual é o dele');
+  if (c.situacao === 'sem registro') L.push('⚠️ sem registro no quadro');
+  if (c.soltos.length) L.push('⚠️ cita registro que não está aberto neste repositório: #' + c.soltos.join(', #'));
+  if (c.fora.length) L.push('⚠️ fora do registro #' + c.registros.join(', #') + ': ' + alguns(c.fora, 6));
+  for (const o of c.deOutro) L.push('✋ reservado por OUTRO registro (#' + o.numero + '): ' + alguns(o.em, 6));
+  return L;
+}
 /* DOIS PEGARAM JUNTO (Codex #1505): as duas conversas leem o quadro vazio e as duas registram. Depois de criar o meu registro, o
    quadro é relido: o registro que NÃO estava na leitura de antes, é do mesmo repositório e colide com o meu, é de quem pegou junto —
    vale o de número MENOR (o GitHub numera na ordem em que criou; as duas conversas fazem a mesma conta e chegam à mesma resposta).
@@ -154,12 +193,14 @@ function quemPegouAntes(meuNumero, numerosDeAntes, registrosDepois, repo, itens)
 const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
 function textoDoQuadro(q) {
   const L = ['🚦 QUADRO DAS CONVERSAS', ''];
-  L.push('EM ANDAMENTO (alguém pegou e ainda não entregou): ' + (q.registros.length || 'nada'));
+  /* o que não foi lido nunca é "nada": parte lida + o que falta, ou só DESCONHECIDO */
+  const conta = (n, vazio, semLer) => semLer.length ? (n ? n + ' lidos; ' : '') + 'DESCONHECIDO (não deu pra ler' + (semLer[0] === 'registros' ? '' : ': ' + semLer.join(', ')) + ')' : (n || vazio);
+  L.push('EM ANDAMENTO (alguém pegou e ainda não entregou): ' + conta(q.registros.length, 'nada', q.falhas.includes('registros') ? ['registros'] : []));
   for (const r of q.registros) L.push('  #' + r.numero + ' [' + r.repo + '] ' + r.oQue + ' — ' + r.conversa + ' · desde ' + hora(r.desde) + (r.parado ? ' · ⏳ PARADO há ' + (r.horas == null ? '?' : r.horas) + ' h (pode estar esquecido)' : '') + (r.branch && r.branch !== 'ainda sem' ? ' · branch ' + r.branch : '') + '\n      ' + (r.itens.join(', ') || '(sem itens)'));
-  L.push('', 'PRs ABERTOS (pra entrar): ' + (q.prs.length || 'nenhum'));
-  for (const p of q.prs) L.push('  [' + p.repo + '] #' + p.numero + (p.rascunho ? ' (rascunho)' : '') + ' ' + p.titulo + '\n      ' + (p.arquivosLidos ? p.itens.slice(0, 12).join(', ') + (p.itens.length > 12 ? ' … +' + (p.itens.length - 12) : '') : 'os arquivos não deram pra ler'));
+  L.push('', 'PRs ABERTOS (pra entrar): ' + conta(q.prs.length, 'nenhum', q.semAbertos));
+  for (const p of q.prs) L.push('  [' + p.repo + '] #' + p.numero + (p.rascunho ? ' (rascunho)' : '') + ' ' + p.titulo + '\n      ' + (p.arquivosLidos ? p.itens.slice(0, 12).join(', ') + (p.itens.length > 12 ? ' … +' + (p.itens.length - 12) : '') : 'os arquivos não deram pra ler') + textoDaConferencia(conferirPr(q, p)).map((x) => '\n      ' + x).join(''));
   const rec = q.entraram.filter((p) => p.recente);
-  L.push('', 'ENTRARAM NAS ÚLTIMAS 24 h: ' + (rec.length || 'nada') + (rec.length > MOSTRAR ? ' (os ' + MOSTRAR + ' mais novos)' : ''));
+  L.push('', 'ENTRARAM NAS ÚLTIMAS 24 h: ' + conta(rec.length, 'nada', q.semFechados) + (rec.length > MOSTRAR ? ' (os ' + MOSTRAR + ' mais novos)' : ''));
   for (const p of rec.slice(0, MOSTRAR)) L.push('  [' + p.repo + '] #' + p.numero + ' ' + p.titulo + ' · ' + hora(p.em));
   if (q.falhas.length) L.push('', '⚠️ NÃO DEU PRA LER (o quadro está incompleto nessa parte): ' + q.falhas.map((f) => f === 'registros' ? 'os registros em andamento' : 'os PRs de ' + f).join('; '));
   return L.join('\n');
@@ -207,18 +248,22 @@ function lerFechadosAte(caminho, corteMs, pedir) {
 /* os caminhos de um arquivo do PR: o de agora e, no arquivo RENOMEADO, o de antes (Codex #1505, 2ª: quem mexe no nome antigo
    também encontra o PR) */
 const caminhosDoArquivo = (f) => [f && f.filename, f && f.previous_filename].filter(Boolean);
-function lerRegistros() { return ghTodas('repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA).filter((i) => !i.pull_request); }
-function lerTudo() {
-  const d = { issues: [], repos: {}, falhas: [] };
-  try { d.issues = lerRegistros(); }
+function lerRegistros(pedir) { return ghTodas('repos/' + DONO + '/' + REPOS[QUADRO] + '/issues?state=open&labels=' + ETIQUETA, pedir).filter((i) => !i.pull_request); }
+function lerTudo(pedir) {
+  const ler = pedir || gh;
+  const d = { issues: [], repos: {}, falhas: [], semAbertos: [], semFechados: [] };
+  try { d.issues = lerRegistros(ler); }
   catch (e) { d.falhas.push('registros'); }
   for (const repo of Object.keys(REPOS)) {
     const base = 'repos/' + DONO + '/' + REPOS[repo], x = { abertos: [], fechados: [] };
     try {
-      x.abertos = ghTodas(base + '/pulls?state=open');
-      for (const p of x.abertos) { try { p.arquivos = [].concat.apply([], ghTodas(base + '/pulls/' + p.number + '/files').map(caminhosDoArquivo)); } catch (e) { /* fica sem: "não deram pra ler" */ } }
-      x.fechados = lerFechadosAte(base + '/pulls?state=closed&sort=updated&direction=desc', Date.now() - FICHAS_MS);
-    } catch (e) { d.falhas.push(repo); }
+      x.abertos = ghTodas(base + '/pulls?state=open', ler);
+      for (const p of x.abertos) { try { p.arquivos = [].concat.apply([], ghTodas(base + '/pulls/' + p.number + '/files', ler).map(caminhosDoArquivo)); } catch (e) { /* fica sem: "não deram pra ler" */ } }
+    } catch (e) { x.abertos = []; d.semAbertos.push(repo); }
+    /* uma leitura que falha não esconde a outra: os abertos que vieram continuam no quadro */
+    try { x.fechados = lerFechadosAte(base + '/pulls?state=closed&sort=updated&direction=desc', Date.now() - FICHAS_MS, ler); }
+    catch (e) { d.semFechados.push(repo); }
+    if (d.semAbertos.includes(repo) || d.semFechados.includes(repo)) d.falhas.push(repo);
     d.repos[repo] = x;
   }
   return d;
@@ -245,7 +290,7 @@ function principal(argv) {
     const q = montarQuadro(lerTudo(), Date.now());
     console.log(textoDoQuadro(q));
     const itens = a._.map(normalizar).filter(Boolean);
-    if (!itens.length && cmd === 'ver') return 0;
+    if (!itens.length && cmd === 'ver') return incompleto(q) ? 3 : 0;   /* 3: o quadro está incompleto (não é "nada em andamento") */
     if (!repo) { console.error('\n✗ em qual repositório? rode de dentro do clone ou diga --repo ' + Object.keys(REPOS).join('|')); return 1; }
     /* a branch do clone só diz qual PR é o MEU quando o clone é do repositório em que vou mexer (Codex #1505, 4ª: com --repo de outro,
        a branch daqui não é de lá — um PR de lá com o mesmo nome não é meu); dita na mão (--branch), vale a dita */
@@ -283,6 +328,19 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
     console.log('✓ PEGO: registro #' + i.number + ' — ' + i.html_url + '\n  Ao abrir o PR, ponha "Quadro: #' + i.number + '" no corpo; pra conferir de novo sem colidir comigo: ver --registro ' + i.number + ' …; ao terminar (ou desistir): node scripts/quadro.js soltar ' + i.number);
     return 0;
   }
+  if (cmd === 'conferir') {
+    const n = Number(a._[0]);
+    if (!Number.isInteger(n) || n <= 0 || !repo) { console.error('✗ conferir <nº do PR> (de dentro do clone, ou com --repo)'); return 1; }
+    const q = montarQuadro(lerTudo(), Date.now()), p = q.prs.find((x) => x.repo === repo && x.numero === n);
+    if (!p) {
+      const cego = q.semAbertos.includes(repo);
+      console.log(cego ? '❓ DESCONHECIDO: não deu pra ler os PRs de ' + repo + '. Tente de novo.' : '✗ o PR #' + n + ' não está aberto em ' + repo);
+      return cego ? 3 : 1;
+    }
+    const c = conferirPr(q, p), linhas = textoDaConferencia(c);
+    console.log('PR #' + n + ' [' + repo + ']: ' + (linhas.length ? '\n  ' + linhas.join('\n  ') : '✓ tudo o que ele mexe está no registro #' + c.registros.join(', #')));
+    return c.situacao === 'desconhecido' ? 3 : linhas.length ? 2 : 0;
+  }
   if (cmd === 'soltar') {
     const n = Number(a._[0]);
     if (!Number.isInteger(n) || n <= 0) { console.error('✗ soltar <nº do registro>'); return 1; }
@@ -294,9 +352,9 @@ console.log('✓ livre: ninguém registrou, não há PR aberto nesses itens e ne
     console.log('✓ solto: registro #' + n);
     return 0;
   }
-  console.error('uso: node scripts/quadro.js ver|pegar|soltar … (o cabeçalho do arquivo explica)');
+  console.error('uso: node scripts/quadro.js ver|pegar|conferir|soltar … (o cabeçalho do arquivo explica)');
   return 1;
 }
 
-module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, quemPegouAntes, ghTodas, lerFechadosAte, caminhosDoArquivo, FICHAS_MS, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
+module.exports = { REPOS, ETIQUETA, MARCA, PARADO_MS, RECENTE_MS, limpo, ehFicha, normalizar, itensColidem, repoDe, corpoDoRegistro, lerRegistro, montarQuadro, colisoes, fichasDoTitulo, registrosDoCorpo, conferirPr, incompleto, textoDaConferencia, lerTudo, quemPegouAntes, ghTodas, lerFechadosAte, caminhosDoArquivo, FICHAS_MS, POR_PAGINA, PAGINAS_MAX, textoDoQuadro, textoDasColisoes, argumentos };
 if (require.main === module) { try { process.exitCode = principal(process.argv.slice(2)); } catch (e) { console.error('✗ o quadro não rodou: ' + String(e.message || e).split('\n')[0].slice(0, 200)); process.exitCode = 3; } }
