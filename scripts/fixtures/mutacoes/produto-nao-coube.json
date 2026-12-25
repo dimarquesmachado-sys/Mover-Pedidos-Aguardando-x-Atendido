@@ -79,20 +79,20 @@
   {
    "nome": "a13 a marca de estranha some",
    "arquivo": "lib/produto-nao-coube.js",
-   "de": "c.estranho.length ? { estranho: true } : {}",
+   "de": "v.estranho ? { estranho: true } : {}",
    "para": "{}"
   },
   {
    "nome": "c1 o quanto cabe ignora a medida nova",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "  if (medido) return medido;\n",
-   "para": ""
+   "de": "return medidoNoWms(dir, o) || medidaDoCadastro(dir, o);",
+   "para": "return medidaDoCadastro(dir, o);"
   },
   {
    "nome": "c2 pelo ID, ignora",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "return y && Array.isArray(y.v) && y.v[iC] != null ? NC.medidaDe(dir, y.v[iC]) : null;",
-   "para": "return null;"
+   "de": "NC.medidaDe(dir, y.v[iC]) : null;",
+   "para": "null : null;"
   },
   {
    "nome": "r1 a lista usa a do Bling",
