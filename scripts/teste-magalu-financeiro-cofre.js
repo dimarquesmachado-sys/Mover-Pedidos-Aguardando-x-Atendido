@@ -216,6 +216,22 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     const um = doc.pedidos.find((p) => p.coparticipacao > 0 && !p.cancelado);
     assert.deepStrictEqual(semData(magalu.cofre.lib.ler('girassol', um.codigo)), { dia: um.dia, fonte: 'relatorio', liquidado: um.liquidado, cancelado: false, venda: um.venda, servicos: um.servicos, tarifa_fixa: um.tarifa_fixa, coparticipacao: um.coparticipacao, repasse: um.repasse, devolucao: 0 });
     assert.deepStrictEqual(magalu.cofre.carga('girassol'), [], 'a carga entra UMA vez');
+    /* o relatório COMPLETO que fica no repositório pras outras conversas: os mesmos 457 pedidos, e NENHUM campo de comprador */
+    { const comp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'magalu-oauth', 'relatorios', 'girassol-relatorio-de-vendas-2026.json'), 'utf8'));
+      const CAMPOS = 'antecipacao,coparticipacao,coparticipacao_situacao,cupom_parceiro,desconto_parceiro,dia,itens,liquido,modalidade,pagamento,pagamento_2,pacotes,pedido,promocao_parceiro,servicos,servicos_pct,situacao,tarifa_fixa,taxa_adm,valor_bruto,valor_dos_itens';
+      assert.ok(comp.pedidos.every((p) => Object.keys(p).sort().join() === CAMPOS.split(',').sort().join() && p.itens.every((i) => Object.keys(i).join() === 'sku,qtd,valor') && p.pacotes.every((k) => Object.keys(k).join() === 'situacao,uf,frete_do_comprador,desconto,entrega')),
+        'o relatório completo só tem os campos conhecidos: pedido, valores, itens e pacotes (do endereço, só a UF)');
+      assert.ok(!/\d{3}\.\d{3}\.\d{3}-\d{2}|@|\(\d{2}\)\s?\d{4}/.test(JSON.stringify(comp.pedidos)) && comp.pedidos.every((p) => p.pacotes.every((k) => /^[A-Z]{2}$/.test(k.uf))), 'nenhum CPF, e-mail ou telefone; a UF é só a sigla');
+      const porCod = Object.fromEntries(doc.pedidos.map((p) => [p.codigo, p]));
+      assert.deepStrictEqual([comp.pedidos.length, comp.pedidos_no_arquivo, comp.pedidos.every((p) => porCod[p.pedido] && porCod[p.pedido].venda === p.valor_dos_itens && porCod[p.pedido].servicos === p.servicos && porCod[p.pedido].coparticipacao === p.coparticipacao && porCod[p.pedido].repasse === p.liquido)],
+        [457, 457, true], 'e bate pedido a pedido com a carga do cofre');
+      /* (Codex, #1795) os itens somam o valor dos itens em TODO pedido — o 1583070110216561 vinha com o item e o pacote em dobro
+         (a linha dele repetida no relatório); e nenhum pedido tem dois itens ou dois pacotes idênticos */
+      const errados = comp.pedidos.filter((p) => Math.abs(Math.round(p.itens.reduce((a, i) => a + i.qtd * i.valor, 0) * 100) - Math.round(p.valor_dos_itens * 100)) > 1).map((p) => p.pedido);
+      assert.deepStrictEqual(errados, [], 'quantidade × valor dos itens = valor dos itens, em todos');
+      const um = comp.pedidos.find((p) => p.pedido === '1583070110216561');
+      assert.deepStrictEqual([um.itens, um.pacotes.length, um.pacotes[0].desconto, um.valor_dos_itens], [[{ sku: '5625226162', qtd: 1, valor: 237.9 }], 1, 19.03, 237.9], 'o pedido que a API confirmou: UM item de R$ 237,90 e UM pacote com R$ 19,03 de desconto');
+      assert.ok(comp.pedidos.every((p) => p.pacotes.length >= 1 && p.itens.length >= 1), 'todo pedido tem item e pacote'); }
     assert.deepStrictEqual(magalu.cofre.carga('good'), [], 'empresa sem relatório no repositório: nada');
 
     /* ═══ D — a rotina e as rotas ═══ */
