@@ -320,7 +320,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
       assert.ok(!nomes.includes('estoque_atual'), 'a consulta que vai ao Bling entrou no catálogo — a cota do Bling é da conta');
-      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'saude_do_sistema']));
+      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'vendas_recriadas', 'saude_do_sistema']));
       assert.ok(OLHOS.FERRAMENTAS.some((f) => f.name === 'estoque_atual'), 'o teste perdeu o sentido: o chat não tem mais `estoque_atual`');
       for (const f of cat) {
         assert.ok(f.description && f.inputSchema && f.inputSchema.type === 'object', f.name);
@@ -371,12 +371,25 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       responde = () => ({ status: 200, corpo: { ok: true } });
       assert.strictEqual((await K.executar('notas_travadas', { empresa: 'girassol' })).ok, false);
 
-      /* só os dois caminhos da lista, e nenhum com escrita */
-      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas', 'agentes-margem']);
+      /* as vendas que o conserto do canário recriou (25/12): GET com o histórico inteiro; o corpo da resposta do Bling (dado de cliente) não sai */
+      pedidos.length = 0;
+      responde = () => ({ status: 200, corpo: { ok: true, historico: [{ quando: '2026-11-16T06:00:00Z', criados: [{ canal: 'ml', venda: '200001', pedido: 79196, cliente: 'João' }], erros: [{ canal: 'ml', venda: '200002', erro: 'Bling criar contato HTTP 400: {"nome":"João da Silva","doc":"12345678909"}' }] }, null, { quando: '2026-10-28T06:00:00Z', erros: [{ canal: 'ml', venda: '200003', incerto: true, erro: 'Bling POST /pedidos/vendas HTTP 503: {"x":"João"} — o Bling pode ter criado: não tento de novo sozinho' }], pulados: [{ canal: 'ml', venda: '9', motivo: 'mesmo carrinho da venda 200003 — um pedido só' }] }, { quando: '2026-10-27T06:00:00Z', nao_automatico: [{ canal: 'ml', faltando: 8, de: 40, motivo: '8 vendas fora do Bling — acima do teto' }] }] } });
+      const vr = await K.executar('vendas_recriadas', { empresa: 'girassol' });
+      assert.deepStrictEqual(pedidos, [['GET', '/girassol-backup-offline/canario-estado?completo=1', null]]);
+      assert.deepStrictEqual([vr.registros, vr.registro_mais_antigo, vr.criadas, vr.nao_criadas], [3, '2026-10-27T06:00:00Z', [{ em: '2026-11-16T06:00:00Z', canal: 'ml', venda: '200001', pedido_no_bling: '79196' }], [{ em: '2026-11-16T06:00:00Z', canal: 'ml', venda: '200002', pode_ter_criado: null, motivo: 'Bling criar contato HTTP 400' }, { em: '2026-10-28T06:00:00Z', canal: 'ml', venda: '200003', pode_ter_criado: true, motivo: 'Bling POST /pedidos/vendas HTTP 503' }]]);
+      assert.deepStrictEqual([vr.sem_tentar, vr.puladas], [[{ em: '2026-10-27T06:00:00Z', canal: 'ml', faltando: 8, de: 40, motivo: '8 vendas fora do Bling — acima do teto' }], [{ em: '2026-10-28T06:00:00Z', canal: 'ml', venda: '9', motivo: 'mesmo carrinho da venda 200003 — um pedido só' }]], 'Codex #1896: o que ele nem tentou também sai');
+      assert.ok(!/João|12345678909/.test(JSON.stringify(vr)), 'dado de cliente saiu nas vendas recriadas');
+      responde = () => ({ status: 200, corpo: { ok: true, historico: [], historico_ilegivel: true } });
+      const vi = await K.executar('vendas_recriadas', { empresa: 'girassol' }); assert.ok(vi.ok === false && /ilegível/.test(vi.erro), 'histórico ilegível não é "nada recriado"');
+      responde = () => ({ status: 200, corpo: { ok: true } });
+      assert.strictEqual((await K.executar('vendas_recriadas', { empresa: 'girassol' })).ok, false);
+
+      /* só os caminhos da lista, e nenhum com escrita */
+      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas', 'agentes-margem', 'canario-estado']);
       pedidos.length = 0; responde = () => ({ status: 200, corpo: { ok: true, resultado: {}, travadas: [] } });
       for (const f of K.catalogo()) await K.executar(f.name, { empresa: 'girassol', de: '2026-12-01', ate: '2026-12-02', resolver: '1', acao: 'apagar', pergunta: 'x' });
       for (const [metodo, caminho, corpo] of pedidos) {
-        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|agentes-margem|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
+        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|agentes-margem|canario-estado\?completo=1|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
         if (metodo === 'GET') { assert.strictEqual(corpo, null); assert.ok(!/resolver|acao|pergunta|[?&]q=/.test(caminho), 'o pedido por dentro levou parâmetro que veio do Claude: ' + caminho); }
         else { assert.strictEqual(metodo, 'POST'); assert.deepStrictEqual(Object.keys(corpo), ['consulta', 'entrada', 'sem'], 'o pedido ao chat levou campo que não é de consulta (pergunta, ação…)'); assert.ok(corpo.consulta !== 'estoque_atual'); }
       }

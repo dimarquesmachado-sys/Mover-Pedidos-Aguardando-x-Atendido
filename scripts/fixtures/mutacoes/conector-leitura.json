@@ -423,6 +423,42 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "if (M.aliquota && M.aliquota.de_outro_mes)",
    "para": "if (false)"
+  },
+  {
+   "nome": "v1 o corpo da resposta do Bling sai no motivo",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": ".replace(/(HTTP \\d+):[\\s\\S]*$/, '$1')",
+   "para": ""
+  },
+  {
+   "nome": "v2 histórico ilegível vira nada recriado",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "      if (r.corpo.historico_ilegivel) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "v3 só os últimos 20",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "'canario-estado', null, { completo: '1' });",
+   "para": "'canario-estado', null);"
+  },
+  {
+   "nome": "v4 o 'pode ter criado' some",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "typeof x.incerto === 'boolean' ? x.incerto : null",
+   "para": "x.incerto === true"
+  },
+  {
+   "nome": "v5 o que ele nem tentou some",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "l(h.nao_automatico).map(",
+   "para": "l(null).map("
+  },
+  {
+   "nome": "v6 as puladas saem sem o motivo",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "motivo: motivo(x.motivo) })));\n      return",
+   "para": "motivo: null })));\n      return"
   }
  ]
 }
