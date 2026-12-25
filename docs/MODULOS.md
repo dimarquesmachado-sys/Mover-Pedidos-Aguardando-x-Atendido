@@ -43,6 +43,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).
 - `lib/backup-estado.js` — a última cópia do `/data` e a última que deu certo, em disco; diz se o backup falhou ou parou (barra do admin, `/health`, conector).
 - `lib/backup-devolucoes.js` — recebe a cópia diária das tabelas do Devoluções e guarda no `/data`, conferida: é o que a tira do Supabase (o backup da noite a leva cifrada pro GitHub).
+- `lib/backup-fotos.js` — as fotos das devoluções fora do Supabase: cada uma vai uma vez, em pacote cifrado, pro GitHub privado, e só conta depois de voltar e abrir; no `/data` fica só o índice.
 - `lib/backup-prova.js` — prova que a cópia guardada restaura: baixa do GitHub, abre, restaura à parte e confere com o disco, o DRE e o Financeiro (toda noite, depois do backup).
 - `lib/bling-duplicatas.js` — procura venda importada duas vezes no Bling (mesmo número de venda em pedidos diferentes e sinais mais fracos).
 - `lib/canario-conserto.js` — reimporta no Bling, uma a uma, as poucas vendas do ML que o canário achou fora dele.

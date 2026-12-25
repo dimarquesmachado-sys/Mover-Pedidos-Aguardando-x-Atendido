@@ -328,6 +328,26 @@ async function baixarUltima(destino) {
   await pipeline(d.body, fs.createWriteStream(destino));
   return { nome: a.name, criada: a.created_at, tamanho: a.size };
 }
+/* 25/12: um pacote À PARTE do backup do /data (as fotos das devoluções, lib/backup-fotos): mesma cifra, mesmo repositório privado. A tag
+   não começa com o PREFIXO: a limpeza dos antigos não a alcança. Sempre cifrado — aqui não vale o BACKUP_SEM_CIFRA.
+   → { nome, voltar(destino) }: baixa de volta e abre */
+async function guardarPacote(arquivo, assunto) {
+  if (!estaConfigurado()) throw new Error('falta BACKUP_GITHUB_TOKEN');
+  const e = await CIFRA.cifrarArquivo(arquivo, chaveCifra());
+  try {
+    await conferirDestinoPrivado();
+    const tag = APELIDO + '-' + assunto; if (tag.startsWith(PREFIXO)) throw new Error('assunto inválido');
+    const release = await garantirRelease(tag);
+    await apagarAssetSeExiste(release, e.nome);
+    const a = await subirAsset(release, e.caminho, e.nome);
+    return { nome: e.nome, voltar: async (destino) => {
+      const d = await fetch(`${API}/repos/${REPO}/releases/assets/${a.id}`, { headers: headers({ Accept: 'application/octet-stream' }) });
+      if (!d.ok) throw new Error('GitHub respondeu ' + d.status + ' ao baixar');
+      await pipeline(d.body, fs.createWriteStream(destino + '.enc'));
+      try { await CIFRA.decifrarArquivo(destino + '.enc', chaveCifra(), destino); } finally { fs.rmSync(destino + '.enc', { force: true }); }
+    } };
+  } finally { fs.rmSync(e.caminho, { force: true }); }
+}
 let provando = null;   /* desde quando */
 async function provarRestauracao() {
   if (provando) return { ok: null, em_andamento: true, desde: provando };
@@ -433,7 +453,8 @@ function bootstrap() {
 }
 
 module.exports = {
-  _interno: { rodarBackup, provarRestauracao, baixarUltima, listarOQueEntra, conferirDestinoPrivado, gerarTar },   /* 15/11: pro teste */
+  _interno: { rodarBackup, provarRestauracao, baixarUltima, listarOQueEntra, conferirDestinoPrivado, gerarTar },
+  guardarPacote,   /* 15/11: pro teste */
   id: 'backup-github',
   nome: 'Backup do /data (GitHub)',
   /* a da noite: subiu a completa, prova que ela volta (a falha da prova não muda o resultado do backup: é dita à parte) */

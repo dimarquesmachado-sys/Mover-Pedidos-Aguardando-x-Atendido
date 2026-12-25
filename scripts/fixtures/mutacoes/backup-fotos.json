@@ -1,0 +1,80 @@
+{
+ "origem": "25/12/2026: as fotos das devoluções fora do Supabase",
+ "testes": [
+  "scripts/teste-backup-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "conta sem provar que voltou",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "await sha(path.join(dir, x.arquivo)) !== x.sha",
+   "para": "false"
+  },
+  {
+   "nome": "indice estragado vira vazio",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (e.code === 'ENOENT') return { fotos: {}, pacotes: [] }; throw e;",
+   "para": "return { fotos: {}, pacotes: [] };"
+  },
+  {
+   "nome": "indice sem forma passa",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (!d || typeof d.fotos !== 'object' || !d.fotos || !Array.isArray(d.pacotes)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "foto sem teto",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (bytes > MAX_FOTO || m.bytes + bytes > MAX_PACOTE)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "recebe no meio do pacote",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (guardando) throw new Recusa(409",
+   "para": "if (false) throw new Recusa(409"
+  },
+  {
+   "nome": "caminho vazio passa",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (!caminho || caminho.includes('\\ufffd') || Object.prototype.hasOwnProperty.call(Object.prototype, caminho))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "foto vazia passa",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (!bytes) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "falha some calada",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "erro = String((e && e.message) || e).slice(0, 200);",
+   "para": "erro = null;"
+  },
+  {
+   "nome": "a mesa fica depois",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "guardando = false; limpar();",
+   "para": "guardando = false;"
+  },
+  {
+   "nome": "o tmp do processo morto fica",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "if (n.startsWith(PREFIXO)) { try",
+   "para": "if (false) { try"
+  },
+  {
+   "nome": "sobe sem conferir o destino",
+   "arquivo": "backup-github/index.js",
+   "de": "  try {\n    await conferirDestinoPrivado();\n    const tag = APELIDO + '-' + assunto;",
+   "para": "  try {\n    const tag = APELIDO + '-' + assunto;"
+  },
+  {
+   "nome": "fotos sem a chave",
+   "arquivo": "lib/backup-devolucoes.js",
+   "de": "  if (!KEY) return nao(503",
+   "para": "  if (urlObj.pathname.includes('/fotos')) return (o.fotos || fotos()).tratar(req, '').then((r) => { json(res, 200, r); return true; });\n  if (!KEY) return nao(503"
+  }
+ ]
+}
