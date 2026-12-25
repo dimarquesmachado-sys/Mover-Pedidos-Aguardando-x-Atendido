@@ -62,6 +62,11 @@
    "nova": "    let _previstoMg = null;   /* o frete previsto do Magalu: o banco, as medidas e o nível são lidos 1× por rodada */\n",
    "velha": "",
    "porque": "idem: lido uma vez por rodada"
+  },
+  {
+   "nova": "        if (nl0 && require('./cancelados-empresa').cancelouNoMarketplace(canceladosMkt, nl0, (_D.LOJA_MKT || {})[String((p.loja && p.loja.id) || '')])) { _backfill.cancelados = (_backfill.cancelados||0) + 1; continue; }\n",
+   "velha": "        if (nl0 && canceladosMkt.has(nl0)) { _backfill.cancelados = (_backfill.cancelados||0) + 1; continue; }\n",
+   "porque": "25/12/2026 (Codex #1862): a marca do Magalu só cancela venda do canal dele"
   }
  ]
 }
