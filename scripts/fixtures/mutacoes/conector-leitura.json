@@ -441,6 +441,18 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "'canario-estado', null, { completo: '1' });",
    "para": "'canario-estado', null);"
+  },
+  {
+   "nome": "v4 o 'pode ter criado' some",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "pode_ter_criado: x.incerto === true",
+   "para": "pode_ter_criado: false"
+  },
+  {
+   "nome": "v5 o que ele nem tentou some",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "l(h.nao_automatico).map(",
+   "para": "l(null).map("
   }
  ]
 }

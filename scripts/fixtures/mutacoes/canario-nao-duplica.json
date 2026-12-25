@@ -141,6 +141,12 @@
    "arquivo": "lib/checkout/canario-empresa.js",
    "de": "=== '1' ? 200 : 20",
    "para": "=== '1' ? 20 : 20"
+  },
+  {
+   "nome": "n24 o registro não diz que é incerto",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "incerto ? { incerto: true } : {}",
+   "para": "{}"
   }
  ]
 }
