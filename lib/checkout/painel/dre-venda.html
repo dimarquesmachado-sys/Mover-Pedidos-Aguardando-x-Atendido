@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imposto da venda · {{NOME}}</title>
+<!--
+  O IMPOSTO DE UMA VENDA, POR ESTADO (25/12/2026 — docs/NORTE-DRE-PRESUMIDO.md, P6b), só admin. Digita o preço e vê quanto sobra depois do imposto em
+  cada estado, em cada período do Lucro Presumido (jan–fev × mar–dez). É simulação: a conta é de lib/dre-venda-imposto, e nada aqui muda o DRE nem anúncio.
+-->
+<style>
+  :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--noite);color:var(--texto);font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 40px}
+  .wrap{margin:0 auto;max-width:1160px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  .tit{display:flex;align-items:baseline;gap:10px;min-width:0} .top h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap} .top .empresa{color:var(--calmo)}
+  .top nav{margin-left:auto;display:flex;gap:14px} a{color:var(--girassol);text-decoration:none} a:hover{text-decoration:underline}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px} .barra label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  input,select{font:inherit;color:var(--texto);height:34px;border-radius:7px;border:1px solid var(--linha);background:var(--carta);padding:4px 8px} #preco{width:100px} #ipi{width:62px}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--girassol);outline-offset:-2px}
+  .lado{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start} #detalhe{position:sticky;top:10px}
+  .l{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));gap:8px;width:100%;padding:5px 6px;border:0;border-top:1px solid var(--linha);background:none;color:var(--texto);font:inherit;text-align:right;font-variant-numeric:tabular-nums;align-items:baseline}
+  button.l{cursor:pointer} button.l:hover{background:var(--carta2)} button.l[aria-expanded=true]{background:var(--carta2);box-shadow:inset 3px 0 var(--girassol)} .l>:first-child{text-align:left;font-weight:600} .l.t{border-top:0;color:var(--calmo);font-size:12px} .l small{color:var(--calmo);margin-left:5px}
+  .pior{color:var(--difere)} .melhor{color:var(--confere)} .sem{color:var(--pedido)}
+  .d{padding:2px 0} .d h2{font-size:15px;margin:0 0 4px;font-weight:600} .d .l{padding:4px 0;grid-template-columns:minmax(0,1.3fr) repeat(var(--n),minmax(0,1fr))} .d .l>:first-child{font-weight:400} .d .l.fim>*{font-weight:600!important} .d p{margin:6px 0 0;color:var(--calmo);font-size:13px} .dentro{display:none}
+  .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .nota{color:var(--calmo);font-size:13px;margin:6px 0 0}
+  @media (max-width:860px){
+    body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
+    .lado{grid-template-columns:minmax(0,1fr)} #detalhe{display:none} .dentro{display:block;background:var(--carta2);border-radius:0 0 8px 8px;padding:6px 8px 8px} .carta{padding:6px 8px} button.l{min-height:38px} .l small{display:none}
+    .barra{gap:8px 10px} input,select{font-size:16px;height:38px} #preco{width:92px} #ipi{width:56px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo"></div><div class="tit"><h1>DRE: imposto da venda</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a></nav></div>
+  <div class="barra" id="barra">
+    <label>Preço R$ <input type="text" id="preco" inputmode="decimal" maxlength="12" value="100,00" autocomplete="off"></label>
+    <select id="importado" aria-label="Origem do produto"><option value="1">Importado</option><option value="0">Nacional</option></select>
+    <label title="O percentual do produto na tabela do IPI. Vazio: fica fora da conta">IPI % <input type="text" id="ipi" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="vista" hidden><div class="lado"><section class="carta" id="lista"></section><section class="carta" id="detalhe"></section></div><p class="nota" id="nota"></p></div>
+</div>
+<script>
+'use strict';
+const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const reais = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pct = (v) => String(v).replace('.', ',') + '%', diaBR = (d) => d.split('-').reverse().join('/');
+/* "1.234,56" → centavos; "6,5" → 6.5. null: não é número */
+const centavos = (t) => { const s = t.trim(); return /^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(s) ? Math.round(+s.replace(/\./g, '').replace(',', '.') * 100) : null; };
+const percentual = (t) => { const s = t.trim(); return /^\d{1,2}([.,]\d{1,2})?$/.test(s) ? +s.replace(',', '.') : null; };
+let r = null, aberto = null, vez = 0, espera = null;
+function diz(t, erro){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (erro ? ' erro' : ''); }
+const nomeDe = (p) => (p.de === p.ate ? MESES[+p.de.slice(5) - 1] : MESES[+p.de.slice(5) - 1] + '–' + MESES[+p.ate.slice(5) - 1]);
+const dif = (x) => { const a = x.periodos[0], b = x.periodos[x.periodos.length - 1]; return x.periodos.length > 1 && a.ok && b.ok ? b.sobra - a.sobra : null; };
+const difHtml = (d) => (d === null ? '<span class="sem">sem dado</span>' : '<span class="' + (d < 0 ? 'pior' : d > 0 ? 'melhor' : '') + '">' + (d > 0 ? '+' : '') + reais(d) + '</span>');
+function detalhe(x){
+  const ps = x.periodos, ids = []; for (const p of ps) if (p.ok) for (const i of p.itens) if (!ids.some((y) => y[0] === i.id)) ids.push([i.id, i.nome]);
+  const linha = (nome, vs, c) => '<div class="l' + (c || '') + '"><span>' + esc(nome) + '</span>' + vs.map((v) => '<span>' + v + '</span>').join('') + '</div>';
+  const de = (p, id) => { const i = p.ok && p.itens.find((y) => y.id === id); return !p.ok ? '<span class="sem">sem dado</span>' : i ? reais(i.centavos) : '—'; };
+  return '<div class="d"><h2>Venda pra ' + x.uf + '</h2>' + linha('Em ' + r.ano, r.periodos.map(nomeDe), ' t') + ids.map(([id, nome]) => linha(nome, ps.map((p) => de(p, id)))).join('') +
+    linha('Imposto', ps.map((p) => (p.ok ? reais(p.total) : '<span class="sem">sem dado</span>')), ' fim') + linha('Sobra', ps.map((p) => (p.ok ? reais(p.sobra) : '<span class="sem">sem dado</span>')), ' fim') +
+    ps.map((p, i) => (p.ok ? '' : '<p class="sem">' + nomeDe(r.periodos[i]) + ': ' + esc(p.motivo) + '</p>') + (p.era ? '<p>Conta com ' + pct(p.interna) + ' em ' + x.uf + ' (até ' + diaBR(p.era.ate) + ' é ' + pct(p.era.interna) + ').</p>' : '')).join('') +
+    (x.uf === 'DF' || x.uf === 'MS' ? '<p>Neste estado o DIFAL pode sair maior: há fonte que diz que ele usa outra base. Confira na nota.</p>' : '') + '</div>';
+}
+function pintar(){
+  const n = r.periodos.length + (r.periodos.length > 1 ? 1 : 0), ufs = r.ufs.slice().sort((a, b) => { const p = (x) => { const y = x.periodos[x.periodos.length - 1]; return y.ok ? y.sobra : -Infinity; }; return p(a) - p(b) || (a.uf < b.uf ? -1 : 1); }), x = r.ufs.find((u) => u.uf === aberto);
+  $('lista').style.cssText = $('detalhe').style.cssText = '--n:' + n; $('detalhe').style.cssText = '--n:' + r.periodos.length;
+  $('lista').innerHTML = '<div class="l t"><span>' + r.ano + '</span>' + r.periodos.map((p) => '<span>Sobra ' + nomeDe(p) + '</span>').join('') + (r.periodos.length > 1 ? '<span>Diferença</span>' : '') + '</div>' + ufs.map((u) =>
+    '<button type="button" class="l" data-uf="' + u.uf + '" aria-expanded="' + (u.uf === aberto) + '"><span>' + u.uf + '</span>' + u.periodos.map((p) => '<span>' + (p.ok ? reais(p.sobra) + '<small>' + (r.preco ? (p.sobra / r.preco * 100).toFixed(1).replace('.', ',') + '%' : '') + '</small>' : '<span class="sem">sem dado</span>') + '</span>').join('') + (r.periodos.length > 1 ? difHtml(dif(u)) : '') + '</button>' +
+    (u.uf === aberto ? '<div class="dentro" style="--n:' + r.periodos.length + '">' + detalhe(u) + '</div>' : '')).join('');
+  $('detalhe').innerHTML = x ? detalhe(x) : '<p class="msg" style="margin:0">Toque num estado pra ver a conta.</p>';
+  $('nota').textContent = 'O que sobra do preço depois do imposto da venda pra consumidor final, saindo de SP. Ainda falta tirar o custo, a tarifa do canal e o frete. Não entram: o crédito da compra (de março em diante a CBS e o IBS que você pagou na compra abatem o da venda), IRPJ e CSLL, ST e produto com alíquota própria.' + (r.sem_ipi ? ' O IPI está fora da conta: se o produto tem, ponha o percentual (de março em diante ele é zero na regra geral).' : '');
+  $('vista').hidden = false;
+}
+async function buscar(){
+  const v = ++vez, preco = centavos($('preco').value), cru = $('ipi').value.trim(), ipi = cru ? percentual(cru) : null;
+  const nao = (t) => { $('vista').hidden = true; diz(t, true); };
+  if (!preco) { nao('O preço: escreva como 1.234,56'); return; } if (cru && ipi === null) { nao('O IPI: um percentual, como 6,5'); return; }
+  let j = null;
+  try { const q = await fetch(MOD + '/dre-venda-ler?preco=' + preco + '&importado=' + $('importado').value + (ipi === null ? '' : '&ipi=' + ipi), { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); try { j = await q.json(); } catch (e) { /* corpo vazio */ }
+    if (v !== vez) return; if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); }
+  catch (e) { if (v === vez) nao('Não calculou: ' + e.message); return; }
+  if (!j.periodos.length) { $('barra').hidden = true; nao('Esta conta é do Lucro Presumido, e a empresa não tem esse regime na Configuração.'); return; }
+  r = j; diz(''); pintar();
+}
+document.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 350); });
+document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button[data-uf]') : null; if (!b || !r) return; aberto = aberto === b.dataset.uf ? null : b.dataset.uf; pintar(); });
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
+buscar();
+</script>
+</body>
+</html>

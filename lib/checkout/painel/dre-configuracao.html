@@ -133,8 +133,8 @@
       <div id="ie-hist" hidden></div>
     </section>
     <section class="carta" id="carta-icms" hidden>
-      <div class="cab"><h2>ICMS de cada estado</h2><button type="button" data-acao="icms-historico" id="b-icms-hist" hidden>Histórico</button></div>
-      <p class="dica">A alíquota geral pra consumidor final, já preenchida pela lei de cada estado. Toque num estado pra ver a lei ou mudar.</p>
+      <div class="cab"><h2>ICMS de cada estado</h2><a href="{{PREFIXO}}/dre-venda">Conta de uma venda</a><button type="button" data-acao="icms-historico" id="b-icms-hist" hidden>Histórico</button></div>
+      <p class="dica">A alíquota geral pra consumidor final, já preenchida pela lei de cada estado. Toque num estado pra ver a lei ou mudar. O de SP fica acima, no ICMS próprio.</p>
       <div id="icms-ufs" class="ufs"></div>
       <div id="icms-muda" class="ie-muda" hidden><span id="icms-qual" class="cheia"></span><label>ICMS % <input type="text" id="icms-interna" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>FCP % <input type="text" id="icms-fcp" inputmode="decimal" maxlength="6" autocomplete="off"></label><label>desde <input type="date" id="icms-dia" min="2020-01-01" max="2099-12-31"></label><label class="motivo">motivo <input type="text" id="icms-motivo" maxlength="200" autocomplete="off" placeholder="ex.: a contabilidade informou"></label><span class="b"><button type="button" class="principal" data-acao="icms-salvar">Salvar</button><button type="button" data-acao="icms-padrao" id="b-icms-padrao">Voltar ao padrão</button></span></div>
       <div id="icms-msg" class="msg" role="status" aria-live="polite"></div>
@@ -336,7 +336,7 @@ function escolheuICMS(uf){
   desenharICMS();
 }
 function desenharICMS(){
-  $('icms-ufs').innerHTML = icms.ufs.map((x) => '<button type="button" data-acao="icms-uf" data-icms="' + x.uf + '" class="' + (x.editado ? 'editado' : '') + '" aria-pressed="' + (x.uf === icmsUF) + '">' + x.uf + '<small>' + pct(x.interna) + '%' + (x.fcp ? ' +' + pct(x.fcp) : '') + (x.muda ? ' →' : '') + '</small></button>').join('');
+  $('icms-ufs').innerHTML = icms.ufs.filter((x) => x.uf !== 'SP').map((x) => '<button type="button" data-acao="icms-uf" data-icms="' + x.uf + '" class="' + (x.editado ? 'editado' : '') + '" aria-pressed="' + (x.uf === icmsUF) + '">' + x.uf + '<small>' + pct(x.interna) + '%' + (x.fcp ? ' +' + pct(x.fcp) : '') + (x.muda ? ' →' : '') + '</small></button>').join('');
   const x = icms.ufs.find((u) => u.uf === icmsUF); $('icms-muda').hidden = !x;
   if (x) { $('icms-qual').innerHTML = '<b>' + x.uf + '</b> ' + icmsVale(x) + (x.editado ? ' <span class="selo">editado</span>' : '') + (x.muda ? ', em ' + diaBR(x.muda.de) + ' passa a ' + icmsVale(x.muda) : '') + ' <span>· ' + esc(x.lei) + (x.fcp_lista ? ' · alguns produtos têm mais FCP: confira na lista do estado' : '') + '</span>'; $('b-icms-padrao').hidden = !icms.mudancas.some((m) => m.uf === x.uf); }
   $('b-icms-hist').hidden = !icms.mudancas.length;
@@ -441,7 +441,7 @@ async function salvar(){
 }
 window.addEventListener('beforeunload', (ev) => { if (mexeu) { ev.preventDefault(); ev.returnValue = ''; } });
 /* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
-if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a, #carta-icms a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 api('/dre-config-ler').then(receber).catch((e) => { $('carregando').className = 'msg erro'; $('carregando').textContent = 'Não carregou: ' + e.message; });
 </script>
 </body>

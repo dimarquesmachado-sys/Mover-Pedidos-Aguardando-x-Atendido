@@ -160,7 +160,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       [false, [null, 'qtd_desconhecida'], 1, 0, 'esse produto não está na nota (ou não tem código no Bling)'], 'Codex A004: a sem quantidade também segura (e não se guarda)');
     ok(en.dispensarItem({ nota: '43', item: 1, quem: 'chefe' }));
     assert.strictEqual(nota(43).completa, true, 'dispensada: completa');
-    assert.strictEqual(nota(44).completa, false, 'a nota sem produto nenhum nunca fica "completa"');
+    assert.deepStrictEqual([nota(44), en.lista().ultima.detalhe_incompleto], [undefined, 'o detalhe da NF 044 não veio (veio sem os produtos)'], 'a nota que veio sem os produtos não é "lida": dita na rodada, e lida de novo (25/12, Codex A003)');
     /* 14/12 (revisão do Codex de 14/12, R01) O RECIBO: o guardado nasce sem recibo (com o envio e quem); o recibo da tela tira a
        marca; o envio que não está ali, ou que já tinha o recibo, não muda nada; a repetição não põe a marca de volta */
     assert.deepStrictEqual(nota(41).itens.map((it) => it.sem_recibo.map((x) => [x.envio, x.endereco, x.qtd, x.quem])),
@@ -560,7 +560,8 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       addEventListener(tp, f) { this.ouv[tp] = f; }, setAttribute() {}, getAttribute() { return null; }, focus() { this.focos++; }, select() {} });
     let ouvClique = null;
     const fetch = async (u, op) => {
-      const c = String(u).slice(marca.PREFIXO.length), corpo = op && op.body ? JSON.parse(op.body) : undefined;
+      const c = String(u).slice(marca.PREFIXO.length), corpo = op && op.body ? JSON.parse(op.body) : undefined;   /* (25/12: o `visto` do corpo tem teste próprio — teste-galpao-guardar-conferido.js) */
+      if (corpo) delete corpo.visto;
       pedidos.push({ c, corpo, metodo: (op && op.method) || 'GET' });
       const f = rotas[c.split('?')[0]];
       if (!f) throw new Error('Failed to fetch');
