@@ -336,7 +336,8 @@ async function mudarFecho(a){
   gravando = true; dizer(a === 'fechar-mes' ? 'fechando ' + mesBR(m) + '…' : 'reabrindo ' + mesBR(m) + '…');
   try { await api(a === 'fechar-mes' ? '/dre-fechar' : '/dre-reabrir', a === 'fechar-mes' ? { mes: m, visto: d.resultado.confirmado.lucro_liquido } : { mes: m, n: d.fechado.n, motivo: $('motivo').value }); }
   catch (e) { dizer((a === 'fechar-mes' ? 'Não fechou: ' : 'Não reabriu: ') + e.message, 'erro'); return; } finally { gravando = false; }
-  pedindo = false; guardados.delete(m); lancados.delete(m); if (mes === m) redesenhar();
+  pedindo = false; guardados.clear(); lancados.clear();   /* (o ajuste dos outros meses depende deste) */
+  if (mes === m) redesenhar();
 }
 /* o .zip do mês pra contabilidade: a planilha e os anexos (lib/dre-exportar) */
 async function exportar(){
