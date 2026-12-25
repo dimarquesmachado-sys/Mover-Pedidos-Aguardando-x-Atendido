@@ -6,10 +6,10 @@
  ],
  "mutacoes": [
   {
-   "nome": "a1 purga o pedido de data ilegivel",
+   "nome": "a1 (25/12, A158) sem data é velho",
    "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "      if (t && t < limite) {\n",
-   "para": "      if (t < limite) {\n"
+   "de": "      if (!t) { semData.push(id); continue; }\n",
+   "para": "      if (!t) semData.push(id);\n"
   },
   {
    "nome": "a2 a retencao do cache vira a do arquivo",
@@ -20,7 +20,7 @@
   {
    "nome": "a3 tira do manifesto sem apagar a pasta",
    "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "        try { fs.rmSync(path.join(CACHE_DIR, String(id)), { recursive: true, force: true }); } catch (e) {}\n",
+   "de": "        try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* (conferido abaixo) */ }\n",
    "para": ""
   },
   {
@@ -124,6 +124,36 @@
    "arquivo": "girassol-backup-offline/arquivo.js",
    "de": "module.exports = require('../lib/checkout/arquivo-empresa').criar({ empresa: 'girassol', base: require('./base') });\n",
    "para": "const _a = require('../lib/checkout/arquivo-empresa').criar({ empresa: 'girassol', base: require('./base') });\nmodule.exports = Object.assign({}, _a, { purgar: (m) => _a.purgar(m) });\n"
+  },
+  {
+   "nome": "a18 (A158) não pergunta ao pedido.json",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": " || quando((readJson(path.join(dir, 'pedido.json'), null) || {}).cacheado_em);",
+   "para": ";"
+  },
+  {
+   "nome": "a19 (A158) tira do manifesto a pasta que ficou no disco",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "        if (fs.existsSync(dir)) { naoSaiu.push(id); continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "a20 (A158) a data ilegível ou zero vale",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}/.test(v) && Date.parse(v)",
+   "para": "Date.parse(v || 0)"
+  },
+  {
+   "nome": "a21 (A158) não avisa",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "    if (semData.length) console.log(",
+   "para": "    if (false) console.log("
+  },
+  {
+   "nome": "a22 (A158) o conferido sem data volta a sair",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "quando(c && c.conferido_em) || quando(c && c.sincronizado_em);",
+   "para": "quando(c && c.conferido_em) || 1;"
   }
  ]
 }
