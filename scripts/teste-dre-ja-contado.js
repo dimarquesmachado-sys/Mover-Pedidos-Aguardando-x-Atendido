@@ -37,7 +37,10 @@ const id = (descricao, fornecedor) => { const r = JC.conferir({ descricao, forne
     const [linha, quer] = TEXTOS[cat];
     assert.strictEqual(_mlbCategoria(linha), cat, linha); assert.strictEqual(id(linha, 'Mercado Livre'), quer, linha); }
   for (const [t, quer] of [['Devolução Shopee', 'shopee-carteira'], ['Armazenagem FBS Shopee', 'shopee-carteira'], ['Antecipação Mercado Livre', 'comissao']]) assert.strictEqual(id(t), quer, t);
-  for (const t of ['DARE ICMS compra SC x SP', 'Devolução cliente, erro da expedição NF 513']) assert.strictEqual(id(t), null, t);
+  assert.strictEqual(id('Devolução cliente, erro da expedição NF 513'), null);
+  /* 25/12: o dono — "esse ICMS é o difal de uma compra de lâmpada": é custo da mercadoria. Pergunta, no Simples; no Presumido quem responde é a guia */
+  for (const t of ['DARE ICMS compra SC x SP', 'DARE ICMS - Fornecedor', 'DIFAL compra lâmpadas', 'Substituição tributária nota 10']) assert.strictEqual(id(t), 'icms-compra', t);
+  assert.strictEqual(JC.conferir({ descricao: 'DARE ICMS compra' }, true).id, 'guia-presumido'); assert.strictEqual(id('ICMS DIFAL Mercado Livre'), 'ml-imposto'); for (const t of ['Certidão da prefeitura, TFE', 'GNRE DIFAL MG', 'DIFAL da venda 123']) assert.strictEqual(id(t), null, t);
 
   /* ═══ C ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drejc-')), arq = DL.arquivo(dir), cfg = DC.padrao();
