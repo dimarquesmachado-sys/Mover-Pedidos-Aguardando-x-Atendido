@@ -1,0 +1,44 @@
+{
+ "origem": "25/12/2026: a vigia do ML Full perdeu 22 noites porque o disparo unico das 3h caia junto com o backup",
+ "testes": [
+  "test/ml-full-vigia-diaria.test.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 volta a ter uma chance so",
+   "arquivo": "index.js",
+   "de": "'0,30 3-5 * * *'",
+   "para": "'0 3 * * *'"
+  },
+  {
+   "nome": "v2 chance dentro do expediente",
+   "arquivo": "index.js",
+   "de": "'0,30 3-5 * * *'",
+   "para": "'0,30 3-8 * * *'"
+  },
+  {
+   "nome": "v3 agenda sem o uma-por-noite",
+   "arquivo": "index.js",
+   "de": "{ umaPorNoite: true }",
+   "para": "{}"
+  },
+  {
+   "nome": "v4 noite conferida roda de novo",
+   "arquivo": "ml-full.js",
+   "de": "(est.cobrir_desde > ate || est.tentada_ate === ate)",
+   "para": "(est.tentada_ate === ate)"
+  },
+  {
+   "nome": "v5 noite que nao fechou gasta a cota de novo",
+   "arquivo": "ml-full.js",
+   "de": "(est.cobrir_desde > ate || est.tentada_ate === ate)",
+   "para": "(est.cobrir_desde > ate)"
+  },
+  {
+   "nome": "v6 marca a noite como tentada sem ter comecado",
+   "arquivo": "ml-full.js",
+   "de": "if (r.ok) _salvarVigia(e, { ...est, tentada_ate: ate });",
+   "para": "_salvarVigia(e, { ...est, tentada_ate: ate });"
+  }
+ ]
+}

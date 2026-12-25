@@ -118,9 +118,12 @@ for (const emp of empresas) {
    importa o Full; a vigia confere toda madrugada a semana que terminou anteontem e
    deixa no ZIP (/ml-full/zip) o que faltar. Padrao: so a Girassol, 03:00 de Sao Paulo
    (fora do horario do galpao). Env: ML_FULL_VIGIA_EMPRESAS=girassol,amb,good pra
-   ampliar ("" = nenhuma); ML_FULL_VIGIA_CRON=off pra desligar ou outra expressao. */
+   ampliar ("" = nenhuma); ML_FULL_VIGIA_CRON=off pra desligar ou outra expressao.
+   25/12: de 04/12 a 25/12 ela nao comecou nenhuma noite. O node-cron so dispara se o processo estiver livre no SEGUNDO
+   marcado, e o backup do /data roda as 03:00:00 segurando o processo (tar sincrono): o disparo se perde, sem aviso. Um
+   reinicio nessa hora perde do mesmo jeito. Por isso sao varias chances, das 3h as 5h30, e `umaPorNoite` faz valer so uma. */
 {
-  const exprVigia = String(process.env.ML_FULL_VIGIA_CRON || '0 3 * * *').trim();
+  const exprVigia = String(process.env.ML_FULL_VIGIA_CRON || '0,30 3-5 * * *').trim();
   let empresasVigia = [];
   /* Codex #570 (P2): so empresas ATIVAS (EMPRESAS/SKIP_EMPRESAS ja aplicados em config/empresas) — a
      vigia chama ML/Bling e grava em /data, nao pode acordar loja que o deploy desligou. */
@@ -132,7 +135,7 @@ for (const emp of empresas) {
   } catch (e) { console.error('[ml-full] vigia: modulo nao carregou:', e && e.message); }
   if (exprVigia.toLowerCase() !== 'off' && empresasVigia.length && cron.validate(exprVigia)) {
     cron.schedule(exprVigia, () => {
-      try { console.log('[ml-full] vigia diaria:', JSON.stringify(require('./ml-full').vigiaDiaria(empresasVigia))); }
+      try { console.log('[ml-full] vigia diaria:', JSON.stringify(require('./ml-full').vigiaDiaria(empresasVigia, Date.now(), { umaPorNoite: true }))); }
       catch (e) { console.error('[ml-full] vigia diaria erro:', e && e.message); }
     }, { timezone: TZ });
     console.log(`  [ml-full] vigia diaria: ${exprVigia} (${TZ}) — ${empresasVigia.join(', ')}`);

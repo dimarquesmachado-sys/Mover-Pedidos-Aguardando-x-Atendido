@@ -1564,6 +1564,9 @@ function vigiaDiaria(empresas, agoraMs = Date.now(), opcoes = {}) {
     const est = _lerVigia(e);
     if (!est.cobrir_desde) { est.cobrir_desde = vigiaJanela(agoraMs).de; _salvarVigia(e, est); }   // memoria nasce na 1a tentativa, mesmo que pule
     const { de, ate } = vigiaJanela(agoraMs, est.cobrir_desde);
+    /* 25/12: o agendador chama várias vezes na madrugada (ver index.js) — a noite já conferida, ou já iniciada (a série se
+       refaz e se retoma sozinha), não começa de novo */
+    if (opcoes.umaPorNoite && (est.cobrir_desde > ate || est.tentada_ate === ate)) { out.push({ empresa: e, de, ate, ok: true, resultado: 'ja_rodou_nesta_noite' }); continue; }
     /* Codex #570 (P2): reinicio recente — a serie interrompida so existe no checkpoint e a retomada do
        boot (7 min) ainda nao rodou; iniciar outra aqui sobrescreveria o checkpoint. Pula; a memoria
        acima nao avanca, entao a janela de amanha cobre o que ficou. */
@@ -1572,6 +1575,7 @@ function vigiaDiaria(empresas, agoraMs = Date.now(), opcoes = {}) {
       if (j && j.interrompida && j.retomar_de) { out.push({ empresa: e, de, ate, ok: false, resultado: 'retomada_pendente_no_boot' }); continue; }
     }
     const r = iniciarSerie(e, de, ate, { passo: 2, teto: 200, respiroS: 60, origem: 'vigia' });
+    if (r.ok) _salvarVigia(e, { ...est, tentada_ate: ate });
     // serie ja rodando (manual ou a vigia de ontem ainda em passadas): pula — a memoria (cobrir_desde) nao avanca, a proxima janela alarga
     out.push({ empresa: e, de, ate, ok: !!r.ok, resultado: r.ok ? 'iniciada' : (r.resultado || r.erro || 'falhou') });
   }
