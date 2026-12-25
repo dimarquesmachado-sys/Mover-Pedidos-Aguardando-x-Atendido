@@ -65,6 +65,10 @@ const CERTO = { 1: 'cancelada', 2: 'valendo!', 3: 'devolvida 803', 4: 'devolvida
   hoje += 864e5; B.entrada(2, '2026-05-21', { contato: { id: 7002 }, xml: xml([CH(2)]) }); B.idas.length = 0; await N.conferir(); assert.strictEqual(jeito(N)[2], 'devolvida 802'); assert.ok(B.idas.filter((u) => u.startsWith('/nfe?')).every((u) => u.includes('dataEmissaoInicial=2026-04-30')), 'os meses já vistos inteiros não voltam');
   hoje += 12 * 864e5; B.idas.length = 0; await N.conferir(); assert.ok(B.idas.some((u) => u.includes('Inicial=2026-04-30')) && B.idas.some((u) => u.includes('Inicial=2026-05-31')), 'virou o mês: o que passou é visto inteiro uma vez'); hoje -= 13 * 864e5;
 
+  /* (Codex #1889) a rodada cortada antes do mês corrente não prova nada pra nota dele */
+  for (let teto = 4; teto < 16; teto++) { const c = bling(); c.venda(1, '2026-04-20'); c.venda(2, '2026-05-15'); c.entrada(2, '2026-05-18', { contato: { id: 7002 }, xml: xml([CH(2)]) }); const m = monta(c, [cancelado(1, '2026-04-20'), cancelado(2, '2026-05-15')]);
+    for (let i = 0; i < 12; i++) { hoje += 1000; const de = c.idas.length; await m.N.conferir({ leituras: teto }); const j = jeito(m.N), maio = c.idas.slice(de).filter((u) => u.includes('Inicial=2026-04-30')).length; assert.notStrictEqual(j[2], 'valendo!', 'teto ' + teto + ': a nota de maio foi devolvida'); if (j[1] === 'valendo!' && i === 0) assert.strictEqual(maio, 3, 'teto ' + teto + ': confirmou sem ver maio'); } }
+
   /* ═══ C: rodadas pequenas ═══ */
   for (const teto of [1, 3, 10, 20]) {
     const c = caso(), m = monta(c.B, c.P); let voltas = 0, falso = false;
@@ -100,7 +104,8 @@ const CERTO = { 1: 'cancelada', 2: 'valendo!', 3: 'devolvida 803', 4: 'devolvida
     const html = require('../lib/checkout/painel/dre-notas').renderizar({ LOGO: '/l', PREFIXO: '/g', NOME: 'G' }), js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')), els = {}, el = (i) => els[i] || (els[i] = { innerHTML: '', textContent: '', addEventListener() {} });
     const { canceladas } = new Function('document', 'location', 'history', 'addEventListener', 'fetch', js + '\nreturn { canceladas };')({ getElementById: el, body: { classList: { add() {}, remove() {} } } }, { search: '', pathname: '/' }, { replaceState() {} }, () => {}, () => new Promise(() => {}));
     const t = canceladas(j.canceladas).replace(/<[^>]+>/g, '|'); assert.ok(/4 notas ainda valendo, R\$ 48,00 fora 1 sem valor/.test(t) && /2 faltam conferir · 2 devolvidas · 2 canceladas · 1 sem nota · 1 em outra situação/.test(t), t.slice(0, 400)); assert.ok(/✓ devolvida \(803\)/.test(t) && /falta ver devolução/.test(t));
-    assert.strictEqual(canceladas(null) + canceladas({ total: 0 }), ''); assert.ok(/&lt;b&gt;/.test(canceladas({ erro: '<b>' }))); assert.ok(/nenhuma nota valendo até agora/.test(canceladas({ total: 1, valendo: 0, falta_conferir: 1, linhas: [] })));
+    assert.strictEqual(canceladas(null) + canceladas({ total: 0, ultimo: { avisos: [] } }), '');
+    { const a = canceladas({ total: 0, valendo: 0, falta_conferir: 0, linhas: [], ultimo: { avisos: ['a coleta <parada>'] } }); assert.ok(/⚠ Vendas canceladas no Magalu: nenhuma nota valendo até agora/.test(a) && /⚠ a coleta &lt;parada&gt;/.test(a), 'a fonte que faltou aparece, mesmo sem nenhum cancelado'); } assert.ok(/&lt;b&gt;/.test(canceladas({ erro: '<b>' }))); assert.ok(/nenhuma nota valendo até agora/.test(canceladas({ total: 1, valendo: 0, falta_conferir: 1, linhas: [] })));
     fs.writeFileSync(path.join(dir, NC.ARQ), '{'); assert.ok(/não consegui ler/.test((await le()).canceladas.erro), 'estragado é erro, e o resto da tela vem'); }
   pastas.forEach((x) => fs.rmSync(x, { recursive: true, force: true })); fim = true;
   console.log('ok — as notas dos cancelados: cancelada, devolvida ou valendo, sem dizer que vale antes de ver todas as devoluções');

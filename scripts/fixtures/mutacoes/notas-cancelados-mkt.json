@@ -8,8 +8,8 @@
   {
    "nome": "m1 diz valendo sem ver todos os meses",
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
-   "de": "if (falta.has(k) || mesesDe(l).some((m) => m !== mesDeHoje)) delete l.devolucao_conferida; else",
-   "para": ""
+   "de": "if (viuHoje.has(k) && !mesesDe(l).some((m) => m !== mesDeHoje)) l.devolucao_conferida = em; else delete l.devolucao_conferida;",
+   "para": "l.devolucao_conferida = em;"
   },
   {
    "nome": "m2 o XML que não abre conta como visto",
@@ -80,8 +80,8 @@
   {
    "nome": "m13 o mês passado é visto toda noite",
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
-   "de": "else if (m !== mesDeHoje) l.meses_vistos",
-   "para": "else if (false) l.meses_vistos"
+   "de": "viuHoje.add(k); else l.meses_vistos = [...new Set(",
+   "para": "viuHoje.add(k); else l.meses_nao = [...new Set("
   },
   {
    "nome": "m14 o pedido repetido some",
@@ -142,6 +142,18 @@
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
    "de": "if (v.refs.includes(l.nf_chave))",
    "para": "if (v.refs.length)"
+  },
+  {
+   "nome": "m24 confirma sem ver o mês corrente",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (viuHoje.has(k) && !mesesDe",
+   "para": "if (!mesesDe"
+  },
+  {
+   "nome": "m25 a fonte que faltou fica muda",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "if (!c.total && !av.length) return '';",
+   "para": "if (!c.total) return '';"
   }
  ]
 }
