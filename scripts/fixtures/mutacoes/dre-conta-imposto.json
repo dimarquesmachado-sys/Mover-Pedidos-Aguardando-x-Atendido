@@ -68,14 +68,14 @@
   {
    "nome": "m11 GNRE entra como despesa",
    "arquivo": "lib/dre-ja-contado.js",
-   "de": "REGRAS.concat(presumido ? [GUIA] : [])",
-   "para": "REGRAS"
+   "de": "REGRAS.concat(presumido ? [GUIA] : [COMPRA])",
+   "para": "REGRAS.concat(presumido ? [] : [COMPRA])"
   },
   {
    "nome": "m12 a regra vale no Simples",
    "arquivo": "lib/dre-ja-contado.js",
-   "de": "presumido ? [GUIA] : []",
-   "para": "[GUIA]"
+   "de": "REGRAS.concat(presumido ? [GUIA] : [COMPRA])",
+   "para": "REGRAS.concat([GUIA])"
   },
   {
    "nome": "m13 crédito da compra soma no lucro",

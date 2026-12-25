@@ -7,7 +7,7 @@
   {
    "nome": "o repasse não abate o motoboy (o bug)",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "((await _repasseFlex.daVenda(nl)) || 0)",
+   "de": "((await _repasseFlex.daVenda(nl, { dia: dataV, motoboy: _mbMl })) || 0)",
    "para": "0"
   },
   {
@@ -49,7 +49,7 @@
   {
    "nome": "repasse negativo vira custo",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "Math.max(0, s.c) / 100",
+   "de": "Math.max(0, s.r - s.e) / 100",
    "para": "s.c / 100"
   },
   {

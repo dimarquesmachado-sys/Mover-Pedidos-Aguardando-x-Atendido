@@ -1,0 +1,76 @@
+{
+ "origem": "25/12/2026 — o 📍 da peça no pedido aberto do checkout: as posições do WMS, não o texto cortado do Bling",
+ "testes": [
+  "scripts/teste-painel-separacao-wms.js",
+  "scripts/teste-painel-galpao.js",
+  "scripts/teste-painel-pedido-da-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 o pedido aberto não pergunta as posições",
+   "arquivo": "lib/checkout/painel/painel-pedido-da-tela.js",
+   "de": " posicoesDoPedido(ped);",
+   "para": ""
+  },
+  {
+   "nome": "q2 a peça volta a mostrar o texto do Bling",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "locDoPedidoHtml(u, pedidoAtual)",
+   "para": "('📍 '+esc(u.loc||''))"
+  },
+  {
+   "nome": "q3 o que não leu mostra o do Bling",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (ped && ped._posWmsErro) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "q4 lendo, mostra como fora do WMS",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "ped._posWms[u.sku] || [] : null;",
+   "para": "ped._posWms[u.sku] || [] : [];"
+  },
+  {
+   "nome": "q5 corta sem dizer quantas faltam",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "    (resto > 0 ? '<button",
+   "para": "    (false ? '<button"
+  },
+  {
+   "nome": "q6 o + não abre",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  t[id] = !t[id]; renderItens();",
+   "para": "  renderItens();"
+  },
+  {
+   "nome": "q7 abre em todas as peças",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "ped._posTodas && ped._posTodas[u._id]",
+   "para": "ped._posTodas && Object.keys(ped._posTodas).some((k) => ped._posTodas[k])"
+  },
+  {
+   "nome": "q8 redesenha o pedido trocado",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (pedidoAtual === ped) renderItens();",
+   "para": "  renderItens();"
+  },
+  {
+   "nome": "q9 sem o WMS consulta e muda",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "  if (!WMS_LIGADO || !ped) return;",
+   "para": "  if (!ped) return;"
+  },
+  {
+   "nome": "q10 o do Bling sem escape",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "'fora do WMS · Bling: ' + esc(doBling)",
+   "para": "'fora do WMS · Bling: ' + doBling"
+  },
+  {
+   "nome": "q11 o foco sai do bipe",
+   "arquivo": "lib/checkout/painel/painel-separacao-wms.js",
+   "de": "if (s) s.focus();   /* (o leitor",
+   "para": "/* (o leitor"
+  }
+ ]
+}

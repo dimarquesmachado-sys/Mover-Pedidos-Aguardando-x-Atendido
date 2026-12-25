@@ -733,6 +733,10 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     (relatorio-estoque-galpao › empresasDoGalpao, empresaDe, daEmpresa, empresasHtml; relatorio-parado-galpao › `empresa`;
     relatorios-galpao.)
   O custo, em todos, só pro admin.
+- 25/12 — **quem manda na localização é o WMS; o Bling é espelho**: "o WMS mandando e sendo o orientador pra todo resto, checkout,
+  separação, guarda de produto etc, aí OK. O Bling fica espelhado, mas é só segundo plano". O campo do Bling corta em 50 letras
+  ("…/+9"): nenhuma tela usa o texto dele no lugar das posições do WMS.
+- 25/12 — **a movimentação do WMS não se liga ao DRE**: "o custo da mercadoria (CMV) é etapa futura, combinada com a conversa do DRE".
 
 ## Passos 1+2 — o desenho
 
