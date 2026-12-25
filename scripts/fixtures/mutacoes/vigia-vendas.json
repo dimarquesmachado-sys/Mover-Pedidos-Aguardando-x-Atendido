@@ -1,0 +1,254 @@
+{
+ "origem": "25/12/2026: a venda contada duas vezes — a porta da troca do período e o vigia da madrugada, todos os canais, três empresas",
+ "testes": [
+  "scripts/teste-vigia-vendas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 a troca não limpa a cópia de fora",
+   "arquivo": "lib/checkout/troca-periodo-historico.js",
+   "de": "if (r.ok) r.copias =",
+   "para": "if (false) r.copias ="
+  },
+  {
+   "nome": "v2 limpa mesmo com a troca recusada",
+   "arquivo": "lib/checkout/troca-periodo-historico.js",
+   "de": "if (r.ok) r.copias =",
+   "para": "r.copias ="
+  },
+  {
+   "nome": "v3 não procura a direta do Magalu",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "g.canal === 'magalu' ? 'MG-' :",
+   "para": "g.canal === 'xx' ? 'MG-' :"
+  },
+  {
+   "nome": "v4 não procura a direta do ML",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "g.canal === 'ml' ? 'ML-' : null",
+   "para": "null"
+  },
+  {
+   "nome": "v5 mesmo número de outra venda da loja",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "(g.direta || g.loja === d.loja) && vale(d, g)",
+   "para": "vale(d, g)"
+  },
+  {
+   "nome": "v6 a de R$ 0,10 tira a certa",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "const vale = (fica, sai) => fica.valor >= sai.valor * 0.5;",
+   "para": "const vale = () => true;"
+  },
+  {
+   "nome": "v7 a janela de fora não tem limite",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "JANELA_FORA = 90",
+   "para": "JANELA_FORA = 900"
+  },
+  {
+   "nome": "v8 o outro sentido não existe",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "i < codigos.length; i += POR_VEZ",
+   "para": "i < 0; i += POR_VEZ"
+  },
+  {
+   "nome": "v9 no outro sentido, direta segura direta",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "const d = !g.direta && diretas.get(g.loja);",
+   "para": "const d = diretas.get(g.loja);"
+  },
+  {
+   "nome": "v10 só o primeiro lote é conferido",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "i < lista.length; i += POR_VEZ",
+   "para": "i < 1; i += POR_VEZ"
+  },
+  {
+   "nome": "v11 falha de leitura vira nada a tirar",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!l) throw new Error('não li o histórico fora do período');",
+   "para": "if (!l) return [];"
+  },
+  {
+   "nome": "v12 falha ao apagar conta como tirada",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!r || !r.ok) throw new Error('o banco",
+   "para": "if (false) throw new Error('o banco"
+  },
+  {
+   "nome": "v13 LU- não sai do número",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": ".replace(/^LU-/i, '')",
+   "para": ""
+  },
+  {
+   "nome": "v14 número curto identifica",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "s.length >= 6 ? s : ''",
+   "para": "s"
+  },
+  {
+   "nome": "v15 dois dias: fica o mais velho",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "maiorId(a) - maiorId(b)",
+   "para": "maiorId(b) - maiorId(a)"
+  },
+  {
+   "nome": "v16 dois dias com produtos diferentes some",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "maiorId(g) != null && iguais(g, ult) &&",
+   "para": "maiorId(g) != null &&"
+  },
+  {
+   "nome": "v17 sem id numérico escolhe",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "gs.every((g) => maiorId(g) != null && iguais",
+   "para": "gs.every((g) => iguais"
+  },
+  {
+   "nome": "v18 a direta só é achada pelo pacote",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (g.direta && g.direta !== g.loja) por",
+   "para": "if (false) por"
+  },
+  {
+   "nome": "v19 irmã do carrinho sai com o Bling pela metade",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "fica.valor >= soma * 0.95 &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "v20 dois no Bling sem produto em comum",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "h.numero !== g.numero && emComum(g, h)",
+   "para": "h.numero !== g.numero"
+  },
+  {
+   "nome": "v21 dois no Bling não aparece",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (numeros.size > 1)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v22 irmã com outro produto vira caso",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "const com = irmas.filter((g) => emComum(g, fica));",
+   "para": "const com = irmas;"
+  },
+  {
+   "nome": "v23 taxa maior não é vista",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "g.comissao > 1 && g.comissao > g.valor &&",
+   "para": "false &&"
+  },
+  {
+   "nome": "v24 frete caro vira erro",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "g.comissao > g.valor && !jaMostra",
+   "para": "g.comissao + g.frete > g.valor && !jaMostra"
+  },
+  {
+   "nome": "v25 o mesmo pedido aparece em dois avisos",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && !jaMostra.has(g.numero + '@' + g.dia)",
+   "para": ""
+  },
+  {
+   "nome": "v26 taxa de centavos vira erro",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "g.comissao > 1 && ",
+   "para": ""
+  },
+  {
+   "nome": "v27 apaga sem ver se a que fica existe",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "parte.filter((t) => t.fica.ids.every((x) => estao.has(String(x))))",
+   "para": "parte"
+  },
+  {
+   "nome": "v28 não guarda o antes",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (antes.length) guardar(",
+   "para": "if (false) guardar("
+  },
+  {
+   "nome": "v29 banco não apagou e diz que tirou",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!d || !d.ok) { r.falhas",
+   "para": "if (false) { r.falhas"
+  },
+  {
+   "nome": "v30 conserta sem pedir",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "q.consertar === true && plano",
+   "para": "plano"
+  },
+  {
+   "nome": "v31 não refaz os números guardados",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "res.tirou.tiradas && o.limparCache",
+   "para": "false"
+  },
+  {
+   "nome": "v32 período escolhido mexe no aviso",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "rotina = !q.de && !q.ate",
+   "para": "rotina = true"
+  },
+  {
+   "nome": "v33 já conferi não vale na noite seguinte",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "(a.cientes || []).filter((c) => chaves.has(c))",
+   "para": "[]"
+  },
+  {
+   "nome": "v34 a página seguinte não é lida",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "out.push(...l); if (l.length < 1000) return out;",
+   "para": "out.push(...l); return out;"
+  },
+  {
+   "nome": "v35 não li vira tudo certo",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!l) throw new Error('não li o histórico de vendas');",
+   "para": "if (!l) return out;"
+  },
+  {
+   "nome": "v36 parado nunca avisa",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "h == null ? !!a.erro_em : h > 50",
+   "para": "false"
+  },
+  {
+   "nome": "v37 duas conferências juntas",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (rodando) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "v38 a rota abre sem chave",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "kV = lerChaveAdmin(req, urlObj), sV",
+   "para": "kV = process.env.ADMIN_KEY, sV"
+  },
+  {
+   "nome": "v39 ver grava",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "consertar: cV === 'gravar'",
+   "para": "consertar: true"
+  },
+  {
+   "nome": "v40 a tela não escapa o número",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "esc(canal)+' '+esc(c.loja)",
+   "para": "esc(canal)+' '+c.loja"
+  },
+  {
+   "nome": "v41 a tela esconde o parado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(!n && !d.parado)",
+   "para": "!n"
+  }
+ ]
+}

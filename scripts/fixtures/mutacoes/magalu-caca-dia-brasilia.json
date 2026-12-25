@@ -59,16 +59,16 @@
    "para": "        } catch (e) { throw e; }\n        let arrV = null;"
   },
   {
-   "nome": "c10 o vizinho é só 1 dia pra trás… e nenhum pra frente",
+   "nome": "c10 o Bling de depois da janela não é visto",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "depois = _diaMl.diaSeguinte(_diaMl.diaSeguinte(ate));",
+   "de": "depois = longe(ate, 60);",
    "para": "depois = ate;"
   },
   {
-   "nome": "c11 a janela dos vizinhos alcança longe demais",
+   "nome": "c11 volta a olhar só 2 dias pra trás",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "const antes = _diaMl.diaAnterior(_diaMl.diaAnterior(de)),",
-   "para": "const antes = '2026-01-01',"
+   "de": "antes = longe(de, -60),",
+   "para": "antes = longe(de, -2),"
   },
   {
    "nome": "c12 o vizinho não tira a venda",

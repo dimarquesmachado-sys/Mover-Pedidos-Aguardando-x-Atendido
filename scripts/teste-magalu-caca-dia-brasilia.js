@@ -93,14 +93,14 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     const BASE = [{ numero_loja: 'Z1', numero_pedido: '7801', data_venda: '2026-12-08' },        // linha do Bling, véspera: segura
       { numero_loja: 'Z2', numero_pedido: 'MG-Z2', data_venda: '2026-12-10' },                    // cópia velha da caça: NÃO segura
       { numero_loja: 'Z3', numero_pedido: '7803', data_venda: '2026-12-09' },                     // dentro da janela: é assunto do jaTem
-      { numero_loja: 'Z4', numero_pedido: '7804', data_venda: '2026-12-05' },                     // longe (4 dias): não é vizinho
+      { numero_loja: 'Z4', numero_pedido: '7804', data_venda: '2026-11-05' },                     // 34 dias antes: longe, mas o código é de UMA venda (25/12)
       { numero_loja: 'Z5', numero_pedido: '7805' }];                                              // sem dia: não prova nada
     x = montar(P, BASE);
     r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set());
-    assert.deepStrictEqual(dias(r), ['Z2@2026-12-09', 'Z3@2026-12-09', 'Z4@2026-12-09', 'Z5@2026-12-09'], 'só a venda que o BLING já tem num dia vizinho fica de fora');
-    assert.strictEqual(r.ja_no_bling_vizinho, 1); assert.strictEqual(r.pedidos, 4);
+    assert.deepStrictEqual(dias(r), ['Z2@2026-12-09', 'Z3@2026-12-09', 'Z5@2026-12-09'], 'só a venda que o BLING já tem noutro dia fica de fora');
+    assert.strictEqual(r.ja_no_bling_vizinho, 2); assert.strictEqual(r.pedidos, 3);
     { const q = x.log.find((l) => /select=numero_loja,numero_pedido,data_venda/.test(l));
-      assert.ok(/empresa=eq\.amb&canal=eq\.magalu&data_venda=gte\.2026-12-07&data_venda=lte\.2026-12-11&numero_loja=in\./.test(q), 'a pergunta dos vizinhos: da empresa, só Magalu, 2 dias pra cada lado: ' + q);
+      assert.ok(/empresa=eq\.amb&canal=eq\.magalu&data_venda=gte\.2026-10-10&data_venda=lte\.2027-02-07&numero_loja=in\./.test(q), 'a pergunta dos vizinhos: da empresa, só Magalu, 60 dias pra cada lado: ' + q);
       assert.ok(x.log.findIndex((l) => l === q) < x.log.findIndex((l) => /financeiro-lote/.test(l)), 'os vizinhos saem ANTES de pedir o financeiro deles'); }
     /* sem venda nova, não pergunta nada à base */
     x = montar([DIA], []); r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['D1']));
