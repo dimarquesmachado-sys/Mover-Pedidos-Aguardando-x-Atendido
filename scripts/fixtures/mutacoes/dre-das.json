@@ -114,6 +114,12 @@
    "para": "if (false)"
   },
   {
+   "nome": "m20 não avisa da multa prevista",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "jaMulta.status === 'previsto'",
+   "para": "false"
+  },
+  {
    "nome": "m19 lê a data que não existe",
    "arquivo": "lib/dre-das.js",
    "de": " && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d",
