@@ -62,6 +62,9 @@ function pegarUsuario(req) {
   return auth.validarSessao(token);
 }
 
+/* 25/12/2026: o nome das empresas que entraram pelo contrato, pro seletor da tela (as três de sempre a tela já conhece) */
+function nomesDe(ids) { return Object.fromEntries((ids || []).filter((id) => dataMod.NOMES[id]).map((id) => [id, dataMod.NOMES[id]])); }
+
 // 28/08: resolve e AUTORIZA a empresa da requisicao (?empresa= contra as da sessao)
 function empresaDaSessao(urlObj, sess) {
   const pedida = (urlObj.searchParams.get('empresa') || '').toLowerCase();
@@ -164,6 +167,7 @@ function routes(readBody) {
           ['girassol', 'BLING_CLIENT_ID'],      /* nomes CONFERIDOS nos tokenManager de cada */
           ['good', 'GOOD_BLING_CLIENT_ID'],     /* empresa — os que eu tinha suposto estavam */
           ['ambtotal', 'AMB_BLING_CLIENT_ID'],  /* errados em 2 dos 3 */
+          ...dataMod.LISTA.filter((e) => e.envBling).map((e) => [e.id, e.envBling]),   /* 25/12: a empresa nova do contrato */
         ].filter(([, env]) => !!process.env[env]).map(([e]) => e),
         blingLogado: !!(tokens.access_token || tokens.refresh_token)
       });
@@ -182,7 +186,7 @@ function routes(readBody) {
       json(res, 200, {
         ok: true, token,
         usuario: r.usuario, perfil: r.perfil, nome: r.nome,
-        empresas: r.empresas,
+        empresas: r.empresas, nomesEmpresas: nomesDe(r.empresas),
         chaveMestra: false,
         expiraHoras: auth.SESSAO_HORAS
       });
@@ -208,7 +212,7 @@ function routes(readBody) {
         ok: true, usuario: sess.usuario,
         nome: u?.nome || sess.usuario,
         perfil: u?.perfil || 'admin',
-        empresas: sess.empresas,
+        empresas: sess.empresas, nomesEmpresas: nomesDe(sess.empresas),
         chaveMestra: false
       });
       return true;
@@ -253,7 +257,7 @@ function routes(readBody) {
     // ─ SKUs frágeis (GET público — extensão consulta aqui) ─
     if (method === 'GET' && p === '/fragil/api/skus') {
       /* GET continua PUBLICO (o alerta do checkout nao tem login).
-         ?empresa=girassol|good|ambtotal → a lista daquela empresa;
+         ?empresa=<id do contrato> → a lista daquela empresa;
          sem ?empresa (extensao antiga) → a UNIAO das 3, como era a lista unica. */
       const emp = (urlObj.searchParams.get('empresa') || '').toLowerCase();
       if (emp && !dataMod.EMPRESAS.includes(emp)) { json(res, 400, { erro: 'Empresa desconhecida: ' + emp }); return true; }

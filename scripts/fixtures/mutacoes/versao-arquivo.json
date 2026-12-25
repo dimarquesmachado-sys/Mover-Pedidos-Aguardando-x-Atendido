@@ -49,7 +49,7 @@
   {
    "nome": "b4 as Respostas rápidas sem trocar (a tela é uma só, na raiz — as pastas das lojas não têm HTML)",
    "arquivo": "respostas-rapidas/index.js",
-   "de": "function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')); }",
+   "de": "function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')).replace('{{LOJAS}}', LOJAS_VALIDAS.join(',')); }",
    "para": "function comVersao(arquivo) { return fs.readFileSync(arquivo, 'utf8'); }"
   },
   {

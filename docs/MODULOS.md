@@ -80,7 +80,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-presumido.js` — (23/12) a conta do IRPJ e da CSLL no Lucro Presumido (docs/NORTE-DRE-PRESUMIDO.md, P1): o adicional pela base, a presunção maior acima da quota do trimestre, a sobra dentro do ano, o acerto do 4º trimestre e a provisão do mês; pura, em inteiros.
 - `lib/dre-conta-imposto.js` — (24/12) a conta-corrente de cada imposto do Lucro Presumido: débito, crédito, saldo que passa de mês, guia paga (com a GNRE) e o que falta; as categorias fixas de guia e de crédito dos lançamentos (docs/NORTE-DRE-PRESUMIDO.md, P4b).
 - `lib/dre-exportar.js` — (24/12, D8) o mês do DRE pra contabilidade num .zip: a planilha (DRE, lançamentos, impostos, avisos) e os anexos.
-- `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão.
+- `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão; a diferença entra no 1º mês aberto como "Ajuste de MM/AAAA".
 - `lib/dre-ie.js` — (24/12) em que estados a empresa tem inscrição estadual e desde que dia, com o número (marcado na Configuração do DRE); separa o DIFAL das notas em GNRE por venda × guia do mês. Não muda o imposto.
 - `lib/dre-xml.js` — (24/12) lê o XML de um documento fiscal pro DRE (docs/NORTE-DRE-PRESUMIDO.md, P5a): NF-e item a item com o imposto destacado, cancelamento, CT-e com o tomador, nota de serviço nacional; sem CPF nem nome, recusa o que não fecha.
 - `lib/dre-notas-apurado.js` — (24/12) o imposto das vendas escrito nas notas (menos as devoluções) × o que a contabilidade apurou, com a diferença por imposto. Só compara: não muda o DRE.
@@ -160,6 +160,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/empresas/`
 
+- `lib/empresas/empresas-das-ferramentas.js` — as empresas das Respostas Rápidas e do Frágil, tiradas do contrato: as três de sempre e as que ele liga neste serviço (Codex A322).
 - `lib/empresas/ficha-toolbox.js` — a entrada da empresa na Toolbox (`toolbox-extensao/tb-empresas.js`), tirada do contrato: é o que `scripts/empresa.js toolbox` escreve (Codex A322).
 - `lib/empresas/registro.js` — registro canônico das empresas (o contrato): identidade, aliases, capacidades e prefixos de env, validado no boot; a seleção padrão deixa de fora a empresa que o contrato desliga neste serviço (`ativa_em`, Codex A328).
 
@@ -286,7 +287,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/magalu-frete-pacote.js` — frete previsto do pacote da Magalu enquanto o real não vem.
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
 - `lib/checkout/medida-produto.js` — a medida do produto do Bling (`dimensoes`, como veio) que o ciclo guarda no item, no componente do kit e no kit guardado (o 2º passo das ondas do WMS).
-- `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa.
+- `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa (as amostras do status saem sem dado do comprador).
 - `lib/checkout/ml-billing-retomada.js` — a rodada da releitura da fatura do ML em disco: o que um deploy interrompeu continua (pula os períodos feitos, segue os que faltam).
 - `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque. Anota a última tentativa de cada empresa (chave aceita / recusada / no que deu a entrega — nunca a chave nem o código), que o GET da rota e o conferidor de chaves mostram.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.

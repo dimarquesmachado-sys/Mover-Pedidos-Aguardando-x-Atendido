@@ -1,0 +1,81 @@
+{
+ "origem": "25/12/2026 — Codex A322: Respostas Rápidas e Frágil atendem a empresa do contrato",
+ "_nota": "lib/empresas/empresas-das-ferramentas e quem a usa",
+ "testes": [
+  "scripts/teste-empresa-ferramentas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 contrato ilegível derruba",
+   "arquivo": "lib/empresas/empresas-das-ferramentas.js",
+   "de": "    novas = [];\n",
+   "para": "    throw e;\n"
+  },
+  {
+   "nome": "f2 a desligada entra",
+   "arquivo": "lib/empresas/empresas-das-ferramentas.js",
+   "de": "registro.ativas().filter((e) =>",
+   "para": "registro.todas().map(registro.obter).filter((e) =>"
+  },
+  {
+   "nome": "f3 a GOOD vira GOOD nas Respostas",
+   "arquivo": "lib/empresas/empresas-das-ferramentas.js",
+   "de": "id === 'good' ? 'gimpo' : id",
+   "para": "id"
+  },
+  {
+   "nome": "f4 painel de qualquer nome",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": " && LOJAS.some((l) => l.instancia === matchLoja[1].toLowerCase())",
+   "para": ""
+  },
+  {
+   "nome": "f5 a tela não recebe as lojas",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": ".replace('{{LOJAS}}', LOJAS_VALIDAS.join(','))",
+   "para": ""
+  },
+  {
+   "nome": "f6 a nova herda os frágeis das três",
+   "arquivo": "fragil/data.js",
+   "de": "DO_LEGADO.includes(empresa) ? lerArquivo(DATA_FILE) : null",
+   "para": "lerArquivo(DATA_FILE)"
+  },
+  {
+   "nome": "f7 a nova entra na união da extensão antiga",
+   "arquivo": "fragil/data.js",
+   "de": "for (const emp of DO_LEGADO)",
+   "para": "for (const emp of EMPRESAS)"
+  },
+  {
+   "nome": "f8 sem login próprio da nova",
+   "arquivo": "fragil/auth.js",
+   "de": "'FRAGIL_USUARIOS_' + id.toUpperCase()",
+   "para": "'FRAGIL_USUARIOS_' + id"
+  },
+  {
+   "nome": "f9 a saúde não vê a nova",
+   "arquivo": "fragil/index.js",
+   "de": "dataMod.LISTA.filter((e) => e.envBling)",
+   "para": "dataMod.LISTA.filter((e) => false)"
+  },
+  {
+   "nome": "f10 sem o nome da nova",
+   "arquivo": "fragil/index.js",
+   "de": "filter((id) => dataMod.NOMES[id])",
+   "para": "filter((id) => false)"
+  },
+  {
+   "nome": "f11 sem o fiscal montado, usa outra conta",
+   "arquivo": "fragil/blingProdutos.js",
+   "de": "if (!pecas || !pecas.tokenManager) throw new Error('o Bling de ' + id + ' ainda não está ligado neste serviço');",
+   "para": "if (!pecas || !pecas.tokenManager) return { garantirToken: async () => 'outra-conta' };"
+  },
+  {
+   "nome": "f12 renova o token de outra",
+   "arquivo": "fragil/blingProdutos.js",
+   "de": "const { renovarToken } = tokens;",
+   "para": "const { renovarToken } = {};"
+  }
+ ]
+}
