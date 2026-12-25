@@ -60,7 +60,7 @@ const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + enc
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));
 const tam = (b) => (b >= MB ? (b / MB).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('pt-BR') + ' KB');
-let J = null, vez = 0, enviando = false, filtro = null, editando = null;   /* filtro: null (o ano) | { mes, linha? } | 'soltos' */
+let J = null, vez = 0, enviando = false, filtro = null, editando = null;   /* filtro: null (o ano) | { mes, chave? } (chave = origem|tipo, não a posição na lista) | 'soltos' */
 function diz(t, c){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (c ? ' ' + c : ''); }
 async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
@@ -75,15 +75,15 @@ function pintar(){
   /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
   const falta = J.quadro.reduce((s, l) => s + l.faltam.length, 0);
   let h = '<div class="cab"><b>' + (J.quadro.length ? 'O que chega todo mês' : 'Nada guardado em ' + J.ano) + '</b>' + (falta ? '<small style="color:var(--difere)">' + falta + (falta === 1 ? ' mês faltando' : ' meses faltando') + '</small>' : '') + '</div>';
-  h += J.quadro.map((l, k) => '<div class="q"><span class="n">' + esc(J.origens[l.origem]) + '<small>' + esc(J.tipos[l.tipo]) + '</small></span><span class="ms">' + l.meses.map((ids, i) => { const f = l.faltam.includes(i + 1), a = filtro && filtro.linha === k && filtro.mes === mesDe(i);
+  h += J.quadro.map((l, k) => '<div class="q"><span class="n">' + esc(J.origens[l.origem]) + '<small>' + esc(J.tipos[l.tipo]) + '</small></span><span class="ms">' + l.meses.map((ids, i) => { const f = l.faltam.includes(i + 1), a = filtro && filtro.chave === l.origem + '|' + l.tipo && filtro.mes === mesDe(i);
     return '<button type="button" data-l="' + k + '" data-m="' + i + '" class="' + (ids.length ? 'tem' : f ? 'falta' : '') + (a ? ' aqui' : '') + '" title="' + MESES[i] + ': ' + (ids.length ? ids.length + (ids.length === 1 ? ' arquivo' : ' arquivos') : f ? 'falta' : 'nada') + '" aria-label="' + esc(J.origens[l.origem] + ', ' + J.tipos[l.tipo] + ', ' + MESES[i] + ': ' + (ids.length ? ids.length + ' guardado' : f ? 'falta' : 'nada')) + '">' + LETRAS[i] + '</button>'; }).join('') + '</span></div>').join('');
   if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as faturas e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
   else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length ? ' <a href="#" id="versoltos">' + soltos.length + ' sem mês ou da empresa</a>' : '') + '</p>';
   $('quadro').innerHTML = h;
   /* a lista: o ano, um mês, ou os sem mês */
-  const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && (filtro.linha == null || (J.quadro[filtro.linha] && d.origem === J.quadro[filtro.linha].origem && d.tipo === J.quadro[filtro.linha].tipo))) : noAno;
+  const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && (filtro.chave == null || filtro.chave === d.origem + '|' + d.tipo)) : noAno;
   const ord = l.slice().sort((a, b) => (b.de || '').localeCompare(a.de || '') || Object.keys(J.origens).indexOf(a.origem) - Object.keys(J.origens).indexOf(b.origem) || a.nome.localeCompare(b.nome));
-  const tit = filtro === 'soltos' ? 'Sem mês e da empresa' : filtro ? mesBR(filtro.mes) + (filtro.linha != null && J.quadro[filtro.linha] ? ' · ' + J.origens[J.quadro[filtro.linha].origem] + ' · ' + J.tipos[J.quadro[filtro.linha].tipo] : '') : 'Tudo de ' + J.ano;
+  const tit = filtro === 'soltos' ? 'Sem mês e da empresa' : filtro ? mesBR(filtro.mes) + (filtro.chave != null && J.quadro.some((lq) => lq.origem + '|' + lq.tipo === filtro.chave) ? ' · ' + J.origens[filtro.chave.split('|')[0]] + ' · ' + J.tipos[filtro.chave.split('|')[1]] : '') : 'Tudo de ' + J.ano;
   $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
     (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
   const t = J.tirados; $('tirados').hidden = !t.length;
@@ -111,7 +111,7 @@ document.addEventListener('click', (e) => {
   if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }
   else if (b.id === 'limpar') { filtro = null; pintar(); }
   else if (b.id === 'desiste') { editando = null; pintar(); }
-  else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = +b.dataset.l; filtro = filtro && filtro.mes === m && filtro.linha === l ? null : { mes: m, linha: l }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
+  else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), q = J.quadro[+b.dataset.l], ch = q ? q.origem + '|' + q.tipo : null; filtro = filtro && filtro.mes === m && filtro.chave === ch ? null : { mes: m, chave: ch }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
   else if (b.dataset.ed) { editando = b.dataset.ed; pintar(); }
   else if (b.dataset.tirar) { const d = acha(b.dataset.tirar); manda({ id: d.id, rev: d.rev, acao: 'tirar' }, 'tirado da lista: continua guardado, e volta por "arquivos tirados"'); }
   else if (b.dataset.voltar) { const d = acha(b.dataset.voltar); manda({ id: d.id, rev: d.rev, acao: 'voltar' }, 'voltou pra lista'); }
