@@ -322,6 +322,18 @@
    "arquivo": "lib/estoque-foto-cadastro.js",
    "de": "l.sort((a, b) => a[0] - b[0] || a[1] - b[1])",
    "para": "l"
+  },
+  {
+   "nome": "cadastro: outra unidade vira centímetro",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "d && d.u === 1 ?",
+   "para": "d ?"
+  },
+  {
+   "nome": "cadastro: o peso arredonda pro grama",
+   "arquivo": "lib/estoque-foto-cadastro.js",
+   "de": "kg: pesoDe(p.pesoBruto) ||",
+   "para": "kg: Math.round(pesoDe(p.pesoBruto) * 1000) / 1000 ||"
   }
  ]
 }
