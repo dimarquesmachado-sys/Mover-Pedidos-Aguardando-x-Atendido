@@ -2,3 +2,6 @@ node_modules/
 .t
 # estado do porteiro do Bling gravado em execucao (testes/servidor) — nao e codigo (20/10: entrou num commit da automacao)
 bling-ritmo-estado.json
+# 25/12/2026 (Codex, item 19): o repositorio e publico — relatorio de vendas real nunca entra (vai pro Financeiro da empresa)
+magalu-oauth/carga/
+magalu-oauth/relatorios/
