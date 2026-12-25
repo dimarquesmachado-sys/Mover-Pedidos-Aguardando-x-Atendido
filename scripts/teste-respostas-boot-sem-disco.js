@@ -12,6 +12,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
+const { portaDeTeste } = require('./_porta-de-teste');
 const raiz = path.join(__dirname, '..');
 
 const get = (porta, p) => new Promise((ok) => {
@@ -23,7 +24,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'respostas-sem-disco-'));
   const arquivo = path.join(tmp, 'nao-e-pasta');
   fs.writeFileSync(arquivo, 'x');
-  const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(39000 + Math.floor(Math.random() * 900)), RESPOSTAS_DATA_DIR: path.join(arquivo, 'respostas-rapidas') });
+  const env = Object.assign({}, process.env, { ADMIN_KEY: 'adm-teste', PORT: String(await portaDeTeste()), RESPOSTAS_DATA_DIR: path.join(arquivo, 'respostas-rapidas') });
   const EMP = [['girassol-backup-offline', 'GIRABKP_CACHE_DIR'], ['amb-checkout-offline', 'AMBBKP_CACHE_DIR'], ['good-checkout-offline', 'GOODBKP_CACHE_DIR']];
   for (const [, v] of EMP) { env[v] = path.join(tmp, v); fs.mkdirSync(path.join(env[v], '123'), { recursive: true }); fs.writeFileSync(path.join(env[v], '123', 'pedido.json'), JSON.stringify({ id: 123, numero: 123, cliente: 'CLIENTE SINTETICO', itens: [] })); }
   env.TIKTOK_CACHE_DIR = path.join(tmp, 'tiktok'); fs.mkdirSync(env.TIKTOK_CACHE_DIR, { recursive: true });

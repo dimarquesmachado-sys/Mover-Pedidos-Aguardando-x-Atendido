@@ -65,8 +65,7 @@ const plano = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v instanceof Set ? 
     ['listarNoMarketplace ml', (X) => X.listarNoMarketplace('ml', 1760000000, 1760086400)],
     ['listarNoMarketplace shopee', (X) => X.listarNoMarketplace('shopee', 1760000000, 1760086400)],
     ['listarNoMarketplace tiktok', (X) => X.listarNoMarketplace('tiktok', 1760000000, 1760086400)],
-    /* conserto: uma venda do ML que JÁ está no Bling (reconferida → pulada) e uma que não está (reimporta pelo importador) */
-    ['consertar', (X) => X.consertar({ ok: true, alertas: [{ canal: 'ml', faltando: 2, gravidade: 'leve' }], por_canal: { ml: { exemplos: ['2000000000000001', '2000000000000077'] } } })],
+    /* 25/12: o conserto saiu da comparação — ele mudou de propósito (Codex A044/A049) e tem prova própria: scripts/teste-canario-nao-duplica.js */
   ];
   const esperado = {
     'listarNoMarketplace ml': [{ id: '2000000000000001', apelidos: ['2000000000000001', '3000000000000005'] }, { id: '2000000000000003', apelidos: ['2000000000000003'] }],
@@ -81,7 +80,7 @@ const plano = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v instanceof Set ? 
     assert.ok(!(rb && rb.erro), nome + ': caiu no erro em vez de exercitar o caminho de sucesso: ' + JSON.stringify(rb));
   }
   assert.ok(b.log.some(l => l[0] === 'tiktok' && l[2] === 'girassol'), 'o TikTok não foi chamado com a conta da empresa');
-  assert.ok(a.log.some(l => l[0] === 'importar') && a.log.some(l => l[0] === 'shopee') && a.log.some(l => /orders\/search/.test(l[1] || '')), 'o cenário não exercitou os adaptadores (Bling, ML, Shopee e o importador do conserto): ' + JSON.stringify(a.log).slice(0, 300));
+  assert.ok(a.log.some(l => l[0] === 'shopee') && a.log.some(l => /orders\/search/.test(l[1] || '')), 'o cenário não exercitou os adaptadores (Bling, ML e Shopee): ' + JSON.stringify(a.log).slice(0, 300));
   assert.deepStrictEqual(b.log, a.log, 'a peça fez chamadas diferentes do bloco original');
 
   // bordas nas outras empresas: sem módulo da Shopee, o canal fica de fora; sem importador, o conserto só avisa

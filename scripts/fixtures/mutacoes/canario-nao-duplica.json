@@ -1,0 +1,134 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex A044/A049: o conserto do canário não cria pedido em dobro",
+ "testes": [
+  "scripts/teste-canario-nao-duplica.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 a irmã do carrinho vira outra tentativa",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      for (const o of ordens) if (!vistas.has(o)) vistas.set(o, venda);\n",
+   "para": ""
+  },
+  {
+   "nome": "n2 sem saber o carrinho, cria",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      if (!ordens.includes(venda)) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "n3 exceção na reconferência vira 'não está'",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "catch (e) { ja = 'nao_sei'; }",
+   "para": "catch (e) { ja = 'nao'; }"
+  },
+  {
+   "nome": "n4 'não sei' deixa criar",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      if (ja !== 'nao') {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "n5 a tentativa anterior não vale",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      if (antes) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "n6 registro ilegível vira nunca tentou",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      if (!tent) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "n7 cria sem gravar a tentativa",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "      if (!gravarTentativa(ctx.cacheDir, chave, reg)) {",
+   "para": "      if (gravarTentativa(ctx.cacheDir, chave, reg) && false) {"
+  },
+  {
+   "nome": "n8 a resposta perdida libera outra",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "        const incerto = !r || r.incerto === true;",
+   "para": "        const incerto = false;"
+  },
+  {
+   "nome": "n9 a recusa certa prende",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "incerto ? Object.assign({}, reg, { estado: 'incerto' }) : null);",
+   "para": "Object.assign({}, reg, { estado: 'incerto' }));"
+  },
+  {
+   "nome": "n10 o zero volta pros 5",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "Math.max(0, Number(ctx.maxAuto)) : 5;",
+   "para": "(Number(ctx.maxAuto) || 5) : 5;"
+  },
+  {
+   "nome": "n11 duas rodadas juntas",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "  if (_rodando.has(ctx.cacheDir)) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "n12 a janela volta aos 10 dias",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "desde < dez ? desde : dez",
+   "para": "dez"
+  },
+  {
+   "nome": "n13 só olha a loja do mapa",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "for (const set of Object.values(mapa || {})) if (numeros",
+   "para": "for (const set of [(mapa || {})[canal] || new Set()]) if (numeros"
+  },
+  {
+   "nome": "n14 só olha a própria venda",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "        const numeros = (op && op.numeros) || [String(venda)];",
+   "para": "        const numeros = [String(venda)];"
+  },
+  {
+   "nome": "n15 página sem lista é o fim",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "      if (!Array.isArray(arr) || arr.some((pd) => !pd || typeof pd !== 'object')) throw",
+   "para": "      if (!arr) break; if (false) throw"
+  },
+  {
+   "nome": "n16 ML fora vira venda sozinha",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "        if (!rp || rp.erro) return null;",
+   "para": "        if (!rp || rp.erro) return { pack: null, ordens: [String(venda)] };"
+  },
+  {
+   "nome": "n17 depois do envio, erro sem recusa libera",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "e.nadaEscrito = !passo.enviou || e.recusado === true;",
+   "para": "e.nadaEscrito = e.recusado !== false;"
+  },
+  {
+   "nome": "n18 503 no POST é recusa certa",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "resp.status >= 400 && resp.status < 500 && resp.status !== 408",
+   "para": "true"
+  },
+  {
+   "nome": "n19 o 408 é recusa certa",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": " && resp.status !== 408 }",
+   "para": " }"
+  },
+  {
+   "nome": "n20 aceito sem corpo vira erro",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "(await criarPedido(blingToken, payload)) || {};",
+   "para": "(await criarPedido(blingToken, payload));"
+  },
+  {
+   "nome": "n21 a marca do envio não sobe",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    passo.enviou = true;\n",
+   "para": ""
+  }
+ ]
+}
