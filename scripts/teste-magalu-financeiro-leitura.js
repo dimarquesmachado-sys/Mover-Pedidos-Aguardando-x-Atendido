@@ -9,7 +9,8 @@
      B. a rota /magalu/financeiro-lote e a sonda /magalu/financeiro (magalu-oauth.tratar), nas três empresas;
      C. o dashboard do dia (lib/checkout/vendas-dia): o frete da venda é a coparticipação, o 'real' lido pelo campo errado é
         relido, zero liquidado é real, a prévia segue provisória;
-     D. o banco de frete por SKU aprendido do campo errado é posto de lado uma vez (lib/checkout/magalu-frete). */
+     D. o banco de frete por SKU aprendido do campo errado é posto de lado uma vez (lib/checkout/magalu-frete);
+     E. o painel (lib/checkout/painel/dashboard.html, a tela das três): o zero liquidado é o frete do pedido. */
 const assert = require('assert');
 const os = require('os');
 const path = require('path');
@@ -230,6 +231,30 @@ function chamar(caminho) {
     /* leitura/gravação que LANÇA também é falha, nunca "já feito" */
     const p4 = require('../lib/checkout/magalu-frete').criar({ CACHE_DIR: '/x', blingGet: async () => null, resolverProdutoPorSku: async () => null, readJson: () => { throw new Error('disco'); }, writeJson: () => true });
     assert.strictEqual(p4.magaluFreteSkuSanear(), 'falhou', 'exceção → falhou');
+  }
+
+  /* ═══ E — o painel (a tela de produção das três): o zero LIQUIDADO da Magalu é o frete do pedido (Codex, #1741) ═══ */
+  {
+    const T = require('./_tela-empresa');
+    const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+    const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei ' + oQue + ' na tela'); return js.slice(a, b); };
+    const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não achei ' + oQue + ' na tela'); return m[0]; };
+    for (const emp of ['girassol', 'good', 'ambtotal']) {
+      const js = scriptDe(T.telaDaEmpresa(emp));
+      const frete = new Function('CFG', [linha(js, /^const DEFAULT_FLEX = [^\n]+$/m, 'o DEFAULT_FLEX'), linha(js, /^const flexDe = [^\n]+(?:\n[^\n]+)*?\n};$/m, 'o flexDe'),
+        linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey'),
+        recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete (freteDoPedido)')].join('\n') + '\nreturn freteDoPedido;')({ taxas: {}, aliquotas: {}, flex: {} });
+      const so = (r) => [r.frV, r.frFonte, r.paraMC, r.embutido];
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', mag_frete_copart: 0, mag_frete_fonte: 'real', frete_mkt: 12.90, renda_canal: 37.60 })), [0, 'magalu', 0, 0],
+        emp + ': liquidado sem coparticipação — o frete é ZERO da Magalu; os R$ 12,90 do Bling (o frete do comprador) NÃO saem da margem');
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', mag_frete_copart: 0, mag_frete_fonte: 'real' })), [0, 'magalu', 0, 0], emp + ': …e sem frete do Bling não fica "aguardando" (frV 0, não null)');
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', mag_frete_copart: 0, mag_frete_fonte: 'sem', frete_mkt: 12.90 })), [12.90, 'bling', 12.90, 0], emp + ': zero que NÃO é do financeiro (sem estimativa) segue como antes');
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', mag_frete_copart: null, mag_frete_fonte: 'real' })), [null, null, 0, 0], emp + ': sem valor nenhum não vira zero');
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', frete_mkt: 12.90 })), [12.90, 'bling', 12.90, 0], emp + ': venda sem o financeiro segue como antes');
+      assert.deepStrictEqual(so(frete({ marketplace: 'magalu', mag_frete_copart: 145.90, mag_frete_fonte: 'real', frete_mkt: 239.90, renda_canal: 1458.32 })), [145.90, 'magalu', 0, 145.90],
+        emp + ': com coparticipação, segue como antes (exibe R$ 145,90; a renda do portal já vem líquida dela)');
+      assert.deepStrictEqual(so(frete({ marketplace: 'shopee', mag_frete_copart: 0, mag_frete_fonte: 'real', frete_mkt: 7 })), [7, 'bling', 7, 0], emp + ': só a Magalu');
+    }
   }
 
   console.log('ok — a leitura do financeiro do Magalu: a coparticipação é SHIPPING_SHARE (R$ 145,90 e R$ 2,72, os dois pedidos reais), o frete do comprador fica fora do repasse (R$ 1.458,32 e R$ 50,13, o líquido do portal), nas rotas e no dashboard do dia das três empresas; a prévia não vira zero, o zero liquidado é real, o \'real\' antigo é relido e o banco por SKU recomeça');

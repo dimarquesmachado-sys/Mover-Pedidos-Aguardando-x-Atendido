@@ -346,6 +346,30 @@
    "arquivo": "lib/checkout/magalu-frete.js",
    "de": "try { return require('fs').existsSync(arq); } catch (e) { return true; }",
    "para": "try { return false; } catch (e) { return true; }"
+  },
+  {
+   "nome": "o painel ignora o zero liquidado da Magalu",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) { frV = 0; frFonte = 'magalu'; }",
+   "para": "else if (false) { frV = 0; frFonte = 'magalu'; }"
+  },
+  {
+   "nome": "o painel aceita zero de qualquer fonte",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {",
+   "para": "else if (ck==='magalu' && num(h.mag_frete_copart)===0) {"
+  },
+  {
+   "nome": "o painel trata sem valor como zero",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {",
+   "para": "h.mag_frete_fonte==='real' && !num(h.mag_frete_copart)) {"
+  },
+  {
+   "nome": "o zero liquidado vale pra qualquer canal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {",
+   "para": "else if (h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) {"
   }
  ]
 }
