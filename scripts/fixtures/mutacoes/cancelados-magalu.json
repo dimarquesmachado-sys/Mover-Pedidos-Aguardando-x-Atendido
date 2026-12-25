@@ -32,8 +32,8 @@
   {
    "nome": "m5 o cofre não entra",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": ".cancelados(c.loja)) codigos.add(x);",
-   "para": ".cancelados(c.loja)) void x;"
+   "de": "for (const x of cofre.cancelados(loja)) poe(",
+   "para": "for (const x of cofre.cancelados(loja)) void ("
   },
   {
    "nome": "m6 a coleta que não leu fica muda",
@@ -140,8 +140,8 @@
   {
    "nome": "m23 a venda gravada com o LU- fica",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": "const numeros = [...codigos].concat(",
-   "para": "const numeros = [...codigos]; void [].concat("
+   "de": ", /^\\d+$/.test(cod) ? 'LU-' + cod : []",
+   "para": ""
   },
   {
    "nome": "m24 cancela o finalizado de outro canal",

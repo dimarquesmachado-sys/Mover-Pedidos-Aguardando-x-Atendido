@@ -1,0 +1,147 @@
+{
+ "origem": "As notas das vendas que o Magalu cancelou (25/12/2026)",
+ "_nota": "lib/checkout/notas-cancelados-mkt, o ligador, a rota e a tela",
+ "testes": [
+  "scripts/teste-notas-cancelados-mkt.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 diz valendo sem ver todos os meses",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (falta.has(k) || mesesDe(l).some((m) => m !== mesDeHoje)) delete l.devolucao_conferida; else",
+   "para": ""
+  },
+  {
+   "nome": "m2 o XML que não abre conta como visto",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (!v.refs) { vistas = false; continue; }",
+   "para": "if (!v.refs) continue;"
+  },
+  {
+   "nome": "m3 a devolução cancelada vale",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "Number(d.tipo) !== 0 || !SIT_VALENDO.has(situacao(d))",
+   "para": "Number(d.tipo) !== 0"
+  },
+  {
+   "nome": "m4 lê a nota de todo mundo",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "(!i && !doc) || (!c.contato && !c.doc)",
+   "para": "true || (!c.contato && !c.doc)"
+  },
+  {
+   "nome": "m5 só o contato, não o documento",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": " || (!!doc && doc === c.doc)",
+   "para": ""
+  },
+  {
+   "nome": "m6 a lista pela metade vira não achei",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (!Array.isArray(l)) { presa = presa || 'o Bling respondeu sem a lista'; return null; }",
+   "para": "if (!Array.isArray(l)) return tudo;"
+  },
+  {
+   "nome": "m7 fora do Bling na primeira",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "TENTATIVAS_ACHAR = 3",
+   "para": "TENTATIVAS_ACHAR = 1"
+  },
+  {
+   "nome": "m8 passa do teto",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "const da = !presa && gastas + n <= teto;",
+   "para": "const da = !presa;"
+  },
+  {
+   "nome": "m9 não para quando o Bling cai",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "presa = 'o Bling respondeu ' + ((r && r.status) || 'nada'); return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "m10 roda no horário do galpão",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (noGalpao()) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m11 duas ao mesmo tempo",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (rodando) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m12 a final é lida de novo",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "filter((k) => !FINAIS.has(reg.linhas[k].estado))",
+   "para": "filter(() => true)"
+  },
+  {
+   "nome": "m13 o mês passado é visto toda noite",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "else if (m !== mesDeHoje) l.meses_vistos",
+   "para": "else if (false) l.meses_vistos"
+  },
+  {
+   "nome": "m14 o pedido repetido some",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "for (const v of achados) if (!reg.linhas[v.id])",
+   "para": "for (const v of achados.slice(0, 1)) if (!reg.linhas[v.id])"
+  },
+  {
+   "nome": "m15 estragado vira vazio",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "throw new Error('o registro das notas dos cancelados está estragado');",
+   "para": "return { rodou_em: null, buscas: {}, linhas: {} };"
+  },
+  {
+   "nome": "m16 sempre começa pelo mesmo mês",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "meses[(i + reg.volta - 1) % meses.length]",
+   "para": "meses[i]"
+  },
+  {
+   "nome": "m17 guarda o comprador",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "l.estado = s === 2 ?",
+   "para": "l.doc = soDig(n.contato && n.contato.numeroDocumento); l.estado = s === 2 ?"
+  },
+  {
+   "nome": "m18 a soma conta a que falta conferir",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "valor_valendo: soma(certas)",
+   "para": "valor_valendo: soma(valendo)"
+  },
+  {
+   "nome": "m19 a conferência que falha derruba a varredura",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "catch (e) { console.error('[CANCEL] notas dos cancelados: ' + String((e && e.message) || e).slice(0, 160)); }",
+   "para": "finally { void 0; }"
+  },
+  {
+   "nome": "m20 o dia da compra em UTC",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "diaSP(String(r.comprado_em || ''))",
+   "para": "String(r.comprado_em || '').slice(0, 10)"
+  },
+  {
+   "nome": "m21 estragado some da tela",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "canceladas = { erro: 'não consegui ler a conferência das notas canceladas' };",
+   "para": "canceladas = null;"
+  },
+  {
+   "nome": "m22 a tela dá como valendo a que falta conferir",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "l.estado === 'valendo' && !certa ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m23 a devolução vista de outra venda",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (v.refs.includes(l.nf_chave))",
+   "para": "if (v.refs.length)"
+  }
+ ]
+}
