@@ -82,7 +82,7 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 07/12: o 🚚 A guardar (passo 4) — a página e as notas de entrada (o número, a data, o tipo pelo CFOP, os produtos com
      quantas peças entraram e onde cada um já está no WMS); é o estoquista quem guarda. Nada de preço, valor da nota, fornecedor
      nem da referência da aprovação */
-  '/guardar', '/guardar-notas',
+  '/guardar', '/guardar-notas', '/guardar-no-caminho',
   /* 15/12: a 📏 Medidas do galpão — a página e as medidas de cada prédio (a planta e os cm: vão, coluna, longarinas, folga; quem
      mudou e quando); é a equipe quem mede e preenche. Nada de produto, preço, pedido nem cliente */
   '/galpao-medidas', '/galpao-medidas-ler',
@@ -175,7 +175,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       const dash = await pedir(porta, 'GET', pref + '/dashboard', lg.cookie);
       assert.ok(dash.st !== 200, emp + ': o ESTOQUISTA abriu o dashboard (HTTP ' + dash.st + ')');
       /* 23/12: o DRE é só do admin — a tela volta pro painel sem dizer o que é, e gravar é 404 (docs/NORTE-DRE.md) */
-      for (const [t, g] of [['/dre', '/dre-config-salvar'], ['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar'], ['/dre-notas', '/dre-notas-enviar'], ['/dre-notas', '/dre-notas-puxar'], ['/dre-configuracao', '/dre-ie-gravar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
+      for (const [t, g] of [['/dre', '/dre-config-salvar'], ['/dre-configuracao', '/dre-config-salvar'], ['/dre-lancamentos', '/dre-lancamentos-gravar'], ['/dre-lancamentos', '/dre-anexo-enviar'], ['/dre-notas', '/dre-notas-enviar'], ['/dre-notas', '/dre-notas-puxar'], ['/dre', '/dre-fechar'], ['/dre', '/dre-reabrir'], ['/dre-configuracao', '/dre-ie-gravar']]) { const dre = await pedir(porta, 'GET', pref + t, lg.cookie), gr = await pedir(porta, 'POST', pref + g, lg.cookie, { revisao: 0, config: {} });
         assert.ok(dre.st === 302 && !/DRE/i.test(dre.corpo) && gr.st === 404 && !/DRE/i.test(gr.corpo), emp + ': o DRE respondeu pro ESTOQUISTA: HTTP ' + dre.st + ' / ' + gr.st); }
       /* 30/11: as telas da contagem são do galpão, mas os atalhos delas NUNCA levam o estoquista à aprovação.
          01/12: isso na empresa que USA o WMS do galpão (a ficha dela em lib/checkout/config-empresa) */

@@ -30,7 +30,7 @@ function caca(aliqReserva, painel) {
     const r = (b) => ({ status: 200, ok: true, json: async () => b });
     if (/pedidos-do-dia/.test(url)) return r({ ok: true, pedidos, parcial: false });
     /* (o financeiro de cada venda: comissão R$ 16 e frete R$ 10 — a margem fecha e mostra o imposto) */
-    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-OUT': { comissao: 16, frete_debito: 10 }, 'M-SET': { comissao: 16, frete_debito: 10 }, 'M-AGO': { comissao: 16, frete_debito: 10 }, 'M-AGO2': { comissao: 16, frete_debito: 10 } } });
+    if (/financeiro-lote/.test(url)) return r({ ok: true, pedidos: { 'M-OUT': { comissao: 16, coparticipacao: 10, frete_liquidado: true }, 'M-SET': { comissao: 16, coparticipacao: 10, frete_liquidado: true }, 'M-AGO': { comissao: 16, coparticipacao: 10, frete_liquidado: true }, 'M-AGO2': { comissao: 16, coparticipacao: 10, frete_liquidado: true } } });
     return r(null);
   };
   const readJson = (arq, d) => {

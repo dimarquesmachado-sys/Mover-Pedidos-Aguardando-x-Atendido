@@ -90,8 +90,12 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         if (/financeiro-lote/.test(url)) {
           if (o.financeiro === 'quebra') throw new Error('ECONNRESET');
           if (o.financeiro === 'semok') return r({ ok: false, erro: 'token da Magalu vencido' });
+          /* 24/12/2026: o frete liquidado SEM coparticipação (zero é o real) e a resposta do formato antigo (só o frete do comprador) */
+          if (o.financeiro === 'zero') return r({ ok: true, pedidos: { 'M-1': { coparticipacao: 0, frete_liquidado: true, frete_comprador: 16.9, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });
+          if (o.financeiro === 'antigo') return r({ ok: true, pedidos: { 'M-1': { frete_debito: -239.9, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });
+          if (o.financeiro === 'previa') return r({ ok: true, pedidos: { 'M-1': { coparticipacao: null, frete_liquidado: false, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });
           if (o.financeiro === 'socomissao') return r({ ok: true, pedidos: { 'M-1': { comissao: -20, mdr: -3, tarifa_fixa: 0 } } });   /* a Magalu já cobrou a comissão; o frete ainda não */
-          return r({ ok: true, pedidos: { 'M-1': { frete_debito: -12.5, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });   /* só o M-1 tem financeiro */
+          return r({ ok: true, pedidos: { 'M-1': { frete_debito: -12.5, coparticipacao: 12.5, frete_liquidado: true, comissao: -20, mdr: -3, tarifa_fixa: 0 } } });   /* só o M-1 tem financeiro */
         }
         return r(null);
       };
@@ -110,7 +114,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         return d;
       };
       const m = criarCacaMagalu({ empresa: 'amb', supaReq, blingGet: async () => ({ ok: false }), readJson, CACHE_DIR: '/tmp/x', DEFAULT_ALIQ_BK: () => ({}),
-        magaluFreteSkuLer: () => (o.semPrevisto ? {} : { SK2: { media: 9.9 } }), reparoAtivo: () => false, histCache: () => ({}), fetch });
+        magaluFreteSkuLer: () => (o.semPrevisto ? {} : (o.bancoSk1 ? { SK1: { media: 7.7 }, SK2: { media: 9.9 } } : { SK2: { media: 9.9 } })), reparoAtivo: () => false, histCache: () => ({}), fetch });
       return { m, log, supa };
     };
     const porCod = (r) => Object.fromEntries(r.linhas.map((l) => [l.numero_loja, l]));
@@ -123,6 +127,15 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       assert.strictEqual(L['M-2'].comissao_fonte, 'estimado'); assert.strictEqual(L['M-2'].comissao, 9.6, 'taxa de 16% sobre 60');
       assert.strictEqual(L['M-2'].frete_fonte, 'estimado'); assert.strictEqual(L['M-2'].frete_vendedor, 9.9, 'frete previsto do SK2');
       assert.ok(L['M-2'].margem != null, 'estimado tem margem (aproximada), não nula'); }
+    /* 24/12/2026 — a coparticipação é o `SHIPPING_SHARE` (lib/magalu-financeiro-leitura): com o frete LIQUIDADO, zero é o real e o
+       previsto do banco não entra por cima; o frete do COMPRADOR (o campo antigo) nunca é o frete da loja; a prévia segue prevista */
+    { const { m } = cenario({ financeiro: 'zero', bancoSk1: true }); const r = await m.magaluLinhas('2026-10-01', '2026-10-28', 'amb', new Set());
+      const L = porCod(r);
+      assert.deepStrictEqual([L['M-1'].frete_fonte, L['M-1'].frete_vendedor, r.financeiro.frete_real], ['real', 0, 1], 'liquidado sem coparticipação: zero REAL, não os R$ 7,70 previstos: ' + JSON.stringify([L['M-1'].frete_fonte, L['M-1'].frete_vendedor])); }
+    for (const modo of ['antigo', 'previa']) {
+      const { m } = cenario({ financeiro: modo, bancoSk1: true }); const r = await m.magaluLinhas('2026-10-01', '2026-10-28', 'amb', new Set());
+      const L = porCod(r);
+      assert.deepStrictEqual([L['M-1'].frete_fonte, L['M-1'].frete_vendedor, r.financeiro.frete_real, L['M-1'].comissao_fonte], ['estimado', 7.7, 0, 'real'], modo + ': sem a coparticipação liquidada o frete é o PREVISTO (nunca os R$ 239,90 do comprador): ' + JSON.stringify([L['M-1'].frete_fonte, L['M-1'].frete_vendedor])); }
     /* financeiro FALHANDO (exceção), sem taxa % e sem previsto: conta a falha, loga, e as parcelas vão NULAS com fonte 'ausente' */
     for (const modo of ['quebra', 'semok']) {
       logs.length = 0;

@@ -1,0 +1,201 @@
+{
+ "origem": "Fechar o mês do DRE (D8b)",
+ "_nota": "lib/dre-fechamento.js",
+ "testes": [
+  "scripts/teste-dre-fechamento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 fechado mostra o de hoje",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "return Object.assign({}, v.d, pago, {",
+   "para": "return Object.assign({}, hoje, pago, {"
+  },
+  {
+   "nome": "m2 fecha com sem dado",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (!linhas.length || linhas.some((l) => l.v === null))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m3 fecha o que a pessoa não viu",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (o.visto !== d.resultado.confirmado.lucro_liquido)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m4 fecha o mês de agora",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (mes >= o.mesDeAgora)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m5 fecha duas vezes",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (u && !u.reaberto) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m6 reabre sem motivo",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (!motivo || motivo.length > 200)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m7 reabre por cima de outro",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (o.n !== r.versoes.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m8 estragado vira aberto",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "return { ok: false, erro: 'o arquivo do fechamento deste mês está estragado' };",
+   "para": "return { ok: true, versoes: [] };"
+  },
+  {
+   "nome": "m9 fonte que caiu vira mudança",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (b.some((l) => l.v === null)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "m10 lança no fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "      const t = trancado(mesesDoPedido(body)); if (t) {",
+   "para": "      const t = null; if (t) {"
+  },
+  {
+   "nome": "m11 traz pro fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "novo && !ehGuia(novo) && novo.mes]",
+   "para": "null]"
+  },
+  {
+   "nome": "m12 mexe no que está no fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "x && !ehGuia(x) && x.mes,",
+   "para": "null,"
+  },
+  {
+   "nome": "m13 a guia fica de fora",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "novo && !ehGuia(novo) && novo.mes]",
+   "para": "novo && novo.mes]"
+  },
+  {
+   "nome": "m14 apurado no fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (tr) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m15 trimestre no mês errado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "String(k[2] * 3)",
+   "para": "String(k[2] * 3 - 2)"
+  },
+  {
+   "nome": "m16 a planilha não diz que está fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "lancado, fechado: d.fechado, quem",
+   "para": "lancado, quem"
+  },
+  {
+   "nome": "m17 o comprovante de depois não vai",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "{ anexos: par.has(l) ? par.get(l).anexos : l.anexos }",
+   "para": "{ anexos: l.anexos }"
+  },
+  {
+   "nome": "m18 a repetição do fechado",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "i > 0 ? id.slice(i + 1) :",
+   "para": "i > 0 ? null :"
+  },
+  {
+   "nome": "m19 a tela fecha no 1º toque",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (a === 'pedir' || a === 'desistir') {",
+   "para": "if (a === 'pedir') a = 'fechar-mes';\n  if (a === 'desistir') {"
+  },
+  {
+   "nome": "m20 o ✏️ no fechado",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "!d.em_andamento && !d.fechado &&",
+   "para": "!d.em_andamento &&"
+  },
+  {
+   "nome": "m21 a guia paga depois não baixa",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null, comML ? (hoje.ok ? hoje.difal_ml : null) : undefined)",
+   "para": "v.d.presumido.conta"
+  },
+  {
+   "nome": "m22 a versão de antes some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "r.versoes.concat({ em:",
+   "para": "[].concat({ em:"
+  },
+  {
+   "nome": "m23 o a recolher do fechado muda",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null, comML ? (hoje.ok ? hoje.difal_ml : null) : undefined)",
+   "para": "hoje.presumido.conta"
+  },
+  {
+   "nome": "m24 o anexo da que se repete some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (!par.has(l) && vez(l)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m25 a guia de depois não vai",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": ", hoje.filter(ehGuia));",
+   "para": ");"
+  },
+  {
+   "nome": "m26 a repetição antes do número",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "acha((h) => h.id === l.id)",
+   "para": "acha((h) => (vez(l) ? vez(h) === vez(l) : h.id === l.id))"
+  },
+  {
+   "nome": "m27 o anexo sem par some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "[...sobra].filter((l) => l.anexos.length)",
+   "para": "[]"
+  },
+  {
+   "nome": "m28 sem ler as guias mostra o pago de antes",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": ": Object.assign({}, c, { pago: null, a_pagar_previsto: null, falta: null, motivo: 'não consegui ler as guias pagas' })",
+   "para": ": c"
+  },
+  {
+   "nome": "m29 o DIFAL do ML de depois não baixa",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "comML ? (hoje.ok ? hoje.difal_ml : null) : undefined",
+   "para": "undefined"
+  },
+  {
+   "nome": "m30 o detalhe é o de hoje",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "(dm.fechado && dm.fechado.lancado) || ",
+   "para": ""
+  },
+  {
+   "nome": "m31 a foto dos lançamentos é a de hoje",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "FE.comAnexos(v.lancado.lancamentos, l.ok ? l.lancamentos : [])",
+   "para": "l.lancamentos"
+  },
+  {
+   "nome": "m32 o de depois sem dizer",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "{ depois: true, obs:",
+   "para": "{ obs:"
+  }
+ ]
+}
