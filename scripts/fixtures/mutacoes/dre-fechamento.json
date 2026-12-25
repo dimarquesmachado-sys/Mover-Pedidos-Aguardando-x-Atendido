@@ -20,8 +20,8 @@
   {
    "nome": "m3 fecha o que a pessoa não viu",
    "arquivo": "lib/dre-fechamento.js",
-   "de": "if (o.visto !== d.resultado.confirmado.lucro_liquido)",
-   "para": "if (false)"
+   "de": "if (typeof o.visto !== 'string' || o.visto !== conferencia(d, o.lancado.lancamentos)) return nao(",
+   "para": "if (o.visto === undefined) return nao("
   },
   {
    "nome": "m4 fecha o mês de agora",

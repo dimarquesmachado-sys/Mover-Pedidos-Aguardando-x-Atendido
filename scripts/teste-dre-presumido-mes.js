@@ -69,12 +69,12 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
     const t = venda('2027-01', fora.concat(muda('icms', '2027-01', {}, false))); assert.deepStrictEqual([t.total, t.itens.map((x) => x.centavos)], [3650, [650, 3000]]); }
 
   /* ═══ E ═══ */
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dre-pm-')), pedidos = []; let ruim = null, agora = '2027-03-10T15:00:00Z', vendeu = { '2027-01-05': 100000, '2027-01-31': 80000, '2027-02-10': 180000, '2027-03-02': 50000, '2026-12-10': 1000 };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dre-pm-')), pedidos = []; let ruim = null, semDias = false, corta = null, torto = null, agora = '2027-03-10T15:00:00Z', vendeu = { '2027-01-05': 100000, '2027-01-31': 80000, '2027-02-10': 180000, '2027-03-02': 50000, '2026-12-10': 1000 };
   assert.ok(DC.salvar(DC.arquivo(dir), { revisao: 0, config: C }, 'chefe').ok);
   const chamar = async (m, u) => { pedidos.push(u); const q = new URL('http://x' + u).searchParams, de = q.get('de'), ate = q.get('ate'), dias = {}; let f = 0;
     if (ruim && ruim(u)) return { status: 500, corpo: { erro: 'caiu' } };
     for (const [d, v] of Object.entries(vendeu)) if (de <= d && d <= ate) { dias[d] = { fat: v, pedidos: 1 }; f += v; }
-    if (u.includes('historico')) return { status: 200, corpo: { ok: true, truncado: false, dias, aliquotas_usadas: { [de.slice(0, 7)]: { valor: 10 } }, totais: { faturamento: f, imposto: f * 0.1, custo: f * 0.3, frete: f * 0.05, margem: f * 0.4, pedidos: 3, fora_da_conta: { faturamento: 0, imposto: 0, custo: 0, frete: 0, pedidos: 0 }, financeiro: { linhas: 1, completo: true } } } };
+    if (u.includes('historico')) return { status: 200, corpo: { ok: true, truncado: corta === de.slice(0, 7), dias: semDias ? {} : dias, aliquotas_usadas: { [de.slice(0, 7)]: { valor: 10 } }, totais: { faturamento: torto === de.slice(0, 7) ? 'x' : f, imposto: f * 0.1, custo: f * 0.3, frete: f * 0.05, margem: f * 0.4, pedidos: f ? 3 : 0, fora_da_conta: { faturamento: 0, imposto: 0, custo: 0, frete: 0, pedidos: 0 }, financeiro: { linhas: 1, completo: true } } } };
     if (u.includes('ml-billing')) { const b = '2027-04-30T07:00:00Z', p = {}; for (let n = 1; n <= 9; n++) p['2027-0' + n + '-01'] = b; p['2026-12-01'] = b; return { status: 200, corpo: { ok: true, categorias: { ads: 100 }, periodos_ok: p } }; }
     return { status: 404, corpo: null }; };
   const rota = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, readBody: async () => ({}), validarSessao: () => 'chefe', lerChaveAdmin: () => null, marca: { LOGO: '/l', PREFIXO: '/g', NOME: 'X' }, souAdmin: () => true, CACHE_DIR: dir, ligado: true, semShopee: true, agora: () => Date.parse(agora), chamar });
@@ -82,7 +82,7 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   let d = await pede('2026-12');
   assert.ok(d.presumido === undefined && d.margem_antes_impostos === undefined && !('sobre_o_lucro' in d.resultado) && d.imposto.estado === 'estimado' && d.margem_contribuicao === R(400 - 100) && pedidos.length === 3, 'dezembro continua no Simples, sem leitura a mais');
   d = await pede('2027-02');
-  assert.deepStrictEqual(pedidos.filter((u) => u.includes('historico')).map((u) => u.split('?')[1]).sort(), ['de=2027-01-01&ate=2027-02-28&so_leitura=1', 'de=2027-02-01&ate=2027-02-28&so_leitura=1']);
+  assert.deepStrictEqual(pedidos.filter((u) => u.includes('historico')).map((u) => u.split('?')[1]).sort(), ['de=2027-01-01&ate=2027-01-31&so_leitura=1', 'de=2027-02-01&ate=2027-02-28&so_leitura=1'], 'uma leitura por mês, e a deste mês é a mesma da receita bruta');
   assert.deepStrictEqual([d.margem_contribuicao, d.margem_pedidos, d.margem_dashboard, d.imposto, d.margem_antes_impostos], [null, null, null, null, R(180000 * 0.5 - 100)], 'sem o ICMS a margem não tem número; a parte de antes dos impostos, sim');
   assert.ok(/falta o imposto \(PIS, Cofins, ICMS/.test(d.avisos.join()) && d.avisos.some((t) => /dashboard ainda desconta/.test(t)));
   assert.deepStrictEqual([d.presumido.lucro.irpj.mes + d.presumido.lucro.csll.mes, d.resultado.sobre_o_lucro, d.resultado.confirmado.lucro_liquido], [R(4104), { irpj: R(2160), csll: R(1944) }, null]);
@@ -92,6 +92,11 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   d = await pede('2027-02');
   const imp = R(180000 * 0.0365), mar = R(180000 * 0.5) - imp - R(100);
   assert.deepStrictEqual([d.margem_contribuicao, d.linhas.reduce((s, l) => s + l.sinal * l.centavos, 0), d.resultado.confirmado.lucro_liquido, d.margem_dashboard], [mar, mar, mar - R(4104), R(180000 * 0.4 - 100)], 'troca a alíquota do Simples pelos impostos do Presumido, e o lucro desconta o IRPJ e a CSLL');
+  /* a consulta não consegue dar uma receita pro DRE e outra pro IRPJ (auditoria 25/12, item 02): mesmo com os dias vazios, a base é a da receita bruta */
+  semDias = true; d = await pede('2027-02'); semDias = false; assert.deepStrictEqual([d.presumido.lucro.meses.map((x) => x.receita), d.linhas.find((l) => l.id === 'receita_bruta').centavos, d.presumido.lucro.irpj.mes], [[R(180000), R(180000)], R(180000), R(2160)]); assert.ok(!/Nenhuma venda/.test(d.avisos.join()));
+  torto = '2027-01'; d = await pede('2027-02'); torto = null; assert.ok(!d.presumido.lucro.ok && /não li as vendas de 01\/2027/.test(d.presumido.lucro.motivo), 'o total que não é número não vira zero');
+  corta = '2027-01'; d = await pede('2027-02'); corta = null; assert.ok(!d.presumido.lucro.ok && /não li as vendas de 01\/2027/.test(d.presumido.lucro.motivo) && d.resultado.confirmado.lucro_liquido === null, 'o mês cortado não vira parte da conta');
+  { const v = vendeu; vendeu = { '2027-02-10': 180000 }; d = await pede('2027-02'); vendeu = v; assert.ok(d.presumido.lucro.ok && d.presumido.lucro.receita === R(180000) && d.avisos.some((a) => /Nenhuma venda no histórico em 01\/2027: entrou como zero/.test(a)), 'o mês sem venda é zero, e é dito'); }
   ruim = (u) => u.includes('de=2027-01-01'); d = await pede('2027-02'); assert.ok(d.presumido.lucro.ok === false && d.resultado.sobre_o_lucro === null && d.resultado.confirmado.lucro_liquido === null && d.resultado.confirmado.lucro_operacional === mar && /^Sem o IRPJ e a CSLL: não li as vendas/.test(d.avisos[0]), 'a leitura do ano caiu: sem lucro líquido, com a margem'); ruim = null;
   fs.writeFileSync(DT.arquivo(dir), '{'); d = await pede('2027-01'); assert.ok(d.margem_contribuicao === null && d.presumido.venda === null && d.resultado.sobre_o_lucro === null && /não li os tributos/.test(d.avisos.join()), 'tributos estragados não viram o padrão'); fs.unlinkSync(DT.arquivo(dir));
 
