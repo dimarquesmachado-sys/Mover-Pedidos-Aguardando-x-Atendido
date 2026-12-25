@@ -275,8 +275,8 @@ async function mandarDas(f, pago, mesmo, dia){
 async function lancarDas(lista){
   if (ocupado || !lista.length) return;
   if (!podeSair()) return;
-  ocupado = true; $('das').inert = true;
-  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || [], x.dia); } } finally { ocupado = false; $('das').inert = false; }
+  ocupado = true; $('das').inert = true; $('corpo').inert = true; $('novo').disabled = true; // o formulário aberto não pode ser editado durante a leitura: o fechar() de depois o descartaria (Codex #1793)
+  try { for (const x of lista) { dizer('lendo ' + x.f.name + '…'); await mandarDas(x.f, x.pago, x.mesmo || [], x.dia); } } finally { ocupado = false; $('das').inert = false; $('corpo').inert = false; $('novo').disabled = !D; }
   dasArqs = []; dizer(''); fechar(); desenharDas(); await carregar(mes);
 }
 function abrir(o){
