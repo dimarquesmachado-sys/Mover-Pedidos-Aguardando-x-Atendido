@@ -1,0 +1,62 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex (A002 e A003): o 📥 Guardar",
+ "testes": [
+  "scripts/teste-galpao-guardar-conferido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 A003 sem os produtos vira lida",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (!Array.isArray(det.itens) || !det.itens.length) {",
+   "para": "if (!Array.isArray(det.itens)) {"
+  },
+  {
+   "nome": "m2 A003 a gravada vazia não é lida de novo",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "((Array.isArray(ant.itens) && ant.itens.length) || ant.tentativas",
+   "para": "(Array.isArray(ant.itens) || ant.tentativas"
+  },
+  {
+   "nome": "m3 A003 tenta pra sempre",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "falhou('detalhe_sem_itens', true,",
+   "para": "falhou('detalhe_sem_itens', false,"
+  },
+  {
+   "nome": "m4 A002 a rota não confere",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "body.visto != null && body.visto !== jaTem",
+   "para": "false"
+  },
+  {
+   "nome": "m5 A002 aceita qualquer visto",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "(!Number.isInteger(body.visto) || body.visto < 0)",
+   "para": "false"
+  },
+  {
+   "nome": "m6 A002 a tela não diz o que viu",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "envio: g0.envio, visto: g0.visto };",
+   "para": "envio: g0.envio };"
+  },
+  {
+   "nome": "m7 A002 a mesma soma",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (a === 'gu-mesma' && gu && !ocupado) { const sk = gu.sku; fecharGuardar();",
+   "para": "if (a === 'gu-mesma' && gu && !ocupado) { const sk = gu.sku; gu.visto = gu.mudou; guEnviar(); if (0) fecharGuardar();"
+  },
+  {
+   "nome": "m8 A002 a outra peça não vai",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "{ gu.visto = gu.mudou; guEnviar(); }",
+   "para": "{ guEnviar(); }"
+  },
+  {
+   "nome": "m9 A002 a tela não sabe do que acabou de guardar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (ii && Number.isInteger(r.falta) && ii.quantidade > 0) ii.guardado",
+   "para": "if (false) ii.guardado"
+  }
+ ]
+}
