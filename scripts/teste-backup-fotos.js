@@ -73,10 +73,11 @@ const indice = path.join(DATA, 'backup-devolucoes', 'fotos.json'), sha = (b) => 
     await foto('good/ana/3.jpg', A); await fechar(); let e = await tem(); assert.ok(e.erro === null && e.tenho['good/ana/3.jpg'] === 5000);
 
     /* dois pacotes no mesmo segundo: nomes diferentes, os dois ficam (Codex #1874); e o GitHub que não responde não prende a fila */
-    const nomes = [], hora = new Date('2026-12-26T12:00:00Z'), par = BF.criar({ indice: path.join(DATA, 'p.json'), agora: () => hora, prazo: 1500, guardar: async (arq) => { if (nomes.length === 2) return new Promise(() => {}); const c = path.join(DATA, 'p' + nomes.length); fs.copyFileSync(arq, c); nomes.push(path.basename(arq)); return { nome: path.basename(arq), voltar: async (x) => fs.copyFileSync(c, x) }; } });
+    let pendente = null; const nomes = [], hora = new Date('2026-12-26T12:00:00Z'), par = BF.criar({ indice: path.join(DATA, 'p.json'), agora: () => hora, prazo: 1500, guardar: async (arq, tag, sinal) => { if (nomes.length === 2) { pendente = { arq, sinal }; return new Promise(() => {}); } const c = path.join(DATA, 'p' + nomes.length); fs.copyFileSync(arq, c); nomes.push(path.basename(arq)); return { nome: path.basename(arq), voltar: async (x) => fs.copyFileSync(c, x) }; } });
     const manda = async (c) => { await par.tratar(Object.assign(Readable.from([A]), { method: 'POST', headers: { 'x-foto': Buffer.from(c).toString('base64url') } }), ''); par.tratar({ method: 'POST', headers: {}, resume() {} }, 'fechar'); await BF.criar.fim; };
     await manda('1.jpg'); await manda('2.jpg'); assert.ok(nomes.length === 2 && nomes[0] !== nomes[1] && par.estado().arquivos === 2, JSON.stringify(nomes));
     await manda('3.jpg'); assert.ok(/não respondeu a tempo/.test(par.estado().erro) && par.estado().guardando === false && par.estado().arquivos === 2);
+    assert.ok(pendente && pendente.sinal.aborted && !fs.existsSync(pendente.arq) && !fs.existsSync(path.dirname(pendente.arq)), 'estourou o prazo: o pedido é cortado e o pacote em claro sai do tmp (Codex #1874)');
     assert.ok(!/apagarAssetSeExiste/.test(String(require('../backup-github').guardarPacote)), 'o pacote novo nunca apaga um que já está lá');
 
     /* D. o conector diz quantas têm cópia; índice estragado é erro, nunca "não tenho nenhuma" */
