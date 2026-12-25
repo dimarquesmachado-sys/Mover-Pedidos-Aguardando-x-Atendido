@@ -31,7 +31,15 @@
       '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select></div></td>';
   }
 
-  function esteiraFaltaDaCategoria(ml) { return 'a categoria "' + ml.cat + '" não tem o código do Mercado Livre no Bling (Categorias de produtos → carrinho → MLIVRE → ID na loja)'; }
+  /* 2.1.42 — o dono (25/12): "Ajusta a ordem pra MLivre, Shopee, TikTok, Magalu, Amazon, Madeira Madeira, Leroy Merlin e Shein q aparece no
+     esteira grade". O que não está nessa lista vai pro fim, na ordem em que o Bling mostra. */
+  var ORDEM = [/^\s*mlivre\s*$|mercado\s*livre/i, /shopee/i, /tik\s*tok/i, /magalu|magazine\s*luiza/i, /amazon/i, /madeira/i, /leroy/i, /shein/i];
+  function esteiraOrdemDasLojas(nomes) {
+    var lugar = function (n) { for (var i = 0; i < ORDEM.length; i++) if (ORDEM[i].test(n)) return i; return ORDEM.length; };
+    return (nomes || []).map(function (n, i) { return { n: n, l: lugar(n), i: i }; }).sort(function (a, b) { return a.l - b.l || a.i - b.i; }).map(function (x) { return x.n; });
+  }
+
+  function esteiraFaltaDaCategoria(ml) { if (ml.motivoCat) return 'não consegui ler as categorias do Bling — ' + ml.motivoCat; return 'a categoria "' + ml.cat + '" não tem o código do Mercado Livre no Bling (Categorias de produtos → carrinho → MLIVRE → ID na loja)'; }
 
   /* escreve o Clássico e o Premium de UMA consulta. O pedido mais novo da célula vence; preço vazio limpa as duas. */
   function esteiraMargemMLNaCelula(fila, caixa, sku, ml, textoDaMargem) {
@@ -43,7 +51,7 @@
     var n = Number(ml && ml.preco), s = String(sku == null ? '' : sku).trim();
     if (!s || !(n > 0) || !isFinite(n)) { por(c, { texto: s ? '' : 'sem SKU', titulo: '', classe: 'mc-falta' }); por(p, { texto: '', titulo: '', classe: 'mc-falta' }); return true; }
     /* (Codex #1823) categoria ESCOLHIDA sem código do ML: não há conta — mostrar a da outra categoria seria número errado */
-    if (ml.semCodigo) { por(c, { texto: 'MC ? sem categoria', titulo: esteiraFaltaDaCategoria(ml), classe: 'mc-falta' }); por(p, { texto: '', titulo: '', classe: 'mc-falta' }); return true; }
+    if (ml.semCodigo) { por(c, { texto: ml.motivoCat ? 'MC ? não li o Bling' : 'MC ? sem vínculo no ML', titulo: esteiraFaltaDaCategoria(ml), classe: 'mc-falta' }); por(p, { texto: '', titulo: '', classe: 'mc-falta' }); return true; }
     os2({ texto: 'MC …', titulo: 'Margem de contribuição: calculando', classe: 'mc-falta' });
     if (!fila) return true;   /* só marcou a espera: a resposta que estava a caminho morreu */
     fila.pedir(s, 'ml', n, function (r) {
@@ -84,6 +92,7 @@
         amb.codigoDaCategoria(nome).then(function (cod) { return cod; }, function () { return ''; }).then(function (cod) {
           if (linha.ml.cat !== nome) return;   /* trocou de novo enquanto vinha */
           linha.ml.catML = cod || '';
+          linha.ml.motivoCat = cod ? '' : ((amb.motivoDaCategoria && amb.motivoDaCategoria()) || '');
           if (!cod && escolhida) linha.ml.semCodigo = true;
           else if (!cod) { linha.ml.cat = ''; sel.value = ''; }   /* a que veio marcada do Bling: volta pra automática, e a tela diz isso */
           ja(); avisar();
@@ -99,7 +108,7 @@
   }
   var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}.g-ml .g-marg.mc-ok{color:#22c55e}.g-ml .g-marg.mc-fina{color:#f0b429}.g-ml .g-marg.mc-neg{color:#ef4444;font-weight:700}.g-ml .g-marg.mc-falta{color:#6b7280}';
 
-  var tudo = { esteiraLojaML: esteiraLojaML, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
+  var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

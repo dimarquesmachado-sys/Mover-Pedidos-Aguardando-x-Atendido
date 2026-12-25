@@ -34,18 +34,6 @@
 
   /* o que a célula mostra a partir da resposta do fundo ({ ok, dados } | { ok:false, motivo }) pra UM canal
      → { texto, titulo, classe } — texto curto (cabe embaixo do preço); o título é a conta inteira */
-  /* 2.1.40 — a resposta de /categorias/lojas do Bling ({ data: [{ loja: {id}, codigo, categoriaProduto: {id} }] }) → o código da
-     categoria no ML ("ID na loja"), só da loja e da categoria pedidas e só com a cara de código do ML. Senão ''. */
-  function esteiraCategoriaDoCadastro(j, idLoja, idCategoria) {
-    var l = j && Array.isArray(j.data) ? j.data : [], ach = [];
-    l.forEach(function (x) {
-      if (!x || !x.loja || String(x.loja.id) !== String(idLoja) || !x.categoriaProduto || String(x.categoriaProduto.id) !== String(idCategoria)) return;
-      var c = String(x.codigo == null ? '' : x.codigo).trim();
-      if (/^ML[A-Z]\d{1,12}$/.test(c) && ach.indexOf(c) < 0) ach.push(c);
-    });
-    return ach.length === 1 ? ach[0] : '';
-  }
-
   /* 2.1.40 (o print do dono, 25/12: "MC ?" sem dizer nada na Shopee e no TikTok): o porquê, curto, na própria célula */
   function motivoCurto(falta) {
     var t = (Array.isArray(falta) ? falta : [falta]).join(' | ').toLowerCase();
@@ -82,7 +70,8 @@
       return { texto: (c.categoria_prevista ? '\u2248' : '') + letra + ' ' + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
     }
     if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
-    return { texto: brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
+    /* 2.1.42 — `aproximado` (texto do servidor): o número leva o ≈, e o porquê vem logo embaixo da conta */
+    return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
   }
 
   /* A FILA: uma consulta por (SKU, canal, preço), guardada; no máximo 2 ao mesmo tempo (cada uma do ML são ~5 chamadas
@@ -179,7 +168,6 @@
   raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
   raiz.esteiraMargemEspera = esteiraMargemEspera;
   raiz.esteiraCategoriaMLDoVinculo = esteiraCategoriaMLDoVinculo;
-  raiz.esteiraCategoriaDoCadastro = esteiraCategoriaDoCadastro;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraCategoriaDoCadastro: esteiraCategoriaDoCadastro, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);

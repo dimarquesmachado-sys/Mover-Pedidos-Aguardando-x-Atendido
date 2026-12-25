@@ -356,7 +356,7 @@
   {
    "nome": "o id do Bling não é resolvido",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "return categoriaMLDoCadastro(x && x.id);",
+   "de": "return categoriaMLDoCadastro(x && x.id, nome);",
    "para": "return Promise.resolve('');"
   },
   {

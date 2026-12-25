@@ -62,8 +62,8 @@
   {
    "nome": "q12 a ficha do título do PR aberto não conta",
    "arquivo": "scripts/quadro.js",
-   "de": ".filter(Boolean).concat(fichasDoTitulo(p.title)), arquivosLidos:",
-   "para": ".filter(Boolean), arquivosLidos:"
+   "de": ".filter(Boolean).concat(fichasDoTitulo(p.title)), arquivos:",
+   "para": ".filter(Boolean), arquivos:"
   },
   {
    "nome": "q13 ficha colide com arquivo de nome parecido",
@@ -196,6 +196,108 @@
    "arquivo": "scripts/quadro.js",
    "de": "const ehFicha = (item) => /^[A-Za-z]{1,3}\\d{1,4}$/.test(item);",
    "para": "const ehFicha = (item) => !/[/.]/.test(item);"
+  },
+  {
+   "nome": "q34 sem ler, os registros viram nada (25/12, item 23)",
+   "arquivo": "scripts/quadro.js",
+   "de": "q.falhas.includes('registros') ? ['registros'] : []));",
+   "para": "[]));"
+  },
+  {
+   "nome": "q35 sem ler, os PRs abertos viram nenhum",
+   "arquivo": "scripts/quadro.js",
+   "de": "conta(q.prs.length, 'nenhum', q.semAbertos)",
+   "para": "conta(q.prs.length, 'nenhum', [])"
+  },
+  {
+   "nome": "q36 sem ler, os que entraram viram nada",
+   "arquivo": "scripts/quadro.js",
+   "de": "conta(rec.length, 'nada', q.semFechados)",
+   "para": "conta(rec.length, 'nada', [])"
+  },
+  {
+   "nome": "q37 os fechados que falham somem com os abertos",
+   "arquivo": "scripts/quadro.js",
+   "de": "    catch (e) { d.semFechados.push(repo); }",
+   "para": "    catch (e) { d.semFechados.push(repo); x.abertos = []; }"
+  },
+  {
+   "nome": "q38 os fechados que falham nao sao ditos",
+   "arquivo": "scripts/quadro.js",
+   "de": "    catch (e) { d.semFechados.push(repo); }",
+   "para": "    catch (e) { /* calado */ }"
+  },
+  {
+   "nome": "q39 PR sem arquivos lidos bate com o registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (quadro.falhas.includes('registros') || !p.arquivosLidos) return",
+   "para": "if (quadro.falhas.includes('registros')) return"
+  },
+  {
+   "nome": "q40 registros nao lidos viram sem registro",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (quadro.falhas.includes('registros') || !p.arquivosLidos) return",
+   "para": "if (!p.arquivosLidos) return"
+  },
+  {
+   "nome": "q41 o que ficou fora do registro nao e dito",
+   "arquivo": "scripts/quadro.js",
+   "de": "fora: meus.length ? p.arquivos.filter((a) => !meus.some((r) => bate(r, a))) : []",
+   "para": "fora: []"
+  },
+  {
+   "nome": "q42 o reservado por outro nao e dito",
+   "arquivo": "scripts/quadro.js",
+   "de": ".filter((x) => x.em.length);",
+   "para": ".filter((x) => false);"
+  },
+  {
+   "nome": "q43 o meu registro vira de outro",
+   "arquivo": "scripts/quadro.js",
+   "de": "doRepo.filter((r) => !meus.includes(r)).map",
+   "para": "doRepo.map"
+  },
+  {
+   "nome": "q44 registro de outro repositorio vale",
+   "arquivo": "scripts/quadro.js",
+   "de": "const doRepo = quadro.registros.filter((r) => r.repo === p.repo);",
+   "para": "const doRepo = quadro.registros;"
+  },
+  {
+   "nome": "q45 a branch do fork e a minha",
+   "arquivo": "scripts/quadro.js",
+   "de": "doRepo.filter((r) => p.daqui && p.branch && r.branch === p.branch)",
+   "para": "doRepo.filter((r) => p.branch && r.branch === p.branch)"
+  },
+  {
+   "nome": "q46 a conferencia nao aparece no quadro",
+   "arquivo": "scripts/quadro.js",
+   "de": "textoDaConferencia(conferirPr(q, p)).map((x) => '\\n      ' + x).join('')",
+   "para": "''"
+  },
+  {
+   "nome": "q47 o registro da outra conversa na mesma branch vem junto (Codex #1819)",
+   "arquivo": "scripts/quadro.js",
+   "de": "const daBranch = p.registros.length ? [] : doRepo",
+   "para": "const daBranch = doRepo"
+  },
+  {
+   "nome": "q48 dois na branch viram os dois meus",
+   "arquivo": "scripts/quadro.js",
+   "de": "if (daBranch.length > 1) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "q49 arquivos de um PR que faltaram e o quadro diz completo (Codex #1819)",
+   "arquivo": "scripts/quadro.js",
+   "de": " || q.prs.some((p) => !p.arquivosLidos);",
+   "para": ";"
+  },
+  {
+   "nome": "q50 um registro aberto esconde o citado que foi solto (Codex #1819, 2a)",
+   "arquivo": "scripts/quadro.js",
+   "de": "const soltos = p.registros.filter((n) => !meus.some((r) => r.numero === n));",
+   "para": "const soltos = meus.length ? [] : p.registros;"
   }
  ]
 }

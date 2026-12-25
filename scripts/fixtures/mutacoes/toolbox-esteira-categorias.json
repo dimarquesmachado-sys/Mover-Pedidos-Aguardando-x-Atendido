@@ -1,0 +1,212 @@
+{
+ "origem": "Toolbox 2.1.42 (25/12/2026): a categoria escolhida na grade e a ordem das lojas",
+ "testes": [
+  "scripts/teste-toolbox-esteira-categorias.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a categoria conhecida sem vínculo pega a de outra pelo nome",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "if (id && lista.some(function (x) { return x.id === id; })) return",
+   "para": "if (id && comCodigo.some(function (x) { return x.id === id; })) return"
+  },
+  {
+   "nome": "dois códigos: escolhe um",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "return c.length === 1 ? c[0] : '';",
+   "para": "return c[0] || '';"
+  },
+  {
+   "nome": "a loja não desempata",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "(daLoja.length ? daLoja : l).forEach",
+   "para": "l.forEach"
+  },
+  {
+   "nome": "código que não é do ML vale",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "codigo: EH_ML.test(cod) ? cod : '' };",
+   "para": "codigo: cod };"
+  },
+  {
+   "nome": "só a primeira folha",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "if (d.length < LIMITE) return l;",
+   "para": "return l;"
+  },
+  {
+   "nome": "lista sem código nenhum basta",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "if (l.some(function (x) { return x.codigo; })) return l;",
+   "para": "return l;"
+  },
+  {
+   "nome": "não pede ao servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "r = await amb.servidor();",
+   "para": "r = null;"
+  },
+  {
+   "nome": "a falha vira lista vazia calada",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "function (e) { falha = e.message;",
+   "para": "function (e) { falha = '';"
+  },
+  {
+   "nome": "a falha fica pra sempre",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "!(guardada.falhou && amb.agora() - guardada.em > FALHA_MS)",
+   "para": "true"
+  },
+  {
+   "nome": "lê a cada consulta",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "if (guardada && ",
+   "para": "if (false && "
+  },
+  {
+   "nome": "servidor: página que falha vira o que deu",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": "if (!r || !r.ok) return { ok: false,",
+   "para": "if (!r || !r.ok) return { ok: true, categorias,"
+  },
+  {
+   "nome": "servidor: só a primeira folha",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": "if (linhas.length < LIMITE) return",
+   "para": "if (true) return"
+  },
+  {
+   "nome": "servidor: código torto vale",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": "codigo: EH_ML.test(cod) ? cod : '' });",
+   "para": "codigo: cod });"
+  },
+  {
+   "nome": "servidor: não guarda",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": "if (g && agora()",
+   "para": "if (false && agora()"
+  },
+  {
+   "nome": "servidor: a falha fica 6 h",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": ": FALHA_MS))",
+   "para": ": OK_MS))"
+  },
+  {
+   "nome": "servidor: duas leituras juntas",
+   "arquivo": "lib/checkout/categorias-ml-bling.js",
+   "de": "if (!voo) voo =",
+   "para": "voo ="
+  },
+  {
+   "nome": "a rota nova não responde",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (p !== ROTA && p !== ROTA_CATEGORIAS) return false;",
+   "para": "if (p !== ROTA) return false;"
+  },
+  {
+   "nome": "a fábrica não entrega o blingGet",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "readJson, blingGet, comCustosManuais:",
+   "para": "readJson, comCustosManuais:"
+  },
+  {
+   "nome": "o motivo não chega na tela",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "linha.ml.motivoCat = cod ? '' :",
+   "para": "linha.ml.motivoCat = true ? '' :"
+  },
+  {
+   "nome": "o motivo velho fica",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "linha.ml.motivoCat = cod ? '' : (",
+   "para": "linha.ml.motivoCat = ("
+  },
+  {
+   "nome": "não li = não tem",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (ml.motivoCat) return 'não consegui",
+   "para": "if (false) return 'não consegui"
+  },
+  {
+   "nome": "a célula não separa os dois",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "ml.motivoCat ? 'MC ? não li o Bling' : ",
+   "para": ""
+  },
+  {
+   "nome": "Shopee depois do TikTok",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "/shopee/i, /tik\\s*tok/i,",
+   "para": "/tik\\s*tok/i, /shopee/i,"
+  },
+  {
+   "nome": "a ordem não vale na grade",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "GRADE_MK_TODOS = esteiraOrdemDasLojas(cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; }));",
+   "para": "GRADE_MK_TODOS = (cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; }));"
+  },
+  {
+   "nome": "grade nova com a lista velha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    _categorias = null;\n    gradeLojaML",
+   "para": "    gradeLojaML"
+  },
+  {
+   "nome": "o fundo atende como margem",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : ",
+   "para": ""
+  },
+  {
+   "nome": "base torta passa",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "return /^https:\\/\\/[a-z0-9.-]+$/i.test(base) && ",
+   "para": "return "
+  },
+  {
+   "nome": "volume em metros passa",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "if (!d || Number(d.unidadeMedida) !== 1) return null;",
+   "para": "if (!d) return null;"
+  },
+  {
+   "nome": "medida negativa vale",
+   "arquivo": "toolbox-extensao/ct-esteira-categorias.js",
+   "de": "Number(d.largura) > 0 && Number(d.altura) > 0 && isFinite(v) && v > 0",
+   "para": "v > 0"
+  },
+  {
+   "nome": "o volume não vai",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "s += '&cm3=' + Math.round(cm3);",
+   "para": "s += '';"
+  },
+  {
+   "nome": "volume absurdo vai",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "cm3 >= 1 && cm3 < 100000000",
+   "para": "cm3 >= 1"
+  },
+  {
+   "nome": "o aproximado parece exato",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(c.aproximado ? '\\u2248' : '') + brl(c.mc)",
+   "para": "brl(c.mc)"
+  },
+  {
+   "nome": "não diz por que é aproximado",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": ".concat(c.aproximado ? ['\\u2248 ' + c.aproximado] : [], avisos,",
+   "para": ".concat(avisos,"
+  },
+  {
+   "nome": "a tabela não diz",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": ", p[1] && p[1].aproximado ? '\\u2248 ' + p[1].aproximado : '');",
+   "para": ");"
+  }
+ ]
+}

@@ -2434,11 +2434,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var _meuGen = ++_gradeGen;
     gradeTemAlteracao = false;   /* grade nova nasce sem alteracao (a marca da grade anterior, ja salva, nao vale pra esta) */
     gradeFotos = fotos || {};
+    _categorias = null;
     gradeLojaML = (typeof esteiraLojaML === 'function') ? esteiraLojaML(cacheLojas) : null;   /* 2.1.40: a coluna do ML (simulacao) */
     _cadastros = {};
     gradeAbertas = {};
 
-    GRADE_MK_TODOS = cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; });
+    GRADE_MK_TODOS = esteiraOrdemDasLojas(cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; }));
     gradeMkOcultos = await lerMkOcultos();
     /* Codex #269 r3: a chamada ANTIGA podia retomar aqui depois da nova, resetar a seleção
        e trocar o overlay já renderizado — deixando um "carregando" eterno na tela. */
@@ -2586,7 +2587,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     titulo.textContent = 'Marketplaces na grade';
     titulo.style.cssText = 'font-weight:600;font-size:12px;margin-bottom:8px;color:#e7e9ee';
     painelCfg.appendChild(titulo);
-    GRADE_MK_TODOS.concat(gradeLojaML ? [gradeLojaML.texto] : []).forEach(function (mk) {
+    (gradeLojaML ? [gradeLojaML.texto] : []).concat(GRADE_MK_TODOS).forEach(function (mk) {
       var lin = document.createElement('label');
       lin.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#c9cdd6;cursor:pointer';
       var chk = document.createElement('input');
@@ -2967,7 +2968,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ligarEdicaoGrade();
     if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem,
       mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); },
-      codigoDaCategoria: codigoMLDaCategoria, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
+      codigoDaCategoria: codigoMLDaCategoria, motivoDaCategoria: function () { return _categorias ? _categorias.motivo() : ''; }, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
     montarDetalhes(wrap);
     margemDeVerdadeNaGrade(wrap);   /* 2.1.38: a MC em R$ e % de cada célula, vinda do servidor */
     atualizarContadorAcoes();
@@ -2991,7 +2992,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function mandarMargem(msg) {
     var row = gradeDados.filter(function (r) { return r.sku === msg.sku; })[0];
     return (row ? cadastroDaLinha(row) : Promise.resolve({})).then(function (c) {
-      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, nome: c.nome || (row && row.nome) };
+      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || (row && row.nome) };
       if (msg.precos && msg.precos.ml && !msg.categoria_ml && c.catML) msg.categoria_ml = c.catML;
       return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
     });
@@ -3006,24 +3007,29 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     p.catch(function () { if (_cadastros[idp] === eu) delete _cadastros[idp]; });   /* a falha nao fica guardada */
     return p;
   }
-  /* a categoria do ML ligada a categoria do produto: a tela Categorias de produtos > carrinho > MLIVRE > "ID na loja". '' = nao achou */
-  function categoriaMLDoCadastro(idCategoria) {
-    if (!gradeLojaML || !/^\d+$/.test(gradeLojaML.idLoja) || !/^[1-9]\d*$/.test(String(idCategoria || ''))) return Promise.resolve('');
-    return fetch('https://www.bling.com.br/Api/v3/categorias/lojas?idLoja=' + gradeLojaML.idLoja + '&idCategoriaProduto=' + idCategoria, { method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return esteiraCategoriaDoCadastro(j, gradeLojaML.idLoja, idCategoria); }).catch(function () { return ''; });
+  /* a categoria do ML ligada a do produto (Categorias de produtos > carrinho > MLIVRE > "ID na loja"). '' = nao tem, ou nao deu pra ler
+     (o motivo em `_categorias.motivo()`). 2.1.42: a lista inteira, com o servidor de reserva (ct-esteira-categorias.js) */
+  var _categorias = null;
+  function categoriaMLDoCadastro(idCategoria, nome) {
+    if (!gradeLojaML) return Promise.resolve('');
+    if (!_categorias) _categorias = criarEsteiraCategorias({ idLoja: gradeLojaML.idLoja, agora: Date.now,
+      pagina: function (n) { return fetch('https://www.bling.com.br/Api/v3/categorias/lojas?pagina=' + n + '&limite=100', { method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { if (!r.ok) throw new Error('respondeu ' + r.status); return r.json(); }); },
+      servidor: function () { return new Promise(function (ok) { chrome.runtime.sendMessage({ tipo: 'TB_CATEGORIAS_ML' }, function (r) { void chrome.runtime.lastError; ok(r || null); }); }); } });
+    return _categorias.codigo(idCategoria, nome).catch(function () { return ''; });
   }
   /* a categoria escolhida na coluna do ML -> o codigo dela no ML: o id da lista, se ja e codigo do ML; senao, o "ID na loja" no Bling */
   function codigoMLDaCategoria(nome) {
     var c = catMLDaCategoria(gradeLojaML.texto, nome);
     if (c) return Promise.resolve(c);
     var x = (gradeCats[gradeLojaML.texto] || []).filter(function (k) { return k.nome === nome; })[0];
-    return categoriaMLDoCadastro(x && x.id);
+    return categoriaMLDoCadastro(x && x.id, nome);
   }
   function cadastroDaLinha(row) {
     var lido = lerProdutoV3(row.idp).then(function (d) {
       var c = custoDoProdutoV3(d), kg = Number(d && d.pesoBruto);
       return categoriaMLDoCadastro(d && d.categoria && d.categoria.id).then(function (cat) {
-        return { custo: c.custo, peso_g: kg > 0 ? Math.round(kg * 1000) : null, nome: (d && typeof d.nome === 'string') ? d.nome : '', catML: cat };
+        return { custo: c.custo, peso_g: kg > 0 ? Math.round(kg * 1000) : null, cm3: esteiraVolumeCm3(d && d.dimensoes), nome: (d && typeof d.nome === 'string') ? d.nome : '', catML: cat };
       });
     }).catch(function () { return {}; });
     return Promise.race([lido, new Promise(function (ok) { setTimeout(function () { ok({}); }, 8000); })]);
