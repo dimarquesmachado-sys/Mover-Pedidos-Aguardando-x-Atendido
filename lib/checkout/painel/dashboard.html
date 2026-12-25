@@ -3309,6 +3309,9 @@ function freteDoPedido(h){
   let frV = null, frFonte = null;
   if ((num(h.frete_ml)||0) > 0) { frV = Number(h.frete_ml); frFonte = 'ml'; }   // 0 nao e frete real: deixa cair no Bling/FLEX (senao o custo do motoboy sumia)
   else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }   // frete de coparticipação Magalu (o frete REAL desse canal — não é motoboy, é logística Magalu)
+  /* 24/12/2026 (Codex, #1741): coparticipação ZERO LIQUIDADA é fato (fonte 'real'; preço unitário abaixo de R$ 79, VAPT): a loja
+     não paga frete. Sem este ramo caía no frete do Bling (frete_mkt) e descontava da margem um frete que o Magalu não cobrou. */
+  else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) { frV = 0; frFonte = 'magalu'; }
   else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }   // d52: FLEX deduz o MOTOBOY da config — o "frete" que o Bling importa num flex é o frete do COMPRADOR (entra como crédito via escrow), não custo do vendedor (caso BRS 260722C6YRDNC0)
   /* 12/09 — SHOPEE: frete ZERO só vale quando o escrow FECHOU. O 4407 mostrou que tarifa
      REAL não prova fechamento (a dele veio de escrow provisório, sem o seguro de envio de
