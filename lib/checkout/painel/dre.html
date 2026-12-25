@@ -260,10 +260,10 @@ async function abrir(tipo, id){
   for (const x of document.querySelectorAll('.lin[data-tipo]')) x.classList.toggle('sel', x.dataset.tipo === tipo && x.dataset.id === id);
   $('lado').innerHTML = '<div class="msg">carregando…</div>'; $('lado').hidden = false; $('corpo').className = 'corpo aberto'; lugar();
   let r;
-  try { r = lancados.get(m) || await api('/dre-lancamentos-ler?mes=' + m); lancados.set(m, r); } catch (e) { r = { erro: e.message }; }
+  try { const dm = await lerMes(m); r = (dm.fechado && dm.fechado.lancado) || lancados.get(m) || await api('/dre-lancamentos-ler?mes=' + m); if (!dm.fechado) lancados.set(m, r); } catch (e) { r = { erro: e.message }; }
   if (mes !== m || !aberto || aberto.tipo !== tipo || aberto.id !== id) return;
   if (r.erro) { $('lado').innerHTML = '<h2>Não carregou<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2><div class="msg erro">' + esc(r.erro) + '</div>'; return; }
-  const deles = r.lancamentos.filter((l) => (tipo === 'retirada' ? l.socio === id : l.categoria === id) && (comPrevisto || l.status === 'confirmado'));
+  const deles = r.lancamentos.filter((l) => !l.depois && (tipo === 'retirada' ? l.socio === id : l.categoria === id) && (comPrevisto || l.status === 'confirmado'));
   const nome = tipo === 'retirada' ? 'Saque: ' + ((r.socios.find((s) => s.id === id) || {}).nome || '') : (r.categorias.find((c) => c.id === id) || {}).nome || '';
   $('lado').innerHTML = '<h2>' + esc(nome) + '<button type="button" data-acao="fechar" aria-label="Fechar">✕</button></h2>' + deles.map((l) => '<div class="det"><span>' + esc(l.descricao) + '</span><b>' + reais(l.centavos) + '</b><small>' + esc([l.fornecedor, l.vencimento ? 'vence ' + l.vencimento.slice(8) + '/' + l.vencimento.slice(5, 7) : '', l.anexos.length ? '📎 ' + l.anexos.length : ''].filter(Boolean).join(' · ')) + '</small>' + (l.status === 'confirmado' ? '<small class="ok">✓ confirmado</small>' : '<small class="prev">previsto</small>') + '</div>').join('') +
     '<div class="det"><a href="' + MOD + '/dre-lancamentos?mes=' + m + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">Abrir nos lançamentos</a></div>';

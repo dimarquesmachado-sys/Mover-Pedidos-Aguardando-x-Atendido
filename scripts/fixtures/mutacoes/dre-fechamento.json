@@ -98,7 +98,7 @@
   {
    "nome": "m16 a planilha não diz que está fechado",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "lancado, fechado: f.versao, quem",
+   "de": "lancado, fechado: d.fechado, quem",
    "para": "lancado, quem"
   },
   {
@@ -128,7 +128,7 @@
   {
    "nome": "m21 a guia paga depois não baixa",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null)",
+   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null, comML ? (hoje.ok ? hoje.difal_ml : null) : undefined)",
    "para": "v.d.presumido.conta"
   },
   {
@@ -140,7 +140,7 @@
   {
    "nome": "m23 o a recolher do fechado muda",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null)",
+   "de": "FE.comPagos(v.d.presumido.conta, g.ok ? CI.pagos(mes, g.lancamentos) : null, comML ? (hoje.ok ? hoje.difal_ml : null) : undefined)",
    "para": "hoje.presumido.conta"
   },
   {
@@ -172,6 +172,30 @@
    "arquivo": "lib/dre-fechamento.js",
    "de": ": Object.assign({}, c, { pago: null, a_pagar_previsto: null, falta: null, motivo: 'não consegui ler as guias pagas' })",
    "para": ": c"
+  },
+  {
+   "nome": "m29 o DIFAL do ML de depois não baixa",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "comML ? (hoje.ok ? hoje.difal_ml : null) : undefined",
+   "para": "undefined"
+  },
+  {
+   "nome": "m30 o detalhe é o de hoje",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "(dm.fechado && dm.fechado.lancado) || ",
+   "para": ""
+  },
+  {
+   "nome": "m31 a foto dos lançamentos é a de hoje",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "FE.comAnexos(v.lancado.lancamentos, l.ok ? l.lancamentos : [])",
+   "para": "l.lancamentos"
+  },
+  {
+   "nome": "m32 o de depois sem dizer",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "{ depois: true, obs:",
+   "para": "{ obs:"
   }
  ]
 }
