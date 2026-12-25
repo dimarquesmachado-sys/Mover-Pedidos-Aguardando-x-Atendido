@@ -199,7 +199,7 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
         { sku: 'KJ-1', nome: 'Produto KJ-1', endereco: 'D-01-01-01', vezes: 1, unidades: 3, ultima: '2026-12-12T12:00:00.000Z' },
         { sku: 'KJ-2', nome: 'Produto KJ-2', endereco: 'A-01-01-01', vezes: 1, unidades: 1, ultima: '2026-12-13T12:00:00.000Z' }],
       por_dia: ['07', '08', '09', '10', '11'].map((d) => ({ dia: '2026-12-' + d, vezes: 0, unidades: 0 })).concat([{ dia: '2026-12-12', vezes: 2, unidades: 10 }, { dia: '2026-12-13', vezes: 1, unidades: 1 }]),
-      listas: 2, sem_lista: 1, ignoradas: 0, leituras: [{ id: 'girassol', nome: 'Girassol', propria: true, completo: true, lido_desde: null, ignoradas: 0 }, { id: 'good', nome: 'GOOD', completo: true, lido_desde: null, ignoradas: 0 }], vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira: o período, as saídas das duas (mais vezes/unidades primeiro), cada dia do período e a vizinha');
+      listas: 2, sem_lista: 1, ignoradas: 0, leituras: [{ id: 'girassol', nome: 'Girassol', propria: true, completo: true, lido_desde: null, ignoradas: 0, listas: 1 }, { id: 'good', nome: 'GOOD', completo: true, lido_desde: null, ignoradas: 0, listas: 1 }], vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira: o período, as saídas das duas (mais vezes/unidades primeiro), cada dia do período e a vizinha');
     assert.ok(!JSON.stringify(x.corpo).includes('lucas') && !/"quem"/.test(JSON.stringify(x.corpo)), 'o nome de quem separou não vai');
     /* sem os dias (ou com um valor que não é número): desde o começo — e os dias vão do 1º com saída até hoje */
     for (const q of ['', '?dias=', '?dias=0', '?dias=abc', '?dias=-5', '?outra=7']) {
