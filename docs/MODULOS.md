@@ -217,7 +217,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/agendador.js` — o relógio da operação do checkout: tarifas do ML, custo, rodadas por empresa em horários separados.
 - `lib/checkout/anuncio-produto.js` — um produto de perto nos marketplaces: dado o SKU, lê os anúncios dele no ML e na Shopee.
 - `lib/checkout/anuncios-ml.js` — os anúncios da conta no ML (leitura ao vivo e uma foto por dia).
-- `lib/checkout/arquivo-empresa.js` — o arquivo do checkout: purgar o cache velho, arquivar o pedido finalizado, podar.
+- `lib/checkout/arquivo-empresa.js` — o arquivo do checkout: purgar o cache velho, arquivar o pedido finalizado, podar. (25/12, Codex A158) sem saber a data, a limpeza não apaga (e diz no log); e só tira do manifesto o que saiu do disco
 - `lib/checkout/aviso-chave-shopee.js` — aviso, na barra dos painéis, de que a Partner Key da Shopee vai vencer.
 - `lib/checkout/backfill-ano-periodo.js` — o período do "backfill do ano", numa regra só.
 - `lib/checkout/backfill-deps.js` — as dependências financeiras do backfill, por empresa (nada emprestado de outra).
