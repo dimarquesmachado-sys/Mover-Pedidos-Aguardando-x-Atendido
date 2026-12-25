@@ -169,6 +169,46 @@
     .lista-usuarios td { padding: 10px 14px; border-bottom: 1px solid #e9ecef; font-size: 14px; }
     .lista-usuarios tr:hover { background: #f8f9fa; }
     .badge-perfil { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #d4edda; color: #155724; }
+
+    /* CELULAR (25/12/2026): a tela passava da largura. Cada SKU vira um bloco (foto, código e lixeira na 1ª linha; nome e
+       mensagem embaixo) e sobra menos margem. No notebook nada muda. */
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      .card { padding: 14px; margin-bottom: 12px; }
+      .header { gap: 8px; margin-bottom: 12px; }
+      h1 { font-size: 20px; margin-bottom: 0; flex-wrap: wrap; gap: 6px; }
+      h1 .ico { font-size: 22px; }
+      h1 .versao { width: 100%; margin-left: 0; font-size: 12px; }
+      h2 { font-size: 17px; margin-bottom: 10px; }
+      .card-collapse.collapsed h2 { margin-bottom: 0; }
+      #status-painel { gap: 4px 14px !important; }
+      .info, .alerta { padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+      .header-user { flex-wrap: wrap; gap: 8px; }
+      .row { gap: 12px; }
+      .acoes { margin-top: 0; }
+      .row > div { min-width: 0; flex-basis: 100%; }
+      button { padding: 10px 16px; font-size: 14px; }
+      .btn-add, .btn-buscar { padding: 9px 12px; font-size: 13px; }
+      .filtro { max-width: none; margin-bottom: 0; }
+      .tabela-skus { margin-top: 4px; }
+      .tabela-skus, .tabela-skus tbody { display: block; }
+      .tabela-skus thead { display: none; }
+      .tabela-skus tbody tr { display: grid; grid-template-columns: 50px minmax(0, 1fr) 36px; gap: 4px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #ced4da; }
+      .tabela-skus tbody td { padding: 0; border: 0; width: auto; }
+      .col-img { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+      .col-sku { grid-column: 2; grid-row: 1; }
+      .tabela-skus .col-sku input { font-size: 12px; padding: 9px 6px; letter-spacing: -0.3px; }
+      .col-acao { grid-column: 3; grid-row: 1; }
+      .col-nome { grid-column: 2 / 4; grid-row: 2; overflow-wrap: anywhere; }
+      .col-msg { grid-column: 1 / 4; grid-row: 3; }
+      #lista-usuarios-area { overflow-x: auto; }
+      .modal-overlay { padding: 10px; }
+      .modal { padding: 14px; }
+      .modal-footer { flex-wrap: wrap; gap: 8px; }
+      .busca-input-row input { min-width: 0; }
+      .upload-area { padding: 20px 12px; }
+      .login-tela { margin: 24px auto; padding: 24px; }
+    }
   </style>
 </head>
 <body>
