@@ -1,0 +1,93 @@
+{
+ "origem": "O ajuste de meses anteriores (D8b)",
+ "_nota": "lib/dre-fechamento.js",
+ "testes": [
+  "scripts/teste-dre-ajustes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 conta de novo o que já entrou",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "v - x.era - x.levado",
+   "para": "v - x.era"
+  },
+  {
+   "nome": "m2 reaberto não desfaz",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "if (levado.get(m)) meses.push({ mes: m, era: null, levado: levado.get(m) });",
+   "para": ""
+  },
+  {
+   "nome": "m3 passa por cima do mês aberto",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "    break;   /* mês aberto",
+   "para": "    continue;   /* mês aberto"
+  },
+  {
+   "nome": "m4 ajuste dentro do ajuste",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "era: proprio(d).resultado",
+   "para": "era: d.resultado"
+  },
+  {
+   "nome": "m5 ajuste vira mudança",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "const d = proprio(d0);",
+   "para": "const d = d0;"
+  },
+  {
+   "nome": "m6 não leu vira zero",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "valor: v === null ? null : v -",
+   "para": "valor: v === null ? 0 : v -"
+  },
+  {
+   "nome": "m7 não soma no lucro",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "c.lucro_liquido === null || quanto === null ? null : c.lucro_liquido + quanto; return",
+   "para": "c.lucro_liquido === null || quanto === null ? null : c.lucro_liquido; return"
+  },
+  {
+   "nome": "m8 some da lista",
+   "arquivo": "lib/dre-linhas.js",
+   "de": "for (const a of d.ajustes || [])",
+   "para": "for (const a of [])"
+  },
+  {
+   "nome": "m9 fecha sem o ajuste",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "d = await lerAberto(c, body.mes), l",
+   "para": "d = await lerMes(c, body.mes), l"
+  },
+  {
+   "nome": "m10 a fonte que caiu fica guardada",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!r.ok || !r.resultado || r.resultado.confirmado.lucro_liquido === null) tira();",
+   "para": ""
+  },
+  {
+   "nome": "m11 gravou e não relê",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (method === 'POST') _hoje.clear();",
+   "para": ""
+  },
+  {
+   "nome": "m12 fechamento estragado passa",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "&& Number.isSafeInteger(x.valor)",
+   "para": ""
+  },
+  {
+   "nome": "m13 linha de zero",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "ajustes.filter((a) => a.valor !== 0)",
+   "para": "ajustes.slice()"
+  },
+  {
+   "nome": "m14 relê a cada pedido",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "agora() - g.em < 120000",
+   "para": "false"
+  }
+ ]
+}

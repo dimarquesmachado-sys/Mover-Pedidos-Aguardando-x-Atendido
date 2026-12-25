@@ -316,12 +316,13 @@ async function redesenhar(){
 function ir(m){ if (m > atual) return; mes = m; pedindo = false; fechar(); redesenhar(); }
 /* fechar e reabrir o mês (lib/dre-fechamento): fechado, os números são os daquele dia; o que mudou depois é dito aqui */
 let pedindo = false;   /* o 2º toque: confirmar o fechamento, ou dizer o motivo de reabrir */
+const f_mes = (m) => m.slice(5) + '/' + m.slice(0, 4);
 function desenharFecho(d){
   const f = d.fechado, c = d.resultado && d.resultado.confirmado, botao = (a, t, k) => '<button type="button" data-acao="' + a + '"' + (k ? ' class="' + k + '"' : '') + '>' + t + '</button>'; let h = '';
   if (f) {
     h = '<span>🔒 Fechado em ' + new Date(f.em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' por ' + esc(f.por) + (f.n > 1 ? ' · versão ' + f.n : '') + '</span>' + (pedindo ? '<input type="text" id="motivo" maxlength="200" placeholder="Motivo de reabrir" aria-label="Motivo de reabrir">' + botao('reabrir', 'Reabrir', 'principal') + botao('desistir', 'Cancelar') : botao('pedir', 'Reabrir'));
     if (f.mudou === null) h += '<span>Não deu pra conferir se algo mudou depois.</span>';
-    else if (f.mudou.length) h += '<details><summary>Mudou depois de fechado (' + f.mudou.length + ')</summary>' + f.mudou.map((x) => '<p>' + esc(x.nome) + ': era <b>' + valor(x.era) + '</b>, hoje <b>' + valor(x.agora) + '</b></p>').join('') + '</details>';
+    else if (f.mudou.length) h += '<details><summary>Mudou depois de fechado (' + f.mudou.length + ')</summary>' + f.mudou.map((x) => '<p>' + esc(x.nome) + ': era <b>' + valor(x.era) + '</b>, hoje <b>' + valor(x.agora) + '</b></p>').join('') + '<p>A diferença no lucro entra no primeiro mês ainda aberto, na linha "Ajuste de ' + f_mes(d.mes) + '".</p></details>';
   } else if (!d.em_andamento && c && c.lucro_liquido !== null) {
     const prev = [].concat(d.resultado.despesas, d.resultado.receitas, d.resultado.retiradas).filter((x) => x.previsto > 0).length;
     h = pedindo ? '<span>Fechar ' + mesBR(d.mes) + ' com lucro confirmado de <b>' + valor(c.lucro_liquido) + '</b>?' + (prev ? ' O que está previsto (' + prev + (prev > 1 ? ' linhas' : ' linha') + ') fica fora dele.' : '') + '</span>' + botao('fechar-mes', 'Fechar', 'principal') + botao('desistir', 'Cancelar') : '<span>Já mandou pra contabilidade?</span>' + botao('pedir', '🔒 Fechar mês');
