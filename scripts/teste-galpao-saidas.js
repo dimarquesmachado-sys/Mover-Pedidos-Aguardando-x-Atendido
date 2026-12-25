@@ -36,7 +36,7 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
 (async () => {
   /* ═══ A — o histórico: varrer ═══ */
   { const arq = path.join(tmp, 'a.jsonl'), h = H.criar({ arquivo: arq });
-    assert.deepStrictEqual(h.varrer({ tipos: ['separacao'] }), { ok: true, linhas: [], inteiro: true, antiga: null }, 'o arquivo que ainda não existe: vazio de verdade');
+    assert.deepStrictEqual(h.varrer({ tipos: ['separacao'] }), { ok: true, linhas: [], inteiro: true, antiga: null, descartadas: 0 }, 'o arquivo que ainda não existe: vazio de verdade');
     h.registrar({ id: '1', tipo: 'contagem', quando: '2026-12-01T10:00:00.000Z', sku: 'A', celulas: [{ endereco: 'A-01-01-01', antes: 0, depois: 9 }] });
     h.registrar(sep('2026-12-05T10:00:00.000Z', 'A', 'A-01-01-01', 2));
     h.registrar({ id: '3', tipo: 'mover', quando: '2026-12-06T10:00:00.000Z', sku: 'A', qtd: 1, celulas: [{ endereco: 'A-01-01-01', antes: 7, depois: 6 }, { endereco: 'B-01-01-01', antes: 0, depois: 1 }] });
@@ -199,7 +199,7 @@ const sep = (quando, sku, endereco, qtd, extra) => Object.assign({ id: 'x' + qua
         { sku: 'KJ-1', nome: 'Produto KJ-1', endereco: 'D-01-01-01', vezes: 1, unidades: 3, ultima: '2026-12-12T12:00:00.000Z' },
         { sku: 'KJ-2', nome: 'Produto KJ-2', endereco: 'A-01-01-01', vezes: 1, unidades: 1, ultima: '2026-12-13T12:00:00.000Z' }],
       por_dia: ['07', '08', '09', '10', '11'].map((d) => ({ dia: '2026-12-' + d, vezes: 0, unidades: 0 })).concat([{ dia: '2026-12-12', vezes: 2, unidades: 10 }, { dia: '2026-12-13', vezes: 1, unidades: 1 }]),
-      listas: 2, sem_lista: 1, ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira: o período, as saídas das duas (mais vezes/unidades primeiro), cada dia do período e a vizinha');
+      listas: 2, sem_lista: 1, ignoradas: 0, leituras: [{ id: 'girassol', nome: 'Girassol', propria: true, completo: true, lido_desde: null, ignoradas: 0 }, { id: 'good', nome: 'GOOD', completo: true, lido_desde: null, ignoradas: 0 }], vizinha: { id: 'good', nome: 'GOOD' } }, 'a resposta inteira: o período, as saídas das duas (mais vezes/unidades primeiro), cada dia do período e a vizinha');
     assert.ok(!JSON.stringify(x.corpo).includes('lucas') && !/"quem"/.test(JSON.stringify(x.corpo)), 'o nome de quem separou não vai');
     /* sem os dias (ou com um valor que não é número): desde o começo — e os dias vão do 1º com saída até hoje */
     for (const q of ['', '?dias=', '?dias=0', '?dias=abc', '?dias=-5', '?outra=7']) {

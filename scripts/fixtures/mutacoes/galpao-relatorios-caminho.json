@@ -152,14 +152,14 @@
     {
       "nome": "r4 o caminho sem as viagens da vizinha",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "C.viagens(s.partes), { por_empresa: porEmpresa }",
-      "para": "C.viagens(s.partes.slice(0, 1)), { por_empresa: porEmpresa }"
+      "de": "C.viagens(s.partes), porLeitura",
+      "para": "C.viagens(s.partes.slice(0, 1)), porLeitura"
     },
     {
       "nome": "r4b as viagens de cada empresa são as juntadas (Codex #1297)",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens([p]).viagens;",
-      "para": "porEmpresa[p.dona ? String(p.dona.id) : EU] = C.viagens(s.partes).viagens;"
+      "de": "const r = C.viagens([p]);",
+      "para": "const r = C.viagens(s.partes);"
     },
     {
       "nome": "r4c as viagens desta empresa sem o id dela",
@@ -170,8 +170,8 @@
     {
       "nome": "r4d a resposta sem as viagens de cada empresa",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "C.viagens(s.partes), { por_empresa: porEmpresa }, s.vizinha",
-      "para": "C.viagens(s.partes), {}, s.vizinha"
+      "de": "porLeitura(s, fora), { por_empresa: porEmpresa },",
+      "para": "porLeitura(s, fora),"
     },
     {
       "nome": "r5 a pausa não vai na resposta",
@@ -206,14 +206,14 @@
     {
       "nome": "r10 a viagem da vizinha sem o nome dela (parece daqui)",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "partes.push({ linhas: dela.linhas, dona: info });",
-      "para": "partes.push({ linhas: dela.linhas, dona: null });"
+      "de": "partes.push({ linhas: dela.linhas, dona: info,",
+      "para": "partes.push({ linhas: dela.linhas, dona: null,"
     },
     {
       "nome": "r11 a leitura cortada diz que está completa",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "const completo = !cortou || Boolean(desde && lidoDesde && desde >= lidoDesde);",
-      "para": "const completo = true;"
+      "de": "completo = lidas.every((l) => l.completo);",
+      "para": "completo = true;"
     },
     {
       "nome": "r12 o período pedido não chega no histórico",

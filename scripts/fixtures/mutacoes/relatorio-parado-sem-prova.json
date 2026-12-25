@@ -9,13 +9,13 @@
   {
    "nome": "s1 a falta do histórico longo não tira a prova",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.semProva = Boolean(semTudo && String(r.empresa) === semTudo.id);",
+   "de": "r.semProva = !lida(r.empresa).tudo.ok;",
    "para": "r.semProva = false;"
   },
   {
    "nome": "s2 a falta da janela não é contada",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.semRitmo = Boolean(semJanela && String(r.empresa) === semJanela.id);",
+   "de": "r.semRitmo = !(lida(r.empresa).janela.ok && lida(r.empresa).janela.completo);",
    "para": "r.semRitmo = false;"
   },
   {
@@ -87,14 +87,14 @@
   {
    "nome": "s14 a empresa sem prova não é dita no relatório",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "semSaidas: nSemProva ? semTudo : null,",
+   "de": "semSaidas: quais(aqui, 'semProva'),",
    "para": "semSaidas: null,"
   },
   {
    "nome": "s15 a falta é de qualquer empresa (não a dela)",
-   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "var faltou = function (r) { return r && r.vizinha && r.vizinha.erro && r.vizinha.id != null ?",
-   "para": "var faltou = function (r) { return r && r.vizinha && r.vizinha.id != null ?"
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "v && v.erro && v.id != null && String(v.id) === quem",
+   "para": "v && v.id != null && String(v.id) === quem"
   }
  ]
 }

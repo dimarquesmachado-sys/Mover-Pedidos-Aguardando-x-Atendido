@@ -65,8 +65,8 @@
   {
    "nome": "h10 uma linha estragada derruba o histórico inteiro",
    "arquivo": "lib/galpao-historico.js",
-   "de": "try { const l = JSON.parse(t); if (l && typeof l === 'object' && Array.isArray(l.celulas)) linhas.push(l); } catch (e) { /* segue */ }",
-   "para": "{ const l = JSON.parse(t); if (l && typeof l === 'object' && Array.isArray(l.celulas)) linhas.push(l); }"
+   "de": "try { l = JSON.parse(t); } catch (e) { l = null; }",
+   "para": "l = JSON.parse(t);"
   },
   {
    "nome": "h11 linha que não é lançamento entra",
