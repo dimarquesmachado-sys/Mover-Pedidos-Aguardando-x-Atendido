@@ -353,7 +353,7 @@ async function reconferir(ja){
   try {
     const era = await lerMes(m), nova = await api('/dre-mes-ler?mes=' + m); conferida = Date.now();
     if (mes !== m || ano || gravando || eu !== vez || marcaDe(era) === marcaDe(nova)) return;
-    if (apurando || (pedindo && nova.fechado)) { dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); return; }
+    if (apurando || (pedindo && era.fechado)) {   /* o formulário aberto é o do mês como ESTAVA (o motivo de reabrir): outra sessão reabrir o mês não pode apagá-lo */ dizer('Os números deste mês mudaram noutra aba, ou por outra pessoa: recarregue quando terminar aqui.', 'erro'); return; }
     guardados.clear(); lancados.clear(); guardados.set(m, Promise.resolve(nova)); pedindo = false; const volta = aberto, dif = diferenca(era, nova);
     await redesenhar(); if (mes !== m || ano) return; if (volta) await abrir(volta.tipo, volta.id); lembrar(); dizer('Atualizei: este mês mudou fora desta tela. ' + dif);
   } catch (e) { /* sem internet ao voltar: fica como estava; quem abrir outro mês ouve o erro */ } finally { conferindo = false; }

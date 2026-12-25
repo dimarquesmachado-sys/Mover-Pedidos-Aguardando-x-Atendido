@@ -75,7 +75,7 @@
   {
    "nome": "m12 apaga o motivo que está sendo digitado",
    "arquivo": "lib/checkout/painel/dre.html",
-   "de": "if (apurando || (pedindo && nova.fechado)) {",
+   "de": "if (apurando || (pedindo && era.fechado)) {",
    "para": "if (false) {"
   },
   {
