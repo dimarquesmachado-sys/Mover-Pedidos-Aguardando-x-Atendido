@@ -135,7 +135,7 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       f = R.de('2000020000000002')[0]; assert.strictEqual(f.frete_vendedor, -2.5, empresa + ': pelo pacote; repasse maior que o motoboy vira crédito'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao + 2.5 - f.imposto));
       assert.strictEqual(R.de('2000020000000003')[0].frete_vendedor, 21.5, 'a fatura continua mandando'); assert.strictEqual(R.de('2000020000000004')[0].frete_vendedor, null, 'quem não é Flex não entra');
       assert.strictEqual(r2(R.de('2000020000000005').reduce((a, x) => a + x.frete_vendedor, 0)), 10.51, 'a venda liberada semanas depois também é achada, repartida entre os itens');
-      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, valor: 26.98, erro: null }); assert.strictEqual(leituras, 1, 'o extrato é lido UMA vez por rodada: ' + leituras); EX.lancamentos = lanc;
+      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, valor: 26.98, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
       if (empresa !== 'amb') { delete process.env[v]; continue; }
       /* o extrato não veio: o motoboy inteiro, e a rodada diz */
       EX._listas.clear(); R = await rodar(empresa, undefined, mp('nada'));
@@ -143,11 +143,20 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       delete process.env[v]; EX._listas.clear(); pediu.length = 0; R = await rodar(empresa, undefined, mp(boa));
       assert.ok(R.de('2000020000000001')[0].frete_vendedor === 12 && pediu.length === 0 && /Mercado Pago/.test(R.flex_ml.erro));
     }
+    /* (Codex #1782) só relatórios DIÁRIOS: o repasse liberado no dia seguinte e o de quase dois meses depois são achados, e o que não foi lido é dito */
+    { const FXP = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')); const EX = require(path.join(raiz, 'lib', 'checkout', 'chat-extrato-mp.js'));
+      const dia = (n) => new Date(Date.UTC(2026, 6, 1 + n)).toISOString().slice(0, 10); const lista = [], arqs = {};
+      for (let n = 0; n < 75; n++) { const nome = 'd' + n + '.csv'; lista.push({ file_name: nome, begin_date: dia(n) + 'T03:00:00Z', end_date: dia(n + 1) + 'T02:59:59Z', generation_date: dia(n + 1), status: 'enabled' });
+        arqs[nome] = [CAB].concat(n === 1 ? [L(dia(n), 1, 'shipping', '10.99', '0.00', '0.00', '111')] : n === 55 ? [L(dia(n), 2, 'shipping', '1.49', '0.00', '0.00', '222')] : []).join('\n') + '\n'; }
+      const f = (quebra) => async (url) => { const nome = url.split('/').pop(); const st = nome === quebra ? 500 : 200; return { status: st, headers: { get: () => null }, body: (async function* () { yield Buffer.from(nome === 'list' ? JSON.stringify(lista) : arqs[nome]); })() }; };
+      const novo = (quebra) => { EX._listas.clear(); return FXP.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')), de: dia(0), ate: dia(0), fetch: f(quebra) }); };
+      let q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222'), await q.daVenda('')], [10.99, 1.49, null]); assert.strictEqual(q.estado.erro, null);
+      q = novo('d1.csv'); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, 1.49]); assert.ok(/1 relatório/.test(q.estado.erro)); }
     /* a soma da venda: estorno do envio desconta; envio também COBRADO, ou valor ilegível = não sei */
     { const S = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).somar; const FX = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).valor;
-      const x = (venda, descricao, credito, debito, envio) => ({ venda, pacote: null, descricao, credito, debito, envio: envio || 0 });
-      const s = S([x('A', 'shipping', 1099, 0), x('A', 'shipping_cancel', 0, 1099), x('A', 'payment', 5000, 0), x('B', 'shipping', 899, 0), x('B', 'payment', 100, 0, -500), x('C', 'shipping', null, 0), x('D', 'payment', 100, 0), x('E', 'shipping', 0, 300)]).vendas;
-      assert.deepStrictEqual(['A', 'B', 'C', 'D', 'E', 'Z'].map((k) => FX(s.get(k))), [0, null, null, null, 0, null]); }
+      const x = (venda, descricao, credito, debito, envio = 0) => ({ venda, pacote: null, descricao, credito, debito, envio });
+      const s = S([x('A', 'shipping', 1099, 0), x('A', 'shipping_cancel', 0, 1099), x('A', 'payment', 5000, 0), x('B', 'shipping', 899, 0), x('B', 'payment', 100, 0, -500), x('C', 'shipping', null, 0), x('D', 'payment', 100, 0), x('E', 'shipping', 0, 300), x('F', 'shipping', 1099, 0), x('F', 'payment', 100, 0, null)]).vendas;
+      assert.deepStrictEqual(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((k) => FX(s.get(k))), [0, null, null, null, 0, null, null]); }
 
     /* a fonte nova está no mapa (nome sem tradução viraria ausente) e o motor a usa */
     const F = require(path.join(raiz, 'lib', 'checkout', 'fonte-financeira.js'));
