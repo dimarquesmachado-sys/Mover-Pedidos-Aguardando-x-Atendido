@@ -42,7 +42,7 @@ const n = (q, o) => Array.from({ length: q }, () => V(o));
   assert.deepStrictEqual(nv(n(9, { dia: '2026-10-05', coparticipacao: 20.45 }).concat(n(1, { dia: '2026-11-05', coparticipacao: 40.9 }))), ['sem', '2026-11']);
   assert.deepStrictEqual(nv(n(2, { dia: '2026-12-05', coparticipacao: 20.45 }).concat(n(1, { dia: '2026-12-06', coparticipacao: 40.9 }))), ['50', '2026-12'], 'dois terços do mês');
   assert.deepStrictEqual(nv(n(1, { dia: '2026-12-05', coparticipacao: 20.45 }).concat(n(1, { dia: '2026-12-06', coparticipacao: 40.9 }), n(1, { dia: '2026-11-06', coparticipacao: 40.9 }))), ['sem', '2026-11'], 'mês dividido não diz: vale o anterior');
-  for (const l of [n(5, { coparticipacao: 10.23 }), n(5, { coparticipacao: 20.45, liquidado: false }), n(5, { venda: 50, servicos: 7.4, coparticipacao: 20.45 }), n(5, { coparticipacao: null })]) assert.strictEqual(nv(l), null, 'Full, não liquidado e item barato não mostram o nível');
+  for (const l of [n(5, { coparticipacao: 10.23 }), n(5, { coparticipacao: 20.45, liquidado: false }), n(5, { venda: 50, servicos: 7.4, coparticipacao: 20.45 }), n(5, { coparticipacao: null }), n(5, { venda: 511.2, servicos: 75.66, tarifa_fixa: 50, coparticipacao: 20.45 }), n(5, { venda: 200, servicos: 29.6, tarifa_fixa: 10, coparticipacao: 20.45 }), n(5, { tarifa_fixa: null, coparticipacao: 20.45 })]) assert.strictEqual(nv(l), null, 'Full, não liquidado, item barato e pedido de mais de uma unidade (10 × R$ 51,12 pagam 4% = R$ 20,45) não mostram o nível');
 }
 
 /* 3) A MARGEM — a conta fechada à mão */

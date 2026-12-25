@@ -29,24 +29,6 @@
    "para": "n >= 0"
   },
   {
-   "nome": "aceita menos que o pedido",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n  }\n  return naoDa(o.alvo);",
-   "para": "    if (c.mc_pct >= o.alvo - 1) return pronto(n, c);\n  }\n  return naoDa(o.alvo);"
-  },
-  {
-   "nome": "pula preços",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "n <= teto; n = (cent(n) + 100) / 100)",
-   "para": "n <= teto; n = (cent(n) + 500) / 100)"
-  },
-  {
-   "nome": "a falta vira não achei",
-   "arquivo": "lib/preco-pela-margem.js",
-   "de": "    if (!c.ok) return { ok: false, falta: c.falta };\n    if (c.mc_pct >= o.alvo) return pronto(n, c);\n  }\n  return naoDa(o.alvo);",
-   "para": "    if (!c.ok) continue;\n    if (c.mc_pct >= o.alvo) return pronto(n, c);\n  }\n  return naoDa(o.alvo);"
-  },
-  {
    "nome": "ML: a tarifa fixa conta como percentual",
    "arquivo": "lib/preco-pela-margem.js",
    "de": "fixa = c.tarifa_fixa > 0 ? c.tarifa_fixa : 0",
@@ -219,6 +201,60 @@
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
    "de": "::before{content:\"CL\\u00c1SSICO",
    "para": "::before{content:\"PREMIUM"
+  },
+  {
+   "nome": "aceita menos que o pedido",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "c.mc_pct >= o.alvo }, c)",
+   "para": "c.mc_pct >= o.alvo - 1 }, c)"
+  },
+  {
+   "nome": "pula preços",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "n <= SEM_FAIXA; n = (cent(n) + 100) / 100)",
+   "para": "n <= SEM_FAIXA; n = (cent(n) + 500) / 100)"
+  },
+  {
+   "nome": "a falta vira não achei",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (!c.ok) return { ok: false, falta: c.falta }; if (c.serve) return pronto(n, c);",
+   "para": "if (c.serve) return pronto(n, c);"
+  },
+  {
+   "nome": "divide ao meio onde a taxa muda",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "SEM_FAIXA = 600",
+   "para": "SEM_FAIXA = 40"
+  },
+  {
+   "nome": "testa um a um até o fim",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "SEM_FAIXA = 600",
+   "para": "SEM_FAIXA = 99000"
+  },
+  {
+   "nome": "não vê que nem o teto serve",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": " if (!fim.serve) return naoDa(o.alvo);",
+   "para": ""
+  },
+  {
+   "nome": "para um antes",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "else lo = m + 1;",
+   "para": "else lo = m + 2;"
+  },
+  {
+   "nome": "custo acima do teto",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "  if (lo > hi) return naoDa(o.alvo);\n",
+   "para": ""
+  },
+  {
+   "nome": "a promoção continua marcada pra apagar",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": " c.promoLimpar = false;",
+   "para": ""
   }
  ]
 }

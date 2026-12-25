@@ -34,7 +34,7 @@
         var x = r.dados.canais[k], lojas = k === 'ml' ? ['Mercado Livre'] : porCanal[k];
         if (!x || !x.ok || !(x.preco_por > 0) || !(x.preco_de >= x.preco_por)) { out.fora.push(nome + ' \u00b7 ' + lojas.join(', ') + ': ' + (x && x.falta ? 'falta ' + x.falta.join('; ') : 'sem resposta')); return; }
         if (k === 'ml') { linha.ml.preco = x.preco_por; out.preenchidos++; return; }
-        lojas.forEach(function (mk) { var c = linha.p[mk]; c.preco = x.preco_de; c.promo = x.preco_por; if (c.vinc) c.alterado = true; out.preenchidos++; });
+        lojas.forEach(function (mk) { var c = linha.p[mk]; c.preco = x.preco_de; c.promo = x.preco_por; c.promoLimpar = false; if (c.vinc) c.alterado = true; out.preenchidos++; });
       });
     }
     async function operario() { while (prox < amb.linhas.length && amb.vale()) { var l = amb.linhas[prox++]; await uma(l); feitos++; amb.andou(feitos, amb.linhas.length); } }

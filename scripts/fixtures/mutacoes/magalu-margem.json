@@ -195,6 +195,12 @@
    "arquivo": "lib/magalu-margem.js",
    "de": " &&\n    !(r.devolucao > 0));",
    "para": ");"
+  },
+  {
+   "nome": "condições: pedido de várias unidades ensina o nível",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "    if (!(M.tarifasFixasDoDia(r.dia) || []).includes(r.tarifa_fixa)) continue;\n",
+   "para": ""
   }
  ]
 }
