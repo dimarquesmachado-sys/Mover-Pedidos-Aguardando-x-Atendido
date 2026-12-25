@@ -86,7 +86,7 @@ const erros = (s) => s.erros.map((e) => e.erro).join(' | ');
       assert.ok(s.criados.length === 0 && /pode ter criado: não tento de novo/.test(erros(s)) && s.erros[0].incerto === true && m.tent()['ml:900'].estado === 'incerto', emp + ' ' + nome + ': ' + erros(s));
       m.post = null; const some = m.pedidos.splice(0);   /* a lista ainda não mostra */
       m.ligar(); s = await m.rodar(2);
-      assert.ok(m.posts === 1 && /já tentei criar este pedido em \d\d\/\d\d\/\d{4}/.test(erros(s)), '⚠️ ' + emp + ' ' + nome + ': a rodada seguinte (pela irmã, e depois de reiniciar) não tenta de novo: ' + erros(s));
+      assert.ok(m.posts === 1 && /já tentei criar este pedido em \d\d\/\d\d\/\d{4}/.test(erros(s)) && s.erros[0].incerto === true, '⚠️ ' + emp + ' ' + nome + ': a rodada seguinte (pela irmã, e depois de reiniciar) não tenta de novo: ' + erros(s));
       m.pedidos.push(...some);
     }
     /* o Bling aceitou (201) sem dizer o pedido: criou — e a lista que ainda não mostra não faz criar outro (Codex #1883) */
@@ -100,7 +100,7 @@ const erros = (s) => s.erros.map((e) => e.erro).join(' | ');
     s = await m.rodar(1); assert.deepStrictEqual([m.posts, s.erros.length], [0, 1], '⚠️ ' + emp + ': caiu no meio: não tenta de novo');
     /* ═══ C ═══ */
     m = M(); m.post = (criar, r) => r(400, { error: 'x' }); s = await m.rodar(1);
-    assert.deepStrictEqual([s.erros.length, m.tent(), 'incerto' in s.erros[0]], [1, {}, false], emp + ': a recusa certa libera');
+    assert.deepStrictEqual([s.erros.length, m.tent(), s.erros[0].incerto], [1, {}, false], emp + ': a recusa certa libera');
     m.post = null; s = await m.rodar(1); assert.deepStrictEqual([s.criados.length, m.pedidos.length], [1, 1], emp + ': e a rodada seguinte cria: ' + erros(s));
     /* ═══ D ═══ */
     m = M(); m.dias = 30; m.pedidos.push({ loja: { id: LOJA }, numeroLoja: '1', data: dia(agora - 20 * DIA) }); s = await m.rodar(1);
