@@ -1,0 +1,278 @@
+{
+ "origem": "As cobranças do Magalu numa peça só (24/12/2026): conferidas contra os 457 pedidos do Relatório de vendas da Girassol — o dashboard errava a tarifa e o frete de praticamente todo pedido",
+ "testes": [
+  "scripts/teste-magalu-cobrancas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "os serviços ignoram o percentual do contrato",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  let pct = pctC; const avisos = [];",
+   "para": "  let pct = 14.8; const avisos = [];"
+  },
+  {
+   "nome": "sem percentual do contrato vira 14,8",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (pctC == null || !(pctC > 0) || pctC >= 100) return { ok: false, motivo: 'sem_o_percentual_do_contrato' };",
+   "para": "  if (pctC == null || !(pctC > 0) || pctC >= 100) return servicos(Object.assign({}, x, { pctContrato: 14.8 }));"
+  },
+  {
+   "nome": "o desconto do Pix vale pra qualquer pagamento",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (pagamento === 'pix' && noIntervaloDoPix) {",
+   "para": "  if (noIntervaloDoPix) {"
+  },
+  {
+   "nome": "sem a forma de pagamento no intervalo do Pix vira o percentual cheio (Codex #1733)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (noIntervaloDoPix && !pagamento) return { ok: false, motivo: 'sem_a_forma_de_pagamento' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a forma de pagamento com espaço ou maiúscula não é Pix",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "String(x.pagamento == null ? '' : x.pagamento).trim().toLowerCase();",
+   "para": "String(x.pagamento == null ? '' : x.pagamento);"
+  },
+  {
+   "nome": "o desconto do Pix não acaba em 12/04",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const noIntervaloDoPix = dia >= PIX_DESCONTO.de && dia <= PIX_DESCONTO.ate;",
+   "para": "const noIntervaloDoPix = dia >= PIX_DESCONTO.de;"
+  },
+  {
+   "nome": "o desconto do Pix começa antes de 28/01",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const PIX_DESCONTO = { de: '2026-01-28',",
+   "para": "const PIX_DESCONTO = { de: '2026-01-01',"
+  },
+  {
+   "nome": "o desconto do Pix some",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    pct = Math.round((pctC - PIX_DESCONTO.pontos) * 100) / 100;\n",
+   "para": "    pct = pctC;\n"
+  },
+  {
+   "nome": "o desconto do Pix muda de tamanho",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "ate: '2026-04-12', pontos: 1.04 };",
+   "para": "ate: '2026-04-12', pontos: 1.5 };"
+  },
+  {
+   "nome": "o Pix com desconto não avisa",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    avisos.push('venda no Pix entre '",
+   "para": "    [].push('venda no Pix entre '"
+  },
+  {
+   "nome": "a tarifa fixa não multiplica pelas unidades",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "return { ok: true, valor: _r(_c(pu) * un), por_unidade: pu, avisos };",
+   "para": "return { ok: true, valor: _r(_c(pu)), por_unidade: pu, avisos };"
+  },
+  {
+   "nome": "sem a tarifa fixa do produto vira R$ 5,00",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (pu == null || pu < 0) return { ok: false, motivo: 'sem_a_tarifa_fixa_do_produto', valores_do_dia: doDia };",
+   "para": "  if (pu == null || pu < 0) return { ok: true, valor: _r(500 * un), por_unidade: 5, avisos: [] };"
+  },
+  {
+   "nome": "a vigência de R$ 5,00/3,00 passa de 09/09",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  { ate: '2026-09-09', valores: [5.00, 3.00] },",
+   "para": "  { ate: '2026-09-10', valores: [5.00, 3.00] },"
+  },
+  {
+   "nome": "a tarifa de R$ 3,00 some da vigência antiga",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "{ ate: '2026-09-09', valores: [5.00, 3.00] }",
+   "para": "{ ate: '2026-09-09', valores: [5.00] }"
+  },
+  {
+   "nome": "tarifa fora das vistas não avisa",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (!doDia.some((v) => _c(v) === _c(pu))) avisos.push('tarifa fixa de R$ '",
+   "para": "  if (!doDia.some((v) => _c(v) === _c(pu))) [].push('tarifa fixa de R$ '"
+  },
+  {
+   "nome": "o piso da tabela sai de R$ 79",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const PISO_DA_TABELA = 79; ",
+   "para": "const PISO_DA_TABELA = 80; "
+  },
+  {
+   "nome": "R$ 79,00 exatos caem nos 4%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (_c(preco) < _c(PISO_DA_TABELA)) {",
+   "para": "  if (_c(preco) <= _c(PISO_DA_TABELA)) {"
+  },
+  {
+   "nome": "os 4% valem antes de julho",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    if (dia < QUATRO_POR_CENTO_DESDE) return { ok: true, valor: 0, regra: 'abaixo_do_piso', avisos };\n",
+   "para": ""
+  },
+  {
+   "nome": "os 4% começam em agosto",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const QUATRO_POR_CENTO_DESDE = '2026-07-01';",
+   "para": "const QUATRO_POR_CENTO_DESDE = '2026-08-01';"
+  },
+  {
+   "nome": "o percentual abaixo do piso muda",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const PCT_ABAIXO_DO_PISO = 4;",
+   "para": "const PCT_ABAIXO_DO_PISO = 5;"
+  },
+  {
+   "nome": "VAPT paga os 4%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    if (ENTREGA_SEM_OS_4.test(entrega)) { avisos.push('entrega por VAPT: sem os 4% (13 de 13 vendas vistas)'); return { ok: true, valor: 0, regra: 'abaixo_do_piso', avisos }; }\n",
+   "para": ""
+  },
+  {
+   "nome": "VAPT zerado não avisa",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "{ avisos.push('entrega por VAPT: sem os 4% (13 de 13 vendas vistas)'); return",
+   "para": "{ [].push('entrega por VAPT: sem os 4% (13 de 13 vendas vistas)'); return"
+  },
+  {
+   "nome": "sem saber a entrega cobra os 4%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    if (!entrega) return { ok: false, motivo: 'sem_o_tipo_de_entrega' };\n",
+   "para": ""
+  },
+  {
+   "nome": "o rótulo da entrega não é aparado (só espaços cobra os 4%; ' VAPT ' também)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "String(x.entrega == null ? '' : x.entrega).trim();",
+   "para": "String(x.entrega == null ? '' : x.entrega);"
+  },
+  {
+   "nome": "os 4% são arredondados por unidade",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "return { ok: true, valor: _r(Math.round(_c(preco) * un * PCT_ABAIXO_DO_PISO / 100 + 1e-6)), regra",
+   "para": "return { ok: true, valor: _r(Math.round(_c(preco) * PCT_ABAIXO_DO_PISO / 100 + 1e-6) * un), regra"
+  },
+  {
+   "nome": "sem o nível do mês vale 50% (o erro do dashboard)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (fator == null) return { ok: false, motivo: 'sem_o_nivel_de_despacho_do_mes' };",
+   "para": "  if (fator == null) return coparticipacaoDaLinha(Object.assign({}, x, { nivel: '50' }));"
+  },
+  {
+   "nome": "sem o valor cheio vira zero",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (cheio == null || !(cheio > 0)) return { ok: false, motivo: 'sem_o_valor_cheio_da_faixa_de_peso' };",
+   "para": "  if (cheio == null || !(cheio > 0)) return { ok: true, valor: 0, regra: 'tabela', avisos };"
+  },
+  {
+   "nome": "o nível de 25% paga 50%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const NIVEIS = { sem: 1, 25: 0.75, 50: 0.5 };",
+   "para": "const NIVEIS = { sem: 1, 25: 0.5, 50: 0.5 };"
+  },
+  {
+   "nome": "o nível de 50% paga 75%",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const NIVEIS = { sem: 1, 25: 0.75, 50: 0.5 };",
+   "para": "const NIVEIS = { sem: 1, 25: 0.75, 50: 0.75 };"
+  },
+  {
+   "nome": "o valor cheio multiplica pelas unidades",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "return { ok: true, valor: _r(Math.round(_c(cheio) * fator + 1e-6)), regra: 'tabela', avisos };",
+   "para": "return { ok: true, valor: _r(Math.round(_c(cheio) * fator + 1e-6) * un), regra: 'tabela', avisos };"
+  },
+  {
+   "nome": "valor cheio fora da tabela da data não avisa",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (!vistos.some((v) => _c(v) === _c(cheio))) avisos.push('valor cheio de R$ '",
+   "para": "  if (!vistos.some((v) => _c(v) === _c(cheio))) [].push('valor cheio de R$ '"
+  },
+  {
+   "nome": "a tabela nova vale desde junho",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "const TABELA_NOVA_DESDE = '2026-07-01';",
+   "para": "const TABELA_NOVA_DESDE = '2026-06-01';"
+  },
+  {
+   "nome": "a tabela nova perde os R$ 84,90",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "50.90, 54.90, 84.90, 120.90, 145.90]",
+   "para": "50.90, 54.90, 120.90, 145.90]"
+  },
+  {
+   "nome": "a tabela antiga volta a ter R$ 40,80 (o valor errado do código antigo)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  ate_2026_06: [35.90, 40.90, 42.90,",
+   "para": "  ate_2026_06: [35.90, 40.80, 42.90,"
+  },
+  {
+   "nome": "a tabela antiga volta a ter R$ 98,00 (o valor errado do código antigo)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "77.90, 98.90, 111.90, 134.90],",
+   "para": "77.90, 98.00, 111.90, 134.90],"
+  },
+  {
+   "nome": "explicar o cobrado ignora o nível",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (Math.round(_c(cheio) * NIVEIS[nivel] + 1e-6) === _c(v)) out.push",
+   "para": "if (_c(cheio) === _c(v)) out.push"
+  },
+  {
+   "nome": "o pedido soma com parcela faltando",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "  if (falta.length) return { ok: false, falta };\n",
+   "para": ""
+  },
+  {
+   "nome": "a tarifa do pedido deixa a fixa de fora (o erro do dashboard)",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "tarifa: _r(servC + fixaC), coparticipacao",
+   "para": "tarifa: _r(servC), coparticipacao"
+  },
+  {
+   "nome": "o líquido não desconta a coparticipação",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    liquido: _r(itensC - servC - fixaC - copC), pct",
+   "para": "    liquido: _r(itensC - servC - fixaC), pct"
+  },
+  {
+   "nome": "o líquido não desconta a tarifa fixa",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    liquido: _r(itensC - servC - fixaC - copC), pct",
+   "para": "    liquido: _r(itensC - servC - copC), pct"
+  },
+  {
+   "nome": "a coparticipação só conta a 1ª linha",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    if (cp.ok) { copC += _c(cp.valor);",
+   "para": "    if (cp.ok) { copC = copC || _c(cp.valor);"
+  },
+  {
+   "nome": "a fixa só conta a 1ª linha",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    if (f.ok) { fixaC += _c(f.valor);",
+   "para": "    if (f.ok) { fixaC = fixaC || _c(f.valor);"
+  },
+  {
+   "nome": "os serviços são só da 1ª linha",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    itensC += _c(preco) * un;",
+   "para": "    itensC = itensC || _c(preco) * un;"
+  },
+  {
+   "nome": "a falta não diz de qual linha",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    const n = linhas.length > 1 ? ' (linha ' + (i + 1) + ')' : '';",
+   "para": "    const n = '';"
+  },
+  {
+   "nome": "o percentual usado some da resposta",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "    liquido: _r(itensC - servC - fixaC - copC), pct: s.pct, avisos };",
+   "para": "    liquido: _r(itensC - servC - fixaC - copC), pct: null, avisos };"
+  }
+ ]
+}
