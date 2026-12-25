@@ -124,6 +124,30 @@
    "arquivo": "lib/agentes-painel.js",
    "de": "if (c.situacao === 'paused') continue;",
    "para": ""
+  },
+  {
+   "nome": "m21 fatura só em português",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "{ de, ate, categoria: 'ads' }",
+   "para": "{ de, ate, categoria: 'ads', texto: 'publicidade' }"
+  },
+  {
+   "nome": "m22 fatura traz outra categoria",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "{ de, ate, categoria: 'ads' }",
+   "para": "{ de, ate }"
+  },
+  {
+   "nome": "m23 autorizada vira feita",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "executar: 'não foi feita'",
+   "para": "executar: 'feita'"
+  },
+  {
+   "nome": "m24 só as tentativas dos últimos dias",
+   "arquivo": "lib/agentes-painel.js",
+   "de": ".map((f) => lerJson(path.join(dir, f)))",
+   "para": ".sort().slice(-5).map((f) => lerJson(path.join(dir, f)))"
   }
  ]
 }

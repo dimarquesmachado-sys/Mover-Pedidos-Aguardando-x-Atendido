@@ -48,7 +48,10 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   assert.deepStrictEqual([x.shopee.de, x.shopee.ate, x.shopee.dias_lidos, x.shopee.total.gasto, x.shopee.total.retorno], ['2026-12-18', '2026-12-24', 2, 20, 9]);
   assert.deepStrictEqual([x.decisoes.total, x.decisoes.vendedor.recomendacoes], [0, 0]);
   require('../lib/agente-preco-diario').registrar(d, { empresa: 'ambtotal', estrategia: 'cobertura', sku: 'A1', anuncio: 'MLB1', preco_atual: 100, preco_novo: 95, decisao: 'sombra', codigo: 'OK', motivo: 'gira pouco', efeito: 'simulada' }, { agora });
-  assert.deepStrictEqual(montar(d).decisoes.lista.map((e) => [e.agente, e.sku, e.de, e.para, e.decisao, e.motivo]), [['Agente de preço', 'A1', 100, 95, 'sombra', 'gira pouco']]);
+  assert.deepStrictEqual(montar(d).decisoes.lista.map((e) => [e.agente, e.sku, e.de, e.para, e.resultado, e.motivo]), [['Agente de preço', 'A1', 100, 95, 'só simulada', 'gira pouco']]);
+  { const v = pasta(), casos = [['executar', 'nenhum', 'não foi feita'], ['executar', 'executada', 'feita'], ['executar', 'falhou', 'tentou e falhou'], ['aprovar', 'pendente_aprovacao', 'espera o seu sim'], ['recusar', 'nenhum', 'barrada'], ['nada', 'nenhum', 'nada a fazer']];
+    casos.forEach(([decisao, efeito], i) => require('../lib/agente-preco-diario').registrar(v, { empresa: 'ambtotal', sku: 'S' + i, decisao, efeito, codigo: 'X' }, { agora: agora - i * 1000 }));
+    assert.deepStrictEqual(montar(v).decisoes.lista.map((e) => e.resultado), casos.map((c) => c[2]), 'autorizada não é feita: vale o efeito gravado'); }
 
   /* ═══ C ═══ */
   const est = (v, id) => v.agentes.find((a) => a.id === id);
@@ -58,7 +61,10 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   assert.strictEqual(est(montar(d, { agora: agora + 9 * 864e5 }), 'promocoes').estado, 'erro', 'parado há dias');
   poe(d, path.join(PROMO.PASTA, HOJE + '.tentativa.json'), { dia: HOJE, inicio: '2026-12-25T05:00:00Z', erro: 'respondeu 429' }); assert.ok(/429/.test(est(montar(d), 'promocoes').detalhe));
   poe(d, path.join(PROMO.PASTA, HOJE + '.tentativa.json'), { dia: HOJE, inicio: '2026-12-20T05:00:00Z', erro: 'velho' }); assert.strictEqual(est(montar(d), 'promocoes').estado, 'trabalhando', 'a falha antiga já passou');
-  { const v = pasta(); assert.strictEqual(est(montar(v), 'ads').estado, 'esperando'); }
+  { const v = pasta(); assert.strictEqual(est(montar(v), 'ads').estado, 'esperando');
+    ads(v, '2026-12-23', [camp('1', met(1, 1, 1))]); for (let i = 0; i < 7; i++) poe(v, path.join(COLETA.PASTA, mais('2026-12-17', i) + '.tentativa.json'), { inicio: '2026-12-24T05:0' + i + ':00Z', erro: null });
+    assert.strictEqual(est(montar(v), 'ads').estado, 'trabalhando'); poe(v, path.join(COLETA.PASTA, '2026-10-02.tentativa.json'), { inicio: '2026-12-25T12:00:00Z', erro: 'caiu' });
+    assert.strictEqual(est(montar(v), 'ads').estado, 'erro', 'a releitura de um dia antigo que falhou hoje'); }
 
   /* ═══ D ═══ */
   for (let i = 0; i < 7; i++) ads(d, mais('2026-12-17', i), [camp('1', met(10, 20, 5), { roas_alvo: 8 }), camp('2', met(5, 0, 5)), camp('3', met(5, 100, 5)), camp('4', met(50, 0, 5), { status: 'paused' })]);
@@ -69,9 +75,9 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   /* ═══ E ═══ */
   assert.strictEqual(P.publicidadeDaFatura({ CACHE_DIR: pasta(), readJson, agora }, 7).disponivel, false);
   const t = (dia, v, txt, c) => ({ d: dia, v, t: txt, c });
-  poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
+  poe(d, '_ml_billing.json', { atualizado: 'x', tarifas: { 1: t('2026-12-18', 10, 'Campanhas de publicidade - Product Ads', 'ads'), 2: t('2026-12-19', 5, 'Publicidade de Seguidores', 'ads'), 3: t('2026-12-19', 7, 'Tarifa de venda', 'comissao'), 5: t('2026-12-20', -3, 'Anulación del cargo por campaña de publicidad', 'ads'), 4: t('2026-12-24', 99, 'Publicidade de Seguidores', 'ads') } });
   const f = P.publicidadeDaFatura({ CACHE_DIR: d, readJson, agora }, 7);
-  assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }]], JSON.stringify(f));
+  assert.deepStrictEqual([f.de, f.ate, f.linhas], ['2026-12-17', '2026-12-23', [{ nome: 'Campanhas de publicidade - Product Ads', valor: 10, campanhas: true }, { nome: 'Publicidade de Seguidores', valor: 5, campanhas: false }, { nome: 'Anulación del cargo por campaña de publicidad', valor: -3, campanhas: false }]], JSON.stringify(f));
 
   /* ═══ F ═══ */
   const marca = { LOGO: '/l.png', PREFIXO: '/amb-checkout-offline', NOME: 'AMBTotal' };
@@ -87,7 +93,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
     delete process.env.ADMIN_KEY; assert.strictEqual((await pede('/agentes-ler', {})).st, 404, 'sem ADMIN_KEY no servidor, chave vazia não entra');
     for (const q of ['8', '', '-7', '7x']) assert.strictEqual((await pede('/agentes-ler?dias=' + q, { cookie: 'diego' })).st, 400, q);
     assert.deepStrictEqual([(await pede('/agentes-ler', { cookie: 'diego' }, 'POST')).foi, (await pede('/outra', { cookie: 'diego' })).foi], [false, false]);
-    assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 2);
+    assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 3);
     assert.deepStrictEqual([arvore(), rede], [disco, []], 'abrir o painel não grava nem chama a rede');
     /* ═══ G ═══ */
     const html = (await pede('/agentes', { cookie: 'diego' })).b; assert.ok(html.includes('AMBTotal') && !/\{\{[A-Z]/.test(html));
