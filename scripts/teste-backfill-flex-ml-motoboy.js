@@ -151,7 +151,13 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       const f = (quebra) => async (url) => { const nome = url.split('/').pop(); const st = nome === quebra ? 500 : 200; return { status: st, headers: { get: () => null }, body: (async function* () { yield Buffer.from(nome === 'list' ? JSON.stringify(lista) : arqs[nome]); })() }; };
       const novo = (quebra) => { EX._listas.clear(); return FXP.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')), de: dia(0), ate: dia(0), fetch: f(quebra) }); };
       let q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222'), await q.daVenda('')], [10.99, 1.49, null]); assert.strictEqual(q.estado.erro, null);
-      q = novo('d1.csv'); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, 1.49]); assert.ok(/1 relatório/.test(q.estado.erro)); }
+      /* um relatório falhou: o estorno pode estar nele — ninguém recebe repasse pela metade, e a rodada diz */
+      q = novo('d1.csv'); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, null]); assert.ok(/1 relatório/.test(q.estado.erro) && q.estado.com_repasse === 0);
+      /* o estorno que só traz o número do ENVIO, noutra janela, é da venda */
+      arqs['d45.csv'] = [CAB, L(dia(45), 1, 'shipping_cancel', '0.00', '10.99', '0.00', '')].join('\n') + '\n';
+      q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [0, 1.49]);
+      /* um dia sem relatório no meio: a venda que já tinha lançamento antes dele fica em dúvida; a de depois, não */
+      lista.splice(50, 1); q = novo(); assert.deepStrictEqual([await q.daVenda('111'), await q.daVenda('222')], [null, 1.49]); }
     /* a soma da venda: estorno do envio desconta; envio também COBRADO, ou valor ilegível = não sei */
     { const S = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).somar; const FX = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).valor;
       const x = (venda, descricao, credito, debito, envio = 0) => ({ venda, pacote: null, descricao, credito, debito, envio });

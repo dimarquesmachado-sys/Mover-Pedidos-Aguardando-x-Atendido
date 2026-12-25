@@ -83,10 +83,28 @@
    "para": "const JANELA_DIAS = 90;"
   },
   {
-   "nome": "relatório não lido fica calado",
+   "nome": "soma pela metade quando um relatório falha",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "if (faltou) estado.erro",
-   "para": "if (false) estado.erro"
+   "de": "não lidos'; return null; }",
+   "para": "não lidos'; }"
+  },
+  {
+   "nome": "o estorno de outra janela não é ligado à venda",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "      EXT.ligarPelaRemessa(linhas);",
+   "para": ""
+  },
+  {
+   "nome": "o dia sem relatório no meio é ignorado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.duvida = true;",
+   "para": ""
+  },
+  {
+   "nome": "os dias que ainda não têm relatório viram buraco",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "sem.filter((d) => d < ultimo)",
+   "para": "sem"
   }
  ]
 }
