@@ -297,6 +297,18 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "      if (r.liquidado) m.liquidados++;",
    "para": "      m.liquidados++;"
+  },
+  {
+   "nome": "o resumo entrega as coletas do cofre aberto",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "coletas: JSON.parse(JSON.stringify(dados.coletas)) };",
+   "para": "coletas: dados.coletas };"
+  },
+  {
+   "nome": "a gravação que falha deixa o cofre aberto com o que o disco não tem",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "    try { gravarAtomico(arquivo(e), JSON.stringify(dados)); }\n    finally { abertos.delete(e); }",
+   "para": "    gravarAtomico(arquivo(e), JSON.stringify(dados));\n    abertos.delete(e);"
   }
  ]
 }

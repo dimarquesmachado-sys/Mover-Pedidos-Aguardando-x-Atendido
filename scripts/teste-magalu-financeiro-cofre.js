@@ -86,6 +86,28 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   /* outra instância lê o que foi gravado (o disco é a verdade) */
   assert.strictEqual(L.criarCofre({ pasta: pastaA }).ler('girassol', '333333').venda, 1895.80);
 
+  /* (Codex, #1761) a gravação que FALHA não deixa na memória o que o disco não tem */
+  {
+    const p3 = fs.mkdtempSync(path.join(os.tmpdir(), 'cofre-falha-'));
+    const c3 = L.criarCofre({ pasta: p3 });
+    c3.guardar('girassol', '777001', REL);
+    assert.strictEqual(c3.ler('girassol', '777001').venda, 1895.80);   /* agora o cofre está aberto na memória */
+    const renomear = fs.renameSync; let falhas = 0;
+    fs.renameSync = () => { falhas++; const er = new Error('ENOSPC: disco cheio'); er.code = 'ENOSPC'; throw er; };
+    try {
+      assert.throws(() => c3.guardar('girassol', '777002', REL), /ENOSPC/, 'a gravação que falha LANÇA');
+      assert.throws(() => c3.guardarVarios('girassol', [], { nome: 'coleta-x', de: '2026-11-01', ate: '2026-11-02' }), /ENOSPC/);
+    } finally { fs.renameSync = renomear; }
+    assert.strictEqual(falhas, 2);
+    assert.deepStrictEqual([c3.ler('girassol', '777002'), c3.coletaDe('girassol', 'coleta-x'), c3.resumo('girassol').pedidos], [null, null, 1], 'depois da falha, o que se lê é o que está no DISCO: o pedido e a coleta não entraram');
+    assert.strictEqual(c3.guardar('girassol', '777002', REL), 'novo', 'e a nova tentativa GRAVA (não responde "igual")');
+    assert.strictEqual(L.criarCofre({ pasta: p3 }).ler('girassol', '777002').venda, 1895.80, '…está no disco');
+    /* quem recebe o resumo não mexe no cofre aberto */
+    c3.guardarVarios('girassol', [], { nome: 'c1', de: '2026-11-01', ate: '2026-11-02' });
+    c3.resumo('girassol').coletas.c1.de = 'mexido';
+    assert.strictEqual(c3.coletaDe('girassol', 'c1').de, '2026-11-01');
+  }
+
   /* arquivo que EXISTE e não pôde ser lido NÃO é regravado */
   for (const ruim of ['{ quebrado', '[]', '{"pedidos":[]}', 'null', '{"x":1}']) {
     const p2 = fs.mkdtempSync(path.join(os.tmpdir(), 'cofre-ruim-'));
@@ -148,7 +170,7 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     const antes = fs.statSync(magalu.cofre.lib.arquivo('good')).mtimeMs; pedidas.length = 0;
     const t2 = await magalu.cofre.coletar('good', '2026-11-01', '2026-11-30', 'api_pedida2');
     assert.deepStrictEqual([t2.novo, t2.atualizado, t2.igual], [0, 0, 52], 'a 2ª coleta do mesmo período não muda nada');
-    assert.strictEqual(JSON.stringify(Object.keys(magalu.cofre.lib.abrir('good').pedidos).length), '52');
+    assert.strictEqual(magalu.cofre.lib.resumo('good').pedidos, 52);
     assert.ok(fs.statSync(magalu.cofre.lib.arquivo('good')).mtimeMs >= antes, 'o arquivo segue lá');
     /* a coleta pela metade NÃO é registrada como feita, e o que a janela boa trouxe fica */
     conectar('amb');
