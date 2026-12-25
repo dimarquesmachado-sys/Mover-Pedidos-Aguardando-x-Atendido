@@ -2635,9 +2635,12 @@ async function coletarCancelados(empresa, dias, opcoes) {
           '&status=' + encodeURIComponent(status) + '&updated_at__gte=' + encodeURIComponent(desdeISO), { headers: H });
       } catch (e) { erro = String(e.message || e).slice(0, 140); break; }
       if (!r.ok) { if (r.status === 400 || r.status === 422) { recusas++; break; } erro = 'HTTP ' + r.status; break; }
-      let d = {};
-      try { d = await r.json(); } catch (e) { d = {}; }
-      const lista = Array.isArray(d) ? d : (d.results || d.data || d.orders || []);
+      /* 25/12/2026 (Codex #1862): resposta 200 que não abre, ou sem a lista, é ERRO — virava "página vazia" e a volta do ano
+         ficava dada como feita sem ter visto nada */
+      let d = null;
+      try { d = await r.json(); } catch (e) { d = null; }
+      const lista = Array.isArray(d) ? d : (d && [d.results, d.data, d.orders].find(Array.isArray));
+      if (!lista) { erro = 'a API respondeu sem a lista de pedidos'; break; }
       if (!lista.length) break;
       paginas++;
       respondeu = true;

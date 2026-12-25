@@ -55,7 +55,7 @@ let fim = false; process.on('beforeExit', () => { if (!fim) { console.error('FAL
   /* ═══ C ═══ */
   { const dk = disco(), L = liga('girassol', dk), urls = []; const F = global.fetch;
     dk.m['/c/_vendas_dia.json'] = { a: { numero: 1, numero_loja: COD(1), marketplace: 'magalu', situacao: 'Atendido' }, b: { numero: 2, numero_loja: COD(9), marketplace: 'ml', situacao: 'Atendido' }, l: { numero: 5, numero_loja: 'LU-' + COD(9), marketplace: 'magalu' }, z: { numero: 3, numero_loja: COD(50), marketplace: 'magalu', situacao: 'Atendido' } };
-    dk.m['/c/conf.json'] = { p: { numero_loja: COD(9) }, q: { numero_loja: COD(50) } };
+    dk.m['/c/conf.json'] = { p: { numero_loja: COD(9), marketplace: 'magalu' }, q: { numero_loja: COD(50) }, s: { numero_loja: COD(1) }, m: { numero_loja: COD(1), marketplace: 'ml' } };
     global.fetch = async (u, o) => { urls.push([o.method, decodeURIComponent(String(u))]); return { ok: true, headers: { get: () => '*/3' } }; };
     let v; try { v = await L.varrerCancelados(45); } finally { global.fetch = F; }
     assert.deepStrictEqual([v.do_magalu, v.apagados_magalu, v.apagados, v.erros, v.msg], [2, 3, 3, 0, 'concluído'], JSON.stringify(v)); assert.ok(v.aviso_bling && !v.aviso_magalu, 'o Bling fora do ar não para o Magalu');
@@ -63,9 +63,9 @@ let fim = false; process.on('beforeExit', () => { if (!fim) { console.error('FAL
       assert.ok(w.do_magalu === 2 && u2[0].includes('"' + U + '"') && dk.m['/c/_vendas_dia.json'].u.cancelado_mkt === 1 && dk.m['/c/_cancelados_shopee.json'][U], 'a venda gravada pelo UUID também sai, e o pedido conta uma vez: ' + JSON.stringify(w)); delete dk.m['/c/_cancelados_shopee.json'][U]; }
     assert.strictEqual(urls.length, 1); assert.ok(urls[0][0] === 'DELETE' && urls[0][1].endsWith('?empresa=eq.girassol&canal=eq.magalu&numero_loja=in.("' + COD(1) + '","' + COD(9) + '","LU-' + COD(1) + '","LU-' + COD(9) + '")'), urls[0][1]);
     const dia = dk.m['/c/_vendas_dia.json']; assert.deepStrictEqual([dia.a.cancelado_mkt, dia.a.situacao, dia.b.cancelado_mkt, dia.z.cancelado_mkt, dia.l.cancelado_mkt], [1, 'Cancelado no Magalu', undefined, undefined, 1], 'só a venda do Magalu daquele número');
-    assert.deepStrictEqual([dk.m['/c/conf.json'].p.cancelado, dk.m['/c/conf.json'].q.cancelado], [1, undefined]);
+    assert.deepStrictEqual([dk.m['/c/conf.json'].p.cancelado, dk.m['/c/conf.json'].q.cancelado, dk.m['/c/conf.json'].s.cancelado, dk.m['/c/conf.json'].m.cancelado], [1, undefined, 1, undefined], 'o finalizado de outro canal com o mesmo número fica');
     assert.deepStrictEqual(Object.keys(dk.m['/c/_cancelados_shopee.json']).sort(), [COD(1), COD(9), 'LU-' + COD(1), 'LU-' + COD(9)], 'a marca que o backfill e o resgate leem');
-    const antes = dk.vezes(); L.ctx.marcarCanceladosMkt([COD(1), COD(9)]); assert.strictEqual(dk.vezes(), antes, 'toda noite a mesma lista: não regrava à toa');
+    const antes = dk.vezes(); L.ctx.marcarCanceladosMkt([COD(1), COD(9)], 'magalu'); assert.strictEqual(dk.vezes(), antes, 'toda noite a mesma lista: não regrava à toa');
     fs.unlinkSync(path.join(pasta, 'cancelados-girassol.json')); global.fetch = async () => ({ ok: false, headers: { get: () => null } }); try { v = await L.varrerCancelados(45); } finally { global.fetch = F; }
     assert.ok(/ainda sem a coleta/.test(v.aviso_magalu) && v.do_magalu === 2 && v.erros === 1, 'o que não leu e o que não apagou aparecem no status: ' + JSON.stringify(v)); grava('girassol', { a: ped(1) }); }
   for (const a of ['backfill-motor', 'backfill-empresa']) assert.ok(/canceladosMkt[^\n]*_cancelados_shopee\.json/.test(fs.readFileSync(path.join(__dirname, '../lib/checkout', a + '.js'), 'utf8')), a + ' lê a marca');
@@ -79,16 +79,17 @@ let fim = false; process.on('beforeExit', () => { if (!fim) { console.error('FAL
     falta = { girassol: true }; anoFalha = true; const f = await vai(); assert.deepStrictEqual(ch.slice(0, 2).map((x) => x[1]), [365, 120], 'o ano falhou: a janela de todo dia roda'); assert.ok(/recusou/.test(f.empresas.girassol.magalu_ano) && /1 visto/.test(f.empresas.girassol.magalu));
     anoFalha = 'meio'; const t = await vai(); assert.deepStrictEqual(ch.slice(0, 2).map((x) => x[1]), [365, 120], 'o ano veio pela metade: a janela de todo dia roda'); assert.ok(/truncada/.test(t.empresas.girassol.magalu_ano) && /1 visto/.test(t.empresas.girassol.magalu)); }
   { /* a coleta de verdade: o ano só conta como feito quando a volta do ano terminou inteira */
-    const F = global.fetch, M = require('../magalu-oauth'), falta = () => M.faltaOAnoDeCancelados('girassol'); let st = 200, cheia = false; const urls = [];
+    const F = global.fetch, M = require('../magalu-oauth'), falta = () => M.faltaOAnoDeCancelados('girassol'); let st = 200, cheia = false, torta = null, vazia = false; const urls = [];
     fs.unlinkSync(path.join(pasta, 'cancelados-girassol.json')); assert.strictEqual(falta(), true, 'sem o arquivo, falta');
     fs.writeFileSync(path.join(pasta, 'girassol.json'), JSON.stringify({ refresh_token: 'r', access_token: 'a', access_exp: Date.now() + 36e5 }));
-    global.fetch = async (u) => { urls.push(String(u)); const um = { code: COD(1), status: 'cancelled', approved_at: 'x', deliveries: [{ status: 'cancelled', seller: { name: 'magazinegirassol' } }] }; return { ok: st === 200, status: st, json: async () => ({ results: cheia ? Array(50).fill(um) : [um] }) }; };
+    global.fetch = async (u) => { urls.push(String(u)); const um = { code: COD(1), status: 'cancelled', approved_at: 'x', deliveries: [{ status: 'cancelled', seller: { name: 'magazinegirassol' } }] }; return { ok: st === 200, status: st, json: async () => { if (torta === 'corpo') throw new Error('x'); return torta ? { erro: 'x' } : { results: vazia ? [] : cheia ? Array(50).fill(um) : [um] }; } }; };
     const T = global.setTimeout; global.setTimeout = (fn, ms, ...x) => T(fn, ms === 250 ? 0 : ms, ...x);
     try {
       assert.ok((await M.coletarCancelados('girassol', 120)).ok); assert.strictEqual(falta(), true, 'a janela de 120 dias não é o ano');
       st = 500; assert.strictEqual((await M.coletarCancelados('girassol', 365)).ok, false); assert.strictEqual(falta(), true, 'erro não é o ano');
       st = 200; cheia = true; assert.strictEqual((await M.coletarCancelados('girassol', 365)).truncou, true); assert.strictEqual(falta(), true, 'lista truncada não é o ano');
-      cheia = false; urls.length = 0; assert.ok((await M.coletarCancelados('girassol', 365)).ok); assert.strictEqual(falta(), false);
+      cheia = false; for (torta of ['corpo', 'sem lista']) { const t = await M.coletarCancelados('girassol', 365); assert.ok(!t.ok && /sem a lista/.test(t.erro)); assert.strictEqual(falta(), true, 'resposta que não abre não é "nenhum": ' + torta); } torta = null;
+      vazia = true; assert.ok((await M.coletarCancelados('girassol', 120)).ok, 'lista vazia de verdade é "nenhum"'); vazia = false; urls.length = 0; assert.ok((await M.coletarCancelados('girassol', 365)).ok); assert.strictEqual(falta(), false);
       const desde = decodeURIComponent(urls[0].split('updated_at__gte=')[1]); assert.ok(Math.abs((Date.now() - Date.parse(desde)) / 864e5 - 365) < 0.1);
       await M.coletarCancelados('girassol', 120); assert.strictEqual(falta(), false, 'a de todo dia não desfaz o ano');
       assert.deepStrictEqual(liga('girassol', disco()).ctx.canceladosNoMagalu().codigos, [COD(1), COD(9)], 'o que a coleta grava é o que a varredura lê');

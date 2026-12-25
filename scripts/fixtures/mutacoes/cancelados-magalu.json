@@ -80,7 +80,7 @@
   {
    "nome": "m13 o backfill traz de volta",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "if (ctx.marcarCanceladosMkt) ctx.marcarCanceladosMkt(m.numeros);",
+   "de": "if (ctx.marcarCanceladosMkt) ctx.marcarCanceladosMkt(m.numeros, 'magalu');",
    "para": ""
   },
   {
@@ -142,6 +142,18 @@
    "arquivo": "lib/checkout/cancelados-empresa.js",
    "de": "const numeros = [...codigos].concat(",
    "para": "const numeros = [...codigos]; void [].concat("
+  },
+  {
+   "nome": "m24 cancela o finalizado de outro canal",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": " && !(canal && cf.marketplace && cf.marketplace !== canal)",
+   "para": ""
+  },
+  {
+   "nome": "m25 a resposta que não abre vira nenhum",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!lista) { erro = 'a API respondeu sem a lista de pedidos'; break; }",
+   "para": "if (!lista) break;"
   }
  ]
 }
