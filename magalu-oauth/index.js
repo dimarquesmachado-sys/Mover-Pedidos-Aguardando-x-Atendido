@@ -1737,6 +1737,9 @@ ${andamento}
   // traz muitos pedidos: varre de trás pra frente (até &dias, default 45) montando um
   // índice code→transações, e casa os codes pedidos. Devolve por code: comissão real
   // (serviço+tech), MDR, tarifa fixa, frete, devolução (REFUND), saldo líquido.
+  /* 25/12/2026: o cofre do financeiro (o que está guardado, e a coleta) — as rotas estão em cofreRotas, lá embaixo */
+  if (method === 'GET' && (p === '/magalu/financeiro-cofre' || p === '/magalu/financeiro-coletar')) return cofreRotas(res, p, q);
+
   if (method === 'GET' && p === '/magalu/financeiro-lote') {
     const emp = String(q.get('empresa') || '').toLowerCase().trim();
     if (!EMPRESAS_VALIDAS.includes(emp)) { json(res, 400, { ok: false, erro: 'empresa inválida' }); return true; }
@@ -2662,5 +2665,177 @@ async function coletarCancelados(empresa, dias, opcoes) {
   return { ok: !falhou, empresa: emp, dias: total, paginas, vistos, novos, truncou, guardados: Object.keys(g.pedidos).length, erro: falhou || null };
 }
 
+
+/* ═══ 25/12/2026 — O COFRE DO FINANCEIRO (lib/magalu-financeiro-cofre) ═══════════════════════════════════════════════
+   O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
+   basta baixar 1 x e pronto … e criar tb uma rotina de sempre baixar e armazenar, pra ficar fácil de consultar".
+   Aqui mora quem ENCHE o cofre: a coleta da API financeira (por empresa, em janelas de 15 dias pela data da compra), a
+   carga dos relatórios do portal que estão no repositório (`magalu-oauth/carga/`) e a rotina diária. Quem LÊ (o
+   histórico) usa o cofre direto, sem passar por aqui. A API só conhece pedidos de 05/05/2026 em diante. */
+const _cofreLib = require('../lib/magalu-financeiro-cofre');
+const _cofre = _cofreLib.criarCofre({ pasta: DATA_DIR });
+const COFRE_DESDE_API = '2026-05-05';
+const COFRE_DIAS_DA_DIARIA = 60;         /* a entrega (e a devolução) chegam depois da compra: a diária relê os últimos 60 dias */
+const COFRE_CRON = process.env.MAGALU_COFRE_CRON || '40 3 * * *';
+const COFRE_MAX_POR_JANELA = 5000;
+const _cofreEstado = {};                 /* empresa → a coleta em andamento ou a última */
+const _DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/* o dia de Brasília de um instante ISO (o `purchased_at` vem em UTC: a venda das 21h–23h59 é do dia anterior em UTC+0) */
+function cofreDiaBrasilia(iso) {
+  const ms = Date.parse(String(iso || ''));
+  if (!isFinite(ms)) return null;
+  return new Date(ms - 3 * 3600000).toISOString().slice(0, 10);
+}
+function cofreHoje() { return cofreDiaBrasilia(new Date().toISOString()); }
+function cofreDiaMenos(dia, n) { return new Date(Date.parse(dia + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10); }
+
+/* Baixa da API financeira os pedidos COMPRADOS entre `de` e `ate` (dias de Brasília) e guarda no cofre, janela a janela
+   (o que já foi guardado fica mesmo que uma janela seguinte falhe). Lança em qualquer resposta que não seja 200 ou em
+   janela que estoura o teto — coleta pela metade nunca é registrada como feita. */
+async function cofreColetar(emp, de, ate, nome) {
+  if (!EMPRESAS_VALIDAS.includes(emp)) throw new Error('empresa inválida');
+  if (!_DIA_RE.test(String(de)) || !_DIA_RE.test(String(ate)) || de > ate) throw new Error('período inválido (de/ate em AAAA-MM-DD)');
+  const tok = await getAccessToken(emp);
+  const H = { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/json' };
+  const BASE_FIN = 'https://api.magalu.com/seller/v1/financial-analysis/orders';
+  const MS_DIA = 86400000;
+  const ini = Date.parse(de + 'T03:00:00Z');                    /* 00:00 de Brasília */
+  /* (Codex, #1761) as janelas ENCOSTAM uma na outra: o fim de uma é o começo da seguinte, e o fim do período é a
+     meia-noite de Brasília do dia seguinte, inclusive. Com um segundo de folga entre elas, a compra das 02:59:59,500Z
+     não caía em janela nenhuma e a coleta ficava "completa" sem ela. O instante da divisa aparece nas duas janelas —
+     não faz mal: o cofre guarda por código de pedido. */
+  const fim = Date.parse(ate + 'T03:00:00Z') + MS_DIA;          /* 00:00 de Brasília do dia seguinte */
+  const total = { janelas: 0, vistos: 0, novo: 0, atualizado: 0, igual: 0, mantido: 0, recusado: 0 };
+  let fimBloco = fim;
+  for (;;) {
+    const iniBloco = Math.max(ini, fimBloco - 15 * MS_DIA);
+    const JAN = 'purchased_at__gte=' + encodeURIComponent(new Date(iniBloco).toISOString()) + '&purchased_at__lte=' + encodeURIComponent(new Date(fimBloco).toISOString());
+    const lista = [];
+    let offset = 0, acabou = false;
+    while (offset < COFRE_MAX_POR_JANELA) {
+      const r = await fetch(BASE_FIN + '?' + JAN + '&_limit=50&_offset=' + offset, { headers: H });
+      const txt = await r.text();
+      if (r.status !== 200) throw new Error('a API financeira respondeu ' + r.status + ' na janela ' + new Date(iniBloco).toISOString().slice(0, 10) + '→' + new Date(fimBloco).toISOString().slice(0, 10));
+      let j = null; try { j = JSON.parse(txt); } catch (e) { throw new Error('a API financeira respondeu algo que não é JSON'); }
+      const arr = j && (j.results || j.data || (Array.isArray(j) ? j : null));
+      if (!Array.isArray(arr)) throw new Error('a API financeira respondeu sem a lista de pedidos');
+      if (!arr.length) { acabou = true; break; }
+      for (const o of arr) {
+        if (!o) continue;
+        const codigo = (o.extras && o.extras.order_code) || o.order_code || o.external_id || '';
+        const dia = cofreDiaBrasilia(o.purchased_at || (o.extras && o.extras.purchased_at) || o.created_at);
+        lista.push(Object.assign({ codigo }, _cofreLib.daApi(_leituraFin.resumirTransacoes(o.transactions), dia)));
+      }
+      if (arr.length < 50) { acabou = true; break; }
+      offset += 50;
+    }
+    if (!acabou) throw new Error('a janela ' + new Date(iniBloco).toISOString().slice(0, 10) + ' passou de ' + COFRE_MAX_POR_JANELA + ' pedidos — coleta incompleta');
+    const c = _cofre.guardarVarios(emp, lista);
+    total.janelas++; total.vistos += lista.length;
+    for (const k of ['novo', 'atualizado', 'igual', 'mantido', 'recusado']) total[k] += c[k];
+    if (iniBloco <= ini) break;
+    fimBloco = iniBloco;
+  }
+  _cofre.guardarVarios(emp, [], { nome, de, ate, janelas: total.janelas, vistos: total.vistos, ok: true });
+  return total;
+}
+
+/* A carga dos relatórios do portal que estão no repositório (`magalu-oauth/carga/relatorio-<empresa>-*.json`): cada arquivo
+   entra UMA vez (fica registrado no cofre). É o que a API não tem — antes de 05/05/2026. */
+function cofreCarga(emp) {
+  const dir = path.join(__dirname, 'carga');
+  let arquivos = [];
+  try { arquivos = fs.readdirSync(dir).filter((n) => n.startsWith('relatorio-' + emp + '-') && n.endsWith('.json')).sort(); } catch (e) { arquivos = []; }
+  const feitas = [];
+  for (const nome of arquivos) {
+    if (_cofre.coletaDe(emp, 'relatorio:' + nome)) continue;
+    const doc = JSON.parse(fs.readFileSync(path.join(dir, nome), 'utf8'));
+    if (!doc || doc.empresa !== emp || !Array.isArray(doc.pedidos)) throw new Error('carga ' + nome + ': não é da empresa ' + emp + ' ou não tem a lista de pedidos');
+    const c = _cofre.guardarVarios(emp, doc.pedidos.map((p) => Object.assign({}, p, { fonte: 'relatorio' })), { nome: 'relatorio:' + nome, de: doc.de || null, ate: doc.ate || null, vistos: doc.pedidos.length, ok: true });
+    feitas.push({ arquivo: nome, resultado: c });
+  }
+  return feitas;
+}
+
+/* uma coleta por empresa de cada vez, em segundo plano; o estado fica pra rota mostrar */
+function cofreDisparar(emp, de, ate, nome) {
+  const st = _cofreEstado[emp];
+  if (st && st.rodando) return { disparou: false, motivo: 'já tem uma coleta desta empresa em andamento' };
+  const novo = _cofreEstado[emp] = { rodando: true, nome, de, ate, inicio: new Date().toISOString(), fim: null, erro: null, resultado: null };
+  novo.promessa = cofreColetar(emp, de, ate, nome)
+    .then((r) => { novo.resultado = r; })
+    .catch((e) => { novo.erro = String((e && e.message) || e).slice(0, 200); console.error('[magalu-cofre] ' + emp + ': ' + novo.erro); })
+    .finally(() => { novo.fim = new Date().toISOString(); novo.rodando = false; });
+  return { disparou: true };
+}
+
+/* a rotina: pra cada empresa CONECTADA ao Magalu — a carga do relatório, depois a API (a 1ª vez desde 05/05/2026; daí em
+   diante só os últimos 60 dias). Uma empresa de cada vez. */
+async function cofreRotina(origem) {
+  const out = {};
+  for (const emp of Array.from(EMPRESAS_VALIDAS)) {
+    const st = lerJson(arqEmpresa(emp), null);
+    if (!st || !st.refresh_token) { out[emp] = { pulou: 'não conectada ao Magalu' }; continue; }
+    try {
+      const carga = cofreCarga(emp);
+      const hoje = cofreHoje();
+      const jaTemHistorico = !!_cofre.coletaDe(emp, 'api_historico');
+      const d = cofreDisparar(emp, jaTemHistorico ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, jaTemHistorico ? 'api_diaria' : 'api_historico');
+      if (d.disparou) await _cofreEstado[emp].promessa;
+      out[emp] = { carga, coleta: d.disparou ? { nome: _cofreEstado[emp].nome, erro: _cofreEstado[emp].erro, resultado: _cofreEstado[emp].resultado } : d };
+    } catch (e) { out[emp] = { erro: String((e && e.message) || e).slice(0, 200) }; console.error('[magalu-cofre] ' + emp + ' (' + origem + '): ' + out[emp].erro); }
+  }
+  return out;
+}
+
+try {
+  const cronCofre = require('node-cron');
+  cronCofre.schedule(COFRE_CRON, () => { cofreRotina('cron').catch(() => {}); }, { timezone: 'America/Sao_Paulo' });
+  /* a 1ª carga não espera a madrugada: 4 min depois de subir, a rotina roda uma vez (a diária, se o histórico já foi feito) */
+  const _tCofre = setTimeout(() => { cofreRotina('boot').catch(() => {}); }, 4 * 60000); if (_tCofre && _tCofre.unref) _tCofre.unref();
+} catch (e) {
+  console.error('[magalu-cofre] nao consegui agendar a rotina:', e.message);
+}
+
+/* as rotas do cofre (admin — a trava é a do index.js da raiz):
+   /magalu/financeiro-cofre?empresa=girassol            → o que tem guardado (total, por fonte, por mês) e a coleta em curso
+   /magalu/financeiro-cofre?empresa=girassol&code=…     → o registro de um pedido
+   /magalu/financeiro-coletar?empresa=girassol[&de=AAAA-MM-DD&ate=AAAA-MM-DD] → dispara a coleta (sem datas: a rotina da empresa) */
+async function cofreRotas(res, p, q) {
+  const emp = String(q.get('empresa') || '').toLowerCase().trim();
+  if (!EMPRESAS_VALIDAS.includes(emp)) { json(res, 400, { ok: false, erro: 'empresa inválida' }); return true; }
+  const estado = () => { const s = _cofreEstado[emp]; return s ? { rodando: s.rodando, nome: s.nome, de: s.de, ate: s.ate, inicio: s.inicio, fim: s.fim, erro: s.erro, resultado: s.resultado } : null; };
+  try {
+    if (p === '/magalu/financeiro-cofre') {
+      const code = String(q.get('code') || '').trim();
+      if (code) {
+        if (!_cofreLib.codigoLimpo(code)) { json(res, 400, { ok: false, erro: 'code inválido' }); return true; }
+        json(res, 200, { ok: true, empresa: emp, versao: VERSAO, code: _cofreLib.codigoLimpo(code), registro: _cofre.ler(emp, code) });
+        return true;
+      }
+      json(res, 200, { ok: true, empresa: emp, versao: VERSAO, api_desde: COFRE_DESDE_API, guardado: _cofre.resumo(emp), coleta_agora: estado() });
+      return true;
+    }
+    const de = String(q.get('de') || '').trim(), ate = String(q.get('ate') || '').trim();
+    if (!de && !ate) {
+      const carga = cofreCarga(emp);
+      const hoje = cofreHoje();
+      const tem = !!_cofre.coletaDe(emp, 'api_historico');
+      const d = cofreDisparar(emp, tem ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, tem ? 'api_diaria' : 'api_historico');
+      json(res, 200, Object.assign({ ok: true, empresa: emp, versao: VERSAO, carga, acompanhe: '/magalu/financeiro-cofre?empresa=' + emp }, d));
+      return true;
+    }
+    if (!_DIA_RE.test(de) || !_DIA_RE.test(ate) || de > ate) { json(res, 400, { ok: false, erro: 'passe &de=AAAA-MM-DD&ate=AAAA-MM-DD (ou nenhum dos dois)' }); return true; }
+    const d = cofreDisparar(emp, de, ate, 'api_pedida');
+    json(res, 200, Object.assign({ ok: true, empresa: emp, versao: VERSAO, acompanhe: '/magalu/financeiro-cofre?empresa=' + emp }, d));
+    return true;
+  } catch (e) {
+    json(res, 200, { ok: false, empresa: emp, versao: VERSAO, erro: String((e && e.message) || e).slice(0, 200) });
+    return true;
+  }
+}
+
 module.exports = { tratar, getAccessToken, coletarCancelados, VERSAO, EMPRESAS_VALIDAS, nfEmpresasDaRodada, blingExtrairCookie,
+  cofre: { coletar: cofreColetar, carga: cofreCarga, rotina: cofreRotina, disparar: cofreDisparar, estado: (e) => _cofreEstado[e] || null, diaBrasilia: cofreDiaBrasilia, lib: _cofre },
   _interno: { blingImportar, nfRotina, nfDisparar, nfRecuperarSeDevido, nfComPrazo, nfLerEstado, NF_PRAZOS, _nfDeps, nfRodando: () => nfRodando } };
