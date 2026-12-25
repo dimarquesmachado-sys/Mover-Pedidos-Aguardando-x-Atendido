@@ -22,12 +22,10 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 154 fichas
+## Sem PR ainda — 152 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A038 | P1 | Mover | Duas sincronizações do Madeira perdem um lote confirmado |  |
-| A039 | P1 | Mover | O recebimento do mapa confirma até a gravação recusada |  |
 | A044 | P1 | Mover | Um carrinho ausente pode gerar dois pedidos completos no Bling |  |
 | A045 | P1 | Mover | A reimportação pode baixar o produto errado |  |
 | A046 | P1 | Mover | Uma falha na leitura de outra ordem permite criar metade do carrinho |  |
@@ -181,7 +179,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 200 fichas
+## Tratadas — 202 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -222,6 +220,8 @@
 | A035 | P2 | Mover | Separação sem endereço some antes da contagem de rejeições (R29) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A036 | P1 | Mover | O lote com mais de um pedido entrega a mesma folha de etiquetas a todos | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) — parcial: lote com vários pedidos vai pra conferência; separar sozinho espera um exemplo real |
 | A037 | P1 | Mover | Buscar pelo número de NF pode escolher um pedido diferente de mesmo número | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) |
+| A038 | P1 | Mover | Duas sincronizações do Madeira perdem um lote confirmado | [Mover #1859](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1859) (25/12) |
+| A039 | P1 | Mover | O recebimento do mapa confirma até a gravação recusada | [Mover #1859](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1859) (25/12) |
 | A040 | P2 | Mover | Falha de uma conta do Madeira suspende outra se o lote tem o mesmo número | [Mover #1453](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1453) (22/12) |
 | A041 | P1 | Mover | Um arquivo parcial fica marcado como etiqueta disponível | [Mover #1362](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1362) (16/12) |
 | A043 | P2 | Mover | O canal inferido pode prevalecer sobre a identificação oficial recebida depois | [Mover #1454](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1454) (22/12) |
