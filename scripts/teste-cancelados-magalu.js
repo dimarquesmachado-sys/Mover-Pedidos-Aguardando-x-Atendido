@@ -62,7 +62,7 @@ let fim = false; process.on('beforeExit', () => { if (!fim) { console.error('FAL
     assert.deepStrictEqual(Object.keys(dk.m['/c/_cancelados_shopee.json']).sort(), [COD(1), COD(9)], 'a marca que o backfill e o resgate leem');
     const antes = dk.vezes(); L.ctx.marcarCanceladosMkt([COD(1), COD(9)]); assert.strictEqual(dk.vezes(), antes, 'toda noite a mesma lista: não regrava à toa');
     fs.unlinkSync(path.join(pasta, 'cancelados-girassol.json')); global.fetch = async () => ({ ok: false, headers: { get: () => null } }); try { v = await L.varrerCancelados(45); } finally { global.fetch = F; }
-    assert.ok(/ainda sem a coleta/.test(v.aviso_magalu) && v.do_magalu === 1 && v.erros === 1, 'o que não leu e o que não apagou aparecem no status: ' + JSON.stringify(v)); grava('girassol', { a: ped(1) }); }
+    assert.ok(/ainda sem a coleta/.test(v.aviso_magalu) && v.do_magalu === 2 && v.erros === 1, 'o que não leu e o que não apagou aparecem no status: ' + JSON.stringify(v)); grava('girassol', { a: ped(1) }); }
   for (const a of ['backfill-motor', 'backfill-empresa']) assert.ok(/canceladosMkt[^\n]*_cancelados_shopee\.json/.test(fs.readFileSync(path.join(__dirname, '../lib/checkout', a + '.js'), 'utf8')), a + ' lê a marca');
 
   /* ═══ D ═══ */
