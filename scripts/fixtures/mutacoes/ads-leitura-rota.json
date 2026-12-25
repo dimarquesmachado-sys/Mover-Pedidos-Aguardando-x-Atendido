@@ -58,6 +58,24 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "if (_refazer && _diaQ == null && _deQ == null) {",
       "para": "if (false) {"
+    },
+    {
+      "nome": "r-f1 o botão roda em empresa não autorizada",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (!_podeAds) { json(res, 403,",
+      "para": "if (false) { json(res, 403,"
+    },
+    {
+      "nome": "r-f2 dois disparos do que falta",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (AC.completando(_dirF)) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "r-f3 o clique insiste depois da recusa",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "if (AC.recusaRecente(_dirF)) {",
+      "para": "if (false) {"
     }
   ]
 }

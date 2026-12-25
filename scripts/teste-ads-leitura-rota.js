@@ -85,6 +85,27 @@ async function chamar(n, prefixo, q, chave) {
     assert.deepStrictEqual(r.b.agora.periodo.lidos, [diaAntes(8), diaAntes(7), diaAntes(6)]);
     assert.strictEqual(r.b.fotos_guardadas, 5);
     assert.strictEqual(r.b.por_dia.length, 5);
+    /* 25/12 — os botões da aba Ads: POST, só admin, mesma origem, só a empresa autorizada */
+    {
+      const posta = async (nn, pre, qual, h) => { const res = { c: 0, b: null }; await nn.rotas({ method: 'POST', headers: Object.assign({ host: 'h', origin: 'http://h', 'sec-fetch-site': 'same-origin' }, h) }, res, new URL('http://h' + pre + '/agentes-ads-' + qual)); for (let i = 0; i < 40 && !res.c; i++) await espera(50); return res; };
+      const A = { 'x-admin-key': 'adm-ads' }, d3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-rota3-')), AC = require('../lib/ads-coleta');
+      let solta; const f3 = mlFalso(new Promise((s) => { solta = s; })), n3 = N.criarNoturna(ctxDe('amb', '/amb', d3, f3)), g3 = N.criarNoturna(ctxDe('good', '/good', d3, f3)), s3 = N.criarNoturna(Object.assign(ctxDe('amb', '/amb', d3, f3), { garantirTokenML: undefined }));
+      for (const qual of ['faltam', 'parcial']) {
+        assert.deepStrictEqual([(await posta(n3, '/amb', qual)).c, (await posta(n3, '/amb', qual, { 'x-admin-key': 'errada' })).c, (await posta(g3, '/good', qual, A)).c, (await posta(s3, '/amb', qual, A)).c], [404, 404, 403, 503], qual);
+      }
+      assert.strictEqual(f3.vistos.length, 0);
+      fs.mkdirSync(path.join(d3, AC.PASTA), { recursive: true }); for (const d of AC.diasQueFaltam(d3).slice(0, -2)) fs.writeFileSync(path.join(d3, AC.PASTA, d + '.json'), '{}');
+      assert.strictEqual((await posta(n3, '/amb', 'faltam', A)).c, 202); assert.strictEqual((await posta(n3, '/amb', 'faltam', A)).c, 409);
+      solta(); for (let i = 0; i < 100 && AC.completando(d3); i++) await espera(100);
+      assert.deepStrictEqual([AC.diasQueFaltam(d3), f3.vistos.length], [[], 6]);
+      const p3 = await posta(n3, '/amb', 'parcial', A); assert.deepStrictEqual([p3.c, p3.b, f3.vistos.length], [200, { ok: true, lido: true }, 9]);
+      const cai = N.criarNoturna(ctxDe('amb', '/amb', fs.mkdtempSync(path.join(d3, 'x-')), async () => ({ status: 429, json: async () => ({}) }))), r3 = await posta(cai, '/amb', 'parcial', A);
+      assert.ok(r3.c === 502 && !JSON.stringify(r3.b).includes(TOKEN), JSON.stringify(r3));
+      const vistosAntes = []; const d4 = fs.mkdtempSync(path.join(d3, 'y-')), n4 = N.criarNoturna(ctxDe('amb', '/amb', d4, async (u) => { vistosAntes.push(u); return { status: 429, json: async () => ({}) }; }));
+      assert.strictEqual((await posta(n4, '/amb', 'faltam', A)).c, 202); for (let i = 0; i < 60 && (AC.completando(d4) || !AC.recusa(d4)); i++) await espera(50);
+      const n429 = vistosAntes.length; assert.deepStrictEqual([(await posta(n4, '/amb', 'faltam', A)).c, vistosAntes.length], [429, n429], 'recusado há pouco: o clique não insiste');
+      fs.rmSync(d3, { recursive: true, force: true });
+    }
     /* enquanto roda, outro disparo é recusado (409) */
     let soltar; const trava = new Promise((s) => { soltar = s; });
     const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-rota2-'));

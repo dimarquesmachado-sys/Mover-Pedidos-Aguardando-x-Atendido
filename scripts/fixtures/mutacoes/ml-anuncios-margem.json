@@ -358,6 +358,24 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "minima = null; relerGeral(); }",
    "para": "minima = null; }"
+  },
+  {
+   "nome": "u1 a venda mais velha vence",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "!(u[k] >= d)",
+   "para": "true"
+  },
+  {
+   "nome": "u2 venda de outro canal conta",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "l && l.canal === 'ml' && l.sku ?",
+   "para": "l && l.sku ?"
+  },
+  {
+   "nome": "u3 a foto antiga diz sem venda",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "o.foto.ultimas ? { ultima_venda: o.foto.ultimas[",
+   "para": "true ? { ultima_venda: (o.foto.ultimas || {})["
   }
  ]
 }
