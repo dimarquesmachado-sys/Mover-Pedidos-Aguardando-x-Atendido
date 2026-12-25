@@ -62,6 +62,10 @@ const CX = { l: 40, a: 30, p: 30 };
   const antes = fs.readFileSync(path.join(gira, 'galpao-estoque.json'), 'utf8');
   let r = await pedir('?sku=disco&qtd=35');
   assert.strictEqual(r.st, 200, JSON.stringify(r.o));
+  /* (24/12, as 2 vias) a mesma resposta pro caminho da separação, e o destino que sai dela (lib/galpao-no-caminho): 35 têm caixa fechada; 5 soltas vão pra casa */
+  const JS = (x) => JSON.parse(JSON.stringify(x)), NC = require('../lib/galpao-no-caminho');
+  assert.deepStrictEqual(JS(await hGira.ondeGuardar('est', 'disco', 35)), JS({ st: 200, corpo: r.o }), 'ondeGuardar: a resposta da rota');
+  assert.deepStrictEqual([NC.destino(r.o, 35), NC.destino((await hGira.ondeGuardar('est', 'DISCO', 5)).corpo, 5)], [null, { posicao: 'A-02-01-01', pecas: 5 }], 'o destino lido da resposta de verdade');
   const o = r.o;
   assert.deepStrictEqual([o.sku, o.qtd, o.classe, o.por_caixa, o.casa && o.casa.codigo, o.casa && o.casa.ja_esta, o.casa && o.casa.fixa], ['DISCO', 35, 'A', 10, 'A-02-01-01', true, false], 'a casa: onde ele está solto, no chão');
   assert.strictEqual(o.divisao.casa.codigo, 'A-02-01-01');
