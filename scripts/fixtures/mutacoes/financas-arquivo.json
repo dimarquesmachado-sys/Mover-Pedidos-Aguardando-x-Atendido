@@ -232,6 +232,24 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (ehMes(k)) s.add(k); return ' # '; }); };",
    "para": "if (ehMes(k)) s.add(k); return m[0]; }); };"
+  },
+  {
+   "nome": "m39 o zip de saída sem teto de memória",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (docs.reduce((s, d) => s + d.bytes, 0) > MAX_BAIXAR) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m40 o zip de saída volta a 300 MB",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "MAX_BAIXAR = 60 * 1024 * 1024;",
+   "para": "MAX_BAIXAR = 300 * 1024 * 1024;"
+  },
+  {
+   "nome": "m41 o zip de saída comprime de novo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " z.getEntry(nome).header.method = 0;",
+   "para": ""
   }
  ]
 }
