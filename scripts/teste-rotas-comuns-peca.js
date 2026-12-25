@@ -258,6 +258,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
         [[
           `let sitNoBling = null;`,
           `if (!(conf[id] && conf[id].sincronizado)) {`,
+          `_soltarEnvio = require('./conferidos-atualizar').segurarEnvio(CONFERIDOS_FILE, id);`,
           `const q = await require('./conferidos-atualizar').antesDeReabrir({ readJson, writeJson, arquivo: CONFERIDOS_FILE, id,`,
           `sitAtendido: SIT_ATENDIDO, sitVerificado: SIT_VERIFICADO, sitDespachados: ${emp === 'amb' ? 'SIT_DESPACHADOS' : "(require('./base').SIT_DESPACHADOS || 0)"},`,
           `consultar: async (pid) => {`,
@@ -279,7 +280,8 @@ for (const [emp, pasta, tag, arq] of EMP) {
           "erro: 'nao consegui gravar a lista de finalizados (disco?) -- o pedido CONTINUA no historico' +",
           "(revertido ? ' (no Bling ele JA voltou pra ATENDIDO)' : '') + '. Tente de novo em alguns minutos.' });",
           'return true;', '}'], ['writeJson(CONFERIDOS_FILE, confAtual);']],
-        [['} finally { _reabrindo.delete(arg); for (const k of _travasCanon) _reabrindo.delete(k); }'], ['} finally { _reabrindo.delete(arg); }']],
+        [['let _soltarEnvio = () => {};'], []],
+        [['} finally { _soltarEnvio(); _reabrindo.delete(arg); for (const k of _travasCanon) _reabrindo.delete(k); }'], ['} finally { _reabrindo.delete(arg); }']],
       ]);
     }
     /* 15/11 (auditoria do Codex, P2 nº 1 e nº 2): o id de pedido vindo de fora só com dígitos (14 rotas), o pertencimento no

@@ -6,7 +6,8 @@
      B  o envio saindo AGORA: espera, e volta pra ATENDIDO; envio que não acaba no prazo: recusa e fica no histórico
      C  pendente ainda em ATENDIDO, ou excluído do Bling: só tira da fila, sem mexer no Bling
      D  sem resposta do Bling, outro pedido no lugar, outra situação, disco recusando: recusa, fica no histórico, nada é movido
-     E  o ciclo começa a enviar DURANTE a consulta: a resposta velha não vale
+     E  durante a reabertura nenhum envio deste pedido sai (nem começa, nem repete), nem durante a volta; solta no fim — inclusive na
+        recusa; o ciclo que registrou no meio da consulta vale; finalizado de novo no meio: recusa
      F  envio desligado (nunca saiu): tira sem gastar consulta; já sincronizado: como sempre
      G  o Bling recusa a volta: fica no histórico */
 const assert = require('assert');
@@ -73,10 +74,19 @@ const PEND = { geracao: 'g1', sincronizado: false, sync_tentado: true };
       assert.deepStrictEqual([r.ok, r.motivo, m.naFila(), m.movidas], [false, 'nao_gravado', true, []], '⚠️ ' + emp + ': disco recusando: nem começa a volta'); }
     /* ═══ E ═══ */
     { const m = novo(PEND, A); let env = null;
-      m.mover = async (id, s) => { if (s === V) await dorme(8); };
-      m.consulta = async () => { if (!env) { env = m.enviar('g1'); await dorme(1); return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; } };
-      const r = await m.reabrir(); await env;
-      assert.deepStrictEqual([r.ok, m.naFila(), m.sit[7], m.movidas], [true, false, A, [V, A]], '⚠️ ' + emp + ': o envio que começou durante a consulta é visto: ' + JSON.stringify(r)); }
+      m.consulta = async () => { env = await m.enviar('g1'); return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; };
+      const r = await m.reabrir();
+      assert.deepStrictEqual([env.recusado, r.ok, m.naFila(), m.sit[7], m.movidas], [true, true, false, A, []], '⚠️ ' + emp + ': o envio que começa durante a consulta não sai: ' + JSON.stringify(r)); }
+    { const m = novo(PEND, V); let env = null;
+      m.mover = async (id, s) => { if (s === A) { m.disco[CF]['7'].sincronizado = false; env = await m.enviar('g1'); } };
+      const r = await m.reabrir();
+      assert.deepStrictEqual([env.recusado, r.ok, m.sit[7], m.movidas], [true, true, A, [A]], '⚠️ ' + emp + ': nem durante a volta'); }
+    { const m = novo(PEND, A); m.consulta = () => ({ ok: false, status: 503 }); await m.reabrir();
+      const env = await m.enviar('g1'); assert.deepStrictEqual([env.ok, m.movidas], [true, [V]], '⚠️ ' + emp + ': recusou, soltou: o ciclo volta a poder enviar'); }
+    { const m = novo(PEND, V); m.consulta = async () => { m.disco[CF]['7'].sincronizado = true; return { ok: true, status: 200, data: { data: { id: 7, situacao: { id: A } } } }; };
+      const r = await m.reabrir(); assert.deepStrictEqual([r.ok, m.sit[7], m.movidas], [true, A, [A]], '⚠️ ' + emp + ': o ciclo registrou no meio da consulta: a fila de agora vale'); }
+    { const m = novo(PEND, A); m.consulta = async () => { m.disco[CF]['7'] = { geracao: 'g2', sincronizado: false }; };
+      const r = await m.reabrir(); assert.deepStrictEqual([r.ok, r.motivo, m.naFila()], [false, 'fila_mudando', true], emp + ': finalizado de novo no meio: recusa'); }
     /* ═══ F ═══ */
     { const m = novo({ geracao: 'g1', sincronizado: false, sync_tentado: false }, A), r = await m.reabrir();
       assert.deepStrictEqual([r.ok, m.naFila(), m.consultas, m.movidas], [true, false, 0, []], emp + ': nunca enviado: sem consulta'); }
