@@ -96,20 +96,47 @@ Girassol, jan a nov/2026, 408 vendas entregues, R$ 121 mil — relatório × das
 O total parece pequeno porque os erros se compensam: produto barato aparecia PIOR do que é e produto caro, MELHOR —
 exatamente o erro que faz precificar errado.
 
-## 4. O que falta (a fila do conserto)
+## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
-1. ✅ O motor (`lib/magalu-cobrancas.js`) e esta página.
-2. O dashboard usar o motor: tarifa fixa, percentual do contrato, 4% abaixo de R$ 79, valor cheio por produto × nível do mês.
-3. Importar o Relatório de vendas pelo sistema, pra o histórico ficar com o valor real de cada pedido (é o que conserta
-   de janeiro pra cá — a API financeira não alcança antes de 05/05/2026).
-4. Consertar a leitura da API financeira: a coparticipação é `SHIPPING_SHARE` (não `SHIPPING_COST`), o saldo não
-   desconta o `SHIPPING_COST`, e TODOS os pedidos desde 05/05/2026 são relidos (hoje só os 30 mais recentes) — vale
-   pras três empresas de uma vez. O "banco por SKU" de frete nasceu do campo errado: tem que ser refeito.
-5. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
+O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
+basta baixar 1 x e pronto … se outra conversa precisar desses dados, fica tudo num banco, e criar tb uma rotina de
+sempre baixar e armazenar".
+
+- **O que é:** um registro por pedido, por empresa — serviços, tarifa fixa, coparticipação, repasse, devolução, o dia
+  da compra, se foi liquidado e de onde veio (`api` ou `relatorio`). Só valores: nenhum dado de cliente.
+  A peça é `lib/magalu-financeiro-cofre.js`; o arquivo é `<MAGALU_DATA_DIR>/financeiro/<empresa>.json` (o disco do
+  servidor, que tem backup diário).
+- **Quem enche** (`magalu-oauth`): a coleta da API financeira (janelas de 15 dias pela data da compra, de 05/05/2026
+  em diante), a carga dos relatórios do portal que estão em `magalu-oauth/carga/` (o da Girassol de jan–nov/2026 já
+  está lá: 457 pedidos) e a rotina diária das 03:40 (a 1ª vez o histórico inteiro; depois os últimos 60 dias — a
+  entrega e a devolução chegam depois da compra).
+- **Quem vence:** liquidado não é desfeito por prévia; entre dois liquidados a API vence o relatório.
+- **Como consultar** (admin; cole só o resultado, nunca a URL com a chave):
+  - `/magalu/financeiro-cofre?empresa=girassol` — o que tem guardado: total, por fonte, por mês, e a coleta em curso;
+  - `/magalu/financeiro-cofre?empresa=girassol&code=NÚMERO_DO_PEDIDO` — o registro de um pedido;
+  - `/magalu/financeiro-coletar?empresa=girassol` — dispara a coleta agora (com `&de=&ate=`, só aquele período).
+- **Relatório novo** (GOOD, AMBTotal, ou um mês que a API não tem): vira um arquivo `magalu-oauth/carga/relatorio-<empresa>-<nome>.json`
+  no formato do da Girassol (código do pedido, dia, venda, serviços, tarifa fixa, coparticipação, repasse, cancelado,
+  liquidado) e entra sozinho na rotina seguinte. As colunas de comprador NUNCA vão pro arquivo.
+
+## 5. O que falta (a fila do conserto)
+
+1. ✅ O motor (`lib/magalu-cobrancas.js`) e esta página (#1733).
+2. ✅ A leitura da API financeira: a coparticipação é `SHIPPING_SHARE`, o repasse não desconta o frete do comprador, o
+   banco de frete por SKU recomeça (#1741).
+3. ✅ O cofre e a rotina que o enche (seção 4).
+4. O histórico (o backfill) ler o cofre em vez da taxa e do frete do Bling — é aí que o ano inteiro errou: a venda do
+   Magalu que vem pelo Bling grava `taxaComissao`/`custoFrete` do Bling como "real". E os leitores do histórico
+   aceitarem o frete zero liquidado.
+5. Acertar as linhas já gravadas do histórico direto pelo cofre (sem refazer o mês pelo Bling) — é o que resgata de
+   janeiro pra cá.
+6. A venda ainda não liquidada usar o motor (tarifa fixa, percentual do contrato, 4% abaixo de R$ 79, valor cheio por
+   produto × nível do mês) em vez da tabela antiga.
+7. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
-6. A tabela oficial de coparticipação (as faixas de peso) e o nível de Despacho no Prazo do mês corrente.
+8. A tabela oficial de coparticipação (as faixas de peso) e o nível de Despacho no Prazo do mês corrente.
 
-## 5. Como conferir de novo
+## 6. Como conferir de novo
 
 Baixe o Relatório de vendas do mês no portal, tire as colunas de comprador, e compare pedido a pedido com o
 `pedidos_do_periodo` do conector de leitura (canal `magalu`): tarifa do dashboard × (serviços + tarifa fixa) e frete do

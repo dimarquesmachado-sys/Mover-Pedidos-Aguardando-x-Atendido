@@ -135,6 +135,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
 - `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra.
 - `lib/magalu-cobrancas.js` — (24/12) AS COBRANÇAS DO MAGALU, o motor numa peça só pras três empresas (`docs/MAGALU-COBRANCAS.md`): serviços do marketplace (o percentual do contrato sobre o preço cheio; o Pix de 28/01 a 12/04 com 1,04 ponto a menos), tarifa fixa por unidade (do produto) e coparticipação de frete por linha (abaixo de R$ 79: zero até junho e 4% desde julho na Agência; de R$ 79 pra cima: o valor cheio da faixa × o nível de Despacho no Prazo do mês); o que não se sabe devolve `ok:false` com o motivo. Conferida contra os 457 pedidos do Relatório de vendas da Girassol de 2026 (a régua em `scripts/fixtures/`).
+- `lib/magalu-financeiro-cofre.js` — o cofre do financeiro do Magalu: o que o Magalu cobrou de cada pedido, guardado uma vez por empresa (API e relatório do portal); quem enche é `magalu-oauth`, quem precisa lê daqui.
 - `lib/magalu-financeiro-leitura.js` — o que cada transação do financeiro do Magalu é: a coparticipação (`SHIPPING_SHARE`), o frete do comprador (`SHIPPING_COST`, fora do repasse), a tarifa fixa e o repasse.
 - `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
 - `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
@@ -290,6 +291,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/magalu-frete.js` — frete da Magalu (coparticipação): tabela, cubagem e banco por SKU.
 - `lib/checkout/medida-produto.js` — a medida do produto do Bling (`dimensoes`, como veio) que o ciclo guarda no item, no componente do kit e no kit guardado (o 2º passo das ondas do WMS).
 - `lib/checkout/ml-billing.js` — faturamento oficial do ML e os créditos do Flex, por empresa (as amostras do status saem sem dado do comprador).
+- `lib/checkout/ml-billing-arquivo.js` — a fatura do ML guardada inteira em disco (sem dado do comprador): o período antigo é relido daqui, não do ML.
 - `lib/checkout/ml-billing-retomada.js` — a rodada da releitura da fatura do ML em disco: o que um deploy interrompeu continua (pula os períodos feitos, segue os que faltam).
 - `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque. Anota a última tentativa de cada empresa (chave aceita / recusada / no que deu a entrega — nunca a chave nem o código), que o GET da rota e o conferidor de chaves mostram.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.

@@ -126,6 +126,16 @@ async function fontes(get, rotulo) {
   }
   assert.ok((await get('/magalu/nf-full/rodar?empresa=amb' + KE)).b.includes('location.replace(comK("/magalu/nf-full"))'), rotulo + ': a tela do "rodar" volta pro painel pelo navegador');
 
+  /* 3b. 25/12/2026 — o cofre do financeiro do Magalu: sem a chave de admin a rota NÃO existe; com ela, responde sem credencial */
+  for (const rota of ['/magalu/financeiro-cofre?empresa=amb', '/magalu/financeiro-coletar?empresa=amb&de=2026-12-10&ate=2026-12-01']) {
+    assert.strictEqual((await get(rota)).st, 404, rotulo + ': ' + rota.split('?')[0] + ' sem a chave de admin tem que ser 404');
+    assert.strictEqual((await get(rota + '&k=chave-errada')).st, 404, rotulo + ': ' + rota.split('?')[0] + ' com a chave errada tem que ser 404');
+  }
+  r = await get('/magalu/financeiro-cofre?empresa=amb' + KE);
+  assert.ok(r.st === 200 && JSON.parse(r.b).ok === true && JSON.parse(r.b).guardado.pedidos === 0, rotulo + ': /magalu/financeiro-cofre com a chave responde o que tem guardado: ' + r.st + ' ' + r.b.slice(0, 120));
+  semSentinela(r, rotulo + ' › /magalu/financeiro-cofre');
+  assert.strictEqual((await get('/magalu/financeiro-coletar?empresa=amb&de=2026-12-10&ate=2026-12-01' + KE)).st, 400, rotulo + ': com a chave, o período torto é recusado pela rota (a trava deixou passar)');
+
   /* 4. a tela do TikTok */
   r = await get('/tiktok/painel' + K);
   assert.ok(r.st === 200 && /<a data-chave href="\/tiktok\/conectar\?loja=[a-z]+&ir=1"/.test(r.b) && r.b.includes("querySelectorAll('a[data-chave]')"), rotulo + ': /tiktok/painel com os botões marcados e sem a chave: ' + r.st);

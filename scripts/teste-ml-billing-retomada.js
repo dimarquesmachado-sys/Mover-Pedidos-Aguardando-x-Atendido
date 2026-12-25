@@ -339,7 +339,7 @@ const soPeriodos = (l) => l.filter((x) => !/^periodos:/.test(x));
 
   /* 9) a rota: &do_zero=1 chega na releitura e o status mostra a rodada e os períodos inteiros */
   const fonte = require('fs').readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-painel-ml.js'), 'utf8');
-  assert.ok(/mlBillingSync\(Number\(urlObj\.searchParams\.get\('periodos'\)\) \|\| 12, \{ doZero: \(urlObj\.searchParams\.get\('do_zero'\) \|\| ''\) === '1' \}\)/.test(fonte), 'a rota não passa o do_zero');
+  assert.ok(/mlBillingSync\(Number\(urlObj\.searchParams\.get\('periodos'\)\) \|\| 12, \{ doZero: \(urlObj\.searchParams\.get\('do_zero'\) \|\| ''\) === '1', baixar: /.test(fonte), 'a rota não passa o do_zero');
   assert.ok(/rodada: require\('\.\/ml-billing-retomada'\)\.resumo\(/.test(fonte) && /periodos_inteiros: b\.periodos_ok \|\| \{\}/.test(fonte), 'o status não mostra a rodada em disco / os períodos inteiros');
 
   console.log('OK: a releitura da fatura do ML continua depois do deploy — pula os períodos feitos, recomeça o do meio, segue os que faltam; o tiro pós-boot só retoma; erro não conta como feito; as três empresas');

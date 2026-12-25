@@ -1,0 +1,14 @@
+{
+ "origem": "25/12/2026 — as rotas do cofre do financeiro do Magalu só existem com a chave de admin (conferido no servidor de verdade)",
+ "testes": [
+  "scripts/teste-segredos-nao-saem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a rota do cofre sem a trava de admin",
+   "arquivo": "index.js",
+   "de": " || path === '/magalu/financeiro-cofre' || path === '/magalu/financeiro-coletar' ||",
+   "para": " ||"
+  }
+ ]
+}

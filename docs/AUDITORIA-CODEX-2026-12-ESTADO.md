@@ -19,7 +19,7 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 198 fichas
+## Sem PR ainda — 195 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -125,9 +125,6 @@
 | A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três |  |
 | A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling |  |
 | A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | citada no código: Devoluções |
-| A029 | P2 | Mover | A data de contagem do endereço vem de outra rua (R24) |  |
-| A030 | P2 | Mover | A soma dos volumes do CSV por produto pode dar zero (R25) |  |
-| A031 | P2 | Mover | Uma onda física mista aparece como duas listas (R26) |  |
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
 | A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas |  |
 | A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
@@ -222,7 +219,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 156 fichas
+## Tratadas — 159 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -242,6 +239,9 @@
 | A026 | P2 | Mover | A fronteira de sete dias muda conforme o arredondamento (R22) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A027 | P2 | Mover | A cobertura muda à meia-noite mesmo sem atualizar o relatório (R23) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A028 | P2 | Mover | Atualizar Estoque preserva histórico anterior à última separação (R23) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
+| A029 | P2 | Mover | A data de contagem do endereço vem de outra rua (R24) | [Mover #1770](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1770) (25/12) |
+| A030 | P2 | Mover | A soma dos volumes do CSV por produto pode dar zero (R25) | [Mover #1770](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1770) (25/12) |
+| A031 | P2 | Mover | Uma onda física mista aparece como duas listas (R26) | [Mover #1770](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1770) (25/12) |
 | A032 | P2 | Mover | Empresa omitida na resposta vira zero e um aviso de outra empresa acompanha o filtro (R27) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A033 | P1 | Mover | Sem identificação da empresa ausente, ainda é possível declarar estoque parado (R20 e R27) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
 | A034 | P2 | Mover | Um histórico sem data de corte legível pode ser tratado como completo (R28) | [Mover #1758](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1758) (25/12) |
