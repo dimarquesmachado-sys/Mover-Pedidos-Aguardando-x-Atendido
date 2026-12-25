@@ -65,8 +65,8 @@ function cenario(fabrica, fmt) {
   const { b, gravou } = baseFalso(dir, fmt);
   const C = b.CACHE_DIR, A = b.ARQUIVO_DIR;
   const iso = (dias) => new Date(AGORA - dias * DIA).toISOString();
-  /* purgar: velho (10 d), meio (20 d — passa da retenção do cache, não da do arquivo), novo, sem data e data ilegível */
-  const man = { 101: { cacheado_em: iso(10) }, 102: { cacheado_em: iso(1) }, 103: {}, 104: { cacheado_em: 'ontem' }, 105: { cacheado_em: iso(20) } };
+  /* purgar: velho (10 d), meio (20 d — passa da retenção do cache, não da do arquivo), novo (o sem data e o de data ilegível: 25/12, no bloco 5 — a peça mudou de propósito) */
+  const man = { 101: { cacheado_em: iso(10) }, 102: { cacheado_em: iso(1) }, 105: { cacheado_em: iso(20) } };
   for (const id of Object.keys(man)) escrever(path.join(C, id, 'pedido.json'), '{"id":' + id + '}');
   /* arquivar: o completo, o só com pedido, o que não existe e o de destino quebrado (um ARQUIVO no lugar da pasta) */
   for (const n of ['etiqueta.zpl', 'etiqueta.pdf', 'etiqueta-correios.zpl', 'pedido.json', 'nf-simp.json', 'outro.txt']) escrever(path.join(C, '201', n), n + ' do 201');
@@ -76,9 +76,9 @@ function cenario(fabrica, fmt) {
   /* podar o arquivo: velho (50 d), meio (20 d), novo, e um ARQUIVO velho solto (não é pasta: fica) */
   for (const [n, d] of [['velho', 50], ['meio', 20], ['novo', 1]]) { escrever(path.join(A, n, 'pedido.json'), n); envelhecer(path.join(A, n), d); }
   escrever(path.join(A, 'solto.txt'), 'solto'); envelhecer(path.join(A, 'solto.txt'), 50);
-  /* conferidos: sincronizado e velho (sai), sincronizado de 15 d, não sincronizado velho, nulo, sem data */
+  /* conferidos: sincronizado e velho (sai), sincronizado de 15 d, não sincronizado velho, nulo */
   escrever(b.CONFERIDOS_FILE, JSON.stringify({ a: { sincronizado: true, conferido_em: iso(40) }, f: { sincronizado: true, conferido_em: iso(15) },
-    c: { conferido_em: iso(40) }, d: null, e: { sincronizado: true } }));
+    c: { conferido_em: iso(40) }, d: null }));
 
   const log = [];
   const orig = console.log;
@@ -118,10 +118,9 @@ function cenario(fabrica, fmt) {
       assert.deepStrictEqual(agora, antes, emp + '/' + fmt + ': a peça não faz o mesmo que o arquivo.js de antes da empresa');
 
       /* o que a regra faz (o mesmo pros dois — já provado igual acima) */
-      /* (o pedido SEM data sai: `Date.parse(0)` lê "0" como o ano 2000 — é o comportamento de sempre, mantido; data ilegível fica) */
-      assert.deepStrictEqual(agora.man, ['102', '104'], emp + ': o purgar tirou do manifesto o que não devia (ou deixou o velho)');
-      for (const id of ['101', '103', '105']) assert.ok(!(('cache/' + id + '/') in agora.disco), emp + ': o purgar deixou a pasta do ' + id);
-      for (const id of ['102', '104']) assert.ok(('cache/' + id + '/') in agora.disco, emp + ': o purgar apagou a pasta do ' + id);
+      assert.deepStrictEqual(agora.man, ['102'], emp + ': o purgar tirou do manifesto o que não devia (ou deixou o velho)');
+      for (const id of ['101', '105']) assert.ok(!(('cache/' + id + '/') in agora.disco), emp + ': o purgar deixou a pasta do ' + id);
+      for (const id of ['102']) assert.ok(('cache/' + id + '/') in agora.disco, emp + ': o purgar apagou a pasta do ' + id);
       const no201 = Object.keys(agora.disco).filter((k) => k.startsWith('arquivo/201/') && k !== 'arquivo/201/').sort();
       const etq = 'arquivo/201/etiqueta.' + fmt.toLowerCase();
       assert.deepStrictEqual(no201, [...new Set([etq, 'arquivo/201/etiqueta.pdf', 'arquivo/201/etiqueta-correios.zpl', 'arquivo/201/nf-simp.json', 'arquivo/201/pedido.json'])].sort(),
@@ -133,10 +132,30 @@ function cenario(fabrica, fmt) {
       assert.ok(agora.log[0].startsWith('[' + TAGS[emp] + '] falha ao arquivar 300 '), emp + ': a falha não saiu com a tag da empresa: ' + agora.log[0]);
       assert.ok(!('arquivo/velho/' in agora.disco) && 'arquivo/meio/' in agora.disco && 'arquivo/novo/' in agora.disco && 'arquivo/solto.txt' in agora.disco,
         emp + ': o podar do arquivo tirou o que não devia (ou deixou o velho): ' + Object.keys(agora.disco).filter((k) => /^arquivo\/[^/]+\/?$/.test(k)).join(','));
-      assert.deepStrictEqual(Object.keys(JSON.parse(agora.disco['cache/conferidos.json'])).sort(), ['c', 'd', 'f'], emp + ': o podar dos conferidos');   /* o sincronizado sem data sai (o mesmo `Date.parse(0)`) */
+      assert.deepStrictEqual(Object.keys(JSON.parse(agora.disco['cache/conferidos.json'])).sort(), ['c', 'd', 'f'], emp + ': o podar dos conferidos');
       assert.deepStrictEqual([agora.gravou, agora.gravouDeNovo], [['cache/conferidos.json'], 0], emp + ': os conferidos só são gravados quando algo sai');
       assert.deepStrictEqual(agora.semPasta, {}, emp + ': sem a pasta do arquivo, o podar não pode criar nada');
     }
+  }
+
+  /* 5. 25/12 (auditoria do Codex A158) SEM DATA NÃO É VELHO — nas três */
+  for (const emp of Object.keys(EMPRESAS)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arq-emp-a158-')), { b } = baseFalso(dir, 'ZPL'), C = b.CACHE_DIR, iso = (d) => new Date(Date.now() - d * DIA).toISOString();
+    const man = { 1: {}, 2: { cacheado_em: 'ontem' }, 3: { cacheado_em: 0 }, 4: { cacheado_em: null }, 5: null, 6: { cacheado_em: '0' },   /* não se sabe: ficam */
+      7: {}, 8: {}, 9: { cacheado_em: iso(7.01) }, 10: { cacheado_em: iso(6.99) }, 11: { cacheado_em: iso(30) }, 12: { cacheado_em: iso(-3) } };
+    for (const id of Object.keys(man)) escrever(path.join(C, id, 'etiqueta.zpl'), 'anexada ' + id);
+    escrever(path.join(C, '7', 'pedido.json'), JSON.stringify({ cacheado_em: iso(20) }));   /* a data está no pedido.json: vale a dele */
+    escrever(path.join(C, '8', 'pedido.json'), JSON.stringify({ cacheado_em: iso(2) })); escrever(path.join(C, '2', 'pedido.json'), '{ torto');
+    const M = PECA.criar({ empresa: emp, base: b }), log = [], orig = console.log, rm = fs.rmSync;
+    fs.rmSync = (p, o) => { if (p === path.join(C, '11')) throw new Error('EBUSY'); return rm(p, o); };   /* a pasta que não sai do disco */
+    console.log = (...a) => log.push(a.join(' '));
+    try { M.purgar(man); } finally { console.log = orig; fs.rmSync = rm; }
+    const ficou = ['1', '2', '3', '4', '5', '6', '8', '10', '11', '12'];
+    assert.deepStrictEqual([Object.keys(man), fs.readdirSync(C).sort((x, y) => x - y)], [ficou, ficou], '⚠️ ' + emp + ': só sai o que é velho de verdade, e o manifesto diz o que o disco tem');
+    assert.deepStrictEqual(log, ['[' + TAGS[emp] + '] limpeza: sem a data de quando foi guardado, não apaguei 6 pedido(s): 1, 2, 3, 4, 5…', '[' + TAGS[emp] + '] limpeza: a pasta não saiu do disco (tento de novo no próximo ciclo) 1 pedido(s): 11']);
+    fs.writeFileSync(b.CONFERIDOS_FILE, JSON.stringify({ a: { sincronizado: true }, b: { sincronizado: true, conferido_em: 'x' }, c: { sincronizado: true, sincronizado_em: iso(40) }, d: { sincronizado: true, conferido_em: iso(40) }, e: { sincronizado: true, sincronizado_em: iso(3) } }));
+    M.purgarConferidos(); assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(b.CONFERIDOS_FILE, 'utf8'))), ['a', 'b', 'e'], '⚠️ ' + emp + ': o conferido sem data fica');
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 
   /* 4. pelos módulos reais: cada pasta é a fachada da peça com a empresa e o base DELA */

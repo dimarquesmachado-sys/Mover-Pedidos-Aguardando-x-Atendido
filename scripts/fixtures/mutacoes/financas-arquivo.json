@@ -1,0 +1,279 @@
+{
+ "origem": "O arquivo do Financeiro (F1)",
+ "_nota": "lib/financas-arquivo.js e lib/checkout/rotas-financas.js",
+ "testes": [
+  "scripts/teste-financas-arquivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m-d a data por extenso (t=d) da planilha é ignorada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "tipo === 'inlineStr' || tipo === 'str' || tipo === 'd')",
+   "para": "tipo === 'inlineStr' || tipo === 'str')"
+  },
+  {
+   "nome": "m1 o mesmo conteúdo entra duas vezes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (igual) return { ok: true, doc: igual, ja: true };",
+   "para": "if (false) return { ok: true, doc: igual, ja: true };"
+  },
+  {
+   "nome": "m2 o nome vale mais que as datas de dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vale = c.tipo === 'documento' ? [] : dentro.length ? dentro : doNome",
+   "para": "vale = c.tipo === 'documento' ? [] : doNome"
+  },
+  {
+   "nome": "m3 a troca de mês não é dita",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(doNome[0] !== de || doNome[doNome.length - 1] !== ate)) avisos.push",
+   "para": "false) avisos.push"
+  },
+  {
+   "nome": "m4 a guia vai pro mês do vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !['guia', 'contabil', 'documento'].includes(c.tipo))",
+   "para": "['csv', 'ofx', 'xlsx'].includes(ext)"
+  },
+  {
+   "nome": "m5 a data solta vira mês do extrato",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ".filter(([, n]) => n >= total * 0.05)",
+   "para": ".filter(([, n]) => n >= 0)"
+  },
+  {
+   "nome": "m6 tirar apaga a ficha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (b.acao === 'tirar') n.tirado = { em, por: String(quem || '') };",
+   "para": "if (b.acao === 'tirar') return salvar(dir, Object.assign({}, r.d, { docs: r.d.docs.filter((k) => k !== x) })) || { ok: true, doc: Object.assign(n, { tirado: { em, por: String(quem || '') } }) };"
+  },
+  {
+   "nome": "m7 muda por cima de quem mudou antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (b.rev !== x.rev) return nao(409,",
+   "para": "if (false) return nao(409,"
+  },
+  {
+   "nome": "m8 origem inventada entra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!tem(ORIGENS, b.origem) || !tem(TIPOS, b.tipo))",
+   "para": "if (!(b.origem in ORIGENS) || !(b.tipo in TIPOS))"
+  },
+  {
+   "nome": "m9 a lista estragada recomeça vazia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return bom ? { ok: true, d } : nao(500, 'a lista de arquivos do Financeiro está estragada — nada foi gravado por cima');",
+   "para": "return { ok: true, d: bom ? d : { v: 1, seq: 0, docs: [] } };"
+  },
+  {
+   "nome": "m10 a lista que sumiu recomeça por cima dos arquivos",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return sobra.length ? nao(500,",
+   "para": "return false ? nao(500,"
+  },
+  {
+   "nome": "m11 o arquivo trocado no disco sai mesmo assim",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "=== doc.sha ? { ok: true, doc, buf }",
+   "para": "!== null ? { ok: true, doc, buf }"
+  },
+  {
+   "nome": "m12 o tirado conta no quadro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const vivos = docs.filter((x) => !x.tirado && x.de !== null), linhas",
+   "para": "const vivos = docs.filter((x) => x.de !== null), linhas"
+  },
+  {
+   "nome": "m13 o mês de agora já falta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "m > primeiro && m < hoje) faltam.push",
+   "para": "m > primeiro && m <= hoje) faltam.push"
+  },
+  {
+   "nome": "m14 boleto cobra mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "for (const x of vivos) if (TODO_MES.has(x.tipo)) {",
+   "para": "for (const x of vivos) if (true) {"
+  },
+  {
+   "nome": "m15 exe entra como texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return m && !b.includes(0) ? m[1].toLowerCase() : null;",
+   "para": "return m ? m[1].toLowerCase() : 'txt';"
+  },
+  {
+   "nome": "m16 o sha sai na rota",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const paraFora = (d) => { const x = Object.assign({}, d); delete x.sha; return x; };",
+   "para": "const paraFora = (d) => Object.assign({}, d);"
+  },
+  {
+   "nome": "m17 zip dentro do zip é guardado",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (F.extensaoDe(b, nome) === 'zip') {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m18 o lixo do zip entra",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "!b.some((x) => x.startsWith('.') || x === '__MACOSX') && b[b.length - 1] !== 'LISTA.txt'",
+   "para": "true"
+  },
+  {
+   "nome": "m19 zip sem teto de arquivos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (uteis.length > MAX_NO_ZIP) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m20 pedido de outro site grava",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }",
+   "para": "if (false) { json(res, 403, { ok: false, erro: csrf }); return true; }"
+  },
+  {
+   "nome": "m21 dois envios juntos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (enviando) return parar(409,",
+   "para": "if (false) return parar(409,"
+  },
+  {
+   "nome": "m22 o tirado sai no zip do mês",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const meses = mes ? [mes] : Array.from({ length: 12 }, (_, i) => ano + '-' + String(i + 1).padStart(2, '0')), docs = l.docs.filter((d) => !d.tirado && ",
+   "para": "const meses = mes ? [mes] : Array.from({ length: 12 }, (_, i) => ano + '-' + String(i + 1).padStart(2, '0')), docs = l.docs.filter((d) => "
+  },
+  {
+   "nome": "m23 o arquivo abre no navegador",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "'attachment; filename=\"'",
+   "para": "'inline; filename=\"'"
+  },
+  {
+   "nome": "m24 o nome do arquivo vai pro log",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "' — guardou ' + novos + (novos === 1 ? ' arquivo' : ' arquivos')",
+   "para": "' — guardou ' + novos + (novos === 1 ? ' arquivo' : ' arquivos') + ' ' + r.arquivos.map((a) => a.nome).join(',')"
+  },
+  {
+   "nome": "m25 o documento da empresa some nos outros anos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "doAno = (d) => d.de === null || (",
+   "para": "doAno = (d) => d.de !== null && ("
+  },
+  {
+   "nome": "m26 a empresa sem DRE tem Financeiro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "    const quem = ligado ? quemE(req, urlObj) : null;",
+   "para": "    const quem = ligado || /financas/.test(p) ? quemE(req, urlObj) : null;"
+  },
+  {
+   "nome": "m27 a planilha sem extrato no nome não é lida por dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| (['csv', 'ofx', 'xlsx'].includes(ext) &&",
+   "para": "|| (false &&"
+  },
+  {
+   "nome": "m28 o boleto vai pro mês do vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const dentro = movimento ? mesesDoTexto(texto) : [], vale =",
+   "para": "const dentro = mesesDoTexto(texto), vale ="
+  },
+  {
+   "nome": "m29 o nome repetido duas vezes troca um arquivo pelo outro no zip",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "for (let i = 0; usados.has(nome.toLowerCase()); i++) nome",
+   "para": "if (usados.has(nome.toLowerCase())) for (let i = 0; i < 1; i++) nome"
+  },
+  {
+   "nome": "m30 a data do Excel em número não é lida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!ehData.some(Boolean)) return '';",
+   "para": "if (true) return '';"
+  },
+  {
+   "nome": "m31 todo número da planilha vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!st || !ehData[+st[1]] || /\\bt=\"(?!n\")/.test(m[1])) continue;",
+   "para": "if (/\\bt=\"(?!n\")/.test(m[1])) continue;"
+  },
+  {
+   "nome": "m32 o texto com estilo de data vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!st || !ehData[+st[1]] || /\\bt=\"(?!n\")/.test(m[1])) continue;",
+   "para": "if (!st || !ehData[+st[1]]) continue;"
+  },
+  {
+   "nome": "m33 a planilha de 1904 cai quatro anos antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "+ (de1904 ? 1462 * 864e5 : 0)",
+   "para": "+ 0"
+  },
+  {
+   "nome": "m34 o formato com texto entre aspas vira data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ".replace(/\\[[^\\]]*\\]|&quot;[^&]*&quot;|\\\\./g, '')",
+   "para": ""
+  },
+  {
+   "nome": "m35 a linha escolhida é a posição, não o que ela é",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo)",
+   "para": "J.docs.filter((d) => cobre(d, filtro.mes) && J.quadro[0] && d.origem === J.quadro[0].origem && d.tipo === J.quadro[0].tipo)"
+  },
+  {
+   "nome": "m36 o zip com PDF no começo passa por PDF",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "e = zip ? null : DA.extensaoDe(b); if (e) return e;",
+   "para": "e = DA.extensaoDe(b); if (e) return e;"
+  },
+  {
+   "nome": "m37 a planilha conta a lista de textos, não as células",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (tipo === 's') usados.push(textos[+((/<v>(\\d+)<\\/v>/.exec(v) || [])[1])] || '');",
+   "para": "if (tipo === 's' && !usados.length) usados.push(textos.join(' '));"
+  },
+  {
+   "nome": "m38 a data lida continua no nome e casa de novo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (ehMes(k)) s.add(k); return ' # '; }); };",
+   "para": "if (ehMes(k)) s.add(k); return m[0]; }); };"
+  },
+  {
+   "nome": "m39 o zip de saída sem teto de memória",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (docs.reduce((s, d) => s + d.bytes, 0) > MAX_BAIXAR) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m40 o zip de saída volta a 300 MB",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "MAX_BAIXAR = 60 * 1024 * 1024;",
+   "para": "MAX_BAIXAR = 300 * 1024 * 1024;"
+  },
+  {
+   "nome": "m41 o zip de saída comprime de novo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " z.getEntry(nome).header.method = 0;",
+   "para": ""
+  },
+  {
+   "nome": "m42 a DAS some do roteador ao entrar o Financeiro",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "UF_GRAVAR, VENDA, das.ENVIAR, notas.LER",
+   "para": "UF_GRAVAR, VENDA, notas.LER"
+  },
+  {
+   "nome": "m43 o Financeiro some do roteador",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!tela && !financas.TODAS.includes(p) && ![LER,",
+   "para": "if (!tela && ![LER,"
+  },
+  {
+   "nome": "m44 a célula t=n não é lida como data",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/\\bt=\"(?!n\")/.test(m[1])) continue;",
+   "para": "/\\bt=\"/.test(m[1])) continue;"
+  }
+ ]
+}

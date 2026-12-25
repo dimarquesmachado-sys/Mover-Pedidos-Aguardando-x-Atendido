@@ -103,6 +103,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-mes.js` — (23/12) o DRE do mês da receita à margem de contribuição (D4): lê os mesmos números do dashboard pelas mesmas rotas, uma linha por dinheiro, a guia do Simples paga no lugar do imposto estimado (D5), e a fonte que falta deixa a margem sem número.
 - `lib/dre-resultado.js` — (23/12) o DRE do mês da margem ao lucro líquido (D6): despesas por categoria, saques por sócio, lucro operacional e líquido no confirmado e com o previsto, ponto de equilíbrio, cobertura e margem de segurança; sem a margem, sem lucro.
 - `lib/dre-lancamentos.js` — (23/12) os lançamentos do DRE de cada empresa (D2): despesa, receita e saque de sócio em centavos, previsto → confirmado, o que se repete todo mês (calculado na leitura, nunca gravado por ela; com "repete até" e a lista do que se repete), apagar com rastro, a lista de anexos (D3) e o histórico de quem mexeu.
+- `lib/financas-arquivo.js` — (25/12, F1 de `docs/NORTE-FINANCAS.md`) o arquivo do Financeiro de cada empresa: extrato, guia, fatura, nota e documento guardados pra sempre, por mês, origem e tipo; acha o mês pelas datas de dentro (o nome engana), não repete o mesmo conteúdo, "tirar" só esconde, e diz o mês que falta de cada coisa que chega todo mês.
 - `lib/dre-das.js` — (25/12, D5) lê o PDF da guia do Simples (DAS): mês, número, imposto, multa e juros, conferidos com o código de barras.
 - `lib/dre-anexos.js` — (23/12) os arquivos dos lançamentos do DRE (D3): o tipo pelo conteúdo (PDF, JPG, PNG, WebP), até 10 MB, o nome no disco nosso, a pasta `dre-anexos` da empresa (entra no backup).
 - `lib/galpao-tarefas.js` — as 📋 tarefas do estoquista (passo 8 do WMS, 11/12): a fila única de cada empresa, num arquivo na pasta de cache dela — as que o admin cria (🔴 🟡 🟢, posição, produto, pra quem) e quem pegou as do sistema (que a rota monta a cada consulta); pegar, soltar, feito (a com posição pelo bipe dela), cancelar, o "visto" do sinal de novas; o arquivo que não lê nunca vira "nenhuma tarefa". (18/12, 8b1d2b) a 🔴 do sistema só da ⬇️ reposição urgente (D20); a do sistema sem data própria (a reposição) nasce quando a lista a vê (`nascidas`, `sumidas`). (18/12, 8b2b2) o 🧩 juntar também nasce quando a lista o vê (`NASCE_NA_LISTA`).
@@ -216,7 +217,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/agendador.js` — o relógio da operação do checkout: tarifas do ML, custo, rodadas por empresa em horários separados.
 - `lib/checkout/anuncio-produto.js` — um produto de perto nos marketplaces: dado o SKU, lê os anúncios dele no ML e na Shopee.
 - `lib/checkout/anuncios-ml.js` — os anúncios da conta no ML (leitura ao vivo e uma foto por dia).
-- `lib/checkout/arquivo-empresa.js` — o arquivo do checkout: purgar o cache velho, arquivar o pedido finalizado, podar.
+- `lib/checkout/arquivo-empresa.js` — o arquivo do checkout: purgar o cache velho, arquivar o pedido finalizado, podar. (25/12, Codex A158) sem saber a data, a limpeza não apaga (e diz no log); e só tira do manifesto o que saiu do disco
 - `lib/checkout/aviso-chave-shopee.js` — aviso, na barra dos painéis, de que a Partner Key da Shopee vai vencer.
 - `lib/checkout/backfill-ano-periodo.js` — o período do "backfill do ano", numa regra só.
 - `lib/checkout/backfill-deps.js` — as dependências financeiras do backfill, por empresa (nada emprestado de outra).
@@ -367,6 +368,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rotas-peso-medida-admin.js` — (24/12) ⚖️ Peso e medida (só admin): a lista do que o estoquista informou e a do que não coube no carrinho; corrigir, pedir de novo ou mandar pro Bling.
 - `lib/checkout/peso-medida-bling.js` — (24/12) manda pro Bling o peso e a medida que o admin conferiu: só o que está vazio lá, e lê de novo pra dar por mandado; e TROCA a medida do produto que não coube no carrinho, contra a que o admin viu.
 - `lib/checkout/rotas-dre.js` — (23/12) as rotas do DRE (docs/NORTE-DRE.md), só admin: a 1ª configuração, os lançamentos (as telas, ler e gravar) e os anexos (enviar e baixar); pra quem não é admin, e na empresa sem DRE (`dre: false` na ficha), 404.
+- `lib/checkout/rotas-financas.js` — (25/12) as rotas do Financeiro (subir arquivo ou zip, que é aberto; ler o ano; mudar; baixar um, o mês ou o ano), chamadas por `rotas-dre` depois da guarda dela (só admin, só empresa com DRE).
 - `lib/checkout/rotas-dre-das.js` — (25/12) a rota que recebe o PDF da DAS e lança cada guia no mês dela, sem dobrar; chamada por `rotas-dre` depois da guarda dela.
 - `lib/checkout/rotas-dre-notas.js` — (24/12) as rotas das notas do DRE (subir os XMLs e ler o mês), chamadas por `rotas-dre` depois da guarda dela.
 - `lib/checkout/rotas-agentes.js` — (25/12) 🤖 as rotas do painel dos agentes vendedores: a tela, os números e a publicidade da fatura do ML. Só admin, só leitura.
@@ -467,6 +469,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/agentes.js` — monta a tela 🤖 Agentes vendedores com a marca da empresa.
 - `lib/checkout/painel/estoque-foto.html` — modelo da tela 📸 Estoque do dia.
 - `lib/checkout/painel/estoque-foto.js` — monta a tela 📸 Estoque do dia com a marca da empresa.
+- `lib/checkout/painel/financas.html` — modelo da tela do Financeiro: o quadro do ano (o que chega todo mês e o que falta), a lista de arquivos e o envio.
+- `lib/checkout/painel/financas.js` — monta a tela do Financeiro com a marca da empresa.
 - `lib/checkout/painel/dre-venda.html` — modelo da tela do imposto de uma venda por estado, jan–fev × mar–dez (simulação).
 - `lib/checkout/painel/dre-venda.js` — monta a tela do imposto da venda com a marca da empresa.
 - `lib/checkout/painel/dre-notas.html` — modelo da tela das notas do DRE (subir XML ou zip, o mês por imposto).
