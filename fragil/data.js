@@ -8,7 +8,13 @@ const DATA_FILE     = path.join(DATA_DIR, 'skus.json');          // legado (list
 const USUARIOS_FILE = path.join(DATA_DIR, 'usuarios.json');
 
 // 28/08: o Fragil virou POR EMPRESA (pedido do dono): lista, login e auditoria separados.
-const EMPRESAS = ['girassol', 'good', 'ambtotal'];
+// 25/12/2026 (Codex A322): a lista sai do contrato (lib/empresas/empresas-das-ferramentas.js).
+const { DE_SEMPRE, empresasDasFerramentas } = require('../lib/empresas/empresas-das-ferramentas');
+const LISTA = empresasDasFerramentas();
+const EMPRESAS = LISTA.map((e) => e.id);
+const NOMES = Object.fromEntries(LISTA.filter((e) => e.nome).map((e) => [e.id, e.nome]));
+// o skus.json legado era a lista das TRES: empresa nova nao herda produto fragil dos outros, nem entra na uniao dele
+const DO_LEGADO = DE_SEMPRE;
 
 function arquivoEmpresa(emp)   { return path.join(DATA_DIR, 'skus-' + emp + '.json'); }
 function arquivoAuditoria(emp) { return path.join(DATA_DIR, 'auditoria-' + emp + '.jsonl'); }
@@ -65,7 +71,7 @@ function lerDados(empresa) {
        sobrescrever com o legado APAGARIA a lista da empresa; devolve padrao SEM regravar
        e deixa o arquivo no disco pra recuperacao manual. */
     if (!fs.existsSync(fp)) {
-      const legado = lerArquivo(DATA_FILE);
+      const legado = DO_LEGADO.includes(empresa) ? lerArquivo(DATA_FILE) : null;
       const dados = legado || dadosPadrao();
       try {
         fs.writeFileSync(fp, JSON.stringify(dados, null, 2), 'utf8');
@@ -87,7 +93,7 @@ function lerDados(empresa) {
   const uniao = dadosPadrao();
   const legado = lerArquivo(DATA_FILE);
   let temConfig = false;
-  for (const emp of EMPRESAS) {
+  for (const emp of DO_LEGADO) {
     const d2 = lerArquivo(arquivoEmpresa(emp)) || legado;
     if (!d2) continue;
     Object.assign(uniao.skus, d2.skus);
@@ -170,7 +176,7 @@ function salvarUsuarios(lista) {
 }
 
 module.exports = {
-  DATA_DIR, DATA_FILE, USUARIOS_FILE, EMPRESAS,
+  DATA_DIR, DATA_FILE, USUARIOS_FILE, EMPRESAS, LISTA, NOMES,
   dadosPadrao, lerDados, salvarDados,
   registrarAuditoria, lerAuditoria,
   lerUsuarios, salvarUsuarios

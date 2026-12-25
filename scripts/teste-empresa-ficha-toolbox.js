@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const raiz = path.join(__dirname, '..');
-const { entradaDaToolbox, jaNaToolbox, LISTAS_PROPRIAS } = require('../lib/empresas/ficha-toolbox');
+const { entradaDaToolbox, jaNaToolbox } = require('../lib/empresas/ficha-toolbox');
 const { TB_EMPRESAS } = require('../toolbox-extensao/tb-empresas.js');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tbx-'));
@@ -31,7 +31,7 @@ try {
   const linha = cli.saida.split('\n').find((l) => l.startsWith('  "serrana": {'));
   const ordem = /TB_ORDEM: (\S+)/.exec(cli.saida);
   assert.ok(linha && ordem, 'escreve as duas linhas');
-  assert.ok(/Sem Madeira Madeira/.test(cli.saida) && /blingFull/.test(cli.saida) && /manifest\.json/.test(cli.saida) && /ANTES de instalar[\s\S]*Respostas Rápidas → respostas-rapidas\/index\.js[\s\S]*Frágil → fragil\/data\.js/.test(cli.saida), 'e diz o que fica desligado e o que fazer depois');
+  assert.ok(/Sem Madeira Madeira/.test(cli.saida) && /blingFull/.test(cli.saida) && /manifest\.json/.test(cli.saida) && /FRAGIL_USUARIOS_SERRANA /.test(cli.saida), 'e diz o que fica desligado e o que fazer depois');
 
   const arq = path.join(dir, 'toolbox-extensao', 'tb-empresas.js');
   let tb = fs.readFileSync(arq, 'utf8');
@@ -59,14 +59,11 @@ try {
   assert.strictEqual(roda(['scripts/empresa.js', 'constructor', 'serrana'], env).code, 2, 'comando desconhecido mostra o uso');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 
-/* Codex #1737 — o aviso das listas próprias é verdade hoje; quando uma delas abrir, ele tem que sair */
-assert.deepStrictEqual(LISTAS_PROPRIAS.map((l) => l.modulo), ['Respostas Rápidas', 'Frágil']);
-for (const l of LISTAS_PROPRIAS) for (const t of l.trechos) assert.ok(fs.readFileSync(path.join(raiz, l.arquivo), 'utf8').includes(t), l.arquivo + ' não tem mais a lista fixa de empresas: tire ' + l.modulo + ' de LISTAS_PROPRIAS');
-
 for (const id of ['girassol', 'good', 'ambtotal']) assert.ok(jaNaToolbox(id), id + ' já está na Toolbox (pelo id do contrato)');
 /* a regra confere com as empresas de hoje, no que não é nome histórico */
 const good = entradaDaToolbox('gimpo');
 for (const k of ['canonico', 'checkout', 'fiscal']) assert.strictEqual(good.ficha[k], TB_EMPRESAS.good[k], 'GOOD: ' + k + ' igual ao escrito à mão');
+assert.deepStrictEqual(good.ficha.respostas, TB_EMPRESAS.good.respostas, 'a GOOD é GIMPO nas Respostas');
 assert.deepStrictEqual(good.ficha.aliases, TB_EMPRESAS.good.aliases);
 assert.strictEqual(entradaDaToolbox('ambtotal').ficha.devolucoes, TB_EMPRESAS.amb.devolucoes);
 console.log('OK: a entrada da Toolbox sai do contrato, e com ela colada a quarta empresa passa no teste da extensão');

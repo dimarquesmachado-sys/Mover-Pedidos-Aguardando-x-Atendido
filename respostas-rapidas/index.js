@@ -5,7 +5,7 @@
  *
  * - Painel web em /respostas-rapidas/painel (login com env var RESPOSTAS_USUARIOS)
  * - Extensão Chrome consome /respostas-rapidas/api/respostas (auth via X-API-Key)
- * - Multi-loja: AMBTOTAL, GIRASSOL, GIMPO
+ * - Multi-loja: as empresas do contrato (a GOOD aqui se chama GIMPO)
  * - Dados em /data/respostas-rapidas/respostas.json
  *
  * Env vars:
@@ -39,7 +39,11 @@ const API_KEY  = process.env.RESPOSTAS_API_KEY || '';
 const DATA_DIR = process.env.RESPOSTAS_DATA_DIR || '/data/respostas-rapidas';
 const DATA_FILE = path.join(DATA_DIR, 'respostas.json');
 
-const LOJAS_VALIDAS = ['AMBTOTAL', 'GIRASSOL', 'GIMPO'];
+/* 25/12/2026 (Codex A322): as empresas saem do contrato — ver lib/empresas/empresas-das-ferramentas.js */
+const { empresasDasFerramentas, nomeNasRespostas } = require('../lib/empresas/empresas-das-ferramentas');
+const ORDEM_DA_TELA = ['ambtotal', 'girassol', 'good'];   // a do seletor desde sempre; a empresa nova vai pro fim
+const LOJAS = [...new Set([...ORDEM_DA_TELA, ...empresasDasFerramentas().map((e) => e.id)])].map(nomeNasRespostas);
+const LOJAS_VALIDAS = LOJAS.map((l) => l.loja);
 // Aceita 'geral' como sinônimo de 'ambos' (compatibilidade com respostas antigas)
 const CATEGORIAS_VALIDAS = ['mensagens', 'reclamacoes', 'ambos'];
 const CATEGORIA_AMBOS = 'ambos';
@@ -90,7 +94,7 @@ function servirArquivo(res, relPath) {
   fs.createReadStream(fullPath).pipe(res);
 }
 /* 11/12/2026 — a tela leva o ?v= da barra comum automático: lib/versao-arquivo troca o marcador pela marca do nav.js */
-function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')); }
+function comVersao(arquivo) { return require('../lib/versao-arquivo').aplicar(fs.readFileSync(arquivo, 'utf8')).replace('{{LOJAS}}', LOJAS_VALIDAS.join(',')); }
 
 // Serve arquivos da subpasta da loja: public/respostas-rapidas/{loja}/{arquivo}
 // Fallback: se o arquivo não existir na subpasta, tenta na raiz public/respostas-rapidas/
@@ -314,8 +318,8 @@ function routes(readBody) {
 
     // Lojas: rotas /respostas-rapidas/{loja}/painel e /respostas-rapidas/{loja}/{arquivo}
     // Lojas válidas pra paths estáticos
-    const matchLoja = p.match(/^\/respostas-rapidas\/(ambtotal|girassol|gimpo)(\/.*)?$/i);
-    if (method === 'GET' && matchLoja) {
+    const matchLoja = p.match(/^\/respostas-rapidas\/([^/]+)(\/.*)?$/);
+    if (method === 'GET' && matchLoja && LOJAS.some((l) => l.instancia === matchLoja[1].toLowerCase())) {
       const loja = matchLoja[1].toLowerCase();
       const sub = (matchLoja[2] || '').replace(/^\//, '');
       // /respostas-rapidas/{loja}  ou  /respostas-rapidas/{loja}/painel  → serve painel.html
