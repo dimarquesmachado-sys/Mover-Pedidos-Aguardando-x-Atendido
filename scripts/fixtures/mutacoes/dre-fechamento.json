@@ -103,9 +103,9 @@
   },
   {
    "nome": "m17 o comprovante de depois não vai",
-   "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "{ anexos: deHoje.get(x.id) || x.anexos }",
-   "para": "{ anexos: x.anexos }"
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "{ anexos: m.get(chave(l)) || l.anexos }",
+   "para": "{ anexos: l.anexos }"
   },
   {
    "nome": "m18 a repetição do fechado",
@@ -128,7 +128,7 @@
   {
    "nome": "m21 a guia paga depois não baixa",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "? { presumido: Object.assign({}, v.d.presumido, { conta: hoje.presumido.conta }) } : {}",
+   "de": "? { presumido: Object.assign({}, v.d.presumido, { conta: FE.comPagos(v.d.presumido.conta, hoje.presumido.conta) }) } : {}",
    "para": "? {} : {}"
   },
   {
@@ -136,6 +136,24 @@
    "arquivo": "lib/dre-fechamento.js",
    "de": "r.versoes.concat({ em:",
    "para": "[].concat({ em:"
+  },
+  {
+   "nome": "m23 o a recolher do fechado muda",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "FE.comPagos(v.d.presumido.conta, hoje.presumido.conta)",
+   "para": "hoje.presumido.conta"
+  },
+  {
+   "nome": "m24 o anexo da que se repete some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": "(l.recorrente && l.ocorre ? l.recorrente + '@' + l.ocorre : l.id)",
+   "para": "l.id"
+  },
+  {
+   "nome": "m25 a guia de depois não vai",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": ".concat(hoje.filter(ehGuia))",
+   "para": ""
   }
  ]
 }
