@@ -29,7 +29,7 @@ require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'no
   return resp(200, { private: true, visibility: 'private' });
 } };
 const mod = require('../backup-github/index.js');
-const E = require('../lib/backup-estado'), PROVA = require('../lib/backup-prova'), DL = require('../lib/dre-lancamentos'), DC = require('../lib/dre-config'), DF = require('../lib/dre-fechamento');
+const E = require('../lib/backup-estado'), PROVA = require('../lib/backup-prova'), DL = require('../lib/dre-lancamentos'), DC = require('../lib/dre-config'), DF = require('../lib/dre-fechamento'), FA = require('../lib/financas-arquivo');
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const grava = (rel, c) => { const f = path.join(DATA, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof c === 'string' || Buffer.isBuffer(c) ? c : JSON.stringify(c)); return f; };
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -51,7 +51,7 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     const fechado = { versoes: [{ em: 'x', por: 'd', d: { ok: true, mes: '2026-10', linhas: [], resultado: {} }, lancado: { lancamentos: [], categorias: [], socios: [] }, reaberto: null }] };
     grava(C + 'dre-fechados/2026-10.json', fechado); assert.strictEqual(DF.ler(dir, '2026-10').versoes, 1, 'o mês fechado do teste é válido pra tela');
     { const c = path.join(dir, 'dre-config.json'), l = DC.ler(c), s = DC.salvar(c, { revisao: l.revisao, config: l.config }, 'diego', T); assert.ok(s.ok, s.erro); } grava(C + 'dre-notas/2026-10.txt', 'C1\tautorizada\t{"v":1}\nC2\tautorizada\t{"v":2}\nC3\tcorta'); grava(C + 'dre-notas/eventos.txt', 'C1\t110111-1\t{}\n');
-    const ext = Buffer.from('extrato do banco'); grava(C + 'financas/F1.pdf', ext); grava(C + 'financas/indice.json', { v: 1, seq: 1, docs: [{ id: 'F1', ext: 'pdf', bytes: ext.length, sha: sha(ext) }] });
+    const ext = Buffer.from('extrato do banco'); { const g = FA.guardar(dir, { ok: true, nome: 'extrato.pdf', ext: 'pdf', sha: sha(ext), de: '2026-10', ate: '2026-10', geral: false, origem: 'banco-do-brasil', tipo: 'extrato', avisos: [] }, ext, 'diego', T); assert.ok(g.ok && g.doc.id === 'F1', g.erro); }
     await espera(30);
 
     /* A. a rotina da noite: sobe e PROVA. Tudo voltou, e os números do dinheiro são ditos */
@@ -89,7 +89,9 @@ const C = 'cache-offline/ambtotal/', dir = path.join(DATA, 'cache-offline/ambtot
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[]}'), /os lançamentos não abrem/, 'lançamentos que a tela não abriria');
 
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-lancamentos.json', '{"lancamentos":[null]}'), /os lançamentos não abrem/, 'lançamento nulo: defeito confirmado, não "não sei" (Codex #1821)');
-    await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/indice.json', '{"docs":[null]}'), /item estragado/, 'documento nulo');
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/indice.json', '{"docs":[null]}'), /o Financeiro não abre/, 'documento nulo');
+    await ruim((v) => fs.writeFileSync(v + '/' + C + 'financas/indice.json', '{"v":0,"seq":0,"docs":[]}'), /o Financeiro não abre/, 'lista que a tela recusa (Codex #1821, 3ª)');
+    await ruim((v) => fs.unlinkSync(v + '/' + C + 'financas/indice.json'), /o Financeiro não abre/, 'os documentos voltaram sem a lista');
     /* (Codex #1821, 2ª) JSON que abre e a tela recusa: cada arquivo do DRE pelo leitor dele, e as notas pela soma do mês */
     for (const x of ['dre-config', 'dre-apurados', 'dre-tributos', 'dre-ie', 'dre-uf']) await ruim((v) => fs.writeFileSync(v + '/' + C + x + '.json', '{}'), new RegExp('ambtotal: ' + x + '\\.json não abre \\('), x + ' vazio');
     await ruim((v) => fs.writeFileSync(v + '/' + C + 'dre-notas/2026-09.txt', 'C1\tautorizada\t{"situacao":"autorizada","tipo":"nfe"}\n'), /as notas de 2026-09 não abrem/, 'nota sem os itens');

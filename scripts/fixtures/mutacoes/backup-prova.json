@@ -177,6 +177,12 @@
    "arquivo": "lib/backup-prova.js",
    "de": "    if (m.erro) errar(",
    "para": "    if (false) errar("
+  },
+  {
+   "nome": "r30 lista do Financeiro que a tela recusa passa (Codex #1821, 3a)",
+   "arquivo": "lib/backup-prova.js",
+   "de": "if (!d.ok) errar(emp + ': o Financeiro não abre (' + d.erro + ')');",
+   "para": ""
   }
  ]
 }
