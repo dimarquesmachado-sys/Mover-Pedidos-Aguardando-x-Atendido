@@ -20,6 +20,8 @@ faz, testa no ar e mergeia os PRs.
 - `docs/AUDITORIA-CODEX-2026-12-ESTADO.md` — **o que já foi feito da auditoria do Codex de dezembro** (A001–A354, os quatro
   repositórios): qual PR tratou cada ficha e quais seguem sem PR. Leia antes de escolher uma ficha; fechou uma, o número dela vai
   no título do PR e a linha dela é atualizada lá (o dono, 23/12/2026: "Assim outra conversa consegue ler, saber o q foi feito").
+- `docs/OTIMIZACAO-ACTIONS.md` — **o custo do GitHub Actions**: o plano por etapas, o aceite e as medições de antes e depois. Leia antes de
+  mexer em `.github/workflows/`, no `verifica.js` ou no paralelismo da bateria (o dono, 25/12/2026).
 - `docs/NORTE-INDICADORES-ML.md` — os indicadores do Mercado Livre que o Jodda mostra (Ads, promoções, margem por anúncio,
   vínculos, qualidade, Full) e a fila de PRs pra os agentes e o dashboard terem cada um, com o aceite contra o Jodda.
 - `docs/PASSAGEM-INDICADORES-ML-MP.md` — o que já foi medido do custo real do ML e do extrato do Mercado Pago (estado, números

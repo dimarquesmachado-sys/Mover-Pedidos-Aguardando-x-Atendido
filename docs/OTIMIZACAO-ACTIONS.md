@@ -1,0 +1,133 @@
+# Otimização do GitHub Actions — o plano, os aceites e as medições
+
+> Pedido do dono em 25/12/2026: *"Quero que documente o plano de otimização, os critérios de aceite, as medições anteriores e
+> posteriores e as economias reais de cada etapa, para que possamos acompanhar a evolução sem perder o contexto entre conversas."*
+> Quem retomar esta frente lê AQUI primeiro. Origem: a auditoria do Claude de 25/12 e a segunda avaliação, independente, do Codex.
+> O estado e a economia real mudam aqui, no PR da etapa seguinte.
+
+Legenda: ⬜ a fazer · 🔄 PR aberto · ✅ na main · 👤 decisão ou ação do dono
+
+## O que o dono decidiu (25/12/2026)
+
+- Continuar no GitHub Actions hospedado pelo GitHub. Sem servidor próprio, computador 24 h ou outra plataforma.
+- O robô `auto-merge-codex.yml` fica desligado no começo: a conversa responsável pelo PR trata os apontamentos do Codex.
+- Ficam inteiros: a revisão automática do Codex, os testes (segurança, integridade, regressão) e o merge só do dono, à mão.
+- **Meta futura**: até US$ 20 por mês além da franquia do GitHub Pro (US$ 18). Por enquanto o orçamento adicional segue em US$ 0.
+- Ninguém mexe ainda em: plano, faturamento, configurações das contas, visibilidade dos repositórios, Render e Supabase.
+- *"Não enfraqueça nenhum teste apenas para atingir economia."*
+- Branch em dia na hora do merge — sem atualizar todos os PRs abertos a cada merge.
+
+## Antes: 25/11 a 25/12/2026
+
+Jobs medidos pela API, cada um arredondado pra cima no minuto, a US$ 0,006 (Linux padrão). Os repositórios são públicos: nada disto
+foi cobrado; é o que custaria se fossem privados. Conferência: a conta de dezembro deu US$ 226,05 e o painel do GitHub, US$ 225,46.
+
+| Workflow | Jobs | Mediana | Minutos | US$ |
+|---|---|---|---|---|
+| Mover `verifica` (PR) | 1.516 | 7min17 | 12.903 | 77,42 |
+| Mover `verifica` (depois do merge) | 679 | 7min22 | 5.888 | 35,33 |
+| Mover `auto-merge-codex` | 571 | 18min11 | 9.921 | 59,53 |
+| Mover `orfaos` | 2.186 | 24 s | 2.198 | 13,19 |
+| Mover `destrava-pr` | 2.195 | 4 s | 2.197 | 13,18 |
+| Mover `ai-pr-checks` | 1.507 | 36 s | 1.510 | 9,06 |
+| Mover `mutacoes` | 4 | 114 min | 398 | 2,39 |
+| Mover `claude` | 0 (cerca de 3.000 disparos, todos pulados) | — | 0 | 0 |
+| Devoluções `ai-pr-checks` | 142 | 20min14 | 2.889 | 17,33 |
+| Devoluções `auto-merge-codex` | 46 | 16min16 | 702 | 4,21 |
+| Devoluções `destrava-pr` | 206 | 6 s | 206 | 1,24 |
+| Expedição `testes` | 71 | 8min31 | 659 | 3,95 |
+| Expedição `auto-merge-codex` | 70 | 14 s | 364 | 2,18 |
+| Expedição `destrava-pr` | 110 | 3 s | 110 | 0,66 |
+| **Total** | **9.303** | | **39.945** | **239,67** |
+
+- O volume muda muito: no ritmo de 15 a 25/12 o mês daria US$ 369; no de 22 a 25/12, US$ 653. Por isso o depois se compara também
+  por **PR** (686 PRs do Mover no período, US$ 0,31 cada, 2,2 rodadas de CI por PR), não só pelo total do mês.
+- `verifica` ficou vermelho 38 vezes. Nove foram HTTP 503 ao baixar o contrato do Devoluções; dez voltaram a verde no mesmo commit.
+- Dos 679 merges, 444 deixaram na main a mesma árvore testada no PR; em 235 a main tinha andado. O Codex conferiu o caso do #1851:
+  703 testes antes do merge, 707 depois. **A verificação depois do merge fica.**
+- Pela API, a main não tem check obrigatório nos quatro repositórios (`required_status_checks` vazio). Sem check obrigatório, a regra
+  de branch em dia não é imposta pelo GitHub: é a pendência 👤 P2-11 do `docs/NORTE-2026-11.md`.
+
+### Como medir de novo
+
+1. `GET /repos/{dono}/{repo}/actions/runs?created=INICIO..FIM&per_page=100`, em janelas de até meio dia (a busca para em 1.000).
+2. Pra cada `head_sha` com execução não pulada: `GET /repos/{dono}/{repo}/commits/{sha}/check-runs?filter=all&per_page=100` (paginado),
+   só os do app `github-actions`; o número da execução está no `details_url`.
+3. Minutos do job = `ceil((completed_at − started_at) / 60)`, no mínimo 1. Job pulado não conta. Reexecução conta.
+4. Dizer o período, o número de PRs e o preço do runner. Sem dado não é zero.
+
+## As etapas (um PR por etapa, nesta ordem)
+
+A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas se sobrepõem, não somar.
+
+| # | Etapa | Repositório | Esperada (US$/mês) | Real | Estado |
+|---|---|---|---|---|---|
+| 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | 🔄 |
+| 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ⬜ |
+| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ |
+| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ⬜ |
+| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
+| 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
+| 7 | Um job por PR | Mover | 17 | — | ⬜ |
+| 8 | Esperas reais viram relógio simulado | Mover | medir | — | ⬜ |
+| 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
+| 10 | Bateria em paralelo | Devoluções | 11 | — | ⬜ |
+| 11 | Retirar o `destrava-pr`; bateria em paralelo | Expedição | 2,50 | — | ⬜ |
+| 12 | `mutacoes` em partes | Mover | medir | — | ⬜ |
+| 13 | Reaproveitar o resultado depois do merge | Mover | até 27 hoje, menos depois da 9 | — | ⬜ só com nova avaliação do Codex |
+
+### Aceite de cada etapa
+
+**1. Retirar `destrava-pr.yml` e `claude.yml`.** O `destrava-pr` terminava verde sem funcionar: no push da main o log diz
+`fatal: not a git repository` (sem checkout e sem `GH_REPO`), e a consulta que falha podia deixar resolver conversa sem prova. O
+`claude.yml` só respondia a `@claude`, que ninguém usa: a última execução com sucesso foi em 22/08/2026.
+Aceite: nenhum código, teste ou documento depende dos dois; `verifica`, `orfaos` e `ai-pr-checks` seguem rodando no PR e o Codex segue
+revisando; depois do merge, nenhuma execução nova dos dois em PR ou push. Quem resolve conversa é a conversa do PR, depois da
+revisão do último push (já é a regra do `CLAUDE.md`).
+
+**2. Desligar o robô.** Em 30 dias, 466 das 571 execuções no Mover terminaram sem commit (7.798 min); 105 commitaram.
+Aceite: comentário do Codex não inicia mais job; o Codex segue revisando a cada push; dá pra religar revertendo o PR.
+
+**3. Paridade do contrato.** Hoje `scripts/teste-contrato-paridade-remota.js` baixa o arquivo sem credencial: privado, vira 404 e todo
+PR do Mover fica vermelho. Aceite: credencial só de leitura e só do necessário, fora do alcance dos scripts do PR; idêntico passa,
+divergente falha; falha de autenticação ou de rede nunca vira verde. **Tem que estar na main antes de privatizar.**
+
+**4. Testes sensíveis.** Começar pelos que ficaram vermelhos mais de uma vez no período: `galpao-separacao`, `ml-devolucoes-por-item`,
+`situacao-chave-toolbox`, `encerramento-entrega`, `nf-travada-ja-foi`, `respostas-boot-sem-disco`, `checkout-atualizar-rota`,
+`chat-analise-nas-tres`, `portao-sessao`, `rotas-operacao-respondem`, `auth-caminhos-reais`. Procurar portas coincidentes, arquivo
+compartilhado, prazo curto e processo filho que fica vivo. Aceite: a causa dita em cada um e a mutação dele ainda pega.
+
+**5. Paralelismo só no CI.** O padrão local continua 2 e os testes desse comportamento não mudam. Medido em máquina local de 2
+núcleos (701 testes): 430 s com 2, 246 s com 4, 196 a 200 s com 6, 179 s com 8. Aceite: tudo o que a versão descobre é executado (o
+número acompanha a versão, não é fixo), dez rodadas seguidas verdes no CI e nenhum processo filho sobrando.
+
+**6. Sintaxe num processo só.** Separada da 5. Aceite: o mesmo veredito do `node --check` em CommonJS, módulos ES, hashbang e arquivos
+inválidos, provado por teste.
+
+**7. Um job por PR.** Aceite: seguem todas as verificações de hoje — dependências, sintaxe, JavaScript dos painéis, órfãos e a prova
+deles, boot real, rotas de status, controles negativos de autenticação, bateria e `VERIFICA_EXIGE_CONCLUSIVO=1`; um erro plantado de cada
+tipo é pego; limite de tempo; cancela rodada velha só em PR, nunca na main. `scripts/teste-paridade-vereditos.js` e
+`scripts/teste-encerramento-entrega.js` leem os workflows.
+
+**8. Relógio simulado.** Dos 858 s somados da bateria, 213 s eram processamento; o resto, espera. Aceite: a mutação de cada teste
+mexido ainda pega.
+
+**9. Piloto do `ubuntu-slim`.** Tem 1 núcleo, 5 GB e corte em 15 min. Roda ao lado do padrão em 20 PRs. Aceite: o mesmo veredito nos 20 e
+P95 abaixo de 10 min; senão, fica no padrão.
+
+**10 e 11. Devoluções e Expedição.** Só o que se provou no Mover, com reserva no quadro com `--repo`. O robô `auto-merge-codex.yml` desses
+dois também é desligado, depois da etapa 2, num PR próprio em cada um.
+
+**12. `mutacoes`.** Nas quatro rodadas do período: duas falharam e duas bateram nos 120 min. Aceite: termina dentro do limite e diz o
+que falhou.
+
+**13. Reaproveitar depois do merge.** Fica por último, por decisão do dono: mesmo com a árvore idêntica há dependência externa que muda (o
+contrato na main do Devoluções). Precisa de nova avaliação do Codex antes de começar.
+
+## Depois
+
+Cada etapa na main ganha uma linha aqui, com pelo menos sete dias medidos.
+
+| Etapa | PR | Na main em | Período medido | PRs no período | Minutos | US$ | US$ por PR | Economia real |
+|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — |
