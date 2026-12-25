@@ -134,20 +134,20 @@
   {
    "nome": "prejuízo fica verde",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "l.sobra < 0 ? 'neg'",
-   "para": "false ? 'neg'"
+   "de": "var cl = l.sobra == null ? '' : l.sobra < 0 ? 'neg'",
+   "para": "var cl = l.sobra == null ? '' : false ? 'neg'"
   },
   {
    "nome": "sem o número há cor",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "l.sobra == null ? '' : ",
-   "para": ""
+   "de": "var cl = l.sobra == null ? '' : ",
+   "para": "var cl = "
   },
   {
    "nome": "o que falta entra como HTML",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "falta: ' + esc(l.falta)",
-   "para": "falta: ' + l.falta"
+   "de": "class=\"falta\">falta: ' + esc(l.falta)",
+   "para": "class=\"falta\">falta: ' + l.falta"
   },
   {
    "nome": "a previsão não é dita",
@@ -158,8 +158,8 @@
   {
    "nome": "um canal que falha some",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "d.canais[x.canal] = { ok: false, falta: [(r && r.motivo)",
-   "para": "d.canais.x = { ok: false, falta: [(r && r.motivo)"
+   "de": "if (!lado) { d.canais[canal] = c; return; }",
+   "para": "if (!lado) { if (c.ok) d.canais[canal] = c; return; }"
   },
   {
    "nome": "canal sem preço fica de fora",
@@ -194,8 +194,8 @@
   {
    "nome": "a promoção do ML é ignorada",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "preco: ok(promo) != null ? promo : ok(preco)",
-   "para": "preco: ok(preco)"
+   "de": "var v = ok(promo) != null ? promo : ok(preco);",
+   "para": "var v = ok(preco);"
   },
   {
    "nome": "a coluna não diz que não salva",
@@ -206,20 +206,20 @@
   {
    "nome": "a resposta velha aparece no ML",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "      if (caixa.getAttribute('data-mc-vez') !== vez) return;\n",
+   "de": "        if (caixa.getAttribute('data-mc-vez-' + l) !== vez) return;\n",
    "para": ""
   },
   {
    "nome": "os dois mostram o Clássico",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "textoDaMargem('ml', r, 'gold_pro')",
-   "para": "textoDaMargem('ml', r, 'gold_special')"
+   "de": "por(l, textoDaMargem('ml', r, t[1]));",
+   "para": "por(l, textoDaMargem('ml', r, 'gold_special'));"
   },
   {
    "nome": "o detalhe não acompanha o preço do ML",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "relogio = amb.depois(ja, 700);\n        amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));",
-   "para": "relogio = amb.depois(ja, 700);"
+   "de": "{ ja(t[0]); }, 700);\n          amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));",
+   "para": "{ ja(t[0]); }, 700);"
   },
   {
    "nome": "ativar todas mexe no que já tem vínculo",
@@ -364,6 +364,114 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "if (canal === 'ml' && row.ml && row.ml.semCodigo) {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "r1 sem a reserva quando o disco não grava",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "return local.set(o).catch(function (e) { return fundo.set(o).catch(function () { throw e; }); });",
+   "para": "return local.set(o);"
+  },
+  {
+   "nome": "r2 não lê o que foi pra memória",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "return fundo.get(k).then(",
+   "para": "return Promise.resolve({}).then("
+  },
+  {
+   "nome": "r3 não ouve o aviso do fundo",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "local.aoMudar(fn); fundo.aoMudar(fn);",
+   "para": "local.aoMudar(fn);"
+  },
+  {
+   "nome": "r4 o recado fica na memória",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "fundo.remove(k).catch(nada)]",
+   "para": "Promise.resolve()]"
+  },
+  {
+   "nome": "r5 a memória entrega qualquer chave",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "l.every(function (k) { return CHAVE.test(k); })",
+   "para": "true"
+  },
+  {
+   "nome": "r6 a memória atende qualquer página",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "    if (!daGrade(quem)) return Promise.resolve(nao);\n",
+   "para": ""
+  },
+  {
+   "nome": "r7 o que passou de um dia fica",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "return velhas.length ? amb.apagar(velhas) : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "r8 as abas não são avisadas",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "amb.avisar(m); return",
+   "para": "return"
+  },
+  {
+   "nome": "r9 sem a sessão do navegador não guarda",
+   "arquivo": "toolbox-extensao/bg-esteira-aba.js",
+   "de": "s ? s.set(o) : Promise.resolve(Object.assign(g, o))",
+   "para": "s ? s.set(o) : Promise.resolve()"
+  },
+  {
+   "nome": "r10 as lojas não vão junto",
+   "arquivo": "toolbox-extensao/ct-esteira-aba.js",
+   "de": "o[PRE + token].lojas = lojas;",
+   "para": ";"
+  },
+  {
+   "nome": "r11 mexer no Clássico apaga o Premium",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "esteiraMargemMLNaCelula(null, caixa, linha.sku, linha.ml, amb.textoDaMargem, t[0]);",
+   "para": "esteiraMargemMLNaCelula(null, caixa, linha.sku, linha.ml, amb.textoDaMargem);"
+  },
+  {
+   "nome": "r12 os dois no preço do Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "n = Number(ml && ml[t[2]]);",
+   "para": "n = Number(ml && ml.precoC);"
+  },
+  {
+   "nome": "r13 de uma consulta entram os dois lados",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "m[lado] = c[lado] ||",
+   "para": "m.classico = c.classico; m.premium = c.premium; m[lado] = c[lado] ||"
+  },
+  {
+   "nome": "r14 o frete da Shopee volta a R$ 0,00",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "l.freteNaTaxa && !l.frete",
+   "para": "false"
+  },
+  {
+   "nome": "r15 a faixa não é dita",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(p[1].faixa ? 'faixa '",
+   "para": "(false ? 'faixa '"
+  },
+  {
+   "nome": "r16 a diferença invertida",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(o.sobra - l.sobra)",
+   "para": "(l.sobra - o.sobra)"
+  },
+  {
+   "nome": "r17 compara sem esperar os dois",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (minha !== vez) return;\n        var d = r[0]",
+   "para": "var d = r[0]"
+  },
+  {
+   "nome": "r18 o segundo preço é ignorado",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "segundo > 0 ? [todosA(segundo)] : []",
+   "para": "[]"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "origem": "Toolbox 2.1.43 (25/12/2026): o preço pelo lucro e o lucro com nome na grade",
+ "origem": "Toolbox 2.1.43 (25/12/2026): o preço pelo lucro e o lucro com nome na grade; 2.1.44: o menor preço de verdade no Mercado Livre, dois preços, DE e POR, o máximo que existe",
  "testes": [
   "scripts/teste-preco-pela-margem.js"
  ],
@@ -31,7 +31,7 @@
   {
    "nome": "ML: vale o Clássico",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "return r.premium || {",
+   "de": "return r[NOMES[tipo]] || {",
    "para": "return r.classico || {"
   },
   {
@@ -61,7 +61,7 @@
   {
    "nome": "o fundo manda lucro torto",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "!(a >= 1 && a <= 90)",
+   "de": "!(a >= 1 && a <= 99)",
    "para": "!(a > -1)"
   },
   {
@@ -103,8 +103,8 @@
   {
    "nome": "aceita De menor que o Por",
    "arquivo": "toolbox-extensao/ct-esteira-preco.js",
-   "de": " || !(x.preco_de >= x.preco_por)",
-   "para": ""
+   "de": " && x.preco_de >= x.preco_por) return true",
+   "para": " ) return true"
   },
   {
    "nome": "preenche a grade velha",
@@ -174,9 +174,9 @@
   },
   {
    "nome": "Clássico e Premium trocados",
-   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "::before{content:\"CL\\u00c1SSICO",
-   "para": "::before{content:\"PREMIUM"
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "[['classico', 'precoC',",
+   "para": "[['classico', 'precoP',"
   },
   {
    "nome": "aceita menos que o pedido",
@@ -211,7 +211,7 @@
   {
    "nome": "não vê que nem o teto serve",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": " if (!fim.serve) return naoDa(o.alvo);",
+   "de": " if (!fim.serve) return naoDa(o.alvo, fim.mc_pct);",
    "para": ""
   },
   {
@@ -235,8 +235,8 @@
   {
    "nome": "ML: devolve o preço que não confere",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "  return { ok: false, falta: ['não fechei",
-   "para": "  return { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
+   "de": "  return melhor || { ok: false, falta: ['não fechei",
+   "para": "  return melhor || { ok: true, preco_por: 1, preco_de: 1, falta: ['não fechei"
   },
   {
    "nome": "ML: pergunta sem parar",
@@ -247,26 +247,26 @@
   {
    "nome": "ML: aceita menos que o pedido",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
-   "para": "    if (c.mc_pct >= o.alvo - 1) return pronto(n, c);\n    naoServe"
+   "de": "if (c.mc_pct >= o.alvo && (!melhor",
+   "para": "if (c.mc_pct >= o.alvo - 1 && (!melhor"
   },
   {
    "nome": "ML: repete a pergunta",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "    naoServe.add(n);\n",
-   "para": ""
+   "de": "if (vistas.has(n)) return melhor; }",
+   "para": "}"
   },
   {
    "nome": "ML: esquece a parte fixa",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "fixas[n < PISO ? 0 : 1] = fixa;",
-   "para": ""
+   "de": "const fixa = c.tarifa_fixa > 0 ? c.tarifa_fixa : 0;",
+   "para": "const fixa = 0;"
   },
   {
    "nome": "ML: a parte fixa de baixo vale pra cima",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "fixa: fixas[p < PISO ? 0 : 1]",
-   "para": "fixa: fixa"
+   "de": "if (v.metade || (n < PISO) !== (p < PISO)) continue;",
+   "para": "if (v.metade) continue;"
   },
   {
    "nome": "ML: a tarifa fixa conta como percentual",
@@ -277,8 +277,8 @@
   {
    "nome": "ML: a falha vira preço",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "    if (!c.ok) return { ok: false, falta: c.falta };\n    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
-   "para": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe"
+   "de": "    if (!c.ok) return { ok: false, falta: c.falta };\n    aprender(n, c);",
+   "para": "    if (!c.ok) return pronto(n, { mc: 0, mc_pct: 99 });\n    aprender(n, c);"
   },
   {
    "nome": "ML: o frete da 1ª faixa vale pra todas",
@@ -297,6 +297,120 @@
    "arquivo": "lib/margem-do-produto.js",
    "de": "preco, nivel: l.nivel, logistica: ref.logistica, rapido }));",
    "para": "preco, nivel: '5_green', logistica: ref.logistica, rapido }));"
+  },
+  {
+   "nome": "q1 para no primeiro preço que serve (o R$ 54,90 do dono)",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    aprender(n, c);\n  }\n  return melhor",
+   "para": "    aprender(n, c); if (melhor) return melhor;\n  }\n  return melhor"
+  },
+  {
+   "nome": "q2 o fixo que é metade do preço vale pros outros",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (v.metade || ",
+   "para": "if ("
+  },
+  {
+   "nome": "q3 a parte fixa é a maior das vizinhas",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "f.length ? Math.min(...f) : 0",
+   "para": "f.length ? Math.max(...f) : 0"
+  },
+  {
+   "nome": "q4 o que uma pergunta trouxe não serve pro outro tipo",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "sabidas: Array.from(sabidas[tipo])",
+   "para": "sabidas: []"
+  },
+  {
+   "nome": "q5 busca o anúncio a cada preço",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (a.ok && e.memoria) e.memoria.anuncios = a;",
+   "para": ""
+  },
+  {
+   "nome": "q6 o máximo não é dito",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "m != null ? { maximo: m } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "q7 o lucro impossível vira uma linha por produto",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (x && x.maximo > 0) out.maximos",
+   "para": "if (false) out.maximos"
+  },
+  {
+   "nome": "q8 o máximo é o maior dos produtos",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "Math.min(x.maximo, out.maximos[onde] || 100)",
+   "para": "x.maximo"
+  },
+  {
+   "nome": "q9 o DE não sobe com o POR",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "c.preco = esteiraPrecoDe(c.promo); return 'subiu';",
+   "para": "return 'subiu';"
+  },
+  {
+   "nome": "q10 mexer no DE também o troca sozinho",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "    if (campo !== 'promo') return 'menor';\n",
+   "para": ""
+  },
+  {
+   "nome": "q11 o DE da tela tem outra conta",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "while (((n % 10) + 10) % 5 !== 4) n++;",
+   "para": ""
+  },
+  {
+   "nome": "q12 salva com o POR maior que o DE",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (dePorTrocado.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "q13 barra o que a pessoa não mexeu",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "c.promo > c.preco && (ehNovo || c.alterado)",
+   "para": "c.promo > c.preco"
+  },
+  {
+   "nome": "q14 o número apagado volta pro campo",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "value=\"\" title=\"Digite o lucro",
+   "para": "value=\"\" placeholder=\"30\" title=\"Digite o lucro"
+  },
+  {
+   "nome": "q15 o Premium é perguntado no preço do Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "filaDaMargem().pedir(row.sku, canal, precos[chave],",
+   "para": "filaDaMargem().pedir(row.sku, canal, precos.ml_c || precos[chave],"
+  },
+  {
+   "nome": "q16 o DE que mudou não aparece na tela",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (de) de.value = fmtNum(c.preco);",
+   "para": ""
+  },
+  {
+   "nome": "q17 o DE que subiu não é marcado pra salvar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (c.vinc) c.alterado = true;\n    var de = inp.closest",
+   "para": "    var de = inp.closest"
+  },
+  {
+   "nome": "q18 o seguro da AMB não entra",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "seguroShopee = require('./config-empresa').configCheckout(EMPRESA).seguroShopee;",
+   "para": "seguroShopee = false;"
+  },
+  {
+   "nome": "q19 o seguro vale pras três",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "seguroShopee: h.seguroShopee === true,",
+   "para": "seguroShopee: true,"
   }
  ]
 }

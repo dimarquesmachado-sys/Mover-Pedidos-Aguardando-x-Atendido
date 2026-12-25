@@ -88,7 +88,7 @@
   function tbPrecoUrl(base, checkout, msg) {
     var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo);
     var canais = (msg && Array.isArray(msg.canais) ? msg.canais : []).filter(function (c) { return CANAIS.indexOf(c) >= 0; });
-    if (!u || !(a >= 1 && a <= 90) || !canais.length) return null;
+    if (!u || !(a >= 1 && a <= 99) || !canais.length) return null;
     return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + '&canais=' + canais.join(','));
   }
   function tbPrecoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbPrecoUrl(b, c, msg); }, 'SKU ou lucro inválido', 'o preço pelo lucro'); }
