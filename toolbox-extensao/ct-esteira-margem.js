@@ -34,8 +34,34 @@
 
   /* o que a célula mostra a partir da resposta do fundo ({ ok, dados } | { ok:false, motivo }) pra UM canal
      → { texto, titulo, classe } — texto curto (cabe embaixo do preço); o título é a conta inteira */
-  function esteiraTextoDaMargem(canal, resposta) {
-    if (!resposta || resposta.ok !== true || !resposta.dados) return { texto: 'MC ?', titulo: 'Margem de contribuição: ' + ((resposta && resposta.motivo) || 'sem resposta'), classe: 'mc-falta' };
+  /* 2.1.40 — a resposta de /categorias/lojas do Bling ({ data: [{ loja: {id}, codigo, categoriaProduto: {id} }] }) → o código da
+     categoria no ML ("ID na loja"), só da loja e da categoria pedidas e só com a cara de código do ML. Senão ''. */
+  function esteiraCategoriaDoCadastro(j, idLoja, idCategoria) {
+    var l = j && Array.isArray(j.data) ? j.data : [], ach = [];
+    l.forEach(function (x) {
+      if (!x || !x.loja || String(x.loja.id) !== String(idLoja) || !x.categoriaProduto || String(x.categoriaProduto.id) !== String(idCategoria)) return;
+      var c = String(x.codigo == null ? '' : x.codigo).trim();
+      if (/^ML[A-Z]\d{1,12}$/.test(c) && ach.indexOf(c) < 0) ach.push(c);
+    });
+    return ach.length === 1 ? ach[0] : '';
+  }
+
+  /* 2.1.40 (o print do dono, 25/12: "MC ?" sem dizer nada na Shopee e no TikTok): o porquê, curto, na própria célula */
+  function motivoCurto(falta) {
+    var t = (Array.isArray(falta) ? falta : [falta]).join(' | ').toLowerCase();
+    if (/admin_key|empresa na central/.test(t)) return ' ver Central';
+    if (/coparticipa/.test(t)) return ' sem tabela';
+    if (/custo/.test(t)) return ' sem custo';
+    if (/al[ií]quota|imposto/.test(t)) return ' sem imposto';
+    if (/peso/.test(t)) return ' sem peso';
+    if (/categoria|nenhum an[uú]ncio/.test(t)) return ' sem categoria';
+    if (/servidor|extens[aã]o|respond/.test(t)) return ' sem resposta';
+    return '';
+  }
+
+  /* `tipo` ('gold_special' | 'gold_pro'), só no ML: mostra ESSE tipo, e não o do anúncio (a coluna do ML mostra os dois) */
+  function esteiraTextoDaMargem(canal, resposta, tipo) {
+    if (!resposta || resposta.ok !== true || !resposta.dados) return { texto: 'MC ?' + motivoCurto((resposta && resposta.motivo) || 'sem resposta'), titulo: 'Margem de contribuição: ' + ((resposta && resposta.motivo) || 'sem resposta'), classe: 'mc-falta' };
     var d = resposta.dados, c = d.canais ? d.canais[canal] : null;
     if (!c) return { texto: 'MC ?', titulo: 'Margem de contribuição: o servidor não devolveu este canal', classe: 'mc-falta' };
     var rodape = [];
@@ -44,17 +70,18 @@
     var avisos = (c.avisos || []).slice(0, 4);
     if (canal === 'ml') {
       var tipoPremium = c.tipo_do_anuncio === 'gold_pro';
-      var meu = tipoPremium ? c.premium : c.classico, letra = tipoPremium ? 'P' : 'C';
+      var querPremium = tipo ? tipo === 'gold_pro' : tipoPremium;
+      var meu = querPremium ? c.premium : c.classico, letra = querPremium ? 'P' : 'C';
       var linhas = ['Margem de contribuição no Mercado Livre (1 unidade)', linhaDaConta('Clássico', c.classico), linhaDaConta('Premium', c.premium)];
       if (c.anuncio_de_referencia) linhas.push('anúncio: ' + c.anuncio_de_referencia + (c.tipo_do_anuncio ? ' (' + (tipoPremium ? 'Premium' : 'Clássico') + ')' : ''));
       if (!meu || !meu.ok) {
         var falta = (meu && meu.falta) || c.falta || ['sem dado'];
-        return { texto: 'MC ?', titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
+        return { texto: 'MC ?' + motivoCurto(falta), titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
       }
       /* 2.1.39 — sem anúncio e com a categoria só PREVISTA pelo nome: o número leva o ≈ (pode mudar se a categoria for outra) */
       return { texto: (c.categoria_prevista ? '\u2248' : '') + letra + ' ' + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
     }
-    if (!c.ok) return { texto: 'MC ?', titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
+    if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
     return { texto: brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
   }
 
@@ -152,6 +179,7 @@
   raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
   raiz.esteiraMargemEspera = esteiraMargemEspera;
   raiz.esteiraCategoriaMLDoVinculo = esteiraCategoriaMLDoVinculo;
+  raiz.esteiraCategoriaDoCadastro = esteiraCategoriaDoCadastro;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraCategoriaDoCadastro: esteiraCategoriaDoCadastro, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);
