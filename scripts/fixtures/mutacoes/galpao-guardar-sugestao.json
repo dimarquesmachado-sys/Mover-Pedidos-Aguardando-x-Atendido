@@ -79,8 +79,8 @@
   {
    "nome": "m16 o POST aceito",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (rota === '/localizacao-guardar-onde') {\n      if (method !== 'GET')",
-   "para": "if (rota === '/localizacao-guardar-onde') {\n      if (false)"
+   "de": "async function guardarOnde(res, q, method, quem, v) {\n      if (method !== 'GET')",
+   "para": "async function guardarOnde(res, q, method, quem, v) {\n      if (false)"
   },
   {
    "nome": "m17 a solta na posição da caixa fechada (o Codex, #1380)",

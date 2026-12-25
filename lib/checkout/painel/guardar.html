@@ -177,6 +177,7 @@
   .pl-tot{border-top:1px solid var(--linha);padding-top:6px;margin-top:6px}
   .q-carta .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .q-carta>.botoes button{flex:1 1 100%;font-size:17px}
+  .volta-sep{display:inline-block;margin-top:10px;padding:7px 12px;border-radius:9px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);font-weight:600;text-decoration:none}
   #guardar button.bt-cam{border-color:var(--confere)}
   @media (max-width:600px){
     body{padding:0 10px 72px}
@@ -204,6 +205,8 @@
     {{ATALHOS}}
   </div>
 
+  <!-- (24/12, as 2 vias) veio da lista de separação: o caminho de volta -->
+  <a id="voltaSep" class="volta-sep" hidden>← Voltar pra lista de separação</a>
   <section class="carta">
     <div class="tit-linha"><h2>Notas de entrada</h2><button type="button" data-acao="atualizar" id="btAtualizar">🔄 Atualizar agora</button></div>
     <div class="sub" id="sobre">As notas de entrada do Bling desde 01/12, a mais nova primeiro.</div>
@@ -1418,7 +1421,17 @@ function semTeclado(c){
 }
 semTeclado($('fGuPos'));
 if (typeof botaoCamera === 'function') botaoCamera($('fGuPos'));   /* a câmera do celular como leitor (só no celular) */
-carregar();
+/* 24/12 — AS 2 VIAS: aberta pela lista de separação (#nota=…&i=…&volta=lista%3D…), o 📥 Guardar desse produto já vem aberto, e o ← volta pra lista */
+(async function daSeparacao(){
+  const doHash = (k) => { const m = new RegExp('[#&]' + k + '=([^&]*)').exec(String(location.hash || '')); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+  const nota = doHash('nota'), i = doHash('i'), volta = doHash('volta');
+  if (/^lista=[\w-]{1,60}(&parte=\d)?$/.test(volta)) { $('voltaSep').href = MOD + '/separar#' + volta; $('voltaSep').hidden = false; }
+  if (nota) try { history.replaceState(null, '', location.pathname + (volta ? '#volta=' + encodeURIComponent(volta) : '')); } catch (e) { /* (sem histórico: recarregar abre o quadro de novo) */ }
+  await carregar();
+  if (!nota || !/^\d{1,3}$/.test(i) || !ultima) return;
+  abrirGuardar(nota, Number(i));
+  if (!gu) dizer('esse produto não está mais na lista de guardar (alguém já guardou?)', 'alerta', 'msgAcao');
+})();
 </script>
 </body>
 </html>
