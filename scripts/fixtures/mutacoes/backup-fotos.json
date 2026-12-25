@@ -75,6 +75,18 @@
    "arquivo": "lib/backup-devolucoes.js",
    "de": "  if (!KEY) return nao(503",
    "para": "  if (urlObj.pathname.includes('/fotos')) return (o.fotos || fotos()).tratar(req, '').then((r) => { json(res, 200, r); return true; });\n  if (!KEY) return nao(503"
+  },
+  {
+   "nome": "nome do pacote sem sorteio",
+   "arquivo": "lib/backup-fotos.js",
+   "de": " + '-' + crypto.randomBytes(4).toString('hex')",
+   "para": ""
+  },
+  {
+   "nome": "sem prazo",
+   "arquivo": "lib/backup-fotos.js",
+   "de": "Promise.race([empacotar(m), prazo])",
+   "para": "Promise.race([empacotar(m)])"
   }
  ]
 }

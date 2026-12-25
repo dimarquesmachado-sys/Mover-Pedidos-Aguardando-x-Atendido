@@ -337,9 +337,7 @@ async function guardarPacote(arquivo, assunto) {
   try {
     await conferirDestinoPrivado();
     const tag = APELIDO + '-' + assunto; if (tag.startsWith(PREFIXO)) throw new Error('assunto inválido');
-    const release = await garantirRelease(tag);
-    await apagarAssetSeExiste(release, e.nome);
-    const a = await subirAsset(release, e.caminho, e.nome);
+    const a = await subirAsset(await garantirRelease(tag), e.caminho, e.nome);   /* nunca apaga um pacote que já está lá: nome repetido é recusado pelo GitHub */
     return { nome: e.nome, voltar: async (destino) => {
       const d = await fetch(`${API}/repos/${REPO}/releases/assets/${a.id}`, { headers: headers({ Accept: 'application/octet-stream' }) });
       if (!d.ok) throw new Error('GitHub respondeu ' + d.status + ' ao baixar');
