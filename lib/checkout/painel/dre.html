@@ -238,7 +238,7 @@ async function gravarApurado(debito, recolher, obs){
   try { await api('/dre-apurados-gravar', { revisao: d.presumido.revisao, tributo: id, competencia: lucro ? m.slice(0, 5) + 'T' + Math.ceil(+m.slice(5) / 3) : m, debito, recolher, obs }); }
   catch (e) { diz('Não salvou: ' + e.message); return; } finally { gravando = false; }
   /* os outros meses do Presumido guardam a revisão de antes: são relidos quando abrirem */
-  apurando = null; guardados.clear(); if (mes !== m) return;
+  apurando = null; guardados.clear(); lembrar(); if (mes !== m) return;
   const volta = aberto; await redesenhar(); if (mes === m && volta) abrir(volta.tipo, volta.id);
 }
 function salvarApurado(f){

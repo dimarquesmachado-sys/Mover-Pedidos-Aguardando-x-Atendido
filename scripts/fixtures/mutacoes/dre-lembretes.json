@@ -60,16 +60,16 @@
    "para": "if (!r.ok) continue;"
   },
   {
-   "nome": "m10 imposto que não se aplica",
+   "nome": "m10 pede o PIS que só espera o ICMS",
    "arquivo": "lib/dre-lembretes.js",
-   "de": "t[id].modo === 'apuracao' && ",
+   "de": " && x.no_maximo === undefined",
    "para": ""
   },
   {
    "nome": "m11 já apurado cobra",
    "arquivo": "lib/dre-lembretes.js",
-   "de": " && !ap[id]",
-   "para": ""
+   "de": "venda({ tributos, receita: 0, apurados })",
+   "para": "venda({ tributos, receita: 0 })"
   },
   {
    "nome": "m12 fechamento estragado vira aberto",
@@ -88,6 +88,12 @@
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "$('lembretes').innerHTML = '<p class=\"msg erro\">Não li os lembretes: ' + esc(e.message) + '</p>'; return;",
    "para": "return;"
+  },
+  {
+   "nome": "m15 informou e o lembrete fica",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "guardados.clear(); lembrar(); if (mes !== m) return;",
+   "para": "guardados.clear(); if (mes !== m) return;"
   }
  ]
 }
