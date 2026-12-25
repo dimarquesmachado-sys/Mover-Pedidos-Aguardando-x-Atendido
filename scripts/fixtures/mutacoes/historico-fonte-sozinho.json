@@ -109,7 +109,7 @@
   {
    "nome": "s11 qualquer plano concluido vale como ja relido",
    "arquivo": "lib/checkout/saude-dados-empresa.js",
-   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "de": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
    "para": "    if (String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
    "testes": [
     "scripts/teste-saude-dados-empresa.js"
@@ -118,8 +118,8 @@
   {
    "nome": "s12 ja relido sem olhar o comeco",
    "arquivo": "lib/checkout/saude-dados-empresa.js",
-   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
-   "para": "    if (st.origem === SEM_FONTE && String(st.ate) >= s.ultima) {",
+   "de": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.ate) >= s.ultima) {",
    "testes": [
     "scripts/teste-saude-dados-empresa.js"
    ]
@@ -127,8 +127,8 @@
   {
    "nome": "s13 ja relido sem olhar o fim",
    "arquivo": "lib/checkout/saude-dados-empresa.js",
-   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
-   "para": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira) {",
+   "de": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "para": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.de) <= s.primeira) {",
    "testes": [
     "scripts/teste-saude-dados-empresa.js"
    ]
@@ -136,7 +136,7 @@
   {
    "nome": "s14 periodo ja relido e relido a cada subida",
    "arquivo": "lib/checkout/saude-dados-empresa.js",
-   "de": "    if (st.origem === SEM_FONTE && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
+   "de": "    if ([SEM_FONTE, 'refazer'].includes(st.origem) && String(st.de) <= s.primeira && String(st.ate) >= s.ultima) {",
    "para": "    if (false) {",
    "testes": [
     "scripts/teste-saude-dados-empresa.js"
