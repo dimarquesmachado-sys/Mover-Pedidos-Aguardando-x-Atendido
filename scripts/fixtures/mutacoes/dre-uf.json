@@ -1,0 +1,93 @@
+{
+ "origem": "ICMS de cada estado (P6)",
+ "_nota": "lib/dre-uf.js",
+ "testes": [
+  "scripts/teste-dre-uf.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a lei do MS não muda",
+   "arquivo": "lib/dre-uf.js",
+   "de": "m.de <= dia ? { interna",
+   "para": "m.de <= '' ? { interna"
+  },
+  {
+   "nome": "m2 a gravada por último passa por cima da de depois",
+   "arquivo": "lib/dre-uf.js",
+   "de": "m.de <= dia && (!x || m.de >= x.de)",
+   "para": "m.de <= dia"
+  },
+  {
+   "nome": "m3 no mesmo dia fica a primeira",
+   "arquivo": "lib/dre-uf.js",
+   "de": "m.de >= x.de",
+   "para": "m.de > x.de"
+  },
+  {
+   "nome": "m4 a lei passa por cima do editado",
+   "arquivo": "lib/dre-uf.js",
+   "de": "x && !x.padrao ?",
+   "para": "x && !x.padrao && !(MUDA[uf] || []).some((m) => m.de <= dia) ?"
+  },
+  {
+   "nome": "m5 não avisa que a lei muda",
+   "arquivo": "lib/dre-uf.js",
+   "de": "m.de > q.de && valor(e, q.uf, m.de).editado",
+   "para": "false"
+  },
+  {
+   "nome": "m6 avisa mesmo quando já volta ao padrão",
+   "arquivo": "lib/dre-uf.js",
+   "de": "m.de > q.de && valor(e, q.uf, m.de).editado",
+   "para": "m.de > q.de"
+  },
+  {
+   "nome": "m7 sem motivo",
+   "arquivo": "lib/dre-uf.js",
+   "de": "if (!motivo) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m8 revisão velha grava",
+   "arquivo": "lib/dre-uf.js",
+   "de": "if (q.revisao !== e.revisao)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m9 arquivo estragado passa",
+   "arquivo": "lib/dre-uf.js",
+   "de": "|| !d.mudancas.every(boa)",
+   "para": ""
+  },
+  {
+   "nome": "m10 FCP do RJ dentro da alíquota",
+   "arquivo": "lib/dre-uf.js",
+   "de": "RJ: [20, 2,",
+   "para": "RJ: [22, 0,"
+  },
+  {
+   "nome": "m11 dia de Londres",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "const dia = diaDe(agora()); return",
+   "para": "const dia = new Date(agora()).toISOString().slice(0, 10); return"
+  },
+  {
+   "nome": "m12 motivo sem escapar",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "esc(m.motivo)",
+   "para": "m.motivo"
+  },
+  {
+   "nome": "m13 a tela não diz a próxima mudança",
+   "arquivo": "lib/checkout/painel/dre-configuracao.html",
+   "de": "(x.muda ? ', em '",
+   "para": "(false ? ', em '"
+  },
+  {
+   "nome": "m14 confirmar o número da lei é recusado",
+   "arquivo": "lib/dre-uf.js",
+   "de": "antes.editado && antes.interna === q.interna",
+   "para": "antes.interna === q.interna"
+  }
+ ]
+}
