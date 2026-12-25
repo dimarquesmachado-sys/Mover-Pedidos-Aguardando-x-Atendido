@@ -15,6 +15,24 @@
    "arquivo": "lib/encerramento.js",
    "de": "      reg.saiu_forcado = true; gravar(reg); sair(0); return reg;",
    "para": "      reg.saiu_forcado = true; gravar(reg); return reg;"
+  },
+  {
+   "nome": "s3 não espera a rotina em curso",
+   "arquivo": "lib/encerramento.js",
+   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
+   "para": "while (false) await esperar"
+  },
+  {
+   "nome": "s4 o prazo não vale",
+   "arquivo": "lib/encerramento.js",
+   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
+   "para": "while (fundo.emCurso().length) await esperar"
+  },
+  {
+   "nome": "s5 espera sempre o prazo inteiro",
+   "arquivo": "lib/encerramento.js",
+   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
+   "para": "while ((agora() - t0) < prazo) await esperar"
   }
  ]
 }

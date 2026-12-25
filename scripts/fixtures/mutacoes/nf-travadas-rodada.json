@@ -1,0 +1,32 @@
+{
+ "origem": "25/12/2026 — os prazos da conferência da NF travada, no relógio simulado (docs/OTIMIZACAO-ACTIONS.md, etapa 4)",
+ "testes": [
+  "scripts/teste-nf-travada-ja-foi.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 a rodada sem teto",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "if (Date.now() - inicio > prazoTotal) break;",
+   "para": ""
+  },
+  {
+   "nome": "t2 a pergunta com o dobro do prazo",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "Math.round(ms / 1000) + 's'))), ms); });",
+   "para": "Math.round(ms / 1000) + 's'))), ms * 2); });"
+  },
+  {
+   "nome": "t3 sem o rodízio",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "_tentado(a[1]) - _tentado(b[1])",
+   "para": "0"
+  },
+  {
+   "nome": "t4 a tentativa sem resposta não é anotada",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "if (!st) { _anotar(ped, { envio_tentado_em: new Date(Date.now()).toISOString() }); continue; }",
+   "para": "if (!st) { continue; }"
+  }
+ ]
+}
