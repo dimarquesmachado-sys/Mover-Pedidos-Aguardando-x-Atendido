@@ -208,6 +208,96 @@
       "arquivo": "lib/ads-coleta.js",
       "de": "  if (_rodando.has(chave)) throw",
       "para": "  if (false) throw"
+    },
+    {
+      "nome": "p1 o que falhou segura a fila",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "sort((a, b) => a[0] - b[0]).",
+      "para": ""
+    },
+    {
+      "nome": "p2 segue depois do erro",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "slice(0, 300) }; break; }\n      r.lidos++;",
+      "para": "slice(0, 300) }; continue; }\n      r.lidos++;"
+    },
+    {
+      "nome": "p3 duas rodadas juntas",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (_completando.has(chave)) return { rodando: true };",
+      "para": ""
+    },
+    {
+      "nome": "p4 sem o teto da rodada",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "faltam.slice(0, o.max || POR_NOITE)",
+      "para": "faltam.slice()"
+    },
+    {
+      "nome": "p5 o dia que falhou nunca mais é tentado",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "{ dia, refazer: true }))",
+      "para": "{ dia }))"
+    },
+    {
+      "nome": "p6 parcial lido a cada abertura",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (dias.every(novo)) return { lido: false };",
+      "para": ""
+    },
+    {
+      "nome": "p7 dois parciais ao mesmo tempo",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (_parcial.has(chave)) return _parcial.get(chave);",
+      "para": ""
+    },
+    {
+      "nome": "p8 parcial em empresa sem autorização",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (!empresa || !L.leituraRealAutorizada(empresa)) throw new Error('a leitura",
+      "para": "if (false) throw new Error('a leitura"
+    },
+    {
+      "nome": "p9 sem pausa entre os dias",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (st.feitos) await dorme(PAUSA_MS);",
+      "para": ""
+    },
+    {
+      "nome": "p10 a falha não espera",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "const t = recusaRecente(o.CACHE_DIR, agora); if (t) throw",
+      "para": "const t = recusaRecente(o.CACHE_DIR, agora); if (false) throw"
+    },
+    {
+      "nome": "p11 a madrugada insiste depois da recusa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "if (recusaRecente(o.CACHE_DIR, o.agora)) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "p12 a leitura do dia não anota a recusa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "    _recusou(x.CACHE_DIR, relogio(), e, dia);",
+      "para": ""
+    },
+    {
+      "nome": "p13 a hora é a do começo da rodada",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "relogio: typeof x.agora === 'number' ? () => x.agora : Date.now })",
+      "para": "relogio: () => agora })"
+    },
+    {
+      "nome": "p14 a recusa nunca vence",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "n >= 0 && n < RECUSA_MS ? d : null",
+      "para": "n >= 0 ? d : null"
+    },
+    {
+      "nome": "p15 a leitura do dia não espera a recusa",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "&& recusaRecente(x.CACHE_DIR, relogio())) throw",
+      "para": "&& false) throw"
     }
   ]
 }
