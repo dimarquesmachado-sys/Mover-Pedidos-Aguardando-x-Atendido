@@ -128,12 +128,14 @@ function vPromo(){
 const nLinhas = (n, um, muitos) => n + ' ' + (n === 1 ? um : muitos);
 function vMargem(){
   const M = margem; if (!M) return '<p class="msg">carregando…</p>'; if (M.erro) return '<p class="msg erro">' + esc(M.erro) + '</p>';
-  if (!M.autorizada && !M.dia) return '<p class="nota alerta">A leitura dos anúncios começou pela AMBTotal. Nesta empresa ela ainda não está liberada.</p>';
   const hora = (e) => new Date(e).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), R = M.resumo;
   const noFlex = (x) => { const f = x.flex; if (!f) return ''; if (!f.ok) return '<small>Flex: falta ' + f.falta.map(esc).join(', ') + '</small>'; return '<small class="' + (f.de < 0 ? 'ruim' : '') + '">Flex: ' + (f.ate == null ? reais(f.de) + ' ' + pct(f.de_pct) : reais(f.de) + ' a ' + reais(f.ate)) + '</small>'; };
   const campo = (id, v) => '<input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + (v == null ? '' : String(v).replace('.', ',')) + '"';
-  let h = '<div class="barra"><span class="nd">' + (M.rodando ? 'lendo os anúncios… leva uns minutos' : M.lido_em ? 'lido em ' + hora(M.lido_em) : 'ainda não foi lido') + '</span>' + (M.autorizada ? '<button type="button" id="lerMargem"' + (M.rodando ? ' disabled' : '') + '>Ler agora</button><span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">% e R$ ' + campo('minRs', minima ? minima[1] : M.piso_rs) + ' aria-label="margem mínima em reais"><button type="button" id="salvarMinima">Salvar</button></span>' : '') + '</div>';
-  if (M.aviso) h += '<p class="nota alerta">' + esc(M.aviso) + '</p>';
+  /* a mínima é de todas as empresas: o campo não depende de a leitura dos anúncios estar liberada (Codex #1876) */
+  const minimaCampos = '<span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">% e R$ ' + campo('minRs', minima ? minima[1] : M.piso_rs) + ' aria-label="margem mínima em reais"><button type="button" id="salvarMinima">Salvar</button></span>', avisoDe = M.aviso ? '<p class="nota alerta">' + esc(M.aviso) + '</p>' : '';
+  if (!M.autorizada && !M.dia) return '<div class="barra">' + minimaCampos.replace(' fim', '') + '</div>' + avisoDe + '<p class="nota alerta">A leitura dos anúncios começou pela AMBTotal. Nesta empresa ela ainda não está liberada: a mínima fica guardada pra quando estiver.</p>';
+  let h = '<div class="barra"><span class="nd">' + (M.rodando ? 'lendo os anúncios… leva uns minutos' : M.lido_em ? 'lido em ' + hora(M.lido_em) : 'ainda não foi lido') + '</span>' + (M.autorizada ? '<button type="button" id="lerMargem"' + (M.rodando ? ' disabled' : '') + '>Ler agora</button>' : '') + minimaCampos + '</div>';
+  h += avisoDe;
   if (!M.rodando && M.tentativa && M.tentativa.erro) h += '<p class="nota alerta">A última leitura (' + hora(M.tentativa.inicio) + ') falhou: ' + esc(M.tentativa.erro) + '</p>';
   if (!R) return h;
   if (M.aliquota.valor == null) h += '<p class="nota alerta">Sem a alíquota do imposto lançada no dashboard, não há margem.</p>'; else if (M.aliquota.de_outro_mes) h += '<p class="nota alerta">O imposto deste mês ainda não foi lançado: a conta usa o de ' + M.aliquota.mes.slice(5) + '/' + M.aliquota.mes.slice(0, 4) + ' (' + pct(M.aliquota.valor) + ').</p>';
@@ -155,9 +157,11 @@ async function buscarMargem(aviso, falhas){
   if (aba === 'margem') pintar();
 }
 async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-ler', 'POST'); } catch (e) { aviso = e.message; } buscarMargem(aviso); }
+/* os avisos e o que falta na aba Geral dependem da mínima: relê por baixo, sem apagar a tela (Codex #1876) */
+async function relerGeral(){ const v = vez; try { const j = await pedir('/agentes-ler?dias=' + dias); if (v === vez) { r = j; if (aba === 'geral') pintar(); } } catch (e) { /* fica o de antes; a próxima carga traz */ } }
 async function salvarMinima(){
   const v = ['minPct', 'minRs'].map((i) => $(i).value.trim()), n = v.map((t) => t.replace(/^R\$\s*/, '').replace(',', '.')); let aviso; minima = v;
-  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
+  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
   buscarMargem(aviso);
 }
 function vPropostas(){

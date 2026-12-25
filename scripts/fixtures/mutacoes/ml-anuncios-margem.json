@@ -346,6 +346,18 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "? Number(t) : null; };\n      if (!_dirN)",
    "para": "? Number(t) : 0; };\n      if (!_dirN)"
+  },
+  {
+   "nome": "tela: a mínima só aparece onde a leitura está liberada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return '<div class=\"barra\">' + minimaCampos.replace(' fim', '') + '</div>' + avisoDe +",
+   "para": "return '' + avisoDe +"
+  },
+  {
+   "nome": "tela: salvar a mínima não atualiza a aba Geral",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "minima = null; relerGeral(); }",
+   "para": "minima = null; }"
   }
  ]
 }
