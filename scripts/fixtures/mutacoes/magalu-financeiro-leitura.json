@@ -1,5 +1,5 @@
 {
- "origem": "24/12/2026 — a leitura do financeiro do Magalu: a coparticipação é SHIPPING_SHARE; SHIPPING_COST é o frete do comprador (dois pedidos reais da Girassol, conferidos contra o relatório e o líquido do portal)",
+ "origem": "24/12/2026 — a leitura do financeiro do Magalu: a coparticipação é SHIPPING_SHARE; SHIPPING_COST é o frete do comprador (conferido em 24/12 contra o relatório e o líquido do portal)",
  "testes": [
   "scripts/teste-magalu-financeiro-leitura.js",
   "scripts/teste-fonte-financeira.js"
