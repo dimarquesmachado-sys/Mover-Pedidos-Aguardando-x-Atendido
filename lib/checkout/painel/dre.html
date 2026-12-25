@@ -89,7 +89,7 @@
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" id="depois" aria-label="Mês seguinte">›</button></div>
     <button type="button" data-acao="ano" id="aba-ano" aria-pressed="false" aria-label="12 meses">12 m<span class="mi">eses</span></button>
     <button type="button" data-acao="previsto" id="previsto" aria-pressed="true" title="Ligado: soma o que ainda está previsto. Desligado: só o que já foi confirmado">+ Previsto</button>
-    <button type="button" data-acao="exportar" id="exportar" title="Baixa a planilha do mês e os anexos, pra mandar pra contabilidade" aria-label="Exportar o mês pra contabilidade">⬇ <span class="gr">Exportar</span></button>
+    <button type="button" data-acao="exportar" id="exportar" title="Baixa a planilha, o PDF do mês e os anexos, pra mandar pra contabilidade" aria-label="Exportar o mês pra contabilidade">⬇ <span class="gr">Exportar</span></button>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
   <div id="lembretes"></div>
@@ -341,13 +341,13 @@ async function mudarFecho(a){
   pedindo = false; guardados.clear(); lancados.clear(); lembrar();   /* (o ajuste dos outros meses depende deste) */
   if (mes === m) redesenhar();
 }
-/* o .zip do mês pra contabilidade: a planilha e os anexos (lib/dre-exportar) */
+/* o .zip do mês pra contabilidade: a planilha, o PDF e os anexos (lib/dre-exportar) */
 async function exportar(){
   const b = $('exportar'), m = mes; b.disabled = true; dizer('preparando ' + mesBR(m) + '…');
   try {
     const pede = async (mais) => { const r = await fetch(MOD + '/dre-exportar?mes=' + m + mais, { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); if (r.ok) return { r }; let j = null; try { j = await r.json(); } catch (e) { /* corpo vazio */ } return { st: r.status, erro: (j && j.erro) || 'HTTP ' + r.status }; };
-    let x = await pede(''), dito = 'baixei ' + mesBR(m) + ': a planilha e os anexos';
-    if (x.st === 413) { dito = 'baixei só a planilha: ' + x.erro; x = await pede('&anexos=0'); }
+    let x = await pede(''), dito = 'baixei ' + mesBR(m) + ': a planilha, o PDF e os anexos';
+    if (x.st === 413) { dito = 'baixei a planilha e o PDF, sem os anexos: ' + x.erro; x = await pede('&anexos=0'); }
     if (x.erro) throw new Error(x.erro);
     const n = /filename\*=UTF-8''([^;]+)/.exec(x.r.headers.get('content-disposition') || ''), a = document.createElement('a');
     a.href = URL.createObjectURL(await x.r.blob()); a.download = n ? decodeURIComponent(n[1]) : 'DRE-' + m + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);

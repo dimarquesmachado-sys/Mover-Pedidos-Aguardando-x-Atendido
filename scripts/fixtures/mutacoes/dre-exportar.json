@@ -38,11 +38,11 @@
   {
    "nome": "m6 aba de imposto no Simples",
    "arquivo": "lib/dre-exportar.js",
-   "de": "if (d.presumido) abas.push(",
-   "para": "if (true) abas.push("
+   "de": "d.presumido ? abaImpostos(d) : null",
+   "para": "d.presumido ? abaImpostos(d) : { nome: 'Impostos', colunas: [], linhas: [] }"
   },
   {
-   "nome": "m7 só a planilha não avisa",
+   "nome": "m7 sem os anexos não avisa",
    "arquivo": "lib/dre-exportar.js",
    "de": "if (o.semAnexos && tamanho(",
    "para": "if (false && tamanho("
@@ -72,7 +72,7 @@
    "para": ""
   },
   {
-   "nome": "m13 a tela não tenta só a planilha",
+   "nome": "m13 a tela não tenta sem os anexos",
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "if (x.st === 413) {",
    "para": "if (false) {"
@@ -82,6 +82,60 @@
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "$('exportar').hidden = ano;",
    "para": ""
+  },
+  {
+   "nome": "m15 folha cheia escreve por cima do rodapé",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "if (y - h < CHAO) { folha(); cabeca(); }",
+   "para": ""
+  },
+  {
+   "nome": "m16 outra folha sem cabeçalho",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "{ folha(); cabeca(); }",
+   "para": "{ folha(); }"
+  },
+  {
+   "nome": "m17 letra que não existe derruba o PDF",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "(tem.has(c.codePointAt(0)) ? c : '?')",
+   "para": "c"
+  },
+  {
+   "nome": "m18 palavra comprida sai da folha",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "while (f.widthOfTextAtSize(p, tam) > larg) {",
+   "para": "while (false) {"
+  },
+  {
+   "nome": "m19 colunas do imposto trocadas",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "l[6], l[7], l[8], l[9]]",
+   "para": "l[7], l[6], l[8], l[9]]"
+  },
+  {
+   "nome": "m20 PDF sem os avisos",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "impostos, avisos: ditos",
+   "para": "impostos, avisos: []"
+  },
+  {
+   "nome": "m21 observação some do PDF",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "obs: l[3] }",
+   "para": "}"
+  },
+  {
+   "nome": "m22 aviso comprido sai do chão da folha",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "if (y - 12 < CHAO) folha(); ",
+   "para": ""
+  },
+  {
+   "nome": "m23 valor enorme encosta no do lado",
+   "arquivo": "lib/dre-pdf.js",
+   "de": "y - tam - 1, cabe, f,",
+   "para": "y - tam - 1, tam, f,"
   }
  ]
 }
