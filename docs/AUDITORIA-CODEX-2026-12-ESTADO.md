@@ -224,7 +224,7 @@
 |---|---|---|---|---|
 | A001 | P1 | Mover | Uma devolução entra no estoque bom antes de comprovar a chegada e a triagem (R02) | [Mover #1488](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1488) (23/12) |
 | A004 | P2 | Mover | A nota recebe “Tudo guardado” com produto sem identificação | [Mover #1440](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1440) (21/12) |
-| A005 | P1 | Mover | Uma falha de leitura no clique ainda permite cadastrar a mesma master duas vezes (R05) | [Mover #1780](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1780) (25/12) |
+| A005 | P1 | Mover | Uma falha de leitura no clique ainda permite cadastrar a mesma master duas vezes (R05) | [Mover #1781](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1781) (25/12) |
 | A006 | P2 | Mover | Juntar masters de capacidades diferentes remove a tarefa de medir (R06) | [Mover #1441](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1441) (21/12) |
 | A007 | P2 | Mover | Cadastro e contagem confirmam gravações que desaparecem na releitura | [Mover #1442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1442) (21/12) |
 | A008 | P1 | Mover | A busca por EAN pode direcionar a baixa a outro produto | [Mover #1418](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1418) (19/12) |
