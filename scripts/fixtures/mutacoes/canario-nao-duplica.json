@@ -129,6 +129,30 @@
    "arquivo": "lib/importar-pedido-ml.js",
    "de": "    passo.enviou = true;\n",
    "para": ""
+  },
+  {
+   "nome": "n22 o ilegível não é dito",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "catch (e) { return !(e && e.code === 'ENOENT'); }",
+   "para": "catch (e) { return false; }"
+  },
+  {
+   "nome": "n23 o completo traz só 20",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "=== '1' ? 200 : 20",
+   "para": "=== '1' ? 20 : 20"
+  },
+  {
+   "nome": "n24 o registro não diz que é incerto",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "incerto: !!incerto }",
+   "para": "incerto: false }"
+  },
+  {
+   "nome": "n25 a tentativa anterior sai como certa",
+   "arquivo": "lib/canario-conserto.js",
+   "de": "não crio de novo', true);",
+   "para": "não crio de novo');"
   }
  ]
 }
