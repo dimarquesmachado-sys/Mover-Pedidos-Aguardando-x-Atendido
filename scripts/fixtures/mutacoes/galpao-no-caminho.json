@@ -192,6 +192,12 @@
    "arquivo": "lib/checkout/painel/separar.html",
    "de": "!Array.isArray(r.itens) || $('caminho').open) return;",
    "para": "!Array.isArray(r.itens)) return;"
+  },
+  {
+   "nome": "m32 o peso das sugestoes de antes nao sai do que sobra",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": "conta.entra(d.posicao, null, kg * d.pecas);",
+   "para": ";"
   }
  ]
 }

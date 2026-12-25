@@ -71,6 +71,12 @@ const folga = async () => { for (let i = 0; i < 40; i++) await Promise.resolve()
   assert.deepStrictEqual(r.itens.map((x) => [x.sku, x.pecas]), [['DUAS', 2], ['B', 1]], '⚠️ o mesmo produto não é mandado duas vezes');
   r = await rodar({ notas: [nota(1, [it('A', 1), it('B', 1)])], perguntar: async () => CASA('C-01-01-01', 1) });
   assert.deepStrictEqual(r.itens.map((x) => x.sku), ['A'], 'uma posição, um produto');
+  /* (o Codex, #1747) a estante com 2 casas no mesmo nível divide UM limite de peso: 45 de 50 kg, duas peças de 5 kg → só a 1ª cabe */
+  const W = { resto: 6, chave: 'A-01-01', codigos: ['A-01-01-01', 'A-01-01-02'] }, posW = ['A-01-01-01', 'A-01-01-02'];
+  r = await rodar({ notas: [nota(1, [it('A', 1), it('B', 1)])], kg: () => 5, peso: () => W, perguntar: async (s) => CASA(posW[s === 'A' ? 0 : 1], 1) });
+  assert.deepStrictEqual(r.itens.map((x) => x.sku), ['A'], '⚠️ o peso que a 1ª sugestão já mandou pra estante sai do que sobra: a 2ª não vai');
+  r = await rodar({ notas: [nota(1, [it('A', 4)])], kg: () => 2, peso: () => ({ resto: 5, chave: 'k', codigos: ['A-01-01-01'] }), perguntar: async (s, q) => CASA('A-01-01-01', q) });
+  assert.deepStrictEqual(r.itens.map((x) => x.pecas), [2], 'o que sobra de peso limita as peças');
 
   /* ═══ B — a rota ═══ */
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
