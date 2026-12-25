@@ -96,6 +96,18 @@ Girassol, jan a nov/2026, 408 vendas entregues, R$ 121 mil — relatório × das
 O total parece pequeno porque os erros se compensam: produto barato aparecia PIOR do que é e produto caro, MELHOR —
 exatamente o erro que faz precificar errado.
 
+### O que a API NÃO diz, visto cru em 25/12/2026 (pedido 1583070110216561 — VAPT, R$ 237,90, entregue, sem coparticipação)
+
+- **O pedido que não paga coparticipação não traz NENHUMA linha de frete** — nem `SHIPPING_SHARE`, nem `SHIPPING_COST`. Então
+  "o frete apareceu" não serve pra dizer que o pedido liquidou: no cofre da Girassol, dos 251 pedidos que a API trouxe desde
+  05/05, só 119 tinham linha de frete (o relatório tem 149 com coparticipação, 86 entregues sem e 20 cancelados). O que diz que
+  liquidou tem que estar no próprio pedido (situação, datas): a sonda `/magalu/financeiro` mostra `CAMPOS_DO_PEDIDO` pra achar.
+  Até lá, o pedido sem linha de frete fica "não liquidado" pela API — na Girassol o relatório cobre; na GOOD e na AMBTotal, não.
+- **Campanha do Magalu** ("Acelera Novembro Magalu - com 8% off"): o desconto sai como `DISCOUNT/PRODUCT` (débito, R$ 19,03) e
+  volta como `PROMOTION/PERCENTAGE_DISCOUNT` (crédito, "Reembolso ref.: …", R$ 19,03). Os serviços são 14,80% do preço CHEIO.
+  **Em aberto:** pela API o repasse é R$ 197,69; o Relatório de vendas mostra R$ 178,66 de líquido (R$ 19,03 a menos, sem o
+  reembolso). Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
+
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
 O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.

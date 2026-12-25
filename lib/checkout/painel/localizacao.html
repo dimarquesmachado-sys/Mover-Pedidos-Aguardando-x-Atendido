@@ -1581,16 +1581,18 @@ async function cadastrarCaixaNova(){
     converter = { caixas: Number(n), pecas: Number(pc), medida: mc };
   }
   const vai = (acima) => umEnvio(async () => { if (esperaConferir()) return;
-    /* 14/12 (Codex no #1311: "two clicks start before reconciliation begins […] the second handler combines the restored receipt ID with its
-       stale captured fields") os campos lidos ANTES de uma conferência (ou de o quadro abrir de novo) não valem mais: não vai */
-    if (formNova !== quadro) { if ($('msgNova')) msg('msgNova', '⚠️ o quadro mudou enquanto este toque esperava (o cadastro de antes foi conferido) — confira os campos e toque Cadastrar de novo', 'erro'); return; }
     const pid = pedidoNova, chv = chaveNova;   /* (Codex, revisão de 11/12: o envio desta tentativa; 14/12, Codex no #1311: e nunca no meio de uma conferência — o "acima do Bling" confirmado depois também passa aqui) */
     /* 14/12 (revisão do Codex de 14/12, R05: "armazenamento ilegível só na abertura da tela: a tela cria CXM-000002 — saldo 24. Também
        com duas abas") o aparelho é lido de novo NA HORA DE ENVIAR: o envio guardado deste produto que o quadro não conhecia (o de outra
        aba, ou o que a abertura não leu) não é trocado por este — a tela confere ele (como ao abrir) e espera o Cadastrar de novo */
-    if (Pendente.outro(pid, chv)) { msg('msgNova', '⏳ este aparelho tem um cadastro de antes deste produto — conferindo…'); conferirNova(chv, aqui); return; }
     try {
-      if (!Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } })) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');   /* (guardado ANTES de ir — 13/12, Codex: sem conseguir guardar, NÃO vai) */
+      const guardou = await Pendente.trancado(() => (formNova === quadro ? Pendente.antes({ pedido: pid, chave: chv, rotulo: p.sku + ' em ' + pos, empresa: dono(p).empresa, campos: { pecas, medida, quantas, pos, converter } }) : 'mudou'));
+      /* (25/12, Codex A005: quem confere é o próprio `antes`, na leitura que ele grava — uma leitura à parte falhava e o de lá era trocado) */
+      if (guardou === 'conflito') { msg('msgNova', '⏳ este aparelho tem um cadastro de antes deste produto — conferindo…'); conferirNova(chv, aqui); return; }
+      /* 14/12 (Codex no #1311: "two clicks start before reconciliation begins […] the second handler combines the restored receipt ID with its
+         stale captured fields") os campos lidos ANTES de uma conferência (ou de o quadro abrir de novo) não valem mais: não vai */
+      if (guardou === 'mudou') { if ($('msgNova')) msg('msgNova', '⚠️ o quadro mudou enquanto este toque esperava (o cadastro de antes foi conferido) — confira os campos e toque Cadastrar de novo', 'erro'); return; }
+      if (guardou !== true) { msg('msgNova', Pendente.SEM_GUARDA, 'erro'); return; } msg('msgNova', 'cadastrando…');   /* (guardado ANTES de ir — 13/12, Codex: sem conseguir guardar, NÃO vai) */
       const j = await apiComPosse('/localizacao-caixa-nova', Object.assign({ codigo: pos, pedido: pid, conteudo: { sku: p.sku, pecas, medida },
         produto: Object.assign({ nome: p.nome, ean: p.ean, img: p.img, id: p.id }, p.ean_bling ? { ean_bling: p.ean_bling } : {}) },
         quantas > 1 ? { quantas } : {}, converter ? { converter } : {},
