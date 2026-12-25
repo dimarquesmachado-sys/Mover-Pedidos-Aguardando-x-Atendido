@@ -35,6 +35,9 @@ function mlFalso(cfg) {
   };
   return { pedir, pedidos };
 }
+/* o teste que para no meio (uma espera que nunca volta esvazia a fila e o node sai com 0) tem que ficar VERMELHO */
+let _fim = false;
+process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const AL = { valor: 8, fonte: 'painel' };
 const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-12-25' };
 
@@ -148,10 +151,11 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       return r.erro ? { ok: false, status: 500, json: async () => null } : { ok: true, status: 200, json: async () => r.corpo };
     };
     let admin = false;
+    const lerDisco = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } };
     const rota = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; },
       lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: (c) => (c ? { nome: c } : null), agora: () => Date.parse('2026-12-25T15:00:00Z'),
       deps: () => ({ CACHE_DIR: dir, garantirTokenML: async () => 'token-do-teste', custoVigenteEm: (sku) => (sku === 'MARTELO' ? 30 : null), ehAdmin: () => admin, fetch,
-        readJson: (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } } }) });
+        readJson: lerDisco, comCustosManuais: (m) => require('../lib/custo').comCustosManuais({ CACHE_DIR: dir, path, fs, readJson: lerDisco, writeJson: () => true }, m) }) });
     const chamar = async (qs, cab, metodo) => { const u = new URL('http://x' + prefixo + '/margem-do-produto' + qs); const res = {}; const t = await rota({ headers: cab || { 'x-admin-key': 'chave-do-teste' } }, res, u.pathname, metodo || 'GET', u); return Object.assign({ tratou: t }, res); };
 
     const r = await chamar('?sku=MARTELO&ml=100&shopee=100&tiktok=100&magalu=100');
@@ -170,6 +174,44 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     assert.deepStrictEqual([sc.corpo.custo.valor, sc.corpo.custo.motivo, sc.corpo.canais.shopee.falta, sc.corpo.peso_g.valor], [null, 'sem custo no dashboard nem na planilha de produtos do Bling', ['custo'], 1250500], empresa + ': custo "0,00" é SEM custo (não zero); "1.250,5" kg é lido certo');
     const nx = await chamar('?sku=NAOEXISTE&shopee=30');
     assert.match(nx.corpo.peso_g.motivo, /não está na planilha de produtos do Bling guardada/);
+    /* (Codex, #1777) o custo lançado À MÃO no dashboard e o de-para valem antes da planilha — a mesma junção do dashboard */
+    fs.writeFileSync(path.join(dir, '_custos-manuais.json'), JSON.stringify({ MANUAL1: { custo: 30, sku: 'MANUAL1' } }));
+    fs.writeFileSync(path.join(dir, '_custos.json'), JSON.stringify({ 'NOVO-220V': { custo: 44.4, id: 9 } }));
+    fs.writeFileSync(path.join(dir, '_sku-depara.json'), JSON.stringify({ VELHO: { para: 'NOVO-220V' } }));
+    const man = await chamar('?sku=MANUAL1&shopee=100');
+    assert.deepStrictEqual([man.corpo.custo, man.corpo.canais.shopee.mc], [{ valor: 30, fonte: 'o custo lançado à mão no dashboard' }, 28], empresa + ': o custo manual do dashboard entra (antes dava falta de custo)');
+    const dp = await chamar('?sku=velho&shopee=100');
+    assert.deepStrictEqual([dp.corpo.custo.valor, /de-para/.test(dp.corpo.custo.fonte)], [44.4, true], empresa + ': o SKU antigo herda o custo do destino pelo de-para (e a caixa do código não importa): ' + JSON.stringify(dp.corpo.custo));
+    fs.writeFileSync(path.join(dir, '_custos.json'), '{}'); fs.unlinkSync(path.join(dir, '_custos-manuais.json')); fs.unlinkSync(path.join(dir, '_sku-depara.json'));
+    /* (Codex, #1777) o SKU é o CÓDIGO, nunca o ID do Bling: o SKU "10" não é o produto de ID 10 (o MARTELO) */
+    { const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'margem-id-'));
+      fs.writeFileSync(path.join(d2, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 8 } }));
+      CAT.importar(d2, [['ID', 'Código', 'Preço de custo', 'Peso bruto (Kg)'], ['123', 'OUTRO', '80,00', '9,000'], ['456', '123', '30,00', '0,500'], ['7', 'dup', '1,00', '1'], ['8', 'DUP', '2,00', '2'], ['9', 'Parafuso-M8', '3,00', '0,010']], { quando: Date.parse('2026-12-20T12:00:00Z'), quem: 't', arquivo: 'p.csv' });
+      const r2 = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: () => null, agora: () => Date.parse('2026-12-25T15:00:00Z'),
+        deps: () => ({ CACHE_DIR: d2, readJson: lerDisco }) });
+      const ch2 = async (qs) => { const u = new URL('http://x' + prefixo + '/margem-do-produto' + qs); const res = {}; await r2({ headers: { 'x-admin-key': 'chave-do-teste' } }, res, u.pathname, 'GET', u); return res.corpo; };
+      const n = await ch2('?sku=123&shopee=100');
+      assert.deepStrictEqual([n.custo.valor, n.peso_g.valor, n.canais.shopee.mc], [30, 500, 28], empresa + ': o SKU "123" é o produto de CÓDIGO 123 (custo 30, 500 g), não o de ID 123 (custo 80): MC R$ 28, não −R$ 22');
+      const semCodigo = await ch2('?sku=456&shopee=100');
+      assert.deepStrictEqual([semCodigo.custo.valor, semCodigo.peso_g.valor, semCodigo.canais.shopee.falta], [null, null, ['custo']], empresa + ': "456" é um ID, não um código: não há produto com esse SKU (nada do produto de ID 456)');
+      const dup = await ch2('?sku=dup&shopee=100');
+      assert.deepStrictEqual([dup.custo.valor, dup.peso_g.valor, /há 2 produtos com este código/.test(dup.peso_g.motivo)], [null, null, true], empresa + ': código em dois produtos: não escolhe um');
+      assert.deepStrictEqual([(await ch2('?sku=PARAFUSO-m8&shopee=100')).peso_g.valor, /esta loja não tem a conta do Mercado Livre ligada aqui/.test((await ch2('?sku=123&ml=100')).canais.ml.falta[0])], [10, true], empresa + ': a caixa do código não importa; loja sem ML ligado, dito'); }
+    /* (Codex, #1777) a renovação do token que TRAVA não segura a rota: passou do prazo, o ML falha e os outros canais saem */
+    { let soltar; const travado = new Promise((r) => { soltar = r; });
+      const r3 = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, prazoMs: 40, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: () => null,
+        deps: () => ({ CACHE_DIR: dir, custoVigenteEm: () => 30, garantirTokenML: () => travado, fetch: async () => { throw new Error('não era pra chamar o ML sem token'); } }) });
+      const u3 = new URL('http://x' + prefixo + '/margem-do-produto?sku=MARTELO&ml=100&shopee=100'); const res3 = {}; const t0 = Date.now();
+      await r3({ headers: { 'x-admin-key': 'chave-do-teste' } }, res3, u3.pathname, 'GET', u3);
+      assert.ok(Date.now() - t0 < 2000, empresa + ': a rota respondeu sem esperar a renovação');
+      assert.deepStrictEqual([/a renovação do token não respondeu no prazo/.test(res3.corpo.canais.ml.falta[0]), res3.corpo.canais.shopee.mc], [true, 28], empresa + ': o ML diz que o token não veio no prazo, e a Shopee sai: ' + JSON.stringify(res3.corpo.canais.ml.falta));
+      soltar('token-atrasado'); }
+    /* o token que LANÇA também é dito */
+    { const r4 = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: () => null,
+        deps: () => ({ CACHE_DIR: dir, custoVigenteEm: () => 30, garantirTokenML: () => { throw new Error('refresh recusado'); } }) });
+      const u4 = new URL('http://x' + prefixo + '/margem-do-produto?sku=MARTELO&ml=100'); const res4 = {};
+      await r4({ headers: { 'x-admin-key': 'chave-do-teste' } }, res4, u4.pathname, 'GET', u4);
+      assert.match(res4.corpo.canais.ml.falta[0], /não está disponível \(refresh recusado\)/); }
     /* sem a alíquota do mês: falta */
     fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-11': 8 } }));
     assert.deepStrictEqual((await chamar('?sku=MARTELO&shopee=100')).corpo.canais.shopee.falta, ['aliquota_do_mes'], empresa + ': a alíquota é a do MÊS de hoje (a de novembro não vale)');
@@ -189,5 +231,6 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
   }
   assert.deepStrictEqual([ROTA.numeroBr('1,250'), ROTA.numeroBr('1.250,5'), ROTA.numeroBr('0,00'), ROTA.numeroBr(''), ROTA.numeroBr('x'), ROTA.numeroBr(2.5), ROTA.numeroBr('3.75'), ROTA.numeroBr(-1)], [1.25, 1250.5, null, null, null, 2.5, 3.75, null]);
 
+  _fim = true;
   console.log('ok — a margem de contribuição de um produto num preço: o martelo do dono (R$ 100, custo R$ 30) dá R$ 33,65 no Clássico e R$ 28,65 no Premium, com a tarifa perguntada ao ML e o envio da tabela; abaixo de R$ 79 entra a tarifa fixa; Shopee e TikTok pela regra; Magalu sem número; o que falta é dito e não vira número; a rota junta custo, peso e alíquota nas três empresas, só pro admin');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
