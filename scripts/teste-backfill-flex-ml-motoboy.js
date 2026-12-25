@@ -166,7 +166,15 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
     { const S = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).somar; const FX = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-mp.js')).valor;
       const x = (venda, descricao, credito, debito, envio = 0) => ({ venda, pacote: null, descricao, credito, debito, envio });
       const s = S([x('A', 'shipping', 1099, 0), x('A', 'shipping_cancel', 0, 1099), x('A', 'payment', 5000, 0), x('B', 'shipping', 899, 0), x('B', 'payment', 100, 0, -500), x('C', 'shipping', null, 0), x('D', 'payment', 100, 0), x('E', 'shipping', 0, 300), x('F', 'shipping', 1099, 0), x('F', 'payment', 100, 0, null)]).vendas;
-      assert.deepStrictEqual(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((k) => FX(s.get(k))), [0, null, null, null, 0, null, null]); }
+      assert.deepStrictEqual(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((k) => FX(s.get(k))), [0, null, null, null, 0, null, null]);
+      /* carrinho: duas vendas no pacote, e o estorno só traz o pacote (ou só o envio) — a parte de cada uma não se sabe; o total do pacote, sim */
+      const y = (venda, pacote, remessa, descricao, credito, debito) => ({ venda, pacote, remessa, descricao, credito, debito, envio: 0 });
+      let c = S([y('A', 'P', 'r1', 'shipping', 1099, 0), y('B', 'P', 'r2', 'shipping', 1099, 0), y(null, 'P', null, 'shipping_cancel', 0, 2198), y('C', 'Q', 'r3', 'shipping', 149, 0)]);
+      assert.deepStrictEqual([FX(c.vendas.get('A')), FX(c.vendas.get('B')), FX(c.pacotes.get('P')), FX(c.vendas.get('C')), FX(c.pacotes.get('Q'))], [null, null, 0, 1.49, 1.49]);
+      c = S([y('A', null, 'r9', 'shipping', 1099, 0), y('B', 'P', 'r9', 'shipping', 1099, 0), y(null, null, 'r9', 'shipping_cancel', 0, 1099)]);
+      assert.deepStrictEqual([FX(c.vendas.get('A')), FX(c.vendas.get('B')), FX(c.pacotes.get('P'))], [null, null, null]);
+      /* linha sem a venda que não mexe no envio não põe ninguém em dúvida */
+      c = S([y('A', 'P', 'r1', 'shipping', 1099, 0), y(null, 'P', null, 'payout', 0, 500)]); assert.strictEqual(FX(c.vendas.get('A')), 10.99); }
 
     /* a fonte nova está no mapa (nome sem tradução viraria ausente) e o motor a usa */
     const F = require(path.join(raiz, 'lib', 'checkout', 'fonte-financeira.js'));

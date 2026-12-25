@@ -117,6 +117,30 @@
    "arquivo": "lib/checkout/flex-repasse-mp.js",
    "de": "(d) => d < ultimo",
    "para": "(d) => d <= ultimo"
+  },
+  {
+   "nome": "o estorno do carrinho não põe as vendas em dúvida",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "duvidar(vendas, 'venda');",
+   "para": ""
+  },
+  {
+   "nome": "o pacote com movimento solto passa por certo",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": " duvidar(pacotes, 'pacote');",
+   "para": ""
+  },
+  {
+   "nome": "o envio dividido é ignorado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "(pac.has(x.pacote) || rem.has(x.remessa))",
+   "para": "pac.has(x.pacote)"
+  },
+  {
+   "nome": "qualquer linha solta põe em dúvida",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (!x[dono] && (ENVIO.has(x.descricao) || x.envio !== 0)) {",
+   "para": "if (!x[dono]) {"
   }
  ]
 }
