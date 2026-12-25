@@ -75,10 +75,11 @@
   {
    "nome": "m12 apaga o motivo que está sendo digitado",
    "arquivo": "lib/checkout/painel/dre.html",
-   "de": "if (apurando || (pedindo && nova.fechado)) {",
+   "de": "if (apurando || (pedindo && era.fechado)) {",
    "para": "if (false) {"
   },
-  {
+  { "nome": "m15 a reabertura feita por outra pessoa apaga o motivo que está sendo digitado", "arquivo": "lib/checkout/painel/dre.html", "de": "(pedindo && era.fechado)", "para": "(pedindo && nova.fechado)" },
+    {
    "nome": "m13 avisa sem ter mudado nada",
    "arquivo": "lib/checkout/painel/dre.html",
    "de": " || marcaDe(era) === marcaDe(nova)) return;",
