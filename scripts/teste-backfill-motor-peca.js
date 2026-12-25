@@ -29,7 +29,7 @@ const TROCAS = [   /* [na peça, como era no arquivo da Girassol, quantas vezes]
   ["require('./backfill-deps')", "require('../lib/checkout/backfill-deps')", 1],
   ["require('./troca-periodo-historico')", "require('../lib/checkout/troca-periodo-historico')", 2],
   ["require('./config-empresa')", "require('../lib/checkout/config-empresa')", 1],
-  ["require('./magalu-frete-pacote')", "require('../lib/checkout/magalu-frete-pacote')", 1],
+  ["require('./magalu-cobrado')", "require('../lib/checkout/magalu-cobrado')", 1],   /* 25/12: o que o Magalu cobrou (o previsto do pacote mora nele) */
   ["require('./repasse-pendente')", "require('../lib/checkout/repasse-pendente')", 1],
   ["require('./dia-venda-ml')", "require('../lib/checkout/dia-venda-ml')", 1],   /* 14/11: vizinho novo (o dia da venda do ML) */
   ["require('./venda-direta-ml')", "require('../lib/checkout/venda-direta-ml')", 1],   /* 14/11: vizinho novo (comissão e frete da venda direta do ML) */

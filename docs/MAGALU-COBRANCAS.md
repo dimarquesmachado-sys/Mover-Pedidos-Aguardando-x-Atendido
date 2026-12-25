@@ -147,13 +147,15 @@ sempre baixar e armazenar".
 2. ✅ A leitura da API financeira: a coparticipação é `SHIPPING_SHARE`, o repasse não desconta o frete do comprador, o
    banco de frete por SKU recomeça (#1741).
 3. ✅ O cofre e a rotina que o enche (seção 4).
-4. O histórico (o backfill) ler o cofre em vez da taxa e do frete do Bling — é aí que o ano inteiro errou: a venda do
-   Magalu que vem pelo Bling grava `taxaComissao`/`custoFrete` do Bling como "real". E os leitores do histórico
-   aceitarem o frete zero liquidado.
-5. Acertar as linhas já gravadas do histórico direto pelo cofre (sem refazer o mês pelo Bling) — é o que resgata de
-   janeiro pra cá.
-6. ✅ em parte (25/12/2026): o FRETE da venda ainda não liquidada sai da regra (4% abaixo de R$ 79, tabela oficial × nível do mês). Falta a TARIFA
-   (percentual do contrato + fixa) da venda que a API ainda não conhece.
+4. ✅ O histórico (o backfill) lê o cofre em vez da taxa e do frete do Bling (`lib/checkout/magalu-cobrado.js`, 25/12/2026), e os leitores aceitam
+   o frete zero confirmado (`frete_fonte` real).
+5. ✅ O ACERTO das linhas já gravadas, direto pelo cofre (`lib/checkout/magalu-historico-acerto.js`): `<prefixo>/magalu-caca?de=&ate=&acertar=ver`
+   mostra o antes e o depois sem gravar; `acertar=gravar` grava; de madrugada roda sozinho nos últimos 60 dias. Não mexe em pedido fora do cofre,
+   cancelado ou com devolução. O antes de cada linha fica em `_magalu-acerto-antes.jsonl`, na pasta do checkout da empresa.
+   Tira também o **pedido contado duas vezes**: a caça gravava a venda da noite no dia UTC (`MG-<código>`) e o Bling no dia de Brasília.
+   Falta o dono rodar o ano de cada empresa (o de antes de 60 dias).
+6. ✅ A venda que ainda não está no cofre usa a regra no histórico: percentual e tarifa por unidade medidos na loja, frete previsto pela tabela
+   oficial × nível do mês — tudo marcado como estimado. Falta a TARIFA na venda do DIA que a API ainda não conhece (`lib/checkout/vendas-dia.js`).
 7. GOOD e AMBTotal: o relatório e a tela de Condições comerciais de cada uma. Em dez/2026, as 73 vendas da AMBTotal
    estavam todas com a comissão "estimada".
 8. ✅ O frete PREVISTO do dashboard pela tabela oficial e pelo nível MEDIDO nas vendas, uma regra só nos quatro lugares

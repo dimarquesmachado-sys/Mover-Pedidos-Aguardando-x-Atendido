@@ -73,6 +73,9 @@ const val = (...a) => { const r = conta(...a); return r.ok ? r.valor : r.motivo;
     linhas = [L('1', 'LIXA', 1, 40), L('1', 'CARO', 1, 250)];   /* o exemplo do documento, em outubro (50%): 1,60 + 27,45 */
     let r = await tres(); assert.deepStrictEqual(r, { frete: [29.05, 29.05, 29.05], margem: [220.95, 220.95, 220.95] }, JSON.stringify(r)); assert.ok(pedidas.every((s) => s === 'CARO'), 'a medida só do item de R$ 79 pra cima');
     linhas = [L('1', 'LIXA', 2, 40), L('2', 'LIXA', 1, 40)]; pedidas = []; r = await tres(); assert.deepStrictEqual([r.frete.slice(0, 2), pedidas], [[3.2, 3.2], []], 'um frete por pedido: ' + JSON.stringify(r));
+    /* o zero que o Magalu confirmou (fonte real) é o frete: nada de previsão por cima; o zero sem confirmação ganha */
+    linhas = [L('1', 'LIXA', 1, 40, { frete_vendedor: 0, frete_fonte: 'real', margem: 20 })]; r = await tres(); assert.deepStrictEqual(r, { frete: [0, 0, 0], margem: [20, 20, 20] }, JSON.stringify(r));
+    linhas = [L('1', 'LIXA', 1, 40, { frete_vendedor: 0, frete_fonte: 'ausente', margem: 20 })]; r = await tres(); assert.deepStrictEqual(r, { frete: [1.6, 1.6, 1.6], margem: [18.4, 18.4, 18.4] }, JSON.stringify(r));
     /* o de-para e a caixa do SKU; a falha do Bling não congela a resposta parcial */
     fs.writeFileSync(path.join(dir, '_sku-depara.json'), JSON.stringify({ VELHO: { para: 'NOVO' } })); linhas = [L('1', 'velho', 1, 250)]; pedidas = []; r = await tres(); assert.deepStrictEqual([r.frete, pedidas[0]], [[27.45, 27.45, 27.45], 'NOVO']);
     medida = async () => '__transitorio__'; linhas = [L('1', 'CARO', 1, 250)]; for (const k of Object.keys(cache)) delete cache[k]; await chama('buscar-lucro', 'q=L1'); assert.strictEqual(Object.keys(cache).length, 0, 'parcial não vai pro cache'); assert.strictEqual((await tres()).frete[0], 0);

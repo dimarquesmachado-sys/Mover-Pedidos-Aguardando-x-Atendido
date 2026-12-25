@@ -37,7 +37,7 @@ assert.strictEqual(maiorMediaDoPacote([], mediaDe), null);
   assert.strictEqual(await p.magaluFreteProvisorio({ it: [{ sku: '9-dentes-reta' }] }), 17.95, 'pedido de um item só tinha que continuar com a média dele');
   fs.rmSync(dir, { recursive: true, force: true });
   /* os quatro lugares passam pela regra única (25/12: lib/checkout/magalu-frete-pacote — a conta em si é de teste-magalu-frete-previsto) */
-  for (const [arq, usa] of [['lib/checkout/historico.js', /_regra = require\('\.\/magalu-frete-pacote'\)/], ['lib/checkout/magalu-caca.js', /magalu-frete-pacote'\)\.previstoDoDisco\(/], ['girassol-backup-offline/gbo-app.js', /magalu-frete-pacote'\)\.previstoDoDisco\(/], ['lib/checkout/magalu-frete.js', /REGRA = require\('\.\/magalu-frete-pacote'\)/]]) {
+  for (const [arq, usa] of [['lib/checkout/historico.js', /_regra = require\('\.\/magalu-frete-pacote'\)/], ['lib/checkout/magalu-caca.js', /magalu-frete-pacote'\)\.previstoDoDisco\(/], ['lib/checkout/magalu-cobrado.js', /previstoDoDisco \} = require\('\.\/magalu-frete-pacote'\)/], ['girassol-backup-offline/gbo-app.js', /checkout\/magalu-cobrado'\)\.criar\(/], ['lib/checkout/magalu-frete.js', /REGRA = require\('\.\/magalu-frete-pacote'\)/]]) {
     assert.ok(usa.test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ' não usa a regra única do frete do pacote');
   }
   console.log('ok — frete previsto do pacote da Magalu: a maior média entre os itens (o caso do pedido 124275 dá R$ 181,80), nos quatro lugares');
