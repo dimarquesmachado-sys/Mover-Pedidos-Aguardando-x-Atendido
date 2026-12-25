@@ -253,7 +253,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/compras-fornecedores-sonda.js` — sonda como achar o fornecedor no cadastro de contatos do Bling.
 - `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra.
 - `lib/checkout/comum.js` — utilidades comuns do checkout (serviço do pedido e afins).
-- `lib/checkout/conferidos-atualizar.js` — atualiza um conferido sobre o estado ATUAL (sem apagar o que outro pedido gravou durante a espera) e manda a mudança de situação dele pro Bling UMA vez por finalização (`moverConferido`: o mesmo envio pra quem finaliza, o ciclo e o /sincronizar; reabriram, a repetição não sai).
+- `lib/checkout/conferidos-atualizar.js` — atualiza um conferido sobre o estado ATUAL (sem apagar o que outro pedido gravou durante a espera) e manda a mudança de situação dele pro Bling UMA vez por finalização (`moverConferido`: o mesmo envio pra quem finaliza, o ciclo e o /sincronizar; reabriram, a repetição não sai); e `antesDeReabrir`: o pendente que já foi pro Bling volta pra ATENDIDO antes de sair da fila.
 - `lib/checkout/conferir-expedicao.js` — confere que a capacidade `expedicao` e a env de VERIFICADO concordam.
 - `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão) e quem carrega o token do ML dela.
 - `lib/checkout/contexto-api.js` — a rota `/api/contexto`: quem é a empresa, pro painel se montar sozinho.

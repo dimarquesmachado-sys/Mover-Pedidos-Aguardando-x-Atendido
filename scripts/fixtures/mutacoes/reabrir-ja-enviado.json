@@ -1,0 +1,80 @@
+{
+ "origem": "25/12/2026 — reabrir o pedido que já foi pro Bling e não ficou registrado",
+ "testes": [
+  "scripts/teste-reabrir-ja-enviado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 o pendente sai da fila sem perguntar",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      if (!(conf[id] && conf[id].sincronizado)) {\n        const q",
+   "para": "      if (false) {\n        const q"
+  },
+  {
+   "nome": "r2 não espera o envio em andamento",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    const p = envioEmAndamento(arquivo, id);\n    if (p) {",
+   "para": "    const p = envioEmAndamento(arquivo, id);\n    if (p) { return { acao: 'tirar' };"
+  },
+  {
+   "nome": "r3 a consulta de antes do envio vale",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (envioEmAndamento(arquivo, id)) continue;",
+   "para": "    "
+  },
+  {
+   "nome": "r4 sem resposta deixa tirar",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (!sit) return recusar(",
+   "para": "    if (!sit) return { acao: 'tirar' }; if (false) return recusar("
+  },
+  {
+   "nome": "r5 a situação de outro pedido vale",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "ped && String(ped.id) === String(id) && ped.situacao",
+   "para": "ped && ped.situacao"
+  },
+  {
+   "nome": "r6 outra situação é voltada",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (sit !== Number(sitVerificado) && !(",
+   "para": "    if (false && !("
+  },
+  {
+   "nome": "r7 o DESPACHADOS não volta",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "!(Number(sitDespachados) && sit === Number(sitDespachados))",
+   "para": "true"
+  },
+  {
+   "nome": "r8 o excluído do Bling trava no histórico",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (r && Number(r.status) === 404) return { acao: 'tirar' };\n",
+   "para": ""
+  },
+  {
+   "nome": "r9 volta sem registrar antes",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (marca === 'nao_gravado') return recusar(",
+   "para": "    if (false) return recusar("
+  },
+  {
+   "nome": "r10 o nunca enviado gasta consulta",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (e.sync_tentado === false) return { acao: 'tirar' };",
+   "para": "    "
+  },
+  {
+   "nome": "r11 o ATENDIDO não é reconhecido",
+   "arquivo": "lib/checkout/conferidos-atualizar.js",
+   "de": "    if (sit === Number(sitAtendido)) return { acao: 'tirar' };\n",
+   "para": ""
+  },
+  {
+   "nome": "r12 a recusa segue adiante",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        if (q.acao === 'recusar') {",
+   "para": "        if (false) {"
+  }
+ ]
+}
