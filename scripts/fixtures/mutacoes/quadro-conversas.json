@@ -292,6 +292,12 @@
    "arquivo": "scripts/quadro.js",
    "de": " || q.prs.some((p) => !p.arquivosLidos);",
    "para": ";"
+  },
+  {
+   "nome": "q50 um registro aberto esconde o citado que foi solto (Codex #1819, 2a)",
+   "arquivo": "scripts/quadro.js",
+   "de": "const soltos = p.registros.filter((n) => !meus.some((r) => r.numero === n));",
+   "para": "const soltos = meus.length ? [] : p.registros;"
   }
  ]
 }

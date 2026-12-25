@@ -154,17 +154,19 @@ const registrosDoCorpo = (t) => Array.from(new Set([].concat.apply([], (String(t
    ele não diz nenhum vale o da mesma branch, e só se for um (Codex #1819: duas conversas na mesma branch — o registro da outra não é meu).
    → { situacao: 'desconhecido' (não deu pra ler os registros ou os arquivos) | 'sem registro' | 'registro solto' (o citado não está aberto)
        | 'ambíguo' (não diz qual, e há mais de um na branch) | 'ok',
-       registros: [nº], fora: [arquivos que o registro não reservou], deOutro: [{ numero, em: [arquivos] }] (reservados por OUTRA conversa) } */
+       registros: [nº], soltos: [nº citados que não estão abertos], fora: [arquivos que o registro não reservou], deOutro: [{ numero, em: [arquivos] }] (reservados por OUTRA conversa) } */
 function conferirPr(quadro, p) {
-  if (quadro.falhas.includes('registros') || !p.arquivosLidos) return { situacao: 'desconhecido', registros: [], fora: [], deOutro: [] };
+  if (quadro.falhas.includes('registros') || !p.arquivosLidos) return { situacao: 'desconhecido', registros: [], soltos: [], fora: [], deOutro: [] };
   const doRepo = quadro.registros.filter((r) => r.repo === p.repo);
   const daBranch = p.registros.length ? [] : doRepo.filter((r) => p.daqui && p.branch && r.branch === p.branch);
-  if (daBranch.length > 1) return { situacao: 'ambíguo', registros: daBranch.map((r) => r.numero), fora: [], deOutro: [] };
+  if (daBranch.length > 1) return { situacao: 'ambíguo', registros: daBranch.map((r) => r.numero), soltos: [], fora: [], deOutro: [] };
   const meus = p.registros.length ? doRepo.filter((r) => p.registros.includes(r.numero)) : daBranch;
   const bate = (r, a) => r.itens.some((i) => itensColidem(i, a));
   const deOutro = doRepo.filter((r) => !meus.includes(r)).map((r) => ({ numero: r.numero, em: p.arquivos.filter((a) => bate(r, a)) })).filter((x) => x.em.length);
   const situacao = meus.length ? 'ok' : p.registros.length ? 'registro solto' : 'sem registro';
-  return { situacao, registros: meus.map((r) => r.numero), fora: meus.length ? p.arquivos.filter((a) => !meus.some((r) => bate(r, a))) : [], deOutro };
+  /* cada nº citado é conferido (Codex #1819, 2ª): um aberto não esconde o outro que já foi solto */
+  const soltos = p.registros.filter((n) => !meus.some((r) => r.numero === n));
+  return { situacao, registros: meus.map((r) => r.numero), soltos, fora: meus.length ? p.arquivos.filter((a) => !meus.some((r) => bate(r, a))) : [], deOutro };
 }
 /* faltou ler alguma parte: os registros, os PRs de um repositório ou os arquivos de um PR (Codex #1819) */
 const incompleto = (q) => q.falhas.length > 0 || q.prs.some((p) => !p.arquivosLidos);
@@ -174,7 +176,7 @@ function textoDaConferencia(c) {
   if (c.situacao === 'desconhecido') return ['❓ PR × registro: DESCONHECIDO (não deu pra ler os registros ou os arquivos)'];
   if (c.situacao === 'ambíguo') L.push('⚠️ há mais de um registro nesta branch (#' + c.registros.join(', #') + '): ponha "Quadro: #N" no corpo do PR pra dizer qual é o dele');
   if (c.situacao === 'sem registro') L.push('⚠️ sem registro no quadro');
-  if (c.situacao === 'registro solto') L.push('⚠️ o registro que ele cita não está aberto neste repositório');
+  if (c.soltos.length) L.push('⚠️ cita registro que não está aberto neste repositório: #' + c.soltos.join(', #'));
   if (c.fora.length) L.push('⚠️ fora do registro #' + c.registros.join(', #') + ': ' + alguns(c.fora, 6));
   for (const o of c.deOutro) L.push('✋ reservado por OUTRO registro (#' + o.numero + '): ' + alguns(o.em, 6));
   return L;

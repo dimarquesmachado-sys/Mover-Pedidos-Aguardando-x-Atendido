@@ -138,21 +138,24 @@ assert.deepStrictEqual(['x\nQuadro: #1768\n', 'Quadro: #10 e #11, #12', '**Quadr
     repos: { mover: { fechados: [], abertos: [] } } };
   const pr = (o) => Object.assign({ number: 1, title: 'x', head: { ref: 'b', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } }, arquivos: [] }, o);
   const conf = (o, falhas) => { d3.repos.mover.abertos = [pr(o)]; d3.falhas = falhas || []; const q3 = Q.montarQuadro(d3, AGORA); return Q.conferirPr(q3, q3.prs[0]); };
-  assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'docs/MODULOS.md'] }), { situacao: 'ok', registros: [20], fora: [], deOutro: [] }, 'tudo reservado (a pasta cobre o que está dentro)');
-  assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'lib/b.js', 'lib/c.js'] }), { situacao: 'ok', registros: [20], fora: ['lib/b.js', 'lib/c.js'], deOutro: [{ numero: 21, em: ['lib/b.js'] }] }, 'o que ficou fora, e o que é de outra conversa (a do outro repositório não conta)');
+  assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'docs/MODULOS.md'] }), { situacao: 'ok', registros: [20], soltos: [], fora: [], deOutro: [] }, 'tudo reservado (a pasta cobre o que está dentro)');
+  assert.deepStrictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js', 'lib/b.js', 'lib/c.js'] }), { situacao: 'ok', registros: [20], soltos: [], fora: ['lib/b.js', 'lib/c.js'], deOutro: [{ numero: 21, em: ['lib/b.js'] }] }, 'o que ficou fora, e o que é de outra conversa (a do outro repositório não conta)');
   assert.deepStrictEqual(conf({ head: { ref: 'minha-a', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } }, arquivos: ['lib/a.js'] }).registros, [20], 'sem o "Quadro:", vale o da mesma branch');
   /* (Codex #1819) o corpo DIZ o registro: o de outra conversa na mesma branch não vem junto. Sem dizer, com dois na branch: ambíguo */
   { const issues = d3.issues, b = { ref: 'junta', repo: { full_name: 'dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido' } };
     d3.issues = [reg(30, 'mover', ['a.js'], '2026-12-23T11:00:00Z', { branch: 'junta' }), reg(31, 'mover', ['b.js'], '2026-12-23T11:00:00Z', { branch: 'junta' })];
-    assert.deepStrictEqual(conf({ head: b, body: 'Quadro: #30', arquivos: ['a.js', 'b.js'] }), { situacao: 'ok', registros: [30], fora: ['b.js'], deOutro: [{ numero: 31, em: ['b.js'] }] });
+    assert.deepStrictEqual(conf({ head: b, body: 'Quadro: #30', arquivos: ['a.js', 'b.js'] }), { situacao: 'ok', registros: [30], soltos: [], fora: ['b.js'], deOutro: [{ numero: 31, em: ['b.js'] }] });
     assert.strictEqual(conf({ head: b, body: 'Quadro: #99', arquivos: ['a.js'] }).situacao, 'registro solto', 'disse um que não está aberto: a branch não responde por ele');
     const amb = conf({ head: b, arquivos: ['a.js', 'b.js'] });
-    assert.deepStrictEqual(amb, { situacao: 'ambíguo', registros: [30, 31], fora: [], deOutro: [] });
+    assert.deepStrictEqual(amb, { situacao: 'ambíguo', registros: [30, 31], soltos: [], fora: [], deOutro: [] });
     assert.ok(/mais de um registro nesta branch \(#30, #31\)/.test(Q.textoDaConferencia(amb)[0]));
     d3.issues = issues; }
   assert.strictEqual(conf({ head: { ref: 'minha-a', repo: { full_name: 'outro/x' } }, arquivos: ['lib/a.js'] }).situacao, 'sem registro', 'a branch de um fork não é a minha');
-  assert.deepStrictEqual(conf({ arquivos: ['lib/b.js'] }), { situacao: 'sem registro', registros: [], fora: [], deOutro: [{ numero: 21, em: ['lib/b.js'] }] });
+  assert.deepStrictEqual(conf({ arquivos: ['lib/b.js'] }), { situacao: 'sem registro', registros: [], soltos: [], fora: [], deOutro: [{ numero: 21, em: ['lib/b.js'] }] });
   assert.strictEqual(conf({ body: 'Quadro: #99', arquivos: ['z.js'] }).situacao, 'registro solto');
+  { const c = conf({ body: 'Quadro: #20 e #99', arquivos: ['lib/a.js'] });   /* (Codex #1819, 2ª) um aberto e um que não está */
+    assert.deepStrictEqual([c.situacao, c.registros, c.soltos, Q.textoDaConferencia(c)], ['ok', [20], [99], ['⚠️ cita registro que não está aberto neste repositório: #99']]);
+    assert.deepStrictEqual(Q.textoDaConferencia(conf({ body: 'Quadro: #98, #99', arquivos: ['z.js'] })), ['⚠️ cita registro que não está aberto neste repositório: #98, #99']); }
   assert.strictEqual(conf({ body: 'Quadro: #22', arquivos: ['lib/c.js'] }).situacao, 'registro solto', 'o registro é de outro repositório');
   assert.strictEqual(conf({ body: 'Quadro: #20', arquivos: undefined }).situacao, 'desconhecido', 'os arquivos não vieram: não se diz que bate');
   assert.strictEqual(conf({ body: 'Quadro: #20', arquivos: ['lib/a.js'] }, ['registros']).situacao, 'desconhecido', 'os registros não vieram: não se diz "sem registro"');
