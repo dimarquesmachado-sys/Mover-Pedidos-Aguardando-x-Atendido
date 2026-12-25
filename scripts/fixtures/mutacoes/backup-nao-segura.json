@@ -1,0 +1,63 @@
+{
+ "origem": "25/12/2026: o tar do backup segurava o servidor inteiro as 3h (achado da vigia do ML Full, #1786)",
+ "testes": [
+  "scripts/teste-backup-nao-segura-servidor.js",
+  "scripts/teste-backup-destino-cifra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 tar volta a segurar o processo",
+   "arquivo": "backup-github/index.js",
+   "de": "    const p = spawn('tar', args,",
+   "para": "    require('child_process').spawnSync('tar', args, { input: entrada || '' });\n    const p = spawn('tar', args,"
+  },
+  {
+   "nome": "n2 sem trava de um por vez",
+   "arquivo": "backup-github/index.js",
+   "de": "  if (emAndamento) return {",
+   "para": "  if (false) return {"
+  },
+  {
+   "nome": "n3 trava presa depois de rodar",
+   "arquivo": "backup-github/index.js",
+   "de": "finally { emAndamento = false; }",
+   "para": "finally { }"
+  },
+  {
+   "nome": "n4 aviso derruba o backup",
+   "arquivo": "backup-github/index.js",
+   "de": "(codigo === 1 && avisos && !erros)",
+   "para": "false"
+  },
+  {
+   "nome": "n5 erro misturado passa",
+   "arquivo": "backup-github/index.js",
+   "de": "(codigo === 1 && avisos && !erros)",
+   "para": "(codigo === 1 && avisos)"
+  },
+  {
+   "nome": "n6 codigo 1 calado passa",
+   "arquivo": "backup-github/index.js",
+   "de": "(codigo === 1 && avisos && !erros)",
+   "para": "(codigo === 1 && !erros)"
+  },
+  {
+   "nome": "n7 codigo 2 passa",
+   "arquivo": "backup-github/index.js",
+   "de": "(codigo === 1 && avisos && !erros)",
+   "para": "(codigo && avisos && !erros)"
+  },
+  {
+   "nome": "n8 falha deixa pacote no tmp",
+   "arquivo": "backup-github/index.js",
+   "de": "catch (e) { try { fs.unlinkSync(destino); } catch (e2) {} throw e; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "n9 upload que falha na hora derruba o servico",
+   "arquivo": "backup-github/index.js",
+   "de": "  await once(corpo, 'open');\n",
+   "para": ""
+  }
+ ]
+}
