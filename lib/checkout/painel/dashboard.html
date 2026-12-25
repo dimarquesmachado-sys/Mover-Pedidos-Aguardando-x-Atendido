@@ -290,8 +290,10 @@
   @media(min-width:721px){ .hbot{margin-top:8px} }
   .btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:5px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
   .btnAtalho:hover{background:#1d2748;color:#fff;border-color:#4b5a8f}
-  /* no celular os dois atalhos moram no "↓ ir para…" (ver atalhosDoTopoCel) — a regra vem DEPOIS da de cima, senão não vale */
-  @media(max-width:720px){ .btnAtalho{display:none} }
+  /* 25/12 (o dono: "Sempre mesmos links botoes desktop e celular"): no celular os MESMOS botões ficam na 1ª linha da página, logo abaixo do
+     alto grudado (.atCel) — à vista ao abrir, e rolam junto com a página em vez de tomar a tela. As regras vêm DEPOIS da de cima, senão não valem */
+  .atCel{display:none}
+  @media(max-width:720px){ .hlinks .btnAtalho{display:none} .atCel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px} .atCel:empty{display:none} .atCel .btnAtalho{padding:7px 9px} }
   /* indicador de cobertura: destaque roxo, colado no "← checkout" */
   #coverTopo .covResumo{background:#4c1d95;border:1px solid #6d28d9;color:#ddd6fe;white-space:nowrap}
   #coverTopo .covResumo:hover{background:#5b21b6;border-color:#7c3aed}
@@ -1890,8 +1892,8 @@ function espelharPeriodoNaAnalise(){
    está sem, por enquanto: volta sozinho quando religar) — e as 📥 Devoluções DESTA empresa (outro serviço). O que cada
    empresa tem vem do servidor (window.__CAPAC: lib/checkout/painel/empresas). UMA lista, dois jeitos de mostrar:
    · no computador, botões ao lado do Checkout (as Devoluções abrem em outra aba);
-   · no celular, duas linhas no fim do "↓ ir para uma seção…" — ali o alto da tela é grudado e cada linha a mais nele é
-     uma linha a menos de conteúdo (com os botões, o cabeçalho crescia 40px e a fileira quebrava em duas). */
+   · no celular, os MESMOS botões na 1ª linha da página, abaixo do alto (25/12, o dono: "Sempre mesmos links botoes desktop e celular"; dentro
+     do alto grudado eles tomavam 40px da tela o tempo todo), e também no fim do "↓ ir para uma seção…", que segue à mão com a página rolada. */
 function atalhosDeFora(){
   const c = window.__CAPAC || {}, l = [];
   if(c.dre === true) l.push({ rotulo: '📑 DRE', nome: 'DRE desta empresa', url: MOD+'/dre'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false });   /* 23/12; quem abriu pela chave, sem sessão, chega lá com ela (Codex #1627) */
@@ -1969,6 +1971,7 @@ function montar(){
     '</div>'+
   '</div></div>'+
   '<div class="wrap">'+
+      '<div class="atCel">'+atalhosDoTopo()+'</div>'+
       '<div id="avisoAliq"></div>'+
       /* Codex + Claude (revisão do #172, item 1): o aviso estava pendurado no secUF, no MEIO da
          página, e o alerta só sai no clique manual — então quem trabalha no topo não via nada.
