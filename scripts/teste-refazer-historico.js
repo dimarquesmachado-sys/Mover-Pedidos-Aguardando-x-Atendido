@@ -161,6 +161,25 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
     assert.strictEqual(await RH.tocar('bb'), 'fatura pronta');
     RH.parar(); assert.strictEqual(await RH.lerAgendada('aa', async () => 7), 7, 'sem disparo, a agendada roda como sempre'); assert.strictEqual(await RH.lerAgendada('desconhecida', async () => 8), 8); }
 
+  /* ── a fatura e o histórico nunca juntos, nem com o plano que já existia antes do disparo ── */
+  janela = { ok: true };
+  { const g = ligar('gg'), h = ligar('hh'); let solta, acaba;
+    const f0 = (x) => fs.writeFileSync(path.join(x.dir, RH.ARQUIVO), JSON.stringify({ etapa: 'fatura', de: '2026-11-15', ate: '2026-11-30', criado: new Date(Date.now() - 1000).toISOString(), tentativas: 0 }));
+    /* a fatia que já roda segura a leitura (sem gastar tentativa) */
+    h.fatia = () => new Promise((s) => { acaba = () => s({ ok: true, desfecho: 'ok' }); });
+    h.plano.criarPlano('2026-02-01', '2026-02-20', 10); await ate(() => acaba, 'a fatia da hh começar');
+    f0(g); assert.strictEqual(await RH.tocar('gg'), 'esperando a fatia em curso'); assert.ok(g.leu.length === 0 && reg(g).tentativas === 0);
+    /* acabou: a 2ª fatia da hh NÃO começa com a gg na etapa da fatura, nem durante a leitura */
+    h.agendado = null; acaba(); await ate(() => h.agendado, 'o motor da hh ceder a vez'); assert.strictEqual(h.fatias.length, 1);
+    g.segura = new Promise((s) => { solta = s; }); const p = RH.tocar('gg'); await espera(5); assert.strictEqual(g.leu.length, 1);
+    h.fatia = async () => ({ ok: true, desfecho: 'ok' });
+    await h.plano.motor.tocar(); assert.strictEqual(h.fatias.length, 1, 'fatia rodando junto com a leitura da fatura');
+    solta(); assert.strictEqual(await p, 'fatura pronta');
+    await h.plano.motor.tocar(); assert.strictEqual(h.fatias.length, 2, 'com a fatura pronta, o plano que esperava segue');
+    /* a leitura agendada em curso também segura */
+    let fim; const ag = RH.lerAgendada('gg', () => new Promise((s) => { fim = s; })); assert.strictEqual(RH.seguraFatura(), true); fim(); await ag; assert.strictEqual(RH.seguraFatura(), false);
+    RH._empresas.delete('gg'); RH._empresas.delete('hh'); }
+
   /* ── erro numa fatia: passageiro volta pra fila antes de ser fim; o fixo aparece no fim ── */
   janela = { ok: true };
   const c = ligar('cc', null, { fatia: async () => ({ ok: false, desfecho: 'abortado', msg: 'Bling limitou', transitorio: true }) });
@@ -169,6 +188,11 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.strictEqual(await RH.tocar('cc'), 'plano criado');
   await ate(() => fat.resumo(fat.ler(c.dir)).com_erro === 2, 'as duas com erro');
   assert.strictEqual(await RH.tocar('cc'), 'refazendo', 'erro passageiro ainda volta pra fila: não é o fim');
+  /* plano de OUTRA origem esperando a retentativa também não é atropelado: as datas dele se perderiam */
+  { const copia = [RH.ARQUIVO, '_backfill_plano.json'].map((f) => [f, fs.readFileSync(path.join(c.dir, f))]);
+    const pl = fat.ler(c.dir); delete pl.origem; pl.de = '2026-02-01'; const g = JSON.stringify(pl); fs.writeFileSync(path.join(c.dir, '_backfill_plano.json'), g); poe(c, { etapa: 'historico' });
+    assert.strictEqual(await RH.tocar('cc'), 'esperando outro plano terminar'); assert.strictEqual(fs.readFileSync(path.join(c.dir, '_backfill_plano.json'), 'utf8'), g);
+    for (const [f, x] of copia) fs.writeFileSync(path.join(c.dir, f), x); }
   /* parar com só erro passageiro (nada na fila): o plano tem que ficar parado, senão o motor o refaz sozinho em 15 min */
   { const copia = [RH.ARQUIVO, '_backfill_plano.json'].map((f) => [f, fs.readFileSync(path.join(c.dir, f))]);
     assert.strictEqual(RH.parar().cc, 'parado'); assert.strictEqual(fat.ler(c.dir).parado, true);
@@ -182,6 +206,7 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
   assert.strictEqual(await RH.tocar('cc'), 'plano trocado'); assert.ok(reg(c).etapa === 'erro' && fat.ler(c.dir).criado === alheio);
 
   /* ── o teto de tentativas: dá erro e solta as outras ── */
+  await ate(() => !PLANO.fatiaRodando(), 'a fatia da cc acabar');
   const d = ligar('dd'); d.fatura = 'metade'; poe(d, { etapa: 'fatura', tentativas: RH.MAX_TENTATIVAS });
   assert.strictEqual(await RH.tocar('dd'), 'erro na fatura');
   assert.ok(d.leu.length === 0 && reg(d).etapa === 'erro' && /NÃO foi refeito/.test(RH.status()[3].texto) && !fat.ler(d.dir));
