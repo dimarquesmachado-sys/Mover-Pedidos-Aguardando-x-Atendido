@@ -133,7 +133,7 @@
   {
    "nome": "a agendada lê junto com o disparo",
    "arquivo": "lib/checkout/refazer-historico.js",
-   "de": "if (algumaNaFatura()) return 'adiada';",
+   "de": "if (disparoNaFatura()) return 'adiada';",
    "para": ""
   },
   {
@@ -195,6 +195,36 @@
    "arquivo": "lib/checkout/refazer-historico.js",
    "de": "if (planoAndando(pl)) return 'esperando outro plano terminar';",
    "para": "if (pl && !pl.parado && fat.proxima(pl)) return 'esperando outro plano terminar';"
+  },
+  {
+   "nome": "a madrugada lê a fatura por fora da vez",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await require('./refazer-historico').lerAgendada(EMP, () => mlBillingSync(2));",
+   "para": "await mlBillingSync(2);"
+  },
+  {
+   "nome": "a madrugada que cedeu diz que leu",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (r === 'adiada') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a rota manual atropela o disparo",
+   "arquivo": "lib/checkout/rotas-painel-ml.js",
+   "de": "if (vezFatura.disparoNaFatura())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a leitura da rota manual não conta",
+   "arquivo": "lib/checkout/rotas-painel-ml.js",
+   "de": "vezFatura.lerAgendada(EMPRESA, () => mlBillingSync(",
+   "para": "((x, f) => f())(EMPRESA, () => mlBillingSync("
+  },
+  {
+   "nome": "parado no meio, outra leitura entra por cima",
+   "arquivo": "lib/checkout/refazer-historico.js",
+   "de": "for (const x of _empresas.values()) if (x.disparo) return true; return algumaNaFatura();",
+   "para": "return algumaNaFatura();"
   }
  ]
 }

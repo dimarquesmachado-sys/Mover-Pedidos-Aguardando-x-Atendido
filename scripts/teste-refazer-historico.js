@@ -180,6 +180,39 @@ const DEZ = Date.parse('2026-12-24T23:50:00Z');
     let fim; const ag = RH.lerAgendada('gg', () => new Promise((s) => { fim = s; })); assert.strictEqual(RH.seguraFatura(), true); fim(); await ag; assert.strictEqual(RH.seguraFatura(), false);
     RH._empresas.delete('gg'); RH._empresas.delete('hh'); }
 
+  /* ── a madrugada e a rota manual da fatura também passam pela vez: cedem pro disparo, e ele espera por elas ── */
+  { const g = ligar('good'), h = ligar('girassol'); const leu = []; let segura = null;
+    const f0 = (x) => fs.writeFileSync(path.join(x.dir, RH.ARQUIVO), JSON.stringify({ etapa: 'fatura', de: '2026-11-15', ate: '2026-11-30', criado: new Date(Date.now() - 1000).toISOString(), tentativas: 0 }));
+    const ler = async (...x) => { leu.push(x); if (segura) await segura; return { linhas: 7 }; };
+    const deps = { empresa: 'good', prefixo: '/good-checkout-offline', cacheDir: g.dir, mlBillingSync: ler, backfillVendas: async () => { throw new Error('basta'); }, backfillEstado: () => ({ rodando: false }), VERSAO: 'v', validarSessao: () => null, ehAdmin: () => false, json: () => {} };
+    const st = global.setTimeout;
+    const noite = async () => { const NT = require('../lib/checkout/noturna-empresa').criarNoturna(Object.assign({}, deps)); let e1 = null;
+      /* só a 1ª etapa interessa: a 2ª pausa da madrugada nunca volta */
+      global.setTimeout = (fn, ms, ...z) => (ms === 4000 ? 0 : st(fn, ms, ...z)); NT.rotinaNoturna('teste').catch(() => {});
+      return { etapa: () => { try { e1 = JSON.parse(fs.readFileSync(path.join(g.dir, '_noturna_ultima.json'), 'utf8')).etapas[0]; } catch (x) { e1 = null; } return e1; }, fim: () => { global.setTimeout = st; } }; };
+    const log = console.log; console.log = () => {};
+    try {
+      f0(h); let n = await noite(); await ate(() => n.etapa() && n.etapa().estado !== 'rodando', 'a 1ª etapa da madrugada'); n.fim();
+      assert.ok(leu.length === 0 && n.etapa().estado === 'pulado', 'a madrugada leu a fatura junto com o disparo: ' + JSON.stringify(n.etapa()));
+      fs.unlinkSync(path.join(h.dir, RH.ARQUIVO)); let solta; segura = new Promise((s) => { solta = s; });
+      n = await noite(); await ate(() => leu.length === 1, 'a madrugada ler'); f0(h);
+      assert.strictEqual(await RH.tocar('girassol'), 'esperando a fatura de outra empresa'); assert.strictEqual(h.leu.length, 0);
+      solta(); segura = null; await ate(() => n.etapa().estado === 'ok', 'a madrugada acabar a fatura'); n.fim(); assert.strictEqual(n.etapa().detalhe, '7 tarifas');
+      /* a rota manual */
+      const trava = { rodando: true, inicio: 'x' }; process.env.ADMIN_KEY = 'adm-t'; let resp; leu.length = 0;
+      const R = require('../lib/checkout/rotas-painel-ml').criarRotasML({ EMPRESA: 'good', PREFIXO: '/good-checkout-offline', json: (_r, c, b) => { resp = { c, b }; }, lerChaveAdmin: () => 'adm-t', validarSessao: () => null, ehAdmin: () => false, semPeca: () => { throw new Error('sem peça'); }, _mlb: trava, mlBillingSync: ler });
+      const chama = (qs) => { const u = new URL('http://x/good-checkout-offline/ml-billing' + qs); return R({ method: 'GET', url: u.pathname + u.search, headers: {} }, {}, u.pathname, 'GET', u); };
+      await chama('?forcar=1'); assert.ok(resp.c === 409 && /Refazer tudo/.test(resp.b.erro) && trava.rodando === true && leu.length === 0, 'a rota manual atropelou o disparo: ' + JSON.stringify(resp));
+      fs.unlinkSync(path.join(h.dir, RH.ARQUIVO)); trava.rodando = false; segura = new Promise((s) => { solta = s; });
+      await chama('?periodos=3&do_zero=1'); assert.ok(resp.c === 202); assert.deepStrictEqual(leu, [[3, { doZero: true }]]); f0(h);
+      assert.strictEqual(await RH.tocar('girassol'), 'esperando a fatura de outra empresa'); solta(); segura = null; await ate(() => !RH._empresas.get('good').lendo, 'a rota acabar');
+      /* parado no meio da leitura: ela ainda corre, e ninguém começa outra por cima */
+      h.segura = new Promise((s) => { solta = s; }); const p = RH.tocar('girassol'); await espera(5); assert.strictEqual(h.leu.length, 1); RH.parar();
+      assert.strictEqual(await RH.lerAgendada('good', async () => 'leu'), 'adiada'); solta(); assert.strictEqual(await p, 'parado');
+      assert.strictEqual(await RH.lerAgendada('good', async () => 'leu'), 'leu');
+    } finally { global.setTimeout = st; console.log = log; }
+    RH._empresas.delete('good'); RH._empresas.delete('girassol'); }
+
   /* ── erro numa fatia: passageiro volta pra fila antes de ser fim; o fixo aparece no fim ── */
   janela = { ok: true };
   const c = ligar('cc', null, { fatia: async () => ({ ok: false, desfecho: 'abortado', msg: 'Bling limitou', transitorio: true }) });
