@@ -196,6 +196,24 @@
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "ts.length === 1 ? ts[0] : null",
    "para": "ts[0] || null"
+  },
+  {
+   "nome": "m33 ignora o frete grátis rápido no peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (v < PISO_FRETE_GRATIS) cols.push(",
+   "para": "if (false) cols.push("
+  },
+  {
+   "nome": "m34 o frete limitado à metade ensina o peso",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (v < METADE_ATE && f >= Math.round(v * 50)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "m35 relê os custos por anúncio",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (!lidos.has(a)) lidos.set",
+   "para": "lidos.set"
   }
  ]
 }
