@@ -424,6 +424,12 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "      CAMPOS_DO_PEDIDO: _camposDoPedido(alvo), ",
    "para": "      CAMPOS_DO_PEDIDO: {}, "
+  },
+  {
+   "nome": "o previsto velho guardado não é refeito",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (v.mag_frete_copart == null || v.mag_frete_fonte === 'prov') {",
+   "para": "if (v.mag_frete_copart == null) {"
   }
  ]
 }
