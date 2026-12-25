@@ -64,6 +64,8 @@ const ped = (numero, loja, data, canal) => ({ numero, loja, data, lojaId: canal 
 /* ── o banco de mentira: responde a consulta da borda pelas linhas de `base.linhas`, e guarda o que a troca recebe ── */
 const base = { linhas: [], consultas: [], gravadas: [], trocas: 0, falhaConsulta: null };
 const supaReq = async (emp, met, q, body) => {
+  /* 25/12: depois da troca, a porta do vigia pergunta pelo que ficou FORA do período (lib/checkout/vigia-vendas, com teste próprio) — não é a consulta da borda */
+  if (met === 'GET' && /&or=\(data_venda\.lt\./.test(q)) return { ok: true, status: 200, body: '[]' };
   if (met === 'GET' && /^vendas_historico\?/.test(q) && /=in\.\(/.test(q)) {
     base.consultas.push(decodeURIComponent(q));
     if (base.falhaConsulta && base.falhaConsulta(decodeURIComponent(q))) return { ok: false, status: 503, body: '' };

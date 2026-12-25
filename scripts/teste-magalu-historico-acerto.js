@@ -54,6 +54,8 @@ cofre.guardarVarios('girassol', [R(1), R(2, { venda: 39.9, servicos: 5.91, copar
   /* o par na borda do período: o do Bling é de 30/11 e a cópia de 01/12 */
   { const b = banco(); b.linhas = [L(1, 8, { data_venda: '2026-11-30', valor_produto: 1499.9 }), L(2, 8, { numero_pedido: 'MG-' + N(8), data_venda: '2026-12-01' })]; const r = await roda(b, { de: '2026-12-01', ate: '2026-12-31', gravar: true }); assert.deepStrictEqual([r.apagadas, r.mudadas, b.linhas.map((x) => x.id)], [1, 0, [1]]); }
   /* pedido que só a caça tem: corrige, não apaga */
+  { const b = banco(); b.linhas = [L(1, 8, { data_venda: '2026-11-22', valor_produto: 0.1 }), L(2, 8, { numero_pedido: 'MG-' + N(8), valor_produto: 1424.91, data_venda: '2026-11-23' })]; const r = await roda(b, { gravar: true });
+    assert.deepStrictEqual([r.apagadas, b.linhas.length, b.linhas[0].comissao], [0, 2, L(1, 8, { valor_produto: 0.1 }).comissao], 'a nota refeita a R$ 0,10 não apaga a venda da caça, nem recebe a taxa dela (Codex #1886)'); }
   { const b = banco(); b.linhas = [L(1, 1, { numero_pedido: 'MG-' + N(1) })]; const r = await roda(b, { gravar: true }); assert.deepStrictEqual([r.apagadas, r.mudadas, b.linhas.length], [0, 1, 1]); }
   /* (Codex #1877) o pedido gravado com o UUID do Magalu é o mesmo pedido: corrige o do Bling e tira a cópia; sem tradução, fica e aparece */
   { const U = '0f1e2d3c-aaaa-bbbb-cccc-000000000008', tres = () => [L(1, 1, { numero_loja: U, valor_produto: 1499.9, custo: 500, data_venda: '2026-11-22' }), L(2, 8, { numero_pedido: 'MG-' + N(8), data_venda: '2026-11-23' })], ped = [];

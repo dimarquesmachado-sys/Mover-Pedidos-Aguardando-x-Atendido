@@ -408,7 +408,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/sonda-nf-compra.js` — sonda: a nota de compra (entrada, importação) como a API e o XML do Bling a trazem — antes do "📥 A guardar" do WMS
 - `lib/checkout/sondas-marketplace.js` — sondas de marketplace (anúncios, Full, promoções, Ads, saúde da conta) — só leitura.
 - `lib/checkout/trava-pesada.js` — a trava única das rotinas pesadas (uma por vez no servidor).
-- `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco).
+- `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco); confirmada a troca, tira a cópia da mesma venda que ficou fora do período (`vigia-vendas`).
+- `lib/checkout/vigia-vendas.js` — a venda contada duas vezes no dashboard, todos os canais: a porta (na troca do período) e o vigia da madrugada (60 dias), que tira a cópia certa e mostra o resto; `<prefixo>/vigia-vendas`.
 - `lib/checkout/venda-direta-ml.js` — a comissão e o frete da venda que só existe no ML (ainda não no Bling).
 - `lib/checkout/vendas-dia-empresa.js` — monta a venda do dia de uma empresa.
 - `lib/checkout/vendas-dia.js` — a venda do dia.

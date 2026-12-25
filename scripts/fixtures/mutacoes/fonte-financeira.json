@@ -193,8 +193,8 @@
   {
    "nome": "r1 AMB sem a rotina dos provisorios",
    "arquivo": "amb-checkout-offline/index.js",
-   "de": "             cacaMagaluProvisorios: () => _cacaMgAmb.cacaMagaluProvisorios() },",
-   "para": "             cacaMagaluProvisorios: () => _cacaMgAmb.cacaMagaluCron() },"
+   "de": "             cacaMagaluProvisorios: () => _cacaMgAmb.cacaMagaluProvisorios(),",
+   "para": "             cacaMagaluProvisorios: () => _cacaMgAmb.cacaMagaluCron(),"
   },
   {
    "nome": "c12 caca: a linha mesclada parte da NOVA (data/valores da API sobrescrevem a venda gravada)",
