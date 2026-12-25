@@ -183,6 +183,9 @@
   /* localização no row da bipagem — visual rápido de tem/não tem */
   .idesc .e .loctag{background:#13243f;border:1px solid var(--ac);color:#cfe0ff;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap}
   .idesc .e .locsem{background:#3a2a10;border:1px solid var(--warn);color:#ffd9a8;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap}
+  .idesc .e .locs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .idesc .e .locs .locsem{white-space:normal}
+  .idesc .e .locmais{background:none;border:1px solid var(--ac);color:#cfe0ff;border-radius:6px;padding:1px 7px;font:inherit;font-weight:800;cursor:pointer}
   .idesc .estoque{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;font-size:20px}
   .idesc .estoque .esttag{border-radius:6px;padding:1px 7px;font-weight:700;white-space:nowrap;font-size:.92em;cursor:help}
   .idesc .estoque .esttag.estok{background:#0f2a17;border:1px solid var(--ok);color:#b6f0c8}
@@ -1896,7 +1899,7 @@ function unitRow(u, isComp){
     thumb(u.img)+
     '<div class="icount"><span class="'+(full?'b':'')+'">'+u.bipado+'</span>/'+u.qtd+'</div>'+
     '<div class="idesc"><div class="d">'+(u.fragil?'<span class="fragilTag">\u26a0\ufe0f FR\u00c1GIL</span> ':'')+esc(u.descricao||u.sku||'item')+'</div>'+
-      '<div class="e">SKU '+esc(u.sku||'—')+' · EAN '+(u.ean?esc(u.ean):'<span class="noean">sem EAN</span>')+' · '+((u.loc||'').trim()?'<span class="loctag">📍 '+esc(u.loc)+'</span>':'<span class="locsem">📍 sem local</span>')+'</div>'+
+      '<div class="e">SKU '+esc(u.sku||'—')+' · EAN '+(u.ean?esc(u.ean):'<span class="noean">sem EAN</span>')+locDoPedidoHtml(u, pedidoAtual)+'</div>'+
       '<div class="estoque">'+estTags(u.sku)+'</div>'+volumesDaPecaHtml(u)+'</div>'+
     ((full||!souAdmin())?'':'<button class="miniok" onclick="manualUnit('+u._id+')">+1</button>')+
   '</div>';

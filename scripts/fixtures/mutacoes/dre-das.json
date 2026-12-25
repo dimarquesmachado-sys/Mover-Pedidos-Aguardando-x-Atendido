@@ -1,0 +1,165 @@
+{
+ "origem": "A guia do Simples em PDF (D5)",
+ "_nota": "lib/dre-das.js",
+ "testes": [
+  "scripts/teste-dre-das.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 não confere o código de barras",
+   "arquivo": "lib/dre-das.js",
+   "de": " || doCodigo !== total",
+   "para": ""
+  },
+  {
+   "nome": "m2 não soma os impostos",
+   "arquivo": "lib/dre-das.js",
+   "de": "soma((v) => v[0]) !== principal || soma(fim) !== total || ",
+   "para": ""
+  },
+  {
+   "nome": "m3 não confere o rodapé",
+   "arquivo": "lib/dre-das.js",
+   "de": " || pe !== total",
+   "para": ""
+  },
+  {
+   "nome": "m4 não confere o alto",
+   "arquivo": "lib/dre-das.js",
+   "de": " || alto !== total",
+   "para": ""
+  },
+  {
+   "nome": "m5 a folha repetida vira duas guias",
+   "arquivo": "lib/dre-das.js",
+   "de": "else if (!r.guias.some((g) => g.numero === x.guia.numero)) r",
+   "para": "else r"
+  },
+  {
+   "nome": "m6 PDF quebrado derruba",
+   "arquivo": "lib/dre-das.js",
+   "de": "; folhas = doc.getPages(); } catch (e)",
+   "para": "; } catch (e)"
+  },
+  {
+   "nome": "m7 guia de outra empresa entra",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (g.cnpj.slice(0, 8) !== raizDe(cnpjDaEmpresa()))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m8 entra no mês do Presumido",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!reg.ok || reg.regime !== 'simples')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m9 a emitida de novo dobra",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const igual = doMes.find((l) => valores.includes(l.centavos)), outra",
+   "para": "const igual = null, outra"
+  },
+  {
+   "nome": "m10 a apagada volta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (ja && ja.apagado) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m11 a multa vira imposto",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "centavos: g.principal, mes: g.mes",
+   "para": "centavos: g.total, mes: g.mes"
+  },
+  {
+   "nome": "m12 mês fechado",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const f = trancado([g.mes]); if (f)",
+   "para": "const f = null; if (f)"
+  },
+  {
+   "nome": "m13 cala o anexo que falhou",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!a.ok) avisos.push",
+   "para": "if (false) avisos.push"
+  },
+  {
+   "nome": "m14 sempre como paga",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "status = dito.pago ? 'confirmado' : 'previsto'",
+   "para": "status = 'confirmado'"
+  },
+  {
+   "nome": "m15 multa em mês fechado cala",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!m.ok) avisos.push",
+   "para": "if (false) avisos.push"
+  },
+  {
+   "nome": "m16 a tela diz que lançou tudo",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "else if (g.situacao === 'duvida') diz(",
+   "para": "else if (false) diz("
+  },
+  {
+   "nome": "m17 nome do arquivo sem escapar",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "'\">' + esc(x.texto)",
+   "para": "'\">' + x.texto"
+  },
+  {
+   "nome": "m18 sem CNPJ aceita",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!raizDe(cnpjDaEmpresa()))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m19 lê a data que não existe",
+   "arquivo": "lib/dre-das.js",
+   "de": " && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d",
+   "para": ""
+  },
+  {
+   "nome": "m20 a multa prevista não é dita",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "else if (dito.pago && jaMulta.status === 'previsto') avisos.push",
+   "para": "else if (false) avisos.push"
+  },
+  {
+   "nome": "m21 a multa apagada não é dita",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "else if (jaMulta.apagado) avisos.push",
+   "para": "else if (false) avisos.push"
+  },
+  {
+   "nome": "m22 a multa paga fica no mês do prazo",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(dito.pago ? dito.pago_em : g.pagar_ate).slice(0, 7)",
+   "para": "g.pagar_ate.slice(0, 7)"
+  },
+  {
+   "nome": "m23 o dia que não existe passa",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "new Date(dia + 'T12:00:00Z').toISOString().slice(0, 10) !== dia || ",
+   "para": ""
+  },
+  {
+   "nome": "m24 o dia que ainda não chegou passa",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": " || dia > hoje))",
+   "para": "))"
+  },
+  {
+   "nome": "m25 a segunda guia que não é complementar soma calada",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "outra = igual || (g.complementar ? null : doMes[0]);",
+   "para": "outra = igual;"
+  },
+  {
+   "nome": "m26 a complementar pergunta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(g.complementar ? null : doMes[0])",
+   "para": "doMes[0]"
+  }
+ ]
+}
