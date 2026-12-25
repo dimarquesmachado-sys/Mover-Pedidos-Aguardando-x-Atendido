@@ -226,6 +226,36 @@
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "String(l.numero_loja || l.numero_pedido)",
    "para": "String(l.numero_pedido)"
+  },
+  {
+   "nome": "tela: a conexão que cai não tenta de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (margem.rodando || f) relogio",
+   "para": "if (margem.rodando && !f) relogio"
+  },
+  {
+   "nome": "tela: a conexão que cai apaga o que estava",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "margem = f && margem && !margem.erro ?",
+   "para": "margem = false ?"
+  },
+  {
+   "nome": "tela: tenta pra sempre",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (f > TENTAR) f = 0;",
+   "para": ""
+  },
+  {
+   "nome": "tela: o 502 do deploy não tenta de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!j) throw passa('o servidor não respondeu');",
+   "para": "if (!j) throw new Error('o servidor não respondeu');"
+  },
+  {
+   "nome": "tela: a 1ª carga não tenta de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (denovo) setTimeout(",
+   "para": "if (false) setTimeout("
   }
  ]
 }

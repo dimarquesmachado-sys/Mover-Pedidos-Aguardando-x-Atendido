@@ -142,9 +142,12 @@ function vMargem(){
       '<span class="n ' + ({ prejuizo: 'ruim', abaixo: 'atencao' }[x.situacao] || 'bom') + '"><i>sobra</i><b>' + reais(x.sobra) + '</b> ' + pct(x.sobra_pct) + '</span></span>' : '<span class="nums">' + n('preço', reais(x.preco)) + '</span><span class="falta">Falta ' + x.falta.map(esc).join(', ') + '.</span>') + '</div>').join('') + '</section>';
   return h + '<p class="nota">O que sobra de 1 unidade no preço de hoje, já com a promoção: preço menos custo, tarifa do ML, frete e imposto. A tarifa é a que o ML responde pra cada anúncio; o frete é o da tabela oficial, no peso que o ML cobrou nas suas vendas. Não entram Ads, afiliados, devolução, embalagem, armazenagem do Full nem a entrega pelo Flex.</p>';
 }
-async function buscarMargem(aviso){
-  try { margem = Object.assign(await pedir('/agentes-margem'), { aviso }); } catch (e) { margem = { erro: 'Não carregou: ' + e.message }; }
-  clearTimeout(relogio); if (margem.rodando) relogio = setTimeout(() => { if (aba === 'margem') buscarMargem(); }, 8000);
+async function buscarMargem(aviso, falhas){
+  let f = 0;
+  try { margem = Object.assign(await pedir('/agentes-margem'), { aviso }); }
+  catch (e) { f = e.passa ? (falhas || 0) + 1 : 0; if (f > TENTAR) f = 0;
+    margem = f && margem && !margem.erro ? Object.assign({}, margem, { aviso: 'Sem conexão agora: tentando de novo…' }) : { erro: 'Não carregou: ' + e.message + (f ? '. Tentando de novo…' : '') }; }
+  clearTimeout(relogio); if (margem.rodando || f) relogio = setTimeout(() => { if (aba === 'margem') buscarMargem(undefined, f); }, 8000);
   if (aba === 'margem') pintar();
 }
 async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-ler', 'POST'); } catch (e) { aviso = e.message; } buscarMargem(aviso); }
@@ -161,15 +164,20 @@ function pintar(){
   $('dias').hidden = !['geral', 'ads'].includes(aba); if (!r) return;
   $('vista').innerHTML = { geral: vGeral, margem: vMargem, ads: vAds, promocoes: vPromo, propostas: vPropostas }[aba](); $('vista').hidden = false;
 }
+/* a conexão que cai (o celular trocou de rede, o deploy reiniciou o servidor) PASSA: a tela tenta de novo sozinha (o dono, 25/12: "Deu failed to
+   fetch, mas logo depois atualizei a pagina aih apareceram"). Resposta de verdade (sem login, erro do servidor com texto) não se repete */
+const TENTAR = 30, passa = (m) => Object.assign(new Error(m), { passa: true });
 async function pedir(rota, metodo){
-  const q = await fetch(MOD + rota, { method: metodo || 'GET', credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); let j = null; try { j = await q.json(); } catch (e) { /* corpo vazio */ }
-  if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
+  let q, j = null; try { q = await fetch(MOD + rota, { method: metodo || 'GET', credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); } catch (e) { throw passa('sem conexão com o servidor'); }
+  try { j = await q.json(); } catch (e) { /* corpo vazio */ }
+  if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j) throw passa('o servidor não respondeu'); if (!j.ok) throw new Error(j.erro || 'o servidor não respondeu'); return j;
 }
 async function buscarFatura(v){ let f; try { f = await pedir('/agentes-fatura?dias=' + dias); } catch (e) { f = { erro: 'Não carregou: ' + e.message }; } if (v === vez) { fatura = f; if (aba === 'ads') pintar(); } }
-async function buscar(){
+async function buscar(falhas){
   const v = ++vez; fatura = null; r = null; $('vista').hidden = true; $('msg').className = 'msg'; $('msg').textContent = 'carregando…'; pintar();
   try { const j = await pedir('/agentes-ler?dias=' + dias); if (v !== vez) return; r = j; $('msg').textContent = ''; pintar(); if (aba === 'ads') buscarFatura(v); }
-  catch (e) { if (v === vez) { $('msg').textContent = 'Não carregou: ' + e.message; $('msg').className = 'msg erro'; } }
+  catch (e) { if (v !== vez) return; const f = e.passa ? (falhas || 0) + 1 : 0, denovo = f > 0 && f <= TENTAR;
+    $('msg').textContent = 'Não carregou: ' + e.message + (denovo ? '. Tentando de novo…' : ''); $('msg').className = 'msg erro'; if (denovo) setTimeout(() => { if (v === vez) buscar(f); }, 8000); }
 }
 document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
   if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if (aba === 'ads' && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.dataset.dias && +b.dataset.dias !== dias) { dias = +b.dataset.dias; buscar(); } });
