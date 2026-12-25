@@ -201,7 +201,7 @@ const _now = Date.now; let desloc = 0; Date.now = () => _now() + desloc;   /* o 
     const presaH = {}; presas.push(presaH); const pH = C.rodarCiclo('H'); await esperaMs(20);
     presaH.resolve([{ id: 777, numero: '777', situacao: { id: 9 }, loja: { id: 1 } }]);
     const rH = await pH;
-    assert.ok(rH.geracao === 16 && rH.total === 1 && lerMan() && lerMan()['777'], 'a dona grava o pedido 777 no manifesto: ' + JSON.stringify(rH) + ' ' + JSON.stringify(lerMan()));
+    assert.ok(rH.geracao === 16 && rH.total === 2 /* (25/12, A019: o 555 sumiu da lista, mas o Bling ainda diz ATENDIDO — fica) */ && lerMan() && lerMan()['777'], 'a dona grava o pedido 777 no manifesto: ' + JSON.stringify(rH) + ' ' + JSON.stringify(lerMan()));
   } catch (e) { falhou = e; }
   finally { console.log = _log; console.error = _err; Date.now = _now; clearTimeout(vigia); }
   if (falhou) { console.error('FALHOU:', falhou.stack || falhou.message); process.exit(1); }
