@@ -81,13 +81,19 @@ const erros = (s) => s.erros.map((e) => e.erro).join(' | ');
     m.ligar(); s = await m.rodar(2);
     assert.deepStrictEqual([m.posts, s.pulados.length], [1, 1], '⚠️ ' + emp + ': a irmã, na rodada seguinte: nada');
     /* ═══ B ═══ */
-    for (const [nome, post] of [['criou e a resposta se perdeu', (criar) => { criar(); throw new Error('ECONNRESET'); }], ['503', (criar, r) => r(503, {})]]) {
+    for (const [nome, post] of [['criou e a resposta se perdeu', (criar) => { criar(); throw new Error('ECONNRESET'); }], ['503', (criar, r) => r(503, {})], ['408', (criar, r) => r(408, {})], ['corpo que quebra no meio', (criar) => { criar(); return { status: 201, headers: { get: () => null }, get json() { throw new Error('quebrou'); } }; }]]) {
       m = M(); m.post = post; s = await m.rodar(1);
       assert.ok(s.criados.length === 0 && /pode ter criado: não tento de novo/.test(erros(s)) && m.tent()['ml:900'].estado === 'incerto', emp + ' ' + nome + ': ' + erros(s));
       m.post = null; const some = m.pedidos.splice(0);   /* a lista ainda não mostra */
       m.ligar(); s = await m.rodar(2);
       assert.ok(m.posts === 1 && /já tentei criar este pedido em \d\d\/\d\d\/\d{4}/.test(erros(s)), '⚠️ ' + emp + ' ' + nome + ': a rodada seguinte (pela irmã, e depois de reiniciar) não tenta de novo: ' + erros(s));
       m.pedidos.push(...some);
+    }
+    /* o Bling aceitou (201) sem dizer o pedido: criou — e a lista que ainda não mostra não faz criar outro (Codex #1883) */
+    for (const corpo of [null, {}, { data: null }, 'x']) {
+      m = M(); m.post = (criar, r) => r(201, corpo); s = await m.rodar(1);
+      assert.deepStrictEqual([s.criados.length, m.tent()['ml:900'].estado], [1, 'criado'], '⚠️ ' + emp + ': 201 com ' + JSON.stringify(corpo) + ' é criado: ' + erros(s));
+      m.ligar(); s = await m.rodar(2); assert.deepStrictEqual([m.posts, s.erros.length], [1, 1], '⚠️ ' + emp + ': e não cria outro');
     }
     /* o processo caiu no meio do envio: ficou 'tentando' */
     m = M(); fs.writeFileSync(path.join(m.dir, '_canario_tentativas.json'), JSON.stringify({ 'ml:900': { em: new Date().toISOString(), vendas: ['1', '2', '900'], estado: 'tentando' } }));

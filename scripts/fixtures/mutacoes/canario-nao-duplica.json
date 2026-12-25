@@ -101,16 +101,34 @@
    "para": "        if (!rp || rp.erro) return { pack: null, ordens: [String(venda)] };"
   },
   {
-   "nome": "n17 queda de rede no POST é recusa certa",
+   "nome": "n17 depois do envio, erro sem recusa libera",
    "arquivo": "lib/importar-pedido-ml.js",
-   "de": "((e && e.message) || e)), { incerto: true }); }",
-   "para": "((e && e.message) || e)), { incerto: false }); }"
+   "de": "e.nadaEscrito = !passo.enviou || e.recusado === true;",
+   "para": "e.nadaEscrito = e.recusado !== false;"
   },
   {
    "nome": "n18 503 no POST é recusa certa",
    "arquivo": "lib/importar-pedido-ml.js",
-   "de": "{ incerto: resp.status >= 500 }",
-   "para": "{ incerto: false }"
+   "de": "resp.status >= 400 && resp.status < 500 && resp.status !== 408",
+   "para": "true"
+  },
+  {
+   "nome": "n19 o 408 é recusa certa",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": " && resp.status !== 408 }",
+   "para": " }"
+  },
+  {
+   "nome": "n20 aceito sem corpo vira erro",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "(await criarPedido(blingToken, payload)) || {};",
+   "para": "(await criarPedido(blingToken, payload));"
+  },
+  {
+   "nome": "n21 a marca do envio não sobe",
+   "arquivo": "lib/importar-pedido-ml.js",
+   "de": "    passo.enviou = true;\n",
+   "para": ""
   }
  ]
 }
