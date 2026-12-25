@@ -19,7 +19,7 @@
   **"Sinal no código"** marca a ficha que um comentário do código ou de um teste cita (`rg A123` no repositório) — confira antes de começar.
 - Fotografia tirada em **23/12/2026** pelos PRs mergeados desde 14/12 nos quatro repositórios. **148 de 354 fichas** têm PR; **206 não têm** (25 delas citadas no código).
 
-## Sem PR ainda — 188 fichas
+## Sem PR ainda — 187 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -75,7 +75,6 @@
 | A154 | P1 | Mover | O deploy pode sair com uma operação HTTP ainda aberta |  |
 | A156 | P1 | Mover | A retomada automática do Full pula a AMB ativa |  |
 | A157 | P1 | Mover | Cancelar a retomada pode devolver sucesso e deixar a série pronta para recomeçar |  |
-| A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade |  |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
 | A164 | P1 | Mover | Resposta ilegível confirma 120 dias sem cancelamentos |  |
 | A165 | P1 | Mover | Erro temporário na leitura pode apagar o histórico de cancelamentos |  |
@@ -212,7 +211,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 166 fichas
+## Tratadas — 167 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -272,6 +271,7 @@
 | A104 | P2 | Mover e Shopee | A coleta deixa 59 segundos sem consulta entre janelas | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A114 | P1 | Mover | Resposta vazia do ML pode apagar a retenção e interromper a revisão | [Mover #1501](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1501) (23/12) |
+| A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A188 | P1 | Mover | Falha na edição diária pode perder o horário original | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A195 | P1 | Expedição e Mover | R07 parcial. Um bipe novo ainda aberto libera o despacho da coleta recusada | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |

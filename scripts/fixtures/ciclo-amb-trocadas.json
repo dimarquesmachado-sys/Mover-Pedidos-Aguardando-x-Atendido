@@ -43,6 +43,7 @@
   "if (!situAtual && Number(r.status) === 404) sumiu = true;",
   "console.log(`[AMBBKP] sync ${id} FALHOU (${r.status}) ${r.raw || ''}`);",
   "const lista = (data && data.data) || [];",
-  "if (aRemover.length > limiteSeguro || atendidos.length === 0 || fullNoLote > 0) {"
+  "if (aRemover.length > limiteSeguro || atendidos.length === 0 || fullNoLote > 0) {",
+  "purgar(man);"
  ]
 }
