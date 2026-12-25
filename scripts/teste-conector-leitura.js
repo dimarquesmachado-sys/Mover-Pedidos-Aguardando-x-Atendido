@@ -320,7 +320,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
       assert.ok(!nomes.includes('estoque_atual'), 'a consulta que vai ao Bling entrou no catálogo — a cota do Bling é da conta');
-      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'saude_do_sistema']));
+      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'saude_do_sistema']));
       assert.ok(OLHOS.FERRAMENTAS.some((f) => f.name === 'estoque_atual'), 'o teste perdeu o sentido: o chat não tem mais `estoque_atual`');
       for (const f of cat) {
         assert.ok(f.description && f.inputSchema && f.inputSchema.type === 'object', f.name);
@@ -372,11 +372,11 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.strictEqual((await K.executar('notas_travadas', { empresa: 'girassol' })).ok, false);
 
       /* só os dois caminhos da lista, e nenhum com escrita */
-      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas']);
+      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas', 'agentes-margem']);
       pedidos.length = 0; responde = () => ({ status: 200, corpo: { ok: true, resultado: {}, travadas: [] } });
       for (const f of K.catalogo()) await K.executar(f.name, { empresa: 'girassol', de: '2026-12-01', ate: '2026-12-02', resolver: '1', acao: 'apagar', pergunta: 'x' });
       for (const [metodo, caminho, corpo] of pedidos) {
-        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
+        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|agentes-margem|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
         if (metodo === 'GET') { assert.strictEqual(corpo, null); assert.ok(!/resolver|acao|pergunta|[?&]q=/.test(caminho), 'o pedido por dentro levou parâmetro que veio do Claude: ' + caminho); }
         else { assert.strictEqual(metodo, 'POST'); assert.deepStrictEqual(Object.keys(corpo), ['consulta', 'entrada', 'sem'], 'o pedido ao chat levou campo que não é de consulta (pergunta, ação…)'); assert.ok(corpo.consulta !== 'estoque_atual'); }
       }
@@ -428,6 +428,33 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
         assert.deepStrictEqual(await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-02' }), { ok: false, empresa: 'ambtotal', erro: 'a loja não respondeu a consulta (HTTP 500): Supabase não configurado' });
         responde = () => ({ status: 200, corpo: { ok: true } });
         assert.strictEqual((await K.executar('pedidos_do_periodo', { empresa: 'amb', de: '2026-12-01', ate: '2026-12-02' })).ok, false);
+      }
+      /* 25/12: a margem de cada anúncio do ML — a aba Margem dos agentes, só GET, sem disparar leitura */
+      {
+        const lin = (i, situacao, extra) => Object.assign({ sku: 'SK' + i, anuncio: 'MLB' + (1000000 + i), titulo: 'T' + i, foto: 'https://http2.mlstatic.com/x.jpg', preco: 50, ok: situacao !== 'sem_conta', situacao, sobra: i }, extra);
+        const M = (x) => Object.assign({ ok: true, autorizada: true, rodando: false, tentativa: { inicio: '2026-12-23T06:00:00Z', erro: null }, piso_pct: 5, dia: '2026-12-23', lido_em: '2026-12-23T06:00:00Z', nao_lidos: 0, aliquota: { valor: 8, mes: '2026-12', de_outro_mes: false },
+          resumo: { linhas: 3 }, linhas: [lin(1, 'prejuizo'), lin(2, 'ok'), lin(3, 'sem_conta', { falta: ['o custo do produto'] })] }, x);
+        let corpo = M(); responde = () => ({ status: 200, corpo }); pedidos.length = 0;
+        const ver = (a) => K.executar('margem_por_anuncio', Object.assign({ empresa: 'amb' }, a));
+        const r0 = await ver({ ler: 1 });
+        assert.deepStrictEqual(pedidos, [['GET', '/amb-checkout-offline/agentes-margem', null]], 'a consulta tem que ser um GET só, na rota da aba');
+        assert.deepStrictEqual([r0.ok, r0.disponivel, r0.dia, r0.avisos, r0.total_do_filtro, r0.total_paginas, r0.margem_minima_pct], [true, true, '2026-12-23', [], 3, 1, 5]);
+        assert.ok(r0.anuncios.every((x) => !('foto' in x))); assert.deepStrictEqual(r0.anuncios[2].falta, ['o custo do produto']); assert.ok(corpo.linhas[0].foto, 'a resposta da loja não pode ser mexida');
+        assert.deepStrictEqual((await ver({ situacao: 'prejuizo' })).anuncios.map((x) => x.sku), ['SK1']); assert.deepStrictEqual((await ver({ sku: ' sk2 ' })).anuncios.map((x) => x.sku), ['SK2']);
+        /* o que faz o número não ser o de agora é dito */
+        corpo = M({ dia: '2026-12-22', tentativa: { inicio: 'x', erro: 'respondeu 429' }, nao_lidos: 2, piso_pct: null, aliquota: { valor: 8, mes: '2026-11', de_outro_mes: true } });
+        { const a = (await ver()).avisos; assert.strictEqual(a.length, 5); for (const [i, re] of [/dia 2026-12-22, não de hoje/, /última leitura falhou \(respondeu 429\)/, /^2 anúncio/, /usa o de 2026-11/, /Não há margem mínima/].entries()) assert.ok(re.test(a[i]), a[i]); }
+        corpo = M({ rodando: true, tentativa: { inicio: 'x', erro: 'velho' } }); assert.deepStrictEqual((await ver()).avisos, [], 'com a leitura rodando, a falha antiga não é a última');
+        /* sem foto: diz por quê, nunca lista vazia */
+        corpo = M({ dia: null, linhas: [], resumo: null }); { const x = await ver(); assert.deepStrictEqual([x.ok, x.disponivel, x.anuncios], [true, false, undefined]); assert.ok(/ainda não foram lidos/.test(x.motivo)); }
+        corpo = M({ dia: null, linhas: [], autorizada: false }); assert.ok(/não está liberada/.test((await ver()).motivo));
+        /* páginas */
+        corpo = M({ linhas: Array.from({ length: CONS.ANUNCIOS_POR_PAGINA + 1 }, (_, i) => lin(i, 'ok')) });
+        assert.deepStrictEqual([(await ver()).anuncios.length, (await ver()).total_paginas], [CONS.ANUNCIOS_POR_PAGINA, 2]); assert.deepStrictEqual((await ver({ pagina: 2 })).anuncios.map((x) => x.sku), ['SK' + CONS.ANUNCIOS_POR_PAGINA]);
+        assert.strictEqual((await ver({ pagina: 3 })).ok, false);
+        /* pedido inválido não chega à loja; loja que falha ou responde sem a lista: ok:false */
+        pedidos.length = 0; for (const a of [{ situacao: 'ruim' }, { pagina: 0 }, { pagina: 'x' }, { empresa: 'outra' }]) assert.strictEqual((await ver(a)).ok, false, JSON.stringify(a)); assert.strictEqual(pedidos.length, 0);
+        corpo = { ok: true }; assert.strictEqual((await ver()).ok, false); responde = () => ({ status: 500, corpo: { ok: false, erro: 'x' } }); assert.deepStrictEqual(await ver(), { ok: false, empresa: 'ambtotal', erro: 'a loja não respondeu a consulta (HTTP 500): x' });
       }
       assert.throws(() => CONS.criar({ empresas }), /falta chamar/);
     }
