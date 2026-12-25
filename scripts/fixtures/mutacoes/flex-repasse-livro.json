@@ -1,0 +1,159 @@
+{
+ "origem": "O repasse do Flex que ainda pode mudar (25/12/2026; auditoria do Codex, item 18)",
+ "_nota": "lib/checkout/flex-repasse-livro.js, flex-repasse-mp.js e a etapa da madrugada",
+ "testes": [
+  "scripts/teste-flex-repasse-livro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 provisório passa por definitivo",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "!!furos && !furos.some((f) => f >= dia && f <= somaDias(dia, LIBERA_ATE_DIAS))",
+   "para": "true"
+  },
+  {
+   "nome": "m2 o relatório cortado conta como dia inteiro",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "sem.push(...a.sem, ...a.parciais);",
+   "para": "sem.push(...a.sem);"
+  },
+  {
+   "nome": "m3 estorno misturado no repasse",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (x.descricao === 'shipping_cancel') s.e += x.debito - x.credito; else",
+   "para": ""
+  },
+  {
+   "nome": "m4 sem dado vira zero",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "repasse: sabe ? s.r / 100 : null",
+   "para": "repasse: s ? s.r / 100 : 0"
+  },
+  {
+   "nome": "m5 disco cheio derruba a rodada",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "catch (e) { estado.erro_livro =",
+   "para": "catch (e) { throw e; estado.erro_livro ="
+  },
+  {
+   "nome": "m6 rodada com erros apaga o período",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "if (opc.completo === true) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "m7 a completa não tira a venda que saiu",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "delete j.vendas[k];\n",
+   "para": "{}\n"
+  },
+  {
+   "nome": "m8 dia fora do período sai junto",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "j.vendas[k].dia >= de && ",
+   "para": ""
+  },
+  {
+   "nome": "m9 definitiva é conferida pra sempre",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": " && x.estado !== 'final'",
+   "para": ""
+  },
+  {
+   "nome": "m10 extrato que falhou passa calado",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "if (leitor.estado.erro) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m11 o livro muda sem o histórico mudar",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "mudou.add(x.dia); mudaram++; continue; }",
+   "para": "mudou.add(x.dia); mudaram++; Object.assign(x, n); mexidos.add(x.dia.slice(0, 7)); continue; }"
+  },
+  {
+   "nome": "m12 dinheiro que mudou não refaz",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "mudou.add(x.dia); mudaram++;",
+   "para": "mudaram++;"
+  },
+  {
+   "nome": "m13 refaz a cada liberação",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "!espera.get(d) || ",
+   "para": "true || "
+  },
+  {
+   "nome": "m14 espera pra sempre",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "|| d <= mais(hoje, -JUNTA_DIAS)",
+   "para": ""
+  },
+  {
+   "nome": "m15 dia sem livro fica como está",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "!infoDe(d).lido && ",
+   "para": "false && "
+  },
+  {
+   "nome": "m16 sem descanso",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "filter(pode).",
+   "para": ""
+  },
+  {
+   "nome": "m17 7 falhas e some",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "&& Date.parse(i.tentado) > agora - DESCANSO_DIAS * 86400000",
+   "para": ""
+  },
+  {
+   "nome": "m18 quem falhou trava a fila",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "String(infoDe(a).tentado || '').localeCompare(String(infoDe(b).tentado || '')) || ",
+   "para": ""
+  },
+  {
+   "nome": "m19 com_erros conta como refeito",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "'com_erros', ",
+   "para": ""
+  },
+  {
+   "nome": "m20 atropela a rodada do dono",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "if (o.ocupado && o.ocupado())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 falha não acusa",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "  if (falhas) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "m22 mais de 3 por noite",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "todos.slice(0, POR_NOITE)",
+   "para": "todos"
+  },
+  {
+   "nome": "m23 sem token vira erro",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "if (!F.tokenDe(o)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m24 a madrugada não tem a etapa",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('repasse do Flex do Mercado Livre'",
+   "para": "if (false) await etapa('repasse do Flex do Mercado Livre'"
+  },
+  {
+   "nome": "m25 buraco antes da venda segura pra sempre",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "f >= dia && f <= somaDias",
+   "para": "f <= somaDias"
+  }
+ ]
+}
