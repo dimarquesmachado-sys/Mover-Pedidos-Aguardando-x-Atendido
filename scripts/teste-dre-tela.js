@@ -28,7 +28,7 @@ function abrirTela(busca) {
   const els = {}, pedidos = [];
   const el = (id) => els[id] || (els[id] = { id, textContent: '', innerHTML: '', className: '', hidden: false, inert: false, disabled: false, at: {}, setAttribute(k, v) { this.at[k] = v; }, append() {}, after() {} });
   const doc = { getElementById: el, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
-  const fetch = (u, o) => new Promise((ok, nao) => { const p = { u, chave: o.headers['x-admin-key'], volta: (c, st) => ok({ ok: !st, status: st || 200, json: async () => c }), nao }; pedidos.push(p); });
+  const fetch = (u, o) => /dre-lembretes-ler/.test(u) ? Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true, hoje: '2026-12-25', itens: [] }) }) : new Promise((ok, nao) => { const p = { u, chave: o.headers['x-admin-key'], volta: (c, st) => ok({ ok: !st, status: st || 200, json: async () => c }), nao }; pedidos.push(p); });
   const T = new Function('document', 'window', 'location', 'history', 'fetch', fonte + '\nreturn { linhasDoMes, foraDaSoma, variacao, noOutro, acao, tocou, abrir, ver: () => ({ mes, atual, ano, aberto }) };')(doc, {}, { search: busca || '', pathname: '/g/dre' }, { replaceState() {} }, fetch);
   return { T, els, pedidos };
 }
