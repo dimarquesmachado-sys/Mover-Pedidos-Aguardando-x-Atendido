@@ -2434,11 +2434,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var _meuGen = ++_gradeGen;
     gradeTemAlteracao = false;   /* grade nova nasce sem alteracao (a marca da grade anterior, ja salva, nao vale pra esta) */
     gradeFotos = fotos || {};
+    _categorias = null;
     gradeLojaML = (typeof esteiraLojaML === 'function') ? esteiraLojaML(cacheLojas) : null;   /* 2.1.40: a coluna do ML (simulacao) */
     _cadastros = {};
     gradeAbertas = {};
 
-    GRADE_MK_TODOS = cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; });
+    GRADE_MK_TODOS = esteiraOrdemDasLojas(cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; }));
     gradeMkOcultos = await lerMkOcultos();
     /* Codex #269 r3: a chamada ANTIGA podia retomar aqui depois da nova, resetar a seleção
        e trocar o overlay já renderizado — deixando um "carregando" eterno na tela. */
@@ -2586,7 +2587,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     titulo.textContent = 'Marketplaces na grade';
     titulo.style.cssText = 'font-weight:600;font-size:12px;margin-bottom:8px;color:#e7e9ee';
     painelCfg.appendChild(titulo);
-    GRADE_MK_TODOS.concat(gradeLojaML ? [gradeLojaML.texto] : []).forEach(function (mk) {
+    (gradeLojaML ? [gradeLojaML.texto] : []).concat(GRADE_MK_TODOS).forEach(function (mk) {
       var lin = document.createElement('label');
       lin.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#c9cdd6;cursor:pointer';
       var chk = document.createElement('input');
@@ -2752,7 +2753,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           '<button id="gAcLimparOrigem" title="Tirar a origem (nenhum produto fica como modelo)" style="display:none;cursor:pointer;border:1px solid #363c4a;border-radius:5px;background:#1e222c;color:#c9cdd6;padding:5px 8px;font-size:12px">\u2715 tirar origem</button>' +
           '<button id="gAcColar" disabled style="cursor:pointer;border:1px solid #2ea043;border-radius:5px;background:#2ea043;color:#fff;font-weight:600;padding:5px 12px;font-size:12px;opacity:.4">\u2b07 colar nos marcados</button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      (typeof esteiraCardDoLucro === 'function' ? esteiraCardDoLucro(estiloBloco, estiloTitBloco, estiloLinBloco, inpStyle) : '') +   /* 2.1.43: 3 · Preço pelo lucro (ct-esteira-preco.js) */
+      (typeof ESTEIRA_MARGEM_LEGENDA === 'string' ? '<div id="gradeLegenda" style="' + estiloBloco + ';display:block;padding:7px 12px;font-size:11.5px;line-height:1.5;color:#c9cdd6;white-space:normal;max-width:560px">' + ESTEIRA_MARGEM_LEGENDA + '</div>' : '');
 
     var wrap = document.createElement('div');
     wrap.id = 'gradeWrap';
@@ -2767,6 +2770,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     // ligar acoes
     document.getElementById('gAcColar').addEventListener('click', colarOrigemNosMarcados);
     document.getElementById('gAcAplicar').addEventListener('click', aplicarReajusteMarcados);
+    var btLucro = document.getElementById('gAcLucroBt');
+    if (btLucro) { btLucro.addEventListener('click', preencherPeloLucro); document.getElementById('gAcLucro').addEventListener('keydown', function (e) { if (e.key === 'Enter') preencherPeloLucro(); }); }
     document.getElementById('gAcMk').addEventListener('click', abrirSeletorMkAlvo);
     document.getElementById('gAcDefOrigem').addEventListener('click', function () {
       gradeModoOrigem = !gradeModoOrigem;
@@ -2833,7 +2838,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function textoMargem(custo, preco) {
     if (preco == null || custo == null) return '';
     var m = (preco - custo) / preco * 100;
-    return 'sem taxas ' + m.toFixed(0) + '%';   /* 2.1.40 (o dono: "o q é esse 73% verde"): so preco - custo */
+    return 'sem tabela de taxas';   /* 2.1.40 (o dono: "o q é esse 73% verde"): so preco - custo */
   }
 
   function renderGrade() {
@@ -2895,7 +2900,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var thead = '<tr><th class="g-chk"><input type="checkbox" id="gChkTodos" title="Marcar/desmarcar todos"></th><th class="g-sku">SKU</th><th class="g-prod">Produto</th><th class="g-custo">Custo</th>';
     var comML = !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && typeof esteiraColunaMLHtml === 'function';   /* 2.1.40 */
     if (comML) thead += ESTEIRA_ML_CABECALHO;
-    GRADE_MK.forEach(function (mk) { thead += '<th class="mk">' + escId(mk) + '<br><span style="font-weight:400;color:#6b7280;font-size:10px">pre\u00e7o \u00b7 margem \u00b7 categoria</span></th>'; });
+    GRADE_MK.forEach(function (mk) { thead += '<th class="mk">' + escId(mk) + '<br><span style="font-weight:400;color:#6b7280;font-size:10px">pre\u00e7o \u00b7 lucro \u00b7 categoria</span></th>'; });
     thead += '<th style="text-align:center">A\u00e7\u00f5es</th></tr>';
 
     var rows = '';
@@ -2967,7 +2972,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ligarEdicaoGrade();
     if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem,
       mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); },
-      codigoDaCategoria: codigoMLDaCategoria, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
+      codigoDaCategoria: codigoMLDaCategoria, motivoDaCategoria: function () { return _categorias ? _categorias.motivo() : ''; }, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
     montarDetalhes(wrap);
     margemDeVerdadeNaGrade(wrap);   /* 2.1.38: a MC em R$ e % de cada célula, vinda do servidor */
     atualizarContadorAcoes();
@@ -2990,9 +2995,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
      categoria do produto): produto novo nao esta na planilha guardada no servidor. Sem o cadastro, vai como antes. */
   function mandarMargem(msg) {
     var row = gradeDados.filter(function (r) { return r.sku === msg.sku; })[0];
-    return (row ? cadastroDaLinha(row) : Promise.resolve({})).then(function (c) {
-      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, nome: c.nome || (row && row.nome) };
-      if (msg.precos && msg.precos.ml && !msg.categoria_ml && c.catML) msg.categoria_ml = c.catML;
+    return (row ? cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml)) : Promise.resolve({})).then(function (c) {
+      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || (row && row.nome) };
+      if (c.catML) msg.categoria_ml = c.catML;   /* só vem quando foi pedida, ali em cima: conta do ML sem categoria escolhida */
       return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
     });
   }
@@ -3006,27 +3011,34 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     p.catch(function () { if (_cadastros[idp] === eu) delete _cadastros[idp]; });   /* a falha nao fica guardada */
     return p;
   }
-  /* a categoria do ML ligada a categoria do produto: a tela Categorias de produtos > carrinho > MLIVRE > "ID na loja". '' = nao achou */
-  function categoriaMLDoCadastro(idCategoria) {
-    if (!gradeLojaML || !/^\d+$/.test(gradeLojaML.idLoja) || !/^[1-9]\d*$/.test(String(idCategoria || ''))) return Promise.resolve('');
-    return fetch('https://www.bling.com.br/Api/v3/categorias/lojas?idLoja=' + gradeLojaML.idLoja + '&idCategoriaProduto=' + idCategoria, { method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return esteiraCategoriaDoCadastro(j, gradeLojaML.idLoja, idCategoria); }).catch(function () { return ''; });
+  /* a categoria do ML ligada a do produto (Categorias de produtos > carrinho > MLIVRE > "ID na loja"). '' = nao tem, ou nao deu pra ler
+     (o motivo em `_categorias.motivo()`). 2.1.42: a lista inteira, com o servidor de reserva (ct-esteira-categorias.js) */
+  var _categorias = null;
+  function categoriaMLDoCadastro(idCategoria, nome) {
+    if (!gradeLojaML) return Promise.resolve('');
+    if (!_categorias) _categorias = criarEsteiraCategorias({ idLoja: gradeLojaML.idLoja, agora: Date.now,
+      pagina: function (n) { return fetch('https://www.bling.com.br/Api/v3/categorias/lojas?pagina=' + n + '&limite=100', { method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { if (!r.ok) throw new Error('respondeu ' + r.status); return r.json(); }); },
+      servidor: function () { return new Promise(function (ok) { chrome.runtime.sendMessage({ tipo: 'TB_CATEGORIAS_ML' }, function (r) { void chrome.runtime.lastError; ok(r || null); }); }); } });
+    return _categorias.codigo(idCategoria, nome).catch(function () { return ''; });
   }
   /* a categoria escolhida na coluna do ML -> o codigo dela no ML: o id da lista, se ja e codigo do ML; senao, o "ID na loja" no Bling */
   function codigoMLDaCategoria(nome) {
     var c = catMLDaCategoria(gradeLojaML.texto, nome);
     if (c) return Promise.resolve(c);
     var x = (gradeCats[gradeLojaML.texto] || []).filter(function (k) { return k.nome === nome; })[0];
-    return categoriaMLDoCadastro(x && x.id);
+    return categoriaMLDoCadastro(x && x.id, nome);
   }
-  function cadastroDaLinha(row) {
-    var lido = lerProdutoV3(row.idp).then(function (d) {
+  /* 2.1.43 (Codex): o produto e a categoria do ML esperam SEPARADOS — a lista de categorias demorando jogava fora o custo e o peso ja lidos, ate
+     nas contas da Shopee e do Magalu, que nem usam a categoria. `comML`: so quem vai fazer a conta do Mercado Livre espera por ela */
+  function cadastroDaLinha(row, comML) {
+    var ate = function (p, ms, senao) { return Promise.race([p.catch(function () { return senao; }), new Promise(function (ok) { setTimeout(function () { ok(senao); }, ms); })]); };
+    return ate(lerProdutoV3(row.idp).then(function (d) {
       var c = custoDoProdutoV3(d), kg = Number(d && d.pesoBruto);
-      return categoriaMLDoCadastro(d && d.categoria && d.categoria.id).then(function (cat) {
-        return { custo: c.custo, peso_g: kg > 0 ? Math.round(kg * 1000) : null, nome: (d && typeof d.nome === 'string') ? d.nome : '', catML: cat };
-      });
-    }).catch(function () { return {}; });
-    return Promise.race([lido, new Promise(function (ok) { setTimeout(function () { ok({}); }, 8000); })]);
+      return { custo: c.custo, peso_g: kg > 0 ? Math.round(kg * 1000) : null, cm3: esteiraVolumeCm3(d && d.dimensoes), nome: (d && typeof d.nome === 'string') ? d.nome : '', idCat: d && d.categoria && d.categoria.id };
+    }), 8000, {}).then(function (c) {
+      return !comML || !c.idCat ? c : ate(categoriaMLDoCadastro(c.idCat), 40000, '').then(function (cat) { return Object.assign({ catML: cat }, c); });
+    });
   }
   /* 2.1.40 — as margens abertas embaixo da linha (ct-esteira-calc.js). `gradeAbertas` e por produto: sobrevive ao redesenho da grade */
   var gradeAbertas = {}, _detalhes = {};
@@ -3389,6 +3401,35 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var sinal = (tipo.indexOf('up') !== -1) ? '+' : '-';
     var unid = (tipo.indexOf('pct') !== -1) ? '%' : ' R$';
     gradeAviso('Reajuste ' + sinal + val + unid + ' aplicado em ' + marcados.length + ' produto(s) (' + alvoPreco + '). Revise as margens e salve.');
+  }
+
+  /* 2.1.43 — o card "3 · Preco pelo lucro": a conta e do servidor, a escolha de produtos e lojas e do ct-esteira-preco.js. A grade fica travada
+     enquanto calcula (senao o preco digitado no meio seria trocado sem aviso). */
+  async function preencherPeloLucro() {
+    var alvo = esteiraAlvoDoLucro(document.getElementById('gAcLucro').value);
+    var linhas = Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
+    if (alvo == null) { gradeAviso('Digite o lucro minimo, de 1 a 90 (por exemplo, 30).'); return; }
+    if (!linhas.length) { gradeAviso('Marque os produtos (checkbox) para calcular o preco.'); return; }
+    var ger = _gradeGen, vale = function () { return ger === _gradeGen && !!gradeOverlay; };
+    gradeTravar(true); gradeAviso('Calculando o preco de ' + linhas.length + ' produto(s)...');
+    var r = null;
+    try {
+      r = await esteiraPreencherPeloLucro({ alvo: alvo, linhas: linhas, lojas: mkAlvoLista(), canalDe: esteiraCanalDoMarketplace, vale: vale,
+        comML: !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && !Object.keys(gradeMkAlvo).some(function (k) { return gradeMkAlvo[k]; }),
+        andou: function (i, n) { if (vale()) gradeAviso('Calculando o preco: ' + i + ' de ' + n + '...'); },
+        pedir: function (row, a, canais) {
+          return cadastroDaLinha(row, canais.indexOf('ml') >= 0 && !(row.ml && row.ml.catML)).then(function (c) {
+            var msg = { tipo: 'TB_PRECO_PELA_MARGEM', sku: row.sku, alvo: a, canais: canais, categoria_ml: (row.ml && row.ml.catML) || c.catML || '',
+              cadastro: { custo: (c.custo != null) ? c.custo : row.custo, peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || row.nome } };
+            return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (x) { void chrome.runtime.lastError; ok(x || null); }); } catch (e) { ok(null); } });
+          });
+        } });
+    } catch (e) { r = null; }
+    if (!vale()) return;
+    gradeTravar(false);
+    if (!r) { gradeAviso('Nao consegui calcular os precos. Tente de novo.'); return; }
+    if (r.preenchidos) { marcarAlteracaoGrade(); renderGrade(); atualizarBtnSalvarGrade(); atualizarContadorAcoes(); }
+    gradeAviso(esteiraResumoDoLucro(r, alvo));
   }
 
   function abrirSeletorMkAlvo() {

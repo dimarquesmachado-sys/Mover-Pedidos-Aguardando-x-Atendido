@@ -38,13 +38,13 @@
   {
    "nome": "o servidor da instalação é ignorado",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "tbMargemUrl(cfg.tb_servidor || HOST_PADRAO,",
-   "para": "tbMargemUrl(HOST_PADRAO,"
+   "de": "var url = montar(cfg.tb_servidor || HOST_PADRAO,",
+   "para": "var url = montar(HOST_PADRAO,"
   },
   {
    "nome": "o 404 não é explicado",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "    if (r.status === 404) return { ok: false, motivo: 'a ADMIN_KEY da Central não foi aceita (ou o servidor ainda não tem a calculadora)' };\n",
+   "de": "    if (r.status === 404) return { ok: false, motivo: 'a ADMIN_KEY da Central não foi aceita (ou o servidor ainda não tem ' + nao404 + ')' };\n",
    "para": ""
   },
   {
@@ -350,13 +350,13 @@
   {
    "nome": "2.1.39 a categoria prevista sai sem o ≈",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + (tipo ? '' : letra + ' ')",
    "para": "letra"
   },
   {
    "nome": "2.1.39 a do cadastro leva o ≈",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "(c.categoria_prevista ? '\\u2248' : '') + letra",
+   "de": "(c.categoria_prevista ? '\\u2248' : '') + (tipo ? '' : letra + ' ')",
    "para": "(c.sem_anuncio ? '\\u2248' : '') + letra"
   },
   {
@@ -436,24 +436,6 @@
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
    "de": "    if (/custo/.test(t)) return ' sem custo';\n",
    "para": ""
-  },
-  {
-   "nome": "2.1.40 a categoria de outra loja vale",
-   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "String(x.loja.id) !== String(idLoja) ||",
-   "para": "false ||"
-  },
-  {
-   "nome": "2.1.40 a de outra categoria vale",
-   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "|| String(x.categoriaProduto.id) !== String(idCategoria)",
-   "para": ""
-  },
-  {
-   "nome": "2.1.40 código que não é do ML vale",
-   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "if (/^ML[A-Z]\\d{1,12}$/.test(c) && ach",
-   "para": "if (c && ach"
   },
   {
    "nome": "2.1.40 o cadastro não vai pro servidor",

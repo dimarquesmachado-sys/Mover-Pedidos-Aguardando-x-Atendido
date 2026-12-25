@@ -260,14 +260,14 @@
   {
    "nome": "a categoria do cadastro passa por cima da escolhida",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "if (msg.precos && msg.precos.ml && !msg.categoria_ml && c.catML)",
-   "para": "if (msg.precos && msg.precos.ml && c.catML)"
+   "de": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml))",
+   "para": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml))"
   },
   {
    "nome": "a categoria do ML vai pra outro canal",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "if (msg.precos && msg.precos.ml && !msg",
-   "para": "if (!msg"
+   "de": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml))",
+   "para": "cadastroDaLinha(row, !msg.categoria_ml)"
   },
   {
    "nome": "o peso vai em kg",
@@ -356,7 +356,7 @@
   {
    "nome": "o id do Bling não é resolvido",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "return categoriaMLDoCadastro(x && x.id);",
+   "de": "return categoriaMLDoCadastro(x && x.id, nome);",
    "para": "return Promise.resolve('');"
   },
   {

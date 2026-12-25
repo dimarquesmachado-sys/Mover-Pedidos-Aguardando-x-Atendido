@@ -151,13 +151,13 @@
   {
    "nome": "j16 a ajuda carrega depois da Esteira",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "        \"ct-esteira-ajuda.js\",\n        \"ct-esteira-tela.js\",\n        \"ct-esteira-margem.js\",\n        \"ct-esteira-ml.js\",\n        \"ct-esteira-calc.js\",\n        \"ct-esteira-aba.js\",\n        \"ct-esteira-estoque.js\",\n        \"ct-esteira.js\"",
-   "para": "        \"ct-esteira-tela.js\",\n        \"ct-esteira-margem.js\",\n        \"ct-esteira-ml.js\",\n        \"ct-esteira-calc.js\",\n        \"ct-esteira-aba.js\",\n        \"ct-esteira-estoque.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-ajuda.js\""
+   "de": "        \"ct-esteira-ajuda.js\",\n        \"ct-esteira-tela.js\",\n        \"ct-esteira-margem.js\",\n        \"ct-esteira-ml.js\",\n        \"ct-esteira-calc.js\",\n        \"ct-esteira-aba.js\",\n        \"ct-esteira-estoque.js\",\n        \"ct-esteira-categorias.js\",\n        \"ct-esteira-preco.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira-tela.js\",\n        \"ct-esteira-margem.js\",\n        \"ct-esteira-ml.js\",\n        \"ct-esteira-calc.js\",\n        \"ct-esteira-aba.js\",\n        \"ct-esteira-estoque.js\",\n        \"ct-esteira-categorias.js\",\n        \"ct-esteira-preco.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-ajuda.js\""
   },
   {
    "nome": "j17 a versão da Toolbox não sobe",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.41\"",
+   "de": "\"version\": \"2.1.43\"",
    "para": "\"version\": \"2.1.34\""
   }
  ]

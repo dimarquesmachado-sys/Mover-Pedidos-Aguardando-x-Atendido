@@ -1,0 +1,302 @@
+{
+ "origem": "Toolbox 2.1.43 (25/12/2026): o preço pelo lucro e o lucro com nome na grade",
+ "testes": [
+  "scripts/teste-preco-pela-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "arredonda pra baixo",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "Math.ceil((c - 90) / 100)",
+   "para": "Math.floor((c - 90) / 100)"
+  },
+  {
+   "nome": "o De com 20%",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "ACRESCIMO_DO_DE = 0.30",
+   "para": "ACRESCIMO_DO_DE = 0.20"
+  },
+  {
+   "nome": "o De em qualquer final",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "while (Math.floor(n) % 5 !== 4) n",
+   "para": "while (false) n"
+  },
+  {
+   "nome": "aceita lucro absurdo",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "n >= ALVO_MIN && n <= ALVO_MAX",
+   "para": "n >= 0"
+  },
+  {
+   "nome": "ML: vale o Clássico",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "return r.premium || {",
+   "para": "return r.classico || {"
+  },
+  {
+   "nome": "canal sem tabela ganha preço da Shopee",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "else if (canal === 'shopee' || canal === 'tiktok') out",
+   "para": "else if (true) out"
+  },
+  {
+   "nome": "sem custo segue",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": ": !(custo > 0) ? 'custo' : null",
+   "para": ": null"
+  },
+  {
+   "nome": "a rota aceita lucro torto",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (p === ROTA_PRECO && (alvoOk(q.get('alvo')) == null || !canais.length))",
+   "para": "if (p === ROTA_PRECO && !canais.length)"
+  },
+  {
+   "nome": "a rota não lê o cofre pro Magalu",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": " || (p === ROTA_PRECO && canais.includes('magalu')) ?",
+   "para": " ?"
+  },
+  {
+   "nome": "o fundo manda lucro torto",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "!(a >= 1 && a <= 90)",
+   "para": "!(a > -1)"
+  },
+  {
+   "nome": "o fundo manda canal desconhecido",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": ".filter(function (c) { return CANAIS.indexOf(c) >= 0; });",
+   "para": ";"
+  },
+  {
+   "nome": "o fundo não atende",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": " && msg.tipo !== 'TB_PRECO_PELA_MARGEM')) return false;",
+   "para": ")) return false;"
+  },
+  {
+   "nome": "preenche loja sem vínculo",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (!c || (!c.vinc && !c.ativar)) return;",
+   "para": "if (!c) return;"
+  },
+  {
+   "nome": "não diz a loja sem tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (out.semTabela.indexOf(mk) < 0) out.semTabela.push(mk); return;",
+   "para": "return;"
+  },
+  {
+   "nome": "troca o De pelo Por",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "c.preco = x.preco_de; c.promo = x.preco_por;",
+   "para": "c.preco = x.preco_por; c.promo = x.preco_de;"
+  },
+  {
+   "nome": "não marca pra salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (c.vinc) c.alterado = true;",
+   "para": ""
+  },
+  {
+   "nome": "aceita De menor que o Por",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": " || !(x.preco_de >= x.preco_por)",
+   "para": ""
+  },
+  {
+   "nome": "preenche a grade velha",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (!amb.vale()) { out.cancelado = true; return; }",
+   "para": ""
+  },
+  {
+   "nome": "categoria sem código segue no ML",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (linha.ml.semCodigo) out.fora.push(",
+   "para": "if (false) out.fora.push("
+  },
+  {
+   "nome": "o motivo some",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "out.fora.push(nome + ': ' + ((r && r.motivo)",
+   "para": "void (nome + ': ' + ((r && r.motivo)"
+  },
+  {
+   "nome": "não trava a grade",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    gradeTravar(true); gradeAviso('Calculando",
+   "para": "    gradeAviso('Calculando"
+  },
+  {
+   "nome": "não destrava",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (!vale()) return;\n    gradeTravar(false);",
+   "para": "    if (!vale()) return;"
+  },
+  {
+   "nome": "mexe na grade nova",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (!vale()) return;\n    gradeTravar(false);",
+   "para": "    gradeTravar(false);"
+  },
+  {
+   "nome": "não marca que mudou",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (r.preenchidos) { marcarAlteracaoGrade();",
+   "para": "if (r.preenchidos) {"
+  },
+  {
+   "nome": "a categoria lenta apaga o custo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return !comML || !c.idCat ? c : ate(categoriaMLDoCadastro(c.idCat), 40000, '')",
+   "para": "return !comML || !c.idCat ? c : categoriaMLDoCadastro(c.idCat)"
+  },
+  {
+   "nome": "todo canal espera a categoria",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "return !comML || !c.idCat ? c :",
+   "para": "return !c.idCat ? c :"
+  },
+  {
+   "nome": "o lucro sem nome",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "{content:\"LUCRO (MC)\";",
+   "para": "{content:\"\";"
+  },
+  {
+   "nome": "o prejuízo chamado de lucro",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "content:\"PREJU\\u00cdZO (MC)\"",
+   "para": "content:\"LUCRO (MC)\""
+  },
+  {
+   "nome": "Clássico e Premium trocados",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "::before{content:\"CL\\u00c1SSICO",
+   "para": "::before{content:\"PREMIUM"
+  },
+  {
+   "nome": "aceita menos que o pedido",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "c.mc_pct >= o.alvo }, c)",
+   "para": "c.mc_pct >= o.alvo - 1 }, c)"
+  },
+  {
+   "nome": "pula preços",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "n <= SEM_FAIXA; n = (cent(n) + 100) / 100)",
+   "para": "n <= SEM_FAIXA; n = (cent(n) + 500) / 100)"
+  },
+  {
+   "nome": "a falta vira não achei",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "if (!c.ok) return { ok: false, falta: c.falta }; if (c.serve) return pronto(n, c);",
+   "para": "if (c.serve) return pronto(n, c);"
+  },
+  {
+   "nome": "divide ao meio onde a taxa muda",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "SEM_FAIXA = 600",
+   "para": "SEM_FAIXA = 40"
+  },
+  {
+   "nome": "testa um a um até o fim",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "SEM_FAIXA = 600",
+   "para": "SEM_FAIXA = 99000"
+  },
+  {
+   "nome": "não vê que nem o teto serve",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": " if (!fim.serve) return naoDa(o.alvo);",
+   "para": ""
+  },
+  {
+   "nome": "para um antes",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "else lo = m + 1;",
+   "para": "else lo = m + 2;"
+  },
+  {
+   "nome": "custo acima do teto",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "  if (lo > hi) return naoDa(o.alvo);\n",
+   "para": ""
+  },
+  {
+   "nome": "a promoção continua marcada pra apagar",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": " c.promoLimpar = false;",
+   "para": ""
+  },
+  {
+   "nome": "ML: devolve o preço que não confere",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "  return { ok: false, falta: ['não fechei",
+   "para": "  return { ok: true, preco_por: n, preco_de: n, falta: ['não fechei"
+  },
+  {
+   "nome": "ML: pergunta sem parar",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "PASSOS = 12",
+   "para": "PASSOS = 40"
+  },
+  {
+   "nome": "ML: aceita menos que o pedido",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
+   "para": "    if (c.mc_pct >= o.alvo - 1) return pronto(n, c);\n    naoServe"
+  },
+  {
+   "nome": "ML: repete a pergunta",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    naoServe.add(n);\n",
+   "para": ""
+  },
+  {
+   "nome": "ML: esquece a parte fixa",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "fixas[n < PISO ? 0 : 1] = fixa;",
+   "para": ""
+  },
+  {
+   "nome": "ML: a parte fixa de baixo vale pra cima",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "fixa: fixas[p < PISO ? 0 : 1]",
+   "para": "fixa: fixa"
+  },
+  {
+   "nome": "ML: a tarifa fixa conta como percentual",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "(c.componentes.tarifa - fixa) / n * 100",
+   "para": "c.componentes.tarifa / n * 200"
+  },
+  {
+   "nome": "ML: a falha vira preço",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "    if (!c.ok) return { ok: false, falta: c.falta };\n    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe",
+   "para": "    if (c.mc_pct >= o.alvo) return pronto(n, c);\n    naoServe"
+  },
+  {
+   "nome": "ML: o frete da 1ª faixa vale pra todas",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const f = freteEm(preco);",
+   "para": "const f = freteEm(79);"
+  },
+  {
+   "nome": "ML: a previsão ignora o peso",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "MLM.freteDaTabela({ pesoG: e.pesoG, preco, nivel: l.nivel, logistica: ref.logistica, rapido })",
+   "para": "MLM.freteDaTabela({ pesoG: 100, preco, nivel: l.nivel, logistica: ref.logistica, rapido })"
+  },
+  {
+   "nome": "ML: a previsão ignora a reputação",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "preco, nivel: l.nivel, logistica: ref.logistica, rapido }));",
+   "para": "preco, nivel: '5_green', logistica: ref.logistica, rapido }));"
+  }
+ ]
+}

@@ -64,7 +64,7 @@ const TK = 'abcdefghij0123456789', PLANO = [{ idp: '101', sku: 'A', itens: [{}] 
     acabar.erro(new Error('o robô caiu')); await volta(); assert.strictEqual((await g.pedirSalvar(TK2, PLANO, 'salvar')).ok, true, 'a vaga volta mesmo com falha');
     acabar.ok(); await volta(); m.falhar(/resposta/); const p = g.pedirSalvar(TK, PLANO, 'salvar'); await volta(); await m.andar(A.ESPERA_MS); await p; m.falhar(null); assert.strictEqual((await g.pedirSalvar(TK, PLANO, 'salvar')).ok, true, 'a resposta que não saiu também solta a vaga'); }
   /* a grade não aceita edição enquanto espera (e, aceita, não destrava) */
-  assert.ok(/_salvandoNaLista = true;\n\s*gradeTravar\(true\);/.test(ct) && /if \(!rs\.ok\) \{ gradeTravar\(false\);/.test(ct) && (ct.match(/gradeTravar\(false\)/g) || []).length === 1);
+  assert.ok(/_salvandoNaLista = true;\n\s*gradeTravar\(true\);/.test(ct) && /if \(!rs\.ok\) \{ gradeTravar\(false\);/.test(ct) && (ct.slice(ct.indexOf('async function salvarGrade(')).match(/gradeTravar\(false\)/g) || []).length === 1);
   { const i = ct.indexOf('  function gradeTravar(sim) {'), f = ct.indexOf('\n  }\n', i) + 5, els = {}; ['gradeWrap', 'gradeAcoes', 'gradeSalvarBox'].forEach((k) => { els[k] = { style: {} }; });
     const tr = new Function('document', ct.slice(i, f) + 'return gradeTravar;')({ getElementById: (k) => els[k] }); tr(true); assert.ok(Object.values(els).every((e) => e.inert === true)); tr(false); assert.ok(Object.values(els).every((e) => e.inert === false)); }
   assert.ok(/async function rodarRoboPreenchimento\(plano\) \{\n\s*rodando = true;/.test(ct) && /return executarPlanoDaGrade\(plano, modo\); \}\);/.test(ct), 'o robô se diz ocupado desde o início, e a vaga espera ele acabar');

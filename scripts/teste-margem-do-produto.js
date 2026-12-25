@@ -191,12 +191,12 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       await c.doProduto(Object.assign({ precos: { ml: 100 } }, BASE)); delete cfg.falha['/users/me']; ml4.pedidos.length = 0;
       assert.strictEqual((await c.doProduto(Object.assign({ precos: { ml: 100 } }, BASE))).canais.ml.ok, true, 'na vez seguinte, com o ML de volta, a conta sai'); }
 
-    /* SHOPEE e TIKTOK pela regra; MAGALU sem número */
+    /* SHOPEE e TIKTOK pela regra; MAGALU sem as condições da loja medidas: não presume, diz o que falta (o resto está no teste-magalu-margem) */
     const o = (await MARGEM.criar({ pedirML: mlFalso({}).pedir }).doProduto(Object.assign({ precos: { shopee: 100, tiktok: 100, magalu: 100 } }, BASE))).canais;
     assert.deepStrictEqual([o.shopee.ok, o.shopee.mc, o.shopee.mc_pct, o.shopee.componentes.tarifa, o.shopee.componentes.frete, o.shopee.componentes.imposto], [true, 28, 28, 34, 0, 8], 'Shopee a R$ 100: 14% + R$ 20 = R$ 34 → 100 − 30 − 34 − 8 = R$ 28');
     assert.deepStrictEqual([o.tiktok.mc, o.tiktok.componentes.tarifa], [44, 18], 'TikTok a R$ 100: 6% + R$ 6 + 6% = R$ 18 → R$ 44');
     assert.ok(o.shopee.nao_inclui.some((x) => /afiliado/.test(x)) && o.shopee.partes.length === 2 && /regra/.test(o.shopee.componentes.fonte_frete));
-    assert.deepStrictEqual([o.magalu.ok, o.magalu.mc, /tabela de coparticipação/.test(o.magalu.falta[0])], [false, undefined, true], 'Magalu: sem número até ter a tabela');
+    assert.deepStrictEqual([o.magalu.ok, o.magalu.mc, /percentual do contrato/.test(o.magalu.falta[0])], [false, undefined, true]);
     const sh = (await MARGEM.criar({}).doProduto(Object.assign({ precos: { shopee: 50, tiktok: 40 } }, BASE))).canais;
     assert.deepStrictEqual([sh.shopee.componentes.tarifa, sh.shopee.mc, sh.tiktok.componentes.tarifa], [14.5, 1.5, 10.4], 'Shopee a R$ 50: 20% + R$ 4,50; TikTok a R$ 40: 10% + R$ 4 + 6%');
     assert.deepStrictEqual((await MARGEM.criar({}).doProduto(Object.assign({ precos: { shopee: 100 } }, BASE, { custo: null }))).canais.shopee.falta, ['custo'], 'Shopee sem o custo: falta, sem número');
@@ -218,11 +218,13 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       const r = await ml.pedir(String(url).slice('https://api.mercadolibre.com'.length));
       return r.erro ? { ok: false, status: 500, json: async () => null } : { ok: true, status: 200, json: async () => r.corpo };
     };
-    let admin = false;
+    let admin = false, lidoDe = null, quebrado = false;
+    /* o cofre do Magalu desta empresa: 14,80%, R$ 5,00 por item e o nível de dezembro com 50% (pedidos inventados) */
+    const cofreMagalu = { registros: (e) => { lidoDe = e; if (quebrado) throw new Error('ilegível'); return [1, 2, 3, 4].map((n) => ({ dia: '2026-12-0' + n, fonte: 'api', liquidado: true, cancelado: null, venda: 100, servicos: 14.8, tarifa_fixa: 5, coparticipacao: 20.45 })); } };
     const lerDisco = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } };
     const rota = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; },
       lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: (c) => (c ? { nome: c } : null), agora: () => Date.parse('2026-12-25T15:00:00Z'),
-      deps: () => ({ CACHE_DIR: dir, garantirTokenML: async () => 'token-do-teste', custoVigenteEm: (sku) => (sku === 'MARTELO' ? 30 : null), ehAdmin: () => admin, fetch,
+      deps: () => ({ CACHE_DIR: dir, garantirTokenML: async () => 'token-do-teste', custoVigenteEm: (sku) => (sku === 'MARTELO' ? 30 : null), ehAdmin: () => admin, fetch, cofreMagalu,
         readJson: lerDisco, comCustosManuais: (m) => require('../lib/custo').comCustosManuais({ CACHE_DIR: dir, path, fs, readJson: lerDisco, writeJson: () => true }, m) }) });
     const chamar = async (qs, cab, metodo) => { const u = new URL('http://x' + prefixo + '/margem-do-produto' + qs); const res = {}; const t = await rota({ headers: cab || { 'x-admin-key': 'chave-do-teste' } }, res, u.pathname, metodo || 'GET', u); return Object.assign({ tratou: t }, res); };
 
@@ -246,7 +248,11 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     const r = await chamar('?sku=MARTELO&ml=100&shopee=100&tiktok=100&magalu=100');
     assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, r.corpo.sku, r.corpo.custo, r.corpo.peso_g.valor, r.corpo.aliquota], [200, true, empresa, 'MARTELO', { valor: 30, fonte: 'o custo do dashboard, hoje' }, 800, { valor: 8, fonte: 'painel', mes: '2026-12' }],
       empresa + ': o custo do dashboard, o peso da planilha do Bling (0,800 kg → 800 g) e a alíquota do mês');
-    assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.ok], [33.65, 28.65, 28, 44, false], empresa + ': o martelo a R$ 100 nos quatro canais');
+    assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.mc], [33.65, 28.65, 28, 44, 21.75], empresa + ': o martelo a R$ 100 nos quatro canais (Magalu: 100 − 30 − 19,80 − 20,45 − 8)');
+    assert.strictEqual(lidoDe, empresa, 'as condições são as desta empresa');
+    assert.strictEqual((await chamar('?sku=MARTELO&magalu=100&cm3=52416')).corpo.canais.magalu.componentes.frete, 38.95, 'o volume da embalagem conta: 8,75 kg cubados');
+    quebrado = true; assert.match((await chamar('?sku=MARTELO&magalu=100')).corpo.canais.magalu.falta[0], /percentual do contrato/, 'cofre ilegível: não presume'); quebrado = false;
+    lidoDe = null; await chamar('?sku=MARTELO&shopee=100'); assert.strictEqual(lidoDe, null, 'sem o Magalu no pedido, o cofre não é lido');
     assert.match(r.corpo.peso_g.fonte, /Peso bruto da planilha de produtos do Bling \(exportada em 2026-12-20\)/);
     assert.ok(!/token-do-teste|chave-do-teste|Fulano/.test(JSON.stringify(r.corpo)), empresa + ': nenhuma credencial nem o fornecedor na resposta');
     /* sem faixa de custo hoje: o custo atual do dashboard; sem ele, o da planilha; sem nenhum, falta */

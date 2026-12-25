@@ -20,7 +20,7 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
   assert.deepStrictEqual([l[1].detalhe, l[2].detalhe, l[4].falta, l[4].sobra], ['16,5% + R$ 6,50', 'comissão 20% R$ 18,00 + fixo por item R$ 4,50', 'a tabela <b>', undefined]);
   const h = K.esteiraTabelaDaCalc(l);
   assert.ok(/class="ok"><b>R\$ 33,65<\/b>/.test(h) && /class="neg"><b>−R\$ 28,00<\/b>/.test(h) && /falta: a tabela &lt;b&gt;/.test(h) && !/<b>undefined|NaN/.test(h));
-  for (const t of ['Taxas', 'Frete', 'Imposto', 'Custo', 'Sobra']) assert.ok(h.includes('>' + t + '<'), t);
+  for (const t of ['Taxas', 'Frete', 'Imposto', 'Custo', 'Lucro (MC)']) assert.ok(h.includes('>' + t + '<'), t);
   assert.ok(/class="fina"/.test(K.esteiraTabelaDaCalc([{ nome: 'x', preco: 100, sobra: 9.9, pct: 9.9 }])) && !/class="(ok|fina|neg)"/.test(K.esteiraTabelaDaCalc([{ nome: 'x', preco: 100, sobra: null, pct: null }])), 'sem o número não há cor');
   assert.match(K.esteiraRodapeDaCalc(dados), /Custo: dashboard · Peso: 1,25 kg \(cadastro\) · Imposto: 8,0% \(de 2026-11\) · Não entra: Ads/);
   assert.match(K.esteiraLinhasDaCalc({ canais: { ml: Object.assign({ categoria_prevista: { id: 'MLB1', nome: 'Lixas' } }, ML) } })[0].aviso, /≈ categoria prevista pelo nome: Lixas/);
@@ -50,14 +50,14 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
     const linha = { sku: 'A', ml: { preco: 100, cat: '', catML: '' }, p: {} }, ped = [], rel = [], mud = [], resol = {}; const fila = { pedir: (...a) => { ped.push(a); return true; } };
     M.esteiraLigarColunaML({ querySelectorAll: () => [cx] }, { linhas: () => [linha], fila: () => fila, precoNum: pn, textoDaMargem: MC.esteiraTextoDaMargem, codigoDaCategoria: (n) => new Promise((ok) => { resol[n] = ok; }), depois: (f, ms) => { rel.push([f, ms]); return 1; }, cancelar: () => {}, mudou: (r) => mud.push(r) });
     assert.deepStrictEqual([ped[0].slice(0, 3), c.textContent, p.textContent], [['A', 'ml', 100], 'MC …', '']);
-    ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.deepStrictEqual([c.textContent, p.textContent], ['C R$ 33,65 · 33,7%', 'P R$ 28,65 · 28,7%'], 'os DOIS tipos');
+    ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.deepStrictEqual([c.textContent, p.textContent], ['R$ 33,65 · 33,7%', 'R$ 28,65 · 28,7%'], 'os DOIS tipos (o nome de cada um é do CSS)');
     inp.value = '120'; inp.ev.input(); assert.deepStrictEqual([c.textContent, ped.length, rel[0][1], linha.ml.preco, mud], ['MC …', 1, 700, 120, [0]]);
     ped[0][3]({ ok: true, dados: { canais: { ml: ML } } }); assert.strictEqual(c.textContent, 'MC …', 'a resposta do preço velho não aparece'); rel[0][0](); assert.strictEqual(ped[1][2], 120);
     /* a categoria escolhida: espera o código do ML; sem código NÃO há conta (Codex #1823 — saía a margem da outra categoria) */
     sel.value = 'Lixas'; sel.ev.change(); assert.deepStrictEqual([ped.length, c.textContent], [2, 'MC …'], 'não consulta antes de ter o código');
     inp.value = '130'; inp.ev.input(); rel[rel.length - 1][0](); assert.strictEqual(ped.length, 2, 'digitar enquanto o código vem também espera');
     resol.Lixas('MLB5'); await volta(); assert.deepStrictEqual([ped[2][2], ped[2][4], linha.ml.catML], [130, 'MLB5', 'MLB5']);
-    sel.value = 'Sem'; sel.ev.change(); resol.Sem(''); await volta(); assert.deepStrictEqual([ped.length, c.textContent, p.textContent, linha.ml.semCodigo], [3, 'MC ? sem categoria', '', true]); assert.ok(/"Sem" não tem o código/.test(c.title));
+    sel.value = 'Sem'; sel.ev.change(); resol.Sem(''); await volta(); assert.deepStrictEqual([ped.length, c.textContent, p.textContent, linha.ml.semCodigo], [3, 'MC ? sem vínculo no ML', '', true]); assert.ok(/"Sem" não tem o código/.test(c.title));
     sel.value = 'A'; sel.ev.change(); const velha = resol.A; sel.value = 'B'; sel.ev.change(); velha('MLB1'); await volta(); assert.strictEqual(ped.length, 3, 'a categoria que já foi trocada não vale'); resol.B('MLB2'); await volta(); assert.strictEqual(ped[3][4], 'MLB2');
     sel.value = ''; sel.ev.change(); assert.deepStrictEqual([ped[4][4], linha.ml.semCodigo], ['', false]);
     ped[4][3]({ ok: false, motivo: 'o servidor não respondeu' }); assert.deepStrictEqual([c.textContent, p.textContent], ['MC ? sem resposta', ''], 'o mesmo motivo não se repete');
@@ -65,14 +65,14 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
   /* a consulta leva o cadastro do Bling (custo, peso, nome e a categoria do ML ligada à do produto); sem ele, vai como antes */
   { const i = ct.indexOf('  function mandarMargem(msg) {'), f = ct.indexOf('  /* 2.1.40 — as margens abertas embaixo', i); assert.ok(i > 0 && f > i);
     const faz = (rotas) => { const env = [], urls = []; const fetch = async (u) => { urls.push(u); const k = Object.keys(rotas).find((x) => u.includes(x)); if (!k || rotas[k] === 500) return { ok: false, status: 500 }; return { ok: true, json: async () => rotas[k] }; };
-      const chrome = { runtime: { lastError: null, sendMessage: (m, cb) => { env.push(JSON.parse(JSON.stringify(m))); cb({ ok: true }); } } };
-      const x = new Function('gradeDados', 'gradeLojaML', 'fetch', 'chrome', 'esteiraCategoriaDoCadastro', 'custoDoProdutoV3', 'setTimeout', ct.slice(i, f) + 'return { mandar: mandarMargem, ler: lerProdutoV3 };')([{ idp: '101', sku: 'A', custo: 7, nome: 'da lista' }], { texto: 'MLIVRE', idLoja: '2' }, fetch, chrome, MC.esteiraCategoriaDoCadastro, (d) => ({ custo: d.c }), () => 0);
+      const chrome = { runtime: { lastError: null, sendMessage: (m, cb) => { if (m.tipo === 'TB_CATEGORIAS_ML') { cb({ ok: false, motivo: 'x' }); return; } env.push(JSON.parse(JSON.stringify(m))); cb({ ok: true }); } } };
+      const x = new Function('gradeDados', 'gradeLojaML', 'fetch', 'chrome', 'criarEsteiraCategorias', 'esteiraVolumeCm3', 'custoDoProdutoV3', 'setTimeout', ct.slice(i, f) + 'return { mandar: mandarMargem, ler: lerProdutoV3 };')([{ idp: '101', sku: 'A', custo: 7, nome: 'da lista' }], { texto: 'MLIVRE', idLoja: '2' }, fetch, chrome, require('../toolbox-extensao/ct-esteira-categorias.js').criarEsteiraCategorias, require('../toolbox-extensao/ct-esteira-categorias.js').esteiraVolumeCm3, (d) => ({ custo: d.c }), () => 0);
       return { x, env, urls }; };
-    const P = { '/produtos/101': { data: { nome: 'Disco', pesoBruto: 0.8, categoria: { id: 77 }, c: 8.16 } }, '/categorias/lojas': { data: [{ loja: { id: 2 }, codigo: 'MLB277421', categoriaProduto: { id: 77 } }] } };
+    const P = { '/produtos/101': { data: { nome: 'Disco', pesoBruto: 0.8, dimensoes: { largura: 21, altura: 78, profundidade: 32, unidadeMedida: 1 }, categoria: { id: 77 }, c: 8.16 } }, '/categorias/lojas': { data: [{ loja: { id: 2 }, codigo: 'MLB277421', categoriaProduto: { id: 77 } }] } };
     let t = faz(P); await t.x.mandar({ sku: 'A', precos: { ml: 10 } }); await t.x.mandar({ sku: 'A', precos: { shopee: 10 } }); await t.x.mandar({ sku: 'A', precos: { ml: 10 }, categoria_ml: 'MLB9' });
-    assert.deepStrictEqual(t.env.map((m) => [m.cadastro, m.categoria_ml]), [[{ custo: 8.16, peso_g: 800, nome: 'Disco' }, 'MLB277421'], [{ custo: 8.16, peso_g: 800, nome: 'Disco' }, undefined], [{ custo: 8.16, peso_g: 800, nome: 'Disco' }, 'MLB9']], 'a categoria escolhida na grade vale mais');
+    assert.deepStrictEqual(t.env.map((m) => [m.cadastro, m.categoria_ml]), [[{ custo: 8.16, peso_g: 800, cm3: 52416, nome: 'Disco' }, 'MLB277421'], [{ custo: 8.16, peso_g: 800, cm3: 52416, nome: 'Disco' }, undefined], [{ custo: 8.16, peso_g: 800, cm3: 52416, nome: 'Disco' }, 'MLB9']], 'a categoria escolhida na grade vale mais');
     assert.strictEqual(t.urls.filter((u) => u.includes('/produtos/')).length, 1, 'o produto é lido uma vez');
-    assert.ok(t.urls.some((u) => /idLoja=2&idCategoriaProduto=77$/.test(u)));
+    assert.ok(t.urls.some((u) => /\/categorias\/lojas\?pagina=1&limite=100$/.test(u)));
     t = faz({ '/produtos/101': 500 }); await t.x.mandar({ sku: 'A', precos: { ml: 10 } }); assert.deepStrictEqual([t.env[0].cadastro, t.env[0].categoria_ml], [{ custo: 7, nome: 'da lista' }, undefined]);
     await t.x.mandar({ sku: 'A', precos: { ml: 11 } }); assert.strictEqual(t.urls.length, 2, 'a falha não fica guardada');
     t = faz({ '/produtos/101': P['/produtos/101'], '/categorias/lojas': 500 }); await t.x.mandar({ sku: 'A', precos: { ml: 10 } }); assert.deepStrictEqual([t.env[0].cadastro.peso_g, t.env[0].categoria_ml], [800, undefined], 'sem a categoria, o resto vai'); }
@@ -81,9 +81,9 @@ const pn = (s) => { const n = Number(String(s || '').replace(',', '.')); return 
     const c = el(), p = el(), inp = el(), sel = el(), cx = el(); sel.value = 'Lixas'; cx.querySelector = (s) => ({ '.g-ml-c': c, '.g-ml-p': p, '.g-ml-preco': inp, '.g-ml-cat': sel })[s]; cx.a['data-mlr'] = '0'; const linha = { sku: 'A', ml: { preco: 100, cat: 'Lixas', catML: '' } }, ped = [];
     M.esteiraLigarColunaML({ querySelectorAll: () => [cx] }, { linhas: () => [linha], fila: () => ({ pedir: (...a) => ped.push(a) }), precoNum: pn, textoDaMargem: MC.esteiraTextoDaMargem, codigoDaCategoria: async () => cod, depois: () => 1, cancelar: () => {}, mudou: () => {} });
     assert.strictEqual(ped.length, 0); await volta(); assert.deepStrictEqual([sel.value, linha.ml.catML, ped[0][4]], espera); }
-  { const i = ct.indexOf('  function codigoMLDaCategoria(nome) {'), f = ct.indexOf('  function cadastroDaLinha(row) {', i); assert.ok(i > 0 && f > i);
-    const x = new Function('catMLDaCategoria', 'gradeLojaML', 'gradeCats', 'categoriaMLDoCadastro', ct.slice(i, f) + 'return codigoMLDaCategoria;')((mk, n) => (n === 'Direto' ? 'MLB1' : ''), { texto: 'ML' }, { ML: [{ id: '77', nome: 'Lixas' }] }, async (id) => 'pelo ' + id);
-    assert.deepStrictEqual([await x('Direto'), await x('Lixas'), await x('Fora')], ['MLB1', 'pelo 77', 'pelo undefined']); }
+  { const i = ct.indexOf('  function codigoMLDaCategoria(nome) {'), f = ct.indexOf('  function cadastroDaLinha(', i); assert.ok(i > 0 && f > i);
+    const x = new Function('catMLDaCategoria', 'gradeLojaML', 'gradeCats', 'categoriaMLDoCadastro', ct.slice(i, f) + 'return codigoMLDaCategoria;')((mk, n) => (n === 'Direto' ? 'MLB1' : ''), { texto: 'ML' }, { ML: [{ id: '77', nome: 'Lixas' }] }, async (id, n) => 'pelo ' + id + ' ' + n);
+    assert.deepStrictEqual([await x('Direto'), await x('Lixas'), await x('Fora')], ['MLB1', 'pelo 77 Lixas', 'pelo undefined Fora']); }
   assert.ok(/if \(canal === 'ml' && row\.ml && row\.ml\.semCodigo\) \{ ok\(/.test(ct) && /if \(canal === 'ml' && row\.ml && row\.ml\.cat && !row\.ml\.catML\) \{ ok\(/.test(ct), 'as margens abertas também não calculam a categoria sem código');
   /* a cola: o ML mora fora de `p` — salvar, reajustar e copiar só olham `p` */
   assert.ok(/ml: gradeLojaML \? esteiraDadosML\(/.test(ct) && !/\.p\[gradeLojaML/.test(ct) && /RX_MK_FORA_GRADE\.test\(l\.texto\)/.test(ct));

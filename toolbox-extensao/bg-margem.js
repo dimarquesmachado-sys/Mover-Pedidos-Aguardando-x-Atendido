@@ -20,6 +20,7 @@
     var s = '', custo = Number(c.custo), peso = Number(c.peso_g), nome = typeof c.nome === 'string' ? c.nome.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     if (custo > 0 && custo < 1000000) s += '&custo=' + (Math.round(custo * 100) / 100);
     if (peso >= 1 && peso < 1000000) s += '&peso_g=' + Math.round(peso);
+    var cm3 = Number(c.cm3); if (cm3 >= 1 && cm3 < 100000000) s += '&cm3=' + Math.round(cm3);
     if (nome) s += '&nome=' + encodeURIComponent(nome);
     return s;
   }
@@ -45,8 +46,8 @@
     return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat + doCadastro(cadastro);
   }
 
-  /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } } */
-  async function tbMargemPedir(msg, amb) {
+  /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } }; `url(base, checkout)` → string | null */
+  async function pedir(amb, montar, ruim, nao404) {
     var cfg = await amb.ler(['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave']);
     var emp = cfg && cfg.tb_empresa;
     if (!emp) return { ok: false, motivo: 'escolha a empresa na Central da Toolbox' };
@@ -54,8 +55,8 @@
     if (!chave) return { ok: false, motivo: 'falta a ADMIN_KEY na Central da Toolbox' };
     var ficha = null;
     try { ficha = amb.ficha(emp); } catch (e) { ficha = null; }
-    var url = tbMargemUrl(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout, msg && msg.sku, msg && msg.precos, msg && msg.categoria_ml, msg && msg.cadastro);
-    if (!url) return { ok: false, motivo: 'SKU ou preço inválido' };
+    var url = montar(cfg.tb_servidor || HOST_PADRAO, ficha && ficha.checkout);
+    if (!url) return { ok: false, motivo: ruim };
     var r, relogio = null;
     try {
       var ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -64,7 +65,7 @@
     } catch (e) { return { ok: false, motivo: 'o servidor não respondeu' }; }
     finally { if (relogio) clearTimeout(relogio); }
     if (!r) return { ok: false, motivo: 'o servidor não respondeu' };
-    if (r.status === 404) return { ok: false, motivo: 'a ADMIN_KEY da Central não foi aceita (ou o servidor ainda não tem a calculadora)' };
+    if (r.status === 404) return { ok: false, motivo: 'a ADMIN_KEY da Central não foi aceita (ou o servidor ainda não tem ' + nao404 + ')' };
     if (!r.ok) return { ok: false, motivo: 'o servidor respondeu ' + r.status };
     var d = null;
     try { d = await r.json(); } catch (e) { d = null; }
@@ -72,20 +73,42 @@
     if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, 160) };
     return { ok: true, dados: d };
   }
+  function tbMargemPedir(msg, amb) {
+    return pedir(amb, function (b, c) { return tbMargemUrl(b, c, msg && msg.sku, msg && msg.precos, msg && msg.categoria_ml, msg && msg.cadastro); }, 'SKU ou preço inválido', 'a calculadora');
+  }
+  /* 2.1.42 — os vínculos de categoria do Bling com o Mercado Livre, pela API oficial (a reserva do ct-esteira-categorias.js) */
+  function tbCategoriasPedir(amb) {
+    return pedir(amb, function (b, c) {
+      var base = String(b || '').trim().replace(/\/+$/, ''), pasta = String(c || '').trim();
+      return /^https:\/\/[a-z0-9.-]+$/i.test(base) && /^[a-z0-9-]{3,60}$/.test(pasta) ? base + '/' + pasta + '/categorias-ml' : null;
+    }, 'a empresa ou o servidor da Central estão errados', 'as categorias');
+  }
 
+  /* 2.1.43 — do lucro pro preço: { sku, alvo, canais: ['shopee', …], categoria_ml, cadastro } → GET <checkout>/preco-pela-margem */
+  function tbPrecoUrl(base, checkout, msg) {
+    var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo);
+    var canais = (msg && Array.isArray(msg.canais) ? msg.canais : []).filter(function (c) { return CANAIS.indexOf(c) >= 0; });
+    if (!u || !(a >= 1 && a <= 90) || !canais.length) return null;
+    return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + '&canais=' + canais.join(','));
+  }
+  function tbPrecoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbPrecoUrl(b, c, msg); }, 'SKU ou lucro inválido', 'o preço pelo lucro'); }
+
+  raiz.tbPrecoUrl = tbPrecoUrl; raiz.tbPrecoPedir = tbPrecoPedir;
   raiz.tbMargemUrl = tbMargemUrl;
   raiz.tbMargemPedir = tbMargemPedir;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, CANAIS: CANAIS };
+  raiz.tbCategoriasPedir = tbCategoriasPedir;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, CANAIS: CANAIS };
 
   /* no fundo da extensão: atende a página da Esteira */
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && chrome.storage && chrome.storage.local) {
     chrome.runtime.onMessage.addListener(function (msg, quem, responder) {
-      if (!msg || msg.tipo !== 'TB_MARGEM_PRODUTO') return false;
-      tbMargemPedir(msg, {
+      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_PRECO_PELA_MARGEM')) return false;
+      var amb = {
         ler: function (chaves) { return chrome.storage.local.get(chaves); },
         fetch: function (u, o) { return fetch(u, o); },
         ficha: function (emp) { return typeof tbFicha === 'function' ? tbFicha(emp) : null; }
-      }).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
+      };
+      (msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
       return true;   /* a resposta vem depois */
     });
   }
