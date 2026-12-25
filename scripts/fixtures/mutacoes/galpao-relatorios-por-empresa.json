@@ -1,0 +1,164 @@
+{
+ "origem": "25/12/2026 — auditoria do Codex (A025 a A028, A032 a A035): os relatórios do galpão com a leitura de cada empresa",
+ "testes": [
+  "scripts/teste-galpao-relatorios-por-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 A035 a rejeitada some",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "return { ok: true, linhas, inteiro: f.inteiro, antiga, descartadas };",
+   "para": "return { ok: true, linhas, inteiro: f.inteiro, antiga, descartadas: 0 };"
+  },
+  {
+   "nome": "m2 A035 o resto do corte conta como estragada",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "else if (i > 0 || ini === 0) fora",
+   "para": "else fora"
+  },
+  {
+   "nome": "m3 A035 conta a de outro tipo",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "tipos.indexOf(String(x.linha.tipo)) >= 0 && noPeriodo(x.linha.quando)",
+   "para": "noPeriodo(x.linha.quando)"
+  },
+  {
+   "nome": "m4 A035 conta a de antes do período",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "!desde || !(typeof q === 'string' && q) || q >= desde;",
+   "para": "true;"
+  },
+  {
+   "nome": "m5 a rota não soma as descartadas",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "(Number(contas[i]) || 0) + p.descartadas;",
+   "para": "(Number(contas[i]) || 0);"
+  },
+  {
+   "nome": "m6 A034 o corte sem data some atrás do outro",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "lido_desde: semData ? null : cortes.pop() || null",
+   "para": "lido_desde: cortes.pop() || null"
+  },
+  {
+   "nome": "m7 A034 completa mesmo cortada",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "completo: Boolean(desde && r.antiga && desde >= r.antiga)",
+   "para": "completo: true"
+  },
+  {
+   "nome": "m8 A034 as barras sem a data do corte",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "b.falta = cortou && (!corte || b.de <= corte);",
+   "para": "b.falta = !!corte && b.de <= corte;"
+  },
+  {
+   "nome": "m9 A034 sem alcance vale como lida até o começo",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "ok: !l.erro && (completo || Boolean(diaBrasilia(l.lido_desde))),",
+   "para": "ok: !l.erro,"
+  },
+  {
+   "nome": "m10 A033 a não consultada passa por lida",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "if (!l) return { lida: false, ok: false, completo: false,",
+   "para": "if (!l) return { lida: true, ok: true, completo: true,"
+  },
+  {
+   "nome": "m11 A032 o aviso da outra acompanha",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "completo: l.completo, lido_desde: l.lido_desde, ignoradas: l.ignoradas, vizinha: null",
+   "para": "vizinha: null"
+  },
+  {
+   "nome": "m12 A032 as duas sem dizer quem faltou",
+   "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
+   "de": "vizinha: { id: String(esperada.id), nome: String(esperada.nome || esperada.id), erro: 'não foi consultada' }",
+   "para": ""
+  },
+  {
+   "nome": "m13 A033 a saída da janela não vale",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "      if (SAI.diaBrasilia(s.ultima) && (!ultima[k] || String(s.ultima) > ultima[k])) ultima[k] = String(s.ultima);   /* (A033",
+   "para": "      /* (A033"
+  },
+  {
+   "nome": "m14 A025 o corte do histórico longo encurta a janela",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "deJanela && deJanela > INICIO ? deJanela : INICIO;",
+   "para": "deJanela && deJanela > inicio ? deJanela : inicio;"
+  },
+  {
+   "nome": "m15 A025 a janela cortada vira ritmo",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.semRitmo = !(lida(r.empresa).janela.ok && lida(r.empresa).janela.completo);",
+   "para": "r.semRitmo = !lida(r.empresa).janela.ok;"
+  },
+  {
+   "nome": "m16 A025 a escolhida leva o corte da outra",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "var ids = o.empresa ? [String(o.empresa)] : ",
+   "para": "var ids = "
+  },
+  {
+   "nome": "m17 A026 divide antes",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.aoTodo * diasJanela / r.saiu : null",
+   "para": "r.aoTodo / r.porDia : null"
+  },
+  {
+   "nome": "m18 A026 compara o arredondado",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.aoTodo * diasJanela <= ACABANDO * r.saiu;",
+   "para": "r.aoTodo / r.porDia <= ACABANDO;"
+  },
+  {
+   "nome": "m19 A027 hoje é o do relógio",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "var hoje = SAI.diaBrasilia(tudo.ate) || SAI",
+   "para": "var hoje = SAI"
+  },
+  {
+   "nome": "m20 A027 a janela vai até o relógio",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "hojeJanela = SAI.diaBrasilia(janela.ate) || hoje;",
+   "para": "hojeJanela = SAI.diaBrasilia(new Date(agora).toISOString());"
+  },
+  {
+   "nome": "m21 A027 não lê de novo",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (!document.hidden && aberto === 'parado') paradoVirouODia();",
+   "para": ""
+  },
+  {
+   "nome": "m22 A028 as saídas de antes ficam",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "if (indice && vezE > pLeitura && (pTudo || pCarregando)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m23 A028 a resposta de antes entra",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "{ pVez++; pTudo = null;",
+   "para": "{ pTudo = null;"
+  },
+  {
+   "nome": "m24 A028 abre lendo duas vezes",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "  pLeitura = ++leituraN;   /* (depois",
+   "para": "  /* (depois"
+  },
+  {
+   "nome": "m25 A032 saídas: a não consultada é zero",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "falta = emp && sResp && !SAI.leituraDe(sResp, emp).lida;",
+   "para": "falta = false;"
+  },
+  {
+   "nome": "m26 A032 caminho: a não consultada é zero",
+   "arquivo": "lib/checkout/painel/relatorios-galpao.html",
+   "de": "(!SAI.leituraDe(cResp, emp).lida || !viagensEmp)",
+   "para": "(!viagensEmp)"
+  }
+ ]
+}

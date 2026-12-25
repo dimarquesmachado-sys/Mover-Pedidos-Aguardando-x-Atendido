@@ -32,8 +32,8 @@
     {
       "nome": "s5 a leitura cortada diz que leu tudo",
       "arquivo": "lib/galpao-historico.js",
-      "de": "return { ok: true, linhas, inteiro: f.inteiro, antiga };",
-      "para": "return { ok: true, linhas, inteiro: true, antiga };"
+      "de": "linhas, inteiro: f.inteiro, antiga, descartadas };",
+      "para": "linhas, inteiro: true, antiga, descartadas };"
     },
     {
       "nome": "s6 a mais antiga só entre as do tipo pedido",
@@ -300,14 +300,14 @@
     {
       "nome": "r4 a saída da vizinha sem o nome dela (parece daqui)",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "partes.push({ linhas: dela.linhas, dona: info });",
-      "para": "partes.push({ linhas: dela.linhas, dona: null });"
+      "de": "partes.push({ linhas: dela.linhas, dona: info,",
+      "para": "partes.push({ linhas: dela.linhas, dona: null,"
     },
     {
       "nome": "r5 a vizinha que não respondeu fica calada",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "      } else info.erro = dela.erro;\n",
-      "para": "      }\n"
+      "de": "info.erro = dela.erro; leituras.push(",
+      "para": "leituras.push("
     },
     {
       "nome": "r6 o histórico daqui que não leu vira \"não saiu nada\"",
@@ -318,32 +318,32 @@
     {
       "nome": "r7 a leitura cortada é dita completa",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "const completo = !cortou || Boolean(desde && lidoDesde && desde >= lidoDesde);",
-      "para": "const completo = true;"
+      "de": "completo = lidas.every((l) => l.completo);",
+      "para": "completo = true;"
     },
     {
       "nome": "r8 a leitura cortada nunca é completa (nem com o período depois do corte)",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "const completo = !cortou || Boolean(desde && lidoDesde && desde >= lidoDesde);",
-      "para": "const completo = !cortou;"
+      "de": "completo: Boolean(desde && r.antiga && desde >= r.antiga)",
+      "para": "completo: false"
     },
     {
       "nome": "r9 completo com o período começando ANTES do corte",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "desde && lidoDesde && desde >= lidoDesde);",
-      "para": "desde && lidoDesde && desde <= lidoDesde);"
+      "de": "desde && r.antiga && desde >= r.antiga)",
+      "para": "desde && r.antiga && desde <= r.antiga)"
     },
     {
       "nome": "r10 das duas que cortaram vale o corte mais velho",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "if (dela.antiga && (!lidoDesde || dela.antiga > lidoDesde)) lidoDesde = dela.antiga;",
-      "para": "if (dela.antiga && (!lidoDesde || dela.antiga < lidoDesde)) lidoDesde = dela.antiga;"
+      "de": ".filter(Boolean).sort();",
+      "para": ".filter(Boolean).sort().reverse();"
     },
     {
       "nome": "r11 o corte da vizinha não conta",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "if (dela.inteiro !== true) { cortou = true; if",
-      "para": "if (dela.inteiro !== true) { if"
+      "de": "nome: info.nome }, alcance(dela)));",
+      "para": "nome: info.nome }, { completo: true, lido_desde: null }));"
     },
     {
       "nome": "r12 a empresa é vizinha dela mesma (soma duas vezes)",
@@ -366,8 +366,8 @@
     {
       "nome": "r15 os dias do gráfico só os que têm saída (sem o período)",
       "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
-      "de": "G.juntar(s.partes.map((p) => G.somar(p.linhas, p.dona)), s.de, s.ate)",
-      "para": "G.juntar(s.partes.map((p) => G.somar(p.linhas, p.dona)), null, null)"
+      "de": "G.juntar(somas, s.de, s.ate)",
+      "para": "G.juntar(somas, null, null)"
     },
     {
       "nome": "r16 o erro da leitura que estoura derruba a rota",
@@ -735,7 +735,7 @@
     {
       "nome": "b4 o dia que o relatório não leu vira \"nenhuma saída\"",
       "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-      "de": "b.falta = !!corte && b.de <= corte;",
+      "de": "b.falta = cortou && (!corte || b.de <= corte);",
       "para": "b.falta = false;",
       "testes": [
         "scripts/teste-galpao-relatorio-saidas.js"
@@ -744,8 +744,8 @@
     {
       "nome": "b5 o dia em que a leitura começou conta como inteiro",
       "arquivo": "lib/checkout/painel/relatorio-saidas-galpao.js",
-      "de": "b.falta = !!corte && b.de <= corte;",
-      "para": "b.falta = !!corte && b.de < corte;",
+      "de": "b.falta = cortou && (!corte || b.de <= corte);",
+      "para": "b.falta = cortou && (!corte || b.de < corte);",
       "testes": [
         "scripts/teste-galpao-relatorio-saidas.js"
       ]

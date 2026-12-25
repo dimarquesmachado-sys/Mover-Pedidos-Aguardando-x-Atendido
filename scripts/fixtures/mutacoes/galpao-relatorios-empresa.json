@@ -260,8 +260,8 @@
     {
       "nome": "h11c sem as viagens de cada empresa, o 🚶 mostra nenhuma",
       "arquivo": "lib/checkout/painel/relatorios-galpao.html",
-      "de": "cResp.vizinha.erro) || !viagensEmp);",
-      "para": "cResp.vizinha.erro));",
+      "de": "(!SAI.leituraDe(cResp, emp).lida || !viagensEmp)",
+      "para": "(!SAI.leituraDe(cResp, emp).lida)",
       "testes": [
         "scripts/teste-galpao-relatorios-tela.js"
       ]

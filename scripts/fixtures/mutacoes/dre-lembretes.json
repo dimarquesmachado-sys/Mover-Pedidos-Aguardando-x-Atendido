@@ -1,0 +1,99 @@
+{
+ "origem": "Lembretes do DRE (D10)",
+ "_nota": "lib/dre-lembretes.js",
+ "testes": [
+  "scripts/teste-dre-lembretes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o de hoje já venceu",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "l.vencimento < o.hoje ?",
+   "para": "l.vencimento <= o.hoje ?"
+  },
+  {
+   "nome": "m2 a semana encolhe",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "l.vencimento <= ate ?",
+   "para": "l.vencimento < ate ?"
+  },
+  {
+   "nome": "m3 lembra do que já foi pago",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "l.status !== 'previsto' ||",
+   "para": ""
+  },
+  {
+   "nome": "m4 mês fechado cobra",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "(fechado && c.tipo !== 'guia')",
+   "para": "false"
+  },
+  {
+   "nome": "m5 a guia do fechado some",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "(fechado && c.tipo !== 'guia')",
+   "para": "fechado"
+  },
+  {
+   "nome": "m6 mês sem acabar cobra guia",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "if (!acabou || fechado || i < -FALTA) continue;",
+   "para": "if (fechado || i < -FALTA) continue;"
+  },
+  {
+   "nome": "m7 cobra história",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": " || i < -FALTA",
+   "para": ""
+  },
+  {
+   "nome": "m8 previsto deste mês sem data vira parado",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": ": acabou ? 'parado' : null",
+   "para": ": 'parado'"
+  },
+  {
+   "nome": "m9 leitura que falha vira nada",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "if (!r.ok) throw new Error(r.erro);",
+   "para": "if (!r.ok) continue;"
+  },
+  {
+   "nome": "m10 pede o PIS que só espera o ICMS",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": " && x.no_maximo === undefined",
+   "para": ""
+  },
+  {
+   "nome": "m11 já apurado cobra",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "venda({ tributos, receita: 0, apurados })",
+   "para": "venda({ tributos, receita: 0 })"
+  },
+  {
+   "nome": "m12 fechamento estragado vira aberto",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!f.ok) throw new Error(f.erro); return !!f.versao;",
+   "para": "return !!f.versao;"
+  },
+  {
+   "nome": "m13 DAS prevista cobra em dobro",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "if (!r.lancamentos.some((l) => (cat.get(l.categoria) || {}).tipo === 'imposto'))",
+   "para": "if (!r.lancamentos.some((l) => (cat.get(l.categoria) || {}).tipo === 'imposto' && l.status === 'confirmado'))"
+  },
+  {
+   "nome": "m14 falha calada na tela",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "$('lembretes').innerHTML = '<p class=\"msg erro\">Não li os lembretes: ' + esc(e.message) + '</p>'; return;",
+   "para": "return;"
+  },
+  {
+   "nome": "m15 informou e o lembrete fica",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "guardados.clear(); lembrar(); if (mes !== m) return;",
+   "para": "guardados.clear(); if (mes !== m) return;"
+  }
+ ]
+}

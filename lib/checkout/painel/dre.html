@@ -60,6 +60,7 @@
   #apurar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--linha)} #apurar label{color:var(--calmo);font-size:12px} #apurar .toda{grid-column:1/-1} #apurar .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .det .lapis{padding:0;width:30px;min-height:28px;margin-left:6px}
   .ano .lin{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,1fr))}
+ .lemb{margin-bottom:10px;padding:6px 12px;font-size:13px} .lemb summary{padding:2px 0;cursor:pointer} .lemb a{display:flex;gap:4px 10px;padding:5px 0;border-top:1px solid var(--linha);color:var(--texto);text-decoration:none} .lemb a span{flex:1;min-width:0;overflow-wrap:anywhere} .lemb a b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap} .lemb i{font-style:normal;color:var(--calmo)} .lemb a>i{min-width:84px} .lemb .atraso{color:var(--pedido)}
   .fecho{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--calmo);font-size:13px;margin-bottom:10px} .fecho:empty{display:none} .fecho button{min-height:30px;padding:3px 9px;font-size:13px} .fecho input{flex:0 1 220px;min-height:30px} .fecho details{flex-basis:100%} .fecho summary{color:var(--pedido)} .fecho p{margin:2px 0} .fecho b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
   .msg{color:var(--calmo)} .msg:empty{display:none} .msg.erro{color:var(--difere)}
   @media (min-width:861px){ .so-cel{display:none!important} #lado{position:sticky;top:10px} .corpo.aberto .lin{grid-template-columns:minmax(0,1fr) 104px 48px 104px 56px;gap:8px} }
@@ -91,6 +92,7 @@
     <button type="button" data-acao="exportar" id="exportar" title="Baixa a planilha do mês e os anexos, pra mandar pra contabilidade" aria-label="Exportar o mês pra contabilidade">⬇ <span class="gr">Exportar</span></button>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="lembretes"></div>
   <div id="vista-mes" hidden>
     <div class="cartoes" id="cartoes"></div>
     <div id="fecho" class="fecho"></div>
@@ -103,7 +105,7 @@
 'use strict';
 const MOD = '{{PREFIXO}}';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const CHAVE = new URLSearchParams(location.search).get('k') || '';
+const BUSCA = new URLSearchParams(location.search), CHAVE = BUSCA.get('k') || '', MES_PEDIDO = /^20\d\d-(0[1-9]|1[0-2])$/.test(BUSCA.get('mes') || '') ? BUSCA.get('mes') : null;
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];
@@ -236,7 +238,7 @@ async function gravarApurado(debito, recolher, obs){
   try { await api('/dre-apurados-gravar', { revisao: d.presumido.revisao, tributo: id, competencia: lucro ? m.slice(0, 5) + 'T' + Math.ceil(+m.slice(5) / 3) : m, debito, recolher, obs }); }
   catch (e) { diz('Não salvou: ' + e.message); return; } finally { gravando = false; }
   /* os outros meses do Presumido guardam a revisão de antes: são relidos quando abrirem */
-  apurando = null; guardados.clear(); if (mes !== m) return;
+  apurando = null; guardados.clear(); lembrar(); if (mes !== m) return;
   const volta = aberto; await redesenhar(); if (mes === m && volta) abrir(volta.tipo, volta.id);
 }
 function salvarApurado(f){
@@ -336,7 +338,7 @@ async function mudarFecho(a){
   gravando = true; dizer(a === 'fechar-mes' ? 'fechando ' + mesBR(m) + '…' : 'reabrindo ' + mesBR(m) + '…');
   try { await api(a === 'fechar-mes' ? '/dre-fechar' : '/dre-reabrir', a === 'fechar-mes' ? { mes: m, visto: d.resultado.confirmado.lucro_liquido } : { mes: m, n: d.fechado.n, motivo: $('motivo').value }); }
   catch (e) { dizer((a === 'fechar-mes' ? 'Não fechou: ' : 'Não reabriu: ') + e.message, 'erro'); return; } finally { gravando = false; }
-  pedindo = false; guardados.clear(); lancados.clear();   /* (o ajuste dos outros meses depende deste) */
+  pedindo = false; guardados.clear(); lancados.clear(); lembrar();   /* (o ajuste dos outros meses depende deste) */
   if (mes === m) redesenhar();
 }
 /* o .zip do mês pra contabilidade: a planilha e os anexos (lib/dre-exportar) */
@@ -374,13 +376,22 @@ document.addEventListener('submit', (ev) => { ev.preventDefault(); if (ev.target
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.lin[role=button]')) { ev.preventDefault(); tocou(ev.target); } });
 if (estreito.addEventListener) estreito.addEventListener('change', lugar);
 /* a configuração diz desde quando há regime; os lançamentos sem mês dizem qual é o mês de agora em São Paulo (o relógio do aparelho pode estar noutro fuso) */
+/* o que está pedindo atenção, de qualquer mês (lib/dre-lembretes). Cada linha abre os lançamentos do mês dela, ou o próprio mês no DRE */
+async function lembrar(){
+  let r; try { r = await api('/dre-lembretes-ler'); } catch (e) { $('lembretes').innerHTML = '<p class="msg erro">Não li os lembretes: ' + esc(e.message) + '</p>'; return; }
+  const q = (t) => r.itens.filter((x) => x.tipo === t).length, um = (n, a, b) => (n ? n + ' ' + (n > 1 ? b : a) : ''), dia = (d) => d.slice(8) + '/' + d.slice(5, 7), venc = q('vencido');
+  const partes = [um(venc, 'vencido', 'vencidos'), um(q('semana'), 'vence em 7 dias', 'vencem em 7 dias'), um(q('guia'), 'guia do Simples', 'guias do Simples'), um(q('apurado'), 'mês sem o apurado', 'meses sem o apurado'), um(q('parado'), 'previsto parado', 'previstos parados')].filter(Boolean);
+  const diz = (x) => (x.tipo === 'vencido' ? '<i class="atraso">venceu ' + dia(x.vencimento) + '</i>' : x.tipo === 'semana' ? '<i>vence ' + (x.vencimento === r.hoje ? 'hoje' : dia(x.vencimento)) + '</i>' : '<i>' + mesBR(x.mes) + '</i>');
+  const nome = (x) => (x.tipo === 'guia' ? 'Falta a guia do Simples (DAS)' : x.tipo === 'apurado' ? 'Falta o apurado: ' + esc(x.nome) : esc(x.nome) + (x.tipo === 'parado' ? ' <i>confirme ou apague</i>' : ''));
+  $('lembretes').innerHTML = !partes.length ? '' : '<details class="carta lemb"><summary' + (venc ? ' class="atraso"' : '') + '>🔔 ' + partes.join(' · ') + '</summary>' + r.itens.map((x) => '<a href="' + MOD + (x.tipo === 'apurado' ? '/dre?mes=' : '/dre-lancamentos?mes=') + x.mes + (CHAVE ? '&amp;k=' + encodeURIComponent(CHAVE) : '') + '">' + diz(x) + '<span>' + nome(x) + '</span>' + (x.centavos ? '<b>' + valor(x.centavos) + '</b>' : '') + '</a>').join('') + '</details>';
+}
 async function comecar(){
   dizer('carregando…');
   try {
     const [c, l] = await Promise.all([api('/dre-config-ler'), api('/dre-lancamentos-ler')]);
-    primeiro = c.config.regimes.length ? c.config.regimes[0].de : null; atual = mes = l.mes; lancados.set(l.mes, l);
+    primeiro = c.config.regimes.length ? c.config.regimes[0].de : null; atual = mes = l.mes; lancados.set(l.mes, l); if (MES_PEDIDO && MES_PEDIDO < atual) mes = MES_PEDIDO;
   } catch (e) { dizer('Não carregou: ' + e.message, 'erro'); return; }
-  redesenhar();
+  redesenhar(); lembrar();
 }
 /* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
 if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);

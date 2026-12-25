@@ -632,6 +632,7 @@ let faltaEstoque = '';   /* (o nome da empresa do galpão cujo estoque contado n
 /* (13/12) A EMPRESA: produtosLidos = o estoque contado como veio (o índice de uma só é feito dele); vizinhaEstoque = a outra empresa do galpão
    que o estoque contado disse ({ id, nome, erro? }); empresaSel = a escolhida ('' = as duas) — lembrada no aparelho */
 const GUARDA_E = 'galpao_relatorio_empresa';
+let leituraN = 0, pLeitura = 0;   /* a ordem dos pedidos de leitura: a do estoque contado e a das saídas do 🧊 (qual é a mais nova) */
 let produtosLidos = [], vizinhaEstoque = null, empresaSel = '', ixEmpresa = null;
 try { empresaSel = String(localStorage.getItem(GUARDA_E) || ''); } catch (e) { empresaSel = ''; }
 let avisos = [], lidoEm = null, carregando = false, linhasAgora = [], relAgora = null, quebraNaTela = 'predios';
@@ -655,6 +656,7 @@ function porQueNao(pl, tudo){
 async function carregar(){
   if (carregando) return;
   carregando = true; $('btAtualizar').disabled = true;
+  const vezE = ++leituraN;
   if (!indice) avisar('carregando o estoque contado…');
   const [pl, tudo] = await Promise.all([pedir('/enderecos-planta', 'ruas', 'a planta do galpão'), pedir('/localizacao-tudo', 'produtos', 'o estoque contado')]);
   if (pl.j) {
@@ -690,6 +692,9 @@ async function carregar(){
   desenhar();
   desenharSaidas();   /* (o mapa de calor é desenhado em cima da planta) */
   desenharCaminho();   /* (e o mapa das passagens, na ordem das ruas dela) */
+  /* 25/12 (Codex A028) — o estoque é mais novo que as saídas do 🧊: juntar o de agora com as de antes fazia "3 paradas" das 3 que sobraram
+     de 23 recém-separadas. As saídas de antes saem (a resposta que ainda vem, também) e são lidas de novo — já, ou ao abrir o 🧊 */
+  if (indice && vezE > pLeitura && (pTudo || pCarregando)) { pVez++; pTudo = null; pJanela = null; pCarregando = false; if (aberto === 'parado') carregarParado(); }
   desenharParado();    /* (o parado e o espaço são contas em cima do estoque contado e da planta) */
   desenharResultado();   /* (20/12, o Codex no #1429: a outra empresa pode ter chegado agora — a escolha lembrada passa a valer) */
   desenharPeso();   /* (21/12: o peso é conta em cima do estoque contado e da planta) */
@@ -889,8 +894,10 @@ function desenharSaidas(){
   $('sMetricas').innerHTML = SAI.metricasHtml(sMetrica);
   desenharEmpresas();   /* (a outra empresa pode ter vindo só pelas saídas) */
   /* (13/12) a empresa: as saídas só dela — as listas e as saídas por dia são das duas juntas (a rota não separa): com uma só, saem */
-  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), falta = emp && sResp && sResp.vizinha && String(sResp.vizinha.id) === emp && sResp.vizinha.erro;
-  const respVer = sResp && emp ? Object.assign({}, sResp, { saidas: REL.daEmpresa(sResp.saidas, emp, CASA) }) : sResp;
+  /* (25/12, Codex A032: a empresa que esta resposta não leu — com erro ou sem nem consultar — falta, não é zero; e os avisos são só os dela) */
+  const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas()), falta = emp && sResp && !SAI.leituraDe(sResp, emp).lida;
+  const sVer = sResp ? emp ? SAI.respDaEmpresa(sResp, emp) : SAI.comEsperada(sResp, vizinhaConhecida()) : null;
+  const respVer = sResp && emp ? Object.assign({}, sVer, { saidas: REL.daEmpresa(sResp.saidas, emp, CASA) }) : sResp;
   sRel = temPlanta && respVer && !falta ? SAI.montar(ruas, respVer, { casa: CASA, metrica: sMetrica, filtro: sFiltro }) : null;
   /* o mapa de calor: desenhado como a planta do galpão, ou as ruas em fileiras (o de antes) — um dos dois */
   const naPl = modoMapa === 'planta';
@@ -907,7 +914,7 @@ function desenharSaidas(){
   if (sErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 's-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
   $('sNumeros').innerHTML = sRel ? SAI.numerosHtml(sRel, emp ? null : sResp) : '';
   $('sDias').innerHTML = sRel && !sRel.filtro && !emp ? SAI.diasHtml(sResp, sMetrica) : '';
-  $('sNotas').innerHTML = sRel ? SAI.notasHtml(sRel, sResp) + (emp ? '<div class="rl-nota"><b>Só a ' + REL.esc(nomeEmp) + '</b> — as listas e as saídas por dia são das duas empresas juntas: com uma só, não aparecem.</div>' : '') : '';
+  $('sNotas').innerHTML = sRel ? SAI.notasHtml(sRel, sVer) + (emp ? '<div class="rl-nota"><b>Só a ' + REL.esc(nomeEmp) + '</b> — as listas e as saídas por dia são das duas empresas juntas: com uma só, não aparecem.</div>' : '') : '';
   $('sAbc').textContent = sRel ? [SAI.abcTexto(sRel), SAI.fundoTexto(sRel)].filter(Boolean).join('\n') : '';
   $('sPeTexto').innerHTML = SAI.resumoCurtoHtml(sRel); $('sPe').hidden = !sRel;
   const quebras = SAI.quebrasDe(sRel);
@@ -1006,7 +1013,8 @@ function desenharCaminho(){
      sem elas, não se sabe (nunca as viagens juntadas no lugar) */
   const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas());
   const viagensEmp = emp && cResp && cResp.por_empresa && Array.isArray(cResp.por_empresa[emp]) ? cResp.por_empresa[emp] : null;
-  const falta = emp && cResp && ((cResp.vizinha && String(cResp.vizinha.id) === emp && cResp.vizinha.erro) || !viagensEmp);
+  const falta = emp && cResp && (!SAI.leituraDe(cResp, emp).lida || !viagensEmp);
+  const cVer = cResp ? emp ? SAI.respDaEmpresa(cResp, emp) : SAI.comEsperada(cResp, vizinhaConhecida()) : null;
   const respVer = cResp && emp ? Object.assign({}, cResp, { viagens: viagensEmp || [] }) : cResp;
   cRel = temPlanta && respVer && !falta ? CAM.montar(ruas, respVer, { casa: CASA, quem: cQuem, onde: cOnde }) : null;
   if (cRel) cQuem = cRel.filtro.quem;   /* (a pessoa que não está neste período deixa de estar escolhida — não volta sozinha num outro) */
@@ -1026,7 +1034,7 @@ function desenharCaminho(){
   av.textContent = cErro ? '⚠️ Não carregou: ' + cErro : '';
   if (cErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'c-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
   $('cNumeros').innerHTML = cRel ? CAM.numerosHtml(cRel) : '';
-  $('cNotas').innerHTML = cRel ? CAM.notasHtml(cRel, cResp) : '';
+  $('cNotas').innerHTML = cRel ? CAM.notasHtml(cRel, cVer) : '';
   $('cFrase').textContent = cRel ? CAM.fraseTexto(cRel) : '';
   $('cPeTexto').innerHTML = CAM.resumoCurtoHtml(cRel); $('cPe').hidden = !cRel;
   $('cComo').textContent = CAM.comoTexto(cResp);
@@ -1103,6 +1111,7 @@ function lembrarParado(){ try { localStorage.setItem(GUARDA_P, JSON.stringify({ 
 async function carregarParado(deNovo){
   const vez = ++pVez;
   if (deNovo || !indice || !Array.isArray(ruas)) carregar();
+  pLeitura = ++leituraN;   /* (depois do carregar daqui: o estoque pedido junto não é "mais novo" que estas saídas) */
   pCarregando = true; pErro = ''; $('pAtualizar').disabled = true;
   desenharParado();
   try {
@@ -1119,12 +1128,19 @@ async function carregarParado(deNovo){
   pCarregando = false; $('pAtualizar').disabled = false;
   desenharParado();
 }
+/* 25/12 (Codex A027) — a conta é a do dia em que as saídas foram lidas; virou o dia (de São Paulo), lê tudo de novo: ao voltar pro 🧊 ou pra tela */
+function paradoVirouODia(){
+  if (!pTudo || pCarregando || !SAI.diaBrasilia(pTudo.ate) || SAI.diaBrasilia(pTudo.ate) === SAI.diaBrasilia(new Date().toISOString())) return false;
+  carregarParado(true);
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && aberto === 'parado') paradoVirouODia(); });
 function desenharParado(){
   const temPlanta = Array.isArray(ruas) && ruas.length > 0;
   desenharEmpresas();
   /* (13/12) a empresa: o parado, o espalhado e a cobertura só dos produtos dela; o livre continua o do galpão (é espaço) */
   const emp = empresaVale(), nomeEmp = REL.nomeDaEmpresa(emp, empresas());
-  const falta = emp ? (vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro ? 'O estoque contado' : [pTudo, pJanela].some((r) => r && r.vizinha && String(r.vizinha.id) === emp && r.vizinha.erro) ? 'As saídas' : '') : '';
+  const falta = emp ? (vizinhaEstoque && vizinhaEstoque.id === emp && vizinhaEstoque.erro ? 'O estoque contado' : [pTudo, pJanela].some((r) => r && !SAI.leituraDe(r, emp).lida) ? 'As saídas' : '') : '';
   pRel = temPlanta && indice && pTudo && pJanela && !falta ? PAR.montar(ruas, indice, pTudo, pJanela, { casa: CASA, agora: Date.now(), dias: pDias, filtro: pFiltro, faltaEstoque, empresa: emp }) : null;
   if (pRel) pFiltro = pRel.filtro;   /* (o prédio que saiu da planta deixa de estar filtrado) */
   $('pLimiares').innerHTML = PAR.limiaresHtml(pRel);
@@ -1137,13 +1153,15 @@ function desenharParado(){
   $('pLegenda').hidden = !pRel; $('pLegendaTexto').textContent = PAR.pintaNaTela(pRel, pPinta) === 'livres' ? 'mais posições livres' : 'mais peças paradas';
   const so = pRel ? SAI.filtroTexto(pRel.filtro) : '', prazo = PAR.limiarTexto(pRel);
   $('pTitulo').textContent = '🧊 Parado e espaço' + (prazo ? ' — ' + prazo : '') + (so ? ' · só ' + so : '') + (nomeEmp ? ' · só ' + nomeEmp : '');
-  $('pLido').textContent = pRel && pLido ? 'lido às ' + pLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
+  /* (A028: o horário de cada fonte, quando não são o mesmo) */
+  const hora = (d) => d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  $('pLido').textContent = pRel && pLido ? !lidoEm || hora(lidoEm) === hora(pLido) ? 'lido às ' + hora(pLido) : 'saídas às ' + hora(pLido) + ' · estoque às ' + hora(lidoEm) : '';
   $('pLimpar').hidden = !so;
   const av = $('pAviso');
   av.textContent = pErro ? '⚠️ Não carregou: ' + pErro : '';
   if (pErro) { const b = document.createElement('button'); b.type = 'button'; b.dataset.acao = 'p-atualizar'; b.textContent = 'Tentar de novo'; av.appendChild(b); }
   $('pNumeros').innerHTML = PAR.numerosHtml(pRel);
-  $('pNotas').innerHTML = PAR.notasHtml(pRel, pTudo, pJanela);
+  $('pNotas').innerHTML = PAR.notasHtml(pRel, emp ? SAI.respDaEmpresa(pTudo, emp) : pTudo, emp ? SAI.respDaEmpresa(pJanela, emp) : pJanela);
   $('pPeTexto').innerHTML = PAR.resumoCurtoHtml(pRel); $('pPe').hidden = !pRel;
   $('pComo').textContent = PAR.comoTexto(pRel);
   const quebras = PAR.quebrasDe(pRel);
@@ -1402,7 +1420,7 @@ function abrir(qual, semLembrar){
   if (aberto === 'estoque') desenhar();   /* (o desenho da planta é um só: volta pra cá) */
   if (aberto === 'saidas') { if (!sResp && !sCarregando) carregarSaidas(); else desenharSaidas(); }
   if (aberto === 'caminho') { if (!cResp && !cCarregando) carregarCaminho(); else desenharCaminho(); }
-  if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else desenharParado(); }
+  if (aberto === 'parado') { if (!pTudo && !pCarregando) carregarParado(); else if (!paradoVirouODia()) desenharParado(); }
   if (aberto === 'espaco') { if (!eResp && !eCarregando) carregarEspaco(); else desenharEspaco(); }
   if (aberto === 'casas') { if (!kResp && !kCarregando) carregarCasas(); else desenharCasas(); }
   if (aberto === 'resultado') { if (!rResp && !rCarregando) carregarResultado(); else desenharResultado(); }

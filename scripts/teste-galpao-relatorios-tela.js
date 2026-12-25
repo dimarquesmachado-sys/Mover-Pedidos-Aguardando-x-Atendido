@@ -1235,7 +1235,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
     SAIU('KJ-1', 'C-01-02-01', 2, 6, '2026-12-17T12:00:00.000Z', DA_GOOD), SAIU('AC-3', 'D-01-02-01', 9, 45, '2026-12-19T12:00:00.000Z')];
   const saidasP = (u, extra) => { const dias = Number((/[?&]dias=(\d+)/.exec(u) || [])[1]) || null;
     return Object.assign({ ok: true, dias, desde: dias ? '2026-11-21T03:00:00.000Z' : null, ate: '2026-12-20T15:00:00.000Z', completo: true, lido_desde: null, saidas: SAIDAS_P, por_dia: [], listas: 0, sem_lista: 0, ignoradas: 0, vizinha: { id: 'good', nome: 'GOOD' } }, extra); };
-  const abrirP = (o) => abrir(Object.assign({ busca: '?r=parado', agora: AGORA_P, tudo: () => ({ ok: true, produtos: PRODUTOS_P, vizinha: { id: 'good', nome: 'GOOD' } }), saidas: (u) => saidasP(u) }, o));
+  const abrirP = (o) => abrir(Object.assign({ busca: '?r=parado', agora: AGORA_P, tudo: () => ({ ok: true, produtos: PRODUTOS_P, vizinha: { id: 'good', nome: 'GOOD' } }), saidas: (u) => saidasP(u, o && o.agora ? { ate: new Date(o.agora).toISOString() } : null) }, o));
   const lemP = (t) => { try { return JSON.parse(t.outros.galpao_relatorio_parado) || {}; } catch (e) { return {}; } };
   const pedTudo = (t) => t.pedidos.filter((p) => p[0] === marca.PREFIXO + '/localizacao-tudo').length;
   /* o quadrinho de um prédio no mapa em fileiras → [apertado, o título, o número] */
@@ -1466,7 +1466,7 @@ const marca = require(path.join(raiz, 'girassol-backup-offline', 'painel-marca.j
       ['parado', ['', '?dias=30'], 1, '', '', '', '<div class="msg">Sem a planta do galpão não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>', '⚠️ Não carregou a planta do galpão: planta', '']);
     t.respostas.planta = () => ({ ok: true, ruas });
     await t.toque({ acao: 'atualizar' });
-    assert.deepStrictEqual([t.pNumeros()[0], pedS(t).length, calorP(t, 'A-01')[2]], ['🧊 Parados: 3 produtos', 2, '100'], 'a planta chegou (pelo 🔄 do alto): o relatório se monta com as saídas que já tinha');
+    assert.deepStrictEqual([t.pNumeros()[0], pedS(t).length, calorP(t, 'A-01')[2]], ['🧊 Parados: 3 produtos', 4, '100'], 'a planta e o estoque chegaram (pelo 🔄 do alto): o relatório se monta — com as saídas lidas de novo (25/12, Codex A028: as de antes são mais velhas que o estoque)');
     const t2 = abrirP({ tudo: () => ({ _st: 500, ok: false, erro: 'não consegui ler a contagem' }) }); await folga();
     assert.deepStrictEqual([t2.el('pNumeros').innerHTML, t2.el('pTabela').innerHTML, t2.el('aviso').textContent, t2.el('pAviso').textContent],
       ['', '<div class="msg">Sem o estoque contado não dá pra montar o relatório — o aviso no alto da tela diz por que não veio.</div>', '⚠️ Não carregou o estoque contado: não consegui ler a contagem', '']);
