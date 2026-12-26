@@ -52,7 +52,13 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   assert.deepStrictEqual([await dias(em('2026-12-22T20:59:00Z'), '2026-12-22T23:00:00Z'), await dias(em('2026-12-22T21:00:00Z'), '2026-12-22T23:00:00Z'), await dias(em('2026-12-23T01:00:00Z'), '2026-12-23T14:00:00Z')], [['2026-12-22'], [], ['2026-12-23']]);
   /* o último dia em ordem não esconde o anterior com pacote sem saída */
   r = await medir(Object.assign({}, ontem, conf('2026-12-21', 100, 5), conf('2026-12-18', 200, 5)), (i) => (i >= 200 ? 'lote_aberto' : i >= 100 ? 'desconhecido' : 'expedido'));
-  assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. Nos últimos 7 dias, mais 2 dias com pacote sem saída.']);
+  assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. Nos últimos 7 dias, 2 dias com pacote sem saída.']);
+  /* (Codex #2029) do último dia não se sabe nada, e um anterior tem pacote parado confirmado: os dois são ditos */
+  const doisDias = Object.assign({}, ontem, conf('2026-12-21', 100, 5));
+  r = await medir(doisDias, (i) => (i >= 100 ? 'nao_expedido' : 'nao_sei')); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Não consegui confirmar com a Expedição se a saída de ontem (22/12) foi registrada (10 pedidos). Tento de novo sozinho. Nos últimos 7 dias, 1 dia com pacote sem saída.']);
+  r = await medir(doisDias, 'nao_expedido'); assert.ok(r.nivel === 'grave' && r.texto.endsWith('nenhum bipado. Nos últimos 7 dias, mais 1 dia com pacote sem saída.'), r.texto);
+  r = await medir(doisDias, (i) => (i >= 100 ? 'nao_sei' : 'expedido')); assert.deepStrictEqual([r.nivel, r.texto], ['ok', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. De 1 outro dia ela não soube dizer tudo.'], 'o dia antigo sem resposta não some calado');
+  r = await medir(doisDias, 'nao_sei'); assert.deepStrictEqual([r.nivel, r.texto.endsWith('sozinho. De 1 outro dia ela não soube dizer tudo.')], ['nao_sei', true], r.texto);
   r = await medir(conf('2026-12-21', 100, 5), 'desconhecido'); assert.ok(r.texto.startsWith('A saída do dia 21/12 NÃO foi registrada'), r.texto);
   /* a janela: 7 dias com o de hoje */
   assert.deepStrictEqual(await dias(Object.assign({}, conf('2026-12-17', 1, 1), conf('2026-12-16', 2, 1), conf('2026-12-24', 3, 1)), '2026-12-23T23:30:00Z'), ['2026-12-17']);
@@ -71,7 +77,7 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   r = await medir(Object.assign({}, SEX, sab('ml', 1)), (i) => (i < 100 ? 'desconhecido' : 'expedido'), { agora: Date.parse(SEG10) }); assert.deepStrictEqual([r.nivel, r.texto], ['grave', 'A saída de sábado (19/12) NÃO foi registrada na Expedição: 3 pedidos conferidos no checkout, nenhum bipado.'], 'a coleta do ML que falhou no sábado aparece');
   for (const e of ['expedido', 'nao_sei', 'retido']) assert.strictEqual((await medir(sab('shopee', 1), e, { agora: Date.parse(DOM10) })).nivel, 'vazio', 'sábado sem pacote parado: nada a dizer (' + e + ')');
   assert.strictEqual((await medir(sab('ml', 1), 'nao_expedido', { agora: Date.parse('2026-12-19T19:00:00Z') })).nivel, 'vazio', 'o sábado em andamento também não');
-  r = await medir(Object.assign({}, conf('2026-12-21', 300, 4), sab('ml', 1)), (i) => (i < 100 ? 'nao_expedido' : 'expedido'), { agora: Date.parse(SEG19) }); assert.deepStrictEqual([r.nivel, /mais 1 dia com pacote sem saída\.$/.test(r.texto)], ['alerta', true], 'e não some quando a segunda fecha em ordem');
+  r = await medir(Object.assign({}, conf('2026-12-21', 300, 4), sab('ml', 1)), (i) => (i < 100 ? 'nao_expedido' : 'expedido'), { agora: Date.parse(SEG19) }); assert.deepStrictEqual([r.nivel, / 1 dia com pacote sem saída\.$/.test(r.texto)], ['alerta', true], 'e não some quando a segunda fecha em ordem');
 
   /* ═══ 3) quem fica de fora ═══ */
   r = await medir(Object.assign(conf('2026-12-22', 1, 2), conf('2026-12-22', 10, 3, { full_ml: true }), { abc: { conferido_em: '2026-12-22T18:00:00Z' }, 77: null, 78: { conferido_em: 'x' } }), 'expedido', { tratados: new Set(['2']) });
@@ -107,6 +113,7 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
     let idas = 0; const c1 = CONS.criar({ url: 'https://exp.test', chave: 'x', agora: () => 1, fetch: async () => { idas++; return { status: 200, json: async () => ({ ok: true, pedidos: { 1: bip, 2: certo } }) }; } });
     assert.deepStrictEqual([await c1.consultar(['1', '2']), await c1.consultar(['1', '2'], { loteFechado: true }), await c1.consultar(['1', '2']), idas], [{ 1: 'expedido', 2: 'expedido' }, { 1: 'nao_sei', 2: 'expedido' }, { 1: 'expedido', 2: 'expedido' }, 1], 'quem não pede a prova do lote segue lendo como sempre'); }
   m = mundo(); m.fora = true; assert.strictEqual((await m.ir()).corpo.nivel, 'nao_sei'); m.fora = false; m.t += 61000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a falha vale só 1 min');
+  m = mundo(); m.pedidos = { 1: { conhecido: true, status: 'pendente', coletado: false, bipado: true } }; assert.strictEqual((await m.ir()).corpo.nivel, 'alerta'); m.pedidos = {}; m.t += 125000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a resposta pela metade também vale só 1 min');
   m = mundo(); m.estoura = true; assert.deepStrictEqual([(await m.ir()).st, (await m.ir()).corpo.ok], [500, false]); m.estoura = false; assert.strictEqual((await m.ir()).st, 200, 'e a falha não fica presa');
   /* sem a Expedição ligada */
   assert.deepStrictEqual((await mundo({ expedicao: null, temExpedicao: () => false }).ir()).corpo, { ok: true, empresa: 'girassol', usa: false }, 'a empresa sem o app: nada na tela');

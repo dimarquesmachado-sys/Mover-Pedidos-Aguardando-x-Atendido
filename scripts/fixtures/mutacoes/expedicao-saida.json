@@ -61,8 +61,8 @@
   {
    "nome": "dias anteriores com falta somem",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "if (nivel === 'ok') nivel = 'alerta';",
-   "para": ""
+   "de": "if (nivel !== 'grave') nivel = 'alerta'; }",
+   "para": "}"
   },
   {
    "nome": "consulta que estoura derruba",
@@ -85,7 +85,7 @@
   {
    "nome": "falha vale 5 min",
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
-   "de": "(guardado.val.nivel === 'nao_sei' ? FALHA_MS : VALE_MS)",
+   "de": "(guardado.val.dias.some((d) => d.incertos) ? FALHA_MS : VALE_MS)",
    "para": "VALE_MS"
   },
   {
@@ -297,6 +297,42 @@
    "arquivo": "lib/checkout/expedicao-consulta.js",
    "de": "opc && opc.loteFechado && e === 'expedido'",
    "para": "e === 'expedido'"
+  },
+  {
+   "nome": "c11 o último dia sem resposta cala os outros",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "Tento de novo sozinho.'; }\n  else if (!alvo.sairam",
+   "para": "Tento de novo sozinho.'; return { nivel, texto }; }\n  else if (!alvo.sairam"
+  },
+  {
+   "nome": "c12 o grave vira alerta com outro dia parado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel !== 'grave') nivel = 'alerta';",
+   "para": "nivel = 'alerta';"
+  },
+  {
+   "nome": "c13 o dia antigo sem resposta some calado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (mudos) texto +=",
+   "para": "if (false) texto +="
+  },
+  {
+   "nome": "c14 diz \"mais\" quando o último dia está em ordem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(naoSaiu(alvo) ? 'mais ' : '')",
+   "para": "'mais '"
+  },
+  {
+   "nome": "c15 repete o \"não soube dizer\" no dia todo sem resposta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel !== 'nao_sei') texto += semSaber;",
+   "para": "texto += semSaber;"
+  },
+  {
+   "nome": "c16 a resposta pela metade vale 5 min",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "guardado.val.dias.some((d) => d.incertos)",
+   "para": "guardado.val.nivel === 'nao_sei'"
   }
  ]
 }
