@@ -98,8 +98,8 @@
   {
    "nome": "v16 só a 1ª página",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "|| !prox || prox === depois) break;",
-   "para": "|| true) break;"
+   "de": "if (agora.size === quero.size || (total != null && vistos.size >= total)) break;",
+   "para": "break;"
   },
   {
    "nome": "v17 a revisão aberta a qualquer um",
@@ -124,6 +124,24 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok'",
    "para": "true"
+  },
+  {
+   "nome": "v21 a porcentagem que não explica a tarifa vale",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "<= 2)) return null;",
+   "para": "<= 2e9)) return null;"
+  },
+  {
+   "nome": "v22 lista cortada vira \"saiu da promoção\"",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (total != null || (prox && pg.results.length)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "v23 a conta velha apaga o que se digita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (promo && id) promo.precos.set(id,",
+   "para": "if (false) promo.precos.set(id,"
   }
  ]
 }

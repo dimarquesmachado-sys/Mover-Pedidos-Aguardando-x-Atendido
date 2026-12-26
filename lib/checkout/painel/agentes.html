@@ -313,6 +313,8 @@ function cliquePromo(b){
   if (b.id === 'fecharPromo') { promo = null; pintar(); } else if (b.id === 'voltarPromo') { promo.revisao = null; pintar(); } else if (b.dataset.ver) { promo.ver = b.dataset.ver; pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); } else if (b.id === 'revisar') revisarPromo();
   else if (b.id === 'marcarBons') { promo.marcados = new Set(promo.dados.itens.filter((x) => x.situacao === 'pode' && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok').map((x) => x.anuncio)); pintar(); }
 }
+/* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
+document.addEventListener('input', (ev) => { const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
 document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
 document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct' || ev.target.id === 'minRs') minima = [$('minPct').value, $('minRs').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
