@@ -5,6 +5,7 @@
 const assert = require('assert'); const fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const K = require('../toolbox-extensao/ct-esteira-categorias.js'), M = require('../toolbox-extensao/ct-esteira-ml.js'), BG = require('../toolbox-extensao/bg-margem.js'), S = require('../lib/checkout/categorias-ml-bling');
+require('../toolbox-extensao/ct-esteira-margem.js');   /* quem escreve na célula mora aqui (no navegador, vem antes do ct-esteira-ml.js) */
 const ROTA = require('../lib/checkout/rotas-margem-produto');
 const ct = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8'), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });

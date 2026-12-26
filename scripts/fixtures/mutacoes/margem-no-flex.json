@@ -1,0 +1,165 @@
+{
+ "origem": "Toolbox 2.1.45 (25/12/2026): o lucro quando quem entrega é o nosso motoboy",
+ "testes": [
+  "scripts/teste-margem-no-flex.js",
+  "scripts/teste-config-fiscal-uniao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o repasse da Shopee some",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "const SHOPEE_DEVOLVE = 8;",
+   "para": "const SHOPEE_DEVOLVE = 0;"
+  },
+  {
+   "nome": "o motoboy não sai do lucro",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "const mc = r(c(m.mc) - c(liquido));",
+   "para": "const mc = m.mc;"
+  },
+  {
+   "nome": "o repasse vira custo",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "const liquido = r(c(e.motoboy) - c(repasse));",
+   "para": "const liquido = r(c(e.motoboy) + c(repasse));"
+  },
+  {
+   "nome": "motoboy zero vira o padrão",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "Number.isFinite(n) && n >= 0) return n;",
+   "para": "Number.isFinite(n) && n > 0) return n;"
+  },
+  {
+   "nome": "motoboy negativo vale",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "Number.isFinite(n) && n >= 0) return n;",
+   "para": "Number.isFinite(n)) return n;"
+  },
+  {
+   "nome": "o geral antigo vale pro ML",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "canal === 'shopee' ? f.geral : null",
+   "para": "f.geral"
+  },
+  {
+   "nome": "o geral antigo não vale pra Shopee",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "canal === 'shopee' ? f.geral : null",
+   "para": "null"
+  },
+  {
+   "nome": "Magalu com o motoboy da Shopee",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "{ ml: 12, shopee: 9, magalu: 12 }",
+   "para": "{ ml: 12, shopee: 9, magalu: 9 }"
+  },
+  {
+   "nome": "dashboard: Magalu cai nos demais",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(ck === 'ml' || ck === 'shopee' || ck === 'magalu') ? ck : 'outros'",
+   "para": "(ck === 'ml' || ck === 'shopee') ? ck : 'outros'"
+  },
+  {
+   "nome": "dashboard: padrão diferente do servidor",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "{ ml: 12, shopee: 9, magalu: 12, outros: 9 }",
+   "para": "{ ml: 12, shopee: 9, magalu: 9, outros: 9 }"
+  },
+  {
+   "nome": "Magalu caro sem o aviso",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "e.preco >= 79 ?",
+   "para": "e.preco > 1e9 ?"
+  },
+  {
+   "nome": "Magalu barato com o aviso à toa",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "e.preco >= 79 ?",
+   "para": "e.preco >= 0 ?"
+  },
+  {
+   "nome": "sem o motoboy, a conta sai",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "const vale = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;",
+   "para": "const vale = () => true;"
+  },
+  {
+   "nome": "ML: só o menor",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "(ate == null || ate === de ? [de] : [de, ate])",
+   "para": "[de]"
+  },
+  {
+   "nome": "ML: o frete não desconta o que ele paga",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "m.repasse.map((x) => r(c(m.motoboy) - c(x)))",
+   "para": "m.repasse.map(() => m.motoboy)"
+  },
+  {
+   "nome": "ML: o imposto não conta o frete da nota",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "m.componentes.imposto * 100 + noFrete(rep)",
+   "para": "m.componentes.imposto * 100"
+  },
+  {
+   "nome": "ML: a tarifa do Flex é a da coleta",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "tarifaDe(tipo, 'self_service')",
+   "para": "tarifaDe(tipo, ref.logistica)"
+  },
+  {
+   "nome": "ML: pergunta o Flex sem precisar",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "mb === undefined ? null : tarifaDe",
+   "para": "tarifaDe"
+  },
+  {
+   "nome": "ML: o Flex que falhou não diz por quê",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (!m.flex.ok && rf.erro)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a busca do preço gasta pergunta com o Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "await noML(Object.assign({}, x, { sku, preco, memoria, motoboy: null,",
+   "para": "await noML(Object.assign({}, x, { sku, preco, memoria,"
+  },
+  {
+   "nome": "a Shopee perde o Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "canal === 'shopee' && e.motoboy ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "o TikTok ganha Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "canal === 'shopee' && e.motoboy ?",
+   "para": "e.motoboy ?"
+  },
+  {
+   "nome": "o Magalu perde o Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "motoboy: x.motoboy ? x.motoboy.magalu : undefined",
+   "para": "motoboy: undefined"
+  },
+  {
+   "nome": "o frete da Shopee na faixa errada",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "fixo_item: 26, frete_ate: 40 }",
+   "para": "fixo_item: 26, frete_ate: 30 }"
+  },
+  {
+   "nome": "o frete do TikTok não é dito",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": " freteTexto = rs(_r(envC)) + ' do programa de envio';",
+   "para": ""
+  },
+  {
+   "nome": "a ⚙️ não guarda o motoboy do Magalu",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "['ml', 'shopee', 'magalu', 'outros', 'geral']",
+   "para": "['ml', 'shopee', 'outros', 'geral']"
+  }
+ ]
+}

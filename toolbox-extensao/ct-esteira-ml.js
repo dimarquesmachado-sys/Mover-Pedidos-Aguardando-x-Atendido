@@ -9,6 +9,7 @@
    tipo tem o preço dele (`precoC`, `precoP`) e a margem dele. */
 (function (raiz) {
   'use strict';
+  var esteiraEscreverMargem = function (el, t, base) { return raiz.esteiraEscreverMargem(el, t, base); };
 
   /* a loja do ML entre as do Bling ("MLIVRE", "Mercado Livre"); MercadoShops não é. → { texto, idLoja } | null */
   function esteiraLojaML(lojas) {
@@ -54,7 +55,7 @@
     var el = {}; TIPOS.forEach(function (t) { el[t[0]] = caixa && caixa.querySelector('.g-ml-' + t[0]); });
     if (!el.c || !el.p) return false;
     var nada = { texto: '', titulo: '', classe: 'mc-falta' }, s = String(sku == null ? '' : sku).trim();
-    var por = function (l, t) { el[l].textContent = t.texto; el[l].title = t.titulo; el[l].className = 'g-marg g-mc g-ml-' + l + ' ' + t.classe; };
+    var por = function (l, t) { esteiraEscreverMargem(el[l], t, 'g-marg g-mc g-ml-' + l); };   /* ct-esteira-margem.js: o MKTP e, embaixo, o FLEX */
     var vezDe = function (l) { var k = 'data-mc-vez-' + l, v = String((Number(caixa.getAttribute(k)) || 0) + 1); caixa.setAttribute(k, v); return v; };
     /* (Codex #1823) categoria ESCOLHIDA sem código do ML: não há conta — mostrar a da outra categoria seria número errado */
     var daLinha = !s ? { texto: 'sem SKU', titulo: '', classe: 'mc-falta' } : ml && ml.semCodigo ? { texto: ml.motivoCat ? 'MC ? não li o Bling' : 'MC ? sem vínculo no ML', titulo: esteiraFaltaDaCategoria(ml), classe: 'mc-falta' } : null;
@@ -120,7 +121,7 @@
       if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) resolver(false); else ja();
     });
   }
-  var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}'
+  var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}#gradeTbl thead th.g-ml-col{background:#201e1c}'   /* o cabeçalho fica parado enquanto a tela rola: opaco, senão o texto de baixo aparece nele */
     + '.g-ml-linha{display:flex;align-items:center;gap:5px;justify-content:flex-end;width:132px}.g-ml-nome{font-size:11px;font-weight:700;color:#e7e9ee}.g-ml-linha:not(:first-child){margin-top:4px;padding-top:5px;border-top:1px solid #363c4a}';
 
   var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };

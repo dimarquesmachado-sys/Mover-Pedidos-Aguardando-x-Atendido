@@ -1,7 +1,8 @@
 {
  "origem": "25/12/2026 — o Magalu na calculadora, com a tabela oficial de coparticipação",
  "testes": [
-  "scripts/teste-magalu-margem.js"
+  "scripts/teste-magalu-margem.js",
+  "scripts/teste-margem-no-flex.js"
  ],
  "mutacoes": [
   {
@@ -133,7 +134,7 @@
   {
    "nome": "sem contrato presume",
    "arquivo": "lib/magalu-margem.js",
-   "de": "if (!loja.pct) falta.push(",
+   "de": "if (pct == null) falta.push(",
    "para": "if (false) falta.push("
   },
   {
@@ -201,6 +202,36 @@
    "arquivo": "lib/magalu-margem.js",
    "de": "    if (!(M.tarifasFixasDoDia(r.dia) || []).includes(r.tarifa_fixa)) continue;\n",
    "para": ""
+  },
+  {
+   "nome": "contrato: ignorado",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "c == null ? m : m != null && m > c ? m : c",
+   "para": "m"
+  },
+  {
+   "nome": "contrato: a maioria com desconto o abaixa",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "m != null && m > c ? m : c",
+   "para": "m != null ? m : c"
+  },
+  {
+   "nome": "contrato: pagando mais, fica no velho",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "m != null && m > c ? m : c",
+   "para": "c"
+  },
+  {
+   "nome": "contrato: o Flex some",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "FLEX.noMagalu({ preco: o.preco",
+   "para": "({}).x && FLEX.noMagalu({ preco: o.preco"
+  },
+  {
+   "nome": "contrato: empresa nova herda 14,8%",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "magaluPct: h.magaluPct > 0 ? h.magaluPct : null,",
+   "para": "magaluPct: h.magaluPct > 0 ? h.magaluPct : 14.8,"
   }
  ]
 }

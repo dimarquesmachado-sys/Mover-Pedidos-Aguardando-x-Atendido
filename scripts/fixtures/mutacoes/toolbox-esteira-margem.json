@@ -128,8 +128,8 @@
   {
    "nome": "a letra do tipo trocada",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "letra = querPremium ? 'P' : 'C';",
-   "para": "letra = querPremium ? 'C' : 'P';"
+   "de": "letra = querPremium ? 'P' : 'C',",
+   "para": "letra = querPremium ? 'C' : 'P',"
   },
   {
    "nome": "o que falta no ML vira número",
@@ -176,8 +176,8 @@
   {
    "nome": "o que não inclui some do mouse",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\\n'),",
-   "para": "titulo: linhas.concat(avisos, rodape).join('\\n'),"
+   "de": "titulo: linhas.concat(fx ? [fx.linha] : [], avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\\n'),",
+   "para": "titulo: linhas.concat(fx ? [fx.linha] : [], avisos, rodape).join('\\n'),"
   },
   {
    "nome": "o milhar sem ponto",
@@ -472,6 +472,48 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "    if (nomeQ) cad.nome = nomeQ;\n",
    "para": ""
+  },
+  {
+   "nome": "t1 a linha do Flex some da célula",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "x.insertBefore(no('g-mc-r', 'FLEX'), x.firstChild); el.appendChild(x);",
+   "para": ""
+  },
+  {
+   "nome": "t2 a cor do Flex é a do melhor caso",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "classe: classeDaMc(f.mc_pct[0]),",
+   "para": "classe: classeDaMc(f.mc_pct[f.mc_pct.length - 1]),"
+  },
+  {
+   "nome": "t3 o Flex com distância mostra só o menor",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(dois ? ' a ' + brl(mc[1]).replace('R$ ', '') : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t4 o Premium mostra o Flex do Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "doFlex(meu && meu.ok ? meu.flex : null)",
+   "para": "doFlex(c.classico && c.classico.flex)"
+  },
+  {
+   "nome": "t5 a conta do Flex some do mouse (canal)",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "fl ? [fl.linha] : [], avisos,",
+   "para": "avisos,"
+  },
+  {
+   "nome": "t6 a conta do Flex some do mouse (ML)",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "linhas.concat(fx ? [fx.linha] : [], avisos,",
+   "para": "linhas.concat(avisos,"
+  },
+  {
+   "nome": "t7 o Flex incerto sem o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "texto: (f.aproximado ? '\\u2248' : '') + de",
+   "para": "texto: de"
   }
  ]
 }

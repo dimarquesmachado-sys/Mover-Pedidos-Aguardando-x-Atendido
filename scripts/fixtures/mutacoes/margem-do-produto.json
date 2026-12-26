@@ -79,7 +79,7 @@
   {
    "nome": "a tarifa é perguntada sem a logística",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "tipo, preco: e.preco, logistica: ref.logistica });",
+   "de": "tipo, preco: e.preco, logistica });",
    "para": "tipo, preco: e.preco });"
   },
   {
@@ -337,7 +337,7 @@
   {
    "nome": "cofre ilegível derruba a conta",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "    catch (e) { return {}; }\n",
+   "de": "    catch (e) { return { contrato }; }\n",
    "para": "    catch (e) { throw e; }\n"
   },
   {
@@ -345,6 +345,30 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "lojaMagalu: precos.magalu != null || (p === ROTA_PRECO && canais.includes('magalu')) ? lojaMagalu(D, hoje) : null",
    "para": "lojaMagalu: lojaMagalu(D, hoje)"
+  },
+  {
+   "nome": "flex: a rota não lê a ⚙️",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "(D.readJson(require('path').join(D.CACHE_DIR, '_config-fiscal.json'), {}) || {}).flex",
+   "para": "null"
+  },
+  {
+   "nome": "flex: a rota não manda o motoboy",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "Object.assign({ precos, motoboy: motoboys(D) }, dados)",
+   "para": "Object.assign({ precos }, dados)"
+  },
+  {
+   "nome": "contrato: a rota não lê a ficha",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "const contrato = ficha.magaluPct || null;",
+   "para": "const contrato = null;"
+  },
+  {
+   "nome": "contrato: cofre ilegível perde o contrato",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "catch (e) { return { contrato }; }",
+   "para": "catch (e) { return {}; }"
   }
  ]
 }

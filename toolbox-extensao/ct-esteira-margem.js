@@ -47,6 +47,25 @@
     return '';
   }
 
+  /* 2.1.45 (25/12) — o dono: "na verdade é MC MKTP e MC quando FLEX. dá pra vc colocar uma linha embaixo dos MC em mlivre, shopee e até magalu … e deixar
+     claro ali qto seria nosso lucro se o envio não fosse pelo mktp, mas sim FLEX". `f` = o `flex` que o servidor manda (lib/margem-no-flex): um número, ou
+     dois quando depende da distância do comprador (nunca a média; a cor é a do menor). → { texto, classe, linha (a conta, pro título) } | null */
+  function doFlex(f) {
+    if (!f) return null;
+    if (!f.ok) return { texto: '?', classe: 'mc-falta', linha: 'No FLEX: falta ' + (f.falta || []).join(', ') };
+    var mc = f.mc, dois = mc.length > 1, de = brl(mc[0]) + (dois ? ' a ' + brl(mc[1]).replace('R$ ', '') : '');
+    return { texto: (f.aproximado ? '\u2248' : '') + de + (dois ? '' : ' \u00b7 ' + pct(f.mc_pct[0])), classe: classeDaMc(f.mc_pct[0]),
+      linha: 'No FLEX (nosso motoboy entrega): ' + de + ' (' + f.mc_pct.map(pct).join(' a ') + ') \u00b7 tarifa ' + brl(f.tarifa) + ' \u00b7 ' + f.explica + (f.aproximado ? ' \u00b7 \u2248 ' + f.aproximado : '') };
+  }
+  /* escreve na célula: o lucro pelo envio do marketplace e, embaixo, o do FLEX, cada um com o nome. `base`: as classes que são do elemento */
+  function esteiraEscreverMargem(el, t, base) {
+    el.textContent = t.texto; el.title = t.titulo; el.className = base + ' ' + t.classe;
+    var doc = el.ownerDocument; if (!t.flex || !doc || !el.insertBefore) return;
+    var no = function (classe, texto) { var s = doc.createElement('span'); s.className = classe; s.textContent = texto; return s; };
+    el.insertBefore(no('g-mc-r', 'MKTP'), el.firstChild);
+    var x = no('g-mc-flex ' + t.flex.classe, t.flex.texto); x.insertBefore(no('g-mc-r', 'FLEX'), x.firstChild); el.appendChild(x);
+  }
+
   /* `tipo` ('gold_special' | 'gold_pro'), só no ML: mostra ESSE tipo, e não o do anúncio (a coluna do ML mostra os dois) */
   function esteiraTextoDaMargem(canal, resposta, tipo) {
     if (!resposta || resposta.ok !== true || !resposta.dados) return { texto: 'MC ?' + motivoCurto((resposta && resposta.motivo) || 'sem resposta'), titulo: 'Margem de contribuição: ' + ((resposta && resposta.motivo) || 'sem resposta'), classe: 'mc-falta' };
@@ -59,7 +78,7 @@
     if (canal === 'ml') {
       var tipoPremium = c.tipo_do_anuncio === 'gold_pro';
       var querPremium = tipo ? tipo === 'gold_pro' : tipoPremium;
-      var meu = querPremium ? c.premium : c.classico, letra = querPremium ? 'P' : 'C';
+      var meu = querPremium ? c.premium : c.classico, letra = querPremium ? 'P' : 'C', fx = doFlex(meu && meu.ok ? meu.flex : null);
       var linhas = ['Margem de contribuição no Mercado Livre (1 unidade)', linhaDaConta('Clássico', c.classico), linhaDaConta('Premium', c.premium)];
       if (c.anuncio_de_referencia) linhas.push('anúncio: ' + c.anuncio_de_referencia + (c.tipo_do_anuncio ? ' (' + (tipoPremium ? 'Premium' : 'Clássico') + ')' : ''));
       if (!meu || !meu.ok) {
@@ -67,11 +86,12 @@
         return { texto: 'MC ?' + motivoCurto(falta), titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
       }
       /* 2.1.39 — sem anúncio e com a categoria só PREVISTA pelo nome: o número leva o ≈ (pode mudar se a categoria for outra) */
-      return { texto: (c.categoria_prevista ? '\u2248' : '') + (tipo ? '' : letra + ' ') + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct) };
+      return { texto: (c.categoria_prevista ? '\u2248' : '') + (tipo ? '' : letra + ' ') + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(fx ? [fx.linha] : [], avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct), flex: fx };
     }
     if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
     /* 2.1.42 — `aproximado` (texto do servidor): o número leva o ≈, e o porquê vem logo embaixo da conta */
-    return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct) };
+    var fl = doFlex(c.flex);
+    return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], fl ? [fl.linha] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct), flex: fl };
   }
 
   /* A FILA: uma consulta por (SKU, canal, preço), guardada; no máximo 2 ao mesmo tempo (cada uma do ML são ~5 chamadas
@@ -149,7 +169,7 @@
     var n = Number(preco), s = String(sku == null ? '' : sku).trim();
     var vez = String((Number(el.getAttribute('data-mc-vez')) || 0) + 1);
     el.setAttribute('data-mc-vez', vez);
-    var por = function (t) { el.textContent = t.texto; el.title = t.titulo; el.className = 'g-marg g-mc ' + t.classe; };
+    var por = function (t) { esteiraEscreverMargem(el, t, 'g-marg g-mc'); };
     if (!s || !isFinite(n) || !(n > 0)) { por({ texto: '', titulo: '', classe: 'mc-falta' }); return true; }
     por({ texto: 'MC …', titulo: 'Margem de contribuição: calculando', classe: 'mc-falta' });
     fila.pedir(s, canal, n, function (resp) {
@@ -168,18 +188,22 @@
     NUMERO + '{font-size:13.5px;font-weight:700;padding:3px 8px;border-radius:6px;text-align:center;margin:2px 0}' +
     NUMERO.replace(/mc-(ok|fina|neg)/g, '$&::before') + '{content:"LUCRO (MC)";display:block;font-size:8.5px;font-weight:600;letter-spacing:.4px;color:#9aa2b1}' +
     '.g-marg.g-mc.mc-neg::before{content:"PREJU\u00cdZO (MC)"}' +
+    /* 2.1.45: as duas linhas, MKTP e FLEX, com o nome pequeno na frente do n\u00famero */
+    '.g-mc-r{font-size:9px;font-weight:600;letter-spacing:.3px;color:#9aa2b1;margin-right:5px;vertical-align:1px}.g-mc-flex{display:block;font-size:12.5px;border-top:1px solid rgba(255,255,255,.1);margin-top:2px;padding-top:2px}' +
+    '.g-marg.g-mc .g-mc-flex.mc-ok{color:#4ade80}.g-marg.g-mc .g-mc-flex.mc-fina{color:#f0b429}.g-marg.g-mc .g-mc-flex.mc-neg{color:#ff6b6b}.g-marg.g-mc .g-mc-flex.mc-falta{color:#8b93a3}' +
     '.g-marg.g-mc.mc-ok{color:#4ade80;background:rgba(34,197,94,.13)}.g-marg.g-mc.mc-fina{color:#f0b429;background:rgba(240,180,41,.13)}.g-marg.g-mc.mc-neg{color:#ff6b6b;background:rgba(239,68,68,.16)}.g-marg.g-mc.mc-falta{color:#8b93a3}' +
     '.g-cell .g-marg.g-mc.mc-ok{color:#4ade80}.g-cell .g-marg.g-mc.mc-fina{color:#f0b429}.g-cell .g-marg.g-mc.mc-neg{color:#ff6b6b}.g-cell .g-marg.g-mc.mc-falta{color:#8b93a3;font-weight:400}';
   /* a legenda no alto da grade: o que é o número e o que ele não desconta */
-  var ESTEIRA_MARGEM_LEGENDA = '<b style="color:#4ade80">Lucro (MC)</b> = pre\u00e7o \u2212 custo \u2212 taxas \u2212 frete \u2212 imposto, por unidade. N\u00e3o desconta Ads, afiliado, cupom, campanha e motoboy.<br>' +
+  var ESTEIRA_MARGEM_LEGENDA = '<b style="color:#4ade80">Lucro (MC)</b> = pre\u00e7o \u2212 custo \u2212 taxas \u2212 frete \u2212 imposto, por unidade. N\u00e3o desconta Ads, afiliado, cupom e campanha.<br>' +
+    '<b>MKTP</b>: o marketplace entrega \u00b7 <b>FLEX</b>: o nosso motoboy entrega<br>' +
     '<span style="color:#4ade80">verde</span>: acima de 10% \u00b7 <span style="color:#f0b429">amarelo</span>: at\u00e9 10% \u00b7 <span style="color:#ff6b6b">vermelho</span>: preju\u00edzo \u00b7 \u2248: aproximado (passe o mouse)';
 
   raiz.esteiraCanalDoMarketplace = esteiraCanalDoMarketplace;
-  raiz.esteiraTextoDaMargem = esteiraTextoDaMargem;
+  raiz.esteiraTextoDaMargem = esteiraTextoDaMargem; raiz.esteiraEscreverMargem = esteiraEscreverMargem;
   raiz.criarEsteiraMargem = criarEsteiraMargem;
   raiz.esteiraMargemNaCelula = esteiraMargemNaCelula;
   raiz.esteiraMargemEspera = esteiraMargemEspera;
   raiz.esteiraCategoriaMLDoVinculo = esteiraCategoriaMLDoVinculo;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS; raiz.ESTEIRA_MARGEM_LEGENDA = ESTEIRA_MARGEM_LEGENDA;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS, ESTEIRA_MARGEM_LEGENDA: ESTEIRA_MARGEM_LEGENDA, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS, ESTEIRA_MARGEM_LEGENDA: ESTEIRA_MARGEM_LEGENDA, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, esteiraEscreverMargem: esteiraEscreverMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);
