@@ -436,6 +436,24 @@
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "(!rapido && a.preco < METADE_ATE",
    "para": "(a.preco < METADE_ATE"
+  },
+  {
+   "nome": "ct1 a cortada espera",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "!LA.cortada(_dirM) && ",
+   "para": ""
+  },
+  {
+   "nome": "ct2 a cortada não é dita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else if (M.cortada) h +=",
+   "para": "else if (false) h +="
+  },
+  {
+   "nome": "ct3 o frete que parou não é dito",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (M.frete_erro && !M.rodando)",
+   "para": "if (false)"
   }
  ]
 }

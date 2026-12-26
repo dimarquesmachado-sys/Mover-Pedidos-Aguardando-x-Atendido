@@ -133,5 +133,26 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     assert.strictEqual((await chamar('?dia=2020-01-01', 'adm-promo')).c, 404);
     assert.ok(!/TOKEN-PROMO/.test(JSON.stringify(r.b)));
   }
+  /* 7. o "Ler agora" (26/12): refaz a foto do dia, sem esperar o dia seguinte; a que falha não apaga a de antes; uma por vez; 10 minutos, menos a cortada */
+  {
+    const d = pasta(), MIN = 60000, foto = () => JSON.parse(fs.readFileSync(path.join(d, P.PASTA, '2026-12-23.json'), 'utf8')), le = (m, f, o) => P.lerDia(base(Object.assign({ CACHE_DIR: d, fetch: f, agora: AGORA + m * MIN, refazer: true }, o)));
+    assert.strictEqual(P.naoPodeLer(d, AGORA), null); await erro(le(0, mlFalso(() => [429, {}])), /429/); assert.ok(/espere 10 minutos/.test(P.naoPodeLer(d, AGORA + 9 * MIN))); assert.strictEqual(P.naoPodeLer(d, AGORA + 10 * MIN), null);
+    await le(10, mlFalso()); assert.strictEqual(foto().lido_em, new Date(AGORA + 10 * MIN).toISOString(), 'o início da leitura'); assert.ok(/espere/.test(P.naoPodeLer(d, AGORA + 11 * MIN)));
+    await erro(le(30, mlFalso(() => [500, {}])), /500/); assert.strictEqual(foto().lido_em, new Date(AGORA + 10 * MIN).toISOString(), 'a foto de antes fica');
+    let solta; const trava = new Promise((r) => { solta = r; }), boa = mlFalso(), p = le(50, async (u, o) => { await trava; return boa(u, o); }); assert.ok(P.rodando(d) && P.naoPodeLer(d, AGORA + 90 * MIN) === 'já está lendo'); await erro(le(51, mlFalso()), /EM_ANDAMENTO/); solta(); await p; assert.ok(!P.rodando(d) && foto().lido_em === new Date(AGORA + 50 * MIN).toISOString());
+    const d2 = pasta(); fs.mkdirSync(path.join(d2, P.PASTA), { recursive: true }); fs.writeFileSync(path.join(d2, P.PASTA, '2026-12-23.tentativa.json'), JSON.stringify({ dia: '2026-12-23', inicio: new Date(AGORA).toISOString(), erro: null })); assert.strictEqual(P.naoPodeLer(d2, AGORA + MIN), null, 'o deploy cortou: lê já');
+    /* cortada com uma foto mais velha do mesmo dia: também lê já (Codex #1980) */
+    const d4 = pasta(); await le(0, mlFalso(), { CACHE_DIR: d4 }); fs.writeFileSync(path.join(d4, P.PASTA, '2026-12-23.tentativa.json'), JSON.stringify({ dia: '2026-12-23', inicio: new Date(AGORA + 20 * MIN).toISOString(), erro: null, manual: true })); assert.strictEqual(P.naoPodeLer(d4, AGORA + 21 * MIN), null);
+    /* a pedida na tela que falhou não gasta a vez da madrugada; a da madrugada continua sendo uma por dia */
+    const d5 = pasta(); await erro(le(0, mlFalso(() => [500, {}]), { CACHE_DIR: d5 }), /500/); assert.strictEqual((await P.lerDia(base({ CACHE_DIR: d5, fetch: mlFalso(), agora: AGORA + 120 * MIN }))).promocoes.length, 3);
+    process.env.ML_PROMOCOES_LEITURA = 'desligada'; assert.ok(/desligada/.test(P.naoPodeLer(d2, AGORA))); delete process.env.ML_PROMOCOES_LEITURA;
+    /* o painel diz que a última falhou, ou foi cortada */
+    const painel = (q) => require('../lib/agentes-painel').montar({ empresa: 'ambtotal', CACHE_DIR: q, readJson: (a, x) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return x; } }, agora: AGORA + 60 * MIN, env: {}, dias: 30 }).promocoes;
+    assert.deepStrictEqual([painel(d).parou, painel(d).lido_em, painel(d).lendo], [null, new Date(AGORA + 50 * MIN).toISOString(), false]); assert.ok(/reiniciou/.test(painel(d2).parou.erro)); await erro(le(55, mlFalso(() => [500, {}])), /500/); assert.ok(/500/.test(painel(d).parou.erro));
+    /* a rota: só admin, só da tela */
+    const f3 = mlFalso(), d3 = pasta(), n = N.criarNoturna({ empresa: 'amb', prefixo: '/x', cacheDir: d3, fetch: f3, garantirTokenML: async () => TOKEN, VERSAO: 'v', validarSessao: (c) => (c ? { nome: c } : null), ehAdmin: (s) => s.nome === 'diego', json: (res, c, b) => { res.c = c; res.b = b; } });
+    const posta = async (h) => { const res = {}; await n.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h', cookie: 'diego' }, h) }, res, new URL('http://h/x/agentes-promo-ler')); return res.c; };
+    assert.deepStrictEqual([await posta({ cookie: 'lucas' }), await posta({ 'sec-fetch-site': 'cross-site', origin: 'http://mau' }), f3.vistos.length, await posta(), await posta()], [404, 403, 0, 202, 409]); for (let i = 0; i < 200 && P.rodando(d3); i++) await espera(50); assert.strictEqual(P.estado(d3).foto.promocoes.length, 3); assert.strictEqual(await posta(), 409);
+  }
   console.log('ok — promoções do ML: foto do dia só leitura, todos os anúncios pelo cursor, campos da lista, uma tentativa por dia, rota só admin');
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

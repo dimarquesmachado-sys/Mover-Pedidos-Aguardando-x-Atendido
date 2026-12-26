@@ -142,6 +142,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (promo && id) promo.precos.set(id,",
    "para": "if (false) promo.precos.set(id,"
+  },
+  {
+   "nome": "v30 leitura velha autoriza",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (velha) impede",
+   "para": "if (false) impede"
   }
  ]
 }

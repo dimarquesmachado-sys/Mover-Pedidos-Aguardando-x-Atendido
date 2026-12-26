@@ -76,6 +76,9 @@ const rev = (d, f, promo, itens, o) => M.revisar(base(d, Object.assign({ promo, 
     assert.deepStrictEqual([(await posta(nn, bom, { cookie: 'lucas' })).s, (await posta(nn, bom, { 'sec-fetch-site': 'cross-site', origin: 'http://mau' })).s, (await posta(nn, 'promo=P-MLB1&itens=')).s, (await posta(nn, 'promo=../&itens=MLB10001:180')).s, (await posta(cria({ garantirTokenML: undefined }), bom)).s, fe.vistos.length], [404, 403, 400, 400, 503, 0]);
     const a = await posta(nn, bom), b = await posta(nn, bom); assert.strictEqual(b.s, 409, 'uma revisão por vez'); solta(); await ate(a); assert.ok(a.s === 200 && a.o.itens.length === 1 && !JSON.stringify(a.o).includes('tk-secreto'), JSON.stringify(a)); assert.strictEqual((await ate(await posta(nn, bom))).s, 200); }
 
+  /* leitura dos anúncios com mais de 3 dias não autoriza entrar em promoção (o SKU, a entrega e o peso saem dela) */
+  { const v3 = async (dias) => (await M.revisar(Object.assign(base(d, { promo: 'P-MLB1', itens: [{ anuncio: 'MLB10001', preco: 180 }] }), { garantirTokenML: async () => 'tk', fetch: ml({ d }), dorme: async () => {}, pausaMs: 0, agora: Date.parse(require('../lib/ml-anuncios-leitura').estado(d).foto.lido_em) + dias * 864e5 }))).itens[0].impede.join(); assert.ok(!/antiga/.test(await v3(3)) && /leitura dos anúncios é antiga \(\d\d\/\d\d\): clique em Ler agora/.test(await v3(3.1))); }
+
   /* ═══ E ═══ */
   { const js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'))[1], el = {}, pediu = [], ouve = {}, linha = {}; let falha = null;
     const doc = { getElementById: (i) => el[i] || (el[i] = { value: '', innerHTML: '', addEventListener() {} }), querySelector: (s) => { const m = /data-linha="(.+)"/.exec(s); return m ? linha[m[1]] || (linha[m[1]] = {}) : null; }, querySelectorAll: () => [], addEventListener: (t2, fn) => { (ouve[t2] = ouve[t2] || []).push(fn); } };
