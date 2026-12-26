@@ -22,7 +22,7 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 131 fichas
+## Sem PR ainda — 127 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -43,10 +43,6 @@
 | A156 | P1 | Mover | A retomada automática do Full pula a AMB ativa |  |
 | A157 | P1 | Mover | Cancelar a retomada pode devolver sucesso e deixar a série pronta para recomeçar |  |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
-| A164 | P1 | Mover | Resposta ilegível confirma 120 dias sem cancelamentos |  |
-| A165 | P1 | Mover | Erro temporário na leitura pode apagar o histórico de cancelamentos |  |
-| A166 | P1 | Mover | Duas coletas de cancelados podem apagar o resultado uma da outra |  |
-| A167 | P1 | Mover | Uma consulta de cancelamentos pendurada paralisa outras lojas e pode bloquear a próxima madrugada |  |
 | A168 | P1 | Mover | Uma falha de leitura do saldo pode trocar o grão do cliente |  |
 | A169 | P1 | Mover | Uma busca parcial pode fornecer produtos de outra família |  |
 | A170 | P1 | Mover | A edição ignora pedidos duplicados do mesmo pacote |  |
@@ -158,7 +154,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 223 fichas
+## Tratadas — 227 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -259,6 +255,10 @@
 | A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
 | A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
 | A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
+| A164 | P1 | Mover | Resposta ilegível confirma 120 dias sem cancelamentos | [Mover #1862](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1862) (25/12) |
+| A165 | P1 | Mover | Erro temporário na leitura pode apagar o histórico de cancelamentos | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
+| A166 | P1 | Mover | Duas coletas de cancelados podem apagar o resultado uma da outra | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
+| A167 | P1 | Mover | Uma consulta de cancelamentos pendurada paralisa outras lojas e pode bloquear a próxima madrugada | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |

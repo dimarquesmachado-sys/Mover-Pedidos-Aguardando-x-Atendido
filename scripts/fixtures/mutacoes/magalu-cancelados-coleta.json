@@ -1,0 +1,158 @@
+{
+ "origem": "26/12/2026 — fichas A165, A166 e A167 da auditoria do Codex: a coleta dos cancelados do Magalu",
+ "testes": [
+  "scripts/teste-magalu-cancelados-coleta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A165: não conseguir ler vira arquivo novo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "return e && e.code === 'ENOENT' ?",
+   "para": "return e ?"
+  },
+  {
+   "nome": "A165: o estragado vira arquivo novo sem guardar",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "try { fs.renameSync(arquivo(emp), ao_lado); }",
+   "para": "try { void ao_lado; }"
+  },
+  {
+   "nome": "A165: não separou e segue mesmo assim",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "catch (e) { return nada('os cancelados guardados estão estragados e não consegui separar o arquivo: não mexi nele'); }",
+   "para": "catch (e) { void e; }"
+  },
+  {
+   "nome": "A165: pedidos em lista passa como bom",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": " && !Array.isArray(g.pedidos)) return",
+   "para": ") return"
+  },
+  {
+   "nome": "sem ler, o ano não falta",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "return !(l.estado === 'ok' && l.g.ano_em); };",
+   "para": "return !(l.g ? l.g.ano_em : true); };"
+  },
+  {
+   "nome": "o ano marcado não vale",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "(l.estado === 'ok' && l.g.ano_em)",
+   "para": "(l.estado === 'ok' && l.g.sem)"
+  },
+  {
+   "nome": "A166: a segunda não espera",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "(fila.get(emp) || Promise.resolve()).catch",
+   "para": "Promise.resolve().catch"
+  },
+  {
+   "nome": "A166: a fila é de todas as empresas",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "const eu = (fila.get(emp) || Promise.resolve())",
+   "para": "const eu = ([...fila.values()].pop() || Promise.resolve())"
+  },
+  {
+   "nome": "A166: a que falhou trava a seguinte",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "Promise.resolve()).catch(() => {}).then(",
+   "para": "Promise.resolve()).then("
+  },
+  {
+   "nome": "A167: a consulta sem prazo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "          [r, d] = await comPrazo((async () => {",
+   "para": "          [r, d] = await ((p) => p)((async () => {"
+  },
+  {
+   "nome": "A167: o prazo não cobre o corpo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "let corpo = null; if (x.ok) { try { corpo = await x.json(); } catch (e) { corpo = null; } }\n            return [x, corpo];\n          })(), PRAZO_MS, 'o Magalu não respondeu em ' + PRAZO_MS / 1000 + ' s');",
+   "para": "return x;\n          })(), PRAZO_MS, 'o Magalu não respondeu em ' + PRAZO_MS / 1000 + ' s').then(async (x) => [x, x.ok ? await x.json().catch(() => null) : null]);"
+  },
+  {
+   "nome": "A167: o pedido não é desligado",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": ", signal: AbortSignal.timeout(PRAZO_MS) }",
+   "para": " }"
+  },
+  {
+   "nome": "A167: o login sem prazo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "await comPrazo(Promise.resolve(token(emp)), PRAZO_MS, 'o login do Magalu não respondeu em ' + PRAZO_MS / 1000 + ' s')",
+   "para": "await token(emp)"
+  },
+  {
+   "nome": "A167: a coleta inteira sem prazo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "if (agora() - comeco > TOTAL_MS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "A167: parou no meio e diz que foi bem",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "' min e parou na página ' + (paginas + 1); break; }",
+   "para": "' min e parou na página ' + (paginas + 1); erro = null; break; }"
+  },
+  {
+   "nome": "a coleta que falhou anda o ok_em",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "if (!erro) { g.ok_em",
+   "para": "if (true) { g.ok_em"
+  },
+  {
+   "nome": "os dois status recusados viram zero",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "respondeu && recusas >= 2)",
+   "para": "respondeu && recusas >= 3)"
+  },
+  {
+   "nome": "o erro do servidor vira recusa de filtro",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "r.status === 400 || r.status === 422",
+   "para": "r.status >= 400"
+  },
+  {
+   "nome": "a página seguinte não anda",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "offset += POR_PAGINA;",
+   "para": "offset += 0;"
+  },
+  {
+   "nome": "o pedido de outra loja entra",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "{ deOutra++; continue; }",
+   "para": "{ deOutra++; }"
+  },
+  {
+   "nome": "o de outra loja não é contado",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "{ deOutra++; continue; }",
+   "para": "{ continue; }"
+  },
+  {
+   "nome": "a gravação que falhou diz que deu certo",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
+   "de": "const falhou = erro || erroGravacao;",
+   "para": "const falhou = erro;"
+  },
+  {
+   "nome": "a noturna e a rota sem o vendedor da empresa",
+   "arquivo": "magalu-oauth/index.js",
+   "de": ".seller || require('../lib/empresas').sellerMagalu(emp));",
+   "para": ".seller);"
+  },
+  {
+   "nome": "a rota mostra nenhum quando não leu",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!g) { json(res, 200, { ok: false, empresa: emp, erro: 'os cancelados",
+   "para": "if (!g) { json(res, 200, { ok: true, empresa: emp, erro: 'os cancelados"
+  },
+  {
+   "nome": "a coleta do dia não diz os de outra loja",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "(x.de_outra_loja ? ",
+   "para": "(false ? "
+  }
+ ]
+}
