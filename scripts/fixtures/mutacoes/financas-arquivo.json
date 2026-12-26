@@ -326,7 +326,7 @@
   {
    "nome": "a planilha do Magalu nao e reconhecida",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const nota = ext === 'xlsx' ? notaDeServico(conteudo) : null;",
+   "de": "const nota = ext === 'xlsx' && !semLer ? notaDeServico(conteudo) : null;",
    "para": "const nota = null;"
   },
   {

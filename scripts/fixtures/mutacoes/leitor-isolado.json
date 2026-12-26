@@ -1,0 +1,81 @@
+{
+ "origem": "A leitura isolada do arquivo que vem de fora (revisão de segurança do DRE, 26/12)",
+ "_nota": "lib/leitor-isolado.js, lib/financas-arquivo.js e as rotas do Financeiro e da DAS",
+ "testes": [
+  "scripts/teste-leitor-isolado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 sem prazo",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "prazo = setTimeout(() => parar('prazo'), prazoMs);",
+   "para": "prazo = setTimeout(() => {}, prazoMs);"
+  },
+  {
+   "nome": "m2 sem teto de memória de fora do V8",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "if (memoria() - antes > memoriaMB * 1048576) parar('memoria');",
+   "para": ""
+  },
+  {
+   "nome": "m3 as chaves do servidor vão junto",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "env: {}, ",
+   "para": ""
+  },
+  {
+   "nome": "m4 quem está na fila entra junto",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "vez.then(() => um(pedido))",
+   "para": "um(pedido)"
+  },
+  {
+   "nome": "m6 o Buffer chega como outra coisa",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "? Buffer.from(x.buffer, x.byteOffset, x.byteLength) : x)",
+   "para": "? x : x)"
+  },
+  {
+   "nome": "m7 a linha que caiu não avisa",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "w.on('exit', () => { diz({ ok: false, motivo: 'erro' }, true);",
+   "para": "w.on('exit', () => {"
+  },
+  {
+   "nome": "m8 os dois jeitos de ler o parêntese voltam (tempo dobra a cada letra)",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|(?!\\((?:\\\\.|[^\\\\()])*\\))[^\\]])*)\\]\\s*TJ",
+   "para": "|[^\\]])*)\\]\\s*TJ"
+  },
+  {
+   "nome": "m9 o que não foi lido por dentro não avisa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "avisos = semLer ? [SEM_LER] : []",
+   "para": "avisos = []"
+  },
+  {
+   "nome": "m10 o Financeiro lê no processo do servidor",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const x = await lerIsolado(pedido); if (x.ok) return x.r;",
+   "para": "return F.preparar(pedido); const x = {};"
+  },
+  {
+   "nome": "m11 o pesado é lido de novo no servidor",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "Object.assign({}, pedido, { semLer: true })",
+   "para": "pedido"
+  },
+  {
+   "nome": "m12 o que já estava guardado é lido no servidor",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const p = await prep({",
+   "para": "const p = await preparar({"
+  },
+  {
+   "nome": "m13 a DAS lê no processo do servidor",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const lido = await lerIsolado(conteudo),",
+   "para": "const lido = { ok: true, r: await require('../dre-das').ler(conteudo) },"
+  }
+ ]
+}
