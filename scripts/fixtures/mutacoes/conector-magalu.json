@@ -1,0 +1,105 @@
+{
+ "origem": "25/12/2026 — a consulta vendas_magalu do conector (o dono: 'sempre ser consultado por qqer conversa qdo precisar') e a releitura do que já foi subido",
+ "testes": [
+  "scripts/teste-conector-magalu.js",
+  "scripts/teste-magalu-relatorio-portal.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o cancelado soma",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "l.filter((p) => p.cancelado !== true), t",
+   "para": "l.filter(() => true), t"
+  },
+  {
+   "nome": "o que falta vira zero",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "t[c] = com.length ? cent(",
+   "para": "t[c] = true ? cent("
+  },
+  {
+   "nome": "nao diz em quantos falta",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (falta) t['sem_' + c] = falta;",
+   "para": ""
+  },
+  {
+   "nome": "cofre ilegivel vira nenhuma venda",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "catch (e) { return nao(String((e && e.message) || e).slice(0, 200)); }",
+   "para": "catch (e) { todos = []; rel = null; }"
+  },
+  {
+   "nome": "periodo sem teto",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (dias > MAX_DIAS) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "pagina alem da ultima",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (pagina > paginas) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "empresa pelo id e nao pela loja",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "configCheckout(loja.id).loja, args",
+   "para": "configCheckout(loja.id).id, args"
+  },
+  {
+   "nome": "sem reler depois do deploy",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const tm = setTimeout(lerMagalu, 45000);",
+   "para": "const tm = {};"
+  },
+  {
+   "nome": "a tela recebe as pistas",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "magalu: praTela(lerMagalu())",
+   "para": "magalu: lerMagalu()"
+  },
+  {
+   "nome": "as pistas levam o produto",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "'Valor Total do Item', 'Último Evento', 'Tipo",
+   "para": "'Valor Total do Item', 'Título do produto', 'Último Evento', 'Tipo"
+  },
+  {
+   "nome": "coluna que o arquivo nao tem derruba",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "PISTAS.map(liso).filter((k) => cab.has(k))",
+   "para": "PISTAS.map(liso)"
+  },
+  {
+   "nome": "o detalhe sem teto",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (cabe < 0) break;",
+   "para": ""
+  },
+  {
+   "nome": "nao diz quantos nao couberam",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (vao.length < l.length) r",
+   "para": "if (false) r"
+  },
+  {
+   "nome": "o detalhe de fora do periodo",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "(rel.quais || []).filter((x) => !periodo || (x.dia && x.dia >= periodo.de && x.dia <= periodo.ate))",
+   "para": "(rel.quais || [])"
+  },
+  {
+   "nome": "nao diz que ja esta no cofre",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "no_cofre: guardados.has(x.codigo)",
+   "para": "no_cofre: false"
+  },
+  {
+   "nome": "o leitor corta em 200 antes do conector",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "quais: t.nao_fecham,",
+   "para": "quais: t.nao_fecham.slice(0, 200),"
+  }
+ ]
+}
