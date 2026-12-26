@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 26/12/2026 — O ML FULL SÓ DÁ POR CONFERIDO O QUE FOI PROVADO: as fichas A081, A082 e A083 da auditoria do Codex, com o ml-full.js de produção (o ZIP é de
    verdade, montado aqui; o Bling e o Mercado Livre são de mentira; o disco falha de propósito).
      A081  uma linha nula na lista do Bling valia como "nota ausente", e o XML era oferecido pra importar de novo;
@@ -7,7 +8,7 @@
 process.env.ML_FULL_EXPEDIENTE = 'off';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { EventEmitter } = require('events');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mlf-provado-')); process.env.ML_FULL_DIR = dir; process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
-require('./_porteiro-relogio-de-teste'); require('./_relogio-que-adianta');
+require('./_porteiro-relogio-de-teste');
 const AdmZip = require('adm-zip'), mf = require('../ml-full'), I = mf._interno;
 let fim = false; process.on('exit', () => { if (!fim) { process.stderr.write('FALHOU: o teste não chegou ao fim\n'); process.exitCode = 1; } });
 const erros = []; console.error = (...a) => erros.push(a.join(' '));
