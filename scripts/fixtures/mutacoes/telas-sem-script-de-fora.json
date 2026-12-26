@@ -1,0 +1,32 @@
+{
+ "origem": "26/12/2026 - nenhuma tela roda codigo de fora",
+ "testes": [
+  "scripts/teste-telas-sem-script-de-fora.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a impressao volta pro site de fora",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "/comum/terceiros/qz-tray-2.2.6.js",
+   "para": "https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"
+  },
+  {
+   "nome": "os enderecos voltam pro site de fora",
+   "arquivo": "lib/checkout/painel/enderecos.html",
+   "de": "/comum/terceiros/qz-tray-2.2.6.js",
+   "para": "//cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js"
+  },
+  {
+   "nome": "a tela pede arquivo que nao existe",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "/comum/terceiros/qz-tray-2.2.6.js",
+   "para": "/comum/terceiros/qz-tray-2.2.7.js"
+  },
+  {
+   "nome": "o arquivo foi mexido",
+   "arquivo": "public/comum/terceiros/sha256-0.11.0.js",
+   "de": "'use strict';",
+   "para": "'use strict';/**/"
+  }
+ ]
+}

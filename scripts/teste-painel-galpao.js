@@ -422,6 +422,8 @@ const SEP_WMS = [
      rodapé mostra "versão 11/12 14:05" (sem o nome da pasta) — era o último pedaço ("b29") */
   ["      const _vs  = d.versao ? String(d.versao).replace(/^\\S+\\s+/, '') : 'v?';   // (11/12/2026: \"versão 11/12 14:05\" — a versão automática, sem o nome da pasta)\n",
    "      const _vs  = d.versao ? String(d.versao).split(' ').pop() : 'v?';\n"],
+  /* 26/12 — a impressão e a assinatura servidas por nós (public/comum), provado em scripts/teste-telas-sem-script-de-fora.js */
+  ["<script src=\"/comum/terceiros/sha256-0.11.0.js\"></script>\n<script src=\"/comum/terceiros/qz-tray-2.2.6.js\"></script>", "<script src=\"https://cdn.jsdelivr.net/npm/js-sha256@0.11.0/src/sha256.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/qz-tray@2.2.6/qz-tray.js\"></script>"],
   /* 11/12 — no celular de 320 px, Qtd + bipe passava 27 px da tela (o pedido aberto rolava de lado): o campo do bipe encolhe
      (min-width:0) — provado em scripts/teste-painel-celular-rolagem.js */
   ["  .scanrow #scan{flex:1;min-width:0;background:", "  .scanrow #scan{flex:1;background:"],
