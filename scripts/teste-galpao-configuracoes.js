@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 09/12 — AS ⚙️ CONFIGURAÇÕES DO WMS, POR EMPRESA. O dono: "Deixa uma opção área de configurações. Pra ativar ou desativar o
    carrinho e caixas de picking". Prova, com as peças de produção (arquivos temporários):
      A  o arquivo (lib/galpao-configuracoes): sem arquivo, o padrão (o carrinho ligado — nada muda pra ninguém); ligar e desligar

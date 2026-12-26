@@ -15,8 +15,12 @@
      com o nome de cada uma; no fim, o que é das três. No celular, a MESMA lista num botão só. Sistema novo = uma linha aqui. O
      que cada empresa tem é o da ficha (lib/checkout/config-empresa: dre, galpao) — scripts/teste-barra-dos-sistemas.js cobra.
      `familia`: as telas de dentro do sistema (o botão dele fica aceso, e leva pra página inicial). */
+  /* 26/12/2026 — A EXPEDIÇÃO (o dono: "o link botão expedição não tem em nenhum lugar, WMS, checkout, dashboard … pra aparecer em todos sites, WMS, no
+     devoluções, checkout offline, DRE enfim, pra ter um acesso rápido"). É outro serviço, com o login dele: abre em outra aba. Só a empresa com a
+     capacidade 'expedicao' no contrato-empresas.json tem (hoje, a Girassol) — o mesmo teste cobra. */
+  var EXPEDICAO_GIRASSOL = 'https://checkout-coleta-transportadora-status.onrender.com/';
   var EMPRESAS = [
-    { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true },
+    { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL },
     { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true },
     { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false },
   ];
@@ -27,7 +31,9 @@
   };
   function rotulo(e) { return e.nome === 'AMB' ? 'AMBTotal' : e.nome; }
   function sistemasDe(e) {
-    var l = [['🛒 Checkout', e.prefixo + '/painel', 'checkout'], ['📊 Dashboard', e.prefixo + '/dashboard', 'dashboard']];
+    var l = [['🛒 Checkout', e.prefixo + '/painel', 'checkout']];
+    if (e.expedicao) l.push(['🚚 Expedição', e.expedicao, 'expedicao']);
+    l.push(['📊 Dashboard', e.prefixo + '/dashboard', 'dashboard']);
     if (e.dre) l.push(['📑 DRE', e.prefixo + '/dre', 'dre']);
     if (e.wms) l.push(['🏭 Gestão de Estoque (WMS)', e.prefixo + '/localizacao?aba=planta', 'wms']);
     return l.concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(e.nome) >= 0; }).map(function (d) { return ['📥 Devoluções', d[1], 'devolucoes']; }));

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 29/10 — passo 3b-1 do backfill único: o backfill compartilhado ganha o que só a AMB tinha (e a GOOD não):
    · as VENDAS DIRETO DO ML (o que o ML vendeu e o Bling ainda não tem — no Full da AMB, por exemplo, entra no Bling a NF
      e não o pedido) valem pra QUALQUER empresa com o token do ML dela (era só a Girassol; a AMB tinha o mesmo bloco);

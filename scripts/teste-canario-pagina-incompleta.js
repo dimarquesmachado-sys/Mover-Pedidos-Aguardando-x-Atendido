@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-canario-pagina-incompleta.js — PÁGINA INCOMPLETA NÃO É O FIM DAS VENDAS (22/12/2026 — auditoria do Codex de
    12/2026, A050: "O canário aceita páginas incompletas como fim das vendas").
    O canário compara as vendas do marketplace com o Bling. Uma página que não diz onde as vendas acabam (a Shopee com "tem mais"

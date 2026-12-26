@@ -22,15 +22,11 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 137 fichas
+## Sem PR ainda — 133 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original |  |
-| A068 | P1 | Mover | A proteção de venda Full já confirmada se perde no reinício |  |
-| A069 | P1 | Mover | Resposta vazia do ML libera nota com prazo de fabricação confirmado |  |
-| A070 | P1 | Mover | Reenvio manual da SEFAZ aceita nota em consulta e situação desconhecida |  |
-| A071 | P1 | Mover | A tentativa manual e o cron podem transmitir a mesma nota em sequência |  |
 | A081 | P1 | Mover | Uma linha nula no Bling basta para oferecer uma NF Full como ausente |  |
 | A082 | P1 | Mover | O ML Full pode fechar o período mesmo com XML inválido ou cancelada ainda no ZIP |  |
 | A083 | P1 | Mover | A marca de cancelada ainda válida no Bling pode se perder na gravação |  |
@@ -164,7 +160,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 217 fichas
+## Tratadas — 221 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -233,6 +229,10 @@
 | A065 | P1 | Mover | Corrigir um endereço também substitui intermediador e esvazia parcelas | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
 | A066 | P1 | Mover | Inscrição desabilitada é promovida a contribuinte ativo | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
 | A067 | P2 | Mover | Pane na consulta de inscrição vira ausência em cache por um dia | [Mover #1467](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1467) (22/12) |
+| A068 | P1 | Mover | A proteção de venda Full já confirmada se perde no reinício | [Mover #1963](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1963) (25/12) |
+| A069 | P1 | Mover | Resposta vazia do ML libera nota com prazo de fabricação confirmado | [Mover #1963](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1963) (25/12) |
+| A070 | P1 | Mover | Reenvio manual da SEFAZ aceita nota em consulta e situação desconhecida | [Mover #1963](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1963) (25/12) |
+| A071 | P1 | Mover | A tentativa manual e o cron podem transmitir a mesma nota em sequência | [Mover #1963](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1963) (25/12) |
 | A072 | P1 | Mover | O F3 tenta entregar XML de nota cancelada | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A073 | P1 | Mover | O F3 lê as mesmas sessenta notas e deixa a próxima sem envio | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A074 | P1 | Mover | Falha de leitura apaga as filas de vendas e notas adiadas | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |

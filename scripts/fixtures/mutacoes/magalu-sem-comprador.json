@@ -1,0 +1,104 @@
+{
+ "origem": "26/12/2026 — as sondas do Magalu sem o comprador",
+ "testes": [
+  "scripts/teste-magalu-sem-comprador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o destinatário passa",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "recipient|receiver|",
+   "para": "receiver|"
+  },
+  {
+   "nome": "o comprador passa",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "/customer|buyer",
+   "para": "/buyer"
+  },
+  {
+   "nome": "o CPF no texto passa",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "[/\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b/g, OMITIDO], ",
+   "para": ""
+  },
+  {
+   "nome": "o e-mail no texto passa",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "[/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g, OMITIDO]",
+   "para": "[/^$/g, OMITIDO]"
+  },
+  {
+   "nome": "fundo demais sai cru",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "if (n > 40) return OMITIDO;",
+   "para": "if (n > 40) return x;"
+  },
+  {
+   "nome": "a lista não é conferida",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "if (Array.isArray(x)) return x.map((v) => semComprador(v, n + 1));",
+   "para": "if (Array.isArray(x)) return x;"
+  },
+  {
+   "nome": "mexe no original",
+   "arquivo": "lib/magalu-sem-comprador.js",
+   "de": "const s = {};",
+   "para": "const s = x;"
+  },
+  {
+   "nome": "a sonda da listagem volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "pedido_cru: semComprador(um),",
+   "para": "pedido_cru: um,"
+  },
+  {
+   "nome": "a amostra crua do dia volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "out.amostra_crua = semComprador(cru1);",
+   "para": "out.amostra_crua = cru1;"
+  },
+  {
+   "nome": "o detalhe do pedido volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const limpo = semComprador(j);",
+   "para": "const limpo = JSON.parse(JSON.stringify(j));"
+  },
+  {
+   "nome": "os valores voltam a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      json(res, 200, semComprador({\n        ok: true, empresa: emp, versao: VERSAO,\n        pedido_code: pedido.code || null,\n        status_pedido: pedido.status || null,\n        // AMOUNTS",
+   "para": "      json(res, 200, ({\n        ok: true, empresa: emp, versao: VERSAO,\n        pedido_code: pedido.code || null,\n        status_pedido: pedido.status || null,\n        // AMOUNTS"
+  },
+  {
+   "nome": "os eventos voltam a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "json(res, 200, semComprador({ ok: true, empresa: emp, code,\n      status_pedido: pedido.status, status_entrega",
+   "para": "json(res, 200, ({ ok: true, empresa: emp, code,\n      status_pedido: pedido.status, status_entrega"
+  },
+  {
+   "nome": "o financeiro que não achou volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "amostra.extras ? semComprador(amostra.extras) : null",
+   "para": "amostra.extras ? amostra.extras : null"
+  },
+  {
+   "nome": "o financeiro com erro volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "corpo: semComprador(r.j) || (r.t || '').slice(0, 400) });",
+   "para": "corpo: r.j || (r.t || '').slice(0, 400) });"
+  },
+  {
+   "nome": "a sonda sem pedido volta a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "JSON.stringify(semComprador(out.j)).slice(0, 400)",
+   "para": "JSON.stringify(out.j).slice(0, 400)"
+  },
+  {
+   "nome": "os valores sem pedido voltam a mostrar",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "JSON.stringify(semComprador(out.j)).slice(0, 500)",
+   "para": "JSON.stringify(out.j).slice(0, 500)"
+  }
+ ]
+}

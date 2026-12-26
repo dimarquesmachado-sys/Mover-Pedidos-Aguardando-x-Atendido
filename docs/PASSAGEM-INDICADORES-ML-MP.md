@@ -60,7 +60,7 @@ armadilhas. Tudo abaixo foi MEDIDO (com a data); o que é hipótese está escrit
   `lib/ml-custo-envios.js` (ninguém chama ainda).
 - A linha de frete da fatura traz o envio INTEIRO; a parte do comprador vem em `shipping_info.receiver_shipping_cost` e é
   descontada (PR #1643; dezembro refeito nas três empresas em 24/12).
-- `shipping_options/free` NÃO dá o custo do vendedor.
+- `shipping_options/free` só dá o custo do vendedor com `free_shipping=true` (26/12), e só vale o que bate com a tabela (`lib/ml-anuncios-leitura` › `freteDoML`).
 - Com 2 ou mais unidades, o frete quase sempre é a célula × a quantidade, e é o ML que cobra (ver `docs/ML-COBRANCAS.md`).
 - Flex: o frete é "estimado" com o motoboy (R$ 12 na conferência de dezembro da AMBTotal); o valor por empresa é do dono.
 - O "Reporte_facturas" que o dono baixa do ML é a lista de NF-e, sem tarifa nenhuma.

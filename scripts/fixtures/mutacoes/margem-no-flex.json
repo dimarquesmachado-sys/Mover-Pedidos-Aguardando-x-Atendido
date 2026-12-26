@@ -66,16 +66,16 @@
    "para": "{ ml: 12, shopee: 9, magalu: 9, outros: 9 }"
   },
   {
-   "nome": "Magalu caro sem o aviso",
+   "nome": "o reembolso do Vapt que falta fica calado",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "e.preco >= 79 ?",
-   "para": "e.preco > 1e9 ?"
+   "de": "e.motoboy > 0 ? SEM_O_REEMBOLSO : null]",
+   "para": "null]"
   },
   {
-   "nome": "Magalu barato com o aviso à toa",
+   "nome": "avisa do reembolso mesmo com o Magalu pagando o motoboy",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "e.preco >= 79 ?",
-   "para": "e.preco >= 0 ?"
+   "de": "e.motoboy > 0 ? SEM_O_REEMBOLSO : null]",
+   "para": "SEM_O_REEMBOLSO]"
   },
   {
    "nome": "sem o motoboy, a conta sai",
@@ -184,6 +184,12 @@
    "arquivo": "lib/margem-no-flex.js",
    "de": "ok: true, preco: m.preco, custo: m.componentes.custo, mc",
    "para": "ok: true, mc"
+  },
+  {
+   "nome": "motoboy zerado continua dizendo que a loja paga",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "explica: e.motoboy > 0 ? 'o motoboy;",
+   "para": "explica: true ? 'o motoboy;"
   }
  ]
 }

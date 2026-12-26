@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/12 — O MOTOBOY DO FLEX DO MERCADO LIVRE ENTRA NO FRETE DO HISTÓRICO.
 
    O caso (AMBTotal, 01–21/12, conferido pedido a pedido contra o Jodda): TODA venda Flex do ML estava com o frete AUSENTE

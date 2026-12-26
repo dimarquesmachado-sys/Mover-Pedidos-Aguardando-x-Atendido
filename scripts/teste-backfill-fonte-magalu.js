@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — A FONTE MAGALU FALHANDO NÃO APAGA O PERÍODO (auditoria do Codex de 15/11/2026, P1 nº 3).
 
    O backfill reconstrói o período do zero: Bling + vendas diretas do ML + a caça da Magalu (as vendas que o Bling não tem).

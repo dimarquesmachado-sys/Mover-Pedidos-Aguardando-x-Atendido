@@ -16,7 +16,9 @@ function abre(pagina, qual, host) {
 }
 const bot = (x) => /\bnp-b\b/.test(x.className), larga = (b) => b.filter((x) => /np-larga/.test(x.className)), daqui = (b) => larga(b).filter(bot), menus = (b) => larga(b).filter((x) => x.tag === 'details');
 const dentro = (d) => d.filhos[1].filhos, nomeDe = (d) => d.filhos[0].textContent.replace(' ▾', ''), par = (x) => [x.textContent, x.href || null], cel = (b) => dentro(b.find((x) => /np-cel/.test(x.className))), temDe = (b, h) => daqui(b).concat(...menus(b).map(dentro)).some((x) => x.href === h);
-const daFicha = ([id, , p, dev], h) => { const c = configCheckout(id); return [['🛒 Checkout', h + p + '/painel'], ['📊 Dashboard', h + p + '/dashboard']].concat(c.dre ? [['📑 DRE', h + p + '/dre']] : [], c.galpao ? [['🏭 Gestão de Estoque (WMS)', h + p + '/localizacao?aba=planta']] : [], [['📥 Devoluções', DEV + dev]]); };
+/* 26/12 — a Expedição (o dono: "o link botão expedição não tem em nenhum lugar … pra aparecer em todos sites"): só a empresa com a capacidade no contrato */
+const REG = require('../lib/empresas/registro').carregar({ servico: 'mover-pedidos' }), EXP = 'https://checkout-coleta-transportadora-status.onrender.com/';
+const daFicha = ([id, , p, dev], h) => { const c = configCheckout(id); return [['🛒 Checkout', h + p + '/painel']].concat(REG.temCapacidade(c.id || id, 'expedicao') === true ? [['🚚 Expedição', EXP]] : [], [['📊 Dashboard', h + p + '/dashboard']], c.dre ? [['📑 DRE', h + p + '/dre']] : [], c.galpao ? [['🏭 Gestão de Estoque (WMS)', h + p + '/localizacao?aba=planta']] : [], [['📥 Devoluções', DEV + dev]]); };
 const COMUNS = [['💬 Respostas', '/respostas-rapidas/painel'], ['⚠️ Frágil', '/fragil/'], ['⏱️ Ponto (admin)', '/ponto/admin.html']], semLink = (l, i) => l.map((x, j) => (j === i ? [x[0], null] : x));
 
 /* ═══ A, B ═══ */
@@ -36,9 +38,11 @@ for (const [url, i] of [[DEV + '/amb/painel', 2], [DEV + '/girassol/', 0], [DEV 
   assert.deepStrictEqual([em('/dre'), em('/dre-notas'), em('/financas', 2), em('/dashboard'), em('/agentes'), em('/estoque-foto'), em('/localizacao'), em('/enderecos'), em('/galpao-relatorios'), em('/painel')],
     [[['DRE', 'span', null]], [['DRE', 'a', '/girassol-backup-offline/dre']], [['DRE', 'a', '/amb-checkout-offline/dre']], [['Dashboard', 'span', null]], [['Dashboard', 'a', '/girassol-backup-offline/dashboard']], [['Dashboard', 'a', '/girassol-backup-offline/dashboard']],
       [['Gestão de Estoque (WMS)', 'span', null]], [['Gestão de Estoque (WMS)', 'a', '/girassol-backup-offline/localizacao?aba=planta']], [['Gestão de Estoque (WMS)', 'a', '/girassol-backup-offline/localizacao?aba=planta']], [['Checkout', 'span', null]]], 'na tela inicial, aceso; numa de dentro, aceso e leva pra inicial');
-  const d = daqui(abre(M + EMP[0][2] + '/painel')).find((x) => /Devoluções/.test(x.textContent)); assert.strictEqual(d.target, '_blank'); assert.ok(!daqui(abre(M + EMP[0][2] + '/painel')).find((x) => /DRE/.test(x.textContent)).target); }
+  const d = daqui(abre(M + EMP[0][2] + '/painel')).find((x) => /Devoluções/.test(x.textContent)); assert.strictEqual(d.target, '_blank'); assert.ok(!daqui(abre(M + EMP[0][2] + '/painel')).find((x) => /DRE/.test(x.textContent)).target);
+  /* a Expedição: em outra aba, de qualquer sistema e de qualquer empresa, inclusive do Devoluções (outro servidor) */
+  for (const u of [M + EMP[0][2] + '/painel', M + EMP[0][2] + '/dre', M + EMP[0][2] + '/localizacao', M + EMP[1][2] + '/dashboard', M + EMP[2][2] + '/financas', M + '/ponto/admin.html', DEV + '/girassol/', DEV + '/amb/painel']) { const b = abre(u, null, M), l = daqui(b).concat(...menus(b).map(dentro)).filter((x) => x.href === EXP); assert.ok(l.length === 1 && l[0].target === '_blank' && l[0].rel === 'noopener' && l[0].textContent === '🚚 Expedição', u); } }
 /* ═══ D ═══ */
-for (const e of EMP) { const b = abre(M + e[2] + '/painel', 'navPaineisEstoquista'); assert.ok(b.length && b.every((x) => x.tag === 'a' && !/DRE|Dashboard|Checkout|Ponto/.test(x.textContent)), e[1] + ': o estoquista só vê o dele'); }
+for (const e of EMP) { const b = abre(M + e[2] + '/painel', 'navPaineisEstoquista'); assert.ok(b.length && b.every((x) => x.tag === 'a' && !/DRE|Dashboard|Checkout|Ponto|Expedição/.test(x.textContent)), e[1] + ': o estoquista só vê o dele'); }
 /* ═══ E ═══ */
 (async () => {
   const B = require('../lib/checkout/barra-dos-sistemas'), src = '<script src="/comum/nav.js?v=' + require('../lib/versao-arquivo').marca('public/comum/nav.js') + '" defer></script>';

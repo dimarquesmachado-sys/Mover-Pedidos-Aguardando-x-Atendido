@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-galpao-camera.js — A CÂMERA DO CELULAR COMO LEITOR no Mapeamento de Estoque (03/12/2026)
 
    O dono: "configura pra gente conseguir bipar usando a câmera do celular" (e o "Estoque (celular)" do checkout já tinha

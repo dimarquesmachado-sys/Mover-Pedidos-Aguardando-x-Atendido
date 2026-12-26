@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 27/11 — O AVISO NO CHECKOUT DO PEDIDO QUE O BLING JÁ CANCELOU COM A NOTA VALENDO (painel-galpao.html, trecho CANCBLG).
    O dono: "no bling tao canceladas sim, logo nao tao no checkout. mas aih q mora o perigo, as nf foram geradas e tao lá",
    e "se nao der cancelar 24h da emissao, gera a nf devolução".

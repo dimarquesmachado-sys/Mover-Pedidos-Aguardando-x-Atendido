@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 14/11 — O DIA DA VENDA DO MERCADO LIVRE É O DE BRASÍLIA (lib/checkout/dia-venda-ml.js, ligada no motor do histórico).
 
    O CASO: na sexta 13/11 a AMB vendeu R$ 3.490,91 em 32 pedidos (card "Ontem"), e a base histórica — a do Mês/Ano e do chat —

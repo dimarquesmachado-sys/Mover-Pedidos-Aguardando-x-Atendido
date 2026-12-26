@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 25/12/2026 — auditoria do Codex, A019: "Uma página malformada apaga a etiqueta anexada na AMB ou GOOD". O Bling respondia HTTP 200 com o
    corpo cortado na 2ª página da lista de ATENDIDO; o ciclo entendia "acabou a lista", e o pedido que estava nela saía do cache com a
    etiqueta anexada à mão. Prova, com o CICLO DE PRODUÇÃO das TRÊS empresas (cada uma montada como ela monta) e o Bling de mentira:

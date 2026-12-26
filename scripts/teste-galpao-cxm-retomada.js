@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-galpao-cxm-retomada.js — 11/12/2026, Codex (revisão de 11/12), itens 1 e 2: "uma caixa física de 12 peças pode virar 24"
    e "recuperar um cadastro interrompido entre a gravação do estoque e a fila da impressora". Prova, com as peças de produção:
    A. o recibo do cadastro dura RECIBO_DIAS (era só os últimos 200): depois de 205 outros cadastros, o mesmo envio de novo é a MESMA caixa

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 16/11 — A FILA DE PEÇAS DE ROTA É UMA PEÇA (lib/checkout/rotas-empresa), NA MESMA ORDEM NAS TRÊS (docs/NORTE-2026-11.md, item C).
 
    O `handle` das três empresas era a mesma fila de peças em ordens DIFERENTES (a GOOD consultava a fábrica do painel antes

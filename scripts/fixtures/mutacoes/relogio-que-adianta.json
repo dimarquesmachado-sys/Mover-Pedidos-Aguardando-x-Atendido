@@ -1,0 +1,98 @@
+{
+ "origem": "26/12/2026 — o relógio que adianta a espera dos testes (docs/OTIMIZACAO-ACTIONS.md, etapa 8)",
+ "testes": [
+  "scripts/teste-relogio-que-adianta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "pula a hora com arquivo, rede ou processo em andamento",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (emCurso()) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "não conta o passo imediato",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "new Set(['TTYWrap', 'PipeWrap'])",
+   "para": "new Set(['TTYWrap', 'PipeWrap', 'Immediate'])"
+  },
+  {
+   "nome": "a hora não acompanha a espera",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "      salto += falta;\n",
+   "para": "      p.em = agora(); for (const e of fila) if (e !== p) e.em -= falta;\n"
+  },
+  {
+   "nome": "a ordem é a do pedido, não a do prazo",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (!p || e.em < p.em || (e.em === p.em && e.n < p.n)) p = e;",
+   "para": "if (!p || e.n < p.n) p = e;"
+  },
+  {
+   "nome": "no empate, o último pedido vai na frente",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "e.em === p.em && e.n < p.n",
+   "para": "e.em === p.em && e.n > p.n"
+  },
+  {
+   "nome": "a volta segura o processo mesmo sem ninguém",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (!segura) h.unref();",
+   "para": ""
+  },
+  {
+   "nome": "cancelar não cancela",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "    close() { fila.delete(this); return this; }",
+   "para": "    close() { return this; }"
+  },
+  {
+   "nome": "o timer de verdade não se cancela mais",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (x instanceof Espera) x.close(); else ct(x); }",
+   "para": "if (x instanceof Espera) x.close(); }"
+  },
+  {
+   "nome": "o refresh não recomeça a contagem",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (fila.has(this)) this.armar(); return this; }",
+   "para": "return this; }"
+  },
+  {
+   "nome": "o setInterval dispara uma vez só",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (p.repete) p.armar(); else fila.delete(p);",
+   "para": "fila.delete(p);"
+  },
+  {
+   "nome": "depois de algo de verdade, nunca mais adianta",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "st(() => { marcada = null; marcar(); }, ms)",
+   "para": "st(volta, ms)"
+  },
+  {
+   "nome": "o new Date() fica na hora parada",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "a.length ? a : [agora()]",
+   "para": "a"
+  },
+  {
+   "nome": "o Date.now do teste vira a hora do relógio",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "if (k === 'now') { hora = v; return true; } ",
+   "para": ""
+  },
+  {
+   "nome": "não dá pra desligar",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "process.env.RELOGIO_DE_VERDADE !== '1'",
+   "para": "true"
+  },
+  {
+   "nome": "os argumentos do timer se perdem",
+   "arquivo": "scripts/_relogio-que-adianta.js",
+   "de": "p.fn(...p.args);",
+   "para": "p.fn();"
+  }
+ ]
+}

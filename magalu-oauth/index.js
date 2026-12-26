@@ -60,6 +60,7 @@ const SCOPES = (process.env.MAGALU_SCOPES
 /* 30/08: a lista vem de lib/empresas.js (env EMPRESAS) — antes era fixa aqui e empresa
    nova exigiria mexer no código. Getter porque a env pode mudar sem reiniciar o módulo. */
 const _empresas = require('../lib/empresas');
+const { semComprador } = require('../lib/magalu-sem-comprador');   /* 26/12/2026: sonda nenhuma devolve nome, documento, endereço ou contato de quem comprou */
 const _leituraFin = require('../lib/magalu-financeiro-leitura');   /* 24/12/2026: o que cada transação do financeiro é */
 const EMPRESAS_VALIDAS = new Proxy([], { get(_, p) { const l = _empresas.lista(); return typeof l[p] === 'function' ? l[p].bind(l) : l[p]; } });
 
@@ -973,8 +974,8 @@ ${andamento}
         let j = null; try { j = JSON.parse(tx); } catch (e) {}
         const linha = { url: u.replace('https://api.magalu.com', ''), status: r.status, tem_json: Boolean(j) };
         if (j) {
-          // limpa dados pessoais antes de devolver (nunca expor comprador numa sonda)
-          const limpo = JSON.parse(JSON.stringify(j));
+          // limpa dados pessoais antes de devolver (nunca expor comprador numa sonda): em qualquer profundidade, porque o endereço mora em deliveries[].shipping
+          const limpo = semComprador(j);
           for (const campo of ['customer', 'delivery', 'shipping', 'billing', 'buyer', 'addresses', 'address']) { if (limpo[campo]) limpo[campo] = '(omitido)'; }
           const arr = limpo.items || limpo.products || limpo.order_items || (Array.isArray(limpo) ? limpo : null);
           linha.chaves_do_topo = Object.keys(limpo).slice(0, 25);
@@ -1098,7 +1099,7 @@ ${andamento}
         if (off + 50 >= paginas * 50) { out.truncado = true; break; }   // não fingir janela completa
         await new Promise(r2 => setTimeout(r2, 350));
       }
-      if (querRaw && cru1) out.amostra_crua = cru1;
+      if (querRaw && cru1) out.amostra_crua = semComprador(cru1);
       out.total_listado = out.pedidos.length;
       out.lidos_da_api = lidos; out.fora_da_janela = foraJanela; out.sem_data = semData;
       // se a API devolveu MUITO e quase tudo era velho, o filtro dela não funciona
@@ -1158,7 +1159,7 @@ ${andamento}
       if (!pedido) {
         json(res, 200, { ok: true, empresa: emp, versao: VERSAO, status: out.status,
           nota: code ? 'não achei pedido com esse code' : 'lista vazia',
-          amostra_bruta: out.j ? JSON.stringify(out.j).slice(0, 400) : (out.t || '').slice(0, 400) });
+          amostra_bruta: out.j ? JSON.stringify(semComprador(out.j)).slice(0, 400) : (out.t || '').slice(0, 400) });
         return true;
       }
 
@@ -1261,7 +1262,7 @@ ${andamento}
         if (!pedido) {
           json(res, 200, { ok: true, empresa: emp, versao: VERSAO, status_http: out.status,
             nota: 'nenhum pedido' + (status ? ' com status=' + status : ''),
-            bruto: out.j ? JSON.stringify(out.j).slice(0, 500) : (out.t || '').slice(0, 500) });
+            bruto: out.j ? JSON.stringify(semComprador(out.j)).slice(0, 500) : (out.t || '').slice(0, 500) });
           return true;
         }
       }
@@ -1301,13 +1302,13 @@ ${andamento}
             extra.endpoints[u.replace('https://api.magalu.com', '')] = {
               status: rr.status,
               // se respondeu 200, mostra a estrutura INTEIRA (é aqui que pode estar o frete reverso)
-              corpo: rr.status === 200 ? rr.j : (rr.j ? JSON.stringify(rr.j).slice(0, 150) : undefined)
+              corpo: rr.status === 200 ? rr.j : (rr.j ? JSON.stringify(semComprador(rr.j)).slice(0, 150) : undefined)
             };
           } catch (e) { extra.endpoints[u.replace('https://api.magalu.com', '')] = { erro: String(e.message).slice(0, 100) }; }
         }
       }
 
-      json(res, 200, {
+      json(res, 200, semComprador({
         ok: true, empresa: emp, versao: VERSAO,
         pedido_code: pedido.code || null,
         status_pedido: pedido.status || null,
@@ -1327,7 +1328,7 @@ ${andamento}
         chaves_topo: Object.keys(pedido),
         // cavação profunda (só com &fundo=1)
         EXTRA: extra
-      });
+      }));
     } catch (e) {
       json(res, 500, { ok: false, erro: String(e.message || e) });
     }
@@ -1542,7 +1543,7 @@ ${andamento}
         amostra: corpo ? JSON.parse(JSON.stringify(corpo)).slice ? corpo.slice(0, 3) : corpo : null });
       await new Promise(s => setTimeout(s, 250));
     }
-    json(res, 200, { ok: true, empresa: emp, code,
+    json(res, 200, semComprador({ ok: true, empresa: emp, code,
       status_pedido: pedido.status, status_entrega: ent.status,
       /* o que já temos hoje */
       eventos_da_entrega: eventos,
@@ -1557,7 +1558,7 @@ ${andamento}
       campos_do_shipping: ent.shipping ? Object.keys(ent.shipping) : null,
       /* onde o texto pode estar */
       tentativas,
-      leia: 'procuro um evento com TEXTO (entregue / retornou a filial / recebido em loja). Se só vier event_external_id, precisamos do de-para desses ids.' });
+      leia: 'procuro um evento com TEXTO (entregue / retornou a filial / recebido em loja). Se só vier event_external_id, precisamos do de-para desses ids.' }));
     return true;
   }
 
@@ -1586,7 +1587,7 @@ ${andamento}
       chaves_da_entrega: entrega0 ? Object.keys(entrega0) : null,
       tem_invoices_na_entrega: !!(entrega0 && entrega0.invoices),
       amostra_status: lista.map(x => ({ code: x && x.code, status: x && x.status, approved_at: x && x.approved_at || null })),
-      pedido_cru: um,
+      pedido_cru: semComprador(um),
     });
     return true;
   }
@@ -1670,7 +1671,7 @@ ${andamento}
         if (r.status !== 200) {
           json(res, 200, { ok: false, empresa: emp, versao: VERSAO,
             nota: 'a janela de datas retornou ' + r.status + ' — veja o corpo',
-            janela: JANELA, corpo: r.j || (r.t || '').slice(0, 400) });
+            janela: JANELA, corpo: semComprador(r.j) || (r.t || '').slice(0, 400) });
           return true;
         }
         const arr = r.j && (r.j.results || r.j.data || (Array.isArray(r.j) ? r.j : [])) || [];
@@ -1696,7 +1697,7 @@ ${andamento}
         nota: 'API financeira OK (200), mas não achei o pedido' + (code ? ' code=' + code : '') + ' em ' + janelasVarridas + ' janelas de 15 dias (' + desdeFull + ' a ' + ateFull + ')',
         paginas: paginasTotal,
         estrutura_de_um_pedido: amostra ? Object.keys(amostra) : 'janelas vazias',
-        amostra_extras: amostra && amostra.extras ? amostra.extras : null });
+        amostra_extras: amostra && amostra.extras ? semComprador(amostra.extras) : null });
       return true;
     }
 

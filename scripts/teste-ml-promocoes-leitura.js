@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/12/2026 — a foto diária das promoções do Mercado Livre (lib/ml-promocoes-leitura) e a rota do admin
    `<prefixo>/promocoes-leitura` (lib/checkout/noturna-empresa). O dono: "veja aí tb a central de promoções do MLivre …
    tentar entender o q já foi feito, o q deu certo". O ML falso responde no FORMATO REAL que a sonda mostrou em 23/12
