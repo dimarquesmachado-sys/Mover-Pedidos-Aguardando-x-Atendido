@@ -1,0 +1,164 @@
+{
+ "origem": "26/12/2026 — Codex A068 a A071: nota segurada continua segurada; reenvio à mão só de pendente ou rejeitada, uma transmissão por nota de cada vez",
+ "testes": [
+  "scripts/teste-nf-segurada-e-reenvio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s4 — a liberada fica no registro (A068)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (disco.reg) _seguradas.soltar(idNF); ",
+   "para": ""
+  },
+  {
+   "nome": "s5 — registro ilegível vira vazio (A068)",
+   "arquivo": "lib/fiscal/nf-seguradas.js",
+   "de": "return { reg: null, ilegivel: true };",
+   "para": "return { reg: null, ilegivel: false };"
+  },
+  {
+   "nome": "s6 — grava por cima do ilegível (A068)",
+   "arquivo": "lib/fiscal/nf-seguradas.js",
+   "de": "    try { const m = ler(); if",
+   "para": "    try { let m; try { m = ler(); } catch (e) { m = {}; } if"
+  },
+  {
+   "nome": "s11 — à mão, em consulta vai (A070)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (detalhe.situacao !== 1 && detalhe.situacao !== 4) {",
+   "para": "if (detalhe.situacao === null) {"
+  },
+  {
+   "nome": "s12 — à mão, sem situação vai (A070)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (detalhe.situacao !== 1 && detalhe.situacao !== 4) {",
+   "para": "if (detalhe.situacao !== null && detalhe.situacao !== 1 && detalhe.situacao !== 4) {"
+  },
+  {
+   "nome": "s13 — a situação em texto não é lida (A070)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "? Number(v) : null;",
+   "para": "? detalhe.situacao : null;"
+  },
+  {
+   "nome": "s14 — o id em texto é outra nota (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "const _k = (idNF) => String(idNF);",
+   "para": "const _k = (idNF) => idNF;"
+  },
+  {
+   "nome": "s15 — duas à mão ao mesmo tempo (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "  if (_emUso.has(_k(idNF))) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "s16 — o robô entra junto com a mão (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "      if (_emUso.has(_k(nf.id))) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "s17 — o robô não reserva (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "      _emUso.add(_k(nf.id));\n",
+   "para": ""
+  },
+  {
+   "nome": "s18 — a nota fica presa depois do robô (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": " finally { _emUso.delete(_k(nf.id)); }",
+   "para": ""
+  },
+  {
+   "nome": "s19 — a nota fica presa depois da mão (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "  try { return await _retryNFManual(idNF); } finally { _emUso.delete(_k(idNF)); }",
+   "para": "  const r = await _retryNFManual(idNF); _emUso.delete(_k(idNF)); return r;"
+  },
+  {
+   "nome": "s20 — a correção reenvia logo depois da mão (A071)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "não olha a tentativa\n  _cooldownNF(idNF);\n",
+   "para": "não olha a tentativa\n"
+  },
+  {
+   "nome": "s22 — nunca esquece (A068)",
+   "arquivo": "lib/fiscal/nf-seguradas.js",
+   "de": "if (Date.parse(v && v.em) < corte) delete m[x];",
+   "para": ""
+  },
+  {
+   "nome": "s1 — a confirmação não vai pro disco (A068)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "    if (motivos.length) _seguradas.guardar(idNF, reg);\n",
+   "para": ""
+  },
+  {
+   "nome": "s2 — não lê o disco (A068)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "[_fullBloqueadas.get(String(idNF)), disco.reg].filter",
+   "para": "[_fullBloqueadas.get(String(idNF))].filter"
+  },
+  {
+   "nome": "s3 — herda a confirmação de outra venda (A068)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": " && String(x.pedido_ml || '') === nlF).flatMap",
+   "para": ").flatMap"
+  },
+  {
+   "nome": "s7 — Full solto por resposta vazia (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null && sabidos.includes('full'))",
+   "para": "false"
+  },
+  {
+   "nome": "s8 — prazo solto por resposta vazia (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(comPrazo === null && sabidos.includes('disponibilidade'))",
+   "para": "false"
+  },
+  {
+   "nome": "s9 — parada sem motivo solta (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "else if (st && !((st === 'pending' || st === 'handling') && !sub)) comPrazo = false;",
+   "para": "else if (st) comPrazo = false;"
+  },
+  {
+   "nome": "s10 — sem o tipo, não é Full (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (env && env.tipo) ehFull =",
+   "para": "if (env) ehFull ="
+  },
+  {
+   "nome": "s21 — o ilegível sem ML segue",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (!tipo && pergunta && disco.ilegivel &&",
+   "para": "if (false &&"
+  },
+  {
+   "nome": "s23 — ilegível: negar só o Full basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null || comPrazo === null)) tipo",
+   "para": "(ehFull === null)) tipo"
+  },
+  {
+   "nome": "s24 — ilegível: negar só o prazo basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null || comPrazo === null)) tipo",
+   "para": "(comPrazo === null)) tipo"
+  },
+  {
+   "nome": "s25 — ilegível: quem só tem o é-Full fica preso",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "        comPrazo = false;   /* a empresa",
+   "para": "        /* a empresa"
+  },
+  {
+   "nome": "s26 — guarda só um motivo",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "motivo, tipo, motivos, em:",
+   "para": "motivo, tipo, motivos: motivos.slice(0, 1), em:"
+  }
+ ]
+}
