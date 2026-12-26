@@ -152,6 +152,7 @@ const handlers = empresas.map(e => ({
   handle: e.routes(readBody)
 }));
 
+const autorizacaoConfirmada = require('./lib/http/autorizacao-confirmada').criar({ chave: () => process.env.ADMIN_KEY || '' });
 const server = http.createServer(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {   /* 26/12: endereço inválido e erro solto também têm resposta */
   saidaSemSegredo.protegerResposta(res, req);   /* 17/12: corpo e cabeçalho de TODA resposta passam pela rede dos segredos */
   const { method, url } = req;
@@ -164,7 +165,7 @@ const server = http.createServer(require('./lib/http/resposta-sempre').sempreRes
   // abertas p/ internet nos módulos fiscais (girassol/amb/good, auth=0) e no
   // auto-mensagens. Agora exigem ADMIN_KEY (header ou ?k=). Sem a env, ficam
   // 404 (seguro).
-  // NÃO afeta: callbacks OAuth (Bling/ML/Shopee redirecionam pra cá) nem o
+  // NÃO afeta: callbacks OAuth (Bling/ML/Shopee redirecionam pra cá — esses pedem a confirmação do admin, 26/12) nem o
   // login/painéis dos módulos com autenticação própria (ponto, estoque, etc).
   //
   // 14/09 (Codex, P2): esta trava rodava ANTES da leitura por header dos módulos
@@ -186,6 +187,9 @@ const server = http.createServer(require('./lib/http/resposta-sempre').sempreRes
       return json(res, 404, { error: 'not found', path });
     }
   }
+
+  /* 26/12: a volta do OAuth só troca o login da empresa depois que o admin confirma (lib/http/autorizacao-confirmada) */
+  if (await autorizacaoConfirmada(req, res, urlObj)) return;
 
   /* 23/12 — CONECTOR DE LEITURA (lib/conector-leitura): o Claude consulta o dashboard, a fila do galpão e a saúde das
      rotinas, sem editar nada. O dono: "Nao é melhor criar um acesso ao dashboard checkout etc tudo nosso só com visao sem

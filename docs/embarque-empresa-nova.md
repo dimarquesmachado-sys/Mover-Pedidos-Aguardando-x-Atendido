@@ -20,7 +20,7 @@ GOOD, e o dado estava no XML de toda NF-e autorizada.
 | registrar a empresa | **você** (1 linha no contrato) | validação de colisões no boot |
 | envs no Render | **você** (segredo, não tem como) | `empresa.js plano` lista pelo nome exato |
 | criar app no Bling / ML | **você** (externo) | `plano` dá as URLs de callback prontas |
-| autorizar (OAuth) | **você** (1 clique por conta) | callback grava o token sozinho |
+| autorizar (OAuth) | **você** (1 clique por conta) | o callback pede a confirmação do admin (26/12: a chave na 1ª vez no navegador, depois só o toque) e grava o token |
 | dados do emitente | ~~você~~ | ✅ **aprendido do XML da 1ª NF** (15/09) |
 | rotas, crons, fiscal | — | ✅ montados do contrato (`montarEmpresa`) |
 | capacidades | — | ✅ declaradas no contrato, validadas no boot |
