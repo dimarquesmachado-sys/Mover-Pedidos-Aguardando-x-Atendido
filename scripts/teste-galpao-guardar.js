@@ -126,6 +126,12 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     ok(await en.atualizar({ ler, leituras: 10 }));
     const nota = (id) => en.lista().notas.find((n) => n.id === String(id));
     assert.deepStrictEqual([nota(41).completa, nota(42).completa, nota(41).fora, nota(41).itens.map((it) => it.guardado)], [false, false, null, [0, 0, 0]], 'nada guardado; a nota sem produto que dá pra guardar nunca fica "completa"');
+    /* 26/12 (a prova da semana): a nota que versões antigas GRAVARAM sem produto nenhum (até ser lida de novo) aparece, e nunca "completa" */
+    { const antes = fs.readFileSync(arq, 'utf8'), d = JSON.parse(antes);
+      d.notas['44'] = Object.assign({}, d.notas['42'], { numero: '044', itens: [] }); fs.writeFileSync(arq, JSON.stringify(d));
+      const vazia = GEntr.criar({ arquivo: arq, agora: () => Date.parse('2026-12-07T13:00:00Z') }).lista().notas.find((n) => n.id === '44');
+      assert.deepStrictEqual([vazia.itens, vazia.completa], [[], false], 'sem produto nenhum não é "completa"');
+      fs.writeFileSync(arq, antes); }
     const reg = (o) => en.registrarGuarda(Object.assign({ nota: '41', item: 0, endereco: 'A-01-01-01', qtd: 4, envio: 'gua-a2-00001', quem: 'lucas', agora: Date.parse('2026-12-07T14:00:00Z') }, o));
     assert.deepStrictEqual(reg({}), { ok: true, guardado: 4, falta: 6 });
     assert.deepStrictEqual([reg({}), reg({ qtd: 9 })], [{ ok: true, repetido: true, guardado: 4, falta: 6 }, { ok: true, repetido: true, guardado: 4, falta: 6 }], 'o mesmo envio: a repetição (nada muda)');
