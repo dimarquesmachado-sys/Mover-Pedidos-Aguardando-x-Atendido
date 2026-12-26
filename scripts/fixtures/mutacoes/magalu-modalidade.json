@@ -13,7 +13,7 @@
   {
    "nome": "valor com cara de documento ou telefone sai",
    "arquivo": "lib/magalu-modalidade.js",
-   "de": "v.length <= 60 && !PESSOAL.test(v)",
+   "de": "v.length <= 60 && !PESSOAL.test(v) && !temNumeroDeAlguem(v)",
    "para": "v.length <= 60"
   },
   {
@@ -49,7 +49,7 @@
   {
    "nome": "a rota abre sem a chave",
    "arquivo": "magalu-oauth/index.js",
-   "de": "    if (!process.env.ADMIN_KEY || String(q.get('k') || (req.headers && req.headers['x-admin-key']) || '').trim() !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const dias = ",
+   "de": "    if (!process.env.ADMIN_KEY || require('../lib/http/chave-admin').lerChaveAdmin(req, urlObj) !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const dias = ",
    "para": "    const dias = "
   },
   {
@@ -75,6 +75,24 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "if (i === PAGINAS - 1) parou = 'parei em '",
    "para": "if (false) parou = 'parei em '"
+  },
+  {
+   "nome": "telefone com pontuação sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": " && !temNumeroDeAlguem(v)",
+   "para": ""
+  },
+  {
+   "nome": "CEP em número sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "Math.abs(v) < 1e6",
+   "para": "Math.abs(v) < 1e8"
+  },
+  {
+   "nome": "200 sem a lista vira nenhum pedido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!pg) { parou = 'o Magalu respondeu sem a lista de pedidos na página ' + (i + 1); break; }",
+   "para": "if (!pg) break;"
   }
  ]
 }

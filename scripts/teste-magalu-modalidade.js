@@ -24,17 +24,17 @@ const pedido = (code, prov, mais) => ({ id: 'x', code, purchased_at: '2026-12-10
   assert.ok(!('status' in r.valores) && !('id' in r.valores), 'campo sem cara de transporte só aparece no nome');
   const tudo = JSON.stringify(r); for (const p of ['Fulana', '12345678909', '11987654321', 'exemplo.com', 'Flores', 'BR123', 'x.y', '27548456000147', '0b9f7c1e', '3526', 'SKU-X']) assert.ok(!tudo.includes(p), 'vazou "' + p + '"');
   assert.deepStrictEqual(resumir(null), { pedidos: 0, entregas: 0, campos: [], valores: {}, exemplos: [] });
-  for (const v of ['a'.repeat(61), '', null, 'cpf 123.456.789-09', 'fulana@x', NaN]) assert.deepStrictEqual(resumir([{ deliveries: [{ shipping: { service: v } }] }]).valores, {}, JSON.stringify(v));
+  for (const v of ['a'.repeat(61), '', null, 'cpf 123.456.789-09', 'fulana@x', NaN, 'ligue (11) 98765-4321', 'CNPJ 12.345.678/0001-90', 'tel 9 8765 4321', '+55 11 3333-4444', 'CEP 06754-000', 6754000, 11987654321]) assert.deepStrictEqual(resumir([{ deliveries: [{ shipping: { service: v } }] }]).valores, {}, JSON.stringify(v));
 }
 
 /* 2) a rota: só com a chave, só leitura, página a página */
 const magalu = require('../magalu-oauth');
-const chamar = (caminho) => new Promise((ok, erro) => { const req = new EventEmitter(); req.method = 'GET'; req.headers = {}; req.url = caminho;
+const chamar = (caminho, cab) => new Promise((ok, erro) => { const req = new EventEmitter(); req.method = 'GET'; req.headers = cab || {}; req.url = caminho;
   const res = { setHeader() {}, writeHead(s) { this.st = s; }, end(b) { ok({ st: this.st, texto: String(b || ''), j: JSON.parse(String(b || 'null')) }); } }; magalu.tratar(req, res, new URL('http://x' + caminho)).then((t) => { if (!t) erro(new Error('ninguém tratou ' + caminho)); }, erro); });
 (async () => {
   const _f = global.fetch, K = '&k=chave-do-teste-magalu', pedidos = []; let paginas = [];
   fs.writeFileSync(path.join(dir, 'amb.json'), JSON.stringify({ refresh_token: 'r', access_token: 'TOKEN-SECRETO-DO-TESTE', access_exp: Date.now() + 3600000 }));
-  global.fetch = async (u, o) => { pedidos.push([String(u), o]); const x = paginas[pedidos.length - 1]; if (x instanceof Error) throw x; return { ok: !x || !x.http, status: (x && x.http) || 200, json: async () => ({ results: (x && x.lista) || [] }) }; };
+  global.fetch = async (u, o) => { pedidos.push([String(u), o]); const x = paginas[pedidos.length - 1]; if (x instanceof Error) throw x; return { ok: !x || !x.http, status: (x && x.http) || 200, json: async () => (x && 'corpo' in x ? x.corpo : { results: (x && x.lista) || [] }) }; };
   try {
     for (const q of ['?empresa=amb', '?empresa=amb&k=errada']) assert.strictEqual((await chamar('/magalu/sonda-modalidade' + q)).st, 404); assert.strictEqual((await chamar('/magalu/sonda-modalidade?empresa=xyz' + K)).st, 400); assert.strictEqual(pedidos.length, 0, 'sem a chave nada é pedido ao Magalu');
     const cheia = Array.from({ length: 50 }, (_, i) => pedido(String(1570000000000000 + i), 'Agência')); paginas = [{ lista: cheia }, { lista: [pedido('1570000000000099', 'Full')] }];
@@ -42,6 +42,10 @@ const chamar = (caminho) => new Promise((ok, erro) => { const req = new EventEmi
     assert.deepStrictEqual([r.st, r.j.ok, r.j.empresa, r.j.dias, r.j.aviso, r.j.pedidos, r.j.valores['shipping.provider.name'], r.j.exemplos.length], [200, true, 'amb', 40, null, 51, { 'Agência': 50, Full: 1 }, 25]);
     assert.ok(/_offset=0&purchased_at__gte=/.test(pedidos[0][0]) && /_offset=50&/.test(pedidos[1][0]) && pedidos.length === 2 && pedidos.every((p) => !p[1].method), 'duas páginas, só leitura'); assert.ok(!/TOKEN-SECRETO|Fulana|chave-do-teste/.test(r.texto));
     pedidos.length = 0; paginas = [{ http: 500 }]; r = await chamar('/magalu/sonda-modalidade?empresa=amb' + K); assert.deepStrictEqual([r.j.ok, r.j.aviso, r.j.pedidos], [false, 'o Magalu respondeu HTTP 500 na página 1', 0], 'o que falhou não vira "nenhum pedido"');
+    /* (Codex #1947) 200 sem a lista não é "nenhum pedido"; e a chave vale pelos mesmos caminhos da trava de fora, o cabeçalho antes do endereço */
+    for (const corpo of [{ message: 'unexpected response' }, { data: { x: 1 } }, null, 'x']) { pedidos.length = 0; paginas = [{ corpo }]; r = await chamar('/magalu/sonda-modalidade?empresa=amb' + K); assert.deepStrictEqual([r.st, r.j.ok, r.j.aviso], [200, false, 'o Magalu respondeu sem a lista de pedidos na página 1'], JSON.stringify(corpo)); }
+    pedidos.length = 0; paginas = [{ corpo: { message: 'x', data: [pedido('1570000000000001', 'Full')] } }]; assert.strictEqual((await chamar('/magalu/sonda-modalidade?empresa=amb' + K)).j.pedidos, 1);
+    for (const [cab, k, st] of [[{ authorization: 'Bearer chave-do-teste-magalu' }, '', 200], [{ 'x-admin-key': 'chave-do-teste-magalu' }, '&k=velha', 200], [{ 'x-admin-key': 'errada' }, K, 404]]) { pedidos.length = 0; paginas = [{ lista: [] }]; assert.strictEqual((await chamar('/magalu/sonda-modalidade?empresa=amb' + k, cab)).st, st, JSON.stringify([cab, k])); }
     pedidos.length = 0; paginas = [{ lista: cheia }, new Error('caiu')]; r = await chamar('/magalu/sonda-modalidade?empresa=amb' + K); assert.deepStrictEqual([r.j.ok, r.j.aviso, r.j.pedidos], [true, 'o Magalu não respondeu na página 2', 50]);
     pedidos.length = 0; paginas = Array.from({ length: 9 }, () => ({ lista: cheia })); r = await chamar('/magalu/sonda-modalidade?empresa=amb&dias=999' + K); assert.deepStrictEqual([pedidos.length, r.j.dias, /parei em 300 pedidos/.test(r.j.aviso)], [6, 120, true], 'tem teto');
     fs.unlinkSync(path.join(dir, 'amb.json')); assert.strictEqual((await chamar('/magalu/sonda-modalidade?empresa=amb' + K)).st, 502);
