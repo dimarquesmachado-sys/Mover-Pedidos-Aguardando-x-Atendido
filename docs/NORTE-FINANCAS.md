@@ -68,6 +68,16 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - PDF cifrado (o extrato e a carta de saldo do Mercado Pago) não se lê por dentro com o que o projeto tem: vale o nome. O de letra própria (o extrato do Magalu Pay) é lido
   desde 26/12/2026, pela tabela que o PDF traz (`lib/financas-arquivo` › `leitorDaLetra`).
 
+## As notas de serviço do Magalu (26/12/2026)
+
+- **Onde estão:** portal do Magalu › Financeiro › Notas fiscais de serviço, uma planilha por serviço e por mês. Baixam com um código no lugar do nome.
+- **O dono, ao subir as 5 de novembro:** "pq o sistema não conseguiu entender o mês. E o sistema vai saber que isso é um documento do Magalu? não tá muito solto perdido não?". O
+  Financeiro reconhece pelas colunas, tira o mês da data (mesmo com duas ou três linhas) e dá um nome que se lê, com o total: é o valor que o portal mostra ao lado de cada serviço.
+  Tipo **Nota de serviço**, com linha própria no quadro do ano. O que já estava guardado sem dono se acerta sozinho (`lib/financas-arquivo` › `reler`).
+- **Não se lança no DRE:** a comissão, a tarifa e a coparticipação dessas notas já entram pelas vendas. As duas de entrega somam o frete que o COMPRADOR pagou e ficou com o Magalu:
+  não é custo da loja. Lançar à mão contaria duas vezes.
+- **Automático:** a API do Magalu não documenta consulta de nota de serviço. O caminho é a Toolbox, na página do portal: falta ver como a página pede o arquivo.
+
 ## O relatório de vendas do Magalu vira número (25/12/2026)
 
 O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar, motor do dashboard, etc, agentes vendedores". Primeira parte do F2:
