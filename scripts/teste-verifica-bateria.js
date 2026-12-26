@@ -130,6 +130,16 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       finally { for (const x of [a, b]) x.kill('SIGKILL'); } }
     assert.deepStrictEqual([process.listenerCount('SIGINT'), process.listenerCount('SIGTERM')], [0, 0], 'terminada, a bateria devolve os sinais');
   }
+  /* 26/12 (Codex, no Devoluções #734): o repositório é só leitura — de qualquer jeito e em qualquer processo; ler, e escrever na temporária, pode */
+  { const alvo = path.join(__dirname, '..', 'package.json'), novo = path.join(__dirname, '..', '_escrita-de-teste.tmp'), antesDele = fs.readFileSync(alvo, 'utf8'), j = JSON.stringify;
+    const casos = { escreve: `fs.writeFileSync(${j(alvo)},'x')`, cria: `fs.appendFileSync(${j(novo)},'x')`, abre: `fs.openSync(${j(novo)},'w')`, copia: `fs.copyFileSync(__filename,${j(novo)})`, move: `fs.renameSync(${j(alvo)},require('os').tmpdir()+'/x')`,
+      promessa: `fs.promises.writeFile(${j(novo)},'x').catch((e)=>{console.error(e);process.exit(1);})`, neto: `const r=require('child_process').spawnSync(process.execPath,['-e',${j(`require('fs').writeFileSync(${j(novo)},'x')`)}],{encoding:'utf8'});console.error(r.stderr);process.exit(r.status)`,
+      livre: `const t=require('os').tmpdir();fs.copyFileSync(${j(alvo)},t+'/c');fs.writeFileSync(t+'/d','x');fs.closeSync(fs.openSync(${j(alvo)},'r'))` };
+    for (const [n, c] of Object.entries(casos)) fs.writeFileSync(path.join(tmp, 'teste-w-' + n + '.js'), "const fs=require('fs');" + c);
+    const falhas = [], nomes = Object.keys(casos);
+    await B.rodarBateria(nomes.map((n) => ({ dir: tmp, nome: 'teste-w-' + n + '.js' })), { n: 4, prazoMs: 20000, log: () => {}, falha: (m) => falhas.push(m) });
+    assert.deepStrictEqual(falhas.map((f) => /teste-w-(\w+)\.js/.exec(f)[1]), nomes.filter((n) => n !== 'livre'), 'escrever no repositório tem que reprovar, e só isso: ' + falhas.join('\n'));
+    assert.ok(fs.readFileSync(alvo, 'utf8') === antesDele && !fs.existsSync(novo), 'nada pode ter sido escrito'); }
   /* o verifica usa a peça */
   const v = fs.readFileSync(path.join(__dirname, 'verifica.js'), 'utf8');
   assert.ok(v.includes("await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });") && !/execFileSync\(process\.execPath, \[path\.join\(item\.dir/.test(v), 'o verifica roda a bateria pela peça');

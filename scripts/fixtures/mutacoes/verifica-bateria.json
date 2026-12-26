@@ -129,6 +129,36 @@
    "arquivo": ".github/workflows/verifica.yml",
    "de": "VERIFICA_PARALELO: '6'",
    "para": "VERIFICA_PARALELO: '2'"
+  },
+  {
+   "nome": "o repositório volta a aceitar escrita na bateria",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' ' + SO_LEITURA).trim();",
+   "para": ";"
+  },
+  {
+   "nome": "a escrita por promessa passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": "promessa(fs.promises, n, confere);",
+   "para": ""
+  },
+  {
+   "nome": "a escrita síncrona passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": "troca(fs, n + 'Sync', confere);",
+   "para": ""
+  },
+  {
+   "nome": "abrir pra escrever passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": "if (abreEscrevendo(a[1]))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "tirar um arquivo do repositório passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": "barra('rename', a[0]); ",
+   "para": ""
   }
  ]
 }

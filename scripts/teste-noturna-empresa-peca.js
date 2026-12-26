@@ -50,8 +50,7 @@ const raiz = path.join(__dirname, '..');
   };
   const antigo = (pasta, fixture) => {
     const arq = path.join(raiz, pasta, '_noturna_antiga_teste.js');
-    fs.writeFileSync(arq, fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8'));
-    try { return require(arq).criarNoturna; } finally { try { fs.unlinkSync(arq); } catch (e) {} }
+    return require('./_codigo-na-pasta')(arq, fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8')).criarNoturna;
   };
   /* 17/11 (montarCheckout, passo 12): os embrulhos de uma linha (noturna.js, amb-noturna.js) saíram — o arquivo de cada empresa
      monta a madrugada pela peça (`criar`, que põe a empresa e o prefixo do contrato). A madrugada única é a mesma `criarNoturna`

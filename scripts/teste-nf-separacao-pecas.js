@@ -32,9 +32,8 @@ for (const [pasta, rot] of [['girassol-backup-offline', 'GIRABKP'], ['amb-checko
   const antigoSrc = fs.readFileSync(path.join(__dirname, 'fixtures', 'nf-antes-da-peca.js'), 'utf8').replace("rotulo: 'AMBBKP'", "rotulo: '" + rot + "'");
   assert.ok(!/criarNfDaEmpresa/.test(antigoSrc) && antigoSrc.includes("rotulo: '" + rot + "'"), 'a referência antiga não é o código de antes da peça');
   const arqAntigo = path.join(raiz, pasta, '_nf_antigo_teste.js');
-  fs.writeFileSync(arqAntigo, antigoSrc);
-  try {
-    const velho = require(arqAntigo), novo = require(path.join(raiz, pasta, 'nf.js'));
+  {
+    const velho = require('./_codigo-na-pasta')(arqAntigo, antigoSrc), novo = require(path.join(raiz, pasta, 'nf.js'));
     assert.deepStrictEqual(Object.keys(novo).filter((k) => k !== 'nfVinculadaAoPedido').sort(), Object.keys(velho).sort(), pasta + ': as funções exportadas mudaram');   /* 24/12: + nfVinculadaAoPedido (a nota ligada, com o "não sei" separado do "não tem") */
     const j = (x) => JSON.stringify(x);
     assert.strictEqual(j(novo.parseNF(NFS[0])), j(velho.parseNF(NFS[0])), pasta + ': parseNF respondeu diferente');
@@ -53,7 +52,7 @@ for (const [pasta, rot] of [['girassol-backup-offline', 'GIRABKP'], ['amb-checko
     }
     assert.ok(novo.parseNF(NFS[0]) && novo.parseXmlNF(XML), pasta + ': parseNF/parseXmlNF vieram vazios — a comparação não provaria nada');
     n++;
-  } finally { try { fs.unlinkSync(arqAntigo); } catch (e) {} }
+  }
 }
 // a separação: as mesmas funções
 for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline']) {

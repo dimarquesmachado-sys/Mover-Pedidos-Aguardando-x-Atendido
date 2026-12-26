@@ -69,9 +69,9 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
 | 7 | Um job por PR | Mover | 17 | — | ✅ #1948 |
-| 8 | Esperas reais viram relógio simulado | Mover | medir | — | 🔄 |
-| 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
-| 10 | Bateria em paralelo | Devoluções | 11 | — | ⬜ |
+| 8 | Esperas reais viram relógio simulado | Mover | medir | — | ✅ #1973 |
+| 9 | Piloto do `ubuntu-slim` | Mover | nenhuma | 0 | ❌ reprovado: sai mais caro e reprova à toa |
+| 10 | Bateria em paralelo | Devoluções | 11 | — | 🔄 Devoluções #734 |
 | 11 | Retirar o `destrava-pr`; bateria em paralelo | Expedição | 2,50 | — | ⬜ |
 | 12 | `mutacoes` em partes | Mover | medir | — | ⬜ |
 | 13 | Reaproveitar o resultado depois do merge | Mover | até 27 hoje, menos depois da 9 | — | ⬜ só com nova avaliação do Codex |
@@ -168,11 +168,18 @@ das fixtures e 418 sorteados nas linhas que cada teste executa, com peso nas de 
 adianta. Em 2 dos sorteados, que multiplicam a espera por 50, o relógio de verdade não terminou em 150 s e não deu veredito; (3) a peça tem
 teste próprio e 15 mutações.
 Ficaram como estavam os testes que sobem servidor ou outro processo de verdade: ali a espera não é do relógio.
+No CI: o #1973 levou 111 s, e as duas primeiras rodadas da main, 141 e 103 s (antes, de 185 a 234 s): 2 a 3 minutos cobrados no lugar de 4.
 
 **9. Piloto do `ubuntu-slim`.** Tem 1 núcleo, 5 GB e corte em 15 min. Roda ao lado do padrão em 20 PRs. Aceite: o mesmo veredito nos 20 e
 P95 abaixo de 10 min; senão, fica no padrão.
+**Reprovado na primeira rodada** (#1979, fechado sem ir pra main), no mesmo commit em que o padrão deu verde em 102 s: 9min36 e quatro testes
+vermelhos por falta de máquina (`backup-destino-cifra`, `backup-fotos`, `backup-prova`, `galpao-carrinho-colocar`). São 10 minutos a US$ 0,002
+(US$ 0,020) contra 2 a US$ 0,006 (US$ 0,012). Só voltaria a valer se a bateria pesasse bem menos de processador.
 
-**10 e 11. Devoluções e Expedição.** Só o que se provou no Mover, com reserva no quadro com `--repo`. O robô `auto-merge-codex.yml` desses
+**10 e 11. Devoluções e Expedição.** Só o que se provou no Mover, com reserva no quadro com `--repo`.
+Devoluções (#734): no CI, de 21min51 pra 5min26 e 5min31, 390 de 390 testes. O Codex achou lá um teste que escrevia no repositório enquanto
+outro podia ler. A mesma varredura no Mover achou sete, criando um arquivo na pasta de uma empresa por instantes. Nos dois repositórios a
+bateria agora trata o repositório como só leitura (`scripts/_repo-so-leitura.js`): teste que escrever nele reprova, com o nome do arquivo. O robô `auto-merge-codex.yml` desses
 dois também é desligado, depois da etapa 2, num PR próprio em cada um.
 
 **12. `mutacoes`.** Nas quatro rodadas do período: duas falharam e duas bateram nos 120 min. Aceite: termina dentro do limite e diz o

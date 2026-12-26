@@ -15,6 +15,8 @@
    de um teste se reconhece pela MARCA que o ambiente leva de pai pra filho (BATERIA_TESTE: a do teste e as de todos os níveis acima), lida
    no /proc na hora de parar. Não há lista pra manter: nenhum intervalo entre abrir e registrar, nem baixa pra esquecer. (Sem /proc — macOS —
    sai só o grupo do teste.)
+   26/12/2026 (Codex, no Devoluções #734): na bateria o repositório é SÓ LEITURA (scripts/_repo-so-leitura.js, antes de cada teste) —
+   o que um teste escrevesse nele, outro leria no meio.
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram, com
    { descobertos, executados } (o verifica confere que são iguais) */
 const fs = require('fs');
@@ -28,6 +30,7 @@ const quantos = (n) => Math.max(1, Math.min(8, Number(n) || Number(process.env.V
 /* no Windows não há grupo de processos: lá vale o de antes (só o teste) */
 const GRUPO = process.platform !== 'win32';
 const vivos = new Set();
+const SO_LEITURA = '--require ' + JSON.stringify(path.join(__dirname, '_repo-so-leitura.js'));
 /* os grupos de processos vivos que carregam a marca (o processo morto ainda não recolhido tem o ambiente vazio: não entra) */
 function gruposDaMarca(marca) {
   let pids = []; try { pids = fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x)); } catch (e) { return []; }
@@ -57,6 +60,7 @@ function rodarUm(item, prazoMs) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bateria-'));
     const marca = path.basename(tmp), marcas = String(process.env.BATERIA_TESTE || '').split(':').filter(Boolean).concat(marca).join(':');
     const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, BATERIA_TESTE: marcas });
+    if (!String(env.NODE_OPTIONS || '').includes(SO_LEITURA)) env.NODE_OPTIONS = ((env.NODE_OPTIONS || '') + ' ' + SO_LEITURA).trim();
     const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
     filho.marca = marca; vivos.add(filho);
     let saida = '', estourou = false;
