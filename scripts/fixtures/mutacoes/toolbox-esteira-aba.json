@@ -580,6 +580,36 @@
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
    "de": ": (x.flex && aviso) || '' });\n    };",
    "para": ": '' });\n    };"
+  },
+  {
+   "nome": "s6 a dúvida do segundo preço some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "[l, o].forEach(function (x) {",
+   "para": "[l].forEach(function (x) {"
+  },
+  {
+   "nome": "s6b a dúvida repetida aparece duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (t.indexOf(p) < 0) t.push(p);",
+   "para": "t.push(p);"
+  },
+  {
+   "nome": "s6c o lucro incerto sem o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(l.aviso ? '\\u2248' : '') + dePraAte(l.sobra, reais)",
+   "para": "dePraAte(l.sobra, reais)"
+  },
+  {
+   "nome": "s6d a linha que só o segundo preço tem some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (nomes.indexOf(x.nome) < 0) nomes.splice(",
+   "para": "if (false) nomes.splice("
+  },
+  {
+   "nome": "s6e a linha nova vai pro fim",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "nomes.splice(i ? nomes.indexOf(b[i - 1].nome) + 1 : 0, 0, x.nome)",
+   "para": "nomes.push(x.nome)"
   }
  ]
 }
