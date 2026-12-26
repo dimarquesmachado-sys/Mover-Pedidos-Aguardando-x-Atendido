@@ -8,7 +8,7 @@
   {
    "nome": "d1 módulo do lib/ sem a linha dele",
    "arquivo": "docs/MODULOS.md",
-   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n",
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho (por envio, e somado pros grandes em leitura ao mesmo tempo).\n",
    "para": ""
   },
   {
@@ -20,13 +20,13 @@
   {
    "nome": "d3 a mesma linha duas vezes",
    "arquivo": "docs/MODULOS.md",
-   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n",
-   "para": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.\n"
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho (por envio, e somado pros grandes em leitura ao mesmo tempo).\n",
+   "para": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho (por envio, e somado pros grandes em leitura ao mesmo tempo).\n- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho (por envio, e somado pros grandes em leitura ao mesmo tempo).\n"
   },
   {
    "nome": "d4 linha sem dizer o que o módulo faz",
    "arquivo": "docs/MODULOS.md",
-   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho.",
+   "de": "- `lib/http.js` — respostas JSON/HTML e leitura do corpo da requisição com teto de tamanho (por envio, e somado pros grandes em leitura ao mesmo tempo).",
    "para": "- `lib/http.js` — TODO"
   },
   {
