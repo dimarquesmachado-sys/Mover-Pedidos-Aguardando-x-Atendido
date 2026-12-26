@@ -26,7 +26,7 @@
   {
    "nome": "w4 o 1º envio pode ser de vários",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "if (bons.length > 1 && !jaDeuCerto(o.CACHE_DIR)) return",
+   "de": "if (bons.length > 1 && !jaDeuCerto(o.CACHE_DIR, o.r.promocao.tipo)) return",
    "para": "if (false) return"
   },
   {
@@ -92,13 +92,13 @@
   {
    "nome": "w15 aceito vira feito sem ver",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "const x = ve && ve.get(t.linha.anuncio), foi = certo(ve, x, sair, t.linha.para);",
+   "de": "const x = ve && ve.get(t.linha.anuncio), foi = certo(ve, x, sair, t.linha.para, p);",
    "para": "const x = ve && ve.get(t.linha.anuncio), foi = t.s.resultado === 'enviado' || certo(ve, x, sair, t.linha.para);"
   },
   {
    "nome": "w16 outro preço vira feito",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "dentro && Math.abs(Number(x.price) - preco) < 0.01",
+   "de": "dentro && (porOferta(promo) || Math.abs(Number(x.price) - preco) < 0.01)",
    "para": "dentro"
   },
   {
@@ -236,8 +236,8 @@
   {
    "nome": "w33 quem saiu não pode voltar",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "x.ficou === 'candidate' ? 'pode' : 'saiu', livre: true",
-   "para": "'saiu', livre: false"
+   "de": "x.ficou === 'candidate' ? 'pode' : 'saiu', livre,",
+   "para": "'saiu', livre: false,"
   },
   {
    "nome": "w34 a linha é trocada no meio do clique (Codex #2025)",
@@ -262,6 +262,48 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!sair && v.conta) eu.precos.set(id(q),",
    "para": "if (false) eu.precos.set(id(q),"
+  },
+  {
+   "nome": "w38 na de oferta vai o preço no lugar do número",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "porOferta(promo) ? { offer_id: oferta } : { deal_price: preco }",
+   "para": "{ deal_price: preco }"
+  },
+  {
+   "nome": "w39 sair sem o número da oferta",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(porOferta(promo) ? '&offer_id=' + encodeURIComponent(oferta) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "w40 oferta sem número envia",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(!porOferta(promo) || (typeof oferta === 'string' && OFERTA.test(oferta))) &&",
+   "para": ""
+  },
+  {
+   "nome": "w41 o 1º de um formato libera o outro",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": " && (FORMATO[x.promo_tipo] || 'preco') === FORMATO[tipo]",
+   "para": ""
+  },
+  {
+   "nome": "w42 o preço que o ML baixou não é dito",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (outro) t.s.preco = outro;",
+   "para": ""
+  },
+  {
+   "nome": "w43 a oferta com preço baixado pelo ML fica sem confirmação",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(porOferta(promo) || Math",
+   "para": "(Math"
+  },
+  {
+   "nome": "w44 o preço que mudou no ML não aparece",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "q.x.preco = v.preco_la; q.x.conta = null;",
+   "para": ""
   }
  ]
 }

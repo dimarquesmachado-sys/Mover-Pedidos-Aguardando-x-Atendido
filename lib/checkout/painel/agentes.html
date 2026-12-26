@@ -276,7 +276,9 @@ async function tocarFila(){
 }
 /* como o anúncio ficou no Mercado Livre: a linha muda aqui mesmo */
 function ficouAssim(eu, x, status, preco, conta){
-  if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || (preco && preco !== x.preco ? null : x.conta) }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: true }); eu.precos.delete(x.anuncio);
+  if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || (preco && preco !== x.preco ? null : x.conta) }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: eu.dados.preco_livre !== false }); eu.precos.delete(x.anuncio); recalcular(eu, x);
+}
+function recalcular(eu, x){
   /* outro preço, outro lucro: o de antes não fica do lado do preço novo (Codex #2025) */
   if (!x.conta) pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(x.anuncio) + '&preco=' + x.preco).then((j) => j.conta, (e) => ({ ok: false, falta: ['a conta (' + e.message + ')'] })).then((c) => { x.conta = c; if (promo === eu && aba === 'promocoes') repintarLinha(x.anuncio); });
 }
@@ -288,13 +290,15 @@ async function mandarLote(eu, quer, lote){
     if (!sair && v.conta) eu.precos.set(id(q), { preco: q.preco, texto: emTexto(q.preco), conta: v.conta });   /* a conta de agora é a que vale na linha, na ordem e no filtro, vá ou não vá (Codex #2025) */
     if (!v.impede.length) vao.push(q);
     else if ('esta' in v && la !== sair) { ficouAssim(eu, q.x, v.esta, v.preco_la, v.preco_la === q.preco ? v.conta : null); por(eu, id(q), 'ok', sair ? 'Já estava fora.' : 'Já estava na promoção.'); }   /* mudou por outro lado: a tela se acerta e nada é enviado */
+    /* onde o preço é do ML, ele pode ter mudado desde a leitura: mostra o de agora, com o lucro dele, e quem decide é o dono */
+    else if (!sair && eu.dados.preco_livre === false && v.esta === 'candidate' && v.preco_la && v.preco_la !== q.preco) { q.x.preco = v.preco_la; q.x.conta = null; eu.precos.delete(id(q)); por(eu, id(q), 'duvida', 'O Mercado Livre mudou o preço desta oferta. Veja o lucro novo e, se quiser, clique de novo.'); recalcular(eu, q.x); }
     else por(eu, id(q), 'nao', 'Não ' + (sair ? 'desativou: ' : 'ativou: ') + v.impede.join('; ') + '.'); }
   if (!vao.length) return; const E = R.envio || {}; if (!E.pode) { for (const q of vao) por(eu, id(q), 'nao', 'Nada foi enviado: ' + (E.motivo || 'o servidor não liberou') + '.'); return; }
   try { await pedir('/agentes-promo-enviar?revisao=' + E.revisao, 'POST'); } catch (e) { if (!e.passa) { for (const q of vao) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; } }   /* caiu a conexão: o servidor pode ter recebido; o andamento diz */
   for (let falhas = 0; ;) {
     let a; try { a = await pedir('/agentes-promo-envio?revisao=' + E.revisao); falhas = 0; } catch (e) { if (!e.passa || ++falhas > TENTAR) throw e; await esperar(2000); continue; }
     for (const q of vao) { const v = a.itens.find((y) => y.anuncio === id(q)); if (!v || q.fim) continue;
-      if (v.resultado === 'confirmado') { q.fim = true; eu.dados.varios = true; ficouAssim(eu, q.x, sair && ['started', 'pending'].includes(v.ficou) ? null : v.ficou, q.preco, q.conta); por(eu, id(q), 'ok', sair ? 'Fora da promoção.' : ''); }
+      if (v.resultado === 'confirmado') { q.fim = true; eu.dados.varios = true; ficouAssim(eu, q.x, sair && ['started', 'pending'].includes(v.ficou) ? null : v.ficou, v.preco || q.preco, v.preco && v.preco !== q.preco ? null : q.conta); por(eu, id(q), 'ok', sair ? 'Fora da promoção.' : v.preco && v.preco !== q.preco ? 'O Mercado Livre mudou o preço da oferta.' : ''); }
       else if (['recusado', 'nao_enviado'].includes(v.resultado)) { q.fim = true; por(eu, id(q), 'nao', frase(v.motivo || 'não foi')); }
       else if (v.resultado === 'nao_confirmado') { q.fim = true; por(eu, id(q), 'duvida', frase(v.motivo || 'sem confirmação: confira no Mercado Livre')); } }
     if (!a.rodando) { if (vao.some((q) => !q.fim)) throw new Error('parou no meio'); return; }
@@ -311,7 +315,7 @@ function vUmaPromo(){
     '<div class="barra"><div class="grupo quebra" id="chipsPromo">' + (promo.chips = chipsPromo()) + '</div></div>' + vFiltros() + '<div class="barra gruda" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' +
     '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
     ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para)) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
-    '<p class="nota">O lucro é de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. O preço da oferta é você quem escolhe. O limite embaixo dele é do Mercado Livre: abaixo do mínimo ou acima do máximo ele recusa o anúncio nesta promoção. O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. Quando você clica em ATIVAR, o sistema confere tudo de novo no Mercado Livre e já envia: só não vai o que dá prejuízo, fica abaixo da sua mínima ou o ML não aceita. DESATIVAR tira da promoção, e o anúncio volta pro preço cheio.</p>';
+    '<p class="nota">O lucro é de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. ' + (D.preco_livre === false ? 'Nesta promoção o preço é o que o Mercado Livre propõe: ou você aceita, ou fica de fora.' : 'O preço da oferta é você quem escolhe. O limite embaixo dele é do Mercado Livre: abaixo do mínimo ou acima do máximo ele recusa o anúncio nesta promoção.') + ' O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. Quando você clica em ATIVAR, o sistema confere tudo de novo no Mercado Livre e já envia: só não vai o que dá prejuízo, fica abaixo da sua mínima ou o ML não aceita. DESATIVAR tira da promoção, e o anúncio volta pro preço cheio.</p>';
 }
 async function abrirPromo(id){
   if (!promo || promo.id !== id) filtro = semFiltro();
