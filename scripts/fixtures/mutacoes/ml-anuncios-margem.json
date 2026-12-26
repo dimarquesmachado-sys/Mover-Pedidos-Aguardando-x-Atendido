@@ -410,8 +410,8 @@
   {
    "nome": "fr5 a coluna do frete grátis pra quem não oferece",
    "arquivo": "lib/ml-anuncios-leitura.js",
-   "de": "if (a.preco < PISO_FRETE_GRATIS && a.frete_gratis === true) cols",
-   "para": "if (a.preco < PISO_FRETE_GRATIS) cols"
+   "de": "const rapido = a.frete_gratis === true && a.preco < PISO_FRETE_GRATIS, k",
+   "para": "const rapido = a.preco < PISO_FRETE_GRATIS, k"
   },
   {
    "nome": "fr6 sem a ordem dos sem venda",
@@ -430,6 +430,12 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "v && v.de_acordo === v.vendas && (v.tabela || !ml) ? v",
    "para": "v ? v"
+  },
+  {
+   "nome": "fr9 o limite da metade no frete grátis",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "(!rapido && a.preco < METADE_ATE",
+   "para": "(a.preco < METADE_ATE"
   }
  ]
 }
