@@ -85,7 +85,7 @@
   {
    "nome": "falha vale 5 min",
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
-   "de": "(guardado.val.dias.some((d) => d.incertos) ? FALHA_MS : VALE_MS)",
+   "de": "(guardado.val.incerto ? FALHA_MS : VALE_MS)",
    "para": "VALE_MS"
   },
   {
@@ -115,7 +115,7 @@
   {
    "nome": "pergunta a cada atualizacao",
    "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
-   "de": "_saidaExpVoo || Date.now() - _saidaExpLidaEm < 10 * 60000",
+   "de": "_saidaExpVoo || Date.now() - _saidaExpLidaEm < (jaVelha || 10 * 60000)",
    "para": "_saidaExpVoo"
   },
   {
@@ -241,8 +241,8 @@
   {
    "nome": "c1 incerto não impede o \"NÃO foi registrada\"",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "!alvo.sairam && !alvo.incertos && naoSaiu(alvo)",
-   "para": "!alvo.sairam && naoSaiu(alvo)"
+   "de": "!alvo.sairam && !alvo.incertos && !alvo.vistos && naoSaiu(alvo)",
+   "para": "!alvo.sairam && !alvo.vistos && naoSaiu(alvo)"
   },
   {
    "nome": "c2 com incerto volta o \"N de M saíram\"",
@@ -319,8 +319,8 @@
   {
    "nome": "c14 diz \"mais\" quando o último dia está em ordem",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "(naoSaiu(alvo) ? 'mais ' : '')",
-   "para": "'mais '"
+   "de": "(naoSaiu(alvo) ? ' Também ficou' : ' Ficou')",
+   "para": "' Também ficou'"
   },
   {
    "nome": "c15 repete o \"não soube dizer\" no dia todo sem resposta",
@@ -331,8 +331,8 @@
   {
    "nome": "c16 a resposta pela metade vale 5 min",
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
-   "de": "guardado.val.dias.some((d) => d.incertos)",
-   "para": "guardado.val.nivel === 'nao_sei'"
+   "de": "S.montar(c).dias.some((d) => d.incertos)",
+   "para": "S.montar(c).nivel === 'nao_sei'"
   },
   {
    "nome": "c17 a rota não repassa a falha da pergunta",
@@ -357,6 +357,156 @@
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
    "de": "mudas = falhou || !r ? mudas + 1 : 0;",
    "para": "mudas = falhou ? mudas + 1 : 0;"
+  },
+  {
+   "nome": "k1 o OK não tira do aviso",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (fechado && vistos.has(p.id)) { r.vistos++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "k2 o OK vale pro dia em andamento",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "    if (fechado) aVer.push(p.id);\n",
+   "para": "    aVer.push(p.id);\n"
+  },
+  {
+   "nome": "k3 o que saiu depois do OK não conta como saído",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "    if (e === 'expedido') { r.sairam++; continue; }\n    if (fechado && vistos.has(p.id)) { r.vistos++; continue; }",
+   "para": "    if (fechado && vistos.has(p.id)) { r.vistos++; continue; }\n    if (e === 'expedido') { r.sairam++; continue; }"
+  },
+  {
+   "nome": "k4 o último dia com OK continua sendo a mensagem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "  if (alvo && resolvido(alvo)) alvo = dias.find((d) => d.fechado && naoSaiu(d));\n",
+   "para": ""
+  },
+  {
+   "nome": "k5 o OK do último dia cala o outro dia",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (alvo && resolvido(alvo)) alvo = dias.find((d) => d.fechado && naoSaiu(d));",
+   "para": "if (alvo && resolvido(alvo)) alvo = null;"
+  },
+  {
+   "nome": "k6 resolvido com pacote ainda sem OK",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "d.vistos > 0 && d.sairam + d.vistos === d.conferidos",
+   "para": "d.vistos > 0"
+  },
+  {
+   "nome": "k7 não diz de quantos já deu OK",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (alvo.vistos) texto += ' De '",
+   "para": "if (false) texto += ' De '"
+  },
+  {
+   "nome": "k8 com OK em parte volta a dizer nenhum bipado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "!alvo.incertos && !alvo.vistos && naoSaiu(alvo)",
+   "para": "!alvo.incertos && naoSaiu(alvo)"
+  },
+  {
+   "nome": "k9 não diz quais são os outros dias",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "' pacote sem saída em ' + juntar(outros) + '.'",
+   "para": "' pacote sem saída.'"
+  },
+  {
+   "nome": "k10 o OK de um esconde de todos",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "quem = admin ? String(s) : '(chave)'",
+   "para": "quem = 'todos'"
+  },
+  {
+   "nome": "k11 o OK sem conferir a origem",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (csrf) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k12 aceita pedido que o checkout não conferiu",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": " && Object.prototype.hasOwnProperty.call(conf, id));",
+   "para": ");"
+  },
+  {
+   "nome": "k13 OK vazio grava",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!ids.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k14 o OK novo apaga o de antes",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "Object.assign({}, novo[quem], Object.fromEntries",
+   "para": "Object.assign({}, Object.fromEntries"
+  },
+  {
+   "nome": "k15 o OK de um apaga o do outro",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "const oks = lerOks(dir), novo = {};",
+   "para": "const oks = { [quem]: doAdmin(lerOks(dir), quem) }, novo = {};"
+  },
+  {
+   "nome": "k16 o OK nunca vence",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "Number(t) > agora - OK_DIAS * 86400000",
+   "para": "true"
+  },
+  {
+   "nome": "k17 arquivo estragado trava",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "catch (e) { /* estragado: cai no aviso abaixo */ }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "k18 não ler os OK derruba o aviso",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "catch (e) { console.error('[expedicao-saida] ' + EMPRESA + ': não li os OK (o aviso aparece inteiro): ' + String((e && e.message) || e).slice(0, 120)); }",
+   "para": "finally { /* */ }"
+  },
+  {
+   "nome": "k19 a fábrica não passa a pasta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "deps: () => ({ ehAdmin, CACHE_DIR, readBody, lerConferidos:",
+   "para": "deps: () => ({ ehAdmin, readBody, lerConferidos:"
+  },
+  {
+   "nome": "k20 botão do OK no aviso verde",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "(d.nivel === 'grave' || d.nivel === 'alerta')",
+   "para": "true"
+  },
+  {
+   "nome": "k21 dois toques mandam dois OK",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "if(!ids.length || _saidaExpGravando) return;",
+   "para": "if(!ids.length) return;"
+  },
+  {
+   "nome": "k22 a leitura velha traz o aviso de volta",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "if(vez !== _saidaExpVez) return;",
+   "para": ""
+  },
+  {
+   "nome": "k23 o OK que falhou some calado",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "_saidaExpErro = 'O OK não foi gravado. Toque de novo; se repetir, saia e entre no checkout.';",
+   "para": ""
+  },
+  {
+   "nome": "k24 a resposta de erro vale como OK",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "if(!r.ok || !j || j.ok !== true) throw new Error('não gravou');",
+   "para": ""
+  },
+  {
+   "nome": "k25 a outra tela não lê de novo ao voltar",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "document.visibilityState === 'visible' && _saidaExpLidaEm",
+   "para": "false"
   }
  ]
 }

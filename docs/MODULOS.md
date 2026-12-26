@@ -305,7 +305,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
 - `lib/checkout/expedicao-saida-dia.js` — (26/12) a conta por dia de coleta: dos pedidos conferidos no checkout, quantos a Expedição diz que saíram (bipados, com o lote FECHADO), e a frase da tela. Domingo não tem coleta; sábado, só ML e Shopee. "Não sei" nunca vira "não saiu".
-- `lib/checkout/rotas-expedicao-saida.js` — (26/12) `GET <prefixo>/expedicao-saida`, só o admin: a linha "a saída foi registrada na Expedição?" do checkout e do dashboard.
+- `lib/checkout/rotas-expedicao-saida.js` — (26/12) `GET <prefixo>/expedicao-saida`, só o admin: a linha "a saída foi registrada na Expedição?" do checkout e do dashboard. O `POST` é o OK: os pedidos que a tela mostrou saem do aviso de quem deu o OK, nas duas telas.
 - `lib/checkout/fabrica-rotas-painel.js` — fábrica de rotas do painel de vendas, com a empresa como parâmetro.
 - `lib/checkout/fase-direta.js` — fase direta do marketplace: a venda entra pelo marketplace antes de o Bling enxergar.
 - `lib/checkout/fonte-financeira.js` — de onde veio a comissão e o frete de cada linha do histórico (real, estimado, ausente).
