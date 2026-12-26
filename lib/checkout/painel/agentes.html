@@ -24,7 +24,7 @@
   .carta{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:10px}
   h2{font-size:15px;font-weight:600;margin:0 0 6px} h2 small{color:var(--calmo);font-weight:400;font-size:12px;margin-left:6px}
   .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px} .duas .carta{margin:0} .duas{margin-bottom:10px}
-  .item{padding:6px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} h2+.item{border-top:0}
+  .item{padding:6px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} h2+.item,.carta>.item:first-child{border-top:0}
   .sinal{display:inline-block;min-width:70px;font-size:12px;font-weight:600;margin-right:6px} .ruim{color:var(--difere)} .atencao{color:var(--pedido)} .bom,.oportunidade{color:var(--bom)} .nd{color:var(--calmo)}
   .agentes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .agentes .carta{margin:0}
   .ag h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px} .ag h2 span{font-size:12px;white-space:nowrap} .ag p{margin:0 0 4px} .ag p.nd{font-size:13px}
@@ -40,6 +40,7 @@
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
   .minima{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--calmo)} .minima input{width:50px;font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 6px;min-height:34px;text-align:right}
+  .filtros label{display:flex;align-items:center;gap:6px;color:var(--calmo);white-space:nowrap} .filtros input,.filtros select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark} .filtros label input{width:52px;text-align:right} #fBusca{flex:1 1 200px}
   #dias{flex-wrap:wrap} .datas{display:flex;gap:6px} #dias select,#dias input{font:inherit;font-weight:600;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark}
   .botao{display:inline-block;font-weight:600;color:var(--texto);border:1px solid var(--linha);background:var(--carta2);border-radius:7px;padding:4px 10px;margin:4px 0 0} .botao:hover{text-decoration:none;border-color:var(--girassol)}
   .junto{white-space:nowrap} .quebra{flex-wrap:wrap} .lin small.ruim{color:var(--difere)}
@@ -49,6 +50,7 @@
   @media (max-width:860px){
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     button{min-height:38px} .barra{gap:6px} .grupo{width:100%;gap:5px} .grupo button{flex:1 1 auto;padding:4px 5px;font-size:13px} .barra .fim{margin-left:0}
+    #fBusca,#fOrdem{flex:1 1 100%;min-height:38px} .filtros label{font-size:13px;gap:4px} .filtros label input{width:42px;padding:5px 4px}
     #dias select{flex:1 1 100%;min-height:38px} .datas{width:100%} .datas input{flex:1 1 0;min-height:38px;padding:4px 5px;font-size:13px} .datas button{flex:0 0 auto}
     .carta{padding:8px 10px} .duas,.agentes{grid-template-columns:minmax(0,1fr);gap:8px} .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao b{font-size:15px} .cartao:last-child:nth-child(odd){grid-column:1/-1}
     .titulos{display:none!important} .lin.c,.lin.p,.lin.v,.lin.d{grid-template-columns:minmax(0,1fr);gap:1px} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px;text-align:left} .lin i{display:inline;margin-right:4px} .lin .n i:empty{display:none}
@@ -163,6 +165,34 @@ function vAds(){
 }
 /* ── promoções: a lista, os anúncios de uma com o que sobra no preço da oferta, e a revisão (lib/ml-promocoes-margem), e o envio com o clique do dono (lib/ml-promocoes-envio) ── */
 let promo = null;   /* { id, dados | erro, ver, marcados: Set, precos: Map, revisao, confirmar, envio } */
+/* 26/12, o dono: "de A a Z, pra clicar e ver os q dão mais e menos lucro … margem mínima 20% e ele só mostre tais anúncios … buscar por SKU ou título (ou parte) … ou mostrando o estoque" */
+const semFiltro = () => ({ busca: '', min: '', est: '' }); let filtro = semFiltro(), ordem = 'pct-';
+const ORDENS = [['pct-', 'Maior sobra em %'], ['pct+', 'Menor sobra em %'], ['rs-', 'Maior sobra em R$'], ['rs+', 'Menor sobra em R$'], ['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque']];
+const simples = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), numero = (t) => { const x = String(t).trim().replace(/\s*%$/, '').replace(',', '.'); return /^-?\d{1,6}(\.\d{1,2})?$/.test(x) ? +x : null; };
+/* os da situação escolhida que passam no filtro, na ordem escolhida. O que não tem o dado do filtro não passa; o que não tem o da ordem vai pro fim */
+function visiveis(){
+  const f = filtro, partes = simples(f.busca).split(/\s+/).filter(Boolean), min = numero(f.min), est = numero(f.est), k = ordem.slice(0, -1), s = ordem.slice(-1) === '-' ? -1 : 1, ok = (x) => { const c = aConta(x); return c && c.ok ? c : null; };
+  const chave = { pct: (x) => (ok(x) ? ok(x).sobra_pct : null), rs: (x) => (ok(x) ? ok(x).sobra : null), est: (x) => x.estoque, nome: (x) => simples(x.titulo) || null }[k];
+  return promo.dados.itens.filter((x) => x.situacao === promo.ver && partes.every((p) => simples([x.titulo, x.anuncio].concat(x.skus).join(' ')).includes(p)) && (min == null || (ok(x) && ok(x).sobra_pct >= min)) && (est == null || (x.estoque != null && x.estoque >= est)))
+    .sort((x, y) => { const a = chave(x), b = chave(y); return (a == null) - (b == null) || (a == null || a === b ? 0 : k === 'nome' ? s * a.localeCompare(b, 'pt-BR') : s * (a - b)) || (x.anuncio < y.anuncio ? -1 : 1); });
+}
+function vLista(){
+  const l = visiveis(), t = promo.dados.itens.filter((x) => x.situacao === promo.ver);
+  return (l.length < t.length ? '<div class="item nd">Mostrando ' + l.length + ' de ' + nLinhas(t.length, 'anúncio', 'anúncios') + '. <button type="button" class="abre" id="limparFiltro">Mostrar todos</button></div>' : '') +
+    '<div class="lin o titulos"><span></span><span></span><span>Anúncio</span><span class="n">Hoje</span><span class="n">Na oferta</span><span class="n">Sobra</span></div>' + (l.length ? l.map((x) => '<div class="lin o" data-linha="' + esc(x.anuncio) + '">' + linhaPromo(x) + '</div>').join('') : t.length ? '' : '<div class="item nd">Nenhum.</div>');
+}
+function vFiltros(){
+  const c = (id, v, rot, dep) => '<label>' + rot + ' <input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(v) + '">' + (dep || '') + '</label>';
+  return '<div class="barra filtros"><input id="fBusca" type="search" autocomplete="off" placeholder="Buscar SKU ou título" aria-label="buscar SKU ou título" value="' + esc(filtro.busca) + '">' + c('fMin', filtro.min, 'Sobra mínima', '%') + c('fEst', filtro.est, 'Estoque mínimo') + '<select id="fOrdem" aria-label="ordenar">' + ORDENS.map((o) => '<option value="' + o[0] + '"' + (o[0] === ordem ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+    (promo.dados.itens.length && promo.dados.itens.every((x) => x.estoque == null) ? '<p class="nota">O estoque aparece depois da próxima leitura dos anúncios (aba Margem, Ler agora).</p>' : '');
+}
+/* só a lista e os botões: quem está digitando no filtro não perde o campo */
+function filtrar(){ promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
+/* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
+function pintarBarra(){ const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } }
+/* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
+const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}; return !!d.preco && d.preco !== id; };
+function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
 const emTexto = (v) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
 const lerPreco = (t) => { const x = String(t).trim().replace(/^R\$\s*/, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) && +x > 0 ? +x : null; };
@@ -174,14 +204,14 @@ const corDaConta = (c) => (c && c.ok ? { prejuizo: 'ruim', abaixo: 'atencao' }[c
 function linhaPromo(x){
   const p = promo.precos.get(x.anuncio) || { preco: x.preco, conta: x.conta, texto: emTexto(x.preco) }, pode = x.situacao === 'pode', marca = pode || (promo.dados.envia && ['dentro', 'vai'].includes(x.situacao));
   return (marca ? '<input type="checkbox" class="marca" data-marca="' + esc(x.anuncio) + '"' + (promo.marcados.has(x.anuncio) ? ' checked' : '') + ' aria-label="marcar ' + esc(x.titulo || x.anuncio) + '">' : '<span></span>') + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
-    '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [x.skus.join(', '), x.tipo].filter(Boolean).map(esc).join(' · ') + (x.skus.length || x.tipo ? ' · ' : '') + linkML(x.anuncio) + (x.ml_paga_pct ? ' · <span class="junto">o ML paga ' + pct(x.ml_paga_pct) + '</span>' : '') + '</small></span>' +
-    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + (x.min || x.max ? '<small class="junto">' + (x.min ? (x.max ? 'de ' : 'mínimo ') + reais(x.min) : '') + (x.max ? (x.min ? ' a ' : 'até ') + reais(x.max) : '') + '</small>' : '') : reais(p.preco)) + '</span>' +
+    '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [x.skus.join(', '), x.tipo].filter(Boolean).map(esc).join(' · ') + (x.skus.length || x.tipo ? ' · ' : '') + linkML(x.anuncio) + (x.estoque == null ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + (x.ml_paga_pct ? ' · <span class="junto">o ML paga ' + pct(x.ml_paga_pct) + '</span>' : '') + '</small></span>' +
+    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + (x.min || x.max ? '<small>o ML aceita <span class="junto">' + (x.min ? (x.max ? 'de ' : 'a partir de ') + reais(x.min) : '') + (x.max ? (x.min ? ' a ' : 'até ') + reais(x.max) : '') + '</span></small>' : '') : reais(p.preco)) + '</span>' +
     '<span class="n ' + corDaConta(p.conta) + '"><i>sobra</i>' + sobraNaOferta(p.conta, p.preco) + '</span></span>';
 }
 const oPreco = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.preco : x.preco; }, aConta = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.conta : x.conta; };
 function barraPromo(){
-  const D = promo.dados, q = promo.marcados.size, max = 30, sair = promo.ver !== 'pode';
-  return (sair ? '' : '<button type="button" id="marcarBons">Marcar os que ' + (D.piso_pct == null ? 'não dão prejuízo' : 'passam da mínima') + '</button>') + '<button type="button" id="desmarcar"' + (q ? '' : ' disabled') + '>Desmarcar</button><button type="button" id="revisar" class="forte"' + (q && q <= max && !promo.revisando ? '' : ' disabled') + '>' + (promo.revisando ? 'Conferindo no Mercado Livre…' : (sair ? 'Tirar da promoção: revisar ' : 'Revisar ') + nLinhas(q, 'anúncio', 'anúncios')) + '</button>' + (q > max ? '<span class="atencao">no máximo ' + max + ' por vez</span>' : '');
+  const D = promo.dados, q = promo.marcados.size, max = 30, sair = promo.ver !== 'pode', vistos = new Set(visiveis().map((x) => x.anuncio)), fora = [...promo.marcados].filter((x) => !vistos.has(x)).length;
+  return (sair ? '' : '<button type="button" id="marcarBons">Marcar os que ' + (D.piso_pct == null ? 'não dão prejuízo' : 'passam da mínima') + '</button>') + '<button type="button" id="desmarcar"' + (q ? '' : ' disabled') + '>Desmarcar</button><button type="button" id="revisar" class="forte"' + (q && q <= max && !promo.revisando ? '' : ' disabled') + '>' + (promo.revisando ? 'Conferindo no Mercado Livre…' : (sair ? 'Tirar da promoção: revisar ' : 'Revisar ') + nLinhas(q, 'anúncio', 'anúncios')) + '</button>' + (q > max ? '<span class="atencao">no máximo ' + max + ' por vez</span>' : '') + (fora ? '<span class="atencao">' + (fora === 1 ? '1 marcado está' : fora + ' marcados estão') + ' fora do filtro</span>' : '');
 }
 function vRevisao(){
   if (promo.envio) return vEnvio();
@@ -214,19 +244,20 @@ function vUmaPromo(){
   if (promo.revisao) return vRevisao();
   const conta = (s) => D.itens.filter((x) => x.situacao === s).length, chips = [['pode', 'Podem entrar'], ['dentro', 'Estão dentro'], ['vai', 'Vão entrar'], ['saiu', 'Tirados'], ['outra', 'Não podem agora']].filter((c) => c[0] === 'pode' || conta(c[0])), l = D.itens.filter((x) => x.situacao === promo.ver);
   return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
-    '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join('') + '</div>' + ((promo.ver === 'pode' || (D.envia && ['dentro', 'vai'].includes(promo.ver))) && l.length ? '<div class="grupo quebra fim" id="barraPromo">' + barraPromo() + '</div>' : '') + '</div>' +
-    '<section class="carta"><div class="lin o titulos"><span></span><span></span><span>Anúncio</span><span class="n">Hoje</span><span class="n">Na oferta</span><span class="n">Sobra</span></div>' + (l.length ? l.map((x) => '<div class="lin o" data-linha="' + esc(x.anuncio) + '">' + linhaPromo(x) + '</div>').join('') : '<div class="item nd">Nenhum.</div>') + '</section>' +
+    '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join('') + '</div>' + ((promo.ver === 'pode' || (D.envia && ['dentro', 'vai'].includes(promo.ver))) && l.length ? '<div class="grupo quebra fim" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' : '') + '</div>' + vFiltros() +
+    '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
     ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para)) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
-    '<p class="nota">O que sobra de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. A faixa embaixo do preço é a que o ML aceita. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. A revisão confere tudo de novo no Mercado Livre, na hora.</p>';
+    '<p class="nota">O que sobra de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. Embaixo do preço está a faixa que o ML aceita nesta promoção: o maior valor é o menor desconto. O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. A revisão confere tudo de novo no Mercado Livre, na hora.</p>';
 }
 async function abrirPromo(id){
+  if (!promo || promo.id !== id) filtro = semFiltro();
   const eu = promo = { id, dados: null, ver: 'pode', marcados: new Set(), precos: new Map(), revisao: null }; pintar();
   try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
 }
-const repintarLinha = (id) => { const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id); if (e && x) e.innerHTML = linhaPromo(x); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); };
+const repintarLinha = (id) => { const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id); if (e && x) e.innerHTML = linhaPromo(x); pintarBarra(); };
 async function mudarPreco(id, texto){
   const eu = promo, preco = lerPreco(texto), p = { preco, texto, conta: preco ? null : { ok: false, falta: ['um preço válido, por exemplo 129,90'] } }; eu.precos.set(id, p); repintarLinha(id); if (!preco) return;
-  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && !eu.revisao && eu.precos.get(id) === p) repintarLinha(id);
+  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && !eu.revisao && eu.precos.get(id) === p) { if (p.conta.ok) reordenar(id); else repintarLinha(id); }   /* sem conta, a linha fica à vista pra ser corrigida */
 }
 async function revisarPromo(){
   const eu = promo, sair = eu.ver !== 'pode', l = eu.dados.itens.filter((x) => eu.marcados.has(x.anuncio)); if (!sair && l.some((x) => !oPreco(x))) { eu.aviso = 'Tem anúncio marcado sem um preço válido.'; pintar(); return; }
@@ -250,7 +281,7 @@ function vMargem(){
   const noFlex = (x) => { const f = x.flex; if (!f) return ''; if (!f.ok) return '<small>Flex: falta ' + f.falta.map(esc).join(', ') + '</small>'; return '<small class="' + (f.de < 0 ? 'ruim' : '') + '">Flex: ' + (f.ate == null ? reais(f.de) + ' ' + pct(f.de_pct) : reais(f.de) + ' a ' + reais(f.ate)) + '</small>'; };
   const campo = (id, v) => '<input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + (v == null ? '' : String(v).replace('.', ',')) + '"';
   /* a mínima é de todas as empresas: o campo não depende de a leitura dos anúncios estar liberada (Codex #1876) */
-  const minimaCampos = '<span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">% e R$ ' + campo('minRs', minima ? minima[1] : M.piso_rs) + ' aria-label="margem mínima em reais"><button type="button" id="salvarMinima">Salvar</button></span>', avisoDe = M.aviso ? '<p class="nota alerta">' + esc(M.aviso) + '</p>' : '';
+  const minimaCampos = '<span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">%' + (M.piso_rs > 0 ? ' e ' + reais(M.piso_rs) : '') + '<button type="button" id="salvarMinima">Salvar</button></span>', avisoDe = M.aviso ? '<p class="nota alerta">' + esc(M.aviso) + '</p>' : '';
   if (!M.autorizada && !M.dia) return '<div class="barra">' + minimaCampos.replace(' fim', '') + '</div>' + avisoDe + '<p class="nota alerta">A leitura dos anúncios começou pela AMBTotal. Nesta empresa ela ainda não está liberada: a mínima fica guardada pra quando estiver.</p>';
   let h = '<div class="barra"><span class="nd">' + (M.rodando ? 'lendo os anúncios… leva uns minutos' : M.lido_em ? 'lido em ' + hora(M.lido_em) : 'ainda não foi lido') + '</span>' + (M.autorizada ? '<button type="button" id="lerMargem"' + (M.rodando ? ' disabled' : '') + '>Ler agora</button>' : '') + minimaCampos + '</div>';
   h += avisoDe;
@@ -278,8 +309,9 @@ async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-l
 /* os avisos e o que falta na aba Geral dependem da mínima: relê por baixo, sem apagar a tela (Codex #1876) */
 async function relerGeral(falhas){ const v = vez; try { const j = await pedir('/agentes-ler?' + per); if (v === vez) { r = j; if (aba === 'geral' || aba === 'ads') pintar(); acompanhar(); } } catch (e) { /* fica o de antes. Se acompanhava a leitura do que falta, a conexão que caiu não para o acompanhamento (Codex #1892) */ const f = (falhas || 0) + 1; if (v === vez && e.passa && f <= TENTAR && lendoAds()) { clearTimeout(relAds); relAds = setTimeout(() => relerGeral(f), 10000); } } }
 async function salvarMinima(){
-  const v = ['minPct', 'minRs'].map((i) => $(i).value.trim()), n = v.map((t) => t.replace(/^R\$\s*/, '').replace(',', '.')); let aviso; minima = v;
-  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
+  /* 26/12, o dono: "não dá pra informar o valor em reais mínimo, pq depende do produto" — só a porcentagem; salvar tira o mínimo em reais que houver */
+  const v = $('minPct').value.trim(); let aviso; minima = [v];
+  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(v.replace(/\s*%$/, '').replace(',', '.')), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
   buscarMargem(aviso);
 }
 function vPropostas(){
@@ -331,13 +363,17 @@ document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.ta
 function cliquePromo(b){
   if (b.dataset.promo) return abrirPromo(b.dataset.promo); if (!promo) return;
   if (b.id === 'fecharPromo') { promo = null; pintar(); } else if (b.id === 'voltarPromo') { promo.revisao = null; promo.confirmar = false; pintar(); } else if (b.id === 'pedirEnvio' || b.id === 'naoEnviar') { promo.confirmar = b.id === 'pedirEnvio'; pintar(); } else if (b.id === 'enviarPromo') { b.disabled = true; enviarPromo(); } else if (b.id === 'fimEnvio') abrirPromo(promo.id); else if (b.dataset.ver) { promo.ver = b.dataset.ver; promo.marcados.clear(); pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); } else if (b.id === 'revisar') revisarPromo();
-  else if (b.id === 'marcarBons') { promo.marcados = new Set(promo.dados.itens.filter((x) => x.situacao === 'pode' && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok').map((x) => x.anuncio)); pintar(); }
+  else if (b.id === 'marcarBons') { for (const x of visiveis()) if (x.situacao === 'pode' && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok') promo.marcados.add(x.anuncio); pintar(); }
+  else if (b.id === 'limparFiltro') { filtro = semFiltro(); pintar(); }
 }
 /* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
-document.addEventListener('input', (ev) => { const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
-document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
+document.addEventListener('input', (ev) => { const f = { fBusca: 'busca', fMin: 'min', fEst: 'est' }[ev.target.id]; if (promo && f) { filtro[f] = ev.target.value; filtrar(); return; }
+  const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
+/* saiu do campo: aplica o que esperava, depois de o clique que o tirou dali terminar */
+document.addEventListener('focusout', (ev) => { if ((ev.target.dataset || {}).preco) setTimeout(() => { if (promo && promo.refazer && !promo.revisao && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
+document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); pintarBarra(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
-document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct' || ev.target.id === 'minRs') minima = [$('minPct').value, $('minRs').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
+document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct') minima = [$('minPct').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
 const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
 document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
