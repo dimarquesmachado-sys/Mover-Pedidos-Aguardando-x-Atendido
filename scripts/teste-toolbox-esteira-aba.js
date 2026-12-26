@@ -118,7 +118,7 @@ const TK = 'abcdefghij0123456789', PLANO = [{ idp: '101', sku: 'A', itens: [{}] 
     assert.deepStrictEqual([faz(false, false, ['101'])(PLANO), /outra operacao/.test(faz(true, false, ['101'])(PLANO)), /outra operacao/.test(faz(false, true, ['101'])(PLANO)), /nao esta mais mostrando A\./.test(faz(false, false, [])(PLANO))], ['', true, true, true]); }
   const js = manifesto.content_scripts.find((c) => c.js.includes('ct-esteira.js')).js;
   for (const f of ['ct-esteira-aba.js', 'ct-esteira-ml.js', 'ct-esteira-calc.js']) assert.ok(js.indexOf(f) >= 0 && js.indexOf(f) < js.indexOf('ct-esteira.js'), f + ' carrega antes da Esteira');
-  assert.ok(manifesto.background.scripts.includes('bg-esteira-aba.js') && /importScripts\([^)]*'bg-esteira-aba\.js'\)/.test(fs.readFileSync(path.join(T, 'bg-toolbox.js'), 'utf8')));
+  assert.ok(manifesto.background.scripts.includes('bg-esteira-aba.js') && /importScripts\([^)]*'bg-esteira-aba\.js'/.test(fs.readFileSync(path.join(T, 'bg-toolbox.js'), 'utf8')));
   /* o botão da Esteira: no alto, sem "(beta)" */
   assert.ok(/GRADE DE PRE\\u00c7OS'/.test(ct) && !/textContent = '[^']*beta/.test(ct) && /\[contadorSkuEl, btnGrade,/.test(ct));
   _fim = true;
