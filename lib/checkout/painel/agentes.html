@@ -99,7 +99,7 @@ const botaoSeguidores = (s) => (s.link ? ' <a class="botao" href="' + esc(s.link
 const avisoSeguidores = () => { const s = fatura && fatura.seguidores; return s && s.cobrando ? '<div class="item"><span class="sinal atencao">' + NIVEL.atencao + '</span>A Publicidade de Seguidores está cobrando: ' + reais(s.ultima.valor) + ' em ' + dia(s.ultima.dia) + ', ' + reais(s.total) + ' em ' + s.dias + ' dias. Se já desligou, o aviso some em 2 dias.' + botaoSeguidores(s) + '</div>' : ''; };
 function seguidores(){
   const s = fatura && fatura.seguidores; if (!s || (!s.link && !s.ultima)) return '';
-  return '<div class="item"><b>Publicidade de Seguidores</b>: ' + (s.sem_fatura ? '<span class="nd">sem a fatura, não dá pra saber se está cobrando</span>' : s.cobrando ? '<span class="atencao">cobrando</span>, última em ' + dia(s.ultima.dia) + ' (' + reais(s.ultima.valor) + ')' : s.ultima ? '<span class="bom">parou de cobrar</span>, última em ' + dia(s.ultima.dia) : '<span class="nd">nenhuma cobrança em ' + s.dias + ' dias</span>') + '.' + botaoSeguidores(s) + '</div>';
+  return '<div class="item"><b>Publicidade de Seguidores</b>: ' + (s.sem_fatura ? '<span class="nd">' + (s.cobre_ate ? 'a fatura guardada parou em ' + dia(s.cobre_ate) : 'sem a fatura') + ', não dá pra saber se está cobrando</span>' : s.cobrando ? '<span class="atencao">cobrando</span>, última em ' + dia(s.ultima.dia) + ' (' + reais(s.ultima.valor) + ')' : s.ultima ? '<span class="bom">parou de cobrar</span>, última em ' + dia(s.ultima.dia) : '<span class="nd">nenhuma cobrança em ' + s.dias + ' dias</span>') + '.' + botaoSeguidores(s) + '</div>';
 }
 function vGeral(){
   const x = r.ads.total, a = r.anuncios, S = r.shopee && r.shopee.total;

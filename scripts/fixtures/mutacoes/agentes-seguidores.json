@@ -40,6 +40,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "acompanhar(); if (aba === 'ads' || aba === 'geral') buscarFatura(v);",
    "para": "acompanhar(); if (aba === 'ads') buscarFatura(v);"
+  },
+  {
+   "nome": "s7 fatura velha diz que parou",
+   "arquivo": "lib/agentes-seguidores.js",
+   "de": "if (r.fatura_cobre.ate < mais(o.hoje, -VELHA)) return",
+   "para": "if (false) return"
   }
  ]
 }
