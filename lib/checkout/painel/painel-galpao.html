@@ -445,6 +445,7 @@
   </div>
   <div class="stats" id="stats">carregando…</div>
 </header>
+<div id="saidaExpedicao" style="display:none"></div><!-- 26/12: a saída foi bipada na Expedição? só admin (painel-saida-expedicao.js) -->
 <!-- 06/09: venda do marketplace que não está chegando ao Bling e que o conserto automático
      NÃO resolve (integração caída / token vencido) — só reautorizar no navegador resolve,
      então precisa aparecer onde o dono olha, não só no log. -->
@@ -935,6 +936,7 @@ async function carregarLista(){
   umLinkDoWms();   /* depois da barra de cima montada pelo papel: o admin fica com UM link pro WMS */
   nfcAoSaberQuemEAdmin();   /* 20/11: o aviso de NF travada ganha (ou perde) o botão Consertar quando muda quem está logado */
   conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */
+  saidaExpedicaoLer();   /* 26/12: a saída foi bipada na Expedição? (só admin) */
   try{
     /* Codex #971: a consulta tem prazo (20 s) — uma /lista que pendure não pode travar quem a espera (Atualizar / Bling agora) */
     const acL = (typeof AbortController === 'function') ? new AbortController() : null;

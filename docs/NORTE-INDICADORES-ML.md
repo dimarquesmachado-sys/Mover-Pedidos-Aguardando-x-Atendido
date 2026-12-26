@@ -98,8 +98,8 @@ por vez e por dia). Ordem — do que menos arrisca ao que mais arrisca:
 participar … nosso painel vai ser assim interativo, a gente mexe e altera lá no MLivre?". A pergunta: "Você autoriza o painel a colocar e tirar anúncios da
 AMBTotal em promoções do Mercado Livre, sempre com a sua revisão e o seu clique antes de cada envio?" — "ok". O combinado: só admin; preço de → para e
 quanto sobra antes de enviar; abaixo da margem mínima não envia; tudo registrado; o 1º envio é de 1 anúncio, escolhido por ele. Em dois PRs: a revisão, que
-só lê (`lib/ml-promocoes-margem.js`), e o envio (`lib/ml-promocoes-envio.js`, 26/12): DEAL e campanha do vendedor. Faltam a relâmpago (pede estoque reservado)
-e as que o ML ajuda a pagar (pedem o número da oferta). A lei do envio: a tela manda só o número da revisão; tudo é conferido de novo na hora; anota antes de
+só lê (`lib/ml-promocoes-margem.js`), e o envio (`lib/ml-promocoes-envio.js`, 26/12): DEAL, campanha do vendedor e SMART (o ML paga parte: o preço é dele e vai o número da oferta). Faltam
+as relâmpago, LIGHTNING e SMART_LIGHTNING (pedem quantas unidades reservar). A lei do envio: a tela manda só o número da revisão; tudo é conferido de novo na hora; anota antes de
 mandar; sem resposta não repete, lê a promoção pra saber; só diz "feito" depois de ver no ML. `ML_PROMOCOES_ENVIO=desligada` no Render desliga sem deploy.
 **Um clique (26/12/2026).** No 1º envio real (confirmado: MLB6585886280 na "Anittaço", R$ 146,07), o dono achou enrolação as duas telas de confirmação: "Se eu cliquei, já
 habilita na hora, sem esse segundo passo", "Só um botão mesmo ATIVAR pra eu clicar / DESATIVAR já resolve, sem confirmações extras". O botão de cada anúncio confere ao
