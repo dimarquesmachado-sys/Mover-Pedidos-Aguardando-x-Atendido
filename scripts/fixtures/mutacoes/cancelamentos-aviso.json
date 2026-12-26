@@ -1,0 +1,141 @@
+{
+ "origem": "26/12/2026 — o aviso amarelo de cancelamentos do dashboard: dia sem venda não é falha, a leitura do Bling que falhou é dita em português claro, e só entra canal que tem venda",
+ "testes": [
+  "scripts/teste-cancelamentos-aviso.js",
+  "scripts/teste-status-mkt-sem-base.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "lista vazia com o Bling recusando vira dia sem venda",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "leuTudo = !!(r && r.ok && r.data && Array.isArray(r.data.data)); break;",
+   "para": "leuTudo = true; break;"
+  },
+  {
+   "nome": "a última página cheia sem a próxima vira lista inteira",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "let paginas = 0, leuTudo = false;",
+   "para": "let paginas = 0, leuTudo = true;"
+  },
+  {
+   "nome": "a lista de uma página não marca a leitura",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (lista.length < 100) { leuTudo = true; break; }",
+   "para": "if (lista.length < 100) break;"
+  },
+  {
+   "nome": "marca a leitura sem ter lido tudo",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (leuTudo) require('./cancelamentos-aviso')",
+   "para": "if (true) require('./cancelamentos-aviso')"
+  },
+  {
+   "nome": "leitura que contou venda vale como dia sem venda",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "!!l && l.vendas === 0 && agora",
+   "para": "!!l && agora"
+  },
+  {
+   "nome": "leitura velha vale pra sempre",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": " && agora - Date.parse(l.em) < VALE_MS",
+   "para": ""
+  },
+  {
+   "nome": "a hora sai em UTC",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "timeZone: 'America/Sao_Paulo'",
+   "para": "timeZone: 'UTC'"
+  },
+  {
+   "nome": "leitura estragada é aceita",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "&& isFinite(Date.parse(l.em)) && Number.isInteger(l.vendas) && DIA.test(l.de) && DIA.test(l.ate) ? l : null",
+   "para": "? l : null"
+  },
+  {
+   "nome": "o mesmo canal repetido na frase",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "[...new Set(canais.map((c) => NOME[c] || 'outros canais'))]",
+   "para": "canais.map((c) => NOME[c] || 'outros canais')"
+  },
+  {
+   "nome": "dia sem venda volta a avisar",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
+   "para": "semVenda = false;"
+  },
+  {
+   "nome": "lista vazia nunca avisa",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
+   "para": "semVenda = true;"
+  },
+  {
+   "nome": "canal sem venda volta pro aviso",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "tiktokDisponivel ? [] : ['tiktok'], naoOlha);",
+   "para": "tiktokDisponivel ? [] : ['tiktok'], ['magalu', 'amazon', 'olist']);"
+  },
+  {
+   "nome": "canal que não é olhado some calado",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "tiktokDisponivel ? [] : ['tiktok'], naoOlha);",
+   "para": "tiktokDisponivel ? [] : ['tiktok']);"
+  },
+  {
+   "nome": "ML que falhou some calado",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const semCobertura = [].concat(mlFalhas === 0 ? [] : ['ml'],",
+   "para": "const semCobertura = [].concat("
+  },
+  {
+   "nome": "a tela não mostra os canais",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(d.aviso_canais) avisos.push(d.aviso_canais);",
+   "para": ""
+  },
+  {
+   "nome": "a frase entra sem esc na tela",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'<div class=\"aviso\">⚠️ '+esc(avisos.join(' '))+'</div>'",
+   "para": "'<div class=\"aviso\">⚠️ '+avisos.join(' ')+'</div>'"
+  },
+  {
+   "nome": "a leitura de hoje vale pra mês antigo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
+   "para": "semVenda = vazia;"
+  },
+  {
+   "nome": "período que começa antes da leitura conta como lido",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "l.de <= de && ate <= l.ate",
+   "para": "ate <= l.ate"
+  },
+  {
+   "nome": "período que passa da leitura conta como lido",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "l.de <= de && ate <= l.ate",
+   "para": "l.de <= de"
+  },
+  {
+   "nome": "período antigo diz que o Bling falhou",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "aviso_base: vazia ? AVISO.FRASE_ANTIGO : AVISO.fraseSemLista(leitura)",
+   "para": "aviso_base: AVISO.fraseSemLista(leitura)"
+  },
+  {
+   "nome": "leitura sem os dias é aceita",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "&& DIA.test(l.de) && DIA.test(l.ate) ? l",
+   "para": "? l"
+  },
+  {
+   "nome": "marca dias que não pediu",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "de: isoD(ini), ate: isoD(fim) }, Date.now());",
+   "para": "de: '2000-01-01', ate: isoD(fim) }, Date.now());"
+  }
+ ]
+}
