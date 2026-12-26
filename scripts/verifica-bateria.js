@@ -15,7 +15,8 @@
    de um teste se reconhece pela MARCA que o ambiente leva de pai pra filho (BATERIA_TESTE: a do teste e as de todos os níveis acima), lida
    no /proc na hora de parar. Não há lista pra manter: nenhum intervalo entre abrir e registrar, nem baixa pra esquecer. (Sem /proc — macOS —
    sai só o grupo do teste.)
-   rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram */
+   rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram, com
+   { descobertos, executados } (o verifica confere que são iguais) */
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -90,6 +91,7 @@ function rodarBateria(testes, o) {
   const trabalhador = async () => { while (proximo < testes.length) { const i = proximo++; res[i] = await rodarUm(testes[i], prazoMs); imprimir(); } };
   process.on('SIGINT', aoInterromper); process.on('SIGTERM', aoInterromper);
   return Promise.all(Array.from({ length: Math.min(n, testes.length) }, trabalhador))
+    .then(() => ({ descobertos: testes.length, executados: res.filter(Boolean).length }))
     .finally(() => { process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper); });
 }
 

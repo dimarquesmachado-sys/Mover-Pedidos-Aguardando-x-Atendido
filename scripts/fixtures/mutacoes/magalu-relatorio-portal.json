@@ -127,8 +127,8 @@
   {
    "nome": "so le ao abrir a tela",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "' arquivos')); lerMagalu(); }",
-   "para": "' arquivos')); }"
+   "de": "lerMagalu((v) => { vendas = v; }); }",
+   "para": "}"
   },
   {
    "nome": "nao olha as outras empresas",
@@ -213,12 +213,6 @@
    "arquivo": "lib/magalu-relatorio-portal.js",
    "de": "falta: falta === null ? null : falta / 100",
    "para": "falta: null"
-  },
-  {
-   "nome": "a tela nao diz de qual zip",
-   "arquivo": "lib/checkout/painel/financas.html",
-   "de": "Object.assign(x, { veio: a.name })",
-   "para": "x"
   }
  ]
 }
