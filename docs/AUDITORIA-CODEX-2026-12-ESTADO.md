@@ -229,9 +229,9 @@
 | A060 | P1 | Mover | O cron transmite até o rascunho de teste que a tela bloqueia | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
 | A062 | P1 | Mover | A conferência antes de emitir deixa passar itens e total desconhecidos | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
 | A063 | P1 | Mover | O número informado para o conserto pode substituir o pedido existente da nota | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
-| A064 | P1 | Mover | A correção de estado grava a inscrição estadual da UF anterior | [Mover #1927](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1927) (25/12) |
-| A065 | P1 | Mover | Corrigir um endereço também substitui intermediador e esvazia parcelas | [Mover #1927](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1927) (25/12) |
-| A066 | P1 | Mover | Inscrição desabilitada é promovida a contribuinte ativo | [Mover #1927](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1927) (25/12) |
+| A064 | P1 | Mover | A correção de estado grava a inscrição estadual da UF anterior | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
+| A065 | P1 | Mover | Corrigir um endereço também substitui intermediador e esvazia parcelas | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
+| A066 | P1 | Mover | Inscrição desabilitada é promovida a contribuinte ativo | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
 | A067 | P2 | Mover | Pane na consulta de inscrição vira ausência em cache por um dia | [Mover #1467](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1467) (22/12) |
 | A072 | P1 | Mover | O F3 tenta entregar XML de nota cancelada | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A073 | P1 | Mover | O F3 lê as mesmas sessenta notas e deixa a próxima sem envio | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
