@@ -32,7 +32,7 @@
   {
    "nome": "v5 sem o teto da revisão",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "if (++n > TETO_CHAMADAS) throw",
+   "de": "if (++c.n > TETO_CHAMADAS) throw",
    "para": "if (false) throw"
   },
   {
@@ -103,20 +103,20 @@
   },
   {
    "nome": "v17 a revisão aberta a qualquer um",
-   "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "/agentes-promo-revisar') {\n      if (!adm)",
-   "para": "/agentes-promo-revisar') {\n      if (false)"
+   "arquivo": "lib/checkout/rotas-promocoes-envio.js",
+   "de": "if (!quem.adm) return",
+   "para": "if (false) return"
   },
   {
    "nome": "v18 revisões juntas",
-   "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "if (_revisando) {",
-   "para": "if (false) {"
+   "arquivo": "lib/checkout/rotas-promocoes-envio.js",
+   "de": "if (revisando) return",
+   "para": "if (false) return"
   },
   {
    "nome": "v19 a tela revisa sem preço",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (l.some((x) => !oPreco(x)))",
+   "de": "if (!sair && l.some((x) => !oPreco(x)))",
    "para": "if (false)"
   },
   {
