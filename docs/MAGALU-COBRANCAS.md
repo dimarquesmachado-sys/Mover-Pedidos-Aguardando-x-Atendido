@@ -178,9 +178,12 @@ exatamente o erro que faz precificar errado.
   relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
 - **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
   O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
-- **O dashboard usa o preço já com a promoção** e nada do resto do desconto. A receita certa da loja é o cheio menos `desconto_loja` se o Magalu devolve a parte
-  dele, ou o que o comprador pagou se não devolve. **Continua em aberto qual das duas**: falta a composição de um dia de repasse no portal (que vendas somam o depósito).
-  Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
+- **O Magalu NÃO devolve a parte dele do desconto (provado em 26/12/2026, AMBTotal).** Duas provas: (1) o relatório de pagamentos de agosto credita cada venda pelo líquido do
+  relatório de vendas, com os DOIS descontos já fora: o valor de uma venda que se repete dezenas de vezes aparece sozinho em três dias, e o valor que teria com a parte do
+  Magalu devolvida não aparece em venda nenhuma; (2) tudo o que caiu no Magalu Pay de abril a 23/12 bate com a soma das vendas entregues sem devolução (diferença de menos de 1%);
+  com devolução, faltariam mais de 5%. Então **a receita da loja é o que o comprador pagou pelos produtos** (cheio − os dois descontos), igual ao valor da nota sem o frete dele.
+- **O dashboard ainda usa o preço antes desses descontos** (só a promoção já saiu): venda e margem ficam uns 4% a 5% altas no Magalu. Falta o dono decidir se o faturamento também
+  muda ou se o desconto entra como custo.
 - **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
 
 ### O frete que a API ainda não disse não é zero (25/12/2026)

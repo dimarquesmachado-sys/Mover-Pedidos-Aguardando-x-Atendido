@@ -153,7 +153,7 @@
   {
    "nome": "de madrugada não acerta",
    "arquivo": "lib/checkout/magalu-caca.js",
-   "de": "return cacaMagalu(isoD(ini), isoD(hoje), EMPRESA, { acertar: 'gravar' });",
+   "de": "return cacaMagalu(de60 < jan ? de60 : jan, isoD(hoje), EMPRESA, { acertar: 'gravar' });",
    "para": "return _mgc;"
   },
   {
@@ -275,6 +275,18 @@
    "arquivo": "lib/checkout/magalu-historico-acerto.js",
    "de": "vale(doBling) >= vale(daCaca) * 0.5",
    "para": "true"
+  },
+  {
+   "nome": "o acerto da madrugada volta a so 60 dias",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "de60 < jan ? de60 : jan",
+   "para": "de60"
+  },
+  {
+   "nome": "em janeiro o fim do ano passado fica de fora",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "de60 < jan ? de60 : jan",
+   "para": "jan"
   }
  ]
 }
