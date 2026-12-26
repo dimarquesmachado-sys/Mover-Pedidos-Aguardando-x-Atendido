@@ -134,6 +134,8 @@ venda nossa mostra).
 ### As entregas e o nível, pelas páginas do portal (25/12/2026)
 - **Vapt é o nosso Flex** (o dono, 25/12): "entrega VAPT é o motoboy da Magalu. É o mesmo motoqueiro que faz nossos MercadoLivre que cobra R$12,00."
 - **Agência**: lado de 1 a 100 cm, soma dos três lados até 200 cm, de 0,1 a 30 kg.
+- **De onde vem o nível do mês, nas contas**: 1º o que o Magalu cobrou nas vendas do mês; 2º a apuração lida na página https://seller.magalu.com/reputacao pela Toolbox (do dia 21 em diante o
+  dashboard avisa, com o botão que abre a página); 3º o mês anterior, com ≈. Se o cobrado e o lido não batem, o dashboard diz. `lib/magalu-apuracao.js`.
 - **Nível de despacho**: apurado no dia 21, com os pedidos do dia 21 do mês anterior ao dia 20; vale pro mês seguinte. O Full não conta. A AMBTotal, na apuração vigente em 25/12, estava em
   88%: sem o desconto de 50%.
 - A tabela de coparticipação dessa página é a mesma do código, célula a célula.

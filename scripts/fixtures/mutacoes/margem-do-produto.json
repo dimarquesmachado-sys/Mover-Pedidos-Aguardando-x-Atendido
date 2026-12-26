@@ -337,8 +337,8 @@
   {
    "nome": "cofre ilegível derruba a conta",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "    catch (e) { return { contrato }; }\n",
-   "para": "    catch (e) { throw e; }\n"
+   "de": "hoje); } catch (e) { c = {}; }",
+   "para": "hoje); } catch (e) { throw e; }"
   },
   {
    "nome": "lê o cofre sem precisar",
@@ -361,14 +361,14 @@
   {
    "nome": "contrato: a rota não lê a ficha",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "const contrato = ficha.magaluPct || null;",
-   "para": "const contrato = null;"
+   "de": "const contrato = ficha.magaluPct || null, mes",
+   "para": "const contrato = null, mes"
   },
   {
    "nome": "contrato: cofre ilegível perde o contrato",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "catch (e) { return { contrato }; }",
-   "para": "catch (e) { return {}; }"
+   "de": "hoje); } catch (e) { c = {}; }",
+   "para": "hoje); } catch (e) { return {}; }"
   }
  ]
 }
