@@ -7,6 +7,14 @@
    Codex #1237: processo separado não basta — dois testes juntos usavam a MESMA pasta temporária (o os.tmpdir()), e o backup
    (backup-github: o .tar.gz com nome fixo, apelido + data) de um apagava o do outro. Cada teste roda com a pasta temporária SÓ
    DELE (TMPDIR/TMP/TEMP), apagada quando ele termina.
+   25/12/2026 (docs/OTIMIZACAO-ACTIONS.md, etapa 4): o teste parado no prazo leva junto QUEM ELE ABRIU. Antes só o processo do teste morria:
+   o servidor que ele subiu seguia vivo, gastando a máquina dos outros — e, se tinha herdado a saída do teste, a bateria ficava esperando
+   por ele sem fim. Cada teste é o dono de um grupo de processos, e o grupo sai inteiro: no prazo, no fim do teste e se a bateria for
+   interrompida (Ctrl+C, SIGTERM).
+   Codex #1898: um teste pode rodar OUTRA bateria (o teste-verifica-bateria roda), e os testes dela têm grupo próprio. Quem está por dentro
+   de um teste se reconhece pela MARCA que o ambiente leva de pai pra filho (BATERIA_TESTE: a do teste e as de todos os níveis acima), lida
+   no /proc na hora de parar. Não há lista pra manter: nenhum intervalo entre abrir e registrar, nem baixa pra esquecer. (Sem /proc — macOS —
+   sai só o grupo do teste.)
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram */
 const fs = require('fs');
 const path = require('path');
@@ -16,18 +24,49 @@ const cp = require('child_process');
 const PRAZO_MS = 120000;
 const quantos = (n) => Math.max(1, Math.min(8, Number(n) || Number(process.env.VERIFICA_PARALELO) || Math.min(2, (os.cpus() || []).length || 1)));
 
+/* no Windows não há grupo de processos: lá vale o de antes (só o teste) */
+const GRUPO = process.platform !== 'win32';
+const vivos = new Set();
+/* os grupos de processos vivos que carregam a marca (o processo morto ainda não recolhido tem o ambiente vazio: não entra) */
+function gruposDaMarca(marca) {
+  let pids = []; try { pids = fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x)); } catch (e) { return []; }
+  const grupos = new Set();
+  for (const pid of pids) {
+    try {
+      const v = fs.readFileSync('/proc/' + pid + '/environ', 'utf8').split('\0').find((l) => l.startsWith('BATERIA_TESTE='));
+      if (!v || !v.slice('BATERIA_TESTE='.length).split(':').includes(marca)) continue;
+      const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8');
+      grupos.add(Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[2]));   /* depois do nome: estado, pai, GRUPO */
+    } catch (e) { /* saiu no meio da leitura, ou é de outro usuário */ }
+  }
+  return [...grupos].filter((g) => g > 1);
+}
+function matarGrupo(filho) {
+  const mata = (g) => { try { process.kill(-g, 'SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ } };
+  if (!GRUPO || !filho.pid) { try { filho.kill('SIGKILL'); } catch (e) { /* já saiu */ } return; }
+  mata(filho.pid);
+  /* de novo até não achar ninguém: quem abria outro na hora da leitura já morreu, e o que abriu aparece na volta seguinte */
+  for (let i = 0; i < 50; i++) { const g = gruposDaMarca(filho.marca); if (!g.length) return; g.forEach(mata); }
+}
+/* interrompida: os grupos não recebem o Ctrl+C do terminal — quem os para é a bateria */
+function aoInterromper(sinal) { for (const f of vivos) matarGrupo(f); process.exit(sinal === 'SIGINT' ? 130 : 143); }
+
 function rodarUm(item, prazoMs) {
   return new Promise((pronto) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bateria-'));
-    const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp });
-    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env });
+    const marca = path.basename(tmp), marcas = String(process.env.BATERIA_TESTE || '').split(':').filter(Boolean).concat(marca).join(':');
+    const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, BATERIA_TESTE: marcas });
+    const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
+    filho.marca = marca; vivos.add(filho);
     let saida = '', estourou = false;
     const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
     const prazo = setTimeout(() => { estourou = true; filho.kill('SIGKILL'); }, prazoMs);
     /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
     const limpa = () => { try { fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
-    filho.on('error', (e) => { clearTimeout(prazo); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
+    /* o teste terminou (sozinho ou parado no prazo): o que ele deixou aberto sai antes de esperar a saída dele fechar (o `close` só vem quando ninguém mais a segura) */
+    filho.on('exit', () => { vivos.delete(filho); matarGrupo(filho); });   /* fora dos vivos: a interrupção não mata de novo um número já solto */
+    filho.on('error', (e) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
     filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
   });
 }
@@ -49,7 +88,9 @@ function rodarBateria(testes, o) {
     }
   };
   const trabalhador = async () => { while (proximo < testes.length) { const i = proximo++; res[i] = await rodarUm(testes[i], prazoMs); imprimir(); } };
-  return Promise.all(Array.from({ length: Math.min(n, testes.length) }, trabalhador));
+  process.on('SIGINT', aoInterromper); process.on('SIGTERM', aoInterromper);
+  return Promise.all(Array.from({ length: Math.min(n, testes.length) }, trabalhador))
+    .finally(() => { process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper); });
 }
 
-module.exports = { rodarBateria, quantos, PRAZO_MS };
+module.exports = { rodarBateria, quantos, gruposDaMarca, PRAZO_MS };

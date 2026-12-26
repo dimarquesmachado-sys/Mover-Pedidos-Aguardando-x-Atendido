@@ -61,14 +61,56 @@
   {
    "nome": "todos na mesma pasta temporária",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env }",
-   "para": "{ stdio: ['ignore', 'pipe', 'pipe'] }"
+   "de": "{ stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO }",
+   "para": "{ stdio: ['ignore', 'pipe', 'pipe'], detached: GRUPO }"
   },
   {
    "nome": "a pasta do teste fica pra trás",
    "arquivo": "scripts/verifica-bateria.js",
    "de": "fs.rmSync(tmp, { recursive: true, force: true }); return '';",
    "para": "return '';"
+  },
+  {
+   "nome": "nem no prazo nem no fim o grupo sai",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "process.kill(-g, 'SIGKILL');",
+   "para": "process.kill(g, 'SIGKILL');"
+  },
+  {
+   "nome": "o que o teste esqueceu aberto fica",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "vivos.delete(filho); matarGrupo(filho); }",
+   "para": "vivos.delete(filho); }"
+  },
+  {
+   "nome": "interrompida, deixa os testes vivos",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "for (const f of vivos) matarGrupo(f); process.exit",
+   "para": "process.exit"
+  },
+  {
+   "nome": "não devolve os sinais",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper);",
+   "para": ""
+  },
+  {
+   "nome": "quem está em outro grupo fica",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "const g = gruposDaMarca(filho.marca); if (!g.length) return; g.forEach(mata);",
+   "para": "return;"
+  },
+  {
+   "nome": "a marca perde os níveis de cima",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "String(process.env.BATERIA_TESTE || '').split(':').filter(Boolean).concat(marca).join(':')",
+   "para": "marca"
+  },
+  {
+   "nome": "a marca parecida também sai",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": ".split(':').includes(marca)",
+   "para": ".includes(marca)"
   }
  ]
 }
