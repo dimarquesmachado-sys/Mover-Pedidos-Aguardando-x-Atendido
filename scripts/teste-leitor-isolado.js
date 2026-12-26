@@ -28,6 +28,12 @@ async function pdf(conteudo) { const d = await PDFDocument.create(), p = d.addPa
   assert.deepStrictEqual(await ler({ a: 'enche' }), { ok: false, motivo: 'memoria' }, 'a memória de fora do V8 (Buffer)');
   assert.deepStrictEqual(await ler({ a: 'lixo' }), { ok: false, motivo: 'memoria' }, 'a memória do V8');
   assert.strictEqual((await ler({ b: Buffer.from('vivo') })).r.t, 'vivo');
+  /* (Codex #2042) a fila tem fim: quem passa dele sai na hora, sem segurar o arquivo, e os que couberam são lidos */
+  { const f = criar({ modulo, funcao: 'f', prazoMs: 1200, filaMax: 2 }), t = Date.now(), ps = [f({ a: 'trava' }), f({ b: Buffer.from('1') }), f({ b: Buffer.from('2') })], fora = await f({ b: Buffer.from('3') });
+    assert.deepStrictEqual([fora, Date.now() - t < 500], [{ ok: false, motivo: 'ocupado' }, true]); assert.deepStrictEqual((await Promise.all(ps)).map((x) => x.motivo || x.r.t), ['prazo', '1', '2']); assert.strictEqual((await f({ b: Buffer.from('4') })).r.t, '4', 'esvaziou: volta a aceitar'); }
+  { let m = 100; const f = criar({ modulo, funcao: 'f', memoriaMB: 180, tetoMB: 470, memoria: () => m * 1048576 }), p = f({ a: 'trava' }); setTimeout(() => { m = 290; }, 60); assert.deepStrictEqual(await p, { ok: false, motivo: 'memoria' }, 'cresceu demais, mesmo longe do total'); }
+  /* o total do processo também conta: com ele já no limite, a leitura nem segue */
+  { let m = 460; const f = criar({ modulo, funcao: 'f', memoriaMB: 180, tetoMB: 470, memoria: () => m * 1048576 }), p = f({ a: 'trava' }); setTimeout(() => { m = 471; }, 60); assert.deepStrictEqual(await p, { ok: false, motivo: 'memoria' }); }
   assert.deepStrictEqual(await L.criar({ modulo, funcao: 'b' })(Buffer.from('x')), { ok: true, r: true }, 'o Buffer sozinho também');
 
   /* ═══ B — o PDF de 1 KB que dobrava o tempo a cada letra (30 = mais de um minuto) lê na hora, e o texto certo continua saindo ═══ */
@@ -53,6 +59,12 @@ async function pdf(conteudo) { const d = await PDFDocument.create(), p = d.addPa
   /* o que estava guardado sem dono e não dá pra ler: fica como está e não é tentado a cada vez que a tela abre */
   { const n = []; const doc = F.lista(cache).docs[0], ind = path.join(cache, 'financas', 'indice.json'), j = JSON.parse(fs.readFileSync(ind, 'utf8')); Object.assign(j.docs[0], { origem: 'outro', tipo: 'outro', nome: 'cod.pdf' }); fs.writeFileSync(ind, JSON.stringify(j));
     const prep = async (p) => { n.push(p.nome); return F.preparar(Object.assign({ semLer: true }, p)); }; await F.reler(cache, 1, prep); await F.reler(cache, 1, prep); assert.deepStrictEqual([n, F.lista(cache).docs[0].id], [['cod.pdf'], doc.id]); }
+  /* ocupado não é ilegível: tenta na próxima vez */
+  { const ind = path.join(cache, 'financas', 'indice.json'), j = JSON.parse(fs.readFileSync(ind, 'utf8')); delete j.docs[0].leitura; fs.writeFileSync(ind, JSON.stringify(j)); await F.reler(cache, 1, async () => ({ ok: false, ocupado: true })); assert.strictEqual(F.lista(cache).docs[0].leitura, undefined); }
+  /* duas telas abertas juntas leem uma vez só; duas guias juntas: a segunda espera, antes de o arquivo dela entrar na memória */
+  { const antes = F.reler; let n = 0; F.reler = async () => { n++; await new Promise((k) => setTimeout(k, 50)); return 0; }; const abre = async () => { const res = {}; await rota({ headers: { cookie: 'chefe', host: 'x' } }, res, new URL('http://x/g/financas-ler'), 'GET'); return res.st; };
+    assert.deepStrictEqual([await Promise.all([abre(), abre(), abre()]), n], [[200, 200, 200], 1]); await abre(); F.reler = antes; assert.strictEqual(n, 2, 'a próxima vez relê'); }
+  { const h = { 'x-dre-das': encodeURIComponent('{"nome":"DAS.pdf","pago":false}') }, g = await pdf('(oi) Tj'), [x, y] = await Promise.all([sobe('/dre-das-enviar', h, g), sobe('/dre-das-enviar', h, g)]); assert.deepStrictEqual([x.st === 409, y.st, /espere terminar/.test(y.corpo.erro)], [false, 409, true]); assert.notStrictEqual((await sobe('/dre-das-enviar', h, g)).st, 409, 'terminou: a próxima entra'); }
   console.log = log; fs.rmSync(dir, { recursive: true, force: true });
   console.log('✓ teste-leitor-isolado: o arquivo montado pra travar ou encher a memória não derruba o servidor, e nada do que foi mandado se perde');
   process.exit(0);

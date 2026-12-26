@@ -14,8 +14,8 @@
   {
    "nome": "m2 sem teto de memória de fora do V8",
    "arquivo": "lib/leitor-isolado.js",
-   "de": "if (memoria() - antes > memoriaMB * 1048576) parar('memoria');",
-   "para": ""
+   "de": "if (m - antes > memoriaMB * 1048576 || m > tetoMB * 1048576)",
+   "para": "if (m > tetoMB * 1048576)"
   },
   {
    "nome": "m3 as chaves do servidor vão junto",
@@ -76,6 +76,48 @@
    "arquivo": "lib/checkout/rotas-dre-das.js",
    "de": "const lido = await lerIsolado(conteudo),",
    "para": "const lido = { ok: true, r: await require('../dre-das').ler(conteudo) },"
+  },
+  {
+   "nome": "m14 a fila não tem fim",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "if (esperando > filaMax) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m15 a fila nunca esvazia",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": ".finally(() => { esperando--; })",
+   "para": ""
+  },
+  {
+   "nome": "m16 o total do processo não conta",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": " || m > tetoMB * 1048576",
+   "para": ""
+  },
+  {
+   "nome": "m17 ocupado vira ilegível",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.ocupado) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "m18 cada tela aberta relê tudo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "acertando || (acertando =",
+   "para": "(acertando ="
+  },
+  {
+   "nome": "m19 duas guias ao mesmo tempo",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (lendo) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m20 a trava da guia não solta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "finally { lendo = false; }",
+   "para": "finally { }"
   }
  ]
 }
