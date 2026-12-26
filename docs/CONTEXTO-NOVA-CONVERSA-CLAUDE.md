@@ -111,15 +111,15 @@ regras ainda divergentes.
 
 ### Processo de revisão
 
-Existem três guardrails úteis:
+O CI é **um job só**, `verifica` (`.github/workflows/verifica.yml`), em cada PR e depois de cada merge (até 25/12/2026 eram três:
+`verifica`, `ai-safety` e `orfaos`). Ele confere, e um passo vermelho não esconde os outros:
 
-1. `ai-pr-checks.yml`: valida a sintaxe de todos os `.js` e do maior `<script>` **apenas dos
-   três `painel.html` listados em `.github/espelhos.json`** (checkouts Girassol/AMB/GOOD) —
-   dashboards standalone como `dashboard.html`, `amb-dashboard.html` e `public/ponto/admin.html`
-   ficam fora desse passo;
-2. `verifica.yml` + `scripts/verifica.js`: procura cópia divergente, feature apagada e arquivo
-   da empresa errada;
-3. `orfaos.yml`: usa ESLint para achar identificadores órfãos.
+1. as dependências (`npm ci`, e cada uma declarada resolve);
+2. o boot real, com as rotas de status e os controles negativos de autenticação;
+3. `scripts/verifica.js`: sintaxe de todos os `.js`, o maior `<script>` **apenas dos três painéis listados em
+   `.github/espelhos.json`** (dashboards standalone ficam fora), cópia divergente, feature apagada, arquivo da empresa errada e a
+   bateria inteira;
+4. os identificadores órfãos (ESLint) e a prova dessa regra.
 
 O robô de correção (`auto-merge-codex.yml`) está **desligado desde 25/12/2026**, por decisão do dono: a
 conversa responsável pelo PR trata os apontamentos do Codex. Ele só roda à mão, corrige na mesma branch e
@@ -219,9 +219,8 @@ Para cada apontamento do Codex, produzir uma pequena tabela no PR:
 Depois executar, no mínimo (o ESLint e seus plugins não estão no `package.json`; instalar
 primeiro com os pinos do cabeçalho de `.github/eslint-orfaos.mjs`. Pré-requisito: ESLint 9
 exige Node ^18.18, ^20.9 ou ≥21.1 — o `engines` do repo diz só `>=18`, então um Node
-18.0–18.17 "suportado" não roda este passo. Atenção: o CI em `orfaos.yml` instala **sem
-pino** — resultado local e CI podem divergir quando sair release nova; pendência do dono:
-pinar o workflow com estas mesmas versões):
+18.0–18.17 "suportado" não roda este passo. O CI instala estas mesmas
+versões):
 
 ```bash
 npm install --no-save eslint@9.39.5 eslint-plugin-html@8.1.4 globals@17.11.0

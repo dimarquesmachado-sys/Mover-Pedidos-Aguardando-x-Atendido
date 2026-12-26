@@ -143,6 +143,30 @@ exatamente o erro que faz precificar errado.
   **Em aberto:** num pedido com campanha, o repasse da API é maior que o líquido do Relatório de vendas exatamente no valor do
   reembolso. Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
 
+### Quem paga o desconto, provado pela comissão (25/12/2026, o relatório da AMBTotal)
+
+- **A comissão é o % do contrato sobre o preço CHEIO menos o que a LOJA deu de desconto.** O que o Magalu paga não reduz a base. Bate em 186 de 192 pedidos com o
+  relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
+- **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
+  O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
+- **O dashboard usa o preço já com a promoção** e nada do resto do desconto. A receita certa da loja é o cheio menos `desconto_loja` se o Magalu devolve a parte
+  dele, ou o que o comprador pagou se não devolve. **Continua em aberto qual das duas**: falta a composição de um dia de repasse no portal (que vendas somam o depósito).
+  Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
+- **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
+
+### O frete que a API ainda não disse não é zero (25/12/2026)
+
+O pedido que traz só o frete do comprador (`SHIPPING_COST`), sem a linha da coparticipação (`SHIPPING_SHARE`), era gravado como frete ZERO e "real". Contra o relatório do
+portal: das 11 vendas de dezembro da AMBTotal assim, 10 tinham coparticipação (a linha chega até uns 15 dias depois da compra), e das 9 já fechadas da Girassol, 3 (nessas a
+linha não chegou nunca). Agora fica como "não se sabe" e o frete é o previsto, marcado como estimado; quem confirma o zero é o relatório. O zero antigo da API não segura o
+relatório nem a leitura nova, e o ano é baixado de novo uma vez (`COFRE_HISTORICO`).
+
+### A modalidade de entrega decide o frete (25/12/2026: 178 de 178 vendas da AMBTotal, novembro e dezembro)
+
+O arquivo dos PACOTES do relatório diz a "Modalidade de entrega" (e o "Entregue em"). Com ela, a regra acerta todas: **Agência Magalu** = a tabela oficial × o nível do mês (4%
+abaixo de R$ 79) · **Fulfillment** = 25% da tabela (3% abaixo de R$ 79) · **VAPT** = zero. O previsto de hoje conta tudo como Agência e por isso erra onde a loja usa o Full.
+Falta saber se o pedido na API diz a modalidade.
+
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
 O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.

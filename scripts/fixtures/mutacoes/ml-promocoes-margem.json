@@ -1,0 +1,147 @@
+{
+ "origem": "Quanto sobra no preço da promoção e a revisão antes de entrar (25/12/2026)",
+ "_nota": "lib/ml-promocoes-margem.js",
+ "testes": [
+  "scripts/teste-ml-promocoes-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 usa a tarifa com parte fixa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "|| d.fixed_fee !== 0 ||",
+   "para": "||"
+  },
+  {
+   "nome": "v2 atravessa os R$ 79 com a mesma tarifa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": " || (de < PISO) !== (para < PISO)) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "v3 vale a variação que sobra mais",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "p.sobra - q.sobra)[0], sobra_pct",
+   "para": "q.sobra - p.sobra)[0], sobra_pct"
+  },
+  {
+   "nome": "v4 anúncio repetido passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "new Set(l.map((m) => m[1])).size === l.length ?",
+   "para": "true ?"
+  },
+  {
+   "nome": "v5 sem o teto da revisão",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (++n > TETO_CHAMADAS) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "v6 quem já está dentro entra de novo",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "else if (x.status !== 'candidate') impede",
+   "para": "else if (false) impede"
+  },
+  {
+   "nome": "v7 abaixo do mínimo do ML passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (min && q.preco < min)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v8 acima do máximo do ML passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (max && q.preco > max)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v9 preço que o ML manda pode ser outro",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (num(x.price) !== q.preco)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v10 prejuízo não impede",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (conta.situacao === 'prejuizo') impede",
+   "para": "if (false) impede"
+  },
+  {
+   "nome": "v11 abaixo da mínima não impede",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "else if (conta.situacao === 'abaixo') impede",
+   "para": "else if (false) impede"
+  },
+  {
+   "nome": "v12 sem conta passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (!conta.ok) impede.push(",
+   "para": "if (!conta.ok) avisos.push("
+  },
+  {
+   "nome": "v13 sem a mínima passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (B.piso_pct == null) impede",
+   "para": "if (false) impede"
+  },
+  {
+   "nome": "v14 a tarifa ao vivo é ignorada",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (vivas && k in vivas)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v15 empresa não liberada revisa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (!ANUNCIOS.autorizada(o.empresa)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "v16 só a 1ª página",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (agora.size === quero.size || (total != null && vistos.size >= total)) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "v17 a revisão aberta a qualquer um",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "/agentes-promo-revisar') {\n      if (!adm)",
+   "para": "/agentes-promo-revisar') {\n      if (false)"
+  },
+  {
+   "nome": "v18 revisões juntas",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (_revisando) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v19 a tela revisa sem preço",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (l.some((x) => !oPreco(x)))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v20 marcar os bons marca o sem conta",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok'",
+   "para": "true"
+  },
+  {
+   "nome": "v21 a porcentagem que não explica a tarifa vale",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "<= 2)) return null;",
+   "para": "<= 2e9)) return null;"
+  },
+  {
+   "nome": "v22 lista cortada vira \"saiu da promoção\"",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (total != null || (prox && pg.results.length)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "v23 a conta velha apaga o que se digita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (promo && id) promo.precos.set(id,",
+   "para": "if (false) promo.precos.set(id,"
+  }
+ ]
+}
