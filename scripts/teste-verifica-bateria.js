@@ -115,21 +115,17 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         try { for (const p of dentro) assert.ok(await sumiu(p), como + ': parada a bateria de fora, o processo de dentro (' + p + ') continua vivo'); }
         finally { for (const p of dentro) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
       } }
-    /* Codex #1898 (2ª): a de dentro para no prazo e a de cima SEGUE — os grupos mortos à força saem da lista de cima */
-    { const cima = path.join(tmp, 'cima.grupos'), antesG = process.env.BATERIA_GRUPOS, f = [];
-      const pidsDe = (x) => fs.readFileSync(x, 'utf8').split('\n').filter((l) => l[0] === '+').length;
-      fs.writeFileSync(path.join(tmp, 'teste-q2.js'), 'setInterval(()=>{},1000);');
-      fs.writeFileSync(path.join(tmp, 'teste-q1.js'), "require(" + JSON.stringify(path.join(__dirname, 'verifica-bateria.js')) + ").rodarBateria([{dir:" + JSON.stringify(tmp) + ",nome:'teste-q2.js'}],{n:1,prazoMs:60000,log(){},falha(){}});");
-      try { process.env.BATERIA_GRUPOS = cima; await B.rodarBateria([{ dir: tmp, nome: 'teste-q1.js' }], { n: 1, prazoMs: 1500, log: () => {}, falha: (m) => f.push(m) }); }
-      finally { if (antesG === undefined) delete process.env.BATERIA_GRUPOS; else process.env.BATERIA_GRUPOS = antesG; }
-      assert.deepStrictEqual([f.length, pidsDe(cima)], [1, 2], 'a de dentro abriu dois grupos (ela e o teste dela) e estourou o prazo');
-      assert.deepStrictEqual(B.gruposAbertos(cima), [], 'grupo morto à força ficou na lista de cima: ' + JSON.stringify(fs.readFileSync(cima, 'utf8'))); }
-    /* a lista: quem terminou sai dela (o número do processo pode voltar em outro) */
-    { const arq = path.join(tmp, 'lista.grupos'); fs.writeFileSync(arq, '+11\n+12\n-11\nlixo\n+13'); assert.deepStrictEqual(B.gruposAbertos(arq), [12, 13]); assert.deepStrictEqual(B.gruposAbertos(arq + '.nao-existe'), []);
-      const antesG = process.env.BATERIA_GRUPOS, meu = path.join(tmp, 'meu.grupos'); fs.writeFileSync(path.join(tmp, 'teste-rapido.js'), '');
-      try { process.env.BATERIA_GRUPOS = meu; await B.rodarBateria([{ dir: tmp, nome: 'teste-rapido.js' }], { n: 1, log: () => {}, falha: (m) => { throw new Error(m); } }); }
-      finally { if (antesG === undefined) delete process.env.BATERIA_GRUPOS; else process.env.BATERIA_GRUPOS = antesG; }
-      assert.ok(/^\+(\d+)\n-\1\n$/.test(fs.readFileSync(meu, 'utf8')), 'o teste que terminou tem que sair da lista: ' + JSON.stringify(fs.readFileSync(meu, 'utf8'))); }
+    /* Codex #1898 (3ª): quem se separou do grupo sem passar pela bateria também sai: vale a marca do ambiente, não um registro */
+    { fs.writeFileSync(path.join(tmp, 'teste-m1.js'), "const cp=require('child_process');const c=cp.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:true});c.unref();require('fs').writeFileSync(" + JSON.stringify(path.join(tmp, 'm1.pid')) + ",String(c.pid));process.exit(0);");
+      const f = []; await B.rodarBateria([{ dir: tmp, nome: 'teste-m1.js' }], { n: 1, prazoMs: 5000, log: () => {}, falha: (m) => f.push(m) });
+      const m1 = pidDe('m1.pid');
+      try { assert.deepStrictEqual(f, []); assert.ok(await sumiu(m1), 'o processo em grupo próprio continua vivo'); } finally { try { process.kill(m1, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
+    /* a marca é a de CADA teste: parar um não para o vizinho, nem quem tem a marca parecida */
+    { const solto = (v) => spawn(process.execPath, ['-e', "console.log('no ar');setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'], detached: true, env: Object.assign({}, process.env, { BATERIA_TESTE: v }) });
+      const base = 'm' + process.pid + '-', a = solto(base + 'cima:' + base + '1:' + base + 'dentro'), b = solto(base + 'cima:' + base + '10');
+      try { await Promise.all([a, b].map((x) => new Promise((r) => x.stdout.once('data', r))));
+        assert.deepStrictEqual([B.gruposDaMarca(base + '1'), B.gruposDaMarca(base + '10'), B.gruposDaMarca(base + 'cima').length, B.gruposDaMarca(base + 'nenhuma')], [[a.pid], [b.pid], 2, []]); }
+      finally { for (const x of [a, b]) x.kill('SIGKILL'); } }
     assert.deepStrictEqual([process.listenerCount('SIGINT'), process.listenerCount('SIGTERM')], [0, 0], 'terminada, a bateria devolve os sinais');
   }
   /* o verifica usa a peça */

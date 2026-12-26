@@ -11,9 +11,10 @@
    o servidor que ele subiu seguia vivo, gastando a máquina dos outros — e, se tinha herdado a saída do teste, a bateria ficava esperando
    por ele sem fim. Cada teste é o dono de um grupo de processos, e o grupo sai inteiro: no prazo, no fim do teste e se a bateria for
    interrompida (Ctrl+C, SIGTERM).
-   Codex #1898: um teste pode rodar OUTRA bateria (o teste-verifica-bateria roda), e os testes dela têm grupo próprio — parado o de fora, os
-   de dentro ficavam vivos. Cada teste tem um arquivo com os grupos abertos por dentro dele, em qualquer nível (BATERIA_GRUPOS: os arquivos
-   de todos os níveis acima); quem para o teste para também esses. O grupo que já terminou sai da lista: o número pode ser de outro.
+   Codex #1898: um teste pode rodar OUTRA bateria (o teste-verifica-bateria roda), e os testes dela têm grupo próprio. Quem está por dentro
+   de um teste se reconhece pela MARCA que o ambiente leva de pai pra filho (BATERIA_TESTE: a do teste e as de todos os níveis acima), lida
+   no /proc na hora de parar. Não há lista pra manter: nenhum intervalo entre abrir e registrar, nem baixa pra esquecer. (Sem /proc — macOS —
+   sai só o grupo do teste.)
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram */
 const fs = require('fs');
 const path = require('path');
@@ -26,22 +27,26 @@ const quantos = (n) => Math.max(1, Math.min(8, Number(n) || Number(process.env.V
 /* no Windows não há grupo de processos: lá vale o de antes (só o teste) */
 const GRUPO = process.platform !== 'win32';
 const vivos = new Set();
-const arquivosDeCima = () => String(process.env.BATERIA_GRUPOS || '').split(path.delimiter).filter(Boolean);
-const anotar = (arquivos, linha) => { for (const a of arquivos) { try { fs.appendFileSync(a, linha + '\n'); } catch (e) { /* o de cima já saiu */ } } };
-/* os grupos abertos e ainda não terminados, pelo arquivo de um teste */
-function gruposAbertos(arquivo) {
-  let linhas = []; try { linhas = fs.readFileSync(arquivo, 'utf8').split('\n'); } catch (e) { return []; }   /* sem arquivo: ninguém abriu nada por dentro */
-  const abertos = new Set();
-  for (const l of linhas) { const m = /^([+-])(\d+)$/.exec(l); if (m) { if (m[1] === '+') abertos.add(Number(m[2])); else abertos.delete(Number(m[2])); } }
-  return [...abertos];
+/* os grupos de processos vivos que carregam a marca (o processo morto ainda não recolhido tem o ambiente vazio: não entra) */
+function gruposDaMarca(marca) {
+  let pids = []; try { pids = fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x)); } catch (e) { return []; }
+  const grupos = new Set();
+  for (const pid of pids) {
+    try {
+      const v = fs.readFileSync('/proc/' + pid + '/environ', 'utf8').split('\0').find((l) => l.startsWith('BATERIA_TESTE='));
+      if (!v || !v.slice('BATERIA_TESTE='.length).split(':').includes(marca)) continue;
+      const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8');
+      grupos.add(Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[2]));   /* depois do nome: estado, pai, GRUPO */
+    } catch (e) { /* saiu no meio da leitura, ou é de outro usuário */ }
+  }
+  return [...grupos].filter((g) => g > 1);
 }
 function matarGrupo(filho) {
-  /* morto, sai da lista de TODOS os níveis de cima na mesma hora (Codex #1898, 2ª): o dono que daria a baixa pode ter morrido junto, e o
-     número que ficasse lá podia, mais tarde, ser de outro processo */
-  const mata = (pid) => { try { process.kill(-pid, 'SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ } anotar(filho.deCima || [], '-' + pid); };
+  const mata = (g) => { try { process.kill(-g, 'SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ } };
   if (!GRUPO || !filho.pid) { try { filho.kill('SIGKILL'); } catch (e) { /* já saiu */ } return; }
-  mata(filho.pid);   /* primeiro o dono: morto, não abre mais ninguém — e a lista lida a seguir está completa */
-  for (const pid of gruposAbertos(filho.arquivoGrupos)) mata(pid);
+  mata(filho.pid);
+  /* de novo até não achar ninguém: quem abria outro na hora da leitura já morreu, e o que abriu aparece na volta seguinte */
+  for (let i = 0; i < 50; i++) { const g = gruposDaMarca(filho.marca); if (!g.length) return; g.forEach(mata); }
 }
 /* interrompida: os grupos não recebem o Ctrl+C do terminal — quem os para é a bateria */
 function aoInterromper(sinal) { for (const f of vivos) matarGrupo(f); process.exit(sinal === 'SIGINT' ? 130 : 143); }
@@ -49,16 +54,16 @@ function aoInterromper(sinal) { for (const f of vivos) matarGrupo(f); process.ex
 function rodarUm(item, prazoMs) {
   return new Promise((pronto) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bateria-'));
-    const deCima = arquivosDeCima(), grupos = tmp + '.grupos';
-    const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, BATERIA_GRUPOS: deCima.concat(grupos).join(path.delimiter) });
+    const marca = path.basename(tmp), marcas = String(process.env.BATERIA_TESTE || '').split(':').filter(Boolean).concat(marca).join(':');
+    const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, BATERIA_TESTE: marcas });
     const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
-    filho.arquivoGrupos = grupos; filho.deCima = deCima; vivos.add(filho); if (GRUPO && filho.pid) anotar(deCima, '+' + filho.pid);
+    filho.marca = marca; vivos.add(filho);
     let saida = '', estourou = false;
     const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
     const prazo = setTimeout(() => { estourou = true; filho.kill('SIGKILL'); }, prazoMs);
     /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
-    const limpa = () => { try { fs.rmSync(grupos, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
+    const limpa = () => { try { fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
     /* o teste terminou (sozinho ou parado no prazo): o que ele deixou aberto sai antes de esperar a saída dele fechar (o `close` só vem quando ninguém mais a segura) */
     filho.on('exit', () => { vivos.delete(filho); matarGrupo(filho); });   /* fora dos vivos: a interrupção não mata de novo um número já solto */
     filho.on('error', (e) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
@@ -88,4 +93,4 @@ function rodarBateria(testes, o) {
     .finally(() => { process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper); });
 }
 
-module.exports = { rodarBateria, quantos, gruposAbertos, PRAZO_MS };
+module.exports = { rodarBateria, quantos, gruposDaMarca, PRAZO_MS };

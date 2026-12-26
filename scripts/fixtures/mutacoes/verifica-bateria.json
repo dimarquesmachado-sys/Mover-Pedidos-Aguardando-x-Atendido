@@ -73,8 +73,8 @@
   {
    "nome": "nem no prazo nem no fim o grupo sai",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "process.kill(-pid, 'SIGKILL');",
-   "para": "process.kill(pid, 'SIGKILL');"
+   "de": "process.kill(-g, 'SIGKILL');",
+   "para": "process.kill(g, 'SIGKILL');"
   },
   {
    "nome": "o que o teste esqueceu aberto fica",
@@ -95,28 +95,22 @@
    "para": ""
   },
   {
-   "nome": "os de dentro não são parados",
+   "nome": "quem está em outro grupo fica",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "for (const pid of gruposAbertos(filho.arquivoGrupos)) mata(pid);",
-   "para": ""
+   "de": "const g = gruposDaMarca(filho.marca); if (!g.length) return; g.forEach(mata);",
+   "para": "return;"
   },
   {
-   "nome": "só o nível de cima fica sabendo",
+   "nome": "a marca perde os níveis de cima",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "deCima.concat(grupos).join(path.delimiter)",
-   "para": "grupos"
+   "de": "String(process.env.BATERIA_TESTE || '').split(':').filter(Boolean).concat(marca).join(':')",
+   "para": "marca"
   },
   {
-   "nome": "quem terminou fica na lista",
+   "nome": "a marca parecida também sai",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "anotar(filho.deCima || [], '-' + pid);",
-   "para": ""
-  },
-  {
-   "nome": "os de dentro mortos à força ficam na lista de cima",
-   "arquivo": "scripts/verifica-bateria.js",
-   "de": "anotar(filho.deCima || [], '-' + pid);",
-   "para": "if (pid === filho.pid) anotar(filho.deCima || [], '-' + pid);"
+   "de": ".split(':').includes(marca)",
+   "para": ".includes(marca)"
   }
  ]
 }
