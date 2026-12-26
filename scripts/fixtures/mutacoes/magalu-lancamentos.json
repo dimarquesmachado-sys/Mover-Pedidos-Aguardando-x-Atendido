@@ -111,6 +111,18 @@
    "arquivo": "lib/conector-leitura-magalu.js",
    "de": "r.lancamentos.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)",
    "para": "r.lancamentos"
+  },
+  {
+   "nome": "a data da ocorrencia no lugar da criacao",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "criado_em: diaDe(t.created_at)",
+   "para": "criado_em: diaDe(t.transaction_at || t.created_at)"
+  },
+  {
+   "nome": "o lancamento estragado de dentro do pedido some calado",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "dentro.some((t) => !t || typeof t !== 'object')",
+   "para": "false"
   }
  ]
 }
