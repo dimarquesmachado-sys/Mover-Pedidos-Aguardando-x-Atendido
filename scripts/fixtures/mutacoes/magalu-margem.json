@@ -152,8 +152,8 @@
   {
    "nome": "não diz que a tarifa é incerta",
    "arquivo": "lib/magalu-margem.js",
-   "de": "  incerto.push('tarifa de '",
-   "para": "  avisos.push('tarifa de '"
+   "de": "  incerto.push(duvida);",
+   "para": "  avisos.push(duvida);"
   },
   {
    "nome": "não diz que não sabe o nível",

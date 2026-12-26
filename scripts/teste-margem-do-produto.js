@@ -33,6 +33,8 @@ function mlFalso(cfg) {
     if (m) { const preco = Number(m[1]); const fx = c.fixo(preco); return { corpo: [{ listing_type_id: m[2], sale_fee_amount: Math.round((preco * c.pct[m[2]] / 100 + fx) * 100) / 100, sale_fee_details: { percentage_fee: c.pct[m[2]], fixed_fee: fx } }] }; }
     m = /^\/sites\/MLB\/domain_discovery\/search\?limit=1&q=(.+)$/.exec(caminho);
     if (m && c.preve) return { corpo: c.preve(decodeURIComponent(m[1])) };
+    m = /^\/categories\/(MLB\d+)$/.exec(caminho);   /* a Amazon: o caminho da categoria diz a comissão dela */
+    if (m) return { corpo: { id: m[1], path_from_root: [{ id: 'MLB263532', name: 'Ferramentas' }, { id: m[1], name: 'Martelos' }] } };
     throw new Error('o teste não esperava este pedido ao ML: ' + caminho);
   };
   return { pedir, pedidos };
@@ -250,6 +252,8 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       empresa + ': o custo do dashboard, o peso da planilha do Bling (0,800 kg → 800 g) e a alíquota do mês');
     assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.mc], [33.65, 28.65, empresa === 'ambtotal' ? 27.51 : 28, 44, 21.75], empresa + (empresa === 'ambtotal' ? ' (com o seguro de envio de R$ 0,49 da Shopee dela)' : '') + ': o martelo a R$ 100 nos quatro canais (Magalu: 100 − 30 − 19,80 − 20,45 − 8)');
     assert.strictEqual(lidoDe, empresa, 'as condições são as desta empresa');
+    /* a Amazon nas três empresas: 100 − 30 − (11 + 2,50) − 15,70 (0,82 kg pelo DBA) − 8; e o lucro pedido */
+    { const a = (await chamar('?sku=MARTELO&amazon=100')).corpo.canais.amazon; assert.deepStrictEqual([a.ok, a.mc, a.categoria_amazon.chave, a.full.mc], [true, 32.8, 'ferramentas', [34.05]], empresa + ': ' + JSON.stringify(a)); }
     assert.strictEqual((await chamar('?sku=MARTELO&magalu=100&cm3=52416')).corpo.canais.magalu.componentes.frete, 38.95, 'o volume da embalagem conta: 8,75 kg cubados');
     quebrado = true; { const q = (await chamar('?sku=MARTELO&magalu=100')).corpo.canais.magalu; assert.deepStrictEqual([q.mc, /não sei o nível/.test(q.aproximado)], [1.3, true], 'cofre ilegível: o percentual é o do contrato e o frete sai cheio (100 − 30 − 19,80 − 40,90 − 8)'); } quebrado = false;
     /* o Flex (2.1.45): o motoboy da ⚙️ da empresa; sem nada salvo, 12 no ML, 9 na Shopee e 12 no Magalu */

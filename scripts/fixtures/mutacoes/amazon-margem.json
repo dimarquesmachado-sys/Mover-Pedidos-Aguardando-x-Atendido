@@ -1,0 +1,281 @@
+{
+ "origem": "25/12/2026 — a Amazon na calculadora da Esteira e nas cobranças, pelas páginas oficiais",
+ "testes": [
+  "scripts/teste-amazon-margem.js",
+  "scripts/teste-margem-do-produto.js",
+  "scripts/teste-toolbox-esteira-calc.js",
+  "scripts/teste-toolbox-esteira-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a comissão sem o mínimo",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "valor: r(Math.max(v, c(COMISSAO_MINIMA)))",
+   "para": "valor: r(v)"
+  },
+  {
+   "nome": "o degrau vale pro preço inteiro",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "(Math.min(pc, corte) * k[1] +",
+   "para": "(pc * k[1] +"
+  },
+  {
+   "nome": "o que passa do degrau não paga",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "(k[2] ? k[2][1] : 0)",
+   "para": "0"
+  },
+  {
+   "nome": "a vigência não conta",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "&& String(d).slice(0, 10) >= DESDE",
+   "para": ""
+  },
+  {
+   "nome": "categoria desconhecida que existe no protótipo",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "Object.prototype.hasOwnProperty.call(COMISSAO, x.categoria) ? COMISSAO[x.categoria] : null",
+   "para": "COMISSAO[x.categoria] || null"
+  },
+  {
+   "nome": "Vantagens abaixo de R$ 40",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "p < VANTAGENS.de || ",
+   "para": ""
+  },
+  {
+   "nome": "Vantagens acima de R$ 10.000",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": " || p > VANTAGENS.ate",
+   "para": ""
+  },
+  {
+   "nome": "quem saiu do Vantagens paga mesmo assim",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "dito = x.pct === 0 || num(x.pct) != null",
+   "para": "dito = num(x.pct) != null"
+  },
+  {
+   "nome": "o plano dito pela loja aparece como presumido",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "presumido: !dito && pct > 0",
+   "para": "presumido: pct > 0"
+  },
+  {
+   "nome": "sem os 20 g da embalagem",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "+ EMBALAGEM_KG;",
+   "para": ";"
+  },
+  {
+   "nome": "só o peso real",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "v == null ? 0 : v / CM3_POR_KG)",
+   "para": "0)"
+  },
+  {
+   "nome": "o fim da faixa cai na de cima",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "kg <= f + 1e-9",
+   "para": "kg < f"
+  },
+  {
+   "nome": "o kg quebrado não conta inteiro",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "Math.ceil(kg - t.ate_kg[fim] - 1e-9)",
+   "para": "Math.floor(kg - t.ate_kg[fim])"
+  },
+  {
+   "nome": "acima do limite de peso passa",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "kg != null && kg > limite",
+   "para": "false"
+  },
+  {
+   "nome": "o DBA de 22 a 30 kg sem a dúvida",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "!full && kg > LIMITE_KG.fba ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "sem o peso inventa a 1ª faixa",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "if (kg == null) return { ok: false, motivo: 'sem_peso' };",
+   "para": ""
+  },
+  {
+   "nome": "a origem errada",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "x.origem == null ? 2 : x.origem",
+   "para": "x.origem == null ? 0 : x.origem"
+  },
+  {
+   "nome": "abaixo de R$ 79 o FBA cobra o do DBA",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "(full ? FBA_FIXA : DBA_FIXA)",
+   "para": "(DBA_FIXA)"
+  },
+  {
+   "nome": "a caixa grande paga a armazenagem da pequena",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "v < ARMAZENAGEM.corte_cm3",
+   "para": "v <= ARMAZENAGEM.corte_cm3"
+  },
+  {
+   "nome": "luminária como casa",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "tem(r, /ilumina|lampada|luminaria/) ? 'ferramentas' : ",
+   "para": ""
+  },
+  {
+   "nome": "móvel como casa",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "tem(r, /^moveis/) ? 'moveis' : ",
+   "para": ""
+  },
+  {
+   "nome": "a raiz decide pelos dois (a palavra móveis da raiz)",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "x[1](n.slice(1))",
+   "para": "x[1](n)"
+  },
+  {
+   "nome": "caminho desconhecido vira demais categorias",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "return x ? x[1](n.slice(1)) : null;",
+   "para": "return x ? x[1](n.slice(1)) : 'outras';"
+  },
+  {
+   "nome": "o acento separa",
+   "arquivo": "lib/amazon-margem.js",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')",
+   "para": ""
+  },
+  {
+   "nome": "sem a categoria faz a conta",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "if (!cat.ok) return { ok: false, falta: ['a categoria do produto (a comissão da Amazon é da categoria): ' + cat.motivo] };",
+   "para": ""
+  },
+  {
+   "nome": "não diz que a comissão é aproximada",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "const incerto = ['comissão de ' + com.texto + ' (' + com.nome + '), pela categoria ' + cat.de];",
+   "para": "const incerto = [];"
+  },
+  {
+   "nome": "não diz que contou o Vantagens",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "if (v.presumido) incerto.push(",
+   "para": "if (v.presumido) void ("
+  },
+  {
+   "nome": "o Vantagens fora da tarifa",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "(com.valor + v.valor) * 100",
+   "para": "com.valor * 100"
+  },
+  {
+   "nome": "o FBA com o frete do DBA",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "conta(fba.valor, 'a tabela do FBA')",
+   "para": "conta(dba.valor, 'a tabela do FBA')"
+  },
+  {
+   "nome": "o FBA que não cabe vira número",
+   "arquivo": "lib/amazon-margem.js",
+   "de": "mf = fba.ok ? conta(fba.valor, 'a tabela do FBA') : null;",
+   "para": "mf = conta(fba.ok ? fba.valor : 0, 'a tabela do FBA');"
+  },
+  {
+   "nome": "o anúncio parado manda",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "com.find((x) => x.situacao === 'active') || com[0]",
+   "para": "com[0]"
+  },
+  {
+   "nome": "a categoria marcada no cadastro é ignorada",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      const p = marcada ? { ok: true, categoria: marcada } : await",
+   "para": "      const p = await"
+  },
+  {
+   "nome": "a categoria pergunta de novo a cada preço",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (g && (agora() - g.em) < VALE_A_LOJA_MS) return g.r;\n    const nao",
+   "para": "    const nao"
+  },
+  {
+   "nome": "a busca do preço pergunta a categoria a cada preço",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "{ const cat = await categoriaNaAmazon({ sku, titulo: x.titulo, categoriaML: x.categoriaML }); out.canais.amazon = PRECO.varrer(",
+   "para": "{ const cat = { ok: false, motivo: 'x' }; out.canais.amazon = PRECO.varrer("
+  },
+  {
+   "nome": "o anúncio sem categoria vai pra previsão",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "    if (!ref && a.anuncios.length) return nao('o Mercado Livre não mandou a categoria do anúncio');\n",
+   "para": ""
+  },
+  {
+   "nome": "o plano da empresa não chega",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": ", vantagensPct: e.amazonVantagens",
+   "para": ""
+  },
+  {
+   "nome": "a Amazon Full com a conta do DBA",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "return /full|fba/.test(n) ? null : 'amazon';",
+   "para": "return 'amazon';"
+  },
+  {
+   "nome": "a Amazon sem a categoria do produto",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(canal === 'ml' || canal === 'amazon') && typeof",
+   "para": "canal === 'ml' && typeof"
+  },
+  {
+   "nome": "a linha do Full some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "f = x.flex || x.full,",
+   "para": "f = x.flex,"
+  },
+  {
+   "nome": "a linha do Full chamada de Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "qual = x.flex ? 'FLEX' : 'FULL'",
+   "para": "qual = 'FLEX'"
+  },
+  {
+   "nome": "a Amazon fora da tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": ", ['Amazon', c.amazon]].forEach",
+   "para": "].forEach"
+  },
+  {
+   "nome": "a Amazon fora do preço de teste",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "'magalu', 'amazon'];",
+   "para": "'magalu'];"
+  },
+  {
+   "nome": "o fundo não manda a Amazon",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "'magalu', 'amazon'];",
+   "para": "'magalu'];"
+  },
+  {
+   "nome": "a rota não aceita a Amazon",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "'magalu', 'amazon'];",
+   "para": "'magalu'];"
+  },
+  {
+   "nome": "trocar a categoria não refaz a Amazon",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (amb.mudouCategoria) amb.mudouCategoria(ri);",
+   "para": ""
+  }
+ ]
+}

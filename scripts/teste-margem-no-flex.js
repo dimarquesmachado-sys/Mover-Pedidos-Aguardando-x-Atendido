@@ -8,19 +8,22 @@ const AL = { valor: 10, fonte: 'painel' }, E = (o) => Object.assign({ preco: 100
 /* o motoboy da ⚙️: o salvo (zero vale: a loja não paga entrega); vazio ou torto, o padrão do dono */
 const mb = (f) => ['ml', 'shopee', 'magalu'].map((c) => F.motoboyDe(f, c));
 assert.deepStrictEqual([mb(null), mb({}), mb({ ml: 10, shopee: 8.5, magalu: 0, outros: 7 }), mb({ geral: 11 }), mb({ shopee: '', geral: 11 }), mb({ ml: null, shopee: 'x', magalu: -1 }), mb({ ml: '13' }), F.motoboyDe({}, 'tiktok')],
-  [[12, 9, 12], [12, 9, 12], [10, 8.5, 0], [12, 11, 12], [12, 11, 12], [12, 9, 12], [13, 9, 12], null]);
+  [[12, 9, 12], [12, 9, 12], [10, 8.5, 0], [12, 9, 12], [12, 9, 12], [12, 9, 12], [13, 9, 12], null]);
 /* o mesmo padrão do dashboard: dois lugares com valores diferentes seriam duas margens pra mesma venda */
 { const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib/checkout/painel/dashboard.html'), 'utf8'), d = /const DEFAULT_FLEX = (\{[^}]*\});/.exec(h), { outros, ...canais } = Function('return ' + d[1])(); assert.deepStrictEqual(canais, F.PADRAO); assert.strictEqual(outros, 9);
-  const f = /const flexDe = ck => \{[\s\S]*?\n\};/.exec(h)[0], de = (flex) => Function('CFG', 'DEFAULT_FLEX', f + ' return ["ml","shopee","magalu","amazon"].map(flexDe);')({ flex }, Function('return ' + d[1])()); assert.deepStrictEqual([de({}), de({ outros: 5, magalu: 15 }), de({ geral: 7 })], [[12, 9, 12, 9], [12, 9, 15, 5], [12, 9, 12, 7]]); }
+  const f = /const flexDe = ck => \{[\s\S]*?\n\};/.exec(h)[0], de = (flex) => Function('CFG', 'DEFAULT_FLEX', f + ' return ["ml","shopee","magalu","amazon"].map(flexDe);')({ flex }, Function('return ' + d[1])()); assert.deepStrictEqual([de({}), de({ outros: 5, magalu: 15 }), de({ geral: 7 })], [[12, 9, 12, 9], [12, 9, 15, 5], [12, 9, 12, 7]]);
+  for (const flex of [{}, { geral: 4 }, { geral: 4, shopee: 10 }, { ml: 0, outros: 5 }]) assert.deepStrictEqual(mb(flex), de(flex).slice(0, 3), 'a calculadora usa o motoboy que a ⚙️ mostra (Codex #1940): ' + JSON.stringify(flex)); }
 
 /* Shopee: 100 − 30 − 34,49 − (9 − 8) − 10 */
-assert.deepStrictEqual(F.naShopee(E(), 34.49), { ok: true, mc: [24.51], mc_pct: [24.51], tarifa: 34.49, frete: [1], imposto: [10], motoboy: 9, repasse: [8], explica: 'motoboy R$ 9,00 − R$ 8,00 que a Shopee devolve' });
+assert.deepStrictEqual(F.naShopee(E(), 34.49), { ok: true, preco: 100, custo: 30, mc: [24.51], mc_pct: [24.51], tarifa: 34.49, frete: [1], imposto: [10], motoboy: 9, repasse: [8], explica: 'motoboy R$ 9,00 − R$ 8,00 que a Shopee devolve' });
 assert.deepStrictEqual([F.naShopee(E({ motoboy: 5 }), 34.49).frete, F.naShopee(E({ motoboy: 5 }), 34.49).mc], [[-3], [28.51]], 'motoboy mais barato que o repasse: sobra');
 /* Magalu: 100 − 30 − 19,80 − 12 − 10; só de R$ 79 pra cima é incerto */
-{ const m = F.noMagalu(E({ motoboy: 12 }), 19.8); assert.deepStrictEqual([m.mc, m.frete, m.repasse, m.explica, /poucas vendas/.test(m.aproximado)], [[28.2], [12], [], 'o motoboy; no envio próprio o Magalu não paga nem cobra o frete', true]); assert.strictEqual(F.noMagalu(E({ motoboy: 12, preco: 78.99 }), 16.69).aproximado, undefined); assert.ok(F.noMagalu(E({ motoboy: 12, preco: 79 }), 16.69).aproximado); }
+{ const m = F.noMagalu(E({ motoboy: 12 }), 19.8); assert.deepStrictEqual([m.mc, m.frete, m.repasse, m.explica, /poucas vendas/.test(m.aproximado)], [[28.2], [12], [], 'o motoboy; no envio próprio o Magalu não paga nem cobra o frete', true]); assert.strictEqual(F.noMagalu(E({ motoboy: 12, preco: 78.99 }), 16.69).aproximado, undefined); assert.ok(F.noMagalu(E({ motoboy: 12, preco: 79 }), 16.69).aproximado);
+  /* (Codex #1940) a tarifa por item incerta é incerta no envio próprio também */
+  assert.deepStrictEqual([F.noMagalu(E({ motoboy: 12, preco: 50, custo: 10 }), 12.4, 'tarifa de R$ 5').aproximado, F.noMagalu(E({ motoboy: 12 }), 19.8, 'tarifa de R$ 5').aproximado.split('; ')[0]], ['tarifa de R$ 5', 'tarifa de R$ 5']); }
 /* ML abaixo de R$ 79: 34,90 − 9,90 − 10,76 − 12 + 7,99 (ou 11,99) − 3,49 − o imposto sobre o frete que o comprador paga (0,80 ou 1,20) */
 { const x = (o) => F.noML(E(Object.assign({ preco: 34.9, custo: 9.9, motoboy: 12, tipo: 'gold_special', resposta: { sale_fee_amount: 10.76 } }, o)));
-  assert.deepStrictEqual(x(), { ok: true, mc: [5.94, 9.54], mc_pct: [17.02, 27.34], tarifa: 10.76, frete: [4.01, 0.01], imposto: [4.29, 4.69], motoboy: 12, repasse: [7.99, 11.99], explica: 'motoboy R$ 12,00 − R$ 7,99 a R$ 11,99 que o ML paga, conforme a distância' });
+  assert.deepStrictEqual(x(), { ok: true, preco: 34.9, custo: 9.9, mc: [5.94, 9.54], mc_pct: [17.02, 27.34], tarifa: 10.76, frete: [4.01, 0.01], imposto: [4.29, 4.69], motoboy: 12, repasse: [7.99, 11.99], explica: 'motoboy R$ 12,00 − R$ 7,99 a R$ 11,99 que o ML paga, conforme a distância' });
   for (const [i, m] of x().mc.entries()) assert.strictEqual(Math.round((34.9 - 9.9 - 10.76 - x().frete[i] - x().imposto[i]) * 100) / 100, m, 'as parcelas mostradas somam o lucro mostrado');
   assert.deepStrictEqual([x({ preco: 100, custo: 30, resposta: { sale_fee_amount: 11.5 } }).mc, x({ preco: 100, custo: 30, resposta: { sale_fee_amount: 11.5 } }).explica], [[37.3], 'motoboy R$ 12,00 − R$ 0,80 que o ML paga']); }
 /* sem alguma parcela não há número */
@@ -35,6 +38,10 @@ for (const [f, o] of [[F.naShopee, { motoboy: null }], [F.noMagalu, { motoboy: u
   let r = (await c.doProduto(Object.assign({ precos, motoboy }, base))).canais;
   assert.deepStrictEqual([r.ml.classico.flex.mc, r.ml.premium.flex.mc, r.shopee.mc, r.shopee.flex.mc, r.magalu.mc, r.magalu.flex.mc, 'flex' in r.tiktok], [[5.94, 9.54], [4.19, 7.79], 46.1, [45.1], 40.2, [31.3], false], 'Magalu a 77,40: 77,40 − 9,90 − 11,46 − 5 − 7,74 = 43,30, menos 3,10 (os 4%) ou menos os 12 do motoboy');
   assert.strictEqual(ped.filter((x) => /self_service/.test(x)).length, 2);
+  assert.deepStrictEqual([r.magalu.flex.aproximado, r.magalu.aproximado], ['tarifa de R$ 5,00 por item (é R$ 5,00 ou R$ 5,50, pela categoria no Magalu)', 'tarifa de R$ 5,00 por item (é R$ 5,00 ou R$ 5,50, pela categoria no Magalu)'], 'a mesma dúvida nas duas contas');
+  /* (Codex #1940) sem o peso o Magalu não fecha de R$ 79 pra cima, mas o envio próprio não depende dele; sem o contrato, nenhum dos dois */
+  { const s = async (o) => (await c.doProduto(Object.assign({ precos: { magalu: 100 }, motoboy }, base, { pesoG: null }, o))).canais.magalu, a = await s(); assert.deepStrictEqual([a.ok, /o peso/.test(a.falta[0]), a.mc, a.flex.mc, a.flex.preco, a.flex.custo], [false, true, undefined, [48.3], 100, 9.9], '100 − 9,90 − 14,80 − 5 − 12 − 10');
+    assert.deepStrictEqual([(await s({ lojaMagalu: {} })).flex, (await s({ motoboy: undefined })).flex], [undefined, undefined]); }
   /* o frete que já está na taxa aparece escrito */
   assert.deepStrictEqual([r.shopee.frete_texto, r.tiktok.frete_texto], ['cobre até R$ 30,00 do frete do comprador', 'R$ 1,91 do programa de envio']);
   assert.deepStrictEqual([79.99, 80, 199.99, 200].map((preco) => R.tarifaPelaRegra({ canal: 'shopee', preco, dia: '2026-12-25' }).frete_texto.match(/\d+,\d+/)[0]), ['20,00', '30,00', '30,00', '40,00']);
