@@ -1,0 +1,141 @@
+{
+ "origem": "O Ads de cada anúncio e o que sobra depois de pagar ele (25/12/2026)",
+ "_nota": "lib/ads-por-anuncio.js",
+ "testes": [
+  "scripts/teste-ads-por-anuncio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 empresa não autorizada pergunta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (!empresa || !L.leituraRealAutorizada(empresa)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a2 pergunta tudo toda vez",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "filter((a) => em(a) <= corte)",
+   "para": "filter(() => true)"
+  },
+  {
+   "nome": "a3 o grupo antigo se perde",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "antes.concat(g.map((x) => String(x.id)))",
+   "para": "g.map((x) => String(x.id))"
+  },
+  {
+   "nome": "a4 insiste depois da recusa",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (COLETA.recusaRecente(o.CACHE_DIR, agora)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a5 a recusa não é anotada",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (!estourou) COLETA.anotarRecusa(",
+   "para": "if (false) COLETA.anotarRecusa("
+  },
+  {
+   "nome": "a6 grupo de outro anúncio entra no mapa",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "g.length > MAX_GRUPOS || g.some((x) => x && x.ad_group_type === 'ITEM'",
+   "para": "g.length > MAX_GRUPOS || g.some((x) => x && x.ad_group_type === 'NUNCA'"
+  },
+  {
+   "nome": "a7 filtro ignorado passa",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (g.length > MAX_GRUPOS || ",
+   "para": "if ("
+  },
+  {
+   "nome": "a8 404 para a rodada",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (!e || e.codigo !== 'NAO_ENCONTRADO') throw e;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "a9 o Flex fica fora da faixa",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "v.push(x.flex.de); if",
+   "para": "if"
+  },
+  {
+   "nome": "a10 anúncio sem conta vira zero",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "{ if (!x.ok) return { falta: (x.falta || []).join(', ') || 'a margem dele' }; v.push(x.sobra); }",
+   "para": "{ v.push(x.ok ? x.sobra : 0); }"
+  },
+  {
+   "nome": "a11 métrica ausente vira zero",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "t[k] = t[k] == null || v == null ? null : cent(t[k] + v)",
+   "para": "t[k] = cent(t[k] + (v || 0))"
+  },
+  {
+   "nome": "a12 o gasto sem dono some",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "fora: fora.grupos ? fora : null",
+   "para": "fora: null"
+  },
+  {
+   "nome": "a13 o gasto não é descontado",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "x.depois_ate = cent(x.antes_ate - x.gasto)",
+   "para": "x.depois_ate = x.antes_ate"
+  },
+  {
+   "nome": "a14 dia fora do período entra",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "|| d < o.de || d > o.ate) continue",
+   "para": "|| d > o.ate) continue"
+  },
+  {
+   "nome": "a15 o que saiu do ar trava a conta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "(ativos.length ? ativos : a.ids)",
+   "para": "a.ids"
+  },
+  {
+   "nome": "a16 a tela não escapa o título",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "esc(p.titulo || p.anuncio) + '<small>'",
+   "para": "(p.titulo || p.anuncio) + '<small>'"
+  },
+  {
+   "nome": "a17 a tela não acompanha",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "|| (r.ads.por_anuncio && r.ads.por_anuncio.lendo)",
+   "para": "|| false"
+  },
+  {
+   "nome": "a18 outra venda fora da conta não é dita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "x.outras > 0 ? 'Também",
+   "para": "false ? 'Também"
+  },
+  {
+   "nome": "a19 o teto não conta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "chamadas++; return real(p);",
+   "para": "return real(p);"
+  },
+  {
+   "nome": "a20 o só Flex fica sem conta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (x.logistica !== 'Flex' || !x.flex) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "a21 a conta some sem o gasto",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (x.unidades != null) { x.antes_de",
+   "para": "if (x.unidades != null && x.gasto != null) { x.antes_de"
+  },
+  {
+   "nome": "a22 o teto vira recusa do ML",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "      if (chamadas >= TETO_CHAMADAS) break;",
+   "para": "      "
+  }
+ ]
+}
