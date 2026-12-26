@@ -90,7 +90,8 @@ const TODOS = lista(Object.keys(ITENS));
   /* o Flex: "de … a …" pelo que o ML paga (nunca média), o motoboy da empresa, a tarifa do self_service e o imposto sobre o frete que o comprador paga.
      Os casos são vendas reais da AMBTotal conferidas no extrato do Mercado Pago (12/2026): −0,70 e −0,83 com o ML pagando 7,99 */
   { const FX = (preco, cus, taxa, gratis, o) => require('../lib/ml-margem-no-preco').margemNoFlex(Object.assign({ preco, custo: cus, aliquota: al, tipo: 'gold_special', resposta: { sale_fee_amount: taxa }, motoboy: 12, frete_gratis: gratis }, o));
-    assert.deepStrictEqual([FX(23.9, 8, 9.4, false), FX(19.9, 4, 9.93, false).de], [{ ok: true, de: -0.7, de_pct: -2.93, ate: 2.9, ate_pct: 12.13, tarifa: 9.4, motoboy: 12 }, -0.83]);
+    assert.deepStrictEqual([FX(23.9, 8, 9.4, false), FX(19.9, 4, 9.93, false).de], [{ ok: true, de: -0.7, de_pct: -2.93, ate: 2.9, ate_pct: 12.13, tarifa: 9.4, motoboy: 12, repasse: [7.99, 11.99], imposto: [3.19, 3.59] }, -0.83]);
+    assert.deepStrictEqual([FX(23.9, 8, 9.4, true).imposto, FX(137.9, 39.46, 15.86, false).imposto, FX(137.9, 39.46, 15.86, false).repasse], [[2.39, 2.39], [13.79], [0.8]], 'com o frete grátis, e de R$ 79 pra cima, o imposto é só o do produto');
     assert.deepStrictEqual([FX(12.9, 1.64, 8.38, true).de, FX(12.9, 1.64, 8.38, null).de], [-2.42, -3.22], 'frete grátis: a nota não leva o frete; sem saber, a conta é a pior');
     assert.deepStrictEqual([FX(137.9, 39.46, 15.86, false).de, FX(137.9, 39.46, 15.86, true).ate, FX(78.99, 39.46, 15.86, true).ate !== null, FX(79, 39.46, 15.86, true).ate], [57.59, null, true, null], 'a partir de R$ 79 o ML paga centavos');
     assert.deepStrictEqual([FX(23.9, 8, 9.4, false, { motoboy: 0 }).de, FX(23.9, 8, 9.4, false, { motoboy: null }).ok, FX(23.9, null, 9.4, false).falta, FX(23.9, 8, 9.4, false, { resposta: null }).falta], [11.3, false, ['custo'], ['tarifa']]);

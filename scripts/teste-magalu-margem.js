@@ -63,6 +63,16 @@ const X = (o, loja) => G.margemNoMagalu(Object.assign({ preco: 100, custo: 30, p
   assert.strictEqual(G.margemNoMagalu({ preco: 100, custo: 1, aliquota: AL, dia: HOJE }).ok, false);
 }
 
+/* 3b) O CONTRATO DA FICHA (25/12, a AMBTotal com "MC ?"): metade das vendas paga 14,80% e metade menos, por causa do desconto no preço */
+{
+  const mistas = G.condicoesDaLoja(n(4).concat(n(4, { servicos: 12.58 }), n(3, { servicos: 10.46 })), HOJE); assert.strictEqual(mistas.pct, null);
+  assert.strictEqual(X({}, mistas).ok, false); const r = X({}, Object.assign({ contrato: 14.8 }, mistas)); assert.deepStrictEqual([r.ok, r.partes[0].nome, r.partes[0].valor], [true, 'comissão 14,8%', 14.8]);
+  assert.strictEqual(X({}, { contrato: 14.8, pct: { valor: 12.6 } }).partes[0].valor, 14.8, 'o contrato é o teto: a maioria com desconto não o abaixa'); assert.strictEqual(X({}, { contrato: 14.8, pct: { valor: 18 } }).partes[0].valor, 18, 'pagando mais, o contrato mudou');
+  for (const contrato of [null, 0, NaN, undefined]) assert.strictEqual(X({}, { contrato }).ok, false);
+  const { configCheckout } = require('../lib/checkout/config-empresa'); assert.deepStrictEqual(['girassol', 'good', 'amb'].map((e) => configCheckout(e).magaluPct), [14.8, 14.8, 14.8]);
+  assert.strictEqual(configCheckout('nova', { registro: { normalizar: (x) => x, obter: () => ({ id: 'nova', nome: 'Nova', prefixoEnv: 'NOVA_' }) } }).magaluPct, null, 'empresa nova: não se presume');
+}
+
 /* 4) o cofre de verdade, por empresa */
 {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'magalu-margem-')), cofre = criarCofre({ pasta });

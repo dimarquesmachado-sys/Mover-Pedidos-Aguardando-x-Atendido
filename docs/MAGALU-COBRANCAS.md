@@ -45,7 +45,10 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
   a forma de pagamento: sem ela não se sabe qual dos dois percentuais valeu.
 - Conferência: 436 de 457 a até 1 centavo (402 exatos). Os 21 restantes: arredondamento de valor alto no intervalo do
   Pix e uns dez pedidos com serviços menores (a regra deles não foi identificada).
-- **O percentual é do contrato de CADA empresa**: a AMBTotal e a GOOD têm a tela delas — não presumir 14,80%.
+- **O percentual é do contrato de CADA empresa.** O da Girassol é o da tela que o dono colou (24/12). O da AMBTotal e o da GOOD foram lidos nas vendas delas
+  (25/12): 14,80% ao centavo em 59 de 175 e em 16 de 27 vendas com cobrança real desde julho; as outras pagaram MENOS (na AMBTotal, muito 12,58%, que é
+  14,80% de um preço 15% menor: a venda teve desconto), nunca um contrato maior. Fica em `lib/checkout/config-empresa.js` › `magaluPct`. Falta ver a tela do portal
+  das duas (Moda, Relógios e Serviços podem ter outro percentual, como na Girassol).
 
 ### Tarifa fixa
 - **Por UNIDADE, à parte do percentual.**
@@ -79,8 +82,11 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 - Duas unidades do mesmo produto pesado sobem de faixa (perna mecânica: 1 un. 84,90; 2 un. 145,90).
 
 ### Na calculadora da Esteira (25/12/2026)
-`lib/magalu-margem.js`: o percentual do contrato, a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
-faz; o que não é certo aparece com ≈ e o porquê. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+`lib/magalu-margem.js`: o percentual é o do contrato (`magaluPct`); a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
+faz; o que não é certo aparece com ≈ e o porquê. O percentual também era medido, e a AMBTotal saía sem conta: com metade das vendas em desconto, nenhum
+percentual passava da metade. **No envio próprio (VAPT)** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12. Abaixo
+de R$ 79 isso está conferido (13 de 13); de R$ 79 pra cima, não: até maio/2026 o relatório da Girassol cobrava a tabela cheia no envio próprio, e desde junho só há
+uma venda (01/11, coparticipação zero) — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
 venda nossa mostra).
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)
@@ -114,6 +120,30 @@ exatamente o erro que faz precificar errado.
   volta como `PROMOTION/PERCENTAGE_DISCOUNT` (crédito, "Reembolso ref.: …"). Os serviços são 14,80% do preço CHEIO.
   **Em aberto:** num pedido com campanha, o repasse da API é maior que o líquido do Relatório de vendas exatamente no valor do
   reembolso. Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
+
+### Quem paga o desconto, provado pela comissão (25/12/2026, o relatório da AMBTotal)
+
+- **A comissão é o % do contrato sobre o preço CHEIO menos o que a LOJA deu de desconto.** O que o Magalu paga não reduz a base. Bate em 186 de 192 pedidos com o
+  relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
+- **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
+  O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
+- **O dashboard usa o preço já com a promoção** e nada do resto do desconto. A receita certa da loja é o cheio menos `desconto_loja` se o Magalu devolve a parte
+  dele, ou o que o comprador pagou se não devolve. **Continua em aberto qual das duas**: falta a composição de um dia de repasse no portal (que vendas somam o depósito).
+  Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
+- **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
+
+### O frete que a API ainda não disse não é zero (25/12/2026)
+
+O pedido que traz só o frete do comprador (`SHIPPING_COST`), sem a linha da coparticipação (`SHIPPING_SHARE`), era gravado como frete ZERO e "real". Contra o relatório do
+portal: das 11 vendas de dezembro da AMBTotal assim, 10 tinham coparticipação (a linha chega até uns 15 dias depois da compra), e das 9 já fechadas da Girassol, 3 (nessas a
+linha não chegou nunca). Agora fica como "não se sabe" e o frete é o previsto, marcado como estimado; quem confirma o zero é o relatório. O zero antigo da API não segura o
+relatório nem a leitura nova, e o ano é baixado de novo uma vez (`COFRE_HISTORICO`).
+
+### A modalidade de entrega decide o frete (25/12/2026: 178 de 178 vendas da AMBTotal, novembro e dezembro)
+
+O arquivo dos PACOTES do relatório diz a "Modalidade de entrega" (e o "Entregue em"). Com ela, a regra acerta todas: **Agência Magalu** = a tabela oficial × o nível do mês (4%
+abaixo de R$ 79) · **Fulfillment** = 25% da tabela (3% abaixo de R$ 79) · **VAPT** = zero. O previsto de hoje conta tudo como Agência e por isso erra onde a loja usa o Full.
+Falta saber se o pedido na API diz a modalidade.
 
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 

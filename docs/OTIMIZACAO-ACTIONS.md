@@ -64,11 +64,11 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 |---|---|---|---|---|---|
 | 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
-| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ desenho abaixo; falta 👤 a credencial |
+| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | 🔄 parte 1 ✅ #1939 (tenta de novo no 503); a credencial espera o Codex avaliar o desenho, e depois 👤 |
 | 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
-| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 (falta contar as dez no CI) |
-| 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | 🔄 |
-| 7 | Um job por PR | Mover | 17 | — | ⬜ |
+| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
+| 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
+| 7 | Um job por PR | Mover | 17 | — | 🔄 |
 | 8 | Esperas reais viram relógio simulado | Mover | medir | — | ⬜ |
 | 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
 | 10 | Bateria em paralelo | Devoluções | 11 | — | ⬜ |
@@ -92,7 +92,11 @@ Aceite: comentário do Codex não inicia mais job; o Codex segue revisando a cad
 PR do Mover fica vermelho. Aceite: credencial só de leitura e só do necessário, fora do alcance dos scripts do PR; idêntico passa,
 divergente falha; falha de autenticação ou de rede nunca vira verde. **Tem que estar na main antes de privatizar.**
 
-*Desenho proposto (a conferir pelo Codex antes do código):*
+*Parte 1 (#1939):* só o INCONCLUSIVO (5xx, 429, rede, tempo, corpo cortado) tenta de novo, 3, 10 e 20 s depois; sem conferir, continua
+vermelho. DIVERGENTE e AUSENTE valem na hora. Motivo: em 26/12 o 503 reprovou duas rodadas com todos os testes verdes (a da main às
+01:59Z e a do PR #1940 às 02:15Z), as duas antes de ela entrar.
+
+*Desenho proposto da credencial (a conferir pelo Codex antes do código):*
 - Um workflow próprio, `paridade-contrato.yml`, em `pull_request_target` e no push da main. Ele roda **o código da main**, nunca o do PR:
   não faz checkout do PR; lê o `contrato-empresas.json` do PR pela API, como dado, e compara byte a byte com o da main do Devoluções.
 - A credencial é um token só de leitura (Contents: Read) e só do repositório do Devoluções. Fica como segredo de um *environment* do
@@ -126,6 +130,8 @@ número acompanha a versão, não é fixo), dez rodadas seguidas verdes no CI e 
 Antes de abrir o PR: dez rodadas seguidas com 6, em máquina local de 2 núcleos, todas verdes, 719 de 719 testes, 175 a 190 s cada. O
 `verifica.js` agora diz "executados: N de N" e falha se não rodar tudo o que achou. As dez do CI se contam depois do merge.
 Primeira no CI (o próprio #1929): o job levou 3min20, 721 de 721 testes; antes a mediana era 7min17.
+As dez do CI: treze seguidas verdes, de 26/12 02:21Z a 02:41Z. Antes delas houve dois vermelhos com seis de cada vez (01:59Z e 02:15Z), os
+dois só pelo HTTP 503 do contrato, com 722 de 722 e 725 de 725 testes executados e nenhum teste vermelho.
 
 **6. Sintaxe num processo só.** Separada da 5. Aceite: o mesmo veredito do `node --check` em CommonJS, módulos ES, hashbang e arquivos
 inválidos, provado por teste.
@@ -139,6 +145,15 @@ em pasta `"type": "module"` e qualquer dúvida vão pro `node --check` de verdad
 deles, boot real, rotas de status, controles negativos de autenticação, bateria e `VERIFICA_EXIGE_CONCLUSIVO=1`; um erro plantado de cada
 tipo é pego; limite de tempo; cancela rodada velha só em PR, nunca na main. `scripts/teste-paridade-vereditos.js` e
 `scripts/teste-encerramento-entrega.js` leem os workflows.
+Como ficou: `verifica.yml` tem os passos dos três na ordem dependências, boot real, bateria e órfãos. Saíram só as repetições: checkout, Node
+e instalação de cada job, e a sintaxe e o JavaScript dos painéis, que o `ai-safety` refazia e são as partes 1 e 2 do `verifica.js`. O boot é o
+mesmo código. Cada verificação roda mesmo com a anterior vermelha. O eslint entra por último: traz pacotes que poderiam esconder uma
+dependência que falta. Depois do merge, a main passa a ter também o boot real, que só rodava no PR.
+Erros plantados, um de cada tipo, rodando os passos do workflow numa cópia do repositório: sintaxe quebrada, JavaScript do painel quebrado,
+teste vermelho, identificador órfão, regra dos órfãos afrouxada, servidor que morre ao subir, porteiros abertos (toda chamada como se tivesse a
+chave) e dependência fora do lock — todos reprovam, cada um no seu passo. `scripts/teste-ci-um-job.js` trava o conteúdo do job (13 mutações).
+Medido em 17 rodadas de PR de 26/12, antes: 6 minutos cobrados em 16 delas e 10 numa, em que o `verifica` levou 7min40. O job único deve ficar
+perto de 4 minutos, com parte das rodadas em 5: a economia é de 1 a 2 minutos por rodada, a confirmar no CI.
 
 **8. Relógio simulado.** Dos 858 s somados da bateria, 213 s eram processamento; o resto, espera. Aceite: a mutação de cada teste
 mexido ainda pega.

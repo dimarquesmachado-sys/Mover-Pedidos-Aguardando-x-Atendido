@@ -159,11 +159,11 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     assert.ok(/--max-old-space-size=\d+/.test(pk.scripts.start) && /--expose-gc/.test(pk.scripts.start) && /index\.js$/.test(pk.scripts.start), 'o npm start continua declarando o teto de heap e o gc: ' + pk.scripts.start);
     assert.strictEqual(pk.engines.node, '22.x', 'engines.node fixado na major 22');
     assert.strictEqual(fs.readFileSync(path.join(raiz, '.node-version'), 'utf8').trim(), '22', '.node-version = 22 (é o que o Render lê)');
-    for (const w of ['ai-pr-checks', 'orfaos', 'verifica']) {
+    for (const w of ['verifica', 'mutacoes']) {   /* 25/12/2026: o verifica juntou o ai-pr-checks e o orfaos (scripts/teste-ci-um-job.js) */
       const y = fs.readFileSync(path.join(raiz, '.github', 'workflows', w + '.yml'), 'utf8');
       assert.ok(/node-version: 22\b/.test(y) && !/node-version: 20\b/.test(y), w + '.yml tem que rodar no Node 22 (o mesmo do Render)');
     }
-    for (const w of ['ai-pr-checks', 'verifica']) {
+    for (const w of ['verifica', 'mutacoes']) {
       const y = fs.readFileSync(path.join(raiz, '.github', 'workflows', w + '.yml'), 'utf8');
       assert.ok(/npm ci\b/.test(y) && !/^\s*(run: )?\s*npm install( --silent)? --no-audit --no-fund\b/m.test(y), w + '.yml tem que instalar as dependências com `npm ci`');
     }
@@ -179,6 +179,6 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
   } catch (e) { falhou = e; }
   finally { console.log = _log; clearTimeout(vigia); }
   if (falhou) { console.error('FALHOU:', falhou.stack || falhou.message); process.exit(1); }
-  console.log('ok — encerramento: rotinas de fundo registradas (síncrona, assíncrona, que lança), SIGTERM para agendas, fecha o server, espera o que roda (até o prazo), registra terminadas e cortadas, 2º sinal sai na hora, rotina nova não começa; render.yaml com npm start/npm ci; Node 22 em .node-version = engines = 3 workflows; package-lock versionado e igual ao testado');
+  console.log('ok — encerramento: rotinas de fundo registradas (síncrona, assíncrona, que lança), SIGTERM para agendas, fecha o server, espera o que roda (até o prazo), registra terminadas e cortadas, 2º sinal sai na hora, rotina nova não começa; render.yaml com npm start/npm ci; Node 22 em .node-version = engines = os workflows; package-lock versionado e igual ao testado');
   process.exit(0);
 })();

@@ -520,12 +520,12 @@ const aliqDe = mes => {
   _aliqHerdadas.add(mes + '\u2190' + ult);
   return Number(_aliqBruta(ult));
 };
-const DEFAULT_FLEX = { ml: 12, shopee: 9, outros: 9 };   // motoboy do FLEX pago pela loja — ML R$ 12 · Shopee e demais R$ 9 (editável no ⚙️)
+const DEFAULT_FLEX = { ml: 12, shopee: 9, magalu: 12, outros: 9 };   // motoboy do FLEX pago pela loja — ML R$ 12 · Shopee R$ 9 · Magalu R$ 12 (o dono, 25/12) · demais R$ 9 (editável no ⚙️; o mesmo padrão de lib/margem-no-flex.js)
 const NOME_CANAL={ml:'MercadoLivre',tiktok:'TikTok',magalu:'MagaLu',shopee:'Shopee',amazon:'Amazon',madeira:'MadeiraMadeira',outro:'Outro'};
 const nomeCanal=k=>NOME_CANAL[k]||String(k||'').charAt(0).toUpperCase()+String(k||'').slice(1);
 const flexDe = ck => {
   const fx = (CFG.flex || {});
-  const k = (ck === 'ml' || ck === 'shopee') ? ck : 'outros';
+  const k = (ck === 'ml' || ck === 'shopee' || ck === 'magalu') ? ck : 'outros';
   if (fx[k] != null) return fx[k];
   if (k === 'outros' && fx.geral != null) return fx.geral;   // compatibilidade com a config antiga
   return DEFAULT_FLEX[k];
@@ -2128,9 +2128,9 @@ function montar(){
       '<div class="sec" id="secCustoHist"><div id="ferramentasCustoAqui"></div></div>'+
     '<div class="sec" id="secCfg"><h2>⚙️ Impostos e Taxas <span class="hint">alíquota do Simples varia mês a mês · taxas de marketplace em % (estimativa; ML tem a REAL por pedido na busca)</span></h2>'+
       '<div id="cfgBox"></div>'+
-      '<div style="font-size:12px;color:var(--mut);margin:14px 0 6px">🚛 Motoboy do FLEX pago pela loja (R$) — de fábrica: <b>ML R$ 12</b> · <b>Shopee R$ 9</b> · <b>demais R$ 9</b>. Entra como custo quando o pedido é FLEX.</div>'+
+      '<div style="font-size:12px;color:var(--mut);margin:14px 0 6px">🚛 Motoboy do FLEX pago pela loja (R$) — de fábrica: <b>ML R$ 12</b> · <b>Shopee R$ 9</b> · <b>Magalu R$ 12</b> · <b>demais R$ 9</b>. Entra como custo quando o pedido é FLEX.</div>'+
     '<div style="display:flex;gap:14px;flex-wrap:wrap">'+
-      [['ml','Mercado Livre'],['shopee','Shopee'],['outros','Demais canais']].map(function(fx){
+      [['ml','Mercado Livre'],['shopee','Shopee'],['magalu','Magalu'],['outros','Demais canais']].map(function(fx){
         var salvo = (CFG.flex && CFG.flex[fx[0]] != null) ? CFG.flex[fx[0]] : ((fx[0]==='outros' && CFG.flex && CFG.flex.geral != null) ? CFG.flex.geral : null);   /* Codex #695: nasce do 'geral' antigo, o mesmo que a conta usa */
         var val = salvo != null ? salvo : DEFAULT_FLEX[fx[0]];
         return '<label style="font-size:12px;color:var(--mut)">'+fx[1]+'<br><input type="number" step="0.5" min="0" max="100" data-flex="'+fx[0]+'" value="'+val+'" style="width:96px'+(salvo!=null?'':';color:#8b96b3')+'" title="'+(salvo!=null?'valor salvo por você':'de fábrica (R$ '+DEFAULT_FLEX[fx[0]]+') — edite p/ sobrepor')+'"></label>';

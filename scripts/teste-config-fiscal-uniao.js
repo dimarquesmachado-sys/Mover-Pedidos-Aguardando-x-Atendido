@@ -3,7 +3,7 @@
    de cada empresa (o trecho do arquivo dela) com o disco e a sessão de mentira:
    · GET devolve as alíquotas padrão DA EMPRESA;
    · POST: mês em branco e 0% apagam (não gravam 0%); a CIÊNCIA da alíquota herdada é gravada com quem e quando (a GOOD
-     ignorava — o dashboard é o mesmo nas três e o aviso nunca saía na GOOD); o flex só aceita ml/shopee/outros/geral e
+     ignorava — o dashboard é o mesmo nas três e o aviso nunca saía na GOOD); o flex só aceita ml/shopee/magalu/outros/geral e
      quem salva 'outros' apaga o 'geral' antigo (Girassol e AMB não apagavam); o que mudou (com filtro de mês, em ordem)
      vai pra reaplicação do imposto; o cache do histórico é limpo. */
 const assert = require('assert');
@@ -60,6 +60,8 @@ let pfx0 = '';
     assert.deepStrictEqual(r.reaplicados, ['2026-09', '2026-10', '2026-11'], arq + ': os meses que mudaram (em ordem) tinham que ir pra reaplicação: ' + JSON.stringify(r.reaplicados));
     assert.strictEqual(Object.keys(r.hist).length, 0, arq + ': o cache do histórico tinha que ser limpo');
     assert.ok(r.resp.code === 200 && r.resp.body.ok, arq + ': o POST não respondeu ok');
+    /* 25/12 (o dono: "magalu (onde o FLEX deles tb é R$12,00)"): o motoboy do Magalu tem campo próprio; limpo, volta pro padrão */
+    { const d3 = { cfg: { aliquotas: {}, taxas: {}, flex: { outros: 9 } } }; await rodar(rota, '/x', 'POST', { flex: { magalu: 13.5, amazon: 3 } }, d3); assert.deepStrictEqual(d3.cfg.flex, { outros: 9, magalu: 13.5 }, arq); await rodar(rota, '/x', 'POST', { flex: { magalu: null } }, d3); assert.deepStrictEqual(d3.cfg.flex, { outros: 9 }, arq); }
     /* Codex #812: 'outros' FORA da faixa (101) não apaga o 'geral' salvo — a conta continuaria com R$4, não cairia no padrão */
     const d2 = { cfg: { aliquotas: {}, taxas: { ml: 12, shopee: 20 }, flex: { geral: 4 } } };
     await rodar(rota, '/x', 'POST', { flex: { outros: 101 }, taxas: { ml: null, shopee: 0 } }, d2);

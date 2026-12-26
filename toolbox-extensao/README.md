@@ -60,6 +60,11 @@ máximo de cada marketplace.
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 
+**Lucro em R$, MKTP × FLEX e "e se eu vender por outro preço?" (2.1.45, 25/12/2026)**: no card 3 o lucro pode ser em % (primeiro da lista) ou em R$ por unidade. No Mercado
+Livre, na Shopee e no Magalu cada célula mostra dois lucros: **MKTP** (o marketplace entrega) e **FLEX** (o nosso motoboy entrega, com o valor da ⚙️ do dashboard). No Mercado
+Livre abaixo de R$ 79 o FLEX é "de … a …", porque ele paga conforme a distância. Em 🧮 margens, uma frase diz o que a tabela mostra, e um campo só pergunta "E se eu vender
+por outro preço?": o preço digitado aparece ao lado dos preços da grade (o segundo preço é opcional). O frete da Shopee mostra até quanto ela cobre.
+
 **A grade no Firefox (2.1.44)**: quando o Firefox não consegue gravar no armazenamento da extensão ("An unexpected error occurred"), a lista e a grade se falam pela memória do
 fundo da extensão (`bg-esteira-aba.js`), sem o disco.
 

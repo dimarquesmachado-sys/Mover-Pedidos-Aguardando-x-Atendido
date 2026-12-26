@@ -57,7 +57,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     assert.match(m.classico.componentes.fonte_frete, /tabela oficial do Custo dos Envios do ML \(Coleta/);
     assert.ok(m.classico.nao_inclui.length && /Ads|afiliado|Flex/i.test(m.classico.nao_inclui.join(' ')), 'diz o que a conta não inclui');
     assert.deepStrictEqual(ml.pedidos.filter((p) => /listing_prices/.test(p)), [
-      '/sites/MLB/listing_prices?price=100&listing_type_id=gold_special&category_id=MLB1234&currency_id=BRL&logistic_type=cross_docking',
+      '/sites/MLB/listing_prices?price=100&listing_type_id=gold_special&category_id=MLB1234&currency_id=BRL&logistic_type=cross_docking',   /* sem o motoboy, a tarifa do Flex não é perguntada */
       '/sites/MLB/listing_prices?price=100&listing_type_id=gold_pro&category_id=MLB1234&currency_id=BRL&logistic_type=cross_docking'], 'a tarifa é perguntada AO ML no preço, com a categoria e a logística do anúncio, nos dois tipos');
     assert.deepStrictEqual(Object.keys(r.canais), ['ml'], 'só os canais que vieram com preço');
 
@@ -251,7 +251,12 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.mc], [33.65, 28.65, empresa === 'ambtotal' ? 27.51 : 28, 44, 21.75], empresa + (empresa === 'ambtotal' ? ' (com o seguro de envio de R$ 0,49 da Shopee dela)' : '') + ': o martelo a R$ 100 nos quatro canais (Magalu: 100 − 30 − 19,80 − 20,45 − 8)');
     assert.strictEqual(lidoDe, empresa, 'as condições são as desta empresa');
     assert.strictEqual((await chamar('?sku=MARTELO&magalu=100&cm3=52416')).corpo.canais.magalu.componentes.frete, 38.95, 'o volume da embalagem conta: 8,75 kg cubados');
-    quebrado = true; assert.match((await chamar('?sku=MARTELO&magalu=100')).corpo.canais.magalu.falta[0], /percentual do contrato/, 'cofre ilegível: não presume'); quebrado = false;
+    quebrado = true; { const q = (await chamar('?sku=MARTELO&magalu=100')).corpo.canais.magalu; assert.deepStrictEqual([q.mc, /não sei o nível/.test(q.aproximado)], [1.3, true], 'cofre ilegível: o percentual é o do contrato e o frete sai cheio (100 − 30 − 19,80 − 40,90 − 8)'); } quebrado = false;
+    /* o Flex (2.1.45): o motoboy da ⚙️ da empresa; sem nada salvo, 12 no ML, 9 na Shopee e 12 no Magalu */
+    { const fx = (x) => [x.canais.ml.classico.flex.mc, x.canais.ml.premium.flex.mc, x.canais.shopee.flex.mc, x.canais.magalu.flex.mc, x.canais.tiktok.flex], sh = empresa === 'ambtotal' ? 0.49 : 0, c2 = (v) => Math.round(v * 100) / 100;
+      assert.deepStrictEqual(fx(r.corpo), [[39.3], [34.3], [c2(27 - sh)], [30.2], undefined], empresa + ': ML 100 − 30 − 11,50 − 12 + 0,80 − 8; Shopee 28 − 9 + 8; Magalu 100 − 30 − 19,80 − 12 − 8');
+      const cf = path.join(dir, '_config-fiscal.json'), antes = fs.readFileSync(cf, 'utf8'); fs.writeFileSync(cf, JSON.stringify(Object.assign(JSON.parse(antes), { flex: { ml: 10, shopee: 0, magalu: 15, outros: 1 } })));
+      assert.deepStrictEqual(fx((await chamar('?sku=MARTELO&ml=100&shopee=100&tiktok=100&magalu=100')).corpo), [[41.3], [36.3], [c2(36 - sh)], [27.2], undefined]); fs.writeFileSync(cf, antes); }
     lidoDe = null; await chamar('?sku=MARTELO&shopee=100'); assert.strictEqual(lidoDe, null, 'sem o Magalu no pedido, o cofre não é lido');
     assert.match(r.corpo.peso_g.fonte, /Peso bruto da planilha de produtos do Bling \(exportada em 2026-12-20\)/);
     assert.ok(!/token-do-teste|chave-do-teste|Fulano/.test(JSON.stringify(r.corpo)), empresa + ': nenhuma credencial nem o fornecedor na resposta');

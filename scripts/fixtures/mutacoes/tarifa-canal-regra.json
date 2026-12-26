@@ -7,14 +7,14 @@
   {
    "nome": "Shopee: o percentual da 1ª faixa muda",
    "arquivo": "lib/tarifa-canal-regra.js",
-   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }",
-   "para": "{ abaixo_de: 80, pct: 18, fixo_item: 4.5 }"
+   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5,",
+   "para": "{ abaixo_de: 80, pct: 18, fixo_item: 4.5,"
   },
   {
    "nome": "Shopee: o fixo volta pra R$ 4,00",
    "arquivo": "lib/tarifa-canal-regra.js",
-   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }",
-   "para": "{ abaixo_de: 80, pct: 20, fixo_item: 4 }"
+   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5,",
+   "para": "{ abaixo_de: 80, pct: 20, fixo_item: 4,"
   },
   {
    "nome": "Shopee: a 1ª faixa vai até 80 inclusive",
@@ -25,19 +25,19 @@
   {
    "nome": "Shopee: a faixa de 100 a 200 usa o fixo errado",
    "arquivo": "lib/tarifa-canal-regra.js",
-   "de": "{ abaixo_de: 200, pct: 14, fixo_item: 20 }",
-   "para": "{ abaixo_de: 200, pct: 14, fixo_item: 26 }"
+   "de": "{ abaixo_de: 200, pct: 14, fixo_item: 20,",
+   "para": "{ abaixo_de: 200, pct: 14, fixo_item: 26,"
   },
   {
    "nome": "Shopee: a última faixa muda o fixo",
    "arquivo": "lib/tarifa-canal-regra.js",
-   "de": "{ abaixo_de: null, pct: 14, fixo_item: 26 }",
-   "para": "{ abaixo_de: null, pct: 14, fixo_item: 20 }"
+   "de": "{ abaixo_de: null, pct: 14, fixo_item: 26,",
+   "para": "{ abaixo_de: null, pct: 14, fixo_item: 20,"
   },
   {
    "nome": "Shopee: a faixa de 80 a 100 some",
    "arquivo": "lib/tarifa-canal-regra.js",
-   "de": "      { abaixo_de: 100, pct: 14, fixo_item: 16 },\n",
+   "de": "      { abaixo_de: 100, pct: 14, fixo_item: 16, frete_ate: 30 },\n",
    "para": ""
   },
   {
