@@ -10,6 +10,7 @@
    2.1.45 — o dono, dos dois campos de cima ("usa os da grade", "e comparar com"): "tá confuso, quem nunca mexeu não vai saber do q se trata. que
    preços? e comparar com o q depois?" → uma frase diz o que a tabela é; um campo só, "E se eu vender por outro preço?", põe os preços da grade ao lado do
    preço digitado; o segundo preço só aparece pra quem pede. E cada canal com entrega própria ganhou a linha do FLEX (o nosso motoboy).
+   2.1.46 (25/12) — a AMAZON, com as páginas oficiais que o dono mandou: a linha dela é pelo DBA (a gente embala, ela entrega) e, embaixo, a do FULL (FBA).
    O scripts/teste-toolbox-esteira-calc.js roda as peças de verdade. */
 (function (raiz) {
   'use strict';
@@ -30,9 +31,9 @@
       if (!x.ok) { out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') }); return; }
       var k = x.componentes || {};
       out.push({ nome: nome, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: detalhe || '', frete: n2(k.frete), freteNaTaxa: x.frete_na_taxa === true, freteTexto: x.frete_texto || '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.mc), pct: n2(x.mc_pct), aviso: aviso || '' });
-      var f = x.flex; if (!f) return;
-      if (!f.ok) { out.push({ nome: nome + ' · FLEX', flex: true, falta: (f.falta || ['dado']).join('; ') }); return; }
-      out.push({ nome: nome + ' · FLEX', flex: true, preco: n2(x.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(k.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : '' });
+      var f = x.flex || x.full, qual = x.flex ? 'FLEX' : 'FULL'; if (!f) return;   /* o FULL é o da Amazon (FBA): a mesma linha de baixo, com outro nome */
+      if (!f.ok) { out.push({ nome: nome + ' · ' + qual, flex: qual, falta: (f.falta || ['dado']).join('; ') }); return; }
+      out.push({ nome: nome + ' · ' + qual, flex: qual, preco: n2(x.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(k.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : '' });
     };
     var ml = c.ml;
     if (ml) {
@@ -42,7 +43,7 @@
         linha(p[0], t || { ok: false, falta: ml.falta }, t && t.ok ? pct(t.tarifa_pct) + (t.tarifa_fixa > 0 ? ' + ' + reais(t.tarifa_fixa) : '') : '', previsto);
       });
     }
-    [['Shopee', c.shopee], ['TikTok Shop', c.tiktok], ['Magalu', c.magalu]].forEach(function (p) {
+    [['Shopee', c.shopee], ['TikTok Shop', c.tiktok], ['Magalu', c.magalu], ['Amazon', c.amazon]].forEach(function (p) {
       linha(p[0], p[1], p[1] && p[1].partes ? (p[1].faixa ? 'faixa ' + p[1].faixa + ': ' : '') + p[1].partes.map(function (q) { return q.nome + ' ' + reais(q.valor); }).join(' + ') : '', p[1] && p[1].aproximado ? '\u2248 ' + p[1].aproximado : '');
     });
     return out;
@@ -54,9 +55,9 @@
   }
   /* o nome na 1ª coluna: quem entrega vem escrito */
   function textoDoNome(l, temFlex) {
-    return (l.flex ? '<span class="g-flex-nome">\u21b3 no FLEX</span><small class="g-quem">o nosso motoboy entrega</small>' : esc(l.nome) + (temFlex ? '<small class="g-quem">o marketplace entrega (MKTP)</small>' : '')) + (l.aviso ? '<small>' + esc(l.aviso) + '</small>' : '');
+    return (l.flex ? '<span class="g-flex-nome">\u21b3 no ' + l.flex + '</span><small class="g-quem">' + (l.flex === 'FULL' ? 'a Amazon guarda e entrega (FBA)' : 'o nosso motoboy entrega') + '</small>' : esc(l.nome) + (temFlex ? '<small class="g-quem">o marketplace entrega (MKTP)</small>' : '')) + (l.aviso ? '<small>' + esc(l.aviso) + '</small>' : '');
   }
-  function temFlexEm(linhas, l) { return linhas.some(function (x) { return x.nome === l.nome + ' \u00b7 FLEX'; }); }
+  function temFlexEm(linhas, l) { return linhas.some(function (x) { return x.flex && x.nome.indexOf(l.nome + ' \u00b7 ') === 0; }); }
   function corDe(l) { var s = primeiro(l.sobra); return s == null ? '' : s < 0 ? 'neg' : (primeiro(l.pct) < 10 ? 'fina' : 'ok'); }
   /* dois preços lado a lado: o que muda de um pro outro em cada canal. a e b: as linhas de esteiraLinhasDaCalc */
   function esteiraTabelaComparada(a, b, nomeA, nomeB) {
@@ -113,7 +114,7 @@
     return d;
   }
   /* o preço de cada canal: o dele na grade; canal sem preço usa o primeiro que houver (é pra comparar); sem nenhum, {} */
-  var CANAIS = ['ml_c', 'ml_p', 'shopee', 'tiktok', 'magalu'];
+  var CANAIS = ['ml_c', 'ml_p', 'shopee', 'tiktok', 'magalu', 'amazon'];
   function esteiraPrecosDaLinha(porCanal) {
     var c = porCanal || {}, ref = null, out = {};
     CANAIS.concat(Object.keys(c)).forEach(function (k) { if (ref == null && c[k] > 0) ref = c[k]; });

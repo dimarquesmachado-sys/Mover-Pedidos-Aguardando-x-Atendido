@@ -98,7 +98,7 @@
           amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));
         });
       });
-      var avisar = function () { amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10)); };
+      var avisar = function () { var ri = parseInt(caixa.getAttribute('data-mlr'), 10); amb.mudou(ri); if (amb.mudouCategoria) amb.mudouCategoria(ri); };   /* 2.1.46: a comissão da Amazon também sai desta categoria */
       /* o código do ML da categoria mostrada (o Bling pode ter que ser consultado). Enquanto não vem: "MC …", sem consultar */
       var resolver = function (escolhida) {
         var nome = linha.ml.cat;

@@ -18,6 +18,8 @@
     if (/shopee/.test(n)) return 'shopee';
     if (/tik\s*tok/.test(n)) return 'tiktok';
     if (/magalu|magazine\s*luiza/.test(n)) return 'magalu';
+    /* 2.1.46: a loja "Amazon Full" (FBA) paga outro frete: a célula dela não mostra a conta do DBA; o FBA está em "margens" */
+    if (/amazon/.test(n)) return /full|fba/.test(n) ? null : 'amazon';
     return null;
   }
 
@@ -125,7 +127,7 @@
     function pedir(sku, canal, preco, pronto, categoriaML) {
       var s = String(sku == null ? '' : sku).trim(), n = Number(preco);
       if (!s || !canal || !isFinite(n) || !(n > 0)) return false;
-      var cat = canal === 'ml' && typeof categoriaML === 'string' && /^[A-Z]{3}\d{1,12}$/.test(categoriaML) ? categoriaML : '';
+      var cat = (canal === 'ml' || canal === 'amazon') && typeof categoriaML === 'string' && /^[A-Z]{3}\d{1,12}$/.test(categoriaML) ? categoriaML : '';
       var k = chave(s, canal, n, cat), g = guardado[k];
       if (g && g.r && (agora() - g.em) < VALE_MS) { pronto(g.r); return true; }
       if (g && g.item) { g.item.esperando.push(pronto); return true; }
