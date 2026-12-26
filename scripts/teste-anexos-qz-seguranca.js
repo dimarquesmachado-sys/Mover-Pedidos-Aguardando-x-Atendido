@@ -208,7 +208,7 @@ const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(400, 0x20)]).
     /* o resumo que o painel calcula é o mesmo do servidor (js-sha256 e crypto.subtle são sha256 hex minúsculo) */
     assert.strictEqual(sha256Hex(bom), crypto.createHash('sha256').update(bom).digest('hex'));
     /* o qz-tray 2.2.6 (o que o painel carrega) assina {call, params, timestamp} e os nomes de chamada são 'print', 'printers.find'… */
-    assert.ok(/qz-tray@2\.2\.6\/qz-tray\.js/.test(painel), 'o painel carrega outro qz-tray — rever o formato do pedido assinado');
+    assert.ok(/\/comum\/qz-tray-2\.2\.6\.js/.test(painel), 'o painel carrega outro qz-tray — rever o formato do pedido assinado');
   } catch (e) { falhou = e; }
   finally { console.log = _log; console.warn = _warn; clearTimeout(vigia); }
   if (falhou) { console.error('FALHOU:', falhou.stack || falhou.message); process.exit(1); }
