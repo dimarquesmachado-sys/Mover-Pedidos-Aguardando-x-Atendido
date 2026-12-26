@@ -31,8 +31,8 @@
   {
    "nome": "quem saiu da lista continua",
    "arquivo": "lib/checkout/portao-sessao.js",
-   "de": "if (op && Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], op)) { req._op = op; return false; }",
-   "para": "if (op) { req._op = op; return false; }"
+   "de": "if (quem && !Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], quem))",
+   "para": "if (false)"
   },
   {
    "nome": "o portao le a variavel de outro nome",
@@ -51,6 +51,18 @@
    "arquivo": "lib/checkout/rotas-comuns.js",
    "de": "if (Operadores.senhaConfere(ops, nome, senha)) {",
    "para": "if (String(ops[nome]) === senha || String(({})[nome]) === senha) {"
+  },
+  {
+   "nome": "so as rotas protegidas conhecem a saida (as publicas com conferencia propria, nao)",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "    if (req.headers['cookie']) {",
+   "para": "    if (req.headers['cookie'] && !publicas.has(p)) {"
+  },
+  {
+   "nome": "tira os outros cookies junto",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "return String(cookie || '').replace(RE_SESSAO, '').replace(/^;\\s*/, '');",
+   "para": "return '';"
   }
  ]
 }

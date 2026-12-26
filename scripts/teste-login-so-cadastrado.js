@@ -35,6 +35,12 @@ const O = require('../lib/checkout/operadores');
   for (const n of HERDADOS) { assert.strictEqual(l[n], undefined, 'a lista não tem ' + n); assert.ok(!O.cadastrado(l, n) && !O.cadastrado({ Lucas: 'x' }, n) && !O.senhaConfere(l, n, valorHerdado(n)) && !O.senhaConfere({}, n, valorHerdado(n)) && !O.segueCadastrado(LISTA, n), n); }
   assert.ok(O.segueCadastrado(LISTA, 'Lucas') && !O.segueCadastrado(LISTA, 'Ygor') && O.segueCadastrado('', 'Ygor') && O.segueCadastrado(undefined, 'Ygor')); }
 
+/* o portão tira do pedido SÓ a sessão */
+{ const req = { method: 'GET', headers: { cookie: 'a=1; bkp_sess=x.y; b=2' } }, antes = process.env.AMBBKP_OPERADORES;
+  const portao = require('../lib/checkout/portao-sessao').criar('amb', { validarSessao: (c) => (/bkp_sess=/.test(c) ? 'Saiu' : null), lerChaveAdmin: () => '', json: (r, st) => { r.st = st; } });
+  const res = {}; assert.strictEqual(portao(req, res, '/amb-checkout-offline/sku-info', new URL('http://x/')), true);
+  assert.deepStrictEqual([res.st, req.headers.cookie, req._op, process.env.AMBBKP_OPERADORES], [401, 'a=1; b=2', undefined, antes]); }
+
 /* ═══ B — as três, de verdade ═══ */
 const EMPRESAS = [['GIRABKP', 'girassol-backup-offline/gbo-app.js', '/girassol-backup-offline'], ['AMBBKP', 'amb-checkout-offline/index.js', '/amb-checkout-offline'], ['GOODBKP', 'good-checkout-offline/index.js', '/good-checkout-offline']];
 (async () => {
@@ -44,7 +50,7 @@ const EMPRESAS = [['GIRABKP', 'girassol-backup-offline/gbo-app.js', '/girassol-b
       const cab = {}, res = { _s: 200, _b: '', writeHead(s, c) { this._s = s; if (c) Object.assign(cab, c); }, setHeader(k, v) { cab[k.toLowerCase()] = v; }, write(b) { this._b += String(b || ''); }, end(b) { this._b += String(b || ''); } };
       await h({ method, url: P + caminho, headers: Object.assign({}, o && o.cookie ? { cookie: o.cookie } : {}, o && o.chave ? { 'x-admin-key': o.chave } : {}), _corpo: o && o.corpo }, res, new URL('http://x' + P + caminho));
       let j = null; try { j = JSON.parse(res._b); } catch (e) { /* */ }
-      return { st: res._s, j, cookie: cab['set-cookie'] ? [].concat(cab['set-cookie'])[0].split(';')[0] : null };
+      return { st: res._s, j, cab, cookie: cab['set-cookie'] ? [].concat(cab['set-cookie'])[0].split(';')[0] : null };
     };
     const entrar = (nome, senha) => pedir('POST', '/login', { corpo: { nome, senha } });
     const bom = await entrar('Lucas', 'senha-l1');
@@ -57,6 +63,16 @@ const EMPRESAS = [['GIRABKP', 'girassol-backup-offline/gbo-app.js', '/girassol-b
     assert.ok(await passa({ cookie: bom.cookie }), tag + ': o cadastrado usa');
     process.env[tag + '_OPERADORES'] = 'Ygor:outra';
     assert.ok(!(await passa({ cookie: bom.cookie })), tag + ': saiu da lista da empresa, a sessão cai na hora');
+    /* (Codex #1983) o admin que saiu da lista, com o nome ainda na variável dos admins: as rotas públicas que conferem a sessão sozinhas
+       também não o conhecem mais */
+    process.env[tag + '_OPERADORES'] = 'Diego:senha-d,Lucas:senha-l1';
+    const adm = await entrar('Diego', 'senha-d'), dash = async () => { const r = await pedir('GET', '/dashboard', { cookie: 'antes=1; ' + adm.cookie + '; outro=2' }); return r.st; };
+    assert.ok(adm.cookie && (await dash()) === 200, tag + ': o admin cadastrado abre o dashboard');
+    const lote = async () => { const r = await pedir('GET', '/danfes-lote', { cookie: adm.cookie }); return r.st + ' ' + JSON.stringify(r.j) + ' ' + (r.cab.Location || r.cab.location || ''); };
+    const lote1 = await lote();
+    process.env[tag + '_OPERADORES'] = 'Ygor:outra';
+    assert.notStrictEqual(await dash(), 200, tag + ': o admin que saiu da lista não abre mais o dashboard');
+    assert.notStrictEqual(await lote(), lote1, tag + ': nem o lote de DANFEs');
     assert.ok(await passa({ cookie: bom.cookie, chave: process.env.ADMIN_KEY }), tag + ': a chave do admin segue valendo');
     process.env[tag + '_OPERADORES'] = '';
     assert.ok(await passa({ cookie: bom.cookie }), tag + ': a lista vazia não derruba quem está trabalhando');
