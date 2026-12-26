@@ -376,6 +376,12 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "o.foto.ultimas ? { ultima_venda: o.foto.ultimas[",
    "para": "true ? { ultima_venda: (o.foto.ultimas || {})["
+  },
+  {
+   "nome": "a mínima volta a exigir o valor em reais",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "urlObj.searchParams.get('rs') ? _n('rs') : 0;",
+   "para": "_n('rs');"
   }
  ]
 }

@@ -230,7 +230,7 @@ function vMargem(){
   const noFlex = (x) => { const f = x.flex; if (!f) return ''; if (!f.ok) return '<small>Flex: falta ' + f.falta.map(esc).join(', ') + '</small>'; return '<small class="' + (f.de < 0 ? 'ruim' : '') + '">Flex: ' + (f.ate == null ? reais(f.de) + ' ' + pct(f.de_pct) : reais(f.de) + ' a ' + reais(f.ate)) + '</small>'; };
   const campo = (id, v) => '<input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + (v == null ? '' : String(v).replace('.', ',')) + '"';
   /* a mínima é de todas as empresas: o campo não depende de a leitura dos anúncios estar liberada (Codex #1876) */
-  const minimaCampos = '<span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">% e R$ ' + campo('minRs', minima ? minima[1] : M.piso_rs) + ' aria-label="margem mínima em reais"><button type="button" id="salvarMinima">Salvar</button></span>', avisoDe = M.aviso ? '<p class="nota alerta">' + esc(M.aviso) + '</p>' : '';
+  const minimaCampos = '<span class="minima fim">Mínima ' + campo('minPct', minima ? minima[0] : M.piso_pct) + ' aria-label="margem mínima em porcentagem">%' + (M.piso_rs > 0 ? ' e ' + reais(M.piso_rs) : '') + '<button type="button" id="salvarMinima">Salvar</button></span>', avisoDe = M.aviso ? '<p class="nota alerta">' + esc(M.aviso) + '</p>' : '';
   if (!M.autorizada && !M.dia) return '<div class="barra">' + minimaCampos.replace(' fim', '') + '</div>' + avisoDe + '<p class="nota alerta">A leitura dos anúncios começou pela AMBTotal. Nesta empresa ela ainda não está liberada: a mínima fica guardada pra quando estiver.</p>';
   let h = '<div class="barra"><span class="nd">' + (M.rodando ? 'lendo os anúncios… leva uns minutos' : M.lido_em ? 'lido em ' + hora(M.lido_em) : 'ainda não foi lido') + '</span>' + (M.autorizada ? '<button type="button" id="lerMargem"' + (M.rodando ? ' disabled' : '') + '>Ler agora</button>' : '') + minimaCampos + '</div>';
   h += avisoDe;
@@ -258,8 +258,9 @@ async function lerMargem(){ let aviso = ''; try { await pedir('/agentes-margem-l
 /* os avisos e o que falta na aba Geral dependem da mínima: relê por baixo, sem apagar a tela (Codex #1876) */
 async function relerGeral(falhas){ const v = vez; try { const j = await pedir('/agentes-ler?' + per); if (v === vez) { r = j; if (aba === 'geral' || aba === 'ads') pintar(); acompanhar(); } } catch (e) { /* fica o de antes. Se acompanhava a leitura do que falta, a conexão que caiu não para o acompanhamento (Codex #1892) */ const f = (falhas || 0) + 1; if (v === vez && e.passa && f <= TENTAR && lendoAds()) { clearTimeout(relAds); relAds = setTimeout(() => relerGeral(f), 10000); } } }
 async function salvarMinima(){
-  const v = ['minPct', 'minRs'].map((i) => $(i).value.trim()), n = v.map((t) => t.replace(/^R\$\s*/, '').replace(',', '.')); let aviso; minima = v;
-  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(n[0]) + '&rs=' + encodeURIComponent(n[1]), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
+  /* 26/12, o dono: "não dá pra informar o valor em reais mínimo, pq depende do produto" — só a porcentagem; salvar tira o mínimo em reais que houver */
+  const v = $('minPct').value.trim(); let aviso; minima = [v];
+  try { await pedir('/agentes-margem-minima?pct=' + encodeURIComponent(v.replace(/\s*%$/, '').replace(',', '.')), 'POST'); aviso = 'Margem mínima salva.'; minima = null; relerGeral(); } catch (e) { aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
   buscarMargem(aviso);
 }
 function vPropostas(){
@@ -317,7 +318,7 @@ function cliquePromo(b){
 document.addEventListener('input', (ev) => { const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
 document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
-document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct' || ev.target.id === 'minRs') minima = [$('minPct').value, $('minRs').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
+document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct') minima = [$('minPct').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
 const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
 document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
