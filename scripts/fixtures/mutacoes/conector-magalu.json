@@ -94,6 +94,12 @@
    "arquivo": "lib/conector-leitura-magalu.js",
    "de": "no_cofre: guardados.has(x.codigo)",
    "para": "no_cofre: false"
+  },
+  {
+   "nome": "o leitor corta em 200 antes do conector",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "quais: t.nao_fecham,",
+   "para": "quais: t.nao_fecham.slice(0, 200),"
   }
  ]
 }
