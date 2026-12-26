@@ -42,7 +42,7 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     /* ── lib/encerramento com um fundo de mentira (relógio e saída controlados) ── */
     const E = require('../lib/encerramento');
     const fundoFake = (lista) => { let enc = false; return { lista, emCurso: () => lista.slice(), marcarEncerrando: () => { enc = true; }, encerrando: () => enc }; };
-    const montar = (fundo, extra) => { const saidas = []; const fechou = []; const enc = E.criar(Object.assign({ fundo, server: { close: () => fechou.push(1) }, sair: (c) => saidas.push(c), log: (m) => logs.push(m), prazoMs: 300, passoMs: 10 }, extra || {})); return { enc, saidas, fechou }; };
+    const montar = (fundo, extra) => { const saidas = []; const fechou = []; const enc = E.criar(Object.assign({ fundo, server: { close: (fechado) => { fechou.push(1); fechado(); } }, sair: (c) => saidas.push(c), log: (m) => logs.push(m), prazoMs: 300, passoMs: 10 }, extra || {})); return { enc, saidas, fechou }; };
     /* 25/12: a espera (b e c) corre num relógio SIMULADO — o `criar` já recebe `agora` e `esperar`. Com o de verdade, um engasgo da máquina
        fazia "~80 ms" virar 465 e o teste ficava vermelho sem defeito. O tempo é conferido exato, pelo registro. (O `esperar` de verdade
        segue rodando em d e d2.) */
@@ -90,7 +90,7 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     /* e) diagnóstico (vai no /health): sem dado de gente */
     { const f = fundoFake([]); const { enc } = montar(f); const d = enc.diagnostico();
       assert.ok(d.node === process.version && d.heap_limite_mb > 0 && typeof d.no_ar_ha_s === 'number' && d.encerrando === false && Array.isArray(d.rotinas_em_curso) && d.ultimo_encerramento && d.ultimo_encerramento.saiu_forcado === true, JSON.stringify(d).slice(0, 200));
-      assert.deepStrictEqual(Object.keys(d).sort(), ['encerrando', 'heap_limite_mb', 'no_ar_ha_s', 'node', 'rotinas_em_curso', 'ultimo_encerramento']); }
+      assert.deepStrictEqual(Object.keys(d).sort(), ['encerrando', 'heap_limite_mb', 'no_ar_ha_s', 'node', 'pedidos_em_aberto', 'rotinas_em_curso', 'ultimo_encerramento']); }
     /* g) os callbacks agendados DEVOLVEM a promessa da rotina — é o que deixa a rotina no registro enquanto roda (Codex #901, P2) */
     { const { criarAgendador } = require('../lib/checkout/agendador');
       require('../lib/checkout/contexto-fundo').adiarForaDoGalpao = (ms) => ms;
@@ -146,7 +146,7 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     /* ── index.js: o SIGTERM antigo saiu; crons registrados e parados; /health com o diagnóstico ── */
     const idx = fs.readFileSync(path.join(raiz, 'index.js'), 'utf8');
     assert.ok(!/process\.on\('SIGTERM', \(\) => \{ server\.close\(\); process\.exit\(0\); \}\)/.test(idx), 'o SIGTERM que saía na hora ainda está no index.js');
-    assert.ok(/const _encerramento = require\('\.\/lib\/encerramento'\)\.criar\(\{ server \}\);/.test(idx) && /_encerramento\.instalar\(\);/.test(idx), 'o index.js tem que instalar o encerramento com o server');
+    assert.ok(/const _encerramento = require\('\.\/lib\/encerramento'\)\.criar\(\{ server, porta: _porta \}\);/.test(idx) && /_encerramento\.instalar\(\);/.test(idx), 'o index.js tem que instalar o encerramento com o server');
     assert.ok(/_tarefasCron\.push\(cron\.schedule\(/.test(idx) && /_encerramento\.registrarParada\('crons das empresas', \(\) => \{ for \(const t of _tarefasCron\) \{ try \{ t\.stop\(\); \}/.test(idx), 'os crons têm que ser guardados e parados no encerramento');
     assert.ok(/processo: _encerramento\.diagnostico\(\)/.test(idx), 'o /health tem que levar o diagnóstico do processo');
 

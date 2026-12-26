@@ -153,7 +153,8 @@ const handlers = empresas.map(e => ({
 }));
 
 const autorizacaoConfirmada = require('./lib/http/autorizacao-confirmada').criar({ chave: () => process.env.ADMIN_KEY || '' });
-const server = http.createServer(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {   /* 26/12: endereço inválido e erro solto também têm resposta */
+const _porta = require('./lib/encerramento').criarPorta();   /* 26/12 (Codex A154): os pedidos em aberto — o deploy espera por eles */
+const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {   /* 26/12: endereço inválido e erro solto também têm resposta */
   saidaSemSegredo.protegerResposta(res, req);   /* 17/12: corpo e cabeçalho de TODA resposta passam pela rede dos segredos */
   const { method, url } = req;
   const urlObj = new URL(url, 'http://localhost');
@@ -633,7 +634,7 @@ const server = http.createServer(require('./lib/http/resposta-sempre').sempreRes
 
   // Nenhum handler tratou
   return json(res, 404, { error: 'not found', path });
-}));
+})));
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
@@ -702,7 +703,7 @@ server.listen(PORT, () => {
 
 /* 15/11 (auditoria do Codex, P2 nº 9): o SIGTERM do deploy não sai mais na hora — para as agendas, fecha a porta pra rotina
    nova, deixa o que está em curso terminar (até ENCERRAMENTO_PRAZO_MS, 20 s) e registra o que foi cortado (lib/encerramento). */
-const _encerramento = require('./lib/encerramento').criar({ server });
+const _encerramento = require('./lib/encerramento').criar({ server, porta: _porta });
 _encerramento.registrarParada('crons das empresas', () => { for (const t of _tarefasCron) { try { t.stop(); } catch (e) {} } });
 _encerramento.instalar();
 

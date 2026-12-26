@@ -37,8 +37,8 @@
   {
    "nome": "o servidor sem a peca",
    "arquivo": "index.js",
-   "de": "http.createServer(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {",
-   "para": "http.createServer(((f) => f)(async (req, res) => {"
+   "de": "_porta.vigia(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {",
+   "para": "_porta.vigia(((f) => f)(async (req, res) => {"
   },
   {
    "nome": "o acento partido estraga",
