@@ -320,7 +320,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
       assert.ok(!nomes.includes('estoque_atual'), 'a consulta que vai ao Bling entrou no catálogo — a cota do Bling é da conta');
-      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'vendas_recriadas', 'vendas_magalu', 'quem_entrou', 'saude_do_sistema']));
+      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'vendas_recriadas', 'vendas_magalu', 'quem_entrou', 'saida_na_expedicao', 'saude_do_sistema']));
       assert.ok(OLHOS.FERRAMENTAS.some((f) => f.name === 'estoque_atual'), 'o teste perdeu o sentido: o chat não tem mais `estoque_atual`');
       for (const f of cat) {
         assert.ok(f.description && f.inputSchema && f.inputSchema.type === 'object', f.name);
@@ -385,11 +385,11 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.strictEqual((await K.executar('vendas_recriadas', { empresa: 'girassol' })).ok, false);
 
       /* só os caminhos da lista, e nenhum com escrita */
-      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas', 'agentes-margem', 'canario-estado', 'quem-mexeu']);
+      assert.deepStrictEqual(CONS.CAMINHOS_PERMITIDOS, ['chat-analise', 'nf-travadas', 'historico-linhas', 'agentes-margem', 'canario-estado', 'quem-mexeu', 'expedicao-saida']);
       pedidos.length = 0; responde = () => ({ status: 200, corpo: { ok: true, resultado: {}, travadas: [] } });
       for (const f of K.catalogo()) await K.executar(f.name, { empresa: 'girassol', de: '2026-12-01', ate: '2026-12-02', resolver: '1', acao: 'apagar', pergunta: 'x' });
       for (const [metodo, caminho, corpo] of pedidos) {
-        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|quem-mexeu|agentes-margem|canario-estado\?completo=1|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
+        assert.ok(/^\/girassol-backup-offline\/(chat-analise|nf-travadas|quem-mexeu|expedicao-saida|agentes-margem|canario-estado\?completo=1|historico-linhas\?de=2026-12-01&ate=2026-12-02&lim=200&pagina=1)$/.test(caminho), 'caminho fora da lista (ou com parâmetro que o conector não monta): ' + caminho);
         if (metodo === 'GET') { assert.strictEqual(corpo, null); assert.ok(!/resolver|acao|pergunta|[?&]q=/.test(caminho), 'o pedido por dentro levou parâmetro que veio do Claude: ' + caminho); }
         else { assert.strictEqual(metodo, 'POST'); assert.deepStrictEqual(Object.keys(corpo), ['consulta', 'entrada', 'sem'], 'o pedido ao chat levou campo que não é de consulta (pergunta, ação…)'); assert.ok(corpo.consulta !== 'estoque_atual'); }
       }
