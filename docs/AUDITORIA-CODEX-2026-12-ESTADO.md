@@ -239,7 +239,7 @@
 | A096 | P2 | Mover | Repasse conhecido sem comissão destacada fica fora do topo | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (16/12) |
 | A097 | P1 | Mover | TikTok mostra duas margens para a mesma venda | [Mover #1346](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1346) (16/12) |
 | A101 | P1 | Mover e Shopee | O coletor de devoluções pede um formato e o serviço envia outro | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
-| A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra | [Mover #@@](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/@@) (26/12) |
+| A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra | [Mover #2105](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2105) (26/12) |
 | A103 | P1 | Mover | Débito noturno da Shopee muda de mês e de ano no painel | [Mover #1464](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1464) (22/12) |
 | A104 | P2 | Mover e Shopee | A coleta deixa 59 segundos sem consulta entre janelas | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
