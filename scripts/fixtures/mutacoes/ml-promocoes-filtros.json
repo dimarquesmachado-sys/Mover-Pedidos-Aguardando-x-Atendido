@@ -70,6 +70,36 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!promo || promo.id !== id) filtro = semFiltro();",
    "para": ""
+  },
+  {
+   "nome": "x12 a conta nova não refaz a lista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (p.conta.ok) reordenar(id); else repintarLinha(id);",
+   "para": "repintarLinha(id);"
+  },
+  {
+   "nome": "x13 a lista se refaz debaixo de quem digita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (emOutroPreco(id)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "x14 ao sair do campo nada acontece",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "&& !emOutroPreco()) filtrar();",
+   "para": "&& false) filtrar();"
+  },
+  {
+   "nome": "x15 os botões trocam sempre",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (promo.barra !== h) {",
+   "para": "{"
+  },
+  {
+   "nome": "x16 o anúncio sem conta some antes de ser corrigido",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (p.conta.ok) reordenar(id);",
+   "para": "if (true) reordenar(id);"
   }
  ]
 }

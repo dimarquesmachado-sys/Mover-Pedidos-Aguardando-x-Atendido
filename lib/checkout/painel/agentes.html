@@ -187,7 +187,12 @@ function vFiltros(){
     (promo.dados.itens.length && promo.dados.itens.every((x) => x.estoque == null) ? '<p class="nota">O estoque aparece depois da próxima leitura dos anúncios (aba Margem, Ler agora).</p>' : '');
 }
 /* só a lista e os botões: quem está digitando no filtro não perde o campo */
-function filtrar(){ $('listaPromo').innerHTML = vLista(); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); }
+function filtrar(){ promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
+/* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
+function pintarBarra(){ const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } }
+/* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
+const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}; return !!d.preco && d.preco !== id; };
+function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
 const emTexto = (v) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
 const lerPreco = (t) => { const x = String(t).trim().replace(/^R\$\s*/, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) && +x > 0 ? +x : null; };
@@ -239,7 +244,7 @@ function vUmaPromo(){
   if (promo.revisao) return vRevisao();
   const conta = (s) => D.itens.filter((x) => x.situacao === s).length, chips = [['pode', 'Podem entrar'], ['dentro', 'Estão dentro'], ['vai', 'Vão entrar'], ['saiu', 'Tirados'], ['outra', 'Não podem agora']].filter((c) => c[0] === 'pode' || conta(c[0])), l = D.itens.filter((x) => x.situacao === promo.ver);
   return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
-    '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join('') + '</div>' + ((promo.ver === 'pode' || (D.envia && ['dentro', 'vai'].includes(promo.ver))) && l.length ? '<div class="grupo quebra fim" id="barraPromo">' + barraPromo() + '</div>' : '') + '</div>' + vFiltros() +
+    '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join('') + '</div>' + ((promo.ver === 'pode' || (D.envia && ['dentro', 'vai'].includes(promo.ver))) && l.length ? '<div class="grupo quebra fim" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' : '') + '</div>' + vFiltros() +
     '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
     ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para)) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
     '<p class="nota">O que sobra de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. Embaixo do preço está a faixa que o ML aceita nesta promoção: o maior valor é o menor desconto. O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. A revisão confere tudo de novo no Mercado Livre, na hora.</p>';
@@ -249,10 +254,10 @@ async function abrirPromo(id){
   const eu = promo = { id, dados: null, ver: 'pode', marcados: new Set(), precos: new Map(), revisao: null }; pintar();
   try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
 }
-const repintarLinha = (id) => { const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id); if (e && x) e.innerHTML = linhaPromo(x); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); };
+const repintarLinha = (id) => { const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id); if (e && x) e.innerHTML = linhaPromo(x); pintarBarra(); };
 async function mudarPreco(id, texto){
   const eu = promo, preco = lerPreco(texto), p = { preco, texto, conta: preco ? null : { ok: false, falta: ['um preço válido, por exemplo 129,90'] } }; eu.precos.set(id, p); repintarLinha(id); if (!preco) return;
-  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && !eu.revisao && eu.precos.get(id) === p) repintarLinha(id);
+  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && !eu.revisao && eu.precos.get(id) === p) { if (p.conta.ok) reordenar(id); else repintarLinha(id); }   /* sem conta, a linha fica à vista pra ser corrigida */
 }
 async function revisarPromo(){
   const eu = promo, sair = eu.ver !== 'pode', l = eu.dados.itens.filter((x) => eu.marcados.has(x.anuncio)); if (!sair && l.some((x) => !oPreco(x))) { eu.aviso = 'Tem anúncio marcado sem um preço válido.'; pintar(); return; }
@@ -364,7 +369,9 @@ function cliquePromo(b){
 /* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
 document.addEventListener('input', (ev) => { const f = { fBusca: 'busca', fMin: 'min', fEst: 'est' }[ev.target.id]; if (promo && f) { filtro[f] = ev.target.value; filtrar(); return; }
   const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
-document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); if ($('barraPromo')) $('barraPromo').innerHTML = barraPromo(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
+/* saiu do campo: aplica o que esperava, depois de o clique que o tirou dali terminar */
+document.addEventListener('focusout', (ev) => { if ((ev.target.dataset || {}).preco) setTimeout(() => { if (promo && promo.refazer && !promo.revisao && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
+document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}; if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); pintarBarra(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
 document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct') minima = [$('minPct').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
 const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
