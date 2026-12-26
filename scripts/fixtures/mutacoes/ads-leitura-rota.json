@@ -68,7 +68,7 @@
     {
       "nome": "r-f2 dois disparos do que falta",
       "arquivo": "lib/checkout/noturna-empresa.js",
-      "de": "if (AC.completando(_dirF)) {",
+      "de": "if (AC.completando(_dirF) || PA.rodando(_dirF)) {",
       "para": "if (false) {"
     },
     {
