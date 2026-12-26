@@ -561,7 +561,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21' } });
       mlQuebrado = true;
       assert.deepStrictEqual(s.canario_dos_tokens.modulos, [{ id: 'good', nome: 'GOOD', estado: 'quebrado', em: 'e' }]); assert.strictEqual(s.canario_dos_tokens.tem_alerta, true);
-      assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, erro: 'sem resposta' }]);
+      assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, notas_que_nao_da_pra_ler: 0, erro: 'sem resposta' }]);
       assert.strictEqual(s.vigia_do_ml_full.disponivel, false); assert.ok(/módulo não carregou/.test(s.vigia_do_ml_full.motivo));
       assert.ok(!JSON.stringify(s).includes('SEGREDO'), 'a saúde levou texto de erro ou link que carrega chave');
       /* as peças de verdade do processo respondem no formato esperado (sem rede, sem disco próprio) */

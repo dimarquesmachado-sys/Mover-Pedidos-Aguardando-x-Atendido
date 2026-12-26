@@ -324,7 +324,7 @@ async function tratar(req, res, urlObj) {
     if (p === '/magalu/nf-full/arquivo') {
       const nome = String(q.get('nome') || '');
       // so aceita o padrao exato do arquivador — barra qualquer ../ ou nome torto
-      if (!/^[a-z]+-\d{4}-\d{2}-\d{2}-\d{4}\.zip$/.test(nome)) { json(res, 400, { ok: false, erro: 'nome inválido' }); return true; }
+      if (!nfPacote.NOME.test(nome)) { json(res, 400, { ok: false, erro: 'nome inválido' }); return true; }
       const cheio = path.join(NF_DIR, nome);
       let buf; try { buf = fs.readFileSync(cheio); } catch (e) { json(res, 404, { ok: false, erro: 'arquivo não está mais no disco' }); return true; }
 
@@ -511,6 +511,8 @@ async function tratar(req, res, urlObj) {
          — a Toolbox mostrava "Pronto" e o lote reaparecia. Agora cada uma responde 500 com `recibo: false` e o motivo; a
          Toolbox já trata resposta que não é 2xx como "importadas no Bling, mas o REGISTRO no servidor falhou". */
       const semRecibo = (motivo, e) => { console.error('[magalu-nf] registro da ' + emp4 + ' NÃO gravado: ' + motivo + ' — ' + String((e && e.message) || e).slice(0, 160)); json(res, 500, { ok: false, recibo: false, empresa: emp4, tipo: tipoReg, erro: motivo + ': ' + String((e && e.message) || e).slice(0, 160) }); return true; };
+      /* A088: o recibo diz o lote pelo nome do arquivo, que nunca muda de conteúdo; nome torto ou de outra empresa não registra nada */
+      if (!nfPacote.doDono(corpo3.arquivo, emp4)) { json(res, 400, { ok: false, recibo: false, empresa: emp4, tipo: tipoReg, erro: 'o recibo não diz um pacote desta empresa' }); return true; }
       let antes; try { antes = nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }
       const jaTinha = new Set(antes[tipoReg]);
       let acrescentadas = 0;
@@ -622,7 +624,7 @@ document.getElementById('b').addEventListener('click', async function(){
       const nome = String(q.get('nome') || '');
       const tipo = String(q.get('tipo') || 'saida').toLowerCase() === 'entrada' ? 'E' : 'S';
       if (!BLING_IMP[emp]) { json(res, 400, { ok: false, erro: 'empresa sem configuração de Bling: ' + emp }); return true; }
-      if (!/^[a-z]+-\d{4}-\d{2}-\d{2}-\d{4}\.zip$/.test(nome)) { json(res, 400, { ok: false, erro: 'nome inválido' }); return true; }
+      if (!nfPacote.NOME.test(nome)) { json(res, 400, { ok: false, erro: 'nome inválido' }); return true; }
       let buf; try { buf = fs.readFileSync(path.join(NF_DIR, nome)); } catch (e) { json(res, 404, { ok: false, erro: 'arquivo não está mais no disco' }); return true; }
       try {
         const r = await blingImportar(emp, buf, tipo);
@@ -703,7 +705,7 @@ ${_chaveNav.scriptDosLinks()}${_chaveNav.scriptDeIrPara('/magalu/nf-full', 15000
             const quando = d ? (String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + ' às ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0')) : '?';
             const n = f.notas || {};
             const qtd = (typeof n.saida === 'number' || typeof n.entrada === 'number')
-              ? ((n.saida || 0) + ' saída · ' + (n.entrada || 0) + ' entrada')
+              ? ((n.saida || 0) + ' saída · ' + (n.entrada || 0) + ' entrada' + (n.indefinido ? ' · ⚠ ' + n.indefinido + ' que não dá pra ler (fica fora da importação)' : ''))
               : '';
             return '<div class="arq">'
                  + '<div class="cab"><span class="emp">' + (NOMES[f.empresa] || f.empresa) + '</span>'
@@ -2230,44 +2232,8 @@ async function blingImportar(empresa, bufZip, tipo, sinal) {
   return { empresa, tipo, enviados: itens.length, lotes };
 }
 
-// ── SEPARAR O ZIP POR TIPO DE NOTA ────────────────────────────────────
-//  DESCOBERTO EM 27/07 abrindo um ZIP real da AMB (183 XMLs): a Magalu
-//  devolve TRES tipos de nota juntos, em pastas diferentes:
-//    NfeVenda            (89) venda ao consumidor      tpNF=1  SAIDA
-//    NfeRemessa           (3) remessa pro operador log. tpNF=1  SAIDA
-//    NfeRetornoSimbolico (91) retorno simbolico         tpNF=0  ENTRADA
-//  A importacao em lote do Bling pergunta se o lote e de saida OU de
-//  entrada — entao mandar os 183 de uma vez classifica metade errado.
-//  Por isso separamos AQUI, e o painel oferece um download de cada.
-//
-//  Classificamos pelo <tpNF> de dentro do XML, nao pelo nome da pasta:
-//  se a Magalu renomear as pastas um dia, isso aqui continua certo.
-// Chave de acesso (44 digitos). Tenta o Id="NFe..." do XML, que e o lugar
-// canonico; se nao achar, cai pro nome do arquivo, que a Magalu monta como
-// {pedido}-{chave}.xml. Sem chave, a nota nao entra na conta de "ja foi".
-function nfChave(dados, nome) {
-  const txt = dados.toString('utf8', 0, Math.min(dados.length, 4000));
-  let m = /Id="NFe(\d{44})"/.exec(txt) || /<chNFe>(\d{44})<\/chNFe>/.exec(txt);
-  if (m) return m[1];
-  m = /(\d{44})/.exec(String(nome || ''));
-  return m ? m[1] : null;
-}
-
-function nfSeparar(buf) {
-  const AdmZip = require('adm-zip');
-  const zip = new AdmZip(buf);
-  const saida = [], entrada = [], indefinido = [];
-  zip.getEntries().forEach(e => {
-    if (e.isDirectory) return;
-    const nome = e.entryName.split('/').pop();
-    if (!/\.xml$/i.test(nome)) return;
-    let dados; try { dados = e.getData(); } catch (err) { return; }
-    const m = /<tpNF>\s*([01])\s*<\/tpNF>/.exec(dados.toString('utf8'));
-    const alvo = !m ? indefinido : (m[1] === '1' ? saida : entrada);
-    alvo.push({ nome, dados, chave: nfChave(dados, nome) });
-  });
-  return { saida, entrada, indefinido };
-}
+/* 26/12/2026: abrir, separar (saída × entrada) e conferir o pacote moram em lib/magalu-nf-pacote (Codex A087, A088) */
+const nfPacote = require('../lib/magalu-nf-pacote'), nfSeparar = nfPacote.separar;
 
 // Monta um ZIP novo, com os arquivos soltos na raiz (sem subpasta).
 function nfMontarZip(itens) {
@@ -2275,14 +2241,6 @@ function nfMontarZip(itens) {
   const out = new AdmZip();
   itens.forEach(it => out.addFile(it.nome, it.dados));
   return out.toBuffer();
-}
-
-// Conta quantas notas de cada tipo tem no ZIP, pro painel mostrar.
-function nfContar(buf) {
-  try {
-    const s = nfSeparar(buf);
-    return { saida: s.saida.length, entrada: s.entrada.length, indefinido: s.indefinido.length };
-  } catch (e) { return null; }
 }
 
 // Data no fuso de Sao Paulo, formato AAAA-MM-DD. O servico roda com
@@ -2381,7 +2339,14 @@ async function nfPedirLink(empresa, dIni, dFim, sinal) {
 }
 
 // Pede o link e baixa o ZIP. Devolve o Buffer.
+/* A087: o pacote quebrado (cortado no caminho, na maioria das vezes) é baixado mais uma vez, com um link novo; quebrado de novo, é falha da empresa */
 async function nfBaixarZip(empresa, dIni, dFim, sinal) {
+  for (let vez = 1; ; vez++) {
+    const buf = await nfBaixarUmaVez(empresa, dIni, dFim, sinal);
+    try { nfPacote.conferir(buf); return buf; } catch (e) { if (vez >= 2) throw e; console.error('[magalu-nf] ' + empresa + ': ' + e.message + ' — baixando de novo'); }
+  }
+}
+async function nfBaixarUmaVez(empresa, dIni, dFim, sinal) {
   const info = await nfPedirLink(empresa, dIni, dFim, sinal);
   /* A090: o download tem prazo, e o prazo cobre o CORPO (era aqui que um pacote que nunca terminava prendia a rodada) */
   const buf = await nfComPrazo(async (s) => {
@@ -2454,7 +2419,7 @@ function nfListar(empresa) {
   let nomes = [];
   try { nomes = fs.readdirSync(NF_DIR); } catch (e) { return []; }
   return nomes
-    .filter(n => /^[a-z]+-\d{4}-\d{2}-\d{2}-\d{4}\.zip$/.test(n))
+    .filter(n => nfPacote.NOME.test(n))
     .filter(n => !empresa || n.startsWith(empresa + '-'))
     .map(n => {
       let st = null; try { st = fs.statSync(path.join(NF_DIR, n)); } catch (e) {}
@@ -2496,7 +2461,7 @@ async function nfRotina(origem, quais) {
   const varia = (ORDEM_RODADA[horaSP] !== undefined) ? ORDEM_RODADA[horaSP] : (horaSP % 4);
   const dias = Math.max(7, NF_DIAS - varia);
   const de  = nfHojeSP(new Date(agora.getTime() - (dias - 1) * 864e5));
-  const carimbo = ate + '-' + String(agora.getHours()).padStart(2, '0') + String(agora.getMinutes()).padStart(2, '0');
+  const hora = [agora.getHours(), agora.getMinutes(), agora.getSeconds()].map((x) => String(x).padStart(2, '0')).join('');
   const resultado = [];
 
   const lista = nfEmpresasDaRodada(quais);
@@ -2506,10 +2471,14 @@ async function nfRotina(origem, quais) {
     const tmEmp = setTimeout(() => { try { acEmp.abort(); } catch (x) {} }, NF_PRAZOS.empresaMs);
     try {
       const buf = await nfBaixarZip(emp, de, ate, acEmp.signal);
-      const nome = emp + '-' + carimbo + '.zip';
+      const cont = nfPacote.conferir(buf).notas;
+      /* A087: íntegro e sem nota nenhuma é "sem notas", como o 404: não passa na frente do anterior, que pode ter nota por importar */
+      if (cont.saida + cont.entrada + cont.indefinido === 0) throw Object.assign(new Error('o pacote veio sem nota nenhuma'), { semNotas: true });
+      /* A088: um nome usado nunca é regravado — o nome é o lote que a Toolbox confirma no recibo */
+      const nome = nfPacote.nomeLivre((n) => fs.existsSync(path.join(NF_DIR, n)), emp, ate, hora);
       require('../lib/escrita-atomica').gravarAtomico(path.join(NF_DIR, nome), buf);
-      const cont = nfContar(buf);
-      if (cont) { try { require('../lib/escrita-atomica').gravarAtomico(path.join(NF_DIR, nome + '.json'), JSON.stringify(cont)); } catch (e) {} }
+      try { require('../lib/escrita-atomica').gravarAtomico(path.join(NF_DIR, nome + '.json'), JSON.stringify(cont)); } catch (e) {}
+      if (cont.indefinido) console.error('[magalu-nf] ' + emp + ': ' + cont.indefinido + ' nota(s) do pacote ' + nome + ' não dão pra ler (cortada, sem chave ou sem tipo) — fora do que se importa');
       nfLimpar(emp);
       const linha = { empresa: emp, ok: true, arquivo: nome, bytes: buf.length, notas: cont };
       // So manda pro Bling sozinho se BLING_IMPORT_AUTO=1. Desligado por padrao
