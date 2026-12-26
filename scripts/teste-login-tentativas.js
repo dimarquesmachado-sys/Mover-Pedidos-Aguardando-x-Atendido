@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-login-tentativas.js — O LOGIN COM LIMITE DE SENHAS ERRADAS (04/12/2026)
 
    O dono: "O login, ta 100% seguro anti ataque haver?". Os nomes dos operadores são públicos (/operadores) e não havia limite

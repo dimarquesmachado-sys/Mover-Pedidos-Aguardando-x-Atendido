@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-login-celular.js — O LOGIN ÚNICO NO CELULAR (06/12/2026)
 
    O dono: "Outra coisa q nao pode sao 2 logins d mm usuario em celular. Pois cada um tem o seu. Tem como evitar?" — e,

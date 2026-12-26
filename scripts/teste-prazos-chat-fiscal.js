@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — PRAZOS E RESERVA (auditoria geral do Codex de 15/11/2026, P2 nº 3, nº 4 e nº 6).
 
    P2 nº 3 — chat: a pergunta era RESERVADA no teto do dia, mas a gravação da reserva falhando (disco cheio, só leitura) era

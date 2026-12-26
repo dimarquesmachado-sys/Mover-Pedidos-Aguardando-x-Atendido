@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-canal-oficial-substitui.js — O CANAL OFICIAL SUBSTITUI O INFERIDO (22/12/2026 — auditoria do Codex de 12/2026,
    A043: "O canal inferido pode prevalecer sobre a identificação oficial recebida depois").
    Sem a loja na listagem, o número do pedido com hífen virava Amazon; quando o detalhe chegava com a loja OFICIAL (o mapa de

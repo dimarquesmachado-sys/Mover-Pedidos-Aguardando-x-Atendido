@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 25/11 — PLANO DE COMPRA: O SALDO LIDO EM LOTE. O dono: "pegar alguma forma o estoque mais rápido imediato, espelhando
    do Bling, tem como, consome cota fazendo isso?". Antes: uma chamada por produto, guardada 12 h.
 

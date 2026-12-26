@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 21/10 — os ADAPTADORES do canário (marketplace × Bling) viraram PEÇA ÚNICA (lib/checkout/canario-empresa), nascida do
    bloco da Girassol. Prova rodando o bloco ORIGINAL (scripts/fixtures/canario-girassol-antes.txt) e a PEÇA no MESMO
    cenário de mentira (Bling com pedidos e irmãs de pacote, ML com pacote e busca paginada, Shopee pela ponte, conserto

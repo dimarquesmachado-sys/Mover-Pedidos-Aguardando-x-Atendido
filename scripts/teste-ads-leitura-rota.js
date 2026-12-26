@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/12/2026 — a rota `<prefixo>/ads-leitura` (o dono: "bora tentar agora, sem esperar madrugada"): roda SÓ a leitura de Ads
    da empresa autorizada, em segundo plano, com as mesmas regras da madrugada (uma tentativa por dia lido); sem `?agora=1`
    só mostra o que já foi lido, sem ir ao ML; só admin; empresa não autorizada é recusada; o token nunca aparece. Testa a
