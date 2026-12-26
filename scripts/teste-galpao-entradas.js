@@ -449,6 +449,8 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
       { codigo: 'F1', descricao: 'Uma peça', quantidade: 1, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 1 }) },
       { codigo: 'H1', descricao: 'Nove de dez', quantidade: 9, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 9 }) },
       { codigo: 'I1', descricao: 'Dez de dez', quantidade: 10, onde: [], palete: pal({ l: 50, a: 20, p: 25 }, { por_caixa: 1, unidade: true, caixas: 10 }) },
+      { codigo: 'J1', descricao: 'Uma grande', quantidade: 1, onde: [], palete: pal({ l: 100, a: 60, p: 110 }, { por_caixa: 1, unidade: true, caixas: 1 }) },
+      { codigo: 'K1', descricao: 'Master grande', quantidade: 24, onde: [], palete: pal({ l: 100, a: 60, p: 110 }, { por_caixa: 24, caixas: 1 }) },
       { codigo: 'G1', descricao: 'Dois blocos', quantidade: 17, onde: [], palete: pal({ l: 20, a: 30, p: 35 }, { por_caixa: 1, caixas: 17 }) }] }];
     const pp = montar({ '/guardar-notas': () => ({ ok: true, notas: NP, atualizado_em: '2026-12-07T13:00:00.000Z', atualizando: false }) });
     await folga();   /* (21/12: a nota já vem aberta) */
@@ -485,6 +487,9 @@ const folga = async () => { for (let i = 0; i < 10; i++) await new Promise((s) =
     assert.ok(!itemDe('Uma peça').includes('class="pal"') && !itemDe('Uma peça').includes('por camada'), 'uma peça: sem o palete — ' + itemDe('Uma peça').slice(0, 300));
     assert.ok(!itemDe('Nove de dez').includes('class="pal"'), '9 numa camada de 10: sem o palete');
     assert.ok(itemDe('Dez de dez').includes('📦 <b>10</b> unidades, na caixa do produto · 50 × 20 × 25 cm (medida do Bling)</div><div>🧱 No palete: <b>10 por camada</b>'), 'a camada cheia: mostra — ' + itemDe('Dez de dez').slice(0, 300));
+    /* 26/12 (a prova da semana): a caixa que enche a camada sozinha — o palete aparece com UMA, no singular */
+    assert.ok(itemDe('Uma grande').includes('📦 <b>1</b> unidade, na caixa do produto · 100 × 60 × 110 cm (medida do Bling)</div><div>🧱 No palete: <b>1 por camada</b>'), 'uma unidade: ' + itemDe('Uma grande').slice(0, 900));
+    assert.ok(itemDe('Master grande').includes('📦 <b>1</b> caixa master de 24 peças · 100 × 60 × 110 cm</div><div>🧱 No palete: <b>1 por camada</b>'), 'uma caixa master: ' + itemDe('Master grande').slice(0, 900));
     assert.ok(itemDe('Uma peça').includes('class="gu"') && itemDe('Nove de dez').includes('data-acao="guardar"'), 'e o 📥 Guardar continua lá'); }
   assert.ok(notaDe(p.el('notas').innerHTML, '14').includes('<div class="vazio">A nota veio sem produtos.</div>') && notaDe(p.el('notas').innerHTML, '12').includes('class="item"'), 'duas abertas');
   p.clicar({ acao: 'ver', id: '12' });

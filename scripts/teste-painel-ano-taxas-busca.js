@@ -213,6 +213,14 @@ const espera = () => new Promise((r) => setImmediate(r));
       /* sem escrow fechado a Shopee não conta (o calcPL também não usa o frete do escrow provisório) */
       MC = rodaMC([Object.assign({}, shopee, { escrow_final: false })]);
       assert.strictEqual(MC.frEmb, 0, emp + ': o escrow provisório da Shopee entrou como frete');
+      /* 26/12 (a prova da semana): a decisão do frete, direto nela — frEmb é medido à parte e não vê qual fonte foi escolhida */
+      const frete = new Function('CFG', pecasMC + '\nreturn freteDoPedido;')({ taxas: {}, aliquotas: {}, flex: {} });
+      const semEscrow = Object.assign({}, shopee, { escrow_final: false });
+      assert.deepStrictEqual(frete(semEscrow), { frV: null, frFonte: null, paraMC: 0, embutido: 0 }, emp + ': Shopee sem o escrow fechado: o frete ainda não se sabe');
+      assert.deepStrictEqual(frete(Object.assign({}, semEscrow, { frete_mkt: 7 })), { frV: 7, frFonte: 'bling', paraMC: 7, embutido: 0 }, emp + ': sem o escrow fechado vale o frete do Bling, e sai da margem');
+      assert.deepStrictEqual(frete(shopee), { frV: 10, frFonte: 'escrow', paraMC: 0, embutido: 10 }, emp + ': fechado, o do escrow, já descontado no repasse');
+      assert.deepStrictEqual(frete(Object.assign({}, magalu, { frete_mkt: 7 })), { frV: 18, frFonte: 'magalu', paraMC: 0, embutido: 18 }, emp + ': Magalu liquidada: a coparticipação, antes do frete do Bling');
+      assert.deepStrictEqual(frete(Object.assign({}, magalu, { renda_canal: null, frete_mkt: 7 })), { frV: 18, frFonte: 'magalu', paraMC: 18, embutido: 0 }, emp + ': Magalu provisória: a coparticipação sai da margem');
     }
 
     /* ═══ E. a busca da Análise de Vendas ═══ */

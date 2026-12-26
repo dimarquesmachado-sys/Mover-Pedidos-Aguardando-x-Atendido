@@ -64,8 +64,8 @@
   {
    "nome": "u12 o mapeamento quebra sem a tabela",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "try { return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku }); } catch (e) { return null; }",
-   "para": "return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku });"
+   "de": "  const pecaDoBling = (it) => { if (it.master === true || (Array.isArray(it.lpn) && it.lpn.length)) return null; try { return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku }); } catch (e) { return null; } };\n  /* 22/12 — 📦 a caixa do produto em mais de um volume cabe pela medida DELA (lib/produto-volumes-caixas › medidaDaPeca): a informada\n     da caixa; a caixa 2+ sem informar, nenhuma (a conta não sai — nunca a do produto inteiro); o resto, a do Bling, como sempre */\n  const pecaDe = (it) => { if (it.master === true || (Array.isArray(it.lpn) && it.lpn.length)) return null; try { return PVC.medidaDaPeca(CACHE_DIR, it.sku, () => pecaDoBling(it)); } catch (e) { return null; } };",
+   "para": "  const pecaDoBling = (it) => { if (it.master === true || (Array.isArray(it.lpn) && it.lpn.length)) return null; return GCAT.medidaDaPeca(CACHE_DIR, it.id != null ? { id: it.id } : { codigo: it.sku }); };\n  /* 22/12 — 📦 a caixa do produto em mais de um volume cabe pela medida DELA (lib/produto-volumes-caixas › medidaDaPeca): a informada\n     da caixa; a caixa 2+ sem informar, nenhuma (a conta não sai — nunca a do produto inteiro); o resto, a do Bling, como sempre */\n  const pecaDe = (it) => { if (it.master === true || (Array.isArray(it.lpn) && it.lpn.length)) return null; return PVC.medidaDaPeca(CACHE_DIR, it.sku, () => pecaDoBling(it)); };"
   },
   {
    "nome": "u13 o A guardar sem a peça",

@@ -563,6 +563,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
        mais … fino, uns 30% so da largura"): na mesma fileira e da mesma altura do C-01, entre ele e o F-01, estreito; os 9 da fileira
        espremidos por igual, sem sair do lugar onde a fileira começa (o C-17 depois do mezanino); o F-01 onde estava */
     const alt = Object.keys(bt).filter((c) => /^[A-D]-/.test(c)).map((c) => bt[c].h);
+    assert.ok(alt.length > 60 && Math.max(...alt) <= 1.25 * Math.min(...alt), 'da A à D, os porta-paletes na mesma proporção, nenhum comprido (o dono: "D-01 eles tão mto compridos em relação aos quadradinhos dos outros"): ' + JSON.stringify([alt.length, Math.min(...alt), Math.max(...alt)]));
     const fil = ['C-17', 'C-15', 'C-13', 'C-11', 'C-09', 'C-07', 'C-05', 'C-03', 'C-01', 'C-00'].map((c) => bt[c]);
     assert.ok(fil.every((r) => r && r.y === bt['C-01'].y && r.h === bt['C-01'].h), 'a fileira inteira (com o C-00) na mesma linha e da mesma altura: ' + JSON.stringify(fil));
     assert.ok(fil.every((r, i) => !i || (r.x >= fil[i - 1].x + fil[i - 1].w && r.x <= fil[i - 1].x + fil[i - 1].w + 6)), 'um depois do outro, do C-17 ao C-00, sem buraco nem um em cima do outro');
