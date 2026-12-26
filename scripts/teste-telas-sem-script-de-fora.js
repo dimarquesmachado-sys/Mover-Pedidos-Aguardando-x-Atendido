@@ -1,6 +1,6 @@
 'use strict';
 /* 26/12 — NENHUMA TELA RODA CÓDIGO DE SITE DE FORA. A impressão das etiquetas (QZ), a assinatura, a câmera e a planilha vinham de sites públicos: se um deles fosse
-   invadido, o código rodava com o login de quem está na tela; se caísse, a etiqueta não imprimia. Agora são arquivos nossos (public/comum), com a versão no nome.
+   invadido, o código rodava com o login de quem está na tela; se caísse, a etiqueta não imprimia. Agora são arquivos nossos (public/comum/terceiros), com a versão no nome.
    A. nenhuma tela do repositório carrega script de fora; o arquivo que cada uma pede existe; B. os quatro são o original (o resumo do pacote publicado) e funcionam. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm');
 const raiz = path.join(__dirname, '..'), COMUM = path.join(raiz, 'public', 'comum');
@@ -18,7 +18,7 @@ const deFora = [], pedidos = new Set();
 })(raiz);
 assert.deepStrictEqual(deFora, [], 'tela carregando código de site de fora: ponha o arquivo em public/comum');
 for (const p of pedidos) assert.ok(fs.existsSync(path.join(COMUM, p)), 'a tela pede /comum/' + p + ', que não existe');
-const ORIGINAL = { 'qz-tray-2.2.6.js': 'b0a0afde74511e5284195cc875bc862b1ea4233f6c6aecb3ad485430a56bf4a6', 'sha256-0.11.0.js': 'fdf2bc79f22c43887286d92b68cfae11761d106b838d8cad0e16df37b5bc1d54', 'html5-qrcode-2.3.8.js': '660b12437b1d747e3e68b8be0685c08cb728140110ad213f167b14b66f8b1d8e', 'xlsx-0.18.5.js': 'c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99' };
+const ORIGINAL = { 'terceiros/qz-tray-2.2.6.js': 'b0a0afde74511e5284195cc875bc862b1ea4233f6c6aecb3ad485430a56bf4a6', 'terceiros/sha256-0.11.0.js': 'fdf2bc79f22c43887286d92b68cfae11761d106b838d8cad0e16df37b5bc1d54', 'terceiros/html5-qrcode-2.3.8.js': '660b12437b1d747e3e68b8be0685c08cb728140110ad213f167b14b66f8b1d8e', 'terceiros/xlsx-0.18.5.js': 'c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99' };
 for (const [f, h] of Object.entries(ORIGINAL)) { assert.ok(pedidos.has(f), f + ': nenhuma tela usa'); assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(COMUM, f))).digest('hex'), h, f + ' não é o publicado'); }
 const janela = { console: { log() {}, info() {}, warn() {}, error() {} }, setTimeout, clearTimeout, navigator: { userAgent: '' }, location: { protocol: 'https:' }, document: { createElement: () => ({}) } }; janela.window = janela; janela.self = janela; vm.createContext(janela);
 for (const f of Object.keys(ORIGINAL)) vm.runInContext(fs.readFileSync(path.join(COMUM, f), 'utf8'), janela, { filename: f });
