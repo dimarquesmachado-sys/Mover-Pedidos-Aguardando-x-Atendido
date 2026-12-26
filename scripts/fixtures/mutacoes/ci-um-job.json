@@ -81,6 +81,18 @@
    "arquivo": "scripts/verifica.js",
    "de": "if (r.status !== 0) falha(m + '/painel.html — JS QUEBRADO: '",
    "para": "if (false) falha(m + '/painel.html — JS QUEBRADO: '"
+  },
+  {
+   "nome": "o piloto roda um verifica mais fraco",
+   "arquivo": ".github/workflows/piloto-slim.yml",
+   "de": "          VERIFICA_EXIGE_CONCLUSIVO: '1'\n",
+   "para": ""
+  },
+  {
+   "nome": "o piloto pinta o PR de vermelho",
+   "arquivo": ".github/workflows/piloto-slim.yml",
+   "de": "        timeout-minutes: 11\n        continue-on-error: true\n",
+   "para": "        timeout-minutes: 11\n"
   }
  ]
 }

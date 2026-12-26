@@ -11,7 +11,9 @@ const semComentario = y.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
 
 /* quem mais dispara a cada PR ou push? (um segundo workflow aqui é outro job cobrado: só entra dito nesta lista) */
 const automaticos = fs.readdirSync(pasta).filter((f) => /\.ya?ml$/.test(f)).filter((f) => /^\s+(pull_request|pull_request_target|push):/m.test(fs.readFileSync(path.join(pasta, f), 'utf8')) || /^on:\s*\S*.*\b(push|pull_request)/m.test(fs.readFileSync(path.join(pasta, f), 'utf8')));
-assert.deepStrictEqual(automaticos, ['verifica.yml'], 'só o verifica.yml roda a cada PR ou push: ' + automaticos.join(', '));
+/* 26/12/2026 (etapa 9): o piloto-slim.yml roda ao lado por 20 PRs e SAI — ao tirar o arquivo, tirar daqui também */
+const PILOTO = 'piloto-slim.yml';
+assert.deepStrictEqual(automaticos, [PILOTO, 'verifica.yml'], 'só o verifica.yml (e o piloto) roda a cada PR ou push: ' + automaticos.join(', '));
 const aposJobs = semComentario.slice(semComentario.indexOf('\njobs:'));
 assert.deepStrictEqual(aposJobs.match(/^  [\w-]+:/gm), ['  verifica:'], 'um job só, com o nome `verifica`');
 assert.ok(/^  pull_request:\n    branches: \[ main \]\n  push:\n    branches: \[ main \]$/m.test(semComentario), 'roda no PR e depois do merge');
@@ -54,4 +56,12 @@ assert.ok(/\n    timeout-minutes: 15\n/.test(semComentario), 'o job tem limite d
 assert.ok(/\npermissions:\n  contents: read\n/.test(semComentario) && !/write/.test(semComentario.slice(0, semComentario.indexOf('\njobs:'))), 'o job só lê o repositório');
 assert.ok(semComentario.includes("\n  group: verifica-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}\n"), 'um grupo por PR; na main, um por rodada');
 assert.ok(semComentario.includes("\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n"), 'na main nenhuma rodada é cancelada');
+/* o piloto: os mesmos comandos, com as mesmas variáveis e condições, só na máquina menor — e só em PR, sem pintar de vermelho */
+{ const pl = fs.readFileSync(path.join(pasta, PILOTO), 'utf8').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  const cortar = (t) => t.slice(t.indexOf('\n    steps:')).split(/\n      - /).slice(1).map((x) => x.split('\n').filter((l) => l.trim() && !/^        (id: |continue-on-error: true$|timeout-minutes: 11$)/.test(l)).join('\n'));
+  const dele = cortar(pl), daqui = cortar(semComentario);
+  assert.deepStrictEqual(dele.slice(0, -1), daqui, 'os passos do piloto têm que ser os do verifica.yml');
+  assert.ok(/^name: Veredito do piloto\n/.test(dele[dele.length - 1]) && /PILOTO deps=.*verifica=\$\{\{ steps\.verifica\.outcome \}\}/.test(pl), 'o piloto diz o resultado de cada passo');
+  assert.strictEqual((pl.match(/^        continue-on-error: true$/gm) || []).length, daqui.length, 'o piloto não pinta o PR de vermelho');
+  assert.ok(/\n    runs-on: ubuntu-slim\n    timeout-minutes: 15\n/.test(pl) && !/^  push:/m.test(pl) && /\npermissions:\n  contents: read\n/.test(pl), 'na máquina menor, só em PR, só leitura'); }
 console.log('ok — o CI é um job só: dependências, boot real com controles negativos, verifica (sintaxe, painéis, bateria, conclusivo, 6 por vez), órfãos e a prova deles; vermelho não é engolido nem esconde os outros; cancela só em PR');

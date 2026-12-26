@@ -69,8 +69,8 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
 | 7 | Um job por PR | Mover | 17 | — | ✅ #1948 |
-| 8 | Esperas reais viram relógio simulado | Mover | medir | — | 🔄 |
-| 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
+| 8 | Esperas reais viram relógio simulado | Mover | medir | — | ✅ #1973 |
+| 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | 🔄 20 PRs ao lado do CI |
 | 10 | Bateria em paralelo | Devoluções | 11 | — | ⬜ |
 | 11 | Retirar o `destrava-pr`; bateria em paralelo | Expedição | 2,50 | — | ⬜ |
 | 12 | `mutacoes` em partes | Mover | medir | — | ⬜ |
@@ -168,9 +168,14 @@ das fixtures e 418 sorteados nas linhas que cada teste executa, com peso nas de 
 adianta. Em 2 dos sorteados, que multiplicam a espera por 50, o relógio de verdade não terminou em 150 s e não deu veredito; (3) a peça tem
 teste próprio e 15 mutações.
 Ficaram como estavam os testes que sobem servidor ou outro processo de verdade: ali a espera não é do relógio.
+No CI: o #1973 levou 111 s, e as duas primeiras rodadas da main, 141 e 103 s (antes, de 185 a 234 s): 2 a 3 minutos cobrados no lugar de 4.
 
 **9. Piloto do `ubuntu-slim`.** Tem 1 núcleo, 5 GB e corte em 15 min. Roda ao lado do padrão em 20 PRs. Aceite: o mesmo veredito nos 20 e
 P95 abaixo de 10 min; senão, fica no padrão.
+Como roda: `piloto-slim.yml`, só em PR, com os mesmos comandos do `verifica.yml` (o `scripts/teste-ci-um-job.js` confere). Cada passo guarda o
+resultado e o último imprime uma linha `PILOTO …`; ele nunca pinta o PR de vermelho, e quem decide é o `verifica`. Pra contar: juntar, por
+commit, o resultado do `verifica` e a linha do piloto. Um `verifica` vermelho com o piloto verde reprova o piloto. Fechou a conta, o arquivo sai.
+Só vale a troca se o piloto levar menos que o triplo dos minutos do padrão: US$ 0,002 contra US$ 0,006 por minuto.
 
 **10 e 11. Devoluções e Expedição.** Só o que se provou no Mover, com reserva no quadro com `--repo`. O robô `auto-merge-codex.yml` desses
 dois também é desligado, depois da etapa 2, num PR próprio em cada um.
