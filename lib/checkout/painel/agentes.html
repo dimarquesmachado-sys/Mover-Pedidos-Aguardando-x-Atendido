@@ -219,7 +219,9 @@ function filtrar(){ if (aoSoltar('lista', filtrar)) return; if (!promo || !promo
 /* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
 function pintarBarra(){ if (aoSoltar('barra', pintarBarra)) return; if (!promo || !promo.dados) return; const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } const c = $('chipsPromo'), k = chipsPromo(); if (c && promo.chips !== k) { c.innerHTML = k; promo.chips = k; } }
 /* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
-const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}, q = d.preco || d.un; return !!q && q !== id; };
+/* redesenha uma linha sem tirar o cursor do campo em que ele está digitando */
+function comFoco(e, faz){ const a = document.activeElement, d = (a && e.contains && e.contains(a) && a.dataset) || {}, k = d.un ? 'un' : d.preco ? 'preco' : '', de = k && a.selectionStart, ate = k && a.selectionEnd; faz(); const n = k && e.querySelector('[data-' + k + ']'); if (n && !n.disabled) { n.focus(); try { n.setSelectionRange(de, ate); } catch (x) { /* o campo não tem seleção */ } } }
+const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}, q = d.preco; return !!d.un || (!!q && q !== id); };   /* nas unidades, nem a conta do próprio anúncio refaz a lista: ele acabou de mudar o preço e já está digitando a quantidade (Codex #2059) */
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 async function lerPromo(){ avisoPromo = ''; try { await pedir('/agentes-promo-ler', 'POST'); } catch (e) { avisoPromo = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
 const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
@@ -332,11 +334,11 @@ async function abrirPromo(id){
 }
 function repintarLinha(id){
   if (aoSoltar('linha ' + id, () => repintarLinha(id)) || !promo || !promo.dados) return;
-  const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id), g = promo.grupos.find((l) => l.includes(x)) || []; if (e && x) e.innerHTML = linhaPromo(x);
+  const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id), g = promo.grupos.find((l) => l.includes(x)) || []; if (e && x) comFoco(e, () => { e.innerHTML = linhaPromo(x); });
   const t = g.length && document.querySelector('[data-grupo="' + g[0].anuncio + '"]'); if (t) t.innerHTML = tituloDoSku(g); pintarBarra();
 }
 async function mudarPreco(id, texto){
-  const eu = promo, preco = lerPreco(texto), p = { preco, texto, conta: preco ? null : { ok: false, falta: ['um preço válido, por exemplo 129,90'] } }; eu.precos.set(id, p); repintarLinha(id); if (!preco) return;
+  const eu = promo, preco = lerPreco(texto), p = { preco, texto, conta: preco ? null : { ok: false, falta: ['um preço válido, por exemplo 129,90'] } }; eu.precos.set(id, p); setTimeout(() => { if (promo === eu && aba === 'promocoes') repintarLinha(id); }, 0); if (!preco) return;   /* o redesenho espera o toque terminar: o campo pra onde ele foi (as unidades) não pode sumir antes de receber o cursor */
   try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && aba === 'promocoes' && eu.precos.get(id) === p) { if (p.conta.ok) reordenar(id); else repintarLinha(id); }   /* sem conta, a linha fica à vista pra ser corrigida */
 }
 function vPromo(){

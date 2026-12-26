@@ -87,6 +87,30 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(!un || (u.min && un < u.min) || (u.max && un > u.max))",
    "para": "!un"
+  },
+  {
+   "nome": "a conta nova refaz a lista embaixo do cursor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return !!d.un || (!!q",
+   "para": "return (!!q"
+  },
+  {
+   "nome": "a linha redesenhada tira o cursor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (n && !n.disabled) { n.focus();",
+   "para": "if (n && !n.disabled) {"
+  },
+  {
+   "nome": "a linha some antes de o campo receber o cursor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "setTimeout(() => { if (promo === eu && aba === 'promocoes') repintarLinha(id); }, 0);",
+   "para": "repintarLinha(id);"
+  },
+  {
+   "nome": "a lista não se arruma ao sair das unidades",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (d.preco || d.un) setTimeout",
+   "para": "if (d.preco) setTimeout"
   }
  ]
 }
