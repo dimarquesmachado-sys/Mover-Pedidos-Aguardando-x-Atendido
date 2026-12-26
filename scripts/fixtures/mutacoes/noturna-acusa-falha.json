@@ -1,0 +1,142 @@
+{
+ "origem": "PR do Codex A160/A161 (26/12/2026) — a madrugada acusa a poda das fotos da Expedição e a pesca de tarifas que falharam, e só conta como apagado o que o Supabase confirmou",
+ "testes": [
+  "scripts/teste-limpeza-expedicao-peca.js",
+  "scripts/teste-noturna-coleta-com-erro.js",
+  "scripts/teste-ml-sync-fees-peca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 o 200 do DELETE conta tudo como apagado",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "voltou = new Set(r.ok && Array.isArray(lista) ? lista.map((o) => o && o.name) : [])",
+   "para": "voltou = new Set(r.ok ? nomes : [])"
+  },
+  {
+   "nome": "l2 os MB dos candidatos, nao dos confirmados",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "for (const n of r.apagados) bytes += tamanho[n];",
+   "para": "for (const n of velhos.slice(i, i + 100)) bytes += tamanho[n];"
+  },
+  {
+   "nome": "l3 a lista vazia passa por deposito em dia",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "if (!lote.length) { if (pag === 0) erro = VAZIO; break; }",
+   "para": "if (!lote.length) break;"
+  },
+  {
+   "nome": "l4 a lista ilegivel passa calada",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "if (!Array.isArray(lote)) { erro = 'a lista das fotos veio ilegível (página ' + (pag + 1) + ')'; break; }",
+   "para": "if (!Array.isArray(lote)) break;"
+  },
+  {
+   "nome": "l5 um lote recusado para a poda inteira",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "const PARA = [0, 401, 403];",
+   "para": "const PARA = [0, 401, 403, 502];"
+  },
+  {
+   "nome": "l6 a recusa do lote nao vira erro",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "    if (r.erro) { erro = r.erro; if (PARA.includes(r.status)) break; }",
+   "para": "    if (PARA.includes(r.status)) break;"
+  },
+  {
+   "nome": "l7 a rota diz que o deposito esta no prazo sem ter visto nada",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "      if (!totalVistos) { resposta.ok = false;",
+   "para": "      if (false) { resposta.ok = false;"
+  },
+  {
+   "nome": "l8 a rota diz ok com foto nao confirmada",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "      if (ultimoErro) resposta.ok = false;\n",
+   "para": ""
+  },
+  {
+   "nome": "l9 a noite no maximo nao avisa que sobrou",
+   "arquivo": "lib/checkout/limpeza-expedicao.js",
+   "de": "teto: velhos.length >= m, erro }",
+   "para": "teto: false, erro }"
+  },
+  {
+   "nome": "n1 a poda que falhou sai como ok",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (r.erro) throw new Error(txt + (r.candidatos",
+   "para": "        if (false) throw new Error(txt + (r.candidatos"
+  },
+  {
+   "nome": "n2 a poda sem resposta sai como ok",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "        if (!r) throw new Error('a poda não respondeu');",
+   "para": "        if (!r) return 'ok';"
+  },
+  {
+   "nome": "n3 a pesca sem token sai como outra coisa",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  if (total && ok + falhas < total) throw new Error(",
+   "para": "  if (false) throw new Error("
+  },
+  {
+   "nome": "n4 a pesca com 100% de falhas nao e erro",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  if (total && !ok) throw new Error(",
+   "para": "  if (false) throw new Error("
+  },
+  {
+   "nome": "n5 a falha parcial some do resumo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  return (semResposta ? 'PARCIAL: ' : '') + txt;",
+   "para": "  return txt;"
+  },
+  {
+   "nome": "n6 a venda que nao existe acende ressalva toda noite",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  return (semResposta ? 'PARCIAL: ' : '') + txt;",
+   "para": "  return (falhas ? 'PARCIAL: ' : '') + txt;"
+  },
+  {
+   "nome": "n7 a etapa parcial vira ok",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "comeca('PARCIAL:') ? 'parcial' : 'ok'",
+   "para": "'ok'"
+  },
+  {
+   "nome": "n8 com erro junto, a ressalva some",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (parciais.length && partesResumo.length) partesResumo.push(ressalva);\n",
+   "para": ""
+  },
+  {
+   "nome": "n9 a pesca que ja estava rodando conta como desta noite",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  if (r.rodando) return 'PULADO: já tem",
+   "para": "  if (false) return 'PULADO: já tem"
+  },
+  {
+   "nome": "p1 o carrinho que nao respondeu vira 404",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "          motivo = rp.ok ? 'ilegivel' : String(rp.status);\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 a ordem de um carrinho que existe vira venda inexistente",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "if (ro.ok && doo) ords.push(doo); else motivo = ro.ok || ro.status === 404 ?",
+   "para": "if (ro.ok && doo) ords.push(doo); else motivo = ro.ok ?"
+  },
+  {
+   "nome": "p3 a queda na consulta do carrinho vira 404",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "} catch (e2) { motivo = 'exc'; }",
+   "para": "} catch (e2) {}"
+  },
+  {
+   "nome": "p4 a queda na ordem do carrinho perde o motivo",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "} catch (e3) { motivo = 'exc'; }",
+   "para": "} catch (e3) {}"
+  }
+ ]
+}
