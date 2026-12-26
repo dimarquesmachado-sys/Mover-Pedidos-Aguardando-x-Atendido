@@ -1,0 +1,122 @@
+{
+ "origem": "25/12/2026 — Codex A064, A065 e A066: corrigir uma nota não troca intermediador, parcelas nem inscrição por dado errado",
+ "testes": [
+  "scripts/teste-nf-correcao-so-o-que-precisa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 — a inscrição da UF de antes (A064)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "getIEPorCNPJ(cnpjLimpo, ufNota);",
+   "para": "getIEPorCNPJ(cnpjLimpo, uf || ufNota);"
+  },
+  {
+   "nome": "c2 — mexe no cadastro de outra UF (A064)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (contato && ufCad !== ufNota) console",
+   "para": "if (contato && false) console"
+  },
+  {
+   "nome": "c3 — cadastro sem UF é mexido (A064)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (contato && ufCad !== ufNota) console",
+   "para": "if (contato && ufCad && ufCad !== ufNota) console"
+  },
+  {
+   "nome": "c4 — intermediador do ML em toda nota (A065)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "if (op && op.vendaDoML === true && (",
+   "para": "if (true || ("
+  },
+  {
+   "nome": "c5 — troca o intermediador da venda do ML (A065)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "op.vendaDoML === true && (!cnpj || (cnpj === padrao && !String(dela.nomeUsuario || '').trim()))",
+   "para": "op.vendaDoML === true"
+  },
+  {
+   "nome": "c6 — não completa a venda do ML que veio sem (A065)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "op.vendaDoML === true && (!cnpj ||",
+   "para": "op.vendaDoML === true && (false ||"
+  },
+  {
+   "nome": "c7 — parcelas esvaziadas (A065)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "Array.isArray(detalhe.parcelas) ? detalhe.parcelas : []",
+   "para": "[]"
+  },
+  {
+   "nome": "c8 — o fluxo não diz o canal (A065)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "{ vendaDoML: _vendaDoML(detalhe) }",
+   "para": "{ vendaDoML: false }"
+  },
+  {
+   "nome": "c9 — sem a lista de lojas, ninguém é do ML (A065)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "    return /^2\\d{15}$/.test(String(detalhe.numeroPedidoLoja || '').trim());\n  }\n",
+   "para": "    return false;\n  }\n"
+  },
+  {
+   "nome": "c10 — parcelas recusadas param a nota",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "&& /parcela/i.test(await resp.text())) {",
+   "para": "&& false) {"
+  },
+  {
+   "nome": "c11 — qualquer recusa regrava sem as parcelas",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "payload.parcelas.length && /parcela/i.test(await resp.text())",
+   "para": "payload.parcelas.length"
+  },
+  {
+   "nome": "c12 — erro do servidor regrava sem as parcelas",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "(resp.status === 400 || resp.status === 422) && payload",
+   "para": "resp.status >= 400 && payload"
+  },
+  {
+   "nome": "c13 — a desabilitada volta a valer (A066)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "r.state === uf && r.enabled === true",
+   "para": "r.state === uf"
+  },
+  {
+   "nome": "c14 — sem dizer se está ativa, vale (A066)",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "r.state === uf && r.enabled === true",
+   "para": "r.state === uf && r.enabled !== false"
+  },
+  {
+   "nome": "c16 — a baixada no Sintegra vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "!/inativ|inapt",
+   "para": "!/zzz|inapt"
+  },
+  {
+   "nome": "c15 — o Sintegra de outra UF vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "(!data.uf || mesmaUF(data)) && ativa(data)",
+   "para": "ativa(data)"
+  },
+  {
+   "nome": "c17 — a da lista, inativa, vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "doEstado.find(ativa)",
+   "para": "doEstado[0]"
+  },
+  {
+   "nome": "c18 — a do topo inativa vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "(!data.uf || mesmaUF(data)) && ativa(data)",
+   "para": "(!data.uf || mesmaUF(data))"
+  },
+  {
+   "nome": "c19 — a lista diz inativa e a do topo passa",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "fora de atividade — não usar`);\n      return null;\n    }\n    if (data.inscricao_estadual)",
+   "para": "fora de atividade — não usar`);\n    }\n    if (data.inscricao_estadual)"
+  }
+ ]
+}
