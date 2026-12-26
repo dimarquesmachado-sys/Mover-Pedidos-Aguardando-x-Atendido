@@ -1,0 +1,81 @@
+{
+ "origem": "25/12/2026 — a mensagem do envio no Financeiro fala do arquivo que a pessoa subiu (o dono: 'tem q falar, arquivo tal upado ... repetido')",
+ "testes": [
+  "scripts/teste-financas-envio.js",
+  "scripts/teste-magalu-relatorio-portal.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o arquivo vazio some calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!a.size) { naoFoi(a, 'está vazio'); continue; }",
+   "para": "if (!a.size) continue;"
+  },
+  {
+   "nome": "repetido conta como guardado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "conta.ja++; h",
+   "para": "conta.ok++; h"
+  },
+  {
+   "nome": "sem o nome do arquivo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "'<li><b>' + esc(x.nome) + '</b>: ' + h",
+   "para": "'<li>' + h"
+  },
+  {
+   "nome": "o nome sem escapar",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "'<li><b>' + esc(x.nome) + '</b>: ' + h",
+   "para": "'<li><b>' + x.nome + '</b>: ' + h"
+  },
+  {
+   "nome": "nao diz as vendas",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (x.vendas) h +=",
+   "para": "if (false) h +="
+  },
+  {
+   "nome": "zip com problema passa como certo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (ruins.length) conta.ruim++; else conta.ok++;",
+   "para": "conta.ok++;"
+  },
+  {
+   "nome": "o que nao entrou de dentro some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "for (const d of ruins) mais.push(",
+   "para": "for (const d of []) mais.push("
+  },
+  {
+   "nome": "sem mes fica calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "d.avisos.length || (d.de === null && d.tipo !== 'documento')",
+   "para": "d.avisos.length"
+  },
+  {
+   "nome": "queda do servidor nao diz o que ja entrou",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "falha + (partes.length ? '. Antes disso: ' : '')",
+   "para": "falha + ''"
+  },
+  {
+   "nome": "a rota nao manda as vendas",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "lerMagalu((v) => { vendas = v; });",
+   "para": "lerMagalu();"
+  },
+  {
+   "nome": "fala de venda sem relatorio",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "r.arquivos.some((a) => a.situacao === 'guardado' && a.origem === 'magalu' && a.tipo === 'relatorio') ? vendas : null",
+   "para": "vendas || { novas: 0, mudaram: 0 }"
+  },
+  {
+   "nome": "novas e atualizadas trocadas",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "novas: c.novo, mudaram: c.atualizado",
+   "para": "novas: c.atualizado, mudaram: c.novo"
+  }
+ ]
+}

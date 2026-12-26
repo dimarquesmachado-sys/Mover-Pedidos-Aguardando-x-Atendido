@@ -74,7 +74,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
 - **O que subir:** o zip do portal (Gestão de pedidos → Relatório vendas), um por mês, inteiro. Dentro vêm o CSV dos pedidos (os valores) e o dos pacotes (é ele que
   diz o que foi cancelado). O mês é o da compra.
 - **O que acontece:** o arquivo fica guardado e os valores de cada pedido entram no cofre (`lib/magalu-financeiro-cofre`), pela peça `lib/magalu-relatorio-portal`, no
-  envio ou ao abrir a tela. O que já estava guardado antes desta peça também é lido. Mandar de novo não duplica.
+  envio ou ao abrir a tela. O que já estava guardado antes desta peça também é lido. Mandar de novo não duplica, e a mensagem do envio fala do
+  arquivo que a pessoa subiu, pelo nome: repetido, ou guardado com quantas vendas entraram e quantas mudaram.
 - **A prova:** itens − serviços − tarifa − descontos = líquido do relatório, pedido a pedido. O que não fecha fica de fora e a tela diz quantos.
 - **O desconto da vitrine** entra separado: o que a LOJA paga e o que o MAGALU paga (`desconto_loja`, `desconto_magalu`). Nenhuma margem usa isso ainda: falta o extrato do
   Magalu Pay dizer se a parte do Magalu volta pra loja.
