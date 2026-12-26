@@ -31,8 +31,8 @@
   {
    "nome": "tolerancia de um real",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "- liquido) <= 1;",
-   "para": "- liquido) <= 100;"
+   "de": "Math.abs(falta) <= 1;",
+   "para": "Math.abs(falta) <= 100;"
   },
   {
    "nome": "sinal trocado passa",
@@ -151,8 +151,8 @@
   {
    "nome": "tela cala o que ficou de fora",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "(m.nao_fecham ? t(",
-   "para": "(false ? t("
+   "de": "(m.nao_fecham ? '<details>",
+   "para": "(false ? '<details>"
   },
   {
    "nome": "a dona do arquivo so pelos que fecham",
@@ -195,6 +195,30 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "doNovo && c !== 'dia' && ",
    "para": "doNovo && "
+  },
+  {
+   "nome": "o aviso do nome volta no relatorio do portal",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome.length && !doPortal && (",
+   "para": "doNome.length && ("
+  },
+  {
+   "nome": "arquivo vazio com o erro de tipo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  if (!conteudo || !conteudo.length) return nao(400, 'veio vazio (no relatório de um mês sem venda é assim mesmo)');\n",
+   "para": ""
+  },
+  {
+   "nome": "a tela nao diz quanto falta",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "falta: falta === null ? null : falta / 100",
+   "para": "falta: null"
+  },
+  {
+   "nome": "a tela nao diz de qual zip",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "Object.assign(x, { veio: a.name })",
+   "para": "x"
   }
  ]
 }

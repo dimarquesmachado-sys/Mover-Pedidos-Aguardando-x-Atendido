@@ -1,39 +1,212 @@
 {
  "origem": "A tarifa do canal pela regra oficial (24/12/2026): Shopee e TikTok conferidos ao centavo contra vendas reais — a 1ª peça da calculadora de margem da Esteira",
- "testes": ["scripts/teste-tarifa-canal-regra.js"],
+ "testes": [
+  "scripts/teste-tarifa-canal-regra.js"
+ ],
  "mutacoes": [
-  { "nome": "Shopee: o percentual da 1ª faixa muda", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }", "para": "{ abaixo_de: 80, pct: 18, fixo_item: 4.5 }" },
-  { "nome": "Shopee: o fixo volta pra R$ 4,00", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }", "para": "{ abaixo_de: 80, pct: 20, fixo_item: 4 }" },
-  { "nome": "Shopee: a 1ª faixa vai até 80 inclusive", "arquivo": "lib/tarifa-canal-regra.js", "de": "f.abaixo_de == null || pc < _c(f.abaixo_de)", "para": "f.abaixo_de == null || pc <= _c(f.abaixo_de)" },
-  { "nome": "Shopee: a faixa de 100 a 200 usa o fixo errado", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: 200, pct: 14, fixo_item: 20 }", "para": "{ abaixo_de: 200, pct: 14, fixo_item: 26 }" },
-  { "nome": "Shopee: a última faixa muda o fixo", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: null, pct: 14, fixo_item: 26 }", "para": "{ abaixo_de: null, pct: 14, fixo_item: 20 }" },
-  { "nome": "Shopee: a faixa de 80 a 100 some", "arquivo": "lib/tarifa-canal-regra.js", "de": "      { abaixo_de: 100, pct: 14, fixo_item: 16 },\n", "para": "" },
-  { "nome": "Shopee: o seguro de envio da loja que tem some", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (x.seguro_envio === true) { partes.push", "para": "if (false) { partes.push" },
-  { "nome": "Shopee: o seguro de envio vira por item", "arquivo": "lib/tarifa-canal-regra.js", "de": "soma += _c(r.seguro_envio_por_pedido); }", "para": "soma += _c(r.seguro_envio_por_pedido) * un; }" },
-  { "nome": "o seguro de envio entra em toda loja (o erro de 24/12: a Girassol não tem)", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (x.seguro_envio === true) { partes.push", "para": "if (true) { partes.push" },
-  { "nome": "qualquer valor liga o seguro de envio", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (x.seguro_envio === true) { partes.push", "para": "if (x.seguro_envio) { partes.push" },
-  { "nome": "o seguro fora da conta não é avisado", "arquivo": "lib/tarifa-canal-regra.js", "de": "    else naoInclui.push('seguro de envio do vendedor", "para": "    else [].push('seguro de envio do vendedor" },
-  { "nome": "o fixo por item não multiplica pelas unidades", "arquivo": "lib/tarifa-canal-regra.js", "de": "let soma = pctC + fixoItemC * un;", "para": "let soma = pctC + fixoItemC;" },
-  { "nome": "o percentual é só de uma unidade", "arquivo": "lib/tarifa-canal-regra.js", "de": "const total = pc * un;", "para": "const total = pc;" },
-  { "nome": "Shopee: a metade do preço abaixo de R$ 9 some", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (r.fixo_metade_abaixo_de != null && pc < _c(r.fixo_metade_abaixo_de)) {", "para": "if (false) {" },
-  { "nome": "Shopee: a metade do preço vale em R$ 9 também", "arquivo": "lib/tarifa-canal-regra.js", "de": "pc < _c(r.fixo_metade_abaixo_de)) {", "para": "pc <= _c(r.fixo_metade_abaixo_de)) {" },
-  { "nome": "Shopee: abaixo de R$ 9 sem avisar que não foi conferido", "arquivo": "lib/tarifa-canal-regra.js", "de": "    avisos.push('abaixo de R$ '", "para": "    [].push('abaixo de R$ '" },
-  { "nome": "TikTok: a taxa do programa de envio some", "arquivo": "lib/tarifa-canal-regra.js", "de": "    soma += envC;", "para": "    soma += 0;" },
-  { "nome": "TikTok: a taxa de envio muda de percentual", "arquivo": "lib/tarifa-canal-regra.js", "de": "    envio_pct: 6, ", "para": "    envio_pct: 5, " },
-  { "nome": "TikTok: a virada de faixa sai de R$ 50", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: 50, pct: 10, fixo_item: 4 }", "para": "{ abaixo_de: 60, pct: 10, fixo_item: 4 }" },
-  { "nome": "TikTok: o fixo da faixa de cima muda", "arquivo": "lib/tarifa-canal-regra.js", "de": "{ abaixo_de: null, pct: 6, fixo_item: 6 }", "para": "{ abaixo_de: null, pct: 6, fixo_item: 4 }" },
-  { "nome": "TikTok: o teto do envio some", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (tetoC != null && envC > tetoC) { envC = tetoC;", "para": "if (tetoC != null && envC > tetoC) {" },
-  { "nome": "TikTok: o teto do envio não é por item", "arquivo": "lib/tarifa-canal-regra.js", "de": "_c(r.envio_teto_item) * un : null", "para": "_c(r.envio_teto_item) : null" },
-  { "nome": "TikTok: o teto decide sem avisar", "arquivo": "lib/tarifa-canal-regra.js", "de": "envC = tetoC; avisos.push(", "para": "envC = tetoC; [].push(" },
-  { "nome": "dia anterior à vigência ganha a regra de hoje", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (r.desde <= d && (!achada", "para": "if ((!achada" },
-  { "nome": "a vigência que vale é a mais antiga", "arquivo": "lib/tarifa-canal-regra.js", "de": "r.desde > achada.desde)) achada = r;", "para": "r.desde < achada.desde)) achada = r;" },
-  { "nome": "dia mal escrito ganha regra", "arquivo": "lib/tarifa-canal-regra.js", "de": "  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)) return null;\n", "para": "" },
-  { "nome": "preço zero ou negativo vira número", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (preco == null || !(preco > 0)) return", "para": "if (preco == null) return" },
-  { "nome": "preço em texto é aceito", "arquivo": "lib/tarifa-canal-regra.js", "de": "(typeof x.preco === 'number' && isFinite(x.preco)) ? x.preco : null", "para": "isFinite(Number(x.preco)) && x.preco != null ? Number(x.preco) : null" },
-  { "nome": "unidades quebradas são aceitas", "arquivo": "lib/tarifa-canal-regra.js", "de": "if (!Number.isInteger(un) || un < 1) return", "para": "if (!(un >= 1)) return" },
-  { "nome": "a resposta entrega a lista da regra", "arquivo": "lib/tarifa-canal-regra.js", "de": "const naoInclui = r.nao_inclui.slice();", "para": "const naoInclui = r.nao_inclui;" },
-  { "nome": "o percentual do valor é sobre uma unidade", "arquivo": "lib/tarifa-canal-regra.js", "de": "pct_do_valor: Math.round(soma / total * 1000) / 10", "para": "pct_do_valor: Math.round(soma / (total * un) * 1000) / 10" },
-  { "nome": "por unidade devolve o total", "arquivo": "lib/tarifa-canal-regra.js", "de": "por_unidade: _r(Math.round(soma / un))", "para": "por_unidade: _r(Math.round(soma))" },
-  { "nome": "o preço de referência some", "arquivo": "lib/tarifa-canal-regra.js", "de": "partes, preco_ref: _r(pc), unidades: un", "para": "partes, preco_ref: null, unidades: un" }
+  {
+   "nome": "Shopee: o percentual da 1ª faixa muda",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }",
+   "para": "{ abaixo_de: 80, pct: 18, fixo_item: 4.5 }"
+  },
+  {
+   "nome": "Shopee: o fixo volta pra R$ 4,00",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: 80, pct: 20, fixo_item: 4.5 }",
+   "para": "{ abaixo_de: 80, pct: 20, fixo_item: 4 }"
+  },
+  {
+   "nome": "Shopee: a 1ª faixa vai até 80 inclusive",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "f.abaixo_de == null || pc < _c(f.abaixo_de)",
+   "para": "f.abaixo_de == null || pc <= _c(f.abaixo_de)"
+  },
+  {
+   "nome": "Shopee: a faixa de 100 a 200 usa o fixo errado",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: 200, pct: 14, fixo_item: 20 }",
+   "para": "{ abaixo_de: 200, pct: 14, fixo_item: 26 }"
+  },
+  {
+   "nome": "Shopee: a última faixa muda o fixo",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: null, pct: 14, fixo_item: 26 }",
+   "para": "{ abaixo_de: null, pct: 14, fixo_item: 20 }"
+  },
+  {
+   "nome": "Shopee: a faixa de 80 a 100 some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "      { abaixo_de: 100, pct: 14, fixo_item: 16 },\n",
+   "para": ""
+  },
+  {
+   "nome": "Shopee: o seguro de envio da loja que tem some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (x.seguro_envio === true) { partes.push",
+   "para": "if (false) { partes.push"
+  },
+  {
+   "nome": "Shopee: o seguro de envio vira por item",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "soma += _c(r.seguro_envio_por_pedido); }",
+   "para": "soma += _c(r.seguro_envio_por_pedido) * un; }"
+  },
+  {
+   "nome": "o seguro de envio entra em toda loja (o erro de 24/12: a Girassol não tem)",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (x.seguro_envio === true) { partes.push",
+   "para": "if (true) { partes.push"
+  },
+  {
+   "nome": "qualquer valor liga o seguro de envio",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (x.seguro_envio === true) { partes.push",
+   "para": "if (x.seguro_envio) { partes.push"
+  },
+  {
+   "nome": "o seguro fora da conta não é avisado",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "    else naoInclui.push('seguro de envio do vendedor",
+   "para": "    else [].push('seguro de envio do vendedor"
+  },
+  {
+   "nome": "o fixo por item não multiplica pelas unidades",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "let soma = pctC + fixoItemC * un;",
+   "para": "let soma = pctC + fixoItemC;"
+  },
+  {
+   "nome": "o percentual é só de uma unidade",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "const total = pc * un;",
+   "para": "const total = pc;"
+  },
+  {
+   "nome": "Shopee: a metade do preço abaixo de R$ 9 some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (r.fixo_metade_abaixo_de != null && pc < _c(r.fixo_metade_abaixo_de)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "Shopee: a metade do preço vale em R$ 9 também",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "pc < _c(r.fixo_metade_abaixo_de)) {",
+   "para": "pc <= _c(r.fixo_metade_abaixo_de)) {"
+  },
+  {
+   "nome": "Shopee: abaixo de R$ 9 sem avisar que não foi conferido",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "    avisos.push('abaixo de R$ '",
+   "para": "    [].push('abaixo de R$ '"
+  },
+  {
+   "nome": "TikTok: a taxa do programa de envio some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "    soma += envC;",
+   "para": "    soma += 0;"
+  },
+  {
+   "nome": "TikTok: a taxa de envio muda de percentual",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "    envio_pct: 6, ",
+   "para": "    envio_pct: 5, "
+  },
+  {
+   "nome": "TikTok: a virada de faixa sai de R$ 50",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: 50, pct: 10, fixo_item: 4 }",
+   "para": "{ abaixo_de: 60, pct: 10, fixo_item: 4 }"
+  },
+  {
+   "nome": "TikTok: o fixo da faixa de cima muda",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "{ abaixo_de: null, pct: 6, fixo_item: 6 }",
+   "para": "{ abaixo_de: null, pct: 6, fixo_item: 4 }"
+  },
+  {
+   "nome": "TikTok: o teto do envio some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (tetoC != null && envC > tetoC) { envC = tetoC;",
+   "para": "if (tetoC != null && envC > tetoC) {"
+  },
+  {
+   "nome": "TikTok: o teto do envio não é por item",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "_c(r.envio_teto_item) * un : null",
+   "para": "_c(r.envio_teto_item) : null"
+  },
+  {
+   "nome": "TikTok: o teto decide sem avisar",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "envC = tetoC; avisos.push(",
+   "para": "envC = tetoC; [].push("
+  },
+  {
+   "nome": "dia anterior à vigência ganha a regra de hoje",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (r.desde <= d && (!achada",
+   "para": "if ((!achada"
+  },
+  {
+   "nome": "a vigência que vale é a mais antiga",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "r.desde > achada.desde)) achada = r;",
+   "para": "r.desde < achada.desde)) achada = r;"
+  },
+  {
+   "nome": "dia mal escrito ganha regra",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "preço zero ou negativo vira número",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (preco == null || !(preco > 0)) return",
+   "para": "if (preco == null) return"
+  },
+  {
+   "nome": "preço em texto é aceito",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "(typeof x.preco === 'number' && isFinite(x.preco)) ? x.preco : null",
+   "para": "isFinite(Number(x.preco)) && x.preco != null ? Number(x.preco) : null"
+  },
+  {
+   "nome": "unidades quebradas são aceitas",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "if (!Number.isInteger(un) || un < 1) return",
+   "para": "if (!(un >= 1)) return"
+  },
+  {
+   "nome": "a resposta entrega a lista da regra",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "const naoInclui = r.nao_inclui.slice();",
+   "para": "const naoInclui = r.nao_inclui;"
+  },
+  {
+   "nome": "o percentual do valor é sobre uma unidade",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "pct_do_valor: Math.round(soma / total * 1000) / 10",
+   "para": "pct_do_valor: Math.round(soma / (total * un) * 1000) / 10"
+  },
+  {
+   "nome": "por unidade devolve o total",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "por_unidade: _r(Math.round(soma / un))",
+   "para": "por_unidade: _r(Math.round(soma))"
+  },
+  {
+   "nome": "o preço de referência some",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "faixa: textoDaFaixa(r.faixas, faixa), preco_ref: _r(pc)",
+   "para": "faixa: textoDaFaixa(r.faixas, faixa), preco_ref: null"
+  },
+  {
+   "nome": "a faixa escrita termina onde a outra começa",
+   "arquivo": "lib/tarifa-canal-regra.js",
+   "de": "_r(_c(f.abaixo_de) - 1)",
+   "para": "f.abaixo_de"
+  }
  ]
 }

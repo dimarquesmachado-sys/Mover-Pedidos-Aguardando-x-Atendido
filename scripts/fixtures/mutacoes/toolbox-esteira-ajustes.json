@@ -19,7 +19,7 @@
   {
    "nome": "a3 a versão não sobe",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.43\"",
+   "de": "\"version\": \"2.1.44\"",
    "para": "\"version\": \"2.1.35\""
   },
   {
@@ -127,8 +127,8 @@
   {
    "nome": "a21 o reajuste nasce com 5",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "value=\"\" placeholder=\"0\" style=\"' + inpStyle + ';width:62px\">' +",
-   "para": "value=\"5\" placeholder=\"0\" style=\"' + inpStyle + ';width:62px\">' +"
+   "de": "value=\"\" title=\"Quanto subir",
+   "para": "value=\"5\" title=\"Quanto subir"
   },
   {
    "nome": "a22 o reajuste começa em %",

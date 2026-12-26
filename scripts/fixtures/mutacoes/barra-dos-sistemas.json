@@ -1,0 +1,86 @@
+{
+ "origem": "25/12/2026 — a barra dos sistemas, uma só em todas as telas do admin (o dono: 'esses sites todos compartilhassem os mesmos botões de levar pra um e outro lugar. Todos levando pra todos lugares')",
+ "testes": [
+  "scripts/teste-barra-dos-sistemas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a barra sem o DRE",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (e.dre) l.push(",
+   "para": "    if (false) l.push("
+  },
+  {
+   "nome": "a GOOD ganha DRE sem ter",
+   "arquivo": "public/comum/nav.js",
+   "de": "prefixo: '/good-checkout-offline', dre: false",
+   "para": "prefixo: '/good-checkout-offline', dre: true"
+  },
+  {
+   "nome": "a ficha muda e a barra nao acompanha",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "dre: h.dre !== false,",
+   "para": "dre: true,"
+  },
+  {
+   "nome": "as outras empresas somem",
+   "arquivo": "public/comum/nav.js",
+   "de": "    outras.forEach(function (e) { bar.appendChild(menu(",
+   "para": "    [].forEach(function (e) { bar.appendChild(menu("
+  },
+  {
+   "nome": "o celular sem os das tres",
+   "arquivo": "public/comum/nav.js",
+   "de": "comuns.forEach(function (p) { lista.push(botao(p, '', aquiComum)); });",
+   "para": ""
+  },
+  {
+   "nome": "o celular so com a empresa da tela",
+   "arquivo": "public/comum/nav.js",
+   "de": "(minha ? [minha] : []).concat(outras).forEach",
+   "para": "(minha ? [minha] : outras).forEach"
+  },
+  {
+   "nome": "a tela de dentro perde o caminho pra inicial",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (!la || aqui.dentro) {",
+   "para": "    if (!la) {"
+  },
+  {
+   "nome": "o Financeiro nao acende o DRE",
+   "arquivo": "public/comum/nav.js",
+   "de": "dre: /^\\/(dre|financas)(-|$)/",
+   "para": "dre: /^\\/(dre)(-|$)/"
+  },
+  {
+   "nome": "do Devolucoes o link fica no servidor errado",
+   "arquivo": "public/comum/nav.js",
+   "de": "      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];\n      if (p[1].indexOf('http') === 0 && p",
+   "para": "      el.href = p[1];\n      if (p[1].indexOf('http') === 0 && p"
+  },
+  {
+   "nome": "o Devolucoes da Girassol se diz GOOD",
+   "arquivo": "public/comum/nav.js",
+   "de": ": /^\\/girassol(\\/|$)/.test(aqui) ? 'Girassol' : 'GOOD'",
+   "para": ": 'GOOD'"
+  },
+  {
+   "nome": "o DRE sem a barra",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "require('./barra-dos-sistemas').comBarra(require(tela).renderizar(marca))",
+   "para": "require(tela).renderizar(marca)"
+  },
+  {
+   "nome": "a barra duas vezes",
+   "arquivo": "lib/checkout/barra-dos-sistemas.js",
+   "de": "if (h.includes('/comum/nav.js')) return h;",
+   "para": ""
+  },
+  {
+   "nome": "a barra no meio do script",
+   "arquivo": "lib/checkout/barra-dos-sistemas.js",
+   "de": "h.indexOf('</head>')",
+   "para": "h.lastIndexOf('</head>')"
+  }
+ ]
+}
