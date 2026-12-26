@@ -14,13 +14,13 @@
     {
       "nome": "p2 lê de novo o dia já gravado",
       "arquivo": "lib/ml-promocoes-leitura.js",
-      "de": "if (fs.existsSync(arq)) return { pulado: true, dia };",
+      "de": "if (x.refazer !== true && fs.existsSync(arq)) return { pulado: true, dia };",
       "para": "if (false) return { pulado: true, dia };"
     },
     {
       "nome": "p3 tenta de novo o dia que falhou",
       "arquivo": "lib/ml-promocoes-leitura.js",
-      "de": "  if (fs.existsSync(arqTent)) {",
+      "de": "  if (x.refazer !== true && fs.existsSync(arqTent)) {",
       "para": "  if (false) {"
     },
     {
@@ -82,6 +82,42 @@
       "arquivo": "lib/ml-promocoes-leitura.js",
       "de": "          if (total != null) throw new ErroPromo('NAO_SEI', 'a promoção ' + p.id + ' parou em '",
       "para": "          if (false) throw new ErroPromo('NAO_SEI', 'a promoção ' + p.id + ' parou em '"
+    },
+    {
+      "nome": "p20 a foto refeita ignora o pedido",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (x.refazer !== true && fs.existsSync(arq)) return",
+      "para": "if (fs.existsSync(arq)) return"
+    },
+    {
+      "nome": "p21 duas leituras juntas",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (_rodando.has(chave)) throw",
+      "para": "if (false) throw"
+    },
+    {
+      "nome": "p22 a cortada espera 10 minutos",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "fez = t && (t.erro || (foto && foto.dia === t.dia));",
+      "para": "fez = t;"
+    },
+    {
+      "nome": "p23 sem o intervalo",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "< REPETIR_MS ? 'acabou",
+      "para": "< 0 ? 'acabou"
+    },
+    {
+      "nome": "p24 trava a vez depois da falha",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "  } finally { _rodando.delete(chave); }",
+      "para": "  } finally { }"
+    },
+    {
+      "nome": "p25 a leitura aberta a qualquer um",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "p === PREFIXO + '/agentes-promo-ler') {\n      if (!adm)",
+      "para": "p === PREFIXO + '/agentes-promo-ler') {\n      if (false)"
     }
   ]
 }

@@ -160,6 +160,18 @@
    "arquivo": "lib/ml-promocoes-envio.js",
    "de": "naoFoi(o, v, envio, st, agora, st.erro); })",
    "para": "})"
+  },
+  {
+   "nome": "w27 desiste cedo de conferir",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "ESPERAS = [1500, 4000, 10000, 20000]",
+   "para": "ESPERAS = [1500, 4000]"
+  },
+  {
+   "nome": "w28 a linha cortada engole a próxima",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(n && b[0] !== 10 ? '\\n' : '') + ",
+   "para": ""
   }
  ]
 }
