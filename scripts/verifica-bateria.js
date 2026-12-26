@@ -36,7 +36,9 @@ function gruposAbertos(arquivo) {
   return [...abertos];
 }
 function matarGrupo(filho) {
-  const mata = (pid) => { try { process.kill(-pid, 'SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ } };
+  /* morto, sai da lista de TODOS os níveis de cima na mesma hora (Codex #1898, 2ª): o dono que daria a baixa pode ter morrido junto, e o
+     número que ficasse lá podia, mais tarde, ser de outro processo */
+  const mata = (pid) => { try { process.kill(-pid, 'SIGKILL'); } catch (e) { /* ESRCH: já saíram todos */ } anotar(filho.deCima || [], '-' + pid); };
   if (!GRUPO || !filho.pid) { try { filho.kill('SIGKILL'); } catch (e) { /* já saiu */ } return; }
   mata(filho.pid);   /* primeiro o dono: morto, não abre mais ninguém — e a lista lida a seguir está completa */
   for (const pid of gruposAbertos(filho.arquivoGrupos)) mata(pid);
@@ -50,8 +52,7 @@ function rodarUm(item, prazoMs) {
     const deCima = arquivosDeCima(), grupos = tmp + '.grupos';
     const env = Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, BATERIA_GRUPOS: deCima.concat(grupos).join(path.delimiter) });
     const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
-    filho.arquivoGrupos = grupos; vivos.add(filho); if (GRUPO && filho.pid) anotar(deCima, '+' + filho.pid);
-    const acabou = () => { vivos.delete(filho); if (GRUPO && filho.pid) anotar(deCima, '-' + filho.pid); };
+    filho.arquivoGrupos = grupos; filho.deCima = deCima; vivos.add(filho); if (GRUPO && filho.pid) anotar(deCima, '+' + filho.pid);
     let saida = '', estourou = false;
     const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
@@ -59,9 +60,9 @@ function rodarUm(item, prazoMs) {
     /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
     const limpa = () => { try { fs.rmSync(grupos, { force: true }); fs.rmSync(tmp, { recursive: true, force: true }); return ''; } catch (e) { return '\n(não consegui apagar a pasta temporária ' + tmp + ': ' + e.message + ')'; } };
     /* o teste terminou (sozinho ou parado no prazo): o que ele deixou aberto sai antes de esperar a saída dele fechar (o `close` só vem quando ninguém mais a segura) */
-    filho.on('exit', () => matarGrupo(filho));
-    filho.on('error', (e) => { clearTimeout(prazo); acabou(); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
-    filho.on('close', (codigo) => { clearTimeout(prazo); acabou(); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
+    filho.on('exit', () => { vivos.delete(filho); matarGrupo(filho); });   /* fora dos vivos: a interrupção não mata de novo um número já solto */
+    filho.on('error', (e) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
+    filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
   });
 }
 

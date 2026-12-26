@@ -115,6 +115,15 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         try { for (const p of dentro) assert.ok(await sumiu(p), como + ': parada a bateria de fora, o processo de dentro (' + p + ') continua vivo'); }
         finally { for (const p of dentro) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
       } }
+    /* Codex #1898 (2ª): a de dentro para no prazo e a de cima SEGUE — os grupos mortos à força saem da lista de cima */
+    { const cima = path.join(tmp, 'cima.grupos'), antesG = process.env.BATERIA_GRUPOS, f = [];
+      const pidsDe = (x) => fs.readFileSync(x, 'utf8').split('\n').filter((l) => l[0] === '+').length;
+      fs.writeFileSync(path.join(tmp, 'teste-q2.js'), 'setInterval(()=>{},1000);');
+      fs.writeFileSync(path.join(tmp, 'teste-q1.js'), "require(" + JSON.stringify(path.join(__dirname, 'verifica-bateria.js')) + ").rodarBateria([{dir:" + JSON.stringify(tmp) + ",nome:'teste-q2.js'}],{n:1,prazoMs:60000,log(){},falha(){}});");
+      try { process.env.BATERIA_GRUPOS = cima; await B.rodarBateria([{ dir: tmp, nome: 'teste-q1.js' }], { n: 1, prazoMs: 1500, log: () => {}, falha: (m) => f.push(m) }); }
+      finally { if (antesG === undefined) delete process.env.BATERIA_GRUPOS; else process.env.BATERIA_GRUPOS = antesG; }
+      assert.deepStrictEqual([f.length, pidsDe(cima)], [1, 2], 'a de dentro abriu dois grupos (ela e o teste dela) e estourou o prazo');
+      assert.deepStrictEqual(B.gruposAbertos(cima), [], 'grupo morto à força ficou na lista de cima: ' + JSON.stringify(fs.readFileSync(cima, 'utf8'))); }
     /* a lista: quem terminou sai dela (o número do processo pode voltar em outro) */
     { const arq = path.join(tmp, 'lista.grupos'); fs.writeFileSync(arq, '+11\n+12\n-11\nlixo\n+13'); assert.deepStrictEqual(B.gruposAbertos(arq), [12, 13]); assert.deepStrictEqual(B.gruposAbertos(arq + '.nao-existe'), []);
       const antesG = process.env.BATERIA_GRUPOS, meu = path.join(tmp, 'meu.grupos'); fs.writeFileSync(path.join(tmp, 'teste-rapido.js'), '');

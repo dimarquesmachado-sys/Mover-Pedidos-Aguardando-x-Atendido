@@ -79,8 +79,8 @@
   {
    "nome": "o que o teste esqueceu aberto fica",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "filho.on('exit', () => matarGrupo(filho));",
-   "para": ""
+   "de": "vivos.delete(filho); matarGrupo(filho); }",
+   "para": "vivos.delete(filho); }"
   },
   {
    "nome": "interrompida, deixa os testes vivos",
@@ -109,8 +109,14 @@
   {
    "nome": "quem terminou fica na lista",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "anotar(deCima, '-' + filho.pid);",
-   "para": ";"
+   "de": "anotar(filho.deCima || [], '-' + pid);",
+   "para": ""
+  },
+  {
+   "nome": "os de dentro mortos à força ficam na lista de cima",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "anotar(filho.deCima || [], '-' + pid);",
+   "para": "if (pid === filho.pid) anotar(filho.deCima || [], '-' + pid);"
   }
  ]
 }
