@@ -61,6 +61,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     assert.ok(pastas.length === 2 && pastas[0] !== pastas[1] && pastas.every((p) => p !== os.tmpdir() && path.basename(p).startsWith('bateria-')), 'cada teste com a pasta dele: ' + pastas.join(', '));
     assert.ok(pastas.every((p) => !fs.existsSync(p)), 'a pasta do teste fica pra trás depois dele'); }
   /* 25/12: o grupo — o que o teste abriu sai com ele. O "servidor" de mentira herda a saída do teste (é o caso que prendia a bateria) */
+  const TEM_PROC = fs.existsSync('/proc/self/environ');   /* sem ele (macOS) a peça para só o grupo do teste: achar quem se separou não se cobra lá */
   if (process.platform !== 'win32') {
     const { spawn } = require('child_process');
     const vive = (pid) => { try { process.kill(pid, 0); } catch (e) { return false; }
@@ -93,7 +94,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     try { mae.kill('SIGTERM'); assert.strictEqual(await saiu, 143, 'interrompida: tem que sair dizendo que foi (143)'); assert.ok(await sumiu(g3), 'a bateria interrompida deixou o servidor do teste vivo'); }
     finally { try { process.kill(g3, 'SIGKILL'); } catch (e) { /* já saiu */ } }
     /* Codex #1898: bateria dentro de bateria (duas camadas) — parada a de fora, no prazo ou interrompida, ninguém de dentro fica vivo */
-    { const bat = JSON.stringify(path.join(__dirname, 'verifica-bateria.js'));
+    if (TEM_PROC) { const bat = JSON.stringify(path.join(__dirname, 'verifica-bateria.js'));
       const camada = (arq, dentro) => fs.writeFileSync(path.join(tmp, arq), "require(" + bat + ").rodarBateria([{dir:" + JSON.stringify(tmp) + ",nome:" + JSON.stringify(dentro) + "}],{n:1,prazoMs:60000,log(){},falha(){}});");
       const pronto = async (arq) => { for (let i = 0; i < 300 && !(fs.existsSync(path.join(tmp, arq)) && pidDe(arq)); i++) await new Promise((r) => setTimeout(r, 20)); return pidDe(arq); };
       for (const [k, como] of [['p', 'prazo'], ['s', 'sinal']]) {
@@ -116,12 +117,12 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
         finally { for (const p of dentro) { try { process.kill(p, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
       } }
     /* Codex #1898 (3ª): quem se separou do grupo sem passar pela bateria também sai: vale a marca do ambiente, não um registro */
-    { fs.writeFileSync(path.join(tmp, 'teste-m1.js'), "const cp=require('child_process');const c=cp.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:true});c.unref();require('fs').writeFileSync(" + JSON.stringify(path.join(tmp, 'm1.pid')) + ",String(c.pid));process.exit(0);");
+    if (TEM_PROC) { fs.writeFileSync(path.join(tmp, 'teste-m1.js'), "const cp=require('child_process');const c=cp.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:true});c.unref();require('fs').writeFileSync(" + JSON.stringify(path.join(tmp, 'm1.pid')) + ",String(c.pid));process.exit(0);");
       const f = []; await B.rodarBateria([{ dir: tmp, nome: 'teste-m1.js' }], { n: 1, prazoMs: 5000, log: () => {}, falha: (m) => f.push(m) });
       const m1 = pidDe('m1.pid');
       try { assert.deepStrictEqual(f, []); assert.ok(await sumiu(m1), 'o processo em grupo próprio continua vivo'); } finally { try { process.kill(m1, 'SIGKILL'); } catch (e) { /* já saiu */ } } }
     /* a marca é a de CADA teste: parar um não para o vizinho, nem quem tem a marca parecida */
-    { const solto = (v) => spawn(process.execPath, ['-e', "console.log('no ar');setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'], detached: true, env: Object.assign({}, process.env, { BATERIA_TESTE: v }) });
+    if (TEM_PROC) { const solto = (v) => spawn(process.execPath, ['-e', "console.log('no ar');setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'], detached: true, env: Object.assign({}, process.env, { BATERIA_TESTE: v }) });
       const base = 'm' + process.pid + '-', a = solto(base + 'cima:' + base + '1:' + base + 'dentro'), b = solto(base + 'cima:' + base + '10');
       try { await Promise.all([a, b].map((x) => new Promise((r) => x.stdout.once('data', r))));
         assert.deepStrictEqual([B.gruposDaMarca(base + '1'), B.gruposDaMarca(base + '10'), B.gruposDaMarca(base + 'cima').length, B.gruposDaMarca(base + 'nenhuma')], [[a.pid], [b.pid], 2, []]); }
@@ -131,6 +132,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   /* o verifica usa a peça */
   const v = fs.readFileSync(path.join(__dirname, 'verifica.js'), 'utf8');
   assert.ok(v.includes("await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });") && !/execFileSync\(process\.execPath, \[path\.join\(item\.dir/.test(v), 'o verifica roda a bateria pela peça');
+  if (!TEM_PROC) console.log('⚠ sem /proc nesta máquina: a parte de achar quem se separou do grupo NÃO foi conferida (no CI, Linux, é)');
   _fim = true;
   console.log('ok — a bateria do verifica: dois testes de cada vez (um processo cada, nunca mais que n), o resultado na ordem da lista, o vermelho, a dependência que falta e o prazo estourado; o que o teste abriu sai com ele; VERIFICA_PARALELO=1 é o um por vez');
 })().catch((e) => { console.error(e); process.exit(1); });
