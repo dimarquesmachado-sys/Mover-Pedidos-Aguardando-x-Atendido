@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="AMBTotal">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/comum/chart-4.4.1.umd.js"></script>
 <style>
   :root{
     --bg:#0a0e1a; --bg2:#0d1326; --card:#131a30; --card2:#182138;
@@ -291,7 +291,7 @@
   /* 25/12 (o dono: "Sempre mesmos links botoes desktop e celular"): no celular os MESMOS botões ficam na 1ª linha da página, logo abaixo do
      alto grudado (.atCel) — à vista ao abrir, e rolam junto com a página em vez de tomar a tela. As regras vêm DEPOIS da de cima, senão não valem */
   .atCel{display:none}
-  @media(max-width:720px){ .hlinks .btnAtalho{display:none} .atCel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0} .atCel:empty{display:none} .atCel .btnAtalho{padding:7px 9px} }
+  @media(max-width:760px){ .hlinks .btnAtalho{display:none} .atCel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0} .atCel:empty{display:none} .atCel .btnAtalho{padding:7px 9px} }
   /* indicador de cobertura: destaque roxo, colado no "← checkout" */
   #coverTopo .covResumo{background:#4c1d95;border:1px solid #6d28d9;color:#ddd6fe;white-space:nowrap}
   #coverTopo .covResumo:hover{background:#5b21b6;border-color:#7c3aed}
@@ -1304,7 +1304,7 @@ async function boot(){
     prepararVendas();
     try{ const rc = await fetch(MOD+'/config-fiscal',{credentials:'same-origin'}); const dc = await rc.json(); if(dc&&dc.config) CFG = { aliquotas: dc.config.aliquotas||{}, taxas: dc.config.taxas||{}, flex: dc.config.flex||{}, ciencia_aliq: dc.config.ciencia_aliq||{}, apuradas: dc.config.apuradas||[], apuradosFabrica: dc.apurados_meses||[] }; }catch(e){}
     try{ const rm = await fetch(MOD+'/config-frete-magalu',{credentials:'same-origin'}); const dm = await rm.json(); if(dm&&dm.config&&dm.config.nivel_desconto) MAG_NIVEL = dm.config.nivel_desconto; }catch(e){}
-    montar();
+    montar(); if (window.navPaineisNoTitulo) window.navPaineisNoTitulo();
   }catch(e){
     $('app').innerHTML = '<div class="loginbox">✗ falha ao carregar: '+esc(e.message)+'<br><br><a href="'+MOD+'/dashboard">tentar de novo</a></div>';
   }
@@ -2009,7 +2009,7 @@ function montar(){
     '</div>'+
   '</div></div>'+
   '<div class="wrap">'+
-      '<div class="atCel">'+atalhosDoTopo()+'</div>'+
+      '<div class="atCel" data-nav-mais>'+atalhosDoTopo()+'</div>'+
       '<div id="avisoAliq"></div><div id="avisoMagalu"></div>'+
       /* Codex + Claude (revisão do #172, item 1): o aviso estava pendurado no secUF, no MEIO da
          página, e o alerta só sai no clique manual — então quem trabalha no topo não via nada.
@@ -2934,7 +2934,8 @@ async function darCienciaAliq(){
 }
 
 function desenharCharts(labels, sPed, sFat){
-  // ── 05/08 (d188): o Chart.js vem de CDN externo (cdnjs, no topo do arquivo). Se ele
+  // ── 26/12: o Chart.js é servido por nós (public/comum): código de fora não roda mais na sessão do admin.
+  // ── 05/08 (d188): ele vinha de CDN externo (cdnjs, no topo do arquivo). Se ele
   // NAO carregar — CDN fora do ar, rede do lugar bloqueando, bloqueador de anuncio — o
   // `new Chart` estourava AQUI e derrubava o resto do render(): Por Canal, Vendas por
   // Estado, Projecao, config, ANALISE DE VENDAS, Previsao e Plano de Compra ficavam em

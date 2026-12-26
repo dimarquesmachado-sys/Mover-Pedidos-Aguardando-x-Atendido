@@ -138,7 +138,8 @@ const SOM_BIPE = "lib/checkout/painel/som-bipe.js";
 export default [
   /* 28/08: as pastas de EXTENSÃO de navegador ficam fora — usam as APIs chrome/browser e rodam
      noutro ambiente; o detector foi desenhado pros .js do servidor e de tela (ver cabeçalho). */
-  { ignores: ["node_modules/**", "**/node_modules/**", "good-toolbox-extensao/**", "toolbox-extensao/**", "shopee-cookies-extensao/**"] },
+  /* 26/12: o Chart.js oficial, servido por nós, é código pronto de fora (UMD: testa module/exports/define). Só ESTE arquivo — scripts/teste-dashboard-sem-script-de-fora.js o confere byte a byte. */
+  { ignores: ["node_modules/**", "**/node_modules/**", "good-toolbox-extensao/**", "toolbox-extensao/**", "shopee-cookies-extensao/**", "public/comum/chart-4.4.1.umd.js"] },
 
   /* servidor. O `ignores` aqui é OBRIGATÓRIO: no eslint os blocos se SOMAM, não se
      substituem. Sem ele, um arquivo de public/ casaria com este bloco também e receberia

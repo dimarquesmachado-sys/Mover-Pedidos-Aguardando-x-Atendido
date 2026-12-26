@@ -336,7 +336,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
         '}',
         '_cel = { k: _k, s: _ab.s };',
         '}',
-        "res.setHeader('Set-Cookie', [SESS_COOKIE + '=' + assinarSessao(nome, undefined, _cel) + '; Path=" + pref + "; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + _so.validadeDoCookie()]",
+        "res.setHeader('Set-Cookie', [SESS_COOKIE + '=' + assinarSessao(nome, undefined, _cel, TAG) + '; Path=" + pref + "; HttpOnly; SameSite=Lax' + (_https ? '; Secure' : '') + '; Max-Age=' + _so.validadeDoCookie()]",
         ".concat(_apNovo ? [_so.cookieDoAparelho(_apNovo, PREFIXO, _https)] : []));"],
       ['if (ops[nome] !== undefined && String(ops[nome]) === senha) {',
         "res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESS_TTL/1000));"]],

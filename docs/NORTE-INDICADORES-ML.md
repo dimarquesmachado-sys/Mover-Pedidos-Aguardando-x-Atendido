@@ -157,22 +157,10 @@ Jodda foi exigida pra conectar; quem usa o conector só lê (toda escrita lá pe
 
 Pra conferir os passos 3 e 4 contra o Jodda no mesmo período e conta.
 
-| Indicador (Jodda) | Valor |
-|---|---|
-| Faturamento Ads | R$ 26.141,70 |
-| Faturamento orgânico (itens com Ads) | R$ 38.716,00 |
-| Faturamento orgânico sem Ads | R$ 11.727,98 |
-| Gasto com Ads | R$ 1.977,49 |
-| Unidades Ads / orgânicas | 203 / 513 |
-| ACOS / TACOS | 7,56% / 2,58% |
-| Lucro pós-Ads / margem pós-Ads | R$ 20.234,57 / 26,42% (27,6% na aba de anúncios patrocinados) |
-| % pedidos cancelados | 6,28% |
-| Faturamento do período (aba Resultados) | R$ 73.677,17 · 671 unidades · 35 anúncios com venda |
-| Campanhas de Ads ativas / investimento / ROAS médio | 4 / R$ 1.820,28 / 14,36x |
-| Anúncios ativos / sem custo / com alerta / pausados | 52 / 52 / 28 / 6 |
-| Full | 4 SKUs, 542 unidades, R$ 18.683,24 em estoque |
+Os valores saíram daqui em 26/12/2026: este repositório é público, e nele não entra faturamento, gasto nem lucro das empresas. Os
+números do Jodda se leem na hora pelo conector dele (`resumo_ads`, `consultar_produtos`), no mesmo período e conta.
 
-Notas pra comparar sem se enganar: o próprio Jodda mostra dois números pra margem pós-Ads (26,42% e 27,6%) e dois pro
-investimento (R$ 1.977,49 no painel, R$ 1.820,28 nas campanhas); os dados de Ads chegam com 1 dia de atraso (o dia
+Notas pra comparar sem se enganar: o próprio Jodda mostra dois números pra margem pós-Ads (no painel e na aba
+de anúncios patrocinados) e dois pro investimento (no painel e nas campanhas); os dados de Ads chegam com 1 dia de atraso (o dia
 anterior depois das 10h30); e o custo no Jodda vem do cadastro DELE ("sem vínculo no cadastro" em todos os anúncios
 patrocinados) — o nosso vem do Bling. Diferença de custo explica diferença de lucro.

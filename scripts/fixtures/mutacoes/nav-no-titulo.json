@@ -1,0 +1,51 @@
+{
+ "origem": "O Mais e o aviso ao lado do título; um card por produto (26/12/2026)",
+ "testes": [
+  "scripts/teste-nav-no-titulo.js",
+  "scripts/teste-ml-promocoes-filtros.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "no celular fica na barra",
+   "arquivo": "public/comum/nav.js",
+   "de": "var de = estreita.matches ? bar : noTitulo, pra = estreita.matches ? noTitulo : bar",
+   "para": "var de = noTitulo, pra = bar"
+  },
+  {
+   "nome": "o aviso que chega depois não acompanha",
+   "arquivo": "public/comum/nav.js",
+   "de": "bar.appendChild(av); arrumar(bar);",
+   "para": "bar.appendChild(av);"
+  },
+  {
+   "nome": "o estoquista herda o menu do admin",
+   "arquivo": "public/comum/nav.js",
+   "de": "if (noTitulo && noTitulo.parentNode) noTitulo.parentNode.removeChild(noTitulo);",
+   "para": ""
+  },
+  {
+   "nome": "o menu no título não fecha com o toque fora",
+   "arquivo": "public/comum/nav.js",
+   "de": "[bar, noTitulo].forEach(function (o)",
+   "para": "[bar].forEach(function (o)"
+  },
+  {
+   "nome": "chamar de novo repete o menu",
+   "arquivo": "public/comum/nav.js",
+   "de": " || (noTitulo && document.contains(noTitulo))",
+   "para": ""
+  },
+  {
+   "nome": "o produto de um anúncio só sem card",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "promo.grupos.map((g) => '<div class=\"sku\">",
+   "para": "promo.grupos.map((g) => '<div class=\"' + (g.length > 1 ? 'sku' : 'so') + '\">"
+  },
+  {
+   "nome": "o produto sem SKU com a faixa vazia",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " || 'Sem SKU')",
+   "para": ")"
+  }
+ ]
+}
