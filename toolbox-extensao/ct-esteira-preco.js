@@ -7,11 +7,21 @@
      · loja sem tabela de taxas não é mexida, e a tela diz qual; o que faltou em cada produto também;
      · só preenche a grade: nada vai pro Bling antes do Salvar. No Mercado Livre preenche a simulação: um preço no Clássico e outro no Premium.
    2.1.44 (25/12) — o dono: "vem com 30 meio apagadinho e engana … deixa sem nada"; "colocar margem de 95% buga não vai" (agora diz o máximo que
-   existe em cada marketplace); e o DE nunca fica menor que o POR. */
+   existe em cada marketplace); e o DE nunca fica menor que o POR.
+   2.1.45 (25/12) — "coloca tb opção de marcar quantos R$ de lucro, ao invés de só %. mas deixa o % primeiro lugar se fizer dropdown". */
 (function (raiz) {
   'use strict';
-  /* "30" / "30,5" → número de 1 a 99 | null */
-  function esteiraAlvoDoLucro(t) { var n = Number(String(t == null ? '' : t).replace('%', '').replace(',', '.').trim()); return String(t == null ? '' : t).trim() && isFinite(n) && n >= 1 && n <= 99 ? n : null; }
+  /* em % (o padrão): "30" / "30,5" → número de 1 a 99 | null. Em reais (`em` 'rs'): "10" / "10,50" / "1.250,00" → de 0,01 a 9.999 | null */
+  function esteiraAlvoDoLucro(t, em) {
+    var rs = em === 'rs', s = String(t == null ? '' : t).replace(rs ? /r\$|\s/gi : /%|\s/g, '');
+    if (rs && (s.indexOf(',') >= 0 || /^\d{1,3}(\.\d{3})+$/.test(s))) s = s.replace(/\./g, '');
+    var n = Number(s.replace(',', '.'));
+    if (!s || !isFinite(n)) return null;
+    if (rs) { n = Math.round(n * 100) / 100; return n >= 0.01 && n <= 9999 ? n : null; }
+    return n >= 1 && n <= 99 ? n : null;
+  }
+  /* o lucro pedido, escrito: "30%" ou "R$ 10,50" */
+  function alvoEscrito(alvo, em) { return em === 'rs' ? 'R$ ' + Number(alvo).toFixed(2).replace('.', ',') : String(alvo).replace('.', ',') + '%'; }
   /* o preço DE: 30% acima do POR, pra cima até terminar em 4,90 ou 9,90 — a mesma conta do servidor (lib/preco-pela-margem › precoDe) */
   function esteiraPrecoDe(por) {
     var c = Math.round(Number(por) * 100); if (!(c > 0)) return null;
@@ -27,7 +37,7 @@
   }
 
 
-  /* amb: { alvo, linhas: [linha], lojas: [nome], canalDe(nome) → 'shopee'|…|null, comML, pedir(linha, alvo, canais) → Promise { ok, dados } | { ok:false, motivo },
+  /* amb: { alvo, em ('pct' | 'rs'), linhas: [linha], lojas: [nome], canalDe(nome) → 'shopee'|…|null, comML, pedir(linha, alvo, canais) → Promise { ok, dados } | { ok:false, motivo },
      vale() → a grade ainda é a mesma, andou(i, total) } → { preenchidos, semTabela: [loja], fora: ['SKU · Loja: motivo'], maximos: { nome: % }, cancelado } */
   async function esteiraPreencherPeloLucro(amb) {
     var out = { preenchidos: 0, semTabela: [], fora: [], maximos: {}, cancelado: false }, feitos = 0, prox = 0;
@@ -46,6 +56,8 @@
       var r = null; try { r = await amb.pedir(linha, amb.alvo, canais); } catch (e) { r = null; }
       if (!amb.vale()) { out.cancelado = true; return; }
       if (!r || !r.ok || !r.dados || !r.dados.canais) { out.fora.push(nome + ': ' + ((r && r.motivo) || 'o servidor n\u00e3o respondeu')); return; }
+      /* servidor de antes da 2.1.45 n\u00e3o conhece o R$: leria "10 reais" como 10% e preencheria o pre\u00e7o errado */
+      if (amb.em === 'rs' && r.dados.em !== 'rs') { out.fora.push(nome + ': o servidor ainda n\u00e3o calcula em R$ (falta a atualiza\u00e7\u00e3o dele); use o %'); return; }
       /* a resposta de um canal serve? O lucro que não existe em preço nenhum não é falha do produto: vai pro `maximos`, dito uma vez só */
       var serve = function (x, onde) {
         if (x && x.ok && x.preco_por > 0 && x.preco_de >= x.preco_por) return true;
@@ -69,17 +81,18 @@
     return out;
   }
   /* o que a tela diz depois */
-  function esteiraResumoDoLucro(r, alvo) {
-    var t = r.preenchidos ? r.preenchidos + ' pre\u00e7o(s) preenchido(s) com lucro de pelo menos ' + String(alvo).replace('.', ',') + '%. Confira e salve.' : 'Nenhum pre\u00e7o preenchido.';
+  function esteiraResumoDoLucro(r, alvo, em) {
+    var quanto = alvoEscrito(alvo, em);
+    var t = r.preenchidos ? r.preenchidos + ' pre\u00e7o(s) preenchido(s) com lucro de pelo menos ' + quanto + (em === 'rs' ? ' por unidade' : '') + '. Confira e salve.' : 'Nenhum pre\u00e7o preenchido.';
     var m = Object.keys(r.maximos || {});
-    if (m.length) t += ' ' + String(alvo).replace('.', ',') + '% n\u00e3o existe em pre\u00e7o nenhum: tirando comiss\u00e3o e imposto, o m\u00e1ximo \u00e9 ' + m.map(function (k) { return r.maximos[k] + '% em ' + k; }).join(', ') + '. Digite um lucro menor.';
+    if (m.length) t += ' ' + quanto + ' n\u00e3o existe em pre\u00e7o nenhum: tirando comiss\u00e3o e imposto, o m\u00e1ximo \u00e9 ' + m.map(function (k) { return r.maximos[k] + '% em ' + k; }).join(', ') + '. Digite um lucro menor.';
     if (r.semTabela.length) t += ' N\u00e3o mexi em ' + r.semTabela.join(', ') + ' (sem tabela de taxas).';
     if (r.fora.length) t += ' Ficaram de fora: ' + r.fora.slice(0, 4).join(' | ') + (r.fora.length > 4 ? ' | e mais ' + (r.fora.length - 4) : '') + '.';
     return t;
   }
   var CARD = function (bloco, titulo, linha, campo) {
-    return '<div style="' + bloco + '"><div style="' + titulo + '" title="LUCRO (MC) sobre o pre\u00e7o de venda, o mesmo % que a grade mostra. Por: o menor pre\u00e7o final ,90 que d\u00e1 esse lucro. De: 30% acima, terminando em 4,90 ou 9,90. S\u00f3 preenche a grade: nada \u00e9 gravado antes do Salvar.">3 \u00b7 Pre\u00e7o pelo lucro (marcados)</div>' +
-      '<div style="' + linha + '"><span style="font-size:12px;color:#c9cdd6">lucro m\u00ednimo</span><input id="gAcLucro" type="text" inputmode="decimal" value="" title="Digite o lucro que voc\u00ea quer, por exemplo 30" style="' + campo + ';width:44px"><span style="font-size:12px;color:#c9cdd6">%</span>' +
+    return '<div style="' + bloco + '"><div style="' + titulo + '" title="O LUCRO (MC) da grade com o envio do marketplace (MKTP): em % do pre\u00e7o de venda ou em R$ por unidade. Por: o menor pre\u00e7o final ,90 que d\u00e1 esse lucro. De: 30% acima, terminando em 4,90 ou 9,90. S\u00f3 preenche a grade: nada \u00e9 gravado antes do Salvar.">3 \u00b7 Pre\u00e7o pelo lucro (marcados)</div>' +
+      '<div style="' + linha + '"><span style="font-size:12px;color:#c9cdd6">lucro m\u00ednimo</span><input id="gAcLucro" type="text" inputmode="decimal" value="" title="Digite o lucro que voc\u00ea quer: por exemplo 30 em % ou 10,50 em R$" style="' + campo + ';width:58px"><select id="gAcLucroEm" title="% do pre\u00e7o de venda, ou R$ de lucro por unidade" style="' + campo + ';cursor:pointer"><option value="pct">%</option><option value="rs">R$</option></select>' +
       '<button id="gAcLucroBt" style="cursor:pointer;border:1px solid #2ea043;border-radius:5px;background:#2ea043;color:#fff;font-weight:600;padding:5px 12px;font-size:12px">calcular e preencher</button></div></div>';
   };
   var tudo = { esteiraAlvoDoLucro: esteiraAlvoDoLucro, esteiraPrecoDe: esteiraPrecoDe, esteiraConferirDePor: esteiraConferirDePor, esteiraPreencherPeloLucro: esteiraPreencherPeloLucro, esteiraResumoDoLucro: esteiraResumoDoLucro, esteiraCardDoLucro: CARD };

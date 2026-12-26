@@ -19,7 +19,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 (function () {
   'use strict';
 
-  var VERSAO = 'esteira v0.27.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
+  var VERSAO = 'esteira v0.28.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
   var TIMEOUT_RESULTADO_MS = 240000;
   var TIMEOUT_MODAL_MS = 20000;
   var PAUSA_ENTRE_MS = 1500;
@@ -3420,21 +3420,21 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   /* 2.1.43 — o card "3 · Preco pelo lucro": a conta e do servidor, a escolha de produtos e lojas e do ct-esteira-preco.js. A grade fica travada
      enquanto calcula (senao o preco digitado no meio seria trocado sem aviso). */
   async function preencherPeloLucro() {
-    var campo = document.getElementById('gAcLucro'), alvo = esteiraAlvoDoLucro(campo.value);
+    var campo = document.getElementById('gAcLucro'), em = (document.getElementById('gAcLucroEm') || {}).value === 'rs' ? 'rs' : 'pct', alvo = esteiraAlvoDoLucro(campo.value, em);
     if (campo.style) campo.style.borderColor = (alvo == null) ? '#ef4444' : '#363c4a';
     var linhas = Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
-    if (alvo == null) { gradeAviso(String(campo.value || '').trim() ? 'O lucro vai de 1 a 99.' : 'Digite o lucro que voc\u00ea quer no campo antes de calcular.'); if (campo.focus) campo.focus(); return; }
+    if (alvo == null) { gradeAviso(String(campo.value || '').trim() ? (em === 'rs' ? 'O lucro em R$ vai de 0,01 a 9.999.' : 'O lucro vai de 1 a 99.') : 'Digite o lucro que voc\u00ea quer no campo antes de calcular.'); if (campo.focus) campo.focus(); return; }
     if (!linhas.length) { gradeAviso('Marque os produtos (checkbox) para calcular o preco.'); return; }
     var ger = _gradeGen, vale = function () { return ger === _gradeGen && !!gradeOverlay; };
     gradeTravar(true); gradeAviso('Calculando o preco de ' + linhas.length + ' produto(s)...');
     var r = null;
     try {
-      r = await esteiraPreencherPeloLucro({ alvo: alvo, linhas: linhas, lojas: mkAlvoLista(), canalDe: esteiraCanalDoMarketplace, vale: vale,
+      r = await esteiraPreencherPeloLucro({ alvo: alvo, em: em, linhas: linhas, lojas: mkAlvoLista(), canalDe: esteiraCanalDoMarketplace, vale: vale,
         comML: !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && !Object.keys(gradeMkAlvo).some(function (k) { return gradeMkAlvo[k]; }),
         andou: function (i, n) { if (vale()) gradeAviso('Calculando o preco: ' + i + ' de ' + n + '...'); },
         pedir: function (row, a, canais) {
           return cadastroDaLinha(row, canais.indexOf('ml') >= 0 && !(row.ml && row.ml.catML)).then(function (c) {
-            var msg = { tipo: 'TB_PRECO_PELA_MARGEM', sku: row.sku, alvo: a, canais: canais, categoria_ml: (row.ml && row.ml.catML) || c.catML || '',
+            var msg = { tipo: 'TB_PRECO_PELA_MARGEM', sku: row.sku, alvo: a, em: em, canais: canais, categoria_ml: (row.ml && row.ml.catML) || c.catML || '',
               cadastro: { custo: (c.custo != null) ? c.custo : row.custo, peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || row.nome } };
             return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (x) { void chrome.runtime.lastError; ok(x || null); }); } catch (e) { ok(null); } });
           });
@@ -3444,7 +3444,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     gradeTravar(false);
     if (!r) { gradeAviso('Nao consegui calcular os precos. Tente de novo.'); return; }
     if (r.preenchidos) { marcarAlteracaoGrade(); renderGrade(); atualizarBtnSalvarGrade(); atualizarContadorAcoes(); }
-    gradeAviso(esteiraResumoDoLucro(r, alvo));
+    gradeAviso(esteiraResumoDoLucro(r, alvo, em));
   }
 
   function abrirSeletorMkAlvo() {

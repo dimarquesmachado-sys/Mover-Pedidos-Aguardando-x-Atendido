@@ -1,5 +1,5 @@
 {
- "origem": "Toolbox 2.1.43 (25/12/2026): o preço pelo lucro e o lucro com nome na grade; 2.1.44: o menor preço de verdade no Mercado Livre, dois preços, DE e POR, o máximo que existe",
+ "origem": "Toolbox 2.1.43 (25/12/2026): o preço pelo lucro e o lucro com nome na grade; 2.1.44: o menor preço de verdade no Mercado Livre, dois preços, DE e POR, o máximo que existe; 2.1.45: o lucro também em R$ por unidade",
  "testes": [
   "scripts/teste-preco-pela-margem.js"
  ],
@@ -25,8 +25,8 @@
   {
    "nome": "aceita lucro absurdo",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "n >= ALVO_MIN && n <= ALVO_MAX",
-   "para": "n >= 0"
+   "de": "n <= (rs ? ALVO_RS_MAX : ALVO_MAX)",
+   "para": "n <= 1e9"
   },
   {
    "nome": "ML: vale o Clássico",
@@ -49,8 +49,8 @@
   {
    "nome": "a rota aceita lucro torto",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "if (p === ROTA_PRECO && (alvoOk(q.get('alvo')) == null || !canais.length))",
-   "para": "if (p === ROTA_PRECO && !canais.length)"
+   "de": "(alvoOk(q.get('alvo'), q.get('em') || 'pct') == null || !canais.length)",
+   "para": "!canais.length"
   },
   {
    "nome": "a rota não lê o cofre pro Magalu",
@@ -61,7 +61,7 @@
   {
    "nome": "o fundo manda lucro torto",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "!(a >= 1 && a <= 99)",
+   "de": "!(rs ? a >= 0.01 && a <= 9999 : a >= 1 && a <= 99)",
    "para": "!(a > -1)"
   },
   {
@@ -181,8 +181,8 @@
   {
    "nome": "aceita menos que o pedido",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "c.mc_pct >= o.alvo }, c)",
-   "para": "c.mc_pct >= o.alvo - 1 }, c)"
+   "de": "serve: !!c.ok && serveNo(o, c) }",
+   "para": "serve: !!c.ok && c.mc_pct >= o.alvo - 1 }"
   },
   {
    "nome": "pula preços",
@@ -211,7 +211,7 @@
   {
    "nome": "não vê que nem o teto serve",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": " if (!fim.serve) return naoDa(o.alvo, fim.mc_pct);",
+   "de": " if (!fim.serve) return naoDa(o, fim.mc_pct);",
    "para": ""
   },
   {
@@ -223,7 +223,7 @@
   {
    "nome": "custo acima do teto",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "  if (lo > hi) return naoDa(o.alvo);\n",
+   "de": "  if (lo > hi) return naoDa(o);\n",
    "para": ""
   },
   {
@@ -247,7 +247,7 @@
   {
    "nome": "ML: aceita menos que o pedido",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (c.mc_pct >= o.alvo && (!melhor",
+   "de": "if (serveNo(o, c) && (!melhor",
    "para": "if (c.mc_pct >= o.alvo - 1 && (!melhor"
   },
   {
@@ -403,8 +403,8 @@
   {
    "nome": "q18 o seguro da AMB não entra",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "seguroShopee = require('./config-empresa').configCheckout(EMPRESA).seguroShopee;",
-   "para": "seguroShopee = false;"
+   "de": "const seguroShopee = ficha.seguroShopee === true;",
+   "para": "const seguroShopee = false;"
   },
   {
    "nome": "q19 o seguro vale pras três",
@@ -415,8 +415,86 @@
   {
    "nome": "q20 pergunta o fim da faixa mesmo sem poder servir",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "return !!r.ok && r.mc_pct >= o.alvo; };",
+   "de": "return !!r.ok && serveNo(o, r); };",
    "para": "return true; };"
+  },
+  {
+   "nome": "R$ 1: em reais, olha o %",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "(o.em === 'rs' ? c.mc : c.mc_pct)",
+   "para": "(c.mc_pct)"
+  },
+  {
+   "nome": "R$ 2: a previsão do ML esquece os reais",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "{ ok: true, mc: vistas.get(p).mc, mc_pct: vistas.get(p).mc_pct }",
+   "para": "{ ok: true, mc_pct: vistas.get(p).mc_pct }"
+  },
+  {
+   "nome": "R$ 3: a busca do ML não sabe que é em reais",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "varrer({ alvo: o.alvo, em: o.em, custo:",
+   "para": "varrer({ alvo: o.alvo, custo:"
+  },
+  {
+   "nome": "R$ 4: a peça não passa a unidade",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const o = { alvo, em, custo };",
+   "para": "const o = { alvo, custo };"
+  },
+  {
+   "nome": "R$ 5: a rota não passa a unidade",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "alvo: q.get('alvo'), em: q.get('em') || 'pct', canais",
+   "para": "alvo: q.get('alvo'), canais"
+  },
+  {
+   "nome": "R$ 6: a resposta não diz a unidade",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "canais: r.canais, em: r.em,",
+   "para": "canais: r.canais,"
+  },
+  {
+   "nome": "R$ 7: unidade desconhecida vira %",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "|| (em != null && em !== 'pct' && !rs)",
+   "para": ""
+  },
+  {
+   "nome": "R$ 8: o fundo não manda a unidade",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "(rs ? '&em=rs' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "R$ 9: a grade não vê que o servidor é antigo",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (amb.em === 'rs' && r.dados.em !== 'rs')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "R$ 10: 1.250 vira 1,25",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "|| /^\\d{1,3}(\\.\\d{3})+$/.test(s)",
+   "para": ""
+  },
+  {
+   "nome": "R$ 11: o R$ vem primeiro na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "<option value=\"pct\">%</option><option value=\"rs\">R$</option>",
+   "para": "<option value=\"rs\">R$</option><option value=\"pct\">%</option>"
+  },
+  {
+   "nome": "R$ 12: o aviso diz % quando é R$",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "em === 'rs' ? 'R$ ' + Number(alvo)",
+   "para": "false ? 'R$ ' + Number(alvo)"
+  },
+  {
+   "nome": "R$ 13: em reais, diz o máximo em %",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "  if (o.em === 'rs') return { ok: false, falta: ['nenhum preço até R$ 99.999 dá esse lucro'] };\n",
+   "para": ""
   }
  ]
 }

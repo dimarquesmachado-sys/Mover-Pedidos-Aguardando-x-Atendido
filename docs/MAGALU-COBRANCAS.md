@@ -45,7 +45,10 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
   a forma de pagamento: sem ela não se sabe qual dos dois percentuais valeu.
 - Conferência: 436 de 457 a até 1 centavo (402 exatos). Os 21 restantes: arredondamento de valor alto no intervalo do
   Pix e uns dez pedidos com serviços menores (a regra deles não foi identificada).
-- **O percentual é do contrato de CADA empresa**: a AMBTotal e a GOOD têm a tela delas — não presumir 14,80%.
+- **O percentual é do contrato de CADA empresa.** O da Girassol é o da tela que o dono colou (24/12). O da AMBTotal e o da GOOD foram lidos nas vendas delas
+  (25/12): 14,80% ao centavo em 59 de 175 e em 16 de 27 vendas com cobrança real desde julho; as outras pagaram MENOS (na AMBTotal, muito 12,58%, que é
+  14,80% de um preço 15% menor: a venda teve desconto), nunca um contrato maior. Fica em `lib/checkout/config-empresa.js` › `magaluPct`. Falta ver a tela do portal
+  das duas (Moda, Relógios e Serviços podem ter outro percentual, como na Girassol).
 
 ### Tarifa fixa
 - **Por UNIDADE, à parte do percentual.**
@@ -79,8 +82,11 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 - Duas unidades do mesmo produto pesado sobem de faixa (perna mecânica: 1 un. 84,90; 2 un. 145,90).
 
 ### Na calculadora da Esteira (25/12/2026)
-`lib/magalu-margem.js`: o percentual do contrato, a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
-faz; o que não é certo aparece com ≈ e o porquê. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+`lib/magalu-margem.js`: o percentual é o do contrato (`magaluPct`); a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
+faz; o que não é certo aparece com ≈ e o porquê. O percentual também era medido, e a AMBTotal saía sem conta: com metade das vendas em desconto, nenhum
+percentual passava da metade. **No envio próprio (VAPT)** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12. Abaixo
+de R$ 79 isso está conferido (13 de 13); de R$ 79 pra cima, não: até maio/2026 o relatório da Girassol cobrava a tabela cheia no envio próprio, e desde junho só há
+uma venda (01/11, coparticipação zero) — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
 venda nossa mostra).
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)
