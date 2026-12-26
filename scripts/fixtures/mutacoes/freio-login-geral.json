@@ -1,0 +1,62 @@
+{
+ "origem": "26/12/2026 - o limite de senhas erradas em todos os logins do servico",
+ "testes": [
+  "scripts/teste-freio-login-geral.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "nao espera",
+   "arquivo": "lib/http/freio-login.js",
+   "de": "if (erro) return { ok: false, bloqueado: true, status: 429, erro };",
+   "para": ""
+  },
+  {
+   "nome": "o erro nao conta",
+   "arquivo": "lib/http/freio-login.js",
+   "de": "=== id(usuario))) errou(req, usuario);",
+   "para": "=== id(usuario))) {}"
+  },
+  {
+   "nome": "conta por texto digitado (maiuscula e espaco escapam)",
+   "arquivo": "lib/http/freio-login.js",
+   "de": "id = (nome) => String(nome == null ? '' : nome).trim().toLowerCase();",
+   "para": "id = (nome) => String(nome == null ? '' : nome);"
+  },
+  {
+   "nome": "um login sem o limite",
+   "arquivo": "estoque-girassol/index.js",
+   "de": "FREIO_LOGIN.entrar(req, auth, usuario, senha)",
+   "para": "Object.assign({ status: 401 }, auth.autenticar(usuario, senha))"
+  },
+  {
+   "nome": "o e-mail com curinga acha alguem",
+   "arquivo": "ponto/index.js",
+   "de": ".find(f=>String(f.email||'').trim().toLowerCase()===e)||null",
+   "para": "[0]||null"
+  },
+  {
+   "nome": "o ponto nao conta o erro",
+   "arquivo": "ponto/index.js",
+   "de": "FREIO_LOGIN.errou(req,f.id);",
+   "para": ""
+  },
+  {
+   "nome": "o gestor sem limite",
+   "arquivo": "ponto/index.js",
+   "de": "FREIO_GESTOR.errou(req,'gestor');",
+   "para": ""
+  },
+  {
+   "nome": "o gestor trancado por quem erra em outro lugar",
+   "arquivo": "ponto/index.js",
+   "de": "{ porAparelho: 10, porNome: Infinity }",
+   "para": "{ porAparelho: 10 }"
+  },
+  {
+   "nome": "o token do gestor nao e conferido",
+   "arquivo": "ponto/index.js",
+   "de": "if(!crypto.timingSafeEqual(h(token),h(ADMIN_TOKEN)))",
+   "para": "if(false)"
+  }
+ ]
+}

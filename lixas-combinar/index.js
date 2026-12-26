@@ -18,6 +18,7 @@
  */
 
 const tokenMgr = require('./tokenManager');
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('lixas-combinar');   /* 26/12: o limite de senhas erradas */
 const lixasService = require('./lixasService');
 
 // Janela de dias que o painel lista. Era 7 fixo — venda mais antiga que isso sumia
@@ -622,8 +623,8 @@ function routes(readBody) {
         const auth = require('./auth');
 
         // 1) Autentica usuario+senha
-        const autR = auth.autenticar(usuario, senha);
-        if (!autR.ok) { json(res, 401, autR); return true; }
+        const autR = FREIO_LOGIN.entrar(req, auth, usuario, senha);
+        if (!autR.ok) { json(res, autR.status, { ok: false, erro: autR.erro }); return true; }
 
         // 2) Cria sessao e retorna token
         const token = auth.criarSessao(autR.usuario, autR.perfil);

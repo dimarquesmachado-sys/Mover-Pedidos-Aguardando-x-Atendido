@@ -31,6 +31,7 @@
  */
 
 const fs   = require('fs');
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('respostas-rapidas');   /* 26/12: o limite de senhas erradas */
 const path = require('path');
 
 const auth = require('./auth');
@@ -178,9 +179,9 @@ function autenticarApiKey(req) {
 
 async function handleLogin(req, res, body) {
   const { usuario, senha } = body || {};
-  const r = auth.autenticar(usuario, senha);
+  const r = FREIO_LOGIN.entrar(req, auth, usuario, senha);
   if (!r.ok) {
-    return json(res, 401, { ok: false, erro: r.erro });
+    return json(res, r.status, { ok: false, erro: r.erro });
   }
   const token = auth.criarSessao(r.usuario, r.perfil);
   console.log(`[respostas-rapidas LOGIN] ${r.usuario} (${r.perfil})`);

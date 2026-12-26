@@ -25,6 +25,7 @@
  */
 
 const fs   = require('fs');
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('estoque');   /* 26/12: o limite de senhas erradas */
 const path = require('path');
 
 const auth          = require('./auth');
@@ -127,10 +128,10 @@ async function handleBuscar(req, res, urlObj) {
 
 async function handleLogin(req, res, body) {
   const { usuario, senha } = body || {};
-  const r = auth.autenticar(usuario, senha);
+  const r = FREIO_LOGIN.entrar(req, auth, usuario, senha);
   if (!r.ok) {
     // Compat com PWA atual: retorna { sucesso: false, mensagem }
-    return json(res, 401, { ok: false, sucesso: false, erro: r.erro, mensagem: r.erro });
+    return json(res, r.status, { ok: false, sucesso: false, erro: r.erro, mensagem: r.erro });
   }
   const token = auth.criarSessao(r.usuario, r.perfil);
   console.log(`[estoque LOGIN] ${r.usuario} (${r.perfil})`);

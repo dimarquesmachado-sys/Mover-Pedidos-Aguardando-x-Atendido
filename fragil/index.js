@@ -19,6 +19,7 @@
  */
 
 const fs   = require('fs');
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('fragil');   /* 26/12: o limite de senhas erradas */
 const path = require('path');
 
 const dataMod = require('./data');
@@ -178,8 +179,8 @@ function routes(readBody) {
     if (method === 'POST' && p === '/fragil/api/login') {
       const body = await readBody(req);
       const { usuario, senha } = body || {};
-      const r = auth.autenticar(usuario, senha);
-      if (!r.ok) { json(res, 401, { ok: false, erro: r.erro }); return true; }
+      const r = FREIO_LOGIN.entrar(req, auth, usuario, senha);
+      if (!r.ok) { json(res, r.status, { ok: false, erro: r.erro }); return true; }
       if (!r.empresas || !r.empresas.length) { json(res, 403, { ok: false, erro: 'Usuário sem empresa atribuída — confira as envs FRAGIL_USUARIOS_*.' }); return true; }
       const token = auth.criarSessao(r.usuario, r.empresas);
       console.log(`[fragil LOGIN] ${r.usuario} (${r.empresas.join(',')})`);

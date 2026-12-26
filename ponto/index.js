@@ -18,6 +18,8 @@
  */
 
 const fs     = require('fs');
+const FREIO_GESTOR = require('../lib/http/freio-login').criar('ponto-gestor', { porAparelho: 10, porNome: Infinity });
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('ponto');   /* 26/12: o limite de senhas erradas */
 const path   = require('path');
 const crypto = require('crypto');
 const fetch  = require('node-fetch');
@@ -392,9 +394,20 @@ async function montarEscalas(funcIds){
     return e ? { jornada_min:e.jornada_min, tolerancia_min:e.tolerancia_min ?? 0, nome:e.nome, turnos:e.turnos } : fallback;
   };
 }
-async function buscarPorEmail(email){ const a=await sbGet(`funcionarios?email=ilike.${enc(email)}&ativo=eq.true&select=*`); return a[0]||null; }
+async function buscarPorEmail(email){ const a=await sbGet(`funcionarios?email=ilike.${enc(email)}&ativo=eq.true&select=*`);
+  /* 26/12: o banco trata * e % como "qualquer coisa" — vale só quem tem EXATAMENTE este e-mail */
+  const e=String(email||'').trim().toLowerCase(); return (Array.isArray(a)?a:[]).find(f=>String(f.email||'').trim().toLowerCase()===e)||null; }
 async function funcionarioDoToken(token){ const t=verificarToken(token); if(!t||!t.id) return null; const a=await sbGet(`funcionarios?id=eq.${t.id}&ativo=eq.true&select=*`); const f=a[0]||null; if(!f) return null; if(t.v!==versaoSenha(f.senha_hash)) return null; /* senha resetada/trocada: sessão antiga morre */ return f; }
-function adminOk(req){ return !!ADMIN_TOKEN && req.headers['x-admin-token']===ADMIN_TOKEN; }
+/* 26/12: a senha do gestor também com limite — por aparelho, no login e em toda rota do admin (o token vai no cabeçalho de cada uma: sem isso
+   dava pra chutar por qualquer delas). Só por aparelho: errar de propósito em outro lugar não tranca o gestor. */
+function adminOk(req){ return tokenDoGestor(req, req.headers['x-admin-token'])===null; }
+function tokenDoGestor(req, token){   /* → null (certo) | o texto do erro */
+  if(!ADMIN_TOKEN || typeof token!=='string' || !token) return 'Token inválido.';
+  const espera=FREIO_GESTOR.espera(req,'gestor'); if(espera) return espera;
+  const h=(x)=>crypto.createHash('sha256').update(String(x)).digest();
+  if(!crypto.timingSafeEqual(h(token),h(ADMIN_TOKEN))){ FREIO_GESTOR.errou(req,'gestor'); return 'Token inválido.'; }
+  return null;
+}
 function naoAutorizado(res){ json(res,401,{erro:'Não autorizado.'}); return true; }
 
 /* 15/12/2026 (Codex A183): batida escondida (correcao_pendente) SEM a solicitação de remoção pendente que a justifica volta a
@@ -515,7 +528,9 @@ function routes(readBody){
         if(!f){ json(res,401,{erro:'Email não encontrado. Confirme com o gestor.'}); return true; }
         if(!f.senha_definida || !f.senha_hash){ json(res,200,{precisa_criar_senha:true,nome:f.nome}); return true; }
         if(!b.senha){ json(res,400,{erro:'Informe a senha.'}); return true; }
-        if(!conferirSenha(b.senha,f.senha_hash)){ json(res,401,{erro:'Senha incorreta.'}); return true; }
+        const _espera=FREIO_LOGIN.espera(req,f.id); if(_espera){ json(res,429,{erro:_espera}); return true; }   /* 26/12: o limite de senhas erradas (lib/http/freio-login) */
+        if(!conferirSenha(b.senha,f.senha_hash)){ FREIO_LOGIN.errou(req,f.id); json(res,401,{erro:'Senha incorreta.'}); return true; }
+        FREIO_LOGIN.acertou(req,f.id);
         json(res,200,{ok:true,token:gerarToken(f.id,f.senha_hash),nome:f.nome,cargo:f.cargo,setor:f.setor}); return true;
       }
 
@@ -671,8 +686,9 @@ function routes(readBody){
       // ───────── ADMIN ─────────
       if (method==='POST' && p==='/ponto/admin/login') {
         const b=await readBody(req);
-        if(ADMIN_TOKEN && b.token===ADMIN_TOKEN){ json(res,200,{ok:true}); return true; }
-        json(res,401,{erro:'Token inválido.'}); return true;
+        const _erro=tokenDoGestor(req,b.token);
+        if(_erro===null){ FREIO_GESTOR.acertou(req,'gestor'); json(res,200,{ok:true}); return true; }
+        json(res,401,{erro:_erro}); return true;
       }
 
       if (method==='GET' && p==='/ponto/admin/funcionarios') {
