@@ -1,0 +1,86 @@
+{
+ "origem": "25/12/2026 — o CI é um job só (docs/OTIMIZACAO-ACTIONS.md, etapa 7)",
+ "testes": [
+  "scripts/teste-ci-um-job.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a exigência de veredito conclusivo sai",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "          VERIFICA_EXIGE_CONCLUSIVO: '1'\n",
+   "para": ""
+  },
+  {
+   "nome": "a main passa a ter rodada cancelada",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+   "para": "cancel-in-progress: true"
+  },
+  {
+   "nome": "as rodadas da main dividem o mesmo grupo",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "|| github.run_id }}",
+   "para": "|| github.ref }}"
+  },
+  {
+   "nome": "o vermelho da bateria é engolido",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "        run: node scripts/verifica.js\n",
+   "para": "        run: node scripts/verifica.js\n        continue-on-error: true\n"
+  },
+  {
+   "nome": "a bateria não roda se o boot cair",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "      - name: Verificador de integridade (sintaxe + painéis + espelhos + features + bateria)\n        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}\n",
+   "para": "      - name: Verificador de integridade (sintaxe + painéis + espelhos + features + bateria)\n"
+  },
+  {
+   "nome": "os órfãos não rodam se a bateria cair",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "        id: eslint\n        if: ${{ !cancelled() }}\n",
+   "para": "        id: eslint\n"
+  },
+  {
+   "nome": "um controle negativo de autenticação sai",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "{ rota: '/girassol-backup-offline/pedido/debugging/1', status: 401",
+   "para": "{ rota: '/girassol-backup-offline/pedido/debugging/1', status: 200"
+  },
+  {
+   "nome": "o boot só olha o formato",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "const okStatus = rr.status === c.status;",
+   "para": "const okStatus = true;"
+  },
+  {
+   "nome": "a dependência que falta não reprova",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "process.exit(falta);",
+   "para": "process.exit(0);"
+  },
+  {
+   "nome": "a prova dos órfãos sai",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "        run: node .github/prova-orfaos-tela.mjs\n",
+   "para": "        run: echo ok\n"
+  },
+  {
+   "nome": "o eslint flutua",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "eslint@9.39.5",
+   "para": "eslint@9"
+  },
+  {
+   "nome": "o job perde o limite de tempo",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "    timeout-minutes: 15\n",
+   "para": ""
+  },
+  {
+   "nome": "o verifica deixa de conferir os painéis",
+   "arquivo": "scripts/verifica.js",
+   "de": "if (r.status !== 0) falha(m + '/painel.html — JS QUEBRADO: '",
+   "para": "if (false) falha(m + '/painel.html — JS QUEBRADO: '"
+  }
+ ]
+}
