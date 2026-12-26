@@ -1,0 +1,75 @@
+{
+ "origem": "Os filtros da lista de uma promoção do ML (26/12/2026)",
+ "_nota": "lib/checkout/painel/agentes.html",
+ "testes": [
+  "scripts/teste-ml-promocoes-filtros.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 o sem dado passa como zero no estoque",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.estoque != null && x.estoque >= est)",
+   "para": "(x.estoque >= est)"
+  },
+  {
+   "nome": "x2 sem conta passa na sobra mínima",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(min == null || (ok(x) && ok(x).sobra_pct >= min))",
+   "para": "(min == null || !ok(x) || ok(x).sobra_pct >= min)"
+  },
+  {
+   "nome": "x3 o sem dado vai pro começo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(a == null) - (b == null) || (a == null",
+   "para": "(b == null) - (a == null) || (a == null"
+  },
+  {
+   "nome": "x4 a busca perde o acento",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ".replace(/[\\u0300-\\u036f]/g, '')",
+   "para": ""
+  },
+  {
+   "nome": "x5 marcar os bons pega o que não está à vista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "for (const x of visiveis()) if",
+   "para": "for (const x of promo.dados.itens) if"
+  },
+  {
+   "nome": "x6 o marcado fora do filtro não é dito",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(fora ? '<span",
+   "para": "(false ? '<span"
+  },
+  {
+   "nome": "x7 a lista não mostra que está filtrada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(l.length < t.length ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "x8 a busca não é escapada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "value=\"' + esc(filtro.busca) + '\"",
+   "para": "value=\"' + filtro.busca + '\""
+  },
+  {
+   "nome": "x9 o filtro redesenha a tela inteira",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "filtro[f] = ev.target.value; filtrar();",
+   "para": "filtro[f] = ev.target.value; pintar();"
+  },
+  {
+   "nome": "x10 a ordem usa a conta velha",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const c = aConta(x); return c && c.ok",
+   "para": "const c = x.conta; return c && c.ok"
+  },
+  {
+   "nome": "x11 o filtro de uma promoção fica na outra",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!promo || promo.id !== id) filtro = semFiltro();",
+   "para": ""
+  }
+ ]
+}

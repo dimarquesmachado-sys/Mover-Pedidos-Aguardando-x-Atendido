@@ -1,0 +1,38 @@
+'use strict';
+/* 🔎 OS FILTROS DA LISTA DE UMA PROMOÇÃO (26/12/2026), com a tela de produção: buscar, ordenar, sobra mínima, estoque, e o que foi marcado e saiu do filtro. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'))[1];
+const conta = (sobra, sobra_pct, situacao) => ({ ok: true, sobra, sobra_pct, situacao: situacao || 'ok', flex: null });
+const it = (n, titulo, sku, c, estoque, o) => Object.assign({ anuncio: 'MLB1000' + n, titulo, skus: [sku], tipo: 'Clássico', foto: null, estoque, situacao: 'pode', preco_hoje: 100, preco: 90, livre: true, min: 20, max: 95, ml_paga_pct: null, conta: c }, o);
+const ITENS = [it(1, 'Luminária de Chão', 'FL-1', conta(57, 39.4), 99), it(2, 'Carrinho Oficina', 'CM2', conta(79, 26.3), 3), it(3, 'Ábaco Infantil', 'AB', conta(2, 12, 'abaixo'), 0), it(4, 'Carrinho Gaveta', 'CM6', { ok: false, falta: ['o frete'] }, null), it(5, 'Banqueta', 'CM9', conta(9, 30), 50, { situacao: 'dentro', livre: false })];
+(async () => {
+  const abre = async (itens) => {
+    const el = {}, ouve = {}, cai = { ok: false, erro: 'x' }, doc = { getElementById: (i) => el[i] || (el[i] = { value: '', innerHTML: '', addEventListener() {} }), querySelector: () => null, querySelectorAll: () => [], addEventListener: (t, fn) => { (ouve[t] = ouve[t] || []).push(fn); } };
+    const D = { ok: true, promocao: { id: 'P-MLB1', nome: 'Férias', ate: null }, dia: '2026-12-26', piso_pct: 20, envia: true, envios: [], itens };
+    const api = new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js + '\nreturn { promo: () => promo, lista: () => visiveis().map((x) => +x.anuncio.slice(-1)), ver: (x) => { r = x; } };')(doc, { search: '', pathname: '/' }, {}, async (u) => ({ status: 200, json: async () => JSON.parse(JSON.stringify(/agentes-promo\?/.test(u) ? D : cai)) }), () => 1, () => {});
+    const folga = async () => { for (let i = 0; i < 8; i++) await new Promise((y) => setImmediate(y)); }; await folga(); api.ver({ promocoes: { dia: null } });
+    const manda = async (t, alvo) => { for (const fn of ouve[t]) fn({ target: Object.assign({ dataset: {} }, alvo) }); await folga(); }, clica = (o) => manda('click', { closest: () => Object.assign({ dataset: {} }, o) });
+    await clica({ dataset: { aba: 'promocoes' } }); await clica({ dataset: { promo: 'P-MLB1' } });
+    return { el, api, clica, escreve: (id, value) => manda('input', { id, value }), escolhe: (value) => manda('change', { id: 'fOrdem', value }), marca: (n) => manda('change', { dataset: { marca: 'MLB1000' + n }, checked: true }) };
+  };
+  const t = await abre(ITENS), L = t.api.lista; assert.deepStrictEqual(L(), [1, 2, 3, 4], 'começa pela maior sobra; sem conta no fim; quem está dentro fica na outra aba');
+  assert.ok(/estoque 99</.test(t.el.vista.innerHTML) && /estoque 0</.test(t.el.vista.innerHTML) && /o ML aceita <span class="junto">de/.test(t.el.vista.innerHTML) && !/estoque null|undefined|NaN|próxima leitura/.test(t.el.vista.innerHTML));
+  const por = {}; for (const o of ['pct-', 'pct+', 'rs-', 'rs+', 'nome+', 'nome-', 'est-', 'est+']) { await t.escolhe(o); por[o] = L().join(''); }
+  assert.deepStrictEqual(por, { 'pct-': '1234', 'pct+': '3214', 'rs-': '2134', 'rs+': '3124', 'nome+': '3421', 'nome-': '1243', 'est-': '1234', 'est+': '3214' }, 'nas duas direções, o sem dado fica no fim; o acento não atrapalha o A a Z');
+  await t.escolhe('pct-');
+  /* a busca: SKU, título, parte, sem acento, em qualquer ordem, e o número do anúncio */
+  for (const [q, l] of [['cm', [2, 4]], ['LUMINARIA', [1]], ['gaveta carr', [4]], ['mlb10003', [3]], ['  ', [1, 2, 3, 4]], ['zzz', []]]) { await t.escreve('fBusca', q); assert.deepStrictEqual(L(), l, q); }
+  assert.ok(/Mostrando 0 de 4 anúncios/.test(t.el.listaPromo.innerHTML)); t.el.vista.innerHTML = 'INTACTA'; await t.escreve('fBusca', 'cm'); assert.ok(t.el.vista.innerHTML === 'INTACTA' && /Mostrando 2 de 4/.test(t.el.listaPromo.innerHTML), 'filtrar não redesenha o campo em que se digita');
+  await t.escreve('fBusca', '');
+  for (const [q, l] of [['20', [1, 2]], ['26,3', [1, 2]], ['39.5%', []], ['abc', [1, 2, 3, 4]], ['0', [1, 2, 3]]]) { await t.escreve('fMin', q); assert.deepStrictEqual(L(), l, 'sobra ' + q); } await t.escreve('fMin', '');
+  for (const [q, l] of [['4', [1]], ['0', [1, 2, 3]], ['', [1, 2, 3, 4]]]) { await t.escreve('fEst', q); assert.deepStrictEqual(L(), l, 'estoque ' + q); }
+  /* o preço digitado muda a sobra: vale a conta nova */
+  t.api.promo().precos.set('MLB10003', { preco: 95, texto: '95', conta: conta(30, 45) }); assert.deepStrictEqual(L(), [3, 1, 2, 4]); t.api.promo().precos.clear();
+  /* marcar os bons: só o que está à vista, somando ao que já estava; o marcado que saiu do filtro é dito */
+  await t.escreve('fBusca', 'carrinho'); await t.clica({ id: 'marcarBons' }); assert.deepStrictEqual([...t.api.promo().marcados], ['MLB10002']); await t.escreve('fBusca', 'chao'); assert.ok(/1 marcado está fora do filtro/.test(t.el.barraPromo.innerHTML) && /Revisar 1 anúncio/.test(t.el.barraPromo.innerHTML));
+  await t.clica({ id: 'marcarBons' }); assert.strictEqual(t.api.promo().marcados.size, 2); await t.clica({ id: 'limparFiltro' }); assert.ok(L().length === 4 && !/fora do filtro/.test(t.el.vista.innerHTML) && t.api.promo().marcados.size === 2);
+  /* o que se digita não vira código na tela; outra promoção começa sem filtro */
+  await t.escreve('fBusca', '"><b>x'); await t.clica({ id: 'desmarcar' }); assert.ok(t.el.vista.innerHTML.includes('&quot;&gt;&lt;b&gt;x') && !t.el.vista.innerHTML.includes('"><b>x')); await t.clica({ id: 'fecharPromo' }); await t.clica({ dataset: { promo: 'P-MLB1' } }); assert.strictEqual(L().length, 4);
+  assert.ok(/O estoque aparece depois da próxima leitura/.test((await abre(ITENS.map((x) => Object.assign({}, x, { estoque: null })))).el.vista.innerHTML));
+  console.log('ok — os filtros da promoção: busca, ordem, sobra mínima e estoque; o sem dado nunca passa por zero, e o marcado que saiu da vista é dito'); process.exit(0);
+})().catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });
