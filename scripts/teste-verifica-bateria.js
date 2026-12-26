@@ -130,16 +130,23 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       finally { for (const x of [a, b]) x.kill('SIGKILL'); } }
     assert.deepStrictEqual([process.listenerCount('SIGINT'), process.listenerCount('SIGTERM')], [0, 0], 'terminada, a bateria devolve os sinais');
   }
-  /* 26/12 (Codex, no Devoluções #734): o repositório é só leitura — de qualquer jeito e em qualquer processo; ler, e escrever na temporária, pode */
-  { const alvo = path.join(__dirname, '..', 'package.json'), novo = path.join(__dirname, '..', '_escrita-de-teste.tmp'), antesDele = fs.readFileSync(alvo, 'utf8'), j = JSON.stringify;
-    const casos = { escreve: `fs.writeFileSync(${j(alvo)},'x')`, cria: `fs.appendFileSync(${j(novo)},'x')`, abre: `fs.openSync(${j(novo)},'w')`, copia: `fs.copyFileSync(__filename,${j(novo)})`, move: `fs.renameSync(${j(alvo)},require('os').tmpdir()+'/x')`,
-      promessa: `fs.promises.writeFile(${j(novo)},'x').catch((e)=>{console.error(e);process.exit(1);})`, neto: `const r=require('child_process').spawnSync(process.execPath,['-e',${j(`require('fs').writeFileSync(${j(novo)},'x')`)}],{encoding:'utf8'});console.error(r.stderr);process.exit(r.status)`,
-      livre: `const t=require('os').tmpdir();fs.copyFileSync(${j(alvo)},t+'/c');fs.writeFileSync(t+'/d','x');fs.closeSync(fs.openSync(${j(alvo)},'r'))` };
-    for (const [n, c] of Object.entries(casos)) fs.writeFileSync(path.join(tmp, 'teste-w-' + n + '.js'), "const fs=require('fs');" + c);
-    const falhas = [], nomes = Object.keys(casos);
-    await B.rodarBateria(nomes.map((n) => ({ dir: tmp, nome: 'teste-w-' + n + '.js' })), { n: 4, prazoMs: 20000, log: () => {}, falha: (m) => falhas.push(m) });
+  /* 26/12 (Codex, no Devoluções #734): o repositório é só leitura — de qualquer jeito e em qualquer processo; ler, e escrever na temporária, pode.
+     Num repositório de MENTIRA, com a bateria e a trava copiadas pra dentro (Codex #1987): com a trava desligada, as tentativas escrevem —
+     e não podem estragar arquivo de verdade, nem a prova de mutação seguinte. Cada tentativa tem o arquivo só dela. */
+  { const mini = path.join(tmp, 'mini'), dir = path.join(mini, 'scripts'), fora = path.join(tmp, 'fora'), j = JSON.stringify; fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(fora);
+    for (const f of ['verifica-bateria.js', '_repo-so-leitura.js']) fs.copyFileSync(path.join(__dirname, f), path.join(dir, f));
+    const K = 'fs.constants.', casos = { escreve: (v) => `fs.writeFileSync(${v},'x')`, junta: (v) => `fs.appendFileSync(${v},'x')`, cria: (v, n) => `fs.writeFileSync(${n},'x')`, abre: (v) => `fs.closeSync(fs.openSync(${v},'r+'))`,
+      esvazia: (v) => `fs.closeSync(fs.openSync(${v},${K}O_RDONLY|${K}O_TRUNC))`, criaNumero: (v, n) => `fs.closeSync(fs.openSync(${n},${K}O_RDONLY|${K}O_CREAT))`, copia: (v, n) => `fs.copyFileSync(__filename,${n})`, moveDaqui: (v) => `fs.renameSync(${v},require('os').tmpdir()+'/x')`,
+      movePraCa: (v, n) => `fs.writeFileSync(require('os').tmpdir()+'/y','x');fs.renameSync(require('os').tmpdir()+'/y',${n})`, apaga: (v) => `fs.unlinkSync(${v})`, volta: (v) => `fs.writeFile(${v},'x',(e)=>{if(e)throw e;})`,
+      promessa: (v) => `fs.promises.writeFile(${v},'x').catch((e)=>{console.error(e);process.exit(1);})`, promessaAbre: (v) => `fs.promises.open(${v},'a').then((h)=>h.close()).catch((e)=>{console.error(e);process.exit(1);})`,
+      neto: (v) => `const r=require('child_process').spawnSync(process.execPath,['-e',${j('require("fs").writeFileSync(process.argv[1],"x")')},${v}],{encoding:'utf8'});console.error(r.stderr);process.exit(r.status)`,
+      livre: (v) => `const t=require('os').tmpdir();fs.copyFileSync(${v},t+'/c');fs.writeFileSync(t+'/d','x');fs.closeSync(fs.openSync(${v},'r'));fs.closeSync(fs.openSync(${v},${K}O_RDONLY));fs.createReadStream(${v}).resume()` };
+    const nomes = Object.keys(casos), alvo = (n) => path.join(mini, n + '.json'), novo = (n) => path.join(mini, n + '.novo');
+    for (const n of nomes) { fs.writeFileSync(alvo(n), 'original'); fs.writeFileSync(path.join(fora, 'teste-w-' + n + '.js'), "const fs=require('fs');" + casos[n](j(alvo(n)), j(novo(n)))); }
+    const falhas = [];
+    await require(path.join(dir, 'verifica-bateria.js')).rodarBateria(nomes.map((n) => ({ dir: fora, nome: 'teste-w-' + n + '.js' })), { n: 4, prazoMs: 20000, log: () => {}, falha: (m) => falhas.push(m) });
     assert.deepStrictEqual(falhas.map((f) => /teste-w-(\w+)\.js/.exec(f)[1]), nomes.filter((n) => n !== 'livre'), 'escrever no repositório tem que reprovar, e só isso: ' + falhas.join('\n'));
-    assert.ok(fs.readFileSync(alvo, 'utf8') === antesDele && !fs.existsSync(novo), 'nada pode ter sido escrito'); }
+    assert.deepStrictEqual(nomes.filter((n) => !fs.existsSync(alvo(n)) || fs.readFileSync(alvo(n), 'utf8') !== 'original' || fs.existsSync(novo(n))), [], 'nada pode ter sido escrito'); }
   /* o verifica usa a peça */
   const v = fs.readFileSync(path.join(__dirname, 'verifica.js'), 'utf8');
   assert.ok(v.includes("await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });") && !/execFileSync\(process\.execPath, \[path\.join\(item\.dir/.test(v), 'o verifica roda a bateria pela peça');

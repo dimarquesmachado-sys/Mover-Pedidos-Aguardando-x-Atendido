@@ -159,6 +159,24 @@
    "arquivo": "scripts/_repo-so-leitura.js",
    "de": "barra('rename', a[0]); ",
    "para": ""
+  },
+  {
+   "nome": "esvaziar pelo número passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": " | K.O_TRUNC",
+   "para": ""
+  },
+  {
+   "nome": "criar pelo número passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": " | K.O_CREAT",
+   "para": ""
+  },
+  {
+   "nome": "mover pra dentro do repositório passa",
+   "arquivo": "scripts/_repo-so-leitura.js",
+   "de": "barra('rename', a[1]);",
+   "para": ""
   }
  ]
 }
