@@ -98,7 +98,7 @@
   {
    "nome": "v16 só a 1ª página",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "if (agora.size === quero.size || (total != null && vistos.size >= total)) break;",
+   "de": "if (achei() || (total != null && vistos.size >= total)) break;",
    "para": "break;"
   },
   {

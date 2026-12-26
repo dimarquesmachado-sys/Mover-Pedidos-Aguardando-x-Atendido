@@ -98,8 +98,8 @@ const rev = (d, f, promo, itens, o) => M.revisar(base(d, Object.assign({ promo, 
     await muda({ marca: 'MLB10004' }, { checked: true }); await muda({ marca: 'MLB10001' }, { checked: true }); pediu.length = 0; await clica({ id: 'ativarMarcados' }); assert.ok(pediu.some((c) => /^POST .*revisar\?promo=P-MLB1&itens=(MLB10001:180,MLB10004|MLB10004:[\d.]+,MLB10001:180)/.test(c)) && /Não ativou: sem conta/.test(linha.MLB10004.innerHTML) && /Nada foi enviado/.test(linha.MLB10001.innerHTML) && !/NaN|undefined/.test(linha.MLB10001.innerHTML + linha.MLB10004.innerHTML), pediu.join());
     h = await clica({ id: 'fecharPromo' }); assert.ok(/Promoções abertas/.test(h));
     /* o tipo que ainda não é enviado por aqui não ganha botão */
-    LI.envia = false; h = await clica({ dataset: { promo: 'P-MLB1' } }); assert.ok(!/data-liga|class="marca" data/.test(h) && /ainda não é ativado por aqui/.test(h));
-    assert.deepStrictEqual(pediu.filter((c) => c.startsWith('POST') && !/revisar/.test(c)), [], 'sem a conferência liberar, nada vai'); }
+    LI.envia = false; h = await clica({ dataset: { promo: 'P-MLB1' } }) + el.listaPromo.innerHTML; assert.ok(!/data-liga|class="marca" data/.test(h) && /ainda não é ativado por aqui/.test(h));
+    assert.deepStrictEqual(pediu.filter((c) => c.startsWith('POST') && !/revisar|promo-agora/.test(c)), [], 'sem a conferência liberar, nada vai'); }
   console.log('ok — quanto sobra no preço da promoção: a mesma conta da aba Margem com o preço trocado, a tarifa que não se sabe vira falta, a revisão confere ao vivo e só lê, e a tela diz que nada foi enviado');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });

@@ -44,8 +44,8 @@
     {
       "nome": "p7 guarda o anúncio inteiro (dado de fora da lista)",
       "arquivo": "lib/ml-promocoes-leitura.js",
-      "de": "for (const it of novos) { vistos.add(it.id); itens.push(_item(it)); }",
-      "para": "for (const it of novos) { vistos.add(it.id); itens.push(it); }"
+      "de": "for (const it of novos) { vistos.add(chaveLinha(it)); itens.push(_item(it)); }",
+      "para": "for (const it of novos) { vistos.add(chaveLinha(it)); itens.push(it); }"
     },
     {
       "nome": "p8 campo que não veio vira zero",

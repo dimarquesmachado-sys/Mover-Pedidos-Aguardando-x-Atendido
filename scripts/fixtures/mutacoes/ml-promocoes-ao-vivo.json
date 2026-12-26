@@ -1,0 +1,134 @@
+{
+ "origem": "A promoção espelha o Mercado Livre (26/12/2026)",
+ "testes": [
+  "scripts/teste-ml-promocoes-ao-vivo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o convite vence a linha de dentro",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "(_vale[b.status] || 0) > (_vale[a.status] || 0) ? b : a",
+   "para": "b"
+  },
+  {
+   "nome": "a página repete por anúncio, não por linha",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "[x.id, x.status, x.offer_id, x.start_date, x.price].join('|')",
+   "para": "x.id"
+  },
+  {
+   "nome": "a contagem conta linhas",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "PROMO.umPorAnuncio(p.anuncios), quantos",
+   "para": "p.anuncios, quantos"
+  },
+  {
+   "nome": "a lista da tela com o anúncio duas vezes",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "itens = PROMO.umPorAnuncio(p.anuncios)",
+   "para": "itens = p.anuncios"
+  },
+  {
+   "nome": "a conferência para no convite",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "(!COM_UNIDADES.includes(p.type) || [...agora.values()].every((x) => ['started', 'pending'].includes(x.status)))",
+   "para": "true"
+  },
+  {
+   "nome": "a conferência fica com a última linha",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "agora.has(x.id) ? PROMO.maisDentro(agora.get(x.id), x) : x)",
+   "para": "x)"
+  },
+  {
+   "nome": "dois toques, duas leituras",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (_lendo.has(k)) return _lendo.get(k);",
+   "para": ""
+  },
+  {
+   "nome": "a foto de hoje não guarda",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "try { PROMO.trocarPromocao(o.CACHE_DIR, diaSP(agora), p.id, novo); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "propõe o preço que o ML recusa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (p.type === 'LIGHTNING' && x.status === 'candidate' && t && (!s || s > t)) return t; ",
+   "para": ""
+  },
+  {
+   "nome": "mostra o máximo que o ML recusa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "return c && (!m || c < m) ? c : m; };",
+   "para": "return m; };"
+  },
+  {
+   "nome": "a recusa em inglês",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "!/CREDIBILITY_DISCOUNTED_PRICE/.test(t) ? t :",
+   "para": "true ? t :"
+  },
+  {
+   "nome": "o texto do ML some do registro",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "s.ml ? { ml: s.ml } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "a hora da leitura desta promoção é ignorada",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "lido_em: p.lido_em || f.lido_em || null",
+   "para": "lido_em: f.lido_em || null"
+  },
+  {
+   "nome": "clica antes de saber",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (semSaber(eu)) return; ",
+   "para": ""
+  },
+  {
+   "nome": "botão ligado antes de saber",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(semSaber(promo) && !(f.f in INDO) ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "o marcado vira o contrário",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "eu.marcados.delete(v.anuncio); eu.precos.delete(v.anuncio);",
+   "para": "eu.precos.delete(v.anuncio);"
+  },
+  {
+   "nome": "a leitura passa por cima do que mudou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " || eu.mudou.has(x.anuncio)",
+   "para": ""
+  },
+  {
+   "nome": "o que sumiu do ML continua na tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ if (segura(x)) itens.push(x);",
+   "para": "{ if (true) itens.push(x);"
+  },
+  {
+   "nome": "voltar do aplicativo não confere",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "Date.now() - promo.conferido > 60000",
+   "para": "false"
+  },
+  {
+   "nome": "confere sem parar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "Date.now() - promo.conferido > 60000",
+   "para": "true"
+  },
+  {
+   "nome": "a falha não é dita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "eu.falhou = e.message; }\n  eu.conferindo",
+   "para": "}\n  eu.conferindo"
+  }
+ ]
+}

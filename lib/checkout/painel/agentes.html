@@ -243,7 +243,7 @@ function botaoPromo(x){
   if (!promo.dados.envia || (!ATIVO(x) && !FORA(x))) return '<span class="liga"></span>';
   const f = promo.fase.get(x.anuncio) || {}, a = ATIVO(x), t = x.titulo || x.anuncio;
   return '<span class="liga">' + (a ? '<small class="bom"><b>✓ Ativo</b>' + (x.situacao === 'vai' ? ', entra quando a promoção começar' : '') + '</small>' : '') +
-    (f.f in INDO ? '<button type="button" disabled>' + (f.f === 'fila' ? INDO.fila : a ? 'Desativando…' : 'Ativando…') + '</button>' : '<button type="button" class="' + (a ? 'desliga' : 'forte') + '" data-liga="' + esc(x.anuncio) + '" aria-label="' + (a ? 'desativar ' : 'ativar ') + esc(t) + '">' + (a ? 'DESATIVAR' : 'ATIVAR') + '</button>') +
+    (semSaber(promo) && !(f.f in INDO) ? '<button type="button" disabled>Conferindo…</button>' : f.f in INDO ? '<button type="button" disabled>' + (f.f === 'fila' ? INDO.fila : a ? 'Desativando…' : 'Ativando…') + '</button>' : '<button type="button" class="' + (a ? 'desliga' : 'forte') + '" data-liga="' + esc(x.anuncio) + '" aria-label="' + (a ? 'desativar ' : 'ativar ') + esc(t) + '">' + (a ? 'DESATIVAR' : 'ATIVAR') + '</button>') +
     (f.texto ? '<small class="' + (f.f === 'nao' ? 'ruim' : f.f === 'duvida' ? 'atencao' : 'bom') + '" role="status">' + esc(f.texto) + '</small>' : '') + '</span>';
 }
 /* 26/12, a oferta relâmpago: quantas unidades ficam reservadas (o que ele digitou, ou o mínimo que o ML aceita: só essa quantidade sai no preço baixo) */
@@ -270,7 +270,7 @@ const fila = []; let tocando = null;
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 function por(eu, id, f, texto){ if (f) eu.fase.set(id, { f, texto: texto || '' }); else eu.fase.delete(id); if (promo !== eu || aba !== 'promocoes') return; repintarLinha(id); }
 function ligar(l){
-  const eu = promo; for (const x of l) { if (indo(x)) continue; const quer = ATIVO(x) ? 'sair' : 'entrar', preco = oPreco(x); eu.marcados.delete(x.anuncio);
+  const eu = promo; if (semSaber(eu)) return; for (const x of l) { if (indo(x)) continue; const quer = ATIVO(x) ? 'sair' : 'entrar', preco = oPreco(x); eu.marcados.delete(x.anuncio);
     if (quer === 'entrar' && !preco) { por(eu, x.anuncio, 'nao', 'Escreva um preço válido, por exemplo 129,90.'); continue; }
     const un = quer === 'entrar' && x.unidades ? asUn(x) : null, u = x.unidades || {}; if (quer === 'entrar' && x.unidades && (!un || (u.min && un < u.min) || (u.max && un > u.max))) { por(eu, x.anuncio, 'nao', 'Escreva quantas unidades reservar' + (limiteUn(u) ? ', ' + limiteUn(u) : '') + '.'); continue; }
     fila.push({ eu, x, quer, preco, un }); por(eu, x.anuncio, 'fila'); }
@@ -284,6 +284,7 @@ async function tocarFila(){
 }
 /* como o anúncio ficou no Mercado Livre: a linha muda aqui mesmo */
 function ficouAssim(eu, x, status, preco, conta){
+  if (eu.mudou) eu.mudou.add(x.anuncio);
   if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || (preco && preco !== x.preco ? null : x.conta) }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: eu.dados.preco_livre !== false }); eu.precos.delete(x.anuncio); recalcular(eu, x);
 }
 function recalcular(eu, x){
@@ -317,9 +318,27 @@ async function mandarLote(eu, quer, lote){
 const FICOU = { esperando: ['nd', '… na fila'], enviando: ['atencao', '… enviando'], enviado: ['atencao', '… conferindo como ficou'], confirmado: ['bom', '✓ Feito'], recusado: ['ruim', '▲ Não foi'], nao_enviado: ['nd', '— Não enviado'], nao_confirmado: ['atencao', '! Sem confirmação'] };
 const ficou = (x) => { const f = FICOU[x.resultado] || ['nd', x.resultado]; return '<span class="' + f[0] + '"><b>' + esc(f[1]) + '</b></span>' + (x.motivo ? ': ' + esc(x.motivo) : ''); };
 const chipsPromo = () => { const conta = (k) => promo.dados.itens.filter(VER[k]).length; return [['', 'Todos'], ['ativos', 'Ativos'], ['fora', 'Fora'], ['outra', 'Não podem agora']].filter((c) => c[0] !== 'outra' || conta('outra')).map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join(''); };
+/* 26/12, o dono: "Tem que tentar entender e enxergar se já está ativado ou não lá no Mercado Livre e espelhar isso" — ao abrir (e ao voltar pra esta página depois de um tempo) a
+   promoção é lida no ML na hora. Até a resposta da 1ª leitura, ninguém clica num botão que pode estar velho; se ela falhar, a tela diz de quando é o que mostra */
+const estadoPromo = () => { const D = promo.dados; return promo.conferindo ? 'conferindo no Mercado Livre…' : D.ao_vivo && !promo.falhou ? 'conferido no Mercado Livre às ' + hora(D.lido_em).split(' ').pop() : '<span class="atencao">' + (D.ao_vivo ? 'como estava às ' + hora(D.lido_em).split(' ').pop() : 'como estava em ' + dia(D.dia)) + (promo.falhou ? ': não deu pra conferir agora (' + esc(promo.falhou) + ')' : '') + '</span>'; };
+const semSaber = (eu) => !!eu.conferindo && !eu.conferido;
+async function conferirPromo(eu){
+  if (eu.conferindo || !eu.dados) return; eu.conferindo = true; eu.mudou = new Set(); const diz = () => { const e = $('promoEstado'); if (promo === eu && aba === 'promocoes' && e) e.innerHTML = estadoPromo(); }; diz();
+  try { const j = await pedir('/agentes-promo-agora?id=' + encodeURIComponent(eu.id), 'POST'); espelhar(eu, j); eu.falhou = ''; } catch (e) { eu.falhou = e.message; }
+  eu.conferindo = false; eu.conferido = Date.now(); if (promo !== eu || aba !== 'promocoes') return; diz();
+  if (emOutroPreco()) { for (const x of eu.dados.itens) repintarLinha(x.anuncio); promo.refazer = true; } else filtrar();
+}
+/* o que chegou do ML entra no lugar do que a tela mostrava; o que está sendo enviado, ou mudou durante a leitura, é mais novo que ela */
+function espelhar(eu, j){
+  const antes = new Map(eu.dados.itens.map((x) => [x.anuncio, x])), segura = (x) => (eu.fase.get(x.anuncio) || {}).f in INDO || eu.mudou.has(x.anuncio), veio = new Set(j.itens.map((x) => x.anuncio));
+  const itens = j.itens.map((n) => { const v = antes.get(n.anuncio); if (!v) return n; if (segura(v)) return v; const era = ATIVO(v); for (const k of Object.keys(v)) delete v[k]; Object.assign(v, n);
+    if (era !== ATIVO(v)) { eu.marcados.delete(v.anuncio); eu.precos.delete(v.anuncio); eu.fase.delete(v.anuncio); } return v; });
+  for (const x of eu.dados.itens) if (!veio.has(x.anuncio)) { if (segura(x)) itens.push(x); else eu.marcados.delete(x.anuncio); }
+  eu.dados = Object.assign({}, eu.dados, j, { itens, varios: j.varios || eu.dados.varios });
+}
 function vUmaPromo(){
   const D = promo.dados, voltar = '<button type="button" id="fecharPromo">← Promoções</button>'; if (promo.erro) return '<div class="barra">' + voltar + '</div><p class="msg erro">' + esc(promo.erro) + '</p>'; if (!D) return '<div class="barra">' + voltar + '</div><p class="msg">carregando…</p>';
-  return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.tipo_nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
+  return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.tipo_nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + '<span id="promoEstado">' + estadoPromo() + '</span></span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
     '<div class="barra"><div class="grupo quebra" id="chipsPromo">' + (promo.chips = chipsPromo()) + '</div></div>' + vFiltros() + '<div class="barra gruda" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' +
     '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
     ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para) + (x.unidades ? ', ' + inteiro(x.unidades) + ' un.' : '')) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
@@ -330,7 +349,7 @@ async function abrirPromo(id){
   /* ainda enviando nela: volta pra mesma, com a fila à vista */
   const viva = [tocando, ...fila.map((q) => q.eu)].find((e) => e && e.id === id); if (viva) { promo = viva; pintar(); return; }
   const eu = promo = { id, dados: null, ver: '', marcados: new Set(), precos: new Map(), uns: new Map(), fase: new Map(), grupos: [] }; pintar();
-  try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
+  try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } const confere = conferirPromo(eu); if (promo === eu && aba === 'promocoes') pintar(); await confere;
 }
 function repintarLinha(id){
   if (aoSoltar('linha ' + id, () => repintarLinha(id)) || !promo || !promo.dados) return;
@@ -516,6 +535,8 @@ const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a')
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
 document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
 globalThis.__chaveNav = CHAVE || '';
+/* foi no aplicativo do Mercado Livre e voltou: confere de novo */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && aba === 'promocoes' && promo && promo.conferido && Date.now() - promo.conferido > 60000) conferirPromo(promo); });
 if (history.state && ABAS.includes(history.state.aba)) irPraLugar(history.state); else if (history.replaceState) history.replaceState(lugar(), '');
 buscar();
 </script>
