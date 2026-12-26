@@ -121,8 +121,8 @@
   {
    "nome": "r6 a sessão do celular sem a chave",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "assinarSessao(nome, undefined, _cel)",
-   "para": "assinarSessao(nome, undefined, null)"
+   "de": "assinarSessao(nome, undefined, _cel, TAG)",
+   "para": "assinarSessao(nome, undefined, null, TAG)"
   },
   {
    "nome": "l1 quem não é admin entra",

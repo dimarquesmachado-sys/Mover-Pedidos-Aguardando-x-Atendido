@@ -65,8 +65,8 @@
     {
       "nome": "c10 sem resposta conta como tudo certo",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
-      "para": "tudo_certo: pendentes.length === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,"
+      "de": "tudo_certo: seg.length === 0 && pendentes.length === 0 && semResposta === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
+      "para": "tudo_certo: seg.length === 0 && pendentes.length === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,"
     },
     {
       "nome": "c11 valor com espaço nas pontas passa como ok (Shopee)",
@@ -119,8 +119,8 @@
     {
       "nome": "c22 não configurada sai como tudo certo",
       "arquivo": "lib/conferir-chaves.js",
-      "de": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
-      "para": "tudo_certo: pendentes.length === 0 && semResposta === 0 && semTentativa.length === 0 && naoSaiu.length === 0,"
+      "de": "tudo_certo: seg.length === 0 && pendentes.length === 0 && semResposta === 0 && semConfig.length === 0 && semTentativa.length === 0 && naoSaiu.length === 0,",
+      "para": "tudo_certo: seg.length === 0 && pendentes.length === 0 && semResposta === 0 && semTentativa.length === 0 && naoSaiu.length === 0,"
     },
     {
       "nome": "c23 não configurada some do resumo",
@@ -181,6 +181,24 @@
       "arquivo": "lib/conferir-chaves.js",
       "de": "/^EXPEDICAO_(?:KEY|URL)_([A-Z0-9]+)$/",
       "para": "/^EXPEDICAO_(?:KEY)_([A-Z0-9]+)$/"
+    },
+    {
+      "nome": "c30 chave curta passa por forte",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "a.length < 24 || new Set(a).size < 10",
+      "para": "new Set(a).size < 3"
+    },
+    {
+      "nome": "c31 comprida e repetida passa por forte",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": " || new Set(a).size < 10",
+      "para": ""
+    },
+    {
+      "nome": "c32 sem a chave própria da sessão, tudo certo",
+      "arquivo": "lib/conferir-chaves.js",
+      "de": "seg.length === 0 && pendentes",
+      "para": "pendentes"
     }
   ]
 }
