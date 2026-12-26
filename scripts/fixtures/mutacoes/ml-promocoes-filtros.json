@@ -118,6 +118,36 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "preco > x.max",
    "para": "preco >= x.max"
+  },
+  {
+   "nome": "x20 o SKU com espaço ou minúscula vira outro card",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "s.trim().toUpperCase()).sort()",
+   "para": "s).sort()"
+  },
+  {
+   "nome": "x21 sem SKU, tudo num card só",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ".join(' + ') || x.anuncio",
+   "para": ".join(' + ')"
+  },
+  {
+   "nome": "x22 estoques diferentes viram um número só",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(a === b ? inteiro(a) : inteiro(a) + ' a ' + inteiro(b) + ', conforme o anúncio')",
+   "para": "inteiro(a)"
+  },
+  {
+   "nome": "x23 o que acabou de mudar some da vista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "VER[promo.ver](x) || promo.fase.has(x.anuncio)",
+   "para": "VER[promo.ver](x)"
+  },
+  {
+   "nome": "x24 trocar de aba não limpa o que ficou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "for (const [k, f] of promo.fase) if (!(f.f in INDO)) promo.fase.delete(k);",
+   "para": ""
   }
  ]
 }
