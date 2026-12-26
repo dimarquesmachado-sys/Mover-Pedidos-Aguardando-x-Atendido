@@ -55,8 +55,8 @@
   {
    "nome": "o verifica sem a peça",
    "arquivo": "scripts/verifica.js",
-   "de": "await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });",
-   "para": ""
+   "de": "const feitos = await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });",
+   "para": "const feitos = { executados: bateria.length };"
   },
   {
    "nome": "todos na mesma pasta temporária",
@@ -111,6 +111,24 @@
    "arquivo": "scripts/verifica-bateria.js",
    "de": ".split(':').includes(marca)",
    "para": ".includes(marca)"
+  },
+  {
+   "nome": "conta como executado o que não rodou",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "executados: res.filter(Boolean).length",
+   "para": "executados: res.filter((r) => r && r.ok).length"
+  },
+  {
+   "nome": "o verifica não confere a conta",
+   "arquivo": "scripts/verifica.js",
+   "de": "if (feitos.executados !== bateria.length) falha(",
+   "para": "if (false) falha("
+  },
+  {
+   "nome": "o CI volta ao padrão de dois",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "VERIFICA_PARALELO: '6'",
+   "para": "VERIFICA_PARALELO: '2'"
   }
  ]
 }
