@@ -122,7 +122,7 @@ com vendas reais e só então escreva a regra.
 | **Imposto** | a alíquota do mês da empresa, no `_config-fiscal.json` (⚙️ do dashboard). Mês ainda sem alíquota: a calculadora usa a do último lançado e diz qual |
 | **Motoboy do Flex (Mercado Livre)** | R$ 12,00 por entrega (o dono, 23/12/2026); o valor de cada empresa fica na ⚙️ do dashboard |
 | **Motoboy da Entrega Direta (Shopee)** | R$ 9,00 por entrega (o dono, 23/12/2026). A Shopee devolve **R$ 8,00** por entrega: das 352 vendas com motoboy vistas em nov e dez/2026 nas três empresas, 333 ficaram com R$ 1,00 de frete, em todas as faixas de preço |
-| **Motoboy do envio próprio (Magalu)** | R$ 12,00 por entrega (o dono, 25/12/2026); na ⚙️ tem campo próprio. O Magalu não paga nada pela entrega (https://magaluentregas.com.br/servicos/entrega-vapt) |
+| **Motoboy do envio próprio (Magalu)** | R$ 12,00 por entrega (o dono, 25/12/2026); na ⚙️ tem campo próprio. Na venda por Vapt ele não cobra frete. **Pela página dele, reembolsa parte do frete** quando a loja paga a entrega (transportadora parceira ou envio próprio), e nada quando é ele que entrega (https://magaluentregas.com.br/servicos/entrega-vapt); falta saber quanto, e a calculadora avisa |
 
 ## 4. Como conferir uma regra nova
 1. A página oficial (print ou texto do dono), com o endereço e a data.
