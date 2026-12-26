@@ -1,0 +1,128 @@
+{
+ "origem": "26/12/2026 — os lançamentos do financeiro do Magalu pelo conector (o dono: 'confere se realmente ta certo … pra nao ser um tiro no pé')",
+ "testes": [
+  "scripts/teste-magalu-lancamentos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "aceita mais de 15 dias",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (fim - ini > MAX_DIAS * DIA_MS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a janela no fuso errado",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "Date.parse(de + 'T03:00:00Z')",
+   "para": "Date.parse(de + 'T00:00:00Z')"
+  },
+  {
+   "nome": "a janela passa do limite do Magalu",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "new Date(fim - 1)",
+   "para": "new Date(fim)"
+  },
+  {
+   "nome": "o dia sai em UTC",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "new Date(t - 3 * 3600000)",
+   "para": "new Date(t)"
+  },
+  {
+   "nome": "o valor que falta vira zero",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "!isFinite(Number(t.value)) ? null :",
+   "para": "!isFinite(Number(t.value)) ? 0 :"
+  },
+  {
+   "nome": "o documento sai na descricao",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": ".replace(/\\d[\\d.\\-/ ]{6,}\\d/g, '…')",
+   "para": ""
+  },
+  {
+   "nome": "o e-mail sai na descricao",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "t.replace(/\\S+@\\S+/g, '…')",
+   "para": "t"
+  },
+  {
+   "nome": "o repetido entre paginas conta duas vezes",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (vistos.has(id)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "para na 1a pagina",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (pg.length < POR_PAGINA) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "a pagina que falha vira lista curta",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (r.status !== 200) return nao(",
+   "para": "if (r.status !== 200 && i > 0) break; if (r.status !== 200) return nao("
+  },
+  {
+   "nome": "resposta sem lista vira nenhum lancamento",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (!pg) return nao('o Magalu respondeu sem a lista de lançamentos' + onde);",
+   "para": "if (!pg) break;"
+  },
+  {
+   "nome": "o erro do login vaza",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "return nao('o acesso ao Magalu desta empresa não está disponível')",
+   "para": "return nao(String(e.message))"
+  },
+  {
+   "nome": "nao conta o que nao e de pedido",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (!x.pedido) r.sem_pedido++;",
+   "para": ""
+  },
+  {
+   "nome": "sem teto de paginas",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (i >= MAX_PAGINAS) return",
+   "para": "if (i >= 60) return"
+  },
+  {
+   "nome": "a empresa do sistema em vez da do Magalu",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "ler({ empresa: cofreId, de",
+   "para": "ler({ empresa: id, de"
+  },
+  {
+   "nome": "vai ao Magalu sem pedirem",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (a.lancamentos === true) return periodo",
+   "para": "if (periodo) return periodo"
+  },
+  {
+   "nome": "sem periodo segue",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": ": nao('pra ver os lançamentos, diga `de` e `ate` (até 15 dias)')",
+   "para": ": lancamentos({ id, cofreId, periodo: {}, pagina, api })"
+  },
+  {
+   "nome": "a pagina do conector traz tudo",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "r.lancamentos.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)",
+   "para": "r.lancamentos"
+  },
+  {
+   "nome": "a data da ocorrencia no lugar da criacao",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "criado_em: diaDe(t.created_at)",
+   "para": "criado_em: diaDe(t.transaction_at || t.created_at)"
+  },
+  {
+   "nome": "o lancamento estragado de dentro do pedido some calado",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "dentro.some((t) => !t || typeof t !== 'object')",
+   "para": "false"
+  }
+ ]
+}
