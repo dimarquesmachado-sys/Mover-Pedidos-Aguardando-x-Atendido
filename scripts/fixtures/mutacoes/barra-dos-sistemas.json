@@ -111,6 +111,24 @@
    "arquivo": "lib/checkout/rotas-agentes.js",
    "de": "require('./barra-dos-sistemas').comBarra(require('./painel/agentes').renderizar(marca))",
    "para": "require('./painel/agentes').renderizar(marca)"
+  },
+  {
+   "nome": "a barra sem a Expedicao",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (e.expedicao) l.push(",
+   "para": "    if (false) l.push("
+  },
+  {
+   "nome": "a GOOD ganha Expedicao sem ter",
+   "arquivo": "public/comum/nav.js",
+   "de": "dre: false, wms: true }",
+   "para": "dre: false, wms: true, expedicao: EXPEDICAO_GIRASSOL }"
+  },
+  {
+   "nome": "o endereco da Expedicao errado",
+   "arquivo": "public/comum/nav.js",
+   "de": "'https://checkout-coleta-transportadora-status.onrender.com/'",
+   "para": "'https://expedicao-bling.onrender.com/'"
   }
  ]
 }
