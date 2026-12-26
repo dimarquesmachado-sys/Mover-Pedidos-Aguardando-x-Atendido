@@ -37,7 +37,7 @@
   .lin.a{grid-template-columns:40px minmax(0,1fr) 92px 110px 165px 175px;align-items:center} .lin.a .falta{grid-column:2/-1} .lin.a .n{white-space:normal}
   .lin.o{grid-template-columns:20px 40px minmax(0,1fr) 84px 160px 165px 160px;align-items:center} .lin.o .n{white-space:normal} .liga{text-align:right} .liga button{min-width:112px} .desliga{border-color:var(--difere);color:var(--difere)} .gruda{gap:6px;margin:0 0 6px} .gruda:has(.vale){position:sticky;top:0;z-index:5;background:var(--noite);padding:6px 0}
   /* 26/12, o dono: "Deixa melhor destacado os cards de cada produto, senao fica dificil distinguir" — cada produto num card, com a faixa dele em cima */
-  #listaPromo{background:none;border:0;padding:0} #listaPromo .titulos{padding:2px 11px} .sku{background:var(--carta);border:1px solid #46557d;border-radius:10px;padding:0 10px 4px;margin:0 0 14px;overflow:hidden} .skut{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 -10px;padding:7px 10px;background:#2b3858;font-size:13px} .skut b{font-size:15px;overflow-wrap:anywhere} .skut .nd{color:#b4bfd8} .skut+.lin.o{border-top:0} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
+  #listaPromo{background:none;border:0;padding:0} #listaPromo .titulos{padding:2px 11px} .sku{background:var(--carta);border:1px solid #46557d;border-radius:10px;padding:0 10px 4px;margin:0 0 14px;overflow:hidden} .skut{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 -10px;padding:7px 10px;background:#2b3858;font-size:13px} .skut b{font-size:15px;overflow-wrap:anywhere} .skut .nd{color:#b4bfd8} .skut+.lin.o{border-top:0} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .lin small.uns .preco{width:58px} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
   .abre{border:0;background:none;color:var(--girassol);padding:0;min-height:0;text-align:left;white-space:normal} .abre:hover{text-decoration:underline} .forte:not(:disabled){background:var(--girassol);color:#1b1300;border-color:var(--girassol)} button:disabled{opacity:.5;cursor:default}
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
@@ -219,7 +219,7 @@ function filtrar(){ if (aoSoltar('lista', filtrar)) return; if (!promo || !promo
 /* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
 function pintarBarra(){ if (aoSoltar('barra', pintarBarra)) return; if (!promo || !promo.dados) return; const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } const c = $('chipsPromo'), k = chipsPromo(); if (c && promo.chips !== k) { c.innerHTML = k; promo.chips = k; } }
 /* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
-const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}; return !!d.preco && d.preco !== id; };
+const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}, q = d.preco || d.un; return !!q && q !== id; };
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 async function lerPromo(){ avisoPromo = ''; try { await pedir('/agentes-promo-ler', 'POST'); } catch (e) { avisoPromo = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
 const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
@@ -244,11 +244,15 @@ function botaoPromo(x){
     (f.f in INDO ? '<button type="button" disabled>' + (f.f === 'fila' ? INDO.fila : a ? 'Desativando…' : 'Ativando…') + '</button>' : '<button type="button" class="' + (a ? 'desliga' : 'forte') + '" data-liga="' + esc(x.anuncio) + '" aria-label="' + (a ? 'desativar ' : 'ativar ') + esc(t) + '">' + (a ? 'DESATIVAR' : 'ATIVAR') + '</button>') +
     (f.texto ? '<small class="' + (f.f === 'nao' ? 'ruim' : f.f === 'duvida' ? 'atencao' : 'bom') + '" role="status">' + esc(f.texto) + '</small>' : '') + '</span>';
 }
+/* 26/12, a oferta relâmpago: quantas unidades ficam reservadas (o que ele digitou, ou o mínimo que o ML aceita: só essa quantidade sai no preço baixo) */
+const textoUn = (x) => (promo.uns.has(x.anuncio) ? promo.uns.get(x.anuncio) : x.unidades.min || ''), asUn = (x) => (/^[1-9]\d{0,5}$/.test(String(textoUn(x)).trim()) ? +textoUn(x) : null);
+const limiteUn = (u) => (u.min && u.max ? 'de ' + inteiro(u.min) + ' a ' + inteiro(u.max) : u.min ? 'no mínimo ' + inteiro(u.min) : u.max ? 'no máximo ' + inteiro(u.max) : '');
+const campoUn = (x) => (x.unidades && FORA(x) && promo.dados.envia ? '<small class="uns"><span class="junto">reservar <input class="preco" inputmode="numeric" autocomplete="off" data-un="' + esc(x.anuncio) + '" value="' + esc(textoUn(x)) + '"' + (indo(x) ? ' disabled' : '') + ' aria-label="unidades reservadas pra oferta"></span> <span class="junto">un., ' + limiteUn(x.unidades) + '</span></small>' : '');
 function linhaPromo(x){
   const p = promo.precos.get(x.anuncio) || { preco: x.preco, conta: x.conta, texto: emTexto(x.preco) }, marca = promo.dados.envia && (ATIVO(x) || FORA(x));
   return (marca ? '<input type="checkbox" class="marca" data-marca="' + esc(x.anuncio) + '"' + (promo.marcados.has(x.anuncio) ? ' checked' : '') + (indo(x) ? ' disabled' : '') + ' aria-label="marcar ' + esc(x.titulo || x.anuncio) + '">' : '<span class="marca"></span>') + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
     '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + (x.tipo ? esc(x.tipo) + ' · ' : '') + linkML(x.anuncio) + (x.ml_paga_pct ? ' · <span class="junto">o ML paga ' + pct(x.ml_paga_pct) + '</span>' : '') + '</small></span>' +
-    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre && !indo(x) ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + limiteDoML(x, p.preco) : reais(p.preco)) + '</span>' +
+    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre && !indo(x) ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + limiteDoML(x, p.preco) : reais(p.preco)) + campoUn(x) + '</span>' +
     '<span class="n ' + corDaConta(p.conta) + '"><i>lucro na oferta</i>' + sobraNaOferta(p.conta, p.preco) + '</span></span>' + botaoPromo(x);
 }
 const oPreco = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.preco : x.preco; }, aConta = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.conta : x.conta; };
@@ -266,7 +270,8 @@ function por(eu, id, f, texto){ if (f) eu.fase.set(id, { f, texto: texto || '' }
 function ligar(l){
   const eu = promo; for (const x of l) { if (indo(x)) continue; const quer = ATIVO(x) ? 'sair' : 'entrar', preco = oPreco(x); eu.marcados.delete(x.anuncio);
     if (quer === 'entrar' && !preco) { por(eu, x.anuncio, 'nao', 'Escreva um preço válido, por exemplo 129,90.'); continue; }
-    fila.push({ eu, x, quer, preco }); por(eu, x.anuncio, 'fila'); }
+    const un = quer === 'entrar' && x.unidades ? asUn(x) : null, u = x.unidades || {}; if (quer === 'entrar' && x.unidades && (!un || (u.min && un < u.min) || (u.max && un > u.max))) { por(eu, x.anuncio, 'nao', 'Escreva quantas unidades reservar' + (limiteUn(u) ? ', ' + limiteUn(u) : '') + '.'); continue; }
+    fila.push({ eu, x, quer, preco, un }); por(eu, x.anuncio, 'fila'); }
   tocarFila();
 }
 async function tocarFila(){
@@ -285,7 +290,7 @@ function recalcular(eu, x){
 }
 async function mandarLote(eu, quer, lote){
   const id = (q) => q.x.anuncio, sair = quer === 'sair', frase = (t) => t.charAt(0).toUpperCase() + t.slice(1) + '.'; for (const q of lote) por(eu, id(q), 'indo');
-  let R; try { R = await pedir('/agentes-promo-revisar?promo=' + encodeURIComponent(eu.id) + (sair ? '&sair=' + lote.map(id).join(',') : '&itens=' + lote.map((q) => id(q) + ':' + q.preco).join(',')), 'POST'); } catch (e) { for (const q of lote) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; }
+  let R; try { R = await pedir('/agentes-promo-revisar?promo=' + encodeURIComponent(eu.id) + (sair ? '&sair=' + lote.map(id).join(',') : '&itens=' + lote.map((q) => id(q) + ':' + q.preco + (q.un ? ':' + q.un : '')).join(',')), 'POST'); } catch (e) { for (const q of lote) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; }
   const vao = [];
   for (const q of lote) { const v = R.itens.find((y) => y.anuncio === id(q)) || { impede: ['o Mercado Livre não respondeu'] }, la = ['started', 'pending'].includes(v.esta); q.conta = v.conta;
     if (!sair && v.conta) eu.precos.set(id(q), { preco: q.preco, texto: emTexto(q.preco), conta: v.conta });   /* a conta de agora é a que vale na linha, na ordem e no filtro, vá ou não vá (Codex #2025) */
@@ -312,17 +317,17 @@ const ficou = (x) => { const f = FICOU[x.resultado] || ['nd', x.resultado]; retu
 const chipsPromo = () => { const conta = (k) => promo.dados.itens.filter(VER[k]).length; return [['', 'Todos'], ['ativos', 'Ativos'], ['fora', 'Fora'], ['outra', 'Não podem agora']].filter((c) => c[0] !== 'outra' || conta('outra')).map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join(''); };
 function vUmaPromo(){
   const D = promo.dados, voltar = '<button type="button" id="fecharPromo">← Promoções</button>'; if (promo.erro) return '<div class="barra">' + voltar + '</div><p class="msg erro">' + esc(promo.erro) + '</p>'; if (!D) return '<div class="barra">' + voltar + '</div><p class="msg">carregando…</p>';
-  return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
+  return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.tipo_nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
     '<div class="barra"><div class="grupo quebra" id="chipsPromo">' + (promo.chips = chipsPromo()) + '</div></div>' + vFiltros() + '<div class="barra gruda" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' +
     '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
-    ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para)) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
-    '<p class="nota">O lucro é de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. ' + (D.preco_livre === false ? 'Nesta promoção o preço é o que o Mercado Livre propõe: ou você aceita, ou fica de fora.' : 'O preço da oferta é você quem escolhe. O limite embaixo dele é do Mercado Livre: abaixo do mínimo ou acima do máximo ele recusa o anúncio nesta promoção.') + ' O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. Quando você clica em ATIVAR, o sistema confere tudo de novo no Mercado Livre e já envia: só não vai o que dá prejuízo, fica abaixo da sua mínima ou o ML não aceita. DESATIVAR tira da promoção, e o anúncio volta pro preço cheio.</p>';
+    ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para) + (x.unidades ? ', ' + inteiro(x.unidades) + ' un.' : '')) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
+    '<p class="nota">O lucro é de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. ' + (D.preco_livre === false ? 'Nesta promoção o preço é o que o Mercado Livre propõe: ou você aceita, ou fica de fora.' : (D.itens.some((x) => x.unidades) ? 'Oferta relâmpago: só as unidades que você reservar saem nesse preço, e quando elas acabam a oferta acaba. ' : '') + 'O preço da oferta é você quem escolhe. O limite embaixo dele é do Mercado Livre: abaixo do mínimo ou acima do máximo ele recusa o anúncio nesta promoção.') + ' O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. Quando você clica em ATIVAR, o sistema confere tudo de novo no Mercado Livre e já envia: só não vai o que dá prejuízo, fica abaixo da sua mínima ou o ML não aceita. DESATIVAR tira da promoção, e o anúncio volta pro preço cheio.</p>';
 }
 async function abrirPromo(id){
   if (!promo || promo.id !== id) filtro = semFiltro();
   /* ainda enviando nela: volta pra mesma, com a fila à vista */
   const viva = [tocando, ...fila.map((q) => q.eu)].find((e) => e && e.id === id); if (viva) { promo = viva; pintar(); return; }
-  const eu = promo = { id, dados: null, ver: '', marcados: new Set(), precos: new Map(), fase: new Map(), grupos: [] }; pintar();
+  const eu = promo = { id, dados: null, ver: '', marcados: new Set(), precos: new Map(), uns: new Map(), fase: new Map(), grupos: [] }; pintar();
   try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
 }
 function repintarLinha(id){
@@ -497,9 +502,10 @@ function cliquePromo(b){
 /* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
 document.addEventListener('input', (ev) => { if (ev.target.id === 'mBusca') { fMargem.busca = ev.target.value; return filtrarMargem(); } if (ev.target.id === 'aBusca') { fAds.busca = ev.target.value; $('listaAds').innerHTML = vListaAds(); return; }
   const f = { fBusca: 'busca', fMin: 'min', fEst: 'est' }[ev.target.id]; if (promo && f) { filtro[f] = ev.target.value; filtrar(); return; }
+  const un = (ev.target.dataset || {}).un; if (promo && un) { promo.uns.set(un, ev.target.value); return; }
   const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
 /* saiu do campo: aplica o que esperava, depois de o clique que o tirou dali terminar */
-document.addEventListener('focusout', (ev) => { if ((ev.target.dataset || {}).preco) setTimeout(() => { if (promo && promo.refazer && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
+document.addEventListener('focusout', (ev) => { const d = ev.target.dataset || {}; if (d.preco || d.un) setTimeout(() => { if (promo && promo.refazer && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
 document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}, q = ev.target.id, v = ev.target.value; if (q === 'mOrdem' || q === 'mTipo') { fMargem[q === 'mTipo' ? 'tipo' : 'ordem'] = v; return filtrarMargem(); } if (q === 'aOrdem') { fAds.ordem = v; $('listaAds').innerHTML = vListaAds(); return; }
   if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); pintarBarra(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);

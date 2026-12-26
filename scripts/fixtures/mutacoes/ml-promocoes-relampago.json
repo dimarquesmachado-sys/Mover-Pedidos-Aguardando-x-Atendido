@@ -1,0 +1,92 @@
+{
+ "origem": "A oferta relâmpago com as unidades reservadas (26/12/2026)",
+ "testes": [
+  "scripts/teste-ml-promocoes-relampago.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "vai sem as unidades",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "deal_price: preco, stock: unidades }",
+   "para": "deal_price: preco }"
+  },
+  {
+   "nome": "o relâmpago vai no formato da campanha",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "JSON.stringify(relampago(promo) ? ",
+   "para": "JSON.stringify(false ? "
+  },
+  {
+   "nome": "o tirar leva o número da promoção",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(relampago(promo) ? '' : '&promotion_id='",
+   "para": "(false ? '' : '&promotion_id='"
+  },
+  {
+   "nome": "o preço baixado pelo ML vira dúvida",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "(relampago(promo) && Number(x.price) > 0 && Number(x.price) < preco) || ",
+   "para": ""
+  },
+  {
+   "nome": "mais caro que o enviado passa por feito",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "Number(x.price) > 0 && Number(x.price) < preco)",
+   "para": "Number(x.price) > 0)"
+  },
+  {
+   "nome": "a conferência na hora perde as unidades",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.unidades ? { unidades: x.unidades } : {}));",
+   "para": "{}));"
+  },
+  {
+   "nome": "sem unidades passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (!Number.isInteger(un)) impede.push('falta dizer quantas unidades reservar'); else ",
+   "para": ""
+  },
+  {
+   "nome": "abaixo do mínimo de unidades passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "u.min && un < u.min",
+   "para": "false"
+  },
+  {
+   "nome": "acima do máximo de unidades passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "u.max && un > u.max",
+   "para": "false"
+  },
+  {
+   "nome": "faixa que o ML não disse passa",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "else if (!u.min && !u.max) impede.push('o ML não disse quantas unidades aceita');",
+   "para": ""
+  },
+  {
+   "nome": "zero unidades no pedido",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "(?::([1-9]\\d{0,5}))?$",
+   "para": "(?::(\\d{1,6}))?$"
+  },
+  {
+   "nome": "a tela não manda as unidades",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(q.un ? ':' + q.un : '')",
+   "para": "''"
+  },
+  {
+   "nome": "a tela ignora o que foi digitado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "promo.uns.set(un, ev.target.value); return; }",
+   "para": "return; }"
+  },
+  {
+   "nome": "a tela manda unidade fora da faixa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(!un || (u.min && un < u.min) || (u.max && un > u.max))",
+   "para": "!un"
+  }
+ ]
+}

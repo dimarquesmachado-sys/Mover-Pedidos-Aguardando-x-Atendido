@@ -35,7 +35,7 @@ const res = (a) => a.itens.map((x) => x.resultado), linhas = (d) => fs.readFileS
   const G = (o, r2) => E.guardar(Object.assign({ empresa: 'ambtotal', CACHE_DIR: d, acao: 'entrar', r: r2 || r, agora }, o));
   assert.deepStrictEqual([/liberado pra esta empresa/.test(G({ empresa: 'girassol' }).motivo), /liberado pra esta empresa/.test(G({ empresa: 'good' }).motivo), G({ empresa: 'girassol' }).revisao], [true, true, null]);
   process.env.ML_PROMOCOES_ENVIO = 'desligada'; assert.ok(/desligado no servidor/.test(G().motivo) && E.comecar(base(d, f, { revisao: g.revisao })).status === 403); delete process.env.ML_PROMOCOES_ENVIO;
-  assert.ok(/ainda não é enviado/.test(G({}, Object.assign({}, r, { promocao: { id: 'P-MLB1', tipo: 'LIGHTNING' } })).motivo));
+  assert.ok(/ainda não é enviado/.test(G({}, Object.assign({}, r, { promocao: { id: 'P-MLB1', tipo: 'SMART_LIGHTNING' } })).motivo));
   assert.ok(/nenhum anúncio/.test((await revisa(pasta({ minima: false }), f, ['MLB10001'])).g.motivo), 'sem a mínima nada entra');
   assert.ok(/primeiro envio neste tipo de promoção é de 1 anúncio/.test((await revisa(d, f, ['MLB10001', 'MLB10002'])).g.motivo)); assert.strictEqual((await revisa(pasta({ certo: true }), f, ['MLB10001', 'MLB10002'])).g.pode, true);
   /* o número é de uma empresa, de uma pasta, por 10 minutos, uma vez */
