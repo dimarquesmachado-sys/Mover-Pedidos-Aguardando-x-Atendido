@@ -1,0 +1,92 @@
+{
+ "origem": "26/12/2026 - a autorizacao so vale confirmada pelo admin",
+ "testes": [
+  "scripts/teste-autorizacao-confirmada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a volta passa sem confirmar",
+   "arquivo": "index.js",
+   "de": "  if (await autorizacaoConfirmada(req, res, urlObj)) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "so o /callback puro e guardado",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "(-[a-z0-9]+)?$/i",
+   "para": "$/i"
+  },
+  {
+   "nome": "o auth_code escapa",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": " || sp.has('auth_code')",
+   "para": ""
+  },
+  {
+   "nome": "a chave errada passa",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "if (!igual(String(f.get('k') || '').trim(), chave))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "o freio nao segura",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "if (!p.ok) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "sem chave no servidor aceita",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "if (!chave) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o passe vale mais de uma vez",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "passes.delete(passe);\n",
+   "para": "\n"
+  },
+  {
+   "nome": "o passe vale pra outro codigo",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": " && reg.alvo === caminho + '?' + sp.toString()",
+   "para": ""
+  },
+  {
+   "nome": "o passe nao vence",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "reg.ate > agora() && reg.alvo",
+   "para": "reg.alvo"
+  },
+  {
+   "nome": "o cookie nao vence",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "Number(m[1]) > agora() && ",
+   "para": ""
+  },
+  {
+   "nome": "o cookie sem conferir a assinatura",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "igual(m[2], assinar(m[1]))",
+   "para": "true"
+  },
+  {
+   "nome": "o navegador lembrado troca sem toque",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "if (!temCodigo(urlObj.searchParams)) return false;",
+   "para": "if (!temCodigo(urlObj.searchParams) || lembrado(req)) return false;"
+  },
+  {
+   "nome": "o endereco vira codigo na pagina",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "value=\"' + esc(consulta) + '\"",
+   "para": "value=\"' + decodeURIComponent(consulta) + '\""
+  },
+  {
+   "nome": "a pagina abre dentro de outra",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "'X-Frame-Options': 'DENY', ",
+   "para": ""
+  }
+ ]
+}
