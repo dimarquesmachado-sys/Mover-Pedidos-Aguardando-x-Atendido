@@ -1,0 +1,45 @@
+{
+ "origem": "A Publicidade de Seguidores no painel dos agentes (25/12/2026)",
+ "_nota": "lib/agentes-seguidores.js",
+ "testes": [
+  "scripts/teste-agentes-seguidores.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 cobrança velha é ligada",
+   "arquivo": "lib/agentes-seguidores.js",
+   "de": "u.dia >= mais(ate, -1)",
+   "para": "true"
+  },
+  {
+   "nome": "s2 devolvida conta como cobrada",
+   "arquivo": "lib/agentes-seguidores.js",
+   "de": ".filter((x) => x.valor > 0)",
+   "para": ""
+  },
+  {
+   "nome": "s3 a campanha de uma empresa vai pra outra",
+   "arquivo": "lib/agentes-seguidores.js",
+   "de": "const c = CAMPANHA[EMPRESAS.canonico(String(empresa || '')) || ''];",
+   "para": "const c = CAMPANHA.ambtotal;"
+  },
+  {
+   "nome": "s4 a fatura atrasada diz parou",
+   "arquivo": "lib/agentes-seguidores.js",
+   "de": "r.fatura_cobre.ate < o.hoje ? r.fatura_cobre.ate : o.hoje",
+   "para": "o.hoje"
+  },
+  {
+   "nome": "s5 o aviso não aparece na Geral",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "avisoSeguidores() + r.atencoes.map(",
+   "para": "r.atencoes.map("
+  },
+  {
+   "nome": "s6 a Geral não pede a fatura",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "acompanhar(); if (aba === 'ads' || aba === 'geral') buscarFatura(v);",
+   "para": "acompanhar(); if (aba === 'ads') buscarFatura(v);"
+  }
+ ]
+}
