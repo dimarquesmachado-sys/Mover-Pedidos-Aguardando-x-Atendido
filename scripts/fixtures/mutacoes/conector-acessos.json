@@ -1,0 +1,86 @@
+{
+ "origem": "26/12/2026 - quem entrou e quem mexeu, lido pelo conector",
+ "testes": [
+  "scripts/teste-conector-acessos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "qualquer estoquista le",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (req._admKey !== true && o.souAdmin(String(req._op || '')) !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "o nome de fora passa como da lista",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "na_lista: lista.has(n.nome)",
+   "para": "na_lista: true"
+  },
+  {
+   "nome": "o arquivo ilegivel some calado",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "} catch (e) { ilegiveis.push(f); }",
+   "para": "} catch (e) { /* */ }"
+  },
+  {
+   "nome": "a linha ruim do historico some calada",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (ruins) ilegiveis.push(f + ' (' + ruins + ' linha(s))');",
+   "para": ""
+  },
+  {
+   "nome": "a hora do autor vem de outro registro",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (Number.isFinite(t)) { q = t; break; }",
+   "para": ""
+  },
+  {
+   "nome": "o login certo nao fica registrado",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "registrar(empresa, nome, 'entrou'); ",
+   "para": ""
+  },
+  {
+   "nome": "a senha errada nao fica registrada",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "registrar(empresa, nome, 'errou');",
+   "para": ""
+  },
+  {
+   "nome": "o registro nao vai pro disco",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "if (o === 'entrou' || Date.now() - gravadoEm > ESPERA_ERRO_MS) gravar();",
+   "para": "if (false) gravar();"
+  },
+  {
+   "nome": "o registro ilegivel e perdido",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "try { fs.renameSync(arq, arq + '.ilegivel-' + Date.now()); }",
+   "para": "try { fs.unlinkSync(arq); }"
+  },
+  {
+   "nome": "guarda pra sempre",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "if (x < corte) delete r.dias[x];",
+   "para": ""
+  },
+  {
+   "nome": "mostra o login das outras empresas",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "if (sistema !== slug && /-(checkout|backup)-offline$/.test(sistema)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "mostra o celular das outras empresas",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "celulares.filter((c) => String(c.chave || '').indexOf(prefixo + '|') === 0)",
+   "para": "celulares"
+  },
+  {
+   "nome": "o que nao deu pra ler some da resposta",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "(mexeu.ilegiveis || []).concat(",
+   "para": "[].concat("
+  }
+ ]
+}
