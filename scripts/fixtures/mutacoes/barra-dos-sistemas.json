@@ -165,6 +165,18 @@
    "arquivo": "public/comum/nav.js",
    "de": "if (window.__chaveNav && !HOST_NAV && /-offline\\//.test(p[1]) && p[1].indexOf('http') !== 0)",
    "para": "if (window.__chaveNav)"
+  },
+  {
+   "nome": "o menu de dre-notas perde a chave (Codex #1996)",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "a.href += '?k=' + encodeURIComponent(CHAVE);",
+   "para": "a.href += '';"
+  },
+  {
+   "nome": "o menu de financas perde a chave (Codex #1996)",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "a.href += '?k=' + encodeURIComponent(CHAVE);",
+   "para": "a.href += '';"
   }
  ]
 }

@@ -151,6 +151,7 @@ $('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('puxar
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
 abrir().then(() => diz('')).catch(erro);
+if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 </script>
 </body>
 </html>
