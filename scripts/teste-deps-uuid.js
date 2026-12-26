@@ -6,7 +6,7 @@
    Os três só chamam o uuid.v4() (conferido no código deles), então o furo não era alcançável daqui; mesmo assim o conserto
    que não troca de versão maior nenhuma dependência é forçar o uuid 11.1.1 por `overrides` no package.json. O uuid 11 ainda
    tem a entrada CommonJS (`require('uuid').v4` continua igual). O deploy instala pelo package-lock.json (`npm ci`), então é
-   ele que este teste lê: toda cópia do uuid ali é >= 11.1.1. O boot real do CI (ai-pr-checks) sobe o servidor com o que o
+   ele que este teste lê: toda cópia do uuid ali é >= 11.1.1. O boot real do CI (verifica.yml) sobe o servidor com o que o
    lock instala — o node-cron agenda as tarefas com o uuid novo. */
 const assert = require('assert');
 const fs = require('fs');

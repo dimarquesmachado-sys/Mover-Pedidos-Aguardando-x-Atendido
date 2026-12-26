@@ -3,7 +3,7 @@
 // e os globais de Node voltavam pra ele: um `process` ou `Buffer` ali passava, e quebraria só no celular).
 //
 // Com a configuração de verdade (.github/eslint-orfaos.mjs): em cada arquivo de tela listado um a um, e num de public/, o
-// conteúdo de hoje + `process`, `Buffer` e `require` no fim tem que dar no-undef nos três. Roda no CI (orfaos.yml), depois do
+// conteúdo de hoje + `process`, `Buffer` e `require` no fim tem que dar no-undef nos três. Roda no CI (verifica.yml), depois do
 // eslint; na mão: `node .github/prova-orfaos-tela.mjs` na raiz, com as versões do cabeçalho da configuração instaladas.
 import fs from "fs";
 import path from "path";
