@@ -65,7 +65,7 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
 | 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ desenho abaixo; falta 👤 a credencial |
-| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | 🔄 parte 1 (portas) |
+| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | 🔄 parte 1 (portas) ✅ #1884; parte 2 (relógio) em PR |
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
 | 7 | Um job por PR | Mover | 17 | — | ⬜ |
@@ -111,10 +111,13 @@ compartilhado, prazo curto e processo filho que fica vivo. Aceite: a causa dita 
 - **Parte 1 — portas.** Sete testes sorteavam a porta, seis deles entre 39000 e 40900 (dentro da faixa que o Linux dá sozinho, 32768 a
   60999). O log do CI mostra `EADDRINUSE` no `respostas-boot-sem-disco`. Agora a porta vem de `scripts/_porta-de-teste.js` e o
   `scripts/teste-porta-de-teste.js` acusa quem voltar a sortear.
-- **Falta ver:** `ml-devolucoes-por-item` (a ordem de duas fichas relidas), `encerramento-entrega` e `nf-travada-ja-foi` (prazo de relógio);
-  os arquivos fixos em `/tmp` usados por mais de um teste; e o teste que estoura os 2 min, que é morto sem levar junto o servidor que subiu.
+- **Parte 2 — relógio.** Reproduzidos de propósito, um a um: `ml-devolucoes-por-item` caía quando duas coletas ficavam no mesmo milissegundo
+  (o rodízio é pela hora); `nf-travada-ja-foi` e `encerramento-entrega`, com um engasgo de 450 ms na máquina. Os prazos passaram ao relógio
+  simulado e são conferidos exatos (antes, "menos que tanto"). O código de produção não mudou.
+- **Falta ver:** os arquivos fixos em `/tmp` usados por mais de um teste; e o teste que estoura os 2 min, que é morto sem levar junto o
+  servidor que subiu.
 - `auth-caminhos-reais`, `chat-analise-nas-tres`, `portao-sessao` e `rotas-operacao-respondem` só caíram juntos, em dois pushes seguidos de
-  04/12, à 0h23 de Brasília: a conferir se é a virada do dia.
+  04/12, à 0h23 de Brasília: era a virada do dia na sessão, já consertada em 04/12 (`scripts/teste-sessao-a-qualquer-hora.js`).
 
 **5. Paralelismo só no CI.** O padrão local continua 2 e os testes desse comportamento não mudam. Medido em máquina local de 2
 núcleos (701 testes): 430 s com 2, 246 s com 4, 196 a 200 s com 6, 179 s com 8. Aceite: tudo o que a versão descobre é executado (o
