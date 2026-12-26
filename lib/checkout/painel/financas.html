@@ -126,11 +126,12 @@ function formulario(d){
 async function manda(corpo, bom){
   try { const r = await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); editando = null;
     /* a linha do envio passa a dizer o que a pessoa acabou de arrumar */
-    for (const x of ENVIO) for (const d of x.dentro) if (d.id === corpo.id && r.doc) Object.assign(d, { de: r.doc.de, ate: r.doc.ate, geral: r.doc.geral, origem: r.doc.origem, tipo: r.doc.tipo, avisos: r.doc.avisos, dito: corpo.acao === 'mudar' });
+    for (const x of ENVIO) for (const d of x.dentro) if (d.id === corpo.id && r.doc) Object.assign(d, { rev: r.doc.rev, obs: r.doc.obs, de: r.doc.de, ate: r.doc.ate, geral: r.doc.geral, origem: r.doc.origem, tipo: r.doc.tipo, avisos: r.doc.avisos, dito: corpo.acao === 'mudar' });
     await abrir(J.ano); diz(bom, 'bom'); }
   catch (e) { diz(e.message, 'erro'); try { await abrir(J.ano); } catch (x) {} }
 }
-const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id);
+/* o que acabou de subir vale mesmo quando é de outro ano (a lista só traz o ano aberto — Codex #2024): arquivo novo começa na revisão 1 */
+const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id) || ENVIO.flatMap((x) => x.dentro).filter((d) => d.id === id && d.situacao === 'guardado').map((d) => Object.assign({ rev: 1, obs: '', geral: false }, d))[0];
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a'); if (!b || !J) return;
   if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }

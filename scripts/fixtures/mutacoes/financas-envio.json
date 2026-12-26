@@ -136,6 +136,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "  pintarEnvio();\n",
    "para": ""
+  },
+  {
+   "nome": "o arquivo de outro ano fica sem lapis",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "d.id === id && d.situacao === 'guardado'",
+   "para": "false"
+  },
+  {
+   "nome": "a 2a mudanca usa a revisao velha",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "{ rev: r.doc.rev, obs: r.doc.obs, de:",
+   "para": "{ de:"
   }
  ]
 }
