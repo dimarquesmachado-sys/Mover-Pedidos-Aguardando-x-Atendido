@@ -31,8 +31,8 @@
   {
    "nome": "o valor não é aparado",
    "arquivo": "lib/magalu-modalidade.js",
-   "de": "typeof v === 'string' ? v.trim() : v;",
-   "para": "v;"
+   "de": "const x = typeof v === 'string' ? v.trim() : v, l",
+   "para": "const x = v, l"
   },
   {
    "nome": "conta uma vez só",
@@ -93,6 +93,18 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "if (!pg) { parou = 'o Magalu respondeu sem a lista de pedidos na página ' + (i + 1); break; }",
    "para": "if (!pg) break;"
+  },
+  {
+   "nome": "a lista guarda só o último valor",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (!l.includes(x)) l.push(x);",
+   "para": "l.length = 0; l.push(x);"
+  },
+  {
+   "nome": "o mesmo valor conta duas vezes na entrega",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (!l.includes(x)) l.push(x);",
+   "para": "l.push(x);"
   }
  ]
 }

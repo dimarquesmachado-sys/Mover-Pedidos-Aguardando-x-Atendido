@@ -23,6 +23,8 @@ const pedido = (code, prov, mais) => ({ id: 'x', code, purchased_at: '2026-12-10
   assert.ok(r.campos.includes('shipping.provider.name') && r.campos.includes('status') && r.campos.includes('shipping.recipient (não mostrado)'), 'o nome dos campos aparece, o valor não: ' + r.campos.join(', '));
   assert.ok(!('status' in r.valores) && !('id' in r.valores), 'campo sem cara de transporte só aparece no nome');
   const tudo = JSON.stringify(r); for (const p of ['Fulana', '12345678909', '11987654321', 'exemplo.com', 'Flores', 'BR123', 'x.y', '27548456000147', '0b9f7c1e', '3526', 'SKU-X']) assert.ok(!tudo.includes(p), 'vazou "' + p + '"');
+  /* (Codex #1947) campo dentro de lista: todos os valores contam, cada um uma vez por entrega */
+  { const l = resumir([{ deliveries: [{ shipping: { services: ['Agência', 'Vapt', 'Vapt'], providers: [{ name: 'A' }, { name: 'B' }] } }, { shipping: { services: ['Vapt'] } }] }]); assert.deepStrictEqual([l.valores['shipping.services.[]'], l.valores['shipping.providers.[].name'], l.exemplos[0].valores['shipping.services.[]'], l.exemplos[1].valores['shipping.services.[]']], [{ 'Agência': 1, Vapt: 2 }, { A: 1, B: 1 }, ['Agência', 'Vapt'], 'Vapt'], JSON.stringify(l)); }
   assert.deepStrictEqual(resumir(null), { pedidos: 0, entregas: 0, campos: [], valores: {}, exemplos: [] });
   for (const v of ['a'.repeat(61), '', null, 'cpf 123.456.789-09', 'fulana@x', NaN, 'ligue (11) 98765-4321', 'CNPJ 12.345.678/0001-90', 'tel 9 8765 4321', '+55 11 3333-4444', 'CEP 06754-000', 6754000, 11987654321]) assert.deepStrictEqual(resumir([{ deliveries: [{ shipping: { service: v } }] }]).valores, {}, JSON.stringify(v));
 }
