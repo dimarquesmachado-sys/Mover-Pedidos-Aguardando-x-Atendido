@@ -16,11 +16,27 @@
     if (!desconto) return null;   /* a frase é o que o Magalu afirma; só com o % não se conclui */
     return { apurada_em: d[3] + '-' + d[2] + '-' + d[1], desconto: desconto, pct: pct };
   }
+  /* (2.1.48, Codex #1988) a leitura só está entregue quando o servidor GUARDOU. Não guardou (fora do ar, chave errada, Central sem empresa): tenta de novo sozinha em 1, 2, 4… até
+     15 min, ou assim que a pessoa sair da página e voltar. Sem resposta nenhuma (a extensão acordando): na próxima olhada. */
+  function criarEntrega() {
+    var guardada = '', indo = false, falhas = 0, volta = 0;
+    return {
+      pode: function (chave, agora) { return !indo && chave !== guardada && agora >= volta; },
+      foi: function () { indo = true; },
+      voltou: function (chave, r, agora) {
+        indo = false;
+        if (r && r.ok === true) { guardada = chave; falhas = 0; volta = 0; return; }
+        if (!r) { volta = 0; return; }
+        falhas += 1; volta = agora + Math.min(15, Math.pow(2, falhas - 1)) * 60000;
+      },
+      saiu: function () { falhas = 0; volta = 0; }
+    };
+  }
   raiz.tbLerApuracaoMagalu = lerApuracao;
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { lerApuracao: lerApuracao }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { lerApuracao: lerApuracao, criarEntrega: criarEntrega }; return; }
   if (raiz.__tbApuracao) return;
   raiz.__tbApuracao = true;
-  var mandada = '';
+  var entrega = criarEntrega();
   function recado(texto, bom) {
     var id = 'tbApuracaoRecado', e = document.getElementById(id) || document.createElement('div');
     e.id = id; e.textContent = texto; e.setAttribute('role', 'status');
@@ -30,15 +46,16 @@
   }
   /* o portal troca de tela sem recarregar: olha a cada 3 s, e só na página da reputação */
   setInterval(function () {
-    if (!/^\/reputacao(\/|$)/.test(location.pathname)) return;
+    if (!/^\/reputacao(\/|$)/.test(location.pathname)) { entrega.saiu(); return; }
     var a = lerApuracao((document.body && (document.body.innerText || document.body.textContent)) || ''); if (!a) return;
-    var chave = a.apurada_em + '|' + a.desconto + '|' + a.pct; if (chave === mandada) return;
-    mandada = chave;
+    var chave = a.apurada_em + '|' + a.desconto + '|' + a.pct; if (!entrega.pode(chave, Date.now())) return;
+    entrega.foi();
     try {
       chrome.runtime.sendMessage({ tipo: 'TB_MAGALU_APURACAO', apuracao: a }, function (r) {
-        if (chrome.runtime.lastError || !r) { mandada = ''; return; }   /* a extensão estava acordando: a próxima olhada manda */
-        recado(r.texto, r.ok);
+        var semResposta = chrome.runtime.lastError || !r;
+        entrega.voltou(chave, semResposta ? null : r, Date.now());
+        if (!semResposta) recado(r.texto, r.ok);
       });
-    } catch (e) { /* extensão recarregada: a próxima abertura manda */ }
+    } catch (e) { /* extensão recarregada: fica como se estivesse indo, e a próxima abertura da página manda */ }
   }, 3000);
 })(typeof window !== 'undefined' ? window : globalThis);

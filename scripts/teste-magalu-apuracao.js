@@ -87,6 +87,21 @@ const venda = (dia, copart) => ({ dia, fonte: 'api', liquidado: true, cancelado:
     assert.ok(/desconto de frete de \[2027-01\]/.test(await tela(D({ falta: '2026-12' }))), 'antes do dia 21, o que falta é o deste mês');
     for (const [d, st] of [[D(Object.assign({ usa: false, atual: naoBate }, P))], [D(Object.assign({ usa: null, atual: naoBate }, P))], [{ error: 'not found' }, 404], [new Error('sem rede')]]) assert.strictEqual(await tela(d, st), '', 'sem venda no Magalu, sem resposta: sem aviso');
   }
+  /* (Codex #1988) a peça da página, inteira, com o relógio na mão: só está entregue quando o servidor guardou */
+  {
+    const vm = require('vm'), fonte = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-magalu-apuracao.js'), 'utf8');
+    let agora = 1e6, olhar = null, responder = null; const idas = [], recados = [], loc = { pathname: '/reputacao' }, corpo = { innerText: 'Última apuração: 21/12/2026 Chegou a hora de vender muito e ganhar descontos no Frete Grátis.', appendChild: (e) => recados.push(e.textContent) };
+    const chrome = { runtime: { lastError: null, sendMessage: (m, cb) => { idas.push(m.apuracao); responder = (r, erro) => { chrome.runtime.lastError = erro ? { message: 'x' } : null; cb(r); chrome.runtime.lastError = null; }; } } };
+    const janela = {}; vm.runInNewContext(fonte, { window: janela, document: { body: corpo, getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {} }) }, location: loc, chrome, setInterval: (f) => { olhar = f; }, setTimeout() {}, Date: { now: () => agora } });
+    const passa = (s) => { agora += s * 1000; olhar(); return idas.length; }, falhou = { ok: false, texto: 'servidor fora' };
+    assert.deepStrictEqual([passa(3), passa(3), passa(3)], [1, 1, 1], 'esperando a resposta não manda de novo'); assert.strictEqual(JSON.stringify(idas[0]), JSON.stringify({ apurada_em: '2026-12-21', desconto: 'sem', pct: null }));
+    responder(undefined, true); assert.deepStrictEqual([passa(3), recados.length], [2, 0], 'a extensão acordando: na próxima olhada, sem recado');
+    responder(falhou); assert.deepStrictEqual([passa(3), passa(54), passa(6)], [2, 2, 3], 'não guardou: espera 1 minuto e tenta sozinha');
+    responder(falhou); assert.deepStrictEqual([passa(63), passa(60)], [3, 4], 'depois 2'); for (const min of [4, 8, 15, 15]) { responder(falhou); const n = idas.length; assert.deepStrictEqual([passa(min * 60 - 1), passa(2)], [n, n + 1], min + ' minutos'); }
+    responder(falhou); { const n = idas.length; loc.pathname = '/pedidos'; assert.strictEqual(passa(3), n, 'fora da página não manda'); loc.pathname = '/reputacao'; assert.strictEqual(passa(3), n + 1, 'saiu e voltou: tenta na hora'); }
+    responder({ ok: true, texto: 'guardei' }); { const n = idas.length; assert.deepStrictEqual([passa(3600), recados[recados.length - 1]], [n, 'guardei'], 'guardou: não manda mais a mesma'); loc.pathname = '/x'; olhar(); loc.pathname = '/reputacao'; assert.strictEqual(passa(3), n);
+      corpo.innerText = 'Última apuração: 21/01/2027 Parabéns, você tem 50% de desconto no Frete Grátis.'; assert.deepStrictEqual([passa(3), idas[n].desconto], [n + 1, '50'], 'apuração nova vai'); }
+  }
   /* a Toolbox carrega as duas peças, e a da página só na do Magalu */
   const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8')), cs = m.content_scripts.filter((c) => c.js.includes('ct-magalu-apuracao.js'));
   assert.deepStrictEqual([cs.length, cs[0].matches, m.background.scripts.includes('bg-magalu-apuracao.js'), /'bg-magalu-apuracao\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'bg-toolbox.js'), 'latin1'))], [1, ['https://seller.magalu.com/*'], true, true]);

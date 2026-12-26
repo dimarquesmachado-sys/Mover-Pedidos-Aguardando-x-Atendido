@@ -16,7 +16,7 @@
     if (!/^https:\/\/[a-z0-9.-]+$/i.test(base) || !/^[a-z0-9-]{3,60}$/.test(pasta)) return { ok: false, texto: 'Toolbox: a empresa ou o servidor da Central est\u00e3o errados.' };
     var r = null, d = null;
     try { r = await amb.fetch(base + '/' + pasta + '/magalu-apuracao', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': chave }, body: JSON.stringify(apuracao) }); d = await r.json(); }
-    catch (e) { return { ok: false, texto: 'Toolbox: o servidor n\u00e3o respondeu. Recarregue esta p\u00e1gina daqui a pouco.' }; }
+    catch (e) { return { ok: false, texto: 'Toolbox: o servidor n\u00e3o respondeu. Deixe esta p\u00e1gina aberta: eu tento de novo sozinha.' }; }
     if (r.status === 404) return { ok: false, texto: 'Toolbox: a ADMIN_KEY da Central n\u00e3o foi aceita (ou o servidor ainda n\u00e3o tem a apura\u00e7\u00e3o do Magalu).' };
     if (!d || d.ok !== true) return { ok: false, texto: 'Toolbox: ' + String((d && d.erro) || 'o servidor n\u00e3o guardou').slice(0, 140) };
     var mes = MESES[Number(String(d.mes || '').slice(5, 7)) - 1] || 'no pr\u00f3ximo m\u00eas';

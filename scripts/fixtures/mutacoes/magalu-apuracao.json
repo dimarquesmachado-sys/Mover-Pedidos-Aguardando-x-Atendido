@@ -202,6 +202,42 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "if (d && d.usa && d.falta) l.push",
    "para": "if (d && d.falta) l.push"
+  },
+  {
+   "nome": "a que falhou não é mandada de novo",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "if (r && r.ok === true) { guardada",
+   "para": "if (r) { guardada"
+  },
+  {
+   "nome": "a que falhou é mandada a cada olhada",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "Math.min(15, Math.pow(2, falhas - 1)) * 60000",
+   "para": "0"
+  },
+  {
+   "nome": "a espera cresce sem parar",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "Math.min(15, Math.pow(2, falhas - 1))",
+   "para": "Math.pow(2, falhas - 1)"
+  },
+  {
+   "nome": "manda duas vezes enquanto espera",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "return !indo && chave",
+   "para": "return chave"
+  },
+  {
+   "nome": "voltar à página não tenta de novo",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "{ entrega.saiu(); return; }",
+   "para": "{ return; }"
+  },
+  {
+   "nome": "a guardada vai de novo",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "&& chave !== guardada &&",
+   "para": "&&"
   }
  ]
 }
