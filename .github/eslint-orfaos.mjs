@@ -116,6 +116,8 @@ const PAINEL_VOLUMES = "lib/checkout/painel/painel-volumes.js";
 const PAINEL_SEM_NF = "lib/checkout/painel/painel-sem-nf.js";
 // 23/12: o botão 🔌 ON/OFF do conector do Claude (só admin) — painel-galpao.js põe junto do trecho da separação, idem
 const PAINEL_CONECTOR_CLAUDE = "lib/checkout/painel/painel-conector-claude.js";
+// 26/12: 📦 a saída foi registrada na Expedição? (só admin) — painel-galpao.js e dashboard-modelo.js põem no script de cada tela
+const PAINEL_SAIDA_EXPEDICAO = "lib/checkout/painel/painel-saida-expedicao.js";
 // 11/12 (WMS v153): o 🏷️ Etiquetar as caixas master — localizacao.js põe no lugar do ETIQUETAR_JS, num <script> da tela (e os testes, no Node)
 const ETIQUETAR_GALPAO = "lib/checkout/painel/etiquetar-caixas-galpao.js";
 // 11/12 (WMS v155): o 🏷️ sem etiqueta EAN — localizacao.js põe no lugar do SEM_EAN_JS, num <script> da tela (e os testes, no Node)
@@ -144,14 +146,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -268,6 +270,10 @@ export default [
     files: [PAINEL_CONECTOR_CLAUDE],
     languageOptions: { globals: { souAdmin: "readonly", toast: "readonly" } }
   },
+  { // 26/12: o aviso da saída usa o esc() das duas telas e, no checkout, quem é admin (no dashboard ele confere com typeof)
+    files: [PAINEL_SAIDA_EXPEDICAO],
+    languageOptions: { globals: { souAdmin: "readonly", esc: "readonly" } }
+  },
   { // 21/12: o bipe do produto em mais de um volume usa o que o painel declara (o pedido aberto, o campo, o código, o som, o aviso, o desenho)
     files: [PAINEL_VOLUMES],
     languageOptions: { globals: { pedidoAtual: "readonly", $: "readonly", norm: "readonly", normSku: "readonly", esc: "readonly", beep: "readonly", toast: "readonly", renderItens: "readonly", buscaProd: "readonly", postJson: "readonly", fazerBusca: "readonly" } }
@@ -291,7 +297,7 @@ export default [
   { // js-sha256 0.11.0 do checkout
     files: ["lib/checkout/painel/painel-galpao.html"],   /* 27/10: as três empresas servem a peça única */
     plugins: { html },
-    languageOptions: { globals: { sha256: "readonly", travaSemNF: "readonly", dicaSemNF: "readonly", cardsSemNF: "readonly", semNFCache: "readonly", avisoSemNF: "readonly", guardarSemNF: "readonly", volumesCaixasHtml: "readonly", bipeDeVolume: "readonly", conectorClaudeLer: "readonly", conectorClaudeTrocar: "readonly", qtdDepoisDoVolume: "readonly", prepararVolumesDaPeca: "readonly", volumesDaPecaHtml: "readonly", maisUmComVolumes: "readonly", verVersaoDoPainel: "readonly", tarefasNoVazio: "readonly", abrirTarefas: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", locDoPedidoHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", posicoesDoPedido: "readonly", htmlCaixaDoCarrinho: "readonly", caixaNoBipe: "readonly", caixaCod: "readonly", caixaNoBusca: "readonly", caixasDaFinalizacao: "readonly", caixaRecusadaNaFinalizacao: "readonly", pedidoNaTela: "readonly", zplDe: "readonly", cancelarAberturas: "readonly", pedidoAbrindo: "readonly", zplDoId: "writable", liberarReserva: "readonly", pararHeartbeat: "readonly", iniciarHeartbeat: "readonly", selecionar: "readonly", finalizar: "readonly", confirmarFinalizar: "readonly", reimprimirModal: "readonly" } }   /* (15/12, K1: pedidoNaTela, zplDe, a reserva, selecionar, finalizar, confirmarFinalizar e reimprimirModal, de painel-pedido-da-tela.js) — 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js; 14/12 (R03): caixasDaFinalizacao e caixaRecusadaNaFinalizacao, idem */
+    languageOptions: { globals: { sha256: "readonly", travaSemNF: "readonly", dicaSemNF: "readonly", cardsSemNF: "readonly", semNFCache: "readonly", avisoSemNF: "readonly", guardarSemNF: "readonly", volumesCaixasHtml: "readonly", bipeDeVolume: "readonly", conectorClaudeLer: "readonly", saidaExpedicaoLer: "readonly", conectorClaudeTrocar: "readonly", qtdDepoisDoVolume: "readonly", prepararVolumesDaPeca: "readonly", volumesDaPecaHtml: "readonly", maisUmComVolumes: "readonly", verVersaoDoPainel: "readonly", tarefasNoVazio: "readonly", abrirTarefas: "readonly", carregarPosWms: "readonly", locSepHtml: "readonly", locDoPedidoHtml: "readonly", temLocSep: "readonly", travaSeparacao: "readonly", abrirAbaImpressao: "readonly", avisoAbaBloqueada: "readonly", eanTalvezTrocado: "readonly", caixaDoCarrinho: "readonly", posicoesDoPedido: "readonly", htmlCaixaDoCarrinho: "readonly", caixaNoBipe: "readonly", caixaCod: "readonly", caixaNoBusca: "readonly", caixasDaFinalizacao: "readonly", caixaRecusadaNaFinalizacao: "readonly", pedidoNaTela: "readonly", zplDe: "readonly", cancelarAberturas: "readonly", pedidoAbrindo: "readonly", zplDoId: "writable", liberarReserva: "readonly", pararHeartbeat: "readonly", iniciarHeartbeat: "readonly", selecionar: "readonly", finalizar: "readonly", confirmarFinalizar: "readonly", reimprimirModal: "readonly" } }   /* (15/12, K1: pedidoNaTela, zplDe, a reserva, selecionar, finalizar, confirmarFinalizar e reimprimirModal, de painel-pedido-da-tela.js) — 02/12: verVersaoDoPainel vem de painel-atualiza-sozinho.js, posto no lugar do marcador; 06/12: carregarPosWms, locSepHtml e temLocSep, de painel-separacao-wms.js, idem; 07/12: travaSeparacao, de painel-trava-separacao.js; 08/12: caixaDoCarrinho e htmlCaixaDoCarrinho, de painel-carrinho-caixa.js; 14/12 (R03): caixasDaFinalizacao e caixaRecusadaNaFinalizacao, idem */
   },
   { // qz-tray 2.2.6 (impressão das etiquetas de endereço — 30/11; esta tela não carrega o js-sha256)
     files: ["lib/checkout/painel/enderecos.html"],
@@ -302,7 +308,7 @@ export default [
     /* 20/10: o modelo da tela mudou de lugar — mora em lib/checkout/painel/ (tela única) */
     files: ["lib/checkout/painel/dashboard.html"],   /* 21/10: a cópia da Girassol saiu (tela única) */
     plugins: { html },
-    languageOptions: { globals: { Chart: "readonly" } }
+    languageOptions: { globals: { Chart: "readonly", saidaExpedicaoLer: "readonly" } }   /* (26/12) saidaExpedicaoLer: de painel-saida-expedicao.js, que dashboard-modelo.js põe no marcador */
   },
   { // html5-qrcode 2.3.8 (leitor de código no celular)
     files: ["public/estoque/celular.html", "public/estoque-girassol/celular.html"],
