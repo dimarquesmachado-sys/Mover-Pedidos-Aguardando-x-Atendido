@@ -100,22 +100,22 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       const ATALHOS = recorte(js, 'function atalhosDeFora(){', 'function montar(){', 'os atalhos do alto');
       const esc = new Function(/^const esc = [^\n]+$/m.exec(js)[0] + '\nreturn esc;')();
       const peca = (c, janela, rolou) => new Function('window', 'MOD', 'esc', 'irPra', ATALHOS + '\nreturn { atalhosDoTopo, atalhosDoTopoCel, irPraOuAbrir };')(Object.assign(janela || {}, { __CAPAC: c }), MOD, esc, (id) => (rolou || []).push(id));
+      /* 26/12 — no alto do Dashboard só o que é DELE (📸 Estoque do dia): os outros sistemas estão na barra dos sistemas, a mesma de todas as telas (teste-barra-dos-sistemas).
+         A lista inteira continua no "ir para" do celular */
       const atalhos = (c) => peca(c).atalhosDoTopo();
+      const todos = (c) => peca(c).atalhosDoTopoCel();
       const h = atalhos(cap);
-      const wms = '<a class="btnAtalho" href="' + MOD + '/localizacao?aba=planta" title="Gestão de Estoque (WMS)">🏭 Estoque (WMS)</a>';
-      assert.deepStrictEqual([cap.dre, atalhos({ dre: 'sim' })], [emp !== 'good', ''], emp + ': o DRE é da Girassol e da AMBTotal (23/12)');
-      { const comChave = new Function('window', 'MOD', 'esc', 'irPra', 'ADMIN_K', ATALHOS + '\nreturn atalhosDoTopo();')({ __CAPAC: { dre: true } }, MOD, esc, null, 'a&b'); assert.ok(comChave.includes('href="' + MOD + '/dre?k=a%26b"'), 'aberto pela chave, o DRE abre com ela'); }
-      const dre = '<a class="btnAtalho" href="' + MOD + '/dre" title="DRE desta empresa">📑 DRE</a>';
-      const foto = '<a class="btnAtalho" href="' + MOD + '/estoque-foto" title="Foto do estoque de cada dia">📸 Estoque do dia</a><a class="btnAtalho" href="' + MOD + '/agentes" title="Agentes vendedores">🤖 Agentes</a>';   /* 24/12 e 25/12: as três */
-      const dev = '<a class="btnAtalho" href="' + cap.devolucoes + '" target="_blank" rel="noopener" title="Devoluções desta empresa (abre em outra aba)">📥 Devoluções</a>';
-      assert.strictEqual(h, (cap.dre ? dre : '') + foto + (cap.galpao ? wms : '') + dev, emp + ': os atalhos do alto');
+      assert.deepStrictEqual([cap.dre, todos({ dre: 'sim' })], [emp !== 'good', ''], emp + ': o DRE é da Girassol e da AMBTotal (23/12)');
+      { const comChave = new Function('window', 'MOD', 'esc', 'irPra', 'ADMIN_K', ATALHOS + '\nreturn atalhosDoTopoCel();')({ __CAPAC: { dre: true } }, MOD, esc, null, 'a&b'); assert.ok(comChave.includes('value="abrir:' + MOD + '/dre?k=a%26b"'), 'aberto pela chave, o DRE abre com ela'); }
+      const foto = '<a class="btnAtalho" href="' + MOD + '/estoque-foto" title="Foto do estoque de cada dia">📸 Estoque do dia</a>';   /* 24/12 e 25/12: as três */
+      assert.strictEqual(h, foto, emp + ': os atalhos do alto');
       /* sem a capacidade, sem botão (a tela gerada sem o contrato; empresa sem galpão; empresa sem Devoluções) */
       assert.strictEqual(atalhos({}), '');
       assert.strictEqual(atalhos(undefined), '');
-      assert.strictEqual(atalhos({ galpao: 'sim', devolucoes: '' }), '', 'só `galpao: true` liga o botão do WMS');
-      assert.strictEqual(atalhos({ galpao: true }), wms);
+      assert.strictEqual(todos({}), ''); assert.strictEqual(todos({ galpao: 'sim', devolucoes: '' }), '', 'só `galpao: true` liga o botão do WMS');
+      assert.strictEqual(todos({ galpao: true }), '<option value="abrir:' + MOD + '/localizacao?aba=planta">abrir 🏭 Estoque (WMS)</option>');
       /* o endereço entra escapado no atributo */
-      assert.ok(atalhos({ devolucoes: 'https://x/"><script>' }).includes('href="https://x/&quot;&gt;&lt;script&gt;"'));
+      assert.ok(todos({ devolucoes: 'https://x/"><script>' }).includes('value="abrir:https://x/&quot;&gt;&lt;script&gt;"'));
       /* NO CELULAR os dois atalhos moram no fim do "↓ ir para uma seção…" também (com a página rolada, o alto grudado segue à mão) */
       const cel = peca(cap).atalhosDoTopoCel();
       assert.strictEqual(cel, (cap.dre ? '<option value="abrir:' + MOD + '/dre">abrir 📑 DRE</option>' : '') + '<option value="abrir:' + MOD + '/estoque-foto">abrir 📸 Estoque do dia</option><option value="abrir:' + MOD + '/agentes">abrir 🤖 Agentes</option>' + (cap.galpao ? '<option value="abrir:' + MOD + '/localizacao?aba=planta">abrir 🏭 Estoque (WMS)</option>' : '') + '<option value="abrir:' + cap.devolucoes + '">abrir 📥 Devoluções</option>', emp + ': os atalhos do celular');
@@ -133,7 +133,7 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
         p3.irPraOuAbrir('abrir:' + cap.devolucoes);
         assert.deepStrictEqual([rolou, janela.location.href], [['secTop'], cap.devolucoes], emp + ': o atalho de fora abre o endereço, sem rolar'); }
       /* na tela: logo depois do Checkout, antes do selo "dados completos" */
-      assert.ok(js.includes("'<a class=\"btnCheckout\" href=\"'+MOD+'/painel\">\\ud83e\\uddfe Checkout</a>'+\n        atalhosDoTopo()+\n        '<span id=\"coverTopo\"></span>'+"), emp + ': os atalhos não estão ao lado do Checkout');
+      assert.ok(js.includes("        atalhosDoTopo()+\n        '<span id=\"coverTopo\"></span>'+") && !js.includes('btnCheckout'), emp + ': o atalho de dentro no alto; o Checkout é o da barra dos sistemas');
     }
 
     /* ═══ 4) o respiro e o estilo ═══ */

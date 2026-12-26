@@ -317,8 +317,8 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     /* o nome do item é o da ÁREA (o mesmo do cabeçalho das telas), nos dois papéis; os nomes antigos saíram da barra */
     { const AREA = require('../lib/checkout/painel/atalhos-galpao').AREA, velhos = (r) => r.filter((x) => /Endereços e etiquetas|Localização|Aprovar contagem/.test(x));
       assert.deepStrictEqual([rotEst.filter((x) => x === AREA).length, rotulos().filter((x) => x === AREA).length, velhos(rotEst), velhos(rotulos())], [comGalpao ? 1 : 0, comGalpao ? 1 : 0, [], []], pasta + ': o item da barra tem que se chamar ' + AREA + ' (uma vez): ' + rotEst + ' | ' + rotulos()); }
-    if (comGalpao) assert.deepStrictEqual([doGalpao(adm), adm.some((h) => /\/dashboard$/.test(h))], [['/' + pasta + '/localizacao?aba=planta'], true], pasta + ': o ADMIN perdeu a Gestão de Estoque ou o Dashboard na barra: ' + adm);
-    else assert.deepStrictEqual([doGalpao(adm), adm.some((h) => /\/dashboard$/.test(h))], [[], true], pasta + ': galpão desligado e a barra do ADMIN ainda leva pra ele (ou ficou sem o Dashboard): ' + adm);
+    if (comGalpao) assert.deepStrictEqual([[...new Set(doGalpao(adm))], adm.some((h) => /\/dashboard$/.test(h))], [['/' + pasta + '/localizacao?aba=planta'], true], pasta + ': o ADMIN perdeu a Gestão de Estoque ou o Dashboard na barra: ' + adm);
+    else assert.deepStrictEqual([[...new Set(doGalpao(adm))], adm.some((h) => /\/dashboard$/.test(h))], [[], true], pasta + ': galpão desligado e a barra do ADMIN ainda leva pra ele (ou ficou sem o Dashboard): ' + adm);
   }
   console.log('ok — acesso do estoquista: só alcança o que é do galpão (lista revisada), nunca o dashboard nem rota de admin; lista de admins vazia = ninguém é admin pelo login; o admin segue entrando');
   process.exit(0);

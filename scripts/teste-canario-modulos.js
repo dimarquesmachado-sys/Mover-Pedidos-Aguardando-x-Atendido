@@ -167,13 +167,13 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
     const env = { window: win, document: doc, URL, console, fetch: async (u) => ({ json: async () => (/modulos\/alerta$/.test(u) ? alerta : { alerta: false }) }) };
     vm.createContext(env); vm.runInContext(nav, env);
     for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok));
-    return filhos.filter((c) => /^⚠️ (Extensão|Sem leitura)/.test(String(c.textContent || ''))).map((c) => ({ texto: c.textContent, dica: c.title, cor: /background:(#[0-9a-f]+)/.exec(c.style.cssText)[1] }));
+    return filhos.filter((c) => /^⚠️ (Extensão|Sem leitura)/.test(String(c.textContent || ''))).map((c) => (c.style.cssText ? { texto: c.textContent, dica: c.title, cor: /background:(#[0-9a-f]+)/.exec(c.style.cssText)[1] } : { texto: c.textContent, dica: filhos[filhos.indexOf(c) + 1].textContent, cor: 'pequeno' }));   /* 26/12: o que não é quebra fica dentro de um ⚠️ pequeno (b = o aviso, span = o que fazer) */
   };
   /* silêncio: "sem uso", com os dias de cada um — e a dica diz que some sozinho */
   let rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), calado('nf', 'amb', 14), calado('devolucoes', 'amb', 12)));
   assert.deepStrictEqual([rr.alerta, rr.mudos, rr.some_em_dias], [true, [{ modulo: 'mm', empresa: 'girassol', dias: 9, tipo: 'silencio' }, { modulo: 'nf', empresa: 'amb', dias: 14, tipo: 'silencio' }], 21], 'a rota manda o tipo e os dias (e o Devoluções calado não vai)');
   let bb = await barra(rr);
-  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Extensão sem uso: mm/girassol (9 dias), nf/amb (14 dias)', '#b45309'], 'a barra diz "sem uso" e há quantos dias (antes: "Extensão sem sinal: …", sem os dias)');
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Extensão sem uso: Madeira Madeira/girassol (9 dias), nf/amb (14 dias)', 'pequeno'], 'a barra diz "sem uso" e há quantos dias (antes: "Extensão sem sinal: …", sem os dias)');
   assert.ok(/férias/.test(bb[0].dica) && /depois de 21 dias/.test(bb[0].dica), 'a dica explica e diz quando some: ' + bb[0].dica);
   /* quebra: "QUEBRADA" (o tipo chega) — e ela passa na frente do silêncio */
   rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), { 'nf:amb': rotina({ modulo: 'nf', empresa: 'amb', ultimo: iso(agora - 20 * H), ultimoMontou: iso(agora - 20 * H), ultimoCarregouAlvo: iso(agora - H) }) }));
@@ -220,7 +220,7 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   rr = respostaDaRota(abriuENaoMontou('mm', 'girassol', 9, 1));
   assert.deepStrictEqual(rr.mudos, [{ modulo: 'mm', empresa: 'girassol', dias: 9, tipo: 'sem_leitura' }]);
   bb = await barra(rr);
-  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Sem leitura (login? VPN?): mm/girassol', '#b45309'], 'a barra NÃO diz "QUEBRADA" pro Madeira sem leitura (o dono: "agora aparece assim: ⚠️ Extensão QUEBRADA: mm/girassol")');
+  assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Sem leitura (login? VPN?): Madeira Madeira/girassol', 'pequeno'], 'a barra NÃO diz "QUEBRADA" pro Madeira sem leitura (o dono: "agora aparece assim: ⚠️ Extensão QUEBRADA: mm/girassol")');
   assert.ok(/sem login/.test(bb[0].dica) && /VPN/.test(bb[0].dica) && /some/.test(bb[0].dica) && !/não conseguiu aparecer/.test(bb[0].dica), 'e a dica diz o que conferir e que some: ' + bb[0].dica);
   /* a ordem: a quebra de verdade na frente; depois o "sem leitura"; o "sem uso" por último */
   rr = respostaDaRota(Object.assign({}, abriuENaoMontou('mm', 'girassol', 9, 1), abriuENaoMontou('nf', 'amb', 2, 1), calado('fragil', 'good', 10)));
@@ -228,7 +228,7 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor], [1, '⚠️ Extensão QUEBRADA: nf/amb', '#c2410c'], 'com uma quebra de verdade junto, é ela que aparece');
   rr = respostaDaRota(Object.assign({}, abriuENaoMontou('mm', 'girassol', 9, 1), calado('fragil', 'good', 10)));
   bb = await barra(rr);
-  assert.deepStrictEqual([bb.length, bb[0].texto], [1, '⚠️ Sem leitura (login? VPN?): mm/girassol'], 'o "sem leitura" passa na frente do "sem uso" (e não leva os dias)');
+  assert.deepStrictEqual([bb.length, bb[0].texto], [1, '⚠️ Sem leitura (login? VPN?): Madeira Madeira/girassol'], 'o "sem leitura" passa na frente do "sem uso" (e não leva os dias)');
 
   _fim = true;
   console.log('ok — canário dos módulos: a corrida de milissegundos e o Respostas fora da conversa não são quebra; quebra de verdade continua; a Toolbox 2.1.26 marca o carregou na página-alvo; o silêncio do módulo do nosso site não alerta, o dos outros alerta de 7 a 21 dias e depois sai da barra (fora de uso, no diagnóstico); a rota manda o tipo e a barra diz "sem uso" com os dias ou "QUEBRADA"; e o painel do Madeira aberto sem login é "sem leitura (login? VPN?)", não "QUEBRADA"');
