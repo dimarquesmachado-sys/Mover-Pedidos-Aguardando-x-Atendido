@@ -50,8 +50,8 @@
   {
    "nome": "sem mes fica calado",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "d.avisos.length || (d.de === null && d.tipo !== 'documento')",
-   "para": "d.avisos.length"
+   "de": "d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'",
+   "para": "false"
   },
   {
    "nome": "queda do servidor nao diz o que ja entrou",
@@ -106,6 +106,36 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "!(d.origem === 'magalu' && d.tipo === 'relatorio' && a.startsWith('o nome diz'))",
    "para": "!a.startsWith('o nome diz')"
+  },
+  {
+   "nome": "o lapis de cima abre na lista",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "emCima = !!b.dataset.cima; pintar();",
+   "para": "emCima = false; pintar();"
+  },
+  {
+   "nome": "a linha do envio nao acompanha o que foi dito",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (d.id === corpo.id && r.doc) Object.assign(d,",
+   "para": "if (false) Object.assign(d,"
+  },
+  {
+   "nome": "nao diz de quem nao sabe",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "d.origem === 'outro' && 'de quem é'",
+   "para": "false"
+  },
+  {
+   "nome": "o sem mes some do quadro sem aviso",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(semMes ? '<p class=",
+   "para": "(false ? '<p class="
+  },
+  {
+   "nome": "o resultado nao e refeito",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "  pintarEnvio();\n",
+   "para": ""
   }
  ]
 }

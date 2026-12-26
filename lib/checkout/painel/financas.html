@@ -65,7 +65,8 @@ const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + enc
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));
 const tam = (b) => (b >= MB ? (b / MB).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('pt-BR') + ' KB');
-let J = null, vez = 0, enviando = false, filtro = null, editando = null;   /* filtro: null (o ano) | { mes, origem, tipo } (a linha pelo que ela É: a posição muda quando a lista muda) | 'soltos' */
+let J = null, vez = 0, enviando = false, filtro = null, editando = null, emCima = false, ENVIO = [];   /* emCima: o formulário aberto está no resultado do envio, e não na lista */
+    /* filtro: null (o ano) | { mes, origem, tipo } (a linha pelo que ela É: a posição muda quando a lista muda) | 'soltos' */
 function diz(t, c){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (c ? ' ' + c : ''); }
 async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
@@ -74,8 +75,9 @@ async function api(rota, op){
 async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 function pintar(){
+  pintarEnvio();
   $('ano').textContent = J.ano; $('subir').disabled = enviando;
-  const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null);
+  const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null), semMes = soltos.filter((d) => !d.geral).length;
   $('tudo').hidden = !noAno.length; $('tudo').href = MOD + '/financas-baixar?ano=' + J.ano + K;
   /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
   const falta = J.quadro.reduce((s, l) => s + l.faltam.length, 0);
@@ -83,7 +85,8 @@ function pintar(){
   h += J.quadro.map((l, k) => '<div class="q"><span class="n">' + esc(J.origens[l.origem]) + '<small>' + esc(J.tipos[l.tipo]) + '</small></span><span class="ms">' + l.meses.map((ids, i) => { const f = l.faltam.includes(i + 1), a = filtro && filtro.origem === l.origem && filtro.tipo === l.tipo && filtro.mes === mesDe(i);
     return '<button type="button" data-l="' + k + '" data-m="' + i + '" class="' + (ids.length ? 'tem' : f ? 'falta' : '') + (a ? ' aqui' : '') + '" title="' + MESES[i] + ': ' + (ids.length ? ids.length + (ids.length === 1 ? ' arquivo' : ' arquivos') : f ? 'falta' : 'nada') + '" aria-label="' + esc(J.origens[l.origem] + ', ' + J.tipos[l.tipo] + ', ' + MESES[i] + ': ' + (ids.length ? ids.length + ' guardado' : f ? 'falta' : 'nada')) + '">' + LETRAS[i] + '</button>'; }).join('') + '</span></div>').join('');
   if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as faturas e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
-  else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length ? ' <a href="#" id="versoltos">' + soltos.length + ' sem mês ou da empresa</a>' : '') + '</p>';
+  else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length && !semMes ? ' <a href="#" id="versoltos">' + soltos.length + ' da empresa</a>' : '') + '</p>' +
+    (semMes ? '<p class="nota" style="color:var(--pedido)">' + semMes + (semMes === 1 ? ' arquivo sem mês' : ' arquivos sem mês') + (semMes === 1 ? ': não aparece' : ': não aparecem') + ' no quadro. <a href="#" id="versoltos">Dizer de que mês é</a></p>' : '');
   $('quadro').innerHTML = h + doMagalu(J.magalu);
   /* a lista: o ano, um mês, ou os sem mês */
   const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo) : noAno;
@@ -107,20 +110,24 @@ function doMagalu(m){
 /* o nome do relatório do Magalu traz o dia em que foi BAIXADO: o aviso guardado antes de 25/12 ("o nome diz 12/2026…") não é problema */
 const avisosDe = (d) => d.avisos.filter((a) => !(d.origem === 'magalu' && d.tipo === 'relatorio' && a.startsWith('o nome diz')));
 function item(d){
-  if (editando === d.id) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
+  if (editando === d.id && !emCima) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
   /* os botões ficam sempre juntos, à direita: o que não cabe do lado do nome desce por baixo DELE (o ✕ caía sozinho pra outra linha no relatório de dois meses) */
   return '<div class="it"><span class="tx"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(J.origens[d.origem]) + ' · ' + esc(J.tipos[d.tipo]) + ' · ' + esc(quando(d)) + ' · ' + tam(d.bytes) + '</small></span>' +
     '<span class="bt"><a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é ou o que é" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button></span>' +
-    (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + avisosDe(d).map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av">Sem mês: diga de que mês é, no ✏️.</span>' : '') + '</div>';
+    (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + avisosDe(d).map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av"><button type="button" data-ed="' + d.id + '">✏️ Dizer de que mês é</button></span>' : '') + '</div>';
 }
-const opcoes = (o, v) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(o[k]) + '</option>').join('');
+/* `pergunta`: enquanto está em "Outro", o campo diz o que é pra escolher */
+const opcoes = (o, v, pergunta) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (k === 'outro' && v === 'outro' ? pergunta + ' (outro)' : esc(o[k])) + '</option>').join('');
 function formulario(d){
-  return '<form class="ed" data-id="' + d.id + '"><select name="origem" aria-label="De quem é">' + opcoes(J.origens, d.origem) + '</select><select name="tipo" aria-label="O que é">' + opcoes(J.tipos, d.tipo) + '</select>' +
+  return '<form class="ed" data-id="' + d.id + '"><select name="origem" aria-label="De quem é">' + opcoes(J.origens, d.origem, 'De quem é?') + '</select><select name="tipo" aria-label="O que é">' + opcoes(J.tipos, d.tipo, 'O que é?') + '</select>' +
     '<label>de <input type="month" name="de" value="' + (d.de || '') + '"></label><label>até <input type="month" name="ate" value="' + (d.ate || '') + '"></label><label><input type="checkbox" name="geral"' + (d.geral ? ' checked' : '') + '> não tem mês</label>' +
-    '<input type="text" name="obs" maxlength="300" placeholder="Observação" value="' + esc(d.obs) + '" aria-label="Observação"><button type="submit" class="principal">Salvar</button><button type="button" id="desiste">Cancelar</button></form>';
+    '<input type="' + (emCima ? 'hidden' : 'text') + '" name="obs" maxlength="300" placeholder="Observação" value="' + esc(d.obs) + '" aria-label="Observação"><button type="submit" class="principal">Salvar</button><button type="button" id="desiste">Cancelar</button></form>';
 }
 async function manda(corpo, bom){
-  try { await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); editando = null; await abrir(J.ano); diz(bom, 'bom'); }
+  try { const r = await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); editando = null;
+    /* a linha do envio passa a dizer o que a pessoa acabou de arrumar */
+    for (const x of ENVIO) for (const d of x.dentro) if (d.id === corpo.id && r.doc) Object.assign(d, { de: r.doc.de, ate: r.doc.ate, geral: r.doc.geral, origem: r.doc.origem, tipo: r.doc.tipo, avisos: r.doc.avisos, dito: corpo.acao === 'mudar' });
+    await abrir(J.ano); diz(bom, 'bom'); }
   catch (e) { diz(e.message, 'erro'); try { await abrir(J.ano); } catch (x) {} }
 }
 const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id);
@@ -130,7 +137,7 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'limpar') { filtro = null; pintar(); }
   else if (b.id === 'desiste') { editando = null; pintar(); }
   else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = J.quadro[+b.dataset.l]; if (!l) return; filtro = filtro && filtro.mes === m && filtro.origem === l.origem && filtro.tipo === l.tipo ? null : { mes: m, origem: l.origem, tipo: l.tipo }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
-  else if (b.dataset.ed) { editando = b.dataset.ed; pintar(); }
+  else if (b.dataset.ed) { editando = b.dataset.ed; emCima = !!b.dataset.cima; pintar(); }
   else if (b.dataset.tirar) { const d = acha(b.dataset.tirar); manda({ id: d.id, rev: d.rev, acao: 'tirar' }, 'tirado da lista: continua guardado, e volta por "arquivos tirados"'); }
   else if (b.dataset.voltar) { const d = acha(b.dataset.voltar); manda({ id: d.id, rev: d.rev, acao: 'voltar' }, 'voltou pra lista'); }
 });
@@ -150,13 +157,23 @@ async function enviar(lista){
     try { const r = await api('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: a.name })) }, body: a }); if (r.arquivos.length) res.push({ nome: a.name, dentro: r.arquivos, vendas: r.vendas }); else naoFoi(a, 'o zip está vazio'); }
     catch (e) { if (/admin|servidor/.test(e.message)) falha = e.message; else naoFoi(a, e.message); }
   }
-  enviando = false; $('arquivos').value = '';
+  enviando = false; $('arquivos').value = ''; editando = null; ENVIO = res;
   const de = (x, s) => x.dentro.filter((d) => d.situacao === s), novos = res.flatMap((x) => de(x, 'guardado'));
   const anoNovo = novos.map((x) => x.de).filter(Boolean).sort().pop(); try { await abrir(anoNovo && !novos.some((x) => x.de && x.de.slice(0, 4) === J.ano) ? anoNovo.slice(0, 4) : J.ano); } catch (e) { falha = falha || e.message; }
-  const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = res.map((x) => { const antes = conta.ruim, h = linhaDoEnvio(x, conta); return { h, ruim: conta.ruim > antes }; }).sort((a, b) => b.ruim - a.ruim).map((l) => l.h);   /* o que deu problema vem primeiro, e nada é cortado (Codex #1926) */
+  const conta = pintarEnvio(); $('resultado').open = true;
   const partes = [[conta.ok, 'arquivo guardado', 'arquivos guardados'], [conta.ja, 'repetido', 'repetidos'], [conta.ruim, 'com problema', 'com problema']].filter(([q]) => q).map(([q, a, b]) => q + ' ' + (q === 1 ? a : b));
   diz((falha ? falha + (partes.length ? '. Antes disso: ' : '') : '') + partes.join(', '), falha || conta.ruim ? 'erro' : 'bom');
-  $('resultado').hidden = !linhas.length; $('resultado').open = true; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.join('') + '</ul>';
+}
+/* o resultado do último envio, refeito a cada mudança: a linha acompanha o que a pessoa disser no ✏️ dela */
+function pintarEnvio(){
+  const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = ENVIO.map((x) => { const antes = conta.ruim, h = linhaDoEnvio(x, conta); return { h, ruim: conta.ruim > antes }; }).sort((a, b) => b.ruim - a.ruim).map((l) => l.h);   /* o que deu problema vem primeiro, e nada é cortado (Codex #1926) */
+  $('resultado').hidden = !linhas.length; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.join('') + '</ul>'; return conta;
+}
+/* o que o sistema não soube do arquivo, com o lápis que abre ALI (o dono, 26/12: "mostra esse lápis mas não deixa eu editar lá em cima. e nem deixa eu dizer de qual marketplace é aquilo") */
+function faltaDizer(d){
+  const doc = d.id && acha(d.id); if (doc && editando === d.id && emCima) return formulario(doc);
+  if (d.dito) return ''; const f = [d.origem === 'outro' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
+  return 'não sei ' + (f.length > 1 ? f.slice(0, -1).join(', ') + ' nem ' : '') + f[f.length - 1] + (doc ? ' <button type="button" data-ed="' + d.id + '" data-cima="1" style="min-height:28px;padding:2px 8px;font-weight:400" aria-label="Dizer sobre ' + esc(d.nome) + '">✏️ Dizer</button>' : '');
 }
 /* um arquivo que a pessoa subiu → a linha dele; `conta` soma por arquivo subido */
 function linhaDoEnvio(x, conta){
@@ -166,10 +183,10 @@ function linhaDoEnvio(x, conta){
   else if (!novos.length && !ruins.length) { conta.ja++; h = cor('pedido', 'repetido, já tinha subido antes') + (ja.some((d) => d.tirado) ? '' : '. Nada mudou'); }
   else {
     if (ruins.length) conta.ruim++; else conta.ok++;
-    const meses = [...new Set(novos.map(quando))], quais = [zip && novos.length ? n(novos.length, 'arquivo de dentro', 'arquivos de dentro') : '', meses.slice(0, 3).join(', ') + (meses.length > 3 ? '…' : '')].filter(Boolean).join(', ');
+    const meses = [...new Set(novos.map(quando))], quem = [...new Set(novos.map((d) => [d.origem !== 'outro' && J.origens[d.origem], d.tipo !== 'outro' && J.tipos[d.tipo]].filter(Boolean).join(' · ')))].filter(Boolean), quais = [zip && novos.length ? n(novos.length, 'arquivo de dentro', 'arquivos de dentro') : '', quem.length === 1 ? esc(quem[0]) : '', meses.slice(0, 3).join(', ') + (meses.length > 3 ? '…' : '')].filter(Boolean).join(', ');
     h = (novos.length ? cor('confere', 'guardado') + (quais ? ' (' + quais + ')' : '') : cor('pedido', 'parte repetida')) + (ja.length ? ', ' + n(ja.length, 'de dentro já tinha subido antes', 'de dentro já tinham subido antes') : '');
     if (x.vendas) h += '. Vendas do Magalu: ' + (x.vendas.novas || x.vendas.mudaram ? [[x.vendas.novas, 'nova', 'novas'], [x.vendas.mudaram, 'atualizada', 'atualizadas']].filter(([q]) => q).map(([q, a, b]) => n(q, a, b)).join(', ') : 'conferi todas, nenhuma nova e nada mudou');
-    for (const d of novos) if (d.avisos.length || (d.de === null && d.tipo !== 'documento')) mais.push(esc(zip ? d.nome + ': ' : '') + esc(d.avisos[0] || 'não sei de que mês é: diga no ✏️'));
+    for (const d of novos) { const f = faltaDizer(d); for (const t of [d.avisos.length ? esc(d.avisos[0]) : '', f]) if (t) mais.push(esc(zip ? d.nome + ': ' : '') + t); }
   }
   for (const d of ja) if (d.tirado) mais.push((zip ? esc(d.nome) + ', de dentro dele: ' : '') + 'está em "arquivos tirados" e não conta. Pra usar de novo, volte ele por lá');
   if (zip) for (const d of ruins) mais.push(cor('difere', esc(d.nome) + ', de dentro dele: ' + esc(d.erro)));   /* cada um com o motivo dele, tenha entrado algum ou não (Codex #1926) */
