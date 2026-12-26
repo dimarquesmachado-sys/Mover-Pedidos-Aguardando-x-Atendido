@@ -28,6 +28,8 @@ const TROCAS = [
   ['c2[cid].ml_costs_v3 = VERSAO_CUSTOS;', 'c2[cid].ml_costs_v3 = ML_COSTS_V;'],
   ['  try { tokenML = await G.garantirTokenML(); }', "  try { const { garantirTokenML } = require('../girassol/mlTokenManager'); tokenML = await garantirTokenML(); }"],
   ['amostras: [] }; G._mls = _mls;', 'amostras: [] };'],
+  /* 26/12: o carrinho com uma venda sem resposta não grava a metade (scripts/teste-carrinho-ml-tarifa-inteira.js) */
+  ["            if (ords.length < dp.orders.length) ords = null;   /* 26/12: faltou uma venda do carrinho — a soma sairia pela metade: não grava, volta na próxima */\n", "            if (!ords.length) ords = null;\n"],
   /* 26/12 (Codex #1954): o motivo da venda que não veio (o 404 só com a ordem E o carrinho dizendo que não existe) */
   ["      /* 26/12 (Codex #1954) por que esta venda não veio: '404' SÓ com a ordem E o carrinho dizendo que não existe; o carrinho que não respondeu\n         (429, 5xx, sem conexão) ou veio ilegível é \"não sei\" — antes tudo saía com o 404 da ordem, e a madrugada dizia que a venda não existe */\n      let motivo = r.ok ? 'ilegivel' : String(r.status);\n", ""],
   ["          motivo = rp.ok ? 'ilegivel' : String(rp.status);\n", ""],

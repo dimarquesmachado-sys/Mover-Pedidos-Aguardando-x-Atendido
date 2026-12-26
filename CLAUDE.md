@@ -123,7 +123,8 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - **Toda tela do admin tem a barra dos sistemas** (o dono, 25/12/2026: "Vcs precisam criar uma regra … tem q ter botões de atalho rápido …
   no WMS, no dashboard, no checkout offline, no Devoluções, no DRE, enfim, esses sites todos compartilhassem os mesmos botões de levar pra
   um e outro lugar. Todos levando pra todos lugares … só 1 que levasse pra página inicial do WMS. e só 1 q levasse pra tela inicial do DRE").
-  A barra é UMA: `public/comum/nav.js`. Um botão por sistema da empresa da tela, um menu por outra empresa, e a mesma lista no celular. Tela
+  A barra é UMA: `public/comum/nav.js`. Um botão por sistema da empresa da tela, à vista no notebook E no celular (26/12: "os principais botões tinham q ta
+  mostrando"), o resto no menu; a tela não repete no alto dela o que a barra já tem. Tela
   nova só do admin passa por `lib/checkout/barra-dos-sistemas.js` (`comBarra`); a que o galpão também abre carrega com `data-so-admin`.
   Sistema novo = uma linha no `nav.js`, nunca um botão solto numa tela. As telas de DENTRO de um sistema (Lançamentos, Notas…) ficam no menu
   dele, não na barra. `scripts/teste-barra-dos-sistemas.js` cobra.
