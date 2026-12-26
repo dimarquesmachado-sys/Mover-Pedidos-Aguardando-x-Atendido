@@ -115,8 +115,8 @@
   {
    "nome": "pergunta a cada atualizacao",
    "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
-   "de": "_saidaExpVoo || Date.now() - _saidaExpLidaEm < (jaVelha || 10 * 60000)",
-   "para": "_saidaExpVoo"
+   "de": "(!naHora && (_saidaExpVoo || Date.now() - _saidaExpLidaEm < 10 * 60000))",
+   "para": "(!naHora && _saidaExpVoo)"
   },
   {
    "nome": "fica na tela de quem deixou de ser admin",
@@ -319,7 +319,7 @@
   {
    "nome": "c14 diz \"mais\" quando o último dia está em ordem",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "(naoSaiu(alvo) ? ' Também ficou' : ' Ficou')",
+   "de": "(semSaida(alvo) ? ' Também ficou' : ' Ficou')",
    "para": "' Também ficou'"
   },
   {
@@ -367,8 +367,8 @@
   {
    "nome": "k2 o OK vale pro dia em andamento",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "    if (fechado) aVer.push(p.id);\n",
-   "para": "    aVer.push(p.id);\n"
+   "de": "if (fechado && !(retido && semana(d.dia) === 6)) aVer.push",
+   "para": "if (!(retido && semana(d.dia) === 6)) aVer.push"
   },
   {
    "nome": "k3 o que saiu depois do OK não conta como saído",
@@ -379,20 +379,14 @@
   {
    "nome": "k4 o último dia com OK continua sendo a mensagem",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "  if (alvo && resolvido(alvo)) alvo = dias.find((d) => d.fechado && naoSaiu(d));\n",
+   "de": "  if (alvo && alvo.vistos) alvo = dias.find((d) => d.fechado && (semSaida(d) || (d.incertos > 0 && semana(d.dia) !== 6)));\n",
    "para": ""
   },
   {
    "nome": "k5 o OK do último dia cala o outro dia",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "if (alvo && resolvido(alvo)) alvo = dias.find((d) => d.fechado && naoSaiu(d));",
-   "para": "if (alvo && resolvido(alvo)) alvo = null;"
-  },
-  {
-   "nome": "k6 resolvido com pacote ainda sem OK",
-   "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "d.vistos > 0 && d.sairam + d.vistos === d.conferidos",
-   "para": "d.vistos > 0"
+   "de": "alvo = dias.find((d) => d.fechado && (semSaida(d) || (d.incertos > 0 && semana(d.dia) !== 6)));",
+   "para": "alvo = null;"
   },
   {
    "nome": "k7 não diz de quantos já deu OK",
@@ -505,8 +499,56 @@
   {
    "nome": "k25 a outra tela não lê de novo ao voltar",
    "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
-   "de": "document.visibilityState === 'visible' && _saidaExpLidaEm",
+   "de": "document.visibilityState === 'visible' && (_saidaExpLidaEm || _saidaExpVoo)",
    "para": "false"
+  },
+  {
+   "nome": "k26 o outro dia que ela não soube dizer some com o OK",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(semSaida(d) || (d.incertos > 0 && semana(d.dia) !== 6))",
+   "para": "semSaida(d)"
+  },
+  {
+   "nome": "k27 o sábado sem resposta vira a mensagem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(d.incertos > 0 && semana(d.dia) !== 6)",
+   "para": "d.incertos > 0"
+  },
+  {
+   "nome": "k28 o com problema não conta como sem saída",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "naoSaiu(d) || (d.retidos > 0 && semana(d.dia) !== 6)",
+   "para": "naoSaiu(d)"
+  },
+  {
+   "nome": "k29 o com problema do sábado vira aviso",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(d.retidos > 0 && semana(d.dia) !== 6)",
+   "para": "d.retidos > 0"
+  },
+  {
+   "nome": "k30 o OK leva o com problema do sábado, que ninguém viu",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (fechado && !(retido && semana(d.dia) === 6)) aVer",
+   "para": "if (fechado) aVer"
+  },
+  {
+   "nome": "k31 ao voltar espera os 10 min",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "saidaExpedicaoLer(true)",
+   "para": "saidaExpedicaoLer()"
+  },
+  {
+   "nome": "k32 lê no meio do OK",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "_saidaExpGravando || (!naHora",
+   "para": "(!naHora"
+  },
+  {
+   "nome": "k33 voltar com a 1ª leitura vindo não lê de novo",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "(_saidaExpLidaEm || _saidaExpVoo)) saida",
+   "para": "_saidaExpLidaEm) saida"
   }
  ]
 }

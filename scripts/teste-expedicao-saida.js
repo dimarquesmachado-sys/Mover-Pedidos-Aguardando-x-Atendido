@@ -91,6 +91,13 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   r = S.montar(COLHE, new Set(ids(100, 5))); assert.ok(r.texto.endsWith('nenhum bipado.'), 'só a segunda teve o OK: ' + r.texto);
   r = S.montar(COLHE, new Set(ids(1, 6).concat(ids(100, 5)))); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver], ['alerta', 'Saída de ontem (29/12): 0 de 8 pedidos saíram em lote fechado na Expedição. 2 sem bipe. De 6 você já deu OK.', ['7', '8']], 'pacote novo sem sair no mesmo dia avisa de novo');
   r = await medir(conf('2026-12-22', 1, 2), (i) => (i === 1 ? 'nao_expedido' : 'retido'), { vistos: new Set(['1']) }); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12): 0 de 2 pedidos saíram em lote fechado na Expedição. 1 ficou no galpão com problema. De 1 você já deu OK.'], 'o com problema que apareceu depois do OK não some');
+  /* (Codex #2061) a terça teve o OK, e da segunda ainda falta saber, ou o pacote ficou com problema: a segunda continua sendo dita (o sábado, não) */
+  for (const [e, nivel, texto, a_ver] of [['nao_sei', 'nao_sei', 'Não consegui confirmar com a Expedição se a saída do dia 28/12 foi registrada (5 pedidos). Tento de novo sozinho.', 0], ['retido', 'alerta', 'Saída do dia 28/12: 0 de 5 pedidos saíram em lote fechado na Expedição. 5 ficaram no galpão com problema.', 5]]) {
+    r = await medir(SEGTER, (i) => (i >= 100 ? e : 'desconhecido'), { agora: QUA9, vistos: new Set(ids(1, 8)) }); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver.length], [nivel, texto, a_ver]);
+    r = await medir(Object.assign({}, conf('2026-12-28', 1, 8), conf('2026-12-26', 100, 5, { marketplace: 'ml' })), (i) => (i >= 100 ? e : 'desconhecido'), { agora: QUA9, vistos: new Set(ids(1, 8)) }); assert.deepStrictEqual([r.dias[1].dia, r.nivel, r.a_ver], ['2026-12-26', 'vazio', []], 'sábado, ' + e);
+  }
+  /* o com problema de outro dia é dito na linha (o OK leva ele junto) */
+  r = await medir(SEGTER, (i) => (i === 100 ? 'retido' : 'expedido'), { agora: QUA9 }); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver], ['alerta', 'Saída de ontem (29/12) registrada na Expedição: 8 de 8 pedidos em lote fechado. Ficou pacote sem saída em 28/12.', ['100']]);
   /* saiu depois do OK: conta como saído; a Expedição fora do ar não traz de volta o que teve o OK; o dia novo avisa */
   const tudo = new Set(ids(1, 8).concat(ids(100, 5)));
   r = await medir(SEGTER, 'expedido', { agora: QUA9, vistos: tudo }); assert.deepStrictEqual([r.nivel, r.dias[0].sairam, r.dias[0].vistos], ['ok', 8, 0]);
@@ -201,7 +208,10 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   /* o OK no meio de uma leitura: a resposta velha não traz o aviso de volta */
   x = tela(); x.resp = comOk('grave', ['1']); await x.ler(); x.t += 11 * 60000; x.segura = true; await x.ler(); const velha = x.solta; x.segura = false; x.resp = comOk('vazio', [], ''); x.ok(); await anda(); velha(comOk('grave', ['1'])); await anda(); assert.strictEqual(x.el.innerHTML, '');
   /* voltou pra tela (o OK foi dado na outra): lê na hora */
-  x = tela(); x.volta(); assert.strictEqual(x.idas.length, 0, 'antes da 1ª leitura, não'); x.resp = comOk('grave', ['1']); await x.ler(); x.t += 4000; x.resp = comOk('vazio', [], ''); x.volta(); await anda(); assert.deepStrictEqual([x.idas.length, x.el.innerHTML], [2, '']);
+  x = tela(); x.volta(); assert.strictEqual(x.idas.length, 0, 'antes da 1ª leitura, não'); x.resp = comOk('grave', ['1']); await x.ler(); x.resp = comOk('vazio', [], ''); x.volta(); await anda(); assert.deepStrictEqual([x.idas.length, x.el.innerHTML], [2, ''], 'mesmo que tenha acabado de ler (Codex #2061)');
+  /* voltou com a 1ª leitura ainda vindo: vale a nova, não a velha; e durante o OK não se lê */
+  x = tela(); x.segura = true; await x.ler(); const antiga = x.solta; x.segura = false; x.resp = comOk('vazio', [], ''); x.volta(); await anda(); antiga(comOk('grave', ['1'])); await anda(); assert.deepStrictEqual([x.idas.length, x.el.innerHTML], [2, '']);
+  x = tela(); x.resp = comOk('grave', ['1']); await x.ler(); x.segura = true; x.ok(); x.volta(); assert.strictEqual(x.idas.length, 2); x.solta(comOk('vazio', [], '')); await anda(); assert.strictEqual(x.el.innerHTML, '');
   for (const resp of [{ status: 404 }, { status: 401 }, { status: 200, ok: true, json: async () => ({ ok: true, usa: false }) }]) { x = tela(); x.resp = resp; await x.ler(); assert.deepStrictEqual([x.el.innerHTML, x.el.style.display], ['', 'none']); }
   for (const resp of ['REDE', { status: 500, ok: false, json: async () => ({ ok: false }) }, { status: 502, ok: false, json: async () => { throw new Error('html'); } }]) { x = tela(); x.resp = resp; await x.ler(); assert.ok(x.el.innerHTML.startsWith('❔ Não consegui conferir'), x.el.innerHTML); }
   x = tela({ souAdmin: undefined }); await x.ler(); assert.ok(x.el.innerHTML.startsWith('🚨'), 'o dashboard (que não tem o souAdmin) mostra o que o servidor deixar');
