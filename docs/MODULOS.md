@@ -216,7 +216,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/nf-bling-api.js` — cliente da API de NF do Bling.
 - `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova. Comparação que não deu pra fazer é `null`, e `null` não emite.
 - `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes. (25/12, A060) É aqui que o Corrigir-NFs pergunta que nota NÃO transmitir: a de teste, a substituta sem conferência e a de criação em dúvida.
-- `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs).
+- `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs). (25/12, A064–A066) Corrige só o que precisa: a inscrição é a ativa do estado da nota já corrigida, e o intermediador e as parcelas ficam os da nota.
 - `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
 - `lib/fiscal/nf-quando-ml-pede.js` — gera a nota do pedido que o ML está pedindo e o Bling não tem (F2 das três): só com todos os itens conhecidos, e pedida uma vez — a anotação vai pro disco antes (`nf-pedida-<empresa>.json`, 6 h).
 - `lib/fiscal/nfe-ml-fluxo.js` — F3: manda a NF-e pro Mercado Livre quando o envio pede a nota.
