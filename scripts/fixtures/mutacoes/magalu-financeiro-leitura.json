@@ -176,13 +176,13 @@
   {
    "nome": "o real antigo não é relido",
    "arquivo": "lib/checkout/vendas-dia.js",
-   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && v.mag_frete_copart !== 0))",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && (v.mag_frete_copart !== 0 || v.mag_frete_dito === true)))",
    "para": "!(v.mag_fin === 'real'))"
   },
   {
    "nome": "o já lido pela leitura nova é relido sempre",
    "arquivo": "lib/checkout/vendas-dia.js",
-   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && v.mag_frete_copart !== 0))",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && (v.mag_frete_copart !== 0 || v.mag_frete_dito === true)))",
    "para": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'x'))"
   },
   {
@@ -434,13 +434,25 @@
   {
    "nome": "o zero sem prova guardado nao e relido",
    "arquivo": "lib/checkout/vendas-dia.js",
-   "de": " && v.mag_frete_copart !== 0))",
+   "de": " && (v.mag_frete_copart !== 0 || v.mag_frete_dito === true)))",
    "para": "))"
   },
   {
    "nome": "a renda do zero sem prova fica",
    "arquivo": "lib/checkout/vendas-dia.js",
    "de": "if (!liquidado) delete v.renda_canal;",
+   "para": ""
+  },
+  {
+   "nome": "o zero dito fica na fila pra sempre",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "(v.mag_frete_copart !== 0 || v.mag_frete_dito === true)",
+   "para": "v.mag_frete_copart !== 0"
+  },
+  {
+   "nome": "o zero dito nao e marcado",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (liquidado) v.mag_frete_dito = true; else delete v.mag_frete_dito;",
    "para": ""
   }
  ]
