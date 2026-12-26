@@ -45,8 +45,8 @@
   {
    "nome": "m7 executor: ok mesmo com escapadas",
    "arquivo": "scripts/prova-mutacoes.js",
-   "de": "  rel.ok = !rel.escaparam.length && !rel.desatualizadas.length && !rel.inconclusivas.length && !rel.controle.length;",
-   "para": "  rel.ok = !rel.desatualizadas.length && !rel.inconclusivas.length && !rel.controle.length;"
+   "de": "rel.ok = !rel.escaparam.length && !rel.desatualizadas.length",
+   "para": "rel.ok = !rel.desatualizadas.length"
   },
   {
    "nome": "m8 ancoras: trecho duplicado passa",
@@ -123,7 +123,7 @@
   {
    "nome": "m12 filtro vazio passa",
    "arquivo": "scripts/prova-mutacoes.js",
-   "de": "  if (o.so && total === 0 && !rel.controle.length) { rel.filtroVazio = true;",
+   "de": "  if (so && total === 0 && !rel.controle.length) { rel.filtroVazio = true;",
    "para": "  if (false) { rel.filtroVazio = true;"
   },
   {
@@ -137,6 +137,54 @@
    "arquivo": "scripts/prova-mutacoes.js",
    "de": "    const n = lerLF(p).texto.split(lf(m.de)).length - 1;",
    "para": "    const n = lerLF(p).bruto.split(m.de).length - 1;"
+  },
+  {
+   "nome": "p1 o que não rodou não reprova",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": " && !(rel.semRodar || []).length",
+   "para": ""
+  },
+  {
+   "nome": "p2 em paralelo, as que escaparam somem",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "for (const k of ['escaparam', 'desatualizadas',",
+   "para": "for (const k of ['desatualizadas',"
+  },
+  {
+   "nome": "p3 o processo que cai não é dito",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "      if (lote) rel.controle.push(lote.nome",
+   "para": "      if (false) rel.controle.push(lote.nome"
+  },
+  {
+   "nome": "p4 o processo que cai não é trocado",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "if (!caiu || !fila.length) return;",
+   "para": "return;"
+  },
+  {
+   "nome": "p5 passou do prazo e segue",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "if (Date.now() >= ate) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "p6 o lote grande perde o fim",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "i += POR_LOTE)",
+   "para": "i += POR_LOTE + 1)"
+  },
+  {
+   "nome": "p7 os processos dividem a mesma pasta temporária",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "TMPDIR: tmp, TMP: tmp, TEMP: tmp, PROVA_DIR",
+   "para": "PROVA_DIR"
+  },
+  {
+   "nome": "p8 roda um processo só",
+   "arquivo": "scripts/prova-mutacoes.js",
+   "de": "Math.min(o.n || 1, fila.length || 1)",
+   "para": "Math.min(1, fila.length || 1)"
   }
  ]
 }

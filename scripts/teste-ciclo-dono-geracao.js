@@ -30,6 +30,7 @@ const MANIFEST = path.join(dir, 'manifest.json'), CONFERIDOS = path.join(dir, 'c
 let presas = [];   /* fila de "segurar a próxima lista" — cada entrada é { resolve } */
 let proximaLista = null;   /* a próxima lista de ATENDIDO (sem segurar) */
 let presaUrl = null;       /* { re, resolve }: segura a próxima chamada que casar com `re` (o PATCH do Full, o PATCH do sync) */
+let aoLevar333 = null;     /* chamado quando o 333 é levado pro AGUARDANDO (cenário 9) */
 const chamadas = [];
 const resposta = (data) => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ data }), text: async () => JSON.stringify({ data }) });
 const fake = async (url) => {
@@ -41,7 +42,10 @@ const fake = async (url) => {
     if (presaUrl.pular > 0) { presaUrl.pular--; }   /* deixa passar as N primeiras que casam (ex.: o detalhe que a LISTAGEM pede antes do cache) */
     else { const p = presaUrl; presaUrl = null; return new Promise((res) => { p.resolve = (data) => res(data === undefined ? ok204 : data === 'PDF' ? { ok: true, status: 200, headers: { get: () => null }, arrayBuffer: async () => Buffer.from('%PDF-1.4 danfe de mentira') } : resposta(data)); }); }
   }
+  if (/\/interno\/etiqueta\?/.test(u)) return { ok: false, status: 409, headers: { get: () => null }, text: async () => JSON.stringify({ erro: 'logistics.package_can_not_print' }) };   /* a Shopee ainda segurando */
+  if (aoLevar333 && /\/333\/situacoes\/745122/.test(u)) { const f = aoLevar333; aoLevar333 = null; f(); return ok204; }
   if (/\/situacoes\//.test(u)) return ok204;
+  if (/\/pedidos\/vendas\/333$/.test(u)) return resposta({ id: 333, numero: '333', numeroLoja: 'SN333', situacao: { id: 9 }, loja: { id: 206017368 }, itens: [], transporte: {} });
   /* Codex P2-5 r2: o 555 responde um detalhe VÁLIDO — se A (substituída) chegar a buscá-lo, ela cacheia e o teste pega */
   if (/\/pedidos\/vendas\/555$/.test(u)) return resposta({ id: 555, numero: '555', situacao: { id: 9 }, loja: { id: 1 }, itens: [], transporte: {} });
   if (/\/nfe\/5$/.test(u)) return resposta({ id: 5, numero: '10', serie: '3', linkPDF: 'https://pdf.bling.test/danfe-5.pdf' });   /* a DANFE do pedido 555 (cenário 8) */
@@ -203,6 +207,21 @@ const _now = Date.now; let desloc = 0; Date.now = () => _now() + desloc;   /* o 
     presaH.resolve([{ id: 777, numero: '777', situacao: { id: 9 }, loja: { id: 1 } }]);
     const rH = await pH;
     assert.ok(rH.geracao === 16 && rH.total === 2 /* (25/12, A019: o 555 sumiu da lista, mas o Bling ainda diz ATENDIDO — fica) */ && lerMan() && lerMan()['777'], 'a dona grava o pedido 777 no manifesto: ' + JSON.stringify(rH) + ' ' + JSON.stringify(lerMan()));
+    /* 9. (26/12) substituída NO MEIO do passo da Shopee segurando a etiqueta, que fica entre o Full e o sync: A leva o 333 pro AGUARDANDO
+       e fica presa na RELEITURA dele, a última chamada do passo; B assume; quando a releitura volta, só o portão antes do sync segura
+       o conferido 999. (O passo é de 15/12, com portão próprio na entrada, e o cenário 5 passou a parar nele.) */
+    { const SCHEMA_ATUAL = require('../amb-checkout-offline/base').SCHEMA; process.env.SHOPEE_SYNC_KEY = 'chave-de-mentira';
+      const shopee = { 333: { numero: '333', numero_loja: 'SN333', marketplace: 'shopee', aguardando_disp: true, tem_etiqueta: false, tem_nf: true, schema: SCHEMA_ATUAL, cacheado_em: new Date().toISOString() } };
+      const lista333 = () => [{ id: 333, numero: '333', numeroLoja: 'SN333', situacao: { id: 9 }, loja: { id: 206017368 } }];
+      fs.writeFileSync(MANIFEST, JSON.stringify(shopee)); fs.writeFileSync(CONFERIDOS, JSON.stringify(confB)); fs.mkdirSync(path.join(dir, '333'), { recursive: true }); fs.writeFileSync(path.join(dir, '333', 'pedido.json'), JSON.stringify({ id: 333, numero: '333', numero_loja: 'SN333', itens: [], marketplace: 'shopee', aguardando_disp: true, nf: { id: 6, numero: '11' } }));
+      const presa = { re: /\/pedidos\/vendas\/333$/ }; aoLevar333 = () => { presaUrl = presa; }; proximaLista = lista333();
+      const pA6 = C.rodarCiclo('A6'); await esperarPresa(presa, 'A6 tinha que estar presa na releitura do 333, depois de levar ele pro AGUARDANDO: ' + chamadas.slice(-8).join(' | '));
+      desloc = 16 * 60 * 1000; const rB6 = await C.rodarCiclo('B6'); assert.ok(rB6.pulado !== true && rB6.blingOk === true, 'B6 roda pelo watchdog: ' + JSON.stringify(rB6));
+      fs.writeFileSync(CONFERIDOS, JSON.stringify(confB)); const semeado = fs.readFileSync(CONFERIDOS, 'utf8'), manB6 = fs.readFileSync(MANIFEST, 'utf8'), antes6 = chamadas.length;
+      presa.resolve({ id: 333, numero: '333', situacao: { id: 745122 }, loja: { id: 1 }, itens: [], transporte: {} }); await pA6;
+      assert.ok(!chamadas.slice(antes6).some((c) => /\/999\/situacoes\/24/.test(c)), 'A6 (substituída no passo da Shopee) sincronizou o conferido 999 — falta o portão antes do sync');
+      assert.strictEqual(fs.readFileSync(CONFERIDOS, 'utf8'), semeado, 'A6 mexeu nos conferidos depois de substituída'); assert.strictEqual(fs.readFileSync(MANIFEST, 'utf8'), manB6, 'A6 gravou o manifesto depois de substituída');
+      delete process.env.SHOPEE_SYNC_KEY; desloc = 0; }
   } catch (e) { falhou = e; }
   finally { console.log = _log; console.error = _err; Date.now = _now; clearTimeout(vigia); }
   if (falhou) { console.error('FALHOU:', falhou.stack || falhou.message); process.exit(1); }
