@@ -73,7 +73,7 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 9 | Piloto do `ubuntu-slim` | Mover | nenhuma | 0 | ❌ reprovado: sai mais caro e reprova à toa |
 | 10 | Bateria em paralelo; robô desligado | Devoluções | 11 | — | ✅ Devoluções #734, #735, #736 |
 | 11 | Retirar o `destrava-pr`; robô desligado; bateria em paralelo | Expedição | 2,50 | — | ✅ Expedição #80, #81 |
-| 12 | `mutacoes` em paralelo, com prazo | Mover | nenhuma: é pra terminar | — | 🔄 |
+| 12 | `mutacoes` em paralelo, com prazo | Mover | nenhuma: é pra terminar | — | ✅ |
 | 13 | Reaproveitar o resultado depois do merge | Mover | até 27 hoje, menos depois da 9 | — | ⬜ só com nova avaliação do Codex |
 
 ### Aceite de cada etapa
@@ -218,6 +218,10 @@ que falhou.
 Como ficou: eram 18.698 provas, uma de cada vez em ordem alfabética, e a rodada morria no corte antes de chegar à metade. Agora os lotes (até
 40 provas) se dividem por um processo por núcleo, cada um com a cópia da árvore e a pasta temporária dele. Aos 100 min não começa lote novo, e
 o que faltou é dito pelo nome e reprova. As que escaparam vêm juntas no fim. O relatório em paralelo é igual ao de uma por vez.
+**A primeira rodada completa (26/12, run 51936652940):** 18.698 de 18.698 em 62 min, 4 processos; 18.689 pegas, nenhuma sem rodar, desatualizada
+ou não conclusiva. Nove escaparam: duas já resolvidas no #2018, sete no #2063 (só teste; uma delas era um estrago que tirava só uma de duas
+proteções seguidas). Atenção: no repositório privado são 2 núcleos, e a mesma rodada levaria perto do dobro, acima do prazo de 100 min. O que não
+couber será dito pelo nome e reprova; antes de privatizar, dividir a rodada em duas semanas ou rever o prazo.
 
 **13. Reaproveitar depois do merge.** Fica por último, por decisão do dono: mesmo com a árvore idêntica há dependência externa que muda (o
 contrato na main do Devoluções). Precisa de nova avaliação do Codex antes de começar.
