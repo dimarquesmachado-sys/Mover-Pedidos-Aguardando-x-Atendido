@@ -247,7 +247,7 @@
   {
    "nome": "promocao nao e guardada",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "if (x.promocao) reg.promocao = x.promocao / 100;",
+   "de": "reg.promocao = x.promocao / 100;",
    "para": ""
   },
   {
@@ -267,6 +267,12 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu', 'promocao']) if",
    "para": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if"
+  },
+  {
+   "nome": "o relatorio novo nao tira a promocao velha",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "promocao: 0, /*",
+   "para": "/*"
   }
  ]
 }

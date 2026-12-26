@@ -133,6 +133,12 @@ portal: das 11 vendas de dezembro da AMBTotal assim, 10 tinham coparticipação 
 linha não chegou nunca). Agora fica como "não se sabe" e o frete é o previsto, marcado como estimado; quem confirma o zero é o relatório. O zero antigo da API não segura o
 relatório nem a leitura nova, e o ano é baixado de novo uma vez (`COFRE_HISTORICO`).
 
+### A modalidade de entrega decide o frete (25/12/2026: 178 de 178 vendas da AMBTotal, novembro e dezembro)
+
+O arquivo dos PACOTES do relatório diz a "Modalidade de entrega" (e o "Entregue em"). Com ela, a regra acerta todas: **Agência Magalu** = a tabela oficial × o nível do mês (4%
+abaixo de R$ 79) · **Fulfillment** = 25% da tabela (3% abaixo de R$ 79) · **VAPT** = zero. O previsto de hoje conta tudo como Agência e por isso erra onde a loja usa o Full.
+Falta saber se o pedido na API diz a modalidade.
+
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
 O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
