@@ -94,8 +94,8 @@ da aba DRE no mesmo mês exatamente pelo Full do ML, que a primeira não descont
 
 ### Três lucros diferentes — cada tela diz qual é
 
-Produto (sem Ads) · dashboard (com Ads) · DRE (com Ads, Full e despesas). No mesmo período (01–21/12): R$ 31.428,41 ·
-R$ 26.076,88 · (o DRE é por mês inteiro).
+Produto (sem Ads) · dashboard (com Ads) · DRE (com Ads, Full e despesas). No mesmo período os três dão números diferentes,
+e o DRE é por mês inteiro.
 
 ### A conta por pedido (21/12/2026, 34 linhas conferidas uma a uma)
 
@@ -109,19 +109,11 @@ R$ 26.076,88 · (o DRE é por mês inteiro).
 - O imposto está com alíquota velha (o dono avisou): 10% no ML, 8,5% no Magalu, 6,17% a 10% na Shopee. **Lucro e imposto
   do Jodda não batem com os nossos por isso** — faturamento, comissão, frete, custo e Ads são os comparáveis.
 
-### Foto de referência — DRE do Jodda, AMBTotal (imposto ESTIMADO em todos os meses)
+### Foto de referência — DRE do Jodda, AMBTotal
 
-| Mês | Receita bruta | Devol./cancel. | Impostos | Receita líquida | Tarifas | CMV | Ads ML | Ads Shopee | Full ML | Margem de contrib. | Despesas | Lucro líquido |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 07/2026 | 218.611,51 | 9.821,25 | 16.606,58 | 184.290,32 | 51.997,29 | 49.391,72 | 3.221,64 | 100,01 | 666,36 | 78.913,30 | 8.155,23 | 70.758,07 |
-| 08/2026 | 215.668,57 | 9.758,76 | 13.150,42 | 186.794,44 | 53.784,44 | 49.401,20 | 4.234,44 | 1.177,90 | 836,69 | 77.359,77 | 17.795,69 | 59.564,08 |
-| 09/2026 | 243.283,21 | 12.190,02 | 22.405,34 | 202.505,07 | 65.358,32 | 67.733,05 | 3.765,92 | 3.260,13 | 588,99 | 61.865,90 | 8.223,00 | 53.642,90 |
-| 10/2026 | 205.063,55 | 12.558,22 | 19.084,43 | 167.638,64 | 50.814,27 | 62.957,59 | 2.519,14 | 11.821,29 | 702,06 | 38.146,24 | 7.653,08 | 30.493,16 |
-| 11/2026 | 177.417,59 | 15.721,64 | 15.918,26 | 138.338,53 | 44.560,70 | 50.257,29 | 2.026,26 | 7.583,22 | 494,59 | 33.750,26 | 1.065,00 (+ 6.100,00 previstas) | 26.585,26 |
-| 12/2026 (até 23/12) | 122.515,37 | 4.814,40 | 11.528,73 | 100.918,29 | 33.698,32 | 33.493,86 | 1.977,49 | 3.453,73 | 633,99 | 27.642,66 | 0,00 | 27.642,66 |
-
-Dezembro não tem despesa lançada no Jodda (o lucro líquido de lá está igual à margem): a foto serve pra conferir a parte
-de cima da cascata, não as despesas.
+A tabela mês a mês saiu daqui em 26/12/2026: este repositório é público, e nele não entra faturamento, imposto, margem nem lucro das
+empresas. Pra conferir a parte de cima da cascata, ler na hora pelo conector do Jodda (`consultar_financas`, `visao="dre"`), que dá os
+mesmos números. Lá o imposto é ESTIMADO em todos os meses, e dezembro não tinha despesa lançada: não serve de régua pras despesas.
 
 ## Os regimes (o que o DRE precisa saber de cada empresa)
 

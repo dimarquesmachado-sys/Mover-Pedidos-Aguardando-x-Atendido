@@ -16,7 +16,7 @@ if (!tela) { console.error("FALHOU: o bloco de tela (public/**/*.js) sumiu da co
 const umDePublic = (function achar(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const p = path.join(dir, e.name);
-    if (e.isFile() && p.endsWith(".js")) return p;
+    if (e.isFile() && p.endsWith(".js") && p !== path.join("public", "comum", "chart-4.4.1.umd.js")) return p; // 26/12: a biblioteca pronta não é tela nossa (e fica fora do eslint)
     if (e.isDirectory()) { const x = achar(p); if (x) return x; }
   }
   return null;

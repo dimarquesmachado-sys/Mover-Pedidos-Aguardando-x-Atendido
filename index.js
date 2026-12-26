@@ -210,7 +210,8 @@ const server = http.createServer(require('./lib/http/resposta-sempre').sempreRes
     if (full.startsWith(dirComum) && fsx.existsSync(full) && fsx.statSync(full).isFile()) {
       const ext = require('path').extname(full).toLowerCase();
       const mime = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' }[ext] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache' });
+      /* o arquivo com a versão no nome (chart-4.4.1.umd.js) nunca muda: o navegador guarda e não baixa de novo a cada tela */
+      res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': /-\d+\.\d+\.\d+\./.test(rel) ? 'public, max-age=31536000, immutable' : 'no-cache' });
       return fsx.createReadStream(full).pipe(res);
     }
     res.writeHead(404); return res.end('not found');

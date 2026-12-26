@@ -1,0 +1,27 @@
+{
+ "origem": "Valor real de empresa em repositório público (revisão de segurança do DRE, 26/12)",
+ "_nota": "o próprio teste é a proteção: ele lê os arquivos do repositório",
+ "testes": [
+  "scripts/teste-sem-valor-da-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a régua não pega nada",
+   "arquivo": "scripts/teste-sem-valor-da-empresa.js",
+   "de": "const VALOR = /(?<![\\d.,])(?:\\d{2,3}(?:\\.\\d{3})+",
+   "para": "const VALOR = /(?<![\\d.,])(?:\\d{9}(?:\\.\\d{3})+"
+  },
+  {
+   "nome": "m2 o número da guia passa",
+   "arquivo": "scripts/teste-sem-valor-da-empresa.js",
+   "de": ", ...t.matchAll(GUIA)]",
+   "para": "]"
+  },
+  {
+   "nome": "m3 não entra nas pastas",
+   "arquivo": "scripts/teste-sem-valor-da-empresa.js",
+   "de": "anda(r); continue; }",
+   "para": "continue; }"
+  }
+ ]
+}

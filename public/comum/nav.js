@@ -120,6 +120,8 @@
      Trocar de usuário na mesma aba (admin sai, estoquista entra) REFAZ a barra: a do outro papel é removida antes. */
   function desmontar() {
     var b = document.getElementById('nav-paineis'); if (b && b.parentNode) b.parentNode.removeChild(b);
+    if (noTitulo && noTitulo.parentNode) noTitulo.parentNode.removeChild(noTitulo);
+    noTitulo = null;
     var av = document.querySelectorAll('.aviso-chave-shopee');
     for (var i = 0; i < av.length; i++) if (av[i].parentNode) av[i].parentNode.removeChild(av[i]);
   }
@@ -152,7 +154,29 @@
     '#nav-paineis .np-cel,#nav-paineis .np-topo{display:none}#nav-paineis .np-aviso>summary{background:#b45309;color:#fff;font-weight:700}#nav-paineis .np-aviso>div{left:auto;right:0;width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:10px 12px;font-size:13px;color:#cfd6e4;gap:6px}#nav-paineis .np-aviso>div b{color:#fff}' +
     '@media (max-width:760px){#nav-paineis{position:relative;gap:5px;padding:6px 10px}#nav-paineis .np-larga{display:none}#nav-paineis .np-topo{display:block;flex:1 1 auto;text-align:center;font-size:13px;padding:7px 6px}#nav-paineis details.np-cel{display:block;flex:1 1 auto;text-align:center}#nav-paineis .np-cel>summary,#nav-paineis .np-aviso>summary{font-size:13px;padding:7px 6px}#nav-paineis details.np-cel,#nav-paineis details.np-aviso{position:static}' +
     '#nav-paineis .np-cel>div,#nav-paineis .np-aviso>div{top:auto;margin-top:4px;right:10px;text-align:left}#nav-paineis .np-cel>div{left:auto;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 70px);overflow:auto}#nav-paineis .np-cel>div .np-b{padding:10px;font-size:15px}}' +
-    '@media print{#nav-paineis{display:none}}';
+    '@media print{#nav-paineis,#nav-no-titulo{display:none}}';
+  /* 26/12, o dono, no celular: "Essa linha toda do MAIS e dos 2 alertas ali, dava pra vc descer e colocar menor ao lado do titulo Agentes Vendedores, assim
+     economizava tb 1 linha de espaço" — na tela estreita, o ☰ Mais e o ⚠️ vão pra linha do título (o .top das telas do admin, ou o lugar que a tela marcar com
+     data-nav-mais); na larga, e na tela sem esse lugar, ficam na barra. O que é quebra de verdade (vermelho) continua sempre na barra. */
+  ESTILO = ESTILO.replace(/#nav-paineis(?= )/g, ':is(#nav-paineis,#nav-no-titulo)') +
+    '#nav-no-titulo{display:flex;gap:5px;flex:none;margin-left:auto;position:relative;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.3}#nav-no-titulo:empty{display:none}' +
+    '@media (max-width:760px){#nav-no-titulo>details.np-cel{flex:none}#nav-no-titulo>details>summary{padding:6px 9px;font-size:12px}#nav-no-titulo>details>div{right:0;max-height:calc(100vh - 130px)}}';
+  var noTitulo = null, estreita = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
+  function arrumar(bar) {
+    if (!noTitulo) return;
+    var de = estreita.matches ? bar : noTitulo, pra = estreita.matches ? noTitulo : bar, mv = de.querySelectorAll('.np-cel,.np-aviso');
+    for (var i = 0; i < mv.length; i++) pra.appendChild(mv[i]);
+  }
+  function lugarNoTitulo(bar) {
+    var marcado = document.querySelector && document.querySelector('[data-nav-mais]'), tit = marcado || (document.querySelector && document.querySelector('.top>.tit'));
+    if (!bar || !tit || !estreita || (noTitulo && document.contains(noTitulo))) return;
+    noTitulo = novo('div'); noTitulo.id = 'nav-no-titulo';
+    if (marcado) marcado.appendChild(noTitulo); else tit.parentNode.insertBefore(noTitulo, tit.nextSibling);
+    arrumar(bar);
+    if (estreita.addEventListener) estreita.addEventListener('change', function () { if (bar.parentNode && noTitulo && noTitulo.parentNode) arrumar(bar); });
+  }
+  /* a tela que monta o cabeçalho depois da barra (o Dashboard) chama isto quando ele fica pronto; sem a barra do admin, não faz nada */
+  window.navPaineisNoTitulo = function () { var b = document.getElementById('nav-paineis'); if (b && b.getAttribute('data-papel') === 'admin') lugarNoTitulo(b); };
   function novo(tag, classe, texto) { var x = document.createElement(tag); if (classe) x.className = classe; if (texto) x.textContent = texto; return x; }
   /* um botão: aceso quando é onde se está; na página inicial do sistema, sem link; numa tela de dentro, o link leva pra inicial */
   function botao(p, classe, aqui) {
@@ -228,12 +252,13 @@
     bar.appendChild(menu(minha ? '☰ Mais' : '☰ Ir para', 'np-cel', lista));
     /* abrir um menu fecha o outro; um toque fora fecha todos */
     if (document.addEventListener) document.addEventListener('click', function (ev) {
-      var ds = bar.querySelectorAll ? bar.querySelectorAll('details[open]') : []; for (var i = 0; i < ds.length; i++) if (!ds[i].contains(ev.target)) ds[i].open = false;
+      [bar, noTitulo].forEach(function (o) { var ds = o && o.querySelectorAll ? o.querySelectorAll('details[open]') : []; for (var i = 0; i < ds.length; i++) if (!ds[i].contains(ev.target)) ds[i].open = false; });
     });
     /* a tela com margem no corpo (o DRE, o Ponto): a barra vai de ponta a ponta assim mesmo */
     var cs = window.getComputedStyle ? window.getComputedStyle(document.body) : null, px = function (v) { return parseFloat(v) || 0; };
     if (cs && px(cs.paddingLeft) + px(cs.paddingTop) > 0) bar.style.margin = '-' + px(cs.paddingTop) + 'px -' + px(cs.paddingRight) + 'px ' + Math.min(px(cs.paddingTop), 14) + 'px -' + px(cs.paddingLeft) + 'px';
     document.body.insertBefore(bar, document.body.firstChild);
+    lugarNoTitulo(bar);
 
     /* Aviso do canário de tokens: só um booleano vem do servidor (sem detalhes), e o item
        aparece apenas quando algum módulo está com o refresh do Bling quebrado. */
@@ -295,7 +320,7 @@
       /* 26/12, o dono: "esse aviso faixa laranja faz sentido? Nao seria melhor retirar tb pra ganhar espaço?" — o que não é quebra vira um ⚠️ pequeno, com o texto
          dentro (sem ele, o silêncio volta a passar semanas sem ninguém ver). A quebra de verdade continua escrita na barra */
       var av = menu('⚠️ ' + lista.length, 'np-aviso', [novo('b', '', el.textContent), novo('span', '', el.title)]);
-      av.title = el.textContent; bar.appendChild(av);
+      av.title = el.textContent; bar.appendChild(av); arrumar(bar);
     }).catch(function () { /* silencioso */ });
     /* 27/10 -- A PARTNER KEY DA SHOPEE de cada empresa, BEM NA CARA (pedido do dono, depois que a da Girassol venceu sem
        ninguém ver): uma faixa larga por empresa, logo abaixo da barra — vermelha a partir de 5 dias antes, no dia em que
