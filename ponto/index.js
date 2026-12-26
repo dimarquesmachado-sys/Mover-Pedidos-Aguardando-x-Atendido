@@ -1048,10 +1048,8 @@ function routes(readBody){
       }
       if (method==='POST' && p==='/ponto/admin/escalas') {
         if(!adminOk(req)) return naoAutorizado(res);
-        const b=await readBody(req);
-        if(!b.nome || !b.jornada_min){ json(res,400,{erro:'Nome e jornada são obrigatórios.'}); return true; }
-        const ins=await sbInsert('escalas',{ nome:b.nome, jornada_min:b.jornada_min, tolerancia_min: b.tolerancia_min ?? 10, turnos: b.turnos ?? null });
-        json(res,200,Array.isArray(ins)?ins[0]:ins); return true;
+        const r=await escalasFixas.cadastrar(await readBody(req));
+        json(res,r.status,r.corpo); return true;
       }
       if (method==='POST' && /^\/ponto\/admin\/escalas\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);
@@ -1074,12 +1072,8 @@ function routes(readBody){
       }
       if (method==='POST' && p==='/ponto/admin/atribuicoes') {
         if(!adminOk(req)) return naoAutorizado(res);
-        const b=await readBody(req); const { funcionario_ids, escala_id, vigencia_inicio }=b;
-        if(!Array.isArray(funcionario_ids) || !funcionario_ids.length || !escala_id || !vigencia_inicio){
-          json(res,400,{erro:'Selecione a escala, ao menos um funcionário e a data de início.'}); return true; }
-        const rows=funcionario_ids.map(x=>({ funcionario_id:x, escala_id, vigencia_inicio }));
-        await sbInsert('escala_funcionario',rows,'return=minimal');
-        json(res,200,{ok:true,total:rows.length}); return true;
+        const b=await readBody(req), r=await escalasFixas.atribuir(b.funcionario_ids, b.escala_id, b.vigencia_inicio);
+        json(res,r.status,r.corpo); return true;
       }
       if (method==='DELETE' && /^\/ponto\/admin\/atribuicoes\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);

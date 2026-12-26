@@ -8,7 +8,9 @@
      · CORRIGIR O PASSADO (a escala foi cadastrada errada) continua possível, mas só dizendo: `corrigir_passado`.
      · EXCLUIR a que já valeu só a tira da lista; com gente nela hoje, é recusado, dizendo quem. A que nunca valeu é apagada.
    O banco não tem coluna pra "guardada": a lista fica no disco do serviço (`arquivo`). Sem ela, a antiga volta a aparecer na lista — e nenhuma conta muda.
-     criar({ banco: { get, insert, patch, del }, arquivo, hoje }) → { listar(), editar(id, novo, { vale_desde, corrigir_passado }), excluir(id), tirarAtribuicao(id, passado) }
+     · A guardada não recebe ninguém: a aba do painel aberta desde antes ainda a mostra na lista de atribuir (Codex #2112).
+     criar({ banco: { get, insert, patch, del }, arquivo, hoje }) → { listar(), cadastrar(dados), editar(id, novo, { vale_desde, corrigir_passado }), excluir(id),
+       atribuir(funcionarios, escala, desde), tirarAtribuicao(id, passado) }
      cada um → { status, corpo } (o corpo é a resposta da rota) */
 const fs = require('fs'), path = require('path');
 const { gravarAtomico } = require('../lib/escrita-atomica');
@@ -36,6 +38,22 @@ function criar({ banco: b, arquivo, hoje }) {
 
   async function listar() { const g = guardadas(); return sim((await b.get('escalas?select=*&order=nome.asc')).map((e) => (g[String(e.id)] ? Object.assign({}, e, { guardada: true, ate: g[String(e.id)].ate || null }) : e))); }
 
+  /* cria a escala. A resposta do banco pode se perder com a linha já gravada (Codex #2112): procura a que nasceu agora, igual e sem ninguém, e a apaga — senão a
+     próxima tentativa deixaria duas com o mesmo nome na lista */
+  async function criarLinha(linha) {
+    const antes = new Set((await b.get('escalas?select=id')).map((e) => String(e.id)));
+    try { const ins = await b.insert('escalas', linha), e = Array.isArray(ins) ? ins[0] : ins; if (e && e.id != null) return { escala: e }; } catch (e) { /* procura abaixo */ }
+    try {
+      const sobra = (await b.get('escalas?select=*')).filter((e) => !antes.has(String(e.id)) && Object.keys(linha).every((k) => igual(e[k], linha[k])));
+      for (const e of sobra) if (!(await b.get('escala_funcionario?select=id&escala_id=eq.' + enc(e.id))).length) await b.del('escalas', 'id=eq.' + enc(e.id));
+    } catch (e) { return { erro: nao(500, 'Não consegui salvar a escala, e pode ter sobrado uma repetida na lista, sem ninguém nela. Recarregue a página antes de tentar de novo.') }; }
+    return { erro: nao(500, 'Não consegui salvar a escala. Nada mudou: tente de novo.') };
+  }
+  async function cadastrar(d) {
+    if (!d || !d.nome || !d.jornada_min) return nao(400, 'Nome e jornada são obrigatórios.');
+    const c = await criarLinha({ nome: d.nome, jornada_min: d.jornada_min, tolerancia_min: d.tolerancia_min == null ? 10 : d.tolerancia_min, turnos: d.turnos == null ? null : d.turnos }); return c.erro || sim(c.escala);
+  }
+
   async function editar(id, dados, o) {
     const novo = {}; for (const k of ['nome'].concat(CONTA)) if (dados && dados[k] !== undefined) novo[k] = dados[k];
     const op = o || {}, atual = (await b.get('escalas?select=*&id=eq.' + enc(id)))[0]; if (!atual) return nao(404, 'Essa escala não existe mais. Recarregue a página.');
@@ -46,10 +64,16 @@ function criar({ banco: b, arquivo, hoje }) {
     if (!ehDia(desde)) return nao(400, 'A data de início não é um dia válido.');
     if (desde > hoje()) return nao(400, 'A mudança vale de hoje ou de um dia que já passou. Pra uma data futura, cadastre outra escala e atribua com essa data.');
     const dela = await b.get('escala_funcionario?select=*&escala_id=eq.' + enc(id)), antes = dela.filter((a) => String(a.vigencia_inicio) < desde), depois = dela.filter((a) => String(a.vigencia_inicio) >= desde);
-    if (!antes.length) return noLugar();   /* nenhum dia antes da mudança usa esta escala */
+    if (!antes.length) {   /* nenhum dia antes da mudança usa esta escala */
+      /* (Codex #2112) pediu um dia que já passou, e a escala só começou depois dele: dizer, em vez de salvar valendo de outro dia */
+      const comeca = depois.map((a) => String(a.vigencia_inicio)).sort()[0];
+      if (comeca && desde < hoje() && desde < comeca) return nao(400, 'Esta escala só começou a valer em ' + br(comeca) + '. Escolha essa data, ou uma depois. Pra ela valer antes, use "Atribuir escala a funcionários" com a data que você quer.');
+      return noLugar();
+    }
     const todas = await atribuicoesDe(pessoas(antes)), passam = pessoas(antes).filter((f) => { const v = vigente(todas, f, desde); return v && String(v.escala_id) === String(id) && String(v.vigencia_inicio) < desde; });
-    const ins = await b.insert('escalas', { nome: novo.nome === undefined ? atual.nome : novo.nome, jornada_min: novo.jornada_min === undefined ? atual.jornada_min : novo.jornada_min, tolerancia_min: novo.tolerancia_min === undefined ? atual.tolerancia_min : novo.tolerancia_min, turnos: novo.turnos === undefined ? atual.turnos : novo.turnos });
-    const nova = Array.isArray(ins) ? ins[0] : ins;
+    const linha = {}; for (const k of ['nome'].concat(CONTA)) linha[k] = novo[k] === undefined ? atual[k] : novo[k];
+    const c = await criarLinha(linha); if (c.erro) return c.erro;
+    const nova = c.escala;
     try {
       if (passam.length) await b.insert('escala_funcionario', passam.map((f) => ({ funcionario_id: f, escala_id: nova.id, vigencia_inicio: desde })), 'return=minimal');
       if (depois.length) await b.patch('escala_funcionario', 'escala_id=eq.' + enc(id) + '&vigencia_inicio=gte.' + desde, { escala_id: nova.id });
@@ -61,8 +85,9 @@ function criar({ banco: b, arquivo, hoje }) {
       } catch (x) { return nao(500, 'Não consegui terminar a mudança, nem desfazer tudo. Confira as escalas de cada funcionário antes de fechar o mês.'); }
       return nao(500, 'Não consegui salvar a mudança. Nada mudou: tente de novo.');
     }
-    let aviso; try { guardar(id, vespera(desde)); } catch (e) { aviso = 'A escala antiga continua aparecendo na lista (não consegui guardá-la), mas as horas estão certas.'; }
-    return sim(Object.assign({}, nova, { vale_desde: desde, antiga_ate: vespera(desde), funcionarios: passam.length }, aviso ? { aviso } : {}));
+    const avisos = []; if (depois.some((a) => String(a.vigencia_inicio) > desde && String(a.vigencia_inicio) <= hoje())) avisos.push('Pra quem entrou nesta escala depois desse dia, vale desde o dia em que entrou.');
+    try { guardar(id, vespera(desde)); } catch (e) { avisos.push('A escala antiga continua aparecendo na lista (não consegui guardá-la), mas as horas estão certas.'); }
+    return sim(Object.assign({}, nova, { vale_desde: desde, antiga_ate: vespera(desde), funcionarios: passam.length }, avisos.length ? { aviso: avisos.join(' ') } : {}));
   }
 
   async function excluir(id) {
@@ -77,12 +102,18 @@ function criar({ banco: b, arquivo, hoje }) {
     return sim({ ok: true, guardada: true });
   }
 
+  async function atribuir(funcionarios, escala, desde) {
+    if (!Array.isArray(funcionarios) || !funcionarios.length || !escala || !desde) return nao(400, 'Selecione a escala, ao menos um funcionário e a data de início.');
+    if (guardadas()[String(escala)]) return nao(409, 'Essa escala é antiga: só vale pros dias que já passaram. Recarregue a página e escolha a que está valendo hoje.');
+    await b.insert('escala_funcionario', funcionarios.map((f) => ({ funcionario_id: f, escala_id: escala, vigencia_inicio: desde })), 'return=minimal');
+    return sim({ ok: true, total: funcionarios.length });
+  }
   /* tirar uma atribuição que já valeu muda dias que já passaram: só dizendo */
   async function tirarAtribuicao(id, passado) {
     const a = (await b.get('escala_funcionario?select=*&id=eq.' + enc(id)))[0];
     if (a && String(a.vigencia_inicio) < hoje() && passado !== true) return nao(409, 'Esta escala vale desde ' + br(a.vigencia_inicio) + ' pra este funcionário. Tirar muda as horas previstas, as extras e as faltas dos dias que já passaram.', { passado: true });
     await b.del('escala_funcionario', 'id=eq.' + enc(id)); return sim({ ok: true });
   }
-  return { listar, editar: umaPorVez(editar), excluir: umaPorVez(excluir), tirarAtribuicao: umaPorVez(tirarAtribuicao) };
+  return { listar, cadastrar: umaPorVez(cadastrar), editar: umaPorVez(editar), excluir: umaPorVez(excluir), atribuir: umaPorVez(atribuir), tirarAtribuicao: umaPorVez(tirarAtribuicao) };
 }
 module.exports = { criar };

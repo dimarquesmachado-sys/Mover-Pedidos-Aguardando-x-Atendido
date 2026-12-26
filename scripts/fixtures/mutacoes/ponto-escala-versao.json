@@ -31,8 +31,8 @@
   {
    "nome": "a6 empilha versão sem precisar",
    "arquivo": "ponto/ponto-escalas.js",
-   "de": "if (!antes.length) return noLugar();",
-   "para": ""
+   "de": "com a data que você quer.');\n      return noLugar();\n",
+   "para": "com a data que você quer.');\n"
   },
   {
    "nome": "a7 quem já saiu da escala volta pra ela",
@@ -73,8 +73,8 @@
   {
    "nome": "a13 o que não veio some",
    "arquivo": "ponto/ponto-escalas.js",
-   "de": "turnos: novo.turnos === undefined ? atual.turnos : novo.turnos",
-   "para": "turnos: novo.turnos"
+   "de": "linha[k] = novo[k] === undefined ? atual[k] : novo[k];",
+   "para": "linha[k] = novo[k];"
   },
   {
    "nome": "b1 excluir apaga os meses passados",
@@ -129,6 +129,36 @@
    "arquivo": "ponto/index.js",
    "de": "const l=await escalasFixas.listar(); json(res,l.status,l.corpo); return true;",
    "para": "json(res,200,await sbGet('escalas?select=*&order=nome.asc')); return true;"
+  },
+  {
+   "nome": "a14 a resposta perdida deixa uma repetida",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (!(await b.get('escala_funcionario?select=id&escala_id=eq.' + enc(e.id))).length) await b.del('escalas', 'id=eq.' + enc(e.id));",
+   "para": "void e;"
+  },
+  {
+   "nome": "a15 apaga qualquer escala igual",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "!antes.has(String(e.id)) && Object.keys(linha)",
+   "para": "Object.keys(linha)"
+  },
+  {
+   "nome": "a16 o dia de antes é ignorado em silêncio",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (comeca && desde < hoje() && desde < comeca) return nao(400",
+   "para": "if (false) return nao(400"
+  },
+  {
+   "nome": "a17 não diz que parte começa depois",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (depois.some((a) => String(a.vigencia_inicio) > desde && String(a.vigencia_inicio) <= hoje())) avisos.push",
+   "para": "if (false) avisos.push"
+  },
+  {
+   "nome": "c2 atribui a guardada",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (guardadas()[String(escala)]) return nao(409",
+   "para": "if (false) return nao(409"
   }
  ]
 }
