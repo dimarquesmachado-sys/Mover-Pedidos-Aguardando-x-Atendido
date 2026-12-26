@@ -42,8 +42,7 @@ const raiz = path.join(__dirname, '..');
   require.cache[rt] = { id: rt, filename: rt, loaded: true, exports: tok };
   require.cache[rf] = { id: rf, filename: rf, loaded: true, exports: fakeFetch };
   const arq = path.join(pasta, '_pescaria_antiga_teste.js');
-  fs.writeFileSync(arq, fs.readFileSync(path.join(__dirname, 'fixtures', 'pescaria-girassol-antes.js'), 'utf8'));
-  let velho; try { velho = require(arq); } finally { try { fs.unlinkSync(arq); } catch (e) {} }
+  const velho = require('./_codigo-na-pasta')(arq, fs.readFileSync(path.join(__dirname, 'fixtures', 'pescaria-girassol-antes.js'), 'utf8'));
   const { criarPescaria } = require('../lib/checkout/pescaria-empresa');
   const novoG = criarPescaria({ base, prefixo: '/girassol-backup-offline', empresa: 'girassol', mlTokenManager: () => tok, fetch: fakeFetch });
   const rodar = async (mod) => {

@@ -50,8 +50,7 @@ const raiz = path.join(__dirname, '..');
     require.cache[rb] = { id: rb, filename: rb, loaded: true, exports: base };
     require.cache[rf] = { id: rf, filename: rf, loaded: true, exports: fakeFetch };
     const arq = path.join(raiz, pasta, '_shopee_antigo_teste.js');
-    fs.writeFileSync(arq, fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8'));
-    try { return require(arq); } finally { try { fs.unlinkSync(arq); } catch (e) {} for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
+    try { return require('./_codigo-na-pasta')(arq, fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8')); } finally { for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
   };
   const { criarShopeeDaEmpresa } = require('../lib/checkout/shopee-empresa');
   const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora', 'carteira_cobre' /* 23/12: acréscimo de propósito nas três, pro DRE do mês — conferido logo abaixo */].includes(k) ? undefined : v)));

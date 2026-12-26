@@ -45,9 +45,7 @@ const tokens = { tokenManager: { garantirToken: async () => 'tok-bling' }, mlTok
   require.cache[tm] = { id: tm, filename: tm, loaded: true, exports: tokens.tokenManager };
   require.cache[mtm] = { id: mtm, filename: mtm, loaded: true, exports: tokens.mlTokenManager };
   const arqAntigo = path.join(pasta, '_importar_antigo_teste.js');
-  fs.writeFileSync(arqAntigo, fs.readFileSync(path.join(__dirname, 'fixtures', 'importar-pedido-girassol-antes.js'), 'utf8'));
-  let velho;
-  try { velho = require(arqAntigo); } finally { try { fs.unlinkSync(arqAntigo); } catch (e) {} }
+  const velho = require('./_codigo-na-pasta')(arqAntigo, fs.readFileSync(path.join(__dirname, 'fixtures', 'importar-pedido-girassol-antes.js'), 'utf8'));
   for (const [k, v] of Object.entries({ [nf]: salvo.nf, [tm]: salvo.tm, [mtm]: salvo.mtm })) { if (v) require.cache[k] = v; else delete require.cache[k]; }
   const { criarImportadorMl } = require('../lib/importar-pedido-ml');
   const nfGir = require('../girassol/nfBlingApi');

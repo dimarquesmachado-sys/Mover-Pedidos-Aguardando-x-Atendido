@@ -46,8 +46,7 @@ const raiz = path.join(__dirname, '..');
   require.cache[rt] = { id: rt, filename: rt, loaded: true, exports: tok };
   require.cache[rf] = { id: rf, filename: rf, loaded: true, exports: fakeFetch };
   const arqAntigo = path.join(pasta, '_canario_antigo_teste.js');
-  fs.writeFileSync(arqAntigo, fs.readFileSync(path.join(__dirname, 'fixtures', 'canario-integracoes-amb-antes.js'), 'utf8'));
-  let velho; try { velho = require(arqAntigo); } finally { try { fs.unlinkSync(arqAntigo); } catch (e) {} }
+  const velho = require('./_codigo-na-pasta')(arqAntigo, fs.readFileSync(path.join(__dirname, 'fixtures', 'canario-integracoes-amb-antes.js'), 'utf8'));
   /* (o código de antes pede o token do ML na HORA da conferência — os falsos ficam até ele rodar) */
   const restaurar = () => { for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } };
   const { criarCanarioIntegracoes } = require('../lib/checkout/canario-integracoes');
