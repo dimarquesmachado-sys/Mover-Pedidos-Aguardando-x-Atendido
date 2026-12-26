@@ -285,6 +285,7 @@ async function mandarLote(eu, quer, lote){
   let R; try { R = await pedir('/agentes-promo-revisar?promo=' + encodeURIComponent(eu.id) + (sair ? '&sair=' + lote.map(id).join(',') : '&itens=' + lote.map((q) => id(q) + ':' + q.preco).join(',')), 'POST'); } catch (e) { for (const q of lote) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; }
   const vao = [];
   for (const q of lote) { const v = R.itens.find((y) => y.anuncio === id(q)) || { impede: ['o Mercado Livre não respondeu'] }, la = ['started', 'pending'].includes(v.esta); q.conta = v.conta;
+    if (!sair && v.conta) eu.precos.set(id(q), { preco: q.preco, texto: emTexto(q.preco), conta: v.conta });   /* a conta de agora é a que vale na linha, na ordem e no filtro, vá ou não vá (Codex #2025) */
     if (!v.impede.length) vao.push(q);
     else if ('esta' in v && la !== sair) { ficouAssim(eu, q.x, v.esta, v.preco_la, v.preco_la === q.preco ? v.conta : null); por(eu, id(q), 'ok', sair ? 'Já estava fora.' : 'Já estava na promoção.'); }   /* mudou por outro lado: a tela se acerta e nada é enviado */
     else por(eu, id(q), 'nao', 'Não ' + (sair ? 'desativou: ' : 'ativou: ') + v.impede.join('; ') + '.'); }

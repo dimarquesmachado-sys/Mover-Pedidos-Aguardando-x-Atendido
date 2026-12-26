@@ -256,6 +256,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(preco && preco !== x.preco ? null : x.conta)",
    "para": "x.conta"
+  },
+  {
+   "nome": "w37 barrado, a linha fica com o lucro velho (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!sair && v.conta) eu.precos.set(id(q),",
+   "para": "if (false) eu.precos.set(id(q),"
   }
  ]
 }
