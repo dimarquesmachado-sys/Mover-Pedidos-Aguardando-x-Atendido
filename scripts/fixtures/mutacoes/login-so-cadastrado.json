@@ -31,7 +31,7 @@
   {
    "nome": "quem saiu da lista continua",
    "arquivo": "lib/checkout/portao-sessao.js",
-   "de": "if (quem && !Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], quem))",
+   "de": "if (!quem || !Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], quem))",
    "para": "if (false)"
   },
   {
@@ -63,6 +63,30 @@
    "arquivo": "lib/checkout/portao-sessao.js",
    "de": "return String(cookie || '').replace(RE_SESSAO, '').replace(/^;\\s*/, '');",
    "para": "return '';"
+  },
+  {
+   "nome": "(26/12) o login não diz a empresa",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "assinarSessao(nome, undefined, _cel, TAG)",
+   "para": "assinarSessao(nome, undefined, _cel)"
+  },
+  {
+   "nome": "a sessão de outra empresa vale",
+   "arquivo": "lib/checkout/sessao-operador.js",
+   "de": "if (empresa && pl.e && pl.e !== empresa) return null;",
+   "para": ""
+  },
+  {
+   "nome": "a sessão de outra empresa fica no pedido",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "if (!quem || !O",
+   "para": "if (quem && !O"
+  },
+  {
+   "nome": "o portão não diz a empresa",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "undefined, cfg.tag)",
+   "para": "undefined)"
   }
  ]
 }

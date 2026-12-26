@@ -98,7 +98,7 @@
   {
    "nome": "w16 outro preço vira feito",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "dentro && (porOferta(promo) || Math.abs(Number(x.price) - preco) < 0.01)",
+   "de": "dentro && (porOferta(promo) || (relampago(promo) && Number(x.price) > 0 && Number(x.price) < preco) || Math.abs(Number(x.price) - preco) < 0.01)",
    "para": "dentro"
   },
   {
@@ -296,8 +296,8 @@
   {
    "nome": "w43 a oferta com preço baixado pelo ML fica sem confirmação",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "(porOferta(promo) || Math",
-   "para": "(Math"
+   "de": "(porOferta(promo) || (relampago",
+   "para": "((relampago"
   },
   {
    "nome": "w44 o preço que mudou no ML não aparece",

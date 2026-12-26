@@ -1,0 +1,20 @@
+{
+ "origem": "As telas do admin sem script de fora (26/12/2026)",
+ "testes": [
+  "scripts/teste-dashboard-sem-script-de-fora.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o gráfico volta a vir de fora",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "src=\"/comum/chart-4.4.1.umd.js\"",
+   "para": "src=\"https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js\""
+  },
+  {
+   "nome": "o arquivo do gráfico foi trocado",
+   "arquivo": "public/comum/chart-4.4.1.umd.js",
+   "de": " * Chart.js v4.4.1",
+   "para": " * Chart.js v4.4.1 "
+  }
+ ]
+}
