@@ -36,7 +36,8 @@ const GRANDE = [tx('SALE', 'PRODUCT', 'CREDIT', 1000.00), tx('SHIPPING_COST', 'F
 const PEQUENO = [tx('SALE', 'PRODUCT', 'CREDIT', 50.00), tx('FEES', 'PLATFORM', 'DEBIT', 5.00), tx('SHIPPING_COST', 'FREIGHT', 'DEBIT', 12.50),
   tx('COMMISSION', 'TECHNOLOGY', 'DEBIT', 4.80), tx('COMMISSION', 'SERVICE', 'DEBIT', 1.60), tx('FEES', 'PAYMENT_PROCESSING', 'DEBIT', 1.00), tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 2.00)];
 const PREVIA = [tx('SALE', 'PRODUCT', 'CREDIT', 100), tx('COMMISSION', 'SERVICE', 'DEBIT', 14.80)];                                   /* o frete ainda não foi liquidado */
-const SEM_SHARE = [tx('SALE', 'PRODUCT', 'CREDIT', 50), tx('COMMISSION', 'SERVICE', 'DEBIT', 7.40), tx('FEES', 'PLATFORM', 'DEBIT', 5), tx('SHIPPING_COST', 'FREIGHT', 'DEBIT', 12.90)];   /* liquidado, sem coparticipação */
+const SEM_SHARE = [tx('SALE', 'PRODUCT', 'CREDIT', 50), tx('COMMISSION', 'SERVICE', 'DEBIT', 7.40), tx('FEES', 'PLATFORM', 'DEBIT', 5), tx('SHIPPING_COST', 'FREIGHT', 'DEBIT', 12.90)];   /* só o frete do comprador: a coparticipação ainda não veio */
+const CREDITADO = SEM_SHARE.concat([tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 10), tx('SHIPPING_SHARE', 'FREIGHT', 'CREDIT', 10)]);
 
 /* ═══ A — a peça ═══ */
 {
@@ -51,8 +52,9 @@ const SEM_SHARE = [tx('SALE', 'PRODUCT', 'CREDIT', 50), tx('COMMISSION', 'SERVIC
 
   const pv = resumirTransacoes(PREVIA);
   assert.deepStrictEqual([pv.coparticipacao, pv.frete_liquidado, pv.coparticipacao_na_api, pv.comissao], [null, false, false, 14.80], 'a prévia: sem linha de frete, a coparticipação NÃO se sabe (null, nunca zero)');
+  const cr = resumirTransacoes(CREDITADO); assert.deepStrictEqual([cr.coparticipacao, cr.frete_liquidado, cr.coparticipacao_na_api], [0, true, true], 'a coparticipação cobrada e devolvida: o Magalu disse, e é zero de verdade');
   const ss = resumirTransacoes(SEM_SHARE);
-  assert.deepStrictEqual([ss.coparticipacao, ss.frete_liquidado, ss.coparticipacao_na_api, ss.repasse], [0, true, false, 37.60], 'frete liquidado sem SHIPPING_SHARE: coparticipação zero, e fica dito que a linha não veio');
+  assert.deepStrictEqual([ss.coparticipacao, ss.frete_liquidado, ss.coparticipacao_na_api, ss.repasse], [null, false, false, 37.60], 'o frete do comprador sem a linha da coparticipação: NÃO se sabe (era zero; 10 de 11 vendas da AMBTotal tinham)');
 
   /* 25/12/2026 — o pedido entregue SEM coparticipação e com campanha (VAPT; valores inventados), no formato da API:
      nenhuma linha de frete, e o desconto da campanha saindo (DISCOUNT) e voltando (PROMOTION) */
@@ -110,7 +112,7 @@ function chamar(caminho) {
       assert.deepStrictEqual([g.coparticipacao, g.frete_liquidado, g.frete_comprador, g.tarifa_fixa, g.repasse, g.saldo_liquido], [145.90, true, 199.90, 11.00, 695.10, 695.10], emp + ': o lote devolve a coparticipação e o repasse do portal');
       assert.strictEqual(g.frete_debito, undefined, emp + ': o campo antigo (o frete do comprador com nome de frete da loja) não existe mais');
       assert.deepStrictEqual([p.coparticipacao, p.repasse], [2.00, 35.60], emp + ': o kit');
-      assert.deepStrictEqual([lote.pedidos['111'].coparticipacao, lote.pedidos['111'].frete_liquidado, lote.pedidos['222'].coparticipacao, lote.pedidos['222'].frete_liquidado], [null, false, 0, true], emp + ': a prévia e o liquidado sem coparticipação');
+      assert.deepStrictEqual([lote.pedidos['111'].coparticipacao, lote.pedidos['111'].frete_liquidado, lote.pedidos['222'].coparticipacao, lote.pedidos['222'].frete_liquidado], [null, false, null, false], emp + ': a prévia, e o frete do comprador sem a coparticipação: não se sabe');
       assert.deepStrictEqual(lote.pedidos_faltando, ['999'], emp + ': o que a API não conhece é dito');
 
       const sonda = await chamar('/magalu/financeiro?empresa=' + emp + '&code=1500000000000001&desde=2026-11-20&ate=2026-11-30');
@@ -138,10 +140,10 @@ function chamar(caminho) {
   const venda = (id, cod, extra) => Object.assign({ id, numero: 9000 + id, numero_loja: cod, marketplace: 'magalu', canal_fonte: 'loja', data: hoje, total: 100, det: 1, it: [{ sku: 'SKU' + id, qtd: 1 }] }, extra || {});
   const disco = { '/c/conferidos.json': {}, '/c/_vendas_dia.json': {
     1: venda(1, 'M-GRANDE', { mag_fin: 'real', mag_frete_copart: 199.90, mag_frete_fonte: 'real', renda_canal: 495.20, tarifa_ml: 148.00 }),   /* o 'real' de ANTES: o frete do comprador */
-    2: venda(2, 'M-KIT'), 3: venda(3, 'M-PREVIA'), 4: venda(4, 'M-ZERO'),
+    2: venda(2, 'M-KIT'), 3: venda(3, 'M-PREVIA'), 4: venda(4, 'M-ZERO', { mag_fin: 'real', mag_fin_leitura: 'share', mag_frete_copart: 0, mag_frete_fonte: 'real', renda_canal: 37.60 }),   /* o zero sem prova, já guardado: é lido de novo */
     5: venda(5, 'M-JA', { mag_fin: 'real', mag_fin_leitura: 'share', mag_frete_copart: 9.99, mag_frete_fonte: 'real' }) } };   /* já lido pela leitura nova: sai da fila */
-  Object.assign(disco['/c/_vendas_dia.json'], { 6: venda(6, 'M-NOVA', { mag_frete_copart: 17.95, mag_frete_fonte: 'prov' }), 7: venda(7, 'M-REAL-SEM-API', { mag_frete_copart: 40.90, mag_frete_fonte: 'real' }) });   /* a API ainda não conhece */
-  const LISTA = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, numero: 9000 + id, numeroLoja: disco['/c/_vendas_dia.json'][id].numero_loja, data: hoje, total: 100, loja: { id: 3 }, situacao: { id: 6 }, contato: { nome: 'X' } }));
+  Object.assign(disco['/c/_vendas_dia.json'], { 8: venda(8, 'M-CREDITADO'), 6: venda(6, 'M-NOVA', { mag_frete_copart: 17.95, mag_frete_fonte: 'prov' }), 7: venda(7, 'M-REAL-SEM-API', { mag_frete_copart: 40.90, mag_frete_fonte: 'real' }) });   /* a API ainda não conhece */
+  const LISTA = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({ id, numero: 9000 + id, numeroLoja: disco['/c/_vendas_dia.json'][id].numero_loja, data: hoje, total: 100, loja: { id: 3 }, situacao: { id: 6 }, contato: { nome: 'X' } }));
   const aprendido = [], pedidosAoLote = []; let saneou = 0, saneamento = 'feito';
   const d = { CACHE_DIR: '/c', CONFERIDOS_FILE: '/c/conferidos.json', LOJA_MKT: { 3: 'magalu' }, path, _vsy: {}, _inferCanal: () => 'magalu',
     readJson: (p, def) => (p in disco ? JSON.parse(JSON.stringify(disco[p])) : def), writeJson: (p, v) => { disco[p] = JSON.parse(JSON.stringify(v)); return true; },
@@ -153,7 +155,7 @@ function chamar(caminho) {
     const u = String(url);
     if (/\/magalu\/financeiro-lote\?/.test(u)) {
       const codes = decodeURIComponent(/codes=([^&]*)/.exec(u)[1]).split(','); pedidosAoLote.push(codes.slice().sort());
-      const cru = { 'M-GRANDE': GRANDE, 'M-KIT': PEQUENO, 'M-PREVIA': PREVIA, 'M-ZERO': SEM_SHARE, 'M-JA': GRANDE };
+      const cru = { 'M-GRANDE': GRANDE, 'M-KIT': PEQUENO, 'M-PREVIA': PREVIA, 'M-ZERO': SEM_SHARE, 'M-CREDITADO': CREDITADO, 'M-JA': GRANDE };
       const pedidos = {}; for (const c of codes) if (cru[c]) pedidos[c] = resumirTransacoes(cru[c]);
       return { ok: true, status: 200, json: async () => ({ ok: true, pedidos }), text: async () => '' };
     }
@@ -166,12 +168,13 @@ function chamar(caminho) {
       const vs = criarVendasSyncDaEmpresa(empresa, { mlTokenManager: () => ({ garantirTokenML: async () => 'tk' }), deps: () => d, fetch: fetchFalso });
       await vs();
       const v = disco['/c/_vendas_dia.json'];
-      assert.deepStrictEqual(pedidosAoLote, [['M-GRANDE', 'M-KIT', 'M-NOVA', 'M-PREVIA', 'M-REAL-SEM-API', 'M-ZERO']], empresa + ': o \'real\' lido pelo campo errado VOLTA pra fila; o já lido pela leitura nova, não');
+      assert.deepStrictEqual(pedidosAoLote, [['M-CREDITADO', 'M-GRANDE', 'M-KIT', 'M-NOVA', 'M-PREVIA', 'M-REAL-SEM-API', 'M-ZERO']], empresa + ': o \'real\' lido pelo campo errado VOLTA pra fila; o já lido pela leitura nova, não');
       assert.deepStrictEqual([v[1].mag_frete_copart, v[1].mag_frete_fonte, v[1].mag_fin, v[1].mag_fin_leitura, v[1].renda_canal, v[1].tarifa_ml], [145.90, 'real', 'real', 'share', 695.10, 159.00],
         empresa + ': a venda grande — o frete da loja é a coparticipação (R$ 145,90, não os R$ 199,90 do comprador), a renda é o líquido do portal e a tarifa leva a tarifa fixa');
       assert.deepStrictEqual([v[2].mag_frete_copart, v[2].mag_frete_fonte, v[2].renda_canal, v[2].tarifa_ml, v[2].mag_fin_leitura], [2.00, 'real', 35.60, 12.40, 'share'], empresa + ': o kit — R$ 2,00 de coparticipação');
       assert.deepStrictEqual([v[3].mag_frete_copart, v[3].mag_frete_fonte, v[3].mag_fin, v[3].mag_fin_leitura, v[3].renda_canal], [33.33, 'prov', 'prov', undefined, undefined], empresa + ': a prévia segue provisória (frete previsto, sem a renda)');
-      assert.deepStrictEqual([v[4].mag_frete_copart, v[4].mag_frete_fonte, v[4].mag_fin, v[4].renda_canal], [0, 'real', 'real', 37.60], empresa + ': liquidado sem coparticipação — zero é o REAL (não o previsto)');
+      assert.deepStrictEqual([v[4].mag_frete_copart, v[4].mag_frete_fonte, v[4].mag_fin, v[4].mag_fin_leitura, v[4].renda_canal], [33.33, 'prov', 'prov', undefined, undefined], empresa + ': sem a linha da coparticipação o zero não vale: volta a ser previsto');
+      assert.deepStrictEqual([v[8].mag_frete_copart, v[8].mag_frete_fonte, v[8].mag_fin], [0, 'real', 'real'], empresa + ': o zero que o Magalu disse é o REAL (não o previsto)');
       assert.deepStrictEqual([v[6].mag_frete_copart, v[6].mag_frete_fonte, v[7].mag_frete_copart, v[7].mag_frete_fonte], [33.33, 'prov', 40.90, 'real'], empresa + ': o previsto guardado pela regra velha é refeito; o real, não (25/12)');
       assert.deepStrictEqual([v[5].mag_frete_copart, v[5].mag_fin], [9.99, 'real'], empresa + ': o já lido não foi tocado');
       assert.deepStrictEqual(aprendido.slice().sort(), [['SKU1', 145.90], ['SKU2', 2.00]].sort(), empresa + ': o banco por SKU aprende da coparticipação COBRADA (o zero liquidado não é amostra)');

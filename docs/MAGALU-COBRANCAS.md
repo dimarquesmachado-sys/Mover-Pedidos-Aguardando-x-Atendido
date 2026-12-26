@@ -126,6 +126,13 @@ exatamente o erro que faz precificar errado.
   Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
 - **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
 
+### O frete que a API ainda não disse não é zero (25/12/2026)
+
+O pedido que traz só o frete do comprador (`SHIPPING_COST`), sem a linha da coparticipação (`SHIPPING_SHARE`), era gravado como frete ZERO e "real". Contra o relatório do
+portal: das 11 vendas de dezembro da AMBTotal assim, 10 tinham coparticipação (a linha chega até uns 15 dias depois da compra), e das 9 já fechadas da Girassol, 3 (nessas a
+linha não chegou nunca). Agora fica como "não se sabe" e o frete é o previsto, marcado como estimado; quem confirma o zero é o relatório. O zero antigo da API não segura o
+relatório nem a leitura nova, e o ano é baixado de novo uma vez (`COFRE_HISTORICO`).
+
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
 O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.

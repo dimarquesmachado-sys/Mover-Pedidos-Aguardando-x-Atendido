@@ -36,22 +36,22 @@
    "para": "coparticipacao: cent(copart),"
   },
   {
-   "nome": "só o SHIPPING_SHARE conta como liquidado",
+   "nome": "o frete do comprador conta como liquidado (o zero sem prova)",
    "arquivo": "lib/magalu-financeiro-leitura.js",
-   "de": "const liquidado = temShare || temCusto;",
-   "para": "const liquidado = temShare;"
+   "de": "const liquidado = temShare;",
+   "para": "const liquidado = temShare || freteComprador > 0;"
   },
   {
-   "nome": "só o SHIPPING_COST conta como liquidado",
+   "nome": "tudo conta como liquidado",
    "arquivo": "lib/magalu-financeiro-leitura.js",
-   "de": "const liquidado = temShare || temCusto;",
-   "para": "const liquidado = temCusto;"
+   "de": "const liquidado = temShare;",
+   "para": "const liquidado = true;"
   },
   {
    "nome": "a marca de que a linha veio some",
    "arquivo": "lib/magalu-financeiro-leitura.js",
    "de": "coparticipacao_na_api: temShare,",
-   "para": "coparticipacao_na_api: liquidado,"
+   "para": "coparticipacao_na_api: false,"
   },
   {
    "nome": "a tarifa fixa some",
@@ -176,13 +176,13 @@
   {
    "nome": "o real antigo não é relido",
    "arquivo": "lib/checkout/vendas-dia.js",
-   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share'))",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && v.mag_frete_copart !== 0))",
    "para": "!(v.mag_fin === 'real'))"
   },
   {
    "nome": "o já lido pela leitura nova é relido sempre",
    "arquivo": "lib/checkout/vendas-dia.js",
-   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share'))",
+   "de": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'share' && v.mag_frete_copart !== 0))",
    "para": "!(v.mag_fin === 'real' && v.mag_fin_leitura === 'x'))"
   },
   {
@@ -430,6 +430,18 @@
    "arquivo": "lib/checkout/vendas-dia.js",
    "de": "if (v.mag_frete_copart == null || v.mag_frete_fonte === 'prov') {",
    "para": "if (v.mag_frete_copart == null) {"
+  },
+  {
+   "nome": "o zero sem prova guardado nao e relido",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": " && v.mag_frete_copart !== 0))",
+   "para": "))"
+  },
+  {
+   "nome": "a renda do zero sem prova fica",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (!liquidado) delete v.renda_canal;",
+   "para": ""
   }
  ]
 }
