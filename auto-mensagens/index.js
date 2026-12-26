@@ -28,6 +28,7 @@
  */
 
 const tokenMgr = require('./mlTokenManager');
+const { lerChaveAdmin } = require('../lib/http/chave-admin');   // 26/12/2026: /stats e /preview leem pedidos — exigem ADMIN_KEY, como as /run
 const tracker  = require('./supabaseTracker');
 const { rotinaACombinar, rotinaLerRespostas, forcarOrder, recuperarPendentes, recuperarFalsosProcessados, rotinaEscadaIndisponivel, rotinaChecarCanceladasML } = require('./fluxos');
 
@@ -39,6 +40,14 @@ function json(res, code, body) {
 function html(res, code, body) {
   res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(body);
+}
+/* 26/12/2026 (check de segurança pedido pelo dono) — a leitura que mostra pedido (stats, preview) só com a ADMIN_KEY (header x-admin-key
+   ou ?k=), como já era pras /run. Sem a chave, 404 — o mesmo "not found" das outras rotas de admin, que não entrega nem a existência. */
+function semChaveAdmin(req, res, urlObj) {
+  const K = process.env.ADMIN_KEY || '';
+  if (K && lerChaveAdmin(req, urlObj) === K) return false;
+  json(res, 404, { error: 'not found' });
+  return true;
 }
 
 // ── Crons ─────────────────────────────────────────────────────────────
@@ -623,6 +632,7 @@ function routes(readBody) {
     // Debug: preview da mensagem que SERIA enviada (sem enviar nada)
     // GET /auto-mensagens/preview/:orderId  (aceita order_id OU pack_id)
     if (method === 'GET' && p.startsWith('/auto-mensagens/preview/')) {
+      if (semChaveAdmin(req, res, urlObj)) return true;
       const idEntrada = p.replace('/auto-mensagens/preview/', '');
       try {
         const ml = require('./mlApi');
@@ -732,6 +742,7 @@ function routes(readBody) {
 
     // Stats (últimas mensagens enviadas, do Supabase)
     if (method === 'GET' && p === '/auto-mensagens/stats') {
+      if (semChaveAdmin(req, res, urlObj)) return true;
       const s = await tracker.stats();
       json(res, 200, s);
       return true;
