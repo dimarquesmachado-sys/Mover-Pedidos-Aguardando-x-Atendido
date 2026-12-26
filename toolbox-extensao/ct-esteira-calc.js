@@ -61,19 +61,24 @@
   /* dois preços lado a lado: o que muda de um pro outro em cada canal. a e b: as linhas de esteiraLinhasDaCalc */
   function esteiraTabelaComparada(a, b, nomeA, nomeB) {
     var cab = function (n) { return '<th colspan="4" class="lado">' + esc(n) + '</th>'; }, sub = ['Preço', 'Taxas', 'Frete', 'Lucro (MC)'].map(function (t, i) { return '<th' + (i ? '' : ' class="lado"') + '>' + t + '</th>'; }).join('');
+    /* (Codex #1940) a dúvida é de CADA preço: o ≈ vai no lucro do lado dela (o porquê no mouse), e embaixo do nome aparecem as dos dois, sem repetir */
+    var duvidas = function (l, o) { var t = []; [l, o].forEach(function (x) { (x && x.aviso ? x.aviso.replace(/^\u2248 /, '').split('; ') : []).forEach(function (p) { if (t.indexOf(p) < 0) t.push(p); }); }); return t.length ? '\u2248 ' + t.join('; ') : ''; };
     var lado = function (l) {
       if (!l) return '<td colspan="4" class="lado">—</td>';
       if (l.falta) return '<td colspan="4" class="falta lado">falta: ' + esc(l.falta) + '</td>';
-      return '<td class="lado">' + reais(l.preco) + '</td><td title="' + esc(l.detalhe) + '">' + reais(l.taxas) + '</td><td>' + textoDoFrete(l, true) + '</td><td class="' + corDe(l) + '"><b>' + dePraAte(l.sobra, reais) + '</b><small>' + dePraAte(l.pct, pct) + '</small></td>';
+      return '<td class="lado">' + reais(l.preco) + '</td><td title="' + esc(l.detalhe) + '">' + reais(l.taxas) + '</td><td>' + textoDoFrete(l, true) + '</td><td class="' + corDe(l) + '"' + (l.aviso ? ' title="' + esc(l.aviso) + '"' : '') + '><b>' + (l.aviso ? '\u2248' : '') + dePraAte(l.sobra, reais) + '</b><small>' + dePraAte(l.pct, pct) + '</small></td>';
     };
-    return '<div class="g-calc-rola"><table class="g-calc-t"><thead><tr><th class="e"></th>' + cab(nomeA) + cab(nomeB) + '<th class="lado"></th></tr><tr><th class="e">Canal</th>' + sub + sub + '<th class="lado">Muda</th></tr></thead><tbody>' + a.map(function (l) {
-      var o = b.filter(function (x) { return x.nome === l.nome; })[0], d = null;
-      if (o && l.sobra != null && o.sobra != null) {   /* a mesma distância dos dois lados: o menor com o menor, o maior com o maior */
+    /* a linha que só um dos lados tem (o FLEX que só fecha num dos preços) aparece, no lugar dela */
+    var nomes = a.map(function (x) { return x.nome; });
+    b.forEach(function (x, i) { if (nomes.indexOf(x.nome) < 0) nomes.splice(i ? nomes.indexOf(b[i - 1].nome) + 1 : 0, 0, x.nome); });
+    return '<div class="g-calc-rola"><table class="g-calc-t"><thead><tr><th class="e"></th>' + cab(nomeA) + cab(nomeB) + '<th class="lado"></th></tr><tr><th class="e">Canal</th>' + sub + sub + '<th class="lado">Muda</th></tr></thead><tbody>' + nomes.map(function (nome) {
+      var de = function (lista) { return lista.filter(function (x) { return x.nome === nome; })[0]; }, l = de(a), o = de(b), q = l || o, d = null;
+      if (l && o && l.sobra != null && o.sobra != null) {   /* a mesma distância dos dois lados: o menor com o menor, o maior com o maior */
         var x = [].concat(l.sobra), y = [].concat(o.sobra), difs = x.length > 1 || y.length > 1 ? [y[0] - x[0], y[y.length - 1] - x[x.length - 1]] : [y[0] - x[0]];
         d = difs.map(function (v) { return Math.round(v * 100) / 100; }).sort(function (p, q) { return p - q; });
       }
       var maior = d ? d[d.length - 1] : 0, menor = d ? d[0] : 0, comSinal = function (v) { return (v > 0 ? '+' : '') + reais(v); };
-      return '<tr' + (l.flex ? ' class="g-linha-flex"' : '') + '><td class="e">' + textoDoNome(l, temFlexEm(a, l)) + '</td>' + lado(l) + lado(o) + '<td class="lado ' + (menor > 0 ? 'ok' : maior < 0 ? 'neg' : '') + '"><b>' + (d ? dePraAte(d, comSinal) : '—') + '</b></td></tr>';
+      return '<tr' + (q.flex ? ' class="g-linha-flex"' : '') + '><td class="e">' + textoDoNome({ nome: q.nome, flex: q.flex, aviso: duvidas(l, o) }, temFlexEm(a.concat(b), q)) + '</td>' + lado(l) + lado(o) + '<td class="lado ' + (menor > 0 ? 'ok' : maior < 0 ? 'neg' : '') + '"><b>' + (d ? dePraAte(d, comSinal) : '—') + '</b></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function esteiraTabelaDaCalc(linhas) {
