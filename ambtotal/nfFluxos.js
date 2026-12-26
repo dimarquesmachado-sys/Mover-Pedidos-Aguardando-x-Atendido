@@ -15,6 +15,7 @@ module.exports = criarFluxoNF({
   nfTokenManager: require('./nfTokenManager'),
   nfBlingApi: require('./nfBlingApi'),
   envCooldown: 'AMB_NF_COOLDOWN_MIN',
+  dirConserto: process.env.AMBBKP_CACHE_DIR || '/data/cache-offline/ambtotal',   /* o registro das notas consertadas é do checkout dela (Codex A060) */
   /* 15/10 (Codex #699): Girassol, AMB e GOOD montam o Corrigir-NFs AQUI, não pelo montar-empresa —
      a guarda do Full tem que chegar por esta fachada. Peças carregadas na hora do uso (sem ordem de require). */
   ehVendaFullML: (() => { let clf = null; const get = () => clf || (clf = require('../lib/fiscal/classificar-full-ml').criarClassificadorFullML({ rotulo: 'ambtotal', mlTokenManager: require('./mlTokenManager') }));

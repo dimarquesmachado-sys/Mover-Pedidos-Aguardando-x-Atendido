@@ -209,8 +209,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/ml-token-manager.js` — token do Mercado Livre por empresa (cada uma com o próprio arquivo e a própria renovação).
 - `lib/fiscal/montar-empresa.js` — monta uma empresa a partir do registro, sem pasta própria (e entrega os gerenciadores de token dela ao checkout).
 - `lib/fiscal/nf-bling-api.js` — cliente da API de NF do Bling.
-- `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova.
-- `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes.
+- `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova. Comparação que não deu pra fazer é `null`, e `null` não emite.
+- `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes. (25/12, A060) É aqui que o Corrigir-NFs pergunta que nota NÃO transmitir: a de teste, a substituta sem conferência e a de criação em dúvida.
 - `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs).
 - `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
 - `lib/fiscal/nf-quando-ml-pede.js` — gera a nota do pedido que o ML está pedindo e o Bling não tem (F2 das três): só com todos os itens conhecidos, e pedida uma vez — a anotação vai pro disco antes (`nf-pedida-<empresa>.json`, 6 h).
